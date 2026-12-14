@@ -69,6 +69,16 @@ between game versions.
 
 | Version | Changes |
 |---|---|
+| 0.52.0 | `ui.upper` and `ui.lower` take an optional language and write capitals as it does (Turkish İ and ı, Greek capitals without accents), and know Vietnamese letters |
+| 0.49.0 | The `weather` namespace: `weather.battle()` gives the field's weather in the battle under way (`kind`, and the specialties it favours, `up`, and hinders, `down`, as text keys), from the settings `battle.weather.kind`, `battle.weather.up.<n>.name` and `battle.weather.down.<n>.name`; the `weather_effects` option |
+| 0.50.0 | The settings `partner.weather.likes` and `partner.weather.dislikes`: the weather the partner's species likes and dislikes, for the status page (the `weather_effects` option) |
+| 0.48.0 | The partner menu's `traits` page: the settings `partner.traits.on` (the ruleset has traits) and the list `partner.trait.<n>` with `id`, `name` and `description` (the text keys `trait_names.<id>` and `trait_descs.<id>`) and `species` (the form it comes from); the player page's `perks` tab: the settings `player.perks.on` (the ruleset has player level perks) and `player.perks.level.<n>` for levels 1 to 10, each a `key=value` list of the perks that level sets (text keys `pause_menu.perk.<key>`) |
+| 0.51.0 | `partner.profile.level`, the partner's stage (1 Fresh to 6 Mega), and `evolution_notice.stage`, the new form's stage once the evolution scene draws it, for their stage badges, coloured from the skin's stage colour table (`.stage-<stage>` classes, see [skins](skins.md#stage-colours)) |
+| 0.47.0 | `carer.achievements()` gives each achievement that counts something its `progress` and `goal` (nil for one without a counter), from the settings `poop_care.achievement.<n>.progress` and `poop_care.achievement.<n>.goal` (-1 for none); the `care_achievements` screen becomes a list with a detail card and sections |
+| 0.46.0 | The `collections` screen joins the contract: its `collections.medals.*` and `collections.cups.*` settings, the `page` argument and the `collections.cup_filter` report. Opened from the arena counter (`counter` argument), confirm sends `collections_enter_cup` with the cup's id (`collections.cup.<n>.id`) and the counter's refusal comes back as the `collections.notice` text key, with `collections.notice_count` bumped each time. The `collections.medal` report names the held base medal the game turns in 3D in the medal card |
+| 0.45.0 | Damage arrows: `battle.numbers()` gives each number an `advantage` (2 and 1 for an advantage, -1 and -2 for a disadvantage, 0 for none or with the new `damage_arrows` option off), from `battle.damage.advantages`. The `wild_evolution` option ([battle](../modules/game/battle.md#ruleset-extras)). The versus strip's added specialty icons: `versus.f.<n>.menu.<n>.icon_image` and `icon_images` in `versus.fighters()` |
+| 0.44.0 | The techniques packs add: `partner.technique.pages` (the grid's pages of 56 cells; cells 56 onwards hold them), `partner.technique.row.<n>.special` (each row's specialty past the first page) and `partner.specialty.<n>.name` / `icon` (a ruleset's added specialties); `battle.menu.<n>.icon_image` and `icon_image` in `battle.commands()`: an added specialty's icon |
+| 0.43.0 | `player.city.ids`: the City tab's residents by species id, so a roster's pack species finds its chart cell by id |
 | 0.42.0 | `options.value_of(option, value)`: the value an option takes for a published value, by its rules as `options.list()` gives them, the rules `options.get` applies; a screen that lists rows of its own beside the game's options reads them alike |
 | 0.41.0 | Every command the game's screens send joins the contract, each on its screen: the title (`main_menu`: `play`, `continue`, `erase`, `versus`, `title_options`, `title_skin_picker`, `title_landing`; `save_slots`, `new_game_mode`, `new_game_rules`, `new_game_randomizer`), the field's boxes (`sleep_menu`, `save_machine`, `egg_box`, `destination_choice`, `fishing_bait`, `world_map`), the shops (`shop_menu`, `shop_haggle`, `shop_job_rules`, `card_shop`, `merit_shop`, `item_keeper`, `jukebox`, `trade_menu`, `discard_menu`, `tournament_schedule`), the touch console's `ds_settings` and the hidden `dev_menu` (`dev_menu_run`, `dev_menu_close` and the switches `dev_tools` and `free_exploration`); the co-op lobby's `coop_open`, `coop_connect` and `coop_close`, the battle's `battle_throw` and the old `minimap_visible` option. An addon's `ui.send` now lets them through too. `ui/api/commands.lua` also names every option by its id in the `option_ids` table: `ui.send(option_ids.Vsync, true)` |
 | 0.40.0 | The `bird_transport` screen joins the contract: its `bird.*` settings and the `bird_action` command. The `commands` table (`ui/api/commands.lua`, generated) names every command by its id: `ui.send(commands.BirdAction, "up")` |
@@ -121,7 +131,7 @@ versus, the online rooms, the co-op game's tag and notices and the story boxes (
 ## Reference
 
 <!-- ui-api:generated -->
-UI API version: **0.42.0**.
+UI API version: **0.52.0**.
 
 ### `ui`
 
@@ -138,8 +148,8 @@ UI API version: **0.42.0**.
 | `ui.device(): string` | function | text | The device in use: keyboard_mouse or gamepad. |
 | `ui.gamepad_family(): string` | function | text | The family of the gamepad in use. |
 | `ui.languages(): string[]` | function | table | The languages the player can choose. |
-| `ui.upper(text: string): string` | function | text | The text in capitals, accented, Greek and Cyrillic letters too (`string.upper` only knows ASCII). |
-| `ui.lower(text: string): string` | function | text | The text in small letters, in the same alphabets. |
+| `ui.upper(text: string, language?: string): string` | function | text | The text in capitals, accented, Vietnamese, Greek and Cyrillic letters too (`string.upper` only knows ASCII), as the language writes them (Turkish İ, Greek without accents): the one given, else the player's. |
+| `ui.lower(text: string, language?: string): string` | function | text | The text in small letters, in the same alphabets and languages. |
 | `ui.skins(): string[]` | function | table | The skins the player can choose. |
 | `ui.skin_name_key(id: string): string` | function | text | The text key of a skin's name; empty if it does not exist. |
 | `ui.cue(name: string): boolean` | function | yes/no | Plays box_open, box_close or confirm; false for any other name. |
@@ -217,6 +227,15 @@ UI API version: **0.42.0**.
 | `hud.pool.<n>.label` | setting | text | The text key of the HP or the MP. |
 | `hud.pool.<n>.value` | setting | number | The partner's HP or MP now. |
 | `hud.pool.<n>.max` | setting | number | The partner's maximum HP or MP. |
+| `hud.alert.<n>.label` | setting | text | The text key of an alert: low HP, low MP, a scold that would count. |
+| `hud.alert.<n>.active` | setting | yes/no | Whether the alert holds now. |
+| `hud.alert.<n>.icon` | setting | text | The image of the alert's item icon (low HP and low MP: an item that heals it), empty for none. |
+| `hud.alert.<n>.icon_rect` | setting | text | The icon's rectangle in its image, x y width height. |
+| `hud.care.count` | setting | number | The rows of the care menu: the partner's needs now. |
+| `hud.care.<n>.need` | setting | text | A row's need, the most urgent first: hunger, sleep, toilet, tired, injured, sick, low_hp, low_mp or scold. |
+| `hud.care.<n>.filter` | setting | text | The kind of item that answers it (food, hp, mp, medicine), empty when no item does. |
+| `hud.care.<n>.urgent` | setting | yes/no | Whether the need is urgent: it does harm within the hour, sickness or low HP. |
+| `hud.care.urgent` | setting | yes/no | Whether any need is urgent, for the HUD's badge. |
 | `hud.need.<n>.label` | setting | text | The text key of a need (hunger, sleep, toilet...). |
 | `hud.need.<n>.active` | setting | yes/no | Whether the partner has that need now. |
 | `hud.need.<n>.urgency` | setting | number | Its rank among the active needs; 1 is the most urgent. |
@@ -229,6 +248,12 @@ UI API version: **0.42.0**.
 | `hud.danger.<n>.visible` | setting | yes/no | Whether the wild monster in that map slot shows the danger mark. |
 | `hud.danger.<n>.x` | setting | number | Where the mark hangs, as a percentage of the window's width. |
 | `hud.danger.<n>.y` | setting | number | Where the mark hangs, as a percentage of the window's height. |
+| `hud.farm.revision` | setting | number | Goes up each time the farm bubble below changes. |
+| `hud.farm.visible` | setting | yes/no | Whether the meat farmer shows the Meat bubble: a harvest waits. |
+| `hud.farm.x` | setting | number | Where the bubble hangs, as a percentage of the window's width. |
+| `hud.farm.y` | setting | number | Where the bubble hangs, as a percentage of the window's height. |
+| `hud.farm.icon` | setting | text | The Meat's icon image. |
+| `hud.farm.icon_rect` | setting | text | The Meat's icon cell in that image. |
 | `hud.partner.area` | setting | number | 1 if the partner likes the area, 2 if it dislikes it, 0 if neither. |
 | `hud.partner.revision` | setting | number | Goes up each time the partner position below changes. |
 | `hud.partner.x` | setting | number | The partner's position in the window, as a percentage of its width. |
@@ -258,7 +283,10 @@ UI API version: **0.42.0**.
 | `digital_time` | option | yes/no | The time in digits. |
 | `need_bubble_stack` | option | yes/no | All the active needs over the partner, not only the first. |
 | `need_meters` | option | yes/no | The need meters on the field. |
+| `care_menu` | option | yes/no | The care menu and the badge when a need is urgent. |
+| `care_bubbles` | option | yes/no | Low HP, low MP and a scold that would count in the partner's bubble. |
 | `danger_alert` | option | yes/no | The mark over the wild monsters that would crush the partner. |
+| `farm_bubble` | option | yes/no | The Meat bubble over the meat farmer while a harvest waits. |
 | `open_menu` | command | — | Opens the pause menu (the HUD's menu button). |
 | `shop_job_rules` | command | — | Opens the shop job's rules panel (the ? button on its bar). |
 | `minimap_visible` | option | yes/no | The old switch minimap replaces: true is on, false off. |
@@ -271,11 +299,13 @@ UI API version: **0.42.0**.
 | `pause_menu.start_page` | setting | text | options when Esc or Select opened the menu on its options page. |
 | `pause_menu.preview_player` | setting | yes/no | Opens the player page directly (previews). |
 | `pause_menu.sleep_enabled` | setting | yes/no | Whether the partner can go to sleep now. |
+| `pause_menu.praise_enabled` | setting | yes/no | False while the partner takes no praise or scold (a care-free species); unset means true. |
 | `pause_menu.fishing` | setting | number | 0 without a rod, 1 with a rod but no water, 2 the player can fish. |
 | `hud.clock.year` | setting | number | The year of the game clock, for the date header. |
 | `hud.clock.day` | setting | number | The day of the game clock, for the date header. |
 | `field.player_x` | setting | number | The player's position in the window as a percentage, from where the menu's box grows. |
 | `field.player_y` | setting | number | The player's position in the window as a percentage, from where the menu's box grows. |
+| `tamer_look.offered` | setting | yes/no | Whether the packs have parts to wear (data/tamer_looks), so the player page offers the look page. |
 | `season` | setting | text | The current season, when seasons are on. |
 | `player.name` | setting | text | The player's name. |
 | `player.level` | setting | number | The player's level. |
@@ -309,9 +339,12 @@ UI API version: **0.42.0**.
 | `player.city.levels` | setting | text | The residents' levels, as a list. |
 | `player.city.points` | setting | text | The prosperity points each resident adds, as a list. |
 | `player.city.recruited` | setting | text | Which residents have been recruited, as a list. |
+| `player.city.ids` | setting | text | The residents' species ids, as a list; empty where the rules give a number. |
 | `player.city.residents` | setting | number | The residents recruited. |
 | `player.city.total` | setting | number | The residents there are. |
 | `player.city.prosperity` | setting | number | The city's prosperity. |
+| `player.perks.on` | setting | yes/no | Whether the ruleset has player level perks (the Perks tab shows). |
+| `player.perks.level.<n>` | setting | text | The perks player level n (1 to 10) gives, as key=value pairs; empty for none. |
 | `evoreq.version` | setting | number | Goes up each time the evolution requirements below change. |
 | `evoreq.ready` | setting | yes/no | The evolution requirements are published. |
 | `evoreq.random` | setting | yes/no | The natural evolution draws among every qualifying target. |
@@ -342,7 +375,7 @@ UI API version: **0.42.0**.
 | `ui_plugins` | option | yes/no | The plugins in ui/addons (addons of type plugin), all on or all off. |
 | `ui_plugins.count` | setting | number | How many plugins are offered. |
 | `ui_addon_reload` | command | — | Reads the interface in use and the plugins again from their files. |
-| `text_font` | option | text | The font of the text with the original look: modern or original. |
+| `text_font` | option | text | The font of the text with the original look: modern, original (the proportional one) or classic (the original game's). |
 | `walk_control` | option | text | Walking with the keyboard or the mouse: keys or mouse. |
 | `autosave` | option | yes/no | Autosave. |
 | `world_map` | option | yes/no | The island map. |
@@ -352,11 +385,15 @@ UI API version: **0.42.0**.
 | `minimap_enemies` | option | yes/no | Enemies on the minimap. |
 | `bulk_trades` | option | yes/no | Bulk trades. |
 | `long_names` | option | yes/no | Long names. |
+| `optional_partner_name` | option | yes/no | The partner may keep its species name. |
 | `evolution_requirements` | option | yes/no | The evolution requirements on the chart. |
 | `canonical_stages` | option | yes/no | Canonical stage names. |
 | `status_extras` | option | yes/no | The extras of the partner's page. |
 | `rare_items` | option | yes/no | Rare items. |
 | `battle_speed` | option | text | Battle speed: normal, key or fast. |
+| `game_speed` | option | text | The whole game's speed: x1, x2 or x4. |
+| `battle_bits` | option | text | A won battle's bits multiplier: x1, x2, x3 or x5. |
+| `auto_pause` | option | yes/no | Start's pause opens when the window loses its focus. |
 | `enemy_hp_bars` | option | yes/no | Enemies' HP bars. |
 | `gym_sessions` | option | number | Gym sessions in a row. |
 | `quick_battle_start` | option | yes/no | Quick battle start. |
@@ -369,6 +406,10 @@ UI API version: **0.42.0**.
 | `coop_roam` | option | text | Where the players of a co-op room this player hosts may go: together or free. |
 | `roaming_rare_chance` | option | text | How often the roaming rares appear: original, percent_5, percent_10, percent_25 or percent_50. |
 | `skip_evolution` | option | yes/no | Skip the evolution scene. |
+| `fast_tallies` | option | yes/no | The training and battle result counts go faster. |
+| `frame_tall_partner` | option | yes/no | The field's camera frames a big partner. |
+| `walk_as_rookie` | option | yes/no | A partner past Rookie walks the field as the Rookie it was. |
+| `stream_effects` | option | yes/no | A stream's viewers vote on or pay for small effects through the streamer's own bot. |
 | `hold_to_cancel_evolution` | option | yes/no | Holding cancel stops an evolution the hours chose. |
 | `evolution_timer_info` | option | yes/no | The hours left to the evolution check and the short-life warning. |
 | `random_eligible_evolution` | option | yes/no | A natural evolution draws among every qualifying target. |
@@ -379,6 +420,8 @@ UI API version: **0.42.0**.
 | `angemon_event_zone` | option | yes/no | Angemon's event zone. |
 | `whamon_in_water` | option | yes/no | Whamon in the water. |
 | `boosted_techniques` | option | yes/no | Boosted techniques. |
+| `weather_effects` | option | yes/no | Weather effects: the field's weather changes battles, care, fishing, crops and spawns. |
+| `wild_evolution` | option | yes/no | Wild evolution: with a pack that allows it, a weaker wild enemy may evolve mid-fight. |
 | `auto_quality` | option | yes/no | Automatic quality: the game adjusts the graphics to the frame time. |
 | `graphics_preset` | option | text | Graphics preset: performance, balanced or quality (the default look); custom when the options match none. |
 | `graphics.mode` | setting | text | How the game draws: card, compatible (the Vulkan 1.2 path) or processor. |
@@ -408,11 +451,21 @@ UI API version: **0.42.0**.
 | `save_notice` | option | yes/no | The save notice. |
 | `need_bubble_stack` | option | yes/no | All the active needs over the partner. |
 | `need_meters` | option | yes/no | The need meters. |
+| `care_menu` | option | yes/no | The care menu. |
+| `care_bubbles` | option | yes/no | The care bubbles. |
+| `sprint` | option | yes/no | Sprint. |
+| `battle_bag_filter` | option | yes/no | The battle bag's filter. |
+| `menu_vitals` | option | yes/no | The partner's HP and MP under the field menu. |
+| `farm_bubble` | option | yes/no | The Meat bubble over the meat farmer. |
 | `danger_alert` | option | yes/no | The danger alert. |
+| `damage_arrows` | option | yes/no | Damage arrows: up or down beside a hit's number by how its specialty fares. |
 | `shop_job_bar` | option | yes/no | The shop job bar. |
 | `name_spacing` | option | yes/no | Name spacing. |
 | `shop_extras` | option | yes/no | Shop extras. |
+| `remember_chart_place` | option | yes/no | The chart opens where it was left. |
+| `animated_icons` | option | yes/no | The chart's and the City's icons move. |
 | `favorite_food` | option | yes/no | The partner's favorite food. |
+| `reduce_flashes` | option | yes/no | Soft, dim lightning and whole-screen technique flashes. |
 | `entry` | argument | text | When coming back from the partner's menu: items or partner, the entry that gets the focus in the original layout. |
 
 ### `ui_notice`
@@ -420,6 +473,21 @@ UI API version: **0.42.0**.
 | Name | Kind | Value | What it is |
 |---|---|---|---|
 | `ui_addon.problem` | setting | text | Why the chosen interface could not be used; empty if it could. |
+
+### `screenshot_notice`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `screenshot.file` | setting | text | The file the last screenshot went to; empty when it could not be written. |
+
+### `stream_notice`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `stream.choices` | setting | text | The effects on the vote, by id, split by |. |
+| `stream.tallies` | setting | text | Their votes, in the same order, split by |. |
+| `stream.seconds` | setting | number | The seconds left on the vote. |
+| `stream.fired` | setting | text | The last effect fired and the viewer who picked it, split by |; empty before the first. |
 
 ### `software_notice`
 
@@ -477,6 +545,7 @@ UI API version: **0.42.0**.
 | `evolution_notice.cancel` | setting | yes/no | Whether the prompt to hold cancel and stop the evolution shows. |
 | `evolution_notice.fill` | setting | number | How far the cancel hold has filled, from 0 to 1. |
 | `evolution_notice.life` | setting | yes/no | Whether the once-a-day warning that the partner has little life left shows. |
+| `evolution_notice.stage` | setting | number | The stage of the new form once the evolution scene draws it (1 Fresh to 6 Mega); 0 otherwise. |
 
 ### `coop_hud`
 
@@ -661,6 +730,7 @@ UI API version: **0.42.0**.
 | Name | Kind | Value | What it is |
 |---|---|---|---|
 | `partner_menu.start_page` | setting | text | The page the menu opens on: items or status. |
+| `partner_menu.filter` | setting | text | In the field, the kind of item the bag lists (food, hp, mp, medicine; the care menu's rows); empty for every item. |
 | `partner_menu.context` | setting | text | battle for the player's bag in a battle; shortcut when opened from a shortcut (Cancel goes back to the field); empty in the field. |
 | `partner_menu.extra_presses` | setting | number | The presses of the extra button while the menu is open. |
 | `partner.revision` | setting | number | Goes up each time the partner settings below change. |
@@ -688,18 +758,30 @@ UI API version: **0.42.0**.
 | `partner.life_short` | setting | yes/no | Its life left is under a day or shorter than the evolution's wait. |
 | `partner.awake.<id>` | setting | number | Its wake-up and sleep hour and minute (status extras). |
 | `partner.favorite_food` | setting | text | The text key of its favorite food's name. |
+| `partner.weather.likes` | setting | text | The weather its species likes (clear, heavy_rain...); empty with weather_effects off. |
+| `partner.weather.dislikes` | setting | text | The weather its species dislikes; empty with weather_effects off. |
+| `partner.traits.on` | setting | yes/no | Whether the ruleset has traits; the traits page shows only then. |
+| `partner.trait.count` | setting | number | The traits in force: those of the forms of its current life while their level limit holds. |
+| `partner.trait.<n>.id` | setting | text | The trait's id. |
+| `partner.trait.<n>.name` | setting | text | The text key of the trait's name (trait_names.&lt;id&gt;, from a pack). |
+| `partner.trait.<n>.description` | setting | text | The text key of the trait's description (trait_descs.&lt;id&gt;, from a pack). |
+| `partner.trait.<n>.species` | setting | text | The text key of the name of the form it comes from. |
 | `partner.profile.type` | setting | number | Its type. |
+| `partner.profile.level` | setting | number | Its species' stage: 1 Fresh, 2 In-Training, 3 Rookie, 4 Champion, 5 Ultimate, 6 Mega. |
 | `partner.profile.active` | setting | number | Its activity pattern. |
 | `partner.profile.special.<n>` | setting | number | A special type; -1 if none. |
 | `partner.technique.<n>.<id>` | setting | number or text | An equipped move: empty, name, power, mp, range, effect, boosted. |
 | `partner.technique.choice.<n>.<id>` | setting | number or text | A move of the grid: name, available, equipped, known, power, mp, range, effect, slot, special, boosted. |
+| `partner.technique.pages` | setting | number | The grid's pages of 56 cells: 1 for the original's; each more holds the techniques packs add (cells 56 onwards). |
+| `partner.technique.row.<n>.special` | setting | number | The specialty of a row past the first page (rows 7 onwards); -1 for an empty row. |
+| `partner.specialty.<n>.<id>` | setting | text | A specialty a pack's ruleset adds (7 onwards): name (a text key) and icon (an image path, or empty). |
 | `partner.technique.can_finish` | setting | yes/no | Whether the move editing can finish (a damage move is left). |
 | `partner.technique.result` | setting | text | The text key of the last change's message; empty if there is none. |
 | `partner.care_result` | setting | text | The text key of the last praise or scolding's message. |
 | `bag.revision` | setting | number | Goes up each time the bag settings below change. |
 | `bag.money` | setting | number | The player's money. |
 | `bag.slot.count` | setting | number | The bag's slots. |
-| `bag.slot.<n>.<id>` | setting | number or text | A slot: empty, name, description, description_species, count, dimmed, usable, discardable, item_color, icon, icon_rect, favorite. |
+| `bag.slot.<n>.<id>` | setting | number or text | A slot: empty, name, description, description_species, count, dimmed, usable, discardable, item_color, icon, icon_rect, favorite, care (the kinds of care it answers: food, hp, mp, medicine). |
 | `bag.result` | setting | text | The text key of the last bag action's message. |
 | `bag.result_item` | setting | text | The item of the last bag action. |
 | `bag.throw_pick` | setting | yes/no | Whether this bag is a co-op guest's battle bag, whose tab_previous and tab_next pick the partner its item flies to. |
@@ -716,6 +798,7 @@ UI API version: **0.42.0**.
 | `language` | option | text | The language, for the text the page lays out by hand. |
 | `status_extras` | option | yes/no | The extras of the status page. |
 | `evolution_timer_info` | option | yes/no | The hours left to the evolution check and the short-life mark. |
+| `battle_bag_filter` | option | yes/no | In a battle, the bag lists only the items a battle can use. |
 | `favorite_food` | option | yes/no | The partner's favorite food. |
 
 ### `skin_picker`
@@ -833,6 +916,8 @@ UI API version: **0.42.0**.
 | `field.dangers(): table` | query | table | The danger marks over the wild monsters that would crush the partner: slot, x and y (percentage); empty with the option off or the field stopped. |
 | `field.shop_job` | event | table | The shop job changed. Comes from `shop_job.revision`. |
 | `field.danger` | event | table | The danger marks changed. Comes from `hud.danger.revision`. |
+| `field.farm_bubble(): table?` | query | table | The Meat bubble over the meat farmer: x and y (percentage), icon and icon_rect; nil while no harvest waits, the farmer is off the window, the field is stopped or the option is off. |
+| `field.farm` | event | table | The farm bubble changed. Comes from `hud.farm.revision`. |
 
 ### `partner`
 
@@ -840,13 +925,15 @@ UI API version: **0.42.0**.
 |---|---|---|---|
 | `partner.status(): table` | query | table | The bars (meters: id, label_key, value, min, max, two_tone, mood), the HP and MP (pools) and what it thinks of the map (area: liked, disliked or nil). |
 | `partner.needs(): table` | query | table | The needs in order: id, label_key, active and urgency (1 the most urgent; 0 if it does not have it). |
+| `partner.alerts(): table` | query | table | The alerts in order (low_hp, low_mp, scold): id, label_key, active, icon and icon_rect. |
+| `partner.care(): table` | query | table | The care menu's rows, the most urgent first: need, filter and urgent; and urgent, whether any is. |
 | `partner.gauges(): table` | query | table | The need meters in order (hunger, toilet, tired): id, label_key, value, max, fill (percentage) and active. |
 | `partner.bubble(): table` | query | table | Where its head is in the window: visible, x, y (percentage) and evolving (the evolution bubble's box, or nil). |
 | `partner.extras(): table?` | query | table | Care mistakes, battles and hours lived; nil if the player has the status extras off. |
 | `partner.praise(): boolean` | action | yes/no | Asks to praise it. |
 | `partner.scold(): boolean` | action | yes/no | Asks to scold it. |
 | `partner.toggle_technique(slot: integer): boolean, string?` | action | yes/no | Asks to equip or remove the move of that slot of the species. |
-| `partner.changed` | event | table | Something about the partner changed; name says which setting. Comes from `hud.revision partner.revision hud.meter.0.label hud.meter.1.label hud.pool.0.label hud.pool.1.label hud.need.0.label hud.need.1.label hud.need.2.label hud.need.3.label hud.need.4.label hud.need.5.label hud.gauge.0.label hud.gauge.1.label hud.gauge.2.label`. |
+| `partner.changed` | event | table | Something about the partner changed; name says which setting. Comes from `hud.revision partner.revision hud.meter.0.label hud.meter.1.label hud.pool.0.label hud.pool.1.label hud.need.0.label hud.need.1.label hud.need.2.label hud.need.3.label hud.need.4.label hud.need.5.label hud.gauge.0.label hud.gauge.1.label hud.gauge.2.label hud.alert.0.label hud.alert.1.label hud.alert.2.label`. |
 | `partner.bubble_moved` | event | table | Its head moved in the window. Comes from `hud.partner.revision`. |
 
 ### `bag`
@@ -856,7 +943,7 @@ UI API version: **0.42.0**.
 | `bag.count(): integer` | query | number | The bag's slots. |
 | `bag.money(): integer` | query | number | The player's money. |
 | `bag.field(index: integer, name: string): any` | query | number or text | A piece of data of a slot, or its default value. |
-| `bag.slot(index: integer): table` | query | table | A slot: empty, name, description, description_species, count, dimmed, usable, discardable, item_color, icon, icon_rect, favorite. |
+| `bag.slot(index: integer): table` | query | table | A slot: empty, name, description, description_species, count, dimmed, usable, discardable, item_color, icon, icon_rect, favorite, care (the kinds of care it answers: food, hp, mp, medicine). |
 | `bag.result(): table?` | query | table | The answer to the last action: key (the message's key) and item; nil before any. |
 | `bag.use(index: integer): boolean, string?` | action | yes/no | Asks to use the item of a slot. |
 | `bag.drop(index: integer): boolean, string?` | action | yes/no | Asks to drop the item of a slot. |
@@ -905,6 +992,7 @@ UI API version: **0.42.0**.
 | `battle.menu.<n>.problem` | setting | text | In a folder battle, the text key of why the move cannot be ordered now (not enough MP, finisher not ready...); empty when it can. |
 | `battle.menu.<n>.area` | setting | text | In a folder battle, a technique's area: around_self, around_target or global; empty when it reaches its target alone. |
 | `battle.menu.<n>.friendly_fire` | setting | yes/no | In a folder battle, whether the technique also hits the partner's own side. |
+| `battle.menu.<n>.icon_image` | setting | text | A technique of a pack's added specialty: that specialty's icon (an image path) to draw instead of the icon's sprite; empty otherwise. |
 | `battle.menu.motion` | setting | number | Goes up each time the strip or the partner's bars move, or the icon under the cursor blinks. |
 | `battle.menu.top` | setting | number | The strip's top edge, in lines from the screen's center. |
 | `battle.menu.bottom` | setting | number | The strip's bottom edge. |
@@ -944,6 +1032,11 @@ UI API version: **0.42.0**.
 | `battle.finisher.gauge` | setting | text | The charge gauge over the partner during the aura: its top-left corner (x, y as percentages), or empty. |
 | `battle.revive_seconds` | setting | number | The countdown to revive the fainted partner; -1 without one. |
 | `battle.match_seconds` | setting | number | The clock of a cup battle; -1 in the other battles. |
+| `battle.weather.kind` | setting | text | The field's weather in this battle (the weather_effects option): clear, cloudy, light_rain, heavy_rain, light_snow, heavy_snow, fog, storm or wind; empty without weather (a map without it, an arena, a cup or a versus battle). |
+| `battle.weather.up.count` | setting | number | How many specialties the weather favours. |
+| `battle.weather.up.<n>.name` | setting | text | The name key of a specialty the weather favours (battle.specialty.&lt;n&gt; for a base one). |
+| `battle.weather.down.count` | setting | number | How many specialties the weather hinders. |
+| `battle.weather.down.<n>.name` | setting | text | The name key of a specialty the weather hinders. |
 | `battle.bag.available` | setting | yes/no | Whether the bag can be opened. |
 | `battle.bag.open` | setting | yes/no | Whether the bag is open over the battle. |
 | `battle.folder.active` | setting | yes/no | Whether the battle is a Folder battle: the strip gives orders and stances. |
@@ -996,6 +1089,8 @@ UI API version: **0.42.0**.
 | `battle.intro.pieces` | setting | text | The banner's pieces: seven numbers each (x, y, width, height, texture, trail, left). |
 | `battle.damage.revision` | setting | number | Goes up each time the numbers over the fighters change. |
 | `battle.damage.numbers` | setting | text | The numbers over the fighters: seven values each (x, y, dx, dy, value, color, icon). |
+| `battle.damage.advantages` | setting | text | One value per number, in the same order: how its hit's specialty fared (2, 1, 0, -1, -2). |
+| `damage_arrows` | option | yes/no | Whether the numbers show the damage arrows. |
 | `battle.hp_bars.revision` | setting | number | Goes up each time the enemies' health bars, the markers or the fainted partner's countdown change. |
 | `battle.hp_bars.always` | setting | yes/no | Whether the enemies' health bars are shown for the whole battle. |
 | `battle.hp_bars` | setting | text | The enemies' health bars: nine values each. |
@@ -1022,12 +1117,12 @@ UI API version: **0.42.0**.
 | `battle.state(): table` | query | table | The battle: phase, active, fast, frame_seconds, bag (available, open, item_in_flight), revive_seconds and match_seconds (or nil), cup (a cup battle) and helper (a co-op guest whose partner is not in the fight: no orders, its finisher key cheers). |
 | `battle.fighters(): table` | query | table | The fighters, the partner first: name_key, status_key, hp, max_hp, mp, max_mp, fainted, hp_bar, id, tag, targeted and queued. |
 | `battle.allies(): table` | query | table | The other players' partners fighting beside this player's in a co-op battle (empty otherwise): name_key, status_key, hp, max_hp, mp, max_mp, fainted and revive_seconds (a fallen ally's countdown, or nil). |
-| `battle.commands(): table` | query | table | The command strip, the finisher first: command, label_key, icon, available, current, mp_cost, problem_key (folder battle: why the move cannot be ordered now, or ""), area and friendly_fire (folder battle: the technique's area, "" for one target, and whether it hits allies). |
+| `battle.commands(): table` | query | table | The command strip, the finisher first: command, label_key, icon, available, current, mp_cost, problem_key (folder battle: why the move cannot be ordered now, or ""), area and friendly_fire (folder battle: the technique's area, "" for one target, and whether it hits allies), icon_image (a pack's added specialty's icon, or ""). |
 | `battle.finisher(): table` | query | table | The finisher: progress, goal, ready, charging (the aura), charge (as a percentage) and gauge (the charge gauge's top-left corner over the partner: x, y as percentages, or nil). |
 | `battle.folder(): table` | query | table | The folder battle's order panel: active, move_key, phase, phase_percent, committed, active_target_key, active_tag, queue (move keys), queue_targets (their foes' name keys), queue_tags, target_key, target_tag, stance, bar, bar_max, broken, broken_seconds, stance_delay_seconds and notice (an order that just ended other than done: key, move_key, reason_key, by_key; or nil). |
 | `battle.strip(): table` | query | table | Where the strip and the partner's bars are when entering and leaving: top, bottom, blink, hp_x and mp_x (or nil). |
 | `battle.intro(): table` | query | table | The opening: step, anger (3 marks), flee (8), anger_scale, flash and pieces (the banner's pieces, with key). |
-| `battle.numbers(): table` | query | table | The numbers over the fighters: x, y (percentage), dx, dy, value, kind (damage, gain, poison) and icon. |
+| `battle.numbers(): table` | query | table | The numbers over the fighters: x, y (percentage), dx, dy, value, kind (damage, gain, poison), icon and advantage (2 and 1 an advantage, -1 and -2 a disadvantage, 0 none or with damage_arrows off). |
 | `battle.hp_bars(): table` | query | table | The enemies' health bars: always and bars (enemy, x, y, left, top, fill, red, green, hp). |
 | `battle.markers(): table` | query | table | The 1P and COM markers: fighter (0 the partner, 1 the rival), x and y (percentage). |
 | `battle.stun_signs(): table` | query | table | The stun signs over the fighters: left, top, width and height (percentage). |
@@ -1123,6 +1218,7 @@ UI API version: **0.42.0**.
 | `versus.f.<n>.menu` | setting | number | How many commands its strip has. |
 | `versus.f.<n>.hover` | setting | number | The command pointed at in its strip (the rival's, its current command). |
 | `versus.f.<n>.menu.<n>.icon` | setting | text | The icon of a strip command; empty for the finisher. |
+| `versus.f.<n>.menu.<n>.icon_image` | setting | text | The image of a strip technique's added specialty (a pack's), or empty. |
 | `versus.f.<n>.command_name` | setting | text | The text key of the command pointed at, or empty. |
 | `versus.log` | setting | number | How many lines what has happened has. |
 | `versus.log.<n>.key` | setting | text | The text key of the line. |
@@ -1151,7 +1247,7 @@ UI API version: **0.42.0**.
 | `versus.entry(): table` | query | table | The code typed (typed) and whether the last one was not valid (bad). |
 | `versus.saves(): table` | query | table | The saves: player, nickname, partners and usable. |
 | `versus.lineup(): table` | query | table | The partners (name, species_key, stats, picked) and the chosen ones (picks, their names). |
-| `versus.fighters(): table` | query | table | The two sides, the host first: hp, max_hp, mp, max_mp, segments, finisher_ready, hover, icons (the strip) and command_key (the command pointed at). |
+| `versus.fighters(): table` | query | table | The two sides, the host first: hp, max_hp, mp, max_mp, segments, finisher_ready, hover, icons (the strip), icon_images (an added specialty's image per icon, or "") and command_key (the command pointed at). |
 | `versus.log(): table` | query | table | What has happened, the latest last: key, who, what_key and amount. |
 | `versus.results(): table` | query | table | The battles played (rounds: won, lost, draw) and the series' winner (winner). |
 | `versus.score(): table` | query | table | The score screen: round, offset, flash, black, results and sides (wins, losses, faces). |
@@ -1312,6 +1408,8 @@ UI API version: **0.42.0**.
 | `poop_care.achievement.<n>.id` | setting | text | The achievement's id. |
 | `poop_care.achievement.<n>.held` | setting | yes/no | Whether the achievement is unlocked. |
 | `poop_care.achievement.<n>.partner` | setting | yes/no | Whether it is the partner's own, of its current life. |
+| `poop_care.achievement.<n>.progress` | setting | number | How far the counter of an achievement that counts something is, capped at its goal; -1 for one without a counter. |
+| `poop_care.achievement.<n>.goal` | setting | number | The count that unlocks it (piles, bags emptied in File City, clean days, or the piles the partner left for Always Clean); -1 for one without a counter. |
 | `poop_care.legacy.count` | setting | number | How many achievements earlier partners kept. |
 | `poop_care.legacy.<n>.species` | setting | text | The text key of the earlier partner's species. |
 | `poop_care.legacy.<n>.life` | setting | number | Which life it was, from 1. |
@@ -1324,10 +1422,16 @@ UI API version: **0.42.0**.
 | `poop_care.toast.revision` | setting | number | Goes up each time a new notice is shown. |
 | `carer.state(): table?` | query | table | The score, the level and the bag, or nil while the poop cleanup is off: kit, prompt, prompt_x, prompt_y, bag, capacity, score, level, level_key, level_from, next, progress, title, popup and popup_revision. |
 | `carer.notice(): table?` | query | table | The notice shown now, or nil: key, name_key, thing_key and number. |
-| `carer.achievements(): table` | query | table | The achievements in order: id, name_key, description_key, held and partner. |
+| `carer.achievements(): table` | query | table | The achievements in order: id, name_key, description_key, held, partner, and progress and goal (nil for one without a counter). |
 | `carer.legacy(): table` | query | table | The achievements earlier partners kept: species_key, life, id and name_key. |
 | `carer.changed` | event | table | The score, the bag or the achievements changed. Comes from `poop_care.revision`. |
 | `carer.notice` | event | table | A new notice is shown. Comes from `poop_care.toast.revision`. |
+
+### `weather`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `weather.battle(): table` | query | table | The field's weather in the battle under way: kind (empty without weather), up and down (the name keys of the specialties it favours and hinders). |
 
 ### `main_menu`
 
@@ -1336,6 +1440,7 @@ UI API version: **0.42.0**.
 | `title_landing` | command | yes/no | Whether the menu shows its landing (the press-start view); sent each time it is entered or left. |
 | `play` | command | — | Starts a new game: the slots or the game modes come next. |
 | `continue` | command | — | Loads the last save. |
+| `new_game_plus` | command | — | Starts a New Game+ keeping the newest cleared save's record: the slots come next. |
 | `erase` | command | — | Opens the save slots to erase one. |
 | `versus` | command | — | Opens online versus (from the main menu or the online hub). |
 | `title_options` | command | — | Opens the options over the title. |
@@ -1392,6 +1497,22 @@ UI API version: **0.42.0**.
 | `egg_box_choose` | command | number | The egg the player chose (from 0). |
 | `egg_box_closed` | command | number | The box finished closing on the chosen egg (from 0). |
 
+### `collections`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `page` | argument | text | The page it opens on: medals or cups. |
+| `collections.medals.count` | setting | number | How many medals data/medals lists, the packs' ones included. |
+| `collections.medals.held` | setting | text | Which medals the player holds, in the table's order: 1 held, 0 not ("1,0,0"). |
+| `collections.cups.count` | setting | number | How many cups the list shows with the current filter. |
+| `collections.cups.filter` | setting | text | The cup list's filter: all, today, not_won, added or curling. |
+| `collections.medal` | report | number | The base medal the game turns in 3D in the medal card, from 0 to 14; -1 none. |
+| `collections.cup_filter` | report | text | The filter the screen asks for; the game lists the cups again for it. |
+| `counter` | argument | yes/no | Opened from the arena counter: the cups page enters a pack's cup held today on confirm. |
+| `collections.notice` | setting | text | The text key of the receptionist's line when the counter turns a cup down; empty for none. |
+| `collections.notice_count` | setting | number | How many times the counter turned a cup down: a new line shows when it grows. |
+| `collections_enter_cup` | command | text | From the arena counter: enters the cup with this id, or leaves the receptionist's line saying why not. |
+
 ### `destination_choice`
 
 | Name | Kind | Value | What it is |
@@ -1440,6 +1561,12 @@ UI API version: **0.42.0**.
 |---|---|---|---|
 | `shop_job_rules_close` | command | — | Closes the rules panel. |
 
+### `care_menu`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `care_menu` | option | yes/no | The care menu. |
+
 ### `card_shop`
 
 | Name | Kind | Value | What it is |
@@ -1487,6 +1614,27 @@ UI API version: **0.42.0**.
 | Name | Kind | Value | What it is |
 |---|---|---|---|
 | `ds_select` | command | — | Closes the panel and presses the pad's Select. |
+
+### `touch_layout_editor`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `touch_layout_edit` | command | — | Closes the touch console's settings panel and starts moving the touch controls. |
+| `touch_layout_resize` | command | number | Makes the picked control bigger (positive steps) or smaller (negative). |
+| `touch_layout_split` | command | — | Splits the picked control's group so each button moves alone, or joins it back. |
+| `touch_layout_reset` | command | — | Puts the controls of this orientation back where the game places them. |
+| `touch_layout_done` | command | — | Keeps the layout in the settings file and closes the editor. |
+
+### `tamer_look`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `tamer_look.part.<slot>` | setting | text | The text key of the part the slot wears; empty for the base tamer's. |
+| `tamer_look.choices.<slot>` | setting | number | How many looks the slot offers, the base tamer's included. |
+| `tamer_look_open` | command | — | Opens the look page for the tamer in play. |
+| `tamer_look_next` | command | text | Wears the slot's next part (the slot's id); after the last, the base tamer's. |
+| `tamer_look_previous` | command | text | Wears the slot's previous part (the slot's id). |
+| `tamer_look_done` | command | — | Keeps the look and closes the page. |
 
 ### `dev_menu`
 

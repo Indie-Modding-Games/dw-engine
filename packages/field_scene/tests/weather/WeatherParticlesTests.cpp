@@ -4,6 +4,8 @@
 #include <doctest/doctest.h>
 
 #include <algorithm>
+#include <cmath>
+#include <cstdint>
 #include <cstdlib>
 
 using dwe::app::WeatherFrame;
@@ -214,6 +216,45 @@ TEST_CASE("a storm's lightning flashes now and then, the same every time, and br
   };
   CHECK(additive(dwe::app::weatherQuads(lookOf(WeatherKind::Storm), frameAt(at + 0.15))) == 1);
   CHECK(additive(dwe::app::weatherQuads(lookOf(WeatherKind::Storm), frameAt(at + 0.9))) == 0);
+}
+
+TEST_CASE("with reduce flashes the lightning swells softly and stays dim") {
+  std::int64_t slot = 0;
+  while (!dwe::app::lightningStrike(slot)) {
+    ++slot;
+  }
+  const auto strike = *dwe::app::lightningStrike(slot);
+  float brightest = 0.0F;
+  float steepest = 0.0F;
+  float last = 0.0F;
+  constexpr double Step = 1.0 / 60.0;
+  for (double at = strike.at - 0.1; at < strike.at + 1.5; at += Step) {
+    const float glow = dwe::app::lightningGlow(at);
+    brightest = std::max(brightest, glow);
+    steepest = std::max(steepest, std::abs(glow - last));
+    last = glow;
+  }
+  CHECK(brightest > 0.0F);
+  CHECK(brightest <= dwe::app::ReducedFlashPeak * strike.strength + 1e-4F);
+  CHECK(steepest < 0.01F);
+  CHECK(dwe::app::lightningGlow(strike.at + 1.4) == 0.0F);
+
+  const auto lightning = [](const std::vector<WeatherQuad>& quads) {
+    float alpha = 0.0F;
+    for (const WeatherQuad& quad : quads) {
+      if (quad.blend == dwe::app::WeatherBlendMode::Additive) {
+        alpha = std::max(alpha, quad.color.a);
+      }
+    }
+    return alpha;
+  };
+  WeatherFrame soft = frameAt(strike.at + 0.6);
+  soft.reduceFlashes = true;
+  const float full =
+      lightning(dwe::app::weatherQuads(lookOf(WeatherKind::Storm), frameAt(strike.at + 0.14)));
+  const float reduced = lightning(dwe::app::weatherQuads(lookOf(WeatherKind::Storm), soft));
+  CHECK(reduced > 0.0F);
+  CHECK(reduced <= full * 0.3F);
 }
 
 TEST_CASE("under the map's own mist a foggy weather draws its clouds but no haze") {

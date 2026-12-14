@@ -47,6 +47,8 @@ struct StartOptions {
   // A weather forced on every map that has weather (--weather clear|cloudy|rain|heavy-rain|snow|
   // heavy-snow|fog|storm|wind|none), for captures; the climate's own weather otherwise.
   std::optional<game::weather::WeatherKind> weather;
+  // --weather <id> of a pack's custom weather (field/weather_kinds.yaml) instead of a base one.
+  std::string customWeather;
   // A season forced in place of the calendar's (--season spring|summer|autumn|winter|none), for
   // captures: its look and its name, with the Seasons option on.
   std::optional<game::weather::Season> season;

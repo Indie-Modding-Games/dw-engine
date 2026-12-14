@@ -164,6 +164,21 @@ void bindImprovements(ActionMap& map) {
   // coop_trades.hpp): T, and the pad's right stick press, which the original's pad never had.
   map.bind(actions::Trade, KeyBinding{keys::T});
   map.bind(actions::Trade, GamepadButtonBinding{GamepadButton::RightStick});
+
+  // The care menu (apps/docs/guides/quality-of-life.md): C, and the pad's D-pad up, which the
+  // field leaves free.
+  map.bind(actions::Care, KeyBinding{keys::C});
+
+  // A screenshot of the game (a dwe improvement; apps/game ScreenshotTaker.hpp): F8, and Print
+  // Screen where the desktop leaves it to the game.
+  map.bind(actions::Screenshot, KeyBinding{keys::F8});
+  map.bind(actions::Screenshot, KeyBinding{keys::PrintScreen});
+  map.bind(actions::Care, GamepadButtonBinding{GamepadButton::DpadUp});
+
+  // Held while running: sprint. Left Alt, and the pad's right trigger, which only a fight reads.
+  map.bind(actions::Sprint, KeyBinding{keys::LeftAlt});
+  map.bind(actions::Sprint,
+           GamepadAxisBinding{.axis = GamepadAxis::RightTrigger, .direction = 1.0F});
 }
 
 void bindDebugKeys(ActionMap& map) {

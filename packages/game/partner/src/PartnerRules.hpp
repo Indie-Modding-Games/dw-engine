@@ -6,6 +6,7 @@
 #include <PartnerStrategies.hpp>
 #include <Ruleset.hpp>
 #include <TrainingRules.hpp>
+#include <Traits.hpp>
 
 #include <memory>
 
@@ -18,6 +19,8 @@ struct PartnerRules {
   LifeRules life;
   TrainingRules training;
   PartnerStrategies strategies;
+  // The ruleset's species traits; none without its traits section.
+  ruleset::TraitRules traits;
 };
 
 // Reads the partner's sections of a ruleset and builds their strategies.

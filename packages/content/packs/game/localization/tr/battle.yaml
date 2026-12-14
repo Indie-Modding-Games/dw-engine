@@ -1,0 +1,124 @@
+# The battle screen (ui/battle) and the battle's own keys (packages/game/battle: text_keys.hpp). The command row shows the
+# original's command names (btl.command_names) and move names; command.* is the engine's fallback for tools.
+command.none: "Yok"
+command.flee: "Kaç"
+command.attack: "Saldır"
+command.your_call: "Sen bilirsin"
+command.moderate: "Ölçülü"
+command.distance: "Mesafe"
+command.defend: "Savun"
+command.change: "Değiştir"
+command.technique_1: "Teknik 1"
+command.technique_2: "Teknik 2"
+command.technique_3: "Teknik 3"
+command.technique_4: "Teknik 4"
+command.finisher: "Bitirici"
+outcome.victory: "Zafer!"
+outcome.fled: "Güvenle kaçtın."
+outcome.defeat: "Yenildin..."
+# The bits the player holds, in the box the won bits move into.
+outcome.total: "Toplam"
+status.poison: "Zehirli"
+status.confusion: "Şaşkın"
+status.stun: "Sersem"
+status.flatten: "Ezik"
+# The end box types the original's own lines (btl.battle_effect_messages); these finish one or are the engine's. The
+# marks are the original's: {color:7} yellow, {color:1} white, {br} a new row, {wait} the row that ends the line and
+# waits. {amount} is the MP bonus in percent, after the original's "reduced by".
+result.mp_bonus_percent: " %{amount}!{wait}"
+# {amount} is the bits won.
+result.bits: "{amount} {amount:bit|bit} kazandın."
+# {amount} is how many lives the partner lost.
+result.lives_lost: "Partnerin{br}{color:7}{amount}{color:1} {amount:can|can} kaybetti.{wait}"
+# {name} is the item's name and {amount} how many were lost.
+result.item_lost: "Kaybedilen: {color:7}{name}{color:1}{br}x{amount}.{wait}"
+# {name} is the name of who joined the city.
+result.recruit_joined: "{color:7}{name}{color:1}{br}şehre taşınacak!{wait}"
+result.wild_evolved: "Vahşi {color:7}{subject}{color:1}{br}{color:7}{name}{color:1} formuna evrimleşti!{wait}"
+# The short label before a healing or raise number over a fighter (modern look; the original look draws the icon).
+number_icon.hp: "HP"
+number_icon.mp: "MP"
+number_icon.offense: "SAL"
+number_icon.defense: "SAV"
+number_icon.speed: "HIZ"
+# {seconds} is the time left to get back up.
+revive_countdown: "Kalk! {seconds}"
+# After a technique's name on the strip: the MP it costs the partner ({mp}, a number).
+mp_cost: "{mp} MP"
+finisher: "Bitirici"
+# The finisher gauge's word and the "press" mark once it is full, which the original look draws over the gauge
+# (one more letter of the word for each step the gauge fills; in English it shows the original's pictures).
+finisher_word: "BİTİR!!"
+finisher_push: "BAS"
+# The word of the banner that opens a battle, in cells of the original's banner pieces: '#' a piece,
+# '.' a gap, 8 rows; a letter ends at a column with no piece, and at most 200 pieces fit. English
+# draws the original's own word.
+banner_shape: |-
+  .####....##...##..##...##....####.
+  ##..##..####..##..##..####..##....
+  ##.....##..##.##..##.##..##..####.
+  .####..##..##.##..##.##..##.....##
+  ....##.######.##..##.######.....##
+  ....##.##..##.##..##.##..##.#####.
+  ##..##.##..##..####..##..##...##..
+  .####..##..##...##...##..##..##...
+charge: "Bitiriciyi doldur!"
+charge_hint: "Art arda bas"
+prompt.command: "Emir ver"
+prompt.bag: "Eşyalar"
+prompt.cheer: "Moral ver"
+# The bag in battle: the button that opens it.
+bag.open: "Eşyalar"
+# The marks over the fighters of a cup match between two of the same species (STD_renderPlayerMarker).
+mark.partner: "1P"
+mark.rival: "COM"
+# Quick battles: the plate while a fight runs at twice the speed.
+fast: "x2"
+# The Folder battle (apps/docs/architecture/folder-battle.md): the strip's stances and the drop of the waiting orders, the
+# order queue's label, the active order's phase and the defense bar's word and break.
+stance.aggressive: "Saldırgan"
+stance.hold: "Sabit"
+stance.distance: "Mesafe"
+stance.guard: "Siper"
+folder.cancel_orders: "Sırayı temizle"
+folder.queue: "Emirler"
+folder.target: "Hedef"
+folder.phase.processing: "Düşünüyor"
+folder.phase.positioning: "İlerliyor"
+folder.phase.preparing: "Nişan alıyor"
+folder.phase.executing: "Uyguluyor"
+folder.phase.recovering: "Toparlanıyor"
+# A technique's reach beside its name on the strip: its area and whether it hits the own side too.
+folder.area.around_self: "Kendi çevresinde alan"
+folder.area.around_target: "Hedefte alan"
+folder.area.global: "Tüm saha"
+folder.friendly_fire: "dostlara da vurur"
+folder.broken: "Savunma kırıldı!"
+folder.guard: "Savunma"
+folder.end.interrupted: "Kesildi"
+folder.end.invalid: "Geçersiz"
+folder.end.cancelled: "İptal edildi"
+folder.end.replaced: "Değiştirildi"
+# A Folder order's endings told apart: the trainer's own cancel and the move that replaced one.
+folder.end.annulled: "Vazgeçildi"
+folder.end.replaced_by: "Yerine: {move}"
+# The stance chip while the break holds it, and its countdown.
+folder.forced: "zorunlu"
+folder.seconds: "{seconds} sn"
+# The finisher gauge once it is full.
+finisher_ready: "Hazır!"
+folder.problem.empty_slot: "Orada hamle yok"
+folder.problem.not_enough_mp: "Yeterli MP yok"
+folder.problem.finisher_not_ready: "Bitirici hazır değil"
+folder.problem.no_target: "Nişan alacak düşman yok"
+folder.problem.target_gone: "Düşmanı gitti"
+folder.problem.unreachable: "Düşmanına ulaşamıyor"
+folder.problem.stunned: "Sersem: dinlemiyor"
+# The base specialties' names, by number, for the weather's marks (battle.weather.up and down).
+specialty.0: "ATEŞ"
+specialty.1: "SAVAŞ"
+specialty.2: "HAVA"
+specialty.3: "TOPRAK"
+specialty.4: "BUZ"
+specialty.5: "MEKA"
+specialty.6: "PİSLİK"

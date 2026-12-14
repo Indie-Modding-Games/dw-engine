@@ -48,6 +48,9 @@ constexpr std::array OneOperandNpcOrders{
 constexpr std::array SpeciesNpcOrders{
     NamedSpeciesOrder{.name = story_api::LoadSpeciesModel, .run = &NpcOrders::loadSpeciesModel},
     NamedSpeciesOrder{.name = story_api::UnloadSpeciesModel, .run = &NpcOrders::unloadSpeciesModel},
+    NamedSpeciesOrder{.name = story_api::LoadSpeciesModelWide, .run = &NpcOrders::loadSpeciesModel},
+    NamedSpeciesOrder{.name = story_api::UnloadSpeciesModelWide,
+                      .run = &NpcOrders::unloadSpeciesModel},
 };
 
 constexpr std::array TwoOperandNpcOrders{
@@ -113,15 +116,15 @@ core::Result<void> StoryLuaHost::publishNpcApi(NpcOrders& orders,
                       return nothingFrom((orders.*run)((*operands)[0], (*operands)[1]));
                     }));
   }
-  published.push_back(api.publish(StoryNamespace, story_api::SpawnNpc,
-                                  [&orders](const ApiCall& call) -> core::Result<ApiValue> {
-                                    const auto operands = integers<3>(call);
-                                    if (!operands) {
-                                      return std::unexpected{operands.error()};
-                                    }
-                                    return nothingFrom(orders.spawnNpc(
-                                        (*operands)[0], (*operands)[1], (*operands)[2]));
-                                  }));
+  const auto spawnNpc = [&orders](const ApiCall& call) -> core::Result<ApiValue> {
+    const auto operands = integers<3>(call);
+    if (!operands) {
+      return std::unexpected{operands.error()};
+    }
+    return nothingFrom(orders.spawnNpc((*operands)[0], (*operands)[1], (*operands)[2]));
+  };
+  published.push_back(api.publish(StoryNamespace, story_api::SpawnNpc, spawnNpc));
+  published.push_back(api.publish(StoryNamespace, story_api::SpawnNpcWide, spawnNpc));
   return firstFailure(published);
 }
 

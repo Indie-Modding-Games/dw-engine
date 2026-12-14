@@ -1,0 +1,20 @@
+id: nb_translation
+version: 0.1.0
+layer: base
+priority: 2
+name:
+  en: "Norwegian Bokmål translation"
+  es: "Traducción al noruego bokmål"
+  nb: "Norsk oversettelse (bokmål)"
+description:
+  en: "The team's own translation of the original's texts into Norwegian Bokmål, as a delta over text/en of the base pack: only the Norwegian Bokmål, with the keys of text/en. See apps/docs/guides/translate.md."
+  es: "Traducción propia del equipo de los textos del original al noruego bokmål, como delta sobre text/en del paquete base: solo el noruego bokmål, con las claves de text/en. Ver apps/docs/guides/translate.md."
+  nb: "Lagets egen oversettelse av originalens tekster til norsk bokmål, som et tillegg oppå text/en i basispakken: bare norsk, med nøklene fra text/en. Se apps/docs/guides/translate.md."
+dependencies:
+  - id: base
+    min_version: 0.1.0
+schemas:
+  sign_overlay:
+    - signs/*/*
+  species_text:
+    - digimon/*/text/*

@@ -9,6 +9,7 @@ namespace dwe::session {
 
 class BattleAdapter;
 class CardsAdapter;
+class CollectionRecord;
 class InventoryAdapter;
 class StoryAdapter;
 
@@ -24,6 +25,8 @@ struct TournamentAdapterDesc {
   // them there are no extra prizes and no medal for the cards.
   InventoryAdapter* inventory = nullptr;
   CardsAdapter* cards = nullptr;
+  // Where a pack's cup won is kept (by id; a base cup is its story trigger).
+  CollectionRecord* record = nullptr;
 };
 
 } // namespace dwe::session

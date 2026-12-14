@@ -1,0 +1,13 @@
+# The skin coverage check's settings (packages/tooling/ci/skin_coverage.py; how it works:
+# apps/docs/guides/edit-menus.md#styling-a-new-screen-for-every-skin).
+#
+# base_skins: skins whose per-screen sheets are the layer every other look builds on. A skin that extends one of
+# them does not get its look from it: it needs a sheet of its own for each screen (or an entry below).
+base_skins: [modern]
+
+# inherit: the (screen, skin) pairs that rightly keep the generic look, each with why.
+inherit:
+  - {screen: dev_assets, skin: devvago, reason: "a notice for developers, styled in its structure.rcss alike in every skin"}
+  - {screen: dev_assets, skin: modern, reason: "a notice for developers, styled in its structure.rcss alike in every skin"}
+  - {screen: dev_assets, skin: original, reason: "a notice for developers, styled in its structure.rcss alike in every skin"}
+  - {screen: dev_assets, skin: pixel, reason: "a notice for developers, styled in its structure.rcss alike in every skin"}

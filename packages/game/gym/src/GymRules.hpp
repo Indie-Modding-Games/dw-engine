@@ -292,6 +292,7 @@ struct CountRules {
   std::int32_t sound = 0;
   std::int32_t hpMpMax = 0;
   std::int32_t statMax = 0;
+  std::int32_t pointsPerFrame = 1;
 };
 
 // The rate in tenths each line of the roulette pays.

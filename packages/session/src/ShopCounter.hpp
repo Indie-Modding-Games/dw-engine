@@ -6,7 +6,9 @@
 #include <ItemTable.hpp>
 #include <MapHeadLineKeys.hpp>
 #include <SectionRules.hpp>
+#include <ShopStall.hpp>
 
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <map>
@@ -63,6 +65,7 @@ struct ShopCounterRules {
   // tickItemMenuAmountBox: the alternative button moves the amount by this much.
   std::int32_t amountStep = 0;
   ShopLines lines;
+  std::vector<ShopStall> stalls{};
 };
 
 core::Result<ShopCounterRules> readShopCounterRules(const ruleset::Section& section);
@@ -75,6 +78,8 @@ struct ShopVisit {
   std::string keeperSpecies;
   // The recycle shop (openRecycleShop): it sells back what lost battles took, and buys nothing.
   bool recycle = false;
+  // The shop section's stall the visit opens (StallRoutine), which only sells its own items.
+  std::optional<std::size_t> stall = std::nullopt;
 };
 
 struct ShopCounterDesc {
@@ -208,6 +213,8 @@ public:
   [[nodiscard]] bool recycles() const;
   // Whether the open visit is the recycle shop's.
   [[nodiscard]] bool recycling() const { return visit_ && visit_->recycle; }
+  // Whether the open visit is a stall's.
+  [[nodiscard]] bool atStall() const { return visit_ && visit_->stall; }
 
   template <class Self>
   [[nodiscard]] auto& storyStock(this Self& self) {
@@ -235,6 +242,7 @@ private:
   std::optional<ShopVisit> visit_;
   StoryStock storyStock_{desc_.story};
   RecycleStock recycleStock_{this};
+  StallStock stallStock_;
   ShopTrade trade_{this};
   ShopKeeperTalk talk_{this, desc_.files, desc_.lineCache};
 };

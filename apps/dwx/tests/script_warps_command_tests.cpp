@@ -343,3 +343,39 @@ return { script = 0, sections = {
   // The packed document is now behind the Lua until it is written again.
   CHECK(scriptWarpsCommand(folders, {}, dwe::dwx::DefaultTransportRules) == dwe::dwx::ExitUnknown);
 }
+
+namespace {
+
+void writeAddedMap(const TempFolder& folder, std::string_view destination) {
+  std::string town{TownModule};
+  town.replace(town.find("118"), 3, "\"my_mod:cave\"");
+  writeContent(folder, town);
+  folder.write("content/my_mod/pack.yaml", "id: my_mod\nversion: 1.0.0\nlayer: mods\n");
+  folder.write("content/my_mod/data/maps.yaml",
+               "maps:\n- {id: \"my_mod:cave\", filename: \"\", images_8bpp: 0, images_4bpp: 0, "
+               "flags: 0, sound_id: 4, fixed_time_of_day: true, has_npcs: false, doors: null, "
+               "toilet: null, loading_name: 0}\n");
+  folder.write("rules/rules/original/bird_transport.yaml",
+               std::format("destinations:\n  - {{map: \"{}\", entry: 0, trigger: 900, cost: 1500, "
+                           "section: 0x1300}}\n",
+                           destination));
+}
+
+} // namespace
+
+TEST_CASE("dwx script-warps follows warps and transport destinations to a pack's map by id") {
+  const TempFolder folder;
+  writeAddedMap(folder, "my_mod:cave");
+  const DerivedScriptWarps derived = derive(folder);
+  CHECK(derived.warps == 2);
+  CHECK(derived.yaml.contains("    map: my_mod:cave\n    exit: 2\n"));
+  CHECK(derived.yaml.contains("    map: my_mod:cave\n    exit: 0\n"));
+}
+
+TEST_CASE("dwx script-warps refuses a transport destination on a map no pack has") {
+  const TempFolder folder;
+  writeAddedMap(folder, "my_mod:hut");
+  const auto derived = deriveScriptWarps(foldersOf(folder), dwe::dwx::DefaultTransportRules);
+  REQUIRE_FALSE(derived.has_value());
+  CHECK(derived.error().message.contains("my_mod:hut"));
+}

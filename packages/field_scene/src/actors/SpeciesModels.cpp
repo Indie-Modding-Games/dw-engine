@@ -8,18 +8,24 @@
 #include <BattleClips.hpp>
 #include <CharacterModel.hpp>
 #include <ChibiStyle.hpp>
+#include <ClipMotion.hpp>
 #include <ContentId.hpp>
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
+#include <Field.hpp>
 #include <FieldActor.hpp>
+#include <FieldNpcs.hpp>
 #include <FieldRules.hpp>
 #include <FieldSceneMessages.hpp>
 #include <ModelData.hpp>
 #include <PartnerClipFallbacks.hpp>
+#include <SceneComponents.hpp>
 #include <SceneWorld.hpp>
 #include <VirtualFileSystem.hpp>
 
+#include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <expected>
 #include <format>
@@ -40,6 +46,41 @@
 namespace dwe::app {
 
 namespace {
+
+// Dresses the loaded tamer in the look's parts; a part that cannot be worn leaves the rest on.
+void dressTamer(assets::ModelData& model, const std::vector<const TamerLookPart*>& parts,
+                const assets::VirtualFileSystem& files) {
+  if (parts.empty()) {
+    return;
+  }
+  const auto dressed = dressModel(model, parts, [&files](std::string_view part) {
+    auto partId = assets::AssetId::parse(part);
+    if (!partId) {
+      return core::Result<assets::ModelData>{std::unexpected{partId.error()}};
+    }
+    return assets::loadModel(files, *partId);
+  });
+  if (!dressed) {
+    core::logWarning("field: {}; the tamer wears the rest of the look", dressed.error().message);
+  }
+}
+
+// The parts the look wears, from the table read on first use.
+std::vector<const TamerLookPart*> lookParts(SpeciesModelsState& state,
+                                            const assets::VirtualFileSystem& files,
+                                            const session::TamerLook& look) {
+  if (look.empty()) {
+    return {};
+  }
+  if (!state.lookBook) {
+    auto book = loadTamerLooks(files);
+    if (!book) {
+      core::logWarning("field: {}; the tamer wears the base look", book.error().message);
+    }
+    state.lookBook = book ? std::move(*book) : std::nullopt;
+  }
+  return *state.lookBook ? wornParts(**state.lookBook, look) : std::vector<const TamerLookPart*>{};
+}
 
 // A species' model is digimon/<species>/model (dwx: digimonSlug), digimon/<pack>/<name>/model for a
 // species a pack adds (assets::ContentId::assetPath).
@@ -116,6 +157,45 @@ core::Result<void> SpeciesModels::showPartnerSpecies(std::string_view species) {
   return {};
 }
 
+core::Result<void> SpeciesModels::showNpcSpecies(std::int32_t npc, std::string_view species) {
+  const std::optional<scene::Entity> entity =
+      npc >= 0 ? core_.field->npcs().roster().entityAt(static_cast<std::size_t>(npc))
+               : std::nullopt;
+  const auto found = entity ? std::ranges::find(cast_.npcActors, *entity, &FieldActor::entity)
+                            : cast_.npcActors.end();
+  if (found == cast_.npcActors.end()) {
+    return core::fail(core::formatMessage(messages::NoNpcActor, npc));
+  }
+  const std::string drawn = drawnSpeciesOf(species);
+  auto model = assets::AssetId::parse(speciesModelOf(drawn));
+  if (!model) {
+    return std::unexpected{model.error()};
+  }
+  if (model->str() == (*found)->character.model.str()) {
+    return {};
+  }
+  const game::field::NpcRules& rules = core_.field->rules().npc;
+  auto actor = loadActor(NpcCharacter, *entity,
+                         {.model = model->str(),
+                          .radius = 0.0F,
+                          .walkSpeed = rules.walkSpeed,
+                          .runSpeed = rules.runSpeed,
+                          .turnSpeed = rules.turnSpeed},
+                         *model, MissingClips::Drop);
+  if (!actor) {
+    return std::unexpected{actor.error()};
+  }
+  auto& registry = core_.world.registry();
+  if (auto* ref = registry.try_get<scene::ModelRef>(*entity); ref != nullptr) {
+    ref->asset = model->str();
+  }
+  registry.emplace_or_replace<game::field::CharacterClipMotions>(
+      *entity, std::make_shared<const assets::ClipMotions>(battleClipsOf(*(*actor)->model)));
+  core_.models->remove((*found)->handle);
+  *found = std::move(*actor);
+  return {};
+}
+
 core::Result<std::unique_ptr<FieldActor>> SpeciesModels::loadActor(
     std::string_view characterId, scene::Entity entity, const game::field::MoverRules& rules,
     const std::optional<assets::AssetId>& otherModel, MissingClips missingClips,
@@ -142,6 +222,7 @@ core::Result<std::unique_ptr<FieldActor>> SpeciesModels::loadActor(
   if (missingClips == MissingClips::StandIn && !species.empty()) {
     effectJoints = addPartnerClips(species, *model);
   }
+  dressTamer(*model, state_.dressing, *core_.files);
   for (const std::uint32_t clip : assets::addClipStandIns(*model, standIns)) {
     core::logDebug("field: {} plays clip {} as {}", character->model.str(), clip,
                    standIns.at(clip));
@@ -189,6 +270,48 @@ core::Result<std::unique_ptr<FieldActor>> SpeciesModels::loadActor(
                             actor->originalModel);
   actor->effectJoints = std::move(effectJoints);
   return actor;
+}
+
+core::Result<std::unique_ptr<FieldActor>>
+SpeciesModels::loadPlayer(scene::Entity entity, const game::field::MoverRules& rules) {
+  const session::TamerLook look = state_.tamerLook ? state_.tamerLook() : session::TamerLook{};
+  state_.dressing = lookParts(state_, *core_.files, look);
+  std::optional<assets::AssetId> body;
+  if (const std::optional<std::string> model = lookModel(state_.dressing)) {
+    if (auto parsed = assets::AssetId::parse(*model)) {
+      body = *parsed;
+    } else {
+      core::logWarning("field: look model {}: {}", *model, parsed.error().message);
+    }
+  }
+  auto actor = loadActor(PlayerCharacter, entity, rules, body);
+  if (!actor && (body || !state_.dressing.empty())) {
+    core::logWarning("field: the look does not load ({}); the tamer wears the base look",
+                     actor.error().message);
+    state_.dressing.clear();
+    actor = loadActor(PlayerCharacter, entity, rules);
+  }
+  state_.dressing.clear();
+  state_.shownLook = actor ? look : session::TamerLook{};
+  return actor;
+}
+
+core::Result<void> SpeciesModels::showTamerLook() {
+  const session::TamerLook look = state_.tamerLook ? state_.tamerLook() : session::TamerLook{};
+  if (cast_.playerActor == nullptr || look == state_.shownLook) {
+    return {};
+  }
+  const scene::Entity entity = cast_.playerActor->entity;
+  auto player = loadPlayer(entity, core_.field->rules().player);
+  if (!player) {
+    return std::unexpected{player.error()};
+  }
+  core_.models->remove(cast_.playerActor->handle);
+  cast_.playerActor = std::move(*player);
+  core_.world.registry().emplace_or_replace<game::field::CharacterClipMotions>(
+      entity,
+      std::make_shared<const assets::ClipMotions>(battleClipsOf(*cast_.playerActor->model)));
+  return {};
 }
 
 std::map<std::int32_t, std::int32_t> SpeciesModels::addPartnerClips(std::string_view species,

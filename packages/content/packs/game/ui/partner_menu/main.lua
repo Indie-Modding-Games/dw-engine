@@ -1,12 +1,10 @@
--- The partner's menu: its pages (status.lua, tech.lua, slots.lua), the boxes they open and close,
--- and the document's entry points. This script draws the game's settings (state.lua) and sends the
--- player's choices with ui.send. What an item does, whether the partner takes it, how the bag
--- sorts: all of it is the game's.
+-- The partner's menu: its pages (pages.lua, status.lua, tech.lua, slots.lua, traits.lua), the boxes
+-- they open and close, and the document's entry points. This script draws the game's settings
+-- (state.lua) and sends the player's choices with ui.send. What an item does, whether the partner
+-- takes it, how the bag sorts: all of it is the game's.
 
 local state = partner_state
-local pages = { "status", "tech", "items", "care" }
-local first_entry =
-  { status = "tab-status", tech = "tech-change", items = "slot-0", care = "care-praise" }
+local pages = partner_pages.all
 local shortcut_context = "shortcut"
 
 local function draw_care(document)
@@ -35,14 +33,17 @@ local function draw(document)
   partner_slots.draw_throw_hint(document)
   partner_slots.draw_description(document)
   draw_care(document)
+  partner_traits.draw(document)
 end
 
 -- The page classes on #scrim: the original's full screens, the battle's bag, the large bag.
 local function mark_page(document, name)
   local scrim = document:get("scrim")
   scrim:set_class("tech-editing", false)
-  scrim:set_class("digimon-screen", (name == "status" or name == "tech") and state.original_pages())
+  local digimon = name == "status" or name == "tech" or name == "traits"
+  scrim:set_class("digimon-screen", digimon and state.original_pages())
   scrim:set_class("item-screen", name == "items" and state.original_pages())
+  scrim:set_class("traits-page", name == "traits")
   scrim:set_class("battle-bag", state.in_battle())
   scrim:set_class("large-bag", state.number("bag.slot.count") > 10)
 end
@@ -66,13 +67,15 @@ local function show_page(document, name, focus)
   end
   mark_page(document, name)
   draw(document)
-  local default_focus = first_entry[name]
+  local first = partner_pages.first_entry[name]
+  local default_focus = name == "items" and "slot-" .. partner_slots.first() or first
   -- The compact menu has no tab row: the status page starts on its Change button.
   if state.compact_menu() and default_focus == "tab-status" then
     default_focus = "tech-change"
   end
   document:get(focus or default_focus):focus()
 end
+partner_pages.show = show_page
 
 -- The compact menu names its pages Partner and Bag; the others keep the tabs' own words. Written
 -- as the menu shows and on a change of language.
@@ -155,7 +158,9 @@ end
 -- the Tech page say, would stay invisible when the tabs reach it. A menu that opens starts with
 -- every page's box open; open_boxes then grows the start page's.
 local function reopen_pages(document)
-  for _, id in ipairs({ "page-status", "page-tech", "page-care", "bag-grid", "bag-description" }) do
+  local boxes =
+    { "page-status", "page-tech", "page-care", "page-traits", "bag-grid", "bag-description" }
+  for _, id in ipairs(boxes) do
     document:get(id):set_class("box-closed", false)
   end
 end
@@ -325,6 +330,13 @@ function on_setting(document, name)
     end
     return
   end
+  if name == "partner_menu.filter" or name == "battle_bag_filter" then
+    draw(document)
+    if state.current == "items" and state.box == nil then
+      partner_slots.focus(document, partner_slots.first())
+    end
+    return
+  end
   if redrawn_by[name] then
     draw(document)
     if state.editing_tech then
@@ -428,40 +440,6 @@ local function tech_action(document, action)
   end
 end
 
-local function original_pages_action(document, action)
-  if (state.current ~= "status" and state.current ~= "tech") or not state.original_menu() then
-    return nil
-  end
-  if action == "right" or action == "left" then
-    show_page(document, action == "right" and "tech" or "status")
-    return true
-  end
-  return (action == "up" or action == "down") or nil
-end
-
--- The modern look's tabs: left and right on a tab open the page of the next one, as the original
--- look's status and tech pages do, and the focus stays on the tabs. Right from the last page's
--- tab goes on to Back, and left from Back opens the last page again.
-local function tabs_action(document, action)
-  if action ~= "left" and action ~= "right" then
-    return nil
-  end
-  if state.original_menu() or state.compact_menu() or state.in_battle() then
-    return nil
-  end
-  local at = document:get("close"):has_focus() and #pages + 1 or nil
-  for index, page in ipairs(pages) do
-    if document:get("tab-" .. page):has_focus() then
-      at = index
-    end
-  end
-  local next_page = at ~= nil and pages[at + (action == "left" and -1 or 1)] or nil
-  if next_page ~= nil then
-    show_page(document, next_page, "tab-" .. next_page)
-    return true
-  end
-end
-
 local function bag_action(document, action)
   local arrow = action == "up" or action == "down" or action == "left" or action == "right"
   if state.current == "items" and state.original_menu() and arrow then
@@ -476,8 +454,8 @@ local action_handlers = {
   cancel_action,
   box_action,
   tech_action,
-  original_pages_action,
-  tabs_action,
+  partner_pages.side_action,
+  partner_pages.tabs_action,
   bag_action,
 }
 

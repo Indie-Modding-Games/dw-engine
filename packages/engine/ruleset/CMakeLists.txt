@@ -10,7 +10,11 @@ dwe_add_module(ruleset
         src/GameClock.cpp
         src/RulesetValues.cpp
         src/RulesetSectionFile.cpp
+        src/RulesetPatches.cpp
         src/SpeciesExtra.cpp
+        src/Specialties.cpp
+        src/Traits.cpp
+        src/TamerPerks.cpp
         src/SpeciesTablePatches.cpp
         src/AbsentSpecies.cpp
         src/InstalledEdges.cpp

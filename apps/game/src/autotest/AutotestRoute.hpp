@@ -122,6 +122,7 @@ struct AutotestStep {
     RememberFrame,  // remember_frame: <name>: keeps the next frame for a later expect_frame
     ExpectFrame,    // expect_frame: {like: <name>, layout, detail}: a frame passes for the
                     // remembered one (render::framesAlike) before the timeout
+    Show,           // show: <document>: shows a UI document that has no way in on this platform
   };
   Kind kind = Kind::Wait;
   render::FrameLimits frameLimits;
@@ -183,6 +184,9 @@ struct AutotestStart {
   // A save file to start from (load_save: <path>, relative to the route), as a bug report's route
   // does: the game loads it instead of starting a new game, and the field opens where it was saved.
   std::optional<std::filesystem::path> loadSave;
+  // The player's settings the run starts with (settings: <path to a settings.yaml>, relative to
+  // the route), read and never written; without it the run plays with the defaults.
+  std::optional<std::filesystem::path> settings;
   // Whether the game's movies play as without a route (movies: true), for a route that sees the
   // ending through to its credits; without it, a moment's movie counts as played at once.
   bool movies = false;

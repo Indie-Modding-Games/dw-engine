@@ -10,3 +10,26 @@ body #box {
 }
 
 body #box { background-color: #0b1c2df2; }
+
+/* The Options hint as this look's key-hint bar: the word in the cap's Pixel Small, in the descriptions' grey. */
+#hint {
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	line-height: 34dp;
+	color: #b2b2b2;
+}
+
+/* The hint on its own dark strip, centred on the box and at least as wide as it so the key no longer pokes out left
+   of it; the strip grows with long languages and pad key names (D-59, D-60). */
+#hint { color: #d8f1ff; }
+
+#hint-row {
+	display: inline-block;
+	min-width: 240dp;
+	white-space: nowrap;
+	padding: 0 9dp;
+	box-sizing: border-box;
+	border: 2dp #345875;
+	background-color: #0b1c2de8;
+	decorator: none;
+}

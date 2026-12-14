@@ -124,6 +124,9 @@ function battle_cursor.draw_name(document)
   lookup(document, "fight"):set_class("reach", reach ~= "")
   set_class(document, "command-name", "short", shown.short or problem ~= "")
   set_class(document, "command-name", "problem", problem ~= "")
+  local label = named and shown.name or ""
+  local empty = label == "" and shown.cost == 0 and problem == "" and reach == ""
+  set_class(document, "command-name", "empty", empty)
   -- The cards bar's sheet places the name in its own card at the bar's foot; the per-button place
   -- would ride over the Guard button below the middle row.
   if battle_state.folder.active and ui.layout("strip") == "cards" then

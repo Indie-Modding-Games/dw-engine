@@ -1,0 +1,18 @@
+/* The carer's achievements in the modern look, over the pause menu's slate panel (../pause_menu/style.rcss) as the
+   collections screen: the level and its amber bar on an inset track, the rows at the labels' 22dp with 14dp counts,
+   the held rows in the body's white and the locked ones in the captions' grey. Only on the modern panel, so the
+   skins that extend this one and mark theirs skin-original keep their own. */
+
+#panel:not(.skin-original) #level-name { color: #e9eef5; }
+#panel:not(.skin-original) #level-score,
+#panel:not(.skin-original) #level-next { color: #9aa8ba; }
+#panel:not(.skin-original) #level-next { font-size: 14dp; opacity: 1; }
+#panel:not(.skin-original) #bar,
+#panel:not(.skin-original) .ach-bar { background-color: #1a2330; }
+#panel:not(.skin-original) #bar-fill,
+#panel:not(.skin-original) .ach-bar-fill { background-color: #f2a93b; }
+
+#panel:not(.skin-original) #ach-list .ach-row { font-size: 22dp; color: #e9eef5; }
+#panel:not(.skin-original) #ach-list .ach-row.locked .ach-name { color: #5d6a7c; }
+#panel:not(.skin-original) .ach-count { font-size: 14dp; color: #9aa8ba; opacity: 1; }
+#panel:not(.skin-original) #ach-list .ach-row.held .ach-count { color: #f2a93b; }

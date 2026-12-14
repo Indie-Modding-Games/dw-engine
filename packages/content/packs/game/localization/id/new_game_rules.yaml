@@ -1,0 +1,12 @@
+# The new game's rules (ui/new_game_rules): every species as a partner, the original's or with its hidden content,
+# and the Ultimate to Mega step.
+title: "Aturan game"
+all: "Semua spesies jadi partner: {value}"
+all_on: "Spesies yang tak pernah bisa dibesarkan di game asli juga berevolusi."
+all_off: "Hanya spesies game asli."
+hidden: "Konten tersembunyi: {value}"
+hidden_off: "Aturan game asli."
+hidden_on: "Panjyamon, Gigadramon, MetalEtemon, dan Myotismon juga lewat evolusi."
+mega: "Tahap Ultimate ke Mega: {value}"
+mega_about: "Ultimate bisa berevolusi jadi Mega: MetalEtemon dan Machinedramon."
+start: "Mulai"

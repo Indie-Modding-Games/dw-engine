@@ -1,0 +1,188 @@
+/* The collections screen in the original look, drawn as the Medals Chart page of the player pages (pause_menu/style
+   #panel.on-player): the same box and fill, the folder tabs of SYSTEM_W, the yellow heading over the black, cyan and
+   black rule, the medals with the chart's ribbon and its yellow cursor, the name in a sunk box, and the prompts as the
+   page's keys in the pad glyphs' colours. The cup list marks its row with the story boxes' grey selection bar. */
+
+body #scrim #panel {
+	border: 3dp transparent;
+	border-radius: 0;
+	background-color: #2d3840;
+	decorator: original-box(3dp) border-box, image(box-tl scale-none left top) border-box, image(box-tr scale-none right top) border-box,
+		image(box-bl scale-none left bottom) border-box, image(box-br scale-none right bottom) border-box;
+	font-size: 30dp;
+	color: #d6d6d6;
+}
+
+body #scrim #title .collection-tab {
+	font-size: 36dp;
+	font-weight: normal;
+	color: #288ad0;
+	image-color: #646464;
+	decorator: tiled-horizontal(digimon-tab-left-idle, digimon-tab-middle-idle, digimon-tab-right-idle);
+}
+
+body #scrim #title .collection-tab.selected {
+	color: #243640;
+	image-color: #ffffff;
+	border-width: 0;
+	decorator: tiled-horizontal(digimon-tab-left-active, digimon-tab-middle-active, digimon-tab-right-active);
+}
+
+body #scrim #count {
+	font-size: 30dp;
+	color: #d6d6d6;
+}
+
+body #scrim #sheet-title {
+	font-size: 36dp;
+	color: #fff371;
+}
+
+.sheet-rule span { background-color: #020202; }
+.sheet-rule .light { background-color: #90d9fa; }
+
+body #scrim #medal-grid .medal-cell.cursor {
+	decorator: image(medal-cursor scale-none center center);
+}
+
+body #scrim #medal-grid .medal-cell.locked .medal-picture {
+	image-color: #ffffff50;
+}
+
+.added-mark {
+	border-radius: 0;
+	background-color: #fff371;
+}
+
+body #scrim .detail-title {
+	border: 3dp #020202;
+	border-right-color: #6987a0;
+	border-bottom-color: #6987a0;
+	background-color: #354b5c;
+	font-size: 30dp;
+	color: #d6d6d6;
+}
+
+body #scrim .detail-tag {
+	font-size: 27dp;
+	color: #fff371;
+}
+
+body #scrim .detail-tag.locked {
+	color: #8c8c8c;
+}
+
+body #scrim .detail-line {
+	font-size: 27dp;
+	color: #d6d6d6;
+}
+
+body #scrim .detail-origin {
+	font-size: 24dp;
+	color: #90d9fa;
+}
+
+body #scrim #cup-filter {
+	font-size: 30dp;
+}
+
+body #scrim #filter-name {
+	color: #fff371;
+}
+
+body #scrim #cup-list .cup-row {
+	font-size: 27dp;
+	color: #d6d6d6;
+}
+
+body #scrim #cup-list .cup-row.cursor {
+	background-color: #525a63;
+	border-top: 3dp #b5b5b5;
+}
+
+body #scrim #cup-list .cup-row.added .cup-name {
+	color: #fff371;
+}
+
+.won-star {
+	color: #fff371;
+}
+
+.cup-grade,
+.cup-day {
+	font-size: 24dp;
+	opacity: 1;
+}
+
+.cup-day {
+	color: #90d9fa;
+}
+
+body #scrim .cup-notice {
+	font-size: 27dp;
+	color: #ff6b6b;
+}
+
+body #scrim #cup-empty {
+	font-size: 27dp;
+	opacity: 1;
+	color: #8c8c8c;
+}
+
+body #scrim #prompts {
+	font-size: 33dp;
+	color: #d6d6d6;
+}
+
+body #scrim #prompts .key,
+body #scrim #cup-filter .key {
+	min-width: 0;
+	padding: 0;
+	margin-right: 9dp;
+	border-width: 0;
+	font-size: 1em;
+	color: #90a8f8;
+}
+
+body #scrim #prompt-cancel {
+	color: #3cff3c;
+}
+
+/* A new medal's mark sits in its own cell's bottom right corner, not in the gap between rows (O-213). */
+#medal-grid .added-mark { top: auto; right: 6dp; bottom: 6dp; width: 6dp; height: 6dp; }
+
+/* The medal card's award conditions (collections/medals.lua): a row each, a bar or a checklist mark. */
+body #scrim .medal-goal {
+	height: 36dp;
+	font-size: 27dp;
+	line-height: 26dp;
+	color: #d0d0d0;
+}
+
+body #scrim .goal-mark {
+	width: 12dp;
+	height: 12dp;
+	border: 3dp #b2b2b2;
+	border-radius: 0dp;
+}
+
+body #scrim .medal-goal.done .goal-mark {
+	border-color: #fff371;
+	background-color: #fff371;
+}
+
+body #scrim .goal-count { color: #b2b2b2; }
+body #scrim .medal-goal.done .goal-count { color: #fff371; }
+
+body #scrim .goal-bar {
+	top: 28dp;
+	height: 6dp;
+	border-radius: 0dp;
+	background-color: #383838;
+}
+
+body #scrim .goal-fill {
+	height: 6dp;
+	border-radius: 0dp;
+	background-color: #288ad0;
+}

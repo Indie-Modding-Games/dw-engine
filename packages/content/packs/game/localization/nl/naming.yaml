@@ -1,0 +1,22 @@
+# The naming box (script_menu.c: setupNameSelectorBox): whose name it asks for and its buttons.
+tamer: "Je naam"
+partner: "Naam van je Digimon"
+title: "Naam"
+ok: "OK"
+back: "Terug"
+clear: "Wissen"
+write: "Schrijven"
+typing: "Of typ de naam en druk op Enter"
+# The pages of letters, named by their first letters, the same in every language (rules/original/new_game_scene.yaml).
+page.latin: "ABC"
+page.cyrillic: "АБВ"
+page.hiragana: "あいう"
+page.katakana: "アイウ"
+page.hangul: "한글"
+# The accented letters of a language with the Latin alphabet, a page after the Latin one.
+page.latin_de: "ÄÖÜ"
+page.latin_es: "ÁÉÍ"
+page.latin_fr: "ÀÂÇ"
+page.latin_pt: "ÁÂÃ"
+page.latin_it: "ÀÈÌ"
+page.latin_ca: "ÀÇÈ"

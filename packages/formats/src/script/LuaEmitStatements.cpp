@@ -36,7 +36,8 @@ void LuaEmitStatements::write(const RunStatement& run, bool last) {
 }
 
 void LuaEmitStatements::write(const IfStatement& statement, bool /*last*/) {
-  const Expression condition = foldCondition(*listing_, statement.condition, *out_);
+  const Expression condition =
+      foldCondition(*listing_, statement.condition, instructions_.name().items, *out_);
   const std::uint32_t at = statement.condition.instruction < listing_->instructions.size()
                                ? listing_->instructions[statement.condition.instruction].offset
                                : 0;

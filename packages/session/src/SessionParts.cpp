@@ -4,6 +4,7 @@
 #include <SessionCare.hpp>
 #include <SessionField.hpp>
 #include <SessionParts.hpp>
+#include <SessionPerks.hpp>
 #include <SessionProgress.hpp>
 #include <SessionRuleBook.hpp>
 #include <SessionSaves.hpp>
@@ -23,7 +24,8 @@ SessionParts::SessionParts(GameSession& session, SessionDesc description,
       autosave(std::make_unique<SessionAutosave>(*this)),
       care(std::make_unique<SessionCare>(*this)),
       activities(std::make_unique<SessionActivities>(*this)),
-      world(std::make_unique<SessionWorldClock>(*this)) {}
+      world(std::make_unique<SessionWorldClock>(*this)),
+      perks(std::make_unique<SessionPerks>(*this)) {}
 
 void SessionPartsDeleter::operator()(SessionParts* parts) const {
   std::default_delete<SessionParts>{}(parts);

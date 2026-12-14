@@ -4,7 +4,7 @@ Los scripts de eventos del juego original llegan al motor como módulos Lua que 
 `story/<n>.lua` ([formato](../formats/scripts.md#lua)). Cada orden del script es una llamada a la tabla `story`. Esta
 página dice cómo se llaman esas funciones y las claves de sus textos, que es lo que un mod ve y puede reemplazar.
 
-> Estado: la partida publica `story` en su VM de historia y `LuaApiVersion` es **1.4.0**: un mod la usa desde su
+> Estado: la partida publica `story` en su VM de historia y `LuaApiVersion` es **1.7.0**: un mod la usa desde su
 > script de entrada y sus eventos ([API de Lua](lua-api.md)), y los disparadores y variables caben lo que diga el
 > ruleset ([capacidad](#capacidad)).
 >
@@ -13,6 +13,18 @@ página dice cómo se llaman esas funciones y las claves de sus textos, que es l
 > reinicia aunque sea la misma; `0xFF` la para) y `story.stop_bgm(operando)` la para
 > ([audio](../architecture/audio.md#64-los-efectos-en-detalle)). Antes eran marcadores que no sonaban; con ellas
 > `LuaApiVersion` sube de 1.2.0 a **1.3.0**.
+>
+> **CAMBIO DE CONTRATO (2026-12-11).** `story.warp_to(mapa, salida, llegada)` acepta también el id de un mapa
+> (`"twna01"`, `"<paquete>:<nombre>"`) además del número del original, y `story.map_number(id)` da el número de un mapa
+> en esta sesión. Los mapas que añade un paquete corren su propio módulo de historia ([mapas
+> nuevos](new-maps.md#historia)). Con ellas `LuaApiVersion` sube de 1.4.0 a **1.5.0**.
+>
+> **AÑADIDO (2026-12-11).** Llegan las [órdenes de servicio](#órdenes-de-servicio) (`teach_brains_move`,
+> `clear_island_poop`, `wind_evolution_check`, `evolve_partner`, `pack_mounted`). Con ellas `LuaApiVersion` sube de
+> 1.5.0 a **1.6.0**.
+>
+> **AÑADIDO (2026-12-12).** Llegan las órdenes del [dialecto extendido](#dialecto-extendido). Con ellas
+> `LuaApiVersion` sube de 1.6.0 a **1.7.0**.
 
 ## Nombres
 
@@ -22,7 +34,7 @@ tabla, que la API renombra con el vocabulario del motor (especie, compañero, NP
 
 | Orden del listado | Función de `story` | Qué hace |
 |---|---|---|
-| `store_digimon_type` | `store_partner_species` | Guarda la especie del compañero en una variable |
+| `store_digimon_type` | `store_partner_species` | Guarda el número de la especie del compañero en una variable; 255 para una especie sin número (la de un paquete) |
 | `store_digimon_value` | `store_species_type` | Guarda en una variable el tipo (campo `type` de `data/digimon`) de la especie que hay en otra |
 | `load_digimon` | `load_species_model` | Carga el modelo de una especie |
 | `set_digimon` | `spawn_npc` | Aparece el NPC de un hueco del mapa, si es de esa especie |
@@ -86,7 +98,15 @@ return {
 - Una sección devuelve `story.ENDED` (acaba el script) o nada (vuelve a quien la llamó), como las del script.
 - El parche corre en el entorno de su paquete (sandbox y cuota de memoria del paquete) con la misma API `story`.
 - Si dos paquetes parchean la misma sección, gana el que está más arriba en la pila (capa y prioridad del
-  `pack.yaml`) y el log lo dice. `original` es siempre la sección del script, no la del parche que perdió.
+  `pack.yaml`) y el log lo dice. `original` es siempre la sección del script (o su reescritura, abajo), no la del
+  parche que perdió.
+- Un paquete que reescribe la historia (una expansión que cambia muchos eventos) pone sus secciones en `rewrites` en
+  vez de `sections`: `return { script = 49, rewrites = { [0x51] = function() ... end } }`. Una reescritura ocupa el
+  lugar de la sección del propio script, así que los parches `sections` de todos los paquetes, debajo o encima en la
+  pila, siguen corriendo sobre ella y la reciben como `original`: la reescritura cambia el evento y los arreglos y
+  mejoras de los otros paquetes la siguen envolviendo. Una reescritura no tiene `original` (`function()`; un parámetro
+  es un error). De dos reescrituras de una sección gana la más alta, como con `sections`. Un parche puede tener las dos
+  tablas; `dwx script-warps` y el editor de mapas leen ambas.
 - Un parche que no carga (Lua que no compila, sin `script`, una sección fuera de 0–65535) se deja fuera con un error
   en el log y el juego usa la sección del script. `dwx validate` comprueba que el Lua compila. También avisa de
   un `story.entity_walk_to(PLAYER, x, z, correr, ...)` dirigido a menos de medio paso (11 unidades andando, 26
@@ -103,7 +123,9 @@ return {
   (`return original()`, o `if original() == ENDED then return ENDED end` y seguir), no guardado en una variable
   (`local r = original()`). Arriba se pueden nombrar números (`local Whamon <const> = 5`); otros locales y funciones
   propias del parche no (escribe la prueba en línea, con `if` anidados). Un parche así corre bien en el juego, pero
-  `dwx script-warps` falla y nombra el fichero del parche y su línea.
+  `dwx script-warps` falla y nombra el fichero del parche y su línea. El mapa de un `story.warp_to` puede ser un
+  número o el id de un mapa (`story.warp_to("my_mod:cave", 1, 0xFF)`): el id toma el número que le da la tabla de
+  mapas, y uno que ningún pack tiene falla.
 - Un parche no ve las `routines` del módulo: corre en su propio entorno. Si una sección necesita código compartido del
   script (el `return routines.at_0100()` del Lua generado), el parche trae su copia como rutina privada: arriba,
   `local routines = {}` y después `function routines.<nombre>() ... end` (sin parámetros y sin `original`). Dentro del
@@ -170,6 +192,82 @@ personaje, la cámara, los textos, el sonido, las esperas y el resto del estado.
    juego» lleva el cursor a la orden por la que va. Si el desvío entre el juego y el modelo es grande, mira el
    bloque estimado de antes.
 
+## Órdenes de servicio
+
+Órdenes que los scripts del original no tenían, para la historia propia de un paquete (un pueblo que vende servicios,
+una escena que cambia al compañero). Corren en una sección como cualquier otra orden y no esperan.
+
+| Función | Qué hace | Devuelve |
+|---|---|---|
+| `story.teach_brains_move()` | El compañero aprende la técnica que el curso de inteligencia le enseñaría después, como si la tirada ganara siempre; una técnica de peso 0 no se enseña nunca | el id de la técnica, o `nil` si el curso ya no tiene nada para él |
+| `story.clear_island_poop()` | Desaparecen todas las cacas de la isla | nada |
+| `story.wind_evolution_check()` | El compañero vive las horas que le faltan para su próxima revisión de evolución: salen de su vida y suman a su edad; el reloj, los cuidados y los stats quedan igual. La revisión corre en el siguiente frame | `"wound"`, `"no_check"` (sin revisión por delante, ya cumplida o con una evolución en espera) o `"no_life"` (las horas acabarían con su vida; no cambia nada) |
+| `story.evolve_partner(id)` | El compañero evoluciona a la especie de ese id, también la de un paquete (`"my_mod:my_species"`), como la evolución de una escena | `true` si evolucionó; una especie desconocida es un error |
+| `story.pack_mounted(id)` | Si hay montado un paquete con ese id | `true` o `false` |
+
+```lua
+if story.pack_mounted("my_mod") and story.money() >= 1000 then
+  story.reduce_money(1000)
+  story.clear_island_poop()
+end
+```
+
+## Puestos
+
+Un puesto es un mostrador que solo vende sus propios objetos, en cualquier cantidad con la caja de cantidad de la
+tienda, al valor de cada objeto y sin el descuento de bebé. Los puestos son una lista en la sección `shop` del ruleset
+(`rules/<id>/shop.yaml`), cada uno una lista de ids de objeto, también de un paquete:
+
+```yaml
+stalls:
+  - [giant_meat]
+  - [supercarrot, my_mod:radish]
+```
+
+Una sección abre uno con la rutina 264 del motor y el lugar del puesto en esa lista en la variable 254; el script
+espera hasta que el jugador lo deja (salir de la lista deja el puesto, y una compra vuelve a la lista):
+
+```lua
+story.set_var(254, 1) -- var, value
+story.call_routine(264)
+```
+
+Un número que la lista no tiene se cierra en el acto (el registro lo dice). Los puestos del propio juego son las ventas
+de la granja de carne (`story/patches/meat_farm_207.lua`): con la opción `bulk_trades` encendida (por defecto), una vez
+dada la carne del día, «Comprar» abre el puesto 1 (las verduras) o el 0 (la Carne Gigante) en vez de vender de una en
+una; apagada, la granja es la del original. La rutina 261 responde 1 a la mejora 3 (cambios en lote) mientras la opción
+está encendida.
+
+## Entrevista de la partida nueva
+
+La apertura hace las preguntas del original, cuya última respuesta elige el primer compañero. Un paquete puede hacer
+las suyas con `data/new_game_interview.yaml` ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/new_game_interview.schema.json)):
+el saludo, los nombres y las líneas del final siguen siendo las del original; solo cambian las preguntas.
+
+```yaml
+axes:                      # cada eje elige su rasgo con más puntos
+  - [fire, ice]
+  - [bold, calm]
+questions:                 # se hacen en orden
+  - id: element
+    intro: my_mod.element_intro   # opcional: una línea antes de las opciones
+    prompt: my_mod.element        # la primera fila de las opciones
+    answers:                      # 2 o 3
+      - {text: my_mod.warm, points: {fire: 2}}
+      - {text: my_mod.cold, points: {ice: 2}}
+results:                   # la cuadrícula: rasgos -> primer compañero
+  - {id: fire_bold, traits: [fire, bold], partner: agum}
+  - {id: ice_calm, traits: [ice, calm], partner: my_mod:pebble}
+```
+
+- Los textos son claves de la tabla de textos del paquete (`localization/<idioma>/my_mod.yaml`).
+- Un empate en un eje se lo lleva el rasgo al que dio puntos la respuesta más reciente, y luego el primero de la lista.
+  Gana el resultado con todos sus rasgos elegidos (el de más rasgos si hay varios); si no hay ninguno, el que más
+  coincide. Un empate lo gana el primero de la tabla.
+- Los paquetes componen la tabla por entradas: un mod añade preguntas (`my_mod:<nombre>`, que se hacen después de las
+  de abajo) y reemplaza resultados por id; sus `axes` reemplazan los de abajo. Sin la tabla, o con una que no se lee
+  (el log dice por qué), corren las preguntas del original.
+
 ## Nombres de disparadores y variables
 
 La historia trabaja con números (disparadores 0–799, variables 0–255). `story/names.yaml` del paquete `game` da una
@@ -210,3 +308,145 @@ capacity:
   disparadores (bytes en hexadecimal) y `extra_variables`, las variables extra. Una partida de la versión 1 se
   carga sin cambios. Si se carga con un ruleset más pequeño (sin el mod que amplió la capacidad), lo que no cabe se
   descarta, con un aviso en el log cuando había algo puesto.
+
+## Registros y reclutas de paquete
+
+Un añadido del motor para los paquetes cuya historia necesita más que los disparadores y variables del ruleset:
+
+| Función | Qué hace |
+|---|---|
+| `story.wreg(n)` / `story.set_wreg(n, valor)` | Registros anchos 0–63, números enteros de 32 bits. Del 0 al 15 se guardan; del 16 al 63 son de usar y tirar y empiezan en 0 en cada carga |
+| `story.items_with_keeper(objeto)` | Cuántos de ese objeto hay en la bolsa más los que guarda el guardián de objetos; solo los de la bolsa si no hay guardián |
+| `story.recruited(id)` | Si la especie con ese id se unió a la ciudad |
+| `story.set_recruited(id[, unida])` | La marca como unida (`true` por defecto) o no |
+
+Una especie del rango de las reglas de la ciudad (`first_species`–`end_species`) se une con su disparador de recluta,
+como hacen los scripts del original, así que `story.recruited("nume")` y el disparador coinciden. Cualquier otra
+especie, también la de un paquete (`"my_mod:pebble"`), se guarda por id. Las dos viven en la sección `story_pack`
+de la partida; una partida sin ella empieza sin ninguna.
+
+`dwx script-warps` lee `story.recruited(id)` y `story.partner_species() == id` (o `~=`) en un `if`; cualquier otro
+uso de las dos dentro de una condición es un error con su línea, y `story.set_recruited` no ejecuta nada que siga ([warps de script](../architecture/script-warps.md)).
+
+### Dialecto extendido
+
+Los scripts escritos para una extensión de 16 bits del intérprete del original (`ScriptDialect::Extended`,
+[formato](../formats/scripts.md#dialecto-extendido)) se convierten a estas órdenes. Un paquete también puede llamarlas
+a mano:
+
+| Función | Qué hace |
+|---|---|
+| `story.copy_wreg(origen, destino)` | Copia un registro ancho en otro |
+| `story.add_to_wreg(n, valor)` / `story.reduce_wreg(n, valor)` | Suma o resta a un registro ancho |
+| `story.store_partner_species_wide(n)` | El número en el disco de la especie del compañero en el registro `n`; -1 para una especie sin número (la de un paquete) |
+| `story.partner_species()` | El id de la especie del compañero (`"agumon"`, `"my_mod:pebble"`) |
+| `story.load_species_model_wide`, `story.unload_species_model_wide`, `story.spawn_npc_wide`, `story.warp_to_wide` | Lo mismo que las órdenes sin `_wide` |
+| `story.spawn_daily_item(objeto, columna, fila[, recogida[, mapa]])` | `spawn_item`, pero un sitio recogido queda vacío hasta el siguiente día del juego, con o sin `daily_pickups` en el ruleset. `mapa` (un id) lo pone solo en ese mapa; `recogida` no hace falta (un sitio es su mapa y su celda) |
+
+#### Objetos por id
+
+Toda orden o lectura que nombra un objeto acepta el número de objeto del original o el id de un objeto como texto:
+`story.give_item`, `story.remove_item`, `story.spawn_item`, `story.spawn_chest`, `story.spawn_daily_item`,
+`story.items` y `story.items_with_keeper`. Los objetos de un paquete no tienen un número fijo (el motor los numera
+después de los del original, y el número depende de los paquetes montados), así que un script los nombra por id:
+
+```lua
+story.give_item("my_mod:claw", 1)
+if story.items("my_mod:claw") >= 1 or story.items_with_keeper(39) >= 3 then
+  story.remove_item("my_mod:claw", 1)
+end
+```
+
+Un número solo encuentra los objetos del original; un id encuentra cualquiera. Un script convertido de un disco que
+numera sus propios objetos después de los del original recibe sus ids cuando al conversor se le dan los ids de los
+objetos por número (`LuaModuleName::items`, [formato](../formats/scripts.md#dialecto-extendido)); los números que no
+nombra siguen siendo números.
+
+## Lista de residentes de la ciudad
+
+Por defecto la prosperidad cuenta el rango de números de especie del original (`rules/original/city.yaml`). El
+ruleset de un paquete puede contar en su lugar una lista de residentes, cada uno con sus puntos:
+
+```yaml
+prosperity:
+  mode: roster
+  points_variable: 1
+  residents:
+    - { species: champ, points: 2 }
+    - { species: "my_mod:pebble", points: 3 }
+  # opcional, como en el modo de rango
+  cup_variable: 3
+  no_cup_from: 23
+  registration_triggers: [37, 38, 39]
+```
+
+Un residente cuenta en cuanto `story.recruited(id)` es verdadero (en una lista toda especie se une por id). Los
+puntos se rehacen al empezar o cargar una partida, antes de cada guardado y cuando `story.set_recruited` cambia a un
+residente; en una de las variables del original la suma se queda en 255. La pestaña Ciudad de la página del jugador
+enseña la lista, cada habitante por su id (`player.city.ids`), así que una especie de un pack sale con el icono y el
+nombre de su propia casilla del gráfico en cuanto el gráfico la tiene.
+
+## Estado de historia reservado
+
+Los paquetes comparten los disparadores, las variables y los registros anchos. Un paquete dice cuáles usa su historia
+en `story/reserved.yaml`, con números sueltos o rangos `[primero, último]` (los dos incluidos):
+
+```yaml
+triggers: [[717, 788], 900]
+variables: [[9, 14]]
+wide_registers: [[0, 3]]
+```
+
+Al empezar la sesión, dos paquetes montados que reclaman los mismos números dan un aviso en el log que nombra los dos
+paquetes y el rango compartido. No se bloquea nada: la reserva es una promesa para otros autores, no un candado.
+
+## Retos de residentes
+
+Un añadido del motor para después del final, apagado salvo que un paquete traiga `data/resident_challenges.yaml`. Cada
+medianoche después de terminar el juego, cada grupo abierto saca a uno de sus residentes que se unió a la ciudad
+(`story.recruited`); la historia del paquete lo coloca y ofrece la pelea.
+
+```yaml
+rule:
+  partner_percent: 25        # cada stat: la propia del retador o la del compañero más un 25 %, la mayor (máx. 9999)
+  stages: same_or_lower      # same_or_lower (primero la etapa del compañero, luego hacia abajo; nadie con un bebé o en entrenamiento) o any
+  no_items: true             # opcional: la bolsa queda cerrada en la pelea del retador (por defecto false)
+pools:
+  - { id: original }
+  - { id: new, needs_all_recruited: true }   # cerrado hasta que se unan todos los residentes del grupo
+residents:
+  - { id: rook, species: rook, pool: original, reward: { item: meat, bits: 300 }, riddles: [moon] }
+riddles:                     # opcional
+  - { id: moon, prompt: riddles.moon, answers: [riddles.sun, riddles.moon_answer], correct: 2 }
+```
+
+- Cada grupo recorre sus residentes una vez por ciclo en orden aleatorio y nunca saca al del día anterior.
+- Se compone por entradas como las otras tablas: un mod añade grupos y residentes o los sustituye por `id`.
+- Se guarda en la sección `resident_challenges`; una partida sin ella empieza sin nadie fuera.
+- Un residente con `riddles` plantea una de ellas, elegida cada día, antes de su pelea: `prompt` y `answers` son claves
+  de texto y `correct` cuenta las respuestas desde 1. `story.arm_challenge` se rechaza hasta que se acierte; la
+  respuesta se guarda con el día, y una partida anterior a las adivinanzas no tiene ninguna ese día.
+- Con `no_items` la pelea armada empieza sin la bolsa del domador, como un combate de torneo: no se puede lanzar ningún
+  objeto (`BattleRequest::noItems`, `game::battle::BattleSetup::noItems`); las demás peleas la conservan.
+
+| Función | Qué hace |
+|---|---|
+| `story.challenger(grupo)` | El id del residente del grupo que está fuera hoy, o `nil` si no hay o ya se le venció |
+| `story.arm_challenge(grupo)` | El siguiente combate sube las stats de cada enemigo de la especie del retador según la regla |
+| `story.win_challenge(grupo)` | Da la recompensa y lo manda a casa por ese día |
+| `story.lose_challenge(grupo)` | Lo marca como intentado; sigue fuera hasta medianoche |
+| `story.challenge_riddle(grupo)` | La clave de texto del enunciado de la adivinanza de hoy, o `nil` si no hay o ya se acertó |
+| `story.riddle_answer(grupo, n)` | La clave de texto de la respuesta `n` (desde 1), o `nil` |
+| `story.solve_riddle(grupo, n)` | `true` si `n` es la respuesta correcta, lo que permite armar la pelea |
+
+```lua
+if story.challenger("original") == "rook" then
+  if story.challenge_riddle("original") then
+    -- plantea el enunciado con sus respuestas y luego:
+    if not story.solve_riddle("original", elegida) then return end
+  end
+  story.arm_challenge("original")
+  -- empieza el combate con el NPC y luego:
+  -- story.win_challenge("original") o story.lose_challenge("original")
+end
+```

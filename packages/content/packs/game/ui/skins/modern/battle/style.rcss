@@ -270,6 +270,11 @@
 	border-radius: 14dp;
 }
 
+#end-skip {
+	color: #aab4c0;
+	font-effect: none;
+}
+
 #end-title {
 	font-size: 33dp;
 	color: #f0a73a;
@@ -501,7 +506,7 @@
 
 .dn {
 	position: absolute;
-	width: 96dp;
+	width: 150dp;
 	height: 24dp;
 	white-space: nowrap;
 }
@@ -543,7 +548,26 @@
 	font-effect: outline(2dp #101010);
 }
 
-.dn.hidden, .dd.hidden, .di.hidden {
+/* The damage arrows after the digits (an addition): green up for an advantage, red down for a disadvantage. */
+.da {
+	display: block;
+	float: left;
+	width: 22dp;
+	height: 24dp;
+	margin-left: 2dp;
+}
+
+.da.way-up {
+	decorator: image(/ui/battle/arrow_up.png contain center center);
+	image-color: #50ff50;
+}
+
+.da.way-down {
+	decorator: image(/ui/battle/arrow_down.png contain center center);
+	image-color: #ff5050;
+}
+
+.dn.hidden, .dd.hidden, .di.hidden, .da.hidden {
 	display: none;
 }
 
@@ -909,6 +933,16 @@
 	padding: 0;
 }
 
+/* In cards mode #commands also carries the class bar: it fills the screen, so the row below reaches the foot, and
+   none of the meters' .bar look applies to it. */
+#commands.bar {
+	top: 0;
+	height: 100%;
+	margin: 0;
+	border-radius: 0;
+	background-color: transparent;
+}
+
 /* The cards bar: the row is the bar's frame at the screen's foot, and the buttons hang inside it by
    their `bottom` (strip.lua). */
 #command-row.bar {
@@ -927,6 +961,37 @@
 #command-row.bar .command {
 	position: absolute;
 	margin: 0;
+}
+
+/* Modern's cards bar: right of the partner's panel, each button a chip like the grouped strip's. */
+#fight:not(.skin-original) #command-row.bar {
+	left: 400dp;
+	right: 24dp;
+	bottom: 56dp;
+}
+
+#fight:not(.skin-original) #command-row.bar .command {
+	padding: 4dp 10dp;
+	font-size: 20dp;
+	border: 1dp #3a4a5e;
+	border-radius: 6dp;
+	background-color: #10161ee0;
+}
+
+#fight:not(.skin-original) #command-row.bar .command.current {
+	border-color: #6fc3ff;
+	background-color: #24537a;
+	color: #ffffff;
+}
+
+#fight:not(.skin-original) #command-row.bar .command:focus {
+	border-color: #f0a73a;
+	background-color: #f0a73a;
+	color: #1a1f27;
+}
+
+#fight:not(.skin-original) #command-row.bar .command.short {
+	color: #e0796c;
 }
 
 #command-row.grouped .command {
@@ -1109,5 +1174,60 @@
 }
 
 #finisher-push {
+	display: none;
+}
+
+/* The field's weather (battle/weather.lua): its icon, then the specialties it favours under a green arrow and the
+   ones it hinders under a red one, at the top left. */
+#battle-weather {
+	position: absolute;
+	left: 16dp;
+	top: 16dp;
+	height: 40dp;
+	padding: 6dp 12dp;
+	white-space: nowrap;
+	background-color: #000000b0;
+	border-radius: 12dp;
+}
+
+#bw-icon {
+	display: inline-block;
+	vertical-align: middle;
+	width: 40dp;
+	height: 40dp;
+}
+
+.bw-row {
+	display: inline-block;
+	vertical-align: middle;
+	margin-left: 10dp;
+	height: 40dp;
+	line-height: 40dp;
+}
+
+.bw-mark {
+	display: inline-block;
+	vertical-align: middle;
+	width: 16dp;
+	height: 18dp;
+}
+
+.bw-mark.up {
+	decorator: image(/ui/battle/arrow_up.png contain center center);
+	image-color: #50ff50;
+}
+
+.bw-mark.down {
+	decorator: image(/ui/battle/arrow_down.png contain center center);
+	image-color: #ff5050;
+}
+
+.bw-names {
+	margin-left: 4dp;
+	font-size: 18dp;
+	color: #ffffff;
+}
+
+#battle-weather.hidden, .bw-row.hidden {
 	display: none;
 }

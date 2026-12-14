@@ -1,0 +1,8 @@
+title: "Saan pupunta?"
+place: "{name} ({map})"
+story: "kuwento"
+stay: "Dito lang"
+previous: "Nakaraan"
+next: "Susunod"
+page: "{page}/{pages}"
+subtitle: "Naka-on ang exploration shortcuts (dev). I-off ito sa menu ng developer (Ctrl+Shift+F9)."

@@ -45,3 +45,11 @@
 #start {
 	margin-top: 10dp;
 }
+
+#panel { width: 800dp; margin-left: -400dp; }
+
+/* Shorter in every preset so the window ends inside the screen: two description lines, the run code on one line
+   in Pixel Small, Start closer (P-30). */
+.about { min-height: 60dp; }
+.code { font-family: "Pixel Small"; font-size: 26dp; }
+#start { margin-top: 4dp; }

@@ -23,6 +23,7 @@ public:
   [[nodiscard]] bool refuses(const game::partner::ItemOffer& offer);
   void feed(const game::partner::FoodEffect& food);
   bool cure(const game::partner::CureEffect& cure);
+  // Nothing for a care-free partner (PartnerMood::takesPraise).
   void scold();
   void praise();
   void useToilet();

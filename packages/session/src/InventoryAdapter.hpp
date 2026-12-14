@@ -53,6 +53,9 @@ struct InventoryParts {
 
 // Glues the inventory to the partner and the session (apps/docs/reference/inventory.md): owns the
 // bag, gives the items' effects to the partner, saves the bag and asks for the key item autosave.
+// Whether a purchase gets the baby discount (shops) or always pays the full price (stalls).
+enum class ShopPricing : std::uint8_t { BabyDiscount, FullPrice };
+
 class InventoryAdapter final : public SystemParts<InventoryParts> {
 public:
   explicit InventoryAdapter(InventoryAdapterDesc desc);
@@ -68,11 +71,12 @@ public:
   // when thrown (main.c: startThrowingItem).
   core::Result<game::inventory::UseResult> useInBattle(assets::ItemHandle item,
                                                        game::inventory::ItemEffectTarget& target);
-  // Buys from a shop, with the baby discount when the partner's level gets it; a key item asks for
-  // the autosave.
+  // Buys from a shop, with the baby discount when the partner's level gets it and the pricing
+  // allows it; a key item asks for the autosave.
   core::Result<game::inventory::Purchase> buy(GameSession& session, assets::ItemHandle item,
                                               std::int32_t amount,
-                                              const game::inventory::StockTriggers& triggers);
+                                              const game::inventory::StockTriggers& triggers,
+                                              ShopPricing pricing = ShopPricing::BabyDiscount);
   // A lost battle takes stacks away at random (script_common.c: handleItemLoss), with the session's
   // random numbers.
   std::vector<game::inventory::Stack> loseOnDefeat(GameSession& session);

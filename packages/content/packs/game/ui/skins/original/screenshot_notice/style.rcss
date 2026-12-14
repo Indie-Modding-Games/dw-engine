@@ -1,0 +1,16 @@
+/* The screenshot card in the original look: one of the original's boxes at the top right with the darker fill of its
+   notices, the title in the headings' yellow in the original-look font, the file name in its grey. */
+
+#box {
+	padding: 6dp 15dp 9dp 15dp;
+	border: 3dp transparent;
+	border-radius: 0;
+	decorator: original-box(3dp) border-box, image(box-tl scale-none left top) border-box, image(box-tr scale-none right top) border-box,
+		image(box-bl scale-none left bottom) border-box, image(box-br scale-none right bottom) border-box;
+	background-color: #2d3840e8;
+	font-family: original-look;
+	color: #d0d0d0;
+}
+
+#title { font-size: 24dp; line-height: 28dp; color: #fff371; font-weight: normal; }
+#file { font-size: 20dp; line-height: 24dp; color: #b2b2b2; }

@@ -46,7 +46,8 @@ if (run.finished()) { ... }                                // TRAINING_COMPLETE:
   sparks are drawn by `FieldEffects` (`packages/field_scene/src/FieldEffects.cpp`).
 - **Brains** (`brain_learning.hpp`): `brainMilestones` says which new orders the gain opens and whether it is time to
   try a move (`TRN_tryLearnMove`); `trainingMove` chooses the move by the species' specials and
-  their weights.
+  their weights. `addSpecialMoves` gives a ruleset's added specialties their techniques as lists of their own
+  ([battle](battle.md#added-specialties)).
 
 ## Parity with the original
 
@@ -58,6 +59,7 @@ the boxes count from the screen center (160, 120).
 |---|---|---|---|---|
 | Cancel (Ctrl or Backspace; on a gamepad, the original's cancel button) **held** ends the session with what was gained; it does not open the menu | `trn_*.c`: `POLLED_INPUT & CANCEL_BUTTON` in each course | `GymInput::cancelHeld`; `PlaySession::holdsMenu` | `dwe_gym_tests`: "holding the original's cancel…" | Same |
 | In the stats box only a new press skips the count | `trn_hud.c: TRN_renderPostTrainingStatsBox` | `TrainingHud` (`input.confirm \|\| input.cancel`) | `dwe_gym_tests`: "holding the original's cancel…" | Same |
+| Fast tallies (option `fast_tallies`, off by default): the box waits 20 frames, counts 5 points a frame and shows the key that skips it | — (the original: 100 frames, 1 point) | `count.points_per_frame` in `StatCountup::tickFrame`; `RuleChoices::fastTallies`; `gym_stats/logic.lua` (`#skip`) | `dwe_gym_tests`: "points_per_frame counts several points…"; `rule_options_tests.cpp` | Improvement |
 | The box grows from the partner (node 1 ± 5 px) to (-94, -78, 188, 96) in 5 frames, a quarter of the way per frame, and shrinks the same when closing; sound 0/0 on opening and 0/1 on closing | `ui.c: createAnimatedUIBox`, `renderUIBoxAnimated`; `trn_hud.c: TRN_createPostTrainingStatsBox` | `GrowingBox`; `GymScreen::tickBoxes` | `dwe_gym_tests`: "the outline moves a quarter…" | Same |
 | The box closes on its own even if the partner does something else: if it poops or evolves just as the session ends, the outline keeps shrinking in the meantime. Before, the outline stayed still on screen, like an empty frame, until the scene ended (with evolution, the gray rectangle over the whole scene, a tester's report of 2026-11-08) | `ui.c: renderUIBoxAnimated`, `renderUIBoxAnim` (the boxes are objects that animate in their own drawing, whatever happens to the partner); `partner.c: tickWildPoop`, `partnerTickEvolving` | `PlaySession`: `GymScreen::tick` without a course while a partner scene holds the field: poop, potty, food, scolding, sleep, evolution or death (`closesGymBoxBesideScene`, `gym_box_close.hpp`); `partner_set("poop 1")` triggers the poop, `evolve(...)` just as the session ends the evolution | route `route-gym-poop.yaml`; `scene_sounds_tests.cpp` ("gym box: the last box closes beside the partner's scenes…") | Same |
 | Wait of 100 frames with the box up and then one point per frame (frame 100 already counts) | `trn_hud.c` (`MAIN_D_8013539E = 100`) | `StatCountup::tickFrame` | `dwe_gym_tests`: "it grows five frames, waits 100…" | Same |

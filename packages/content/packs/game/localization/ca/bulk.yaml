@@ -1,0 +1,16 @@
+# The bulk trades (an engine improvement, the bulk_trades option): the item trader and the card
+# shop's packs ask how many at once.
+how_many: "Quants?"
+# The item trader's box: {count} of the {item} the player gives and gets.
+give: "Dones {count} x {item}"
+get: "Reps {count} x {item}"
+# The most the bag allows, {most}.
+most: "Fins a {most}"
+# The card shop's packs: the amount box's name, the keeper's question with the most packs the
+# money covers ({most}), and what they gave: {packs} packs, {cards} cards, {new} new ones.
+packs: "Paquets"
+packs_ask: "Quants paquets?\nEn pots obrir fins a {most}."
+packs_got: "{packs} {packs:paquet|paquets}, {cards} {cards:carta|cartes}.\nLes noves, en groc: {new}."
+# The column titles of the packs' summary.
+card: "Carta"
+copies: "Còpies"

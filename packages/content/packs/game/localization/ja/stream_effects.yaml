@@ -1,0 +1,10 @@
+# The stream effects' strip (ui/stream_notice) and the effects' names (stream/effects).
+vote: "投票"
+fired: "効果："
+cheer: "元気づける"
+grumpy: "不機嫌"
+second_wind: "復活"
+worn_out: "へとへと"
+nature_calls: "トイレの時間"
+nap_time: "お昼寝"
+fast_clock: "時計を速く"

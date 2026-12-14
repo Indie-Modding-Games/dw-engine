@@ -298,3 +298,9 @@
 	color: #40d040;
 	decorator: none;
 }
+
+/* The about lines keep the panel's own left edge, not the original look's indent. */
+.about { margin-left: 0; }
+
+/* Centred: half its 838dp to the left (the original look's margin is for its 552dp panel) (P-242). */
+#panel { margin-left: -419dp; }

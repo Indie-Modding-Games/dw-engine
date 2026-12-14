@@ -12,6 +12,10 @@ pause_chart_detail = {
   -- The target under the requirements' cursor (pause_chart_requirements), nil when it is off.
   focus = nil,
   last_focus = 1,
+  -- The cell the card last opened for, and whether it opens again when the chart shows (both for
+  -- the remember_chart_place option).
+  last_index = nil,
+  reopen = false,
 }
 
 local detail = pause_chart_detail
@@ -221,15 +225,20 @@ function pause_chart_detail.show(document)
   end
   local base = string.format("player.chart.%d.", chart.index)
   document:get("chart-detail-name"):set_text(t(ui.setting(base .. "name") or ""))
-  document:get("chart-detail-level"):set_text(pause_chart_layout.stage_label(base))
+  local level = document:get("chart-detail-stage")
+  level:set_text(pause_chart_layout.stage_label(base))
+  stages.mark(level, pause_chart_layout.stage_key(base))
   detail.open = true
   -- The targets top to bottom, for the cursor.
   table.sort(detail.targets, function(a, b)
     return a.y < b.y
   end)
   local requirements = pause_chart_requirements
-  detail.focus = requirements.on() and #detail.targets > 0 and requirements.first_focus() or nil
+  local again = chart.remembers() and detail.last_index == chart.index
+  local focus = again and math.min(detail.last_focus, #detail.targets) or requirements.first_focus()
+  detail.focus = requirements.on() and #detail.targets > 0 and focus or nil
   detail.last_focus = detail.focus or 1
+  detail.last_index = chart.index
   requirements.refresh(document)
   pause_chart_detail.begin_transition(document, false)
   document:get("player-tab-chart"):focus()

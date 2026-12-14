@@ -1,0 +1,6 @@
+# Weather sounds
+
+`rain.wav`, `wind.wav` and `thunder.wav` are synthesized from seeded noise by
+`packages/tooling/art/make_weather_sounds.py` (no recording or sample of anyone else's is used). They are dedicated to
+the public domain under CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/). A pack can replace them
+by giving its own `sound/weather/rain`, `sound/weather/wind` or `sound/weather/thunder`.

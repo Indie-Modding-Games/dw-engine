@@ -1,5 +1,6 @@
 #pragma once
 
+#include <CollectionsCup.hpp>
 #include <CoreError.hpp>
 #include <Ruleset.hpp>
 #include <Tournament.hpp>
@@ -8,6 +9,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <span>
 #include <utility>
 #include <vector>
 
@@ -22,6 +24,14 @@ struct TournamentRecordLimits {
   std::int32_t won = 0;
   std::int32_t wins = 0;
   std::int32_t lost = 0;
+};
+
+// The registration at the counter and the cups of data/tournaments: the base table and the cups
+// with a pack's fields.
+struct TournamentCupTables {
+  game::tournament::ScheduleRules schedule;
+  game::tournament::TournamentTable table;
+  std::vector<game::collections::CupDefinition> cups;
 };
 
 // The tournaments' tables and rules as the ruleset and data/stadium give them: the cups, the
@@ -44,14 +54,19 @@ public:
   [[nodiscard]] const TournamentRecordLimits& limits() const { return limits_; }
   // The registration at the counter (story routine 18: dget/dget.c: initTournamentSchedule).
   [[nodiscard]] const game::tournament::ScheduleRules* scheduleRules() const {
-    return schedule_ ? &*schedule_ : nullptr;
+    return registration_ ? &registration_->schedule : nullptr;
   }
   [[nodiscard]] const game::tournament::TournamentTable* table() const {
-    return table_ ? &*table_ : nullptr;
+    return registration_ ? &registration_->table : nullptr;
   }
   // The ruleset's extra prizes of a cup (tournament.yaml: extra_prizes).
   [[nodiscard]] std::vector<game::tournament::ExtraPrize> extraPrizes(std::int32_t cup) const {
     return game::tournament::extraPrizesOf(extraPrizes_, cup);
+  }
+  // Every cup of data/tournaments with a pack's fields (the cup list's).
+  [[nodiscard]] std::span<const game::collections::CupDefinition> cups() const {
+    return registration_ ? std::span{registration_->cups}
+                         : std::span<const game::collections::CupDefinition>{};
   }
   [[nodiscard]] const game::tournament::TournamentMedalRules* medalRules() const {
     return medalRules_ ? &*medalRules_ : nullptr;
@@ -70,8 +85,7 @@ private:
   std::optional<game::tournament::TournamentRules> rules_;
   TournamentRecordLimits limits_;
   TournamentArenas arenas_;
-  std::optional<game::tournament::ScheduleRules> schedule_;
-  std::optional<game::tournament::TournamentTable> table_;
+  std::optional<TournamentCupTables> registration_;
   std::vector<game::tournament::ExtraPrize> extraPrizes_;
   std::optional<game::tournament::TournamentMedalRules> medalRules_;
 };

@@ -33,3 +33,41 @@ body .cursor {
 body .row {
 	color: #d8eaf5;
 }
+
+body #cursor {
+	border-color: #ffd51e;
+	background-color: #153653b8;
+}
+
+body .scrollbar {
+	border-color: #345875;
+	background-color: #0a2035;
+}
+
+body .thumb {
+	background-color: #72c7ff;
+}
+
+body .talk-row.selected .run {
+	background-color: #153653e8;
+	border: 2dp #ffd51e;
+	color: #ffe64a;
+}
+
+/* The column headings as this look's text, not the original's word pictures (D-105, D-182): Pixel Small in the
+   headings' blue. */
+body .label,
+body .use-menu-art .label-menu,
+body .use-menu-art .label-price,
+body .use-menu-art .label-count,
+body .use-menu-art .label-number,
+body .use-menu-art .label-title,
+body .use-menu-art .label-point {
+	decorator: none;
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	line-height: 27dp;
+	width: auto;
+	white-space: nowrap;
+	color: #a8c7d9;
+}

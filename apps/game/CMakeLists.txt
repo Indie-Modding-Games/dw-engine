@@ -120,6 +120,7 @@ dwe_add_app_core(game_core
         src/curling/match/CurlingScreen.cpp
         src/curling/match/CurlingStage.cpp
         src/curling/match/CurlingStones.cpp
+        src/curling/cup/CurlingCupRunner.cpp
         src/death/death/DeathCamera.cpp
         src/death/death/DeathDissolve.cpp
         src/death/death/DeathEffects.cpp
@@ -164,6 +165,10 @@ dwe_add_app_core(game_core
         src/touch/touch_action_rules.cpp
         src/touch/touch_controls_drawer.cpp
         src/touch_hud/icons/TouchHud.cpp
+        src/touch_hud/TouchLayoutController.cpp
+        src/touch_hud/TouchHudEdit.cpp
+        src/tamer_look/TamerLookController.cpp
+        src/tamer_look/NewGameLook.cpp
         src/touch/touch_icons.cpp
         src/touch/touch_pad_tap.cpp
         src/touch/touch_shapes.cpp
@@ -184,6 +189,7 @@ dwe_add_app_core(game_core
         src/core/input/InputShell.cpp
         src/core/settings/DisplayApply.cpp
         src/core/settings/DisplayOptions.cpp
+        src/core/settings/BattleRewardOptions.cpp
         src/core/settings/CoopOptions.cpp
         src/core/settings/GameRuleOptions.cpp
         src/core/settings/SceneOptions.cpp
@@ -249,6 +255,12 @@ dwe_add_app_core(game_core
         src/software_mode.cpp
         src/walk_control.cpp
         src/battle_speed.cpp
+        src/GameSpeed.cpp
+        src/ScreenshotTaker.cpp
+        src/stream/StreamDirector.cpp
+        src/stream/StreamEffects.cpp
+        src/stream/StreamInbox.cpp
+        src/WalkAsRookie.cpp
         src/gym_batch.cpp
         src/flow/title/TitleOptions.cpp
         src/mode_options.cpp
@@ -274,6 +286,10 @@ dwe_add_app_core(game_core
         src/options.cpp
         src/partner_events.cpp
         src/partner/menu/PartnerMenu.cpp
+        src/collections/CollectionViews.cpp
+        src/collections/MedalGridPublisher.cpp
+        src/collections/CupListPublisher.cpp
+        src/collections/CounterCupList.cpp
         src/partner/menu/PartnerBag.cpp
         src/player_chart.cpp
         src/player_city.cpp
@@ -408,6 +424,7 @@ dwe_add_app_core(game_core
         src/care/field/CarePose.cpp
         src/care/field/CareTarget.cpp
         src/care/field/CareToasts.cpp
+        src/care/field/FarmBubble.cpp
         src/inventory/field_items/FieldItemsScreen.cpp
         src/field_numbers.cpp
         src/tournament/medals/AwardScreen.cpp
@@ -461,7 +478,7 @@ dwe_add_app_core(game_core
         src/versus/match/VersusLoopback.cpp
         src/versus/match/VersusScreen.cpp
         src/weather_ambience.cpp
-    DEPS core platform audio video rhi assets localization animation render signs input input_gamepad input_touch script ui debug scene ruleset field partner save content session battle inventory screens story evolution gym fishing tournament curling shop_job carer weather modes randomizer versus coop net ui_contract modules routing bird_transport_feature species field_feature field_scene shop_job_feature core_feature)
+    DEPS core platform audio video rhi assets localization animation render signs input input_gamepad input_touch script ui debug scene ruleset field partner save content session battle inventory screens story evolution gym fishing tournament curling shop_job carer weather modes randomizer versus coop net ui_contract collections modules routing bird_transport_feature species field_feature field_scene shop_job_feature core_feature)
 
 dwe_add_app(game
     LAYER apps

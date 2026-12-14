@@ -51,6 +51,21 @@ std::string commandIconOf(battle::Command command, const battle::Fighter& partne
   return std::format("special-{}", std::clamp(moves.at(*move).special, 0, IconsPerRow - 1));
 }
 
+std::string commandIconImageOf(battle::Command command, const battle::Fighter& partner,
+                               const battle::MoveCatalog& moves,
+                               const battle::AffinityRules& affinity) {
+  const auto number = static_cast<std::int32_t>(command);
+  constexpr auto FirstTechnique = static_cast<std::int32_t>(battle::Command::Technique1);
+  constexpr auto LastTechnique = static_cast<std::int32_t>(battle::Command::Finisher) - 1;
+  if (number < FirstTechnique || number > LastTechnique) {
+    return {};
+  }
+  const auto& move = partner.moves.at(static_cast<std::size_t>(number - FirstTechnique));
+  const ruleset::AddedSpecialty* added =
+      move ? battle::addedSpecialtyOf(affinity, moves.at(*move).special) : nullptr;
+  return added != nullptr ? added->icon : std::string{};
+}
+
 battle::StatusEffect shownStatusOf(const battle::StatusState& status) {
   if (status.flattened) {
     return battle::StatusEffect::Flatten;

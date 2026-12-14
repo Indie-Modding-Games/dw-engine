@@ -2,6 +2,7 @@
 
 #include <CoreLog.hpp>
 
+#include <cstddef>
 #include <cstdint>
 #include <string>
 
@@ -15,12 +16,16 @@ constexpr std::int64_t NoOwner = 0xFF;
 } // namespace
 
 bool StoryShop::take(const session::StoryScreenRequest& request, const FieldFeature& scene) {
+  if (request.screen == session::StoryScreen::Stall) {
+    openStall(request);
+    return true;
+  }
   const bool recycle = request.screen == session::StoryScreen::RecycleShop;
   if (request.screen != session::StoryScreen::Shop && !recycle) {
     return false;
   }
   session::ShopVisit visit{
-      .ownerless = request.first == NoOwner, .keeperSpecies = {}, .recycle = recycle};
+      .ownerless = request.first == NoOwner, .keeperSpecies = {}, .recycle = recycle, .stall = {}};
   // scriptIdToEntityId: the keeper is the map's NPC with that script id, by its species.
   for (const auto& npc : scene.queries().map().npcs) {
     if (!visit.ownerless && npc.scriptId == request.first && npc.digimon) {
@@ -35,6 +40,17 @@ bool StoryShop::take(const session::StoryScreenRequest& request, const FieldFeat
   }
   waiting_ = request.waits;
   return true;
+}
+
+void StoryShop::openStall(const session::StoryScreenRequest& request) {
+  core::logDebug("[mod:story] call_routine {}: stall {}", request.routine, request.first);
+  if (shop_ != nullptr && request.first >= 0) {
+    shop_->open({.ownerless = true,
+                 .keeperSpecies = {},
+                 .recycle = false,
+                 .stall = static_cast<std::size_t>(request.first)});
+  }
+  waiting_ = request.waits;
 }
 
 void StoryShop::update(session::StoryScenes& scenes) {

@@ -2,7 +2,7 @@
 //! packages/content/schemas/map_patch.schema.json), applied exactly as the engine applies them
 //! (packages/engine/assets/src/AssetsMapPatch.cpp). A pack ships `map/<id>/patch` next to the map's
 //! `map/<id>/data` to change one exit, one NPC slot, an object's sprite or instance, a light or the
-//! camera field by field, and the collision whole or by rectangles of cells. The patches of the
+//! camera field by field, add NPCs, and the collision whole or by rectangles of cells. The patches of the
 //! pack whose data wins and of every pack above it apply in stack order; a field a patch gives
 //! replaces the data's whole (a vector, a list of waypoints).
 
@@ -28,6 +28,10 @@ const CAMERA: &str = "camera";
 const LIGHTS: &str = "lights";
 const WARPS: &str = "warps";
 const NPCS: &str = "npcs";
+// Whole NPC records a patch puts after the data's (the data's `npcs` keys).
+const NPCS_ADD: &str = "npcs_add";
+// The NPCs a map holds (map.schema.json: npcs, maxItems).
+const MOST_NPCS: usize = 8;
 const OBJECTS: &str = "objects";
 const SPRITES: &str = "sprites";
 const INSTANCES: &str = "instances";
@@ -86,6 +90,7 @@ struct MapPatch {
     lights: Vec<EntryChange>,
     warps: Vec<EntryChange>,
     npcs: Vec<EntryChange>,
+    npcs_add: Vec<Value>,
     objects: bool,
     sprites: Vec<EntryChange>,
     instances: Vec<EntryChange>,
@@ -180,7 +185,7 @@ fn read_patch(root: &Value) -> Checked<MapPatch> {
         root,
         "a map patch",
         &[],
-        &[CAMERA, LIGHTS, WARPS, NPCS, OBJECTS, COLLISION],
+        &[CAMERA, LIGHTS, WARPS, NPCS, NPCS_ADD, OBJECTS, COLLISION],
     )?;
     if let Some(camera) = root.get(CAMERA) {
         let camera = expect_keys(
@@ -194,6 +199,14 @@ fn read_patch(root: &Value) -> Checked<MapPatch> {
     patch.lights = read_changes(root, LIGHTS, INDEX)?;
     patch.warps = read_changes(root, WARPS, EXIT)?;
     patch.npcs = read_changes(root, NPCS, INDEX)?;
+    if let Some(added) = root.get(NPCS_ADD) {
+        for npc in sequence(added, NPCS_ADD)? {
+            if !npc.is_mapping() {
+                return Err(format!("every NPC of '{NPCS_ADD}' must be a mapping"));
+            }
+            patch.npcs_add.push(npc.clone());
+        }
+    }
     if let Some(objects) = root.get(OBJECTS) {
         let objects = expect_keys(
             objects,
@@ -274,6 +287,23 @@ fn apply_changes(
     Ok(())
 }
 
+/// Puts the patch's whole NPC records after the data's, which keep their places.
+fn add_npcs(data: &mut Mapping, added: &[Value]) -> Checked<()> {
+    let mut list = match data.get(NPCS) {
+        Some(Value::Sequence(items)) => items.clone(),
+        _ => Vec::new(),
+    };
+    let total = list.len() + added.len();
+    if total > MOST_NPCS {
+        return Err(format!(
+            "'{NPCS_ADD}' gives the map {total} NPCs; a map holds at most {MOST_NPCS}"
+        ));
+    }
+    list.extend(added.iter().cloned());
+    data.insert(Value::from(NPCS), Value::Sequence(list));
+    Ok(())
+}
+
 /// Puts a patch over the tree of a map's data, which the data's reader reads afterwards.
 fn apply_patch(patch: &MapPatch, data: &mut Mapping) -> Checked<()> {
     if let Some(fields) = &patch.camera
@@ -284,6 +314,9 @@ fn apply_patch(patch: &MapPatch, data: &mut Mapping) -> Checked<()> {
     apply_changes(data, LIGHTS, &patch.lights, INDEX)?;
     apply_changes(data, WARPS, &patch.warps, EXIT)?;
     apply_changes(data, NPCS, &patch.npcs, INDEX)?;
+    if !patch.npcs_add.is_empty() {
+        add_npcs(data, &patch.npcs_add)?;
+    }
     if patch.objects {
         let Some(Value::Mapping(objects)) = data.get_mut(OBJECTS) else {
             return Err("the map's data has no objects to change".to_owned());

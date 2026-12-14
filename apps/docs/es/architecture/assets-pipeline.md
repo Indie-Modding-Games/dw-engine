@@ -182,6 +182,12 @@ Qué comprueba:
    la fuente, así que un paquete cocinado que convirtió un fondo de mapa a KTX2 no pasa; cada `.glb` por `parseModel`
    (piel, pesos, articulaciones y `extras` de los clips), cada `map/<id>/data` por `parseMapDocument` y `data/maps` por
    `parseMapTable`, que no admiten claves de más ni de menos. Un fallo se informa con el ID del asset y el motivo.
+8. **Carpetas de especies:** una carpeta de paquete que trae carpetas `species/<id>/` las lee una a una como el juego
+   lee las carpetas de especies del launcher (`species::SpeciesPacks`, [instalar](../modding/species.md#instalar)): su
+   `species.yaml` y sus textos, sus ficheros, el esqueleto de su contrato y las especies que `requires` entre las de la
+   misma carpeta `species/`. Cada una que el juego dejaría fuera es un problema, con el motivo; el resumen cuenta las
+   carpetas. La pila que comprueba deja fuera `species/`: el id de una especie instalada (`autor.nombre`) no es un id
+   de asset.
 
 Límite conocido: los operandos de los scripts (`script/…` y el `script.yaml` de cada efecto) se guardan tal como
 están en el disco, y el esquema solo comprueba su forma (un número, una variable, una dirección o una etiqueta), no lo

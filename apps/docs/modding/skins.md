@@ -102,6 +102,16 @@ menu, `pool: current` in the partner's. The full list of screens and options is 
   medal and card cursors wrap theirs in a `.cursor-frame`).
 - **If something fails**, the skin is left out with the reason in the log and the game goes on with the one it had.
 
+## Stage colours
+
+Each skin's `theme.rcss` holds its stage colour table: one colour per stage, Fresh to Mega, that every screen naming a
+species' stage reads by class, so the chart's boxes, the stage on the partner page and the evolution scene's badge agree.
+An element carries `.stage-box` (a box: fill and bevelled border), `.stage-text` (a stage's name) or `.stage-badge`
+(a small tag), plus `.stage-fresh`, `.stage-in_training`, `.stage-rookie`, `.stage-champion`, `.stage-ultimate` or
+`.stage-mega`; `ui/common/stages.lua` turns a species' level (1 to 6) into that class. A skin that extends another keeps
+its table unless it writes the rules again (pixel keeps the original's). The original's first five are its chart's
+boxes; Mega is crimson in the original and modern skins and a brighter crimson in devvago.
+
 ## Test while editing
 
 With `--tuning`, the game watches the interface files every half second:

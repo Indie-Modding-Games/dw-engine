@@ -1,0 +1,6 @@
+addon_failed: "Et fellesskapsgrensesnitt kunne ikke brukes: spillet fortsetter uten det."
+reason.missing: "Grensesnittet {name} er ikke installert."
+reason.unreadable: "Grensesnittet {name} kunne ikke leses."
+reason.broken: "Grensesnittet {name} har en feil."
+reason.plugin: "Tillegget {name} har en feil og ble utelatt."
+reason.failing: "Grensesnittet {name} feilet gang på gang mens det kjørte; standardgrensesnittet er tilbake."

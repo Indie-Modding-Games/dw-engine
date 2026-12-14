@@ -336,6 +336,13 @@ void FishPopulation::tickFish(Fish& fish) {
   ++fish.animationPhase;
 }
 
+std::int32_t boostedBiteChance(std::int32_t chance, std::int32_t percent) {
+  if (chance <= 0 || percent == 0) {
+    return chance;
+  }
+  return std::clamp(chance * (100 + percent) / 100, 1, 100);
+}
+
 std::optional<std::size_t> FishPopulation::findFishToBite() {
   if (scene_.fight.fish) {
     return std::nullopt;
@@ -361,7 +368,8 @@ std::optional<std::size_t> FishPopulation::findFishToBite() {
           (fish.state != FishState::Idle && fish.state != FishState::Swimming)) {
         continue;
       }
-      chance = baitChance(frame_.setup.tables, row, fish.kind);
+      chance = boostedBiteChance(baitChance(frame_.setup.tables, row, fish.kind),
+                                 frame_.setup.boosts.biteBonus);
     }
     pond_.markers.spawn(chance != 0, fish.position);
     frame_.emitAt(FishingEventKind::Marker, chance == 0 ? 0 : 1, fish.position);

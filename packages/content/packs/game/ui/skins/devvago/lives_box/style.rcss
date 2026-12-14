@@ -1,5 +1,11 @@
-/* See-through like the original's box, so the partner stays visible behind it. */
+/* Opaque, so the partner does not show through the label; a lost life keeps a visible slot. */
 body #box {
 	background-color: transparent;
-	decorator: vertical-gradient(#153653b0 #0a1929b0);
+	decorator: vertical-gradient(#153653f5 #0a1929f5);
+}
+
+body .slot.empty {
+	box-sizing: border-box;
+	border: 2dp #72c7ff;
+	background-color: #0a2035;
 }

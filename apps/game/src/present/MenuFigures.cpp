@@ -203,9 +203,13 @@ void MenuFigures::addScenes(const FigureFrame& frame, ui::Ui& ui,
   if (playerPortrait_ && ui.isVisible("pause_menu") && menu.player)
     scenes.push_back(playerPortrait_->scene());
   // game_menu.c: renderMedalView draws the medal (renderDigiviceMedals) while the selected medal
-  // is held: the page says which (pause_menu.medal).
-  if (medalFigure_ && medalFigure_->figure().model() && ui.isVisible("pause_menu") && menu.medal) {
-    medalFigure_->show(*menu.medal);
+  // is held: the page says which (pause_menu.medal), and so does the collections screen's card.
+  std::optional<std::int32_t> medal = ui.isVisible("pause_menu") ? menu.medal : std::nullopt;
+  if (!medal && ui.isVisible("collections")) {
+    medal = menu.collectionsMedal;
+  }
+  if (medalFigure_ && medalFigure_->figure().model() && medal) {
+    medalFigure_->show(*medal);
     scenes.push_back(medalFigure_->scene(frame.seconds));
   }
   if (saveFigureLoaded() &&

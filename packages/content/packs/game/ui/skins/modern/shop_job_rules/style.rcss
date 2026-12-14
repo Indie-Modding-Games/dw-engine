@@ -41,10 +41,11 @@
 	background-color: #6fdc6f1f;
 }
 
+/* The heading of the characters is as large as its lines and brighter, as the legend card's title. */
 #rules-characters-title {
-	font-size: 14dp;
+	font-size: 18dp;
 	font-weight: bold;
-	color: #9aa8ba;
+	color: #e8edf3;
 }
 
 .rules-character, #rules-prices, #rules-faces-text, #rules-talk, #rules-dismiss {

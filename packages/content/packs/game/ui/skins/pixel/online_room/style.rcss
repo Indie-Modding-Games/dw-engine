@@ -218,3 +218,14 @@
 	white-space: normal;
 }
 .prompt { margin-right: 8dp; }
+
+/* The rows end at the window's inner edge, so no thin scroll bar shows for them (P-234). */
+.mode-row { width: 462dp; }
+
+/* Gold only for the focus: the own row keeps a light-blue frame with its name in gold, and Start at rest is a key cap
+   with gold text; the gold fill comes with the focus (P-235). */
+.member.local { border-color: #7cb6e2; decorator: none; }
+.member.local .member-name { color: #efc63c; }
+#start { color: #efc63c; background-color: transparent; decorator: ninepatch(nb-key-outer, nb-key-inner, 1) border-box; }
+#start:focus { color: #050c1a; background-color: #efc63c; }
+#start.unavailable { color: #5f6f82; background-color: #26364d; decorator: none; }

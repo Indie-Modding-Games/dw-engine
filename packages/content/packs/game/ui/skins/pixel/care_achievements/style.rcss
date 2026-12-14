@@ -1,0 +1,87 @@
+/* The carer's achievements in the pixel look, over its collections style (../collections/style.rcss): the level's
+   name in gold and the rest in Pixel Small, the bars as the status strips (the blue outline, the HP strip's fill),
+   the rows as the cup list's with the ▶ and the outline on the one under the cursor, a held one in gold and a
+   locked one in the window's dim blue-grey. */
+
+body #scrim #title .collection-tab {
+	width: 230dp;
+}
+
+body #scrim #level-name {
+	margin-right: 18dp;
+	font-size: 30dp;
+	font-weight: normal;
+	color: #efc63c;
+}
+
+body #scrim #level-score,
+body #scrim #level-next {
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	opacity: 1;
+	color: #93a6bc;
+}
+
+body #scrim #bar,
+body #scrim .ach-bar {
+	height: 10dp;
+	padding: 2dp;
+	border-radius: 0;
+	border: 2dp #557ea8;
+	background-color: #050c1a;
+}
+
+body #scrim #bar-fill,
+body #scrim .ach-bar-fill {
+	height: 10dp;
+	border-radius: 0;
+	background-color: transparent;
+	decorator: image(nb-strip-hp scale-none left top);
+}
+
+body #scrim .ach-bar {
+	width: 72dp;
+	height: 6dp;
+}
+
+body #scrim .ach-bar-fill {
+	height: 6dp;
+}
+
+body #scrim #detail-bar {
+	width: 352dp;
+}
+
+body #scrim #ach-list .ach-row {
+	padding-left: 30dp;
+	font-size: 26dp;
+	color: #f2f0e1;
+}
+
+body #scrim #ach-list .ach-row.cursor {
+	border-top-width: 0;
+	background-color: transparent;
+	decorator: image(nb-cursor scale-none left center) border-box, ninepatch(nb-row-outer, nb-row-inner, 1) padding-box;
+}
+
+body #scrim #ach-list .ach-row.held .ach-name {
+	color: #efc63c;
+}
+
+body #scrim #ach-list .ach-row.locked .ach-name {
+	color: #5f6f82;
+}
+
+body #scrim .ach-count {
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	color: #7cb6e2;
+}
+
+body #scrim #ach-empty {
+	font-size: 26dp;
+	color: #5f6f82;
+}
+
+/* An opaque navy window, so the status page no longer shows through (P-114). */
+body #scrim #panel { background-color: #181f2c; }

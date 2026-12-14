@@ -4,6 +4,7 @@
 #include <Field.hpp>
 #include <FieldFeature.hpp>
 #include <FieldNpcs.hpp>
+#include <FishingAdapter.hpp>
 #include <GameSession.hpp>
 #include <MapDocument.hpp>
 #include <SaveFile.hpp>
@@ -137,6 +138,11 @@ std::vector<ReportFighter> reportFighters(const BattleScreen& battleScreen,
 }
 
 } // namespace
+
+const game::fishing::Fishing* PlayReports::fishingWater() const {
+  const session::FishingAdapter* adapter = parts_.core.game.systems.raising.fishing;
+  return adapter != nullptr ? adapter->fishing() : nullptr;
+}
 
 BugReportState PlayReports::reportState() const {
   const session::GameSession& session = *parts_.core.game.session;

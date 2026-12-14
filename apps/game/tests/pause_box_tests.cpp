@@ -30,3 +30,15 @@ TEST_CASE("pause box: no pause where the original's Start does something else") 
   CHECK_FALSE(step.opened);
   CHECK_FALSE(pause.paused());
 }
+
+TEST_CASE("pause box: losing the focus opens the pause once and never ends it") {
+  PauseBox pause;
+  CHECK_FALSE(pause.focusLost(false).paused);
+  const auto opened = pause.focusLost(true);
+  CHECK(opened.paused);
+  CHECK(opened.opened);
+  const auto again = pause.focusLost(true);
+  CHECK(again.paused);
+  CHECK_FALSE(again.opened);
+  CHECK(pause.tick(true, true).closed);
+}

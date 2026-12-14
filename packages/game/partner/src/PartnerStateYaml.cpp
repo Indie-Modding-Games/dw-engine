@@ -247,7 +247,7 @@ core::Result<PartnerState> fromYaml(const YamlNode& node) {
                          {VersionKey, SpeciesKey, StatsKey, ConditionsKey, SleepKey, HungerKey,
                           ToiletKey, HealthKey, MoodKey, LifeKey, EvolutionKey, TrainingKey,
                           WeightKey, VirusBackupKey},
-                         {LineKey})) {
+                         {LineKey, LineageKey})) {
     return std::unexpected{reader.error(messages::StateText)};
   }
   const std::int32_t version = integer(reader, node, VersionKey);
@@ -273,6 +273,14 @@ core::Result<PartnerState> fromYaml(const YamlNode& node) {
   if (const YamlNode* line = node.find(LineKey); line != nullptr) {
     for (const YamlNode& form : reader.sequence(*line, LineKey)) {
       state.line.push_back(reader.text(form));
+    }
+  }
+  if (const YamlNode* lineage = node.find(LineageKey); lineage != nullptr) {
+    for (const YamlNode& life : reader.sequence(*lineage, LineageKey)) {
+      std::vector<std::string>& forms = state.lineage.emplace_back();
+      for (const YamlNode& form : reader.sequence(life, LineageKey)) {
+        forms.push_back(reader.text(form));
+      }
     }
   }
   return reader.finish(std::move(state), messages::StateText);

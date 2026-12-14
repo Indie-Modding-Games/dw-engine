@@ -43,6 +43,7 @@ public:
         on<CommandId::TitleOptionsBack>(&C::take<CommandId::TitleOptionsBack>, atTitle),
         on<CommandId::Play>(&C::take<CommandId::Play>, atTitle),
         on<CommandId::Continue>(&C::take<CommandId::Continue>, atTitle),
+        on<CommandId::NewGamePlus>(&C::take<CommandId::NewGamePlus>, atTitle),
         on<CommandId::Erase>(&C::take<CommandId::Erase>, atTitle),
         on<CommandId::SlotsBack>(&C::take<CommandId::SlotsBack>, atTitle),
         on<CommandId::ChooseSlot>(&C::take<CommandId::ChooseSlot>, atTitle),

@@ -99,6 +99,8 @@ struct BattleRequest {
   game::battle::CoopScaling coopScaling;
   // A friendly duel: the rival is the one enemy, and nothing of the session hears of the battle.
   std::optional<BattleDuel> duel;
+  // No bag this fight (game::battle::BattleSetup::noItems).
+  bool noItems = false;
 };
 
 // Where a versus battle's two fighters stand, on which map, and the spot off the field the

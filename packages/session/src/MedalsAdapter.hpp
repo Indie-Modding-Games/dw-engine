@@ -3,17 +3,23 @@
 #include <CoreError.hpp>
 #include <SessionSystem.hpp>
 #include <StoryMedals.hpp>
+#include <TableMedals.hpp>
 
+#include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <string>
 #include <string_view>
+#include <vector>
 
 namespace dwe::session {
 
 class BattleAdapter;
 class CardsAdapter;
+class CollectionRecord;
 class InventoryAdapter;
 class StoryAdapter;
+class TournamentAdapter;
 
 // The ruleset section of the medals.
 inline constexpr std::string_view MedalsSection = "medals";
@@ -39,6 +45,11 @@ struct MedalsAdapterDesc {
   const BattleAdapter* battle = nullptr;
   const InventoryAdapter* inventory = nullptr;
   const CardsAdapter* cards = nullptr;
+  // data/medals and what its pack medals read and are kept in; without them only the ruleset's
+  // medals are checked.
+  const assets::VirtualFileSystem* files = nullptr;
+  CollectionRecord* record = nullptr;
+  const TournamentAdapter* tournament = nullptr;
 };
 
 // The medals the field gives (tamer.c: checkMedalConditions) and the notice they leave due
@@ -63,8 +74,22 @@ public:
   void clearAward() { awardPending_ = false; }
   [[nodiscard]] const std::optional<MedalsRules>& rules() const { return rules_; }
 
+  // data/medals, every medal of it: the base ones and those the packs add.
+  [[nodiscard]] const std::optional<assets::MedalTable>& table() const { return table_.table(); }
+  [[nodiscard]] bool holds(const assets::MedalEntry& medal) const;
+  [[nodiscard]] std::int32_t heldCount() const;
+  // How far each award condition and tier of the table's medal at `medal` is; empty for a medal
+  // without an award list (the base medals keep the ruleset's conditions).
+  [[nodiscard]] MedalGoals goalsOf(const GameSession& session, std::size_t medal) const;
+  // The next tier notice due, oldest first.
+  [[nodiscard]] std::optional<TierNotice> takeTierNotice() { return table_.takeTierNotice(); }
+  // The difficulty played on, for the medals that ask for one (the game's option).
+  void setDifficulty(std::string difficulty) { difficulty_ = std::move(difficulty); }
+
 private:
   MedalsAdapterDesc desc_;
+  TableMedals table_;
+  std::string difficulty_;
   std::optional<MedalsRules> rules_;
   bool awardPending_ = false;
 };

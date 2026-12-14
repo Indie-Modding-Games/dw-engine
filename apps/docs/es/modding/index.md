@@ -24,6 +24,9 @@ tampoco debe repartir datos, imágenes ni textos del original; trae solo lo suyo
 | [API de historia](story.md) | Los scripts de eventos, sus parches por sección y la capacidad de disparadores y variables |
 | [Editar un mapa](maps.md) y [añadir uno](new-maps.md) | El mapper |
 | [Especies](species.md) y [una nueva, paso a paso](new-species.md) | Añadir una especie como una carpeta que el launcher instala desde un zip |
+| [Expansiones](expansions.md) | Un paquete opcional grande (mapas, historia, especies) que el jugador instala y activa desde el launcher |
+| [Medallas, copas y cartas](collections.md) | Añadir medallas y copas con sus reglas de premio e inscripción, y darle a una carta su nombre e icono |
+| [Clima](weather-kinds.md) | Añadir climas propios (ceniza, una tormenta digital...) y refugios bajo techo como datos |
 
 ## Lo que hay que saber antes
 

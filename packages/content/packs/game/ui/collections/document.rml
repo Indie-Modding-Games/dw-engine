@@ -1,0 +1,96 @@
+<rml>
+<head>
+	<title>Collections</title>
+	<link type="text/rcss" href="../common/base.rcss"/>
+	<link type="text/rcss" href="structure.rcss"/>
+	<script src="../common/lists.lua"></script>
+	<script src="medals.lua"></script>
+	<script src="cups.lua"></script>
+	<script src="logic.lua"></script>
+</head>
+<body>
+	<div id="scrim">
+		<div id="panel">
+			<h1 id="title"><button id="tab-medals" class="collection-tab" onclick="show_page(document, 'medals')" text-key="collections.medals"></button><button id="tab-cups" class="collection-tab" onclick="show_page(document, 'cups')" text-key="collections.cups"></button><span id="count"></span></h1>
+			<div id="sheet-title"></div>
+			<div id="rule-header" class="sheet-rule"><span class="first"></span><span class="light"></span><span class="last"></span></div>
+			<div id="rule-vertical" class="sheet-rule"><span class="first"></span><span class="light"></span><span class="last"></span></div>
+			<div id="rule-footer" class="sheet-rule"><span class="first"></span><span class="light"></span><span class="last"></span></div>
+			<div id="medals-page" class="page">
+				<div id="medal-grid">
+					<button id="medal-cell-0" class="medal-cell" onclick="medal_pick(document, 0)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="medal-shadow-0" class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/><img id="medal-picture-0" class="medal-picture hidden"/><span id="medal-added-0" class="added-mark hidden"></span></button>
+					<button id="medal-cell-1" class="medal-cell" onclick="medal_pick(document, 1)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="medal-shadow-1" class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/><img id="medal-picture-1" class="medal-picture hidden"/><span id="medal-added-1" class="added-mark hidden"></span></button>
+					<button id="medal-cell-2" class="medal-cell" onclick="medal_pick(document, 2)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="medal-shadow-2" class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/><img id="medal-picture-2" class="medal-picture hidden"/><span id="medal-added-2" class="added-mark hidden"></span></button>
+					<button id="medal-cell-3" class="medal-cell" onclick="medal_pick(document, 3)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="medal-shadow-3" class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/><img id="medal-picture-3" class="medal-picture hidden"/><span id="medal-added-3" class="added-mark hidden"></span></button>
+					<button id="medal-cell-4" class="medal-cell" onclick="medal_pick(document, 4)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="medal-shadow-4" class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/><img id="medal-picture-4" class="medal-picture hidden"/><span id="medal-added-4" class="added-mark hidden"></span></button>
+					<button id="medal-cell-5" class="medal-cell" onclick="medal_pick(document, 5)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="medal-shadow-5" class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/><img id="medal-picture-5" class="medal-picture hidden"/><span id="medal-added-5" class="added-mark hidden"></span></button>
+					<button id="medal-cell-6" class="medal-cell" onclick="medal_pick(document, 6)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="medal-shadow-6" class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/><img id="medal-picture-6" class="medal-picture hidden"/><span id="medal-added-6" class="added-mark hidden"></span></button>
+					<button id="medal-cell-7" class="medal-cell" onclick="medal_pick(document, 7)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="medal-shadow-7" class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/><img id="medal-picture-7" class="medal-picture hidden"/><span id="medal-added-7" class="added-mark hidden"></span></button>
+					<button id="medal-cell-8" class="medal-cell" onclick="medal_pick(document, 8)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="medal-shadow-8" class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/><img id="medal-picture-8" class="medal-picture hidden"/><span id="medal-added-8" class="added-mark hidden"></span></button>
+					<button id="medal-cell-9" class="medal-cell" onclick="medal_pick(document, 9)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="medal-shadow-9" class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/><img id="medal-picture-9" class="medal-picture hidden"/><span id="medal-added-9" class="added-mark hidden"></span></button>
+					<button id="medal-cell-10" class="medal-cell" onclick="medal_pick(document, 10)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="medal-shadow-10" class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/><img id="medal-picture-10" class="medal-picture hidden"/><span id="medal-added-10" class="added-mark hidden"></span></button>
+					<button id="medal-cell-11" class="medal-cell" onclick="medal_pick(document, 11)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="medal-shadow-11" class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/><img id="medal-picture-11" class="medal-picture hidden"/><span id="medal-added-11" class="added-mark hidden"></span></button>
+					<button id="medal-cell-12" class="medal-cell" onclick="medal_pick(document, 12)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="medal-shadow-12" class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/><img id="medal-picture-12" class="medal-picture hidden"/><span id="medal-added-12" class="added-mark hidden"></span></button>
+					<button id="medal-cell-13" class="medal-cell" onclick="medal_pick(document, 13)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="medal-shadow-13" class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/><img id="medal-picture-13" class="medal-picture hidden"/><span id="medal-added-13" class="added-mark hidden"></span></button>
+					<button id="medal-cell-14" class="medal-cell" onclick="medal_pick(document, 14)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="medal-shadow-14" class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/><img id="medal-picture-14" class="medal-picture hidden"/><span id="medal-added-14" class="added-mark hidden"></span></button>
+					<button id="medal-cell-15" class="medal-cell" onclick="medal_pick(document, 15)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="medal-shadow-15" class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/><img id="medal-picture-15" class="medal-picture hidden"/><span id="medal-added-15" class="added-mark hidden"></span></button>
+					<button id="medal-cell-16" class="medal-cell" onclick="medal_pick(document, 16)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="medal-shadow-16" class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/><img id="medal-picture-16" class="medal-picture hidden"/><span id="medal-added-16" class="added-mark hidden"></span></button>
+					<button id="medal-cell-17" class="medal-cell" onclick="medal_pick(document, 17)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="medal-shadow-17" class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/><img id="medal-picture-17" class="medal-picture hidden"/><span id="medal-added-17" class="added-mark hidden"></span></button>
+					<button id="medal-cell-18" class="medal-cell" onclick="medal_pick(document, 18)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="medal-shadow-18" class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/><img id="medal-picture-18" class="medal-picture hidden"/><span id="medal-added-18" class="added-mark hidden"></span></button>
+					<button id="medal-cell-19" class="medal-cell" onclick="medal_pick(document, 19)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="medal-shadow-19" class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/><img id="medal-picture-19" class="medal-picture hidden"/><span id="medal-added-19" class="added-mark hidden"></span></button>
+					<button id="medal-cell-20" class="medal-cell" onclick="medal_pick(document, 20)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="medal-shadow-20" class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/><img id="medal-picture-20" class="medal-picture hidden"/><span id="medal-added-20" class="added-mark hidden"></span></button>
+					<button id="medal-cell-21" class="medal-cell" onclick="medal_pick(document, 21)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="medal-shadow-21" class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/><img id="medal-picture-21" class="medal-picture hidden"/><span id="medal-added-21" class="added-mark hidden"></span></button>
+					<button id="medal-cell-22" class="medal-cell" onclick="medal_pick(document, 22)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="medal-shadow-22" class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/><img id="medal-picture-22" class="medal-picture hidden"/><span id="medal-added-22" class="added-mark hidden"></span></button>
+					<button id="medal-cell-23" class="medal-cell" onclick="medal_pick(document, 23)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="medal-shadow-23" class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/><img id="medal-picture-23" class="medal-picture hidden"/><span id="medal-added-23" class="added-mark hidden"></span></button>
+				</div>
+				<div id="medal-detail" class="detail">
+					<div class="detail-art"><img id="medal-detail-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="medal-detail-picture" class="hidden"/><img id="medal-figure" class="hidden" src="/runtime/medal-figure"/></div>
+					<div id="medal-name" class="detail-title"></div>
+					<div id="medal-state" class="detail-tag"></div>
+					<div id="medal-line-0" class="detail-line"></div>
+					<div id="medal-line-1" class="detail-line"></div>
+					<div id="medal-line-2" class="detail-line"></div>
+					<div id="medal-goals" class="medal-goals hidden">
+						<div id="medal-goal-0" class="medal-goal hidden"><span id="medal-goal-0-mark" class="goal-mark"></span><span id="medal-goal-0-name" class="goal-name"></span><span id="medal-goal-0-count" class="goal-count"></span><div id="medal-goal-0-bar" class="goal-bar"><div id="medal-goal-0-fill" class="goal-fill"></div></div></div>
+						<div id="medal-goal-1" class="medal-goal hidden"><span id="medal-goal-1-mark" class="goal-mark"></span><span id="medal-goal-1-name" class="goal-name"></span><span id="medal-goal-1-count" class="goal-count"></span><div id="medal-goal-1-bar" class="goal-bar"><div id="medal-goal-1-fill" class="goal-fill"></div></div></div>
+						<div id="medal-goal-2" class="medal-goal hidden"><span id="medal-goal-2-mark" class="goal-mark"></span><span id="medal-goal-2-name" class="goal-name"></span><span id="medal-goal-2-count" class="goal-count"></span><div id="medal-goal-2-bar" class="goal-bar"><div id="medal-goal-2-fill" class="goal-fill"></div></div></div>
+						<div id="medal-goal-3" class="medal-goal hidden"><span id="medal-goal-3-mark" class="goal-mark"></span><span id="medal-goal-3-name" class="goal-name"></span><span id="medal-goal-3-count" class="goal-count"></span><div id="medal-goal-3-bar" class="goal-bar"><div id="medal-goal-3-fill" class="goal-fill"></div></div></div>
+					</div>
+					<div id="medal-origin" class="detail-origin"></div>
+				</div>
+			</div>
+			<div id="cups-page" class="page hidden">
+				<div id="cup-list">
+					<div id="cup-filter"><span class="key" id="prompt-left"></span><span id="filter-name"></span><span class="key" id="prompt-right"></span></div>
+					<button id="cup-row-0" class="cup-row" onclick="cup_pick(document, 0)"><span id="cup-star-0" class="won-star"></span><span id="cup-name-0" class="cup-name"></span><span id="cup-grade-0" class="cup-grade"></span><span id="cup-day-0" class="cup-day"></span></button>
+					<button id="cup-row-1" class="cup-row" onclick="cup_pick(document, 1)"><span id="cup-star-1" class="won-star"></span><span id="cup-name-1" class="cup-name"></span><span id="cup-grade-1" class="cup-grade"></span><span id="cup-day-1" class="cup-day"></span></button>
+					<button id="cup-row-2" class="cup-row" onclick="cup_pick(document, 2)"><span id="cup-star-2" class="won-star"></span><span id="cup-name-2" class="cup-name"></span><span id="cup-grade-2" class="cup-grade"></span><span id="cup-day-2" class="cup-day"></span></button>
+					<button id="cup-row-3" class="cup-row" onclick="cup_pick(document, 3)"><span id="cup-star-3" class="won-star"></span><span id="cup-name-3" class="cup-name"></span><span id="cup-grade-3" class="cup-grade"></span><span id="cup-day-3" class="cup-day"></span></button>
+					<button id="cup-row-4" class="cup-row" onclick="cup_pick(document, 4)"><span id="cup-star-4" class="won-star"></span><span id="cup-name-4" class="cup-name"></span><span id="cup-grade-4" class="cup-grade"></span><span id="cup-day-4" class="cup-day"></span></button>
+					<button id="cup-row-5" class="cup-row" onclick="cup_pick(document, 5)"><span id="cup-star-5" class="won-star"></span><span id="cup-name-5" class="cup-name"></span><span id="cup-grade-5" class="cup-grade"></span><span id="cup-day-5" class="cup-day"></span></button>
+					<button id="cup-row-6" class="cup-row" onclick="cup_pick(document, 6)"><span id="cup-star-6" class="won-star"></span><span id="cup-name-6" class="cup-name"></span><span id="cup-grade-6" class="cup-grade"></span><span id="cup-day-6" class="cup-day"></span></button>
+					<button id="cup-row-7" class="cup-row" onclick="cup_pick(document, 7)"><span id="cup-star-7" class="won-star"></span><span id="cup-name-7" class="cup-name"></span><span id="cup-grade-7" class="cup-grade"></span><span id="cup-day-7" class="cup-day"></span></button>
+					<div id="cup-empty" class="hidden" text-key="collections.no_cups"></div>
+				</div>
+				<div id="cup-detail" class="detail">
+					<img id="cup-banner" class="hidden"/>
+					<div id="cup-title" class="detail-title"></div>
+					<div id="cup-held" class="detail-tag"></div>
+					<div id="cup-rule-0" class="detail-line"></div>
+					<div id="cup-rule-1" class="detail-line"></div>
+					<div id="cup-rule-2" class="detail-line"></div>
+					<div id="cup-rule-3" class="detail-line"></div>
+					<div id="cup-admits" class="detail-tag"></div>
+					<div id="cup-notice" class="cup-notice hidden"></div>
+					<div id="cup-origin" class="detail-origin"></div>
+				</div>
+			</div>
+			<div id="prompts">
+				<span id="prompt-enter" class="prompt hidden"><span class="key" id="prompt-confirm"></span><span text-key="collections.enter"></span></span>
+				<span class="prompt"><span class="key" id="prompt-tab"></span><span id="prompt-tab-label"></span></span>
+				<span class="prompt"><span class="key" id="prompt-cancel"></span><span text-key="common.back"></span></span>
+			</div>
+		</div>
+	</div>
+</body>
+</rml>

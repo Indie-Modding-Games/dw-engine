@@ -80,10 +80,23 @@ TitleSlots::TitleSlots(const assets::VirtualFileSystem& files, const Options& op
       flow_(slots_ ? &*slots_ : nullptr, namesOf(files, options, modes)) {}
 
 void TitleSlots::showList(SlotListMode mode, bool fresh) {
+  if (fresh) {
+    carry_.reset();
+  }
   ui_->hide(MainMenuDocument);
   listShown_ = true;
   screens::publish(*ui_, flow_.open(mode), "save.slots.revision");
   ui_->show(SaveSlotsDocument, true, fresh ? ui::UiArguments{{"fresh", true}} : ui::UiArguments{});
+}
+
+bool TitleSlots::showPlusList() {
+  std::optional<ClearedSave> cleared = flow_.clearedSave();
+  if (!cleared || !keepsSaves()) {
+    return false;
+  }
+  showList(SlotListMode::NewGame, true);
+  carry_ = std::move(cleared);
+  return true;
 }
 
 void TitleSlots::choose(const ui::UiValue& entry) {
@@ -111,6 +124,13 @@ TitleSlots::Answer TitleSlots::answer(bool yes) {
   auto start = flow_.answer(yes);
   if (!start) {
     return {.start = std::nullopt, .back = true};
+  }
+  if (carry_ && !start->load) {
+    start->carryFrom = carry_->slot;
+    start->rulesetId = carry_->rulesetId;
+    if (!carry_->mode.empty()) {
+      start->modeId = carry_->mode;
+    }
   }
   // The list stayed behind the question; the game starts without it.
   ui_->hide(SaveSlotsDocument);

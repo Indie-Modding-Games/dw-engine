@@ -55,9 +55,14 @@ struct LuaListing {
 // with one offset run the same instruction), instructions that the emitter copied into several
 // places are one instruction again, as in the listing. Fails on Lua the reader does not know, with
 // the line. A species named by its id takes its number from `species` (ids by number, as the
-// emitter's LuaModuleName::species), or -1 when it has none there: the walks never read it.
+// emitter's LuaModuleName::species), or -1 when it has none there: the walks never read it. Given
+// `maps` (map ids by number, as the map table numbers them), a warp's map can be its id too. An
+// item named by its id takes its number from `items` (ids by number, as the emitter's
+// LuaModuleName::items), or -1 when it has none there.
 core::Result<LuaListing> readLuaModule(std::string_view code, const LuaLineMap* lines = nullptr,
-                                       std::span<const std::string> species = {});
+                                       std::span<const std::string> species = {},
+                                       std::span<const std::string> maps = {},
+                                       std::span<const std::string> items = {});
 
 // A story patch (story/patches/*.lua, apps/docs/modding/story.md) read for the walks: the sections
 // it gives, as code the module can take in. Only the shape the reader can follow: at the top,
@@ -88,6 +93,9 @@ struct LuaPatch {
   std::string name; // how errors name it, e.g. "my_mod:story/patches/a.lua"
   std::uint16_t script = 0;
   std::vector<LuaPatchSection> sections;
+  // `rewrites = { [<id>] = function() ... end }`: they take the place of the module's sections,
+  // under every patch's `sections`. A rewrite has no `original`.
+  std::vector<LuaPatchSection> rewrites;
   std::vector<LuaPatchRoutine> routines;
 };
 
@@ -113,11 +121,13 @@ struct ComposedLuaModule {
 
 // Applies `patches` to the module `module` of script `script` (none: a script only patches give):
 // the last patch in the span that gives a section wins it, as the game's stack order does, so pass
-// them bottom of the pack stack first. A patched section becomes routines.patch_<id>; the private
-// routines of a patch that wins a section become routines.patch<n>_<name> (n: the patch's place in
-// the span, from 1), its references rewritten, so they clash with no other patch's; a name the
-// module already has takes trailing underscores until it is free. Fails when a patch calls the
-// original of a section the module does not have, or when the module's own Lua does not read.
+// them bottom of the pack stack first. Rewrites go in first, the last one of a section winning, and
+// the winning `sections` patch's original() is then the rewrite. A patched section becomes
+// routines.patch_<id>; the private routines of a patch that wins a section become
+// routines.patch<n>_<name> (n: the patch's place in the span, from 1), its references rewritten, so
+// they clash with no other patch's; a name the module already has takes trailing underscores until
+// it is free. Fails when a patch calls the original of a section the module does not have, or when
+// the module's own Lua does not read.
 core::Result<ComposedLuaModule> composeLuaPatches(std::optional<std::string_view> module,
                                                   std::uint16_t script,
                                                   std::span<const LuaPatch> patches);

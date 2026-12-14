@@ -248,6 +248,9 @@ struct PartnerState {
   // The forms of this life before the current one, oldest first: a partner whose species is no
   // longer installed stands in as the last installed one (D11).
   std::vector<std::string> line;
+  // Every form each life reached, in the order reached, oldest life first; the last entry is the
+  // current life. Rebirths keep it; a save from before it loads empty.
+  std::vector<std::vector<std::string>> lineage;
 
   friend bool operator==(const PartnerState&, const PartnerState&) = default;
 };

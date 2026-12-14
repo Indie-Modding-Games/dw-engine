@@ -69,6 +69,19 @@ namespace {
 // (getEntityScreenPos(entity, 1)).
 constexpr std::uint32_t HpBarNode = 1;
 
+// How the hit's technique's specialty fares against the defender's (the damage arrows).
+std::int32_t advantageOfHit(const BattleScreenState& s, const game::battle::BattleEvent& event) {
+  const game::battle::Battle& battle = *s.fight.battle;
+  if (!event.move || event.fighter >= battle.state().fighters.size()) {
+    return 0;
+  }
+  const game::battle::BattleRules& rules = battle.rules();
+  const std::int32_t sum =
+      game::battle::affinitySum(rules.affinity, battle.moves().at(*event.move).special,
+                                battle.state().fighters.at(event.fighter).combatant.specials);
+  return game::battle::advantageOf(sum, rules.damage.affinityDivisor);
+}
+
 } // namespace
 
 namespace battle_steps {
@@ -88,15 +101,18 @@ void stepNumbers(BattleScreenState& s, const game::battle::BattleEvents& frame) 
   for (const game::battle::BattleEvent& event : frame) {
     NumberColour colour = NumberColour::Gain;
     NumberIcon icon = NumberIcon::None;
+    std::int32_t advantage = 0;
     switch (event.kind) {
     case EventKind::AttackHit:
       colour = NumberColour::Plain;
+      advantage = advantageOfHit(s, event);
       break;
     case EventKind::AttackBlocked:
       if (event.amount <= 0) {
         continue;
       }
       colour = NumberColour::Plain;
+      advantage = advantageOfHit(s, event);
       break;
     case EventKind::PoisonDamage:
       colour = NumberColour::Poison;
@@ -130,7 +146,7 @@ void stepNumbers(BattleScreenState& s, const game::battle::BattleEvents& frame) 
         feet = screens::WindowFraction{.x = shown->x, .y = shown->y};
       }
     }
-    s.hud.numbers.add(event.fighter, event.amount, colour, feet, icon);
+    s.hud.numbers.add(event.fighter, event.amount, colour, feet, icon, advantage);
     core::logDebug("[port:battle] addEntityText (entity_text.c:96): fighter={} value={} colour={} "
                    "icon={}{}",
                    event.fighter, event.amount, static_cast<int>(colour), static_cast<int>(icon),
@@ -157,8 +173,9 @@ void tickNumbers(BattleScreenState& s, double seconds) {
 }
 
 void publishNumbers(const BattleScreenState& s) {
-  screens::publish(*s.desc.ui, screens::settingsOf(s.hud.numbers.shown()),
-                   screens::DamageRevisionSetting);
+  screens::ScreenSettings settings = screens::settingsOf(s.hud.numbers.shown());
+  settings.push_back(screens::advantagesOf(s.hud.numbers.shown()));
+  screens::publish(*s.desc.ui, settings, screens::DamageRevisionSetting);
 }
 
 void publishNumbersBetween(const BattleScreenState& s) {
@@ -168,8 +185,9 @@ void publishNumbersBetween(const BattleScreenState& s) {
   }
   const auto progress =
       static_cast<float>(std::min(s.hud.numbersShownFor / IntroFrameSeconds, 1.0));
-  screens::publish(*s.desc.ui, screens::settingsOf(s.hud.numbers, progress),
-                   screens::DamageRevisionSetting);
+  screens::ScreenSettings settings = screens::settingsOf(s.hud.numbers, progress);
+  settings.push_back(screens::advantagesOf(s.hud.numbers.shown()));
+  screens::publish(*s.desc.ui, settings, screens::DamageRevisionSetting);
 }
 
 // battle_main.c: BTL_addEnemyHPBars, as the battle starts, adds the one object that draws the bars:

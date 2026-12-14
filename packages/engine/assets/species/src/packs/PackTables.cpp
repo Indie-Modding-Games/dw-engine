@@ -14,7 +14,13 @@ using core::YamlNode;
 using Style = YamlNode::ScalarStyle;
 
 constexpr std::size_t MoveSlots = 16;
+constexpr std::size_t SpecialSlots = 3;
 constexpr std::string_view BaseVersion = "0.1.0";
+constexpr std::string_view AnyVersion = "0.0.0";
+constexpr std::string_view FinisherSuffix = "_finisher";
+constexpr std::int32_t RangedRange = 2;
+constexpr std::int32_t AreaRange = 3;
+constexpr std::int32_t NeedsTargetFlag = 1;
 
 YamlNode text(std::string_view value) {
   return YamlNode::scalar(std::string{value}, Style::Quoted);
@@ -28,14 +34,14 @@ YamlNode none() {
   return YamlNode::scalar("null");
 }
 
-YamlNode dependency(std::string_view id) {
+YamlNode dependency(std::string_view id, std::string_view minVersion = BaseVersion) {
   YamlNode node = YamlNode::mapping();
   node.set("id", text(id));
-  node.set("min_version", text(BaseVersion));
+  node.set("min_version", text(minVersion));
   return node;
 }
 
-YamlNode manifest(std::string_view author, std::int32_t priority) {
+YamlNode manifest(std::string_view author, std::int32_t priority, PackCarriers carriers) {
   YamlNode root = YamlNode::mapping();
   root.set("id", text(author));
   root.set("version", text("1.0.0"));
@@ -49,6 +55,9 @@ YamlNode manifest(std::string_view author, std::int32_t priority) {
   YamlNode dependencies = YamlNode::sequence();
   dependencies.append(dependency("base"));
   dependencies.append(dependency("game"));
+  for (const std::string& carrier : carriers) {
+    dependencies.append(dependency(carrier, AnyVersion));
+  }
   root.set("dependencies", std::move(dependencies));
   YamlNode contracts = YamlNode::sequence();
   contracts.append(text("digimon/*/*/contract"));
@@ -56,6 +65,10 @@ YamlNode manifest(std::string_view author, std::int32_t priority) {
   schemas.set("model_contract", std::move(contracts));
   root.set("schemas", std::move(schemas));
   return root;
+}
+
+std::string finisherId(const SpeciesDefinition& species) {
+  return std::format("{}{}", species.id.contentId(), FinisherSuffix);
 }
 
 YamlNode digimonRow(const SpeciesDefinition& species, std::int32_t bones,
@@ -70,18 +83,62 @@ YamlNode digimonRow(const SpeciesDefinition& species, std::int32_t bones,
   row.set("type", number(species.type));
   row.set("level", number(species.level));
   YamlNode special = YamlNode::sequence();
-  special.append(number(0));
-  special.append(none());
-  special.append(none());
+  for (std::size_t slot = 0; slot < SpecialSlots; ++slot) {
+    special.append(slot < species.specialties.size() ? number(species.specialties[slot]) : none());
+  }
   row.set("special", std::move(special));
   row.set("drop_item", none());
   row.set("drop_chance", number(0));
+  std::vector<std::string> known = species.moves;
+  if (species.finisher) {
+    known.push_back(finisherId(species));
+  }
   YamlNode moves = YamlNode::sequence();
   for (std::size_t slot = 0; slot < MoveSlots; ++slot) {
-    moves.append(slot < species.moves.size() ? text(species.moves[slot]) : none());
+    moves.append(slot < known.size() ? text(known[slot]) : none());
   }
   row.set("moves", std::move(moves));
   return row;
+}
+
+// The move a species' `finisher:` adds (assets::MoveEntry), named after its English text.
+YamlNode finisherRow(const SpeciesDefinition& species, std::string_view englishName) {
+  const SpeciesFinisher& finisher = *species.finisher;
+  YamlNode row = YamlNode::mapping();
+  row.set("id", text(finisherId(species)));
+  row.set("name", text(englishName));
+  for (const auto& [key, value] :
+       {std::pair{"distance", finisher.distance},
+        {"power", finisher.power},
+        {"mp_cost", finisher.mpCost},
+        {"iframes", finisher.iframes},
+        {"range", finisher.area ? AreaRange : RangedRange},
+        {"special", finisher.special.value_or(species.specialties.front())},
+        {"status", finisher.status},
+        {"accuracy", finisher.accuracy},
+        {"status_chance", finisher.statusChance},
+        {"unknown_0d", NeedsTargetFlag},
+        {"unknown_0e", 0},
+        {"unknown_0f", 0}}) {
+    row.set(key, number(value));
+  }
+  row.set("finisher", YamlNode::scalar("true"));
+  if (finisher.dodgeable) {
+    row.set("dodgeable", YamlNode::scalar("true"));
+  }
+  if (finisher.effect) {
+    row.set("effect", text(*finisher.effect));
+  }
+  return row;
+}
+
+std::string finisherName(const SpeciesFolder& folder, std::string_view language) {
+  for (const SpeciesText* text : {&folder.text(language), &folder.text(SpeciesFallbackLanguage)}) {
+    if (!text->finisher.empty()) {
+      return text->finisher;
+    }
+  }
+  return folder.text(SpeciesFallbackLanguage).name;
 }
 
 YamlNode raiseRow(const SpeciesDefinition& species) {
@@ -113,6 +170,9 @@ YamlNode raiseRow(const SpeciesDefinition& species) {
   view.set("y", number(care.view[1]));
   view.set("z", number(care.view[2]));
   row.set("view", std::move(view));
+  if (care.free) {
+    row.set("free", YamlNode::scalar("true"));
+  }
   return row;
 }
 
@@ -138,6 +198,10 @@ core::Result<void> addNames(PackTexts& texts, std::string_view author,
     for (const SpeciesFolder* folder : species) {
       names.set(std::format("digimon_names.{}", folder->id().name()),
                 text(folder->text(language).name));
+      if (folder->definition().finisher) {
+        names.set(std::format("move_names.{}{}", folder->id().name(), FinisherSuffix),
+                  text(finisherName(*folder, language)));
+      }
     }
     if (auto emitted = emitInto(texts, std::format("text/{}/{}.yaml", language, author), names);
         !emitted) {
@@ -151,10 +215,12 @@ core::Result<void> addNames(PackTexts& texts, std::string_view author,
 
 core::Result<PackTexts> packTables(std::string_view author, std::int32_t priority,
                                    std::span<const SpeciesFolder* const> species,
-                                   std::span<const std::int32_t> boneCounts) {
+                                   std::span<const std::int32_t> boneCounts,
+                                   PackCarriers carriers) {
   PackTexts texts;
   YamlNode digimon = YamlNode::sequence();
   YamlNode raise = YamlNode::sequence();
+  YamlNode finishers = YamlNode::sequence();
   for (std::size_t i = 0; i < species.size(); ++i) {
     const SpeciesDefinition& definition = species[i]->definition();
     if (definition.egg()) {
@@ -163,14 +229,25 @@ core::Result<PackTexts> packTables(std::string_view author, std::int32_t priorit
     digimon.append(
         digimonRow(definition, boneCounts[i], species[i]->text(SpeciesFallbackLanguage).name));
     raise.append(raiseRow(definition));
+    if (definition.finisher) {
+      finishers.append(finisherRow(definition, finisherName(*species[i], SpeciesFallbackLanguage)));
+    }
+  }
+  if (!finishers.items().empty()) {
+    YamlNode movesTable = YamlNode::mapping();
+    movesTable.set("moves", std::move(finishers));
+    if (auto emitted = emitInto(texts, "data/moves.yaml", movesTable); !emitted) {
+      return std::unexpected{emitted.error()};
+    }
   }
   YamlNode digimonTable = YamlNode::mapping();
   digimonTable.set("digimon", std::move(digimon));
   YamlNode raiseTable = YamlNode::mapping();
   raiseTable.set("raise", std::move(raise));
-  for (const auto& [path, node] : {std::pair{std::string{"pack.yaml"}, manifest(author, priority)},
-                                   {std::string{"data/digimon.yaml"}, std::move(digimonTable)},
-                                   {std::string{"data/raise.yaml"}, std::move(raiseTable)}}) {
+  for (const auto& [path, node] :
+       {std::pair{std::string{"pack.yaml"}, manifest(author, priority, carriers)},
+        {std::string{"data/digimon.yaml"}, std::move(digimonTable)},
+        {std::string{"data/raise.yaml"}, std::move(raiseTable)}}) {
     if (auto emitted = emitInto(texts, path, node); !emitted) {
       return std::unexpected{emitted.error()};
     }

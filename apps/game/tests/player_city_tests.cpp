@@ -31,3 +31,14 @@ TEST_CASE("a City tab without rules is empty") {
   CHECK(tab.residents == 0);
   CHECK(tab.total == 0);
 }
+
+TEST_CASE("the City tab names a roster's residents by id, a pack's species too") {
+  const std::vector<CityResident> residents{
+      {.species = 5, .level = 4, .points = 5, .recruited = true, .id = "champ"},
+      {.species = 0, .level = 0, .points = 3, .recruited = false, .id = "my_mod:pebble"},
+      {.species = 7, .level = 3, .points = 1, .recruited = false},
+  };
+  const auto tab = cityTab(residents);
+  CHECK(tab.species == "0,7,5");
+  CHECK(tab.ids == "my_mod:pebble,,champ");
+}

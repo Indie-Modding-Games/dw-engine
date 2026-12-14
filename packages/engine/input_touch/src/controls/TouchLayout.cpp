@@ -38,21 +38,26 @@ std::vector<Control> placedControls(const std::vector<ControlShape>& shapes,
 
 std::optional<LayoutFrame> TouchLayout::fit(float windowWidth, float windowHeight) {
   const bool partial = inPanel();
-  const glm::vec2 origin = partial ? glm::vec2{area_.x, area_.y} : glm::vec2{0.0F};
-  const float width = partial ? area_.z : windowWidth;
-  const float height = partial ? area_.w : windowHeight;
-  if (width == laid_.width && height == laid_.height && area_ == laid_.area &&
-      sizing_.scale == laid_.scale && !controls_.empty()) {
+  const glm::vec2 origin = partial ? glm::vec2{in_.area.x, in_.area.y} : glm::vec2{0.0F};
+  const float width = partial ? in_.area.z : windowWidth;
+  const float height = partial ? in_.area.w : windowHeight;
+  if (width == laid_.width && height == laid_.height && in_.area == laid_.area &&
+      in_.sizing.scale == laid_.scale && !controls_.empty()) {
     return std::nullopt;
   }
-  laid_ = {.area = area_, .scale = sizing_.scale, .width = width, .height = height};
   const LayoutFrame frame{.origin = origin,
                           .width = width,
                           .height = height,
-                          .unit = layoutUnit(width, height, sizing_.scale)};
-  reach_ = frame.unit * ReachUnits;
-  shapes_ = layoutShapes(frame);
-  controls_ = placedControls(shapes_, controls_);
+                          .unit = layoutUnit(width, height, in_.sizing.scale)};
+  laid_ = {.area = in_.area,
+           .scale = in_.sizing.scale,
+           .width = width,
+           .height = height,
+           .unit = frame.unit,
+           .reach = frame.unit * ReachUnits,
+           .shapes = layoutShapes(frame)};
+  applyTweaks(laid_.shapes, in_.tweaks.forWindow(width, height), frame.unit);
+  controls_ = placedControls(laid_.shapes, controls_);
   return frame;
 }
 
@@ -73,7 +78,7 @@ void TouchLayout::place(Placement mode) {
     } else if (mode == Placement::Swapped && i == bubble) {
       from = hub;
     }
-    const ControlShape& shape = shapes_[from];
+    const ControlShape& shape = laid_.shapes[from];
     const glm::vec2 center = mode == Placement::Menu ? shape.menuCenter : shape.fieldCenter;
     controls_[i].size = shape.size;
     controls_[i].position = center - shape.size * 0.5F;
@@ -82,13 +87,13 @@ void TouchLayout::place(Placement mode) {
 
 bool TouchLayout::startsStick(glm::vec2 point, bool menuOpen) const {
   const bool partial = inPanel();
-  const float areaBottom = area_.y + area_.w;
-  const bool inArea = !partial || (point.y >= area_.y && point.y < areaBottom);
+  const float areaBottom = in_.area.y + in_.area.w;
+  const bool inArea = !partial || (point.y >= in_.area.y && point.y < areaBottom);
   const bool inZone = partial ? point.x < laid_.width * PanelStickZoneWidth &&
-                                    point.y >= area_.y + (area_.w * PanelStickZoneTop)
+                                    point.y >= in_.area.y + (in_.area.w * PanelStickZoneTop)
                               : point.x < laid_.width * FieldStickZoneWidth;
-  const bool inBand =
-      !(panel_.menu || panel_.home) || point.y >= area_.y + (area_.w * (1.0F - MenuBandFraction));
+  const bool inBand = !(in_.panel.menu || in_.panel.home) ||
+                      point.y >= in_.area.y + (in_.area.w * (1.0F - MenuBandFraction));
   return !menuOpen && inArea && inZone && inBand;
 }
 

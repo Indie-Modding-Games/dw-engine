@@ -67,7 +67,7 @@ core::Result<std::vector<ExtraPrize>> parseExtraPrizes(const ruleset::Section& s
 struct TournamentMedalRules {
   // The groups of cups, each its first won trigger and how many: all won earns the group's medal.
   std::vector<std::pair<std::int32_t, std::int32_t>> cupGroups;
-  // TOURNAMENT_WINS from this many on, the next medal.
+  // TOURNAMENTS_WON (cups won) from this many on, the next medal.
   std::int32_t wins = 0;
   // Every card below `cards` held and the game beaten once (its trigger), the last one.
   std::int32_t cards = 0;
@@ -81,13 +81,14 @@ parseTournamentMedalRules(const ruleset::Section& section);
 // What checkTournamentMedalConditions reads.
 struct TournamentMedalFacts {
   std::function<bool(std::int32_t)> trigger;
-  std::int32_t tournamentWins = 0;
+  std::int32_t cupsWon = 0;
   std::function<std::int32_t(std::int32_t)> cardCopies;
   std::function<bool(std::int32_t)> hasMedal;
 };
 // The result (0 to cupGroups.size() + 1), or none: the first condition that holds and whose medal
 // is not held yet (the original stops at the first condition that holds, so a held medal hid the
-// later ones). `medalIds` is data/tournaments' medal_ids (TOURNAMENT_MEDAL_IDS) by result.
+// later ones, and counts matches won for the 100 wins where the arena's script and the medal's
+// text count cups). `medalIds` is data/tournaments' medal_ids (TOURNAMENT_MEDAL_IDS) by result.
 [[nodiscard]] std::optional<std::int32_t> tournamentMedal(const TournamentMedalRules& rules,
                                                           std::span<const std::int32_t> medalIds,
                                                           const TournamentMedalFacts& facts);

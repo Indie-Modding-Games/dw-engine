@@ -1,0 +1,7 @@
+# Player level perks for the tests: one knob per level, the walking regen raised at level 7.
+levels:
+  - { level: 1, move_regen_percent_per_hour: 6 }
+  - { level: 2, fishing_line_bonus: 1000 }
+  - { level: 3, battle_bits_percent: 10, learn_roll_bonus: 5 }
+  - { level: 5, birth_lifetime_hours: 12 }
+  - { level: 7, move_regen_percent_per_hour: 12 }

@@ -7,7 +7,7 @@ body #bits-box {
 	border: 3dp transparent;
 	background-color: transparent;
 	decorator: image(nb-brk-tl scale-none left top) border-box, image(nb-brk-br scale-none right bottom) border-box,
-		ninepatch(nb-half-outer, nb-half-inner, 1) border-box;
+		ninepatch(nb-box-outer, nb-box-inner, 1) border-box;
 	font-family: "Pixel Body";
 	font-size: 30dp;
 	color: #f2f0e1;
@@ -21,7 +21,7 @@ body #window {
 	border: 3dp transparent;
 	background-color: transparent;
 	decorator: image(nb-brk-tl scale-none left top) border-box, image(nb-brk-br scale-none right bottom) border-box,
-		ninepatch(nb-half-outer, nb-half-inner, 1) border-box;
+		ninepatch(nb-box-outer, nb-box-inner, 1) border-box;
 }
 
 .label,
@@ -125,3 +125,7 @@ body #speaker.player {
 	background-color: transparent;
 }
 
+
+/* A destination out of reach reads as "not enough Bits", not as disabled: the name muted, the price in red (P-182). */
+body .row.unaffordable { color: #93a6bc; }
+body .row.unaffordable .cost { color: #e2483d; }

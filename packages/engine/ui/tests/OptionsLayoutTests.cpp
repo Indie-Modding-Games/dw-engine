@@ -19,6 +19,7 @@
 #include <vector>
 
 #include "OptionsMenuFixture.hpp"
+#include "ShippedLanguages.hpp"
 
 namespace dwe::ui::optionstest {
 
@@ -141,9 +142,7 @@ TEST_CASE("the options page fits the window at large UI scales, over the title a
 TEST_CASE("toggles and lists show their values in one column, in every skin and language (#453)") {
   // The tester's report: the list values sat centred between their arrows and the yes/no boxes
   // further right, so the two kinds of rows did not line up.
-  constexpr std::array<std::string_view, 9> Languages{"en", "es", "de", "fr", "pt",
-                                                      "ru", "ja", "ko", "zh"};
-  forEachLook(Languages, [](Screen& screen) {
+  forEachLook(testlang::ShippedLanguages, [](Screen& screen) {
     openOnOptions(screen);
     for (const Tab& tab : Tabs) {
       showTab(screen, tab.id);

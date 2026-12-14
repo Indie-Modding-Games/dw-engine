@@ -1,5 +1,6 @@
 #pragma once
 
+#include <EarnedEvolutions.hpp>
 #include <EvolutionActions.hpp>
 #include <EvolutionCatalog.hpp>
 #include <EvolutionHold.hpp>
@@ -40,6 +41,7 @@ struct EvolutionParts {
   EvolutionHold hold;
   EvolutionSources sources;
   EvolutionActions actions;
+  EarnedEvolutions earned;
 };
 
 // Glues the evolution system to the partner (apps/docs/reference/evolution.md): fills its inputs

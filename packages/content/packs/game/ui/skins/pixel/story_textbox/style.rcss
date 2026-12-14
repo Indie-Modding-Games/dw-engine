@@ -71,12 +71,17 @@ body .row.selected .run {
 	border-top: 0;
 }
 
+.color-0, .color-0 .key { color: #050c1a; }
 .color-1, .color-1 .key { color: #f2f0e1; }
+.color-2, .color-2 .key { color: #6f9bff; }
 .color-3, .color-3 .key { color: #e2483d; }
+.color-4, .color-4 .key { color: #ff8fc8; }
 .color-5, .color-5 .key { color: #5fd36a; }
 .color-6, .color-6 .key { color: #7fd6ff; }
 .color-7, .color-7 .key { color: #efc63c; }
+.color-8, .color-8 .key { color: #050c1a; }
 .color-9, .color-9 .key { color: #93a6bc; }
+.color-10, .color-10 .key { color: #f0904a; }
 
 /* The waiting prompt: the key cap of the device's confirm control, still. */
 body .prompt-icon.glyph {
@@ -119,3 +124,7 @@ body .prompt-icon.family-shapes .glyph-art,
 body .prompt-icon.family-positions .glyph-art {
 	display: inline-block;
 }
+
+/* The ▶ inside the frame's double line, the choice's text 12dp further in to make room (P-70). */
+body .row.selected .cursor { left: -14dp; }
+body .row.selected { padding-left: 16dp; }

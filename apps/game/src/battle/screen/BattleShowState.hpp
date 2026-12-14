@@ -14,6 +14,8 @@
 #include <cstdint>
 #include <functional>
 #include <optional>
+#include <string>
+#include <utility>
 #include <vector>
 
 namespace dwe::app {
@@ -92,6 +94,9 @@ struct BattleLeaveState {
   double fleeSeconds = 0.0;
   std::optional<BattleExit> exit;
   bool enemiesLeft = false;
+  // The NPCs drawn as the species a wild enemy evolved into, with the species they were: the end
+  // gives them their look back.
+  std::vector<std::pair<std::int32_t, std::string>> evolvedNpcs;
 };
 
 // The victory's poses and a tournament match's end.

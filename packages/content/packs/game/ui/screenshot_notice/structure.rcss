@@ -1,0 +1,30 @@
+/* The card that a screenshot was saved (F8): a small box at the top right, over every other document, that takes no
+   input. This is the layout and a plain look; each skin gives it its own. */
+body {
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+	z-index: 1000;
+}
+
+#box {
+	position: absolute;
+	right: 16dp;
+	top: 16dp;
+	width: 40%;
+	padding: 8dp 14dp;
+	border: 2dp #c9d3de;
+	border-radius: 8dp;
+	background-color: #1a1f27f0;
+	color: #f2f4f7;
+}
+
+#title {
+	font-size: 20dp;
+}
+
+#file {
+	margin-top: 4dp;
+	font-size: 15dp;
+	color: #c9d3de;
+}

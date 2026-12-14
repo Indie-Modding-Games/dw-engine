@@ -1,0 +1,128 @@
+# The partner's menu (ui/partner_menu): the status page, the item bag and the care page. The original's own labels
+# (HP, MP, the stats, the item options, the sort orders, the drop's question, bits) come from its text tables.
+tab.status: "Status"
+tab.items: "Item"
+tab.care: "Rawat"
+tab.traits: "Sifat"
+# The pages' names in the compact menu (skin.yaml layout: partner_menu: pages: compact).
+nav.partner: "Partner"
+nav.bag: "Tas"
+# The partner's species, under its own name (game_menu.c: drawDigimonStatsStrings).
+species: "Spesies"
+age: "Umur"
+# {days} is the partner's age in days; {days:day|days} picks the word by the count (1 day, 2 days).
+age.value: "{days} {days:hari|hari}"
+weight: "Berat"
+# {weight} is the partner's weight.
+weight.value: "{weight} G"
+# {lives} is the lives the partner has left.
+lives: "Nyawa {lives}"
+happiness: "Bahagia"
+discipline: "Disiplin"
+virus: "Virus"
+# The status page's extras (the status_extras option), which the original hides: the tiredness bar, the count of
+# care mistakes and of battles, the hours it is awake, the hours of life it has left and the evolution counter.
+tiredness: "Lelah"
+care_mistakes: "Salah rawat"
+battles: "Tarung"
+awake: "Bangun"
+# {wake} and {sleepy} are the times it wakes up and gets sleepy, as 08:00.
+awake.value: "{wake}-{sleepy}"
+# {value} is a number from 0 to 100 (-100 to 100 for happiness) the status page writes as a percentage: happiness,
+# discipline and tiredness.
+percent.value: "{value}%"
+lifetime: "Umur hidup"
+evolution: "Waktu evo."
+# {hours} is a count of game hours.
+hours.value: "{hours} j"
+# {hours} is the evolution counter and {check} the hours its level checks its evolution from.
+evolution.value: "{hours}/{check} j"
+evolution.left: "Sisa {left} j"
+evolution.due: "Sekarang"
+# Its species' favourite food (the favorite_food option), with the item's name; "None" when it has none.
+favorite_food: "Makanan favorit"
+favorite_food.none: "Tidak ada"
+weather.label: "Cuaca"
+condition.none: "Sehat"
+condition.sleepy: "Mengantuk"
+condition.tired: "Lelah"
+condition.hungry: "Lapar"
+condition.needs_toilet: "Perlu ke toilet"
+condition.sulking: "Merajuk"
+condition.injured: "Terluka"
+condition.sick: "Sakit"
+bag.empty: "-"
+bag.filter_empty: "Tak ada item jenis ini di tas."
+# {name} is the item being moved.
+bag.move_prompt: "Taruh {name} di mana?"
+# {name} is the item's name in all the bag results.
+bag_result.used: "Memakai {name}."
+bag_result.refused: "Partnermu tak mau {name}."
+bag_result.not_usable_here: "{name} tak bisa dipakai di sini."
+bag_result.not_in_bag: "Tidak ada apa-apa di sana."
+bag_result.useless: "{name} tak berguna sekarang."
+bag_result.moved: "Memindah {name}."
+bag_result.dropped: "Membuang {name}."
+bag_result.sorted: "Tas sudah dirapikan."
+bag_result.failed: "Itu tak bisa dilakukan."
+care.praise: "Puji"
+care.scold: "Tegur"
+care.feed_hint: "Untuk memberi makan, pakai makanan dari tas."
+care.training_hint: "Latihan dilakukan di tempat latihan di lapangan."
+throw_target_hint: "Pilih partner"
+care_result.praised: "Kamu memuji partnermu."
+care_result.scolded: "Kamu menegur partnermu."
+
+# Sections of the DIGIMON profile.
+section.profile: "Profil"
+section.condition: "Kondisi"
+section.parameter: "Parameter"
+name: "Nama"
+# The small headings of the profile's marks and of the technique details, where the original has pictures.
+profile.special: "Khusus"
+profile.type: "Tipe"
+profile.active: "Aktif"
+tech.data: "DATA TEKNIK"
+
+# Equipped moves and finisher.
+tab.tech: "Teknik"
+tech.set: "Set"
+tech.final: "Akhir"
+tech.techs: "Teknik"
+tech.help_first: "Bantuan"
+tech.help_second: "teknik"
+# The help page of the change view (game_menu.c: renderDigimonMovesView, MENU_STATE 8): the two hints, split where
+# the page draws a technique cell and the key of the confirm action.
+tech.help_select_before: "Select - pilih"
+tech.help_select_after: "untuk pilih teknik"
+tech.help_cancel_before: "Batal -"
+tech.help_cancel_after: "batal pilih teknik"
+tech.power: "KUAT"
+tech.mp: "MP"
+tech.range: "JRK"
+tech.effect: "EFEK"
+tech.range.1: "Dekat"
+tech.range.2: "Jauh"
+tech.range.3: "Area"
+tech.range.4: "Diri"
+tech.effect.1: "Racun"
+tech.effect.2: "Bingung"
+tech.effect.3: "Pingsan"
+tech.effect.4: "Gepeng"
+
+# The technique grid's rows, by specialty (the original draws them as pictures).
+tech.category.0: "API"
+tech.category.1: "TARUNG"
+tech.category.2: "UDARA"
+tech.category.3: "TANAH"
+tech.category.4: "ES"
+tech.category.5: "MESIN"
+tech.category.6: "KOTOR"
+
+tech.change: "Ganti Teknik"
+tech.unavailable: "Hanya teknik yang dipelajari"
+tech.full: "Tiga slot teknik sudah penuh"
+tech.need_attack: "Tetap pasang teknik penyerang"
+traits.heading: "Sifat"
+traits.empty: "Belum ada sifat."
+traits.from: "Dari {species}"

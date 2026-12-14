@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <variant>
 #include <vector>
 
 #include "flow/options/NamingBox.hpp"
@@ -26,6 +27,12 @@ struct InterviewNames {
   std::optional<std::size_t> answer;
   std::string tamer;
   std::string partner;
+  // The species' name the partner keeps when it is given none (the optional partner name).
+  std::string partnerSpecies;
+
+  [[nodiscard]] const std::string& shownPartner() const {
+    return partner.empty() ? partnerSpecies : partner;
+  }
 };
 
 // The selection that confirms a name (script_menu.c: newGameStateMachine's line 0x1C): its first
@@ -33,6 +40,10 @@ struct InterviewNames {
 inline constexpr std::size_t InterviewNameConfirmLine = 0x1C;
 // The last line the opening shows (0x20); the scene's table must reach it.
 inline constexpr std::size_t InterviewLastLine = 0x20;
+
+// What a page shows: the scene's line, or text keys (a data interview's,
+// session::NewGameInterview).
+using InterviewText = std::variant<std::size_t, std::vector<std::string>>;
 
 // The new game's text box (script_menu.c: showNewGameDialogue, showNewGameSelection): the scene's
 // line or its two choices, shown a row a frame, and the presses that close or pick them.
@@ -42,9 +53,10 @@ public:
                game::story::SoundPort* sound);
 
   // The scene's line in the box, waiting for confirm; or its two choices, the cursor on the
-  // first. `now` is the scene's tick: presses count once the page is drawn.
-  void say(std::size_t line, const InterviewNames& names, std::uint64_t now);
-  void ask(std::size_t line, const InterviewNames& names, std::uint64_t now);
+  // first. Keys show a prompt and its answers to pick from. `now` is the scene's tick: presses
+  // count once the page is drawn.
+  void say(InterviewText text, const InterviewNames& names, std::uint64_t now);
+  void ask(InterviewText text, const InterviewNames& names, std::uint64_t now);
   void close();
 
   [[nodiscard]] InterviewWaiting waiting() const { return page_.waiting; }
@@ -67,6 +79,8 @@ public:
 private:
   struct Page {
     std::optional<std::size_t> line;
+    std::vector<std::string> keys;
+    std::size_t choices = 2;
     InterviewWaiting waiting = InterviewWaiting::Nothing;
     std::size_t cursor = 0;
     std::uint32_t count = 0;

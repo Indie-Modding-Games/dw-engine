@@ -42,6 +42,10 @@ function on_show(document)
   end
 end
 
+function on_tick(document, _seconds)
+  document:get("panel"):set_class("under-notice", ui.is_visible("ui_notice"))
+end
+
 function on_setting(document, name)
   if name == "sleep_menu.waiting" or name == "sleep_menu.wait_seconds" then
     draw_wait(document)

@@ -1,0 +1,86 @@
+# Save messages shown to the player (apps/docs/architecture/save.md).
+autosaved: "Automatisch opgeslagen"
+autosave_failed: "Automatisch opslaan mislukt"
+autosave_reason.map_change: "Nieuw gebied"
+autosave_reason.battle_end: "Na gevecht"
+autosave_reason.partner_sleep: "Partner ging slapen"
+autosave_reason.new_day: "Nieuwe dag"
+autosave_reason.evolution: "Digivolutie"
+autosave_reason.tournament_result: "Toernooiuitslag"
+autosave_reason.recruit_join: "Nieuwe bewoner in de stad"
+autosave_reason.key_item: "Sleutelvoorwerp"
+autosave_reason.dangerous_area: "Voor een gevaarlijk gebied"
+autosave_reason.story_progress: "Voortgang verhaal"
+autosave_reason.partner_reborn: "Partner herboren"
+# The title screen's slot lists and dialogs (apps/docs/architecture/save-and-load.md). {number} counts slots from 1.
+slots.title_new: "Kies een slot voor je nieuwe avontuur"
+slots.title_continue: "Kies een avontuur om verder te spelen"
+slots.slot: "Slot {number}"
+# An autosave file from an older version, which had autosave slots of their own: it can be continued or erased,
+# never written.
+slots.autosave: "Oude autosave {number}"
+slots.empty: "Niet gebruikt"
+slots.damaged: "Beschadigde opslag"
+slots.newer: "Van een nieuwere versie"
+slots.no_save: "Spelen zonder opslaan"
+slots.no_save_warning: "Je kunt dit spel niet opslaan. Toch beginnen?"
+slots.full: "Er zijn geen vrije slots."
+confirm_new: "Nieuw avontuur vastleggen?"
+confirm_continue: "Dit avontuur voortzetten?"
+# The dialog shows the save file's name below these.
+failed: "Het spel kon niet worden opgeslagen."
+load_failed: "Het spel kon niet worden geladen."
+start_failed: "Het spel kon niet starten."
+damaged_use_backup: "Deze opslag is beschadigd. De vorige kopie laden?"
+damaged_no_backup: "Deze opslag is beschadigd en heeft geen kopie."
+too_new: "Deze opslag komt uit een nieuwere versie van het spel."
+# A save in the game whose slot changed outside the game (apps/docs/architecture/save-and-load.md, 4).
+home_damaged: "De opslag van dit avontuur is beschadigd. Overschrijven?"
+home_other: "Dit slot bevat een ander avontuur. Overschrijven?"
+home_newer: "Dit slot bevat een opslag uit een nieuwere versie van het spel. Overschrijven kan niet."
+# The sleep menu, once the partner slept (apps/docs/architecture/save-and-load.md, 3.6).
+sleep: "Gaan slapen"
+sleep_and_save: "Opslaan en slapen"
+# The save machine (apps/docs/architecture/save-and-load.md, 3.7).
+# The first line of the notice for a partner below Rookie (main_menu.c: drawMainMenuStrings, view 19): its name, its
+# species and the start of the original's next line; the rest are the original's text.
+machine_in_training: "Met {name} {species} in"
+# An empty slot of the battle registration's list (main_menu.c: the registry's rows).
+machine_empty_slot: "."
+# The save machine's partner extras (an addition, partner_rewind): Devolve and the rite of return.
+machine_rite: "Het ritueel van terugkeer uitvoeren? Het leven van {name} eindigt en het wordt herboren als ei."
+machine_devolve: "{name} terugbrengen naar {species}? Het keert terug naar de vorige vorm en moet opnieuw getraind worden."
+# The intro lines a ruleset's partner_rewind intro may name (an addition), shown once a run.
+machine_extras_intro: "Deze machine kan nu meer dan opslaan en registreren."
+machine_extras_intro_devolve: "Ze kan {name} terugbrengen naar de vorige vorm, met de waarden die het in die vorm had. Geleerde technieken blijven."
+machine_extras_intro_rite: "Ze kan ook het ritueel van terugkeer uitvoeren: het leven van {name} eindigt dan bewust en het wordt herboren als ei."
+# Back to the title screen from the pause menu (apps/docs/architecture/save-and-load.md, 3.8).
+to_title_confirm: "Alles wat niet is opgeslagen gaat verloren. Terug naar het titelscherm?"
+# Quitting the game from the pause menu (3.8): "Yes" writes the save and closes the game; "No" keeps playing.
+quit_confirm: "Het spel opslaan voor je stopt?"
+# A co-op guest's game, which saves nothing but its partner and bag, taken home to its own slot
+# (apps/docs/architecture/multiplayer.md, "Saves in co-op"): the pause menu's save, and its quit, whose yes takes them
+# home and closes the game, and its return to the title screen, whose yes takes them home first.
+coop_guest: "Gasten slaan hier niet op: dit is de wereld van de host. Je partner en je tas gaan vanzelf mee naar je eigen opslag."
+coop_guest_quit_confirm: "Je partner en je tas gaan mee naar je opslag. Het spel afsluiten?"
+coop_guest_to_title_confirm: "Je partner en je tas gaan mee naar je opslag. De wereld van de host verlaten voor het titelscherm?"
+# Erasing a save from the title screen (apps/docs/architecture/save-and-load.md). The dialog shows the save's file
+# name below.
+confirm_erase: "Dit avontuur wissen?"
+erase_failed: "De opslag kon niet worden gewist."
+# The original look's slot list (ui/save_slots), in the original's capitals. {number} counts from 1.
+slots.original.new_slot: "SLOT {number}"
+slots.original.continue_slot: "VERDER SLOT {number}"
+slots.original.continue_autosave: "VERDER OUD {number}"
+slots.original.erase_slot: "WIS SLOT {number}"
+slots.original.erase_autosave: "WIS OUD {number}"
+slots.original.no_save: "SPELEN ZONDER OPSLAAN"
+slots.original.in_use: "Dit slot bevat al een avontuur."
+# The save indicator (an engine improvement): shown next to a small figure while the game saves.
+saving: "Opslaan"
+loading: "Laden"
+# The save indicator when an autosave was skipped: the adventure has no slot and every slot holds another one.
+autosave_no_slot: "Niet automatisch opgeslagen: elk slot bevat een ander avontuur. Sla op via het menu."
+# The save indicator when the loaded adventure was on a map of a pack that is not mounted (apps/docs/architecture/save-and-load.md).
+pack_map_gone: "Dit avontuur is opgeslagen op een kaart uit een pack dat niet geladen is; het gaat verder vanaf het begin van het eiland."
+launcher_confirm: "Het spel opslaan en terug naar de launcher?"

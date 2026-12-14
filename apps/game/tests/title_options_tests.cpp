@@ -21,11 +21,13 @@
 #include <utility>
 #include <vector>
 
+#include "care/field/CareMenu.hpp"
 #include "core/settings/UserConfig.hpp"
 #include "danger_alert.hpp"
 #include "field_hud.hpp"
 #include "flow/title/TitleOptions.hpp"
 #include "pause_menu_ui.hpp"
+#include "player_commands.hpp"
 
 namespace dwe::app {
 namespace {
@@ -149,10 +151,13 @@ TEST_CASE("the widescreen pictures are the UI's option: on until the player turn
   CHECK(loadUserSettings(title.file).graphics.widescreenPictures == std::optional<bool>{false});
 }
 
-TEST_CASE(
-    "the need meters and the danger alert are UI options, on until the player turns them off") {
+TEST_CASE("the need meters, the danger alert and the quality of life options are UI options, on "
+          "until the player turns them off") {
   SavingTitle title;
-  for (const std::string_view setting : {NeedMetersSetting, DangerAlertSetting}) {
+  for (const std::string_view setting :
+       {NeedMetersSetting, DangerAlertSetting, CareMenuSetting, std::string_view{"care_bubbles"},
+        SprintSetting, std::string_view{"battle_bag_filter"}, std::string_view{"menu_vitals"},
+        std::string_view{"farm_bubble"}}) {
     CAPTURE(setting);
     CHECK(title.menu.ui->setting(setting) == ui::UiValue{true});
     CHECK(title.router.change(setting, false) == routing::RouteOutcome::Handled);
@@ -161,6 +166,19 @@ TEST_CASE(
   const UserSettings saved = loadUserSettings(title.file);
   CHECK(saved.hud.needMeters == std::optional<bool>{false});
   CHECK(saved.hud.dangerAlert == std::optional<bool>{false});
+  CHECK(saved.qol.careMenu == std::optional<bool>{false});
+  CHECK(saved.qol.careBubbles == std::optional<bool>{false});
+  CHECK(saved.qol.sprint == std::optional<bool>{false});
+  CHECK(saved.qol.battleBagFilter == std::optional<bool>{false});
+  CHECK(saved.qol.menuVitals == std::optional<bool>{false});
+  CHECK(saved.qol.farmBubble == std::optional<bool>{false});
+}
+
+TEST_CASE("the care key opens the care menu only on a running field with the option on") {
+  CHECK(careMenuOpens({.canOpen = true, .enabled = true, .playing = true}));
+  CHECK_FALSE(careMenuOpens({.canOpen = true, .enabled = false, .playing = true}));
+  CHECK_FALSE(careMenuOpens({.canOpen = false, .enabled = true, .playing = true}));
+  CHECK_FALSE(careMenuOpens({.canOpen = true, .enabled = true, .playing = false}));
 }
 
 TEST_CASE("a game option's route keeps a true or false and leaves other options alone") {

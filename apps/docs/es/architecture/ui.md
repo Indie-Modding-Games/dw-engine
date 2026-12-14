@@ -561,7 +561,7 @@ Los menús envían comandos con `ui.send(nombre, valor)` y la app los aplica. El
 | `ui_scale` | número (0,75–2) | `ui_scale` |
 | `vsync` | booleano | `vsync` |
 | `language` | código de idioma (`en`, `es`) | `language` (y la UI vuelve a poner todos sus textos) |
-| `text_font` | `modern`, `original` | `text_font` (y la UI vuelve a componer los documentos con la fuente) |
+| `text_font` | `modern`, `original`, `classic` | `text_font` (y la UI vuelve a componer los documentos con la fuente) |
 | `ui_skin` | id de un aspecto (`modern`, ...) | `ui_skin` (y la UI cambia el estilo de todos los documentos en el momento) |
 | `sleep` | — | — (en partida: el menú de pausa acuesta al compañero si tiene sueño; ver [save-and-load.md](save-and-load.md#36-dormir)) |
 | `sleep_only`, `sleep_and_save` | — | `save.last_result` con `sleep_and_save` (el menú de dormir: seguir durmiendo, o guardar en la ranura de la partida antes) |
@@ -625,6 +625,7 @@ Otros ajustes los publica el juego sin que un menú los pida:
 |---|---|---|
 | `screen_fade` | número de 0 a 1 | Cuánto quita de la pantalla el fundido del cambio de mapa, que el render resta de la escena debajo de la UI; el HUD desvanece con él sus paneles |
 | `pause_menu.sleep_enabled` | booleano | Si el compañero puede dormir ahora: el menú de pausa pone «Dormir» en gris si no |
+| `pause_menu.praise_enabled` | booleano | Falso para un compañero sin cuidados: el menú de pausa pone «Felicitar» y «Regañar» en gris |
 | `save.last_result` | `saved`, `failed`, `not_saved` | Cómo acabó el último guardado que pidió el jugador en partida |
 | `map_title_key` | clave de texto | La clave del nombre del mapa al que lleva el cambio de mapa (`main.map_names.NNNN`) mientras el original lo enseña (fotogramas 10 a 20 del fundido de salida); vacía el resto del tiempo o si el mapa no tiene nombre. El HUD pone su texto en el idioma del jugador (`t()`) en el centro, delante del fundido, y lo reescribe al cambiar de idioma |
 
@@ -775,10 +776,18 @@ layout:                             # opcional: opciones de maquetación que lee
   | `pool` | `partner_menu` | `maximum` (sin la opción, igual), la barra de PV y PM del máximo frente al tope, como el original; `current`, la barra de lo que queda frente al máximo |
   | `tabs` | `pause_menu` | `all` (sin la opción, igual), las pestañas del jugador del original más la ciudad; `minimal`, solo Jugador, Árbol y Prosperidad (la ciudad), que Q y E (los gatillos del mando) recorren desde cualquier sitio de la página, con sus teclas a los lados y una pestaña «Volver» |
   | `medals` | `pause_menu` | `page` (sin la opción, igual), las medallas en su página; `profile`, en una caja del perfil, sin su pestaña |
-  | `picture` | `main_menu`, `save_slots`, `new_game_rules` | `modern`; `original`, con «imágenes panorámicas» las cajas y el logo van a sus sitios del original sobre la imagen ensanchada (`common/title_picture.lua`) |
+  | `picture` | `main_menu`, `save_slots`, `new_game_rules`, `new_game_mode`, `new_game_randomizer` | `modern`; `original`, con «imágenes panorámicas» las cajas y el logo van a sus sitios del original sobre la imagen ensanchada (`common/title_picture.lua`) |
   | `bars` | `hud` | `continuous` (por defecto); `pips`, las barras del estado del campo se llenan en los 25 cuadritos del original |
   | `heading` | `save_machine` | `original` (o sin poner), el título de la máquina solo sobre el registro y las ranuras, como el original; `always`, también sobre la pregunta de guardar |
   | `strip` | `battle` | `text`, botones con nombre, que un combate Folder agrupa en técnicas, posturas y acciones; `cards`, la barra de acciones del modo Folder: las posturas en cruz, las técnicas como ranuras numeradas, la mochila y la huida aparte (las cuatro skins); `icons`, la tira de iconos del original |
+  | `vitals` | `pause_menu` | `bars`, el HP y el MP del compañero arriba a la derecha del menú en los marcos del combate; `box`, en una ventana bajo el menú |
+  | `font` | `pause_menu` | `original`, las opciones ofrecen la elección de fuente de mapa de bits de la skin original; `own` (o sin poner), no |
+  | `values` | `partner_menu` | `boxes`, los números de cuidado solos en cajas a la derecha de sus barras; `plain`, con sus signos de porcentaje |
+  | `hp_bar` | `battle` | `short`, las barras de los enemigos en el contorno de 50 píxeles del original; `long`, uno de 55 |
+  | `end_skip` | `battle` | `row`, el aviso para saltar los recuentos rápidos como última fila de la caja de bits; `corner`, sobre su esquina |
+  | `list` | `save_slots` | `boxes`, una caja por ranura bajo un encabezado, cinco a la vez; `rows`, una fila por ranura |
+  | `bubbles` | `hud` | `rings`, varias necesidades a la vez cada una en un globo redondo; `capsule`, juntas en una píldora |
+  | `choice_bar` | `story_textbox` | `wide`, en una caja que no le da ancho la barra de la elección abarca la opción más ancha; `text`, un contorno alrededor de las palabras |
 
   El moderno declara las suyas, y el original (y el pixel, que lo extiende) las del original. `pages: compact`, `pool`,
   `tabs` y `medals` solo las pone el aspecto DevVago; sin ellas cada pantalla hace lo de siempre (`tabs`, `medals` y
@@ -1017,6 +1026,8 @@ los menús, `ui_skin.devvago`), en Opciones → Interfaz y en la caja del aspect
 El texto que imita al original (de momento, el nombre del mapa del cambio de mapa) usa la clase `.original-look` de
 `ui/common/base.rcss`, que pone la familia `original-look` y el color de la tinta de la fuente del original (`#d6d6d6`,
 el color 1 de su CLUT, `0x6B5A`). Cualquier documento puede usarla para otro texto con ese aspecto.
+Solo la skin original la dibuja con esa familia: la moderna (y devvago y pixel, con sus fuentes pixel) le da a la
+clase su propia fuente en su `theme.rcss`, así que una pantalla nunca mezcla la fuente de mapa de bits con la de la skin.
 
 - **La familia** la describe `ui/fonts/original_look.yaml` del paquete `game` (esquema `ui_text_font`): su nombre, la
   fuente moderna (`Noto Sans`), la elección por defecto y la fuente de mapa de bits (`font/main.png` y
@@ -1043,7 +1054,11 @@ el color 1 de su CLUT, `0x6B5A`). Cualquier documento puede usarla para otro tex
   libre en medio (la i pierde el punto); una mayúscula, que llega arriba de la celda, se aprieta fundiendo las filas
   vecinas que menos cambian (los trazos largos primero) para que la marca quepa en la línea; `¡` y `¿` son `!` y `?`
   dados la vuelta; `«` `»` `º` `ª` `…` `·` son dibujos pequeños del motor; `“ ‘ − – —` usan `” ’ -`. Cubre las vocales
-  con tilde, `ñ`, `ç` e `ý ÿ` en minúscula y mayúscula, así que una palabra como «ánimo» no mezcla dos fuentes.
+  con tilde, `ñ`, `ç` e `ý ÿ` en minúscula y mayúscula, así que una palabra como «ánimo» no mezcla dos fuentes. Los
+  otros idiomas latinos ponen marcas en otros sitios (`ExtraGlyphTables.hpp`): el ogonek abajo a la derecha de la
+  letra (`ą ę`), la cedilla bajo `ş`, el punto sobre `ż İ` y ninguno en `ı`, el trazo que cruza `ł đ` y la barra que
+  cruza `ø`, el anillo sobre `å`, el breve sobre `ğ`, el cuerno de `ơ ư`, el punto debajo y dos marcas apiladas para
+  el vietnamita (`ạ ắ ế ộ`).
   Nada de eso sale de los datos del juego: las marcas y los dibujos están en el código, y las bases se leen del atlas
   del jugador. Una letra que la fuente ya trae se queda como está, y sin la letra base no se compone. Lo que sigue
   faltando (paréntesis, otros alfabetos...) lo dibuja en la misma línea base `fallback_family` (`Pixel Small`), con su
@@ -1061,7 +1076,23 @@ el color 1 de su CLUT, `0x6B5A`). Cualquier documento puede usarla para otro tex
   de objetos del guion (`trade_menu`, `bird_transport`, `item_keeper`, `merit_shop`, `jukebox`, `card_shop`,
   `discard_menu`). La maquetación mide cada palabra con el carácter anterior, así que el ajuste de línea cuenta
   esos anchos.
-- **El ajuste `text_font`** (`modern` u `original`) es del jugador: `Ui::setTextFont` lo cambia y vuelve a componer y
+- **La fuente proporcional** (`proportional` en `original_look.yaml`: `font/proportional.png` y
+  `font/proportional_meta.yaml` del paquete `game`) es con la que dibuja la opción `original` desde el 2026-12-13
+  (petición del usuario): dibujada al estilo del juego, con una sola línea base para mayúsculas y minúsculas (bajo la fila
+  8 de la celda de 11), trazos de 1 píxel, una columna en blanco tras cada glifo, un espacio de 4 píxeles y cifras que
+  comparten avance. Cada glifo se coloca al píxel, y los pares de interletraje de su meta (`T F V Y P W` ante minúsculas,
+  la coma y el punto; `r f` ante esos dos) acercan un píxel el glifo siguiente; un espacio o un tramo de respaldo rompen el
+  par. El espacio conserva su avance también en la familia de diálogo (`fixed_space`). Un carácter que le falta toma el
+  glifo de la fuente original (copiado a su atlas al cargarla), uno que no tiene ninguna toma la familia de respaldo del
+  aspecto, y sin la fuente original tampoco se usa la proporcional. Además de los acentos latinos dibuja
+  `œ Œ „ ° º → ← | < >`, que escriben los textos en francés, alemán y español y a la fuente original le faltan.
+  `packages/tooling/art/make_proportional_font.py` escribe los dos ficheros desde
+  `packages/tooling/art/proportional_font/glyphs.txt` y `condensed.txt` (MIT, aviso en
+  `ui/fonts/proportional_license.txt` y en los avisos de terceros de los paquetes); `--check` falla si están desfasados. **Nombres condensados**: los glifos
+  `condensed` de la meta son minúsculas de 5 columnas, que dibuja la familia `original-look-condensed`
+  (`condensed_family`, la clase `.original-condensed` del tema de la skin original). `common/fit_text.lua` da esa clase a
+  un texto más ancho que su sitio, solo en la skin original, antes de estrecharlo.
+- **El ajuste `text_font`** (`modern`, `original` o `classic`) es del jugador: `Ui::setTextFont` lo cambia y vuelve a componer y
   dibujar en el momento todos los documentos abiertos (`Rml::ReleaseFontResources`). El valor por defecto es dato
   (`default` en `original_look.yaml`). El jugador lo elige en el menú principal: la entrada «Texto con aspecto
   original», con los valores «Sí» y «No», junto al idioma (se llamaba «Fuente del texto» hasta que llegó el aspecto
@@ -1069,7 +1100,10 @@ el color 1 de su CLUT, `0x6B5A`). Cualquier documento puede usarla para otro tex
   `main_menu.text_font.original` de `localization/<idioma>/main_menu.yaml`. La entrada manda el comando `text_font`;
   la app lo guarda junto al idioma en `settings.yaml` de los datos del usuario y lo publica como ajuste `text_font`.
   También lo ponen `--text-font` (autotests, que no leen ni escriben los ajustes del jugador) y
-  `text_font("original")` en la consola de depuración.
+  `text_font("original")` en la consola de depuración. En la skin original las opciones muestran además «Fuente»
+  («Nueva» / «Clásica», `main_menu.original_font*`): cambia `text_font` entre `original` (la proporcional) y `classic`
+  (la del juego original), el mismo ajuste, así que se guarda con los demás; un `original` guardado antes del 2026-12-13
+  ahora dibuja con la proporcional.
 
 Decisiones del responsable de diseño sobre el nombre del mapa (ver la [ficha del campo](../reference/field.md)):
 
@@ -1152,6 +1186,26 @@ las posiciones dentro de un elemento van en %.
 | El parpadeo de la cara de la felicidad empieza cuando el compañero entra en una zona que le gusta o le disgusta (o cuando cambia la cara), no al compás del contador de tiempo de juego del original (`PLAYTIME_FRAMES % 10`): el ritmo es el mismo, 5 frames y 5 frames, pero la fase puede ir hasta 0,25 s desplazada | La animación del aspecto (RCSS) empieza al ponerse la clase; el contrato no publica el contador de frames, y publicarlo cada frame obligaría a redibujar el estado del campo 20 veces por segundo |
 | La burbuja no hace su vaivén de 12 unidades arriba y abajo | El contrato publica dónde se asienta la burbuja y su frame, no el vaivén |
 
+#### El aspecto clásico
+
+El aspecto original lleva además varias mejoras dibujadas con los sprites del propio original (la barra del campo,
+los marcos y dígitos del combate, el globo de las necesidades), para que las pantallas se lean mejor sin salir del
+estilo del disco. Los documentos compartidos conservan sus elementos; cada cambio es una opción de `layout` del
+aspecto original (`skin.yaml`), cuya clase `layout-<opción>-<valor>` acota sus reglas, de modo que el aspecto pixel,
+que hereda de este, mantiene su disposición con otro valor.
+
+| Pantalla y opción | Qué dibuja |
+|---|---|
+| Reloj del HUD | La hora bajo la esfera con los dígitos de daño contorneados del combate, dos puntos de separador, sin caja (`#field-time-digits`, un `.time-digit` con la clase `d-<cifra>` por cifra, desde `hud/clock.lua`) |
+| Barras de cuidados del HUD | Cinco copias cortas de la barra del campo en una columna abajo a la derecha (felicidad, disciplina, hambre, baño, cansancio), con un relleno azul cada una; los medidores de necesidades salen con `need_meters` (`#field-status.need-meters`), su barra es el confort que queda |
+| `hud: {bubbles: rings}` | Varias necesidades a la vez, cada una en su propio globo redondo a 0,8 del original, en dos filas desde tres (`#field-partner-bubble-ring-<i>` antes de cada icono); HP bajo, MP bajo y un regaño que cuenta muestran el corazón y el orbe de MP del combate y el icono de Regañar del menú |
+| `pause_menu: {vitals: bars}` | El HP y el MP del compañero arriba a la derecha del menú en los marcos del combate, el valor actual en sus dígitos (`#menu-vital-<i>-d-<posición>`, `common/hud_digits.lua`) |
+| `partner_menu: {values: boxes}` | Los números de cuidados sin signo en cajas a la derecha de sus barras, la felicidad de 0 a 100; con la barra del cansancio las filas van felicidad, disciplina, cansancio, virus; HP y MP sin la barra inclinada |
+| `battle: {hp_bar: short}` | Las barras de los enemigos con un contorno de 50 píxeles, un relleno de 45 como mucho (1 mientras el enemigo vive) y el HP centrado encima |
+| `battle: {end_skip: row}` | El aviso para saltar las cuentas rápidas como última fila del cuadro de bits bajo una línea gris; las subidas en cian |
+| `story_textbox: {choice_bar: wide}` | En un cuadro que no da ancho a la barra (las preguntas del principio) la barra gris de la elección abarca la opción más ancha y 8 píxeles más, 84 como mínimo (`.row.wide-bar`, medida por `story_textbox/logic.lua`) |
+| `save_slots: {list: boxes}` | La lista de ranuras como una cabecera con el nombre de la fila elegida y un cuadro por ranura, cinco a la vez, con su número y el compañero, modo, lugar, tiempo de juego y fecha de su partida dentro (`#slot-info-<n>`); el cursor es un marco dentro del cuadro y el cuadro de resumen de abajo no se muestra. La skin pixel conserva una fila por ranura (`list: rows`) |
+
 #### La portada del aspecto original
 
 El mismo documento `main_menu` sirve a los dos aspectos: el original declara `layout: main_menu: {menu: original}` y
@@ -1179,7 +1233,9 @@ El juego publica `title.boot` (la portada empieza en «Press Start»: al arranca
 partida) y `title.language_first` (la caja de idiomas va antes, hasta que se elige un idioma; un autotest solo la ve si su ruta
 dice `language_first: true`). Al arrancar el juego publica también `title.skin_first` (tras la caja de idiomas el menú
 pide la caja del aspecto con `title_skin_picker`; solo la primera vez en cada ejecución) y, al volver de ella, `title.after_skin_picker` (directo a «Press
-Start», sin volver a preguntar el idioma). Las preguntas
+Start», sin volver a preguntar el idioma). Con un guardado escrito tras el final publica `save.cleared` (aparece la
+entrada Nueva partida+, que envía `new_game_plus`), y `title.after_ending` justo después del final (el menú empieza en
+esa entrada). Las preguntas
 de la portada llevan `dialog.at_title`, y el aspecto original las dibuja con su cuadro sobre la lista.
 
 **Mejoras documentadas** (opcionales, a propósito): con partidas guardadas el cursor empieza en CONTINUAR PARTIDA
@@ -1204,9 +1260,10 @@ limitado a `#box:not(.skin-original)` para que los aspectos que lo extienden con
 
 ## Fuentes
 
-Todos los aspectos dibujan los nueve idiomas (en, es, pt, fr, de, ru, zh, ko, ja). Las familias que nombran los
-documentos (`Noto Sans`, `Pixel Body`, `Pixel Small`, `original-look`) cubren por sí mismas el latino con sus tildes,
-el griego y el cirílico; el chino, el japonés y el coreano vienen de **cadenas de respaldo**.
+El juego trae veintisiete idiomas (en, es, pt, fr, de, ru, zh, zh_hant, ko, ja, it, ca, id, pl, nl, tr, uk, vi, ms, fil, pt_pt, sv, da, nb, fi, el, sr) y todos los aspectos los dibujan, con las
+escrituras latina, griega, cirílica, CJK, tailandesa y árabe entre ellas. Las familias que nombran los documentos
+(`Noto Sans`, `Pixel Body`, `Pixel Small`, `original-look`) cubren por sí mismas el latino con sus tildes, el griego y
+el cirílico; el chino, el japonés y el coreano vienen de **cadenas de respaldo**.
 
 - **Las cadenas** son datos: `ui/fonts/fallbacks.yaml` del paquete `game` (esquema `ui_font_fallbacks`) da a cada
   familia las caras que dibujan lo que le falta, en orden, cada una con `language` y `scale` opcionales. `FontEngine`
@@ -1214,9 +1271,11 @@ el griego y el cirílico; el chino, el japonés y el coreano vienen de **cadenas
   tiene sus caracteres (los espacios se quedan en el tramo en que están), y mide, dibuja y da las métricas de línea de
   la cara propia de la familia, así una línea guarda su altura tenga lo que tenga. Las caras con `language` van
   primero para ese idioma dentro de su grupo (un grupo acaba donde vuelve un idioma): el japonés dibuja sus caracteres Han con la cara japonesa, el chino con
-  la de chino simplificado y el coreano con la coreana. La UI pone el idioma en las cadenas y en cada documento
+  la de chino simplificado,
+  el chino tradicional (`zh_hant`) con la de chino tradicional y el coreano con la coreana. El chino tradicional aún no
+  tiene corte pixel, así que su cara suave va entre las pixel y sus textos se dibujan con una sola cara. La UI pone el idioma en las cadenas y en cada documento
   (atributo `lang`) cuando el jugador lo cambia.
-- **Las caras**, en `ui/fonts/cjk/`: `noto_sans_cjk_{sc,jp,kr}.otf` (Noto Sans CJK) para `Noto Sans`, y
+- **Las caras**, en `ui/fonts/cjk/`: `noto_sans_cjk_{sc,tc,jp,kr}.otf` (Noto Sans CJK) para `Noto Sans`, y
   `pixel_cjk_{sc,jp,kr}.otf` (Fusion Pixel 12px, hecha sobre Ark Pixel) para las familias de píxeles, a 0,8 de
   `Pixel Body` y 0,923 de `Pixel Small` para que su em de 12 píxeles caiga en la rejilla de esas familias; detrás, las
   caras suaves y `Noto Sans` recogen lo demás. La fuente de mapa de bits del aspecto original cae en `Pixel Small` (ver
@@ -1233,6 +1292,15 @@ el griego y el cirílico; el chino, el japonés y el coreano vienen de **cadenas
   original, este último por su respaldo `Pixel Small`), y en las caras de píxeles que ningún par de letras se
   diferencia en un solo píxel, que la «м» no tiene la barra de la «н» y que «И и Й й» suben de trazo a trazo. Todas
   tienen la licencia SIL Open Font; `cjk/cjk_fonts_license.txt` y `pixel_fonts_license.txt` nombran las fuentes y versiones.
+- **Vietnamita, tailandés y árabe.** `pixel_body.ttf` y `pixel_small.ttf` llevan también vietnamita, tailandés y
+  árabe de misc-fixed: `Pixel Body` de 9x15B; `Pixel Small` su tailandés de 7x13B, su vietnamita de 7x13 puesto en
+  negrita por `make_fonts.py` (cada cuerpo de 7x13B o doblado hacia dentro, cada marca doblada donde sigue separada) y
+  su árabe de 9x15B, un píxel más alto que su línea. El árabe incluye las formas de presentación con las que HarfBuzz
+  da forma cuando una cara no tiene GSUB. Las marcas combinantes no avanzan; en tailandés y vietnamita su tinta cae
+  sobre la letra anterior. `noto_sans_thai_{regular,bold}.ttf` y `noto_sans_arabic_{regular,bold}.ttf` (Noto Sans
+  Thai y Noto Sans Arabic, unos 300 KB de subconjuntos que guardan GSUB, GPOS y GDEF) cierran la cadena de
+  `Noto Sans` y son el último recurso de las cadenas de píxeles; `noto_sans_license.txt` lleva su licencia.
+  `make_fonts.py check --packs <carpeta>` lee también los textos de otras copias.
 - **Tamaño.** Las caras son subconjuntos, no las fuentes enteras: el juego GB 2312 para el chino, JIS X 0208 para el
   japonés, las 2350 sílabas de KS X 1001 para el coreano, su puntuación y formas de ancho completo, más cada carácter
   que usan los textos del repo. Unos 5,4 MB en total (las fuentes enteras pesan unos 60 MB). Se cargan con la UI como las
@@ -1244,11 +1312,33 @@ el griego y el cirílico; el chino, el japonés y el coreano vienen de **cadenas
 - **Cortes de línea.** RmlUi solo corta en los espacios; nuestro port (`vendors/vcpkg-ports/rmlui`, un parche sobre
   6.3) corta también entre caracteres chinos y japoneses, sin dejar la puntuación de cierre (`。` `、` `」`, kana
   pequeños, `ー`) al principio de una línea ni la de apertura (`「` `（`) al final (kinsoku). El coreano sigue cortando
-  en los espacios, porque se escribe con ellos. El mismo parche hace que `text-transform: uppercase` y `lowercase`
-  conozcan las letras latinas con tilde, las griegas y las cirílicas; Lua tiene `ui.upper` y `ui.lower` para lo mismo.
+  en los espacios, porque se escribe con ellos. El tailandés, que se escribe sin espacios, corta después de los espacios
+  de ancho cero (U+200B) que sus textos llevan entre palabras, que no dibujan nada. El mismo parche hace que
+  `text-transform: uppercase` y `lowercase` conozcan las letras latinas con tilde, las vietnamitas, las griegas y las
+  cirílicas en el `lang` del elemento: la `i` turca (y azerí) pasa a `İ` y la `ı` a `I`, y las mayúsculas griegas
+  pierden la tilde (`Ώρα` a `ΩΡΑ`). Lua tiene `ui.upper` y `ui.lower` para lo mismo, con un idioma opcional (el del
+  jugador por defecto): la caja de idiomas escribe cada nombre en el suyo.
+- **Forma y dirección.** Un segundo parche (`harfbuzz-shaping.patch`) da forma con HarfBuzz, en el motor FreeType de
+  RmlUi, a los tramos que lo necesitan: las marcas combinantes del tailandés y el vietnamita, las letras árabes unidas
+  en sus formas inicial, media y final (del GSUB de la fuente, o de las formas de presentación si no tiene, como las
+  fuentes pixel) y cualquier tramo de derecha a izquierda. El texto latino, griego, cirílico y CJK sigue el camino
+  simple carácter a carácter. Antes, `FontEngine` parte cada línea con el algoritmo bidireccional de Unicode
+  (SheenBidi, `src/fonts/BidiRuns.cpp`) en tramos visuales: en árabe, los números, los nombres latinos y las etiquetas
+  siguen siendo tramos de izquierda a derecha dentro de la línea. Las cadenas y las fuentes de mapa de bits del
+  aspecto original dibujan desde la derecha las piezas de un tramo de derecha a izquierda. Un documento en un idioma de
+  derecha a izquierda recibe `dir="rtl"` con su `lang`, y un tercer parche (`rtl-text-align.patch`) hace que
+  `text-align: left` y `right` se intercambien ahí y coloca las cajas de cada línea desde la derecha (un icono delante
+  de su etiqueta acaba a su derecha), así que las filas de cada skin empiezan a la derecha sin una regla propia. Lo que
+  se coloca con márgenes o debe leerse de izquierda a derecha en cualquier idioma (los marcadores del curling, los
+  dígitos de la fecha de la pausa) pone `-rmlui-direction: ltr`; en un idioma de derecha a izquierda la fecha de la pausa
+  fluye en línea (`date-units`), etiqueta y luego número.
 - **Textos más largos.** El alemán, el ruso y el francés son más largos que el inglés; las cajas con una etiqueta
-  crecen con ella, y la caja de idiomas pasa a filas compactas con más de seis idiomas. Las filas de alto fijo toman
-  el alto de línea de su familia, así una línea CJK mide lo mismo que una latina.
+  crecen con ella, y la caja de idiomas pasa a filas compactas con más de seis idiomas, más densas con más de nueve
+  y a dos columnas, leídas de izquierda a derecha, con más de once; con más de veintidós los muestra en páginas de
+  veintidós, `< 1/2 >` sobre START (las flechas recorren todos como una cuadrícula y pasan de página al salir de ella,
+  también a izquierda y derecha desde las columnas del borde; el puntero la pasa con `<` y `>`,
+  `main_menu/language.lua`). Las filas de alto fijo toman el alto de línea de su familia, así una
+  línea CJK mide lo mismo que una latina.
 
 ## Scripts
 

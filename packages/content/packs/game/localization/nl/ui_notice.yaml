@@ -1,0 +1,8 @@
+# The notice that a community interface or plugin could not be used (ui/ui_notice): the game goes on without it.
+addon_failed: "Een community-interface kon niet worden gebruikt: het spel gaat zonder verder."
+# Why: the interface or plugin by its name (ui_addon.problem).
+reason.missing: "De interface {name} is niet geïnstalleerd."
+reason.unreadable: "De interface {name} kon niet worden gelezen."
+reason.broken: "De interface {name} bevat een fout."
+reason.plugin: "De plug-in {name} bevat een fout en is weggelaten."
+reason.failing: "De interface {name} bleef fouten geven tijdens het draaien; de standaardinterface is terug."

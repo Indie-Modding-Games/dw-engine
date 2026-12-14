@@ -206,7 +206,8 @@ stays on top.
 A package can also be a [`.pak` archive](../formats/pak.md), which is opened with `PakFileSystem`. Each package is
 mounted with its own file system (`PackLocation`: the file system and the package's root in it), so a stack can mix
 folders and archives: `mount(fileSystem, folders)` is the case of all of them in the same one. `listPackFiles` lists
-a package's files with their ID and checks the same rules as mounting.
+a package's files with their ID and checks the same rules as mounting. It leaves out `pack.yaml` and the `species/`
+folder at the root, whose species folders the species packs load ([expansions](../modding/expansions.md#species-inside)).
 
 To know what to mount, `findPacks(folder)` returns the folder itself if it has `pack.yaml` (and nothing else). If
 not, it returns each immediate subfolder that has it and each immediate `.pak` file, sorted by path. This way you can

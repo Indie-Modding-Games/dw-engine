@@ -57,8 +57,8 @@ private:
   void topLocal();
   void routinesLocal();
   void privateRoutine();
-  void readSections();
-  void readSection();
+  void readSections(std::vector<LuaPatchSection>& into, bool rewrites);
+  void readSection(std::vector<LuaPatchSection>& into, bool rewrites);
   std::optional<std::vector<std::string>> body(const Token& open, std::string_view original,
                                                std::size_t copied, std::string_view unended);
   PatchBodyStep bodyName(const Token& token, std::string_view original, PatchBodyCut& cut);

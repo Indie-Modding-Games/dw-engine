@@ -1,0 +1,9 @@
+# Texts of the development views.
+test_map: "Mapa de prova"
+# The banner shown while --dev-assets is on.
+assets_active: "Recursos de desenvolupament en ús (--dev-assets)"
+# The notice that a bug report was saved (F12).
+report_saved: "Informe desat"
+
+technique: "Tècnica de prova"
+finisher: "Final de prova"

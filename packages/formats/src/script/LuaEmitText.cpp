@@ -45,6 +45,14 @@ bool isIdentifier(std::string_view name) {
   });
 }
 
+std::string idOrNumber(std::span<const std::string> ids, std::int64_t number) {
+  if (number < 0 || std::cmp_greater_equal(number, ids.size()) ||
+      ids[static_cast<std::size_t>(number)].empty()) {
+    return std::to_string(number);
+  }
+  return luaString(ids[static_cast<std::size_t>(number)]);
+}
+
 void LuaEmitText::line(std::string_view text, std::optional<std::uint32_t> offset) {
   if (!text.empty()) {
     module_.code.append(static_cast<std::size_t>(depth_) * IndentWidth, ' ');

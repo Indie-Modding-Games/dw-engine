@@ -48,6 +48,7 @@ constexpr std::string_view ClipsKey = "clips";
 constexpr std::string_view FieldScaleKey = "field_scale";
 constexpr std::string_view LevelKey = "level";
 constexpr std::string_view ChartKey = "chart";
+constexpr std::string_view TraitKey = "trait";
 
 constexpr std::int32_t NoRequirement = -1;
 // The flags of a requirement row (EvoRequirements.flags).
@@ -180,7 +181,7 @@ void readPatch(YamlReader& reader, const YamlNode& node, std::string_view specie
   reader.expectKeys(node, species, {},
                     {RequirementKey, GateKey, EvolvesFromKey, EvolvesToKey, StatsGainsKey, RaiseKey,
                      MovesKey, PartnerTypeKey, PartnerMovesKey, EffectTypeKey, ClipsKey,
-                     FieldScaleKey, ChartKey, LevelKey});
+                     FieldScaleKey, ChartKey, LevelKey, TraitKey});
   if (const YamlNode* value = node.find(RequirementKey)) {
     patch.requirement = readRequirement(reader, *value, species);
   }
@@ -242,6 +243,9 @@ void readPatch(YamlReader& reader, const YamlNode& node, std::string_view specie
   if (const YamlNode* value = node.find(FieldScaleKey)) {
     patch.fieldScale = reader.number(*value);
   }
+  if (const YamlNode* value = node.find(TraitKey)) {
+    patch.trait = reader.text(*value);
+  }
   if (const YamlNode* value = node.find(ChartKey)) {
     reader.expectKeys(*value, ChartKey, {"x", "y", "icon", "palette"});
     patch.chart =
@@ -300,6 +304,9 @@ void overlay(SpeciesPatch& base, SpeciesPatch over) {
   if (over.chart) {
     base.chart = std::move(over.chart);
   }
+  if (over.trait) {
+    base.trait = std::move(over.trait);
+  }
 }
 
 void readSpecies(YamlReader& reader, const YamlNode& root, SpeciesExtra& extra) {
@@ -346,6 +353,11 @@ core::Result<void> readMegaSection(const Section& section, SpeciesExtra& extra) 
   return reader.finish(std::monostate{}, section.file).transform([](auto) {});
 }
 
+// An entry that only gives a trait is no fallback target.
+bool onlyTrait(const YamlNode& entry) {
+  return entry.isMapping() && entry.entries().size() == 1 && entry.find(TraitKey) != nullptr;
+}
+
 // all_species: patches only for the species no other section patches, as fallback targets, and the
 // targets of its wake-up specials.
 core::Result<void> readAllSection(const Section& section, SpeciesExtra& extra) {
@@ -354,10 +366,14 @@ core::Result<void> readAllSection(const Section& section, SpeciesExtra& extra) {
   reader.expectKeys(root, section.name, {}, {SpeciesKey, WakeUpKey});
   SpeciesExtra own;
   readSpecies(reader, root, own);
+  const YamlNode* species = root.find(SpeciesKey);
   for (auto& [id, patch] : own.species) {
-    if (!extra.species.contains(id)) {
-      patch.yields = true;
+    const auto found = extra.species.find(id);
+    if (found == extra.species.end()) {
+      patch.yields = !onlyTrait(*species->find(id));
       extra.species.emplace(id, std::move(patch));
+    } else if (!found->second.trait) {
+      found->second.trait = std::move(patch.trait);
     }
   }
   if (const YamlNode* wakeUp = root.find(WakeUpKey)) {

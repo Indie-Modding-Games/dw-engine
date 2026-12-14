@@ -31,8 +31,7 @@ dwe::session::PartnerView partner() {
 }
 
 const dwe::ui::UiValue* find(const dwe::screens::ScreenSettings& settings, std::string_view name) {
-  const dwe::screens::ScreenSetting* setting = screens_test::settingNamed(settings, name);
-  return setting == nullptr ? nullptr : &setting->value;
+  return screens_test::valueNamed(settings, name);
 }
 
 } // namespace

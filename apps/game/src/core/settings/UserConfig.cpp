@@ -16,6 +16,13 @@ UserConfig UserConfig::read(const Options& options, bool kept) {
   return config;
 }
 
+UserConfig UserConfig::readOnly(const Options& options, const std::filesystem::path& file) {
+  UserConfig config;
+  config.settings = loadUserSettings(file);
+  config.display = startDisplay(options.fullscreen, options.vsync, config.settings);
+  return config;
+}
+
 void UserConfig::save() const {
   if (file) {
     saveUserSettings(*file, settings);

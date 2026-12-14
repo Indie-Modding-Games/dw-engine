@@ -6,6 +6,8 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
+#include <map>
 #include <optional>
 #include <string>
 #include <vector>
@@ -37,6 +39,9 @@ inline constexpr double SaveWaitLimitSeconds = 60.0;
 enum class TamerLevelChange : std::uint8_t { Up, Down };
 
 // The tamer as far as the session keeps it until a tamer system exists.
+// The tamer's look: a part id (data/tamer_looks) per slot; a slot left out wears the base model's.
+using TamerLook = std::map<std::string, std::string, std::less<>>;
+
 struct TamerState {
   std::int32_t level = 0;
   // The partners raised, the first one included (raisedCount): a new game starts it
@@ -44,6 +49,7 @@ struct TamerState {
   // MaxRaisedCount (partner_impl.c: initializeReincarnatedPartner).
   std::int32_t raised = 1;
   TamerRecord record{};
+  TamerLook look{};
 
   friend bool operator==(const TamerState&, const TamerState&) = default;
 };
@@ -54,6 +60,8 @@ struct NewGameChoice {
   std::string partner;
   std::string tamerName;
   std::string partnerName;
+  // The look picked for the new game; empty keeps the base tamer (or a New Game+'s carried look).
+  TamerLook look{};
 
   friend bool operator==(const NewGameChoice&, const NewGameChoice&) = default;
 };

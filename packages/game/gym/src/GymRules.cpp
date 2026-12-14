@@ -136,14 +136,18 @@ void readSite(YamlReader& reader, const YamlNode& node, const BrainLearning& lea
 
 CountRules readCount(YamlReader& reader, const YamlNode& node) {
   if (!reader.expectKeys(node, "the stats count",
-                         {"delay_frames", "sound_slot", "sound", "hp_mp_max", "stat_max"})) {
+                         {"delay_frames", "sound_slot", "sound", "hp_mp_max", "stat_max"},
+                         {"points_per_frame"})) {
     return {};
   }
+  const std::int32_t pointsPerFrame =
+      reader.optionalInteger<std::int32_t>(node, "points_per_frame").value_or(1);
   return {.delayFrames = reader.integer<std::int32_t>(reader.field(node, "delay_frames")),
           .soundSlot = reader.integer<std::int32_t>(reader.field(node, "sound_slot")),
           .sound = reader.integer<std::int32_t>(reader.field(node, "sound")),
           .hpMpMax = reader.integer<std::int32_t>(reader.field(node, "hp_mp_max")),
-          .statMax = reader.integer<std::int32_t>(reader.field(node, "stat_max"))};
+          .statMax = reader.integer<std::int32_t>(reader.field(node, "stat_max")),
+          .pointsPerFrame = std::max(pointsPerFrame, 1)};
 }
 
 SlotRules readSlots(YamlReader& reader, const YamlNode& node) {

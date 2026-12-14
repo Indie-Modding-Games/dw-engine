@@ -42,6 +42,8 @@ public:
   // The pause menu's options page over the title (title_options), and back from it.
   void openOptions();
   void closeOptions();
+  // The ending just played: the next menu starts on New Game+ when there is a cleared save.
+  void offerNewGamePlus() { offersPlus_ = true; }
 
 private:
   ui::Ui* ui_;
@@ -49,6 +51,7 @@ private:
   SkinPickerStep skinPicker_{false};
   bool optionsShown_ = false;
   bool landing_ = false;
+  bool offersPlus_ = false;
 };
 
 } // namespace dwe::app

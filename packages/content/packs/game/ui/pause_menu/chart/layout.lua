@@ -31,8 +31,8 @@ pause_chart_layout = {
     { columns = { 297 }, rows = box_rows },
   },
   mega_box = 6,
-  -- With the Mega box, a sixth box right of the Ultimate one as tall, the Champion and Ultimate
-  -- columns stand 22 pixels apart instead of 24, so the six fit the panel's frame.
+  -- The Mega box is a sixth box right of the Ultimate one, as tall, always drawn; the Champion and
+  -- Ultimate columns stand 22 pixels apart instead of 24, so the six fit the panel's frame.
   mega_columns = { [4] = { 140, 162, 184, 206 }, [5] = { 241, 263 } },
 }
 
@@ -43,7 +43,6 @@ local mega_box = pause_chart_layout.mega_box
 -- Ultimate box for the Mega box, in this order, as the Mega step's Megas (player.chart.mega). The
 -- rules still count them as Ultimates. The species of level 6 are in player.chart.mega too.
 local mega_order = { houo = 1, hkab = 2, mtet = 3, muge = 4 }
-local stage_keys = { "fresh", "in_training", "rookie", "champion", "ultimate", "mega" }
 
 function pause_chart_layout.canonical_stages()
   return options.get("canonical_stages") == true
@@ -63,7 +62,7 @@ function pause_chart_layout.stage_label(base)
   if mega_order[ui.setting(base .. "id") or ""] then
     return t("pause_menu.chart_stage.mega")
   end
-  local key = stage_keys[level]
+  local key = stages.key_of(level)
   return key and t("pause_menu.chart_stage." .. key) or ""
 end
 
@@ -93,6 +92,15 @@ end
 
 local function place_key(page, column, row)
   return string.format("%d:%d:%d", page, column, row)
+end
+
+-- The stage that colours a chart cell's label: Mega for a species in the Mega box, else its
+-- level's.
+function pause_chart_layout.stage_key(base)
+  if mega_rank(ui.setting(base .. "id") or "") then
+    return "mega"
+  end
+  return stages.key_of(ui.setting(base .. "level"))
 end
 
 -- The cells at a free place of their box's grid keep it, on page 1; the others wait for one, and
@@ -134,7 +142,7 @@ local function skip_taken(taken, box, at)
   end
 end
 
--- Where each cell goes ({box, column, row, page}) and whether the Mega box is drawn. A cell at a
+-- Where each cell goes ({box, column, row, page}). A cell at a
 -- free place of its box's grid keeps it on page 1, so the original's cells stay where the original
 -- draws them; the others (a Mega, a ruleset's cell past the grid or on a taken place) take their
 -- box's free places in order, down each column and then the next, page 1 first.
@@ -161,5 +169,5 @@ function pause_chart_layout.places(count)
       places[i] = { box = box, column = at.column, row = at.row, page = at.page }
     end
   end
-  return places, #megas > 0
+  return places
 end

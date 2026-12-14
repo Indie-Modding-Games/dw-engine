@@ -9,6 +9,9 @@
 #include <TournamentAdapter.hpp>
 #include <Ui.hpp>
 
+#include <string>
+#include <variant>
+
 #include "story/scenes/StorySceneWait.hpp"
 
 namespace dwe::app {
@@ -18,6 +21,13 @@ namespace {
 // The choice's two options (showMapheadSelection(4, 0xfd, 2, ...)): enter, or not.
 constexpr std::size_t ChoiceOptions = 2;
 constexpr std::size_t DontEnter = 1;
+
+void playScheduleSound(const TournamentScheduleScreenDesc& desc, std::int32_t sound) {
+  game::story::SoundPort* port = desc.session != nullptr ? desc.session->audio().sound() : nullptr;
+  if (port != nullptr) {
+    port->playSound(desc.tournament->tables().scheduleRules()->soundSlot, sound);
+  }
+}
 
 } // namespace
 
@@ -64,7 +74,7 @@ bool TournamentScheduleScreen::take(const session::StoryScreenRequest& request,
 }
 
 void TournamentScheduleScreen::press(const input::InputState& input) {
-  if (!input.wasPressed("pause")) {
+  if (!input.wasPressed("pause") || cupList_.shown()) {
     return;
   }
   // tickTournamentSchedule: Start shows the cup under the cursor (initTournamentInfo(0));
@@ -73,7 +83,7 @@ void TournamentScheduleScreen::press(const input::InputState& input) {
     if (state_.cell()) {
       state_.phase = SchedulePhase::Peek;
     } else {
-      sound(desc_.tournament->tables().scheduleRules()->refuseSound);
+      playScheduleSound(desc_, desc_.tournament->tables().scheduleRules()->refuseSound);
     }
   } else if (state_.phase == SchedulePhase::Peek) {
     state_.phase = SchedulePhase::Schedule;
@@ -81,6 +91,9 @@ void TournamentScheduleScreen::press(const input::InputState& input) {
 }
 
 void TournamentScheduleScreen::act(std::string_view action) {
+  if (cupList_.shown()) {
+    return;
+  }
   switch (state_.phase) {
   case SchedulePhase::Closed:
     return;
@@ -125,13 +138,31 @@ void TournamentScheduleScreen::actInSchedule(std::string_view action) {
     if (state_.cell() && state_.cell()->enterable()) {
       pick();
     } else {
-      sound(desc_.tournament->tables().scheduleRules()->refuseSound);
+      playScheduleSound(desc_, desc_.tournament->tables().scheduleRules()->refuseSound);
     }
   } else if (action == "left" || action == "right") {
     state_.column = wrap(state_.column, game::tournament::ScheduleDays, action == "right");
   } else if (action == "up" || action == "down") {
     state_.row = wrap(state_.row, game::tournament::ScheduleRows, action == "down");
+  } else if (action == "tab_next" && cupList_.offered()) {
+    cupList_.open();
+    desc_.ui->hide(TournamentScheduleDocument);
   }
+}
+
+void TournamentScheduleScreen::enterCup(const ui::UiValue& value) {
+  const auto* cup = std::get_if<std::string>(&value);
+  if (cup == nullptr || state_.phase != SchedulePhase::Schedule || !cupList_.shown()) {
+    return;
+  }
+  if (cupList_.pick(*cup) != game::collections::CupRefusal::None) {
+    playScheduleSound(desc_, desc_.tournament->tables().scheduleRules()->refuseSound);
+    return;
+  }
+  entry_ = CupEntryRequest{.cup = *cup,
+                           .storyWaits = std::exchange(state_.waiting, false),
+                           .curling = cupList_.curling(*cup)};
+  close();
 }
 
 // tickTournamentSchedule: the cup goes to variable 3; state 3 closes the schedule, shows the cup's
@@ -171,16 +202,11 @@ void TournamentScheduleScreen::close() {
   desc_.ui->hide(TournamentScheduleDocument);
 }
 
-void TournamentScheduleScreen::sound(std::int32_t sound) const {
-  game::story::SoundPort* port =
-      desc_.session != nullptr ? desc_.session->audio().sound() : nullptr;
-  if (port != nullptr) {
-    port->playSound(desc_.tournament->tables().scheduleRules()->soundSlot, sound);
-  }
-}
-
 void TournamentScheduleScreen::update(session::StoryScenes& scenes) {
   if (state_.phase != SchedulePhase::Closed) {
+    if (!cupList_.shown() && !desc_.ui->isVisible(TournamentScheduleDocument)) {
+      desc_.ui->show(TournamentScheduleDocument, true);
+    }
     publishSchedule(desc_, state_);
     return;
   }

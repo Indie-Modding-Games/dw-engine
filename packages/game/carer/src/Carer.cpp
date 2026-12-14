@@ -96,6 +96,33 @@ bool hasTitle(const CarerRules& rules, const CarerRecord& record) {
   return false;
 }
 
+std::optional<AchievementProgress>
+achievementProgress(const CarerRules& rules, const CarerRecord& record, std::string_view id) {
+  const auto counted = [](std::int32_t progress, std::int32_t goal) {
+    return AchievementProgress{.progress = std::clamp(progress, 0, goal), .goal = goal};
+  };
+  const AchievementRules& goals = rules.achievements;
+  if (id == achievement::HandsOn) {
+    return counted(record.scooped, goals.handsOn);
+  }
+  if (id == achievement::Sweeper) {
+    return counted(record.scooped, goals.sweeper);
+  }
+  if (id == achievement::Hero) {
+    return counted(record.scooped, goals.hero);
+  }
+  if (id == achievement::CleanCity) {
+    return counted(record.cityThrows, goals.cleanCity);
+  }
+  if (id == achievement::TidyDigimon) {
+    return counted(record.partner.cleanDays, goals.tidyDays);
+  }
+  if (id == achievement::AlwaysClean && record.partner.dropped > 0) {
+    return counted(record.partner.scooped, record.partner.dropped);
+  }
+  return std::nullopt;
+}
+
 void noteDropped(CarerRecord& record, OwnPile pile) {
   std::erase_if(record.piles, [&](const OwnPile& own) {
     return own.map == pile.map && own.x == pile.x && own.y == pile.y;

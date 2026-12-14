@@ -1,0 +1,159 @@
+/* The collections screen in the DevVago look, over the original's sheet as this look's player pages
+   (pause_menu/style #panel.on-player): the original's box in night blue, the flat tabs with the lit rim on the open
+   one, the yellow heading over the black, cyan and black rule, the name in the pages' sunk field, the yellow focus on
+   the medal and the cup row, and the prompts as the look's key caps. */
+
+body #scrim #panel {
+	border: 3dp transparent;
+	border-radius: 0;
+	background-color: #0b1c2df5;
+	decorator: original-box(3dp) border-box, image(box-tl scale-none left top) border-box, image(box-tr scale-none right top) border-box,
+		image(box-bl scale-none left bottom) border-box, image(box-br scale-none right bottom) border-box;
+	font-size: 26dp;
+	color: #d8f1ff;
+}
+
+body #scrim #title .collection-tab {
+	width: 180dp;
+	height: 34dp;
+	margin-right: 4dp;
+	border: 2dp #4a6b82;
+	border-bottom-width: 0;
+	background-color: #16293a;
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	line-height: 30dp;
+	color: #9cbad0;
+}
+
+body #scrim #title .collection-tab.selected {
+	height: 34dp;
+	line-height: 30dp;
+	border-color: #72c7ff;
+	background-color: #24405a;
+	color: #eaf6ff;
+}
+
+body #scrim #count,
+body #scrim .detail-line,
+body #scrim #cup-list .cup-row,
+body #scrim #cup-filter {
+	font-size: 26dp;
+	color: #d8f1ff;
+}
+
+body #scrim #sheet-title {
+	font-size: 30dp;
+	color: #fff371;
+}
+
+body #scrim #filter-name,
+body #scrim .detail-tag,
+body #scrim #cup-list .cup-row.added .cup-name,
+.won-star {
+	color: #ffe64a;
+}
+
+body #scrim .detail-tag.locked {
+	color: #6f8ea6;
+}
+
+.sheet-rule span { background-color: #020202; }
+.sheet-rule .light { background-color: #90d9fa; }
+
+body #scrim #medal-grid .medal-cell.cursor {
+	border: 3dp #ffd51e;
+}
+
+.added-mark {
+	background-color: #ffe64a;
+}
+
+body #scrim .detail-title {
+	height: 36dp;
+	border: 2dp #345875;
+	background-color: #0a2035;
+	font-size: 26dp;
+	line-height: 32dp;
+	color: #eaf6ff;
+}
+
+body #scrim .detail-origin,
+.cup-day {
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	opacity: 1;
+	color: #72c7ff;
+}
+
+.cup-grade {
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	opacity: 1;
+	color: #9cbad0;
+}
+
+body #scrim #cup-list .cup-row.cursor {
+	border: 2dp #ffd51e;
+	background-color: #24405a;
+}
+
+body #scrim .cup-notice {
+	font-family: "Pixel Small"; font-size: 26dp;
+	color: #ff8a7a;
+}
+
+body #scrim #cup-empty {
+	font-family: "Pixel Small"; font-size: 26dp;
+	color: #6f8ea6;
+}
+
+body #scrim #prompts {
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	color: #d8f1ff;
+}
+
+/* The detail in one letter: the state and the requirement lines in Pixel Small 26dp, so "VER 1 2 3 4 0" stays on
+   one line (D-210, D-213). */
+body #scrim .detail-tag, body #scrim .detail-line { font-family: "Pixel Small"; font-size: 26dp; line-height: 30dp; }
+
+/* A pack's mark sits on its medal's corner, not in the air above it (D-212). */
+#medal-grid .added-mark { right: 6dp; top: 18dp; }
+
+/* The medal card's award conditions (collections/medals.lua): a row each, a bar or a checklist mark. */
+body #scrim .medal-goal {
+	height: 36dp;
+	font-size: 26dp;
+	line-height: 26dp;
+	color: #d8f1ff;
+	font-family: "Pixel Small";
+}
+
+body #scrim .goal-mark {
+	width: 12dp;
+	height: 12dp;
+	border: 2dp #6f8ea6;
+	border-radius: 2dp;
+}
+
+body #scrim .medal-goal.done .goal-mark {
+	border-color: #ffe64a;
+	background-color: #ffe64a;
+}
+
+body #scrim .goal-count { color: #6f8ea6; }
+body #scrim .medal-goal.done .goal-count { color: #ffe64a; }
+
+body #scrim .goal-bar {
+	top: 28dp;
+	height: 6dp;
+	border-radius: 2dp;
+	background-color: #0d2a40;
+}
+
+body #scrim .goal-fill {
+	height: 6dp;
+	border-radius: 2dp;
+	background-color: #90d9fa;
+}

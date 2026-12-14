@@ -12,8 +12,6 @@ local req_rows = 15
 -- The partner's next form or fallback when the player has not discovered it
 -- (chart_requirements.hpp).
 local undiscovered = -2
-local glow = { "#84f084", "#2c9a40" }
-local dim = { "#5a5a5a", "#3a3a3a" }
 local group_keys = { care = true, weight = true, stats = true, bonus = true, gate = true }
 local stat_keys = { hp = true, mp = true, off = true, def = true, spd = true, brn = true }
 
@@ -89,14 +87,18 @@ local function partner_values(species)
   }
 end
 
-local function paint_target(document, target, colors, dimmed)
+local function paint_target(document, target, verdict, dimmed)
   for index, slot in ipairs(target.lines) do
-    local band = (index - 1) % 3
-    local primary = colors and colors[1] or target.primary
-    local edge = colors and colors[2] or target.edge
-    document
-      :get("chart-detail-line-" .. slot)
-      :set_property("background-color", band == 1 and primary or edge)
+    local primary = (index - 1) % 3 == 1
+    local line = document:get("chart-detail-line-" .. slot)
+    line:set_class("req-glow", verdict == "glow")
+    line:set_class("req-dim", verdict == "dim")
+    line:set_class("req-primary", verdict ~= nil and primary)
+    if verdict then
+      line:remove_property("background-color")
+    else
+      line:set_property("background-color", primary and target.primary or target.edge)
+    end
   end
   document:get("chart-detail-cell-" .. target.cell_slot):set_class("chart-dim", dimmed)
 end
@@ -288,7 +290,7 @@ local function paint_targets(document, outlook)
     if outlook then
       local values = partner_values(target.species)
       local passes = (values ~= nil and values.passes) or outlook.next == target.species
-      paint_target(document, target, passes and glow or dim, not passes)
+      paint_target(document, target, passes and "glow" or "dim", not passes)
     else
       paint_target(document, target, nil, false)
     end

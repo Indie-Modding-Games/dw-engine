@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Proportional font metadata",
+  "description": "font/proportional_meta.yaml of the game pack: the glyphs, condensed lowercase and kerning pairs of the atlas font/proportional.png, written by packages/tooling/art/make_proportional_font.py (apps/docs/architecture/ui.md).",
+  "type": "object",
+  "required": ["cell_width", "cell_height", "columns", "glyphs"],
+  "additionalProperties": false,
+  "$defs": {
+    "glyph": {
+      "type": "object",
+      "required": ["character", "x", "y", "width"],
+      "additionalProperties": false,
+      "properties": {
+        "character": { "description": "The character the glyph draws, as UTF-8.", "type": "string", "minLength": 1 },
+        "x": { "description": "Left of the glyph's cell in the atlas, in pixels.", "type": "integer", "minimum": 0 },
+        "y": { "description": "Top of the glyph's cell in the atlas, in pixels.", "type": "integer", "minimum": 0 },
+        "width": { "description": "How far the glyph moves the pen, in pixels.", "type": "integer", "minimum": 0 }
+      }
+    }
+  },
+  "properties": {
+    "cell_width": { "description": "Width of an atlas cell in pixels.", "type": "integer", "minimum": 1 },
+    "cell_height": { "description": "Height of an atlas cell in pixels.", "type": "integer", "minimum": 1 },
+    "columns": { "description": "Cells per atlas row.", "type": "integer", "minimum": 1 },
+    "fixed_space": { "description": "Whether a space advances by its own glyph in the script's textboxes too.", "type": "boolean" },
+    "glyphs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/glyph" } },
+    "condensed": { "description": "Narrower glyphs for names too wide for their field.", "type": "array", "items": { "$ref": "#/$defs/glyph" } },
+    "kerning": {
+      "description": "Every glyph of right drawn right after one of left moves delta pixels; the first group that names a pair decides.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["left", "right", "delta"],
+        "additionalProperties": false,
+        "properties": {
+          "left": { "type": "string", "minLength": 1 },
+          "right": { "type": "string", "minLength": 1 },
+          "delta": { "type": "integer" }
+        }
+      }
+    }
+  }
+}

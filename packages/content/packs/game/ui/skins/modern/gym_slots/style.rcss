@@ -1,0 +1,40 @@
+/* The gym's roulette. Every look shows the original's reel drawings (the pictures in ui/gym_slots/document.rml);
+   only the frame around them is the look's own. The modern look: the pause menu's panel, each reel in a dark well
+   with a thin edge, a pale line through the middle row with a mark on each side, and the rate under the reels.
+   The looks that extend this one carry skin-original on #box and #outline (their skin.yaml) and keep their own
+   frame. */
+
+#box:not(.skin-original) .reel {
+	margin: -2dp 0 0 -2dp;
+	border: 2dp #3c4d63;
+	background-color: #0d141d;
+}
+
+#box:not(.skin-original) .shade.top {
+	decorator: vertical-gradient(#0d141d99 #0d141d00);
+	height: 95dp;
+	border-bottom: 2dp #ffd27acc;
+}
+
+#box:not(.skin-original) .shade.bottom {
+	decorator: vertical-gradient(#0d141d00 #0d141d99);
+	top: 108dp;
+}
+
+#box:not(.skin-original) .mark {
+	display: block;
+	background-color: #ffd27a;
+}
+
+#box:not(.skin-original) .payout {
+	line-height: 36dp;
+	font-size: 22dp;
+	color: #ffd27a;
+}
+
+/* The box growing open and shrinking away is the panel itself, not a grey line. */
+#outline:not(.skin-original) {
+	border: 2dp #3c4d63;
+	background-color: #1a2330f5;
+	border-radius: 6dp;
+}

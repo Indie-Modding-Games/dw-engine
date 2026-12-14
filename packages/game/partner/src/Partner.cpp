@@ -8,12 +8,27 @@ namespace dwe::game::partner {
 
 namespace {
 
+// A care-free partner's frame: none of the needs run, its lifetime does.
+void stepCareFree(PartnerCore& core, const FrameTime& time) {
+  PartnerHealth health{core};
+  core.clampBoundaries();
+  PartnerMood{core}.tickTimers();
+  health.tickUnhappyLifetime(time);
+  if (!health.inProtectedHour(time.hour)) {
+    core.state.life.protectedHour.reset();
+  }
+}
+
 // The care rules of a frame (partner_impl.c: tickConditions, tickPoopingMechanic), in the
 // original's order.
 void stepCare(PartnerCore& core, const FrameTime& time, const CareContext& context) {
   PartnerHealth health{core};
   health.tickDeath(time, context);
   if (!core.alive()) {
+    return;
+  }
+  if (core.careFree()) {
+    stepCareFree(core, time);
     return;
   }
   PartnerRest{core}.tick(time);

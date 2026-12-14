@@ -1,5 +1,6 @@
 #include "play/session/PlayHudMarks.hpp"
 
+#include <BagView.hpp>
 #include <BattleAdapter.hpp>
 #include <BattleCombatant.hpp>
 #include <CardsAdapter.hpp>
@@ -23,6 +24,7 @@
 #include <Ui.hpp>
 #include <UiMinimap.hpp>
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -38,6 +40,7 @@
 #include "Composition.hpp"
 #include "battle_ground.hpp"
 #include "boss_arrival_scene.hpp"
+#include "care/field/FarmBubble.hpp"
 #include "chart_requirements.hpp"
 #include "condition_point.hpp"
 #include "coop/trades/BulkTrades.hpp"
@@ -78,6 +81,10 @@ namespace {
 // The danger alert's mark hangs this far over the top of the wild one's species height.
 constexpr float DangerMarkLift = 30.0F;
 
+// The farm bubble hangs this high over the farmer's feet: his three forms on the farm maps stand
+// 230 to 270 tall.
+constexpr float FarmBubbleLift = 280.0F;
+
 // How often a free field's snapshot is taken again, in real seconds.
 constexpr double SnapshotSeconds = 5.0;
 
@@ -86,6 +93,31 @@ std::optional<std::uint16_t> storyMapScript(const PlayParts& parts) {
   session::StoryAdapter* story = parts.core.game.systems.world.story;
   const game::story::StoryRunner* runner = story != nullptr ? story->runner() : nullptr;
   return runner != nullptr ? runner->map().script() : std::nullopt;
+}
+
+// Where a mark `lift` units over the NPC of `slot` hangs in the window; nothing when it is not on
+// the map or off the camera.
+std::optional<screens::WindowFraction> npcMarkPoint(const FieldFeature& fieldScene,
+                                                    std::size_t slot, float lift) {
+  std::optional<glm::vec3> at = fieldScene.field().npcs().roster().positionAt(slot);
+  if (!at) {
+    return std::nullopt;
+  }
+  at->y += lift;
+  const std::optional<glm::vec2> fraction =
+      fieldScene.parts().view.camera.worldToWindowFraction(*at);
+  if (!fraction) {
+    return std::nullopt;
+  }
+  return screens::WindowFraction{.x = fraction->x, .y = fraction->y};
+}
+
+screens::ItemIconView meatIcon(const PlayParts& parts) {
+  const session::InventoryAdapter* inventory = parts.core.game.systems.raising.inventory;
+  const assets::ItemEntry* meat =
+      inventory != nullptr ? inventory->items().findByOriginalIndex(FarmMeatItem) : nullptr;
+  return meat != nullptr ? screens::itemIconOf(*meat).value_or(screens::ItemIconView{})
+                         : screens::ItemIconView{};
 }
 
 } // namespace
@@ -101,9 +133,15 @@ void publishEvolutionNotice(PlayParts& parts, double frameSeconds) {
   }
   parts.notices.lifeWarning.update(parts.rules.evolutionTimerInfo, parts.notices.lifeShort, day,
                                    parts.flags.fieldRunning, frameSeconds);
-  parts.notices.evolutionNotice->update(parts.story.evolutionScene.cancelPrompt(),
-                                        parts.flags.fieldRunning &&
-                                            parts.notices.lifeWarning.shown());
+  std::int32_t stage = 0;
+  if (const auto form = parts.story.evolutionScene.shownNewForm(); form) {
+    const assets::DigimonTable* table = parts.core.species.table();
+    const assets::DigimonRow* row = table != nullptr ? table->find(*form) : nullptr;
+    stage = row != nullptr ? row->level : 0;
+  }
+  parts.notices.evolutionNotice->update(
+      parts.story.evolutionScene.cancelPrompt(),
+      parts.flags.fieldRunning && parts.notices.lifeWarning.shown(), stage);
 }
 
 bool partnerLifeShort(const PlayParts& parts) {
@@ -152,19 +190,11 @@ void publishDangerMarks(PlayParts& parts, bool fieldRunning, const assets::Digim
         true, fieldScene.queries().map().npcs, wild,
         strengthOf(parts.core.game.session->care().partnerView()),
         [&](std::size_t slot, const assets::MapNpc& npc) -> std::optional<screens::WindowFraction> {
-          std::optional<glm::vec3> at = fieldScene.field().npcs().roster().positionAt(slot);
-          if (!at) {
-            return std::nullopt;
-          }
           const assets::DigimonRow* row =
               species != nullptr && npc.digimon ? species->find(*npc.digimon) : nullptr;
-          at->y += (row != nullptr ? static_cast<float>(row->height) : 0.0F) + DangerMarkLift;
-          const std::optional<glm::vec2> fraction =
-              fieldScene.parts().view.camera.worldToWindowFraction(*at);
-          if (!fraction) {
-            return std::nullopt;
-          }
-          return screens::WindowFraction{.x = fraction->x, .y = fraction->y};
+          return npcMarkPoint(fieldScene, slot,
+                              (row != nullptr ? static_cast<float>(row->height) : 0.0F) +
+                                  DangerMarkLift);
         });
   }
   if (parts.hud.publishedDanger == marks) {
@@ -172,6 +202,34 @@ void publishDangerMarks(PlayParts& parts, bool fieldRunning, const assets::Digim
   }
   screens::publish(parts.core.ui, settingsOf(marks), DangerRevisionSetting);
   parts.hud.publishedDanger = marks;
+}
+
+void publishFarmBubble(PlayParts& parts, bool fieldRunning) {
+  FarmBubble bubble;
+  session::StoryAdapter* story = parts.core.game.systems.world.story;
+  if (parts.core.scene != nullptr && story != nullptr && fieldRunning && !story->scriptRunning() &&
+      parts.core.game.session->playing() && parts.core.userSettings.qol.farmBubble.value_or(true) &&
+      isFarmMap(parts.core.scene->field().terrain().mapId())) {
+    const game::story::StoryState& state = story->state();
+    const FarmHarvest harvest{
+        .daysSinceMeat = state.variable(FarmDaysVariable).value_or(0),
+        .talkedBefore = std::ranges::any_of(FarmFirstTalkTriggers, [&](std::int32_t trigger) {
+          return state.trigger(trigger).value_or(false);
+        })};
+    bubble =
+        farmBubbleOf(true, harvest, npcMarkPoint(*parts.core.scene, FarmerSlot, FarmBubbleLift));
+    if (bubble.visible) {
+      const screens::ItemIconView icon = meatIcon(parts);
+      bubble.icon = icon.image;
+      bubble.iconRect = icon.rect;
+    }
+  }
+  screens::ScreenSettings settings = settingsOf(bubble);
+  if (parts.hud.publishedFarm == settings) {
+    return;
+  }
+  screens::publish(parts.core.ui, settings, FarmBubbleRevisionSetting);
+  parts.hud.publishedFarm = std::move(settings);
 }
 
 void refreshMinimap(PlayParts& parts) {

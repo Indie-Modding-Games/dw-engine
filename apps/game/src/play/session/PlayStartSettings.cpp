@@ -12,6 +12,7 @@
 #include <StoryScenes.hpp>
 #include <Ui.hpp>
 #include <WeatherSeed.hpp>
+#include <WorldWeather.hpp>
 
 #include <cstddef>
 #include <memory>
@@ -94,6 +95,8 @@ void applyStartSettings(PlayParts& parts) {
   parts.core.ui.setSetting(EvolutionActiveSetting, false);
   // Long names in the naming box, on unless turned off.
   parts.core.ui.setSetting(LongNamesSetting, core.userSettings.ui.longNames.value_or(true));
+  parts.core.ui.setSetting(OptionalPartnerNameSetting,
+                           core.userSettings.ui.optionalPartnerName.value_or(false));
   // The recruit bars (the shop job's and the stones game's), on unless turned off.
   parts.core.ui.setSetting(RecruitBarSetting, core.userSettings.hud.shopJobBar.value_or(true));
   // A space after the names the texts insert (story_text_rows.hpp), on unless turned off.
@@ -127,6 +130,13 @@ void startWorld(PlayParts& parts) {
         parts.core.game.systems.world.weather->seed());
   }
   parts.core.scene->parts().look.weather.forceWeather(core.options.weather);
+  if (parts.core.game.systems.world.climate != nullptr) {
+    parts.core.game.systems.world.climate->forceKind(core.options.weather);
+  }
+  if (!core.options.customWeather.empty()) {
+    FieldLook& look = parts.core.scene->parts().look;
+    forceCustomWeather(look.weather, look.weatherState, core.options.customWeather);
+  }
   const bool weather =
       core.userSettings.graphics.weather.value_or(core.userSettings.graphics.weatherDefault);
   parts.core.scene->parts().look.weather.setWeatherEnabled(weather);

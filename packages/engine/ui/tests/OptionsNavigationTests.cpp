@@ -71,7 +71,7 @@ TEST_CASE("down goes through a tab's rows, Reset, Back and the game's actions, a
     Screen screen{"pause_menu", "es"};
     screen.skin(skin);
     openOnOptions(screen);
-    for (const Tab& tab : Tabs) {
+    for (const Tab& tab : tabsIn(skin)) {
       CAPTURE(tab.id);
       showTab(screen, tab.id);
       for (std::size_t row = 1; row < tab.rows.size(); ++row) {
@@ -110,11 +110,11 @@ TEST_CASE("over the title the options page keeps its tabs and rows, without the 
     CHECK_FALSE(screen.ui->elementShown(Menu, "options-save"));
     CHECK_FALSE(screen.ui->elementShown(Menu, "options-to-title"));
     CHECK(screen.ui->elementShown(Menu, "options-quit"));
-    for (const Tab& tab : Tabs) {
+    for (const Tab& tab : tabsIn(skin)) {
       CAPTURE(tab.id);
       showTab(screen, tab.id);
       for (const std::string_view id : tab.rows) {
-        CHECK(screen.ui->elementShown(Menu, id));
+        CHECK_MESSAGE(screen.ui->elementShown(Menu, id), id);
       }
       focusRow(screen, tab.rows.back());
       expectFocusAfter(screen, input::keys::Down, "options-reset");

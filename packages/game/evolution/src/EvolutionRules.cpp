@@ -3,6 +3,7 @@
 #include <EvolutionMessages.hpp>
 #include <EvolutionRules.hpp>
 #include <EvolutionStrategies.hpp>
+#include <Specialties.hpp>
 #include <SpeciesExtra.hpp>
 #include <YamlReader.hpp>
 
@@ -64,6 +65,8 @@ constexpr std::string_view AtLeastKey = "at_least";
 
 constexpr std::string_view FixedKey = "fixed";
 constexpr std::string_view LevelStepKey = "level_step";
+constexpr std::string_view FullEvolutionKey = "full_evolution";
+constexpr std::string_view TamerLevelKey = "tamer_level";
 
 constexpr std::string_view GainDivisorKey = "gain_divisor";
 constexpr std::string_view ScaleDivisorKey = "scale_divisor";
@@ -108,27 +111,6 @@ constexpr std::array<SpecialFieldName, 10> SpecialFieldNames{{
     {.key = "discipline_before", .field = SpecialField::DisciplineBefore},
     {.key = "happiness_before", .field = SpecialField::HappinessBefore},
 }};
-
-std::vector<std::string> readIds(YamlReader& reader, const YamlNode& node, std::string_view what) {
-  std::vector<std::string> ids;
-  for (const YamlNode& item : reader.sequence(node, what)) {
-    ids.push_back(reader.text(item));
-  }
-  return ids;
-}
-
-std::map<std::string, std::string, std::less<>> readIdMap(YamlReader& reader, const YamlNode& node,
-                                                          std::string_view what) {
-  std::map<std::string, std::string, std::less<>> ids;
-  if (!node.isMapping()) {
-    reader.fail(node, messages::formatMessage(messages::NotMapping, what));
-    return ids;
-  }
-  for (const core::YamlEntry& entry : node.entries()) {
-    ids.insert_or_assign(entry.key, reader.text(entry.value));
-  }
-  return ids;
-}
 
 CheckHours readCheckHours(YamlReader& reader, const YamlNode& node) {
   if (!reader.expectKeys(node, messages::CheckHoursText,
@@ -259,11 +241,14 @@ SpecialRules readSpecials(YamlReader& reader, const YamlNode& node) {
 }
 
 ItemRules readItems(YamlReader& reader, const YamlNode& node) {
-  if (!reader.expectKeys(node, messages::ItemsText, {FixedKey, LevelStepKey})) {
+  if (!reader.expectKeys(node, messages::ItemsText, {FixedKey, LevelStepKey},
+                         {FullEvolutionKey, TamerLevelKey})) {
     return {};
   }
   return {.fixed = readIdMap(reader, reader.field(node, FixedKey), FixedKey),
-          .levelStep = readNumber(reader, node, LevelStepKey)};
+          .levelStep = readNumber(reader, node, LevelStepKey),
+          .fullEvolution = readFlag(reader, node, FullEvolutionKey),
+          .tamerLevel = readFlag(reader, node, TamerLevelKey)};
 }
 
 StatGainRules readStatGains(YamlReader& reader, const YamlNode& node) {
@@ -426,6 +411,16 @@ core::Result<EvolutionRules> readEvolutionRules(const ruleset::Ruleset& ruleset)
     // After the original's: its rules keep their order, and the last rule that matches wins.
     std::ranges::move(*wakeUp, std::back_inserter(rules->specials.wakeUp));
   }
+  auto specialties = ruleset::readSpecialtyRules(ruleset);
+  if (!specialties) {
+    return std::unexpected{specialties.error()};
+  }
+  // Each added specialty's block, after the original's, is its technique row.
+  const std::size_t base = rules->moves.specialtyBlocks.size();
+  for (std::size_t index = 0; index < specialties->added.size(); ++index) {
+    rules->moves.specialtyBlockIds.insert_or_assign(static_cast<std::int32_t>(base + index),
+                                                    specialties->added[index].techniques);
+  }
   return rules;
 }
 
@@ -437,8 +432,14 @@ core::Result<void> checkAllSpeciesSection(const ruleset::Section& section) {
 }
 
 std::optional<assets::EntryClass> MoveRules::specialtyBlock(std::int32_t specialty) const {
-  if (specialty < 0 || static_cast<std::size_t>(specialty) >= specialtyBlocks.size()) {
+  if (specialty < 0) {
     return std::nullopt;
+  }
+  if (static_cast<std::size_t>(specialty) >= specialtyBlocks.size()) {
+    const auto ids = specialtyBlockIds.find(specialty);
+    return ids != specialtyBlockIds.end() ? std::optional<assets::EntryClass>{assets::EntryClass{
+                                                .ranges = {}, .ids = ids->second}}
+                                          : std::nullopt;
   }
   const std::int32_t first = specialtyBlocks.at(static_cast<std::size_t>(specialty));
   assets::EntryClass block{.ranges = {{.from = first, .to = first + blockSize - 1}}};

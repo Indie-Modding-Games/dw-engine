@@ -1,0 +1,38 @@
+/* A cup match in the modern look: the fighters' names as the look's title in its ink, the stat labels as its labels,
+   the bars amber, the time up in amber and the damage box as the pause menu's slate panel (../pause_menu/style.rcss).
+
+   Every rule is scoped to #frame:not(.skin-original): the skins that extend this one mark it skin-original in their
+   skin.yaml (document_classes) and keep none of it. */
+
+#frame:not(.skin-original) #name {
+	font-family: "Noto Sans";
+	font-size: 48dp;
+	font-weight: bold;
+	color: #e9eef5;
+}
+
+#frame:not(.skin-original) .fighter,
+#frame:not(.skin-original) .label,
+#frame:not(.skin-original) #damage-label {
+	font-family: "Noto Sans";
+	font-weight: bold;
+	color: #e9eef5;
+}
+
+#frame:not(.skin-original) .label { font-size: 22dp; }
+#frame:not(.skin-original) .bar { border-radius: 3dp; background-color: #f2a93b; }
+#frame:not(.skin-original) .digit { font-weight: bold; color: #e9eef5; }
+
+#frame:not(.skin-original) #time-up {
+	font-size: 48dp;
+	font-weight: bold;
+	color: #f2a93b;
+}
+
+#frame:not(.skin-original) #damage-box {
+	border: 1dp #263243;
+	border-radius: 12dp;
+	background-color: #121922f2;
+}
+
+#frame:not(.skin-original) #damage-label { font-size: 22dp; }

@@ -1,11 +1,15 @@
-# The partner's menu: its status, techniques, bag and care (apps/game: partner/menu/PartnerMenu.cpp; packages/screens:
-# partner_status_view.hpp, bag_view.hpp).
+# The partner's menu: its status, techniques, bag, care and traits (apps/game: partner/menu/PartnerMenu.cpp;
+# packages/screens: partner_status_view.hpp, bag_view.hpp, PartnerTraitsView.hpp).
 screen: partner_menu
 entries:
   - kind: Setting
     name: "partner_menu.start_page"
     value: Text
     summary: "The page the menu opens on: items or status."
+  - kind: Setting
+    name: "partner_menu.filter"
+    value: Text
+    summary: "In the field, the kind of item the bag lists (food, hp, mp, medicine; the care menu's rows); empty for every item."
   - kind: Setting
     name: "partner_menu.context"
     value: Text
@@ -115,9 +119,45 @@ entries:
     value: Text
     summary: "The text key of its favorite food's name."
   - kind: Setting
+    name: "partner.weather.likes"
+    value: Text
+    summary: "The weather its species likes (clear, heavy_rain...); empty with weather_effects off."
+  - kind: Setting
+    name: "partner.weather.dislikes"
+    value: Text
+    summary: "The weather its species dislikes; empty with weather_effects off."
+  - kind: Setting
+    name: "partner.traits.on"
+    value: Boolean
+    summary: "Whether the ruleset has traits; the traits page shows only then."
+  - kind: Setting
+    name: "partner.trait.count"
+    value: Number
+    summary: "The traits in force: those of the forms of its current life while their level limit holds."
+  - kind: Setting
+    name: "partner.trait.<n>.id"
+    value: Text
+    summary: "The trait's id."
+  - kind: Setting
+    name: "partner.trait.<n>.name"
+    value: Text
+    summary: "The text key of the trait's name (trait_names.<id>, from a pack)."
+  - kind: Setting
+    name: "partner.trait.<n>.description"
+    value: Text
+    summary: "The text key of the trait's description (trait_descs.<id>, from a pack)."
+  - kind: Setting
+    name: "partner.trait.<n>.species"
+    value: Text
+    summary: "The text key of the name of the form it comes from."
+  - kind: Setting
     name: "partner.profile.type"
     value: Number
     summary: "Its type."
+  - kind: Setting
+    name: "partner.profile.level"
+    value: Number
+    summary: "Its species' stage: 1 Fresh, 2 In-Training, 3 Rookie, 4 Champion, 5 Ultimate, 6 Mega."
   - kind: Setting
     name: "partner.profile.active"
     value: Number
@@ -134,6 +174,18 @@ entries:
     name: "partner.technique.choice.<n>.<id>"
     value: Any
     summary: "A move of the grid: name, available, equipped, known, power, mp, range, effect, slot, special, boosted."
+  - kind: Setting
+    name: "partner.technique.pages"
+    value: Number
+    summary: "The grid's pages of 56 cells: 1 for the original's; each more holds the techniques packs add (cells 56 onwards)."
+  - kind: Setting
+    name: "partner.technique.row.<n>.special"
+    value: Number
+    summary: "The specialty of a row past the first page (rows 7 onwards); -1 for an empty row."
+  - kind: Setting
+    name: "partner.specialty.<n>.<id>"
+    value: Text
+    summary: "A specialty a pack's ruleset adds (7 onwards): name (a text key) and icon (an image path, or empty)."
   - kind: Setting
     name: "partner.technique.can_finish"
     value: Boolean
@@ -161,7 +213,7 @@ entries:
   - kind: Setting
     name: "bag.slot.<n>.<id>"
     value: Any
-    summary: "A slot: empty, name, description, description_species, count, dimmed, usable, discardable, item_color, icon, icon_rect, favorite."
+    summary: "A slot: empty, name, description, description_species, count, dimmed, usable, discardable, item_color, icon, icon_rect, favorite, care (the kinds of care it answers: food, hp, mp, medicine)."
   - kind: Setting
     name: "bag.result"
     value: Text
@@ -226,6 +278,10 @@ entries:
     name: "evolution_timer_info"
     value: Boolean
     summary: "The hours left to the evolution check and the short-life mark."
+  - kind: Option
+    name: "battle_bag_filter"
+    value: Boolean
+    summary: "In a battle, the bag lists only the items a battle can use."
   - kind: Option
     name: "favorite_food"
     value: Boolean

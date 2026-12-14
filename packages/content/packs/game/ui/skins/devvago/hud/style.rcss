@@ -34,7 +34,7 @@ body {
 	border-radius: 0;
 	border-width: 0;
 	background-color: transparent;
-	font-size: 33dp;
+	font-size: 30dp;
 }
 
 #field-clock {
@@ -130,9 +130,9 @@ body {
 	background-color: #000000;
 	decorator: original-box(3dp) border-box, image(box-tl scale-none left top) border-box, image(box-tr scale-none right top) border-box,
 		image(box-bl scale-none left bottom) border-box, image(box-br scale-none right bottom) border-box;
-	font-family: original-look;
-	font-size: 22dp;
-	line-height: 20dp;
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	line-height: 27dp;
 	text-align: center;
 	color: #ffffff;
 }
@@ -260,7 +260,7 @@ body #shop-job-rules:focus { border-color: #ffd51e; background-color: #153653; c
 	top: 4dp;
 	width: 40dp;
 	height: 40dp;
-	font-size: 0dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	color: transparent;
 }
 
@@ -353,8 +353,16 @@ body #shop-job-rules:focus { border-color: #ffd51e; background-color: #153653; c
 	display: none;
 }
 
+/* The meters' percent carries both classes: it shows over the raw number's rule, and the card fills with the
+   meter's share (D-40). */
+#field-status .field-meter .value.percent,
+#field-status .field-meter .bar .overall {
+	display: block;
+}
+
 #field-status:not(.shown) .field-gauge .value,
-#field-status:not(.shown) .field-meter .percent {
+#field-status:not(.shown) .field-meter .percent,
+#field-status:not(.shown) .field-meter .value.percent {
 	display: none;
 }
 
@@ -688,6 +696,48 @@ body #shop-job-rules:focus { border-color: #ffd51e; background-color: #153653; c
 	decorator: image(need-sick-1 scale-none center 31.25%);
 }
 
+/* The evolving bubble (bubble.c: CONDITION_ICON_EVOLVING), once as the partner starts to evolve (main/evl.c:
+   tickEvoSequenceLoading): the game gives #field-partner-bubble the class "evolving" and its frame (1 to 51), the
+   balloon grows and bursts as the need bubble's and the icon plays its four pictures by the frame count
+   (CONDITION_EVOLVING_FRAMES[frame % 19]: the first on 0 to 5, then 6 and 7, 8 and 9, and 10 to 18). The full
+   pictures sit by their pivot (8, 26) as the meal; the first, the bottom half only (pivot (8, 18), 8 high), 13 pixels
+   under the balloon's top, so their bottoms meet. */
+#field-partner-bubble .need-icon.evolving { display: block; }
+#field-partner-bubble.frame-1 .need-icon.evolving, #field-partner-bubble.frame-2 .need-icon.evolving,
+#field-partner-bubble.frame-3 .need-icon.evolving, #field-partner-bubble.frame-4 .need-icon.evolving,
+#field-partner-bubble.frame-5 .need-icon.evolving, #field-partner-bubble.frame-19 .need-icon.evolving,
+#field-partner-bubble.frame-20 .need-icon.evolving, #field-partner-bubble.frame-21 .need-icon.evolving,
+#field-partner-bubble.frame-22 .need-icon.evolving, #field-partner-bubble.frame-23 .need-icon.evolving,
+#field-partner-bubble.frame-24 .need-icon.evolving, #field-partner-bubble.frame-38 .need-icon.evolving,
+#field-partner-bubble.frame-39 .need-icon.evolving, #field-partner-bubble.frame-40 .need-icon.evolving,
+#field-partner-bubble.frame-41 .need-icon.evolving, #field-partner-bubble.frame-42 .need-icon.evolving,
+#field-partner-bubble.frame-43 .need-icon.evolving {
+	decorator: image(need-evolving scale-none center 54.1667%);
+}
+#field-partner-bubble.frame-6 .need-icon.evolving, #field-partner-bubble.frame-7 .need-icon.evolving,
+#field-partner-bubble.frame-25 .need-icon.evolving, #field-partner-bubble.frame-26 .need-icon.evolving,
+#field-partner-bubble.frame-44 .need-icon.evolving, #field-partner-bubble.frame-45 .need-icon.evolving {
+	decorator: image(need-evolving-1 scale-none center 31.25%);
+}
+#field-partner-bubble.frame-8 .need-icon.evolving, #field-partner-bubble.frame-9 .need-icon.evolving,
+#field-partner-bubble.frame-27 .need-icon.evolving, #field-partner-bubble.frame-28 .need-icon.evolving,
+#field-partner-bubble.frame-46 .need-icon.evolving, #field-partner-bubble.frame-47 .need-icon.evolving {
+	decorator: image(need-evolving-2 scale-none center 31.25%);
+}
+#field-partner-bubble.frame-10 .need-icon.evolving, #field-partner-bubble.frame-11 .need-icon.evolving,
+#field-partner-bubble.frame-12 .need-icon.evolving, #field-partner-bubble.frame-13 .need-icon.evolving,
+#field-partner-bubble.frame-14 .need-icon.evolving, #field-partner-bubble.frame-15 .need-icon.evolving,
+#field-partner-bubble.frame-16 .need-icon.evolving, #field-partner-bubble.frame-17 .need-icon.evolving,
+#field-partner-bubble.frame-18 .need-icon.evolving, #field-partner-bubble.frame-29 .need-icon.evolving,
+#field-partner-bubble.frame-30 .need-icon.evolving, #field-partner-bubble.frame-31 .need-icon.evolving,
+#field-partner-bubble.frame-32 .need-icon.evolving, #field-partner-bubble.frame-33 .need-icon.evolving,
+#field-partner-bubble.frame-34 .need-icon.evolving, #field-partner-bubble.frame-35 .need-icon.evolving,
+#field-partner-bubble.frame-36 .need-icon.evolving, #field-partner-bubble.frame-37 .need-icon.evolving,
+#field-partner-bubble.frame-48 .need-icon.evolving, #field-partner-bubble.frame-49 .need-icon.evolving,
+#field-partner-bubble.frame-50 .need-icon.evolving {
+	decorator: image(need-evolving-3 scale-none center 31.25%);
+}
+
 /* The burst, alone, and the gap until the next bubble. */
 #field-partner-bubble.frame-51 {
 	decorator: image(need-bubble-burst scale-none center bottom);
@@ -719,7 +769,7 @@ body #shop-job-rules:focus { border-color: #ffd51e; background-color: #153653; c
 	height: 36dp;
 	margin-top: -18dp;
 	line-height: 36dp;
-	font-size: 33dp;
+	font-size: 30dp;
 	color: #d0d0d0;
 }
 
@@ -747,11 +797,11 @@ body #shop-job-rules:focus { border-color: #ffd51e; background-color: #153653; c
 	border-radius: 0;
 	decorator: original-box(3dp) border-box, image(box-tl scale-none left top) border-box, image(box-tr scale-none right top) border-box,
 		image(box-bl scale-none left bottom) border-box, image(box-br scale-none right bottom) border-box;
-	font-family: original-look;
+	font-family: "Pixel Small";
 	font-weight: normal;
 	background-color: #000000c0;
-	font-size: 18dp;
-	line-height: 22dp;
+	font-size: 26dp;
+	line-height: 27dp;
 	color: #d0d0d0;
 	white-space: normal;
 }
@@ -770,10 +820,10 @@ body #shop-job-rules:focus { border-color: #ffd51e; background-color: #153653; c
 	border-radius: 13dp;
 	border: 1dp #90d9fa;
 	background-color: #000000;
-	font-family: original-look;
-	font-size: 18dp;
+	font-family: "Pixel Small";
+	font-size: 26dp;
 	font-weight: normal;
-	line-height: 26dp;
+	line-height: 27dp;
 	color: #fff371;
 }
 
@@ -809,10 +859,10 @@ body #shop-job-rules:focus { border-color: #ffd51e; background-color: #153653; c
 	border: 1dp #287c9d;
 	border-radius: 5dp;
 	decorator: vertical-gradient(#102b3d #071522);
-	font-family: original-look;
+	font-family: "Pixel Small";
 	font-weight: normal;
 	background-color: #071522;
-	font-size: 20dp;
+	font-size: 26dp;
 	line-height: 32dp;
 }
 
@@ -843,8 +893,8 @@ body #shop-job-rules:focus { border-color: #ffd51e; background-color: #153653; c
 	top: auto;
 	bottom: 27dp;
 	padding: 0 7dp;
-	font-size: 18dp;
-	line-height: 24dp;
+	font-family: "Pixel Small"; font-size: 26dp;
+	line-height: 27dp;
 	border: 3dp transparent;
 	background-color: #2d384080;
 }
@@ -856,8 +906,8 @@ body #shop-job-rules:focus { border-color: #ffd51e; background-color: #153653; c
 	height: 28dp;
 	padding: 0 7dp;
 	margin-right: 7dp;
-	font-size: 20dp;
-	line-height: 24dp;
+	font-family: "Pixel Small"; font-size: 26dp;
+	line-height: 27dp;
 }
 
 #menu-button:hover {
@@ -881,9 +931,9 @@ body #shop-job-rules:focus { border-color: #ffd51e; background-color: #153653; c
 	background-color: #000000c0;
 	decorator: original-box(3dp) border-box, image(box-tl scale-none left top) border-box, image(box-tr scale-none right top) border-box,
 		image(box-bl scale-none left bottom) border-box, image(box-br scale-none right bottom) border-box;
-	font-family: original-look;
-	font-size: 22dp;
-	line-height: 24dp;
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	line-height: 27dp;
 	color: #d0d0d0;
 }
 
@@ -905,16 +955,16 @@ body #shop-job-rules:focus { border-color: #ffd51e; background-color: #153653; c
 	border: 3dp transparent;
 	border-radius: 0;
 	background-color: transparent;
-	font-size: 22dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	font-weight: normal;
-	line-height: 24dp;
+	line-height: 27dp;
 	color: #d0d0d0;
 }
 
 #shop-job-rules .key {
 	margin: 0 6dp 0 0;
-	font-size: 22dp;
-	line-height: 18dp;
+	font-family: "Pixel Small"; font-size: 26dp;
+	line-height: 27dp;
 }
 
 #shop-job-rules:hover, #shop-job-rules:focus {
@@ -961,8 +1011,8 @@ body #shop-job-rules:focus { border-color: #ffd51e; background-color: #153653; c
 }
 
 .shop-job-mark-label {
-	font-size: 22dp;
-	line-height: 24dp;
+	font-family: "Pixel Small"; font-size: 26dp;
+	line-height: 27dp;
 	color: #b2b2b2;
 }
 
@@ -1006,3 +1056,101 @@ body #shop-job-rules:focus { border-color: #ffd51e; background-color: #153653; c
    live in the pause menu's header instead. The game keeps driving it behind the scenes, as the
    minimap's own clock still reads from the same state. */
 #field-clock { display: none; }
+
+/* The care menu's badge (ui/hud/structure.rcss) as the menu hint below it (#menu-button): the same box and the
+   smaller key cap, the text in the look's warm red. */
+#care-badge {
+	left: 30dp;
+	top: auto;
+	bottom: 66dp;
+	padding: 0 7dp;
+	border: 3dp transparent;
+	border-radius: 0;
+	background-color: #2d384080;
+	font-family: "Pixel Small"; font-size: 26dp;
+	line-height: 27dp;
+	color: #ff6b5a;
+}
+
+#care-badge .key {
+	min-width: 21dp;
+	height: 28dp;
+	padding: 0 7dp;
+	margin-right: 7dp;
+	font-family: "Pixel Small"; font-size: 26dp;
+	line-height: 27dp;
+}
+
+#care-badge:hover {
+	background-color: #2d3840c0;
+}
+
+/* A care alert's mark in the balloon (the option care_bubbles): Pixel Body, as the look's texts, in its warm red. */
+#field-partner-bubble .need-icon .alert-mark {
+	font-family: "Pixel Body";
+	font-weight: normal;
+	font-size: 30dp;
+	color: #e8483a;
+}
+
+/* The need balloon and the farm balloon as this look's panels: night blue inside a cyan rim, square like its boxes
+   and as wide as the stack when there are several needs; the balloon's own pictures stay for the burst. */
+#field-partner-bubble.shown {
+	decorator: none;
+}
+
+#field-partner-bubble.shown .balloon-half {
+	display: block;
+	top: 8dp;
+	width: 33dp;
+	height: 60dp;
+	box-sizing: border-box;
+	border: 3dp #72c7ff;
+	background-color: #0b1c2df2;
+	decorator: none;
+}
+
+#field-partner-bubble.shown #field-partner-bubble-left {
+	left: 15dp;
+	border-right-width: 0;
+}
+
+#field-partner-bubble.shown #field-partner-bubble-right {
+	right: 15dp;
+	border-left-width: 0;
+}
+
+#field-partner-bubble.stack-2 .balloon-half,
+#field-partner-bubble.stack-3 .balloon-half,
+#field-partner-bubble.stack-4 .balloon-half,
+#field-partner-bubble.stack-5 .balloon-half {
+	width: 50%;
+	decorator: none;
+}
+
+#field-partner-bubble.stack-2 #field-partner-bubble-left,
+#field-partner-bubble.stack-3 #field-partner-bubble-left,
+#field-partner-bubble.stack-4 #field-partner-bubble-left,
+#field-partner-bubble.stack-5 #field-partner-bubble-left {
+	left: 0;
+}
+
+#field-partner-bubble.stack-2 #field-partner-bubble-right,
+#field-partner-bubble.stack-3 #field-partner-bubble-right,
+#field-partner-bubble.stack-4 #field-partner-bubble-right,
+#field-partner-bubble.stack-5 #field-partner-bubble-right {
+	right: 0;
+}
+
+#field-farm-bubble .balloon {
+	border: 3dp #72c7ff;
+	border-radius: 0;
+	background-color: #0b1c2df2;
+}
+
+[data-fan] #fan-date { font-family: "Pixel Body"; font-weight: normal; font-size: 60dp; color: #ffe64a; font-effect: shadow(3dp 3dp #0a1929); }
+
+/* The stones game draws its own strip: the menu prompt and the cards leave the field while it shows (D-222). */
+#menu-button.under-minigame, #field-status.under-minigame #field-gauges, #field-status.under-minigame .field-meter {
+	display: none;
+}

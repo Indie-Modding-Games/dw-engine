@@ -1,0 +1,74 @@
+/* The care menu in the original look: the pause menu's box (../pause_menu/style.rcss) over the undimmed field, its
+   fill darker than the menu's half so the descriptions read over any ground, the heading in the headings' yellow over
+   a cyan line, the needs as plain rows with the original's 1-pixel selector, the explanation in the descriptions' grey
+   at 22dp (twice the font's cell), the urgent mark in the warning red of the original's lists and the prompts under a
+   cyan line, as the pause menu's. */
+
+body {
+	background-color: transparent;
+}
+
+#panel {
+	top: 120dp;
+	transform: translate(-50%, 0);
+	width: 690dp;
+	max-height: 540dp;
+	padding: 6dp 9dp 9dp 9dp;
+	border-radius: 0;
+	border: 3dp transparent;
+	background-color: #2d3840c0;
+	decorator: original-box(3dp) border-box, image(box-tl scale-none left top) border-box, image(box-tr scale-none right top) border-box,
+		image(box-bl scale-none left bottom) border-box, image(box-br scale-none right bottom) border-box;
+	font-size: 33dp;
+	color: #d0d0d0;
+}
+
+h1 {
+	font-size: 33dp;
+	font-weight: normal;
+	text-align: left;
+	color: #fff371;
+	margin: 0 0 6dp 0;
+	padding: 0 12dp 3dp 12dp;
+	border-bottom: 3dp #90d9fa;
+}
+
+#empty {
+	text-align: left;
+	margin: 6dp 12dp;
+	color: #b2b2b2;
+	font-size: 22dp;
+}
+
+.row {
+	box-sizing: border-box;
+	padding: 3dp 9dp;
+	margin: 0;
+	border: 3dp transparent;
+	border-radius: 0;
+	background-color: transparent;
+	line-height: 33dp;
+	color: #d0d0d0;
+}
+
+.row:focus, .row:hover {
+	border-color: #a0a000;
+	background-color: transparent;
+}
+
+.row .mark { font-size: 22dp; color: #e03028; }
+.row .help { font-size: 22dp; line-height: 24dp; color: #b2b2b2; }
+.row.urgent .need { color: #fff371; }
+.row.idle .help { color: #888888; }
+
+#prompts {
+	margin-top: 12dp;
+	padding-top: 6dp;
+	border-top: 3dp #90d9fa;
+	font-size: 22dp;
+	color: #b2b2b2;
+}
+
+/* The idle needs' explanations brighter over the grass, and the focused row's in the active grey (O-120, O-122). */
+.row.idle .help { color: #a0a0a0; }
+.row:focus .help, .row.idle:focus .help { color: #b2b2b2; }

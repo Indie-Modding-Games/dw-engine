@@ -66,6 +66,9 @@ void readGame(YamlReader& reader, const YamlNode& route, AutotestStart& start) {
   if (const YamlNode* names = route.find("names")) {
     readNames(reader, *names, start);
   }
+  if (const YamlNode* settings = route.find("settings")) {
+    start.settings = std::filesystem::path{reader.text(*settings)};
+  }
   if (const YamlNode* save = route.find("load_save")) {
     start.loadSave = std::filesystem::path{reader.text(*save)};
     if (start.mainMenu || start.newGameChain) {
@@ -121,10 +124,13 @@ core::Result<AutotestRoute> parseAutotestRoute(std::string_view yaml) {
   }
   YamlReader reader;
   AutotestRoute route;
-  reader.expectKeys(*document, "route", {"name", "device", "steps"},
-                    {"gamepad", "timeout", "main_menu", "boot_screen", "language_first",
-                     "skin_first", "new_game_rules", "new_game_randomizer", "new_game_scene",
-                     "walk_control", "new_game", "names", "load_save", "movies", "text_fit"});
+  if (!reader.expectKeys(*document, "route", {"name", "device", "steps"},
+                         {"gamepad", "timeout", "main_menu", "boot_screen", "language_first",
+                          "skin_first", "new_game_rules", "new_game_randomizer", "new_game_scene",
+                          "walk_control", "new_game", "names", "load_save", "settings", "movies",
+                          "text_fit"})) {
+    return reader.finish(std::move(route), "autotest route");
+  }
   route.name = reader.text(reader.field(*document, "name"));
   readDevice(reader, *document, route);
   readStart(reader, *document, route);

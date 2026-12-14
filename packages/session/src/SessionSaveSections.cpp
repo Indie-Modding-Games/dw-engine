@@ -8,6 +8,7 @@
 #include <charconv>
 #include <cstdint>
 #include <format>
+#include <span>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -40,6 +41,7 @@ constexpr std::string_view FledBattlesKey = "fled_battles";
 constexpr std::string_view TournamentsWonKey = "tournaments_won";
 constexpr std::string_view TournamentWinsKey = "tournament_wins";
 constexpr std::string_view TournamentsLostKey = "tournaments_lost";
+constexpr std::string_view LookKey = "look";
 constexpr std::string_view MapKey = "map";
 constexpr std::string_view PositionKey = "position";
 constexpr std::string_view YawKey = "yaw";
@@ -196,6 +198,13 @@ core::Result<YamlNode> TamerSave::write() const {
   node.set(std::string{TournamentsWonKey}, scalarOf(record.tournamentsWon));
   node.set(std::string{TournamentWinsKey}, scalarOf(record.tournamentWins));
   node.set(std::string{TournamentsLostKey}, scalarOf(record.tournamentsLost));
+  if (!state_->tamer.look.empty()) {
+    YamlNode look = YamlNode::mapping();
+    for (const auto& [slot, part] : state_->tamer.look) {
+      look.set(slot, YamlNode::scalar(part, YamlNode::ScalarStyle::Quoted));
+    }
+    node.set(std::string{LookKey}, std::move(look));
+  }
   return node;
 }
 
@@ -205,12 +214,22 @@ core::Result<void> TamerSave::read(const YamlNode& state) {
   // 0, one without the count at the first partner's 1.
   if (!reader.expectKeys(state, messages::TamerStateText, {LevelKey},
                          {RaisedKey, MeritKey, StartedBattlesKey, FledBattlesKey, TournamentsWonKey,
-                          TournamentWinsKey, TournamentsLostKey})) {
+                          TournamentWinsKey, TournamentsLostKey, LookKey})) {
     return std::unexpected{reader.error(messages::TamerStateText)};
   }
   const auto count = [&reader, &state](std::string_view key) {
     return reader.optionalInteger<std::int32_t>(state, key).value_or(0);
   };
+  TamerLook look;
+  if (const YamlNode* parts = state.find(LookKey); parts != nullptr) {
+    if (!parts->isMapping()) {
+      reader.fail(*parts, "the look is a mapping of slots to parts");
+    }
+    for (const core::YamlEntry& entry :
+         parts->isMapping() ? parts->entries() : std::span<const core::YamlEntry>{}) {
+      look[entry.key] = reader.text(entry.value);
+    }
+  }
   const TamerState tamer{.level = reader.integer<std::int32_t>(reader.field(state, LevelKey)),
                          .raised =
                              reader.optionalInteger<std::int32_t>(state, RaisedKey).value_or(1),
@@ -219,7 +238,8 @@ core::Result<void> TamerSave::read(const YamlNode& state) {
                                     .fledBattles = count(FledBattlesKey),
                                     .tournamentsWon = count(TournamentsWonKey),
                                     .tournamentWins = count(TournamentWinsKey),
-                                    .tournamentsLost = count(TournamentsLostKey)}};
+                                    .tournamentsLost = count(TournamentsLostKey)},
+                         .look = std::move(look)};
   auto done = reader.finish(tamer, messages::TamerStateText);
   if (!done) {
     return std::unexpected{done.error()};
@@ -429,7 +449,8 @@ core::Result<void> SessionSerializers::addTo(game::save::SaveSections& sections)
         SectionEntry{.name = FieldName, .serializer = &field, .migrations = {}},
         SectionEntry{.name = RandomName, .serializer = &random, .migrations = randomMigrations()},
         SectionEntry{.name = ModeName, .serializer = &mode, .migrations = {}},
-        SectionEntry{.name = RandomizerName, .serializer = &randomizer, .migrations = {}}}) {
+        SectionEntry{.name = RandomizerName, .serializer = &randomizer, .migrations = {}},
+        SectionEntry{.name = PacksSectionName, .serializer = &packs, .migrations = {}}}) {
     if (auto added = sections.add(std::string{name}, *serializer, migrations); !added) {
       return added;
     }

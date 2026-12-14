@@ -2,6 +2,7 @@
 #include <GameSession.hpp>
 #include <ItemCatalog.hpp>
 #include <Partner.hpp>
+#include <RulesetPatches.hpp>
 #include <SessionMessages.hpp>
 #include <VirtualFileSystem.hpp>
 
@@ -15,7 +16,16 @@ ItemCatalog::ItemCatalog(const assets::VirtualFileSystem* files,
                          std::optional<assets::ItemEffectTable> effects)
     : files_(files), items_(std::move(items)), effects_(std::move(effects)) {}
 
-core::Result<void> ItemCatalog::load() {
+core::Result<void> ItemCatalog::load(const ruleset::Ruleset& rules) {
+  const bool patches =
+      !rules.tablePatches("items").empty() || !rules.tablePatches("item_effects").empty();
+  const bool reread =
+      files_ != nullptr && (patches ? patchedBy_ != rules.id() : patchedBy_.has_value());
+  if (reread) {
+    items_.reset();
+    effects_.reset();
+    patchedBy_ = patches ? std::optional{rules.id()} : std::nullopt;
+  }
   if (items_ && effects_) {
     return {};
   }
@@ -23,14 +33,14 @@ core::Result<void> ItemCatalog::load() {
     return core::fail(std::string{messages::InventoryNeedsTables});
   }
   if (!items_) {
-    auto items = assets::loadItemTable(*files_);
+    auto items = ruleset::loadRulesetItemTable(*files_, rules);
     if (!items) {
       return std::unexpected{items.error()};
     }
     items_ = std::move(*items);
   }
   if (!effects_) {
-    auto effects = assets::loadItemEffectTable(*files_);
+    auto effects = ruleset::loadRulesetItemEffectTable(*files_, rules);
     if (!effects) {
       return std::unexpected{effects.error()};
     }

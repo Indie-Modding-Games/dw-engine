@@ -34,7 +34,7 @@
 #hint-change .pad-key, #hint-change.pad .arrow-key { display: none; }
 #hint-change.pad .pad-key { display: inline-block; }
 /* Sleep is greyed while the partner is not sleepy, as in the original. */
-#sleep.unavailable { opacity: 0.45; focus: none; tab-index: none; }
+#sleep.unavailable, #praise.unavailable, #scold.unavailable { opacity: 0.45; focus: none; tab-index: none; }
 #fish.unavailable { opacity: 0.45; focus: none; tab-index: none; }
 /* The date over the main page is the original look's; other skins keep the page title. */
 #title-date { display: none; }
@@ -67,6 +67,11 @@
 #player-city-view { display: none; }
 #panel.player-city #player-city-view { display: block; }
 .city-cell.hidden, #city-cursor.hidden, .city-icon.hidden { display: none; }
+/* The Perks tab (player level perks): shown while the panel has the class "player-perks"; its tab and the modern
+   look's entry only when the ruleset has perks. */
+#player-perks-view { display: none; }
+#panel.player-perks #player-perks-view { display: block; }
+#player-tabs .player-tab.hidden, #player-tools #player-perks.hidden { display: none; }
 
 /* The cursors' pictures fill the frame round them, which the logic places and a skin may draw on instead. */
 .cursor-frame .cursor-picture { display: block; width: 100%; height: 100%; }
@@ -193,3 +198,33 @@
 @media (max-height: 520dp) {
 	#scrim #panel.touch.on-options #option-list { max-height: 104dp; }
 }
+
+/* The partner's HP and MP in their own box under the main page's (vitals.lua, the menu_vitals option). */
+#vitals-box { display: none; }
+#panel.on-main #vitals-box {
+	display: block;
+	margin-top: 8dp;
+	padding: 8dp 12dp;
+	border: 1dp #243042;
+	border-radius: 6dp;
+	background-color: #0f1722e8;
+}
+#panel.on-main #vitals-box.hidden { display: none; }
+/* The current values as the original's HUD digits (#menu-vital-<i>-d-<place>): hidden unless a skin shows them. */
+.menu-vital-digits { display: none; }
+.menu-vital { display: flex; align-items: center; height: 30dp; }
+.menu-vital-label { flex: none; width: 44dp; font-size: 16dp; color: #9aa8ba; }
+.menu-vital-bar { flex: 1; height: 8dp; margin: 0 10dp; background-color: #243042; }
+.menu-vital-fill { height: 8dp; background-color: #6fd38a; }
+.menu-vital.mp .menu-vital-fill { background-color: #b58cff; }
+.menu-vital-value { flex: none; width: 110dp; text-align: right; font-size: 16dp; color: #e9eef5; }
+
+/* Without a resident under the cursor the name strip holds the prosperity, shown only where a skin styles it. */
+#city-footer.idle #city-name { visibility: hidden; }
+
+/* The date's digits read left to right in every language; in a right-to-left one the date flows inline, label then
+   number from the right. */
+#field-year-digits, #field-day-digits { -rmlui-direction: ltr; }
+[dir=rtl] #title-date.date-units #field-year-label, [dir=rtl] #title-date.date-units #field-day-label { margin-right: 0; margin-left: 6dp; }
+[dir=rtl] #title-date.date-units #field-year-digits { margin-left: 24dp; }
+[dir=rtl] #title-date.date-units, [dir=rtl] #panel.on-main #title-date.date-units { padding-left: 0; padding-right: 15dp; }

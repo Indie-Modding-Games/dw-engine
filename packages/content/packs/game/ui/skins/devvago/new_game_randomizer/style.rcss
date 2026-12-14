@@ -22,12 +22,21 @@
 }
 
 .code {
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	line-height: 30dp;
 	color: #ffd51e;
 }
 
+/* The description in the small letter inside its ruled box, short enough that the key bar stays on screen with
+   Off picked (D-31, D-32). */
 .about {
-	min-height: 72dp;
+	min-height: 54dp;
 	margin: 6dp 0 0 0;
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	line-height: 30dp;
+	color: #a8c7d9;
 }
 
 #panel #start {
@@ -36,11 +45,11 @@
 	height: 44dp;
 	margin: 6dp 1% 0 0;
 	box-sizing: border-box;
-	border: 1dp #ffd51e;
+	border: 1dp #397ca4;
 	border-radius: 0;
-	background-color: #ffd51e;
-	color: #081724;
-	font-size: 18dp;
+	background-color: #102a40;
+	color: #ffe64a;
+	font-family: "Pixel Small"; font-size: 26dp;
 	font-weight: bold;
 	line-height: 41dp;
 	text-align: center;
@@ -52,8 +61,9 @@
 	line-height: 41dp;
 }
 
+/* Start rests like Back with yellow letters and takes the yellow border only with the focus (D-33). */
 #panel #start:focus {
-	border: 2dp #72c7ff;
+	border: 3dp #ffd51e;
 	background-color: #153653;
 	color: #ffe64a;
 }

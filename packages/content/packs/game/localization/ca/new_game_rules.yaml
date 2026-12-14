@@ -1,0 +1,12 @@
+# The new game's rules (ui/new_game_rules): every species as a partner, the original's or with its hidden content,
+# and the Ultimate to Mega step.
+title: "Regles de la partida"
+all: "Totes les espècies com a company: {value}"
+all_on: "Les espècies que l'original no deixa criar també surten evolucionant."
+all_off: "Només les espècies de l'original."
+hidden: "Contingut ocult: {value}"
+hidden_off: "Les regles de l'original."
+hidden_on: "Panjyamon, Gigadramon, MetalEtemon i Myotismon també per evolució."
+mega: "Pas de Perfecte a Mega: {value}"
+mega_about: "Un Perfecte pot evolucionar a Mega: MetalEtemon i Machinedramon."
+start: "Començar"

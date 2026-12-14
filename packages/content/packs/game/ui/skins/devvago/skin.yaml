@@ -20,7 +20,7 @@ screens:
     styles: [pause_menu/style]
   # The DS panel's home takes this skin's menu icons.
   digibuddy:
-    styles: [pause_menu/style]
+    styles: [pause_menu/style, digibuddy/style]
   # The Start pause box (utils2.c: createPauseBox).
   pause_box:
     styles: [pause_box/style]
@@ -56,7 +56,7 @@ screens:
     styles: [pause_menu/style, sleep_menu/style]
   # The development menu (F2), too.
   dev_menu:
-    styles: [pause_menu/style]
+    styles: [pause_menu/style, dev_menu/style]
   # Online versus: the pause menu's panels, and the fight and the scoreboard with the original's sprites.
   versus:
     styles: [pause_menu/style, versus/style]
@@ -126,6 +126,9 @@ screens:
   # The story's text boxes: the original's box and its selection bar.
   story_textbox:
     styles: [story_textbox/style]
+  # The medals and cups a pack adds: the original's sheet (as the player pages) in this look's night-blue box and tabs.
+  collections:
+    styles: [ui/skins/original/collections/sheet, collections/style]
   # The help pages and the stones game's question: the story's dialogue box, like the original;
   # the recruiting bar (an engine improvement), in an original box.
   curling_hud:
@@ -167,6 +170,35 @@ screens:
     styles: [online_common/style, online_rooms/style]
   online_room:
     styles: [online_common/style, online_room/style]
+  # The care menu (key C): the pause menu's night-blue window.
+  care_menu:
+    styles: [care_menu/style]
+  # The DS panel's settings page: the DS panel's sheets.
+  ds_settings:
+    styles: [pause_menu/style]
+  # The carer's achievements: the collections screen's sheet, with the level strip over the list and the card.
+  care_achievements:
+    styles: [ui/skins/original/collections/sheet, collections/style, ui/skins/original/care_achievements/sheet, care_achievements/style]
+  # The poop cleanup's HUD: the menu hint's box and the status bars.
+  care_hud:
+    styles: [care_hud/style]
+  # The evolution notices: the look's boxes and bars.
+  evolution_notice:
+    styles: [evolution_notice/style]
+  # The notice without a graphics card: the look's box.
+  software_notice:
+    styles: [software_notice/style]
+  # The notice that the game's own UI came back: the look's box.
+  ui_notice:
+    styles: [ui_notice/style]
+  screenshot_notice:
+    styles: [screenshot_notice/style]
+  touch_layout_editor:
+    styles: [touch_layout_editor/style]
+  tamer_look:
+    styles: [pause_menu/style, new_game_rules/style, skin_picker/style, tamer_look/style]
+  stream_notice:
+    styles: [stream_notice/style]
 document_classes:
   # Style only: title-original and slots-original are read by their cover and slot list sheets.
   # skin-original marks the panel of the screens that share the modern look's sheets (pause_menu,
@@ -176,6 +208,26 @@ document_classes:
   save_slots:
     panel: [slots-original]
   pause_menu:
+    panel: [skin-original]
+  collections:
+    panel: [skin-original]
+  discard_menu:
+    frame: [skin-original]
+  battle:
+    fight: [skin-original]
+  card_shop:
+    frame: [skin-original]
+  item_keeper:
+    frame: [skin-original]
+  merit_shop:
+    frame: [skin-original]
+  bird_transport:
+    frame: [skin-original]
+  jukebox:
+    frame: [skin-original]
+  trade_menu:
+    frame: [skin-original]
+  care_achievements:
     panel: [skin-original]
   partner_menu:
     panel: [skin-original]
@@ -199,6 +251,7 @@ document_classes:
     panel: [skin-original]
   shop_menu:
     panel: [skin-original]
+    frame: [skin-original]
   naming_box:
     panel: [skin-original]
   fishing_bait:
@@ -207,6 +260,8 @@ document_classes:
     panel: [skin-original]
   gym_slots:
     panel: [skin-original]
+    box: [skin-original]
+    outline: [skin-original]
   egg_box:
     panel: [skin-original]
   # The online screens have their own sheets: skin-original keeps the modern look's ones (scoped
@@ -221,6 +276,38 @@ document_classes:
     scrim: [skin-original]
   online_room:
     scrim: [skin-original]
+  # The screens the modern look styles under #<root>:not(.skin-original): these keep their own sheets.
+  award_notice:
+    box: [skin-original]
+  field_item_notice:
+    box: [skin-original]
+  lives_box:
+    box: [skin-original]
+  curling_hud:
+    box: [skin-original]
+    recruit: [skin-original]
+  bug_report:
+    bug-report-toast: [skin-original]
+  fishing_hud:
+    gauge: [skin-original]
+  money_box:
+    bits-box: [skin-original]
+  pause_box:
+    box: [skin-original]
+    hint: [skin-original]
+  save_indicator:
+    indicator: [skin-original]
+  tournament_bracket:
+    shade: [skin-original]
+    frame: [skin-original]
+    card-frame: [skin-original]
+  tournament_match:
+    frame: [skin-original]
+  tournament_schedule:
+    frame: [skin-original]
+  world_map:
+    backdrop: [skin-original]
+    frame: [skin-original]
   hud:
     field-meter-0-bar: [pips]
     field-meter-1-bar: [pips]
@@ -324,19 +411,6 @@ sprite_sheets:
       card-icon-toilet: [78, 0, 20, 20]
       card-icon-happy: [56, 22, 20, 20]
       card-icon-whistle: [78, 22, 20, 20]
-  - name: gym-slot-symbols
-    image: map/trai00/texture4/001
-    palette: 3
-    original_size: [256, 256]
-    dp_per_pixel: 3
-    sprites:
-      slot-symbol-1: [0, 216, 32, 32]
-      slot-symbol-2: [32, 216, 32, 32]
-      slot-symbol-3: [64, 216, 32, 32]
-      slot-symbol-4: [96, 216, 32, 32]
-      slot-symbol-5: [128, 216, 32, 32]
-      slot-symbol-6: [160, 216, 32, 32]
-      slot-symbol-7: [192, 216, 32, 32]
   # The player's items in the Player page, the two rods and the other two (game_menu.c: renderPlayerInfoView,
   # triggers 45 to 48, palette 7).
   - name: player-items
@@ -1179,6 +1253,16 @@ sprite_sheets:
       need-tired-3: [240, 0, 16, 16]
       need-sick: [192, 16, 16, 16]
       need-sick-1: [192, 32, 16, 16]
+  - name: ow-evolving
+    image: texture/etcdat/feel_ef
+    palette: 2
+    original_size: [256, 64]
+    dp_per_pixel: 3
+    sprites:
+      need-evolving: [128, 56, 16, 8]
+      need-evolving-1: [144, 48, 16, 16]
+      need-evolving-2: [160, 48, 16, 16]
+      need-evolving-3: [176, 48, 16, 16]
   # The cover behind the main menu (main_menu.c: renderInitialMenu draws over TITLE2). It is indexed with its only
   # CLUT (main.c loads ETCNA\TITLE2.TIM with loadTIMFile, which uploads it with the image; clut_rect (0, 480)): palette 0
   # of its metadata, so it is drawn sharp like the rest of the disc's art. With the "rescaled" texture filter

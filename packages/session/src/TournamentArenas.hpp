@@ -52,12 +52,16 @@ public:
                  std::optional<game::tournament::BracketRules> rules);
   void clearBoard();
 
-  core::Result<TournamentArenaStage> arenaStage(std::string_view map) const;
+  // `model`, when given, picks the rules' arena with that model (a pack's cup's `arena`); an
+  // unknown or empty one leaves the map's.
+  core::Result<TournamentArenaStage> arenaStage(std::string_view map,
+                                                std::string_view model = {}) const;
   // The arena by its id in the rules (STD_ARENA_MODELS), as the versus picks it
   // (vs_scene.c: VS_loadArenaAssets(VS_BATTLE_SETUP.stage)); it fails past the last one.
   core::Result<TournamentArenaStage> arenaStageAt(std::size_t index) const;
   // The songs of a match fought on the arena of `map`, when the rules give them.
-  [[nodiscard]] std::optional<MatchMusic> matchMusicOf(std::string_view map) const;
+  [[nodiscard]] std::optional<MatchMusic> matchMusicOf(std::string_view map,
+                                                       std::string_view model = {}) const;
 
   // nullptr for an extraction or a ruleset without them.
   [[nodiscard]] const game::tournament::BracketLayout* bracketLayout() const {
@@ -70,6 +74,10 @@ public:
   [[nodiscard]] std::string cardImage(std::int32_t cup) const;
 
 private:
+  // The arena of a cup on `map`: the one its data/maps entry names, or the rules'.
+  [[nodiscard]] std::size_t arenaOf(std::string_view map) const;
+  [[nodiscard]] std::size_t arenaIndex(std::string_view map, std::string_view model) const;
+
   const assets::VirtualFileSystem* files_;
   std::optional<game::tournament::ArenaRules> arena_;
   std::optional<game::tournament::BracketLayout> bracketLayout_;

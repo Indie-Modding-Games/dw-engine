@@ -1,9 +1,13 @@
 diff --git a/Source/Core/ElementText.cpp b/Source/Core/ElementText.cpp
-index fe1dd2e..97393eb 100644
+index fe1dd2e..f3566f9 100644
 --- a/Source/Core/ElementText.cpp
 +++ b/Source/Core/ElementText.cpp
-@@ -22,6 +22,135 @@ static bool BuildToken(String& token, const char*& token_begin, const char* stri
- 	bool break_at_endline, Style::TextTransform text_transformation, bool decode_escape_characters);
+@@ -19,9 +19,205 @@
+ namespace Rml {
+ 
+ static bool BuildToken(String& token, const char*& token_begin, const char* string_end, bool first_token, bool collapse_white_space,
+-	bool break_at_endline, Style::TextTransform text_transformation, bool decode_escape_characters);
++	bool break_at_endline, Style::TextTransform text_transformation, bool decode_escape_characters, const String& language);
  static bool LastToken(const char* token_begin, const char* string_end, bool collapse_white_space, bool break_at_endline);
  
 +// Line breaking for Chinese and Japanese text, which has no spaces between words: a line may break
@@ -62,62 +66,127 @@ index fe1dd2e..97393eb 100644
 +{
 +	if (before == Character::Null || after == Character::Null)
 +		return false;
++	// A zero width space marks where a line of Thai (and other scripts without spaces) may break.
++	if (static_cast<char32_t>(before) == 0x200B)
++		return true;
 +	if (!IsCjkBreakable(before) && !IsCjkBreakable(after))
 +		return false;
 +	return !IsNoLineStart(after) && !IsNoLineEnd(before);
 +}
 +
 +// The capitals and small letters RmlUi's text-transform changes beyond a to z: Latin-1, Latin
-+// Extended-A, Greek and Cyrillic.
-+static char32_t ToUpperCodepoint(char32_t c)
++// Extended-A and B, Vietnamese, Greek and Cyrillic. Turkish and Azerbaijani pair i with İ and ı with
++// I; Greek capitals drop their accents, and an accented vowel's following ι or υ gets a diaeresis.
++static bool IsTurkic(const String& language)
 +{
-+	if ((c >= 0xE0 && c <= 0xFE && c != 0xF7) || (c >= 0x3B1 && c <= 0x3C9 && c != 0x3C2) || (c >= 0x430 && c <= 0x44F))
++	return language.compare(0, 2, "tr") == 0 || language.compare(0, 2, "az") == 0;
++}
++
++static bool IsPairedOddSmall(char32_t c)
++{
++	return (c >= 0x100 && c <= 0x12F) || (c >= 0x132 && c <= 0x137) || (c >= 0x14A && c <= 0x177) || (c >= 0x1A0 && c <= 0x1A5) ||
++		(c >= 0x1DE && c <= 0x1EF) || (c >= 0x1F8 && c <= 0x21F) || (c >= 0x222 && c <= 0x233) || (c >= 0x1E00 && c <= 0x1E95) ||
++		(c >= 0x1EA0 && c <= 0x1EFF) || (c >= 0x460 && c <= 0x481) || (c >= 0x48A && c <= 0x4BF) || (c >= 0x4D0 && c <= 0x52F);
++}
++
++static bool IsPairedEvenSmall(char32_t c)
++{
++	return (c >= 0x139 && c <= 0x148) || (c >= 0x179 && c <= 0x17E) || (c >= 0x4C1 && c <= 0x4CE) || (c >= 0x1AF && c <= 0x1B0) ||
++		(c >= 0x1B3 && c <= 0x1B6) || (c >= 0x1CD && c <= 0x1DC);
++}
++
++static char32_t GreekCapitalWithoutAccent(char32_t c)
++{
++	switch (c)
++	{
++	case 0x386: case 0x3AC: return 0x391;
++	case 0x388: case 0x3AD: return 0x395;
++	case 0x389: case 0x3AE: return 0x397;
++	case 0x38A: case 0x3AF: return 0x399;
++	case 0x38C: case 0x3CC: return 0x39F;
++	case 0x38E: case 0x3CD: return 0x3A5;
++	case 0x38F: case 0x3CE: return 0x3A9;
++	case 0x390: return 0x3AA;
++	case 0x3B0: return 0x3AB;
++	default: return 0;
++	}
++}
++
++static char32_t ToUpperCodepoint(char32_t c, bool turkic)
++{
++	if (c >= 'a' && c <= 'z')
++		return (turkic && c == 'i') ? 0x130 : c - 0x20;
++	if (c == 0x131)
++		return 'I';
++	if ((c >= 0xE0 && c <= 0xFE && c != 0xF7) || (c >= 0x3B1 && c <= 0x3CB && c != 0x3C2) || (c >= 0x430 && c <= 0x44F))
 +		return c - 0x20;
++	if (const char32_t greek = GreekCapitalWithoutAccent(c))
++		return greek;
 +	if (c == 0xFF)
 +		return 0x178;
++	if (c == 0x17F)
++		return 'S';
 +	if (c == 0x3C2)
 +		return 0x3A3;
 +	if (c >= 0x450 && c <= 0x45F)
 +		return c - 0x50;
-+	if ((c >= 0x100 && c <= 0x137) || (c >= 0x14A && c <= 0x177) || (c >= 0x460 && c <= 0x481) || (c >= 0x48A && c <= 0x4BF) ||
-+		(c >= 0x4D0 && c <= 0x52F))
++	if (IsPairedOddSmall(c))
 +		return (c % 2 == 1) ? c - 1 : c;
-+	if ((c >= 0x139 && c <= 0x148) || (c >= 0x179 && c <= 0x17E) || (c >= 0x4C1 && c <= 0x4CE))
++	if (IsPairedEvenSmall(c))
 +		return (c % 2 == 0) ? c - 1 : c;
 +	return c;
 +}
 +
-+static char32_t ToLowerCodepoint(char32_t c)
++static char32_t ToLowerCodepoint(char32_t c, bool turkic)
 +{
-+	if ((c >= 0xC0 && c <= 0xDE && c != 0xD7) || (c >= 0x391 && c <= 0x3A9 && c != 0x3A2) || (c >= 0x410 && c <= 0x42F))
++	if (c >= 'A' && c <= 'Z')
++		return (turkic && c == 'I') ? 0x131 : c + 0x20;
++	if (c == 0x130)
++		return 'i';
++	if ((c >= 0xC0 && c <= 0xDE && c != 0xD7) || (c >= 0x391 && c <= 0x3AB && c != 0x3A2) || (c >= 0x410 && c <= 0x42F))
 +		return c + 0x20;
 +	if (c == 0x178)
 +		return 0xFF;
++	if (c == 0x386)
++		return 0x3AC;
++	if (c >= 0x388 && c <= 0x38A)
++		return c + 0x25;
++	if (c == 0x38C)
++		return 0x3CC;
++	if (c == 0x38E || c == 0x38F)
++		return c + 0x3F;
 +	if (c >= 0x400 && c <= 0x40F)
 +		return c + 0x50;
-+	if ((c >= 0x100 && c <= 0x137) || (c >= 0x14A && c <= 0x177) || (c >= 0x460 && c <= 0x481) || (c >= 0x48A && c <= 0x4BF) ||
-+		(c >= 0x4D0 && c <= 0x52F))
++	if (IsPairedOddSmall(c))
 +		return (c % 2 == 0) ? c + 1 : c;
-+	if ((c >= 0x139 && c <= 0x148) || (c >= 0x179 && c <= 0x17E) || (c >= 0x4C1 && c <= 0x4CE))
++	if (IsPairedEvenSmall(c))
 +		return (c % 2 == 1) ? c + 1 : c;
 +	return c;
 +}
 +
-+static void TransformCase(String& token, Style::TextTransform text_transformation)
++static bool IsGreekTonosVowel(char32_t c)
 +{
-+	if (text_transformation != Style::TextTransform::Uppercase && text_transformation != Style::TextTransform::Lowercase)
-+		return;
-+	bool ascii = true;
-+	for (char c : token)
-+		ascii = ascii && static_cast<unsigned char>(c) < 0x80;
-+	if (ascii)
-+		return;
++	return c == 0x3AC || c == 0x3AD || c == 0x3AF || c == 0x3CC || c == 0x3CD || c == 0x386 || c == 0x388 || c == 0x38A || c == 0x38C ||
++		c == 0x38E;
++}
++
++static void TransformCase(String& token, Style::TextTransform text_transformation, const String& language)
++{
++	const bool upper = text_transformation == Style::TextTransform::Uppercase;
++	const bool turkic = IsTurkic(language);
 +	String result;
 +	result.reserve(token.size());
++	char32_t previous = 0;
 +	for (StringIteratorU8 it(token); it; ++it)
 +	{
 +		const char32_t c = static_cast<char32_t>(*it);
-+		const char32_t changed = text_transformation == Style::TextTransform::Uppercase ? ToUpperCodepoint(c) : ToLowerCodepoint(c);
++		char32_t changed = upper ? ToUpperCodepoint(c, turkic) : ToLowerCodepoint(c, turkic);
++		if (upper && IsGreekTonosVowel(previous) && (c == 0x3B9 || c == 0x3C5))
++			changed = (c == 0x3B9) ? 0x3AA : 0x3AB;
++		previous = c;
++		if (upper && (c == 0x301 || c == 0x342) && changed == c && result.size() >= 2 &&
++			static_cast<unsigned char>(result[result.size() - 2]) >= 0xCE && static_cast<unsigned char>(result[result.size() - 2]) <= 0xCF)
++			continue;
 +		result += StringUtilities::ToUTF8(static_cast<Character>(changed));
 +	}
 +	token = std::move(result);
@@ -127,18 +196,38 @@ index fe1dd2e..97393eb 100644
 +	bool collapse_white_space, bool break_at_endline, Style::TextTransform text_transformation, bool decode_escape_characters);
 +
 +static bool BuildToken(String& token, const char*& token_begin, const char* string_end, bool first_token, bool collapse_white_space,
-+	bool break_at_endline, Style::TextTransform text_transformation, bool decode_escape_characters)
++	bool break_at_endline, Style::TextTransform text_transformation, bool decode_escape_characters, const String& language)
 +{
++	const bool changes_case = text_transformation == Style::TextTransform::Uppercase || text_transformation == Style::TextTransform::Lowercase;
 +	const bool result = BuildTokenWithBreaks(token, token_begin, string_end, first_token, collapse_white_space, break_at_endline,
-+		text_transformation, decode_escape_characters);
-+	TransformCase(token, text_transformation);
++		changes_case ? Style::TextTransform::None : text_transformation, decode_escape_characters);
++	if (changes_case)
++		TransformCase(token, text_transformation, language);
 +	return result;
 +}
 +
  static int RoundDownToIntegerClamped(float value)
  {
  	constexpr int clamp = (1 << std::numeric_limits<float>::digits);
-@@ -568,8 +697,8 @@ void ElementText::GenerateDecoration(Mesh& mesh, const FontFaceHandle font_face_
+@@ -264,7 +460,7 @@ bool ElementText::GenerateLine(String& line, int& line_length, float& line_width
+ 
+ 		// Generate the next token and determine its pixel-length.
+ 		bool break_line = BuildToken(token, next_token_begin, string_end, line.empty() && trim_whitespace_prefix, collapse_white_space,
+-			break_at_endline, text_transform_property, decode_escape_characters);
++			break_at_endline, text_transform_property, decode_escape_characters, text_shaping_context.language);
+ 		int token_width = font_engine_interface->GetStringWidth(font_face_handle, token, text_shaping_context, previous_codepoint);
+ 
+ 		// If we're breaking to fit a line box, check if the token can fit on the line before we add it.
+@@ -302,7 +498,7 @@ bool ElementText::GenerateLine(String& line, int& line_length, float& line_width
+ 						token.clear();
+ 						next_token_begin = token_begin;
+ 						BuildToken(token, next_token_begin, partial_string_end, line.empty() && trim_whitespace_prefix, collapse_white_space,
+-							break_at_endline, text_transform_property, decode_escape_characters);
++							break_at_endline, text_transform_property, decode_escape_characters, text_shaping_context.language);
+ 						token_width = font_engine_interface->GetStringWidth(font_face_handle, token, text_shaping_context, previous_codepoint);
+ 
+ 						if (force_loop_break_at_end || token_width <= max_token_width)
+@@ -568,8 +764,8 @@ void ElementText::GenerateDecoration(Mesh& mesh, const FontFaceHandle font_face_
  	}
  }
  
@@ -149,7 +238,7 @@ index fe1dd2e..97393eb 100644
  {
  	RMLUI_ASSERT(token_begin != string_end);
  
-@@ -639,6 +768,20 @@ static bool BuildToken(String& token, const char*& token_begin, const char* stri
+@@ -639,6 +835,20 @@ static bool BuildToken(String& token, const char*& token_begin, const char* stri
  		// If we've transitioned from white-space characters to non-white-space characters, or vice-versa, then check
  		// if should terminate the token; if we're not collapsing white-space, then yes (as sections of white-space are
  		// non-breaking), otherwise only if we've transitioned from characters to white-space.

@@ -310,19 +310,20 @@ TEST_CASE("the game pack's Spanish texts cover every English key") {
   CHECK(catalog.text("language.name") == "Español");
 }
 
-TEST_CASE("each of the nine languages loads, names itself and shows English for a key it lacks") {
+TEST_CASE(
+    "each of the twenty-seven languages loads, names itself and shows English for a key it lacks") {
   const GamePack pack;
   const std::vector<std::string> languages = availableLanguages(*pack.files);
-  constexpr std::array<std::pair<std::string_view, std::string_view>, 9> Native{
-      {{"en", "English"},
-       {"es", "Español"},
-       {"pt", "Português (Brasil)"},
-       {"fr", "Français"},
-       {"de", "Deutsch"},
-       {"ru", "Русский"},
-       {"zh", "简体中文"},
-       {"ko", "한국어"},
-       {"ja", "日本語"}}};
+  constexpr std::array<std::pair<std::string_view, std::string_view>, 27> Native{
+      {{"en", "English"},       {"es", "Español"},    {"pt", "Português (Brasil)"},
+       {"fr", "Français"},      {"de", "Deutsch"},    {"ru", "Русский"},
+       {"zh", "简体中文"},      {"ko", "한국어"},     {"ja", "日本語"},
+       {"it", "Italiano"},      {"ca", "Català"},     {"id", "Bahasa Indonesia"},
+       {"zh_hant", "繁體中文"}, {"uk", "Українська"}, {"vi", "Tiếng Việt"},
+       {"pl", "Polski"},        {"nl", "Nederlands"}, {"tr", "Türkçe"},
+       {"ms", "Bahasa Melayu"}, {"fil", "Filipino"},  {"pt_pt", "Português (Portugal)"},
+       {"sv", "Svenska"},       {"da", "Dansk"},      {"nb", "Norsk bokmål"},
+       {"fi", "Suomi"},         {"el", "Ελληνικά"},   {"sr", "Srpski"}}};
   const Catalog english = loaded(*pack.files, "en");
   for (const auto& [code, name] : Native) {
     CAPTURE(code);

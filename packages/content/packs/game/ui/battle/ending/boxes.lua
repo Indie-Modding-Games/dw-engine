@@ -56,15 +56,25 @@ local function stats_of(result)
   return stats, gains, maxima, raised
 end
 
+-- fast_tallies: a fifth of the wait, five points a frame and the bits within 20 frames.
+local fast_delay_divisor = 5
+local fast_points = 5
+local fast_bits_frames = 20
+
 function battle_ending.start(state)
   local result = battle.result()
   local stats, gains, maxima, raised = stats_of(result)
+  local fast = options.get("fast_tallies") == true
+  local delay = raised and result.count_delay_frames or 0
   ending = {
+    fast = fast,
+    points = fast and fast_points or 1,
+    bit_step = fast and math.max(1, math.ceil(result.bits / fast_bits_frames)) or 1,
     result = result,
     frame_seconds = state.frame_seconds,
     seconds = 0,
     -- Without raises nothing counts.
-    delay = raised and result.count_delay_frames or 0,
+    delay = fast and math.floor(delay / fast_delay_divisor) or delay,
     wait_frames = result.wait_frames,
     stats = stats,
     gains = gains,
@@ -118,13 +128,15 @@ local function step_count()
   end
   local stat = counting()
   if stat ~= nil then
-    ending.stats[stat] = ending.stats[stat] + 1
-    ending.gains[stat] = ending.gains[stat] - 1
+    local points = math.min(ending.points, ending.gains[stat])
+    ending.stats[stat] = ending.stats[stat] + points
+    ending.gains[stat] = ending.gains[stat] - points
     battle.end_count()
   elseif ending.bits > 0 then
+    local bits = math.min(ending.bit_step, ending.bits)
     ending.balance_open = true
-    ending.bits = ending.bits - 1
-    ending.balance = ending.balance + 1
+    ending.bits = ending.bits - bits
+    ending.balance = ending.balance + bits
     battle.end_count()
     if ending.bits == 0 then
       battle.end_counted()
@@ -248,6 +260,14 @@ function battle_ending.draw(document)
   local waiting = ending.row <= #ending.rows and not ending.typing
   set_class(document, "end-more", "hidden", not waiting)
   lookup(document, "end-more"):set_prompt("confirm")
+  local skipping = ending.fast and (counting() ~= nil or ending.bits > 0)
+  set_class(document, "end-skip", "hidden", not skipping)
+  set_class(document, "end-boxes", "with-skip", skipping)
+  set_class(document, "end-skip", "after-text", #ending.rows > 0)
+  set_class(document, "end-skip", "after-balance", ending.balance_open)
+  lookup(document, "end-skip"):set_prompt_text(
+    t("common.skip_count", { skip = "{prompt:confirm}" })
+  )
   draw_rows(document)
 end
 

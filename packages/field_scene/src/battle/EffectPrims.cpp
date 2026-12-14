@@ -53,6 +53,11 @@ constexpr std::array<glm::vec2, 4> RibbonTexels = {glm::vec2{104.0F, 0.0F}, glm:
                                                    glm::vec2{104.0F, 31.0F},
                                                    glm::vec2{135.0F, 31.0F}};
 constexpr std::int32_t RibbonClutRow = 2;
+// A veil at least the original's screen is a whole-screen flash; a bright one (any channel at or
+// above this, 255 is 1) lights the screen up.
+constexpr std::int32_t ScreenWidth = 320;
+constexpr std::int32_t ScreenHeight = 240;
+constexpr std::int32_t BrightVeil = 160;
 // A primitive's colour bytes, 128 is 1.
 glm::vec3 colorOf(const EffectVector& color) {
   return glm::vec3{static_cast<float>(color.x), static_cast<float>(color.y),
@@ -245,10 +250,27 @@ void EffectPrims::addScreenEffect(std::vector<ScenePrim>& prims, const OrderedEf
   if (entry.line != nullptr) {
     prims.push_back(linePrim(*entry.line, centre, core_.renderer->whiteTexture()));
   } else if (!entry.quad->textured) {
-    prims.push_back(flatPrim(*entry.quad, centre, core_.renderer->whiteTexture()));
+    prims.push_back(
+        flatPrim(techniqueEffectsState_.reduceFlashes ? reducedFlash(*entry.quad) : *entry.quad,
+                 centre, core_.renderer->whiteTexture()));
   } else {
     addQuad(prims, *entry.effect, texturedQuad(*entry.quad, centre));
   }
+}
+
+game::battle::EffectScreenQuad reducedFlash(game::battle::EffectScreenQuad quad) {
+  const std::int32_t width = quad.corners.at(1).x - quad.corners.at(0).x;
+  const std::int32_t height = quad.corners.at(2).y - quad.corners.at(0).y;
+  if (quad.textured || width < ScreenWidth || height < ScreenHeight) {
+    return quad;
+  }
+  const std::int32_t brightest = std::max({quad.color.x, quad.color.y, quad.color.z});
+  if (quad.blend == EffectBlend::Add) {
+    quad.blend = EffectBlend::AddQuarter;
+  } else if (quad.blend == EffectBlend::Opaque && brightest >= BrightVeil) {
+    quad.blend = EffectBlend::AddQuarter;
+  }
+  return quad;
 }
 
 std::optional<PrimTexture>

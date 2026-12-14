@@ -131,3 +131,26 @@
 #chevron-8 { transform: translate(35dp, 9dp); }
 #chevron-9 { transform: translate(39dp, 9dp); }
 #chevron-10 { transform: translate(43dp, 9dp); background-color: #ffe58a; }
+
+/* A curling cup's table: half a window with brackets as the recruit bar, the small type, your row in green and the
+   cup's name and a won cup in gold. */
+#cup {
+	padding: 8dp 18dp;
+	border: 3dp transparent;
+	border-radius: 0;
+	background-color: transparent;
+	decorator: image(nb-brk-tl scale-none left top) border-box, image(nb-brk-br scale-none right bottom) border-box,
+		ninepatch(nb-half-outer, nb-half-inner, 1) border-box;
+	font-family: "Pixel Body";
+	font-size: 15dp;
+	line-height: 24dp;
+	color: #f2f0e1;
+}
+
+#cup.standings { font-size: 22dp; line-height: 34dp; }
+#cup-name, #cup-result.champion { color: #efc63c; }
+.cup-row.you { color: #5fd36a; }
+
+/* The strip in Pixel Small at its grid, two rows of 30dp (P-219), with room before the lower right bracket (P-220). */
+#recruit { top: 637dp; height: 74dp; padding: 4dp 30dp 4dp 18dp; font-family: "Pixel Small"; font-size: 26dp; line-height: 30dp; }
+.recruit-line { height: 30dp; }

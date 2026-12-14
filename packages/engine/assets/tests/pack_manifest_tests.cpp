@@ -64,6 +64,19 @@ TEST_CASE("a full manifest is read") {
   CHECK(manifest->dependencies[1].minVersion == Version{.major = 0, .minor = 3, .patch = 1});
 }
 
+TEST_CASE("a pack may name its credits and the file of its license") {
+  const auto manifest =
+      parsePackManifest("id: trip\nversion: 1.0.0\nlayer: mods\n"
+                        "credits: { en: Made by a team, es: Hecho por un equipo }\n"
+                        "license: notes/license.txt\n");
+  REQUIRE_MESSAGE(manifest.has_value(), manifest.error().message);
+  CHECK(manifest->credits.in("es") == "Hecho por un equipo");
+  CHECK(manifest->license == "notes/license.txt");
+  CHECK(errorOf("id: a\nversion: 1.0.0\nlayer: mods\nlicense: LICENSE\n").contains("license: "));
+  CHECK(errorOf("id: a\nversion: 1.0.0\nlayer: mods\nlicense: ../license.txt\n")
+            .contains("license: "));
+}
+
 TEST_CASE("a name and a description may come in several languages, English among them") {
   const auto manifest =
       parsePackManifest("id: game\n"

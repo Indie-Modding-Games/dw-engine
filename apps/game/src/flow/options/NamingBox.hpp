@@ -60,9 +60,9 @@ public:
   // Where the box's sounds play (playSound); none plays without it.
   void setSound(game::story::SoundPort* sound) { setup_.sound = sound; }
 
-  // The "Long names" option: names of up to LongNameLength letters, or the ruleset's length. It
-  // applies from the next open().
-  void setLongNames(bool on);
+  // The "Long names" option (names of up to LongNameLength letters, or the ruleset's length) and
+  // the "Optional partner name" one. They apply from the next open().
+  void choose(const NamingChoices& choices);
   [[nodiscard]] std::size_t length() const { return setup_.length; }
 
   // Opens the box with the name so far (initializeNamingBuffer copies the current name).

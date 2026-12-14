@@ -210,3 +210,61 @@ TEST_CASE("a registration whose save fails is undone") {
   machine.flow.choose(Yes);
   CHECK_FALSE(machine.registry.at(5).has_value());
 }
+
+TEST_CASE("the partner extras ask first: no goes on, yes closes the machine with the extra") {
+  Machine machine;
+  machine.flow.open({.hasSlot = true,
+                     .belowRookie = false,
+                     .canDevolve = true,
+                     .canRite = true,
+                     .playthrough = {.home = Slot1, .started = started()}});
+  REQUIRE(machine.flow.view() == SaveMachineView::Devolve);
+  machine.flow.cancel();
+  REQUIRE(machine.flow.view() == SaveMachineView::Rite);
+  machine.flow.choose(No);
+  CHECK(machine.flow.view() == SaveMachineView::Register);
+  CHECK_FALSE(machine.flow.takeExtra().has_value());
+
+  machine.flow.choose(No);
+  machine.flow.choose(No);
+  machine.flow.open({.hasSlot = true,
+                     .belowRookie = false,
+                     .canRite = true,
+                     .playthrough = {.home = Slot1, .started = started()}});
+  REQUIRE(machine.flow.view() == SaveMachineView::Rite);
+  machine.flow.choose(Yes);
+  CHECK_FALSE(machine.flow.active());
+  CHECK(machine.flow.takeExtra() == dwe::app::PartnerExtra::Rite);
+  CHECK(machine.writes == 0);
+}
+
+TEST_CASE("the extras' intro shows its lines one by one before the first question") {
+  Machine machine;
+  machine.flow.open({.hasSlot = true,
+                     .belowRookie = false,
+                     .canDevolve = false,
+                     .canRite = true,
+                     .intro = {"save.machine_extras_intro", "save.machine_extras_intro_rite"},
+                     .playthrough = {.home = Slot1, .started = started()}});
+  REQUIRE(machine.flow.view() == SaveMachineView::Intro);
+  REQUIRE(machine.flow.dialog().has_value());
+  CHECK(machine.flow.dialog()->text == "save.machine_extras_intro");
+  machine.flow.choose(Yes);
+  REQUIRE(machine.flow.dialog().has_value());
+  CHECK(machine.flow.dialog()->text == "save.machine_extras_intro_rite");
+  machine.flow.cancel();
+  CHECK(machine.flow.view() == SaveMachineView::Rite);
+  CHECK_FALSE(machine.flow.dialog().has_value());
+  machine.flow.choose(No);
+  CHECK(machine.flow.view() == SaveMachineView::Register);
+
+  machine.flow.choose(No);
+  machine.flow.choose(No);
+  machine.flow.open({.hasSlot = true,
+                     .belowRookie = false,
+                     .canDevolve = false,
+                     .canRite = false,
+                     .intro = {"save.machine_extras_intro"},
+                     .playthrough = {.home = Slot1, .started = started()}});
+  CHECK(machine.flow.view() == SaveMachineView::Register);
+}

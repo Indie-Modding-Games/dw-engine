@@ -30,7 +30,7 @@
 	border-radius: 0;
 	background-color: #0a2035;
 	color: #d8f1ff;
-	font-size: 20dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	line-height: 57dp;
 	text-align: left;
 	transition: background-color border-color color 0.12s cubic-out;
@@ -65,7 +65,7 @@
 	padding-top: 9dp;
 	border-top: 1dp #397ca4;
 	color: #a8c7d9;
-	font-size: 14dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	text-align: right;
 }
 

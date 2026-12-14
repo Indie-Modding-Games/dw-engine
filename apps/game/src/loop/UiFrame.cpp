@@ -3,17 +3,21 @@
 #include <utility>
 
 #include "core/console/ConsoleCommands.hpp"
+#include "core/settings/UserConfig.hpp"
 #include "core/skins/UiAddonSetting.hpp"
 #include "core/ui/UiShell.hpp"
 #include "flow/GameStarts.hpp"
 #include "flow/MovieFlow.hpp"
+#include "net/CoopLink.hpp"
 #include "platform/PlatformShell.hpp"
 #include "platform/TouchControls.hpp"
+#include "screenshot.hpp"
 
 namespace dwe::app {
 
 UiFrame::UiFrame(const Deps& deps, FrameState& state)
-    : deps_{deps}, state_{state}, bugReporter_{bugReportsFolder(deps.options), deps.logTail} {}
+    : deps_{deps}, state_{state}, bugReporter_{bugReportsFolder(deps.options), deps.logTail},
+      screenshots_{screenshotsFolder()}, streamEffects_{stream::streamFolder()} {}
 
 void UiFrame::update() {
   deps_.console.apply(deps_.ui, deps_.settings, deps_.flow);
@@ -21,8 +25,18 @@ void UiFrame::update() {
     deps_.starts.afterMovie();
   }
   report();
+  screenshot();
   ui::Ui& ui = deps_.ui.ui();
   bugReporter_.update(ui, state_.frameSeconds);
+  screenshots_.update(ui, state_.frameSeconds);
+  streamEffects_.update({.ui = ui,
+                         .scripts = deps_.scripts,
+                         .files = deps_.files,
+                         .enabled = deps_.config.settings.tweaks.streamEffects.value_or(false),
+                         .playing = deps_.flow.playing() != nullptr,
+                         .sharedWorld = deps_.coop.sharesWorld(),
+                         .held = state_.tickHeld,
+                         .seconds = state_.frameSeconds});
   deps_.ui.addons().update(state_.frameSeconds);
   // From the last frame's layout: the minimap hides under any window over it.
   minimapCover_.update(ui, state_.frameSeconds);
@@ -45,6 +59,13 @@ void UiFrame::report() {
   } else {
     core::logInfo("bug report: only during a game");
   }
+}
+
+void UiFrame::screenshot() {
+  if (!std::exchange(state_.screenshotAsked, false)) {
+    return;
+  }
+  screenshots_.take(deps_.shell.renderer(), localNow());
 }
 
 } // namespace dwe::app

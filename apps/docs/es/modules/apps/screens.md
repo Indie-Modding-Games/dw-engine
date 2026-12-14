@@ -110,6 +110,7 @@ la pone en el nodo 1 del compañero tal como se veía al aparecer. `BattleScreen
 | Ajuste | Valor | Qué es |
 |---|---|---|
 | `battle.damage.numbers` | texto | Los números dibujados en el último fotograma, siete valores cada uno: x e y del ancla en % de la ventana, desplazamiento de la primera cifra desde ella en píxeles del original (x, y), valor, color (0 normal, 11 verde de curación o subida, 12 veneno) e icono (0 ninguno, 1 HP, 2 MP, 3 ataque, 4 defensa, 5 velocidad) |
+| `battle.damage.advantages` | texto | Un valor por número de `battle.damage.numbers`, en su orden: 2 y 1 si la especialidad de la técnica del golpe tiene una ventaja grande o normal sobre la del defensor, -1 y -2 una desventaja, 0 ninguna (`game::battle::advantageOf`; las flechas de daño) |
 
 ### Barras de HP de los enemigos
 
@@ -175,6 +176,7 @@ actualizan son el contrato de datos de cualquier aspecto: están en [ui.md](../.
 | `partner.tiredness.{label,value,min,max}` | clave, números | Extra que el original no enseña: el cansancio (0–100, `PartnerState::tiredness`) como barra simple. La página lo dibuja con la opción `status_extras` ([extras de la ficha](#extras-de-la-ficha)) |
 | `partner.care_mistakes` | número | Extra que el original no enseña: los errores de cuidado con este compañero (`careMistakes`), con la misma opción |
 | `partner.favorite_food` | clave | Extra que el original no enseña: el nombre de la comida favorita de la especie (`screens::setFavoriteFood`); vacío si la favorita no es una comida (las recién nacidas tienen el objeto 0) y la ficha dice «Ninguna». La fila se ve con la Mejora `favorite_food` (ver «Comida favorita» en `game.md`) |
+| `partner.traits.on`, `partner.trait.<n>.{id,name,description,species}` | booleano, claves | La página de rasgos (`screens::partnerTraitsViewOf`, `PartnerTraitsView.hpp`): si el conjunto de reglas tiene [rasgos](../../architecture/rulesets.md#rasgos-traits) (la pestaña y la página solo se ven entonces) y cada rasgo que vale con las claves `trait_names.<id>`, `trait_descs.<id>` y el nombre de la forma de la que viene. `partner_menu/traits.lua` dibuja hasta seis; izquierda y derecha llegan a la página después de Técnicas en el aspecto original y después de Compañero en el compacto, una pestaña después de Cuidados en el moderno |
 | `partner.battles` | número | Extra: los combates de este compañero (`battles`, `PartnerView::record.battles`), que cuentan para la evolución |
 | `partner.lifetime_hours` | número | Extra: las horas de vida que le quedan (`remainingLifetime`, `PartnerView::lifetimeHoursLeft`); baja una cada hora de juego y con las horas dormidas |
 | `partner.evolution.{hours,check_hours}` | números | Extra: el contador de evolución (`evoTimer`, horas desde el último cambio de nivel) y desde cuántas horas mira la evolución su nivel (`Evolution::checkHoursFor`: `check_hours` del ruleset, o el paso Mega); -1 si su forma no evoluciona sola |
@@ -366,6 +368,19 @@ regla. Enseña quién vive ya en la ciudad y quién falta, con los puntos de pro
 - **Coste.** El juego publica las listas (`player.city.*`) una vez al abrir el menú de pausa (mientras está abierto
   nadie se une); la pestaña solo se redibuja cuando cambian, y un paso del cursor toca dos casillas y el pie.
 
+
+### Pestaña de ventajas (ventajas por nivel del jugador)
+
+Solo aparece cuando el conjunto de reglas tiene una sección `tamer_perks` ([conjuntos de
+reglas](../../architecture/rulesets.md)); sin ella la hoja del jugador queda como antes. Una cabecera con el nivel del
+jugador y luego los diez niveles, cada uno con las ventajas que da en frases hechas con el ajuste y su número
+(`pause_menu.perk.<ajuste>` con `{value}` y `{signed}`, en todos los idiomas; un ajuste que un paquete añada después
+sale como su clave) o «Sin ventaja». Los niveles alcanzados salen a todo color, el actual enmarcado y el resto
+atenuado. Las apariencias original, pixel y devvago añaden una pestaña tras Ciudad a la que llegan las flechas (o Q/E
+con las pestañas mínimas); la moderna añade una entrada «Ventajas» en la página del jugador que abre la vista, y Ctrl
+vuelve. El juego publica `player.perks.on` y las ventajas de cada nivel como pares `clave=valor`
+(`player.perks.level.<n>`, `packages/screens/src/PlayerPerksView.hpp`) una vez al abrir el menú de pausa.
+
 ## Guardián de objetos
 
 El guardián de objetos de la ciudad (room02, script 171, sección 0x51 → `call_routine(11)` →
@@ -380,7 +395,7 @@ que el jugador deja, hasta 99 de cada objeto, y lo escribe en la partida; la pan
 | `item_keeper.{speaker,line_key,choices_key,description_key}` | claves | El nombre del guardián, lo que dice (MAPHEAD 1237, líneas 0 y 2), el «Sí/No» (línea 1) y la descripción del objeto |
 | `item_keeper.{choice,side}` | números | La respuesta marcada (0 sí, 1 no) y la ventana en la que trabaja el jugador (0 lo guardado, 1 la bolsa) |
 | `item_keeper.{kept,bag}.{total,top,cursor}` | números | Las filas de cada lista, la primera que se ve y la del cursor entre las cinco visibles |
-| `item_keeper.{kept,bag}.<i>.{name,count,movable}` | clave, número, booleano | Las cinco filas que se ven; una fila que no puede pasar al otro lado se pinta en rojo (color 3) |
+| `item_keeper.{kept,bag}.<i>.{name,count,movable,icon,icon_rect}` | clave, número, booleano, números | Las cinco filas que se ven; una fila que no puede pasar al otro lado se pinta en rojo (color 3); el icono solo se dibuja con `shop_extras` |
 
 | Comportamiento | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
@@ -608,6 +623,8 @@ en los sobres abre solo el ya pagado).
 | Máximo de sobres | `money >= 500` por sobre | 1 + dinero / 500 | `bulk packs: the money limits the packs…` | Mejora del motor |
 | Resumen | Un cuadro por carta | Lista agrupada, nuevas en amarillo | `bulk packs: the summary groups…`; ruta `route-bulk-cards` | Mejora del motor |
 | Cantidad | — | `BulkAmount` | `bulk_amount_tests.cpp`; rutas `route-bulk-trade` y `route-bulk-cards` | Mejora del motor |
+| N canjes de méritos de una vez | Una carta u objeto por visita | `MeritShopScreen` pregunta la cantidad (`CardAmount`/`ItemAmount`) y repite `giveCard`/`takeItem` N veces, parando en el primero que falle | Mismo mérito y bolsa que N canjes sueltos | Mejora del motor (igual por unidad) |
+| Máximo del canje de méritos | — | Cartas: las copias que tiene; objetos: mérito / precio, como mucho 99 | — | Mejora del motor |
 | Trueque en el aspecto moderno | — | La lista y la caja a la izquierda del marco (`left: 30dp`), lejos del minimapa | Ruta `route-bulk-trade` (`expect_clear` a 1280x720, 1920x1080 y 1024x768) | Libre con el minimapa mediano en cualquier proporción y el grande en pantalla ancha |
 
 ## Intercambio por méritos
@@ -625,7 +642,8 @@ las y cuadran con `(y - 8) × 240 / 224` (224 líneas estiradas a 240), y con es
 
 | Ajuste | Valor | Qué es |
 |---|---|---|
-| `merit_shop.phase` | texto | `greeting`, `choice`, `card_list`, `card_worth`, `card_choice`, `item_list`, `item_choice` o `closed` |
+| `merit_shop.phase` | texto | `greeting`, `choice`, `card_list`, `card_worth`, `card_choice`, `item_list`, `item_choice`, `card_amount`, `item_amount` (cambios en lote) o `closed` |
+| `merit_shop.amount.{name,value,most}` | texto, números | La caja de cambios en lote: el nombre de la carta o del objeto, la cantidad elegida y el máximo |
 | `merit_shop.{list,speaker,player,line_key,shopvar,choice}` | texto, claves, número | `cards`, `items` o nada; quién habla (el tendero por su especie, o el jugador en las opciones); la frase (MAPHEAD 1236); lo que vale la carta para `{shopvar}`; la opción marcada |
 | `merit_shop.{points_shown,points_key,points}` | sí/no, clave, número | La caja de puntos («Points {merit}», línea 7 de 1220) |
 | `merit_shop.{total,top,cursor}` | números | Las filas de la lista, la primera que se ve y la del cursor |

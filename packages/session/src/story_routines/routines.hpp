@@ -34,6 +34,7 @@ core::Result<void> registerMeritShopRoutine(StoryScenesContext& scenes);
 core::Result<void> registerTradeShopRoutine(StoryScenesContext& scenes);
 core::Result<void> registerTournamentRoutine(StoryScenesContext& scenes);
 core::Result<void> registerShopRoutine(StoryScenesContext& scenes);
+core::Result<void> registerStallRoutine(StoryScenesContext& scenes);
 core::Result<void> registerJukeboxRoutine(StoryScenesContext& scenes);
 core::Result<void> registerItemKeeperRoutine(StoryScenesContext& scenes);
 core::Result<void> registerRemoveItemRoutines(StoryScenesContext& scenes);

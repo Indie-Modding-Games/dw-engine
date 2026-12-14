@@ -8,6 +8,7 @@ SettingsApply::SettingsApply(const Deps& deps, const GraphicsOptions& startGraph
     : scene_{{.config = deps.config, .ui = deps.ui, .flow = deps.flow}, deps.mouse, startGraphics},
       sound_{{.config = deps.config, .ui = deps.ui, .flow = deps.flow}, deps.sound},
       rules_{{.config = deps.config, .ui = deps.ui, .flow = deps.flow}},
+      rewards_{{.config = deps.config, .ui = deps.ui, .flow = deps.flow}},
       coop_{{.config = deps.config, .ui = deps.ui, .flow = deps.flow}, deps.lobby},
       uiToggles_{deps.ui, deps.config}, titleToggles_{deps.ui, deps.config} {}
 
@@ -15,6 +16,7 @@ void SettingsApply::publish(std::optional<bool> routeWalksWithMouse) {
   scene_.publish(routeWalksWithMouse);
   sound_.publish();
   rules_.publish();
+  rewards_.publish();
   coop_.publish();
 }
 
@@ -27,6 +29,9 @@ core::Result<void> SettingsApply::addRoutes(routing::CommandRouter& options,
     return added;
   }
   if (auto added = options.add(rules_); !added) {
+    return added;
+  }
+  if (auto added = options.add(rewards_); !added) {
     return added;
   }
   if (auto added = options.add(coop_); !added) {

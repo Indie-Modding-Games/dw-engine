@@ -2,6 +2,16 @@ Noto Sans (noto_sans_regular.ttf, noto_sans_bold.ttf)
 Copyright 2010, 2012-2020 Google Inc.; 2015-2020 Google LLC.
 Source: https://github.com/notofonts/latin-greek-cyrillic
 
+Noto Sans Thai 2.000 (noto_sans_thai_regular.ttf, noto_sans_thai_bold.ttf)
+Copyright 2016 Google Inc.
+Source: https://github.com/notofonts/thai
+
+Noto Sans Arabic 2.005 (noto_sans_arabic_regular.ttf, noto_sans_arabic_bold.ttf)
+Copyright 2015-2020 Google LLC.
+Source: https://github.com/notofonts/arabic
+
+The Thai and Arabic files are subsets of those fonts (packages/tooling/art/make_fonts.py).
+
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at: https://openfontlicense.org
 

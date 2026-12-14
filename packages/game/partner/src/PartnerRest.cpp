@@ -67,7 +67,7 @@ void PartnerRest::tick(const FrameTime& time) {
   if (wasSleepy) {
     const SleepyPenalty& penalty = PartnerSchedule{*core_}.sleepyPenalty();
     if (every(time, penalty.everyFrames)) {
-      core_->state.mood.happiness += penalty.happiness;
+      core_->state.mood.happiness += core_->happinessChange(penalty.happiness);
       core_->state.mood.discipline += penalty.discipline;
     }
     if (hourly(time, core_->clockRules) && time.hour != sleep.sleepyHour) {

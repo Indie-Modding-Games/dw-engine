@@ -1,6 +1,7 @@
 #include "player_city.hpp"
 
 #include <algorithm>
+#include <cstddef>
 #include <vector>
 
 namespace dwe::app {
@@ -19,7 +20,9 @@ CityTab cityTab(std::span<const game::story::CityResident> residents) {
   std::vector<game::story::CityResident> ordered{residents.begin(), residents.end()};
   std::ranges::stable_sort(ordered, {}, &game::story::CityResident::level);
   CityTab tab;
-  for (const game::story::CityResident& resident : ordered) {
+  for (std::size_t at = 0; at < ordered.size(); ++at) {
+    const game::story::CityResident& resident = ordered[at];
+    tab.ids += at == 0 ? resident.id : "," + resident.id;
     append(tab.species, resident.species);
     append(tab.levels, resident.level);
     append(tab.points, resident.points);
@@ -35,6 +38,7 @@ void publishCityTab(ui::UiFrame& ui, const CityTab& tab, std::optional<std::int3
   ui.setSetting("player.city.levels", tab.levels);
   ui.setSetting("player.city.points", tab.points);
   ui.setSetting("player.city.recruited", tab.recruited);
+  ui.setSetting("player.city.ids", tab.ids);
   ui.setSetting("player.city.residents", static_cast<double>(tab.residents));
   ui.setSetting("player.city.total", static_cast<double>(tab.total));
   ui.setSetting("player.city.prosperity", static_cast<double>(prosperity.value_or(0)));

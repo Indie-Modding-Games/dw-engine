@@ -13,7 +13,8 @@ class PartnerHunger {
 public:
   explicit PartnerHunger(PartnerCore& core) : core_(&core) {}
 
-  // Whether the partner refuses an offered item; a refusal readies a stronger scold.
+  // Whether the partner refuses an offered item; a refusal readies a stronger scold. A care-free
+  // partner refuses every food.
   [[nodiscard]] bool refuses(const ItemOffer& offer);
   // Eats a food it did not refuse (item.c: handleFood, then partnerHandleFoodFeed); a meal that
   // ends the hunger sets the next one from the clock's time.

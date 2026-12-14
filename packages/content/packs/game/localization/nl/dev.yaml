@@ -1,0 +1,9 @@
+# Texts of the development views.
+test_map: "Testkaart"
+# The banner shown while --dev-assets is on.
+assets_active: "Ontwikkelassets in gebruik (--dev-assets)"
+# The notice that a bug report was saved (F12).
+report_saved: "Bugrapport opgeslagen"
+
+technique: "Demotechniek"
+finisher: "Demo-finisher"

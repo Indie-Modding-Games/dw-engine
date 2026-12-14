@@ -17,6 +17,15 @@ body {
 	color: #e8edf3;
 }
 
+/* Text that a document marks with the original's look (.original-look, the bitmap font in the original skin): this
+   look writes it in its own Noto Sans and ink, so a dialogue, a shop or a battle command never mixes the two fonts.
+   Each screen's sheet gives it the scale's size. */
+.original-look,
+.original-look.original-dialogue {
+	font-family: "Noto Sans";
+	color: #e8edf3;
+}
+
 button {
 	padding: 9dp 18dp;
 	margin: 3dp 0;
@@ -54,3 +63,37 @@ button:active {
 	padding: 1dp 4dp;
 	border-radius: 10dp;
 }
+
+/* The weather icons, drawn by packages/tooling/art/make_weather_icons.py. */
+.weather-icon.clear { decorator: image(/ui/skins/modern/assets/weather/clear.png contain); }
+.weather-icon.cloudy { decorator: image(/ui/skins/modern/assets/weather/cloudy.png contain); }
+.weather-icon.light_rain { decorator: image(/ui/skins/modern/assets/weather/light_rain.png contain); }
+.weather-icon.heavy_rain { decorator: image(/ui/skins/modern/assets/weather/heavy_rain.png contain); }
+.weather-icon.light_snow { decorator: image(/ui/skins/modern/assets/weather/light_snow.png contain); }
+.weather-icon.heavy_snow { decorator: image(/ui/skins/modern/assets/weather/heavy_snow.png contain); }
+.weather-icon.fog { decorator: image(/ui/skins/modern/assets/weather/fog.png contain); }
+.weather-icon.storm { decorator: image(/ui/skins/modern/assets/weather/storm.png contain); }
+.weather-icon.wind { decorator: image(/ui/skins/modern/assets/weather/wind.png contain); }
+
+/* The stage colour table (apps/docs/modding/skins.md#stage-colours): one colour per stage, Fresh to Mega, that
+   every screen naming a species' stage reads by class: .stage-box (a chart box: fill and bevelled border),
+   .stage-text (a stage's name) or .stage-badge (a small tag), each with .stage-<stage>. Modern draws them as dark
+   tints with a clear edge, Mega in crimson. */
+.stage-box.stage-fresh { border-color: #e48aa8; border-right-color: #e48aa8; border-bottom-color: #e48aa8; background-color: #2d1a24; }
+.stage-box.stage-in_training { border-color: #b48ae0; border-right-color: #b48ae0; border-bottom-color: #b48ae0; background-color: #241a33; }
+.stage-box.stage-rookie { border-color: #5aa8f0; border-right-color: #5aa8f0; border-bottom-color: #5aa8f0; background-color: #13263a; }
+.stage-box.stage-champion { border-color: #5ac87e; border-right-color: #5ac87e; border-bottom-color: #5ac87e; background-color: #122e1e; }
+.stage-box.stage-ultimate { border-color: #f0a060; border-right-color: #f0a060; border-bottom-color: #f0a060; background-color: #33230f; }
+.stage-box.stage-mega { border-color: #f0505e; border-right-color: #f0505e; border-bottom-color: #f0505e; background-color: #3a1218; }
+.stage-text.stage-fresh { color: #f0a8c0; }
+.stage-text.stage-in_training { color: #c8a8f0; }
+.stage-text.stage-rookie { color: #86c0f5; }
+.stage-text.stage-champion { color: #86dca0; }
+.stage-text.stage-ultimate { color: #f5bc88; }
+.stage-text.stage-mega { color: #ff7e88; }
+.stage-badge.stage-fresh { border-color: #e48aa8; background-color: #2d1a24; color: #ffffff; }
+.stage-badge.stage-in_training { border-color: #b48ae0; background-color: #241a33; color: #ffffff; }
+.stage-badge.stage-rookie { border-color: #5aa8f0; background-color: #13263a; color: #ffffff; }
+.stage-badge.stage-champion { border-color: #5ac87e; background-color: #122e1e; color: #ffffff; }
+.stage-badge.stage-ultimate { border-color: #f0a060; background-color: #33230f; color: #ffffff; }
+.stage-badge.stage-mega { border-color: #f0505e; background-color: #3a1218; color: #ffffff; }

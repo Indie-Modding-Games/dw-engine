@@ -237,6 +237,8 @@ A package can bring maps that the original does not have. Its id is `<package>:<
   folder of the map named by the optional `assets_from` key in its data. `assets_from: twna01`, for example, takes
   the backgrounds and textures from `map/twna01/` without copying them; `dwx` never writes it.
 - **Name:** the text `map_names.<name>` of `text/<language>/<package>.yaml`; without it, the game shows the key.
+- **Story** (optional): `map/<package>/<name>/story.lua`, with its `on_enter` (the map head: music, NPCs) and its
+  sections, those of script `0x8000 + <map number>` ([Story](../modding/new-maps.md#story)).
 
 Exits that lead to such a map use only `target_map_id` with `target_map: -1`
 ([Destination of an exit](#destination-of-an-exit)). The story lock never closes a package's map or the
@@ -244,6 +246,25 @@ exits toward it. `dwx validate` (and `dwe-game --check-content`) gives as an err
 `data/maps` ("the game never enters"), an entry without data in any package and a map without a background. The map editor
 writes all of this at once ([New map](../modules/apps/mapper.md#new-map)); the step by step is in
 [Adding a new map](../modding/new-maps.md).
+
+### Entry flags
+
+Some things the original decides with lists of maps in its executable, which an added map is never in. Its entry in
+`data/maps.yaml` can say them with optional keys (`assets::MapEntry`); without them the map is like any other:
+
+| Key | Default | What it does | Original's list |
+|---|---|---|---|
+| `concave` | `false` | An NPC with a wall on the straight line from the player or from the partner does not join a battle ([battle](../modules/game/battle.md)) | `isScreenConcave` (`joining.concave_maps` of the ruleset) |
+| `mist` | `false` | The map is drawn with the mist, which trigger `0x94` clears, like the misty screens | `renderMist` screens |
+| `arena` | none | The tournament arena (from 0, in the order of `arena.arenas` of the ruleset) a cup on this map is fought in; one out of range is ignored | `second_arena_map` of the ruleset |
+
+```yaml
+- {id: "example_mod:swamp", filename: "", images_8bpp: 0, images_4bpp: 0, flags: 128, sound_id: 4,
+   fixed_time_of_day: false, has_npcs: true, doors: null, toilet: null, loading_name: 0, concave: true, mist: true}
+```
+
+A shop needs no key: the engine opens the shop wherever a story section asks for it (`shop_maps` of `data/shops` only
+lists the original's maps).
 
 ## Patches
 
@@ -265,6 +286,8 @@ npcs:                            # by position in the list, from 0
   - index: 0
     position: {x: 1200, y: 0, z: -800}
     waypoints: []
+npcs_add:                        # whole NPCs, after the data's
+  - {type_id: 1, script_id: 16, position: {x: 0, y: 0, z: 0}, ...}   # all the keys of `npcs`
 objects:
   sprites:   [{index: 0, clut: 3}]
   instances: [{index: 2, flag: 1}]
@@ -276,10 +299,13 @@ collision:
 
 - **Each change names an entry** that the data already has (an exit by its `exit`; a light, an NPC, a sprite or an
   instance by its position) and gives only the fields it replaces, with the same keys as the data. Each field is
-  replaced **whole**: a vector, the `waypoints` list or the `frames` of an instance. Entries are not added or removed:
-  an exit, an NPC or an index that the data does not have is an error. That is why a mod that adds or removes NPCs brings the
-  whole map `data` (the [mapper](../modules/apps/mapper.md#edit) saves it that way on its own); the new NPC appears
-  when a story section makes it appear with `story.spawn_npc`.
+  replaced **whole**: a vector, the `waypoints` list or the `frames` of an instance. An exit, an NPC or an index that
+  the data does not have is an error. The data always has its 10 exits, so a patch "adds" one by giving an unused
+  exit a destination and cells.
+- **`npcs_add`** puts whole NPC records (all the keys of the data's `npcs`) after the data's, once the `npcs` changes
+  are applied; the map holds at most 8 in all. Several patches add in stack order. A mod that removes NPCs still
+  brings the whole map `data` (the [mapper](../modules/apps/mapper.md#edit) saves it that way on its own). An added
+  NPC appears like the others: when a story section makes it appear with `story.spawn_npc`.
 - **Collision** is given whole in `collision.grid` (with the shape of the data's `collision`) or by rectangles in
   `collision.cells` (column and row of the first cell, `width` and `height` 1 by default, and the raw value: 0 free,
   bit `0x80` blocked, another a trigger). Rectangles are applied after the grid, in order. A patch's grid

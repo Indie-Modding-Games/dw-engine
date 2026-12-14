@@ -2,6 +2,8 @@
 
 #include <doctest/doctest.h>
 
+#include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -98,4 +100,26 @@ TEST_CASE("a broken map table is refused") {
     REQUIRE_FALSE(table.has_value());
     CHECK(table.error().message.find("6 items") != std::string::npos);
   }
+}
+
+TEST_CASE("a map entry may say it is concave, has mist or names a cup's arena") {
+  std::string text{FixtureTable};
+  text.replace(text.find("  loading_name: 2\n"), 18,
+               "  loading_name: 2\n  concave: true\n  mist: true\n  arena: 1\n");
+  const auto table = dwe::assets::parseMapTable(text);
+  REQUIRE_MESSAGE(table.has_value(), errorOf(table));
+  const dwe::assets::MapEntry* marked = table->find("twna01");
+  REQUIRE(marked != nullptr);
+  CHECK(marked->concave);
+  CHECK(marked->mist);
+  CHECK(marked->arena == std::optional<std::int32_t>{1});
+  const dwe::assets::MapEntry* plain = table->find("room08");
+  REQUIRE(plain != nullptr);
+  CHECK_FALSE(plain->concave);
+  CHECK_FALSE(plain->mist);
+  CHECK_FALSE(plain->arena.has_value());
+
+  std::string negative{FixtureTable};
+  negative.replace(negative.find("  loading_name: 2\n"), 18, "  loading_name: 2\n  arena: -1\n");
+  CHECK(errorOf(dwe::assets::parseMapTable(negative)).contains("arena counts from 0"));
 }

@@ -220,6 +220,13 @@ std::expected<std::unique_ptr<AppGame>, int> AppGame::create(AppCore& core) {
           DsPanelController{{.ui = core.ui.ui(), .input = game->input.input(), .flow = game->flow}},
       .devMenuLine = DevMenuLineController{{.scripts = game->input.scripts(), .flow = game->flow}},
       .addonReload = UiAddonReloadController{core.ui},
+      .touchLayout =
+          TouchLayoutController{
+              {.ui = core.ui.ui(), .hud = core.touch->hud, .config = core.config}},
+      .tamerLook = TamerLookController{{.ui = core.ui.ui(),
+                                        .files = core.shell.content().files(),
+                                        .flow = game->flow,
+                                        .newGameLook = game->newGame->look()}},
   });
   if (auto added = addAppRoutes(*game).and_then([&] { return addOptionRoutes(*game, core); });
       !added) {

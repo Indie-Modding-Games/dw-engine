@@ -53,3 +53,10 @@ body #footer { font-size: 22dp; color: #d0d0d0; }
 body .legend-here { background-color: #f8f800; }
 body .legend-exit { background-color: #f8f800; border-radius: 0; }
 body .legend-unknown { background-color: #a0a0a0; }
+
+/* The box whole on screen: 15dp from the top, 690dp high, the empty gap under the exits gone (O-68); the close key
+   22dp clear of the squeezed legend (O-69). The pixel look shares the frame's placement (P-62). */
+body #frame { top: 15dp; height: 690dp; }
+body #exits { height: 52dp; }
+body #footer { top: 648dp; }
+#close { padding-left: 22dp; }

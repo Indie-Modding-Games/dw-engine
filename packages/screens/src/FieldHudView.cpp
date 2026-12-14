@@ -1,3 +1,4 @@
+#include <CareMenuView.hpp>
 #include <FieldHudView.hpp>
 #include <NameKeys.hpp>
 
@@ -38,6 +39,9 @@ constexpr std::array<std::size_t, NeedCount> BubbleOrder{1, 3, 0, 2, 4, 5};
 
 constexpr std::array<Stat, PoolCount> PoolStats{Stat::Hp, Stat::Mp};
 
+constexpr std::array<std::string_view, AlertCount> AlertLabels{
+    "hud.alert.low_hp", "hud.alert.low_mp", "hud.alert.scold"};
+
 // hud.partner.area publishes the original's numbers, which the response's values are.
 static_assert(static_cast<int>(game::partner::AreaResponse::Neutral) == 0);
 static_assert(static_cast<int>(game::partner::AreaResponse::Liked) == 1);
@@ -49,6 +53,7 @@ constexpr std::string_view MeterList = FieldHudMeterList;
 constexpr std::string_view NeedList = FieldHudNeedList;
 constexpr std::string_view PoolList = FieldHudPoolList;
 constexpr std::string_view GaugeList = FieldHudGaugeList;
+constexpr std::string_view AlertList = FieldHudAlertList;
 
 constexpr std::string_view LabelField = "label";
 constexpr std::string_view TwoToneField = "two_tone";
@@ -80,10 +85,6 @@ constexpr double Percent = 100.0;
 // window, and the published value does not change on every sub-pixel step of the partner's walk.
 constexpr double PlaceSteps = 10.0;
 
-double percentOf(double fraction) {
-  return std::round(fraction * Percent * PlaceSteps) / PlaceSteps;
-}
-
 // Ranks the needs the partner has by their deadlines, the soonest first; a need with none after
 // every need with one; ties in the original bubble's order.
 std::array<std::int32_t, NeedCount> urgencyOf(const std::array<bool, NeedCount>& needs,
@@ -106,11 +107,15 @@ std::array<std::int32_t, NeedCount> urgencyOf(const std::array<bool, NeedCount>&
   return urgency;
 }
 
-bool onScreen(const WindowFraction& point) {
-  return point.x >= 0.0 && point.x <= 1.0 && point.y >= 0.0 && point.y <= 1.0;
+} // namespace
+
+double windowPercent(double fraction) {
+  return std::round(fraction * Percent * PlaceSteps) / PlaceSteps;
 }
 
-} // namespace
+bool onWindow(const WindowFraction& point) {
+  return point.x >= 0.0 && point.x <= 1.0 && point.y >= 0.0 && point.y <= 1.0;
+}
 
 FieldHudView fieldHudViewOf(const ruleset::GameTime& time, const session::PartnerView& partner,
                             bool shown) {
@@ -126,6 +131,7 @@ FieldHudView fieldHudViewOf(const ruleset::GameTime& time, const session::Partne
       .gauges = {meterOf(partner.meters.hungerGauge), meterOf(partner.meters.toiletGauge),
                  meterOf(partner.meters.tiredness)},
       .pools = {},
+      .alerts = {},
       .area = partner.area};
   for (std::size_t index = 0; index < NeedLabels.size(); ++index) {
     view.needs.at(index) = partner.conditions.has(NeedLabels.at(index).first);
@@ -133,18 +139,21 @@ FieldHudView fieldHudViewOf(const ruleset::GameTime& time, const session::Partne
   view.urgency = urgencyOf(view.needs, partner.needDeadlines);
   view.pools = {FieldPoolView{.current = partner.currentHp, .max = partner.stats[Stat::Hp]},
                 FieldPoolView{.current = partner.currentMp, .max = partner.stats[Stat::Mp]}};
+  view.alerts = {partner.alive && lowPool(partner.currentHp, partner.stats[Stat::Hp]),
+                 partner.alive && lowPool(partner.currentMp, partner.stats[Stat::Mp]),
+                 partner.alive && partner.scoldCounts};
   return view;
 }
 
 FieldPartnerView fieldPartnerViewOf(std::optional<WindowFraction> bubble, bool fieldRunning,
                                     std::int32_t evolvingFrame) {
   const bool evolving = evolvingFrame > 0;
-  if ((!fieldRunning && !evolving) || !bubble || !onScreen(*bubble)) {
+  if ((!fieldRunning && !evolving) || !bubble || !onWindow(*bubble)) {
     return {};
   }
   return {.visible = true,
-          .x = percentOf(bubble->x),
-          .y = percentOf(bubble->y),
+          .x = windowPercent(bubble->x),
+          .y = windowPercent(bubble->y),
           .evolvingFrame = evolving ? evolvingFrame : 0};
 }
 
@@ -211,6 +220,10 @@ ScreenSettings fieldHudLabelSettings() {
     settings.push_back({.name = listEntryName(GaugeList, index, NeedField),
                         .value = number(static_cast<std::int32_t>(need))});
   }
+  for (std::size_t index = 0; index < AlertLabels.size(); ++index) {
+    settings.push_back({.name = listEntryName(AlertList, index, LabelField),
+                        .value = std::string{AlertLabels.at(index)}});
+  }
   for (std::size_t index = 0; index < PoolStats.size(); ++index) {
     settings.push_back(
         {.name = listEntryName(PoolList, index, LabelField),
@@ -264,6 +277,10 @@ ScreenSettings settingsOf(const FieldHudView& view) {
         {.name = listEntryName(PoolList, index, ValueField), .value = number(pool.current)});
     settings.push_back(
         {.name = listEntryName(PoolList, index, MaxField), .value = number(pool.max)});
+  }
+  for (std::size_t index = 0; index < view.alerts.size(); ++index) {
+    settings.push_back(
+        {.name = listEntryName(AlertList, index, ActiveField), .value = view.alerts.at(index)});
   }
   return settings;
 }

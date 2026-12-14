@@ -24,6 +24,9 @@ A mod must not hand out data, images or texts from the original either; it bring
 | [Story API](story.md) | The event scripts, their patches per section and the capacity of triggers and variables |
 | [Edit a map](maps.md) and [add one](new-maps.md) | The mapper |
 | [Species](species.md) and [a new one, step by step](new-species.md) | Add a species as one folder the launcher installs from a zip |
+| [Expansions](expansions.md) | A big optional pack (maps, story, species) the player installs and turns on from the launcher |
+| [Medals, cups and cards](collections.md) | Add medals and cups with their award and entry rules, and give a card its own name and icon |
+| [Weather](weather-kinds.md) | Add custom weathers (ash, a digital storm...) and roof shelters as data |
 
 ## What to know first
 

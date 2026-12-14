@@ -2,42 +2,49 @@
 <head>
 	<title>Carer achievements</title>
 	<link type="text/rcss" href="../common/base.rcss"/>
+	<link type="text/rcss" href="../collections/structure.rcss"/>
 	<link type="text/rcss" href="structure.rcss"/>
+	<script src="../common/carer_level.lua"></script>
 	<script src="logic.lua"></script>
 </head>
 <body>
-	<div id="panel">
-		<h1 id="title" text-key="poop_care.screen.title"></h1>
-		<div id="summary"><span id="level-name"></span><span id="level-score"></span><div id="bar"><div id="bar-fill"></div></div><span id="level-next"></span></div>
-		<h2 text-key="poop_care.screen.player"></h2>
-		<div id="player" class="list">
-			<div class="row hidden" id="player-0"><span class="name" id="player-0-name"></span><span class="state" id="player-0-state"></span><span class="desc" id="player-0-desc"></span></div>
-			<div class="row hidden" id="player-1"><span class="name" id="player-1-name"></span><span class="state" id="player-1-state"></span><span class="desc" id="player-1-desc"></span></div>
-			<div class="row hidden" id="player-2"><span class="name" id="player-2-name"></span><span class="state" id="player-2-state"></span><span class="desc" id="player-2-desc"></span></div>
-			<div class="row hidden" id="player-3"><span class="name" id="player-3-name"></span><span class="state" id="player-3-state"></span><span class="desc" id="player-3-desc"></span></div>
-			<div class="row hidden" id="player-4"><span class="name" id="player-4-name"></span><span class="state" id="player-4-state"></span><span class="desc" id="player-4-desc"></span></div>
-			<div class="row hidden" id="player-5"><span class="name" id="player-5-name"></span><span class="state" id="player-5-state"></span><span class="desc" id="player-5-desc"></span></div>
-			<div class="row hidden" id="player-6"><span class="name" id="player-6-name"></span><span class="state" id="player-6-state"></span><span class="desc" id="player-6-desc"></span></div>
-			<div class="row hidden" id="player-7"><span class="name" id="player-7-name"></span><span class="state" id="player-7-state"></span><span class="desc" id="player-7-desc"></span></div>
+	<div id="scrim">
+		<div id="panel">
+			<h1 id="title"><button id="tab-player" class="collection-tab" onclick="show_section(document, 'player')" text-key="poop_care.screen.player"></button><button id="tab-partner" class="collection-tab" onclick="show_section(document, 'partner')" text-key="poop_care.screen.partner"></button><button id="tab-legacy" class="collection-tab" onclick="show_section(document, 'legacy')" text-key="poop_care.screen.tab_legacy"></button><span id="count"></span></h1>
+			<div id="sheet-title" text-key="poop_care.screen.title"></div>
+			<div id="rule-header" class="sheet-rule"><span class="first"></span><span class="light"></span><span class="last"></span></div>
+			<div id="summary"><span id="level-name"></span><span id="level-score"></span><div id="bar"><div id="bar-fill"></div></div><span id="level-next"></span></div>
+			<div id="rule-summary" class="sheet-rule"><span class="first"></span><span class="light"></span><span class="last"></span></div>
+			<div id="rule-vertical" class="sheet-rule"><span class="first"></span><span class="light"></span><span class="last"></span></div>
+			<div id="rule-footer" class="sheet-rule"><span class="first"></span><span class="light"></span><span class="last"></span></div>
+			<div id="ach-page" class="page">
+				<div id="ach-list">
+					<button id="ach-row-0" class="ach-row" onclick="pick_row(document, 0)"><img id="ach-ribbon-0" class="ach-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="ach-shadow-0" class="ach-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/><span id="ach-name-0" class="ach-name"></span><span id="ach-count-0" class="ach-count"></span><span id="ach-bar-0" class="ach-bar"><span id="ach-fill-0" class="ach-bar-fill"></span></span></button>
+					<button id="ach-row-1" class="ach-row" onclick="pick_row(document, 1)"><img id="ach-ribbon-1" class="ach-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="ach-shadow-1" class="ach-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/><span id="ach-name-1" class="ach-name"></span><span id="ach-count-1" class="ach-count"></span><span id="ach-bar-1" class="ach-bar"><span id="ach-fill-1" class="ach-bar-fill"></span></span></button>
+					<button id="ach-row-2" class="ach-row" onclick="pick_row(document, 2)"><img id="ach-ribbon-2" class="ach-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="ach-shadow-2" class="ach-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/><span id="ach-name-2" class="ach-name"></span><span id="ach-count-2" class="ach-count"></span><span id="ach-bar-2" class="ach-bar"><span id="ach-fill-2" class="ach-bar-fill"></span></span></button>
+					<button id="ach-row-3" class="ach-row" onclick="pick_row(document, 3)"><img id="ach-ribbon-3" class="ach-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="ach-shadow-3" class="ach-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/><span id="ach-name-3" class="ach-name"></span><span id="ach-count-3" class="ach-count"></span><span id="ach-bar-3" class="ach-bar"><span id="ach-fill-3" class="ach-bar-fill"></span></span></button>
+					<button id="ach-row-4" class="ach-row" onclick="pick_row(document, 4)"><img id="ach-ribbon-4" class="ach-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="ach-shadow-4" class="ach-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/><span id="ach-name-4" class="ach-name"></span><span id="ach-count-4" class="ach-count"></span><span id="ach-bar-4" class="ach-bar"><span id="ach-fill-4" class="ach-bar-fill"></span></span></button>
+					<button id="ach-row-5" class="ach-row" onclick="pick_row(document, 5)"><img id="ach-ribbon-5" class="ach-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="ach-shadow-5" class="ach-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/><span id="ach-name-5" class="ach-name"></span><span id="ach-count-5" class="ach-count"></span><span id="ach-bar-5" class="ach-bar"><span id="ach-fill-5" class="ach-bar-fill"></span></span></button>
+					<button id="ach-row-6" class="ach-row" onclick="pick_row(document, 6)"><img id="ach-ribbon-6" class="ach-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="ach-shadow-6" class="ach-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/><span id="ach-name-6" class="ach-name"></span><span id="ach-count-6" class="ach-count"></span><span id="ach-bar-6" class="ach-bar"><span id="ach-fill-6" class="ach-bar-fill"></span></span></button>
+					<button id="ach-row-7" class="ach-row" onclick="pick_row(document, 7)"><img id="ach-ribbon-7" class="ach-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="ach-shadow-7" class="ach-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/><span id="ach-name-7" class="ach-name"></span><span id="ach-count-7" class="ach-count"></span><span id="ach-bar-7" class="ach-bar"><span id="ach-fill-7" class="ach-bar-fill"></span></span></button>
+					<div id="ach-empty" class="hidden" text-key="poop_care.screen.none"></div>
+				</div>
+				<div id="ach-detail" class="detail">
+					<div class="detail-art"><img id="detail-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img id="detail-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/></div>
+					<div id="detail-name" class="detail-title"></div>
+					<div id="detail-state" class="detail-tag"></div>
+					<div id="detail-desc" class="detail-line"></div>
+					<div id="detail-count" class="detail-line"></div>
+					<div id="detail-bar" class="ach-bar"><div id="detail-fill" class="ach-bar-fill"></div></div>
+					<div id="detail-origin" class="detail-origin"></div>
+				</div>
+			</div>
+			<div id="prompts">
+				<span class="prompt" id="prompt-move"><span class="key" id="prompt-up"></span><span class="key" id="prompt-down"></span><span text-key="poop_care.screen.move"></span></span>
+				<span class="prompt"><span class="key" id="prompt-tab"></span><span id="prompt-tab-label"></span></span>
+				<span class="prompt"><span class="key" id="prompt-cancel"></span><span text-key="poop_care.screen.back"></span></span>
+			</div>
 		</div>
-		<h2 text-key="poop_care.screen.partner"></h2>
-		<div id="partner" class="list">
-			<div class="row hidden" id="partner-0"><span class="name" id="partner-0-name"></span><span class="state" id="partner-0-state"></span><span class="desc" id="partner-0-desc"></span></div>
-			<div class="row hidden" id="partner-1"><span class="name" id="partner-1-name"></span><span class="state" id="partner-1-state"></span><span class="desc" id="partner-1-desc"></span></div>
-		</div>
-		<h2 text-key="poop_care.screen.legacy"></h2>
-		<div id="legacy" class="list">
-			<div class="row locked" id="legacy-none"><span class="name" text-key="poop_care.screen.none"></span></div>
-			<div class="row hidden" id="legacy-0"><span class="name" id="legacy-0-name"></span><span class="state" id="legacy-0-state"></span></div>
-			<div class="row hidden" id="legacy-1"><span class="name" id="legacy-1-name"></span><span class="state" id="legacy-1-state"></span></div>
-			<div class="row hidden" id="legacy-2"><span class="name" id="legacy-2-name"></span><span class="state" id="legacy-2-state"></span></div>
-			<div class="row hidden" id="legacy-3"><span class="name" id="legacy-3-name"></span><span class="state" id="legacy-3-state"></span></div>
-			<div class="row hidden" id="legacy-4"><span class="name" id="legacy-4-name"></span><span class="state" id="legacy-4-state"></span></div>
-			<div class="row hidden" id="legacy-5"><span class="name" id="legacy-5-name"></span><span class="state" id="legacy-5-state"></span></div>
-			<div class="row hidden" id="legacy-6"><span class="name" id="legacy-6-name"></span><span class="state" id="legacy-6-state"></span></div>
-			<div class="row hidden" id="legacy-7"><span class="name" id="legacy-7-name"></span><span class="state" id="legacy-7-state"></span></div>
-		</div>
-		<div id="back"><span id="back-key"></span><span text-key="poop_care.screen.back"></span></div>
 	</div>
 </body>
 </rml>

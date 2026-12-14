@@ -2,6 +2,7 @@
 
 #include <Inventory.hpp>
 #include <ItemEffect.hpp>
+#include <ItemEffects.hpp>
 #include <ItemTable.hpp>
 #include <NameKeys.hpp>
 #include <ScreenSettings.hpp>
@@ -61,6 +62,9 @@ struct BagSlotView {
   // The partner's favourite food (RAISE_DATA.favoriteFood): the bag marks it with the
   // favorite_food option.
   bool favorite = false;
+  // The kinds of care the item answers (careKindsOf), for the bag's filters; empty without the
+  // effects.
+  std::string care;
 
   friend bool operator==(const BagSlotView&, const BagSlotView&) = default;
 };
@@ -72,12 +76,13 @@ struct BagView {
 };
 
 // `context` is where the bag is open: the field's menu or the battle; `favoriteFood` is the id of
-// the partner's favourite food, if it has one.
+// the partner's favourite food, if it has one; `effects` say what each item answers (care).
 [[nodiscard]] BagView
 bagViewOf(const game::inventory::Inventory& inventory, const assets::ItemTable& items,
           const NameKeys& names,
           game::inventory::UseContext context = game::inventory::UseContext::Field,
-          std::optional<std::string_view> favoriteFood = std::nullopt);
+          std::optional<std::string_view> favoriteFood = std::nullopt,
+          const game::inventory::ItemEffects* effects = nullptr);
 
 [[nodiscard]] ScreenSettings settingsOf(const BagView& view);
 

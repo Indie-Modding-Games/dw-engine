@@ -1,3 +1,5 @@
+#include <Traits.hpp>
+
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
@@ -61,7 +63,8 @@ bool tryCounter(BattleContext& context, FighterId id, FighterId attacker) {
 }
 
 // The damage strategy's damage of a hit, with the difficulty's partner share (an engine
-// improvement; 100 in the original's ruleset), kept within the formula's min and max.
+// improvement; 100 in the original's ruleset), the attacker's traits' rise and the field weather's,
+// kept within the formula's min and max.
 std::int32_t damageOf(BattleContext& context, const AttackInFlight& attack) {
   const DamageRules& rules = context.rules->damage;
   std::int32_t damage = context.strategies->damage->damage(context.view(), attack.attacker,
@@ -70,15 +73,21 @@ std::int32_t damageOf(BattleContext& context, const AttackInFlight& attack) {
   const std::int32_t percent = state.isPlayerSide(attack.attacker)   ? rules.partnerDealtPercent
                                : state.isPlayerSide(attack.defender) ? rules.partnerTakenPercent
                                                                      : Hundred;
-  if (percent != Hundred) {
-    damage = std::clamp(damage * percent / Hundred, rules.min, rules.max);
+  const std::int32_t rise = traitDamageRise(context, attack) + weatherDamageRise(context, attack);
+  if (percent != Hundred || rise != 0) {
+    damage =
+        std::clamp(ruleset::withPercent(damage * percent / Hundred, rise), rules.min, rules.max);
   }
   return damage;
 }
 
 void hit(BattleContext& context, const AttackInFlight& attack) {
   retargetAfterHit(context, attack.defender, attack.attacker);
-  landHit(context, attack, damageOf(context, attack));
+  const std::int32_t damage = criticalDamage(context, attack, damageOf(context, attack));
+  if (attack.firstHit) {
+    context.fighter(attack.attacker).firstHitSpent = true;
+  }
+  landHit(context, attack, traitDamageTaken(context, attack, damage));
 }
 
 void block(BattleContext& context, const AttackInFlight& attack) {
@@ -103,7 +112,8 @@ void block(BattleContext& context, const AttackInFlight& attack) {
     const std::int32_t span = rules.blockedMeleeMaxPercent - rules.blockedMeleeMinPercent + 1;
     damage = std::max(
         damage * (context.random->below(span) + rules.blockedMeleeMinPercent) / Hundred, 1);
-    addPendingDamage(context, fighter, damage);
+    damage = traitDamageTaken(context, attack, damage);
+    addPendingDamage(context, id, damage);
   }
   const FinisherRules& finisher = context.rules->finisher;
   addFinisherProgress(context, id,
@@ -139,7 +149,7 @@ void handleOriginalAttack(BattleContext& context, const AttackInFlight& attack) 
     return;
   }
   const BattleMove& move = context.moves->at(attack.move);
-  if (move.buff) {
+  if (supports(move)) {
     applyBuff(context, id, attack.move);
     return;
   }

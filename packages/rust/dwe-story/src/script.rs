@@ -1,7 +1,7 @@
 //! A script as the game runs it: its module (`story/<nnn>`, the file that wins) and the story
 //! patches of the stack, applied like `StoryLuaHost` does (packages/session/src/SessionStoryLua.cpp:
 //! patches from the bottom of the stack up and by id within a pack; the last one that gives a
-//! section wins it; `original` is always the module's section).
+//! section wins it; `original` is the module's section, or the top patch's rewrite of it).
 
 use std::path::PathBuf;
 
@@ -172,6 +172,8 @@ pub enum SectionOrigin {
     Module,
     /// The patch at this position of [`LoadedScript::patches`].
     Patch(usize),
+    /// The rewrite of the patch at this position, which stands in for the module's section.
+    Rewrite(usize),
 }
 
 /// A script with its module and its patches.
@@ -215,6 +217,13 @@ impl LoadedScript {
         {
             return Some(SectionOrigin::Patch(index));
         }
+        if let Some(index) = self
+            .patches
+            .iter()
+            .rposition(|(_, patch)| patch.rewrite_block(section).is_some())
+        {
+            return Some(SectionOrigin::Rewrite(index));
+        }
         self.module
             .as_ref()
             .and_then(|(_, module)| module.section(section))
@@ -224,20 +233,27 @@ impl LoadedScript {
     pub fn file(&self, origin: SectionOrigin) -> Option<&(StoryFileSource, StoryFile)> {
         match origin {
             SectionOrigin::Module => self.module.as_ref(),
-            SectionOrigin::Patch(index) => self.patches.get(index),
+            SectionOrigin::Patch(index) | SectionOrigin::Rewrite(index) => self.patches.get(index),
         }
     }
 
     /// The file that runs a section and the section's code.
     pub fn section(&self, section: u16) -> Option<(&StoryFileSource, &StoryFile, &Block)> {
-        let (source, file) = self.file(self.origin(section)?)?;
-        Some((source, file, file.section_block(section)?))
+        let origin = self.origin(section)?;
+        let (source, file) = self.file(origin)?;
+        let block = match origin {
+            SectionOrigin::Rewrite(_) => file.rewrite_block(section)?,
+            _ => file.section_block(section)?,
+        };
+        Some((source, file, block))
     }
 
     /// The patch that runs a section, as the game's log names it.
     pub fn patched_by(&self, section: u16) -> Option<String> {
         match self.origin(section)? {
-            SectionOrigin::Patch(index) => Some(self.patches[index].0.name()),
+            SectionOrigin::Patch(index) | SectionOrigin::Rewrite(index) => {
+                Some(self.patches[index].0.name())
+            }
             SectionOrigin::Module => None,
         }
     }
@@ -250,7 +266,7 @@ impl LoadedScript {
             .flat_map(|(_, module)| module.sections.iter().map(|s| s.id))
             .collect();
         for (_, patch) in &self.patches {
-            for section in &patch.sections {
+            for section in patch.sections.iter().chain(&patch.rewrites) {
                 if !ids.contains(&section.id) {
                     ids.push(section.id);
                 }

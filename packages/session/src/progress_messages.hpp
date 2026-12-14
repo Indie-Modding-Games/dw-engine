@@ -19,5 +19,9 @@ inline constexpr std::string_view ConditionsText = "the medal conditions";
 inline constexpr std::string_view ConditionText = "the medal condition {}";
 inline constexpr std::string_view SoundText = "award_sound";
 inline constexpr std::string_view MedalCheckFailed = "medals: the check failed: {}";
+inline constexpr std::string_view MedalTableUnread = "medals: data/medals is not read: {}";
+inline constexpr std::string_view MedalAwardUnread = "medals: medal {} has a broken award list: {}";
+inline constexpr std::string_view MedalAwarded = "medals: medal {} given";
+inline constexpr std::string_view MedalTierReached = "medals: medal {} reached tier {}";
 
 } // namespace dwe::session::progress_messages

@@ -5,8 +5,8 @@
 local function refresh(document)
   document:get("title"):set_text(t("ui_notice.addon_failed"))
   local problem = ui.setting("ui_addon.problem") or ""
-  local reason = problem ~= "" and (problem .. " " .. t("common.details_logged")) or ""
-  document:get("reason"):set_text(reason)
+  document:get("reason"):set_text(problem)
+  document:get("details"):set_text(problem ~= "" and t("common.details_logged") or "")
 end
 
 function on_show(document)

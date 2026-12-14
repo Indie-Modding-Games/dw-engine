@@ -255,7 +255,9 @@ std::vector<CommandEntry> menuOf(const battle::Battle& battle, const NameKeys& n
                     .mpCost = techniqueCostOf(battle, command, own),
                     .problemKey = folder ? commandProblemOf(battle, command, own) : std::string{},
                     .area = {},
-                    .friendlyFire = false});
+                    .friendlyFire = false,
+                    .iconImage = commandIconImageOf(command, partner, battle.moves(),
+                                                    battle.rules().affinity)});
     if (folder) {
       addFolderTechnique(menu.back(), battle, own);
     }
@@ -286,6 +288,23 @@ void markFolderTargets(std::vector<FighterView>& fighters, const battle::BattleS
   }
 }
 
+BattleView::Weather weatherViewOf(const battle::Battle& battle) {
+  const battle::BattleWeather& weather = battle.state().weather;
+  BattleView::Weather view{.kind = weather.kind, .upKeys = {}, .downKeys = {}};
+  for (std::size_t special = 0; special < weather.specialtyPercent.size(); ++special) {
+    const std::int32_t percent = weather.specialtyPercent[special];
+    if (percent == 0) {
+      continue;
+    }
+    const ruleset::AddedSpecialty* added =
+        battle::addedSpecialtyOf(battle.rules().affinity, static_cast<std::int32_t>(special));
+    std::string key =
+        added != nullptr ? added->nameKey : std::format("battle.specialty.{}", special);
+    (percent > 0 ? view.upKeys : view.downKeys).push_back(std::move(key));
+  }
+  return view;
+}
+
 } // namespace
 
 BattleView battleViewOf(const battle::Battle& battle, const NameKeys& names,
@@ -303,7 +322,8 @@ BattleView battleViewOf(const battle::Battle& battle, const NameKeys& names,
                   .bagAvailable = battle.bagAvailableFor(own),
                   .bagOpen = battle.bagOpen(own),
                   .itemInFlight = battle.thrownItemOf(own).has_value(),
-                  .folder = std::nullopt};
+                  .folder = std::nullopt,
+                  .weather = weatherViewOf(battle)};
   if (state.matchClock) {
     view.matchSeconds = state.matchClock->seconds;
   }

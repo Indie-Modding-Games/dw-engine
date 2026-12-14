@@ -34,8 +34,8 @@
       "type": "array",
       "items": {
         "type": "string",
-        "pattern": "^[a-z0-9_]+\\*?$",
-        "description": "A map id (data/maps), or a prefix of ids ending in *."
+        "pattern": "^([a-z0-9_]{1,64}:)?[a-z0-9_]+\\*?$",
+        "description": "A map id (data/maps, a pack map with its pack prefix), or a prefix of ids ending in *."
       }
     },
     "areas": {
@@ -58,8 +58,8 @@
             "minItems": 1,
             "items": {
               "type": "string",
-              "pattern": "^[a-z0-9_]+\\*?$",
-              "description": "A map id (data/maps), or a prefix of ids ending in *."
+              "pattern": "^([a-z0-9_]{1,64}:)?[a-z0-9_]+\\*?$",
+              "description": "A map id (data/maps, a pack map with its pack prefix), or a prefix of ids ending in *."
             }
           },
           "weights": {

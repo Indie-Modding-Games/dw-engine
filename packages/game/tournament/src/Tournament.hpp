@@ -157,6 +157,7 @@ struct SlotMove {
   std::int32_t number = 0;
   std::int32_t mpCost = 0;
   std::int32_t range = 0;
+  bool finisher = false;
 };
 
 // What it reads of the species: its level and its sixteen move slots (none: 0xFF).
@@ -391,8 +392,10 @@ struct ArenaRules {
 
 core::Result<ArenaRules> parseArenaRules(const ruleset::Section& section);
 
-// STD_tournamentMain: the arena of a cup entered on this map.
-[[nodiscard]] std::size_t arenaFor(const ArenaRules& rules, std::string_view map);
+// STD_tournamentMain: the arena of a cup entered on this map. `marked`, the arena the map's
+// data/maps entry names, wins when the rules have it.
+[[nodiscard]] std::size_t arenaFor(const ArenaRules& rules, std::string_view map,
+                                   std::optional<std::int32_t> marked = std::nullopt);
 
 // Where the fighters stand once the intro is over (STD_setPostIntroPosition: the start less the
 // walk in, toward the arena's centre).

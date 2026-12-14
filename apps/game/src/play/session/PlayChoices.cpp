@@ -7,6 +7,7 @@
 #include <FieldFeature.hpp>
 #include <FieldParts.hpp>
 #include <GameSession.hpp>
+#include <MedalsAdapter.hpp>
 #include <SessionFieldFacts.hpp>
 #include <ShopJobAdapter.hpp>
 #include <ShopJobRulesPanel.hpp>
@@ -14,6 +15,7 @@
 #include <StoryGameOrders.hpp>
 #include <StoryScenes.hpp>
 #include <Ui.hpp>
+#include <WorldWeather.hpp>
 
 #include <algorithm>
 #include <array>
@@ -32,6 +34,7 @@
 #include "chart_requirements.hpp"
 #include "coop/trades/BulkTrades.hpp"
 #include "coop/world/CoopContacts.hpp"
+#include "core/settings/BattleRewardOptions.hpp"
 #include "core/settings/UserSettings.hpp"
 #include "curling/match/CurlingScreen.hpp"
 #include "evolution_notice.hpp"
@@ -54,6 +57,7 @@
 #include "story/scenes/StoryFieldLink.hpp"
 #include "story/text/StoryTextbox.hpp"
 #include "story_map_edits.hpp"
+#include "stream/StreamEffects.hpp"
 #include "tournament/bracket/TournamentScheduleScreen.hpp"
 #include "world_map_screen.hpp"
 
@@ -70,6 +74,11 @@ struct PlayOption {
 constexpr std::array PlayOptions{
     PlayOption{.setting = QuickBattleStartSetting, .saved = &TweakSettings::quickBattleStart},
     PlayOption{.setting = SkipEvolutionSetting, .saved = &TweakSettings::skipEvolution},
+    PlayOption{.setting = FastTalliesSetting, .saved = &TweakSettings::fastTallies},
+    PlayOption{.setting = FrameTallPartnerSetting, .saved = &TweakSettings::frameTallPartner},
+    PlayOption{.setting = AutoPauseSetting, .saved = &TweakSettings::autoPause},
+    PlayOption{.setting = WalkAsRookieSetting, .saved = &TweakSettings::walkAsRookie},
+    PlayOption{.setting = stream::StreamEffectsSetting, .saved = &TweakSettings::streamEffects},
     PlayOption{.setting = HoldToCancelEvolutionSetting,
                .saved = &TweakSettings::holdToCancelEvolution,
                .fallback = true},
@@ -91,7 +100,19 @@ constexpr std::array PlayOptions{
         .setting = WhamonInWaterSetting, .saved = &TweakSettings::whamonInWater, .fallback = true},
     PlayOption{.setting = BoostedTechniquesSetting,
                .saved = &RuleSettings::boostedTechniques,
-               .fallback = true}};
+               .fallback = true},
+    PlayOption{
+        .setting = WeatherEffectsSetting, .saved = &RuleSettings::weatherEffects, .fallback = true},
+    PlayOption{.setting = WildEvolutionSetting, .saved = &RuleSettings::wildEvolution},
+    PlayOption{.setting = ReduceFlashesSetting, .saved = &UiSettings::reduceFlashes}};
+
+// Reduce flashes: the storm's lightning swells softly and the techniques' whole-screen flashes are
+// dimmed.
+void applyReduceFlashes(PlayParts& parts, bool reduce) {
+  FieldParts& field = parts.core.scene->parts();
+  field.look.weatherState.reduceFlashes = reduce;
+  field.techniques.techniqueEffectsState.reduceFlashes = reduce;
+}
 
 RuleChoices ruleChoicesOf(const UserSettings& settings) {
   const std::string difficulty = settings.rules.difficulty.value_or(std::string{DifficultyNormal});
@@ -99,7 +120,8 @@ RuleChoices ruleChoicesOf(const UserSettings& settings) {
                             ? difficulty
                             : std::string{DifficultyNormal},
           .chooseEggAfterLivesLost = settings.rules.chooseEggAfterLivesLost.value_or(false),
-          .randomEligibleEvolution = settings.rules.randomEligibleEvolution.value_or(false)};
+          .randomEligibleEvolution = settings.rules.randomEligibleEvolution.value_or(false),
+          .fastTallies = settings.tweaks.fastTallies.value_or(false)};
 }
 
 } // namespace
@@ -127,6 +149,9 @@ void applyPlayOptions(PlayParts& parts) {
   }
   const RuleChoices rules = ruleChoicesOf(settings);
   parts.core.ui.setSetting(DifficultySetting, rules.difficulty);
+  if (parts.core.game.systems.world.medals != nullptr) {
+    parts.core.game.systems.world.medals->setDifficulty(rules.difficulty);
+  }
   const bool shopJobImproved =
       settings.rules.shopJobMode.value_or(std::string{ShopJobImproved}) != ShopJobOriginal;
   parts.core.ui.setSetting(ShopJobModeSetting,
@@ -148,6 +173,13 @@ void applyPlayOptions(PlayParts& parts) {
     parts.core.game.systems.raising.battle->fighters().setBoostedMoves(
         settings.rules.boostedTechniques.value_or(true));
     parts.core.game.systems.raising.battle->fighters().setStartStance(startStance);
+    parts.core.game.systems.raising.battle->fighters().setWildEvolution(
+        settings.rules.wildEvolution.value_or(false));
+    parts.core.game.systems.raising.battle->fighters().setBitsMultiplier(
+        battleBitsMultiplier(settings.rules.battleBits));
+  }
+  if (parts.core.game.systems.world.climate != nullptr) {
+    parts.core.game.systems.world.climate->setEffects(settings.rules.weatherEffects.value_or(true));
   }
   parts.rules.skipEvolution = settings.tweaks.skipEvolution.value_or(false);
   parts.rules.holdToCancelEvolution = settings.tweaks.holdToCancelEvolution.value_or(true);
@@ -159,6 +191,10 @@ void applyPlayOptions(PlayParts& parts) {
   parts.core.scene->field().triggers().talk().setGenerous(
       settings.tweaks.generousTalk.value_or(false));
   parts.core.scene->field().terrain().toilets().setOn(settings.tweaks.extraToilets.value_or(false));
+  parts.core.scene->parts().view.camera.setFrameTallPartner(
+      settings.tweaks.frameTallPartner.value_or(false));
+  parts.field.walkAsRookie.setOn(settings.tweaks.walkAsRookie.value_or(false));
+  applyReduceFlashes(parts, settings.ui.reduceFlashes.value_or(false));
   parts.core.scene->parts().maps.props.showExtraToilets();
   if (parts.core.game.systems.raising.poopCare != nullptr) {
     const bool wasOn = parts.core.game.systems.raising.poopCare->active();

@@ -95,3 +95,6 @@ body .note {
 body .note.order {
 	color: #efc63c;
 }
+
+/* The name level with the value's baseline (P-138). */
+body .name { top: -1dp; }

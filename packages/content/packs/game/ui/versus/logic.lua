@@ -274,7 +274,7 @@ local function draw_strip(document, side, fighter, fighting, blink)
     end
     if icon ~= "" then
       local place = count - 1 - index
-      swap_class(document, icon_id, "icon", "icon-" .. icon)
+      painter.set_icon(document, icon_id, icon, fighter.icon_images[index + 1])
       swap_class(document, icon_id, "place", "place-" .. place)
       set_class(document, icon_id, "down", place % 2 == 1)
       set_class(document, icon_id, "blink", fighting and index == hovered and blink)

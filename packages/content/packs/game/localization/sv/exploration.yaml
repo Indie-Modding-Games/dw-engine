@@ -1,0 +1,8 @@
+title: "Vart?"
+place: "{name} ({map})"
+story: "berättelse"
+stay: "Stanna här"
+previous: "Föregående"
+next: "Nästa"
+page: "{page}/{pages}"
+subtitle: "Genvägar för utforskning (dev) är på. Stäng av dem i utvecklarmenyn (Ctrl+Shift+F9)."

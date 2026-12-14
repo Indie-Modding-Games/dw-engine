@@ -93,6 +93,9 @@ void StatementLifter::liftAssign(const LuaStatement& statement, StatementList& o
 void StatementLifter::liftCall(const LuaStatement& statement, StatementList& out) {
   const LuaExpression& call = valueOf(statement);
   if (isCallOf(call, StoryTable)) {
+    if (calls_.isRecruitMark(call)) {
+      return;
+    }
     auto instruction = calls_.instruction(call);
     if (!instruction) {
       return;

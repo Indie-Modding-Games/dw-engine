@@ -27,6 +27,9 @@ local function draw_list(document, side)
     document:get(side .. "-count-" .. row):set_text(count)
     local stuck = shown and not ui.setting(prefix .. "movable")
     document:get(side .. "-row-" .. row):set_class("stuck", stuck)
+    local icons = shown and ui.setting("shop_extras") == true
+    game_menu.draw_icon(document:get(side .. "-icon-" .. row), prefix, icons)
+    document:get(side .. "-row-" .. row):set_class("with-icon", icons)
   end
   local cursor = document:get(side .. "-cursor")
   cursor:set_class("hidden", total == 0)

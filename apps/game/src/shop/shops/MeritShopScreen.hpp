@@ -45,10 +45,15 @@ public:
   void act(std::string_view action);
   // Once per engine tick: R1 (walk) held makes up and down jump to the ends of a list.
   void press(const input::InputState& input) override;
+  // The bulk trades option: a card or an item asks how many before the trade.
+  void setBulk(bool on) { bulk_ = on; }
 
 private:
   void actInChoice(std::string_view action);
   void actInList(std::string_view action);
+  void actInAmount(std::string_view action);
+  // Asks how many when the option is on and more than one can go; else goes on to `next`.
+  void askAmount(std::int32_t most, MeritShopPhase amount, MeritShopPhase next);
   void pickCard();
   void pickItem();
   void answer(std::int32_t picked);
@@ -60,6 +65,7 @@ private:
 
   MeritShopScreenDesc desc_;
   MeritShopVisit visit_;
+  bool bulk_ = false;
 };
 
 } // namespace dwe::app

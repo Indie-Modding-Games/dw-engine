@@ -19,8 +19,11 @@ played and saved.
 - `CardShop.hpp`: the card shop the story opens (CALL_ROUTINE 14).
 - `CardsAdapter.hpp`: the player's cards: the `cards` rules, data/cards and the `cards` save section.
 - `CityAdapter.hpp`: the city's prosperity, rebuilt from the recruit triggers.
+- `CollectionRecord.hpp`: the medals and cups that packs add which the player holds, saved in the collections section.
 - `CurlingAdapter.hpp`: the stones game the story starts.
+- `DailyPickups.hpp`: the ruleset section of the daily ground pickups.
 - `DiscardMenu.hpp`: the menu the story opens to pick an item from the bag.
+- `EarnedEvolutions.hpp`: the ruleset section of the earned evolutions a pack adds.
 - `EvolutionActions.hpp`: what changes the partner's form: the evolutions outside the periodic check.
 - `EvolutionAdapter.hpp`: the evolution system glued to the partner: its checks, holds and actions.
 - `EvolutionCatalog.hpp`: the evolution rules on their tables as the ruleset gives them.
@@ -48,13 +51,17 @@ played and saved.
 - `ItemsSetAside.hpp`: the stacks of a saved bag whose items no mounted pack has, such as a removed mod's.
 - `MapHeadLineKeys.hpp`: the text keys of the MAPHEAD lines a menu of the story shows.
 - `MapVisits.hpp`: the maps the player has stood on, for the island map.
+- `MedalAwardFacts.hpp`: what a pack medal's award conditions read from the session's systems.
 - `MedalsAdapter.hpp`: the medals the field gives and the notice they leave due.
 - `MeritShop.hpp`: the merit exchange the story opens.
 - `ModScripts.hpp`: the mods' scripts on the game's script VM (the story's).
 - `MusicPlayer.hpp`: the original's music on the game's audio, its fonts loaded as songs first play.
+- `NewGameInterview.hpp`: the new game's interview as data: questions, trait points and the grid that picks the first partner.
+- `NewGamePlus.hpp`: what a New Game+ keeps from a cleared playthrough.
 - `PackYaml.hpp`: reads and parses one YAML asset of the mounted packs.
 - `PartnerItemUse.hpp`: giving the partner an item of the bag in the field.
 - `PartnerMoves.hpp`: the partner's moves, as the original keeps them: the learned ones by move id.
+- `PartnerRewind.hpp`: the save machine's partner extras (devolve and the rite of return) and their save section.
 - `PartnerView.hpp`: what the partner UI and the tuning panel show of the partner.
 - `PlayerCards.hpp`: the player's card collection and the `cards` save section it writes and reads; none without cards.
 - `PoopAdapter.hpp`: the partner's poop piles around the world, as a session system.
@@ -66,6 +73,7 @@ played and saved.
 - `PoopCareTypes.hpp`: what the poop cleanup shares: its desc, its notices and its setup.
 - `PoopPileStore.hpp`: the poop piles themselves, with the care rules' limits.
 - `RareItems.hpp`: the rare items of the field (the option rare_items, off by default).
+- `ResidentChallenges.hpp`: the resident challenges after the ending: a recruited resident sent out as a challenger each day.
 - `SessionActivities.hpp`: what the partner does over hours of the clock: the sleep and the training courses.
 - `SessionAudio.hpp`: the session's sound banks and music, silent without an audio device.
 - `SessionAutosave.hpp`: the autosaves.
@@ -81,8 +89,10 @@ played and saved.
 - `SessionMapHeadLines.hpp`: MAPHEAD's line tables, read from the listing and kept by a cache the systems share.
 - `SessionMessages.hpp`: the error and log messages of the session, as format templates.
 - `SessionMusic.hpp`: the original's background music on the game's audio.
+- `SessionPackRecord.hpp`: the save section with the packs a game was saved with.
 - `SessionPartnerLead.hpp`: co-op: how far the partner has lived past the world's clock.
 - `SessionParts.hpp`: what a game session is made of: what its parts share.
+- `SessionPerks.hpp`: the player level perks as the session applies them: the partner's regen and the new egg's lifetime.
 - `SessionProgress.hpp`: the player's progress in the playthrough.
 - `SessionRecords.hpp`: the tamer's record the story reads and changes.
 - `SectionRules.hpp`: the rules a system reads from one optional ruleset section, and the system base that checks and
@@ -110,30 +120,37 @@ played and saved.
 - `SessionYamlFields.hpp`: the field readers the session's sections share: bounded numbers, shop sounds and item counts.
 - `ShopCounter.hpp`: the shop the story opens.
 - `ShopJobAdapter.hpp`: the canyon shop's job, improved.
+- `ShopStall.hpp`: a stall: a counter that only sells its own items, opened by a story patch.
 - `SoundEffects.hpp`: the loaded effect banks and the sounds played from them.
 - `SpeciesSoundBanks.hpp`: the sound bank folder of each species.
 - `SpeciesSoundSlots.hpp`: the species banks of slots 3 to 7 and of the allies' slots.
 - `StageSoundBank.hpp`: the bank of slot 8.
 - `StoryAdapter.hpp`: glues the story (packages/game/story) to the session.
 - `StoryAdapterPorts.hpp`: the story orders' view of the story's state.
+- `StoryAddedMaps.hpp`: the story of the maps a pack adds, one Lua module per map.
 - `StoryCoopShares.hpp`: which triggers and variables belong to one player rather than to the world co-op players share.
 - `StoryFieldLink.hpp`: where the story meets the field.
 - `StoryGameOrders.hpp`: the story orders that change the game besides the story's own state.
+- `StoryItem.hpp`: an item a story order names: the original's number or an item's id.
 - `StoryLock.hpp`: the story lock: which part of the game is open, stage by stage.
 - `StoryLuaCalls.hpp`: the helpers of the story's Lua orders: integer operands and the answer to the script.
 - `StoryModules.hpp`: the story's Lua modules (story/NNN), their patches and a section a tool sent.
 - `StoryNewGame.hpp`: how a new game's story starts.
 - `StoryNpcContacts.hpp`: the field's NPCs as the story sees them.
 - `StoryNpcs.hpp`: the story's NPC orders on the field's NPCs (packages/game/field npcs.hpp).
+- `StoryPackState.hpp`: story state for packs beyond the original's: wide registers and the species that joined the city.
 - `StoryParts.hpp`: what the story adapter is made of, each part pointing to the ones it needs.
 - `StoryPatches.hpp`: the packs' patches of the story's sections (story/patches/), loaded the first time a section asks.
 - `StoryPlayerRecord.hpp`: what the story keeps of the player's own record.
+- `StoryReservations.hpp`: the story state each pack claims for itself: ranges of triggers, variables and wide registers.
 - `StorySaveSection.hpp`: saves the story's state in the `story` save section and reads it back.
 - `StorySceneRequests.hpp`: what the story's scenes ask the app to play.
 - `StoryScenes.hpp`: the story's battles, partner scenes and routines.
 - `StoryScripts.hpp`: the game's script VM and what runs in it.
 - `StorySectionRules.hpp`: the `story` section of the ruleset.
+- `StoryServiceOrders.hpp`: the story orders packs add: a town's services, a forced evolution and a look at the mounted packs.
 - `SystemParts.hpp`: the base of a system made of parts (evolution, inventory) that hands them out through `parts()`.
+- `TableMedals.hpp`: the medals that carry award conditions, their tiers and goals, and where each medal is held.
 - `TournamentAdapter.hpp`: a tournament the story starts: its tables, the run, the registration and its texts.
 - `TournamentAdapterDesc.hpp`: what a tournament adapter is made from.
 - `TournamentArenas.hpp`: the arenas the cups are fought on and the bracket the cup shows before each match.
@@ -142,7 +159,11 @@ played and saved.
 - `TournamentRegistration.hpp`: the registration at the counter and its reminder.
 - `TournamentRun.hpp`: the tournament being fought.
 - `TournamentTables.hpp`: the tournaments' tables and rules as the ruleset and data/stadium give them.
+- `WeatherCare.hpp`: what the weather does to the partner's care: happiness under the weather it likes or dislikes, tiredness and sickness under long bad weather.
+- `WeatherCrops.hpp`: what a farm script gives of an item after the weather of the last hours.
+- `WeatherFishing.hpp`: the fish's bite chances under the weather where the player stands, given to the rod.
 - `WeatherSeed.hpp`: the playthrough's weather seed.
+- `WorldWeather.hpp`: the weather the rules read: the field's roll seen from the session, and the weather_effects section.
 
 ## Diagram
 

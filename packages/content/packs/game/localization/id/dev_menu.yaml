@@ -1,0 +1,44 @@
+# The developer menu (hidden, Ctrl+Shift+F9; apps/game/src/dev_menu_screen.hpp): runs console commands to
+# test the game.
+title: "Menu pengembang"
+items: "Item"
+money: "Uang"
+clock: "Kecepatan jam"
+stats: "Status"
+care: "Perawatan"
+evolve: "Evolusi"
+# The partner learns every technique its species can learn (no finisher).
+techniques: "Teknik"
+techniques_done: "Mempelajari semua teknik yang bisa"
+warp: "Pindah ke peta"
+save: "Simpan sekarang"
+close: "Tutup"
+# How many of an item each entry of the list gives, {amount}.
+amount: "Jumlah: {amount}"
+# Sets the money to {bits}.
+money_set: "Uang jadi {bits}"
+# The game clock at {speed} times its speed.
+clock_speed: "Jam x{speed}"
+# Offense, defense, speed and brains to {value}; HP and MP to {life}.
+stats_set: "Status jadi {value} (HP dan MP {life})"
+happiness_full: "Kebahagiaan penuh"
+discipline_full: "Disiplin penuh"
+rested: "Tanpa lelah"
+no_mistakes: "Tanpa kesalahan rawat"
+sleep: "Tidur"
+toilet: "Ke toilet"
+# What the menu did last, {what}.
+done: "Selesai: {what}"
+# The developer switches, the first entry: each line names one and says {value}, on or off.
+settings: "Pengaturan pengembang"
+dev_tools: "Alat pengembang: {value}"
+# Free exploration, a developer switch (apps/docs/architecture/script-warps.md).
+exploration: "Pintasan eksplorasi (dev): {value}"
+on: "Aktif"
+off: "Mati"
+# An evolve entry that shares its {name} with the partner form: a map character's copy and a story
+# scene's copy of the species, and the {number} of each when several copies are of one kind.
+map_copy: "{name} (NPC)"
+scene_copy: "{name} (adegan)"
+map_copy_number: "{name} (NPC {number})"
+scene_copy_number: "{name} (adegan {number})"

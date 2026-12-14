@@ -42,7 +42,9 @@ public:
   [[nodiscard]] const ruleset::Section& section() const { return *section_; }
   [[nodiscard]] const game::battle::MoveCatalog& catalog() const { return *catalog_; }
   [[nodiscard]] const BattleSpeciesRows& species() const { return species_; }
-  [[nodiscard]] const assets::MoveTable* moveTable() const { return moves_ ? &*moves_ : nullptr; }
+  [[nodiscard]] const assets::MoveTable* moveTable() const {
+    return moves_.table ? &*moves_.table : nullptr;
+  }
   [[nodiscard]] const BattlePartnerForms& forms() const { return forms_; }
   [[nodiscard]] const PartnerMoveRules& moveRules() const { return moveRules_; }
 
@@ -51,7 +53,12 @@ private:
 
   const assets::VirtualFileSystem* files_;
   BattleSpeciesRows species_;
-  std::optional<assets::MoveTable> moves_;
+  struct LoadedMoves {
+    std::optional<assets::MoveTable> table;
+    // The ruleset whose table patches the table carries, if it had some.
+    std::optional<std::string> patchedBy;
+  };
+  LoadedMoves moves_;
   std::optional<ruleset::Section> section_;
   std::unique_ptr<game::battle::BattleRules> rules_;
   std::unique_ptr<game::battle::MoveCatalog> catalog_;

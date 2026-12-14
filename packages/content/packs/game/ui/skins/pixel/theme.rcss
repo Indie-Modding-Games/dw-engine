@@ -28,8 +28,14 @@ body {
 	color: #f2f0e1;
 }
 
+/* The pixel fonts have no condensed letters: a name too wide for its field is only drawn narrower. */
+.original-condensed {
+	font-family: inherit;
+}
+
 /* A window (orig.css .obox): ink, light blue, ink and blue lines and the navy fill, at 94 % over what is behind it.
-   The gold corner brackets (.brk) are added per window with nb-brk-tl and nb-brk-br. */
+   The gold corner brackets (.brk) are added per window with nb-brk-tl and nb-brk-br. Every window with text over the
+   scene uses this opaque nb-box; the see-through nb-half is only for HUD pieces (battle, curling). */
 .original-box {
 	border: 3dp transparent;
 	border-radius: 0;
@@ -72,6 +78,7 @@ body #panel .button.selected,
 #chart-cursor,
 #chart-detail-cursor,
 #medals-cursor,
+body #scrim #medal-grid .medal-cell.cursor,
 #cards-cursor,
 #city-cursor,
 #scrim .slot:focus,
@@ -135,3 +142,16 @@ body #panel .button.selected,
 }
 
 /* The field's digits from the battle sprites stay the original's. */
+
+body .box-outline { border-color: #7cb6e2; }
+
+/* The weather icons, drawn by packages/tooling/art/make_weather_icons.py. */
+.weather-icon.clear { decorator: image(/ui/skins/pixel/assets/weather/clear.png contain); }
+.weather-icon.cloudy { decorator: image(/ui/skins/pixel/assets/weather/cloudy.png contain); }
+.weather-icon.light_rain { decorator: image(/ui/skins/pixel/assets/weather/light_rain.png contain); }
+.weather-icon.heavy_rain { decorator: image(/ui/skins/pixel/assets/weather/heavy_rain.png contain); }
+.weather-icon.light_snow { decorator: image(/ui/skins/pixel/assets/weather/light_snow.png contain); }
+.weather-icon.heavy_snow { decorator: image(/ui/skins/pixel/assets/weather/heavy_snow.png contain); }
+.weather-icon.fog { decorator: image(/ui/skins/pixel/assets/weather/fog.png contain); }
+.weather-icon.storm { decorator: image(/ui/skins/pixel/assets/weather/storm.png contain); }
+.weather-icon.wind { decorator: image(/ui/skins/pixel/assets/weather/wind.png contain); }

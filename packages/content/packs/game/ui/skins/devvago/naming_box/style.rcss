@@ -148,7 +148,7 @@ body #typing {
 	left: 18dp;
 	top: 75dp;
 	margin: 0;
-	font-size: 22dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	color: #b2b2b2;
 }
 
@@ -174,7 +174,7 @@ body #title {
 	padding: 0;
 	border: 0;
 	color: #ffe64a;
-	font-size: 24dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	font-weight: bold;
 	line-height: 36dp;
 }
@@ -186,7 +186,7 @@ body #whose {
 	top: 57dp;
 	margin: 0;
 	color: #a8c7d9;
-	font-size: 16dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 }
 
 body #grid {
@@ -206,7 +206,7 @@ body .cell {
 	border: 2dp transparent;
 	background-color: #0a2035;
 	color: #d8f1ff;
-	font-size: 18dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	line-height: 38dp;
 	text-align: left;
 }
@@ -240,7 +240,7 @@ body .button {
 	border-radius: 0;
 	background-color: #0a2035;
 	color: #d8f1ff;
-	font-size: 18dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	line-height: 45dp;
 	text-align: left;
 }
@@ -256,13 +256,13 @@ body .button.selected {
 
 body #prompts {
 	left: 24dp;
-	top: 414dp;
+	top: 402dp;
 	width: 818dp;
 	margin: 0;
 	padding: 12dp 0 0 0;
 	border-top: 1dp #397ca4;
 	color: #a8c7d9;
-	font-size: 14dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	text-align: right;
 }
 
@@ -294,7 +294,7 @@ body .letter {
 	height: 48dp;
 	border-bottom: 3dp transparent;
 	color: #d8f1ff;
-	font-size: 24dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	line-height: 45dp;
 	text-align: center;
 }
@@ -308,7 +308,7 @@ body #typing {
 	left: 24dp;
 	top: 87dp;
 	color: #a8c7d9;
-	font-size: 14dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 }
 
 @media (max-width: 900dp) {
@@ -329,4 +329,33 @@ body #typing {
 	body #name { top: 9dp; }
 	body .letter { height: 39dp; line-height: 36dp; }
 	body #typing { top: 69dp; }
+}
+
+body #panel.touch .button {
+	border: 2dp #72c7ff;
+	border-radius: 0;
+	background-color: #0b1c2df2;
+	color: #d8f1ff;
+}
+body #name-box.touch {
+	border: 2dp #72c7ff;
+	border-radius: 0;
+	background-color: #0b1c2df2;
+}
+
+/* The grid, the buttons and the name in devvago's menu text (Pixel Body 30dp, as in the pause menu); the whose-name
+   line and the typing hint in Pixel Small 26dp. The cells keep their 54 x 42 boxes, so the grid fits as before. */
+body #title { font-family: "Pixel Body"; font-size: 30dp; font-weight: normal; }
+body #whose { width: 170dp; font-family: "Pixel Small"; font-size: 26dp; line-height: 28dp; }
+body .cell { padding: 0; font-family: "Pixel Body"; font-size: 30dp; line-height: 38dp; text-align: center; }
+body .cell.empty { border-color: transparent; background-color: transparent; }
+body .cell.empty.selected { border-color: #ffd51e; }
+body .button { font-family: "Pixel Body"; font-size: 30dp; line-height: 44dp; }
+body #button-back, body #button-ok { width: 168dp; }
+body .button.selected { line-height: 42dp; }
+body .letter { font-family: "Pixel Body"; font-size: 30dp; }
+body #typing { font-family: "Pixel Small"; font-size: 26dp; }
+
+@media (max-height: 620dp) {
+	body .cell { line-height: 35dp; }
 }

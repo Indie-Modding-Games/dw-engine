@@ -1,0 +1,21 @@
+/* The notice that the game's own UI came back, in the new look, over the original's: the window with its gold brackets, the gold title in Pixel Body and
+   the lines in Pixel Small, cream and muted blue. */
+
+#box {
+	padding: 12dp 24dp 15dp 24dp;
+	border: 3dp transparent;
+	border-radius: 0;
+	background-color: transparent;
+	decorator: image(nb-brk-tl scale-none left top) border-box, image(nb-brk-br scale-none right bottom) border-box,
+		ninepatch(nb-box-outer, nb-box-inner, 1) border-box;
+	color: #f2f0e1;
+}
+
+#title { font-size: 30dp; line-height: 34dp; color: #efc63c; }
+#reason, #details { font-family: "Pixel Small"; font-size: 26dp; line-height: 28dp; color: #f2f0e1; }
+#reason, #details { color: #93a6bc; }
+
+/* The pixel window keeps the shared width, not the original look's narrower one, with thinner side padding so the
+   reason no longer leaves one word alone (P-37). */
+#box { left: 10%; right: 10%; }
+#box { padding-left: 15dp; padding-right: 15dp; }

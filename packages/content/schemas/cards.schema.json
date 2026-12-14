@@ -18,7 +18,9 @@
           "digimon": { "description": "Id of the Digimon (digimon.yaml).", "type": ["string", "integer", "null"] },
           "sprite_id": { "type": "integer" },
           "merit_value": { "type": "integer" },
-          "icon_palette": { "description": "The palette of the card's icon in texture/etcdat/sboy, the 16 x 16 cell at ((index % 8) * 32, (index / 8) * 16) (CARD_SPRITE_CLUT; game_menu.c: renderCardsView). Without it the card list shows the card with palette 0.", "type": "integer", "minimum": 0, "maximum": 15 }
+          "icon_palette": { "description": "The palette of the card's icon in texture/etcdat/sboy, the 16 x 16 cell at ((index % 8) * 32, (index / 8) * 16) (CARD_SPRITE_CLUT; game_menu.c: renderCardsView). Without it the card list shows the card with palette 0.", "type": "integer", "minimum": 0, "maximum": 15 },
+          "name": { "description": "A pack's own name for the card (a text key or text), shown instead of the species' name.", "type": "string" },
+          "icon": { "description": "A pack's own card-list icon (an image asset id), instead of the SBOY cell. The big picture is the card/<index> image, which a pack replaces with its own file.", "type": "string" }
         }
       }
     }

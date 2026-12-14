@@ -230,8 +230,8 @@
 	min-width: 81dp;
 	height: 27dp;
 	line-height: 27dp;
-	font-family: original-look;
-	font-size: 22dp;
+	font-family: "Pixel Small";
+	font-size: 26dp;
 	color: #f8a800;
 }
 
@@ -1014,6 +1014,22 @@
 	background-color: transparent;
 }
 
+#end-skip {
+	display: block;
+	position: absolute;
+	right: 0;
+	top: -27dp;
+	margin: 0;
+	font-size: 14dp;
+	white-space: nowrap;
+	color: #ffffff;
+	font-effect: shadow(2dp 2dp #000000);
+}
+
+#end-skip.hidden {
+	display: none;
+}
+
 #end-title {
 	display: block;
 	position: absolute;
@@ -1382,6 +1398,11 @@
 	color: #ffe64a;
 	font-size: 22dp;
 	line-height: 30dp;
+}
+
+/* With nothing to name (no command focused) the bar is not drawn at all. */
+#command-name.empty {
+	visibility: hidden;
 }
 
 .fighter-head {
@@ -1833,3 +1854,82 @@ body #partner-panel { border-color: #72c7ff; background-color: #0b1c2df2; }
 	border: 2dp #ffd23f;
 	background-color: #2a2410f2;
 }
+
+/* The damage arrows after the digits (an addition; the option damage_arrows): the end box's up arrow of BI_IN
+   (battle-up-arrow) as in the original look, untinted for an advantage and turned down in the look's warm red for a
+   disadvantage. */
+.da {
+	width: 24dp;
+	height: 24dp;
+	margin-left: 3dp;
+}
+
+.da.way-up {
+	decorator: image(battle-up-arrow contain center center);
+	image-color: #ffffff;
+	transform: none;
+}
+
+.da.way-down {
+	decorator: image(battle-up-arrow contain center center);
+	image-color: #ff6b5a;
+	transform: rotate(180deg);
+}
+
+.hb-tag, .fighter-tag { border-radius: 0; background-color: #ffe64a; color: #0a1929; }
+.hb.targeted .hb-tag { background-color: #72c7ff; }
+.hb.queued .hb-tag { border: 2dp #ffd51e; }
+
+#command-row.grouped .command.kind-technique { color: #ffe64a; }
+#command-row.grouped .command.kind-stance { border: 2dp #345875; background-color: #102a40; }
+#command-row.grouped .command.kind-stance.current { border: 2dp #72c7ff; background-color: #153653; color: #d8f1ff; }
+#command-row.grouped .command.kind-technique:focus,
+#command-row.grouped .command.kind-stance:focus { border-color: #ffd51e; background-color: #ffd51e; color: #0a1929; }
+#command-row.grouped .command.short,
+#command-row.grouped .command.short:focus { color: #ff6b5a; background-color: #2a1a22; }
+
+/* The field's weather (battle/weather.lua): a corner badge at the bottom left, opposite the key hints, in their navy
+   box and blue text. */
+#battle-weather {
+	left: 16dp;
+	top: auto;
+	bottom: 12dp;
+	height: 36dp;
+	padding: 3dp 9dp;
+	background-color: #0a1420d0;
+	border-radius: 0dp;
+}
+
+#bw-icon {
+	width: 36dp;
+	height: 36dp;
+}
+
+.bw-row {
+	height: 36dp;
+	line-height: 36dp;
+}
+
+.bw-names {
+	font-size: 15dp;
+	color: #9cc2d8;
+	font-effect: shadow(1dp 1dp #071522);
+}
+
+.bw-mark.up {
+	decorator: image(/ui/battle/arrow_up.png contain center center);
+	image-color: #6ee0a0;
+}
+
+.bw-mark.down {
+	decorator: image(/ui/battle/arrow_down.png contain center center);
+	image-color: #f0707a;
+}
+
+/* Run reads as its word alone: the bar's icon rules came later at the same weight and drew the runner over it
+   (D-148). */
+body #command-row.bar .command.flee, body #command-row.bar .command.flee.blink { decorator: none; }
+
+/* The partner's name fits its header: the small pixel letter, cut at the box's edge (D-146). */
+.partner.ally .fighter-head { height: 34dp; overflow: hidden; white-space: nowrap; }
+.partner.ally .fighter-name { font-family: "Pixel Small"; font-size: 26dp; line-height: 34dp; }

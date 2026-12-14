@@ -22,15 +22,56 @@ constexpr std::string_view IdKey = "id";
 constexpr std::string_view IndexKey = "index";
 constexpr std::string_view NameKey = "name";
 constexpr std::string_view DescriptionKey = "description";
+constexpr std::string_view PictureKey = "picture";
+constexpr std::string_view AwardKey = "award";
+constexpr std::string_view HiddenKey = "hidden";
+constexpr std::string_view HintKey = "hint";
+constexpr std::string_view TiersKey = "tiers";
+constexpr std::string_view TierAtKey = "at";
+constexpr std::string_view TintKey = "tint";
+
+std::vector<MedalTier> readTiers(YamlReader& reader, const YamlNode& node) {
+  std::vector<MedalTier> tiers;
+  const std::span<const YamlNode> items = reader.sequence(node, TiersKey);
+  if (items.empty() || items.size() > MaxMedalTiers) {
+    reader.fail(node, std::format("a medal has 1 to {} tiers", MaxMedalTiers));
+    return tiers;
+  }
+  for (const YamlNode& item : items) {
+    if (!reader.expectKeys(item, "a medal tier", {IdKey, TierAtKey}, {TintKey})) {
+      return tiers;
+    }
+    MedalTier tier{.id = reader.text(reader.field(item, IdKey)),
+                   .at = reader.integer<std::int64_t>(reader.field(item, TierAtKey)),
+                   .tint = {}};
+    if (const YamlNode* tint = item.find(TintKey)) {
+      tier.tint = reader.text(*tint);
+    }
+    if (tier.at <= 0 || (!tiers.empty() && tier.at <= tiers.back().at)) {
+      reader.fail(item, std::format("medal tier {} must count past 0 and past the tier before it",
+                                    tier.id));
+      return tiers;
+    }
+    tiers.push_back(std::move(tier));
+  }
+  return tiers;
+}
 
 MedalEntry readMedal(YamlReader& reader, const YamlNode& node) {
-  if (!reader.expectKeys(node, "a medal", {IdKey, IndexKey, NameKey, DescriptionKey})) {
+  if (!reader.expectKeys(node, "a medal", {IdKey, IndexKey, NameKey, DescriptionKey},
+                         {PictureKey, AwardKey, HiddenKey, HintKey, TiersKey})) {
     return {};
   }
   MedalEntry medal{.id = reader.text(reader.field(node, IdKey)),
                    .index = reader.integer<std::int32_t>(reader.field(node, IndexKey)),
                    .name = reader.text(reader.field(node, NameKey)),
-                   .description = {}};
+                   .description = {},
+                   .picture = {},
+                   .award = std::nullopt,
+                   .added = false,
+                   .hidden = false,
+                   .hint = {},
+                   .tiers = {}};
   const YamlNode& lines = reader.field(node, DescriptionKey);
   const std::span<const YamlNode> sequence = reader.sequence(lines, DescriptionKey);
   if (sequence.size() > medal.description.size()) {
@@ -40,6 +81,21 @@ MedalEntry readMedal(YamlReader& reader, const YamlNode& node) {
   }
   for (std::size_t i = 0; i < sequence.size(); ++i) {
     medal.description[i] = reader.text(sequence[i]);
+  }
+  if (const YamlNode* picture = node.find(PictureKey)) {
+    medal.picture = reader.text(*picture);
+  }
+  if (const YamlNode* award = node.find(AwardKey)) {
+    medal.award = *award;
+  }
+  if (const YamlNode* hidden = node.find(HiddenKey)) {
+    medal.hidden = reader.boolean(*hidden);
+  }
+  if (const YamlNode* hint = node.find(HintKey)) {
+    medal.hint = reader.text(*hint);
+  }
+  if (const YamlNode* tiers = node.find(TiersKey)) {
+    medal.tiers = readTiers(reader, *tiers);
   }
   return medal;
 }
@@ -51,7 +107,8 @@ const MedalEntry* MedalTable::find(std::int32_t index) const {
   return found == medals.end() ? nullptr : &*found;
 }
 
-core::Result<MedalTable> parseMedalTable(std::string_view yaml) {
+core::Result<MedalTable> parseMedalTable(std::string_view yaml,
+                                         const std::set<std::string, std::less<>>& added) {
   auto document = readYamlDocument(yaml, Context, "the medal table", {MedalsKey});
   if (!document) {
     return std::unexpected{document.error()};
@@ -62,6 +119,7 @@ core::Result<MedalTable> parseMedalTable(std::string_view yaml) {
       reader.sequence(reader.field(root, MedalsKey), MedalsKey);
   for (const YamlNode& medal : medals) {
     table.medals.push_back(readMedal(reader, medal));
+    table.medals.back().added = added.contains(table.medals.back().id);
   }
   for (std::size_t i = 0; reader.ok() && i < table.medals.size(); ++i) {
     for (std::size_t j = 0; j < i; ++j) {
@@ -82,11 +140,11 @@ core::Result<std::optional<MedalTable>> loadMedalTable(const VirtualFileSystem& 
   if (vfs.resolve(*id) == nullptr) {
     return std::optional<MedalTable>{};
   }
-  auto text = readDocumentText(vfs, MedalsId);
+  auto text = readComposedTableText(vfs, *id, MedalComposition);
   if (!text) {
     return std::unexpected{text.error()};
   }
-  auto table = parseMedalTable(*text);
+  auto table = parseMedalTable(text->text, text->engineNumbered);
   if (!table) {
     return std::unexpected{table.error()};
   }

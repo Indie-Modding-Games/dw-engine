@@ -271,3 +271,26 @@ TEST_CASE("std_main.c STD_renderFighterCounter: a tournament match shows its clo
   REQUIRE(shown != nullptr);
   CHECK(std::get<double>(shown->value) == 98.0);
 }
+
+TEST_CASE("the battle view shows the field's weather and the specialties it favours") {
+  const auto species = fixtureSpecies();
+  const NameKeys names{&species, nullptr, &testCatalog()};
+  BattleSetup setup = duel(evenStats(900, 100), evenStats(700, 80));
+  setup.weather = {.kind = "storm", .specialtyPercent = {-20, 0, 20}};
+  const Battle battle = startBattle(std::move(setup), 3);
+  const auto view = dwe::screens::battleViewOf(battle, names);
+  CHECK(view.weather.kind == "storm");
+  CHECK(view.weather.upKeys == std::vector<std::string>{"battle.specialty.2"});
+  CHECK(view.weather.downKeys == std::vector<std::string>{"battle.specialty.0"});
+  const auto settings = dwe::screens::settingsOf(view);
+  const auto* kind = valueNamed(settings, "battle.weather.kind");
+  REQUIRE(kind != nullptr);
+  CHECK(std::get<std::string>(*kind) == "storm");
+  const auto* ups = valueNamed(settings, "battle.weather.up.count");
+  REQUIRE(ups != nullptr);
+  CHECK(std::get<double>(*ups) == 1.0);
+  CHECK(valueNamed(settings, "battle.weather.down.0.name") != nullptr);
+
+  const Battle clear = startBattle(duel(evenStats(900, 100), evenStats(700, 80)), 3);
+  CHECK(dwe::screens::battleViewOf(clear, names).weather == dwe::screens::BattleView::Weather{});
+}

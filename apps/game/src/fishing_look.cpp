@@ -120,7 +120,7 @@ void addFishingFish(FieldFeature& scene, const game::fishing::Fishing& water,
   for (const game::fishing::Fish& fish : water.pond().fish) {
     addFish(scene, frame, water, fish, false, prims);
   }
-  if (const std::optional<game::fishing::Fish>& hooked = water.hooked()) {
+  if (const std::optional<game::fishing::Fish>& hooked = water.fight().fish) {
     addFish(scene, frame, water, *hooked, game::fishing::hookedStruggles(*hooked), prims);
   }
 }

@@ -39,7 +39,9 @@ local function refresh(document)
     document:get("row-" .. row):set_class("hidden", row >= rows)
     for column = 0, max_columns - 1 do
       local cell = document:get("cell-" .. row .. "-" .. column)
-      cell:set_text(naming.cell(row, column))
+      local letter = naming.cell(row, column)
+      cell:set_text(letter)
+      cell:set_class("empty", letter == " " or letter == "")
       cell:set_class("hidden", column >= columns)
       cell:set_class("selected", row == state.cursor.row and column == state.cursor.column)
     end

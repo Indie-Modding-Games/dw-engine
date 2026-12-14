@@ -1,0 +1,4 @@
+# Ground items once a day (an engine improvement: in the original the map's scripts lay them again on every load, so
+# walking out and back in farmed them). A spot taken stays empty until the next in-game day; false brings back the
+# original's. Format: apps/docs/modules/apps/game.md, «Daily ground pickups».
+once_per_day: true

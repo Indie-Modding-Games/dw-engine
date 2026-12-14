@@ -2,6 +2,8 @@
 
 #include <CoreLog.hpp>
 
+#include <format>
+#include <optional>
 #include <string>
 #include <utility>
 
@@ -16,6 +18,9 @@ constexpr std::string_view NameSetting = "award_notice.name";
 // TEXT_COLORS 7, or one line for the tamer level: up in 7, down in 3 (tamer_messages).
 constexpr std::string_view MedalLines =
     "main.tamer_messages.0005,main.tamer_messages.0006,main.tamer_messages.0007";
+// A medal's new tier: "Congratulations!", the medal's name and the tier's line.
+constexpr std::string_view TierFirstLine = "main.tamer_messages.0005";
+constexpr std::string_view TierLinePrefix = "collections.tier_reached.";
 constexpr std::string_view LevelUpLine = "main.tamer_messages.0003";
 constexpr std::string_view LevelDownLine = "main.tamer_messages.0004";
 constexpr double AwardColor = 7.0;
@@ -46,6 +51,10 @@ void AwardScreen::tick() {
   if (medal || level) {
     sickPartner_.reset();
     open(medal, level.value_or(session::TamerLevelChange::Up));
+  } else if (const auto tier = medals_ != nullptr ? medals_->takeTierNotice()
+                                                  : std::optional<session::TierNotice>{}) {
+    show(std::format("{},{},{}{}", TierFirstLine, tier->medal, TierLinePrefix, tier->tier),
+         AwardColor, "");
   } else if (sickPartner_) {
     openSickness();
   }

@@ -31,7 +31,16 @@ enum class ArgumentKind : std::uint8_t {
   Entity,  // an NPC's script id, 0xFD the tamer or 0xFC the partner (scriptIdToEntityId)
   Species, // a species' number on the disc (the index of DIGIMON_DATA)
   Label,   // a jump target
+  // The extended dialect (ScriptDialect::Extended):
+  WideSpecies,  // a species' number in 16 bits
+  WideRegister, // the index of a wide register (story.wreg)
 };
+
+// The instruction set a script is decoded with. Original is the interpreter of the disc. Extended
+// adds what some patched interpreters run on top of it: 16-bit species and map numbers, wide
+// registers, items laid once a day, an IF test of a wide register, and text that stores a plain
+// letter, digit or common punctuation mark as its one ASCII byte (apps/docs/formats/scripts.md).
+enum class ScriptDialect : std::uint8_t { Original, Extended };
 
 struct Argument {
   std::string_view name;
@@ -57,6 +66,11 @@ enum class ConditionTest : std::uint8_t {
   Condition,   // whether the partner has a condition
   ItemCount,   // how many of an item
   Money,
+  WideRegister,  // a wide register against a 16-bit value (ScriptDialect::Extended)
+  WideItemCount, // a 16-bit item, with the item keeper's count when flags bit 0 is set (Extended)
+  // Only in a pack's story Lua (no IF entry encodes them); the species id is Condition::species:
+  Recruited,      // story.recruited(id)
+  PartnerSpecies, // story.partner_species() == id
 };
 
 // How an IF entry combines with the result so far: bit 7 is AND, else bit 6 is OR, else it replaces
@@ -69,6 +83,7 @@ struct Condition {
   ConditionTest test = ConditionTest::Trigger;
   Combine combine = Combine::Replace;
   std::vector<Argument> arguments;
+  std::string species; // the id a Recruited or PartnerSpecies test names
 
   bool operator==(const Condition&) const = default;
 };
@@ -154,6 +169,9 @@ FlowRole opcodeFlowRole(std::uint8_t opcode);
 // their first END_SCRIPT, which jump tables reach, so the sweep goes on through them. Bytes after
 // codeEnd are not read: in DG.SCN they are the stale padding of the script's sectors. Fails only if
 // the header does not read.
-core::Result<Disassembly> disassembleScript(std::span<const std::byte> script);
+// With ScriptDialect::Extended the extended opcodes, IF test and text decode too, and zero bytes
+// past every target, or the end of the bytes, end the code as an END_SCRIPT would.
+core::Result<Disassembly> disassembleScript(std::span<const std::byte> script,
+                                            ScriptDialect dialect = ScriptDialect::Original);
 
 } // namespace dwe::formats::script

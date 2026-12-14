@@ -1,3 +1,4 @@
+#include <LocalizationCatalog.hpp>
 #include <LocalizationTextCase.hpp>
 
 #include <array>
@@ -72,11 +73,24 @@ std::vector<localization::TextArgument> textArgumentsOf(std::span<const LuaTextA
   return arguments;
 }
 
+std::string languageOr(const sol::optional<std::string_view>& language) {
+  if (language) {
+    return std::string{*language};
+  }
+  const localization::Catalog* catalog = localization::catalogInUse();
+  return catalog != nullptr ? catalog->language() : std::string{};
+}
+
 } // namespace
 
 void bindText(sol::state& state, sol::table& api, const ScriptHost& host) {
-  api["upper"] = [](std::string_view text) { return localization::upperCase(text); };
-  api["lower"] = [](std::string_view text) { return localization::lowerCase(text); };
+  // The case of a text in a language: the one given, else the player's.
+  api["upper"] = [](std::string_view text, sol::optional<std::string_view> language) {
+    return localization::upperCase(text, languageOr(language));
+  };
+  api["lower"] = [](std::string_view text, sol::optional<std::string_view> language) {
+    return localization::lowerCase(text, languageOr(language));
+  };
   // The key is argument 1 and the table of placeholder values, if any, argument 2.
   state[std::string{TextFunction}] = [&host](std::string_view key, sol::this_state lua) {
     checkName(lua, key);

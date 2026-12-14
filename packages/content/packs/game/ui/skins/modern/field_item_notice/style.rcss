@@ -1,0 +1,6 @@
+/* The notice of a floor item or a chest in the modern look sits right of the field's status panel (bottom left,
+   ../hud/style.rcss), so it never covers the partner's bars. */
+#box:not(.skin-original) {
+	left: 340dp;
+	margin-left: 0;
+}

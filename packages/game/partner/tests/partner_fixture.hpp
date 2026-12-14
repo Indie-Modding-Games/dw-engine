@@ -146,6 +146,18 @@ inline SpeciesTable testSpecies() {
   SpeciesCare nume = rookieSpecies("nume");
   nume.level = Level::Champion;
   table.add(nume);
+  SpeciesCare calm = rookieSpecies("calm");
+  calm.careFree = true;
+  table.add(calm);
+  // A line of neutral forms: in-training, rookie, champion.
+  SpeciesCare small = babySpecies("line_small");
+  small.level = Level::InTraining;
+  small.sleepPattern = 7;
+  table.add(small);
+  table.add(rookieSpecies("line_mid"));
+  SpeciesCare big = rookieSpecies("line_big");
+  big.level = Level::Champion;
+  table.add(big);
   return table;
 }
 
@@ -274,6 +286,16 @@ inline BattleConsequences lostBattle(bool hourCrossed, std::int32_t lifetimeHour
           .elapsedMinutes = 20,
           .hourCrossed = hourCrossed,
           .lifetimeHoursLost = lifetimeHoursLost};
+}
+
+// Ends the partner's life of old age within the hour.
+inline void dieNaturally(Raising& raising) {
+  raising.edit([](PartnerState& state) {
+    state.life.remainingLifetime = 1;
+    state.mood.happiness = 100;
+  });
+  raising.playHours(1);
+  REQUIRE_FALSE(raising.partner().alive());
 }
 
 // Rebirth at this tamer level; gives the egg it hatched from.

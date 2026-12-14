@@ -29,6 +29,14 @@
     },
     "recycle_max": { "description": "How many of each item the recycle shop keeps.", "type": "integer", "minimum": 0 },
     "amount_step": { "description": "How much the alternative button moves the amount.", "type": "integer", "minimum": 1 },
+    "stalls": {
+      "description": "Counters that only sell their own items, at the item's value and with no baby discount; a story patch opens one with engine routine 264 and its place in this list in variable 254.",
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": { "type": "string", "pattern": "^([a-z0-9_]{1,64}:)?[a-z0-9_]+$", "entryReference": "data/items" }
+      }
+    },
     "lines": {
       "description": "What the keeper says at each step (openShop).",
       "type": "object",

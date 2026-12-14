@@ -75,6 +75,15 @@ bool runRemember(const StepContext& context) {
   return true;
 }
 
+bool runShow(const StepContext& context) {
+  if (context.host.ui == nullptr) {
+    context.fail("show: no UI");
+    return false;
+  }
+  context.host.ui->show(context.step.text);
+  return true;
+}
+
 bool runExpectChange(const StepContext& context) {
   const auto remembered = context.remembered.settings.find(context.step.name);
   if (remembered == context.remembered.settings.end()) {

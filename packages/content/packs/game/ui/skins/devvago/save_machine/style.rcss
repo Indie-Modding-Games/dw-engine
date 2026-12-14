@@ -41,7 +41,7 @@
 
 #heading {
 	color: #ffe64a;
-	font-size: 20dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	font-weight: bold;
 }
 
@@ -52,7 +52,7 @@
 .stat {
 	min-height: 36dp;
 	color: #a8c7d9;
-	font-size: 16dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 }
 
 .stat-label {
@@ -65,14 +65,14 @@
 }
 
 #register-question, #confirm-question, #save-question, #save-dialog,
-#no-slot, #in-training, #slots-prompt {
+#no-slot, #in-training, #slots-prompt, #extra-question {
 	color: #d8f1ff;
 }
 
 #confirm-name {
 	margin-top: 6dp;
 	color: #ffe64a;
-	font-size: 20dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	font-weight: bold;
 }
 
@@ -87,7 +87,7 @@
 	border: 1dp #345875;
 	background-color: #0a2035;
 	color: #d8f1ff;
-	font-size: 17dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	text-align: left;
 }
 
@@ -129,8 +129,9 @@
 	border-radius: 0;
 	background-color: #102a40;
 	color: #d8f1ff;
-	font-size: 17dp;
-	line-height: 39dp;
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	line-height: 38dp;
 	text-align: left;
 }
 
@@ -147,7 +148,12 @@
 
 #prompts {
 	display: block;
-	font-size: 14dp;
+	margin-top: 0;
+	padding-top: 0;
+	border-width: 0;
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	line-height: 34dp;
 	color: #a8c7d9;
 }
 
@@ -164,3 +170,16 @@
 	#slots .slot { width: 100%; }
 	#slots .slot-species { left: 45%; }
 }
+
+/* The partner extras' lines (an addition) are longer than the original's: their box keeps the save dialog's place
+   and wraps them inside a fixed width, with room round the text so it never touches the frame. */
+#extra-question {
+	width: 744dp;
+	min-width: 0;
+	margin-left: -342dp;
+	padding: 15dp 30dp 21dp 30dp;
+	white-space: normal;
+}
+
+/* The key bar on its own plate, as the battle's, so Accept reads over grass and earth (D-190). */
+#prompts { padding: 4dp 10dp; background-color: #0a1420d0; color: #d8f1ff; }

@@ -49,6 +49,7 @@ screens:
   gym_slots: gym_slots/document
   naming_box: naming_box/document
   egg_box: egg_box/document
+  collections: collections/document
   shop_haggle: shop_haggle/document
   shop_job_rules: shop_job_rules/document
   lives_box: lives_box/document
@@ -63,6 +64,10 @@ screens:
   digibuddy: digibuddy/document
   ds_settings: ds_settings/document
   ui_notice: ui_notice/document
+  screenshot_notice: screenshot_notice/document
+  touch_layout_editor: touch_layout_editor/document
+  tamer_look: tamer_look/document
+  stream_notice: stream_notice/document
   software_notice: software_notice/document
   coop_hud: coop_hud/document
   coop_battle: coop_battle/document
@@ -70,3 +75,4 @@ screens:
   coop_duel: coop_duel/document
   care_hud: care_hud/document
   care_achievements: care_achievements/document
+  care_menu: care_menu/document

@@ -65,6 +65,7 @@ layers, plus the readers of the game tables, maps, models, images and sounds.
 - `TableHandle.hpp`: the handle of an entry of a composed table
 - `TableReference.hpp`: a reference from one game table to an entry of another
 - `TextTable.hpp`: the tables of player-facing text
+- `TournamentComposition.hpp`: how the packs' tournament files compose: cups by id, the schedule and the medal ids replaced whole
 - `VirtualFileSystem.hpp`: the layered virtual file system that mounts the packs
 - `YamlReader.hpp`: reads typed values out of a parsed YAML document
 

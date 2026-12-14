@@ -48,6 +48,12 @@ void NamingEditor::deleteLast() {
 }
 
 bool NamingEditor::accept() {
+  if (name().empty() && setup_->target == NameTarget::Partner &&
+      setup_->rules.partnerMayStayUnnamed) {
+    core::logDebug("naming box: OK with no name keeps the partner's species name");
+    play(*setup_, setup_->sounds.confirm);
+    return true;
+  }
   if (name().empty()) {
     core::logDebug("[port:story] tickNamingBox (script_menu.c:2850): OK with no name");
     refuse();

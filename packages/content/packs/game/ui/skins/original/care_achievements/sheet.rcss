@@ -1,0 +1,83 @@
+/* The carer's achievements on the collections screen's sheet (../collections/sheet.rcss, linked before this one),
+   dimming the partner page it opens over: the heading on the left and the earned count on the right, the level
+   and its bar in a strip under the header rule with a rule of its own, and the list and the card in the shorter
+   page below it. Only the layout: each skin that uses it draws the rest. */
+
+body #scrim {
+	background-color: #000000d8;
+}
+
+body #scrim #title .collection-tab {
+	white-space: nowrap;
+}
+
+body #scrim #sheet-title {
+	left: 18dp;
+	width: 540dp;
+	text-align: left;
+}
+
+body #scrim #count {
+	height: 36dp;
+	line-height: 36dp;
+}
+
+body #scrim #summary {
+	position: absolute;
+	left: 18dp;
+	top: 72dp;
+	width: 858dp;
+	height: 48dp;
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+body #scrim #rule-summary { top: 120dp; }
+body #scrim #rule-vertical { top: 129dp; height: 372dp; }
+#rule-vertical .first, #rule-vertical .last { height: 372dp; }
+#rule-vertical .light { height: 378dp; }
+
+body #scrim #ach-page {
+	top: 129dp;
+	height: 372dp;
+}
+
+body #scrim #ach-list {
+	position: absolute;
+	left: 12dp;
+	top: 6dp;
+	width: 462dp;
+}
+
+body #scrim #ach-list .ach-row {
+	height: 45dp;
+	padding: 0 9dp;
+	border-radius: 0;
+	box-sizing: border-box;
+	line-height: 45dp;
+	background-color: transparent;
+}
+
+body #scrim #ach-detail {
+	height: 354dp;
+}
+
+body #scrim #ach-detail .detail-art {
+	height: 84dp;
+}
+
+body #scrim #detail-ribbon,
+body #scrim #detail-shadow {
+	left: 163dp;
+	top: 6dp;
+}
+
+body #scrim #detail-bar {
+	margin: 3dp 0 9dp 0;
+}
+
+body #scrim #ach-empty {
+	padding: 9dp;
+	line-height: 45dp;
+}

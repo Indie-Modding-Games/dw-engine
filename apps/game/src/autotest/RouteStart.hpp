@@ -35,6 +35,9 @@ public:
   [[nodiscard]] const std::optional<std::filesystem::path>& loadSave() const {
     return start_.loadSave;
   }
+  [[nodiscard]] const std::optional<std::filesystem::path>& settings() const {
+    return start_.settings;
+  }
 
 protected:
   RouteStart(AutotestStart start, AutotestDevice device)

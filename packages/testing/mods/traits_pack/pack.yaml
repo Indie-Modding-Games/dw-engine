@@ -1,0 +1,13 @@
+id: traits_pack
+version: 0.1.0
+layer: mods
+api: "1.4"
+name:
+  en: "Traits test pack"
+  es: "Paquete de prueba de rasgos"
+description:
+  en: "Synthetic pack of the tests (apps/docs/modules/tests/mods.md): a ruleset with two neutral traits and player level perks, for the partner menu's traits page and the player menu's perks page."
+  es: "Paquete sintético de los tests (apps/docs/modules/tests/mods.md): un conjunto de reglas con dos rasgos neutros y ventajas por nivel del jugador, para la página de rasgos del menú del compañero y la de ventajas del menú del jugador."
+dependencies:
+  - id: game
+    min_version: 0.1.0

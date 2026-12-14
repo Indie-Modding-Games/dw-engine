@@ -61,6 +61,7 @@ Todo lo que hace el motor es compartido; las variantes solo difieren en las regl
 | Baños extra | Fijos desactivados | La opción del jugador |
 | Elegir el huevo tras perder todas las vidas | Fijo desactivado | La opción del jugador |
 | Técnicas potenciadas ([combate](../modules/game/battle.md#tecnicas-potenciadas)) | Fijo desactivado | La opción del jugador |
+| Evolución salvaje ([combate](../modules/game/battle.md#extras-del-ruleset)) | Inerte (las reglas `original` no tienen el bloque) | La opción del jugador, con reglas que la permitan |
 | Cooperativo en línea | Sí (la variante del host rige el mundo compartido) | Sí |
 | Versus en línea | Igual en ambas: no es una partida de historia | Igual |
 

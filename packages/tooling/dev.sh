@@ -100,8 +100,11 @@ Usage: packages/tooling/dev.sh <command> [args]
                       (packages/tooling/ci/module_lint.py), or only the staged ones, or only the
                       ones changed since the commit; and the limits of the code added or moved
                       (in the index with --staged); except with --staged, it also checks the
-                      feature map and the duplicate code, whose new clones since the commit fail
-                      (apps/docs/architecture/modules.md)
+                      feature map, the duplicate code, whose new clones since the commit fail
+                      (apps/docs/architecture/modules.md), that every screen has a sheet in
+                      every skin (packages/tooling/ci/skin_coverage.py, the whole tree) and that
+                      those sheets restyle what the generic layer styles
+                      (packages/tooling/ci/skin_look.py)
   setup-hooks         Check the publication policy (the commit and its message) and run the
                       formatters and linters on every commit: git's hooks folder becomes $hooks_dir
   tidy [args]         Run clang-tidy on the sources in parallel, passing it args (needs a configure,
@@ -449,6 +452,8 @@ format_staged() {
 architecture_checks() {
   local since="$1" status=0
   python3 -B "$root/packages/tooling/ci/feature_map.py" || status=1
+  python3 -B "$root/packages/tooling/ci/skin_coverage.py" || status=1
+  python3 -B "$root/packages/tooling/ci/skin_look.py" || status=1
   python3 -B "$root/packages/tooling/ci/clone_check.py" ${since:+--since "$since"} || status=1
   if [[ -n "$since" ]]; then
     python3 -B "$root/packages/tooling/ci/arch_limits.py" --since "$since" || status=1

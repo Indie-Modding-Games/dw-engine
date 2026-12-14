@@ -59,6 +59,8 @@
 			<p id="dialog-text"></p>
 			<p id="dialog-file"></p>
 		</div>
+		<!-- The partner extras' questions (an addition, partner_rewind): Devolve and the rite of return. -->
+		<div id="extra-question" class="box"><p id="extra-line"></p></div>
 		<div id="answers" class="box">
 			<button id="yes" class="answer" onclick="choose_row(document, 0)" text-key="main.main_menu_save_labels.0013"></button>
 			<button id="no" class="answer" onclick="choose_row(document, 1)" text-key="main.main_menu_save_labels.0014"></button>

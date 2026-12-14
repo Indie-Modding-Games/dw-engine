@@ -316,6 +316,9 @@ return {
   script = 49,
   sections = {
     [0x51] = function(original)
+      if story.trigger(247) then
+        return original()
+      end
       story.call_routine(256)
       if story.var(110) == 0 then
         return original()

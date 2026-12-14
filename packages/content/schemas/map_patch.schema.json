@@ -98,6 +98,41 @@
         }
       }
     },
+    "npcs_add": {
+      "description": "Whole NPC records put after the data's (with the keys of the data's npcs); the map holds at most 8 in all.",
+      "type": "array", "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": ["type_id", "digimon", "follow_mode", "position", "rotation", "tracking_range", "unknown_12", "script_id", "hp", "mp", "current_hp", "current_mp", "off", "def", "speed", "brain", "bits", "charge_mode", "unknown_2a", "moves", "moves_prio", "flee", "ai_sections", "waypoints"],
+        "additionalProperties": false,
+        "properties": {
+          "type_id": { "type": "integer" },
+          "digimon": { "description": "Id of the species, or null. The species must have its model.", "type": ["string", "null"], "assetReference": "digimon/{}/model" },
+          "follow_mode": { "type": "integer" },
+          "position": { "$ref": "#/$defs/vector3" },
+          "rotation": { "$ref": "#/$defs/vector3" },
+          "tracking_range": { "type": "integer" },
+          "unknown_12": { "type": "integer" },
+          "script_id": { "type": "integer" },
+          "hp": { "type": "integer" },
+          "mp": { "type": "integer" },
+          "current_hp": { "type": "integer" },
+          "current_mp": { "type": "integer" },
+          "off": { "type": "integer" },
+          "def": { "type": "integer" },
+          "speed": { "type": "integer" },
+          "brain": { "type": "integer" },
+          "bits": { "type": "integer" },
+          "charge_mode": { "type": "integer" },
+          "unknown_2a": { "type": "integer" },
+          "moves": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "integer" } },
+          "moves_prio": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "integer" } },
+          "flee": { "$ref": "#/$defs/vector3" },
+          "ai_sections": { "type": "array", "minItems": 8, "maxItems": 8, "items": { "type": "integer" } },
+          "waypoints": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/vector3" } }
+        }
+      }
+    },
     "objects": {
       "description": "Sprites and instances by place; the data must have objects.",
       "type": "object",

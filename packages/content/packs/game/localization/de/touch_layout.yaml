@@ -1,0 +1,8 @@
+# The touch controls' layout editor (ui/touch_layout_editor).
+title: "Touch-Layout"
+help: "Ziehe ein Steuerelement, um es zu verschieben, dann ändere Größe oder trenne es. Esc oder Fertig speichert das Layout."
+smaller: "Kleiner"
+bigger: "Größer"
+split: "Trennen / verbinden"
+reset: "Zurücksetzen"
+done: "Fertig"

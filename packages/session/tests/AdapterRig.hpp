@@ -25,13 +25,14 @@ std::vector<std::unique_ptr<SessionSystem>> systemsOf(std::unique_ptr<System>...
   return all;
 }
 
-// The inventory adapter on the inventory tests' made-up items, its evolution items going to
-// `evolution` (nullptr: nowhere).
-inline std::unique_ptr<InventoryAdapter> fixtureInventory(const TestPacks& packs,
-                                                          EvolutionAdapter* evolution) {
+// The inventory adapter on the inventory tests' made-up items (or `items`), its evolution items
+// going to `evolution` (nullptr: nowhere).
+inline std::unique_ptr<InventoryAdapter>
+fixtureInventory(const TestPacks& packs, EvolutionAdapter* evolution,
+                 assets::ItemTable items = game::inventory::testing::fixtureItems()) {
   return std::make_unique<InventoryAdapter>(
       InventoryAdapterDesc{.files = &packs.files(),
-                           .items = game::inventory::testing::fixtureItems(),
+                           .items = std::move(items),
                            .effects = game::inventory::testing::fixtureEffects(),
                            .evolution = evolution});
 }

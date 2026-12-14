@@ -60,6 +60,7 @@ body {
 	line-height: 57dp;
 	text-align: center;
 	font-size: 33dp;
+	white-space: nowrap;
 }
 
 /* The heading of the table: the item's column and the count's. */
@@ -81,7 +82,7 @@ body {
 	height: 21dp;
 }
 
-.label-menu { left: 21dp; width: 60dp; }
+.label-menu { left: 21dp; width: auto; white-space: nowrap; }
 .label-count { left: 327dp; width: 66dp; }
 
 /* renderSelectionCursor: a grey bar with a light top and left edge and a dark bottom and right one. */
@@ -122,6 +123,19 @@ body {
 	right: 0;
 	top: 12dp;
 }
+
+/* With shop extras, each row's item icon before its name. */
+.icon {
+	position: absolute;
+	left: 0;
+	top: 4dp;
+	width: 48dp;
+	height: 48dp;
+}
+
+.icon.hidden { display: none; }
+
+.row.with-icon { padding-left: 54dp; }
 
 /* itemKeeperFillItemList: a row that cannot go to the other side is red (colour 3). */
 .row.stuck { color: #e03028; }

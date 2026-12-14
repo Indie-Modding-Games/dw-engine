@@ -37,6 +37,7 @@
 #include "battle/screen/BattleScreen.hpp"
 #include "battle_ground.hpp"
 #include "boss_arrival_scene.hpp"
+#include "care/field/CareMenu.hpp"
 #include "chart_requirements.hpp"
 #include "coop/trades/BulkTrades.hpp"
 #include "curling/match/CurlingScreen.hpp"
@@ -93,6 +94,17 @@ bool walksOnItsOwn(const assets::VirtualFileSystem& files, std::string_view spec
          std::ranges::any_of(animations->items(), [](const core::YamlNode& node) {
            return node.isScalar() && node.text() == "anim_02";
          });
+}
+
+// Whether a field key's screen (the island map, the care menu) may open: the field runs free.
+bool fieldKeyOpens(const PlayParts& parts, bool canOpen) {
+  return canOpen && !playing::paused(parts) && playing::menuShutBy(parts).empty() &&
+         playing::walksByPointer(parts);
+}
+
+bool optionOn(const ui::Ui& ui, std::string_view option) {
+  const ui::UiValue value = ui.setting(option);
+  return !std::holds_alternative<bool>(value) || std::get<bool>(value);
 }
 
 } // namespace
@@ -171,19 +183,28 @@ void PlayInputs::openWorldMap() {
 }
 
 void PlayInputs::pressWorldMap(const input::InputState& input, bool canOpen) {
-  const ui::UiValue enabled = parts_.core.ui.setting(WorldMapSetting);
   const WorldMapKeyStep step = worldMapKeyStep({
       .mapPressed = input.wasPressed(WorldMapAction),
       .cancelPressed = false,
       .open = parts_.venues.worldMapScreen.isOpen(),
-      .canOpen = canOpen && !playing::paused(parts_) && playing::menuShutBy(parts_).empty() &&
-                 playing::walksByPointer(parts_),
-      .enabled = !std::holds_alternative<bool>(enabled) || std::get<bool>(enabled),
+      .canOpen = fieldKeyOpens(parts_, canOpen),
+      .enabled = optionOn(parts_.core.ui, WorldMapSetting),
   });
   if (step == WorldMapKeyStep::Open) {
     openWorldMap();
   } else if (step == WorldMapKeyStep::Close) {
     parts_.venues.worldMapScreen.close();
+  }
+}
+
+void PlayInputs::pressCare(const input::InputState& input, bool canOpen) {
+  if (!input.wasPressed(CareAction) || parts_.venues.worldMapScreen.isOpen()) {
+    return;
+  }
+  if (careMenuOpens({.canOpen = fieldKeyOpens(parts_, canOpen),
+                     .enabled = optionOn(parts_.core.ui, CareMenuSetting),
+                     .playing = parts_.core.game.session->playing()})) {
+    parts_.core.ui.show(CareMenuDocument, true);
   }
 }
 

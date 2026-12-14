@@ -17,13 +17,15 @@ cloud_scatter: 100
 # tamer.c: tamerTickTraining: the player (state 8) sets its clip 10 and looks at the partner every frame.
 watch_animation: 10
 # trn_hud.c: the stats box waits 100 frames, then counts one point per frame with playSound(0, 0x16),
-# capped at 9999 for HP and MP and 999 for the rest.
+# capped at 9999 for HP and MP and 999 for the rest. points_per_frame (optional, 1 when missing) is the engine's: the
+# fast_tallies option raises it and shortens the delay.
 count:
   delay_frames: 100
   sound_slot: 0
   sound: 22
   hp_mp_max: 9999
   stat_max: 999
+  points_per_frame: 1
 # What every course has in common: the apparatus (the partner walks to it and the camera follows it at speed 10), the session of
 # 1200 frames (or until canceled), 20 frames of pause after the count, the sounds at the start (9) and at the end (10)
 # and the walk and finish animations (0x12). Below, the course's own choreography.

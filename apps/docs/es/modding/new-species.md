@@ -52,7 +52,15 @@ care:
 `format`, `id` y `level` son obligatorios; el resto lleva los valores del ejemplo hasta que lo ajustes. `stats` son
 las estadísticas hacia las que sube una evolución a ella, `size` es su cuerpo para las colisiones (que cuadre con tu
 modelo) y `care` sus horas de hambre, energía y baño. Añade `moves:` (como mucho 16 ids de técnica) para elegir sus
-técnicas, y `requires:` con los ids de otras especies sin las que no puede estar.
+técnicas, y `requires:` con los ids de otras especies sin las que no puede estar. `specialties: [3]` elige sus
+especialidades (fuego si no se pone), y `finisher:` le da un remate propio, nombrado en sus textos
+([especialidades y remate](species.md#especialidades-y-remate)).
+
+`care: { free: true }` crea un compañero sin cuidados: nunca tiene hambre (rechaza la comida, que se queda en la
+bolsa; las medicinas y los objetos de evolución siguen funcionando), sueño, cansancio, enfermedad ni heridas, nunca
+necesita el baño, mantiene la disciplina en 100 y nunca se enfurruña. Felicitar y Regañar salen en gris. Sigue
+envejeciendo y muere de vejez como siempre. Si no se pone, `free` es falso y los cuidados son los de cualquier otra
+especie.
 
 El estilo chibi del juego (activo por defecto) dibuja un modelo que no es del juego original con las proporciones del
 original, la cabeza más grande y los miembros más cortos, conservando su tamaño. Si tu modelo ya está estilizado,
@@ -198,6 +206,7 @@ fichero muestra el texto en inglés.
 ```yaml
 name: "Cragmon"
 description: "Un campeón de piedra que vigila los caminos de montaña."
+finisher: "Triturarrocas"      # solo con un finisher: en species.yaml
 ```
 
 ## 6. Opcional: evolución, tabla e icono

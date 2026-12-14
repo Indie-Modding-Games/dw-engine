@@ -116,12 +116,13 @@ std::string patchNames(std::span<const script::LuaPatch> patches, std::uint16_t 
 // back. The patches' lines have no offsets, so a patched module is read without its line map.
 core::Result<script::LuaListing>
 readPatchedModule(std::string_view id, std::optional<std::string_view> code, std::uint16_t script,
-                  std::span<const script::LuaPatch> patches, std::vector<std::string>& notes) {
+                  std::span<const script::LuaPatch> patches, std::span<const std::string> maps,
+                  std::vector<std::string>& notes) {
   auto composed = script::composeLuaPatches(code, script, patches);
   if (!composed) {
     return core::fail(std::format("{}: {}", id, composed.error().message));
   }
-  auto module = script::readLuaModule(composed->code);
+  auto module = script::readLuaModule(composed->code, nullptr, {}, maps);
   if (!module) {
     return core::fail(std::format("{}: {}", id, composed->located(module.error().message)));
   }
@@ -153,11 +154,12 @@ std::optional<script::LuaLineMap> readLineMap(const assets::VirtualFileSystem& f
 // A story module no patch changes, read with its line map when the pack has one.
 core::Result<script::LuaListing> readPlainModule(const assets::VirtualFileSystem& files,
                                                  const std::string& id, std::string_view code,
+                                                 std::span<const std::string> maps,
                                                  std::vector<std::string>& notes) {
   std::string linesProblem;
   const std::optional<script::LuaLineMap> lines =
       readLineMap(files, id + std::string{LinesSuffix}, linesProblem);
-  auto module = script::readLuaModule(code, lines ? &*lines : nullptr);
+  auto module = script::readLuaModule(code, lines ? &*lines : nullptr, {}, maps);
   if (!module) {
     return core::fail(std::format("{}: {}", id, module.error().message));
   }
@@ -188,7 +190,8 @@ core::Result<std::string> readPackText(const assets::VirtualFileSystem& files,
 // Every story module of the packs with the packs' story patches applied, read back, by the script
 // id it returns.
 core::Result<std::map<std::uint16_t, script::LuaListing>>
-readStoryModules(const assets::VirtualFileSystem& files, std::vector<std::string>& notes) {
+readStoryModules(const assets::VirtualFileSystem& files, std::vector<std::string>& notes,
+                 std::span<const std::string> maps) {
   auto patches = readPatches(files);
   if (!patches) {
     return std::unexpected{patches.error()};
@@ -217,8 +220,8 @@ readStoryModules(const assets::VirtualFileSystem& files, std::vector<std::string
     }
     if (std::in_range<std::uint16_t>(*number) &&
         patched.erase(static_cast<std::uint16_t>(*number)) != 0) {
-      auto module =
-          readPatchedModule(id.str(), *code, static_cast<std::uint16_t>(*number), *patches, notes);
+      auto module = readPatchedModule(id.str(), *code, static_cast<std::uint16_t>(*number),
+                                      *patches, maps, notes);
       if (!module) {
         failures.push_back(module.error().message);
       } else {
@@ -226,7 +229,7 @@ readStoryModules(const assets::VirtualFileSystem& files, std::vector<std::string
       }
       continue;
     }
-    auto module = readPlainModule(files, id.str(), *code, notes);
+    auto module = readPlainModule(files, id.str(), *code, maps, notes);
     if (!module) {
       failures.push_back(module.error().message);
       continue;
@@ -236,7 +239,7 @@ readStoryModules(const assets::VirtualFileSystem& files, std::vector<std::string
   // The scripts that only patches give (the game runs them without a module).
   for (const std::uint16_t script : patched) {
     const std::string id = std::format("{}{:03}", StoryPrefix, script);
-    auto module = readPatchedModule(id, std::nullopt, script, *patches, notes);
+    auto module = readPatchedModule(id, std::nullopt, script, *patches, maps, notes);
     if (!module) {
       failures.push_back(module.error().message);
     } else {

@@ -103,6 +103,11 @@ TEST_CASE("the mist shows on its screens with the palettes the story leaves (ren
   // renderMapOverlays: 115-119, 121, 0xa3 and 0xdc; not mist06 (120) nor File City.
   CHECK_FALSE(mistThisFrame(120, mist, false, false).has_value());
   CHECK_FALSE(mistThisFrame(204, mist, false, false).has_value());
+  // A map whose entry says `mist` (an added one, numbered past the original's) is one more of the
+  // others.
+  const auto marked = mistThisFrame(300, mist, false, false, true);
+  REQUIRE(marked.has_value());
+  CHECK(marked->frontPalette == 1);
   // MIST_CLUT_Y 0x10 for mist01-04 and 07, 0x50 for mist05 (0x77): palettes 1 and 5.
   const auto mist01 = mistThisFrame(115, mist, false, false);
   REQUIRE(mist01.has_value());

@@ -3,7 +3,7 @@
 
 body #window, body #confirm, body #description {
 	border: 3dp transparent;
-	background-color: #2d384080;
+	background-color: #2d3840b8;
 	decorator: original-box(3dp) border-box, image(box-tl scale-none left top) border-box, image(box-tr scale-none right top) border-box,
 		image(box-bl scale-none left bottom) border-box, image(box-br scale-none right bottom) border-box;
 }
@@ -21,6 +21,8 @@ body #confirm, body #description {
 
 .row, #confirm, #description, #prompts { font-family: original-look; color: #d0d0d0; }
 .row { font-family: original-look-dialogue; }
+#prompts .prompt { display: inline-block; padding-right: 6dp; background-color: #1d262ed0; }
+#prompts .prompt.hidden { display: none; }
 body .row.stuck { color: #e03028; }
 
 /* The rows keep the original's size: the modern look this skin extends gives its own lists 22dp
@@ -28,3 +30,6 @@ body .row.stuck { color: #e03028; }
 .row {
 	font-size: 33dp;
 }
+
+/* The key row 9dp higher, in the gap between the two boxes instead of on the dialogue box's top edge (O-115). */
+#prompts { top: 450dp; }

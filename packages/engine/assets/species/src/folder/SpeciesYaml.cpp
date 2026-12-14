@@ -58,7 +58,7 @@ SpeciesCare readCare(assets::YamlReader& reader, const YamlNode& node) {
   reader.expectKeys(node, "care", {},
                     {"hunger_hours", "energy_cap", "energy_threshold", "energy_usage", "poop_timer",
                      "poop_size", "favorite_food", "sleep_cycle", "favored_region", "training_type",
-                     "weight", "view", "unknown_0e"});
+                     "weight", "view", "unknown_0e", "free"});
   if (const YamlNode* hours = node.find("hunger_hours")) {
     readHunger(reader, *hours, care);
   }
@@ -77,6 +77,9 @@ SpeciesCare readCare(assets::YamlReader& reader, const YamlNode& node) {
   care.favoredRegion = optionalInt(reader, node, "favored_region", care.favoredRegion);
   care.trainingType = optionalInt(reader, node, "training_type", care.trainingType);
   care.weight = optionalInt(reader, node, "weight", care.weight);
+  if (const YamlNode* free = node.find("free")) {
+    care.free = reader.boolean(*free);
+  }
   return care;
 }
 
@@ -107,7 +110,7 @@ core::Result<SpeciesDefinition> readSpecies(assets::YamlReader& reader, const Ya
                                             std::string_view file) {
   reader.expectKeys(root, "species", {"format", "id", "level"},
                     {"type", "size", "stats", "care", "moves", "requires", "chibi", "original",
-                     "battle", "shell", "sounds"});
+                     "battle", "shell", "sounds", "specialties", "finisher"});
   if (intOf(reader, root, "format") != SpeciesFormat && reader.ok()) {
     reader.fail(*root.find("format"), std::format("this engine reads format {}", SpeciesFormat));
   }
@@ -148,8 +151,9 @@ core::Result<SpeciesDefinition> readSpecies(assets::YamlReader& reader, const Ya
     species.care = readCare(reader, *care);
   }
   species.moves = readTexts(reader, root.find("moves"), "moves");
-  if (species.moves.size() > MaxMoves) {
-    reader.fail(*root.find("moves"), "at most 16 moves for now");
+  readSpeciesBattle(reader, root, species);
+  if (species.moves.size() + (species.finisher ? 1 : 0) > MaxMoves) {
+    reader.fail(root, "at most 16 moves (the finisher is one) for now");
   }
   species.dependencies = readDependencies(reader, root);
   if (const YamlNode* chibi = root.find("chibi")) {
@@ -182,10 +186,14 @@ core::Result<SpeciesText> parseTextYaml(std::string_view text, std::string_view 
   return readFolderYaml<SpeciesText>(
       text, file,
       [](assets::YamlReader& reader, const YamlNode& root) -> core::Result<SpeciesText> {
-        reader.expectKeys(root, "text", {"name"}, {"description"});
-        SpeciesText read{.name = reader.text(reader.field(root, "name")), .description = {}};
+        reader.expectKeys(root, "text", {"name"}, {"description", "finisher"});
+        SpeciesText read{
+            .name = reader.text(reader.field(root, "name")), .description = {}, .finisher = {}};
         if (const YamlNode* description = root.find("description")) {
           read.description = reader.text(*description);
+        }
+        if (const YamlNode* finisher = root.find("finisher")) {
+          read.finisher = reader.text(*finisher);
         }
         if (reader.ok() && read.name.empty()) {
           reader.fail(root, "the name is empty");

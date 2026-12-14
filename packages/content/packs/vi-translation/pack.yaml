@@ -1,0 +1,20 @@
+id: vi_translation
+version: 0.1.0
+layer: base
+priority: 2
+name:
+  en: "Vietnamese translation"
+  es: "Traducción al vietnamita"
+  vi: "Bản dịch tiếng Việt"
+description:
+  en: "The team's own translation of the original's texts into Vietnamese, as a delta over text/en of the base pack: only the Vietnamese, with the keys of text/en. See apps/docs/guides/translate.md."
+  es: "Traducción propia del equipo de los textos del original al vietnamita, como delta sobre text/en del paquete base: solo el vietnamita, con las claves de text/en. Ver apps/docs/guides/translate.md."
+  vi: "Bản dịch của nhóm cho các văn bản gốc sang tiếng Việt, dưới dạng phần bổ sung trên text/en của gói cơ sở: chỉ có tiếng Việt, với các khóa của text/en. Xem apps/docs/guides/translate.md."
+dependencies:
+  - id: base
+    min_version: 0.1.0
+schemas:
+  sign_overlay:
+    - signs/*/*
+  species_text:
+    - digimon/*/text/*

@@ -19,6 +19,7 @@
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
 #include <MapDocument.hpp>
+#include <MapTable.hpp>
 #include <PlayerRetreat.hpp>
 #include <PlayerTrail.hpp>
 #include <ScreensCommandMenu.hpp>
@@ -151,7 +152,10 @@ std::vector<std::int32_t> joiningNpcs(BattleScreenState& s, std::int32_t touched
   const FieldFeature& scene = *s.desc.scene;
   const game::field::Field& field = scene.field();
   const game::battle::BattleRules& rules = s.desc.battle->tables().rules();
-  const bool concave = std::ranges::contains(rules.joining.concaveMaps, field.terrain().mapId());
+  const assets::MapTable* maps = scene.queries().mapTable();
+  const assets::MapEntry* entry = maps != nullptr ? maps->find(field.terrain().mapId()) : nullptr;
+  const bool concave = (entry != nullptr && entry->concave) ||
+                       std::ranges::contains(rules.joining.concaveMaps, field.terrain().mapId());
   const assets::CollisionCell player =
       assets::collisionCellAt(field.actors().host().state().position);
   const assets::CollisionCell partner =
@@ -426,6 +430,12 @@ void endExit(BattleScreenState& s) {
   if (s.desc.scene != nullptr) {
     // The player's battle stance gives way to the field's own clips.
     s.desc.scene->parts().actors.playerSceneClip.playPlayerSceneClip(std::nullopt);
+    for (const auto& [npc, species] : std::exchange(s.leave.evolvedNpcs, {})) {
+      if (auto shown = s.desc.scene->parts().actors.speciesModels.showNpcSpecies(npc, species);
+          !shown) {
+        core::logWarning("battle: the evolved enemy keeps its new look: {}", shown.error().message);
+      }
+    }
     s.desc.scene->parts().battle.fighters.releaseFighters(s.fight.fixedFight);
     for (const std::int32_t npc : std::exchange(s.leave.onScreenAtStart, {})) {
       const bool enemy = std::ranges::contains(s.fight.enemyNpcs, npc);

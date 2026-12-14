@@ -168,6 +168,10 @@ entries:
     value: Text
     summary: "The icon of a strip command; empty for the finisher."
   - kind: Setting
+    name: "versus.f.<n>.menu.<n>.icon_image"
+    value: Text
+    summary: "The image of a strip technique's added specialty (a pack's), or empty."
+  - kind: Setting
     name: "versus.f.<n>.command_name"
     value: Text
     summary: "The text key of the command pointed at, or empty."
@@ -289,7 +293,7 @@ entries:
     name: "versus.fighters"
     value: Table
     signature: "(): table"
-    summary: "The two sides, the host first: hp, max_hp, mp, max_mp, segments, finisher_ready, hover, icons (the strip) and command_key (the command pointed at)."
+    summary: "The two sides, the host first: hp, max_hp, mp, max_mp, segments, finisher_ready, hover, icons (the strip), icon_images (an added specialty's image per icon, or \"\") and command_key (the command pointed at)."
   - kind: Query
     name: "versus.log"
     value: Table

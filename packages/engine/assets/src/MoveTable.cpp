@@ -20,6 +20,12 @@ namespace {
 using core::YamlNode;
 
 constexpr std::string_view LearnChancesKey = "learn_chances";
+constexpr std::string_view SupportKey = "support";
+constexpr std::string_view FinisherKey = "finisher";
+constexpr std::string_view EffectKey = "effect";
+constexpr std::string_view DodgeableKey = "dodgeable";
+constexpr std::string_view SupportText = "support";
+constexpr std::int32_t Hundred = 100;
 
 std::optional<LearnChances> readLearnChances(YamlReader& reader, const YamlNode& move) {
   const YamlNode* node = move.find(LearnChancesKey);
@@ -35,12 +41,48 @@ std::optional<LearnChances> readLearnChances(YamlReader& reader, const YamlNode&
   return chances;
 }
 
+bool readFlag(YamlReader& reader, const YamlNode& move, std::string_view key) {
+  const YamlNode* node = move.find(key);
+  return node != nullptr && reader.boolean(*node);
+}
+
+std::optional<std::string> readOptionalText(YamlReader& reader, const YamlNode& move,
+                                            std::string_view key) {
+  const YamlNode* node = move.find(key);
+  return node != nullptr ? reader.optionalText(*node) : std::nullopt;
+}
+
+std::optional<MoveSupport> readSupport(YamlReader& reader, const YamlNode& move) {
+  const YamlNode* node = move.find(SupportKey);
+  if (node == nullptr) {
+    return std::nullopt;
+  }
+  if (!reader.expectKeys(
+          *node, SupportText, {},
+          {"heal_percent", "offense", "defense", "speed", "ally", "ai_heal_below_percent"})) {
+    return std::nullopt;
+  }
+  const auto percent = [&](std::string_view key, std::int32_t fallback) {
+    const std::int32_t value = reader.optionalInteger<std::int32_t>(*node, key).value_or(fallback);
+    if (reader.ok() && (value < 0 || value > Hundred)) {
+      reader.fail(*node, messages::formatMessage(messages::NotPercent, key));
+    }
+    return value;
+  };
+  return MoveSupport{.healPercent = percent("heal_percent", 0),
+                     .offense = percent("offense", 0),
+                     .defense = percent("defense", 0),
+                     .speed = percent("speed", 0),
+                     .ally = readFlag(reader, *node, "ally"),
+                     .aiHealBelowPercent = percent("ai_heal_below_percent", Hundred)};
+}
+
 MoveEntry readMove(YamlReader& reader, const YamlNode& node) {
   if (!reader.expectKeys(node, messages::MoveText,
                          {"id", EntryIndexKey, "name", "distance", "power", "mp_cost", "iframes",
                           "range", "special", "status", "accuracy", "status_chance", "unknown_0d",
                           "unknown_0e", "unknown_0f"},
-                         {LearnChancesKey})) {
+                         {LearnChancesKey, SupportKey, FinisherKey, DodgeableKey, EffectKey})) {
     return {};
   }
   const auto integer = integerFields(reader, node);
@@ -59,7 +101,11 @@ MoveEntry readMove(YamlReader& reader, const YamlNode& node) {
           .flags = integer("unknown_0d"),
           .unknown0e = integer("unknown_0e"),
           .unknown0f = integer("unknown_0f"),
-          .learnChances = readLearnChances(reader, node)};
+          .learnChances = readLearnChances(reader, node),
+          .added = {.support = readSupport(reader, node),
+                    .finisher = readFlag(reader, node, FinisherKey),
+                    .dodgeable = readFlag(reader, node, DodgeableKey),
+                    .effect = readOptionalText(reader, node, EffectKey)}};
 }
 
 core::Result<MoveTable> readMoveTable(const YamlNode& root,

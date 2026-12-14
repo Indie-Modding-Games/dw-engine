@@ -45,6 +45,9 @@ struct TournamentFlow {
   bool championDue = false;
   // The champion's climb showed; the champion scene follows it.
   bool championNext = false;
+  // The story goes on once the tournament is over (a pack's cup entered at the counter may run
+  // with no script waiting).
+  bool storyWaits = true;
 };
 
 // The arena the cup is fought in, and where the player and the partner stood on the map.

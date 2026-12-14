@@ -98,14 +98,15 @@ struct ChartPage {
 };
 
 void checkOnePage(ChartPage& chart) {
-  // Every cell fits its box: the original's one page, five boxes, cells where the game puts them.
+  // Every cell fits its box: the original's one page, cells where the game puts them, and the Mega
+  // box drawn empty beside the Ultimate one (the Champion and Ultimate columns closer).
   CHECK_FALSE(chart.chartHas("chart-paged"));
-  CHECK_FALSE(chart.chartHas("chart-mega"));
-  CHECK_FALSE(chart.ui->elementHasClass("pause_menu", "panel", "chart-wide"));
+  CHECK(chart.chartHas("chart-mega"));
+  CHECK(chart.ui->elementHasClass("pause_menu", "panel", "chart-wide"));
   CHECK(chart.left(0) == "54dp");
   CHECK(chart.top(0) == "30dp");
-  CHECK(chart.left(3) == "714dp");
-  CHECK(chart.left(5) == "786dp");
+  CHECK(chart.left(3) == "687dp");
+  CHECK(chart.left(5) == "753dp");
   chart.press(input::keys::Return);
   CHECK(chart.focused() == "chart-cell-0");
   chart.press(input::keys::Down);
@@ -164,7 +165,7 @@ void checkSecondPage(ChartPage& chart) {
   publishSmallChart(*chart.ui, 10);
   chart.settle();
   CHECK(chart.chartHas("chart-paged"));
-  CHECK_FALSE(chart.chartHas("chart-mega"));
+  CHECK(chart.chartHas("chart-mega"));
   CHECK(chart.top(7) == "372dp");
   CHECK(chart.left(8) == "54dp");
   CHECK(chart.top(8) == "594dp");
@@ -273,24 +274,24 @@ void checkMegaBoxWithSecondPage(ChartPage& chart) {
 }
 
 void checkBackToOnePage(ChartPage& chart) {
-  // Back to the original's cells: one page, five boxes.
+  // Back to the original's cells: one page, the Mega box empty.
   chart.ui->setSetting("canonical_stages", false);
   publishSmallChart(*chart.ui, 6);
   chart.settle();
   CHECK_FALSE(chart.chartHas("chart-paged"));
-  CHECK_FALSE(chart.chartHas("chart-mega"));
+  CHECK(chart.chartHas("chart-mega"));
   CHECK_FALSE(chart.offPage("chart-cell-3"));
-  CHECK(chart.left(3) == "714dp");
+  CHECK(chart.left(3) == "687dp");
   CHECK(chart.pagesTop() == "0dp");
 }
 
 } // namespace
 
 // The chart's pages and Mega box (apps/docs/modules/apps/game.md, «Canonical stages»): the
-// original's one page while every box's cells fit its grid; the Mega box (the canonical stages or
-// the Mega step's Megas) as a sixth box on the same page; and the cells past a box's grid on a next
-// page with the same boxes, reached with Down past a column's last cell, Down on the tab, the wheel
-// or the arrow, and left with Up, the cursor in its column.
+// original's one page while every box's cells fit its grid; the Mega box always a sixth box on the
+// same page (with the canonical stages' or the Mega step's Megas, or empty); and the cells past a
+// box's grid on a next page with the same boxes, reached with Down past a column's last cell, Down
+// on the tab, the wheel or the arrow, and left with Up, the cursor in its column.
 TEST_CASE("the original skin's chart draws the Mega box and pages past a full box") {
   ChartPage chart;
   publishSmallChart(*chart.ui, 6);

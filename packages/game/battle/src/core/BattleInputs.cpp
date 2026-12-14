@@ -260,8 +260,8 @@ bool BattleBag::bagAvailableFor(FighterId thrower) const {
   if (ally == nullptr) {
     return bagAvailable();
   }
-  return !core().result && !core().state.tamerless && !ally->fleeFrames && !ally->thrownItem &&
-         !core().state.fighters.at(thrower).gone();
+  return !core().result && !core().state.tamerless && !core().state.noItems && !ally->fleeFrames &&
+         !ally->thrownItem && !core().state.fighters.at(thrower).gone();
 }
 
 core::Result<void> BattleBag::throwItem(ThrownItem item, FighterId thrower, FighterId target) {
@@ -315,12 +315,14 @@ std::optional<std::int32_t> BattleCommands::partnerMoveCost(std::size_t slot, Fi
     return folderMpCost(*core().rules, *core().moves, *ref, condition);
   }
   const bool unwell = condition.sick || condition.injured;
-  return partnerMpCost(*core().rules, core().moves->at(*ref).mpCost, fighter.stats.brain, unwell);
+  const BattleMove& move = core().moves->at(*ref);
+  return traitMpCost(fighter, move,
+                     partnerMpCost(*core().rules, move.mpCost, fighter.stats.brain, unwell));
 }
 
 bool BattleBag::bagAvailable() const {
-  return !core().result && !core().state.tamerless && !core().state.fleeFrames &&
-         !core().state.thrownItem && !core().state.matchClock;
+  return !core().result && !core().state.tamerless && !core().state.noItems &&
+         !core().state.fleeFrames && !core().state.thrownItem && !core().state.matchClock;
 }
 
 core::Result<void> BattleBag::openBag() {

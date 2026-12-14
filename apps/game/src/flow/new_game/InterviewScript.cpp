@@ -1,6 +1,8 @@
 #include "flow/new_game/InterviewScript.hpp"
 
+#include <AssetsSpeciesTablesPack.hpp>
 #include <CoreLog.hpp>
+#include <LocalizationCatalog.hpp>
 
 #include <algorithm>
 #include <array>
@@ -28,6 +30,10 @@ constexpr std::uint8_t NameThePartner = 0x1A;
 constexpr std::uint8_t PartnerNameAsked = 0x1B;
 constexpr std::uint8_t NameThePartnerAgain = 0x1D;
 constexpr std::uint8_t Done = 0x1F;
+// A pack's interview (NewGameSceneRules::interview): its next page, and the row picked on top of
+// the first answer's state.
+constexpr std::uint8_t InterviewPage = 0x40;
+constexpr std::uint8_t InterviewAnswer = 0x50;
 
 // The lines of the scene's table (newGameStateMachine: resolveMapHeadEntry(0x4D6, i)).
 constexpr std::size_t Greeting = 0x10;
@@ -96,6 +102,55 @@ StoryInput storyInputOf(const InterviewProgress& progress, const InterviewBox& b
   return StoryInput::None;
 }
 
+// A pack's interview in place of the original's questions; false when the state is not its.
+bool stepInterview(const session::NewGameInterview& interview, InterviewProgress& progress,
+                   InterviewBox& box, const InterviewNames& names) {
+  std::uint8_t& state = progress.state;
+  if (state == 0x02) {
+    state = InterviewPage;
+  }
+  const auto row = static_cast<std::size_t>(state) - InterviewAnswer;
+  if (state >= InterviewAnswer && row < session::InterviewMostAnswers) {
+    progress.picks.push_back(row);
+    ++progress.question;
+    progress.introSaid = false;
+    state = InterviewPage;
+  }
+  if (state != InterviewPage) {
+    return false;
+  }
+  if (progress.question >= interview.questions.size()) {
+    progress.partner = session::interviewPartner(interview, progress.picks);
+    core::logDebug("[new-game] interview: {} answers pick '{}'", progress.picks.size(),
+                   *progress.partner);
+    state = AfterAnswer;
+    return false;
+  }
+  const session::InterviewQuestion& question = interview.questions[progress.question];
+  if (question.intro && !progress.introSaid) {
+    progress.introSaid = true;
+    progress.next = InterviewPage;
+    box.say(std::vector<std::string>{*question.intro}, names, progress.ticks);
+    return true;
+  }
+  std::vector<std::string> keys{question.prompt};
+  for (const session::InterviewAnswer& answer : question.answers) {
+    keys.push_back(answer.text);
+  }
+  progress.next = InterviewAnswer;
+  box.ask(std::move(keys), names, progress.ticks);
+  return true;
+}
+
+// The rows the shown selection offers: a pack question's answers, or the original's two choices.
+std::int64_t choicesOf(const NewGameSceneRules& rules, const InterviewProgress& progress) {
+  if (rules.interview && progress.next == InterviewAnswer &&
+      progress.question < rules.interview->questions.size()) {
+    return static_cast<std::int64_t>(rules.interview->questions[progress.question].answers.size());
+  }
+  return InterviewChoices;
+}
+
 } // namespace
 
 InterviewScript::InterviewScript(ui::Ui& ui, NewGameSceneRules rules,
@@ -124,7 +179,7 @@ void InterviewScript::run(const input::InputState& input) {
 
 bool InterviewScript::press(const StoryPress& press) {
   const StoryInput input = storyInputOf(progress_, box_);
-  const auto keys = storyKeysOf(press, input, InterviewChoices);
+  const auto keys = storyKeysOf(press, input, choicesOf(rules_, progress_));
   if (!keys) {
     core::logDebug("[port:story] {} refused: the box waits for {}",
                    contract::commandName(storyCommandOf(press.key)),
@@ -181,6 +236,9 @@ void InterviewScript::step() {
   if (box_.waiting() != InterviewWaiting::Nothing || progress_.endTick) {
     return;
   }
+  if (rules_.interview && stepInterview(*rules_.interview, progress_, box_, names_)) {
+    return;
+  }
   // shop/script_menu.c: newGameStateMachine: a state shows a line and waits for it, or acts.
   const auto shown = std::ranges::find(LineStates, progress_.state, &LineState::state);
   if (shown == LineStates.end()) {
@@ -202,6 +260,8 @@ void InterviewScript::act() {
   case AnswerSecond:
     // pstat 0xFE: the answer that picks the partner (main.c: main).
     names_.answer = static_cast<std::size_t>(state - AnswerFirst);
+    names_.partnerSpecies = localization::tr(assets::speciesNameKey(
+        rules_.partners.at(std::min(*names_.answer, rules_.partners.size() - 1))));
     core::logDebug("[port:story] newGameStateMachine (script_menu.c:1144): answer {} (pstat 0xFE)",
                    *names_.answer);
     state = AfterAnswer;
@@ -273,6 +333,10 @@ bool InterviewScript::finished() const {
 }
 
 session::NewGameChoice InterviewScript::choice() const {
+  if (progress_.partner && !progress_.partner->empty()) {
+    return {
+        .partner = *progress_.partner, .tamerName = names_.tamer, .partnerName = names_.partner};
+  }
   const std::size_t answer = std::min(names_.answer.value_or(0), rules_.partners.size() - 1);
   return {.partner = rules_.partners.at(answer),
           .tamerName = names_.tamer,

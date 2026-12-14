@@ -133,6 +133,7 @@ void tickBattle(BattleScreenState& s, double seconds) {
     }
     stepNumbers(s, frame);
     stepFieldEffects(s, frame);
+    stepWildEvolution(s, frame);
     stepMenu(s, true);
     stepShout(s);
     stepThrow(s);
@@ -185,6 +186,35 @@ void stepFieldEffects(const BattleScreenState& s, const game::battle::BattleEven
                        partner.combatant.radius, event.amount != 0);
     core::logDebug("[port:battle] addHealingParticleEffect (particle.c): over the partner{}",
                    event.amount != 0 ? ", with the ring" : "");
+  }
+}
+
+// A wild enemy that evolved is drawn as its new species from then on, and the fight times it by the
+// new model's clips.
+void stepWildEvolution(BattleScreenState& s, const game::battle::BattleEvents& frame) {
+  if (s.desc.scene == nullptr) {
+    return;
+  }
+  for (const game::battle::BattleEvent& event : frame) {
+    if (event.kind != game::battle::EventKind::WildEvolved || event.fighter == 0 ||
+        event.fighter > s.fight.fighterNpcs.size()) {
+      continue;
+    }
+    const std::int32_t npc = s.fight.fighterNpcs[event.fighter - 1];
+    const auto& evolved = s.fight.battle->state().wildEvolution->evolved;
+    const std::string& species =
+        s.fight.battle->state().fighters.at(event.fighter).combatant.species;
+    if (auto shown = s.desc.scene->parts().actors.speciesModels.showNpcSpecies(npc, species);
+        !shown) {
+      core::logWarning("battle: the evolved enemy is not redrawn: {}", shown.error().message);
+      continue;
+    }
+    if (evolved) {
+      s.leave.evolvedNpcs.emplace_back(npc, evolved->first);
+    }
+    if (std::optional<game::battle::FighterClips> clips = s.fight.bodies->clips(event.fighter)) {
+      s.fight.battle->setClips(event.fighter, std::move(*clips));
+    }
   }
 }
 

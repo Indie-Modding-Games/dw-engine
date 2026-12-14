@@ -1,0 +1,9 @@
+# The game modes (modes/<id>/mode.yaml) and the list a mode is chosen from (ui/new_game_mode). The two the game ships
+# are its variants (apps/docs/architecture/game-variants.md).
+title: "遊戲模式"
+classic_name: "經典強化"
+classic_description: "原版遊戲：劇情、規則與平衡維持原樣，並加上更好的畫面、便利選項與錯誤修正。"
+folder_name: "資料夾模式"
+folder_description: "擴充版遊戲：隱藏內容、所有種族皆可當夥伴、究極階段以及所有選項，規則也包含在內。"
+# A saved game's mode that no installed pack has.
+unknown_name: "未知版本"

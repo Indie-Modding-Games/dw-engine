@@ -1,4 +1,5 @@
 #include <PartnerStatusView.hpp>
+#include <TechniquePages.hpp>
 
 #include <algorithm>
 #include <array>
@@ -168,8 +169,7 @@ equippedTechniqueViewsOf(const game::battle::Combatant& partner,
 
 void setProfileSpecies(PartnerStatusView& view, const assets::DigimonRow& species,
                        std::int32_t activePattern) {
-  view.specials = species.special;
-  view.type = species.type;
+  view.traits = {.specials = species.special, .type = species.type, .level = species.level};
   view.activePattern = activePattern;
 }
 
@@ -253,40 +253,57 @@ bool equippedIn(ChoiceCell cell, const assets::DigimonRow& species,
                              });
 }
 
+TechniqueChoiceView choiceOf(ChoiceCell cell, const TechniqueSources& from) {
+  TechniqueChoiceView choice;
+  const game::battle::MoveCatalog& catalog = *from.catalog;
+  const std::optional<game::battle::MoveRef> selected =
+      scanCatalog(choice, cell, *from.species, *from.moves, catalog);
+  if (!selected) {
+    return choice;
+  }
+  const auto own = from.variants->find(catalog.at(*selected).id);
+  const auto& entry = catalog.at(own != from.variants->end() ? own->second : *selected);
+  choice.technique = techniqueViewOf(from.names->move(*selected), entry);
+  choice.special = entry.special;
+  choice.available = choice.known && choice.speciesSlot >= 0;
+  choice.equipped = equippedIn(cell, *from.species, *from.moves, catalog);
+  return choice;
+}
+
 } // namespace
 
 void setTechniqueChoices(PartnerStatusView& view, const assets::DigimonRow& species,
                          const session::PartnerMoves& moves,
                          const game::battle::MoveCatalog& catalog,
                          const game::battle::MoveVariants& variants, const NameKeys& names) {
+  const TechniqueSources from{.species = &species,
+                              .moves = &moves,
+                              .catalog = &catalog,
+                              .variants = &variants,
+                              .names = &names};
   view.techniqueChoices = {};
   for (std::size_t index = 0; index < view.techniqueChoices.size(); ++index) {
-    const ChoiceCell cell = choiceCellOf(index);
-    auto& choice = view.techniqueChoices[index];
-    const std::optional<game::battle::MoveRef> selected =
-        scanCatalog(choice, cell, species, moves, catalog);
-    if (!selected) {
-      continue;
-    }
-    const auto own = variants.find(catalog.at(*selected).id);
-    const auto& entry = catalog.at(own != variants.end() ? own->second : *selected);
-    choice.technique = techniqueViewOf(names.move(*selected), entry);
-    choice.special = entry.special;
-    choice.available = choice.known && choice.speciesSlot >= 0;
-    choice.equipped = equippedIn(cell, species, moves, catalog);
+    view.techniqueChoices[index] = choiceOf(choiceCellOf(index), from);
   }
   view.canFinishTechniqueEdit = session::canFinishTechniqueEdit(moves, species, catalog);
+}
+
+TechniqueChoiceView techniqueChoiceOf(std::int32_t number, const TechniqueSources& from) {
+  return choiceOf({.canonical = number, .variant = number}, from);
 }
 
 namespace {
 
 void addProfile(ScreenSettings& settings, const PartnerStatusView& view) {
-  settings.push_back({.name = "partner.profile.type", .value = static_cast<double>(view.type)});
+  settings.push_back(
+      {.name = "partner.profile.type", .value = static_cast<double>(view.traits.type)});
+  settings.push_back(
+      {.name = "partner.profile.level", .value = static_cast<double>(view.traits.level)});
   settings.push_back(
       {.name = "partner.profile.active", .value = static_cast<double>(view.activePattern)});
-  for (std::size_t index = 0; index < view.specials.size(); ++index) {
+  for (std::size_t index = 0; index < view.traits.specials.size(); ++index) {
     settings.push_back({.name = "partner.profile.special." + std::to_string(index),
-                        .value = static_cast<double>(view.specials[index].value_or(-1))});
+                        .value = static_cast<double>(view.traits.specials[index].value_or(-1))});
   }
 }
 
@@ -371,6 +388,11 @@ void addTechniqueChoice(ScreenSettings& settings, std::size_t index,
 }
 
 } // namespace
+
+void addTechniqueChoiceSettings(ScreenSettings& settings, std::size_t index,
+                                const TechniqueChoiceView& choice) {
+  addTechniqueChoice(settings, index, choice);
+}
 
 ScreenSettings settingsOf(const PartnerStatusView& view) {
   ScreenSettings settings{

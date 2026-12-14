@@ -91,3 +91,19 @@
 #profile-back:focus { color: #efc63c; decorator: ninepatch(nb-row-outer, nb-row-inner, 1) border-box; }
 #toast { left: 320dp; right: 34dp; bottom: 70dp; font-family: "Pixel Small"; font-size: 26dp; line-height: 26dp; }
 #prompts { left: 34dp; bottom: 18dp; font-family: "Pixel Small"; font-size: 26dp; }
+
+/* 696dp high so it fits the 720dp screen at its own size: shorter rows, the icon name tucked under its icons (P-225);
+   Wins and Losses in Pixel Small like the other labels (P-226); Back in the labels' column, as a plain text row
+   until focused (P-227). */
+#panel { height: 696dp; margin-top: -348dp; }
+.profile-row { height: 52dp; line-height: 46dp; }
+#relay-field { margin-top: 28dp; }
+#icon-name { top: 54dp; line-height: 26dp; }
+#relay-hint { margin-top: 0; margin-bottom: 0; }
+#record-row { margin-top: 0; }
+.record-label { font-family: "Pixel Small"; font-size: 26dp; color: #93a6bc; }
+#profile-back { left: 56dp; bottom: 56dp; decorator: none; }
+#toast { bottom: 56dp; }
+#saved-note { margin-top: 2dp; line-height: 26dp; }
+/* The record in the head in the labels' Pixel Small, so it fits in every language. */
+#head-record { width: 240dp; font-family: "Pixel Small"; font-size: 26dp; }

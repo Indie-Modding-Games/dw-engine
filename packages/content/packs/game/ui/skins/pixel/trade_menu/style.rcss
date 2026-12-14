@@ -1,4 +1,4 @@
-/* The trade in the new look (concept area C, trade_menu: 228-235): the offer list as half a window with brackets,
+/* The trade in the new look (concept area C, trade_menu: 228-235): the offer list as a window with brackets,
    the column titles in light blue over a light-blue rule, the gold line on the focused row, a green mark on what was
    traded, offers you cannot pay greyed; the amount box opaque with its rules and a sunk value field. */
 
@@ -12,7 +12,7 @@ body #window {
 	border: 3dp transparent;
 	background-color: transparent;
 	decorator: image(nb-brk-tl scale-none left top) border-box, image(nb-brk-br scale-none right bottom) border-box,
-		ninepatch(nb-half-outer, nb-half-inner, 1) border-box;
+		ninepatch(nb-box-outer, nb-box-inner, 1) border-box;
 }
 
 .label {
@@ -119,3 +119,8 @@ body #speaker.player {
 	background-color: transparent;
 }
 
+
+/* The row line ends 12dp before the window's inner edge, clear of the lower right bracket (P-175); the result line
+   9dp above the box's bottom line (P-177). */
+#cursor { width: 624dp; }
+body #amount { padding-bottom: 9dp; }

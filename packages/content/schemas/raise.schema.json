@@ -27,6 +27,7 @@
           "favored_region": { "description": "Compared with the regions of each map.", "type": "integer" },
           "training_type": { "type": "integer" },
           "default_weight": { "type": "integer" },
+          "free": { "description": "A care-free partner (species.yaml care.free).", "type": "boolean" },
           "view": {
             "type": "object",
             "required": ["x", "y", "z"],

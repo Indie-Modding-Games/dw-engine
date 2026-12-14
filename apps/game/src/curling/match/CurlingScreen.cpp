@@ -22,12 +22,18 @@ CurlingScreen::CurlingScreen(session::CurlingAdapter& curling, session::GameSess
     : curling_{&curling}, session_{&session}, sound_{sound}, stage_{curling}, hud_{ui},
       events_{events} {}
 
-bool CurlingScreen::start(FieldFeature& scene) {
-  if (auto begun = curling_->begin(*session_); !begun) {
+bool CurlingScreen::start(FieldFeature& scene, std::optional<CurlingCupMatch> cup) {
+  if (cup) {
+    if (auto begun = curling_->beginCup(*session_, cup->opponent); !begun) {
+      core::logWarning("[collections] a curling cup's match: {}", begun.error().message);
+      return false;
+    }
+  } else if (auto begun = curling_->begin(*session_); !begun) {
     core::logWarning("[port:curling] KAR_start (kar.c:778): {}; the scene ends at once",
                      begun.error().message);
     return false;
   }
+  cup_ = std::move(cup);
   running_ = true;
   frameSeconds_ = 0.0;
   buttons_ = {};
@@ -119,6 +125,16 @@ void CurlingScreen::end(FieldFeature& scene) {
   stopRolling();
   stage_.end(scene);
   hud_.close();
+  if (auto cup = std::exchange(cup_, std::nullopt)) {
+    auto scores = curling_->finishCup();
+    if (!scores) {
+      core::logWarning("[collections] a curling cup's match: {}", scores.error().message);
+    }
+    if (cup->done) {
+      cup->done(scores.value_or(std::array<std::int32_t, 2>{0, 0}));
+    }
+    return;
+  }
   if (auto result = curling_->finish(); !result) {
     core::logWarning("[port:curling] KAR_finishMatch (kar.c:945): {}", result.error().message);
   }

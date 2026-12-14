@@ -31,6 +31,8 @@ inline constexpr std::string_view FieldHudNeedList = "hud.need";
 inline constexpr std::string_view FieldHudPoolList = "hud.pool";
 // The need meters (an engine improvement): how far hunger, the toilet and tiredness have built up.
 inline constexpr std::string_view FieldHudGaugeList = "hud.gauge";
+// The partner's alerts (an engine improvement): low HP, low MP and a scold that would count.
+inline constexpr std::string_view FieldHudAlertList = "hud.alert";
 // How the partner feels about the map, as the original's numbers (map.c:
 // MAP_TILE_DATA.partnerAreaResponse): 0 neutral, 1 it likes the area, 2 it dislikes it. It goes
 // with the field status, on FieldHudRevisionSetting.
@@ -49,6 +51,9 @@ inline constexpr std::size_t NeedCount = 6;
 // of the hud.need list at GaugeNeeds' place.
 inline constexpr std::size_t GaugeCount = 3;
 inline constexpr std::array<std::size_t, GaugeCount> GaugeNeeds{0, 2, 3};
+
+// The alerts, in the order of the hud.alert list: low HP, low MP and scold.
+inline constexpr std::size_t AlertCount = 3;
 
 // The game time as the player reads it: the hour (0-23) and minute, and the day of the year and the
 // year counted from 1, as the original's menu shows them (game_menu.c: renderDateDigits writes DAY
@@ -124,6 +129,8 @@ struct FieldHudView {
   std::array<FieldMeterView, GaugeCount> gauges;
   // HP (0) and MP (1).
   std::array<FieldPoolView, PoolCount> pools;
+  // Low HP, low MP (screens::lowPool) and a scold that would count (PartnerView::scoldCounts).
+  std::array<bool, AlertCount> alerts{};
   // How the partner feels about the map: the original's happiness icon alternates with another face
   // in an area the partner likes or dislikes (partner_impl.c: renderStatusBars).
   game::partner::AreaResponse area = game::partner::AreaResponse::Neutral;
@@ -149,6 +156,11 @@ struct WindowFraction {
 
   friend bool operator==(const WindowFraction&, const WindowFraction&) = default;
 };
+
+// A window fraction in percent, rounded to tenths so a mark's place changes only when it moves.
+[[nodiscard]] double windowPercent(double fraction);
+// Whether the point lies inside the window.
+[[nodiscard]] bool onWindow(const WindowFraction& point);
 
 // The point over the partner where the original's need bubble settles, on the screen: x and y in
 // percent of the window from its top-left corner, rounded to tenths so that it changes only when

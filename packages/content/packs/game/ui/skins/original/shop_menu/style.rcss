@@ -2,7 +2,7 @@
 
 body #bits-box, body #description {
 	border: 3dp transparent;
-	background-color: #2d384080;
+	background-color: #2d3840b8;
 	decorator: original-box(3dp) border-box, image(box-tl scale-none left top) border-box, image(box-tr scale-none right top) border-box,
 		image(box-bl scale-none left bottom) border-box, image(box-br scale-none right bottom) border-box;
 	font-family: original-look;
@@ -14,3 +14,11 @@ body #bits-box, body #description {
 #panel {
 	top: 180dp;
 }
+
+/* The partner's favourite food: its row in the headings' yellow with a bar of it at the left. */
+#list .row.favorite { color: #fff371; border-left: 3dp #fff371; }
+
+/* The question indents 9dp like the rows, in the headings' yellow over a cyan rule (O-165); the description box opens
+   24dp lower so it no longer covers the list's keys and bottom edge (O-164). */
+#line { padding: 0 0 3dp 9dp; margin-bottom: 6dp; border-bottom: 3dp #90d9fa; color: #fff371; }
+#description { top: 612dp; }

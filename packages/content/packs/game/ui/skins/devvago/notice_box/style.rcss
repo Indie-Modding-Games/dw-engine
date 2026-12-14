@@ -20,3 +20,9 @@ body .row {
 }
 
 /* The confirm button in the box's bottom right corner is the speech box's (../story_textbox/style.rcss). */
+
+/* The found item's name in this look's cyan (the original's item blue elsewhere). */
+#item { color: #72c7ff; }
+
+/* At most 690dp wide, so the box ends left of the field's meter chips (D-50). */
+body #box { width: 690dp; }

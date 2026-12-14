@@ -147,6 +147,87 @@ with backgrounds, and a fill placed in front covers the border.
 A menu does not change settings by itself: it sends the command and shows what the app publishes in `on_setting`.
 This way its labels always tell the truth (for example, if full screen could not be turned on).
 
+## Styling a new screen for every skin
+
+A screen is a document, `ui/<screen>/document.rml`, and it is the same in every skin; its look comes from each
+skin's sheet for it. A screen that only has the sheets under `ui/<screen>/` (or only the modern skin's) looks the same
+in every skin, so under the original or the pixel skin it shows a panel that does not belong there. To keep that from
+happening, a new screen gets a sheet in every skin:
+
+1. In each skin, `ui/skins/<skin>/<screen>/style.rcss`, listed in that skin's `skin.yaml`:
+   `screens: {<screen>: {styles: [<screen>/style]}}`. Copy the measures, colors and frames of a similar screen of
+   that skin (the original's sheets cite the original game's source for each value).
+2. Run `packages/tooling/dev.sh lint` (or `python3 packages/tooling/ci/skin_coverage.py` alone, under a second).
+
+**The check** (`packages/tooling/ci/skin_coverage.py`, part of `dev.sh lint` and so of the CI's lint step) walks the
+files, without a build. For every screen document and every skin of the `game` pack it asks for a sheet: in the skin's
+own `skin.yaml` (`screens.<screen>.styles`, or a replacement `document`), or in a skin of its `extends:` chain. The
+skins named in `base_skins` (the modern one) do not count for the skins that extend them: their sheets are the layer
+every look builds on, as `ui/<screen>/structure.rcss` is. So the pixel skin may take a screen's sheet from the original
+skin, which it extends, but neither takes it from the modern one. A failure names the screen, the skins without a
+sheet and the path to add.
+
+**The inherit list** (`packages/tooling/ci/skin_coverage.yaml`) holds the pairs where keeping the generic look is
+right, each with `screen`, `skin` and `reason` (the development assets notice looks the same in every skin on
+purpose). It is not a place for debt: the screens that had no sheet of their own when the check arrived are all styled
+now, so a new screen gets its sheets instead of an entry (the check warns about entries that are styled now).
+
+A modern sheet for a screen the other skins already style goes under them too, since every skin extends the modern
+one: scope its rules to `#<root>:not(.skin-original)` and mark that root `skin-original` in the `document_classes` of
+the original and devvago skins (the pixel skin takes the original's), as the money box and the pause box do.
+
+**The skin sheet** (`packages/tooling/skin_sheet.py`) shows a screen in every skin at once, to compare the new sheets
+with each other and with the skin's other screens. It runs the game itself, once per skin, headless on an Xvfb display
+of its own, with an autotest route ([route format](vertical-slice.md#route-format)), `--ui-skin <skin>` and throwaway
+settings, saves and captures (it never reads nor writes your `settings.yaml`), and joins the captures side by side with
+each skin's name under its column:
+
+```sh
+PRESET=ci packages/tooling/dev.sh build --filter game --part code
+python3 packages/tooling/skin_sheet.py pause_menu --content <extracted content> --out pause_menu.png
+python3 packages/tooling/skin_sheet.py my_screen --state open_my_screen.yaml --skins original,pixel --out my_screen.png
+```
+
+A screen opens in the field of a new game unless something else is said. `--state` says how to reach it: a preset
+(`hud`, `pause_menu`, `partner_menu`, `battle`, `main_menu`, `save_slots`; a screen with a preset of its name needs no
+`--state`) or a route file whose top-level keys (`main_menu`, `load_save`, `new_game`...) and `steps` (`menu_select`,
+`script: give_item("meat 3")`, `tap`...) go before the capture. The tool then waits for the document to show, checks
+that the skin is set and takes the capture. `--size` sets the window (1280x720), `--column` the width of each column
+in the sheet (640), `--keep <folder>` keeps each run's route, log and capture, and `PRESET` or `--game` pick the build.
+What follows `--` goes to every run of the game as is: `-- --start room13 --story-stage stage_3 --mods <pack>` opens
+a screen that needs a place, a story stage or a pack.
+It needs Xvfb and Pillow, and the content extracted with dwx (`--content` or `DWE_CONTENT`), since the original,
+pixel and devvago skins draw with its images.
+
+### The skin look check
+
+The coverage check asks for a sheet per skin; the skin look check (`packages/tooling/ci/skin_look.py`, also part of
+`dev.sh lint`) asks whether that sheet really gives each element its look. For every element of every screen document
+and every skin but the base ones, it takes the rules of the generic layer (the document's own sheets, `ui/common/` and
+`ui/<screen>/structure.rcss`, and the base skins' sheets) that set a colour, a fill (background, decorator, shadow), a
+frame (borders, radius) or a font on the element, and fails on each one the skin's own sheets (its theme and screen
+sheets and those of the skins it extends) do not override with a rule as specific or more. A failure names the sheet,
+the selector, the skins and a few of the elements it reaches.
+
+The model is approximate on purpose and reads the files only (a few seconds, no build):
+
+- a rule applies when its last compound names the element's tag, id or one of its classes (a skin's
+  `document_classes` included); ancestors and siblings are matched as written;
+- a class the document never has but some UI Lua could set (any string literal of the screens' Lua, a prefix joined
+  to a value, the engine's `glyph-`, `family-` and `face-` classes) is a state, like `:focus`: the rule may apply, and
+  only a skin rule needing no other state covers it;
+- elements a stateless `display: none` hides are left out with their children; transparent fills and frames do not
+  count;
+- the base skins (`base_skins` in `skin_coverage.yaml`, the modern one) are not checked: their sheets and the
+  structure sheets are the layer the other looks build on.
+
+**The list** (`packages/tooling/ci/skin_look.yaml`) holds the rules whose generic look is right under some skins, each
+with `sheet` (under `ui/`), `selector` (`"*"` for every rule of the sheet), `skins` and `reason`: a picture that is the
+same in every skin (an icon, a key glyph, the map), a box measured from the original game. Entries whose reason is
+`baseline` are debt from before the check: restyle them in the skin and remove the entry. The check warns about
+entries that reach nothing unstyled now. `python3 packages/tooling/ci/skin_look.py --all` prints the listed findings
+too, to work through the debt.
+
 ## Testing
 
 - `packages/tooling/dev.sh run -- --ui-demo --content <extracted content>` opens the UI demo with the minimap of a map

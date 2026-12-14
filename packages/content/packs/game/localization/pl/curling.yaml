@@ -1,0 +1,20 @@
+# The stones game (kar.c): the play or rules question (KAR_tickYesNoPrompt).
+prompt.play: "Zacznij grę"
+prompt.rules: "Wyjaśnij grę"
+# The start sign (KAR_renderReadyPrompt), for the looks that write it instead of its picture.
+ready: "GRAMY!"
+# The recruit bar (the option shop_job_bar): the scores ({player} the player's, {opponent} the opponent's, {name} its
+# name), the throws left, how the match stands ({gap} points behind) and the perfect score while it can be reached.
+recruit.score: "Ty {player} - {opponent} {name}"
+recruit.throws: "Pozostałe rzuty {player} / {opponent}"
+recruit.ahead: "Prowadzisz: {name} dołączy do miasta"
+recruit.behind: "Przegrywasz o {gap}"
+recruit.level: "Poziom"
+recruit.perfect: "Idealny wynik: medal"
+cup.match: "Mecz {match} z {matches}"
+cup.you: "Ty"
+cup.team: "Drużyna {team}"
+cup.record: "wygr.: {won} · pkt: {points}"
+cup.next: "Następna: drużyna {team}"
+cup.champion: "Wygrywasz puchar!"
+cup.out: "Puchar się dla ciebie skończył."

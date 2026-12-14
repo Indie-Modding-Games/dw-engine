@@ -23,6 +23,7 @@ impl StoryFile {
             routines: Vec::new(),
             script,
             sections: Vec::new(),
+            rewrites: Vec::new(),
         }
     }
     /// Checks what the game and `dwx` need of a patch: every `routines.<name>` it uses is one of
@@ -43,7 +44,7 @@ impl StoryFile {
         for routine in &self.routines {
             check(&routine.body, format!("routine {}", routine.name));
         }
-        for section in &self.sections {
+        for section in self.sections.iter().chain(&self.rewrites) {
             match &section.body {
                 SectionBody::Function { body, .. } => {
                     check(body, format!("section {:#06x}", section.id))

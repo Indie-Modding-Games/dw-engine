@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tamer looks",
+  "description": "data/tamer_looks.yaml: the parts the tamer can wear, per slot (apps/game: TamerLooks; apps/docs/modding/tamer-looks.md). Parts compose by id.",
+  "type": "object",
+  "required": ["parts"],
+  "additionalProperties": false,
+  "properties": {
+    "parts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "slot", "name"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "slot": { "enum": ["body", "skin", "hairstyle", "hair_colour", "face", "shirt", "trousers", "shoes", "backpack"] },
+          "name": { "description": "The text key of the part's name on the look page.", "type": "string" },
+          "model": { "description": "A model id the tamer is drawn with instead, rigged and animated like the base tamer.", "type": "string" },
+          "add": { "description": "A model id rigged to the tamer's skeleton whose primitives join the tamer's.", "type": "string" },
+          "hide": { "description": "The tamer's materials, by name, left undrawn.", "type": "array", "items": { "type": "string" } },
+          "recolor": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["from", "to"],
+              "additionalProperties": false,
+              "properties": {
+                "from": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+                "to": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+                "range": { "description": "How far per channel a texel may be from `from` and still change (0 to 255, default 0).", "type": "integer", "minimum": 0, "maximum": 255 },
+                "materials": { "description": "Only the images these materials use; every image without it.", "type": "array", "items": { "type": "string" } }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

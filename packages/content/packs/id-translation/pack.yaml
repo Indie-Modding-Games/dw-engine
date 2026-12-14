@@ -1,0 +1,20 @@
+id: id_translation
+version: 0.1.0
+layer: base
+priority: 2
+name:
+  en: "Indonesian translation"
+  es: "Traducción al indonesio"
+  id: "Terjemahan bahasa Indonesia"
+description:
+  en: "Indonesian translation of the original texts, imported from an MIT-licensed fan translation (see the third-party notices), as a delta over text/en of the base pack: only the Indonesian, with the keys of text/en. See apps/docs/guides/translate.md."
+  es: "Traducción al indonesio de los textos del original, importada de una traducción de fans con licencia MIT (ver los avisos de terceros), como delta sobre text/en del paquete base: solo el indonesio, con las claves de text/en. Ver apps/docs/guides/translate.md."
+  id: "Terjemahan bahasa Indonesia untuk teks game aslinya, diimpor dari terjemahan penggemar berlisensi MIT (lihat pemberitahuan pihak ketiga), sebagai delta di atas text/en paket dasar: hanya bahasa Indonesia, dengan kunci text/en. Lihat apps/docs/guides/translate.md."
+dependencies:
+  - id: base
+    min_version: 0.1.0
+schemas:
+  sign_overlay:
+    - signs/*/*
+  species_text:
+    - digimon/*/text/*

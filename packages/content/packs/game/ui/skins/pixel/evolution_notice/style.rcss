@@ -1,0 +1,23 @@
+/* The evolution notices in the new look, over the original's (../../original/evolution_notice/style.rcss): the window
+   with its gold brackets, Pixel Body in cream, the hold's bar as the partner bars' (ink, blue rim, tiled fill), the
+   life warning in the concept's red. */
+
+#cancel,
+#life {
+	padding: 12dp 24dp;
+	border: 3dp transparent;
+	border-radius: 0;
+	background-color: transparent;
+	decorator: image(nb-brk-tl scale-none left top) border-box, image(nb-brk-br scale-none right bottom) border-box,
+		ninepatch(nb-box-outer, nb-box-inner, 1) border-box;
+	font-size: 30dp;
+	line-height: 34dp;
+	color: #f2f0e1;
+}
+
+#life { color: #e2483d; }
+#cancel-bar { height: 10dp; padding: 2dp; border: 2dp #557ea8; background-color: #050c1a; }
+#cancel-fill { height: 10dp; background-color: transparent; decorator: image(nb-strip-rd scale-none left top); }
+
+/* The new form's stage: a square tag in Pixel Body with the stage's colours (theme.rcss). */
+#stage-badge { padding: 2dp 18dp; border-width: 3dp; border-radius: 0; font-family: "Pixel Body"; font-size: 30dp; line-height: 34dp; }

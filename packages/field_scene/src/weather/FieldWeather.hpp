@@ -1,15 +1,20 @@
 #pragma once
 
 #include <WeatherClimate.hpp>
+#include <WeatherKinds.hpp>
 #include <WeatherLook.hpp>
+#include <WeatherShelters.hpp>
 
 #include <cstdint>
 #include <memory>
 #include <optional>
+#include <string>
 #include <string_view>
+#include <vector>
 
 #include "weather/FieldSeasons.hpp"
 #include "weather/WeatherDrawer.hpp"
+#include "weather/WeatherGround.hpp"
 
 namespace dwe::app {
 
@@ -27,12 +32,26 @@ struct FieldWeatherState {
   std::uint64_t weatherSeed = 0;
   std::optional<game::weather::WeatherRoll> hostWeather;
   bool weatherEnabled = true;
+  // The "reduce flashes" option: the storm's lightning swells softly (lightningGlow).
+  bool reduceFlashes = false;
   std::optional<game::weather::WeatherKind> forcedWeather;
   game::weather::WeatherBlend weatherBlend;
   // The blend's look as drawn: without its fog under the map's own mist (Misty Trees), which is
   // already the original's fog and with both the field and the battles turn unreadable.
   game::weather::WeatherLook weatherShown;
   double weatherSeconds = 0.0;
+  // Where rain and snow stop under roofs (field/weather_shelters.yaml), and the current map's.
+  std::optional<game::weather::WeatherShelters> shelters;
+  std::vector<game::weather::ShelterRect> mapShelters;
+  // The packs' custom weathers (field/weather_kinds.yaml), one --weather forces, the map shown and
+  // the custom weather drawn this frame with its strength (null when none, for its sound).
+  std::optional<game::weather::WeatherKinds> kinds;
+  std::string forcedCustom;
+  std::string mapId;
+  const game::weather::CustomWeatherKind* customShown = nullptr;
+  float customStrength = 0.0F;
+  // How wet and snowed on the ground looks (only the look).
+  GroundCover ground;
   std::unique_ptr<WeatherDrawer> weatherDrawer;
 };
 
@@ -84,5 +103,9 @@ private:
   FieldMistLayerState& fieldMistLayerState_;
   FieldWeatherState& state_;
 };
+
+// A pack's custom weather forced on every map with weather (--weather <its id>), shown over the
+// base kind it dresses (cloudy when it dresses none); an id no pack defines forces nothing.
+void forceCustomWeather(FieldWeather& weather, FieldWeatherState& state, std::string_view id);
 
 } // namespace dwe::app

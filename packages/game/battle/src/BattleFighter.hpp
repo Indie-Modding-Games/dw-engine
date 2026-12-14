@@ -164,6 +164,8 @@ struct AttackInFlight {
   bool contacted = false;
   // The attack frame after which a hit on the attacker no longer stops it (EffectLanding).
   std::optional<std::int32_t> committed;
+  // Released before the attacker's first technique hit: it carries first_hit_damage_percent.
+  bool firstHit = false;
 };
 
 // An attack just released from `origin`: no flight frames, landing nor contact yet.
@@ -263,6 +265,8 @@ struct FighterPlan {
   // The plan: a queued move and how far it reaches (-1 inactive, 0 none).
   bool planned = false;
   std::optional<MoveRef> queuedMove;
+  // The move it began last (for a ruleset's enemy_variety).
+  std::optional<MoveRef> lastMove;
   std::int32_t moveRange = 0;
   std::int32_t outOfRangeFrames = 0;
   // A step backing away hit something: it turns gradually now (battle_main.c:
@@ -291,6 +295,8 @@ struct FighterClash {
   // The attacks its guard took since the guard went up, each sparking once (battle_main.c:
   // BTL_addBlockedAttack); emptied as the guard drops (BTL_clearBlockedAttacks).
   std::vector<BlockedAttack> blockedAttacks;
+  // Whether a technique of its has hit, which ends first_hit_damage_percent.
+  bool firstHitSpent = false;
 };
 
 // A fighter's statuses, buffs and finisher gauge.

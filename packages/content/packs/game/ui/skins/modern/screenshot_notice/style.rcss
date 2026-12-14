@@ -1,0 +1,14 @@
+/* The screenshot card in the modern look: the pause menu's slate panel with the amber bar at its left edge, the title
+   bold and the file name in the secondary grey. */
+
+#box {
+	padding: 10dp 16dp;
+	border: 1dp #263243;
+	border-left: 3dp #f2a93b;
+	border-radius: 12dp;
+	background-color: #121922f2;
+	color: #e9eef5;
+}
+
+#title { font-size: 18dp; font-weight: bold; color: #e9eef5; }
+#file { font-size: 14dp; color: #9aa8ba; }

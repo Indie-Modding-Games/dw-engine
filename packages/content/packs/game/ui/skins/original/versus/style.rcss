@@ -245,3 +245,10 @@
 .stepper .arrow { width: 36dp; height: 30dp; image-color: #90d9fa; }
 .stepper .arrow.less { decorator: image(battle-up-arrow scale-none center center); transform: rotate(-90deg); }
 .stepper .arrow.more { decorator: image(battle-up-arrow scale-none center center); transform: rotate(90deg); }
+
+/* The about lines indented like the rows, as help text in the 2x cell and grey (O-251, O-252); the setup's labels,
+   arrows and values in columns (O-255), the focused row's arrows lighter, not olive (O-256). */
+.about { margin-left: 12dp; font-size: 22dp; line-height: 30dp; color: #b2b2b2; }
+.stepper-label { width: 186dp; }
+.stepper-value { min-width: 198dp; }
+.stepper:focus .arrow { image-color: #fff371; }

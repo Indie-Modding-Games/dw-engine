@@ -49,6 +49,9 @@ enum class StoryImprovement : std::uint8_t {
   // Whamon waits in the water by its confirm cell at the Secret Beach Cave before the Ogremon
   // event (story/patches/whamon_water_136.lua; option whamon_in_water, on by default).
   WhamonInWater = 2,
+  // The farm's stalls sell in any amount through the shop's amount box (story/patches/
+  // meat_farm_207.lua; option bulk_trades, on by default).
+  BulkTrades = 3,
 };
 
 // The engine's routine a story patch calls with an improvement's number in the operand variable
@@ -60,6 +63,8 @@ inline constexpr std::int64_t StoryImprovementRoutine = 261;
 inline constexpr std::int64_t ArrivalSectionRoutine = 262;
 // Takes the dug dirt pile away for good (story/patches/dirt_pile_029.lua).
 inline constexpr std::int64_t DirtPileGoneRoutine = 263;
+// Opens the shop section's stall the operand variable names (ShopStall) and waits until it closes.
+inline constexpr std::int64_t StallRoutine = 264;
 
 // A sound of the story's scenes: the bank slot and the sound in it.
 struct StorySceneSound {
@@ -236,8 +241,9 @@ public:
   void screenClosed(std::optional<game::story::SectionRef> jump = std::nullopt);
   // What the mist of the field's `screen` draws this frame (story_props.hpp: mistThisFrame): its
   // drawing reads the story's triggers and clears the mist's palettes as the original's renderMist
-  // does, once a frame drawn. Nothing off the mist screens.
-  [[nodiscard]] std::optional<MistLook> mistOn(std::int32_t screen);
+  // does, once a frame drawn. Nothing off the mist screens, unless `marked` (the map's entry says
+  // `mist`).
+  [[nodiscard]] std::optional<MistLook> mistOn(std::int32_t screen, bool marked = false);
   void partnerSceneFinished();
   // Whether the story plays the lost lives, the deaths and the rebirths as partner scenes; the app
   // then plays them when the story asks, not when the partner's events come.

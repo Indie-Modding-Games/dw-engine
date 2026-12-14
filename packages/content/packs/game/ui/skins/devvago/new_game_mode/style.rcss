@@ -22,7 +22,7 @@
 	border-radius: 0;
 	background-color: #0a2035;
 	color: #d8f1ff;
-	font-size: 19dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	line-height: 43dp;
 	text-align: left;
 }
@@ -50,8 +50,8 @@
 	border-left: 3dp #72c7ff;
 	background-color: #0a2035;
 	color: #a8c7d9;
-	font-size: 16dp;
-	line-height: 24dp;
+	font-family: "Pixel Small"; font-size: 26dp;
+	line-height: 27dp;
 }
 
 #panel #back {
@@ -80,3 +80,6 @@
 	#panel #about { min-height: 36dp; margin-top: 6dp; padding: 6dp 12dp; }
 	#panel #back { height: 40dp; margin-top: 6dp; line-height: 37dp; }
 }
+
+/* The description in the skin's light ink with 9dp of padding (D-26). */
+#panel #about { padding: 9dp; color: #d8f1ff; }

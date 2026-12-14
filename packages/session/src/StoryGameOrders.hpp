@@ -22,9 +22,17 @@ namespace dwe::session {
 class BattleAdapter;
 class CalendarAdapter;
 class CardsAdapter;
+class CityAdapter;
+class EvolutionAdapter;
 class FieldItemsAdapter;
+class GymAdapter;
 class InventoryAdapter;
+class ItemKeeper;
+class PoopAdapter;
+class ResidentChallenges;
 class StoryAdapter;
+class StoryPackState;
+class WorldWeather;
 
 // The ruleset section of the story orders that change the game (rules/<id>/story_values.yaml).
 inline constexpr std::string_view StoryValuesSection = "story_values";
@@ -85,6 +93,19 @@ struct StoryGameOrdersDesc {
   FieldItemsAdapter* fieldItems = nullptr;
   // The player's cards, which give_card and take_card change.
   CardsAdapter* cards = nullptr;
+  // What the service orders change (StoryServiceOrders.cpp): a forced evolution and the
+  // evolution check, the brains course's moves and the island's poop piles.
+  EvolutionAdapter* evolution = nullptr;
+  GymAdapter* gym = nullptr;
+  PoopAdapter* poop = nullptr;
+  // The wide registers and the recruits by id (StoryPackOrders.cpp).
+  StoryPackState* packState = nullptr;
+  CityAdapter* city = nullptr;
+  ResidentChallenges* challenges = nullptr;
+  // What items_with_keeper adds to the bag's count.
+  ItemKeeper* itemKeeper = nullptr;
+  // The weather that changes the farm's harvest (weather_effects' harvest block).
+  const WorldWeather* weather = nullptr;
 };
 
 struct StoryGameContext;
@@ -116,10 +137,15 @@ public:
   // The damage deal_damage did to the partner since the last call, oldest first, for the field to
   // show over the partner (script_interp.c:1989: addEntityText).
   [[nodiscard]] std::vector<std::int32_t> takePartnerDamage();
+  // The systems made after the orders, for the service orders.
+  void attachGym(GymAdapter* gym);
+  void attachPoop(PoopAdapter* poop);
+  void attachPackState(StoryPackState* packState, CityAdapter* city);
+  void attachChallenges(ResidentChallenges* challenges);
+  void attachItemKeeper(ItemKeeper* keeper);
+  void attachWeather(const WorldWeather* weather);
 
 private:
-  void bind(GameSession& session);
-
   std::unique_ptr<StoryGameContext> context_;
   bool published_ = false;
 };

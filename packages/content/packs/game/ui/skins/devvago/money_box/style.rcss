@@ -6,6 +6,6 @@ body #bits-box {
 	decorator: vertical-gradient(#153653 #0a1929);
 }
 
-#bits-box { font-family: original-look; color: #d0d0d0; }
+#bits-box { font-family: "Pixel Body"; color: #d0d0d0; }
 
 body #bits-box { color: #d5eaf7; }

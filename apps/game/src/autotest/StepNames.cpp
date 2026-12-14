@@ -9,12 +9,13 @@ namespace dwe::app {
 namespace {
 
 // The steps' names in routes, in the order of AutotestStep::Kind.
-constexpr std::array<std::string_view, 25> StepNames{
+constexpr std::array<std::string_view, 26> StepNames{
     "wait",          "walk_to",   "menu",         "menu_select",    "expect_setting",
     "screenshot",    "resize",    "fullscreen",   "press",          "release",
     "tap",           "axis",      "click",        "script",         "remember",
     "expect_change", "script_if", "hold",         "when",           "expect_text_fits",
-    "expect_clear",  "hover",     "expect_range", "remember_frame", "expect_frame"};
+    "expect_clear",  "hover",     "expect_range", "remember_frame", "expect_frame",
+    "show"};
 
 } // namespace
 

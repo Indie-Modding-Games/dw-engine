@@ -102,8 +102,9 @@
 	transition: background-color color border-left-color 0.1s cubic-out;
 }
 
+/* The pointer only lightens the text, so a hovered row never reads as the focused one. */
 #panel:not(.skin-original) button:hover {
-	background-color: #ffffff0d;
+	color: #e8edf3;
 }
 
 #panel:not(.skin-original) button:focus {
@@ -119,6 +120,12 @@
 #panel:not(.skin-original) button.unavailable {
 	color: #5d6a7c;
 	opacity: 1;
+}
+
+/* The main page's twelve entries are 34dp rows, so the title and the prompts stay inside a 720-line window. */
+#panel:not(.skin-original).on-main #page-main button {
+	height: 34dp;
+	line-height: 34dp;
 }
 
 /* Groups of the main page: the menu's own entries, the partner's and the player's, and leaving the game, a hairline
@@ -226,10 +233,10 @@
 	margin: 0 4dp;
 }
 
-/* The rows: 34dp, the name at the left and the control at the right. Eleven rows fit 1280x720 without scrolling;
+/* The rows: 34dp and a 1dp gap, the name at the left and the control at the right. Eleven whole rows fit 1280x720;
    past that (the game tab's twelve, a larger UI scale, a mod's options) the list scrolls with a visible bar. */
 #panel:not(.skin-original) #option-list {
-	max-height: 392dp;
+	max-height: 385dp;
 	overflow-y: auto;
 }
 
@@ -554,3 +561,27 @@
 #panel:not(.on-player) #city-footer { clear: both; position: relative; height: 30dp; margin-top: 6dp; font-size: 18dp; line-height: 30dp; }
 #panel:not(.on-player) #city-name { position: absolute; left: 0; top: 0; }
 #panel:not(.on-player) #city-points { position: absolute; right: 0; top: 0; font-weight: bold; color: #7ad37a; }
+
+/* The player page's Perks view (player level perks): the player's level over the ten levels, each with its perks in a
+   sentence; the levels reached in full colour, the current one marked in amber, the rest dimmed. As the City view, it
+   leaves the original look's tab alone (#panel.on-player). */
+#panel.player-perks:not(.on-player) { width: 726dp; }
+#panel.player-perks:not(.on-player) .player-line, #panel.player-perks:not(.on-player) #player-tools { display: none; }
+#panel:not(.on-player) #perks-header { position: relative; height: 32dp; font-size: 18dp; line-height: 26dp; }
+#panel:not(.on-player) #perks-level-label { position: absolute; left: 0; top: 0; color: #9aa7b6; }
+#panel:not(.on-player) #perks-level-box { position: absolute; left: 150dp; top: 0; width: 56dp; height: 26dp; border-radius: 4dp; background-color: #0c1118; }
+#panel:not(.on-player) #perks-level { display: block; padding-right: 8dp; text-align: right; font-weight: bold; color: #f0a73a; }
+#panel:not(.on-player) #perks-rule { display: none; }
+#panel:not(.on-player) #perks-list { width: 720dp; padding-top: 6dp; border-top: 1dp #2e3a4a; }
+#panel:not(.on-player) .perk-row { position: relative; height: 32dp; margin-bottom: 4dp; border-left: 3dp transparent; border-radius: 4dp; background-color: #161e29; font-size: 14dp; line-height: 32dp; color: #5f6b7a; }
+#panel:not(.on-player) .perk-row.reached { background-color: #1f2a38; color: #e6edf5; }
+#panel:not(.on-player) .perk-row.current { border-left-color: #f0a73a; }
+#panel:not(.on-player) .perk-level { position: absolute; left: 12dp; top: 0; width: 60dp; font-weight: bold; white-space: nowrap; }
+#panel:not(.on-player) .perk-row.reached .perk-level { color: #f0a73a; }
+#panel:not(.on-player) .perk-text { position: absolute; left: 80dp; top: 0; width: 628dp; white-space: nowrap; }
+
+/* The free exploration chooser's line under the title starts where the title and the entries do. */
+#panel:not(.skin-original) #subtitle { padding: 0 12dp; }
+
+/* The developer menu's page row and its last result start where its entries' text does. */
+#panel:not(.skin-original) #pages, #panel:not(.skin-original) #done { padding: 0 12dp; }

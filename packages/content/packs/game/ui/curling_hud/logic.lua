@@ -5,7 +5,10 @@
 -- curling_hud.hand_row, curling_hud.prompt (-1 closed, 0 play, 1 rules highlighted) and, as text
 -- keys, the open hint page's lines curling_hud.hint_name and curling_hud.hint_1 to 3 (empty when
 -- closed). It shows this document without taking the input. Positions are the original's pixels
--- from the screen's centre, 3dp each (structure.rcss).
+-- from the screen's centre, 3dp each (structure.rcss). A curling cup a pack adds
+-- (apps/docs/modding/collections.md#curling-cups) publishes curling_cup.shown, .name, .match and
+-- .matches, the table's .rows with .row.<i>.team (0 the player's), .won and .points, and between
+-- matches .standings with .result (next, champion or out) and .next, the coming rival team.
 
 local dp = 3
 local texels = "/map/frzl17/texture4/000?palette="
@@ -76,7 +79,54 @@ local function draw_recruit(document)
   document:get("recruit-perfect"):set_text(perfect and t("curling.recruit.perfect") or "")
 end
 
+local CupRows = 4
+
+local function cup_number(name)
+  return math.floor(ui.setting("curling_cup." .. name) or 0)
+end
+
+local function draw_cup(document)
+  local shown = ui.setting("curling_cup.shown") == true
+  local standings = shown and ui.setting("curling_cup.standings") == true
+  document:get("cup"):set_class("hidden", not shown)
+  document:get("cup"):set_class("standings", standings)
+  document:get("match"):set_class("hidden", standings)
+  if not shown then
+    return
+  end
+  document:get("cup-name"):set_text(t(ui.setting("curling_cup.name") or ""))
+  document:get("cup-match"):set_text(t("curling.cup.match", {
+    match = cup_number("match"),
+    matches = cup_number("matches"),
+  }))
+  local rows = cup_number("rows")
+  for row = 0, CupRows - 1 do
+    local prefix = "row." .. row .. "."
+    local team = cup_number(prefix .. "team")
+    local hidden = row >= rows or (not standings and team ~= 0)
+    document:get("cup-row-" .. row):set_class("hidden", hidden)
+    document:get("cup-row-" .. row):set_class("you", row < rows and team == 0)
+    document
+      :get("cup-team-" .. row)
+      :set_text(team == 0 and t("curling.cup.you") or t("curling.cup.team", { team = team + 1 }))
+    document:get("cup-record-" .. row):set_text(t("curling.cup.record", {
+      won = cup_number(prefix .. "won"),
+      points = cup_number(prefix .. "points"),
+    }))
+  end
+  local result = standings and (ui.setting("curling_cup.result") or "") or ""
+  local line = ""
+  if result == "next" then
+    line = t("curling.cup.next", { team = cup_number("next") + 1 })
+  elseif result ~= "" then
+    line = t("curling.cup." .. result)
+  end
+  document:get("cup-result"):set_text(line)
+  document:get("cup-result"):set_class("champion", result == "champion")
+end
+
 local function refresh(document)
+  draw_cup(document)
   for team = 0, 1 do
     local written = ""
     for _, digit in ipairs({ "tens", "units" }) do

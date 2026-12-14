@@ -1,0 +1,9 @@
+# Texts of the development views.
+test_map: "Peta uji"
+# The banner shown while --dev-assets is on.
+assets_active: "Aset pengembangan aktif (--dev-assets)"
+# The notice that a bug report was saved (F12).
+report_saved: "Laporan bug disimpan"
+
+technique: "Teknik demo"
+finisher: "Jurus akhir demo"

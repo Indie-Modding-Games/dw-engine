@@ -25,7 +25,8 @@
 -- partner has it and "over" past 60 of their fill, and write their percent
 -- (#field-gauge-<i>-value, a readout a skin may show). The bars' percents
 -- (#field-meter-<i>-percent) work the same way; both hide unless a skin shows them
--- (ui/hud/structure.rcss). #field-gauges takes "hidden" with the option need_meters off. The
+-- (ui/hud/structure.rcss). #field-gauges takes "hidden" with the option need_meters off, and
+-- #field-status "need-meters" with it on, for a skin that stacks the bars with the meters. The
 -- danger marks (#field-danger-<n>, one per NPC slot) hang over the wild monsters the game names
 -- and take the class "shown"; a skin draws their icon and how it bobs.
 --
@@ -45,9 +46,10 @@ end
 local function refresh_prompts(document)
   document:get("prompt-menu"):set_prompt("menu")
   document:get("prompt-shop-job-rules"):set_prompt("help")
+  document:get("prompt-care"):set_prompt("care")
 end
 
-local panels = { "minimap", "menu-button", "field-status", "field-dangers" }
+local panels = { "minimap", "menu-button", "field-status", "field-dangers", "care-badge" }
 
 local function refresh_fade(document)
   local opacity = string.format("%.3f", hud.opacity())
@@ -80,10 +82,6 @@ local pips_per_bar = 25
 
 -- The original's dial (clock.c: renderGameClock): the minute hand turns once an hour, 6 degrees a
 -- minute; the hour dot goes once a day round a 24-hour ring, 15 degrees an hour, hour 0 at the top.
-local minute_hand_degrees = 6
-local hour_dot_degrees = 15
-local hour_dot_radius_percent = 50
-
 local phases = { "morning", "day", "late", "night" }
 
 local function two_digits(value)
@@ -106,17 +104,6 @@ local function draw_field_labels(document)
   end
 end
 
-local function draw_field_dial(document, clock)
-  document:get("field-clock"):set_class("night", clock.night)
-  document
-    :get("field-clock-minute-hand")
-    :set_property("transform", string.format("rotate(%ddeg)", clock.minute * minute_hand_degrees))
-  local angle = math.rad(clock.hour * hour_dot_degrees)
-  local dot = document:get("field-clock-hour-dot")
-  dot:set_property("left", string.format("%.2f%%", 50 + hour_dot_radius_percent * math.sin(angle)))
-  dot:set_property("top", string.format("%.2f%%", 50 - hour_dot_radius_percent * math.cos(angle)))
-end
-
 -- The time in figures as last written, so a redraw for another value leaves it alone and it is only
 -- written again when the minute changes (or the language, which clears it).
 local drawn_time = nil
@@ -126,13 +113,14 @@ local function draw_digital(document)
 end
 
 local function draw_field_clock(document, clock)
-  draw_field_dial(document, clock)
+  hud_clock.draw_dial(document, clock)
   local time = t("hud.clock.time", {
     hour = two_digits(clock.hour),
     minute = two_digits(clock.minute),
   })
   if time ~= drawn_time then
     document:get("field-time"):set_text(time)
+    hud_clock.draw_digits(document, two_digits(clock.hour) .. two_digits(clock.minute))
     document:get("minimap-time"):set_text(time)
     -- the day-part chip answers on the hour, as the old dial's sun and moon did on the minute
     local phase_chip = document:get("minimap-phase")
@@ -193,6 +181,7 @@ end
 
 local function draw_field_gauges(document, gauges)
   document:get("field-gauges"):set_class("hidden", not hud.need_meters())
+  document:get("field-status"):set_class("need-meters", hud.need_meters())
   for index = 0, hud.gauge_count - 1 do
     local gauge = gauges[index]
     local element = document:get("field-gauge-" .. index)
@@ -282,12 +271,14 @@ local function draw_bubble(document)
     bubble:set_class(need, not evolving and count == 0 and need == state.need)
   end
   local icons = count > 0 and state.stack or { not evolving and state.need or nil }
+  local alerts = hud.alerts()
   for index = 0, hud.bubble_stack_most - 1 do
     local icon = document:get("field-partner-bubble-icon-" .. index)
     for need in pairs(hud.bubble_needs) do
       icon:set_class(need, icons[index + 1] == need)
     end
     icon:set_class("evolving", evolving and index == 0)
+    hud_alerts.draw(document, icon, index, alerts[icons[index + 1]])
   end
   keep_bubble_inside(document, bubble, count > 0, state.x)
 end
@@ -330,6 +321,7 @@ local function draw_field(document)
     draw_field_pool(document, index, field.pools[index])
   end
   draw_field_gauges(document, field.gauges)
+  document:get("care-badge"):set_class("shown", field.shown and hud.care_badge())
   pick_bubble(document)
 end
 
@@ -408,6 +400,7 @@ function on_show(document)
   draw_field_labels(document)
   draw_field(document)
   draw_dangers(document)
+  hud_farm.draw(document)
   draw_shop_job(document)
 end
 
@@ -466,8 +459,10 @@ on("options.changed", function(event, document)
     draw_bubble(document)
   elseif event.name == "digital_time" then
     draw_digital(document)
-  elseif event.name == "need_meters" then
+  elseif event.name == "need_meters" or event.name == "care_menu" then
     draw_field(document)
+  elseif event.name == "care_bubbles" then
+    pick_bubble(document)
   elseif event.name == "ui_skin" then
     -- A new skin may set or clear classes the drawing reads (pips): draw the field status and the
     -- bubble again.
@@ -478,6 +473,15 @@ on("options.changed", function(event, document)
   end
 end)
 
+-- State class "under-minigame" on the menu prompt and the status panels while the stones game's
+-- own HUD shows, so a skin can clear the field's panels from its strip.
+local function refresh_minigame(document)
+  local curling = ui.is_visible("curling_hud")
+  document:get("menu-button"):set_class("under-minigame", curling)
+  document:get("field-status"):set_class("under-minigame", curling)
+end
+
 function on_tick(document, seconds)
   tick_bubble(document, seconds)
+  refresh_minigame(document)
 end

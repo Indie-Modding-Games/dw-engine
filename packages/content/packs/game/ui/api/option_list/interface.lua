@@ -85,6 +85,17 @@ option_list.interface = {
     help = "pause_menu.help.danger_alert",
     original = false,
   },
+  -- Damage arrows: beside a hit's number, an arrow up when its specialty has the advantage over the
+  -- defender's and down when it has the disadvantage, two for a big one (on by default; off shows
+  -- the numbers alone, as the original).
+  {
+    name = "damage_arrows",
+    label = "pause_menu.damage_arrows",
+    default = true,
+    tab = "interface",
+    help = "pause_menu.help.damage_arrows",
+    original = false,
+  },
   -- Recruit bar: while a job or a match decides whether someone joins the city, a bar shows how
   -- close the player is: the canyon shop's takings and customers, the stones game's points and
   -- throws (on by default; off leaves the original's screen).
@@ -117,6 +128,28 @@ option_list.interface = {
     help = "pause_menu.help.shop_extras",
     original = false,
   },
+  -- Remember the chart's place: the evolution chart opens again on its last tab, page and cursor,
+  -- with its requirements card if it was open (off by default: the original opens it on the
+  -- partner). The pause menu reads the setting itself.
+  {
+    name = "remember_chart_place",
+    label = "pause_menu.remember_chart_place",
+    default = false,
+    tab = "interface",
+    help = "pause_menu.help.remember_chart_place",
+    original = false,
+  },
+  -- Animated icons: the chart's and the City's icons show their two idle frames, half a second
+  -- each (off by default: the original's icons stand still but the one under the cursor). The
+  -- pause menu reads the setting itself.
+  {
+    name = "animated_icons",
+    label = "pause_menu.animated_icons",
+    default = false,
+    tab = "interface",
+    help = "pause_menu.help.animated_icons",
+    original = false,
+  },
   -- Favourite food: the partner menu's status page names the partner's favourite food and the item
   -- lists (the bag, the battle's bag, a shop) mark it in gold with a heart (on by default; off, the
   -- original's look). The documents read the setting themselves.
@@ -126,6 +159,16 @@ option_list.interface = {
     default = true,
     tab = "interface",
     help = "pause_menu.help.favorite_food",
+    original = false,
+  },
+  -- Reduce flashes (accessibility, off by default): the storm's lightning swells softly and the
+  -- techniques' whole-screen flashes are dimmed. Drawing only: nothing else changes.
+  {
+    name = "reduce_flashes",
+    label = "pause_menu.reduce_flashes",
+    default = false,
+    tab = "interface",
+    help = "pause_menu.help.reduce_flashes",
     original = false,
   },
 }

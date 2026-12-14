@@ -1,0 +1,131 @@
+# The partner's menu (ui/partner_menu): the status page, the item bag and the care page. The original's own labels
+# (HP, MP, the stats, the item options, the sort orders, the drop's question, bits) come from its text tables.
+tab.status: "Status"
+tab.items: "Przedmioty"
+tab.care: "Opieka"
+tab.traits: "Cechy"
+# The pages' names in the compact menu (skin.yaml layout: partner_menu: pages: compact).
+nav.partner: "Partner"
+nav.bag: "Torba"
+# The partner's species, under its own name (game_menu.c: drawDigimonStatsStrings).
+species: "Gatunek"
+age: "Wiek"
+# {days} is the partner's age in days; {days:day|days} picks the word by the count (1 day, 2 days).
+age.value: "{days} {days:dzień|dni|dni}"
+weight: "Waga"
+# {weight} is the partner's weight.
+weight.value: "{weight} G"
+# {lives} is the lives the partner has left.
+lives: "Życia {lives}"
+happiness: "Szczęście"
+discipline: "Karność"
+virus: "Wirus"
+# The status page's extras (the status_extras option), which the original hides: the tiredness bar, the count of
+# care mistakes and of battles, the hours it is awake, the hours of life it has left and the evolution counter.
+tiredness: "Zmęczenie"
+care_mistakes: "Błędy"
+battles: "Walki"
+awake: "Czuwanie"
+# {wake} and {sleepy} are the times it wakes up and gets sleepy, as 08:00.
+awake.value: "{wake}-{sleepy}"
+# {value} is a number from 0 to 100 (-100 to 100 for happiness) the status page writes as a percentage: happiness,
+# discipline and tiredness.
+percent.value: "{value}%"
+lifetime: "Czas życia"
+evolution: "Ewolucja"
+# {hours} is a count of game hours.
+hours.value: "{hours} h"
+# {hours} is the evolution counter and {check} the hours its level checks its evolution from.
+evolution.value: "{hours}/{check} h"
+evolution.left: "za {left} h"
+evolution.due: "Już teraz"
+# Its species' favourite food (the favorite_food option), with the item's name; "None" when it has none.
+favorite_food: "Ulubione jedzenie"
+favorite_food.none: "Brak"
+# The heading of the weather it likes and dislikes (the weather_effects option), over their icons.
+weather.label: "Pogoda"
+condition.none: "W dobrej formie"
+condition.sleepy: "Śpiący"
+condition.tired: "Zmęczony"
+condition.hungry: "Głodny"
+condition.needs_toilet: "Musi do toalety"
+condition.sulking: "Obrażony"
+condition.injured: "Ranny"
+condition.sick: "Chory"
+bag.empty: "-"
+bag.filter_empty: "Brak przedmiotów tego rodzaju w torbie."
+# {name} is the item being moved.
+bag.move_prompt: "Dokąd przenieść: {name}?"
+# {name} is the item's name in all the bag results.
+bag_result.used: "Użyto: {name}."
+bag_result.refused: "Twój partner nie chce: {name}."
+bag_result.not_usable_here: "Tutaj nie można użyć: {name}."
+bag_result.not_in_bag: "Nic tu nie ma."
+bag_result.useless: "Teraz nic nie da: {name}."
+bag_result.moved: "Przeniesiono: {name}."
+bag_result.dropped: "Wyrzucono: {name}."
+bag_result.sorted: "Torba posortowana."
+bag_result.failed: "Nie da się tego zrobić."
+care.praise: "Pochwal"
+care.scold: "Skarć"
+care.feed_hint: "Aby nakarmić partnera, użyj jedzenia z torby."
+care.training_hint: "Trening odbywa się w miejscach treningowych w terenie."
+throw_target_hint: "Wybierz partnera"
+care_result.praised: "Partner został pochwalony."
+care_result.scolded: "Partner został skarcony."
+
+# Sections of the DIGIMON profile.
+section.profile: "Profil"
+section.condition: "Stan"
+section.parameter: "Parametry"
+name: "Imię"
+# The small headings of the profile's marks and of the technique details, where the original has pictures.
+profile.special: "Żywioł"
+profile.type: "Typ"
+profile.active: "Aktywny"
+tech.data: "DANE TECH."
+
+# Equipped moves and finisher.
+tab.tech: "Tech."
+tech.set: "Zestaw"
+tech.final: "Finał"
+tech.techs: "Techniki"
+tech.help_first: "Pomoc"
+tech.help_second: "tech."
+# The help page of the change view (game_menu.c: renderDigimonMovesView, MENU_STATE 8): the two hints, split where
+# the page draws a technique cell and the key of the confirm action.
+tech.help_select_before: "Wybór: wybierz"
+tech.help_select_after: "by ustawić technikę"
+tech.help_cancel_before: "Anuluj:"
+tech.help_cancel_after: "zdejmuje technikę"
+tech.power: "MOC"
+tech.mp: "MP"
+tech.range: "ZAS."
+tech.effect: "EFEKT"
+tech.range.1: "Krótki"
+tech.range.2: "Długi"
+tech.range.3: "Obszar"
+tech.range.4: "Na siebie"
+tech.effect.1: "Trucizna"
+tech.effect.2: "Zamęt"
+tech.effect.3: "Ogłuszenie"
+tech.effect.4: "Spłaszczenie"
+
+# The technique grid's rows, by specialty (the original draws them as pictures).
+tech.category.0: "OGIEŃ"
+tech.category.1: "WALKA"
+tech.category.2: "BURZA"
+tech.category.3: "NATURA"
+tech.category.4: "LÓD"
+tech.category.5: "METAL"
+tech.category.6: "BRUD"
+
+tech.change: "Zmień techniki"
+tech.unavailable: "Tylko wyuczone techniki"
+tech.full: "Trzy miejsca na techniki są zajęte"
+tech.need_attack: "Zostaw technikę zadającą obrażenia"
+# The traits page (ruleset traits): its heading, the line when none is in force and the form each comes from.
+traits.heading: "Cechy"
+traits.empty: "Obecnie brak cech."
+# {species} is the name of the form the trait comes from.
+traits.from: "Od: {species}"

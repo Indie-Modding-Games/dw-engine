@@ -1,0 +1,296 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ruleset: battle_extras",
+  "description": "rules/<id>/battle_extras.yaml: battle rules the original does not have, each off unless its block is there; optional, the original's battle without it (packages/game/battle: BattleExtraRules.hpp; apps/docs/reference/battle.md).",
+  "type": "object",
+  "required": [],
+  "additionalProperties": false,
+  "properties": {
+    "critical": {
+      "description": "Critical hits on techniques.",
+      "type": "object",
+      "required": [
+        "chance_percent",
+        "damage_percent"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "chance_percent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "damage_percent": {
+          "description": "The damage of a critical hit, as a percent of the hit's (150 is ×1.5), within the damage limits.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "finishers": {
+          "description": "Finishers may be critical too.",
+          "type": "boolean"
+        },
+        "burst": {
+          "description": "Hit spark kinds (0 to 6) that burst on a critical hit.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          }
+        }
+      }
+    },
+    "win_stat_gain": {
+      "description": "The least each stat gains after a won battle: the strongest enemy's stat × the enemy count's factor / divisor.",
+      "type": "object",
+      "required": [
+        "divisor"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "divisor": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "at_least": {
+          "description": "A floor under that, in stat points.",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "won_bits": {
+      "description": "The bits a won battle gives, as a percent of what the beaten enemies leave (100 is the original's).",
+      "type": "object",
+      "required": [
+        "percent"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "percent": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "stat_scaling": {
+      "description": "Stats past 999.",
+      "type": "object",
+      "required": [],
+      "additionalProperties": false,
+      "properties": {
+        "stat_cap": {
+          "description": "The battle's stat cap instead of the battle section's.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "offense_tail": {
+          "description": "Past the difference cap an ordinary technique gains power × excess / ((excess + half) × divisor).",
+          "type": "object",
+          "required": [
+            "half",
+            "divisor"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "half": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "divisor": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "defense_curve": {
+          "description": "Above the knee and the attacker's offense, the power at the knee × scale / (scale + excess).",
+          "type": "object",
+          "required": [
+            "knee",
+            "scale"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "knee": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "scale": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      }
+    },
+    "enemy_variety": {
+      "description": "An enemy's choice of technique.",
+      "type": "object",
+      "required": [],
+      "additionalProperties": false,
+      "properties": {
+        "weak_power_below": {
+          "description": "A technique under this power is weak.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "repeat_percent": {
+          "description": "The weight of the weak technique it used last, as a percent of its own.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "empty_slot_percent": {
+          "description": "The weight of an empty slot (waiting), as a percent of its own.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "empty_slot_min": {
+          "description": "The least weight of an empty slot that had any.",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "wild_evolution": {
+      "description": "A weaker wild enemy may evolve once in the middle of a fight (off unless present; the player's option turns it on).",
+      "type": "object",
+      "required": [
+        "targets"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "targets": {
+          "description": "What each species may evolve into: a species id, or the species and the techniques it fights with.",
+          "type": "object",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "into"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "into": {
+                    "type": "string"
+                  },
+                  "moves": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 4
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "roll": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "hp_percent": {
+              "description": "The enemy rolls once, the first time its HP falls to this percent.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "chance": {
+              "description": "The chance of the roll.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "chance_far": {
+              "description": "The chance when the partner is far_stages levels or more above the enemy.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "far_stages": {
+              "description": "Levels between the partner and the enemy for chance_far.",
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "eligible": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "strength_percent": {
+              "description": "The partner's strength (HP × (offense + defense)) must be at least this percent of the enemy's.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "partner_hp_percent": {
+              "description": "The partner needs at least this percent of its HP left.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          }
+        },
+        "stat_percent": {
+          "description": "The new form's stats as a percent of the enemy's, per species level id.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "hp_percent": {
+          "description": "The HP the new form starts with, as a percent of its full HP.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "bits_percent": {
+          "description": "The bits the new form leaves, as a percent of the enemy's.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "low_hp": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "chance": {
+              "description": "The chance, rolled when the fight starts, that the enemy may evolve when its HP gets low instead.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "threshold": {
+              "description": "The HP percent for that low-HP evolution.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          }
+        },
+        "wait_frames": {
+          "description": "Frames the evolution waits for a calm moment before it gives up.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "freeze_frames": {
+          "description": "Frames the fight stands still while it evolves.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "change_frame": {
+          "description": "The frame of the freeze the species changes on (at most freeze_frames).",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

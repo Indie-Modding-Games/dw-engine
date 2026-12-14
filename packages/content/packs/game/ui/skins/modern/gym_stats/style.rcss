@@ -1,0 +1,63 @@
+/* The gym's stats box in the modern look: the labels muted, each value right-aligned in its own column and its bar
+   in the next one (120 x 6dp, the logic's 150dp scale shrunk to fit), and a hairline before the gains. Only next to
+   this look's panel: the skins that extend it mark theirs skin-original and keep their own box. */
+
+#panel:not(.skin-original) ~ #divider {
+	left: 372dp;
+	top: 18dp;
+	width: 1dp;
+	height: 252dp;
+	border-right-width: 0;
+	background-color: #3a4a5e;
+}
+
+#panel:not(.skin-original) ~ .row {
+	font-size: 22dp;
+	line-height: 36dp;
+}
+
+#panel:not(.skin-original) ~ .row .label {
+	color: #9aa8ba;
+}
+
+#panel:not(.skin-original) ~ .row .value {
+	left: 132dp;
+	width: 90dp;
+	font-weight: bold;
+	color: #e9eef5;
+}
+
+#panel:not(.skin-original) ~ .row .bar {
+	left: 234dp;
+	top: 15dp;
+	width: 120dp;
+	height: 6dp;
+	padding: 0;
+	border-width: 0;
+	border-radius: 3dp;
+	background-color: #34445a;
+}
+
+#panel:not(.skin-original) ~ .row .track,
+#panel:not(.skin-original) ~ .row .bar.raised .track {
+	width: 150dp;
+	height: 6dp;
+	overflow: hidden;
+	background-color: transparent;
+	transform-origin: left top;
+	transform: scaleX(0.8);
+}
+
+#panel:not(.skin-original) ~ .row .fill {
+	height: 6dp;
+	background-color: #f2a93b;
+}
+
+#panel:not(.skin-original) ~ .row .bar.raised .fill {
+	background-color: #6fc3ff;
+}
+
+#panel:not(.skin-original) ~ .row .arrow,
+#panel:not(.skin-original) ~ .row .gain {
+	color: #6fc3ff;
+}

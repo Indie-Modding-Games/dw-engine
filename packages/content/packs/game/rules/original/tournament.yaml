@@ -107,8 +107,9 @@ extra_prizes: []
 
 # The tournament medal (script routine 22; tournament.c: checkTournamentMedalConditions and
 # scriptCheckTournamentMedal). Cup groups (first won-cup trigger and how many): all won give the
-# group's result (0 to 3); 100 tournament wins gives 4; the 66 cards and the finished game (trigger 50) gives 5.
-# Only the first condition met counts: if its medal is already owned, there is no other (an original quirk). The
+# group's result (0 to 3); 100 cups won gives 4 (TOURNAMENTS_WON, as the arena's script 204 and the medal's text
+# count; the original read the matches won here); the 66 cards and the finished game (trigger 50) gives 5. The first
+# condition met whose medal is not owned yet counts (the original stopped at the first condition met). The
 # medal of each result is data/tournaments: medal_ids; its text, the `result` line of section 0x4db of
 # MAPHEAD, with no name.
 medal:

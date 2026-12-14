@@ -60,6 +60,21 @@ TEST_CASE("the stick moves the player relative to the map's camera") {
         HostPlayerId);
 }
 
+TEST_CASE("sprinting runs 40% faster and walking ignores it") {
+  scene::World world;
+  Field field{world, originalRules()};
+  field.enterMapAt(roomMap("room"), at(0.0F, 0.0F));
+  // Half a second: the run's first frame stands, then 9 steps of 50 * 1.4.
+  field.actors().host().setInput({.stick = {0.0F, 1.0F}, .run = true, .sprint = true});
+  run(field, 0.5F);
+  CHECK(field.actors().host().state().position.z == doctest::Approx(-630.0F).epsilon(1e-3));
+  checkHost(field, doctest::Approx(0.0F), Motion::Run);
+  // A walk keeps its own pace: its first frame stands, then 9 steps of 20.
+  field.actors().host().setInput({.stick = {1.0F, 0.0F}, .run = false, .sprint = true});
+  run(field, 0.5F);
+  checkHost(field, doctest::Approx(180.0F).epsilon(1e-3), Motion::Walk);
+}
+
 TEST_CASE("the same input gives the same move at any tick rate") {
   auto map = roomMap("room");
   fill(map, {.column = 60, .row = 30}, {.column = 60, .row = 69}, Blocked);

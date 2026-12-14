@@ -5,6 +5,7 @@
 #include <PackManifest.hpp>
 #include <Ruleset.hpp>
 #include <RulesetMessages.hpp>
+#include <RulesetPatches.hpp>
 #include <YamlReader.hpp>
 
 #include <algorithm>
@@ -97,7 +98,53 @@ struct RulesetParts {
   std::map<std::string, Section, std::less<>> sections;
   std::map<std::string, AssetId, std::less<>> tables;
   std::vector<AssetId> scripts;
+  std::vector<TablePatch> tablePatches;
 };
+
+core::Result<ParsedFile> readPatch(const assets::VirtualFileSystem& vfs, std::string_view owner,
+                                   std::string_view folder, std::string_view name) {
+  std::string leaf{folder};
+  leaf += '/';
+  leaf += name;
+  auto asset = AssetId::parse(rulesetPath(owner, leaf));
+  if (!asset) {
+    return std::unexpected{asset.error()};
+  }
+  return readYamlAsset(vfs, *asset, messages::SectionText);
+}
+
+// The manifest's section patches over the sections of its chain, and its table patches after
+// those of the rulesets it extends.
+core::Result<void> addPatches(const assets::VirtualFileSystem& vfs, const Manifest& manifest,
+                              RulesetParts& parts) {
+  for (const std::string& name : manifest.sectionPatches) {
+    const auto base = parts.sections.find(name);
+    if (base == parts.sections.end()) {
+      return core::fail(formatMessage(messages::PatchWithoutBase, name));
+    }
+    auto patch = readPatch(vfs, manifest.info.id, SectionPatchesFolder, name);
+    if (!patch) {
+      return std::unexpected{patch.error()};
+    }
+    base->second.node = mergeYaml(base->second.node, patch->node);
+    base->second.file = formatMessage(messages::PatchedFile, base->second.file, patch->file);
+    base->second.patched = true;
+  }
+  for (const std::string& role : manifest.tablePatches) {
+    if (!std::ranges::contains(PatchableTableRoles, role)) {
+      return core::fail(formatMessage(messages::BadPatchRole, role));
+    }
+    auto patch = readPatch(vfs, manifest.info.id, TablePatchesFolder, role);
+    if (!patch) {
+      return std::unexpected{patch.error()};
+    }
+    parts.tablePatches.push_back(TablePatch{.role = role,
+                                            .owner = manifest.info.id,
+                                            .file = std::move(patch->file),
+                                            .node = std::move(patch->node)});
+  }
+  return {};
+}
 
 core::Result<void> addSection(const assets::VirtualFileSystem& vfs, const std::string& name,
                               const std::string& folder, RulesetParts& parts) {
@@ -138,6 +185,9 @@ core::Result<void> addManifest(const assets::VirtualFileSystem& vfs, Manifest ma
     parts.tables.insert_or_assign(role, std::move(table));
   }
   if (auto added = addSections(vfs, manifest, parts); !added) {
+    return added;
+  }
+  if (auto added = addPatches(vfs, manifest, parts); !added) {
     return added;
   }
   parts.scripts.insert(parts.scripts.end(), manifest.scripts.begin(), manifest.scripts.end());
@@ -200,6 +250,13 @@ core::Result<const Section*> Ruleset::requireSection(std::string_view name) cons
   return core::fail(formatMessage(messages::NoSection, info_.id, name));
 }
 
+std::span<const TablePatch> Ruleset::tablePatches(std::string_view role) const {
+  const auto first = std::ranges::find(tablePatches_, role, &TablePatch::role);
+  const auto last = std::find_if(first, tablePatches_.end(),
+                                 [role](const TablePatch& patch) { return patch.role != role; });
+  return {first, last};
+}
+
 const AssetId* Ruleset::table(std::string_view role) const {
   const auto found = tables_.find(role);
   return found == tables_.end() ? nullptr : &found->second;
@@ -258,6 +315,8 @@ core::Result<Ruleset> loadRuleset(const assets::VirtualFileSystem& vfs, std::str
   ruleset.sections_ = std::move(parts->sections);
   ruleset.tables_ = std::move(parts->tables);
   ruleset.scripts_ = std::move(parts->scripts);
+  ruleset.tablePatches_ = std::move(parts->tablePatches);
+  std::ranges::stable_sort(ruleset.tablePatches_, {}, &TablePatch::role);
   if (auto checked = checkRuleset(ruleset, checks); !checked) {
     return std::unexpected{checked.error()};
   }

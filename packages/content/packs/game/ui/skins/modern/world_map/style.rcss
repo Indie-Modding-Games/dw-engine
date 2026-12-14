@@ -1,0 +1,25 @@
+/* The world map in the modern look: the backdrop as the menus' scrim, the title in the panels' ink over the hairline
+   of the pause menu's title (../pause_menu/style.rcss), the map in the panel's hairline border and rounded corners,
+   the texts in the look's ink and secondary ink, the exits' heading in amber.
+
+   Every rule is scoped to #frame:not(.skin-original) and #backdrop:not(.skin-original): the skins that extend this one
+   mark them skin-original in their skin.yaml (document_classes) and keep none of it. */
+
+#backdrop:not(.skin-original) { background-color: #06090df0; }
+
+#frame:not(.skin-original) #header { border-bottom: 1dp #243042; }
+#frame:not(.skin-original) #title { color: #e9eef5; }
+#frame:not(.skin-original) #here { color: #e9eef5; }
+#frame:not(.skin-original) #here-label { color: #9aa8ba; }
+
+#frame:not(.skin-original) #map {
+	border: 1dp #263243;
+	border-radius: 12dp;
+}
+
+#frame:not(.skin-original) #exits { color: #e9eef5; }
+#frame:not(.skin-original) #exits-title { color: #f2a93b; }
+#frame:not(.skin-original) .exit-area,
+#frame:not(.skin-original) #no-exits { color: #9aa8ba; }
+#frame:not(.skin-original) #go-to { color: #f2a93b; }
+#frame:not(.skin-original) #footer { border-top: 1dp #243042; color: #9aa8ba; }

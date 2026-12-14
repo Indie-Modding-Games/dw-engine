@@ -90,6 +90,54 @@ void squeeze(GlyphCell& cell, int top, int bottom, int newTop, int newBottom) {
   }
 }
 
+// The marks that are not centred over or under the letter.
+GlyphCell marked(GlyphCell cell, InkBox box, const Mark& mark) {
+  const auto height = static_cast<int>(mark.drawing.size());
+  const auto width = static_cast<int>(mark.drawing.front().size());
+  const int middle = (box.top + box.bottom) / 2;
+  switch (mark.place) {
+  case MarkPlace::BelowRight: {
+    const int lastRow = cell.height() - 1 - height;
+    if (box.bottom > lastRow) {
+      squeeze(cell, box.top, box.bottom, box.top, lastRow);
+      box.bottom = lastRow;
+    }
+    draw(cell, mark.drawing, box.right - width + 1, box.bottom + 1);
+    break;
+  }
+  case MarkPlace::Through:
+    draw(cell, mark.drawing, ((box.left + box.right) / 2) - (width / 2), middle - (height / 2));
+    break;
+  case MarkPlace::ThroughLeft:
+    draw(cell, mark.drawing, box.left - (width / 2), middle - (height / 2));
+    break;
+  case MarkPlace::ThroughRightTop:
+    draw(cell, mark.drawing, box.right - (width / 2), box.top + 1);
+    break;
+  case MarkPlace::Horn:
+    if (box.top < height - 1) {
+      squeeze(cell, box.top, box.bottom, height - 1, box.bottom);
+      box.top = height - 1;
+    }
+    draw(cell, mark.drawing, box.right, box.top - height + 1);
+    break;
+  case MarkPlace::Slash: {
+    const int rows = box.bottom - box.top;
+    for (int step = 0; step <= rows; ++step) {
+      const int x =
+          box.left + static_cast<int>(std::lround(static_cast<double>(step) *
+                                                  (box.right - box.left) / std::max(1, rows)));
+      cell.set(x, box.bottom - step);
+    }
+    break;
+  }
+  case MarkPlace::Above:
+  case MarkPlace::Below:
+    break;
+  }
+  return cell;
+}
+
 } // namespace
 
 GlyphCell accented(GlyphCell cell, const Mark& mark, int advance) {
@@ -97,12 +145,18 @@ GlyphCell accented(GlyphCell cell, const Mark& mark, int advance) {
     if (const auto dotted = inkBox(cell)) {
       removeDot(cell, *dotted);
     }
+    if (mark.drawing.empty()) {
+      return cell;
+    }
   }
   const auto found = inkBox(cell);
-  if (!found) {
+  if (!found || mark.drawing.empty()) {
     return cell;
   }
   const InkBox box = *found;
+  if (mark.place != MarkPlace::Above && mark.place != MarkPlace::Below) {
+    return marked(std::move(cell), box, mark);
+  }
   const auto height = static_cast<int>(mark.drawing.size());
   const auto width = static_cast<int>(mark.drawing.front().size());
   const double centre = static_cast<double>(box.left + box.right) / 2.0;

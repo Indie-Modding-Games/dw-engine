@@ -121,17 +121,38 @@ end
 -- last match wins), and while a bubble has shown for 50 of its 20-a-second frames it swaps to the
 -- highest other need the partner has, if any, so two needs take turns; a third waits until one of
 -- them goes. Injury and sickness come last, below the toilet.
-local bubble_priority = { "sleep", "tired", "hunger", "toilet", "injured", "sick" }
+-- The care alerts (care_bubbles, an improvement: low HP, low MP, a scold that would count) come
+-- after them, unranked.
+local bubble_priority =
+  { "sleep", "tired", "hunger", "toilet", "injured", "sick", "low_hp", "low_mp", "scold" }
 local bubble_need_index = { hunger = 0, sleep = 1, toilet = 2, tired = 3, injured = 4, sick = 5 }
 hud.bubble_needs = bubble_need_index
+hud.bubble_alerts = { low_hp = true, low_mp = true, scold = true }
 
--- The partner's needs by id ({active, urgency}), read once per question.
-local function needs_by_id()
+-- The care alerts by id ({active, icon, icon_rect}), none with care_bubbles off.
+function hud.alerts()
   local by_id = {}
+  if options.get("care_bubbles") == false then
+    return by_id
+  end
+  for _, alert in ipairs(partner.alerts()) do
+    by_id[alert.id] = alert
+  end
+  return by_id
+end
+
+-- The partner's needs and care alerts by id ({active, urgency}), read once per question.
+local function needs_by_id()
+  local by_id = hud.alerts()
   for _, need in ipairs(partner.needs()) do
     by_id[need.id] = need
   end
   return by_id
+end
+
+-- The care menu's badge (care_menu, on unless turned off): shown while a need is urgent.
+function hud.care_badge()
+  return options.get("care_menu") ~= false and partner.care().urgent
 end
 -- A bubble's frames (bubble.c: tickConditionBubble, renderConditionBubble): the game makes it and
 -- it is drawn on frames 1 to 51, growing on the first 10 and bursting on the 51st, then it is gone

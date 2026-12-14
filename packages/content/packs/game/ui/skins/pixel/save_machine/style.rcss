@@ -56,3 +56,13 @@
 #confirm-note {
 	color: #efc63c;
 }
+
+/* The partner extras' lines (an addition) wrap inside the save dialog's width, as in the original skin's sheet, with
+   the window's inset all round so no letter touches the double line. */
+#extra-question {
+	width: 744dp;
+	margin-left: -342dp;
+	padding: 15dp 30dp 21dp 30dp;
+	decorator: image(nb-brk-tl scale-none left top) border-box, image(nb-brk-br scale-none right bottom) border-box,
+		ninepatch(nb-box-outer, nb-box-inner, 1) border-box;
+}

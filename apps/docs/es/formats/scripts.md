@@ -102,6 +102,35 @@ salto tras un `END_SECTION` que el compilador dejó, y las tablas de saltos de `
 En el disco US todos los bytes de código decodifican, con 0 `unknown`, y el texto de cada instrucción vuelve a sus
 mismos bytes.
 
+## Dialecto extendido
+
+`disassembleScript(script, ScriptDialect::Extended)` lee scripts hechos para una extensión de 16 bits del intérprete,
+como los que traen algunas versiones de la comunidad del juego. Sin él (`Original`, el valor por defecto) nada cambia.
+Con él:
+
+- Se decodifican las órdenes `80`–`9F` que conoce: `load_digimon_wide`, `set_digimon_wide`, `unload_digimon_wide`,
+  `warp_to_wide` (un relleno y luego una especie, un NPC o una pantalla de 16 bits), `set_wreg`,
+  `store_digimon_type_wide`, `copy_wreg`, `add_to_wreg`, `reduce_wreg` (registros anchos por un byte) y
+  `spawn_item_daily` (relleno, objeto, x, z, recogida, pantalla; todos de 16 bits).
+- El `IF` de tipo `0x27` compara un registro ancho (`register`, `compare`, un `value` de 16 bits); el Lua lo lee con
+  `story.wreg(n)`.
+- El `IF` de tipo `0x26` cuenta un objeto por un número de 16 bits (`item`, `compare`, `flags`, un `value` de 16 bits).
+  Con el bit 0 de `flags` a cero es lo que hay en la bolsa, `story.items(n)`; con él activo se suma lo que guarda el
+  guardián de objetos, `story.items_with_keeper(n)`.
+- Un texto es ASCII empaquetado: una letra, un dígito, un espacio o uno de `.,:;?!'"+-=` ocupa un byte, su código
+  ASCII; las celdas de la fuente del original quedan igual.
+- Un script puede acabar en ceros, o en su último byte, en lugar de `END_SCRIPT`: el barrido para en el primer `00`
+  pasadas todas las secciones y destinos cuando detrás solo hay ceros, o al final de los bytes pasados ellos.
+
+Los nombres en Lua de estas órdenes están en la [API de historia](../modding/story.md#dialecto-extendido).
+
+Un disco así puede numerar sus propios objetos después de los del original. Con los ids de los objetos por número
+(`LuaModuleName::items`; un id vacío deja ese número como número), el Lua escribe cada operando de objeto
+(`give_item`, `remove_item`, `spawn_item`, `spawn_chest`, `spawn_item_daily`) y cada cuenta de objetos (`IF` de tipos
+`0x24` y `0x26`) que la lista nombra como su id, `story.give_item("my_mod:claw", 1)` o
+`story.items("my_mod:claw") >= 1`. `readLuaModule` recibe la misma lista y lee el id de vuelta a su número; un id sin
+número en ella se lee como -1, que los recorridos nunca usan.
+
 ## Listado
 
 `dwx extract` escribe un YAML por script: `script/maphead.yaml` y `script/dg/<id>.yaml` (`script/dg/007.yaml`).

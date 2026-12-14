@@ -68,13 +68,24 @@ una cuenta depende del idioma del texto (`localization::pluralCategory`, según 
 
 | Idioma | Formas | Regla |
 |---|---|---|
-| en, es, de | `one\|other` | one con 1 exacto; 0, 1.5 o un valor que no es número toman other |
-| pt (Brasil), fr | `one\|other` | one con 0 y 1 (y todo lo menor que 2) |
-| ru | `one\|few\|many` | one con 1, 21, 31... (no 11); few con 2-4, 22-24... (no 12-14); many con el resto; una fracción toma few |
-| zh, ja, ko | `other` | una sola forma; se escribe la misma palabra dos veces (`{n:个|个}`) o se deja fuera |
+| en, de, nl, sv, fi | `one\|other` | one con 1 exacto; 0, 1.5 o un valor que no es número toman other |
+| nb, el, tr | `one\|other` | one con 1 y 1.0 |
+| da | `one\|other` | one con 1 y de 0.1 a 1.9 |
+| fil | `one\|other` | other solo con los enteros que acaban en 4, 6 o 9 (y las fracciones que acaban así) |
+| es, it, ca, pt_pt | `one\|many\|other` | one con 1 (es: también 1.0); many con millones enteros («un millón de»); bastan dos formas |
+| pt (Brasil), fr | `one\|many\|other` | one con 0 y 1 (y todo lo menor que 2); many con millones enteros |
+| ru, uk | `one\|few\|many\|other` | one con 1, 21, 31... (no 11); few con 2-4, 22-24... (no 12-14); many con el resto; other con las fracciones |
+| pl | `one\|few\|many\|other` | one solo con 1; few con 2-4, 22-24... (no 12-14); many con el resto (0, 5, 21...); other con las fracciones |
+| sr | `one\|few\|other` | one con 1, 21... (no 11) y las fracciones que acaban en .1; few con 2-4, 22-24...; other con el resto |
+| ar | `zero\|one\|two\|few\|many\|other` | zero, one y two exactos; few con 3-10, 103-110...; many con 11-99, 111-199...; other con 100, 101, 102... y las fracciones |
+| zh, zh_hant, ja, ko, vi, th, id, ms | `other` | una sola forma; se escribe la misma palabra dos veces (`{n:个|个}`) o se deja fuera |
 
-Con dos formas la primera es «one» y la segunda todo lo demás; con tres, one, few (también para other) y many;
-cuatro formas son one, few, many y other. Una cuenta que no es número toma la última forma. El marcador cuenta como el de su argumento (`days`) al comparar idiomas, así cada
+Las formas siguen el orden de CLDR (zero, one, two, few, many, other), solo las del idioma, hasta seis. Un texto puede
+escribir todas las formas de su idioma o menos: con dos formas la primera es «one» y la segunda todo lo demás; con
+tres, un idioma con one, few y many escribe esas tres y sus otras categorías toman few (ruso `{n:день|дня|дней}` y
+polaco `{n:karta|karty|kart}` para las fracciones, árabe `{days:يوم|أيام|يومًا}` para 0, 2 y desde 100); con otro
+número de formas, una categoría más allá de la última toma la última. Una cuenta que no es número toma la última forma. El marcador cuenta como el de su argumento (`days`)
+al comparar idiomas, así cada
 uno pone sus propias palabras (`assets::pluralPlaceholderOf`, `localization::pluralWord`). Se usa en la edad del
 compañero, los bits y las vidas del cuadro final del combate y los sobres y cartas de la compra en lote.
 
@@ -199,6 +210,6 @@ no tiene traducción sale en inglés, y siempre los nombres de Digimon. La tradu
 
 ## Fuentes
 
-Todos los aspectos dibujan los nueve idiomas: las fuentes cubren el latino con sus tildes, el griego y el cirílico, y
+El juego trae veintisiete idiomas: las fuentes cubren el latino con sus tildes, el griego y el cirílico, y
 las cadenas de respaldo añaden el chino, el japonés y el coreano ([UI, Fuentes](ui.md#fuentes)). Un idioma con otro
 alfabeto necesita una cara que lo cubra en su paquete, añadida a `ui/fonts/fallbacks.yaml`.

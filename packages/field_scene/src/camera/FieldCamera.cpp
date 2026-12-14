@@ -16,6 +16,27 @@
 
 namespace dwe::app {
 
+namespace {
+
+const FramingRules Framing{};
+
+} // namespace
+
+glm::vec2 FieldCamera::frameShift(const render::MapCamera& camera, glm::vec2 player,
+                                  std::optional<FramedPartner> partner, double seconds) {
+  std::optional<glm::vec2> target;
+  if (partner && partner->height > Framing.liftFrom) {
+    const std::optional<render::BackgroundPoint> feet = camera.projectToBackground(partner->feet);
+    const std::optional<render::BackgroundPoint> top =
+        camera.projectToBackground(partner->feet + glm::vec3{0.0F, partner->height, 0.0F});
+    if (feet && top) {
+      const std::array<glm::vec2, 2> points{feet->pixel, top->pixel};
+      target = framingTarget(player, points, Framing);
+    }
+  }
+  return state_.framing.settle(target, seconds, Framing);
+}
+
 void publishPlayerPoint(ui::UiFrame& ui, const FieldFeature& scene) {
   // The bone is about the player's waist; a lift of 120 units over the feet (an estimate, not
   // measured).
@@ -74,6 +95,12 @@ bool FieldCamera::boxOnScreen(glm::vec3 feet, float radius, float height) const 
 }
 
 std::optional<glm::vec2> FieldCamera::followPixel(glm::vec3 player, bool following) {
+  return followPixel(player, following, std::nullopt, 0.0);
+}
+
+std::optional<glm::vec2> FieldCamera::followPixel(glm::vec3 player, bool following,
+                                                  std::optional<FramedPartner> partner,
+                                                  double seconds) {
   if (!core_.mapRenderer->hasMap()) {
     return std::nullopt;
   }
@@ -90,7 +117,12 @@ std::optional<glm::vec2> FieldCamera::followPixel(glm::vec3 player, bool followi
     }
     script = point->pixel;
   }
-  const glm::vec2 focus = state_.cameraFollow.update(playerPoint->pixel, following, script);
+  glm::vec2 focus = state_.cameraFollow.update(playerPoint->pixel, following, script);
+  if (state_.frameTallPartner && !script) {
+    focus += frameShift(camera, playerPoint->pixel, partner, following ? seconds : 0.0);
+  } else {
+    state_.framing.reset();
+  }
   // The point under the focus on the player's ground, where a script's camera starts.
   core_.field->stage().camera().setRest(
       camera.pickGround(camera.backgroundToWindow(focus), player.y));

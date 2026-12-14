@@ -27,6 +27,7 @@
 #include <variant>
 #include <vector>
 
+#include "ShippedLanguages.hpp"
 #include "game_pack_fixture.hpp"
 
 namespace dwe::ui::labelfit {
@@ -34,8 +35,7 @@ namespace dwe::ui::labelfit {
 using fixture::Screen;
 
 inline constexpr std::array<std::string_view, 4> Skins{"original", "modern", "pixel", "devvago"};
-inline constexpr std::array<std::string_view, 9> Languages{"en", "es", "pt", "fr", "de",
-                                                           "ru", "zh", "ko", "ja"};
+inline constexpr const auto& Languages = testlang::ShippedLanguages;
 
 inline std::filesystem::path translationTexts(std::string_view language) {
   return std::filesystem::path{DWE_GAME_PACK}.parent_path() /

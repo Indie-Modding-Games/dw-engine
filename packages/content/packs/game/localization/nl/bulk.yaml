@@ -1,0 +1,16 @@
+# The bulk trades (an engine improvement, the bulk_trades option): the item trader and the card
+# shop's packs ask how many at once.
+how_many: "Hoeveel?"
+# The item trader's box: {count} of the {item} the player gives and gets.
+give: "Geef {count} x {item}"
+get: "Krijg {count} x {item}"
+# The most the bag allows, {most}.
+most: "Tot {most}"
+# The card shop's packs: the amount box's name, the keeper's question with the most packs the
+# money covers ({most}), and what they gave: {packs} packs, {cards} cards, {new} new ones.
+packs: "Pakjes"
+packs_ask: "Hoeveel pakjes?\nJe kunt er tot {most} openen."
+packs_got: "Uit {packs} {packs:pakje|pakjes}: {cards} {cards:kaart|kaarten}.\nNieuwe staan in het geel: {new}."
+# The column titles of the packs' summary.
+card: "Kaart"
+copies: "Exemplaren"

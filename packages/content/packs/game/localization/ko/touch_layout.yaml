@@ -1,0 +1,8 @@
+# The touch controls' layout editor (ui/touch_layout_editor).
+title: "터치 배치"
+help: "컨트롤을 끌어 옮긴 뒤 크기를 바꾸거나 분리하세요. Esc 또는 완료를 누르면 배치가 저장됩니다."
+smaller: "작게"
+bigger: "크게"
+split: "분리 / 합치기"
+reset: "초기화"
+done: "완료"

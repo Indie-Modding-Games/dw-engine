@@ -49,6 +49,8 @@ one the prompts show.
 | `pause` | P | — | Start | Freezes time; the pause box also opens from battle. The "Pause" media key was removed. |
 | `settings` | Esc, F10 | — | Back | In-game options: they open the pause menu directly on its options page, and close it if it was already there. The prompt under the pause box names the device's key. |
 | `world_map` | M | — | LeftShoulder | Island map. A dwe improvement; unused in the original. |
+| `care` | C | — | D-pad up | Care menu on the field ([quality of life](../guides/quality-of-life.md#care-menu)). A dwe improvement. |
+| `sprint` | Left Alt | — | Right trigger | Held while running: about 40% faster ([quality of life](../guides/quality-of-life.md#sprint)). A dwe improvement. |
 | `move_left/right/up/down` | A/D/W/S or arrows | — | Left stick | The field's movement. The pad's D-pad does not walk: in a Folder battle it picks the stances (`battle_stance_*`), and on the field the left stick walks. UI navigation went to `nav_*`. |
 | `nav_up/down/left/right` | Arrows | — | Left stick | The menus' directions (the pause menu, the dialogs, the battle bar's cursor). The letters do not navigate menus: in a Folder battle W/A/S/D pick the stances, and a keyboard player keeps the arrows. |
 | `battle_stance_aggressive/hold/distance/defend` | W/A/S/D | — | D-pad ↑/←/→/↓ | A Folder battle's stances, in the cross's directions (Aggressive above, Hold to the left, Distance to the right, Guard below). They order the strip's command directly; while a menu is open they do nothing. |
@@ -63,6 +65,7 @@ one the prompts show.
 | `debug_console` | ` or F1 | — | — | Development console. |
 | `dev_menu` | Ctrl+Shift+F9 | — | — | The hidden developer menu, only with the three keys together (`dev_menu_ctrl`, `dev_menu_shift`, `developerMenuAsked`); no player menu names it. On Android the DS settings panel has a debug entry that makes the same toggle (`open_dev_menu`): a phone has no keyboard. It holds the developer switches (developer tools, exploration shortcuts) and, in a game, the console's actions. Ctrl+Shift+F10 was asked for, but F10 is `settings` and would open the options too. |
 | `report_bug` | F12 | Select + Start held for one second | Select + Start (the two pills at the top) held for one second | In-game bug report. On a gamepad and the touch controls the gesture is `ReportChord` ([input_touch](../modules/engine/input_touch.md#the-bug-report-gesture)): each of Select (options) and Start (pause) opens a menu by itself, so a press of either waits 0.15 s before it is passed on; if the other joins in that time neither is passed on, and when both have been held for 1 s the game asks for the report (the same `report_bug` path as F12, with its toast). Letting go earlier, or of one of them, asks for nothing and opens no menu. Only in a game, and only while the last device used is a gamepad (the touch controls count); with a keyboard F12 is the way. |
+| `screenshot` | F8, Print Screen | — | — | Saves a screenshot of the game as a PNG in the screenshots folder and shows a small card with its name ([Screenshots](../modules/apps/game.md#screenshots)). Anywhere, the title included. A dwe improvement. |
 | `debug_time_day/dusk/night` | 1 / 2 / 3 | — | — | Development views (`dwe-game --map`). |
 | `debug_next_map` | N | — | — | Development views. |
 

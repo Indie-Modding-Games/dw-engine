@@ -130,6 +130,21 @@ bool knows(const PartnerMoves& moves, std::string_view move) {
   return std::ranges::binary_search(moves.learned, move);
 }
 
+std::optional<std::string> moveIdOf(const game::battle::MoveCatalog& catalog, std::int32_t number) {
+  for (std::size_t ref = 0; ref < catalog.size(); ++ref) {
+    if (catalog.at(ref).index == number) {
+      return catalog.at(ref).id;
+    }
+  }
+  return std::nullopt;
+}
+
+bool learnsNew(const assets::DigimonRow& species, const game::battle::MoveCatalog& catalog,
+               const PartnerMoves& moves, std::int32_t number) {
+  const auto id = moveIdOf(catalog, number);
+  return id && std::ranges::contains(species.moves, id) && !knows(moves, *id);
+}
+
 namespace {
 int techniqueFamily(int index) {
   return index == 48 ? 44 : index == 57 ? 55 : index;

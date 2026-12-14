@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "ShippedLanguages.hpp"
 #include "source_files.hpp"
 
 namespace dwe::ui {
@@ -231,7 +232,7 @@ TEST_CASE("every language draws every cap whole") {
       keys.push_back(key);
     }
   }
-  for (const std::string_view language : {"en", "es", "pt", "fr", "de", "ru", "zh", "ko", "ja"}) {
+  for (const std::string_view language : testlang::ShippedLanguages) {
     CAPTURE(language);
     const GameTexts texts{language};
     for (const KeyCode key : keys) {

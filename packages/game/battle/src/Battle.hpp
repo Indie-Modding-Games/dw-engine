@@ -17,6 +17,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace dwe::game::battle {
@@ -100,6 +101,15 @@ struct BattleSetup {
   // The chance in 100 of learning each technique the partner saw and can learn, instead of the
   // move table's (a randomized run's choice); nothing for the table's. The rolls stay the same.
   std::optional<std::int32_t> learnChance = std::nullopt;
+  // What each enemy may evolve into mid-fight, by its place (a ruleset's wild_evolution, the
+  // session's choice of fights); empty: no wild evolution.
+  std::vector<std::optional<Combatant>> wildForms{};
+  // The tamer's bag stays shut the whole fight (a resident challenge's no_items rule).
+  bool noItems = false;
+  BattleWeather weather{};
+  // The player's battle bits option: a won battle's bits, after won_bits, times this (1 is the
+  // original's).
+  std::int32_t bitsMultiplier = 1;
 };
 
 enum class Outcome : std::uint8_t { Victory, Fled, Defeat };
@@ -176,6 +186,8 @@ struct BattleResult : BattleSpoils, BattleCareEffects {
   // the same damage; a draw is a defeat (std_main.c: STD_deinitializeCombat(1, 1)).
   bool timeUp = false;
   bool draw = false;
+  // The wild enemy that evolved in the fight: its species before and after.
+  std::optional<std::pair<std::string, std::string>> wildEvolved;
 };
 
 // A co-op ally's part of the result: its player and what the battle left its partner (the bits,

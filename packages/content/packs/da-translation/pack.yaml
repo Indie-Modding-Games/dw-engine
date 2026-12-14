@@ -1,0 +1,20 @@
+id: da_translation
+version: 0.1.0
+layer: base
+priority: 2
+name:
+  en: "Danish translation"
+  es: "Traducción al danés"
+  da: "Dansk oversættelse"
+description:
+  en: "The team's own translation of the original's texts into Danish, as a delta over text/en of the base pack: only the Danish, with the keys of text/en. See apps/docs/guides/translate.md."
+  es: "Traducción propia del equipo de los textos del original al danés, como delta sobre text/en del paquete base: solo el danés, con las claves de text/en. Ver apps/docs/guides/translate.md."
+  da: "Holdets egen oversættelse af originalens tekster til dansk, som et tillæg oven på text/en i basispakken: kun dansk, med nøglerne fra text/en. Se apps/docs/guides/translate.md."
+dependencies:
+  - id: base
+    min_version: 0.1.0
+schemas:
+  sign_overlay:
+    - signs/*/*
+  species_text:
+    - digimon/*/text/*

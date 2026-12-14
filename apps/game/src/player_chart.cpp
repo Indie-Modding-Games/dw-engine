@@ -262,9 +262,12 @@ void loadPlayerMedalsAndCards(ui::UiFrame& ui, const assets::VirtualFileSystem& 
   if (auto cards = assets::loadCardTable(files); !cards) {
     core::logWarning("Cards: {}", cards.error().message);
   } else if (*cards) {
-    for (const auto& card : (*cards)->cards)
+    for (const auto& card : (*cards)->cards) {
       ui.setSetting(std::format("player.card.{}.palette", card.index),
                     static_cast<double>(card.iconPalette.value_or(0)));
+      ui.setSetting(std::format("player.card.{}.icon", card.index),
+                    card.icon.empty() ? std::string{} : "/" + card.icon);
+    }
   }
 }
 } // namespace dwe::app

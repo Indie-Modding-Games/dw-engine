@@ -24,6 +24,7 @@ constexpr std::string_view NewDayKey = "new_day";
 constexpr std::string_view DayCountersKey = "day_counters";
 constexpr std::string_view StoppedValueKey = "stopped_value";
 constexpr std::string_view DailyMarksKey = "daily_marks";
+constexpr std::string_view DailyTriggersKey = "daily_triggers";
 constexpr std::string_view VariableKey = "variable";
 constexpr std::string_view ClearedBitsKey = "cleared_bits";
 
@@ -59,7 +60,7 @@ core::Result<NewDayRules> readCalendarRules(const ruleset::Section& section) {
   }
   const YamlNode& newDay = reader.field(root, NewDayKey);
   if (!reader.expectKeys(newDay, calendar_messages::NewDayText,
-                         {DayCountersKey, StoppedValueKey, DailyMarksKey})) {
+                         {DayCountersKey, StoppedValueKey, DailyMarksKey}, {DailyTriggersKey})) {
     return std::unexpected{reader.error(section.file)};
   }
   NewDayRules rules;
@@ -69,6 +70,12 @@ core::Result<NewDayRules> readCalendarRules(const ruleset::Section& section) {
   }
   rules.stoppedValue = byte(reader, newDay, StoppedValueKey);
   rules.dailyMarks = readMarks(reader, newDay);
+  if (newDay.find(DailyTriggersKey) != nullptr) {
+    for (const YamlNode& trigger :
+         reader.sequence(reader.field(newDay, DailyTriggersKey), DailyTriggersKey)) {
+      rules.dailyTriggers.push_back(reader.integer<std::int32_t>(trigger));
+    }
+  }
   return reader.finish(std::move(rules), section.file);
 }
 

@@ -1,15 +1,13 @@
 #pragma once
 
 #include <GameSession.hpp>
-#include <NameKeys.hpp>
 
 #include <string>
 
 namespace dwe::app {
 
-// The name the speaker 0xFD shows (script_value.c: getSpeakerName): the player's own, or the name
-// species' default (NameKeys::playerDefault) when the session has none.
-[[nodiscard]] std::string playerDisplayName(const session::GameSession* session,
-                                            const screens::NameKeys& names);
+// The name the speaker 0xFD shows (script_value.c: getSpeakerName): the player's own, or nothing
+// when the session has none, so a choice row never names the species-0 placeholder.
+[[nodiscard]] std::string playerDisplayName(const session::GameSession* session);
 
 } // namespace dwe::app

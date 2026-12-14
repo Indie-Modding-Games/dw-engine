@@ -1,0 +1,131 @@
+# The partner's menu (ui/partner_menu): the status page, the item bag and the care page. The original's own labels
+# (HP, MP, the stats, the item options, the sort orders, the drop's question, bits) come from its text tables.
+tab.status: "Status"
+tab.items: "Voorwerpen"
+tab.care: "Verzorging"
+tab.traits: "Eigenschappen"
+# The pages' names in the compact menu (skin.yaml layout: partner_menu: pages: compact).
+nav.partner: "Partner"
+nav.bag: "Tas"
+# The partner's species, under its own name (game_menu.c: drawDigimonStatsStrings).
+species: "Soort"
+age: "Leeftijd"
+# {days} is the partner's age in days; {days:day|days} picks the word by the count (1 day, 2 days).
+age.value: "{days} {days:dag|dagen}"
+weight: "Gewicht"
+# {weight} is the partner's weight.
+weight.value: "{weight} G"
+# {lives} is the lives the partner has left.
+lives: "Levens {lives}"
+happiness: "Geluk"
+discipline: "Discipline"
+virus: "Virus"
+# The status page's extras (the status_extras option), which the original hides: the tiredness bar, the count of
+# care mistakes and of battles, the hours it is awake, the hours of life it has left and the evolution counter.
+tiredness: "Vermoeidheid"
+care_mistakes: "Fouten"
+battles: "Gevechten"
+awake: "Wakker"
+# {wake} and {sleepy} are the times it wakes up and gets sleepy, as 08:00.
+awake.value: "{wake}-{sleepy}"
+# {value} is a number from 0 to 100 (-100 to 100 for happiness) the status page writes as a percentage: happiness,
+# discipline and tiredness.
+percent.value: "{value}%"
+lifetime: "Levensduur"
+evolution: "Evo-timer"
+# {hours} is a count of game hours.
+hours.value: "{hours} u"
+# {hours} is the evolution counter and {check} the hours its level checks its evolution from.
+evolution.value: "{hours}/{check} u"
+evolution.left: "nog {left} u"
+evolution.due: "Nu aan de beurt"
+# Its species' favourite food (the favorite_food option), with the item's name; "None" when it has none.
+favorite_food: "Lievelingseten"
+favorite_food.none: "Geen"
+# The heading of the weather it likes and dislikes (the weather_effects option), over their icons.
+weather.label: "Weer"
+condition.none: "In goede vorm"
+condition.sleepy: "Slaperig"
+condition.tired: "Moe"
+condition.hungry: "Hongerig"
+condition.needs_toilet: "Moet naar de wc"
+condition.sulking: "Mokt"
+condition.injured: "Gewond"
+condition.sick: "Ziek"
+bag.empty: "-"
+bag.filter_empty: "Geen voorwerpen van deze soort in de tas."
+# {name} is the item being moved.
+bag.move_prompt: "Waar moet {name} heen?"
+# {name} is the item's name in all the bag results.
+bag_result.used: "{name} gebruikt."
+bag_result.refused: "Je partner wil {name} niet."
+bag_result.not_usable_here: "{name} kan hier niet gebruikt worden."
+bag_result.not_in_bag: "Daar ligt niets."
+bag_result.useless: "{name} zou nu niets doen."
+bag_result.moved: "{name} verplaatst."
+bag_result.dropped: "{name} weggegooid."
+bag_result.sorted: "De tas is gesorteerd."
+bag_result.failed: "Dat kan niet."
+care.praise: "Prijzen"
+care.scold: "Berispen"
+care.feed_hint: "Gebruik eten uit de tas om je partner te voeren."
+care.training_hint: "Trainen doe je op de trainingsplekken in het veld."
+throw_target_hint: "Kies de partner"
+care_result.praised: "Je hebt je partner geprezen."
+care_result.scolded: "Je hebt je partner berispt."
+
+# Sections of the DIGIMON profile.
+section.profile: "Profiel"
+section.condition: "Conditie"
+section.parameter: "Parameters"
+name: "Naam"
+# The small headings of the profile's marks and of the technique details, where the original has pictures.
+profile.special: "Speciaal"
+profile.type: "Type"
+profile.active: "Actief"
+tech.data: "TECH. DATA"
+
+# Equipped moves and finisher.
+tab.tech: "Tech."
+tech.set: "Techset"
+tech.final: "Finale"
+tech.techs: "Techs"
+tech.help_first: "Tech."
+tech.help_second: "hulp"
+# The help page of the change view (game_menu.c: renderDigimonMovesView, MENU_STATE 8): the two hints, split where
+# the page draws a technique cell and the key of the confirm action.
+tech.help_select_before: "Select - kies"
+tech.help_select_after: "om tech. te kiezen"
+tech.help_cancel_before: "Annuleren -"
+tech.help_cancel_after: "tech. uitzetten"
+tech.power: "KRACHT"
+tech.mp: "MP"
+tech.range: "BEREIK"
+tech.effect: "SPEC"
+tech.range.1: "Kort"
+tech.range.2: "Lang"
+tech.range.3: "Gebied"
+tech.range.4: "Zelf"
+tech.effect.1: "Gif"
+tech.effect.2: "Verwarring"
+tech.effect.3: "Verdoving"
+tech.effect.4: "Plet"
+
+# The technique grid's rows, by specialty (the original draws them as pictures).
+tech.category.0: "VUUR"
+tech.category.1: "GEVECHT"
+tech.category.2: "LUCHT"
+tech.category.3: "AARDE"
+tech.category.4: "IJS"
+tech.category.5: "MECHA"
+tech.category.6: "VUIL"
+
+tech.change: "Technieken wisselen"
+tech.unavailable: "Alleen geleerde technieken"
+tech.full: "Drie techniekplaatsen zijn vol"
+tech.need_attack: "Houd een aanvallende techniek uitgerust"
+# The traits page (ruleset traits): its heading, the line when none is in force and the form each comes from.
+traits.heading: "Eigenschappen"
+traits.empty: "Nu geen eigenschappen."
+# {species} is the name of the form the trait comes from.
+traits.from: "Van {species}"

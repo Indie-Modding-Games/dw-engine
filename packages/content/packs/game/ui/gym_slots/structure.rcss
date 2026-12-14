@@ -66,10 +66,29 @@ body .cell {
 	display: block;
 	width: 96dp;
 	height: 96dp;
-	line-height: 96dp;
-	text-align: center;
-	font-size: 48dp;
 }
+
+body .cell .symbol {
+	display: block;
+	width: 96dp;
+	height: 96dp;
+}
+
+body .cell .symbol.hidden {
+	display: none;
+}
+
+/* The marks on each side of the middle row (y 96 of the reels), which the skin may show. */
+body .mark {
+	display: none;
+	position: absolute;
+	top: 132dp;
+	width: 16dp;
+	height: 6dp;
+}
+
+#mark-left { left: 51dp; }
+#mark-right { left: 425dp; }
 
 body .payout {
 	position: absolute;

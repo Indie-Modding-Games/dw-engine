@@ -1,0 +1,15 @@
+/* The DS panel's home in the terminal-blue look: night blue cells with the cyan line, yellow focus and date. */
+#console { background-color: #0a1929; }
+.cell {
+	border: 2dp #72c7ff;
+	background-color: #0b1c2df2;
+	decorator: vertical-gradient(#153653 #0a1929);
+	color: #d8f1ff;
+	font-family: "Pixel Small";
+	font-size: 26dp;
+}
+.label { font-family: "Pixel Small"; font-size: 26dp; }
+.cell:hover { border-color: #ffd51e; background-color: #153653; decorator: none; }
+.cell:active { border-color: #ffd51e; background-color: #ffd51e; color: #0a1929; decorator: none; }
+.cell.soon, .cell.soon:hover, .cell.soon:active { border-color: #345875; background-color: #0a2035; color: #7890a2; decorator: none; }
+#date { font-family: "Pixel Body"; font-size: 30dp; color: #ffe64a; }

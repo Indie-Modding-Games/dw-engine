@@ -241,3 +241,8 @@
 .stepper .arrow { width: 36dp; height: 30dp; image-color: #90d9fa; }
 .stepper .arrow.less { decorator: image(battle-up-arrow scale-none center center); transform: rotate(-90deg); }
 .stepper .arrow.more { decorator: image(battle-up-arrow scale-none center center); transform: rotate(90deg); }
+
+/* The setup's paragraphs share the rows' 12dp inset, and the focused stepper's arrows take the look's focus yellow
+   (D-246, D-249). */
+.about { margin-left: 12dp; }
+.stepper:focus .arrow { image-color: #ffe64a; }

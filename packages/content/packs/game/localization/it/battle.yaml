@@ -1,0 +1,123 @@
+# The battle screen (ui/battle) and the battle's own keys (packages/game/battle: text_keys.hpp). The command row shows the
+# original's command names (btl.command_names) and move names; command.* is the engine's fallback for tools.
+command.none: "Nessuno"
+command.flee: "Fuggi"
+command.attack: "A fondo"
+command.your_call: "Decidi tu"
+command.moderate: "Piano"
+command.distance: "Allontana"
+command.defend: "Resisti"
+command.change: "Cambia"
+command.technique_1: "Tecnica 1"
+command.technique_2: "Tecnica 2"
+command.technique_3: "Tecnica 3"
+command.technique_4: "Tecnica 4"
+command.finisher: "Colpo finale"
+outcome.victory: "Vittoria!"
+outcome.fled: "Fuga riuscita."
+outcome.defeat: "Sconfitta..."
+# The bits the player holds, in the box the won bits move into.
+outcome.total: "Totale"
+status.poison: "Avvelenato"
+status.confusion: "Confuso"
+status.stun: "Stordito"
+status.flatten: "Appiattito"
+# The end box types the original's own lines (btl.battle_effect_messages); these finish one or are the engine's. The
+# marks are the original's: {color:7} yellow, {color:1} white, {br} a new row, {wait} the row that ends the line and
+# waits. {amount} is the MP bonus in percent, after the original's "reduced by".
+result.mp_bonus_percent: " {amount}%!{wait}"
+# {amount} is the bits won.
+result.bits: "Vinti {amount} {amount:Bits|Bits}."
+# {amount} is how many lives the partner lost.
+result.lives_lost: "Il tuo partner ha perso{br}{color:7}{amount}{color:1} {amount:vita|vite}.{wait}"
+# {name} is the item's name and {amount} how many were lost.
+result.item_lost: "Perso: {color:7}{name}{color:1}{br}x{amount}.{wait}"
+# {name} is the name of who joined the city.
+result.recruit_joined: "{color:7}{name}{color:1}{br}si trasferisce in città!{wait}"
+result.wild_evolved: "{color:7}{subject}{color:1} selvatico{br}si è evoluto in {color:7}{name}{color:1}!{wait}"
+# The short label before a healing or raise number over a fighter (modern look; the original look draws the icon).
+number_icon.hp: "HP"
+number_icon.mp: "MP"
+number_icon.offense: "ATT"
+number_icon.defense: "DIF"
+number_icon.speed: "VEL"
+# {seconds} is the time left to get back up.
+revive_countdown: "Rialzati! {seconds}"
+# After a technique's name on the strip: the MP it costs the partner ({mp}, a number).
+mp_cost: "{mp} MP"
+finisher: "Colpo finale"
+# The finisher gauge's word and the "press" mark once it is full, which the original look draws over the gauge
+# (one more letter of the word for each step the gauge fills; in English it shows the original's pictures).
+finisher_word: "FINALE!!"
+finisher_push: "PREMI"
+# The word of the banner that opens a battle, in cells of the original's banner pieces: '#' a piece,
+# '.' a gap, 8 rows; a letter ends at a column with no piece, and at most 200 pieces fit. English
+# draws the original's own word.
+banner_shape: |-
+  ##......####..######.######...##..
+  ##.....##..##...##.....##....####.
+  ##.....##..##...##.....##...##..##
+  ##.....##..##...##.....##...##..##
+  ##.....##..##...##.....##...######
+  ##.....##..##...##.....##...##..##
+  ##.....##..##...##.....##...##..##
+  ######..####....##.....##...##..##
+charge: "Carica il colpo finale!"
+charge_hint: "Premi ripetutamente"
+prompt.command: "Dai un ordine"
+prompt.bag: "Oggetti"
+prompt.cheer: "Incita"
+# The bag in battle: the button that opens it.
+bag.open: "Oggetti"
+# The marks over the fighters of a cup match between two of the same species (STD_renderPlayerMarker).
+mark.partner: "1P"
+mark.rival: "COM"
+# Quick battles: the plate while a fight runs at twice the speed.
+fast: "x2"
+# The Folder battle (apps/docs/architecture/folder-battle.md): the strip's stances and the drop of the waiting orders, the
+# order queue's label, the active order's phase and the defense bar's word and break.
+stance.aggressive: "Aggressiva"
+stance.hold: "Ferma"
+stance.distance: "Distanza"
+stance.guard: "Guardia"
+folder.cancel_orders: "Svuota coda"
+folder.queue: "Ordini"
+folder.target: "Bersaglio"
+folder.phase.processing: "Pensa"
+folder.phase.positioning: "Si muove"
+folder.phase.preparing: "Mira"
+folder.phase.executing: "Agisce"
+folder.phase.recovering: "Si riprende"
+# A technique's reach beside its name on the strip: its area and whether it hits the own side too.
+folder.area.around_self: "Area attorno a sé"
+folder.area.around_target: "Area sul bersaglio"
+folder.area.global: "Tutto il campo"
+folder.friendly_fire: "colpisce anche gli alleati"
+folder.broken: "Difesa spezzata!"
+folder.guard: "Difesa"
+folder.end.interrupted: "Interrotto"
+folder.end.invalid: "Non valido"
+folder.end.cancelled: "Annullato"
+folder.end.replaced: "Sostituito"
+# A Folder order's endings told apart: the trainer's own cancel and the move that replaced one.
+folder.end.annulled: "Revocato"
+folder.end.replaced_by: "Sostituito da {move}"
+# The stance chip while the break holds it, and its countdown.
+folder.forced: "forzata"
+folder.seconds: "{seconds}s"
+# The finisher gauge once it is full.
+finisher_ready: "Pronto!"
+folder.problem.empty_slot: "Nessuna mossa lì"
+folder.problem.not_enough_mp: "MP insufficienti"
+folder.problem.finisher_not_ready: "Colpo finale non pronto"
+folder.problem.no_target: "Nessun nemico da mirare"
+folder.problem.target_gone: "Il suo nemico è sparito"
+folder.problem.unreachable: "Non raggiunge il nemico"
+folder.problem.stunned: "Stordito: non ascolta"
+specialty.0: "Fuoco"
+specialty.1: "Lotta"
+specialty.2: "Aria"
+specialty.3: "Terra"
+specialty.4: "Ghiaccio"
+specialty.5: "Metallo"
+specialty.6: "Sporcizia"

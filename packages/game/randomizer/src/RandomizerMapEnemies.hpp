@@ -21,6 +21,10 @@ using StagePools = std::map<std::int32_t, std::vector<std::string>>;
 [[nodiscard]] StagePools stagePools(const assets::DigimonTable& species,
                                     std::span<const std::string> roster);
 
+// Gives a map NPC that became `row` techniques of its species in its used slots, starting from the
+// one `roll` picks.
+void equipMoves(const assets::DigimonRow& row, assets::MapNpc& npc, std::uint64_t roll);
+
 // Gives the map's wild enemies (Randomizer::enemy) a species of their original's level and
 // techniques of the new species in their used slots. Their stats, places, scripts and type ids stay
 // the record's, so the fight is as hard as the original's and the story scripts find them.

@@ -105,12 +105,13 @@ PlayHud::PlayHud(PlayCore& core, PlayScenes& scenes, std::function<void()> guard
                    .cards = core.game.systems.raising.cards,
                    .city = core.game.systems.world.city,
                    .evolution = core.game.systems.raising.evolution,
+                   .weatherCare = core.game.systems.world.weatherCare,
                    .feed = &scenes.feedScene}),
       partnerMenuRoutes({.menu = partnerMenu,
                          .battleBag = core.composition.battleBag(),
                          .changed = std::move(guardFactsChanged)}),
       chartRequirements(core.ui, core.game.systems.raising.evolution),
-      fieldHud(core.ui, *core.game.session),
+      fieldHud(core.ui, *core.game.session, core.game.systems.raising.inventory),
       shopJobBar(core.game.systems.world.scenes != nullptr
                      ? core.game.systems.world.scenes->rules().shopJob
                      : std::nullopt) {}
@@ -125,7 +126,8 @@ PlayStory::PlayStory(PlayCore& core)
                    .city = core.game.systems.world.city,
                    .maps = core.scene->queries().mapTable(),
                    .scenes = core.game.systems.world.scenes,
-                   .events = &core.composition.modules().events}),
+                   .events = &core.composition.modules().events,
+                   .rewind = core.game.systems.raising.partnerRewind}),
       evolutionScene({.session = core.game.session.get(),
                       .scene = core.scene.get(),
                       .species = core.species.table(),
@@ -183,7 +185,12 @@ PlayMenus::PlayMenus(PlayCore& core)
       jukeboxScreen({.jukebox = core.game.systems.services.jukebox,
                      .session = core.game.session.get(),
                      .species = core.species.table(),
-                     .ui = &core.ui}) {}
+                     .ui = &core.ui}),
+      collectionViews({.session = core.game.session.get(),
+                       .ui = &core.ui,
+                       .medals = core.game.systems.world.medals,
+                       .tournament = core.game.systems.raising.tournament,
+                       .species = core.species.table()}) {}
 
 PlayVenues::PlayVenues(PlayCore& core)
     : scheduleScreen({.tournament = core.game.systems.raising.tournament,
@@ -200,6 +207,7 @@ PlayVenues::PlayVenues(PlayCore& core)
                                           .sound = core.game.session->audio().sound(),
                                           .ui = &core.ui}),
       bulkTrades({.trades = tradeScreen,
+                  .merits = meritShopScreen,
                   .systems = core.game.systems,
                   .ui = core.ui,
                   .settings = core.userSettings,
@@ -221,7 +229,14 @@ PlayField::PlayField(PlayCore& core)
                     *core.game.session, core.ui, core.game.session->audio().sound(),
                     core.game.systems.world.story),
       curlingScreen(*core.game.systems.raising.curling, *core.game.session, core.ui,
-                    core.game.session->audio().sound(), &core.composition.modules().events) {}
+                    core.game.session->audio().sound(), &core.composition.modules().events),
+      curlingCup({.screen = &curlingScreen,
+                  .curling = core.game.systems.raising.curling,
+                  .session = core.game.session.get(),
+                  .tournament = core.game.systems.raising.tournament,
+                  .story = core.game.systems.world.story,
+                  .record = core.game.systems.world.collections,
+                  .ui = &core.ui}) {}
 
 PlayParts::PlayParts(const PlayContext& context, GameStart game,
                      std::unique_ptr<FieldFeature> scene)

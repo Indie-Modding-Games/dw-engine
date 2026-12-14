@@ -19,15 +19,26 @@ struct SpeciesLeftOut {
   std::string reason{};
 };
 
+// A folder of species folders: the player's, or the species/ folder of a mods pack, which `pack`
+// names (empty for the player's).
+struct SpeciesSource {
+  std::filesystem::path folder;
+  std::string pack{};
+};
+
 // The species installed in a folder (<data>/species/<author.name>/, apps/docs/modding/species.md),
 // seen as packs: one mods pack per author, at <folder>/<author>, whose pack.yaml and table rows are
 // made from the species folders (packTables) and whose digimon/<author>/<name>/ holds each folder's
 // files as they are. The species are the ones load_order.yaml turns on, in its order, or every
 // folder by name when there is none. A folder that does not read, or needs a species that is not
-// there, gives no species and the rest still load (D11).
+// there, gives no species and the rest still load (D11). With several sources, they load in their
+// order and a species id loads once, from the first; an author's pack needs every mods pack its
+// species come in, so it mounts only with them.
 class SpeciesPacks {
 public:
   explicit SpeciesPacks(std::filesystem::path folder, const SpeciesFolderLimits& limits = {});
+  explicit SpeciesPacks(std::span<const SpeciesSource> sources,
+                        const SpeciesFolderLimits& limits = {});
 
   // The roots of the packs, in load order.
   [[nodiscard]] std::span<const std::filesystem::path> packRoots() const { return packRoots_; }
@@ -38,15 +49,16 @@ public:
   [[nodiscard]] const assets::FileSystem& files() const { return files_; }
 
 private:
-  void readSpecies(std::span<const std::string> ids, const SpeciesFolderLimits& limits);
+  void readSource(const SpeciesSource& source, const SpeciesFolderLimits& limits);
   void dropMissingDependencies();
   void addPacks();
   void addPack(std::string_view author, std::span<const SpeciesFolder* const> species);
 
-  std::filesystem::path folder_;
   assets::DiskFileSystem disk_;
   std::vector<SpeciesFolder> species_;
   std::vector<std::int32_t> boneCounts_;
+  // The mods pack each species comes in, empty for the player's folder.
+  std::vector<std::string> carriers_;
   std::vector<SpeciesLeftOut> leftOut_;
   std::vector<std::filesystem::path> packRoots_;
   assets::MemoryFileSystem files_;

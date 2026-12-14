@@ -7,12 +7,15 @@
 	<script src="../common/bag_slot.lua"></script>
 	<script src="../common/screen_fit.lua"></script>
 	<script src="../common/fit_text.lua"></script>
+	<script src="../common/stages.lua"></script>
 	<script src="state.lua"></script>
 	<script src="meters.lua"></script>
 	<script src="extras.lua"></script>
 	<script src="status.lua"></script>
 	<script src="tech.lua"></script>
 	<script src="slots.lua"></script>
+	<script src="traits.lua"></script>
+	<script src="pages.lua"></script>
 	<script src="main.lua"></script>
 </head>
 <body>
@@ -23,11 +26,12 @@
 				<button id="tab-tech" class="tab" onclick="open_page(document, 'tech')"><span class="tab-edge tab-left"></span><span class="tab-edge tab-middle"></span><span class="tab-edge tab-right"></span><span class="tab-label" text-key="partner_menu.tab.tech"></span></button>
                 <button id="tab-items" class="tab" onclick="open_page(document, 'items')" text-key="partner_menu.tab.items"></button>
 				<button id="tab-care" class="tab" onclick="open_page(document, 'care')" text-key="partner_menu.tab.care"></button>
+				<button id="tab-traits" class="tab hidden" onclick="open_page(document, 'traits')"><span class="tab-edge tab-left"></span><span class="tab-edge tab-middle"></span><span class="tab-edge tab-right"></span><span class="tab-label" text-key="partner_menu.tab.traits"></span></button>
 				<button id="close" class="tab" onclick="close_or_finish_tech_edit(document)" text-key="common.back"></button>
 			</div>
 
 			<div id="page-status" class="page">
-                <div id="partner-portrait-clip" class="original-look"><img id="partner-portrait" src="/runtime/partner-portrait"/></div>
+                <div id="partner-portrait-clip" class="original-look"><img id="partner-portrait" src="/runtime/partner-portrait"/></div><div id="status-stage" class="stage-badge hidden"></div>
                 <div id="profile-heading" class="status-decoration" text-key="partner_menu.section.profile"></div>
                 <div id="condition-heading" class="status-decoration" text-key="partner_menu.section.condition"></div>
                 <div id="parameter-heading" class="status-decoration" text-key="partner_menu.section.parameter"></div>
@@ -42,6 +46,7 @@
 					<span class="original-look head-value" id="status-lives"></span>
 				</div>
                 <span id="status-life-label" class="status-native-life original-look"></span><div id="status-life-hearts" class="status-native-life"><span class="life-heart" id="life-heart-0"><span class="life-outline"></span><span class="life-fill" id="life-fill-0"></span></span><span class="life-heart" id="life-heart-1"><span class="life-outline"></span><span class="life-fill" id="life-fill-1"></span></span><span class="life-heart" id="life-heart-2"><span class="life-outline"></span><span class="life-fill" id="life-fill-2"></span></span></div>
+                <div id="status-weather" class="hidden"><span id="status-weather-label" class="original-look" text-key="partner_menu.weather.label"></span><div class="sw-row"><span id="status-weather-likes" class="sw-icon weather-icon"></span><span class="sw-mark up"></span><span id="status-weather-likes-name" class="sw-name original-look"></span></div><div class="sw-row"><span id="status-weather-dislikes" class="sw-icon weather-icon"></span><span class="sw-mark down"></span><span id="status-weather-dislikes-name" class="sw-name original-look"></span></div></div>
 				<div class="status-line" id="status-species-line"><span id="status-species-label" class="original-look" text-key="partner_menu.species"></span><span class="original-look line-value" id="status-species"></span></div>
 				<div class="status-line" id="status-age-line"><span id="status-age-label" class="original-look" text-key="partner_menu.age"></span><span class="original-look line-value" id="status-age"><span id="status-age-text"></span></span></div>
 				<div class="status-line" id="status-weight-line"><span id="status-weight-label" class="original-look" text-key="partner_menu.weight"></span><span class="original-look line-value" id="status-weight"><span id="status-weight-text"></span></span></div>
@@ -145,13 +150,13 @@
 <button id="tech-choice-53" class="tech-choice" onclick="toggle_technique(document, 53)"><span class="tech-cell" id="tech-cell-53"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
 <button id="tech-choice-54" class="tech-choice" onclick="toggle_technique(document, 54)"><span class="tech-cell" id="tech-cell-54"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
 <button id="tech-choice-55" class="tech-choice" onclick="toggle_technique(document, 55)"><span class="tech-cell" id="tech-cell-55"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
-<span class="tech-category category-0 category-left" text-key="partner_menu.tech.category.0"></span><span class="tech-category category-0 category-right" text-key="partner_menu.tech.category.0"></span>
-<span class="tech-category category-1 category-left" text-key="partner_menu.tech.category.1"></span><span class="tech-category category-1 category-right" text-key="partner_menu.tech.category.1"></span>
-<span class="tech-category category-2 category-left" text-key="partner_menu.tech.category.2"></span><span class="tech-category category-2 category-right" text-key="partner_menu.tech.category.2"></span>
-<span class="tech-category category-3 category-left" text-key="partner_menu.tech.category.3"></span><span class="tech-category category-3 category-right" text-key="partner_menu.tech.category.3"></span>
-<span class="tech-category category-4 category-left" text-key="partner_menu.tech.category.4"></span><span class="tech-category category-4 category-right" text-key="partner_menu.tech.category.4"></span>
-<span class="tech-category category-5 category-left" text-key="partner_menu.tech.category.5"></span><span class="tech-category category-5 category-right" text-key="partner_menu.tech.category.5"></span>
-<span class="tech-category category-6 category-left" text-key="partner_menu.tech.category.6"></span><span class="tech-category category-6 category-right" text-key="partner_menu.tech.category.6"></span>
+<span id="tech-category-0-left" class="tech-category category-0 category-left" text-key="partner_menu.tech.category.0"></span><span id="tech-category-0-right" class="tech-category category-0 category-right" text-key="partner_menu.tech.category.0"></span>
+<span id="tech-category-1-left" class="tech-category category-1 category-left" text-key="partner_menu.tech.category.1"></span><span id="tech-category-1-right" class="tech-category category-1 category-right" text-key="partner_menu.tech.category.1"></span>
+<span id="tech-category-2-left" class="tech-category category-2 category-left" text-key="partner_menu.tech.category.2"></span><span id="tech-category-2-right" class="tech-category category-2 category-right" text-key="partner_menu.tech.category.2"></span>
+<span id="tech-category-3-left" class="tech-category category-3 category-left" text-key="partner_menu.tech.category.3"></span><span id="tech-category-3-right" class="tech-category category-3 category-right" text-key="partner_menu.tech.category.3"></span>
+<span id="tech-category-4-left" class="tech-category category-4 category-left" text-key="partner_menu.tech.category.4"></span><span id="tech-category-4-right" class="tech-category category-4 category-right" text-key="partner_menu.tech.category.4"></span>
+<span id="tech-category-5-left" class="tech-category category-5 category-left" text-key="partner_menu.tech.category.5"></span><span id="tech-category-5-right" class="tech-category category-5 category-right" text-key="partner_menu.tech.category.5"></span>
+<span id="tech-category-6-left" class="tech-category category-6 category-left" text-key="partner_menu.tech.category.6"></span><span id="tech-category-6-right" class="tech-category category-6 category-right" text-key="partner_menu.tech.category.6"></span>
 <span class="tech-column column-0"></span>
 <span class="tech-column column-1"></span>
 <span class="tech-column column-2"></span>
@@ -211,6 +216,17 @@
 				<p class="care-hint" text-key="partner_menu.care.feed_hint"></p>
 				<p class="care-hint" text-key="partner_menu.care.training_hint"></p>
 				<p id="care-result" class="original-look"></p>
+			</div>
+
+			<div id="page-traits" class="page hidden">
+				<div id="traits-heading" class="original-look" text-key="partner_menu.traits.heading"></div>
+				<p id="traits-empty" class="original-look hidden" text-key="partner_menu.traits.empty"></p>
+				<div id="trait-row-0" class="trait-row hidden"><span id="trait-name-0" class="trait-name original-look"></span><span id="trait-from-0" class="trait-from original-look"></span><p id="trait-desc-0" class="trait-desc original-look"></p></div>
+				<div id="trait-row-1" class="trait-row hidden"><span id="trait-name-1" class="trait-name original-look"></span><span id="trait-from-1" class="trait-from original-look"></span><p id="trait-desc-1" class="trait-desc original-look"></p></div>
+				<div id="trait-row-2" class="trait-row hidden"><span id="trait-name-2" class="trait-name original-look"></span><span id="trait-from-2" class="trait-from original-look"></span><p id="trait-desc-2" class="trait-desc original-look"></p></div>
+				<div id="trait-row-3" class="trait-row hidden"><span id="trait-name-3" class="trait-name original-look"></span><span id="trait-from-3" class="trait-from original-look"></span><p id="trait-desc-3" class="trait-desc original-look"></p></div>
+				<div id="trait-row-4" class="trait-row hidden"><span id="trait-name-4" class="trait-name original-look"></span><span id="trait-from-4" class="trait-from original-look"></span><p id="trait-desc-4" class="trait-desc original-look"></p></div>
+				<div id="trait-row-5" class="trait-row hidden"><span id="trait-name-5" class="trait-name original-look"></span><span id="trait-from-5" class="trait-from original-look"></span><p id="trait-desc-5" class="trait-desc original-look"></p></div>
 			</div>
 
 			<div id="prompts">

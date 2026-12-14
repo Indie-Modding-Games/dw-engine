@@ -15,6 +15,10 @@
 
 #include "frame_stats.hpp"
 
+namespace dwe::game::fishing {
+class Fishing;
+} // namespace dwe::game::fishing
+
 namespace dwe::app {
 
 // What the driver reads and drives each frame. Everything but the scene outlives the driver.
@@ -25,7 +29,7 @@ struct AutotestHost {
   rhi::Device* device = nullptr;
   // The field of the game being played; nothing at the title screen.
   const FieldFeature* scene = nullptr;
-  const ui::Ui* ui = nullptr;
+  ui::Ui* ui = nullptr;
   const input::InputState* input = nullptr;
   FrameStats* stats = nullptr;
   script::ScriptVm* scripts = nullptr;
@@ -35,6 +39,8 @@ struct AutotestHost {
   // The story's triggers and variables (story.trigger.<n> and story.var.<n> settings); nothing
   // at the title screen.
   const game::story::StoryState* story = nullptr;
+  // The water of a fishing map (fishing.strike setting); nothing off one.
+  const game::fishing::Fishing* fishing = nullptr;
   // The saves folder (--saves), whose files a route counts (saves.files); nothing without one.
   std::optional<std::filesystem::path> saves;
 };

@@ -303,7 +303,7 @@ core::Result<std::vector<PackFile>> listPackFiles(const FileSystem& fileSystem,
   std::ranges::sort(*files);
   std::map<AssetId, std::string> packFiles;
   for (std::string& file : *files) {
-    if (file == ManifestName) {
+    if (file == ManifestName || file.starts_with(std::format("{}/", PackSpeciesFolder))) {
       continue;
     }
     auto id = assetIdOfFile(file);

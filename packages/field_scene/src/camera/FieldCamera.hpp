@@ -10,6 +10,7 @@
 #include <optional>
 
 #include "camera/CameraFollow.hpp"
+#include "camera/PartnerFraming.hpp"
 #include "scene/FieldCore.hpp"
 
 namespace dwe::app {
@@ -30,6 +31,14 @@ struct FieldCameraState {
   bool cameraHeld = false;
   FieldCameraFollow cameraFollow;
   std::optional<glm::vec2> cameraPixel;
+  bool frameTallPartner = false;
+  PartnerFraming framing;
+};
+
+// The partner the camera frames: where it stands and its height in world units.
+struct FramedPartner {
+  glm::vec3 feet{0.0F};
+  float height = 0.0F;
 };
 
 class FieldCamera {
@@ -65,8 +74,21 @@ public:
   // The background pixel the map's camera centres on (FieldCameraFollow), and the field told where
   // that is on the ground; nothing without a map.
   [[nodiscard]] std::optional<glm::vec2> followPixel(glm::vec3 player, bool following);
+  // The same with the partner framed (frame_tall_partner) over `seconds` of this frame.
+  [[nodiscard]] std::optional<glm::vec2> followPixel(glm::vec3 player, bool following,
+                                                     std::optional<FramedPartner> partner,
+                                                     double seconds);
+  void setFrameTallPartner(bool on) {
+    if (state_.frameTallPartner != on) {
+      state_.frameTallPartner = on;
+      state_.framing.reset();
+    }
+  }
 
 private:
+  glm::vec2 frameShift(const render::MapCamera& camera, glm::vec2 player,
+                       std::optional<FramedPartner> partner, double seconds);
+
   FieldCore& core_;
   FieldCameraState& state_;
 };

@@ -1,0 +1,9 @@
+# The game modes (modes/<id>/mode.yaml) and the list a mode is chosen from (ui/new_game_mode). The two the game ships
+# are its variants (apps/docs/architecture/game-variants.md).
+title: "Oyun modu"
+classic_name: "Klasik Geliştirilmiş"
+classic_description: "Orijinal oyun: hikayesi, kuralları ve dengesi olduğu gibi; daha iyi grafikler, konfor seçenekleri ve hata düzeltmeleriyle."
+folder_name: "Klasör Modu"
+folder_description: "Genişletilmiş oyun: gizli içerik, partner olarak her tür, Mega evresi ve kurallar dahil her seçenek."
+# A saved game's mode that no installed pack has.
+unknown_name: "Bilinmeyen varyant"

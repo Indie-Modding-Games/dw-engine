@@ -51,6 +51,23 @@ inline constexpr std::string_view ExtendsCycle = "ruleset {} extends itself thro
 inline constexpr std::string_view ExtendsTooDeep =
     "ruleset {}: more than {} rulesets extend each other";
 
+// Patches.
+inline constexpr std::string_view PatchWithoutBase =
+    "section patch '{}': no ruleset of the chain defines the section";
+inline constexpr std::string_view BadPatchRole =
+    "table patch '{}': only the digimon, raise, moves, items and item_effects tables take patches";
+inline constexpr std::string_view PatchNotMapping =
+    "a table patch is a mapping of a table's sections to lists of rows";
+inline constexpr std::string_view PatchUnknownSection =
+    "'{}' is not a section of entries of the {} table";
+inline constexpr std::string_view PatchRowsNotList = "a patched section is a list of rows";
+inline constexpr std::string_view PatchRowWithoutKey = "a patch row names its entry with '{}'";
+inline constexpr std::string_view PatchRowIndex = "a patch row cannot change an entry's index";
+inline constexpr std::string_view PatchUnknownEntry = "the {1} table has no entry '{0}'";
+inline constexpr std::string_view PatchedFile = "{} (patched by {})";
+inline constexpr std::string_view PatchedNotSaved =
+    "section '{}' is patched by a ruleset: change its patch file instead";
+
 // The clock section.
 inline constexpr std::string_view ClockSectionText = "the clock section";
 inline constexpr std::string_view NotPositive = "{} must be more than zero";

@@ -1,0 +1,10 @@
+# The stream effects' strip (ui/stream_notice) and the effects' names (stream/effects).
+vote: "Oylama"
+fired: "Etki:"
+cheer: "Neşelen"
+grumpy: "Huysuzluk"
+second_wind: "İkinci nefes"
+worn_out: "Bitkin"
+nature_calls: "Tuvalet vakti"
+nap_time: "Şekerleme vakti"
+fast_clock: "Hızlı saat"

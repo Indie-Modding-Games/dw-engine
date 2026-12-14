@@ -11,6 +11,7 @@
 #include <functional>
 #include <initializer_list>
 #include <map>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -38,10 +39,21 @@ struct Section {
   // Where it came from, for messages: the file of the pack that provides it.
   std::string file;
   core::YamlNode node;
+  // Whether a ruleset's section_patches changed it: its values are no longer those of `file`.
+  bool patched = false;
 
   // An error at a node of the section: "<file>: line L, column C: <problem>". Nodes set in code
   // have no position.
   [[nodiscard]] core::Error error(const core::YamlNode& at, std::string_view problem) const;
+};
+
+// A ruleset's changes to the entries of a table (table_patches): the YAML of
+// rules/<owner>/table_patches/<role>.yaml, applied by readRulesetTableText (RulesetPatches.hpp).
+struct TablePatch {
+  std::string role;
+  std::string owner;
+  std::string file;
+  core::YamlNode node;
 };
 
 // Checks a section the way its system reads it, normally by parsing it and dropping the result.
@@ -92,6 +104,9 @@ public:
     return tables_;
   }
 
+  // The patches of a table role, from the farthest ruleset of the chain to this one.
+  [[nodiscard]] std::span<const TablePatch> tablePatches(std::string_view role) const;
+
   // The Lua files of the ruleset and of those it extends, for strategies written in Lua.
   [[nodiscard]] const std::vector<assets::AssetId>& scripts() const { return scripts_; }
 
@@ -109,6 +124,7 @@ private:
   std::map<std::string, Section, std::less<>> sections_;
   std::map<std::string, assets::AssetId, std::less<>> tables_;
   std::vector<assets::AssetId> scripts_;
+  std::vector<TablePatch> tablePatches_;
 };
 
 // Loads rules/<id>/ruleset.yaml and its sections from the packs, follows `extends`, checks that

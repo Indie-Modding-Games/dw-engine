@@ -16,6 +16,8 @@ pause_chart_page = {
   page = 1,
   slide = nil,
   return_to = nil,
+  -- Whether the chart was shown since the game started (the remember_chart_place option).
+  visited = false,
 }
 
 local chart = pause_chart_page
@@ -130,6 +132,27 @@ function pause_chart_page.go_page(document, page, index, instant)
   return true
 end
 
+-- The remember_chart_place option, once the chart was shown: it opens on its last tab, page and
+-- cursor.
+function pause_chart_page.remembers()
+  return ui.setting("remember_chart_place") == true and chart.visited
+end
+
+-- Shows the page and cell left last time; false when the option is off or the page is gone.
+function pause_chart_page.go_back(document)
+  return chart.remembers() and pause_chart_page.go_page(document, chart.page, chart.index, true)
+end
+
+-- The chart as the menu shows: on page 1, or where it was left with the remember_chart_place
+-- option (with its requirements card again if it was open).
+function pause_chart_page.show(document)
+  pause_chart_detail.reopen = chart.remembers() and pause_chart_detail.open
+  pause_chart_detail.drop(document)
+  if not pause_chart_page.go_back(document) then
+    pause_chart_page.go_page(document, 1, chart.index_on(1), true)
+  end
+end
+
 -- Moves the slide on; true while it runs.
 function pause_chart_page.slide_tick(document, seconds)
   if not chart.slide then
@@ -172,15 +195,15 @@ function pause_chart_page.turn(document, page)
   return pause_chart_page.go_page(document, page, index)
 end
 
--- The Mega box makes the panel as wide as the original's screen; more pages than one draw the
--- arrows and the page number under the chart.
-local function lay_out_pages(document, places, mega)
+-- The Mega box, always drawn (empty while no species is a Mega), makes the panel as wide as the
+-- original's screen; more pages than one draw the arrows and the page number under the chart.
+local function lay_out_pages(document, places)
   chart.pages = 1
   for _, place in pairs(places) do
     chart.pages = math.max(chart.pages, place.page)
   end
-  document:get("panel"):set_class("chart-wide", mega)
-  document:get("player-chart"):set_class("chart-mega", mega)
+  document:get("panel"):set_class("chart-wide", true)
+  document:get("player-chart"):set_class("chart-mega", true)
   document:get("player-chart"):set_class("chart-paged", chart.pages > 1)
 end
 
@@ -188,7 +211,7 @@ local function place_cell(document, button, i, drawn)
   local base = string.format("player.chart.%d.", i)
   local place = drawn.places[i]
   local box = layout.boxes[place.box]
-  local columns = drawn.mega and layout.mega_columns[place.box] or box.columns
+  local columns = layout.mega_columns[place.box] or box.columns
   local cell = {
     x = columns[place.column],
     y = box.rows[place.row],
@@ -251,8 +274,8 @@ function pause_chart_page.refresh(document)
   local drawn = { raised = raised_set(raised_text, partner), partner = partner }
   chart.cells = {}
   chart.partner = nil
-  drawn.places, drawn.mega = layout.places(count)
-  lay_out_pages(document, drawn.places, drawn.mega)
+  drawn.places = layout.places(count)
+  lay_out_pages(document, drawn.places)
   for i = 0, layout.cell_count - 1 do
     local button = document:get("chart-cell-" .. i)
     button:set_class("hidden", i >= count)
@@ -382,17 +405,29 @@ function pause_chart_page.arrow(document, step)
   end
 end
 
--- The raised cells' icons flash under the cursor, at the original's 20 steps a second.
+-- The animated_icons option: an icon's two idle frames take half a second each, every icon three
+-- steps after the one before it so they do not move together.
+function pause_chart_page.idle_frame(step, slot)
+  return (step + slot * 3) % 20 >= 10
+end
+
+-- The raised cells' icons flash under the cursor, at the original's 20 steps a second; with the
+-- animated_icons option the others show their idle frames.
 function pause_chart_page.tick_icons(document, seconds)
   pause_state.icon_time = pause_state.icon_time + seconds
-  local flash = math.floor(pause_state.icon_time * 20) % 10 < 5
-  if flash == chart.flash then
+  local step = math.floor(pause_state.icon_time * 20)
+  local idle = ui.setting("animated_icons") == true
+  local flash = step % 10 < 5
+  local shown = idle and step or flash
+  if shown == chart.flash then
     return
   end
-  chart.flash = flash
+  chart.flash = shown
   for i, cell in ipairs(chart.cells) do
     if cell.raised then
-      local lit = chart.selecting and chart.index == i - 1 and flash
+      local under_cursor = chart.selecting and chart.index == i - 1
+      local lit = under_cursor and flash
+        or (idle and not under_cursor and pause_chart_page.idle_frame(step, i - 1))
       document
         :get("chart-icon-" .. (i - 1))
         :set_attribute("rect", string.format("%d %d 16 16", cell.u + (lit and 16 or 0), cell.v))

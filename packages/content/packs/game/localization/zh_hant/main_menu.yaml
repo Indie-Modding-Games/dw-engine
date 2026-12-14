@@ -1,0 +1,36 @@
+# The menu shown when the game starts.
+title: "主選單"
+new_game: "新遊戲"
+continue: "繼續"
+new_game_plus: "新遊戲+"
+language: "語言"
+# The font of the text that looks like the original's (the map name): the original's bitmap font or a modern one.
+text_font: "原版風格文字"
+text_font.modern: "否"
+text_font.original: "是"
+original_font: "字型"
+original_font.new: "新"
+original_font.classic: "經典"
+# Opens the online versus against another player on their own machine.
+versus: "線上對戰"
+# Opens the multiplayer hub (online versus, co-op rooms, profile) from the title menu.
+coop: "多人遊戲"
+# Opens the in-game options page over the title screen.
+options: "選項"
+quit: "離開遊戲"
+# The original look's title screen (ui/main_menu): the line of the screen before the menu, the menu's entries, the
+# battle mode question and the language box, in the original's capitals.
+# The line of the original look's "Press Start" screen: what goes on with the device in use, the key named as the
+# button prompts name it ({key}), or a click with the mouse. In capitals on screen.
+press_key: "按下{key}"
+press_click: "點擊"
+press_touch: "輕觸以開始"
+original.new_game: "新遊戲"
+original.continue: "繼續遊戲"
+original.erase: "刪除遊戲"
+original.battle_mode: "對戰模式"
+original.options: "選項"
+original.coop: "多人遊戲"
+original.battle_mode_message: "要用存檔中登錄的夥伴進行線上對戰嗎？"
+original.language_heading: "LANGUAGE - 語言"
+original.language_done: "開始"

@@ -28,3 +28,12 @@
 #prompts {
 	display: none;
 }
+
+/* The partner extras' lines (an addition) are longer than the original's: their box keeps the save dialog's width
+   (696dp) and wraps them on its 12-pixel rows, with the text's 9-pixel inset at the bottom too. */
+#extra-question {
+	width: 696dp;
+	min-width: 0;
+	white-space: normal;
+	padding-bottom: 27dp;
+}

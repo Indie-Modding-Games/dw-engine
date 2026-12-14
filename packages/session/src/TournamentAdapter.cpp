@@ -1,4 +1,5 @@
 #include <CardsAdapter.hpp>
+#include <CollectionRecord.hpp>
 #include <CoreLog.hpp>
 #include <GameSession.hpp>
 #include <MedalsAdapter.hpp>
@@ -7,6 +8,7 @@
 #include <TournamentAdapter.hpp>
 #include <TournamentLookups.hpp>
 
+#include <algorithm>
 #include <optional>
 #include <string>
 
@@ -38,6 +40,18 @@ bool TournamentAdapter::cupWon(std::int32_t cup) const {
   return set && *set;
 }
 
+bool TournamentAdapter::cupWon(std::string_view cup) const {
+  const auto& cups = tables_.cups();
+  const auto found = std::ranges::find(cups, cup, &game::collections::CupDefinition::id);
+  if (found == cups.end()) {
+    return false;
+  }
+  if (found->added) {
+    return desc_.record != nullptr && desc_.record->cupWon(found->id);
+  }
+  return cupWon(found->index);
+}
+
 core::Result<std::optional<std::string>> TournamentAdapter::awardMedal(GameSession& session) {
   const std::optional<MedalsRules>* medalRules = medals_ != nullptr ? &medals_->rules() : nullptr;
   const game::tournament::TournamentMedalRules* cupsMedal = tables_.medalRules();
@@ -54,7 +68,7 @@ core::Result<std::optional<std::string>> TournamentAdapter::awardMedal(GameSessi
             const auto set = story.trigger(trigger);
             return set && *set;
           },
-      .tournamentWins = session.progress().tamer().record.tournamentWins,
+      .cupsWon = session.progress().tamer().record.tournamentsWon,
       .cardCopies =
           [this](std::int32_t card) {
             return desc_.cards != nullptr ? desc_.cards->copies(card) : 0;

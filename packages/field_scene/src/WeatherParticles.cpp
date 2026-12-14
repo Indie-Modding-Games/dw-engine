@@ -458,8 +458,9 @@ std::vector<WeatherQuad> weatherQuads(const WeatherLook& look, const WeatherFram
   }
   // The lightning brightens the whole map, background and characters, for a moment.
   if (look.storm > 0.0F) {
-    out.solid(LightningColour,
-              LightningBrightest * lightningFlash(frame.seconds) * std::min(look.storm, 1.0F),
+    const float flash =
+        frame.reduceFlashes ? lightningGlow(frame.seconds) : lightningFlash(frame.seconds);
+    out.solid(LightningColour, LightningBrightest * flash * std::min(look.storm, 1.0F),
               WeatherBlendMode::Additive);
   }
   return std::move(out.quads);

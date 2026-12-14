@@ -51,6 +51,11 @@ core::Result<void> startNewDay(StoryState& state, const NewDayRules& rules) {
       return cleared;
     }
   }
+  for (const std::int32_t trigger : rules.dailyTriggers) {
+    if (auto unset = state.setTrigger(trigger, false); !unset) {
+      return unset;
+    }
+  }
   return {};
 }
 

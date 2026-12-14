@@ -83,6 +83,9 @@ pub struct PackManifest {
     /// For people, in one language or several.
     pub name: Option<LocalizedText>,
     pub description: Option<LocalizedText>,
+    pub credits: Option<LocalizedText>,
+    /// The pack's file with its license, as its path in the pack.
+    pub license: Option<String>,
     pub dependencies: Vec<Dependency>,
     /// Schema name to the id patterns of the documents that follow it.
     pub schemas: BTreeMap<String, Vec<String>>,
@@ -99,6 +102,8 @@ struct RawManifest {
     priority: i64,
     name: Option<LocalizedText>,
     description: Option<LocalizedText>,
+    credits: Option<LocalizedText>,
+    license: Option<String>,
     #[serde(default)]
     dependencies: Vec<RawDependency>,
     #[serde(default)]
@@ -135,6 +140,8 @@ impl PackManifest {
             priority: raw.priority,
             name: raw.name,
             description: raw.description,
+            credits: raw.credits,
+            license: raw.license,
             dependencies,
             schemas: raw.schemas,
             api: raw.api,
@@ -208,6 +215,13 @@ mod tests {
         assert_eq!(manifest.name.unwrap().in_language("es"), "Datos del juego");
         assert_eq!(manifest.description.unwrap().english(), "The data");
         assert!(parse("id: a\nversion: 1.0.0\nlayer: base\nname:\n  es: Datos\n").is_err());
+    }
+
+    #[test]
+    fn reads_the_credits_and_the_license_file() {
+        let manifest = parse("id: trip\nversion: 1.0.0\nlayer: mods\ncredits: { en: A team, es: Un equipo }\nlicense: license.txt\n").unwrap();
+        assert_eq!(manifest.credits.unwrap().in_language("es"), "Un equipo");
+        assert_eq!(manifest.license.as_deref(), Some("license.txt"));
     }
 
     #[test]

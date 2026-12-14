@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Medals",
-  "description": "medals.yaml: MEDAL_NAMES and MEDAL_DESCRIPTIONS (three lines per medal) of the executable.",
+  "description": "medals.yaml: MEDAL_NAMES and MEDAL_DESCRIPTIONS (three lines per medal) of the executable. A pack adds medals with `<pack id>:<name>` ids, a picture and an award list (apps/docs/modding/collections.md).",
   "type": "object",
   "required": ["medals"],
   "additionalProperties": false,
@@ -10,13 +10,53 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "index", "name", "description"],
+        "required": ["id", "name", "description"],
         "additionalProperties": false,
         "properties": {
-          "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
-          "index": { "type": "integer", "minimum": 0 },
+          "id": { "type": "string", "pattern": "^([a-z0-9_]{1,64}:)?[a-z0-9_]+$" },
+          "index": { "description": "The base medals' number; the engine numbers a pack's new medal.", "type": "integer", "minimum": 0 },
           "name": { "type": "string" },
-          "description": { "type": "array", "maxItems": 3, "items": { "type": "string" } }
+          "description": { "type": "array", "maxItems": 3, "items": { "type": "string" } },
+          "hidden": { "description": "A secret medal: its card shows ??? and only its hint until it is held.", "type": "boolean" },
+          "hint": { "description": "A secret medal's hint (a text key or plain text), shown while it is not held.", "type": "string" },
+          "tiers": {
+            "description": "Bronze, silver, gold... steps on the count of the medal's first award condition, lowest first (apps/docs/modding/collections.md).",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "required": ["id", "at"],
+              "additionalProperties": false,
+              "properties": {
+                "id": { "description": "The tier's id: its texts are collections.tier.<id> and collections.tier_reached.<id>.", "type": "string", "minLength": 1 },
+                "at": { "description": "The count it is reached at, past the tier before it.", "type": "integer", "minimum": 1 },
+                "tint": { "description": "The colour the picture takes once reached (#rrggbb).", "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+              }
+            }
+          },
+          "picture": { "description": "The medal's picture: an image asset id, shown in the medals grid. Empty or absent shows the ribbon.", "type": "string" },
+          "award": {
+            "description": "What awards the medal: every condition must hold (apps/docs/modding/collections.md). Base medals keep the ruleset's conditions.",
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["kind"],
+              "properties": {
+                "kind": { "enum": ["moves_learned", "species_raised", "cards_held", "stats", "money", "year", "fish_caught", "cups_won_count", "tamer_level", "medals_held", "story_variable", "story_trigger", "cups_won", "game_cleared", "difficulty"] },
+                "first": { "type": "integer", "minimum": 0 },
+                "end": { "type": "integer", "minimum": 0 },
+                "at_least": { "type": ["integer", "object"] },
+                "exactly": { "type": ["integer", "object"] },
+                "variable": { "type": "integer", "minimum": 0 },
+                "trigger": { "type": "integer", "minimum": 0 },
+                "cups": { "type": "array", "items": { "type": "string", "pattern": "^([a-z0-9_]{1,64}:)?[a-z0-9_]+$" } },
+                "is": { "type": "string" }
+              },
+              "additionalProperties": false
+            }
+          }
         }
       }
     }

@@ -1,0 +1,4 @@
+/* The egg box sits 36dp above the middle, so its foot clears the top of the story's speech box under it. */
+#panel:not(.skin-original) {
+	margin-bottom: 72dp;
+}

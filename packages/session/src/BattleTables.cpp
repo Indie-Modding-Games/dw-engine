@@ -1,5 +1,6 @@
 #include <BattleMessages.hpp>
 #include <BattleTables.hpp>
+#include <RulesetPatches.hpp>
 #include <SessionMessages.hpp>
 #include <SpeciesExtra.hpp>
 #include <VirtualFileSystem.hpp>
@@ -89,17 +90,27 @@ void BattleSpeciesRows::borrowMoves() {
 BattleTables::BattleTables(const assets::VirtualFileSystem* files,
                            std::optional<assets::DigimonTable> digimon,
                            std::optional<assets::MoveTable> moves)
-    : files_(files), species_(std::move(digimon)), moves_(std::move(moves)) {}
+    : files_(files), species_(std::move(digimon)),
+      moves_{.table = std::move(moves), .patchedBy = std::nullopt} {}
 
 core::Result<void> BattleTables::loadMoves(const ruleset::Ruleset& rules) {
-  if (moves_) {
+  const bool patches = !rules.tablePatches(MoveTableRole).empty();
+  if (files_ != nullptr &&
+      (patches ? moves_.patchedBy != rules.id() : moves_.patchedBy.has_value())) {
+    moves_.table.reset();
+    moves_.patchedBy = patches ? std::optional{rules.id()} : std::nullopt;
+  }
+  if (moves_.table) {
     return {};
   }
-  auto moves = loadTable<assets::MoveTable>(files_, rules, MoveTableRole, assets::loadMoveTable);
+  auto moves =
+      files_ != nullptr && patches && rules.table(MoveTableRole) != nullptr
+          ? ruleset::loadRulesetMoveTable(*files_, rules)
+          : loadTable<assets::MoveTable>(files_, rules, MoveTableRole, assets::loadMoveTable);
   if (!moves) {
     return std::unexpected{moves.error()};
   }
-  moves_ = std::move(*moves);
+  moves_.table = std::move(*moves);
   return {};
 }
 
@@ -118,6 +129,9 @@ core::Result<void> BattleTables::read(const ruleset::Ruleset& rules) {
   if (!battleRules) {
     return std::unexpected{battleRules.error()};
   }
+  if (auto added = game::battle::applyRulesetAdditions(*battleRules, rules); !added) {
+    return added;
+  }
   // A ruleset's species patches (the hidden content): the species whose effect points a new
   // partner's moves use (effects.original_types).
   auto extra = ruleset::readSpeciesExtra(rules);
@@ -129,7 +143,7 @@ core::Result<void> BattleTables::read(const ruleset::Ruleset& rules) {
       battleRules->effects.originalTypes.insert_or_assign(id, *patch.effectType);
     }
   }
-  auto catalog = game::battle::MoveCatalog::build(*moves_, *battleRules);
+  auto catalog = game::battle::MoveCatalog::build(*moves_.table, *battleRules);
   if (!catalog) {
     return std::unexpected{catalog.error()};
   }

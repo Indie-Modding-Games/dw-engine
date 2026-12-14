@@ -1,5 +1,5 @@
 ---@meta
--- The UI API 0.42.0 (apps/docs/modding/ui-api.md) for the Lua language server. The game
+-- The UI API 0.52.0 (apps/docs/modding/ui-api.md) for the Lua language server. The game
 -- tests write it with DWE_WRITE_API_DOC=1: do not edit it by hand.
 
 ui = {}
@@ -56,15 +56,17 @@ function ui.gamepad_family() end
 ---@return string[]
 function ui.languages() end
 
---- The text in capitals, accented, Greek and Cyrillic letters too (`string.upper` only knows ASCII).
+--- The text in capitals, accented, Vietnamese, Greek and Cyrillic letters too (`string.upper` only knows ASCII), as the language writes them (Turkish İ, Greek without accents): the one given, else the player's.
 ---@param text string
+---@param language? string
 ---@return string
-function ui.upper(text) end
+function ui.upper(text, language?) end
 
---- The text in small letters, in the same alphabets.
+--- The text in small letters, in the same alphabets and languages.
 ---@param text string
+---@param language? string
 ---@return string
-function ui.lower(text) end
+function ui.lower(text, language?) end
 
 --- The skins the player can choose.
 ---@return string[]
@@ -342,6 +344,10 @@ function field.shop_job() end
 ---@return table
 function field.dangers() end
 
+--- The Meat bubble over the meat farmer: x and y (percentage), icon and icon_rect; nil while no harvest waits, the farmer is off the window, the field is stopped or the option is off.
+---@return table?
+function field.farm_bubble() end
+
 partner = {}
 
 --- The bars (meters: id, label_key, value, min, max, two_tone, mood), the HP and MP (pools) and what it thinks of the map (area: liked, disliked or nil).
@@ -351,6 +357,14 @@ function partner.status() end
 --- The needs in order: id, label_key, active and urgency (1 the most urgent; 0 if it does not have it).
 ---@return table
 function partner.needs() end
+
+--- The alerts in order (low_hp, low_mp, scold): id, label_key, active, icon and icon_rect.
+---@return table
+function partner.alerts() end
+
+--- The care menu's rows, the most urgent first: need, filter and urgent; and urgent, whether any is.
+---@return table
+function partner.care() end
 
 --- The need meters in order (hunger, toilet, tired): id, label_key, value, max, fill (percentage) and active.
 ---@return table
@@ -394,7 +408,7 @@ function bag.money() end
 ---@return any
 function bag.field(index, name) end
 
---- A slot: empty, name, description, description_species, count, dimmed, usable, discardable, item_color, icon, icon_rect, favorite.
+--- A slot: empty, name, description, description_species, count, dimmed, usable, discardable, item_color, icon, icon_rect, favorite, care (the kinds of care it answers: food, hp, mp, medicine).
 ---@param index integer
 ---@return table
 function bag.slot(index) end
@@ -489,7 +503,7 @@ function battle.fighters() end
 ---@return table
 function battle.allies() end
 
---- The command strip, the finisher first: command, label_key, icon, available, current, mp_cost, problem_key (folder battle: why the move cannot be ordered now, or ""), area and friendly_fire (folder battle: the technique's area, "" for one target, and whether it hits allies).
+--- The command strip, the finisher first: command, label_key, icon, available, current, mp_cost, problem_key (folder battle: why the move cannot be ordered now, or ""), area and friendly_fire (folder battle: the technique's area, "" for one target, and whether it hits allies), icon_image (a pack's added specialty's icon, or "").
 ---@return table
 function battle.commands() end
 
@@ -509,7 +523,7 @@ function battle.strip() end
 ---@return table
 function battle.intro() end
 
---- The numbers over the fighters: x, y (percentage), dx, dy, value, kind (damage, gain, poison) and icon.
+--- The numbers over the fighters: x, y (percentage), dx, dy, value, kind (damage, gain, poison), icon and advantage (2 and 1 an advantage, -1 and -2 a disadvantage, 0 none or with damage_arrows off).
 ---@return table
 function battle.numbers() end
 
@@ -603,7 +617,7 @@ function versus.saves() end
 ---@return table
 function versus.lineup() end
 
---- The two sides, the host first: hp, max_hp, mp, max_mp, segments, finisher_ready, hover, icons (the strip) and command_key (the command pointed at).
+--- The two sides, the host first: hp, max_hp, mp, max_mp, segments, finisher_ready, hover, icons (the strip), icon_images (an added specialty's image per icon, or "") and command_key (the command pointed at).
 ---@return table
 function versus.fighters() end
 
@@ -801,13 +815,19 @@ function carer.state() end
 ---@return table?
 function carer.notice() end
 
---- The achievements in order: id, name_key, description_key, held and partner.
+--- The achievements in order: id, name_key, description_key, held, partner, and progress and goal (nil for one without a counter).
 ---@return table
 function carer.achievements() end
 
 --- The achievements earlier partners kept: species_key, life, id and name_key.
 ---@return table
 function carer.legacy() end
+
+weather = {}
+
+--- The field's weather in the battle under way: kind (empty without weather), up and down (the name keys of the specialties it favours and hinders).
+---@return table
+function weather.battle() end
 
 ---@alias UiEventName string
 ---| "story.changed" The box changed: it opened, grew, another page, the cursor.
@@ -821,6 +841,7 @@ function carer.legacy() end
 ---| "field.minimap" Whether the minimap can be seen, or whether something covers it, changed.
 ---| "field.shop_job" The shop job changed.
 ---| "field.danger" The danger marks changed.
+---| "field.farm" The farm bubble changed.
 ---| "partner.changed" Something about the partner changed; name says which setting.
 ---| "partner.bubble_moved" Its head moved in the window.
 ---| "bag.changed" The bag changed.

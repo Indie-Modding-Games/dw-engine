@@ -47,6 +47,12 @@ sleep_and_save: "저장하고 잠자기"
 machine_in_training: "{name}({species})은(는) 아직 어려요."
 # An empty slot of the battle registration's list (main_menu.c: the registry's rows).
 machine_empty_slot: "."
+# The save machine's partner extras (an addition, partner_rewind): Devolve and the rite of return.
+machine_rite: "귀환의 의식을 행할까요? {name}의 생명이 끝나고 알로 다시 태어납니다."
+machine_devolve: "{name}을(를) {species}(으)로 되돌릴까요? 이전 모습으로 돌아가 다시 훈련해야 합니다."
+machine_extras_intro: "이 기계는 이제 저장과 등록 말고도 할 수 있는 일이 있습니다."
+machine_extras_intro_devolve: "{name}을(를) 이전 모습으로 되돌릴 수 있습니다. 그 모습이었을 때의 능력치로 돌아가며, 배운 기술은 남습니다."
+machine_extras_intro_rite: "귀환의 의식도 행할 수 있습니다. {name}의 생명을 스스로 끝내고 알로 다시 태어나게 합니다."
 # Back to the title screen from the pause menu (apps/docs/architecture/save-and-load.md, 3.8).
 to_title_confirm: "저장하지 않은 내용은 사라져요. 타이틀 화면으로 돌아갈까요?"
 # Quitting the game from the pause menu (3.8): "Yes" writes the save and closes the game; "No" keeps playing.
@@ -74,4 +80,5 @@ saving: "저장 중"
 loading: "불러오는 중"
 # The save indicator when an autosave was skipped: the adventure has no slot and every slot holds another one.
 autosave_no_slot: "자동 저장 안 됨: 모든 슬롯에 다른 모험이 있어요. 메뉴에서 저장하세요."
+pack_map_gone: "이 모험은 불러오지 않은 팩의 맵에서 저장되었어요. 섬의 처음부터 이어집니다."
 launcher_confirm: "게임을 저장하고 런처로 돌아갈까요?"

@@ -28,6 +28,7 @@ class BattleAdapter;
 class BattleRegistry;
 class CalendarAdapter;
 class CityAdapter;
+class CollectionRecord;
 class MedalsAdapter;
 class FieldItemsAdapter;
 class CardShop;
@@ -52,7 +53,10 @@ class StoryScenes;
 class TournamentAdapter;
 class CurlingAdapter;
 class MapVisits;
+class PartnerRewind;
 class WeatherSeed;
+class WeatherCare;
+class WorldWeather;
 class ShopJobAdapter;
 
 // The tables the game systems read. Loaded once, they are shared by many sessions (dwe-sim's runs);
@@ -91,6 +95,8 @@ struct RaisingSystems {
   PoopCareAdapter* poopCare = nullptr;
   // The partners registered at the save machine.
   BattleRegistry* registry = nullptr;
+  // The save machine's Devolve and rite of return (an engine improvement a ruleset turns on).
+  PartnerRewind* partnerRewind = nullptr;
 };
 
 // The story and what the world keeps across days.
@@ -104,10 +110,16 @@ struct WorldSystems {
   // The city's prosperity and the medals the field gives.
   CityAdapter* city = nullptr;
   MedalsAdapter* medals = nullptr;
+  // What the packs add to the collections that the player holds (their medals and cups won).
+  CollectionRecord* collections = nullptr;
   // The maps the player has stood on, for the island map.
   MapVisits* mapVisits = nullptr;
   // The playthrough's weather seed (an engine improvement).
   WeatherSeed* weather = nullptr;
+  // The weather the rules read (the weather_effects option).
+  WorldWeather* climate = nullptr;
+  // What the weather does to the partner (the weather_effects option).
+  WeatherCare* weatherCare = nullptr;
 };
 
 // The services the story opens.

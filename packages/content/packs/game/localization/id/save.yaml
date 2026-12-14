@@ -1,0 +1,86 @@
+# Save messages shown to the player (apps/docs/architecture/save.md).
+autosaved: "Tersimpan otomatis"
+autosave_failed: "Simpan otomatis gagal"
+autosave_reason.map_change: "Ganti peta"
+autosave_reason.battle_end: "Setelah pertarungan"
+autosave_reason.partner_sleep: "Partner tidur"
+autosave_reason.new_day: "Hari baru"
+autosave_reason.evolution: "Evolusi"
+autosave_reason.tournament_result: "Hasil turnamen"
+autosave_reason.recruit_join: "Warga baru di kota"
+autosave_reason.key_item: "Item penting"
+autosave_reason.dangerous_area: "Sebelum area berbahaya"
+autosave_reason.story_progress: "Kemajuan cerita"
+autosave_reason.partner_reborn: "Partner terlahir kembali"
+# The title screen's slot lists and dialogs (apps/docs/architecture/save-and-load.md). {number} counts slots from 1.
+slots.title_new: "Pilih slot untuk petualangan barumu"
+slots.title_continue: "Pilih petualangan untuk dilanjutkan"
+slots.slot: "Slot {number}"
+# An autosave file from an older version, which had autosave slots of their own: it can be continued or erased,
+# never written.
+slots.autosave: "Simpan otomatis lama {number}"
+slots.empty: "Tidak dipakai"
+slots.damaged: "Save rusak"
+slots.newer: "Dari versi lebih baru"
+slots.no_save: "Main tanpa menyimpan"
+slots.no_save_warning: "Kamu tak akan bisa menyimpan game ini. Tetap mulai?"
+slots.full: "Tidak ada slot kosong."
+confirm_new: "Rekam petualangan baru?"
+confirm_continue: "Lanjutkan petualangan ini?"
+# The dialog shows the save file's name below these.
+failed: "Game tidak bisa disimpan."
+load_failed: "Game tidak bisa dimuat."
+start_failed: "Game tidak bisa dimulai."
+damaged_use_backup: "Save ini rusak. Muat salinan sebelumnya?"
+damaged_no_backup: "Save ini rusak dan tak punya salinan."
+too_new: "Save ini dari versi game yang lebih baru."
+# A save in the game whose slot changed outside the game (apps/docs/architecture/save-and-load.md, 4).
+home_damaged: "Save petualangan ini rusak. Timpa saja?"
+home_other: "Slot ini berisi petualangan lain. Timpa saja?"
+home_newer: "Slot ini berisi save dari versi game lebih baru. Tidak bisa ditimpa."
+# The sleep menu, once the partner slept (apps/docs/architecture/save-and-load.md, 3.6).
+sleep: "Tidur"
+sleep_and_save: "Simpan lalu tidur"
+# The save machine (apps/docs/architecture/save-and-load.md, 3.7).
+# The first line of the notice for a partner below Rookie (main_menu.c: drawMainMenuStrings, view 19): its name, its
+# species and the start of the original's next line; the rest are the original's text.
+machine_in_training: "{name} {species} ada di"
+# An empty slot of the battle registration's list (main_menu.c: the registry's rows).
+machine_empty_slot: "."
+# The save machine's partner extras (an addition, partner_rewind): Devolve and the rite of return.
+machine_rite: "Lakukan ritual kembali? Hidup {name} berakhir dan ia terlahir kembali sebagai telur."
+machine_devolve: "Kembalikan {name} ke {species}? Ia kembali ke wujud sebelumnya dan harus dilatih lagi."
+# The intro lines a ruleset's partner_rewind intro may name (an addition), shown once a run.
+machine_extras_intro: "Mesin ini kini bisa lebih dari sekadar menyimpan dan mendaftar."
+machine_extras_intro_devolve: "Mesin bisa mengembalikan {name} ke wujud sebelumnya, dengan status yang dulu dimilikinya. Teknik yang dipelajari tetap."
+machine_extras_intro_rite: "Mesin juga bisa melakukan ritual kembali: hidup {name} berakhir atas pilihanmu dan ia terlahir kembali sebagai telur."
+# Back to the title screen from the pause menu (apps/docs/architecture/save-and-load.md, 3.8).
+to_title_confirm: "Yang belum disimpan akan hilang. Kembali ke layar judul?"
+# Quitting the game from the pause menu (3.8): "Yes" writes the save and closes the game; "No" keeps playing.
+quit_confirm: "Simpan game sebelum keluar?"
+# A co-op guest's game, which saves nothing but its partner and bag, taken home to its own slot
+# (apps/docs/architecture/multiplayer.md, "Saves in co-op"): the pause menu's save, and its quit, whose yes takes them
+# home and closes the game, and its return to the title screen, whose yes takes them home first.
+coop_guest: "Tamu tidak menyimpan di sini: ini dunia milik host. Partner dan tasmu pulang ke save-mu sendiri."
+coop_guest_quit_confirm: "Partner dan tasmu pulang ke save-mu. Keluar dari game?"
+coop_guest_to_title_confirm: "Partner dan tasmu pulang ke save-mu. Tinggalkan dunia host ke layar judul?"
+# Erasing a save from the title screen (apps/docs/architecture/save-and-load.md). The dialog shows the save's file
+# name below.
+confirm_erase: "Hapus petualangan ini?"
+erase_failed: "Save tidak bisa dihapus."
+# The original look's slot list (ui/save_slots), in the original's capitals. {number} counts from 1.
+slots.original.new_slot: "SLOT {number}"
+slots.original.continue_slot: "LANJUT SLOT {number}"
+slots.original.continue_autosave: "LANJUT LAMA {number}"
+slots.original.erase_slot: "HAPUS SLOT {number}"
+slots.original.erase_autosave: "HAPUS LAMA {number}"
+slots.original.no_save: "MAIN TANPA MENYIMPAN"
+slots.original.in_use: "Slot ini sudah berisi petualangan."
+# The save indicator (an engine improvement): shown next to a small figure while the game saves.
+saving: "Menyimpan"
+loading: "Memuat"
+# The save indicator when an autosave was skipped: the adventure has no slot and every slot holds another one.
+autosave_no_slot: "Tidak tersimpan otomatis: semua slot berisi petualangan lain. Simpan dari menu."
+# The save indicator when the loaded adventure was on a map of a pack that is not mounted (apps/docs/architecture/save-and-load.md).
+pack_map_gone: "Petualangan ini disimpan di peta dari paket yang tidak terpasang; dilanjutkan dari awal pulau."
+launcher_confirm: "Simpan game dan kembali ke peluncur?"

@@ -49,3 +49,5 @@ button.row:focus {
 .row.offered .count {
 	color: #f2a93b;
 }
+.row .count { color: #9aa7b6; }
+.row.item-field .name { color: #e9eef5; }

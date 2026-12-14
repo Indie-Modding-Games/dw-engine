@@ -7,6 +7,9 @@
 local Pixel = 3
 local CentreY = 120
 local Columns = 32
+-- The wipe's outer columns run on to the edges of a wide screen, so the dark has no hard edge at
+-- the 4:3 frame.
+local WideBleed = 1200
 
 local place = tournament_screen.place
 
@@ -96,7 +99,14 @@ local function refresh(document)
   for i = 0, Columns - 1 do
     local column = document:get("column-" .. i)
     local height = match.wipe[i + 1]
-    column:set_property("left", string.format("%ddp", i * 10 * Pixel))
+    local left, width = i * 10 * Pixel, 10 * Pixel
+    if i == 0 then
+      left, width = left - WideBleed, width + WideBleed
+    elseif i == Columns - 1 then
+      width = width + WideBleed
+    end
+    column:set_property("left", string.format("%ddp", left))
+    column:set_property("width", string.format("%ddp", width))
     column:set_property("height", string.format("%ddp", math.floor(height * Pixel)))
   end
 end

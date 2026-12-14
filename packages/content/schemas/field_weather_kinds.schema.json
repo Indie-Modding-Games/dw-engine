@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Custom weathers",
+  "description": "field/weather_kinds.yaml of a pack: weathers defined as data (packages/game/weather, apps/docs/modding/weather-kinds.md). They show in place of a base weather on the maps they list, or where --weather forces them; rolls, forecast and rules keep the base weather. Only the look.",
+  "type": "object",
+  "required": ["kinds"],
+  "additionalProperties": false,
+  "$defs": {
+    "unit": { "type": "number", "minimum": 0, "maximum": 1 },
+    "colour": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": { "type": "number", "minimum": 0, "maximum": 1 }
+    }
+  },
+  "properties": {
+    "kinds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "look"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Lowercase letters, digits and _; not a base weather's name.",
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "dresses": {
+            "description": "The base weather it shows in place of, on the maps listed in maps.",
+            "enum": ["clear", "sunny", "cloudy", "rain", "light_rain", "heavy_rain", "snow", "light_snow", "heavy_snow",
+                     "fog", "storm", "thunderstorm", "wind"]
+          },
+          "maps": {
+            "description": "Map ids, or prefixes ending in *; given with dresses.",
+            "type": "array",
+            "items": { "type": "string", "pattern": "^[a-z0-9_]+\\*?$" }
+          },
+          "look": {
+            "description": "The base look's fields at full strength, 0 to 1; missing ones are 0.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "cloud_cover": { "$ref": "#/$defs/unit" },
+              "rain": { "$ref": "#/$defs/unit" },
+              "snow": { "$ref": "#/$defs/unit" },
+              "sunshine": { "$ref": "#/$defs/unit" },
+              "fog": { "$ref": "#/$defs/unit" },
+              "storm": { "$ref": "#/$defs/unit" },
+              "wind": { "$ref": "#/$defs/unit" }
+            }
+          },
+          "veil": {
+            "description": "A flat colour over the map.",
+            "type": "object",
+            "required": ["colour", "alpha"],
+            "additionalProperties": false,
+            "properties": {
+              "colour": { "$ref": "#/$defs/colour" },
+              "alpha": { "$ref": "#/$defs/unit" },
+              "blend": { "enum": ["alpha", "additive"] }
+            }
+          },
+          "particles": {
+            "description": "Falling particles, in the original's pixels and seconds.",
+            "type": "object",
+            "required": ["shape", "colour"],
+            "additionalProperties": false,
+            "properties": {
+              "shape": { "enum": ["dot", "streak", "leaf", "petal"] },
+              "colour": { "$ref": "#/$defs/colour" },
+              "alpha": { "$ref": "#/$defs/unit" },
+              "per_screen": { "type": "number", "minimum": 0, "maximum": 400 },
+              "size": { "type": "number", "minimum": 0, "maximum": 32 },
+              "fall": { "type": "number", "minimum": 0, "maximum": 600 },
+              "drift": { "type": "number", "minimum": 0, "maximum": 600 },
+              "sway": { "type": "number", "minimum": 0, "maximum": 600 }
+            }
+          },
+          "sound": {
+            "description": "A sound of the packs (an asset id) that loops while it shows, louder as it gets stronger.",
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

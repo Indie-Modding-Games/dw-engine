@@ -181,6 +181,12 @@ std::optional<NewGameSceneRules> loadNewGameSceneRules(const assets::VirtualFile
     core::logWarning("new game scene: {}", read.error().message);
     return std::nullopt;
   }
+  if (auto interview = session::loadNewGameInterview(files); !interview) {
+    core::logWarning("new game scene: the original's questions, since {}",
+                     interview.error().message);
+  } else {
+    read->interview = std::move(*interview);
+  }
   return std::move(*read);
 }
 

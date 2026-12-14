@@ -27,7 +27,7 @@ ruleset::SectionChecks InventoryAdapter::sectionChecks() const {
 }
 
 core::Result<void> InventoryAdapter::readRules(const ruleset::Ruleset& rules) {
-  if (auto loaded = parts().catalog.load(); !loaded) {
+  if (auto loaded = parts().catalog.load(rules); !loaded) {
     return loaded;
   }
   auto section = rules.requireSection(game::inventory::SectionName);
@@ -84,13 +84,14 @@ InventoryAdapter::useInBattle(assets::ItemHandle item, game::inventory::ItemEffe
 
 core::Result<game::inventory::Purchase>
 InventoryAdapter::buy(GameSession& session, assets::ItemHandle item, std::int32_t amount,
-                      const game::inventory::StockTriggers& triggers) {
+                      const game::inventory::StockTriggers& triggers, ShopPricing pricing) {
   if (!parts().bag.hasInventory()) {
     return core::fail(std::string{messages::InventoryNotRead});
   }
   const auto level = static_cast<std::int32_t>(session.partner().species().level);
   const game::inventory::Buyer buyer{
-      .partnerIsBaby = std::ranges::contains(parts().catalog.useRules().shopDiscountLevels, level)};
+      .partnerIsBaby = pricing == ShopPricing::BabyDiscount &&
+                       std::ranges::contains(parts().catalog.useRules().shopDiscountLevels, level)};
   auto bought =
       game::inventory::buy(parts().bag.inventory(), items(), item, amount, buyer, triggers);
   if (!bought) {

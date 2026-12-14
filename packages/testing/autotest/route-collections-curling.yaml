@@ -1,0 +1,41 @@
+# A curling cup at the arena counter (apps/docs/modding/collections.md#curling-cups), run with --start room13,
+# --story-stage stage_3 and --mods packages/testing/mods/collections_pack. The Rink Cup (free for all, four teams) is
+# entered from the counter's cup list; once the counter's talk is over the player is taken to the rink, where the
+# stones game plays one match against each rival team (confirm throws every stone), the standings show after each
+# match and the meetings without the player are rolled. Then the player is back in the arena lobby.
+name: collections-curling
+device: keyboard
+timeout: 1400
+steps:
+  - wait: {map: room13, partner_within: 400, seconds: 2, timeout: 60}
+  - walk_to: {point: [-50, -350], radius: 40, timeout: 120}
+  - tap: {key: return}
+  - wait: {shown: story_textbox, seconds: 0.5, timeout: 20}
+  - repeat: {times: 8, steps: [{when: {shown: story_textbox, steps: [{tap: {key: return}}]}}, {wait: {seconds: 1.5}}]}
+  - wait: {hidden: story_textbox, seconds: 1, timeout: 30}
+  - tap: {key: return}
+  - wait: {shown: story_textbox, seconds: 1, timeout: 20}
+  - repeat: {times: 6, steps: [{when: {hidden: tournament_schedule, steps: [{tap: {key: return}}]}}, {wait: {seconds: 2}}]}
+  - wait: {shown: tournament_schedule, seconds: 2, timeout: 30}
+  - tap: {key: e}
+  - wait: {shown: collections, seconds: 1, timeout: 20}
+  # The third added cup is the Rink Cup.
+  - tap: {key: down}
+  - tap: {key: down}
+  - wait: {seconds: 0.5}
+  - screenshot: rink-cup-card
+  - tap: {key: return}
+  - wait: {hidden: collections, timeout: 20}
+  - repeat: {times: 8, steps: [{when: {shown: story_textbox, steps: [{tap: {key: return}}]}}, {wait: {seconds: 1.5}}]}
+  - wait: {map: frzl17, timeout: 90}
+  - wait: {shown: curling_hud, seconds: 1, timeout: 60}
+  - wait: {seconds: 20, confirm: true}
+  - screenshot: rink-match-1
+  # Waiting with confirm plays each match (the stones game takes confirm for everything).
+  - repeat: {times: 3, steps: [
+      {wait: {setting: {curling_cup.standings: "true"}, confirm: true, timeout: 400}},
+      {wait: {seconds: 1}},
+      {screenshot: rink-standings},
+      {wait: {setting: {curling_cup.standings: "false"}, timeout: 30}}]}
+  - wait: {map: room13, seconds: 2, timeout: 120}
+  - screenshot: rink-back

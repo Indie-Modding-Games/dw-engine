@@ -1,0 +1,8 @@
+title: "Hvor skal du?"
+place: "{name} ({map})"
+story: "historie"
+stay: "Bli her"
+previous: "Forrige"
+next: "Neste"
+page: "{page}/{pages}"
+subtitle: "Utforskningssnarveier (dev) er på. Slå dem av i utviklermenyen (Ctrl+Shift+F9)."

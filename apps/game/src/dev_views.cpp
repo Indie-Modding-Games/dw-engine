@@ -38,28 +38,53 @@ constexpr std::array TestClearColor{0.08F, 0.10F, 0.14F, 1.0F};
 // Black, like the bars around a map that is smaller than the window.
 constexpr std::array MapClearColor{0.0F, 0.0F, 0.0F, 1.0F};
 
+// Opens the packs of a folder with one origin, for --check-content; false, having said why, when
+// it has none or they do not open.
+bool openFolderPacks(const assets::DiskFileSystem& disk, const std::filesystem::path& folder,
+                     assets::PackOrigin origin, std::vector<assets::OpenedPacks>& opened,
+                     std::size_t& packs) {
+  const auto found = assets::findPacks(disk, folder);
+  if (!found || found->packs.empty()) {
+    core::logError("no packs in {}: {}", assets::pathText(folder),
+                   found ? "no pack.yaml nor .pak" : found.error().message);
+    return false;
+  }
+  auto open = assets::openPacks(disk, found->packs, origin);
+  if (!open) {
+    core::logError("cannot open the packs of {}: {}", assets::pathText(folder),
+                   open.error().message);
+    return false;
+  }
+  packs += found->packs.size();
+  opened.push_back(std::move(*open));
+  return true;
+}
+
 } // namespace
 
 bool wantsDevView(const Options& options) {
   return options.testScene || options.modelViewer || !options.maps.empty();
 }
 
-int checkContentFolder(const std::filesystem::path& folder) {
+int checkContentFolder(const std::filesystem::path& folder,
+                       std::span<const std::filesystem::path> mods) {
   const assets::DiskFileSystem disk;
-  const auto found = assets::findPacks(disk, folder);
-  if (!found || found->packs.empty()) {
-    core::logError("no packs in {}: {}", assets::pathText(folder),
-                   found ? "no pack.yaml nor .pak" : found.error().message);
+  std::vector<assets::OpenedPacks> opened;
+  std::size_t packs = 0;
+  // A content folder holds the engine's own packs; the --mods folders go on top as mods.
+  if (!openFolderPacks(disk, folder, assets::PackOrigin::Engine, opened, packs)) {
     return EXIT_FAILURE;
   }
-  // A content folder holds the engine's own packs.
-  const auto opened = assets::openPacks(disk, found->packs, assets::PackOrigin::Engine);
-  if (!opened) {
-    core::logError("cannot open the packs of {}: {}", assets::pathText(folder),
-                   opened.error().message);
-    return EXIT_FAILURE;
+  for (const std::filesystem::path& mod : mods) {
+    if (!openFolderPacks(disk, mod, assets::PackOrigin::Mod, opened, packs)) {
+      return EXIT_FAILURE;
+    }
   }
-  const auto stack = assets::VirtualFileSystem::mount(opened->locations);
+  std::vector<assets::PackLocation> locations;
+  for (const assets::OpenedPacks& each : opened) {
+    locations.insert(locations.end(), each.locations.begin(), each.locations.end());
+  }
+  const auto stack = assets::VirtualFileSystem::mount(locations);
   if (!stack) {
     core::logError("cannot mount {}: {}", assets::pathText(folder), stack.error().message);
     return EXIT_FAILURE;
@@ -68,8 +93,8 @@ int checkContentFolder(const std::filesystem::path& folder) {
   for (const assets::ContentProblem& problem : problems) {
     std::println("{}: {}", problem.file, problem.message);
   }
-  std::println("{} assets in {} packs, {} cannot be opened", stack->ids().size(),
-               found->packs.size(), problems.size());
+  std::println("{} assets in {} packs, {} cannot be opened", stack->ids().size(), packs,
+               problems.size());
   return problems.empty() ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 

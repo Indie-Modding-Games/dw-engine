@@ -122,13 +122,15 @@ void StoryFieldLink::afterMapChange() {
                        "only exits into open maps work",
                        scene_->field().terrain().mapId(), story_->lock().stage());
     }
-    if (entry != nullptr && entry->originalIndex) {
+    // A pack's map runs the head of its story module under the number the engine gave it
+    // (apps/docs/modding/new-maps.md#story).
+    if (entry != nullptr) {
       map_.number = entry->index;
       followScreen(entry->index);
       story_->field().mapEntered(entry->index, scene_->queries().mapArrival().section);
     } else {
-      core::logDebug("[port:story] changeMap (map.c: changeMap): map {} has no number of the "
-                     "original, so no map-head section",
+      core::logDebug("[port:story] changeMap (map.c: changeMap): map {} has no entry, so no "
+                     "map-head section",
                      scene_->field().terrain().mapId());
     }
   }
@@ -151,8 +153,9 @@ void StoryFieldLink::followScreen(std::int32_t map) {
 
 bool StoryFieldLink::playMapChange(std::int32_t map, std::int32_t exit, bool showName) {
   const assets::MapTable* table = scene_->queries().mapTable();
-  const assets::MapEntry* entry = table != nullptr ? table->findByOriginalIndex(map) : nullptr;
-  if (entry == nullptr || !entry->hasFile()) {
+  // The original's number, or the engine's for a pack's map (story.warp_to with its id).
+  const assets::MapEntry* entry = table != nullptr ? table->findByIndex(map) : nullptr;
+  if (entry == nullptr || (entry->originalIndex && !entry->hasFile())) {
     core::logError("[port:story] scriptTickChangeMap (map.c:5277): no map {} to change to", map);
     scene_->field().transition().releaseShade();
     return false;

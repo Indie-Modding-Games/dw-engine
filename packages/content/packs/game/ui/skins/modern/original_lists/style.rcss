@@ -6,3 +6,76 @@
 .row {
 	font-size: 22dp;
 }
+
+/* The prompts under these lists sit over the room, not on a box: each one gets the dark rounded backing the battle's
+   prompts have (../battle/style.rcss), so a bright floor or table under them never washes them out, and the action
+   is in the key's 14dp as in every other modern footer. Only on this look's frame: the skins that extend it mark
+   theirs skin-original and keep their own prompts. */
+#frame:not(.skin-original) #prompts .prompt {
+	display: inline-block;
+	margin-left: 8dp;
+	padding: 0 10dp 0 6dp;
+	border-radius: 8dp;
+	background-color: #10161ee0;
+	font-size: 14dp;
+	color: #c9d3de;
+}
+
+#frame:not(.skin-original) #prompts .prompt.hidden {
+	display: none;
+}
+
+#frame:not(.skin-original) #prompts .key {
+	background-color: #1a2330;
+}
+
+/* Each box is the modern slate card (a hairline border, rounded corners) in place of the original's translucent box,
+   and its texts use the look's sizes: 22dp for the dialogue and the small boxes, the speaker's name bold in amber,
+   the money figure 30dp. */
+#frame:not(.skin-original) .original-box {
+	border: 1dp #3a4a5e;
+	border-radius: 8dp;
+	background-color: #1a2330f0;
+}
+
+#frame:not(.skin-original) .original-box.original-look {
+	font-size: 22dp;
+}
+
+#frame:not(.skin-original) #talk {
+	font-size: 22dp;
+}
+
+#frame:not(.skin-original) #speaker {
+	font-weight: bold;
+	color: #f0a73a;
+}
+
+#frame:not(.skin-original) #bits-value,
+#frame:not(.skin-original) #points-value {
+	font-size: 30dp;
+	font-weight: bold;
+}
+
+#frame:not(.skin-original) #bits-label,
+#frame:not(.skin-original) #points-label {
+	font-size: 18dp;
+	color: #9aa8ba;
+}
+
+/* The merit exchange with no cards: no bar over nothing and no scroll bar, only the note in the middle of the box. */
+#frame:not(.skin-original) #window.empty #cursor,
+#frame:not(.skin-original) #window.empty .scrollbar {
+	display: none;
+}
+
+#frame:not(.skin-original) #window.empty #empty-note {
+	display: block;
+	position: absolute;
+	left: 0;
+	top: 45%;
+	width: 100%;
+	font-size: 18dp;
+	text-align: center;
+	color: #8a9bb0;
+}

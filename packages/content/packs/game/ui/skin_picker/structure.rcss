@@ -7,3 +7,6 @@
 .skin-name,
 .skin-hint { display: block; }
 .skin-hint { opacity: 0.75; }
+
+/* A veil over the cover behind the box: hidden unless a skin dims the cover with it. */
+#shade { display: none; }

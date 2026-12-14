@@ -81,8 +81,11 @@ private:
 [[nodiscard]] std::string formatText(std::string_view text, std::span<const TextArgument> arguments,
                                      std::string_view language = FallbackLanguage);
 
-enum class PluralCategory : std::uint8_t { One, Few, Many, Other };
+// CLDR's plural categories. A plural placeholder writes the forms of its language's categories in
+// this order ("{n:dzień|dni|dni}" in Polish: one, few, many), or only two (one and the rest).
+enum class PluralCategory : std::uint8_t { Zero, One, Two, Few, Many, Other };
 [[nodiscard]] PluralCategory pluralCategory(std::string_view language, double count);
+[[nodiscard]] std::span<const PluralCategory> pluralCategories(std::string_view language);
 
 [[nodiscard]] std::string_view pluralWord(const assets::PluralPlaceholder& plural,
                                           std::string_view count,

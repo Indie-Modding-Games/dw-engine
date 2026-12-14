@@ -1,0 +1,12 @@
+# The new game's rules (ui/new_game_rules): every species as a partner, the original's or with its hidden content,
+# and the Ultimate to Mega step.
+title: "遊戲規則"
+all: "所有種族皆可當夥伴：{value}"
+all_on: "原版無法培育的種族也能進化。"
+all_off: "只有原版的種族。"
+hidden: "隱藏內容：{value}"
+hidden_off: "原版的規則。"
+hidden_on: "Panjyamon、Gigadramon、MetalEtemon和Myotismon也能經由進化取得。"
+mega: "完全體到究極體：{value}"
+mega_about: "完全體可以進化成究極體：MetalEtemon和Machinedramon。"
+start: "開始"

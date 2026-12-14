@@ -1,3 +1,4 @@
+#include <RulesetPatches.hpp>
 #include <SpeciesExtra.hpp>
 #include <VirtualFileSystem.hpp>
 
@@ -236,6 +237,45 @@ core::Result<assets::DigimonTable> installedSpecies(const assets::VirtualFileSys
   }
 }
 
+core::Result<assets::DigimonTable> parseComposed(const assets::VirtualFileSystem& vfs,
+                                                 const std::string& text,
+                                                 assets::DigimonTable* /*kind*/) {
+  auto table = assets::parseDigimonTable(text);
+  if (!table) {
+    return table;
+  }
+  if (auto contracts = assets::requireNewSpeciesContracts(vfs, *table); !contracts) {
+    return std::unexpected{contracts.error()};
+  }
+  return table;
+}
+
+core::Result<assets::RaiseTable> parseComposed(const assets::VirtualFileSystem& /*vfs*/,
+                                               const std::string& text,
+                                               assets::RaiseTable* /*kind*/) {
+  return assets::parseRaiseTable(text);
+}
+
+// The table with the ruleset's table_patches, when it has some for the role.
+template <typename Table>
+core::Result<Table> loadWithPatches(const assets::VirtualFileSystem& vfs, const Ruleset& ruleset,
+                                    std::string_view role, const assets::AssetId& id,
+                                    core::Result<Table> (*load)(const assets::VirtualFileSystem&,
+                                                                const assets::AssetId&)) {
+  constexpr bool Patchable =
+      std::is_same_v<Table, assets::DigimonTable> || std::is_same_v<Table, assets::RaiseTable>;
+  if constexpr (Patchable) {
+    if (!ruleset.tablePatches(role).empty()) {
+      auto composed = readRulesetTableText(vfs, ruleset, role);
+      if (!composed) {
+        return std::unexpected{composed.error()};
+      }
+      return parseComposed(vfs, composed->text, static_cast<Table*>(nullptr));
+    }
+  }
+  return load(vfs, id);
+}
+
 template <typename Table>
 core::Result<Table>
 loadPatched(const assets::VirtualFileSystem& vfs, const Ruleset& ruleset, std::string_view role,
@@ -244,7 +284,7 @@ loadPatched(const assets::VirtualFileSystem& vfs, const Ruleset& ruleset, std::s
   if (id == nullptr) {
     return core::fail(std::format("ruleset {} names no {} table", ruleset.id(), role));
   }
-  auto table = load(vfs, *id);
+  auto table = loadWithPatches<Table>(vfs, ruleset, role, *id, load);
   if (!table) {
     return table;
   }

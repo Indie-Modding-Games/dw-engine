@@ -5,7 +5,7 @@
 --
 -- Loaded last: the entry points the markup, the engine and the tests call by name, over the modules
 -- of the scripts before it (state.lua, options.lua, tabs.lua, clock.lua, chart/, player.lua,
--- city.lua, actions.lua).
+-- city.lua, perks.lua, actions.lua).
 
 local state = pause_state
 local tabs = pause_tabs
@@ -27,6 +27,7 @@ local function refresh(document)
   player_page.refresh_cards(document)
   chart.refresh(document)
   city.refresh(document)
+  pause_perks.refresh(document)
   pause_clock.draw(document)
   local original = state.original_menu()
   document:get("panel"):set_class("use-menu-art", (ui.setting("language") or "en") == "en")
@@ -34,6 +35,8 @@ local function refresh(document)
     fit_text.fit(document:get(id .. "-label"), { document:get(id .. "-text") })
   end
   document:get("sleep"):set_class("unavailable", not state.can_sleep())
+  document:get("praise"):set_class("unavailable", not state.can_praise())
+  document:get("scold"):set_class("unavailable", not state.can_praise())
   document:get("panel"):set_class("has-fishing", original and state.fishing() ~= 0)
   document:get("sleep"):set_class("hidden", false)
   document:get("fish"):set_class("hidden", state.fishing() == 0)
@@ -44,6 +47,7 @@ local function refresh(document)
   document:get("minimap-size-value"):set_text(t("pause_menu.minimap_size." .. size))
   tabs.refresh_rows(document)
   player_page.refresh_profile(document)
+  pause_vitals.draw(document)
 end
 
 local function refresh_prompts(document)
@@ -55,6 +59,7 @@ local function refresh_prompts(document)
     document:get(page .. "-confirm-key"):set_prompt("confirm")
     document:get(page .. "-cancel-key"):set_prompt("cancel")
   end
+  document:get("medals-collections-key"):set_prompt("tab_next")
   fit_text.fit(document:get("chart-prompts"), nil, chart.prompts_room(document), "100% 50%")
   tabs.refresh_hints(document)
 end
@@ -97,9 +102,7 @@ local function show_page(document, name, focus, tools)
     document:get("page-" .. page):set_class("hidden", page ~= name)
   end
   if name == "player" and state.current == "main" then
-    player_page.reset_tabs(document, "player")
-    chart.cursor(document)
-    city.cursor(document)
+    player_page.enter(document)
   end
   state.current = name
   mark_page(document, name, tools)
@@ -172,16 +175,23 @@ function open_city(document)
   city.pick(document, city.index)
 end
 
-local function close_city(document)
+-- The modern look's Perks entry: the same, a view with no cursor.
+function open_perks(document)
+  player_page.show_tab(document, "perks")
+  document:get("title"):set_text(t("pause_menu.player_tab_perks"))
+end
+
+local function close_view(document, tab)
   player_page.show_tab(document, "player")
   document:get("title"):set_text(t("pause_menu.title.player"))
-  document:get("player-city"):focus()
+  document:get("player-" .. tab):focus()
 end
 
 function back(document)
   local current = state.current
-  if current == "player" and state.player_tab == "city" and not state.original_menu() then
-    close_city(document)
+  local tab = state.player_tab
+  if current == "player" and (tab == "city" or tab == "perks") and not state.original_menu() then
+    close_view(document, tab)
     return
   end
   if current == "player" and state.player_tools_open then
@@ -340,8 +350,7 @@ end
 function on_show(document, args)
   panel_enter.start(document)
   state.shown_document = document
-  detail.drop(document)
-  chart.go_page(document, 1, chart.index_on(1), true)
+  chart.show(document)
   state.parents = {}
   state.icon_time = 0
   refresh(document)
@@ -377,8 +386,8 @@ function on_tick(document, seconds)
   end
   chart.slide_tick(document, seconds)
   detail.tick(document, seconds)
-  if state.current == "player" and state.player_tab == "chart" and not state.player_tools_open then
-    chart.tick_icons(document, seconds)
+  if state.current == "player" then
+    player_page.tick_icons(document, seconds)
   end
   if state.current ~= "main" or not state.original_menu() then
     return
@@ -401,6 +410,8 @@ function on_setting(document, name)
   elseif name:sub(1, 4) == "hud." then
     if name == "hud.clock.year" or name == "hud.clock.day" then
       pause_clock.draw_date(document)
+    elseif name:sub(1, 9) == "hud.pool." then
+      pause_vitals.draw(document)
     end
   elseif name:sub(1, 7) == "evoreq." then
     -- The game sets evoreq.version last, once the rest of a change is in.
@@ -434,6 +445,7 @@ function on_setting(document, name)
     player_page.refresh_cards(document)
   elseif name:sub(1, 7) == "player." then
     player_page.refresh_profile(document)
+    pause_perks.refresh(document)
   else
     refresh(document)
   end

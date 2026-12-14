@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ruleset: specialties",
+  "description": "rules/<id>/specialties.yaml: specialties a ruleset adds after the base game's seven (0 fire to 6 filth), each with its name, icon, technique row and affinity factors; optional, the base game's alone without it (packages/engine/ruleset: Specialties.hpp; apps/docs/architecture/rulesets.md).",
+  "type": "object",
+  "required": [
+    "added"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "move": {
+      "description": "A move's id in data/moves.",
+      "type": "string",
+      "pattern": "^([a-z0-9_]{1,64}:)?[a-z0-9_]+$",
+      "entryReference": "data/moves"
+    },
+    "factors": {
+      "description": "Affinity factors in tenths (10 is ×1).",
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    }
+  },
+  "properties": {
+    "added": {
+      "description": "The added specialties in order: the first is special 7.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "techniques",
+          "attack",
+          "defense"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Its id, unique in the list.",
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "name": {
+            "description": "A text key of the packs' localization: its name.",
+            "type": "string",
+            "minLength": 1
+          },
+          "icon": {
+            "description": "An image of the packs, drawn where the base game draws a specialty's icon (the technique grid, the battle's command strip).",
+            "type": "string"
+          },
+          "spark": {
+            "description": "The base specialty (0 to 6) whose hit spark colour its techniques show; none when left out.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "techniques": {
+            "description": "Its technique row by move id: the grid's row and the block an evolution teaches from.",
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/move"
+            }
+          },
+          "attack": {
+            "description": "Its techniques' factor against each specialty: the base seven, then every added one.",
+            "$ref": "#/$defs/factors"
+          },
+          "defense": {
+            "description": "Each base specialty's techniques' factor against it.",
+            "$ref": "#/$defs/factors",
+            "minItems": 7,
+            "maxItems": 7
+          }
+        }
+      }
+    },
+    "chart": {
+      "description": "The whole chart, every specialty × every specialty, instead of the rows the entries give.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/factors"
+      }
+    }
+  }
+}

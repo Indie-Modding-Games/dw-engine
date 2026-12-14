@@ -37,8 +37,10 @@ compañero.
 - **`species.yaml`.** `format: 1`, `id`, `level` (0 a 6: 0 es un huevo, 1 un bebé, 3 un rookie, 6 un mega; ver
   [niveles](#niveles)) y opcionalmente `type`, `size`, `stats`, `care`, `moves` (como mucho 16), `requires` (otras
   especies que necesita), `chibi: false` (deja su modelo fuera del estilo chibi, ver
-  [la guía](new-species.md#2-los-datos-speciesyaml)), `sounds` (ver [sonidos](#sonidos)) y, en un huevo, `shell`.
-- **`text/<idioma>.yaml`.** `name` y `description`. Un idioma sin archivo muestra el texto en inglés.
+  [la guía](new-species.md#2-los-datos-speciesyaml)), `sounds` (ver [sonidos](#sonidos)), `specialties` y
+  `finisher` (ver [especialidades y remate](#especialidades-y-remate)) y, en un huevo, `shell`.
+- **`text/<idioma>.yaml`.** `name`, `description` y `finisher` (el nombre de su remate). Un idioma sin archivo
+  muestra el texto en inglés.
 - **`evolution.yaml`.** Listas `from:` y `to:` de `{species, requires, priority}`. `requires` admite `stats`,
   `care_mistakes: {max}`, `weight`, `discipline`, `happiness`, `battles: {min | max}` y `techniques`. Cuando dos
   especies declaran la misma arista de forma distinta, gana la que carga después y el informe de carga lo dice.
@@ -223,11 +225,36 @@ desconocida en `sounds`, o un `like` que no es un id sin autor, es un error de `
 El motor convierte los archivos en un banco de sonidos, `digimon/<autor>/<nombre>/bank_meta`, que suena por los mismos
 slots que los bancos del original ([audio](../architecture/audio.md#64-los-efectos-en-detalle)).
 
+## Especialidades y remate
+
+`specialties:` lista de una a tres especialidades (0 fuego, 1 combate, 2 aire, 3 tierra, 4 hielo, 5 máquina, 6
+suciedad, o una que añada un ruleset de la 7 en adelante); la primera es de la que aprende técnicas al evolucionar. Sin
+ella la especie tiene fuego (0), como antes.
+
+`finisher:` le da a la especie su propio remate. Su paquete añade el movimiento `<autor>:<nombre>_finisher` tras los
+`moves` de la especie (cuenta para los 16) y lo nombra con `finisher:` en `text/<idioma>.yaml` (el del inglés, si no
+el nombre de la especie, en un idioma que no lo pone):
+
+```yaml
+finisher:
+  power: 240               # o uno por nivel, { 4: 240, 5: 360 }, para que una línea comparta el bloque
+  effect: blaze_blast      # el movimiento cuyo efecto reproduce; el suyo, effect/<id>/, si no se pone
+  special: 3               # su especialidad; la primera de la especie si no se pone
+  area: false              # true golpea a todos los enemigos a su alcance
+  dodgeable: false         # true tira su acierto como el de una técnica; si no, un remate acierta siempre
+```
+
+`accuracy`, `status`, `status_chance`, `distance`, `iframes` y `mp_cost` también son opcionales y valen lo más común
+en los remates base (100, 0, 0, 360000, 1, 40). El remate va a la casilla de remate cuando el compañero evoluciona a la
+especie, como un remate base ([combate](../modules/game/battle.md#remates-de-paquete)). Un huevo no tiene.
+
 ## Instalar
 
 La pestaña **Especies** del launcher instala un zip (con la carpeta en su raíz, o la carpeta misma), activa y
 desactiva especies, las ordena y las quita. Las guarda en `<data>/species/<id>/` con un `load_order.yaml`, y arranca
 el juego con `--species <data>/species`. El juego también se puede arrancar a mano con `--species <carpeta>`.
+`dwx validate` lee igual las carpetas `species/<id>/` que trae un paquete y dice por qué el juego dejaría fuera cada
+una ([dwx validate](../architecture/assets-pipeline.md#dwx-validate)).
 
 ## Cuando falta algo
 

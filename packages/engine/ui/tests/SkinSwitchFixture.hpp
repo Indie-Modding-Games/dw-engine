@@ -41,17 +41,27 @@ inline constexpr std::array<std::string_view, 6> Screens{"hud",    "pause_menu",
                                                          "battle", "partner_menu", "save_slots"};
 
 // The other screens that take the pause menu's panel and entries in both looks (skin.yaml).
-inline constexpr std::array<std::string_view, 17> PanelScreens{
-    "destination_choice", "dialog",    "new_game_rules", "sleep_menu",
-    "gym_stats",          "shop_menu", "naming_box",     "fishing_bait",
-    "fishing_notice",     "gym_slots", "egg_box",        "new_game_mode",
-    "dev_menu",           "versus",    "skin_picker",    "new_game_randomizer",
-    "story_textbox"};
+inline constexpr std::array<std::string_view, 19> PanelScreens{
+    "destination_choice", "dialog",      "new_game_rules", "sleep_menu",
+    "gym_stats",          "shop_menu",   "naming_box",     "fishing_bait",
+    "fishing_notice",     "gym_slots",   "egg_box",        "new_game_mode",
+    "dev_menu",           "versus",      "skin_picker",    "new_game_randomizer",
+    "story_textbox",      "collections", "tamer_look"};
 
 // The screens with a look of their own in every skin, loaded with the rest to check they load
 // cleanly.
 inline constexpr std::array<std::string_view, 6> OwnLookScreens{
     "online_hub", "online_profile", "online_status", "online_rooms", "online_room", "coop_hud"};
+
+// The screens whose modern sheets the other skins keep off with skin-original (skin.yaml
+// document_classes).
+inline constexpr std::array<std::string_view, 21> ScopedScreens{
+    "award_notice",   "field_item_notice",  "lives_box",        "curling_hud",
+    "bug_report",     "fishing_hud",        "money_box",        "pause_box",
+    "save_indicator", "tournament_bracket", "tournament_match", "tournament_schedule",
+    "world_map",      "care_achievements",  "discard_menu",     "card_shop",
+    "item_keeper",    "merit_shop",         "bird_transport",   "jukebox",
+    "trade_menu"};
 
 // The game pack and the test skin's mod pack from the source tree, a stand-in for the base pack, a
 // pack for the tests' own files and an empty mod pack, all in memory. Base, game and tests are the
@@ -144,12 +154,13 @@ inline void loadScreens(Ui& ui) {
   loadDocumentsOf(ui, Screens);
 }
 
-// The game's screens, the ones sharing the pause menu's panel and the ones with a look of their
-// own.
+// The game's screens: the ones sharing the pause menu's panel, the ones with a look of their
+// own and the ones the modern sheets scope.
 inline void loadEveryScreen(Ui& ui) {
   loadDocumentsOf(ui, Screens);
   loadDocumentsOf(ui, PanelScreens);
   loadDocumentsOf(ui, OwnLookScreens);
+  loadDocumentsOf(ui, ScopedScreens);
 }
 
 // Clicks an element with the mouse; whether the UI took the press and the release.

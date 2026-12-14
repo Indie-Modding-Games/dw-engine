@@ -44,7 +44,7 @@ public:
     if (them.speedReserve <= 0 || isAttacking(*view.state, defender)) {
       return Certain;
     }
-    if (move.finisher) {
+    if (move.finisher && !move.added.dodgeable) {
       return {.percent = Hundred, .breaksBlock = them.blocking};
     }
     if (them.blocking) {
@@ -58,7 +58,10 @@ public:
     if (them.pose == Pose::Standing) {
       evasion = evasion * rules.hit.standingEvasionPercent / Hundred;
     }
-    return {.percent = std::clamp(move.accuracy - evasion, 0, Hundred), .breaksBlock = false};
+    // A trait's enemy_accuracy_points (ruleset Traits.hpp) on the defender; Counter keeps its own.
+    const std::int32_t traitPoints = move.counter ? 0 : them.combatant.traits.enemyAccuracyPoints;
+    return {.percent = std::clamp(move.accuracy - evasion + traitPoints, 0, Hundred),
+            .breaksBlock = false};
   }
 
   // battle_main.c: BTL_calculateDamage.
@@ -68,11 +71,8 @@ public:
     const Fighter& me = view.state->fighters.at(attacker);
     const Fighter& them = view.state->fighters.at(defender);
     const BattleMove& move = view.moves->at(ref);
-    std::int32_t affinity = 0;
-    for (const std::optional<std::int32_t>& special : them.combatant.specials) {
-      affinity += special ? affinityOf(view.rules->affinity, move.special, *special)
-                          : view.rules->affinity.emptySlot;
-    }
+    const std::int32_t affinity =
+        affinitySum(view.rules->affinity, move.special, them.combatant.specials);
     const std::int32_t offense = me.stats.offense;
     std::int32_t defense = them.stats.defense;
     if (move.counter) {
@@ -98,10 +98,9 @@ public:
     } else {
       const std::int32_t variance = roll(view, rules.varianceMin, rules.varianceMax);
       const auto ordinary = [&](std::int32_t against) {
-        const std::int32_t difference =
-            std::clamp(offense - against, -rules.differenceCap, rules.differenceCap);
-        return affinity * (move.power + (difference * move.power / rules.powerScale)) /
-               rules.affinityDivisor * variance / Hundred;
+        return static_cast<std::int32_t>(affinity *
+                                         ordinaryPower(*view.rules, move.power, offense, against) /
+                                         rules.affinityDivisor * variance / Hundred);
       };
       damage = ordinary(defense);
       const std::int32_t floor =

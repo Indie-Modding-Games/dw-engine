@@ -1,12 +1,9 @@
 -- The UI API's battle (apps/docs/modding/ui-api.md, namespace battle): what a battle shows, as the
--- game publishes it (packages/screens: battle_view.hpp, battle_intro.hpp, command_menu.hpp,
--- damage_numbers.hpp, enemy_hp_bars.hpp, death_countdown.hpp, command_shout.hpp; apps/game:
--- tournament_match_screen.cpp), and the commands that ask the game to act in it. Every rule is the
--- game's: which commands exist and are available, what they cost, when the finisher is ready, how
--- the opening and the numbers move. A command only asks; the game answers with an event.
---
--- Every function returns a fresh table; changing it changes nothing in the game. Positions are the
--- original's pixels (3dp each) unless they say percent of the window.
+-- game publishes it (packages/screens: BattleView, BattleIntro, ScreensCommandMenu, DamageNumbers,
+-- ScreensEnemyHpBars, ScreensDeathCountdown, CommandShout; apps/game: tournament_match_screen), and
+-- the commands that ask the game to act in it. Every rule is the game's: which commands exist and
+-- are available, what they cost, when the finisher is ready, how the opening and the numbers move.
+-- Commands only ask; the game answers with events. Tables are fresh copies; pixels are 3dp each.
 
 battle = {}
 
@@ -138,6 +135,7 @@ function battle.commands()
       problem_key = value(entry("battle.menu", index, "problem"), ""),
       area = value(entry("battle.menu", index, "area"), ""),
       friendly_fire = value(entry("battle.menu", index, "friendly_fire"), false),
+      icon_image = value(entry("battle.menu", index, "icon_image"), ""),
     }
   end
   return list
@@ -265,10 +263,12 @@ local number_kinds = { [11] = "gain", [12] = "poison" }
 function battle.numbers()
   local fields = { "x", "y", "dx", "dy", "value", "kind", "icon" }
   local list = records(numbers("battle.damage.numbers"), fields)
-  for _, number in ipairs(list) do
+  local advantages = value("damage_arrows", true) and numbers("battle.damage.advantages") or {}
+  for index, number in ipairs(list) do
     number.value = math.floor(number.value)
     number.kind = number_kinds[number.kind] or "damage"
     number.icon = number_icons[math.floor(number.icon)]
+    number.advantage = math.floor(advantages[index] or 0)
   end
   return list
 end

@@ -23,7 +23,10 @@
 local PageSize = 6
 local chosen = nil
 
-local Visible = 8
+local ListedRows = 8
+-- The classic look's boxes (skin.yaml layout: save_slots: list: boxes): five slots at a time, each
+-- in a box of its own with its save's summary inside, under a heading with the focused row's name.
+local BoxedRows = 5
 local top = 0
 local rows = {}
 local chosen_item = nil
@@ -39,50 +42,18 @@ end
 
 local entries = paged_list.new(PageSize, count)
 
-local function field(entry, name)
-  return ui.setting("save.slot." .. entry .. "." .. name) or ""
-end
-
--- A name the packs know by its key, else its ID.
-local function named(entry, name)
-  local key = field(entry, name .. "_key")
-  return key ~= "" and t(key) or field(entry, name)
-end
-
--- The save's game mode by its name; one no installed pack has is an unknown variant, not its id.
--- A randomized run adds its run code.
-local function mode_name(entry)
-  local name = named(entry, "mode")
-  if field(entry, "mode_key") == "" and field(entry, "mode") ~= "" then
-    name = t("modes.unknown_name")
-  end
-  local code = field(entry, "randomizer")
-  if code ~= "" then
-    local run = t("new_game_randomizer.slot", { code = code })
-    name = name ~= "" and (name .. " · " .. run) or run
-  end
-  return name
-end
-
--- The partner's own name and its species (main_menu.c: drawMainMenuStrings), or the species.
-local function partner_of(entry)
-  local species = named(entry, "species")
-  local nickname = field(entry, "nickname")
-  if nickname == "" or nickname == species then
-    return species
-  end
-  return nickname .. " (" .. species .. ")"
-end
-
-local function played(entry)
-  local seconds = math.floor(tonumber(field(entry, "play_seconds")) or 0)
-  return string.format("%d:%02d", seconds // 3600, (seconds // 60) % 60)
-end
-
 -- The skin's layout of the slot list (skin.yaml layout: save_slots: menu): "original" lays it out
 -- as the original game's.
 local function original()
   return ui.layout("menu") == "original"
+end
+
+local function boxed()
+  return original() and ui.layout("list") == "boxes"
+end
+
+local function visible()
+  return boxed() and BoxedRows or ListedRows
 end
 
 -- The list, its summary and its marks over the title's picture with the «widescreen pictures»
@@ -96,6 +67,18 @@ local PictureBoxes = {
   },
 }
 
+local BoxedPictureBoxes = {
+  {
+    { id = "panel", x = 36, top = 24 },
+    { id = "more-up", x = 23, top = 78 },
+    { id = "more-down", x = 23, top = 510 },
+  },
+}
+
+local function picture_boxes()
+  return boxed() and BoxedPictureBoxes or PictureBoxes
+end
+
 local function mode()
   return ui.setting("save.slots.mode") or "continue"
 end
@@ -108,8 +91,8 @@ local function build_rows()
     local found = nil
     for entry = 0, count() - 1 do
       if
-        field(entry, "kind") == "slot"
-        and math.floor(tonumber(field(entry, "number")) or 0) == number
+        slot_texts.field(entry, "kind") == "slot"
+        and math.floor(tonumber(slot_texts.field(entry, "number")) or 0) == number
       then
         found = entry
       end
@@ -118,8 +101,8 @@ local function build_rows()
   end
   if mode() ~= "new" then
     for entry = 0, count() - 1 do
-      if field(entry, "kind") == "autosave" then
-        local number = math.floor(tonumber(field(entry, "number")) or 0)
+      if slot_texts.field(entry, "kind") == "autosave" then
+        local number = math.floor(tonumber(slot_texts.field(entry, "number")) or 0)
         table.insert(rows, { kind = "autosave", number = number, entry = entry })
       end
     end
@@ -137,7 +120,8 @@ end
 
 -- A row with nothing to choose: no entry, or a newer game's save that cannot be continued.
 local function dimmed(row)
-  return row.entry == nil or (mode() == "continue" and field(row.entry, "state") == "newer")
+  return row.entry == nil
+    or (mode() == "continue" and slot_texts.field(row.entry, "state") == "newer")
 end
 
 local function row_label(row)
@@ -156,54 +140,63 @@ local function items()
   return #rows + (mode() == "new" and 1 or 0)
 end
 
-local function label_of(entry)
-  local number = math.floor(tonumber(field(entry, "number")) or 0)
-  local kind = field(entry, "kind") == "autosave" and "save.slots.autosave" or "save.slots.slot"
-  local parts = { t(kind, { number = number }) }
-  local state = field(entry, "state")
-  if state == "saved" then
-    for _, part in ipairs({
-      partner_of(entry),
-      named(entry, "map"),
-      played(entry),
-      field(entry, "updated"),
-      mode_name(entry),
-    }) do
-      if part ~= "" then
-        table.insert(parts, part)
-      end
-    end
-  else
-    table.insert(parts, t("save.slots." .. state))
+-- What a row holds, in two lines.
+local function row_lines(row)
+  if row ~= nil and row.entry ~= nil then
+    return slot_texts.entry_lines(row, boxed())
+  elseif row ~= nil then
+    return { t(mode() == "new" and "save.slots.original.in_use" or "save.slots.empty"), "" }
   end
-  return table.concat(parts, " · ")
+  return { "", "" }
+end
+
+-- A slot's box in the classic look: its number, and an old autosave named in full.
+local function box_label(row)
+  if row.kind == "autosave" then
+    return t("save.slots.autosave", { number = row.number })
+  end
+  return tostring(row.number)
+end
+
+local function draw_box_summary(document, slot, row)
+  local info = document:get("slot-info-" .. slot)
+  local shown = boxed() and row ~= nil
+  info:set_class("shown", shown)
+  local lines = shown and row_lines(row) or { "", "" }
+  for line = 1, 2 do
+    local element = document:get("slot-info-" .. slot .. "-line-" .. line)
+    element:set_text(lines[line])
+    fit_text.fit(element)
+  end
 end
 
 local function refresh_original(document)
   build_rows()
-  top = math.max(0, math.min(top, #rows - Visible))
+  local shown = visible()
+  top = math.max(0, math.min(top, #rows - shown))
   for _, id in ipairs({ "title", "full", "page", "previous", "next", "back" }) do
-    document:get(id):set_class("hidden", true)
+    document:get(id):set_class("hidden", id ~= "title" or not boxed())
   end
   document:get("no-save"):set_class("hidden", mode() ~= "new")
   document:get("no-save"):set_text(t("save.slots.original.no_save"))
-  for slot = 1, Visible do
-    local row = rows[top + slot]
+  for slot = 1, ListedRows do
+    local row = slot <= shown and rows[top + slot] or nil
     local button = document:get("slot-" .. slot)
     button:set_class("hidden", row == nil)
     if row ~= nil then
-      button:set_text(row_label(row))
+      button:set_text(boxed() and box_label(row) or row_label(row))
       button:set_class("dimmed", dimmed(row))
     end
+    draw_box_summary(document, slot, row)
   end
   document:get("more-up"):set_class("hidden", top == 0)
-  document:get("more-down"):set_class("hidden", top + Visible >= #rows)
+  document:get("more-down"):set_class("hidden", top + shown >= #rows)
   detail_key = nil
 end
 
 -- The item focused, from 1: a row (top + its button) or play without saving after the rows.
 local function current_item(document)
-  for slot = 1, Visible do
+  for slot = 1, visible() do
     if document:get("slot-" .. slot):has_focus() then
       return top + slot
     end
@@ -222,8 +215,8 @@ local function focus_item(document, item)
   end
   if item <= top then
     top = item - 1
-  elseif item > top + Visible then
-    top = item - Visible
+  elseif item > top + visible() then
+    top = item - visible()
   end
   refresh_original(document)
   document:get("slot-" .. (item - top)):focus()
@@ -246,33 +239,6 @@ local function first_item()
   return 1
 end
 
--- The detail lines of a row with a save: its partner, mode and place, or what the slot is.
-local function entry_lines(row)
-  local state = field(row.entry, "state")
-  if state == "empty" then
-    return { t("save.slots.empty"), "" }
-  elseif state ~= "saved" then
-    return { t("save.slots." .. state), "" }
-  end
-  local parts = {}
-  local place = { named(row.entry, "map"), played(row.entry), field(row.entry, "updated") }
-  for _, part in ipairs(place) do
-    if part ~= "" then
-      table.insert(parts, part)
-    end
-  end
-  local lines = { partner_of(row.entry), table.concat(parts, "  ") }
-  local variant = mode_name(row.entry)
-  if variant ~= "" then
-    lines[1] = lines[1] .. "  -  " .. variant
-  end
-  -- An old autosave's short row label ("CONTINUE OLD 1") is named in full here.
-  if row.kind == "autosave" then
-    lines[1] = t("save.slots.autosave", { number = row.number }) .. "  " .. lines[1]
-  end
-  return lines
-end
-
 -- The box below the rows: what the focused row holds.
 local function refresh_detail(document)
   local item = current_item(document)
@@ -282,13 +248,14 @@ local function refresh_detail(document)
   end
   detail_key = key
   local row = item ~= nil and rows[item] or nil
-  local lines = { "", "" }
-  if row ~= nil and row.entry ~= nil then
-    lines = entry_lines(row)
-  elseif row ~= nil then
-    lines[1] = t(mode() == "new" and "save.slots.original.in_use" or "save.slots.empty")
+  local lines = row_lines(row)
+  if boxed() then
+    document:get("title"):set_text(row ~= nil and row_label(row) or "")
+    for slot = 1, BoxedRows do
+      document:get("slot-info-" .. slot):set_class("focused", item == top + slot)
+    end
   end
-  document:get("detail"):set_class("hidden", row == nil)
+  document:get("detail"):set_class("hidden", row == nil or boxed())
   document:get("detail-line-1-text"):set_text(lines[1])
   fit_text.fit(document:get("detail-line-1"), { document:get("detail-line-1-text") })
   document:get("detail-line-2-text"):set_text(lines[2])
@@ -312,7 +279,7 @@ local function refresh(document)
   document:get("full"):set_class("hidden", not (new_game() and count() == 0))
   document:get("no-save"):set_class("hidden", not new_game())
   entries:draw_rows(document, "slot", function(button, entry)
-    button:set_text(label_of(entry))
+    button:set_text(slot_texts.label_of(entry))
   end)
   entries:draw_turns(document)
 end
@@ -390,12 +357,13 @@ end
 -- of the box.
 function scroll_rows(document, step)
   local slot = (current_item(document) or (top + 1)) - top
-  top = math.max(0, math.min(top + step * Visible, #rows - Visible))
-  focus_item(document, math.min(#rows, top + math.max(1, math.min(slot, Visible))))
+  local shown = visible()
+  top = math.max(0, math.min(top + step * shown, #rows - shown))
+  focus_item(document, math.min(#rows, top + math.max(1, math.min(slot, shown))))
 end
 
 function on_tick(document, _seconds)
-  title_picture.apply(document, PictureBoxes)
+  title_picture.apply(document, picture_boxes())
   if original() then
     refresh_detail(document)
   end
@@ -408,14 +376,14 @@ function on_show(document, args)
   if args ~= nil and args.fresh then
     start_over()
   end
-  title_picture.apply(document, PictureBoxes)
+  title_picture.apply(document, picture_boxes())
   refresh(document)
   refresh_prompts(document)
   focus_chosen(document)
 end
 
 function on_setting(document, _name)
-  title_picture.apply(document, PictureBoxes)
+  title_picture.apply(document, picture_boxes())
   refresh(document)
 end
 
@@ -437,7 +405,7 @@ function on_action(document, action)
   end
   if original() then
     local item = current_item(document)
-    local step = ({ up = -1, down = 1, left = -Visible, right = Visible })[action]
+    local step = ({ up = -1, down = 1, left = -visible(), right = visible() })[action]
     if step == nil or item == nil then
       return false
     end

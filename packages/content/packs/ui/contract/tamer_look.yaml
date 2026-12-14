@@ -1,0 +1,27 @@
+# The tamer's look page (apps/game: tamer_look/TamerLookController.cpp).
+screen: tamer_look
+entries:
+  - kind: Setting
+    name: "tamer_look.part.<slot>"
+    value: Text
+    summary: "The text key of the part the slot wears; empty for the base tamer's."
+  - kind: Setting
+    name: "tamer_look.choices.<slot>"
+    value: Number
+    summary: "How many looks the slot offers, the base tamer's included."
+  - kind: Command
+    name: "tamer_look_open"
+    value: None
+    summary: "Opens the look page for the tamer in play."
+  - kind: Command
+    name: "tamer_look_next"
+    value: Text
+    summary: "Wears the slot's next part (the slot's id); after the last, the base tamer's."
+  - kind: Command
+    name: "tamer_look_previous"
+    value: Text
+    summary: "Wears the slot's previous part (the slot's id)."
+  - kind: Command
+    name: "tamer_look_done"
+    value: None
+    summary: "Keeps the look and closes the page."

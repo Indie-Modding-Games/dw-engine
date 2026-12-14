@@ -54,7 +54,7 @@ void BattleEffects::frame(const game::battle::BattleEvents& events,
     switch (event.kind) {
     case EventKind::AttackStarted:
       if (event.move) {
-        startAttack(event.fighter, event.other, moves.at(*event.move).id);
+        startAttack(event.fighter, event.other, moves.at(*event.move).added.effect);
       }
       break;
     case EventKind::AttackLanded:

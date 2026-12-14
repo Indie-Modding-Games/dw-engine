@@ -105,7 +105,7 @@
 	border-radius: 0;
 	background-color: #0a2035;
 	color: #d8f1ff;
-	font-size: 20dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	line-height: 45dp;
 	text-align: left;
 }
@@ -127,8 +127,8 @@
 	border-left: 3dp #397ca4;
 	background-color: #0a2035;
 	color: #a8c7d9;
-	font-size: 16dp;
-	line-height: 24dp;
+	font-family: "Pixel Small"; font-size: 26dp;
+	line-height: 27dp;
 }
 
 #panel #rules-start, #panel #back {
@@ -141,7 +141,7 @@
 	border-radius: 0;
 	background-color: #102a40;
 	color: #d8f1ff;
-	font-size: 18dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	line-height: 45dp;
 	text-align: center;
 }
@@ -165,7 +165,7 @@
 	padding-top: 9dp;
 	border-top: 1dp #397ca4;
 	color: #a8c7d9;
-	font-size: 14dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	text-align: right;
 }
 

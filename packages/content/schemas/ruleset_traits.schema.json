@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ruleset: traits",
+  "description": "rules/<id>/traits.yaml: species traits, passive effects on care and battle that a species patch gives a species (trait: <id>); only the partner has them, from the forms of its current life; optional, no traits without it (packages/engine/ruleset: Traits.hpp; apps/docs/architecture/rulesets.md).",
+  "type": "object",
+  "required": [
+    "traits"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "traits": {
+      "description": "The traits. Their names and descriptions are the text keys trait_names.<id> and trait_descs.<id>.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "effects"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Its id, unique in the list.",
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "until_level": {
+            "description": "In force only while the partner's current level is at most this (1 baby, 2 in-training, 3 rookie, 4 champion, 5 ultimate, 6 mega).",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          },
+          "effects": {
+            "description": "What it changes; every key optional, percentages are signed changes and rises add up. low_hp_damage_percent and low_hp_below_percent go together.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "food_fill_percent": {
+                "description": "Change of how much food fills the stomach.",
+                "type": "integer",
+                "minimum": -100,
+                "maximum": 1000
+              },
+              "training_tiredness_percent": {
+                "description": "Change of the tiredness a training session adds, rounded to the nearest.",
+                "type": "integer",
+                "minimum": -100,
+                "maximum": 1000
+              },
+              "sickness_chance_percent": {
+                "description": "Change of the chance of falling sick (the hourly roll and spoiled food).",
+                "type": "integer",
+                "minimum": -100,
+                "maximum": 1000
+              },
+              "injury_chance_percent": {
+                "description": "Change of the chance of an injury after a battle.",
+                "type": "integer",
+                "minimum": -100,
+                "maximum": 1000
+              },
+              "sleep_later_hours": {
+                "description": "Goes to sleep this many hours later; wakes at the same hour.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 12
+              },
+              "learn_roll_bonus": {
+                "description": "Points added to the battle technique-learning roll, on moves whose chance is above 0.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "toilet_interval_percent": {
+                "description": "Change of the time between two needs of the toilet (+30 comes 30 % slower).",
+                "type": "integer",
+                "minimum": -100,
+                "maximum": 1000
+              },
+              "happiness_loss_percent": {
+                "description": "Change of the happiness that care events take away (-50 takes half).",
+                "type": "integer",
+                "minimum": -100,
+                "maximum": 1000
+              },
+              "low_hp_damage_percent": {
+                "description": "Damage rise while HP is below low_hp_below_percent of its max; give both.",
+                "type": "integer",
+                "minimum": -100,
+                "maximum": 1000
+              },
+              "low_hp_below_percent": {
+                "description": "The share of max HP under which low_hp_damage_percent counts.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "first_hit_damage_percent": {
+                "description": "Damage rise until its first technique of the battle hits; every target of that hit gets it. Counter and finishers neither get nor spend it.",
+                "type": "integer",
+                "minimum": -100,
+                "maximum": 1000
+              },
+              "critical_chance_percent": {
+                "description": "Its critical chance, replacing the fighter's, where criticals exist.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "versus_damage_percent": {
+                "description": "Damage rise in versus battles.",
+                "type": "integer",
+                "minimum": -100,
+                "maximum": 1000
+              },
+              "status_chance_percent": {
+                "description": "Change of the stun, confusion and flatten chances of its techniques (poison stays).",
+                "type": "integer",
+                "minimum": -100,
+                "maximum": 1000
+              },
+              "melee_damage_percent": {
+                "description": "Damage rise of its melee techniques.",
+                "type": "integer",
+                "minimum": -100,
+                "maximum": 1000
+              },
+              "ranged_damage_percent": {
+                "description": "Damage rise of its ranged techniques.",
+                "type": "integer",
+                "minimum": -100,
+                "maximum": 1000
+              },
+              "area_damage_percent": {
+                "description": "Damage rise of its area techniques.",
+                "type": "integer",
+                "minimum": -100,
+                "maximum": 1000
+              },
+              "damage_taken_percent": {
+                "description": "Change of the damage it takes, after the damage floor.",
+                "type": "integer",
+                "minimum": -100,
+                "maximum": 1000
+              },
+              "status_duration_percent": {
+                "description": "Change of how long stun and flatten last on it.",
+                "type": "integer",
+                "minimum": -100,
+                "maximum": 1000
+              },
+              "status_immunity": {
+                "description": "Statuses it never gets.",
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "poison",
+                    "confusion",
+                    "stun",
+                    "flatten"
+                  ]
+                }
+              },
+              "mp_cost_percent": {
+                "description": "Change of its techniques' MP cost, rounded, never below 1.",
+                "type": "integer",
+                "minimum": -100,
+                "maximum": 1000
+              },
+              "enemy_accuracy_points": {
+                "description": "Points added to the enemies' hit chance against it (negative: they miss more).",
+                "type": "integer",
+                "minimum": -100,
+                "maximum": 100
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

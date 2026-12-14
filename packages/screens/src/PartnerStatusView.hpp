@@ -106,13 +106,20 @@ struct TechniqueChoiceView {
   std::int32_t special = -1;
 };
 
+// The species' table facts the page shows: its specials, its type and its level (DigimonRow::level,
+// 1 Fresh to 6 Mega, the stage the page names).
+struct SpeciesTraitsView {
+  std::array<std::optional<std::int32_t>, 3> specials{};
+  std::int32_t type = 0;
+  std::int32_t level = 0;
+};
+
 struct PartnerStatusView {
   // The species' name key and the partner's own name (game_menu.c: drawDigimonStatsStrings draws
   // both).
   std::string nameKey;
   std::string nickname;
-  std::array<std::optional<std::int32_t>, 3> specials{};
-  std::int32_t type = 0;
+  SpeciesTraitsView traits{};
   std::int32_t activePattern = -1;
   std::int32_t ageDays = 0;
   std::int32_t weight = 0;

@@ -15,6 +15,10 @@ struct FrameState {
   bool optionsDirect = false;
   // Whether the player asked for a bug report this frame (report_bug).
   bool reportAsked = false;
+  // Whether the window lost its focus this frame (auto pause opens Start's pause).
+  bool focusLost = false;
+  // Whether the player asked for a screenshot this frame (screenshot).
+  bool screenshotAsked = false;
   double frameSeconds = 0.0;
   int ticks = 0;
   double gameSeconds = 0.0;

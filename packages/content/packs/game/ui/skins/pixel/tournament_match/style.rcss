@@ -60,7 +60,7 @@ body #name {
 	border-color: transparent;
 	background-color: transparent;
 	decorator: image(nb-brk-tl scale-none left top) border-box, image(nb-brk-br scale-none right bottom) border-box,
-		ninepatch(nb-half-outer, nb-half-inner, 1) border-box;
+		ninepatch(nb-box-outer, nb-box-inner, 1) border-box;
 }
 
 .fighter {
@@ -72,3 +72,4 @@ body #name {
 	color: #efc63c;
 	line-height: 72dp;
 }
+.column { background-color: #050c1ab8; }

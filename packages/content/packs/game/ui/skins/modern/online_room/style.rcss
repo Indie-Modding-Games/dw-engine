@@ -69,9 +69,10 @@
 
 #scrim:not(.skin-original) .info-label { width: 118dp; color: #9aa8ba; overflow: hidden; }
 
+/* A value stops 12dp short of the card's edge; a long one is squeezed to fit (common/fit_text.lua). */
 #scrim:not(.skin-original) .info-value {
 	left: 122dp;
-	width: 184dp;
+	width: 172dp;
 	font-size: 22dp;
 	font-weight: bold;
 	overflow: hidden;
@@ -290,6 +291,15 @@
 }
 
 #scrim:not(.skin-original) #toast.warning .toast-icon { border-color: #f2a93b; }
+#scrim:not(.skin-original) .toast-mark {
+	display: block;
+	font-size: 14dp;
+	font-weight: bold;
+	line-height: 18dp;
+	text-align: center;
+	color: #e8edf3;
+}
+#scrim:not(.skin-original) #toast.warning .toast-mark { color: #f2a93b; }
 #scrim:not(.skin-original) #toast-text { padding-top: 2dp; font-size: 18dp; line-height: 22dp; color: #e9eef5; }
 
 /* The prompts: a bare line under the room's card; a language with longer words wraps it to a second line. */

@@ -1,6 +1,7 @@
-/* Fishing tension gauge in the digital field palette. */
+/* Fishing tension gauge in the digital field palette, above the care gauges that hold the bottom right corner. */
 
 body #gauge {
+	bottom: 120dp;
 	border: 2dp #72c7ff;
 	border-radius: 0;
 	background-color: #0b1c2df2;

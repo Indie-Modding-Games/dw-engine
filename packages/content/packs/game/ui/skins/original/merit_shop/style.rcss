@@ -3,7 +3,7 @@
 
 body #window, body #talk, body #points-box {
 	border: 3dp transparent;
-	background-color: #2d384080;
+	background-color: #2d3840b8;
 	decorator: original-box(3dp) border-box, image(box-tl scale-none left top) border-box, image(box-tr scale-none right top) border-box,
 		image(box-bl scale-none left bottom) border-box, image(box-br scale-none right bottom) border-box;
 }
@@ -31,4 +31,18 @@ body #speaker.player { color: #d0d0d0; }
    (../../modern/original_lists/style.rcss). */
 .row {
 	font-size: 33dp;
+}
+
+/* The bulk trades' box, as the item trader's. */
+body #amount {
+	border: 3dp transparent;
+	background-color: #293942;
+	font-family: original-look;
+	color: #d0d0d0;
+}
+
+/* With no cards there is no grey bar over nothing: the note in the first row in grey, no scroll bar (O-179). */
+#window.empty #cursor, #window.empty .scrollbar { display: none; }
+#window.empty #empty-note {
+	display: block; position: absolute; left: 0; top: 48dp; width: 100%; line-height: 54dp; text-align: center; color: #b2b2b2;
 }

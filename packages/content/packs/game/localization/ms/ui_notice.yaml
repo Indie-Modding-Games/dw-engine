@@ -1,0 +1,6 @@
+addon_failed: "Antara muka komuniti tidak dapat digunakan: permainan diteruskan tanpanya."
+reason.missing: "Antara muka {name} tidak dipasang."
+reason.unreadable: "Antara muka {name} tidak dapat dibaca."
+reason.broken: "Antara muka {name} ada ralat."
+reason.plugin: "Pemalam {name} ada ralat dan tidak digunakan."
+reason.failing: "Antara muka {name} asyik gagal semasa berjalan; antara muka lalai sudah kembali."

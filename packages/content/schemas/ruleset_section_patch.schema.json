@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ruleset: section patch",
+  "description": "rules/<id>/section_patches/<section>.yaml: the keys a ruleset changes on top of the section its extends chain gives (apps/docs/architecture/rulesets.md, \"Patches\"). Mappings merge key by key and lists of items with a unique id, map or item merge item by item; the merged section is checked against its own schema when the game loads the ruleset.",
+  "type": "object",
+  "minProperties": 1
+}

@@ -20,6 +20,8 @@ struct CityTab {
   std::string levels;
   std::string points;
   std::string recruited;
+  // The residents' species ids ("champ,,my_mod:pebble"), empty where the rules give a number.
+  std::string ids;
   std::int32_t residents = 0;
   std::int32_t total = 0;
 };

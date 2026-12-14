@@ -16,14 +16,17 @@
 	font-size: 22dp;
 }
 
-button {
+#panel button {
 	border: 2dp #808080;
 	border-radius: 0;
 	background-color: #283038;
 	color: #d0d0d0;
 }
 
-button:hover,
-button:focus {
+#panel button:hover,
+#panel button:focus {
 	border-color: #e8d048;
+}
+#phase {
+	color: #b2b2b2;
 }

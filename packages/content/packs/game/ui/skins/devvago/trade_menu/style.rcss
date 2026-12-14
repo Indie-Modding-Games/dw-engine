@@ -10,11 +10,11 @@ body #window, body #talk, body #amount {
 body #amount { background-color: #102a40f5; }
 
 .label, .row, #talk, #amount {
-	font-family: original-look;
+	font-family: "Pixel Body";
 	color: #d5eaf7;
 }
 
-.row, #talk { font-family: original-look-dialogue; }
+.row, #talk { font-family: "Pixel Body"; }
 
 body #rule, body #amount .rule {
 	background-color: #338bb4;

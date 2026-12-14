@@ -110,6 +110,15 @@ Each call from the engine to your script has a budget, so that a broken or loopi
 
 ## API version
 
+> **ADDITION (2026-12-12).** `LuaApiVersion` goes from 1.6.0 to **1.7.0**: the orders of the extended script dialect
+> arrive ([story API](../../modding/story.md#extended-dialect)).
+>
+> **ADDITION (2026-12-11).** `LuaApiVersion` goes from 1.5.0 to **1.6.0**: the story's service orders arrive
+> ([story API](../../modding/story.md#service-orders)).
+>
+> **CONTRACT CHANGE (2026-12-11).** `LuaApiVersion` goes from 1.4.0 to **1.5.0**: `story.warp_to` takes a map's id,
+> `story.map_number` arrives and the maps a pack adds run their story module ([new maps](../../modding/new-maps.md#story)).
+>
 > **CONTRACT CHANGE (2026-11-07).** `LuaApiVersion` goes from 1.3.0 to **1.4.0**: events can carry a versioned
 > table (`HookTable`), the game publishes its events for mods and runs its `scripts/main.lua`
 > ([Lua API](../../modding/lua-api.md)), and `api` is mandatory in the `mods` and `user` layers.

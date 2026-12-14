@@ -18,12 +18,12 @@ inline constexpr std::string_view NoStoryVm = "the story's script VM is not buil
 inline constexpr std::string_view NoSuchVariable = "no story variable has the number {}";
 inline constexpr std::string_view NoSuchTrigger = "no story trigger has the number {}";
 inline constexpr std::string_view NoSuchItem = "no item has the number {}";
+inline constexpr std::string_view NoSuchItemId = "no item has the id {}";
 inline constexpr std::string_view NoSuchStat = "no stat has the number {} (0 to {})";
 inline constexpr std::string_view NoSuchMove = "no move has the number {}";
 inline constexpr std::string_view NoSuchSpecies = "no species has the number {}";
 inline constexpr std::string_view NoBag = "the story orders have no bag";
 inline constexpr std::string_view NoMoves = "the story orders have no moves";
 inline constexpr std::string_view SlotCountRefused = "set_inventory_size {}: {}";
-inline constexpr std::string_view PartnerUnnumbered = "the partner '{}' has no number";
 
 } // namespace dwe::session::story_game_messages

@@ -5,6 +5,7 @@
 #include <GameSession.hpp>
 #include <Partner.hpp>
 #include <SaveSections.hpp>
+#include <SectionRules.hpp>
 #include <SessionMessages.hpp>
 #include <SpeciesExtra.hpp>
 
@@ -28,6 +29,19 @@ game::evolution::CheckSpan checkSpanOf(const ruleset::GameClock& clock,
   return {.frames = advance.frames,
           .frameInHour = clock.frameOfDay() % perHour,
           .framesPerHour = perHour};
+}
+
+// An earned evolution (EarnedEvolutions) the trigger rolled: into its form as a script's would.
+void evolveEarned(GameSession& session, EvolutionParts& parts, EarnedTrigger trigger) {
+  const std::optional<std::string> target =
+      parts.earned.target(trigger, session.partner().state().species,
+                          session.partner().state().stats.base, session.random());
+  if (!target) {
+    return;
+  }
+  if (const core::Result<bool> evolved = parts.actions.evolveByScript(session, *target); !evolved) {
+    core::logWarning("[evolution] earned evolution into {}: {}", *target, evolved.error().message);
+  }
 }
 
 bool virusBarFullPending(const GameSession& session) {
@@ -70,11 +84,15 @@ ruleset::SectionChecks EvolutionAdapter::sectionChecks() const {
   return {{std::string{game::evolution::EvolutionSection}, game::evolution::checkEvolutionSection},
           {std::string{ruleset::SpeciesExtraSection}, ruleset::checkSpeciesExtraSection},
           {std::string{ruleset::MegaStepSection}, ruleset::checkSpeciesExtraSection},
-          {std::string{ruleset::AllSpeciesSection}, game::evolution::checkAllSpeciesSection}};
+          {std::string{ruleset::AllSpeciesSection}, game::evolution::checkAllSpeciesSection},
+          {std::string{EarnedEvolutionsSection}, checkWith(readEarnedEvolutions)}};
 }
 
 core::Result<void> EvolutionAdapter::readRules(const ruleset::Ruleset& rules) {
-  return parts().catalog.read(rules);
+  if (auto read = parts().catalog.read(rules); !read) {
+    return read;
+  }
+  return parts().earned.read(rules);
 }
 
 core::Result<void> EvolutionAdapter::addSaveSections(game::save::SaveSections& sections) {
@@ -161,6 +179,9 @@ void EvolutionAdapter::routePartnerEvent(GameSession& session,
     break;
   case EventKind::Slept:
     parts().hold.resume();
+    break;
+  case EventKind::LostLife:
+    evolveEarned(session, parts(), EarnedTrigger::LostLife);
     break;
   case EventKind::Reborn:
     parts().hold.clear();

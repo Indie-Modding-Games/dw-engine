@@ -227,7 +227,7 @@ std::optional<std::int32_t> tournamentMedal(const TournamentMedalRules& rules,
       return group;
     }
   }
-  if (facts.tournamentWins >= rules.wins && unheld(groups)) {
+  if (facts.cupsWon >= rules.wins && unheld(groups)) {
     return groups;
   }
   for (std::int32_t card = 0; card < rules.cards; ++card) {

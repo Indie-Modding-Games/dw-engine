@@ -25,4 +25,18 @@ core::Result<void> registerShopRoutine(StoryScenesContext& scenes) {
       });
 }
 
+// Routine 264, the engine's own: a story patch opens the stall the operand variable names, a
+// counter that only sells the stall's items, and the script waits until the player leaves it.
+core::Result<void> registerStallRoutine(StoryScenesContext& scenes) {
+  return scenes.routines.registerRoutine(
+      StallRoutine,
+      [&scenes](game::story::RoutineNumber routine) -> core::Result<game::story::RoutineStart> {
+        return scenes.requests.openScreen({.screen = StoryScreen::Stall,
+                                           .routine = routine,
+                                           .first = scenes.operand(),
+                                           .second = 0,
+                                           .waits = true});
+      });
+}
+
 } // namespace dwe::session

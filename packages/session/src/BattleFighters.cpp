@@ -4,6 +4,7 @@
 #include <GameSession.hpp>
 #include <Partner.hpp>
 #include <SessionMessages.hpp>
+#include <SessionPerks.hpp>
 #include <VersusProtocol.hpp>
 
 #include <array>
@@ -71,7 +72,14 @@ void BattleFighters::boost(game::battle::Combatant& fighter, std::string_view sp
 
 core::Result<game::battle::Combatant>
 BattleFighters::partnerCombatant(const GameSession& session) const {
-  return visitingCombatant(visitorOf(session));
+  auto fighter = visitingCombatant(visitorOf(session));
+  if (fighter) {
+    fighter->traits = session.partner().traits().effects;
+    const ruleset::PerkKnobs perks = perksInForce(session);
+    fighter->learnRollBonus = perks.learnRollBonus;
+    fighter->wonBitsPercent = perks.battleBitsPercent;
+  }
+  return fighter;
 }
 
 VisitingPartner BattleFighters::visitorOf(const GameSession& session) const {
@@ -99,6 +107,7 @@ BattleFighters::visitingCombatant(const VisitingPartner& partner) const {
   }
   game::battle::Combatant fighter = game::battle::combatantOf(*row);
   tables_->forms().dress(fighter, partner.species);
+  fighter.traits = tables_->forms().traitsOf(partner.species, fighter.level);
   boost(fighter, partner.species, partner.condition.knownMoves);
   const StatBlock& base = partner.stats;
   fighter.stats = {.maxHp = base[Stat::Hp],
@@ -138,6 +147,7 @@ BattleFighters::versusCombatant(const game::versus::VersusFighter& fighter, bool
   }
   game::battle::Combatant combatant = game::battle::combatantOf(*row);
   tables_->forms().dress(combatant, fighter.species);
+  combatant.traits = tables_->forms().traitsOf(fighter.species, combatant.level);
   // vs_scene.c: VS_loadFighterEntities: the record's stats, full HP and MP, charge mode 0.
   combatant.stats = {.maxHp = fighter.hp,
                      .maxMp = fighter.mp,

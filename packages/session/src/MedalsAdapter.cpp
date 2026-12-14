@@ -4,6 +4,7 @@
 #include <CoreYaml.hpp>
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
+#include <MedalAwardFacts.hpp>
 #include <MedalsAdapter.hpp>
 #include <PartnerState.hpp>
 #include <SectionRules.hpp>
@@ -152,16 +153,48 @@ core::Result<void> MedalsAdapter::readRules(const ruleset::Ruleset& rules) {
     return std::unexpected{read.error()};
   }
   rules_ = std::move(*read);
+  table_.load(desc_.files);
   return {};
+}
+
+bool MedalsAdapter::holds(const assets::MedalEntry& medal) const {
+  return rules_ && table_.holds(desc_.story, desc_.record, rules_->medals, medal);
+}
+
+std::int32_t MedalsAdapter::heldCount() const {
+  return rules_ ? table_.heldCount(desc_.story, desc_.record, rules_->medals) : 0;
+}
+
+namespace {
+
+MedalAwardSources sourcesOf(const MedalsAdapterDesc& desc) {
+  return {.story = desc.story,
+          .battle = desc.battle,
+          .inventory = desc.inventory,
+          .cards = desc.cards,
+          .tournament = desc.tournament};
+}
+
+} // namespace
+
+MedalGoals MedalsAdapter::goalsOf(const GameSession& session, std::size_t medal) const {
+  if (!rules_) {
+    return {};
+  }
+  return table_.goalsOf(medal, desc_.record,
+                        MedalAwardFacts{session, sourcesOf(desc_), rules_->medals,
+                                        [this] { return std::int64_t{heldCount()}; }, difficulty_});
 }
 
 core::Result<void> MedalsAdapter::startNewGame(GameSession& /*session*/) {
   awardPending_ = false;
+  table_.clearTierNotices();
   return {};
 }
 
 void MedalsAdapter::afterLoad(GameSession& /*session*/) {
   awardPending_ = false;
+  table_.clearTierNotices();
 }
 
 void MedalsAdapter::check(GameSession& session) {
@@ -196,6 +229,11 @@ void MedalsAdapter::check(GameSession& session) {
     core::logWarning(
         "{}", core::formatMessage(progress_messages::MedalCheckFailed, earned.error().message));
     return;
+  }
+  const MedalAwardFacts awardFacts{session, sourcesOf(desc_), rules_->medals,
+                                   [this] { return std::int64_t{heldCount()}; }, difficulty_};
+  if (table_.award(desc_.story, desc_.record, rules_->medals, awardFacts)) {
+    awardPending_ = true;
   }
   if (earned->medals.empty()) {
     return;

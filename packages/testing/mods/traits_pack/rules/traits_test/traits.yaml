@@ -1,0 +1,9 @@
+traits:
+  - id: sturdy
+    effects:
+      damage_taken_percent: -10
+      sickness_chance_percent: -20
+  - id: quick_learner
+    effects:
+      learn_roll_bonus: 5
+      training_tiredness_percent: -10

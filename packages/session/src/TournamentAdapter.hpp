@@ -56,6 +56,8 @@ public:
   [[nodiscard]] std::string speciesId(std::int32_t number) const;
   // Whether the cup was ever won (its trigger, saved with the story's).
   [[nodiscard]] bool cupWon(std::int32_t cup) const;
+  // Whether the cup with this id was won: a base cup's trigger, a pack cup's collections record.
+  [[nodiscard]] bool cupWon(std::string_view cup) const;
 
   // The medals the tournaments' medal is given with (created after this adapter).
   void attachMedals(MedalsAdapter* medals) { medals_ = medals; }

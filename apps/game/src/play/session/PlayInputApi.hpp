@@ -44,6 +44,9 @@ public:
   // The island map's key (world_map.hpp): opens the map when `canOpen` (the player walks freely and
   // no window, pause or fade holds the game) and the option allows it, or closes it.
   void pressWorldMap(const input::InputState& input, bool canOpen);
+  // The care menu's key (care_menu.hpp): opens the menu over the field when `canOpen`, as the
+  // island map's, and the option allows it.
+  void pressCare(const input::InputState& input, bool canOpen);
   void type(std::string_view text, bool enter);
   // The player's page of the pause menu, published just before the menu shows (Tab, Esc, the
   // HUD's button), so it draws it once as it opens (#221).

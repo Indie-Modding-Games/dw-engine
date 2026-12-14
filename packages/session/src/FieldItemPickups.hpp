@@ -8,6 +8,7 @@
 
 namespace dwe::session {
 
+class DailyPickups;
 class InventoryAdapter;
 class StoryAdapter;
 
@@ -36,11 +37,15 @@ public:
   // An item the co-op host granted this game's player (#357): into the bag. The world shows it
   // taken by the host's word (its chest trigger, its ground list), not by this game's.
   TakeOutcome receive(assets::ItemHandle item);
+  // The daily ground pickups a spot taken off the ground counts for; none: every load lays again.
+  void attachDaily(DailyPickups* daily) { daily_ = daily; }
+  [[nodiscard]] DailyPickups* daily() const { return daily_; }
 
 private:
   game::field::FieldItems* items_;
   InventoryAdapter* inventory_;
   StoryAdapter* story_;
+  DailyPickups* daily_ = nullptr;
 };
 
 } // namespace dwe::session

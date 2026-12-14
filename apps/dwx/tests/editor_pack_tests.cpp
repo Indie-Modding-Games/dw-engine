@@ -52,6 +52,8 @@ dwe::assets::PackManifest basePackManifest() {
           .priority = 0,
           .name = dwe::assets::LocalizedText::of("Base"),
           .description = {},
+          .credits = {},
+          .license = {},
           .dependencies = {},
           .schemas = {{.schema = "maps", .ids = {std::string{MapTable}}},
                       {.schema = "map", .ids = {"map/*/data"}},

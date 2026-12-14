@@ -1,0 +1,8 @@
+# The touch controls' layout editor (ui/touch_layout_editor).
+title: "Układ dotykowy"
+help: "Przeciągnij kontrolkę, by ją przesunąć, potem zmień jej rozmiar lub ją podziel. Esc lub Gotowe zachowuje układ."
+smaller: "Mniejszy"
+bigger: "Większy"
+split: "Podziel / złącz"
+reset: "Resetuj"
+done: "Gotowe"

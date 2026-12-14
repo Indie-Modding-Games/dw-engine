@@ -1,6 +1,5 @@
 #include <GameSession.hpp>
 #include <PartnerEvents.hpp>
-#include <PartnerState.hpp>
 #include <SaveStorage.hpp>
 
 #include <doctest/doctest.h>
@@ -18,7 +17,6 @@
 
 using dwe::game::partner::EventKind;
 using dwe::game::partner::PartnerEvent;
-using dwe::game::partner::PartnerState;
 using dwe::game::save::AutosaveReason;
 using dwe::game::save::MemorySaveStorage;
 using dwe::session::GameSession;
@@ -26,23 +24,6 @@ using namespace dwe::session::testing;
 using namespace dwe::session::testing::session_rig;
 
 namespace {
-
-// Leaves the partner almost no life left, starving and unrelieved, and runs the clock at sixty game
-// hours a second, so that it dies soon.
-void makePartnerDie(GameSession& session) {
-  PartnerState dying = session.partner().state();
-  dying.life.remainingLifetime = 1;
-  dying.hunger.foodLevel = 1'000'000;
-  dying.toilet.poopLevel = 1'000'000;
-  REQUIRE(session.partner().lineage().restore(dying).has_value());
-  session.clock().setSpeed(SixtyGameHoursPerSecond);
-}
-
-// makePartnerDie, with the story playing the death and the rebirth.
-void makePartnerDieInStory(GameSession& session) {
-  session.care().setRebirthByStory(true);
-  makePartnerDie(session);
-}
 
 // The partner's events of up to 120 ticks, until one of `kind`.
 std::vector<PartnerEvent> eventsUntil(GameSession& session, EventKind kind) {
@@ -105,13 +86,7 @@ TEST_CASE("the player counts the first partner raised and one more for each part
   const auto session = newGame(packs, nullptr);
   // main_menu.c: initializeDefaultSavegame sets raisedCount to 1.
   CHECK(session->progress().tamer().raised == 1);
-  makePartnerDieInStory(*session);
-  for (std::int32_t step = 0; step < 120 && session->partner().alive(); ++step) {
-    session->tick(Tick);
-    (void)session->care().takePartnerEvents();
-  }
-  REQUIRE_FALSE(session->partner().alive());
-  session->care().rebirthPartner(0);
+  rebirthInStory(*session, 0);
   REQUIRE(session->partner().alive());
   // partner_impl.c: initializeReincarnatedPartner adds one.
   CHECK(session->progress().tamer().raised == 2);

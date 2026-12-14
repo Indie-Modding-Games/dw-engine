@@ -1,0 +1,20 @@
+id: el_translation
+version: 0.1.0
+layer: base
+priority: 2
+name:
+  en: "Greek translation"
+  es: "Traducción al griego"
+  el: "Ελληνική μετάφραση"
+description:
+  en: "The team's own translation of the original's texts into Greek, as a delta over text/en of the base pack: only the Greek, with the keys of text/en. See apps/docs/guides/translate.md."
+  es: "Traducción propia del equipo de los textos del original al griego, como delta sobre text/en del paquete base: solo el griego, con las claves de text/en. Ver apps/docs/guides/translate.md."
+  el: "Η μετάφραση της ομάδας για τα κείμενα του πρωτοτύπου στα ελληνικά, ως διαφορά πάνω στο text/en του βασικού πακέτου: μόνο τα ελληνικά, με τα κλειδιά του text/en. Δείτε apps/docs/guides/translate.md."
+dependencies:
+  - id: base
+    min_version: 0.1.0
+schemas:
+  sign_overlay:
+    - signs/*/*
+  species_text:
+    - digimon/*/text/*

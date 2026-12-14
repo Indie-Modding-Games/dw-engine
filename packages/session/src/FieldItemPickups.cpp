@@ -1,5 +1,6 @@
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
+#include <DailyPickups.hpp>
 #include <FieldItemPickups.hpp>
 #include <InventoryAdapter.hpp>
 #include <StoryAdapter.hpp>
@@ -30,6 +31,9 @@ TakeOutcome FieldItemPickups::pickUp(std::size_t slot) {
     return TakeOutcome::BagFull;
   }
   bag.add(item, 1);
+  if (daily_ != nullptr) {
+    daily_->taken(items_->mapId(), onGround->cell);
+  }
   items_->ground().remove(slot);
   core::logDebug("[port:field_items] pickupItem (item.c:2639): '{}' into the bag",
                  inventory_->items().at(item).id);

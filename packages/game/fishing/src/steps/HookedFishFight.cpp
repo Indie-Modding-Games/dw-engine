@@ -96,8 +96,7 @@ void HookedFishFight::grabbed() {
 }
 
 bool HookedFishFight::tryStrike() {
-  if (fight_.fish && fight_.fish->state == FishState::Pulling &&
-      fight_.fish->framesOnState < fight_.pullTime / 2) {
+  if (strikeHooks(fight_)) {
     grabbed();
     return true;
   }

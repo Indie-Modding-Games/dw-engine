@@ -8,6 +8,7 @@
 
 #scrim {
 	background-color: #00000080;
+	decorator: none;
 }
 
 #panel {

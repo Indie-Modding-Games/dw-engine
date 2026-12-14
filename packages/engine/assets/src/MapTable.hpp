@@ -46,6 +46,12 @@ struct MapEntry {
   std::optional<std::int32_t> toilet;
   // Index into MapTable::mapNames: the name shown when the map loads.
   std::int32_t loadingName = 0;
+  // Optional keys (apps/docs/formats/maps.md#entry-flags): the original keeps these in lists of
+  // its own (isScreenConcave, the mist screens, the cup's arena), which an added map is never in.
+  bool concave = false;
+  bool mist = false;
+  // The tournament arena a cup on this map is fought in.
+  std::optional<std::int32_t> arena;
 
   // Whether the entry has a map file.
   [[nodiscard]] bool hasFile() const { return !filename.empty(); }

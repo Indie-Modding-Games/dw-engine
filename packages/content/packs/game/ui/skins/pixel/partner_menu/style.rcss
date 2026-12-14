@@ -431,3 +431,154 @@
 #throw-hint .key {
 	margin-right: 6dp;
 }
+
+/* The carer's level in the thin window of the HUD's menu hint and the small font, the bar as the partner bars' (ink,
+   blue rim, tiled fill) and the points in the muted blue, as in the carer box of the field (../care_hud/style.rcss). */
+#status-carer {
+	background-color: transparent;
+	decorator: ninepatch(nb-thin-outer, nb-thin-inner, 1) border-box;
+	font-family: "Pixel Small";
+	color: #f2f0e1;
+}
+
+#status-carer-score, #status-carer-hint { color: #93a6bc; }
+#status-carer-bar { height: 6dp; padding: 1dp; border: 1dp #557ea8; background-color: #050c1a; }
+#status-carer-fill { height: 6dp; background-color: transparent; decorator: image(nb-strip-hp scale-none left top); }
+
+/* ---- Traits (ruleset traits) ---- */
+
+/* A third tab after Tech, the window with its gold brackets, the heading plate and a sunk inset per trait. */
+#scrim #tabs #tab-traits { left: 414dp; width: 192dp; }
+#tab-traits.hidden { display: none; }
+#page-traits {
+	background-color: transparent;
+	decorator: image(nb-brk-tl scale-none left top) border-box, image(nb-brk-br scale-none right bottom) border-box,
+		ninepatch(nb-box-outer, nb-box-inner, 1) border-box;
+}
+#scrim #page-traits #traits-heading {
+	left: 21dp;
+	top: 12dp;
+	height: 34dp;
+	box-sizing: border-box;
+	padding: 0 14dp;
+	border: 3dp #8cc6ec;
+	decorator: vertical-gradient(#23272f #1c2028);
+	font-family: "Pixel Body";
+	font-size: 30dp;
+	line-height: 28dp;
+	color: #efc63c;
+	white-space: nowrap;
+}
+#scrim #page-traits .trait-row {
+	border: 3dp #1c2028;
+	border-right-color: #8cc6ec;
+	border-bottom-color: #8cc6ec;
+	background-color: #23272f;
+	decorator: none;
+}
+#scrim #page-traits .trait-name { font-family: "Pixel Body"; font-size: 30dp; color: #ffffff; }
+#scrim #page-traits .trait-from { font-family: "Pixel Body"; font-size: 24dp; color: #efc63c; }
+#scrim #page-traits .trait-desc { font-family: "Pixel Body"; font-size: 24dp; color: #8cc6ec; }
+#scrim #page-traits #traits-empty { font-family: "Pixel Body"; font-size: 30dp; color: #8cc6ec; }
+
+/* The liked and disliked weather, right of the tabs, in a navy box with the window's rim. */
+#status-weather { border: 2dp #7cb6e2; background-color: #0a101ceb; }
+#status-weather .sw-mark.up { decorator: image(/ui/battle/arrow_up.png contain center center); image-color: #7cf0a0; }
+#status-weather .sw-mark.down { decorator: image(/ui/battle/arrow_down.png contain center center); image-color: #ff7a7a; }
+
+
+/* The partner's stage: a square tag in Pixel Small at the portrait area's top left, in the stage's colours
+   (theme.rcss). */
+#status-stage { padding: 0 6dp; border-width: 2dp; font-family: "Pixel Small"; font-size: 26dp; line-height: 28dp; }
+
+/* This look's Condition heading is a wider text plate: the stage tag starts 6dp after it instead of under it. */
+#status-stage, #scrim.status-text #status-stage { left: 263dp; }
+
+/* The focused Change Techniques line with the gold ▶ and row line round its text (P-134). */
+#tech-change:focus {
+	left: 23dp; top: 336dp; width: auto; padding: 0 9dp; border: 3dp transparent; border-left-width: 34dp;
+	decorator: image(nb-cursor scale-none left center) border-box, ninepatch(nb-row-outer, nb-row-inner, 1) padding-box;
+}
+
+/* Only the text column names: the original look's grey label sprites no longer show behind them (P-132). */
+#scrim #page-tech .tech-columns .tech-power,
+#scrim #page-tech .tech-columns .tech-mp,
+#scrim #page-tech .tech-columns .tech-range,
+#scrim #page-tech .tech-columns .tech-effect { decorator: none; height: auto; }
+
+/* Air between the care labels and their bars: the bars start 12dp further right and end where they did (P-129). */
+#scrim #page-status #status-condition .meter { left: 171dp; width: 141dp; }
+#scrim.status-extras #page-status #status-condition .meter { width: 72dp; }
+#scrim.status-text.status-extras #page-status #status-condition .meter { width: 57dp; }
+
+/* A battle bag with nothing of the filtered kind: the single window holding the note and the Bits keeps this look's
+   bracketed box, with the Bits in gold (P-148). */
+#scrim.battle-bag.bag-filter-empty #bag-description {
+	background-color: transparent;
+	decorator: image(nb-brk-tl scale-none left top) border-box, image(nb-brk-br scale-none right bottom) border-box,
+		ninepatch(nb-box-outer, nb-box-inner, 1) border-box;
+}
+#scrim.battle-bag.bag-filter-empty #bag-money { color: #efc63c; }
+
+/* The technique grid and its data panel in this look instead of the original's sprites and purple windows: the
+   element names in Pixel Small light blue, the column numbers tinted to match, the panel and Tech help in the
+   bracketed navy box with text labels (P-135). The panel sits 12dp higher and ends clear of the page's bottom
+   bracket (P-136). */
+#scrim #page-tech .tech-category {
+	width: 90dp;
+	height: 30dp;
+	decorator: none;
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	line-height: 30dp;
+	color: #b6e4f7;
+	white-space: nowrap;
+}
+#scrim #page-tech .tech-category.category-left { left: -96dp; text-align: right; }
+#scrim #page-tech .tech-category.category-right { left: 435dp; text-align: left; }
+#scrim #page-tech .tech-column { image-color: #b6e4f7; }
+#tech-help,
+#tech-info #tech-info-name,
+#tech-info #tech-info-stats {
+	border-color: transparent;
+	background-color: transparent;
+	decorator: image(nb-brk-tl scale-none left top) border-box, image(nb-brk-br scale-none right bottom) border-box,
+		ninepatch(nb-box-outer, nb-box-inner, 1) border-box;
+}
+#tech-help .tech-help-line { border-width: 0; }
+#tech-info .info-corner,
+#tech-info .info-colon { display: none; }
+#tech-info #tech-info-heading {
+	top: 246dp;
+	width: auto;
+	height: 30dp;
+	padding: 0 9dp;
+	decorator: none;
+	background-color: #181f2c;
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	line-height: 30dp;
+	color: #efc63c;
+	white-space: nowrap;
+}
+#tech-info .info-label {
+	width: 120dp;
+	height: 30dp;
+	decorator: none;
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	line-height: 30dp;
+	color: #b6e4f7;
+	white-space: nowrap;
+}
+#tech-info #tech-info-name { top: 255dp; }
+#tech-info #tech-info-stats { top: 324dp; height: 216dp; }
+#tech-info #tech-info-stats #tech-info-name { top: -72dp; }
+#tech-info .info-power { top: 12dp; }
+#tech-info .info-mp { top: 60dp; }
+#tech-info .info-range { top: 108dp; }
+#tech-info .info-effect { top: 156dp; }
+#tech-message { font-family: "Pixel Small"; font-size: 26dp; }
+#tech-info .info-value { font-family: "Pixel Small"; font-size: 26dp; line-height: 30dp; color: #f2f0e1; }
+#tech-info .info-value.info-power,
+#tech-info .info-value.info-mp { font-family: "Pixel Body"; font-size: 30dp; }

@@ -39,9 +39,15 @@ struct UiSettings {
   // Long names (long_names: true, false): the naming box takes names of up to LongNameLength
   // letters (flow/options/NamingBox.hpp) instead of the ruleset's six; on when not chosen yet.
   std::optional<bool> longNames = std::nullopt;
+  // Optional partner name (optional_partner_name: true, false): the naming box takes no name for
+  // the partner, which then keeps its species' name as it evolves; off when not chosen yet.
+  std::optional<bool> optionalPartnerName = std::nullopt;
   // Space after names (name_spacing: true, false; story_text_rows.hpp): a name a text inserts gets
   // a space when the original's text runs it into the next word; on when not chosen yet.
   std::optional<bool> nameSpacing = std::nullopt;
+  // Reduce flashes (reduce_flashes: true, false; off by default): the lightning and the
+  // techniques' whole-screen flashes are drawn soft and dim (PlayChoices).
+  std::optional<bool> reduceFlashes = std::nullopt;
 };
 
 // What the field's HUD and the menus show beyond the original: the minimap and its marks, the need
@@ -100,9 +106,42 @@ struct HudSettings {
   // description under a shop's list, the bag's count of each item and the money a trade leaves; off
   // when not chosen yet.
   std::optional<bool> shopExtras = std::nullopt;
+  // Remember the chart's place (remember_chart_place: true, false; the pause menu reads it): the
+  // chart opens on its last tab, page and cursor, and its requirements card again; off when not
+  // chosen yet.
+  std::optional<bool> rememberChartPlace = std::nullopt;
+  // Animated icons (animated_icons: true, false; the pause menu reads it): the chart's and the
+  // City's icons show their two idle frames; off when not chosen yet.
+  std::optional<bool> animatedIcons = std::nullopt;
   // Favourite food (favorite_food: true, false; the partner menu and the shop read it): the status
   // page names the partner's favourite food and the item lists mark it; on when not chosen yet.
   std::optional<bool> favoriteFood = std::nullopt;
+};
+
+// The quality of life options (apps/docs/guides/quality-of-life.md): shortcuts to what the game
+// already knows, each on when not chosen yet.
+struct QualityOfLifeSettings {
+  // The care menu (care_menu: true, false; care/field/CareMenu.hpp): the C key's list of the
+  // partner's needs and the HUD's badge when one is urgent; on when not chosen yet.
+  std::optional<bool> careMenu = std::nullopt;
+  // The care bubbles (care_bubbles: true, false; ui/hud): low HP, low MP and a scold that would
+  // count join the partner's need bubble; on when not chosen yet.
+  std::optional<bool> careBubbles = std::nullopt;
+  // Sprint (sprint: true, false; player_commands.hpp): holding `sprint` runs faster; on when not
+  // chosen yet.
+  std::optional<bool> sprint = std::nullopt;
+  // The battle bag's filter (battle_bag_filter: true, false; ui/partner_menu): the bag in a fight
+  // lists only the items a fight can use; on when not chosen yet.
+  std::optional<bool> battleBagFilter = std::nullopt;
+  // The partner's HP and MP under the field menu (menu_vitals: true, false; ui/pause_menu); on when
+  // not chosen yet.
+  std::optional<bool> menuVitals = std::nullopt;
+  // The farm bubble (farm_bubble: true, false; care/field/FarmBubble.hpp): Meat over the farmer
+  // while a harvest waits; on when not chosen yet.
+  std::optional<bool> farmBubble = std::nullopt;
+  // The damage arrows beside a hit's number in battle (damage_arrows: true, false; ui/battle); on
+  // when not chosen yet.
+  std::optional<bool> damageArrows = std::nullopt;
 };
 
 // The window and the field's drawing.
@@ -191,6 +230,9 @@ struct RuleSettings {
   // The stance a Folder battle starts in (battle_start_stance: aggressive, hold, distance, guard;
   // play/session/PlaySession.hpp): aggressive when not chosen.
   std::optional<std::string> battleStartStance = std::nullopt;
+  // A won battle's bits multiplier (battle_bits: x1, x2, x3, x5; BattleRewardOptions.hpp): x3 when
+  // not chosen, so older settings get the new default; x1 is the original's amount.
+  std::optional<std::string> battleBits = std::nullopt;
   // Choose the egg after losing all lives (choose_egg_after_lives_lost: true, false;
   // rule_options.hpp): life.rebirth.random_egg_without_lives off, so a partner reborn with no
   // lives left comes from the egg the player takes in the egg box; off when not chosen yet.
@@ -202,6 +244,12 @@ struct RuleSettings {
   // the partner hits harder and pays less MP with its species' boosted technique; on when not
   // chosen yet.
   std::optional<bool> boostedTechniques = std::nullopt;
+  // Weather effects (weather_effects: true, false; session::WorldWeather::setEffects): the field's
+  // weather changes battles, care, fishing, crops and spawns; on when not chosen yet.
+  std::optional<bool> weatherEffects = std::nullopt;
+  // Wild evolution (wild_evolution: true, false; session::BattleFighters::setWildEvolution): a
+  // ruleset's wild_evolution may make a weaker wild enemy evolve mid-fight; off when not chosen.
+  std::optional<bool> wildEvolution = std::nullopt;
 };
 
 // The engine's improvements to battles, evolutions, trades and the story's events.
@@ -212,6 +260,12 @@ struct TweakSettings {
   // Quick battles (battle_speed: normal, key, fast; battle_speed.hpp): fights at twice the speed,
   // always or switched with a key; normal, the original's, when not chosen yet.
   std::optional<std::string> battleSpeed = std::nullopt;
+  // Game speed (game_speed: x1, x2, x4; GameSpeed.hpp): the whole game's logic runs that many
+  // ticks for each of the clock's; x1, the original's, when not chosen yet.
+  std::optional<std::string> gameSpeed = std::nullopt;
+  // Auto pause (auto_pause: true, false; PauseBox::focusLost): Start's pause opens when the window
+  // loses its focus; off when not chosen yet.
+  std::optional<bool> autoPause = std::nullopt;
   // Batch training (gym_sessions: 1 to 5; gym_batch.hpp): the sessions a course the story starts
   // at a gym runs in a row; 1, the original's, when not chosen yet.
   std::optional<int> gymSessions = std::nullopt;
@@ -221,6 +275,18 @@ struct TweakSettings {
   // Skip the evolution (skip_evolution: true, false; EvolutionScene::skip): confirm or cancel ends
   // the evolution's scene at once; off when not chosen yet.
   std::optional<bool> skipEvolution = std::nullopt;
+  // Fast tallies (fast_tallies: true, false; rule option): the stats count after training and
+  // after a battle waits less and counts several points a frame; off when not chosen yet.
+  std::optional<bool> fastTallies = std::nullopt;
+  // Frame tall partners (frame_tall_partner: true, false; FieldCamera::setFrameTallPartner): the
+  // field's camera shifts a little toward a big partner and settles; off when not chosen yet.
+  std::optional<bool> frameTallPartner = std::nullopt;
+  // Walk as Rookie (walk_as_rookie: true, false; WalkAsRookie): a partner past Rookie walks the
+  // field as the Rookie it was; off when not chosen yet.
+  std::optional<bool> walkAsRookie = std::nullopt;
+  // Stream effects (stream_effects: true, false; stream::StreamDirector): a stream's viewers vote
+  // on or pay for small effects through the streamer's own bot; off when not chosen yet.
+  std::optional<bool> streamEffects = std::nullopt;
   // Hold to cancel the evolution (hold_to_cancel_evolution: true, false; EvolutionScene::
   // holdCancel): holding cancel stops an evolution the hours chose; on when not chosen yet.
   std::optional<bool> holdToCancelEvolution = std::nullopt;
@@ -288,6 +354,9 @@ struct AppSettings {
   std::optional<int> refreshRate = std::nullopt;
   std::optional<int> touchScale = std::nullopt;
   std::optional<int> touchOpacity = std::nullopt;
+  // The player's own touch layout (touch_layout: input::touch::tweaksText), from the layout
+  // editor; the fixed one when not made yet or unreadable.
+  std::optional<std::string> touchLayout = std::nullopt;
 };
 
 // What the player chose in the menus and the game keeps between runs, in settings.yaml in the
@@ -295,6 +364,7 @@ struct AppSettings {
 struct UserSettings {
   UiSettings ui{};
   HudSettings hud{};
+  QualityOfLifeSettings qol{};
   GraphicsSettings graphics{};
   SoundSettings sound{};
   RuleSettings rules{};
@@ -304,11 +374,12 @@ struct UserSettings {
 
   template <typename Group>
   [[nodiscard]] Group& group() {
-    return std::get<Group&>(std::tie(ui, hud, graphics, sound, rules, tweaks, online, app));
+    return std::get<Group&>(std::tie(ui, hud, qol, graphics, sound, rules, tweaks, online, app));
   }
   template <typename Group>
   [[nodiscard]] const Group& group() const {
-    return std::get<const Group&>(std::tie(ui, hud, graphics, sound, rules, tweaks, online, app));
+    return std::get<const Group&>(
+        std::tie(ui, hud, qol, graphics, sound, rules, tweaks, online, app));
   }
 };
 
@@ -316,9 +387,10 @@ struct UserSettings {
 template <typename T>
 using SettingMember =
     std::variant<std::optional<T> UiSettings::*, std::optional<T> HudSettings::*,
-                 std::optional<T> GraphicsSettings::*, std::optional<T> SoundSettings::*,
-                 std::optional<T> RuleSettings::*, std::optional<T> TweakSettings::*,
-                 std::optional<T> OnlineSettings::*, std::optional<T> AppSettings::*>;
+                 std::optional<T> QualityOfLifeSettings::*, std::optional<T> GraphicsSettings::*,
+                 std::optional<T> SoundSettings::*, std::optional<T> RuleSettings::*,
+                 std::optional<T> TweakSettings::*, std::optional<T> OnlineSettings::*,
+                 std::optional<T> AppSettings::*>;
 
 template <typename T>
 [[nodiscard]] std::optional<T>& settingIn(UserSettings& settings, const SettingMember<T>& member) {

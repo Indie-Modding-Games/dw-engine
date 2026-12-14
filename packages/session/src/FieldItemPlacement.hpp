@@ -2,6 +2,7 @@
 
 #include <ItemTable.hpp>
 #include <Randomizer.hpp>
+#include <StoryItem.hpp>
 
 #include <cstdint>
 #include <optional>
@@ -14,8 +15,8 @@ namespace dwe::session {
 class GameSession;
 class InventoryAdapter;
 
-// Which item a script's spot or chest gets: the item of the original's number, or the one a
-// randomized run lays there instead.
+// Which item a script's spot or chest gets: the item of the original's number or of an item's id,
+// or the one a randomized run lays there instead.
 class FieldItemPlacement {
 public:
   // The inventory must outlive it.
@@ -23,8 +24,8 @@ public:
 
   // Takes the session's randomizer and the items it may place (a new game, a load).
   void bind(const GameSession& session);
-  // The item of an original number, or none (with a warning).
-  [[nodiscard]] std::optional<assets::ItemHandle> itemOf(std::int32_t originalItem) const;
+  // The item of an original number or an id, or none (with a warning).
+  [[nodiscard]] std::optional<assets::ItemHandle> itemOf(const StoryItem& item) const;
   // The item a randomized run lays on a spot instead of the script's.
   [[nodiscard]] std::optional<assets::ItemHandle>
   placed(std::string_view mapId, std::string_view spot, assets::ItemHandle original) const;

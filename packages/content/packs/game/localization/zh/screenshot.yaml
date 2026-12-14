@@ -1,0 +1,3 @@
+# The card that a screenshot was saved (F8, ui/screenshot_notice).
+saved: "截图已保存"
+failed: "截图未保存"

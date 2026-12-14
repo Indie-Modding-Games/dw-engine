@@ -41,6 +41,8 @@ struct RaiseRow {
   std::int32_t trainingType = 0;
   std::int32_t defaultWeight = 0;
   std::array<std::int32_t, 3> view{};
+  // A care-free partner: the care's needs never build up (game::partner::SpeciesCare::careFree).
+  bool free = false;
 };
 
 struct RaiseTable {

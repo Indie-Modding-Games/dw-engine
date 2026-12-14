@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ruleset: weather_effects",
+  "description": "rules/<id>/weather_effects.yaml: what the field's weather changes in play while the weather_effects option is on (on by default); optional, the weather is only a look without it or with the option off (packages/game/weather: WeatherEffects.hpp; apps/docs/modules/game/weather.md).",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "kind": {
+      "enum": [
+        "clear",
+        "cloudy",
+        "light_rain",
+        "heavy_rain",
+        "light_snow",
+        "heavy_snow",
+        "fog",
+        "storm",
+        "wind"
+      ]
+    },
+    "likes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "likes",
+        "dislikes"
+      ],
+      "properties": {
+        "likes": {
+          "$ref": "#/$defs/kind"
+        },
+        "dislikes": {
+          "$ref": "#/$defs/kind"
+        }
+      }
+    }
+  },
+  "properties": {
+    "battle": {
+      "description": "Field battles only (none on maps without weather, in arenas, tournaments or versus): by weather, the signed change in percent of each specialty's technique damage, both sides alike. A specialty is a base one (fire, battle, air, earth, ice, mech, filth) or the id of one the specialties section adds.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/kind"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": {
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "additionalProperties": {
+          "type": "integer",
+          "minimum": -100,
+          "maximum": 200
+        }
+      }
+    },
+    "spawns": {
+      "description": "By weather, who it brings: each plain wild enemy (the randomizer section's enemies) on a map with that weather has `chance` in 100 of being one of `species` of its own stage instead, picked by weight. A species listed only under some weathers is met only in them. Rolled per map slot and game hour, so it holds while the hour lasts.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/kind"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "chance",
+          "species"
+        ],
+        "properties": {
+          "chance": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "species": {
+            "type": "object",
+            "propertyNames": {
+              "pattern": "^[a-z0-9_:]+$"
+            },
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        }
+      }
+    },
+    "mood": {
+      "description": "The partner's happiness under the weather: every every_minutes game minutes outdoors it changes by liked under the weather it likes and by disliked under the one it dislikes. Its likes are its species' row, else its first specialty's. The partner page shows the liked weather.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "every_minutes",
+        "liked",
+        "disliked",
+        "specialties"
+      ],
+      "properties": {
+        "every_minutes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "liked": {
+          "type": "integer",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "disliked": {
+          "type": "integer",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "specialties": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/likes"
+          }
+        },
+        "species": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z0-9_:]+$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/likes"
+          }
+        }
+      }
+    },
+    "exposure": {
+      "description": "Care under long bad weather: once the partner has been outdoors after_minutes game minutes in a row under weathers listed in weathers, every every_minutes more it gains the row's tiredness and has sickness chances in 100 of falling sick. Indoors, or under an unlisted weather, the count starts over.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "after_minutes",
+        "every_minutes",
+        "weathers"
+      ],
+      "properties": {
+        "after_minutes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "every_minutes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "weathers": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/kind"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tiredness",
+              "sickness"
+            ],
+            "properties": {
+              "tiredness": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "sickness": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              }
+            }
+          }
+        }
+      }
+    },
+    "fishing": {
+      "description": "Per weather, the percent (-100 to 200) the fish's bite chances gain or lose while the player fishes outdoors under it; the sea serpent keeps its own. A fish that never bites the bait still does not.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/kind"
+      },
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": -100,
+        "maximum": 200
+      }
+    },
+    "harvest": {
+      "description": "The farm's harvest: what the scripts in scripts give of the items in items (by id) grows by wet's percent when the map had at least wet's rainy_hours hours under a weather of rain in the last look_back_hours game hours, and shrinks by dry's percent when it had at most dry's rainy_hours. Rounded, never under 1.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scripts",
+        "items",
+        "look_back_hours",
+        "rain",
+        "wet",
+        "dry"
+      ],
+      "properties": {
+        "scripts": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "look_back_hours": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rain": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/kind"
+          }
+        },
+        "wet": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rainy_hours",
+            "percent"
+          ],
+          "properties": {
+            "rainy_hours": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "percent": {
+              "type": "integer",
+              "minimum": -100,
+              "maximum": 200
+            }
+          }
+        },
+        "dry": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rainy_hours",
+            "percent"
+          ],
+          "properties": {
+            "rainy_hours": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "percent": {
+              "type": "integer",
+              "minimum": -100,
+              "maximum": 200
+            }
+          }
+        }
+      }
+    }
+  }
+}

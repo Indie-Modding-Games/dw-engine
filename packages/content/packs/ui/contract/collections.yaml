@@ -1,0 +1,51 @@
+# The collections screen: the medals grid and the cup list (apps/game: collections/CollectionViews.cpp). Each medal's
+# collections.medal.<n>.{name, line.0-2, picture, added, index, hidden, hint, progress, tiers,
+# tint} and each listed cup's
+# collections.cup.<n>.{name, grade, banner, added, won, today, tomorrow, admits, entry, stages, attributes,
+# specialties, species, curling, mode, teams} come with them (apps/docs/modding/collections.md).
+screen: collections
+entries:
+  - kind: Argument
+    name: "page"
+    value: Text
+    summary: "The page it opens on: medals or cups."
+  - kind: Setting
+    name: "collections.medals.count"
+    value: Number
+    summary: "How many medals data/medals lists, the packs' ones included."
+  - kind: Setting
+    name: "collections.medals.held"
+    value: Text
+    summary: "Which medals the player holds, in the table's order: 1 held, 0 not (\"1,0,0\")."
+  - kind: Setting
+    name: "collections.cups.count"
+    value: Number
+    summary: "How many cups the list shows with the current filter."
+  - kind: Setting
+    name: "collections.cups.filter"
+    value: Text
+    summary: "The cup list's filter: all, today, not_won, added or curling."
+  - kind: Report
+    name: "collections.medal"
+    value: Number
+    summary: "The base medal the game turns in 3D in the medal card, from 0 to 14; -1 none."
+  - kind: Report
+    name: "collections.cup_filter"
+    value: Text
+    summary: "The filter the screen asks for; the game lists the cups again for it."
+  - kind: Argument
+    name: "counter"
+    value: Boolean
+    summary: "Opened from the arena counter: the cups page enters a pack's cup held today on confirm."
+  - kind: Setting
+    name: "collections.notice"
+    value: Text
+    summary: "The text key of the receptionist's line when the counter turns a cup down; empty for none."
+  - kind: Setting
+    name: "collections.notice_count"
+    value: Number
+    summary: "How many times the counter turned a cup down: a new line shows when it grows."
+  - kind: Command
+    name: "collections_enter_cup"
+    value: Text
+    summary: "From the arena counter: enters the cup with this id, or leaves the receptionist's line saying why not."

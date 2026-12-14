@@ -102,6 +102,9 @@ struct PackManifest {
   // For people, in one language or several (LocalizedText).
   LocalizedText name;
   LocalizedText description;
+  LocalizedText credits;
+  // The pack's file with its license, as its path in the pack (license.txt); empty without one.
+  std::string license;
   std::vector<PackDependency> dependencies;
   std::vector<SchemaRule> schemas;
   // The Lua API the pack's scripts need, when it declares one.

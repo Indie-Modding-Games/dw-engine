@@ -185,6 +185,50 @@ return { script = 1, sections = {
             .starts_with("high:story/patches/b.lua:2: section 0x0033 calls the original"));
 }
 
+TEST_CASE("a rewrite takes the module's section and a wrapping patch's original() runs it") {
+  constexpr std::string_view Module = R"lua(local story <const> = story
+local routines = {}
+
+function routines.step()
+  return story.warp_to(7, 2, 255)
+end
+
+return { script = 1, sections = { [51] = routines.step } }
+)lua";
+  // The rewrite comes later in the stack, the wrapper still goes over it.
+  const auto wrapper = script::readLuaPatch(R"lua(return { script = 1, sections = {
+  [51] = function(original)
+    story.set_trigger(4)
+    return original()
+  end,
+} }
+)lua",
+                                            "fixes:story/patches/a.lua");
+  REQUIRE_MESSAGE(wrapper.has_value(), errorOf(wrapper));
+  const auto rewrite = script::readLuaPatch(R"lua(return { script = 1, rewrites = {
+  [51] = function() return story.warp_to(9, 0, 255) end,
+} }
+)lua",
+                                            "story:story/patches/b.lua");
+  REQUIRE_MESSAGE(rewrite.has_value(), errorOf(rewrite));
+  CHECK(rewrite->sections.empty());
+  REQUIRE(rewrite->rewrites.size() == 1);
+  const std::vector<script::LuaPatch> patches{*wrapper, *rewrite};
+  const auto composed = script::composeLuaPatches(Module, 1, patches);
+  REQUIRE_MESSAGE(composed.has_value(), errorOf(composed));
+  CHECK(composed->code.contains("function routines.patch_0033() return story.warp_to(9, 0, 255)"));
+  CHECK(composed->code.contains("return routines.patch_0033()"));
+  CHECK(composed->code.contains("    [0x0033] = routines.patch_0033_,\n"));
+  CHECK(script::readLuaModule(composed->code).has_value());
+
+  CHECK(errorOf(script::readLuaPatch(R"lua(return { script = 1, rewrites = {
+  [51] = function(original) return original() end,
+} }
+)lua",
+                                     "story:story/patches/c.lua"))
+            .contains("a rewrite has no original"));
+}
+
 TEST_CASE("a story patch the walk cannot follow is an error that names the patch and its line") {
   const auto patchError = [](std::string_view code) {
     return errorOf(script::readLuaPatch(code, "my_mod:story/patches/p.lua"));

@@ -9,7 +9,9 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <format>
 #include <functional>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -25,6 +27,20 @@ using script::ApiCall;
 using script::ApiValue;
 
 constexpr std::string_view NoRunner = "the story runner is not built yet";
+
+// A map operand: the original's number, or a map's id (`twna01`, `<pack>:<name>`), which may name
+// a map a pack adds.
+core::Result<std::int64_t> mapOperand(const ApiCall& call, StoryModules& modules) {
+  const auto id = call.text(0);
+  if (!id) {
+    return call.integer(0);
+  }
+  const std::optional<std::int32_t> number = modules.mapNumber(*id);
+  if (!number) {
+    return core::fail(std::format("no map '{}' in data/maps", *id));
+  }
+  return *number;
+}
 
 } // namespace
 
@@ -100,19 +116,28 @@ core::Result<void> StoryLuaHost::publishFlowApi(StoryOrders& orders,
                                   }));
   // script_interp.c: scriptInstruction46to58: warp_to and teleport end the section with a map
   // change (MapChangeWait).
-  published.push_back(api.publishWaiting(
-      StoryNamespace, story_api::WarpTo, [this](const ApiCall& call) -> core::Result<ApiValue> {
-        const auto operands = integers<3>(call);
-        if (!operands) {
-          return std::unexpected{operands.error()};
-        }
-        auto change = StoryOrders::warpTo((*operands)[0], (*operands)[1], (*operands)[2]);
-        if (!change) {
-          return std::unexpected{change.error()};
-        }
-        yield_.wait = *change;
-        return ApiValue{};
-      }));
+  const auto warpTo = [this](const ApiCall& call) -> core::Result<ApiValue> {
+    const auto map = mapOperand(call, modules_);
+    if (!map) {
+      return std::unexpected{map.error()};
+    }
+    const auto exit = call.integer(1);
+    if (!exit) {
+      return std::unexpected{exit.error()};
+    }
+    const auto arrival = call.integer(2);
+    if (!arrival) {
+      return std::unexpected{arrival.error()};
+    }
+    auto change = StoryOrders::warpTo(*map, *exit, *arrival);
+    if (!change) {
+      return std::unexpected{change.error()};
+    }
+    yield_.wait = *change;
+    return ApiValue{};
+  };
+  published.push_back(api.publishWaiting(StoryNamespace, story_api::WarpTo, warpTo));
+  published.push_back(api.publishWaiting(StoryNamespace, story_api::WarpToWide, warpTo));
   published.push_back(
       api.publishWaiting(StoryNamespace, story_api::Teleport,
                          [this, &orders](const ApiCall& call) -> core::Result<ApiValue> {
@@ -127,6 +152,16 @@ core::Result<void> StoryLuaHost::publishFlowApi(StoryOrders& orders,
                            yield_.wait = *change;
                            return ApiValue{};
                          }));
+  published.push_back(api.publish(
+      StoryNamespace, story_api::MapNumber, [this](const ApiCall& call) -> core::Result<ApiValue> {
+        const auto id = call.text(0);
+        if (!id) {
+          return std::unexpected{id.error()};
+        }
+        return mapOperand(call, modules_).transform([](std::int64_t number) {
+          return ApiValue{number};
+        });
+      }));
   return firstFailure(published);
 }
 

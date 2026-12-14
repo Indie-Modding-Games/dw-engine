@@ -157,3 +157,18 @@ body #typing {
 	line-height: 26dp;
 	color: #b2b2b2;
 }
+
+body #panel.touch .button {
+	border: 3dp #90d9fa;
+	border-radius: 0;
+	background-color: #2d3840f0;
+	color: #d0d0d0;
+}
+body #name-box.touch {
+	border: 3dp #90d9fa;
+	border-radius: 0;
+	background-color: #2d3840f0;
+}
+
+/* The name box 177 pixels wide (531dp), so the typing hint keeps to one line under the cursor (O-80). */
+body #name-box { width: 531dp; }

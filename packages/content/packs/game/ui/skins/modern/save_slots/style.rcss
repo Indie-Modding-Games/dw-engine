@@ -7,3 +7,55 @@
 	padding-bottom: 8dp;
 	line-height: 24dp;
 }
+
+/* A one-line slot stays a 40dp row with its text in the middle (the devvago look's slot list, slots-original, keeps
+   its taller rows). */
+#panel:not(.skin-original):not(.slots-original) button.slot {
+	min-height: 24dp;
+}
+
+/* The page line: «Previous   1/3   Next» on one muted row. The page number is first in the document, so it moves
+   to the middle and Previous to the left. */
+#panel:not(.skin-original):not(.slots-original) #page,
+#panel:not(.skin-original):not(.slots-original) #previous,
+#panel:not(.skin-original):not(.slots-original) #next {
+	display: inline-block;
+	box-sizing: border-box;
+	height: 30dp;
+	margin: 6dp 0 0 0;
+	padding: 0 12dp;
+	border-width: 0;
+	border-radius: 6dp;
+	font-size: 14dp;
+	line-height: 30dp;
+	color: #9aa8ba;
+}
+
+#panel:not(.skin-original):not(.slots-original) #page {
+	position: relative;
+	left: 160dp;
+	width: 80dp;
+	text-align: center;
+}
+
+#panel:not(.skin-original):not(.slots-original) #previous {
+	position: relative;
+	left: -80dp;
+	width: 160dp;
+}
+
+#panel:not(.skin-original):not(.slots-original) #next {
+	width: 160dp;
+	text-align: right;
+}
+
+#panel:not(.skin-original):not(.slots-original) #previous:focus,
+#panel:not(.skin-original):not(.slots-original) #next:focus {
+	color: #ffffff;
+}
+
+#panel:not(.skin-original):not(.slots-original) #page.hidden,
+#panel:not(.skin-original):not(.slots-original) #previous.hidden,
+#panel:not(.skin-original):not(.slots-original) #next.hidden {
+	display: none;
+}

@@ -1,0 +1,7 @@
+# The card that a screenshot was saved (apps/game: screenshot_taker.cpp).
+screen: screenshot_notice
+entries:
+  - kind: Setting
+    name: "screenshot.file"
+    value: Text
+    summary: "The file the last screenshot went to; empty when it could not be written."

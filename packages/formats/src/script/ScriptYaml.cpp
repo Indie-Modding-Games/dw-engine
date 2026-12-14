@@ -124,6 +124,9 @@ YamlNode conditionToYaml(const Condition& condition) {
              YamlNode::scalar(std::string{vocabulary::combineName(condition.combine)}));
   }
   setArguments(node, condition.arguments, true);
+  if (!condition.species.empty()) {
+    node.set("species", YamlNode::scalar(condition.species));
+  }
   if (condition.code != vocabulary::entryCode(condition.test, variant, condition.combine)) {
     node.set(std::string{vocabulary::CodeKey}, hex(condition.code, 2));
   }

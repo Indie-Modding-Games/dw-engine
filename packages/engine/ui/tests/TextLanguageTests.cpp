@@ -84,7 +84,10 @@ function unknown() ui.send(t("nobody.has.this")) end
   const auto commands = ui->takeCommands();
   REQUIRE(commands.size() == 1);
   CHECK(commands[0].name == "languages");
-  CHECK(commands[0].value == UiValue{std::string{"de,en,es,fr,ja,ko,pt,ru,zh"}});
+  CHECK(
+      commands[0].value ==
+      UiValue{std::string{
+          "ca,da,de,el,en,es,fi,fil,fr,id,it,ja,ko,ms,nb,nl,pl,pt,pt_pt,ru,sr,sv,tr,uk,vi,zh,zh_hant"}});
 
   // A key no table has shows as itself, so the missing text is easy to spot.
   REQUIRE(ui->callScript("said", "unknown"));
@@ -157,13 +160,16 @@ TEST_CASE(
 namespace {
 
 // Samples at the left edge, at a size the fixture font draws three times larger (33 px over
-// 11-pixel cells).
+// 11-pixel cells). They name the original-look families as the original look's sheets do: without
+// the disc the game starts in the modern look, which writes the class in its own font.
 std::string lookDocument(std::string_view samples) {
   return std::format(R"rml(<rml>
 <head>
 	<link type="text/rcss" href="/ui/common/base.rcss"/>
 	<style>
 		div {{ position: absolute; left: 0; font-size: 33px; }}
+		body .original-look {{ font-family: original-look; }}
+		body .original-look.original-dialogue {{ font-family: original-look-dialogue; }}
 	</style>
 </head>
 <body>
@@ -217,6 +223,12 @@ TEST_CASE("original look text draws with the font the player picks, at once") {
   ui->setTextFont(TextFont::Original);
   ui->update();
   CHECK(ui->textFont() == TextFont::Original);
+  // Original draws the game pack's proportional font: its A and B advance 7 pixels each.
+  CHECK(widthOf(*ui, "bitmap") == doctest::Approx(42.0F));
+
+  ui->setTextFont(TextFont::Classic);
+  ui->update();
+  CHECK(ui->textFont() == TextFont::Classic);
   // The fixture's A and B advance 3 and 4 pixels, three times larger; ○'s 6 are trimmed to 4, as
   // its ink is one column wide (MaxBlankAfterInk).
   CHECK(widthOf(*ui, "bitmap") == doctest::Approx(21.0F));
@@ -250,6 +262,11 @@ TEST_CASE("in the script's textboxes a space advances as far as the glyph before
   ui->show("look");
   ui->update();
   REQUIRE(ui->textFont() == TextFont::Original);
+  // The proportional font's space keeps its 4 pixels in a textbox too (B and A advance 7).
+  CHECK(widthOf(*ui, "menu-b") == doctest::Approx(54.0F));
+  CHECK(widthOf(*ui, "dialogue-b") == doctest::Approx(54.0F));
+  ui->setTextFont(TextFont::Classic);
+  ui->update();
   // Elsewhere a space takes its own 2 pixels; in a textbox, the 4 of the B or the 3 of the A
   // before it (three times larger).
   CHECK(widthOf(*ui, "menu-b") == doctest::Approx(27.0F));

@@ -22,6 +22,7 @@ namespace dwe::session {
 class CardsAdapter;
 class EvolutionAdapter;
 class StoryAdapter;
+class WeatherCare;
 } // namespace dwe::session
 
 namespace dwe::app {
@@ -40,6 +41,9 @@ inline constexpr std::string_view PartnerMenuStatusPage = "status";
 // the field, not to the pause menu.
 inline constexpr std::string_view PartnerMenuShortcutPrefix = "shortcut:";
 inline constexpr std::string_view PartnerMenuShortcutContext = "shortcut";
+// "shortcut:items:<kind>" lists only the items of that kind (food, hp, mp or medicine; the care
+// menu's rows), as this setting; empty for the whole bag.
+inline constexpr std::string_view PartnerMenuFilterSetting = "partner_menu.filter";
 inline constexpr std::string_view PartnerMenuContextSetting = "partner_menu.context";
 inline constexpr std::string_view PartnerMenuBattleContext = "battle";
 // The console's and the scripts' give_item("<item id> <count>"): puts items in the bag, as a debug
@@ -70,6 +74,8 @@ struct PartnerMenuDesc {
   // The evolution rules, for the hours the partner's level checks from on the status page's
   // extras; it may be null.
   const session::EvolutionAdapter* evolution = nullptr;
+  // The weather the partner likes and dislikes, for the status page; it may be null.
+  const session::WeatherCare* weatherCare = nullptr;
   // The field's feeding scene, which the bag's Use starts when it can; null: the bag uses the
   // item at once.
   FeedScene* feed = nullptr;

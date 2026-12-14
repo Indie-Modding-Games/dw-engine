@@ -23,10 +23,17 @@ constexpr std::string_view DigimonKey = "digimon";
 constexpr std::string_view RarityKey = "sprite_id";
 constexpr std::string_view MeritKey = "merit_value";
 constexpr std::string_view IconPaletteKey = "icon_palette";
+constexpr std::string_view NameKey = "name";
+constexpr std::string_view IconKey = "icon";
+
+std::string optionalText(YamlReader& reader, const YamlNode& node, std::string_view key) {
+  const YamlNode* value = node.find(key);
+  return value != nullptr ? reader.text(*value) : std::string{};
+}
 
 CardEntry readCard(YamlReader& reader, const YamlNode& node) {
   if (!reader.expectKeys(node, "a card", {IndexKey, DigimonKey, RarityKey, MeritKey},
-                         {IconPaletteKey})) {
+                         {IconPaletteKey, NameKey, IconKey})) {
     return {};
   }
   const YamlNode& digimon = reader.field(node, DigimonKey);
@@ -34,7 +41,9 @@ CardEntry readCard(YamlReader& reader, const YamlNode& node) {
           .digimon = YamlReader::isNull(digimon) ? std::string{} : reader.text(digimon),
           .rarity = reader.integer<std::int32_t>(reader.field(node, RarityKey)),
           .meritValue = reader.integer<std::int32_t>(reader.field(node, MeritKey)),
-          .iconPalette = reader.optionalInteger<std::int32_t>(node, IconPaletteKey)};
+          .iconPalette = reader.optionalInteger<std::int32_t>(node, IconPaletteKey),
+          .name = optionalText(reader, node, NameKey),
+          .icon = optionalText(reader, node, IconKey)};
 }
 
 } // namespace

@@ -58,10 +58,11 @@ void CharacterShadows::drawShadows(float alpha) {
   const render::ShadowSpot spot{.texture = *texture, .texel = ShadowTexel, .texels = ShadowTexels};
   const float hour = static_cast<float>(timeOfDayLightState_.clock->time().hour) +
                      (static_cast<float>(timeOfDayLightState_.clock->time().minute) / 60.0F);
-  const render::SunShadow sun =
+  render::SunShadow sun =
       core_.graphics.shadows == ShadowMode::Sun
           ? render::sunAt(hour, timeOfDayLightState_.schedule, fieldGraphicsState_.outdoor)
           : render::SunShadow{};
+  sun.strength *= timeOfDayLightState_.weatherLight.sunShadow;
   // The sun's shadows first, so the round ones under the feet go over them.
   std::vector<render::ShadowCaster> casters;
   const auto cast = [&](scene::Entity entity, float radius) {

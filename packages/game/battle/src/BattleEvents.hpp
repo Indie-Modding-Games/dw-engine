@@ -57,6 +57,9 @@ enum class EventKind : std::uint8_t {
   StanceChanged,     // `fighter` moves by stance `amount` (Stance)
   DefenseBroken,   // the defense bar of `fighter` filled: its defense is broken for `amount` frames
   DefenseRestored, // the break of `fighter` ended
+  CriticalHit,     // `move` of `other` hits `fighter` critically (a ruleset's battle_extras)
+  WildEvolutionStarted, // the wild `fighter` begins to evolve: the fight freezes `amount` frames
+  WildEvolved,          // the wild `fighter` is now its new species (its combatant's)
 };
 
 struct BattleEvent {

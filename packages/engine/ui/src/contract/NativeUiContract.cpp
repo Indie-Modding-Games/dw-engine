@@ -46,10 +46,12 @@ constexpr std::array NativeContract{
     native("ui", "ui.languages", TableValue, "(): string[]",
            "The languages the player can choose."),
     native(
-        "ui", "ui.upper", TextValue, "(text: string): string",
-        "The text in capitals, accented, Greek and Cyrillic letters too (`string.upper` only knows ASCII)."),
-    native("ui", "ui.lower", TextValue, "(text: string): string",
-           "The text in small letters, in the same alphabets."),
+        "ui", "ui.upper", TextValue, "(text: string, language?: string): string",
+        "The text in capitals, accented, Vietnamese, Greek and Cyrillic letters too (`string.upper` only "
+        "knows ASCII), as the language writes them (Turkish İ, Greek without accents): the one given, "
+        "else the player's."),
+    native("ui", "ui.lower", TextValue, "(text: string, language?: string): string",
+           "The text in small letters, in the same alphabets and languages."),
     native("ui", "ui.skins", TableValue, "(): string[]", "The skins the player can choose."),
     native("ui", "ui.skin_name_key", TextValue, "(id: string): string",
            "The text key of a skin's name; empty if it does not exist."),

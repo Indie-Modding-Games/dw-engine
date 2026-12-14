@@ -19,6 +19,9 @@ TEST_CASE("the menus say which portrait the game draws over them, and nothing el
   CHECK_FALSE(off.medal.has_value());
   CHECK_FALSE(MenuPortraits::of(false, false, 1.5, Medals).medal.has_value());
   CHECK_FALSE(MenuPortraits::of(false, false, -1.0, Medals).medal.has_value());
+  // The collections screen's card reports a medal the same way.
+  CHECK(MenuPortraits::medalOf(14.0, Medals) == 14);
+  CHECK_FALSE(MenuPortraits::medalOf(-1.0, Medals).has_value());
 }
 
 } // namespace dwe::app

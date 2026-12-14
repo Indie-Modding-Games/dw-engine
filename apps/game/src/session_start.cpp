@@ -5,6 +5,7 @@
 #include <CoreMessage.hpp>
 #include <GameMode.hpp>
 #include <InventoryAdapter.hpp>
+#include <NewGamePlus.hpp>
 #include <SaveSettings.hpp>
 #include <SaveSlots.hpp>
 #include <StoryAdapter.hpp>
@@ -33,8 +34,8 @@ std::uint64_t newSeed() {
 }
 
 // Starts the playthrough itself: the slot's save, or a new game (AppFlow saves it to its slot).
-core::Result<void> begin(session::GameSession& session, const PlayStart& start,
-                         std::uint64_t seed) {
+core::Result<void> begin(session::GameSession& session, const session::GameSystems& systems,
+                         const PlayStart& start, std::uint64_t seed) {
   if (start.networkSaveText) {
     auto file = game::save::parseSaveFile(*start.networkSaveText);
     if (!file)
@@ -53,7 +54,10 @@ core::Result<void> begin(session::GameSession& session, const PlayStart& start,
                                                          : game::save::slotFileName(*start.load)));
     return {};
   }
-  if (auto started = session.startNewGame(start.choice.value_or(session::NewGameChoice{}));
+  const session::NewGameChoice choice = start.choice.value_or(session::NewGameChoice{});
+  if (auto started = start.carryFrom
+                         ? session::startNewGamePlus(session, systems, *start.carryFrom, choice)
+                         : session.startNewGame(choice);
       !started) {
     return started;
   }
@@ -183,7 +187,7 @@ core::Result<GameStart> startGame(const assets::VirtualFileSystem& files, const 
     return core::fail(core::formatMessage(messages::SessionFailed, session.error().message));
   }
   start.session = std::move(*session);
-  if (auto begun = begin(*start.session, play, seed); !begun) {
+  if (auto begun = begin(*start.session, start.systems, play, seed); !begun) {
     return core::fail(core::formatMessage(messages::SessionFailed, begun.error().message));
   }
 

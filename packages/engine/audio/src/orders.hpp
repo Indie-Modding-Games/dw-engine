@@ -36,6 +36,12 @@ struct StopOrder {
   VoiceId voice;
 };
 
+// A playing voice's new gain, 0 to 1: it ramps there (VolumeRampSeconds) without starting again.
+struct GainOrder {
+  VoiceId voice;
+  float gain = 1.0F;
+};
+
 struct VolumeOrder {
   VolumeControl control = VolumeControl::Master;
   float volume = 1.0F;
@@ -61,8 +67,8 @@ struct ReverbOrder {
   bool enabled = true;
 };
 
-using Order =
-    std::variant<PlayOrder, StopOrder, VolumeOrder, MusicOrder, MusicStopOrder, ReverbOrder>;
+using Order = std::variant<PlayOrder, StopOrder, GainOrder, VolumeOrder, MusicOrder, MusicStopOrder,
+                           ReverbOrder>;
 
 // A voice ended: it played out, was stopped or was replaced.
 struct VoiceEnded {

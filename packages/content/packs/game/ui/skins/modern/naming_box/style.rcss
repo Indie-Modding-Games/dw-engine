@@ -1,0 +1,4 @@
+/* The naming card is opaque, so the speaker behind it never shows through the keys. */
+#panel:not(.skin-original) {
+	background-color: #1a2330;
+}

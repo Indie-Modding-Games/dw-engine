@@ -1,0 +1,8 @@
+# The touch controls' layout editor (ui/touch_layout_editor).
+title: "Diseño táctil"
+help: "Arrastra un control para moverlo y luego cambia su tamaño o sepáralo. Esc o Listo guarda el diseño."
+smaller: "Más pequeño"
+bigger: "Más grande"
+split: "Separar / unir"
+reset: "Restablecer"
+done: "Listo"

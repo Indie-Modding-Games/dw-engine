@@ -39,6 +39,14 @@ struct SaveDialog {
   friend bool operator==(const SaveDialog&, const SaveDialog&) = default;
 };
 
+// The save a New Game+ starts from (apps/docs/modules/apps/game.md, «New Game+»): the newest manual
+// save written after the ending, with the ruleset and the mode the new game keeps.
+struct ClearedSave {
+  game::save::SlotId slot;
+  std::string rulesetId;
+  std::string mode;
+};
+
 // What the title screen does with the save slots (apps/docs/architecture/save-and-load.md, 3.4, 3.5
 // and 4): the lists, the questions, and the game each answer starts. It knows no UI: the game
 // publishes its settings and shows the documents.
@@ -49,8 +57,9 @@ public:
 
   // Whether there are slots to list; without them a new game starts with no list.
   [[nodiscard]] bool keepsSaves() const { return slots_ != nullptr; }
-  // The main menu's settings: whether there is a slot to continue.
+  // The main menu's settings: whether there is a slot to continue, and a cleared one.
   [[nodiscard]] screens::ScreenSettings titleSettings() const;
+  [[nodiscard]] std::optional<ClearedSave> clearedSave() const;
 
   // Reads the slots again and lists those `mode` can choose, as the save_slots document's
   // settings.

@@ -39,3 +39,12 @@ lines:
   # openRecycleShop (script_menu.c:584): its options (buy or leave) and what it says when nothing is left.
   recycle_choices: 3
   sold_out: 12
+# Stalls: counters that only sell their own items (item ids), at the item's value and with no baby discount. A story
+# patch opens one with engine routine 264 and the stall's place in this list in variable 254 (ShopStall;
+# apps/docs/modding/story.md, «Stalls»). The original has no stalls: these are the meat farm's sales in any amount
+# (story/patches/meat_farm_207.lua, option bulk_trades), which the original sells one at a time for 500 bits.
+stalls:
+  # 0: Palmon's Giant Meat.
+  - [giant_meat]
+  # 1: Vegiemon's vegetables.
+  - [supercarrot, hawk_radish]

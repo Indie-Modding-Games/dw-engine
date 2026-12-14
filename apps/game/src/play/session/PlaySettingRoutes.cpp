@@ -60,6 +60,14 @@ void PlaySettingRoutes::shownFlag(const ui::UiValue& value) {
   }
 }
 
+template <contract::OptionId Option, auto Saved>
+void PlaySettingRoutes::namingFlag(const ui::UiValue& value) {
+  shownFlag<Option, Saved>(value);
+  if (parts_.scenes.namingBox != nullptr) {
+    parts_.scenes.namingBox->choose(namingChoicesOf(parts_.core.userSettings.ui));
+  }
+}
+
 void PlaySettingRoutes::freeExploration(const ui::UiValue& value) {
   parts_.scenes.freeExploration.change(value);
 }
@@ -114,15 +122,6 @@ void PlaySettingRoutes::rareItems(const ui::UiValue& value) {
   if (const bool* rare = std::get_if<bool>(&value)) {
     parts_.core.game.systems.raising.fieldItems->rare().setEnabled(*rare);
     shownFlag<contract::OptionId::RareItems, &RuleSettings::rareItems>(value);
-  }
-}
-
-void PlaySettingRoutes::longNames(const ui::UiValue& value) {
-  if (const bool* longNames = std::get_if<bool>(&value)) {
-    if (parts_.scenes.namingBox != nullptr) {
-      parts_.scenes.namingBox->setLongNames(*longNames);
-    }
-    shownFlag<contract::OptionId::LongNames, &UiSettings::longNames>(value);
   }
 }
 

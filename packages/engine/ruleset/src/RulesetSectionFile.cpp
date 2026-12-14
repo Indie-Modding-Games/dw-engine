@@ -234,6 +234,9 @@ core::Result<std::string> patchSectionText(std::string_view fileText, const Yaml
 
 core::Result<std::filesystem::path> saveSection(const assets::VirtualFileSystem& vfs,
                                                 const Section& section) {
+  if (section.patched) {
+    return core::fail(formatMessage(messages::PatchedNotSaved, section.name));
+  }
   auto id = sectionId(section);
   if (!id) {
     return std::unexpected{id.error()};

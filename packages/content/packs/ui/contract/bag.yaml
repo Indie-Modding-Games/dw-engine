@@ -19,7 +19,7 @@ entries:
     name: "bag.slot"
     value: Table
     signature: "(index: integer): table"
-    summary: "A slot: empty, name, description, description_species, count, dimmed, usable, discardable, item_color, icon, icon_rect, favorite."
+    summary: "A slot: empty, name, description, description_species, count, dimmed, usable, discardable, item_color, icon, icon_rect, favorite, care (the kinds of care it answers: food, hp, mp, medicine)."
   - kind: Query
     name: "bag.result"
     value: Table

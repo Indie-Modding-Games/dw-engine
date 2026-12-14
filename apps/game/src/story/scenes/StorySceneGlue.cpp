@@ -52,6 +52,15 @@ void StorySceneGlue::update(session::StoryScenes& scenes, BattleScreen& battle,
   menus_.gym.update(scenes);
   tournament_.update(scenes, battle, scene);
   updateScreens(scenes);
+  if (screens_.schedule != nullptr) {
+    if (auto entry = screens_.schedule->takeCupEntry(); entry && entry->curling) {
+      if (entry->storyWaits) {
+        scenes.screenClosed();
+      }
+    } else if (entry) {
+      tournament_.startAdded(entry->cup, entry->storyWaits, scenes, scene);
+    }
+  }
   if (std::exchange(menus_.saveMachineClosed, false) && menus_.saveMachineWaits) {
     menus_.saveMachineWaits = false;
     scenes.screenClosed();

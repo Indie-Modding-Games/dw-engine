@@ -1,0 +1,35 @@
+menu: "Menu"
+# The field status. {hour} and {minute} are the game time with two digits each (00-23 and 00-59).
+clock.time: "{hour}:{minute}"
+# {day} is the day of the year (1-30 in the original's calendar) and {year} the year, both counted from 1.
+clock.date: "Dzień {day}, rok {year}"
+need.hunger: "Głód"
+need.sleep: "Sen"
+need.toilet: "Toaleta"
+need.tired: "Zmęczenie"
+need.injured: "Rana"
+need.sick: "Choroba"
+# The shop job's bar (the option shop_job_bar): its title, the customers served ({served} of {total}), the takings
+# against the total that makes the shopkeeper join ({tally} of {goal} bits) and the next mark: the better pay from
+# {tally}, the join from {tally}, then the join reached.
+shop_job.title: "Praca w sklepie"
+shop_job.customers: "Klienci {served}/{total}"
+shop_job.tally: "{tally} / {goal} bitów"
+shop_job.better_pay: "Lepsza płaca od {tally}"
+shop_job.join_from: "Dołącza do miasta od {tally}"
+shop_job.joins: "Dołącza do miasta!"
+shop_job.mark.pay: "Lepsza płaca"
+shop_job.mark.join: "Dołącza"
+shop_job.mark.bonus: "Premia"
+shop_job.bonus_from: "Premia od {tally}"
+shop_job.bonus_reached: "Premia zdobyta!"
+# The round minimap (an engine improvement): the north mark on its ring and the day under it, next to the time (clock.time).
+minimap.north: "N"
+minimap.day: "Dzień {day}"
+# The lives box's word (on losing one), for skins that write it instead of the original's picture.
+lives_box.label: "Życia"
+# The care alerts in the partner's bubble and the care menu's badge (apps/docs/guides/quality-of-life.md).
+alert.low_hp: "Mało HP"
+alert.low_mp: "Mało MP"
+alert.scold: "Skarć teraz"
+care.badge: "Wymaga opieki"

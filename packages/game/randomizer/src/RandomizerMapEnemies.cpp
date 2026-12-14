@@ -19,6 +19,12 @@ constexpr std::int32_t EmptyMoveAnimation = 0xFF;
 
 void giveMoves(const Randomizer& randomizer, std::string_view map, std::size_t slot,
                const assets::DigimonRow& row, assets::MapNpc& npc) {
+  equipMoves(row, npc, randomizer.hash("enemy_moves", {map, std::to_string(slot)}));
+}
+
+} // namespace
+
+void equipMoves(const assets::DigimonRow& row, assets::MapNpc& npc, std::uint64_t roll) {
   std::vector<std::int32_t> known;
   for (std::size_t index = 0; index < row.moves.size(); ++index) {
     if (row.moves.at(index)) {
@@ -28,8 +34,7 @@ void giveMoves(const Randomizer& randomizer, std::string_view map, std::size_t s
   if (known.empty()) {
     return;
   }
-  const std::size_t start =
-      randomizer.hash("enemy_moves", {map, std::to_string(slot)}) % known.size();
+  const std::size_t start = roll % known.size();
   std::size_t used = 0;
   for (std::int32_t& move : npc.moves) {
     if (move == EmptyMoveAnimation) {
@@ -39,8 +44,6 @@ void giveMoves(const Randomizer& randomizer, std::string_view map, std::size_t s
     ++used;
   }
 }
-
-} // namespace
 
 StagePools stagePools(const assets::DigimonTable& species, std::span<const std::string> roster) {
   StagePools pools;

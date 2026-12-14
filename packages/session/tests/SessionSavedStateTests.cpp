@@ -22,6 +22,7 @@ using dwe::session::testing::newGame;
 using dwe::session::testing::startedSession;
 using dwe::session::testing::TestPacks;
 using dwe::session::testing::testSessionDesc;
+using dwe::session::testing::session_rig::placedOn;
 using dwe::session::testing::session_rig::throughText;
 
 TEST_CASE("a finished game saves where it continues and loads finished until a story save") {
@@ -29,16 +30,7 @@ TEST_CASE("a finished game saves where it continues and loads finished until a s
   // player's position; writeSavegame and loadSavegame keep MAIN_STATE; openSaveMachine sets 1.
   const TestPacks packs;
   const auto session = newGame(packs, nullptr);
-  SaveFile placed = session->saves().saveFile().value();
-  dwe::core::YamlNode field = dwe::core::YamlNode::mapping();
-  field.set("map", dwe::core::YamlNode::scalar("tend"));
-  dwe::core::YamlNode position = dwe::core::YamlNode::sequence();
-  for (const char* axis : {"1", "2", "3"}) {
-    position.append(dwe::core::YamlNode::scalar(axis));
-  }
-  field.set("position", position);
-  field.set("yaw", dwe::core::YamlNode::scalar("0.5"));
-  placed.sections.at("field").state = field;
+  const SaveFile placed = placedOn(session->saves().saveFile().value(), "tend", "0.5");
   REQUIRE(session->saves().loadFile(throughText(placed)));
   CHECK_FALSE(session->progress().gameCleared());
 

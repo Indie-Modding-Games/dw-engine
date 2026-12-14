@@ -1,0 +1,19 @@
+# The stream effects' strip (apps/game: stream/stream_director.cpp).
+screen: stream_notice
+entries:
+  - kind: Setting
+    name: "stream.choices"
+    value: Text
+    summary: "The effects on the vote, by id, split by |."
+  - kind: Setting
+    name: "stream.tallies"
+    value: Text
+    summary: "Their votes, in the same order, split by |."
+  - kind: Setting
+    name: "stream.seconds"
+    value: Number
+    summary: "The seconds left on the vote."
+  - kind: Setting
+    name: "stream.fired"
+    value: Text
+    summary: "The last effect fired and the viewer who picked it, split by |; empty before the first."

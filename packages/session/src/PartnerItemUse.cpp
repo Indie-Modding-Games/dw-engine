@@ -53,7 +53,9 @@ public:
 
   bool accepts(const ItemEffect& effect, UseContext /*context*/) override {
     return !session_->partner().hunger().refuses(
-        {.item = effect.item, .check = refusalCheck(effect)});
+        {.item = effect.item,
+         .check = refusalCheck(effect),
+         .food = effect.handler == assets::ItemHandler::Food});
   }
 
   void apply(const ItemEffect& effect, UseContext /*context*/) override {

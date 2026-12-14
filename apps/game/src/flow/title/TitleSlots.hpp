@@ -35,6 +35,9 @@ public:
   // fresh: opened from the main menu, so the list starts over at its first page and row instead of
   // the row a question or the rules came back to.
   void showList(SlotListMode mode, bool fresh = false);
+  // The New Game+ list (apps/docs/modules/apps/game.md, «New Game+»): the empty slots, and the
+  // newest cleared save carried into the game chosen. False without a cleared save.
+  bool showPlusList();
   // The list is no longer behind the title's screens (the main menu shows instead).
   void forget() { listShown_ = false; }
   void choose(const ui::UiValue& entry);
@@ -54,6 +57,7 @@ private:
   std::optional<game::save::SaveSlots> slots_;
   SaveFlow flow_;
   bool listShown_ = false;
+  std::optional<ClearedSave> carry_;
 };
 
 } // namespace dwe::app

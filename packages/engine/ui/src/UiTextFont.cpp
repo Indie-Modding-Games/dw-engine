@@ -18,6 +18,7 @@ namespace {
 
 constexpr std::string_view ModernName = "modern";
 constexpr std::string_view OriginalName = "original";
+constexpr std::string_view ClassicName = "classic";
 
 // dwx cook keeps the images under font/ as PNG (assets::PngOnlyImages), whose exact pixels
 // BitmapFont reads.
@@ -60,7 +61,15 @@ FallbackChain readFallbackChain(assets::YamlReader& reader, const core::YamlNode
 } // namespace
 
 std::string_view textFontName(TextFont font) {
-  return font == TextFont::Original ? OriginalName : ModernName;
+  switch (font) {
+  case TextFont::Original:
+    return OriginalName;
+  case TextFont::Classic:
+    return ClassicName;
+  case TextFont::Modern:
+    break;
+  }
+  return ModernName;
 }
 
 std::optional<TextFont> textFontNamed(std::string_view name) {
@@ -69,6 +78,9 @@ std::optional<TextFont> textFontNamed(std::string_view name) {
   }
   if (name == OriginalName) {
     return TextFont::Original;
+  }
+  if (name == ClassicName) {
+    return TextFont::Classic;
   }
   return std::nullopt;
 }
@@ -81,10 +93,23 @@ core::Result<OriginalLook> parseOriginalLook(std::string_view yaml) {
   assets::YamlReader reader;
   OriginalLook look;
   reader.expectKeys(*tree, "original_look", {"family", "default", "modern", "original"},
-                    {"dialogue_family"});
+                    {"dialogue_family", "condensed_family", "proportional"});
   look.family = reader.text(reader.field(*tree, "family"));
   if (const core::YamlNode* dialogue = tree->find("dialogue_family"); dialogue != nullptr) {
     look.dialogueFamily = reader.text(*dialogue);
+  }
+  if (const core::YamlNode* condensed = tree->find("condensed_family"); condensed != nullptr) {
+    look.condensedFamily = reader.text(*condensed);
+  }
+  if (const core::YamlNode* proportional = tree->find("proportional"); proportional != nullptr) {
+    reader.expectKeys(*proportional, "proportional", {"atlas", "meta", "baseline"});
+    const core::YamlNode& atlas = reader.field(*proportional, "atlas");
+    look.proportionalAtlas = reader.text(atlas);
+    if (reader.ok() && !isFontAtlasId(look.proportionalAtlas)) {
+      reader.fail(atlas, messages::FontAtlasOutsideFonts);
+    }
+    look.proportionalMeta = reader.text(reader.field(*proportional, "meta"));
+    look.proportionalBaseline = reader.integer<int>(reader.field(*proportional, "baseline"));
   }
   const core::YamlNode& choice = reader.field(*tree, "default");
   if (const auto font = textFontNamed(reader.text(choice))) {

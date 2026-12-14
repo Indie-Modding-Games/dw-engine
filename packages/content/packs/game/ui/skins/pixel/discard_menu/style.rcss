@@ -6,7 +6,7 @@ body #window {
 	border: 3dp transparent;
 	background-color: transparent;
 	decorator: image(nb-brk-tl scale-none left top) border-box, image(nb-brk-br scale-none right bottom) border-box,
-		ninepatch(nb-half-outer, nb-half-inner, 1) border-box;
+		ninepatch(nb-box-outer, nb-box-inner, 1) border-box;
 }
 
 .label,
@@ -70,6 +70,9 @@ body .row.stuck {
 	color: #f2f0e1;
 }
 
+#prompts .prompt { display: inline; padding-right: 0; background-color: transparent; }
+#prompts .prompt.hidden { display: none; }
+
 /* The «is it OK?» box (312,297 336 x 126): the question, then the two answers on one line. */
 body #confirm {
 	border: 3dp transparent;
@@ -110,3 +113,6 @@ body #description {
 	line-height: 60dp;
 	color: #f2f0e1;
 }
+
+/* The key row 9dp higher, off the dialogue box's top edge (P-105). */
+#prompts { top: 453dp; }

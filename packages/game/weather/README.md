@@ -4,8 +4,18 @@ The field's weather: what the weather is on each map and when it changes.
 
 ## Public files
 
+- `WeatherBites.hpp`: the percent a weather adds to or takes from the fish's bite chances
 - `WeatherClimate.hpp`: the climate rules and the weather each map has at each hour
+- `WeatherEffects.hpp`: what the weather changes in play: the ruleset's weather_effects section
+- `WeatherEffectsYaml.hpp`: the readers the weather_effects section's blocks share
+- `WeatherExposure.hpp`: what a long spell outdoors under one weather does to the partner: tiredness and a chance of falling sick
+- `WeatherHarvest.hpp`: the farm's harvest after a wet or a dry spell of the last hours
+- `WeatherKinds.hpp`: the weathers a pack defines as data: their look, veil, falling particles and sound loop
 - `WeatherLook.hpp`: what the weather looks like on screen, each part from 0 to 1
+- `WeatherMood.hpp`: the weather each species likes and dislikes, and how it sways the partner's happiness
+- `WeatherShelters.hpp`: the sheltered rectangles of a map where rain and snow do not fall
+- `WeatherSpawns.hpp`: the species a weather brings onto a map instead of its plain wild enemies
+- `WeatherYaml.hpp`: the number readers the weather's yaml files share
 
 ## Diagram
 

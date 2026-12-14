@@ -13,15 +13,17 @@ class Ui;
 
 namespace dwe::app {
 
+class MeritShopScreen;
 class TradeScreen;
 struct UserSettings;
 
-// Whether trades and card packs go by the bundle: the trade screen and the card shop follow the
-// player's setting, which the options page shows and changes.
+// Whether trades and card packs go by the bundle: the trade screen, the card shop and the merit
+// exchange follow the player's setting, which the options page shows and changes.
 class BulkTrades {
 public:
   struct Deps {
     TradeScreen& trades;
+    MeritShopScreen& merits;
     session::GameSystems& systems;
     ui::Ui& ui;
     UserSettings& settings;

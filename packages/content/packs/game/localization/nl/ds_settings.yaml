@@ -1,0 +1,5 @@
+# The Android DS panel's settings (ui/ds_settings).
+select: "Select"
+debug: "Debug"
+close: "Terug"
+layout: "Indeling"

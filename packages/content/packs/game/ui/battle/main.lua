@@ -106,6 +106,7 @@ local function draw_fight(document, state)
   battle_finisher.draw(document)
   draw_revive(document, state)
   draw_match_clock(document, state)
+  battle_weather.draw(document)
   battle_folder.draw(document)
 end
 

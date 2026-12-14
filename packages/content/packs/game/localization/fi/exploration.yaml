@@ -1,0 +1,8 @@
+title: "Minne?"
+place: "{name} ({map})"
+story: "tarina"
+stay: "Jää tähän"
+previous: "Edellinen"
+next: "Seuraava"
+page: "{page}/{pages}"
+subtitle: "Tutkimisoikotiet (dev) ovat päällä. Kytke ne pois kehittäjävalikosta (Ctrl+Shift+F9)."

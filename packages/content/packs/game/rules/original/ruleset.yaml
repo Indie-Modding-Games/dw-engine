@@ -61,3 +61,5 @@ sections:
   - poop_care
   - difficulty
   - randomizer
+  - weather_effects
+  - daily_pickups

@@ -17,6 +17,8 @@ inline constexpr std::string_view EvolutionNoticeCancelSetting = "evolution_noti
 inline constexpr std::string_view EvolutionNoticeFillSetting = "evolution_notice.fill";
 // Whether the short-life warning shows.
 inline constexpr std::string_view EvolutionNoticeLifeSetting = "evolution_notice.life";
+// The stage of the new form once the evolution scene draws it (1 Fresh to 6 Mega), 0 otherwise.
+inline constexpr std::string_view EvolutionNoticeStageSetting = "evolution_notice.stage";
 // The option: a UI setting the partner page reads, true or false, on by default, kept in the user
 // settings.
 inline constexpr std::string_view EvolutionTimerInfoSetting = "evolution_timer_info";
@@ -65,13 +67,14 @@ public:
   EvolutionNotice(const EvolutionNotice&) = delete;
   EvolutionNotice& operator=(const EvolutionNotice&) = delete;
 
-  void update(std::optional<float> cancelFill, bool life);
+  void update(std::optional<float> cancelFill, bool life, std::int32_t stage);
 
 private:
   ui::Ui* ui_;
   bool cancel_ = false;
   float fill_ = 0.0F;
   bool life_ = false;
+  std::int32_t stage_ = 0;
 };
 
 } // namespace dwe::app

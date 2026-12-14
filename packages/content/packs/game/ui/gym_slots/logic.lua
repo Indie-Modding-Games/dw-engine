@@ -11,6 +11,10 @@
 local reels = 3
 local rows = 4
 local symbols = 7
+-- TRN_SLOT_SPRITE1: each symbol's picture, 32 x 32 at u = (symbol - 1) x 32, v 216 of the
+-- trai00 map's texture (its CLUT is the image's palette 3), the same in every look.
+local symbol_pixels = 32
+local symbol_v = 216
 -- One pixel of the original is 3dp; its screen's middle is 120 pixels from the top.
 local dp = 3
 local middle_y = 120
@@ -49,9 +53,17 @@ local function fill_reels(document)
     for row = 0, rows - 1 do
       local symbol = math.floor(number(base .. "row" .. row, 0))
       local cell = document:get("cell-" .. reel .. "-" .. row)
-      cell:set_text(symbol > 0 and tostring(symbol) or "")
       for index = 1, symbols do
         cell:set_class("symbol-" .. index, index == symbol)
+      end
+      local picture = document:get("symbol-" .. reel .. "-" .. row)
+      picture:set_class("hidden", symbol <= 0)
+      if symbol > 0 then
+        local u = (symbol - 1) * symbol_pixels
+        picture:set_attribute(
+          "rect",
+          string.format("%d %d %d %d", u, symbol_v, symbol_pixels, symbol_pixels)
+        )
       end
     end
     local offset = math.floor(number(base .. "offset", 0))

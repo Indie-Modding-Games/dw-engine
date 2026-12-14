@@ -2,3 +2,25 @@
    "How many?" box stay clear of the minimap in the top right corner (medium size at any aspect, large on wide ones). */
 
 body #window, body #amount { left: 30dp; }
+
+/* The boxes as the modern slate cards, "How many?" and the dialogue in the look's 22dp, the speaker bold in amber
+   (the player's own name in the text's ink). The skins that extend this one mark the frame skin-original. */
+#frame:not(.skin-original) .original-box {
+	border: 1dp #3a4a5e;
+	border-radius: 8dp;
+	background-color: #1a2330f0;
+}
+
+#frame:not(.skin-original) #amount,
+#frame:not(.skin-original) #talk {
+	font-size: 22dp;
+}
+
+#frame:not(.skin-original) #speaker {
+	font-weight: bold;
+	color: #f0a73a;
+}
+
+#frame:not(.skin-original) #speaker.player {
+	color: #e8edf3;
+}

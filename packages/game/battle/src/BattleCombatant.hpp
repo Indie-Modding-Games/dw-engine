@@ -1,6 +1,7 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <Traits.hpp>
 
 #include <array>
 #include <cstddef>
@@ -95,6 +96,13 @@ struct Combatant {
   MoveVariants moveVariants;
   // Where it stands when the battle starts, in world axes, as every position of the battle.
   Point position;
+  // Its species traits (ruleset Traits.hpp): the partner's, or a versus fighter's own species';
+  // wild fighters, cup rivals and bosses have none.
+  ruleset::TraitEffects traits{};
+  // The player level perks: points added to its technique-learning roll, and the signed percent
+  // change of the bits a won battle gives.
+  std::int32_t learnRollBonus = 0;
+  std::int32_t wonBitsPercent = 0;
 };
 
 // A charge mode stored as a number (an NPC record, the partner's state), clamped to a known mode.

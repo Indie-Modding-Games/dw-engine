@@ -55,6 +55,9 @@ bool endStalemate(BattleCore& core, const BattleContext& context);
 // each has (apps/docs/architecture/coop-difficulty.md §4); their original stats stay in
 // startStats, which the rewards read.
 void scaleEnemies(BattleCore& core);
+// An enemy fighter made from `combatant` as a battle starts it (with the difficulty's stats).
+core::Result<Fighter> enemyFighterOf(const Combatant& combatant, const BattleRules& rules,
+                                     const MoveCatalog& moves, bool scripted);
 // The frame's context, with its events going to `events`.
 BattleContext contextOf(BattleCore& core, BattleEvents& events);
 [[nodiscard]] core::Result<void> commandable(const BattleCore& core, FighterId side);

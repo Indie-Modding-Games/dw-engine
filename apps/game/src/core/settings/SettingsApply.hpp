@@ -8,6 +8,7 @@
 #include <optional>
 #include <string_view>
 
+#include "core/settings/BattleRewardOptions.hpp"
 #include "core/settings/CoopOptions.hpp"
 #include "core/settings/GameRuleOptions.hpp"
 #include "core/settings/SceneOptions.hpp"
@@ -46,6 +47,7 @@ public:
 
   [[nodiscard]] GraphicsChanger& graphics() { return scene_.graphics(); }
   [[nodiscard]] BattleSpeedChanger& battleSpeed() { return rules_.battleSpeed(); }
+  [[nodiscard]] const GameSpeedChanger& gameSpeed() const { return rules_.gameSpeed(); }
   [[nodiscard]] const WalkControlChanger& walkControl() const { return scene_.walkControl(); }
   void changeShopJobMode(std::string_view mode) { rules_.changeShopJobMode(mode); }
   void changeHdScenery(const ui::UiValue& value) { scene_.changeHdScenery(value); }
@@ -56,6 +58,7 @@ private:
   SceneOptions scene_;
   SoundOptions sound_;
   GameRuleOptions rules_;
+  BattleRewardOptions rewards_;
   CoopOptions coop_;
   UiToggleOptions uiToggles_;
   TitleToggleOptions titleToggles_;

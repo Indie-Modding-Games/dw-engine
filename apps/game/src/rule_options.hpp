@@ -58,6 +58,8 @@ struct RuleChoices {
   bool chooseEggAfterLivesLost = false;
   // evolution.selection random_eligible: a draw among every qualifying target.
   bool randomEligibleEvolution = false;
+  // gym count: a fifth of the delay and five points a frame.
+  bool fastTallies = false;
 
   friend bool operator==(const RuleChoices&, const RuleChoices&) = default;
 };

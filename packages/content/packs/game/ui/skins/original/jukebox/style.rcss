@@ -3,7 +3,7 @@
 
 body #window, body #talk {
 	border: 3dp transparent;
-	background-color: #2d384080;
+	background-color: #2d3840b8;
 	decorator: original-box(3dp) border-box, image(box-tl scale-none left top) border-box, image(box-tr scale-none right top) border-box,
 		image(box-bl scale-none left bottom) border-box, image(box-br scale-none right bottom) border-box;
 }
@@ -23,3 +23,6 @@ body #speaker { color: #f8f800; }
 .row {
 	font-size: 33dp;
 }
+
+/* A long title stops at the scroll bar instead of running over it and out of the window (O-117). */
+.row { width: 603dp; }

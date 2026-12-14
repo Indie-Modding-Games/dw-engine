@@ -1,0 +1,12 @@
+# The island map the M key opens (a dwe improvement): its title, where the player is, the places his map leads to,
+# the legend and the close key.
+title: "Mapa wyspy"
+here: "Jesteś w:"
+exits: "Stąd możesz pójść do"
+no_exits: "Stąd nie ma wyjścia"
+legend_here: "Jesteś tutaj"
+legend_exit: "Osiągalne stąd"
+legend_unknown: "Jeszcze nieodwiedzone"
+close: "Zamknij"
+fighting: "walczy"
+go_to: "Idź do: {name}"

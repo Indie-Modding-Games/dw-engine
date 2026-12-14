@@ -28,6 +28,11 @@ void runOn(TitleScreen& title, CommandId id, const ui::UiValue& value) {
   case CommandId::Continue:
     title.continueGame();
     break;
+  case CommandId::NewGamePlus:
+    if (!title.slots().showPlusList()) {
+      title.show();
+    }
+    break;
   case CommandId::Erase:
     title.slots().showList(SlotListMode::Erase, true);
     break;

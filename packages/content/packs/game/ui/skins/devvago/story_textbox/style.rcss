@@ -171,3 +171,57 @@ body .row.barred .bar, body .row.selected .run {
 body .row.selected .run {
 	color: #ffe64a;
 }
+
+/* The waiting prompt as this look's key cap (../theme.rcss .key): the confirm control's name in Pixel Small inside the
+   cyan rim, still, at the box's lower right; it replaces the original's sinking button drawn above. */
+body .prompt-icon.glyph {
+	left: auto;
+	top: auto;
+	right: 18dp;
+	bottom: 12dp;
+	width: auto;
+	min-width: 26dp;
+	height: 34dp;
+	padding: 0 9dp;
+	box-sizing: border-box;
+	border: 2dp #90d9fa;
+	background-color: #102a40cc;
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	line-height: 30dp;
+	color: #d8f1ff;
+	text-align: center;
+}
+
+body .prompt-icon.glyph.glyph-none {
+	display: none;
+}
+
+body .prompt-icon .glyph-label {
+	display: inline;
+}
+
+body .prompt-icon .glyph-frame {
+	display: none;
+}
+
+body .prompt-icon.family-shapes .glyph-art,
+body .prompt-icon.family-positions .glyph-art {
+	display: inline-block;
+	width: 20dp;
+	height: 20dp;
+}
+
+/* The script's colour codes (../../../story_textbox/structure.rcss) in this look's tones, so names and items read on
+   its night blue: the ink, the warm red, the cyan, the terminal yellow and the muted blue-grey. */
+.color-0, .color-0 .key { color: #0a1929; }
+.color-1, .color-1 .key { color: #d8f1ff; }
+.color-2, .color-2 .key { color: #4a8cff; }
+.color-3, .color-3 .key { color: #ff6b5a; }
+.color-4, .color-4 .key { color: #ff9ad5; }
+.color-5, .color-5 .key { color: #7be38a; }
+.color-6, .color-6 .key { color: #72c7ff; }
+.color-7, .color-7 .key { color: #ffe64a; }
+.color-8, .color-8 .key { color: #0a1929; }
+.color-9, .color-9 .key { color: #7890a2; }
+.color-10, .color-10 .key { color: #ffa95e; }

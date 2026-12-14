@@ -3,7 +3,7 @@
 	border-radius: 0;
 	background-color: transparent;
 	decorator: image(nb-brk-tl scale-none left top) border-box, image(nb-brk-br scale-none right bottom) border-box,
-		ninepatch(nb-half-outer, nb-half-inner, 1) border-box;
+		ninepatch(nb-box-outer, nb-box-inner, 1) border-box;
 	font-family: "Pixel Small";
 	font-size: 26dp;
 	line-height: 28dp;

@@ -3,22 +3,32 @@
 #include <AssetId.hpp>
 #include <AssetsSound.hpp>
 #include <CoreLog.hpp>
+#include <WeatherKinds.hpp>
 #include <WeatherParticles.hpp>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <span>
 #include <string_view>
 
 namespace dwe::app {
 
 namespace {
 
-// The stand-ins: a steady high hiss of the factory maps' bank, and a rising and fading gust of the
-// frozen area's bank (sound/esall/<map sound id>).
-constexpr std::string_view RainSound = "sound/esall/008/sample_004";
-constexpr std::string_view GustSound = "sound/esall/011/sample_004";
-// A long low rumble of the ancient area's bank, slowed down a little for the thunder.
-constexpr std::string_view ThunderSound = "sound/esall/005/sample_006";
+// The game pack's own sounds (sound/weather, synthesized, CC0), which a pack may replace, and
+// the stand-ins of the base game's banks when they are missing: a steady high hiss of the factory
+// maps' bank, a rising and fading gust of the frozen area's bank and a long low rumble of the
+// ancient area's bank (sound/esall/<map sound id>).
+constexpr std::array<std::string_view, 2> RainSounds{"sound/weather/rain",
+                                                     "sound/esall/008/sample_004"};
+constexpr std::array<std::string_view, 2> GustSounds{"sound/weather/wind",
+                                                     "sound/esall/011/sample_004"};
+constexpr std::array<std::string_view, 2> ThunderSounds{"sound/weather/thunder",
+                                                        "sound/esall/005/sample_006"};
+// The stand-in thunder is slowed down a little; the pack's own plays nearer its pitch.
+constexpr float StandInThunderPitch = 0.62F;
+constexpr float OwnThunderPitch = 0.85F;
 // The rain loop's crossfade, in seconds: its end fades into its start.
 constexpr double CrossfadeSeconds = 0.25;
 constexpr float RainLoudest = 0.5F;
@@ -53,6 +63,20 @@ std::shared_ptr<audio::Clip> loadClip(const assets::VirtualFileSystem& files, st
                                                    .loop = std::nullopt});
 }
 
+// The first of the sounds the packs have.
+std::shared_ptr<audio::Clip> loadFirst(const assets::VirtualFileSystem& files,
+                                       std::span<const std::string_view> ids, bool* first) {
+  for (const std::string_view id : ids) {
+    if (auto clip = loadClip(files, id)) {
+      if (first != nullptr) {
+        *first = id == ids.front();
+      }
+      return clip;
+    }
+  }
+  return nullptr;
+}
+
 // Makes a clip loop whole without a click: its last frames are faded into its first ones and cut.
 void loopWithCrossfade(audio::Clip& clip) {
   const std::uint64_t frames = clip.frameCount();
@@ -77,6 +101,38 @@ void loopWithCrossfade(audio::Clip& clip) {
   clip.loop = audio::ClipLoop{.start = 0, .length = kept};
 }
 
+// Keeps a loop playing at `gain`: its volume ramps while it plays, it stops at 0 and starts again
+// above.
+template <class Loop>
+void followLoop(audio::Audio& audio, Loop& loop, float gain) {
+  if (!loop.clip || gain == loop.playing) {
+    return;
+  }
+  loop.playing = gain;
+  if (loop.voice && gain > 0.0F && audio.isActive(*loop.voice)) {
+    audio.setGain(*loop.voice, gain);
+    return;
+  }
+  if (loop.voice) {
+    audio.stop(*loop.voice);
+    loop.voice.reset();
+  }
+  if (gain > 0.0F) {
+    if (auto voice = audio.play({.clip = loop.clip, .gain = gain})) {
+      loop.voice = *voice;
+    }
+  }
+}
+
+template <class Loop>
+void silence(audio::Audio* audio, Loop& loop) {
+  if (audio != nullptr && loop.voice) {
+    audio->stop(*loop.voice);
+  }
+  loop.voice.reset();
+  loop.playing = 0.0F;
+}
+
 float unit(std::uint64_t value) {
   return static_cast<float>(game::weather::splitmix(value) >> 40U) / static_cast<float>(1U << 24U);
 }
@@ -91,20 +147,21 @@ WeatherAmbience::~WeatherAmbience() {
 }
 
 float WeatherAmbience::rainGain(float rain) {
-  const float steps = std::floor(std::clamp(rain, 0.0F, 1.0F) / RainStep);
-  return steps * RainStep * RainLoudest;
+  return std::clamp(rain, 0.0F, 1.0F) * RainLoudest;
 }
 
 void WeatherAmbience::loadClips() {
   loaded_ = true;
-  if (auto rain = loadClip(*files_, RainSound)) {
+  if (auto rain = loadFirst(*files_, RainSounds, nullptr)) {
     loopWithCrossfade(*rain);
     if (audio::checkClip(*rain)) {
-      clips_.rain = std::move(rain);
+      rain_.clip = std::move(rain);
     }
   }
-  clips_.gust = loadClip(*files_, GustSound);
-  clips_.thunder = loadClip(*files_, ThunderSound);
+  clips_.gust = loadFirst(*files_, GustSounds, nullptr);
+  bool ownThunder = false;
+  clips_.thunder = loadFirst(*files_, ThunderSounds, &ownThunder);
+  clips_.thunderPitch = ownThunder ? OwnThunderPitch : StandInThunderPitch;
 }
 
 void WeatherAmbience::update(const game::weather::WeatherLook& look, double seconds,
@@ -130,25 +187,13 @@ void WeatherAmbience::update(const game::weather::WeatherLook& look, double seco
       }
       // Far strikes are lower and quieter.
       const auto key = static_cast<std::uint64_t>(slot);
-      static_cast<void>(audio_->play(
-          {.clip = clips_.thunder,
-           .gain = ThunderLoudest * look.storm * strike->strength,
-           .pitch = 0.62F + (0.25F * strike->strength) + (0.08F * unit((key * 5) + 1))}));
+      static_cast<void>(audio_->play({.clip = clips_.thunder,
+                                      .gain = ThunderLoudest * look.storm * strike->strength,
+                                      .pitch = clips_.thunderPitch + (0.25F * strike->strength) +
+                                               (0.08F * unit((key * 5) + 1))}));
     }
   }
-  const float gain = rainGain(look.rain);
-  if (clips_.rain && gain != rainPlaying_) {
-    if (rainVoice_) {
-      audio_->stop(*rainVoice_);
-      rainVoice_.reset();
-    }
-    rainPlaying_ = gain;
-    if (gain > 0.0F) {
-      if (auto voice = audio_->play({.clip = clips_.rain, .gain = gain})) {
-        rainVoice_ = *voice;
-      }
-    }
-  }
+  followLoop(*audio_, rain_, rainGain(look.rain));
   // Gusts with the snow and the wind, closer together in a strong wind.
   const float blowing = std::max(look.snow, look.wind);
   if (!clips_.gust || blowing <= 0.0F) {
@@ -167,12 +212,28 @@ void WeatherAmbience::update(const game::weather::WeatherLook& look, double seco
   static_cast<void>(audio_->play({.clip = clips_.gust, .gain = gustGain, .pitch = pitch}));
 }
 
-void WeatherAmbience::stop() {
-  if (audio_ != nullptr && rainVoice_) {
-    audio_->stop(*rainVoice_);
+void WeatherAmbience::followCustom(const game::weather::CustomWeatherKind* kind, float strength) {
+  if (audio_ == nullptr) {
+    return;
   }
-  rainVoice_.reset();
-  rainPlaying_ = 0.0F;
+  const std::string sound = kind != nullptr ? kind->sound.value_or("") : "";
+  if (sound != custom_.sound) {
+    silence(audio_, custom_);
+    custom_.sound = sound;
+    custom_.clip.reset();
+    if (auto clip = sound.empty() ? nullptr : loadClip(*files_, sound)) {
+      loopWithCrossfade(*clip);
+      if (audio::checkClip(*clip)) {
+        custom_.clip = std::move(clip);
+      }
+    }
+  }
+  followLoop(*audio_, custom_, std::clamp(strength, 0.0F, 1.0F) * RainLoudest);
+}
+
+void WeatherAmbience::stop() {
+  silence(audio_, rain_);
+  silence(audio_, custom_);
 }
 
 } // namespace dwe::app

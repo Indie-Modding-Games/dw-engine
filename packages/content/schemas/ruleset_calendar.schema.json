@@ -34,6 +34,11 @@
               "cleared_bits": { "type": "integer", "minimum": 0, "maximum": 255 }
             }
           }
+        },
+        "daily_triggers": {
+          "description": "Story triggers each day unsets: a script's once-a-day stock or offer. Optional; the original has none.",
+          "type": "array",
+          "items": { "type": "integer", "minimum": 0 }
         }
       }
     }

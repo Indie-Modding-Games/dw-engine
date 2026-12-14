@@ -1,0 +1,8 @@
+title: "Ke mana?"
+place: "{name} ({map})"
+story: "cerita"
+stay: "Tinggal di sini"
+previous: "Sebelum"
+next: "Seterusnya"
+page: "{page}/{pages}"
+subtitle: "Pintasan penerokaan (dev) dihidupkan. Matikannya dalam menu pembangun (Ctrl+Shift+F9)."

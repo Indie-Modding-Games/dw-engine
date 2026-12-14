@@ -1,7 +1,6 @@
 #include "danger_alert.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <string>
 
 namespace dwe::app {
@@ -11,20 +10,9 @@ namespace {
 constexpr std::int64_t CrushNumerator = 5;
 constexpr std::int64_t CrushDenominator = 2;
 
-constexpr double Percent = 100.0;
-constexpr double PlaceSteps = 10.0;
-
 std::int64_t powerOf(const FightStrength& fighter) {
   return static_cast<std::int64_t>(fighter.hp) *
          (static_cast<std::int64_t>(fighter.offense) + fighter.defense);
-}
-
-double percentOf(double fraction) {
-  return std::round(fraction * Percent * PlaceSteps) / PlaceSteps;
-}
-
-bool onScreen(const screens::WindowFraction& point) {
-  return point.x >= 0.0 && point.x <= 1.0 && point.y >= 0.0 && point.y <= 1.0;
 }
 
 } // namespace
@@ -60,8 +48,9 @@ DangerMarks dangerMarksOf(bool shown, std::span<const assets::MapNpc> records,
       continue;
     }
     if (const std::optional<screens::WindowFraction> at = anchor(slot, record);
-        at && onScreen(*at)) {
-      marks.at(slot) = {.visible = true, .x = percentOf(at->x), .y = percentOf(at->y)};
+        at && screens::onWindow(*at)) {
+      marks.at(slot) = {
+          .visible = true, .x = screens::windowPercent(at->x), .y = screens::windowPercent(at->y)};
     }
   }
   return marks;

@@ -23,6 +23,9 @@ std::string cardName(const session::CardShop& shop, const assets::DigimonTable* 
   if (entry == nullptr) {
     return {};
   }
+  if (!entry->name.empty()) {
+    return entry->name;
+  }
   return screens::NameKeys{species, nullptr, nullptr}.species(entry->digimon);
 }
 

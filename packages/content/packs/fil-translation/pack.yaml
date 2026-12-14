@@ -1,0 +1,20 @@
+id: fil_translation
+version: 0.1.0
+layer: base
+priority: 2
+name:
+  en: "Filipino translation"
+  es: "Traducción al filipino"
+  fil: "Salin sa Filipino"
+description:
+  en: "The team's own translation of the original's texts into Filipino, as a delta over text/en of the base pack: only the Filipino, with the keys of text/en. See apps/docs/guides/translate.md."
+  es: "Traducción propia del equipo de los textos del original al filipino, como delta sobre text/en del paquete base: solo el filipino, con las claves de text/en. Ver apps/docs/guides/translate.md."
+  fil: "Sariling salin ng koponan ng mga teksto ng orihinal sa Filipino, bilang delta sa ibabaw ng text/en ng base pack: Filipino lamang, gamit ang mga key ng text/en. Tingnan ang apps/docs/guides/translate.md."
+dependencies:
+  - id: base
+    min_version: 0.1.0
+schemas:
+  sign_overlay:
+    - signs/*/*
+  species_text:
+    - digimon/*/text/*

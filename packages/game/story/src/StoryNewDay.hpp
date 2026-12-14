@@ -23,6 +23,8 @@ struct NewDayRules {
   std::vector<std::int32_t> dayCounters;
   std::uint8_t stoppedValue = 0;
   std::vector<DailyMarks> dailyMarks;
+  // Triggers a new day unsets: a script's once-a-day stock or offer that comes back each day.
+  std::vector<std::int32_t> dailyTriggers;
 };
 
 // Runs a new day on the story's variables; a variable outside the story is an error and changes

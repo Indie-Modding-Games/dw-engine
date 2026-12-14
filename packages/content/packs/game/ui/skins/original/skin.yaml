@@ -19,7 +19,7 @@ screens:
     styles: [ui/skins/original/pause_menu/style]
   # The DS panel's home takes this skin's menu icons.
   digibuddy:
-    styles: [ui/skins/original/pause_menu/style]
+    styles: [ui/skins/original/pause_menu/style, ui/skins/original/digibuddy/style]
   # The Start pause box (utils2.c: createPauseBox).
   pause_box:
     styles: [ui/skins/original/pause_box/style]
@@ -35,7 +35,7 @@ screens:
     styles: [ui/skins/original/battle/style]
   # The free-exploration picker uses the pause menu's panel and entries.
   destination_choice:
-    styles: [ui/skins/original/pause_menu/style]
+    styles: [ui/skins/original/pause_menu/style, ui/skins/original/destination_choice/style]
   # The slot list, the save dialog and the sleep menu, too.
   save_slots:
     styles: [ui/skins/original/pause_menu/style, ui/skins/original/save_slots/style]
@@ -54,10 +54,10 @@ screens:
   skin_picker:
     styles: [ui/skins/original/pause_menu/style, ui/skins/original/new_game_rules/style, ui/skins/original/skin_picker/style]
   sleep_menu:
-    styles: [ui/skins/original/pause_menu/style]
+    styles: [ui/skins/original/pause_menu/style, ui/skins/original/sleep_menu/style]
   # The development menu (F2), too.
   dev_menu:
-    styles: [ui/skins/original/pause_menu/style]
+    styles: [ui/skins/original/pause_menu/style, ui/skins/original/dev_menu/style]
   # Online versus: the pause menu's panels, and the fight and the scoreboard with the original's sprites.
   versus:
     styles: [ui/skins/original/pause_menu/style, ui/skins/original/versus/style]
@@ -69,6 +69,9 @@ screens:
   # The jukebox: the original's boxes and the number and title labels of the list.
   jukebox:
     styles: [ui/skins/original/jukebox/style]
+  # The medals and cups a pack adds: a sheet of the player pages, as the Medals Chart page.
+  collections:
+    styles: [ui/skins/original/collections/sheet, ui/skins/original/collections/style]
   # The tournament sign-up: the original's boxes and the choice bar.
   tournament_schedule:
     styles: [ui/skins/original/tournament_schedule/style]
@@ -127,7 +130,7 @@ screens:
     styles: [ui/skins/original/story_textbox/style, ui/skins/original/curling_hud/style]
   # The lives box of a lost life: the original's box, like the story's.
   lives_box:
-    styles: [ui/skins/original/story_textbox/style]
+    styles: [ui/skins/original/story_textbox/style, ui/skins/original/lives_box/style]
   # The name box of the new game and of the scripts: the pause menu's panel, placed like the original.
   naming_box:
     styles: [ui/skins/original/pause_menu/style, ui/skins/original/naming_box/style]
@@ -169,19 +172,55 @@ screens:
     styles: [ui/skins/original/online/style, ui/skins/original/online_rooms/style]
   online_room:
     styles: [ui/skins/original/online/style, ui/skins/original/online_room/style]
+  # The care menu (key C): the pause menu's box and rows.
+  care_menu:
+    styles: [ui/skins/original/care_menu/style]
+  # The DS panel's settings page: the DS panel's sheets.
+  ds_settings:
+    styles: [ui/skins/original/pause_menu/style]
+  # The carer's achievements: the collections screen's sheet, with the level strip over the list and the card.
+  care_achievements:
+    styles: [ui/skins/original/collections/sheet, ui/skins/original/collections/style, ui/skins/original/care_achievements/sheet,
+      ui/skins/original/care_achievements/style]
+  # The poop cleanup's HUD: the menu hint's box and the status bars.
+  care_hud:
+    styles: [ui/skins/original/care_hud/style]
+  # The evolution notices: the look's boxes and bars.
+  evolution_notice:
+    styles: [ui/skins/original/evolution_notice/style]
+  # The notice without a graphics card: the look's box.
+  software_notice:
+    styles: [ui/skins/original/software_notice/style]
+  # The notice that the game's own UI came back: the look's box.
+  ui_notice:
+    styles: [ui/skins/original/ui_notice/style]
+  screenshot_notice:
+    styles: [ui/skins/original/screenshot_notice/style]
+  touch_layout_editor:
+    styles: [ui/skins/original/touch_layout_editor/style]
+  tamer_look:
+    styles: [ui/skins/original/pause_menu/style, ui/skins/original/new_game_rules/style, ui/skins/original/skin_picker/style, ui/skins/original/tamer_look/style]
+  stream_notice:
+    styles: [ui/skins/original/stream_notice/style]
 # The original's layout in the screens that share a document and script with the modern look (ui.layout,
 # apps/docs/architecture/ui.md#skins): each screen's arrangement and its boxes that grow from a gray outline.
 layout:
-  pause_menu: {menu: original, box: original}
-  partner_menu: {menu: original, box: original, pages: original}
-  battle: {menu: original, strip: cards}
+  pause_menu: {menu: original, box: original, vitals: bars, font: original}
+  partner_menu: {menu: original, box: original, pages: original, values: boxes}
+  battle: {menu: original, strip: cards, hp_bar: short, end_skip: row}
   main_menu: {menu: original, picture: original}
-  save_slots: {menu: original, picture: original}
+  # The slot list as a box per slot with its save inside, five at a time (save_slots/style.rcss).
+  save_slots: {menu: original, picture: original, list: boxes}
   new_game_rules: {menu: original, picture: original}
+  new_game_mode: {picture: original}
+  new_game_randomizer: {picture: original}
   egg_box: {box: original}
   field_item_notice: {box: original}
-  # The field status bars fill in little squares (the pips class below is only their style).
-  hud: {bars: pips}
+  # The field status bars fill in little squares (the pips class below is only their style); several needs at once
+  # show each in a round balloon of its own (hud/style.rcss).
+  hud: {bars: pips, bubbles: rings}
+  # The opening's questions mark the choice with a bar as wide as the widest option (story_textbox/style.rcss).
+  story_textbox: {choice_bar: wide}
 # The field status bars fill in little squares, 25 per bar (partner_impl.c: renderStatusBars).
 document_classes:
   # Style only: title-original and slots-original are read by the cover's and the slot list's sheets (the
@@ -193,6 +232,26 @@ document_classes:
   save_slots:
     panel: [slots-original, skin-original]
   pause_menu:
+    panel: [skin-original]
+  collections:
+    panel: [skin-original]
+  discard_menu:
+    frame: [skin-original]
+  battle:
+    fight: [skin-original]
+  card_shop:
+    frame: [skin-original]
+  item_keeper:
+    frame: [skin-original]
+  merit_shop:
+    frame: [skin-original]
+  bird_transport:
+    frame: [skin-original]
+  jukebox:
+    frame: [skin-original]
+  trade_menu:
+    frame: [skin-original]
+  care_achievements:
     panel: [skin-original]
   partner_menu:
     panel: [skin-original]
@@ -210,6 +269,8 @@ document_classes:
     panel: [skin-original]
   skin_picker:
     panel: [skin-original]
+  tamer_look:
+    panel: [skin-original]
   versus:
     panel: [skin-original]
   sleep_menu:
@@ -220,6 +281,7 @@ document_classes:
     panel: [skin-original]
   shop_menu:
     panel: [skin-original]
+    frame: [skin-original]
   naming_box:
     panel: [skin-original]
   fishing_bait:
@@ -228,6 +290,8 @@ document_classes:
     panel: [skin-original]
   gym_slots:
     panel: [skin-original]
+    box: [skin-original]
+    outline: [skin-original]
   egg_box:
     panel: [skin-original]
   # The online screens: the modern look's sheets for them skip a scrim marked skin-original.
@@ -241,6 +305,38 @@ document_classes:
     scrim: [skin-original]
   online_room:
     scrim: [skin-original]
+  # The screens the modern look styles under #<root>:not(.skin-original): these keep their own sheets.
+  award_notice:
+    box: [skin-original]
+  field_item_notice:
+    box: [skin-original]
+  lives_box:
+    box: [skin-original]
+  curling_hud:
+    box: [skin-original]
+    recruit: [skin-original]
+  bug_report:
+    bug-report-toast: [skin-original]
+  fishing_hud:
+    gauge: [skin-original]
+  money_box:
+    bits-box: [skin-original]
+  pause_box:
+    box: [skin-original]
+    hint: [skin-original]
+  save_indicator:
+    indicator: [skin-original]
+  tournament_bracket:
+    shade: [skin-original]
+    frame: [skin-original]
+    card-frame: [skin-original]
+  tournament_match:
+    frame: [skin-original]
+  tournament_schedule:
+    frame: [skin-original]
+  world_map:
+    backdrop: [skin-original]
+    frame: [skin-original]
   hud:
     field-meter-0-bar: [pips]
     field-meter-1-bar: [pips]
@@ -305,21 +401,6 @@ sprite_sheets:
       menu-label-scold: [108, 26, 20, 7]
       menu-label-sleep: [108, 33, 20, 7]
       menu-label-fish: [80, 40, 16, 7]
-  # The gym roulette's drawings (trn_slots.c: TRN_SLOT_SPRITE1): 32 x 32 at u = (drawing - 1) x 32, v 216 of the
-  # trai00 map texture at (704, 0), with CLUT (48, 486), palette 3.
-  - name: gym-slot-symbols
-    image: map/trai00/texture4/001
-    palette: 3
-    original_size: [256, 256]
-    dp_per_pixel: 3
-    sprites:
-      slot-symbol-1: [0, 216, 32, 32]
-      slot-symbol-2: [32, 216, 32, 32]
-      slot-symbol-3: [64, 216, 32, 32]
-      slot-symbol-4: [96, 216, 32, 32]
-      slot-symbol-5: [128, 216, 32, 32]
-      slot-symbol-6: [160, 216, 32, 32]
-      slot-symbol-7: [192, 216, 32, 32]
   # The player's items in the Player page, the two rods and the other two (game_menu.c: renderPlayerInfoView,
   # triggers 45 to 48, palette 7).
   - name: player-items
@@ -343,6 +424,14 @@ sprite_sheets:
       box-tr: [124, 16, 4, 4]
       box-bl: [120, 20, 4, 4]
       box-br: [124, 20, 4, 4]
+  # The Medals Chart's cursor round the medal under it (game_menu.c: renderMedalView), page SBOY with palette 15.
+  - name: medal-chart
+    image: texture/etcdat/sboy
+    palette: 15
+    original_size: [256, 256]
+    dp_per_pixel: 3
+    sprites:
+      medal-cursor: [0, 208, 24, 24]
   # The confirm button of a box that waits for the player, in three 16 x 12 drawings at u = 0x4C + drawing x 16, v 0xB7
   # of the page (320, 0), which is row 55 of SYSTEM_W, with CLUT (96, 500), palette 12 (script_textbox.c:
   # renderUIBox).
@@ -400,6 +489,9 @@ sprite_sheets:
     dp_per_pixel: 3
     sprites:
       field-bar-frame: [0, 108, 75, 8]
+      # The care bars' short frame (hud/style.rcss): the bar's left end with 30 of its 50-pixel slot, and its right end.
+      field-bar-short-left: [0, 108, 48, 8]
+      field-bar-short-right: [68, 108, 8, 8]
   # The happy and sad happiness face (palette 15), and the face it alternates with in a zone the partner
   # likes (11 pixels to the left) or dislikes (11 to the right): partner_impl.c: renderStatusBars.
   - name: ow-face
@@ -816,6 +908,18 @@ sprite_sheets:
       damage-digit-7: [56, 55, 8, 8]
       damage-digit-8: [64, 55, 8, 8]
       damage-digit-9: [72, 55, 8, 8]
+      # The field clock's figures (hud/style.rcss, #field-time-digits): the same digits with the row under them,
+      # 9 rows tall, so their outline's bottom line shows.
+      time-digit-0: [0, 55, 8, 9]
+      time-digit-1: [8, 55, 8, 9]
+      time-digit-2: [16, 55, 8, 9]
+      time-digit-3: [24, 55, 8, 9]
+      time-digit-4: [32, 55, 8, 9]
+      time-digit-5: [40, 55, 8, 9]
+      time-digit-6: [48, 55, 8, 9]
+      time-digit-7: [56, 55, 8, 9]
+      time-digit-8: [64, 55, 8, 9]
+      time-digit-9: [72, 55, 8, 9]
   # The icons of the healing and boost digits (entity_text.c: ENTITY_TEXT_ICON_U; utils2.c: drawEntityTextIcon):
   # 8 x 8 cells at v = 0xb8 (row 56 of BI_IN) with CLUT (256, 486), palette 6.
   - name: ow-battle-number-icons

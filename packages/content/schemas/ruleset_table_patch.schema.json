@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ruleset: table patch",
+  "description": "rules/<id>/table_patches/<role>.yaml: fields a ruleset changes in entries of a composed table, by the table's entry sections (apps/docs/architecture/rulesets.md, \"Patches\"). Each row names an entry the packs already have by its key (id, item, digimon) and never its index.",
+  "type": "object",
+  "minProperties": 1,
+  "additionalProperties": {
+    "type": "array",
+    "items": {
+      "type": "object",
+      "not": { "required": ["index"] },
+      "minProperties": 2
+    }
+  }
+}

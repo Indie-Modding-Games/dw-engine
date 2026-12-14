@@ -20,6 +20,8 @@ struct BitmapFace {
   const BitmapFont* font = nullptr;
   // The dialogue family's: a space takes the advance of the glyph before it.
   bool dialogue = false;
+  // The condensed family's: the font's narrower lowercase, for names too wide for their field.
+  bool condensed = false;
   Rml::Style::FontStyle style;
   Rml::Style::FontWeight weight;
   int size = 0;
@@ -30,20 +32,24 @@ struct BitmapFace {
   Rml::CallbackTextureSource texture;
 };
 
-// The original's bitmap font at every size the documents ask for: each glyph lands on the
-// original's grid of 4 pixels, and the characters it lacks draw with the look's fallback family
-// (a pixel one) on the same baseline, through `engine`.
+// The original look's bitmap fonts at every size the documents ask for: the original's (classic)
+// or the proportional one, with the original's glyphs for what it lacks. Each glyph lands on whole
+// pixels, and the characters the font lacks draw with the look's fallback family (a pixel one) on
+// the same baseline, through `engine`.
 class BitmapFaces {
 public:
   BitmapFaces(Rml::FontEngineInterface& engine, const OriginalLook& look,
-              std::optional<BitmapFont> font);
+              std::optional<BitmapFont> font,
+              std::optional<BitmapFont> proportional = std::nullopt);
 
-  [[nodiscard]] bool available() const { return font_.has_value(); }
+  [[nodiscard]] bool available() const { return active() != nullptr; }
+  // Draws new faces with the original's font instead of the proportional one.
+  void useClassic(bool classic) { classic_ = classic; }
   // The context's pixels per dp, which sets how many times larger the bitmap font draws.
   void setDpRatio(float ratio) { dpRatio_ = ratio; }
   // Lets the renderer sample the atlas sharp: filtered, a fractional offset bleeds ink.
   void setBeforeAtlas(std::function<void()> hook) { beforeAtlas_ = std::move(hook); }
-  Rml::FontFaceHandle faceHandle(bool dialogue, Rml::Style::FontStyle style,
+  Rml::FontFaceHandle faceHandle(bool dialogue, bool condensed, Rml::Style::FontStyle style,
                                  Rml::Style::FontWeight weight, int size);
   [[nodiscard]] const BitmapFace* face(Rml::FontFaceHandle handle) const;
   [[nodiscard]] int stringWidth(const BitmapFace& face, Rml::StringView string,
@@ -56,12 +62,16 @@ public:
   void release() { faces_.clear(); }
 
 private:
-  [[nodiscard]] Rml::FontFaceHandle fallbackHandle(Rml::Style::FontStyle style,
+  [[nodiscard]] Rml::FontFaceHandle fallbackHandle(const BitmapFont& font,
+                                                   Rml::Style::FontStyle style,
                                                    Rml::Style::FontWeight weight, int scale);
+  [[nodiscard]] const BitmapFont* active() const;
 
   Rml::FontEngineInterface* engine_;
   const OriginalLook* look_;
   std::optional<BitmapFont> font_;
+  std::optional<BitmapFont> proportional_;
+  bool classic_ = false;
   float dpRatio_ = 1.0F;
   std::function<void()> beforeAtlas_;
   std::vector<std::unique_ptr<BitmapFace>> faces_;

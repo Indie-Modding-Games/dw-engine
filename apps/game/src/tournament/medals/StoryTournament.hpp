@@ -7,6 +7,8 @@
 #include <StoryScenes.hpp>
 #include <TournamentAdapter.hpp>
 
+#include <string_view>
+
 #include "battle/screen/BattleScreen.hpp"
 #include "tournament/medals/StoryTournamentParts.hpp"
 #include "tournament_bracket_screen.hpp"
@@ -62,6 +64,11 @@ public:
   // Takes the story's Tournament screen; false for any other screen.
   bool take(const session::StoryScreenRequest& request, session::StoryScenes& scenes,
             FieldFeature& scene);
+  // A pack's cup entered at the counter (apps/docs/modding/collections.md#entering-a-cup), played
+  // as the story's are; `storyWaits`: the counter's routine waits on it and goes on at its end.
+  // False when it cannot start (logged).
+  bool startAdded(std::string_view cup, bool storyWaits, session::StoryScenes& scenes,
+                  FieldFeature& scene);
   // Whether a match of the tournament is on the battle screen: its outcome is the tournament's.
   [[nodiscard]] bool matchRunning() const { return parts_.flow.matchRunning; }
   // A match's outcome, once its battle screen closed.
@@ -70,6 +77,7 @@ public:
   void update(session::StoryScenes& scenes, BattleScreen& battle, FieldFeature& scene);
 
 private:
+  void open(FieldFeature& scene);
   void end(session::StoryScenes& scenes, FieldFeature& scene);
   // STD_setCameraOrbit follows the fighters while a match runs; between them it stays.
   void followFight(BattleScreen& battle, FieldFeature& scene);

@@ -29,16 +29,15 @@ bool DeveloperMenuChord::asked(const input::InputState& input, bool menuOpen) {
 }
 
 bool devMenuLineAllowed(std::string_view line) {
+  return plainCommandLine(line, MenuCommands);
+}
+
+bool plainCommandLine(std::string_view line, std::span<const std::string_view> commands) {
   const std::size_t open = line.find(ArgumentOpen);
-  if (open == std::string_view::npos || !line.ends_with(ArgumentClose)) {
+  if (open == std::string_view::npos || !line.ends_with(ArgumentClose) ||
+      std::ranges::find(commands, line.substr(0, open)) == commands.end()) {
     return false;
   }
-  const std::string_view name = line.substr(0, open);
-  if (std::ranges::find(MenuCommands, name) == MenuCommands.end()) {
-    return false;
-  }
-  // The argument is plain text: no quote or backslash that could close the string and go on with
-  // more code, nor a line break.
   const std::string_view argument = line.substr(
       open + ArgumentOpen.size(), line.size() - open - ArgumentOpen.size() - ArgumentClose.size());
   return std::ranges::none_of(argument, [](char character) {

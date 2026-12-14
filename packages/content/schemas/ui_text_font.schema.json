@@ -7,9 +7,21 @@
   "additionalProperties": false,
   "properties": {
     "family": { "description": "The font-family the documents name.", "type": "string", "minLength": 1 },
+    "condensed_family": { "description": "The font-family of the proportional font's condensed lowercase, for names too wide for their field.", "type": "string", "minLength": 1 },
     "dialogue_family": { "description": "The font-family of the script's textboxes and their item lists: the same font, where a space advances as far as the glyph before it, as the original's textboxes draw it.", "type": "string", "minLength": 1 },
-    "default": { "description": "The choice before the player makes one.", "enum": ["modern", "original"] },
+    "default": { "description": "The choice before the player makes one: modern, original (the proportional bitmap font) or classic (the game's own).", "enum": ["modern", "original", "classic"] },
     "modern": { "description": "The family of a font under ui/fonts/ that the modern choice draws with; it also draws the characters the bitmap font lacks.", "type": "string", "minLength": 1 },
+    "proportional": {
+      "description": "The proportional bitmap font the original choice draws with; the characters it lacks draw with the original block's glyphs.",
+      "type": "object",
+      "required": ["atlas", "meta", "baseline"],
+      "additionalProperties": false,
+      "properties": {
+        "atlas": { "description": "Asset id of its atlas, under font/ like the original one's.", "type": "string", "pattern": "^font/[a-z0-9_]+$" },
+        "meta": { "description": "Asset id of its glyphs, kerning pairs and condensed lowercase.", "type": "string", "minLength": 1 },
+        "baseline": { "description": "The row under the capitals, from the top of a cell.", "type": "integer", "minimum": 1 }
+      }
+    },
     "original": {
       "type": "object",
       "required": ["atlas", "meta", "baseline", "fallback_size"],

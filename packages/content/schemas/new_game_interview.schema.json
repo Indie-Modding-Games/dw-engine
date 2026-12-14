@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "New game interview",
+  "description": "data/new_game_interview.yaml: the questions the opening asks instead of the original's, the points each answer gives to traits and the grid of traits that picks the first partner. Packs compose it by entries: questions and results by id; a pack's axes replace those below.",
+  "type": "object",
+  "required": ["axes", "questions", "results"],
+  "additionalProperties": false,
+  "properties": {
+    "axes": {
+      "description": "Each axis picks the trait of its own with the most points; a tie goes to the trait the latest answer gave points to, then to the first listed.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+    },
+    "questions": {
+      "description": "Asked in order.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "prompt", "answers"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "description": "The question's id; a mod's new one is <pack>:<name>.", "type": "string" },
+          "intro": { "description": "Text key of a line said before the choices.", "type": "string" },
+          "prompt": { "description": "Text key of the choices' first row.", "type": "string" },
+          "answers": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "required": ["text", "points"],
+              "additionalProperties": false,
+              "properties": {
+                "text": { "description": "Text key of the answer's row.", "type": "string" },
+                "points": {
+                  "description": "The points the answer gives to each trait.",
+                  "type": "object",
+                  "additionalProperties": { "type": "integer" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "results": {
+      "description": "The partner of the result whose traits are all picked (the one with the most traits if several are); with none, the one that matches the most. The first wins a tie.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "traits", "partner"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "traits": { "type": "array", "items": { "type": "string" } },
+          "partner": { "description": "A species id, a pack's too.", "type": "string" }
+        }
+      }
+    }
+  }
+}

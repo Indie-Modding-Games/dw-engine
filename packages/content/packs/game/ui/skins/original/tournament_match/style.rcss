@@ -28,3 +28,6 @@ body #name { display: none; }
 .digit.d-7 { decorator: image(std-intro-digit-7); }
 .digit.d-8 { decorator: image(std-intro-digit-8); }
 .digit.d-9 { decorator: image(std-intro-digit-9); }
+
+/* The labels keep a one-pixel black shadow, as the digits' dark rim, so they read on the stadium's grey floor (O-208). */
+.label { font-effect: shadow(3dp 3dp #000000); }

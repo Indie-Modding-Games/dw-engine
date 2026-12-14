@@ -6,9 +6,7 @@
 #include <cstddef>
 #include <format>
 #include <optional>
-#include <span>
 #include <string_view>
-#include <utility>
 #include <vector>
 
 #include "listing_vocabulary.hpp"
@@ -45,16 +43,8 @@ std::string errorCall(std::string_view message) {
 
 } // namespace
 
-std::string LuaEmitInstructions::speciesOperand(std::int32_t number) const {
-  const std::span<const std::string> ids = name_->species;
-  if (number < 0 || std::cmp_greater_equal(number, ids.size()) ||
-      ids[static_cast<std::size_t>(number)].empty()) {
-    return std::to_string(number);
-  }
-  return std::format("\"{}\"", ids[static_cast<std::size_t>(number)]);
-}
-
-// The operands of a call: pads and labels left out, an entity by its name, a species by its id.
+// The operands of a call: pads and labels left out, an entity by its name, a species or an item by
+// its id.
 std::string LuaEmitInstructions::operands(const ListingInstruction& instruction) const {
   std::string out;
   for (const Argument& argument : instruction.arguments) {
@@ -69,8 +59,11 @@ std::string LuaEmitInstructions::operands(const ListingInstruction& instruction)
     } else if (argument.kind == ArgumentKind::Entity &&
                argument.value == vocabulary::PartnerEntity) {
       out += "PARTNER";
-    } else if (argument.kind == ArgumentKind::Species) {
-      out += speciesOperand(argument.value);
+    } else if (argument.kind == ArgumentKind::Species ||
+               argument.kind == ArgumentKind::WideSpecies) {
+      out += idOrNumber(name_->species, argument.value);
+    } else if (argument.name == vocabulary::ItemOperand) {
+      out += idOrNumber(name_->items, argument.value);
     } else {
       out += std::to_string(argument.value);
     }

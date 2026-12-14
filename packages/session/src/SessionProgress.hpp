@@ -31,19 +31,21 @@ public:
   void setTamerLevel(std::int32_t level);
   // A story order changes the tamer's record (script_interp.c: scriptInstruction28to3F).
   void setTamerRecord(const TamerRecord& record);
+  // The look page and a New Game+ change the tamer's look.
+  void setTamerLook(TamerLook look);
   // A level change kept within the limits, without an announcement.
   void changeTamerLevel(std::int32_t change);
 
   // The tamer's and the partner's names; a script renames them (call_routine 32).
-  [[nodiscard]] const PlayerNames& names() const { return names_; }
-  void setNames(PlayerNames names) { names_ = std::move(names); }
+  [[nodiscard]] const PlayerNames& names() const { return run_.names; }
+  void setNames(PlayerNames names) { run_.names = std::move(names); }
 
   // Counts play time, once per tick of the whole game while a game is played and not paused: the
   // field, the menus, the battles and the scenes alike (clock.c: tickPlaytime, the object addClock
   // adds next to the game clock). It stops at 999:59 (PLAYTIME_HOURS 999, minutes held at 59).
   void countPlayTime(double realSeconds);
   // The play time counted, as the save's header and the player page show it.
-  [[nodiscard]] double playSeconds() const { return playSeconds_; }
+  [[nodiscard]] double playSeconds() const { return run_.playSeconds; }
   // A new or loaded playthrough's names and play time; no level change waits.
   void restart(PlayerNames names, double playSeconds);
 
@@ -61,8 +63,10 @@ public:
 private:
   SessionParts* parts_;
   std::optional<TamerLevelChange> award_;
-  PlayerNames names_;
-  double playSeconds_ = 0.0;
+  struct Run {
+    PlayerNames names;
+    double playSeconds = 0.0;
+  } run_;
 };
 
 } // namespace dwe::session

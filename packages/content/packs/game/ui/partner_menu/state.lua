@@ -11,6 +11,8 @@ partner_state = {
   tech_help_open = false,
   tech_icon_time = 0,
   tech_info_focus = nil,
+  -- The grid's page shown: 0 the original's, the next ones the techniques packs add.
+  tech_page = 0,
   tech_info_revision = nil,
   status_condition_bob = nil,
   -- The open box over the bag (options, sort-box, confirm-box) and its entries, or nil.

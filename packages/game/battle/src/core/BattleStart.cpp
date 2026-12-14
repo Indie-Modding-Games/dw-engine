@@ -318,6 +318,8 @@ void startClock(BattleState& state, const BattleSetup& setup) {
   state.tamer = setup.tamer;
   state.scripted = setup.scripted;
   state.tamerless = setup.tamerless;
+  state.noItems = setup.noItems;
+  state.weather = setup.weather;
   state.arenaCenter = centerOf(state.fighters);
   if (setup.timeLimit) {
     // std_main.c: STD_initializeCombat keeps each side's HP as the match starts (STD_STARTING_HP).
@@ -359,7 +361,25 @@ void faceOpponents(BattleState& state) {
   }
 }
 
+// A ruleset's wild evolution, only in a classic wild battle the session gave forms for.
+void startWildEvolution(BattleState& state, const BattleSetup& setup, const BattleRules& rules) {
+  if (setup.wildForms.empty() || !rules.extras.wildEvolution.on || setup.versus ||
+      !setup.allies.empty() || setup.system != BattleSystemId::Classic || setup.timeLimit) {
+    return;
+  }
+  WildEvolutionState wild;
+  wild.forms = setup.wildForms;
+  wild.forms.resize(setup.enemies.size());
+  wild.rolled.assign(setup.enemies.size(), false);
+  state.wildEvolution = std::move(wild);
+}
+
 } // namespace
+
+core::Result<Fighter> enemyFighterOf(const Combatant& combatant, const BattleRules& rules,
+                                     const MoveCatalog& moves, bool scripted) {
+  return makeFighter(withDifficulty(combatant, rules, scripted), rules, moves, Side::Enemy);
+}
 
 core::Result<Battle> Battle::start(BattleSetup setup, const BattleRules& rules,
                                    const MoveCatalog& moves, BattleStrategies strategies,
@@ -382,6 +402,7 @@ core::Result<Battle> Battle::start(BattleSetup setup, const BattleRules& rules,
   faceOpponents(state);
   // btl.c: loadBattleData: everyone stands as the battle loads.
   startShownClips(state);
+  startWildEvolution(state, setup, rules);
   battle.core_->setup = std::move(setup);
   scaleEnemies(*battle.core_);
   BattleContext context = contextOf(*battle.core_, pendingEvents(*battle.core_));

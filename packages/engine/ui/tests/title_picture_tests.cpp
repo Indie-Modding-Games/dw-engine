@@ -159,7 +159,7 @@ TEST_CASE("a 4:3 window draws the title as the original, and the option off keep
   CHECK(rectOf(screen, "main_menu", "panel").left == doctest::Approx(72.0F * 6.0F));
 }
 
-TEST_CASE("the slot list and its summary move off the logo of the larger picture") {
+TEST_CASE("the slot list stays in the window over the larger picture") {
   for (const Window& window : Windows) {
     CAPTURE(window.width);
     CAPTURE(window.height);
@@ -173,12 +173,14 @@ TEST_CASE("the slot list and its summary move off the logo of the larger picture
     screen.frames();
     const Ui::Rect picture = rectOf(screen, "save_slots", "picture");
     checkCovers(picture, window);
-    const std::array<Ui::Rect, 2> logo = logoIn(picture);
-    checkInsideAndOffLogo(rectOf(screen, "save_slots", "panel"), window, logo);
-    const Ui::Rect detail = rectOf(screen, "save_slots", "detail");
-    if (detail.bottom > detail.top) {
-      checkInsideAndOffLogo(detail, window, logo);
-    }
+    // The original skin's classic look (layout save_slots: list: boxes) puts a box per slot down
+    // the 4:3 frame, over the logo as its reference does, and leaves out the summary box.
+    const Ui::Rect panel = rectOf(screen, "save_slots", "panel");
+    CHECK(panel.left >= -Tolerance);
+    CHECK(panel.top >= -Tolerance);
+    CHECK(panel.right <= static_cast<float>(window.width) + Tolerance);
+    CHECK(panel.bottom <= static_cast<float>(window.height) + Tolerance);
+    CHECK(screen.ui->elementHasClass("save_slots", "detail", "hidden"));
   }
 }
 

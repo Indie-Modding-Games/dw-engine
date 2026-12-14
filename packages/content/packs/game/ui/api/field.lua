@@ -101,6 +101,23 @@ function field.dangers()
   return marks
 end
 
+-- The farm bubble (farm_bubble, an improvement, on unless turned off): {x, y} in percent of the
+-- window and the Meat's icon (icon, icon_rect), or nil while no harvest waits, the farmer is off
+-- the window, the field is stopped or the option is off.
+function field.farm_bubble()
+  if ui.setting("hud.farm.visible") ~= true then
+    return nil
+  end
+  local x, y = ui.setting("hud.farm.x"), ui.setting("hud.farm.y")
+  local icon, rect = ui.setting("hud.farm.icon"), ui.setting("hud.farm.icon_rect")
+  return {
+    x = type(x) == "number" and x or 0,
+    y = type(y) == "number" and y or 0,
+    icon = type(icon) == "string" and icon or "",
+    icon_rect = type(rect) == "string" and rect or "",
+  }
+end
+
 -- The field's events (hooks.on).
 event_source("screen_fade", "field.fade")
 event_source("map_title_key", "field.map_title")
@@ -109,3 +126,4 @@ event_source("hud.minimap_covered", "field.minimap")
 event_source("battle.active", "field.minimap")
 event_source("shop_job.revision", "field.shop_job")
 event_source("hud.danger.revision", "field.danger")
+event_source("hud.farm.revision", "field.farm")

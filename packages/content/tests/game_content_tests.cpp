@@ -94,6 +94,21 @@ const SkippedMod* skippedFolder(const GameContent& content, std::string_view nam
   return found == content.skippedMods().end() ? nullptr : &*found;
 }
 
+// A community species folder that reads, at <pack>/species/<author>.<name>/.
+void addCarriedSpecies(const TempFolder& folder, const std::filesystem::path& pack,
+                       std::string_view author, std::string_view name) {
+  const std::filesystem::path species = pack / "species" / std::format("{}.{}", author, name);
+  folder.write(species / "species.yaml",
+               std::format("format: 1\nid: {}.{}\nlevel: 4\nstats: {{hp: 1200, brains: 90}}\n",
+                           author, name));
+  folder.write(species / "model.glb", "glTF made-up model");
+  folder.write(species / "contract.yaml",
+               std::format("model: model.glb\nskeleton: \"{}:{}\"\njoint_parents: [-1, 0]\n"
+                           "animations: [anim_00]\n",
+                           author, name));
+  folder.write(species / "text/en.yaml", std::format("name: \"{} en\"\n", name));
+}
+
 } // namespace
 
 TEST_CASE("without dev assets the stack has the normal packs only") {
@@ -210,7 +225,7 @@ TEST_CASE("a mod that cannot mount is left out with its reason, and the others s
   writeContent(folder);
   addMod(folder, "good_mod", "id: good_mod\nversion: 1.0.0\nlayer: mods\napi: \"1.x\"\n");
   addMod(folder, "other_api", "id: other_api\nversion: 1.0.0\nlayer: mods\napi: \"2.x\"\n");
-  addMod(folder, "newer_minor", "id: newer_minor\nversion: 1.0.0\nlayer: mods\napi: \"1.5\"\n");
+  addMod(folder, "newer_minor", "id: newer_minor\nversion: 1.0.0\nlayer: mods\napi: \"1.8\"\n");
   addMod(folder, "broken", "id: Broken\nversion: 1.0.0\nlayer: mods\n");
   addMod(
       folder, "lonely",
@@ -233,11 +248,11 @@ TEST_CASE("a mod that cannot mount is left out with its reason, and the others s
   const SkippedMod* otherApi = skippedFolder(**content, "other_api");
   REQUIRE(otherApi != nullptr);
   CHECK(otherApi->reason ==
-        "pack 'other_api': the scripts need the Lua API 2.x, and this engine has 1.4.0");
+        "pack 'other_api': the scripts need the Lua API 2.x, and this engine has 1.7.0");
   const SkippedMod* newerMinor = skippedFolder(**content, "newer_minor");
   REQUIRE(newerMinor != nullptr);
   CHECK(newerMinor->reason ==
-        "pack 'newer_minor': the scripts need the Lua API 1.5, and this engine has 1.4.0");
+        "pack 'newer_minor': the scripts need the Lua API 1.8, and this engine has 1.7.0");
   const SkippedMod* broken = skippedFolder(**content, "broken");
   REQUIRE(broken != nullptr);
   CHECK(broken->reason.contains("pack id 'Broken' may only use a-z, 0-9 and '_'"));
@@ -257,6 +272,34 @@ TEST_CASE(
   REQUIRE_MESSAGE(content.has_value(), content.error().message);
   CHECK(packIds(**content) == std::vector<std::string>{"base", "game", "images"});
   CHECK((*content)->skippedMods().empty());
+}
+
+TEST_CASE("the species folders inside a mods pack mount with it and only with it") {
+  const TempFolder folder;
+  writeContent(folder);
+  const std::filesystem::path voyage = folder.path() / "expansions/voyage";
+  const std::filesystem::path broken = folder.path() / "expansions/broken_trip";
+  folder.write(voyage / "pack.yaml",
+               "id: voyage\nversion: 1.0.0\nlayer: mods\napi: \"1.x\"\nlicense: license.txt\n");
+  folder.write(voyage / "license.txt", "Made-up license\n");
+  folder.write(voyage / "map/voyage/notes.txt", "a new map\n");
+  addCarriedSpecies(folder, voyage, "sample", "pebble");
+  folder.write(broken / "pack.yaml",
+               "id: broken_trip\nversion: 1.0.0\nlayer: mods\napi: \"2.x\"\n");
+  addCarriedSpecies(folder, broken, "other", "leaf");
+  const auto mounted = GameContent::mount(folder.path() / "content", std::array{voyage, broken});
+  REQUIRE_MESSAGE(mounted.has_value(), mounted.error().message);
+  const GameContent& content = **mounted;
+  CHECK(packIds(content) == std::vector<std::string>{"base", "game", "sample", "voyage"});
+  CHECK(packOf(content, "map/voyage/notes") == "voyage");
+  CHECK(packOf(content, "text/en/sample") == "sample");
+  const auto* species = content.installedSpecies();
+  REQUIRE(species != nullptr);
+  CHECK(species->species().size() == 2);
+  CHECK(skippedFolder(content, "broken_trip") != nullptr);
+  const SkippedMod* other = skippedFolder(content, "other");
+  REQUIRE(other != nullptr);
+  CHECK(other->reason.contains("broken_trip"));
 }
 
 TEST_CASE("a mods folder that does not exist is left out") {

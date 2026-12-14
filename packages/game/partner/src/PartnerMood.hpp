@@ -14,10 +14,14 @@ class PartnerMood {
 public:
   explicit PartnerMood(PartnerCore& core) : core_(&core) {}
 
+  // Whether praise and scolds reach the partner: not a care-free one.
+  [[nodiscard]] bool takesPraise() const { return !core_->careFree(); }
   void scold();
   void praise();
   // The partner entered a map: the area effects count from 0 (setupPartnerOnWarp).
   void enterMap();
+  // A change from outside the care rules (the weather's): nothing for a care-free partner.
+  void feel(const MoodChange& change);
 
   // tamer.c: addTamerLevel. The session keeps the level and its limits.
   void rollTamerLevel(std::int32_t percent, std::int32_t amount);

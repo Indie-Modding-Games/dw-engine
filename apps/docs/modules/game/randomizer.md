@@ -65,6 +65,9 @@ from the partner roster with a model, keyed by map and slot; it keeps the record
 its moves become the new species' own (rotated by the same key). The map document is changed as it loads, before the
 field places it, so the field, the battle, the minimap and co-op all see the same enemy.
 
+The same list tells the weather's spawns which slots it may change ([weather](weather.md#spawns)); they run after the
+randomizer, also as the map loads.
+
 ### Items
 
 Ground items are keyed by map, cell and original item; chests by map, trigger and original item. The pool is the

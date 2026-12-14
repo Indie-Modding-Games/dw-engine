@@ -2,6 +2,7 @@
 #include <SessionAudio.hpp>
 #include <SessionAutosave.hpp>
 #include <SessionField.hpp>
+#include <SessionPackRecord.hpp>
 #include <SessionParts.hpp>
 
 #include <utility>
@@ -89,6 +90,11 @@ void SessionField::followMap() {
 
 const std::optional<FieldPlace>& SessionField::savedPlace() const {
   return parts_->state->savedPlace;
+}
+
+void SessionField::dropUnmountedPlace() {
+  movedToFieldStart_ = parts_->desc.files != nullptr &&
+                       dropPlaceOffMountedMaps(parts_->state->savedPlace, *parts_->desc.files);
 }
 
 std::optional<FieldPlace> SessionField::currentPlace() const {

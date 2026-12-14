@@ -110,6 +110,7 @@ puts it on the partner's node 1 as it looked when it appeared. `BattleScreen` pu
 | Setting | Value | What it is |
 |---|---|---|
 | `battle.damage.numbers` | text | The numbers drawn in the last frame, seven values each: x and y of the anchor in % of the window, offset of the first digit from it in original pixels (x, y), value, color (0 normal, 11 green for healing or a rise, 12 poison) and icon (0 none, 1 HP, 2 MP, 3 offense, 4 defense, 5 speed) |
+| `battle.damage.advantages` | text | One value per number of `battle.damage.numbers`, in its order: 2 and 1 when the hit's technique's specialty has a big or a plain advantage over the defender's, -1 and -2 a disadvantage, 0 none (`game::battle::advantageOf`; the damage arrows) |
 
 ### Enemy HP bars
 
@@ -174,6 +175,7 @@ update are the data contract of any look: they are in [ui.md](../../architecture
 | `partner.tiredness.{label,value,min,max}` | key, numbers | Extra the original does not show: tiredness (0–100, `PartnerState::tiredness`) as a simple bar. The page draws it with the `status_extras` option ([sheet extras](#sheet-extras)) |
 | `partner.care_mistakes` | number | Extra the original does not show: the care mistakes with this partner (`careMistakes`), with the same option |
 | `partner.favorite_food` | key | Extra the original does not show: the name of the species' favorite food (`screens::setFavoriteFood`); empty if the favorite is not a food (newborns have item 0) and the sheet says "None". The row shows with the `favorite_food` Improvement (see "Favorite food" in `game.md`) |
+| `partner.traits.on`, `partner.trait.<n>.{id,name,description,species}` | boolean, keys | The traits page (`screens::partnerTraitsViewOf`, `PartnerTraitsView.hpp`): whether the ruleset has [traits](../../architecture/rulesets.md#traits-traits) (the tab and the page show only then) and each trait in force with the keys `trait_names.<id>`, `trait_descs.<id>` and the name of the form it comes from. `partner_menu/traits.lua` draws up to six; left and right reach the page after Tech in the original look and after Partner in the compact one, a tab after Care in the modern one |
 | `partner.battles` | number | Extra: this partner's battles (`battles`, `PartnerView::record.battles`), which count toward evolution |
 | `partner.lifetime_hours` | number | Extra: the hours of life it has left (`remainingLifetime`, `PartnerView::lifetimeHoursLeft`); it drops one every game hour and with the hours slept |
 | `partner.evolution.{hours,check_hours}` | numbers | Extra: the evolution counter (`evoTimer`, hours since the last level change) and from how many hours on evolution checks its level (`Evolution::checkHoursFor`: `check_hours` from the ruleset, or the Mega step); -1 if its form does not evolve by itself |
@@ -364,6 +366,17 @@ rule. It shows who already lives in the city and who is missing, with each one's
 - **Cost.** The game publishes the lists (`player.city.*`) once when opening the pause menu (while it is open
   nobody joins); the tab only redraws when they change, and a cursor step touches two cells and the footer.
 
+### Perks tab (player level perks)
+
+Shown only when the ruleset has a `tamer_perks` section ([rulesets](../../architecture/rulesets.md)); without it the
+player sheet is as before. A header with the player's level, then the ten levels, each with the perks it gives as
+sentences built from the knob and its number (`pause_menu.perk.<knob>` with `{value}` and `{signed}`, in every
+language; a knob a pack adds later shows as its key) or "No perk". The levels reached show in full colour, the current
+one framed, the rest dimmed. The original, pixel and devvago looks add a tab after City that the arrows (or Q/E with
+the minimal tabs) reach; the modern look adds a "Perks" entry on the player page that opens the view, and Ctrl goes
+back. The game publishes `player.perks.on` and each level's perks as `key=value` pairs (`player.perks.level.<n>`,
+`packages/screens/src/PlayerPerksView.hpp`) once when opening the pause menu.
+
 ## Item keeper
 
 The city's item keeper (room02, script 171, section 0x51 → `call_routine(11)` →
@@ -378,7 +391,7 @@ the player leaves, up to 99 of each item, and writes it into the save; the game'
 | `item_keeper.{speaker,line_key,choices_key,description_key}` | keys | The keeper's name, what it says (MAPHEAD 1237, lines 0 and 2), the "Yes/No" (line 1) and the item's description |
 | `item_keeper.{choice,side}` | numbers | The marked answer (0 yes, 1 no) and the window the player is working in (0 kept, 1 the bag) |
 | `item_keeper.{kept,bag}.{total,top,cursor}` | numbers | The rows of each list, the first one visible and the cursor's among the five visible |
-| `item_keeper.{kept,bag}.<i>.{name,count,movable}` | key, number, boolean | The five rows that are visible; a row that cannot go to the other side is painted red (color 3) |
+| `item_keeper.{kept,bag}.<i>.{name,count,movable,icon,icon_rect}` | key, number, boolean, numbers | The five rows that are visible; a row that cannot go to the other side is painted red (color 3); the icon is drawn only with `shop_extras` |
 
 | Behavior | Original | dwe | Test | Status |
 |---|---|---|---|---|
@@ -605,6 +618,8 @@ in the packs it opens only the one already paid for).
 | Pack maximum | `money >= 500` per pack | 1 + money / 500 | `bulk packs: the money limits the packs…` | Engine improvement |
 | Summary | One box per card | Grouped list, new ones in yellow | `bulk packs: the summary groups…`; route `route-bulk-cards` | Engine improvement |
 | Quantity | — | `BulkAmount` | `bulk_amount_tests.cpp`; routes `route-bulk-trade` and `route-bulk-cards` | Engine improvement |
+| N merit trades at once | One card or item per visit | `MeritShopScreen` asks the amount (`CardAmount`/`ItemAmount`) and repeats `giveCard`/`takeItem` N times, stopping at the first that fails | Same merit and bag as N single trades | Engine improvement (same per unit) |
+| Merit amount limit | — | Cards: the copies held; items: merit / price, at most 99 | — | Engine improvement |
 | Trade in the modern look | — | The list and the box to the left of the frame (`left: 30dp`), away from the minimap | Route `route-bulk-trade` (`expect_clear` at 1280x720, 1920x1080 and 1024x768) | Clear with the medium minimap in any aspect ratio and the large one on a wide screen |
 
 ## Merit exchange
@@ -622,7 +637,8 @@ the y match `(y - 8) × 240 / 224` (224 lines stretched to 240), and with that t
 
 | Setting | Value | What it is |
 |---|---|---|
-| `merit_shop.phase` | text | `greeting`, `choice`, `card_list`, `card_worth`, `card_choice`, `item_list`, `item_choice` or `closed` |
+| `merit_shop.phase` | text | `greeting`, `choice`, `card_list`, `card_worth`, `card_choice`, `item_list`, `item_choice`, `card_amount`, `item_amount` (bulk trades) or `closed` |
+| `merit_shop.amount.{name,value,most}` | text, numbers | The bulk trades' box: the card's or item's name, the amount chosen and the most allowed |
 | `merit_shop.{list,speaker,player,line_key,shopvar,choice}` | text, keys, number | `cards`, `items` or nothing; who speaks (the shopkeeper by its species, or the player in the options); the phrase (MAPHEAD 1236); what the card is worth for `{shopvar}`; the marked option |
 | `merit_shop.{points_shown,points_key,points}` | yes/no, key, number | The points box ("Points {merit}", line 7 of 1220) |
 | `merit_shop.{total,top,cursor}` | numbers | The rows of the list, the first one visible and the cursor's |

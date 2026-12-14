@@ -7,8 +7,10 @@
 #include <cstdint>
 #include <functional>
 #include <optional>
+#include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 #include "game_saves.hpp"
 
@@ -25,7 +27,13 @@ enum class SaveMachineView : std::uint8_t {
   InTraining,      // 0x46: a partner below Rookie cannot register
   SaveQuestion,    // 0x45: «Do you want to save?»
   SaveDialog,      // 0x42 and the save's notices: a question or a notice of GameSaves
+  Devolve,         // an addition: «Devolve <name> to <species>?» (partner_rewind)
+  Rite,            // an addition: «Perform the rite of return?» (partner_rewind)
+  Intro,           // an addition: the extras' intro lines, once a run (partner_rewind)
 };
+
+// What a partner extra the player chose asks of the game, once the machine closed.
+enum class PartnerExtra : std::uint8_t { Devolve, Rite };
 
 [[nodiscard]] std::string_view saveMachineViewName(SaveMachineView view);
 
@@ -35,6 +43,11 @@ struct SaveMachineFacts {
   bool hasSlot = false;
   // The partner's level is below Rookie (its species' level below 3).
   bool belowRookie = false;
+  // The ruleset's partner extras the machine asks first (partner_rewind).
+  bool canDevolve = false;
+  bool canRite = false;
+  // The text keys shown before the extras' first question; empty: none.
+  std::vector<std::string> intro{};
   Playthrough playthrough;
 };
 
@@ -57,7 +70,7 @@ public:
   [[nodiscard]] bool active() const { return state_.view != SaveMachineView::Closed; }
   // The registration slot chosen last (from 0), where the slot list's cursor starts.
   [[nodiscard]] std::size_t slot() const { return state_.slot; }
-  // The save's dialog on screen in the SaveDialog view.
+  // The save's dialog on screen in the SaveDialog view, or the intro's line in the Intro view.
   [[nodiscard]] const std::optional<SaveDialog>& dialog() const { return state_.dialog; }
 
   void open(const SaveMachineFacts& facts);
@@ -71,9 +84,11 @@ public:
   void tick();
   // How the save ended once the machine wrote, once.
   [[nodiscard]] std::optional<SaveResult> takeResult() { return std::exchange(state_.result, {}); }
+  [[nodiscard]] std::optional<PartnerExtra> takeExtra() { return std::exchange(state_.extra, {}); }
 
 private:
   void registerAndSave();
+  void chooseExtra(bool yes);
   void save();
   void follow(const SaveStep& step);
   void close();
@@ -91,6 +106,15 @@ private:
     std::int32_t frames = 0;
     std::optional<SaveDialog> dialog;
     std::optional<SaveResult> result;
+    // The view the extras' questions lead to, whether the rite is asked after Devolve, and the
+    // extra chosen.
+    SaveMachineView next = SaveMachineView::Closed;
+    bool rite = false;
+    std::optional<PartnerExtra> extra;
+    // The intro's lines, the one on screen and the question after them.
+    std::vector<std::string> intro;
+    std::size_t introLine = 0;
+    SaveMachineView afterIntro = SaveMachineView::Closed;
     // The record the registration replaced, put back when the save after it does not happen.
     std::optional<std::optional<session::RegisteredPartner>> replaced;
   };

@@ -15,8 +15,8 @@ constexpr std::int64_t On = 1;
 constexpr std::int64_t Off = 0;
 
 bool known(std::int64_t number) {
-  return number == static_cast<std::int64_t>(StoryImprovement::AngemonZone) ||
-         number == static_cast<std::int64_t>(StoryImprovement::WhamonInWater);
+  return number >= static_cast<std::int64_t>(StoryImprovement::AngemonZone) &&
+         number <= static_cast<std::int64_t>(StoryImprovement::BulkTrades);
 }
 
 } // namespace

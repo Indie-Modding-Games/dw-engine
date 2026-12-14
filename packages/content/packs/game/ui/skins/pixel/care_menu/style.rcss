@@ -1,0 +1,59 @@
+/* The care menu in the new look, over the original's (../../original/care_menu/style.rcss): the panel's window with
+   its gold brackets (../panel/style.rcss), the gold title over a light-blue line, the needs as a ▶ list with the
+   gold row line, the explanation in Pixel Small and the muted blue, the urgent mark in the concept's red and the
+   prompts as key caps under a light-blue line. */
+
+#panel {
+	width: 744dp;
+	padding: 9dp 15dp 12dp 15dp;
+	background-color: transparent;
+	decorator: image(nb-brk-tl scale-none left top) border-box, image(nb-brk-br scale-none right bottom) border-box,
+		ninepatch(nb-box-outer, nb-box-inner, 1) border-box;
+	font-size: 30dp;
+	color: #f2f0e1;
+}
+
+h1 {
+	font-size: 30dp;
+	color: #efc63c;
+	border-bottom: 3dp #7cb6e2;
+}
+
+#empty {
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	color: #93a6bc;
+}
+
+.row {
+	box-sizing: border-box;
+	margin-left: 0;
+	padding: 3dp 12dp;
+	border-width: 0;
+	border-left-width: 26dp;
+	line-height: 30dp;
+	color: #f2f0e1;
+}
+
+.row:focus, .row:hover {
+	border-color: transparent;
+	decorator: image(nb-cursor scale-none left center) border-box, ninepatch(nb-row-outer, nb-row-inner, 1) padding-box;
+}
+
+.row .mark { font-family: "Pixel Small"; font-size: 26dp; color: #e2483d; }
+.row .help { font-family: "Pixel Small"; font-size: 26dp; line-height: 26dp; color: #93a6bc; }
+.row.urgent .need { color: #ffe58a; }
+.row.idle .help { color: #5f6f82; }
+
+#prompts {
+	border-top: 3dp #7cb6e2;
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	color: #93a6bc;
+}
+
+/* The explanations readable: muted blue at rest, cream on the focused row (P-110); the keys clear of the gold
+   bracket (P-111). */
+.row.idle .help { color: #93a6bc; }
+.row:focus .help { color: #f2f0e1; }
+#panel { padding-bottom: 21dp; padding-right: 27dp; }

@@ -96,7 +96,8 @@ public:
   // The tamer's bag (battle_tick.c: tamerTickBattle, inventory.c: addInventoryUI): it opens in a
   // battle with the tamer while the partner is not running away and no thrown item is on its way.
   // While it is open the partner takes no command; the battle goes on.
-  // No bag in a tournament match (std_hud.c: STD_tickTamerTournament only gives orders).
+  // No bag in a tournament match (std_hud.c: STD_tickTamerTournament only gives orders), nor in a
+  // fight set up with noItems.
   [[nodiscard]] bool bagAvailable() const;
   [[nodiscard]] bool bagOpen() const;
   core::Result<void> openBag();

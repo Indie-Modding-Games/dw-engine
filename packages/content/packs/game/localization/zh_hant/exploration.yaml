@@ -1,0 +1,13 @@
+# The free exploration's chooser: a place the scripts of the cell the player stepped on can lead to.
+title: "要去哪裡？"
+# {name} is the map's name, {map} its id (several maps share a name).
+place: "{name}（{map}）"
+# The place the story takes now, if any.
+story: "劇情"
+stay: "留在這裡"
+previous: "上一頁"
+next: "下一頁"
+# {page} of {pages}.
+page: "{page}/{pages}"
+# Under the title: why the chooser shows up and where to turn it off.
+subtitle: "探索捷徑（開發）已開啟。可在開發者選單關閉（Ctrl+Shift+F9）。"

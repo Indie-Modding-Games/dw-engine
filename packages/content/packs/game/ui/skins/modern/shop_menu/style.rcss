@@ -1,0 +1,28 @@
+/* The shop in the modern look: the list's panel 24dp right of the middle, clear of the money box in the top left,
+   and the money box and the item's description as the look's slate chips (a hairline border, rounded corners, the
+   word 18dp and the money 30dp). The skins that extend this one mark the panel and the frame skin-original. */
+#panel:not(.skin-original) {
+	margin-left: 48dp;
+}
+
+#frame:not(.skin-original) #bits-box,
+#frame:not(.skin-original) #description {
+	border: 1dp #3a4a5e;
+	border-radius: 8dp;
+	background-color: #1a2330f0;
+}
+
+#frame:not(.skin-original) #bits-box .bits-row {
+	font-size: 18dp;
+	color: #9aa8ba;
+}
+
+#frame:not(.skin-original) #bits-box #bits-value {
+	font-size: 30dp;
+	font-weight: bold;
+	color: #e8edf3;
+}
+
+#frame:not(.skin-original) #description {
+	font-size: 18dp;
+}

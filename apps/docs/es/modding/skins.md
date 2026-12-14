@@ -105,6 +105,17 @@ máquina de guardar también sobre su pregunta). Y algunas solo las usa por ahor
   `.cursor-frame`).
 - **Si algo falla**, el aspecto se deja fuera con el motivo en el log y el juego sigue con el que había.
 
+## Colores de etapa
+
+El `theme.rcss` de cada skin tiene su tabla de colores de etapa: un color por etapa, de Bebé I a Mega, que toda
+pantalla que nombra la etapa de una especie lee por clase, así que las cajas del árbol, la etapa en la página del
+compañero y la insignia de la escena de evolución coinciden. Un elemento lleva `.stage-box` (una caja: relleno y borde
+biselado), `.stage-text` (el nombre de una etapa) o `.stage-badge` (una etiqueta pequeña), más `.stage-fresh`,
+`.stage-in_training`, `.stage-rookie`, `.stage-champion`, `.stage-ultimate` o `.stage-mega`; `ui/common/stages.lua`
+convierte el nivel de una especie (1 a 6) en esa clase. Una skin que extiende otra conserva su tabla salvo que vuelva a
+escribir las reglas (pixel conserva la de la original). Los cinco primeros de la original son las cajas de su árbol;
+Mega es carmesí en la original y la moderna, y un carmesí más vivo en devvago.
+
 ## Probar mientras se edita
 
 Con `--tuning`, el juego vigila los ficheros de la interfaz cada medio segundo:

@@ -62,6 +62,7 @@ EventPump::EventPump(const Deps& deps, FrameState& state)
                                         .scripts = &deps.scripts,
                                         .partner = &deps.partnerStatus,
                                         .story = nullptr,
+                                        .fishing = nullptr,
                                         .saves = deps.options.saves} {}
 
 bool EventPump::routeFrame(bool routeContinues) {
@@ -71,6 +72,7 @@ bool EventPump::routeFrame(bool routeContinues) {
     deps_.partnerStatus = play != nullptr ? play->partnerStatus() : screens::ScreenSettings{};
     host_.scene = play != nullptr ? &play->scene() : nullptr;
     host_.story = play != nullptr ? play->storyState() : nullptr;
+    host_.fishing = play != nullptr ? play->fishingWater() : nullptr;
     deps_.autotest->frame(host_, state_.ticksRun, deps_.platform.nowSeconds(), events_);
     if (deps_.autotest->finished()) {
       if (!routeContinues) {
@@ -131,6 +133,9 @@ EventPump::Typed EventPump::handleEvents() {
       deps_.mouse.pointerMoved(*moved);
     }
     deps_.touch.minimapTap.handle(event, deps_.ui, deps_.flow.playing() != nullptr, deps_.input);
+    if (std::holds_alternative<platform::FocusLost>(event)) {
+      state_.focusLost = true;
+    }
     if (std::holds_alternative<platform::QuitRequested>(event)) {
       state_.running = false;
       if (deps_.autotest) {

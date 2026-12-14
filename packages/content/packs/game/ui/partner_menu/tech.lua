@@ -6,9 +6,52 @@ local state = partner_state
 local number, setting, text = state.number, state.setting, state.text
 local choices = 56
 local grid_columns = 8
+local grid_rows = 7
+-- The specialty of each of the grid's rows (packages/screens: PartnerStatusView.cpp, choiceCellOf).
+local row_categories = { 0, 5, 1, 4, 2, 3, 6 }
+local base_specialties = 7
+
+-- A cell of the page shown as the grid's whole numbering (pages past the first hold the techniques
+-- packs add).
+local function global_index(index)
+  return state.tech_page * choices + index
+end
 
 local function choice_setting(index, field)
-  return "partner.technique.choice." .. index .. "." .. field
+  return "partner.technique.choice." .. global_index(index) .. "." .. field
+end
+
+local function page_count()
+  return math.max(1, number("partner.technique.pages"))
+end
+
+local function specialty_icon(special)
+  if special < base_specialties then
+    return ""
+  end
+  return setting("partner.specialty." .. special .. ".icon", "")
+end
+
+local function row_label(page, row)
+  if page == 0 then
+    return t("partner_menu.tech.category." .. row_categories[row + 1])
+  end
+  local special = number("partner.technique.row." .. (page * grid_rows + row) .. ".special")
+  if special < 0 then
+    return ""
+  elseif special < base_specialties then
+    return t("partner_menu.tech.category." .. special)
+  end
+  return text(setting("partner.specialty." .. special .. ".name", ""))
+end
+
+local function draw_rows(document)
+  for row = 0, grid_rows - 1 do
+    local label = row_label(state.tech_page, row)
+    for _, side in ipairs({ "left", "right" }) do
+      document:get("tech-category-" .. row_categories[row + 1] .. "-" .. side):set_text(label)
+    end
+  end
 end
 
 local function range_label(value)
@@ -39,8 +82,13 @@ local function value_label(field, value)
   return original or t("partner_menu.tech." .. field .. "." .. value)
 end
 
+-- The page's rows: the Techset's three and the Final row, which shows the fifth equipped slot (the
+-- finisher, after the four technique slots).
+local final_row, final_slot = 3, 4
+
 local function draw_technique(document, index)
-  local base = "partner.technique." .. index .. "."
+  local slot = index == final_row and final_slot or index
+  local base = "partner.technique." .. slot .. "."
   local filled = not setting(base .. "empty", true)
   local name_box = document:get("tech-name-" .. index)
   local name_text = document:get("tech-name-text-" .. index)
@@ -62,7 +110,7 @@ local function draw_technique(document, index)
     -- ranges 1, 2 and 3).
     local shown = filled
       and value > 0
-      and not (index == 3 and field == "range" and state.original_menu())
+      and not (index == final_row and field == "range" and state.original_menu())
     document
       :get("tech-" .. field .. "-" .. index)
       :set_text(shown and value_label(field, value) or "")
@@ -112,7 +160,7 @@ function partner_tech.draw_info(document)
     return
   end
   state.tech_info_focus, state.tech_info_revision = index, revision
-  local base = "partner.technique.choice." .. index .. "."
+  local base = "partner.technique.choice." .. global_index(index) .. "."
   local known = setting(base .. "known", false)
   document:get("tech-info"):set_class("info-right", index % grid_columns <= 2)
   local name_text = document:get("tech-info-name-text")
@@ -130,21 +178,44 @@ function partner_tech.draw_info(document)
   end
 end
 
+local function draw_cell_icon(cell, known, special)
+  local icon = known and specialty_icon(special) or ""
+  if icon ~= "" then
+    cell:set_property("decorator", "image(" .. icon .. ")")
+  else
+    cell:remove_property("decorator")
+  end
+end
+
 function partner_tech.draw_choices(document)
   for index = 0, choices - 1 do
-    local base = "partner.technique.choice." .. index .. "."
+    local base = "partner.technique.choice." .. global_index(index) .. "."
     local button = document:get("tech-choice-" .. index)
+    local cell = document:get("tech-cell-" .. index)
     local label = text(setting(base .. "name", ""))
-    document:get("tech-cell-" .. index):set_text(label ~= "" and label or "-")
-    button:set_class("known", setting(base .. "known", false))
+    local known = setting(base .. "known", false)
+    cell:set_text(label ~= "" and label or "-")
+    button:set_class("known", known)
     button:set_class("compatible", number(base .. "slot") >= 0)
     button:set_class("equipped", setting(base .. "equipped", false))
     for special = 0, 6 do
       button:set_class("special-" .. special, number(base .. "special") == special)
     end
+    draw_cell_icon(cell, known, number(base .. "special"))
     button:set_class("unavailable", not setting(base .. "available", false))
     button:set_class("boosted", setting(base .. "boosted", false))
   end
+  if page_count() > 1 or state.tech_page > 0 then
+    draw_rows(document)
+  end
+end
+
+local function show_page(document, page, cell)
+  state.tech_page = page
+  state.tech_info_focus, state.tech_info_revision = nil, nil
+  partner_tech.draw_choices(document)
+  document:get("tech-choice-" .. cell):focus()
+  partner_tech.draw_info(document)
 end
 
 -- The change view's help page (game_menu.c: renderDigimonMovesView, MENU_STATE 8): the original's
@@ -167,6 +238,10 @@ end
 -- The change view closed, as the menu shows: no grid, no panel, no message.
 function partner_tech.reset_edit(document)
   state.editing_tech = false
+  if state.tech_page ~= 0 then
+    state.tech_page = 0
+    draw_rows(document)
+  end
   document:get("tech-info"):set_class("hidden", true)
   document:get("scrim"):set_class("tech-editing", false)
   document:get("tech-picker"):set_class("hidden", true)
@@ -182,22 +257,27 @@ function partner_tech.finish_edit(document)
   document:get("tech-change"):focus()
 end
 
+-- The first available cell, from the first page on: its page and its cell.
 local function any_available()
-  for slot = 0, choices - 1 do
-    if setting(choice_setting(slot, "available"), false) then
-      return slot
+  for page = 0, page_count() - 1 do
+    for slot = 0, choices - 1 do
+      local index = page * choices + slot
+      if setting("partner.technique.choice." .. index .. ".available", false) then
+        return page, slot
+      end
     end
   end
   return nil
 end
 
 function partner_tech.start_edit(document)
-  local first = any_available()
+  local page, first = any_available()
   if first == nil then
     document:get("tech-message"):set_text(t("partner_menu.tech.unavailable"))
     return
   end
   state.editing_tech = true
+  state.tech_page = page
   state.tech_info_focus, state.tech_info_revision = nil, nil
   document:get("tech-info"):set_class("hidden", false)
   document:get("scrim"):set_class("tech-editing", true)
@@ -234,6 +314,17 @@ local function close_action(document, action)
   return is_arrow(action)
 end
 
+-- The page an arrow past the grid's top or bottom row turns to, and its cell in that page.
+local function page_target(index, action)
+  local column = index % grid_columns
+  if action == "up" and state.tech_page > 0 then
+    return state.tech_page - 1, choices - grid_columns + column
+  elseif action == "down" and state.tech_page < page_count() - 1 then
+    return state.tech_page + 1, column
+  end
+  return nil
+end
+
 -- The grid's cell an arrow goes to from `index`, or "close" past its right column or bottom row.
 local function grid_target(index, action)
   local column = index % grid_columns
@@ -261,6 +352,13 @@ function partner_tech.action(document, action)
   end
   if action == "confirm" then
     partner_tech.assign(document, index)
+    return true
+  end
+  local on_edge = (action == "up" and index < grid_columns)
+    or (action == "down" and index >= choices - grid_columns)
+  local page, cell = page_target(index, action)
+  if on_edge and page ~= nil then
+    show_page(document, page, cell)
     return true
   end
   local target = grid_target(index, action)

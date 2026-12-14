@@ -317,6 +317,35 @@ default, saved in the user's settings) reaches `session::BattleFighters::setBoos
 technique once it knows it ([battle](../game/battle.md#boosted-techniques)). Classic Enhanced fixes it off. The versus
 screen hands the host's value to the series (`VersusScreen::setBoostedMoves`, `SeriesSetup::boostedMoves`).
 
+## Damage arrows
+
+The `damage_arrows` setting (row "Damage arrows", "Flechas de daño" in Spanish, Interface tab, on by default, saved in
+the user's settings) is one of the UI's own toggles. The battle screen publishes, beside each number, how the hit's
+technique's specialty fares against the defender's (`battle.damage.advantages`, `game::battle::advantageOf` on the
+damage formula's affinity sum, 30 the even one in the original rules): at least 4/3 of it an advantage, 5/3 a big one,
+4/5 or less a disadvantage, under half a big one. `battle.numbers()` gives it as `advantage` unless the option is off,
+and the battle document draws a green arrow up or a red one down after the digits, two for a big difference. The
+numbers themselves do not change, so the option hides nothing.
+
+## Weather effects
+
+The `weather_effects` setting (row "Weather effects", "Efectos del clima" in Spanish, Game tab, on by default, saved in
+the user's settings under `rules`) reaches `session::WorldWeather::setEffects` in `applyPlayOptions`. With it on, the
+field's weather changes play: technique damage by specialty in field battles (the battle HUD shows the weather and
+what it favours and hinders), the wild species a weather brings, and the partner's happiness under the weather its
+species likes or dislikes (shown on the partner menu's status page), and tiredness and a small sickness chance after hours
+outdoors in rain, snow or storms, how often the fish bite, and how much meat the farm gives after wet or dry days. Off, no rule reads the weather. `PlayPresenter` keeps the rules' seasons in step with the
+field's, and `--weather <kind>` forces the rules' weather too ([weather](../game/weather.md#weather-effects)).
+
+## Wild evolution
+
+The `wild_evolution` setting (row "Wild evolution", "Evolución salvaje" in Spanish, Game tab, off by default, saved in
+the user's settings) reaches `session::BattleFighters::setWildEvolution` in `applyPlayOptions`. With it on and a
+ruleset whose `battle_extras` has a `wild_evolution` block, `BattleAdapter` builds each wild enemy's next form
+(`wildFormOf`) and a weaker enemy may evolve once in the fight ([battle](../game/battle.md#ruleset-extras)). The battle
+screen draws the enemy's NPC as the new species (`SpeciesModels::showNpcSpecies`) and puts the old model back when the
+fight ends.
+
 ## Starting stance
 
 The `battle_start_stance` setting (row "Starting stance", "Postura inicial" in Spanish, Game tab, values `aggressive`,
@@ -759,6 +788,52 @@ on every frame.
   are taken from the decomp; they remain to be measured in the original (`_work/tmp/measure-queue.md`).
 - Difference: the original removes the player's shadow at the start (`PLAYER_SHADOW_ENABLED = 0`); dwe keeps
   drawing it while the player has not completely faded out (`FieldStage::playerFade` greater than 0).
+
+## New Game+
+
+A cleared playthrough can start again with its record. When a manual save was written after the ending
+(`SaveFlow::clearedSave`, the field section's `cleared`), the main menu shows **New Game+** under Continue; right
+after the ending (`TitleMenu::offerNewGamePlus`) the menu starts on it. Choosing it opens the empty slots, as a new
+game does (Esc goes back); the new game plays with that save's ruleset and mode, so it skips the mode and rules
+questions, and the opening asks its questions as usual.
+
+The game loads the newest cleared save, keeps its record and starts a new game over it
+(`session::startNewGamePlus`, `captureCarry`/`applyCarry`): the chart (the raised species), the medals (read
+with `hasMedal`, set again as their story triggers), the card collection, the learned techniques (added to the new
+partner's) and the trainer level. Everything else starts as a new game. The cleared save stays as it was. Without a
+cleared save the entry is hidden and the title is the base game's.
+
+A ruleset picks what is carried with `plus_keeps` in its `new_game.yaml` (`NewGamePlusKeeps`, `keptCarry`); the
+rest starts as a new game. Without the key all of them are carried, as above.
+
+```yaml
+plus_keeps: [chart, medals, cards, techniques, tamer_level, look]   # any of these; [] carries nothing
+```
+
+## Devolve and the rite of return
+
+Two save machine extras a ruleset turns on with its `partner_rewind` section (no base ruleset has it, so the machine
+is the base game's). When on, the machine asks them before its usual boxes, each a yes/no question that starts on no
+(Esc answers no):
+
+- **Devolve** (`devolve: true`): the partner goes back to the form it had before, through the usual evolution, and
+  must be trained again. It gets back the stats that form arrived with, with HP and MP full; its techniques stay. The
+  machine remembers the last five forms and their arrival stats (`PartnerRewind`, saved in the `partner_rewind`
+  section as `line`, `line_stats` and `arrived`), one use each; a rebirth forgets them. A form remembered without
+  stats (a save from before they were recorded) keeps the stats the evolution gives. With
+  `devolve_needs_new_game_plus` (the default) it is offered only in a run started as a [New Game+](#new-game).
+- **Rite of return** (`rite_from_level`, 4 for Champion): a partner of that level or above can end its life by
+  choice. It dies a natural death once the machine closes (after the hour that protects it on waking, as any natural
+  death), so the egg box and the inherited stats follow as usual. A partner whose happiness is at least
+  `keepsake_happiness` leaves a `keepsake` item, given to the bag when the egg hatches.
+- Neither touches the partner's lineage (`PartnerState::lineage`, see the partner module): a devolved form stays in
+  it, though no longer in force, and the rite's rebirth opens a new life that keeps the earlier ones, in the save too.
+
+The first time a run's machine offers an extra, it can show an intro first: the ruleset's `intro` lists text keys,
+one box each, any button for the next (the `intro` view of `ui/save_machine`). Without `intro` nothing is shown. The
+game pack has `save.machine_extras_intro`, `save.machine_extras_intro_devolve` and `save.machine_extras_intro_rite`
+for it, in every language; a mod can name its own keys. Whether it was shown is saved (`intro_seen`), and a new game
+or a New Game+ shows it again.
 
 ## Death and rebirth
 
@@ -1327,8 +1402,10 @@ and shows a moment after it leaves` and `the HUD draws no minimap under a window
 
 An optional improvement, on by default: the `bulk_trades` setting (row "Bulk trades" of the pause menu's options,
 saved in the user's settings) goes from `PlaySession::setBulkTrades` to `TradeScreen::setBulk` and to
-`CardPacks::setBulkPacks`. On, the item trade and the card shop's packs ask how many at
-once; off, they go one at a time like the original. The rules and the equality test are in
+`CardPacks::setBulkPacks` and `MeritShopScreen::setBulk`. On, the item trade, the card shop's packs and the merit
+exchange (cards given and items taken) ask how many at once, and the meat farm sells at a stall in any amount (story
+improvement 3, `StoryImprovement::BulkTrades`; [stalls](../../modding/story.md#stalls)); off, they go one at a time like
+the original. The rules and the equality test are in
 [screens.md](screens.md#bulk-trades).
 
 ## Evolution requirements
@@ -1427,6 +1504,22 @@ Measured: test route with the player "WWWWWWWWWWWW" and the partner "Bartholomew
 naming box in the interview (the key `new_game_scene: true`); before/after captures
 in both skins.
 
+## Optional partner name
+
+An optional improvement, off by default (it changes no rule): the `optional_partner_name` setting (row
+"Optional partner name" of the options' game tab, saved in the user's settings). On, the naming box (the
+opening's and routine 32's) takes OK with no name when it asks for the partner's: the partner then has no
+name of its own and is called by its species, so its name follows it as it evolves or is reborn (the places
+that draw the name already fall back to the species: `partnerNameOf`, `StoryPageText::partnerName`). In the
+opening, the confirm question shows the species' name. The player's own name still needs at least one letter,
+and with the option off OK with no name is refused as in the original (`tickNamingBox`).
+
+| Where | What |
+|---|---|
+| `flow/options/NamingEditor.cpp` (`accept`) | OK with no name passes only for the partner and only with the option |
+| `flow/new_game/InterviewBox.hpp` (`InterviewNames::shownPartner`) | The species' name in the opening's lines while the partner has none |
+| Test | `naming_box_tests.cpp` ("OK with no name keeps the partner unnamed only with the optional partner name") |
+
 ## Names in every language
 
 An engine addition for the languages with other alphabets (it changes no rule). The ruleset's grid
@@ -1477,6 +1570,38 @@ apart: the menu button still goes back as before.
 |---|---|---|---|---|
 | Item description in the shop | `tickItemMenu`: Start on a row calls `createItemMenuDescriptionBox` (a 264 × 22 box next to the row); `tickItemMenuDescriptionBox` closes it with accept, cancel or Start | `ShopScreen` moves to the `description` phase with the cursor's row (`shop_cursor`) and publishes `shop.described` and each row's description; the document shows the box in the bag's box's place | Route `route-shop-description.yaml` (in both skins: Pause opens and accept closes the box, which does not cover the list) | Same as the original |
 
+## Remember the chart's place
+
+An optional improvement, off by default (it changes no rule): the `remember_chart_place` setting (row "Remember
+the chart's place" of the options' interface tab, saved in the user's settings; the pause menu reads it itself).
+On, once the evolution chart was shown in a game, the player page opens again on the tab it was left on, the chart
+on its page and cursor instead of the partner's cell, and the requirements card opens again if it was open when the
+menu closed; reopening the card of the same form puts its cursor back on the target it was on. Off, the original's
+behaviour: the page starts on its first tab and the chart on the partner.
+
+| Where | What |
+|---|---|
+| `ui/pause_menu/chart/page.lua` (`remembers`, `go_back`, `show`) | The chart's page and cursor kept between visits |
+| `ui/pause_menu/player.lua` (`enter`, `show_tab`) | The last tab, and the card opened again |
+| `ui/pause_menu/chart/detail.lua` (`show`) | The card's cursor back on the same target |
+
+## Animated icons
+
+An optional improvement, off by default (it changes no rule): the `animated_icons` setting (row "Animated icons" of
+the options' interface tab, saved in the user's settings; the pause menu reads it itself). Every species icon of the
+chart and the City is two 16 × 16 frames side by side (the chart sheet's cells and a community species' 32 × 16
+`icon.png`, [formats/evolution-tree.md](../../formats/evolution-tree.md)); the original shows the second one only
+under the chart's cursor, as a flash. On, every raised icon of the chart and every resident of the City shows its two
+frames in turn, half a second each (20 steps a second, ten on each frame), each icon three steps after the one before
+it so they do not move together; the icon under the cursor keeps the original's flash. A missing resident (its grey
+silhouette) stays still. Off, the icons stand still as in the original.
+
+| Where | What |
+|---|---|
+| `ui/pause_menu/chart/page.lua` (`idle_frame`, `tick_icons`) | The chart's idle frames and the cursor's flash |
+| `ui/pause_menu/city.lua` (`tick_icons`) | The City's residents |
+| `ui/pause_menu/player.lua` (`tick_icons`) | The tab shown ticks its icons |
+
 ## Shop extras
 
 An optional improvement, off by default: the `shop_extras` setting (row "Shop extras" of the options'
@@ -1488,6 +1613,21 @@ will have left after the purchase or sale (`shop.amount.owned`, `shop.amount.mon
 view. Off, the original's shop. It covers item shops and recycling; the card and
 merit shops do not. They are checked by the route `route-shop-description.yaml` (buys one and the row goes to `x1`) and
 `bag_tests.cpp` ("the total of an item counts every stack…", `Inventory::totalOf`).
+
+The item keeper (the item bank the story opens) reads it too: on, each row of its two lists shows the item's icon
+before its name, as the merit exchange's list does (`itemKeeperSettings` publishes `item_keeper.<list>.<row>.icon` and
+`icon_rect` from `screens::itemIconOf`; `ui/item_keeper/logic.lua` draws them with `game_menu.draw_icon`). Its
+window titles and column labels keep to one line in every language and skin, whatever the option.
+
+## Reduce flashes
+
+An accessibility option, `reduce_flashes` (row "Reduce flashes", Interface tab, **off by default**, saved in the user's
+settings, applies at once): the storm's lightning no longer flickers over the whole map but swells once, slowly and
+dimly (`lightningGlow`: at most a fifth of the flash, over 1.2 s), and a technique's whole-screen flash (an additive
+veil, or a bright opaque one, `reducedFlash`) only adds a quarter of its colour. Dark veils and fades, sparks and
+textured quads stay as they are. It is drawing only: the fight, the thunder and the weather do not change. Tests:
+`WeatherParticlesTests` («with reduce flashes the lightning swells softly…»), `ReducedFlashTests`,
+`ReduceFlashesSettingsTests`.
 
 ## Favorite food
 
@@ -1729,6 +1869,19 @@ publishes `hud.danger.<n>.{visible,x,y}` per NPC slot only while the field runs 
 |---|---|---|---|---|
 | Danger mark over strong wild monsters | Does not exist | A small purple devil, our own pixel drawing, bobbing gently over each wild monster on screen that would crush the partner; gone in battles, menus and scenes | `danger_alert_tests.cpp` (exactly 2.5 times, a partner with no HP or stats, battle HP, only wild ones on screen, story fights left out); `hud_fit_tests.cpp` ("a danger mark hangs over the point the game names…"); `title_options_tests.cpp`; `OptionsToggleRowsTests.cpp` | Improvement (option) |
 
+## Quality of life
+
+Optional improvements, on by default, described in [the quality of life guide](../../guides/quality-of-life.md).
+
+| What | Original | dwe | Test | Status |
+|---|---|---|---|---|
+| Care menu (`care_menu`) | Does not exist | C or the pad's D-pad up lists the partner's needs now, most urgent first; a row opens the bag on the items that answer it, scolds, or explains; a badge shows while one is urgent | `CareMenuViewTests.cpp`; `CareMenuUiTests.cpp`; `title_options_tests.cpp`; `action_map_tests.cpp` | Improvement (option) |
+| Care bubbles (`care_bubbles`) | Only the six needs | Low HP and MP (below 30%) with a healing item's icon, and a "!" while a scold counts more, after the needs | `CareMenuViewTests.cpp` (the HUD's alerts) | Improvement (option) |
+| Sprint (`sprint`) | Does not exist | Left Alt or the right trigger held while running: 1.4 times the run's speed | `PlayerMotionTests.cpp`; `player_commands_tests.cpp` | Improvement (option) |
+| Battle bag filter (`battle_bag_filter`) | The whole bag, unusable items dimmed | Only the items the battle can use, packed together | `CareMenuUiTests.cpp` (battle, option off) | Improvement (option) |
+| Farm bubble (`farm_bubble`) | Only a talk tells whether the meat farm has a harvest | A still bubble with Meat over the farmer while a harvest waits (a day since the last Meat, or before the first talk); hidden while a script runs | `FarmBubbleTests.cpp`; `CareMenuUiTests.cpp` (HUD); `title_options_tests.cpp` | Improvement (option) |
+| HP and MP in the menu (`menu_vitals`) | The field menu has no HP or MP | The partner's HP and MP (icon, current/max, bar) in a box under the field menu's | `CareMenuUiTests.cpp` (field menu); `title_options_tests.cpp` | Improvement (option) |
+
 ## Items on the minimap
 
 An optional improvement, on by default (it changes no rule; the original has no minimap): the setting
@@ -1959,10 +2112,10 @@ The page is divided into four tabs; each row appears in only one:
 
 | Tab | Rows |
 |---|---|
-| Game | Walk with, Autosave, Island map, Items on minimap, Bulk trades, Long names, Evolution requirements, Canonical stages, Status extras, Rare items, Quick battles, Enemy life bars, Gym sessions, Battles without wait, Difficulty, Skip evolutions, Space after names, Free exploration |
+| Game | Walk with, Autosave, Island map, Items on minimap, Bulk trades, Long names, Optional partner name, Evolution requirements, Canonical stages, Status extras, Rare items, Quick battles, Game speed, Auto pause, Battle bits, Enemy life bars, Gym sessions, Battles without wait, Difficulty, Skip evolutions, Fast tallies, Frame big partners, Walk as Rookie, Stream effects, Space after names, Free exploration |
 | Graphics | Display, Vertical sync, Automatic quality, Render scale, Frame limit ([software mode](../../architecture/software-mode.md)), Smooth motion, HD scenery, Scenery quality, Antialiasing, Model textures, 3D characters, Widescreen pictures, Enhanced lighting, Vivid colors, Shadows, Chibi style, Weather, Seasons |
 | Sound | Music volume, Effects volume, Continuous music, Reverb |
-| Interface | Interface style, Interface scale, Language, Original-look text, Translated signs, Show minimap, Enemies on minimap, Digital time, Save notice, Several needs, Recruit bar, Shop extras, Developer tools |
+| Interface | Interface style, Interface scale, Language, Original-look text, Translated signs, Show minimap, Enemies on minimap, Digital time, Save notice, Several needs, Recruit bar, Shop extras, Remember the chart's place, Animated icons, Reduce flashes, Developer tools |
 
 Free exploration goes last in Game (decided by the coordinator, 2026-11-10): the tab opens with focus on its
 first row, so opening the options with Escape and confirming never turns it on by accident.
@@ -2222,7 +2375,8 @@ still count those species as level 5.
 Egg and Ultra are defined (`pause_menu.chart_stage.*`) but have no species. On, a cell's detail
 says its canonical stage ("Mega" for a Mega).
 
-The red Mega box (`.stage-5`) appears when the tree has some Mega species: with the option on, those the
+The Mega box (`.stage-5`, in the skin's Mega colour) is always drawn, empty while the tree has no Mega species (user
+request, 2026-12-12; before, it only appeared with some). Its species: with the option on, those the
 series calls Mega (`mega_order` in `ui/pause_menu/chart/layout.lua`: `species_v`, `species_bd`, and `species_o` and
 `species_t` when the ruleset brings them), and with the Mega step, even if the option is off, the ruleset's Megas
 (`player.chart.mega`). It goes on the same page, to the right of the Ultimate one and at its same height: the six boxes (Fresh,
@@ -2272,7 +2426,8 @@ second like the original's boxes, or continuous with "Smooth motion". While it l
 the cells of the pages not in view are hidden (`.off-page`) so the pointer does not touch them. The cursor and
 the detail work the same on all pages. The wheel reaches Lua with `event.wheel`
 ([editing menus](../../guides/edit-menus.md)). Without Mega species and with everything in its grid (the original's rules)
-there is no Mega box, nor arrows, nor page 2, and the tree is the original's pixel for pixel.
+there are no arrows nor page 2, and the original's cells keep their boxes, with the Champion and Ultimate columns 66dp apart
+so the empty Mega box fits beside them.
 
 The tree opens on the page of the partner's cell with the cursor on it (`player.chart.partner`, its species number,
 -1 for none), and the partner always counts as known, so a randomized starter is marked from day 0. A partner the
@@ -2303,6 +2458,28 @@ hidden content (rulesets `oculto` or `oculto_mega`, which bring the `rare_items`
 spots may leave a rare evolution item instead of their own
 ([evolution.md](../game/evolution.md#rare-evolution-items)). Off, or with the `original` ruleset, the field's
 items are the original's. Its help (`pause_menu.help.rare_items`) warns that it needs hidden content.
+
+## Daily ground pickups
+
+An engine improvement, on by default: in the original the map's head scripts lay the ground items again on every
+load, so walking out and back in farmed them. The `daily_pickups` section (schema `ruleset_daily_pickups`, in the
+`original` ruleset with `once_per_day: true`, so every base ruleset has it) makes each ground spot give its item once
+per in-game day; a ruleset that sets `once_per_day: false` brings back the original's:
+
+```yaml
+# rules/<id>/daily_pickups.yaml
+once_per_day: true          # the scripts' ground items
+maps:                       # spots a pack adds, optional
+  some_map:
+    - { cell: [12, 7], item: some_item }
+```
+
+`DailyPickups` (a session system) keeps the spots taken today, as `map@column,row` and the day, in its own save
+section `daily_pickups`; a save from before it starts with none, and only today's spots are written. With
+`once_per_day`, `FieldItemsAdapter::spawnItem` leaves out a script's item on a spot taken today, and
+`FieldItemPickups::pickUp` marks the spot when the player takes it (a beaten enemy's drop is never a spot). A pack's
+spots lie as the map loads (`FieldItemsAdapter::loadMap`, after the rare items), once a day too, whatever
+`once_per_day` says. The next in-game day every spot gives again. Tests: `DailyPickupsTests.cpp`.
 
 ## Roaming rare chance
 
@@ -2366,6 +2543,47 @@ gamepad's right trigger, switches the double on and off) and `fast` (starts at d
 | Reaction moments | The player charges the finishing blow by pressing (`command_menu.c: BTL_tickFinisherChargeup`), revives the fallen partner before the count ends (`BTL_tickDeathCountdown`) and throws items with the bag open | While the finishing blow is being charged, the fallen partner's count runs, the bag is open or there is an item in hand or in the air, the battle goes at the original's speed (`BattleScreen::reacting`), so double never takes away time to react | "a fight waits at the original's speed while the player has to react" | Improvement (option) |
 | Indicator | — | With double on, the battle document shows "x2" at the bottom right (`battle.fast`) | live | Improvement (option) |
 | Field, menus and scenes | — | Only the battle (from its start to its final box, `BattleScreen::fighting`) goes at double; the field, menus, scenes and tournaments outside battle go at their speed | "fast runs a fight at two ticks a frame, never the field…" | Improvement (option) |
+
+## Game speed
+
+An optional improvement, x1 by default: the `game_speed` setting (row "Game speed" of the options' Game tab, also on
+the title, saved in the user's settings) has three values, `x1` (the original), `x2` and `x4`. It is carried by
+`GameSpeedChanger` (`GameSpeed.hpp`) in the loop's `FrameTiming`: while a game runs, each of the clock's ticks runs
+that many of the game's, so everything goes faster, the field, menus, scenes, battles and the time of day, as an
+emulator's fast-forward. Each tick is the original's, so the results do not change. Sound and play time follow the
+real clock. It stacks with [quick battles](#quick-battles) (x4 and a fast fight run eight ticks a frame); a fight's
+reaction moments (`BattleScreen::reacting`) and a co-op game, which shares the room's clock, stay at x1, and so do the
+title and its menus. If a frame cannot afford the ticks the loop drops them as usual ([Loop pace](#loop-pace)), so a
+slow machine simply gets less of a speed-up. Tests: `GameSpeedTests.cpp`.
+
+## Auto pause
+
+An optional improvement, off by default: the `auto_pause` setting (row "Auto pause" of the options' Game tab, saved
+in the user's settings). The original has no window, and dwe goes on behind other windows, music included
+([audio](../../architecture/audio.md)). With the option, when the window loses its focus (`platform::FocusLost`,
+SDL's focus lost) the next tick opens Start's pause box as if P (Start on a pad) were pressed
+(`PauseBox::focusLost`), wherever that pause is allowed (not on the title, over a movie, a naming box or a fade). It
+never ends a pause: coming back, the player presses P again. Test: `pause_box_tests.cpp` ("losing the focus…").
+
+## Battle bits
+
+An improvement on by default: the `battle_bits` setting (row "Battle bits" of the options' Game tab, saved in the
+user's settings): x1, x2, x3 or x5, **x3** when not chosen (older settings too). x1 pays the original's bits. A won
+battle's bits are the enemies' bits × the ruleset's `won_bits.percent` / 100 × the multiplier
+([battle](../game/battle.md), «Battle bits»); the bag's money cap still applies. `BattleRewardOptions` keeps the
+setting and `BattleFighters::setBitsMultiplier` hands it to each battle. Tests: `BattleRewardOptionsTests.cpp`,
+`ExtrasTests.cpp` ("the battle bits option…").
+
+## Screenshots
+
+An improvement with no option (the original has none; dwe only captured inside F12 reports): the `screenshot` action,
+F8 or Print Screen where the desktop leaves it to the game, saves the next frame drawn as a PNG in the `screenshots`
+folder of the user's data folder (`~/.local/share/dwe/screenshots` on Linux, `%APPDATA%` on Windows), named
+`dwe-YYYYMMDD-HHMMSS.png` (`-2`, `-3`… for several in the same second). It works anywhere, the title and menus included.
+Once the file is written the `screenshot_notice` document shows a small card at the top right for three seconds,
+"Screenshot saved" and the file's name (or "Screenshot not saved" when it could not be written; the log says why), so
+the card itself is never in the picture. Each skin styles the card like its other notices. The code is
+`ScreenshotTaker` (`ScreenshotTaker.hpp`, `UiFrame::screenshot`); test: `ScreenshotTakerTests.cpp`.
 
 ## Rivals' life
 
@@ -2456,6 +2674,81 @@ settings). With it, confirming or cancelling during the evolution scene
 ([The evolution scene](#the-evolution-scene)) ends it at once (`EvolutionScene::skip`): the
 field is restored and the new form is drawn. The result is the same: the evolution is already done in the partner's state before
 the scene, which only shows it. Without the option the original's scene lasts its 0x162 frames and takes no buttons.
+
+## Fast tallies
+
+An optional improvement, off by default: the `fast_tallies` setting (row "Fast tallies", Game tab, saved in the user's
+settings). The original counts the stats box after a training session and the end box after a battle one point a frame
+after a 100-frame wait; confirming or cancelling (Enter or Esc on the keyboard) already adds the rest at once. With the
+option:
+
+- Training: `RuleChoices::fastTallies` changes the gym ruleset like any rule option: `count.delay_frames` to 20 % (20
+  frames) and `count.points_per_frame` (an engine value, 1 in the original's `gym.yaml`) to 5. `StatCountup` counts up
+  to that many points of the first stat with a gain left each frame, capped as before.
+- Battle: `ui/battle/ending/boxes.lua` reads the option through `options.get`: a fifth of
+  `battle.end.count_delay_frames`, five points of a stat a frame, and the bits in at most 20 frames.
+- Both boxes show the key that skips the count while it runs (`common.skip_count`, the prompt of confirm).
+
+The gains are the same: the session or the battle has already given them, the boxes only show them. Tests:
+`StatsBoxTests.cpp` ("points_per_frame counts several points a frame, capped") and `rule_options_tests.cpp`
+("fast_tallies shortens the gym count's wait…").
+
+## Frame big partners
+
+An optional improvement, off by default: the `frame_tall_partner` setting (row "Frame big partners", Game tab, saved in
+the user's settings; `FieldCamera::setFrameTallPartner`). The original's field camera follows the player only
+(`FieldCameraFollow`), so a partner taller than the screen's top part can stand half out of view. With the option, while
+the camera follows the player and no script moves it, `FieldCamera::followPixel` projects the partner's feet and head
+(its species' `height` times its drawn scale) onto the background. For a partner taller than 450 units it shifts the
+focus toward the middle of the box the player and the partner make (`framingTarget`), at most 24 pixels sideways, 64 up
+and 24 down from the player, so the player never leaves the screen. The shift moves 3 pixels per original tick (60 per
+second) on each axis and settles (`PartnerFraming`); it holds still while the camera is held (a battle, a map change)
+and goes back to the player when the partner is small again or the option is turned off. The movement the camera follows
+is the player's, as before: the shift only adds to it. Tests: `CameraFollowTests.cpp` ("a tall partner's framing…").
+
+## Walk as Rookie
+
+An optional improvement, off by default (the owner asked for it off): the `walk_as_rookie` setting (row "Walk as
+Rookie", Game tab, saved in the user's settings; `WalkAsRookie`, `WalkAsRookie.hpp`). With it, a partner past Rookie
+walks the field drawn as the Rookie it was in this life: the last Rookie of the forms the partner went through
+(`PartnerRewind::line`, which every game records for the save machine's [devolve](#devolve-and-the-rite-of-return)).
+Its real form comes back for a fight (`BattleScreen::active`), an evolution, the death scene, the gym, fishing and
+curling, and always in a co-op game. Only the drawing changes (`SpeciesModels::showPartnerSpecies`): stats, techniques,
+care and the save are the real form's. A partner whose line has no Rookie (a save from before the line was recorded, or
+one reborn and not yet grown) walks as itself.
+
+Gaps against the mod that inspired it: the swap is immediate, without its own effect (the field shows the new model on
+the next frame), and the forms the mod keeps visible on purpose (its punishment forms) walk as their Rookie like any
+other. Test: `WalkAsRookieTests.cpp`.
+
+## Stream effects
+
+An optional extra for streamers, off by default: the `stream_effects` setting (row "Stream effects" of the options'
+Game tab). While it is on and a game is played, the viewers of a stream vote on small effects for the partner, or pay
+for one, and the game shows the vote in a strip at the top left (the `stream_notice` document, with a look in each
+skin). The game opens no network connection and holds no account or key: the streamer's own chat bot (any tool that
+can append a line to a file, logged in with the streamer's own credentials) is the input.
+
+- **Folder.** `stream/` in the game's user data folder (next to `screenshots/`). The game creates `inbox.txt` and
+  writes `overlay.html`, `overlay.json` (the vote's state, twice a second at most) and `overlay.txt` there.
+- **Inbox.** One line each: `vote <viewer> <number or effect id>`, `donate <viewer> <amount> [effect id]` and
+  `trigger <viewer> <effect id>` (a channel reward). Only lines added after the option was turned on count; a file
+  that gets shorter is read again from its start. A viewer votes once per vote; names lose `|` and control
+  characters and are cut at 24 bytes.
+- **Effects.** Pack data, `stream/effects.yaml` (schema `stream_effects`): `vote_seconds` (60), `choices` (3) and
+  `effects`, each with `id`, the overlay's `name`, console `lines` (only `partner_set`, `sleep`, `toilet`,
+  `give_item`, `clock_speed` and `scold`, with a plain argument; anything else is refused when the file is read and
+  again before it runs), optional `undo` lines run after `seconds`, a `cooldown` (120 s) and the `donation` that fires
+  it at once (none: donations cannot pick it). The game's screens name an effect with the `stream_effects.<id>` text.
+  The game pack ships cheer, grumpy, second wind, worn out, nature calls, nap time and a 30-second fast clock.
+- **Rounds.** Each vote offers the next effects that are not cooling down; when it ends the most voted one fires
+  (none without votes). A pause, a movie or a question holds the round and the inbox; outside a game and in a shared
+  co-op world the inbox is read and dropped. Turning the option off runs the pending `undo` lines.
+- **Overlay.** In OBS, add a Browser source with "Local file" set to `overlay.html` (it reads `overlay.json` every
+  second), or a Text source reading `overlay.txt`.
+- **Code.** `stream/StreamEffects.hpp` (catalog, inbox lines, `StreamRound`), `stream/StreamInbox.hpp` and
+  `stream/StreamDirector.hpp` (files, console lines, strip), called from `UiFrame`. Tests:
+  `StreamEffectsTests.cpp`.
 
 ## Evolution QoL
 

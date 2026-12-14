@@ -37,7 +37,8 @@ sorteos nunca mueven los otros números aleatorios del juego.
   por peso; lo que sale deja el `GiftPool` que armó el adaptador.
 - `meetResident` decide si un vecino reclutado elogia al jugador (nunca en el primer nivel, una vez al día por vecino) y
   si trae regalo (uno por vecino, `gifts_per_day` en total).
-- `levelOf`, `levelProgress`, `bagCapacity` y `hasTitle` responden al HUD.
+- `levelOf`, `levelProgress`, `bagCapacity` y `hasTitle` responden al HUD; `achievementProgress` da la cuenta y la
+  meta de un logro que cuenta algo (como mucho la meta) para la pantalla de logros.
 
 ## Sesión y juego
 

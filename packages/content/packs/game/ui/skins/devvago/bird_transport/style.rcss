@@ -8,21 +8,21 @@ body #window, body #talk, body #bits-box {
 }
 
 .row, #talk, #bits-box {
-	font-family: original-look;
+	font-family: "Pixel Body";
 	color: #d5eaf7;
 }
 
-.row, #talk { font-family: original-look-dialogue; }
+.row, #talk { font-family: "Pixel Body"; }
 
 body .row.unaffordable { color: #ff7775; }
 body #speaker { color: #ffe64a; }
 body #speaker.player { color: #d5eaf7; }
 
 .label {
-	font-family: original-look;
+	font-family: "Pixel Small";
 	color: #8edcff;
-	font-size: 15dp;
-	line-height: 21dp;
+	font-size: 26dp;
+	line-height: 27dp;
 	white-space: nowrap;
 }
 
@@ -53,4 +53,4 @@ body #talk .talk-row.selected .run {
 }
 
 /* Keep the original's compact row geometry while matching the rest of the terminal skin. */
-.row { font-size: 33dp; }
+.row { font-size: 30dp; }

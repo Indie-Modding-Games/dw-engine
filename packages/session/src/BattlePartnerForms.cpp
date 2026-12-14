@@ -5,6 +5,7 @@
 #include <Ruleset.hpp>
 #include <SessionMessages.hpp>
 #include <SpeciesExtra.hpp>
+#include <Traits.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -19,6 +20,11 @@ core::Result<void> BattlePartnerForms::read(const ruleset::Ruleset& rules,
   if (auto patched = readPatches(extra, catalog); !patched) {
     return patched;
   }
+  auto traits = ruleset::readTraitRules(rules, extra);
+  if (!traits) {
+    return std::unexpected{traits.error()};
+  }
+  traits_ = std::move(*traits);
   return readBoosted(rules, rows, catalog);
 }
 
@@ -75,6 +81,11 @@ core::Result<void> BattlePartnerForms::readBoosted(const ruleset::Ruleset& rules
     boosted_.insert_or_assign(species, std::pair{move, catalog.addBoosted(base, *boosted)});
   }
   return {};
+}
+
+ruleset::TraitEffects BattlePartnerForms::traitsOf(std::string_view species,
+                                                   std::int32_t level) const {
+  return ruleset::speciesEffects(traits_, species, level);
 }
 
 void BattlePartnerForms::dress(game::battle::Combatant& fighter, std::string_view species) const {

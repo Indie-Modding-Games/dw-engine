@@ -84,6 +84,42 @@ extends: original
 sections: [care]             # its care.yaml replaces original's; the clock and the tables are original's
 ```
 
+### Patches: `section_patches` and `table_patches`
+
+A ruleset can change part of a section or a few entries of a table instead of copying them, so later changes to the
+rest still reach it:
+
+```yaml
+# rules/hard_mode/ruleset.yaml
+id: hard_mode
+extends: original
+sections: []
+section_patches: [gym]          # rules/hard_mode/section_patches/gym.yaml
+table_patches: [moves, items]   # rules/hard_mode/table_patches/moves.yaml, items.yaml
+```
+
+- **Section patches** go over the section the `extends` chain gives (a ruleset of the chain has to define it, and the
+  same manifest cannot list it in `sections` too). A mapping keeps its keys in place with the patch's values and adds
+  new keys at the end; a list of mappings that all carry the same key (`id`, else `map`, else `item`, unique in the
+  section) changes its items by that key and adds the new ones at the end; any other value is replaced whole. The
+  result is checked like the section itself. Along the chain, a section a ruleset defines whole starts over and each
+  nearer patch goes on top. The tuning panel does not save a patched section to a file.
+- **Table patches** change entries of the tables of moves, items, item effects, species (`digimon`) and raising
+  (`raise`), only while that ruleset plays. Each file has the table's own sections with rows that name an entry by its
+  key (`id`, or `item` in `item_effects`) and the fields to change, merged as above; an entry the table does not have,
+  a row without the key or a row that changes `index` is an error. Every ruleset of the chain applies its patches,
+  farthest first, after the packs compose the table and before `species_extra`.
+
+```yaml
+# rules/hard_mode/table_patches/moves.yaml
+moves:
+- id: fire_tower
+  learn_chances: [30, 20, 15]
+```
+
+`dwx validate` checks the patch files with the schemas `ruleset_section_patch` and `ruleset_table_patch` (their shape
+only); the merged section and the patched table are checked when the game loads the ruleset.
+
 ### Per-species patches
 
 `extends` replaces whole tables, and a whole evolution or raising table is disc data that cannot be uploaded to the
@@ -105,6 +141,7 @@ only what it adds in the `species_extra` section (schema `ruleset_species_extra`
 | `partner_type`, `partner_moves`, `effect_type` | The type it fights with as a partner, partner-only technique values (`power`, `iframes`) and the species whose effects its techniques use |
 | `clips`, `field_scale` | Original clips it lacks or has as a still pose → the one that plays in their place, and its size in the field and in battle (the partner fights with its radius and height at that size) |
 | `chart` | Its tree cell: `x`, `y` (tree pixels; outside its box's grid, or in an occupied slot, it goes to that box's first free slot, on the next page if the box is full), `icon` (another species' cell) and `palette` |
+| `trait` | The id of a trait of the ruleset's [`traits` section](#traits-traits) the species has; a species patch that names a trait the section lacks is an error. In `all_species` an entry with only `trait` is no fallback destination, and it also gives its trait to a species another section patches |
 
 An id that the table does not have, or a `copy` of a species without a row, is an error when loading. The paths rows
 have the disc's 5 source slots and 6 destination slots, and a patch lengthens them instead of failing. The
@@ -129,6 +166,163 @@ The optional `rare_items` section (schema `ruleset_rare_items`, in `oculto` and 
 spot, `pool` (item ids, those of the package with its `game:`) and `maps.<id>` with their `spots` (`[x, y]` of a
 tile) and an optional `unless_trigger`. `FieldItemsAdapter` reads it with `readRareItemRules`; a ruleset without it
 has no rare items, and it is only used with the "Rare items" setting on. Adding a map is adding an entry to `maps`.
+
+The optional `earned_evolutions` section (schema `ruleset_earned_evolutions`, in no base ruleset) lists
+[earned evolutions](../modules/game/evolution.md#earned-evolutions): `evolutions`, each with `on` (`lost_life`),
+`chance_percent`, `to` and an optional `from`. `EvolutionAdapter` reads it with `readEarnedEvolutions`; a ruleset
+without it changes nothing.
+
+The optional `partner_rewind` section (schema `ruleset_partner_rewind`, in no base ruleset) turns on the save machine's
+[Devolve and rite of return](../modules/apps/game.md#devolve-and-the-rite-of-return): `devolve`,
+`devolve_needs_new_game_plus`, `rite_from_level`, `keepsake`, `keepsake_happiness` and `intro` (text keys shown the
+first time the machine offers an extra). `PartnerRewind` reads it with
+`readPartnerRewindRules`.
+
+The `daily_pickups` section (schema `ruleset_daily_pickups`, on in the `original` ruleset and so in every base one) turns on the
+[daily ground pickups](../modules/apps/game.md#daily-ground-pickups): `once_per_day` for the map scripts' items and
+`maps.<id>` with spots a pack adds (`cell`, `item`). `DailyPickups` reads it with `readDailyPickupRules`.
+
+### Battle additions: `specialties` and `battle_extras`
+
+Two optional sections a pack's ruleset lists to change battle without copying `battle.yaml`: `specialties` (schema
+`ruleset_specialties`) adds specialties after the base seven, with their names, icons, technique rows and affinity
+factors, and `battle_extras` (schema `ruleset_battle_extras`) turns on critical hits, a least stat gain per win, a
+percent of the bits a win gives, stats past 999 and enemy move variety. A ruleset without them plays the original's battle. Both are read on top of the
+battle section (`game::battle::applyRulesetAdditions`) and `specialties` also by the evolution rules; the fields are in
+[the battle module](../modules/game/battle.md#pack-additions).
+
+### Traits: `traits`
+
+The optional `traits` section (schema `ruleset_traits`, in no base ruleset) defines species traits, and a species
+patch gives one to a species with `trait: <id>` (`species_extra`, `mega_step` or `all_species`). Each trait has an
+`id`, an optional `until_level` (1 baby to 6 mega: in force only while the partner's level is at most that) and its
+`effects`; every percentage is a signed change (`-10` is ten percent less) rounded to the nearest:
+
+```yaml
+# rules/<id>/traits.yaml
+traits:
+  - id: sturdy
+    effects: {damage_taken_percent: -10, sickness_chance_percent: -20}
+  - id: quick_eater
+    until_level: 3
+    effects: {food_fill_percent: 25}
+```
+
+| Effect | What it changes |
+|---|---|
+| `food_fill_percent` | How much food fills it |
+| `training_tiredness_percent` | The tiredness a training session gives |
+| `sickness_chance_percent` | The hourly sickness roll and the chance of falling sick from bad food |
+| `injury_chance_percent` | The injury roll after a battle |
+| `sleep_later_hours` | It gets sleepy that many hours later and wakes at the same hour (at most its hours asleep minus one) |
+| `learn_roll_bonus` | Points added to the roll of learning a technique in battle (only for techniques it can learn at all) |
+| `toilet_interval_percent` | The time between toilet needs |
+| `happiness_loss_percent` | The happiness care events take away (scolding, sickness, tiredness, a missed nap...) |
+| `low_hp_damage_percent` + `low_hp_below_percent` | A damage rise while its HP is below that share of its max (the two go together) |
+| `first_hit_damage_percent` | A damage rise on its first technique that lands in each battle |
+| `critical_chance_percent` | Replaces its critical chance where `battle_extras` turns criticals on |
+| `versus_damage_percent` | A damage rise in versus battles |
+| `status_chance_percent` | The chance of its techniques' statuses, except poison |
+| `melee_damage_percent`, `ranged_damage_percent`, `area_damage_percent` | A damage rise for techniques of that range |
+| `damage_taken_percent` | The damage it takes, after the damage floor |
+| `status_duration_percent` | How long stun and flattening last on it (at least one frame) |
+| `status_immunity` | A list of statuses that never land on it: `poison`, `confusion`, `stun`, `flatten` |
+| `mp_cost_percent` | Its techniques' MP cost, rounded and never below 1 |
+| `enemy_accuracy_points` | Points added to the enemies' hit chance against it (the original damage formula) |
+
+The traits in force are those of the forms of the partner's current life (a devolution drops the later ones), each
+once, while their `until_level` holds; their effects add up (the highest `critical_chance_percent` wins, the
+immunities join). A new egg starts with none. They are not saved: the partner works them out again on evolving,
+hatching, being reborn, devolving and loading, so an old save loads with the traits of the forms its lineage lists.
+Damage rises add up and apply before the damage floor and cap; finishers and Counter are never changed. A versus
+fighter (local and online) and a co-op visitor have only the trait of their own current species, from the species id
+and the ruleset alone, so both peers agree; enemies have none. The Folder battle system's own formulas do not read
+traits. A pack gives each trait its name and description in the text tables `trait_names` and `trait_descs`
+(`localization/<language>/trait_names.yaml`: `sturdy: "Sturdy"`), which the partner menu's traits page shows. The code
+is `packages/engine/ruleset/src/Traits.hpp`; the care hooks are in [the partner module](../modules/game/partner.md#traits)
+and the battle ones in [the battle module](../modules/game/battle.md#traits).
+
+### Player level perks: `tamer_perks`
+
+The optional `tamer_perks` section (schema `ruleset_tamer_perks`, in no base ruleset) lists, by player level (1 to
+10, each once), knobs that change a few systems from that level on. For each knob the value in force is the one of
+the highest listed level at most the player's that sets it, so a later level replaces an earlier one (level 7's regen
+12 replaces level 1's 6) and level 0 has none:
+
+```yaml
+# rules/<id>/tamer_perks.yaml
+levels:
+  - {level: 1, move_regen_percent_per_hour: 6}
+  - {level: 2, fishing_line_bonus: 1000}
+  - {level: 3, battle_bits_percent: 10}
+  - {level: 4, learn_roll_bonus: 5}
+  - {level: 5, birth_lifetime_hours: 12}
+  - {level: 7, move_regen_percent_per_hour: 12}
+```
+
+| Knob | What it changes |
+|---|---|
+| `move_regen_percent_per_hour` | The partner regains that percent of its max HP and MP (at least 1) for each game hour the player walks in the field; a game minute counts when the player moved during it |
+| `fishing_line_bonus` | Added to the fishing line's tension limit with either rod (the original's are 5000 and 10000) |
+| `battle_bits_percent` | A signed change of the bits a won battle gives, after `battle_extras`' `won_bits` |
+| `learn_roll_bonus` | Points added to the roll of learning a technique in battle, with the partner's traits' |
+| `birth_lifetime_hours` | Hours of life added to each new egg when the partner is reborn |
+
+The session reads the section with its own (`packages/session/src/SessionRules.hpp`) and applies the knobs in
+`SessionPerks.hpp`: the walking regen each tick and the new egg's lifetime there, the learning roll and the bits on the
+partner's fighter (`Combatant::learnRollBonus`, `wonBitsPercent`) and the line in the fishing adapter. The player page
+shows a Perks tab with every level, its perks as sentences and the levels reached
+([screens](../modules/apps/screens.md)). The code is `packages/engine/ruleset/src/TamerPerks.hpp`.
+
+### Weather effects: `weather_effects`
+
+The optional `weather_effects` section (schema `ruleset_weather_effects`, in the base ruleset) tunes what the field's
+weather changes in play while the "Weather effects" option is on. Without the section, or with the option off, the
+weather changes nothing. Each block is optional:
+
+```yaml
+# rules/<id>/weather_effects.yaml
+battle:
+  storm: {air: 20, mech: -10, fire: -20}
+  heavy_snow: {ice: 20, fire: -20}
+spawns:
+  heavy_snow: {chance: 12, species: {ykag: 2, yuki: 2}}
+mood:
+  every_minutes: 120
+  liked: 1
+  disliked: -1
+  specialties:
+    fire: {likes: clear, dislikes: heavy_rain}
+  species:
+    otam: {likes: heavy_rain, dislikes: clear}
+exposure:
+  after_minutes: 180
+  every_minutes: 60
+  weathers:
+    storm: {tiredness: 3, sickness: 2}
+fishing:
+  heavy_rain: 30
+  storm: -40
+harvest:
+  scripts: [164, 207]
+  items: [meat, giant_meat, sirloin]
+  look_back_hours: 48
+  rain: [light_rain, heavy_rain, storm]
+  wet: {rainy_hours: 22, percent: 40}
+  dry: {rainy_hours: 6, percent: -30}
+```
+
+| Block | What it changes |
+|---|---|
+| `battle` | Per weather (`clear`, `cloudy`, `light_rain`, `heavy_rain`, `light_snow`, `heavy_snow`, `fog`, `storm`, `wind`), the percent (-100 to 200) that technique damage of each specialty (base or added by `specialties`) gains or loses in field battles |
+| `spawns` | Per weather, `chance` (0 to 100) and `species` (id to weight): each plain wild enemy (the randomizer section's `enemies`) may be one of those species of its own stage while the weather lasts |
+| `mood` | The weather each first specialty (`specialties`) or species (`species`, which wins) likes and dislikes; outdoors, every `every_minutes` game minutes the partner's happiness moves by `liked` or `disliked` under them |
+| `exposure` | After `after_minutes` game minutes in a row outdoors under listed weathers, every `every_minutes` the weather's `tiredness` and `sickness` chances in 100; indoors or under the partner's favourite weather the count starts over |
+| `fishing` | Per weather, the percent (-100 to 200) the fish's bite chances gain or lose while the player fishes outdoors under it |
+| `harvest` | What the farm scripts (`scripts`) give of `items`: `wet`'s `percent` more after at least its `rainy_hours` hours under `rain` weathers in the last `look_back_hours` hours on the player's map, `dry`'s `percent` less after at most its `rainy_hours`; never under 1 |
+
+The session's `WorldWeather` reads it (`packages/session/src/WorldWeather.hpp`); the code of the section is
+`packages/game/weather/src/WeatherEffects.hpp`. The whole picture is in [weather](../modules/game/weather.md#weather-effects).
 
 ### Quirks: `quirks`
 

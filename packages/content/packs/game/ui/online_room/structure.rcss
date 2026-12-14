@@ -309,6 +309,9 @@
 	border-radius: 13dp;
 }
 
+/* The letter in the notice's ring: hidden unless a skin draws it. */
+.toast-mark { display: none; }
+
 #toast-text { margin: 0; font-size: 16dp; line-height: 21dp; white-space: normal; }
 
 /* Under the room's card, and on under the notice when the keys need more room. */

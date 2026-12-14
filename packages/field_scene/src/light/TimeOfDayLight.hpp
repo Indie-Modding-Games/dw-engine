@@ -10,6 +10,8 @@
 #include <cstdint>
 #include <optional>
 
+#include "weather/WeatherLight.hpp"
+
 namespace dwe::app {
 
 struct FieldCore;
@@ -45,6 +47,8 @@ struct TimeOfDayLightState {
   // switches them when the palette fade ends.
   render::ModelLighting mapLighting;
   double lightingDelay = 0.0;
+  // The weather's share of the light last applied (FieldWeather::weather()).
+  WeatherLight weatherLight;
 };
 
 class TimeOfDayLight {
@@ -66,6 +70,9 @@ public:
   void matchClock();
   void followClock();
   void applyLighting();
+  // The lights again when the weather shown has changed them enough, unless a time-of-day change
+  // is about to switch them.
+  void followWeather();
   void setSchedule(const render::TimeOfDaySchedule& schedule) { state_.schedule = schedule; }
   // map.c: setupMap shows the palette and the lights of the clock's time of day (updateTimeOfDay):
   // the time of day a map entered starts at.

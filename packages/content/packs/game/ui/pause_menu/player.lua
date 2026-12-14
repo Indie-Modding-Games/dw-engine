@@ -11,10 +11,15 @@ pause_player = {
 }
 
 local player_page = pause_player
-local tab_names = { "player", "chart", "medals", "card", "city" }
+local tab_names = { "player", "chart", "medals", "card", "city", "perks" }
 -- The panel's class while a tab shows, for the tabs that have one.
-local tab_classes =
-  { chart = "player-chart", medals = "player-medals", card = "player-cards", city = "player-city" }
+local tab_classes = {
+  chart = "player-chart",
+  medals = "player-medals",
+  card = "player-cards",
+  city = "player-city",
+  perks = "player-perks",
+}
 -- The card list (game_menu.c: renderCardsView, tickPlayerMenu): 11 by 6 slots of 18 x 18 at 24
 -- pixels from (19, 25) of the page; the cursor's 24 x 20 frame from (17, 24).
 local card_columns = 11
@@ -93,9 +98,16 @@ function pause_player.refresh_cards(document)
     icon:set_class("hidden", not held)
     local palette =
       math.floor(tonumber(ui.setting(string.format("player.card.%d.palette", i))) or 0)
-    if held and palettes[i] ~= palette then
-      palettes[i] = palette
-      icon:set_attribute("src", "/texture/etcdat/sboy?palette=" .. palette)
+    local own = ui.setting(string.format("player.card.%d.icon", i)) or ""
+    local shown = own ~= "" and own or palette
+    if held and palettes[i] ~= shown then
+      palettes[i] = shown
+      if own ~= "" then
+        icon:set_attribute("src", own)
+        icon:set_attribute("rect", "")
+      else
+        icon:set_attribute("src", "/texture/etcdat/sboy?palette=" .. palette)
+      end
     end
   end
   pause_player.cards_cursor(document)
@@ -157,8 +169,9 @@ end
 
 -- The minimal tabs (skin.yaml layout: pause_menu: tabs) name the City tab Prosperity and put the
 -- tab keys' signs beside the strip. Written on every refresh, so a change of skin or language
--- puts the right word back.
+-- puts the right word back. The look page's button shows when the packs have parts to wear.
 function pause_player.draw_tab_labels(document)
+  document:get("player-look"):set_class("hidden", ui.setting("tamer_look.offered") ~= true)
   local minimal = ui.layout("tabs") == "minimal"
   document
     :get("player-tab-city-label")
@@ -206,12 +219,21 @@ function pause_player.show_tab(document, tab)
   -- The chart opens on the partner's cell, or on page 1 when the chart has none for it.
   local chart = pause_chart_page
   local partner = chart.partner and chart.cells[chart.partner + 1]
-  if partner then
+  if chart.go_back(document) then
+    chart.selecting = tab == "chart" and pause_chart_detail.reopen
+  elseif partner then
     chart.go_page(document, partner.page, chart.partner, true)
   else
     chart.go_page(document, 1, chart.index_on(1), true)
   end
+  if tab == "chart" then
+    chart.visited = true
+  end
   document:get("player-tab-" .. tab):focus()
+  if tab == "chart" and pause_chart_detail.reopen then
+    pause_chart_detail.reopen = false
+    pause_chart_detail.show(document)
+  end
 end
 
 -- The minimal tabs' keys (Q/E, a pad's shoulders) and the signs beside the strip: the next or the
@@ -285,4 +307,27 @@ function pause_player.send_portraits(document)
     end
   end
   ui.report("pause_menu.medal", medal)
+end
+
+-- The page entered from the main page: on its first tab, or on the last one with the
+-- remember_chart_place option.
+function pause_player.enter(document)
+  local last_tab = pause_chart_page.remembers() and pause_state.player_tab or "player"
+  pause_player.reset_tabs(document, "player")
+  pause_chart_page.cursor(document)
+  pause_city.cursor(document)
+  if last_tab ~= "player" then
+    pause_player.show_tab(document, last_tab)
+  end
+end
+
+-- The icons of the tab shown, the chart's or the City's, while the tools are put away.
+function pause_player.tick_icons(document, seconds)
+  if pause_state.player_tools_open then
+    return
+  elseif pause_state.player_tab == "chart" then
+    pause_chart_page.tick_icons(document, seconds)
+  elseif pause_state.player_tab == "city" then
+    pause_city.tick_icons(document, seconds)
+  end
 end

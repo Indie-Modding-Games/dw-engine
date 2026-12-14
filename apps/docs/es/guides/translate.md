@@ -146,13 +146,23 @@ Al escribir el texto de un cartel:
 ## Un idioma nuevo
 
 Además del inglés y el español, el juego se está traduciendo al portugués de Brasil (`pt`), francés (`fr`), alemán
-(`de`), ruso (`ru`), chino simplificado (`zh`), coreano (`ko`) y japonés (`ja`). Estos idiomas nuevos todavía no
+(`de`), ruso (`ru`), chino simplificado (`zh`), coreano (`ko`), japonés (`ja`), polaco (`pl`), neerlandés (`nl`), turco (`tr`), ucraniano (`uk`), vietnamita (`vi`), malayo
+(`ms`), filipino (`fil`), portugués europeo (`pt_pt`), sueco (`sv`), danés (`da`), noruego bokmål (`nb`), finés
+(`fi`), griego (`el`) y serbio en alfabeto latino (`sr`). Estos idiomas nuevos todavía no
 tuvieron una revisión de hablantes nativos: si juegas en uno de ellos y un texto suena mal, no se entiende o no cabe,
 tu revisión es bienvenida. Abre un issue en el repositorio del proyecto con el idioma, la pantalla o la línea, el texto
 como está y cómo lo escribirías, o manda el arreglo como pull request a las tablas del idioma. Las decisiones de
 términos de cada idioma están en su glosario:
 [Deutsch](de-glossary.md), [Français](fr-glossary.md), [Português (Brasil)](pt-glossary.md),
-[Русский](ru-glossary.md), [简体中文](zh-glossary.md), [한국어](ko-glossary.md), [日本語](ja-glossary.md).
+[Русский](ru-glossary.md), [简体中文](zh-glossary.md), [한국어](ko-glossary.md), [日本語](ja-glossary.md),
+[Українська](uk-glossary.md), [Tiếng Việt](vi-glossary.md).
+
+El italiano (`it`), el catalán (`ca`), el indonesio (`id`) y el chino tradicional (`zh_hant`) llegaron por otro
+camino: sus textos de la historia, objetos, técnicas y menús se importan de una traducción de la comunidad con
+licencia MIT (su aviso está en los avisos de terceros), llevados a nuestras claves y ajustados a nuestras cajas; una
+línea que la importación no pudo ubicar con seguridad queda en inglés. Los textos propios del motor (opciones,
+pantallas nuevas, clima) se tradujeron para ellos. Todavía no tienen glosario; las revisiones son bienvenidas de la
+misma forma.
 
 Sumar un idioma con código `<código>` lleva estas piezas, todas siguiendo las del español.
 
@@ -243,9 +253,10 @@ carácter de los textos que ninguna fuente dibuja; un carácter fuera de los jue
 
 ### Plurales y nombres
 
-Una palabra que cambia con una cuenta toma las formas del idioma: el ruso escribe tres (`{n:день|дня|дней}`), el
-francés y el portugués usan la primera con 0 y 1, y el chino, el japonés y el coreano tienen una (se escribe dos
-veces, `{n:天|天}`); ver [Plurales](../architecture/localization.md#plurales). En la caja de nombres, el ruso, el
+Una palabra que cambia con una cuenta toma las formas del idioma, en el orden de CLDR: el ruso, el ucraniano y el
+polaco escriben tres (`{n:день|дня|дней}`, `{n:karta|karty|kart}`), el árabe hasta seis (zero, one, two, few, many,
+other), el francés y el portugués usan la primera con 0 y 1, y el chino, el japonés, el coreano, el vietnamita, el
+tailandés, el indonesio y el malayo tienen una (se escribe dos veces, `{n:天|天}`); ver [Plurales](../architecture/localization.md#plurales). En la caja de nombres, el ruso, el
 japonés y el coreano tienen páginas con sus propias letras antes de la latina
 ([nombres en todos los idiomas](../modules/apps/game.md#nombres-en-todos-los-idiomas)).
 

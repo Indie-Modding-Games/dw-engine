@@ -37,6 +37,12 @@ const assets::DigimonRow* tournamentRowOfNumber(const BattleAdapter* battle, std
   return found != table->digimon.end() ? &*found : nullptr;
 }
 
+const assets::DigimonRow* tournamentRowOfId(const BattleAdapter* battle, std::string_view id) {
+  const assets::DigimonTable* table =
+      battle != nullptr ? battle->tables().species().table() : nullptr;
+  return table != nullptr ? table->find(id) : nullptr;
+}
+
 const assets::DigimonRow* tournamentPartnerRow(const BattleAdapter& battle,
                                                const GameSession& session) {
   return battle.tables().species().table()->find(session.partner().state().species);

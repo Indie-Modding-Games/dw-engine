@@ -7,13 +7,14 @@
 
 #scrim {
 	background-color: #020a12b0;
+	decorator: none;
 }
 
 #panel {
-	font-family: original-look;
+	font-family: "Pixel Small";
 	font-weight: normal;
-	font-size: 22dp;
-	line-height: 26dp;
+	font-size: 26dp;
+	line-height: 27dp;
 	color: #d8f1ff;
 	border: 2dp #72c7ff;
 	border-radius: 0;
@@ -26,13 +27,13 @@
 }
 
 #haggle-title {
-	font-size: 33dp;
+	font-size: 30dp;
 	font-weight: normal;
 	color: #ffe64a;
 }
 
 #haggle-summary {
-	font-size: 22dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	color: #a8c7d9;
 }
 
@@ -52,7 +53,7 @@
 	border: 2dp #397ca4;
 	border-radius: 0;
 	background-color: #0a2035;
-	font-size: 22dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	line-height: 34dp;
 	color: #d8f1ff;
 	text-transform: uppercase;
@@ -69,8 +70,8 @@
 }
 
 #haggle-rules .key {
-	font-size: 22dp;
-	line-height: 24dp;
+	font-family: "Pixel Small"; font-size: 26dp;
+	line-height: 27dp;
 	color: #72c7ff;
 }
 
@@ -105,21 +106,21 @@
 
 
 #haggle-species {
-	font-size: 22dp;
-	line-height: 26dp;
+	font-family: "Pixel Small"; font-size: 26dp;
+	line-height: 27dp;
 	font-weight: normal;
 	color: #ffe64a;
 }
 
 #haggle-character, #haggle-regular, #haggle-patience-label, #haggle-history-title, #haggle-history {
-	font-size: 22dp;
-	line-height: 24dp;
+	font-family: "Pixel Small"; font-size: 26dp;
+	line-height: 27dp;
 	color: #a8c7d9;
 }
 
 #haggle-mood, #haggle-reaction {
-	font-size: 22dp;
-	line-height: 24dp;
+	font-family: "Pixel Small"; font-size: 26dp;
+	line-height: 27dp;
 	font-weight: normal;
 }
 
@@ -173,8 +174,8 @@
 /* The table: pale blue headings over the panel's rule, the rows as cells. */
 #haggle-columns {
 	height: 27dp;
-	line-height: 24dp;
-	font-size: 22dp;
+	line-height: 27dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	color: #a8c7d9;
 	border-bottom: 2dp #397ca4;
 }
@@ -187,7 +188,7 @@
 	border: 2dp #1d3b55;
 	border-radius: 0;
 	background-color: #0a2035;
-	font-size: 22dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	color: #d8f1ff;
 	decorator: none;
 }
@@ -235,3 +236,7 @@
 .haggle-row.offered, .haggle-row.offered .row-price, .haggle-row.offered .row-adds,
 .haggle-row.offered .row-chance { color: #7890a2; }
 .haggle-row.offered .row-meter-fill { background-color: #345875; }
+
+/* Tab and Rules on one baseline, 4dp of air above and below inside the frame (D-163). */
+#haggle-rules { padding-top: 4dp; padding-bottom: 4dp; }
+#haggle-rules span { line-height: 27dp; vertical-align: middle; }

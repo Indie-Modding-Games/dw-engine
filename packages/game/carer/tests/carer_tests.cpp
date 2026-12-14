@@ -252,6 +252,33 @@ TEST_CASE("the scoop achievements unlock at one, ten, fifty and a hundred piles"
         std::vector<std::string>{"first_scoop@1", "hands_on@10", "sweeper@50", "cleanup_hero@100"});
 }
 
+TEST_CASE("the counted achievements report their progress toward the goal, capped at it") {
+  const CarerRules rules = packRules();
+  CarerRecord record = newRecord(1);
+  record.scooped = 37;
+  record.cityThrows = 12;
+  record.partner.cleanDays = 1;
+  CHECK(achievementProgress(rules, record, achievement::HandsOn) ==
+        AchievementProgress{.progress = 10, .goal = 10});
+  CHECK(achievementProgress(rules, record, achievement::Sweeper) ==
+        AchievementProgress{.progress = 37, .goal = 50});
+  CHECK(achievementProgress(rules, record, achievement::Hero) ==
+        AchievementProgress{.progress = 37, .goal = 100});
+  CHECK(achievementProgress(rules, record, achievement::CleanCity) ==
+        AchievementProgress{.progress = 10, .goal = 10});
+  CHECK(achievementProgress(rules, record, achievement::TidyDigimon) ==
+        AchievementProgress{.progress = 1, .goal = 3});
+  CHECK_FALSE(achievementProgress(rules, record, achievement::AlwaysClean));
+  record.partner.dropped = 4;
+  record.partner.scooped = 3;
+  CHECK(achievementProgress(rules, record, achievement::AlwaysClean) ==
+        AchievementProgress{.progress = 3, .goal = 4});
+  for (const std::string_view id : {achievement::FirstScoop, achievement::FullBag,
+                                    achievement::SpotlessDay, achievement::GoodNeighbour}) {
+    CHECK_FALSE(achievementProgress(rules, record, id));
+  }
+}
+
 TEST_CASE("Buen vecino comes from another player's partner's pile") {
   const CarerRules rules = packRules();
   CarerRecord record = newRecord(1);

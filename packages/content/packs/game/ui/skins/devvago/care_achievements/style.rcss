@@ -1,0 +1,104 @@
+/* The carer's achievements in the DevVago look, over its collections style (../collections/style.rcss): the level's
+   name in the look's yellow and the rest in Pixel Small, the bars as its status bars (the night inset with the blue
+   rim, the #32C8C8 fill), the rows as the cup list's with the yellow focus on the one under the cursor, a held one in
+   yellow and a locked one in the look's dim blue. The backdrop is all but opaque: this look's partner page puts its
+   tabs and key bar outside the sheet, where a lighter dim would let them show through. */
+
+body #scrim {
+	background-color: #000000f4;
+}
+
+body #scrim #title .collection-tab {
+	width: 230dp;
+}
+
+body #scrim #level-name {
+	margin-right: 18dp;
+	font-size: 26dp;
+	font-weight: normal;
+	color: #ffe64a;
+}
+
+body #scrim #level-score,
+body #scrim #level-next {
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	opacity: 1;
+	color: #a8c7d9;
+}
+
+body #scrim #bar,
+body #scrim .ach-bar {
+	height: 9dp;
+	border-radius: 0;
+	border: 3dp #020202;
+	border-right-color: #397ca4;
+	border-bottom-color: #397ca4;
+	background-color: #0a2035;
+}
+
+body #scrim #bar-fill,
+body #scrim .ach-bar-fill {
+	height: 9dp;
+	border-radius: 0;
+	background-color: #32c8c8;
+}
+
+body #scrim .ach-bar {
+	width: 72dp;
+	height: 6dp;
+}
+
+body #scrim .ach-bar-fill {
+	height: 6dp;
+}
+
+body #scrim #detail-bar {
+	width: 354dp;
+}
+
+body #scrim #ach-list .ach-row {
+	font-size: 26dp;
+	color: #d8f1ff;
+}
+
+body #scrim #ach-list .ach-row.cursor {
+	border: 2dp #ffd51e;
+	background-color: #24405a;
+}
+
+body #scrim #ach-list .ach-row.held .ach-name {
+	color: #ffe64a;
+}
+
+body #scrim #ach-list .ach-row.locked .ach-name {
+	color: #6f8ea6;
+}
+
+body #scrim .ach-count {
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	opacity: 1;
+	color: #72c7ff;
+}
+
+body #scrim #ach-empty {
+	font-family: "Pixel Small"; font-size: 26dp;
+	opacity: 1;
+	color: #6f8ea6;
+}
+
+body #scrim .ach-shadow,
+body #scrim #detail-shadow {
+	image-color: #ffffff50;
+}
+
+/* The sheet is opaque, so the partner page under it does not show through, and a long name keeps a gap before its
+   state. */
+body #scrim #panel {
+	background-color: #0b1c2d;
+}
+
+body #scrim .ach-count {
+	margin-left: 12dp;
+}

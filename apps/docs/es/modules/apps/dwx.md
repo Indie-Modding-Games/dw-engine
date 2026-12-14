@@ -159,6 +159,15 @@ Los tests: `tests/script_warps_command_tests.cpp`, con un contenido sintético (
 de mapa), y uno con `DWE_CONTENT` que comprueba que los dos documentos del paquete base salen byte a byte y que los
 parches del paquete del juego se siguen.
 
+## `dwx validate` y las carpetas de especies de un paquete
+
+`dwx validate` monta las carpetas `species/<autor>.<nombre>/` de los paquetes que revisa como el juego monta las de
+un mod (`species::SpeciesPacks`), así que un mapa, un parche o una tabla que nombra una de sus especies
+(`"sample:pebblemon"`) encuentra su modelo. Solo se montan cuando la pila tiene los paquetes `base` y `game` sobre los
+que se construyen (con el contenido del jugador, con `--with`); sin ellos las referencias siguen desconocidas. Sus
+archivos se revisan como carpetas de especies, no otra vez como documentos del paquete. La
+prueba es `tests/ValidateSpeciesFoldersTests.cpp`.
+
 ## Auditoría de alcance de `dwx validate`
 
 Sobre la colisión tal como la carga el campo (parches del mapa y luego `field/collision_fixes`), `dwx validate` recorre

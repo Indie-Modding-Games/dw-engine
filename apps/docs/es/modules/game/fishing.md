@@ -64,6 +64,19 @@ La cámara de la pesca es la del original: `Fishing` guarda el centro de la vist
 | Con la serpiente en tierra la pesca se apaga en el mapa y empieza su escena | `tamerTickFishing`, `triggerSeadramonCutscene` | evento `SeaSerpentLanded` (valor: `sea_serpent.scene_section`, 0x4e4) → `StoryAdapter::request` | - | Igual: la sección 0x4e4 del guion de cabecera salta a la 82 del guion 7; sale la serpiente y «What the... oh no! It's the Lake Guardian!», como en el original |
 | La serpiente recogida nada hacia el jugador y toca tierra a menos de 50 de él | `FISH_tickHookedFish` (estado del pez enganchado), `FISH_tickRod` estado 0x11AF: los dos apuntan a `FISH_REEL_TARGET` | `reelStep`, `RodState::SeaSerpent` | `fishing reel: a reeled-in sea serpent swims to the player…` | Corregido: `FISH_REEL_TARGET` no se escribe nunca, así que la serpiente del original nada hacia el origen del mundo; dwe apunta al jugador |
 
+La ventaja `fishing_line_bonus` del conjunto de reglas ([conjuntos de reglas](../../architecture/rulesets.md),
+ventajas por nivel del jugador) se suma al límite de tensión de cualquier caña mientras está fuera:
+`Fishing::start` la toma del adaptador de pesca de la sesión, que la mantiene al día con el nivel del jugador
+(`FishingAdapter::tick`, el `lineBonus` de las ayudas). Test: `fishing line bonus: a perk adds to the line's tension limit
+with either rod`.
+
+El clima también cambia las picadas (**mejora del motor**, la opción «Efectos del clima»): el bloque `fishing` de
+`weather_effects` del conjunto de reglas da a cada clima un porcentaje de las posibilidades de picar de los peces, y el
+`WeatherFishing` de la sesión escribe el del sitio donde está el jugador en las ayudas del adaptador (`biteBonus`), que
+la caña toma al salir. Un pez que nunca pica ese cebo sigue sin picar, cualquier otro queda entre 1 y 100
+(`boostedBiteChance`); la serpiente marina conserva su posibilidad. Ver [weather](weather.md#pesca). Test: `fishing bite
+boost: the weather's percent scales a bite chance, never from or to none`.
+
 ## Marcas, ondas, cebo y aviso
 
 Las marcas de picada y las ondas son dos reservas de 16 (`effects.hpp`: `MarkerPool`, `RipplePool`) que `Fishing`

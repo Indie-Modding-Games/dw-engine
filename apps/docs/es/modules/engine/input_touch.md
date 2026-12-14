@@ -76,6 +76,31 @@ de un botón para que no pase sus eventos de puntero.
   tenue unos segundos tras el último toque, para no tapar el juego. También suaviza el brillo de cada botón, la
   animación de pulsación (`Control::glow`, 0..1).
 
+## Editor del diseño
+
+El jugador puede mover y cambiar el tamaño de los controles táctiles (Android). El panel de ajustes de la consola táctil
+tiene **Diseño**: el juego sigue corriendo debajo, los controles se muestran como en el campo, y un dedo sobre un
+control lo elige (se ilumina) y lo arrastra. La barra de arriba cambia el tamaño del elegido (**Más pequeño**, **Más
+grande**, del 60 % al 160 % en pasos del 10 %), separa su grupo para que cada botón se mueva solo o lo vuelve a unir
+(**Separar / unir**) y devuelve esta orientación a como la coloca el juego (**Restablecer**). **Listo**, o Esc, guarda
+el diseño en el archivo de ajustes. Horizontal y vertical guardan cada una su diseño; al girar el teléfono se ve el otro.
+
+- **Grupos.** `TouchLayoutTweaks` (`src/controls/TouchLayoutTweaks.hpp`) va encima de la tabla fija: el grupo del hub
+  (hub, Atrás, burbuja, bolsa de combate y el abanico alrededor), las píldoras (Select, Start, con las acciones del menú
+  siguiendo su centro) y el lugar de reposo del stick. Un grupo se mueve y escala entero; separado, los botones del hub
+  y de las píldoras llevan cada uno su propio desplazamiento y tamaño encima del del grupo. La fila de acciones del
+  menú no se mueve.
+- **Unidades.** Los desplazamientos van en unidades del diseño (el lado de un botón, `frame().unit()`), así un diseño
+  se ve igual en otra pantalla. `applyTweaks` corre después de `layoutShapes` dentro de `TouchLayout::fit`, así el
+  alcance, la zona del stick y el dibujo siguen a los botones movidos.
+- **Archivo.** `app.touch_layout` en el archivo de ajustes, una línea: `touch1`, luego `L` y `P`, cada una con los tres
+  grupos (`x y escala`), las tres marcas de separado (`0`/`1`) y los seis ajustes propios (hub, Atrás, burbuja, bolsa
+  de combate, Select, Start). Una línea que no se lee queda en el registro y se usa el diseño fijo; sin línea, el diseño fijo.
+- **Lado del juego.** `TouchHud::startEditing` manda los dedos a `TouchLayoutEditor` en vez de a los controles (los
+  eventos del ratón se descartan mientras se sujeta un control); `TouchLayoutController`
+  (`apps/game/src/touch_hud/TouchLayoutController.cpp`) responde a los comandos de la barra (`touch_layout_edit`,
+  `_resize`, `_split`, `_reset`, `_done`). La barra es el documento `touch_layout_editor`, con un aspecto en cada skin.
+
 ## Desplazamiento con inercia
 
 `FlingScroller` es una sola física de desplazamiento con el dedo que comparten las listas de la UI (RmlUi) y la pantalla
@@ -138,6 +163,6 @@ El ángulo de la bisagra, la batería y el contador de sacudidas vienen de Andro
 ## Pruebas
 
 `dwe_input_touch_tests`: la física de la inercia (`tests/scroll`), la disposición de los controles contra una tabla de
-formas de ventana en cada estado (`tests/controls`, descrita en
+formas de ventana en cada estado y los ajustes del jugador con su texto (`tests/controls`, descrita en
 [Controles](../../architecture/controls.md#controles-tactiles-android)), el gesto del reporte (`tests/report_chord`) y
 el reparto DS (`tests/ds`). El ajuste propio de la UI se fija en `packages/engine/ui/tests/touch_scroll_tests.cpp`.

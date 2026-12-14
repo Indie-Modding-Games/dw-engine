@@ -4,6 +4,9 @@
 #include <DebugUi.hpp>
 #include <ScreenStack.hpp>
 
+#include <utility>
+
+#include "ScreenshotTaker.hpp"
 #include "common.hpp"
 #include "debug/MapOverlay.hpp"
 #include "dev/control/RemoteControl.hpp"
@@ -83,6 +86,7 @@ void MenuTick::devTools() {
     deps_.overlay.show(std::nullopt);
   }
   state_.reportAsked = deps_.input.wasPressed("report_bug") || state_.reportAsked;
+  state_.screenshotAsked = deps_.input.wasPressed(ScreenshotAction) || state_.screenshotAsked;
 }
 
 MenuTick::MenuState MenuTick::menuState() {
@@ -135,10 +139,16 @@ MenuTick::MenuState MenuTick::menuState() {
 }
 
 bool MenuTick::pause(const MenuState& menu) {
-  if (const PauseStep step =
-          pauseBox_.tick(menu.chordStart || (menu.settingsAsked && pauseBox_.paused()),
-                         !menu.held && !menu.fadeProtected);
-      step.opened || step.closed || step.paused) {
+  const bool allowed = !menu.held && !menu.fadeProtected;
+  PauseStep step =
+      pauseBox_.tick(menu.chordStart || (menu.settingsAsked && pauseBox_.paused()), allowed);
+  if (std::exchange(state_.focusLost, false) &&
+      deps_.config.settings.tweaks.autoPause.value_or(false) && !step.closed) {
+    const PauseStep lost = pauseBox_.focusLost(allowed);
+    step.opened = step.opened || lost.opened;
+    step.paused = lost.paused;
+  }
+  if (step.opened || step.closed || step.paused) {
     if (step.opened) {
       deps_.ui.show(PauseBoxDocument);
       deps_.menuSounds.play(ui::UiCue::Confirm);
@@ -181,7 +191,9 @@ void MenuTick::openMenus(const MenuState& menu) {
   }
   // M: the island map (world_map.hpp), where the game menu could open; M or cancel close it.
   if (PlaySession* play = deps_.flow.playing(); play != nullptr && !menu.held) {
-    play->pressWorldMap(deps_.input, !menu.shut && !menu.fadeProtected && !deps_.ui.hasModal());
+    const bool canOpen = !menu.shut && !menu.fadeProtected && !deps_.ui.hasModal();
+    play->pressWorldMap(deps_.input, canOpen);
+    play->pressCare(deps_.input, canOpen);
   }
 }
 

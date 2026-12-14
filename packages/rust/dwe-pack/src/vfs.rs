@@ -64,8 +64,11 @@ impl MountedPack {
     }
 }
 
-/// Lists a pack's files by id, skipping `pack.yaml` at the root and anything whose name starts
-/// with a dot. Symbolic links are errors: a pack never reads outside its folder.
+/// The pack-root folder of species folders, which are no assets (VirtualFileSystem.hpp).
+const PACK_SPECIES_PREFIX: &str = "species/";
+
+/// Lists a pack's files by id, skipping `pack.yaml` and the species folder at the root and anything
+/// whose name starts with a dot. Symbolic links are errors: a pack never reads outside its folder.
 fn list_files(root: &Path, folder: &Path, files: &mut BTreeMap<AssetId, PathBuf>) -> Result<()> {
     let entries = std::fs::read_dir(folder).map_err(|error| Error::io(folder, error))?;
     let mut paths = Vec::new();
@@ -97,7 +100,7 @@ fn list_files(root: &Path, folder: &Path, files: &mut BTreeMap<AssetId, PathBuf>
             .map(|part| part.as_os_str().to_string_lossy().into_owned())
             .collect();
         let relative = relative.join("/");
-        if relative == "pack.yaml" {
+        if relative == "pack.yaml" || relative.starts_with(PACK_SPECIES_PREFIX) {
             continue;
         }
         let id = AssetId::of_file(&relative)

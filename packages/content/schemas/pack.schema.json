@@ -21,6 +21,12 @@
     },
     "name": { "description": "A name for people: one text, or one per language with English among them.", "$ref": "#/$defs/localizedText" },
     "description": { "description": "What the pack changes or adds: one text, or one per language with English among them.", "$ref": "#/$defs/localizedText" },
+    "credits": { "description": "Who made the pack and what it builds on, for people: one text, or one per language with English among them. The launcher shows it with the pack.", "$ref": "#/$defs/localizedText" },
+    "license": {
+      "description": "The pack's file with its license, as its path in the pack (license.txt): a file named like any other asset. The launcher shows its first line.",
+      "type": "string",
+      "pattern": "^([a-z0-9_]+/)*[a-z0-9_]+\\.[a-z0-9]+$"
+    },
     "api": {
       "description": "The Lua API version the pack's scripts are written for: MAJOR.x (1.x) for any minor version, or MAJOR.MINOR (1.3) for that minor version or a later one. The engine skips a pack whose major version is not the one of its API, or whose minor version is newer. Required in the mods and user layers (the engine checks it: this schema format has no conditional keys); the engine's own packs may leave it out.",
       "type": "string",

@@ -106,7 +106,8 @@ installed (a build without the `validation` feature), it warns in the log (`vali
 - If your gamepad is not recognized, leave an SDL `gamecontrollerdb.txt` in the folder you launch the game from.
 - `packages/tooling/dev.sh run --check-content content/base` opens no window: it mounts the packs in the folder (folders and
   `.pak` files), opens each asset with the engine's readers (PNG, KTX2, glTF, YAML, Ogg Opus, WAV, SF2, MIDI,
-  Y4M), lists the ones that fail and exits with an error if there are any.
+  Y4M), lists the ones that fail and exits with an error if there are any. With `--mods <folder>` (it may repeat) it
+  mounts the mods of those folders on top, as the game does, and opens theirs too.
 - `packages/tooling/dev.sh run --content <extracted content> --list-saves` opens no window: it writes each save slot to the log
   (empty, its header, or why it cannot be read). `--saves <folder>` uses another saves folder instead of the
   user data one ([saved games](../architecture/save.md#where-the-files-are)).

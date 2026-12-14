@@ -1,0 +1,12 @@
+# The new game's rules (ui/new_game_rules): every species as a partner, the original's or with its hidden content,
+# and the Ultimate to Mega step.
+title: "Oyun kuralları"
+all: "Partner olarak her tür: {value}"
+all_on: "Orijinalin asla yetiştirmene izin vermediği türler de evrimleşir."
+all_off: "Yalnızca orijinalin türleri."
+hidden: "Gizli içerik: {value}"
+hidden_off: "Orijinalin kuralları."
+hidden_on: "Panjyamon, Gigadramon, MetalEtemon ve Myotismon da evrimle gelir."
+mega: "Nihai'den Mega'ya evre: {value}"
+mega_about: "Nihai bir Digimon Mega evresine geçebilir: MetalEtemon ve Machinedramon."
+start: "Başla"

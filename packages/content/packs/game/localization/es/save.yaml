@@ -47,6 +47,12 @@ sleep_and_save: "Guardar y dormir"
 machine_in_training: "{name} {species} está en"
 # An empty slot of the battle record list (main_menu.c: the record's rows).
 machine_empty_slot: "."
+# The save machine's partner extras (an addition, partner_rewind): Devolve and the rite of return.
+machine_rite: "¿Hacer el rito del regreso? La vida de {name} termina y renace como huevo."
+machine_devolve: "¿Devolver a {name} a {species}? Vuelve a la forma anterior y hay que entrenarlo de nuevo."
+machine_extras_intro: "Esta máquina ahora puede hacer más que guardar y registrar."
+machine_extras_intro_devolve: "Puede devolver a {name} a su forma anterior, con las estadísticas que tenía en esa forma. Las técnicas aprendidas se quedan."
+machine_extras_intro_rite: "También puede hacer el rito del regreso: la vida de {name} termina por elección y renace como huevo."
 # Going back to the title screen from the pause menu (apps/docs/architecture/save-and-load.md, 3.8).
 to_title_confirm: "Se perderá lo que no hayas guardado. ¿Volver a la portada?"
 # Quitting the game from the pause menu (3.8): «Sí» saves the game and closes it; «No» keeps playing.
@@ -75,4 +81,6 @@ saving: "Guardando"
 loading: "Cargando"
 # The save indicator when an autosave is skipped: the adventure has no slot and all of them have another one.
 autosave_no_slot: "Sin autoguardado: todas las ranuras tienen otra aventura. Guarda desde el menú."
+# The save indicator when the loaded adventure was on a map of a pack that is not mounted.
+pack_map_gone: "Esta aventura se guardó en un mapa de un paquete que no está montado; sigue desde el inicio de la isla."
 launcher_confirm: "¿Guardar la partida y volver al launcher?"

@@ -21,6 +21,8 @@
 			<h1 id="title" text-key="main_menu.title"></h1>
 			<button id="play" autofocus="autofocus" onclick="play()"></button>
 			<button id="continue" onclick="continue_game()"></button>
+			<!-- New Game+ (an addition): only with a save written after the ending. -->
+			<button id="new-game-plus" class="hidden" onclick="new_game_plus()" text-key="main_menu.new_game_plus"></button>
 			<button id="erase" class="hidden" onclick="erase_game()" text-key="main_menu.original.erase"></button>
 			<!-- The online versus (versus_screen.hpp), in the modern layout; the original one reaches it through battle mode. -->
 			<button id="versus" onclick="open_versus()" text-key="main_menu.versus"></button>
@@ -47,6 +49,27 @@
 			<button id="language-7" class="language-row" onclick="pick_language(document, 7)"><img id="language-flag-7" class="flag hidden"/><span id="language-name-7" class="language-name"></span></button>
 			<button id="language-8" class="language-row" onclick="pick_language(document, 8)"><img id="language-flag-8" class="flag hidden"/><span id="language-name-8" class="language-name"></span></button>
 			<button id="language-9" class="language-row" onclick="pick_language(document, 9)"><img id="language-flag-9" class="flag hidden"/><span id="language-name-9" class="language-name"></span></button>
+			<button id="language-10" class="language-row" onclick="pick_language(document, 10)"><img id="language-flag-10" class="flag hidden"/><span id="language-name-10" class="language-name"></span></button>
+			<button id="language-11" class="language-row" onclick="pick_language(document, 11)"><img id="language-flag-11" class="flag hidden"/><span id="language-name-11" class="language-name"></span></button>
+			<button id="language-12" class="language-row" onclick="pick_language(document, 12)"><img id="language-flag-12" class="flag hidden"/><span id="language-name-12" class="language-name"></span></button>
+			<button id="language-13" class="language-row" onclick="pick_language(document, 13)"><img id="language-flag-13" class="flag hidden"/><span id="language-name-13" class="language-name"></span></button>
+			<button id="language-14" class="language-row" onclick="pick_language(document, 14)"><img id="language-flag-14" class="flag hidden"/><span id="language-name-14" class="language-name"></span></button>
+			<button id="language-15" class="language-row" onclick="pick_language(document, 15)"><img id="language-flag-15" class="flag hidden"/><span id="language-name-15" class="language-name"></span></button>
+			<button id="language-16" class="language-row" onclick="pick_language(document, 16)"><img id="language-flag-16" class="flag hidden"/><span id="language-name-16" class="language-name"></span></button>
+			<button id="language-17" class="language-row" onclick="pick_language(document, 17)"><img id="language-flag-17" class="flag hidden"/><span id="language-name-17" class="language-name"></span></button>
+			<button id="language-18" class="language-row" onclick="pick_language(document, 18)"><img id="language-flag-18" class="flag hidden"/><span id="language-name-18" class="language-name"></span></button>
+			<button id="language-19" class="language-row" onclick="pick_language(document, 19)"><img id="language-flag-19" class="flag hidden"/><span id="language-name-19" class="language-name"></span></button>
+			<button id="language-20" class="language-row" onclick="pick_language(document, 20)"><img id="language-flag-20" class="flag hidden"/><span id="language-name-20" class="language-name"></span></button>
+			<button id="language-21" class="language-row" onclick="pick_language(document, 21)"><img id="language-flag-21" class="flag hidden"/><span id="language-name-21" class="language-name"></span></button>
+			<button id="language-22" class="language-row" onclick="pick_language(document, 22)"><img id="language-flag-22" class="flag hidden"/><span id="language-name-22" class="language-name"></span></button>
+			<button id="language-23" class="language-row" onclick="pick_language(document, 23)"><img id="language-flag-23" class="flag hidden"/><span id="language-name-23" class="language-name"></span></button>
+			<button id="language-24" class="language-row" onclick="pick_language(document, 24)"><img id="language-flag-24" class="flag hidden"/><span id="language-name-24" class="language-name"></span></button>
+			<button id="language-25" class="language-row" onclick="pick_language(document, 25)"><img id="language-flag-25" class="flag hidden"/><span id="language-name-25" class="language-name"></span></button>
+			<button id="language-26" class="language-row" onclick="pick_language(document, 26)"><img id="language-flag-26" class="flag hidden"/><span id="language-name-26" class="language-name"></span></button>
+			<button id="language-27" class="language-row" onclick="pick_language(document, 27)"><img id="language-flag-27" class="flag hidden"/><span id="language-name-27" class="language-name"></span></button>
+			<button id="language-28" class="language-row" onclick="pick_language(document, 28)"><img id="language-flag-28" class="flag hidden"/><span id="language-name-28" class="language-name"></span></button>
+			<button id="language-29" class="language-row" onclick="pick_language(document, 29)"><img id="language-flag-29" class="flag hidden"/><span id="language-name-29" class="language-name"></span></button>
+			<div id="language-pages" class="hidden"><button id="language-prev" onclick="language_page(document, -1)">&lt;</button><span id="language-page"></span><button id="language-next" onclick="language_page(document, 1)">&gt;</button></div>
 			<button id="language-done" onclick="close_language(document)" text-key="main_menu.original.language_done"></button>
 		</div>
 		<!-- The original look's battle mode question. -->

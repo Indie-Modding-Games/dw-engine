@@ -203,6 +203,17 @@ struct CarerRecord {
 [[nodiscard]] std::int32_t bagCapacity(const CarerRules& rules, const CarerRecord& record);
 [[nodiscard]] bool hasTitle(const CarerRules& rules, const CarerRecord& record);
 
+// How far the record is toward an achievement that counts something (piles, bags, clean days),
+// with the progress capped at the goal; nullopt for one that has no counter.
+struct AchievementProgress {
+  std::int32_t progress = 0;
+  std::int32_t goal = 0;
+
+  friend bool operator==(const AchievementProgress&, const AchievementProgress&) = default;
+};
+[[nodiscard]] std::optional<AchievementProgress>
+achievementProgress(const CarerRules& rules, const CarerRecord& record, std::string_view id);
+
 // What a change gave: the points (negative for a penalty), the achievements unlocked, the streak
 // reached and whether the bag was full.
 struct Outcome {

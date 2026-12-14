@@ -30,6 +30,8 @@ constexpr std::string_view TablesKey = assets::RulesetTablesKey;
 constexpr std::string_view SectionsKey = "sections";
 constexpr std::string_view SectionsFromKey = "sections_from";
 constexpr std::string_view ScriptsKey = "scripts";
+constexpr std::string_view SectionPatchesKey = "section_patches";
+constexpr std::string_view TablePatchesKey = "table_patches";
 
 constexpr std::string_view ScriptExtension = ".lua";
 constexpr char FolderSeparator = '/';
@@ -182,6 +184,32 @@ void readScripts(YamlReader& reader, const YamlNode& root, const assets::Virtual
   }
 }
 
+// section_patches and table_patches: lists of names, each once, a patched section not one the
+// manifest defines whole.
+void readPatches(YamlReader& reader, const YamlNode& root, std::string_view key,
+                 std::vector<std::string>& names, const Manifest& manifest) {
+  const YamlNode* list = root.find(key);
+  if (list == nullptr || !reader.ok()) {
+    return;
+  }
+  for (const YamlNode& item : reader.sequence(*list, key)) {
+    std::string name = reader.text(item);
+    if (!reader.ok()) {
+      return;
+    }
+    const bool defined =
+        key == SectionPatchesKey &&
+        (std::ranges::contains(manifest.sections, name) || manifest.sectionsFrom.contains(name));
+    if (!isName(name) || name == ManifestLeaf) {
+      reader.fail(item, formatMessage(messages::BadSection, name, ManifestLeaf));
+    } else if (std::ranges::contains(names, name) || defined) {
+      reader.fail(item, formatMessage(messages::RepeatedSection, name));
+    } else {
+      names.push_back(std::move(name));
+    }
+  }
+}
+
 } // namespace
 
 std::string rulesetPath(std::string_view id, std::string_view leaf) {
@@ -223,7 +251,8 @@ core::Result<Manifest> readManifest(const assets::VirtualFileSystem& vfs, std::s
   const YamlNode& root = parsed->node;
   YamlReader reader;
   if (!reader.expectKeys(root, messages::ManifestText, {IdKey, NameKey, VersionKey, SectionsKey},
-                         {DescriptionKey, ExtendsKey, TablesKey, SectionsFromKey, ScriptsKey})) {
+                         {DescriptionKey, ExtendsKey, TablesKey, SectionsFromKey, ScriptsKey,
+                          SectionPatchesKey, TablePatchesKey})) {
     return std::unexpected{reader.error(parsed->file)};
   }
   Manifest manifest;
@@ -233,6 +262,8 @@ core::Result<Manifest> readManifest(const assets::VirtualFileSystem& vfs, std::s
   readSections(reader, root, manifest);
   readSectionsFrom(reader, root, manifest);
   readScripts(reader, root, vfs, manifest);
+  readPatches(reader, root, SectionPatchesKey, manifest.sectionPatches, manifest);
+  readPatches(reader, root, TablePatchesKey, manifest.tablePatches, manifest);
   return reader.finish(std::move(manifest), parsed->file);
 }
 

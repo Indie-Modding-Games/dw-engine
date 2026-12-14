@@ -2,11 +2,15 @@
 title: "Menú principal"
 new_game: "Nueva partida"
 continue: "Continuar"
+new_game_plus: "Nueva partida+"
 language: "Idioma"
 # The font of the text with the original's look (the map name): the original's bitmap one or a modern one.
 text_font: "Texto con aspecto original"
 text_font.modern: "No"
 text_font.original: "Sí"
+original_font: "Fuente"
+original_font.new: "Nueva"
+original_font.classic: "Clásica"
 # Opens online versus against another player on their own machine.
 versus: "Versus en línea"
 # Abre el centro multijugador (versus en línea, salas cooperativas, perfil) desde el menú principal.

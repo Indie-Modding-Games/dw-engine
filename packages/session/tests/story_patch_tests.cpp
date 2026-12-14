@@ -204,6 +204,74 @@ return { script = 1, sections = { [1] = function() story.set_trigger(30) end } }
         std::vector<std::string>{"trigger 21 = 1"});
 }
 
+TEST_CASE("a rewrite takes the module's place under every pack's wrapping patch") {
+  const auto shadowed = dwe::session::testing::countLogLinesWith("loses");
+  // The wrapper sits in a pack below the rewrite and still runs over it.
+  constexpr std::string_view Wrapper = R"lua(
+return { script = 1, sections = {
+  [1] = function(original)
+    story.set_var(5, 1)
+    return original()
+  end,
+} }
+)lua";
+  constexpr std::string_view Rewrite = R"lua(
+return { script = 1, rewrites = {
+  [1] = function()
+    story.set_trigger(40)
+    return story.ENDED
+  end,
+  [2] = function()
+    story.set_trigger(41)
+  end,
+} }
+)lua";
+  const PatchPacks packs{{.id = "fixes",
+                          .layer = "mods",
+                          .priority = 1,
+                          .files = {{.path = "story/patches/fix.lua", .text = Wrapper}}},
+                         {.id = "story_mod",
+                          .layer = "mods",
+                          .priority = 5,
+                          .files = {{.path = "story/patches/rewrite.lua", .text = Rewrite}}}};
+  StoryPlay player{packs.files()};
+  CHECK(player.play(SectionRef{.script = 1, .section = 1}, 1).events ==
+        std::vector<std::string>{"var 5 = 1", "trigger 40 = 1"});
+  CHECK(player.play(SectionRef{.script = 1, .section = 2}, 1).events ==
+        std::vector<std::string>{"trigger 41 = 1"});
+  CHECK(player.host().modules().patchOf({.script = 1, .section = 1}) ==
+        std::optional<std::string>{"fixes:story/patches/fix"});
+  CHECK(player.host().modules().patchOf({.script = 1, .section = 2}) ==
+        std::optional<std::string>{"story_mod:story/patches/rewrite"});
+  CHECK(*shadowed == 0);
+}
+
+TEST_CASE("of two rewrites of a section the higher one wins, and a replacing patch beats both") {
+  const auto shadowed = dwe::session::testing::countLogLinesWith("section 0x0001 runs top:");
+  constexpr std::string_view Low = R"lua(
+return { script = 1, rewrites = { [1] = function() story.set_trigger(50) end,
+                                  [2] = function() story.set_trigger(51) end } }
+)lua";
+  constexpr std::string_view High = R"lua(
+return { script = 1, rewrites = { [1] = function() story.set_trigger(60) end },
+         sections = { [2] = function() story.set_trigger(61) end } }
+)lua";
+  const PatchPacks packs{{.id = "top",
+                          .layer = "mods",
+                          .priority = 5,
+                          .files = {{.path = "story/patches/b.lua", .text = High}}},
+                         {.id = "low",
+                          .layer = "mods",
+                          .priority = 1,
+                          .files = {{.path = "story/patches/a.lua", .text = Low}}}};
+  StoryPlay player{packs.files()};
+  CHECK(player.play(SectionRef{.script = 1, .section = 1}, 1).events ==
+        std::vector<std::string>{"trigger 60 = 1"});
+  CHECK(player.play(SectionRef{.script = 1, .section = 2}, 1).events ==
+        std::vector<std::string>{"trigger 61 = 1"});
+  CHECK(*shadowed == 1);
+}
+
 TEST_CASE("a patch runs in its pack's environment") {
   const PatchPacks packs{{.id = "my_mod",
                           .layer = "mods",

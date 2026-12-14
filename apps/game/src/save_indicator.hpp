@@ -44,6 +44,7 @@ inline constexpr std::string_view SaveIndicatorTextSetting = "save_indicator.tex
 inline constexpr std::string_view SavingText = "save.saving";
 inline constexpr std::string_view LoadingText = "save.loading";
 inline constexpr std::string_view AutosaveNoSlotText = "save.autosave_no_slot";
+inline constexpr std::string_view PackMapGoneText = "save.pack_map_gone";
 // The texture the document's figure shows (SaveFigure).
 inline constexpr std::string_view SaveFigureTexture = "runtime/save-figure";
 
@@ -162,6 +163,8 @@ public:
   // Before update, with the session's count of autosaves skipped for want of a free slot: a new one
   // shows the notice that says so.
   void noteSkippedAutosaves(std::uint64_t autosavesSkipped);
+  // The loaded game was on a map of a pack that is not mounted, so it went on at the field's start.
+  void noteMovedToFieldStart();
   // Whether the indicator is on screen, so its figure must be drawn this frame.
   [[nodiscard]] bool shown() const { return shown_; }
 

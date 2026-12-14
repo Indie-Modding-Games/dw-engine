@@ -20,6 +20,7 @@
 #include "battle_ground.hpp"
 #include "boss_arrival_scene.hpp"
 #include "care/feeding/FeedScene.hpp"
+#include "care/field/CareMenu.hpp"
 #include "care/field/FieldPoop.hpp"
 #include "care/field/FieldToilet.hpp"
 #include "chart_requirements.hpp"
@@ -150,7 +151,8 @@ bool heldScreenOpen(const PlayParts& parts) {
          parts.menus.jukeboxScreen.active() || parts.venues.tradeScreen.active() ||
          parts.core.composition.session().birdTransport().active() ||
          parts.venues.cardShopScreen.active() || parts.venues.meritShopScreen.active() ||
-         parts.venues.scheduleScreen.active() || parts.venues.worldMapScreen.isOpen();
+         parts.venues.scheduleScreen.active() || parts.venues.worldMapScreen.isOpen() ||
+         parts.core.ui.isVisible(CareMenuDocument);
 }
 
 float fadeLevel(const PlayParts& parts) {

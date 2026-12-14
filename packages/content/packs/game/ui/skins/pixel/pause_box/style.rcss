@@ -6,7 +6,7 @@ body #box {
 	border: 3dp transparent;
 	background-color: transparent;
 	decorator: image(nb-brk-tl scale-none left top) border-box, image(nb-brk-br scale-none right bottom) border-box,
-		ninepatch(nb-half-outer, nb-half-inner, 1) border-box;
+		ninepatch(nb-box-outer, nb-box-inner, 1) border-box;
 }
 
 #hint {
@@ -24,3 +24,6 @@ body #box {
 	box-sizing: border-box;
 	decorator: ninepatch(nb-thin-outer, nb-thin-inner, 1) border-box;
 }
+
+/* The hint's window centred under the Pause window, at least as wide, without the original look's own box (P-60). */
+#hint-row { border-width: 0; background-color: transparent; }

@@ -8,7 +8,9 @@
 #include <Inventory.hpp>
 #include <InventoryUse.hpp>
 #include <NameKeys.hpp>
+#include <Partner.hpp>
 #include <PartnerStatusView.hpp>
+#include <PlayerPerksView.hpp>
 #include <ScreenSettings.hpp>
 #include <StoryAdapter.hpp>
 
@@ -143,6 +145,12 @@ void PartnerMenu::publishPlayer(bool withCity) const {
   if (desc_.city != nullptr && withCity) {
     publishCityTab(*desc_.ui, cityTab(desc_.city->residents()), desc_.city->prosperity());
   }
+  if (withCity) {
+    for (const screens::ScreenSetting& setting :
+         screens::perkSettings(desc_.session->rules().sessionRules().perks)) {
+      desc_.ui->setSetting(setting.name, setting.value);
+    }
+  }
 }
 
 void PartnerMenu::open(const ui::UiValue& page) {
@@ -152,12 +160,19 @@ void PartnerMenu::open(const ui::UiValue& page) {
   if (shortcut) {
     start.remove_prefix(PartnerMenuShortcutPrefix.size());
   }
+  std::string_view filter;
+  if (const std::size_t colon = start.find(':'); shortcut && colon != std::string_view::npos) {
+    filter = start.substr(colon + 1);
+    start = start.substr(0, colon);
+  }
   const std::string_view startPage =
       start == PartnerMenuItemsPage ? PartnerMenuItemsPage : PartnerMenuStatusPage;
   desc_.ui->setSetting(PartnerMenuStartPageSetting, std::string{startPage});
   show();
   if (shortcut) {
     desc_.ui->setSetting(PartnerMenuContextSetting, std::string{PartnerMenuShortcutContext});
+    desc_.ui->setSetting(PartnerMenuFilterSetting,
+                         std::string{startPage == PartnerMenuItemsPage ? filter : ""});
   }
 }
 
@@ -212,6 +227,7 @@ void PartnerMenu::press(const input::InputState& input) {
 void PartnerMenu::show() {
   desc_.ui->hide(PauseMenuDocument);
   desc_.ui->setSetting(PartnerMenuContextSetting, std::string{});
+  desc_.ui->setSetting(PartnerMenuFilterSetting, std::string{});
   desc_.ui->setSetting(screens::BagResultSetting, std::string{});
   desc_.ui->setSetting(BagResultItemSetting, std::string{});
   desc_.ui->setSetting(CareResultSetting, std::string{});
@@ -220,7 +236,7 @@ void PartnerMenu::show() {
 }
 
 void PartnerMenu::care(bool scold) {
-  if (!desc_.session->playing()) {
+  if (!desc_.session->playing() || !desc_.session->partner().mood().takesPraise()) {
     return;
   }
   if (scold) {

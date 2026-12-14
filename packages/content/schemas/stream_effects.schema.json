@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Stream effects",
+  "description": "stream/effects.yaml: what a stream's viewers vote on or pay for (apps/game: stream/stream_effects.hpp; apps/docs/modules/apps/game.md, «Stream effects»).",
+  "type": "object",
+  "required": ["effects"],
+  "additionalProperties": false,
+  "properties": {
+    "vote_seconds": { "description": "How long a vote lasts (5 at least).", "type": "integer", "minimum": 5 },
+    "choices": { "description": "The effects on each vote (2 to 5).", "type": "integer", "minimum": 2, "maximum": 5 },
+    "effects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "lines"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "name": { "description": "The overlay's name; the game's screens use the stream_effects.<id> text.", "type": "string" },
+          "lines": { "description": "Console lines: partner_set, sleep, toilet, give_item, clock_speed or scold, with a plain argument.", "type": "array", "items": { "type": "string" } },
+          "undo": { "description": "Lines run after `seconds`.", "type": "array", "items": { "type": "string" } },
+          "seconds": { "type": "integer", "minimum": 0 },
+          "cooldown": { "description": "Seconds before it can be picked again (default 120).", "type": "integer", "minimum": 0 },
+          "donation": { "description": "The smallest donation that fires it at once; 0 or absent: donations cannot pick it.", "type": "integer", "minimum": 0 }
+        }
+      }
+    }
+  }
+}

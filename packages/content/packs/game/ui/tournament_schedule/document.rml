@@ -28,6 +28,7 @@
 			<div class="cell" id="cell-3-0"></div><div class="cell" id="cell-3-1"></div><div class="cell" id="cell-3-2"></div><div class="cell" id="cell-3-3"></div><div class="cell" id="cell-3-4"></div><div class="cell" id="cell-3-5"></div>
 			<div class="cell" id="cell-4-0"></div><div class="cell" id="cell-4-1"></div><div class="cell" id="cell-4-2"></div><div class="cell" id="cell-4-3"></div><div class="cell" id="cell-4-4"></div><div class="cell" id="cell-4-5"></div>
 		</div>
+		<div id="pack-cups" class="original-box hidden"><span class="key" id="pack-cups-key"></span><span id="pack-cups-text" text-key="collections.counter_cups"></span></div>
 		<div id="info" class="original-box text-box">
 			<div class="text-row" id="info-0"><span class="run" id="info-0-run-0"></span><span class="run" id="info-0-run-1"></span><span class="run" id="info-0-run-2"></span><span class="run" id="info-0-run-3"></span></div>
 			<div class="text-row" id="info-1"><span class="run" id="info-1-run-0"></span><span class="run" id="info-1-run-1"></span><span class="run" id="info-1-run-2"></span><span class="run" id="info-1-run-3"></span></div>

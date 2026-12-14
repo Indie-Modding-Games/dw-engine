@@ -2,7 +2,9 @@
 #include <PartnerLineage.hpp>
 #include <PartnerMessages.hpp>
 #include <PartnerSchedule.hpp>
+#include <Traits.hpp>
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <iterator>
@@ -17,6 +19,27 @@
 namespace dwe::game::partner {
 
 using messages::formatMessage;
+
+namespace {
+
+void recordForm(PartnerState& state, std::string_view from, std::string_view to) {
+  if (state.lineage.empty()) {
+    state.lineage.emplace_back();
+    if (!from.empty() && from != to) {
+      state.lineage.back().emplace_back(from);
+    }
+  }
+  std::vector<std::string>& life = state.lineage.back();
+  if (life.empty() || life.back() != to) {
+    life.emplace_back(to);
+  }
+}
+
+bool contains(const std::vector<std::string>& forms, std::string_view species) {
+  return std::ranges::find(forms, species) != forms.end();
+}
+
+} // namespace
 
 core::Result<const SpeciesCare*> PartnerLineage::findSpecies(std::string_view species) const {
   const SpeciesCare* found = core_->table->find(species);
@@ -44,6 +67,8 @@ core::Result<void> PartnerLineage::start(std::string_view species, const Partner
   core_->standIn.reset();
   state.species = core_->species->id;
   state.stats = stats;
+  state.lineage = {{state.species}};
+  refreshTraits();
   core_->events.clear();
   const ruleset::GameTime now = clock.time();
   // partner.c: initializePartner.
@@ -86,6 +111,7 @@ core::Result<void> PartnerLineage::restore(PartnerState state, std::string_view 
   core_->state = std::move(state);
   core_->standIn = std::move(standIn);
   core_->events.clear();
+  refreshTraits();
   return {};
 }
 
@@ -96,6 +122,41 @@ PartnerState PartnerLineage::savedState() const {
     saved.line = core_->standIn->line;
   }
   return saved;
+}
+
+bool PartnerLineage::hasEverBeen(std::string_view species) const {
+  const PartnerState saved = savedState();
+  return saved.species == species || contains(saved.line, species) ||
+         std::ranges::any_of(saved.lineage, [species](const std::vector<std::string>& life) {
+           return contains(life, species);
+         });
+}
+
+std::vector<std::string> PartnerLineage::formsInForce() const {
+  const PartnerState& state = core_->state;
+  std::vector<std::string> forms;
+  const auto reach = [&forms](const std::string& form) {
+    if (auto earlier = std::ranges::find(forms, form); earlier != forms.end()) {
+      forms.erase(std::next(earlier), forms.end());
+    } else {
+      forms.push_back(form);
+    }
+  };
+  if (!state.lineage.empty()) {
+    std::ranges::for_each(state.lineage.back(), reach);
+  }
+  reach(state.species);
+  return forms;
+}
+
+void PartnerLineage::refreshTraits() {
+  if (core_->species == nullptr) {
+    return;
+  }
+  const std::vector<std::string> forms = formsInForce();
+  core_->traits.held = ruleset::traitsInForce(core_->rules->traits, forms,
+                                              static_cast<std::int32_t>(core_->species->level));
+  core_->traits.effects = ruleset::combinedEffects(core_->traits.held);
 }
 
 core::Result<void> PartnerLineage::changeSpecies(std::string_view species,
@@ -109,9 +170,11 @@ core::Result<void> PartnerLineage::changeSpecies(std::string_view species,
   if (!state.species.empty() && state.species != (*found)->id) {
     state.line.push_back(state.species);
   }
+  recordForm(state, core_->standIn ? core_->standIn->species : state.species, (*found)->id);
   core_->standIn.reset();
   core_->species = *found;
   state.species = core_->species->id;
+  refreshTraits();
   // evl.c: initializeEvolvedPartner.
   const ruleset::GameTime now = clock.time();
   state.conditions.clearAll();
@@ -170,7 +233,9 @@ core::Result<void> PartnerLineage::rebirth(const ruleset::GameClock& clock, std:
   core_->species = *found;
   state.species = core_->species->id;
   state.line.clear();
+  state.lineage.push_back({state.species});
   core_->standIn.reset();
+  refreshTraits();
   state.stats = {.base = hatched.stats};
   PartnerGrowth{*core_}.addStatGains(inherited);
   state.stats.currentHp = state.stats.base[Stat::Hp];

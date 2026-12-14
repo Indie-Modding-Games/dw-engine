@@ -1,4 +1,6 @@
 #include <BattleAdapter.hpp>
+#include <CollectionRecord.hpp>
+#include <CollectionsCupEntry.hpp>
 #include <CoreLog.hpp>
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
@@ -28,8 +30,10 @@ game::tournament::RivalSpecies rivalSpecies(const assets::DigimonRow& row,
   for (std::size_t slot = 0; slot < row.moves.size(); ++slot) {
     if (const std::optional<std::string>& id = row.moves.at(slot)) {
       if (const assets::MoveEntry* move = moves.find(*id)) {
-        species.moves.at(slot) = game::tournament::SlotMove{
-            .number = move->index, .mpCost = move->mpCost, .range = move->range};
+        species.moves.at(slot) = game::tournament::SlotMove{.number = move->index,
+                                                            .mpCost = move->mpCost,
+                                                            .range = move->range,
+                                                            .finisher = move->added.finisher};
       }
     }
   }
@@ -98,20 +102,19 @@ void giveExtraPrizes(InventoryAdapter* inventory,
   }
 }
 
-} // namespace
+struct CupToDraw {
+  TournamentEntry entry;
+  game::tournament::CupData data;
+  bool wholeList = false;
+};
 
-core::Result<void> TournamentRun::begin(GameSession& session) {
-  bracket_.reset();
-  const game::tournament::TournamentRules* rules = tables_->rules();
-  if (rules == nullptr || desc_.story == nullptr || !tournamentSpeciesReady(desc_.battle)) {
-    return core::fail("there are no tournament rules");
-  }
-  game::story::StoryState& story = desc_.story->state();
-  auto cup = story.variable(rules->cupVariable);
+core::Result<CupToDraw> baseCupToDraw(const TournamentAdapterDesc& desc,
+                                      const game::tournament::TournamentRules& rules) {
+  auto cup = desc.story->state().variable(rules.cupVariable);
   if (!cup) {
     return std::unexpected{cup.error()};
   }
-  auto listing = tournamentMapListing(*desc_.files, desc_.story);
+  auto listing = tournamentMapListing(*desc.files, desc.story);
   if (!listing) {
     return std::unexpected{listing.error()};
   }
@@ -119,17 +122,62 @@ core::Result<void> TournamentRun::begin(GameSession& session) {
   if (!data) {
     return std::unexpected{data.error()};
   }
+  return CupToDraw{.entry = {.cup = *cup, .strength = *cup, .added = nullptr},
+                   .data = std::move(*data),
+                   .wholeList = false};
+}
+
+core::Result<CupToDraw> addedCupToDraw(const TournamentAdapterDesc& desc,
+                                       const TournamentTables& tables, std::string_view cup) {
+  const auto cups = tables.cups();
+  const auto found = std::ranges::find(cups, cup, &game::collections::CupDefinition::id);
+  if (found == cups.end() || !found->added) {
+    return core::fail(std::format("no pack cup {}", cup));
+  }
+  CupToDraw drawn{.entry = {.cup = found->index,
+                            .strength = game::collections::strengthCupOf(cups, *found),
+                            .added = &*found},
+                  .data = {},
+                  .wholeList = true};
+  for (const std::string& rival : found->rivals) {
+    if (const assets::DigimonRow* row = tournamentRowOfId(desc.battle, rival)) {
+      drawn.data.rivals.push_back(row->index);
+    } else {
+      core::logWarning("[collections] cup {}: no rival species {}", found->id, rival);
+    }
+  }
+  return drawn;
+}
+
+} // namespace
+
+core::Result<void> TournamentRun::begin(GameSession& session, std::string_view addedCup) {
+  bracket_.reset();
+  entry_ = {};
+  const game::tournament::TournamentRules* rules = tables_->rules();
+  if (rules == nullptr || desc_.story == nullptr || !tournamentSpeciesReady(desc_.battle)) {
+    return core::fail("there are no tournament rules");
+  }
+  auto toDraw =
+      addedCup.empty() ? baseCupToDraw(desc_, *rules) : addedCupToDraw(desc_, *tables_, addedCup);
+  if (!toDraw) {
+    return std::unexpected{toDraw.error()};
+  }
+  game::story::StoryState& story = desc_.story->state();
   auto partner = knownTournamentPartnerRow(*desc_.battle, session);
   if (!partner) {
     return std::unexpected{partner.error()};
   }
   const auto resident = [&](std::int32_t species) {
+    if (toDraw->wholeList && !toDraw->data.rivals.empty()) {
+      return true;
+    }
     const auto set = story.trigger(rules->recruitTriggerBase + species);
     return set && *set;
   };
   ruleset::Random& random = session.random();
-  auto rivals =
-      game::tournament::drawRivals(*rules, *cup, *data, resident, (*partner)->index, random);
+  auto rivals = game::tournament::drawRivals(*rules, toDraw->entry.cup, toDraw->data, resident,
+                                             (*partner)->index, random);
   if (!rivals) {
     return std::unexpected{rivals.error()};
   }
@@ -138,19 +186,30 @@ core::Result<void> TournamentRun::begin(GameSession& session) {
     return row != nullptr ? row->level : 0;
   };
   bracket_ = game::tournament::drawBracket(*rules, *rivals, (*partner)->index, level, random);
-  cup_ = *cup;
+  entry_ = toDraw->entry;
   round_ = 0;
   wins_ = 0;
   lost_ = false;
   core::logInfo("[port:tournament] startTournament (utils2.c:577): cup {} in slot {}, rivals "
                 "{}, {} and {}",
-                cup_, bracket_->playerSlot, bracket_->opponents[0], bracket_->opponents[1],
+                entry_.cup, bracket_->playerSlot, bracket_->opponents[0], bracket_->opponents[1],
                 bracket_->opponents[2]);
+  if (entry_.added != nullptr) {
+    core::logInfo("[collections] cup {} entered at the counter, as strong as cup {}",
+                  entry_.added->id, entry_.strength);
+  }
   return {};
 }
 
+std::string_view TournamentRun::arenaModel() const {
+  return entry_.added != nullptr ? std::string_view{entry_.added->arena} : std::string_view{};
+}
+
 std::string TournamentRun::cardImage() const {
-  return tables_->arenas().cardImage(cup_);
+  if (entry_.added != nullptr && !entry_.added->banner.empty()) {
+    return entry_.added->banner;
+  }
+  return tables_->arenas().cardImage(entry_.strength);
 }
 
 core::Result<BattleRequest> TournamentRun::matchRequest(GameSession& session,
@@ -169,11 +228,11 @@ core::Result<BattleRequest> TournamentRun::matchRequest(GameSession& session,
   }
   ruleset::Random& random = session.random();
   const game::tournament::Rival made =
-      game::tournament::makeRival(*rules, cup_, rivalSpecies(*row, *moves), random);
+      game::tournament::makeRival(*rules, entry_.strength, rivalSpecies(*row, *moves), random);
   BattleRequest request;
   request.enemies.push_back(rivalCombatant(*row, made, *rules, rival));
   request.scripted = true;
-  request.matchMusic = tables_->arenas().matchMusicOf(map);
+  request.matchMusic = tables_->arenas().matchMusicOf(map, arenaModel());
   request.map = std::move(map);
   request.tamer = tamer;
   request.partner = partner;
@@ -208,6 +267,27 @@ bool TournamentRun::matchOver(GameSession& session, game::battle::Outcome outcom
   return !lost_ && round_ < game::tournament::Rounds;
 }
 
+namespace {
+
+// A base cup won is its story trigger, as in the original; a pack's cup is kept by id.
+core::Result<void> markCupWon(game::story::StoryState& story,
+                              const game::tournament::TournamentRules& rules,
+                              const TournamentTables& tables, CollectionRecord* record,
+                              std::int32_t cup) {
+  const auto& cups = tables.cups();
+  const auto added =
+      std::ranges::find_if(cups, [cup](const game::collections::CupDefinition& each) {
+        return each.index == cup && each.added;
+      });
+  if (added != cups.end() && record != nullptr) {
+    record->markCupWon(added->id);
+    return {};
+  }
+  return story.setTrigger(rules.wonTriggerBase + cup, true);
+}
+
+} // namespace
+
 core::Result<std::int32_t> TournamentRun::finish(GameSession& session) {
   if (tables_->rules() == nullptr || !bracket_) {
     return core::fail("no tournament runs");
@@ -215,29 +295,35 @@ core::Result<std::int32_t> TournamentRun::finish(GameSession& session) {
   const game::tournament::TournamentRules& rules = *tables_->rules();
   const TournamentRecordLimits& limits = tables_->limits();
   game::story::StoryState& story = desc_.story->state();
-  if (auto cleared = story.setTrigger(rules.registeredTrigger, false); !cleared) {
-    return std::unexpected{cleared.error()};
+  const bool added = entry_.added != nullptr;
+  if (!added) {
+    if (auto cleared = story.setTrigger(rules.registeredTrigger, false); !cleared) {
+      return std::unexpected{cleared.error()};
+    }
   }
   TamerRecord record = session.progress().tamer().record;
-  if (wins_ == game::tournament::winsNeeded(rules, cup_)) {
+  if (wins_ == game::tournament::winsNeeded(rules, entry_.strength)) {
     record.tournamentsWon = capped(std::int64_t{record.tournamentsWon} + 1, limits.won);
-    if (auto won = story.setTrigger(rules.wonTriggerBase + cup_, true); !won) {
+    if (auto won = markCupWon(story, rules, *tables_, desc_.record, entry_.cup); !won) {
       return std::unexpected{won.error()};
     }
-    giveExtraPrizes(desc_.inventory, tables_->extraPrizes(cup_), cup_);
+    giveExtraPrizes(desc_.inventory, tables_->extraPrizes(entry_.cup), entry_.cup);
   } else {
     ++record.tournamentsLost;
   }
   record.tournamentWins = capped(std::int64_t{record.tournamentWins} + wins_, limits.wins);
   record.tournamentsLost = capped(record.tournamentsLost, limits.lost);
   session.progress().setTamerRecord(record);
-  if (auto written = story.setVariable(rules.resultVariable, static_cast<std::uint8_t>(wins_));
-      !written) {
-    return std::unexpected{written.error()};
+  if (!added) {
+    if (auto written = story.setVariable(rules.resultVariable, static_cast<std::uint8_t>(wins_));
+        !written) {
+      return std::unexpected{written.error()};
+    }
   }
-  core::logInfo("[port:tournament] startTournament (utils2.c:671): cup {} over with {} wins", cup_,
-                wins_);
+  core::logInfo("[port:tournament] startTournament (utils2.c:671): cup {} over with {} wins",
+                entry_.cup, wins_);
   bracket_.reset();
+  entry_.added = nullptr;
   return wins_;
 }
 

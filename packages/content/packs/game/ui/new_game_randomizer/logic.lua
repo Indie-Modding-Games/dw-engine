@@ -111,14 +111,24 @@ function row_focus(document, row)
   describe(document)
 end
 
+-- The title's picture filling a wide window with the «widescreen pictures» option, as the rules'
+-- (../common/title_picture.lua); the box stays where its sheet puts it.
+local PictureBoxes = {}
+
 function on_show(document)
+  title_picture.apply(document, PictureBoxes)
   focused = "preset-off"
   refresh(document)
   prompts(document)
   document:get("preset-off"):focus()
 end
 
+function on_tick(document, _seconds)
+  title_picture.apply(document, PictureBoxes)
+end
+
 function on_setting(document, name)
+  title_picture.apply(document, PictureBoxes)
   if name == "new_game_randomizer.revision" then
     refresh(document)
   end

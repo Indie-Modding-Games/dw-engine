@@ -163,7 +163,7 @@
 }
 
 #language-heading {
-	font-size: 22dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	font-weight: normal;
 	line-height: 30dp;
 	padding: 0 0 18dp 0;
@@ -318,13 +318,13 @@
 #panel.title-original button {
 	width: 100%;
 	box-sizing: border-box;
-	height: 42dp;
+	height: 46dp;
 	margin: 4dp 0;
 	padding: 0 12dp;
 	border: 1dp #345875;
 	border-radius: 0;
-	font-size: 22dp;
-	line-height: 40dp;
+	font-family: "Pixel Body"; font-size: 30dp;
+	line-height: 44dp;
 	text-align: left;
 	color: #d8f1ff;
 	background-color: #0a2035;
@@ -376,7 +376,7 @@
 	box-sizing: border-box;
 	border: 2dp #72c7ff;
 	background-color: #0b1c2df2;
-	font-size: 25dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	font-weight: bold;
 	line-height: 50dp;
 	text-align: center;
@@ -414,7 +414,7 @@
 	border-radius: 0;
 	background-color: #0b1c2df5;
 	decorator: vertical-gradient(#153653 #0a1929);
-	font-size: 20dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 }
 
 #language-heading {
@@ -422,7 +422,7 @@
 	padding: 0 0 12dp 10dp;
 	border-bottom: 2dp #72c7ff;
 	border-left: 4dp #ffd51e;
-	font-size: 18dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	font-weight: bold;
 	line-height: 28dp;
 	color: #8fdcff;
@@ -537,4 +537,16 @@
 		margin: -280dp 0 0 -420dp;
 		opacity: 0.22;
 	}
+}
+
+/* More than eleven languages (two columns, structure.rcss): the box as wide as the structure makes it, in the middle,
+   over the language view's narrower box. */
+#scrim.language #language-box.columns {
+	width: 920dp;
+	margin-left: -460dp;
+}
+
+#language-box.compact.columns .language-row {
+	width: 49%;
+	margin-right: 1%;
 }

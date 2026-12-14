@@ -47,7 +47,8 @@ if (run.finished()) { ... }                                // TRAINING_COMPLETE:
   chispas las dibuja `FieldEffects` (`packages/field_scene/src/FieldEffects.cpp`).
 - **Inteligencia** (`brain_learning.hpp`): `brainMilestones` dice qué órdenes nuevas abre la ganancia y si toca
   intentar un movimiento (`TRN_tryLearnMove`); `trainingMove` elige el movimiento por los especiales de la especie y
-  sus pesos.
+  sus pesos. `addSpecialMoves` da a las especialidades añadidas de un ruleset sus técnicas como listas propias
+  ([combate](battle.md#especialidades-anadidas)).
 
 ## Paridad con el original
 
@@ -59,6 +60,7 @@ las cajas cuentan desde el centro de la pantalla (160, 120).
 |---|---|---|---|---|
 | Cancelar (Ctrl o Retroceso; en mando, el botón de cancelar del original) **mantenido** acaba la sesión con lo ganado; no abre el menú | `trn_*.c`: `POLLED_INPUT & CANCEL_BUTTON` en cada curso | `GymInput::cancelHeld`; `PlaySession::holdsMenu` | `dwe_gym_tests`: "holding the original's cancel…" | Igual |
 | En la caja de estadísticas solo una pulsación nueva salta la cuenta | `trn_hud.c: TRN_renderPostTrainingStatsBox` | `TrainingHud` (`input.confirm \|\| input.cancel`) | `dwe_gym_tests`: "holding the original's cancel…" | Igual |
+| Recuentos rápidos (opción `fast_tallies`, apagada por defecto): la caja espera 20 fotogramas, cuenta 5 puntos por fotograma y muestra la tecla que la salta | — (el original: 100 fotogramas, 1 punto) | `count.points_per_frame` en `StatCountup::tickFrame`; `RuleChoices::fastTallies`; `gym_stats/logic.lua` (`#skip`) | `dwe_gym_tests`: "points_per_frame counts several points…"; `rule_options_tests.cpp` | Mejora |
 | La caja crece desde el partner (nodo 1 ± 5 px) hasta (-94, -78, 188, 96) en 5 cuadros, un cuarto del camino por cuadro, y se encoge igual al cerrar; sonido 0/0 al abrir y 0/1 al cerrar | `ui.c: createAnimatedUIBox`, `renderUIBoxAnimated`; `trn_hud.c: TRN_createPostTrainingStatsBox` | `GrowingBox`; `GymScreen::tickBoxes` | `dwe_gym_tests`: "the outline moves a quarter…" | Igual |
 | La caja se cierra sola aunque el partner haga otra cosa: si hace caca o evoluciona justo al acabar la sesión, el contorno sigue encogiéndose mientras tanto. Antes el contorno se quedaba quieto en pantalla, como un cuadro vacío, hasta que acababa la escena (con la evolución, el rectángulo gris encima de toda la escena, informe de un probador del 2026-11-08) | `ui.c: renderUIBoxAnimated`, `renderUIBoxAnim` (las cajas son objetos que se animan en su propio dibujo, pase lo que pase con el partner); `partner.c: tickWildPoop`, `partnerTickEvolving` | `PlaySession`: `GymScreen::tick` sin curso mientras una escena del partner retiene el campo: caca, baño, comida, regañar, sueño, evolución o muerte (`closesGymBoxBesideScene`, `gym_box_close.hpp`); `partner_set("poop 1")` provoca la caca, `evolve(...)` justo al acabar la sesión la evolución | ruta `route-gym-poop.yaml`; `scene_sounds_tests.cpp` («gym box: the last box closes beside the partner's scenes…») | Igual |
 | Espera de 100 cuadros con la caja en pie y luego un punto por cuadro (el cuadro 100 ya cuenta) | `trn_hud.c` (`MAIN_D_8013539E = 100`) | `StatCountup::tickFrame` | `dwe_gym_tests`: "it grows five frames, waits 100…" | Igual |

@@ -434,3 +434,35 @@ body {
 #shop-job.joins #shop-job-next, #shop-job.bonus #shop-job-next {
 	color: #6fdc6f;
 }
+
+/* The care menu's badge (ui/hud/structure.rcss) as the menu hint beside it: the same dark chip under it, its caption
+   size, the amber accent of the look for what is urgent. */
+#care-badge {
+	pointer-events: auto;
+	left: 20dp;
+	top: 62dp;
+	bottom: auto;
+	margin: 0;
+	padding: 6dp 14dp 6dp 8dp;
+	border: 1dp #2e3a4a;
+	border-left: 3dp #f2a93b;
+	border-radius: 8dp;
+	background-color: #0d121ab8;
+	color: #f2a93b;
+	font-size: 14dp;
+}
+
+#care-badge:hover {
+	background-color: #1c2633;
+}
+
+/* A care alert's mark in the bubble (the option care_bubbles): the look's bold face in a red that reads on the white
+   balloon. */
+#field-partner-bubble .need-icon .alert-mark {
+	font-family: "Noto Sans";
+	font-weight: bold;
+	font-size: 30dp;
+	color: #d8443a;
+}
+
+[data-fan] #fan-date { font-family: "Noto Sans"; font-weight: bold; font-size: 48dp; color: #f0a73a; font-effect: shadow(2dp 2dp #000000); }

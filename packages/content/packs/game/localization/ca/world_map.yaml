@@ -1,0 +1,12 @@
+# The island map the M key opens (a dwe improvement): its title, where the player is, the places his map leads to,
+# the legend and the close key.
+title: "Mapa de l'illa"
+here: "Ets a:"
+exits: "Des d'aquí pots anar a"
+no_exits: "No hi ha sortida des d'aquí"
+legend_here: "Ets aquí"
+legend_exit: "S'hi arriba des d'aquí"
+legend_unknown: "Encara no visitat"
+close: "Tancar"
+fighting: "en combat"
+go_to: "Anar amb {name}"

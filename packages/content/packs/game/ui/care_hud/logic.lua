@@ -49,9 +49,7 @@ local function draw_carer(document)
   document
     :get("bag-text")
     :set_text(t("poop_care.bag", { count = state.bag, capacity = state.capacity }))
-  document:get("level-name"):set_text(t(state.level_key))
-  document:get("level-score"):set_text(t("poop_care.bar.score", { score = state.score }))
-  document:get("bar-fill"):set_property("width", string.format("%d%%", state.progress))
+  carer_level.draw(document, state)
   box:set_class("hidden", not state.kit or (shown_for <= 0 and state.prompt == ""))
 end
 

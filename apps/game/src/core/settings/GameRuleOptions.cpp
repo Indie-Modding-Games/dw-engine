@@ -13,15 +13,25 @@
 #include "save_indicator.hpp"
 
 namespace dwe::app {
+namespace {
+
+int gymSessionCount(const OptionContext& context) {
+  return std::clamp(context.config.settings.tweaks.gymSessions.value_or(GymSessionsMin),
+                    GymSessionsMin, GymSessionsMax);
+}
+
+} // namespace
 
 GameRuleOptions::GameRuleOptions(const OptionContext& context)
-    : context_{context}, battleSpeed_{context.config.settings, context.config.file} {}
+    : context_{context}, speeds_{.battle = {context.config.settings, context.config.file},
+                                 .game = {context.config.settings, context.config.file}} {}
 
 void GameRuleOptions::publish() {
   ui::Ui& ui = context_.ui;
   const UserSettings& settings = context_.config.settings;
-  ui.setSetting(BattleSpeedSetting, std::string{battleSpeedName(battleSpeed_.speed())});
-  ui.setSetting(GymSessionsSetting, static_cast<double>(gymSessionCount()));
+  ui.setSetting(BattleSpeedSetting, std::string{battleSpeedName(speeds_.battle.speed())});
+  ui.setSetting(GameSpeedSetting, std::string{gameSpeedName(speeds_.game.speed())});
+  ui.setSetting(GymSessionsSetting, static_cast<double>(gymSessionCount(context_)));
   ui.setSetting(DifficultySetting,
                 settings.rules.difficulty.value_or(std::string{DifficultyNormal}));
   ui.setSetting(ShopJobModeSetting,
@@ -37,12 +47,18 @@ void GameRuleOptions::publish() {
 }
 
 void GameRuleOptions::changeBattleSpeed(const ui::UiValue& value) {
-  battleSpeed_.change(value);
-  context_.ui.setSetting(BattleSpeedSetting, std::string{battleSpeedName(battleSpeed_.speed())});
+  speeds_.battle.change(value);
+  context_.ui.setSetting(BattleSpeedSetting, std::string{battleSpeedName(speeds_.battle.speed())});
+}
+
+void GameRuleOptions::changeGameSpeed(const ui::UiValue& value) {
+  speeds_.game.change(value);
+  context_.ui.setSetting(GameSpeedSetting, std::string{gameSpeedName(speeds_.game.speed())});
 }
 
 void GameRuleOptions::showBattleFast() {
-  if (const bool fast = battleSpeed_.speed() != BattleSpeed::Normal && battleSpeed_.fastSwitched();
+  if (const bool fast =
+          speeds_.battle.speed() != BattleSpeed::Normal && speeds_.battle.fastSwitched();
       fast != battleFastShown_) {
     context_.ui.setSetting(BattleFastSetting, fast);
     battleFastShown_ = fast;
@@ -57,19 +73,14 @@ void GameRuleOptions::autosave(const ui::UiValue& value) {
   }
 }
 
-int GameRuleOptions::gymSessionCount() const {
-  return std::clamp(context_.config.settings.tweaks.gymSessions.value_or(GymSessionsMin),
-                    GymSessionsMin, GymSessionsMax);
-}
-
 void GameRuleOptions::gymSessions(const ui::UiValue& value) {
   if (const double* number = std::get_if<double>(&value)) {
     context_.config.settings.tweaks.gymSessions =
         static_cast<int>(std::clamp(std::round(*number), static_cast<double>(GymSessionsMin),
                                     static_cast<double>(GymSessionsMax)));
-    context_.keep([this](PlaySession& play) { play.setGymSessions(gymSessionCount()); });
+    context_.keep([this](PlaySession& play) { play.setGymSessions(gymSessionCount(context_)); });
   }
-  context_.ui.setSetting(GymSessionsSetting, static_cast<double>(gymSessionCount()));
+  context_.ui.setSetting(GymSessionsSetting, static_cast<double>(gymSessionCount(context_)));
 }
 
 void GameRuleOptions::difficulty(const ui::UiValue& value) {

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ruleset: partner_rewind",
+  "description": "rules/<id>/partner_rewind.yaml: the save machine's partner extras (an engine improvement a ruleset turns on; without the section the machine is the base game's): Devolve, back to the form before, and the rite of return, a chosen rebirth with a keepsake (packages/session: PartnerRewind.hpp).",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "devolve": { "description": "The machine offers Devolve: back to the form before, one remembered form a use (the last five).", "type": "boolean" },
+    "devolve_needs_new_game_plus": { "description": "Devolve only in a run started as a New Game+ (default true).", "type": "boolean" },
+    "rite_from_level": { "description": "The rite of return from this level up (4: Champion); without it no rite.", "type": "integer", "minimum": 1, "maximum": 6 },
+    "keepsake": { "description": "The item the reborn partner brings after a rite, when it left happy enough.", "type": "string", "pattern": "^([a-z0-9_]{1,64}:)?[a-z0-9_]+$" },
+    "keepsake_happiness": { "description": "The least happiness for the keepsake.", "type": "integer" },
+    "intro": { "description": "The text keys the machine shows, one box each, the first time it offers an extra in a run (such as save.machine_extras_intro); without it no intro.", "type": "array", "items": { "type": "string", "minLength": 1 } }
+  }
+}

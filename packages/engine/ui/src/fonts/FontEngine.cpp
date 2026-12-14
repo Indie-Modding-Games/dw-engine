@@ -2,11 +2,24 @@
 
 #include <RmlUi/Core/StringUtilities.h>
 
+#include <algorithm>
+#include <cmath>
+#include <iterator>
 #include <string>
 #include <utility>
 
+#include "fonts/BidiRuns.hpp"
+
 namespace dwe::ui {
 namespace {
+
+Rml::TextShapingContext shapingOf(const Rml::TextShapingContext& line, const VisualRun& run) {
+  return {.language = line.language,
+          .text_direction =
+              run.rightToLeft ? Rml::Style::Direction::Rtl : Rml::Style::Direction::Ltr,
+          .font_kerning = line.font_kerning,
+          .letter_spacing = line.letter_spacing};
+}
 
 // RmlUi's capitals leave accented letters small (UiTextFont.hpp: finishUppercase).
 std::string capitalsOf(Rml::StringView given) {
@@ -20,9 +33,9 @@ Rml::StringView viewOf(const std::string& text) {
 } // namespace
 
 FontEngine::FontEngine(Rml::FontEngineInterface& freeType, OriginalLook look,
-                       std::optional<BitmapFont> bitmap)
+                       std::optional<BitmapFont> bitmap, std::optional<BitmapFont> proportional)
     : freeType_{&freeType}, chains_{freeType, coverages_},
-      originalLook_{*this, std::move(look), std::move(bitmap)} {}
+      originalLook_{*this, std::move(look), std::move(bitmap), std::move(proportional)} {}
 
 void FontEngine::Initialize() {
   freeType_->Initialize();
@@ -102,13 +115,25 @@ int FontEngine::GetStringWidth(Rml::FontFaceHandle handle, Rml::StringView given
                                Rml::Character priorCharacter) {
   const std::string capitals = capitalsOf(given);
   const Rml::StringView string = viewOf(capitals);
-  if (const ChainFace* chain = chains_.face(handle)) {
-    return chains_.stringWidth(*chain, string, shaping, priorCharacter);
+  const auto width = [&](Rml::StringView text, const Rml::TextShapingContext& runShaping,
+                         Rml::Character prior) {
+    if (const ChainFace* chain = chains_.face(handle)) {
+      return chains_.stringWidth(*chain, text, runShaping, prior);
+    }
+    if (const BitmapFace* face = originalLook_.bitmaps().face(handle)) {
+      return originalLook_.bitmaps().stringWidth(*face, text, runShaping, prior);
+    }
+    return freeType_->GetStringWidth(handle, text, runShaping, prior);
+  };
+  if (!needsBidi(string, shaping.text_direction)) {
+    return width(string, shaping, priorCharacter);
   }
-  if (const BitmapFace* face = originalLook_.bitmaps().face(handle)) {
-    return originalLook_.bitmaps().stringWidth(*face, string, shaping, priorCharacter);
+  int total = 0;
+  for (const VisualRun& run : visualRuns(string, shaping.text_direction)) {
+    total += width(run.text, shapingOf(shaping, run), priorCharacter);
+    priorCharacter = Rml::Character::Null;
   }
-  return freeType_->GetStringWidth(handle, string, shaping, priorCharacter);
+  return total;
 }
 
 int FontEngine::GenerateString(Rml::RenderManager& renderManager, Rml::FontFaceHandle faceHandle,
@@ -118,16 +143,31 @@ int FontEngine::GenerateString(Rml::RenderManager& renderManager, Rml::FontFaceH
                                Rml::TexturedMeshList& meshList) {
   const std::string capitals = capitalsOf(given);
   const Rml::StringView string = viewOf(capitals);
-  if (const ChainFace* chain = chains_.face(faceHandle)) {
-    return chains_.generateString(renderManager, *chain, effectsHandle, string, position, colour,
-                                  opacity, shaping, meshList);
+  const auto generate = [&](Rml::StringView text, Rml::Vector2f at,
+                            const Rml::TextShapingContext& runShaping,
+                            Rml::TexturedMeshList& meshes) {
+    if (const ChainFace* chain = chains_.face(faceHandle)) {
+      return chains_.generateString(renderManager, *chain, effectsHandle, text, at, colour, opacity,
+                                    runShaping, meshes);
+    }
+    if (const BitmapFace* face = originalLook_.bitmaps().face(faceHandle)) {
+      return originalLook_.bitmaps().generateString(renderManager, *face, effectsHandle, text, at,
+                                                    colour, opacity, runShaping, meshes);
+    }
+    return freeType_->GenerateString(renderManager, faceHandle, effectsHandle, text, at, colour,
+                                     opacity, runShaping, meshes);
+  };
+  if (!needsBidi(string, shaping.text_direction)) {
+    return generate(string, position, shaping, meshList);
   }
-  if (const BitmapFace* face = originalLook_.bitmaps().face(faceHandle)) {
-    return originalLook_.bitmaps().generateString(renderManager, *face, effectsHandle, string,
-                                                  position, colour, opacity, shaping, meshList);
+  float penX = position.x;
+  for (const VisualRun& run : visualRuns(string, shaping.text_direction)) {
+    Rml::TexturedMeshList runMeshes;
+    penX += static_cast<float>(
+        generate(run.text, {penX, position.y}, shapingOf(shaping, run), runMeshes));
+    std::ranges::move(runMeshes, std::back_inserter(meshList));
   }
-  return freeType_->GenerateString(renderManager, faceHandle, effectsHandle, string, position,
-                                   colour, opacity, shaping, meshList);
+  return static_cast<int>(std::lround(penX - position.x));
 }
 
 int FontEngine::GetVersion(Rml::FontFaceHandle handle) {

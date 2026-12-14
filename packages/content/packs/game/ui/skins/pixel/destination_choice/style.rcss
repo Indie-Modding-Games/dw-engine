@@ -76,3 +76,18 @@
 .story-mark {
 	color: #efc63c;
 }
+
+/* The help line keeps the shared panel's size, not the original look's. */
+#subtitle { font-size: 0.8em; line-height: 1.25em; padding-left: 0; opacity: 0.85; }
+
+/* The focus in the skin's gold row line with cream text, so a focused "Stay here" no longer reads as disabled (P-65);
+   the keys start in the text's column (P-66). */
+.place:focus,
+.page-turn:focus,
+#stay:focus {
+	border-color: transparent;
+	decorator: ninepatch(nb-row-outer, nb-row-inner, 1) padding-box;
+	color: #f2f0e1;
+}
+#prompts { margin-left: 0; margin-right: 0; }
+#prompts .prompt:first-child { margin-left: 0; }

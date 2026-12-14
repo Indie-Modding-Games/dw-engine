@@ -17,6 +17,7 @@
 #include "touch/touch_controls_drawer.hpp"
 #include "touch/touch_frame.hpp"
 #include "touch/touch_icon_catalog.hpp"
+#include "touch_hud/TouchHudEdit.hpp"
 
 // The platform's raw event, as Platform.hpp declares it.
 union SDL_Event;
@@ -45,6 +46,8 @@ public:
   void handleRaw(const SDL_Event& raw, std::vector<platform::Event>& events);
   // After the platform's events: what the buttons show and what they asked for.
   void update(const TouchFrame& frame);
+  // The layout editor on these controls.
+  [[nodiscard]] TouchHudEdit& edit() { return edit_; }
   // What covers the whole window: the DS panel's ground, the UI (not over a movie) and the
   // buttons.
   [[nodiscard]] std::span<render::Drawer* const> screenLayers(render::Drawer& ui, bool movie);
@@ -53,11 +56,15 @@ private:
   input::touch::TouchControls controls_;
   std::optional<TouchControlsDrawer> drawer_;
   std::optional<TouchControlsDrawer> dsFrameDrawer_;
-  std::optional<TouchIconCatalog> icons_;
-  std::string iconsSkin_;
+  struct Icons {
+    std::optional<TouchIconCatalog> catalog;
+    std::string skin;
+  } icons_;
   bool announced_ = false;
   std::optional<double> batteryCheckedAt_;
   std::array<render::Drawer*, 3> layers_{};
+
+  TouchHudEdit edit_{controls_};
 };
 
 } // namespace dwe::app::touch

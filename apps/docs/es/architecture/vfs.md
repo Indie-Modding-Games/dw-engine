@@ -204,7 +204,9 @@ encima.
 Un paquete también puede ser un [archivo `.pak`](../formats/pak.md), que se abre con `PakFileSystem`. Cada paquete
 se monta con su propio sistema de ficheros (`PackLocation`: el sistema de ficheros y la raíz del paquete en él), así
 que una pila puede mezclar carpetas y archivos: `mount(sistemaDeFicheros, carpetas)` es el caso de todos en el mismo.
-`listPackFiles` lista los ficheros de un paquete con su ID y comprueba las mismas reglas que el montaje.
+`listPackFiles` lista los ficheros de un paquete con su ID y comprueba las mismas reglas que el montaje. Deja fuera
+`pack.yaml` y la carpeta `species/` de la raíz, cuyas carpetas de especie cargan los paquetes de especies
+([expansiones](../modding/expansions.md#especies-dentro)).
 
 Para saber qué montar, `findPacks(carpeta)` devuelve la propia carpeta si tiene `pack.yaml` (y nada más). Si no,
 devuelve cada subcarpeta inmediata que lo tenga y cada fichero `.pak` inmediato, ordenados por ruta. Así se puede

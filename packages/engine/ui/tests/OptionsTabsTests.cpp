@@ -78,7 +78,7 @@ TEST_CASE("each tab of the options page lists its rows, and only those, fitting 
       Screen screen{"pause_menu", language};
       screen.skin(skin);
       openOnOptions(screen);
-      for (const Tab& tab : Tabs) {
+      for (const Tab& tab : tabsIn(skin)) {
         CAPTURE(tab.id);
         showTab(screen, tab.id);
         CHECK(screen.ui->elementHasClass(Menu, "tab-" + std::string{tab.id}, "selected"));

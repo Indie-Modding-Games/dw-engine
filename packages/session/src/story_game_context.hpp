@@ -6,6 +6,7 @@
 #include <OriginalIndex.hpp>
 #include <SessionStoryMapEdits.hpp>
 #include <StoryGameOrders.hpp>
+#include <StoryItem.hpp>
 
 #include <array>
 #include <cstddef>
@@ -31,6 +32,7 @@ inline constexpr std::string_view SetInventorySize = "set_inventory_size";
 inline constexpr std::string_view AddMoney = "add_money";
 inline constexpr std::string_view ReduceMoney = "reduce_money";
 inline constexpr std::string_view Items = "items";
+inline constexpr std::string_view ItemsWithKeeper = "items_with_keeper";
 inline constexpr std::string_view Money = "money";
 inline constexpr std::string_view SetStat = "set_stat";
 inline constexpr std::string_view AddStat = "add_stat";
@@ -53,6 +55,7 @@ inline constexpr std::string_view SetObjVisibility = "set_obj_visibility";
 inline constexpr std::string_view SetRectImpassable = "set_rect_impassable";
 inline constexpr std::string_view SpawnItem = "spawn_item";
 inline constexpr std::string_view SpawnChest = "spawn_chest";
+inline constexpr std::string_view SpawnDailyItem = "spawn_daily_item";
 inline constexpr std::string_view GiveCard = "give_card";
 inline constexpr std::string_view TakeCard = "take_card";
 inline constexpr std::string_view Cards = "cards";
@@ -85,6 +88,8 @@ core::Result<void> publishDateOrders(script::ApiRegistry& api, StoryGameContext&
 core::Result<void> publishMapOrders(script::ApiRegistry& api, StoryGameContext& context);
 core::Result<void> publishFieldItemOrders(script::ApiRegistry& api, StoryGameContext& context);
 core::Result<void> publishCardOrders(script::ApiRegistry& api, StoryGameContext& context);
+core::Result<void> publishServiceOrders(script::ApiRegistry& api, StoryGameContext& context);
+core::Result<void> publishPackOrders(script::ApiRegistry& api, StoryGameContext& context);
 
 // A stat as the scripts read it.
 std::int64_t scriptStatOf(const GameSession& session, ScriptStat stat);
@@ -102,6 +107,27 @@ script::ApiFunction integerOrder(Run run) {
       operands.at(index) = *operand;
     }
     return run(operands);
+  };
+}
+
+// An order whose first operand is an item (storyItemOperand), then N integers: reads them, then
+// runs `run` with the item and the integers as a std::array.
+template <std::size_t N, typename Run>
+script::ApiFunction itemOrder(Run run) {
+  return [run = std::move(run)](const script::ApiCall& call) -> core::Result<script::ApiValue> {
+    auto item = storyItemOperand(call, 0);
+    if (!item) {
+      return std::unexpected{item.error()};
+    }
+    std::array<std::int64_t, N> operands{};
+    for (std::size_t index = 0; index < N; ++index) {
+      const auto operand = call.integer(index + 1);
+      if (!operand) {
+        return std::unexpected{operand.error()};
+      }
+      operands.at(index) = *operand;
+    }
+    return run(*item, operands);
   };
 }
 

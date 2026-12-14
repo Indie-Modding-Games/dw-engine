@@ -1,0 +1,7 @@
+title: "Pekkontroller"
+help: "Dra en kontroll för att flytta den, ändra sedan storlek eller dela den. Esc eller Klar sparar layouten."
+smaller: "Mindre"
+bigger: "Större"
+split: "Dela / slå ihop"
+reset: "Återställ"
+done: "Klar"

@@ -6,12 +6,14 @@
 #include <YamlReader.hpp>
 
 #include <array>
+#include <charconv>
 #include <cstddef>
 #include <cstdint>
 #include <initializer_list>
 #include <span>
 #include <string>
 #include <string_view>
+#include <system_error>
 
 namespace dwe::game::battle {
 
@@ -109,6 +111,27 @@ public:
       reader_->fail(
           node, messages::formatMessage(messages::NotOrdered, messages::SectionText, low, high));
     }
+  }
+
+  // The entries of a mapping whose keys are whole numbers, key and value; `notKey` is the message
+  // for a key that is not one, and for the node (`what`) when it is not a mapping.
+  AffinityMap numberedValues(const YamlNode& node, std::string_view notKey, std::string_view what) {
+    AffinityMap values;
+    if (!node.isMapping()) {
+      reader_->fail(node, messages::formatMessage(notKey, what));
+      return values;
+    }
+    for (const core::YamlEntry& entry : node.entries()) {
+      std::int32_t key = 0;
+      const char* end = entry.key.data() + entry.key.size();
+      const auto parsed = std::from_chars(entry.key.data(), end, key);
+      if (parsed.ec != std::errc{} || parsed.ptr != end) {
+        reader_->fail(entry.value, messages::formatMessage(notKey, entry.key));
+        break;
+      }
+      values.emplace_back(key, reader_->integer<std::int32_t>(entry.value));
+    }
+    return values;
   }
 
 private:

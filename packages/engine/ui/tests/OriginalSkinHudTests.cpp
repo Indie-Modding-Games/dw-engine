@@ -291,15 +291,16 @@ TEST_CASE("the original skin's enemy HP bar fill is as wide as the HP left") {
     return end;
   };
 
+  // The skin's short frame (layout hp_bar: short) draws the original's 50 pixels in 45.
   publish(50, 128, 255, 400);
-  CHECK(drawnEnd() == doctest::Approx(150.0));
-  // 250 HP of 400: 31 pixels, yellower.
+  CHECK(drawnEnd() == doctest::Approx(135.0));
+  // 250 HP of 400: 31 pixels of 50, yellower.
   publish(31, 196, 255, 250);
-  CHECK(drawnEnd() == doctest::Approx(93.0));
-  CHECK(dp("hb-1-fill", "width") == doctest::Approx(93.0));
-  // 87 of 400: 10 pixels, orange; the green channel's saturation lies past them.
+  CHECK(drawnEnd() == doctest::Approx(83.7));
+  CHECK(dp("hb-1-fill", "width") == doctest::Approx(83.7));
+  // 87 of 400: 10 pixels of 50, orange; the green channel's saturation lies past them.
   publish(10, 255, 192, 87);
-  CHECK(drawnEnd() == doctest::Approx(30.0));
+  CHECK(drawnEnd() == doctest::Approx(27.0));
   // Nothing left: no gradient shows.
   publish(0, 255, 128, 0);
   for (int segment = 0; segment < 3; ++segment) {

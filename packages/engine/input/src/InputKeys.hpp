@@ -9,6 +9,7 @@ namespace dwe::input::keys {
 using platform::KeyCode;
 
 constexpr KeyCode A = 4;
+constexpr KeyCode C = 6;
 constexpr KeyCode D = 7;
 constexpr KeyCode E = 8;
 constexpr KeyCode F = 9;
@@ -35,9 +36,11 @@ constexpr KeyCode Grave = 53;
 constexpr KeyCode F1 = 58;
 constexpr KeyCode F2 = 59;
 constexpr KeyCode F3 = 60;
+constexpr KeyCode F8 = 65;
 constexpr KeyCode F9 = 66;
 constexpr KeyCode F10 = 67;
 constexpr KeyCode F12 = 69;
+constexpr KeyCode PrintScreen = 70;
 constexpr KeyCode Pause = 72;
 constexpr KeyCode Home = 74;
 constexpr KeyCode Delete = 76;
@@ -47,6 +50,7 @@ constexpr KeyCode Down = 81;
 constexpr KeyCode Up = 82;
 constexpr KeyCode LeftCtrl = 224;
 constexpr KeyCode LeftShift = 225;
+constexpr KeyCode LeftAlt = 226;
 constexpr KeyCode RightCtrl = 228;
 constexpr KeyCode RightShift = 229;
 

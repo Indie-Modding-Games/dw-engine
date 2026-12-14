@@ -41,6 +41,11 @@ inline constexpr std::string_view BagAvailableSetting = "battle.bag.available";
 inline constexpr std::string_view BagOpenSetting = "battle.bag.open";
 inline constexpr std::string_view ItemInFlightSetting = "battle.item_in_flight";
 inline constexpr std::string_view MatchSecondsSetting = "battle.match_seconds";
+// The field's weather (the weather_effects option): its kind ("" for none) and the text keys of the
+// specialties it favours and hinders.
+inline constexpr std::string_view WeatherKindSetting = "battle.weather.kind";
+inline constexpr std::string_view WeatherUpList = "battle.weather.up";
+inline constexpr std::string_view WeatherDownList = "battle.weather.down";
 // The Folder battle's HUD (apps/docs/architecture/folder-battle.md).
 inline constexpr std::string_view FolderActiveSetting = "battle.folder.active";
 inline constexpr std::string_view FolderMoveSetting = "battle.folder.move";
@@ -75,6 +80,12 @@ inline constexpr std::string_view FolderCommittedSetting = "battle.folder.commit
 [[nodiscard]] std::string commandIconOf(game::battle::Command command,
                                         const game::battle::Fighter& fighter,
                                         const game::battle::MoveCatalog& moves);
+// The image of a technique's added specialty (BattleRules affinity.added); empty for the other
+// commands and the base specialties' techniques.
+[[nodiscard]] std::string commandIconImageOf(game::battle::Command command,
+                                             const game::battle::Fighter& fighter,
+                                             const game::battle::MoveCatalog& moves,
+                                             const game::battle::AffinityRules& affinity);
 // The Folder battle's words on its HUD (apps/docs/architecture/folder-battle.md): a stance's name
 // ("aggressive"...), an order phase's ("processing"..., empty while idle), the text key of why an
 // order cannot go on and of how one ended other than done (empty when that says nothing).
@@ -146,6 +157,9 @@ struct CommandEntry {
   // "global" or empty for one target; and whether it also hits the partner's own side.
   std::string area;
   bool friendlyFire = false;
+  // A technique of a ruleset's added specialty: that specialty's icon (an image of the packs) for a
+  // page to draw instead of `icon`'s sprite; empty otherwise.
+  std::string iconImage = {};
 
   friend bool operator==(const CommandEntry&, const CommandEntry&) = default;
 };
@@ -221,6 +235,16 @@ struct BattleView {
     friend bool operator==(const Folder&, const Folder&) = default;
   };
   std::optional<Folder> folder;
+  // The field's weather (game::battle::BattleWeather): its kind, empty for none, and the name keys
+  // of the specialties it favours and hinders (battle.specialty.<n>, an added one's own key).
+  struct Weather {
+    std::string kind;
+    std::vector<std::string> upKeys;
+    std::vector<std::string> downKeys;
+
+    friend bool operator==(const Weather&, const Weather&) = default;
+  };
+  Weather weather;
 };
 
 // A line of the end box as the original builds it in BTL_END_BOX_TEXTBUFFER (battle_hud.c:

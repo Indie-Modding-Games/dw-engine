@@ -82,7 +82,8 @@ std::optional<std::size_t> bestOf(const SlotValues& values, std::array<bool, Equ
 class OriginalPartnerAi final : public PartnerAi {
 public:
   MoveDecision chooseMove(const BattleView& view, MoveStyle style,
-                          const std::array<bool, EquippedSlots>& usable) override {
+                          const std::array<bool, EquippedSlots>& offered) override {
+    const std::array<bool, EquippedSlots> usable = aiUsableSlots(view, view.actor, offered);
     switch (style) {
     case MoveStyle::Strongest:
       return {.slot = strongestOrCheapest(view, usable, true)};

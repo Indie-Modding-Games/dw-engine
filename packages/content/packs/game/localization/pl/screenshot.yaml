@@ -1,0 +1,3 @@
+# The card that a screenshot was saved (F8, ui/screenshot_notice).
+saved: "Zapisano zrzut ekranu"
+failed: "Nie zapisano zrzutu ekranu"

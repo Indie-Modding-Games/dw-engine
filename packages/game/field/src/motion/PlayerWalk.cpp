@@ -18,7 +18,9 @@ WalkStep stickStep(const StageCamera& camera, const FieldInput& input, float dea
   const glm::vec3 forward = camera.forward();
   const glm::vec3 right{-forward.z, 0.0F, forward.x};
   const glm::vec3 direction = (right * input.stick.x) + (forward * input.stick.y);
-  return {.direction = glm::normalize(ground(direction)), .run = input.run};
+  return {.direction = glm::normalize(ground(direction)),
+          .run = input.run,
+          .sprint = input.run && input.sprint};
 }
 
 bool PlayerWalk::wants(const FieldInput& input, float deadZone) const {
@@ -70,7 +72,10 @@ void PlayerWalk::step(const Field& field, Transform& transform, const WalkStep& 
   if (wanted == Motion::Idle) {
     return;
   }
-  const float distance = (wanted == Motion::Run ? mover.runSpeed : mover.walkSpeed) * frame;
+  const float speed = wanted == Motion::Run
+                          ? mover.runSpeed * (step.sprint ? SprintSpeedFactor : 1.0F)
+                          : mover.walkSpeed;
+  const float distance = speed * frame;
   if (!step.followPath) {
     transform.yaw = turnToward(transform.yaw,
                                assets::yawOfDirection({step.direction.x, 0.0F, step.direction.y}),

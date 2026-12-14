@@ -15,6 +15,7 @@ namespace dwe::game::partner {
 
 namespace {
 
+using testing::dieNaturally;
 using testing::OriginalRuleset;
 using testing::Raising;
 
@@ -32,15 +33,6 @@ StatBlock trained(Raising& raising) {
   auto result = raising.partner().activities().train(boostedHpCourse(), raising.clock());
   REQUIRE_MESSAGE(result.has_value(), testing::errorOf(result));
   return result->gains;
-}
-
-void dieNaturally(Raising& raising) {
-  raising.edit([](PartnerState& state) {
-    state.life.remainingLifetime = 1;
-    state.mood.happiness = 100;
-  });
-  raising.playHours(1);
-  REQUIRE_FALSE(raising.partner().alive());
 }
 
 } // namespace

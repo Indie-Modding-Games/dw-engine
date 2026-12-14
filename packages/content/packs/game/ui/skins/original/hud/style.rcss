@@ -112,28 +112,58 @@ body {
 	display: none;
 }
 
-/* The time in digits (an engine improvement, on with the option digital_time: the class digital on #field-clock):
-   the game time as HH:MM in the frame of the original's windows (theme.rcss, .original-box: its border lines and
-   corner sprites) filled black so the figures read over any ground, centred under the dial (the dial's centre is
-   78dp from the clock's left), in white in the original-look font at twice its 11-pixel cells (22dp; the bitmap font
-   draws only at whole multiples, and three times is too wide for the box). */
-#field-clock.digital #field-time {
+/* The time in digits (an engine improvement, on with the option digital_time: the class digital on #field-clock): HH:MM
+   with the battle's outlined damage digits (time-digit-<n>: 8 x 9, the row under the 8 x 8 cell so the outline's
+   bottom shows), no box behind them. Each figure advances 7 pixels so neighbours share their outline's column:
+   figures at 0, 7, 20 and 27 pixels, the colon two grey points at x 17, y 2 and 6, each over a 3 x 3 black square.
+   35 pixels wide (105dp), centred under the dial (its centre 78dp from the clock's left), 2 pixels under it. */
+#field-clock.digital #field-time-digits {
 	display: block;
 	position: absolute;
-	left: 30dp;
+	left: 24dp;
 	top: 162dp;
-	width: 96dp;
-	padding: 2dp 0;
-	border: 3dp transparent;
-	border-radius: 0;
-	background-color: #000000;
-	decorator: original-box(3dp) border-box, image(box-tl scale-none left top) border-box, image(box-tr scale-none right top) border-box,
-		image(box-bl scale-none left bottom) border-box, image(box-br scale-none right bottom) border-box;
-	font-family: original-look;
-	font-size: 22dp;
-	line-height: 20dp;
-	text-align: center;
-	color: #ffffff;
+	width: 105dp;
+	height: 27dp;
+}
+
+#field-time-digits .time-digit {
+	position: absolute;
+	top: 0;
+	width: 24dp;
+	height: 27dp;
+}
+
+#field-time-digit-0 { left: 0; }
+#field-time-digit-1 { left: 21dp; }
+#field-time-digit-2 { left: 60dp; }
+#field-time-digit-3 { left: 81dp; }
+
+#field-time-digits .time-digit.d-0 { decorator: image(time-digit-0); }
+#field-time-digits .time-digit.d-1 { decorator: image(time-digit-1); }
+#field-time-digits .time-digit.d-2 { decorator: image(time-digit-2); }
+#field-time-digits .time-digit.d-3 { decorator: image(time-digit-3); }
+#field-time-digits .time-digit.d-4 { decorator: image(time-digit-4); }
+#field-time-digits .time-digit.d-5 { decorator: image(time-digit-5); }
+#field-time-digits .time-digit.d-6 { decorator: image(time-digit-6); }
+#field-time-digits .time-digit.d-7 { decorator: image(time-digit-7); }
+#field-time-digits .time-digit.d-8 { decorator: image(time-digit-8); }
+#field-time-digits .time-digit.d-9 { decorator: image(time-digit-9); }
+
+#field-time-digits .time-colon {
+	position: absolute;
+	left: 48dp;
+	top: 3dp;
+	width: 9dp;
+	height: 21dp;
+}
+
+#field-time-digits .time-dot {
+	display: block;
+	width: 3dp;
+	height: 3dp;
+	margin-bottom: 3dp;
+	border: 3dp #101010;
+	background-color: #f8f8f8;
 }
 
 /* While a menu or a battle stops the field, the original slides the clock out to the left and the bars out to the
@@ -151,13 +181,9 @@ body {
 	left: 69dp;
 }
 
-/* The time in digits leaves at once instead: a text out of the window is not one the player reads. */
-#field-status #field-clock.digital #field-time {
-	visibility: hidden;
-}
-
-#field-status.shown #field-clock.digital #field-time {
-	visibility: visible;
+/* The time in digits slides with the clock (it is inside it); the text of the time is not drawn. */
+#field-clock.digital #field-time {
+	display: none;
 }
 
 /* ------------------------------------------------------------------------------------------------------------------
@@ -168,26 +194,41 @@ body {
    (the class pips, which this skin puts on the bars in skin.yaml) and marks the row "low" below the middle, where the
    icon changes. On a wide screen the bars keep the original's 10 pixels to the right edge. */
 
-.field-meter {
+.field-meter, .field-gauge {
 	display: block;
 	position: absolute;
-	right: 30dp;
-	width: 225dp;
+	right: 27dp;
+	width: 168dp;
 	height: 24dp;
 	margin: 0;
-	decorator: image(field-bar-frame);
+	decorator: image(field-bar-short-left scale-none left top), image(field-bar-short-right scale-none right top);
 	transition: right 0.17s linear-in-out;
 }
 
-#field-meter-0 { bottom: 63dp; }
-#field-meter-1 { bottom: 27dp; }
+/* The care bars (an engine improvement on the original's two): five short copies of the field bar in one column at
+   the bottom right, happiness, discipline, hunger, the toilet and tiredness, rows 12 pixels apart with their last 15
+   pixels over the bottom edge; the three needs come with the option need_meters (#field-status.need-meters), and
+   without it the two bars take the column's last two rows. Each frame is the bar's left end with 30 pixels of its
+   slot and its right end (56 x 8: field-bar-short-left and -right), the slot a dark track filled in the MP bar's two
+   blues by the meter's whole share, the icon (11 x 11) on the frame's left cap. */
+#field-meter-0 { bottom: 81dp; }
+#field-meter-1 { bottom: 45dp; }
+#field-status.need-meters #field-meter-0 { bottom: 189dp; }
+#field-status.need-meters #field-meter-1 { bottom: 153dp; }
+#field-gauge-0 { bottom: 117dp; }
+#field-gauge-1 { bottom: 81dp; }
+#field-gauge-2 { bottom: 45dp; }
 
-#field-status .field-meter {
+#field-gauges {
+	display: block;
+}
+
+#field-status .field-meter, #field-status .field-gauge {
 	right: -465dp;
 }
 
-#field-status.shown .field-meter {
-	right: 30dp;
+#field-status.shown .field-meter, #field-status.shown .field-gauge {
+	right: 27dp;
 }
 
 /* The icon hangs over the frame's left end; the label and the number are not drawn. */
@@ -240,31 +281,65 @@ body {
 	display: none;
 }
 
-#field-status .field-meter .bar {
+#field-status .field-meter .bar, #field-status .field-gauge .bar {
 	position: absolute;
 	left: 54dp;
 	top: 9dp;
-	width: 150dp;
-	height: 6dp;
+	width: 90dp;
+	height: 3dp;
 	margin: 0;
 	border-radius: 0;
+	border-top: 3dp #282828;
+	background-color: #181818;
+}
+
+#field-status .field-meter .fill, #field-status .field-meter .fill.high {
+	display: none;
 	background-color: transparent;
 }
 
-#field-status .field-meter .fill {
+#field-status .field-meter .overall {
+	display: block;
 	position: absolute;
 	left: 0;
-	top: 0;
+	top: -3dp;
 	height: 3dp;
 	border-radius: 0;
-	border-top: 3dp #f0b8d0;
-	background-color: #e05890;
+	border-top: 3dp #cde6f6;
+	background-color: #006abd;
 }
 
-#field-status .field-meter .fill.high {
-	border-top-color: #90c8f0;
-	background-color: #0080d0;
+/* A need's bar is the comfort left: blue, eaten from the right by the dark of the need coming due (its fill). */
+#field-status .field-gauge .bar {
+	border-top-color: #cde6f6;
+	background-color: #006abd;
 }
+
+#field-status .field-gauge .fill, #field-status .field-gauge .fill.high {
+	position: absolute;
+	left: auto;
+	right: 0;
+	top: -3dp;
+	height: 3dp;
+	border-top: 3dp #282828;
+	background-color: #181818;
+}
+
+.field-gauge .label, .field-gauge .value {
+	display: none;
+}
+
+.field-gauge .icon {
+	position: absolute;
+	left: 6dp;
+	top: -6dp;
+	width: 36dp;
+	height: 36dp;
+}
+
+.field-gauge.hunger .icon { decorator: image(status-condition-hungry); }
+.field-gauge.toilet .icon { decorator: image(status-condition-toilet); }
+.field-gauge.tired .icon { decorator: image(status-condition-tired); }
 
 /* HP, MP and the needs panel are not on the original's field: the needs show as the bubble below. */
 #field-needs, #field-pools {
@@ -355,6 +430,86 @@ body {
 #field-partner-bubble-icon-2 { left: 132dp; }
 #field-partner-bubble-icon-3 { left: 186dp; }
 #field-partner-bubble-icon-4 { left: 240dp; }
+
+/* Several needs at once in this look (the hud layout bubbles: rings): each need in a round balloon of its own at 0.8
+   of the original's (the 32 x 32 balloon, 26 pixels across with its tail), their centres 22 pixels apart; one row for
+   two, two rows from three on, the first half (rounded up) on top, the top row 18 pixels over the bottom one and
+   under it. The group hangs from the partner's head by its bottom centre like the original's one; the order is the
+   stack's (most urgent first). */
+.layout-bubbles-rings #field-partner-bubble.shown.stack-2 .balloon-half,
+.layout-bubbles-rings #field-partner-bubble.shown.stack-3 .balloon-half,
+.layout-bubbles-rings #field-partner-bubble.shown.stack-4 .balloon-half,
+.layout-bubbles-rings #field-partner-bubble.shown.stack-5 .balloon-half {
+	display: none;
+}
+
+.layout-bubbles-rings #field-partner-bubble.stack-2 .need-ring,
+.layout-bubbles-rings #field-partner-bubble.stack-2 .need-icon,
+.layout-bubbles-rings #field-partner-bubble.stack-3 .need-ring,
+.layout-bubbles-rings #field-partner-bubble.stack-3 .need-icon,
+.layout-bubbles-rings #field-partner-bubble.stack-4 .need-ring,
+.layout-bubbles-rings #field-partner-bubble.stack-4 .need-icon,
+.layout-bubbles-rings #field-partner-bubble.stack-5 .need-ring,
+.layout-bubbles-rings #field-partner-bubble.stack-5 .need-icon {
+	transform: scale(0.800, 0.800);
+	transform-origin: 50% 100%;
+}
+
+.layout-bubbles-rings #field-partner-bubble .need-ring {
+	position: absolute;
+	width: 96dp;
+	height: 96dp;
+	decorator: image(need-bubble);
+}
+
+.layout-bubbles-rings #field-partner-bubble.stack-2 { width: 144dp; height: 77dp; }
+.layout-bubbles-rings #field-partner-bubble.stack-3 { width: 144dp; height: 131dp; }
+.layout-bubbles-rings #field-partner-bubble.stack-4 { width: 144dp; height: 131dp; }
+.layout-bubbles-rings #field-partner-bubble.stack-5 { width: 210dp; height: 131dp; }
+.layout-bubbles-rings #field-partner-bubble.stack-2 #field-partner-bubble-ring-0 { display: block; left: -9dp; top: -19dp; }
+.layout-bubbles-rings #field-partner-bubble.stack-2 #field-partner-bubble-icon-0 { left: 15dp; top: -19dp; }
+.layout-bubbles-rings #field-partner-bubble.stack-2 #field-partner-bubble-ring-1 { display: block; left: 57dp; top: -19dp; }
+.layout-bubbles-rings #field-partner-bubble.stack-2 #field-partner-bubble-icon-1 { left: 81dp; top: -19dp; }
+.layout-bubbles-rings #field-partner-bubble.stack-3 #field-partner-bubble-ring-0 { display: block; left: -9dp; top: -19dp; }
+.layout-bubbles-rings #field-partner-bubble.stack-3 #field-partner-bubble-icon-0 { left: 15dp; top: -19dp; }
+.layout-bubbles-rings #field-partner-bubble.stack-3 #field-partner-bubble-ring-1 { display: block; left: 57dp; top: -19dp; }
+.layout-bubbles-rings #field-partner-bubble.stack-3 #field-partner-bubble-icon-1 { left: 81dp; top: -19dp; }
+.layout-bubbles-rings #field-partner-bubble.stack-3 #field-partner-bubble-ring-2 { display: block; left: 24dp; top: 35dp; }
+.layout-bubbles-rings #field-partner-bubble.stack-3 #field-partner-bubble-icon-2 { left: 48dp; top: 35dp; }
+.layout-bubbles-rings #field-partner-bubble.stack-4 #field-partner-bubble-ring-0 { display: block; left: -9dp; top: -19dp; }
+.layout-bubbles-rings #field-partner-bubble.stack-4 #field-partner-bubble-icon-0 { left: 15dp; top: -19dp; }
+.layout-bubbles-rings #field-partner-bubble.stack-4 #field-partner-bubble-ring-1 { display: block; left: 57dp; top: -19dp; }
+.layout-bubbles-rings #field-partner-bubble.stack-4 #field-partner-bubble-icon-1 { left: 81dp; top: -19dp; }
+.layout-bubbles-rings #field-partner-bubble.stack-4 #field-partner-bubble-ring-2 { display: block; left: -9dp; top: 35dp; }
+.layout-bubbles-rings #field-partner-bubble.stack-4 #field-partner-bubble-icon-2 { left: 15dp; top: 35dp; }
+.layout-bubbles-rings #field-partner-bubble.stack-4 #field-partner-bubble-ring-3 { display: block; left: 57dp; top: 35dp; }
+.layout-bubbles-rings #field-partner-bubble.stack-4 #field-partner-bubble-icon-3 { left: 81dp; top: 35dp; }
+.layout-bubbles-rings #field-partner-bubble.stack-5 #field-partner-bubble-ring-0 { display: block; left: -9dp; top: -19dp; }
+.layout-bubbles-rings #field-partner-bubble.stack-5 #field-partner-bubble-icon-0 { left: 15dp; top: -19dp; }
+.layout-bubbles-rings #field-partner-bubble.stack-5 #field-partner-bubble-ring-1 { display: block; left: 57dp; top: -19dp; }
+.layout-bubbles-rings #field-partner-bubble.stack-5 #field-partner-bubble-icon-1 { left: 81dp; top: -19dp; }
+.layout-bubbles-rings #field-partner-bubble.stack-5 #field-partner-bubble-ring-2 { display: block; left: 123dp; top: -19dp; }
+.layout-bubbles-rings #field-partner-bubble.stack-5 #field-partner-bubble-icon-2 { left: 147dp; top: -19dp; }
+.layout-bubbles-rings #field-partner-bubble.stack-5 #field-partner-bubble-ring-3 { display: block; left: 24dp; top: 35dp; }
+.layout-bubbles-rings #field-partner-bubble.stack-5 #field-partner-bubble-icon-3 { left: 48dp; top: 35dp; }
+.layout-bubbles-rings #field-partner-bubble.stack-5 #field-partner-bubble-ring-4 { display: block; left: 90dp; top: 35dp; }
+.layout-bubbles-rings #field-partner-bubble.stack-5 #field-partner-bubble-icon-4 { left: 114dp; top: 35dp; }
+
+/* The care alerts in this look (the option care_bubbles, the hud layout bubbles: rings): low HP and low MP show the
+   battle's heart and MP orb, a scold that would count the pause menu's Scold icon, instead of an item's icon or the
+   mark. */
+.layout-bubbles-rings #field-partner-bubble .need-icon.low_hp .alert-icon,
+.layout-bubbles-rings #field-partner-bubble .need-icon.low_hp .alert-mark,
+.layout-bubbles-rings #field-partner-bubble .need-icon.low_mp .alert-icon,
+.layout-bubbles-rings #field-partner-bubble .need-icon.low_mp .alert-mark,
+.layout-bubbles-rings #field-partner-bubble .need-icon.scold .alert-icon,
+.layout-bubbles-rings #field-partner-bubble .need-icon.scold .alert-mark {
+	display: none;
+}
+
+.layout-bubbles-rings #field-partner-bubble .need-icon.low_hp { decorator: image(battle-hp contain center 31.25%); }
+.layout-bubbles-rings #field-partner-bubble .need-icon.low_mp { decorator: image(battle-mp contain center 31.25%); }
+.layout-bubbles-rings #field-partner-bubble .need-icon.scold { decorator: image(menu-scold scale-none center 31.25%); }
 
 /* Each need's first picture, for a frame the rules below do not name. */
 #field-partner-bubble .need-icon.hunger { decorator: image(need-hunger scale-none center 31.25%); }
@@ -746,7 +901,9 @@ body {
 	image-color: #8dff7a;
 }
 
+/* The time shows once, in the box under the dial (#field-clock): no second copy under the map. */
 #minimap-clock {
+	display: none;
 	margin-top: -6dp;
 	padding: 1dp 10dp;
 	border: 3dp transparent;
@@ -915,3 +1072,49 @@ body {
 #shop-job.joins #shop-job-next, #shop-job.bonus #shop-job-next {
 	color: #fff371;
 }
+
+/* The farm bubble (ui/hud/structure.rcss) in the partner's need balloon, with the Meat's icon where a need's picture
+   sits. */
+#field-farm-bubble .balloon {
+	width: 96dp;
+	height: 96dp;
+	border-width: 0;
+	border-radius: 0;
+	background-color: transparent;
+	decorator: image(need-bubble);
+}
+
+#field-farm-bubble .icon {
+	top: 22%;
+	margin-top: 0;
+}
+
+/* The care menu's badge (ui/hud/structure.rcss) as the menu hint below it (#menu-button): the same half-filled box,
+   the original-look font at twice its cells, its text in the warning red of the original's lists. */
+#care-badge {
+	left: 30dp;
+	top: auto;
+	bottom: 69dp;
+	padding: 0 9dp;
+	border: 3dp transparent;
+	border-radius: 0;
+	background-color: #2d384080;
+	font-size: 22dp;
+	line-height: 30dp;
+	color: #e03028;
+}
+
+#care-badge:hover {
+	background-color: #2d3840c0;
+}
+
+/* A care alert's mark in the bubble (the option care_bubbles): the original-look font at its 33dp in the warning red
+   of the original's lists, like the need sprites drawn in the balloon. */
+#field-partner-bubble .need-icon .alert-mark {
+	font-family: original-look;
+	font-weight: normal;
+	font-size: 33dp;
+	color: #e03028;
+}
+
+[data-fan] #fan-date { font-family: original-look; font-weight: normal; font-size: 44dp; color: #fff371; }

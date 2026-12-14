@@ -176,6 +176,33 @@ publishOrders(script::ApiRegistry& api,
   return {};
 }
 
+namespace {
+
+// Points the orders at the session and publishes them once.
+void bind(StoryGameContext& context, bool& done, GameSession& session) {
+  context.session = &session;
+  if (done) {
+    return;
+  }
+  script::ScriptVm* vm = context.desc.story->vm();
+  if (vm == nullptr) {
+    core::logWarning("{}", msg::NoStoryVm);
+    return;
+  }
+  script::ApiRegistry api = vm->api();
+  for (auto* publish :
+       {&publishBagOrders, &publishPartnerOrders, &publishDateOrders, &publishMapOrders,
+        &publishFieldItemOrders, &publishCardOrders, &publishServiceOrders, &publishPackOrders}) {
+    if (auto published = publish(api, context); !published) {
+      core::logError("{}", published.error().message);
+    }
+  }
+  done = true;
+  core::logDebug("[port:story] the story's game orders are published");
+}
+
+} // namespace
+
 StoryGameOrders::StoryGameOrders(StoryGameOrdersDesc desc)
     : context_(std::make_unique<StoryGameContext>()) {
   DWE_ASSERT(desc.story != nullptr);
@@ -211,12 +238,12 @@ core::Result<void> StoryGameOrders::readRules(const ruleset::Ruleset& rules) {
 }
 
 core::Result<void> StoryGameOrders::startNewGame(GameSession& session) {
-  bind(session);
+  bind(*context_, published_, session);
   return {};
 }
 
 void StoryGameOrders::tick(GameSession& session, const ruleset::ClockAdvance& /*advance*/) {
-  bind(session);
+  bind(*context_, published_, session);
 }
 
 std::vector<StoryMapEdit> StoryGameOrders::takeMapEdits() {
@@ -227,25 +254,29 @@ std::vector<std::int32_t> StoryGameOrders::takePartnerDamage() {
   return std::exchange(context_->partnerDamage, {});
 }
 
-void StoryGameOrders::bind(GameSession& session) {
-  context_->session = &session;
-  if (published_) {
-    return;
-  }
-  script::ScriptVm* vm = context_->desc.story->vm();
-  if (vm == nullptr) {
-    core::logWarning("{}", msg::NoStoryVm);
-    return;
-  }
-  script::ApiRegistry api = vm->api();
-  for (auto* publish : {&publishBagOrders, &publishPartnerOrders, &publishDateOrders,
-                        &publishMapOrders, &publishFieldItemOrders, &publishCardOrders}) {
-    if (auto published = publish(api, *context_); !published) {
-      core::logError("{}", published.error().message);
-    }
-  }
-  published_ = true;
-  core::logDebug("[port:story] the story's game orders are published");
+void StoryGameOrders::attachGym(GymAdapter* gym) {
+  context_->desc.gym = gym;
+}
+
+void StoryGameOrders::attachPoop(PoopAdapter* poop) {
+  context_->desc.poop = poop;
+}
+
+void StoryGameOrders::attachPackState(StoryPackState* packState, CityAdapter* city) {
+  context_->desc.packState = packState;
+  context_->desc.city = city;
+}
+
+void StoryGameOrders::attachChallenges(ResidentChallenges* challenges) {
+  context_->desc.challenges = challenges;
+}
+
+void StoryGameOrders::attachItemKeeper(ItemKeeper* keeper) {
+  context_->desc.itemKeeper = keeper;
+}
+
+void StoryGameOrders::attachWeather(const WorldWeather* weather) {
+  context_->desc.weather = weather;
 }
 
 } // namespace dwe::session

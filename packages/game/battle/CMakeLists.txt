@@ -14,6 +14,7 @@ dwe_add_module(battle
         src/core/BattleSimulation.cpp
         src/core/BattleState.cpp
         src/core/BattleTextKeys.cpp
+        src/rules/AffinitySums.cpp
         src/rules/BattleBoostedMoves.cpp
         src/rules/CoopScaling.cpp
         src/rules/BattleEnemyDifficulty.cpp
@@ -23,12 +24,15 @@ dwe_add_module(battle
         src/rules/FighterRulesReader.cpp
         src/rules/ModeRulesReader.cpp
         src/rules/rules_reader.cpp
+        src/rules/ExtraRulesReader.cpp
+        src/rules/ExtraFormulas.cpp
         src/mechanics/actions/fighter_actions.cpp
         src/mechanics/actions/FighterAttacks.cpp
         src/mechanics/animation/bone_matrix.cpp
         src/mechanics/animation/shown_clips.cpp
         src/mechanics/attacks/attack_hits.cpp
         src/mechanics/attacks/HitLanding.cpp
+        src/mechanics/attacks/TraitDamage.cpp
         src/mechanics/attacks/flattened_shots.cpp
         src/mechanics/attacks/BattleFlights.cpp
         src/mechanics/decisions/enemy_decisions.cpp
@@ -73,6 +77,8 @@ dwe_add_module(battle
         src/mechanics/strategies/BattleStrategies.cpp
         src/mechanics/player/PlayerRetreat.cpp
         src/mechanics/player/thrown_item.cpp
+        src/mechanics/wild/WildEvolution.cpp
+        src/mechanics/wild/WildForms.cpp
         src/classic/attack_resolution.cpp
         src/classic/classic_battle.cpp
         src/classic/commanded_decisions.cpp

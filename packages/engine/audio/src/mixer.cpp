@@ -68,6 +68,13 @@ void Mixer::apply(const StopOrder& order) noexcept {
   }
 }
 
+void Mixer::apply(const GainOrder& order) noexcept {
+  VoicePlayer& voice = voices_[order.voice.slot];
+  if (voice.state() == VoicePlayer::State::Playing && voice.voice() == order.voice) {
+    voice.setGain(order.gain);
+  }
+}
+
 void Mixer::apply(const VolumeOrder& order) noexcept {
   volumes_[std::to_underlying(order.control)].target = order.volume;
 }

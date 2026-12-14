@@ -10,7 +10,7 @@ body #window, body #talk, body #points-box {
 
 /* The column labels: the original's pictures of the English words while the language is English (the engine's
    use-menu-art class), the list_labels texts in the original's ink in any other. */
-.label { font-family: original-look; color: #d0d0d0; font-size: 15dp; line-height: 21dp; white-space: nowrap; }
+.label { font-family: "Pixel Small"; color: #d0d0d0; font-size: 26dp; line-height: 27dp; white-space: nowrap; }
 .use-menu-art .label-menu { decorator: image(keeper-menu-label scale-none left top); color: transparent; }
 .use-menu-art .label-count { decorator: image(keeper-count-label scale-none left top); color: transparent; }
 .use-menu-art .label-point { decorator: image(keeper-point-label scale-none left top); color: transparent; }
@@ -21,8 +21,8 @@ body #window, body #talk, body #points-box {
 .rarity-3 { decorator: image(card-rarity-3 scale-none left top); }
 .rarity-4 { decorator: image(card-rarity-4 scale-none left top); }
 
-.row, #talk, #points-box { font-family: original-look; color: #d0d0d0; }
-.row, #talk { font-family: original-look-dialogue; }
+.row, #talk, #points-box { font-family: "Pixel Body"; color: #d0d0d0; }
+.row, #talk { font-family: "Pixel Body"; }
 body .row.stuck { color: #e03028; }
 body #speaker { color: #f8f800; }
 body #speaker.player { color: #d0d0d0; }
@@ -30,7 +30,7 @@ body #speaker.player { color: #d0d0d0; }
 /* The rows keep the original's size: the modern look this skin extends gives its own lists 22dp
    (../../modern/original_lists/style.rcss). */
 .row {
-	font-size: 33dp;
+	font-size: 30dp;
 }
 
 body #window, body #talk, body #points-box { background-color: #0b1c2df2; }
@@ -39,3 +39,32 @@ body .row.stuck { color: #ff7775; }
 body #speaker { color: #ffe64a; }
 body #speaker.player { color: #d5eaf7; }
 body .cursor { border-color: #ffd51e; background-color: #153653b8; }
+
+/* The bulk trades' box, as the item trader's. */
+body #amount {
+	border: 3dp transparent;
+	background-color: #102a40f5;
+	decorator: original-box(3dp) border-box, image(box-tl scale-none left top) border-box, image(box-tr scale-none right top) border-box,
+		image(box-bl scale-none left bottom) border-box, image(box-br scale-none right bottom) border-box;
+	font-family: "Pixel Body";
+	color: #d5eaf7;
+}
+
+body #amount .rule {
+	background-color: #338bb4;
+	border-top-color: #071421;
+	border-bottom-color: #071421;
+}
+
+body #amount-inset {
+	border-color: #071421 #4a9fc5 #4a9fc5 #071421;
+	background-color: #0b1c2d;
+}
+
+/* With no cards there is no yellow box over an empty row: the note sits in the middle of the list instead and the
+   scroll bar goes (D-172). */
+#window.empty #cursor, #window.empty .scrollbar { display: none; }
+#window.empty #empty-note {
+	display: block; position: absolute; left: 0; top: 160dp; width: 100%; text-align: center;
+	font-family: "Pixel Body"; font-size: 30dp; line-height: 34dp; color: #72c7ff;
+}

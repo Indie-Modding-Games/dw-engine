@@ -1,0 +1,128 @@
+# The partner's menu (ui/partner_menu): the status page, the item bag and the care page. The original's own labels
+# (HP, MP, the stats, the item options, the sort orders, the drop's question, bits) come from its text tables.
+tab.status: "Estat"
+tab.items: "Objectes"
+tab.care: "Cures"
+tab.traits: "Trets"
+# The pages' names in the compact menu (skin.yaml layout: partner_menu: pages: compact).
+nav.partner: "Company"
+nav.bag: "Bossa"
+# The partner's species, under its own name (game_menu.c: drawDigimonStatsStrings).
+species: "Espècie"
+age: "Edat"
+# {days} is the partner's age in days; {days:day|days} picks the word by the count (1 day, 2 days).
+age.value: "{days} {days:dia|dies}"
+weight: "Pes"
+# {weight} is the partner's weight.
+weight.value: "{weight} G"
+# {lives} is the lives the partner has left.
+lives: "Vides {lives}"
+happiness: "Felicitat"
+discipline: "Disciplina"
+virus: "Virus"
+# The status page's extras (the status_extras option), which the original hides: the tiredness bar, the count of
+# care mistakes and of battles, the hours it is awake, the hours of life it has left and the evolution counter.
+tiredness: "Cansament"
+care_mistakes: "Errors"
+battles: "Combats"
+awake: "Despert"
+# {wake} and {sleepy} are the times it wakes up and gets sleepy, as 08:00.
+awake.value: "{wake}-{sleepy}"
+# {value} is a number from 0 to 100 (-100 to 100 for happiness) the status page writes as a percentage: happiness,
+# discipline and tiredness.
+percent.value: "{value}%"
+lifetime: "Vida"
+evolution: "Evolució"
+# {hours} is a count of game hours.
+hours.value: "{hours} h"
+# {hours} is the evolution counter and {check} the hours its level checks its evolution from.
+evolution.value: "{hours}/{check} h"
+evolution.left: "Falten {left} h"
+evolution.due: "Ja toca"
+# Its species' favourite food (the favorite_food option), with the item's name; "None" when it has none.
+favorite_food: "Menjar preferit"
+favorite_food.none: "Cap"
+weather.label: "Clima"
+condition.none: "En bona forma"
+condition.sleepy: "Té son"
+condition.tired: "Cansat"
+condition.hungry: "Té gana"
+condition.needs_toilet: "Ha d'anar al lavabo"
+condition.sulking: "Enfurrunyat"
+condition.injured: "Ferit"
+condition.sick: "Malalt"
+bag.empty: "-"
+bag.filter_empty: "No hi ha objectes d'aquest tipus a la bossa."
+# {name} is the item being moved.
+bag.move_prompt: "On poses {name}?"
+# {name} is the item's name in all the bag results.
+bag_result.used: "Has usat {name}."
+bag_result.refused: "El teu company no vol {name}."
+bag_result.not_usable_here: "{name} no es pot usar aquí."
+bag_result.not_in_bag: "Aquí no hi ha res."
+bag_result.useless: "{name} ara no serviria de res."
+bag_result.moved: "Has mogut {name}."
+bag_result.dropped: "Has llençat {name}."
+bag_result.sorted: "La bossa està ordenada."
+bag_result.failed: "Això no es pot fer."
+care.praise: "Felicitar"
+care.scold: "Renyar"
+care.feed_hint: "Per donar menjar al teu company, usa menjar de la bossa."
+care.training_hint: "S'entrena als llocs d'entrenament del camp."
+throw_target_hint: "Tria el company"
+care_result.praised: "Has felicitat el teu company."
+care_result.scolded: "Has renyat el teu company."
+
+# Sections of the DIGIMON profile.
+section.profile: "Perfil"
+section.condition: "Condició"
+section.parameter: "Paràmetres"
+name: "Nom"
+# The small headings of the profile's marks and of the technique details, where the original has pictures.
+profile.special: "Especial"
+profile.type: "Tipus"
+profile.active: "Actiu"
+tech.data: "DADES"
+
+# Equipped moves and finisher.
+tab.tech: "Tèc."
+tech.set: "Atacs"
+tech.final: "Final"
+tech.techs: "Tècniques"
+tech.help_first: "Ajuda"
+tech.help_second: "tèc."
+# The help page of the change view (game_menu.c: renderDigimonMovesView, MENU_STATE 8): the two hints, split where
+# the page draws a technique cell and the key of the confirm action.
+tech.help_select_before: "Triar: tria"
+tech.help_select_after: "per equipar-la"
+tech.help_cancel_before: "Treure:"
+tech.help_cancel_after: "treu l'equipada"
+tech.power: "Poder"
+tech.mp: "MP"
+tech.range: "Abast"
+tech.effect: "Efec."
+tech.range.1: "Curt"
+tech.range.2: "Llarg"
+tech.range.3: "Àrea"
+tech.range.4: "Propi"
+tech.effect.1: "Verí"
+tech.effect.2: "Confusió"
+tech.effect.3: "Atordir"
+tech.effect.4: "Aixafar"
+
+# The technique grid's rows, by specialty (the original draws them as pictures).
+tech.category.0: "Foc"
+tech.category.1: "Lluita"
+tech.category.2: "Aire"
+tech.category.3: "Terra"
+tech.category.4: "Gel"
+tech.category.5: "Metall"
+tech.category.6: "Brutícia"
+
+tech.change: "Canviar tècniques"
+tech.unavailable: "Només tècniques apreses"
+tech.full: "Les tres ranures són plenes"
+tech.need_attack: "Equipa una tècnica que faci mal"
+traits.heading: "Trets"
+traits.empty: "Ara no té cap tret."
+traits.from: "De {species}"

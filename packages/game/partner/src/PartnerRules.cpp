@@ -36,10 +36,15 @@ core::Result<PartnerRules> loadPartnerRules(const ruleset::Ruleset& ruleset,
   if (!strategies) {
     return std::unexpected{strategies.error()};
   }
+  auto traits = ruleset::readTraitRules(ruleset);
+  if (!traits) {
+    return std::unexpected{traits.error()};
+  }
   return PartnerRules{.care = std::move(*careRules),
                       .life = std::move(*lifeRules),
                       .training = std::move(*trainingRules),
-                      .strategies = std::move(*strategies)};
+                      .strategies = std::move(*strategies),
+                      .traits = std::move(*traits)};
 }
 
 ruleset::SectionChecks
@@ -76,6 +81,7 @@ partnerSectionChecks(const std::shared_ptr<const PartnerStrategyRegistries>& reg
                    }
                    return registries->gainFormulas.check(section, GainFormulaPath);
                  });
+  checks.emplace(std::string{ruleset::TraitsSection}, ruleset::checkTraitsSection);
   return checks;
 }
 

@@ -22,6 +22,7 @@ std::size_t fieldSize(ArgumentKind kind) {
   case S16:
   case Trigger:
   case Label:
+  case WideSpecies:
     return 2;
   case S32:
     return 4;
@@ -30,6 +31,7 @@ std::size_t fieldSize(ArgumentKind kind) {
   case Pstat:
   case Entity:
   case Species:
+  case WideRegister:
     return 1;
   }
   return 1;
@@ -90,7 +92,7 @@ constexpr std::array<std::string_view, 6> CompareNames = {"eq", "ne", "ge", "le"
 
 // The test of an IF entry by its code: bits 3-5 pick the kind and, for the extended kind 0x20, the
 // low bits the test.
-std::optional<ConditionTest> conditionTestOf(std::uint8_t code) {
+std::optional<ConditionTest> conditionTestOf(std::uint8_t code, ScriptDialect dialect) {
   constexpr std::array<ConditionTest, 4> Kinds = {ConditionTest::Trigger, ConditionTest::Pstat,
                                                   ConditionTest::GotoIfTrue,
                                                   ConditionTest::GotoIfFalse};
@@ -108,6 +110,16 @@ std::optional<ConditionTest> conditionTestOf(std::uint8_t code) {
   const unsigned low = code & LowMask;
   if (kind == ExtendedKind && low < Extended.size()) {
     return Extended.at(low);
+  }
+  constexpr unsigned WideItemCountLow = 6;
+  constexpr unsigned WideRegisterLow = 7;
+  if (kind == ExtendedKind && dialect == ScriptDialect::Extended) {
+    if (low == WideItemCountLow) {
+      return ConditionTest::WideItemCount;
+    }
+    if (low == WideRegisterLow) {
+      return ConditionTest::WideRegister;
+    }
   }
   return std::nullopt;
 }
@@ -136,9 +148,9 @@ Combine combineOf(std::uint8_t code) {
 }
 
 // Reads one IF entry at its code; its arguments go to the condition, not to the instruction.
-std::optional<DecodeError> decodeEntry(Reader& reader, Instruction& instruction,
-                                       std::uint8_t code) {
-  const auto test = conditionTestOf(code);
+std::optional<DecodeError> decodeEntry(Reader& reader, Instruction& instruction, std::uint8_t code,
+                                       ScriptDialect dialect) {
+  const auto test = conditionTestOf(code, dialect);
   if (!test) {
     return DecodeError{std::format("IF test {:#04x} is not one the interpreter has", code)};
   }
@@ -163,7 +175,8 @@ std::optional<DecodeError> decodeEntry(Reader& reader, Instruction& instruction,
   if (compare != instruction.arguments.end()) {
     return badCompare(code, compare->value & 0x07);
   }
-  Condition condition{.code = code, .test = *test, .combine = combineOf(code), .arguments = {}};
+  Condition condition{
+      .code = code, .test = *test, .combine = combineOf(code), .arguments = {}, .species = {}};
   condition.arguments.assign(first, instruction.arguments.end());
   instruction.arguments.erase(first, instruction.arguments.end());
   instruction.conditions.push_back(std::move(condition));
@@ -171,7 +184,8 @@ std::optional<DecodeError> decodeEntry(Reader& reader, Instruction& instruction,
 }
 
 // Reads the entries of an IF after its pad(), up to the 0x19 entry that ends it.
-std::optional<DecodeError> decodeIf(Reader& reader, Instruction& instruction) {
+std::optional<DecodeError> decodeIf(Reader& reader, Instruction& instruction,
+                                    ScriptDialect dialect) {
   while (true) {
     const auto code = reader.peek();
     if (!code) {
@@ -181,15 +195,17 @@ std::optional<DecodeError> decodeIf(Reader& reader, Instruction& instruction) {
       reader.skip(1);
       return reader.field(Pad, "") ? std::nullopt : pastTheEnd("the IF");
     }
-    if (auto error = decodeEntry(reader, instruction, *code)) {
+    if (auto error = decodeEntry(reader, instruction, *code, dialect)) {
       return error;
     }
   }
 }
 
 std::optional<DecodeError> decodeText(std::span<const std::byte> script, Reader& reader,
-                                      Instruction& instruction) {
-  const auto text = text::decodeScriptText(script.subspan(reader.at()));
+                                      Instruction& instruction, ScriptDialect dialect) {
+  const auto form = dialect == ScriptDialect::Extended ? text::ScriptTextForm::PackedAscii
+                                                       : text::ScriptTextForm::Cells;
+  const auto text = text::decodeScriptText(script.subspan(reader.at()), form);
   if (!text) {
     return DecodeError{std::format("text: {}", text.error().message)};
   }
@@ -215,7 +231,8 @@ std::optional<DecodeError> decodeTargets(Reader& reader, Instruction& instructio
 
 // The options, then a SHOW_TEXTBOX word that scriptShowSelection counts as one more table entry.
 std::optional<DecodeError> decodeSelection(std::span<const std::byte> script, Reader& reader,
-                                           Instruction& instruction, std::string_view name) {
+                                           Instruction& instruction, std::string_view name,
+                                           ScriptDialect dialect) {
   if (auto error = decodeTargets(reader, instruction, name)) {
     return error;
   }
@@ -226,7 +243,7 @@ std::optional<DecodeError> decodeSelection(std::span<const std::byte> script, Re
   if (!reader.field(Pad, "")) {
     return operandsPastTheEnd(name);
   }
-  if (auto error = decodeText(script, reader, instruction)) {
+  if (auto error = decodeText(script, reader, instruction, dialect)) {
     return error;
   }
   ByteReader bytes{script};
@@ -253,16 +270,17 @@ std::optional<DecodeError> decodeData(Reader& reader, Instruction& instruction) 
 
 // The variable part after the fixed operands, for the opcodes that have one.
 std::optional<DecodeError> decodeVariablePart(std::span<const std::byte> script, Reader& reader,
-                                              Instruction& instruction, std::string_view name) {
+                                              Instruction& instruction, std::string_view name,
+                                              ScriptDialect dialect) {
   switch (instruction.opcode) {
   case SetSelection:
-    return decodeSelection(script, reader, instruction, name);
+    return decodeSelection(script, reader, instruction, name, dialect);
   case Switch:
     return decodeTargets(reader, instruction, name);
   case If:
-    return decodeIf(reader, instruction);
+    return decodeIf(reader, instruction, dialect);
   case ShowTextbox:
-    return decodeText(script, reader, instruction);
+    return decodeText(script, reader, instruction, dialect);
   case Data:
     return decodeData(reader, instruction);
   default:
@@ -273,9 +291,9 @@ std::optional<DecodeError> decodeVariablePart(std::span<const std::byte> script,
 } // namespace
 
 std::optional<DecodeError> decodeInstruction(std::span<const std::byte> script,
-                                             Instruction& instruction) {
+                                             Instruction& instruction, ScriptDialect dialect) {
   const OpcodeInfo* info = findOpcode(instruction.opcode);
-  if (info == nullptr) {
+  if (info == nullptr || (info->extended && dialect != ScriptDialect::Extended)) {
     return DecodeError{
         std::format("opcode {:#04x} is not one the interpreter dispatches", instruction.opcode)};
   }
@@ -286,7 +304,7 @@ std::optional<DecodeError> decodeInstruction(std::span<const std::byte> script,
       return operandsPastTheEnd(info->name);
     }
   }
-  if (auto error = decodeVariablePart(script, reader, instruction, info->name)) {
+  if (auto error = decodeVariablePart(script, reader, instruction, info->name, dialect)) {
     return error;
   }
   instruction.size = reader.at() - instruction.offset;

@@ -44,15 +44,62 @@ local function bar_width(columns)
   return string.format("%ddp", math.min(columns * 12 + 2, 240) * 3)
 end
 
+-- A box that gives the bar no width (the opening's questions) marks its choice with a bar as
+-- wide as its widest option when the skin's layout asks for it (choice_bar: wide); the skin pads
+-- it and sets its least width. The options are measured once laid out, over the next ticks.
+local measure_ticks = 30
+local wide_bar = nil
+
+local function measure_wide_bar(document)
+  if wide_bar == nil then
+    return
+  end
+  local widest = 0
+  for _, row in ipairs(wide_bar.rows) do
+    local left = document:get("row-" .. row):rect()
+    for run = 0, max_runs - 1 do
+      local x, _, width = document:get("row-" .. row .. "-run-" .. run):rect()
+      if width > 0 then
+        widest = math.max(widest, x + width - left)
+      end
+    end
+  end
+  local bar = document:get("row-" .. wide_bar.cursor .. "-bar")
+  bar:set_property("width", string.format("%dpx", math.ceil(widest)))
+  wide_bar.ticks = wide_bar.ticks - 1
+  if wide_bar.ticks <= 0 then
+    wide_bar = nil
+  end
+end
+
+local function wide_bar_rows(box)
+  local choice = story.choice()
+  local rows = {}
+  for _, option in ipairs(choice and choice.options or {}) do
+    rows[#rows + 1] = option.row
+  end
+  if #rows == 0 then
+    rows[1] = box.cursor_row
+  end
+  return rows
+end
+
 local function fill_rows(document, box)
   local count = #box.rows
   local cursor_row = box.cursor_row
   local width = bar_width(box.cursor_columns)
+  local wide = width == nil
+    and cursor_row >= 0
+    and cursor_row < count
+    and ui.layout("choice_bar") == "wide"
+  wide_bar = wide and { cursor = cursor_row, rows = wide_bar_rows(box), ticks = measure_ticks }
+    or nil
   for row = 0, max_rows - 1 do
     local element = document:get("row-" .. row)
     element:set_class("hidden", row >= count)
     element:set_class("selected", row == cursor_row)
-    element:set_class("barred", row == cursor_row and width ~= nil)
+    element:set_class("barred", row == cursor_row and (width ~= nil or wide))
+    element:set_class("wide-bar", row == cursor_row and wide)
     if row == cursor_row and width ~= nil then
       document:get("row-" .. row .. "-bar"):set_property("width", width)
     end
@@ -119,6 +166,7 @@ end
 
 function on_tick(document, _seconds)
   fit_text.tick()
+  measure_wide_bar(document)
   -- The naming box stands where this box does (script_menu.c: setupNameSelectorBox): the box
   -- waits unseen under it, as a choice that asked for a name stays open meanwhile.
   document:get("box"):set_class("under-naming", naming.is_open())

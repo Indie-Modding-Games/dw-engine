@@ -52,7 +52,13 @@ care:
 `format`, `id` and `level` are required; the rest takes the sample's values until you tune it. `stats` are the stats
 an evolution into it raises toward, `size` is its body for collisions (match your model), and `care` its hunger,
 energy and toilet habits. Add `moves:` (at most 16 move ids) to choose its techniques, and `requires:` with the ids of
-other species it cannot live without.
+other species it cannot live without. `specialties: [3]` picks its specialties (fire when left out), and `finisher:`
+gives it a finisher of its own, named in its texts ([specialties and finisher](species.md#specialties-and-finisher)).
+
+`care: { free: true }` makes a care-free partner: it never gets hungry (it refuses food, which stays in the bag;
+medicine and evolution items still work), sleepy, tired, sick or injured, never needs the toilet, keeps its discipline
+at 100 and never sulks. Praise and Scold are greyed out for it. It still ages and dies of old age as usual. Left out,
+`free` is false and the care runs as for any other species.
 
 The game's chibi style (on by default) draws a model that is not from the original game with the original's
 proportions, a bigger head and shorter limbs, keeping its size. If your model is already stylised, add `chibi: false`
@@ -195,6 +201,7 @@ file shows the English text.
 ```yaml
 name: "Cragmon"
 description: "A stone champion that guards mountain paths."
+finisher: "Crag Crusher"      # only with a finisher: in species.yaml
 ```
 
 ## 6. Optional: evolution, chart and icon

@@ -1,4 +1,5 @@
 #include <NeedGauges.hpp>
+#include <Traits.hpp>
 
 #include <algorithm>
 #include <cstddef>
@@ -43,8 +44,11 @@ std::int32_t mealIntervalMinutes(const SpeciesCare& species, const HungerRules& 
 }
 
 NeedGauges needGaugesOf(const PartnerState& state, const SpeciesCare& species,
-                        const CareRules& rules) {
-  const std::int32_t interval = species.poopInterval;
+                        const CareRules& rules, std::int32_t toiletIntervalPercent) {
+  if (species.careFree) {
+    return {.hunger = gaugeOf(1, 1, false), .toilet = gaugeOf(1, 1, false)};
+  }
+  const std::int32_t interval = ruleset::withPercent(species.poopInterval, toiletIntervalPercent);
   const std::int32_t longestWait =
       rules.quirks.toiletDoublesPoopInterval ? interval + interval : interval;
   return {

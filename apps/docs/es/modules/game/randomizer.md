@@ -68,6 +68,9 @@ mapa y la ranura; conserva los stats, el tipo, los scripts y el nivel del regist
 la especie nueva (rotadas con la misma clave). El documento del mapa se cambia al cargarse, antes de que el campo lo
 coloque, así que el campo, el combate, el minimapa y el cooperativo ven el mismo enemigo.
 
+La misma lista le dice a las apariciones del clima qué huecos puede cambiar ([weather](weather.md#apariciones));
+corren después del randomizer, también al cargar el mapa.
+
 ### Objetos
 
 Los objetos del suelo usan la clave de mapa, celda y objeto original; los cofres, de mapa, disparador y objeto

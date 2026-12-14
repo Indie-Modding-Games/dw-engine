@@ -38,6 +38,7 @@ constexpr std::string_view MpCostField = "mp_cost";
 constexpr std::string_view ProblemField = "problem";
 constexpr std::string_view AreaField = "area";
 constexpr std::string_view FriendlyFireField = "friendly_fire";
+constexpr std::string_view IconImageField = "icon_image";
 
 double secondsValue(const std::optional<std::int32_t>& seconds) {
   return seconds ? static_cast<double>(*seconds) : NoValue;
@@ -82,6 +83,7 @@ void addCommand(ScreenSettings& settings, std::size_t index, const CommandEntry&
   add(ProblemField, entry.problemKey);
   add(AreaField, entry.area);
   add(FriendlyFireField, entry.friendlyFire);
+  add(IconImageField, entry.iconImage);
 }
 
 void addFighters(ScreenSettings& settings, std::string_view list,
@@ -149,6 +151,14 @@ void addFolder(ScreenSettings& settings, const std::optional<BattleView::Folder>
   settings.push_back({.name = std::string{FolderCommittedSetting}, .value = folder.committed});
 }
 
+void addNames(ScreenSettings& settings, std::string_view list,
+              const std::vector<std::string>& keys) {
+  settings.push_back({.name = listCountName(list), .value = static_cast<double>(keys.size())});
+  for (std::size_t index = 0; index < keys.size(); ++index) {
+    settings.push_back({.name = listEntryName(list, index, "name"), .value = keys[index]});
+  }
+}
+
 } // namespace
 
 ScreenSettings settingsOf(const BattleView& view) {
@@ -169,6 +179,9 @@ ScreenSettings settingsOf(const BattleView& view) {
   settings.push_back({.name = std::string{BagOpenSetting}, .value = view.bagOpen});
   settings.push_back({.name = std::string{ItemInFlightSetting}, .value = view.itemInFlight});
   addFolder(settings, view.folder);
+  settings.push_back({.name = std::string{WeatherKindSetting}, .value = view.weather.kind});
+  addNames(settings, WeatherUpList, view.weather.upKeys);
+  addNames(settings, WeatherDownList, view.weather.downKeys);
   return settings;
 }
 

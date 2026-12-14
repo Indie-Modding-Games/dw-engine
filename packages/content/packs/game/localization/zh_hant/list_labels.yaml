@@ -1,0 +1,13 @@
+# The column labels over the lists of the original's shop and keeper screens (item keeper, discard, card shop, merit
+# shop, bird transport, jukebox). The original look draws the original's pictures of these words in English and
+# these texts in any other language; the modern look writes them.
+menu: "選單"
+count: "數量"
+price: "價格"
+point: "點數"
+place: "地點"
+number: "編號"
+title: "標題"
+# The trade's fixed column titles: what the trader asks for and what you get for it.
+want: "我想要"
+have: "你會得到"

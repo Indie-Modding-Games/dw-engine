@@ -99,10 +99,13 @@ void ClipSounds::playClipSounds(const FieldActor& actor) {
   }
 }
 
-bool ClipSounds::onScreen(const FieldActor& actor) const {
+SpeciesBox ClipSounds::boxOf(const FieldActor& actor) const {
   const std::optional<std::string> species = speciesOfModel(actor.character.model.str());
-  const SpeciesBox size =
-      species && speciesBox_ ? speciesBox_(*species).value_or(SpeciesBox{}) : SpeciesBox{};
+  return species && speciesBox_ ? speciesBox_(*species).value_or(SpeciesBox{}) : SpeciesBox{};
+}
+
+bool ClipSounds::onScreen(const FieldActor& actor) const {
+  const SpeciesBox size = boxOf(actor);
   const glm::vec3 at = core_.world.registry().get<scene::Transform>(actor.entity).position;
   return fieldCamera_.boxOnScreen(at, size.radius, size.height);
 }

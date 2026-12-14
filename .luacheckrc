@@ -20,6 +20,7 @@ files["packages/content/packs/*/ui/**/*.lua"] = {
     "clock", "field", "partner", "bag", "player", "options", "battle", "versus", "story", "dialog",
     "naming", "online", "talk_wait", "carer", "text_field_prompts", "commands", "option_ids",
     "lists", "battle_widgets", "game_menu", "paged_list", "value_line", "online_screen", "tournament_screen", "coop_screen",
+    "carer_level", "weather", "stages",
   },
 }
 
@@ -30,7 +31,7 @@ files["packages/content/examples/ui-addons/**/*.lua"] = {
   ignore = { "131" },
   read_globals = {
     "ui", "t", "document_name", "hooks", "clock", "field", "partner", "bag", "player", "options",
-    "battle", "versus", "story", "dialog", "naming", "commands", "option_ids",
+    "battle", "versus", "story", "dialog", "naming", "commands", "option_ids", "weather",
   },
 }
 
@@ -41,13 +42,25 @@ files["packages/content/packs/*/ui/api/*.lua"] = {
   read_globals = { "event_source" },
   globals = {
     "clock", "field", "partner", "bag", "player", "options", "battle", "versus", "story", "dialog",
-    "naming", "online", "talk_wait", "carer", "commands", "option_ids",
+    "naming", "online", "talk_wait", "carer", "commands", "option_ids", "weather",
   },
 }
 
 -- The HUD's presenter, which its view reads (ui/hud/presenter.lua, ui/hud/view.lua).
 files["packages/content/packs/*/ui/hud/presenter.lua"] = {
   globals = { "hud" },
+}
+
+-- The HUD's view, which draws through the helpers its document loads before it (ui/hud/alerts.lua,
+-- ui/hud/farm.lua, ui/hud/clock.lua).
+files["packages/content/packs/*/ui/hud/view.lua"] = {
+  read_globals = { "hud_alerts", "hud_farm", "hud_clock" },
+}
+
+-- The title screen's slot list, which writes a save's texts through the helper its document loads
+-- before it (ui/save_slots/texts.lua).
+files["packages/content/packs/*/ui/save_slots/logic.lua"] = {
+  read_globals = { "slot_texts" },
 }
 
 -- The DevVago skin's need cards: the only script a skin brings, this one's own hud document links
@@ -90,6 +103,11 @@ files["packages/content/packs/*/ui/common/talk_wait.lua"] = {
   globals = { "talk_wait" },
 }
 
+-- The carer's level, score and bar, loaded into the cleanup HUD and the achievements screen.
+files["packages/content/packs/*/ui/common/carer_level.lua"] = {
+  globals = { "carer_level" },
+}
+
 files["packages/content/packs/*/ui/common/touch_input.lua"] = {
   globals = { "touch_input" },
 }
@@ -130,7 +148,7 @@ files["packages/content/packs/*/ui/pause_menu/**/*.lua"] = {
   globals = {
     "pause_state", "pause_tabs", "pause_options", "pause_chart_layout", "pause_chart_page",
     "pause_chart_detail", "pause_chart_requirements", "pause_player", "pause_city", "pause_clock",
-    "pause_actions",
+    "pause_actions", "pause_vitals", "pause_perks",
   },
 }
 
@@ -139,14 +157,19 @@ files["packages/content/packs/*/ui/battle/**/*.lua"] = {
     "battle_state", "battle_strip", "battle_stance", "battle_cursor", "battle_hp_bars",
     "battle_allies", "battle_damage", "battle_anger", "battle_shout", "battle_folder",
     "battle_zones", "battle_panels", "battle_finisher", "battle_end_rows", "battle_ending",
+    "battle_commands", "battle_weather",
   },
 }
 
 files["packages/content/packs/*/ui/partner_menu/**/*.lua"] = {
   globals = {
     "partner_state", "partner_slots", "partner_status", "partner_meters", "partner_tech",
-    "partner_extras",
+    "partner_extras", "partner_traits", "partner_pages",
   },
+}
+
+files["packages/content/packs/*/ui/collections/*.lua"] = {
+  globals = { "collection_medals", "collection_cups" },
 }
 
 files["packages/content/packs/*/ui/main_menu/*.lua"] = {

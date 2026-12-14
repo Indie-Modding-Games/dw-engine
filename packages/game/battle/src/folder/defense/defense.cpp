@@ -41,7 +41,8 @@ std::int32_t damageOf(BattleContext& context, const AttackInFlight& attack, bool
   const std::int32_t modifiers =
       folder::elementPercent(rules, move.special, attacker.combatant.specials,
                              defender.combatant.specials) +
-      folder::typePercent(rules, attacker.combatant.type, defender.combatant.type);
+      folder::typePercent(rules, attacker.combatant.type, defender.combatant.type) +
+      weatherDamageRise(context, attack);
   const EnemyDifficultyRules& difficulty = context.rules->enemyDifficulty;
   const bool enemyHit = !state.versus() && !state.isPlayerSide(attack.attacker);
   const std::int32_t power = enemyHit && move.finisher
@@ -99,7 +100,7 @@ void coverHit(BattleContext& context, const AttackInFlight& attack, std::int32_t
     context.particles->spawn(context.particleRolls(), HitParticles::Spark::Block, BlockSparkKind,
                              sparkPointOf(context, attack), id, BlockSparkFrames);
   }
-  addPendingDamage(context, fighter, damage);
+  addPendingDamage(context, id, damage);
   if (BattleCounters* counters = context.state->countersOf(id)) {
     ++counters->blocks;
   }
@@ -132,7 +133,7 @@ void handleFolderAttack(BattleContext& context, const AttackInFlight& attack) {
     fighter.struck = false;
     return;
   }
-  if (context.moves->at(attack.move).buff) {
+  if (supports(context.moves->at(attack.move))) {
     applyBuff(context, id, attack.move);
     return;
   }

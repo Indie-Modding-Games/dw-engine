@@ -18,6 +18,16 @@
 			<div class="cursor" id="cursor"></div>
 			<div class="row" id="row-0"><div class="rarity hidden" id="rarity-0"></div><img class="icon hidden" id="icon-0"/><span class="name" id="name-0"></span><span class="value" id="value-0"></span></div><div class="row" id="row-1"><div class="rarity hidden" id="rarity-1"></div><img class="icon hidden" id="icon-1"/><span class="name" id="name-1"></span><span class="value" id="value-1"></span></div><div class="row" id="row-2"><div class="rarity hidden" id="rarity-2"></div><img class="icon hidden" id="icon-2"/><span class="name" id="name-2"></span><span class="value" id="value-2"></span></div><div class="row" id="row-3"><div class="rarity hidden" id="rarity-3"></div><img class="icon hidden" id="icon-3"/><span class="name" id="name-3"></span><span class="value" id="value-3"></span></div><div class="row" id="row-4"><div class="rarity hidden" id="rarity-4"></div><img class="icon hidden" id="icon-4"/><span class="name" id="name-4"></span><span class="value" id="value-4"></span></div><div class="row" id="row-5"><div class="rarity hidden" id="rarity-5"></div><img class="icon hidden" id="icon-5"/><span class="name" id="name-5"></span><span class="value" id="value-5"></span></div>
 			<div class="scrollbar"><div class="thumb" id="thumb"></div></div>
+			<div id="empty-note" text-key="shop.empty"></div>
+		</div>
+		<div id="amount" class="original-box original-look">
+			<div id="amount-title"></div>
+			<div class="rule" id="amount-rule-top"></div>
+			<div id="amount-name"></div>
+			<div id="amount-most"></div>
+			<div id="amount-inset"></div>
+			<div id="amount-value"></div>
+			<div class="rule" id="amount-rule-bottom"></div>
 		</div>
 		<div id="talk" class="original-box original-look original-dialogue">
 			<div class="talk-row speaker" id="speaker"></div>

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ruleset: daily_pickups",
+  "description": "rules/<id>/daily_pickups.yaml: daily ground pickups (an engine improvement a ruleset turns on; without the section nothing changes): each ground spot gives its item once per in-game day, saved (packages/session: DailyPickups.hpp).",
+  "type": "object",
+  "required": ["once_per_day"],
+  "additionalProperties": false,
+  "properties": {
+    "once_per_day": { "description": "The map scripts' ground items: a spot taken stays empty until the next in-game day.", "type": "boolean" },
+    "maps": {
+      "description": "Spots a pack adds, by map id: the item lies on the cell as the map loads, once per day.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["cell", "item"],
+          "additionalProperties": false,
+          "properties": {
+            "cell": { "description": "The cell [column, row].", "type": "array", "items": { "type": "integer" }, "minItems": 2, "maxItems": 2 },
+            "item": { "description": "An item id of data/items.", "type": "string", "pattern": "^([a-z0-9_]{1,64}:)?[a-z0-9_]+$" }
+          }
+        }
+      }
+    }
+  }
+}

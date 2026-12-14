@@ -24,7 +24,10 @@
           "has_npcs": { "type": "boolean" },
           "doors": { "description": "Index into doors, or null.", "type": ["integer", "null"] },
           "toilet": { "description": "Index into toilets, or null.", "type": ["integer", "null"] },
-          "loading_name": { "description": "Index into map_names.", "type": "integer" }
+          "loading_name": { "description": "Index into map_names.", "type": "integer" },
+          "concave": { "description": "Battles here leave out the NPCs with a wall on the straight line from the player or the partner, as on the original's concave screens (battle.yaml: joining.concave_maps).", "type": "boolean" },
+          "mist": { "description": "The field draws the mist here as on the original's mist screens; the map's art needs the mist layer.", "type": "boolean" },
+          "arena": { "description": "The tournament arena (tournament.yaml: arena.arenas, from 0) a cup on this map is fought in.", "type": "integer", "minimum": 0 }
         }
       }
     },

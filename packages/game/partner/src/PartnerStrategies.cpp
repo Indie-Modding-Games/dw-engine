@@ -1,5 +1,6 @@
 #include <PartnerMessages.hpp>
 #include <PartnerStrategies.hpp>
+#include <Traits.hpp>
 
 #include <algorithm>
 #include <cstddef>
@@ -39,12 +40,12 @@ public:
 class OriginalSicknessRoll final : public SicknessRoll {
 public:
   [[nodiscard]] bool fallsSick(const PartnerState& state, const CareRules& rules,
-                               ruleset::Random& random) const override {
+                               std::int32_t changePercent, ruleset::Random& random) const override {
     const SicknessRules& sickness = rules.sickness;
     std::int32_t chance =
         ((state.health.sicknessTries - sickness.triesOffset) * sickness.triesPercent) +
         (state.mood.tiredness - sickness.tirednessOffset);
-    return random.below(PercentRoll) < std::max(chance, 0);
+    return random.below(PercentRoll) < std::max(ruleset::withPercent(chance, changePercent), 0);
   }
 };
 

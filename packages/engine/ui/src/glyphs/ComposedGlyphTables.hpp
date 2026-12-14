@@ -24,11 +24,13 @@ constexpr Mark DiaeresisMark{.drawing = Diaeresis};
 constexpr Mark TildeMark{.drawing = Tilde};
 constexpr Mark CedillaMark{.drawing = Cedilla, .place = MarkPlace::Below};
 
-// A letter and the base letter and mark it is composed of.
+// A letter and the base letter and mark it is composed of, and a second mark over the first one's
+// result (Vietnamese ặ, ớ).
 struct Accented {
   char32_t character;
   char32_t base;
   const Mark* mark;
+  const Mark* second = nullptr;
 };
 
 constexpr std::array AccentedLetters{

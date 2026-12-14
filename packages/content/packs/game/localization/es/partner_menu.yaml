@@ -3,6 +3,7 @@
 tab.status: "Estado"
 tab.items: "Objetos"
 tab.care: "Cuidados"
+tab.traits: "Rasgos"
 # The names of the compact menu pages (skin.yaml layout: partner_menu: pages: compact).
 nav.partner: "Compañero"
 nav.bag: "Bolsa"
@@ -42,6 +43,7 @@ evolution.due: "Ya toca"
 # The favorite food of its species (the favorite_food option), with the item's name; «Ninguna» if it has none.
 favorite_food: "Comida favorita"
 favorite_food.none: "Ninguna"
+weather.label: "Clima"
 condition.none: "En buena forma"
 condition.sleepy: "Con sueño"
 condition.tired: "Cansado"
@@ -51,6 +53,7 @@ condition.sulking: "Enfurruñado"
 condition.injured: "Herido"
 condition.sick: "Enfermo"
 bag.empty: "-"
+bag.filter_empty: "No hay objetos de este tipo en la bolsa."
 # {name} is the item being moved.
 bag.move_prompt: "¿Dónde pones {name}?"
 # {name} is the item's name in all the bag results.
@@ -121,3 +124,7 @@ tech.change: "Cambiar técnicas"
 tech.unavailable: "Solo técnicas aprendidas"
 tech.full: "Las tres ranuras están llenas"
 tech.need_attack: "Equipa una técnica que cause daño"
+traits.heading: "Rasgos"
+traits.empty: "Ahora no tiene rasgos."
+# {species} is the name of the form the trait comes from.
+traits.from: "De {species}"

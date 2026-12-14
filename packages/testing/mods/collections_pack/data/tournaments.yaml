@@ -1,0 +1,29 @@
+tournaments:
+- id: "collections_pack:fire_cup"
+  name: "Ember Cup"
+  grade: "C"
+  entry:
+    stages: [rookie, champion]
+    specialties: [fire]
+  days: every
+  banner: "texture/collections_pack/banner"
+  arena: "model/stddat/e_togi"
+  rivals: ["grey", "tyra", "beta", "mera"]
+- id: "collections_pack:mega_cup"
+  name: "Mega Cup"
+  grade: "A"
+  entry:
+    stages: [mega]
+  days: every
+- id: "collections_pack:rink_cup"
+  name: "Rink Cup"
+  grade: "B"
+  game: curling
+  curling: { mode: free_for_all, teams: 4 }
+  days: every
+- id: "collections_pack:duel_rink_cup"
+  name: "Duel Rink Cup"
+  grade: "D"
+  game: curling
+  curling: { mode: singles, teams: 2 }
+  days: every

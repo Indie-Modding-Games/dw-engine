@@ -8,8 +8,10 @@
 #include <GameSession.hpp>
 #include <RandomizerMapEnemies.hpp>
 #include <Ruleset.hpp>
+#include <SessionProgress.hpp>
 #include <SpeciesBox.hpp>
 #include <SpeciesExtra.hpp>
+#include <WorldWeather.hpp>
 
 #include <algorithm>
 #include <iterator>
@@ -83,8 +85,8 @@ float RulesetSpecies::scale(std::string_view species) const {
   return patch != nullptr ? patch->fieldScale.value_or(1.0F) : 1.0F;
 }
 
-void RulesetSpecies::attachTo(FieldFeature& scene,
-                              const session::EvolutionAdapter* evolution) const {
+void RulesetSpecies::attachTo(FieldFeature& scene, const session::EvolutionAdapter* evolution,
+                              const session::WorldWeather* weather) const {
   scene.parts().actors.speciesModels.attachSpeciesRadius([this](std::string_view species) {
     const auto* row = table_ ? table_->find(species) : nullptr;
     return row != nullptr ? static_cast<float>(row->radius) : 0.0F;
@@ -93,13 +95,20 @@ void RulesetSpecies::attachTo(FieldFeature& scene,
     return evolution != nullptr ? evolution->parts().catalog.drawnSpecies(species)
                                 : std::string{species};
   });
+  scene.parts().actors.speciesModelsState.tamerLook = [this] {
+    return session_.progress().tamer().look;
+  };
   attachShapes(scene);
   if (table_) {
     scene.parts().actors.speciesModels.attachMapNpcs(
-        [this, pools = game::randomizer::stagePools(*table_, session_.rules().roster())](
+        [this, weather, pools = game::randomizer::stagePools(*table_, session_.rules().roster())](
             std::string_view map, std::span<assets::MapNpc> npcs) {
-          game::randomizer::randomizeMapEnemies(session_.rules().randomizer(), map, npcs, *table_,
-                                                pools);
+          const game::randomizer::Randomizer& randomizer = session_.rules().randomizer();
+          game::randomizer::randomizeMapEnemies(randomizer, map, npcs, *table_, pools);
+          const auto wild = randomizer.rules().enemies.find(map);
+          if (weather != nullptr && wild != randomizer.rules().enemies.end()) {
+            weather->swapWildEnemies(session_, map, npcs, wild->second, *table_);
+          }
         });
   }
   scene.parts().actors.clipSounds.attachSound(

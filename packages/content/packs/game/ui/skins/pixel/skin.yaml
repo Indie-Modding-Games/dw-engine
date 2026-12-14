@@ -23,6 +23,15 @@ screens:
     styles: [bird_transport/style, talk_wait/style]
   card_shop:
     styles: [card_shop/style, talk_wait/style]
+  care_achievements:
+    styles: [collections/style, care_achievements/style]
+  care_hud:
+    styles: [care_hud/style]
+  care_menu:
+    styles: [care_menu/style]
+  # The medals and cups a pack adds: the player pages' window and tabs over the original's sheet.
+  collections:
+    styles: [collections/style]
   curling_hud:
     styles: [story_textbox/style, curling_hud/style]
   destination_choice:
@@ -31,10 +40,15 @@ screens:
     styles: [panel/style]
   dialog:
     styles: [panel/style, dialog/style]
+  # The DS panel's settings page: the DS panel's sheets.
+  ds_settings:
+    styles: [panel/style, pause_menu/style]
   discard_menu:
     styles: [discard_menu/style]
   egg_box:
     styles: [panel/style, egg_box/style]
+  evolution_notice:
+    styles: [evolution_notice/style]
   field_item_notice:
     styles: [story_textbox/style]
   field_numbers:
@@ -99,7 +113,7 @@ screens:
     styles: [panel/style, pause_menu/style]
   # The DS panel's home takes this skin's menu icons.
   digibuddy:
-    styles: [panel/style, pause_menu/style]
+    styles: [panel/style, pause_menu/style, digibuddy/style]
   save_indicator:
     styles: [save_indicator/style]
   save_machine:
@@ -118,6 +132,8 @@ screens:
     styles: [title/style, panel/style, skin_picker/style]
   sleep_menu:
     styles: [panel/style, sleep_menu/style]
+  software_notice:
+    styles: [software_notice/style]
   story_textbox:
     styles: [story_textbox/style]
   tournament_bracket:
@@ -128,6 +144,16 @@ screens:
     styles: [tournament_schedule/style]
   trade_menu:
     styles: [trade_menu/style, talk_wait/style]
+  ui_notice:
+    styles: [ui_notice/style]
+  screenshot_notice:
+    styles: [screenshot_notice/style]
+  touch_layout_editor:
+    styles: [touch_layout_editor/style]
+  tamer_look:
+    styles: [panel/style, skin_picker/style, tamer_look/style]
+  stream_notice:
+    styles: [stream_notice/style]
   versus:
     styles: [panel/style, versus/style]
   world_map:
@@ -136,9 +162,18 @@ screens:
 # own 4:3 picture: no widescreen title picture; and the save machine keeps its heading over the save question.
 layout:
   main_menu: {picture: modern}
-  save_slots: {picture: modern}
+  save_slots: {picture: modern, list: rows}
   new_game_rules: {picture: modern}
   save_machine: {heading: always}
+  # Several needs at once share one pill; the vitals keep their window under the menu; the
+  # partner's care numbers keep their percent signs the enemies' bars their 55 pixels
+  # and the end boxes their skip prompt over the corner; the opening's choices keep the outline round the words; the
+  # slot list keeps a row per slot. Its own fonts leave out the original's font choice.
+  hud: {bubbles: capsule}
+  pause_menu: {vitals: box, font: own}
+  partner_menu: {values: plain}
+  battle: {hp_bar: long, end_skip: corner}
+  story_textbox: {choice_bar: text}
 sprite_sheets:
   # Frames, cursor, key caps, tabs, bar fills and hearts of the design system, 2 pixels per dp (made from the
   # concept's theme.css values; see the skin's page in apps/docs/architecture/ui.md).
@@ -199,28 +234,11 @@ sprite_sheets:
       nb-strip-hp: [0, 0, 400, 20]
       nb-strip-mp: [0, 20, 400, 20]
       nb-strip-rd: [0, 40, 400, 20]
-  # The gym reels' seven symbols (258-261: flat shapes in the concept's colours), 42 dp each at 2 pixels per dp.
-  - name: nb-reel-symbols
-    image: ui/skins/pixel/assets/reel_symbols
-    dp_per_pixel: 0.5
-    sprites:
-      nb-reel-1: [0, 0, 84, 84]
-      nb-reel-2: [84, 0, 84, 84]
-      nb-reel-3: [168, 0, 84, 84]
-      nb-reel-4: [252, 0, 84, 84]
-      nb-reel-5: [336, 0, 84, 84]
-      nb-reel-6: [420, 0, 84, 84]
-      nb-reel-7: [504, 0, 84, 84]
   - name: nb-bracket
     image: ui/skins/pixel/assets/bracket_board
     dp_per_pixel: 3
     sprites:
       nb-bracket-board: [0, 0, 256, 135]
-  - name: nb-cup-card
-    image: ui/skins/pixel/assets/bracket_card
-    dp_per_pixel: 3
-    sprites:
-      nb-cup-card: [0, 0, 255, 128]
   - name: nb-clock-sides
     image: ui/skins/pixel/assets/clock_sides
     dp_per_pixel: 3

@@ -20,6 +20,9 @@ constexpr bool carriesText(std::uint8_t opcode) {
   return opcode == SetSelectionOpcode || opcode == ShowTextboxOpcode;
 }
 
+// The operand that names an item, in the ops and in the IF's item counts.
+inline constexpr std::string_view ItemOperand = "item";
+
 // script_value.c: scriptCompareValue, by the low bits of a variable test or a "compare" operand.
 inline constexpr std::array<std::string_view, 6> CompareNames = {"eq", "ne", "ge",
                                                                  "le", "gt", "lt"};
@@ -44,11 +47,11 @@ struct TestInfo {
   std::uint8_t low = 0;  // the low bits of an extended test
 };
 
-inline constexpr std::array<ConditionTest, 10> Tests = {
-    ConditionTest::Trigger,     ConditionTest::Pstat,     ConditionTest::GotoIfTrue,
-    ConditionTest::GotoIfFalse, ConditionTest::Stat,      ConditionTest::Card,
-    ConditionTest::Move,        ConditionTest::Condition, ConditionTest::ItemCount,
-    ConditionTest::Money};
+inline constexpr std::array<ConditionTest, 12> Tests = {
+    ConditionTest::Trigger,     ConditionTest::Pstat,        ConditionTest::GotoIfTrue,
+    ConditionTest::GotoIfFalse, ConditionTest::Stat,         ConditionTest::Card,
+    ConditionTest::Move,        ConditionTest::Condition,    ConditionTest::ItemCount,
+    ConditionTest::Money,       ConditionTest::WideRegister, ConditionTest::WideItemCount};
 
 constexpr TestInfo testInfo(ConditionTest test) {
   switch (test) {
@@ -72,6 +75,14 @@ constexpr TestInfo testInfo(ConditionTest test) {
     return {.name = "item_count", .kind = 0x20, .low = 4};
   case ConditionTest::Money:
     return {.name = "money", .kind = 0x20, .low = 5};
+  case ConditionTest::WideRegister:
+    return {.name = "wide_register", .kind = 0x20, .low = 7};
+  case ConditionTest::WideItemCount:
+    return {.name = "wide_item_count", .kind = 0x20, .low = 6};
+  case ConditionTest::Recruited:
+    return {.name = "recruited"};
+  case ConditionTest::PartnerSpecies:
+    return {.name = "partner_species"};
   }
   return {};
 }

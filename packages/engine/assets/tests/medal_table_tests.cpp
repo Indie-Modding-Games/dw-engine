@@ -2,8 +2,10 @@
 
 #include <doctest/doctest.h>
 
+#include <format>
 #include <string>
 #include <string_view>
+#include <utility>
 
 namespace {
 
@@ -50,4 +52,60 @@ TEST_CASE("the medal table refuses a medal listed twice or with four lines") {
 - {id: "a", index: 1, name: "A", description: ["1", "2", "3", "4"]}
 )")
                   .has_value());
+}
+
+namespace {
+
+dwe::assets::MedalTable parsed(std::string_view yaml) {
+  auto table = dwe::assets::parseMedalTable(yaml);
+  REQUIRE_MESSAGE(table.has_value(), (table ? std::string{} : table.error().message));
+  return std::move(*table);
+}
+
+} // namespace
+
+TEST_CASE("a secret medal keeps its hint; every medal is shown by default") {
+  const dwe::assets::MedalTable table = parsed(R"(medals:
+- {id: "a", index: 1, name: "A", description: [], hidden: true, hint: "Fish in the rain"}
+- {id: "b", index: 2, name: "B", description: []}
+)");
+  CHECK(table.find(1)->hidden);
+  CHECK(table.find(1)->hint == "Fish in the rain");
+  CHECK_FALSE(table.find(2)->hidden);
+  CHECK(table.find(2)->hint.empty());
+  CHECK_FALSE(dwe::assets::parseMedalTable(R"(medals:
+- {id: "a", index: 1, name: "A", description: [], hidden: maybe}
+)")
+                  .has_value());
+}
+
+TEST_CASE("a medal's tiers climb, at most four, each with an optional tint") {
+  const dwe::assets::MedalTable table = parsed(R"(medals:
+- id: "a"
+  index: 1
+  name: "A"
+  description: []
+  tiers:
+  - {id: bronze, at: 10, tint: "#c08040"}
+  - {id: silver, at: 50}
+- {id: "b", index: 2, name: "B", description: []}
+)");
+  const auto& tiers = table.find(1)->tiers;
+  REQUIRE(tiers.size() == 2);
+  CHECK(tiers[0].id == "bronze");
+  CHECK(tiers[0].at == 10);
+  CHECK(tiers[0].tint == "#c08040");
+  CHECK(tiers[1].tint.empty());
+  CHECK(table.find(2)->tiers.empty());
+  const auto broken = [](std::string_view tiers) {
+    return !dwe::assets::parseMedalTable(
+                std::format("medals:\n- {{id: a, index: 1, name: A, description: [], tiers: {}}}\n",
+                            tiers))
+                .has_value();
+  };
+  CHECK(broken("[{id: x, at: 5}, {id: y, at: 5}]"));
+  CHECK(broken("[{id: x, at: 0}]"));
+  CHECK(broken("[]"));
+  CHECK(broken("[{id: a, at: 1}, {id: b, at: 2}, {id: c, at: 3}, {id: d, at: 4}, {id: e, at: 5}]"));
+  CHECK(broken("[{id: x, at: 5, colour: red}]"));
 }

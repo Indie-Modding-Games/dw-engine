@@ -96,3 +96,35 @@ button.dimmed:focus {
 #battle-answers button {
 	width: 100dp;
 }
+
+/* Nine languages keep the pixel look's wide box and spaced capitals, not the original look's compact one. */
+#language-box.compact { width: 780dp; margin-left: -390dp; padding: 18dp 24dp 21dp 40dp; }
+#language-box.compact .language-row { margin: 0 18dp 0 -8dp; padding: 3dp 12dp; font-size: 1em; }
+#language-box.compact .flag { width: 54dp; height: 36dp; margin-right: 30dp; }
+
+/* The box 48dp higher, so the title logo is either whole below it or hidden (P-14). */
+#language-box { margin-top: -48dp; }
+
+/* More than eleven languages (two columns, structure.rcss): the box, rows and flags of this look rather than the
+   original's bitmap-font columns this skin extends, the capitals closer, so that the longest names stay inside half the
+   box. */
+#language-box.compact.columns {
+	width: 920dp;
+	margin-left: -460dp;
+	padding-left: 32dp;
+	padding-right: 24dp;
+}
+
+#language-box.compact.columns .language-row {
+	width: 48%;
+	margin: 0;
+	padding: 3dp 12dp;
+	font-size: 0.85em;
+	letter-spacing: 0;
+}
+
+#language-box.compact.columns .flag {
+	width: 48dp;
+	height: 32dp;
+	margin-right: 10dp;
+}

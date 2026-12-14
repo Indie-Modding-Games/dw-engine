@@ -67,6 +67,13 @@ float right(std::span<const float> samples, std::size_t frame) {
   return samples[(frame * OutputChannels) + 1];
 }
 
+// Each left sample falls at most a ramp step below the one before: `from` to silence in a ramp.
+void checkNoJump(std::span<const float> samples, float from) {
+  for (std::size_t frame = 1; frame < samples.size() / OutputChannels; ++frame) {
+    CHECK(left(samples, frame - 1) - left(samples, frame) <= doctest::Approx(from / RampFrames));
+  }
+}
+
 } // namespace
 
 TEST_CASE("a mono voice in the centre sounds at -3 dB on each side") {
@@ -133,9 +140,7 @@ TEST_CASE("a volume change ramps without a jump") {
   rig->play({.slot = 0, .generation = 1}, *clip);
   rig->send(VolumeOrder{.control = VolumeControl::Master, .volume = 0.0F});
   const auto out = rig->render(RampFrames + 10);
-  for (std::size_t frame = 1; frame < RampFrames + 10; ++frame) {
-    CHECK(left(out, frame - 1) - left(out, frame) <= doctest::Approx(1.0F / RampFrames));
-  }
+  checkNoJump(out, 1.0F);
   CHECK(left(out, RampFrames) == 0.0F);
 }
 
@@ -287,4 +292,19 @@ TEST_CASE("a looping voice whose envelope fades out ends by itself") {
   CHECK(left(out, 1) > 0.0F);
   rig->render(480);
   CHECK(rig->ended() == std::vector<VoiceId>{{.slot = 0, .generation = 1}});
+}
+
+TEST_CASE("a playing voice's gain ramps to a new one without starting again") {
+  auto rig = makeRig();
+  const auto clip = steadyClip(16384, 4, ClipLoop{.start = 0, .length = 4});
+  const VoiceId voice{.slot = 0, .generation = 1};
+  rig->play(voice, *clip);
+  rig->render(8);
+  rig->send(GainOrder{.voice = {.slot = 0, .generation = 9}, .gain = 0.0F});
+  CHECK(left(rig->render(4), 2) == doctest::Approx(Half * centreGain));
+  rig->send(GainOrder{.voice = voice, .gain = 0.25F});
+  const auto out = rig->render(RampFrames + 10);
+  checkNoJump(out, Half);
+  CHECK(left(out, RampFrames + 5) == doctest::Approx(Half * centreGain * 0.25F));
+  CHECK(rig->ended().empty());
 }

@@ -1,0 +1,44 @@
+# The developer menu (hidden, Ctrl+Shift+F9; apps/game/src/dev_menu_screen.hpp): runs console commands to
+# test the game.
+title: "Menu sviluppatore"
+items: "Oggetti"
+money: "Denaro"
+clock: "Velocità orologio"
+stats: "Statistiche"
+care: "Cure"
+evolve: "Digievolvi"
+# The partner learns every technique its species can learn (no finisher).
+techniques: "Tecniche"
+techniques_done: "Ha appreso ogni tecnica possibile"
+warp: "Vai a una mappa"
+save: "Salva ora"
+close: "Chiudi"
+# How many of an item each entry of the list gives, {amount}.
+amount: "Quantità: {amount}"
+# Sets the money to {bits}.
+money_set: "Denaro a {bits}"
+# The game clock at {speed} times its speed.
+clock_speed: "Orologio x{speed}"
+# Offense, defense, speed and brains to {value}; HP and MP to {life}.
+stats_set: "Statistiche a {value} (HP e MP {life})"
+happiness_full: "Felicità al massimo"
+discipline_full: "Disciplina al massimo"
+rested: "Niente stanchezza"
+no_mistakes: "Nessun errore di cura"
+sleep: "Dormi"
+toilet: "Vai in bagno"
+# What the menu did last, {what}.
+done: "Fatto: {what}"
+# The developer switches, the first entry: each line names one and says {value}, on or off.
+settings: "Impostazioni sviluppatore"
+dev_tools: "Strumenti sviluppatore: {value}"
+# Free exploration, a developer switch (apps/docs/architecture/script-warps.md).
+exploration: "Scorciatoie esplorazione (dev): {value}"
+on: "Sì"
+off: "No"
+# An evolve entry that shares its {name} with the partner form: a map character's copy and a story
+# scene's copy of the species, and the {number} of each when several copies are of one kind.
+map_copy: "{name} (PNG)"
+scene_copy: "{name} (scena)"
+map_copy_number: "{name} (PNG {number})"
+scene_copy_number: "{name} (scena {number})"

@@ -4,6 +4,7 @@
 #include <PartnerHunger.hpp>
 #include <PartnerMood.hpp>
 #include <PartnerSchedule.hpp>
+#include <Traits.hpp>
 
 #include <algorithm>
 #include <cstdint>
@@ -13,8 +14,9 @@
 namespace dwe::game::partner {
 
 bool PartnerHunger::refuses(const ItemOffer& offer) {
-  const bool refused = core_->strategies().itemRefusal->refuses(
-      offer, core_->state, *core_->species, core_->care(), core_->random);
+  const bool refused = (offer.food && core_->careFree()) ||
+                       core_->strategies().itemRefusal->refuses(
+                           offer, core_->state, *core_->species, core_->care(), core_->random);
   if (refused) {
     core_->emit(EventKind::Refused);
   }
@@ -40,9 +42,11 @@ void PartnerHunger::applyFood(const FoodEffect& food) {
     energy = energy * hunger.favoriteEnergyPercent / constants::Percent;
     happiness += hunger.favoriteHappiness;
   }
+  energy = ruleset::withPercent(energy, core_->traits.effects.foodFillPercent);
   state.hunger.energy = std::min(state.hunger.energy + energy, species.energyCap);
   state.mood.tiredness = std::max(state.mood.tiredness - food.tirednessRelief, 0);
-  state.mood.happiness = std::min(state.mood.happiness + happiness, limits.happinessMax);
+  state.mood.happiness =
+      std::min(state.mood.happiness + core_->happinessChange(happiness), limits.happinessMax);
   state.mood.discipline = std::min(state.mood.discipline + food.discipline, limits.disciplineMax);
   state.weight = std::clamp(state.weight + food.weight, limits.weightMin, limits.weightMax);
   --state.toilet.poopLevel;

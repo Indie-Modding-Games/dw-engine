@@ -26,6 +26,32 @@ class VirtualFileSystem;
 // move's special (battle_ui.c: battleMoveLearning).
 using LearnChances = std::array<std::int32_t, 3>;
 
+// What a support technique does for its caster, or the ally of its side with the least HP left
+// (`ally`), besides any damage: an engine addition a pack's moves can carry (`support:`).
+struct MoveSupport {
+  // Of the healed fighter's full HP.
+  std::int32_t healPercent = 0;
+  std::int32_t offense = 0;
+  std::int32_t defense = 0;
+  std::int32_t speed = 0;
+  bool ally = false;
+  // A fighter left to itself heals only below this percent of its HP; an order heals below full.
+  std::int32_t aiHealBelowPercent = 100;
+
+  friend bool operator==(const MoveSupport&, const MoveSupport&) = default;
+};
+
+// What the engine adds to a move of a pack's table, beside the original's numbers.
+struct MoveAdditions {
+  std::optional<MoveSupport> support = std::nullopt;
+  // A finisher by its own data (`finisher: true`), next to the ruleset's finisher range and ids.
+  bool finisher = false;
+  // A finisher the target may dodge as a technique (`dodgeable: true`); the others always hit.
+  bool dodgeable = false;
+  // The move whose effect/<id>/ it plays (`effect:`); its own when none.
+  std::optional<std::string> effect = std::nullopt;
+};
+
 // A move (params.h: MoveData).
 struct MoveEntry {
   std::string id;
@@ -59,6 +85,7 @@ struct MoveEntry {
   // Only the moves that can be learned have them, and only in tables extracted since they were
   // added.
   std::optional<LearnChances> learnChances = std::nullopt;
+  MoveAdditions added{};
 };
 
 class MoveTable;

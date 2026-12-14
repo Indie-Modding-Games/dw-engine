@@ -7,6 +7,7 @@
 #include <cmath>
 #include <iterator>
 #include <utility>
+#include <vector>
 
 namespace dwe::ui {
 namespace {
@@ -188,7 +189,12 @@ int FallbackChains::generateString(Rml::RenderManager& renderManager, const Chai
                                    Rml::TexturedMeshList& meshList) {
   const auto effects = face.effects.find(effectsHandle);
   float penX = position.x;
-  for (const ChainRun& run : chainRuns(face, string)) {
+  std::vector<ChainRun> runs = chainRuns(face, string);
+  // A right-to-left run's faces follow each other from the right.
+  if (shaping.text_direction == Rml::Style::Direction::Rtl) {
+    std::ranges::reverse(runs);
+  }
+  for (const ChainRun& run : runs) {
     Rml::FontEffectsHandle runEffects = effectsHandle;
     if (run.face != 0) {
       runEffects = effects != face.effects.end() ? effects->second[run.face - 1] : 0;

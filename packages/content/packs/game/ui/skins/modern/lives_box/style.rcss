@@ -1,0 +1,47 @@
+/* The lives box in the modern look: the story textbox's slate panel (../story_textbox/style.rcss) on the original's
+   place, the word as a label in place of the original's picture and each life over a hairline. While the box grows or
+   shrinks the structure's grey outline stays (body #box.outline wins over these rules).
+
+   Every rule is scoped to #box:not(.skin-original): the skins that extend this one mark it skin-original in their
+   skin.yaml (document_classes) and keep none of it. */
+
+/* Opaque, so the partner behind it never shows through. */
+#box:not(.skin-original) {
+	border: 1dp #263243;
+	border-radius: 12dp;
+	background-color: #121922;
+}
+
+#box:not(.skin-original) #label { display: none; }
+
+#box:not(.skin-original) #label-text {
+	display: block;
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 192dp;
+	height: 72dp;
+	padding-left: 12dp;
+	box-sizing: border-box;
+	border-left: 3dp #f2a93b;
+	font-size: 22dp;
+	font-weight: bold;
+	line-height: 72dp;
+	color: #e9eef5;
+}
+
+#box:not(.skin-original) .slot {
+	box-sizing: border-box;
+	padding: 4dp 4dp 8dp 4dp;
+	border-bottom: 1dp #243042;
+}
+
+#box:not(.skin-original) .slot .life { width: 60dp; height: 60dp; }
+
+/* A lost life: its dark outline over a lighter disc, so it still reads on the slate. */
+#box:not(.skin-original) .slot.empty .life {
+	box-sizing: border-box;
+	border: 1dp #8a97a8;
+	border-radius: 30dp;
+	background-color: #263243;
+}

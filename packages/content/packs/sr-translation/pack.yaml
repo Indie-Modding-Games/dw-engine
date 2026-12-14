@@ -1,0 +1,20 @@
+id: sr_translation
+version: 0.1.0
+layer: base
+priority: 2
+name:
+  en: "Serbian translation"
+  es: "Traducción al serbio"
+  sr: "Srpski prevod"
+description:
+  en: "The team's own translation of the original's texts into Serbian, as a delta over text/en of the base pack: only the Serbian, with the keys of text/en. See apps/docs/guides/translate.md."
+  es: "Traducción propia del equipo de los textos del original al serbio, como delta sobre text/en del paquete base: solo el serbio, con las claves de text/en. Ver apps/docs/guides/translate.md."
+  sr: "Prevod originalnih tekstova koji je uradio tim, na srpski (latinica), kao dopuna preko text/en osnovnog paketa: samo srpski tekst, sa ključevima iz text/en. Vidi apps/docs/guides/translate.md."
+dependencies:
+  - id: base
+    min_version: 0.1.0
+schemas:
+  sign_overlay:
+    - signs/*/*
+  species_text:
+    - digimon/*/text/*

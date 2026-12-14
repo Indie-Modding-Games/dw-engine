@@ -31,3 +31,16 @@
 @media (max-width: 560dp) {
 	#notice { padding: 8dp 14dp; font-size: 26dp; line-height: 28dp; }
 }
+.tag .trade { color: #ffe64a; }
+.tag .training, .away-zone { color: #72c7ff; }
+.away-row {
+	padding: 2dp 12dp;
+	border: 2dp #72c7ff;
+	border-radius: 0;
+	background-color: #0b1c2df0;
+	decorator: vertical-gradient(#153653 #0a1929);
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	line-height: 28dp;
+	color: #d8f1ff;
+}

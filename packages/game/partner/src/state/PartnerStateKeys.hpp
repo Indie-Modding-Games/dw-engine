@@ -30,6 +30,7 @@ inline constexpr std::string_view TrainingKey = "training";
 inline constexpr std::string_view WeightKey = "weight";
 inline constexpr std::string_view VirusBackupKey = "virus_backup";
 inline constexpr std::string_view LineKey = "line";
+inline constexpr std::string_view LineageKey = "lineage";
 inline constexpr std::string_view VirusBackupStatsKey = "stats";
 
 inline constexpr std::string_view SleepyHourKey = "sleepy_hour";

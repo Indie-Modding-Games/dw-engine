@@ -1,0 +1,4 @@
+/* The developer menu: high enough that a full page and its key bar stay inside the frame (D-265), the pager and the
+   Done line indented like the entries (D-262). */
+#panel { top: 40dp; }
+#pages, #done { padding-left: 12dp; }

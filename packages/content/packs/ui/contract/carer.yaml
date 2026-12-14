@@ -87,6 +87,14 @@ entries:
     value: Boolean
     summary: "Whether it is the partner's own, of its current life."
   - kind: Setting
+    name: "poop_care.achievement.<n>.progress"
+    value: Number
+    summary: "How far the counter of an achievement that counts something is, capped at its goal; -1 for one without a counter."
+  - kind: Setting
+    name: "poop_care.achievement.<n>.goal"
+    value: Number
+    summary: "The count that unlocks it (piles, bags emptied in File City, clean days, or the piles the partner left for Always Clean); -1 for one without a counter."
+  - kind: Setting
     name: "poop_care.legacy.count"
     value: Number
     summary: "How many achievements earlier partners kept."
@@ -140,7 +148,7 @@ entries:
     name: "carer.achievements"
     value: Table
     signature: "(): table"
-    summary: "The achievements in order: id, name_key, description_key, held and partner."
+    summary: "The achievements in order: id, name_key, description_key, held, partner, and progress and goal (nil for one without a counter)."
   - kind: Query
     name: "carer.legacy"
     value: Table

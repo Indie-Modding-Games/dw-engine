@@ -1,0 +1,8 @@
+title: "Hvorhen?"
+place: "{name} ({map})"
+story: "historie"
+stay: "Bliv her"
+previous: "Forrige"
+next: "Næste"
+page: "{page}/{pages}"
+subtitle: "Udforskningsgenveje (dev) er slået til. Slå dem fra i udviklermenuen (Ctrl+Shift+F9)."

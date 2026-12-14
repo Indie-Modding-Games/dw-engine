@@ -4,6 +4,7 @@ find_package(sol2 CONFIG REQUIRED)
 find_package(lodepng CONFIG REQUIRED)
 find_package(Ktx CONFIG REQUIRED)
 find_package(Freetype REQUIRED)
+find_package(SheenBidi CONFIG REQUIRED)
 
 dwe_add_module(ui
     LAYER services
@@ -22,6 +23,7 @@ dwe_add_module(ui
         src/document/SkinSwitch.cpp
         src/document/TextKeys.cpp
         src/document/UiSettings.cpp
+        src/fonts/BidiRuns.cpp
         src/fonts/BitmapFaces.cpp
         src/fonts/FallbackChains.cpp
         src/fonts/FontCoverage.cpp
@@ -104,7 +106,7 @@ dwe_add_module(ui
         src/UiWorldMap.cpp
     DEPS core platform input input_gamepad input_touch assets render script
     # FreeType reads which characters each loaded font has (font_engine.cpp: the fallback chains).
-    PRIVATE_LIBS RmlUi::RmlUi sol2::sol2 Freetype::Freetype ${LUA_LIBRARIES}
+    PRIVATE_LIBS RmlUi::RmlUi sol2::sol2 Freetype::Freetype SheenBidi::SheenBidi ${LUA_LIBRARIES}
     # The image tests write indexed PNGs and KTX2 textures; the glyph tests draw the pack's fonts.
     TEST_LIBS lodepng KTX::ktx Freetype::Freetype
     # Every screen in every skin and language takes minutes in a debug build: ctest runs them in parallel.

@@ -9,7 +9,9 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <numbers>
 #include <optional>
+#include <utility>
 #include <vector>
 
 namespace dwe::app {
@@ -44,21 +46,45 @@ std::optional<LightningStrike> lightningStrike(std::int64_t slot) {
                          .thunder = at + 0.4 + ((LongestThunderDelay - 0.4) * (1.0 - near))};
 }
 
-float lightningFlash(double seconds) {
+namespace {
+
+// The strength of the strike lighting `seconds` and how long ago it struck, while within `longest`.
+std::optional<std::pair<float, float>> strikeNow(double seconds, float longest) {
   const auto slot = static_cast<std::int64_t>(std::floor(seconds / LightningSlotSeconds));
   const std::optional<LightningStrike> strike = lightningStrike(slot);
   if (!strike) {
-    return 0.0F;
+    return std::nullopt;
   }
   const auto since = static_cast<float>(seconds - strike->at);
-  if (since < 0.0F || since > 0.7F) {
+  if (since < 0.0F || since > longest) {
+    return std::nullopt;
+  }
+  return std::pair{strike->strength, since};
+}
+
+} // namespace
+
+float lightningFlash(double seconds) {
+  const auto lit = strikeNow(seconds, 0.7F);
+  if (!lit) {
     return 0.0F;
   }
+  const auto [strength, since] = *lit;
   // A first flicker and a second, brighter one just after.
   constexpr float Second = 0.13F;
   const float first = std::exp(-since * 14.0F);
   const float again = since >= Second ? std::exp(-(since - Second) * 8.0F) : 0.0F;
-  return strike->strength * std::min(std::max(first * 0.8F, again), 1.0F);
+  return strength * std::min(std::max(first * 0.8F, again), 1.0F);
+}
+
+float lightningGlow(double seconds) {
+  const auto lit = strikeNow(seconds, LightningGlowSeconds);
+  if (!lit) {
+    return 0.0F;
+  }
+  const auto [strength, since] = *lit;
+  return strength * ReducedFlashPeak *
+         std::sin(std::numbers::pi_v<float> * since / LightningGlowSeconds);
 }
 
 std::vector<std::byte> cloudNoisePixels(std::uint32_t side) {

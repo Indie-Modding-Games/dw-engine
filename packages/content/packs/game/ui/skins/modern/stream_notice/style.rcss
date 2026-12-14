@@ -1,0 +1,16 @@
+/* The stream strip in the modern look: the pause menu's slate panel with the amber bar at its left edge, the title
+   bold, the effects in the primary text with their votes in the secondary grey, the last effect in amber. */
+
+#box {
+	padding: 10dp 16dp;
+	border: 1dp #263243;
+	border-left: 3dp #f2a93b;
+	border-radius: 12dp;
+	background-color: #121922f2;
+	color: #e9eef5;
+}
+
+#title { font-size: 18dp; font-weight: bold; color: #e9eef5; }
+.choice { font-size: 14dp; color: #e9eef5; }
+.choice .votes { color: #9aa8ba; }
+#fired { font-size: 14dp; color: #f2a93b; }

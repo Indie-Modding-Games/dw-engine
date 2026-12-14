@@ -3,6 +3,7 @@
 #include <PartnerGrowth.hpp>
 #include <PartnerHealth.hpp>
 #include <PartnerMessages.hpp>
+#include <Traits.hpp>
 
 #include <algorithm>
 #include <cstdint>
@@ -150,11 +151,12 @@ void PartnerActivities::passTrainingHour(const TrainingPlace& place, const Train
   const TrainingRules& rules = core_->rules->training;
   PartnerState& state = core_->state;
   MoodState& mood = state.mood;
-  mood.tiredness += course.tiredness;
+  mood.tiredness +=
+      ruleset::withPercent(course.tiredness, core_->traits.effects.trainingTirednessPercent);
   state.hunger.energy -= course.energy;
-  mood.happiness -= course.happiness;
+  mood.happiness += core_->happinessChange(-course.happiness);
   if (mood.tiredness >= rules.overworkTiredness) {
-    mood.happiness += rules.overworkHappiness;
+    mood.happiness += core_->happinessChange(rules.overworkHappiness);
     mood.discipline += rules.overworkDiscipline;
   }
   // TRN_saveTrainingStartTime keeps the time the course started and TRN_advanceTrainingTime sets

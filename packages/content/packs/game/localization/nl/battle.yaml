@@ -1,0 +1,124 @@
+# The battle screen (ui/battle) and the battle's own keys (packages/game/battle: text_keys.hpp). The command row shows the
+# original's command names (btl.command_names) and move names; command.* is the engine's fallback for tools.
+command.none: "Geen"
+command.flee: "Vlucht"
+command.attack: "Aanval"
+command.your_call: "Jij kiest"
+command.moderate: "Gematigd"
+command.distance: "Afstand"
+command.defend: "Verdedig"
+command.change: "Wissel"
+command.technique_1: "Techniek 1"
+command.technique_2: "Techniek 2"
+command.technique_3: "Techniek 3"
+command.technique_4: "Techniek 4"
+command.finisher: "Finisher"
+outcome.victory: "Overwinning!"
+outcome.fled: "Veilig ontsnapt."
+outcome.defeat: "Verslagen..."
+# The bits the player holds, in the box the won bits move into.
+outcome.total: "Totaal"
+status.poison: "Vergiftigd"
+status.confusion: "Verward"
+status.stun: "Verdoofd"
+status.flatten: "Platgedrukt"
+# The end box types the original's own lines (btl.battle_effect_messages); these finish one or are the engine's. The
+# marks are the original's: {color:7} yellow, {color:1} white, {br} a new row, {wait} the row that ends the line and
+# waits. {amount} is the MP bonus in percent, after the original's "reduced by".
+result.mp_bonus_percent: " {amount}%!{wait}"
+# {amount} is the bits won.
+result.bits: "{amount} {amount:bit|bits} gewonnen."
+# {amount} is how many lives the partner lost.
+result.lives_lost: "Je partner verloor{br}{color:7}{amount}{color:1} {amount:leven|levens}.{wait}"
+# {name} is the item's name and {amount} how many were lost.
+result.item_lost: "Kwijt: {color:7}{name}{color:1}{br}x{amount}.{wait}"
+# {name} is the name of who joined the city.
+result.recruit_joined: "{color:7}{name}{color:1}{br}verhuist naar de stad!{wait}"
+result.wild_evolved: "De wilde {color:7}{subject}{color:1}{br}evolueerde tot {color:7}{name}{color:1}!{wait}"
+# The short label before a healing or raise number over a fighter (modern look; the original look draws the icon).
+number_icon.hp: "HP"
+number_icon.mp: "MP"
+number_icon.offense: "AANV"
+number_icon.defense: "VERD"
+number_icon.speed: "SNEL"
+# {seconds} is the time left to get back up.
+revive_countdown: "Sta op! {seconds}"
+# After a technique's name on the strip: the MP it costs the partner ({mp}, a number).
+mp_cost: "{mp} MP"
+finisher: "Finisher"
+# The finisher gauge's word and the "press" mark once it is full, which the original look draws over the gauge
+# (one more letter of the word for each step the gauge fills; in English it shows the original's pictures).
+finisher_word: "FINISH!!"
+finisher_push: "DRUK"
+# The word of the banner that opens a battle, in cells of the original's banner pieces: '#' a piece,
+# '.' a gap, 8 rows; a letter ends at a column with no piece, and at most 200 pieces fit. English
+# draws the original's own word.
+banner_shape: |-
+  .####..######.##..##.######..####..##..##.######
+  ##..##.##.....##..##.##.....##..##.##..##...##..
+  ##.....##.....##..##.##.....##.....##..##...##..
+  ##.....#####..##..##.#####..##.....######...##..
+  ##.###.##.....##..##.##.....##.....##..##...##..
+  ##..##.##.....##..##.##.....##.....##..##...##..
+  ##..##.##......####..##.....##..##.##..##...##..
+  .####..######...##...######..####..##..##...##..
+charge: "Laad de finisher op!"
+charge_hint: "Druk herhaaldelijk"
+prompt.command: "Geef een bevel"
+prompt.bag: "Voorwerpen"
+prompt.cheer: "Aanmoedigen"
+# The bag in battle: the button that opens it.
+bag.open: "Voorwerpen"
+# The marks over the fighters of a cup match between two of the same species (STD_renderPlayerMarker).
+mark.partner: "1P"
+mark.rival: "COM"
+# Quick battles: the plate while a fight runs at twice the speed.
+fast: "x2"
+# The Folder battle (apps/docs/architecture/folder-battle.md): the strip's stances and the drop of the waiting orders, the
+# order queue's label, the active order's phase and the defense bar's word and break.
+stance.aggressive: "Agressief"
+stance.hold: "Standhouden"
+stance.distance: "Afstand"
+stance.guard: "Dekking"
+folder.cancel_orders: "Wachtrij wissen"
+folder.queue: "Bevelen"
+folder.target: "Doelwit"
+folder.phase.processing: "Denkt na"
+folder.phase.positioning: "Beweegt"
+folder.phase.preparing: "Mikt"
+folder.phase.executing: "Voert uit"
+folder.phase.recovering: "Herstelt"
+# A technique's reach beside its name on the strip: its area and whether it hits the own side too.
+folder.area.around_self: "Gebied rond zichzelf"
+folder.area.around_target: "Gebied rond het doelwit"
+folder.area.global: "Heel het veld"
+folder.friendly_fire: "raakt ook bondgenoten"
+folder.broken: "Verdediging gebroken!"
+folder.guard: "Verdediging"
+folder.end.interrupted: "Onderbroken"
+folder.end.invalid: "Ongeldig"
+folder.end.cancelled: "Geannuleerd"
+folder.end.replaced: "Vervangen"
+# A Folder order's endings told apart: the trainer's own cancel and the move that replaced one.
+folder.end.annulled: "Afgeblazen"
+folder.end.replaced_by: "Vervangen door {move}"
+# The stance chip while the break holds it, and its countdown.
+folder.forced: "gedwongen"
+folder.seconds: "{seconds}s"
+# The finisher gauge once it is full.
+finisher_ready: "Klaar!"
+folder.problem.empty_slot: "Geen techniek daar"
+folder.problem.not_enough_mp: "Te weinig MP"
+folder.problem.finisher_not_ready: "Finisher niet klaar"
+folder.problem.no_target: "Geen vijand om op te mikken"
+folder.problem.target_gone: "Zijn vijand is weg"
+folder.problem.unreachable: "Kan zijn vijand niet bereiken"
+folder.problem.stunned: "Verdoofd: luistert niet"
+# The base specialties' names, by number, for the weather's marks (battle.weather.up and down).
+specialty.0: "VUUR"
+specialty.1: "GEVECHT"
+specialty.2: "LUCHT"
+specialty.3: "AARDE"
+specialty.4: "IJS"
+specialty.5: "MECHA"
+specialty.6: "VUIL"

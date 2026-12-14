@@ -35,17 +35,27 @@ struct Tab {
   std::string_view id;
   std::span<const std::string_view> rows;
 };
-inline constexpr std::array<std::string_view, 34> GameRows{"walk-control",
+inline constexpr std::array<std::string_view, 50> GameRows{"walk-control",
                                                            "autosave",
                                                            "world-map",
+                                                           "care-menu",
+                                                           "care-bubbles",
+                                                           "sprint",
+                                                           "battle-bag-filter",
+                                                           "menu-vitals",
+                                                           "farm-bubble",
                                                            "minimap-items",
                                                            "bulk-trades",
                                                            "long-names",
+                                                           "optional-partner-name",
                                                            "evolution-requirements",
                                                            "canonical-stages",
                                                            "status-extras",
                                                            "rare-items",
                                                            "battle-speed",
+                                                           "game-speed",
+                                                           "auto-pause",
+                                                           "battle-bits",
                                                            "enemy-hp-bars",
                                                            "gym-sessions",
                                                            "quick-battle-start",
@@ -54,6 +64,10 @@ inline constexpr std::array<std::string_view, 34> GameRows{"walk-control",
                                                            "battle-start-stance",
                                                            "shop-job-mode",
                                                            "skip-evolution",
+                                                           "fast-tallies",
+                                                           "frame-tall-partner",
+                                                           "walk-as-rookie",
+                                                           "stream-effects",
                                                            "hold-to-cancel-evolution",
                                                            "random-eligible-evolution",
                                                            "evolution-timer-info",
@@ -65,6 +79,8 @@ inline constexpr std::array<std::string_view, 34> GameRows{"walk-control",
                                                            "angemon-event-zone",
                                                            "whamon-in-water",
                                                            "boosted-techniques",
+                                                           "weather-effects",
+                                                           "wild-evolution",
                                                            "coop-difficulty",
                                                            "coop-open-to-join",
                                                            "coop-roam",
@@ -90,14 +106,44 @@ inline constexpr std::array<std::string_view, 19> GraphicsRows{"display-mode",
                                                                "seasons"};
 inline constexpr std::array<std::string_view, 4> SoundRows{"music-volume", "effects-volume",
                                                            "continuous-music", "reverb"};
-inline constexpr std::array<std::string_view, 15> InterfaceRows{
-    "ui-skin",      "ui-scale",        "language",     "text-font",   "translated-signs",
-    "show-minimap", "minimap-enemies", "digital-time", "save-notice", "need-bubble-stack",
-    "need-meters",  "danger-alert",    "shop-job-bar", "shop-extras", "favorite-food"};
+inline constexpr std::array<std::string_view, 19> InterfaceRows{
+    "ui-skin",          "ui-scale",          "language",        "text-font",
+    "translated-signs", "show-minimap",      "minimap-enemies", "digital-time",
+    "save-notice",      "need-bubble-stack", "need-meters",     "danger-alert",
+    "damage-arrows",    "shop-job-bar",      "shop-extras",     "remember-chart-place",
+    "animated-icons",   "favorite-food",     "reduce-flashes"};
 inline const std::array<Tab, 4> Tabs{{{.id = "game", .rows = GameRows},
                                       {.id = "graphics", .rows = GraphicsRows},
                                       {.id = "sound", .rows = SoundRows},
                                       {.id = "interface", .rows = InterfaceRows}}};
+// The original skin adds its font row after the original-look text's.
+inline constexpr std::array<std::string_view, 20> OriginalInterfaceRows{"ui-skin",
+                                                                        "ui-scale",
+                                                                        "language",
+                                                                        "text-font",
+                                                                        "original-font",
+                                                                        "translated-signs",
+                                                                        "show-minimap",
+                                                                        "minimap-enemies",
+                                                                        "digital-time",
+                                                                        "save-notice",
+                                                                        "need-bubble-stack",
+                                                                        "need-meters",
+                                                                        "danger-alert",
+                                                                        "damage-arrows",
+                                                                        "shop-job-bar",
+                                                                        "shop-extras",
+                                                                        "remember-chart-place",
+                                                                        "animated-icons",
+                                                                        "favorite-food",
+                                                                        "reduce-flashes"};
+inline std::array<Tab, 4> tabsIn(std::string_view skin) {
+  std::array<Tab, 4> tabs = Tabs;
+  if (skin == "original") {
+    tabs.back().rows = OriginalInterfaceRows;
+  }
+  return tabs;
+}
 
 // In the original look the menu's box grows in for 5 frames at 20 a second and ignores the keys
 // until it is in place (ui/common/original_box.lua): wait those 0.25 s before pressing anything.
@@ -144,7 +190,7 @@ inline bool sentAny(const std::vector<UiCommand>& commands, std::string_view nam
 
 // Down from the tab's first row until the row is focused.
 inline void focusRow(Screen& screen, std::string_view id) {
-  for (int step = 0; step < 40 && screen.ui->focusedElementId(Menu) != id; ++step) {
+  for (int step = 0; step < 60 && screen.ui->focusedElementId(Menu) != id; ++step) {
     screen.press(input::keys::Down);
   }
   REQUIRE(screen.ui->focusedElementId(Menu) == id);

@@ -14,8 +14,13 @@ local meters = 3
 -- tiredness, 0 to 100, is one too.
 local percent_meters = { [0] = true, [1] = true }
 
-function partner_meters.percent_text(value)
-  return t("partner_menu.percent.value", { value = value })
+-- skin.yaml layout: partner_menu: values: "boxes" writes them bare in boxes of their own instead,
+-- happiness on 0 to 100 like the others.
+function partner_meters.percent_text(value, happiness)
+  if ui.layout("values") ~= "boxes" then
+    return t("partner_menu.percent.value", { value = value })
+  end
+  return tostring(happiness and math.floor((value + 100) / 2 + 0.5) or value)
 end
 
 local function draw_bar(document, prefix, list, index)
@@ -58,7 +63,7 @@ local function draw_meter(document, index)
   local base = "partner.meter." .. index .. "."
   draw_bar(document, prefix, "partner.meter", index)
   if percent_meters[index] then
-    document:get(prefix):set_text(partner_meters.percent_text(number(base .. "value")))
+    document:get(prefix):set_text(partner_meters.percent_text(number(base .. "value"), index == 0))
   end
   local high = 0
   if state.setting(base .. "two_tone", false) then

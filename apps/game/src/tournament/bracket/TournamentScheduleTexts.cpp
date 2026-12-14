@@ -13,6 +13,7 @@
 #include <variant>
 #include <vector>
 
+#include "collections/CounterCupList.hpp"
 #include "story_text_rows.hpp"
 #include "tournament/bracket/TournamentScheduleState.hpp"
 
@@ -133,6 +134,8 @@ screens::ScreenSettings settings(const TournamentScheduleScreenDesc& desc,
   const game::tournament::ScheduleRules& rules = *desc.tournament->tables().scheduleRules();
   out.push_back({.name = setting("title"),
                  .value = localization::tr(desc.tournament->lines().lineKey(rules.titleLine))});
+  out.push_back({.name = setting("pack_cups"),
+                 .value = state.phase == SchedulePhase::Schedule && addsPackCups(desc.tournament)});
   out.push_back({.name = setting("column"), .value = static_cast<double>(state.column)});
   out.push_back({.name = setting("row"), .value = static_cast<double>(state.row)});
   for (std::size_t column = 0; column < game::tournament::ScheduleDays; ++column) {

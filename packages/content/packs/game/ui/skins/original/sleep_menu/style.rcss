@@ -1,0 +1,2 @@
+/* A field notice still on screen keeps the top: the sleep box opens below it instead of under its lines (O-92). */
+#panel.skin-original.under-notice { top: 252dp; }

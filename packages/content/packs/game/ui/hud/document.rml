@@ -4,10 +4,14 @@
 	<link type="text/rcss" href="../common/base.rcss"/>
 	<link type="text/rcss" href="structure.rcss"/>
 	<script src="presenter.lua"></script>
+	<script src="alerts.lua"></script>
+	<script src="farm.lua"></script>
+	<script src="clock.lua"></script>
 	<script src="view.lua"></script>
 </head>
 <body>
 	<button id="menu-button" onclick="ui.send(commands.OpenMenu)"><span class="key" id="prompt-menu"></span><span text-key="hud.menu"></span></button>
+	<button id="care-badge" onclick="ui.show('care_menu', true)"><span class="key" id="prompt-care"></span><span text-key="hud.care.badge"></span></button>
 	<div id="fan-date"></div>
 	<div id="minimap" class="size-medium">
 		<div id="minimap-banner"><div id="minimap-name"></div></div>
@@ -26,6 +30,7 @@
 		<div id="field-clock">
 			<div id="field-clock-dial"><div id="field-clock-hour-dot"></div><div id="field-clock-minute-hand"></div></div>
 			<span id="field-time"></span>
+			<div id="field-time-digits"><div class="time-digit" id="field-time-digit-0"></div><div class="time-digit" id="field-time-digit-1"></div><div class="time-colon"><div class="time-dot"></div><div class="time-dot"></div></div><div class="time-digit" id="field-time-digit-2"></div><div class="time-digit" id="field-time-digit-3"></div></div>
 			<span id="field-date"></span>
 		</div>
 		<div class="field-meter" id="field-meter-0"><span class="label" id="field-meter-0-label"></span><div class="bar" id="field-meter-0-bar"><div class="fill" id="field-meter-0-fill"></div><div class="fill high" id="field-meter-0-high"></div><div class="overall" id="field-meter-0-overall"></div></div><div class="tube"></div><span class="value" id="field-meter-0-value"></span><span class="value percent" id="field-meter-0-percent"></span></div>
@@ -52,15 +57,21 @@
 		<div class="field-danger" id="field-danger-5"><div class="icon"></div></div>
 		<div class="field-danger" id="field-danger-6"><div class="icon"></div></div>
 		<div class="field-danger" id="field-danger-7"><div class="icon"></div></div>
+		<div id="field-farm-bubble"><div class="balloon"><img class="icon hidden" id="field-farm-bubble-icon"/></div></div>
 	</div>
 	<div id="field-partner-bubble">
 		<div class="balloon-half" id="field-partner-bubble-left"></div>
 		<div class="balloon-half" id="field-partner-bubble-right"></div>
-		<div class="need-icon" id="field-partner-bubble-icon-0"></div>
-		<div class="need-icon" id="field-partner-bubble-icon-1"></div>
-		<div class="need-icon" id="field-partner-bubble-icon-2"></div>
-		<div class="need-icon" id="field-partner-bubble-icon-3"></div>
-		<div class="need-icon" id="field-partner-bubble-icon-4"></div>
+		<div class="need-ring" id="field-partner-bubble-ring-0"></div>
+		<div class="need-icon" id="field-partner-bubble-icon-0"><img class="alert-icon hidden" id="field-partner-bubble-alert-0"/><span class="alert-mark hidden" id="field-partner-bubble-mark-0">!</span></div>
+		<div class="need-ring" id="field-partner-bubble-ring-1"></div>
+		<div class="need-icon" id="field-partner-bubble-icon-1"><img class="alert-icon hidden" id="field-partner-bubble-alert-1"/><span class="alert-mark hidden" id="field-partner-bubble-mark-1">!</span></div>
+		<div class="need-ring" id="field-partner-bubble-ring-2"></div>
+		<div class="need-icon" id="field-partner-bubble-icon-2"><img class="alert-icon hidden" id="field-partner-bubble-alert-2"/><span class="alert-mark hidden" id="field-partner-bubble-mark-2">!</span></div>
+		<div class="need-ring" id="field-partner-bubble-ring-3"></div>
+		<div class="need-icon" id="field-partner-bubble-icon-3"><img class="alert-icon hidden" id="field-partner-bubble-alert-3"/><span class="alert-mark hidden" id="field-partner-bubble-mark-3">!</span></div>
+		<div class="need-ring" id="field-partner-bubble-ring-4"></div>
+		<div class="need-icon" id="field-partner-bubble-icon-4"><img class="alert-icon hidden" id="field-partner-bubble-alert-4"/><span class="alert-mark hidden" id="field-partner-bubble-mark-4">!</span></div>
 	</div>
 	<div id="shop-job">
 		<div id="shop-job-head"><span id="shop-job-title" text-key="hud.shop_job.title"></span><span id="shop-job-customers"></span><button id="shop-job-rules" onclick="ui.send(commands.ShopJobRules)"><span class="key" id="prompt-shop-job-rules"></span>?</button></div>

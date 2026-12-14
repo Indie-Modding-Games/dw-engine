@@ -3,6 +3,7 @@
 
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -200,6 +201,43 @@ TEST_CASE("the other languages' signs are drawn whole and the small ligatures sh
   // Æ would not fit in the cell (nor œ without an o): the fallback font draws them.
   CHECK(font.glyph(U'Æ') == nullptr);
   CHECK(font.glyph(U'œ') == nullptr);
+}
+
+TEST_CASE("the central European letters keep their base and add the mark below or take the dot") {
+  const BitmapFont font = parsed(Glyphs.size());
+  for (const auto& [character, base] :
+       {std::pair{U'ą', U'a'}, std::pair{U'ę', U'e'}, std::pair{U'ạ', U'a'}}) {
+    CAPTURE(static_cast<std::uint32_t>(character));
+    const std::vector<std::string> cell = cellOf(font, character);
+    const std::vector<std::string> plain = cellOf(font, base);
+    CHECK(std::equal(plain.begin(), plain.begin() + 9, cell.begin()));
+    CHECK_FALSE((cell[9] + cell[10]).empty());
+    CHECK(font.glyph(character)->advance == font.glyph(base)->advance);
+  }
+  // The capital's mark below goes under its feet.
+  CHECK(font.glyph(U'Ą') != nullptr);
+  // The dotless i is the i without its dot.
+  std::vector<std::string> dotless = cellOf(font, U'i');
+  dotless[0].clear();
+  CHECK(cellOf(font, U'ı') == dotless);
+}
+
+TEST_CASE("a Vietnamese letter stacks its two marks over the base letter, squeezed to fit") {
+  const BitmapFont font = parsed(Glyphs.size());
+  // ắ: the acute over the breve on the top rows, an empty row, and the a one row shorter, on the
+  // same baseline.
+  CHECK(cellOf(font, U'ắ') == std::vector<std::string>{"....#", "...#", "..#.#", "...#", "",
+                                                       ".####", "######", "#....#", ".####", "",
+                                                       ""});
+  const std::vector<std::string> stacked = cellOf(font, U'ế');
+  CHECK(stacked[8] == cellOf(font, U'e')[8]);
+  CHECK_FALSE(stacked[0].empty());
+  CHECK(stacked[9].empty());
+  CHECK(font.glyph(U'ế')->advance == font.glyph(U'e')->advance);
+  CHECK(cellOf(font, U'ắ') != cellOf(font, U'ằ'));
+  // No o in the font, so no ơ or ộ.
+  CHECK(font.glyph(U'ơ') == nullptr);
+  CHECK(font.glyph(U'ộ') == nullptr);
 }
 
 TEST_CASE("a space advances as far as the glyph before it only in the dialogue family") {

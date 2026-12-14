@@ -1,7 +1,9 @@
 #pragma once
 
+#include <CareMenuView.hpp>
 #include <FieldHudView.hpp>
 #include <GameSession.hpp>
+#include <InventoryAdapter.hpp>
 #include <Ui.hpp>
 
 #include <cstdint>
@@ -20,8 +22,9 @@ inline constexpr std::string_view NeedMetersSetting = "need_meters";
 // changed.
 class FieldHud {
 public:
-  // Publishes the labels, which never change.
-  FieldHud(ui::Ui& ui, const session::GameSession& session);
+  // Publishes the labels, which never change. `inventory` gives the alerts' item icons.
+  FieldHud(ui::Ui& ui, const session::GameSession& session,
+           const session::InventoryAdapter* inventory = nullptr);
 
   // Publishes the views when they changed; once per frame. `fieldRunning` is false while a menu or
   // a battle stops the field; `bubbleRuns` whether the partner's need bubble shows (the field
@@ -33,12 +36,16 @@ public:
 
 private:
   void publishStatus(bool fieldRunning);
+  void publishAlertIcons();
   void publishPartner(bool fieldRunning, std::optional<screens::WindowFraction> partnerBubble,
                       std::int32_t evolvingFrame);
 
   ui::Ui* ui_;
   const session::GameSession* session_;
+  const session::InventoryAdapter* inventory_;
+  bool alertIconsPublished_ = false;
   std::optional<screens::FieldHudView> published_;
+  std::optional<screens::CareMenuView> publishedCare_;
   std::optional<screens::FieldPartnerView> publishedPartner_;
 };
 

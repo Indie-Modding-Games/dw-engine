@@ -59,6 +59,25 @@ TEST_CASE("the local controller emits numbered gameplay commands") {
   CHECK(controller.next(0).sequence == 0);
 }
 
+TEST_CASE("holding sprint while running sprints, unless the option turns it off") {
+  dwe::input::InputState input{dwe::input::defaultActionMap()};
+  input.handle(
+      dwe::platform::KeyChanged{.key = dwe::input::keys::LeftAlt, .down = true, .repeat = false});
+  LocalController controller;
+  controller.sample(input, {.stick = {0.0F, 1.0F}}, {}, false);
+  const PlayerCommands sprinting = controller.next(0);
+  CHECK(sprinting.field.run);
+  CHECK(sprinting.field.sprint);
+  controller.sample(input, {.stick = {0.0F, 1.0F}}, {}, false, false);
+  CHECK_FALSE(controller.next(1).field.sprint);
+  input.handle(
+      dwe::platform::KeyChanged{.key = dwe::input::keys::LeftShift, .down = true, .repeat = false});
+  controller.sample(input, {.stick = {0.0F, 1.0F}}, {}, false);
+  const PlayerCommands walking = controller.next(2);
+  CHECK_FALSE(walking.field.run);
+  CHECK_FALSE(walking.field.sprint);
+}
+
 TEST_CASE("the scripted controller emits its commands once then stays neutral") {
   PlayerCommands first;
   first.field.stick = {1.0F, 0.0F};

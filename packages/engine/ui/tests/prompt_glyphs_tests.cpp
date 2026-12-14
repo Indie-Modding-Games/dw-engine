@@ -10,6 +10,7 @@
 #include <string_view>
 #include <vector>
 
+#include "ShippedLanguages.hpp"
 #include "game_pack_fixture.hpp"
 
 namespace dwe::ui {
@@ -110,10 +111,8 @@ TEST_CASE("the menus' prompts and hints name the device's control as glyphs") {
 
 TEST_CASE("the pause box's hint is centred on it and fits with every language, skin and pad") {
   using platform::GamepadFamily;
-  constexpr std::array<std::string_view, 9> Languages{"en", "es", "pt", "fr", "de",
-                                                      "ru", "ja", "zh", "ko"};
   constexpr std::array<std::string_view, 4> Skins{"original", "modern", "pixel", "devvago"};
-  for (const std::string_view language : Languages) {
+  for (const std::string_view language : testlang::ShippedLanguages) {
     Screen screen{"pause_box", language};
     for (const std::optional<GamepadFamily> family :
          {std::optional<GamepadFamily>{}, std::optional{GamepadFamily::Generic},

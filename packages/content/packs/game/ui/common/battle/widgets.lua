@@ -27,6 +27,21 @@ local function add_setters(painter)
     return true
   end
 
+  -- A command's icon class, or "no-icon"; an image (a pack's added specialty) draws over it.
+  function painter.set_icon(document, id, icon, image)
+    local element = painter.lookup(document, id)
+    element:set_class("no-icon", icon == "")
+    painter.swap_class(document, id, "icon", icon ~= "" and ("icon-" .. icon) or nil)
+    if not painter.changed(id .. " image", image or "") then
+      return
+    end
+    if (image or "") ~= "" then
+      element:set_property("decorator", "image(" .. image .. " scale-none center center)")
+    else
+      element:remove_property("decorator")
+    end
+  end
+
   -- Puts one class of a set on an element and takes the set's others off.
   function painter.swap_class(document, id, set, class)
     local key = id .. " set " .. set

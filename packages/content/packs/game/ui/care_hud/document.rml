@@ -3,6 +3,7 @@
 	<title>Care HUD</title>
 	<link type="text/rcss" href="../common/base.rcss"/>
 	<link type="text/rcss" href="structure.rcss"/>
+	<script src="../common/carer_level.lua"></script>
 	<script src="logic.lua"></script>
 </head>
 <body>

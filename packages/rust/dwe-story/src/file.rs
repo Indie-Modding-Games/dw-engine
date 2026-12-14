@@ -54,6 +54,9 @@ pub struct StoryFile {
     pub routines: Vec<Routine>,
     pub script: u16,
     pub sections: Vec<Section>,
+    /// A patch's `rewrites`: they take the place of the module's sections, under every patch's
+    /// `sections`.
+    pub rewrites: Vec<Section>,
 }
 
 /// The locals every generated module and every written patch starts with.
@@ -81,7 +84,17 @@ impl StoryFile {
 
     /// The code a section runs first: its routine's body or its function's.
     pub fn section_block(&self, id: u16) -> Option<&Block> {
-        match &self.section(id)?.body {
+        self.body_block(&self.section(id)?.body)
+    }
+
+    /// The code a patch's rewrite of a section runs.
+    pub fn rewrite_block(&self, id: u16) -> Option<&Block> {
+        let rewrite = self.rewrites.iter().find(|rewrite| rewrite.id == id)?;
+        self.body_block(&rewrite.body)
+    }
+
+    fn body_block<'a>(&'a self, body: &'a SectionBody) -> Option<&'a Block> {
+        match body {
             SectionBody::Routine(name) => self.routine(name).map(|routine| &routine.body),
             SectionBody::Function { body, .. } => Some(body),
         }
@@ -107,19 +120,27 @@ impl StoryFile {
             "\nreturn {{\n  script = {},\n  sections = {{\n",
             self.script
         ));
-        for section in &self.sections {
-            out.push_str(&format!("    [{:#06x}] = ", section.id));
-            match &section.body {
-                SectionBody::Routine(name) => out.push_str(&format!("routines.{name},\n")),
-                SectionBody::Function { params, body } => {
-                    out.push_str(&format!("function({})\n", params.join(", ")));
-                    write_block(body, 3, &mut out);
-                    out.push_str("    end,\n");
-                }
-            }
+        write_sections(&self.sections, &mut out);
+        if !self.rewrites.is_empty() {
+            out.push_str("  },\n  rewrites = {\n");
+            write_sections(&self.rewrites, &mut out);
         }
         out.push_str("  },\n}\n");
         out
+    }
+}
+
+fn write_sections(sections: &[Section], out: &mut String) {
+    for section in sections {
+        out.push_str(&format!("    [{:#06x}] = ", section.id));
+        match &section.body {
+            SectionBody::Routine(name) => out.push_str(&format!("routines.{name},\n")),
+            SectionBody::Function { params, body } => {
+                out.push_str(&format!("function({})\n", params.join(", ")));
+                write_block(body, 3, out);
+                out.push_str("    end,\n");
+            }
+        }
     }
 }
 

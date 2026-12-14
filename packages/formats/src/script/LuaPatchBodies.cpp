@@ -22,7 +22,7 @@ bool opensBlock(std::string_view word) {
 } // namespace
 
 // [<id>] = function(original) ... end
-void PatchReader::readSection() {
+void PatchReader::readSection(std::vector<LuaPatchSection>& into, bool rewrites) {
   const Token& open = cursor_.peek();
   expect("[");
   const Token& id = cursor_.next();
@@ -38,6 +38,10 @@ void PatchReader::readSection() {
   expect("(");
   std::string original;
   if (cursor_.peek().kind == TokenKind::Name && !cursor_.is(")")) {
+    if (rewrites) {
+      cursor_.failAt(cursor_.peek(), "a rewrite with a parameter: a rewrite has no original");
+      return;
+    }
     original = cursor_.next().text;
   }
   const Token& close = cursor_.peek();
@@ -47,7 +51,7 @@ void PatchReader::readSection() {
   }
   LuaPatchSection section{
       .id = static_cast<std::uint16_t>(id.number), .pieces = {}, .line = close.line};
-  if (std::ranges::contains(patch_->sections, section.id, &LuaPatchSection::id)) {
+  if (std::ranges::contains(into, section.id, &LuaPatchSection::id)) {
     cursor_.failAt(open, std::format("section {:#06x} is in the patch twice", section.id));
     return;
   }
@@ -56,7 +60,7 @@ void PatchReader::readSection() {
     return;
   }
   section.pieces = std::move(*pieces);
-  patch_->sections.push_back(std::move(section));
+  into.push_back(std::move(section));
 }
 
 // A function's body, from `copied` to its own `end` (consumed): cut where it calls `original`

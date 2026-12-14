@@ -258,6 +258,28 @@ void addSpeciesPacks(const species::SpeciesPacks& packs, std::vector<ModCandidat
   }
 }
 
+// The player's species folder, when there is one, then the species/ folders of the mods packs that
+// are folders, each with its pack's id. A pack whose manifest does not read carries none: it is
+// left out when it mounts.
+std::vector<species::SpeciesSource> speciesSources(const std::filesystem::path& species,
+                                                   std::span<const ModCandidate> candidates) {
+  std::vector<species::SpeciesSource> sources;
+  if (!species.empty()) {
+    sources.push_back({.folder = species});
+  }
+  for (const ModCandidate& candidate : candidates) {
+    const std::filesystem::path folder = candidate.location.root / assets::PackSpeciesFolder;
+    std::error_code error;
+    if (!std::filesystem::is_directory(folder, error)) {
+      continue;
+    }
+    if (auto manifest = assets::readPackManifest(candidate.location)) {
+      sources.push_back({.folder = folder, .pack = std::move(manifest->id)});
+    }
+  }
+  return sources;
+}
+
 } // namespace
 
 core::Result<std::unique_ptr<GameContent>>
@@ -288,6 +310,7 @@ GameContent::mount(const std::filesystem::path& content,
   }
   mounted->packs_ = std::move(*opened);
   OpenedMods modPacks = openMods(mounted->listed_, mods);
+  const std::vector<species::SpeciesSource> sources = speciesSources(species, modPacks.candidates);
   if (!userData.empty()) {
     mounted->userUi_ = std::make_unique<UserUiAddonsFileSystem>(userData);
     for (const LeftOutUiAddonArchive& archive : mounted->userUi_->leftOutArchives()) {
@@ -305,8 +328,8 @@ GameContent::mount(const std::filesystem::path& content,
                        .lastError = {}});
     }
   }
-  if (!species.empty()) {
-    mounted->species_ = std::make_unique<species::SpeciesPacks>(species);
+  if (!sources.empty()) {
+    mounted->species_ = std::make_unique<species::SpeciesPacks>(sources);
     addSpeciesPacks(*mounted->species_, modPacks.candidates);
   }
   std::ranges::move(modPacks.archives, std::back_inserter(mounted->packs_.archives));

@@ -50,6 +50,10 @@ void SessionProgress::setTamerRecord(const TamerRecord& record) {
   parts_->state->tamer.record = record;
 }
 
+void SessionProgress::setTamerLook(TamerLook look) {
+  parts_->state->tamer.look = std::move(look);
+}
+
 void SessionProgress::changeTamerLevel(std::int32_t change) {
   // tamer.c: addTamerLevel keeps the level within its limits.
   SessionState& state = *parts_->state;
@@ -61,12 +65,11 @@ void SessionProgress::countPlayTime(double realSeconds) {
   if (!parts_->state->playing) {
     return;
   }
-  playSeconds_ = std::min(playSeconds_ + realSeconds, MaxPlaySeconds);
+  run_.playSeconds = std::min(run_.playSeconds + realSeconds, MaxPlaySeconds);
 }
 
 void SessionProgress::restart(PlayerNames names, double playSeconds) {
-  names_ = std::move(names);
-  playSeconds_ = playSeconds;
+  run_ = {.names = std::move(names), .playSeconds = playSeconds};
   award_.reset();
 }
 

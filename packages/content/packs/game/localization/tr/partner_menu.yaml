@@ -1,0 +1,131 @@
+# The partner's menu (ui/partner_menu): the status page, the item bag and the care page. The original's own labels
+# (HP, MP, the stats, the item options, the sort orders, the drop's question, bits) come from its text tables.
+tab.status: "Durum"
+tab.items: "Eşyalar"
+tab.care: "Bakım"
+tab.traits: "Özellikler"
+# The pages' names in the compact menu (skin.yaml layout: partner_menu: pages: compact).
+nav.partner: "Partner"
+nav.bag: "Çanta"
+# The partner's species, under its own name (game_menu.c: drawDigimonStatsStrings).
+species: "Cins"
+age: "Yaş"
+# {days} is the partner's age in days; {days:day|days} picks the word by the count (1 day, 2 days).
+age.value: "{days} {days:gün|gün}"
+weight: "Kilo"
+# {weight} is the partner's weight.
+weight.value: "{weight} G"
+# {lives} is the lives the partner has left.
+lives: "Can {lives}"
+happiness: "Mutluluk"
+discipline: "Disiplin"
+virus: "Virüs"
+# The status page's extras (the status_extras option), which the original hides: the tiredness bar, the count of
+# care mistakes and of battles, the hours it is awake, the hours of life it has left and the evolution counter.
+tiredness: "Yorgunluk"
+care_mistakes: "Hatalar"
+battles: "Savaşlar"
+awake: "Uyanık"
+# {wake} and {sleepy} are the times it wakes up and gets sleepy, as 08:00.
+awake.value: "{wake}-{sleepy}"
+# {value} is a number from 0 to 100 (-100 to 100 for happiness) the status page writes as a percentage: happiness,
+# discipline and tiredness.
+percent.value: "%{value}"
+lifetime: "Ömür"
+evolution: "Evrim sayacı"
+# {hours} is a count of game hours.
+hours.value: "{hours} sa"
+# {hours} is the evolution counter and {check} the hours its level checks its evolution from.
+evolution.value: "{hours}/{check} sa"
+evolution.left: "{left} sa kaldı"
+evolution.due: "Vakti geldi"
+# Its species' favourite food (the favorite_food option), with the item's name; "None" when it has none.
+favorite_food: "Sevdiği yemek"
+favorite_food.none: "Yok"
+# The heading of the weather it likes and dislikes (the weather_effects option), over their icons.
+weather.label: "Hava"
+condition.none: "Durumu iyi"
+condition.sleepy: "Uykulu"
+condition.tired: "Yorgun"
+condition.hungry: "Aç"
+condition.needs_toilet: "Tuvaleti geldi"
+condition.sulking: "Küskün"
+condition.injured: "Yaralı"
+condition.sick: "Hasta"
+bag.empty: "-"
+bag.filter_empty: "Çantada bu türden eşya yok."
+# {name} is the item being moved.
+bag.move_prompt: "{name} nereye konsun?"
+# {name} is the item's name in all the bag results.
+bag_result.used: "Kullanıldı: {name}."
+bag_result.refused: "Partnerin bunu istemiyor: {name}."
+bag_result.not_usable_here: "{name} burada kullanılamaz."
+bag_result.not_in_bag: "Orada bir şey yok."
+bag_result.useless: "{name} şu an işe yaramaz."
+bag_result.moved: "Taşındı: {name}."
+bag_result.dropped: "Atıldı: {name}."
+bag_result.sorted: "Çanta sıralandı."
+bag_result.failed: "Bu yapılamaz."
+care.praise: "Öv"
+care.scold: "Azarla"
+care.feed_hint: "Partnerini beslemek için çantadan yiyecek kullan."
+care.training_hint: "Antrenman, sahadaki antrenman noktalarında yapılır."
+throw_target_hint: "Partneri seç"
+care_result.praised: "Partnerini övdün."
+care_result.scolded: "Partnerini azarladın."
+
+# Sections of the DIGIMON profile.
+section.profile: "Profil"
+section.condition: "Kondisyon"
+section.parameter: "Parametre"
+name: "İsim"
+# The small headings of the profile's marks and of the technique details, where the original has pictures.
+profile.special: "Özel"
+profile.type: "Tür"
+profile.active: "Aktif"
+tech.data: "TEKNİK VERİ"
+
+# Equipped moves and finisher.
+tab.tech: "Teknik"
+tech.set: "Teknik seti"
+tech.final: "Bitirici"
+tech.techs: "Teknikler"
+tech.help_first: "Teknik"
+tech.help_second: "yardımı"
+# The help page of the change view (game_menu.c: renderDigimonMovesView, MENU_STATE 8): the two hints, split where
+# the page draws a technique cell and the key of the confirm action.
+tech.help_select_before: "Seçim -"
+tech.help_select_after: "ile teknik seçilir"
+tech.help_cancel_before: "İptal -"
+tech.help_cancel_after: "seçimi kaldırır"
+tech.power: "GÜÇ"
+tech.mp: "MP"
+tech.range: "MENZ"
+tech.effect: "ÖZEL"
+tech.range.1: "Kısa"
+tech.range.2: "Uzun"
+tech.range.3: "Alan"
+tech.range.4: "Kendi"
+tech.effect.1: "Zehir"
+tech.effect.2: "Şaşkınlık"
+tech.effect.3: "Sersemlik"
+tech.effect.4: "Ezilme"
+
+# The technique grid's rows, by specialty (the original draws them as pictures).
+tech.category.0: "ATEŞ"
+tech.category.1: "SAVAŞ"
+tech.category.2: "HAVA"
+tech.category.3: "TOPRAK"
+tech.category.4: "BUZ"
+tech.category.5: "MEKA"
+tech.category.6: "PİSLİK"
+
+tech.change: "Teknikleri değiştir"
+tech.unavailable: "Yalnızca öğrenilen teknikler"
+tech.full: "Üç teknik yuvası dolu"
+tech.need_attack: "Hasar veren bir teknik takılı kalmalı"
+# The traits page (ruleset traits): its heading, the line when none is in force and the form each comes from.
+traits.heading: "Özellikler"
+traits.empty: "Şu an özellik yok."
+# {species} is the name of the form the trait comes from.
+traits.from: "Kaynak: {species}"

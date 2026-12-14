@@ -22,6 +22,7 @@
 #include "mechanics/movement/movement.hpp"
 #include "mechanics/player/player.hpp"
 #include "mechanics/status/status.hpp"
+#include "mechanics/wild/WildEvolution.hpp"
 #include "rules/BattleEnemyDifficulty.hpp"
 
 namespace dwe::game::battle {
@@ -206,6 +207,7 @@ const BattleEvents& Battle::step() {
   if (!core.state.matchClock && endStalemate(core, context)) {
     return core.events;
   }
+  tickWildEvolution(context);
   core.system->tickDecisions(context);
   tickFighterStates(context);
   tickThrownItem(context);

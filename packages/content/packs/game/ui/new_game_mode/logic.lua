@@ -56,13 +56,19 @@ local function prompts(document)
 end
 
 function on_show(document)
+  title_picture.apply(document, title_picture.rules_boxes)
   focused = 1
   refresh(document)
   prompts(document)
   document:get("mode-1"):focus()
 end
 
+function on_tick(document, _seconds)
+  title_picture.apply(document, title_picture.rules_boxes)
+end
+
 function on_setting(document, name)
+  title_picture.apply(document, title_picture.rules_boxes)
   if name == "new_game_mode.revision" then
     refresh(document)
   end

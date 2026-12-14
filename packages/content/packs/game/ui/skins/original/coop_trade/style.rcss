@@ -70,3 +70,6 @@ button.row {
 	color: #a0a0a0;
 	font-size: 20dp;
 }
+.column { background-color: #2d384080; }
+.row .count, .none { color: #b2b2b2; }
+.more { color: #90d9fa; }

@@ -1,0 +1,8 @@
+# The touch controls' layout editor (ui/touch_layout_editor).
+title: "Tata letak sentuh"
+help: "Seret kontrol untuk memindahnya, lalu ubah ukuran atau pisahkan. Esc atau Selesai menyimpan tata letak."
+smaller: "Kecilkan"
+bigger: "Besarkan"
+split: "Pisah / gabung"
+reset: "Atur ulang"
+done: "Selesai"

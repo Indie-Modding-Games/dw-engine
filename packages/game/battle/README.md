@@ -13,6 +13,7 @@ Read [modules/game/battle](../../../apps/docs/modules/game/battle.md).
 - `BattleCombatant.hpp`: a fighter's equipped moves, type, pace and place on the ground
 - `BattleControls.hpp`: the facade's grouped controls (commands, bag, interventions, surroundings)
 - `BattleEvents.hpp`: what happened in a frame, for the UI's animations, numbers and sounds
+- `BattleExtraRules.hpp`: the optional battle_extras section: rules the original does not have, each one off unless turned on
 - `BattleFighter.hpp`: `Fighter` and its parts (body, motion, plan, clash, gauges)
 - `BattleFlights.hpp`: when and where a move's effect touches a fighter
 - `BattleFolderState.hpp`: the Folder battle's orders, stances and defense bars
@@ -29,6 +30,8 @@ Read [modules/game/battle](../../../apps/docs/modules/game/battle.md).
 - `BattleStrategies.hpp`: what a strategy may look at and the strategy registries
 - `BattleSystemId.hpp`: the classic or the Folder battle system
 - `BattleTextKeys.hpp`: the localisation keys of what the battle shows
+- `BattleWeather.hpp`: the field's weather in a battle: its name for the HUD and its change to each specialty's damage
+- `BattleWildEvolution.hpp`: what a wild enemy turns into: the target species, its stats and moves
 - `CoopScaling.hpp`: the co-op difficulty and its scaling factors
 - `EffectBodies.hpp`: what an effect knows of a fighter
 - `EffectGeometry.hpp`: the effect scripts' vectors and colours

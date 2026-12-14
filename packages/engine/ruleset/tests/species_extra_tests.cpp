@@ -432,4 +432,27 @@ TEST_CASE("a slot technique replaces one move of a species' row, and only that o
   CHECK_FALSE(applySlotTechniques(pastRow, table).has_value());
 }
 
+TEST_CASE("the per-species sections take a pack's species by their prefixed ids") {
+  const assets::DiskFileSystem disk;
+  for (const std::string_view section : {"species_extra", "all_species", "mega_step"}) {
+    CAPTURE(section);
+    const auto bytes = disk.readFile(std::filesystem::path{DWE_SCHEMA_DIR} /
+                                     std::format("ruleset_{}.schema.json", section));
+    REQUIRE_MESSAGE(bytes.has_value(), errorOf(bytes));
+    const auto text = core::parseYaml(textOf(*bytes));
+    REQUIRE_MESSAGE(text.has_value(), errorOf(text));
+    constexpr std::array<std::string_view, 1> Annotations{"entryReference"};
+    const auto schema = core::JsonSchema::compile(*text, Annotations);
+    REQUIRE_MESSAGE(schema.has_value(), errorOf(schema));
+    const auto problems = [&](std::string_view yaml) {
+      const auto document = core::parseYaml(yaml);
+      REQUIRE(document.has_value());
+      return std::ranges::count_if(
+          schema->check(*document).problems,
+          [](const core::SchemaProblem& problem) { return problem.message.contains("pattern"); });
+    };
+    CHECK(problems("species:\n  extra:newmon: { field_scale: 0.9 }\n") == 0);
+    CHECK(problems("species:\n  Bad Id: { field_scale: 0.9 }\n") > 0);
+  }
+}
 } // namespace dwe::ruleset

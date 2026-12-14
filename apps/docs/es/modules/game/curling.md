@@ -23,6 +23,9 @@ if (match.finished()) { /* match.result(): 2, 1 o 0 */ }
 - **Controles** (teclado primero): Arriba/Abajo (W/S o flechas) eligen piedra y opción, Izquierda/Derecha (A/D o
   flechas) giran el tiro (Arriba/Abajo desplazan la vista mientras se apunta), Intro o Espacio confirman (piedra, dirección y fuerza cuando el indicador está donde se quiere).
   En mando, la cruceta y el botón de confirmar.
+- **Copas**: la copa de curling de un paquete juega la misma partida con `CurlingAdapter::beginCup`/`finishCup` y
+  `CurlingScreen::startCup`; el marcador va a la tabla de la copa en vez de a la variable 121 (ver
+  [collections](collections.md#copas-de-curling)).
 - **Final**: el resultado va a la variable 121 (`KAR_finishMatch`): 2 si el jugador gana con 10 puntos o más, 1 si
   gana, 0 si pierde o empata. El guion hace el resto: con 2 da una medalla (una sola vez) y, si el jugador
   gana, el primer rival se une a la ciudad (disparador 257).

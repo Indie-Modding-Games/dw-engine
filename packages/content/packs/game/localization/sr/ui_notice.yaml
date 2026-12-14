@@ -1,0 +1,6 @@
+addon_failed: "Interfejs zajednice nije mogao da se koristi: igra se nastavlja bez njega."
+reason.missing: "Interfejs {name} nije instaliran."
+reason.unreadable: "Interfejs {name} nije mogao da se pročita."
+reason.broken: "Interfejs {name} ima grešku."
+reason.plugin: "Dodatak {name} ima grešku i izostavljen je."
+reason.failing: "Interfejs {name} je stalno padao tokom rada; vraćen je podrazumevani."

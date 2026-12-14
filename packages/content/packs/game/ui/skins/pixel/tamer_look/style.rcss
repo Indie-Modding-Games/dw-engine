@@ -1,0 +1,9 @@
+/* The tamer's look page in the new look: the skin picker's box with its brackets and ▶ list
+   (../skin_picker/style.rcss), on the left so the tamer stays in sight. */
+
+#panel {
+	left: 48dp;
+	margin-left: 0;
+	top: 96dp;
+	width: 560dp;
+}

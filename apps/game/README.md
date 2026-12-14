@@ -8,9 +8,12 @@ tests are `dwe_game_tests`. Documentation: [modules/apps/game](https://indie-mod
 
 - `App.hpp`: the game's run: its core (platform, window, content, UI), the game on it, the loop and the exit code
 - `Composition.hpp`: the hand-written composition root that builds every feature with its ports
+- `GameSpeed.hpp`: game speed: one, two or four logic ticks for each of the clock's
+- `ScreenshotTaker.hpp`: the player's screenshot: F8 or Print Screen saves the next frame as a PNG
 - `SessionFeatures.hpp`: the features and controllers that live as long as one game, and their routes
 - `SessionLifecycle.hpp`: the features' lifecycle as a session system (a new game, a loaded save)
 - `StoryBirdTransport.hpp`: opens the bird transport on the story's screen, over the field's ports
+- `WalkAsRookie.hpp`: walk as Rookie: a partner past Rookie walks the field as the Rookie it was in this life
 
 ## Diagram
 

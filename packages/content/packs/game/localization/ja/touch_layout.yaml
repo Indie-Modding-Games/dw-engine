@@ -1,0 +1,8 @@
+# The touch controls' layout editor (ui/touch_layout_editor).
+title: "タッチ配置"
+help: "ボタンをドラッグして移動し、サイズ変更や分割ができます。Esc か「完了」で配置を保存します。"
+smaller: "小さく"
+bigger: "大きく"
+split: "分割 / 結合"
+reset: "リセット"
+done: "完了"

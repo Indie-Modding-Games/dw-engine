@@ -50,8 +50,12 @@ inline constexpr std::string_view StoryNamespace = "story";
 // The folder of the story patches
 // (apps/docs/architecture/story-interpreter.md#moddability-how-a-mod-changes-a-section): each
 // story/patches/<name>.lua returns `{ script = N, sections = { [S] = function(original) ... end }
-// }` and its sections replace those of story/NNN without copying the module.
+// }` and its sections replace those of story/NNN without copying the module. Its `rewrites` table
+// (same shape, functions without `original`) takes the place of the module's sections instead: the
+// `sections` patches of every pack run over a rewrite as over the module's own section.
 inline constexpr std::string_view StoryPatchFolder = "story/patches/";
+inline constexpr std::string_view StoryPatchSections = "sections";
+inline constexpr std::string_view StoryPatchRewrites = "rewrites";
 
 // Spelled here because the runtime never depends on formats; a session test checks them against
 // the emitter's names (story_api_names.hpp).
@@ -127,7 +131,8 @@ struct StorySceneOrders {
 // (StoryPatchFolder) has that section: then the patch's function runs, in its pack's environment,
 // with the module's function as its argument `original` (nil when the module has none). Of two
 // patches of one section the one higher in the pack stack wins (the later id within a pack), and
-// the log says which lost.
+// the log says which lost. A patch's rewrite of a section stands in for the module's function,
+// both when it runs alone and as the `original` of a `sections` patch.
 class StoryLuaHost final : public game::story::SectionHost {
 public:
   // The VM and the file system must outlive the host.

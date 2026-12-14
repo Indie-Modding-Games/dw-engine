@@ -38,6 +38,7 @@ private:
   void applyOrders() noexcept;
   void apply(const PlayOrder& order) noexcept;
   void apply(const StopOrder& order) noexcept;
+  void apply(const GainOrder& order) noexcept;
   void apply(const VolumeOrder& order) noexcept;
   void apply(const MusicOrder& order) noexcept;
   void apply(const MusicStopOrder& order) noexcept;

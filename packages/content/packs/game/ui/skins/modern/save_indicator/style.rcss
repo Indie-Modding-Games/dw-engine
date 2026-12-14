@@ -1,0 +1,13 @@
+/* The save indicator in the modern look: the HUD's chip (../hud/style.rcss, the menu hint) with its hairline border,
+   the word as a caption in the secondary ink.
+
+   Every rule is scoped to #indicator:not(.skin-original): the skins that extend this one mark it skin-original in
+   their skin.yaml (document_classes) and keep none of it. */
+
+#indicator:not(.skin-original) {
+	border: 1dp #2e3a4a;
+	border-radius: 8dp;
+	background-color: #0d121ab8;
+	font-size: 14dp;
+	color: #e9eef5;
+}

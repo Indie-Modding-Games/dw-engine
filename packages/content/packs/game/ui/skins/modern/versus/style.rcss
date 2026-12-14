@@ -9,3 +9,9 @@
 .stepper-value {
 	min-width: 160dp;
 }
+
+/* The card keeps its top where it is from step to step, so the title and the prompts do not jump as it grows. */
+#panel:not(.skin-original) {
+	align-self: flex-start;
+	margin-top: 180dp;
+}

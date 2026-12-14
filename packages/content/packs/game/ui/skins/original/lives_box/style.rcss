@@ -1,0 +1,3 @@
+/* The lives box over the story box's look: a denser fill, so the partner standing behind LIFE doesn't show through
+   (O-161). */
+body #box { background-color: #2d3840f0; }

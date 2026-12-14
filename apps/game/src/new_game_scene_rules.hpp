@@ -1,6 +1,7 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <NewGameInterview.hpp>
 #include <Ruleset.hpp>
 #include <StoryDialogue.hpp>
 #include <VirtualFileSystem.hpp>
@@ -36,6 +37,9 @@ struct NamingRules {
   // The American version's delete: with the name full it takes two letters back (namingDeleteLast
   // steps back before it clears, from a position that stopped at the last letter).
   bool fullDeleteTakesTwo = false;
+  // The "Optional partner name" option (not a rule of the ruleset): OK with no name keeps the
+  // partner's species name.
+  bool partnerMayStayUnnamed = false;
   // A held movement key moves again after `repeatDelayFrames` frames and then every `repeatFrames`
   // (script_common.c: the input's repeat counter), with `frameTicks` engine ticks a frame.
   std::uint32_t repeatDelayFrames = 0;
@@ -87,6 +91,8 @@ struct NewGameSceneRules {
   InterviewHost host;
   SceneSounds sounds;
   NamingRules naming;
+  // A pack's interview (data/new_game_interview), asked instead of the original's questions.
+  std::optional<session::NewGameInterview> interview;
 };
 
 inline constexpr std::string_view NewGameSceneSection = "new_game_scene";

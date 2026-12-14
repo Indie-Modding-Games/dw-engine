@@ -68,6 +68,8 @@ bool runStep(const StepContext& context) {
     return runClear(context);
   case Kind::Hold:
     return runHold(context);
+  case Kind::Show:
+    return runShow(context);
   }
   return true;
 }
@@ -183,6 +185,14 @@ core::Result<std::unique_ptr<Autotest>> Autotest::load(const std::filesystem::pa
   auto parsed = parseAutotestRoute(text);
   if (!parsed) {
     return core::fail(std::format("{}: {}", route.string(), parsed.error().message));
+  }
+  if (parsed->start.settings && parsed->start.settings->is_relative()) {
+    parsed->start.settings = route.parent_path() / *parsed->start.settings;
+  }
+  if (std::error_code missing; parsed->start.settings && !std::filesystem::is_regular_file(
+                                                             *parsed->start.settings, missing)) {
+    return core::fail(
+        std::format("{}: no settings file {}", route.string(), parsed->start.settings->string()));
   }
   if (parsed->start.loadSave && parsed->start.loadSave->is_relative()) {
     parsed->start.loadSave = route.parent_path() / *parsed->start.loadSave;

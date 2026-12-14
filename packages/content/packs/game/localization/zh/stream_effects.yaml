@@ -1,0 +1,10 @@
+# The stream effects' strip (ui/stream_notice) and the effects' names (stream/effects).
+vote: "投票"
+fired: "效果："
+cheer: "打气"
+grumpy: "心情不好"
+second_wind: "重振精神"
+worn_out: "筋疲力尽"
+nature_calls: "内急"
+nap_time: "午睡时间"
+fast_clock: "时钟加速"

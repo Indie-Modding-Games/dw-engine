@@ -19,7 +19,7 @@ namespace {
 
 constexpr std::size_t MaxNameLength = 64;
 constexpr std::size_t MaxVersionLength = 32;
-constexpr std::size_t MaxDocuments = 64;
+constexpr std::size_t MaxDocuments = 128;
 
 // A text shown to the player: one line, not empty, at most `most` bytes.
 std::string shownText(assets::YamlReader& reader, const core::YamlNode& node, std::size_t most) {

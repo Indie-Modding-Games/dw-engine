@@ -7,7 +7,11 @@
 #include <bit>
 #include <cmath>
 #include <iterator>
+#include <string>
+#include <string_view>
 #include <utility>
+
+#include "fonts/BidiRuns.hpp"
 
 namespace dwe::ui {
 namespace {
@@ -56,25 +60,44 @@ Rml::FontMetrics bitmapMetrics(const BitmapFont& font, int size, int scale) {
   };
 }
 
-// A run's width and drawing. `previousAdvance` is the advance of the bitmap glyph before the
-// run, in atlas pixels (0 for none), and comes back as the last one's.
-float bitmapRunWidth(const BitmapFace& face, Rml::StringView run, float letterSpacing,
-                     int& previousAdvance) {
-  float width = 0.0F;
-  for (Rml::StringIteratorU8 it{run}; it; ++it) {
-    const auto character = static_cast<char32_t>(*it);
-    const int advance =
-        glyphAdvance(*face.font->glyph(character), character, face.dialogue, previousAdvance);
-    width += static_cast<float>(advance * face.scale) + letterSpacing;
-  }
-  return width;
+// The glyph a face draws for a character of a bitmap run.
+const BitmapGlyph& faceGlyph(const BitmapFace& face, char32_t character) {
+  return *face.font->glyph(character, face.condensed);
 }
 
+// Where the next glyph goes: `previousAdvance` is the advance of the bitmap glyph before it, in
+// atlas pixels (0 for none), and `previous` that glyph's character for kerning (0 after a space
+// or a fallback run).
 struct Pen {
   float x = 0.0F;
   float baseline = 0.0F;
   int previousAdvance = 0;
+  char32_t previous = 0;
 };
+
+// How far a character moves the pen, in atlas pixels, kerning included; updates the pen's memory.
+int penAdvance(const BitmapFace& face, char32_t character, Pen& pen) {
+  const bool spaceTakesPrevious = face.dialogue && !face.font->extras().fixedSpace;
+  const int advance =
+      glyphAdvance(faceGlyph(face, character), character, spaceTakesPrevious, pen.previousAdvance);
+  if (isSpace(character)) {
+    pen.previous = 0;
+    return advance;
+  }
+  const int kern = pen.previous != 0 ? face.font->extras().kern(pen.previous, character) : 0;
+  pen.previous = character;
+  return advance + kern;
+}
+
+// A run's width.
+float bitmapRunWidth(const BitmapFace& face, Rml::StringView run, float letterSpacing, Pen& pen) {
+  float width = 0.0F;
+  for (Rml::StringIteratorU8 it{run}; it; ++it) {
+    const auto character = static_cast<char32_t>(*it);
+    width += static_cast<float>(penAdvance(face, character, pen) * face.scale) + letterSpacing;
+  }
+  return width;
+}
 
 void addBitmapRun(const BitmapFace& face, Rml::StringView run, Rml::ColourbPremultiplied tint,
                   float letterSpacing, Pen& pen, Rml::Mesh& mesh) {
@@ -83,13 +106,17 @@ void addBitmapRun(const BitmapFace& face, Rml::StringView run, Rml::ColourbPremu
   const float top = pen.baseline - face.metrics.ascent;
   for (Rml::StringIteratorU8 it{run}; it; ++it) {
     const auto character = static_cast<char32_t>(*it);
-    const BitmapGlyph& glyph = *face.font->glyph(character);
-    const int advance = glyphAdvance(glyph, character, face.dialogue, pen.previousAdvance);
+    const BitmapGlyph& glyph = faceGlyph(face, character);
+    const int kern = isSpace(character) || pen.previous == 0
+                         ? 0
+                         : face.font->extras().kern(pen.previous, character);
+    const int advance = penAdvance(face, character, pen);
     if (!isSpace(character)) {
       const Rml::Vector2f cell{static_cast<float>(glyph.x * face.scale),
                                static_cast<float>(glyph.y * face.scale)};
       Rml::MeshUtilities::GenerateQuad(
-          mesh, {std::round(pen.x), top}, {cellWidth, cellHeight}, tint, cell / face.atlasSize,
+          mesh, {std::round(pen.x + static_cast<float>(kern * face.scale)), top},
+          {cellWidth, cellHeight}, tint, cell / face.atlasSize,
           (cell + Rml::Vector2f{cellWidth, cellHeight}) / face.atlasSize);
     }
     pen.x += static_cast<float>(advance * face.scale) + letterSpacing;
@@ -108,56 +135,71 @@ Rml::CallbackTextureSource atlasTexture(assets::Image atlas, Rml::Vector2i atlas
       }};
 }
 
+Rml::StringView viewOf(std::string_view text) {
+  return {text.data(), text.data() + text.size()};
+}
+
 Rml::StringView viewOf(const TextRun& run) {
-  return {run.text.data(), run.text.data() + run.text.size()};
+  return viewOf(run.text);
 }
 
 } // namespace
 
 BitmapFaces::BitmapFaces(Rml::FontEngineInterface& engine, const OriginalLook& look,
-                         std::optional<BitmapFont> font)
-    : engine_{&engine}, look_{&look}, font_{std::move(font)} {}
+                         std::optional<BitmapFont> font, std::optional<BitmapFont> proportional)
+    : engine_{&engine}, look_{&look}, font_{std::move(font)},
+      proportional_{std::move(proportional)} {}
 
-Rml::FontFaceHandle BitmapFaces::faceHandle(bool dialogue, Rml::Style::FontStyle style,
+const BitmapFont* BitmapFaces::active() const {
+  if (proportional_ && !classic_) {
+    return &*proportional_;
+  }
+  return font_ ? &*font_ : nullptr;
+}
+
+Rml::FontFaceHandle BitmapFaces::faceHandle(bool dialogue, bool condensed,
+                                            Rml::Style::FontStyle style,
                                             Rml::Style::FontWeight weight, int size) {
-  const int scale = bitmapScale(size, font_->cellHeight(), dpRatio_);
+  const BitmapFont& font = *active();
+  const int scale = bitmapScale(size, font.cellHeight(), dpRatio_);
   const auto same = [&](const std::unique_ptr<BitmapFace>& face) {
-    return face->dialogue == dialogue && face->style == style && face->weight == weight &&
-           face->size == size && face->scale == scale;
+    return face->font == &font && face->dialogue == dialogue && face->condensed == condensed &&
+           face->style == style && face->weight == weight && face->size == size &&
+           face->scale == scale;
   };
   if (auto found = std::ranges::find_if(faces_, same); found != faces_.end()) {
     return std::bit_cast<Rml::FontFaceHandle>(found->get());
   }
-  const Rml::FontFaceHandle fallback = fallbackHandle(style, weight, scale);
+  const Rml::FontFaceHandle fallback = fallbackHandle(font, style, weight, scale);
   if (fallback == 0) {
     return 0;
   }
-  assets::Image atlas = font_->inkAtlas(scale);
+  assets::Image atlas = font.inkAtlas(scale);
   const Rml::Vector2i atlasSize{static_cast<int>(atlas.width), static_cast<int>(atlas.height)};
   faces_.push_back(std::make_unique<BitmapFace>(BitmapFace{
-      .font = &*font_,
+      .font = &font,
       .dialogue = dialogue,
+      .condensed = condensed,
       .style = style,
       .weight = weight,
       .size = size,
       .scale = scale,
       .fallback = fallback,
-      .metrics = bitmapMetrics(*font_, size, scale),
+      .metrics = bitmapMetrics(font, size, scale),
       .atlasSize = Rml::Vector2f{atlasSize},
       .texture = atlasTexture(std::move(atlas), atlasSize, beforeAtlas_),
   }));
   return std::bit_cast<Rml::FontFaceHandle>(faces_.back().get());
 }
 
-Rml::FontFaceHandle BitmapFaces::fallbackHandle(Rml::Style::FontStyle style,
+Rml::FontFaceHandle BitmapFaces::fallbackHandle(const BitmapFont& font, Rml::Style::FontStyle style,
                                                 Rml::Style::FontWeight weight, int scale) {
   const bool pixelFallback = !look_->fallbackFamily.empty() && look_->fallbackPixels > 0;
   const int fallbackSize =
       pixelFallback
           ? look_->fallbackPixels * scale
-          : std::max(1,
-                     static_cast<int>(std::lround(static_cast<float>(font_->cellHeight() * scale) *
-                                                  look_->fallbackSize)));
+          : std::max(1, static_cast<int>(std::lround(static_cast<float>(font.cellHeight() * scale) *
+                                                     look_->fallbackSize)));
   return engine_->GetFontFaceHandle(look_->fallbackFamily.empty() ? look_->modernFamily
                                                                   : look_->fallbackFamily,
                                     style, weight, fallbackSize);
@@ -174,18 +216,21 @@ int BitmapFaces::stringWidth(const BitmapFace& face, Rml::StringView string,
                              const Rml::TextShapingContext& shaping,
                              Rml::Character priorCharacter) {
   // RmlUi measures a line a word at a time, with the character before each word.
-  const BitmapGlyph* prior = face.font->glyph(static_cast<char32_t>(priorCharacter));
-  int previousAdvance =
-      prior != nullptr && !isSpace(static_cast<char32_t>(priorCharacter)) ? prior->advance : 0;
+  const auto priorText = static_cast<char32_t>(priorCharacter);
+  const BitmapGlyph* prior = face.font->glyph(priorText);
+  const bool bitmapPrior = prior != nullptr && !isSpace(priorText);
+  Pen pen{.previousAdvance = bitmapPrior ? prior->advance : 0,
+          .previous = bitmapPrior ? priorText : 0};
   float width = 0.0F;
   for (const TextRun& run : face.font->splitRuns({string.begin(), string.size()})) {
     if (run.bitmap) {
-      width += bitmapRunWidth(face, viewOf(run), shaping.letter_spacing, previousAdvance);
+      width += bitmapRunWidth(face, viewOf(run), shaping.letter_spacing, pen);
       continue;
     }
     width += static_cast<float>(
         engine_->GetStringWidth(face.fallback, viewOf(run), shaping, Rml::Character::Null));
-    previousAdvance = 0;
+    pen.previousAdvance = 0;
+    pen.previous = 0;
   }
   return static_cast<int>(std::lround(width));
 }
@@ -199,12 +244,21 @@ int BitmapFaces::generateString(Rml::RenderManager& renderManager, const BitmapF
   const float startX = std::round(position.x);
   Pen pen{.x = startX, .baseline = std::round(position.y), .previousAdvance = 0};
   Rml::TexturedMesh glyphs{.mesh = {}, .texture = face.texture.GetTexture(renderManager)};
-  for (const TextRun& run : face.font->splitRuns({string.begin(), string.size()})) {
+  const bool rightToLeft = shaping.text_direction == Rml::Style::Direction::Rtl;
+  auto runs = face.font->splitRuns({string.begin(), string.size()});
+  // A right-to-left run's bitmap signs and fallback letters follow each other from the right.
+  if (rightToLeft) {
+    std::ranges::reverse(runs);
+  }
+  for (const TextRun& run : runs) {
     if (run.bitmap) {
-      addBitmapRun(face, viewOf(run), colour * opacity, shaping.letter_spacing, pen, glyphs.mesh);
+      const std::string reversed = rightToLeft ? reversedCharacters(run.text) : std::string{};
+      addBitmapRun(face, rightToLeft ? viewOf(reversed) : viewOf(run), colour * opacity,
+                   shaping.letter_spacing, pen, glyphs.mesh);
       continue;
     }
     pen.previousAdvance = 0;
+    pen.previous = 0;
     Rml::TexturedMeshList fallbackMeshes;
     pen.x += static_cast<float>(engine_->GenerateString(renderManager, face.fallback, effectsHandle,
                                                         viewOf(run), {pen.x, pen.baseline}, colour,

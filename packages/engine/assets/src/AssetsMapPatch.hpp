@@ -13,9 +13,9 @@
 // Partial overrides of a map's data (apps/docs/formats/maps.md#patches,
 // packages/content/schemas/map_patch.schema.json). A pack ships `map/<id>/patch` next to the map's
 // `map/<id>/data` to change one exit, one NPC slot, an object's sprite or instance, a light or the
-// camera field by field, and the collision whole or by rectangles of cells, without copying the
-// whole map. The patches of the pack whose data wins and of every pack above it apply in stack
-// order; a field a patch gives replaces the data's whole (a vector, a list of waypoints).
+// camera field by field, add NPCs, and the collision whole or by rectangles of cells, without
+// copying the whole map. The patches of the pack whose data wins and of every pack above it apply
+// in stack order; a field a patch gives replaces the data's whole (a vector, a list of waypoints).
 namespace dwe::assets {
 
 class VirtualFileSystem;

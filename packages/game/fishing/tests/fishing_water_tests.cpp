@@ -9,6 +9,9 @@
 #include <optional>
 #include <vector>
 
+#include "steps/FishingFrame.hpp"
+#include "steps/RodMachine.hpp"
+
 namespace {
 
 using namespace dwe;
@@ -47,6 +50,27 @@ Fishing pond() {
   place.spots.assign(6, FishingSpot{.weight = 1, .points = {{-300, -300}, {300, -300}, {0, 300}}});
   place.seaSerpentPath = {{-500, 0}, {500, 0}, {500, 500}};
   return Fishing{rules, tables, place};
+}
+
+// The tension limit a strike on a pulling fish sets with this rod and line bonus.
+std::int32_t limitAfterStrike(Rod rod, std::int32_t lineBonus) {
+  FishingSetup setup;
+  setup.rules.tension.oldRodLimit = 5000;
+  setup.rules.tension.amazingRodLimit = 10000;
+  setup.boosts.lineBonus = lineBonus;
+  FishingScene scene;
+  scene.rod.rod = rod;
+  scene.rod.state = RodState::Hooked;
+  scene.fight.pullTime = 10;
+  scene.fight.fish = Fish{};
+  scene.fight.fish->state = FishState::Pulling;
+  const FishingInput input{.confirmPressed = true};
+  const TopView view;
+  ruleset::Random random{1};
+  FishingFrame frame{.setup = setup, .input = input, .view = view, .random = random, .out = {}};
+  RodMachine{scene, frame}.tick();
+  REQUIRE(scene.rod.state == RodState::Reeling);
+  return scene.rod.tension.limit;
 }
 
 bool hasSeaSerpent(const Fishing& water) {
@@ -135,4 +159,34 @@ TEST_CASE("fishing reel: a reeled-in sea serpent swims to the player, not the wo
     serpent = step.position;
   }
   CHECK(glm::length(serpent - player) < 1.0F);
+}
+
+TEST_CASE("fishing strike: only the first half of a pull hooks the fish") {
+  FightState fight;
+  fight.pullTime = 10;
+  CHECK_FALSE(strikeHooks(fight));
+  fight.fish = Fish{};
+  fight.fish->state = FishState::Nibbling;
+  CHECK_FALSE(strikeHooks(fight));
+  fight.fish->state = FishState::Pulling;
+  fight.fish->framesOnState = 4;
+  CHECK(strikeHooks(fight));
+  fight.fish->framesOnState = 5;
+  CHECK_FALSE(strikeHooks(fight));
+  CHECK_FALSE(strikeLands(pond()));
+}
+
+TEST_CASE("fishing line bonus: a perk adds to the line's tension limit with either rod") {
+  CHECK(limitAfterStrike(Rod::Old, 0) == 5000);
+  CHECK(limitAfterStrike(Rod::Old, 1000) == 6000);
+  CHECK(limitAfterStrike(Rod::Amazing, 1000) == 11000);
+}
+
+TEST_CASE("fishing bite boost: the weather's percent scales a bite chance, never from or to none") {
+  CHECK(boostedBiteChance(40, 0) == 40);
+  CHECK(boostedBiteChance(40, 25) == 50);
+  CHECK(boostedBiteChance(40, -50) == 20);
+  CHECK(boostedBiteChance(0, 100) == 0);
+  CHECK(boostedBiteChance(2, -90) == 1);
+  CHECK(boostedBiteChance(80, 100) == 100);
 }

@@ -39,8 +39,12 @@ Una ruta nueva entra sola en el nivel `daily` del gate (todas las `route-*.yaml`
   `expect_text_fits`, `expect_frame`), no solo con capturas: una captura no falla sola.
 - `remember_frame: <nombre>` guarda el siguiente fotograma; `expect_frame: {like: <nombre>, layout, detail, timeout}`
   espera hasta que un fotograma pase por él ([comprobar un fotograma](../../architecture/render.md#comprobar-un-fotograma)).
+- `show: <documento>` muestra un documento de la UI que no tiene entrada en esta plataforma (la barra del editor del
+  diseño táctil en escritorio), para que una hoja de skins lo capture.
 - Lo que el juego echa a suertes va en pasos `when` o `script_if`, para que la ruta pase con cualquier tirada.
 - Una ruta que nace de un reporte F12 lleva su partida (`load_save:`, relativa a la ruta).
+- Una ruta puede empezar con unos ajustes dados (`settings:`, un settings.yaml relativo a la ruta), que se leen y
+  nunca se escriben; sin él la partida usa los valores por defecto y nunca toca los ajustes del jugador.
 - El código de salida es 0 si todo pasa, 2 si pasa pero se saltaron pasos `walk_to` o `wait`, y 1 si falla.
 
 ## Correr una

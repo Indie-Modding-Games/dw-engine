@@ -1,0 +1,128 @@
+# The partner's menu (ui/partner_menu): the status page, the item bag and the care page. The original's own labels
+# (HP, MP, the stats, the item options, the sort orders, the drop's question, bits) come from its text tables.
+tab.status: "狀態"
+tab.items: "道具"
+tab.care: "照顧"
+tab.traits: "特性"
+# The pages' names in the compact menu (skin.yaml layout: partner_menu: pages: compact).
+nav.partner: "夥伴"
+nav.bag: "包包"
+# The partner's species, under its own name (game_menu.c: drawDigimonStatsStrings).
+species: "種族"
+age: "年齡"
+# {days} is the partner's age in days; {days:day|days} picks the word by the count (1 day, 2 days).
+age.value: "{days}{days:天|天}"
+weight: "體重"
+# {weight} is the partner's weight.
+weight.value: "{weight} G"
+# {lives} is the lives the partner has left.
+lives: "生命 {lives}"
+happiness: "幸福度"
+discipline: "紀律"
+virus: "病毒"
+# The status page's extras (the status_extras option), which the original hides: the tiredness bar, the count of
+# care mistakes and of battles, the hours it is awake, the hours of life it has left and the evolution counter.
+tiredness: "疲勞"
+care_mistakes: "失誤"
+battles: "戰鬥"
+awake: "清醒"
+# {wake} and {sleepy} are the times it wakes up and gets sleepy, as 08:00.
+awake.value: "{wake}-{sleepy}"
+# {value} is a number from 0 to 100 (-100 to 100 for happiness) the status page writes as a percentage: happiness,
+# discipline and tiredness.
+percent.value: "{value}%"
+lifetime: "壽命"
+evolution: "進化計時"
+# {hours} is a count of game hours.
+hours.value: "{hours}小時"
+# {hours} is the evolution counter and {check} the hours its level checks its evolution from.
+evolution.value: "{hours}/{check}小時"
+evolution.left: "剩{left}小時"
+evolution.due: "就是現在"
+# Its species' favourite food (the favorite_food option), with the item's name; "None" when it has none.
+favorite_food: "喜歡的食物"
+favorite_food.none: "無"
+weather.label: "天氣"
+condition.none: "狀態良好"
+condition.sleepy: "想睡覺"
+condition.tired: "疲勞"
+condition.hungry: "肚子餓"
+condition.needs_toilet: "想上廁所"
+condition.sulking: "鬧脾氣"
+condition.injured: "受傷"
+condition.sick: "生病"
+bag.empty: "-"
+bag.filter_empty: "包包裡沒有這類道具。"
+# {name} is the item being moved.
+bag.move_prompt: "要把{name}放在哪裡？"
+# {name} is the item's name in all the bag results.
+bag_result.used: "使用了{name}。"
+bag_result.refused: "你的夥伴不肯接受{name}。"
+bag_result.not_usable_here: "{name}不能在這裡使用。"
+bag_result.not_in_bag: "那裡什麼都沒有。"
+bag_result.useless: "{name}現在沒有效果。"
+bag_result.moved: "移動了{name}。"
+bag_result.dropped: "丟掉了{name}。"
+bag_result.sorted: "包包整理好了。"
+bag_result.failed: "無法這麼做。"
+care.praise: "稱讚"
+care.scold: "責罵"
+care.feed_hint: "要餵夥伴，請使用包包裡的食物。"
+care.training_hint: "訓練要在原野上的訓練場進行。"
+throw_target_hint: "選擇夥伴"
+care_result.praised: "你稱讚了夥伴。"
+care_result.scolded: "你責罵了夥伴。"
+
+# Sections of the DIGIMON profile.
+section.profile: "資料"
+section.condition: "狀態"
+section.parameter: "能力值"
+name: "名字"
+# The small headings of the profile's marks and of the technique details, where the original has pictures.
+profile.special: "專長"
+profile.type: "類型"
+profile.active: "活動"
+tech.data: "招式資料"
+
+# Equipped moves and finisher.
+tab.tech: "招式"
+tech.set: "裝備"
+tech.final: "必殺"
+tech.techs: "招式"
+tech.help_first: "招式"
+tech.help_second: "說明"
+# The help page of the change view (game_menu.c: renderDigimonMovesView, MENU_STATE 8): the two hints, split where
+# the page draws a technique cell and the key of the confirm action.
+tech.help_select_before: "Select - 選擇"
+tech.help_select_after: "以選擇招式"
+tech.help_cancel_before: "取消 -"
+tech.help_cancel_after: "取消選擇招式"
+tech.power: "威力"
+tech.mp: "MP"
+tech.range: "範圍"
+tech.effect: "效果"
+tech.range.1: "近"
+tech.range.2: "遠"
+tech.range.3: "範圍"
+tech.range.4: "自身"
+tech.effect.1: "中毒"
+tech.effect.2: "混亂"
+tech.effect.3: "暈眩"
+tech.effect.4: "壓扁"
+
+# The technique grid's rows, by specialty (the original draws them as pictures).
+tech.category.0: "火"
+tech.category.1: "格鬥"
+tech.category.2: "空"
+tech.category.3: "地"
+tech.category.4: "冰"
+tech.category.5: "機械"
+tech.category.6: "污穢"
+
+tech.change: "更換招式"
+tech.unavailable: "僅限已學會的招式"
+tech.full: "三個招式欄已滿"
+tech.need_attack: "請保留一個攻擊招式"
+traits.heading: "特性"
+traits.empty: "目前沒有特性。"
+traits.from: "來自{species}"

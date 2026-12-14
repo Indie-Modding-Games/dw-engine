@@ -1,0 +1,10 @@
+/* The tamer's look page in the modern look: the pause menu's panel with the skin picker's rows
+   (../skin_picker/style.rcss), on the left so the tamer stays in sight. */
+
+#panel:not(.skin-original) {
+	position: absolute;
+	left: 48dp;
+	top: 96dp;
+	width: 420dp;
+	margin-left: 0;
+}

@@ -10,6 +10,7 @@
 	<div id="box" class="hidden">
 		<div id="panel" class="original-box"></div>
 		<div id="divider"></div>
+		<p id="skip" class="hidden"></p>
 		<div class="row" id="row-0"><span class="label" id="stat-0-label"></span><span class="name" id="stat-0-name" text-key="gym.stat.0"></span><span class="value" id="stat-0"></span><div class="bar" id="stat-0-bar"><div class="track"><div class="fill" id="stat-0-fill"></div></div></div><span class="arrow hidden" id="gain-0-arrow">+</span><span class="gain" id="gain-0"></span></div>
 		<div class="row" id="row-1"><span class="label" id="stat-1-label"></span><span class="name" id="stat-1-name" text-key="gym.stat.1"></span><span class="value" id="stat-1"></span><div class="bar" id="stat-1-bar"><div class="track"><div class="fill" id="stat-1-fill"></div></div></div><span class="arrow hidden" id="gain-1-arrow">+</span><span class="gain" id="gain-1"></span></div>
 		<div class="row" id="row-2"><span class="label" id="stat-2-label"></span><span class="name" id="stat-2-name" text-key="gym.stat.2"></span><span class="value" id="stat-2"></span><div class="bar" id="stat-2-bar"><div class="track"><div class="fill" id="stat-2-fill"></div></div></div><span class="arrow hidden" id="gain-2-arrow">+</span><span class="gain" id="gain-2"></span></div>

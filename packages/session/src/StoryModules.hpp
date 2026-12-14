@@ -3,6 +3,7 @@
 #include <CoreError.hpp>
 #include <ScriptCoroutine.hpp>
 #include <SectionHost.hpp>
+#include <StoryAddedMaps.hpp>
 #include <StoryPatches.hpp>
 
 #include <cstdint>
@@ -22,12 +23,12 @@ class ScriptVm;
 
 namespace dwe::session {
 
-// The story's Lua modules (story/NNN), their patches and a section a tool sent: what a section's
-// coroutine runs.
+// The story's Lua modules (story/NNN), their patches, the story modules of the maps packs add
+// (StoryAddedMaps.hpp) and a section a tool sent: what a section's coroutine runs.
 class StoryModules {
 public:
   StoryModules(script::ScriptVm& vm, const assets::VirtualFileSystem& files)
-      : vm_{&vm}, files_{&files}, patches_{vm, files} {}
+      : vm_{&vm}, files_{&files}, patches_{vm, files}, addedMaps_{files} {}
 
   // Whether the packs' story modules come from this engine's dwx: the first one (script 0, which
   // the base pack always has) must carry its header, so outdated content stops the game when it
@@ -39,6 +40,10 @@ public:
   }
   // Drops the loaded modules and patches: they load again from the packs on the next section.
   void clear();
+  // The number of a map by its id (an added map's is the engine's), for the orders that take one.
+  [[nodiscard]] std::optional<std::int32_t> mapNumber(std::string_view id) {
+    return addedMaps_.numberOf(id);
+  }
   // A tool's one-shot section (the control channel's story_run with code,
   // apps/docs/guides/remote-control.md): `source` is a story patch for the section's script (the
   // shape of StoryPatchFolder's files) that has the section. The next start of that section runs
@@ -77,11 +82,16 @@ private:
 
   core::Result<const script::ScriptModule*> module(std::uint16_t script);
   [[nodiscard]] core::Result<void> checkHeader(const assets::AssetId& id) const;
+  // An added map's map-head section: set_script of the map's script, then its on_enter.
+  core::Result<script::ScriptCoroutine> openMapHead(const AddedMapStory& map);
 
   script::ScriptVm* vm_;
   const assets::VirtualFileSystem* files_;
   std::map<std::uint16_t, script::ScriptModule> modules_;
   StoryPatches patches_;
+  AddedMapStories addedMaps_;
+  // The map-head sections of the added maps, by map number.
+  std::map<std::int32_t, script::ScriptModule> mapHeads_;
   std::optional<StagedSection> staged_;
 };
 

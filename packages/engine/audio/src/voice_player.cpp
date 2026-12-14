@@ -11,6 +11,8 @@ namespace {
 
 constexpr float FadeStep =
     static_cast<float>(1.0 / (StopFadeSeconds * static_cast<double>(MixSampleRate)));
+constexpr float GainStep =
+    static_cast<float>(1.0 / (VolumeRampSeconds * static_cast<double>(MixSampleRate)));
 
 } // namespace
 
@@ -27,8 +29,8 @@ void VoicePlayer::start(const PlayOrder& order) {
   state_ = State::Playing;
   voice_ = order.voice;
   bus_ = order.bus;
-  const StereoGains pan = panGains(order.pan, order.clip->channels);
-  gains_ = {.left = pan.left * order.gain, .right = pan.right * order.gain};
+  loudness_ = {
+      .pan = panGains(order.pan, order.clip->channels), .gain = order.gain, .target = order.gain};
   reverbSend_ = order.reverbSend;
   cursor_.start(*order.clip, static_cast<double>(order.clip->sampleRate) /
                                  static_cast<double>(MixSampleRate) *
@@ -43,6 +45,10 @@ void VoicePlayer::stop() {
   stopping_ = true;
 }
 
+void VoicePlayer::setGain(float gain) {
+  loudness_.target = std::isfinite(gain) ? std::clamp(gain, 0.0F, 1.0F) : loudness_.target;
+}
+
 void VoicePlayer::release() {
   state_ = State::Idle;
   cursor_.clear();
@@ -54,9 +60,12 @@ void VoicePlayer::mixInto(std::span<float> frames, std::span<float> send,
   const std::uint16_t lastChannel = cursor_.lastChannel();
   for (std::size_t i = 0; i < frameCount && state_ == State::Playing; ++i) {
     const float envelope = enveloped_ ? envelope_.advance() : 1.0F;
-    const float gain = busGains[i] * fade_ * envelope;
-    const float left = cursor_.sample(0) * gains_.left * gain;
-    const float right = cursor_.sample(lastChannel) * gains_.right * gain;
+    float& now = loudness_.gain;
+    now = now < loudness_.target ? std::min(loudness_.target, now + GainStep)
+                                 : std::max(loudness_.target, now - GainStep);
+    const float gain = busGains[i] * fade_ * envelope * now;
+    const float left = cursor_.sample(0) * loudness_.pan.left * gain;
+    const float right = cursor_.sample(lastChannel) * loudness_.pan.right * gain;
     frames[i * OutputChannels] += left;
     frames[(i * OutputChannels) + 1] += right;
     if (reverbSend_ > 0.0F) {

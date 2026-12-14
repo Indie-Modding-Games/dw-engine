@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Field weather shelters",
+  "description": "field/weather_shelters.yaml of the game pack: where rain and snow stop on a map, under roofs and eaves (packages/game/weather, an engine improvement). Only the look.",
+  "type": "object",
+  "required": ["shelters"],
+  "additionalProperties": false,
+  "properties": {
+    "shelters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["maps", "rects"],
+        "additionalProperties": false,
+        "properties": {
+          "maps": {
+            "description": "Map ids, or prefixes ending in *.",
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "pattern": "^[a-z0-9_]+\\*?$" }
+          },
+          "rects": {
+            "description": "Rectangles of the map's background, in background pixels from its top-left corner.",
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["x", "y", "width", "height"],
+              "additionalProperties": false,
+              "properties": {
+                "x": { "type": "integer", "minimum": 0 },
+                "y": { "type": "integer", "minimum": 0 },
+                "width": { "type": "integer", "minimum": 1 },
+                "height": { "type": "integer", "minimum": 1 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

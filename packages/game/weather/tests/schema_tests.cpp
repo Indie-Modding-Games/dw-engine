@@ -1,43 +1,19 @@
-#include <CoreYaml.hpp>
-#include <JsonSchema.hpp>
 #include <WeatherClimate.hpp>
 
 #include <doctest/doctest.h>
 
 #include <filesystem>
-#include <format>
-#include <fstream>
-#include <sstream>
 #include <string>
+
+#include "SchemaCheck.hpp"
 
 namespace {
 
-std::string readText(const std::filesystem::path& path) {
-  std::ifstream file{path};
-  std::stringstream text;
-  text << file.rdbuf();
-  return text.str();
-}
+using weather_test::problemsOf;
+using weather_test::readText;
 
 dwe::core::JsonSchema weatherSchema() {
-  auto tree = dwe::core::parseYaml(
-      readText(std::filesystem::path{DWE_SCHEMA_DIR} / "field_weather.schema.json"));
-  REQUIRE(tree.has_value());
-  auto schema = dwe::core::JsonSchema::compile(*tree);
-  REQUIRE(schema.has_value());
-  return std::move(*schema);
-}
-
-// The schema's problems with a document, one per line.
-std::string problemsOf(const dwe::core::JsonSchema& schema, const std::string& yaml) {
-  auto document = dwe::core::parseYaml(yaml);
-  REQUIRE(document.has_value());
-  std::string problems;
-  for (const dwe::core::SchemaProblem& problem : schema.check(*document).problems) {
-    problems +=
-        std::format("{}:{}: {}: {}\n", problem.line, problem.column, problem.path, problem.message);
-  }
-  return problems;
+  return weather_test::schemaNamed("field_weather.schema.json");
 }
 
 } // namespace
@@ -55,4 +31,19 @@ TEST_CASE("the pack's field weather follows its schema and loads") {
   CHECK(problemsOf(schema, head).empty());
   CHECK_FALSE(problemsOf(schema, head + "fronts: { chance: 0.5, reach: 1 }\n").empty());
   CHECK_FALSE(problemsOf(schema, head + "    neighbours: [\"Not An Id\"]\n").empty());
+}
+
+TEST_CASE("an area can list a pack's maps by their pack-prefixed ids") {
+  const dwe::core::JsonSchema schema = weatherSchema();
+  const std::string yaml = "period_hours: 3\nkeep_chance: 0.5\nfade_seconds: 8\n"
+                           "no_weather: [extra:cave*]\n"
+                           "areas:\n  - id: a\n    maps: [a*, extra:shore01]\n"
+                           "    weights: { clear: 1 }\n";
+  CHECK(problemsOf(schema, yaml).empty());
+  const auto rules = dwe::game::weather::parseClimateRules(yaml);
+  REQUIRE(rules.has_value());
+  REQUIRE(rules->areaOf("extra:shore01", false) != nullptr);
+  CHECK(rules->areaOf("extra:shore01", false)->id == "a");
+  CHECK(rules->areaOf("extra:cave02", false) == nullptr);
+  CHECK(rules->areaOf("shore01", false) == nullptr);
 }

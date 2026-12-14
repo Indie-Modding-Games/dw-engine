@@ -416,7 +416,7 @@ guía).
   `LeadQuietPaces` (40) de sus propios pasos de instantánea sin noticias: un fotograma largo de la partida del guía, o
   de la del propio anfitrión, ya no le quita el puesto. Un seguidor cuenta cualquier mensaje de su guía como noticia
   antes de mirar su silencio.
-- **Por defecto.** La opción «Exploración» de las salas empieza en libre (`ui/api/option_list/game.lua`,
+- **Por defecto.** La opción «Exploración» de las salas empieza en libre (`ui/api/option_list/game_coop.lua`,
   `coop_roam`); el ajuste parecido al original conserva «Juntos».
 
 Comprobación en vivo (cuatro partidas: el anfitrión y tres invitados, compilación de depuración, unos 35 minutos): los

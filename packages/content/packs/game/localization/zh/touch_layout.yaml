@@ -1,0 +1,8 @@
+# The touch controls' layout editor (ui/touch_layout_editor).
+title: "触控布局"
+help: "拖动控件即可移动，然后调整大小或拆分。按 Esc 或“完成”保存布局。"
+smaller: "缩小"
+bigger: "放大"
+split: "拆分 / 合并"
+reset: "重置"
+done: "完成"

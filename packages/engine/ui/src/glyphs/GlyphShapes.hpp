@@ -8,9 +8,21 @@
 
 namespace dwe::ui {
 
-enum class MarkPlace : std::uint8_t { Above, Below };
+// Where a mark goes: over the letter or under it (centred), under its right foot (the ogonek),
+// across the middle of its ink, of its left stem or of its right stem's top (ł, Ł, đ), at its top
+// right corner (the Vietnamese horn), or as a slash corner to corner (ø).
+enum class MarkPlace : std::uint8_t {
+  Above,
+  Below,
+  BelowRight,
+  Through,
+  ThroughLeft,
+  ThroughRightTop,
+  Horn,
+  Slash
+};
 
-// An accent's drawing and whether it goes over the letter or under it.
+// An accent's drawing and where it goes; an empty drawing above only takes the dot off (ı).
 struct Mark {
   Drawing drawing;
   MarkPlace place = MarkPlace::Above;

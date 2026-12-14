@@ -19,6 +19,9 @@ namespace dwe::screens {
 // (NumberColour) and the icon (NumberIcon).
 inline constexpr std::string_view DamageRevisionSetting = "battle.damage.revision";
 inline constexpr std::string_view DamageNumbersSetting = "battle.damage.numbers";
+// One value per number of DamageNumbersSetting, in its order: how its hit's specialty fared against
+// the defender's (the damage arrows, an engine addition; game::battle::advantageOf, 0 for none).
+inline constexpr std::string_view DamageAdvantagesSetting = "battle.damage.advantages";
 // The same for the numbers over the partner on the field (ui/field_numbers/document).
 inline constexpr std::string_view FieldNumbersRevisionSetting = "field.numbers.revision";
 inline constexpr std::string_view FieldNumbersSetting = "field.numbers";
@@ -51,6 +54,7 @@ struct ShownNumber {
   std::int32_t value = 0;
   NumberColour colour = NumberColour::Plain;
   NumberIcon icon = NumberIcon::None;
+  std::int32_t advantage = 0;
 
   friend bool operator==(const ShownNumber&, const ShownNumber&) = default;
 };
@@ -70,7 +74,8 @@ public:
   // Queues `value` over `fighter` (0 the partner, then the enemies), anchored at its feet as the
   // screen shows them now. A fighter whose queue took 8 since it was last empty takes no more.
   void add(std::size_t fighter, std::int32_t value, NumberColour colour,
-           std::optional<WindowFraction> feet, NumberIcon icon = NumberIcon::None);
+           std::optional<WindowFraction> feet, NumberIcon icon = NumberIcon::None,
+           std::int32_t advantage = 0);
   // One battle frame: each queue moves and draws its numbers (renderEntityText).
   void step();
   // Takes every number away (removeEntityText for each fighter); a new DamageNumbers starts with
@@ -92,6 +97,7 @@ private:
     std::int32_t value = 0;
     NumberColour colour = NumberColour::Plain;
     NumberIcon icon = NumberIcon::None;
+    std::int32_t advantage = 0;
     std::int32_t frame = 0;
   };
   struct Queue {
@@ -113,5 +119,7 @@ private:
 // to where the last one did, one frame behind; at 1, settingsOf(numbers.shown()).
 [[nodiscard]] ScreenSettings settingsOf(const DamageNumbers& numbers, float progress,
                                         std::string_view setting = DamageNumbersSetting);
+// DamageAdvantagesSetting for the numbers shown.
+[[nodiscard]] ScreenSetting advantagesOf(const std::vector<ShownNumber>& shown);
 
 } // namespace dwe::screens

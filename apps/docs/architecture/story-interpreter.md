@@ -433,7 +433,8 @@ return sections
   the clock crosses, and once when a game starts (`initializeScripts`), adds 1 to the day counters (variables
   28–31) unless they are 255, and clears bit 0x80 of variable 2 (`script_common.c: dailyPStatTrigger`). The date
   commands can call `CalendarAdapter::startNewDays`. The card shop that the original restocks that day is left
-  for after Milestone 1. The original has no seasons.
+  for after Milestone 1. The original has no seasons. A ruleset may also list `new_day.daily_triggers`, triggers
+  each new day unsets (a script's once-a-day stock); the original has none.
 
 ### Save section (on top of Q8 of script warps (b))
 
@@ -493,7 +494,7 @@ the city. Its path needs **talking** (section by NPC id), a **scripted battle** 
   `story.set_var(n, v)`… A mod uses them like the generated Lua. What a mod **cannot** do: touch the coroutine, the
   continuation stack, or ask for sections outside the entries (a mod that wants to run a section asks for it with
   `story.request(...)`, which honors the "one script at a time" rule).
-- **API version:** S2, on publishing `story`, raised `LuaApiVersion` from 1.1.0 to **1.2.0** (it is 1.4.0 today, see the
+- **API version:** S2, on publishing `story`, raised `LuaApiVersion` from 1.1.0 to **1.2.0** (it is 1.6.0 today, see the
   [Lua API](../modding/lua-api.md)). The base package does not declare `api:` ([S2 cut 4](#s2-cut-4-decisions)).
 - **Neutral names** ("Decided by the coordinator, 2026-10-22"): the `story` functions and the keys a mod sees
   do not name a franchise, console or company. Six commands are renamed on emit (`load_digimon` →

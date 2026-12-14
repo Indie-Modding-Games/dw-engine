@@ -1,0 +1,8 @@
+# The DS panel's home (ui/digibuddy): its entries. Care and the menu reuse pause_menu.* and hud.menu.
+partner: "Partner"
+bag: "Tas"
+city: "Kemakmuran"
+evolution: "Evolusi"
+guides: "Panduan"
+soon: "Segera"
+settings: "Pengaturan"

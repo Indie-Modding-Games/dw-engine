@@ -149,6 +149,18 @@ body .gain {
 
 /* trn_reward.c: the brains course's box under the stats (createMenuBox(2, -88, 18, 176, 48), 35 tall for a move),
    its text 10 pixels in; the script puts each line at its row (6, 18 or 34 pixels down). */
+body #box #skip {
+	position: absolute;
+	right: 0;
+	top: -27dp;
+	font-size: 14dp;
+	white-space: nowrap;
+}
+
+body #box #skip.hidden {
+	display: none;
+}
+
 body #notes {
 	position: absolute;
 	left: 50%;

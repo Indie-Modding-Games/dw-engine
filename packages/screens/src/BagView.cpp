@@ -1,4 +1,5 @@
 #include <BagView.hpp>
+#include <CareMenuView.hpp>
 
 #include <algorithm>
 #include <cstddef>
@@ -26,6 +27,7 @@ constexpr std::string_view ItemColorField = "item_color";
 constexpr std::string_view IconField = "icon";
 constexpr std::string_view IconRectField = "icon_rect";
 constexpr std::string_view FavoriteField = "favorite";
+constexpr std::string_view CareField = "care";
 
 // The items' icons (utils2.c: setItemTexture): ETCDAT/ITEM.TIM, a 16 x 16 cell per item in rows of
 // 16, by the item's original number, with the item's palette. A cell that starts at texel 0xF0 is
@@ -43,10 +45,19 @@ bool usableIn(const assets::ItemEntry* entry, const game::inventory::UseRules& r
   return entry != nullptr && std::ranges::contains(colors, entry->itemColor);
 }
 
+std::string careOf(const game::inventory::ItemEffects* effects, std::string_view item) {
+  if (effects == nullptr) {
+    return {};
+  }
+  const auto effect = effects->resolve(item);
+  return effect ? careKindsOf(*effect) : std::string{};
+}
+
 BagSlotView slotViewOf(const std::optional<game::inventory::Stack>& slot,
                        const assets::ItemTable& items, const NameKeys& names,
                        const game::inventory::UseRules& rules, game::inventory::UseContext context,
-                       std::optional<std::string_view> favoriteFood) {
+                       std::optional<std::string_view> favoriteFood,
+                       const game::inventory::ItemEffects* effects) {
   if (!slot) {
     return {};
   }
@@ -65,7 +76,8 @@ BagSlotView slotViewOf(const std::optional<game::inventory::Stack>& slot,
           .itemColor = entry->itemColor,
           .icon = std::move(icon.image),
           .iconRect = std::move(icon.rect),
-          .favorite = favoriteFood.has_value() && entry->id == *favoriteFood};
+          .favorite = favoriteFood.has_value() && entry->id == *favoriteFood,
+          .care = careOf(effects, entry->id)};
 }
 
 } // namespace
@@ -86,11 +98,12 @@ std::optional<ItemIconView> itemIconOf(const assets::ItemEntry& entry) {
 
 BagView bagViewOf(const game::inventory::Inventory& inventory, const assets::ItemTable& items,
                   const NameKeys& names, game::inventory::UseContext context,
-                  std::optional<std::string_view> favoriteFood) {
+                  std::optional<std::string_view> favoriteFood,
+                  const game::inventory::ItemEffects* effects) {
   BagView view{.slots = {}, .money = inventory.money()};
   for (const std::optional<game::inventory::Stack>& slot : inventory.slots()) {
     view.slots.push_back(
-        slotViewOf(slot, items, names, inventory.rules().use, context, favoriteFood));
+        slotViewOf(slot, items, names, inventory.rules().use, context, favoriteFood, effects));
   }
   return view;
 }
@@ -126,6 +139,7 @@ ScreenSettings settingsOf(const BagView& view) {
         {.name = listEntryName(BagSlotList, index, IconRectField), .value = slot.iconRect});
     settings.push_back(
         {.name = listEntryName(BagSlotList, index, FavoriteField), .value = slot.favorite});
+    settings.push_back({.name = listEntryName(BagSlotList, index, CareField), .value = slot.care});
   }
   return settings;
 }

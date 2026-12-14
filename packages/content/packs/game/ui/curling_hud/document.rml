@@ -7,55 +7,66 @@
 	<script src="logic.lua"></script>
 </head>
 <body>
-	<div id="plates">
-		<img id="opponent-box" src="/map/frzl17/texture4/000?palette=8" rect="24 56 48 32"/>
-		<img id="opponent-face" src="/map/frzl17/texture4/000?palette=10" rect="144 24 32 32"/>
-		<img id="opponent-face-2" class="hidden" src="/map/frzl17/texture4/000?palette=12" rect="176 24 32 32"/>
-		<img id="player-box" src="/map/frzl17/texture4/000?palette=7" rect="24 56 48 32"/>
-		<img id="player-face" src="/map/frzl17/texture4/000?palette=9" rect="112 24 32 32"/>
-	</div>
-	<!-- Each team's score as text and the start sign's words, for the looks that draw their own plates. -->
-	<div id="score-plates">
-		<p id="score-0-plate" class="score-plate"></p>
-		<p id="score-1-plate" class="score-plate"></p>
-	</div>
-	<p id="ready-text" class="hidden" text-key="curling.ready"></p>
-	<img id="ready" class="hidden" src="/map/frzl17/texture4/000?palette=11" rect="104 62 151 10"/>
-	<div id="gauge" class="hidden">
-		<img id="gauge-frame" src="/map/frzl17/texture4/000?palette=7" rect="0 24 48 16"/>
-		<img id="chevron-1" class="chevron" src="/map/frzl17/texture4/000?palette=7" rect="48 24 16 16"/>
-		<img id="chevron-2" class="chevron" src="/map/frzl17/texture4/000?palette=7" rect="48 24 16 16"/>
-		<img id="chevron-3" class="chevron" src="/map/frzl17/texture4/000?palette=7" rect="48 24 16 16"/>
-		<img id="chevron-4" class="chevron" src="/map/frzl17/texture4/000?palette=7" rect="48 24 16 16"/>
-		<img id="chevron-5" class="chevron" src="/map/frzl17/texture4/000?palette=7" rect="48 24 16 16"/>
-		<img id="chevron-6" class="chevron" src="/map/frzl17/texture4/000?palette=7" rect="48 24 16 16"/>
-		<img id="chevron-7" class="chevron" src="/map/frzl17/texture4/000?palette=7" rect="48 24 16 16"/>
-		<img id="chevron-8" class="chevron" src="/map/frzl17/texture4/000?palette=7" rect="48 24 16 16"/>
-		<img id="chevron-9" class="chevron" src="/map/frzl17/texture4/000?palette=7" rect="48 24 16 16"/>
-		<img id="chevron-10" class="chevron" src="/map/frzl17/texture4/000?palette=3" rect="48 24 16 16"/>
-	</div>
-	<div id="scores">
-		<img id="score-1-tens" class="digit" src="/map/frzl17/texture4/000?palette=1" rect="64 24 16 16"/>
-		<img id="score-1-units" class="digit" src="/map/frzl17/texture4/000?palette=1" rect="64 24 16 16"/>
-		<img id="score-0-tens" class="digit" src="/map/frzl17/texture4/000?palette=1" rect="64 24 16 16"/>
-		<img id="score-0-units" class="digit" src="/map/frzl17/texture4/000?palette=1" rect="64 24 16 16"/>
-	</div>
-	<img id="hand" class="hidden" src="/map/frzl17/texture4/000?palette=8" rect="0 40 24 24"/>
-	<div id="recruit" class="hidden">
-		<div class="recruit-line"><span id="recruit-score"></span><span id="recruit-throws"></span></div>
-		<div class="recruit-line"><span id="recruit-standing"></span><span id="recruit-perfect"></span></div>
-	</div>
-	<div id="box" class="original-look hidden">
-		<div id="rows">
-			<div class="row color-7" id="hint_name"></div>
-			<div class="row color-1" id="hint_1"></div>
-			<div class="row color-1" id="hint_2"></div>
-			<div class="row color-1" id="hint_3"></div>
+	<div id="match">
+		<div id="plates">
+			<img id="opponent-box" src="/map/frzl17/texture4/000?palette=8" rect="24 56 48 32"/>
+			<img id="opponent-face" src="/map/frzl17/texture4/000?palette=10" rect="144 24 32 32"/>
+			<img id="opponent-face-2" class="hidden" src="/map/frzl17/texture4/000?palette=12" rect="176 24 32 32"/>
+			<img id="player-box" src="/map/frzl17/texture4/000?palette=7" rect="24 56 48 32"/>
+			<img id="player-face" src="/map/frzl17/texture4/000?palette=9" rect="112 24 32 32"/>
 		</div>
-		<div id="question">
-			<div class="row color-1" id="play"><span class="bar" id="play-bar"></span><span class="cursor"></span><span class="run" text-key="curling.prompt.play"></span></div>
-			<div class="row color-1" id="rules"><span class="bar" id="rules-bar"></span><span class="cursor"></span><span class="run" text-key="curling.prompt.rules"></span></div>
+		<!-- Each team's score as text and the start sign's words, for the looks that draw their own plates. -->
+		<div id="score-plates">
+			<p id="score-0-plate" class="score-plate"></p>
+			<p id="score-1-plate" class="score-plate"></p>
 		</div>
+		<p id="ready-text" class="hidden" text-key="curling.ready"></p>
+		<img id="ready" class="hidden" src="/map/frzl17/texture4/000?palette=11" rect="104 62 151 10"/>
+		<div id="gauge" class="hidden">
+			<img id="gauge-frame" src="/map/frzl17/texture4/000?palette=7" rect="0 24 48 16"/>
+			<img id="chevron-1" class="chevron" src="/map/frzl17/texture4/000?palette=7" rect="48 24 16 16"/>
+			<img id="chevron-2" class="chevron" src="/map/frzl17/texture4/000?palette=7" rect="48 24 16 16"/>
+			<img id="chevron-3" class="chevron" src="/map/frzl17/texture4/000?palette=7" rect="48 24 16 16"/>
+			<img id="chevron-4" class="chevron" src="/map/frzl17/texture4/000?palette=7" rect="48 24 16 16"/>
+			<img id="chevron-5" class="chevron" src="/map/frzl17/texture4/000?palette=7" rect="48 24 16 16"/>
+			<img id="chevron-6" class="chevron" src="/map/frzl17/texture4/000?palette=7" rect="48 24 16 16"/>
+			<img id="chevron-7" class="chevron" src="/map/frzl17/texture4/000?palette=7" rect="48 24 16 16"/>
+			<img id="chevron-8" class="chevron" src="/map/frzl17/texture4/000?palette=7" rect="48 24 16 16"/>
+			<img id="chevron-9" class="chevron" src="/map/frzl17/texture4/000?palette=7" rect="48 24 16 16"/>
+			<img id="chevron-10" class="chevron" src="/map/frzl17/texture4/000?palette=3" rect="48 24 16 16"/>
+		</div>
+		<div id="scores">
+			<img id="score-1-tens" class="digit" src="/map/frzl17/texture4/000?palette=1" rect="64 24 16 16"/>
+			<img id="score-1-units" class="digit" src="/map/frzl17/texture4/000?palette=1" rect="64 24 16 16"/>
+			<img id="score-0-tens" class="digit" src="/map/frzl17/texture4/000?palette=1" rect="64 24 16 16"/>
+			<img id="score-0-units" class="digit" src="/map/frzl17/texture4/000?palette=1" rect="64 24 16 16"/>
+		</div>
+		<img id="hand" class="hidden" src="/map/frzl17/texture4/000?palette=8" rect="0 40 24 24"/>
+		<div id="recruit" class="hidden">
+			<div class="recruit-line"><span id="recruit-score"></span><span id="recruit-throws"></span></div>
+			<div class="recruit-line"><span id="recruit-standing"></span><span id="recruit-perfect"></span></div>
+		</div>
+		<div id="box" class="original-look hidden">
+			<div id="rows">
+				<div class="row color-7" id="hint_name"></div>
+				<div class="row color-1" id="hint_1"></div>
+				<div class="row color-1" id="hint_2"></div>
+				<div class="row color-1" id="hint_3"></div>
+			</div>
+			<div id="question">
+				<div class="row color-1" id="play"><span class="bar" id="play-bar"></span><span class="cursor"></span><span class="run" text-key="curling.prompt.play"></span></div>
+				<div class="row color-1" id="rules"><span class="bar" id="rules-bar"></span><span class="cursor"></span><span class="run" text-key="curling.prompt.rules"></span></div>
+			</div>
+		</div>
+	</div>
+	<div id="cup" class="hidden">
+		<div id="cup-name"></div>
+		<div id="cup-match"></div>
+		<div class="cup-row" id="cup-row-0"><span class="cup-team" id="cup-team-0"></span><span class="cup-record" id="cup-record-0"></span></div>
+		<div class="cup-row" id="cup-row-1"><span class="cup-team" id="cup-team-1"></span><span class="cup-record" id="cup-record-1"></span></div>
+		<div class="cup-row" id="cup-row-2"><span class="cup-team" id="cup-team-2"></span><span class="cup-record" id="cup-record-2"></span></div>
+		<div class="cup-row" id="cup-row-3"><span class="cup-team" id="cup-team-3"></span><span class="cup-record" id="cup-record-3"></span></div>
+		<div id="cup-result"></div>
 	</div>
 </body>
 </rml>

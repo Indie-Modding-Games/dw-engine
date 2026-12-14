@@ -259,6 +259,153 @@ last Classic one on Hard only ends with the player's help, as in the mod.
 Tests: `difficulty_tests.cpp` (the original ruleset changes nothing, each stat and its caps, the late step, the
 floor's rounding and in both systems, fixed fights, a boss battle frame by frame against the original rules).
 
+## Pack additions
+
+Engine additions for packs, not in the original. Each one is off or empty in the base game's ruleset and tables, so
+base content plays exactly as before; a pack turns it on with its own data.
+
+### Added specialties
+
+The base game's seven specialties (0 fire to 6 filth) stay implicit in `battle.yaml` (`affinity.factors`) and
+`evolution.yaml` (`moves.specialty_blocks`). A ruleset's optional `specialties` section (schema
+`ruleset_specialties`, `packages/engine/ruleset/src/Specialties.hpp`) adds more after them, special 7 onwards:
+
+```yaml
+# rules/<id>/specialties.yaml
+added:
+  - id: light
+    name: mypack.specialty.light      # a text key of the packs' localization
+    icon: /ui/mypack/light.png        # drawn where a specialty's icon shows (grid, command strip)
+    spark: 2                          # the base specialty whose hit spark colour it borrows
+    techniques: [mypack:glow, mypack:flare]
+    attack: [10, 10, 10, 10, 10, 10, 15, 10]   # against the base seven, then every added one
+    defense: [10, 10, 10, 10, 10, 10, 5]       # each base specialty's techniques against it
+```
+
+`applyRulesetAdditions` grows the affinity chart to N × N (a `chart:` list replaces it whole), and
+`readEvolutionRules` makes each added specialty's `techniques` the block an evolution teaches from. On the partner
+menu the technique grid keeps the original's 56 cells as its first page; the techniques of the added specialties (and
+any other learnable technique a pack adds) fill the next pages, one row per specialty, reached with up and down past
+the grid's edge. The battle strip and the versus strip draw an added specialty's `icon` (`battle.menu.<n>.icon_image`,
+`versus.f.<n>.menu.<n>.icon_image`). The gym's blackboard teaches its `techniques` too, first listed first, with the
+weights of the base lists' ranks (`game::gym::addSpecialMoves`; a ruleset that already lists moves for that special
+keeps its own).
+
+### Support techniques
+
+A move of the table may carry `support:` (schema `moves`):
+
+```yaml
+- id: mypack:mend
+  range: 4
+  support: { heal_percent: 30, defense: 10, ally: true, ai_heal_below_percent: 60 }
+```
+
+It heals `heal_percent` of the target's full HP (at least 1, never past it; `HpRestored`, the green number) and
+raises the stats by their percents like the original's buffs, with the same uses (`buffsLeft`). The target is the
+user, or with `ally` the player side's standing fighter with the least HP left. A heal-only technique is not used at
+full HP, and the AIs only pick it below `ai_heal_below_percent`. A move the ruleset's `moves.buffs` already names
+keeps the ruleset's numbers.
+
+### Pack finishers
+
+A move with `finisher: true` is a finisher like the ruleset's finisher range: it goes in the finisher slot on
+evolving, the cups' rivals do not use it as a technique, and it hits for sure unless it has `dodgeable: true`, which
+rolls its hit as a technique's. `effect: <move id>` plays another move's effect script, so a pack's move can reuse a
+base effect. A community species declares its own with `finisher:` ([species](../../modding/species.md)).
+
+### Ruleset extras
+
+The optional `battle_extras` section (schema `ruleset_battle_extras`, `BattleExtraRules.hpp`) holds battle rules the
+original does not have; every block is off until it is there:
+
+```yaml
+# rules/<id>/battle_extras.yaml
+critical: { chance_percent: 10, damage_percent: 150, burst: [0, 4] }
+win_stat_gain: { divisor: 1000, at_least: 1 }
+won_bits: { percent: 150 }
+stat_scaling:
+  stat_cap: 9999
+  offense_tail: { half: 500, divisor: 2 }
+  defense_curve: { knee: 999, scale: 1000 }
+enemy_variety: { weak_power_below: 50, repeat_percent: 0, empty_slot_percent: 25, empty_slot_min: 1 }
+wild_evolution:
+  targets: { foe: foe_plus, other: { into: other_plus, moves: [shot, big_finish] } }
+  roll: { hp_percent: 50, chance: 10, chance_far: 15, far_stages: 2 }
+  eligible: { strength_percent: 150, partner_hp_percent: 30 }
+  stat_percent: { 4: 150, 5: 140 }
+  low_hp: { chance: 10, threshold: 33 }
+  hp_percent: 60
+  bits_percent: 200
+```
+
+- **`critical`:** a technique hit (not the counter, a finisher only with `finishers: true`, never a blocked hit's
+  chip) rolls `chance_percent`; a critical hit deals `damage_percent` of its damage within the damage limits, sends
+  `CriticalHit` and bursts a spark of each `burst` kind. Without the block nothing is rolled.
+- **`win_stat_gain`:** after a won battle each stat gains at least the strongest enemy's stat × the enemy count's factor
+  / `divisor` (10, 12 and 16 with 1000 give 1 %, 1.2 % and 1.6 %), and at least `at_least`.
+- **`won_bits`:** a won battle gives `percent` of the bits the beaten enemies leave (100 is the original's).
+  **Battle bits:** the player's `battle_bits` option then multiplies them (x1, x2, x3 by default, x5;
+  `BattleSetup::bitsMultiplier`, `scaledBits` in `core/aftermath.cpp`), held to what an `int32` holds; the bag's money
+  cap applies when they are added.
+- **`stat_scaling`:** `stat_cap` replaces the battle's stat cap; past the difference cap an ordinary technique gains
+  power × excess / ((excess + `half`) × `divisor`); against a defense above `knee` and the attacker's offense the power
+  at the knee is scaled by `scale` / (`scale` + excess). The hit chance already keeps the speed gap within ±999. The
+  partner's own growth past 999 comes from the other sections' caps (training, care).
+- **`enemy_variety`:** a technique under `weak_power_below` that the enemy began last weighs `repeat_percent` of its
+  priority, and waiting (an empty slot) `empty_slot_percent`, at least `empty_slot_min`.
+- **`wild_evolution`:** a weaker wild enemy may evolve once in the middle of the fight, when the player's **Wild
+  evolution** option (game tab, off by default) is on as well. `targets` names what each species becomes (`foe: foe_plus`,
+  or `{ into: foe_plus, moves: [...] }` to choose its techniques; otherwise its first three damaging techniques and its
+  finisher). Only an ordinary wild fight qualifies: no story, cup, versus, co-op, ally, time limit or Folder battle.
+  The new form must be of a higher level than the enemy and not above the partner's level; the partner must be of a higher
+  level, at least `eligible.strength_percent` as strong (HP × (offense + defense)) and keep
+  `eligible.partner_hp_percent` of its HP. The first time the enemy's HP falls to `roll.hp_percent` it rolls `chance`
+  (`chance_far` when the partner is `far_stages` levels or more above); when the fight starts it also rolls
+  `low_hp.chance` to evolve at `low_hp.threshold` instead. The enemy then stays at 1 HP (the rest of the damage held)
+  until a calm frame, the fight freezes `freeze_frames` frames under a green aura and on `change_frame` the enemy takes
+  the new species: its stats are the enemy's × `stat_percent[level]` (100 by default), its HP `hp_percent` of them,
+  statuses cleared, and it leaves `bits_percent` of the bits. If no calm frame comes within `wait_frames` the held
+  damage lands. The end box says what it became (`WildEvolved`, `BattleResult::wildEvolved`); the drop stays the
+  first form's and the field shows the old model again after the fight.
+
+Tests: `ExtrasTests.cpp` (each block off and on, the formulas, support heal, pack finisher flags, the added
+specialty's spark, wild evolution's reader, form, roll and the battle left alone without the rule),
+`SpecialtiesTests.cpp` (ruleset), `SpeciesFinisherTests.cpp` (species), `TechniquePagesTests.cpp`
+(screens).
+
+## Traits
+
+Each fighter's [species traits](../../architecture/rulesets.md#traits-traits) are `Combatant::traits`: the partner's
+are `Partner::traits()` (the forms of its current life), set by `BattleFighters::partnerCombatant` and
+`BattleAdapter::start`; a versus fighter's and a co-op visitor's are the trait of its own species
+(`BattlePartnerForms::traitsOf`); enemies have none. The hooks: `traitDamageRise` and `traitDamageTaken`
+(`mechanics/attacks/TraitDamage.cpp`, used by `classic/attack_resolution.cpp`: range, low HP, versus and first-hit
+rises before the floor and cap, damage taken after it), the first-hit flag (`AttackInFlight::firstHit`,
+`FighterClash::firstHitSpent`), the critical chance in `HitLanding.cpp`, the status chance, immunities and duration in
+`applyMoveStatus`, `traitMpCost` (`usability.cpp`, also for commanded moves), `enemy_accuracy_points` in the original
+damage strategy's hit chance, and the injury and learning rolls in `core/aftermath.cpp`. None touches a finisher or
+Counter. The Folder battle system's own formulas do not read them. Tests: `tests/core/BattleTraitTests.cpp`, and
+`packages/session/tests/BattleAdapterTraitsTests.cpp` for where each fighter's come from.
+
+## Player level perks
+
+The ruleset's `tamer_perks` ([rulesets](../../architecture/rulesets.md)) reach the battle on the partner's fighter:
+`Combatant::learnRollBonus` adds to the learning roll beside the traits' bonus, and `wonBitsPercent` changes the bits a
+won battle gives after `won_bits` (`core/aftermath.cpp: partnerBits`). The session sets both
+(`BattleFighters::partnerCombatant`). Tests: `tests/rules/ExtrasTests.cpp` (bits), `tests/core/BattleTraitTests.cpp`
+(learning) and `packages/session/tests/SessionPerksTests.cpp`.
+
+## Weather
+
+`BattleSetup::weather` (`BattleWeather`, kept in `BattleScene::weather`) carries the field's weather and, per specialty
+number (base then added), the percent technique damage gains or loses ([weather](weather.md#weather-effects)).
+`BattleAdapter::start` fills it for field battles only (normal kind, no time limit, not a duel) from the session's
+`WorldWeather` while the "Weather effects" option is on; otherwise it is empty and changes nothing. `weatherDamageRise`
+(`mechanics/attacks/TraitDamage.cpp`) adds it beside the traits' rise in `classic/attack_resolution.cpp` and in the
+Folder defense, on the same moves (not finishers or Counter). The screen publishes the kind and the favoured and
+hindered specialties (`battle.weather.*`). Tests: `tests/core/BattleWeatherTests.cpp`.
+
 ## Parity with the original
 
 Status: **Same** (does the same as the decomp), **Assumption** (the decomp is unclear; the most

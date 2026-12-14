@@ -18,8 +18,8 @@ PartnerMeters metersOf(const game::partner::Partner& partner,
                        const game::partner::CareRules& rules) {
   const game::partner::PartnerState& state = partner.state();
   const game::partner::CareLimits& limits = rules.limits;
-  const game::partner::NeedGauges gauges =
-      game::partner::needGaugesOf(state, partner.species(), rules);
+  const game::partner::NeedGauges gauges = game::partner::needGaugesOf(
+      state, partner.species(), rules, partner.traits().effects.toiletIntervalPercent);
   return {
       .happiness = {.value = state.mood.happiness,
                     .min = limits.happinessMin,
@@ -54,6 +54,7 @@ PartnerView viewOf(const game::partner::Partner& partner, const game::partner::C
       .meters = metersOf(partner, rules),
       .conditions = state.conditions,
       .needDeadlines = {},
+      .scoldCounts = state.mood.scoldBoost == game::partner::ScoldBoost::Ready,
       .record = {.careMistakes = state.evolution.careMistakes,
                  .battles = state.evolution.battles,
                  .evolutionHours = state.evolution.hours},

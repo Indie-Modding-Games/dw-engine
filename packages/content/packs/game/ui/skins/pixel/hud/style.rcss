@@ -39,6 +39,31 @@
 	background-color: #4aa6ff;
 }
 
+/* The original skin's five short care bars do not reach this look: its two long bars keep their rows, width and
+   pink or blue fills, the need meters their own box. */
+.field-meter {
+	width: 225dp;
+}
+#field-status.shown .field-meter {
+	right: 30dp;
+}
+#field-status.need-meters #field-meter-0 { bottom: 66dp; }
+#field-status.need-meters #field-meter-1 { bottom: 28dp; }
+#field-status .field-meter .bar {
+	width: 150dp;
+	border-top: 0;
+	background-color: transparent;
+}
+#field-status .field-meter .fill,
+#field-status .field-meter .fill.high {
+	display: block;
+	position: absolute;
+	left: 0;
+	top: 0;
+}
+#field-status .field-meter .overall {
+	display: none;
+}
 /* The need meters (the option need_meters): hunger, the toilet and tiredness in a column of thin boxes left of the
    bars, each with its icon over the box's left end and a gold bar that fills as the need comes due, red once the
    partner has it. They slide in and out with the bars. */
@@ -81,9 +106,10 @@
 .field-gauge.toilet .icon { decorator: image(nb-gauge-toilet); }
 .field-gauge.tired .icon { decorator: image(nb-gauge-tired); }
 
-.field-gauge .bar {
+#field-status .field-gauge .bar {
 	position: absolute;
 	left: 42dp;
+	border-top: 0;
 	top: 6dp;
 	width: 126dp;
 	height: 12dp;
@@ -91,16 +117,17 @@
 	background-color: #181f2c;
 }
 
-.field-gauge .fill {
+#field-status .field-gauge .fill {
 	position: absolute;
 	left: 0;
+	right: auto;
 	top: 0;
 	height: 9dp;
 	border-top: 3dp #f7e08a;
 	background-color: #efc63c;
 }
 
-.field-gauge.active .fill {
+#field-status .field-gauge.active .fill {
 	border-top-color: #f29a90;
 	background-color: #e2483d;
 }
@@ -239,7 +266,9 @@
 	margin-top: -6dp;
 }
 
+/* This look draws no dial, so the time stays under the map. */
 #minimap-clock {
+	display: inline-block;
 	margin-top: -2dp;
 	padding: 2dp 12dp;
 	border-width: 0;
@@ -425,3 +454,39 @@
 #shop-job.joins #shop-job-next, #shop-job.bonus #shop-job-next {
 	color: #5fd36a;
 }
+
+/* The care menu's badge (ui/hud/structure.rcss) as the menu hint below it (#menu-button): the thin window, the small
+   font, its key cap and the text in the concept's red. This sheet goes over the original skin's. */
+#care-badge,
+#care-badge:hover,
+#care-badge:focus {
+	left: 40dp;
+	bottom: 76dp;
+	padding: 5dp 12dp 5dp 5dp;
+	border-width: 0;
+	border-radius: 0;
+	background-color: transparent;
+	decorator: ninepatch(nb-thin-outer, nb-thin-inner, 1) border-box;
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	line-height: 34dp;
+	color: #e2483d;
+}
+
+#care-badge .key {
+	margin-right: 10dp;
+}
+
+/* A care alert's mark in the cream balloon (the option care_bubbles): Pixel Body in the concept's red. */
+#field-partner-bubble .need-icon .alert-mark {
+	font-family: "Pixel Body";
+	font-weight: normal;
+	font-size: 30dp;
+	color: #e2483d;
+}
+
+[data-fan] #fan-date { font-family: "Pixel Body"; font-size: 60dp; color: #efc63c; font-effect: shadow(4dp 4dp #050c1a); }
+
+/* The tiredness drop's fall kept inside the cream pill: its box spans the pill's inside, so the drop grows at the
+   pill's top and lands where the other needs sit (P-39, P-48). */
+#field-partner-bubble.shown .need-icon.tired { top: 12dp; height: 58dp; }

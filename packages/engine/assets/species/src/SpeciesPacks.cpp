@@ -3,6 +3,7 @@
 #include <SpeciesSounds.hpp>
 
 #include <algorithm>
+#include <array>
 #include <format>
 #include <set>
 #include <span>
@@ -32,35 +33,44 @@ const SpeciesId* missingDependency(const SpeciesFolder& folder,
 } // namespace
 
 SpeciesPacks::SpeciesPacks(std::filesystem::path folder, const SpeciesFolderLimits& limits)
-    : folder_(std::move(folder)) {
-  auto ids = readLoadOrder(folder_);
-  if (!ids) {
-    leftOut_.push_back({.folder = folder_.string(), .reason = ids.error().message});
-    return;
+    : SpeciesPacks(std::array{SpeciesSource{.folder = std::move(folder)}}, limits) {}
+
+SpeciesPacks::SpeciesPacks(std::span<const SpeciesSource> sources,
+                           const SpeciesFolderLimits& limits) {
+  for (const SpeciesSource& source : sources) {
+    readSource(source, limits);
   }
-  readSpecies(*ids, limits);
   dropMissingDependencies();
   addPacks();
 }
 
-void SpeciesPacks::readSpecies(std::span<const std::string> ids,
-                               const SpeciesFolderLimits& limits) {
+void SpeciesPacks::readSource(const SpeciesSource& source, const SpeciesFolderLimits& limits) {
+  auto ids = readLoadOrder(source.folder);
+  if (!ids) {
+    leftOut_.push_back({.folder = source.folder.string(), .reason = ids.error().message});
+    return;
+  }
   std::set<std::string, std::less<>> seen;
-  for (const std::string& id : ids) {
+  for (const std::string& id : *ids) {
     auto parsed = SpeciesId::parse(id);
-    if (!parsed || parsed->isOriginal() || !seen.insert(id).second) {
-      leftOut_.push_back({.folder = id,
-                          .reason = !parsed                ? parsed.error().message
-                                    : parsed->isOriginal() ? "an installed species is author.name"
-                                                           : "listed twice"});
+    const auto earlier = std::ranges::find(
+        species_, id, [](const SpeciesFolder& folder) { return folder.id().str(); });
+    if (!parsed || parsed->isOriginal() || !seen.insert(id).second || earlier != species_.end()) {
+      leftOut_.push_back(
+          {.folder = id,
+           .reason = !parsed                ? parsed.error().message
+                     : parsed->isOriginal() ? "an installed species is author.name"
+                     : earlier == species_.end()
+                         ? "listed twice"
+                         : std::format("already loaded from {}", earlier->root().string())});
       continue;
     }
-    auto read = SpeciesFolder::read(disk_, folder_ / id, limits);
+    auto read = SpeciesFolder::read(disk_, source.folder / id, limits);
     auto bones = read.and_then([&](const SpeciesFolder& folder) -> core::Result<std::int32_t> {
       if (folder.definition().egg()) {
         return 0;
       }
-      return disk_.readFile(folder_ / id / "contract.yaml").and_then([](const auto& bytes) {
+      return disk_.readFile(source.folder / id / "contract.yaml").and_then([](const auto& bytes) {
         return contractBoneCount(textOf(bytes));
       });
     });
@@ -70,6 +80,7 @@ void SpeciesPacks::readSpecies(std::span<const std::string> ids,
     }
     species_.push_back(std::move(*read));
     boneCounts_.push_back(*bones);
+    carriers_.push_back(source.pack);
   }
 }
 
@@ -84,6 +95,7 @@ void SpeciesPacks::dropMissingDependencies() {
                         .reason = std::format("needs {}, which is not installed", missing->str())});
     species_.erase(species_.begin() + static_cast<std::ptrdiff_t>(i));
     boneCounts_.erase(boneCounts_.begin() + static_cast<std::ptrdiff_t>(i));
+    carriers_.erase(carriers_.begin() + static_cast<std::ptrdiff_t>(i));
     i = 0;
   }
 }
@@ -108,15 +120,21 @@ void SpeciesPacks::addPacks() {
 
 void SpeciesPacks::addPack(std::string_view author, std::span<const SpeciesFolder* const> species) {
   std::vector<std::int32_t> bones;
+  std::vector<std::string> carriers;
   for (const SpeciesFolder* folder : species) {
-    bones.push_back(boneCounts_.at(static_cast<std::size_t>(folder - species_.data())));
+    const auto at = static_cast<std::size_t>(folder - species_.data());
+    bones.push_back(boneCounts_.at(at));
+    if (!carriers_.at(at).empty() && !std::ranges::contains(carriers, carriers_.at(at))) {
+      carriers.push_back(carriers_.at(at));
+    }
   }
-  auto tables = packTables(author, static_cast<std::int32_t>(packRoots_.size()), species, bones);
+  auto tables =
+      packTables(author, static_cast<std::int32_t>(packRoots_.size()), species, bones, carriers);
   if (!tables) {
     leftOut_.push_back({.folder = std::string{author}, .reason = tables.error().message});
     return;
   }
-  const std::filesystem::path root = folder_ / author;
+  const std::filesystem::path root = species.front()->root().parent_path() / author;
   for (const auto& [path, text] : *tables) {
     files_.addFile(root / path, text);
   }

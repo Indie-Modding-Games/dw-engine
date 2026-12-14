@@ -115,6 +115,8 @@ struct SpeciesPatch {
   // The size of the partner in the field, 1 for the original's.
   std::optional<float> fieldScale = {};
   std::optional<ChartCell> chart = {};
+  // The id of its trait in the traits section (Traits.hpp).
+  std::optional<std::string> trait = {};
   // A fallback target (all_species): the natural check picks it only when none of the original's
   // targets passes.
   bool yields = false;

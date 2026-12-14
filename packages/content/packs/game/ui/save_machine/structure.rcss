@@ -58,6 +58,8 @@ button {
 #in-training { margin-left: -372dp; top: 192dp; min-width: 744dp; height: 138dp; }
 #save-question { margin-left: -300dp; top: 150dp; min-width: 564dp; height: 96dp; padding-top: 27dp; }
 #save-dialog { margin-left: -318dp; top: 153dp; min-width: 696dp; min-height: 102dp; }
+/* The partner extras' questions (an addition): placed as the save's dialog. */
+#extra-question { margin-left: -318dp; top: 153dp; min-width: 696dp; min-height: 102dp; }
 
 #prompts {
 	position: absolute;

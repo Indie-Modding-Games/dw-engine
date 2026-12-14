@@ -9,11 +9,13 @@ void LocalController::neutral() {
 }
 
 void LocalController::sample(const input::InputState& input, const WalkOrder& walk,
-                             input::Vector2 directionalInput, bool clickWalksAway) {
+                             input::Vector2 directionalInput, bool clickWalksAway,
+                             bool sprintAllowed) {
   PlayerCommands commands;
   commands.sequence = nextSequence_++;
   commands.field.stick = walk.stick;
   commands.field.run = !input.isDown("walk");
+  commands.field.sprint = sprintAllowed && commands.field.run && input.isDown("sprint");
   commands.field.moveTarget = walk.moveTarget;
   commands.field.cancelTarget = input.wasPressed("cancel");
   commands.field.confirm =

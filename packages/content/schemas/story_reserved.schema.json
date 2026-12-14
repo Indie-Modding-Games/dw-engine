@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Reserved story state",
+  "description": "story/reserved.yaml: the triggers, variables and wide registers a pack's story claims; overlaps between mounted packs are logged (packages/session: StoryReservations; apps/docs/modding/story.md#reserved-story-state).",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "triggers": { "$ref": "#/$defs/claims" },
+    "variables": { "$ref": "#/$defs/claims" },
+    "wide_registers": { "$ref": "#/$defs/claims" }
+  },
+  "$defs": {
+    "claims": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          { "type": "integer", "minimum": 0 },
+          { "type": "array", "items": { "type": "integer", "minimum": 0 }, "minItems": 2, "maxItems": 2 }
+        ]
+      }
+    }
+  }
+}

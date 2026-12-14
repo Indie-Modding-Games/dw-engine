@@ -1,0 +1,18 @@
+/* The stream strip in the new look, over the original's: the window with its gold brackets, the gold title in Pixel
+   Body, the effects in Pixel Small with their votes muted blue, the last effect in gold. */
+
+#box {
+	padding: 9dp 18dp 12dp 18dp;
+	border: 3dp transparent;
+	border-radius: 0;
+	background-color: transparent;
+	decorator: image(nb-brk-tl scale-none left top) border-box, image(nb-brk-br scale-none right bottom) border-box,
+		ninepatch(nb-box-outer, nb-box-inner, 1) border-box;
+	font-family: "Pixel Body";
+	color: #f2f0e1;
+}
+
+#title { font-size: 22dp; line-height: 26dp; color: #efc63c; font-weight: normal; }
+.choice { font-family: "Pixel Small"; font-size: 22dp; line-height: 24dp; color: #f2f0e1; }
+.choice .votes { color: #93a6bc; }
+#fired { font-family: "Pixel Small"; font-size: 22dp; line-height: 24dp; color: #efc63c; }

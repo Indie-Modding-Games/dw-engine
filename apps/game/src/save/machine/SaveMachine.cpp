@@ -7,6 +7,7 @@
 #include <GameSession.hpp>
 #include <MapTable.hpp>
 #include <NameKeys.hpp>
+#include <PartnerRewind.hpp>
 #include <ScreenSettings.hpp>
 #include <SessionGameClear.hpp>
 #include <StoryScenes.hpp>
@@ -38,11 +39,24 @@ double number(std::int32_t value) {
   return static_cast<double>(value);
 }
 
-SaveMachineFacts factsOf(const session::GameSession& session) {
+SaveMachineFacts factsOf(const session::GameSession& session,
+                         const session::PartnerRewind* rewind = nullptr) {
   return {.hasSlot = session.saves().homeSlot().has_value() && session.saves().slots() != nullptr,
           .belowRookie = session.partner().species().level < game::partner::Level::Rookie,
+          .canDevolve = rewind != nullptr && rewind->devolveTarget(session).has_value(),
+          .canRite = rewind != nullptr && rewind->riteOffered(session),
           .playthrough = {.home = session.saves().homeSlot(),
                           .started = session.saves().playthroughStarted()}};
+}
+
+void runExtra(session::GameSession& session, session::PartnerRewind& rewind, PartnerExtra extra) {
+  if (extra == PartnerExtra::Rite) {
+    rewind.rite(session);
+    return;
+  }
+  if (auto devolved = rewind.devolve(session); !devolved) {
+    core::logWarning("[partner_rewind] devolve: {}", devolved.error().message);
+  }
 }
 
 // Where the ending's save continues: the map of getFileCityTopMap, if the maps name it.
@@ -88,7 +102,11 @@ void SaveMachine::open() {
   }
   // openSaveMachine: MAIN_STATE 1, a story game again.
   desc_.session->progress().resumeStory();
-  flow_.open(factsOf(*desc_.session));
+  SaveMachineFacts facts = factsOf(*desc_.session, desc_.rewind);
+  if (desc_.rewind != nullptr && (facts.canDevolve || facts.canRite)) {
+    facts.intro = desc_.rewind->openIntro();
+  }
+  flow_.open(facts);
   frameSeconds_ = 0.0;
   follow();
 }
@@ -153,6 +171,9 @@ void SaveMachine::follow() {
   if (const auto result = flow_.takeResult()) {
     desc_.ui->setSetting("save.last_result", std::string{saveResultName(*result)});
   }
+  if (const auto extra = flow_.takeExtra(); extra && desc_.rewind != nullptr) {
+    runExtra(*desc_.session, *desc_.rewind, *extra);
+  }
   if (!active()) {
     if (document_.shown()) {
       document_.hide();
@@ -176,6 +197,11 @@ void SaveMachine::publish() {
       {.name = "save_machine.slots",
        .value = static_cast<double>(session::BattleRegistry::MachineSlots)},
       {.name = "save_machine.name", .value = session.progress().names().partner}};
+  if (desc_.rewind != nullptr) {
+    const auto target = desc_.rewind->devolveTarget(session);
+    settings.push_back(
+        {.name = "save_machine.devolve_species", .value = target ? names.species(*target) : ""});
+  }
   if (auto partner = session::registeredPartnerOf(session, *desc_.battle); partner) {
     settings.push_back({.name = "save_machine.species", .value = names.species(partner->species)});
     settings.push_back({.name = "save_machine.hp", .value = number(partner->hp)});

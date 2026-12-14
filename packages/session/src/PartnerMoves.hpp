@@ -91,5 +91,12 @@ bool learn(PartnerMoves& moves, std::string_view move);
 // Removes a learned move; false if it was not known.
 bool forget(PartnerMoves& moves, std::string_view move);
 [[nodiscard]] bool knows(const PartnerMoves& moves, std::string_view move);
+// The id of the move with this table number (BattleMove::index), if the catalog has one.
+[[nodiscard]] std::optional<std::string> moveIdOf(const game::battle::MoveCatalog& catalog,
+                                                  std::int32_t number);
+// Whether the species learns the move with this table number and the partner does not know it.
+[[nodiscard]] bool learnsNew(const assets::DigimonRow& species,
+                             const game::battle::MoveCatalog& catalog, const PartnerMoves& moves,
+                             std::int32_t number);
 
 } // namespace dwe::session

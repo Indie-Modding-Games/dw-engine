@@ -149,6 +149,7 @@ comportamiento, no guardan datos.
 | `new_day.day_counters` | 4 variables de la historia | a | Números de variable (referencias): script_common.c: dailyPStatTrigger suma 1 a cada una al empezar el día. |
 | `new_day.stopped_value` | 255 | a | Valor centinela de la regla: una variable con él no cuenta. |
 | `new_day.daily_marks` | 1 variable y su bit | a | Referencia y máscara: el bit que el día nuevo borra. |
+| `new_day.daily_triggers` | ninguno (opcional) | a | Números de trigger (referencias) que el día nuevo apaga; el original no tiene, un pack lista su stock diario. |
 
 ### `field_items.yaml`
 

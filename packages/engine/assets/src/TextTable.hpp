@@ -77,7 +77,7 @@ core::Result<TextTable> readTextTable(const VirtualFileSystem& fileSystem, const
 // {days:day|days} is "day" when the argument days is 1 and "days" otherwise. A language with more
 // forms writes them all in the order of its rule ({days:день|дня|дней} for one, few and many).
 struct PluralPlaceholder {
-  static constexpr std::size_t MaxForms = 4;
+  static constexpr std::size_t MaxForms = 6;
   // The argument that holds the count.
   std::string_view count;
   std::array<std::string_view, MaxForms> forms{};

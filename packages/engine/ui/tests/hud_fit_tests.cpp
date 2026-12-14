@@ -6,12 +6,15 @@
 
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <format>
 #include <string>
 #include <string_view>
 #include <variant>
+#include <vector>
 
 #include "ScreenChecks.hpp"
 #include "game_pack_fixture.hpp"
@@ -65,51 +68,71 @@ void publishPartner(Ui& ui, double x, int needs) {
 
 } // namespace
 
-TEST_CASE(
-    "the stacked need bubble keeps five needs in one row inside the window at every UI scale") {
-  // An engine improvement (need_bubble_stack): one balloon with up to five needs side by side,
-  // moved in from a side of the window it would cross. The original look draws it; the modern one
+TEST_CASE("the stacked need bubble keeps five needs apart inside the window at every UI scale") {
+  // An engine improvement (need_bubble_stack): one balloon with up to five needs, moved in from a
+  // side of the window it would cross. The original look rings each need in two rows (layout
+  // bubbles: rings), the pixel one lines them up in one pill (bubbles: capsule); the modern one
   // shows the needs on its panel instead.
-  for (const Window& window : Windows) {
-    for (const double x : {1.0, 50.0, 99.0}) {
-      CAPTURE(window.width);
-      CAPTURE(window.height);
-      CAPTURE(window.scale);
-      CAPTURE(x);
-      Screen screen{"hud", "en"};
-      screen.skin("original");
-      screen.ui->resize(window.width, window.height);
-      screen.ui->setScale(window.scale);
-      screen.ui->show("hud");
-      publishPartner(*screen.ui, x, 5);
-      // Past the balloon's growth (its first 10 frames at 20 a second).
-      screen.frames(40);
-      REQUIRE(screen.ui->elementHasClass("hud", "field-partner-bubble", "stack-5"));
-      const auto bubble = screen.ui->elementDrawnRect("hud", "field-partner-bubble");
-      REQUIRE(bubble.has_value());
-      checkInside(*bubble, {.left = 0.0F,
-                            .top = 0.0F,
-                            .right = static_cast<float>(window.width),
-                            .bottom = static_cast<float>(window.height)});
-      // The five icons each in their own place, left to right, inside the balloon.
-      float right = bubble->left;
-      for (int icon = 0; icon < 5; ++icon) {
-        CAPTURE(icon);
-        const auto drawn =
-            screen.ui->elementDrawnRect("hud", std::format("field-partner-bubble-icon-{}", icon));
-        REQUIRE(drawn.has_value());
-        CHECK(drawn->right - drawn->left > 0.0F);
-        checkInside(*drawn, *bubble);
-        CHECK(drawn->left >= right - 0.5F);
-        right = drawn->right;
-      }
-      // Five icons' room and the ends: a third of the original's 320-pixel screen.
-      const float dp = static_cast<float>(window.height) / 720.0F * window.scale;
-      CHECK(bubble->right - bubble->left == doctest::Approx(312.0F * dp).epsilon(0.01));
-      // In the middle of the window it hangs over the partner's head, as the original's.
-      if (x == 50.0) {
-        CHECK((bubble->left + bubble->right) / 2.0F ==
-              doctest::Approx(static_cast<float>(window.width) / 2.0F).epsilon(0.002));
+  struct Look {
+    std::string_view skin;
+    float width;
+    bool row;
+  };
+  for (const Look look : {Look{"original", 210.0F, false}, Look{"pixel", 312.0F, true}}) {
+    for (const Window& window : Windows) {
+      for (const double x : {1.0, 50.0, 99.0}) {
+        CAPTURE(look.skin);
+        CAPTURE(window.width);
+        CAPTURE(window.height);
+        CAPTURE(window.scale);
+        CAPTURE(x);
+        Screen screen{"hud", "en"};
+        screen.skin(look.skin);
+        screen.ui->resize(window.width, window.height);
+        screen.ui->setScale(window.scale);
+        screen.ui->show("hud");
+        publishPartner(*screen.ui, x, 5);
+        // Past the balloon's growth (its first 10 frames at 20 a second).
+        screen.frames(40);
+        REQUIRE(screen.ui->elementHasClass("hud", "field-partner-bubble", "stack-5"));
+        const auto bubble = screen.ui->elementDrawnRect("hud", "field-partner-bubble");
+        REQUIRE(bubble.has_value());
+        checkInside(*bubble, {.left = 0.0F,
+                              .top = 0.0F,
+                              .right = static_cast<float>(window.width),
+                              .bottom = static_cast<float>(window.height)});
+        // The five icons each in their own place inside the balloon, left to right in the pill.
+        std::vector<Ui::Rect> icons;
+        for (int icon = 0; icon < 5; ++icon) {
+          CAPTURE(icon);
+          const auto drawn =
+              screen.ui->elementDrawnRect("hud", std::format("field-partner-bubble-icon-{}", icon));
+          REQUIRE(drawn.has_value());
+          CHECK(drawn->right - drawn->left > 0.0F);
+          checkInside(*drawn, *bubble);
+          // Each icon's picture is a square as wide as its box: their centres stand that far apart.
+          const float size = drawn->right - drawn->left;
+          for (const auto& other : icons) {
+            const float dx =
+                std::abs((drawn->left + drawn->right) - (other.left + other.right)) / 2.0F;
+            const float dy =
+                std::abs((drawn->top + drawn->bottom) - (other.top + other.bottom)) / 2.0F;
+            CHECK(std::max(dx, dy) >= size - 0.5F);
+          }
+          if (look.row && !icons.empty()) {
+            CHECK(drawn->left >= icons.back().right - 0.5F);
+          }
+          icons.push_back(*drawn);
+        }
+        // The pill: five icons' room and the ends, a third of the original's 320-pixel screen; the
+        // rings: three across.
+        const float dp = static_cast<float>(window.height) / 720.0F * window.scale;
+        CHECK(bubble->right - bubble->left == doctest::Approx(look.width * dp).epsilon(0.01));
+        // In the middle of the window it hangs over the partner's head, as the original's.
+        if (x == 50.0) {
+          CHECK((bubble->left + bubble->right) / 2.0F ==
+                doctest::Approx(static_cast<float>(window.width) / 2.0F).epsilon(0.002));
+        }
       }
     }
   }

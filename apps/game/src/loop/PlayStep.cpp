@@ -68,7 +68,10 @@ PlayerCommands PlayStep::sample(PlaySession* play) {
     clickWalksAway = walk.moveTarget &&
                      !MouseSteering::pressesInPlace(
                          *walk.moveTarget, play->scene().field().actors().host().state().position);
-    deps_.players.localController().sample(deps_.input, walk, move, clickWalksAway);
+    const ui::UiValue sprint = deps_.ui.setting(SprintSetting);
+    deps_.players.localController().sample(deps_.input, walk, move, clickWalksAway,
+                                           !std::holds_alternative<bool>(sprint) ||
+                                               std::get<bool>(sprint));
     commands = deps_.players.next(HostPlayerId, state_.ticksRun).value_or(PlayerCommands{});
     play->pressStory(commands, deps_.input);
   } else {
