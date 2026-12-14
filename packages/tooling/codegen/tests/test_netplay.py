@@ -113,7 +113,7 @@ class SchemaTests(unittest.TestCase):
 
     def test_the_game_schema_holds_every_message(self) -> None:
         schema = load(ROOT / "packages/protocol/netplay.yaml")
-        self.assertEqual(len(schema.protocols["coop"].messages), 62)
+        self.assertEqual(len(schema.protocols["coop"].messages), 63)
         self.assertEqual(len(schema.protocols["versus"].messages), 5)
 
 
