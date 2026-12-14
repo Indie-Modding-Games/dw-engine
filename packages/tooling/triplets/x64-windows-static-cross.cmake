@@ -13,4 +13,9 @@ set(VCPKG_CMAKE_CONFIGURE_OPTIONS -DCMAKE_POLICY_DEFAULT_CMP0091=NEW)
 if(DEFINED CURRENT_BUILDTREES_DIR)
     set(VCPKG_C_FLAGS "/clang:-ffile-prefix-map=${CURRENT_BUILDTREES_DIR}/=${PORT}/")
     set(VCPKG_CXX_FLAGS "${VCPKG_C_FLAGS}")
+    # vcpkg_configure_meson calls an x64 Windows target from an x64 Linux host a native build and passes its machine
+    # file (clang-cl, lld-link, host_machine windows) only as --native, so meson links with the Linux linker and runs
+    # the result. The same file as the cross file makes it the Windows build it is.
+    set(VCPKG_MESON_CROSS_FILE_DEBUG "${CURRENT_BUILDTREES_DIR}/meson-${TARGET_TRIPLET}-dbg.log")
+    set(VCPKG_MESON_CROSS_FILE_RELEASE "${CURRENT_BUILDTREES_DIR}/meson-${TARGET_TRIPLET}-rel.log")
 endif()
