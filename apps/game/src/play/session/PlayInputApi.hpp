@@ -56,6 +56,7 @@ public:
   void toggleDevMenu();
 
 private:
+  void leaveWithEscape();
   void openWorldMap();
 
   PlayParts& parts_;

@@ -184,7 +184,7 @@ on their idle, and a scripted walk only ended on its timeout (Drill Tunnel's dir
 and takes every other clip from the species it copies, whose skeleton it shares (`grey`, `mtgr`, `sead`, `monz`, `hoee`,
 `vand`; `evan` is `vand` at 1.35 times its size), so its techniques are those of the move list the battle gives it, its
 stand-in's. `vand` lends the clips it plays as the partner, its own and those its recipe makes from `devi`
-(`animation::partnerDonor`). `cegr` and `cemg` keep the original's filler list (16 times Fire Tower) and fight with it.
+(`animation::partnerDonor`). `cegr` and `cemg` hold the original's filler list (16 times Fire Tower) in their rows, so as partners they fight with the moves of the species they copy (`BattleSpeciesRows`); a character with that filler and no namesake keeps it.
 `partner_species_clips_tests`: "every species with a model walks and runs as the partner".
 
 ## Evolution tree

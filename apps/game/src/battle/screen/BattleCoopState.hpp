@@ -60,10 +60,10 @@ struct BattleLandedThrow {
   std::int32_t framesLeft = 0;
 };
 
-// The item the player threw, while it is in the hand or on its way, and whether the throw's clip
-// still plays.
+// The items the players threw, while each is in the hand or on its way (one per player), and
+// whether the throw's clip still plays.
 struct BattleThrowState {
-  std::optional<BattleThrownSprite> thrown;
+  std::vector<BattleThrownSprite> thrown;
   std::uint16_t throwSerial = 0;
   std::vector<BattleLandedThrow> landedThrows;
   bool playerThrowing = false;

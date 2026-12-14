@@ -291,6 +291,26 @@ entries:
     name: "ui_scale"
     value: Number
     summary: "The interface's scale; 1 is the normal one."
+  - kind: Setting
+    name: "touch.available"
+    value: Boolean
+    summary: "The run has touch buttons: the options page lists their size and opacity."
+  - kind: Setting
+    name: "refresh_rate.available"
+    value: Boolean
+    summary: "The screen's refresh rate can be asked for (Android): the options page lists it."
+  - kind: Option
+    name: "touch_scale"
+    value: Number
+    summary: "The touch buttons' size, in percent."
+  - kind: Option
+    name: "touch_opacity"
+    value: Number
+    summary: "The touch buttons' opacity, in percent."
+  - kind: Option
+    name: "refresh_rate"
+    value: Number
+    summary: "The screen's refresh rate asked of the system: 0 lets it choose."
   - kind: Option
     name: "ui_skin"
     value: Text

@@ -86,15 +86,18 @@ void startThrow(BattleScreenState& s, assets::ItemHandle item, game::battle::Fig
   if (!icon) {
     return;
   }
-  s.throws.thrown = BattleThrownSprite{.icon = icon->cell,
-                                       .palette = icon->palette,
-                                       .flight = {},
-                                       .thrower = thrower,
-                                       .hand = hand,
-                                       .serial = ++s.throws.throwSerial,
-                                       .item = entry.id,
-                                       .target = std::nullopt};
-  holdThrown(s);
+  std::erase_if(s.throws.thrown,
+                [thrower](const BattleThrownSprite& held) { return held.thrower == thrower; });
+  BattleThrownSprite& thrown =
+      s.throws.thrown.emplace_back(BattleThrownSprite{.icon = icon->cell,
+                                                      .palette = icon->palette,
+                                                      .flight = {},
+                                                      .thrower = thrower,
+                                                      .hand = hand,
+                                                      .serial = ++s.throws.throwSerial,
+                                                      .item = entry.id,
+                                                      .target = std::nullopt});
+  holdThrown(s, thrown);
   showThrown(s);
 }
 
@@ -122,59 +125,56 @@ void stepThrow(BattleScreenState& s) {
                 [](const BattleLandedThrow& landed) { return landed.framesLeft <= 0; });
   // main.c: tickThrownItem: once the item reached the partner, removeTamerItem drops it
   // (TAMER_ITEM back to 0xFF).
-  if (!s.throws.thrown || !s.fight.battle ||
-      !s.fight.battle->thrownItemOf(s.throws.thrown->thrower)) {
-    if (s.throws.thrown && s.fight.battle && s.throws.thrown->target) {
-      s.throws.landedThrows.push_back(
-          {.thrown = coopThrowOf(*s.throws.thrown, game::coop::BattleThrowStage::Landed),
-           .framesLeft = LandedThrowFrames});
+  std::erase_if(s.throws.thrown, [&s](BattleThrownSprite& thrown) {
+    if (!s.fight.battle || !s.fight.battle->thrownItemOf(thrown.thrower)) {
+      if (s.fight.battle && thrown.target) {
+        s.throws.landedThrows.push_back(
+            {.thrown = coopThrowOf(thrown, game::coop::BattleThrowStage::Landed),
+             .framesLeft = LandedThrowFrames});
+      }
+      return true;
     }
-    s.throws.thrown.reset();
-    showThrown(s);
-    return;
-  }
-  const game::battle::FighterId target =
-      s.fight.battle->thrownItemOf(s.throws.thrown->thrower)->target;
-  s.throws.thrown->target = target;
-  const std::optional<std::int32_t> frame =
-      s.fight.battle->thrownItemFlightFrame(s.throws.thrown->thrower);
-  if (frame && s.throws.thrown->flight) {
-    s.throws.thrown->flight = game::battle::stepItemFlight(
-        *s.throws.thrown->flight, s.fight.battle->state().fighters.at(target).position, *frame);
-  } else {
-    holdThrown(s);
-  }
+    const game::battle::FighterId target = s.fight.battle->thrownItemOf(thrown.thrower)->target;
+    thrown.target = target;
+    const std::optional<std::int32_t> frame = s.fight.battle->thrownItemFlightFrame(thrown.thrower);
+    if (frame && thrown.flight) {
+      thrown.flight = game::battle::stepItemFlight(
+          *thrown.flight, s.fight.battle->state().fighters.at(target).position, *frame);
+    } else {
+      holdThrown(s, thrown);
+    }
+    return false;
+  });
   showThrown(s);
 }
 
-void holdThrown(BattleScreenState& s) {
+void holdThrown(const BattleScreenState& s, BattleThrownSprite& thrown) {
   // addThrownItem, tickThrownItem: in the hand the item follows the node.
-  if (!s.throws.thrown) {
-    return;
-  }
   const std::optional<glm::vec3> hand =
-      s.throws.thrown->hand
-          ? s.desc.scene->parts().coop.coopViews.coopPlayerNodePoint(*s.throws.thrown->hand,
-                                                                     ThrowHandNode, glm::vec3{0.0F})
+      thrown.hand
+          ? s.desc.scene->parts().coop.coopViews.coopPlayerNodePoint(*thrown.hand, ThrowHandNode,
+                                                                     glm::vec3{0.0F})
           : s.desc.scene->parts().actors.actorPoses.playerNodePoint(ThrowHandNode, glm::vec3{0.0F});
   if (!hand) {
     return;
   }
-  s.throws.thrown->flight = game::battle::ItemFlight{
+  thrown.flight = game::battle::ItemFlight{
       .point = battlePointOf(*hand), .height = static_cast<std::int32_t>(std::lround(hand->y))};
 }
 
 void showThrown(const BattleScreenState& s) {
-  if (!s.throws.thrown || !s.throws.thrown->flight) {
-    s.desc.scene->parts().overlays.itemSprites.setFlyingItem(std::nullopt);
-    return;
+  std::vector<FlyingItemSprite> flying;
+  for (const BattleThrownSprite& thrown : s.throws.thrown) {
+    if (thrown.flight) {
+      flying.push_back({.position = {static_cast<float>(thrown.flight->point.x),
+                                     static_cast<float>(thrown.flight->height),
+                                     static_cast<float>(thrown.flight->point.z)},
+                        .icon = thrown.icon,
+                        .palette = thrown.palette,
+                        .key = thrown.serial});
+    }
   }
-  const game::battle::ItemFlight& flight = *s.throws.thrown->flight;
-  s.desc.scene->parts().overlays.itemSprites.setFlyingItem(FlyingItemSprite{
-      .position = {static_cast<float>(flight.point.x), static_cast<float>(flight.height),
-                   static_cast<float>(flight.point.z)},
-      .icon = s.throws.thrown->icon,
-      .palette = s.throws.thrown->palette});
+  s.desc.scene->parts().overlays.itemSprites.setFlyingItems(std::move(flying));
 }
 
 std::vector<game::coop::BattleThrow> coopThrows(const BattleScreenState& s) {
@@ -184,15 +184,16 @@ std::vector<game::coop::BattleThrow> coopThrows(const BattleScreenState& s) {
       throws.push_back(landed.thrown);
     }
   }
-  if (s.throws.thrown && !s.throws.thrown->item.empty()) {
-    game::coop::BattleThrow shown =
-        coopThrowOf(*s.throws.thrown, game::coop::BattleThrowStage::Hand);
-    if (s.throws.thrown->flight && s.fight.battle &&
-        s.fight.battle->thrownItemFlightFrame(s.throws.thrown->thrower)) {
+  for (const BattleThrownSprite& thrown : s.throws.thrown) {
+    if (thrown.item.empty() || throws.size() >= game::coop::MaxBattleThrows) {
+      continue;
+    }
+    game::coop::BattleThrow shown = coopThrowOf(thrown, game::coop::BattleThrowStage::Hand);
+    if (thrown.flight && s.fight.battle && s.fight.battle->thrownItemFlightFrame(thrown.thrower)) {
       shown.stage = game::coop::BattleThrowStage::Flight;
-      shown.x = s.throws.thrown->flight->point.x;
-      shown.z = s.throws.thrown->flight->point.z;
-      shown.height = s.throws.thrown->flight->height;
+      shown.x = thrown.flight->point.x;
+      shown.z = thrown.flight->point.z;
+      shown.height = thrown.flight->height;
     }
     throws.push_back(std::move(shown));
   }
@@ -201,7 +202,7 @@ std::vector<game::coop::BattleThrow> coopThrows(const BattleScreenState& s) {
 
 // The battle's end drops a thrown item still on its way (item.c: removeTamerItem).
 void endThrow(BattleScreenState& s) {
-  s.throws.thrown.reset();
+  s.throws.thrown.clear();
   s.throws.landedThrows.clear();
   s.throws.playerThrowing = false;
   if (s.desc.scene != nullptr) {

@@ -482,3 +482,17 @@ TEST_CASE("the host's admission seats a returning guest by its key and refuses a
   CHECK(stranger.failure() == LinkFailure::RoomClosed);
   CHECK(closedHost.phase() == LinkPhase::Rejected);
 }
+
+TEST_CASE_FIXTURE(ReadyPair, "a name told after the hello renames the other side only") {
+  REQUIRE(guest().send(Message{PlayerName{.player = GuestPlayerId, .name = "Ana"}}));
+  REQUIRE(host().send(Message{PlayerName{.player = HostPlayerId, .name = "Mika"}}));
+  pump(5, net::Millis{10});
+  CHECK(host().remoteName() == "Ana");
+  CHECK(guest().remoteName() == "Mika");
+  CHECK_FALSE(host().receive());
+  CHECK_FALSE(guest().receive());
+  // A guest hears no other player's name from the host through its link: the roster says those.
+  REQUIRE(host().send(Message{PlayerName{.player = 2, .name = "Leo"}}));
+  pump(5, net::Millis{10});
+  CHECK(guest().remoteName() == "Mika");
+}

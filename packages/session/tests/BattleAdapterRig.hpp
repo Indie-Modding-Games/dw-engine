@@ -44,6 +44,15 @@ inline assets::DigimonTable madeUpDigimon() {
   copy.name = "agum";
   copy.boneCount = 20;
   table.digimon.push_back(copy);
+  // A story scene's copy of the form: a model, the same name and one filler move in every slot.
+  assets::DigimonRow scene = madeUpRow("agum_scene", 92, std::vector<std::string>(16, "punch"));
+  scene.name = "agum";
+  scene.boneCount = 20;
+  table.digimon.push_back(scene);
+  // A character with the same filler and no namesake keeps it.
+  assets::DigimonRow elder = madeUpRow("elder", 93, std::vector<std::string>(16, "punch"));
+  elder.boneCount = 17;
+  table.digimon.push_back(elder);
   return table;
 }
 

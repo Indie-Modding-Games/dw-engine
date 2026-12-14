@@ -142,7 +142,8 @@ public:
   struct Step {
     std::vector<game::coop::PlayerId> started;
     std::vector<game::coop::BattleThrow> landed;
-    std::optional<game::coop::BattleThrow> shown;
+    // Every throw still in the hand or the air, one per player at most.
+    std::vector<game::coop::BattleThrow> shown;
   };
 
   [[nodiscard]] Step follow(std::span<const game::coop::BattleThrow> throws);

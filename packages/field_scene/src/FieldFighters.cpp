@@ -207,7 +207,9 @@ void FieldFighters::settleActors(double seconds) {
   for (const auto& staged : cast_.stageFighters) {
     glide(*staged.second);
   }
-  itemSpritesState_.flyingGlide.advance(seconds);
+  for (auto& [key, flying] : itemSpritesState_.flyingGlides) {
+    flying.advance(seconds);
+  }
   techniqueEffectsState_.effectsSeconds =
       std::min(techniqueEffectsState_.effectsSeconds + seconds, BattleFrameSeconds);
   battleVisualsState_.visualsSeconds =

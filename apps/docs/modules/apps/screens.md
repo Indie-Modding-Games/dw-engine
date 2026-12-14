@@ -385,6 +385,8 @@ the player leaves, up to 99 of each item, and writes it into the save; the game'
 (`apps/game: ItemKeeperScreen`) asks, shows the two windows and says goodbye. Measured with the original at the counter
 (captures `orig/bank/keeper-open.png`, `keeper-row4.png`, `keeper-moved-one.png`).
 
+On the keyboard, Escape leaves the visit like cancel does (an engine improvement: it used to do nothing there, so a player who did not know Backspace could not leave).
+
 | Setting | Value | What it is |
 |---|---|---|
 | `item_keeper.phase` | text | `ask`, `choice`, `windows`, `description`, `farewell` or `closed` |

@@ -36,6 +36,8 @@ inline constexpr std::string_view PortBattleDefeat =
 inline constexpr std::string_view PortBattleNotStarted =
     "start_battle: the battle could not start; the story takes it as a flight (variable {} at 0), "
     "not as a win";
+inline constexpr std::string_view PortBattleNoEnemy =
+    "start_battle: no enemy on the map for this section; it ends where it stands, with no flight";
 inline constexpr std::string_view PortBattleRefused =
     "start_battle: the shared world holds its battles; the section ends where it stands";
 inline constexpr std::string_view PortBattleFled =

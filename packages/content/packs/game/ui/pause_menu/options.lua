@@ -69,6 +69,40 @@ local function flip(fields, name)
   return fields
 end
 
+-- The refresh rates the screen can be asked for; 0 lets the system choose.
+local refresh_rates = { 0, 60, 120 }
+
+-- A row of a percent the game publishes (the touch buttons' size and opacity): it steps by ten and
+-- stops at its ends, and shows only where the game says the run has touch buttons.
+local function touch_percent(id, setting, label, lowest, highest)
+  return {
+    id = id,
+    tab = "interface",
+    setting = setting,
+    label = label,
+    help = "pause_menu.help." .. id:gsub("-", "_"),
+    kind = "list",
+    tag = false,
+    default = 100,
+    shown = function()
+      return ui.setting("touch.available") == true
+    end,
+    value = function()
+      return ui.setting(setting) or 100
+    end,
+    text = function()
+      return t(
+        "pause_menu.touch_percent",
+        { percent = math.floor((ui.setting(setting) or 100) + 0.5) }
+      )
+    end,
+    change = function(step)
+      local value = (ui.setting(setting) or 100) + step * 10
+      ui.send(setting, math.max(lowest, math.min(highest, value)))
+    end,
+  }
+end
+
 local function graphics_help()
   local text = t("pause_menu.help.graphics_device", { gpu = ui.setting("graphics.gpu") or "" })
   local reason = ui.setting("graphics.auto_reason") or ""
@@ -172,6 +206,34 @@ pause_options.display_entries = {
       skin_choice.change(step)
     end,
   },
+  -- The refresh rate asked of the screen (Android): 60, 120 or the system's own choice.
+  {
+    id = "refresh-rate",
+    tab = "graphics",
+    setting = option_ids.RefreshRate,
+    label = "pause_menu.refresh_rate",
+    help = "pause_menu.help.refresh_rate",
+    kind = "list",
+    tag = false,
+    default = 0,
+    shown = function()
+      return ui.setting("refresh_rate.available") == true
+    end,
+    value = function()
+      return ui.setting("refresh_rate") or 0
+    end,
+    text = function()
+      return t("pause_menu.refresh_rate." .. string.format("%d", ui.setting("refresh_rate") or 0))
+    end,
+    change = function(step)
+      ui.send(
+        option_ids.RefreshRate,
+        lists.step_round(refresh_rates, ui.setting("refresh_rate") or 0, step)
+      )
+    end,
+  },
+  touch_percent("touch-scale", option_ids.TouchScale, "pause_menu.touch_scale", 70, 130),
+  touch_percent("touch-opacity", option_ids.TouchOpacity, "pause_menu.touch_opacity", 30, 100),
   -- The whole UI (apps/docs/modding/ui-addons.md): the game's own or a UI addon the packs or the
   -- player's addons folder offer (ui_addons). The pick goes on as the menu closes; in safe mode
   -- only the game's own is offered. The row shows only when there is a choice, or in safe mode.

@@ -21,7 +21,7 @@ CoopThrowFollower::Step CoopThrowFollower::follow(std::span<const game::coop::Ba
         step.landed.push_back(thrown);
       }
     } else if (!landed_.contains(thrown.serial)) {
-      step.shown = thrown;
+      step.shown.push_back(thrown);
     }
   }
   return step;

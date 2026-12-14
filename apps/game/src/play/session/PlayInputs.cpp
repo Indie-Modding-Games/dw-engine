@@ -226,6 +226,24 @@ void PlayInputs::pressItemKeeper(const input::InputState& input) {
   parts_.venues.cardShopScreen.press(input);
   parts_.venues.meritShopScreen.press(input);
   parts_.field.fieldItemsScreen.press(input);
+  if (input.wasPressed("settings")) {
+    leaveWithEscape();
+  }
+}
+
+void PlayInputs::leaveWithEscape() {
+  // Escape, F10 and the pad's Back leave the story's screens like cancel, which sits on Ctrl,
+  // Backspace and the pad's East only.
+  const auto leave = [](auto& screen) {
+    if (screen.active()) {
+      screen.act("cancel");
+    }
+  };
+  leave(parts_.menus.discardScreen);
+  leave(parts_.menus.jukeboxScreen);
+  leave(parts_.venues.tradeScreen);
+  leave(parts_.venues.cardShopScreen);
+  leave(parts_.venues.meritShopScreen);
 }
 
 void PlayInputs::pressPartnerMenu(const input::InputState& input) {

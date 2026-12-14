@@ -332,6 +332,7 @@ Claves nuevas; los textos son nuestros, no los del disco.
 | `save.slots.empty` | Not used | Sin usar |
 | `save.slots.damaged` | Damaged save | Partida dañada |
 | `save.slots.newer` | From a newer version | De una versión más nueva |
+| `save.slots.pack` | Needs the {pack} pack | Necesita el paquete {pack} |
 | `save.slots.autosave` | Old autosave {number} | Autoguardado antiguo {number} |
 | `save.slots.no_save` | Play without saving | Jugar sin guardar |
 | `save.slots.no_save_warning` | You won't be able to save this game. Start anyway? | No podrás guardar esta partida. ¿Empezar igualmente? |
@@ -348,6 +349,7 @@ Claves nuevas; los textos son nuestros, no los del disco.
 | `save.damaged_use_backup` | This save is damaged. Load the previous copy? | Esta partida está dañada. ¿Cargar la copia anterior? |
 | `save.damaged_no_backup` | This save is damaged and has no copy. | Esta partida está dañada y no tiene copia. |
 | `save.too_new` | This save is from a newer version of the game. | Esta partida es de una versión más nueva del juego. |
+| `save.pack_missing` | This save needs a pack that is not installed: | Esta partida necesita un paquete que no está instalado: |
 | `save.home_damaged` | This adventure's save is damaged. Save over it? | La partida de esta aventura está dañada. ¿Guardar encima? |
 | `save.home_other` | This slot holds another adventure. Save over it? | Esta ranura tiene otra aventura. ¿Guardar encima? |
 | `save.home_newer` | This slot holds a save from a newer version of the game. It cannot be saved over. | Esta ranura tiene una partida de una versión más nueva del juego. No se puede guardar encima. |
@@ -368,6 +370,7 @@ fichero (`dialog.file`).
 | Partida dañada (no se lee, cortada, suma o YAML mal) | Copia 1 si la 0 falla; si las dos, «error de datos» y a la portada (`main_menu.c: tickMainMenu: 3758-3774`) | La lista la marca «dañada». Elegirla: si hay `.bak`, «¿cargar la copia anterior?» → `loadBackup`; si no, aviso y se queda en la lista. Nunca se borra ni se sobrescribe sola |
 | Una sección no se puede leer o migrar | — | Error de carga, carga transaccional: se sigue en la portada, la ranura no cambia |
 | Versión más nueva que el juego | — | La lista la enseña como «de una versión más nueva» (el `problem` de `SlotInfo`), no se puede cargar ni sobrescribir al empezar |
+| Ruleset que los paquetes no tienen (una expansión sin instalar) | — | La lista dice «necesita el paquete `<pack>`» (estado `pack`, atenuada al continuar, fuera de la elección de la partida más reciente); al elegirla dice qué paquete falta y no carga nada; se puede borrar igualmente |
 | Versión más antigua | — | Se migra al cargar sin preguntar ([save.md](save.md)); el fichero del disco no cambia hasta el siguiente guardado, que deja la versión vieja en `.bak` |
 | Partida guardada antes de que existiera la sección de un sistema | — | El `readMissing` de su sistema ([save.md](save.md)); para `story`, partida nueva más las especies criadas |
 | Partida guardada en un mapa de un paquete que ahora no está montado | — | Añadido del motor: cada partida guarda los paquetes montados (la sección `packs`: ids y versiones; `savedPacksOf`). Un sitio en un `<paquete>:<mapa>` cuyo paquete no está montado, o cuyo mapa no tiene ningún paquete, se descarta: la partida sigue en el inicio del campo (`start` de `field/warps`) y el indicador de guardado enseña `save.pack_map_gone` (`SessionPackRecord.hpp`). Una partida sin la sección carga como antes |

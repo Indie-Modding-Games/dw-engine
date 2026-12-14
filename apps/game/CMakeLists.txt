@@ -166,6 +166,7 @@ dwe_add_app_core(game_core
         src/touch/touch_controls_drawer.cpp
         src/touch_hud/icons/TouchHud.cpp
         src/touch_hud/TouchLayoutController.cpp
+        src/touch_hud/TouchOptions.cpp
         src/touch_hud/TouchHudEdit.cpp
         src/tamer_look/TamerLookController.cpp
         src/tamer_look/NewGameLook.cpp
@@ -219,6 +220,7 @@ dwe_add_app_core(game_core
         src/loop/UiFrame.cpp
         src/net/CoopContext.cpp
         src/net/CoopLink.cpp
+        src/net/CoopNames.cpp
         src/net/CoopRooms.cpp
         src/net/CoopRoomCommands.cpp
         src/net/CoopPeerSync.cpp

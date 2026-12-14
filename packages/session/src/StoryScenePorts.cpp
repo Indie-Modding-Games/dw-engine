@@ -120,6 +120,14 @@ public:
     return scenes_->desc.story->npcs().talkedEntity();
   }
 
+  [[nodiscard]] std::optional<std::int64_t> sectionOwner() const override {
+    const game::story::StoryRunner* runner = scenes_->desc.story->runner();
+    if (runner == nullptr || runner->sections().empty()) {
+      return std::nullopt;
+    }
+    return runner->sections().top().section;
+  }
+
   void startBattle(const ScriptedBattle& battle) override {
     core::logDebug("[port:battle] startBattle (tamer.c:832): {} enemies, fixed={}",
                    battle.enemies.size(), battle.fixedFight);

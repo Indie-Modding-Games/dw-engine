@@ -31,11 +31,14 @@
 	decorator: image(/ui/skins/devvago/assets/hero_title cover center center);
 }
 
-/* Each row is its label over its value, so a value gets the card's whole width (a room name cut with "..." keeps
-   most of its letters) and no label is cut. */
-.info-row { height: 52dp; padding-top: 1dp; font-family: "Pixel Small"; font-size: 26dp; line-height: 28dp; border-bottom: 1dp #345875; }
-.info-label { display: block; width: 100%; font-family: "Pixel Small"; font-size: 26dp; line-height: 27dp; color: #a8c7d9; overflow: hidden; white-space: nowrap; }
-.info-value { display: block; position: relative; left: 0; width: 100%; color: #d8f1ff; overflow: hidden; white-space: nowrap; }
+/* A short row keeps its label and value on one line; the room's name and the host's get a line of their own
+   (info-wide, label over value) so a value has the card's whole width and nine rows still fit. */
+.info-row { height: 36dp; padding-top: 1dp; font-family: "Pixel Small"; font-size: 26dp; line-height: 34dp; white-space: nowrap; border-bottom: 1dp #345875; }
+.info-label { display: inline-block; width: 164dp; font-family: "Pixel Small"; font-size: 26dp; color: #a8c7d9; overflow: hidden; white-space: nowrap; }
+.info-value { display: inline-block; position: absolute; left: 164dp; width: 168dp; color: #d8f1ff; overflow: hidden; white-space: nowrap; }
+.info-row.info-wide { height: 58dp; line-height: 27dp; }
+.info-wide .info-label { display: block; width: 100%; }
+.info-wide .info-value { display: block; position: relative; left: 0; width: 100%; }
 .accent { color: #fff371; }
 
 /* The tabs over the modes and the players. */

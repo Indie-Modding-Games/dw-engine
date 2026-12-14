@@ -143,6 +143,11 @@ void setMenuFixture(ui::UiFrame& ui, const DemoDisplaySettings& settings, bool f
   ui.setSetting("fullscreen", settings.fullscreen);
   ui.setSetting("ui_scale", settings.uiScale);
   ui.setSetting("vsync", true);
+  ui.setSetting("touch.available", true);
+  ui.setSetting("touch_scale", 100.0);
+  ui.setSetting("touch_opacity", 100.0);
+  ui.setSetting("refresh_rate.available", true);
+  ui.setSetting("refresh_rate", 0.0);
   // Representative menu values; the demo has no running game session.
   ui.setSetting("hud.clock.year", 1.0);
   ui.setSetting("hud.clock.day", 1.0);

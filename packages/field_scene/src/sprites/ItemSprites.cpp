@@ -11,6 +11,7 @@
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <expected>
@@ -70,12 +71,20 @@ core::Result<assets::Image> groundItemImage(const assets::VirtualFileSystem& fil
 } // namespace
 
 void ItemSprites::setFlyingItem(std::optional<FlyingItemSprite> item) {
-  if (!item || !core_.field->actors().timing().smoothMotion()) {
-    state_.flyingGlide = {};
-  } else {
-    state_.flyingGlide.moveTo({.position = item->position, .yaw = 0.0F});
+  setFlyingItems(item ? std::vector{*item} : std::vector<FlyingItemSprite>{});
+}
+
+void ItemSprites::setFlyingItems(std::vector<FlyingItemSprite> items) {
+  const bool glides = core_.field->actors().timing().smoothMotion();
+  std::erase_if(state_.flyingGlides, [&](const auto& glide) {
+    return !glides || !std::ranges::contains(items, glide.first, &FlyingItemSprite::key);
+  });
+  if (glides) {
+    for (const FlyingItemSprite& item : items) {
+      state_.flyingGlides[item.key].moveTo({.position = item.position, .yaw = 0.0F});
+    }
   }
-  state_.flyingItem = item;
+  state_.flyingItems = std::move(items);
 }
 
 void ItemSprites::drawGroundItems() {
@@ -122,12 +131,13 @@ void ItemSprites::drawGroundItems() {
     }
   }
   // main.c: renderThrownItem: the thrown item through renderOverworldItem.
-  if (state_.flyingItem) {
-    const bool glides = core_.frame.drawAhead && core_.field->actors().timing().smoothMotion() &&
-                        state_.flyingGlide.started();
-    addIcon(glides ? state_.flyingGlide.drawn(*core_.frame.drawAhead).position
-                   : state_.flyingItem->position,
-            state_.flyingItem->icon, state_.flyingItem->palette);
+  const bool glides = core_.frame.drawAhead && core_.field->actors().timing().smoothMotion();
+  for (const FlyingItemSprite& item : state_.flyingItems) {
+    const auto glide = state_.flyingGlides.find(item.key);
+    addIcon(glides && glide != state_.flyingGlides.end() && glide->second.started()
+                ? glide->second.drawn(*core_.frame.drawAhead).position
+                : item.position,
+            item.icon, item.palette);
   }
   techniqueEffects_.addEffectBillboards(billboards);
   statusBillboards_.addStatusBillboards(billboards);

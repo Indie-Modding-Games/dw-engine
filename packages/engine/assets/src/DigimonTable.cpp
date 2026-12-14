@@ -106,6 +106,13 @@ bool listsMoves(const DigimonRow& species) {
       species.moves, [](const std::optional<std::string>& move) { return move.has_value(); });
 }
 
+bool listsFillerMoves(const DigimonRow& species) {
+  const std::optional<std::string>& first = species.moves.front();
+  return first.has_value() &&
+         std::ranges::all_of(species.moves,
+                             [&](const std::optional<std::string>& move) { return move == first; });
+}
+
 const DigimonRow* standInRow(const DigimonTable& table, const DigimonRow& species,
                              const std::function<bool(const DigimonRow&)>& hasRows) {
   if (hasRows(species)) {

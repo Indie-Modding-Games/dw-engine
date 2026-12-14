@@ -401,6 +401,13 @@ lluvia, nieve, niebla o cielo despejado y los mismos cambios a la misma hora. Un
 con su primer reloj, y un cambio en el anfitrión se dice al momento. Si el clima y los colores de las estaciones se ven o
 no sigue siendo una opción de cada jugador.
 
+El nombre de un jugador sigue a su partida (#499, protocolo 25). Un perfil sin nombre mostraba el del idioma
+(«Jugador») en las etiquetas de los otros. Ahora, al abrir o unirse a una sala, un perfil sin nombre toma el del
+domador de la partida que ya eligió, o si no el de la última que jugó. El nombre que solo se conoce después, cuando
+empieza la partida, viaja con `PlayerName` (`0xD5`, fiable): el invitado se lo dice al anfitrión, que fija el nombre
+del enlace y el de la lista de jugadores, así que los demás invitados lo oyen con la siguiente lista; el anfitrión se
+lo dice a cada invitado. Un perfil con nombre no lo envía nunca.
+
 ### 5.6 Guardado en cooperativo
 
 El cooperativo nunca cambia ni rompe las partidas guardadas de un jugador de ninguno de los dos. La regla:

@@ -68,6 +68,8 @@ struct CoopState {
   std::optional<FieldNotice> fieldNotice;
   // The console's coop_fell: a player that falls on the next tick (a developer tool).
   std::optional<game::coop::PlayerId> fell;
+  // The name this player told the others after its game began (#499); empty while none was.
+  std::string nameSent;
   // This tick's time on the links.
   net::Millis now{0};
 };

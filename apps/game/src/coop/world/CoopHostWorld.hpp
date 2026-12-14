@@ -82,6 +82,10 @@ public:
   void leave(game::coop::PlayerId id);
   // The roster goes to every guest with the next tick.
   void setPartner(game::coop::PlayerId id, std::string species);
+  // A player told its name after it joined (the roster follows with the next tick).
+  void rename(game::coop::PlayerId id, std::string name) {
+    state_.authority.rename(id, std::move(name));
+  }
   // Only PlayerState, PartnerForm, WorldAsk and ItemClaim matter, and in free roam the map leads'
   // messages and «Go to»: a lead's battle goes on to the guest it is for, and a TravelAsk the rules
   // allow (coopTravelOpen, from a free field) puts its guest where the other player stands, both in

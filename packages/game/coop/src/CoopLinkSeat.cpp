@@ -53,8 +53,8 @@ Welcome LinkSeat::welcome(const Hello& hello) {
   }
   const bool accepted = reason == RejectReason::None;
   if (accepted) {
-    remotePlayer_ = guestId_;
-    remoteName_ = hello.playerName;
+    remote_.player = guestId_;
+    remote_.name = hello.playerName;
   }
   return Welcome{.identity = identity_,
                  .accepted = accepted,
@@ -69,9 +69,9 @@ bool LinkSeat::welcomed(const Welcome& welcome) {
   if (identityMismatch(identity_, welcome.identity) != RejectReason::None ||
       !validGuest(welcome.assignedPlayer) || welcome.sessionId == 0)
     return false;
-  remotePlayer_ = HostPlayerId;
+  remote_.player = HostPlayerId;
   localPlayer_ = welcome.assignedPlayer;
-  remoteName_ = welcome.hostName;
+  remote_.name = welcome.hostName;
   seatKey_ = welcome.seatKey;
   return true;
 }

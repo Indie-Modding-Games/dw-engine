@@ -72,18 +72,27 @@ const assets::DigimonRow* BattleSpeciesRows::rowOf(std::string_view species) con
 void BattleSpeciesRows::borrowMoves() {
   borrowed_.clear();
   // The developer's evolve makes any species with a model the partner: one whose row lists no move
-  // (an enemy's copy of a partner form) fights with its stand-in's list. No partner of the game
-  // has such a row.
+  // (an enemy's copy of a partner form) fights with its stand-in's list, and a story scene's copy
+  // that holds one filler move in every slot (Greymon's and MetalGreymon's) with its namesake's.
+  // No partner of the game has such a row.
   for (const assets::DigimonRow& row : table_->digimon) {
-    if (row.boneCount <= 0 || assets::listsMoves(row)) {
+    if (row.boneCount <= 0) {
       continue;
     }
-    if (const assets::DigimonRow* standIn = assets::standInRow(*table_, row, assets::listsMoves);
-        standIn != nullptr) {
-      assets::DigimonRow borrowed = row;
-      borrowed.moves = standIn->moves;
-      borrowed_.insert_or_assign(row.id, std::move(borrowed));
+    const bool filler = assets::listsMoves(row) && assets::listsFillerMoves(row);
+    if (assets::listsMoves(row) && !filler) {
+      continue;
     }
+    const auto ownList = [](const assets::DigimonRow& other) {
+      return assets::listsMoves(other) && !assets::listsFillerMoves(other);
+    };
+    const assets::DigimonRow* standIn = assets::standInRow(*table_, row, ownList);
+    if (standIn == nullptr || (filler && standIn->name != row.name)) {
+      continue;
+    }
+    assets::DigimonRow borrowed = row;
+    borrowed.moves = standIn->moves;
+    borrowed_.insert_or_assign(row.id, std::move(borrowed));
   }
 }
 

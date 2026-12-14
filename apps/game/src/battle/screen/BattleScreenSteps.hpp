@@ -185,7 +185,7 @@ void startThrow(BattleScreenState& s, assets::ItemHandle item,
                 game::battle::FighterId thrower = game::battle::PartnerId,
                 std::optional<game::coop::PlayerId> hand = std::nullopt);
 void stepThrow(BattleScreenState& s);
-void holdThrown(BattleScreenState& s);
+void holdThrown(const BattleScreenState& s, BattleThrownSprite& thrown);
 void showThrown(const BattleScreenState& s);
 [[nodiscard]] std::vector<game::coop::BattleThrow> coopThrows(const BattleScreenState& s);
 void endThrow(BattleScreenState& s);

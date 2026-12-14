@@ -69,6 +69,7 @@ puede moverse entre versiones del juego.
 
 | Versión | Cambios |
 |---|---|
+| 0.53.0 | El tamaño y la opacidad de los botones táctiles y la frecuencia de actualización de la pantalla: las opciones `touch_scale`, `touch_opacity` y `refresh_rate`, y los ajustes `touch.available` y `refresh_rate.available` que dicen si la ejecución tiene botones táctiles o una frecuencia que pedir |
 | 0.52.0 | `ui.upper` y `ui.lower` aceptan un idioma opcional y escriben las mayúsculas como él (İ e ı del turco, mayúsculas griegas sin tildes), y conocen las letras del vietnamita |
 | 0.49.0 | El espacio de nombres `weather`: `weather.battle()` da el clima del campo en el combate en curso (`kind`, y las especialidades que favorece, `up`, y frena, `down`, como claves de texto), de los ajustes `battle.weather.kind`, `battle.weather.up.<n>.name` y `battle.weather.down.<n>.name`; la opción `weather_effects` |
 | 0.50.0 | Los ajustes `partner.weather.likes` y `partner.weather.dislikes`: el clima que le gusta y el que no a la especie del compañero, para la página de estado (la opción `weather_effects`) |
@@ -132,7 +133,7 @@ guardar y la caja del nombre); el resto de pantallas llega después.
 ## Referencia
 
 <!-- ui-api:generated -->
-Versión de la API de la interfaz: **0.52.0**.
+Versión de la API de la interfaz: **0.53.0**.
 
 ### `ui`
 

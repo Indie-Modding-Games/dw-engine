@@ -36,6 +36,11 @@ private:
   bool cameraReturning_ = false;
 };
 
+class StoryBattles::EndedTask final : public StoryTask {
+public:
+  TaskStep tick() override { return TaskEnded{}; }
+};
+
 StoryBattles::StoryBattles(StoryStatePort& state, StoryBattlePort& battle, ScreenHistory& screens,
                            StoryBattleRules rules)
     : state_{&state}, battle_{&battle}, screens_{&screens}, rules_{rules} {}
@@ -48,6 +53,12 @@ core::Result<std::shared_ptr<StoryTask>> StoryBattles::startBattle() {
   }
   core::logDebug("{}", messages::formatMessage(messages::PortStartBattle, counters_.started,
                                                !battle->enemies.empty()));
+  if (battle->enemies.empty()) {
+    // No enemy anywhere: a fight that cannot happen ends the section where it stands, as a refused
+    // one does, and never sends the player back to the screen before as a flight.
+    core::logError("{}", messages::PortBattleNoEnemy);
+    return std::make_shared<EndedTask>();
+  }
   battle_->startBattle(*battle);
   return std::make_shared<BattleTask>(*this);
 }
@@ -112,6 +123,15 @@ void StoryBattles::fightTalkedTo(ScriptedBattle& battle) const {
     const auto entity = battle_->talkedEntity().or_else([&] { return battle_->entityOf(*talked); });
     if (entity) {
       core::logDebug("{}", messages::formatMessage(messages::PortBattleTalkedTo, *talked, *entity));
+      battle.enemies.push_back(*entity);
+      return;
+    }
+  }
+  // Nobody is known as the one talked to, or it left the map: the NPC whose section asks for the
+  // battle is the enemy.
+  if (const auto owner = battle_->sectionOwner()) {
+    if (const auto entity = battle_->entityOf(*owner)) {
+      core::logDebug("{}", messages::formatMessage(messages::PortBattleTalkedTo, *owner, *entity));
       battle.enemies.push_back(*entity);
     }
   }

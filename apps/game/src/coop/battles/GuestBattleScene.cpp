@@ -156,27 +156,31 @@ void GuestBattleScene::followThrows(PlaySession& play, const coop::BattleFrame& 
 
 void GuestBattleScene::showFlyingItem(PlaySession& play, const CoopThrowFollower::Step& step) {
   FieldFeature& scene = play.scene();
-  std::optional<FlyingItemSprite> item;
+  std::vector<FlyingItemSprite> items;
   const session::InventoryAdapter* inventory = play.coopInventory();
-  if (step.shown && inventory != nullptr) {
-    const std::optional<assets::ItemHandle> handle = inventory->items().handleOf(step.shown->item);
+  for (const coop::BattleThrow& shown : step.shown) {
+    if (inventory == nullptr) {
+      break;
+    }
+    const std::optional<assets::ItemHandle> handle = inventory->items().handleOf(shown.item);
     const std::optional<assets::ItemEntry::Icon> icon =
         handle ? inventory->items().at(*handle).icon() : std::nullopt;
     std::optional<glm::vec3> at;
-    if (step.shown->stage == coop::BattleThrowStage::Flight) {
-      at = glm::vec3{static_cast<float>(step.shown->x), static_cast<float>(step.shown->height),
-                     static_cast<float>(step.shown->z)};
-    } else if (step.shown->thrower == self()) {
+    if (shown.stage == coop::BattleThrowStage::Flight) {
+      at = glm::vec3{static_cast<float>(shown.x), static_cast<float>(shown.height),
+                     static_cast<float>(shown.z)};
+    } else if (shown.thrower == self()) {
       at = scene.parts().actors.actorPoses.playerNodePoint(ThrowHandNode, glm::vec3{0.0F});
     } else {
-      at = scene.parts().coop.coopViews.coopPlayerNodePoint(step.shown->thrower, ThrowHandNode,
+      at = scene.parts().coop.coopViews.coopPlayerNodePoint(shown.thrower, ThrowHandNode,
                                                             glm::vec3{0.0F});
     }
     if (icon && at) {
-      item = FlyingItemSprite{.position = *at, .icon = icon->cell, .palette = icon->palette};
+      items.push_back(
+          {.position = *at, .icon = icon->cell, .palette = icon->palette, .key = shown.serial});
     }
   }
-  scene.parts().overlays.itemSprites.setFlyingItem(item);
+  scene.parts().overlays.itemSprites.setFlyingItems(std::move(items));
 }
 
 void GuestBattleScene::stepThrowClips(PlaySession& play) {

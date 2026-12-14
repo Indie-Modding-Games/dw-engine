@@ -77,6 +77,15 @@ void PlayerRegistry::setPartner(PlayerId id, std::string partnerSpecies) {
   }
 }
 
+void PlayerRegistry::rename(PlayerId id, std::string name) {
+  PlayerRecord* player = record(id);
+  name = clipped(std::move(name));
+  if (player != nullptr && !name.empty() && player->name != name) {
+    player->name = std::move(name);
+    ++revision_;
+  }
+}
+
 void PlayerRegistry::setFighting(PlayerId id, bool fighting) {
   PlayerRecord* player = record(id);
   if (player != nullptr && player->fighting != fighting) {

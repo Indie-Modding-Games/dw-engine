@@ -72,12 +72,12 @@ TEST_CASE("a guest starts each throw's clip once and shows each landing's glow o
   CoopThrowFollower follower;
   auto step = follower.follow(std::vector{thrown(1, 0, coop::BattleThrowStage::Hand)});
   CHECK(step.started == std::vector<coop::PlayerId>{0});
-  REQUIRE(step.shown);
-  CHECK(step.shown->serial == 1);
+  REQUIRE(step.shown.size() == 1);
+  CHECK(step.shown.front().serial == 1);
   CHECK(step.landed.empty());
   step = follower.follow(std::vector{thrown(1, 0, coop::BattleThrowStage::Flight)});
   CHECK(step.started.empty());
-  CHECK(step.shown);
+  CHECK(step.shown.size() == 1);
   step = follower.follow(std::vector{thrown(1, 0, coop::BattleThrowStage::Flight)});
   CHECK(step.started.empty());
   step = follower.follow(std::vector{thrown(1, 0, coop::BattleThrowStage::Landed, 4),
@@ -85,18 +85,30 @@ TEST_CASE("a guest starts each throw's clip once and shows each landing's glow o
   REQUIRE(step.landed.size() == 1);
   CHECK(step.landed.front().target == 4);
   CHECK(step.started == std::vector<coop::PlayerId>{2});
-  REQUIRE(step.shown);
-  CHECK(step.shown->serial == 2);
+  REQUIRE(step.shown.size() == 1);
+  CHECK(step.shown.front().serial == 2);
   step = follower.follow(std::vector{thrown(1, 0, coop::BattleThrowStage::Landed, 4),
                                      thrown(1, 0, coop::BattleThrowStage::Flight)});
   CHECK(step.landed.empty());
-  CHECK_FALSE(step.shown);
+  CHECK(step.shown.empty());
   step = follower.follow(std::vector{thrown(3, 1, coop::BattleThrowStage::Landed, 0)});
   CHECK(step.started.empty());
   CHECK(step.landed.size() == 1);
   follower.reset();
   step = follower.follow(std::vector{thrown(1, 0, coop::BattleThrowStage::Hand)});
   CHECK(step.started.size() == 1);
+}
+
+TEST_CASE("a guest shows every item thrown at the same time, not just the last") {
+  CoopThrowFollower follower;
+  const auto step = follower.follow(std::vector{thrown(1, 0, coop::BattleThrowStage::Hand),
+                                                thrown(2, 2, coop::BattleThrowStage::Flight),
+                                                thrown(3, 1, coop::BattleThrowStage::Landed, 4)});
+  CHECK(step.started == std::vector<coop::PlayerId>{0, 2});
+  REQUIRE(step.shown.size() == 2);
+  CHECK(step.shown.at(0).serial == 1);
+  CHECK(step.shown.at(1).serial == 2);
+  CHECK(step.landed.size() == 1);
 }
 
 TEST_CASE("a guest pays for its thrown item only once the host's frames show the throw") {

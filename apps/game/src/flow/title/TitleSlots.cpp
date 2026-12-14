@@ -6,6 +6,7 @@
 #include <MapTable.hpp>
 #include <NameKeys.hpp>
 #include <Ruleset.hpp>
+#include <RulesetValues.hpp>
 #include <SaveSettings.hpp>
 #include <SessionSlotNames.hpp>
 
@@ -39,6 +40,10 @@ SaveNames namesOf(const assets::VirtualFileSystem& files, const Options& options
     const auto found =
         std::ranges::find(*modeNames, id, &std::pair<std::string, std::string>::first);
     return found == modeNames->end() ? std::string{} : found->second;
+  };
+  auto rulesets = std::make_shared<const std::vector<std::string>>(ruleset::listRulesets(files));
+  names.rulesetInstalled = [rulesets](std::string_view id) {
+    return std::ranges::find(*rulesets, id) != rulesets->end();
   };
   if (auto rules = ruleset::loadRuleset(files, options.ruleset)) {
     if (auto table = speciesTable(files, *rules)) {

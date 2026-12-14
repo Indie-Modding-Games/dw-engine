@@ -143,16 +143,19 @@ void sendCommands(TouchControls& controls, const TouchFrame& frame) {
 
 } // namespace
 
+input::touch::TouchSizing touchSizing(const UserSettings& settings) {
+  return {.scale = static_cast<float>(touchScalePercent(settings.app.touchScale)) / PercentScale,
+          .opacity =
+              static_cast<float>(touchOpacityPercent(settings.app.touchOpacity)) / PercentScale};
+}
+
 TouchHud::TouchHud(render::Renderer& renderer, const assets::VirtualFileSystem& files,
                    const UserSettings& settings)
     : controls_(android::hapticTick) {
   if constexpr (!TouchPlatform) {
     return;
   }
-  controls_.frame().setSizing(
-      {.scale = static_cast<float>(touchScalePercent(settings.app.touchScale)) / PercentScale,
-       .opacity =
-           static_cast<float>(touchOpacityPercent(settings.app.touchOpacity)) / PercentScale});
+  controls_.frame().setSizing(touchSizing(settings));
   if (settings.app.touchLayout) {
     if (const auto tweaks = input::touch::parseTweaks(*settings.app.touchLayout)) {
       controls_.frame().setTweaks(*tweaks);

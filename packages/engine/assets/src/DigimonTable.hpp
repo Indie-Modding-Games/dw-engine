@@ -73,6 +73,10 @@ inline constexpr std::int32_t MegaLevel = 6;
 // fight with their map's moves), so the developer's evolve gives them their stand-in's list.
 [[nodiscard]] bool listsMoves(const DigimonRow& species);
 
+// Whether a species' row lists the same move in all its slots: a story scene's copy of a form (the
+// original's Greymon and MetalGreymon scenes) holds that filler where the form has its moves.
+[[nodiscard]] bool listsFillerMoves(const DigimonRow& species);
+
 // How the packs' files of the table compose: rows by id (table_composition.hpp).
 inline constexpr std::array<EntrySection, 1> DigimonEntrySections{
     {{.section = "digimon", .entryKey = "id"}}};

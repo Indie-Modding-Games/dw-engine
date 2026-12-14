@@ -25,6 +25,8 @@ struct SaveNames {
   std::function<std::string(std::string_view)> species;
   std::function<std::string(std::string_view)> map;
   std::function<std::string(std::string_view)> mode;
+  // Whether the packs hold a ruleset; a save of one they lack cannot be continued. Unset: all do.
+  std::function<bool(std::string_view)> rulesetInstalled;
 };
 
 // A message of the title screen: a text key, the save file it is about, and whether it asks yes or

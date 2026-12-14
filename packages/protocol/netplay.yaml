@@ -26,12 +26,12 @@ protocols:
     header: CoopMessages
     describe: cooperative
     firstKind: "0x60"
-    lastKind: "0xD4"
+    lastKind: "0xD5"
     doc: >
       Co-op play between a host and up to three guests (apps/docs/architecture/multiplayer.md). Kinds below 0x60
       belong to versus (0x10-0x14) and the lockstep (0x40, 0x41); a kind in this range that names no message is
       another version's and is ignored.
-    version: 24
+    version: 25
     history: >
       3: co-op battles (#363). 4: the owner's player states, the host's corrections and the roster (#353, #354,
       #355). 5: the shared world's interactions (#357). 6: both partners fight together (#351, #361). 7: rooms of up
@@ -43,7 +43,7 @@ protocols:
       host's weather (#455), robust training sessions (#460), battle cues and sparks, friendly duels (#458), pile
       scoops (#461), the Folder starting stance (#406). 18: free roam's map leads (#450). 20: the lobby's free roam.
       21: teleport counts in the entity and player states (#439). 22: the species catalog's hash in the hello.
-      23: a fighter's equipped moves carry the fourth technique's place. 24: the plate's stance delay's seconds.
+      23: a fighter's equipped moves carry the fourth technique's place. 24: the plate's stance delay's seconds. 25: a player's name told after the hello (#499).
 
     constants:
       - TeleportWrap: std::uint8_t 32
@@ -864,6 +864,17 @@ protocols:
         fields:
           to: PlayerId init=HostPlayerId player
 
+      - struct: PlayerName
+        kind: "0xD5"
+        doc: >
+          A player's name as it is now (#499): a profile with no name takes its tamer's from the save the player
+          picked, which comes after the hello. A guest tells the host its own (the host takes it as the link's
+          player's, whatever `player` says); the host tells each guest its own, and the roster gives the guests the
+          other guests' (reliable).
+        fields:
+          player: PlayerId init=GuestPlayerId player
+          name: text nonempty len=MaxRosterText
+
       - struct: WorldAsk
         kind: "0x90"
         doc: >
@@ -1292,7 +1303,7 @@ protocols:
       TradeCommit, TradeRevert, TradeReply, TradeClosed, WorldClock, TrainingStatus, PartnerForm, EventStatus,
       PoopPiles, PileAsk, PileAnswer, TrainingAsk, TrainingAnswer, TrainingReport, TrainingTable, DuelAsk,
       DuelAnswer, DuelCancel, DuelState, DuelClosed, MapPlayers, MapEdits, LeadNpcs, NpcsGone, GroundTaken,
-      LeadBattle, TravelAsk]
+      LeadBattle, TravelAsk, PlayerName]
 
   - protocol: versus
     namespace: dwe::game::versus

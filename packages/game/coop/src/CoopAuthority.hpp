@@ -64,6 +64,7 @@ public:
   using PlayerRegistry::leave;
   using PlayerRegistry::players;
   using PlayerRegistry::playersOn;
+  using PlayerRegistry::rename;
   using PlayerRegistry::revision;
   using PlayerRegistry::roster;
   using PlayerRegistry::setFighting;

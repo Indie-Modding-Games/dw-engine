@@ -23,7 +23,8 @@ void ShopScreen::press(const input::InputState& input) {
   // button) to the document as `menu`, which it then ignores in the list and the description: the
   // two are told apart here. The menu button keeps working as a cancel, as it does in the other
   // phases.
-  flow_.press(input.wasPressed("pause") && !input.wasPressed("menu"), input.wasPressed("menu"));
+  const bool menu = input.wasPressed("menu") || input.wasPressed("settings");
+  flow_.press(input.wasPressed("pause") && !menu, menu);
 }
 
 void ShopScreen::update() {

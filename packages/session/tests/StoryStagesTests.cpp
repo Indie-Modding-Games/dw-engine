@@ -128,6 +128,8 @@ TEST_CASE("E1, the Native Forest: a resident joins the city and the game autosav
 TEST_CASE("E2, the jungle: a boss fight won lets its section go on") {
   const TestPacks packs{{modulePath(MapHeadScript), quietMapHead},
                         {modulePath(EventScript), eventModule(R"lua(
+  story.set_var(250, 2)
+  story.set_var(251, 252)
   story.start_battle(0)
   if story.var(255) == 1 then story.set_trigger(600) end
   return ENDED)lua")}};
@@ -152,6 +154,8 @@ TEST_CASE("E3, Mt. Panorama: a fight lost moves the script to the map head's def
   end,)lua");
   const TestPacks packs{{modulePath(MapHeadScript), head},
                         {modulePath(EventScript), eventModule(R"lua(
+  story.set_var(250, 2)
+  story.set_var(251, 252)
   story.start_battle(0)
   story.set_trigger(601)
   return ENDED)lua")}};
@@ -188,6 +192,8 @@ TEST_CASE("E5, Freezeland: a fixed fight won makes the whale a resident") {
   const TestPacks packs{{modulePath(MapHeadScript), quietMapHead},
                         {modulePath(EventScript), eventModule(R"lua(
   story.set_trigger(1)
+  story.set_var(250, 2)
+  story.set_var(251, 252)
   story.start_battle(0)
   if story.var(255) ~= 1 then return ENDED end
   story.unset_trigger(1)

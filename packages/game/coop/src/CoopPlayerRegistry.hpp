@@ -68,6 +68,8 @@ public:
   // Removes a guest (left, dropped or timed out); false when it was not there. The host stays.
   bool leave(PlayerId id);
   void setPartner(PlayerId id, std::string partnerSpecies);
+  // A name told after the player joined (PlayerName): the roster shows it with the next change.
+  void rename(PlayerId id, std::string name);
   void setFighting(PlayerId id, bool fighting);
   void setLead(PlayerId id, bool lead);
   [[nodiscard]] const PlayerRecord* find(PlayerId id) const;
