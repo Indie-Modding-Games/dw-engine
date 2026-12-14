@@ -1,5 +1,7 @@
 #include "controls/TouchLayoutTweaks.hpp"
 
+#include <CoreNumberText.hpp>
+
 #include <algorithm>
 #include <charconv>
 #include <cmath>
@@ -76,7 +78,7 @@ public:
     const auto text = word();
     float value = 0.0F;
     if (!text ||
-        std::from_chars(text->data(), text->data() + text->size(), value).ec != std::errc{} ||
+        core::fromChars(text->data(), text->data() + text->size(), value).ec != std::errc{} ||
         !std::isfinite(value)) {
       return std::nullopt;
     }

@@ -179,7 +179,7 @@ std::optional<StreamEvent> parseStreamLine(std::string_view line) {
   if (parts[0] == "donate" && parts.size() <= 4) {
     double amount = 0.0;
     const std::string_view text = parts[2];
-    const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), amount);
+    const auto [end, error] = core::fromChars(text.data(), text.data() + text.size(), amount);
     if (error != std::errc{} || end != text.data() + text.size() || !std::isfinite(amount) ||
         amount < 0.0) {
       return std::nullopt;
