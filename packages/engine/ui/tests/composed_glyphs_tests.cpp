@@ -227,8 +227,8 @@ TEST_CASE("a Vietnamese letter stacks its two marks over the base letter, squeez
   // ắ: the acute over the breve on the top rows, an empty row, and the a one row shorter, on the
   // same baseline.
   CHECK(cellOf(font, U'ắ') == std::vector<std::string>{"....#", "...#", "..#.#", "...#", "",
-                                                         ".####", "######", "#....#", ".####", "",
-                                                         ""});
+                                                       ".####", "######", "#....#", ".####", "",
+                                                       ""});
   const std::vector<std::string> stacked = cellOf(font, U'ế');
   CHECK(stacked[8] == cellOf(font, U'e')[8]);
   CHECK_FALSE(stacked[0].empty());

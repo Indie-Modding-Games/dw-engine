@@ -15,12 +15,15 @@ bool rightToLeftLetter(char32_t c) {
          (c >= 0x1E800 && c <= 0x1EFFF);
 }
 
-template <auto Release> struct Releaser {
+template <auto Release>
+struct Releaser {
   void operator()(auto* object) const { Release(object); }
 };
 
-using Algorithm = std::unique_ptr<std::remove_pointer_t<SBAlgorithmRef>, Releaser<SBAlgorithmRelease>>;
-using Paragraph = std::unique_ptr<std::remove_pointer_t<SBParagraphRef>, Releaser<SBParagraphRelease>>;
+using Algorithm =
+    std::unique_ptr<std::remove_pointer_t<SBAlgorithmRef>, Releaser<SBAlgorithmRelease>>;
+using Paragraph =
+    std::unique_ptr<std::remove_pointer_t<SBParagraphRef>, Releaser<SBParagraphRelease>>;
 using Line = std::unique_ptr<std::remove_pointer_t<SBLineRef>, Releaser<SBLineRelease>>;
 
 SBLevel baseLevel(Rml::Style::Direction direction) {
@@ -56,9 +59,8 @@ std::vector<VisualRun> visualRuns(Rml::StringView line, Rml::Style::Direction di
   SBCodepointSequence sequence{SBStringEncodingUTF8, const_cast<char*>(line.begin()),
                                static_cast<SBUInteger>(line.size())};
   const Algorithm algorithm{SBAlgorithmCreate(&sequence)};
-  const Paragraph paragraph{SBAlgorithmCreateParagraph(algorithm.get(), 0,
-                                                       static_cast<SBUInteger>(line.size()),
-                                                       baseLevel(direction))};
+  const Paragraph paragraph{SBAlgorithmCreateParagraph(
+      algorithm.get(), 0, static_cast<SBUInteger>(line.size()), baseLevel(direction))};
   if (!paragraph) {
     return {{.text = line, .rightToLeft = direction == Rml::Style::Direction::Rtl}};
   }
@@ -74,8 +76,8 @@ std::vector<VisualRun> visualRuns(Rml::StringView line, Rml::Style::Direction di
                     .rightToLeft = (found[i].level & 1U) != 0});
   }
   if (length < static_cast<SBUInteger>(line.size())) {
-    runs.push_back({.text = Rml::StringView{line.begin() + length, line.end()},
-                    .rightToLeft = false});
+    runs.push_back(
+        {.text = Rml::StringView{line.begin() + length, line.end()}, .rightToLeft = false});
   }
   return runs;
 }

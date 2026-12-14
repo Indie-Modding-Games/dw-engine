@@ -1,10 +1,10 @@
-#include "fonts/BidiRuns.hpp"
-
 #include <doctest/doctest.h>
 
 #include <string>
 #include <string_view>
 #include <vector>
+
+#include "fonts/BidiRuns.hpp"
 
 namespace dwe::ui {
 namespace {
@@ -21,8 +21,8 @@ std::vector<Run> runsOf(std::string_view line, Direction direction) {
   std::vector<Run> runs;
   for (const VisualRun& run :
        visualRuns(Rml::StringView{line.data(), line.data() + line.size()}, direction)) {
-    runs.push_back({.text = std::string{run.text.begin(), run.text.end()},
-                    .rightToLeft = run.rightToLeft});
+    runs.push_back(
+        {.text = std::string{run.text.begin(), run.text.end()}, .rightToLeft = run.rightToLeft});
   }
   return runs;
 }
@@ -57,7 +57,8 @@ TEST_CASE("an Arabic word in a left-to-right line is one right-to-left run") {
 }
 
 TEST_CASE("an automatic direction follows the first strong letter") {
-  CHECK(runsOf("مرحبا", Direction::Auto) == std::vector<Run>{{.text = "مرحبا", .rightToLeft = true}});
+  CHECK(runsOf("مرحبا", Direction::Auto) ==
+        std::vector<Run>{{.text = "مرحبا", .rightToLeft = true}});
   CHECK(runsOf("abc", Direction::Auto) == std::vector<Run>{{.text = "abc", .rightToLeft = false}});
   CHECK(runsOf("", Direction::Rtl).empty());
 }

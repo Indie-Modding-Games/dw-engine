@@ -10,8 +10,8 @@
 namespace {
 
 using dwe::localization::formatText;
-using dwe::localization::PluralCategory;
 using dwe::localization::pluralCategories;
+using dwe::localization::PluralCategory;
 using dwe::localization::pluralCategory;
 using dwe::localization::TextArgument;
 
@@ -127,9 +127,9 @@ TEST_CASE("the languages without plurals take the last form") {
 
 TEST_CASE("every language of the game knows its categories") {
   for (const std::string_view language :
-       {"en", "es", "pt", "fr", "de", "ru", "zh", "ko", "ja", "it", "ca", "id", "zh_hant", "pl",
-        "nl", "tr", "uk", "vi", "ms", "fil", "pt_pt", "sv", "da", "nb", "fi", "el", "sr", "th",
-        "ar"}) {
+       {"en",    "es", "pt",      "fr", "de", "ru", "zh", "ko", "ja", "it",
+        "ca",    "id", "zh_hant", "pl", "nl", "tr", "uk", "vi", "ms", "fil",
+        "pt_pt", "sv", "da",      "nb", "fi", "el", "sr", "th", "ar"}) {
     CAPTURE(language);
     const auto categories = pluralCategories(language);
     REQUIRE_FALSE(categories.empty());

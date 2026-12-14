@@ -21,8 +21,8 @@ struct VisualRun {
 [[nodiscard]] bool needsBidi(Rml::StringView line, Rml::Style::Direction direction);
 
 // The runs of a line in visual order (Unicode's bidirectional algorithm, SheenBidi): numbers and
-// Latin words inside Arabic stay left to right. An automatic direction takes the line's first strong
-// letter's.
+// Latin words inside Arabic stay left to right. An automatic direction takes the line's first
+// strong letter's.
 [[nodiscard]] std::vector<VisualRun> visualRuns(Rml::StringView line,
                                                 Rml::Style::Direction direction);
 

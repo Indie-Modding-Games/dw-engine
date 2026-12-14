@@ -64,8 +64,8 @@ TEST_CASE("the glyphs answer to their character and to their ASCII equivalent") 
   CHECK(font.cellHeight() == fixture::CellHeight);
   CHECK(font.baseline() == fixture::Baseline);
   // Ａ, A, Ｂ, B and ○, which has no ASCII equivalent; then what is composed from them: Á, À, Â, Ä
-  // and Ã from A, the fifteen other languages' (Ą Å Ă Ạ Ả Ấ Ầ Ẩ Ẫ Ậ Ắ Ằ Ẳ Ẵ Ặ), and the eleven signs
-  // drawn whole (« » º ª … · ß „ ‚ ‹ ›).
+  // and Ã from A, the fifteen other languages' (Ą Å Ă Ạ Ả Ấ Ầ Ẩ Ẫ Ậ Ắ Ằ Ẳ Ẵ Ặ), and the eleven
+  // signs drawn whole (« » º ª … · ß „ ‚ ‹ ›).
   CHECK(font.characterCount() == 36);
 
   const BitmapGlyph* fullWidth = font.glyph(U'Ａ');

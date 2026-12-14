@@ -40,10 +40,11 @@ std::optional<Operands> operandsOfDecimal(std::string_view text) {
   const std::string_view fraction =
       dot == std::string_view::npos ? std::string_view{} : text.substr(dot + 1);
   const auto digits = [](std::string_view part) {
-    return std::ranges::all_of(part, [](char c) { return std::isdigit(static_cast<unsigned char>(c)) != 0; });
+    return std::ranges::all_of(
+        part, [](char c) { return std::isdigit(static_cast<unsigned char>(c)) != 0; });
   };
-  if (whole.empty() || !digits(whole) || !digits(fraction) ||
-      fraction.size() > MaxFractionDigits || whole.size() > MaxFractionDigits) {
+  if (whole.empty() || !digits(whole) || !digits(fraction) || fraction.size() > MaxFractionDigits ||
+      whole.size() > MaxFractionDigits) {
     return std::nullopt;
   }
   Operands operands;

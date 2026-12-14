@@ -15,7 +15,8 @@ namespace {
 
 Rml::TextShapingContext shapingOf(const Rml::TextShapingContext& line, const VisualRun& run) {
   return {.language = line.language,
-          .text_direction = run.rightToLeft ? Rml::Style::Direction::Rtl : Rml::Style::Direction::Ltr,
+          .text_direction =
+              run.rightToLeft ? Rml::Style::Direction::Rtl : Rml::Style::Direction::Ltr,
           .font_kerning = line.font_kerning,
           .letter_spacing = line.letter_spacing};
 }
@@ -146,8 +147,8 @@ int FontEngine::GenerateString(Rml::RenderManager& renderManager, Rml::FontFaceH
                             const Rml::TextShapingContext& runShaping,
                             Rml::TexturedMeshList& meshes) {
     if (const ChainFace* chain = chains_.face(faceHandle)) {
-      return chains_.generateString(renderManager, *chain, effectsHandle, text, at, colour,
-                                    opacity, runShaping, meshes);
+      return chains_.generateString(renderManager, *chain, effectsHandle, text, at, colour, opacity,
+                                    runShaping, meshes);
     }
     if (const BitmapFace* face = originalLook_.bitmaps().face(faceHandle)) {
       return originalLook_.bitmaps().generateString(renderManager, *face, effectsHandle, text, at,

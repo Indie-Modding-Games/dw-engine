@@ -124,8 +124,9 @@ GlyphCell marked(GlyphCell cell, InkBox box, const Mark& mark) {
   case MarkPlace::Slash: {
     const int rows = box.bottom - box.top;
     for (int step = 0; step <= rows; ++step) {
-      const int x = box.left + static_cast<int>(std::lround(static_cast<double>(step) *
-                                                            (box.right - box.left) / std::max(1, rows)));
+      const int x =
+          box.left + static_cast<int>(std::lround(static_cast<double>(step) *
+                                                  (box.right - box.left) / std::max(1, rows)));
       cell.set(x, box.bottom - step);
     }
     break;

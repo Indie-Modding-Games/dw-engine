@@ -45,10 +45,11 @@ constexpr std::array NativeContract{
     native("ui", "ui.gamepad_family", TextValue, "(): string", "The family of the gamepad in use."),
     native("ui", "ui.languages", TableValue, "(): string[]",
            "The languages the player can choose."),
-    native("ui", "ui.upper", TextValue, "(text: string, language?: string): string",
-           "The text in capitals, accented, Vietnamese, Greek and Cyrillic letters too (`string.upper` only "
-           "knows ASCII), as the language writes them (Turkish İ, Greek without accents): the one given, "
-           "else the player's."),
+    native(
+        "ui", "ui.upper", TextValue, "(text: string, language?: string): string",
+        "The text in capitals, accented, Vietnamese, Greek and Cyrillic letters too (`string.upper` only "
+        "knows ASCII), as the language writes them (Turkish İ, Greek without accents): the one given, "
+        "else the player's."),
     native("ui", "ui.lower", TextValue, "(text: string, language?: string): string",
            "The text in small letters, in the same alphabets and languages."),
     native("ui", "ui.skins", TableValue, "(): string[]", "The skins the player can choose."),
