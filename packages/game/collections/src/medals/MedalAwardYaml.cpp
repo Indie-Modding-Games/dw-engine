@@ -158,7 +158,7 @@ AwardCondition readCondition(YamlReader& reader, const YamlNode& node) {
   AwardCondition condition;
   const YamlNode* kindNode = node.isMapping() ? node.find(KindKey) : nullptr;
   const std::string name = kindNode != nullptr ? reader.text(*kindNode) : std::string{};
-  const auto* found = std::ranges::find(KindNames, name, &KindName::name);
+  const auto found = std::ranges::find(KindNames, name, &KindName::name);
   if (found == KindNames.end()) {
     reader.fail(node, core::formatMessage(messages::AwardKindUnknown, name));
     return condition;
@@ -173,7 +173,7 @@ AwardCondition readCondition(YamlReader& reader, const YamlNode& node) {
 } // namespace
 
 std::string_view awardKindName(AwardKind kind) {
-  const auto* found = std::ranges::find(KindNames, kind, &KindName::kind);
+  const auto found = std::ranges::find(KindNames, kind, &KindName::kind);
   return found != KindNames.end() ? found->name : std::string_view{};
 }
 

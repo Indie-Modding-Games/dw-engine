@@ -12,7 +12,7 @@ constexpr std::array<std::pair<std::string_view, std::int32_t>, 4> BattleBitsCho
 
 const std::pair<std::string_view, std::int32_t>&
 battleBitsChoice(const std::optional<std::string>& saved) {
-  const auto* found = std::ranges::find_if(
+  const auto found = std::ranges::find_if(
       BattleBitsChoices, [&saved](const auto& choice) { return saved && choice.first == *saved; });
   return found != BattleBitsChoices.end()
              ? *found

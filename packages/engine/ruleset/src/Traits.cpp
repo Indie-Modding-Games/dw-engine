@@ -71,7 +71,7 @@ StatusImmunity readImmunity(YamlReader& reader, const YamlNode& node) {
   StatusImmunity immunity;
   for (const YamlNode& item : reader.sequence(node, ImmunityKey)) {
     const std::string name = reader.text(item);
-    const auto* status = std::ranges::find(StatusNames, name, &StatusName::name);
+    const auto status = std::ranges::find(StatusNames, name, &StatusName::name);
     if (status == StatusNames.end()) {
       reader.fail(item, core::formatMessage(
                             "unknown status '{}' (poison, confusion, stun, flatten)", name));
