@@ -1,0 +1,29 @@
+<rml>
+<head>
+	<title>Care menu</title>
+	<link type="text/rcss" href="../common/base.rcss"/>
+	<link type="text/rcss" href="structure.rcss"/>
+	<script src="logic.lua"></script>
+</head>
+<body>
+	<div id="panel">
+		<h1 id="title" text-key="care_menu.title"></h1>
+		<p id="empty" text-key="care_menu.empty"></p>
+		<div id="rows">
+			<button class="row hidden" id="row-0" onclick="act(0)"><span class="need" id="row-0-need"></span><span class="mark" id="row-0-mark"></span><span class="help" id="row-0-help"></span></button>
+			<button class="row hidden" id="row-1" onclick="act(1)"><span class="need" id="row-1-need"></span><span class="mark" id="row-1-mark"></span><span class="help" id="row-1-help"></span></button>
+			<button class="row hidden" id="row-2" onclick="act(2)"><span class="need" id="row-2-need"></span><span class="mark" id="row-2-mark"></span><span class="help" id="row-2-help"></span></button>
+			<button class="row hidden" id="row-3" onclick="act(3)"><span class="need" id="row-3-need"></span><span class="mark" id="row-3-mark"></span><span class="help" id="row-3-help"></span></button>
+			<button class="row hidden" id="row-4" onclick="act(4)"><span class="need" id="row-4-need"></span><span class="mark" id="row-4-mark"></span><span class="help" id="row-4-help"></span></button>
+			<button class="row hidden" id="row-5" onclick="act(5)"><span class="need" id="row-5-need"></span><span class="mark" id="row-5-mark"></span><span class="help" id="row-5-help"></span></button>
+			<button class="row hidden" id="row-6" onclick="act(6)"><span class="need" id="row-6-need"></span><span class="mark" id="row-6-mark"></span><span class="help" id="row-6-help"></span></button>
+			<button class="row hidden" id="row-7" onclick="act(7)"><span class="need" id="row-7-need"></span><span class="mark" id="row-7-mark"></span><span class="help" id="row-7-help"></span></button>
+			<button class="row hidden" id="row-8" onclick="act(8)"><span class="need" id="row-8-need"></span><span class="mark" id="row-8-mark"></span><span class="help" id="row-8-help"></span></button>
+		</div>
+		<div id="prompts">
+			<span class="prompt"><span class="key" id="prompt-confirm"></span><span text-key="care_menu.act"></span></span>
+			<span class="prompt"><span class="key" id="prompt-cancel"></span><span text-key="care_menu.back"></span></span>
+		</div>
+	</div>
+</body>
+</rml>

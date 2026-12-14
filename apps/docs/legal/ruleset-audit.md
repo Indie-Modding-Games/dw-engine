@@ -149,6 +149,7 @@ do not store data.
 | `new_day.day_counters` | 4 story variables | a | Variable numbers (references): script_common.c: dailyPStatTrigger adds 1 to each at the start of the day. |
 | `new_day.stopped_value` | 255 | a | Sentinel value of the rule: a variable with it does not count. |
 | `new_day.daily_marks` | 1 variable and its bit | a | Reference and mask: the bit that the new day clears. |
+| `new_day.daily_triggers` | none (optional) | a | Trigger numbers (references) a new day unsets; the original has none, a pack lists its once-a-day stock. |
 
 ### `field_items.yaml`
 

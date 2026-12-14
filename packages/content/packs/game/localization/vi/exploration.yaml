@@ -1,0 +1,8 @@
+title: "Đi đâu?"
+place: "{name} ({map})"
+story: "cốt truyện"
+stay: "Ở lại đây"
+previous: "Trước"
+next: "Tiếp"
+page: "{page}/{pages}"
+subtitle: "Lối tắt khám phá (dev) đang bật. Tắt chúng trong menu nhà phát triển (Ctrl+Shift+F9)."

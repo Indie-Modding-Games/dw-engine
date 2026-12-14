@@ -6,7 +6,7 @@
 	border: 3dp transparent;
 	background-color: transparent;
 	decorator: image(nb-brk-tl scale-none left top) border-box, image(nb-brk-br scale-none right bottom) border-box,
-		ninepatch(nb-half-outer, nb-half-inner, 1) border-box;
+		ninepatch(nb-box-outer, nb-box-inner, 1) border-box;
 	font-family: "Pixel Body";
 	font-size: 28dp;
 	color: #f2f0e1;
@@ -76,3 +76,7 @@ button:focus {
 	line-height: 30dp;
 	color: #b6c4d6;
 }
+.column { background-color: #050c1a80; }
+.row .count { color: #b6e4f7; }
+.none { color: #828282; }
+.more { color: #efc63c; }

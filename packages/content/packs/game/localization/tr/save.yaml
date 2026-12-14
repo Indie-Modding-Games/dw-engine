@@ -1,0 +1,86 @@
+# Save messages shown to the player (apps/docs/architecture/save.md).
+autosaved: "Otomatik kaydedildi"
+autosave_failed: "Otomatik kayıt başarısız"
+autosave_reason.map_change: "Harita değişti"
+autosave_reason.battle_end: "Savaştan sonra"
+autosave_reason.partner_sleep: "Partner uyudu"
+autosave_reason.new_day: "Yeni gün"
+autosave_reason.evolution: "Digievrim"
+autosave_reason.tournament_result: "Turnuva sonucu"
+autosave_reason.recruit_join: "Şehre yeni sakin"
+autosave_reason.key_item: "Önemli eşya"
+autosave_reason.dangerous_area: "Tehlikeli bölgeden önce"
+autosave_reason.story_progress: "Hikaye ilerlemesi"
+autosave_reason.partner_reborn: "Partner yeniden doğdu"
+# The title screen's slot lists and dialogs (apps/docs/architecture/save-and-load.md). {number} counts slots from 1.
+slots.title_new: "Yeni maceran için bir slot seç"
+slots.title_continue: "Devam edilecek macerayı seç"
+slots.slot: "Slot {number}"
+# An autosave file from an older version, which had autosave slots of their own: it can be continued or erased,
+# never written.
+slots.autosave: "Eski otomatik kayıt {number}"
+slots.empty: "Kullanılmıyor"
+slots.damaged: "Bozuk kayıt"
+slots.newer: "Daha yeni bir sürümden"
+slots.no_save: "Kaydetmeden oyna"
+slots.no_save_warning: "Bu oyunu kaydedemeyeceksin. Yine de başlansın mı?"
+slots.full: "Boş slot yok."
+confirm_new: "Yeni macera kaydedilsin mi?"
+confirm_continue: "Bu maceraya devam edilsin mi?"
+# The dialog shows the save file's name below these.
+failed: "Oyun kaydedilemedi."
+load_failed: "Oyun yüklenemedi."
+start_failed: "Oyun başlatılamadı."
+damaged_use_backup: "Bu kayıt bozuk. Önceki kopya yüklensin mi?"
+damaged_no_backup: "Bu kayıt bozuk ve kopyası yok."
+too_new: "Bu kayıt oyunun daha yeni bir sürümünden."
+# A save in the game whose slot changed outside the game (apps/docs/architecture/save-and-load.md, 4).
+home_damaged: "Bu maceranın kaydı bozuk. Üzerine kaydedilsin mi?"
+home_other: "Bu slotta başka bir macera var. Üzerine kaydedilsin mi?"
+home_newer: "Bu slotta oyunun daha yeni bir sürümünden bir kayıt var. Üzerine kaydedilemez."
+# The sleep menu, once the partner slept (apps/docs/architecture/save-and-load.md, 3.6).
+sleep: "Uyumaya git"
+sleep_and_save: "Kaydet ve uyu"
+# The save machine (apps/docs/architecture/save-and-load.md, 3.7).
+# The first line of the notice for a partner below Rookie (main_menu.c: drawMainMenuStrings, view 19): its name, its
+# species and the start of the original's next line; the rest are the original's text.
+machine_in_training: "{name} {species} şu an"
+# An empty slot of the battle registration's list (main_menu.c: the registry's rows).
+machine_empty_slot: "."
+# The save machine's partner extras (an addition, partner_rewind): Devolve and the rite of return.
+machine_rite: "Dönüş ayini yapılsın mı? {name} ömrünü tamamlar ve yumurta olarak yeniden doğar."
+machine_devolve: "{name} yeniden {species} formuna dönsün mü? Önceki formuna döner ve baştan antrenman yapması gerekir."
+# The intro lines a ruleset's partner_rewind intro may name (an addition), shown once a run.
+machine_extras_intro: "Bu makine artık kaydetme ve savaş kaydından fazlasını yapabiliyor."
+machine_extras_intro_devolve: "Partnerin {name}, o formdaki değerleriyle önceki formuna döndürülebilir. Öğrendiği teknikler kalır."
+machine_extras_intro_rite: "Ayrıca dönüş ayinini de yapabilir: {name} kendi isteğiyle ömrünü tamamlar ve yumurta olarak yeniden doğar."
+# Back to the title screen from the pause menu (apps/docs/architecture/save-and-load.md, 3.8).
+to_title_confirm: "Kaydedilmeyen her şey kaybolacak. Başlık ekranına dönülsün mü?"
+# Quitting the game from the pause menu (3.8): "Yes" writes the save and closes the game; "No" keeps playing.
+quit_confirm: "Çıkmadan önce oyun kaydedilsin mi?"
+# A co-op guest's game, which saves nothing but its partner and bag, taken home to its own slot
+# (apps/docs/architecture/multiplayer.md, "Saves in co-op"): the pause menu's save, and its quit, whose yes takes them
+# home and closes the game, and its return to the title screen, whose yes takes them home first.
+coop_guest: "Misafirler burada kaydetmez: burası oda sahibinin dünyası. Partnerin ve çantan kendiliğinden kaydına geri döner."
+coop_guest_quit_confirm: "Partnerin ve çantan kaydına geri döner. Oyundan çıkılsın mı?"
+coop_guest_to_title_confirm: "Partnerin ve çantan kaydına geri döner. Oda sahibinin dünyasından çıkıp başlık ekranına dönülsün mü?"
+# Erasing a save from the title screen (apps/docs/architecture/save-and-load.md). The dialog shows the save's file
+# name below.
+confirm_erase: "Bu macera silinsin mi?"
+erase_failed: "Kayıt silinemedi."
+# The original look's slot list (ui/save_slots), in the original's capitals. {number} counts from 1.
+slots.original.new_slot: "SLOT {number}"
+slots.original.continue_slot: "DEVAM: SLOT {number}"
+slots.original.continue_autosave: "DEVAM: ESKİ {number}"
+slots.original.erase_slot: "SİL: SLOT {number}"
+slots.original.erase_autosave: "SİL: ESKİ {number}"
+slots.original.no_save: "KAYDETMEDEN OYNA"
+slots.original.in_use: "Bu slotta zaten bir macera var."
+# The save indicator (an engine improvement): shown next to a small figure while the game saves.
+saving: "Kaydediliyor"
+loading: "Yükleniyor"
+# The save indicator when an autosave was skipped: the adventure has no slot and every slot holds another one.
+autosave_no_slot: "Otomatik kaydedilmedi: tüm slotlarda başka maceralar var. Menüden kaydet."
+# The save indicator when the loaded adventure was on a map of a pack that is not mounted (apps/docs/architecture/save-and-load.md).
+pack_map_gone: "Bu macera, yüklü olmayan bir paketin haritasında kaydedildi; adanın başından devam ediyor."
+launcher_confirm: "Oyun kaydedilip başlatıcıya dönülsün mü?"

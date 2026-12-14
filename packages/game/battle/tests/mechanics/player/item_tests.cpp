@@ -89,6 +89,15 @@ TEST_CASE(
   CHECK_FALSE(startBattle(tamerless, 2).bagAvailable());
 }
 
+TEST_CASE("a fight set up with no items keeps the bag shut and throws nothing") {
+  BattleSetup setup = duel(evenStats(300, 100), evenStats(300, 100));
+  setup.noItems = true;
+  Battle battle = startBattle(setup, 2);
+  CHECK_FALSE(battle.bagAvailable());
+  CHECK_FALSE(battle.openBag());
+  CHECK_FALSE(battle.throwItem(healing(1)));
+}
+
 TEST_CASE(
     "a thrown item closes the bag and lands on the partner after the throw's frames, the battle going on") {
   Battle battle = startBattle(duel(evenStats(1000, 100), evenStats(1000, 100)), 4);

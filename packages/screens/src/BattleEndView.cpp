@@ -19,6 +19,7 @@ namespace battle = game::battle;
 constexpr std::string_view ItemLostTextKey = "battle.result.item_lost";
 constexpr std::string_view LivesLostTextKey = "battle.result.lives_lost";
 constexpr std::string_view RecruitJoinedTextKey = "battle.result.recruit_joined";
+constexpr std::string_view WildEvolvedTextKey = "battle.result.wild_evolved";
 // The original's marks the end box's lines join (main: BTL_STR_YELLOW, BTL_STR_WHITE_WAIT).
 constexpr std::string_view Yellow = "{color:7}";
 constexpr std::string_view WhiteWait = "{color:1}{wait}";
@@ -155,6 +156,11 @@ BattleEndView battleEndViewOf(const battle::BattleResult& result,
   if (aftermath.recruitJoined) {
     view.lines.push_back(
         engineLine(RecruitJoinedTextKey, names.species(*aftermath.recruitJoined), 0));
+  }
+  if (result.wildEvolved) {
+    EndLine line = engineLine(WildEvolvedTextKey, names.species(result.wildEvolved->second), 0);
+    line.subjectKey = names.species(result.wildEvolved->first);
+    view.lines.push_back(std::move(line));
   }
   for (const game::partner::Stat stat : game::partner::AllStats) {
     view.statGains.at(static_cast<std::size_t>(stat)) = aftermath.statGains[stat];

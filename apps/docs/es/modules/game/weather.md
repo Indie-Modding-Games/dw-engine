@@ -3,8 +3,10 @@
 El clima del campo (`dwe::game::weather`, capa `game`): despejado (soleado de día), nublado, lluvia ligera y fuerte,
 nieve ligera y fuerte, niebla, tormenta y viento, los frentes que viajan entre zonas, las probabilidades por momento
 del día y las estaciones. **Mejora del motor**: el original no tiene clima ni estaciones. Son dos
-opciones («Clima» / "Weather" y «Estaciones» / "Seasons"), activas por defecto, y nunca cambian una regla: stats,
-encuentros, comida, evolución, precios, eventos, tiempos y colisiones son los mismos con o sin ellas.
+opciones («Clima» / "Weather" y «Estaciones» / "Seasons"), activas por defecto, y por sí solas nunca cambian una
+regla: stats, encuentros, comida, evolución, precios, eventos, tiempos y colisiones son los mismos con o sin ellas. Las
+reglas que sí leen el clima dependen de una tercera opción, «Efectos del clima» (ver
+[Efectos del clima](#efectos-del-clima)).
 
 El módulo no dibuja nada: depende de `core` y `assets`. Decide qué clima toca; el juego (`apps/game`) lo dibuja y lo
 suena, y la sesión guarda su semilla.
@@ -17,7 +19,7 @@ del `pack.yaml`), que lee `loadClimateRules`.
 - `period_hours` (3): cada tantas horas de juego la zona vuelve a tirar.
 - `keep_chance` (0,45): probabilidad de seguir con el clima del periodo anterior; si no, sale uno por los pesos.
 - `fade_seconds` (8): segundos reales que tarda en fundirse un cambio.
-- `no_weather`: mapas sin clima (patrones con `*` al final). Además, ningún mapa con hora fija (interiores, cuevas,
+- `no_weather`: mapas sin clima (patrones con `*` al final; los mapas de un pack van con su prefijo, `pack:map01`). Además, ningún mapa con hora fija (interiores, cuevas,
   edificios, la arena del torneo) tiene clima, lo liste o no una zona.
 - `areas`: zonas con sus mapas y pesos (`clear`, `cloudy`, `light_rain`, `heavy_rain`, `light_snow`, `heavy_snow`,
   `fog`, `storm`, `wind`; el que falta no sale nunca), sus vecinas (`neighbours`, ver Frentes) y qué lleva su viento
@@ -119,8 +121,8 @@ los dos factores, en centésimas; sin bloque `day_parts` el clima sale exactamen
 ## Frentes
 
 Un clima que una zona saca de nuevo (un periodo que no sigue con el de antes) puede viajar a las zonas de al lado, como
-un frente. Es solo aspecto: ninguna regla lo lee. Los datos son el bloque `fronts` de `field/weather.yaml` y la lista
-`neighbours` de cada zona:
+un frente. Solo lo leen los efectos del clima, como parte del clima. Los datos son el bloque `fronts` de
+`field/weather.yaml` y la lista `neighbours` de cada zona:
 
 - `chance` (0,2): probabilidad de que un clima nuevo viaje. Con 0,2 el tiempo de una zona cambia unas 5,6 veces al día
   en vez de 3,4 sin frentes; con 0,5 serían más de 7.
@@ -222,14 +224,13 @@ zona o a un mapa sin clima, al cambiar la opción y con `--weather`.
 
 `WeatherAmbience` (`weather_ambience.cpp`) suena un bucle de lluvia, ráfagas de viento con la nieve y con el viento,
 con su propio contador de hash, y los truenos de la tormenta. No hay grabaciones de lluvia, viento ni truenos en los
-bancos extraídos; usa sustitutos que se leen en tiempo de ejecución (nada de audio en el repositorio): lluvia
+bancos extraídos; el paquete del juego trae los suyos (ver Presentación) y, si faltan, usa sustitutos que se leen en tiempo de ejecución: lluvia
 `sound/esall/008/sample_004` (siseo continuo, en bucle con fundido cruzado de 0,25 s), viento
 `sound/esall/011/sample_004`, cada 3 a 8 s (hasta la mitad con viento fuerte), y trueno `sound/esall/005/sample_006`,
 un retumbo largo y grave, algo más lento. Cada trueno sale del mismo relámpago que se ve (`lightningStrike`), entre
 0,4 y 3,5 s después: los cercanos antes, más fuertes y menos graves. Va con los segundos de animación del clima
 (`FieldWeather::weatherSeconds`), así que se para con la pausa y un salto (otro mapa, una carga) no suelta truenos
-viejos. La API de audio no cambia el volumen de una voz sonando, así que el bucle
-de lluvia se reinicia en escalones de volumen (`RainStep`). Un paquete puede cambiar esos clips por otros.
+viejos. El bucle de lluvia sigue sonando mientras su volumen sigue a la lluvia (`audio::Audio::setGain`). Un paquete puede cambiar esos clips por otros.
 
 ## Interfaz para la iluminación
 
@@ -237,14 +238,117 @@ de lluvia se reinicia en escalones de volumen (`RainStep`). Un paquete puede cam
 `snow`, `sunshine`, `fog`, `storm`, `wind`, `intensity()`. Una pasada de luz puede usarlo para bajar el sol o apagar las sombras con nubes sin
 conocer el módulo ni sus reglas. `FieldWeather::weatherArea()` dice la zona (`nullptr` sin clima).
 
+## Efectos del clima
+
+**Mejora del motor**, opción «Efectos del clima» (`weather_effects` en `settings.yaml` bajo `rules`, activa por
+defecto; el preset original la apaga). Apagada, el juego se juega igual que sin clima: ninguna regla lo consulta. No
+depende de la opción «Clima», que solo lo dibuja: con el dibujo apagado las reglas siguen el mismo clima.
+
+El `WorldWeather` de la sesión (`packages/session`) responde qué clima ven las reglas. Tira la misma función pura que
+dibuja el campo (`weatherAtHour` con la semilla de la partida, la zona del mapa y la hora de juego, con las estaciones
+cuando el campo las tiene), así que las reglas y el cielo siempre coinciden. `kindOn(session, map)` y
+`kindHere(session)` responden `None` con la opción apagada o en un mapa sin clima; `--weather <kind>` fuerza también el
+clima de las reglas. Un invitado del cooperativo tira con su propia semilla.
+
+El ajuste son datos del ruleset, sección `weather_effects` (schema `ruleset_weather_effects.schema.json`, clave de pack
+`ruleset_weather_effects`, archivo base `rules/original/weather_effects.yaml`). Un ruleset sin la sección no tiene
+efectos. Cada bloque es opcional.
+
+### Combate
+
+`battle` da, por clima, el porcentaje que gana (positivo) o pierde (negativo) el daño de las técnicas de cada
+especialidad, de -100 a 200. Las especialidades son las base (`fire`, `battle`, `air`, `earth`, `ice`, `mech`,
+`filth`) y las que añade un ruleset (`affinity.added`); una desconocida falla al cargar el ruleset. Solo vale en los
+combates de campo (no torneos, combates con tiempo ni duelos), sobre los mismos movimientos que los rasgos de especie
+(no remates ni Counter), y se suma a ellos. La tabla base:
+
+| Clima | Favorece | Frena |
+| --- | --- | --- |
+| despejado | fuego +10 | hielo -10 |
+| lluvia ligera | hielo +5 | fuego -10 |
+| lluvia fuerte | hielo +10 | fuego -20 |
+| nevada ligera | hielo +10 | fuego -10 |
+| nevada fuerte | hielo +20 | fuego -20 |
+| niebla | mugre +10 | aire -10 |
+| tormenta | aire +20 | máquina -10, fuego -20 |
+| viento | aire +15 | tierra -10 |
+
+El HUD del combate muestra el icono del clima con las especialidades favorecidas bajo una flecha verde y las frenadas
+bajo una roja (API de UI `weather.battle()`, settings `battle.weather.*`), con una variante por skin; sin clima no
+muestra nada. Los nueve iconos por skin están en `ui/skins/<skin>/assets/weather/` (clases `.weather-icon.<kind>` en
+cada `theme.rcss`, dibujados por `packages/tooling/art/make_weather_icons.py`); sus nombres son `weather.kind.<kind>`.
+
+### Apariciones
+
+`spawns` da, por clima, a quién trae: `chance` (0 a 100) y `species` (id de especie a peso). Cada enemigo salvaje
+corriente de un mapa con ese clima (los huecos que la sección del randomizer lista como `enemies`; jefes, reclutas,
+combates de la historia y el resto de personajes conservan los suyos) tiene `chance` sobre 100 de ser en su lugar
+una de las especies listadas, elegida por peso entre las de su misma etapa con modelo, así que un novato sigue siendo
+novato y sus stats, sitio y script siguen siendo los del mapa. Toma las técnicas de esa especie
+(`game::randomizer::equipMoves`). Una especie listada solo bajo algunos climas solo se encuentra con ellos. La tirada
+mezcla la semilla del clima, el mapa, la hora de juego y el hueco (`weatherRoll`), así que un mapa conserva los
+mismos enemigos mientras dura la hora y en cada recarga; corre al cargar el mapa, después del randomizer
+(`WorldWeather::swapWildEnemies`, desde el gancho de NPC del mapa de `RulesetSpecies`). Las filas base son raras a
+propósito (5 a 12 sobre 100): los climas fríos traen especies de hielo, la lluvia de agua, la tormenta y el viento
+voladoras, la niebla fantasmas.
+
+### Clima favorito
+
+`mood` da a cada especie un clima que le gusta y otro que no. `specialties` los nombra por primera especialidad (base o
+añadida) y el bloque opcional `species` por id de especie, que gana. Con la opción activa y el compañero al aire libre
+(un mapa con clima), cada `every_minutes` minutos de juego su felicidad cambia `liked` bajo el clima que le gusta y
+`disliked` bajo el que no; con cualquier otro clima, bajo techo o con la opción desactivada, no cambia. Las filas base
+van por especialidad (fuego quiere despejado y no lluvia fuerte, hielo quiere nevada fuerte y no despejado...) y unas
+pocas especies de agua y eléctricas tienen la suya; el paso es 1 punto cada 2 horas de juego, lento a propósito.
+
+El `WeatherCare` de la sesión (`packages/session/src/WeatherCare.hpp`) lo aplica en los ticks del reloj
+(`partnerLikes`, `feelFor`) mediante `PartnerMood::feel`, así que un compañero que las reglas de cuidado dejan quieto no
+cambia. La página de estado del menú del compañero muestra los dos como iconos del clima con una marca que sube y otra
+que baja (ajustes de la interfaz `partner.weather.likes` y `partner.weather.dislikes`, los nombres del tipo; vacíos con
+la opción desactivada): a la derecha de las pestañas en las skins original y pixel, a la izquierda de las vidas en la
+moderna y bajo los corazones, con sus nombres, en devvago.
+
+### Mal tiempo prolongado
+
+`exposure` da `after_minutes`, `every_minutes` y, por clima, `tiredness` y `sickness` (posibilidades sobre 100). Cuando
+el compañero lleva `after_minutes` minutos de juego seguidos al aire libre bajo climas de la lista, cada `every_minutes`
+más gana el cansancio de la fila y tira por enfermar; bajo techo (un mapa sin clima), con un clima fuera de la lista o
+con su clima favorito la cuenta vuelve a empezar, así que un techo siempre lo corta. Las filas base empiezan a las tres
+horas de juego: lluvia ligera y nevada ligera cansan 1 punto por hora, lluvia fuerte 2 (1 sobre 100 de enfermar),
+nevada fuerte 2 (2 sobre 100) y tormenta 3 (2 sobre 100). Una enfermedad así es la de siempre
+(`PartnerHealth::catchSickness`: la pérdida de felicidad de las reglas de cuidado al enfermar, las mismas curas); un
+compañero sin necesidades se libra. Las tiradas son un hash de la semilla del clima, el clima, la hora de juego y el
+paso (`weatherRoll`), así que nunca tocan los números aleatorios del juego. La cuenta vive en `WeatherCare`
+(`exposeFor`) y empieza en cero en cada carga.
+
+### Pesca
+
+`fishing` da, por clima, el porcentaje (-100 a 200) que ganan o pierden las posibilidades de picar de los peces mientras
+el jugador pesca al aire libre bajo él; con cualquier otro clima, bajo techo o con la opción desactivada, son las del
+original. Las filas base: nublado y niebla +10, lluvia ligera +20, lluvia fuerte +30, nevada ligera -10, nevada fuerte
+-20, viento -15, tormenta -40. La caña toma el porcentaje al salir (`WeatherFishing`, `FishingBoosts::biteBonus`); los
+detalles están en [fishing](fishing.md).
+
+### Cosechas
+
+`harvest` cambia lo que dan los scripts de la granja: cuando un script de `scripts` da un objeto de `items` (por id), la
+cantidad crece el `percent` de `wet` si el mapa del jugador tuvo al menos las `rainy_hours` de `wet` horas bajo un clima
+de `rain` en las últimas `look_back_hours` horas de juego, y baja el `percent` de `dry` si tuvo como mucho las
+`rainy_hours` de `dry`; redondeada y nunca por debajo de 1. El bloque base cubre la granja de carne (scripts 164 y 207;
+carne, carne gigante y solomillo) sobre 48 horas, con lluvia ligera, lluvia fuerte y tormenta como lluvia: 22 horas de
+lluvia o más dan un 40% más, 6 o menos un 30% menos (el pueblo de la granja es lluvioso: más o menos un día de cada
+cinco es húmedo y uno de cada seis seco). Con la opción desactivada, en un mapa sin clima o antes de que la partida haya
+vivido todas las horas que mira, los scripts dan las cantidades del original. `give_item` pregunta a
+`harvestUnderWeather` (`packages/session/src/WeatherCrops.hpp`) con el script de la sección en curso.
+
 ## Opción y depuración
 
 | Qué | Dónde | Notas |
 |---|---|---|
 | Opción «Clima» / "Weather" | Opciones del título y del menú de pausa; ajuste `weather` de `settings.yaml` | Mejora, activa por defecto; se aplica al momento |
-| `--weather <clima>` | Línea de órdenes | Fuerza un clima (`clear`, `sunny`, `cloudy`, `rain`, `heavy_rain`, `snow`, `heavy_snow`, `fog`, `storm`/`thunderstorm`, `wind`, `none`) en los mapas con clima |
+| `--weather <clima>` | Línea de órdenes | Fuerza un clima (`clear`, `sunny`, `cloudy`, `rain`, `heavy_rain`, `snow`, `heavy_snow`, `fog`, `storm`/`thunderstorm`, `wind`, `none`, o el id de un clima propio de un paquete) en los mapas con clima |
 | Opción «Estaciones» / "Seasons" | Opciones del título y del menú de pausa, debajo de «Clima»; ajuste `seasons` de `settings.yaml` | Mejora, activa por defecto; se aplica al momento; apagada = como sin estaciones |
-| Nombre de la estación | Menú de pausa, tras el día (piel moderna; ajuste de UI `season`) | Vacío con la opción apagada; la piel original no tiene sitio |
+| Nombre de la estación | Menú de pausa: tras el día en la piel moderna, en una placa sobre el recuadro del menú en las pieles original, pixel y devvago (ajuste de UI `season`) | Vacío (y la placa oculta) con la opción apagada |
 | `--season <estación>` | Línea de órdenes | Fuerza el aspecto y el nombre de una estación (`spring`, `summer`, `autumn`/`fall`, `winter`; el clima sigue el calendario); `none` las apaga como la opción |
 
 ## Pruebas
@@ -272,10 +376,44 @@ conocer el módulo ni sus reglas. `FieldWeather::weatherArea()` dice la zona (`n
   niebla (una bruma más espesa arriba que se mueve), viento (hojas o polvo, se mueven, inclina la lluvia de la
   tormenta), relámpagos (deterministas, dentro de su tramo, el trueno después, el quad aditivo del destello).
 
+## Presentación
+
+- Reducir destellos (opción de accesibilidad, desactivada por defecto; [game.md](../apps/game.md#reducir-destellos)):
+  el rayo de la tormenta crece una vez, lento y tenue (`lightningGlow`, `WeatherFrame::reduceFlashes`) en lugar del
+  doble parpadeo; el trueno no cambia.
+- Nombre de la estación en todas las pieles: la moderna lo muestra tras el día; la original, pixel y devvago en una
+  placa sobre el recuadro del menú, con el estilo de recuadro de cada piel (`#field-season`, oculta con el nombre vacío).
+- Refugios: la lluvia, la nieve, las salpicaduras y las hojas que caen se paran bajo techos y aleros.
+  `field/weather_shelters.yaml` lista los rectángulos a cubierto del fondo de un mapa
+  ([modding](../../modding/weather-kinds.md#refugios)); el paquete del juego los tiene para la plaza y las calles de la
+  ciudad. Las salpicaduras nunca caen sobre las capas de profundidad del fondo (paredes, techos, árboles delante): eso
+  sale del propio mapa, en todos los mapas (`shelterParticles`, `WeatherShelter.cpp`).
+- Niebla por profundidad: la bruma se dibuja como una rejilla de 16 x 12 cuyas esquinas son tan espesas como lejos está
+  el escenario allí: la capa de profundidad más cercana sobre cada sitio, o si no el suelo debajo
+  (`MapCamera::groundAt`), medido desde el suelo más cercano de todo el fondo; llega a todo su espesor dos duplicaciones
+  de distancia más lejos (`FogDepth.cpp`). Una pared o un árbol cercanos quedan claros mientras el suelo lejano detrás se
+  difumina; un mapa cuyo suelo la cámara nunca encuentra mantiene el degradado.
+- Suelo mojado y nieve acumulada (`WeatherGround.cpp`): el suelo se moja en 20 s de lluvia y se seca en 90 s después;
+  la nieve se acumula en 60 s y se derrite en 150 s (la mitad con lluvia). El escenario mojado es más oscuro y un poco
+  más intenso, con un brillo frío en la parte baja y cercana de la imagen; el nevado es más pálido, gris y frío, bajo
+  un manto blanco. Ambos van por la gradación del escenario (`MapGrade`) y una capa encima, nunca los modelos; un clima
+  que se muestra de golpe (otra zona, la opción, un clima forzado) muestra su suelo de golpe. Solo el aspecto.
+- Luz: `TimeOfDayLight` multiplica las luces de los modelos por el clima mostrado (`weatherLight`,
+  `WeatherLight.cpp`): las nubes las atenúan (un 12% con cielo nublado), una tormenta además las oscurece y enfría
+  (unos 0.71, 0.73, 0.77), y las sombras del sol se desvanecen bajo nubes y lluvia (hasta el 15% en tormenta). Sigue el
+  fundido del clima, nunca durante un cambio de hora del día, y con cielo despejado deja ambas como estaban.
+- Sonido: el paquete del juego trae su propia lluvia, viento y trueno (`sound/weather/*.wav`, sintetizados con ruido
+  sembrado por `packages/tooling/art/make_weather_sounds.py`, CC0, `license.txt` al lado); un paquete puede
+  sustituirlos, y sin ellos suenan los sustitutos del juego base como antes. `audio::Audio::setGain` cambia el volumen
+  de una voz que suena (el mezclador lo lleva en 10 ms), así que el bucle de lluvia sigue la lluvia suavemente en lugar
+  de volver a empezar a saltos.
+- Climas propios: un paquete puede definir climas como datos en `field/weather_kinds.yaml`: un aspecto hecho con los
+  campos base, un velo, partículas y un sonido en bucle, que se ven en lugar de un clima base en los mapas que lista o
+  donde `--weather <id>` los fuerza; las tiradas, el pronóstico y la partida guardada siguen con el clima base
+  ([modding](../../modding/weather-kinds.md#climas-propios); `WeatherKinds.cpp`, `CustomWeather.cpp`).
+
 ## Pendiente
 
-- Las estaciones no cambian los personajes ni el mapa del mundo; tampoco hay nieve acumulada en el suelo.
+- Las estaciones no cambian los personajes ni el mapa del mundo.
 
-- La lluvia no se tapa bajo techos ni aleros (se dibuja sobre todo el fondo).
-- La niebla es un degradado de pantalla (más espesa arriba), no lee la profundidad de las capas del fondo.
-- Grabaciones reales de lluvia, viento y truenos, y volumen por voz en la API de audio.
+- Grabaciones reales de lluvia, viento y truenos (los propios del paquete del juego son sintetizados).

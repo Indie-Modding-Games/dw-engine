@@ -417,12 +417,26 @@ core::Result<void> encodeToken(const Token& token, bool last, std::vector<std::b
   return {};
 }
 
+// The characters a one-byte unit of packed script text stands for.
+bool packedCharacter(std::uint8_t byte) {
+  constexpr std::string_view Punctuation = " .,:;?!'\"+-=";
+  const auto c = static_cast<char>(byte);
+  return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') ||
+         Punctuation.contains(c);
+}
+
 } // namespace
 
-core::Result<ScriptText> decodeScriptText(std::span<const std::byte> bytes) {
+core::Result<ScriptText> decodeScriptText(std::span<const std::byte> bytes, ScriptTextForm form) {
   std::string text;
   std::size_t at = 0;
   while (true) {
+    if (form == ScriptTextForm::PackedAscii && at < bytes.size() &&
+        packedCharacter(byteAt(bytes, at))) {
+      text += static_cast<char>(byteAt(bytes, at));
+      ++at;
+      continue;
+    }
     if (at + 2 > bytes.size()) {
       return core::fail("the text runs past the end of its bytes");
     }

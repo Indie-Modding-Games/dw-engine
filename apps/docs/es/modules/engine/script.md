@@ -110,6 +110,16 @@ Cada llamada del motor a tu script tiene un presupuesto, para que un mod roto o 
 
 ## Versión de la API
 
+> **AÑADIDO (2026-12-12).** `LuaApiVersion` sube de 1.6.0 a **1.7.0**: llegan las órdenes del dialecto extendido de
+> los scripts ([API de historia](../../modding/story.md#dialecto-extendido)).
+>
+> **AÑADIDO (2026-12-11).** `LuaApiVersion` sube de 1.5.0 a **1.6.0**: llegan las órdenes de servicio de la historia
+> ([API de historia](../../modding/story.md#órdenes-de-servicio)).
+>
+> **CAMBIO DE CONTRATO (2026-12-11).** `LuaApiVersion` sube de 1.4.0 a **1.5.0**: `story.warp_to` acepta el id de un
+> mapa, llega `story.map_number` y los mapas que añade un paquete corren su módulo de historia ([mapas
+> nuevos](../../modding/new-maps.md#historia)).
+>
 > **CAMBIO DE CONTRATO (2026-11-07).** `LuaApiVersion` sube de 1.3.0 a **1.4.0**: los eventos pueden llevar una
 > tabla versionada (`HookTable`), el juego publica sus eventos para los mods y ejecuta su `scripts/main.lua`
 > ([API de Lua](../../modding/lua-api.md)), y `api` es obligatoria en las capas `mods` y `user`.

@@ -16,6 +16,7 @@
 #include <StoryGameOrders.hpp>
 #include <StoryScenes.hpp>
 #include <Ui.hpp>
+#include <WorldWeather.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -193,6 +194,7 @@ PlayPresenter::ScreensIdle PlayPresenter::updateScreens() {
                                            ? game::inventory::UseContext::Battle
                                            : game::inventory::UseContext::Field);
   parts_.hud.partnerMenu.update();
+  parts_.menus.collectionViews.update();
   parts_.hud.chartRequirements.update(*parts_.core.game.session);
   parts_.menus.shopScreen.update();
   parts_.menus.itemKeeperScreen.update();
@@ -296,6 +298,7 @@ bool PlayPresenter::followPartnerEvents() {
   }
   showPartnerEvents(parts_.story.deathScene.take(parts_.story.evolutionScene.take(partnerEvents)),
                     session, *parts_.core.scene);
+  parts_.field.walkAsRookie.update(parts_);
   const bool changed =
       !partnerEvents.empty() || (parts_.flags.battleRanLastFrame && !battle.active());
   if (parts_.flags.battleRanLastFrame != battle.active()) {
@@ -347,6 +350,7 @@ void PlayPresenter::publishHud(bool fieldIdle, const assets::DigimonTable* speci
       evolution.bubbleFrame());
   playing::publishShopJob(parts_);
   playing::publishDangerMarks(parts_, fieldRunning, species);
+  playing::publishFarmBubble(parts_, fieldRunning);
   parts_.scenes.battleScreen.showIntro([&](const game::battle::Combatant& enemy, float lift) {
     return angerAnchorOf(*parts_.core.scene, species, enemy, lift);
   });
@@ -397,9 +401,15 @@ void PlayPresenter::advanceField(double frameSeconds, float alpha) {
   parts_.core.scene->parts().actors.partnerFollowLook.setPartnerMood(partner.conditions,
                                                                      partner.mood.happiness);
   parts_.core.scene->update(frameSeconds, alpha, playing::fieldClock(parts_));
+  if (parts_.core.game.systems.world.climate != nullptr) {
+    parts_.core.game.systems.world.climate->setSeasonal(
+        parts_.core.scene->parts().look.weather.weatherRoll().seasonal);
+  }
   parts_.venues.weatherAmbience->update(parts_.core.scene->parts().look.weather.weather(),
                                         frameSeconds,
                                         parts_.core.scene->parts().look.weather.weatherSeconds());
+  const FieldWeatherState& weather = parts_.core.scene->parts().look.weatherState;
+  parts_.venues.weatherAmbience->followCustom(weather.customShown, weather.customStrength);
   // The season's name next to the day in the menu, when it changes.
   const auto season = parts_.core.scene->parts().look.seasons.season();
   const std::string_view seasonName =
@@ -411,6 +421,9 @@ void PlayPresenter::advanceField(double frameSeconds, float alpha) {
   playing::keepFieldSnapshot(parts_, frameSeconds);
   // Last, after every save this frame could write (the autosave, a command, the save machine).
   parts_.notices.saveIndicator->noteSkippedAutosaves(session.autosave().autosavesSkipped());
+  if (session.field().takeMovedToFieldStart()) {
+    parts_.notices.saveIndicator->noteMovedToFieldStart();
+  }
   parts_.notices.saveIndicator->update(session.saves().savesWritten(), frameSeconds);
   playing::publishEvolutionNotice(parts_, frameSeconds);
 }

@@ -55,3 +55,22 @@ idiomas (`localization/<idioma>/test_contrast.yaml`). Prueba que un mod añade u
 Un mod sintético que solo añade un modo de juego, `practice` («Práctica»), con las reglas del original
 (`modes/practice/mode.yaml`) y sus textos en español e inglés. Con él montado la partida nueva enseña la lista de
 modos ([modes](../game/modes.md)); lo usa `route-game-modes.yaml` (`--mods packages/testing/mods/game_mode`).
+
+## `collections_pack`
+
+Añade cuatro medallas con listas de premio e imágenes (`collections_pack:first_steps`, `saver`, `hard_clear` y
+`ember_champion`, por ganar la Ember Cup) y cuatro copas que se celebran todos los días: `collections_pack:fire_cup`
+(novatos y campeones de fuego, con estandarte, la arena por id de modelo y rivales listados), `mega_cup` (solo
+megas, para ver el rechazo del mostrador) y dos copas de curling, `rink_cup` (una liga de cuatro equipos) y `duel_rink_cup` (una partida rápida). Se juega con
+`dwe-game --mods packages/testing/mods/collections_pack`; `route-collections-counter.yaml` las inscribe en el mostrador
+de la arena y `route-collections-curling.yaml` juega la liga en la pista. Las imágenes son formas inventadas. Lo que puede escribir un
+paquete está en [medallas, copas y cartas](../../modding/collections.md).
+
+## `traits_pack`
+
+Un conjunto de reglas, `traits_test`, que extiende el original con dos rasgos neutros (`sturdy` para el compañero
+inicial y `quick_learner`, con sus nombres y descripciones en inglés y español), ventajas por nivel del jugador (una
+por nivel listado) y un inicio en el nivel 3 del jugador. Llena la página de rasgos del menú del compañero y la pestaña de
+ventajas de la página del jugador para las hojas de skins:
+`dwe-game --mods packages/testing/mods/traits_pack --ruleset traits_test`. Las secciones se describen en
+[conjuntos de reglas](../../architecture/rulesets.md#rasgos-traits).

@@ -29,7 +29,11 @@ std::expected<void, int> AppCore::open() {
     core::logError("{}", opened.error().message);
     return std::unexpected{EXIT_FAILURE};
   }
-  config = UserConfig::read(options, tools.autotest == nullptr && !options.control);
+  if (tools.autotest != nullptr && tools.autotest->settings()) {
+    config = UserConfig::readOnly(options, *tools.autotest->settings());
+  } else {
+    config = UserConfig::read(options, tools.autotest == nullptr && !options.control);
+  }
   launcherRun = launcherApplies(options, LauncherPlatform);
   if (auto opened = shell.open(*platform, options, config, launcherRun); !opened) {
     return opened;

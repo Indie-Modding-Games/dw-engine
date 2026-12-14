@@ -39,7 +39,9 @@ struct ScreenScripts {
 };
 
 constexpr auto Screens = std::to_array<ScreenScripts>({
-    {.screen = "hud", .files = {"hud/presenter.lua", "hud/view.lua", "hud/document.rml"}},
+    {.screen = "hud",
+     .files = {"hud/presenter.lua", "hud/alerts.lua", "hud/farm.lua", "hud/view.lua",
+               "hud/document.rml"}},
     {.screen = "pause_menu",
      .files = {"common/ui_skin_choice.lua", "common/original_box.lua", "common/panel_enter.lua",
                "common/game_options.lua", "pause_menu/", "pause_menu/document.rml"}},
@@ -70,6 +72,7 @@ constexpr auto Screens = std::to_array<ScreenScripts>({
     {.screen = "care_hud", .files = {"care_hud/logic.lua", "care_hud/document.rml"}},
     {.screen = "care_achievements",
      .files = {"care_achievements/logic.lua", "care_achievements/document.rml"}},
+    {.screen = "care_menu", .files = {"care_menu/logic.lua", "care_menu/document.rml"}},
     {.screen = "battle", .files = {"common/battle/", "battle/", "battle/document.rml"}},
     {.screen = "tournament_match",
      .files = {"tournament_match/logic.lua", "tournament_match/document.rml"}},

@@ -28,7 +28,6 @@ public:
 
 private:
   [[nodiscard]] std::string operands(const ListingInstruction& instruction) const;
-  [[nodiscard]] std::string speciesOperand(std::int32_t number) const;
   [[nodiscard]] std::string call(const ListingInstruction& instruction) const;
   void writeCall(const ListingInstruction& instruction);
 

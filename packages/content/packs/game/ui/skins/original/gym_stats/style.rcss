@@ -29,3 +29,8 @@ body .note {
 body .note.order {
 	color: #f8f800;
 }
+
+/* The gains keep a one-pixel dark edge so they read over the partner behind the column (O-149), and the bar sits
+   under the figure instead of crossing it (O-150). */
+body .gain { font-effect: outline(3dp #101010); }
+body .bar { top: 33dp; }

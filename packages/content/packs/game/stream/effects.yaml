@@ -1,0 +1,42 @@
+# The stream effects (apps/docs/modules/apps/game.md, «Stream effects»): what a stream's viewers can vote on
+# or pay for. Each effect runs console lines (care and partner commands only); `undo` runs after
+# `seconds`. A pack may replace this file with its own list.
+vote_seconds: 60
+choices: 3
+effects:
+  - id: cheer
+    name: "Cheer up"
+    lines: ['partner_set("happiness 100")']
+    cooldown: 120
+    donation: 5
+  - id: grumpy
+    name: "Grumpy mood"
+    lines: ['partner_set("happiness 0")']
+    cooldown: 180
+    donation: 10
+  - id: second_wind
+    name: "Second wind"
+    lines: ['partner_set("tiredness 0")']
+    cooldown: 120
+    donation: 5
+  - id: worn_out
+    name: "Worn out"
+    lines: ['partner_set("tiredness 100")']
+    cooldown: 180
+    donation: 10
+  - id: nature_calls
+    name: "Nature calls"
+    lines: ['partner_set("poop 600")']
+    cooldown: 240
+    donation: 10
+  - id: nap_time
+    name: "Nap time"
+    lines: ['sleep("")']
+    cooldown: 300
+  - id: fast_clock
+    name: "Fast clock"
+    lines: ['clock_speed("4")']
+    undo: ['clock_speed("1")']
+    seconds: 30
+    cooldown: 300
+    donation: 20

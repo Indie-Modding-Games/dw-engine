@@ -1,0 +1,12 @@
+# The new game's rules (ui/new_game_rules): every species as a partner, the original's or with its hidden content,
+# and the Ultimate to Mega step.
+title: "Spelregels"
+all: "Elke soort als partner: {value}"
+all_on: "Ook de soorten die je in het origineel nooit mag opvoeden, evolueren."
+all_off: "Alleen de soorten van het origineel."
+hidden: "Verborgen inhoud: {value}"
+hidden_off: "De regels van het origineel."
+hidden_on: "Ook Panjyamon, Gigadramon, MetalEtemon en Myotismon via evolutie."
+mega: "Stap van Ultiem naar Mega: {value}"
+mega_about: "Een Ultieme Digimon kan evolueren tot Mega: MetalEtemon en Machinedramon."
+start: "Start"

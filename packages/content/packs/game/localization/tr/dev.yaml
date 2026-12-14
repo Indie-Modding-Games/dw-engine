@@ -1,0 +1,9 @@
+# Texts of the development views.
+test_map: "Test haritası"
+# The banner shown while --dev-assets is on.
+assets_active: "Geliştirme varlıkları kullanımda (--dev-assets)"
+# The notice that a bug report was saved (F12).
+report_saved: "Hata raporu kaydedildi"
+
+technique: "Demo teknik"
+finisher: "Demo bitirici"

@@ -4,6 +4,7 @@
 
 #include <string>
 #include <string_view>
+#include <utility>
 #include <variant>
 
 #include "common.hpp"
@@ -25,6 +26,7 @@ void TitleMenu::show(bool boot, bool afterSkinPicker) {
   // (title.after_skin_picker).
   settings.push_back({.name = "title.skin_first", .value = boot && skinPicker_.asks()});
   settings.push_back({.name = "title.after_skin_picker", .value = boot && afterSkinPicker});
+  settings.push_back({.name = "title.after_ending", .value = std::exchange(offersPlus_, false)});
   screens::publish(*ui_, settings, "save.revision");
   ui_->show(MainMenuDocument, true);
 }

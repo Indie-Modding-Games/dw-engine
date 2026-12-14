@@ -1,0 +1,13 @@
+/* The tamer's look page in the original look: the skin picker's box (../skin_picker/style.rcss) moved to the left
+   and narrowed, so the tamer stays in sight in the field; an addition, the original has no such page. */
+
+#panel {
+	left: 48dp;
+	top: 96dp;
+	width: 520dp;
+	margin-left: 0;
+}
+
+#panel button.skin {
+	padding-bottom: 4dp;
+}

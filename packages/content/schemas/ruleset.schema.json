@@ -40,6 +40,18 @@
       "description": "Lua files of the ruleset's folder, for strategies written in Lua.",
       "type": "array",
       "items": { "type": "string", "pattern": "^[a-z0-9_]+\\.lua$", "assetReference": "./{}" }
+    },
+    "section_patches": {
+      "description": "Sections this ruleset changes key by key on top of the ones its extends chain gives, each in rules/<id>/section_patches/<section>.yaml; the result is checked as the section.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/name", "assetReference": "./section_patches/{}" }
+    },
+    "table_patches": {
+      "description": "Table roles whose entries this ruleset changes field by field, each in rules/<id>/table_patches/<role>.yaml.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["digimon", "raise", "moves", "items", "item_effects"], "assetReference": "./table_patches/{}" }
     }
   },
   "$defs": {

@@ -20,7 +20,10 @@ WalkStep hostStep(const Field& field, const FieldInput& input, MoveTarget& targe
   if (!target.active()) {
     return {};
   }
-  return {.direction = glm::vec2{0.0F}, .run = input.run, .followPath = true};
+  return {.direction = glm::vec2{0.0F},
+          .run = input.run,
+          .sprint = input.run && input.sprint,
+          .followPath = true};
 }
 
 } // namespace

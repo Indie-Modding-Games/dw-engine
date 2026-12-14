@@ -1,0 +1,12 @@
+# Words several menus use.
+yes: "Ya"
+no: "Tidak"
+accept: "Terima"
+back: "Kembali"
+erase: "Hapus"
+cancel: "Batal"
+# The currency, in the menus that label it.
+bits: "Bit"
+# The line under an error whose own words go to the log (ui_notice, versus).
+details_logged: "Rinciannya ada di log game."
+skip_count: "{skip} Lewati"

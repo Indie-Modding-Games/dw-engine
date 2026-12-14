@@ -255,3 +255,9 @@
 	decorator: original-box(3dp) border-box, image(box-tl scale-none left top) border-box, image(box-tr scale-none right top) border-box,
 		image(box-bl scale-none left bottom) border-box, image(box-br scale-none right bottom) border-box;
 }
+
+/* The focused mode's outline clears its subtitle by 6dp more (O-244). */
+.mode-row { height: 78dp; }
+
+/* Air after the label's colon before its value (O-245). */
+.info-value { left: 159dp; width: 189dp; }

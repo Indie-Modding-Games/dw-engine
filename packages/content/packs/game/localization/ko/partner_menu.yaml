@@ -3,6 +3,7 @@
 tab.status: "상태"
 tab.items: "아이템"
 tab.care: "돌보기"
+tab.traits: "특성"
 # The pages' names in the compact menu (skin.yaml layout: partner_menu: pages: compact).
 nav.partner: "파트너"
 nav.bag: "가방"
@@ -41,6 +42,7 @@ evolution.due: "판정 중"
 # Its species' favourite food (the favorite_food option), with the item's name; "None" when it has none.
 favorite_food: "좋아하는 음식"
 favorite_food.none: "없음"
+weather.label: "날씨"
 condition.none: "컨디션 좋음"
 condition.sleepy: "졸림"
 condition.tired: "피곤함"
@@ -50,6 +52,7 @@ condition.sulking: "삐짐"
 condition.injured: "부상"
 condition.sick: "병"
 bag.empty: "-"
+bag.filter_empty: "가방에 이 종류의 아이템이 없어요."
 # {name} is the item being moved.
 bag.move_prompt: "{name}을(를) 어디에 둘까요?"
 # {name} is the item's name in all the bag results.
@@ -120,3 +123,7 @@ tech.change: "기술 바꾸기"
 tech.unavailable: "익힌 기술만 쓸 수 있어요"
 tech.full: "기술 칸 3개가 모두 찼어요"
 tech.need_attack: "공격 기술을 하나는 장착해 두세요"
+traits.heading: "특성"
+traits.empty: "지금은 특성이 없습니다."
+# {species} is the name of the form the trait comes from.
+traits.from: "{species}에게서"

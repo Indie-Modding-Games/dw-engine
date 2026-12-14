@@ -268,6 +268,160 @@ Pruebas: `difficulty_tests.cpp` (el ruleset original no cambia nada, cada estad�
 el redondeo del mínimo y en los dos sistemas, combates fijos, un combate de jefe fotograma a fotograma contra las reglas
 originales).
 
+## Añadidos para paquetes
+
+Añadidos del motor para los paquetes, no están en el original. Cada uno está apagado o vacío en el ruleset y las
+tablas del juego base, así que el contenido base se juega igual que antes; un paquete lo enciende con sus propios datos.
+
+### Especialidades añadidas
+
+Las siete especialidades del juego base (0 fuego a 6 suciedad) siguen implícitas en `battle.yaml`
+(`affinity.factors`) y `evolution.yaml` (`moves.specialty_blocks`). La sección opcional `specialties` de un ruleset
+(esquema `ruleset_specialties`, `packages/engine/ruleset/src/Specialties.hpp`) añade más tras ellas, del especial 7 en
+adelante:
+
+```yaml
+# rules/<id>/specialties.yaml
+added:
+  - id: light
+    name: mypack.specialty.light      # una clave de texto de la localización de los paquetes
+    icon: /ui/mypack/light.png        # se dibuja donde sale el icono de una especialidad (rejilla, tira de órdenes)
+    spark: 2                          # la especialidad base cuyo color de chispa toma
+    techniques: [mypack:glow, mypack:flare]
+    attack: [10, 10, 10, 10, 10, 10, 15, 10]   # contra las siete base y luego cada añadida
+    defense: [10, 10, 10, 10, 10, 10, 5]       # las técnicas de cada especialidad base contra ella
+```
+
+`applyRulesetAdditions` amplía la tabla de afinidad a N × N (una lista `chart:` la sustituye entera), y
+`readEvolutionRules` hace de las `techniques` de cada especialidad añadida el bloque del que enseña una evolución. En el
+menú del compañero la rejilla de técnicas conserva las 56 celdas del original como primera página; las técnicas de las
+especialidades añadidas (y cualquier otra técnica aprendible que añada un paquete) llenan las páginas siguientes, una
+fila por especialidad, a las que se llega con arriba y abajo pasado el borde de la rejilla. La tira de combate y la de
+versus dibujan el `icon` de una especialidad añadida (`battle.menu.<n>.icon_image`, `versus.f.<n>.menu.<n>.icon_image`).
+La pizarra del gimnasio también enseña sus `techniques`, la primera de la lista antes, con los pesos de los puestos de las
+listas base (`game::gym::addSpecialMoves`; un ruleset que ya lista técnicas para esa especialidad conserva las suyas).
+
+### Técnicas de apoyo
+
+Un movimiento de la tabla puede llevar `support:` (esquema `moves`):
+
+```yaml
+- id: mypack:mend
+  range: 4
+  support: { heal_percent: 30, defense: 10, ally: true, ai_heal_below_percent: 60 }
+```
+
+Cura el `heal_percent` de los PV máximos del objetivo (al menos 1, nunca por encima; `HpRestored`, el número verde) y
+sube las estadísticas en sus porcentajes como los refuerzos del original, con los mismos usos (`buffsLeft`). El objetivo
+es quien la usa o, con `ally`, el luchador en pie del bando del jugador con menos PV. Una técnica que solo cura no se
+usa con los PV llenos, y las IA solo la eligen por debajo de `ai_heal_below_percent`. Un movimiento que ya nombra
+`moves.buffs` del ruleset conserva los números del ruleset.
+
+### Remates de paquete
+
+Un movimiento con `finisher: true` es un remate como los del rango de remates del ruleset: va a la casilla de remate al
+evolucionar, los rivales de las copas no lo usan como técnica y acierta seguro salvo con `dodgeable: true`, que tira su
+acierto como el de una técnica. `effect: <id de movimiento>` reproduce el script de efecto de otro movimiento, así que
+un movimiento de paquete puede reutilizar un efecto base. Una especie de la comunidad declara el suyo con `finisher:`
+([especies](../../modding/species.md)).
+
+### Extras del ruleset
+
+La sección opcional `battle_extras` (esquema `ruleset_battle_extras`, `BattleExtraRules.hpp`) reúne reglas de combate
+que el original no tiene; cada bloque está apagado hasta que aparece:
+
+```yaml
+# rules/<id>/battle_extras.yaml
+critical: { chance_percent: 10, damage_percent: 150, burst: [0, 4] }
+win_stat_gain: { divisor: 1000, at_least: 1 }
+won_bits: { percent: 150 }
+stat_scaling:
+  stat_cap: 9999
+  offense_tail: { half: 500, divisor: 2 }
+  defense_curve: { knee: 999, scale: 1000 }
+enemy_variety: { weak_power_below: 50, repeat_percent: 0, empty_slot_percent: 25, empty_slot_min: 1 }
+wild_evolution:
+  targets: { foe: foe_plus, other: { into: other_plus, moves: [shot, big_finish] } }
+  roll: { hp_percent: 50, chance: 10, chance_far: 15, far_stages: 2 }
+  eligible: { strength_percent: 150, partner_hp_percent: 30 }
+  stat_percent: { 4: 150, 5: 140 }
+  low_hp: { chance: 10, threshold: 33 }
+  hp_percent: 60
+  bits_percent: 200
+```
+
+- **`critical`:** un golpe de técnica (no el contraataque, un remate solo con `finishers: true`, nunca el daño de un
+  golpe bloqueado) tira `chance_percent`; un crítico hace el `damage_percent` de su daño dentro de los límites de daño,
+  envía `CriticalHit` y suelta una chispa de cada tipo de `burst`. Sin el bloque no se tira nada.
+- **`win_stat_gain`:** tras ganar un combate cada estadística sube al menos la del enemigo más fuerte × el factor del
+  número de enemigos / `divisor` (10, 12 y 16 con 1000 dan 1 %, 1,2 % y 1,6 %), y al menos `at_least`.
+- **`won_bits`:** un combate ganado da el `percent` de los bits que dejan los enemigos vencidos (100 es lo del original).
+  **Bits de combate:** la opción `battle_bits` del jugador luego los multiplica (x1, x2, x3 por defecto, x5;
+  `BattleSetup::bitsMultiplier`, `scaledBits` en `core/aftermath.cpp`), sin pasar de lo que cabe en un `int32`; el
+  tope de dinero de la bolsa aplica al sumarlos.
+- **`stat_scaling`:** `stat_cap` sustituye el tope de estadísticas del combate; pasado el tope de diferencia una técnica
+  normal gana potencia × exceso / ((exceso + `half`) × `divisor`); contra una defensa por encima de `knee` y del ataque
+  del atacante, la potencia en la rodilla se escala por `scale` / (`scale` + exceso). El acierto ya mantiene la
+  diferencia de velocidad dentro de ±999. El crecimiento del compañero por encima de 999 viene de los topes de las otras
+  secciones (entrenamiento, cuidados).
+- **`enemy_variety`:** una técnica por debajo de `weak_power_below` que el enemigo empezó la última vez pesa el
+  `repeat_percent` de su prioridad, y esperar (una casilla vacía) el `empty_slot_percent`, como mínimo
+  `empty_slot_min`.
+- **`wild_evolution`:** un enemigo salvaje más débil puede evolucionar una vez a mitad de combate, si además está
+  encendida la opción **Evolución salvaje** del jugador (pestaña de juego, apagada por defecto). `targets` dice en qué se
+  convierte cada especie (`foe: foe_plus`, o `{ into: foe_plus, moves: [...] }` para elegir sus técnicas; si no, sus
+  tres primeras técnicas de daño y su remate). Solo cuenta un combate salvaje normal: sin historia, copa, versus,
+  cooperativo, aliados, límite de tiempo ni combate Folder. La forma nueva debe ser de mayor nivel que el enemigo y no
+  pasar el del compañero; el compañero debe ser de nivel mayor, al menos `eligible.strength_percent` igual de fuerte
+  (PV × (ataque + defensa)) y conservar el `eligible.partner_hp_percent` de sus PV. La primera vez que los PV del
+  enemigo bajan al `roll.hp_percent` tira `chance` (`chance_far` si el compañero le saca `far_stages` niveles o más); al
+  empezar el combate tira además `low_hp.chance` para evolucionar en `low_hp.threshold`. El enemigo se queda entonces en
+  1 PV (el resto del daño guardado) hasta un fotograma tranquilo, el combate se congela `freeze_frames` fotogramas bajo
+  un aura verde y en `change_frame` el enemigo toma la especie nueva: sus estadísticas son las del enemigo ×
+  `stat_percent[nivel]` (100 por defecto), sus PV el `hp_percent` de ellas, sin estados, y deja el `bits_percent` de
+  los bits. Si no llega un fotograma tranquilo en `wait_frames` cae el daño guardado. La caja final dice en qué se
+  convirtió (`WildEvolved`, `BattleResult::wildEvolved`); el objeto que suelta sigue siendo el de la primera forma y el
+  campo vuelve a mostrar el modelo de antes tras el combate.
+
+Pruebas: `ExtrasTests.cpp` (cada bloque apagado y encendido, las fórmulas, la cura de apoyo, las marcas de remate de
+paquete, la chispa de la especialidad añadida, el lector, la forma y la tirada de la evolución salvaje y el combate intacto
+sin la regla), `SpecialtiesTests.cpp` (ruleset), `SpeciesFinisherTests.cpp`
+(especies), `TechniquePagesTests.cpp` (pantallas).
+
+## Rasgos
+
+Los [rasgos de especie](../../architecture/rulesets.md#rasgos-traits) de cada luchador son `Combatant::traits`: los del
+compañero son `Partner::traits()` (las formas de su vida actual), que ponen `BattleFighters::partnerCombatant` y
+`BattleAdapter::start`; los de un luchador de versus y de un visitante cooperativo son el rasgo de su propia especie
+(`BattlePartnerForms::traitsOf`); los enemigos no tienen. Los ganchos: `traitDamageRise` y `traitDamageTaken`
+(`mechanics/attacks/TraitDamage.cpp`, que usa `classic/attack_resolution.cpp`: los aumentos por alcance, PV bajos,
+versus y primer golpe antes del mínimo y del máximo, el daño recibido después), la marca del primer golpe
+(`AttackInFlight::firstHit`, `FighterClash::firstHitSpent`), la probabilidad de crítico en `HitLanding.cpp`, la
+probabilidad, las inmunidades y la duración de los estados en `applyMoveStatus`, `traitMpCost` (`usability.cpp`, también
+para las técnicas ordenadas), `enemy_accuracy_points` en la probabilidad de acierto de la estrategia de daño original, y
+las tiradas de herida y de aprendizaje en `core/aftermath.cpp`. Ninguno toca un remate ni el Contraataque. Las fórmulas
+propias del sistema de combate Folder no los leen. Tests: `tests/core/BattleTraitTests.cpp`, y
+`packages/session/tests/BattleAdapterTraitsTests.cpp` para de dónde salen los de cada luchador.
+
+## Ventajas por nivel del jugador
+
+Las `tamer_perks` del conjunto de reglas ([conjuntos de reglas](../../architecture/rulesets.md)) llegan al combate en
+el luchador del compañero: `Combatant::learnRollBonus` se suma a la tirada de aprendizaje junto al bono de los
+rasgos, y `wonBitsPercent` cambia los bits de un combate ganado después de `won_bits` (`core/aftermath.cpp:
+partnerBits`). La sesión fija ambos (`BattleFighters::partnerCombatant`). Tests: `tests/rules/ExtrasTests.cpp` (bits),
+`tests/core/BattleTraitTests.cpp` (aprendizaje) y `packages/session/tests/SessionPerksTests.cpp`.
+
+## Clima
+
+`BattleSetup::weather` (`BattleWeather`, guardado en `BattleScene::weather`) lleva el clima del campo y, por número de
+especialidad (las base y luego las añadidas), el porcentaje que gana o pierde el daño de las técnicas
+([weather](weather.md#efectos-del-clima)). `BattleAdapter::start` lo rellena solo en los combates de campo (tipo
+normal, sin límite de tiempo, no duelo) desde el `WorldWeather` de la sesión mientras la opción «Efectos del clima»
+está activa; si no, queda vacío y no cambia nada. `weatherDamageRise` (`mechanics/attacks/TraitDamage.cpp`) lo suma
+junto a la subida de los rasgos en `classic/attack_resolution.cpp` y en la defensa del sistema Folder, sobre los mismos
+movimientos (no remates ni Counter). La pantalla publica el clima y las especialidades favorecidas y frenadas
+(`battle.weather.*`). Tests: `tests/core/BattleWeatherTests.cpp`.
+
 ## Paridad con el original
 
 Estado: **Igual** (hace lo mismo que el decomp), **Suposición** (el decomp no lo deja claro; se eligió lo más

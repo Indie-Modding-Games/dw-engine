@@ -27,6 +27,12 @@ std::string_view saveMachineViewName(SaveMachineView view) {
     return "no_slot";
   case SaveMachineView::InTraining:
     return "in_training";
+  case SaveMachineView::Devolve:
+    return "devolve";
+  case SaveMachineView::Rite:
+    return "rite";
+  case SaveMachineView::Intro:
+    return "intro";
   case SaveMachineView::SaveQuestion:
     return "save_question";
   case SaveMachineView::SaveDialog:
@@ -50,9 +56,22 @@ void SaveMachineFlow::open(const SaveMachineFacts& facts) {
   state_.frames = 0;
   state_.dialog.reset();
   state_.replaced.reset();
-  state_.view = !facts.hasSlot      ? SaveMachineView::NoSlot
+  state_.extra.reset();
+  state_.next = !facts.hasSlot      ? SaveMachineView::NoSlot
                 : facts.belowRookie ? SaveMachineView::InTraining
                                     : SaveMachineView::Register;
+  state_.rite = facts.canRite;
+  state_.view = facts.canDevolve ? SaveMachineView::Devolve
+                : facts.canRite  ? SaveMachineView::Rite
+                                 : state_.next;
+  state_.intro.clear();
+  state_.introLine = 0;
+  if ((facts.canDevolve || facts.canRite) && !facts.intro.empty()) {
+    state_.intro = facts.intro;
+    state_.afterIntro = state_.view;
+    state_.view = SaveMachineView::Intro;
+    state_.dialog = SaveDialog{.text = state_.intro.front(), .file = {}};
+  }
   core::logDebug("[port:save] openSaveMachine (main_menu.c:5273): {}",
                  saveMachineViewName(state_.view));
 }
@@ -111,9 +130,31 @@ void SaveMachineFlow::choose(std::size_t row) {
     state_.dialog.reset();
     follow(writes_.saves.answer(row == Yes));
     break;
+  case SaveMachineView::Devolve:
+  case SaveMachineView::Rite:
+    chooseExtra(row == Yes);
+    break;
+  case SaveMachineView::Intro:
+    if (++state_.introLine < state_.intro.size()) {
+      state_.dialog = SaveDialog{.text = state_.intro.at(state_.introLine), .file = {}};
+    } else {
+      state_.dialog.reset();
+      state_.view = state_.afterIntro;
+    }
+    break;
   case SaveMachineView::Closed:
     break;
   }
+}
+
+void SaveMachineFlow::chooseExtra(bool yes) {
+  const bool devolve = state_.view == SaveMachineView::Devolve;
+  if (yes) {
+    state_.extra = devolve ? PartnerExtra::Devolve : PartnerExtra::Rite;
+    close();
+    return;
+  }
+  state_.view = devolve && state_.rite ? SaveMachineView::Rite : state_.next;
 }
 
 void SaveMachineFlow::cancel() {
@@ -128,7 +169,12 @@ void SaveMachineFlow::cancel() {
   case SaveMachineView::NoSlot:
   case SaveMachineView::InTraining:
   case SaveMachineView::SaveDialog:
+  case SaveMachineView::Devolve:
+  case SaveMachineView::Rite:
     choose(1);
+    break;
+  case SaveMachineView::Intro:
+    choose(Yes);
     break;
   case SaveMachineView::SaveQuestion:
     // 0x45 takes no cancel: the player answers yes or no.

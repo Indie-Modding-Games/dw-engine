@@ -44,6 +44,9 @@ struct PlayStart {
   // The host's own save, loaded by the co-op room's start: played with the guest in it and saved as
   // the single-player game it is (apps/docs/architecture/multiplayer.md, "Saves in co-op").
   bool coopHost = false;
+  // A New Game+: the cleared save whose chart, medals, cards, techniques and tamer level the new
+  // game keeps (apps/docs/modules/apps/game.md, «New Game+»).
+  std::optional<game::save::SlotId> carryFrom = std::nullopt;
 
   // A co-op guest's game: the host's world, played without saving anything.
   [[nodiscard]] bool coopGuest() const { return networkSaveText.has_value(); }

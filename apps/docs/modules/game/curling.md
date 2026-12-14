@@ -23,6 +23,9 @@ if (match.finished()) { /* match.result(): 2, 1 or 0 */ }
 - **Controls** (keyboard first): Up/Down (W/S or arrows) choose stone and option, Left/Right (A/D or
   arrows) turn the throw (Up/Down scroll the view while aiming), Enter or Space confirm (stone, direction and force when the indicator is where you want it).
   On a gamepad, the D-pad and the confirm button.
+- **Cups**: a pack's curling cup plays the same match through `CurlingAdapter::beginCup`/`finishCup` and
+  `CurlingScreen::startCup`; the scores go to the cup's table instead of variable 121 (see
+  [collections](collections.md#curling-cups)).
 - **End**: the result goes to variable 121 (`KAR_finishMatch`): 2 if the player wins with 10 points or more, 1 if
   they win, 0 if they lose or tie. The script does the rest: with 2 it gives a medal (only once) and, if the player
   wins, the first rival joins the city (trigger 257).

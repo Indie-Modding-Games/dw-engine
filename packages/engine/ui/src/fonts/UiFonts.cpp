@@ -12,6 +12,7 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -37,9 +38,10 @@ core::Result<std::vector<FallbackChain>> loadFontFallbacks(const assets::Virtual
 }
 
 core::Result<BitmapFont> loadBitmapFont(const assets::VirtualFileSystem& files,
-                                        const OriginalLook& look) {
-  auto atlasId = assets::AssetId::parse(look.atlas);
-  auto metaId = assets::AssetId::parse(look.meta);
+                                        std::string_view atlasName, std::string_view metaName,
+                                        int baseline) {
+  auto atlasId = assets::AssetId::parse(atlasName);
+  auto metaId = assets::AssetId::parse(metaName);
   if (!atlasId) {
     return std::unexpected{atlasId.error()};
   }
@@ -58,7 +60,29 @@ core::Result<BitmapFont> loadBitmapFont(const assets::VirtualFileSystem& files,
   if (!meta) {
     return std::unexpected{meta.error()};
   }
-  return BitmapFont::parse(textOf(*meta), std::move(*atlas), look.baseline);
+  return BitmapFont::parse(textOf(*meta), std::move(*atlas), baseline);
+}
+
+// The proportional font with the original's glyphs for the characters it lacks, or nothing when the
+// packs name none or the original's font is missing (it needs those glyphs).
+std::optional<BitmapFont> loadProportional(const assets::VirtualFileSystem& files,
+                                           const OriginalLook& look,
+                                           const std::optional<BitmapFont>& original) {
+  if (look.proportionalAtlas.empty() || !original) {
+    return std::nullopt;
+  }
+  auto font = loadBitmapFont(files, look.proportionalAtlas, look.proportionalMeta,
+                             look.proportionalBaseline);
+  if (!font) {
+    core::logWarning("{}", core::formatMessage(messages::BitmapFontUnavailable,
+                                               look.proportionalAtlas, font.error().message));
+    return std::nullopt;
+  }
+  font->addMissingFrom(*original);
+  core::logInfo("{}",
+                core::formatMessage(messages::BitmapFontLoaded, look.proportionalAtlas,
+                                    font->characterCount(), font->cellWidth(), font->cellHeight()));
+  return std::move(*font);
 }
 
 core::Result<OriginalLook> loadOriginalLook(const assets::VirtualFileSystem& files,
@@ -104,7 +128,7 @@ core::Result<void> UiFonts::install(const assets::VirtualFileSystem& files, Rend
   if (!look) {
     return std::unexpected{look.error()};
   }
-  auto bitmap = loadBitmapFont(files, *look);
+  auto bitmap = loadBitmapFont(files, look->atlas, look->meta, look->baseline);
   if (bitmap) {
     core::logInfo("{}", core::formatMessage(messages::BitmapFontLoaded, look->atlas,
                                             bitmap->characterCount(), bitmap->cellWidth(),
@@ -113,8 +137,10 @@ core::Result<void> UiFonts::install(const assets::VirtualFileSystem& files, Rend
     core::logWarning("{}", core::formatMessage(messages::BitmapFontUnavailable, look->atlas,
                                                bitmap.error().message));
   }
+  std::optional<BitmapFont> original = bitmap ? std::optional{std::move(*bitmap)} : std::nullopt;
+  std::optional<BitmapFont> proportional = loadProportional(files, *look, original);
   engine_ = std::make_unique<FontEngine>(*Rml::GetFontEngineInterface(), std::move(*look),
-                                         bitmap ? std::optional{std::move(*bitmap)} : std::nullopt);
+                                         std::move(original), std::move(proportional));
   auto chains = loadFontFallbacks(files);
   if (!chains) {
     return std::unexpected{chains.error()};

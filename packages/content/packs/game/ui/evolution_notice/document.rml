@@ -3,6 +3,7 @@
 	<title>Evolution notice</title>
 	<link type="text/rcss" href="../common/base.rcss"/>
 	<link type="text/rcss" href="structure.rcss"/>
+	<script src="../common/stages.lua"></script>
 	<script src="logic.lua"></script>
 </head>
 <body>
@@ -11,5 +12,6 @@
 		<div id="cancel-bar"><div id="cancel-fill"></div></div>
 	</div>
 	<div id="life" class="hidden"><span id="life-text"></span></div>
+	<div id="stage" class="hidden"><span id="stage-badge" class="stage-badge"></span></div>
 </body>
 </rml>

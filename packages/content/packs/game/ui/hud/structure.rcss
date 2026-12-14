@@ -151,6 +151,12 @@
    the document carries it hidden otherwise (ui/hud/logic.lua: clock_phase sets its class). */
 #minimap-phase { display: none; }
 
+/* The time in digits as pictures (#field-time-digits: one cell per figure with the class d-<figure>, and the colon),
+   for a skin that draws the figures with sprites instead of the text of #field-time: hidden unless a skin shows it. */
+#field-time-digits {
+	display: none;
+}
+
 /* The need meters (the option need_meters): a skin that draws them shows #field-gauges; the script hides them with
    the class hidden when the option is off. */
 #field-gauges,
@@ -197,4 +203,99 @@
 @keyframes danger-bob {
 	from { transform: translateY(0dp); }
 	to { transform: translateY(-5dp); }
+}
+
+/* A ring behind each stacked need (#field-partner-bubble-ring-<i>, before its icon), for a skin that draws each need of
+   the stacked bubble in a balloon of its own: hidden unless a skin shows it. */
+#field-partner-bubble .need-ring {
+	display: none;
+}
+
+/* The care alerts in the bubble (the option care_bubbles): an icon with the class "alert" shows whatever the skin
+   draws for the needs, the item icon that answers it (.alert-icon) or, without one, the mark "!". */
+#field-partner-bubble .need-icon.alert {
+	display: block;
+}
+
+#field-partner-bubble .need-icon .alert-icon {
+	position: absolute;
+	left: 50%;
+	top: 22%;
+	width: 32dp;
+	height: 32dp;
+	margin-left: -16dp;
+}
+
+#field-partner-bubble .need-icon .alert-mark {
+	position: absolute;
+	left: 0;
+	top: 24%;
+	width: 100%;
+	text-align: center;
+	font-size: 28dp;
+	font-weight: bold;
+	color: #e0413a;
+}
+
+#field-partner-bubble .need-icon .hidden {
+	display: none;
+}
+
+/* The care menu's badge (the option care_menu): low on the left, over the menu button, while a need is urgent; it
+   opens the care menu. */
+#care-badge {
+	display: none;
+	position: absolute;
+	left: 30dp;
+	bottom: 66dp;
+	padding: 4dp 10dp;
+	border: 2dp #e0413a;
+	border-radius: 12dp;
+	background-color: #2a1416e6;
+	color: #ffd6d2;
+	font-size: 14dp;
+}
+
+#care-badge.shown {
+	display: block;
+}
+
+#care-badge .key {
+	margin-right: 6dp;
+}
+
+/* The farm bubble (the option farm_bubble): Meat over the meat farmer while a harvest waits, hanging by the middle of
+   its bottom edge from the point the game places it at (hud.farm.x and .y), only while it has the class shown; the
+   balloon bobs gently. */
+#field-farm-bubble {
+	display: none;
+	position: absolute;
+	transform: translate(-50%, -100%);
+}
+
+#field-farm-bubble.shown {
+	display: block;
+}
+
+#field-farm-bubble .balloon {
+	position: relative;
+	width: 52dp;
+	height: 52dp;
+	border: 3dp #3a2a1a;
+	border-radius: 26dp;
+	background-color: #fff8e8;
+	animation: 0.9s sine-in-out infinite alternate danger-bob;
+}
+
+#field-farm-bubble .icon {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 32dp;
+	height: 32dp;
+	margin: -16dp 0 0 -16dp;
+}
+
+#field-farm-bubble .icon.hidden {
+	display: none;
 }

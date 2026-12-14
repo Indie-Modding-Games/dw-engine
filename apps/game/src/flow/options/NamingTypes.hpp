@@ -5,6 +5,7 @@
 #include <optional>
 #include <string_view>
 
+#include "core/settings/UserSettings.hpp"
 #include "new_game_scene_rules.hpp"
 
 namespace dwe::app {
@@ -20,6 +21,18 @@ inline constexpr std::size_t LongNameLength = 12;
 // The letters a name may have under `rules`, with or without the "Long names" option.
 [[nodiscard]] inline std::size_t nameLength(const NamingRules& rules, bool longNames) {
   return longNames && rules.length < LongNameLength ? LongNameLength : rules.length;
+}
+
+// The naming box's options: "Long names" and "Optional partner name".
+struct NamingChoices {
+  bool longNames = true;
+  bool optionalPartnerName = false;
+};
+
+// The naming box's options as the player chose them.
+[[nodiscard]] inline NamingChoices namingChoicesOf(const UiSettings& ui) {
+  return {.longNames = ui.longNames.value_or(true),
+          .optionalPartnerName = ui.optionalPartnerName.value_or(false)};
 }
 
 // Whose name the box asks for (script_menu.c: NAMING_BOX_FLAG bit 0).

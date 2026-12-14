@@ -219,6 +219,7 @@ end
 local function show_page(document, name)
   page_name = name
   list_page = 1
+  document:get("done"):set_text("")
   refresh(document)
   document:get(entry_of(1) ~= nil and "entry-1" or "back"):focus()
 end
@@ -277,7 +278,6 @@ function back(document)
 end
 
 function on_show(document)
-  document:get("done"):set_text("")
   show_page(document, at_title() and "settings" or "main")
   refresh_prompts(document)
 end

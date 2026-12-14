@@ -6,8 +6,10 @@
 #include <CardShop.hpp>
 #include <CardsAdapter.hpp>
 #include <CityAdapter.hpp>
+#include <CollectionRecord.hpp>
 #include <CoreLog.hpp>
 #include <CurlingAdapter.hpp>
+#include <DailyPickups.hpp>
 #include <DiscardMenu.hpp>
 #include <EvolutionAdapter.hpp>
 #include <FieldItemsAdapter.hpp>
@@ -21,9 +23,12 @@
 #include <MedalsAdapter.hpp>
 #include <MeritShop.hpp>
 #include <ModScripts.hpp>
+#include <PartnerRewind.hpp>
 #include <PoopAdapter.hpp>
 #include <PoopCareAdapter.hpp>
+#include <ResidentChallenges.hpp>
 #include <Ruleset.hpp>
+#include <RulesetPatches.hpp>
 #include <SessionJukebox.hpp>
 #include <SessionMapHeadLines.hpp>
 #include <SessionMessages.hpp>
@@ -32,9 +37,14 @@
 #include <SpeciesExtra.hpp>
 #include <StoryAdapter.hpp>
 #include <StoryGameOrders.hpp>
+#include <StoryPackState.hpp>
+#include <StoryReservations.hpp>
 #include <StoryScenes.hpp>
 #include <TournamentAdapter.hpp>
+#include <WeatherCare.hpp>
+#include <WeatherFishing.hpp>
 #include <WeatherSeed.hpp>
+#include <WorldWeather.hpp>
 
 #include <string_view>
 #include <utility>
@@ -48,12 +58,11 @@ template <typename Table>
 core::Result<Table> loadRoleTable(const assets::VirtualFileSystem& files,
                                   const ruleset::Ruleset& rules, std::string_view role,
                                   core::Result<Table> (*load)(const assets::VirtualFileSystem&,
-                                                              const assets::AssetId&)) {
-  const assets::AssetId* id = rules.table(role);
-  if (id == nullptr) {
+                                                              const ruleset::Ruleset&)) {
+  if (rules.table(role) == nullptr) {
     return core::fail(messages::formatMessage(messages::NoMoveTable, role));
   }
-  return load(files, *id);
+  return load(files, rules);
 }
 
 } // namespace
@@ -64,11 +73,11 @@ core::Result<SystemTables> loadSystemTables(const assets::VirtualFileSystem& fil
   if (!evolution) {
     return std::unexpected{evolution.error()};
   }
-  auto items = assets::loadItemTable(files);
+  auto items = ruleset::loadRulesetItemTable(files, rules);
   if (!items) {
     return std::unexpected{items.error()};
   }
-  auto effects = assets::loadItemEffectTable(files);
+  auto effects = ruleset::loadRulesetItemEffectTable(files, rules);
   if (!effects) {
     return std::unexpected{effects.error()};
   }
@@ -80,8 +89,11 @@ core::Result<SystemTables> loadSystemTables(const assets::VirtualFileSystem& fil
   if (!digimon) {
     return std::unexpected{digimon.error()};
   }
-  auto moves = loadRoleTable<assets::MoveTable>(files, rules, game::evolution::MoveTableRole,
-                                                assets::loadMoveTable);
+  auto moves = loadRoleTable<assets::MoveTable>(
+      files, rules, game::evolution::MoveTableRole,
+      [](const assets::VirtualFileSystem& vfs, const ruleset::Ruleset& ruleset) {
+        return ruleset::loadRulesetMoveTable(vfs, ruleset);
+      });
   if (!moves) {
     return std::unexpected{moves.error()};
   }
@@ -183,7 +195,8 @@ void makeRaising(WiredAdapters& made, const assets::VirtualFileSystem& files,
                                                             .battle = made.battle.get(),
                                                             .calendar = made.calendar.get(),
                                                             .fieldItems = made.fieldItems.get(),
-                                                            .cards = made.cards.get()});
+                                                            .cards = made.cards.get(),
+                                                            .evolution = made.evolution.get()});
 }
 
 // The services the story opens, and its scenes.
@@ -237,9 +250,10 @@ void listWired(GameSystems& game, WiredAdapters made) {
   auto modScripts = std::make_unique<ModScripts>(*made.story);
   game.world.story = add(game, std::move(made.story));
   game.world.mods = add(game, std::move(modScripts));
-  add(game, std::make_unique<GymAdapter>());
+  game.world.storyOrders->attachGym(add(game, std::make_unique<GymAdapter>()));
   game.services.shop = add(game, std::move(made.shop));
   game.services.itemKeeper = add(game, std::move(made.itemKeeper));
+  game.world.storyOrders->attachItemKeeper(game.services.itemKeeper);
   game.services.discardMenu = add(game, std::move(made.discardMenu));
   game.services.jukebox = add(game, std::move(made.jukebox));
   game.services.itemTrader = add(game, std::move(made.itemTrader));
@@ -259,36 +273,66 @@ void listArena(GameSystems& game, const assets::VirtualFileSystem& files,
   StoryAdapter& story = *game.world.story;
   raising.fishing =
       add(game, std::make_unique<FishingAdapter>(*raising.inventory, story, std::move(fishing)));
-  raising.tournament =
-      add(game,
-          std::make_unique<TournamentAdapter>(TournamentAdapterDesc{.files = &files,
-                                                                    .lineCache = game.mapHeadLines,
-                                                                    .story = &story,
-                                                                    .battle = raising.battle,
-                                                                    .inventory = raising.inventory,
-                                                                    .cards = raising.cards}));
+  game.world.collections = add(game, std::make_unique<CollectionRecord>());
+  raising.tournament = add(game, std::make_unique<TournamentAdapter>(
+                                     TournamentAdapterDesc{.files = &files,
+                                                           .lineCache = game.mapHeadLines,
+                                                           .story = &story,
+                                                           .battle = raising.battle,
+                                                           .inventory = raising.inventory,
+                                                           .cards = raising.cards,
+                                                           .record = game.world.collections}));
   game.world.scenes->setup().attachTournament(raising.tournament);
   // A species' cup gate reads the cups won.
   raising.evolution->parts().sources.setCupSource(*raising.tournament);
   raising.curling =
       add(game, std::make_unique<CurlingAdapter>(CurlingAdapterDesc{.story = &story}));
   raising.poop = add(game, std::make_unique<PoopAdapter>());
+  game.world.storyOrders->attachPoop(raising.poop);
   // After the story, whose digimon table and new game they read.
+  warnStoryClaimOverlaps(files);
+  auto* packState = add(game, std::make_unique<StoryPackState>());
   game.world.city = add(game, std::make_unique<CityAdapter>(story));
-  game.world.medals =
-      add(game, std::make_unique<MedalsAdapter>(MedalsAdapterDesc{.story = &story,
-                                                                  .battle = raising.battle,
-                                                                  .inventory = raising.inventory,
-                                                                  .cards = raising.cards}));
+  game.world.city->attachPackState(packState);
+  game.world.storyOrders->attachPackState(packState, game.world.city);
+  auto* challenges = add(game, std::make_unique<ResidentChallenges>(
+                                   ResidentChallengesDesc{.files = &files,
+                                                          .story = &story,
+                                                          .city = game.world.city,
+                                                          .inventory = raising.inventory}));
+  game.world.storyOrders->attachChallenges(challenges);
+  raising.battle->setRequestAdjuster(
+      [challenges](const GameSession& session, BattleRequest& request) {
+        challenges->adjustBattle(session, request);
+      });
+  game.world.medals = add(
+      game, std::make_unique<MedalsAdapter>(MedalsAdapterDesc{.story = &story,
+                                                              .battle = raising.battle,
+                                                              .inventory = raising.inventory,
+                                                              .cards = raising.cards,
+                                                              .files = &files,
+                                                              .record = game.world.collections,
+                                                              .tournament = raising.tournament}));
   raising.tournament->attachMedals(game.world.medals);
 }
 
 // The registry, the map visits, the weather seed and the engine's own jobs.
-void listExtras(GameSystems& game) {
+void listExtras(GameSystems& game, const assets::VirtualFileSystem& files) {
   RaisingSystems& raising = game.raising;
   raising.registry = add(game, std::make_unique<BattleRegistry>());
   game.world.mapVisits = add(game, std::make_unique<MapVisits>());
+  game.raising.fieldItems->pickups().attachDaily(add(game, std::make_unique<DailyPickups>()));
   game.world.weather = add(game, std::make_unique<WeatherSeed>());
+  game.world.climate = add(game, std::make_unique<WorldWeather>(WorldWeatherDesc{
+                                     .files = &files, .seed = game.world.weather}));
+  game.raising.battle->attachWeather(game.world.climate);
+  game.world.storyOrders->attachWeather(game.world.climate);
+  game.world.weatherCare =
+      add(game, std::make_unique<WeatherCare>(WeatherCareDesc{.weather = game.world.climate,
+                                                              .battle = raising.battle,
+                                                              .seed = game.world.weather}));
+  add(game, std::make_unique<WeatherFishing>(
+                WeatherFishingDesc{.weather = game.world.climate, .fishing = raising.fishing}));
   game.services.shopJob =
       add(game,
           std::make_unique<ShopJobAdapter>(ShopJobAdapterDesc{.story = game.world.story,
@@ -308,6 +352,8 @@ void listExtras(GameSystems& game) {
         });
   }
   raising.poopCare = add(game, std::move(poopCare));
+  raising.partnerRewind =
+      add(game, std::make_unique<PartnerRewind>(raising.evolution, raising.inventory));
 }
 
 } // namespace
@@ -325,7 +371,7 @@ GameSystems createGameSystems(const assets::VirtualFileSystem& files, SystemTabl
   game.mapHeadLines = made.lines;
   listWired(game, std::move(made));
   listArena(game, files, std::move(tables.fishing));
-  listExtras(game);
+  listExtras(game, files);
   return game;
 }
 

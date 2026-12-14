@@ -49,7 +49,7 @@ TitleNewGame::TitleNewGame(const assets::VirtualFileSystem& files, const Options
       ends_{.menu = menu, .start = start} {}
 
 void TitleNewGame::begin(std::optional<PlayStart> start) {
-  if (!start || start->load || !config_.asksRules) {
+  if (!start || start->load || start->carryFrom || !config_.asksRules) {
     ends_.start = std::move(start);
     return;
   }

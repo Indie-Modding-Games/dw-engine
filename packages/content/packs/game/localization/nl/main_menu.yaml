@@ -1,0 +1,36 @@
+# The menu shown when the game starts.
+title: "Hoofdmenu"
+new_game: "Nieuw spel"
+continue: "Doorgaan"
+new_game_plus: "Nieuw spel+"
+language: "Taal"
+# The font of the text that looks like the original's (the map name): the original's bitmap font or a modern one.
+text_font: "Tekst in originele stijl"
+text_font.modern: "Nee"
+text_font.original: "Ja"
+original_font: "Lettertype"
+original_font.new: "Nieuw"
+original_font.classic: "Klassiek"
+# Opens the online versus against another player on their own machine.
+versus: "Online versus"
+# Opens the multiplayer hub (online versus, co-op rooms, profile) from the title menu.
+coop: "Multiplayer"
+# Opens the in-game options page over the title screen.
+options: "Opties"
+quit: "Spel afsluiten"
+# The original look's title screen (ui/main_menu): the line of the screen before the menu, the menu's entries, the
+# battle mode question and the language box, in the original's capitals.
+# The line of the original look's "Press Start" screen: what goes on with the device in use, the key named as the
+# button prompts name it ({key}), or a click with the mouse. In capitals on screen.
+press_key: "Druk op {key}"
+press_click: "Klik"
+press_touch: "Tik om te starten"
+original.new_game: "NIEUW SPEL"
+original.continue: "SPEL HERVATTEN"
+original.erase: "SPEL WISSEN"
+original.battle_mode: "GEVECHTSMODUS"
+original.options: "OPTIES"
+original.coop: "MULTIPLAYER"
+original.battle_mode_message: "Een online versus spelen met de geregistreerde partners van een opgeslagen spel?"
+original.language_heading: "TAAL - LANGUAGE"
+original.language_done: "BEGINNEN"

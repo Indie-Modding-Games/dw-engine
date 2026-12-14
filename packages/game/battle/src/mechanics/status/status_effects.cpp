@@ -1,7 +1,10 @@
+#include <Traits.hpp>
+
 #include <algorithm>
 #include <cstdint>
 
 #include "mechanics/actions/actions.hpp"
+#include "mechanics/attacks/attacks.hpp"
 #include "mechanics/decisions/decisions.hpp"
 #include "mechanics/status/status.hpp"
 
@@ -119,8 +122,7 @@ void tickPoison(BattleContext& context, FighterId id) {
   const std::int32_t damage =
       fighter.stats.maxHp *
       rollBetween(*context.random, rules.poisonMinPercent, rules.poisonMaxPercent) / Hundred;
-  fighter.pendingDamage =
-      std::min(fighter.pendingDamage + damage, context.rules->limits.pendingDamageCap);
+  addPendingDamage(context, id, damage);
   context.emit({.kind = EventKind::PoisonDamage,
                 .fighter = id,
                 .other = std::nullopt,
@@ -128,6 +130,38 @@ void tickPoison(BattleContext& context, FighterId id) {
                 .amount = damage,
                 .status = StatusEffect::None,
                 .command = Command::None});
+}
+
+// A stun or flatten's frames on a fighter, as its traits' status_duration_percent leaves them.
+std::int32_t lastingFor(const Fighter& fighter, std::int32_t frames) {
+  return std::max(ruleset::withPercent(frames, fighter.combatant.traits.statusDurationPercent), 1);
+}
+
+bool immune(const Fighter& fighter, StatusEffect effect) {
+  const ruleset::StatusImmunity& immunity = fighter.combatant.traits.statusImmunity;
+  switch (effect) {
+  case StatusEffect::Poison:
+    return immunity.poison;
+  case StatusEffect::Confusion:
+    return immunity.confusion;
+  case StatusEffect::Stun:
+    return immunity.stun;
+  case StatusEffect::Flatten:
+    return immunity.flatten;
+  case StatusEffect::None:
+    break;
+  }
+  return false;
+}
+
+// A move's status chance, as the attacker's traits leave it (poison stays).
+std::int32_t statusChanceOf(const BattleContext& context, const BattleMove& move,
+                            std::optional<FighterId> attacker) {
+  if (!attacker || move.status == StatusEffect::Poison || !traitsChange(move)) {
+    return move.statusChance;
+  }
+  return ruleset::withPercent(move.statusChance,
+                              context.fighter(*attacker).combatant.traits.statusChancePercent);
 }
 
 // The squash (moveRange -1 and the struck flag) at the start and the end of being flattened.
@@ -188,8 +222,8 @@ void tickFlatten(BattleContext& context, FighterId id) {
     squash(fighter);
   } else if (status.flatFrames == 0) {
     status.flattened = true;
-    status.flatFrames =
-        rollBetween(*context.random, rules.flattenMinFrames, rules.flattenMaxFrames);
+    status.flatFrames = lastingFor(
+        fighter, rollBetween(*context.random, rules.flattenMinFrames, rules.flattenMaxFrames));
     fighter.struck = false;
     fighter.planned = false;
     standIdle(fighter);
@@ -240,7 +274,8 @@ bool inflictStun(BattleContext& context, FighterId id) {
   }
   const StatusRules& rules = context.rules->status;
   status.stunned = true;
-  status.stunFrames = rollBetween(*context.random, rules.stunMinFrames, rules.stunMaxFrames);
+  status.stunFrames =
+      lastingFor(fighter, rollBetween(*context.random, rules.stunMinFrames, rules.stunMaxFrames));
   if (upright(status)) {
     if (status.confused) {
       hideVisual(context, id, Visual::Confusion);
@@ -283,13 +318,15 @@ bool inflict(BattleContext& context, FighterId id, StatusEffect effect) {
 
 } // namespace
 
-void applyMoveStatus(BattleContext& context, FighterId id, MoveRef move) {
+void applyMoveStatus(BattleContext& context, FighterId id, MoveRef move,
+                     std::optional<FighterId> attacker) {
   const Fighter& fighter = context.fighter(id);
   const BattleMove& data = context.moves->at(move);
   if (fighter.status.protectedFromStatus || data.statusChance == 0) {
     return;
   }
-  if (context.random->below(Hundred) >= data.statusChance) {
+  if (context.random->below(Hundred) >= statusChanceOf(context, data, attacker) ||
+      immune(fighter, data.status)) {
     return;
   }
   if (inflict(context, id, data.status)) {

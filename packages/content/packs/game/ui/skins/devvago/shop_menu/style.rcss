@@ -20,7 +20,7 @@
 	margin: 0 0 12dp 0;
 	padding: 0 9dp 12dp 9dp;
 	border-bottom: 2dp #397ca4;
-	font-size: 22dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	line-height: 30dp;
 	color: #d8f1ff;
 }
@@ -102,14 +102,14 @@
 	margin: 12dp 0 0 0;
 	line-height: 30dp;
 	color: #a8c7d9;
-	font-size: 14dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 }
 
 .page-turn {
 	min-height: 33dp;
 	margin: 6dp 6dp 0 0;
 	padding: 0 9dp;
-	font-size: 14dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	line-height: 30dp;
 }
 
@@ -124,8 +124,8 @@
 	border-left: 3dp #72c7ff;
 	background-color: #0a2035;
 	color: #a8c7d9;
-	font-size: 14dp;
-	line-height: 21dp;
+	font-family: "Pixel Small"; font-size: 26dp;
+	line-height: 27dp;
 }
 
 #amount {
@@ -140,14 +140,14 @@
 	margin: 0 0 12dp 0;
 	padding-bottom: 9dp;
 	border-bottom: 2dp #397ca4;
-	font-size: 24dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	font-weight: bold;
 	color: #ffe64a;
 }
 
 #amount-price, #amount-value, #amount-total, #amount-owned, #amount-after {
 	margin: 6dp 0;
-	font-size: 18dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	color: #d8f1ff;
 }
 
@@ -171,7 +171,7 @@
 	padding-top: 9dp;
 	border-top: 1dp #397ca4;
 	color: #a8c7d9;
-	font-size: 14dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	text-align: right;
 }
 
@@ -184,7 +184,7 @@ body #bits-box, body #description {
 	border-radius: 0;
 	background-color: #0b1c2df5;
 	decorator: vertical-gradient(#153653 #0a1929);
-	font-family: original-look;
+	font-family: "Pixel Body";
 	color: #d8f1ff;
 }
 
@@ -220,4 +220,15 @@ body #description {
 @media (max-height: 600dp) {
 	#panel { top: 36dp; }
 	#amount { min-height: 240dp; }
+}
+
+/* The partner's favourite food: its row in the terminal yellow with the focus yellow's bar at the left. */
+#list .row.favorite { color: #ffe64a; border-left: 3dp #ffd51e; }
+
+/* The description under a full page of eight rows, 18dp lower so the two boxes no longer touch, and lined up with
+   the panel's left edge and width (D-157, D-158). */
+body #description { top: 606dp; left: 135dp; width: 690dp; line-height: 34dp; }
+body #bits-box { line-height: 34dp; }
+@media (min-width: 1100dp) {
+	body #description { left: 280dp; }
 }

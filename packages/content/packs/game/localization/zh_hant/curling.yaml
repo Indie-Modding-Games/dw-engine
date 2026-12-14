@@ -1,0 +1,20 @@
+# The stones game (kar.c): the play or rules question (KAR_tickYesNoPrompt).
+prompt.play: "開始遊戲"
+prompt.rules: "說明規則"
+# The start sign (KAR_renderReadyPrompt), for the looks that write it instead of its picture.
+ready: "開始吧！"
+# The recruit bar (the option shop_job_bar): the scores ({player} the player's, {opponent} the opponent's, {name} its
+# name), the throws left, how the match stands ({gap} points behind) and the perfect score while it can be reached.
+recruit.score: "你 {player} - {opponent} {name}"
+recruit.throws: "剩餘投擲 {player} / {opponent}"
+recruit.ahead: "你領先：{name}會搬來城鎮"
+recruit.behind: "你落後{gap}分"
+recruit.level: "等級"
+recruit.perfect: "滿分：獎牌"
+cup.match: "第{match}場，共{matches}場"
+cup.you: "你"
+cup.team: "{team}隊"
+cup.record: "{won}勝 · {points}分"
+cup.next: "下一場：{team}隊"
+cup.champion: "你贏得了盃賽！"
+cup.out: "你的盃賽結束了。"

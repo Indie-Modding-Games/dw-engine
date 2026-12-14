@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <map>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace dwe::ui {
@@ -38,19 +39,42 @@ inline constexpr int MaxBlankAfterInk = 3;
 [[nodiscard]] int glyphAdvance(const BitmapGlyph& glyph, char32_t character, bool dialogue,
                                int& previousAdvance);
 
+// What a proportional font's meta adds: narrower glyphs for names too wide for their field
+// (`condensed`), kerning pairs (`kerning`) and whether a space advances by its own glyph in the
+// script's textboxes too (`fixed_space`), instead of the glyph's before it.
+struct BitmapExtras {
+  std::map<char32_t, BitmapGlyph> condensed;
+  std::map<std::pair<char32_t, char32_t>, int> kerning;
+  bool fixedSpace = false;
+
+  // How many atlas pixels a glyph of `right` moves when drawn right after one of `left` (0 for a
+  // pair the meta does not name).
+  [[nodiscard]] int kern(char32_t left, char32_t right) const;
+};
+
 // A bitmap font as dwx extracts the original's (apps/docs/formats/texts.md): an atlas of equal
 // cells, where ink is any pixel that is not transparent, and its glyphs by Unicode character.
 class BitmapFont {
 public:
-  // Reads the font from its meta (font/main_meta.yaml) and atlas (font/main.png, decoded). A glyph
-  // answers to its character and to the ASCII character it stands for ("Ａ" and "A"). The letters
-  // and signs the original lacks (á, Ñ, ¿, «...) are composed from its own glyphs and drawn into
-  // the atlas (glyphs/GlyphComposer.hpp). Fails on a meta without the cell size or the glyph list,
-  // on a glyph outside the atlas, and on a baseline outside a cell.
+  // Reads the font from its meta (font/main_meta.yaml, font/proportional_meta.yaml) and atlas
+  // (font/main.png, font/proportional.png, decoded). A glyph answers to its character and to the
+  // ASCII character it stands for ("Ａ" and "A"). The letters and signs the font lacks (á, Ñ, ¿,
+  // «...) are composed from its own glyphs and drawn into the atlas (glyphs/GlyphComposer.hpp).
+  // Fails on a meta without the cell size or the glyph list, on a glyph outside the atlas, and on a
+  // baseline outside a cell.
   static core::Result<BitmapFont> parse(std::string_view meta, assets::Image atlas, int baseline);
 
-  // The glyph of a character, or nullptr when the font lacks it.
-  [[nodiscard]] const BitmapGlyph* glyph(char32_t character) const;
+  // The glyph of a character, or nullptr when the font lacks it. `condensed` asks for the narrower
+  // glyph a name too wide for its field draws with (the meta's `condensed`), or the character's own
+  // glyph when it has none.
+  [[nodiscard]] const BitmapGlyph* glyph(char32_t character, bool condensed = false) const;
+
+  // What a proportional font's meta adds (BitmapExtras).
+  [[nodiscard]] const BitmapExtras& extras() const { return extras_; }
+
+  // Adds the characters this font lacks with `other`'s glyphs, their cells copied under this
+  // atlas's. Both fonts must share the cell size.
+  void addMissingFrom(const BitmapFont& other);
 
   // Splits UTF-8 text into runs the font draws and runs it lacks, in order. Invalid UTF-8 goes to
   // the fallback.
@@ -85,6 +109,7 @@ private:
   int cellHeight_ = 0;
   int baseline_ = 0;
   std::map<char32_t, BitmapGlyph> glyphs_;
+  BitmapExtras extras_;
 };
 
 } // namespace dwe::ui

@@ -12,18 +12,20 @@
 namespace dwe::app {
 
 class Autotest;
+class CoopLink;
 class FrameClock;
 class RemoteControl;
 class SettingsApply;
 
-// The frame's time: the seconds since the last frame, the ticks they pay for (a quick battle's
-// doubled, the control channel's and the autotest's steering) and the game time they move.
+// The frame's time: the seconds since the last frame, the ticks they pay for (the game speed's and
+// a quick battle's, the control channel's and the autotest's steering) and the game time they move.
 class FrameTiming {
 public:
   struct Deps {
     platform::Platform& platform;
     audio::Audio& sound;
     PlayFlow& flow;
+    const CoopLink& coop;
     SettingsApply& settings;
     FrameClock& clock;
     FramePhases& phases;

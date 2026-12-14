@@ -17,6 +17,17 @@ constexpr std::size_t InterviewChoices = 2;
 constexpr std::string_view TamerArgument = "tamer";
 constexpr std::string_view PartnerArgument = "partner";
 
+template <class Page>
+void putText(Page& page, InterviewText text) {
+  if (auto* keys = std::get_if<std::vector<std::string>>(&text)) {
+    page.line = 0;
+    page.keys = std::move(*keys);
+  } else {
+    page.line = std::get<std::size_t>(text);
+    page.keys.clear();
+  }
+}
+
 } // namespace
 
 InterviewBox::InterviewBox(ui::Ui& ui, std::vector<std::string> lines,
@@ -25,18 +36,19 @@ InterviewBox::InterviewBox(ui::Ui& ui, std::vector<std::string> lines,
       sound_(sound) {}
 
 // script_menu.c: showNewGameDialogue: the scene's line in the box (showMapHeadTextbox).
-void InterviewBox::say(std::size_t line, const InterviewNames& names, std::uint64_t now) {
+void InterviewBox::say(InterviewText text, const InterviewNames& names, std::uint64_t now) {
   ++page_.count;
-  page_.line = line;
+  putText(page_, std::move(text));
   page_.waiting = InterviewWaiting::Line;
   show(names, now);
 }
 
 // script_menu.c: showNewGameSelection: the scene's two choices (showMapheadSelection, cursor on the
 // first).
-void InterviewBox::ask(std::size_t line, const InterviewNames& names, std::uint64_t now) {
+void InterviewBox::ask(InterviewText text, const InterviewNames& names, std::uint64_t now) {
   ++page_.count;
-  page_.line = line;
+  putText(page_, std::move(text));
+  page_.choices = page_.keys.empty() ? InterviewChoices : page_.keys.size() - 1;
   page_.cursor = 0;
   page_.waiting = InterviewWaiting::Selection;
   show(names, now);
@@ -71,8 +83,9 @@ std::optional<std::size_t> InterviewBox::select(const input::InputState& input,
                                                 const game::story::DialogueKeys& asked,
                                                 const InterviewNames& names, std::uint64_t now) {
   const OptionPointer pointer = optionPointer(*ui_, input, 1);
-  const auto onChoice = [](std::optional<std::size_t> row) {
-    return row && *row < InterviewChoices ? row : std::nullopt;
+  const std::size_t choices = page_.choices;
+  const auto onChoice = [choices](std::optional<std::size_t> row) {
+    return row && *row < choices ? row : std::nullopt;
   };
   auto clicked = onChoice(pointer.clicked);
   if (!clicked && asked.clicked) {
@@ -82,11 +95,11 @@ std::optional<std::size_t> InterviewBox::select(const input::InputState& input,
     page_.cursor = *clicked;
   }
   if (input.wasPressed("move_up")) {
-    page_.cursor = (page_.cursor + InterviewChoices - 1) % InterviewChoices;
+    page_.cursor = (page_.cursor + choices - 1) % choices;
     play(sounds_.cursor);
     show(names, now);
   } else if (input.wasPressed("move_down")) {
-    page_.cursor = (page_.cursor + 1) % InterviewChoices;
+    page_.cursor = (page_.cursor + 1) % choices;
     play(sounds_.cursor);
     show(names, now);
   } else if (input.wasPressed("cancel") || asked.cancel) {
@@ -131,7 +144,7 @@ void InterviewBox::show(const InterviewNames& names, std::uint64_t now) {
                          .speaker = {},
                          .speakerKind = "none",
                          // The choices are the rows after the name's.
-                         .options = selection ? InterviewChoices : 0,
+                         .options = selection ? page_.choices : 0,
                          .firstOption = 1};
   screens::publish(*ui_, textboxSettings(look, rows), TextboxRevisionSetting);
   ui_->show(StoryTextboxDocument);
@@ -139,14 +152,21 @@ void InterviewBox::show(const InterviewNames& names, std::uint64_t now) {
 
 std::string InterviewBox::lineText(std::size_t line, const InterviewNames& names) const {
   std::vector<localization::TextArgument> arguments = colorArguments();
+  if (!page_.keys.empty()) {
+    std::string text;
+    for (const std::string& key : page_.keys) {
+      text += (text.empty() ? "" : "\n") + localization::tr(key, arguments);
+    }
+    return text;
+  }
   // The selections' first row is the name just given, in blue: the player's, and after the
   // partner's naming the partner's (captures cp05-name-right-yesno, cp06-partner-name-yesno).
   // Before any naming it is empty (cp02-q1-choice-yes).
   const bool partnerConfirm =
       line == InterviewNameConfirmLine && names.target == NameTarget::Partner;
   arguments.push_back(
-      {.name = TamerArgument, .value = partnerConfirm ? names.partner : names.tamer});
-  arguments.push_back({.name = PartnerArgument, .value = names.partner});
+      {.name = TamerArgument, .value = partnerConfirm ? names.shownPartner() : names.tamer});
+  arguments.push_back({.name = PartnerArgument, .value = names.shownPartner()});
   return localization::tr(lines_.at(line), arguments);
 }
 

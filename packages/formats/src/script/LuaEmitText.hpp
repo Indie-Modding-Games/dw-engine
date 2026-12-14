@@ -5,6 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 
@@ -20,6 +21,9 @@ std::string routineName(std::uint32_t offset);
 std::string luaString(std::string_view text);
 
 bool isIdentifier(std::string_view name);
+
+// The id `ids` gives a number as a Lua string, or the number when it gives none.
+std::string idOrNumber(std::span<const std::string> ids, std::int64_t number);
 
 class LuaEmitText {
 public:

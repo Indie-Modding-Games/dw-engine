@@ -34,7 +34,7 @@ void PartnerToilet::usePortableToilet() {
   if (!state.conditions.has(Condition::NeedsToilet)) {
     return;
   }
-  state.toilet.poopLevel = core_->species->poopInterval;
+  state.toilet.poopLevel = core_->poopInterval();
   state.conditions.clear(Condition::NeedsToilet);
   loseWeightAfterPoop();
   // A pile that waited for its scene is no longer left.
@@ -99,7 +99,7 @@ void PartnerToilet::leavePileOnWaking() {
   }
   leavePoopPile();
   state.conditions.clear(Condition::NeedsToilet);
-  state.toilet.poopLevel = core_->species->poopInterval;
+  state.toilet.poopLevel = core_->poopInterval();
   state.toilet.urgeFrames = constants::NoUrge;
   state.toilet.wildPoopDue = false;
 }
@@ -171,7 +171,7 @@ void PartnerToilet::leavePoopPile() {
 std::int32_t PartnerToilet::poopLevelAfterGoing() const {
   // The original waits twice the interval after the toilet or a poop on the ground
   // (toilet_doubles_poop_interval).
-  const std::int32_t interval = core_->species->poopInterval;
+  const std::int32_t interval = core_->poopInterval();
   return core_->care().quirks.toiletDoublesPoopInterval ? interval + interval : interval;
 }
 

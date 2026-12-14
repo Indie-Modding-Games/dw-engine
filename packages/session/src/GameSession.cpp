@@ -2,6 +2,7 @@
 #include <GameSession.hpp>
 #include <SessionActivities.hpp>
 #include <SessionMessages.hpp>
+#include <SessionPerks.hpp>
 
 #include <memory>
 #include <utility>
@@ -134,7 +135,7 @@ void restartClock(ruleset::GameClock& clock) {
 
 void resetPlaythrough(SessionParts& parts, const NewGameRules& start, const NewGameChoice& choice) {
   SessionState& state = *parts.state;
-  state.tamer = {.level = start.tamerLevel};
+  state.tamer = {.level = start.tamerLevel, .look = choice.look};
   state.savedPlace.reset();
   state.cleared = false;
   state.clearedMap.reset();
@@ -163,6 +164,7 @@ void liveClockStep(SessionParts& parts, const ClockStep& step) {
   for (const std::unique_ptr<SessionSystem>& system : parts.desc.systems) {
     system->tick(*parts.owner, crossed);
   }
+  parts.perks->tick(step.advance);
 }
 
 } // namespace

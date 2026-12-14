@@ -7,3 +7,4 @@ cancel: "Отмена"
 # The currency, in the menus that label it.
 bits: "Bits"
 details_logged: "Подробности — в журнале игры."
+skip_count: "{skip} Пропустить"

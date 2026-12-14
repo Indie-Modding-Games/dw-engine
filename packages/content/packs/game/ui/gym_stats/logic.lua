@@ -9,7 +9,7 @@
 --     changed it), .max (the bar's full value);
 --   gym.notice.count, gym.notice.<n>.text (a text key), .row (pixels down the box), .order (1: an
 --     order's words) and gym.notice.move (1: the shorter box of a move learned).
--- Confirm and cancel reach the game as field buttons.
+-- Confirm and cancel reach the game as field buttons; fast_tallies shows which one skips the count.
 
 local stats = 6
 local notices = 4
@@ -89,11 +89,23 @@ local function fill_notes(document, shown)
   end
 end
 
+-- With fast_tallies on, the key that skips the count while gains are left.
+local function show_skip(document)
+  local counting = false
+  for index = 0, stats - 1 do
+    counting = counting or number("gym.stat." .. index .. ".gain", 0) > 0
+  end
+  local skip = document:get("skip")
+  skip:set_class("hidden", not (counting and ui.setting("fast_tallies") == true))
+  skip:set_prompt_text(t("common.skip_count", { skip = "{prompt:confirm}" }))
+end
+
 local function refresh(document)
   local state = math.floor(number("gym.box.state", 0))
   place_outline(document, state == 1)
   document:get("box"):set_class("hidden", state ~= 2)
   fill_stats(document)
+  show_skip(document)
   fill_notes(document, state == 2)
 end
 

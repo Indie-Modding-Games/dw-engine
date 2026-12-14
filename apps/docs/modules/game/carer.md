@@ -36,7 +36,8 @@ random numbers.
   it draws leaves the `GiftPool` the adapter built.
 - `meetResident` decides whether a recruited resident praises the player (never at the first level, once a day per
   resident) and whether a gift comes with it (one per resident, `gifts_per_day` in all).
-- `levelOf`, `levelProgress`, `bagCapacity` and `hasTitle` answer the HUD.
+- `levelOf`, `levelProgress`, `bagCapacity` and `hasTitle` answer the HUD; `achievementProgress` gives a counted
+  achievement's count and goal (capped at the goal) for the achievements screen.
 
 ## Session and game
 

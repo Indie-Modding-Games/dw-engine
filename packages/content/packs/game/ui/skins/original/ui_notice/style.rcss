@@ -1,0 +1,19 @@
+/* The notice that the game's own UI came back, in the original look: one of the original's boxes at the top (a darker fill so it reads over any screen),
+   the title in the headings' yellow in the original-look font, the lines in its ink and grey at 22dp. */
+
+#box {
+	padding: 9dp 18dp 12dp 18dp;
+	border: 3dp transparent;
+	border-radius: 0;
+	decorator: original-box(3dp) border-box, image(box-tl scale-none left top) border-box, image(box-tr scale-none right top) border-box,
+		image(box-bl scale-none left bottom) border-box, image(box-br scale-none right bottom) border-box;
+	background-color: #2d3840e8;
+	color: #d0d0d0;
+}
+
+#title { font-size: 33dp; line-height: 36dp; color: #fff371; }
+#reason, #details { font-size: 22dp; line-height: 27dp; color: #d0d0d0; }
+#reason, #details { color: #b2b2b2; }
+
+/* The notice starts right of the HUD's clock instead of over it, still centred (O-41). */
+#box { left: 240dp; right: 240dp; }

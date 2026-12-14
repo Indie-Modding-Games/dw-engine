@@ -1,0 +1,35 @@
+menu: "選單"
+# The field status. {hour} and {minute} are the game time with two digits each (00-23 and 00-59).
+clock.time: "{hour}:{minute}"
+# {day} is the day of the year (1-30 in the original's calendar) and {year} the year, both counted from 1.
+clock.date: "第{year}年 第{day}天"
+need.hunger: "飢餓"
+need.sleep: "睡眠"
+need.toilet: "廁所"
+need.tired: "疲勞"
+need.injured: "受傷"
+need.sick: "生病"
+# The shop job's bar (the option shop_job_bar): its title, the customers served ({served} of {total}), the takings
+# against the total that makes the shopkeeper join ({tally} of {goal} bits) and the next mark: the better pay from
+# {tally}, the join from {tally}, then the join reached.
+shop_job.title: "商店打工"
+shop_job.customers: "客人 {served}/{total}"
+shop_job.tally: "{tally} / {goal} Bits"
+shop_job.better_pay: "{tally}起報酬提高"
+shop_job.join_from: "{tally}起搬來城鎮"
+shop_job.joins: "搬來城鎮了！"
+shop_job.mark.pay: "報酬提高"
+shop_job.mark.join: "加入"
+shop_job.mark.bonus: "獎勵"
+shop_job.bonus_from: "{tally}起有獎勵"
+shop_job.bonus_reached: "獲得獎勵！"
+# The round minimap (an engine improvement): the north mark on its ring and the day under it, next to the time (clock.time).
+minimap.north: "北"
+minimap.day: "第{day}天"
+# The lives box's word (on losing one), for skins that write it instead of the original's picture.
+lives_box.label: "生命"
+# The care alerts in the partner's bubble and the care menu's badge (apps/docs/guides/quality-of-life.md).
+alert.low_hp: "HP偏低"
+alert.low_mp: "MP偏低"
+alert.scold: "現在責罵"
+care.badge: "需要照顧"

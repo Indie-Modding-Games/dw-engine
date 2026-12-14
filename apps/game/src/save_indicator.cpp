@@ -159,6 +159,14 @@ void SaveIndicator::noteSkippedAutosaves(std::uint64_t autosavesSkipped) {
   }
 }
 
+void SaveIndicator::noteMovedToFieldStart() {
+  if (enabled_) {
+    document_.showText(PackMapGoneText);
+    notice_.start();
+    document_.unplace();
+  }
+}
+
 void SaveIndicator::update(std::uint64_t savesWritten, double seconds) {
   const bool saved = savesWritten != savesSeen_;
   savesSeen_ = savesWritten;

@@ -7,8 +7,10 @@
 #include <YamlReader.hpp>
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <format>
+#include <string>
 #include <utility>
 
 #include "map_document_reader.hpp"
@@ -27,6 +29,10 @@ constexpr std::string_view CameraKey = "camera";
 constexpr std::string_view LightsKey = "lights";
 constexpr std::string_view WarpsKey = "warps";
 constexpr std::string_view NpcsKey = "npcs";
+// Whole NPC records a patch puts after the data's (the data's `npcs` keys).
+constexpr std::string_view NpcsAddKey = "npcs_add";
+// The NPCs a map holds (map.schema.json: npcs, maxItems).
+constexpr std::size_t MostNpcs = 8;
 constexpr std::string_view ObjectsKey = "objects";
 constexpr std::string_view SpritesKey = "sprites";
 constexpr std::string_view InstancesKey = "instances";
@@ -67,6 +73,7 @@ struct MapPatch {
   std::vector<EntryChange> lights;
   std::vector<EntryChange> warps;
   std::vector<EntryChange> npcs;
+  const YamlNode* npcsAdd = nullptr;
   const YamlNode* objects = nullptr;
   std::vector<EntryChange> sprites;
   std::vector<EntryChange> instances;
@@ -140,8 +147,9 @@ std::vector<CellChange> readCells(YamlReader& reader, const YamlNode& node) {
 
 MapPatch readPatch(YamlReader& reader, const YamlNode& root) {
   MapPatch patch;
-  if (!reader.expectKeys(root, "a map patch", {},
-                         {CameraKey, LightsKey, WarpsKey, NpcsKey, ObjectsKey, CollisionKey})) {
+  if (!reader.expectKeys(
+          root, "a map patch", {},
+          {CameraKey, LightsKey, WarpsKey, NpcsKey, NpcsAddKey, ObjectsKey, CollisionKey})) {
     return patch;
   }
   if (const YamlNode* camera = root.find(CameraKey);
@@ -152,6 +160,15 @@ MapPatch readPatch(YamlReader& reader, const YamlNode& root) {
   patch.lights = readChanges(reader, root, LightsKey, IndexKey);
   patch.warps = readChanges(reader, root, WarpsKey, ExitKey);
   patch.npcs = readChanges(reader, root, NpcsKey, IndexKey);
+  if (const YamlNode* added = root.find(NpcsAddKey)) {
+    for (const YamlNode& npc : reader.sequence(*added, NpcsAddKey)) {
+      if (!npc.isMapping()) {
+        reader.fail(npc, messages::MapPatchNpcToAdd);
+        break;
+      }
+    }
+    patch.npcsAdd = added;
+  }
   if (const YamlNode* objects = root.find(ObjectsKey);
       objects != nullptr &&
       reader.expectKeys(*objects, "the objects of a patch", {}, {SpritesKey, InstancesKey})) {
@@ -228,6 +245,21 @@ void applyChanges(YamlReader& reader, YamlNode& parent, std::string_view section
   parent.set(std::string{section}, std::move(list));
 }
 
+// Puts the patch's whole NPC records after the data's, which keep their places.
+void addNpcs(YamlReader& reader, YamlNode& data, const YamlNode& added) {
+  const YamlNode* found = data.find(NpcsKey);
+  YamlNode list = found != nullptr && found->isSequence() ? *found : YamlNode::sequence();
+  const std::size_t total = list.items().size() + added.items().size();
+  if (total > MostNpcs) {
+    reader.fail(added, messages::formatMessage(messages::MapPatchTooManyNpcs, total, MostNpcs));
+    return;
+  }
+  for (const YamlNode& npc : added.items()) {
+    list.append(npc);
+  }
+  data.set(std::string{NpcsKey}, std::move(list));
+}
+
 // Puts a patch over the tree of a map's data, which the data's reader reads afterwards.
 void applyPatch(YamlReader& reader, const MapPatch& patch, YamlNode& data) {
   if (patch.camera != nullptr) {
@@ -238,6 +270,9 @@ void applyPatch(YamlReader& reader, const MapPatch& patch, YamlNode& data) {
   applyChanges(reader, data, LightsKey, patch.lights, IndexKey);
   applyChanges(reader, data, WarpsKey, patch.warps, ExitKey);
   applyChanges(reader, data, NpcsKey, patch.npcs, IndexKey);
+  if (patch.npcsAdd != nullptr) {
+    addNpcs(reader, data, *patch.npcsAdd);
+  }
   if (patch.objects != nullptr) {
     const YamlNode* objects = data.find(ObjectsKey);
     if (objects == nullptr || !objects->isMapping()) {
@@ -322,7 +357,7 @@ core::Result<MapPatchSections> mapPatchSections(std::string_view yaml) {
   return MapPatchSections{.camera = has(CameraKey),
                           .lights = has(LightsKey),
                           .warps = has(WarpsKey),
-                          .npcs = has(NpcsKey),
+                          .npcs = has(NpcsKey) || has(NpcsAddKey),
                           .objects = has(ObjectsKey),
                           .collision = has(CollisionKey)};
 }

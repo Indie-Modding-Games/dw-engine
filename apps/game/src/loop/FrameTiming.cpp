@@ -6,6 +6,7 @@
 #include "core/settings/SettingsApply.hpp"
 #include "dev/control/RemoteControl.hpp"
 #include "loop/FrameClock.hpp"
+#include "net/CoopLink.hpp"
 
 namespace dwe::app {
 
@@ -26,11 +27,15 @@ void FrameTiming::start() {
   const int ticks = step.advance(state_.frameSeconds);
   // What is drawn between ticks moves on by the logic's time, capped as the ticks are.
   const double gameSeconds = step.takenSeconds();
-  // A quick battle runs each of the clock's ticks as two of the fight's; the sound and the play
-  // time keep the clock's.
+  // The game speed and a quick battle run each of the clock's ticks as several of the game's; the
+  // sound and the play time keep the clock's.
   const PlaySession* play = deps_.flow.playing();
-  BattleSpeedChanger& battleSpeed = deps_.settings.battleSpeed();
-  state_.ticksPerTick = play != nullptr ? battleSpeed.ticksPerTick(play->battleSpeedMoment()) : 1;
+  const GameSpeedMoment moment{.playing = play != nullptr,
+                               .sharedWorld = deps_.coop.sharesWorld(),
+                               .battle = play != nullptr ? play->battleSpeedMoment()
+                                                         : BattleSpeedMoment{}};
+  state_.ticksPerTick =
+      deps_.settings.gameSpeed().ticksPerTick(moment, deps_.settings.battleSpeed());
   deps_.settings.showBattleFast();
   steer(ticks * state_.ticksPerTick, gameSeconds * state_.ticksPerTick);
   deps_.sound.update(state_.ticks * TickSeconds / state_.ticksPerTick);

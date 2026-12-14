@@ -6,6 +6,7 @@
 #include <StoryPorts.hpp>
 #include <Ui.hpp>
 
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -27,6 +28,11 @@ struct InterviewProgress {
   std::uint8_t state = 0;
   std::uint8_t next = 0;
   std::optional<std::uint64_t> endTick;
+  // A pack's interview: its question, whether its intro was said, the rows picked and the partner.
+  std::size_t question = 0;
+  bool introSaid = false;
+  std::vector<std::size_t> picks;
+  std::optional<std::string> partner;
 };
 
 // The opening's questions (shop/script_menu.c: newGameStateMachine): each state shows a line or

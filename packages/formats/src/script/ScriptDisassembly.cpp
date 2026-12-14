@@ -129,7 +129,36 @@ FlowRole opcodeFlowRole(std::uint8_t opcode) {
   return info == nullptr ? FlowRole::Plain : info->flow;
 }
 
-core::Result<Disassembly> disassembleScript(std::span<const std::byte> script) {
+namespace {
+
+// Where an extended script ends without END_SCRIPT: past every target, at the end of its bytes or
+// where only its zero fill follows.
+bool extendedEnd(std::span<const std::byte> script, ScriptDialect dialect, std::uint32_t at,
+                 std::uint32_t farthest) {
+  return dialect == ScriptDialect::Extended && at > farthest &&
+         std::ranges::all_of(script.subspan(std::min<std::size_t>(at, script.size())),
+                             [](std::byte b) { return b == std::byte{0}; });
+}
+
+// A section or target past codeEnd is left to the unknown that stopped the sweep.
+void checkLabels(Disassembly& disassembly) {
+  for (const std::uint16_t offset : disassembly.labels) {
+    if (offset >= disassembly.codeEnd) {
+      continue;
+    }
+    const bool onInstruction = std::ranges::binary_search(
+        disassembly.instructions, std::uint32_t{offset}, {}, &Instruction::offset);
+    if (!onInstruction) {
+      disassembly.unknowns.push_back(
+          std::format("{:#06x}: a section or target that is not an instruction", offset));
+    }
+  }
+}
+
+} // namespace
+
+core::Result<Disassembly> disassembleScript(std::span<const std::byte> script,
+                                            ScriptDialect dialect) {
   auto header = readScriptHeader(script);
   if (!header) {
     return std::unexpected{header.error()};
@@ -145,6 +174,9 @@ core::Result<Disassembly> disassembleScript(std::span<const std::byte> script) {
   const ByteReader bytes{script};
   std::uint32_t at = disassembly.header.codeStart;
   while (true) {
+    if (extendedEnd(script, dialect, at, farthest)) {
+      break;
+    }
     const auto opcode = bytes.u8(at);
     if (!opcode) {
       disassembly.unknowns.push_back(std::format(
@@ -155,7 +187,7 @@ core::Result<Disassembly> disassembleScript(std::span<const std::byte> script) {
     Instruction instruction;
     instruction.offset = at;
     instruction.opcode = *opcode;
-    if (const auto error = decodeInstruction(script, instruction)) {
+    if (const auto error = decodeInstruction(script, instruction, dialect)) {
       disassembly.unknowns.push_back(std::format("{:#06x}: {}; {} bytes from here are not decoded",
                                                  at, error->message, script.size() - at));
       break;
@@ -193,18 +225,7 @@ core::Result<Disassembly> disassembleScript(std::span<const std::byte> script) {
   }
   disassembly.codeEnd = at;
   disassembly.labels.assign(labels.begin(), labels.end());
-  // Labels past codeEnd are left to the unknown that stopped the sweep.
-  for (const std::uint16_t offset : disassembly.labels) {
-    if (offset >= disassembly.codeEnd) {
-      continue;
-    }
-    const bool onInstruction = std::ranges::binary_search(
-        disassembly.instructions, std::uint32_t{offset}, {}, &Instruction::offset);
-    if (!onInstruction) {
-      disassembly.unknowns.push_back(
-          std::format("{:#06x}: a section or target that is not an instruction", offset));
-    }
-  }
+  checkLabels(disassembly);
   disassembly.unreachable = countUnreachable(disassembly);
   return disassembly;
 }

@@ -116,6 +116,10 @@ struct ItemRules {
   std::map<std::string, std::string, std::less<>> fixed;
   // An item of the item table works when its form is this many levels above the partner.
   std::int32_t levelStep = 0;
+  // An item evolution gains stats and the life bonus like any other (the original gives neither).
+  bool fullEvolution = false;
+  // With fullEvolution, an item evolution may also raise the player level.
+  bool tamerLevel = false;
 };
 
 struct StatGainRules {

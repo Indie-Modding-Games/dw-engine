@@ -1,0 +1,11 @@
+# The weather's words (apps/docs/modules/game/weather.md): the names of its kinds, shown by the weather icons'
+# readers, the forecast and the HUD.
+kind.clear: "Helder"
+kind.cloudy: "Bewolkt"
+kind.light_rain: "Lichte regen"
+kind.heavy_rain: "Zware regen"
+kind.light_snow: "Lichte sneeuw"
+kind.heavy_snow: "Zware sneeuw"
+kind.fog: "Mist"
+kind.storm: "Storm"
+kind.wind: "Wind"

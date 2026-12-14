@@ -262,6 +262,8 @@ for copyright in "$build_dir"/vcpkg_installed/"$triplet"/share/*/copyright; do
 done
 cp "$root/packages/content/packs/game/ui/fonts/noto_sans_license.txt" "$licences/noto-sans.txt"
 cp "$root/packages/content/packs/game/field/dw1horizon_license.txt" "$licences/dw1horizon.txt"
+cp "$root/packages/content/packs/game/ui/fonts/proportional_license.txt" \
+  "$licences/proportional-font.txt"
 cp "$moltenvk_licence" "$licences/moltenvk.txt" 2>/dev/null \
   || echo "MoltenVK: Apache License 2.0" >"$licences/moltenvk.txt"
 llvm_licence="$(brew --prefix llvm)/LICENSE.TXT"

@@ -16,6 +16,8 @@
 #include <SceneComponents.hpp>
 #include <SceneGrade.hpp>
 #include <WeatherClimate.hpp>
+#include <WeatherKinds.hpp>
+#include <WeatherShelters.hpp>
 
 #include <format>
 #include <memory>
@@ -96,6 +98,16 @@ void loadClimate(FieldLook& look, const assets::VirtualFileSystem& files) {
   } else {
     core::logWarning("field: no weather: {}", climate.error().message);
   }
+  if (auto kinds = game::weather::loadWeatherKinds(files)) {
+    look.weatherState.kinds = std::move(*kinds);
+  } else {
+    core::logDebug("field: no custom weathers: {}", kinds.error().message);
+  }
+  if (auto shelters = game::weather::loadWeatherShelters(files)) {
+    look.weatherState.shelters = std::move(*shelters);
+  } else {
+    core::logDebug("field: no weather shelters: {}", shelters.error().message);
+  }
 }
 
 // Where a game starts: the desc's map, or the original's map a new game starts on, or field/warps'.
@@ -153,8 +165,7 @@ core::Result<void> loadCharacters(FieldCore& core, FieldCast& cast, FieldActors&
                                   const game::field::FieldRules& rules) {
   actors.actorPosesState.chibiStyle = loadChibiStyleData(*core.files);
   game::field::Field& field = *core.field;
-  auto player =
-      actors.speciesModels.loadActor(PlayerCharacter, field.actors().host().entity(), rules.player);
+  auto player = actors.speciesModels.loadPlayer(field.actors().host().entity(), rules.player);
   if (!player) {
     return std::unexpected{player.error()};
   }

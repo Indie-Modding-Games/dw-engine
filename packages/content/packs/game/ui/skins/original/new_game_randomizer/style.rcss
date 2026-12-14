@@ -30,3 +30,8 @@
 .about {
 	min-height: 90dp;
 }
+
+/* Wider, so the run code and a preset's description keep to one or two lines: the box is as high in every preset and
+   ends above the logo (O-33, O-37). */
+#panel { width: 900dp; margin-left: -450dp; }
+.about { min-height: 60dp; }

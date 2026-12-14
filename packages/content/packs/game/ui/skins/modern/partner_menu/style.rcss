@@ -562,6 +562,8 @@ button:focus .original-look, button.original-look:focus {
    "-100%" for the saddest). */
 #panel:not(.skin-original) .pool .value { width: 124dp; white-space: nowrap; }
 #panel:not(.skin-original) #status-condition .bar-row .value { width: 58dp; white-space: nowrap; }
+/* The parameter column's six values share one width, so its six bars end together. */
+#panel:not(.skin-original) #status-parameters .bar-row .value { width: 112dp; white-space: nowrap; }
 
 /* The bag: two columns of slots, the item's icon at their left, its count at their right. */
 #panel:not(.skin-original) #bag-grid { margin: 0 -4dp; }
@@ -660,8 +662,20 @@ button:focus .original-look, button.original-look:focus {
 	color: #ffffff;
 }
 
+/* Cancel under Change Techniques starts where its text does (the entry's 3dp bar and 9dp padding). */
+#panel:not(.skin-original) #tech-cancel { padding-left: 12dp; }
+
 #panel:not(.skin-original) .tech-heading { font-size: 14dp; font-weight: bold; color: #9aa8ba; }
 #panel:not(.skin-original) .tech-row { font-size: 18dp; }
+/* POWER and MP right-aligned in their column with room for the boost arrow, so a boosted technique's arrow sits
+   right after its own number (82↑ 23↓) and not before the next column. */
+#panel:not(.skin-original) .tech-row .tech-power, #panel:not(.skin-original) .tech-row .tech-mp,
+#panel:not(.skin-original) .tech-columns .tech-power, #panel:not(.skin-original) .tech-columns .tech-mp {
+	box-sizing: border-box;
+	padding-right: 16dp;
+	text-align: right;
+}
+#panel:not(.skin-original) .tech-row .tech-range, #panel:not(.skin-original) .tech-columns .tech-range { padding-left: 16dp; }
 
 /* The boxes over the bag (an item's options, the sort orders, the drop's question): a raised card with the entries of
    the menu. */
@@ -744,6 +758,13 @@ button:focus .original-look, button.original-look:focus {
 #scrim:not(.status-extras) #panel:not(.skin-original) #status-battles,
 #scrim:not(.status-extras) #panel:not(.skin-original) #status-awake { display: none; }
 #scrim.status-extras #panel:not(.skin-original) #page-status { height: 448dp; }
+/* Every tab is as tall as the status page, so the tabs and Back stay put when the page changes. */
+#scrim:not(.battle-bag) #panel:not(.skin-original) #page-tech,
+#scrim:not(.battle-bag) #panel:not(.skin-original) #page-items,
+#scrim:not(.battle-bag) #panel:not(.skin-original) #page-care { min-height: 420dp; }
+#scrim.status-extras:not(.battle-bag) #panel:not(.skin-original) #page-tech,
+#scrim.status-extras:not(.battle-bag) #panel:not(.skin-original) #page-items,
+#scrim.status-extras:not(.battle-bag) #panel:not(.skin-original) #page-care { min-height: 448dp; }
 #scrim.status-extras #panel:not(.skin-original) #status-parameters,
 #scrim.status-extras #panel:not(.skin-original) #status-condition { height: 248dp; }
 
@@ -844,3 +865,49 @@ button:focus .original-look, button.original-look:focus {
 #status-carer-key {
 	margin-right: 6dp;
 }
+
+/* The traits page (ruleset traits): a card per trait in force, like the status page's cards; its name, the form it
+   comes from in amber and its description. */
+.trait-row.hidden, #traits-empty.hidden, .tab.hidden { display: none; }
+#panel:not(.skin-original) #page-traits { height: 420dp; }
+#panel:not(.skin-original) #traits-heading {
+	margin: 0 0 10dp 2dp;
+	font-size: 14dp;
+	font-weight: bold;
+	color: #9aa8ba;
+}
+#panel:not(.skin-original) #traits-empty {
+	margin: 12dp 0 0 2dp;
+	font-size: 18dp;
+	color: #9aa8ba;
+}
+#panel:not(.skin-original) .trait-row {
+	display: block;
+	margin-bottom: 8dp;
+	padding: 10dp 14dp;
+	border-radius: 10dp;
+	background-color: #1a2330;
+}
+#panel:not(.skin-original) .trait-row.hidden { display: none; }
+#panel:not(.skin-original) .trait-name { font-size: 18dp; font-weight: bold; color: #e9eef5; }
+#panel:not(.skin-original) .trait-from { float: right; font-size: 14dp; line-height: 24dp; color: #f2a93b; }
+#panel:not(.skin-original) .trait-desc { margin: 4dp 0 0 0; font-size: 14dp; color: #9aa8ba; }
+
+/* The weather the partner likes and dislikes (the weather_effects option): its two icons with a rising and a
+   falling mark, left of the lives. */
+#status-weather {
+	position: absolute; left: 520dp; top: 8dp; width: 104dp; height: 24dp; border-radius: 12dp;
+	text-align: center; background-color: #ffffff12;
+}
+#status-weather.hidden { display: none; }
+#status-weather-label, #status-weather .sw-name { display: none; }
+#status-weather .sw-row { display: inline-block; height: 24dp; margin: 0 4dp; }
+#status-weather .sw-icon { display: inline-block; vertical-align: middle; width: 24dp; height: 24dp; }
+#status-weather .sw-mark { display: inline-block; vertical-align: middle; width: 12dp; height: 14dp; }
+#status-weather .sw-mark.up { decorator: image(/ui/battle/arrow_up.png contain center center); image-color: #5fd38d; }
+#status-weather .sw-mark.down { decorator: image(/ui/battle/arrow_down.png contain center center); image-color: #ef6b6b; }
+
+/* The partner's stage on the status page: a badge over a corner of the portrait in its stage colour (.stage-badge,
+   theme.rcss). Here a rounded chip at the portrait's bottom left; the other skins place and size their own. */
+#status-stage { position: absolute; display: block; left: 8dp; top: 144dp; padding: 2dp 10dp; border: 1dp #ffffff; border-radius: 8dp; font-size: 14dp; font-weight: bold; line-height: 20dp; white-space: nowrap; pointer-events: none; }
+#status-stage.hidden { display: none; }

@@ -96,6 +96,10 @@ extracts from the executable, for the items with `handler: evolution`. The optio
 does not name `item_effects`. The `original` ruleset names it, so content extracted before `dwx` wrote it has to be
 extracted again.
 
+`items.full_evolution` (engine addition, `false` in `original`) makes an item evolution gain stats and the life bonus
+like any other; `items.tamer_level` (also `false`) lets it roll the player level too. With both off an item evolution
+gives neither, as in the original.
+
 | Oddity (`quirks:`) | With `true` (original) |
 |---|---|
 | `rookie_stat_tie_picks_last` | In a rookie stat tie the last one counts (intended design, kept) |
@@ -259,6 +263,29 @@ rolls and the same ones with the same seed, the adapter with the option off and 
 `a pack's evolution item, a row with no original number, works as an Ultimate's does`
 (`packages/game/evolution/tests/specials_tests.cpp`), the icon composition and the description's species in
 `table_composition_tests.cpp` and `bag_view_tests.cpp`.
+
+## Earned evolutions
+
+An engine improvement a pack adds as data; without it nothing changes, so the base game has none. The optional
+`earned_evolutions` ruleset section (schema `ruleset_earned_evolutions`) lists rules such as "on losing a life, 25 % chance
+to become form Y":
+
+```yaml
+# rules/<id>/earned_evolutions.yaml
+evolutions:
+  - { on: lost_life, from: [form_a, form_b], chance_percent: 25, to: form_y }
+  - { on: lost_life, chance_percent: 5, to: form_z }   # any form
+  - { on: lost_life, chance_percent: 50, to: form_w, min_stats: { offense: 300, brain: 200 } }
+```
+
+`on` is the trigger: `lost_life`, the partner loses a life and lives on (`EventKind::LostLife`, not the last life).
+`from` limits the rule to those forms (any when missing); a rule never turns a partner into the form it already is.
+`min_stats` (optional; `hp`, `mp`, `offense`, `defense`, `speed`, `brain`) is the stat check: the rule only rolls when
+each named stat of the partner (its raised stats, `PartnerStats::base`) is at least that much.
+`EvolutionAdapter` reads the section with `EarnedEvolutions::read` and, on the event, rolls each matching rule in order
+(`Random::chance`) until one hits; the partner then evolves into `to` as a script's evolution does
+(`EvolutionActions::evolveByScript`: the scene, the raised mark and the record). An unknown form is logged and skipped.
+Tests: `EarnedEvolutionsTests.cpp`.
 
 ## All species as a partner
 

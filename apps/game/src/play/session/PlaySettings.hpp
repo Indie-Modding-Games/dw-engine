@@ -38,6 +38,9 @@ inline constexpr std::string_view RareItemsSetting = "rare_items";
 // default. The naming box takes names of up to LongNameLength letters with it
 // (flow/options/NamingBox.hpp).
 inline constexpr std::string_view LongNamesSetting = "long_names";
+// Optional partner name: a UI setting and the pause menu's command with the same name, off by
+// default. The naming box then takes no name for the partner, which keeps its species' name.
+inline constexpr std::string_view OptionalPartnerNameSetting = "optional_partner_name";
 // Continuous music: a UI setting and the pause menu's command with the same name (true or false),
 // on by default. The session's music lets a map's song go on when it is the one playing
 // (session::SessionMusic::setContinuousMusic).
@@ -53,6 +56,10 @@ inline constexpr std::string_view QuickBattleStartSetting = "quick_battle_start"
 // Skip the evolution (an engine improvement, off unless turned on; EvolutionScene::skip): confirm
 // or cancel ends the evolution's scene at once.
 inline constexpr std::string_view SkipEvolutionSetting = "skip_evolution";
+inline constexpr std::string_view FastTalliesSetting = "fast_tallies";
+inline constexpr std::string_view FrameTallPartnerSetting = "frame_tall_partner";
+inline constexpr std::string_view AutoPauseSetting = "auto_pause";
+inline constexpr std::string_view ReduceFlashesSetting = "reduce_flashes";
 // Hold to cancel the evolution (an engine improvement, on unless turned off; EvolutionScene::
 // holdCancel): holding cancel stops an evolution the hours chose; never in co-op.
 inline constexpr std::string_view HoldToCancelEvolutionSetting = "hold_to_cancel_evolution";
@@ -77,6 +84,12 @@ inline constexpr std::string_view WhamonInWaterSetting = "whamon_in_water";
 // session::BattleAdapter::setBoostedMoves): the partner hits harder and pays less MP with its
 // species' boosted technique once it knows it.
 inline constexpr std::string_view BoostedTechniquesSetting = "boosted_techniques";
+// Weather effects (an engine improvement, on unless turned off; session::WorldWeather::setEffects):
+// the field's weather changes some rules (apps/docs/modules/game/weather.md, «Weather effects»).
+inline constexpr std::string_view WeatherEffectsSetting = "weather_effects";
+// Wild evolution (an engine addition, off by default; session::BattleFighters::setWildEvolution):
+// with a ruleset whose battle_extras has wild_evolution, a weaker wild enemy may evolve mid-fight.
+inline constexpr std::string_view WildEvolutionSetting = "wild_evolution";
 // The canyon shop's job (game::shop_job; session::ShopJobAdapter): improved, the default, plays the
 // line of customers and the haggle screen; original plays the original's price menus.
 inline constexpr std::string_view ShopJobModeSetting = "shop_job_mode";

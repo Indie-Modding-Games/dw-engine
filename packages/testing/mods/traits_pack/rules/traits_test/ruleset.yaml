@@ -1,0 +1,10 @@
+id: traits_test
+name: "Traits test"
+version: 0.1.0
+description: "The original's rules with two neutral traits and player level perks, for the tests."
+extends: original
+sections:
+  - traits
+  - species_extra
+  - tamer_perks
+  - new_game

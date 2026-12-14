@@ -27,6 +27,10 @@ struct CardEntry {
   // The palette of the card list's icon in texture/etcdat/sboy (CARD_SPRITE_CLUT; game_menu.c:
   // renderCardsView); content extracted before it has none.
   std::optional<std::int32_t> iconPalette;
+  // A pack's own name for the card (a text key or text), shown instead of the species' name.
+  std::string name;
+  // A pack's own icon for the card list (an image asset id), instead of the SBOY cell.
+  std::string icon;
 };
 
 // The cards and their prices by rarity (CARD_PRICES).

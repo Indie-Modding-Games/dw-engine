@@ -36,7 +36,8 @@ Condition triggerSetTest(std::uint16_t trigger) {
       .code = vocabulary::entryCode(ConditionTest::Trigger, 0, Combine::Replace),
       .test = ConditionTest::Trigger,
       .combine = Combine::Replace,
-      .arguments = {Argument{.name = "trigger", .kind = ArgumentKind::Trigger, .value = trigger}}};
+      .arguments = {Argument{.name = "trigger", .kind = ArgumentKind::Trigger, .value = trigger}},
+      .species = {}};
 }
 
 Condition moneyAtLeastTest(std::uint32_t amount) {
@@ -48,7 +49,8 @@ Condition moneyAtLeastTest(std::uint32_t amount) {
                                  .value = AtLeastComparison},
                         Argument{.name = "value",
                                  .kind = ArgumentKind::S32,
-                                 .value = static_cast<std::int32_t>(amount)}}};
+                                 .value = static_cast<std::int32_t>(amount)}},
+          .species = {}};
 }
 
 // The transport menu's picks a call that opens it makes: one per entry of the table, each behind

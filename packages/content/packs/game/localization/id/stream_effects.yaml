@@ -1,0 +1,10 @@
+# The stream effects' strip (ui/stream_notice) and the effects' names (stream/effects).
+vote: "Pilih"
+fired: "Efek:"
+cheer: "Semangat"
+grumpy: "Cemberut"
+second_wind: "Tenaga baru"
+worn_out: "Kelelahan"
+nature_calls: "Kebelet"
+nap_time: "Waktu tidur"
+fast_clock: "Jam cepat"

@@ -569,7 +569,7 @@ button:focus .original-look, button.original-look:focus {
 .tech-heading { position: absolute; left: 21dp; top: 3dp; color: #fff371; font-size: 36dp; }
 #final-heading { top: 219dp; width: 870dp; padding-top: 0; border-width: 0; }
 /* The original's font for the column names when they are text (the modern look this skin extends gives them its own). */
-.tech-columns { position: absolute; left: 0; top: 36dp; width: 894dp; height: 24dp; font-family: original-look; font-size: 18dp; }
+.tech-columns { position: absolute; left: 0; top: 36dp; width: 894dp; height: 24dp; font-family: "Pixel Small"; font-size: 26dp; }
 #final-columns { top: 237dp; }
 .tech-row { position: absolute; left: 0; width: 894dp; height: 45dp; font-size: 36dp; }
 #tech-row-0 { top: 66dp; }
@@ -2408,9 +2408,162 @@ body.layout-pages-compact #scrim.battle-bag #bag-description { position: relativ
 	margin-right: 6dp;
 }
 
-/* The carer's level in the thin strip under the panel. */
+/* The carer's level in the thin strip under the panel: the night-blue fill of the windows, the bar as the partner
+   menu's inset with the #32C8C8 fill, the points in the muted blue, as in the carer box of the field
+   (../care_hud/style.rcss). */
 #status-carer {
 	bottom: 2dp;
 	padding: 2dp 12dp;
+	border-radius: 0;
+	background-color: #0b1c2de8;
+	color: #d8f1ff;
 	font-size: 14dp;
 }
+
+#status-carer-score, #status-carer-hint { color: #a8c7d9; }
+
+#status-carer-bar {
+	border-radius: 0;
+	border: 2dp #020202;
+	border-right-color: #397ca4;
+	border-bottom-color: #397ca4;
+	background-color: #0a2035;
+}
+
+#status-carer-fill { height: 6dp; border-radius: 0; background-color: #32c8c8; }
+
+/* Technique editor in the pixel type: Pixel Small 26dp for names, values and headings, 22dp for the row labels and
+   the message. The grid's cells are framed boxes on a 44dp pitch with a 4dp gutter, like the naming grid and the bag
+   rows, so empty cells read as cells, not one dark column. The data card, the message and the equipped set share the
+   right track. */
+#scrim.compact-partner.tech-editing #page-tech #techs-heading { left: 18dp; top: 12dp; width: 460dp; height: 32dp; font-family: "Pixel Small"; font-size: 26dp; line-height: 30dp; }
+#scrim.compact-partner.tech-editing #tech-picker { left: 136dp; top: 78dp; width: 358dp; height: 314dp; padding: 0; }
+#scrim.compact-partner.tech-editing .tech-choice { width: 36dp; height: 36dp; border: 2dp #2b4d68; background-color: #0a2035; }
+#scrim.compact-partner.tech-editing .tech-choice:focus { border: 2dp #ffd51e; background-color: #1d4968; }
+#scrim.compact-partner.tech-editing .tech-cell { background-color: #0a2035; }
+#scrim.compact-partner.tech-editing .tech-choice.compatible .tech-cell { background-color: #4e606e; }
+#scrim.compact-partner.tech-editing .tech-choice.equipped .tech-cell { background-color: #c80028; }
+#scrim.compact-partner.tech-editing .tech-category {
+	left: -118dp; width: 110dp; height: 40dp; font-family: "Pixel Small"; font-size: 22dp; line-height: 40dp; color: #9cbad0;
+}
+#scrim.compact-partner.tech-editing #tech-choice-0, #scrim.compact-partner.tech-editing #tech-choice-8, #scrim.compact-partner.tech-editing #tech-choice-16, #scrim.compact-partner.tech-editing #tech-choice-24, #scrim.compact-partner.tech-editing #tech-choice-32, #scrim.compact-partner.tech-editing #tech-choice-40, #scrim.compact-partner.tech-editing #tech-choice-48 { left: 4dp; }
+#scrim.compact-partner.tech-editing #tech-choice-1, #scrim.compact-partner.tech-editing #tech-choice-9, #scrim.compact-partner.tech-editing #tech-choice-17, #scrim.compact-partner.tech-editing #tech-choice-25, #scrim.compact-partner.tech-editing #tech-choice-33, #scrim.compact-partner.tech-editing #tech-choice-41, #scrim.compact-partner.tech-editing #tech-choice-49 { left: 48dp; }
+#scrim.compact-partner.tech-editing #tech-choice-2, #scrim.compact-partner.tech-editing #tech-choice-10, #scrim.compact-partner.tech-editing #tech-choice-18, #scrim.compact-partner.tech-editing #tech-choice-26, #scrim.compact-partner.tech-editing #tech-choice-34, #scrim.compact-partner.tech-editing #tech-choice-42, #scrim.compact-partner.tech-editing #tech-choice-50 { left: 92dp; }
+#scrim.compact-partner.tech-editing #tech-choice-3, #scrim.compact-partner.tech-editing #tech-choice-11, #scrim.compact-partner.tech-editing #tech-choice-19, #scrim.compact-partner.tech-editing #tech-choice-27, #scrim.compact-partner.tech-editing #tech-choice-35, #scrim.compact-partner.tech-editing #tech-choice-43, #scrim.compact-partner.tech-editing #tech-choice-51 { left: 136dp; }
+#scrim.compact-partner.tech-editing #tech-choice-4, #scrim.compact-partner.tech-editing #tech-choice-12, #scrim.compact-partner.tech-editing #tech-choice-20, #scrim.compact-partner.tech-editing #tech-choice-28, #scrim.compact-partner.tech-editing #tech-choice-36, #scrim.compact-partner.tech-editing #tech-choice-44, #scrim.compact-partner.tech-editing #tech-choice-52 { left: 180dp; }
+#scrim.compact-partner.tech-editing #tech-choice-5, #scrim.compact-partner.tech-editing #tech-choice-13, #scrim.compact-partner.tech-editing #tech-choice-21, #scrim.compact-partner.tech-editing #tech-choice-29, #scrim.compact-partner.tech-editing #tech-choice-37, #scrim.compact-partner.tech-editing #tech-choice-45, #scrim.compact-partner.tech-editing #tech-choice-53 { left: 224dp; }
+#scrim.compact-partner.tech-editing #tech-choice-6, #scrim.compact-partner.tech-editing #tech-choice-14, #scrim.compact-partner.tech-editing #tech-choice-22, #scrim.compact-partner.tech-editing #tech-choice-30, #scrim.compact-partner.tech-editing #tech-choice-38, #scrim.compact-partner.tech-editing #tech-choice-46, #scrim.compact-partner.tech-editing #tech-choice-54 { left: 268dp; }
+#scrim.compact-partner.tech-editing #tech-choice-7, #scrim.compact-partner.tech-editing #tech-choice-15, #scrim.compact-partner.tech-editing #tech-choice-23, #scrim.compact-partner.tech-editing #tech-choice-31, #scrim.compact-partner.tech-editing #tech-choice-39, #scrim.compact-partner.tech-editing #tech-choice-47, #scrim.compact-partner.tech-editing #tech-choice-55 { left: 312dp; }
+#scrim.compact-partner.tech-editing #tech-choice-0, #scrim.compact-partner.tech-editing #tech-choice-1, #scrim.compact-partner.tech-editing #tech-choice-2, #scrim.compact-partner.tech-editing #tech-choice-3, #scrim.compact-partner.tech-editing #tech-choice-4, #scrim.compact-partner.tech-editing #tech-choice-5, #scrim.compact-partner.tech-editing #tech-choice-6, #scrim.compact-partner.tech-editing #tech-choice-7, #scrim.compact-partner.tech-editing .tech-category.category-0 { top: 4dp; }
+#scrim.compact-partner.tech-editing #tech-choice-8, #scrim.compact-partner.tech-editing #tech-choice-9, #scrim.compact-partner.tech-editing #tech-choice-10, #scrim.compact-partner.tech-editing #tech-choice-11, #scrim.compact-partner.tech-editing #tech-choice-12, #scrim.compact-partner.tech-editing #tech-choice-13, #scrim.compact-partner.tech-editing #tech-choice-14, #scrim.compact-partner.tech-editing #tech-choice-15, #scrim.compact-partner.tech-editing .tech-category.category-1 { top: 48dp; }
+#scrim.compact-partner.tech-editing #tech-choice-16, #scrim.compact-partner.tech-editing #tech-choice-17, #scrim.compact-partner.tech-editing #tech-choice-18, #scrim.compact-partner.tech-editing #tech-choice-19, #scrim.compact-partner.tech-editing #tech-choice-20, #scrim.compact-partner.tech-editing #tech-choice-21, #scrim.compact-partner.tech-editing #tech-choice-22, #scrim.compact-partner.tech-editing #tech-choice-23, #scrim.compact-partner.tech-editing .tech-category.category-2 { top: 92dp; }
+#scrim.compact-partner.tech-editing #tech-choice-24, #scrim.compact-partner.tech-editing #tech-choice-25, #scrim.compact-partner.tech-editing #tech-choice-26, #scrim.compact-partner.tech-editing #tech-choice-27, #scrim.compact-partner.tech-editing #tech-choice-28, #scrim.compact-partner.tech-editing #tech-choice-29, #scrim.compact-partner.tech-editing #tech-choice-30, #scrim.compact-partner.tech-editing #tech-choice-31, #scrim.compact-partner.tech-editing .tech-category.category-3 { top: 136dp; }
+#scrim.compact-partner.tech-editing #tech-choice-32, #scrim.compact-partner.tech-editing #tech-choice-33, #scrim.compact-partner.tech-editing #tech-choice-34, #scrim.compact-partner.tech-editing #tech-choice-35, #scrim.compact-partner.tech-editing #tech-choice-36, #scrim.compact-partner.tech-editing #tech-choice-37, #scrim.compact-partner.tech-editing #tech-choice-38, #scrim.compact-partner.tech-editing #tech-choice-39, #scrim.compact-partner.tech-editing .tech-category.category-4 { top: 180dp; }
+#scrim.compact-partner.tech-editing #tech-choice-40, #scrim.compact-partner.tech-editing #tech-choice-41, #scrim.compact-partner.tech-editing #tech-choice-42, #scrim.compact-partner.tech-editing #tech-choice-43, #scrim.compact-partner.tech-editing #tech-choice-44, #scrim.compact-partner.tech-editing #tech-choice-45, #scrim.compact-partner.tech-editing #tech-choice-46, #scrim.compact-partner.tech-editing #tech-choice-47, #scrim.compact-partner.tech-editing .tech-category.category-5 { top: 224dp; }
+#scrim.compact-partner.tech-editing #tech-choice-48, #scrim.compact-partner.tech-editing #tech-choice-49, #scrim.compact-partner.tech-editing #tech-choice-50, #scrim.compact-partner.tech-editing #tech-choice-51, #scrim.compact-partner.tech-editing #tech-choice-52, #scrim.compact-partner.tech-editing #tech-choice-53, #scrim.compact-partner.tech-editing #tech-choice-54, #scrim.compact-partner.tech-editing #tech-choice-55, #scrim.compact-partner.tech-editing .tech-category.category-6 { top: 268dp; }
+#scrim.compact-partner.tech-editing .tech-column.column-0 { left: 18dp; }
+#scrim.compact-partner.tech-editing .tech-column.column-1 { left: 62dp; }
+#scrim.compact-partner.tech-editing .tech-column.column-2 { left: 106dp; }
+#scrim.compact-partner.tech-editing .tech-column.column-3 { left: 150dp; }
+#scrim.compact-partner.tech-editing .tech-column.column-4 { left: 194dp; }
+#scrim.compact-partner.tech-editing .tech-column.column-5 { left: 238dp; }
+#scrim.compact-partner.tech-editing .tech-column.column-6 { left: 282dp; }
+#scrim.compact-partner.tech-editing .tech-column.column-7 { left: 326dp; }
+#scrim.compact-partner.tech-editing #tech-info-heading { left: 514dp; top: 12dp; width: 368dp; height: 32dp; font-family: "Pixel Small"; font-size: 26dp; line-height: 32dp; }
+#scrim.compact-partner.tech-editing #tech-info-stats { left: 514dp; top: 50dp; width: 368dp; height: 200dp; }
+#scrim.compact-partner.tech-editing #tech-info-stats #tech-info-name { left: 10dp; top: 8dp; width: 346dp; height: 38dp; font-family: "Pixel Small"; font-size: 26dp; line-height: 34dp; }
+#scrim.compact-partner.tech-editing .info-label { left: 12dp; width: 150dp; height: 32dp; font-family: "Pixel Small"; font-size: 22dp; line-height: 32dp; color: #9cbad0; }
+#scrim.compact-partner.tech-editing .info-value { left: 150dp; width: 204dp; height: 32dp; font-family: "Pixel Small"; font-size: 26dp; line-height: 32dp; }
+#scrim.compact-partner.tech-editing .info-power { top: 54dp; }
+#scrim.compact-partner.tech-editing .info-mp { top: 88dp; }
+#scrim.compact-partner.tech-editing .info-range { top: 122dp; }
+#scrim.compact-partner.tech-editing .info-effect { top: 156dp; }
+#scrim.compact-partner.tech-editing #tech-message { left: 514dp; top: 256dp; width: 368dp; height: 60dp; padding: 4dp 8dp; font-family: "Pixel Small"; font-size: 22dp; line-height: 26dp; }
+#scrim.compact-partner.tech-editing #techset-heading { left: 514dp; top: 322dp; width: 368dp; height: 30dp; font-family: "Pixel Small"; font-size: 26dp; font-weight: normal; line-height: 30dp; }
+#scrim.compact-partner.tech-editing .tech-row { left: 514dp; width: 368dp; height: 34dp; border-bottom: 1dp #193c56; font-family: "Pixel Small"; font-size: 26dp; line-height: 32dp; }
+#scrim.compact-partner.tech-editing #tech-row-0 { top: 356dp; }
+#scrim.compact-partner.tech-editing #tech-row-1 { top: 390dp; }
+#scrim.compact-partner.tech-editing #tech-row-2 { top: 424dp; }
+#scrim.compact-partner.tech-editing .tech-row .tech-name { left: 8dp; width: 262dp; font-size: 26dp; line-height: 32dp; }
+#scrim.compact-partner.tech-editing .tech-row .tech-power { left: 276dp; width: 84dp; font-size: 26dp; line-height: 32dp; }
+
+/* The bag's rows are framed cells like the grid above, and its description, result and money use the pixel type. */
+body.layout-pages-compact #scrim .slot { border: 2dp #2b4d68; background-color: #0a2035; }
+body.layout-pages-compact #scrim .slot:hover { background-color: #153653; }
+body.layout-pages-compact #scrim .slot:focus, body.layout-pages-compact #scrim .slot.picked { border-color: #ffd51e; background-color: #153653; }
+body.layout-pages-compact #scrim .slot.moving { border-color: #72c7ff; background-color: #12304a; }
+body.layout-pages-compact #scrim #bag-description { font-family: "Pixel Small"; font-size: 26dp; line-height: 28dp; }
+body.layout-pages-compact #scrim #bag-foot { font-family: "Pixel Small"; font-size: 22dp; }
+body.layout-pages-compact #scrim #bag-money { font-family: "Pixel Small"; font-size: 26dp; line-height: 28dp; }
+
+/* The traits page (ruleset traits) in the compact panel: its tab beside Partner whenever the ruleset has traits, the
+   panel's navy plate, gold heading and a field inset per trait, all in Pixel Small 26 like the partner screen. */
+body.layout-pages-compact #scrim #tab-traits { display: inline-block; }
+body.layout-pages-compact #scrim.traits-page #tab-status { display: inline-block; }
+body.layout-pages-compact #scrim #tab-traits.hidden { display: none; }
+body.layout-pages-compact #scrim.traits-page .tab-label { position: relative; left: 0; top: 0; }
+body.layout-pages-compact #scrim #page-traits {
+	position: absolute; left: 0; top: 48dp; width: 900dp; height: 570dp; box-sizing: border-box;
+	padding: 48dp 18dp 0 18dp; border: 2dp #345875; background-color: #0b1c2df5; decorator: none;
+}
+body.layout-pages-compact #scrim #traits-heading {
+	position: absolute; left: 18dp; top: 8dp; height: 30dp; font-family: "Pixel Small"; font-size: 26dp;
+	line-height: 30dp; color: #ffe64a; white-space: nowrap;
+}
+body.layout-pages-compact #scrim #traits-empty { margin: 4dp 0 0 0; font-family: "Pixel Small"; font-size: 26dp; color: #8edcff; }
+body.layout-pages-compact #scrim .trait-row {
+	display: block; margin: 0 0 10dp 0; padding: 4dp 10dp 6dp 10dp; border: 2dp #345875;
+	border-right-color: #72c7ff; border-bottom-color: #72c7ff; background-color: #0a2035; decorator: none;
+}
+body.layout-pages-compact #scrim .trait-row.hidden { display: none; }
+body.layout-pages-compact #scrim .trait-name { font-family: "Pixel Small"; font-size: 26dp; line-height: 30dp; color: #eaf6ff; }
+body.layout-pages-compact #scrim .trait-from { float: right; font-family: "Pixel Small"; font-size: 22dp; line-height: 30dp; color: #ffe64a; }
+body.layout-pages-compact #scrim .trait-desc { margin: 0; font-family: "Pixel Small"; font-size: 22dp; line-height: 28dp; color: #8edcff; }
+
+/* The liked and disliked weather: right of the tabs; on the compact page under the hearts, a heading and a row each
+   with the weather's name. */
+#status-weather .sw-mark.up { decorator: image(/ui/battle/arrow_up.png contain center center); image-color: #6ee0a0; }
+#status-weather .sw-mark.down { decorator: image(/ui/battle/arrow_down.png contain center center); image-color: #f0707a; }
+#status-weather { left: auto; right: 6dp; top: -51dp; width: 156dp; height: 42dp; border-radius: 0; background-color: #071522e6; }
+#status-weather .sw-row { height: 42dp; margin: 0 6dp; }
+#status-weather .sw-icon { width: 36dp; height: 36dp; }
+#status-weather .sw-mark { width: 18dp; height: 21dp; }
+#scrim.compact-partner #status-weather { right: auto; left: 226dp; top: 300dp; width: 172dp; height: 112dp; text-align: left; background-color: transparent; }
+#scrim.compact-partner #status-weather-label { display: block; height: 30dp; font-family: "Pixel Small"; font-size: 26dp; line-height: 30dp; color: #ffe64a; }
+#scrim.compact-partner #status-weather .sw-row { display: block; height: 36dp; margin-left: 0; white-space: nowrap; overflow: hidden; }
+#scrim.compact-partner #status-weather .sw-icon { width: 30dp; height: 30dp; }
+#scrim.compact-partner #status-weather .sw-name { display: inline-block; vertical-align: middle; margin-left: 3dp; font-family: "Pixel Small"; font-size: 17dp; color: #cfe6ff; }
+
+/* The partner's stage: a plate in Pixel Small at the portrait frame's top left, edged in the stage's colour
+   (theme.rcss). */
+#status-stage { left: 195dp; top: 222dp; padding: 0 9dp; border-width: 2dp; border-radius: 0; font-family: "Pixel Small"; font-size: 26dp; font-weight: normal; line-height: 30dp; }
+#scrim.compact-partner #status-stage { left: 24dp; top: 228dp; }
+
+/* The timers' values ("72 h left", "29/72 h") don't fit a 100dp box beside their labels (D-130): each label sits
+   on its own line with the value in a full-width box under it, and Battles and Mistakes move up into the free
+   space under Brain so the block still ends where it did. */
+#scrim.compact-partner #status-battles, #scrim.compact-partner.status-text #status-battles { top: 290dp; }
+#scrim.compact-partner #status-mistakes, #scrim.compact-partner.status-text #status-mistakes { top: 326dp; }
+#scrim.compact-partner #status-timers, #scrim.compact-partner.status-text #status-timers { top: 362dp; height: 124dp; }
+#scrim.compact-partner #status-timers .timer-line { height: 62dp; }
+#scrim.compact-partner #status-timers #status-evolution { top: 64dp; }
+#scrim.compact-partner #status-timers .timer-label { top: 0; width: 250dp; }
+#scrim.compact-partner #status-timers .timer-value { left: 0; top: 28dp; width: 250dp; padding: 0 8dp; box-sizing: border-box; text-align: right; }
+
+/* The key bar under the box gets its own dark strip, so Accept and Back read on any floor (D-131, D-94). */
+#scrim #prompts, #scrim.compact-partner #prompts { height: auto; padding: 4dp 10dp; background-color: #0b1c2de8; border: 2dp #345875; color: #d8f1ff; }
+#scrim.compact-partner #prompts { height: 34dp; line-height: 30dp; padding: 0 10dp; box-sizing: border-box; }
+
+/* "In good shape" hides once a condition shows (the display above beat .hidden, so the text sat under the need
+   icon), and the icons grow to 24dp in 30dp steps (D-134). */
+#scrim.compact-partner #no-condition.hidden { display: none; }
+#scrim.compact-partner #conditions .condition { width: 24dp; height: 24dp; }
+
+/* An empty filter shows just its note, in the small pixel letter, with no empty list strip above it (D-150). */
+#scrim.bag-filter-empty #bag-grid { display: none; }
+#scrim.battle-bag #bag-description, body.layout-pages-compact #scrim.battle-bag #bag-description {
+	font-family: "Pixel Small"; font-size: 26dp; line-height: 28dp; color: #d8f1ff;
+}
+
+/* A 12dp channel between the HP/MP bars and the Condition column (D-132). */
+#scrim.compact-partner #status-parameters .bar-row.pool .bar { width: 238dp; }

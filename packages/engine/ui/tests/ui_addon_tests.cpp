@@ -2,6 +2,9 @@
 
 #include <doctest/doctest.h>
 
+#include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <string>
 
 namespace dwe::ui {
@@ -27,6 +30,17 @@ TEST_CASE("a UI addon's manifest names its screens' documents inside its folder"
   CHECK(addon->uiApi.contains({.major = 0, .minor = 30, .patch = 2}));
   CHECK_FALSE(addon->uiApi.contains({.major = 0, .minor = 7, .patch = 9}));
   CHECK_FALSE(addon->uiApi.contains({.major = 1, .minor = 0, .patch = 0}));
+}
+
+TEST_CASE("the game's own UI maps every screen it has") {
+  std::ifstream stream{std::filesystem::path{DWE_UI_SOURCE_DIR} /
+                       "../../../content/packs/game/ui/addon.yaml"};
+  REQUIRE(stream);
+  const std::string yaml{std::istreambuf_iterator<char>{stream}, {}};
+  const auto addon = parseUiAddon(yaml, "ui");
+  REQUIRE_MESSAGE(addon.has_value(), addon.error().message);
+  CHECK(addon->screens.size() > 64);
+  CHECK(addon->screens.at("collections").str() == "ui/collections/document");
 }
 
 TEST_CASE("a plugin's manifest lists the documents it adds") {

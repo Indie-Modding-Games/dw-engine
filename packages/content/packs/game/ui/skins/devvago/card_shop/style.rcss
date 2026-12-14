@@ -16,11 +16,11 @@ body #confirm, body #amount {
 
 /* The column labels: the original's pictures of the English words while the language is English (the engine's
    use-menu-art class), the list_labels texts in the original's ink in any other. */
-.label { font-family: original-look; color: #d0d0d0; font-size: 15dp; line-height: 21dp; white-space: nowrap; }
+.label { font-family: "Pixel Small"; color: #d0d0d0; font-size: 26dp; line-height: 27dp; white-space: nowrap; }
 .use-menu-art .label-menu { decorator: image(keeper-menu-label scale-none left top); color: transparent; }
 .use-menu-art .label-price { decorator: image(keeper-price-label scale-none left top); color: transparent; }
 .use-menu-art .label-count { decorator: image(keeper-count-label scale-none left top); color: transparent; }
-#frame.mode-packs .label-menu, #frame.mode-packs .label-count { decorator: none; font-family: original-look; color: #d0d0d0; }
+#frame.mode-packs .label-menu, #frame.mode-packs .label-count { decorator: none; font-family: "Pixel Body"; color: #d0d0d0; }
 
 .rarity-0 { decorator: image(card-rarity-0 scale-none left top); }
 .rarity-1 { decorator: image(card-rarity-1 scale-none left top); }
@@ -28,8 +28,8 @@ body #confirm, body #amount {
 .rarity-3 { decorator: image(card-rarity-3 scale-none left top); }
 .rarity-4 { decorator: image(card-rarity-4 scale-none left top); }
 
-.row, #talk, #confirm, #amount { font-family: original-look; color: #d0d0d0; }
-.row, #talk { font-family: original-look-dialogue; }
+.row, #talk, #confirm, #amount { font-family: "Pixel Body"; color: #d0d0d0; }
+.row, #talk { font-family: "Pixel Body"; }
 body .row.stuck { color: #e03028; }
 body .row.new { color: #f8f800; }
 body #speaker { color: #f8f800; }
@@ -37,7 +37,7 @@ body #speaker { color: #f8f800; }
 /* The rows keep the original's size: the modern look this skin extends gives its own lists 22dp
    (../../modern/original_lists/style.rcss). */
 .row {
-	font-size: 33dp;
+	font-size: 30dp;
 }
 
 /* Terminal palette for the card list, confirmation, and pack quantity panels. */
@@ -78,3 +78,6 @@ body #amount-inset {
 	border-color: #071421 #4a9fc5 #4a9fc5 #071421;
 	background-color: #0b1c2d;
 }
+
+/* The wide lists keep 12dp from the Bits box instead of touching it (D-175). */
+body #frame.mode-sell #window, body #frame.mode-packs #window { left: 279dp; width: 654dp; }

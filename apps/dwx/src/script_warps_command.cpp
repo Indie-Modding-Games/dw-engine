@@ -25,6 +25,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 #include "PackStoryModules.hpp"
 #include "dwx.hpp"
@@ -52,12 +53,26 @@ std::optional<std::uint32_t> field(const core::YamlNode& node, std::string_view 
   return number > most ? std::nullopt : number;
 }
 
+// The number of a destination's map: a number, or the id of a pack's map ("my_mod:cave").
+core::Result<std::optional<std::uint32_t>>
+mapField(const core::YamlNode& node, const assets::MapTable& table, std::string_view file) {
+  const core::YamlNode* value = node.find("map");
+  if (value == nullptr || !value->isScalar() || !value->text().contains(':')) {
+    return field(node, "map", std::numeric_limits<std::uint16_t>::max());
+  }
+  const assets::MapEntry* entry = table.find(value->text());
+  if (entry == nullptr) {
+    return core::fail(core::formatMessage(messages::ScriptWarpsUnknownMap, file, value->text()));
+  }
+  return std::optional{static_cast<std::uint32_t>(entry->index)};
+}
+
 // The transport menu's destinations of rules/<rules>/bird_transport (packages/session:
 // BirdTransportRules reads the same list): the map, the entry it arrives at, the trigger that lists
 // it and its cost. A ruleset without the file has none, and a note says so.
 core::Result<std::vector<script::TransportDestination>>
 readTransport(const assets::VirtualFileSystem& files, std::string_view rules,
-              std::vector<std::string>& notes) {
+              const assets::MapTable& table, std::vector<std::string>& notes) {
   const std::string id = std::format("rules/{}/{}", rules, TransportSection);
   auto asset = assets::AssetId::parse(id);
   if (!asset) {
@@ -82,7 +97,11 @@ readTransport(const assets::VirtualFileSystem& files, std::string_view rules,
   }
   std::vector<script::TransportDestination> transport;
   for (const core::YamlNode& place : destinations->items()) {
-    const auto map = field(place, "map", std::numeric_limits<std::uint16_t>::max());
+    auto read = mapField(place, table, id);
+    if (!read) {
+      return std::unexpected{read.error()};
+    }
+    const std::optional<std::uint32_t> map = *read;
     const auto entry = field(place, "entry", std::numeric_limits<std::uint8_t>::max());
     const auto trigger = field(place, "trigger", std::numeric_limits<std::uint16_t>::max());
     const auto cost = field(place, "cost", std::numeric_limits<std::uint32_t>::max());
@@ -96,6 +115,20 @@ readTransport(const assets::VirtualFileSystem& files, std::string_view rules,
                          .cost = *cost});
   }
   return transport;
+}
+
+// The maps' ids by number, empty where the table numbers none.
+std::vector<std::string> mapIds(const assets::MapTable& table) {
+  std::vector<std::string> ids;
+  for (const assets::MapEntry& entry : table.maps) {
+    if (entry.index < 0) {
+      continue;
+    }
+    const auto at = static_cast<std::size_t>(entry.index);
+    ids.resize(std::max(ids.size(), at + 1));
+    ids[at] = entry.id;
+  }
+  return ids;
 }
 
 // Writes a derived document, making its folder (a mod's field/) when there is none; false, having
@@ -149,16 +182,16 @@ core::Result<assets::MountedPacks> mountFolders(std::span<const std::filesystem:
 core::Result<DerivedScriptWarps> deriveScriptWarps(const assets::VirtualFileSystem& files,
                                                    std::string_view rules) {
   DerivedScriptWarps derived;
-  auto modules = readStoryModules(files, derived.notes);
-  if (!modules) {
-    return std::unexpected{modules.error()};
-  }
-  derived.modules = modules->size();
   auto table = assets::loadMapTable(files);
   if (!table) {
     return std::unexpected{table.error()};
   }
-  auto transport = readTransport(files, rules, derived.notes);
+  auto modules = readStoryModules(files, derived.notes, mapIds(*table));
+  if (!modules) {
+    return std::unexpected{modules.error()};
+  }
+  derived.modules = modules->size();
+  auto transport = readTransport(files, rules, *table, derived.notes);
   if (!transport) {
     return std::unexpected{transport.error()};
   }

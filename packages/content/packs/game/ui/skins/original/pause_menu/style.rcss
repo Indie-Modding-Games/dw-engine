@@ -125,7 +125,7 @@
 /* The game's own actions (Save, back to title, quit) lead the page: one line at the box's top, at its right. */
 #options-quick { display: flex; flex-direction: row; justify-content: flex-end; margin-bottom: 3dp; }
 #options-quick button { display: inline-block; margin: 0 0 0 24dp; padding: 0 6dp; font-size: 22dp; }
-#option-list { max-height: 352dp; overflow-y: auto; }
+#option-list { max-height: 324dp; overflow-y: auto; }
 #option-list scrollbarvertical { width: 6dp; margin-left: 6dp; }
 #option-list scrollbarvertical slidertrack { background-color: #2d3840; }
 #option-list scrollbarvertical sliderbar { min-height: 24dp; background-color: #90d9fa; }
@@ -274,7 +274,8 @@
 .use-menu-art .menu-fish-label { decorator: image(menu-label-fish scale-none center center); }
 
 /* Unavailable commands remain selectable as in the original; their handlers reject them. */
-#panel.on-main #sleep.unavailable, #panel.on-main #fish.unavailable {
+#panel.on-main #sleep.unavailable, #panel.on-main #fish.unavailable,
+#panel.on-main #praise.unavailable, #panel.on-main #scold.unavailable {
 	focus: auto;
 	tab-index: auto;
 }
@@ -315,7 +316,8 @@
 /* Keep the selection frame bright even when the command is unavailable. */
 #panel.on-main .field-menu-focus { position: absolute; left: 0; top: 0; width: 87dp; height: 78dp; }
 #panel.on-main .field-entry:focus .field-menu-focus { display: block; }
-#panel.on-main #sleep.unavailable, #panel.on-main #fish.unavailable { opacity: 1; }
+#panel.on-main #sleep.unavailable, #panel.on-main #fish.unavailable,
+#panel.on-main #praise.unavailable, #panel.on-main #scold.unavailable { opacity: 1; }
 #panel.on-main .unavailable .field-menu-icon, #panel.on-main .unavailable .menu-label { opacity: 0.45; }
 
 /* The selection frame uses the same three small sprites as the original (game_menu.c: renderTriangleCursor, FI_INFO
@@ -345,8 +347,29 @@
 #field-day-digits { left: 312dp; }
 .date-digit { display: inline-block; width: 21dp; height: 36dp; margin-right: 6dp; color: transparent; }
 .date-digit.hidden { display: none; }
-/* The original's date has no room for the season (an engine improvement): only the modern skin shows it. */
-#field-season { display: none; }
+/* The season (the Seasons option, an engine improvement): the date has no room for it, so it sits on a small plate
+   of the box's look hung above the box. */
+#panel.on-main #field-season {
+	display: block;
+	position: absolute;
+	top: -54dp;
+	left: 105dp;
+	width: auto;
+	min-width: 168dp;
+	padding: 0 3dp;
+	white-space: nowrap;
+	letter-spacing: -2dp;
+	height: 42dp;
+	border: 3dp transparent;
+	background-color: #2d384080;
+	decorator: original-box(3dp) border-box, image(box-tl scale-none left top) border-box, image(box-tr scale-none right top) border-box,
+		image(box-bl scale-none left bottom) border-box, image(box-br scale-none right bottom) border-box;
+	font-size: 30dp;
+	line-height: 42dp;
+	text-align: center;
+	color: #fff371;
+}
+#field-season, #panel.on-main #field-season.hidden { display: none; }
 #panel.on-main #title-date.date-units { padding: 15dp 0 0 15dp; white-space: nowrap; }
 #title-date.date-units #field-year-label, #title-date.date-units #field-day-label, #title-date.date-units #field-year-unit, #title-date.date-units #field-day-unit, #title-date.date-units #field-year-digits, #title-date.date-units #field-day-digits { position: relative; left: 0; top: 0; display: inline-block; vertical-align: top; }
 #title-date.date-units #field-year-label, #title-date.date-units #field-day-label, #title-date.date-units #field-year-unit, #title-date.date-units #field-day-unit { top: 3dp; }
@@ -458,16 +481,17 @@
 #panel.on-player.player-tools-open #player-chart { display: none; }
 #panel.on-player .player-tab.unavailable { focus: none; tab-index: none; }
 .chart-stage { position: absolute; top: 21dp; height: 480dp; box-sizing: border-box; border: 3dp #bebebe; }
-.chart-stage.stage-0 { left: 30dp; width: 105dp; border-color: #c8a0aa; border-right-color: #8c3c5a; border-bottom-color: #8c3c5a; background-color: #a55a73; }
-.chart-stage.stage-1 { left: 141dp; width: 105dp; border-color: #a578a0; border-right-color: #4b1446; border-bottom-color: #4b1446; background-color: #6e2d5a; }
-.chart-stage.stage-2 { left: 252dp; width: 105dp; height: 531dp; border-color: #5082c8; border-right-color: #0a375f; border-bottom-color: #0a375f; background-color: #0f5082; }
-.chart-stage.stage-3 { left: 363dp; width: 321dp; border-color: #5aaf6e; border-right-color: #005a28; border-bottom-color: #005a28; background-color: #008741; }
-.chart-stage.stage-4 { left: 690dp; width: 171dp; border-color: #d29669; border-right-color: #78411e; border-bottom-color: #78411e; background-color: #af642d; }
-/* The Mega box (canonical_stages, or the Mega step's Megas): a sixth box right of the Ultimate one, as tall, and the
-   panel as wide as the original's screen. The Champion and Ultimate columns stand 66dp apart instead of 72 and their
-   boxes' sides 21dp, so the six fit inside the panel's frame, 30dp from it on both sides. */
+.chart-stage.stage-0 { left: 30dp; width: 105dp; }
+.chart-stage.stage-1 { left: 141dp; width: 105dp; }
+.chart-stage.stage-2 { left: 252dp; width: 105dp; height: 531dp; }
+.chart-stage.stage-3 { left: 363dp; width: 321dp; }
+.chart-stage.stage-4 { left: 690dp; width: 171dp; }
+/* The Mega box (always drawn, empty without Megas; its colours, as the other boxes', come from the theme's stage
+   colour table): a sixth box right of the Ultimate one, as tall, and the panel as wide as the original's screen.
+   The Champion and Ultimate columns stand 66dp apart instead of 72 and their boxes' sides 21dp, so the six fit
+   inside the panel's frame, 30dp from it on both sides. */
 #panel.on-player.player-chart.chart-wide { width: 960dp; margin-left: -480dp; }
-.chart-stage.stage-5 { display: none; left: 837dp; width: 93dp; border-color: #e6a0a0; border-right-color: #6e1e28; border-bottom-color: #6e1e28; background-color: #a0323c; }
+.chart-stage.stage-5 { display: none; left: 837dp; width: 93dp; }
 #player-chart.chart-mega .chart-stage.stage-3 { width: 297dp; }
 #player-chart.chart-mega .chart-stage.stage-4 { left: 666dp; width: 165dp; }
 #player-chart.chart-mega .chart-stage.stage-5 { display: block; }
@@ -532,6 +556,10 @@
 #chart-req-next { top: 360dp; }
 #chart-detail-cursor { position: absolute; width: 72dp; height: 60dp; pointer-events: none; }
 .chart-detail-cell.chart-dim { opacity: 0.4; }
+.chart-detail-line.req-glow { background-color: #2c9a40; }
+.chart-detail-line.req-glow.req-primary { background-color: #84f084; }
+.chart-detail-line.req-dim { background-color: #3a3a3a; }
+.chart-detail-line.req-dim.req-primary { background-color: #5a5a5a; }
 
 #panel.on-player #player-medals-view { display: none; position: relative; height: 564dp; }
 #panel.on-player.player-medals #player-profile, #panel.on-player.player-medals #player-chart { display: none; }
@@ -644,3 +672,119 @@
 #city-name { left: 30dp; top: 462dp; width: 600dp; color: #d6d6d6; }
 #city-points { left: 708dp; top: 462dp; width: 156dp; text-align: right; color: #3cff3c; }
 #city-prompts { right: 30dp; top: 513dp; }
+
+/* The partner's HP and MP (vitals.lua) in a box of the original's under the menu's: the partner menu's HP and MP
+   icons, current/max in the menu's grey and a bar of the status page's. */
+#panel.on-main #vitals-box {
+	position: absolute;
+	left: 0;
+	top: 330dp;
+	width: 390dp;
+	height: 96dp;
+	margin: 0;
+	padding: 0;
+	border-radius: 0;
+	border: 3dp transparent;
+	background-color: #2d384080;
+	decorator: original-box(3dp) border-box, image(box-tl scale-none left top) border-box, image(box-tr scale-none right top) border-box,
+		image(box-bl scale-none left bottom) border-box, image(box-br scale-none right bottom) border-box;
+}
+#panel.on-main.has-fishing #vitals-box { top: 447dp; }
+#vitals-box .menu-vital { display: block; position: absolute; left: 18dp; width: 348dp; height: 39dp; }
+#menu-vital-0 { top: 6dp; }
+#menu-vital-1 { top: 45dp; }
+#vitals-box .menu-vital-label { position: absolute; left: 0; top: 3dp; width: 33dp; height: 33dp; font-size: 0; color: transparent; }
+#menu-vital-0-label { decorator: image(stat-hp scale-none left center); }
+#menu-vital-1-label { decorator: image(stat-mp scale-none left center); }
+#vitals-box .menu-vital-value { position: absolute; right: 0; top: 0; width: 240dp; font-size: 22dp; line-height: 24dp; color: #d6d6d6; }
+#vitals-box .menu-vital-bar {
+	position: absolute;
+	left: 45dp;
+	right: 0;
+	top: 27dp;
+	width: auto;
+	height: 9dp;
+	margin: 0;
+	border: 3dp #020202;
+	border-right-color: #6987a0;
+	border-bottom-color: #6987a0;
+	background-color: #354b5c;
+}
+#vitals-box .menu-vital-fill { height: 6dp; background-color: #32c8c8; }
+
+/* The Perks tab (player level perks): the player's level as the City tab's prosperity, the rule, then the ten levels in
+   rows of the page's inset boxes, the original's yellow on the levels reached and grey on the rest, the current one
+   framed in the cursor's yellow. */
+#panel.on-player #player-perks-view { position: relative; height: 564dp; }
+#panel.on-player.player-perks #player-profile, #panel.on-player.player-perks #player-chart,
+#panel.on-player.player-perks #player-medals-view, #panel.on-player.player-perks #player-cards-view { display: none; }
+#panel.on-player.player-tools-open #player-perks-view, #panel.on-player #player-perks { display: none; }
+#panel.on-player.has-perks .player-tab, #panel.on-player.has-perks .player-tab:focus, #panel.on-player.has-perks .player-tab:disabled { flex: 0 0 auto; width: 142dp; padding: 0; }
+#panel #player-perks-view #perks-level-label { position: absolute; left: 24dp; top: 21dp; height: 36dp; font-size: 36dp; line-height: 36dp; white-space: nowrap; color: #fff371; }
+#panel #player-perks-view #perks-level-box { left: 306dp; top: 12dp; width: 108dp; border: 3dp #020202; border-right-color: #6987a0; border-bottom-color: #6987a0; background-color: #354b5c; }
+#panel #player-perks-view #perks-level { position: absolute; left: 0; top: 0; width: 93dp; height: 36dp; font-size: 36dp; line-height: 36dp; text-align: right; font-weight: normal; color: #d6d6d6; }
+#perks-rule { top: 69dp; }
+#panel #player-perks-view #perks-list { position: absolute; left: 12dp; top: 87dp; width: 870dp; border: 0dp; }
+#panel #player-perks-view .perk-row { position: relative; height: 45dp; margin-bottom: 2dp; box-sizing: border-box; border: 3dp #020202; border-right-color: #6987a0; border-bottom-color: #6987a0; background-color: #354b5c; font-size: 30dp; line-height: 39dp; color: #8c8c8c; }
+#panel #player-perks-view .perk-row.reached { background-color: #354b5c; color: #d6d6d6; }
+#panel #player-perks-view .perk-row.current { border-color: #ffdc3c; }
+#panel #player-perks-view .perk-level { position: absolute; left: 12dp; top: 0; width: 120dp; font-weight: normal; white-space: nowrap; }
+#panel #player-perks-view .perk-row.reached .perk-level { color: #fff371; }
+#panel #player-perks-view .perk-text { position: absolute; left: 138dp; top: 0; width: 714dp; white-space: nowrap; }
+
+/* The HP/MP box measures the panel's 390dp with its border inside, so its right edge lines up with the icons' box
+   (O-98). */
+#panel.on-main #vitals-box { box-sizing: border-box; }
+
+/* The vitals as the battle's partner bars (the pause_menu layout vitals: bars): HP and MP in the battle's frames over
+   the menu's top right, at the original's (196, 16) and (196, 28), each with its heart or orb on the frame's left end,
+   its two-tone fill in the 50-pixel slot and the current value in the battle's digits (../battle/style.rcss); the
+   maximum stays on the partner's status page. The menu sits in the middle of the window, so the bars go by it: the
+   panel's left edge is the screen's 94 and its top 40. */
+.layout-vitals-bars #panel.on-main #vitals-box,
+.layout-vitals-bars #panel.on-main.has-fishing #vitals-box {
+	left: 303dp;
+	top: -75dp;
+	width: 312dp;
+	height: 60dp;
+	border: 0;
+	background-color: transparent;
+	decorator: none;
+}
+.layout-vitals-bars #vitals-box .menu-vital { left: 0; width: 312dp; height: 24dp; decorator: image(battle-bar-frame); }
+.layout-vitals-bars #menu-vital-0 { top: 0; }
+.layout-vitals-bars #menu-vital-1 { top: 36dp; }
+.layout-vitals-bars #vitals-box .menu-vital-label { left: 12dp; top: -6dp; }
+.layout-vitals-bars #menu-vital-0-label { decorator: image(battle-hp); }
+.layout-vitals-bars #menu-vital-1-label { decorator: image(battle-mp); }
+.layout-vitals-bars #vitals-box .menu-vital-value { display: none; }
+.layout-vitals-bars #vitals-box .menu-vital-bar {
+	left: 54dp;
+	right: auto;
+	top: 9dp;
+	width: 150dp;
+	height: 6dp;
+	border: 0;
+	background-color: transparent;
+}
+.layout-vitals-bars #vitals-box .menu-vital-fill { height: 3dp; border-top: 3dp #f8d8c8; background-color: #d04848; }
+.layout-vitals-bars #menu-vital-1 .menu-vital-fill { border-top-color: #c8e0f0; background-color: #0068b8; }
+.layout-vitals-bars #vitals-box .menu-vital-digits {
+	display: block;
+	position: absolute;
+	left: 219dp;
+	top: 0;
+	width: 84dp;
+	height: 24dp;
+}
+
+/* Nine whole option rows of 36dp, no half row at the bottom (O-108; ten would push the foot off a short window),
+   and the key bar wraps Back onto a second line with 15dp between the prompts instead of squeezing them (O-109). */
+#prompts { white-space: normal; }
+#prompts .prompt { display: inline-block; margin-right: 15dp; white-space: nowrap; }
+
+/* The chart's keys framed in the look's cyan square with 6dp before their action (O-105). */
+#chart-prompts .prompt-key { padding: 0 6dp; border: 3dp #90d9fa; margin-right: 6dp; letter-spacing: 0; }
+
+/* With no resident under the cursor the name strip shows the prosperity in grey, not an empty box (O-106). */
+#city-footer.idle #city-name { visibility: visible; color: #b2b2b2; }

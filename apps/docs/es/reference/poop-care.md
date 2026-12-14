@@ -110,6 +110,14 @@ son plantillas genéricas en los 9 idiomas (`poop_care.praise.<nivel>.<n>`, con 
 Los logros del compañero son de su vida: al renacer pasan a la lista de legado con la especie. Un aviso sale con cada
 logro; la pantalla de la lista se abre desde el estado de la página del compañero con la tecla de pestaña siguiente.
 
+La pantalla de la lista sigue a la de colecciones: el nivel, su puntuación y su barra y la puntuación del siguiente
+nivel en una franja arriba, con cuántos logros están conseguidos junto al título; los logros del jugador, los del
+compañero y los del legado como tres pestañas (Q / E las cambian); las filas de la sección a la izquierda, una
+conseguida con la cinta de medalla y una bloqueada atenuada bajo su sombra, y un logro que cuenta algo (montones,
+veces, días) con su cuenta y, mientras está bloqueado, una barra corta; a la derecha, la ficha de la fila bajo el
+cursor con la cinta más grande, la descripción, la cuenta sobre una barra entera y el estado, y en uno del legado la
+especie y la vida que lo consiguió. Las flechas mueven, Esc la cierra.
+
 ## Partida y cooperativo
 
 - La partida guarda una sección `poop_care` (puntuación, bolsita, cacas recogidas, el kit, el último nivel cobrado, la

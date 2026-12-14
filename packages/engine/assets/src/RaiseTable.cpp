@@ -30,6 +30,7 @@ constexpr std::string_view FavoredRegionKey = "favored_region";
 constexpr std::string_view TrainingTypeKey = "training_type";
 constexpr std::string_view DefaultWeightKey = "default_weight";
 constexpr std::string_view ViewKey = "view";
+constexpr std::string_view FreeKey = "free";
 constexpr std::string_view XKey = "x";
 constexpr std::string_view YKey = "y";
 constexpr std::string_view ZKey = "z";
@@ -62,7 +63,7 @@ RaiseRow readRow(YamlReader& reader, const YamlNode& node) {
                           EnergyUsageKey, PoopTimerKey, Unknown0eKey, PoopSizeKey, FavoriteFoodKey,
                           SleepCycleKey, FavoredRegionKey, TrainingTypeKey, DefaultWeightKey,
                           ViewKey},
-                         {EntryIndexKey})) {
+                         {EntryIndexKey, FreeKey})) {
     return {};
   }
   const auto integer = integerFields(reader, node);
@@ -80,7 +81,8 @@ RaiseRow readRow(YamlReader& reader, const YamlNode& node) {
           .favoredRegion = integer(FavoredRegionKey),
           .trainingType = integer(TrainingTypeKey),
           .defaultWeight = integer(DefaultWeightKey),
-          .view = readView(reader, reader.field(node, ViewKey))};
+          .view = readView(reader, reader.field(node, ViewKey)),
+          .free = node.find(FreeKey) != nullptr && reader.boolean(*node.find(FreeKey))};
 }
 
 } // namespace

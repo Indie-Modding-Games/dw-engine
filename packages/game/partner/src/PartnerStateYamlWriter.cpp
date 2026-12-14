@@ -8,6 +8,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 #include "section_reading.hpp"
 #include "state/PartnerStateKeys.hpp"
@@ -151,6 +152,18 @@ YamlNode trainingNode(const TrainingState& training) {
   return node;
 }
 
+YamlNode lineageNode(const std::vector<std::vector<std::string>>& lineage) {
+  YamlNode lives = YamlNode::sequence();
+  for (const std::vector<std::string>& forms : lineage) {
+    YamlNode life = YamlNode::sequence();
+    for (const std::string& form : forms) {
+      life.append(text(form));
+    }
+    lives.append(std::move(life));
+  }
+  return lives;
+}
+
 } // namespace
 
 YamlNode toYaml(const PartnerState& state) {
@@ -188,6 +201,9 @@ YamlNode toYaml(const PartnerState& state) {
       line.append(text(form));
     }
     root.set(std::string{LineKey}, std::move(line));
+  }
+  if (!state.lineage.empty()) {
+    root.set(std::string{LineageKey}, lineageNode(state.lineage));
   }
   return root;
 }

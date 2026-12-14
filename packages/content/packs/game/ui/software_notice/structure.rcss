@@ -1,5 +1,5 @@
 /* The notice that the game draws without a graphics card: a box at the top of the screen, over every other document,
-   that takes no input. Its look is its own, whatever the skin, so it reads on any of them. */
+   that takes no input. This is the layout and a plain look; each skin gives it its own. */
 body {
 	width: 100%;
 	height: 100%;

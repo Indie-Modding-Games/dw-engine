@@ -36,6 +36,68 @@ option_list.game = {
     help_prompt = "world_map",
     original = false,
   },
+  -- Care menu: a key lists the partner's needs now, most urgent first, each row tending to it; a
+  -- badge shows while one is urgent (on by default; off leaves the key without a use).
+  {
+    name = "care_menu",
+    label = "pause_menu.care_menu",
+    default = true,
+    tab = "game",
+    help = "pause_menu.help.care_menu",
+    help_prompt = "care",
+    original = false,
+  },
+  -- Care bubbles: the partner's bubble also shows low HP, low MP and a scold that would count (on
+  -- by default; off keeps the original's needs only).
+  {
+    name = "care_bubbles",
+    label = "pause_menu.care_bubbles",
+    default = true,
+    tab = "game",
+    help = "pause_menu.help.care_bubbles",
+    original = false,
+  },
+  -- Sprint: holding a key while running moves the player 40% faster (on by default; off leaves
+  -- the original's run).
+  {
+    name = "sprint",
+    label = "pause_menu.sprint",
+    default = true,
+    tab = "game",
+    help = "pause_menu.help.sprint",
+    help_prompt = "sprint",
+    original = false,
+  },
+  -- Battle bag filter: in a battle the bag lists only what the battle can use (on by default;
+  -- off lists the whole bag, as the original).
+  {
+    name = "battle_bag_filter",
+    label = "pause_menu.battle_bag_filter",
+    default = true,
+    tab = "game",
+    help = "pause_menu.help.battle_bag_filter",
+    original = false,
+  },
+  -- HP and MP in the menu: the field menu shows the partner's HP and MP under its box (on by
+  -- default; off, the original's menu alone).
+  {
+    name = "menu_vitals",
+    label = "pause_menu.menu_vitals",
+    default = true,
+    tab = "game",
+    help = "pause_menu.help.menu_vitals",
+    original = false,
+  },
+  -- Farm bubble: Meat over the meat farmer while a harvest waits (on by default; off, the
+  -- original's farm, where only talking to him tells).
+  {
+    name = "farm_bubble",
+    label = "pause_menu.farm_bubble",
+    default = true,
+    tab = "game",
+    help = "pause_menu.help.farm_bubble",
+    original = false,
+  },
   -- Items on the minimap: a green diamond for each item lying on the map's ground, where it lies
   -- (on by default; off leaves the minimap without them). It lives in this tab, by the island map,
   -- because the interface tab already fills the page at 1280x720.
@@ -64,6 +126,16 @@ option_list.game = {
     default = true,
     tab = "game",
     help = "pause_menu.help.long_names",
+    original = false,
+  },
+  -- Optional partner name: OK with no name keeps the partner's species name, which follows it as
+  -- it evolves (off by default: the original asks for a name).
+  {
+    name = "optional_partner_name",
+    label = "pause_menu.optional_partner_name",
+    default = false,
+    tab = "game",
+    help = "pause_menu.help.optional_partner_name",
     original = false,
   },
   -- Evolution requirements: the chart's tree tells what each target asks (on by default; off
@@ -118,6 +190,40 @@ option_list.game = {
     tab = "game",
     help = "pause_menu.help.battle_speed",
     original = "normal",
+  },
+  -- Game speed: the whole game runs two or four of the original's ticks a frame, as a
+  -- fast-forward (x1, the original's, by default); never in co-op.
+  {
+    name = "game_speed",
+    label = "pause_menu.game_speed",
+    values = { "x1", "x2", "x4" },
+    texts = "pause_menu.game_speed",
+    default = "x1",
+    tab = "game",
+    help = "pause_menu.help.game_speed",
+    original = "x1",
+  },
+  -- Auto pause: the pause box opens when the window loses its focus (off by default: the game
+  -- goes on behind other windows).
+  {
+    name = "auto_pause",
+    label = "pause_menu.auto_pause",
+    default = false,
+    tab = "game",
+    help = "pause_menu.help.auto_pause",
+    original = false,
+  },
+  -- Battle bits: a won battle's bits, after the ruleset's won_bits, times x1, x2, x3 or x5 (x3 by
+  -- default; x1 is the original's amount).
+  {
+    name = "battle_bits",
+    label = "pause_menu.battle_bits",
+    values = { "x1", "x2", "x3", "x5" },
+    texts = "pause_menu.battle_bits",
+    default = "x3",
+    tab = "game",
+    help = "pause_menu.help.battle_bits",
+    original = "x1",
   },
   -- Enemy life bars: a bar over every enemy still standing for the whole fight, cups too (off by
   -- default: the original's, a wild enemy's a while after it is hit and none in a cup).
@@ -206,6 +312,47 @@ option_list.game = {
     default = false,
     tab = "game",
     help = "pause_menu.help.skip_evolution",
+    original = false,
+  },
+  -- Fast tallies: the training and battle result boxes wait less and count faster, and show
+  -- which key skips the count (off by default: the original's one point a frame).
+  {
+    name = "fast_tallies",
+    label = "pause_menu.fast_tallies",
+    default = false,
+    tab = "game",
+    help = "pause_menu.help.fast_tallies",
+    original = false,
+  },
+  -- Frame tall partners: the field's camera shifts a little toward a partner taller than 450
+  -- units so both fit, and settles there (off by default: the original follows the player only).
+  {
+    name = "frame_tall_partner",
+    label = "pause_menu.frame_tall_partner",
+    default = false,
+    tab = "game",
+    help = "pause_menu.help.frame_tall_partner",
+    original = false,
+  },
+  -- Walk as Rookie: a partner past Rookie walks the field as the Rookie it was in this life and
+  -- shows its real form in fights and scenes (off by default).
+  {
+    name = "walk_as_rookie",
+    label = "pause_menu.walk_as_rookie",
+    default = false,
+    tab = "game",
+    help = "pause_menu.help.walk_as_rookie",
+    original = false,
+  },
+  -- Stream effects: a stream's viewers vote on or pay for small effects through the streamer's
+  -- own bot, which writes into a file; the game shows the vote and writes an overlay page (off by
+  -- default).
+  {
+    name = "stream_effects",
+    label = "pause_menu.stream_effects",
+    default = false,
+    tab = "game",
+    help = "pause_menu.help.stream_effects",
     original = false,
   },
   -- Hold to stop an evolution: holding cancel for a second while an evolution the hours chose
@@ -324,37 +471,24 @@ option_list.game = {
     help = "pause_menu.help.boosted_techniques",
     original = false,
   },
-  -- Co-op difficulty: how a co-op battle scales its enemies by the partners that fight and the
-  -- players who help (apps/docs/architecture/coop-difficulty.md). Standard by default; off keeps
-  -- the original's numbers. Only the host's counts: its game runs the battles.
+  -- Weather effects: the field's weather changes battles, care, fishing, crops and spawns (on by
+  -- default; off, the weather is only a look, as the original has none).
   {
-    name = "coop_difficulty",
-    label = "pause_menu.coop_difficulty",
-    values = { "off", "standard", "hard" },
-    texts = "pause_menu.coop_difficulty",
-    default = "standard",
-    tab = "game",
-    help = "pause_menu.help.coop_difficulty",
-    original = "off",
-  },
-  {
-    name = "coop_open_to_join",
-    label = "pause_menu.coop_open_to_join",
+    name = "weather_effects",
+    label = "pause_menu.weather_effects",
     default = true,
     tab = "game",
-    help = "pause_menu.help.coop_open_to_join",
-    original = true,
+    help = "pause_menu.help.weather_effects",
+    original = false,
   },
-  -- Where the players of a co-op room this player hosts may go: together (where the host goes) or
-  -- free (each their own map; apps/docs/architecture/coop-free-roam.md). Only the host's counts.
+  -- Wild evolution: with a pack whose rules allow it, a weaker wild enemy may evolve once in the
+  -- middle of a fight (off by default; the original has none).
   {
-    name = "coop_roam",
-    label = "pause_menu.coop_roam",
-    values = { "together", "free" },
-    texts = "pause_menu.coop_roam",
-    default = "free",
+    name = "wild_evolution",
+    label = "pause_menu.wild_evolution",
+    default = false,
     tab = "game",
-    help = "pause_menu.help.coop_roam",
-    original = "together",
+    help = "pause_menu.help.wild_evolution",
+    original = false,
   },
 }

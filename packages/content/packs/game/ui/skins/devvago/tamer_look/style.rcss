@@ -1,0 +1,13 @@
+/* The tamer's look page in this look: the skin picker's framed rows (../skin_picker/style.rcss), on the left so the
+   tamer stays in sight. */
+
+#scrim #panel {
+	left: 48dp;
+	top: 96dp;
+	width: 560dp;
+	margin-left: 0;
+}
+
+#scrim #panel button.look-slot.hidden {
+	display: none;
+}

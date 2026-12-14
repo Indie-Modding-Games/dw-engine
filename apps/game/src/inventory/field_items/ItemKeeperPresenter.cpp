@@ -1,5 +1,6 @@
 #include "ItemKeeperPresenter.hpp"
 
+#include <BagView.hpp>
 #include <NameKeys.hpp>
 
 #include <array>
@@ -88,6 +89,12 @@ screens::ScreenSettings itemKeeperSettings(const session::ItemKeeper& keeper,
                      .value = static_cast<double>(row ? row->count : 0)});
       out.push_back(
           {.name = screens::listEntryName(list, entry, "movable"), .value = row && row->movable});
+      const std::optional<screens::ItemIconView> icon =
+          row ? screens::itemIconOf(keeper.items().at(row->item)) : std::nullopt;
+      out.push_back({.name = screens::listEntryName(list, entry, "icon"),
+                     .value = icon ? icon->image : std::string{}});
+      out.push_back({.name = screens::listEntryName(list, entry, "icon_rect"),
+                     .value = icon ? icon->rect : std::string{}});
     }
   };
   std::vector<std::optional<KeeperRow>> kept;

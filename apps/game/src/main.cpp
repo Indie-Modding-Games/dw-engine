@@ -44,7 +44,7 @@ int main(int argc, char** argv) {
     return dumpSigns(*options);
   }
   if (options->checkContent) {
-    return checkContentFolder(options->content);
+    return checkContentFolder(options->content, options->mods);
   }
   dwe::rhi::gpuInstallCrashReporter();
   if (options->uiDemo) {

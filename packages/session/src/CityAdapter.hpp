@@ -6,6 +6,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <string>
 #include <string_view>
 #include <unordered_map>
 #include <vector>
@@ -13,12 +14,23 @@
 namespace dwe::session {
 
 class StoryAdapter;
+class StoryPackState;
+
+// One resident of a roster prosperity (`mode: roster`, a dwe addition): a species by id and the
+// points it adds once it joined the city.
+struct RosterResident {
+  std::string species;
+  std::int32_t points = 0;
+};
 
 // The ruleset section of the city.
 inline constexpr std::string_view CitySection = "city";
 
 struct CityRules {
   game::story::ProsperityRules prosperity;
+  // With a roster the points are the recruited residents' (apps/docs/modding/story.md#city-roster);
+  // without one, the original's range of species numbers.
+  std::optional<std::vector<RosterResident>> roster;
   // The File City screens a finished game continues on, first match wins.
   std::vector<game::story::CityMapChoice> clearedMap;
 };
@@ -52,13 +64,23 @@ public:
   // The prosperity the scripts read now (the points variable); nothing without the rules.
   [[nodiscard]] std::optional<std::int32_t> prosperity() const;
 
+  // Where the species that join the city by id are kept (story.recruited).
+  void attachPackState(StoryPackState* packState) { packState_ = packState; }
+  // Whether a species joined the city: by its recruit trigger for a species in the rules' range,
+  // otherwise by id.
+  [[nodiscard]] bool recruited(std::string_view species) const;
+  core::Result<void> setRecruited(std::string_view species, bool recruited);
+
 private:
   StoryAdapter* story_;
+  StoryPackState* packState_ = nullptr;
   std::optional<CityRules> rules_;
   // Each species' level by its number, from the story's digimon table.
   std::unordered_map<std::int32_t, std::int32_t> levels_;
 
   [[nodiscard]] std::int32_t levelOf(std::int32_t species) const;
+  [[nodiscard]] std::vector<game::story::CityResident> rosterResidents() const;
+  void recalculateRoster();
 };
 
 } // namespace dwe::session

@@ -604,3 +604,68 @@
 .ally.throw-target .fighter-name {
 	color: #ffe64a;
 }
+
+/* The damage arrows after the digits (an addition; the option damage_arrows): the concept's solid triangles
+   (nb-arrow-u, nb-arrow-d), in its green for an advantage and its red for a disadvantage. This sheet goes over the
+   original skin's. */
+.da {
+	width: 28dp;
+	height: 24dp;
+	margin-left: 3dp;
+	transform: none;
+}
+
+.da.way-up {
+	decorator: image(nb-arrow-u contain center center);
+	image-color: #9cff8a;
+	transform: none;
+}
+
+.da.way-down {
+	decorator: image(nb-arrow-d contain center center);
+	image-color: #ff6a50;
+	transform: none;
+}
+
+.hb-tag, .fighter-tag { background-color: #efc63c; color: #050c1a; }
+.hb.targeted .hb-tag { background-color: #7cb6e2; }
+#folder-lock.locked { background-color: #efc63c; }
+#fight.folder #command-name,
+#fight.folder #command-name.problem,
+#fight.folder #command-name.reach { left: 368dp; top: 556dp; }
+
+#fight.folder #command-name.problem,
+#fight.folder #command-name.reach { border-left-color: #efc63c; background-color: #050c1ae8; }
+#command-row.grouped .command.kind-technique { color: #efc63c; }
+#command-row.grouped .command.kind-stance.current { border-color: #7cb6e2; background-color: #16284a; }
+#command-row.grouped .command.kind-technique:focus,
+#command-row.grouped .command.kind-stance:focus { border-color: #efc63c; background-color: #efc63c; color: #050c1a; }
+
+/* The field's weather (battle/weather.lua): the original skin's corner badge in this look's navy box with the blue
+   rim. */
+#battle-weather {
+	padding: 3dp 9dp;
+	border: 2dp #7cb6e2;
+	background-color: #0a101ceb;
+}
+
+.bw-names {
+	font-family: "Pixel Small";
+	font-size: 16dp;
+	color: #b6e4f7;
+}
+
+.bw-mark.up {
+	decorator: image(/ui/battle/arrow_up.png contain center center);
+	image-color: #7cf0a0;
+}
+
+.bw-mark.down {
+	decorator: image(/ui/battle/arrow_down.png contain center center);
+	image-color: #ff7a7a;
+}
+
+/* The finisher's uncharged letters read as an empty gauge, slate with the ink drop, not a faint ghost (P-146); the
+   partner's bar numbers keep an ink rim on every side so fog cannot wash them out (P-147). */
+#finisher-word-dim { color: #5f6f82; font-effect: shadow(2dp 2dp #050c1a); }
+.partner .bar-value { font-effect: outline(2dp #050c1a); }

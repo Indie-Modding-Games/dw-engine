@@ -102,6 +102,32 @@ jump after an `END_SECTION` that the compiler left, and `MAPHEAD`'s jump tables 
 On the US disc all code bytes decode, with 0 `unknown`, and the text of each instruction goes back to its
 same bytes.
 
+## Extended dialect
+
+`disassembleScript(script, ScriptDialect::Extended)` reads scripts built for a 16-bit extension of the interpreter, as
+some community builds of the game ship. Without it (`Original`, the default) nothing changes. With it:
+
+- The ops `80`–`9F` it knows decode: `load_digimon_wide`, `set_digimon_wide`, `unload_digimon_wide`, `warp_to_wide`
+  (a pad, then a 16-bit species, NPC or screen), `set_wreg`, `store_digimon_type_wide`, `copy_wreg`, `add_to_wreg`,
+  `reduce_wreg` (wide registers by a byte) and `spawn_item_daily` (pad, item, x, z, pickup, screen; all 16-bit).
+- `IF` kind `0x27` compares a wide register (`register`, `compare`, a 16-bit `value`); the Lua reads it with
+  `story.wreg(n)`.
+- `IF` kind `0x26` counts an item by a 16-bit number (`item`, `compare`, `flags`, a 16-bit `value`). With `flags` bit 0
+  clear it is the bag's count, `story.items(n)`; with it set the item keeper's count is added,
+  `story.items_with_keeper(n)`.
+- A text is packed ASCII: a letter, digit, space or one of `.,:;?!'"+-=` is one byte, its ASCII code; the cells of
+  the original's font stay as they are.
+- A script may end in zeros, or at its last byte, instead of `END_SCRIPT`: the sweep stops at the first `00` past every
+  section and target when only zeros follow, or at the end of the bytes past them.
+
+The Lua names of these ops are in the [story API](../modding/story.md#extended-dialect).
+
+Such a disc may number its own items past the original's. Given the items' ids by number (`LuaModuleName::items`;
+an empty id leaves that number a number), the Lua writes every item operand (`give_item`, `remove_item`,
+`spawn_item`, `spawn_chest`, `spawn_item_daily`) and every item count (`IF` kinds `0x24` and `0x26`) that the list names
+as the id, `story.give_item("my_mod:claw", 1)` or `story.items("my_mod:claw") >= 1`. `readLuaModule` takes the same
+list and reads the id back to its number; an id it has no number for reads as -1, which the walks never use.
+
 ## Listing
 
 `dwx extract` writes one YAML per script: `script/maphead.yaml` and `script/dg/<id>.yaml` (`script/dg/007.yaml`).

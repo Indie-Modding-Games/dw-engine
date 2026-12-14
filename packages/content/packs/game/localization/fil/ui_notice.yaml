@@ -1,0 +1,6 @@
+addon_failed: "Hindi magamit ang isang community interface: tuloy ang laro nang wala ito."
+reason.missing: "Hindi naka-install ang interface na {name}."
+reason.unreadable: "Hindi mabasa ang interface na {name}."
+reason.broken: "May error ang interface na {name}."
+reason.plugin: "May error ang plugin na {name} kaya hindi ito isinama."
+reason.failing: "Paulit-ulit na pumalya ang interface na {name}; ibinalik ang default."

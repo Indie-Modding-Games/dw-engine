@@ -9,6 +9,7 @@
 #include <SessionSystem.hpp>
 
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <utility>
 
@@ -23,6 +24,7 @@ struct VersusFighter;
 namespace dwe::session {
 
 class InventoryAdapter;
+class WorldWeather;
 
 struct BattleAdapterDesc {
   // The mounted packs, for data/digimon and data/moves; they must outlive the adapter.
@@ -63,6 +65,12 @@ public:
   // Starts a battle with the partner (or the request's visitor), at the clock's minute, seeded from
   // the session's random numbers.
   core::Result<game::battle::Battle> start(GameSession& session, BattleRequest request);
+  // Changes each request start takes before it builds the battle (a resident challenge's stats).
+  void setRequestAdjuster(std::function<void(const GameSession&, BattleRequest&)> adjust) {
+    start_.adjust = std::move(adjust);
+  }
+  // The weather a field battle takes (the weather_effects option); none: no weather in battles.
+  void attachWeather(const WorldWeather* weather) { start_.weather = weather; }
   // Starts one battle of a versus series between the host's partner (1P, the battle's partner)
   // and the guest's (2P, its rival), with the rules' clock, the seed and the boosted techniques
   // both machines agreed on. Nothing of the session takes part, so both machines build the same
@@ -73,7 +81,7 @@ public:
                                                  std::uint64_t seed, bool boosted) const;
   // An oracle run (--original-rolls): the battles from here on roll with the original's generator
   // from this state instead (game::battle::Battle::useOriginalRolls).
-  void useOriginalRolls(std::optional<std::uint32_t> state) { originalRolls_ = state; }
+  void useOriginalRolls(std::optional<std::uint32_t> state) { start_.originalRolls = state; }
   // Gives a finished battle's result to the partner, the bag and the moves, and asks for the
   // autosaves of the battle's end, a recruit and a tournament.
   core::Result<BattleAftermath> finish(GameSession& session,
@@ -98,11 +106,18 @@ public:
                                                      game::battle::FighterId target) const;
 
 private:
+  // What start() takes besides the request.
+  struct StartHooks {
+    std::optional<std::uint32_t> originalRolls;
+    const WorldWeather* weather = nullptr;
+    std::function<void(const GameSession&, BattleRequest&)> adjust;
+  };
+
   InventoryAdapter* inventory_;
   BattleTables tables_;
   BattleMoveBook book_;
   BattleFighters fighters_;
-  std::optional<std::uint32_t> originalRolls_;
+  StartHooks start_;
 };
 
 } // namespace dwe::session

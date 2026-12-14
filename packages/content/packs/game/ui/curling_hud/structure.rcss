@@ -41,6 +41,8 @@ body { pointer-events: none; }
 #score-0-units { margin-left: -315dp; }
 #score-1-tens { margin-left: 264dp; }
 #score-1-units { margin-left: 312dp; }
+/* Placed by margins, so a right-to-left language keeps their order. */
+#scores { -rmlui-direction: ltr; }
 #scores img { margin-top: -186dp; width: 48dp; height: 48dp; }
 
 #ready { margin-left: -156dp; margin-top: 0dp; width: 453dp; height: 30dp; }
@@ -87,6 +89,42 @@ body { pointer-events: none; }
 }
 
 #recruit-perfect { color: #f0c040; }
+
+/* A curling cup's table (an addition for the cups packs add): a small panel with your record on the ice wall left of
+   the stones while a match runs, the whole table centred and larger between matches with the result. The modern look's panel, as the recruit bar's. */
+#cup {
+	position: absolute;
+	left: 50%;
+	top: 300dp;
+	width: 214dp;
+	margin-left: -574dp;
+	padding: 8dp 12dp;
+	box-sizing: border-box;
+	border-radius: 8dp;
+	background-color: #0d121ab8;
+	border: 1dp #2e3a4a;
+	font-size: 18dp;
+	line-height: 26dp;
+	color: #c9d3de;
+}
+
+#cup.standings {
+	top: 210dp;
+	width: 480dp;
+	margin-left: -240dp;
+	padding: 18dp 24dp;
+	font-size: 26dp;
+	line-height: 38dp;
+}
+
+#cup-name { color: #f0c040; }
+#cup-match { opacity: 0.8; margin-bottom: 6dp; }
+.cup-row { display: block; position: relative; }
+.cup-row.you { color: #6fdc6f; }
+.cup-record { display: block; }
+#cup.standings .cup-record { display: inline; position: absolute; right: 0; top: 0; }
+#cup-result { margin-top: 8dp; }
+#cup-result.champion { color: #f0c040; }
 
 /* The scores and the start sign as text: hidden; a look that draws its own plates shows them instead of the pictures. */
 #score-plates, #ready-text { display: none; }

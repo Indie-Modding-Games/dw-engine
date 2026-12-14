@@ -19,7 +19,12 @@
 	color: #9aa7b6;
 }
 
+/* The prompts float under the boxes, with no panel round them: none of the pause menu's divider over them, which
+   ran across the answers' box. */
 #prompts {
+	margin-top: 0;
+	padding-top: 0;
+	border-width: 0;
 	font-size: 14dp;
 	color: #9aa7b6;
 }

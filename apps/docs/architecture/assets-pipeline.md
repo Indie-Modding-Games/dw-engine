@@ -185,6 +185,11 @@ What it checks:
    through `parseModel` (skin, weights, joints and the clips' `extras`), each `map/<id>/data` through
    `parseMapDocument` and `data/maps` through `parseMapTable`, which allow neither extra nor missing keys. A failure
    is reported with the asset ID and the reason.
+8. **Species folders:** a package folder that brings `species/<id>/` folders has each one read the way the game reads
+   the launcher's species folders (`species::SpeciesPacks`, [installing](../modding/species.md#installing)): its
+   `species.yaml` and texts, its files, its contract's skeleton and the species it `requires` among those of the same
+   `species/` folder. Each one the game would leave out is a problem, with the reason; the summary counts the folders.
+   The stack it checks leaves `species/` out: an installed species' id (`author.name`) is no asset id.
 
 Known limit: the operands of the scripts (`script/…` and each effect's `script.yaml`) are stored as they are on the
 disc, and the schema only checks their form (a number, a variable, an address or a label), not what they mean for

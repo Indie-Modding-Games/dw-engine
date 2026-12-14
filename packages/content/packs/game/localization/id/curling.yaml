@@ -1,0 +1,20 @@
+# The stones game (kar.c): the play or rules question (KAR_tickYesNoPrompt).
+prompt.play: "Mulai Main"
+prompt.rules: "Jelaskan Aturan"
+# The start sign (KAR_renderReadyPrompt), for the looks that write it instead of its picture.
+ready: "AYO MAIN!"
+# The recruit bar (the option shop_job_bar): the scores ({player} the player's, {opponent} the opponent's, {name} its
+# name), the throws left, how the match stands ({gap} points behind) and the perfect score while it can be reached.
+recruit.score: "Kamu {player} - {opponent} {name}"
+recruit.throws: "Sisa lemparan {player} / {opponent}"
+recruit.ahead: "Kamu unggul: {name} pindah ke kota"
+recruit.behind: "Kamu tertinggal {gap}"
+recruit.level: "Level"
+recruit.perfect: "Skor sempurna: medali"
+cup.match: "Pertandingan {match} dari {matches}"
+cup.you: "Kamu"
+cup.team: "Tim {team}"
+cup.record: "{won} menang · {points} poin"
+cup.next: "Berikut: tim {team}"
+cup.champion: "Kamu memenangkan piala!"
+cup.out: "Piala sudah berakhir untukmu."

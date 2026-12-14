@@ -1,0 +1,14 @@
+/* The DS panel's home in the pixel look: navy cells with the light blue line, gold focus and date, the pixel fonts. */
+#console { background-color: #050c1a; }
+.cell {
+	border: 3dp #7cb6e2;
+	background-color: #0d1a33;
+	color: #f2f0e1;
+	font-family: "Pixel Small";
+	font-size: 26dp;
+}
+.label { font-size: 20dp; }
+.cell:hover { border-color: #efc63c; background-color: #16284a; }
+.cell:active { border-color: #efc63c; background-color: #efc63c; color: #050c1a; }
+.cell.soon, .cell.soon:hover, .cell.soon:active { border-color: #2a4466; background-color: #0a1428; color: #828282; }
+#date { font-family: "Pixel Body"; font-size: 30dp; color: #efc63c; }

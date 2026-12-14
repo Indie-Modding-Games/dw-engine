@@ -34,6 +34,7 @@ result.lives_lost: "Dein Partner verlor{br}{color:7}{amount}{color:1} {amount:Le
 result.item_lost: "{color:7}{name}{color:1} x{amount}{br}verloren.{wait}"
 # {name} is the name of who joined the city.
 result.recruit_joined: "{color:7}{name}{color:1}{br}zieht in die Stadt!{wait}"
+result.wild_evolved: "Das wilde {color:7}{subject}{color:1}{br}wurde zu {color:7}{name}{color:1}!{wait}"
 # The short label before a healing or raise number over a fighter (modern look; the original look draws the icon).
 number_icon.hp: "HP"
 number_icon.mp: "MP"
@@ -110,3 +111,10 @@ folder.problem.no_target: "Kein Gegner im Visier"
 folder.problem.target_gone: "Gegner ist weg"
 folder.problem.unreachable: "Gegner unerreichbar"
 folder.problem.stunned: "Betäubt: hört nicht"
+specialty.0: "FEUER"
+specialty.1: "KAMPF"
+specialty.2: "LUFT"
+specialty.3: "ERDE"
+specialty.4: "EIS"
+specialty.5: "MECH"
+specialty.6: "DRECK"

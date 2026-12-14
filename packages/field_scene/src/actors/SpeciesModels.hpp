@@ -20,6 +20,7 @@
 #include <utility>
 
 #include "actors/FieldCast.hpp"
+#include "actors/TamerLooks.hpp"
 
 namespace dwe::app {
 
@@ -55,6 +56,12 @@ struct SpeciesModelsState {
   MapNpcsHook mapNpcs;
   // The partner species' size (attachSpeciesScale), times the scenes' partnerScale.
   float partnerSpeciesScale = 1.0F;
+  // The look the host's tamer wears, the table it reads, on first use, the look the player is
+  // drawn in and the parts loadActor dresses the model it loads in (loadPlayer).
+  std::function<session::TamerLook()> tamerLook;
+  std::optional<std::optional<TamerLookBook>> lookBook;
+  session::TamerLook shownLook;
+  std::vector<const TamerLookPart*> dressing;
 };
 
 class SpeciesModels {
@@ -69,6 +76,9 @@ public:
   // models/partner's animations, which are the same ids for every partner; nothing changes if it is
   // drawn so already. On a failure the partner keeps its model.
   core::Result<void> showPartnerSpecies(std::string_view species);
+  // Draws the map's NPC in slot `npc` as this species, with the same animations (a wild enemy
+  // that evolves in battle, and back); nothing changes if it is drawn so already.
+  core::Result<void> showNpcSpecies(std::int32_t npc, std::string_view species);
   [[nodiscard]] std::string drawnSpeciesOf(std::string_view species) const {
     return state_.drawnSpecies ? state_.drawnSpecies(species) : std::string{species};
   }
@@ -90,6 +100,11 @@ public:
     state_.speciesScale = std::move(scale);
   }
   void attachMapNpcs(MapNpcsHook hook) { state_.mapNpcs = std::move(hook); }
+  // Loads the host's tamer in the attached look; a look that cannot be worn draws the base tamer.
+  core::Result<std::unique_ptr<FieldActor>> loadPlayer(scene::Entity entity,
+                                                       const game::field::MoverRules& rules);
+  // Draws the player in the attached look again when it changed; on a failure it keeps its model.
+  core::Result<void> showTamerLook();
   // The model the partner is drawn with.
   [[nodiscard]] const assets::AssetId& partnerModel() const {
     return cast_.partnerActor->character.model;

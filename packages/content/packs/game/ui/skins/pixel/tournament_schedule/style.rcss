@@ -6,11 +6,12 @@
 body #title,
 body #grid,
 body #info,
-body #talk {
+body #talk,
+body #pack-cups {
 	border: 3dp transparent;
 	background-color: transparent;
 	decorator: image(nb-brk-tl scale-none left top) border-box, image(nb-brk-br scale-none right bottom) border-box,
-		ninepatch(nb-half-outer, nb-half-inner, 1) border-box;
+		ninepatch(nb-box-outer, nb-box-inner, 1) border-box;
 }
 
 body #talk {
@@ -111,3 +112,15 @@ body .text-row.selected .run {
 	border-width: 0;
 	background-color: transparent;
 }
+
+#pack-cups {
+	line-height: 54dp;
+	color: #efc63c;
+}
+
+/* The tiles keep their plain ink: the original look's rim is for its see-through grid. */
+.cell, .day { font-effect: none; }
+
+/* An opaque grid window, the closed tiles' text readable (P-191). */
+body #grid { background-color: #181f2c; }
+.cell.closed { color: #93a6bc; }

@@ -52,7 +52,10 @@ void releaseStick(VirtualStick& stick, TouchLayout& layout, std::vector<platform
 void TouchControls::layout(float windowWidth, float windowHeight) {
   window_ = {windowWidth, windowHeight};
   if (const std::optional<LayoutFrame> frame = layout_.fit(windowWidth, windowHeight)) {
-    stick_.rest(stickRest(*frame), frame->unit * StickUnits);
+    stick_.rest(tweakedStickRest(stickRest(*frame),
+                                 layout_.tweaks().forWindow(frame->width, frame->height),
+                                 frame->unit),
+                frame->unit * StickUnits);
     place(layout_, presses_.fan(), scene_);
   }
 }

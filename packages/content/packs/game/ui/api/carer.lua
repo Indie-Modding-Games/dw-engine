@@ -20,6 +20,14 @@ local function number(name)
   return value
 end
 
+local function counter(name)
+  local value = ui.setting(name)
+  if type(value) ~= "number" or value < 0 then
+    return nil
+  end
+  return math.floor(value)
+end
+
 local function key(name)
   local value = ui.setting(name)
   if type(value) ~= "string" then
@@ -65,8 +73,8 @@ function carer.notice()
   }
 end
 
--- The achievements in order: id, name_key, description_key, held and partner (the partner's own,
--- of its current life).
+-- The achievements in order: id, name_key, description_key, held, partner (the partner's own, of
+-- its current life), and progress and goal for the ones that count something (nil otherwise).
 function carer.achievements()
   local list = {}
   for index = 0, whole("poop_care.achievement.count") - 1 do
@@ -78,6 +86,8 @@ function carer.achievements()
       description_key = "poop_care.achievement." .. id .. ".desc",
       held = ui.setting(base .. "held") == true,
       partner = ui.setting(base .. "partner") == true,
+      progress = counter(base .. "progress"),
+      goal = counter(base .. "goal"),
     }
   end
   return list

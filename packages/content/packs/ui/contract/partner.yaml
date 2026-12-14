@@ -11,6 +11,16 @@ entries:
     signature: "(): table"
     summary: "The needs in order: id, label_key, active and urgency (1 the most urgent; 0 if it does not have it)."
   - kind: Query
+    name: "partner.alerts"
+    value: Table
+    signature: "(): table"
+    summary: "The alerts in order (low_hp, low_mp, scold): id, label_key, active, icon and icon_rect."
+  - kind: Query
+    name: "partner.care"
+    value: Table
+    signature: "(): table"
+    summary: "The care menu's rows, the most urgent first: need, filter and urgent; and urgent, whether any is."
+  - kind: Query
     name: "partner.gauges"
     value: Table
     signature: "(): table"
@@ -42,7 +52,7 @@ entries:
     summary: "Asks to equip or remove the move of that slot of the species."
   - kind: Event
     name: "partner.changed"
-    source: "hud.revision partner.revision hud.meter.0.label hud.meter.1.label hud.pool.0.label hud.pool.1.label hud.need.0.label hud.need.1.label hud.need.2.label hud.need.3.label hud.need.4.label hud.need.5.label hud.gauge.0.label hud.gauge.1.label hud.gauge.2.label"
+    source: "hud.revision partner.revision hud.meter.0.label hud.meter.1.label hud.pool.0.label hud.pool.1.label hud.need.0.label hud.need.1.label hud.need.2.label hud.need.3.label hud.need.4.label hud.need.5.label hud.gauge.0.label hud.gauge.1.label hud.gauge.2.label hud.alert.0.label hud.alert.1.label hud.alert.2.label"
     summary: "Something about the partner changed; name says which setting."
   - kind: Event
     name: "partner.bubble_moved"

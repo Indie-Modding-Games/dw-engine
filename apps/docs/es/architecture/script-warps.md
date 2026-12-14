@@ -15,6 +15,7 @@ misma que usan la conversión a Lua y el intérprete de historia.
 |---|---|
 | `warp_to` (0x4B): pantalla, salida y sección de llegada (`0xFF`: ninguna); nada de lo que sigue corre | `script_interp.c: scriptInstruction46to58`, `map.c: scriptTickChangeMap` |
 | `teleport` (0x58): pantalla y salida de dos variables (247 y 248 en el disco); sin sección de llegada | `script_interp.c: scriptInstruction46to58` |
+| `warp_to_wide` (0x83, dialecto extendido): `warp_to` con pantalla de 16 bits, así que un mapa de paquete más allá de 255; se lee como `warp_to` | `ScriptOpcodes.cpp`, `ScriptMapChanges.cpp` |
 | Entrar en un mapa corre la sección de `MAPHEAD` con el número del mapa, que carga su script con `set_script` (en el disco, siempre con el mapa igual a la sección); luego corre la sección `0xFE` del script | `map.c: changeMap`, `script_interp.c: runMapHeadScript` |
 | Casillas 51–79: la sección del mismo número al pisarlas; 80–109: al pulsar confirmar; 110–119: la tabla; hablar con un NPC corre la sección con su id de script | `tamer.c: checkMapInteraction` |
 | Una partida nueva corre la sección 0xCC de `MAPHEAD` (`twna01`) con todos los disparadores apagados | `main.c: newGameScene`, `script_interp.c: initializeScripts` |
@@ -56,6 +57,12 @@ misma que usan la conversión a Lua y el intérprete de historia.
      script 165 no acaba en minutos. Sin guardar los resúmenes con cortes pasa lo mismo: una versión anterior no los
      guardaba y la extracción no acababa. Un test sintético con una cadena de rutinas que se llaman a sí mismas lo
      comprueba por el número de recorridos de resumen.
+   - **Cambios de mapa abarrotados** (`mergeCrowdedPaths`, `ScriptMapChanges.hpp`): los resúmenes ponen sus
+     caminos detrás de los del llamador sin mezclarlos, así que una rutina compartida con muchas ramas y llamada
+     desde muchos sitios puede llevar más de `maximumPaths` caminos a un cambio de mapa (la rutina de una tienda
+     de un paquete daba 1920 por mapa, 54 MB de `field/script_warps`). Esos caminos pasan a ser uno como los
+     mezcla `maximumPaths`: las decisiones y los efectos con que empiezan todos, los disparadores que todos
+     conocen igual, `unstructured`. `MergeCrowdedPathsTests.cpp`.
    - **Recursión cortada**: la llamada a una rutina que el recorrido ya está recorriendo no se sigue. El camino que
      la hace no se pierde: sigue después de la llamada con un término **`RecursionTerm`** (la rutina, con su script y
      su offset) que dice que lo que decide esa llamada no se sabe, y con lo que conocía de los disparadores
@@ -210,7 +217,10 @@ dwx script-warps <carpeta de contenido> [--with <carpeta>]... [--rules <id>] [-o
   puede separarse del de la extracción.
 - **El Lua que lee.** El que escribe el emisor (`lua_emitter.hpp`) y lo mismo escrito a mano: cada
   `story.<nombre>(...)` es la orden de ese nombre; un `if` es un `IF` con su condición leída de izquierda a derecha
-  (`and`, `or`, `not` y las lecturas que escribe el emisor; una cadena como `(a or b) and c`, no
+  (`and`, `or`, `not`, las lecturas que escribe el emisor y los `story.recruited("id")` y
+  `story.partner_species() == "id"` o `~= "id"` de un paquete, que ningún disparador que conozca el recorrido
+  responde, así que se recorren las dos ramas y la guarda guarda la prueba, `recruited` o `partner_species` con su
+  `species`; una cadena como `(a or b) and c`, no
   `(a and b) or (c and d)`, que el `IF` del original no puede decir); `while true do` un bucle; las elecciones
   (`set_selection`), los `switch` de variable y las máquinas de estados como las escribe el emisor;
   `if routines.<f>() == ENDED then return ENDED end` una subrutina; `return routines.<f>()` un salto a código

@@ -40,3 +40,14 @@
 
 .status-button:focus { color: #efc63c; decorator: ninepatch(nb-row-outer, nb-row-inner, 1) border-box; }
 #prompts { left: 34dp; bottom: 18dp; font-family: "Pixel Small"; font-size: 26dp; }
+
+/* The chosen button is the one that stands out: the unfocused one muted, the focused one with the gold ▶ and row line
+   and no olive fill (P-239). */
+.status-button { color: #93a6bc; }
+.status-button:focus {
+	padding-left: 30dp;
+	border-color: transparent;
+	background-color: transparent;
+	color: #efc63c;
+	decorator: image(nb-cursor scale-none left center) padding-box, ninepatch(nb-row-outer, nb-row-inner, 1) border-box;
+}

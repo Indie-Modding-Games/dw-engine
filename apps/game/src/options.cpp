@@ -6,6 +6,7 @@
 #include <GameMode.hpp>
 #include <GraphicsOptions.hpp>
 #include <SessionSlotNames.hpp>
+#include <WeatherKinds.hpp>
 
 #include <algorithm>
 #include <array>
@@ -261,6 +262,10 @@ std::optional<bool> readWorldOption(Options& options, std::string_view argument,
   }
   if (argument == "--weather") {
     options.weather = game::weather::weatherKindNamed(value);
+    if (!options.weather && game::weather::customWeatherId(value)) {
+      options.customWeather = std::string{value};
+      return true;
+    }
     return options.weather.has_value();
   }
   if (argument == "--season") {

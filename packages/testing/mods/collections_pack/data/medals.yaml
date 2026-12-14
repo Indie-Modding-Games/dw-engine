@@ -1,0 +1,30 @@
+medals:
+- id: "collections_pack:first_steps"
+  name: "First Steps"
+  description: ["Reach tamer level 1.", "", ""]
+  picture: "texture/collections_pack/star"
+  award:
+  - kind: tamer_level
+    at_least: 1
+- id: "collections_pack:saver"
+  name: "Saver"
+  description: ["Hold 5000 bits at once.", "", ""]
+  picture: "texture/collections_pack/coin"
+  award:
+  - kind: money
+    at_least: 5000
+- id: "collections_pack:hard_clear"
+  name: "Hard Clear"
+  description: ["See the ending on hard.", "", ""]
+  picture: "texture/collections_pack/crown"
+  award:
+  - kind: game_cleared
+  - kind: difficulty
+    is: hard
+- id: "collections_pack:ember_champion"
+  name: "Ember Champion"
+  description: ["Win the Ember Cup.", "", ""]
+  picture: "texture/collections_pack/crown"
+  award:
+  - kind: cups_won
+    cups: ["collections_pack:fire_cup"]

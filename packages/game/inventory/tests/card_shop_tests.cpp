@@ -12,15 +12,17 @@
 #include <utility>
 #include <vector>
 
+#include "CardFixture.hpp"
+
 namespace {
 
-using dwe::assets::CardEntry;
 using dwe::assets::CardTable;
 using dwe::game::inventory::CardCollection;
 using dwe::game::inventory::CardRules;
 using dwe::game::inventory::CardStockRules;
 using dwe::game::inventory::rollCardStock;
 using dwe::game::inventory::SoldCard;
+using dwe::game::inventory::testing::testCard;
 using dwe::ruleset::Random;
 
 // Made-up cards: 1 of rarity 0 (price 500), 2 of rarity 1 (price 50), at most 3 copies.
@@ -29,11 +31,7 @@ constexpr std::int32_t RarePrice = 500;
 constexpr std::int32_t CommonPrice = 50;
 
 CardCollection collection() {
-  CardTable table{
-      .prices = {RarePrice, CommonPrice},
-      .cards = {
-          CardEntry{.index = 1, .digimon = {}, .rarity = 0, .meritValue = 0, .iconPalette = {}},
-          CardEntry{.index = 2, .digimon = {}, .rarity = 1, .meritValue = 0, .iconPalette = {}}}};
+  CardTable table{.prices = {RarePrice, CommonPrice}, .cards = {testCard(1, 0), testCard(2, 1)}};
   return CardCollection{
       CardRules{.maxCopies = MaxCopies, .firstListed = 1, .lastListed = 3, .pack = {}, .lines = {}},
       std::move(table)};
@@ -134,8 +132,7 @@ TEST_CASE("a pack draws the cards the original drew from the same generator stat
   std::int32_t index = 0;
   for (const auto& [rarity, count] : Groups) {
     for (std::int32_t card = 0; card < count; ++card) {
-      table.cards.push_back(CardEntry{
-          .index = index++, .digimon = {}, .rarity = rarity, .meritValue = 0, .iconPalette = {}});
+      table.cards.push_back(testCard(index++, rarity));
     }
   }
   CardCollection cards{

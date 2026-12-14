@@ -2,6 +2,7 @@
 
 #include <InputState.hpp>
 
+#include <span>
 #include <string_view>
 
 namespace dwe::app {
@@ -36,5 +37,10 @@ private:
 // the commands the menu offers (give_item, story_set, partner_set, clock_speed, evolve, learn_all,
 // warp, sleep, toilet), so a document cannot run any other code through it.
 [[nodiscard]] bool devMenuLineAllowed(std::string_view line);
+// Whether a console line is a single call, name("argument"), of one of `commands`, its argument
+// plain text: no quote or backslash that could close the string and go on with more code, nor a
+// line break.
+[[nodiscard]] bool plainCommandLine(std::string_view line,
+                                    std::span<const std::string_view> commands);
 
 } // namespace dwe::app

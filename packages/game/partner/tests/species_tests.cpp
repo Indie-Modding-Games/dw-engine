@@ -81,6 +81,16 @@ TEST_CASE("the species table joins the raise rows with the level of their digimo
   CHECK(tama->defaultWeight == 15);
 }
 
+TEST_CASE("a raise row's free makes a care-free species; without it the species has needs") {
+  const SpeciesTable table =
+      speciesTableOf(digimonRow("calm", 3) + digimonRow("tama", 3),
+                     raiseRow("\"calm\"", 2) + "  free: true\n" + raiseRow("\"tama\"", 2));
+  REQUIRE(table.find("calm") != nullptr);
+  REQUIRE(table.find("tama") != nullptr);
+  CHECK(table.find("calm")->careFree);
+  CHECK_FALSE(table.find("tama")->careFree);
+}
+
 TEST_CASE("a community species of level 6 is a Mega, a grown-up; past it the level is none") {
   const SpeciesTable table = speciesTableOf(digimonRow("summit", 6) + digimonRow("beyond", 7),
                                             raiseRow("\"summit\"", 2) + raiseRow("\"beyond\"", 2));

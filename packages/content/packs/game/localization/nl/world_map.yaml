@@ -1,0 +1,12 @@
+# The island map the M key opens (a dwe improvement): its title, where the player is, the places his map leads to,
+# the legend and the close key.
+title: "Eilandkaart"
+here: "Je bent in:"
+exits: "Vanaf hier kun je naar"
+no_exits: "Geen uitweg vanaf hier"
+legend_here: "Je bent hier"
+legend_exit: "Bereikbaar vanaf hier"
+legend_unknown: "Nog niet bezocht"
+close: "Sluiten"
+fighting: "in gevecht"
+go_to: "Naar {name}"

@@ -1,5 +1,6 @@
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
+#include <DailyPickups.hpp>
 #include <FieldItemsAdapter.hpp>
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
@@ -45,6 +46,17 @@ void FieldItemsAdapter::loadMap(std::string_view mapId, std::uint32_t load, floa
     return;
   }
   rare_.lay(mapId, height, random);
+  DailyPickups* daily = pickups_.daily();
+  if (daily == nullptr) {
+    return;
+  }
+  for (const DailySpot& spot : daily->newLoad(mapId)) {
+    const std::optional<assets::ItemHandle> item = inventory_->items().handleOf(spot.item);
+    if (item && !daily->takenToday(mapId, spot.cell) &&
+        items_.ground().spawn(*item, spot.cell, height)) {
+      daily->laid(spot.cell, false);
+    }
+  }
 }
 
 core::Result<void> FieldItemsAdapter::startNewGame(GameSession& session) {
@@ -56,19 +68,30 @@ void FieldItemsAdapter::afterLoad(GameSession& session) {
   placement_.bind(session);
 }
 
-bool FieldItemsAdapter::spawnItem(std::string_view mapId, std::int32_t originalItem,
-                                  assets::CollisionCell cell, float height) {
+bool FieldItemsAdapter::spawnItem(std::string_view mapId, const StoryItem& item,
+                                  assets::CollisionCell cell, float height, bool daily) {
   items_.enterMap(mapId);
   if (rare_.liesOn(cell)) {
     core::logDebug(
         "[port:field_items] a rare item lies on ({}, {}): the script's item {} stays out",
-        cell.column, cell.row, originalItem);
+        cell.column, cell.row, storyItemName(item));
     return true;
   }
-  const std::optional<assets::ItemHandle> item = placement_.itemOf(originalItem);
-  return item && items_.ground().spawn(
-                     *placement_.placed(mapId, std::format("{},{}", cell.column, cell.row), *item),
-                     cell, height);
+  DailyPickups* days = pickups_.daily();
+  if (days != nullptr && days->takenToday(mapId, cell, daily)) {
+    core::logDebug("[field_items] ({}, {}) was taken today: item {} stays out", cell.column,
+                   cell.row, storyItemName(item));
+    return true;
+  }
+  const std::optional<assets::ItemHandle> handle = placement_.itemOf(item);
+  const bool spawned =
+      handle && items_.ground().spawn(
+                    *placement_.placed(mapId, std::format("{},{}", cell.column, cell.row), *handle),
+                    cell, height);
+  if (spawned && days != nullptr) {
+    days->laid(cell, true, daily);
+  }
+  return spawned;
 }
 
 bool FieldItemsAdapter::dropItem(std::string_view mapId, std::string_view item, glm::vec3 position,
@@ -85,18 +108,18 @@ bool FieldItemsAdapter::dropItem(std::string_view mapId, std::string_view item, 
   return items_.ground().drop(*handle, position, collision, player);
 }
 
-bool FieldItemsAdapter::spawnChest(std::string_view mapId, std::int32_t originalItem,
+bool FieldItemsAdapter::spawnChest(std::string_view mapId, const StoryItem& item,
                                    glm::vec3 position, std::int32_t rotation,
                                    std::int32_t trigger) {
   items_.enterMap(mapId);
-  const std::optional<assets::ItemHandle> original = placement_.itemOf(originalItem);
+  const std::optional<assets::ItemHandle> original = placement_.itemOf(item);
   if (!original) {
     return false;
   }
-  const std::optional<assets::ItemHandle> item =
+  const std::optional<assets::ItemHandle> placed =
       placement_.placed(mapId, std::format("chest{}", trigger), *original);
   const bool taken = story_->state().trigger(trigger).value_or(false);
-  return items_.chests().spawn({.item = *item,
+  return items_.chests().spawn({.item = *placed,
                                 .position = position,
                                 .rotation = rotation,
                                 .trigger = trigger,

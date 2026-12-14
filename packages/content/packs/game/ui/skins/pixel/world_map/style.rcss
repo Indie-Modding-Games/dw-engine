@@ -30,3 +30,5 @@ body #footer {
 body #exits {
 	line-height: 26dp;
 }
+
+#close { padding-left: 0; }

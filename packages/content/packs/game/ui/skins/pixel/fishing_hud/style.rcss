@@ -2,9 +2,10 @@
    stage's bottom right (24 from its edges), «Sedal» in the small font, a sunk track with the gold fill, red when the
    line is about to break. */
 
+/* Above the field's meters, which hold the bottom right corner. */
 #gauge {
 	right: 50%;
-	bottom: 24dp;
+	bottom: 152dp;
 	margin-right: -456dp;
 	width: 240dp;
 	padding: 8dp 12dp;

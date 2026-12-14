@@ -27,6 +27,10 @@ inline constexpr std::size_t FinisherSparkPairs = 10;
 inline constexpr std::size_t RingSparkPairs = 16;
 } // namespace status_pools
 
+// The colour of a finisher aura: the original's grey, or the green of a wild evolution (an engine
+// addition).
+enum class AuraTint : std::uint8_t { Grey, Green };
+
 // The finisher's aura and the burst of light of an item that reaches the partner (battle_effect.c),
 // with the sparks of the aura and of the cure's rings. Their directions are rolled once as the
 // battle loads (rollItems, rollSparks).
@@ -39,6 +43,7 @@ public:
     std::int32_t frame = 0;
     std::int32_t duration = 0;
     std::int32_t spin = 0;
+    AuraTint tint = AuraTint::Grey;
   };
   // BTL_addItemParticles: 20 glows from over the fighter's head, in 1/16 units and the console's
   // axes from its feet where it stood (`origin`, the battle's x and z; the ground's height its).
@@ -58,7 +63,8 @@ public:
   static constexpr std::int32_t FinisherSparkFrames = 7;
 
   // BTL_addFinisherAura: in the first free of its two slots, or none.
-  std::optional<std::size_t> addFinisherAura(FighterId fighter, std::int32_t duration);
+  std::optional<std::size_t> addFinisherAura(FighterId fighter, std::int32_t duration,
+                                             AuraTint tint = AuraTint::Grey);
   // BTL_removeFinisherAura.
   void removeFinisherAura(std::size_t slot);
   // BTL_addItemParticles: over the head of the fighter as it stands.

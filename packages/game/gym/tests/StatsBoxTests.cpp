@@ -36,6 +36,29 @@ TEST_CASE("gym.md stats box: it grows five frames, waits 100, then counts a poin
   CHECK(countup.left()[3] == 7);
 }
 
+TEST_CASE("gym.md stats box: points_per_frame counts several points a frame, capped") {
+  using dwe::game::gym::CountRules;
+  using dwe::game::gym::StatCountup;
+  const CountRules rules{.delayFrames = 1,
+                         .soundSlot = 0,
+                         .sound = 22,
+                         .hpMpMax = 9999,
+                         .statMax = 999,
+                         .pointsPerFrame = 5};
+  StatCountup countup{rules, {800, 600, 80, 997, 70, 70}, {0, 0, 7, 4, 0, 0}};
+  for (int frame = 0; frame < 4; ++frame) {
+    countup.tickFrame();
+  }
+  CHECK(countup.tickFrame());
+  CHECK(countup.shown()[2] == 85);
+  CHECK(countup.left()[2] == 2);
+  CHECK(countup.tickFrame());
+  CHECK(countup.shown()[2] == 87);
+  CHECK(countup.tickFrame());
+  CHECK(countup.shown()[3] == 999);
+  CHECK(countup.done());
+}
+
 TEST_CASE("gym.md stats box: the outline moves a quarter of the way a frame (ui.c)") {
   using dwe::game::gym::BoxRect;
   using dwe::game::gym::GrowingBox;

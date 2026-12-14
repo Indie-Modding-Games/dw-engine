@@ -3,8 +3,12 @@
 #include <CoreYaml.hpp>
 #include <SectionRules.hpp>
 #include <StoryAdapter.hpp>
+#include <StoryPackState.hpp>
 #include <YamlReader.hpp>
 
+#include <algorithm>
+#include <format>
+#include <limits>
 #include <string>
 #include <utility>
 
@@ -31,6 +35,41 @@ constexpr std::string_view NoCupFromKey = "no_cup_from";
 constexpr std::string_view RegistrationKey = "registration_triggers";
 constexpr std::string_view TriggersKey = "triggers";
 constexpr std::string_view MapKey = "map";
+constexpr std::string_view ModeKey = "mode";
+constexpr std::string_view RosterMode = "roster";
+constexpr std::string_view ResidentsKey = "residents";
+constexpr std::string_view SpeciesKey = "species";
+constexpr std::string_view PointsKey = "points";
+constexpr std::int32_t BaseVariableMax = 255;
+
+bool rosterMode(const YamlNode& node) {
+  const YamlNode* mode = node.isMapping() ? node.find(ModeKey) : nullptr;
+  return mode != nullptr && mode->isScalar() && mode->text() == RosterMode;
+}
+
+game::story::ProsperityRules readRosterProsperity(YamlReader& reader, const YamlNode& node,
+                                                  std::vector<RosterResident>& roster) {
+  if (!reader.expectKeys(node, progress_messages::ProsperityText,
+                         {ModeKey, PointsVariableKey, ResidentsKey},
+                         {CupVariableKey, NoCupFromKey, RegistrationKey})) {
+    return {};
+  }
+  for (const YamlNode& resident : reader.sequence(reader.field(node, ResidentsKey), ResidentsKey)) {
+    if (!reader.expectKeys(resident, "a resident", {SpeciesKey, PointsKey})) {
+      break;
+    }
+    roster.push_back({.species = reader.text(reader.field(resident, SpeciesKey)),
+                      .points = reader.integer<std::int32_t>(reader.field(resident, PointsKey))});
+  }
+  game::story::ProsperityRules rules;
+  rules.pointsVariable = reader.integer<std::int32_t>(reader.field(node, PointsVariableKey));
+  rules.cupVariable = reader.optionalInteger<std::int32_t>(node, CupVariableKey).value_or(0);
+  rules.noCupFrom = reader.optionalInteger<std::int32_t>(node, NoCupFromKey).value_or(0);
+  if (node.find(RegistrationKey) != nullptr) {
+    rules.registrationTriggers = assets::integers<std::int32_t>(reader, node, RegistrationKey);
+  }
+  return rules;
+}
 
 game::story::ProsperityRules readProsperity(YamlReader& reader, const YamlNode& node) {
   if (!reader.expectKeys(node, progress_messages::ProsperityText,
@@ -54,6 +93,22 @@ game::story::ProsperityRules readProsperity(YamlReader& reader, const YamlNode& 
           .registrationTriggers = assets::integers<std::int32_t>(reader, node, RegistrationKey)};
 }
 
+// A species in the rules' range of numbers joins by its recruit trigger; nothing without a range.
+std::optional<std::int32_t> recruitTriggerOf(const std::optional<CityRules>& rules,
+                                             const assets::DigimonTable* table,
+                                             std::string_view species) {
+  if (!rules || rules->roster) {
+    return std::nullopt;
+  }
+  const assets::DigimonRow* row = table != nullptr ? table->find(species) : nullptr;
+  const game::story::ProsperityRules& prosperity = rules->prosperity;
+  if (row == nullptr || row->index < prosperity.firstSpecies ||
+      row->index >= prosperity.endSpecies) {
+    return std::nullopt;
+  }
+  return prosperity.recruitTrigger + row->index;
+}
+
 } // namespace
 
 core::Result<CityRules> readCityRules(const ruleset::Section& section) {
@@ -64,7 +119,12 @@ core::Result<CityRules> readCityRules(const ruleset::Section& section) {
     return std::unexpected{reader.error(section.file)};
   }
   CityRules rules;
-  rules.prosperity = readProsperity(reader, reader.field(root, ProsperityKey));
+  const YamlNode& prosperity = reader.field(root, ProsperityKey);
+  if (rosterMode(prosperity)) {
+    rules.prosperity = readRosterProsperity(reader, prosperity, rules.roster.emplace());
+  } else {
+    rules.prosperity = readProsperity(reader, prosperity);
+  }
   for (const YamlNode& choice : reader.sequence(reader.field(root, ClearedMapKey), ClearedMapKey)) {
     if (!reader.expectKeys(choice, progress_messages::ClearedMapText, {TriggersKey, MapKey})) {
       break;
@@ -120,6 +180,10 @@ void CityAdapter::recalculate() {
   if (!rules_) {
     return;
   }
+  if (rules_->roster) {
+    recalculateRoster();
+    return;
+  }
   auto points = game::story::recalculateProsperity(
       story_->state(), rules_->prosperity, [this](auto species) { return levelOf(species); });
   if (!points) {
@@ -136,6 +200,9 @@ std::int32_t CityAdapter::levelOf(std::int32_t species) const {
 std::vector<game::story::CityResident> CityAdapter::residents() const {
   if (!rules_) {
     return {};
+  }
+  if (rules_->roster) {
+    return rosterResidents();
   }
   auto residents = game::story::cityResidents(story_->state(), rules_->prosperity,
                                               [this](auto species) { return levelOf(species); });
@@ -170,6 +237,67 @@ std::optional<std::int32_t> CityAdapter::clearedMap() const {
   }
   core::logDebug("[port:city] getFileCityTopMap (map.c:5592): screen {}", *map);
   return *map;
+}
+
+bool CityAdapter::recruited(std::string_view species) const {
+  if (const auto trigger = recruitTriggerOf(rules_, story_->newGame().digimonTable(), species)) {
+    const auto set = story_->state().trigger(*trigger);
+    return set && *set;
+  }
+  return packState_ != nullptr && packState_->recruited(species);
+}
+
+core::Result<void> CityAdapter::setRecruited(std::string_view species, bool recruited) {
+  if (const auto trigger = recruitTriggerOf(rules_, story_->newGame().digimonTable(), species)) {
+    return story_->state().setTrigger(*trigger, recruited);
+  }
+  if (packState_ == nullptr) {
+    return core::fail(std::format("no state keeps the recruit of '{}'", species));
+  }
+  packState_->setRecruited(species, recruited);
+  if (rules_ && rules_->roster) {
+    recalculateRoster();
+  }
+  return {};
+}
+
+std::vector<game::story::CityResident> CityAdapter::rosterResidents() const {
+  std::vector<game::story::CityResident> residents;
+  const assets::DigimonTable* table = story_->newGame().digimonTable();
+  for (const RosterResident& resident : *rules_->roster) {
+    const assets::DigimonRow* row = table != nullptr ? table->find(resident.species) : nullptr;
+    residents.push_back({.species = row != nullptr ? row->index : 0,
+                         .level = row != nullptr ? row->level : 0,
+                         .points = resident.points,
+                         .recruited = recruited(resident.species),
+                         .id = resident.species});
+  }
+  return residents;
+}
+
+void CityAdapter::recalculateRoster() {
+  std::int64_t points = 0;
+  for (const game::story::CityResident& resident : rosterResidents()) {
+    if (resident.recruited) {
+      points += resident.points;
+    }
+  }
+  const game::story::ProsperityRules& rules = rules_->prosperity;
+  const std::int64_t most = rules.pointsVariable < game::story::BaseVariableCount
+                                ? BaseVariableMax
+                                : std::numeric_limits<std::int32_t>::max();
+  const auto value = static_cast<std::int32_t>(std::clamp<std::int64_t>(points, 0, most));
+  game::story::StoryState& state = story_->state();
+  auto written = state.setVariable(rules.pointsVariable, value);
+  if (written) {
+    written = game::story::clearUnenteredCup(state, rules);
+  }
+  if (!written) {
+    core::logWarning(
+        "{}", core::formatMessage(progress_messages::ProsperityFailed, written.error().message));
+    return;
+  }
+  core::logDebug("[city] roster prosperity: {} points", value);
 }
 
 } // namespace dwe::session

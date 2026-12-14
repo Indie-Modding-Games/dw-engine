@@ -26,6 +26,8 @@ namespace dwe::session {
 
 namespace {
 
+constexpr std::int64_t UnnumberedSpecies = 0xFF;
+
 namespace msg = story_game_messages;
 
 using game::partner::Condition;
@@ -280,11 +282,15 @@ core::Result<ApiValue> knowsMove(const StoryGameContext& context, std::int64_t m
 }
 
 // The scripts compare the disc's numbers (`var(103) == 6`), so the species go in as theirs.
+// A species without a number on the disc (a pack's) stores UnnumberedSpecies, which no species of
+// the original has: a script's comparison with a number never matches it.
 core::Result<ApiValue> storePartnerSpecies(const StoryGameContext& context, std::int64_t variable) {
   const std::string& species = context.game().partner().state().species;
   const std::optional<std::int32_t> number = context.originals.numberOf(species);
   if (!number) {
-    return core::fail(msg::formatMessage(msg::PartnerUnnumbered, species));
+    core::logDebug("[story] store_partner_species: '{}' has no number, stores {}", species,
+                   UnnumberedSpecies);
+    return done(context.setVariable(variable, UnnumberedSpecies));
   }
   core::logDebug("[port:story] store_partner_species (script_interp.c:811): {} is {}", species,
                  *number);

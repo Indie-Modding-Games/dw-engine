@@ -25,7 +25,7 @@ body {
 	line-height: 39dp;
 }
 
-#title, #grid, #info, #talk {
+#title, #grid, #info, #talk, #pack-cups {
 	position: absolute;
 	box-sizing: border-box;
 	border: 3dp #d0d0d0;
@@ -39,6 +39,12 @@ body {
 #title-text { position: absolute; left: 0; top: 6dp; width: 100%; text-align: center; white-space: pre; }
 
 #grid { left: 90dp; top: 174dp; width: 780dp; height: 372dp; }
+
+/* An addition: with cups from packs, the next-tab key that lists them, under the schedule. */
+#pack-cups { left: 90dp; top: 564dp; width: 780dp; height: 60dp; text-align: center; line-height: 54dp; }
+#pack-cups .key { margin-right: 12dp; line-height: 30dp; vertical-align: middle; }
+#frame.phase-schedule #pack-cups { display: block; }
+#frame.phase-schedule #pack-cups.hidden { display: none; }
 
 /* The schedule from its opening until a cup is picked or it is closed (states 2 and 3). */
 #frame.phase-schedule #title, #frame.phase-schedule #grid,

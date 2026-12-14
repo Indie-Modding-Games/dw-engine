@@ -64,23 +64,32 @@ void CareHud::publish(const session::PoopCareAdapter& care, const std::string& p
   ui_->setSetting("poop_care.title", game::carer::hasTitle(*rules, record));
   ui_->setSetting("poop_care.popup", static_cast<double>(notices_.counts().popup));
   ui_->setSetting("poop_care.popup_revision", static_cast<double>(notices_.counts().popupRevision));
-  publishRecord(record);
+  publishRecord(*rules, record);
   ui_->setSetting("poop_care.revision", static_cast<double>(notices_.counts().revision));
 }
 
-void CareHud::publishRecord(const game::carer::CarerRecord& record) {
+void CareHud::publishProgress(const std::string& base,
+                              std::optional<game::carer::AchievementProgress> progress) {
+  ui_->setSetting(base + "progress", progress ? static_cast<double>(progress->progress) : -1.0);
+  ui_->setSetting(base + "goal", progress ? static_cast<double>(progress->goal) : -1.0);
+}
+
+void CareHud::publishRecord(const game::carer::CarerRules& rules,
+                            const game::carer::CarerRecord& record) {
   std::int32_t index = 0;
   for (const std::string_view id : game::carer::TamerAchievements) {
     const std::string base = std::format("poop_care.achievement.{}.", index++);
     ui_->setSetting(base + "id", std::string{id});
     ui_->setSetting(base + "held", record.achievements.contains(std::string{id}));
     ui_->setSetting(base + "partner", false);
+    publishProgress(base, game::carer::achievementProgress(rules, record, id));
   }
   for (const std::string_view id : game::carer::PartnerAchievements) {
     const std::string base = std::format("poop_care.achievement.{}.", index++);
     ui_->setSetting(base + "id", std::string{id});
     ui_->setSetting(base + "held", record.partner.achievements.contains(std::string{id}));
     ui_->setSetting(base + "partner", true);
+    publishProgress(base, game::carer::achievementProgress(rules, record, id));
   }
   ui_->setSetting("poop_care.achievement.count", static_cast<double>(index));
   index = 0;

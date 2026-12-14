@@ -46,3 +46,6 @@
 .slot .life {
 	display: none;
 }
+
+/* Opaque, so the partner no longer shows behind the window (P-154). */
+#box { background-color: #181f2c; }

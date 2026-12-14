@@ -32,3 +32,7 @@
 	opacity: 1;
 	color: #93a6bc;
 }
+
+/* The hints keep the pixel look's spacing and colour on the focused skin too. */
+.skin-hint { margin-bottom: 0; }
+.skin:focus .skin-hint { color: #93a6bc; }

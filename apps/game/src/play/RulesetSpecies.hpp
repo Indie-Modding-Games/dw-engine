@@ -14,6 +14,7 @@ class VirtualFileSystem;
 namespace dwe::session {
 class EvolutionAdapter;
 class GameSession;
+class WorldWeather;
 } // namespace dwe::session
 
 namespace dwe::app {
@@ -32,9 +33,10 @@ public:
   raiseTable(const assets::VirtualFileSystem& files) const;
   // The field scale a species' patch gives it, read again from the ruleset each time.
   [[nodiscard]] float scale(std::string_view species) const;
-  // The field asks the species for their radius, drawn form, clips, scale, map enemies and sound
-  // box.
-  void attachTo(FieldFeature& scene, const session::EvolutionAdapter* evolution) const;
+  // The field asks the species for their radius, drawn form, clips, scale, map enemies (the
+  // randomizer's, then the weather's) and sound box.
+  void attachTo(FieldFeature& scene, const session::EvolutionAdapter* evolution,
+                const session::WorldWeather* weather) const;
 
 private:
   void attachShapes(FieldFeature& scene) const;

@@ -13,10 +13,12 @@
 namespace dwe::game::fishing {
 
 Fishing::Fishing(FishingRules rules, FishingTables tables, FishingPlace place)
-    : setup_{.rules = rules, .tables = std::move(tables), .place = std::move(place)} {}
+    : setup_{.rules = rules, .tables = std::move(tables), .place = std::move(place), .boosts = {}} {
+}
 
-void Fishing::start(Rod rod) {
+void Fishing::start(Rod rod, FishingBoosts boosts) {
   scene_.rod.rod = rod;
+  setup_.boosts = boosts;
   core::logDebug("[port:fishing] FISH_loadFishing (fish.c:4551): the {} rod",
                  rod == Rod::Amazing ? "amazing" : "old");
   TackleState& tackle = scene_.tackle;

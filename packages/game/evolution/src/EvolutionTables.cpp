@@ -1,6 +1,7 @@
 #include <EvolutionMessages.hpp>
 #include <EvolutionTables.hpp>
 #include <Ruleset.hpp>
+#include <RulesetPatches.hpp>
 #include <SpeciesExtra.hpp>
 #include <VirtualFileSystem.hpp>
 
@@ -29,7 +30,7 @@ core::Result<assets::ItemEffectTable> loadItemEffects(const assets::VirtualFileS
   if (id == nullptr) {
     return assets::ItemEffectTable{};
   }
-  return assets::loadItemEffectTable(vfs, *id);
+  return ruleset::loadRulesetItemEffectTable(vfs, ruleset);
 }
 
 } // namespace
@@ -72,7 +73,7 @@ core::Result<EvolutionTables> EvolutionTables::load(const assets::VirtualFileSys
   if (!species) {
     return std::unexpected{species.error()};
   }
-  auto moves = assets::loadMoveTable(vfs, **movesId);
+  auto moves = ruleset::loadRulesetMoveTable(vfs, ruleset);
   if (!moves) {
     return std::unexpected{moves.error()};
   }

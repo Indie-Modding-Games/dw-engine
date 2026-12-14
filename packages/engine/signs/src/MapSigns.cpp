@@ -14,7 +14,8 @@ namespace dwe::signs {
 namespace {
 
 constexpr std::string_view FontFolder = "ui/fonts/";
-constexpr std::array<std::pair<std::string_view, std::string_view>, 3> CjkFallbacks{{
+constexpr std::array<std::pair<std::string_view, std::string_view>, 4> CjkFallbacks{{
+    {"zh_hant", "cjk/noto_sans_cjk_tc"},
     {"zh", "cjk/noto_sans_cjk_sc"},
     {"ja", "cjk/noto_sans_cjk_jp"},
     {"ko", "cjk/noto_sans_cjk_kr"},

@@ -36,7 +36,11 @@ public:
 
 private:
   void submitObjects(const EffectModelEntry& entry, glm::vec3 at,
-                     const std::vector<std::pair<std::size_t, glm::mat4>>& objects, float grey);
+                     const std::vector<std::pair<std::size_t, glm::mat4>>& objects, glm::vec3 tint);
+  void submitObjects(const EffectModelEntry& entry, glm::vec3 at,
+                     const std::vector<std::pair<std::size_t, glm::mat4>>& objects, float grey) {
+    submitObjects(entry, at, objects, glm::vec3{grey});
+  }
   void submitAuras();
   void submitBuffDisk();
   void submitBuffRings();

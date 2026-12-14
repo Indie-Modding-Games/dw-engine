@@ -4,15 +4,27 @@
 #include <FieldParts.hpp>
 #include <Partner.hpp>
 
+#include <string_view>
+
 #include "common.hpp"
 
 namespace dwe::app {
 
-PraiseScoldCall::PraiseScoldCall(session::GameSession& session, ui::UiScreens& ui)
+namespace {
+
+constexpr std::string_view PraiseEnabledSetting = "pause_menu.praise_enabled";
+
+bool takesPraise(session::GameSession& session) {
+  return !session.playing() || session.partner().mood().takesPraise();
+}
+
+} // namespace
+
+PraiseScoldCall::PraiseScoldCall(session::GameSession& session, ui::Ui& ui)
     : session_{&session}, ui_{&ui} {}
 
 void PraiseScoldCall::call(bool scold) {
-  if (!fieldIdle_ || active()) {
+  if (!fieldIdle_ || active() || !takesPraise(*session_)) {
     return;
   }
   ui_->hide(MenuDocument);
@@ -26,6 +38,10 @@ void PraiseScoldCall::call(bool scold) {
 
 void PraiseScoldCall::update(bool fieldIdle) {
   fieldIdle_ = fieldIdle;
+  if (const bool enabled = takesPraise(*session_); enabled != praiseEnabled_) {
+    praiseEnabled_ = enabled;
+    ui_->setSetting(PraiseEnabledSetting, enabled);
+  }
 }
 
 void PraiseScoldCall::gesture(FieldFeature& scene, const session::FieldItemsRules* rules) {

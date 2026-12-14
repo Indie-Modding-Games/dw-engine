@@ -19,6 +19,7 @@ inline constexpr std::string_view NotOrdered = "{}: {} must not be more than {}"
 inline constexpr std::string_view NotAffinityKey = "'{}' is not an affinity";
 inline constexpr std::string_view NotOneOf = "'{}' is not one of: {}";
 inline constexpr std::string_view NotSpeciesMap = "'{}' is not a map of species to species";
+inline constexpr std::string_view NotLevelKey = "'{}' is not a species level";
 inline constexpr std::string_view UnknownMenuEntry = "unknown menu entry '{}'";
 inline constexpr std::string_view MenusNotSorted =
     "the menus must go from brain 0 up, without repeating a brain";

@@ -1,9 +1,13 @@
 #include <AssetId.hpp>
 #include <CoreLog.hpp>
 #include <FileSystem.hpp>
+#include <MapTable.hpp>
 #include <TournamentArenas.hpp>
 
+#include <algorithm>
 #include <format>
+#include <optional>
+#include <string_view>
 #include <utility>
 
 namespace dwe::session {
@@ -37,11 +41,34 @@ void TournamentArenas::clearBoard() {
   stadiumGrades_.clear();
 }
 
-core::Result<TournamentArenaStage> TournamentArenas::arenaStage(std::string_view map) const {
+std::size_t TournamentArenas::arenaOf(std::string_view map) const {
+  std::optional<std::int32_t> marked;
+  if (files_ != nullptr) {
+    if (const auto maps = assets::loadMapTable(*files_)) {
+      const assets::MapEntry* entry = maps->find(map);
+      marked = entry != nullptr ? entry->arena : std::nullopt;
+    }
+  }
+  return game::tournament::arenaFor(*arena_, map, marked);
+}
+
+std::size_t TournamentArenas::arenaIndex(std::string_view map, std::string_view model) const {
+  if (!model.empty()) {
+    const auto found = std::ranges::find(arena_->arenas, model, &game::tournament::Arena::model);
+    if (found != arena_->arenas.end()) {
+      return static_cast<std::size_t>(found - arena_->arenas.begin());
+    }
+    core::logWarning("[collections] no arena with the model {}; the map's arena", model);
+  }
+  return arenaOf(map);
+}
+
+core::Result<TournamentArenaStage> TournamentArenas::arenaStage(std::string_view map,
+                                                                std::string_view model) const {
   if (!arena_ || files_ == nullptr) {
     return core::fail("no arena rules");
   }
-  const std::size_t index = game::tournament::arenaFor(*arena_, map);
+  const std::size_t index = arenaIndex(map, model);
   core::logDebug(
       "[port:tournament] STD_initializeTournament (std_setup.c:243): arena {} for map {}", index,
       map);
@@ -80,12 +107,12 @@ core::Result<TournamentArenaStage> TournamentArenas::arenaStageAt(std::size_t in
                               .music = arena_->music};
 }
 
-std::optional<MatchMusic> TournamentArenas::matchMusicOf(std::string_view map) const {
+std::optional<MatchMusic> TournamentArenas::matchMusicOf(std::string_view map,
+                                                         std::string_view model) const {
   if (!arena_ || !arena_->music) {
     return std::nullopt;
   }
-  const game::tournament::Arena& arena =
-      arena_->arenas.at(game::tournament::arenaFor(*arena_, map));
+  const game::tournament::Arena& arena = arena_->arenas.at(arenaIndex(map, model));
   if (!arena.musicFont) {
     return std::nullopt;
   }

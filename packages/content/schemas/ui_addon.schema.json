@@ -15,7 +15,7 @@
       "description": "A ui addon: the document (an asset id without the extension, relative to the addon's folder) that shows each screen it covers. The rest keep the default UI's.",
       "type": "object",
       "minProperties": 1,
-      "maxProperties": 64,
+      "maxProperties": 128,
       "propertyNames": { "pattern": "^[a-z0-9_]{1,64}$" },
       "additionalProperties": { "type": "string", "pattern": "^[a-z0-9_]+(/[a-z0-9_]+)*$" }
     },

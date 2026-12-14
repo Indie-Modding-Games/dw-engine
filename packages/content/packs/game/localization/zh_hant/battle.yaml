@@ -1,0 +1,123 @@
+# The battle screen (ui/battle) and the battle's own keys (packages/game/battle: text_keys.hpp). The command row shows the
+# original's command names (btl.command_names) and move names; command.* is the engine's fallback for tools.
+command.none: "無"
+command.flee: "逃跑"
+command.attack: "攻擊"
+command.your_call: "自由行動"
+command.moderate: "適度"
+command.distance: "保持距離"
+command.defend: "防禦"
+command.change: "更換"
+command.technique_1: "招式1"
+command.technique_2: "招式2"
+command.technique_3: "招式3"
+command.technique_4: "招式4"
+command.finisher: "必殺技"
+outcome.victory: "勝利！"
+outcome.fled: "成功逃脫了。"
+outcome.defeat: "戰敗了……"
+# The bits the player holds, in the box the won bits move into.
+outcome.total: "合計"
+status.poison: "中毒"
+status.confusion: "混亂"
+status.stun: "暈眩"
+status.flatten: "壓扁"
+# The end box types the original's own lines (btl.battle_effect_messages); these finish one or are the engine's. The
+# marks are the original's: {color:7} yellow, {color:1} white, {br} a new row, {wait} the row that ends the line and
+# waits. {amount} is the MP bonus in percent, after the original's "reduced by".
+result.mp_bonus_percent: " {amount}%！{wait}"
+# {amount} is the bits won.
+result.bits: "獲得了{amount} {amount:Bits|Bits}。"
+# {amount} is how many lives the partner lost.
+result.lives_lost: "你的夥伴失去了{br}{color:7}{amount}{color:1}{amount:條|條}命。{wait}"
+# {name} is the item's name and {amount} how many were lost.
+result.item_lost: "失去了{color:7}{name}{color:1}{br}x{amount}。{wait}"
+# {name} is the name of who joined the city.
+result.recruit_joined: "{color:7}{name}{color:1}{br}要搬到城鎮來了！{wait}"
+result.wild_evolved: "野生的{color:7}{subject}{color:1}{br}進化成了{color:7}{name}{color:1}！{wait}"
+# The short label before a healing or raise number over a fighter (modern look; the original look draws the icon).
+number_icon.hp: "HP"
+number_icon.mp: "MP"
+number_icon.offense: "攻"
+number_icon.defense: "防"
+number_icon.speed: "速"
+# {seconds} is the time left to get back up.
+revive_countdown: "站起來！{seconds}"
+# After a technique's name on the strip: the MP it costs the partner ({mp}, a number).
+mp_cost: "{mp} MP"
+finisher: "必殺技"
+# The finisher gauge's word and the "press" mark once it is full, which the original look draws over the gauge
+# (one more letter of the word for each step the gauge fills; in English it shows the original's pictures).
+finisher_word: "必殺！！"
+finisher_push: "按"
+# The word of the banner that opens a battle, in cells of the original's banner pieces: '#' a piece,
+# '.' a gap, 8 rows; a letter ends at a column with no piece, and at most 200 pieces fit. English
+# draws the original's own word.
+banner_shape: |-
+  #####.....##....######..######.##.....######
+  ##..##....##......##......##...##.....##....
+  ##..##...####.....##......##...##.....##....
+  #####...##..##....##......##...##.....######
+  ##..##..##..##....##......##...##.....##....
+  ##..##.########...##......##...##.....##....
+  ##..##.##....##...##......##...##.....##....
+  #####..##....##...##......##...######.######
+charge: "蓄滿必殺！"
+charge_hint: "連續按"
+prompt.command: "下達指令"
+prompt.bag: "道具"
+prompt.cheer: "加油"
+# The bag in battle: the button that opens it.
+bag.open: "道具"
+# The marks over the fighters of a cup match between two of the same species (STD_renderPlayerMarker).
+mark.partner: "1P"
+mark.rival: "COM"
+# Quick battles: the plate while a fight runs at twice the speed.
+fast: "x2"
+# The Folder battle (apps/docs/architecture/folder-battle.md): the strip's stances and the drop of the waiting orders, the
+# order queue's label, the active order's phase and the defense bar's word and break.
+stance.aggressive: "猛攻"
+stance.hold: "待命"
+stance.distance: "保持距離"
+stance.guard: "防守"
+folder.cancel_orders: "清除指令"
+folder.queue: "指令"
+folder.target: "目標"
+folder.phase.processing: "思考中"
+folder.phase.positioning: "移動中"
+folder.phase.preparing: "瞄準中"
+folder.phase.executing: "行動中"
+folder.phase.recovering: "恢復中"
+# A technique's reach beside its name on the strip: its area and whether it hits the own side too.
+folder.area.around_self: "自身周圍"
+folder.area.around_target: "目標周圍"
+folder.area.global: "全場"
+folder.friendly_fire: "也會打中隊友"
+folder.broken: "防禦被破了！"
+folder.guard: "防禦"
+folder.end.interrupted: "被打斷"
+folder.end.invalid: "無效"
+folder.end.cancelled: "已取消"
+folder.end.replaced: "已替換"
+# A Folder order's endings told apart: the trainer's own cancel and the move that replaced one.
+folder.end.annulled: "已撤銷"
+folder.end.replaced_by: "被{move}取代"
+# The stance chip while the break holds it, and its countdown.
+folder.forced: "強制"
+folder.seconds: "{seconds}秒"
+# The finisher gauge once it is full.
+finisher_ready: "準備好了！"
+folder.problem.empty_slot: "那裡沒有招式"
+folder.problem.not_enough_mp: "MP不足"
+folder.problem.finisher_not_ready: "必殺技尚未就緒"
+folder.problem.no_target: "沒有可瞄準的敵人"
+folder.problem.target_gone: "目標已經不在了"
+folder.problem.unreachable: "碰不到敵人"
+folder.problem.stunned: "暈眩中：聽不到指令"
+specialty.0: "火焰"
+specialty.1: "格鬥"
+specialty.2: "空中"
+specialty.3: "大地"
+specialty.4: "冰霜"
+specialty.5: "機械"
+specialty.6: "汙穢"

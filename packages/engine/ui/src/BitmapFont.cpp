@@ -8,6 +8,8 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <span>
+#include <string>
 #include <utility>
 
 #include "messages.hpp"
@@ -62,6 +64,53 @@ void addCharacters(assets::YamlReader& reader, const core::YamlNode& entry,
   }
 }
 
+// Reads a list of glyphs into `glyphs`, each checked against the atlas.
+void readGlyphs(assets::YamlReader& reader, std::span<const core::YamlNode> entries,
+                const assets::Image& atlas, int cellWidth, int cellHeight,
+                std::map<char32_t, BitmapGlyph>& glyphs) {
+  for (const core::YamlNode& entry : entries) {
+    const BitmapGlyph glyph{.x = reader.integer<int>(reader.field(entry, "x")),
+                            .y = reader.integer<int>(reader.field(entry, "y")),
+                            .advance = reader.integer<int>(reader.field(entry, "width"))};
+    const bool inside = glyph.x >= 0 && glyph.y >= 0 && glyph.advance >= 0 &&
+                        std::cmp_less_equal(glyph.x + cellWidth, atlas.width) &&
+                        std::cmp_less_equal(glyph.y + cellHeight, atlas.height);
+    if (reader.ok() && !inside) {
+      reader.fail(entry, messages::GlyphOutsideAtlas);
+    }
+    addCharacters(reader, entry, glyph, glyphs);
+  }
+}
+
+// The characters of a UTF-8 text.
+std::vector<char32_t> charactersOf(std::string_view text) {
+  std::vector<char32_t> characters;
+  for (Rml::StringIteratorU8 it{text.data(), text.data(), text.data() + text.size()}; it; ++it) {
+    characters.push_back(static_cast<char32_t>(*it));
+  }
+  return characters;
+}
+
+// Reads the kerning groups: every glyph of `left` before every one of `right` moves `delta`; the
+// first group that names a pair decides.
+void readKerning(assets::YamlReader& reader, const core::YamlNode& tree,
+                 std::map<std::pair<char32_t, char32_t>, int>& kerning) {
+  const core::YamlNode* groups = tree.find("kerning");
+  if (groups == nullptr) {
+    return;
+  }
+  for (const core::YamlNode& group : reader.sequence(*groups, "kerning")) {
+    const std::string lefts = reader.text(reader.field(group, "left"));
+    const std::string rights = reader.text(reader.field(group, "right"));
+    const int delta = reader.integer<int>(reader.field(group, "delta"));
+    for (const char32_t left : charactersOf(lefts)) {
+      for (const char32_t right : charactersOf(rights)) {
+        kerning.try_emplace({left, right}, delta);
+      }
+    }
+  }
+}
+
 } // namespace
 
 bool isSpace(char32_t character) {
@@ -97,17 +146,15 @@ core::Result<BitmapFont> BitmapFont::parse(std::string_view meta, assets::Image 
   if (reader.ok() && (baseline < 1 || baseline > font.cellHeight_)) {
     reader.fail(*tree, messages::BaselineOutsideCell);
   }
-  for (const core::YamlNode& entry : reader.sequence(reader.field(*tree, "glyphs"), "glyphs")) {
-    const BitmapGlyph glyph{.x = reader.integer<int>(reader.field(entry, "x")),
-                            .y = reader.integer<int>(reader.field(entry, "y")),
-                            .advance = reader.integer<int>(reader.field(entry, "width"))};
-    const bool inside = glyph.x >= 0 && glyph.y >= 0 && glyph.advance >= 0 &&
-                        std::cmp_less_equal(glyph.x + font.cellWidth_, atlas.width) &&
-                        std::cmp_less_equal(glyph.y + font.cellHeight_, atlas.height);
-    if (reader.ok() && !inside) {
-      reader.fail(entry, messages::GlyphOutsideAtlas);
-    }
-    addCharacters(reader, entry, glyph, font.glyphs_);
+  readGlyphs(reader, reader.sequence(reader.field(*tree, "glyphs"), "glyphs"), atlas,
+             font.cellWidth_, font.cellHeight_, font.glyphs_);
+  if (const core::YamlNode* condensed = tree->find("condensed")) {
+    readGlyphs(reader, reader.sequence(*condensed, "condensed"), atlas, font.cellWidth_,
+               font.cellHeight_, font.extras_.condensed);
+  }
+  readKerning(reader, *tree, font.extras_.kerning);
+  if (const core::YamlNode* fixed = tree->find("fixed_space")) {
+    font.extras_.fixedSpace = reader.boolean(*fixed);
   }
   font.atlas_ = std::move(atlas);
   if (reader.ok()) {
@@ -117,9 +164,19 @@ core::Result<BitmapFont> BitmapFont::parse(std::string_view meta, assets::Image 
   return reader.finish(std::move(font), messages::BitmapFontContext);
 }
 
-const BitmapGlyph* BitmapFont::glyph(char32_t character) const {
+const BitmapGlyph* BitmapFont::glyph(char32_t character, bool condensed) const {
+  if (condensed) {
+    if (auto narrow = extras_.condensed.find(character); narrow != extras_.condensed.end()) {
+      return &narrow->second;
+    }
+  }
   auto found = glyphs_.find(character);
   return found == glyphs_.end() ? nullptr : &found->second;
+}
+
+int BitmapExtras::kern(char32_t left, char32_t right) const {
+  auto found = kerning.find({left, right});
+  return found == kerning.end() ? 0 : found->second;
 }
 
 std::vector<TextRun> BitmapFont::splitRuns(std::string_view text) const {

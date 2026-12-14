@@ -80,6 +80,9 @@ struct PartnerView {
   // How soon each need does lasting harm if left alone, from the clock's time now
   // (game::partner::needDeadlinesOf; GameSession::partnerView fills it, viewOf leaves it empty).
   game::partner::NeedDeadlines needDeadlines;
+  // Whether a scold now counts more: right after a refusal or a poop on the ground
+  // (MoodState::scoldBoost Ready).
+  bool scoldCounts = false;
   // How the partner feels about the map it is on.
   game::partner::AreaResponse area = game::partner::AreaResponse::Neutral;
   PartnerRecord record;

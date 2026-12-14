@@ -158,6 +158,15 @@ The tests: `tests/script_warps_command_tests.cpp`, with synthetic content (a mod
 one with `DWE_CONTENT` that checks that the base pack's two documents come out byte for byte and that the game pack's
 patches are followed.
 
+## `dwx validate` and a pack's species folders
+
+`dwx validate` mounts the `species/<author>.<name>/` folders of the packs it checks as the game mounts a mod's
+(`species::SpeciesPacks`), so a map, a patch or a table that names one of their species (`"sample:pebblemon"`)
+finds its model. They are mounted only when the stack has the `base` and `game` packs they build on (with the
+player's content, `--with` it); without them the references stay unknown. Their files are checked as species
+folders, not again as the pack's documents. The test is
+`tests/ValidateSpeciesFoldersTests.cpp`.
+
 ## `dwx validate`'s reach audit
 
 On the collision as the field loads it (map patches, then `field/collision_fixes`), `dwx validate` walks the player's

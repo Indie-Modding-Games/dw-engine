@@ -34,6 +34,7 @@ result.lives_lost: "파트너가 목숨을{br}{color:7}{amount}{color:1}개 잃�
 result.item_lost: "{color:7}{name}{color:1}을(를){br}{amount}개 잃었다.{wait}"
 # {name} is the name of who joined the city.
 result.recruit_joined: "{color:7}{name}{color:1}이(가){br}마을로 이사 온다!{wait}"
+result.wild_evolved: "야생 {color:7}{subject}{color:1}이(가){br}{color:7}{name}{color:1}(으)로 진화했다!{wait}"
 # The short label before a healing or raise number over a fighter (modern look; the original look draws the icon).
 number_icon.hp: "HP"
 number_icon.mp: "MP"
@@ -110,3 +111,10 @@ folder.problem.no_target: "노릴 적이 없음"
 folder.problem.target_gone: "적이 사라짐"
 folder.problem.unreachable: "적에게 닿지 않음"
 folder.problem.stunned: "기절: 명령을 못 들음"
+specialty.0: "불꽃"
+specialty.1: "격투"
+specialty.2: "바람"
+specialty.3: "대지"
+specialty.4: "얼음"
+specialty.5: "기계"
+specialty.6: "오물"

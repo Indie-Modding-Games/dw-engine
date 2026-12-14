@@ -1,0 +1,17 @@
+/* The stones game in the modern look: the speech box takes the story textbox's sheet (../story_textbox/style.rcss) and
+   the recruit bar the HUD's chip (../hud/style.rcss) with its hairline border, its texts as captions, the perfect
+   score and the standing while ahead in amber.
+
+   Every rule is scoped to #recruit:not(.skin-original): the skins that extend this one mark it skin-original in their
+   skin.yaml (document_classes) and keep none of it. */
+
+#recruit:not(.skin-original) {
+	border: 1dp #2e3a4a;
+	border-radius: 8dp;
+	background-color: #0d121ab8;
+	font-size: 14dp;
+	color: #e9eef5;
+}
+
+#recruit:not(.skin-original) #recruit-perfect,
+#recruit:not(.skin-original).ahead #recruit-standing { color: #f2a93b; }

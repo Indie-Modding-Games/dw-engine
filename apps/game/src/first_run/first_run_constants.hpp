@@ -26,6 +26,7 @@ inline constexpr std::string_view SentencesTemplate = "{} {}";
 
 inline constexpr std::string_view FontFile = "ui/fonts/noto_sans_regular.ttf";
 inline constexpr std::array CjkFonts{
+    CjkFont{.language = "zh_hant", .file = "ui/fonts/cjk/noto_sans_cjk_tc.otf"},
     CjkFont{.language = "zh", .file = "ui/fonts/cjk/noto_sans_cjk_sc.otf"},
     CjkFont{.language = "ja", .file = "ui/fonts/cjk/noto_sans_cjk_jp.otf"},
     CjkFont{.language = "ko", .file = "ui/fonts/cjk/noto_sans_cjk_kr.otf"},

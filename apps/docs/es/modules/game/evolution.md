@@ -98,6 +98,10 @@ Los destinos de los objetos de evolución (`EVOLUTION_ITEM_TARGET`) salen de `ev
 nombra `item_effects`. El ruleset `original` la nombra, así que el contenido extraído antes de que `dwx` la escribiera
 hay que extraerlo de nuevo.
 
+`items.full_evolution` (añadido del motor, `false` en `original`) hace que una evolución por objeto gane stats y el
+bonus de vida como cualquier otra; `items.tamer_level` (también `false`) le deja tirar además el nivel de jugador. Con
+los dos apagados una evolución por objeto no da ninguno, como en el original.
+
 | Rareza (`quirks:`) | Con `true` (original) |
 |---|---|
 | `rookie_stat_tie_picks_last` | En un empate de stats de novato cuenta el último (diseño previsto, se mantiene) |
@@ -265,6 +269,28 @@ Tests: `packages/session/tests/rare_items_tests.cpp` (esquema y rulesets, probab
 ids `game:`), `a pack's evolution item, a row with no original number, works as an Ultimate's does`
 (`packages/game/evolution/tests/specials_tests.cpp`), la composición del icono y la especie de la descripción en
 `table_composition_tests.cpp` y `bag_view_tests.cpp`.
+
+## Evoluciones ganadas
+
+Una mejora del motor que un paquete añade como datos; sin ellos nada cambia, así que el juego base no tiene ninguna. La
+sección opcional `earned_evolutions` del ruleset (esquema `ruleset_earned_evolutions`) lista reglas como «al perder una
+vida, 25 % de probabilidad de pasar a la forma Y»:
+
+```yaml
+# rules/<id>/earned_evolutions.yaml
+evolutions:
+  - { on: lost_life, from: [forma_a, forma_b], chance_percent: 25, to: forma_y }
+  - { on: lost_life, chance_percent: 5, to: forma_z }   # cualquier forma
+  - { on: lost_life, chance_percent: 50, to: forma_w, min_stats: { offense: 300, brain: 200 } }
+```
+
+`on` es el disparador: `lost_life`, el compañero pierde una vida y sigue vivo (`EventKind::LostLife`, no la última vida).
+`from` limita la regla a esas formas (cualquiera si falta); una regla nunca convierte al compañero en la forma que ya
+es. `min_stats` (opcional; `hp`, `mp`, `offense`, `defense`, `speed`, `brain`) es la comprobación de stats: la regla
+solo tira cuando cada stat nombrado del compañero (sus stats criados, `PartnerStats::base`) llega al menos a ese valor. `EvolutionAdapter` lee la sección con `EarnedEvolutions::read` y, con el evento, tira cada regla que encaja en orden
+(`Random::chance`) hasta que una acierta; entonces el compañero evoluciona a `to` como en la evolución de un script
+(`EvolutionActions::evolveByScript`: la escena, la marca de criado y el registro). Una forma desconocida se anota en el
+log y se salta. Pruebas: `EarnedEvolutionsTests.cpp`.
 
 ## Todas las especies como compañero
 

@@ -6,7 +6,6 @@
 #include <YamlReader.hpp>
 
 #include <algorithm>
-#include <charconv>
 #include <cstddef>
 #include <initializer_list>
 #include <span>
@@ -52,22 +51,7 @@ std::vector<DamageTickStep> readDamageTick(ValueReader& in, const YamlNode& node
 }
 
 AffinityMap readAffinityMap(ValueReader& in, const YamlNode& node, std::string_view what) {
-  AffinityMap map;
-  if (!node.isMapping()) {
-    in.yaml().fail(node, messages::formatMessage(messages::NotAffinityKey, what));
-    return map;
-  }
-  for (const core::YamlEntry& entry : node.entries()) {
-    std::int32_t affinity = 0;
-    const auto parsed =
-        std::from_chars(entry.key.data(), entry.key.data() + entry.key.size(), affinity);
-    if (parsed.ec != std::errc{} || parsed.ptr != entry.key.data() + entry.key.size()) {
-      in.yaml().fail(entry.value, messages::formatMessage(messages::NotAffinityKey, entry.key));
-      break;
-    }
-    map.emplace_back(affinity, in.yaml().integer<std::int32_t>(entry.value));
-  }
-  return map;
+  return in.numberedValues(node, messages::NotAffinityKey, what);
 }
 
 AffinityRules readAffinity(ValueReader& in, const YamlNode& node) {
@@ -77,6 +61,7 @@ AffinityRules readAffinity(ValueReader& in, const YamlNode& node) {
   }
   const std::span<const YamlNode> rows =
       in.yaml().sequence(in.field(node, "factors"), "factors", SpecialCount);
+  affinity.factors.assign(SpecialCount, std::vector<std::int32_t>(SpecialCount, 0));
   for (std::size_t row = 0; row < rows.size(); ++row) {
     const std::span<const YamlNode> cells =
         in.yaml().sequence(rows[row], "a row of factors", SpecialCount);
@@ -442,7 +427,14 @@ core::Result<BattleRules> readBattleRules(const ruleset::Ruleset& ruleset) {
   if (!section) {
     return std::unexpected{section.error()};
   }
-  return readBattleRules(**section);
+  auto rules = readBattleRules(**section);
+  if (!rules) {
+    return rules;
+  }
+  if (auto added = applyRulesetAdditions(*rules, ruleset); !added) {
+    return std::unexpected{added.error()};
+  }
+  return rules;
 }
 
 core::Result<void> checkBattleSectionWith(const ruleset::Section& section,
@@ -460,14 +452,16 @@ core::Result<void> checkBattleSection(const ruleset::Section& section) {
 
 std::int32_t affinityOf(const AffinityRules& affinity, std::int32_t moveSpecial,
                         std::int32_t defenderSpecial) {
-  const auto inTable = [](std::int32_t special) {
-    return special >= 0 && std::cmp_less(special, SpecialCount);
+  const auto inTable = [&affinity](std::int32_t special) {
+    return special >= 0 && std::cmp_less(special, affinity.factors.size());
   };
   if (!inTable(moveSpecial) || !inTable(defenderSpecial)) {
     return affinity.emptySlot;
   }
-  return affinity.factors.at(static_cast<std::size_t>(moveSpecial))
-      .at(static_cast<std::size_t>(defenderSpecial));
+  const std::vector<std::int32_t>& row = affinity.factors.at(static_cast<std::size_t>(moveSpecial));
+  return std::cmp_less(defenderSpecial, row.size())
+             ? row.at(static_cast<std::size_t>(defenderSpecial))
+             : affinity.emptySlot;
 }
 
 std::int32_t mapAffinity(const AffinityMap& map, std::int32_t affinity) {

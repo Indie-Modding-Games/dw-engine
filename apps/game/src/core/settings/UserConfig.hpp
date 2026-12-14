@@ -20,6 +20,9 @@ struct UserConfig {
   DisplayStart display;
 
   [[nodiscard]] static UserConfig read(const Options& options, bool kept);
+  // The settings of a given file, read only (an autotest's settings: route key): never saved.
+  [[nodiscard]] static UserConfig readOnly(const Options& options,
+                                           const std::filesystem::path& file);
   // Writes the settings to their file, when the run keeps one.
   void save() const;
 };

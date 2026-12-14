@@ -7,3 +7,4 @@ cancel: "キャンセル"
 # The currency, in the menus that label it.
 bits: "ビット"
 details_logged: "詳しくはゲームのログにあります。"
+skip_count: "{skip} スキップ"

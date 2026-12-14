@@ -6,6 +6,7 @@
 namespace dwe::app::messages {
 
 inline constexpr std::string_view NoGameClock = "field scene: no game clock";
+inline constexpr std::string_view NoNpcActor = "field scene: NPC slot {} has no actor";
 inline constexpr std::string_view NoPlayerClip = "field scene: the player has no clip {}";
 // The clip id, the model.
 inline constexpr std::string_view PartnerClipMissing =

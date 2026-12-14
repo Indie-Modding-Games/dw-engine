@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <optional>
 #include <utility>
+#include <vector>
 
 namespace dwe::game::gym {
 namespace {
@@ -51,6 +52,18 @@ std::optional<OrderRows> orderRows(const BrainLearning& rules, const BrainMilest
     rows = OrderRows{.first = rank, .second = hasSecondLine(rank) ? rank : second};
   }
   return rows;
+}
+
+void addSpecialMoves(BrainLearning& rules, std::size_t special, std::vector<std::int32_t> moves) {
+  if (moves.size() > rules.weights.size()) {
+    moves.resize(rules.weights.size());
+  }
+  if (rules.movesBySpecial.size() <= special) {
+    rules.movesBySpecial.resize(special + 1);
+  }
+  if (rules.movesBySpecial.at(special).empty()) {
+    rules.movesBySpecial.at(special) = std::move(moves);
+  }
 }
 
 std::optional<std::int32_t> trainingMove(const BrainLearning& rules, const Specials& specials,

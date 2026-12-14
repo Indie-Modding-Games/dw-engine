@@ -70,6 +70,42 @@ entries:
     value: Number
     summary: "The partner's maximum HP or MP."
   - kind: Setting
+    name: "hud.alert.<n>.label"
+    value: Text
+    summary: "The text key of an alert: low HP, low MP, a scold that would count."
+  - kind: Setting
+    name: "hud.alert.<n>.active"
+    value: Boolean
+    summary: "Whether the alert holds now."
+  - kind: Setting
+    name: "hud.alert.<n>.icon"
+    value: Text
+    summary: "The image of the alert's item icon (low HP and low MP: an item that heals it), empty for none."
+  - kind: Setting
+    name: "hud.alert.<n>.icon_rect"
+    value: Text
+    summary: "The icon's rectangle in its image, x y width height."
+  - kind: Setting
+    name: "hud.care.count"
+    value: Number
+    summary: "The rows of the care menu: the partner's needs now."
+  - kind: Setting
+    name: "hud.care.<n>.need"
+    value: Text
+    summary: "A row's need, the most urgent first: hunger, sleep, toilet, tired, injured, sick, low_hp, low_mp or scold."
+  - kind: Setting
+    name: "hud.care.<n>.filter"
+    value: Text
+    summary: "The kind of item that answers it (food, hp, mp, medicine), empty when no item does."
+  - kind: Setting
+    name: "hud.care.<n>.urgent"
+    value: Boolean
+    summary: "Whether the need is urgent: it does harm within the hour, sickness or low HP."
+  - kind: Setting
+    name: "hud.care.urgent"
+    value: Boolean
+    summary: "Whether any need is urgent, for the HUD's badge."
+  - kind: Setting
     name: "hud.need.<n>.label"
     value: Text
     summary: "The text key of a need (hunger, sleep, toilet...)."
@@ -117,6 +153,30 @@ entries:
     name: "hud.danger.<n>.y"
     value: Number
     summary: "Where the mark hangs, as a percentage of the window's height."
+  - kind: Setting
+    name: "hud.farm.revision"
+    value: Number
+    summary: "Goes up each time the farm bubble below changes."
+  - kind: Setting
+    name: "hud.farm.visible"
+    value: Boolean
+    summary: "Whether the meat farmer shows the Meat bubble: a harvest waits."
+  - kind: Setting
+    name: "hud.farm.x"
+    value: Number
+    summary: "Where the bubble hangs, as a percentage of the window's width."
+  - kind: Setting
+    name: "hud.farm.y"
+    value: Number
+    summary: "Where the bubble hangs, as a percentage of the window's height."
+  - kind: Setting
+    name: "hud.farm.icon"
+    value: Text
+    summary: "The Meat's icon image."
+  - kind: Setting
+    name: "hud.farm.icon_rect"
+    value: Text
+    summary: "The Meat's icon cell in that image."
   - kind: Setting
     name: "hud.partner.area"
     value: Number
@@ -234,9 +294,21 @@ entries:
     value: Boolean
     summary: "The need meters on the field."
   - kind: Option
+    name: "care_menu"
+    value: Boolean
+    summary: "The care menu and the badge when a need is urgent."
+  - kind: Option
+    name: "care_bubbles"
+    value: Boolean
+    summary: "Low HP, low MP and a scold that would count in the partner's bubble."
+  - kind: Option
     name: "danger_alert"
     value: Boolean
     summary: "The mark over the wild monsters that would crush the partner."
+  - kind: Option
+    name: "farm_bubble"
+    value: Boolean
+    summary: "The Meat bubble over the meat farmer while a harvest waits."
   - kind: Command
     name: "open_menu"
     value: None

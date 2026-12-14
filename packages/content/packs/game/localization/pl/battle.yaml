@@ -1,0 +1,124 @@
+# The battle screen (ui/battle) and the battle's own keys (packages/game/battle: text_keys.hpp). The command row shows the
+# original's command names (btl.command_names) and move names; command.* is the engine's fallback for tools.
+command.none: "Brak"
+command.flee: "Uciekaj"
+command.attack: "Atak"
+command.your_call: "Jak uważasz"
+command.moderate: "Umiar"
+command.distance: "Dystans"
+command.defend: "Obrona"
+command.change: "Zmiana"
+command.technique_1: "Technika 1"
+command.technique_2: "Technika 2"
+command.technique_3: "Technika 3"
+command.technique_4: "Technika 4"
+command.finisher: "Cios kończący"
+outcome.victory: "Zwycięstwo!"
+outcome.fled: "Udało się uciec."
+outcome.defeat: "Porażka..."
+# The bits the player holds, in the box the won bits move into.
+outcome.total: "Razem"
+status.poison: "Zatruty"
+status.confusion: "Skołowany"
+status.stun: "Ogłuszony"
+status.flatten: "Spłaszczony"
+# The end box types the original's own lines (btl.battle_effect_messages); these finish one or are the engine's. The
+# marks are the original's: {color:7} yellow, {color:1} white, {br} a new row, {wait} the row that ends the line and
+# waits. {amount} is the MP bonus in percent, after the original's "reduced by".
+result.mp_bonus_percent: " {amount}%!{wait}"
+# {amount} is the bits won.
+result.bits: "Zdobyto {amount} {amount:bit|bity|bitów}."
+# {amount} is how many lives the partner lost.
+result.lives_lost: "Twój partner stracił{br}{color:7}{amount}{color:1} {amount:życie|życia|żyć}.{wait}"
+# {name} is the item's name and {amount} how many were lost.
+result.item_lost: "Stracono {color:7}{name}{color:1}{br}x{amount}.{wait}"
+# {name} is the name of who joined the city.
+result.recruit_joined: "{color:7}{name}{color:1}{br}przeprowadzi się do miasta!{wait}"
+result.wild_evolved: "Dziki {color:7}{subject}{color:1}{br}digiewoluował w {color:7}{name}{color:1}!{wait}"
+# The short label before a healing or raise number over a fighter (modern look; the original look draws the icon).
+number_icon.hp: "HP"
+number_icon.mp: "MP"
+number_icon.offense: "ATK"
+number_icon.defense: "OBR"
+number_icon.speed: "SZB"
+# {seconds} is the time left to get back up.
+revive_countdown: "Wstawaj! {seconds}"
+# After a technique's name on the strip: the MP it costs the partner ({mp}, a number).
+mp_cost: "{mp} MP"
+finisher: "Cios kończący"
+# The finisher gauge's word and the "press" mark once it is full, which the original look draws over the gauge
+# (one more letter of the word for each step the gauge fills; in English it shows the original's pictures).
+finisher_word: "FINAŁ!!"
+finisher_push: "WCIŚNIJ"
+# The word of the banner that opens a battle, in cells of the original's banner pieces: '#' a piece,
+# '.' a gap, 8 rows; a letter ends at a column with no piece, and at most 200 pieces fit. English
+# draws the original's own word.
+banner_shape: |-
+  ##...##...##...##.....##..##...##..
+  ##...##..####..##.....##.##...####.
+  ##...##.##..##.##.....####...##..##
+  ##.#.##.##..##.##.....###....##..##
+  ##.#.##.######.##.....###....######
+  #######.##..##.##.....####...##..##
+  ###.###.##..##.##.....##.##..##..##
+  ##...##.##..##.######.##..##.##..##
+charge: "Naładuj cios kończący!"
+charge_hint: "Wciskaj szybko"
+prompt.command: "Wydaj rozkaz"
+prompt.bag: "Przedmioty"
+prompt.cheer: "Dopinguj"
+# The bag in battle: the button that opens it.
+bag.open: "Przedmioty"
+# The marks over the fighters of a cup match between two of the same species (STD_renderPlayerMarker).
+mark.partner: "1P"
+mark.rival: "COM"
+# Quick battles: the plate while a fight runs at twice the speed.
+fast: "x2"
+# The Folder battle (apps/docs/architecture/folder-battle.md): the strip's stances and the drop of the waiting orders, the
+# order queue's label, the active order's phase and the defense bar's word and break.
+stance.aggressive: "Ofensywa"
+stance.hold: "Postój"
+stance.distance: "Dystans"
+stance.guard: "Osłona"
+folder.cancel_orders: "Wyczyść kolejkę"
+folder.queue: "Rozkazy"
+folder.target: "Cel"
+folder.phase.processing: "Myśli"
+folder.phase.positioning: "Idzie"
+folder.phase.preparing: "Celuje"
+folder.phase.executing: "Działa"
+folder.phase.recovering: "Regeneruje się"
+# A technique's reach beside its name on the strip: its area and whether it hits the own side too.
+folder.area.around_self: "Obszar wokół siebie"
+folder.area.around_target: "Obszar wokół celu"
+folder.area.global: "Całe pole"
+folder.friendly_fire: "trafia też sojuszników"
+folder.broken: "Obrona przełamana!"
+folder.guard: "Obrona"
+folder.end.interrupted: "Przerwano"
+folder.end.invalid: "Nieprawidłowy"
+folder.end.cancelled: "Anulowano"
+folder.end.replaced: "Zastąpiono"
+# A Folder order's endings told apart: the trainer's own cancel and the move that replaced one.
+folder.end.annulled: "Odwołano"
+folder.end.replaced_by: "Zastąpiono: {move}"
+# The stance chip while the break holds it, and its countdown.
+folder.forced: "wymuszona"
+folder.seconds: "{seconds}s"
+# The finisher gauge once it is full.
+finisher_ready: "Gotowe!"
+folder.problem.empty_slot: "Tu nie ma techniki"
+folder.problem.not_enough_mp: "Za mało MP"
+folder.problem.finisher_not_ready: "Cios kończący niegotowy"
+folder.problem.no_target: "Brak wroga do namierzenia"
+folder.problem.target_gone: "Wróg zniknął"
+folder.problem.unreachable: "Nie sięga wroga"
+folder.problem.stunned: "Ogłuszony: nie słucha"
+# The base specialties' names, by number, for the weather's marks (battle.weather.up and down).
+specialty.0: "OGIEŃ"
+specialty.1: "WALKA"
+specialty.2: "POWIETRZE"
+specialty.3: "ZIEMIA"
+specialty.4: "LÓD"
+specialty.5: "METAL"
+specialty.6: "BRUD"

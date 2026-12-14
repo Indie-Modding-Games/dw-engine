@@ -1,18 +1,15 @@
 #include <CoreLog.hpp>
-#include <CoreNumberText.hpp>
 #include <FileSystem.hpp>
 #include <LocalizationCatalog.hpp>
 #include <TextTable.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <algorithm>
-#include <charconv>
 #include <cmath>
 #include <format>
 #include <iterator>
 #include <map>
 #include <set>
-#include <system_error>
 #include <utility>
 
 #include "messages.hpp"
@@ -293,61 +290,6 @@ std::string formatText(std::string_view text, std::span<const TextArgument> argu
     at = close + 1;
   }
   return formatted;
-}
-
-PluralCategory pluralCategory(std::string_view language, double count) {
-  const std::string_view base = language.substr(0, language.find('_'));
-  const double size = std::abs(count);
-  const bool whole = std::trunc(size) == size;
-  if (base == "zh" || base == "ja" || base == "ko") {
-    return PluralCategory::Other;
-  }
-  if (base == "fr" || base == "pt") {
-    return size < 2.0 ? PluralCategory::One : PluralCategory::Other;
-  }
-  if (base == "ru" || base == "uk") {
-    if (!whole || size >= LargestWholeNumber) {
-      return PluralCategory::Other;
-    }
-    const auto n = static_cast<long long>(size);
-    if (n % 10 == 1 && n % 100 != 11) {
-      return PluralCategory::One;
-    }
-    if (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) {
-      return PluralCategory::Few;
-    }
-    return PluralCategory::Many;
-  }
-  return size == 1.0 ? PluralCategory::One : PluralCategory::Other;
-}
-
-std::string_view pluralWord(const assets::PluralPlaceholder& plural, std::string_view count,
-                            std::string_view language) {
-  const std::span forms{plural.forms.data(), plural.formCount};
-  if (forms.empty()) {
-    return {};
-  }
-  double value = 0.0;
-  const auto [end, error] = core::fromChars(count.data(), count.data() + count.size(), value);
-  if (error != std::errc{} || end != count.data() + count.size()) {
-    return forms.back();
-  }
-  const PluralCategory category = pluralCategory(language, value);
-  if (forms.size() == 2) {
-    return category == PluralCategory::One ? forms[0] : forms[1];
-  }
-  if (forms.size() == 3) {
-    switch (category) {
-    case PluralCategory::One:
-      return forms[0];
-    case PluralCategory::Many:
-      return forms[2];
-    case PluralCategory::Few:
-    case PluralCategory::Other:
-      return forms[1];
-    }
-  }
-  return forms[std::min(static_cast<std::size_t>(category), forms.size() - 1)];
 }
 
 std::string numberText(double value) {

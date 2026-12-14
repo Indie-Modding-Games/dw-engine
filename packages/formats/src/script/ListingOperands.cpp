@@ -173,7 +173,8 @@ core::Result<Condition> readCondition(const YamlNode& entry, std::size_t index) 
   return Condition{.code = static_cast<std::uint8_t>(code),
                    .test = *test,
                    .combine = *combine,
-                   .arguments = std::move(*arguments)};
+                   .arguments = std::move(*arguments),
+                   .species = {}};
 }
 
 } // namespace

@@ -19,6 +19,14 @@ namespace dwe::ui::skintest {
 
 namespace {
 
+// Whether the skin marks as its own (skin-original) the panels of the screens drawn on the
+// collections sheet and the discard list's frame, so the modern look's rules stay off them.
+void checkSheetScreensMarked(const Ui& ui) {
+  CHECK(ui.elementHasClass("collections", "panel", "skin-original"));
+  CHECK(ui.elementHasClass("care_achievements", "panel", "skin-original"));
+  CHECK(ui.elementHasClass("discard_menu", "frame", "skin-original"));
+}
+
 // The screens a skin styles or lays out, its own and those of the pickable skins it extends.
 std::set<std::string> screensStyledBy(const SkinCatalog& skins, std::string_view id) {
   std::set<std::string> screens;
@@ -74,6 +82,7 @@ TEST_CASE(
   CHECK(ui->checkSkinDocuments().empty());
   CHECK(ui->elementHasClass("pause_menu", "panel", "skin-original"));
   CHECK(ui->elementHasClass("dialog", "panel", "skin-original"));
+  checkSheetScreensMarked(*ui);
   // The skin marks the field bars to fill in whole pips, as the original.
   CHECK(ui->elementHasClass("hud", "field-meter-0-bar", "pips"));
   // Nothing in the skin is refused (RmlUi's own complaints come as warnings too). The stand-in
@@ -127,6 +136,7 @@ TEST_CASE(
   loadEveryScreen(*ui);
   REQUIRE(ui->setSkin("devvago"));
   CHECK(ui->checkSkinDocuments().empty());
+  checkSheetScreensMarked(*ui);
   CHECK(ui->elementHasClass("pause_menu", "", "layout-tabs-minimal"));
   CHECK(ui->elementHasClass("pause_menu", "", "layout-medals-profile"));
   CHECK(ui->elementHasClass("partner_menu", "", "layout-pages-compact"));

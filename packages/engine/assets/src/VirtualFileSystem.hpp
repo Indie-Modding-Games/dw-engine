@@ -114,8 +114,11 @@ private:
   std::map<AssetId, std::vector<AssetSource>> assets_;
 };
 
-// Lists the asset files of a pack, sorted by id, leaving out its pack.yaml. Every file must give a
-// valid asset id and no two files may give the same one.
+// The folder at a pack's root that holds species folders (species/<author>.<name>/), which the
+// species packs load instead of the pack's own file list (apps/docs/modding/expansions.md).
+inline constexpr std::string_view PackSpeciesFolder = "species";
+// Lists the asset files of a pack, sorted by id, leaving out its pack.yaml and its species folder.
+// Every other file must give a valid asset id and no two files may give the same one.
 core::Result<std::vector<PackFile>> listPackFiles(const FileSystem& fileSystem,
                                                   const std::filesystem::path& root);
 

@@ -4,6 +4,7 @@
 #include <ItemEffectTable.hpp>
 #include <ItemTable.hpp>
 #include <ItemUseRules.hpp>
+#include <Ruleset.hpp>
 
 #include <optional>
 #include <string>
@@ -25,8 +26,9 @@ public:
   ItemCatalog(const assets::VirtualFileSystem* files, std::optional<assets::ItemTable> items,
               std::optional<assets::ItemEffectTable> effects);
 
-  // Reads the tables not given yet, once.
-  core::Result<void> load();
+  // Reads the tables not given yet, with the ruleset's table patches; again for another ruleset
+  // when that one or the last one patches them.
+  core::Result<void> load(const ruleset::Ruleset& rules);
   // data/items; only after load().
   [[nodiscard]] const assets::ItemTable& items() const;
   // data/item_effects, or nullptr before load().
@@ -43,6 +45,8 @@ public:
 private:
   const assets::VirtualFileSystem* files_;
   std::optional<assets::ItemTable> items_;
+  // The ruleset whose patches the tables read from the packs carry, if any had some.
+  std::optional<std::string> patchedBy_;
   std::optional<assets::ItemEffectTable> effects_;
   ItemUseRules useRules_;
 };

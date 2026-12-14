@@ -52,6 +52,28 @@ struct SpeciesCare {
   std::int32_t weight = 12;
   // The portrait camera.
   std::array<std::int32_t, 3> view{600, 200, -2000};
+  // A care-free partner (`care: { free: true }`).
+  bool free = false;
+};
+
+// species.yaml `finisher:`: the species' own finisher, a move its pack adds. Its defaults are the
+// base finishers' most common numbers.
+struct SpeciesFinisher {
+  std::int32_t power = 0;
+  // The move whose effect it plays; its own `effect/<id>/` when none.
+  std::optional<std::string> effect{};
+  // Its specialty; the species' first when none.
+  std::optional<std::int32_t> special{};
+  bool area = false;
+  bool dodgeable = false;
+  std::int32_t accuracy = 100;
+  std::int32_t status = 0;
+  std::int32_t statusChance = 0;
+  std::int32_t distance = 360000;
+  std::int32_t iframes = 1;
+  std::int32_t mpCost = 40;
+
+  friend bool operator==(const SpeciesFinisher&, const SpeciesFinisher&) = default;
 };
 
 // species.yaml: who the species is and how it fights and is raised.
@@ -70,6 +92,9 @@ struct SpeciesDefinition {
   SpeciesStats stats{};
   SpeciesCare care{};
   std::vector<std::string> moves{};
+  // Its specialties (one to three), the first the one its techniques come from.
+  std::vector<std::int32_t> specialties{0};
+  std::optional<SpeciesFinisher> finisher{};
   // The species it needs installed, by species id.
   std::vector<SpeciesId> dependencies{};
   // The base game's egg an egg without a model looks like.
@@ -118,6 +143,8 @@ struct ChartHint {
 struct SpeciesText {
   std::string name{};
   std::string description{};
+  // Its finisher's name, when species.yaml gives it one.
+  std::string finisher{};
 };
 
 // Its texts by language code (`en`, `es`, ...); English must be there.

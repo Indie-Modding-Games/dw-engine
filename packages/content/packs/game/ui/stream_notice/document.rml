@@ -1,0 +1,21 @@
+<rml>
+<head>
+	<title>Stream notice</title>
+	<link type="text/rcss" href="../common/base.rcss"/>
+	<link type="text/rcss" href="structure.rcss"/>
+	<script src="logic.lua"></script>
+</head>
+<body>
+	<div id="box">
+		<p id="title"></p>
+		<div id="choices">
+			<div id="choice-1" class="choice hidden"><span id="name-1" class="name"></span><span id="votes-1" class="votes"></span></div>
+			<div id="choice-2" class="choice hidden"><span id="name-2" class="name"></span><span id="votes-2" class="votes"></span></div>
+			<div id="choice-3" class="choice hidden"><span id="name-3" class="name"></span><span id="votes-3" class="votes"></span></div>
+			<div id="choice-4" class="choice hidden"><span id="name-4" class="name"></span><span id="votes-4" class="votes"></span></div>
+			<div id="choice-5" class="choice hidden"><span id="name-5" class="name"></span><span id="votes-5" class="votes"></span></div>
+		</div>
+		<p id="fired"></p>
+	</div>
+</body>
+</rml>

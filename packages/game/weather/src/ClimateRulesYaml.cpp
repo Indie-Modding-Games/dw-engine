@@ -1,6 +1,7 @@
 #include <AssetsReadById.hpp>
 #include <CoreYaml.hpp>
 #include <WeatherClimate.hpp>
+#include <WeatherYaml.hpp>
 #include <YamlReader.hpp>
 
 #include <algorithm>
@@ -75,14 +76,6 @@ WeatherKind readRolledKind(YamlReader& reader, const YamlNode& node) {
     return WeatherKind::None;
   }
   return kind.value_or(WeatherKind::None);
-}
-
-float readUnit(YamlReader& reader, const YamlNode& node, std::string_view what) {
-  const float value = reader.number(node);
-  if (reader.ok() && (value < 0.0F || value > 1.0F)) {
-    reader.fail(node, std::format("{} is from 0 to 1", what));
-  }
-  return value;
 }
 
 SeasonGrade readGrade(YamlReader& reader, const YamlNode& node) {

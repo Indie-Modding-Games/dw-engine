@@ -11,4 +11,12 @@ PauseStep PauseBox::tick(bool pressed, bool allowed) {
   return {.paused = paused_, .opened = paused_, .closed = !paused_};
 }
 
+PauseStep PauseBox::focusLost(bool allowed) {
+  if (paused_ || !allowed) {
+    return {.paused = paused_};
+  }
+  paused_ = true;
+  return {.paused = true, .opened = true};
+}
+
 } // namespace dwe::app

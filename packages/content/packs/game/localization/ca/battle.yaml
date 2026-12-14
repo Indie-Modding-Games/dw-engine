@@ -1,0 +1,123 @@
+# The battle screen (ui/battle) and the battle's own keys (packages/game/battle: text_keys.hpp). The command row shows the
+# original's command names (btl.command_names) and move names; command.* is the engine's fallback for tools.
+command.none: "Cap"
+command.flee: "Fuig"
+command.attack: "A fons"
+command.your_call: "Tu decideixes"
+command.moderate: "Amb calma"
+command.distance: "Allunya't"
+command.defend: "Aguanta"
+command.change: "Canvia"
+command.technique_1: "Tècnica 1"
+command.technique_2: "Tècnica 2"
+command.technique_3: "Tècnica 3"
+command.technique_4: "Tècnica 4"
+command.finisher: "Cop final"
+outcome.victory: "Victòria!"
+outcome.fled: "Has pogut fugir."
+outcome.defeat: "Derrota..."
+# The bits the player holds, in the box the won bits move into.
+outcome.total: "Total"
+status.poison: "Enverinat"
+status.confusion: "Confós"
+status.stun: "Atordit"
+status.flatten: "Aixafat"
+# The end box types the original's own lines (btl.battle_effect_messages); these finish one or are the engine's. The
+# marks are the original's: {color:7} yellow, {color:1} white, {br} a new row, {wait} the row that ends the line and
+# waits. {amount} is the MP bonus in percent, after the original's "reduced by".
+result.mp_bonus_percent: " {amount}%!{wait}"
+# {amount} is the bits won.
+result.bits: "Has guanyat {amount} {amount:bit|bits}."
+# {amount} is how many lives the partner lost.
+result.lives_lost: "El company ha perdut{br}{color:7}{amount}{color:1} {amount:vida|vides}.{wait}"
+# {name} is the item's name and {amount} how many were lost.
+result.item_lost: "Has perdut {color:7}{name}{color:1}{br}x{amount}.{wait}"
+# {name} is the name of who joined the city.
+result.recruit_joined: "{color:7}{name}{color:1}{br}es mudarà a la ciutat!{wait}"
+result.wild_evolved: "El {color:7}{subject}{color:1} salvatge{br}ha evolucionat a {color:7}{name}{color:1}!{wait}"
+# The short label before a healing or raise number over a fighter (modern look; the original look draws the icon).
+number_icon.hp: "HP"
+number_icon.mp: "MP"
+number_icon.offense: "ATQ"
+number_icon.defense: "DEF"
+number_icon.speed: "VEL"
+# {seconds} is the time left to get back up.
+revive_countdown: "Aixeca't! {seconds}"
+# After a technique's name on the strip: the MP it costs the partner ({mp}, a number).
+mp_cost: "{mp} MP"
+finisher: "Cop final"
+# The finisher gauge's word and the "press" mark once it is full, which the original look draws over the gauge
+# (one more letter of the word for each step the gauge fills; in English it shows the original's pictures).
+finisher_word: "REMATA!!"
+finisher_push: "PREM"
+# The word of the banner that opens a battle, in cells of the original's banner pieces: '#' a piece,
+# '.' a gap, 8 rows; a letter ends at a column with no piece, and at most 200 pieces fit. English
+# draws the original's own word.
+banner_shape: |-
+  .####...####..##...##.#####....##...######
+  ##..##.##..##.###.###.##..##..####....##..
+  ##.....##..##.#######.##..##.##..##...##..
+  ##.....##..##.##.#.##.#####..##..##...##..
+  ##.....##..##.##...##.##..##.######...##..
+  ##.....##..##.##...##.##..##.##..##...##..
+  ##..##.##..##.##...##.##..##.##..##...##..
+  .####...####..##...##.#####..##..##...##..
+charge: "Carrega el cop final!"
+charge_hint: "Prem repetidament"
+prompt.command: "Donar l'ordre"
+prompt.bag: "Objectes"
+prompt.cheer: "Animar"
+# The bag in battle: the button that opens it.
+bag.open: "Objectes"
+# The marks over the fighters of a cup match between two of the same species (STD_renderPlayerMarker).
+mark.partner: "1P"
+mark.rival: "COM"
+# Quick battles: the plate while a fight runs at twice the speed.
+fast: "x2"
+# The Folder battle (apps/docs/architecture/folder-battle.md): the strip's stances and the drop of the waiting orders, the
+# order queue's label, the active order's phase and the defense bar's word and break.
+stance.aggressive: "Agressiva"
+stance.hold: "Mantenir"
+stance.distance: "Allunyar-se"
+stance.guard: "Protegir-se"
+folder.cancel_orders: "Buidar la cua"
+folder.queue: "Ordres"
+folder.target: "Objectiu"
+folder.phase.processing: "Pensant"
+folder.phase.positioning: "Movent-se"
+folder.phase.preparing: "Apuntant"
+folder.phase.executing: "Actuant"
+folder.phase.recovering: "Recuperant-se"
+# A technique's reach beside its name on the strip: its area and whether it hits the own side too.
+folder.area.around_self: "Àrea al seu voltant"
+folder.area.around_target: "Àrea sobre l'objectiu"
+folder.area.global: "Tot el camp"
+folder.friendly_fire: "també fereix aliats"
+folder.broken: "Defensa trencada!"
+folder.guard: "Defensa"
+folder.end.interrupted: "Interrompuda"
+folder.end.invalid: "Invàlida"
+folder.end.cancelled: "Cancel·lada"
+folder.end.replaced: "Substituïda"
+# A Folder order's endings told apart: the trainer's own cancel and the move that replaced one.
+folder.end.annulled: "Anul·lada"
+folder.end.replaced_by: "Substituïda per {move}"
+# The stance chip while the break holds it, and its countdown.
+folder.forced: "forçada"
+folder.seconds: "{seconds} s"
+# The finisher gauge once it is full.
+finisher_ready: "A punt!"
+folder.problem.empty_slot: "No hi ha tècnica"
+folder.problem.not_enough_mp: "MP insuficients"
+folder.problem.finisher_not_ready: "Final sense carregar"
+folder.problem.no_target: "No hi ha cap enemic"
+folder.problem.target_gone: "L'enemic ja no hi és"
+folder.problem.unreachable: "No arriba a l'enemic"
+folder.problem.stunned: "Atordit: no obeeix"
+specialty.0: "Foc"
+specialty.1: "Lluita"
+specialty.2: "Aire"
+specialty.3: "Terra"
+specialty.4: "Gel"
+specialty.5: "Metall"
+specialty.6: "Brutícia"

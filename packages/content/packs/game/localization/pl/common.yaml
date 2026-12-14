@@ -1,0 +1,12 @@
+# Words several menus use.
+yes: "Tak"
+no: "Nie"
+accept: "Akceptuj"
+back: "Wstecz"
+erase: "Usuń"
+cancel: "Anuluj"
+# The currency, in the menus that label it.
+bits: "Bity"
+# The line under an error whose own words go to the log (ui_notice, versus).
+details_logged: "Szczegóły są w logu gry."
+skip_count: "{skip} Pomiń"

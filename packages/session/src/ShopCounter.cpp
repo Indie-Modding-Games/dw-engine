@@ -43,6 +43,7 @@ constexpr std::string_view RecycleChoicesKey = "recycle_choices";
 constexpr std::string_view SoldOutKey = "sold_out";
 constexpr std::string_view RecyclableKey = "recyclable";
 constexpr std::string_view RecycleMaxKey = "recycle_max";
+constexpr std::string_view StallsKey = "stalls";
 // The save section of the recycle shop's stock.
 constexpr std::string_view ShopSaveName = "shop";
 constexpr std::string_view RecycledKey = "recycled";
@@ -78,7 +79,8 @@ core::Result<ShopCounterRules> readShopCounterRules(const ruleset::Section& sect
   const YamlNode& root = section.node;
   if (!reader.expectKeys(root, messages::ShopSectionText,
                          {KeeperLinesSectionKey, OwnerlessLinesSectionKey, RecycleTriggerKey,
-                          RecyclableKey, RecycleMaxKey, AmountStepKey, LinesKey})) {
+                          RecyclableKey, RecycleMaxKey, AmountStepKey, LinesKey},
+                         {StallsKey})) {
     return std::unexpected{reader.error(section.file)};
   }
   ShopCounterRules rules{
@@ -88,7 +90,8 @@ core::Result<ShopCounterRules> readShopCounterRules(const ruleset::Section& sect
       .recyclable = {},
       .recycleMax = nonNegativeField(reader, root, RecycleMaxKey),
       .amountStep = nonNegativeField(reader, root, AmountStepKey),
-      .lines = readLines(reader, reader.field(root, LinesKey))};
+      .lines = readLines(reader, reader.field(root, LinesKey)),
+      .stalls = readShopStalls(reader, root)};
   assets::readEntryList(reader, reader.field(root, RecyclableKey), RecyclableKey, rules.recyclable);
   return reader.finish(std::move(rules), section.file);
 }
@@ -186,7 +189,15 @@ void ShopCounter::open(ShopVisit visit) {
                    "the visit closes at once");
     return;
   }
-  visit.recycle = visit.recycle || recycles();
+  if (visit.stall) {
+    if (*visit.stall >= sectionRules()->stalls.size()) {
+      core::logWarning(
+          "{}", formatMessage(messages::UnknownStall, *visit.stall, sectionRules()->stalls.size()));
+      return;
+    }
+    stallStock_.open(sectionRules()->stalls[*visit.stall]);
+  }
+  visit.recycle = !visit.stall && (visit.recycle || recycles());
   if (auto loaded = talk_.load(); !loaded) {
     core::logWarning("[port:shop] getShopkeeperLine (script_common.c:1174): {}",
                      loaded.error().message);
@@ -218,6 +229,9 @@ const game::inventory::StockTriggers& ShopTrade::triggers() const {
   if (counter_->recycling()) {
     return counter_->recycleStock_;
   }
+  if (counter_->atStall()) {
+    return counter_->stallStock_;
+  }
   return counter_->storyStock_;
 }
 
@@ -248,8 +262,10 @@ std::int32_t ShopTrade::sellPrice(assets::ItemHandle item) const {
 std::int32_t ShopTrade::maxPurchase(GameSession& session, assets::ItemHandle item) const {
   const auto level = static_cast<std::int32_t>(session.partner().species().level);
   const game::inventory::Buyer buyer{
-      .partnerIsBaby = std::ranges::contains(
-          counter_->desc_.inventory->parts().catalog.useRules().shopDiscountLevels, level)};
+      .partnerIsBaby =
+          !counter_->atStall() &&
+          std::ranges::contains(
+              counter_->desc_.inventory->parts().catalog.useRules().shopDiscountLevels, level)};
   const std::int32_t most = game::inventory::maxPurchase(bag(), items(), item, buyer);
   // createItemMenuAmountBox: the recycle shop sells no more than it holds.
   return counter_->recycling() ? std::min(most, counter_->recycleStock_.count(item)) : most;
@@ -278,7 +294,9 @@ ShopTrade::buy(GameSession& session, assets::ItemHandle item, std::int32_t amoun
     return core::fail(messages::formatMessage(messages::ShopAmountOutside, amount,
                                               items().at(item).id, recycled.count(item)));
   }
-  auto bought = counter_->desc_.inventory->buy(session, item, amount, triggers());
+  auto bought = counter_->desc_.inventory->buy(session, item, amount, triggers(),
+                                               counter_->atStall() ? ShopPricing::FullPrice
+                                                                   : ShopPricing::BabyDiscount);
   if (bought && recycling) {
     recycled.sold(item, amount);
   }

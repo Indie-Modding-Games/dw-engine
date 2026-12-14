@@ -44,7 +44,7 @@ void FishingController::fish() {
     return;
   }
   ui_->hide(MenuDocument);
-  water->start(*rod);
+  water->start(*rod, fishing_->boosts());
   core::logDebug("[port:fishing] initializeFishing (game_menu.c:2217): the rod is out");
 }
 

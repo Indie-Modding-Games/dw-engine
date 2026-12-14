@@ -51,6 +51,10 @@ title_picture.boot = {
   logo = { { 52, 37, 264, 150 } },
 }
 
+-- The new game's boxes (rules, mode): one panel at the original rules box's place across the
+-- picture.
+title_picture.rules_boxes = { { { id = "panel", x = 60, top = 150 } } }
+
 -- The room kept between a box and the logo, and between a box and the window's edges, in dp.
 local logo_gap = 16
 local edge_gap = 24

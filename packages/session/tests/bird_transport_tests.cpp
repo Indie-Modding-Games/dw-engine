@@ -9,6 +9,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <string_view>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -211,4 +212,55 @@ TEST_CASE("routine 10 waits for the transport and goes on at the section the yes
   CHECK(std::holds_alternative<dwe::game::story::TaskRunning>(task->tick()));
   scenes.requests.screenOpen = false;
   CHECK(std::holds_alternative<dwe::game::story::TaskDone>(task->tick()));
+}
+
+TEST_CASE("a destination on an added map runs its own section, which warps there by id") {
+  const Transport bird;
+  REQUIRE(bird.session->rules()
+              .store()
+              .setValue("bird_transport", "destinations",
+                        "[{map: 'my_mod:cave', entry: 2, trigger: 147, cost: 100, section: 4864}]")
+              .has_value());
+  bird.session->tick(0.0);
+  REQUIRE(bird.transport->rules().destinations.size() == 1);
+  CHECK(bird.transport->rules().destinations[0].mapId == "my_mod:cave");
+  REQUIRE(bird.story->state().setTrigger(MistyTrigger, true));
+  REQUIRE(bird.story->state().setVariable(247, 7));
+  bird.setMoney(150);
+  // The story lock knows only the original's maps.
+  REQUIRE(bird.transport->open([](std::int32_t /*map*/) { return false; }));
+  REQUIRE(bird.transport->trip().pick(0));
+  CHECK(bird.transport->trip().travel() == 4864);
+  CHECK(bird.inventory->inventory().money() == 50);
+  CHECK(bird.story->state().variable(247).value_or(0) == 7);
+  CHECK(bird.story->state().variable(248).value_or(0) == 2);
+
+  CHECK_FALSE(bird.session->rules()
+                  .store()
+                  .setValue("bird_transport", "destinations",
+                            "[{map: 'my_mod:cave', entry: 2, trigger: 147, cost: 100}]")
+                  .has_value());
+}
+
+namespace {
+
+bool setDestinations(const Transport& bird, std::string_view destinations) {
+  return bird.session->rules()
+      .store()
+      .setValue("bird_transport", "destinations", destinations)
+      .has_value();
+}
+
+} // namespace
+
+TEST_CASE("a destination on an added map can use a trigger past the base's 800") {
+  const Transport bird;
+  REQUIRE(setDestinations(
+      bird, "[{map: 'my_mod:cave', entry: 2, trigger: 900, cost: 100, section: 4864}]"));
+  bird.session->tick(0.0);
+  REQUIRE(bird.transport->rules().destinations.size() == 1);
+  CHECK(bird.transport->rules().destinations[0].trigger == 900);
+
+  // An original map keeps the base's triggers.
+  CHECK_FALSE(setDestinations(bird, "[{map: 118, entry: 2, trigger: 900, cost: 100}]"));
 }

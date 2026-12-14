@@ -5,6 +5,7 @@
 
 #include <cstddef>
 #include <optional>
+#include <string>
 #include <string_view>
 #include <vector>
 
@@ -37,6 +38,17 @@ public:
   [[nodiscard]] const std::vector<RebirthEgg>& eggs() const { return core_->table->eggs(); }
   // The state to save: the one restored when the partner is standing in for a missing species.
   [[nodiscard]] PartnerState savedState() const;
+  // Every form each life reached, oldest life first; the last one is the current life.
+  [[nodiscard]] const std::vector<std::vector<std::string>>& lives() const {
+    return core_->state.lineage;
+  }
+  // Whether this partner, in any of its lives, was ever `species`.
+  [[nodiscard]] bool hasEverBeen(std::string_view species) const;
+  // The forms of the current life still in force, oldest first: going back to an earlier form
+  // leaves the ones reached after it.
+  [[nodiscard]] std::vector<std::string> formsInForce() const;
+  // Works out the traits in force again (the lineage, the species and its level).
+  void refreshTraits();
 
 private:
   [[nodiscard]] core::Result<const SpeciesCare*> findSpecies(std::string_view species) const;

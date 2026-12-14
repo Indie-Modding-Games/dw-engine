@@ -65,6 +65,8 @@ struct ValidationReport {
       0; // YAML documents checked against their schema, pack.yaml files included
   std::size_t references = 0; // references to assets followed, from documents and from glTF models
   std::size_t contracts = 0;  // models checked against their contract
+  std::size_t species =
+      0; // species folders of the packs (species/<id>/), checked as the game would
   std::vector<ValidationProblem> problems; // sorted by file, place and message
   // What may misbehave in game without being wrong, such as walkTargetTooClose; sorted the same
   // way.

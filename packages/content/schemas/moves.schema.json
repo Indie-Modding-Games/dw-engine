@@ -31,7 +31,22 @@
           "learn_chances": {
             "description": "MOVE_LEARN_CHANCES: the chance (%) of learning the move in battle, by the special slot of the learner that matches its special (battle_ui.c: battleMoveLearning). Only the moves that can be learned have it.",
             "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 100 }, "minItems": 3, "maxItems": 3
-          }
+          },
+          "support": {
+            "description": "An engine addition for packs: what the technique does for its caster, or with ally for the fighter of its side with the least HP left (apps/docs/reference/battle.md, Support techniques). A range 4 (oneself) technique spends one of the fighter's support uses.",
+            "type": "object", "additionalProperties": false,
+            "properties": {
+              "heal_percent": { "description": "HP given back, in percent of the healed fighter's full HP.", "type": "integer", "minimum": 0, "maximum": 100 },
+              "offense": { "description": "Offense raised, in percent, as the original's buff techniques do.", "type": "integer", "minimum": 0, "maximum": 100 },
+              "defense": { "description": "Defense raised, in percent.", "type": "integer", "minimum": 0, "maximum": 100 },
+              "speed": { "description": "Speed raised, in percent.", "type": "integer", "minimum": 0, "maximum": 100 },
+              "ally": { "description": "Helps the fighter of the caster's side with the least HP left (the caster when it is alone).", "type": "boolean" },
+              "ai_heal_below_percent": { "description": "A fighter left to itself heals only below this percent of its HP (100 when missing); an order of the player heals below full.", "type": "integer", "minimum": 0, "maximum": 100 }
+            }
+          },
+          "finisher": { "description": "An engine addition for packs: the move is a finisher, like those of the ruleset's finisher range and finisher_ids.", "type": "boolean" },
+          "dodgeable": { "description": "An engine addition for packs: a finisher whose hit rolls as a technique's (the target may dodge or block it); the other finishers always hit.", "type": "boolean" },
+          "effect": { "description": "An engine addition for packs: the move whose effect/<id>/ it plays; its own when missing.", "type": "string", "pattern": "^([a-z0-9_]{1,64}:)?[a-z0-9_]+$" }
         }
       }
     }

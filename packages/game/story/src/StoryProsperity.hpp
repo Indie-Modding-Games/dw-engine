@@ -5,6 +5,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <string>
 #include <vector>
 
 // The city's prosperity and the File City screen a finished game continues on. The scripts raise
@@ -42,6 +43,8 @@ using SpeciesLevel = std::function<std::int32_t(std::int32_t species)>;
 // story is an error. The sum wraps as the original's byte does.
 core::Result<std::uint8_t> recalculateProsperity(StoryState& state, const ProsperityRules& rules,
                                                  const SpeciesLevel& level);
+// The cup half of recalculateProsperity: with no cup entered, clears the registration triggers.
+core::Result<void> clearUnenteredCup(StoryState& state, const ProsperityRules& rules);
 
 // One species that can live in the city: those recalculatePPandArena counts, with the points it
 // adds and whether its recruit trigger is set.
@@ -50,6 +53,9 @@ struct CityResident {
   std::int32_t level = 0;
   std::int32_t points = 0;
   bool recruited = false;
+  // A roster's resident by its species id, which a pack's species needs; empty for one the
+  // original's range counts by number.
+  std::string id{};
 };
 
 // Every species that can join the city, in number order, as recalculatePPandArena walks them

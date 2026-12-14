@@ -1,0 +1,9 @@
+# The game modes (modes/<id>/mode.yaml) and the list a mode is chosen from (ui/new_game_mode). The two the game ships
+# are its variants (apps/docs/architecture/game-variants.md).
+title: "Modalità di gioco"
+classic_name: "Classico Migliorato"
+classic_description: "Il gioco originale: storia, regole ed equilibrio come erano, con grafica migliore, opzioni di comodità e bug corretti."
+folder_name: "Modalità Folder"
+folder_description: "Il gioco ampliato: contenuti nascosti, ogni specie come partner, il passo Mega e ogni opzione, regole comprese."
+# A saved game's mode that no installed pack has.
+unknown_name: "Variante sconosciuta"

@@ -22,6 +22,19 @@ local function draw_icon(document, index, icon)
   end
 end
 
+-- The damage arrows beside the number: up for an advantage, down for a disadvantage, two for a big
+-- one.
+local function draw_arrows(document, index, advantage)
+  local up = advantage > 0
+  for arrow, shown in ipairs({ advantage ~= 0, math.abs(advantage) > 1 }) do
+    local id = (arrow == 1 and "da-" or "db-") .. index
+    set_class(document, id, "hidden", not shown)
+    if shown then
+      painter.swap_class(document, id, "way", up and "way-up" or "way-down")
+    end
+  end
+end
+
 local function draw_number(document, index, shown, hud, placed)
   local id = "dn-" .. index
   -- A skin may write the icon as a word: its measured width, else the original's 8 pixels.
@@ -30,7 +43,8 @@ local function draw_number(document, index, shown, hud, placed)
     local _, _, w = lookup(document, "di-" .. index):rect()
     icon_width = math.max(24, w)
   end
-  local width = icon_width + #tostring(shown.value or "") * 24
+  local arrows = shown.advantage == 0 and 0 or (math.abs(shown.advantage) > 1 and 2 or 1)
+  local width = icon_width + #tostring(shown.value or "") * 24 + arrows * 24
   local dx, dy = shown.dx * 3, shown.dy * 3
   local top, left =
     battle_zones.clear_of_hud(hud, shown.x, shown.y, dx - icon_width, dy, width, 24, placed)
@@ -40,6 +54,7 @@ local function draw_number(document, index, shown, hud, placed)
   set_class(document, id, "poison", shown.kind == "poison")
   set_class(document, id, "gain", shown.kind == "gain")
   draw_icon(document, index, shown.icon)
+  draw_arrows(document, index, shown.advantage or 0)
   local digits = tostring(shown.value)
   for place = 0, number_digits - 1 do
     local digit = string.sub(digits, place + 1, place + 1)

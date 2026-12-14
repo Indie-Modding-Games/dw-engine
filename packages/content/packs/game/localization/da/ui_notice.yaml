@@ -1,0 +1,6 @@
+addon_failed: "En fællesskabsbrugerflade kunne ikke bruges: spillet fortsætter uden den."
+reason.missing: "Brugerfladen {name} er ikke installeret."
+reason.unreadable: "Brugerfladen {name} kunne ikke læses."
+reason.broken: "Brugerfladen {name} har en fejl."
+reason.plugin: "Pluginnet {name} har en fejl og blev udeladt."
+reason.failing: "Brugerfladen {name} blev ved med at fejle undervejs; standardfladen er tilbage."

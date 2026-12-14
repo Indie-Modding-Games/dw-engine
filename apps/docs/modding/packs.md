@@ -12,6 +12,8 @@ api: "1.4"                 # the Lua API it is written for: required in mods and
 priority: 0                # within the layer, the highest wins
 name: "My mod"             # one text, or one per language with en: { en: "My mod", es: "Mi mod" }
 description: "What it does, for people."
+credits: "Who made it"     # optional, one text or one per language: the launcher shows it
+license: license.txt       # optional: the pack's file with its license; the launcher shows its first line
 dependencies:
   - id: game
     min_version: 0.1.0
@@ -27,6 +29,8 @@ schemas:                   # which schema each new YAML in the pack follows (see
   change) is still mounted, with a warning in the log. The current version is in the [Lua API](lua-api.md).
 - **`dependencies`.** Each one must be mounted, with its minimum version, in the same layer or a lower one. Almost
   every mod depends on `game` (the game's rules, menus and texts) and, if it touches extracted content, on `base`.
+- **`species/`.** A folder at the pack's root is no asset: each `species/<author>.<name>/` in it is a species folder
+  that the game loads while the pack is mounted ([expansions](expansions.md#species-inside)).
 - **`schemas`.** The rules of all packs apply to all: a YAML that replaces one of the game's already has its schema.
   Only the new document types need to be declared.
 

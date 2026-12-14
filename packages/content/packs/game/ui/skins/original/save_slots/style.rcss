@@ -100,3 +100,97 @@
 #detail-line-2 {
 	color: #fff371;
 }
+
+/* The detail box as wide as the slot list, so the two right edges line up (O-16). */
+#detail { width: 696dp; }
+
+/* The classic look (skin.yaml layout: save_slots: list: boxes): a heading box with the focused row's name, 272 x 14
+   pixels at (36, 8), then a box per slot, 272 x 30 pixels, 36 apart from y 26, five at a time, with the slot's number
+   and its save's summary inside (#slot-info-<n>, logic.lua); the cursor is a frame a pixel inside the focused box. Play
+   without saving is the last box. The summary box below the list is left out. */
+.layout-list-boxes #panel.slots-original {
+	left: 268dp;
+	top: 24dp;
+	width: 816dp;
+	min-width: 0;
+	padding: 0;
+	decorator: none;
+}
+
+.layout-list-boxes #panel.slots-original #title {
+	display: block;
+	width: 816dp;
+	height: 42dp;
+	margin: 0 0 12dp 0;
+	padding: 3dp 24dp 0 24dp;
+	box-sizing: border-box;
+	border: 3dp transparent;
+	font-size: 33dp;
+	font-weight: normal;
+	line-height: 30dp;
+	white-space: nowrap;
+	decorator: original-box(3dp) border-box, image(box-tl scale-none left top) border-box, image(box-tr scale-none right top) border-box,
+		image(box-bl scale-none left bottom) border-box, image(box-br scale-none right bottom) border-box,
+		vertical-gradient(#000060 #000020);
+}
+
+.layout-list-boxes #panel.slots-original button.slot,
+.layout-list-boxes #panel.slots-original button.slot:focus,
+.layout-list-boxes #panel.slots-original #no-save,
+.layout-list-boxes #panel.slots-original #no-save:focus {
+	display: block;
+	width: 816dp;
+	height: 90dp;
+	margin: 0 0 18dp 0;
+	padding: 6dp 24dp 0 24dp;
+	box-sizing: border-box;
+	border: 3dp transparent;
+	line-height: 36dp;
+	text-align: left;
+	decorator: original-box(3dp) border-box, image(box-tl scale-none left top) border-box, image(box-tr scale-none right top) border-box,
+		image(box-bl scale-none left bottom) border-box, image(box-br scale-none right bottom) border-box,
+		vertical-gradient(#000060 #000020);
+}
+
+.layout-list-boxes #panel.slots-original button.slot.hidden,
+.layout-list-boxes #panel.slots-original #no-save.hidden {
+	display: none;
+}
+
+.layout-list-boxes #panel.slots-original .slot-info.shown {
+	display: block;
+	width: 804dp;
+	height: 78dp;
+	margin: -102dp 6dp 24dp 6dp;
+	padding: 0 18dp 0 84dp;
+	box-sizing: border-box;
+	border: 3dp transparent;
+	line-height: 36dp;
+	white-space: nowrap;
+}
+
+.layout-list-boxes #panel.slots-original .slot-info.focused {
+	border-color: #a0a000;
+}
+
+.layout-list-boxes #panel.slots-original #no-save,
+.layout-list-boxes #panel.slots-original #no-save:focus {
+	margin-bottom: 0;
+}
+
+.layout-list-boxes #panel.slots-original #no-save:focus {
+	border-color: #a0a000;
+}
+
+.layout-list-boxes #more-up,
+.layout-list-boxes #more-down {
+	left: 228dp;
+}
+
+.layout-list-boxes #more-up {
+	top: 78dp;
+}
+
+.layout-list-boxes #more-down {
+	top: 510dp;
+}

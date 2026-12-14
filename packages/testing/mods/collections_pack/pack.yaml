@@ -1,0 +1,12 @@
+id: collections_pack
+version: 1.0.0
+layer: mods
+name:
+  en: "Collections test pack"
+  es: "Paquete de prueba de colecciones"
+description:
+  en: "Synthetic pack of the tests (apps/docs/modding/collections.md): adds medals with award lists and cups with entry rules, without game data."
+  es: "Paquete sintético de los tests (apps/docs/modding/collections.md): añade medallas con listas de premio y copas con reglas de inscripción, sin datos del juego."
+dependencies:
+  - id: base
+    min_version: 0.1.0

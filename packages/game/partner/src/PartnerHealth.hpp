@@ -25,6 +25,9 @@ public:
   void addLifetime(std::int32_t hours);
 
   void fallSick();
+  // A sickness from outside the care rules (the weather's): none for a care-free or already sick
+  // partner; true when it fell sick.
+  bool catchSickness();
   void cureInjury();
   void cureSickness();
   // item.c: handleItemSickness.

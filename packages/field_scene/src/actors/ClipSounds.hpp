@@ -44,6 +44,8 @@ public:
   // map.c: entityIsOffScreen(entity, 320, 240) == 0: a corner of the box the actor's species makes
   // around it shows in the window.
   [[nodiscard]] bool onScreen(const FieldActor& actor) const;
+  // The box of the actor's species (none known: an empty box).
+  [[nodiscard]] SpeciesBox boxOf(const FieldActor& actor) const;
 
 private:
   FieldCore& core_;

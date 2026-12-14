@@ -3,8 +3,9 @@
 Field weather (`dwe::game::weather`, `game` layer): clear (sunny by day), cloudy, light and heavy rain, light and heavy
 snow, fog, storm and wind, the fronts that travel between areas, the odds for each part of the day, and the seasons.
 **Engine improvement**: the original has no weather or seasons. They are two options ("Weather" and "Seasons"), on by
-default, and they never change a rule: stats, encounters, food, evolution, prices, events, timing and collisions are the
-same with or without them.
+default, and on their own they never change a rule: stats, encounters, food, evolution, prices, events, timing and
+collisions are the same with or without them. The rules that do read the weather sit behind a third option, "Weather
+effects" (see [Weather effects](#weather-effects)).
 
 The module draws nothing: it depends on `core` and `assets`. It decides which weather applies; the game (`apps/game`)
 draws it and plays its sound, and the session stores its seed.
@@ -17,7 +18,7 @@ The rules are pack data: `field/weather.yaml` (schema `field_weather.schema.json
 - `period_hours` (3): every this many game hours the area rolls again.
 - `keep_chance` (0.45): chance of keeping the weather of the previous period; otherwise a new one is drawn by weight.
 - `fade_seconds` (8): real seconds a change takes to fade in.
-- `no_weather`: maps without weather (patterns ending in `*`). In addition, no map with a fixed time (interiors, caves,
+- `no_weather`: maps without weather (patterns ending in `*`; a pack's maps go with their prefix, `pack:map01`). In addition, no map with a fixed time (interiors, caves,
   buildings, the tournament arena) has weather, whether or not an area lists it.
 - `areas`: areas with their maps and weights (`clear`, `cloudy`, `light_rain`, `heavy_rain`, `light_snow`, `heavy_snow`,
   `fog`, `storm`, `wind`; a missing one never comes up), their neighbors (`neighbours`, see Fronts) and what their wind
@@ -120,8 +121,8 @@ before.
 ## Fronts
 
 A weather that an area draws anew (a period that does not carry on the previous one) can travel to the neighboring
-areas, like a front. It is looks only: no rule reads it. The data is the `fronts` block of `field/weather.yaml` and the
-`neighbours` list of each area:
+areas, like a front. Only the weather effects read it, as part of the weather. The data is the `fronts` block of
+`field/weather.yaml` and the `neighbours` list of each area:
 
 - `chance` (0.2): chance that a new weather travels. With 0.2 the weather of an area changes about 5.6 times a day
   instead of 3.4 without fronts; with 0.5 it would be more than 7.
@@ -222,13 +223,12 @@ the option is changed and with `--weather`.
 
 `WeatherAmbience` (`weather_ambience.cpp`) plays a rain loop, gusts of wind with the snow and with the wind, with its
 own hash counter, and the storm's thunder. There are no recordings of rain, wind or thunder in the extracted banks; it
-uses stand-ins that are read at run time (no audio in the repository): rain `sound/esall/008/sample_004` (a continuous
+the game pack ships its own (see Presentation) and, when they are missing, uses stand-ins that are read at run time: rain `sound/esall/008/sample_004` (a continuous
 hiss, looped with a 0.25 s crossfade), wind `sound/esall/011/sample_004`, every 3 to 8 s (up to half that with strong
 wind), and thunder `sound/esall/005/sample_006`, a long, low rumble, a bit slower. Each thunder comes from the same
 lightning that is seen (`lightningStrike`), 0.4 to 3.5 s later: the close ones sooner, louder and less deep. It follows
 the weather animation seconds (`FieldWeather::weatherSeconds`), so it stops with pause and a jump (another map, a load)
-does not release old thunder. The audio API does not change the volume of a voice that is playing, so the rain loop is
-restarted in volume steps (`RainStep`). A pack can replace those clips with others.
+does not release old thunder. The rain loop keeps playing while its volume follows the rain (`audio::Audio::setGain`). A pack can replace those clips with others.
 
 ## Interface for lighting
 
@@ -236,14 +236,113 @@ restarted in volume steps (`RainStep`). A pack can replace those clips with othe
 `fog`, `storm`, `wind`, `intensity()`. A light pass can use it to lower the sun or turn off the shadows under clouds
 without knowing the module or its rules. `FieldWeather::weatherArea()` gives the area (`nullptr` with no weather).
 
+## Weather effects
+
+**Engine improvement**, option "Weather effects" (`weather_effects` in `settings.yaml` under `rules`, on by default; the
+original preset turns it off). Off, the game plays exactly as without weather: no rule asks for it. It does not depend
+on the "Weather" option, which only draws it: with the drawing off the rules still follow the same weather.
+
+The session's `WorldWeather` (`packages/session`) answers which weather the rules see. It rolls the same pure function
+the field draws (`weatherAtHour` from the playthrough's seed, the map's area and the game hour, with the seasons when
+the field has them), so the rules and the sky always agree. `kindOn(session, map)` and `kindHere(session)` answer
+`None` with the option off or on a map without weather; `--weather <kind>` forces the rules' weather too. A co-op guest
+rolls with its own seed.
+
+The tuning is ruleset data, section `weather_effects` (schema `ruleset_weather_effects.schema.json`, pack key
+`ruleset_weather_effects`, base file `rules/original/weather_effects.yaml`). A ruleset without the section has no
+effects. Every block is optional.
+
+### Battle
+
+`battle` gives, per weather, a percentage that technique damage of each specialty gains (positive) or loses
+(negative), from -100 to 200. Specialties are the base ones (`fire`, `battle`, `air`, `earth`, `ice`, `mech`, `filth`)
+and those a ruleset adds (`affinity.added`); an unknown one fails when the ruleset loads. It applies to field battles
+only (not tournaments, timed fights or duels), on the same moves as species traits (not finishers or Counter), and adds
+up with them. The base table:
+
+| Weather | Favours | Hinders |
+| --- | --- | --- |
+| clear | fire +10 | ice -10 |
+| light rain | ice +5 | fire -10 |
+| heavy rain | ice +10 | fire -20 |
+| light snow | ice +10 | fire -10 |
+| heavy snow | ice +20 | fire -20 |
+| fog | filth +10 | air -10 |
+| storm | air +20 | mech -10, fire -20 |
+| wind | air +15 | earth -10 |
+
+The battle HUD shows the weather's icon with the favoured specialties under a green arrow and the hindered ones under a
+red one (UI API `weather.battle()`, settings `battle.weather.*`), a variant per skin; with no weather it shows nothing.
+The nine icons per skin live in `ui/skins/<skin>/assets/weather/` (classes `.weather-icon.<kind>` in each `theme.rcss`,
+drawn by `packages/tooling/art/make_weather_icons.py`); their names are `weather.kind.<kind>`.
+
+### Spawns
+
+`spawns` gives, per weather, who it brings: `chance` (0 to 100) and `species` (species id to weight). Each plain wild
+enemy of a map with that weather (the slots the randomizer section lists as `enemies`; bosses, recruits, story fights
+and every other character keep theirs) has `chance` in 100 of being one of the listed species instead, picked by
+weight among those of its own stage with a model, so a rookie stays a rookie and its stats, place and script stay
+the map's. It takes that species' techniques (`game::randomizer::equipMoves`). A species listed only under some
+weathers is only met in them. The roll hashes the weather seed, the map, the game hour and the slot
+(`weatherRoll`), so a map keeps the same enemies while the hour lasts and on every reload; it runs when the map
+loads, after the randomizer (`WorldWeather::swapWildEnemies`, from `RulesetSpecies`' map NPC hook). The base rows are
+rare on purpose (5 to 12 in 100): cold weathers bring ice species, rain water ones, storm and wind flyers, fog
+ghosts.
+
+### Favourite weather
+
+`mood` gives each species a weather it likes and one it dislikes. `specialties` names them per first specialty (base or
+added) and the optional `species` block per species id, which wins. While the option is on and the partner is outdoors
+(a map with weather), every `every_minutes` game minutes its happiness moves by `liked` under the weather it likes and
+by `disliked` under the one it dislikes; any other weather, indoors or with the option off, it does not move. The base
+rows go by specialty (fire likes clear and dislikes heavy rain, ice likes heavy snow and dislikes clear...) and a few
+water and electric species have their own; the step is 1 point every 2 game hours, slow on purpose.
+
+The session's `WeatherCare` (`packages/session/src/WeatherCare.hpp`) runs it on the clock's ticks
+(`partnerLikes`, `feelFor`) through `PartnerMood::feel`, so a partner the care rules leave alone does not change. The
+partner menu's status page shows both as weather icons with a rising and a falling mark (UI settings
+`partner.weather.likes` and `partner.weather.dislikes`, the kind names; empty with the option off): right of the tabs in
+the original and pixel skins, left of the lives in the modern one and under the hearts, with their names, in devvago.
+
+### Long bad weather
+
+`exposure` gives `after_minutes`, `every_minutes` and, per weather, `tiredness` and `sickness` (chances in 100). Once
+the partner has spent `after_minutes` game minutes in a row outdoors under listed weathers, every `every_minutes` more
+it gains the row's tiredness and rolls for sickness; indoors (a map without weather), under an unlisted weather or
+under its own favourite weather the count starts over, so a roof always stops it. The base rows start after three
+game hours: light rain and light snow tire 1 point an hour, heavy rain 2 (1 in 100 to fall sick), heavy snow 2 (2 in
+100) and storm 3 (2 in 100). A sickness from it is the usual one (`PartnerHealth::catchSickness`: the care rules'
+happiness loss on falling sick, the same cures); a care-free partner is spared. The rolls hash the weather seed, the
+weather, the game hour and the step (`weatherRoll`), so they never touch the game's random numbers. The count lives in
+`WeatherCare` (`exposeFor`) and starts at zero on each load.
+
+### Fishing
+
+`fishing` gives, per weather, the percent (-100 to 200) the fish's bite chances gain or lose while the player fishes
+outdoors under it; any other weather, indoors or with the option off, they are the original's. The base rows: cloudy
+and fog +10, light rain +20, heavy rain +30, light snow -10, heavy snow -20, wind -15, storm -40. The rod takes the
+percent when it comes out (`WeatherFishing`, `FishingBoosts::biteBonus`); the details are in
+[fishing](fishing.md).
+
+### Harvest
+
+`harvest` changes what the farm scripts give: when a script of `scripts` gives an item of `items` (by id), the amount
+grows by `wet`'s `percent` if the player's map had at least `wet`'s `rainy_hours` hours under a weather of `rain` in the
+last `look_back_hours` game hours, and shrinks by `dry`'s `percent` if it had at most `dry`'s `rainy_hours`; rounded and
+never under 1. The base block covers the meat farm (scripts 164 and 207; meat, giant meat and sirloin) over 48 hours,
+with light rain, heavy rain and storms as rain: 22 rainy hours or more give 40% more, 6 or fewer 30% less (the farm's
+town is rainy: about one day in five is wet and one in six dry). With the option off, on a map without weather or
+before the game has lived the whole look-back, the scripts give the original's amounts. `give_item` asks
+`harvestUnderWeather` (`packages/session/src/WeatherCrops.hpp`) with the script of the running section.
+
 ## Option and debugging
 
 | What | Where | Notes |
 |---|---|---|
 | "Weather" option | Title and pause menu options; `weather` setting of `settings.yaml` | Improvement, on by default; applies at once |
-| `--weather <weather>` | Command line | Forces a weather (`clear`, `sunny`, `cloudy`, `rain`, `heavy_rain`, `snow`, `heavy_snow`, `fog`, `storm`/`thunderstorm`, `wind`, `none`) on maps with weather |
+| `--weather <weather>` | Command line | Forces a weather (`clear`, `sunny`, `cloudy`, `rain`, `heavy_rain`, `snow`, `heavy_snow`, `fog`, `storm`/`thunderstorm`, `wind`, `none`, or a pack's custom weather's id) on maps with weather |
 | "Seasons" option | Title and pause menu options, below "Weather"; `seasons` setting of `settings.yaml` | Improvement, on by default; applies at once; off = as without seasons |
-| Season name | Pause menu, after the day (modern skin; UI setting `season`) | Empty with the option off; the original skin has no room for it |
+| Season name | Pause menu: after the day in the modern skin, on a plate above the menu box in the original, pixel and devvago skins (UI setting `season`) | Empty (and the plate hidden) with the option off |
 | `--season <season>` | Command line | Forces the look and name of a season (`spring`, `summer`, `autumn`/`fall`, `winter`; the weather follows the calendar); `none` turns them off like the option |
 
 ## Tests
@@ -270,10 +369,41 @@ without knowing the module or its rules. `FieldWeather::weatherArea()` gives the
   haze at the top that moves), wind (leaves or dust, they move, slants the storm's rain), lightning (deterministic,
   within its stretch, thunder afterward, the flash's additive quad).
 
+## Presentation
+
+- Reduce flashes (accessibility option, off by default; [game.md](../apps/game.md#reduce-flashes)): the storm's
+  lightning swells once, slowly and dimly (`lightningGlow`, `WeatherFrame::reduceFlashes`) instead of the double
+  flicker; the thunder is unchanged.
+- Season name in every skin: the modern skin shows it after the day; the original, pixel and devvago skins on a plate
+  above the menu box, in each skin's box style (`#field-season`, hidden when the name is empty).
+- Shelters: rain, snow, splashes and falling leaves stop under roofs and eaves. `field/weather_shelters.yaml` lists the
+  sheltered rectangles of a map's background ([modding](../../modding/weather-kinds.md#shelters)); the game pack has
+  them for the city's square and streets. Splashes never land on the background's depth layers (walls, roofs, trees in
+  front): that part comes from the map itself, on every map (`shelterParticles`, `WeatherShelter.cpp`).
+- Fog by depth: the haze is drawn as a 16 x 12 grid whose corners are as thick as the scenery there is far: the nearest
+  depth layer over each place, else the ground under it (`MapCamera::groundAt`), measured from the nearest ground of the
+  whole background; it reaches full thickness two doublings of distance farther (`FogDepth.cpp`). A near wall or tree
+  stays clear while the far ground behind it fades; a map whose ground the camera never meets keeps the gradient.
+- Wet ground and snow cover (`WeatherGround.cpp`): the ground gets wet in 20 s of rain and dries in 90 s after it; snow
+  piles up in 60 s and melts in 150 s (half that in the rain). Wet scenery is darker and a little richer, with a cool
+  sheen on the lower, nearer part of the picture; snowed scenery is paler, greyer and cooler, under a white blanket.
+  Both go through the scenery's grade (`MapGrade`) and an overlay, never the models; a weather shown at once (another
+  area, the option, a forced weather) shows its ground at once. Only the look.
+- Light: `TimeOfDayLight` multiplies the models' lights by the weather shown (`weatherLight`, `WeatherLight.cpp`):
+  clouds dim them (12% under a cloudy sky), a storm also darkens and cools them (about 0.71, 0.73, 0.77), and the
+  sun's shadows fade under clouds and rain (to 15% in a storm). It follows the weather's fade, never during a
+  time-of-day change, and clear weather leaves both as they were.
+- Sound: the game pack ships its own rain, wind and thunder (`sound/weather/*.wav`, synthesized from seeded noise by
+  `packages/tooling/art/make_weather_sounds.py`, CC0, `license.txt` next to them); a pack can replace them, and without
+  them the base game's stand-ins play as before. `audio::Audio::setGain` changes a playing voice's volume (the mixer
+  ramps it over 10 ms), so the rain loop follows the rain smoothly instead of starting again in steps.
+- Custom weathers: a pack can define weathers as data in `field/weather_kinds.yaml`: a look made of the base fields, a
+  veil, particles and a sound loop, shown in place of a base weather on the maps it lists or where `--weather <id>`
+  forces it; the rolls, the forecast and the save keep the base weather
+  ([modding](../../modding/weather-kinds.md#custom-weathers); `WeatherKinds.cpp`, `CustomWeather.cpp`).
+
 ## Pending
 
-- Seasons do not change the characters or the world map; there is also no snow piling up on the ground.
+- Seasons do not change the characters or the world map.
 
-- Rain is not blocked under roofs or eaves (it is drawn over the whole background).
-- Fog is a screen gradient (thicker at the top), it does not read the depth of the background layers.
-- Real recordings of rain, wind and thunder, and per-voice volume in the audio API.
+- Real recordings of rain, wind and thunder (the game pack's own are synthesized).

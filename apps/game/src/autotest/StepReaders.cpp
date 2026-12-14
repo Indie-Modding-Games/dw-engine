@@ -132,10 +132,12 @@ void readFlag(YamlReader& reader, const YamlNode* node, bool& flag) {
 }
 
 void readWait(YamlReader& reader, const YamlNode& value, AutotestStep& step) {
-  reader.expectKeys(value, "wait", {},
-                    {"seconds", "ticks", "map", "partner_within", "player_near", "radius",
-                     "menu_open", "map_name", "shown", "hidden", "partner_has", "setting",
-                     "partner_model", "confirm", "answer", "win_after", "timeout"});
+  if (!reader.expectKeys(value, "wait", {},
+                         {"seconds", "ticks", "map", "partner_within", "player_near", "radius",
+                          "menu_open", "map_name", "shown", "hidden", "partner_has", "setting",
+                          "partner_model", "confirm", "answer", "win_after", "timeout"})) {
+    return;
+  }
   if (const YamlNode* ticks = value.find("ticks")) {
     step.ticks = reader.integer<std::uint64_t>(*ticks);
   }
@@ -150,9 +152,11 @@ void readWait(YamlReader& reader, const YamlNode& value, AutotestStep& step) {
 
 void readWalkTo(YamlReader& reader, const YamlNode& value, AutotestStep& step) {
   step.timeout = 90.0;
-  reader.expectKeys(value, "walk_to", {},
-                    {"trigger", "point", "radius", "walk", "stop_on_warp", "stop_on_scene",
-                     "stop_on_closed", "encounters", "device", "timeout"});
+  if (!reader.expectKeys(value, "walk_to", {},
+                         {"trigger", "point", "radius", "walk", "stop_on_warp", "stop_on_scene",
+                          "stop_on_closed", "encounters", "device", "timeout"})) {
+    return;
+  }
   AutotestWalk& walk = step.walkTo;
   if (const YamlNode* trigger = value.find("trigger")) {
     walk.trigger = reader.integer<std::int32_t>(*trigger);
@@ -186,9 +190,11 @@ void readMenu(YamlReader& reader, const YamlNode& value, AutotestStep& step) {
 }
 
 void readScriptIf(YamlReader& reader, const YamlNode& value, AutotestStep& step) {
-  reader.expectKeys(value, "script_if", {"script"},
-                    {"map", "partner_within", "player_near", "radius", "menu_open", "shown",
-                     "hidden", "partner_has", "setting"});
+  if (!reader.expectKeys(value, "script_if", {"script"},
+                         {"map", "partner_within", "player_near", "radius", "menu_open", "shown",
+                          "hidden", "partner_has", "setting"})) {
+    return;
+  }
   readStepCondition(reader, value, step);
   if (const YamlNode* script = value.find("script")) {
     step.text = reader.text(*script);
@@ -208,7 +214,9 @@ void readExpectSetting(YamlReader& reader, const YamlNode& value, AutotestStep& 
 }
 
 void readExpectFrame(YamlReader& reader, const YamlNode& value, AutotestStep& step) {
-  reader.expectKeys(value, "expect_frame", {"like"}, {"layout", "detail", "timeout"});
+  if (!reader.expectKeys(value, "expect_frame", {"like"}, {"layout", "detail", "timeout"})) {
+    return;
+  }
   step.text = reader.text(reader.field(value, "like"));
   if (const YamlNode* layout = value.find("layout")) {
     step.frameLimits.layout = reader.number(*layout);
@@ -230,7 +238,9 @@ void readResize(YamlReader& reader, const YamlNode& value, AutotestStep& step) {
 }
 
 void readHold(YamlReader& reader, const YamlNode& value, AutotestStep& step) {
-  reader.expectKeys(value, "hold", {"ticks"}, {"keys"});
+  if (!reader.expectKeys(value, "hold", {"ticks"}, {"keys"})) {
+    return;
+  }
   step.ticks = reader.integer<std::uint64_t>(reader.field(value, "ticks"));
   if (const YamlNode* keys = value.find("keys")) {
     for (const YamlNode& key : reader.sequence(*keys, "keys")) {
@@ -244,7 +254,9 @@ void readHold(YamlReader& reader, const YamlNode& value, AutotestStep& step) {
 
 // press, release and tap: {key} or {button}.
 void readControl(YamlReader& reader, const YamlNode& value, AutotestStep& step) {
-  reader.expectKeys(value, autotestStepName(step.kind), {}, {"key", "button"});
+  if (!reader.expectKeys(value, autotestStepName(step.kind), {}, {"key", "button"})) {
+    return;
+  }
   if (const YamlNode* key = value.find("key")) {
     step.name = "key";
     step.text = reader.text(*key);
@@ -263,7 +275,9 @@ void readControl(YamlReader& reader, const YamlNode& value, AutotestStep& step) 
 }
 
 void readAxis(YamlReader& reader, const YamlNode& value, AutotestStep& step) {
-  reader.expectKeys(value, "axis", {"axis", "value"});
+  if (!reader.expectKeys(value, "axis", {"axis", "value"})) {
+    return;
+  }
   step.text = reader.text(reader.field(value, "axis"));
   step.value = reader.number(reader.field(value, "value"));
   if (!gamepadAxisNamed(step.text)) {
@@ -282,7 +296,9 @@ void readPointer(YamlReader& reader, const YamlNode& value, AutotestStep& step) 
     }
     return;
   }
-  reader.expectKeys(value, kind, {}, {"element", "window"});
+  if (!reader.expectKeys(value, kind, {}, {"element", "window"})) {
+    return;
+  }
   if (const YamlNode* element = value.find("element")) {
     step.text = reader.text(*element);
   } else if (const YamlNode* window = value.find("window")) {

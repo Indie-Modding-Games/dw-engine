@@ -146,13 +146,23 @@ Writing a sign's text:
 ## A new language
 
 Besides English and Spanish, the game is being translated into Brazilian Portuguese (`pt`), French (`fr`), German
-(`de`), Russian (`ru`), Simplified Chinese (`zh`), Korean (`ko`) and Japanese (`ja`). These new languages have not had
+(`de`), Russian (`ru`), Simplified Chinese (`zh`), Korean (`ko`), Japanese (`ja`), Polish (`pl`), Dutch (`nl`), Turkish
+(`tr`), Ukrainian (`uk`), Vietnamese (`vi`), Malay (`ms`), Filipino (`fil`), European Portuguese (`pt_pt`), Swedish
+(`sv`), Danish (`da`), Norwegian Bokmål (`nb`), Finnish (`fi`), Greek (`el`) and
+Serbian in Latin letters (`sr`). These new languages have not had
 a review by native speakers yet: if you play in one of them and a text reads wrong, is unclear or does not fit, you
 are welcome to review it. Open an issue on the project's repository with the language, the screen or the line, the
 text as it is and how you would write it, or send the fix as a pull request to the language's tables. Each language's
 term decisions are in its glossary:
 [Deutsch](de-glossary.md), [Français](fr-glossary.md), [Português (Brasil)](pt-glossary.md),
-[Русский](ru-glossary.md), [简体中文](zh-glossary.md), [한국어](ko-glossary.md), [日本語](ja-glossary.md).
+[Русский](ru-glossary.md), [简体中文](zh-glossary.md), [한국어](ko-glossary.md), [日本語](ja-glossary.md),
+[Українська](uk-glossary.md), [Tiếng Việt](vi-glossary.md).
+
+Italian (`it`), Catalan (`ca`), Indonesian (`id`) and Traditional Chinese (`zh_hant`) came another way: their story,
+item, move and menu texts are imported from a community translation under the MIT licence (its notice is in the
+third-party notices), mapped onto our keys and fitted to our boxes; a line the import could not place with confidence
+stays in English. The engine's own texts (options, new screens, weather) were translated for them. They have no
+glossary yet; reviews are welcome the same way.
 
 Adding a language with code `<code>` takes these pieces, all following the Spanish ones.
 
@@ -240,8 +250,10 @@ that no font draws; a character outside the fonts' sets needs them rebuilt (`mak
 
 ### Plurals and names
 
-A word that changes with a count takes the forms of the language: Russian writes three (`{n:день|дня|дней}`), French
-and Portuguese use the first for 0 and 1, and Chinese, Japanese and Korean have one (write it twice, `{n:天|天}`); see
+A word that changes with a count takes the forms of the language, in CLDR's order: Russian, Ukrainian and Polish write
+three (`{n:день|дня|дней}`, `{n:karta|karty|kart}`), Arabic up to six (zero, one, two, few, many, other), French and
+Portuguese use the first for 0 and 1, and Chinese, Japanese, Korean, Vietnamese, Thai, Indonesian and Malay have one
+(write it twice, `{n:天|天}`); see
 [Plurals](../architecture/localization.md#plurals). In the naming box, Russian, Japanese and Korean get pages of their
 own letters before the Latin one ([names in every language](../modules/apps/game.md#names-in-every-language)).
 

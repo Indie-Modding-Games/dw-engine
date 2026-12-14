@@ -1,0 +1,4 @@
+/* A dialog's question starts where its answers' text does (an entry's 3dp bar and 9dp padding, ../pause_menu). */
+#panel:not(.skin-original) #text {
+	margin-left: 12dp;
+}

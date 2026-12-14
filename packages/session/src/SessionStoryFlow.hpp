@@ -17,8 +17,13 @@ inline constexpr std::string_view SetScript = "set_script";
 inline constexpr std::string_view SectionOnExit = "section_on_exit";
 inline constexpr std::string_view WarpTo = "warp_to";
 inline constexpr std::string_view Teleport = "teleport";
+// Not a command of the original: the number of a map by its id, for teleport's variables.
+inline constexpr std::string_view MapNumber = "map_number";
+// The extended dialect's warp_to (packages/formats: ScriptDialect::Extended), the same order.
+inline constexpr std::string_view WarpToWide = "warp_to_wide";
 
-inline constexpr std::array FlowPublished{SetScript, SectionOnExit, WarpTo, Teleport};
+inline constexpr std::array FlowPublished{SetScript, SectionOnExit, WarpTo,
+                                          Teleport,  MapNumber,     WarpToWide};
 } // namespace story_api
 
 // Plays a script's map change on the field: the original's map number, the exit and whether the

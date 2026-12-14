@@ -9,6 +9,7 @@
 	<div id="box">
 		<p id="title"></p>
 		<p id="reason"></p>
+		<p id="details"></p>
 	</div>
 </body>
 </rml>

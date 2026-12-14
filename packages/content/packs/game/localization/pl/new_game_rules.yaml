@@ -1,0 +1,12 @@
+# The new game's rules (ui/new_game_rules): every species as a partner, the original's or with its hidden content,
+# and the Ultimate to Mega step.
+title: "Zasady gry"
+all: "Każdy gatunek jako partner: {value}"
+all_on: "Gatunki, których oryginał nie pozwala wychować, też ewoluują."
+all_off: "Tylko gatunki z oryginału."
+hidden: "Ukryta zawartość: {value}"
+hidden_off: "Zasady oryginału."
+hidden_on: "Panjyamon, Gigadramon, MetalEtemon i Myotismon także przez ewolucję."
+mega: "Etap z Ultra do Mega: {value}"
+mega_about: "Digimon Ultra może ewoluować w Mega: MetalEtemon i Machinedramon."
+start: "Start"

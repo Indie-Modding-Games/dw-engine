@@ -4,7 +4,6 @@
 #include <Platform.hpp>
 
 #include <array>
-#include <chrono>
 #include <cstdio>
 #include <ctime>
 #include <format>
@@ -64,17 +63,6 @@ std::string sourceCommit() {
   }
   return status == 0 && !output.empty() ? output : "unknown";
 #endif
-}
-
-std::tm localNow() {
-  const std::time_t now = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
-  std::tm local{};
-#ifdef _WIN32
-  localtime_s(&local, &now);
-#else
-  localtime_r(&now, &local);
-#endif
-  return local;
 }
 
 bool writeText(const std::filesystem::path& path, std::string_view text) {
@@ -161,8 +149,7 @@ void BugReporter::report(const PlaySession& play, render::Renderer& renderer) {
   shot_ = std::make_shared<Shot>(Shot::Waiting);
   renderer.captureNextFrame([shot = shot_, path = folder / ReportScreenshotFile](
                                 core::Result<rhi::CapturedImage> captured) {
-    auto written = captured ? writeScreenshot(std::move(*captured), path)
-                            : core::Result<void>{std::unexpected{captured.error()}};
+    auto written = writeCapturedFrame(std::move(captured), path);
     if (!written) {
       core::logWarning("bug report: no screenshot: {}", written.error().message);
     }

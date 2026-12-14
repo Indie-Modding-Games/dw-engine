@@ -33,7 +33,8 @@ SpeciesCare careOf(const assets::RaiseRow& raise, const assets::DigimonRow& digi
           .sleepPattern = raise.sleepCycle,
           .favoredRegion = raise.favoredRegion,
           .trainingAptitude = raise.trainingType,
-          .defaultWeight = raise.defaultWeight};
+          .defaultWeight = raise.defaultWeight,
+          .careFree = raise.free};
 }
 
 // A species' asset, when the packs have it.

@@ -1,13 +1,15 @@
 -- The merit exchange the story opens (shop/script_menu.c: openMeritShop). The game drives it
--- (apps/game/src/merit_shop_screen.cpp) and publishes it as settings, bumping
--- merit_shop.revision once per change: merit_shop.phase (greeting, choice, card_list, card_worth,
--- card_choice, item_list, item_choice), .list (cards, items or nothing), .speaker (the keeper's
--- name, a text key; empty on the player's choices), .player (the player's name, on the choices),
--- .line_key (what is said), .shopvar (the card's worth for the line's {shopvar}), .choice,
--- .points_shown, .points_key and .points (the points box), .total, .top and .cursor of the list,
--- and merit_shop.row.<n>.name, .value (the copies of a card, the price of an item), .rarity (-1
--- for none), .stuck, .icon and .icon_rect for the six rows shown. Every button goes to the game as
--- merit_shop_action.
+-- (apps/game/src/merit_shop_screen.cpp) and publishes it as settings, bumping merit_shop.revision
+-- once per change: merit_shop.phase (greeting, choice, card_list, card_worth, card_choice,
+-- item_list, item_choice, card_amount, item_amount), .list (cards, items or nothing), .speaker (the
+-- keeper's name, a text key; empty on the player's choices), .player (the player's name, on the
+-- choices), .line_key (what is said), .shopvar (the card's worth for the line's {shopvar}),
+-- .choice, .points_shown, .points_key and .points (the points box), .total, .held (the rows that
+-- hold a card or an item), .top and .cursor of the list, and merit_shop.row.<n>.name, .value (the
+-- copies of a card, the price of an item), .rarity (-1 for none), .stuck, .icon and .icon_rect for
+-- the six rows shown; with the bulk trades option,
+-- merit_shop.amount.name, .value and .most for the "How many?" box. Every button goes to the game
+-- as merit_shop_action.
 
 local Rows = 6
 -- renderItemMenuScrollBar: the track is 90 original pixels (3dp each).
@@ -27,6 +29,9 @@ local function draw_list(document)
     game_menu.set_rarity(document:get("rarity-" .. row), shown and number(prefix .. "rarity") or -1)
     game_menu.draw_icon(document:get("icon-" .. row), prefix, shown)
   end
+  -- State class "empty" on #window: no cards to trade; a skin may show #empty-note instead of
+  -- the cursor.
+  document:get("window"):set_class("empty", number("merit_shop.held") == 0)
   document
     :get("cursor")
     :set_property("top", string.format("%ddp", 48 + 54 * number("merit_shop.cursor")))
@@ -57,8 +62,24 @@ local function draw_points(document)
   document:get("points-box"):set_class("hidden", not ui.setting("merit_shop.points_shown"))
 end
 
+-- The bulk trades' box: how many copies of the card to give or items to take.
+local function draw_amount(document, phase)
+  local count = number("merit_shop.amount.value")
+  local name = text("merit_shop.amount.name")
+  local line = phase == "card_amount" and "bulk.give" or "bulk.get"
+  document:get("amount-title"):set_text(t("bulk.how_many"))
+  document:get("amount-name"):set_text(t(line, { count = count, item = name }))
+  document:get("amount-most"):set_text(t("bulk.most", { most = number("merit_shop.amount.most") }))
+  document:get("amount-value"):set_text(tostring(count))
+end
+
 local function refresh(document)
   local phase = ui.setting("merit_shop.phase") or "closed"
+  local amount = phase == "card_amount" or phase == "item_amount"
+  document:get("frame"):set_class("amount", amount)
+  if amount then
+    draw_amount(document, phase)
+  end
   -- The talk only waits for the player to go on here (common/talk_wait.lua).
   talk_wait.draw(document, phase == "greeting")
   local list = ui.setting("merit_shop.list") or ""

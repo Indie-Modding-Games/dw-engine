@@ -1,7 +1,6 @@
 /* The tournament bracket in the new look (concept area C, tournament_bracket: 297-302): the board's tree in blue
-   lines inside a window with gold brackets, each fighter in a box, the shots as gold dots, and the intro's card as a
-   navy panel with a gold rim, the arena's emblem and the cup's name. The fighters, their moves and the hit flash are
-   the game's. */
+   lines inside a window with gold brackets and each fighter in a box. The fighters, their shots, the intro's grade card
+   and the hit flash are the game's pictures. */
 
 #shade {
 	background-color: #03081280;
@@ -23,7 +22,7 @@
 	padding: 24dp 24dp 48dp 24dp;
 	border: 3dp transparent;
 	decorator: image(nb-brk-tl scale-none left top) border-box, image(nb-brk-br scale-none right bottom) border-box,
-		image(nb-bracket-board) content-box, ninepatch(nb-half-outer, nb-half-inner, 1) border-box;
+		image(nb-bracket-board) content-box, ninepatch(nb-box-outer, nb-box-inner, 1) border-box;
 }
 
 .slot {
@@ -33,40 +32,5 @@
 	background-color: #0b1322;
 }
 
-/* The shots as dots: 12dp inside the 24dp cell, centred. */
-.shot {
-	width: 12dp;
-	height: 12dp;
-	margin: 3dp 0 0 3dp;
-	image-color: #00000000;
-	border: 3dp #fff3c4;
-	border-radius: 9dp;
-	background-color: #efc63c;
-}
-
-/* The grade's card gives way to the cup's name on the look's card (#card: 96, 168, 765 x 384). */
-#card {
-	visibility: hidden;
-}
-
-#cup {
-	display: block;
-	position: absolute;
-	left: 96dp;
-	top: 168dp;
-	width: 765dp;
-	height: 384dp;
-	padding-top: 222dp;
-	box-sizing: border-box;
-	font-family: "Pixel Body";
-	font-size: 45dp;
-	line-height: 54dp;
-	letter-spacing: 3dp;
-	text-align: center;
-	color: #efc63c;
-	decorator: image(nb-cup-card);
-}
-
-#cup.hidden {
-	display: none;
-}
+/* The window 24dp wider each side and 12dp deeper, the board where it was: the edge tiles get the tree's air (P-199). */
+#board-art { left: 45dp; padding: 24dp 48dp 60dp 48dp; }

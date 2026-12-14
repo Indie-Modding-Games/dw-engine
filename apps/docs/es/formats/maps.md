@@ -237,6 +237,8 @@ Un paquete puede traer mapas que el original no tiene. Su id es `<paquete>:<nomb
   carpeta del mapa que nombra la clave opcional `assets_from` de sus datos. `assets_from: twna01`, por ejemplo, toma
   los fondos y texturas de `map/twna01/` sin copiarlos; `dwx` nunca la escribe.
 - **Nombre:** el texto `map_names.<nombre>` de `text/<idioma>/<paquete>.yaml`; sin él, el juego enseña la clave.
+- **Historia** (opcional): `map/<paquete>/<nombre>/story.lua`, con su `on_enter` (la cabecera del mapa: música, NPC)
+  y sus secciones, las del script `0x8000 + <número del mapa>` ([Historia](../modding/new-maps.md#historia)).
 
 Las salidas que llevan a un mapa así usan solo `target_map_id` con `target_map: -1`
 ([Destino de una salida](#destino-de-una-salida)). El candado de historia no cierra nunca un mapa de un paquete ni las
@@ -244,6 +246,26 @@ salidas hacia él. `dwx validate` (y `dwe-game --check-content`) da como error u
 `data/maps` («el juego nunca entra»), una entrada sin datos en ningún paquete y un mapa sin fondo. El editor de mapas
 escribe todo esto de una vez ([Nuevo mapa](../modules/apps/mapper.md#nuevo-mapa)); el paso a paso está en
 [Añadir un mapa nuevo](../modding/new-maps.md).
+
+### Marcas de la entrada
+
+Algunas cosas el original las decide con listas de mapas de su ejecutable, en las que un mapa añadido nunca está. Su
+entrada de `data/maps.yaml` puede decirlas con claves opcionales (`assets::MapEntry`); sin ellas el mapa es como
+cualquier otro:
+
+| Clave | Por defecto | Qué hace | Lista del original |
+|---|---|---|---|
+| `concave` | `false` | Un NPC con pared en la línea recta desde el jugador o desde el partner no se une a un combate ([combate](../modules/game/battle.md)) | `isScreenConcave` (`joining.concave_maps` del ruleset) |
+| `mist` | `false` | El mapa se dibuja con la niebla, que el disparador `0x94` despeja, como las pantallas con niebla | pantallas de `renderMist` |
+| `arena` | ninguna | La arena del torneo (desde 0, en el orden de `arena.arenas` del ruleset) en la que se lucha una copa en este mapa; una fuera de rango se ignora | `second_arena_map` del ruleset |
+
+```yaml
+- {id: "example_mod:swamp", filename: "", images_8bpp: 0, images_4bpp: 0, flags: 128, sound_id: 4,
+   fixed_time_of_day: false, has_npcs: true, doors: null, toilet: null, loading_name: 0, concave: true, mist: true}
+```
+
+Una tienda no necesita clave: el motor abre la tienda donde una sección de la historia la pida (`shop_maps` de
+`data/shops` solo lista los mapas del original).
 
 ## Parches
 
@@ -265,6 +287,8 @@ npcs:                            # por posición en la lista, desde 0
   - index: 0
     position: {x: 1200, y: 0, z: -800}
     waypoints: []
+npcs_add:                        # NPC enteros, después de los del dato
+  - {type_id: 1, script_id: 16, position: {x: 0, y: 0, z: 0}, ...}   # todas las claves de `npcs`
 objects:
   sprites:   [{index: 0, clut: 3}]
   instances: [{index: 2, flag: 1}]
@@ -276,10 +300,14 @@ collision:
 
 - **Cada cambio nombra una entrada** que el dato ya tiene (una salida por su `exit`; una luz, un NPC, un sprite o una
   instancia por su posición) y da solo los campos que sustituye, con las mismas claves que el dato. Cada campo se
-  sustituye **entero**: un vector, la lista de `waypoints` o los `frames` de una instancia. No se añaden ni se quitan
-  entradas: una salida, un NPC o un índice que el dato no tiene es un error. Por eso un mod que añade o quita NPC trae el
-  `data` del mapa entero (el [mapper](../modules/apps/mapper.md#editar) lo guarda así solo); el NPC nuevo aparece
-  cuando una sección de la historia lo hace aparecer con `story.spawn_npc`.
+  sustituye **entero**: un vector, la lista de `waypoints` o los `frames` de una instancia. Una salida, un NPC o un
+  índice que el dato no tiene es un error. El dato tiene siempre sus 10 salidas, así que un parche «añade» una dando
+  destino y celdas a una salida sin usar.
+- **`npcs_add`** pone registros de NPC enteros (todas las claves de los `npcs` del dato) después de los del dato, una
+  vez aplicados los cambios de `npcs`; el mapa tiene como mucho 8 en total. Varios parches añaden en el orden de la
+  pila. Un mod que quita NPC sigue trayendo el `data` del mapa entero (el [mapper](../modules/apps/mapper.md#editar)
+  lo guarda así solo). Un NPC añadido aparece como los demás: cuando una sección de la historia lo hace aparecer con
+  `story.spawn_npc`.
 - **La colisión** se da entera en `collision.grid` (con la forma de la `collision` del dato) o por rectángulos en
   `collision.cells` (columna y fila de la primera celda, `width` y `height` de 1 por defecto, y el valor crudo: 0 libre,
   el bit `0x80` bloqueado, otro un disparador). Los rectángulos se aplican después de la rejilla, en orden. La rejilla

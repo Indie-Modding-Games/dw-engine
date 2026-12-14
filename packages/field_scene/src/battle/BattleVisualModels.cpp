@@ -72,6 +72,9 @@ float cosine512(std::int32_t angle) {
 constexpr std::string_view AuraModel = "model/etcdat/ex";
 constexpr float AuraGrey = 0x3C / ColorOne;
 constexpr float AuraCoreGrey = 0x5A / ColorOne;
+// The hue of a wild enemy's evolution aura (an engine addition).
+constexpr float AuraGreenRed = 0.35F;
+constexpr float AuraGreenBlue = 0.45F;
 constexpr std::array<std::size_t, 3> AuraObjects{0, 1, 2};
 constexpr std::size_t AuraCore = 3;
 constexpr std::size_t AuraRing = 4;
@@ -120,7 +123,7 @@ void BattleVisualModels::submitBattleVisualModels() {
 // One object of the model (its joint) placed by `transform` at `at`, the others hidden.
 void BattleVisualModels::submitObjects(
     const EffectModelEntry& entry, glm::vec3 at,
-    const std::vector<std::pair<std::size_t, glm::mat4>>& objects, float grey) {
+    const std::vector<std::pair<std::size_t, glm::mat4>>& objects, glm::vec3 tint) {
   if (entry.joints == 0) {
     return;
   }
@@ -133,7 +136,7 @@ void BattleVisualModels::submitObjects(
   core_.models->submit({.model = entry.handle,
                         .world = glm::translate(glm::mat4{1.0F}, at),
                         .joints = joints_,
-                        .tint = glm::vec4{glm::vec3{grey}, 1.0F}});
+                        .tint = glm::vec4{tint, 1.0F}});
 }
 
 void BattleVisualModels::submitAuras() {
@@ -161,8 +164,11 @@ void BattleVisualModels::submitAuras() {
       const glm::mat4 ring =
           consoleTransform({0.0F, static_cast<float>(aura->spin), 0.0F},
                            {width * AuraRingWiden, height, width * AuraRingWiden});
-      submitObjects(*model, anchor->feet, {{shell, scale}, {AuraRing, ring}}, AuraGrey);
-      submitObjects(*model, anchor->feet, {{AuraCore, scale}}, AuraCoreGrey);
+      const glm::vec3 hue = aura->tint == game::battle::AuraTint::Green
+                                ? glm::vec3{AuraGreenRed, 1.0F, AuraGreenBlue}
+                                : glm::vec3{1.0F};
+      submitObjects(*model, anchor->feet, {{shell, scale}, {AuraRing, ring}}, hue * AuraGrey);
+      submitObjects(*model, anchor->feet, {{AuraCore, scale}}, hue * AuraCoreGrey);
     }
   }
 }

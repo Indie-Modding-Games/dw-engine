@@ -4,6 +4,9 @@
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
 
+#include <string>
+#include <variant>
+
 #include "field_items_messages.hpp"
 
 namespace dwe::session {
@@ -18,10 +21,13 @@ void FieldItemPlacement::bind(const GameSession& session) {
   }
 }
 
-std::optional<assets::ItemHandle> FieldItemPlacement::itemOf(std::int32_t originalItem) const {
-  const assets::ItemEntry* entry = inventory_->items().findByOriginalIndex(originalItem);
+std::optional<assets::ItemHandle> FieldItemPlacement::itemOf(const StoryItem& item) const {
+  const assets::ItemEntry* entry = findStoryItem(inventory_->items(), item);
   if (entry == nullptr) {
-    core::logWarning("{}", core::formatMessage(field_items_messages::UnknownItem, originalItem));
+    core::logWarning("{}", core::formatMessage(std::holds_alternative<std::string>(item)
+                                                   ? field_items_messages::UnknownItemId
+                                                   : field_items_messages::UnknownItem,
+                                               storyItemName(item)));
     return std::nullopt;
   }
   return inventory_->items().handleOf(*entry);

@@ -79,7 +79,7 @@
 	padding: 0 9dp 12dp 9dp;
 	border-bottom: 2dp #397ca4;
 	color: #d8f1ff;
-	font-size: 22dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	line-height: 30dp;
 }
 
@@ -89,8 +89,8 @@
 	border-left: 3dp #72c7ff;
 	background-color: #0a2035;
 	color: #a8c7d9;
-	font-size: 16dp;
-	line-height: 24dp;
+	font-family: "Pixel Small"; font-size: 26dp;
+	line-height: 27dp;
 }
 
 #scrim.at-title #file {
@@ -112,16 +112,9 @@
 	border-radius: 0;
 	background-color: #102a40;
 	color: #d8f1ff;
-	font-size: 18dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	line-height: 45dp;
 	text-align: center;
-}
-
-#panel button#yes {
-	border-color: #ffd51e;
-	background-color: #ffd51e;
-	color: #081724;
-	font-weight: bold;
 }
 
 #panel button#ok {
@@ -135,14 +128,9 @@
 	color: #ffffff;
 }
 
-#panel button:focus {
+/* The answer in focus, the only one marked, on the cover too. */
+#panel button:focus, #scrim.at-title #panel button:focus {
 	border: 2dp #ffd51e;
-	background-color: #153653;
-	color: #ffe64a;
-}
-
-#panel button#yes:focus {
-	border-color: #72c7ff;
 	background-color: #153653;
 	color: #ffe64a;
 }
@@ -162,7 +150,7 @@
 	padding-top: 9dp;
 	border-top: 1dp #397ca4;
 	color: #a8c7d9;
-	font-size: 14dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	text-align: right;
 }
 

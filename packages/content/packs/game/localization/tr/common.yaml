@@ -1,0 +1,12 @@
+# Words several menus use.
+yes: "Evet"
+no: "Hayır"
+accept: "Kabul et"
+back: "Geri"
+erase: "Sil"
+cancel: "İptal"
+# The currency, in the menus that label it.
+bits: "Bit"
+# The line under an error whose own words go to the log (ui_notice, versus).
+details_logged: "Ayrıntılar oyunun günlüğünde."
+skip_count: "{skip} Atla"

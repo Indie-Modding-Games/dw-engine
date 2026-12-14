@@ -4,7 +4,15 @@ dwe_add_module(weather
         src/WeatherClimate.cpp
         src/ClimateRulesYaml.cpp
         src/WeatherLook.cpp
-    DEPS core assets)
+        src/WeatherEffects.cpp
+        src/WeatherSpawns.cpp
+        src/WeatherBites.cpp
+        src/WeatherHarvest.cpp
+        src/WeatherExposure.cpp
+        src/WeatherMood.cpp
+        src/WeatherShelters.cpp
+        src/WeatherKinds.cpp
+    DEPS core assets ruleset)
 
 # The tests read the game pack and its schemas from the source tree.
 if(TARGET dwe_weather_tests)

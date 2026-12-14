@@ -1,0 +1,108 @@
+/* The carer's achievements in the original look, over the collections screen's style (../collections/style.rcss):
+   the level's name in the heading yellow, its bar as the status page's (an inset with the dark outline, the #32C8C8
+   fill), the rows as the cup list's with its grey selection bar, a held one in yellow with the chart's ribbon and a
+   locked one in the descriptions' grey under the ribbon's shadow, the counts in cyan. */
+
+body #scrim #title .collection-tab {
+	font-size: 30dp;
+}
+
+body #scrim #level-name {
+	margin-right: 18dp;
+	font-size: 30dp;
+	font-weight: normal;
+	color: #fff371;
+}
+
+body #scrim #level-score {
+	margin-right: 18dp;
+	font-size: 27dp;
+	opacity: 1;
+	color: #d6d6d6;
+}
+
+body #scrim #level-next {
+	margin-left: 18dp;
+	font-size: 24dp;
+	opacity: 1;
+	color: #90d9fa;
+}
+
+body #scrim #bar,
+body #scrim .ach-bar {
+	height: 9dp;
+	border-radius: 0;
+	border: 3dp #020202;
+	border-right-color: #6987a0;
+	border-bottom-color: #6987a0;
+	background-color: #354b5c;
+}
+
+body #scrim #bar-fill,
+body #scrim .ach-bar-fill {
+	height: 9dp;
+	border-radius: 0;
+	background-color: #32c8c8;
+}
+
+body #scrim .ach-bar {
+	width: 72dp;
+	height: 6dp;
+}
+
+body #scrim .ach-bar-fill {
+	height: 6dp;
+}
+
+body #scrim #detail-bar {
+	width: 354dp;
+	height: 9dp;
+}
+
+body #scrim #detail-fill {
+	height: 9dp;
+}
+
+body #scrim #ach-list .ach-row {
+	font-size: 27dp;
+	color: #d6d6d6;
+}
+
+body #scrim #ach-list .ach-row.cursor {
+	background-color: #525a63;
+	border-top: 3dp #b5b5b5;
+}
+
+body #scrim #ach-list .ach-row.held .ach-name {
+	color: #fff371;
+}
+
+body #scrim #ach-list .ach-row.locked .ach-name {
+	color: #8c8c8c;
+}
+
+body #scrim .ach-ribbon,
+body #scrim .ach-shadow {
+	width: 15dp;
+	height: 24dp;
+}
+
+body #scrim .ach-shadow,
+body #scrim #detail-shadow {
+	image-color: #ffffff50;
+}
+
+body #scrim .ach-count {
+	font-size: 24dp;
+	opacity: 1;
+	color: #90d9fa;
+}
+
+body #scrim #ach-empty {
+	font-size: 27dp;
+	opacity: 1;
+	color: #8c8c8c;
+}
+
+/* The status page under the panel stays dark, so its headings and bars don't read through (O-123). */
+body { background-color: #000000a0; }

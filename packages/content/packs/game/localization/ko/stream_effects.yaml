@@ -1,0 +1,10 @@
+# The stream effects' strip (ui/stream_notice) and the effects' names (stream/effects).
+vote: "투표"
+fired: "효과:"
+cheer: "기운 내기"
+grumpy: "기분 나쁨"
+second_wind: "재충전"
+worn_out: "녹초"
+nature_calls: "화장실 신호"
+nap_time: "낮잠 시간"
+fast_clock: "빠른 시계"

@@ -18,11 +18,15 @@ class OriginalLookFaces {
 public:
   // Without a bitmap font, the original choice draws with the modern family too.
   OriginalLookFaces(Rml::FontEngineInterface& engine, OriginalLook look,
-                    std::optional<BitmapFont> bitmap);
+                    std::optional<BitmapFont> bitmap,
+                    std::optional<BitmapFont> proportional = std::nullopt);
 
   // Changes what the families draw with. Documents only see it once RmlUi releases its font
   // resources.
-  void setTextFont(TextFont font) { textFont_ = font; }
+  void setTextFont(TextFont font) {
+    textFont_ = font;
+    bitmaps_.useClassic(font == TextFont::Classic);
+  }
   [[nodiscard]] TextFont textFont() const { return textFont_; }
   [[nodiscard]] BitmapFaces& bitmaps() { return bitmaps_; }
   [[nodiscard]] bool claims(const Rml::String& family) const;

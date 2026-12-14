@@ -10,6 +10,7 @@
 #include <FieldParts.hpp>
 #include <MapCamera.hpp>
 #include <MapDocument.hpp>
+#include <MapTable.hpp>
 #include <RenderMapLayers.hpp>
 #include <SceneComponents.hpp>
 #include <ScenePrims.hpp>
@@ -143,8 +144,15 @@ void FieldStoryProps::update(session::StoryScenes& scenes) {
   mapProps_.openPile();
   // renderMapOverlays draws the mist on its screens, with the palettes the story leaves.
   std::optional<MistPalettesShown> mist;
-  if (const std::optional<std::int32_t> screen = scene_->parts().overlays.fx.screenNumber()) {
-    if (const std::optional<session::MistLook> look = scenes.mistOn(*screen)) {
+  const assets::MapTable* maps = scene_->queries().mapTable();
+  const assets::MapEntry* entry = maps != nullptr ? maps->find(mapId) : nullptr;
+  const bool marked = entry != nullptr && entry->mist;
+  std::optional<std::int32_t> screen = scene_->parts().overlays.fx.screenNumber();
+  if (!screen && marked) {
+    screen = entry->index;
+  }
+  if (screen) {
+    if (const std::optional<session::MistLook> look = scenes.mistOn(*screen, marked)) {
       mist = MistPalettesShown{.back = look->backPalette, .front = look->frontPalette};
     }
   }

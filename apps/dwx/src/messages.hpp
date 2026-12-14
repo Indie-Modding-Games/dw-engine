@@ -104,6 +104,8 @@ inline constexpr std::string_view ScriptWarpsNoTransport =
     "there is no {}, so the transport menu's map changes are left out";
 inline constexpr std::string_view ScriptWarpsBadTransport =
     "{}: {} must be a list of map, entry, trigger and cost";
+inline constexpr std::string_view ScriptWarpsUnknownMap =
+    "{}: a destination goes to the map {}, which no pack has";
 inline constexpr std::string_view ScriptWarpsUnreadMaps =
     "these maps cannot be read, so their NPCs' sections are not told apart from other sections:{}";
 inline constexpr std::string_view ScriptWarpsCannotWrite = "cannot write {}";
@@ -123,6 +125,7 @@ inline constexpr std::string_view NpcSpawnsNotPacked =
     "the packs have no {} (extracted by an older dwx), so it is not compared";
 inline constexpr std::string_view ScriptWarpsDifferAt =
     "First difference, line {}:\n  packs: {}\n  Lua:   {}";
+inline constexpr std::string_view ValidateSpeciesLeftOut = "the game leaves this species out: {}";
 inline constexpr std::string_view WalkTargetNearEdge =
     "the player {} to ({}, {}), {} units from the edge of its cell; a walk ends only in that cell, "
     "so aim at least {} units inside it, such as its centre ({}, {})";

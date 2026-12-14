@@ -14,6 +14,21 @@ body {
 	color: #d0d0d0;
 }
 
+/* The original-look text keeps the original's font and ink here (the modern sheets underneath give it Noto Sans). */
+.original-look {
+	font-family: original-look;
+	color: #d6d6d6;
+}
+
+.original-look.original-dialogue {
+	font-family: original-look-dialogue;
+}
+
+/* A name too wide for its field takes the proportional font's narrower lowercase first (common/fit_text.lua). */
+.original-condensed {
+	font-family: original-look-condensed;
+}
+
 /* An entry of a menu: plain text with the original's selector, a 1-pixel outline round the focused row
    (main_menu.c: renderInitialMenu, #A0A000). No hover fill and no animation: the original has neither. The rows are
    the original's 12 pixels apart (36dp); its selector is 14 pixels tall and overlaps the rows next to it, which
@@ -80,16 +95,16 @@ button:active {
 }
 
 /* The original's window (ui.c: renderUIBoxStatic, renderUIBoxBorder), for any document's box: the fill #2D3840 at
-   half opacity (the semi-transparent mode), the three- and four-line border the original-box decorator draws (black,
-   light cyan #90D9FA and dark cyan #4A9FC5 lines, each one original pixel, 3dp) and the rounded corner sprites of
-   SYSTEM_W. The border's 3dp keep the fill off the outer black line. A box with an opaque fill sets its own
-   background-color; one that adds a decorator repeats this list with its own last (RmlUi paints the first decorator on
-   top, as CSS does with backgrounds, so a fill listed first hides the border). Opening and closing animate with
-   ui/common/original_box.lua. */
+   72% (the original's semi-transparent mode is half; text over the field needs more to read), the three- and
+   four-line border the original-box decorator draws (black, light cyan #90D9FA and dark cyan #4A9FC5 lines, each
+   one original pixel, 3dp) and the rounded corner sprites of SYSTEM_W. The border's 3dp keep the fill off the
+   outer black line. A box with an opaque fill sets its own background-color; one that adds a decorator repeats
+   this list with its own last (RmlUi paints the first decorator on top, as CSS does with backgrounds, so a fill
+   listed first hides the border). Opening and closing animate with ui/common/original_box.lua. */
 .original-box {
 	border: 3dp transparent;
 	border-radius: 0;
-	background-color: #2d384080;
+	background-color: #2d3840b8;
 	decorator: original-box(3dp) border-box, image(box-tl scale-none left top) border-box, image(box-tr scale-none right top) border-box,
 		image(box-bl scale-none left bottom) border-box, image(box-br scale-none right bottom) border-box;
 }
@@ -120,3 +135,38 @@ button:active {
 .hud-digit.d-7 { decorator: image(battle-hud-digit-7); }
 .hud-digit.d-8 { decorator: image(battle-hud-digit-8); }
 .hud-digit.d-9 { decorator: image(battle-hud-digit-9); }
+
+/* The weather icons, drawn by packages/tooling/art/make_weather_icons.py. */
+.weather-icon.clear { decorator: image(/ui/skins/original/assets/weather/clear.png contain); }
+.weather-icon.cloudy { decorator: image(/ui/skins/original/assets/weather/cloudy.png contain); }
+.weather-icon.light_rain { decorator: image(/ui/skins/original/assets/weather/light_rain.png contain); }
+.weather-icon.heavy_rain { decorator: image(/ui/skins/original/assets/weather/heavy_rain.png contain); }
+.weather-icon.light_snow { decorator: image(/ui/skins/original/assets/weather/light_snow.png contain); }
+.weather-icon.heavy_snow { decorator: image(/ui/skins/original/assets/weather/heavy_snow.png contain); }
+.weather-icon.fog { decorator: image(/ui/skins/original/assets/weather/fog.png contain); }
+.weather-icon.storm { decorator: image(/ui/skins/original/assets/weather/storm.png contain); }
+.weather-icon.wind { decorator: image(/ui/skins/original/assets/weather/wind.png contain); }
+
+/* The stage colour table (apps/docs/modding/skins.md#stage-colours): one colour per stage, Fresh to Mega, that
+   every screen naming a species' stage reads by class: .stage-box (a chart box: fill and bevelled border),
+   .stage-text (a stage's name) or .stage-badge (a small tag), each with .stage-<stage>. The first five are the
+   original chart's boxes (their fills and bevels); Mega, which the original has not, is a crimson of the same
+   make. */
+.stage-box.stage-fresh { border-color: #c8a0aa; border-right-color: #8c3c5a; border-bottom-color: #8c3c5a; background-color: #a55a73; }
+.stage-box.stage-in_training { border-color: #a578a0; border-right-color: #4b1446; border-bottom-color: #4b1446; background-color: #6e2d5a; }
+.stage-box.stage-rookie { border-color: #5082c8; border-right-color: #0a375f; border-bottom-color: #0a375f; background-color: #0f5082; }
+.stage-box.stage-champion { border-color: #5aaf6e; border-right-color: #005a28; border-bottom-color: #005a28; background-color: #008741; }
+.stage-box.stage-ultimate { border-color: #d29669; border-right-color: #78411e; border-bottom-color: #78411e; background-color: #af642d; }
+.stage-box.stage-mega { border-color: #f08c8c; border-right-color: #6e0a14; border-bottom-color: #6e0a14; background-color: #b41e28; }
+.stage-text.stage-fresh { color: #e6b4c3; }
+.stage-text.stage-in_training { color: #d2a0cd; }
+.stage-text.stage-rookie { color: #78aaf0; }
+.stage-text.stage-champion { color: #78d28c; }
+.stage-text.stage-ultimate { color: #f0b482; }
+.stage-text.stage-mega { color: #ff8c8c; }
+.stage-badge.stage-fresh { border-color: #c8a0aa; background-color: #a55a73; color: #ffffff; }
+.stage-badge.stage-in_training { border-color: #a578a0; background-color: #6e2d5a; color: #ffffff; }
+.stage-badge.stage-rookie { border-color: #5082c8; background-color: #0f5082; color: #ffffff; }
+.stage-badge.stage-champion { border-color: #5aaf6e; background-color: #008741; color: #ffffff; }
+.stage-badge.stage-ultimate { border-color: #d29669; background-color: #af642d; color: #ffffff; }
+.stage-badge.stage-mega { border-color: #f08c8c; background-color: #b41e28; color: #ffffff; }

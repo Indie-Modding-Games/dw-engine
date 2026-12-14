@@ -72,13 +72,14 @@ dwe_add_module(dwx
         src/validation/ManifestChecks.cpp
         src/validation/ReferenceChecker.cpp
         src/validation/SchemaCatalog.cpp
+        src/validation/SpeciesFolderChecks.cpp
         src/validation/Validator.cpp
         src/validation/WalkTarget.cpp
         src/validation/WarpChecker.cpp
         src/verify.cpp
         src/video_cooker.cpp
         src/video_extractors.cpp
-    DEPS core formats assets field video
+    DEPS core formats assets field species video
     PRIVATE_LIBS dwe_opusenc KTX::ktx AOM::aom ${LUA_LIBRARIES}
     TEST_LIBS dwe_cgltf)
 

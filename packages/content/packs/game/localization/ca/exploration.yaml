@@ -1,0 +1,13 @@
+# The free exploration's chooser: a place the scripts of the cell the player stepped on can lead to.
+title: "On vas?"
+# {name} is the map's name, {map} its id (several maps share a name).
+place: "{name} ({map})"
+# The place the story takes now, if any.
+story: "història"
+stay: "Quedar-se aquí"
+previous: "Anterior"
+next: "Següent"
+# {page} of {pages}.
+page: "{page}/{pages}"
+# Under the title: why the chooser shows up and where to turn it off.
+subtitle: "Les dreceres d'exploració (dev) estan activades. Desactiva-les al menú de desenvolupament (Ctrl+Shift+F9)."

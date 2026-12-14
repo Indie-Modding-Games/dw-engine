@@ -6,8 +6,10 @@
      #e9eef5 text, #c9d3de body, #9aa8ba secondary, #5d6a7c disabled
      #f2a93b accent (focus, money, the goal), #6fdc6f / #5cc8ff / #e05d5d the good, blue and bad tones */
 
+/* The dim fades out downwards, so the customer's words in the speech box under the panel stay readable. */
 #scrim {
-	background-color: #06090dc0;
+	background-color: transparent;
+	decorator: vertical-gradient(#06090dd0 #06090d40);
 }
 
 #panel {

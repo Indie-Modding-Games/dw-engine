@@ -1,0 +1,40 @@
+/* The poop cleanup's HUD in the modern look: the prompt and the carer box as the HUD's menu hint (a dark chip with a
+   hairline border), the captions' size, the carer bar thin and amber on an inset track, the points in amber, and the
+   notices as the pause menu's slate panel at the top with the amber bar at its left edge. */
+
+#prompt {
+	padding: 6dp 14dp 6dp 8dp;
+	border: 1dp #2e3a4a;
+	border-radius: 8dp;
+	background-color: #0d121ab8;
+	font-size: 14dp;
+	color: #e9eef5;
+}
+
+#carer {
+	right: 20dp;
+	bottom: 20dp;
+	width: 200dp;
+	padding: 8dp 12dp;
+	border: 1dp #2e3a4a;
+	border-radius: 8dp;
+	background-color: #0d121ab8;
+	font-size: 14dp;
+	color: #e9eef5;
+}
+
+#popup { color: #f2a93b; }
+#popup.lost { color: #e0645a; }
+#level-score { color: #9aa8ba; }
+#bar { height: 8dp; margin-top: 6dp; border-radius: 4dp; background-color: #263243; }
+#bar-fill { height: 8dp; border-radius: 4dp; background-color: #f2a93b; }
+
+#toast {
+	padding: 12dp 20dp;
+	border: 1dp #263243;
+	border-left: 3dp #f2a93b;
+	border-radius: 12dp;
+	background-color: #121922f2;
+	font-size: 18dp;
+	color: #e9eef5;
+}

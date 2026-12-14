@@ -50,7 +50,7 @@ core::Result<VoiceId> Audio::play(const PlayRequest& request) {
   if (!orders.reserve(1)) {
     return core::fail(core::formatMessage(messages::OrdersFull, CommandQueueCapacity));
   }
-  const VoiceId voice = voices_.begin(request.clip);
+  const VoiceId voice = game_.voices.begin(request.clip);
   orders.send(PlayOrder{.voice = voice,
                         .clip = request.clip.get(),
                         .bus = request.bus,
@@ -88,8 +88,14 @@ core::Result<std::vector<VoiceId>> Audio::playAll(std::span<const PlayRequest> r
 }
 
 void Audio::stop(VoiceId voice) {
-  if (voices_.isActive(voice)) {
+  if (game_.voices.isActive(voice)) {
     shared_->orders.send(StopOrder{.voice = voice});
+  }
+}
+
+void Audio::setGain(VoiceId voice, float gain) {
+  if (game_.voices.isActive(voice)) {
+    shared_->orders.send(GainOrder{.voice = voice, .gain = clampedVolume(gain)});
   }
 }
 
@@ -97,7 +103,7 @@ core::Result<void> Audio::playMusic(const MusicRequest& request) {
   if (!request.font || !request.song) {
     return core::fail(std::string{messages::MusicNoSong});
   }
-  const std::uint64_t serial = music_.nextSerial();
+  const std::uint64_t serial = game_.music.nextSerial();
   if (!shared_->orders.send(MusicOrder{.serial = serial,
                                        .synth = request.font->synth(),
                                        .song = request.song.get(),
@@ -105,28 +111,28 @@ core::Result<void> Audio::playMusic(const MusicRequest& request) {
                                        .gain = clampedVolume(request.gain)})) {
     return core::fail(core::formatMessage(messages::MusicOrdersFull, CommandQueueCapacity));
   }
-  music_.hold(serial, request.font, request.song);
+  game_.music.hold(serial, request.font, request.song);
   return {};
 }
 
 void Audio::stopMusic() {
-  shared_->orders.send(MusicStopOrder{.serial = music_.nextSerial()});
+  shared_->orders.send(MusicStopOrder{.serial = game_.music.nextSerial()});
 }
 
 void Audio::setVolume(VolumeControl control, float volume) {
-  controls_.setVolume(shared_->orders, control, volume);
+  game_.controls.setVolume(shared_->orders, control, volume);
 }
 
 void Audio::setReverb(bool enabled) {
-  controls_.setReverb(shared_->orders, enabled);
+  game_.controls.setReverb(shared_->orders, enabled);
 }
 
 float Audio::volume(VolumeControl control) const {
-  return controls_.volume(control);
+  return game_.controls.volume(control);
 }
 
 bool Audio::isActive(VoiceId voice) const {
-  return voices_.isActive(voice);
+  return game_.voices.isActive(voice);
 }
 
 std::optional<std::uint64_t> Audio::position(VoiceId voice) const {
@@ -141,15 +147,15 @@ std::optional<std::uint64_t> Audio::position(VoiceId voice) const {
 }
 
 std::size_t Audio::activeVoiceCount() const {
-  return voices_.activeCount();
+  return game_.voices.activeCount();
 }
 
 void Audio::update(double seconds) {
-  voices_.collectEnded(shared_->ends);
-  music_.release(shared_->musicTaken.load(std::memory_order_acquire));
+  game_.voices.collectEnded(shared_->ends);
+  game_.music.release(shared_->musicTaken.load(std::memory_order_acquire));
   shared_->orders.publish();
   shared_->orders.warnDropped();
-  voices_.warnStolen();
+  game_.voices.warnStolen();
   shared_->output->advance(seconds);
 }
 

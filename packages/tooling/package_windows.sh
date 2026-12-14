@@ -171,6 +171,8 @@ for copyright in "$build_dir"/vcpkg_installed/"$triplet"/share/*/copyright; do
 done
 cp "$root/packages/content/packs/game/ui/fonts/noto_sans_license.txt" "$licences/noto-sans.txt"
 cp "$root/packages/content/packs/game/field/dw1horizon_license.txt" "$licences/dw1horizon.txt"
+cp "$root/packages/content/packs/game/ui/fonts/proportional_license.txt" \
+  "$licences/proportional-font.txt"
 
 # The project's licence and THIRD_PARTY_NOTICES.txt: the credits, the Apache-2.0 NOTICE files and
 # every licence text above in one file (packages/tooling/package/third_party_notices.py).

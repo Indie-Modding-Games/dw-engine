@@ -394,6 +394,10 @@ TEST_CASE("std_setup.c STD_tournamentMain: the arena, where the fighters stand, 
   // CURRENT_SCREEN 0x6a (betl02) takes arena 1, every other map arena 0.
   CHECK(arenaFor(rules, "betl02") == 1);
   CHECK(arenaFor(rules, "room13") == 0);
+  // A map's entry may name the arena; one the rules lack is left for theirs.
+  CHECK(arenaFor(rules, "my_mod:dome", 1) == 1);
+  CHECK(arenaFor(rules, "betl02", 0) == 0);
+  CHECK(arenaFor(rules, "my_mod:dome", 99) == 0);
   CHECK(rules.arenas.at(0).model == "model/stddat/t_togi");
   CHECK(rules.arenas.at(1).collision == "arena/b_togi/collision");
   // STD_placePlayer1/2 at +-2500 (+-1800), the intro walks 2000 (1300) in: both end at +-500.

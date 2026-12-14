@@ -1,0 +1,36 @@
+# The menu shown when the game starts.
+title: "Ana menü"
+new_game: "Yeni oyun"
+continue: "Devam et"
+new_game_plus: "Yeni Oyun+"
+language: "Dil"
+# The font of the text that looks like the original's (the map name): the original's bitmap font or a modern one.
+text_font: "Orijinal görünümlü yazı"
+text_font.modern: "Hayır"
+text_font.original: "Evet"
+original_font: "Yazı tipi"
+original_font.new: "Yeni"
+original_font.classic: "Klasik"
+# Opens the online versus against another player on their own machine.
+versus: "Çevrim içi karşılaşma"
+# Opens the multiplayer hub (online versus, co-op rooms, profile) from the title menu.
+coop: "Çok oyunculu"
+# Opens the in-game options page over the title screen.
+options: "Seçenekler"
+quit: "Oyundan çık"
+# The original look's title screen (ui/main_menu): the line of the screen before the menu, the menu's entries, the
+# battle mode question and the language box, in the original's capitals.
+# The line of the original look's "Press Start" screen: what goes on with the device in use, the key named as the
+# button prompts name it ({key}), or a click with the mouse. In capitals on screen.
+press_key: "{key} tuşuna bas"
+press_click: "Tıkla"
+press_touch: "Başlamak için dokun"
+original.new_game: "YENİ OYUN"
+original.continue: "OYUNA DEVAM ET"
+original.erase: "OYUNU SİL"
+original.battle_mode: "SAVAŞ MODU"
+original.options: "SEÇENEKLER"
+original.coop: "ÇOK OYUNCULU"
+original.battle_mode_message: "Bir kaydın kayıtlı partnerleriyle çevrim içi karşılaşma oynansın mı?"
+original.language_heading: "DİL - LANGUAGE"
+original.language_done: "BAŞLA"

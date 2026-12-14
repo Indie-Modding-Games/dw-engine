@@ -1195,6 +1195,16 @@ button:focus .original-look, button.original-look:focus {
     margin: 0; padding: 0; font-size: 27dp; line-height: 36dp; text-align: center; white-space: nowrap;
     border: 3dp #020202; border-right-color: #6987a0; border-bottom-color: #6987a0; background-color: #354b5c;
 }
+/* The care numbers in boxes of their own (the partner_menu layout values: boxes): an inset right of each bar, the
+   number bare and right-aligned, happiness on 0 to 100. With the tiredness bar the rows go happiness, discipline,
+   tiredness, virus; HP and MP drop the slash between the value and its maximum. */
+.layout-values-boxes #scrim.status-extras #status-condition .value {
+    top: -3dp; height: 33dp; box-sizing: border-box; padding: 0 6dp 0 0; font-size: 27dp; line-height: 27dp;
+    border: 3dp #020202; border-right-color: #6987a0; border-bottom-color: #6987a0; background-color: #354b5c;
+}
+.layout-values-boxes #scrim.status-extras #status-condition .bar-row:nth-child(3) { top: 42dp; }
+.layout-values-boxes #scrim.status-extras #status-condition #tiredness-row { top: -42dp; }
+.layout-values-boxes #status-parameters .pool-slash { display: none; }
 /* With the extras the Active field writes the waking hours ("08-20"), not the pattern's word: they get an inset of
    their own under the Active heading, centred, and the species' inset ends before it. */
 #scrim.status-extras #status-species-line #status-species { width: 570dp; }
@@ -1251,7 +1261,76 @@ button:focus .original-look, button.original-look:focus {
 	margin-right: 6dp;
 }
 
-/* The carer's level under the panel's left half: the prompts take its right end. */
+/* The carer's level under the panel's left half: the prompts take its right end. A strip like the field's menu hint
+   (the half-filled #2D3840 box, the ink), the bar as the status page's inset with the #32C8C8 fill and the points in
+   the descriptions' grey, as in the carer box of the field (../care_hud/style.rcss). */
 #status-carer {
 	margin-left: -450dp;
+	border-radius: 0;
+	background-color: #2d3840c0;
+	color: #d0d0d0;
 }
+
+#status-carer-score, #status-carer-hint { color: #b2b2b2; }
+
+#status-carer-bar {
+	border-radius: 0;
+	border: 2dp #020202;
+	border-right-color: #6987a0;
+	border-bottom-color: #6987a0;
+	background-color: #354b5c;
+}
+
+#status-carer-fill { height: 6dp; border-radius: 0; background-color: #32c8c8; }
+
+/* The traits page (ruleset traits): a third Digimon tab after Tech and the stats view's box, each trait in force in a
+   blue window of the original's, its name in white, the form it comes from in the tabs' cyan. */
+#scrim.digimon-screen #tab-traits { left: 414dp; width: 186dp; }
+#page-traits {
+    position: relative; height: 570dp; box-sizing: border-box; padding: 63dp 27dp 0 27dp; border: 3dp transparent;
+    background-color: #2d3840;
+    decorator: original-box(3dp) border-box, image(box-tl scale-none left top) border-box, image(box-tr scale-none right top) border-box,
+        image(box-bl scale-none left bottom) border-box, image(box-br scale-none right bottom) border-box;
+}
+#traits-heading { position: absolute; left: 21dp; top: 3dp; color: #fff371; font-size: 36dp; }
+#traits-empty { margin: 12dp 0 0 6dp; font-size: 30dp; color: #d6d6d6; }
+.trait-row {
+    display: block; margin: 0 0 9dp 0; padding: 6dp 21dp 9dp 21dp; border: 3dp transparent; background-color: #323280;
+    decorator: original-box(3dp) border-box;
+}
+.trait-name { font-size: 33dp; color: #ffffff; }
+.trait-from { float: right; font-size: 27dp; line-height: 39dp; color: #80e8f8; }
+.trait-desc { margin: 0; font-size: 24dp; color: #d6d6d6; }
+
+/* The liked and disliked weather: right of the tabs, over the window's top edge. */
+#status-weather {
+	left: auto; right: 6dp; top: -51dp; width: 156dp; height: 42dp; padding: 0; border-radius: 0;
+	background-color: #000000b0;
+}
+#status-weather .sw-row { height: 42dp; margin: 0 6dp; }
+#status-weather .sw-icon { width: 36dp; height: 36dp; }
+#status-weather .sw-mark { width: 18dp; height: 21dp; }
+#status-weather .sw-mark.up { decorator: image(/ui/battle/arrow_up.png contain center center); image-color: #58f858; }
+#status-weather .sw-mark.down { decorator: image(/ui/battle/arrow_down.png contain center center); image-color: #f85858; }
+
+/* The partner's stage: a tag in the original-look font at the portrait area's top left, with the chart box's colours
+   of that stage (theme.rcss). */
+#status-stage { left: 195dp; top: 222dp; padding: 0 6dp; border-width: 3dp; border-radius: 0; font-family: original-look; font-size: 22dp; font-weight: normal; line-height: 24dp; }
+#scrim.status-text #status-stage { left: 231dp; }
+
+/* The species box ends 9dp before the SPECIAL icons instead of running under them and TYPE (O-138). */
+#status-species-line #status-species, #scrim.status-extras #status-species-line #status-species { width: 348dp; overflow: hidden; }
+#scrim.status-text #status-species-line #status-species, #scrim.status-text.status-extras #status-species-line #status-species { width: 324dp; }
+
+/* A battle bag with nothing of the filtered kind: no empty list strip, one original box holding the note and the
+   Bits line, two rows of 36dp (O-157). */
+#scrim.battle-bag.bag-filter-empty #bag-grid { display: none; }
+#scrim.battle-bag.bag-filter-empty #bag-description {
+	margin-top: 0; padding: 9dp 24dp 45dp 24dp; line-height: 36dp; background-color: #2d3840c0;
+	decorator: original-box(3dp) border-box, image(box-tl scale-none left top) border-box, image(box-tr scale-none right top) border-box,
+		image(box-bl scale-none left bottom) border-box, image(box-br scale-none right bottom) border-box;
+}
+#scrim.battle-bag.bag-filter-empty #bag-foot { margin-top: -48dp; padding: 0 27dp; height: 36dp; line-height: 36dp; text-align: right; }
+
+/* The focused Change Techniques line gets the olive outline round its text, so the keyboard focus shows (O-147). */
+#tech-change:focus { left: 48dp; top: 336dp; width: auto; padding: 0 6dp; border: 3dp #a0a000; }

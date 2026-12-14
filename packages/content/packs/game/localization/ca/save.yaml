@@ -1,0 +1,86 @@
+# Save messages shown to the player (apps/docs/architecture/save.md).
+autosaved: "Desat automàtic"
+autosave_failed: "Ha fallat el desat automàtic"
+autosave_reason.map_change: "Canvi de mapa"
+autosave_reason.battle_end: "Després del combat"
+autosave_reason.partner_sleep: "El company se n'ha anat a dormir"
+autosave_reason.new_day: "Dia nou"
+autosave_reason.evolution: "Digievolució"
+autosave_reason.tournament_result: "Resultat del torneig"
+autosave_reason.recruit_join: "Nou habitant a la ciutat"
+autosave_reason.key_item: "Objecte clau"
+autosave_reason.dangerous_area: "Abans d'una zona perillosa"
+autosave_reason.story_progress: "Avenç de la història"
+autosave_reason.partner_reborn: "El company ha renascut"
+# The title screen's slot lists and dialogs (apps/docs/architecture/save-and-load.md). {number} counts slots from 1.
+slots.title_new: "Tria una ranura per a la teva nova aventura"
+slots.title_continue: "Tria l'aventura que vols continuar"
+slots.slot: "Ranura {number}"
+# An autosave file from an older version, which had autosave slots of their own: it can be continued or erased,
+# never written.
+slots.autosave: "Desat automàtic antic {number}"
+slots.empty: "Sense usar"
+slots.damaged: "Partida danyada"
+slots.newer: "D'una versió més nova"
+slots.no_save: "Jugar sense desar"
+slots.no_save_warning: "No podràs desar aquesta partida. Vols començar igualment?"
+slots.full: "No hi ha ranures lliures."
+confirm_new: "Vols gravar una aventura nova?"
+confirm_continue: "Vols continuar aquesta aventura?"
+# The dialog shows the save file's name below these.
+failed: "No s'ha pogut desar la partida."
+load_failed: "No s'ha pogut carregar la partida."
+start_failed: "No s'ha pogut començar la partida."
+damaged_use_backup: "Aquesta partida està danyada. Vols carregar la còpia anterior?"
+damaged_no_backup: "Aquesta partida està danyada i no té còpia."
+too_new: "Aquesta partida és d'una versió més nova del joc."
+# A save in the game whose slot changed outside the game (apps/docs/architecture/save-and-load.md, 4).
+home_damaged: "La partida d'aquesta aventura està danyada. Vols desar-hi a sobre?"
+home_other: "Aquesta ranura té una altra aventura. Vols desar-hi a sobre?"
+home_newer: "Aquesta ranura té una partida d'una versió més nova del joc. No s'hi pot desar a sobre."
+# The sleep menu, once the partner slept (apps/docs/architecture/save-and-load.md, 3.6).
+sleep: "Dormir"
+sleep_and_save: "Desar i dormir"
+# The save machine (apps/docs/architecture/save-and-load.md, 3.7).
+# The first line of the notice for a partner below Rookie (main_menu.c: drawMainMenuStrings, view 19): its name, its
+# species and the start of the original's next line; the rest are the original's text.
+machine_in_training: "{name} {species} és a"
+# An empty slot of the battle registration's list (main_menu.c: the registry's rows).
+machine_empty_slot: "."
+# The save machine's partner extras (an addition, partner_rewind): Devolve and the rite of return.
+machine_rite: "Vols fer el ritu del retorn? La vida de {name} s'acaba i renaix com a ou."
+machine_devolve: "Vols tornar {name} a {species}? Torna a la forma anterior i caldrà entrenar-lo de nou."
+# The intro lines a ruleset's partner_rewind intro may name (an addition), shown once a run.
+machine_extras_intro: "Ara aquesta màquina pot fer més coses que desar i registrar."
+machine_extras_intro_devolve: "Pot tornar {name} a la forma anterior, amb els atributs que tenia en aquella forma. Les tècniques apreses es queden."
+machine_extras_intro_rite: "També pot fer el ritu del retorn: la vida de {name} s'acaba per voluntat pròpia i renaix com a ou."
+# Back to the title screen from the pause menu (apps/docs/architecture/save-and-load.md, 3.8).
+to_title_confirm: "Es perdrà tot el que no hagis desat. Vols tornar a la pantalla de títol?"
+# Quitting the game from the pause menu (3.8): "Yes" writes the save and closes the game; "No" keeps playing.
+quit_confirm: "Vols desar la partida abans de sortir?"
+# A co-op guest's game, which saves nothing but its partner and bag, taken home to its own slot
+# (apps/docs/architecture/multiplayer.md, "Saves in co-op"): the pause menu's save, and its quit, whose yes takes them
+# home and closes the game, and its return to the title screen, whose yes takes them home first.
+coop_guest: "Els convidats no desen aquí: aquest és el món de l'amfitrió. El teu company i la teva bossa tornen sols a la teva partida."
+coop_guest_quit_confirm: "El teu company i la teva bossa tornen a la teva partida. Vols sortir del joc?"
+coop_guest_to_title_confirm: "El teu company i la teva bossa tornen a la teva partida. Vols deixar el món de l'amfitrió i tornar a la pantalla de títol?"
+# Erasing a save from the title screen (apps/docs/architecture/save-and-load.md). The dialog shows the save's file
+# name below.
+confirm_erase: "Vols esborrar aquesta aventura?"
+erase_failed: "No s'ha pogut esborrar la partida."
+# The original look's slot list (ui/save_slots), in the original's capitals. {number} counts from 1.
+slots.original.new_slot: "RANURA {number}"
+slots.original.continue_slot: "CONTINUAR RANURA {number}"
+slots.original.continue_autosave: "CONTINUAR ANTIC {number}"
+slots.original.erase_slot: "ESBORRAR RANURA {number}"
+slots.original.erase_autosave: "ESBORRAR ANTIC {number}"
+slots.original.no_save: "JUGAR SENSE DESAR"
+slots.original.in_use: "Aquesta ranura ja té una aventura."
+# The save indicator (an engine improvement): shown next to a small figure while the game saves.
+saving: "Desant"
+loading: "Carregant"
+# The save indicator when an autosave was skipped: the adventure has no slot and every slot holds another one.
+autosave_no_slot: "Sense desat automàtic: totes les ranures tenen una altra aventura. Desa des del menú."
+# The save indicator when the loaded adventure was on a map of a pack that is not mounted (apps/docs/architecture/save-and-load.md).
+pack_map_gone: "Aquesta aventura es va desar en un mapa d'un paquet que no està muntat; continua des de l'inici de l'illa."
+launcher_confirm: "Vols desar la partida i tornar al llançador?"

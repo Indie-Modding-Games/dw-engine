@@ -163,6 +163,10 @@
         "unknown_0e": {
           "description": "A disc row's field the original never reads.",
           "type": "integer"
+        },
+        "free": {
+          "description": "A care-free partner: never hungry, sleepy, tired, sick or injured, never needs the toilet, keeps its discipline full and takes no praise or scold. Its lifetime runs as usual.",
+          "type": "boolean"
         }
       }
     },
@@ -175,6 +179,91 @@
           "string",
           "null"
         ]
+      }
+    },
+    "specialties": {
+      "description": "An engine addition: its specialties, one to three (0 fire to 6 filth, or one a ruleset's specialties section adds); the first is the one its techniques and finisher come from. [0] when left out.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "finisher": {
+      "description": "An engine addition: the species' own finisher, a move its pack adds (`<author>:<name>_finisher`) after its moves; its name is text/<lang>.yaml `finisher`. Its defaults are the base finishers' most common numbers.",
+      "type": "object",
+      "required": [
+        "power"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "power": {
+          "description": "One power, or one per level (`{4: 180, 5: 260}`) so a line can share the block.",
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "pattern": "^[0-9]+$"
+              },
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          ]
+        },
+        "effect": {
+          "description": "The move whose effect it plays (effect/<move>/); its own when left out.",
+          "type": "string"
+        },
+        "special": {
+          "description": "Its specialty; the species' first when left out.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "area": {
+          "description": "It hits every enemy in range (move range 3) instead of one (2).",
+          "type": "boolean"
+        },
+        "dodgeable": {
+          "description": "Its hit rolls as a technique's; the other finishers always hit.",
+          "type": "boolean"
+        },
+        "accuracy": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "status": {
+          "description": "The status it may cause (the move table's status numbers).",
+          "type": "integer",
+          "minimum": 0
+        },
+        "status_chance": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "distance": {
+          "description": "The squared distance it is used from (360000 when left out).",
+          "type": "integer",
+          "minimum": 0
+        },
+        "iframes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mp_cost": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     },
     "requires": {

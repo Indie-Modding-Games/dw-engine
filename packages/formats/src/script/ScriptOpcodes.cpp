@@ -46,6 +46,19 @@ constexpr Field species(std::string_view name) {
 constexpr Field label() {
   return {.kind = Label, .name = "target"};
 }
+constexpr Field wideSpecies(std::string_view name) {
+  return {.kind = WideSpecies, .name = name};
+}
+constexpr Field wideRegister(std::string_view name = "register") {
+  return {.kind = WideRegister, .name = name};
+}
+
+constexpr OpcodeInfo extended(std::uint8_t code, std::string_view name, FlowRole flow,
+                              std::initializer_list<Field> fields) {
+  OpcodeInfo info = op(code, name, flow, fields);
+  info.extended = true;
+  return info;
+}
 
 // The opcodes tickScript dispatches (0x10-0x3F, 0x46-0x58, 0x5A-0x5F, 0x64-0x7E, 0xFB-0xFF), named
 // after include/dw/script.h. The layouts are the fixed operands; SET_SELECTION, SWITCH, IF,
@@ -167,6 +180,22 @@ constexpr std::array Opcodes = {
     op(0x7D, "spawn_sprite_at_location", FlowRole::Plain,
        {u8("sprite"), s16("x"), s16("y"), s16("z"), s16("w")}),
     op(0x7E, "spawn_sprite_at_entity", FlowRole::Plain, {entity(), u8("node"), u8("sprite")}),
+    // ScriptDialect::Extended: the 16-bit twins of load_digimon, set_digimon, unload_digimon and
+    // warp_to, the wide registers and the items laid once a day.
+    extended(0x80, "load_digimon_wide", FlowRole::Plain, {pad(), wideSpecies("digimon")}),
+    extended(0x81, "set_digimon_wide", FlowRole::Plain,
+             {pad(), u16("digimon"), u8("slot"), u8("autotalk")}),
+    extended(0x82, "unload_digimon_wide", FlowRole::Plain, {pad(), wideSpecies("model")}),
+    extended(0x83, "warp_to_wide", FlowRole::MapChange,
+             {pad(), u16("screen"), u8("exit"), u8("section")}),
+    extended(0x8C, "set_wreg", FlowRole::Plain, {wideRegister(), u16("value")}),
+    extended(0x8D, "store_digimon_type_wide", FlowRole::Plain, {wideRegister()}),
+    extended(0x90, "copy_wreg", FlowRole::Plain,
+             {pad(), wideRegister("source"), wideRegister("destination")}),
+    extended(0x91, "add_to_wreg", FlowRole::Plain, {wideRegister(), u16("value")}),
+    extended(0x92, "reduce_wreg", FlowRole::Plain, {wideRegister(), u16("value")}),
+    extended(0x9F, "spawn_item_daily", FlowRole::Plain,
+             {pad(), u16("item"), s16("x"), s16("z"), u16("pickup"), u16("screen")}),
     op(0xFB, "set_script", FlowRole::LoadScript, {pad(), u16("script"), u16("map")}),
     op(0xFC, "unused_fc", FlowRole::Plain, {}),
     op(0xFD, "unused_fd", FlowRole::Plain, {}),
@@ -207,6 +236,13 @@ std::vector<Field> conditionPayload(ConditionTest test) {
     return {u8("item"), u8("compare"), u16("value")};
   case ConditionTest::Money:
     return {pad(), u8("compare"), s32("value")};
+  case ConditionTest::WideRegister:
+    return {wideRegister(), u8("compare"), u16("value")};
+  case ConditionTest::WideItemCount:
+    return {u16("item"), u8("compare"), u8("flags"), u16("value")};
+  case ConditionTest::Recruited:
+  case ConditionTest::PartnerSpecies:
+    return {u8("negate")};
   }
   return {};
 }

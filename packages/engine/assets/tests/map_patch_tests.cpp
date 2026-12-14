@@ -327,6 +327,33 @@ TEST_CASE("the sections of a patch say whether it changes only the collision") {
   CHECK(broken.error().message.contains("line "));
 }
 
+TEST_CASE("a map patch adds whole NPCs after the data's, up to eight") {
+  using dwe::assets::testing::fixtureNpc;
+  const std::string data = fixtureMap("null", fixtureNpc("beast"));
+  const std::array patches{patchOf("npcs:\n- {index: 0, script_id: 9}\nnpcs_add:" +
+                                   fixtureNpc("bird", {.position = "{x: 100, y: 0, z: 0}"}) +
+                                   fixtureNpc("fish", {.position = "{x: 200, y: 0, z: 300}"}))};
+  const auto map = dwe::assets::patchMapDocument(data, patches);
+  REQUIRE_MESSAGE(map.has_value(), errorOf(map));
+  REQUIRE(map->npcs.size() == 3);
+  CHECK(map->npcs[0].scriptId == 9);
+  CHECK(map->npcs[1].position == glm::ivec3{100, 0, 0});
+  CHECK(map->npcs[2].position == glm::ivec3{200, 0, 300});
+  CHECK(dwe::assets::mapPatchSections("npcs_add: []\n")->npcs);
+
+  std::string eight = "npcs_add:";
+  for (int npc = 0; npc < 8; ++npc) {
+    eight += fixtureNpc("bird");
+  }
+  const std::array tooMany{patchOf(eight)};
+  CHECK(errorOf(dwe::assets::patchMapDocument(data, tooMany))
+            .contains("9 NPCs; a map holds at most 8"));
+  CHECK_FALSE(dwe::assets::checkMapPatch("npcs_add:\n- 3\n").has_value());
+  const std::array badField{patchOf("npcs_add:\n- {script_id: 1}\n")};
+  CHECK(
+      errorOf(dwe::assets::patchMapDocument(data, badField)).starts_with("patch mods/patch.yaml"));
+}
+
 TEST_CASE("loadMapDocument applies more patches last, and their errors name them") {
   MemoryFileSystem memory;
   memory.addFile("base/pack.yaml", "id: base\nversion: 1.0.0\nlayer: base\n");

@@ -141,6 +141,8 @@ AttackInFlight flightOf(const BattleContext& context, FighterId id, FighterId de
   const Fighter& fighter = context.fighter(id);
   const ActiveAttack& attack = *fighter.attack;
   AttackInFlight flight = releasedAttack(id, defender, attack.move, fighter.position);
+  flight.firstHit = !fighter.firstHitSpent && fighter.combatant.traits.firstHitDamagePercent != 0 &&
+                    traitsChange(context.moves->at(attack.move));
   if (!travels) {
     return flight;
   }

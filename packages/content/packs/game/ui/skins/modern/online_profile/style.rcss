@@ -108,6 +108,7 @@
 
 #scrim:not(.skin-original) #name-hint {
 	margin: 4dp 0 8dp 248dp;
+	max-width: 430dp;
 	font-size: 18dp;
 	line-height: 24dp;
 	color: #9aa8ba;

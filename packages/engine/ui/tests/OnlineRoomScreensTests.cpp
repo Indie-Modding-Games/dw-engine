@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "OnlineScreensFixture.hpp"
+#include "ShippedLanguages.hpp"
 
 namespace dwe::ui::onlinetest {
 
@@ -87,9 +88,7 @@ TEST_CASE("the online room stays inside the window at every UI scale, as host an
 }
 
 TEST_CASE("the room's notice and labels stay inside their boxes in every skin and language") {
-  constexpr std::array<std::string_view, 9> Languages{"en", "es", "pt", "fr", "de",
-                                                      "ru", "zh", "ko", "ja"};
-  for (const std::string_view language : Languages) {
+  for (const std::string_view language : testlang::ShippedLanguages) {
     for (const bool progress : {false, true}) {
       Screen screen{"online_room", language};
       publishRoom(*screen.ui, false, "Friend");

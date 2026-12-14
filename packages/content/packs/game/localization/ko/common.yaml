@@ -8,3 +8,4 @@ cancel: "취소"
 # The currency, in the menus that label it.
 bits: "Bits"
 details_logged: "자세한 내용은 게임 로그에 있어요."
+skip_count: "{skip} 건너뛰기"

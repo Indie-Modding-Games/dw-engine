@@ -19,6 +19,7 @@
 #include <vector>
 
 #include "OptionsMenuFixture.hpp"
+#include "ShippedLanguages.hpp"
 
 namespace dwe::ui::optionstest {
 
@@ -170,7 +171,7 @@ TEST_CASE("the options page turns the need meters and the danger alert on and of
 
 TEST_CASE(
     "the need meters' and the danger alert's descriptions fit their panel in every language") {
-  for (const std::string_view language : {"en", "es", "de", "fr", "pt", "ru", "ja", "ko", "zh"}) {
+  for (const std::string_view language : testlang::ShippedLanguages) {
     for (const std::string_view skin : {"original", "pixel"}) {
       CAPTURE(language);
       CAPTURE(skin);

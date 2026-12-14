@@ -79,6 +79,8 @@ TEST_CASE("the battle opens the field's bag: its Use throws once the bag has clo
   Content content;
   auto ui = partnerMenuUi(content);
   input::InputState input{input::defaultActionMap()};
+  // The original's whole bag, without the battle_bag_filter option.
+  ui->setSetting("battle_bag_filter", false);
   openBag(*ui, input, "battle");
   REQUIRE(ui->isVisible("partner_menu"));
   CHECK(ui->elementHasClass("partner_menu", "scrim", "item-screen"));

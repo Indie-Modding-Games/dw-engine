@@ -34,6 +34,7 @@ dwe_add_module(field_scene
         src/actors/PartnerSceneClip.cpp
         src/actors/PlayerSceneClip.cpp
         src/actors/SpeciesModels.cpp
+        src/actors/TamerLooks.cpp
         src/actors/SpriteStandIns.cpp
         src/battle/BattleGlide.cpp
         src/battle/BattleSpace.cpp
@@ -78,13 +79,18 @@ dwe_add_module(field_scene
         src/scene/TextureImages.cpp
         src/sprites/ItemSprites.cpp
         src/sprites/StoryOverlay.cpp
+        src/weather/CustomWeather.cpp
         src/weather/FieldMist.cpp
         src/weather/FieldMistLayer.cpp
         src/weather/FieldSeasons.cpp
         src/weather/FieldWeather.cpp
+        src/weather/FogDepth.cpp
         src/weather/WeatherDrawer.cpp
         src/weather/WeatherDrift.cpp
+        src/weather/WeatherGround.cpp
+        src/weather/WeatherLight.cpp
         src/weather/WeatherNoise.cpp
+        src/weather/WeatherShelter.cpp
     DEPS core platform rhi render animation assets species localization scene signs ui ruleset ui_contract field partner
          battle weather story session screens field_feature
     NESTED_TESTS)
@@ -93,7 +99,8 @@ dwe_add_shaders(dwe_field_scene FILES shaders/scene_prims.slang shaders/weather.
 
 if(TARGET dwe_field_scene_tests)
     target_compile_definitions(dwe_field_scene_tests PRIVATE
-        DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/packages/content/packs/game")
+        DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/packages/content/packs/game"
+        DWE_SCHEMA_DIR="${PROJECT_SOURCE_DIR}/packages/content/schemas")
     # The systems' made-up tables and test models, as "packages/<...>/tests/<fixture>.hpp".
     target_include_directories(dwe_field_scene_tests PRIVATE "${PROJECT_SOURCE_DIR}")
 endif()

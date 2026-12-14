@@ -6,6 +6,7 @@
 #include <BattleItems.hpp>
 #include <BattleMotion.hpp>
 #include <BattleMoves.hpp>
+#include <BattleWeather.hpp>
 
 #include <array>
 #include <cstddef>
@@ -13,6 +14,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace dwe::game::battle {
@@ -178,6 +180,27 @@ struct BattleClocks {
   std::optional<MatchClock> matchClock;
 };
 
+// A wild evolution under way (BattleSetup::wildForms; mechanics/wild): each enemy's new form, the
+// roll each one took, the enemy a low-HP battle marked, the one waiting for its change with the
+// damage held off it, and the freeze's frame once the change began.
+struct WildEvolutionState {
+  std::vector<std::optional<Combatant>> forms;
+  std::vector<bool> rolled;
+  bool started = false;
+  std::optional<FighterId> marked;
+  std::optional<FighterId> pending;
+  std::int32_t heldDamage = 0;
+  std::int32_t waitFrames = 0;
+  std::optional<std::int32_t> freezeFrame;
+  std::optional<std::size_t> auraSlot;
+  bool done = false;
+  std::optional<std::pair<std::string, std::string>> evolved;
+};
+
+// While a wild evolution freezes the fight, the finisher's freeze names no fighter but this one, so
+// everyone stands as during a finisher.
+inline constexpr FighterId WildEvolutionFreezer = static_cast<FighterId>(-1);
+
 // The tamer, its bag and the arena around the fighters.
 struct BattleScene {
   // From the flee command on, the frames the partner has been running.
@@ -193,6 +216,10 @@ struct BattleScene {
   Point arenaCenter;
   bool scripted = false;
   bool tamerless = false;
+  // BattleSetup::noItems: no bag for anyone.
+  bool noItems = false;
+  // The field's weather (BattleSetup::weather).
+  BattleWeather weather;
 };
 
 struct BattleState : BattleRoster, BattleShots, BattleClocks, BattleScene {
@@ -204,6 +231,7 @@ struct BattleState : BattleRoster, BattleShots, BattleClocks, BattleScene {
   // Only in a co-op battle: the other players' partners, fighters after the enemies.
   std::vector<AllyState> allies;
   std::optional<FolderState> folder;
+  std::optional<WildEvolutionState> wildEvolution;
   // The ally that fighter `id` is, if it is one.
   [[nodiscard]] AllyState* allyOf(FighterId id);
   [[nodiscard]] const AllyState* allyOf(FighterId id) const;

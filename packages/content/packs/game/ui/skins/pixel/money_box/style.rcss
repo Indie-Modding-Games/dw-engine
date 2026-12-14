@@ -6,7 +6,7 @@ body #bits-box {
 	border: 3dp transparent;
 	background-color: transparent;
 	decorator: image(nb-brk-tl scale-none left top) border-box, image(nb-brk-br scale-none right bottom) border-box,
-		ninepatch(nb-half-outer, nb-half-inner, 1) border-box;
+		ninepatch(nb-box-outer, nb-box-inner, 1) border-box;
 	font-family: "Pixel Body";
 	font-size: 30dp;
 	line-height: 39dp;
@@ -17,3 +17,6 @@ body #bits-box {
 	width: auto;
 	text-align: right;
 }
+
+/* The last digit clear of the lower right bracket (P-76). */
+body #bits-box { padding-right: 27dp; }

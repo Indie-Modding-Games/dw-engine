@@ -60,7 +60,7 @@
 			<button id="leave" class="room-button" onclick="press(document, 'leave')" text-key="online.leave_room"></button>
 
 			<!-- What the player should know now: who starts, what is missing, why the room closed. -->
-			<div id="toast"><div class="toast-icon"></div><p id="toast-text"></p></div>
+			<div id="toast"><div class="toast-icon"><span class="toast-mark">i</span></div><p id="toast-text"></p></div>
 
 			<div id="prompts">
 				<span class="prompt"><span class="key" id="prompt-confirm"></span><span text-key="online.accept"></span></span>

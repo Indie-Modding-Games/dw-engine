@@ -1,0 +1,10 @@
+/* How the tamer's look page behaves whatever the skin: the skin picker's list (its rows and their hints), one row per
+   slot that offers a choice, the part it wears under the slot's name, and Done last. The field stays visible behind it so
+   the tamer shows each part as it is picked. */
+
+#scrim.look { background-color: transparent; decorator: none; }
+#title { margin-bottom: 6dp; }
+.skin-name,
+.skin-hint { display: block; }
+.skin-hint { opacity: 0.75; }
+.look-slot.hidden { display: none; }

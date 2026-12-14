@@ -8,6 +8,7 @@
 
 #include "controls/ControlShape.hpp"
 #include "controls/TouchControl.hpp"
+#include "controls/TouchLayoutTweaks.hpp"
 #include "controls/TouchPlacement.hpp"
 #include "controls/layout_frame.hpp"
 
@@ -18,11 +19,20 @@ namespace dwe::input::touch {
 class TouchLayout {
 public:
   // The part of the window the buttons live in (x, y, width, height); empty = the whole window.
-  void setArea(glm::vec4 area) { area_ = area; }
-  void setPanel(TouchPanel panel) { panel_ = panel; }
-  void setSizing(TouchSizing sizing) { sizing_ = sizing; }
-  [[nodiscard]] const TouchPanel& panel() const { return panel_; }
-  [[nodiscard]] float opacityScale() const { return sizing_.opacity; }
+  void setArea(glm::vec4 area) { in_.area = area; }
+  void setPanel(TouchPanel panel) { in_.panel = panel; }
+  void setSizing(TouchSizing sizing) { in_.sizing = sizing; }
+  // The player's own layout (TouchLayoutTweaks), from the next fit.
+  void setTweaks(const TouchLayoutTweaks& tweaks) {
+    in_.tweaks = tweaks;
+    forget();
+  }
+  [[nodiscard]] const TouchLayoutTweaks& tweaks() const { return in_.tweaks; }
+  // The shapes as laid out last, the player's layout applied, and the unit they used.
+  [[nodiscard]] const std::vector<ControlShape>& shapes() const { return laid_.shapes; }
+  [[nodiscard]] float unit() const { return laid_.unit; }
+  [[nodiscard]] const TouchPanel& panel() const { return in_.panel; }
+  [[nodiscard]] float opacityScale() const { return in_.sizing.opacity; }
 
   // Lays the controls out again when the window, the area or the scale changed: the frame it used.
   [[nodiscard]] std::optional<LayoutFrame> fit(float windowWidth, float windowHeight);
@@ -30,10 +40,10 @@ public:
   // The next fit lays the controls out again.
   void forget() { laid_.width = 0.0F; }
 
-  [[nodiscard]] bool inPanel() const { return area_.z > 0.0F && area_.w > 0.0F; }
+  [[nodiscard]] bool inPanel() const { return in_.area.z > 0.0F && in_.area.w > 0.0F; }
   [[nodiscard]] bool startsStick(glm::vec2 point, bool menuOpen) const;
   // How far around a control a finger still presses it.
-  [[nodiscard]] float reach() const { return reach_; }
+  [[nodiscard]] float reach() const { return laid_.reach; }
   [[nodiscard]] const std::vector<Control>& controls() const { return controls_; }
   [[nodiscard]] std::vector<Control>& controls() { return controls_; }
 
@@ -44,14 +54,19 @@ private:
     float scale = 1.0F;
     float width = 0.0F;
     float height = 0.0F;
+    float unit = 0.0F;
+    float reach = 0.0F;
+    std::vector<ControlShape> shapes;
   };
 
-  glm::vec4 area_{0.0F};
-  TouchPanel panel_;
-  TouchSizing sizing_;
+  struct Inputs {
+    glm::vec4 area{0.0F};
+    TouchPanel panel;
+    TouchSizing sizing;
+    TouchLayoutTweaks tweaks;
+  };
+  Inputs in_;
   Laid laid_;
-  float reach_ = 0.0F;
-  std::vector<ControlShape> shapes_;
   std::vector<Control> controls_;
 };
 

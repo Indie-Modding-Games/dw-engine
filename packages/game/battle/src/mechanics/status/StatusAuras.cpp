@@ -109,11 +109,12 @@ void StatusAuras::rollSparks(ruleset::Random& random) {
   }
 }
 
-std::optional<std::size_t> StatusAuras::addFinisherAura(FighterId fighter, std::int32_t duration) {
+std::optional<std::size_t> StatusAuras::addFinisherAura(FighterId fighter, std::int32_t duration,
+                                                        AuraTint tint) {
   for (std::size_t slot = 0; slot < finisherAuras_.size(); ++slot) {
     if (!finisherAuras_.at(slot)) {
-      finisherAuras_.at(slot) =
-          FinisherAura{.fighter = fighter, .frame = 0, .duration = duration, .spin = 0};
+      finisherAuras_.at(slot) = FinisherAura{
+          .fighter = fighter, .frame = 0, .duration = duration, .spin = 0, .tint = tint};
       return slot;
     }
   }

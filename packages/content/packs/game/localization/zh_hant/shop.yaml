@@ -1,0 +1,30 @@
+# The shop the story opens (script_common.c: openShop). The keeper's lines are the story's texts
+# (MAPHEAD); these are the screen's own labels.
+next: "下一個"
+back: "返回"
+previous: "上一個"
+next_page: "下一頁"
+# {page} of {pages}.
+page: "{page}/{pages}"
+empty: "這裡什麼都沒有。"
+# Fallbacks for the choice line when the story's text is missing.
+buy: "購買"
+sell: "賣出"
+leave: "離開"
+bits: "Bits {bits}"
+# A row of the buy list: {name} and its {price}.
+buy_row: "{name}  {price}"
+# A row of the sell list: {name}, its {price} and how many the player has, {count}.
+sale_row: "{name} x{count}  {price}"
+price: "價格 {price}"
+# The amount box: {value} of the most, {max}.
+amount: "{value} / {max}"
+total: "合計 {total}"
+less: "-"
+more: "+"
+max: "最多"
+# Shop extras (an optional improvement): a buy row with how many the player already has, {owned}.
+buy_row_owned: "{name}  {price}  x{owned}"
+# Shop extras: in the amount box, how many the player has and the money left after the trade.
+owned: "持有{owned}個"
+money_after: "購買後剩下{bits} Bits"

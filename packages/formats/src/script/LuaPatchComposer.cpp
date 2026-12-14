@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <format>
 #include <functional>
+#include <initializer_list>
 #include <map>
 #include <ranges>
 #include <set>
@@ -68,13 +69,14 @@ std::string renamed(std::string_view code, const RoutineNames& names) {
   return result;
 }
 
-Winners winnersOf(std::span<const LuaPatch> patches, std::uint16_t script) {
+Winners winnersOf(std::span<const LuaPatch> patches, std::uint16_t script,
+                  std::vector<LuaPatchSection> LuaPatch::* tier) {
   Winners winners;
   for (const LuaPatch& patch : patches) {
     if (patch.script != script) {
       continue;
     }
-    for (const LuaPatchSection& section : patch.sections) {
+    for (const LuaPatchSection& section : patch.*tier) {
       winners.insert_or_assign(section.id, std::pair{&patch, &section});
     }
   }
@@ -167,11 +169,14 @@ public:
   }
 
   // The private routines of each patch that wins a section, under names of the composed module's.
-  void addPrivateRoutines(std::span<const LuaPatch> patches, const Winners& winners) {
+  void addPrivateRoutines(std::span<const LuaPatch> patches,
+                          std::initializer_list<const Winners*> tiers) {
     for (std::size_t index = 0; index < patches.size(); ++index) {
       const LuaPatch& patch = patches[index];
-      const bool wins = std::ranges::any_of(
-          winners, [&patch](const auto& winner) { return winner.second.first == &patch; });
+      const bool wins = std::ranges::any_of(tiers, [&patch](const Winners* winners) {
+        return std::ranges::any_of(
+            *winners, [&patch](const auto& winner) { return winner.second.first == &patch; });
+      });
       if (!wins || patch.routines.empty()) {
         continue;
       }
@@ -268,15 +273,18 @@ std::string ComposedLuaModule::located(std::string_view message) const {
 core::Result<ComposedLuaModule> composeLuaPatches(std::optional<std::string_view> module,
                                                   std::uint16_t script,
                                                   std::span<const LuaPatch> patches) {
-  const lua::Winners winners = lua::winnersOf(patches, script);
+  const lua::Winners rewrites = lua::winnersOf(patches, script, &LuaPatch::rewrites);
+  const lua::Winners winners = lua::winnersOf(patches, script, &LuaPatch::sections);
   auto base = lua::moduleBase(module);
   if (!base) {
     return std::unexpected{base.error()};
   }
   lua::ComposedWriter writer{std::move(*base)};
-  writer.addPrivateRoutines(patches, winners);
-  if (auto added = writer.addSections(winners, script); !added) {
-    return std::unexpected{added.error()};
+  writer.addPrivateRoutines(patches, {&rewrites, &winners});
+  for (const lua::Winners* tier : {&rewrites, &winners}) {
+    if (auto added = writer.addSections(*tier, script); !added) {
+      return std::unexpected{added.error()};
+    }
   }
   return writer.finish(script);
 }

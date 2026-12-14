@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ruleset: earned_evolutions",
+  "description": "rules/<id>/earned_evolutions.yaml: evolutions a pack adds (an engine improvement; without the section nothing changes): on a trigger, a partner of the named forms becomes another form with a chance (packages/session: EarnedEvolutions.hpp).",
+  "type": "object",
+  "required": ["evolutions"],
+  "additionalProperties": false,
+  "properties": {
+    "evolutions": {
+      "description": "The rules, in order: each matching rule rolls until one hits.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["on", "chance_percent", "to"],
+        "additionalProperties": false,
+        "properties": {
+          "on": { "description": "The trigger: lost_life, when the partner loses a life and lives on.", "enum": ["lost_life"] },
+          "from": {
+            "description": "The forms the rule applies to, species ids; any form when missing.",
+            "type": "array",
+            "items": { "type": "string", "pattern": "^([a-z0-9_]{1,64}:)?[a-z0-9_]+$" }
+          },
+          "chance_percent": { "description": "The chance, in 100.", "type": "integer", "minimum": 0, "maximum": 100 },
+          "to": { "description": "The form it becomes, a species id.", "type": "string", "pattern": "^([a-z0-9_]{1,64}:)?[a-z0-9_]+$" },
+          "min_stats": {
+            "description": "The partner's least stats for the rule to roll; a stat not named is 0.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "hp": { "type": "integer", "minimum": 0 },
+              "mp": { "type": "integer", "minimum": 0 },
+              "offense": { "type": "integer", "minimum": 0 },
+              "defense": { "type": "integer", "minimum": 0 },
+              "speed": { "type": "integer", "minimum": 0 },
+              "brain": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

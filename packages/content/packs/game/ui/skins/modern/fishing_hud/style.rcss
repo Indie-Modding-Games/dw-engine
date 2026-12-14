@@ -1,0 +1,19 @@
+/* The line's tension in the modern look: the HUD's chip (../hud/style.rcss) with its hairline border, the word as a
+   caption, the bar thin and amber on an inset track, red when the line is about to break.
+
+   Every rule is scoped to #gauge:not(.skin-original): the skins that extend this one mark it skin-original in their
+   skin.yaml (document_classes) and keep none of it. */
+
+#gauge:not(.skin-original) {
+	right: 20dp;
+	bottom: 20dp;
+	border: 1dp #2e3a4a;
+	border-radius: 8dp;
+	background-color: #0d121ab8;
+	font-size: 14dp;
+	color: #e9eef5;
+}
+
+#gauge:not(.skin-original) #track { height: 6dp; margin-top: 6dp; border-radius: 3dp; background-color: #1a2330; }
+#gauge:not(.skin-original) #fill { height: 6dp; border-radius: 3dp; background-color: #f2a93b; }
+#gauge:not(.skin-original) #fill.danger { background-color: #e0645a; }

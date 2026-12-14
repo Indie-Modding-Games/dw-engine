@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Resident challenges",
+  "description": "data/resident_challenges.yaml: the daily challengers after the ending (packages/session: ResidentChallenges; apps/docs/modding/story.md#resident-challenges). Pools and residents compose by id.",
+  "type": "object",
+  "required": ["rule", "pools", "residents"],
+  "additionalProperties": false,
+  "properties": {
+    "rule": {
+      "type": "object",
+      "required": ["partner_percent", "stages"],
+      "additionalProperties": false,
+      "properties": {
+        "partner_percent": { "description": "Each stat of a challenger is its own or the partner's raised by this percent, whichever is more.", "type": "integer" },
+        "stages": { "enum": ["same_or_lower", "any"] },
+        "no_items": { "description": "The tamer's bag stays shut in a challenger's fight (default false).", "type": "boolean" }
+      }
+    },
+    "pools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "needs_all_recruited": { "description": "Closed until every resident of the pool joined the city.", "type": "boolean" }
+        }
+      }
+    },
+    "residents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "species", "pool"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "species": { "description": "A species id, a pack's included.", "type": "string" },
+          "pool": { "type": "string" },
+          "reward": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "item": { "description": "An item id.", "type": "string" },
+              "bits": { "type": "integer", "minimum": 0 }
+            }
+          },
+          "riddles": { "description": "Riddle ids; one is asked each day before the fight can be armed.", "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "riddles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "prompt", "answers", "correct"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "prompt": { "description": "A text key.", "type": "string" },
+          "answers": { "description": "Text keys.", "type": "array", "minItems": 2, "items": { "type": "string" } },
+          "correct": { "description": "The right answer, counted from 1.", "type": "integer", "minimum": 1 }
+        }
+      }
+    }
+  }
+}

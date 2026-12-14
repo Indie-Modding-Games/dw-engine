@@ -7,6 +7,19 @@ juego le publica. Cómo está hecho por dentro (sandbox, presupuestos, registro 
 > **Versión 1.4.0 (2026-11-07).** Llegan el script de entrada de los mods, los eventos del juego y sus tablas
 > versionadas (abajo), y `api` pasa a ser obligatoria en los paquetes de las capas `mods` y `user`. Nada de lo que ya
 > existía cambia: un mod escrito para la 1.3 sigue funcionando si declara `api: "1.x"` o `api: "1.3"`.
+>
+> **Versión 1.5.0 (2026-12-11).** `story.warp_to` acepta también el id de un mapa, llega `story.map_number` y los
+> mapas que añade un paquete corren su propio módulo de historia ([mapas nuevos](new-maps.md#historia)). Un mod escrito
+> para la 1.4 sigue funcionando.
+>
+> **Versión 1.6.0 (2026-12-11).** Llegan las [órdenes de servicio](story.md#órdenes-de-servicio) de la historia, con
+> los [registros anchos y las reclutas por id](story.md#registros-y-reclutas-de-paquete). Un mod escrito para la 1.5
+> sigue funcionando.
+>
+> **Versión 1.7.0 (2026-12-12).** Llegan las órdenes del [dialecto extendido](story.md#dialecto-extendido) (aritmética
+> de registros anchos, `partner_species`, las gemelas anchas de las órdenes de especie y de viaje,
+> `spawn_daily_item`), y las órdenes y lecturas de objetos de la historia aceptan el [id de un
+> objeto](story.md#objetos-por-id) además del número del original. Un mod escrito para la 1.6 sigue funcionando.
 
 ## El script de entrada
 
@@ -77,7 +90,7 @@ Esta parte la escribe el test `the Lua API page lists every game event and story
 `DWE_WRITE_API_DOC=1` la reescribe.
 
 <!-- api-lua:generated -->
-Versión de la API: **1.4.0**. Tabla de cada evento: versión 1.
+Versión de la API: **1.7.0**. Tabla de cada evento: versión 1.
 
 | Evento | Campos de la tabla, además de `version` |
 |---|---|
@@ -91,7 +104,7 @@ Versión de la API: **1.4.0**. Tabla de cada evento: versión 1.
 | `game.new_game` | `partner` (string) |
 | `game.loaded` | solo `version` |
 
-Funciones de `story` (53):
+Funciones de `story` (58):
 
 - `story.ENDED`
 - `story.PARTNER`
@@ -115,6 +128,8 @@ Funciones de `story` (53):
 - `story.fadeout_hud`
 - `story.jump_to_file`
 - `story.load_species_model`
+- `story.load_species_model_wide`
+- `story.map_number`
 - `story.move_camera_to`
 - `story.move_camera_to_entity`
 - `story.move_object_to`
@@ -136,15 +151,18 @@ Funciones de `story` (53):
 - `story.set_var`
 - `story.show_textbox`
 - `story.spawn_npc`
+- `story.spawn_npc_wide`
 - `story.stop_bgm`
 - `story.store_random`
 - `story.teleport`
 - `story.trigger`
 - `story.unload_entity`
 - `story.unload_species_model`
+- `story.unload_species_model_wide`
 - `story.unset_trigger`
 - `story.var`
 - `story.wait_for_entity`
 - `story.warp_to`
+- `story.warp_to_wide`
 
 <!-- /api-lua:generated -->

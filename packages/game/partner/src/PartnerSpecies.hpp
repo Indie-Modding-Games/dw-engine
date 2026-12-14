@@ -41,6 +41,8 @@ struct SpeciesCare {
   // The tier of TrainingRules::aptitudeTenths.
   std::int32_t trainingAptitude = 0;
   std::int32_t defaultWeight = 0;
+  // Its needs never build up (raise.yaml: free; apps/docs/modding/new-species.md).
+  bool careFree = false;
 };
 
 // An egg the partner can be reborn from (a level 0 species, apps/docs/modding/species.md "Eggs"):

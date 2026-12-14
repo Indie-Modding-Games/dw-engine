@@ -5,7 +5,7 @@
 #include <FieldItemsAdapter.hpp>
 #include <GameSession.hpp>
 #include <RouteTable.hpp>
-#include <UiScreens.hpp>
+#include <Ui.hpp>
 
 #include <cstdint>
 #include <string_view>
@@ -23,7 +23,7 @@ namespace dwe::app {
 class PraiseScoldCall {
 public:
   // The session and the UI must outlive this object.
-  PraiseScoldCall(session::GameSession& session, ui::UiScreens& ui);
+  PraiseScoldCall(session::GameSession& session, ui::Ui& ui);
 
   // Whether the scene plays: the player waits meanwhile.
   [[nodiscard]] bool active() const { return step_ != Step::None; }
@@ -40,7 +40,8 @@ public:
   void praise() { call(false); }
   void scold() { call(true); }
 
-  // Once per frame: whether the pause menu could open over the field, which praise and scold need.
+  // Once per frame: whether the pause menu could open over the field, which praise and scold need;
+  // the menu greys them out for a partner that takes none (pause_menu.praise_enabled).
   void update(bool fieldIdle);
 
   // One tick while the scene plays; true on the tick the partner is praised or scolded.
@@ -57,11 +58,12 @@ private:
   void finish(FieldFeature& scene);
 
   session::GameSession* session_;
-  ui::UiScreens* ui_;
+  ui::Ui* ui_;
   PartnerWalkUp walkUp_;
   Step step_ = Step::None;
   bool scold_ = false;
   bool fieldIdle_ = false;
+  bool praiseEnabled_ = true;
 };
 
 } // namespace dwe::app

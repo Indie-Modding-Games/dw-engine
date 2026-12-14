@@ -1,0 +1,123 @@
+# The battle screen (ui/battle) and the battle's own keys (packages/game/battle: text_keys.hpp). The command row shows the
+# original's command names (btl.command_names) and move names; command.* is the engine's fallback for tools.
+command.none: "Tidak ada"
+command.flee: "Kabur"
+command.attack: "Serang"
+command.your_call: "Terserah"
+command.moderate: "Sedang"
+command.distance: "Jaga jarak"
+command.defend: "Bertahan"
+command.change: "Ganti"
+command.technique_1: "Teknik 1"
+command.technique_2: "Teknik 2"
+command.technique_3: "Teknik 3"
+command.technique_4: "Teknik 4"
+command.finisher: "Jurus akhir"
+outcome.victory: "Menang!"
+outcome.fled: "Berhasil kabur."
+outcome.defeat: "Kalah..."
+# The bits the player holds, in the box the won bits move into.
+outcome.total: "Total"
+status.poison: "Teracun"
+status.confusion: "Bingung"
+status.stun: "Pingsan"
+status.flatten: "Gepeng"
+# The end box types the original's own lines (btl.battle_effect_messages); these finish one or are the engine's. The
+# marks are the original's: {color:7} yellow, {color:1} white, {br} a new row, {wait} the row that ends the line and
+# waits. {amount} is the MP bonus in percent, after the original's "reduced by".
+result.mp_bonus_percent: " {amount}%!{wait}"
+# {amount} is the bits won.
+result.bits: "Dapat {amount} {amount:Bit|Bit}."
+# {amount} is how many lives the partner lost.
+result.lives_lost: "Partnermu kehilangan{br}{color:7}{amount}{color:1} {amount:nyawa|nyawa}.{wait}"
+# {name} is the item's name and {amount} how many were lost.
+result.item_lost: "Kehilangan {color:7}{name}{color:1}{br}x{amount}.{wait}"
+# {name} is the name of who joined the city.
+result.recruit_joined: "{color:7}{name}{color:1}{br}akan pindah ke kota!{wait}"
+result.wild_evolved: "{color:7}{subject}{color:1} liar{br}berevolusi jadi {color:7}{name}{color:1}!{wait}"
+# The short label before a healing or raise number over a fighter (modern look; the original look draws the icon).
+number_icon.hp: "HP"
+number_icon.mp: "MP"
+number_icon.offense: "SRG"
+number_icon.defense: "THN"
+number_icon.speed: "CPT"
+# {seconds} is the time left to get back up.
+revive_countdown: "Bangun! {seconds}"
+# After a technique's name on the strip: the MP it costs the partner ({mp}, a number).
+mp_cost: "{mp} MP"
+finisher: "Jurus akhir"
+# The finisher gauge's word and the "press" mark once it is full, which the original look draws over the gauge
+# (one more letter of the word for each step the gauge fills; in English it shows the original's pictures).
+finisher_word: "HABISI!!"
+finisher_push: "TEKAN"
+# The word of the banner that opens a battle, in cells of the original's banner pieces: '#' a piece,
+# '.' a gap, 8 rows; a letter ends at a column with no piece, and at most 200 pieces fit. English
+# draws the original's own word.
+banner_shape: |-
+  #####.....##....######..######.##.....######
+  ##..##....##......##......##...##.....##....
+  ##..##...####.....##......##...##.....##....
+  #####...##..##....##......##...##.....######
+  ##..##..##..##....##......##...##.....##....
+  ##..##.########...##......##...##.....##....
+  ##..##.##....##...##......##...##.....##....
+  #####..##....##...##......##...######.######
+charge: "Isi jurus akhir!"
+charge_hint: "Tekan berulang kali"
+prompt.command: "Beri perintah"
+prompt.bag: "Item"
+prompt.cheer: "Semangati"
+# The bag in battle: the button that opens it.
+bag.open: "Item"
+# The marks over the fighters of a cup match between two of the same species (STD_renderPlayerMarker).
+mark.partner: "1P"
+mark.rival: "COM"
+# Quick battles: the plate while a fight runs at twice the speed.
+fast: "x2"
+# The Folder battle (apps/docs/architecture/folder-battle.md): the strip's stances and the drop of the waiting orders, the
+# order queue's label, the active order's phase and the defense bar's word and break.
+stance.aggressive: "Agresif"
+stance.hold: "Tahan"
+stance.distance: "Jaga jarak"
+stance.guard: "Jaga"
+folder.cancel_orders: "Hapus antrean"
+folder.queue: "Perintah"
+folder.target: "Sasaran"
+folder.phase.processing: "Berpikir"
+folder.phase.positioning: "Bergerak"
+folder.phase.preparing: "Membidik"
+folder.phase.executing: "Beraksi"
+folder.phase.recovering: "Memulihkan"
+# A technique's reach beside its name on the strip: its area and whether it hits the own side too.
+folder.area.around_self: "Area di sekitarnya"
+folder.area.around_target: "Area di sasaran"
+folder.area.global: "Seluruh arena"
+folder.friendly_fire: "juga kena kawan"
+folder.broken: "Pertahanan jebol!"
+folder.guard: "Pertahanan"
+folder.end.interrupted: "Terputus"
+folder.end.invalid: "Tidak sah"
+folder.end.cancelled: "Dibatalkan"
+folder.end.replaced: "Diganti"
+# A Folder order's endings told apart: the trainer's own cancel and the move that replaced one.
+folder.end.annulled: "Dibatalkan"
+folder.end.replaced_by: "Diganti {move}"
+# The stance chip while the break holds it, and its countdown.
+folder.forced: "dipaksa"
+folder.seconds: "{seconds} dtk"
+# The finisher gauge once it is full.
+finisher_ready: "Siap!"
+folder.problem.empty_slot: "Tak ada jurus di situ"
+folder.problem.not_enough_mp: "MP tidak cukup"
+folder.problem.finisher_not_ready: "Jurus akhir belum siap"
+folder.problem.no_target: "Tak ada lawan dibidik"
+folder.problem.target_gone: "Lawannya sudah hilang"
+folder.problem.unreachable: "Tak bisa capai lawan"
+folder.problem.stunned: "Pingsan: tak mendengar"
+specialty.0: "Api"
+specialty.1: "Tarung"
+specialty.2: "Udara"
+specialty.3: "Bumi"
+specialty.4: "Es"
+specialty.5: "Mesin"
+specialty.6: "Kotor"

@@ -1,4 +1,5 @@
 #include <PartnerSchedule.hpp>
+#include <Traits.hpp>
 
 #include <algorithm>
 #include <cstddef>
@@ -77,6 +78,10 @@ void PartnerSchedule::setSleepTimes(std::int32_t hour) {
     sleep.awakeHours = pattern.awakeHours;
     sleep.asleepHours = pattern.asleepHours;
   }
+  const std::int32_t later = laterHours(sleep.asleepHours);
+  sleep.sleepyHour = (sleep.sleepyHour + later) % constants::HoursPerDay;
+  sleep.awakeHours += later;
+  sleep.asleepHours -= later;
   sleep.awakeCuts = sleep.awakeHours * awakeCutsPerHour();
   sleep.sleepyHoursForSickness = 0;
   sleep.tirednessCounter = 0;
@@ -92,10 +97,15 @@ void PartnerSchedule::scheduleNextSleep() {
     return;
   }
   const SleepPattern& pattern = sleepPattern();
-  sleep.sleepyHour = pattern.sleepyHour;
+  sleep.sleepyHour =
+      (pattern.sleepyHour + laterHours(pattern.asleepHours)) % constants::HoursPerDay;
   sleep.sleepyMinute = pattern.sleepyMinute;
   sleep.wakeHour = pattern.wakeHour;
   sleep.wakeMinute = pattern.wakeMinute;
+}
+
+std::int32_t PartnerSchedule::laterHours(std::int32_t asleepHours) const {
+  return std::clamp(core_->traits.effects.sleepLaterHours, 0, std::max(asleepHours - 1, 0));
 }
 
 std::int32_t PartnerSchedule::nextAdultMealHour(std::int32_t hour) const {
@@ -142,7 +152,7 @@ void PartnerSchedule::setFoodTimer(std::int32_t hour, std::int32_t minute) {
 
 void PartnerSchedule::resetCare(std::int32_t hour, std::int32_t minute) {
   PartnerState& state = core_->state;
-  state.toilet.poopLevel = core_->species->poopInterval;
+  state.toilet.poopLevel = core_->poopInterval();
   state.toilet.urgeFrames = constants::NoUrge;
   state.toilet.wildPoopDue = false;
   state.mood.tiredness = 0;

@@ -29,6 +29,10 @@ struct Manifest {
   // Sections whose file is in another ruleset's folder (sections_from): section -> that ruleset.
   std::map<std::string, std::string, std::less<>> sectionsFrom;
   std::vector<assets::AssetId> scripts;
+  // Sections it changes key by key on top of the one its chain gives (section_patches).
+  std::vector<std::string> sectionPatches;
+  // Table roles whose entries it changes field by field (table_patches).
+  std::vector<std::string> tablePatches;
 };
 
 // The path of a file of a ruleset's folder, from the pack's root: rules/<id>/<leaf>.

@@ -13,6 +13,8 @@ api: "1.4"                 # la API de Lua para la que está escrito: obligatori
 priority: 0                # dentro de la capa, gana el más alto
 name: "Mi mod"             # un texto, o uno por idioma con en: { en: "My mod", es: "Mi mod" }
 description: "Lo que hace, para las personas."
+credits: "Quién lo hizo"    # opcional, un texto o uno por idioma: el launcher lo muestra
+license: license.txt       # opcional: el archivo del paquete con su licencia; el launcher muestra su primera línea
 dependencies:
   - id: game
     min_version: 0.1.0
@@ -28,6 +30,8 @@ schemas:                   # qué esquema sigue cada YAML nuevo del paquete (ver
   [API de Lua](lua-api.md).
 - **`dependencies`.** Cada una tiene que estar montada, con su versión mínima, en la misma capa o una más baja. Casi
   todo mod depende de `game` (las reglas, los menús y los textos del juego) y, si toca contenido extraído, de `base`.
+- **`species/`.** Una carpeta en la raíz del paquete no es un recurso: cada `species/<autor>.<nombre>/` dentro es una
+  carpeta de especie que el juego carga mientras el paquete está montado ([expansiones](expansions.md#especies-dentro)).
 - **`schemas`.** Las reglas de todos los paquetes valen para todos: un YAML que sustituye uno del juego ya tiene su
   esquema. Solo hace falta declarar los tipos de documento nuevos.
 

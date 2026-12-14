@@ -1,7 +1,9 @@
 #include <Audio.hpp>
+#include <SoundFont.hpp>
 
 #include <doctest/doctest.h>
 
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <limits>
@@ -11,6 +13,7 @@
 #include <vector>
 
 #include "clip_fixtures.hpp"
+#include "media_fixtures.hpp"
 
 using namespace dwe::audio;
 using namespace dwe::audio::tests;
@@ -30,6 +33,41 @@ private:
   explicit NullAudio(std::unique_ptr<NullOutput> made)
       : output{made.get()}, audio{std::move(made)} {}
 };
+
+// An output that, like a device thread, renders one last block when it stops, and notes whether
+// the song it watches was still alive then.
+class LastBlockOutput final : public Output {
+public:
+  LastBlockOutput(std::weak_ptr<const dwe::assets::Song>& watched, bool& aliveAtStop)
+      : watched_{watched}, aliveAtStop_{aliveAtStop} {}
+  LastBlockOutput(const LastBlockOutput&) = delete;
+  LastBlockOutput& operator=(const LastBlockOutput&) = delete;
+  LastBlockOutput(LastBlockOutput&&) = delete;
+  LastBlockOutput& operator=(LastBlockOutput&&) = delete;
+  ~LastBlockOutput() override {
+    aliveAtStop_ = !watched_.expired();
+    source_->render(block_);
+  }
+
+  void start(MixSource& source) override { source_ = &source; }
+  void advance(double /*seconds*/) override { source_->render(block_); }
+
+private:
+  std::weak_ptr<const dwe::assets::Song>& watched_;
+  bool& aliveAtStop_;
+  MixSource* source_ = nullptr;
+  std::array<float, 64 * OutputChannels> block_{};
+};
+
+std::shared_ptr<const dwe::assets::Song> heldNote() {
+  using Event = dwe::assets::SongEvent;
+  auto song = std::make_shared<dwe::assets::Song>();
+  song->division = 96;
+  song->events = {{.tick = 0, .kind = Event::Kind::NoteOn, .key = 60, .value = 100},
+                  {.tick = 960, .kind = Event::Kind::NoteOff, .key = 60}};
+  song->endTick = 960;
+  return song;
+}
 
 std::shared_ptr<const Clip> loopingClip() {
   return steadyClip(1000, 64, ClipLoop{.start = 0, .length = 64});
@@ -151,6 +189,22 @@ TEST_CASE("an Audio keeps working after a move") {
   CHECK_FALSE(moved.isActive(*voice));
 }
 
+TEST_CASE("the output stops before an Audio lets go of the song it plays") {
+  std::weak_ptr<const dwe::assets::Song> watched;
+  bool aliveAtStop = false;
+  {
+    Audio audio{std::make_unique<LastBlockOutput>(watched, aliveAtStop)};
+    auto font = SoundFont::load(dwe::assets::testing::soundFontFile());
+    REQUIRE(font);
+    auto song = heldNote();
+    watched = song;
+    REQUIRE(audio.playMusic({.font = *font, .song = std::move(song)}));
+    audio.update(Tick);
+  }
+  CHECK(aliveAtStop);
+  CHECK(watched.expired());
+}
+
 TEST_CASE("stopping a voice that lost its slot leaves the voice that took it playing") {
   NullAudio rig;
   std::vector<VoiceId> voices;
@@ -180,4 +234,22 @@ TEST_CASE("a looping voice at the highest rate and pitch plays for a second") {
   }
   CHECK(rig.audio.isActive(*voice));
   CHECK(rig.output->renderedFrames() == MixSampleRate);
+}
+
+TEST_CASE("a playing voice's gain changes without ending it; an ended voice's is ignored") {
+  NullAudio rig;
+  const auto voice = rig.audio.play({.clip = loopingClip(), .gain = 0.5F});
+  REQUIRE(voice);
+  rig.audio.update(Tick);
+  rig.audio.setGain(*voice, 0.1F);
+  rig.audio.update(Tick);
+  rig.audio.setGain(*voice, 2.0F);
+  rig.audio.update(Tick);
+  CHECK(rig.audio.isActive(*voice));
+  const VoiceId ended{.slot = voice->slot, .generation = voice->generation + 1};
+  CHECK_FALSE(rig.audio.isActive(ended));
+  rig.audio.setGain(ended, 0.3F);
+  rig.audio.update(Tick);
+  CHECK(rig.audio.isActive(*voice));
+  CHECK(rig.audio.activeVoiceCount() == 1);
 }

@@ -29,7 +29,8 @@ inline constexpr std::string_view NotOneCharacter = "must be one character";
 
 // ui/fonts/original_look.yaml.
 inline constexpr std::string_view OriginalLookContext = "ui/fonts/original_look";
-inline constexpr std::string_view UnknownTextFont = "the text font must be modern or original";
+inline constexpr std::string_view UnknownTextFont =
+    "the text font must be modern, original or classic";
 inline constexpr std::string_view FallbackSizeNotPositive = "fallback_size must be above 0";
 inline constexpr std::string_view FallbackPixelsNotPositive = "fallback_pixels must be above 0";
 inline constexpr std::string_view FallbackScaleNotPositive =

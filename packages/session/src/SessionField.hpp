@@ -6,6 +6,7 @@
 
 #include <optional>
 #include <string>
+#include <utility>
 
 namespace dwe::session {
 
@@ -25,6 +26,10 @@ public:
 
   // Where the loaded save left the player, for entering its map; nothing for a new game.
   [[nodiscard]] const std::optional<FieldPlace>& savedPlace() const;
+  // A loaded place on a map no mounted pack has is dropped, so the field starts at its start map
+  // (SessionPackRecord.hpp); the game tells the player once.
+  void dropUnmountedPlace();
+  [[nodiscard]] bool takeMovedToFieldStart() { return std::exchange(movedToFieldStart_, false); }
   // Where the player is now: on the attached field's map, else where the loaded save left them.
   [[nodiscard]] std::optional<FieldPlace> currentPlace() const;
   // How the partner feels about the attached field's map, worked out when the map is entered, as
@@ -46,6 +51,7 @@ private:
   std::string lastMap_;
   game::partner::AreaResponse area_ = game::partner::AreaResponse::Neutral;
   bool scriptRunning_ = false;
+  bool movedToFieldStart_ = false;
 };
 
 } // namespace dwe::session

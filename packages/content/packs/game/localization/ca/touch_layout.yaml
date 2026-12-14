@@ -1,0 +1,8 @@
+# The touch controls' layout editor (ui/touch_layout_editor).
+title: "Disseny tàctil"
+help: "Arrossega un control per moure'l i després canvia'n la mida o separa'l. Esc o Fet desa el disseny."
+smaller: "Més petit"
+bigger: "Més gran"
+split: "Separar / unir"
+reset: "Restablir"
+done: "Fet"

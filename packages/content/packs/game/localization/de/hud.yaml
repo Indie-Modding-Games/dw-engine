@@ -28,3 +28,7 @@ minimap.north: "N"
 minimap.day: "Tag {day}"
 # The lives box's word (on losing one), for skins that write it instead of the original's picture.
 lives_box.label: "Leben"
+alert.low_hp: "Wenig LP"
+alert.low_mp: "Wenig MP"
+alert.scold: "Jetzt tadeln"
+care.badge: "Braucht Pflege"

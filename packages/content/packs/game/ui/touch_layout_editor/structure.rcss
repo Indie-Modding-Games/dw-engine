@@ -1,0 +1,49 @@
+/* The touch layout editor's bar: a box at the top middle, over the game and clear of the controls, with the help line
+   and its buttons. Only the box takes input, so a finger anywhere else picks and moves a control. This is the layout
+   and a plain look; each skin gives it its own. */
+body {
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+	z-index: 900;
+}
+
+#box {
+	position: absolute;
+	left: 12%;
+	right: 12%;
+	top: 12dp;
+	padding: 8dp 14dp;
+	border: 2dp #c9d3de;
+	border-radius: 8dp;
+	background-color: #1a1f27f0;
+	color: #f2f4f7;
+	text-align: center;
+	pointer-events: auto;
+}
+
+#title {
+	font-size: 20dp;
+}
+
+#help {
+	margin-top: 4dp;
+	font-size: 15dp;
+	color: #c9d3de;
+}
+
+#actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	margin-top: 8dp;
+}
+
+#actions button {
+	display: inline-block;
+	min-width: 64dp;
+	min-height: 40dp;
+	margin: 2dp 6dp;
+	padding: 0 10dp;
+	line-height: 40dp;
+}

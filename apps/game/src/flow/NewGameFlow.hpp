@@ -18,6 +18,7 @@
 namespace dwe::app {
 
 class Autotest;
+class NewGameLook;
 struct Options;
 
 // A new game asks the opening's questions first (main.c: main: newGameScene); none in an autotest,
@@ -53,18 +54,23 @@ public:
 
   // Starts the questions before `start`; false when there are none (the game begins at once).
   [[nodiscard]] bool ask(const PlayStart& start);
-  [[nodiscard]] NewGameInterview* interview() const { return interview_.get(); }
+  [[nodiscard]] NewGameInterview* interview() const { return run_.interview.get(); }
   // Advances the questions; the game to begin once they are answered.
   [[nodiscard]] std::optional<PlayStart> update(double gameSeconds, rhi::Device& device,
                                                 render::ScreenFade& fade);
   void reset();
+  // The look picked after the questions (tamer_look/NewGameLook.hpp).
+  [[nodiscard]] NewGameLook& look() { return *look_; }
 
 private:
   Deps deps_;
   std::optional<NewGameSceneRules> rules_;
   session::SessionSound openingSound_;
-  std::unique_ptr<NewGameInterview> interview_;
-  std::optional<PlayStart> startAfter_;
+  struct Run {
+    std::unique_ptr<NewGameInterview> interview;
+    std::optional<PlayStart> startAfter;
+  } run_;
+  std::unique_ptr<NewGameLook> look_;
 };
 
 } // namespace dwe::app

@@ -1,0 +1,8 @@
+title: "Куди?"
+place: "{name} ({map})"
+story: "історія"
+stay: "Лишитися тут"
+previous: "Назад"
+next: "Далі"
+page: "{page}/{pages}"
+subtitle: "Ярлики дослідження (розробка) увімкнено. Вимкни їх у меню розробника (Ctrl+Shift+F9)."

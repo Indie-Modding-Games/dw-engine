@@ -17,6 +17,7 @@ namespace dwe::game::partner {
 
 namespace {
 
+using testing::dieNaturally;
 using testing::has;
 using testing::OriginalRuleset;
 using testing::Raising;
@@ -30,15 +31,6 @@ public:
     return 0;
   }
 };
-
-void dieNaturally(Raising& raising) {
-  raising.edit([](PartnerState& state) {
-    state.life.remainingLifetime = 1;
-    state.mood.happiness = 100;
-  });
-  raising.playHours(1);
-  REQUIRE_FALSE(raising.partner().alive());
-}
 
 void loseBattle(Raising& raising) {
   raising.partner().activities().applyBattle(testing::lostBattle(false, 0), raising.clock());

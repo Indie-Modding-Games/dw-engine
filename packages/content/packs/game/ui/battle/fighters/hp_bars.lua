@@ -17,6 +17,16 @@ local ramp_left = 0x63
 local ramp_right = 0xce
 local plain_tint = 128
 
+-- skin.yaml layout: battle: hp_bar: "short" draws a 50-pixel outline with a fill of 45 at most
+-- (at least 1 while the enemy lives) and the HP centred over it.
+local function short_bar()
+  return ui.layout("hp_bar") == "short"
+end
+
+local function frame_pixels()
+  return short_bar() and 50 or 55
+end
+
 local function pixels(value)
   return string.format("%.2fdp", value * 3)
 end
@@ -82,9 +92,36 @@ local function draw_fill(document, enemy, width, red, green)
   end
 end
 
+local function hp_digits(hp)
+  return string.sub(tostring(math.floor(hp)), -number_digits)
+end
+
+-- Where the four places start from the outline's left: the original's x 33, or with the short bar
+-- so that the number (7 pixels a digit) sits in the middle of the outline.
+local function value_offset(hp)
+  if not short_bar() then
+    return 33
+  end
+  local count = #hp_digits(hp)
+  return (frame_pixels() - 7 * count) / 2 - 7 * (number_digits - count)
+end
+
+-- The fill's width in pixels: the screens' share of 50, or of 45 with the short bar.
+local function fill_width(bar)
+  local width = math.max(0, math.min(fill_pixels, bar.fill))
+  if not short_bar() then
+    return width
+  end
+  width = width * 45 / fill_pixels
+  if bar.hp > 0 then
+    width = math.max(1, width)
+  end
+  return width
+end
+
 -- The HP right-aligned in four places (utils2.c: drawEntityText(0, 4, ...)).
 local function draw_hp_value(document, enemy, hp)
-  local digits = string.sub(tostring(math.floor(hp)), -number_digits)
+  local digits = hp_digits(hp)
   local first = number_digits - #digits
   for place = 0, number_digits - 1 do
     local digit = place >= first and string.sub(digits, place - first + 1, place - first + 1) or ""
@@ -95,10 +132,10 @@ end
 -- Where this draw puts a world bar's parts, from its anchor (dx, dy, w, h in dp): the offsets come
 -- from `x`, `y`, as the last frame's rects lag a draw; sizes are measured, or the original's before
 -- the parts have one.
-local function bar_extent(document, id, x, y, tagged)
+local function bar_extent(document, id, x, y, tagged, hp)
   local parts = {
-    { "-frame", x, y, 165, 21 },
-    { "-value", x + 33, y - 9, 84, 24 },
+    { "-frame", x, y, frame_pixels() * 3, 21 },
+    { "-value", x + value_offset(hp), y - 9, 84, 24 },
     tagged and { "-tag", x - 12, y - 9, 24, 24 } or nil,
   }
   local left, top, right, bottom = math.huge, math.huge, -math.huge, -math.huge
@@ -147,9 +184,10 @@ local function draw_parts(document, id, enemy, bar)
   set_property(document, id .. "-frame", "top", pixels(y))
   set_property(document, id .. "-fill", "left", pixels(x + 2))
   set_property(document, id .. "-fill", "top", pixels(y + 2))
-  set_property(document, id .. "-fill", "width", pixels(bar.fill))
-  draw_fill(document, enemy, math.max(0, math.min(fill_pixels, bar.fill)), bar.red, bar.green)
-  set_property(document, id .. "-value", "left", pixels(x + 33))
+  local width = fill_width(bar)
+  set_property(document, id .. "-fill", "width", pixels(width))
+  draw_fill(document, enemy, width, bar.red, bar.green)
+  set_property(document, id .. "-value", "left", pixels(x + value_offset(bar.hp)))
   set_property(document, id .. "-value", "top", pixels(y - 9))
   draw_hp_value(document, enemy, bar.hp)
 end
@@ -168,7 +206,7 @@ local function draw_bar(document, enemy, bar, hud, placed)
   local id = "hb-" .. enemy
   local x, y = bar.left, bar.top
   local tag, aimed, waited = folder_marks(enemy)
-  local ex, ey, ew, eh = bar_extent(document, id, x, y, tag ~= "")
+  local ex, ey, ew, eh = bar_extent(document, id, x, y, tag ~= "", bar.hp)
   local top, left = battle_zones.clear_of_hud(hud, bar.x, bar.y, ex, ey, ew, eh, placed)
   set_property(document, id, "left", left .. "%")
   set_property(document, id, "top", top .. "%")

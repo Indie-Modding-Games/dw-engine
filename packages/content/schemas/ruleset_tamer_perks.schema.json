@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ruleset: tamer_perks",
+  "description": "rules/<id>/tamer_perks.yaml: player level perks, knobs that change a few systems from a player level on; the value in force for a knob is the one of the highest listed level at most the player's that sets it; optional, no perks without it (packages/engine/ruleset: TamerPerks.hpp; apps/docs/architecture/rulesets.md).",
+  "type": "object",
+  "required": [
+    "levels"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "levels": {
+      "description": "The levels with perks, each listed once.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "level"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "level": {
+            "description": "The player level from which its knobs hold.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "move_regen_percent_per_hour": {
+            "description": "The partner's HP and MP regained, in percent of their max, per game hour the player walks in the field.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "fishing_line_bonus": {
+            "description": "Added to the fishing line's strength.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "battle_bits_percent": {
+            "description": "A signed change, in percent, of the bits a won battle gives.",
+            "type": "integer",
+            "minimum": -100
+          },
+          "learn_roll_bonus": {
+            "description": "Points added to the roll of learning a technique in battle, with a trait's.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "birth_lifetime_hours": {
+            "description": "Hours of life added to each new egg.",
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}

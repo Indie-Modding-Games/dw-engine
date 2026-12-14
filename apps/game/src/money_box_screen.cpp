@@ -32,7 +32,7 @@ bool MoneyBoxScreen::take(const session::StoryScreenRequest& request, const Fiel
   // createShopBitsBox(1): the keeper variable 254 names says its money line (getShopkeeperLine),
   // the map's NPC with that script id, by its species.
   session::ShopVisit keeper{
-      .ownerless = request.first == NoOwner, .keeperSpecies = {}, .recycle = false};
+      .ownerless = request.first == NoOwner, .keeperSpecies = {}, .recycle = false, .stall = {}};
   for (const auto& npc : scene.queries().map().npcs) {
     if (!keeper.ownerless && npc.scriptId == request.first && npc.digimon) {
       keeper.keeperSpecies = *npc.digimon;

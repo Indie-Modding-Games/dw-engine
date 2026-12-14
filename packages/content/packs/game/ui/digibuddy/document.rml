@@ -3,19 +3,20 @@
 	<title>DigiBuddy</title>
 	<link type="text/rcss" href="../common/base.rcss"/>
 	<link type="text/rcss" href="structure.rcss"/>
+	<script src="../common/fit_text.lua"></script>
 	<script src="logic.lua"></script>
 </head>
 <body>
 	<div id="console">
 		<div id="date"></div>
-		<button id="entry-partner" class="cell" onclick="ui.send(commands.OpenPartnerMenu, 'shortcut:status')"><div class="icon touch-icon-partner menu-digimon"></div><div class="label" text-key="digibuddy.partner"></div></button>
-		<button id="entry-bag" class="cell" onclick="ui.send(commands.OpenPartnerMenu, 'shortcut:items')"><div class="icon touch-icon-items menu-item"></div><div class="label" text-key="digibuddy.bag"></div></button>
-		<button id="entry-city" class="cell soon"><div class="icon touch-icon-map"></div><div class="label"><span text-key="digibuddy.city"></span></div></button>
-		<button id="entry-praise" class="cell" onclick="ui.send(commands.Praise)"><div class="icon touch-icon-praise menu-praise"></div><div class="label" text-key="pause_menu.praise"></div></button>
-		<button id="entry-scold" class="cell" onclick="ui.send(commands.Scold)"><div class="icon touch-icon-scold menu-scold"></div><div class="label" text-key="pause_menu.scold"></div></button>
-		<button id="entry-sleep" class="cell" onclick="ui.send(commands.Sleep)"><div class="icon touch-icon-sleep menu-sleep"></div><div class="label" text-key="pause_menu.sleep"></div></button>
-		<button id="entry-evolution" class="cell soon"><div class="icon touch-icon-partner"></div><div class="label"><span text-key="digibuddy.evolution"></span></div></button>
-		<button id="entry-guides" class="cell" onclick="ui.show('ds_settings', true)"><div class="icon touch-icon-player"></div><div class="label" text-key="digibuddy.settings"></div></button>
+		<button id="entry-partner" class="cell" onclick="ui.send(commands.OpenPartnerMenu, 'shortcut:status')"><div class="icon touch-icon-partner menu-digimon"></div><div id="label-partner" class="label"><span id="label-partner-text" text-key="digibuddy.partner"></span></div></button>
+		<button id="entry-bag" class="cell" onclick="ui.send(commands.OpenPartnerMenu, 'shortcut:items')"><div class="icon touch-icon-items menu-item"></div><div id="label-bag" class="label"><span id="label-bag-text" text-key="digibuddy.bag"></span></div></button>
+		<button id="entry-city" class="cell soon"><div class="icon touch-icon-map"></div><div id="label-city" class="label"><span id="label-city-text" text-key="digibuddy.city"></span></div></button>
+		<button id="entry-praise" class="cell" onclick="ui.send(commands.Praise)"><div class="icon touch-icon-praise menu-praise"></div><div id="label-praise" class="label"><span id="label-praise-text" text-key="pause_menu.praise"></span></div></button>
+		<button id="entry-scold" class="cell" onclick="ui.send(commands.Scold)"><div class="icon touch-icon-scold menu-scold"></div><div id="label-scold" class="label"><span id="label-scold-text" text-key="pause_menu.scold"></span></div></button>
+		<button id="entry-sleep" class="cell" onclick="ui.send(commands.Sleep)"><div class="icon touch-icon-sleep menu-sleep"></div><div id="label-sleep" class="label"><span id="label-sleep-text" text-key="pause_menu.sleep"></span></div></button>
+		<button id="entry-evolution" class="cell soon"><div class="icon touch-icon-partner"></div><div id="label-evolution" class="label"><span id="label-evolution-text" text-key="digibuddy.evolution"></span></div></button>
+		<button id="entry-guides" class="cell" onclick="ui.show('ds_settings', true)"><div class="icon touch-icon-player"></div><div id="label-guides" class="label"><span id="label-guides-text" text-key="digibuddy.settings"></span></div></button>
 	</div>
 </body>
 </rml>

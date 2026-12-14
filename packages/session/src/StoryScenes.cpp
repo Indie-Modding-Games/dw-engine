@@ -300,11 +300,11 @@ void StoryScenes::screenClosed(std::optional<game::story::SectionRef> jump) {
   }
 }
 
-std::optional<MistLook> StoryScenes::mistOn(std::int32_t screen) {
+std::optional<MistLook> StoryScenes::mistOn(std::int32_t screen, bool marked) {
   StoryScenesContext& scenes = *context_;
   const bool story = scenes.desc.story != nullptr && scenes.desc.story->statePort() != nullptr;
   return mistThisFrame(screen, scenes.marks.mist, story && scenes.trigger(MistGoneTrigger),
-                       story && scenes.trigger(SewerMistGoneTrigger));
+                       story && scenes.trigger(SewerMistGoneTrigger), marked);
 }
 
 void StoryScenes::partnerSceneFinished() {

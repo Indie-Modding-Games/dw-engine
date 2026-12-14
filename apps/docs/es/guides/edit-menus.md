@@ -146,6 +146,89 @@ y un relleno puesto delante tapa el borde.
 Un menú no cambia ajustes por su cuenta: envía el comando y muestra lo que la app publica en `on_setting`. Así sus
 etiquetas siempre dicen la verdad (por ejemplo, si la pantalla completa no se pudo activar).
 
+## Dar estilo a una pantalla nueva en cada skin
+
+Una pantalla es un documento, `ui/<pantalla>/document.rml`, y es el mismo en todas las skins; su aspecto lo pone la hoja
+que cada skin tiene para ella. Una pantalla que solo tiene las hojas de `ui/<pantalla>/` (o solo la de la skin moderna)
+se ve igual en todas las skins, así que con la original o la pixel muestra un panel que no pega con ellas. Para que no
+pase, una pantalla nueva lleva una hoja en cada skin:
+
+1. En cada skin, `ui/skins/<skin>/<pantalla>/style.rcss`, listada en el `skin.yaml` de esa skin:
+   `screens: {<pantalla>: {styles: [<pantalla>/style]}}`. Copia las medidas, colores y marcos de una pantalla
+   parecida de esa skin (las hojas de la original citan la fuente del juego original de cada valor).
+2. Ejecuta `packages/tooling/dev.sh lint` (o solo `python3 packages/tooling/ci/skin_coverage.py`, menos de un segundo).
+
+**La comprobación** (`packages/tooling/ci/skin_coverage.py`, parte de `dev.sh lint` y por tanto del paso de lint de
+la CI) recorre los ficheros, sin compilar. Para cada documento de pantalla y cada skin del pack `game` pide una hoja:
+en el `skin.yaml` de la propia skin (`screens.<pantalla>.styles`, o un `document` de reemplazo) o en una skin de su
+cadena `extends:`. Las skins de `base_skins` (la moderna) no cuentan para las que las extienden: sus hojas son la capa
+sobre la que se construye cada aspecto, como `ui/<pantalla>/structure.rcss`. Así la skin pixel puede tomar la hoja de
+una pantalla de la original, que extiende, pero ninguna la toma de la moderna. Un fallo dice la pantalla, las skins sin
+hoja y la ruta que falta.
+
+**La lista de herencia** (`packages/tooling/ci/skin_coverage.yaml`) guarda los pares en los que quedarse con el
+aspecto genérico es lo correcto, cada uno con `screen`, `skin` y `reason` (el aviso de recursos de desarrollo se ve
+igual en todas las skins a propósito). No es un sitio para deuda: las pantallas que no tenían hoja propia cuando llegó
+la comprobación ya tienen todas su estilo, así que una pantalla nueva lleva sus hojas en vez de una entrada (la
+comprobación avisa de las entradas que ya tienen estilo).
+
+Una hoja moderna para una pantalla a la que las otras skins ya dan estilo también queda debajo de ellas, porque todas
+las skins extienden la moderna: limita sus reglas a `#<raíz>:not(.skin-original)` y marca esa raíz `skin-original` en
+los `document_classes` de las skins original y devvago (la pixel toma los de la original), como hacen la caja de dinero
+y la de pausa.
+
+**La hoja de skins** (`packages/tooling/skin_sheet.py`) enseña una pantalla en todas las skins a la vez, para comparar
+las hojas nuevas entre sí y con las demás pantallas de cada skin. Ejecuta el propio juego, una vez por skin, sin
+ventana en un display Xvfb propio, con una ruta de autotest ([formato de ruta](vertical-slice.md#formato-de-una-ruta)),
+`--ui-skin <skin>` y ajustes, partidas y capturas desechables (nunca lee ni escribe tu `settings.yaml`), y junta las
+capturas lado a lado con el nombre de cada skin bajo su columna:
+
+```sh
+PRESET=ci packages/tooling/dev.sh build --filter game --part code
+python3 packages/tooling/skin_sheet.py pause_menu --content <contenido extraído> --out pause_menu.png
+python3 packages/tooling/skin_sheet.py mi_pantalla --state abrir_mi_pantalla.yaml --skins original,pixel --out mi_pantalla.png
+```
+
+Una pantalla se abre en el campo de una partida nueva si no se dice otra cosa. `--state` dice cómo llegar a ella: un
+preset (`hud`, `pause_menu`, `partner_menu`, `battle`, `main_menu`, `save_slots`; una pantalla con un preset de su
+nombre no necesita `--state`) o un fichero de ruta cuyas claves de arriba (`main_menu`, `load_save`, `new_game`...) y
+`steps` (`menu_select`, `script: give_item("meat 3")`, `tap`...) van antes de la captura. Luego la herramienta espera a
+que se vea el documento, comprueba que la skin está puesta y hace la captura. `--size` fija la ventana (1280x720),
+`--column` el ancho de cada columna de la hoja (640), `--keep <carpeta>` guarda la ruta, el log y la captura de cada
+ejecución, y `PRESET` o `--game` eligen la compilación. Lo que va tras `--` pasa tal cual a cada ejecución del juego:
+`-- --start room13 --story-stage stage_3 --mods <paquete>` abre una pantalla que necesita un lugar, una etapa de la
+historia o un paquete. Necesita Xvfb y Pillow, y el contenido extraído con dwx
+(`--content` o `DWE_CONTENT`), porque las skins original, pixel y devvago dibujan con sus imágenes.
+
+### La comprobación del aspecto de cada skin
+
+La comprobación de cobertura pide una hoja por skin; la del aspecto (`packages/tooling/ci/skin_look.py`, también parte
+de `dev.sh lint`) mira si esa hoja da de verdad su aspecto a cada elemento. Para cada elemento de cada documento de
+pantalla y cada skin que no sea base, toma las reglas de la capa genérica (las hojas del propio documento, `ui/common/`
+y `ui/<pantalla>/structure.rcss`, y las hojas de las skins base) que ponen un color, un relleno (fondo, decorador,
+sombra), un marco (bordes, radio) o una fuente al elemento, y falla en cada una que las hojas propias de la skin (su
+tema, sus hojas de pantalla y las de las skins que extiende) no sustituyen con una regla igual de específica o más. Un
+fallo nombra la hoja, el selector, las skins y algunos de los elementos a los que llega.
+
+El modelo es aproximado a propósito y solo lee los ficheros (unos segundos, sin compilar):
+
+- una regla se aplica cuando su último compuesto nombra la etiqueta, el id o una de las clases del elemento (los
+  `document_classes` de la skin incluidos); los ancestros y hermanos se comparan tal como están escritos;
+- una clase que el documento nunca tiene pero que algún Lua de la interfaz podría poner (cualquier literal de texto
+  del Lua de las pantallas, un prefijo unido a un valor, las clases `glyph-`, `family-` y `face-` del motor) es un
+  estado, como `:focus`: la regla puede aplicarse, y solo la cubre una regla de la skin que no pida otro estado;
+- los elementos que oculta un `display: none` sin estado quedan fuera con sus hijos; los rellenos y marcos
+  transparentes no cuentan;
+- las skins base (`base_skins` en `skin_coverage.yaml`, la moderna) no se comprueban: sus hojas y las de estructura
+  son la capa sobre la que se construyen los demás aspectos.
+
+**La lista** (`packages/tooling/ci/skin_look.yaml`) guarda las reglas cuyo aspecto genérico es el correcto en algunas
+skins, cada una con `sheet` (bajo `ui/`), `selector` (`"*"` para todas las reglas de la hoja), `skins` y `reason`: una
+imagen que es igual en todas las skins (un icono, el glifo de una tecla, el mapa), una caja medida del juego original.
+Las entradas cuya razón es `baseline` son deuda de antes de la comprobación: dales estilo en la skin y quita la
+entrada. La comprobación avisa de las entradas que ya no llegan a nada sin estilo.
+`python3 packages/tooling/ci/skin_look.py --all` enseña también los hallazgos de la lista, para ir saldando la deuda.
+
 ## Probar
 
 - `packages/tooling/dev.sh run -- --ui-demo --content <contenido extraído>` abre la demo de la UI con el minimapa de un mapa

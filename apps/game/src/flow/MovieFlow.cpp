@@ -96,6 +96,7 @@ void MovieFlow::idle(bool landing) {
 
 void MovieFlow::playOver(MovieMoment moment) {
   if (moment == MovieMoment::Ending) {
+    deps_.title.menu().offerNewGamePlus();
     deps_.flow.toTitle();
     titleAfter_ = true;
     next_ = movieAfter(moment);

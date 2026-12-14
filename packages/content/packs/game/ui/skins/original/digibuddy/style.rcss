@@ -1,0 +1,18 @@
+/* The DS panel's home in the original look: the cyan-lined cells and yellow date of ../../../digibuddy/structure.rcss,
+   over the modern look this skin extends. */
+#console { background-color: #0b1420; }
+.cell {
+	border: 3dp #3cc6f2;
+	border-radius: 0;
+	background-color: #25343f;
+	decorator: none;
+	color: #e8f4fa;
+	font-family: original-look;
+	font-weight: normal;
+	font-size: 22dp;
+}
+.label { font-size: 19dp; }
+.cell:hover { border-color: #9fe6ff; background-color: #31515f; }
+.cell:active { border-color: #ffffff; background-color: #3cc6f2; color: #0b1420; }
+.cell.soon, .cell.soon:hover, .cell.soon:active { border-color: #2d6076; background-color: #1a252d; color: #7f98a6; }
+#date { font-family: original-look; font-weight: normal; font-size: 30dp; color: #ffe45e; }

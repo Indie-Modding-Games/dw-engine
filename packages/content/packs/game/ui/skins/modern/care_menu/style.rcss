@@ -1,0 +1,74 @@
+/* The care menu in the modern look: the pause menu's slate panel (../pause_menu/style.rcss) over the dimmed game, the
+   bold title over a hairline, the needs as 18dp rows that the focus tints amber with the amber bar at their left edge,
+   the explanation as 14dp secondary text and the prompts at the foot under a hairline. */
+
+body {
+	background-color: #06090dc0;
+}
+
+#panel {
+	width: 440dp;
+	padding: 20dp 20dp 14dp 20dp;
+	border-radius: 12dp;
+	border: 1dp #263243;
+	background-color: #121922f2;
+	color: #e9eef5;
+	font-size: 18dp;
+}
+
+h1 {
+	font-size: 30dp;
+	font-weight: bold;
+	text-align: left;
+	color: #e9eef5;
+	margin: 0 0 12dp 0;
+	padding: 0 12dp 10dp 12dp;
+	border-bottom: 1dp #243042;
+}
+
+#empty {
+	text-align: left;
+	margin: 6dp 12dp;
+	color: #9aa8ba;
+}
+
+.row {
+	box-sizing: border-box;
+	margin: 1dp 0;
+	padding: 7dp 12dp 7dp 9dp;
+	border-width: 0;
+	border-left: 3dp transparent;
+	border-radius: 6dp;
+	background-color: transparent;
+	color: #c9d3de;
+	transition: background-color color border-left-color 0.1s cubic-out;
+}
+
+.row:hover {
+	border-color: transparent;
+	background-color: #ffffff0d;
+}
+
+.row:focus {
+	border-left-color: #f2a93b;
+	background-color: #f2a93b29;
+	color: #ffffff;
+}
+
+.row .mark { font-size: 14dp; color: #f2a93b; }
+.row .help { font-size: 14dp; color: #9aa8ba; }
+.row.urgent .need { color: #f2a93b; }
+.row.idle .help { color: #8391a3; }
+.row:focus .help, .row.idle:focus .help { color: #c9d3de; }
+
+#prompts {
+	margin-top: 14dp;
+	padding-top: 10dp;
+	border-top: 1dp #243042;
+	font-size: 14dp;
+	color: #9aa8ba;
+}
+
+.prompt {
+	margin-left: 18dp;
+}

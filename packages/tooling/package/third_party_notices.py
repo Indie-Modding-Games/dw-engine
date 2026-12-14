@@ -44,6 +44,7 @@ APACHE_NOTICES = {
     "mbedtls": "No NOTICE file upstream (Apache-2.0 OR GPL-2.0-or-later; used under Apache-2.0).",
     "moltenvk": "No NOTICE file upstream.",
     "sdl3": "No NOTICE file upstream (Apache-2.0 covers one OpenGL ES header only).",
+    "sheenbidi": "No NOTICE file upstream.",
     "shader-slang": "No NOTICE file upstream. A build tool only: it compiles the shaders, and no part of it ships.",
     "vulkan-headers": "No NOTICE file upstream.",
     "vulkan-loader": "No NOTICE file upstream.",
@@ -65,12 +66,18 @@ MPL_SOURCES = {
 GAME_PACK = Path(__file__).resolve().parents[3] / "packages" / "content" / "packs" / "game"
 ADAPTED_CODE = {
     "dw1horizon": ("https://github.com/felixcarmona/dw1horizon (the collision and original-bug fixes, the evolution "
-                   "improvements and the hard difficulty)", GAME_PACK / "field" / "dw1horizon_license.txt"),
+                   "improvements, the hard difficulty and the Italian, Catalan, Indonesian and Traditional "
+                   "Chinese game texts)",
+                   GAME_PACK / "field" / "dw1horizon_license.txt"),
+    "proportional-font": ("the original skin's proportional pixel font (its glyphs)",
+                          GAME_PACK / "ui" / "fonts" / "proportional_license.txt"),
+    "classic-look": ("the original skin's classic look (the composition rules of its field HUD, need bubbles, menus "
+                     "and battle boxes)", GAME_PACK / "ui" / "fonts" / "proportional_license.txt"),
 }
 
 
 def adapted_credit() -> list[str]:
-    lines = ["Parts of the game's code are adapted from these projects, under the licences that follow:"]
+    lines = ["Parts of the game's code and texts are adapted from these projects, under the licences that follow:"]
     lines += [f"  {name}: {source}" for name, (source, _) in ADAPTED_CODE.items()]
     return ["\n".join(lines)]
 

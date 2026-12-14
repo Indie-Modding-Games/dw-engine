@@ -1,0 +1,8 @@
+# The touch controls' layout editor (ui/touch_layout_editor).
+title: "Comandi touch"
+help: "Trascina un comando per spostarlo, poi ridimensionalo o dividilo. Esc o Fatto salva la disposizione."
+smaller: "Più piccolo"
+bigger: "Più grande"
+split: "Dividi / unisci"
+reset: "Ripristina"
+done: "Fatto"

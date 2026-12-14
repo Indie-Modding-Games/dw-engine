@@ -3,6 +3,7 @@
 #include <FishingAdapter.hpp>
 #include <GameSession.hpp>
 #include <SectionRules.hpp>
+#include <SessionPerks.hpp>
 
 #include <algorithm>
 #include <string>
@@ -116,6 +117,10 @@ core::Result<void> FishingAdapter::readRules(const ruleset::Ruleset& rules) {
   // The water of the map comes back with the new rules on the next map.
   fishing_.reset();
   return {};
+}
+
+void FishingAdapter::tick(GameSession& session, const ruleset::ClockAdvance& /*advance*/) {
+  boosts_.lineBonus = perksInForce(session).fishingLineBonus;
 }
 
 void FishingAdapter::enterMap(std::string_view mapId) {

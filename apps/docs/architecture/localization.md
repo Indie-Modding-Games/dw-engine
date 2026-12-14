@@ -69,13 +69,24 @@ takes depends on the text's language (`localization::pluralCategory`, after the 
 
 | Language | Forms | Rule |
 |---|---|---|
-| en, es, de | `one\|other` | one for exactly 1; 0, 1.5 or a value that is not a number take other |
-| pt (Brazil), fr | `one\|other` | one for 0 and 1 (and anything below 2) |
-| ru | `one\|few\|many` | one for 1, 21, 31... (not 11); few for 2-4, 22-24... (not 12-14); many for the rest; a fraction takes few |
-| zh, ja, ko | `other` | one form; write the same word twice (`{n:个|个}`) or leave the word out |
+| en, de, nl, sv, fi | `one\|other` | one for exactly 1; 0, 1.5 or a value that is not a number take other |
+| nb, el, tr | `one\|other` | one for 1 and 1.0 |
+| da | `one\|other` | one for 1 and for 0.1 to 1.9 |
+| fil | `one\|other` | other only for whole numbers ending in 4, 6 or 9 (and fractions ending so) |
+| es, it, ca, pt_pt | `one\|many\|other` | one for 1 (es: also 1.0); many for whole millions ("un millón de"); two forms are enough |
+| pt (Brazil), fr | `one\|many\|other` | one for 0 and 1 (and anything below 2); many for whole millions |
+| ru, uk | `one\|few\|many\|other` | one for 1, 21, 31... (not 11); few for 2-4, 22-24... (not 12-14); many for the rest; other for fractions |
+| pl | `one\|few\|many\|other` | one only for 1; few for 2-4, 22-24... (not 12-14); many for the rest (0, 5, 21...); other for fractions |
+| sr | `one\|few\|other` | one for 1, 21... (not 11) and fractions ending in .1; few for 2-4, 22-24...; other for the rest |
+| ar | `zero\|one\|two\|few\|many\|other` | zero, one and two exactly; few for 3-10, 103-110...; many for 11-99, 111-199...; other for 100, 101, 102... and fractions |
+| zh, zh_hant, ja, ko, vi, th, id, ms | `other` | one form; write the same word twice (`{n:个|个}`) or leave the word out |
 
-With two forms the first is "one" and the second everything else; with three, one, few (also used for other) and
-many; four forms are one, few, many and other. A count that is not a number takes the last form. The placeholder counts as that of its argument (`days`) when comparing
+The forms follow CLDR's order (zero, one, two, few, many, other), only the language's own, up to six. A text may
+write every form of its language or fewer: with two forms the first is "one" and the second everything else; with
+three, a language with one, few and many writes those three and its other categories take few (Russian
+`{n:день|дня|дней}` and Polish `{n:karta|karty|kart}` for fractions, Arabic `{days:يوم|أيام|يومًا}` for 0, 2 and
+100 up); with any other count of forms a category past the last takes the last. A count that
+is not a number takes the last form. The placeholder counts as that of its argument (`days`) when comparing
 languages, so each one puts its own words (`assets::pluralPlaceholderOf`, `localization::pluralWord`). It is used in
 the partner's age, the bits and lives in the battle's final panel, and the packs and cards of the bulk purchase.
 
@@ -199,6 +210,6 @@ into Spanish is a derivative ([assets](../legal/assets.md)).
 
 ## Fonts
 
-Every skin draws the nine languages: the fonts cover Latin with its accents, Greek and Cyrillic, and fallback chains
+The game ships twenty-seven languages: the fonts cover Latin with its accents, Greek and Cyrillic, and fallback chains
 add Chinese, Japanese and Korean ([UI, Fonts](ui.md#fonts)). A language with another alphabet needs a face that covers
 it in its package, added to `ui/fonts/fallbacks.yaml`.

@@ -1,5 +1,6 @@
 #include <BattleAdapter.hpp>
 #include <BattleStrategies.hpp>
+#include <BattleWildEvolution.hpp>
 #include <GameHooks.hpp>
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
@@ -9,8 +10,11 @@
 #include <SaveAutosave.hpp>
 #include <SectionRules.hpp>
 #include <SessionMessages.hpp>
+#include <Specialties.hpp>
 #include <VersusProtocol.hpp>
+#include <WorldWeather.hpp>
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -22,6 +26,10 @@
 namespace dwe::session {
 
 namespace {
+
+core::Result<ruleset::SpecialtyRules> readAddedSpecialties(const ruleset::Section& section) {
+  return ruleset::readSpecialtyRules(section);
+}
 
 using game::battle::BattleResult;
 using game::battle::Outcome;
@@ -128,7 +136,8 @@ game::battle::BattleSetup setupOf(const GameSession& session, BattleRequest& req
                         .value_or(game::battle::BattleSystemId::Classic),
           .startStance = fighting.startStance,
           .coopScaling = request.coopScaling,
-          .learnChance = session.rules().randomizer().learnChance()};
+          .learnChance = session.rules().randomizer().learnChance(),
+          .noItems = request.noItems};
 }
 
 // A duel against another player's partner: the rival is the only enemy, with the classic rules.
@@ -167,6 +176,60 @@ core::Result<void> addAllies(const GameSession& session, const BattleFighters& f
                             .startStance = joining.startStance});
   }
   return {};
+}
+
+// A wild battle a wild evolution may happen in: a plain field fight of this session's own partner,
+// none of the story's, the tournaments', a duel's or co-op's.
+bool wildFight(const BattleRequest& request) {
+  return request.kind == game::battle::BattleKind::Normal && !request.scripted &&
+         !request.predefined && !request.tamerless && !request.timeLimit && !request.duel &&
+         !request.visitor && request.allies.empty();
+}
+
+// A battle the field's weather reaches: a fight on the map, none of the tournaments' or a duel.
+bool fieldFight(const BattleRequest& request) {
+  return request.kind == game::battle::BattleKind::Normal && !request.timeLimit && !request.duel;
+}
+
+// The weather's changes by specialty: the base ones and the ruleset's added ones, by number.
+game::battle::BattleWeather battleWeatherOf(const WorldWeather& weather,
+                                            const game::battle::BattleRules& rules,
+                                            game::weather::WeatherKind kind) {
+  if (kind == game::weather::WeatherKind::None) {
+    return {};
+  }
+  std::vector<std::string> names{game::weather::BaseSpecialtyNames.begin(),
+                                 game::weather::BaseSpecialtyNames.end()};
+  for (const ruleset::AddedSpecialty& added : rules.affinity.added) {
+    names.push_back(added.id);
+  }
+  return {.kind = std::string{game::weather::weatherKindName(kind)},
+          .specialtyPercent = game::weather::specialtyPercents(weather.rules(), kind, names)};
+}
+
+// What each enemy may evolve into (game::battle::wildFormOf): a target of the rules a stage above
+// it and at most one past the partner's.
+std::vector<std::optional<game::battle::Combatant>>
+wildFormsOf(const BattleTables& tables, const game::battle::BattleSetup& setup) {
+  const game::battle::BattleRules& rules = tables.rules();
+  const game::battle::WildEvolutionRules& wild = rules.extras.wildEvolution;
+  std::vector<std::optional<game::battle::Combatant>> forms;
+  for (const game::battle::Combatant& enemy : setup.enemies) {
+    std::optional<game::battle::Combatant> form;
+    const auto target = wild.targets.find(enemy.species);
+    const assets::DigimonRow* row =
+        target != wild.targets.end() ? tables.species().rowOf(target->second.species) : nullptr;
+    if (row != nullptr && row->level <= setup.partner.level + 1) {
+      form = game::battle::wildFormOf(enemy, *row, target->second, tables.catalog(),
+                                      game::battle::wildStatPercent(wild, row->level),
+                                      rules.limits.statCap);
+    }
+    forms.push_back(std::move(form));
+  }
+  if (std::ranges::none_of(forms, [](const auto& form) { return form.has_value(); })) {
+    forms.clear();
+  }
+  return forms;
 }
 
 std::uint64_t seedFrom(ruleset::Random& random) {
@@ -245,7 +308,9 @@ BattleAdapter::BattleAdapter(BattleAdapterDesc desc)
 
 ruleset::SectionChecks BattleAdapter::sectionChecks() const {
   return {{std::string{game::battle::SectionName}, game::battle::checkBattleSection},
-          {std::string{PartnerMovesSection}, checkWith(readPartnerMoveRules)}};
+          {std::string{PartnerMovesSection}, checkWith(readPartnerMoveRules)},
+          {std::string{game::battle::ExtrasSectionName}, game::battle::checkBattleExtrasSection},
+          {std::string{ruleset::SpecialtiesSection}, checkWith(readAddedSpecialties)}};
 }
 
 core::Result<void> BattleAdapter::readRules(const ruleset::Ruleset& rules) {
@@ -272,11 +337,18 @@ core::Result<game::battle::Battle> BattleAdapter::start(GameSession& session,
   if (!tables_.ready()) {
     return core::fail(std::string{messages::BattleNotRead});
   }
+  if (start_.adjust) {
+    start_.adjust(session, request);
+  }
   const VisitingPartner fighting =
       request.visitor ? *request.visitor : fighters_.visitorOf(session);
   auto partner = fighters_.visitingCombatant(fighting);
   if (!partner) {
     return std::unexpected{partner.error()};
+  }
+  // The own partner fights with the traits of its life; a visitor and a duel keep its species'.
+  if (!request.visitor && !request.duel) {
+    partner->traits = session.partner().traits().effects;
   }
   partner->position = request.partner;
   auto strategies = game::battle::createStrategies(tables_.section());
@@ -303,10 +375,18 @@ core::Result<game::battle::Battle> BattleAdapter::start(GameSession& session,
   if (auto joined = addAllies(session, fighters_, request.allies, setup); !joined) {
     return std::unexpected{joined.error()};
   }
+  if (fighters_.wildEvolution() && tables_.rules().extras.wildEvolution.on && wildFight(request)) {
+    setup.wildForms = wildFormsOf(tables_, setup);
+  }
+  if (start_.weather != nullptr && fieldFight(request)) {
+    setup.weather =
+        battleWeatherOf(*start_.weather, tables_.rules(), start_.weather->kindOn(session, map));
+  }
+  setup.bitsMultiplier = fighters_.bitsMultiplier();
   auto battle = game::battle::Battle::start(std::move(setup), tables_.rules(), tables_.catalog(),
                                             std::move(*strategies), seedFrom(session.random()));
-  if (battle && originalRolls_) {
-    battle->useOriginalRolls(*originalRolls_);
+  if (battle && start_.originalRolls) {
+    battle->useOriginalRolls(*start_.originalRolls);
   }
   if (battle && !request.duel) {
     session.hooks().battleStarted(started);

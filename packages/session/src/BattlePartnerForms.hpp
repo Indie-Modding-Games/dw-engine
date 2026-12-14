@@ -3,8 +3,10 @@
 #include <BattleCombatant.hpp>
 #include <BattleMoves.hpp>
 #include <CoreError.hpp>
+#include <Traits.hpp>
 
 #include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <map>
 #include <optional>
@@ -37,6 +39,8 @@ public:
              std::vector<std::string> known, const game::battle::MoveCatalog& catalog) const;
   // The species' boosted technique, if the ruleset gives it one it can learn.
   [[nodiscard]] std::optional<std::string_view> boostedMoveOf(std::string_view species) const;
+  // The effects of the species' own trait at a level (a versus fighter's, a visitor's).
+  [[nodiscard]] ruleset::TraitEffects traitsOf(std::string_view species, std::int32_t level) const;
 
 private:
   core::Result<void> readPatches(const ruleset::SpeciesExtra& extra,
@@ -48,6 +52,7 @@ private:
   std::map<std::string, std::map<std::string, std::size_t, std::less<>>, std::less<>> variants_;
   std::map<std::string, float, std::less<>> scales_;
   std::map<std::string, std::pair<std::string, std::size_t>, std::less<>> boosted_;
+  ruleset::TraitRules traits_;
 };
 
 } // namespace dwe::session

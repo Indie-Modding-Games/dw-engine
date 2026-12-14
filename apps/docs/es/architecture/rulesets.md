@@ -83,6 +83,44 @@ extends: original
 sections: [care]             # su care.yaml sustituye al de original; el reloj y las tablas son los de original
 ```
 
+### Parches: `section_patches` y `table_patches`
+
+Un ruleset puede cambiar una parte de una sección o unas pocas entradas de una tabla en vez de copiarlas, así los cambios
+posteriores del resto le siguen llegando:
+
+```yaml
+# rules/modo_dificil/ruleset.yaml
+id: modo_dificil
+extends: original
+sections: []
+section_patches: [gym]          # rules/modo_dificil/section_patches/gym.yaml
+table_patches: [moves, items]   # rules/modo_dificil/table_patches/moves.yaml, items.yaml
+```
+
+- **Parches de sección:** van sobre la sección que da la cadena de `extends` (un ruleset de la cadena tiene que
+  definirla, y el mismo manifiesto no puede listarla también en `sections`). Un mapa conserva sus claves en su sitio con
+  los valores del parche y añade las nuevas al final; una lista de mapas que llevan todos la misma clave (`id`, si no
+  `map`, si no `item`, única en la sección) cambia sus elementos por esa clave y añade los nuevos al final; cualquier otro
+  valor se sustituye entero. El resultado se comprueba como la propia sección. A lo largo de la cadena, una sección que un
+  ruleset define entera empieza de nuevo y cada parche más cercano va encima. El panel de ajuste no guarda en un fichero
+  una sección parcheada.
+- **Parches de tabla:** cambian entradas de las tablas de técnicas, objetos, efectos de objetos, especies (`digimon`) y
+  crianza (`raise`), solo mientras se juega con ese ruleset. Cada fichero tiene las secciones propias de la tabla con
+  filas que nombran una entrada por su clave (`id`, o `item` en `item_effects`) y los campos que cambian, fusionados como
+  arriba; una entrada que la tabla no tiene, una fila sin la clave o una fila que cambia `index` es un error. Cada
+  ruleset de la cadena aplica sus parches, el más lejano primero, después de que los paquetes compongan la tabla y antes
+  de `species_extra`.
+
+```yaml
+# rules/modo_dificil/table_patches/moves.yaml
+moves:
+- id: fire_tower
+  learn_chances: [30, 20, 15]
+```
+
+`dwx validate` comprueba los ficheros de parche con los esquemas `ruleset_section_patch` y `ruleset_table_patch` (solo
+su forma); la sección fusionada y la tabla parcheada se comprueban cuando el juego carga el ruleset.
+
 ### Parches por especie
 
 `extends` sustituye tablas enteras, y una tabla de evolución o de crianza entera es dato del disco que no se puede
@@ -104,6 +142,7 @@ lo aplica sobre las tablas que el ruleset nombra:
 | `partner_type`, `partner_moves`, `effect_type` | El tipo con el que lucha de compañero, valores de técnica solo de compañero (`power`, `iframes`) y la especie cuyos efectos usan sus técnicas |
 | `clips`, `field_scale` | Clips del original que le faltan o tiene como pose quieta → el que se reproduce en su lugar, y su tamaño en el campo y en combate (el compañero lucha con su radio y su altura a ese tamaño) |
 | `chart` | Su casilla del árbol: `x`, `y` (píxeles del árbol; fuera de la rejilla de su caja, o en un hueco ocupado, va al primer hueco libre de esa caja, en la página siguiente si la caja está llena), `icon` (casilla de otra especie) y `palette` |
+| `trait` | El id de un rasgo de la [sección `traits`](#rasgos-traits) del conjunto de reglas que tiene la especie; un parche que nombra un rasgo que la sección no tiene es un error. En `all_species` una entrada con solo `trait` no es un destino de reserva, y también da su rasgo a una especie que parchea otra sección |
 
 Un id que la tabla no tiene, o un `copy` de una especie sin fila, es un error al cargar. Las filas de caminos
 tienen las 5 ranuras de origen y 6 de destino del disco, y un parche las alarga en vez de fallar. La sección `mega_step`
@@ -129,6 +168,169 @@ los [objetos raros de evolución](../modules/game/evolution.md#objetos-raros-de-
 punto, `pool` (ids de objeto, los del paquete con su `game:`) y `maps.<id>` con sus `spots` (`[x, y]` de casilla) y
 un `unless_trigger` opcional. `FieldItemsAdapter` la lee con `readRareItemRules`; un ruleset sin ella no tiene objetos
 raros, y solo se usa con el ajuste «Objetos raros» encendido. Añadir un mapa es añadir una entrada a `maps`.
+
+La sección opcional `earned_evolutions` (esquema `ruleset_earned_evolutions`, en ningún ruleset base) lista las
+[evoluciones ganadas](../modules/game/evolution.md#evoluciones-ganadas): `evolutions`, cada una con `on`
+(`lost_life`), `chance_percent`, `to` y un `from` opcional. `EvolutionAdapter` la lee con `readEarnedEvolutions`; un
+ruleset sin ella no cambia nada.
+
+La sección opcional `partner_rewind` (esquema `ruleset_partner_rewind`, en ningún ruleset base) enciende el
+[retroceder y el rito del regreso](../modules/apps/game.md#retroceder-y-el-rito-del-regreso) de la máquina de guardado:
+`devolve`, `devolve_needs_new_game_plus`, `rite_from_level`, `keepsake`, `keepsake_happiness` e `intro` (claves de
+texto que se muestran la primera vez que la máquina ofrece un extra). `PartnerRewind` la lee con
+`readPartnerRewindRules`.
+
+La sección `daily_pickups` (esquema `ruleset_daily_pickups`, encendida en el ruleset `original` y por tanto en todos los base) enciende las
+[recogidas diarias del suelo](../modules/apps/game.md#recogidas-diarias-del-suelo): `once_per_day` para los objetos de
+los scripts del mapa y `maps.<id>` con puntos que añade un paquete (`cell`, `item`). `DailyPickups` la lee con
+`readDailyPickupRules`.
+
+### Añadidos de combate: `specialties` y `battle_extras`
+
+Dos secciones opcionales que el ruleset de un paquete lista para cambiar el combate sin copiar `battle.yaml`:
+`specialties` (esquema `ruleset_specialties`) añade especialidades tras las siete base, con sus nombres, iconos, filas de
+técnicas y factores de afinidad, y `battle_extras` (esquema `ruleset_battle_extras`) enciende los golpes críticos, una
+subida mínima de estadísticas por victoria, un porcentaje de los bits que da una victoria, estadísticas por encima de 999 y variedad en las técnicas enemigas. Un
+ruleset sin ellas juega el combate del original. Las dos se leen sobre la sección de combate
+(`game::battle::applyRulesetAdditions`) y `specialties` también en las reglas de evolución; los campos están en
+[el módulo de combate](../modules/game/battle.md#anadidos-para-paquetes).
+
+### Rasgos: `traits`
+
+La sección opcional `traits` (esquema `ruleset_traits`, en ningún conjunto de reglas base) define rasgos de especie, y
+un parche de especie le da uno a una especie con `trait: <id>` (`species_extra`, `mega_step` o `all_species`). Cada
+rasgo tiene un `id`, un `until_level` opcional (1 bebé a 6 mega: solo vale mientras el nivel del compañero es como
+mucho ese) y sus `effects`; cada porcentaje es un cambio con signo (`-10` es un diez por ciento menos) redondeado al
+más cercano:
+
+```yaml
+# rules/<id>/traits.yaml
+traits:
+  - id: sturdy
+    effects: {damage_taken_percent: -10, sickness_chance_percent: -20}
+  - id: quick_eater
+    until_level: 3
+    effects: {food_fill_percent: 25}
+```
+
+| Efecto | Qué cambia |
+|---|---|
+| `food_fill_percent` | Cuánto le llena la comida |
+| `training_tiredness_percent` | El cansancio que da una sesión de entrenamiento |
+| `sickness_chance_percent` | La tirada de enfermedad de cada hora y la probabilidad de enfermar por comida en mal estado |
+| `injury_chance_percent` | La tirada de herida después de un combate |
+| `sleep_later_hours` | Le entra sueño esas horas más tarde y se despierta a la misma hora (como mucho sus horas de sueño menos una) |
+| `learn_roll_bonus` | Puntos que se suman a la tirada de aprender una técnica en combate (solo para técnicas que puede aprender) |
+| `toilet_interval_percent` | El tiempo entre ganas de ir al baño |
+| `happiness_loss_percent` | La felicidad que quitan los sucesos de cuidado (regañar, enfermar, el cansancio, una siesta perdida...) |
+| `low_hp_damage_percent` + `low_hp_below_percent` | Más daño mientras su PV está por debajo de esa parte de su máximo (van juntos) |
+| `first_hit_damage_percent` | Más daño en su primera técnica que acierta en cada combate |
+| `critical_chance_percent` | Sustituye su probabilidad de crítico donde `battle_extras` activa los críticos |
+| `versus_damage_percent` | Más daño en los combates versus |
+| `status_chance_percent` | La probabilidad de los estados de sus técnicas, salvo el veneno |
+| `melee_damage_percent`, `ranged_damage_percent`, `area_damage_percent` | Más daño para las técnicas de ese alcance |
+| `damage_taken_percent` | El daño que recibe, después del mínimo de daño |
+| `status_duration_percent` | Cuánto le duran el aturdimiento y el aplastamiento (al menos un fotograma) |
+| `status_immunity` | Una lista de estados que nunca le afectan: `poison`, `confusion`, `stun`, `flatten` |
+| `mp_cost_percent` | El coste de PM de sus técnicas, redondeado y nunca por debajo de 1 |
+| `enemy_accuracy_points` | Puntos que se suman a la probabilidad de acierto de los enemigos contra él (la fórmula de daño original) |
+
+Los rasgos que valen son los de las formas de la vida actual del compañero (una involución quita los de las
+posteriores), cada uno una vez, mientras se cumple su `until_level`; sus efectos se suman (gana el
+`critical_chance_percent` más alto y las inmunidades se juntan). Un huevo nuevo empieza sin ninguno. No se guardan: el
+compañero los vuelve a calcular al evolucionar, eclosionar, renacer, involucionar y cargar, así que una partida antigua
+carga con los rasgos de las formas que lista su linaje. Los aumentos de daño se suman y se aplican antes del mínimo y
+del máximo de daño; los remates y el Contraataque nunca cambian. Un luchador de versus (local y en línea) y un
+visitante cooperativo tienen solo el rasgo de su propia especie actual, sacado solo del id de la especie y del conjunto
+de reglas, para que los dos lados coincidan; los enemigos no tienen. Las fórmulas propias del sistema de combate
+Folder no leen rasgos. Un paquete da a cada rasgo su nombre y su descripción en las tablas de texto `trait_names` y
+`trait_descs` (`localization/<idioma>/trait_names.yaml`: `sturdy: "Robusto"`), que muestra la página de rasgos del menú
+del compañero. El código está en `packages/engine/ruleset/src/Traits.hpp`; los ganchos de cuidado están en
+[el módulo del compañero](../modules/game/partner.md#rasgos) y los de combate en
+[el módulo de combate](../modules/game/battle.md#rasgos).
+
+### Ventajas por nivel del jugador: `tamer_perks`
+
+La sección opcional `tamer_perks` (esquema `ruleset_tamer_perks`, en ningún conjunto base) lista, por nivel del
+jugador (1 a 10, cada uno una vez), ajustes que cambian algunos sistemas desde ese nivel. Para cada ajuste vale el del
+nivel listado más alto que no pase del del jugador y que lo fije, así que un nivel posterior reemplaza a uno anterior
+(la regeneración 12 del nivel 7 reemplaza la 6 del nivel 1) y el nivel 0 no tiene ninguno:
+
+```yaml
+# rules/<id>/tamer_perks.yaml
+levels:
+  - {level: 1, move_regen_percent_per_hour: 6}
+  - {level: 2, fishing_line_bonus: 1000}
+  - {level: 3, battle_bits_percent: 10}
+  - {level: 4, learn_roll_bonus: 5}
+  - {level: 5, birth_lifetime_hours: 12}
+  - {level: 7, move_regen_percent_per_hour: 12}
+```
+
+| Ajuste | Qué cambia |
+|---|---|
+| `move_regen_percent_per_hour` | El compañero recupera ese porcentaje de sus PV y PM máximos (al menos 1) por cada hora de juego que el jugador camina por el campo; un minuto de juego cuenta si el jugador se movió en él |
+| `fishing_line_bonus` | Se suma al límite de tensión del sedal con cualquier caña (los del original son 5000 y 10000) |
+| `battle_bits_percent` | Un cambio con signo de los bits que da un combate ganado, después del `won_bits` de `battle_extras` |
+| `learn_roll_bonus` | Puntos sumados a la tirada de aprender una técnica en combate, junto a los de los rasgos del compañero |
+| `birth_lifetime_hours` | Horas de vida sumadas a cada huevo nuevo cuando el compañero renace |
+
+La sesión lee la sección con las suyas (`packages/session/src/SessionRules.hpp`) y aplica los ajustes en
+`SessionPerks.hpp`: allí la regeneración al caminar en cada tick y la vida del huevo nuevo, la tirada de aprendizaje y
+los bits en el luchador del compañero (`Combatant::learnRollBonus`, `wonBitsPercent`) y el sedal en el adaptador de
+pesca. La página del jugador muestra una pestaña de ventajas con cada nivel, sus ventajas en frases y los niveles
+alcanzados ([pantallas](../modules/apps/screens.md)). El código está en `packages/engine/ruleset/src/TamerPerks.hpp`.
+
+### Efectos del clima: `weather_effects`
+
+La sección opcional `weather_effects` (esquema `ruleset_weather_effects`, en el conjunto base) ajusta qué cambia el
+clima del campo en el juego mientras la opción «Efectos del clima» está activa. Sin la sección, o con la opción
+apagada, el clima no cambia nada. Cada bloque es opcional:
+
+```yaml
+# rules/<id>/weather_effects.yaml
+battle:
+  storm: {air: 20, mech: -10, fire: -20}
+  heavy_snow: {ice: 20, fire: -20}
+spawns:
+  heavy_snow: {chance: 12, species: {ykag: 2, yuki: 2}}
+mood:
+  every_minutes: 120
+  liked: 1
+  disliked: -1
+  specialties:
+    fire: {likes: clear, dislikes: heavy_rain}
+  species:
+    otam: {likes: heavy_rain, dislikes: clear}
+exposure:
+  after_minutes: 180
+  every_minutes: 60
+  weathers:
+    storm: {tiredness: 3, sickness: 2}
+fishing:
+  heavy_rain: 30
+  storm: -40
+harvest:
+  scripts: [164, 207]
+  items: [meat, giant_meat, sirloin]
+  look_back_hours: 48
+  rain: [light_rain, heavy_rain, storm]
+  wet: {rainy_hours: 22, percent: 40}
+  dry: {rainy_hours: 6, percent: -30}
+```
+
+| Bloque | Qué cambia |
+|---|---|
+| `battle` | Por clima (`clear`, `cloudy`, `light_rain`, `heavy_rain`, `light_snow`, `heavy_snow`, `fog`, `storm`, `wind`), el porcentaje (-100 a 200) que gana o pierde el daño de las técnicas de cada especialidad (base o añadida por `specialties`) en los combates de campo |
+| `spawns` | Por clima, `chance` (0 a 100) y `species` (id a peso): cada enemigo salvaje corriente (los `enemies` de la sección del randomizer) puede ser una de esas especies de su misma etapa mientras dura el clima |
+| `mood` | El clima que le gusta y el que no a cada primera especialidad (`specialties`) o especie (`species`, que gana); al aire libre, cada `every_minutes` minutos de juego la felicidad del compañero cambia `liked` o `disliked` bajo ellos |
+| `exposure` | Tras `after_minutes` minutos de juego seguidos al aire libre bajo climas de la lista, cada `every_minutes` el `tiredness` y las posibilidades `sickness` sobre 100 del clima; bajo techo o con el clima favorito del compañero la cuenta vuelve a empezar |
+| `fishing` | Por clima, el porcentaje (-100 a 200) que ganan o pierden las posibilidades de picar de los peces mientras el jugador pesca al aire libre bajo él |
+| `harvest` | Lo que dan de `items` los scripts de la granja (`scripts`): el `percent` de `wet` más tras al menos sus `rainy_hours` horas bajo climas de `rain` en las últimas `look_back_hours` horas en el mapa del jugador, el `percent` de `dry` menos tras como mucho sus `rainy_hours`; nunca por debajo de 1 |
+
+El `WorldWeather` de la sesión la lee (`packages/session/src/WorldWeather.hpp`); el código de la sección es
+`packages/game/weather/src/WeatherEffects.hpp`. El cuadro completo está en
+[weather](../modules/game/weather.md#efectos-del-clima).
 
 ### Rarezas: `quirks`
 

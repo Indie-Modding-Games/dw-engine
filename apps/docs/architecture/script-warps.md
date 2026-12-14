@@ -15,6 +15,7 @@ same one that the Lua conversion and the story interpreter use.
 |---|---|
 | `warp_to` (0x4B): screen, exit and arrival section (`0xFF`: none); nothing that follows runs | `script_interp.c: scriptInstruction46to58`, `map.c: scriptTickChangeMap` |
 | `teleport` (0x58): screen and exit from two variables (247 and 248 on the disc); no arrival section | `script_interp.c: scriptInstruction46to58` |
+| `warp_to_wide` (0x83, extended dialect): `warp_to` with a 16-bit screen, so a pack's map past 255; read as `warp_to` | `ScriptOpcodes.cpp`, `ScriptMapChanges.cpp` |
 | Entering a map runs the `MAPHEAD` section with the map's number, which loads its script with `set_script` (on the disc, always with the map equal to the section); then it runs section `0xFE` of the script | `map.c: changeMap`, `script_interp.c: runMapHeadScript` |
 | Tiles 51–79: the section with the same number when stepped on; 80–109: when confirm is pressed; 110–119: the table; talking to an NPC runs the section with its script id | `tamer.c: checkMapInteraction` |
 | A new game runs section 0xCC of `MAPHEAD` (`twna01`) with all triggers off | `main.c: newGameScene`, `script_interp.c: initializeScripts` |
@@ -56,6 +57,11 @@ same one that the Lua conversion and the story interpreter use.
      script 165 does not finish in minutes. Without storing the summaries with cuts the same happens: an earlier version did not
      store them and the extraction did not finish. A synthetic test with a chain of routines that call themselves checks
      it by the number of summary walks.
+   - **Crowded map changes** (`mergeCrowdedPaths`, `ScriptMapChanges.hpp`): the summaries put their paths after
+     the caller's without a merge, so a shared routine with many arms called from many places can bring more
+     than `maximumPaths` paths to one map change (a pack's shop routine gave 1920 per map, 54 MB of
+     `field/script_warps`). Those paths become one as `maximumPaths` merges them: the decisions and effects
+     they all start with, the triggers they all know alike, `unstructured`. `MergeCrowdedPathsTests.cpp`.
    - **Recursion cut**: the call to a routine that the walk is already walking is not followed. The path that
      makes it is not lost: it continues after the call with a **`RecursionTerm`** term (the routine, with its script and
      its offset) that says that what that call decides is not known, and with what it knew about the triggers
@@ -210,7 +216,9 @@ dwx script-warps <content folder> [--with <folder>]... [--rules <id>] [-o <file>
   differ from that of the extraction.
 - **The Lua it reads.** What the emitter writes (`lua_emitter.hpp`) and the same written by hand: each
   `story.<name>(...)` is the command of that name; an `if` is an `IF` with its condition read from left to right
-  (`and`, `or`, `not` and the reads that the emitter writes; a chain like `(a or b) and c`, not
+  (`and`, `or`, `not`, the reads that the emitter writes and a pack's `story.recruited("id")` and
+  `story.partner_species() == "id"` or `~= "id"`, which no trigger the walk knows answers, so both branches are
+  walked and the guard keeps the test, `recruited` or `partner_species` with its `species`; a chain like `(a or b) and c`, not
   `(a and b) or (c and d)`, which the original's `IF` cannot express); `while true do` a loop; the choices
   (`set_selection`), the variable `switch` statements and the state machines as the emitter writes them;
   `if routines.<f>() == ENDED then return ENDED end` a subroutine; `return routines.<f>()` a jump to shared

@@ -1,0 +1,44 @@
+# The developer menu (hidden, Ctrl+Shift+F9; apps/game/src/dev_menu_screen.hpp): runs console commands to
+# test the game.
+title: "開發者選單"
+items: "道具"
+money: "金錢"
+clock: "時鐘速度"
+stats: "能力值"
+care: "照顧"
+evolve: "進化"
+# The partner learns every technique its species can learn (no finisher).
+techniques: "招式"
+techniques_done: "學會了所有能學的招式"
+warp: "傳送到地圖"
+save: "立即存檔"
+close: "關閉"
+# How many of an item each entry of the list gives, {amount}.
+amount: "數量：{amount}"
+# Sets the money to {bits}.
+money_set: "金錢設為{bits}"
+# The game clock at {speed} times its speed.
+clock_speed: "時鐘 x{speed}"
+# Offense, defense, speed and brains to {value}; HP and MP to {life}.
+stats_set: "能力值設為{value}（HP與MP {life}）"
+happiness_full: "幸福度全滿"
+discipline_full: "紀律全滿"
+rested: "無疲勞"
+no_mistakes: "無照顧失誤"
+sleep: "睡覺"
+toilet: "上廁所"
+# What the menu did last, {what}.
+done: "完成：{what}"
+# The developer switches, the first entry: each line names one and says {value}, on or off.
+settings: "開發者設定"
+dev_tools: "開發者工具：{value}"
+# Free exploration, a developer switch (apps/docs/architecture/script-warps.md).
+exploration: "探索捷徑（開發）：{value}"
+on: "開"
+off: "關"
+# An evolve entry that shares its {name} with the partner form: a map character's copy and a story
+# scene's copy of the species, and the {number} of each when several copies are of one kind.
+map_copy: "{name}（NPC）"
+scene_copy: "{name}（場景）"
+map_copy_number: "{name}（NPC {number}）"
+scene_copy_number: "{name}（場景 {number}）"

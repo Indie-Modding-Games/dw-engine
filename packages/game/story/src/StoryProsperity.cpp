@@ -44,6 +44,15 @@ core::Result<std::uint8_t> recalculateProsperity(StoryState& state, const Prospe
   if (auto written = state.setVariable(rules.pointsVariable, points); !written) {
     return std::unexpected{written.error()};
   }
+  if (auto cleared = clearUnenteredCup(state, rules); !cleared) {
+    return std::unexpected{cleared.error()};
+  }
+  core::logDebug("[port:city] recalculatePPandArena (main.c:3902): {} prosperity points, cup {}",
+                 points, state.variable(rules.cupVariable).value_or(0));
+  return points;
+}
+
+core::Result<void> clearUnenteredCup(StoryState& state, const ProsperityRules& rules) {
   auto cup = state.variable(rules.cupVariable);
   if (!cup) {
     return std::unexpected{cup.error()};
@@ -55,9 +64,7 @@ core::Result<std::uint8_t> recalculateProsperity(StoryState& state, const Prospe
       }
     }
   }
-  core::logDebug("[port:city] recalculatePPandArena (main.c:3902): {} prosperity points, cup {}",
-                 points, *cup);
-  return points;
+  return {};
 }
 
 core::Result<std::int32_t> clearedCityMap(const StoryState& state,

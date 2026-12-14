@@ -56,3 +56,6 @@
 #detail-line-2 {
 	color: #efc63c;
 }
+
+/* The "more" arrow next to the last slot, not next to the fixed Play without saving row (P-16). */
+#more-down { top: 326dp; }

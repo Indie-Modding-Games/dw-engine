@@ -34,3 +34,14 @@ body #name { display: none; }
 	background-color: #0b1c2de8;
 	decorator: vertical-gradient(#153653 #0a1929);
 }
+.label {
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	color: #d8f1ff;
+}
+.bar {
+	box-sizing: border-box;
+	border-top: 3dp #d8f1ff;
+	background-color: #72c7ff;
+}
+.column { background-color: #0a1929b8; }

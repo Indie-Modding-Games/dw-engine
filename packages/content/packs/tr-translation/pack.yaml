@@ -1,0 +1,20 @@
+id: tr_translation
+version: 0.1.0
+layer: base
+priority: 2
+name:
+  en: "Turkish translation"
+  es: "Traducción al turco"
+  tr: "Türkçe çeviri"
+description:
+  en: "The team' own translation of the original' texts into Turkish, as a delta over text/en of the base pack: only the Turkish, with the keys of text/en. See apps/docs/guides/translate.md."
+  es: "Traducción propia del equipo de los textos del original al turco, como delta sobre text/en del paquete base: solo el turco, con las claves de text/en. Ver apps/docs/guides/translate.md."
+  tr: "Orijinalin metinlerinin ekip tarafından yapılmış Türkçe çevirisi, temel paketin text/en'i üzerine bir delta olarak: yalnızca Türkçe metin, text/en anahtarlarıyla. Bkz. apps/docs/guides/translate.md."
+dependencies:
+  - id: base
+    min_version: 0.1.0
+schemas:
+  sign_overlay:
+    - signs/*/*
+  species_text:
+    - digimon/*/text/*

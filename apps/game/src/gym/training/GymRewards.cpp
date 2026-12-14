@@ -6,9 +6,12 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
+#include <vector>
 
 namespace dwe::app {
 namespace {
@@ -32,13 +35,23 @@ constexpr std::int32_t NoteSecondRow = 18;
 constexpr std::int32_t NoteThirdRow = 34;
 constexpr std::int32_t Hundred = 100;
 
-std::optional<std::string> moveIdOf(const game::battle::MoveCatalog& catalog, std::int32_t number) {
-  for (std::size_t ref = 0; ref < catalog.size(); ++ref) {
-    if (catalog.at(ref).index == number) {
-      return catalog.at(ref).id;
+// The rules with each of the ruleset's added specialties teaching its techniques.
+game::gym::BrainLearning withAddedSpecialties(const game::gym::BrainLearning& learning,
+                                              const GymScreenDesc& desc) {
+  const game::battle::AffinityRules& affinity = desc.battle->tables().rules().affinity;
+  game::gym::BrainLearning rules = learning;
+  const std::size_t first = affinity.factors.size() - affinity.added.size();
+  const game::battle::MoveCatalog& catalog = desc.battle->tables().catalog();
+  for (std::size_t index = 0; index < affinity.added.size(); ++index) {
+    std::vector<std::int32_t> moves;
+    for (const std::string& id : affinity.added[index].techniques) {
+      if (const std::optional<game::battle::MoveRef> ref = catalog.find(id)) {
+        moves.push_back(catalog.at(*ref).index);
+      }
     }
+    game::gym::addSpecialMoves(rules, first + index, std::move(moves));
   }
-  return std::nullopt;
+  return rules;
 }
 
 // trn_reward.c: TRN_tryLearnMove.
@@ -51,13 +64,11 @@ void learnMove(const GymScreenDesc& desc, session::GymFieldPorts& ports,
   }
   const game::battle::MoveCatalog& catalog = desc.battle->tables().catalog();
   const auto learnable = [&](std::int32_t number) {
-    const auto id = moveIdOf(catalog, number);
-    return id && std::ranges::contains(row->moves, id) &&
-           !session::knows(desc.battle->moveBook().moves(), *id);
+    return session::learnsNew(*row, catalog, desc.battle->moveBook().moves(), number);
   };
-  const auto move =
-      game::gym::trainingMove(learning, row->special, learnable, ports.randomBelow(Hundred));
-  const auto id = move ? moveIdOf(catalog, *move) : std::nullopt;
+  const auto move = game::gym::trainingMove(withAddedSpecialties(learning, desc), row->special,
+                                            learnable, ports.randomBelow(Hundred));
+  const auto id = move ? session::moveIdOf(catalog, *move) : std::nullopt;
   if (!id) {
     return;
   }

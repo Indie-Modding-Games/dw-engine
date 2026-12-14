@@ -104,8 +104,9 @@ NamingBox::NamingBox(ui::Ui& ui, NamingRules rules, SceneSounds sounds)
   setup_.length = setup_.rules.length;
 }
 
-void NamingBox::setLongNames(bool on) {
-  setup_.length = nameLength(setup_.rules, on);
+void NamingBox::choose(const NamingChoices& choices) {
+  setup_.length = nameLength(setup_.rules, choices.longNames);
+  setup_.rules.partnerMayStayUnnamed = choices.optionalPartnerName;
 }
 
 NamingBox::~NamingBox() {

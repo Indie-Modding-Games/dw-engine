@@ -1,0 +1,9 @@
+# The item keeper the story opens (shop/script_menu.c: tickItemKeeper). The keeper's lines are the story's texts
+# (MAPHEAD); these are the windows' titles and the help under them, with the keys of the device in use.
+kept_title: "寄放中"
+bag_title: "隨身"
+help.use: "用"
+help.and: "和"
+help.one: "移動道具。"
+help.ten: "以十個為單位移動"
+help.all: "全部移動。"

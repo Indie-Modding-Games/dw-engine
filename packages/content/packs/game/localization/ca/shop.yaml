@@ -1,0 +1,30 @@
+# The shop the story opens (script_common.c: openShop). The keeper's lines are the story's texts
+# (MAPHEAD); these are the screen's own labels.
+next: "Seguir"
+back: "Tornar"
+previous: "Anterior"
+next_page: "Següent"
+# {page} of {pages}.
+page: "{page}/{pages}"
+empty: "No hi ha res."
+# Fallbacks for the choice line when the story's text is missing.
+buy: "Comprar"
+sell: "Vendre"
+leave: "Sortir"
+bits: "Bits {bits}"
+# A row of the buy list: {name} and its {price}.
+buy_row: "{name}  {price}"
+# A row of the sell list: {name}, its {price} and how many the player has, {count}.
+sale_row: "{name} x{count}  {price}"
+price: "Preu {price}"
+# The amount box: {value} of the most, {max}.
+amount: "{value} / {max}"
+total: "Total {total}"
+less: "-"
+more: "+"
+max: "Màx"
+# Shop extras (an optional improvement): a buy row with how many the player already has, {owned}.
+buy_row_owned: "{name}  {price}  x{owned}"
+# Shop extras: in the amount box, how many the player has and the money left after the trade.
+owned: "En tens {owned}"
+money_after: "Et quedaran {bits} bits"

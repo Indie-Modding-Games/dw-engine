@@ -182,7 +182,7 @@ Rival makeRival(const TournamentRules& rules, std::int32_t cup, const RivalSpeci
   const auto slots = std::min(static_cast<std::size_t>(rules.moves.slots), species.moves.size());
   for (std::size_t slot = 0; slot < slots; ++slot) {
     const std::optional<SlotMove>& move = species.moves.at(slot);
-    if (!move || finisher(move->number) ||
+    if (!move || move->finisher || finisher(move->number) ||
         rival.mp / rules.moves.mpDivisor < move->mpCost * rules.moves.mpCostFactor) {
       continue;
     }

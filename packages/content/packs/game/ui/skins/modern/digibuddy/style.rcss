@@ -1,0 +1,18 @@
+/* The DS panel's home in the modern look: the pause menu's slate cards with the amber focus. */
+#console { background-color: #0b0f15; }
+.cell {
+	border: 1dp #2e3a4a;
+	border-radius: 10dp;
+	background-color: #151b24f0;
+	color: #e9eef5;
+	font-family: "Noto Sans";
+	font-weight: bold;
+	font-size: 18dp;
+}
+.label { font-size: 14dp; }
+.cell:hover { border-color: #f0a73a; background-color: #1d2733; }
+.cell:active { border-color: #f0a73a; background-color: #f0a73a; color: #1a1f27; }
+.cell.soon,
+.cell.soon:hover,
+.cell.soon:active { border-color: #222b37; background-color: #10151c; color: #6b7685; }
+#date { font-family: "Noto Sans"; font-weight: bold; font-size: 30dp; color: #f0a73a; }

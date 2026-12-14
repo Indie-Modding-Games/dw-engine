@@ -4,7 +4,9 @@
 #include <algorithm>
 #include <cstdint>
 #include <format>
+#include <optional>
 #include <string_view>
+#include <utility>
 
 namespace dwe::game::tournament {
 
@@ -112,7 +114,11 @@ core::Result<ArenaRules> parseArenaRules(const ruleset::Section& section) {
   return rules;
 }
 
-std::size_t arenaFor(const ArenaRules& rules, std::string_view map) {
+std::size_t arenaFor(const ArenaRules& rules, std::string_view map,
+                     std::optional<std::int32_t> marked) {
+  if (marked && *marked >= 0 && std::cmp_less(*marked, rules.arenas.size())) {
+    return static_cast<std::size_t>(*marked);
+  }
   return map == rules.secondArenaMap && rules.arenas.size() > 1 ? 1 : 0;
 }
 

@@ -1,0 +1,30 @@
+# The shop the story opens (script_common.c: openShop). The keeper's lines are the story's texts
+# (MAPHEAD); these are the screen's own labels.
+next: "Avanti"
+back: "Indietro"
+previous: "Precedente"
+next_page: "Pag. seguente"
+# {page} of {pages}.
+page: "{page}/{pages}"
+empty: "Non c'è niente."
+# Fallbacks for the choice line when the story's text is missing.
+buy: "Compra"
+sell: "Vendi"
+leave: "Esci"
+bits: "Bits {bits}"
+# A row of the buy list: {name} and its {price}.
+buy_row: "{name}  {price}"
+# A row of the sell list: {name}, its {price} and how many the player has, {count}.
+sale_row: "{name} x{count}  {price}"
+price: "Prezzo {price}"
+# The amount box: {value} of the most, {max}.
+amount: "{value} / {max}"
+total: "Totale {total}"
+less: "-"
+more: "+"
+max: "Max"
+# Shop extras (an optional improvement): a buy row with how many the player already has, {owned}.
+buy_row_owned: "{name}  {price}  x{owned}"
+# Shop extras: in the amount box, how many the player has and the money left after the trade.
+owned: "Ne hai {owned}"
+money_after: "Dopo: {bits} Bits"

@@ -16,14 +16,18 @@ namespace dwe::ui {
 enum class TextFont : std::uint8_t {
   // A modern font (Noto Sans).
   Modern,
-  // The original game's bitmap font, extracted by dwx to the base pack.
+  // The original skin's proportional bitmap font (font/proportional), with the original's glyphs
+  // for what it lacks; the original's font alone when the packs have no proportional one.
   Original,
+  // The original game's bitmap font, extracted by dwx to the base pack.
+  Classic,
 };
 
 // The setting's name in the UI commands, in ui.setting() and in the user settings.
 inline constexpr std::string_view TextFontSetting = "text_font";
 
-// The name of a choice in commands, settings and on the command line: "modern" or "original".
+// The name of a choice in commands, settings and on the command line: "modern", "original" or
+// "classic".
 [[nodiscard]] std::string_view textFontName(TextFont font);
 
 // The choice with that name, or nothing for an unknown name.
@@ -49,6 +53,14 @@ struct OriginalLook {
   std::string meta;
   // The row under the capitals, from the top of a cell: where the line's baseline sits.
   int baseline = 0;
+  // The proportional bitmap font the original choice draws with (the `proportional` block); an
+  // empty atlas when the packs name none. It needs the original's font for the glyphs it lacks.
+  std::string proportionalAtlas;
+  std::string proportionalMeta;
+  int proportionalBaseline = 0;
+  // The family that draws the proportional font's condensed lowercase, for names too wide for
+  // their field; empty when the packs name none.
+  std::string condensedFamily;
   // The size of the modern family that draws missing characters, as a fraction of the bitmap font's
   // line height.
   float fallbackSize = 1.0F;

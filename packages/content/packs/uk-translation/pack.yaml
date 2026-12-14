@@ -1,0 +1,20 @@
+id: uk_translation
+version: 0.1.0
+layer: base
+priority: 2
+name:
+  en: "Ukrainian translation"
+  es: "Traducción al ucraniano"
+  uk: "Український переклад"
+description:
+  en: "The team's own translation of the original's texts into Ukrainian, as a delta over text/en of the base pack: only the Ukrainian, with the keys of text/en. See apps/docs/guides/translate.md."
+  es: "Traducción propia del equipo de los textos del original al ucraniano, como delta sobre text/en del paquete base: solo el ucraniano, con las claves de text/en. Ver apps/docs/guides/translate.md."
+  uk: "Власний переклад командою текстів оригіналу українською, як дельта поверх text/en базового пакета: лише український текст із ключами text/en. Див. apps/docs/guides/translate.md."
+dependencies:
+  - id: base
+    min_version: 0.1.0
+schemas:
+  sign_overlay:
+    - signs/*/*
+  species_text:
+    - digimon/*/text/*

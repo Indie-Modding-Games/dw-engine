@@ -1,0 +1,10 @@
+# The stream effects' strip (ui/stream_notice) and the effects' names (stream/effects).
+vote: "Голосование"
+fired: "Эффект:"
+cheer: "Подбодрить"
+grumpy: "Плохое настроение"
+second_wind: "Второе дыхание"
+worn_out: "Без сил"
+nature_calls: "Зов природы"
+nap_time: "Время сна"
+fast_clock: "Быстрые часы"

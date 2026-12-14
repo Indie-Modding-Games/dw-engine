@@ -1,0 +1,9 @@
+# The game modes (modes/<id>/mode.yaml) and the list a mode is chosen from (ui/new_game_mode). The two the game ships
+# are its variants (apps/docs/architecture/game-variants.md).
+title: "Mode de joc"
+classic_name: "Clàssic Millorat"
+classic_description: "El joc original: la història, les regles i l'equilibri tal com eren, amb millors gràfics, opcions de comoditat i errors corregits."
+folder_name: "Mode Folder"
+folder_description: "El joc ampliat: contingut ocult, totes les espècies com a company, el pas a Mega i totes les opcions, regles incloses."
+# A saved game's mode that no installed pack has.
+unknown_name: "Variant desconeguda"

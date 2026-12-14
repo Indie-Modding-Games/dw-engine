@@ -9,13 +9,16 @@
 	color: #f2a93b;
 }
 
-button {
+#panel button {
 	border-radius: 14dp;
 	background-color: #1d2733;
 	border-color: #3a4a5c;
 }
 
-button:hover,
-button:focus {
+#panel button:hover,
+#panel button:focus {
 	border-color: #f2a93b;
+}
+#phase {
+	color: #9aa7b6;
 }

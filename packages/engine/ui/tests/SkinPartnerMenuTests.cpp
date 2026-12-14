@@ -21,9 +21,10 @@ namespace dwe::ui::skintest {
 
 namespace {
 
-// A technique in the Techset's first slot and the Final row's, and one to pick with a long name.
+// A technique in the Techset's first slot and the finisher's (the fifth, shown on the Final row),
+// and one to pick with a long name.
 void publishTechniques(Ui& ui) {
-  for (const int slot : {0, 3}) {
+  for (const int slot : {0, 4}) {
     const std::string base = std::format("partner.technique.{}.", slot);
     ui.setSetting(base + "empty", false);
     ui.setSetting(base + "name", std::string{"Spit Fire"});
@@ -106,6 +107,7 @@ TEST_CASE(
   // The Techset row names its range; the Final row never does.
   CHECK_FALSE(ui->elementText("partner_menu", "tech-range-0").empty());
   CHECK(ui->elementText("partner_menu", "tech-range-3").empty());
+  CHECK(ui->elementText("partner_menu", "tech-name-text-3") == "Spit Fire");
 
   press(*ui, input, input::keys::Return);
   settle();

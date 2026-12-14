@@ -32,6 +32,11 @@ constexpr std::string_view RandomEggPath = "rebirth.random_egg_without_lives";
 constexpr std::string_view EvolutionSection = "evolution";
 constexpr std::string_view SelectionPath = "selection";
 constexpr std::string_view RandomEligibleSelection = "random_eligible";
+constexpr std::string_view GymSection = "gym";
+constexpr std::string_view CountDelayPath = "count.delay_frames";
+constexpr std::string_view CountPointsPath = "count.points_per_frame";
+constexpr std::int32_t FastDelayPercent = 20;
+constexpr std::string_view FastPointsPerFrame = "5";
 
 // A value as one text, so two values compare whatever their spelling ("false", false, [1, 2]).
 std::string emitted(const YamlNode& node) {
@@ -122,6 +127,14 @@ core::Result<std::vector<RuleChange>> ruleChanges(const ruleset::Ruleset& rules,
     changes.push_back({.section = std::string{EvolutionSection},
                        .path = std::string{SelectionPath},
                        .value = std::string{RandomEligibleSelection}});
+  }
+  if (choices.fastTallies) {
+    changes.push_back({.section = std::string{GymSection},
+                       .path = std::string{CountDelayPath},
+                       .value = FastDelayPercent});
+    changes.push_back({.section = std::string{GymSection},
+                       .path = std::string{CountPointsPath},
+                       .value = std::string{FastPointsPerFrame}});
   }
   auto difficulty = difficultyChanges(rules, choices.difficulty);
   if (!difficulty) {

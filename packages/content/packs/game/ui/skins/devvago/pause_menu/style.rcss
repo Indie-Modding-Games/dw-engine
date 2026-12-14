@@ -55,7 +55,7 @@
 }
 
 #title, #title-date {
-	font-size: 33dp;
+	font-size: 30dp;
 	font-weight: normal;
 	color: #fff371;
 	margin: 0 0 6dp 0;
@@ -97,7 +97,7 @@
 #panel.on-options #title { display: none; }
 #page-options { position: relative; }
 #menu-tabs { position: absolute; left: 3dp; top: -54dp; right: 3dp; height: 48dp; display: flex; flex-direction: row; align-items: flex-start; }
-.option-tab { position: relative; flex: 1 1 0; height: 45dp; margin: 0 3dp 0 0; color: #288ad0; font-size: 33dp; text-align: center; }
+.option-tab { position: relative; flex: 1 1 0; height: 45dp; margin: 0 3dp 0 0; color: #288ad0; font-size: 30dp; text-align: center; }
 .option-tab.selected { height: 48dp; color: #243640; }
 .option-tab-left, .option-tab-middle, .option-tab-right { position: absolute; display: block; top: 0; height: 100%; image-color: #646464; }
 .option-tab-left { left: 0; width: 21dp; decorator: image(partner-tab-left-idle); }
@@ -125,7 +125,7 @@
 /* The game's own actions (Save, back to title, quit) lead the page: one line at the box's top, at its right. */
 #options-quick { display: flex; flex-direction: row; justify-content: flex-end; margin-bottom: 3dp; }
 #options-quick button { display: inline-block; margin: 0 0 0 24dp; padding: 0 6dp; font-family: "Pixel Small"; font-size: 26dp; }
-#option-list { max-height: 352dp; overflow-y: auto; }
+#option-list { max-height: 360dp; overflow-y: auto; }
 #option-list scrollbarvertical { width: 6dp; margin-left: 6dp; }
 #option-list scrollbarvertical slidertrack { background-color: #2d3840; }
 #option-list scrollbarvertical sliderbar { min-height: 24dp; background-color: #90d9fa; }
@@ -243,9 +243,9 @@
 	width: 88dp;
 	white-space: nowrap;
 	margin: 0;
-	font-family: "Pixel Body";
-	font-size: 15dp;
-	line-height: 24dp;
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	line-height: 27dp;
 	text-align: center;
 	color: #d6d6d6;
 }
@@ -261,25 +261,9 @@
 .menu-fish { decorator: image(menu-fish contain center center); }
 #panel.on-main .menu-fish { height: 57dp; padding-bottom: 9dp; }
 
-/* English labels are FI_INFO sprites; translated labels retain localized text. */
-#panel.on-main.use-menu-art .menu-label {
-	left: -12dp;
-	width: 84dp;
-	height: 21dp;
-	margin: 0 auto;
-	line-height: 21dp;
-	color: transparent;
-}
-.use-menu-art .menu-item-label { decorator: image(menu-label-item scale-none center center); }
-.use-menu-art .menu-digimon-label { decorator: image(menu-label-partner scale-none center center); }
-.use-menu-art .menu-player-label { decorator: image(menu-label-player scale-none center center); }
-.use-menu-art .menu-praise-label { decorator: image(menu-label-praise scale-none center center); }
-.use-menu-art .menu-scold-label { decorator: image(menu-label-scold scale-none center center); }
-.use-menu-art .menu-sleep-label { decorator: image(menu-label-sleep scale-none center center); }
-.use-menu-art .menu-fish-label { decorator: image(menu-label-fish scale-none center center); }
-
 /* Unavailable commands remain selectable as in the original; their handlers reject them. */
-#panel.on-main #sleep.unavailable, #panel.on-main #fish.unavailable {
+#panel.on-main #sleep.unavailable, #panel.on-main #fish.unavailable,
+#panel.on-main #praise.unavailable, #panel.on-main #scold.unavailable {
 	focus: auto;
 	tab-index: auto;
 }
@@ -320,7 +304,8 @@
 /* Keep the selection frame bright even when the command is unavailable. */
 #panel.on-main .field-menu-focus { position: absolute; left: 0; top: 0; width: 87dp; height: 78dp; }
 #panel.on-main .field-entry:focus .field-menu-focus { display: block; }
-#panel.on-main #sleep.unavailable, #panel.on-main #fish.unavailable { opacity: 1; }
+#panel.on-main #sleep.unavailable, #panel.on-main #fish.unavailable,
+#panel.on-main #praise.unavailable, #panel.on-main #scold.unavailable { opacity: 1; }
 #panel.on-main .unavailable .field-menu-icon, #panel.on-main .unavailable .menu-label { opacity: 0.45; }
 
 /* The selection frame uses the same three small sprites as the original. */
@@ -338,16 +323,35 @@
 .cursor-br { left: 72dp; top: 66dp; transform: scale(-1, -1); }
 
 
-#field-year-label, #field-day-label, #field-year-unit, #field-day-unit { position: absolute; top: 18dp; font-size: 33dp; line-height: 36dp; }
+#field-year-label, #field-day-label, #field-year-unit, #field-day-unit { position: absolute; top: 18dp; font-size: 30dp; line-height: 36dp; }
 #field-year-label { left: 15dp; }
 #field-day-label { left: 213dp; }
-#field-year-digits, #field-day-digits { position: absolute; top: 15dp; height: 36dp; white-space: nowrap; font-size: 0dp; }
+#field-year-digits, #field-day-digits { position: absolute; top: 15dp; height: 36dp; white-space: nowrap; font-family: "Pixel Small"; font-size: 26dp; }
 #field-year-digits { left: 129dp; }
 #field-day-digits { left: 312dp; }
 .date-digit { display: inline-block; width: 21dp; height: 36dp; margin-right: 6dp; color: transparent; }
 .date-digit.hidden { display: none; }
-/* The original's date has no room for the season (an engine improvement): only the modern skin shows it. */
-#field-season { display: none; }
+/* The season (the Seasons option, an engine improvement): the date has no room for it, so it sits on a small plate
+   of the box's look hung above the box. */
+#panel.on-main #field-season {
+	display: block;
+	position: absolute;
+	top: -54dp;
+	left: 105dp;
+	width: auto;
+	min-width: 160dp;
+	padding: 0 9dp;
+	white-space: nowrap;
+	height: 40dp;
+	border: 1dp #72c7ff;
+	background-color: #0b1c2df5;
+	decorator: none;
+	font-size: 27dp;
+	line-height: 40dp;
+	text-align: center;
+	color: #ffffff;
+}
+#field-season, #panel.on-main #field-season.hidden { display: none; }
 #panel.on-main #title-date.date-units { padding: 15dp 0 0 15dp; white-space: nowrap; }
 #title-date.date-units #field-year-label, #title-date.date-units #field-day-label, #title-date.date-units #field-year-unit, #title-date.date-units #field-day-unit, #title-date.date-units #field-year-digits, #title-date.date-units #field-day-digits { position: relative; left: 0; top: 0; display: inline-block; vertical-align: top; }
 #title-date.date-units #field-year-label, #title-date.date-units #field-day-label, #title-date.date-units #field-year-unit, #title-date.date-units #field-day-unit { top: 3dp; }
@@ -490,16 +494,17 @@ body.layout-tabs-minimal #panel #player-tab-back { margin-left: auto; margin-rig
    the loud fills belonged to the original's grey cells; here the cells are dark tiles and the
    boxes are the wash behind them). */
 .chart-stage { position: absolute; top: 21dp; height: 480dp; box-sizing: border-box; border: 2dp; }
-.chart-stage.stage-0 { left: 30dp; width: 105dp; border-color: #8c3c5a; background-color: #2d1220; }
-.chart-stage.stage-1 { left: 141dp; width: 105dp; border-color: #5e2f58; background-color: #20102a; }
-.chart-stage.stage-2 { left: 252dp; width: 105dp; height: 531dp; border-color: #3a77b8; background-color: #0c2c46; }
-.chart-stage.stage-3 { left: 363dp; width: 321dp; border-color: #3f9e5c; background-color: #0c3a20; }
-.chart-stage.stage-4 { left: 690dp; width: 171dp; border-color: #b57a4a; background-color: #3a2312; }
-/* The Mega box (canonical_stages, or the Mega step's Megas): a sixth box right of the Ultimate one, as tall, and the
-   panel as wide as the original's screen. The Champion and Ultimate columns stand 66dp apart instead of 72 and their
-   boxes' sides 21dp, so the six fit inside the panel's frame, 30dp from it on both sides. */
+.chart-stage.stage-0 { left: 30dp; width: 105dp; }
+.chart-stage.stage-1 { left: 141dp; width: 105dp; }
+.chart-stage.stage-2 { left: 252dp; width: 105dp; height: 531dp; }
+.chart-stage.stage-3 { left: 363dp; width: 321dp; }
+.chart-stage.stage-4 { left: 690dp; width: 171dp; }
+/* The Mega box (always drawn, empty without Megas; its colours, as the other boxes', come from the theme's stage
+   colour table): a sixth box right of the Ultimate one, as tall, and the panel as wide as the original's screen.
+   The Champion and Ultimate columns stand 66dp apart instead of 72 and their boxes' sides 21dp, so the six fit
+   inside the panel's frame, 30dp from it on both sides. */
 #panel.on-player.player-chart.chart-wide { width: 960dp; margin-left: -480dp; }
-.chart-stage.stage-5 { display: none; left: 837dp; width: 93dp; border-color: #c76a72; background-color: #3d151b; }
+.chart-stage.stage-5 { display: none; left: 837dp; width: 93dp; }
 #player-chart.chart-mega .chart-stage.stage-3 { width: 297dp; }
 #player-chart.chart-mega .chart-stage.stage-4 { left: 666dp; width: 165dp; }
 #player-chart.chart-mega .chart-stage.stage-5 { display: block; }
@@ -573,12 +578,16 @@ body.layout-tabs-minimal #panel #player-tab-back { margin-left: auto; margin-rig
 #chart-req-next { top: 360dp; }
 #chart-detail-cursor { position: absolute; width: 72dp; height: 60dp; pointer-events: none; }
 .chart-detail-cell.chart-dim { opacity: 0.4; }
+.chart-detail-line.req-glow { background-color: #2c9a40; }
+.chart-detail-line.req-glow.req-primary { background-color: #84f084; }
+.chart-detail-line.req-dim { background-color: #3a3a3a; }
+.chart-detail-line.req-dim.req-primary { background-color: #5a5a5a; }
 
 #panel.on-player #player-medals-view { display: none; position: relative; height: 564dp; }
 #panel.on-player.player-medals #player-profile, #panel.on-player.player-medals #player-chart { display: none; }
 #panel.on-player.player-medals #player-medals-view { display: block; }
 #panel.on-player.player-tools-open #player-medals-view { display: none; }
-#medals-title { position: absolute; left: 285dp; top: 21dp; width: 324dp; font-size: 36dp; line-height: 36dp; text-align: center; color: #fff371; }
+#medals-title { position: absolute; left: 285dp; top: 21dp; width: 324dp; font-size: 30dp; line-height: 36dp; text-align: center; color: #fff371; }
 .medals-rule { position: absolute; left: 6dp; width: 885dp; height: 9dp; }
 .medals-rule span { position: absolute; height: 3dp; background-color: #020202; }
 .medals-rule .first { left: 3dp; right: 3dp; top: 0; }
@@ -609,11 +618,11 @@ body.layout-tabs-minimal #panel #player-tab-back { margin-left: auto; margin-rig
 #panel.on-player.player-cards #player-profile, #panel.on-player.player-cards #player-chart, #panel.on-player.player-cards #player-medals-view { display: none; }
 #panel.on-player.player-cards #player-cards-view { display: block; }
 #panel.on-player.player-tools-open #player-cards-view { display: none; }
-#cards-title { position: absolute; left: 339dp; top: 24dp; width: 216dp; font-size: 36dp; line-height: 36dp; text-align: center; color: #fff371; white-space: nowrap; }
+#cards-title { position: absolute; left: 339dp; top: 24dp; width: 216dp; font-size: 30dp; line-height: 36dp; text-align: center; color: #fff371; white-space: nowrap; }
 /* The pages' Select and Cancel prompts, where the original draws its pad glyphs (blue and green) and words: here the
    key of the device in use in the glyph's colour, the two prompts one after the other and ending at the panel's
    right edge, since a key's name is wider than a glyph. */
-.page-prompts { position: absolute; height: 36dp; font-size: 36dp; color: #d6d6d6; white-space: nowrap; }
+.page-prompts { position: absolute; height: 36dp; font-size: 30dp; color: #d6d6d6; white-space: nowrap; }
 .page-prompt { display: inline-block; margin-right: 54dp; }
 .page-prompt:last-child { margin-right: 0; }
 .prompt-key { color: #90a8f8; margin-right: 6dp; }
@@ -642,7 +651,7 @@ body.layout-tabs-minimal #panel #player-tab-back { margin-left: auto; margin-rig
 /* renderMedalView: a held medal has no dark cover; the selected one's name in the box at (56, 111) of the page and its
    three lines from (23, 127), 13 pixels apart. */
 .medal-cell.held .medal-shadow { display: none; }
-.medal-text { position: absolute; height: 36dp; font-size: 36dp; line-height: 36dp; color: #d6d6d6; white-space: nowrap; }
+.medal-text { position: absolute; height: 36dp; font-size: 30dp; line-height: 36dp; color: #d6d6d6; white-space: nowrap; }
 #medal-name { left: 168dp; top: 333dp; }
 .medal-line { left: 69dp; }
 #medal-line-0 { top: 381dp; } #medal-line-1 { top: 420dp; } #medal-line-2 { top: 459dp; }
@@ -681,7 +690,7 @@ body.layout-medals-profile #panel #medal-name { left: 12dp; top: 250dp; width: 3
 #card-detail { position: absolute; left: 222dp; top: 15dp; width: 450dp; height: 540dp; box-sizing: border-box; z-index: 5; }
 #card-detail-image { position: absolute; left: -3dp; top: -6dp; width: 450dp; height: 540dp; }
 #card-count-box { position: absolute; left: 669dp; top: 471dp; width: 162dp; height: 72dp; box-sizing: border-box; z-index: 6; }
-#card-count { position: absolute; left: 42dp; top: 15dp; font-size: 36dp; line-height: 36dp; color: #d6d6d6; }
+#card-count { position: absolute; left: 42dp; top: 15dp; font-size: 30dp; line-height: 36dp; color: #d6d6d6; }
 
 /* The City tab (a dwe addition, apps/docs/modules/apps/screens.md): the prosperity and the residents over a rule like the medals
    chart's; a cell for each species that can join, in rows of 12 across the box, filled with the colour of its level's
@@ -733,8 +742,8 @@ body.layout-medals-profile #panel #city-rule { display: block; }
 #panel.on-main #title-date {
 	height: 46dp;
 	padding: 12dp 16dp 0 16dp;
-	line-height: 22dp;
-	font-size: 15dp;
+	line-height: 27dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	color: #9cbad0;
 	border-bottom-width: 0;
 }
@@ -864,3 +873,104 @@ body.layout-medals-profile #panel #city-rule { display: block; }
 }
 
 .menu-settings { decorator: image(menu-settings-icon scale-none center center); }
+
+/* The partner's HP and MP (vitals.lua) in a window of their own under the menu's, the same frame and night-blue
+   fill: the partner menu's HP and MP icons, current/max in Pixel Small and its pools' bar (../partner_menu). */
+#panel.on-main #vitals-box {
+	position: absolute;
+	left: 0;
+	top: 330dp;
+	width: 390dp;
+	height: 96dp;
+	margin: 0;
+	padding: 0;
+	border-radius: 0;
+	border: 3dp transparent;
+	background-color: #0b1c2df5;
+	decorator: original-box(3dp) border-box, image(box-tl scale-none left top) border-box, image(box-tr scale-none right top) border-box,
+		image(box-bl scale-none left bottom) border-box, image(box-br scale-none right bottom) border-box;
+}
+#panel.on-main.has-fishing #vitals-box { top: 447dp; }
+#vitals-box .menu-vital { display: block; position: absolute; left: 18dp; width: 348dp; height: 39dp; }
+#menu-vital-0 { top: 6dp; }
+#menu-vital-1 { top: 45dp; }
+#vitals-box .menu-vital-label { position: absolute; left: 0; top: 3dp; width: 33dp; height: 33dp; font-size: 0; color: transparent; }
+#menu-vital-0-label { decorator: image(stat-hp scale-none left center); }
+#menu-vital-1-label { decorator: image(stat-mp scale-none left center); }
+#vitals-box .menu-vital-value { position: absolute; right: 0; top: -3dp; width: 240dp; font-family: "Pixel Small"; font-size: 26dp; line-height: 26dp; text-align: right; color: #d8f1ff; }
+#vitals-box .menu-vital-bar {
+	position: absolute;
+	left: 45dp;
+	right: 0;
+	top: 24dp;
+	width: auto;
+	height: 9dp;
+	margin: 0;
+	border: 3dp #020202;
+	border-right-color: #397ca4;
+	border-bottom-color: #397ca4;
+	background-color: #0a2035;
+}
+#vitals-box .menu-vital-fill { height: 9dp; background-color: #32c8c8; }
+#vitals-box .mp .menu-vital-fill { background-color: #72c7ff; }
+
+/* The player pages' Select and Cancel prompts (chart, medals, cards, city) as this look's key-hint bar, the one the
+   Options page and the save machine use: each key in its cap (../theme.rcss .key), its word in Pixel Small and the
+   descriptions' grey, instead of the original's coloured key names. */
+.page-prompts { height: 34dp; font-family: "Pixel Small"; font-size: 26dp; line-height: 30dp; letter-spacing: 0; color: #b2b2b2; }
+.page-prompt { margin-right: 18dp; }
+.prompt-key, .prompt-key.cancel-key {
+	display: inline-block;
+	min-width: 26dp;
+	height: 34dp;
+	padding: 0 9dp;
+	margin-right: 9dp;
+	box-sizing: border-box;
+	border: 2dp #90d9fa;
+	background-color: #102a40cc;
+	color: #d8f1ff;
+	text-align: center;
+}
+#chart-prompts { letter-spacing: 0; }
+#chart-prompts .page-prompt { margin-right: 12dp; }
+#chart-prompts .prompt-key { margin-right: 9dp; }
+#panel.on-player #city-prompts { height: 34dp; }
+
+/* The Perks tab (player level perks): the City tab's header with the player's level, its rule, then the ten levels in
+   the profile's flat inset rows, small type; the levels reached in the values' light blue with the level in the
+   strip's yellow, the rest in the labels' grey, the current one framed in yellow. */
+#panel.on-player #player-perks-view { position: relative; height: 564dp; }
+#panel.on-player.player-perks #player-profile, #panel.on-player.player-perks #player-chart,
+#panel.on-player.player-perks #player-medals-view, #panel.on-player.player-perks #player-cards-view { display: none; }
+#panel.on-player.player-tools-open #player-perks-view, #panel.on-player #player-perks { display: none; }
+#panel #player-perks-view #perks-level-label { position: absolute; left: 24dp; top: 10dp; width: 270dp; height: 30dp; font-family: "Pixel Small"; font-size: 26dp; line-height: 30dp; text-align: right; white-space: nowrap; color: #9cbad0; }
+#panel #player-perks-view #perks-level-box { left: 306dp; top: 9dp; width: 108dp; border: 2dp #345875; background-color: #0a2035; }
+#panel #player-perks-view #perks-level { position: absolute; left: 6dp; top: 1dp; width: 94dp; height: 30dp; font-family: "Pixel Small"; font-size: 26dp; line-height: 30dp; text-align: right; color: #d8f1ff; }
+body.layout-medals-profile #panel #perks-rule { display: block; }
+#perks-rule { top: 48dp; }
+#panel #player-perks-view #perks-list { position: absolute; left: 12dp; top: 66dp; width: 870dp; border: 0dp; }
+#panel #player-perks-view .perk-row { position: relative; height: 40dp; margin-bottom: 4dp; box-sizing: border-box; border: 2dp #345875; background-color: #0a2035; font-family: "Pixel Small"; font-size: 26dp; line-height: 36dp; color: #6a8499; }
+#panel #player-perks-view .perk-row.reached { background-color: #0a2035; color: #d8f1ff; }
+#panel #player-perks-view .perk-row.current { border-color: #ffd34a; }
+#panel #player-perks-view .perk-level { position: absolute; left: 12dp; top: 0; width: 110dp; font-weight: normal; white-space: nowrap; }
+#panel #player-perks-view .perk-row.reached .perk-level { color: #ffd34a; }
+#panel #player-perks-view .perk-text { position: absolute; left: 128dp; top: 0; width: 726dp; white-space: nowrap; }
+
+/* Ten whole option rows of 36dp, none cut in half at the bottom (D-101). */
+#panel.on-options #option-list { max-height: 360dp; }
+
+/* Level, Bits and Time (and the raised level under Level) in boxes of one width, their figures on one right edge;
+   the rank moves right to keep its box beside Level (D-95). */
+#player-level-box, #player-raised-box, #player-bits-box, #player-time-box { width: 168dp; }
+#panel.on-player #player-level, #panel.on-player #player-raised, #panel.on-player #player-bits,
+#panel.on-player #player-time { width: 158dp; text-align: right; }
+#player-rank-box { left: 590dp; width: 290dp; }
+#panel.on-player #player-rank { left: 276dp; width: 278dp; }
+
+/* The key bar keeps 15dp between its prompts and wraps Back onto a second line when the line is full (D-102). */
+#prompts { white-space: normal; }
+#prompts .prompt { display: inline-block; margin-right: 15dp; white-space: nowrap; }
+
+/* The chart's keys stand 18dp off the box's edge, their actions in the look's light ink (D-98). */
+#chart-prompts { right: 18dp; }
+.page-prompts { color: #d8f1ff; }

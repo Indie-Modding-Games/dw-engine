@@ -48,8 +48,9 @@ bool StatCountup::tickFrame() {
     if (left_.at(stat) <= 0) {
       continue;
     }
-    --left_.at(stat);
-    shown_.at(stat) = std::min(shown_.at(stat) + 1, capOf(stat));
+    const std::int32_t points = std::min(left_.at(stat), rules_.pointsPerFrame);
+    left_.at(stat) -= points;
+    shown_.at(stat) = std::min(shown_.at(stat) + points, capOf(stat));
     return true;
   }
   return false;

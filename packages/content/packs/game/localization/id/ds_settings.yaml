@@ -1,0 +1,5 @@
+# The Android DS panel's settings (ui/ds_settings).
+select: "Pilih"
+debug: "Debug"
+close: "Kembali"
+layout: "Tata letak"

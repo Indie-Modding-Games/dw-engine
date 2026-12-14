@@ -73,6 +73,30 @@ button so its pointer events are not passed on.
   few seconds after the last touch, so they do not cover the game. It also eases every button's glow, the press
   animation (`Control::glow`, 0..1).
 
+## Layout editor
+
+The player can move and size the touch controls (Android). The touch console's settings panel has **Layout**: the
+game keeps running under it, the controls show in their field look, and a finger on a control picks it (it lights up)
+and drags it. The bar at the top sizes the picked one (**Smaller**, **Bigger**, 60 % to 160 % in 10 % steps), splits
+its group so each button moves alone or joins it back (**Split / join**), and puts this orientation back as the game
+places it (**Reset**). **Done**, or Esc, keeps the layout in the settings file. Landscape and portrait keep their own
+layout; a turn of the phone shows the other one.
+
+- **Groups.** `TouchLayoutTweaks` (`src/controls/TouchLayoutTweaks.hpp`) sits on top of the fixed table: the hub
+  cluster (hub, Back, bubble, fight bag and the fan around them), the pills (Select, Start, with the menu's actions
+  following their middle) and the stick's resting place. A group moves and scales as one; split, the hub's and the
+  pills' buttons each keep their own offset and size on top of the group's. The menu's action row is not moved.
+- **Units.** Offsets are in layout units (a button's side, `frame().unit()`), so a layout keeps its look on another
+  screen size. `applyTweaks` runs after `layoutShapes` inside `TouchLayout::fit`, so the reach, the stick zone and
+  the drawing all follow the moved buttons.
+- **File.** `app.touch_layout` in the settings file, one line: `touch1`, then `L` and `P`, each with the three groups
+  (`x y scale`), the three split flags (`0`/`1`) and the six own tweaks (hub, Back, bubble, fight bag, Select, Start). A line
+  that does not read is logged and the fixed layout is used; no line is the fixed layout.
+- **Game side.** `TouchHud::startEditing` routes fingers to `TouchLayoutEditor` instead of the controls (mouse events
+  are dropped while a control is held); `TouchLayoutController` (`apps/game/src/touch_hud/TouchLayoutController.cpp`)
+  answers the bar's commands (`touch_layout_edit`, `_resize`, `_split`, `_reset`, `_done`). The bar is the
+  `touch_layout_editor` document, with a look in each skin.
+
 ## Scrolling with a fling
 
 `FlingScroller` is one finger-scroll physics shared by the UI's lists (RmlUi) and the first start's screen (Dear
@@ -133,6 +157,6 @@ see [Android](../../architecture/android.md)).
 ## Tests
 
 `dwe_input_touch_tests`: the fling physics (`tests/scroll`), the controls' layout against a table of window shapes in
-every state (`tests/controls`, described in [Controls](../../architecture/controls.md#touch-controls-android)), the
+every state and the player's layout tweaks with their text (`tests/controls`, described in [Controls](../../architecture/controls.md#touch-controls-android)), the
 report gesture (`tests/report_chord`) and the DS split (`tests/ds`). The UI's own tuning is pinned in
 `packages/engine/ui/tests/touch_scroll_tests.cpp`.

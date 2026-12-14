@@ -28,3 +28,7 @@ minimap.north: "N"
 minimap.day: "Día {day}"
 # The word of the lives box (when losing one), for skins that write it instead of the original's drawing.
 lives_box.label: "Vidas"
+alert.low_hp: "PV bajos"
+alert.low_mp: "PM bajos"
+alert.scold: "Regáñalo ya"
+care.badge: "Necesita cuidados"

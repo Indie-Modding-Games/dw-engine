@@ -1,0 +1,10 @@
+# The stream effects' strip (ui/stream_notice) and the effects' names (stream/effects).
+vote: "Votació"
+fired: "Efecte:"
+cheer: "Ànims"
+grumpy: "Mal humor"
+second_wind: "Forces noves"
+worn_out: "Esgotat"
+nature_calls: "La natura crida"
+nap_time: "Hora de la migdiada"
+fast_clock: "Rellotge ràpid"

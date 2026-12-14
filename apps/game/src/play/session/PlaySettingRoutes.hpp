@@ -34,6 +34,12 @@ public:
         on<OptionId::MinimapItems>(&S::minimapItems),
         on<OptionId::QuickBattleStart>(&S::playOption<OptionId::QuickBattleStart>),
         on<OptionId::SkipEvolution>(&S::playOption<OptionId::SkipEvolution>),
+        on<OptionId::FastTallies>(&S::playOption<OptionId::FastTallies>),
+        on<OptionId::FrameTallPartner>(&S::playOption<OptionId::FrameTallPartner>),
+        on<OptionId::AutoPause>(&S::playOption<OptionId::AutoPause>),
+        on<OptionId::ReduceFlashes>(&S::playOption<OptionId::ReduceFlashes>),
+        on<OptionId::WalkAsRookie>(&S::playOption<OptionId::WalkAsRookie>),
+        on<OptionId::StreamEffects>(&S::playOption<OptionId::StreamEffects>),
         on<OptionId::HoldToCancelEvolution>(&S::playOption<OptionId::HoldToCancelEvolution>),
         on<OptionId::EvolutionTimerInfo>(&S::playOption<OptionId::EvolutionTimerInfo>),
         on<OptionId::ChooseEggAfterLivesLost>(&S::playOption<OptionId::ChooseEggAfterLivesLost>),
@@ -44,6 +50,8 @@ public:
         on<OptionId::AngemonEventZone>(&S::playOption<OptionId::AngemonEventZone>),
         on<OptionId::WhamonInWater>(&S::playOption<OptionId::WhamonInWater>),
         on<OptionId::BoostedTechniques>(&S::playOption<OptionId::BoostedTechniques>),
+        on<OptionId::WeatherEffects>(&S::playOption<OptionId::WeatherEffects>),
+        on<OptionId::WildEvolution>(&S::playOption<OptionId::WildEvolution>),
         on<OptionId::EnemyHpBars>(&S::enemyHpBars),
         on<OptionId::NeedBubbleStack>(
             &S::shownFlag<OptionId::NeedBubbleStack, &HudSettings::needBubbleStack>),
@@ -56,7 +64,10 @@ public:
             &S::shownFlag<OptionId::EvolutionRequirements, &HudSettings::evolutionRequirements>),
         on<OptionId::CanonicalStages>(
             &S::shownFlag<OptionId::CanonicalStages, &HudSettings::canonicalStages>),
-        on<OptionId::RareItems>(&S::rareItems), on<OptionId::LongNames>(&S::longNames),
+        on<OptionId::RareItems>(&S::rareItems),
+        on<OptionId::LongNames>(&S::namingFlag<OptionId::LongNames, &UiSettings::longNames>),
+        on<OptionId::OptionalPartnerName>(
+            &S::namingFlag<OptionId::OptionalPartnerName, &UiSettings::optionalPartnerName>),
         on<OptionId::StatusExtras>(
             &S::shownFlag<OptionId::StatusExtras, &HudSettings::statusExtras>),
         on<OptionId::ModelCharacters>(&S::modelCharacters),
@@ -73,6 +84,9 @@ private:
   // An on/off setting the UI reads and nothing else in the game.
   template <contract::OptionId Option, auto Saved>
   void shownFlag(const ui::UiValue& value);
+  // An option of the naming box, which it applies from its next name.
+  template <contract::OptionId Option, auto Saved>
+  void namingFlag(const ui::UiValue& value);
   template <contract::OptionId Option>
   void playOption(const ui::UiValue& value) {
     playing::choosePlayOption(parts_, contract::optionName(Option), value);
@@ -85,7 +99,6 @@ private:
   void continuousMusic(const ui::UiValue& value);
   void bulkTrades(const ui::UiValue& value);
   void rareItems(const ui::UiValue& value);
-  void longNames(const ui::UiValue& value);
   void modelCharacters(const ui::UiValue& value);
   void translatedSigns(const ui::UiValue& value);
   void saveNotice(const ui::UiValue& value);

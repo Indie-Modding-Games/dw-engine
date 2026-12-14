@@ -1,0 +1,8 @@
+# The notice that a community interface or plugin could not be used (ui/ui_notice): the game goes on without it.
+addon_failed: "No s'ha pogut fer servir una interfície de la comunitat: el joc continua sense ella."
+# Why: the interface or plugin by its name (ui_addon.problem).
+reason.missing: "La interfície {name} no està instal·lada."
+reason.unreadable: "No s'ha pogut llegir la interfície {name}."
+reason.broken: "La interfície {name} té un error."
+reason.plugin: "El complement {name} té un error i s'ha deixat fora."
+reason.failing: "La interfície {name} fallava contínuament; ha tornat la de per defecte."

@@ -47,6 +47,12 @@ sleep_and_save: "Speichern und schlafen"
 machine_in_training: "{name} {species} ist noch im"
 # An empty slot of the battle registration's list (main_menu.c: the registry's rows).
 machine_empty_slot: "."
+# The save machine's partner extras (an addition, partner_rewind): Devolve and the rite of return.
+machine_rite: "Das Ritual der Rückkehr vollziehen? {name}s Leben endet und es wird als Ei wiedergeboren."
+machine_devolve: "{name} zu {species} zurückbringen? Es kehrt zur vorherigen Form zurück und muss neu trainiert werden."
+machine_extras_intro: "Diese Maschine kann jetzt mehr als speichern und registrieren."
+machine_extras_intro_devolve: "Sie kann {name} zur vorherigen Form zurückbringen, mit den Werten, die es in dieser Form hatte. Gelernte Techniken bleiben."
+machine_extras_intro_rite: "Sie kann auch das Ritual der Rückkehr vollziehen: {name}s Leben endet freiwillig und es wird als Ei wiedergeboren."
 # Back to the title screen from the pause menu (apps/docs/architecture/save-and-load.md, 3.8).
 to_title_confirm: "Alles nicht Gespeicherte geht verloren. Zum Titelbildschirm?"
 # Quitting the game from the pause menu (3.8): "Yes" writes the save and closes the game; "No" keeps playing.
@@ -74,4 +80,5 @@ saving: "Speichert"
 loading: "Lädt"
 # The save indicator when an autosave was skipped: the adventure has no slot and every slot holds another one.
 autosave_no_slot: "Nicht automatisch gespeichert: Auf jedem Platz liegt ein anderes Abenteuer. Speichere über das Menü."
+pack_map_gone: "Dieses Abenteuer wurde auf einer Karte aus einem nicht geladenen Paket gespeichert; es geht am Anfang der Insel weiter."
 launcher_confirm: "Das Spiel speichern und zum Launcher zurückkehren?"

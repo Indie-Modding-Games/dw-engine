@@ -21,7 +21,8 @@ struct NeedGauge {
 //   - hunger: the minutes of the meal gap gone by (foodLevel counts down to the next meal hour);
 //   - toilet: the steps gone by since it last went (poopLevel counts down to the next need), over
 //     the longest wait the rules give.
-// A need the partner has now reads full. Tiredness is its own value (MoodState::tiredness).
+// A need the partner has now reads full; a care-free partner's read empty. Tiredness is its own
+// value (MoodState::tiredness).
 struct NeedGauges {
   NeedGauge hunger;
   NeedGauge toilet;
@@ -35,7 +36,9 @@ struct NeedGauges {
 [[nodiscard]] std::int32_t mealIntervalMinutes(const SpeciesCare& species, const HungerRules& rules,
                                                std::int32_t nextHungerHour);
 
+// `toiletIntervalPercent` is the traits' change of the toilet interval.
 [[nodiscard]] NeedGauges needGaugesOf(const PartnerState& state, const SpeciesCare& species,
-                                      const CareRules& rules);
+                                      const CareRules& rules,
+                                      std::int32_t toiletIntervalPercent = 0);
 
 } // namespace dwe::game::partner

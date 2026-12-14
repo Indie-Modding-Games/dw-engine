@@ -28,6 +28,7 @@ struct OpcodeInfo {
   FlowRole flow = FlowRole::Plain;
   std::array<Field, MaxFields> fields{};
   std::size_t fieldCount = 0;
+  bool extended = false; // only in ScriptDialect::Extended
 
   [[nodiscard]] std::span<const Field> layout() const {
     return std::span{fields}.first(fieldCount);
@@ -46,6 +47,8 @@ inline constexpr std::uint8_t EndScript = 0xFF;
 // 0xFE stands for every trigger: "FE FF".
 inline constexpr std::uint8_t DataEnd = 0xFF;
 
+// By code: an extended opcode too, so that what decoded with ScriptDialect::Extended reads back;
+// the decoder checks the dialect.
 const OpcodeInfo* findOpcode(std::uint8_t code);
 const OpcodeInfo* findOpcode(std::string_view name);
 

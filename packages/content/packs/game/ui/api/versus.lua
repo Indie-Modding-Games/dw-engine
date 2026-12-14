@@ -116,14 +116,16 @@ end
 -- The two sides of a match, the host's first: hp, max_hp, mp, max_mp, segments (the finisher's
 -- letters lit, 0 to 6), finisher_ready, hover (the hovered command's place on the strip: the
 -- player's cursor, the rival's current command), icons (the strip's icons in its order, the
--- finisher's "") and command_key (the hovered command's text key, or "").
+-- finisher's ""), icon_images (each one's added specialty image, or "") and command_key (the
+-- hovered command's text key, or "").
 function versus.fighters()
   local list = {}
   for side = 0, 1 do
     local prefix = "versus.f." .. side .. "."
-    local icons = {}
+    local icons, icon_images = {}, {}
     for index = 0, whole(prefix .. "menu") - 1 do
       icons[index + 1] = text(prefix .. "menu." .. index .. ".icon")
+      icon_images[index + 1] = text(prefix .. "menu." .. index .. ".icon_image")
     end
     list[side + 1] = {
       hp = whole(prefix .. "hp"),
@@ -134,6 +136,7 @@ function versus.fighters()
       finisher_ready = flag(prefix .. "finisher_ready"),
       hover = whole(prefix .. "hover"),
       icons = icons,
+      icon_images = icon_images,
       command_key = text(prefix .. "command_name"),
     }
   end

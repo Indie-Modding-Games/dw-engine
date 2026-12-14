@@ -1,0 +1,42 @@
+/* The cup registration in the modern look: each box the pause menu's slate panel (../pause_menu/style.rcss) with its
+   hairline border, the grid's lines as its hairlines, the look's font and ink at the label size on the original's
+   line pitch, the chosen cell and row with the amber bar and tint of the menus' rows, closed cups in the look's red
+   and those above the partner's level in amber.
+
+   Every rule is scoped to #frame:not(.skin-original): the skins that extend this one mark it skin-original in their
+   skin.yaml (document_classes) and keep none of it. */
+
+#frame:not(.skin-original) {
+	font-family: "Noto Sans";
+	font-size: 22dp;
+	color: #e9eef5;
+}
+
+#frame:not(.skin-original) .original-box {
+	font-family: "Noto Sans";
+	font-size: 22dp;
+}
+
+#frame:not(.skin-original) #title,
+#frame:not(.skin-original) #grid,
+#frame:not(.skin-original) #info,
+#frame:not(.skin-original) #talk {
+	border: 1dp #263243;
+	border-radius: 12dp;
+	background-color: #121922f2;
+}
+
+#frame:not(.skin-original) #title-text { font-weight: bold; }
+#frame:not(.skin-original) .vline,
+#frame:not(.skin-original) .hline { background-color: #243042; }
+
+#frame:not(.skin-original) .cell-cursor {
+	border-width: 0 0 0 3dp;
+	border-color: #f2a93b;
+	background-color: #f2a93b29;
+}
+
+#frame:not(.skin-original) .cell { color: #e9eef5; }
+#frame:not(.skin-original) .cell.closed { color: #e0645a; }
+#frame:not(.skin-original) .cell.overlevel { color: #f2a93b; }
+#frame:not(.skin-original) .text-row.selected .run { background-color: #f2a93b29; }

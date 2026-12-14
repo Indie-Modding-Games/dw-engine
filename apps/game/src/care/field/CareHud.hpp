@@ -1,10 +1,12 @@
 #pragma once
 
+#include <Carer.hpp>
 #include <PoopCareAdapter.hpp>
 #include <Ui.hpp>
 
 #include <glm/vec2.hpp>
 
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -33,7 +35,9 @@ public:
 
 private:
   void publish(const session::PoopCareAdapter& care, const std::string& prompt, glm::vec2 promptAt);
-  void publishRecord(const game::carer::CarerRecord& record);
+  void publishRecord(const game::carer::CarerRules& rules, const game::carer::CarerRecord& record);
+  void publishProgress(const std::string& base,
+                       std::optional<game::carer::AchievementProgress> progress);
 
   ui::Ui* ui_;
   bool shown_ = false;

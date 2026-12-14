@@ -1,0 +1,7 @@
+/* The developer menu: the pager and the Done line indented like the entries (O-271), the pager in the keys' 22dp
+   with closer turns so it keeps one row (O-275), the box 36dp higher so its bottom edge clears the key bar (O-274).
+   The pixel look inherits the same placement (P-260). */
+#panel { top: 84dp; }
+#pages, #done { padding-left: 6dp; }
+#pages { font-size: 22dp; }
+#page, #pages .page-turn { margin-right: 12dp; }

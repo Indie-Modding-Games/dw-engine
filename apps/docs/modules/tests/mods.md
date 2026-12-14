@@ -55,3 +55,21 @@ languages (`localization/<language>/test_contrast.yaml`). It proves that a mod a
 A synthetic mod that only adds one game mode, `practice` ("Practice"), with the rules of the original
 (`modes/practice/mode.yaml`) and its texts in Spanish and English. With it mounted, a new game shows the list of
 modes ([modes](../game/modes.md)); it is used by `route-game-modes.yaml` (`--mods packages/testing/mods/game_mode`).
+
+## `collections_pack`
+
+Adds four medals with award lists and pictures (`collections_pack:first_steps`, `saver`, `hard_clear` and
+`ember_champion`, for winning the Ember Cup) and four cups held every day: `collections_pack:fire_cup` (rookies and
+champions of fire, with a banner, the arena by model id and listed rivals), `mega_cup` (megas only, to see the counter
+refuse) and two curling cups, `rink_cup` (a four-team league) and `duel_rink_cup` (a quick match). Run `dwe-game --mods packages/testing/mods/collections_pack`;
+`route-collections-counter.yaml` enters them at the arena counter and `route-collections-curling.yaml` plays the
+league on the rink. The pictures are made-up
+shapes. What a pack may write is in [medals, cups and cards](../../modding/collections.md).
+
+## `traits_pack`
+
+A ruleset, `traits_test`, that extends the original with two neutral traits (`sturdy` for the starting partner and
+`quick_learner`, with their names and descriptions in English and Spanish), player level perks (one per listed level)
+and a start at player level 3. It fills the partner menu's traits page and the player page's Perks tab for the skin sheets:
+`dwe-game --mods packages/testing/mods/traits_pack --ruleset traits_test`. The sections are described in
+[rulesets](../../architecture/rulesets.md#traits-traits).

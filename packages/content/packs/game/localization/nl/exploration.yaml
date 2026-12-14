@@ -1,0 +1,13 @@
+# The free exploration's chooser: a place the scripts of the cell the player stepped on can lead to.
+title: "Waarheen?"
+# {name} is the map's name, {map} its id (several maps share a name).
+place: "{name} ({map})"
+# The place the story takes now, if any.
+story: "verhaal"
+stay: "Hier blijven"
+previous: "Vorige"
+next: "Volgende"
+# {page} of {pages}.
+page: "{page}/{pages}"
+# Under the title: why the chooser shows up and where to turn it off.
+subtitle: "Verkenningssnelkoppelingen (dev) staan aan. Zet ze uit in het ontwikkelaarsmenu (Ctrl+Shift+F9)."

@@ -69,6 +69,10 @@ partner.growth().addStatGains(evolutionGains);                                  
   el tope de cada stat (ver abajo).
 - **Muerte y renacer.** El partner emite `Died` (valor 1 si fue natural); la sesión juega la muerte y llama a
   `rebirth(clock, nivelDelTamer)`.
+- **Linaje.** `PartnerState::lineage` guarda todas las formas que alcanzó cada vida, en orden, una entrada por vida; un
+  renacer abre una entrada nueva y conserva las anteriores. Se registra siempre y se guarda en `lineage` (una partida de
+  antes carga sin ninguno). `lineage().hasEverBeen(species)` dice si alguna vida fue esa especie, y `formsInForce()` da
+  las formas de la vida actual que siguen vigentes: volver a una forma anterior deja fuera las alcanzadas después.
 - **Evolución.** El partner lleva los contadores (`EvolutionCounters`) y avisa de la barra de virus; el módulo de
   evolución decide y la sesión aplica el resultado con `changeSpecies`, `addStatGains` o `setStats`. La copia de la
   forma virus (`VirusBackup`) guarda la forma y los stats de antes, como el original guarda la forma en la variable de
@@ -125,6 +129,27 @@ una elección del jugador. La herencia de stats (un % por nivel del tamer, solo 
 `PartnerLineage::rebirth` usa el huevo de la caja si quedan vidas; sin ellas solo si `life.rebirth.random_egg_without_lives`
 es `false` (en el original es `true`: el huevo sale al azar). La opción «Elegir el huevo al perder las vidas»
 lo apaga ([game.md](../apps/game.md#opciones-de-reglas)).
+
+## Rasgos
+
+Los [rasgos de especie](../../architecture/rulesets.md#rasgos-traits) del compañero están en `PartnerCore::traits`
+(`PartnerTraits`: los rasgos que valen con la forma de la que viene cada uno, y sus efectos sumados), que se leen con
+`Partner::traits()`. `PartnerLineage::refreshTraits` los calcula a partir de `formsInForce()` y del nivel actual al
+empezar, al restaurar, en cada cambio de especie (evolución, involución, eclosión) y al renacer; no se guarda nada de
+ellos. Los ganchos de cuidado: `PartnerHunger` (`food_fill_percent`, y la felicidad de la comida), `PartnerActivities`
+(cansancio y felicidad del entrenamiento), `PartnerHealth` (comida en mal estado, la tirada de cada hora
+`SicknessRollStrategy::fallsSick` con el porcentaje del rasgo, la felicidad al enfermar), `PartnerSchedule`
+(`sleep_later_hours` y el intervalo del baño), `PartnerToilet` y `needGaugesOf` (`toilet_interval_percent`), y
+`PartnerCore::happinessChange`, por el que pasa la pérdida de felicidad de cada suceso de cuidado
+(`happiness_loss_percent`). Tests: `tests/TraitTests.cpp`.
+
+## Ventajas por nivel del jugador
+
+Dos de las `tamer_perks` del conjunto de reglas ([conjuntos de reglas](../../architecture/rulesets.md)) actúan sobre el
+compañero con sus propias llamadas, desde la sesión (`packages/session/src/SessionPerks.hpp`):
+`move_regen_percent_per_hour` devuelve PV y PM con `PartnerRest::regainRest` por cada hora de juego que el jugador
+camina, y `birth_lifetime_hours` suma vida a un huevo nuevo con `PartnerHealth::addLifetime` justo después de
+`lineage().rebirth`. Tests: `packages/session/tests/SessionPerksTests.cpp`.
 
 ## Rarezas
 

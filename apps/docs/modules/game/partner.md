@@ -69,6 +69,10 @@ partner.growth().addStatGains(evolutionGains);                                  
   the cap of each stat (see below).
 - **Death and rebirth.** The partner emits `Died` (value 1 if natural); the session plays the death and calls
   `rebirth(clock, tamerLevel)`.
+- **Lineage.** `PartnerState::lineage` keeps every form each life reached, in order, one entry per life; a rebirth
+  opens a new entry and keeps the earlier ones. It is always recorded and saved under `lineage` (a save from before it
+  loads with none). `lineage().hasEverBeen(species)` asks whether any life was that species, and `formsInForce()` gives
+  the current life's forms still in force: going back to an earlier form leaves the ones reached after it.
 - **Evolution.** The partner keeps the counters (`EvolutionCounters`) and warns about the virus bar; the evolution module
   decides and the session applies the result with `changeSpecies`, `addStatGains` or `setStats`. The copy of the
   virus form (`VirusBackup`) saves the previous form and stats, as the original saves the form in the script
@@ -125,6 +129,25 @@ a player's choice. The stat inheritance (a % per tamer level, only with natural 
 `PartnerLineage::rebirth` uses the egg from the box if lives remain; without them only if `life.rebirth.random_egg_without_lives`
 is `false` (in the original it is `true`: the egg comes out at random). The option "Choose the egg after losing all lives"
 turns it off ([game.md](../apps/game.md#rule-options)).
+
+## Traits
+
+The partner's [species traits](../../architecture/rulesets.md#traits-traits) live in `PartnerCore::traits`
+(`PartnerTraits`: the traits in force with the form each comes from, and their summed effects), read with
+`Partner::traits()`. `PartnerLineage::refreshTraits` works them out from `formsInForce()` and the current level on
+start, restore, every species change (evolution, devolution, hatching) and rebirth; nothing of them is saved. The care
+hooks: `PartnerHunger` (`food_fill_percent`, and the food's happiness), `PartnerActivities` (training tiredness and
+happiness), `PartnerHealth` (bad food, the hourly `SicknessRollStrategy::fallsSick` with the trait's percent, the
+happiness of falling sick), `PartnerSchedule` (`sleep_later_hours` and the toilet interval), `PartnerToilet` and
+`needGaugesOf` (`toilet_interval_percent`), and `PartnerCore::happinessChange`, through which every care event's
+happiness loss passes (`happiness_loss_percent`). Tests: `tests/TraitTests.cpp`.
+
+## Player level perks
+
+Two of the ruleset's `tamer_perks` ([rulesets](../../architecture/rulesets.md)) act on the partner through its own
+calls, from the session (`packages/session/src/SessionPerks.hpp`): `move_regen_percent_per_hour` gives HP and MP back
+with `PartnerRest::regainRest` for each game hour the player walks, and `birth_lifetime_hours` adds life to a new egg
+with `PartnerHealth::addLifetime` right after `lineage().rebirth`. Tests: `packages/session/tests/SessionPerksTests.cpp`.
 
 ## Quirks
 

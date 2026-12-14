@@ -114,6 +114,22 @@ TEST_CASE("random_eligible_evolution names the random selection and gives the or
   CHECK(valueAt(store, "evolution", "selection") == "original");
 }
 
+TEST_CASE("fast_tallies shortens the gym count's wait and counts five points a frame") {
+  const TestPacks packs;
+  ruleset::RulesetStore store = originalRules(packs);
+  REQUIRE(valueAt(store, "gym", "count.delay_frames") == "100");
+  REQUIRE(valueAt(store, "gym", "count.points_per_frame") == "1");
+  RuleOptions options;
+  options.choose({.fastTallies = true});
+  options.keep(store);
+  CHECK(valueAt(store, "gym", "count.delay_frames") == "20");
+  CHECK(valueAt(store, "gym", "count.points_per_frame") == "5");
+  options.choose({});
+  options.keep(store);
+  CHECK(valueAt(store, "gym", "count.delay_frames") == "100");
+  CHECK(valueAt(store, "gym", "count.points_per_frame") == "1");
+}
+
 TEST_CASE("the game pack's hard makes the battle's enemies tougher and goes back on normal") {
   const TestPacks packs;
   ruleset::RulesetStore store = originalRules(packs);

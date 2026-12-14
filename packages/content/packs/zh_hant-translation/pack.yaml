@@ -1,0 +1,20 @@
+id: zh_hant_translation
+version: 0.1.0
+layer: base
+priority: 2
+name:
+  en: "Traditional Chinese translation"
+  es: "Traducción al chino tradicional"
+  zh_hant: "繁體中文翻譯"
+description:
+  en: "Traditional Chinese translation of the original texts, imported from an MIT-licensed fan translation (see the third-party notices), as a delta over text/en of the base pack: only the Traditional Chinese, with the keys of text/en. See apps/docs/guides/translate.md."
+  es: "Traducción al chino tradicional de los textos del original, importada de una traducción de fans con licencia MIT (ver los avisos de terceros), como delta sobre text/en del paquete base: solo el chino tradicional, con las claves de text/en. Ver apps/docs/guides/translate.md."
+  zh_hant: "原版文字的繁體中文翻譯，匯入自MIT授權的玩家翻譯（見第三方聲明），作為基礎包text/en之上的差異：只有繁體中文，使用text/en的鍵。見apps/docs/guides/translate.md。"
+dependencies:
+  - id: base
+    min_version: 0.1.0
+schemas:
+  sign_overlay:
+    - signs/*/*
+  species_text:
+    - digimon/*/text/*

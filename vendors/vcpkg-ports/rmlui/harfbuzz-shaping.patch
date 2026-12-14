@@ -1,0 +1,286 @@
+diff --git a/CMake/Dependencies.cmake b/CMake/Dependencies.cmake
+index 23724bc..fa48690 100644
+--- a/CMake/Dependencies.cmake
++++ b/CMake/Dependencies.cmake
+@@ -16,6 +16,11 @@ if(RMLUI_FONT_ENGINE STREQUAL "freetype")
+ 	endif()
+ 
+ 	report_dependency_found_or_error("Freetype" "Freetype" Freetype::Freetype "Freetype font engine enabled")
++
++	if(NOT TARGET harfbuzz::harfbuzz)
++		find_package(harfbuzz CONFIG)
++	endif()
++	report_dependency_found_or_error("HarfBuzz" "harfbuzz" harfbuzz::harfbuzz "text shaping in the font engine")
+ endif()
+ 
+ if(RMLUI_LOTTIE_PLUGIN)
+diff --git a/Source/Core/CMakeLists.txt b/Source/Core/CMakeLists.txt
+index 10e324c..f978c85 100644
+--- a/Source/Core/CMakeLists.txt
++++ b/Source/Core/CMakeLists.txt
+@@ -402,7 +402,7 @@ if(RMLUI_FONT_ENGINE STREQUAL "freetype")
+ 
+ 	# RMLUI_CMAKE_MINIMUM_VERSION_RAISE_NOTICE:
+ 	# From CMake 3.13 the next line can be moved into `FontEngineDefault/CMakeLists.txt`, see CMP0079.
+-	target_link_libraries(rmlui_core PRIVATE Freetype::Freetype)
++	target_link_libraries(rmlui_core PRIVATE Freetype::Freetype harfbuzz::harfbuzz)
+ endif()
+ 
+ if(RMLUI_LOTTIE_PLUGIN)
+diff --git a/Source/Core/FontEngineDefault/FontFaceHandleDefault.cpp b/Source/Core/FontEngineDefault/FontFaceHandleDefault.cpp
+index 7be3327..4684d87 100644
+--- a/Source/Core/FontEngineDefault/FontFaceHandleDefault.cpp
++++ b/Source/Core/FontEngineDefault/FontFaceHandleDefault.cpp
+@@ -11,6 +11,25 @@
+ 
+ namespace Rml {
+ 
++static bool NeedsShaping(char32_t c)
++{
++	return (c >= 0x0300 && c <= 0x036F) || (c >= 0x0590 && c <= 0x08FF) || (c >= 0x0900 && c <= 0x0FFF) || (c >= 0x1000 && c <= 0x109F) ||
++		(c >= 0x1780 && c <= 0x17FF) || (c >= 0x1AB0 && c <= 0x1AFF) || (c >= 0x1DC0 && c <= 0x1DFF) || (c >= 0x20D0 && c <= 0x20FF) ||
++		(c >= 0xFB1D && c <= 0xFDFF) || (c >= 0xFE20 && c <= 0xFE2F) || (c >= 0xFE70 && c <= 0xFEFF);
++}
++
++// Zero width spaces, joiners, direction marks and the like: they take no room and draw nothing.
++static bool IsDefaultIgnorable(char32_t c)
++{
++	return c == 0xAD || c == 0x34F || c == 0x61C || (c >= 0x200B && c <= 0x200F) || (c >= 0x202A && c <= 0x202E) ||
++		(c >= 0x2060 && c <= 0x206F) || c == 0xFEFF;
++}
++
++static int RoundFixed(int value)
++{
++	return (value >= 0 ? value + 32 : value - 31) / 64;
++}
++
+ static constexpr char32_t KerningCache_AsciiSubsetBegin = 32;
+ static constexpr char32_t KerningCache_AsciiSubsetLast = 126;
+ 
+@@ -60,6 +79,14 @@ int FontFaceHandleDefault::GetStringWidth(StringView string, const TextShapingCo
+ {
+ 	RMLUI_ZoneScoped;
+ 
++	if (ShapeString(string, text_shaping_context))
++	{
++		int pen = 0;
++		for (const FreeType::ShapedGlyph& shaped : shaped_glyphs)
++			pen += shaped.x_advance;
++		return Math::Max(RoundFixed(pen), 0);
++	}
++
+ 	bool has_set_size = false;
+ 	bool is_kerning_enabled = IsKerningEnabled(text_shaping_context);
+ 	int width = 0;
+@@ -178,6 +205,7 @@ int FontFaceHandleDefault::GenerateString(RenderManager& render_manager, Texture
+ 	int line_width = 0;
+ 	bool has_set_size = false;
+ 	bool is_kerning_enabled = IsKerningEnabled(text_shaping_context);
++	const bool shaped = ShapeString(string, text_shaping_context);
+ 
+ 	UpdateLayersOnDirty();
+ 
+@@ -216,6 +244,29 @@ int FontFaceHandleDefault::GenerateString(RenderManager& render_manager, Texture
+ 		mesh_list[geometry_index].mesh.indices.reserve(string.size() * 6);
+ 		mesh_list[geometry_index].mesh.vertices.reserve(string.size() * 4);
+ 
++		if (shaped)
++		{
++			int pen = 0;
++			for (const FreeType::ShapedGlyph& shaped_glyph : shaped_glyphs)
++			{
++				const Character key = Character(FreeType::GlyphIndexCharacterBase + shaped_glyph.glyph_index);
++				auto it_glyph = glyphs.find(key);
++				if (shaped_glyph.glyph_index != 0 && it_glyph != glyphs.end())
++				{
++					ColourbPremultiplied glyph_color = layer_colour;
++					if (layer == base_layer && it_glyph->second.color_format == ColorFormat::RGBA8)
++						glyph_color = ColourbPremultiplied(layer_colour.alpha, layer_colour.alpha);
++					const Vector2f glyph_position(position.x + float(RoundFixed(pen + shaped_glyph.x_offset)),
++						position.y - float(RoundFixed(shaped_glyph.y_offset)));
++					layer->GenerateGeometry(&mesh_list[geometry_index], key, glyph_position, glyph_color);
++				}
++				pen += shaped_glyph.x_advance;
++			}
++			line_width = RoundFixed(pen);
++			geometry_index += num_textures;
++			continue;
++		}
++
+ 		for (auto it_string = StringIteratorU8(string); it_string; ++it_string)
+ 		{
+ 			Character character = *it_string;
+@@ -246,6 +297,24 @@ int FontFaceHandleDefault::GenerateString(RenderManager& render_manager, Texture
+ 	return Math::Max(line_width, 0);
+ }
+ 
++bool FontFaceHandleDefault::ShapeString(StringView string, const TextShapingContext& text_shaping_context)
++{
++	bool needs_shaping = text_shaping_context.text_direction == Style::Direction::Rtl;
++	for (auto it = StringIteratorU8(string); it && !needs_shaping; ++it)
++		needs_shaping = NeedsShaping(static_cast<char32_t>(*it));
++	if (!needs_shaping || !FreeType::Shape(ft_face, metrics.size, string, text_shaping_context.text_direction, text_shaping_context.language,
++							  shaped_glyphs))
++		return false;
++
++	for (const FreeType::ShapedGlyph& shaped_glyph : shaped_glyphs)
++	{
++		const Character key = Character(FreeType::GlyphIndexCharacterBase + shaped_glyph.glyph_index);
++		if (shaped_glyph.glyph_index != 0 && glyphs.find(key) == glyphs.end() && AppendGlyph(key))
++			is_layers_dirty = true;
++	}
++	return true;
++}
++
+ bool FontFaceHandleDefault::UpdateLayersOnDirty()
+ {
+ 	bool result = false;
+@@ -343,7 +412,7 @@ bool FontFaceHandleDefault::IsKerningEnabled(const TextShapingContext& text_shap
+ const FontGlyph* FontFaceHandleDefault::GetOrAppendGlyph(Character& character, bool look_in_fallback_fonts)
+ {
+ 	// Don't try to render control characters
+-	if ((char32_t)character < (char32_t)' ')
++	if ((char32_t)character < (char32_t)' ' || IsDefaultIgnorable((char32_t)character))
+ 		return nullptr;
+ 
+ 	auto it_glyph = glyphs.find(character);
+diff --git a/Source/Core/FontEngineDefault/FontFaceHandleDefault.h b/Source/Core/FontEngineDefault/FontFaceHandleDefault.h
+index cf05181..2f21a0a 100644
+--- a/Source/Core/FontEngineDefault/FontFaceHandleDefault.h
++++ b/Source/Core/FontEngineDefault/FontFaceHandleDefault.h
+@@ -8,6 +8,7 @@
+ #include "../../../Include/RmlUi/Core/Texture.h"
+ #include "../../../Include/RmlUi/Core/Traits.h"
+ #include "FontTypes.h"
++#include "FreeTypeInterface.h"
+ 
+ namespace Rml {
+ 
+@@ -80,6 +81,11 @@ private:
+ 	/// @return The font glyph for the returned code point.
+ 	const FontGlyph* GetOrAppendGlyph(Character& character, bool look_in_fallback_fonts = true);
+ 
++	// The glyphs of a string that needs shaping (complex scripts, right to left), with their glyphs appended; false
++	// when the string draws character by character.
++	bool ShapeString(StringView string, const TextShapingContext& text_shaping_context);
++	Vector<FreeType::ShapedGlyph> shaped_glyphs;
++
+ 	// Regenerate layers if dirty, such as after adding new glyphs.
+ 	bool UpdateLayersOnDirty();
+ 
+diff --git a/Source/Core/FontEngineDefault/FreeTypeInterface.cpp b/Source/Core/FontEngineDefault/FreeTypeInterface.cpp
+index a46ce1d..f94489f 100644
+--- a/Source/Core/FontEngineDefault/FreeTypeInterface.cpp
++++ b/Source/Core/FontEngineDefault/FreeTypeInterface.cpp
+@@ -9,10 +9,13 @@
+ #include FT_FREETYPE_H
+ #include FT_MULTIPLE_MASTERS_H
+ #include FT_TRUETYPE_TABLES_H
++#include <hb-ft.h>
++#include <hb.h>
+ 
+ namespace Rml {
+ 
+ static FT_Library ft_library = nullptr;
++static UnorderedMap<FT_Face, hb_font_t*> hb_fonts;
+ 
+ static bool BuildGlyph(FT_Face ft_face, Character character, FontGlyphMap& glyphs, float bitmap_scaling_factor);
+ static void BuildGlyphMap(FT_Face ft_face, int size, FontGlyphMap& glyphs, float bitmap_scaling_factor, bool load_default_glyphs);
+@@ -150,6 +153,12 @@ FontFaceHandleFreetype FreeType::LoadFace(Span<const byte> data, const String& s
+ bool FreeType::ReleaseFace(FontFaceHandleFreetype in_face)
+ {
+ 	FT_Face face = (FT_Face)in_face;
++	auto it_hb_font = hb_fonts.find(face);
++	if (it_hb_font != hb_fonts.end())
++	{
++		hb_font_destroy(it_hb_font->second);
++		hb_fonts.erase(it_hb_font);
++	}
+ 	FT_Error error = FT_Done_Face(face);
+ 
+ 	return (error == 0);
+@@ -211,6 +220,48 @@ bool FreeType::AppendGlyph(FontFaceHandleFreetype face, int font_size, Character
+ 	return true;
+ }
+ 
++bool FreeType::Shape(FontFaceHandleFreetype face, int font_size, StringView string, Style::Direction direction, const String& language,
++	Vector<ShapedGlyph>& out_glyphs)
++{
++	FT_Face ft_face = (FT_Face)face;
++	float bitmap_scaling_factor = 1.0f;
++	if (!SetFontSize(ft_face, font_size, bitmap_scaling_factor))
++		return false;
++
++	hb_font_t*& font = hb_fonts[ft_face];
++	if (!font)
++	{
++		font = hb_ft_font_create_referenced(ft_face);
++		hb_ft_font_set_load_flags(font, FT_LOAD_DEFAULT);
++	}
++	else
++		hb_ft_font_changed(font);
++
++	hb_buffer_t* buffer = hb_buffer_create();
++	hb_buffer_add_utf8(buffer, string.begin(), int(string.size()), 0, int(string.size()));
++	if (direction == Style::Direction::Rtl)
++		hb_buffer_set_direction(buffer, HB_DIRECTION_RTL);
++	else if (direction == Style::Direction::Ltr)
++		hb_buffer_set_direction(buffer, HB_DIRECTION_LTR);
++	if (!language.empty())
++		hb_buffer_set_language(buffer, hb_language_from_string(language.c_str(), int(language.size())));
++	hb_buffer_guess_segment_properties(buffer);
++	hb_shape(font, buffer, nullptr, 0);
++
++	unsigned int count = 0;
++	const hb_glyph_info_t* infos = hb_buffer_get_glyph_infos(buffer, &count);
++	const hb_glyph_position_t* positions = hb_buffer_get_glyph_positions(buffer, &count);
++	out_glyphs.clear();
++	out_glyphs.reserve(count);
++	for (unsigned int i = 0; i < count; i++)
++	{
++		out_glyphs.push_back(ShapedGlyph{infos[i].codepoint, int(positions[i].x_offset * bitmap_scaling_factor),
++			int(positions[i].y_offset * bitmap_scaling_factor), int(positions[i].x_advance * bitmap_scaling_factor)});
++	}
++	hb_buffer_destroy(buffer);
++	return true;
++}
++
+ int FreeType::GetKerning(FontFaceHandleFreetype face, int font_size, Character lhs, Character rhs)
+ {
+ 	FT_Face ft_face = (FT_Face)face;
+@@ -289,7 +340,9 @@ static void BuildGlyphMap(FT_Face ft_face, int size, FontGlyphMap& glyphs, const
+ 
+ static bool BuildGlyph(FT_Face ft_face, const Character character, FontGlyphMap& glyphs, const float bitmap_scaling_factor)
+ {
+-	FT_UInt index = FT_Get_Char_Index(ft_face, (FT_ULong)character);
++	const char32_t code = static_cast<char32_t>(character);
++	FT_UInt index = code >= FreeType::GlyphIndexCharacterBase ? FT_UInt(code - FreeType::GlyphIndexCharacterBase)
++															   : FT_Get_Char_Index(ft_face, (FT_ULong)character);
+ 	if (index == 0)
+ 		return false;
+ 
+diff --git a/Source/Core/FontEngineDefault/FreeTypeInterface.h b/Source/Core/FontEngineDefault/FreeTypeInterface.h
+index 68a3a72..cf33094 100644
+--- a/Source/Core/FontEngineDefault/FreeTypeInterface.h
++++ b/Source/Core/FontEngineDefault/FreeTypeInterface.h
+@@ -37,5 +37,20 @@ namespace FreeType {
+ 	// Returns true if the font face has kerning.
+ 	bool HasKerning(FontFaceHandleFreetype face);
+ 
++	// A glyph of a string shaped by HarfBuzz, positions in 1/64 pixels.
++	struct ShapedGlyph {
++		uint32_t glyph_index;
++		int x_offset;
++		int y_offset;
++		int x_advance;
++	};
++
++	// The glyphs of a string as HarfBuzz shapes it with this face, in visual order from the left.
++	bool Shape(FontFaceHandleFreetype face, int font_size, StringView string, Style::Direction direction, const String& language,
++		Vector<ShapedGlyph>& out_glyphs);
++
++	// Glyphs appended by index instead of by code point take a character past the last code point.
++	constexpr char32_t GlyphIndexCharacterBase = 0x110000;
++
+ } // namespace FreeType
+ } // namespace Rml

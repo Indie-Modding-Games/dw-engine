@@ -177,8 +177,22 @@ void drawPrims(FieldCore& core, FieldParts& parts, double frameSeconds, bool sce
 // tickCameraFollowPlayer only follows while the tamer's state is 0: the camera stays put while
 // the player walks out, and in a battle (holdCamera). The sprite animations wait while paused, not
 // in a battle.
+std::optional<FramedPartner> framedPartner(const FieldCore& core, const FieldCast& cast,
+                                           const FieldParts& parts, float alpha) {
+  if (!parts.view.cameraState.frameTallPartner || cast.partnerActor == nullptr ||
+      !core.stage.showsPartner()) {
+    return std::nullopt;
+  }
+  const scene::Pose pose =
+      core.field->actors().timing().drawnPose(cast.partnerActor->entity, alpha);
+  const float scale =
+      core.stage.partnerScale.y * parts.actors.speciesModelsState.partnerSpeciesScale;
+  return FramedPartner{.feet = pose.position,
+                       .height = parts.actors.clipSounds.boxOf(*cast.partnerActor).height * scale};
+}
+
 void pointCamera(FieldCore& core, FieldCast& cast, FieldView& view, float alpha,
-                 double frameSeconds, bool sceneryStill) {
+                 double frameSeconds, bool sceneryStill, std::optional<FramedPartner> partner) {
   const scene::Pose player =
       core.field->actors().timing().drawnPose(cast.playerActor->entity, alpha);
   const std::optional<glm::vec3> scripted = core.field->stage().camera().scripted();
@@ -190,9 +204,10 @@ void pointCamera(FieldCore& core, FieldCast& cast, FieldView& view, float alpha,
   } else if (!camera.cameraFocus || following) {
     camera.cameraFocus = player.position;
   }
-  core.mapRenderer->view().setFocusPixel(camera.cameraPixel
-                                             ? camera.cameraPixel
-                                             : view.camera.followPixel(player.position, following));
+  core.mapRenderer->view().setFocusPixel(
+      camera.cameraPixel
+          ? camera.cameraPixel
+          : view.camera.followPixel(player.position, following, partner, frameSeconds));
   core.mapRenderer->update(sceneryStill ? 0.0 : frameSeconds, frameSeconds, *camera.cameraFocus);
 }
 
@@ -206,6 +221,7 @@ void followLight(FieldLook& look, double frameSeconds) {
       look.timeOfDayLight.applyLighting();
     }
   }
+  look.timeOfDayLight.followWeather();
 }
 
 void setMarkers(FieldCore& core, const StoryOverlayState& story) {
@@ -240,7 +256,8 @@ void FieldScene::update(double frameSeconds, float alpha, FieldClock clock) {
   }
   core_.mapRenderer->colors().setShade(1.0F - core_.stage.sceneryDarkness);
   drawPrims(core_, parts, frameSeconds, sceneryStill);
-  pointCamera(core_, cast_, parts.view, alpha, frameSeconds, sceneryStill);
+  pointCamera(core_, cast_, parts.view, alpha, frameSeconds, sceneryStill,
+              framedPartner(core_, cast_, parts, alpha));
   parts.look.weather.updateWeather(frameSeconds, sceneryStill);
   followLight(parts.look, frameSeconds);
   setMarkers(core_, parts.overlays.storyOverlayState);

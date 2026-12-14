@@ -28,3 +28,15 @@
 	font-size: 26dp;
 	line-height: 28dp;
 }
+.tag .trade { color: #efc63c; }
+.tag .training, .away-zone { color: #b6e4f7; }
+.away-row {
+	padding: 2dp 12dp;
+	border: 3dp transparent;
+	border-radius: 0;
+	background-color: transparent;
+	decorator: ninepatch(nb-thin-outer, nb-thin-inner, 1) border-box;
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	color: #f2f0e1;
+}

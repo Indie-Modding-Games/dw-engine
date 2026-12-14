@@ -3,6 +3,8 @@
 #include <memory>
 #include <optional>
 
+#include "WalkAsRookie.hpp"
+#include "curling/cup/CurlingCupRunner.hpp"
 #include "curling/match/CurlingScreen.hpp"
 #include "field_care.hpp"
 #include "field_numbers.hpp"
@@ -29,6 +31,8 @@ struct PlayField {
   PraiseScoldCall praiseScold;
   FishingScreen fishingScreen;
   CurlingScreen curlingScreen;
+  CurlingCupRunner curlingCup;
+  WalkAsRookie walkAsRookie;
 };
 
 } // namespace dwe::app

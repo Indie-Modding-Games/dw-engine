@@ -1,0 +1,36 @@
+# The menu shown when the game starts.
+title: "Menu principale"
+new_game: "Nuova partita"
+continue: "Continua"
+new_game_plus: "Nuova partita+"
+language: "Lingua"
+# The font of the text that looks like the original's (the map name): the original's bitmap font or a modern one.
+text_font: "Testo stile originale"
+text_font.modern: "No"
+text_font.original: "Sì"
+original_font: "Carattere"
+original_font.new: "Nuovo"
+original_font.classic: "Classico"
+# Opens the online versus against another player on their own machine.
+versus: "Versus online"
+# Opens the multiplayer hub (online versus, co-op rooms, profile) from the title menu.
+coop: "Multigiocatore"
+# Opens the in-game options page over the title screen.
+options: "Opzioni"
+quit: "Esci dal gioco"
+# The original look's title screen (ui/main_menu): the line of the screen before the menu, the menu's entries, the
+# battle mode question and the language box, in the original's capitals.
+# The line of the original look's "Press Start" screen: what goes on with the device in use, the key named as the
+# button prompts name it ({key}), or a click with the mouse. In capitals on screen.
+press_key: "Premi {key}"
+press_click: "Clicca"
+press_touch: "Tocca per iniziare"
+original.new_game: "NUOVA PARTITA"
+original.continue: "CONTINUA PARTITA"
+original.erase: "CANCELLA PARTITA"
+original.battle_mode: "MODALITÀ LOTTA"
+original.options: "OPZIONI"
+original.coop: "MULTIGIOCATORE"
+original.battle_mode_message: "Giocare un versus online con i partner registrati di un salvataggio?"
+original.language_heading: "LINGUA - LANGUAGE"
+original.language_done: "INIZIA"

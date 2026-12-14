@@ -1,0 +1,8 @@
+# The touch controls' layout editor (ui/touch_layout_editor).
+title: "Layout de toque"
+help: "Arraste um controle para movê-lo e depois mude o tamanho ou separe-o. Esc ou Concluir guarda o layout."
+smaller: "Menor"
+bigger: "Maior"
+split: "Separar / juntar"
+reset: "Redefinir"
+done: "Concluir"

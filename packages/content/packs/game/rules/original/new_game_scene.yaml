@@ -241,6 +241,50 @@ naming:
           - "     "
           - "     "
           - "     "
+    it:
+      - page: naming.page.latin_it
+        after_rows: true
+        rows:
+          - "ÀÈÉÌÍ"
+          - "ÎÒÓÙÚ"
+          - "     "
+          - "     "
+          - "     "
+          - "     "
+          - "     "
+          - "     "
+          - "     "
+          - "àèéìí"
+          - "îòóùú"
+          - "     "
+          - "     "
+          - "     "
+          - "     "
+          - "     "
+          - "     "
+          - "     "
+    ca:
+      - page: naming.page.latin_ca
+        after_rows: true
+        rows:
+          - "ÀÇÈÉÍ"
+          - "ÏÒÓÚÜ"
+          - "·    "
+          - "     "
+          - "     "
+          - "     "
+          - "     "
+          - "     "
+          - "     "
+          - "àçèéí"
+          - "ïòóúü"
+          - "·    "
+          - "     "
+          - "     "
+          - "     "
+          - "     "
+          - "     "
+          - "     "
   # Typed text (an input method's) in these languages may also have Chinese, Japanese and Korean characters beyond
   # the pages, when the fonts draw them.
-  typed_beyond_pages: [zh, ja, ko]
+  typed_beyond_pages: [zh, zh_hant, ja, ko]

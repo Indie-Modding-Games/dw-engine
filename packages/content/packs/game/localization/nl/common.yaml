@@ -1,0 +1,12 @@
+# Words several menus use.
+yes: "Ja"
+no: "Nee"
+accept: "Accepteren"
+back: "Terug"
+erase: "Wissen"
+cancel: "Annuleren"
+# The currency, in the menus that label it.
+bits: "Bits"
+# The line under an error whose own words go to the log (ui_notice, versus).
+details_logged: "De details staan in het logboek van het spel."
+skip_count: "{skip} Overslaan"

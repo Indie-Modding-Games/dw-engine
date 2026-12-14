@@ -1,5 +1,6 @@
 #include <SaveSettings.hpp>
 #include <SessionCare.hpp>
+#include <SessionField.hpp>
 #include <SessionMessages.hpp>
 #include <SessionParts.hpp>
 #include <SessionProgress.hpp>
@@ -60,7 +61,8 @@ game::save::SaveHeader headerOf(const SessionParts& parts,
 
 } // namespace
 
-SessionSaves::SessionSaves(SessionParts& parts) : parts_(&parts), serializers_(*parts.state) {}
+SessionSaves::SessionSaves(SessionParts& parts)
+    : parts_(&parts), serializers_(*parts.state, parts.desc.files) {}
 
 core::Result<void> SessionSaves::open() {
   const SessionDesc& desc = parts_->desc;
@@ -116,6 +118,7 @@ core::Result<void> SessionSaves::loadFile(const game::save::SaveFile& file) {
   if (auto read = sections_.read(file); !read) {
     return read;
   }
+  parts_->field->dropUnmountedPlace();
   file_ = file;
   homeSlot_ = manualSlotFromName(file.header.summary.slot);
   parts_->progress->restart(

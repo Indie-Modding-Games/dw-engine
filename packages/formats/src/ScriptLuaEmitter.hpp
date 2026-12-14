@@ -69,6 +69,9 @@ struct LuaModuleName {
   // The species' ids by their number on the disc: a species operand is written as its id
   // (story.load_species_model("agum")), or as the number when it has none.
   std::span<const std::string> species{};
+  // The items' ids by their number: an item operand or count the list names is written as its id
+  // (story.give_item("my_mod:claw", 1)); an empty id, or a number past the list, stays a number.
+  std::span<const std::string> items{};
 };
 
 // A line of the module and the offset of the instruction it runs.

@@ -1,0 +1,12 @@
+# The island map the M key opens (a dwe improvement): its title, where the player is, the places his map leads to,
+# the legend and the close key.
+title: "Ada haritası"
+here: "Bulunduğun yer:"
+exits: "Buradan gidebileceğin yerler"
+no_exits: "Buradan çıkış yok"
+legend_here: "Buradasın"
+legend_exit: "Buradan ulaşılabilir"
+legend_unknown: "Henüz ziyaret edilmedi"
+close: "Kapat"
+fighting: "savaşta"
+go_to: "Git: {name}"

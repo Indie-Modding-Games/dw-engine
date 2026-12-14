@@ -40,4 +40,11 @@ inline const dwe::screens::ScreenSetting* settingNamed(const dwe::screens::Scree
   return found == settings.end() ? nullptr : &*found;
 }
 
+// The value of the setting with this name, or null.
+inline const dwe::ui::UiValue* valueNamed(const dwe::screens::ScreenSettings& settings,
+                                          std::string_view name) {
+  const dwe::screens::ScreenSetting* setting = settingNamed(settings, name);
+  return setting == nullptr ? nullptr : &setting->value;
+}
+
 } // namespace screens_test

@@ -6,7 +6,8 @@
 -- .cell.<c>.<r>.grade and .state (closed, open, overlevel or empty), and two boxes of coloured
 -- runs, info (the cup's text) and talk (the question or the choice): .<box>.rows, .<box>.<r>.runs
 -- and .<box>.<r>.run.<k>.text/.color, with .talk_cursor the choice's row. Every button goes to the
--- game as tournament_schedule_action.
+-- game as tournament_schedule_action. When a pack adds cups, .pack_cups shows the next-tab key that
+-- opens their list (apps/docs/modding/collections.md#entering-a-cup).
 
 local Days = 5
 local Rows = 6
@@ -74,10 +75,16 @@ local function refresh(document)
   draw_grid(document)
   draw_box(document, "info")
   draw_box(document, "talk")
+  document:get("pack-cups"):set_class("hidden", ui.setting("tournament_schedule.pack_cups") ~= true)
 end
 
 function on_show(document)
+  document:get("pack-cups-key"):set_prompt("tab_next", true)
   refresh(document)
+end
+
+function on_device(document)
+  document:get("pack-cups-key"):set_prompt("tab_next", true)
 end
 
 function on_setting(document, name)

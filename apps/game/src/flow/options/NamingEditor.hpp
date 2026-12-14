@@ -36,7 +36,7 @@ public:
   void open(std::string_view name);
   void write(const std::string& letter);
   void deleteLast();
-  // OK: true once it took a name that is not empty.
+  // OK: true once it took a name that is not empty, or no name for a partner that may stay unnamed.
   bool accept();
   // tickNamingBox: the square (`extra`) clears the whole name.
   void clear();

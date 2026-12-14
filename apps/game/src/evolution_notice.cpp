@@ -42,6 +42,7 @@ EvolutionNotice::EvolutionNotice(ui::Ui& ui) : ui_(&ui) {
   ui_->setSetting(EvolutionNoticeCancelSetting, false);
   ui_->setSetting(EvolutionNoticeFillSetting, 0.0);
   ui_->setSetting(EvolutionNoticeLifeSetting, false);
+  ui_->setSetting(EvolutionNoticeStageSetting, 0.0);
   ui_->show(EvolutionNoticeDocument);
 }
 
@@ -49,7 +50,7 @@ EvolutionNotice::~EvolutionNotice() {
   ui_->hide(EvolutionNoticeDocument);
 }
 
-void EvolutionNotice::update(std::optional<float> cancelFill, bool life) {
+void EvolutionNotice::update(std::optional<float> cancelFill, bool life, std::int32_t stage) {
   const bool cancel = cancelFill.has_value();
   const float fill = cancel ? std::round(*cancelFill * FillSteps) / FillSteps : 0.0F;
   if (fill != fill_) {
@@ -63,6 +64,10 @@ void EvolutionNotice::update(std::optional<float> cancelFill, bool life) {
   if (life != life_) {
     life_ = life;
     ui_->setSetting(EvolutionNoticeLifeSetting, life);
+  }
+  if (stage != stage_) {
+    stage_ = stage;
+    ui_->setSetting(EvolutionNoticeStageSetting, static_cast<double>(stage));
   }
 }
 

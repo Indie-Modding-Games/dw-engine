@@ -554,7 +554,7 @@ Menus send commands with `ui.send(name, value)` and the app applies them. The fi
 | `ui_scale` | number (0.75–2) | `ui_scale` |
 | `vsync` | boolean | `vsync` |
 | `language` | language code (`en`, `es`) | `language` (and the UI puts all its texts back) |
-| `text_font` | `modern`, `original` | `text_font` (and the UI recomposes the documents with the font) |
+| `text_font` | `modern`, `original`, `classic` | `text_font` (and the UI recomposes the documents with the font) |
 | `ui_skin` | id of a skin (`modern`, ...) | `ui_skin` (and the UI changes the style of all documents on the spot) |
 | `sleep` | — | — (in game: the pause menu puts the partner to bed if it is sleepy; see [save-and-load.md](save-and-load.md#36-sleep)) |
 | `sleep_only`, `sleep_and_save` | — | `save.last_result` with `sleep_and_save` (the sleep menu: keep sleeping, or save to the game's slot first) |
@@ -618,6 +618,7 @@ Other settings are published by the game without a menu asking for them:
 |---|---|---|
 | `screen_fade` | number from 0 to 1 | How much the map-change fade removes from the screen, which the render subtracts from the scene under the UI; the HUD fades its panels with it |
 | `pause_menu.sleep_enabled` | boolean | Whether the partner can sleep now: the pause menu grays out "Sleep" if not |
+| `pause_menu.praise_enabled` | boolean | False for a care-free partner: the pause menu grays out "Praise" and "Scold" |
 | `save.last_result` | `saved`, `failed`, `not_saved` | How the last save the player requested in game ended |
 | `map_title_key` | text key | The key of the name of the map the map change leads to (`main.map_names.NNNN`) while the original shows it (frames 10 to 20 of the exit fade); empty the rest of the time or if the map has no name. The HUD puts its text in the player's language (`t()`) in the center, in front of the fade, and rewrites it when the language changes |
 
@@ -767,10 +768,18 @@ layout:                             # optional: layout options that scripts read
   | `pool` | `partner_menu` | `maximum` (without the option, the same), the HP and MP bar of the maximum against the cap, like the original; `current`, the bar of what is left against the maximum |
   | `tabs` | `pause_menu` | `all` (without the option, the same), the original's player tabs plus the town; `minimal`, only Player, Tree and Prosperity (the town), which Q and E (the gamepad's triggers) cycle through from anywhere on the page, with their keys at the sides and a "Back" tab |
   | `medals` | `pause_menu` | `page` (without the option, the same), the medals on their page; `profile`, in a profile box, without their tab |
-  | `picture` | `main_menu`, `save_slots`, `new_game_rules` | `modern`; `original`, with "widescreen images" the boxes and the logo go to their places from the original over the widened image (`common/title_picture.lua`) |
+  | `picture` | `main_menu`, `save_slots`, `new_game_rules`, `new_game_mode`, `new_game_randomizer` | `modern`; `original`, with "widescreen images" the boxes and the logo go to their places from the original over the widened image (`common/title_picture.lua`) |
   | `bars` | `hud` | `continuous` (by default); `pips`, the field status bars fill in the original's 25 squares |
   | `heading` | `save_machine` | `original` (or unset), the machine's title only over the record and the slots, like the original; `always`, also over the save question |
   | `strip` | `battle` | `text`, named buttons, which a Folder battle groups into techniques, stances and actions; `cards`, the Folder mode's action bar: the stances in a cluster, the techniques as numbered slots, the bag and the flee apart (all four shipped skins); `icons`, the original's icon strip |
+  | `vitals` | `pause_menu` | `bars`, the partner's HP and MP over the menu's top right in the battle's frames; `box`, in a window under the menu |
+  | `font` | `pause_menu` | `original`, the options offer the original skin's choice of bitmap font; `own` (or unset), they do not |
+  | `values` | `partner_menu` | `boxes`, the care numbers bare in boxes right of their bars; `plain`, with their percent signs |
+  | `hp_bar` | `battle` | `short`, the enemies' bars in the original's 50-pixel outline; `long`, a 55-pixel one |
+  | `end_skip` | `battle` | `row`, the fast tallies' skip prompt as the bits box's last row; `corner`, over its corner |
+  | `list` | `save_slots` | `boxes`, a box per slot under a heading, five at a time; `rows`, a row per slot |
+  | `bubbles` | `hud` | `rings`, several needs at once each in a round balloon; `capsule`, together in one pill |
+  | `choice_bar` | `story_textbox` | `wide`, in a box that gives it no width the choice's bar spans the widest option; `text`, an outline round the words |
 
   The modern skin declares its own, and the original (and the pixel one, which extends it) those of the original. `pages: compact`, `pool`,
   `tabs` and `medals` are only set by the DevVago skin; without them each screen does what it always did (`tabs`, `medals` and
@@ -1007,6 +1016,8 @@ art" — today `pixel` — (#310), his design stayed as a skin of its own with h
 Text that imitates the original (for now, the map name on a map change) uses the `.original-look` class of
 `ui/common/base.rcss`, which sets the `original-look` family and the ink color of the original's font (`#d6d6d6`,
 color 1 of its CLUT, `0x6B5A`). Any document can use it for other text with that look.
+Only the original skin draws it with that family: the modern skin (and devvago and pixel, with their pixel fonts)
+gives the class its own font in its `theme.rcss`, so a screen never mixes the bitmap font with the skin's own.
 
 - **The family** is described by the `game` pack's `ui/fonts/original_look.yaml` (schema `ui_text_font`): its name, the
   modern font (`Noto Sans`), the default choice and the bitmap font (`font/main.png` and
@@ -1033,7 +1044,11 @@ color 1 of its CLUT, `0x6B5A`). Any document can use it for other text with that
   in between (the i loses its dot); a capital letter, which reaches the top of the cell, is squeezed by merging the
   neighboring rows that change least (the long strokes first) so that the mark fits in the line; `¡` and `¿` are `!` and `?`
   turned upside down; `«` `»` `º` `ª` `…` `·` are small engine drawings; `“ ‘ − – —` use `” ’ -`. It covers the vowels
-  with accents, `ñ`, `ç` and `ý ÿ` in lowercase and uppercase, so a word like "ánimo" does not mix two fonts.
+  with accents, `ñ`, `ç` and `ý ÿ` in lowercase and uppercase, so a word like "ánimo" does not mix two fonts. The
+  other Latin languages add marks in other places (`ExtraGlyphTables.hpp`): the ogonek at the letter's bottom right
+  (`ą ę`), the cedilla under `ş`, the dot over `ż İ` and none on `ı`, the stroke through `ł đ` and the slash through
+  `ø`, the ring over `å`, the breve over `ğ`, the horn of `ơ ư`, the dot below and two marks stacked for Vietnamese
+  (`ạ ắ ế ộ`).
   None of that comes from the game's data: the marks and drawings are in the code, and the bases are read from the player's
   atlas. A letter the font already has is left as it is, and without the base letter nothing is composed. What is still
   missing (parentheses, other alphabets...) is drawn on the same baseline by `fallback_family` (`Pixel Small`) with
@@ -1051,7 +1066,22 @@ color 1 of its CLUT, `0x6B5A`). Any document can use it for other text with that
   menus of the script (`trade_menu`, `bird_transport`, `item_keeper`, `merit_shop`, `jukebox`, `card_shop`,
   `discard_menu`). The layout measures each word with the previous character, so line wrapping counts
   those widths.
-- **The `text_font` setting** (`modern` or `original`) belongs to the player: `Ui::setTextFont` changes it and recomposes and
+- **The proportional font** (`proportional` in `original_look.yaml`: `font/proportional.png` and
+  `font/proportional_meta.yaml` of the `game` pack) is what the `original` choice draws with since 2026-12-13 (user
+  request): drawn in the game's style with one baseline for capitals and lowercase (under row 8 of the 11-row cell),
+  1-pixel stems, one blank column after each glyph, a 4-pixel space and digits that share one advance. Each glyph is placed
+  to the pixel, and the kerning pairs of its meta (`T F V Y P W` before lowercase and the comma and period, `r f` before
+  those two) move the next glyph one pixel closer; a space or a fallback run breaks a pair. A space keeps its own advance
+  in the dialogue family too (`fixed_space`). A character it lacks takes the original font's glyph (copied into its atlas
+  when it loads), one neither has takes the look's fallback family, and without the original font the proportional one
+  is not used either. Besides the Latin accents it draws `œ Œ „ ° º → ← | < >`, which the French, German and Spanish
+  texts write and the original font lacks. `packages/tooling/art/
+  make_proportional_font.py` writes both files from `packages/tooling/art/proportional_font/glyphs.txt` and
+  `condensed.txt` (MIT, notice in `ui/fonts/proportional_license.txt` and the packages' third-party notices);
+  `--check` fails when they are stale. **Condensed names**: the meta's `condensed` glyphs are 5-column lowercase, drawn by the
+  `original-look-condensed` family (`condensed_family`, the `.original-condensed` class of the original skin's theme).
+  `common/fit_text.lua` gives that class to a text too wide for its room, in the original skin only, before it squeezes it.
+- **The `text_font` setting** (`modern`, `original` or `classic`) belongs to the player: `Ui::setTextFont` changes it and recomposes and
   redraws all open documents on the spot (`Rml::ReleaseFontResources`). The default value is data
   (`default` in `original_look.yaml`). The player chooses it in the main menu: the "Original-look text"
   entry, with the values "Yes" and "No", next to the language (it was called "Text font" until the original-look skin
@@ -1059,7 +1089,10 @@ color 1 of its CLUT, `0x6B5A`). Any document can use it for other text with that
   `main_menu.text_font.original` of `localization/<language>/main_menu.yaml`. The entry sends the `text_font` command;
   the app stores it next to the language in the user data's `settings.yaml` and publishes it as the `text_font` setting.
   It is also set by `--text-font` (autotests, which neither read nor write the player's settings) and
-  `text_font("original")` in the debug console.
+  `text_font("original")` in the debug console. In the original skin the options also show "Font" ("New" / "Classic",
+  `main_menu.original_font*`): it switches `text_font` between `original` (the proportional font) and `classic` (the
+  original game's), the same setting, so it is saved with the others; an `original` saved before 2026-12-13 now draws
+  with the proportional font.
 
 Design lead's decisions about the map name (see the [field sheet](../reference/field.md)):
 
@@ -1142,6 +1175,26 @@ positions inside an element go in %.
 | The happiness face's blink starts when the partner enters a zone it likes or dislikes (or when the face changes), not on the beat of the original's game time counter (`PLAYTIME_FRAMES % 10`): the rhythm is the same, 5 frames and 5 frames, but the phase may be shifted up to 0.25 s | The skin's animation (RCSS) starts when the class is set; the contract does not publish the frame counter, and publishing it every frame would force redrawing the field status 20 times per second |
 | The bubble does not do its 12-unit up-and-down sway | The contract publishes where the bubble sits and its frame, not the sway |
 
+#### The classic look
+
+The original skin also takes several improvements in the look of the original's own sprites (the field bar, the
+battle's frames and digits, the need balloon), so the screens read better without leaving the disc's style. The
+shared documents keep their elements; each change is a `layout` option of the original skin (`skin.yaml`), whose
+`layout-<option>-<value>` class scopes its rules, so the pixel skin, which extends this one, keeps its own layout by
+setting another value.
+
+| Screen and option | What it draws |
+|---|---|
+| HUD clock | The time under the dial in the battle's outlined damage digits, two dots for the colon, no box (`#field-time-digits`, one `.time-digit` with the class `d-<figure>` per figure, from `hud/clock.lua`) |
+| HUD care bars | Five short copies of the field bar in one column at the bottom right (happiness, discipline, hunger, the toilet, tiredness), one blue fill each; the need meters come with `need_meters` (`#field-status.need-meters`), their bar the comfort left |
+| `hud: {bubbles: rings}` | Several needs at once each in a round balloon of its own at 0.8 of the original's, two rows from three on (`#field-partner-bubble-ring-<i>` before each icon); low HP, low MP and a scold that counts show the battle's heart and MP orb and the menu's Scold icon |
+| `pause_menu: {vitals: bars}` | The partner's HP and MP over the menu's top right in the battle's frames, the current value in its digits (`#menu-vital-<i>-d-<place>`, `common/hud_digits.lua`) |
+| `partner_menu: {values: boxes}` | The care numbers bare in boxes right of their bars, happiness on 0 to 100; with the tiredness bar the rows go happiness, discipline, tiredness, virus; HP and MP without the slash |
+| `battle: {hp_bar: short}` | The enemies' bars with a 50-pixel outline, a fill of 45 at most (1 while the enemy lives) and the HP centred over it |
+| `battle: {end_skip: row}` | The fast tallies' skip prompt as the bits box's last row under a grey line; the raises in cyan |
+| `story_textbox: {choice_bar: wide}` | In a box that gives the bar no width (the opening's questions) the choice's grey bar spans the widest option and 8 pixels more, at least 84 (`.row.wide-bar`, measured by `story_textbox/logic.lua`) |
+| `save_slots: {list: boxes}` | The slot list as a heading with the focused row's name and a box per slot, five at a time, with the slot's number and its save's partner, mode, place, play time and date inside (`#slot-info-<n>`); the cursor is a frame inside the box and the summary box below is left out. The pixel skin keeps a row per slot (`list: rows`) |
+
 #### The original skin's title screen
 
 The same `main_menu` document serves both skins: the original declares `layout: main_menu: {menu: original}` and
@@ -1169,7 +1222,9 @@ The game publishes `title.boot` (the title screen starts at "Press Start": at st
 game) and `title.language_first` (the language box goes first, until a language is chosen; an autotest only sees it if its
 route says `language_first: true`). At startup the game also publishes `title.skin_first` (after the language box the menu
 asks for the skin box with `title_skin_picker`; only the first time in each run) and, when returning from it, `title.after_skin_picker` (straight to "Press
-Start", without asking the language again). The title screen's questions
+Start", without asking the language again). With a save written after the ending it publishes `save.cleared` (the
+New Game+ entry shows and sends `new_game_plus`), and `title.after_ending` right after the ending (the menu starts on
+that entry). The title screen's questions
 carry `dialog.at_title`, and the original-look skin draws them with its box over the list.
 
 **Documented improvements** (optional, on purpose): with saved games the cursor starts on CONTINUE GAME
@@ -1194,19 +1249,21 @@ scoped to `#box:not(.skin-original)` so the skins that extend it keep their own 
 
 ## Fonts
 
-Every skin draws the nine languages (en, es, pt, fr, de, ru, zh, ko, ja). The families the documents name
-(`Noto Sans`, `Pixel Body`, `Pixel Small`, `original-look`) cover Latin with its accents, Greek and Cyrillic
-themselves; Chinese, Japanese and Korean come from **fallback chains**.
+The game ships twenty-seven languages (en, es, pt, fr, de, ru, zh, zh_hant, ko, ja, it, ca, id, pl, nl, tr, uk, vi, ms, fil, pt_pt, sv, da, nb, fi, el, sr), and every skin draws them, Latin,
+Greek, Cyrillic, CJK, Thai and Arabic scripts among them. The families the documents name (`Noto Sans`, `Pixel Body`,
+`Pixel Small`, `original-look`) cover Latin with its accents, Greek and Cyrillic themselves; Chinese, Japanese and
+Korean come from **fallback chains**.
 
 - **The chains** are data: the `game` pack's `ui/fonts/fallbacks.yaml` (schema `ui_font_fallbacks`) gives each family
   the faces that draw what it lacks, in order, each with an optional `language` and `scale`. `FontEngine` builds one
   chained face per family and size: it splits each text into runs, each run drawn by the first face that has its
   characters (spaces stay in the run they are in), and measures, draws and gives the line metrics of the family's own
   face, so a line keeps its height whatever it holds. The faces with a `language` go first for that language within
-  their group (a group ends where a language comes again): Japanese draws its Han characters with the Japanese face, Chinese with the Simplified Chinese one and
-  Korean with the Korean one. The UI sets the language on the chains and on every document (`lang` attribute) when
+  their group (a group ends where a language comes again): Japanese draws its Han characters with the Japanese face, Chinese with the Simplified Chinese one,
+  Traditional Chinese (`zh_hant`) with the Traditional one and Korean with the Korean one. Traditional Chinese has no
+  pixel cut yet, so its smooth face sits among the pixel ones and its texts draw in one face. The UI sets the language on the chains and on every document (`lang` attribute) when
   the player changes it.
-- **The faces**, under `ui/fonts/cjk/`: `noto_sans_cjk_{sc,jp,kr}.otf` (Noto Sans CJK) for `Noto Sans`, and
+- **The faces**, under `ui/fonts/cjk/`: `noto_sans_cjk_{sc,tc,jp,kr}.otf` (Noto Sans CJK) for `Noto Sans`, and
   `pixel_cjk_{sc,jp,kr}.otf` (Fusion Pixel 12px, built on Ark Pixel) for the pixel families, at 0.8 of `Pixel Body`
   and 0.923 of `Pixel Small` so their 12-pixel em sits on those families' grids; after them the smooth faces and
   `Noto Sans` catch anything else. The original look's bitmap font falls back to `Pixel Small` (see
@@ -1221,6 +1278,15 @@ themselves; Chinese, Japanese and Korean come from **fallback chains**.
   font and drawn apart from the others in all four (the faces of the modern, pixel, devvago and original looks, the
   last through its `Pixel Small` fallback), and in the pixel faces that no two letters differ by a single pixel, that
   «м» has no «н» bar and that «И и Й й» climb from stem to stem. All are under the SIL Open Font Licence; `cjk/cjk_fonts_license.txt` and `pixel_fonts_license.txt` name the sources and versions.
+- **Vietnamese, Thai and Arabic.** `pixel_body.ttf` and `pixel_small.ttf` also carry Vietnamese, Thai and Arabic
+  from misc-fixed: `Pixel Body` from 9x15B; `Pixel Small` its Thai from 7x13B, its Vietnamese from 7x13 made bold by
+  `make_fonts.py` (each body from 7x13B or doubled inwards, each mark doubled where it stays apart) and its Arabic
+  from 9x15B, a pixel taller than its line. The Arabic includes the presentation forms that HarfBuzz shapes with when
+  a face has no GSUB. Combining marks have no advance; in Thai and Vietnamese their ink sits over the letter before
+  them. `noto_sans_thai_{regular,bold}.ttf` and `noto_sans_arabic_{regular,bold}.ttf` (Noto Sans Thai and Noto Sans
+  Arabic, about 300 KB of subsets that keep GSUB, GPOS and GDEF) close the `Noto Sans` chain and are the pixel
+  chains' last resort; `noto_sans_license.txt` holds their licence. `make_fonts.py check --packs <folder>` also reads
+  the texts of other checkouts.
 - **Size.** The faces are subsets, not the full fonts: the GB 2312 set for Chinese, JIS X 0208 for Japanese, the
   2,350 syllables of KS X 1001 for Korean, their punctuation and full-width forms, plus every character the repo's
   texts use. About 5.4 MB in all (the full fonts are about 60 MB). They load with the UI like the other fonts; a
@@ -1231,11 +1297,29 @@ themselves; Chinese, Japanese and Korean come from **fallback chains**.
 - **Line breaking.** RmlUi breaks lines only at spaces; our port (`vendors/vcpkg-ports/rmlui`, a patch over 6.3) also
   breaks between Chinese and Japanese characters, keeping the closing punctuation (`。` `、` `」` small kana, `ー`)
   off the start of a line and the opening ones (`「` `（`) off its end (kinsoku). Korean keeps breaking at spaces,
-  as it is written with them. The same patch makes `text-transform: uppercase` and `lowercase` know the accented
-  Latin, Greek and Cyrillic letters; Lua has `ui.upper` and `ui.lower` for the same.
+  as it is written with them. Thai, written without spaces, breaks after the zero-width spaces (U+200B) its texts
+  carry between words, which draw nothing. The same patch makes `text-transform: uppercase` and `lowercase` know the
+  accented Latin, Vietnamese, Greek and Cyrillic letters in the element's `lang`: Turkish (and Azerbaijani) `i`
+  becomes `İ` and `ı` `I`, and Greek capitals drop their accents (`Ώρα` to `ΩΡΑ`). Lua has `ui.upper` and `ui.lower`
+  for the same, with an optional language (the player's by default): the language box writes each name in its own.
+- **Shaping and direction.** A second patch (`harfbuzz-shaping.patch`) shapes the runs that need it with HarfBuzz in
+  RmlUi's FreeType engine: Thai and Vietnamese combining marks, Arabic letters joined in their initial, medial and
+  final forms (from the face's GSUB, or the presentation forms with none, as the pixel faces have) and any
+  right-to-left run. Latin, Greek, Cyrillic and CJK text keeps the plain per-character path. Before that,
+  `FontEngine` splits each line with Unicode's bidirectional algorithm (SheenBidi, `src/fonts/BidiRuns.cpp`) into
+  visual runs: in Arabic, numbers, Latin names and tags stay left-to-right runs inside the line. The chains and the
+  original look's bitmap faces draw a right-to-left run's pieces from the right. A document in a right-to-left
+  language gets `dir="rtl"` with its `lang`, and a third patch (`rtl-text-align.patch`) makes `text-align: left`
+  and `right` trade places there and lays out the boxes of each line from the right (an icon before its label ends up
+  to its right), so every skin's rows start at the right without a rule of their own. What is placed by margins or
+  must read left to right whatever the language (the curling scores, the pause date's digits) sets
+  `-rmlui-direction: ltr`; in a right-to-left language the pause date flows inline (`date-units`), label then number.
 - **Longer texts.** German, Russian and French run longer than English; the boxes that hold a label grow with it,
-  and the language box switches to compact rows past six languages. Fixed-height rows take the family's own line
-  height, so a CJK line is as tall as a Latin one.
+  and the language box switches to compact rows past six languages, denser ones past nine and two columns, read
+  across, past eleven; past twenty-two it shows them in pages of twenty-two, `< 1/2 >` above START (the arrows move
+  through all of them as a grid and turn the page when they leave it, left and right across the edge columns too; the
+  pointer turns it with `<` and `>`, `main_menu/language.lua`). Fixed-height
+  rows take the family's own line height, so a CJK line is as tall as a Latin one.
 
 ## Scripts
 

@@ -26,6 +26,7 @@ bool runScriptIf(const StepContext& context);
 bool runExpectSetting(const StepContext& context);
 bool runExpectRange(const StepContext& context);
 bool runRemember(const StepContext& context);
+bool runShow(const StepContext& context);
 bool runExpectChange(const StepContext& context);
 bool runTextFit(const StepContext& context);
 bool runClear(const StepContext& context);

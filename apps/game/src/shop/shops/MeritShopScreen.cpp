@@ -3,7 +3,9 @@
 #include <CoreLog.hpp>
 #include <ScreenSettings.hpp>
 
+#include <algorithm>
 #include <cstddef>
+#include <cstdint>
 #include <optional>
 
 #include "MeritShopPresenter.hpp"
@@ -20,6 +22,18 @@ constexpr std::int32_t ShowCard = 0;
 constexpr std::int32_t UsePoints = 1;
 // showMapheadSelection(2 or 3, 0xfd, 2, ...): yes and cancel.
 constexpr std::int32_t Yes = 0;
+// The bulk trades option: the most items one trade takes, a bag stack's most.
+constexpr std::int32_t MostItemsAtOnce = 99;
+
+// Makes up to `count` trades, stopping at the first that fails; true when one was made.
+template <typename Trade>
+bool tradeTimes(std::int32_t count, const Trade& trade) {
+  std::int32_t made = 0;
+  while (made < count && trade()) {
+    ++made;
+  }
+  return made > 0;
+}
 
 } // namespace
 
@@ -46,6 +60,10 @@ void MeritShopScreen::open(const StoryShopKeeper& keeper) {
 void MeritShopScreen::press(const input::InputState& input) {
   if (visit_.phase != Phase::Closed) {
     visit_.jumpHeld = input.isDown("walk");
+  }
+  if ((visit_.phase == Phase::CardAmount || visit_.phase == Phase::ItemAmount) &&
+      input.wasPressed("extra")) {
+    visit_.amount.act("extra");
   }
 }
 
@@ -76,6 +94,34 @@ void MeritShopScreen::act(std::string_view action) {
   case Phase::ItemList:
     actInList(action);
     return;
+  case Phase::CardAmount:
+  case Phase::ItemAmount:
+    actInAmount(action);
+    return;
+  }
+}
+
+void MeritShopScreen::askAmount(std::int32_t most, Phase amount, Phase next) {
+  visit_.count = 1;
+  if (bulk_ && most > 1) {
+    visit_.amount.reset(most);
+    visit_.phase = amount;
+    return;
+  }
+  visit_.phase = next;
+}
+
+void MeritShopScreen::actInAmount(std::string_view action) {
+  const bool cards = visit_.phase == Phase::CardAmount;
+  if (action == "cancel") {
+    visit_.card.reset();
+    visit_.item.reset();
+    visit_.phase = cards ? Phase::CardList : Phase::ItemList;
+  } else if (action == "confirm") {
+    visit_.count = visit_.amount.value;
+    visit_.phase = cards ? Phase::CardWorth : Phase::ItemChoice;
+  } else {
+    visit_.amount.act(action);
   }
 }
 
@@ -111,13 +157,15 @@ void MeritShopScreen::answer(std::int32_t picked) {
   case Phase::CardChoice:
     // State 8 on yes: the card goes for its worth; state 9 on cancel. Both close the list and go
     // back to the three choices.
-    if (picked == Yes && visit_.card && desc_.shop->exchange().giveCard(*visit_.card)) {
+    if (picked == Yes && visit_.card &&
+        tradeTimes(visit_.count, [&] { return desc_.shop->exchange().giveCard(*visit_.card); })) {
       desc_.shop->talk().playTradeSound(visit_.mapId);
     }
     break;
   case Phase::ItemChoice:
     // State 0xc on yes: the item for its price; state 0xd on cancel.
-    if (picked == Yes && visit_.item && desc_.shop->exchange().takeItem(*visit_.item)) {
+    if (picked == Yes && visit_.item &&
+        tradeTimes(visit_.count, [&] { return desc_.shop->exchange().takeItem(*visit_.item); })) {
       desc_.shop->talk().playTradeSound(visit_.mapId);
     }
     break;
@@ -162,7 +210,7 @@ void MeritShopScreen::pickCard() {
   }
   visit_.card = rows[at]->card;
   visit_.worth = *worth;
-  visit_.phase = Phase::CardWorth;
+  askAmount(rows[at]->copies, Phase::CardAmount, Phase::CardWorth);
 }
 
 void MeritShopScreen::pickItem() {
@@ -175,7 +223,10 @@ void MeritShopScreen::pickItem() {
   }
   visit_.item = offers[at].item;
   visit_.choice = Yes;
-  visit_.phase = Phase::ItemChoice;
+  const std::int32_t price = offers[at].price;
+  askAmount(std::min(price > 0 ? desc_.shop->exchange().merit() / price : MostItemsAtOnce,
+                     MostItemsAtOnce),
+            Phase::ItemAmount, Phase::ItemChoice);
 }
 
 void MeritShopScreen::close() {

@@ -85,6 +85,36 @@ function partner_extras.draw_favorite_food(document)
     :set_text(food ~= "" and t(food) or t("partner_menu.favorite_food.none"))
 end
 
+local weather_kinds = {
+  "clear",
+  "cloudy",
+  "light_rain",
+  "heavy_rain",
+  "light_snow",
+  "heavy_snow",
+  "fog",
+  "storm",
+  "wind",
+}
+
+local function draw_weather_like(document, id, kind)
+  local icon = document:get(id)
+  for _, each in ipairs(weather_kinds) do
+    icon:set_class(each, each == kind)
+  end
+  document:get(id .. "-name"):set_text(kind ~= "" and t("weather.kind." .. kind) or "")
+end
+
+-- The weather the partner likes and the one it dislikes (the weather_effects option, an engine
+-- improvement on by default): an icon each with a rising or falling mark; hidden with the option
+-- off or for a species that likes none.
+function partner_extras.draw_favorite_weather(document)
+  local likes = setting("partner.weather.likes", "")
+  document:get("status-weather"):set_class("hidden", likes == "")
+  draw_weather_like(document, "status-weather-likes", likes)
+  draw_weather_like(document, "status-weather-dislikes", setting("partner.weather.dislikes", ""))
+end
+
 -- The carer's level and bar under the panel while the status shows (the poop cleanup, carer
 -- namespace), with the key that opens the achievements; hidden while the cleanup is off.
 function partner_extras.draw_carer(document)

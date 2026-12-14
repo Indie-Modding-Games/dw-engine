@@ -138,6 +138,8 @@ inline assets::PackManifest toolPackManifest() {
           .priority = 0,
           .name = assets::LocalizedText::of(std::string{ToolPackName}),
           .description = {},
+          .credits = {},
+          .license = {},
           .dependencies = {{.id = std::string{BasePackId}, .minVersion = BasePackVersion}},
           .schemas = {},
           .api = {}};

@@ -7,7 +7,7 @@ body #bits-box {
 	border: 3dp transparent;
 	background-color: transparent;
 	decorator: image(nb-brk-tl scale-none left top) border-box, image(nb-brk-br scale-none right bottom) border-box,
-		ninepatch(nb-half-outer, nb-half-inner, 1) border-box;
+		ninepatch(nb-box-outer, nb-box-inner, 1) border-box;
 	font-family: "Pixel Body";
 	font-size: 30dp;
 	line-height: 39dp;
@@ -36,7 +36,7 @@ body #description {
 	top: 180dp;
 	padding: 9dp 21dp 7dp 41dp;
 	decorator: image(nb-brk-tl scale-none left top) border-box, image(nb-brk-br scale-none right bottom) border-box,
-		ninepatch(nb-half-outer, nb-half-inner, 1) border-box;
+		ninepatch(nb-box-outer, nb-box-inner, 1) border-box;
 }
 
 #line {
@@ -162,7 +162,7 @@ body #description {
 	padding: 0 21dp;
 	border: 3dp transparent;
 	decorator: image(nb-brk-tl scale-none left top) border-box, image(nb-brk-br scale-none right bottom) border-box,
-		ninepatch(nb-half-outer, nb-half-inner, 1) border-box;
+		ninepatch(nb-box-outer, nb-box-inner, 1) border-box;
 	line-height: 60dp;
 	white-space: nowrap;
 	color: #f2f0e1;
@@ -280,3 +280,7 @@ body #description {
 #panel.phase-amount #line {
 	display: none;
 }
+
+/* The question and the description box keep the pixel look's own placement, not the original look's. */
+#line { margin-bottom: 0; border-bottom-width: 0; }
+body #description { top: 588dp; }

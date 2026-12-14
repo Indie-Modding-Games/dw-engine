@@ -15,6 +15,9 @@ dwe_add_module(session
         src/CalendarAdapter.cpp
         src/CityAdapter.cpp
         src/MedalsAdapter.cpp
+        src/MedalAwardFacts.cpp
+        src/TableMedals.cpp
+        src/CollectionRecord.cpp
         src/EvolutionActions.cpp
         src/EvolutionAdapter.cpp
         src/EvolutionCatalog.cpp
@@ -27,6 +30,10 @@ dwe_add_module(session
         src/FieldItemPlacement.cpp
         src/FieldItemsRules.cpp
         src/RareItems.cpp
+        src/EarnedEvolutions.cpp
+        src/DailyPickups.cpp
+        src/NewGamePlus.cpp
+        src/PartnerRewind.cpp
         src/FishingAdapter.cpp
         src/FishingTackle.cpp
         src/GameHooks.cpp
@@ -58,6 +65,7 @@ dwe_add_module(session
         src/SessionAutosave.cpp
         src/SessionCare.cpp
         src/SessionField.cpp
+        src/SessionPerks.cpp
         src/SessionGuestClock.cpp
         src/SessionHostClock.cpp
         src/SessionParts.cpp
@@ -79,13 +87,19 @@ dwe_add_module(session
         src/SessionMapHeadLines.cpp
         src/MapVisits.cpp
         src/WeatherSeed.cpp
+        src/WorldWeather.cpp
+        src/WeatherCare.cpp
+        src/WeatherFishing.cpp
+        src/WeatherCrops.cpp
         src/PartnerMoves.cpp
         src/PartnerView.cpp
         src/SessionSaveSections.cpp
         src/SessionRules.cpp
         src/SessionYamlFields.cpp
         src/MusicPlayer.cpp
+        src/NewGameInterview.cpp
         src/SessionMusic.cpp
+        src/SessionPackRecord.cpp
         src/SessionSound.cpp
         src/SoundEffects.cpp
         src/SpeciesSoundBanks.cpp
@@ -103,6 +117,7 @@ dwe_add_module(session
         src/MeritShop.cpp
         src/ModScripts.cpp
         src/ShopCounter.cpp
+        src/ShopStall.cpp
         src/SessionSlotNames.cpp
         src/StoryAdapter.cpp
         src/StoryAdapterPorts.cpp
@@ -116,6 +131,7 @@ dwe_add_module(session
         src/StorySectionRules.cpp
         src/SessionStoryLua.cpp
         src/StoryModules.cpp
+        src/StoryAddedMaps.cpp
         src/StoryPatches.cpp
         src/SessionStoryDialogue.cpp
         src/story_lua_flow.cpp
@@ -126,12 +142,18 @@ dwe_add_module(session
         src/story_motion_lua.cpp
         src/StoryGameOrders.cpp
         src/StoryLock.cpp
+        src/StoryItem.cpp
         src/story_orders_bag.cpp
         src/story_orders_cards.cpp
         src/story_orders_date.cpp
         src/story_orders_field_items.cpp
         src/story_orders_map.cpp
         src/story_orders_partner.cpp
+        src/StoryServiceOrders.cpp
+        src/StoryPackOrders.cpp
+        src/StoryPackState.cpp
+        src/StoryReservations.cpp
+        src/ResidentChallenges.cpp
         src/SessionStoryProps.cpp
         src/story_scene_api.cpp
         src/StoryScenes.cpp
@@ -178,7 +200,7 @@ dwe_add_module(session
         src/story_routines/routine_trade_shop.cpp
         src/story_routines/routine_variable_at_start.cpp
         src/story_routines/screen_routines.cpp
-    DEPS core assets audio scene ruleset field partner save evolution inventory battle story gym script fishing tournament curling shop_job carer weather modes randomizer versus net species
+    DEPS core assets audio scene ruleset field partner save evolution inventory battle story gym script fishing tournament curling shop_job carer weather modes randomizer versus net species collections
     # The story tests check the API against the Lua emitter and run its listings' reference.
     TEST_LIBS dwe::formats ${LUA_LIBRARIES})
 

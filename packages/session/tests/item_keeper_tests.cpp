@@ -14,6 +14,7 @@
 #include <utility>
 #include <vector>
 
+#include "StoryItemRig.hpp"
 #include "adapter_fixture.hpp"
 #include "packages/game/inventory/tests/fixture.hpp"
 
@@ -21,17 +22,19 @@ namespace items = dwe::game::inventory::testing;
 using dwe::game::evolution::testing::TableFixture;
 using dwe::session::GameSession;
 using dwe::session::InventoryAdapter;
-using dwe::session::InventoryAdapterDesc;
 using dwe::session::ItemKeeper;
 using dwe::session::ItemKeeperDesc;
 using dwe::session::KeeperAmount;
 using dwe::session::KeeperRow;
 using dwe::session::KeeperSide;
-using dwe::session::SessionSystem;
 using dwe::session::testing::errorOf;
 using dwe::session::testing::evolutionAdapter;
+using dwe::session::testing::fixtureInventory;
 using dwe::session::testing::newGameWith;
+using dwe::session::testing::systemsOf;
 using dwe::session::testing::TestPacks;
+using dwe::session::testing::story_item_rig::ItemStory;
+using dwe::session::testing::story_item_rig::storyWithItems;
 
 namespace {
 
@@ -82,22 +85,46 @@ struct Keeping {
 std::unique_ptr<GameSession> sessionWithKeeper(const TestPacks& packs, Keeping& keeping) {
   const TableFixture forms;
   auto evolution = evolutionAdapter(packs, forms);
-  auto inventory =
-      std::make_unique<InventoryAdapter>(InventoryAdapterDesc{.files = &packs.files(),
-                                                              .items = items::fixtureItems(),
-                                                              .effects = items::fixtureEffects(),
-                                                              .evolution = evolution.get()});
+  auto inventory = fixtureInventory(packs, evolution.get());
   auto keeper = std::make_unique<ItemKeeper>(
       ItemKeeperDesc{.files = &packs.files(), .inventory = inventory.get()});
   keeping = {.inventory = inventory.get(), .keeper = keeper.get()};
-  std::vector<std::unique_ptr<SessionSystem>> systems;
-  systems.push_back(std::move(evolution));
-  systems.push_back(std::move(inventory));
-  systems.push_back(std::move(keeper));
-  return newGameWith(packs, std::move(systems));
+  return newGameWith(packs,
+                     systemsOf(std::move(evolution), std::move(inventory), std::move(keeper)));
+}
+
+struct KeeperStory {
+  ItemStory rig;
+  Keeping keeping;
+};
+
+// The bag and the keeper with the story's orders, which see the keeper when `attached`.
+KeeperStory storyWithKeeper(const TestPacks& packs, bool attached) {
+  ItemStory rig = storyWithItems(packs, items::fixtureItems(), attached);
+  const Keeping keeping{.inventory = rig.inventory, .keeper = rig.keeper};
+  return {.rig = std::move(rig), .keeping = keeping};
 }
 
 } // namespace
+
+TEST_CASE("story.items_with_keeper adds what the item keeper holds to the bag's count") {
+  const TestPacks packs;
+  const KeeperStory game = storyWithKeeper(packs, true);
+  game.keeping.bag().add(items::handleOf(items::Steak), 2);
+  game.keeping.leave(items::Steak, 3);
+  REQUIRE(game.keeping.kept(items::Steak) == 3);
+  game.rig.run("assert(story.items(39) == 2)\n"
+               "assert(story.items_with_keeper(39) == 5)\n"
+               "assert(story.items_with_keeper(0) == 0)");
+}
+
+TEST_CASE("without an item keeper, story.items_with_keeper is the bag's count") {
+  const TestPacks packs;
+  const KeeperStory game = storyWithKeeper(packs, false);
+  game.keeping.bag().add(items::handleOf(items::Steak), 2);
+  game.keeping.leave(items::Steak, 1);
+  game.rig.run("assert(story.items_with_keeper(39) == 2)");
+}
 
 TEST_CASE("the item keeper reads the original ruleset: 99 of an item, moves of ten, MAPHEAD 1237") {
   const TestPacks packs;

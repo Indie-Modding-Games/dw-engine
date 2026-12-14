@@ -33,3 +33,7 @@ body .note.order {
 body .label { color: #8edcff; }
 body .value, body .note { color: #d5eaf7; }
 body .gain, body .note.order { color: #ffe64a; }
+
+/* The box is opaque, and the bar sits under the figures instead of across their base. */
+body #box #panel { background-color: #0b1c2df5; }
+body .bar { top: 33dp; }

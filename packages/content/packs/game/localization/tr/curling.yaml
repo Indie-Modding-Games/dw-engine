@@ -1,0 +1,20 @@
+# The stones game (kar.c): the play or rules question (KAR_tickYesNoPrompt).
+prompt.play: "Oyunu Başlat"
+prompt.rules: "Oyunu Açıkla"
+# The start sign (KAR_renderReadyPrompt), for the looks that write it instead of its picture.
+ready: "HADİ OYNAYALIM!"
+# The recruit bar (the option shop_job_bar): the scores ({player} the player's, {opponent} the opponent's, {name} its
+# name), the throws left, how the match stands ({gap} points behind) and the perfect score while it can be reached.
+recruit.score: "Sen {player} - {opponent} {name}"
+recruit.throws: "Kalan atış {player} / {opponent}"
+recruit.ahead: "Öndesin: {name} şehre katılır"
+recruit.behind: "{gap} puan gerideysin"
+recruit.level: "Seviye"
+recruit.perfect: "Kusursuz skor: madalya"
+cup.match: "Maç {match}/{matches}"
+cup.you: "Sen"
+cup.team: "Takım {team}"
+cup.record: "{won} galibiyet · {points} puan"
+cup.next: "Sıradaki: takım {team}"
+cup.champion: "Kupayı kazandın!"
+cup.out: "Kupa senin için bitti."

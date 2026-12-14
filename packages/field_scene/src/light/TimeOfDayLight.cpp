@@ -91,13 +91,25 @@ void TimeOfDayLight::applyLighting() {
     core_.models->setLighting(*core_.stage.lighting);
     return;
   }
+  state_.weatherLight = weatherLight(fieldWeather_.weather());
   render::ModelLighting lighting = state_.mapLighting;
   const glm::vec3 scale =
-      render::timeOfDayLightScale(state_.time, state_.fixedTime, state_.schedule);
+      render::timeOfDayLightScale(state_.time, state_.fixedTime, state_.schedule) *
+      state_.weatherLight.models;
   for (render::DirectionalLight& light : lighting.lights) {
     light.color *= scale;
   }
+  lighting.ambient *= state_.weatherLight.models;
   core_.models->setLighting(lighting);
+}
+
+void TimeOfDayLight::followWeather() {
+  if (state_.lightingDelay > 0.0 || core_.stage.lighting) {
+    return;
+  }
+  if (!weatherLight(fieldWeather_.weather()).near(state_.weatherLight)) {
+    applyLighting();
+  }
 }
 
 glm::vec4 TimeOfDayLight::sceneryTint() const {

@@ -1,0 +1,8 @@
+title: "Para onde?"
+place: "{name} ({map})"
+story: "história"
+stay: "Ficar aqui"
+previous: "Anterior"
+next: "Seguinte"
+page: "{page}/{pages}"
+subtitle: "Os atalhos de exploração (dev) estão ligados. Desliga-os no menu de programador (Ctrl+Shift+F9)."

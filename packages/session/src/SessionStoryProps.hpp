@@ -131,10 +131,13 @@ struct MistLook {
 // renderMist on `screen`: nothing off the mist screens or on a sewer screen with trigger 0x155;
 // otherwise trigger 0x94 clears the mist (but on 0xdc) before the palettes are read, as every frame
 // drawn with it does. The back layer always reads palette 0; the front one palette 0 on the sewer
-// screens, else the column of mist05 or of the others.
-[[nodiscard]] constexpr std::optional<MistLook>
-mistThisFrame(std::int32_t screen, MistPalettes& mist, bool goneTrigger, bool sewerGoneTrigger) {
-  if (std::ranges::find(MistScreens, screen) == MistScreens.end()) {
+// screens, else the column of mist05 or of the others. A `marked` map (its data/maps entry says
+// `mist`) is one more of the others.
+[[nodiscard]] constexpr std::optional<MistLook> mistThisFrame(std::int32_t screen,
+                                                              MistPalettes& mist, bool goneTrigger,
+                                                              bool sewerGoneTrigger,
+                                                              bool marked = false) {
+  if (!marked && std::ranges::find(MistScreens, screen) == MistScreens.end()) {
     return std::nullopt;
   }
   const bool sewer = std::ranges::find(SewerMistScreens, screen) != SewerMistScreens.end();

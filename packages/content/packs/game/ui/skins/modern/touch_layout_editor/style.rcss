@@ -1,0 +1,16 @@
+/* The touch layout editor in the modern look: the pause menu's slate panel with the amber bar at its left edge, the
+   title bold, the help in the secondary grey and the foot's small buttons, Done in amber. */
+
+#box {
+	padding: 10dp 16dp;
+	border: 1dp #263243;
+	border-left: 3dp #f2a93b;
+	border-radius: 12dp;
+	background-color: #121922f2;
+	color: #e9eef5;
+}
+
+#title { font-size: 18dp; font-weight: bold; color: #e9eef5; }
+#help { font-size: 14dp; color: #9aa8ba; }
+#actions button { margin: 2dp 4dp; height: 36dp; line-height: 36dp; }
+#actions button.done { color: #f2a93b; }

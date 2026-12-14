@@ -1,7 +1,11 @@
 #include <CoreLog.hpp>
 #include <Inventory.hpp>
 #include <InventoryAdapter.hpp>
+#include <ItemKeeper.hpp>
 #include <ItemTable.hpp>
+#include <StoryAdapter.hpp>
+#include <StoryRunner.hpp>
+#include <WeatherCrops.hpp>
 
 #include <algorithm>
 #include <array>
@@ -9,6 +13,7 @@
 #include <limits>
 #include <string>
 #include <utility>
+#include <variant>
 
 #include "story_game_context.hpp"
 #include "story_game_messages.hpp"
@@ -34,24 +39,25 @@ core::Result<Inventory*> bagOf(const StoryGameContext& context) {
   return &context.desc.inventory->inventory();
 }
 
-core::Result<assets::ItemHandle> itemOf(const StoryGameContext& context, std::int64_t item) {
+// The item of an operand: the original's number, or an item's id.
+core::Result<assets::ItemHandle> itemOf(const StoryGameContext& context, const StoryItem& item) {
   const assets::ItemTable& items = context.desc.inventory->items();
-  const assets::ItemEntry* entry = std::in_range<std::int32_t>(item)
-                                       ? items.findByOriginalIndex(static_cast<std::int32_t>(item))
-                                       : nullptr;
+  const assets::ItemEntry* entry = findStoryItem(items, item);
   if (entry == nullptr) {
-    return core::fail(msg::formatMessage(msg::NoSuchItem, item));
+    return core::fail(msg::formatMessage(
+        std::holds_alternative<std::string>(item) ? msg::NoSuchItemId : msg::NoSuchItem,
+        storyItemName(item)));
   }
   return items.handleOf(*entry);
 }
 
-std::int32_t amountOf(std::int64_t amount) {
-  return static_cast<std::int32_t>(std::clamp<std::int64_t>(
-      amount, std::numeric_limits<std::int32_t>::min(), std::numeric_limits<std::int32_t>::max()));
-}
+// The bag and the item of an operand.
+struct BagItem {
+  Inventory* bag = nullptr;
+  assets::ItemHandle item;
+};
 
-core::Result<ApiValue> giveItem(const StoryGameContext& context, std::int64_t item,
-                                std::int64_t amount) {
+core::Result<BagItem> bagItemOf(const StoryGameContext& context, const StoryItem& item) {
   auto bag = bagOf(context);
   if (!bag) {
     return std::unexpected{bag.error()};
@@ -60,22 +66,50 @@ core::Result<ApiValue> giveItem(const StoryGameContext& context, std::int64_t it
   if (!handle) {
     return std::unexpected{handle.error()};
   }
-  const game::inventory::AddResult added = (*bag)->add(*handle, amountOf(amount));
+  return BagItem{.bag = *bag, .item = *handle};
+}
+
+std::int32_t amountOf(std::int64_t amount) {
+  return static_cast<std::int32_t>(std::clamp<std::int64_t>(
+      amount, std::numeric_limits<std::int32_t>::min(), std::numeric_limits<std::int32_t>::max()));
+}
+
+// A farm script's harvest after the weather (WeatherCrops.hpp).
+std::int64_t harvested(const StoryGameContext& context, const StoryItem& item,
+                       std::int64_t amount) {
+  const game::story::StoryRunner* runner = context.desc.story->runner();
+  if (context.desc.weather == nullptr || runner == nullptr || runner->sections().empty()) {
+    return amount;
+  }
+  const assets::ItemEntry* entry = findStoryItem(context.desc.inventory->items(), item);
+  return entry == nullptr ? amount
+                          : harvestUnderWeather(*context.desc.weather, context.game(),
+                                                runner->sections().top().script, entry->id, amount);
+}
+
+core::Result<ApiValue> giveItem(const StoryGameContext& context, const StoryItem& item,
+                                std::int64_t given) {
+  const auto held = bagItemOf(context, item);
+  if (!held) {
+    return std::unexpected{held.error()};
+  }
+  const std::int64_t amount = harvested(context, item, given);
+  const game::inventory::AddResult added = held->bag->add(held->item, amountOf(amount));
   // script_interp.c:1108: trigger 0 says the bag did not take them.
   core::logDebug(
       "[port:story] give_item (script_interp.c:1106): item {} x{}: added {}, refused {}; "
       "trigger 0 {}",
-      item, amount, added.added, added.refused, added.taken() ? "cleared" : "set");
+      storyItemName(item), amount, added.added, added.refused, added.taken() ? "cleared" : "set");
   return done(context.setTrigger(0, !added.taken()));
 }
 
-core::Result<ApiValue> removeItem(const StoryGameContext& context, std::int64_t item,
+core::Result<ApiValue> removeItem(const StoryGameContext& context, const StoryItem& item,
                                   std::int64_t amount) {
   auto bag = bagOf(context);
   if (!bag) {
     return std::unexpected{bag.error()};
   }
-  if (item == NoItem) {
+  if (item == StoryItem{NoItem}) {
     core::logDebug("[port:story] remove_item (script_interp.c:1115): item 255, nothing");
     return ApiValue{};
   }
@@ -85,7 +119,7 @@ core::Result<ApiValue> removeItem(const StoryGameContext& context, std::int64_t 
   }
   core::logDebug("[port:story] remove_item (script_interp.c:1115, item.c:2616): item {} x{} from "
                  "every stack, held {}",
-                 item, amount, (*bag)->countOf(*handle));
+                 storyItemName(item), amount, (*bag)->countOf(*handle));
   (*bag)->remove(*handle, amountOf(amount));
   return ApiValue{};
 }
@@ -121,17 +155,26 @@ core::Result<ApiValue> changeMoney(const StoryGameContext& context, std::int64_t
   return ApiValue{};
 }
 
-core::Result<ApiValue> itemCount(const StoryGameContext& context, std::int64_t item) {
-  auto bag = bagOf(context);
-  if (!bag) {
-    return std::unexpected{bag.error()};
-  }
-  const auto handle = itemOf(context, item);
-  if (!handle) {
-    return std::unexpected{handle.error()};
+core::Result<ApiValue> itemCount(const StoryGameContext& context, const StoryItem& item) {
+  const auto held = bagItemOf(context, item);
+  if (!held) {
+    return std::unexpected{held.error()};
   }
   // script_value.c: scriptCompareItem reads the first stack (item.c: getItemCount).
-  return ApiValue{std::int64_t{(*bag)->countOf(*handle)}};
+  return ApiValue{std::int64_t{held->bag->countOf(held->item)}};
+}
+
+// The bag's count and what the item keeper holds of the item.
+core::Result<ApiValue> itemsWithKeeper(const StoryGameContext& context, const StoryItem& item) {
+  const auto held = bagItemOf(context, item);
+  if (!held) {
+    return std::unexpected{held.error()};
+  }
+  const std::int64_t inBag = held->bag->countOf(held->item);
+  if (context.desc.itemKeeper == nullptr) {
+    return ApiValue{inBag};
+  }
+  return ApiValue{inBag + context.desc.itemKeeper->store().keptCount(held->item)};
 }
 
 core::Result<ApiValue> money(const StoryGameContext& context) {
@@ -147,30 +190,34 @@ core::Result<ApiValue> money(const StoryGameContext& context) {
 core::Result<void> publishBagOrders(script::ApiRegistry& api, StoryGameContext& context) {
   namespace names = story_game_api;
   const StoryGameContext* game = &context;
+  using Operands0 = std::array<std::int64_t, 0>;
   using Operands1 = std::array<std::int64_t, 1>;
-  using Operands2 = std::array<std::int64_t, 2>;
   return publishOrders(
-      api, {{names::GiveItem, integerOrder<2>([game](const Operands2& operands) {
-               return giveItem(*game, operands[0], operands[1]);
-             })},
-            {names::RemoveItem, integerOrder<2>([game](const Operands2& operands) {
-               return removeItem(*game, operands[0], operands[1]);
-             })},
-            {names::SetInventorySize, integerOrder<1>([game](const Operands1& operands) {
-               return setInventorySize(*game, operands[0]);
-             })},
-            {names::AddMoney, integerOrder<1>([game](const Operands1& operands) {
-               return changeMoney(*game, operands[0], true);
-             })},
-            {names::ReduceMoney, integerOrder<1>([game](const Operands1& operands) {
-               return changeMoney(*game, operands[0], false);
-             })},
-            {names::Items, integerOrder<1>([game](const Operands1& operands) {
-               return itemCount(*game, operands[0]);
-             })},
-            {names::Money, integerOrder<0>([game](const std::array<std::int64_t, 0>& /*none*/) {
-               return money(*game);
-             })}});
+      api,
+      {{names::GiveItem, itemOrder<1>([game](const StoryItem& item, const Operands1& amount) {
+          return giveItem(*game, item, amount[0]);
+        })},
+       {names::RemoveItem, itemOrder<1>([game](const StoryItem& item, const Operands1& amount) {
+          return removeItem(*game, item, amount[0]);
+        })},
+       {names::SetInventorySize, integerOrder<1>([game](const Operands1& operands) {
+          return setInventorySize(*game, operands[0]);
+        })},
+       {names::AddMoney, integerOrder<1>([game](const Operands1& operands) {
+          return changeMoney(*game, operands[0], true);
+        })},
+       {names::ReduceMoney, integerOrder<1>([game](const Operands1& operands) {
+          return changeMoney(*game, operands[0], false);
+        })},
+       {names::Items, itemOrder<0>([game](const StoryItem& item, const Operands0& /*none*/) {
+          return itemCount(*game, item);
+        })},
+       {names::ItemsWithKeeper,
+        itemOrder<0>([game](const StoryItem& item, const Operands0& /*none*/) {
+          return itemsWithKeeper(*game, item);
+        })},
+       {names::Money,
+        integerOrder<0>([game](const Operands0& /*none*/) { return money(*game); })}});
 }
 
 } // namespace dwe::session

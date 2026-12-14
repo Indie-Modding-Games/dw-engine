@@ -2,6 +2,7 @@ dwe_add_module(localization
     LAYER systems
     SOURCES
         src/LocalizationCatalog.cpp
+        src/LocalizationPlurals.cpp
         src/LocalizationTextCase.cpp
     DEPS core assets)
 

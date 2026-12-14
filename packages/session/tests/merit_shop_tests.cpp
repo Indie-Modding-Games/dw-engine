@@ -143,6 +143,17 @@ TEST_CASE("the merit exchange gives an item for its merit price only when the me
   CHECK(exchange.inventory->inventory().countOf(exchange.item(items::Tonic)) == 1);
 }
 
+TEST_CASE("the merit exchange keeps the merit when the item's stack is full") {
+  const Exchange exchange;
+  REQUIRE(exchange.shop().open());
+  exchange.setMerit(500);
+  exchange.inventory->inventory().add(exchange.item(items::Tonic), 99);
+  CHECK(exchange.inventory->inventory().countOf(exchange.item(items::Tonic)) == 99);
+  CHECK_FALSE(exchange.shop().exchange().takeItem(exchange.item(items::Tonic)));
+  CHECK(exchange.shop().exchange().merit() == 500);
+  CHECK(exchange.inventory->inventory().countOf(exchange.item(items::Tonic)) == 99);
+}
+
 TEST_CASE("the merit exchange's rules carry its lines, the lock trigger and the sounds") {
   const Exchange exchange;
   const auto& rules = exchange.shop().rules();

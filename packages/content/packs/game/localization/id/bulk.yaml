@@ -1,0 +1,16 @@
+# The bulk trades (an engine improvement, the bulk_trades option): the item trader and the card
+# shop's packs ask how many at once.
+how_many: "Berapa?"
+# The item trader's box: {count} of the {item} the player gives and gets.
+give: "Beri {count} x {item}"
+get: "Ambil {count} x {item}"
+# The most the bag allows, {most}.
+most: "Paling banyak {most}"
+# The card shop's packs: the amount box's name, the keeper's question with the most packs the
+# money covers ({most}), and what they gave: {packs} packs, {cards} cards, {new} new ones.
+packs: "Paket"
+packs_ask: "Berapa paket?\nKamu bisa buka sampai {most}."
+packs_got: "{packs} {packs:paket|paket} memberi {cards} {cards:kartu|kartu}.\nYang baru berwarna kuning: {new}."
+# The column titles of the packs' summary.
+card: "Kartu"
+copies: "Jumlah"

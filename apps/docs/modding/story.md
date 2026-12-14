@@ -4,7 +4,7 @@ The original game's event scripts reach the engine as Lua modules that `dwx extr
 ([format](../formats/scripts.md#lua)). Each script command is a call to the `story` table. This page says how those
 functions are named and the keys of their texts, which is what a mod sees and can replace.
 
-> Status: the game publishes `story` in its story VM and `LuaApiVersion` is **1.4.0**: a mod uses it from its entry
+> Status: the game publishes `story` in its story VM and `LuaApiVersion` is **1.7.0**: a mod uses it from its entry
 > script and its events ([Lua API](lua-api.md)), and the triggers and variables hold as many as the ruleset says
 > ([capacity](#capacity)).
 >
@@ -13,6 +13,17 @@ functions are named and the keys of their texts, which is what a mod sees and ca
 > even if it is the same; `0xFF` stops it) and `story.stop_bgm(operand)` stops it
 > ([audio](../architecture/audio.md#64-effects-in-detail)). Before they were markers that made no sound; with
 > them `LuaApiVersion` goes from 1.2.0 to **1.3.0**.
+>
+> **CONTRACT CHANGE (2026-12-11).** `story.warp_to(map, exit, arrival)` also takes a map's id (`"twna01"`,
+> `"<pack>:<name>"`) besides the original's number, and `story.map_number(id)` gives a map's number for this session.
+> The maps a pack adds run their own story module ([new maps](new-maps.md#story)). With them `LuaApiVersion` goes from
+> 1.4.0 to **1.5.0**.
+>
+> **ADDITION (2026-12-11).** The [service orders](#service-orders) arrive (`teach_brains_move`, `clear_island_poop`,
+> `wind_evolution_check`, `evolve_partner`, `pack_mounted`). With them `LuaApiVersion` goes from 1.5.0 to **1.6.0**.
+>
+> **ADDITION (2026-12-12).** The orders of the [extended dialect](#extended-dialect) arrive. With them
+> `LuaApiVersion` goes from 1.6.0 to **1.7.0**.
 
 ## Names
 
@@ -22,7 +33,7 @@ this table, which the API renames with the engine's vocabulary (species, partner
 
 | Listing command | `story` function | What it does |
 |---|---|---|
-| `store_digimon_type` | `store_partner_species` | Stores the partner's species in a variable |
+| `store_digimon_type` | `store_partner_species` | Stores the partner's species number in a variable; 255 for a species without one (a pack's) |
 | `store_digimon_value` | `store_species_type` | Stores in a variable the type (`type` field of `data/digimon`) of the species held in another |
 | `load_digimon` | `load_species_model` | Loads a species' model |
 | `set_digimon` | `spawn_npc` | The NPC of a map slot appears, if it is of that species |
@@ -87,7 +98,13 @@ return {
   script.
 - The patch runs in its pack's environment (the pack's sandbox and memory quota) with the same `story` API.
 - If two packs patch the same section, the one higher in the stack wins (layer and priority of the `pack.yaml`) and
-  the log says so. `original` is always the script's section, not that of the patch that lost.
+  the log says so. `original` is always the script's section (or its rewrite, below), not that of the patch that lost.
+- A pack that rewrites the story (an expansion that changes many events) puts its sections under `rewrites` instead
+  of `sections`: `return { script = 49, rewrites = { [0x51] = function() ... end } }`. A rewrite takes the place of the
+  script's own section, so the `sections` patches of every pack, below it in the stack or above, still run over it
+  and get it as `original`: the rewrite changes the event, the other packs' fixes and improvements keep wrapping it.
+  A rewrite has no `original` (`function()`, a parameter is an error). Of two rewrites of a section the higher one
+  wins, as with `sections`. A patch may have both tables; `dwx script-warps` and the map editor read both.
 - A patch that does not load (Lua that does not compile, no `script`, a section outside 0–65535) is left out with an
   error in the log and the game uses the script's section. `dwx validate` checks that the Lua compiles. It also warns about
   `story.entity_walk_to(PLAYER, x, z, run, ...)` aimed less than half a step (11 units walking, 26 running) from an
@@ -104,7 +121,8 @@ return {
   `if original() == ENDED then return ENDED end` and carry on), not stored in a variable (`local r = original()`).
   Numbers can be named at the top (`local Whamon <const> = 5`); other locals and functions of the patch's own cannot
   (write a test inline as nested `if`s). A patch like that runs fine in the game, but `dwx script-warps` fails and
-  names the patch's file and its line.
+  names the patch's file and its line. The map of a `story.warp_to` can be a number or a map's id
+  (`story.warp_to("my_mod:cave", 1, 0xFF)`): the id takes the number the map table gives it, and one no pack has fails.
 - A patch does not see the module's `routines`: it runs in its own environment. If a section needs shared code from the
   script (the `return routines.at_0100()` of the generated Lua), the patch brings its copy as a private routine: at
   the top, `local routines = {}` and then `function routines.<name>() ... end` (without parameters and without
@@ -170,6 +188,81 @@ camera, the texts, the sound, the waits and the rest of the state.
    cursor to the command it is at. If the drift between the game and the model is large, look at the estimated block
    from before.
 
+## Service orders
+
+Orders the original's scripts never had, for a pack's own story (a town that sells services, a scene that changes the
+partner). They run in a section like any other order and do not wait.
+
+| Function | What it does | Returns |
+|---|---|---|
+| `story.teach_brains_move()` | The partner learns the move the brains course would teach it next, as if the roll always won; a move with a weight of 0 is never taught | the move's id, or `nil` when the course has nothing left for it |
+| `story.clear_island_poop()` | Every poop pile on the island goes away | nothing |
+| `story.wind_evolution_check()` | The partner lives the hours left to its next evolution check: they come off its lifetime and add to its age; the clock, the care and the stats stay. The check runs on the next frame | `"wound"`, `"no_check"` (no check ahead, already due or an evolution held) or `"no_life"` (the hours would use up its life; nothing changes) |
+| `story.evolve_partner(id)` | The partner evolves into the species with that id, a pack's too (`"my_mod:my_species"`), as a scene's evolution does | `true` if it evolved; an unknown species is an error |
+| `story.pack_mounted(id)` | Whether a pack with that id is mounted | `true` or `false` |
+
+```lua
+if story.pack_mounted("my_mod") and story.money() >= 1000 then
+  story.reduce_money(1000)
+  story.clear_island_poop()
+end
+```
+
+## Stalls
+
+A stall is a counter that only sells its own items, in any amount through the shop's amount box, at each item's value
+and with no baby discount. The stalls are a list in the ruleset's `shop` section (`rules/<id>/shop.yaml`), each a
+list of item ids, a pack's too:
+
+```yaml
+stalls:
+  - [giant_meat]
+  - [supercarrot, my_mod:radish]
+```
+
+A section opens one with the engine's routine 264 and the stall's place in that list in variable 254; the script
+waits until the player leaves it (backing out of the list leaves the stall, and a purchase goes back to the list):
+
+```lua
+story.set_var(254, 1) -- var, value
+story.call_routine(264)
+```
+
+A number the list does not have closes at once (the log says so). The game's own stalls are the meat farm's sales
+(`story/patches/meat_farm_207.lua`): with the `bulk_trades` option on (the default), once today's meat is given,
+"Buy" opens stall 1 (the vegetables) or stall 0 (the Giant Meat) instead of selling one at a time; off, the farm is
+the original's. Routine 261 answers 1 for improvement 3 (bulk trades) while the option is on.
+
+## New game interview
+
+The opening asks the original's questions, whose last answer picks the first partner. A pack can ask its own instead
+with `data/new_game_interview.yaml` ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/new_game_interview.schema.json)):
+the greeting, the naming and the closing lines stay the original's; only the questions change.
+
+```yaml
+axes:                      # each axis picks its trait with the most points
+  - [fire, ice]
+  - [bold, calm]
+questions:                 # asked in order
+  - id: element
+    intro: my_mod.element_intro   # optional: a line said before the choices
+    prompt: my_mod.element        # the choices' first row
+    answers:                      # 2 or 3
+      - {text: my_mod.warm, points: {fire: 2}}
+      - {text: my_mod.cold, points: {ice: 2}}
+results:                   # the grid: traits -> first partner
+  - {id: fire_bold, traits: [fire, bold], partner: agum}
+  - {id: ice_calm, traits: [ice, calm], partner: my_mod:pebble}
+```
+
+- The texts are keys of the pack's text table (`localization/<language>/my_mod.yaml`).
+- A tie in an axis goes to the trait the latest answer gave points to, then to the first listed. The result whose
+  traits are all picked wins (the one with the most traits if several are); with none, the one that matches the most.
+  The first in the table wins a tie.
+- Packs compose the table by entries: a mod adds questions (`my_mod:<name>`, asked after the ones below) and replaces
+  results by id; its `axes` replace the ones below. Without the table, or with one that does not read (the log says
+  why), the original's questions run.
+
 ## Names of triggers and variables
 
 The story works with numbers (triggers 0–799, variables 0–255). `story/names.yaml` of the `game` pack gives a label to
@@ -210,3 +303,142 @@ capacity:
   hexadecimal) and `extra_variables` the extra variables. A version 1 game loads unchanged. If it is loaded with a
   smaller ruleset (without the mod that enlarged the capacity), what does not fit is discarded, with a warning in the
   log when something was set.
+
+## Pack registers and recruits
+
+An engine addition for packs whose story needs more than the triggers and variables of the ruleset:
+
+| Function | What it does |
+|---|---|
+| `story.wreg(n)` / `story.set_wreg(n, value)` | Wide registers 0–63, whole 32-bit numbers. 0–15 are saved; 16–63 are scratch and start at 0 on every load |
+| `story.items_with_keeper(item)` | How many of the item there are in the bag plus what the item keeper holds of it; the bag's count alone when there is no keeper |
+| `story.recruited(id)` | Whether the species with that id joined the city |
+| `story.set_recruited(id[, joined])` | Marks it as joined (`true` by default) or not |
+
+A species in the city rules' range (`first_species`–`end_species`) joins by its recruit trigger, as the original's
+scripts do, so `story.recruited("nume")` and the trigger agree. Any other species, a pack's included
+(`"my_mod:pebble"`), is kept by id. Both live in the save's `story_pack` section; a save without it starts with
+none.
+
+`dwx script-warps` reads `story.recruited(id)` and `story.partner_species() == id` (or `~=`) in an `if`; any other
+use of either inside a condition is an error with its line, and `story.set_recruited` runs nothing it follows ([script warps](../architecture/script-warps.md)).
+
+### Extended dialect
+
+Scripts written for a 16-bit extension of the original's interpreter (`ScriptDialect::Extended`,
+[format](../formats/scripts.md#extended-dialect)) lift to these orders. A pack can also call them by hand:
+
+| Function | What it does |
+|---|---|
+| `story.copy_wreg(source, target)` | Copies a wide register into another |
+| `story.add_to_wreg(n, value)` / `story.reduce_wreg(n, value)` | Adds to or takes from a wide register |
+| `story.store_partner_species_wide(n)` | The partner's species number on the disc into register `n`; -1 for a species without one (a pack's) |
+| `story.partner_species()` | The partner's species id (`"agumon"`, `"my_mod:pebble"`) |
+| `story.load_species_model_wide`, `story.unload_species_model_wide`, `story.spawn_npc_wide`, `story.warp_to_wide` | The same as the orders without `_wide` |
+| `story.spawn_daily_item(item, column, row[, pickup[, map]])` | `spawn_item`, but a spot taken stays empty until the next in-game day, with or without the ruleset's `daily_pickups`. `map` (an id) lays it only on that map; `pickup` is not needed (a spot is its map and cell) |
+
+#### Items by id
+
+Every order and read that names an item takes the original's item number or an item's id as a string:
+`story.give_item`, `story.remove_item`, `story.spawn_item`, `story.spawn_chest`, `story.spawn_daily_item`,
+`story.items` and `story.items_with_keeper`. A pack's items have no fixed number (the engine numbers them after the
+original's, and the number depends on the packs mounted), so a script names them by id:
+
+```lua
+story.give_item("my_mod:claw", 1)
+if story.items("my_mod:claw") >= 1 or story.items_with_keeper(39) >= 3 then
+  story.remove_item("my_mod:claw", 1)
+end
+```
+
+A number finds only the original's items; an id finds any item. A script converted from a disc that numbers its own
+items past the original's gets their ids when the converter is given the items' ids by number (`LuaModuleName::items`,
+[format](../formats/scripts.md#extended-dialect)); the numbers it does not name stay numbers.
+
+## City roster
+
+By default the prosperity counts the original's range of species numbers (`rules/original/city.yaml`). A ruleset of
+a pack can count a list of residents instead, each with its own points:
+
+```yaml
+prosperity:
+  mode: roster
+  points_variable: 1
+  residents:
+    - { species: champ, points: 2 }
+    - { species: "my_mod:pebble", points: 3 }
+  # optional, as in the range mode
+  cup_variable: 3
+  no_cup_from: 23
+  registration_triggers: [37, 38, 39]
+```
+
+A resident counts once `story.recruited(id)` is true (in a roster every species joins by id). The points are rebuilt
+when a game starts or loads, before each save and when `story.set_recruited` changes a resident; on one of the
+original's variables the sum stops at 255. The player page's City tab lists the roster, each resident by its id
+(`player.city.ids`), so a pack's species shows with its own chart cell's icon and name once the chart has it.
+
+## Reserved story state
+
+Packs share the triggers, variables and wide registers. A pack says which ones its story uses in
+`story/reserved.yaml`, with single numbers or `[first, last]` ranges (both included):
+
+```yaml
+triggers: [[717, 788], 900]
+variables: [[9, 14]]
+wide_registers: [[0, 3]]
+```
+
+When the session starts, two mounted packs that claim the same numbers get a warning in the log that names both packs
+and the shared range. Nothing is blocked: the claim is a promise for other pack authors, not a lock.
+
+## Resident challenges
+
+An engine addition for the time after the ending, off unless a pack has `data/resident_challenges.yaml`. Every
+midnight after the game is beaten each open pool sends out one of its residents that joined the city
+(`story.recruited`); the pack's story places it and offers the fight.
+
+```yaml
+rule:
+  partner_percent: 25        # each stat: the challenger's own or the partner's plus 25 %, whichever is more (max 9999)
+  stages: same_or_lower      # same_or_lower (the partner's stage first, then down; none for a baby or in-training) or any
+  no_items: true             # optional: the bag stays shut in the challenger's fight (default false)
+pools:
+  - { id: original }
+  - { id: new, needs_all_recruited: true }   # closed until every resident of the pool joined
+residents:
+  - { id: rook, species: rook, pool: original, reward: { item: meat, bits: 300 }, riddles: [moon] }
+riddles:                     # optional
+  - { id: moon, prompt: riddles.moon, answers: [riddles.sun, riddles.moon_answer], correct: 2 }
+```
+
+- Each pool walks its residents once per cycle in a random order and never sends the one of the day before.
+- Composed by entries like the other tables: a mod adds pools and residents or replaces them by `id`.
+- Saved in the `resident_challenges` section; a save without it starts with nobody out.
+- A resident with `riddles` asks one of them, picked each day, before its fight: `prompt` and `answers` are text keys
+  and `correct` counts the answers from 1. `story.arm_challenge` is refused until it is answered right; the answer is
+  saved with the day, and a save from before riddles has none that day.
+- With `no_items` the armed fight starts without the tamer's bag, as a tournament match: no item can be thrown
+  (`BattleRequest::noItems`, `game::battle::BattleSetup::noItems`); the other fights keep it.
+
+| Function | What it does |
+|---|---|
+| `story.challenger(pool)` | The id of the pool's resident out today, or `nil` when there is none or it was beaten |
+| `story.arm_challenge(pool)` | The next battle raises the stats of every enemy of the challenger's species by the rule |
+| `story.win_challenge(pool)` | Gives the reward and sends it home for the day |
+| `story.lose_challenge(pool)` | Marks it as tried; it stays out until midnight |
+| `story.challenge_riddle(pool)` | The prompt text key of today's riddle, or `nil` when there is none or it was answered |
+| `story.riddle_answer(pool, n)` | The text key of answer `n` (from 1), or `nil` |
+| `story.solve_riddle(pool, n)` | `true` when `n` is the right answer, which lets the fight be armed |
+
+```lua
+if story.challenger("original") == "rook" then
+  if story.challenge_riddle("original") then
+    -- ask the prompt with its answers, then:
+    if not story.solve_riddle("original", picked) then return end
+  end
+  story.arm_challenge("original")
+  -- start the battle with the NPC, then:
+  -- story.win_challenge("original") or story.lose_challenge("original")
+end
+```

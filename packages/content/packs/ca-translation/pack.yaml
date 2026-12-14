@@ -1,0 +1,20 @@
+id: ca_translation
+version: 0.1.0
+layer: base
+priority: 2
+name:
+  en: "Catalan translation"
+  es: "Traducción al catalán"
+  ca: "Traducció al català"
+description:
+  en: "Catalan translation of the original texts, imported from an MIT-licensed fan translation (see the third-party notices), as a delta over text/en of the base pack: only the Catalan, with the keys of text/en. See apps/docs/guides/translate.md."
+  es: "Traducción al catalán de los textos del original, importada de una traducción de fans con licencia MIT (ver los avisos de terceros), como delta sobre text/en del paquete base: solo el catalán, con las claves de text/en. Ver apps/docs/guides/translate.md."
+  ca: "Traducció al català dels textos de l'original, importada d'una traducció amateur amb llicència MIT (vegeu els avisos de tercers), com a delta sobre text/en del paquet base: només el català, amb les claus de text/en. Vegeu apps/docs/guides/translate.md."
+dependencies:
+  - id: base
+    min_version: 0.1.0
+schemas:
+  sign_overlay:
+    - signs/*/*
+  species_text:
+    - digimon/*/text/*

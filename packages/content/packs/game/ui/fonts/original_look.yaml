@@ -5,11 +5,22 @@ family: original-look
 # The same font in the script's text windows and their lists (script_textbox.c: drawString2, the
 # .original-dialogue class of ui/common/base.rcss): there a space advances as much as the previous glyph did, as in the original.
 dialogue_family: original-look-dialogue
-# The bitmap one until the player picks: the original look writes all its windows with the game's
+# The proportional font's narrower lowercase, for names too wide for their field (the .original-condensed class).
+condensed_family: original-look-condensed
+# The bitmap one until the player picks (original: the proportional font below; classic: the game's own): the original look writes all its windows with the game's
 # font (menu review QA-M08, 2026-10-30; before, the modern one by decision of 2026-10-20). The modern look does not
 # use this family.
 default: original
 modern: Noto Sans
+# The original choice's font: proportional, each glyph placed to the pixel with its kerning pairs, drawn in the game's
+# style (packages/tooling/art/make_proportional_font.py writes it from its glyph sources). It needs the game's own font
+# below: a character it lacks draws with that one's glyph, and without that font the original look has no bitmap font.
+proportional:
+  atlas: font/proportional
+  meta: font/proportional_meta
+  # One baseline for capitals and lowercase, under row 8.
+  baseline: 9
+# The classic choice's font, and the glyphs the proportional one lacks.
 original:
   # The original's bitmap font, as dwx extracts it into the base pack (apps/docs/formats/texts.md).
   atlas: font/main

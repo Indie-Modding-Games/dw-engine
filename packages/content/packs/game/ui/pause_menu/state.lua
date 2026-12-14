@@ -45,17 +45,27 @@ end
 -- The player page's tabs in the original layout (skin.yaml layout: pause_menu: tabs): "minimal"
 -- offers the profile, the chart, the cards and the city, walked with the tab keys too; anything
 -- else all. The Medals tab stays out: the profile itself carries the trophy shelf (medals:
--- profile).
+-- profile). Both end with the Perks tab when the ruleset has perks.
 function pause_state.player_tabs()
+  local tabs = { "player", "chart", "medals", "card", "city" }
   if ui.layout("tabs") == "minimal" then
-    return { "player", "chart", "card", "city" }
+    tabs = { "player", "chart", "card", "city" }
   end
-  -- tickPlayerMenu: the four pages are always there, in this order; dwe adds the City tab.
-  return { "player", "chart", "medals", "card", "city" }
+  -- tickPlayerMenu: the four pages are always there, in this order; dwe adds the City tab, and the
+  -- Perks tab when the ruleset has perks.
+  if pause_perks.on() then
+    tabs[#tabs + 1] = "perks"
+  end
+  return tabs
 end
 
 function pause_state.can_sleep()
   return ui.setting("pause_menu.sleep_enabled") == true
+end
+
+-- A care-free partner takes no praise or scold; any other does.
+function pause_state.can_praise()
+  return ui.setting("pause_menu.praise_enabled") ~= false
 end
 
 -- main/fish.c: getFishingAvailability; 0 off a fishing map, 1 without a rod or bait, 2 ready.

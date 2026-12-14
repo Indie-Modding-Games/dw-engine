@@ -1,0 +1,4 @@
+# The original's start at player level 3, so the perks page shows levels reached and levels ahead.
+partner: agum
+stats: { hp: 500, mp: 500, offense: 50, defense: 50, speed: 50, brain: 50 }
+tamer_level: 3

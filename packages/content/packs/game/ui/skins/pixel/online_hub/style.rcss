@@ -56,3 +56,6 @@
 .entry-hint { font-family: "Pixel Small"; font-size: 26dp; line-height: 28dp; color: #93a6bc; opacity: 1; }
 
 #prompts { left: 34dp; bottom: 18dp; font-family: "Pixel Small"; font-size: 26dp; }
+
+/* Back starts in the names' column (the others sit after their 63dp icon) (P-221). */
+.back .entry-name { padding-left: 63dp; }

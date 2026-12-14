@@ -39,6 +39,31 @@ bool StoryTournament::take(const session::StoryScreenRequest& request, session::
     }
     return true;
   }
+  parts_.flow.storyWaits = true;
+  open(scene);
+  return true;
+}
+
+bool StoryTournament::startAdded(std::string_view cup, bool storyWaits,
+                                 session::StoryScenes& scenes, FieldFeature& scene) {
+  const TournamentPorts& ports = parts_.ports;
+  auto started = ports.tournament != nullptr && ports.session != nullptr
+                     ? ports.tournament->run().begin(*ports.session, cup)
+                     : core::Result<void>{core::fail("the app has no tournament")};
+  if (!started) {
+    core::logWarning("[collections] cup {} could not start: {}", cup, started.error().message);
+    if (storyWaits) {
+      scenes.screenClosed();
+    }
+    return false;
+  }
+  parts_.flow.storyWaits = storyWaits;
+  open(scene);
+  return true;
+}
+
+void StoryTournament::open(FieldFeature& scene) {
+  const TournamentPorts& ports = parts_.ports;
   TournamentFlow& flow = parts_.flow;
   flow.running = true;
   flow.matchDue = true;
@@ -50,7 +75,6 @@ bool StoryTournament::take(const session::StoryScreenRequest& request, session::
   if (ports.bracket != nullptr) {
     ports.bracket->open();
   }
-  return true;
 }
 
 void StoryTournament::matchOver(game::battle::Outcome outcome) {
@@ -269,7 +293,9 @@ void StoryTournament::end(session::StoryScenes& scenes, FieldFeature& scene) {
     core::logWarning("[port:tournament] startTournament (utils2.c:662): {}",
                      finished.error().message);
   }
-  scenes.screenClosed();
+  if (std::exchange(parts_.flow.storyWaits, true)) {
+    scenes.screenClosed();
+  }
 }
 
 } // namespace dwe::app

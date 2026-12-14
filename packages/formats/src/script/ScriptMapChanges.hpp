@@ -2,6 +2,7 @@
 
 #include <ScriptGuardedWalk.hpp>
 
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <vector>
@@ -26,7 +27,14 @@ struct MapChange {
 // The section of warp_to that names no section: nothing runs on arrival but the end of MAPHEAD.
 inline constexpr std::int32_t NoArrivalSection = 0xFF;
 
-// Every map change that the section can reach, once per distinct path.
+// More paths than maximumPaths to one instruction go on as one, as the walk merges them at a
+// statement: the decisions and effects they all begin with, the triggers they all know alike, and
+// unstructured, so no field takes it as certain. Paths that come out of summarized routines can
+// pile up past the walk's own limit (a shared routine with many arms called from many places).
+std::vector<GuardedInstruction> mergeCrowdedPaths(std::vector<GuardedInstruction> paths,
+                                                  std::size_t maximumPaths);
+
+// Every map change that the section can reach, once per distinct path; mergeCrowdedPaths applied.
 std::vector<MapChange> findMapChanges(std::uint16_t script, std::uint16_t section,
                                       const ScriptLookup& lookup, const WalkOptions& options = {});
 

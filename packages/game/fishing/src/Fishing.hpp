@@ -26,8 +26,8 @@ public:
   void setDisabled(bool disabled) { scene_.disabled = disabled; }
   [[nodiscard]] bool disabled() const { return scene_.disabled; }
 
-  // FISH_loadFishing: the player takes the rod out.
-  void start(Rod rod);
+  // FISH_loadFishing: the player takes the rod out, with the boosts of this outing.
+  void start(Rod rod, FishingBoosts boosts = {});
   [[nodiscard]] bool fishing() const { return scene_.rod.state != RodState::Off; }
 
   // The answer to OpenBaitMenu: the bait chosen, or nothing.
@@ -44,7 +44,8 @@ public:
   // The fish, and the marks and ripples ticked with the water and kept while a message is open
   // (FISH_tickFishingWorld waits on FISH_isTextBoxVisible).
   [[nodiscard]] const PondState& pond() const { return scene_.pond; }
-  [[nodiscard]] const std::optional<Fish>& hooked() const { return scene_.fight.fish; }
+  // The fish on the hook and the numbers of its fight.
+  [[nodiscard]] const FightState& fight() const { return scene_.fight; }
   [[nodiscard]] RodState state() const { return scene_.rod.state; }
   // Where the view centres while the fishing holds the camera, in the view's screen pixels;
   // nothing while the field's camera follows the player.
@@ -62,5 +63,10 @@ private:
   FishingSetup setup_;
   FishingScene scene_;
 };
+
+// Whether confirm on this frame hooks the fish on the bobber.
+[[nodiscard]] inline bool strikeLands(const Fishing& water) {
+  return water.state() == RodState::Hooked && strikeHooks(water.fight());
+}
 
 } // namespace dwe::game::fishing

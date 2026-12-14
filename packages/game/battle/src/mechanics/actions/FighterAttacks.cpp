@@ -228,6 +228,7 @@ void beginAttack(BattleContext& context, FighterId id) {
   }
   const MoveRef ref = *fighter.queuedMove;
   const BattleMove& move = context.moves->at(ref);
+  fighter.lastMove = ref;
   aimMove(context, id, move);
   payForMove(context, id, ref, move);
   if (move.range == MoveRange::Self && fighter.buffsLeft != 0) {

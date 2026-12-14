@@ -1,0 +1,20 @@
+# The stones game (kar.c): the play or rules question (KAR_tickYesNoPrompt).
+prompt.play: "Spel starten"
+prompt.rules: "Spel uitleggen"
+# The start sign (KAR_renderReadyPrompt), for the looks that write it instead of its picture.
+ready: "SPELEN MAAR!"
+# The recruit bar (the option shop_job_bar): the scores ({player} the player's, {opponent} the opponent's, {name} its
+# name), the throws left, how the match stands ({gap} points behind) and the perfect score while it can be reached.
+recruit.score: "Jij {player} - {opponent} {name}"
+recruit.throws: "Worpen over {player} / {opponent}"
+recruit.ahead: "Je staat voor: {name} komt naar de stad"
+recruit.behind: "Je staat {gap} achter"
+recruit.level: "Niveau"
+recruit.perfect: "Perfecte score: medaille"
+cup.match: "Wedstrijd {match} van {matches}"
+cup.you: "Jij"
+cup.team: "Team {team}"
+cup.record: "{won} gewonnen · {points} ptn"
+cup.next: "Volgende: team {team}"
+cup.champion: "Je hebt de beker gewonnen!"
+cup.out: "Voor jou is de beker voorbij."

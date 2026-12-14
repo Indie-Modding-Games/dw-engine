@@ -1,0 +1,9 @@
+# The UI API's weather (ui/api/weather.lua): the weather the rules read while the weather_effects option is on
+# (apps/docs/modules/game/weather.md, «Weather effects»). The queries return fresh tables.
+screen: weather
+entries:
+  - kind: Query
+    name: "weather.battle"
+    value: Table
+    signature: "(): table"
+    summary: "The field's weather in the battle under way: kind (empty without weather), up and down (the name keys of the specialties it favours and hinders)."

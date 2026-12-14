@@ -54,7 +54,10 @@ core::Result<LuaLineMap> readLuaLineMap(const core::YamlNode& lines) {
 }
 
 core::Result<LuaListing> readLuaModule(std::string_view code, const LuaLineMap* lines,
-                                       std::span<const std::string> species) {
+                                       std::span<const std::string> species,
+                                       std::span<const std::string> maps,
+                                       std::span<const std::string> items) {
+  const lua::ModuleNumbers numbers{.species = species, .maps = maps, .items = items};
   auto tokens = lua::tokenize(code);
   if (!tokens) {
     return std::unexpected{tokens.error()};
@@ -64,14 +67,14 @@ core::Result<LuaListing> readLuaModule(std::string_view code, const LuaLineMap* 
     return std::unexpected{chunk.error()};
   }
   if (lines == nullptr) {
-    return lua::Lifter{*chunk, nullptr, species}.lift();
+    return lua::Lifter{*chunk, nullptr, numbers}.lift();
   }
-  lua::Lifter mapped{*chunk, lines, species};
+  lua::Lifter mapped{*chunk, lines, numbers};
   auto result = mapped.lift();
   if (!result || !mapped.inconsistency()) {
     return result;
   }
-  lua::Lifter numbered{*chunk, nullptr, species};
+  lua::Lifter numbered{*chunk, nullptr, numbers};
   auto fallback = numbered.lift();
   if (fallback) {
     fallback->lineMapProblem = *mapped.inconsistency();
@@ -80,7 +83,8 @@ core::Result<LuaListing> readLuaModule(std::string_view code, const LuaLineMap* 
 }
 
 core::Result<LuaPatch> readLuaPatch(std::string_view code, std::string name) {
-  LuaPatch patch{.name = std::move(name), .script = 0, .sections = {}, .routines = {}};
+  LuaPatch patch{
+      .name = std::move(name), .script = 0, .sections = {}, .rewrites = {}, .routines = {}};
   auto tokens = lua::tokenize(code);
   if (!tokens) {
     return core::fail(inPatch(patch.name, tokens.error().message));

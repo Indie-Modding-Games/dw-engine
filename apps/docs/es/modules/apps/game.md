@@ -322,6 +322,37 @@ especie cuando ya la conoce ([combate](../game/battle.md#tecnicas-potenciadas)).
 apagado. La pantalla de versus pasa el valor del anfitrión a la serie (`VersusScreen::setBoostedMoves`,
 `SeriesSetup::boostedMoves`).
 
+## Flechas de daño
+
+El ajuste `damage_arrows` (fila «Flechas de daño», «Damage arrows» en inglés, pestaña Interfaz, activo por defecto,
+guardado en los ajustes del usuario) es uno de los interruptores propios de la interfaz. La pantalla de combate publica,
+junto a cada número, cómo le va a la especialidad de la técnica del golpe contra la del defensor
+(`battle.damage.advantages`, `game::battle::advantageOf` sobre la suma de afinidades de la fórmula de daño, 30 la neutra
+en las reglas del original): al menos 4/3 de ella es una ventaja, 5/3 una grande, 4/5 o menos una desventaja, menos de la
+mitad una grande. `battle.numbers()` la da como `advantage` salvo con la opción apagada, y el documento de combate dibuja
+una flecha verde arriba o una roja abajo tras las cifras, dos si la diferencia es grande. Los números no cambian, así que
+la opción no oculta nada.
+
+## Efectos del clima
+
+El ajuste `weather_effects` (fila «Efectos del clima», «Weather effects» en inglés, pestaña Juego, activo por defecto,
+guardado en los ajustes del usuario bajo `rules`) llega a `session::WorldWeather::setEffects` en `applyPlayOptions`.
+Activo, el clima del campo cambia el juego: el daño de las técnicas por especialidad en los combates de campo (el HUD
+del combate muestra el clima y lo que favorece y frena), las especies salvajes que trae cada clima y la felicidad del
+compañero bajo el clima que a su especie le gusta o no (se ve en la página de estado del menú del compañero), y cansancio y una pequeña posibilidad de enfermar tras horas
+al aire libre con lluvia, nieve o tormenta, cuánto pican los peces, y cuánta carne da la granja tras días húmedos o secos. Apagado, ninguna regla lee el clima. `PlayPresenter` mantiene
+las estaciones de las reglas al paso de las del campo, y `--weather <kind>` fuerza también el clima de las reglas
+([weather](../game/weather.md#efectos-del-clima)).
+
+## Evolución salvaje
+
+El ajuste `wild_evolution` (fila «Evolución salvaje», «Wild evolution» en inglés, pestaña Juego, apagado por defecto,
+guardado en los ajustes del usuario) llega a `session::BattleFighters::setWildEvolution` en `applyPlayOptions`. Activo y
+con un ruleset cuyo `battle_extras` tenga el bloque `wild_evolution`, `BattleAdapter` arma la forma siguiente de cada
+enemigo salvaje (`wildFormOf`) y un enemigo más débil puede evolucionar una vez en el combate
+([combate](../game/battle.md#extras-del-ruleset)). La pantalla de combate dibuja el NPC del enemigo con la especie nueva
+(`SpeciesModels::showNpcSpecies`) y le devuelve el modelo de antes al terminar.
+
 ## Postura inicial
 
 El ajuste `battle_start_stance` (fila «Postura inicial», «Starting stance» en inglés, pestaña Juego, valores
@@ -768,6 +799,55 @@ al azar en cada fotograma.
   están sacadas del decomp; falta medirlas en el original (`_work/tmp/measure-queue.md`).
 - Diferencia: el original quita la sombra del jugador al empezar (`PLAYER_SHADOW_ENABLED = 0`); dwe la sigue
   dibujando mientras el jugador no se ha apagado del todo (`FieldStage::playerFade` mayor que 0).
+
+## Nueva partida+
+
+Una partida terminada puede empezar de nuevo con su historial. Cuando hay un guardado manual escrito tras el final
+(`SaveFlow::clearedSave`, el `cleared` de la sección del campo), el menú principal muestra **Nueva partida+** bajo
+Continuar; justo después del final (`TitleMenu::offerNewGamePlus`) el menú empieza en esa entrada. Al elegirla se
+abren las ranuras vacías, como en una partida nueva (Esc vuelve); la partida nueva juega con el ruleset y el modo de
+ese guardado, así que se salta las preguntas de modo y reglas, y la apertura hace sus preguntas como siempre.
+
+El juego carga el guardado terminado más reciente, guarda su historial y empieza una partida nueva encima
+(`session::startNewGamePlus`, `captureCarry`/`applyCarry`): la tabla (las especies criadas), las medallas (leídas
+con `hasMedal`, puestas de nuevo como sus triggers de la historia), la colección de cartas, las técnicas aprendidas
+(sumadas a las del nuevo compañero) y el nivel de entrenador. Todo lo demás empieza como en una partida nueva. El
+guardado terminado queda como estaba. Sin guardado terminado la entrada no aparece y el título es el del juego base.
+
+Un ruleset elige qué se conserva con `plus_keeps` en su `new_game.yaml` (`NewGamePlusKeeps`, `keptCarry`); el resto
+empieza como en una partida nueva. Sin la clave se conserva todo, como arriba.
+
+```yaml
+plus_keeps: [chart, medals, cards, techniques, tamer_level, look]   # cualquiera de ellos; [] no conserva nada
+```
+
+## Retroceder y el rito del regreso
+
+Dos extras de la máquina de guardado que enciende un ruleset con su sección `partner_rewind` (ningún ruleset base la
+tiene, así que la máquina es la del juego base). Encendidos, la máquina los pregunta antes de sus cuadros de siempre,
+cada uno con una pregunta de sí o no que empieza en no (Esc responde no):
+
+- **Retroceder** (`devolve: true`): el compañero vuelve a la forma que tenía antes, con la evolución de siempre, y
+  hay que entrenarlo de nuevo. Recupera las estadísticas con las que llegó a esa forma, con HP y MP llenos; sus
+  técnicas se quedan. La máquina recuerda las últimas cinco formas y sus estadísticas de llegada (`PartnerRewind`,
+  guardadas en la sección `partner_rewind` como `line`, `line_stats` y `arrived`), un uso cada una; un renacimiento
+  las olvida. Una forma recordada sin estadísticas (un guardado de antes de que se registraran) queda con las que da la
+  evolución. Con `devolve_needs_new_game_plus` (por defecto) solo se ofrece en una partida empezada como
+  [Nueva partida+](#nueva-partida).
+- **Rito del regreso** (`rite_from_level`, 4 para Campeón): un compañero de ese nivel o más puede terminar su vida
+  por elección. Muere de muerte natural al cerrarse la máquina (pasada la hora que lo protege al despertar, como
+  cualquier muerte natural), así que la caja de huevos y las estadísticas heredadas siguen como siempre. Un compañero
+  con felicidad de al menos `keepsake_happiness` deja un objeto `keepsake`, que va a la bolsa al nacer el huevo.
+- Ninguno toca el linaje del compañero (`PartnerState::lineage`, ver el módulo del compañero): una forma retrocedida
+  sigue en él, aunque ya no en vigor, y el renacimiento del rito abre una vida nueva que conserva las anteriores,
+  también en la partida guardada.
+
+La primera vez que la máquina de una partida ofrece un extra puede mostrar antes una presentación: el `intro` del
+ruleset lista claves de texto, un cuadro cada una, cualquier botón para la siguiente (la vista `intro` de
+`ui/save_machine`). Sin `intro` no se muestra nada. El pack del juego trae `save.machine_extras_intro`,
+`save.machine_extras_intro_devolve` y `save.machine_extras_intro_rite` para eso, en todos los idiomas; un mod puede
+nombrar sus propias claves. Se guarda si ya se mostró (`intro_seen`), y una partida nueva o una Nueva partida+ la
+vuelve a mostrar.
 
 ## Muerte y renacer
 
@@ -1339,8 +1419,11 @@ and shows a moment after it leaves` y `the HUD draws no minimap under a window, 
 
 Mejora opcional, encendida por defecto: el ajuste `bulk_trades` (fila «Cambios en lote» de las opciones del menú de
 pausa, guardado en los ajustes del usuario) llega desde `PlaySession::setBulkTrades` a `TradeScreen::setBulk` y a
-`CardPacks::setBulkPacks`. Encendido, el trueque de objetos y los sobres de la tienda de cartas preguntan cuántos de una
-vez; apagado, van de uno en uno como el original. Las reglas y la prueba de igualdad están en
+`CardPacks::setBulkPacks` y `MeritShopScreen::setBulk`. Encendido, el trueque de objetos, los sobres de la tienda de
+cartas y el canje de méritos (cartas que da y objetos que toma) preguntan cuántos de una vez, y la granja de carne vende
+en un puesto en cualquier cantidad (mejora de historia 3, `StoryImprovement::BulkTrades`;
+[puestos](../../modding/story.md#puestos)); apagado, van de uno en uno como el original. Las reglas y la prueba de
+igualdad están en
 [screens.md](screens.md#cambios-en-lote).
 
 ## Requisitos de evolución
@@ -1440,6 +1523,23 @@ Medido: ruta de prueba con el jugador «WWWWWWWWWWWW» y el compañero «Barthol
 caja de nombres en la entrevista (la clave `new_game_scene: true`); capturas antes/después
 en las dos pieles.
 
+## Nombre del compañero opcional
+
+Mejora opcional, apagada por defecto (no cambia ninguna regla): el ajuste `optional_partner_name` (fila
+«Nombre del compañero opcional» de la pestaña de juego de las opciones, guardado en los ajustes del usuario).
+Encendida, el cuadro de nombres (el de la apertura y el de la rutina 32) acepta OK sin nombre cuando pide el
+del compañero: el compañero queda sin nombre propio y se le llama por su especie, así que su nombre lo sigue
+al evolucionar o renacer (los sitios que dibujan el nombre ya caen en la especie: `partnerNameOf`,
+`StoryPageText::partnerName`). En la apertura, la pregunta de confirmación muestra el nombre de la especie. El
+nombre del jugador sigue pidiendo al menos una letra, y con la opción apagada OK sin nombre se rechaza como en
+el original (`tickNamingBox`).
+
+| Dónde | Qué |
+|---|---|
+| `flow/options/NamingEditor.cpp` (`accept`) | OK sin nombre pasa solo para el compañero y solo con la opción |
+| `flow/new_game/InterviewBox.hpp` (`InterviewNames::shownPartner`) | El nombre de la especie en las líneas de la apertura mientras el compañero no tiene nombre |
+| Prueba | `naming_box_tests.cpp` ("OK with no name keeps the partner unnamed only with the optional partner name") |
+
 ## Nombres en todos los idiomas
 
 Un añadido del motor para los idiomas con otros alfabetos (no cambia ninguna regla). La rejilla del ruleset
@@ -1491,6 +1591,40 @@ distingue: el botón de menú sigue volviendo atrás como antes.
 |---|---|---|---|---|
 | Descripción del objeto en la tienda | `tickItemMenu`: Start sobre una fila llama a `createItemMenuDescriptionBox` (caja de 264 × 22 junto a la fila); `tickItemMenuDescriptionBox` la cierra con aceptar, cancelar o Start | `ShopScreen` pasa a la fase `description` con la fila del cursor (`shop_cursor`) y publica `shop.described` y la descripción de cada fila; el documento muestra la caja en el sitio de la de la bolsa | Ruta `route-shop-description.yaml` (en las dos pieles: Pausa abre y aceptar cierra la caja, que no tapa la lista) | Igual que el original |
 
+## Recordar el sitio de la tabla
+
+Mejora opcional, apagada por defecto (no cambia ninguna regla): el ajuste `remember_chart_place` (fila «Recordar el
+sitio de la tabla» de la pestaña de interfaz de las opciones, guardado en los ajustes del usuario; el menú de pausa
+lo lee solo). Encendida, una vez mostrada la tabla de evolución en una partida, la página del jugador vuelve a
+abrirse en la pestaña donde se dejó, la tabla en su página y su cursor en vez de la casilla del compañero, y la
+tarjeta de requisitos se abre otra vez si estaba abierta al cerrar el menú; al reabrir la tarjeta de la misma forma,
+su cursor vuelve al destino donde estaba. Apagada, lo del original: la página empieza en su primera pestaña y la
+tabla en el compañero.
+
+| Dónde | Qué |
+|---|---|
+| `ui/pause_menu/chart/page.lua` (`remembers`, `go_back`, `show`) | La página y el cursor de la tabla entre visitas |
+| `ui/pause_menu/player.lua` (`enter`, `show_tab`) | La última pestaña y la tarjeta abierta otra vez |
+| `ui/pause_menu/chart/detail.lua` (`show`) | El cursor de la tarjeta otra vez en el mismo destino |
+
+## Iconos animados
+
+Mejora opcional, apagada por defecto (no cambia ninguna regla): el ajuste `animated_icons` (fila «Iconos animados» de
+la pestaña de interfaz de las opciones, guardado en los ajustes del usuario; el menú de pausa lo lee solo). Cada
+icono de especie de la tabla y de la Ciudad son dos fotogramas de 16 × 16 lado a lado (las casillas de la hoja de la
+tabla y el `icon.png` de 32 × 16 de una especie de la comunidad,
+[formats/evolution-tree.md](../../formats/evolution-tree.md)); el original muestra el segundo solo bajo el cursor de
+la tabla, como destello. Encendida, cada icono criado de la tabla y cada residente de la Ciudad alterna sus dos
+fotogramas, medio segundo cada uno (20 pasos por segundo, diez en cada fotograma), cada icono tres pasos después del
+anterior para que no se muevan a la vez; el icono bajo el cursor conserva el destello del original. Un residente que
+falta (su silueta gris) se queda quieto. Apagada, los iconos quedan quietos como en el original.
+
+| Dónde | Qué |
+|---|---|
+| `ui/pause_menu/chart/page.lua` (`idle_frame`, `tick_icons`) | Los fotogramas de la tabla y el destello del cursor |
+| `ui/pause_menu/city.lua` (`tick_icons`) | Los residentes de la Ciudad |
+| `ui/pause_menu/player.lua` (`tick_icons`) | La pestaña mostrada mueve sus iconos |
+
 ## Extras de la tienda
 
 Mejora opcional, apagada por defecto: el ajuste `shop_extras` (fila «Extras de la tienda», «Shop extras» en inglés,
@@ -1502,6 +1636,23 @@ le quedará tras la compra o la venta (`shop.amount.owned`, `shop.amount.money_a
 vista. Apagado, la tienda del original. Cubre las tiendas de objetos y el reciclaje; las tiendas de cartas y de
 méritos no. Lo comprueban la ruta `route-shop-description.yaml` (compra uno y la fila pasa a `x1`) y
 `bag_tests.cpp` («the total of an item counts every stack…», `Inventory::totalOf`).
+
+El banco de objetos (el que abre la historia) también la lee: encendida, cada fila de sus dos
+listas muestra el icono del objeto antes del nombre, como la lista del canje de méritos (`itemKeeperSettings` publica
+`item_keeper.<lista>.<fila>.icon` e `icon_rect` desde `screens::itemIconOf`; `ui/item_keeper/logic.lua` los dibuja con
+`game_menu.draw_icon`). Los títulos de la ventana y las etiquetas de columna quedan en una línea en todos los idiomas y
+pieles, con o sin la opción.
+
+## Reducir destellos
+
+Una opción de accesibilidad, `reduce_flashes` (fila «Reducir destellos», «Reduce flashes» en inglés, pestaña Interfaz,
+**desactivada por defecto**, guardada en los ajustes del usuario, se aplica al momento): el rayo de la tormenta ya no
+parpadea sobre todo el mapa sino que crece una sola vez, lento y tenue (`lightningGlow`: como mucho una quinta parte
+del destello, en 1,2 s), y el destello de pantalla completa de una técnica (un velo aditivo, o uno opaco y claro,
+`reducedFlash`) solo suma una cuarta parte de su color. Los velos oscuros y los fundidos, las chispas y los quads con
+textura quedan igual. Solo cambia el dibujo: el combate, el trueno y el tiempo no cambian. Pruebas:
+`WeatherParticlesTests` («with reduce flashes the lightning swells softly…»), `ReducedFlashTests`,
+`ReduceFlashesSettingsTests`.
 
 ## Comida favorita
 
@@ -1745,6 +1896,19 @@ historia no llevan marca. `PlaySession::publishDangerMarks` pone cada marca un p
 |---|---|---|---|---|
 | Marca de peligro sobre salvajes fuertes | No existe | Un pequeño diablo morado, dibujo pixel propio, que flota suavemente sobre cada monstruo salvaje en pantalla que aplastaría al compañero; desaparece en batallas, menús y escenas | `danger_alert_tests.cpp` (exactamente 2,5 veces, compañero sin PV ni stats, PV de batalla, solo salvajes en pantalla, peleas de la historia fuera); `hud_fit_tests.cpp`; `title_options_tests.cpp`; `OptionsToggleRowsTests.cpp` | Mejora (opción) |
 
+## Calidad de vida
+
+Mejoras opcionales, activas por defecto, descritas en [la guía de calidad de vida](../../guides/quality-of-life.md).
+
+| Qué | Original | dwe | Test | Estado |
+|---|---|---|---|---|
+| Menú de cuidados (`care_menu`) | No existe | C o la cruceta arriba listan lo que necesita el compañero ahora, lo más urgente primero; una fila abre la bolsa con los objetos que lo atienden, regaña o explica; un aviso se ve mientras algo es urgente | `CareMenuViewTests.cpp`; `CareMenuUiTests.cpp`; `title_options_tests.cpp`; `action_map_tests.cpp` | Mejora (opción) |
+| Burbujas de cuidado (`care_bubbles`) | Solo las seis necesidades | PV y PM bajos (menos del 30%) con el icono de un objeto que cura, y un "!" mientras una regañina cuenta más, tras las necesidades | `CareMenuViewTests.cpp` (las alertas del HUD) | Mejora (opción) |
+| Esprintar (`sprint`) | No existe | Alt izquierdo o el gatillo derecho mantenidos al correr: 1,4 veces la velocidad de carrera | `PlayerMotionTests.cpp`; `player_commands_tests.cpp` | Mejora (opción) |
+| Filtro de la bolsa en combate (`battle_bag_filter`) | Toda la bolsa, lo inútil atenuado | Solo los objetos que el combate puede usar, juntos | `CareMenuUiTests.cpp` (combate, opción apagada) | Mejora (opción) |
+| Burbuja de la granja (`farm_bubble`) | Solo hablando se sabe si la granja de carne tiene cosecha | Una burbuja quieta con carne sobre el granjero mientras espera una cosecha (un día desde la última carne, o antes de la primera charla); oculta mientras corre un script | `FarmBubbleTests.cpp`; `CareMenuUiTests.cpp` (HUD); `title_options_tests.cpp` | Mejora (opción) |
+| PV y PM en el menú (`menu_vitals`) | El menú del campo no tiene PV ni PM | Los PV y PM del compañero (icono, actual/máximo, barra) en una caja bajo la del menú del campo | `CareMenuUiTests.cpp` (menú del campo); `title_options_tests.cpp` | Mejora (opción) |
+
 ## Objetos en el minimapa
 
 Mejora opcional, encendida por defecto (no cambia ninguna regla; el original no tiene minimapa): el ajuste
@@ -1976,10 +2140,10 @@ La página se divide en cuatro pestañas; cada fila sale en una sola:
 
 | Pestaña | Filas |
 |---|---|
-| Juego | Caminar con, Autoguardado, Mapa de la isla, Objetos en el minimapa, Cambios en lote, Nombres largos, Requisitos de evolución, Etapas canónicas, Extras de la ficha, Objetos raros, Combates rápidos, Vida de los rivales, Sesiones de gimnasio, Combates sin espera, Dificultad, Saltar evoluciones, Espacio tras los nombres, Exploración libre |
+| Juego | Caminar con, Autoguardado, Mapa de la isla, Objetos en el minimapa, Cambios en lote, Nombres largos, Nombre del compañero opcional, Requisitos de evolución, Etapas canónicas, Extras de la ficha, Objetos raros, Combates rápidos, Velocidad del juego, Pausa automática, Bits de combate, Vida de los rivales, Sesiones de gimnasio, Combates sin espera, Dificultad, Saltar evoluciones, Recuentos rápidos, Encuadrar compañeros grandes, Caminar como Rookie, Efectos de stream, Espacio tras los nombres, Exploración libre |
 | Gráficos | Pantalla, Sincronización vertical, Calidad automática, Escala de renderizado, Límite de fotogramas ([modo software](../../architecture/software-mode.md)), Movimiento suave, Escenarios en alta definición, Calidad de escenarios, Suavizado de bordes, Texturas de modelos, Personajes en 3D, Imágenes a pantalla ancha, Luz mejorada, Colores vivos, Sombras, Estilo chibi, Clima, Estaciones |
 | Sonido | Volumen de música, Volumen de efectos, Música continua, Reverberación |
-| Interfaz | Aspecto de la interfaz, Escala de la interfaz, Idioma, Texto con aspecto original, Carteles traducidos, Mostrar minimapa, Enemigos en el minimapa, Hora en dígitos, Aviso de guardado, Varias necesidades, Barra de reclutamiento, Extras de la tienda, Herramientas de desarrollo |
+| Interfaz | Aspecto de la interfaz, Escala de la interfaz, Idioma, Texto con aspecto original, Carteles traducidos, Mostrar minimapa, Enemigos en el minimapa, Hora en dígitos, Aviso de guardado, Varias necesidades, Barra de reclutamiento, Extras de la tienda, Recordar el sitio de la tabla, Iconos animados, Reducir destellos, Herramientas de desarrollo |
 
 Exploración libre va la última de Juego (decidido por el coordinador, 2026-11-10): la pestaña se abre con el foco en
 su primera fila, así que abrir las opciones con Escape y confirmar nunca la enciende sin querer.
@@ -2241,7 +2405,8 @@ siguen contando a esas especies como nivel 5.
 Huevo y Ultra quedan definidos (`pause_menu.chart_stage.*`) pero sin especies. Encendido, el detalle de una casilla
 dice su etapa canónica («Supremo» para una Mega).
 
-La caja Mega roja (`.stage-5`) sale cuando el árbol tiene alguna especie Mega: con la opción encendida, las que la
+La caja Mega (`.stage-5`, en el color Mega de la skin) se dibuja siempre, vacía mientras el árbol no tiene especies Mega
+(petición del usuario, 2026-12-12; antes solo salía con alguna). Sus especies: con la opción encendida, las que la
 serie llama Mega (`mega_order` en `ui/pause_menu/chart/layout.lua`: `species_v`, `species_bd`, y `species_o` y
 `species_t` cuando el ruleset los trae), y con el paso Mega, aunque la opción esté apagada, las Megas del ruleset
 (`player.chart.mega`). Va en la misma página, a la derecha de la de Ultra y de su misma altura: las seis cajas (Bebé I,
@@ -2291,7 +2456,8 @@ segundo como las cajas del original, o continuo con «Movimiento suave». Mientr
 las casillas de las páginas que no se ven quedan ocultas (`.off-page`) para que el puntero no las toque. El cursor y
 el detalle funcionan igual en todas las páginas. La rueda llega a Lua con `event.wheel`
 ([editar menús](../../guides/edit-menus.md)). Sin especies Mega y con todo en su rejilla (las reglas del original)
-no hay caja Mega, ni flechas, ni página 2, y el árbol es el del original píxel a píxel.
+no hay flechas ni página 2, y las casillas del original siguen en sus cajas, con las columnas de Maduro y Ultra a 66dp
+para que la caja Mega vacía quepa a su lado.
 
 El árbol se abre en la página de la celda del compañero con el cursor sobre ella (`player.chart.partner`, su número de
 especie, -1 si no hay), y el compañero siempre cuenta como conocido, así que un compañero inicial aleatorio se marca
@@ -2323,6 +2489,30 @@ contenido oculto (rulesets `oculto` u `oculto_mega`, que traen la sección `rare
 azar pueden dejar un objeto raro de evolución en vez del suyo
 ([evolution.md](../game/evolution.md#objetos-raros-de-evolución)). Apagado, o con el ruleset `original`, los objetos
 del campo son los del original. Su ayuda (`pause_menu.help.rare_items`) avisa de que necesita el contenido oculto.
+
+## Recogidas diarias del suelo
+
+Una mejora del motor, encendida por defecto: en el original los scripts de cabecera del mapa ponen de nuevo los
+objetos del suelo en cada carga, así que salir y volver a entrar los multiplicaba. La sección `daily_pickups` (esquema
+`ruleset_daily_pickups`, en el ruleset `original` con `once_per_day: true`, así que la tienen todos los rulesets base)
+hace que cada punto del suelo dé su objeto una vez por día del juego; un ruleset que pone `once_per_day: false`
+devuelve el comportamiento del original:
+
+```yaml
+# rules/<id>/daily_pickups.yaml
+once_per_day: true          # los objetos del suelo de los scripts
+maps:                       # puntos que añade un paquete, opcional
+  algun_mapa:
+    - { cell: [12, 7], item: algun_objeto }
+```
+
+`DailyPickups` (un sistema de la sesión) guarda los puntos recogidos hoy, como `mapa@columna,fila` y el día, en su
+propia sección de guardado `daily_pickups`; una partida guardada de antes empieza sin ninguno, y solo se escriben los
+de hoy. Con `once_per_day`, `FieldItemsAdapter::spawnItem` deja fuera el objeto de un script en un punto recogido hoy,
+y `FieldItemPickups::pickUp` marca el punto cuando el jugador lo coge (lo que suelta un enemigo vencido nunca es un
+punto). Los puntos de un paquete aparecen al cargar el mapa (`FieldItemsAdapter::loadMap`, tras los objetos raros),
+también una vez al día, diga lo que diga `once_per_day`. Al día siguiente del juego cada punto vuelve a dar. Pruebas:
+`DailyPickupsTests.cpp`.
 
 ## Probabilidad de los raros errantes
 
@@ -2389,6 +2579,50 @@ gatillo derecho del mando, pone y quita el doble) y `fast` (empieza al doble y l
 | Momentos de reacción | El jugador carga el golpe final pulsando (`command_menu.c: BTL_tickFinisherChargeup`), revive al compañero caído antes de que acabe la cuenta (`BTL_tickDeathCountdown`) y lanza objetos con la bolsa abierta | Mientras se carga el golpe final, corre la cuenta del compañero caído, la bolsa está abierta o hay un objeto en la mano o en el aire, el combate va a la velocidad del original (`BattleScreen::reacting`), así el doble nunca quita tiempo para reaccionar | «a fight waits at the original's speed while the player has to react» | Mejora (opción) |
 | Indicador | — | Con el doble puesto, el documento de combate muestra «x2» abajo a la derecha (`battle.fast`) | en vivo | Mejora (opción) |
 | Campo, menús y escenas | — | Solo el combate (de su inicio a su caja final, `BattleScreen::fighting`) va al doble; el campo, los menús, las escenas y los torneos fuera del combate van a su velocidad | «fast runs a fight at two ticks a frame, never the field…» | Mejora (opción) |
+
+## Velocidad del juego
+
+Una mejora opcional, x1 por defecto: el ajuste `game_speed` (fila "Velocidad del juego" de la pestaña Juego de las
+opciones, también en el título, guardado en los ajustes del usuario) tiene tres valores, `x1` (el original), `x2` y
+`x4`. Lo lleva `GameSpeedChanger` (`GameSpeed.hpp`) en el `FrameTiming` del bucle: mientras corre una partida, cada
+tick del reloj ejecuta esa cantidad de ticks del juego, así que todo va más rápido, el campo, los menús, las escenas,
+los combates y la hora del día, como el avance rápido de un emulador. Cada tick es el del original, así que los
+resultados no cambian. El sonido y el tiempo de juego siguen el reloj real. Se suma a los
+[combates rápidos](#combates-rápidos) (x4 y un combate rápido corren ocho ticks por imagen); los momentos de reacción
+de un combate (`BattleScreen::reacting`) y una partida cooperativa, que comparte el reloj de la sala, se quedan en x1,
+igual que el título y sus menús. Si una imagen no alcanza para los ticks, el bucle los descarta como siempre
+([Ritmo del bucle](#ritmo-del-bucle)), así que una máquina lenta solo acelera menos. Pruebas: `GameSpeedTests.cpp`.
+
+## Pausa automática
+
+Una mejora opcional, desactivada por defecto: el ajuste `auto_pause` (fila "Pausa automática" de la pestaña Juego de
+las opciones, guardado en los ajustes del usuario). El original no tiene ventana, y dwe sigue corriendo detrás de
+otras ventanas, música incluida ([audio](../../architecture/audio.md)). Con la opción, cuando la ventana pierde el
+foco (`platform::FocusLost`, el foco perdido de SDL) el siguiente tick abre la caja de pausa de Start como si se
+pulsara P (Start en el mando) (`PauseBox::focusLost`), donde esa pausa está permitida (no en el título, sobre un
+vídeo, una caja de nombre o un fundido). Nunca termina una pausa: al volver, el jugador pulsa P otra vez. Prueba:
+`pause_box_tests.cpp` ("losing the focus…").
+
+## Bits de combate
+
+Una mejora activada por defecto: el ajuste `battle_bits` (fila "Bits de combate" de la pestaña Juego de las
+opciones, guardado en los ajustes del usuario): x1, x2, x3 o x5, **x3** si no se eligió (también con ajustes
+antiguos). x1 paga los bits del original. Los bits de un combate ganado son los bits de los enemigos × el
+`won_bits.percent` del ruleset / 100 × el multiplicador ([combate](../game/battle.md), «Bits de combate»); el tope
+de dinero de la bolsa sigue aplicando. `BattleRewardOptions` guarda el ajuste y `BattleFighters::setBitsMultiplier`
+lo pasa a cada combate. Pruebas: `BattleRewardOptionsTests.cpp`, `ExtrasTests.cpp` ("the battle bits option…").
+
+## Capturas de pantalla
+
+Una mejora sin opción (el original no tiene; dwe solo capturaba dentro de los informes de F12): la acción `screenshot`,
+F8 o Impr Pant donde el escritorio se la deja al juego, guarda la siguiente imagen dibujada como PNG en la carpeta
+`screenshots` de la carpeta de datos del usuario (`~/.local/share/dwe/screenshots` en Linux, `%APPDATA%` en Windows), con
+el nombre `dwe-AAAAMMDD-HHMMSS.png` (`-2`, `-3`… para varias en el mismo segundo). Funciona en cualquier sitio, el título
+y los menús incluidos. Cuando el archivo está escrito, el documento `screenshot_notice` muestra una tarjeta pequeña
+arriba a la derecha durante tres segundos, "Captura guardada" y el nombre del archivo (o "No se guardó la captura" si no
+se pudo escribir; el log dice por qué), así que la tarjeta nunca sale en la imagen. Cada skin le da el estilo de sus
+otros avisos. El código es `ScreenshotTaker` (`ScreenshotTaker.hpp`, `UiFrame::screenshot`); prueba:
+`ScreenshotTakerTests.cpp`.
 
 ## Vida de los rivales
 
@@ -2480,6 +2714,88 @@ inglés, pestaña Juego, guardado en los ajustes del usuario). Con ella, confirm
 evolución ([La escena de evolución](#la-escena-de-evolución)) la acaba al momento (`EvolutionScene::skip`): se repone el
 campo y se dibuja la forma nueva. El resultado es el mismo: la evolución ya está hecha en el estado del compañero antes
 de la escena, que solo la enseña. Sin la opción la escena del original dura sus 0x162 cuadros y no atiende botones.
+
+## Recuentos rápidos
+
+Mejora opcional, apagada por defecto: el ajuste `fast_tallies` (fila «Recuentos rápidos», pestaña Juego, guardado en
+los ajustes del usuario). El original cuenta la caja de stats tras una sesión de entrenamiento y la caja final tras un
+combate de punto en punto por fotograma después de esperar 100 fotogramas; confirmar o cancelar (Enter o Esc en el
+teclado) ya suma el resto de golpe. Con la opción:
+
+- Entrenamiento: `RuleChoices::fastTallies` cambia las reglas del gimnasio como cualquier opción de reglas:
+  `count.delay_frames` al 20 % (20 fotogramas) y `count.points_per_frame` (un valor del motor, 1 en el `gym.yaml` del
+  original) a 5. `StatCountup` cuenta cada fotograma hasta esos puntos del primer stat con ganancia pendiente, con el
+  mismo tope.
+- Combate: `ui/battle/ending/boxes.lua` lee la opción con `options.get`: una quinta parte de
+  `battle.end.count_delay_frames`, cinco puntos de un stat por fotograma y los bits en 20 fotogramas como mucho.
+- Las dos cajas muestran la tecla que salta el recuento mientras corre (`common.skip_count`, el aviso de confirmar).
+
+Las ganancias son las mismas: la sesión o el combate ya las dio, las cajas solo las muestran. Pruebas:
+`StatsBoxTests.cpp` («points_per_frame counts several points a frame, capped») y `rule_options_tests.cpp`
+(«fast_tallies shortens the gym count's wait…»).
+
+## Encuadrar compañeros grandes
+
+Mejora opcional, apagada por defecto: el ajuste `frame_tall_partner` (fila «Encuadrar compañeros grandes», pestaña
+Juego, guardado en los ajustes del usuario; `FieldCamera::setFrameTallPartner`). La cámara del campo del original solo
+sigue al jugador (`FieldCameraFollow`), así que un compañero muy alto puede quedar medio fuera de la pantalla. Con la
+opción, mientras la cámara sigue al jugador y ningún script la mueve, `FieldCamera::followPixel` proyecta sobre el fondo
+los pies y la cabeza del compañero (la `height` de su especie por la escala con que se dibuja). Con un compañero de más
+de 450 unidades desplaza el foco hacia el centro de la caja que forman el jugador y el compañero (`framingTarget`), como
+mucho 24 píxeles a los lados, 64 hacia arriba y 24 hacia abajo desde el jugador, así el jugador nunca sale de la
+pantalla. El desplazamiento avanza 3 píxeles por tick del original (60 por segundo) en cada eje y se asienta
+(`PartnerFraming`); se queda quieto mientras la cámara está retenida (un combate, un cambio de mapa) y vuelve al jugador
+cuando el compañero vuelve a ser pequeño o se apaga la opción. El movimiento que sigue la cámara es el del jugador, como
+antes: el desplazamiento solo se suma. Pruebas: `CameraFollowTests.cpp` («a tall partner's framing…»).
+
+
+## Caminar como Rookie
+
+Una mejora opcional, desactivada por defecto (el dueño la pidió apagada): el ajuste `walk_as_rookie` (fila "Caminar como
+Rookie", pestaña Juego, guardado en los ajustes del usuario; `WalkAsRookie`, `WalkAsRookie.hpp`). Con ella, un
+compañero más allá de Rookie camina por el campo dibujado como el Rookie que fue en esta vida: el último Rookie de las
+formas por las que pasó (`PartnerRewind::line`, que toda partida registra para el
+[retroceso](#retroceder-y-el-rito-del-regreso) de la máquina de guardado). Su forma real vuelve para un combate
+(`BattleScreen::active`), una evolución, la escena de muerte, el gimnasio, la pesca y el curling, y siempre en una
+partida cooperativa. Solo cambia el dibujo (`SpeciesModels::showPartnerSpecies`): stats, técnicas, cuidados y la partida
+guardada son los de la forma real. Un compañero cuya línea no tiene Rookie (una partida de antes de que se registrara la
+línea, o uno renacido que aún no creció) camina como sí mismo.
+
+Diferencias con el mod que la inspiró: el cambio es inmediato, sin efecto propio (el campo muestra el nuevo modelo en la
+siguiente imagen), y las formas que el mod deja visibles a propósito (sus formas de castigo) caminan como su Rookie como
+cualquier otra. Prueba: `WalkAsRookieTests.cpp`.
+## Efectos de stream
+
+Un extra opcional para quien hace streams, apagado por defecto: el ajuste `stream_effects` (fila "Efectos de stream"
+de la pestaña Juego de las opciones). Mientras está encendido y se juega una partida, los espectadores de un stream
+votan pequeños efectos para el compañero, o pagan por uno, y el juego muestra la votación en una tira arriba a la
+izquierda (el documento `stream_notice`, con un aspecto en cada skin). El juego no abre ninguna conexión de red ni
+guarda cuentas ni claves: la entrada es el propio bot de chat del streamer (cualquier herramienta que pueda añadir una
+línea a un archivo, con las credenciales del propio streamer).
+
+- **Carpeta.** `stream/` en la carpeta de datos del usuario del juego (junto a `screenshots/`). El juego crea
+  `inbox.txt` y escribe allí `overlay.html`, `overlay.json` (el estado de la votación, dos veces por segundo como
+  mucho) y `overlay.txt`.
+- **Bandeja.** Una línea cada cosa: `vote <espectador> <número o id del efecto>`, `donate <espectador> <cantidad>
+  [id del efecto]` y `trigger <espectador> <id del efecto>` (una recompensa del canal). Solo cuentan las líneas
+  añadidas después de encender la opción; un archivo que se acorta se vuelve a leer desde el principio. Cada
+  espectador vota una vez por votación; los nombres pierden `|` y los caracteres de control y se cortan a 24 bytes.
+- **Efectos.** Datos del pack, `stream/effects.yaml` (esquema `stream_effects`): `vote_seconds` (60), `choices` (3)
+  y `effects`, cada uno con `id`, el `name` del overlay, `lines` de consola (solo `partner_set`, `sleep`, `toilet`,
+  `give_item`, `clock_speed` y `scold`, con un argumento simple; lo demás se rechaza al leer el archivo y otra vez
+  antes de ejecutarlo), líneas `undo` opcionales que corren tras `seconds`, un `cooldown` (120 s) y la `donation` que
+  lo dispara al momento (sin ella, las donaciones no lo eligen). Las pantallas del juego nombran un efecto con el
+  texto `stream_effects.<id>`. El pack del juego trae ánimo, mal humor, segundo aire, agotado, la naturaleza llama,
+  hora de la siesta y un reloj rápido de 30 segundos.
+- **Rondas.** Cada votación ofrece los siguientes efectos que no se están enfriando; al terminar se dispara el más
+  votado (ninguno sin votos). Una pausa, una película o una pregunta detienen la ronda y la bandeja; fuera de una
+  partida y en un mundo cooperativo compartido la bandeja se lee y se descarta. Apagar la opción ejecuta las líneas
+  `undo` pendientes.
+- **Overlay.** En OBS, añade una fuente Navegador con "Archivo local" apuntando a `overlay.html` (lee `overlay.json`
+  cada segundo), o una fuente de Texto que lea `overlay.txt`.
+- **Código.** `stream/StreamEffects.hpp` (catálogo, líneas de la bandeja, `StreamRound`), `stream/StreamInbox.hpp` y
+  `stream/StreamDirector.hpp` (archivos, líneas de consola, tira), llamados desde `UiFrame`. Pruebas:
+  `StreamEffectsTests.cpp`.
 
 ## Mejoras de evolución
 

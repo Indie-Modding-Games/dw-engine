@@ -39,8 +39,12 @@ A new route enters the gate's `daily` level on its own (every `route-*.yaml` in 
   `expect_text_fits`, `expect_frame`), not only with screenshots: a screenshot does not fail on its own.
 - `remember_frame: <name>` keeps the next frame; `expect_frame: {like: <name>, layout, detail, timeout}` waits until a
   frame passes for it ([checking a frame](../../architecture/render.md#checking-a-frame)).
+- `show: <document>` shows a UI document that has no way in on this platform (the touch layout editor's bar on the
+  desktop), so a skin sheet can capture it.
 - Anything the game decides by chance goes in `when` or `script_if` steps, so the route passes with any roll.
 - A route that comes from an F12 report carries its save (`load_save:`, relative to the route).
+- A route can start with given player settings (`settings:`, a settings.yaml relative to the route), read and
+  never written; without it the run plays with the defaults and never touches the player's settings.
 - The exit code is 0 if everything passes, 2 if it passes but `walk_to` or `wait` steps were skipped, and 1 if it fails.
 
 ## Running one

@@ -1,0 +1,80 @@
+# What the field's weather changes in play (an engine improvement: the original has no weather), while the
+# weather_effects option is on. Format: apps/docs/modules/game/weather.md, «Weather effects».
+
+# Field battles: the damage of each specialty's techniques, in percent, both sides alike. Mild on purpose: a
+# weather tips a close fight, it never decides one.
+battle:
+  clear: {fire: 10, ice: -10}
+  light_rain: {fire: -10, ice: 5}
+  heavy_rain: {fire: -20, ice: 10}
+  light_snow: {ice: 10, fire: -10}
+  heavy_snow: {ice: 20, fire: -20}
+  fog: {filth: 10, air: -10}
+  storm: {air: 20, mech: -10, fire: -20}
+  wind: {air: 15, earth: -10}
+
+# Who a weather brings, kept rare: a plain wild enemy has `chance` in 100 of being one of these species of its own
+# stage while the weather lasts (a rookie stays a rookie). Cold weathers bring the ice species, rain the water ones,
+# storms and wind the flyers, fog the ghosts.
+spawns:
+  clear: {chance: 5, species: {flar: 1, mera: 1, sndy: 1}}
+  light_rain: {chance: 8, species: {otam: 2, beta: 2, modo: 1, geco: 2, shel: 1}}
+  heavy_rain: {chance: 12, species: {otam: 2, beta: 2, modo: 1, geco: 2, shel: 1, sira: 1}}
+  light_snow: {chance: 8, species: {ykag: 2, sngb: 2, yuki: 2, icdv: 1}}
+  heavy_snow: {chance: 12, species: {ykag: 2, sngb: 2, icem: 1, yuki: 2, icdv: 1, hyog: 1, garu: 1}}
+  fog: {chance: 10, species: {tuka: 1, bake: 2, soul: 1}}
+  storm: {chance: 10, species: {elec: 2, aird: 1, unim: 1, kabu: 1}}
+  wind: {chance: 8, species: {yanm: 2, piyo: 1, bird: 1, pidd: 1, coca: 1}}
+
+# The partner's favourite weather: one point of happiness every two game hours outdoors under the weather it likes, one
+# less under the one it dislikes. A species takes its first specialty's likes unless it has its own row.
+mood:
+  every_minutes: 120
+  liked: 1
+  disliked: -1
+  specialties:
+    fire: {likes: clear, dislikes: heavy_rain}
+    battle: {likes: clear, dislikes: fog}
+    air: {likes: wind, dislikes: heavy_snow}
+    earth: {likes: light_rain, dislikes: wind}
+    ice: {likes: heavy_snow, dislikes: clear}
+    mech: {likes: cloudy, dislikes: storm}
+    filth: {likes: fog, dislikes: clear}
+  species:
+    otam: {likes: heavy_rain, dislikes: clear}
+    geco: {likes: heavy_rain, dislikes: clear}
+    elec: {likes: storm, dislikes: heavy_rain}
+
+# Long bad weather: after three game hours in a row outdoors under rain, snow or a storm, each further hour tires the
+# partner a little and may make it sick (chances in 100). A partner whose favourite weather it is shrugs it off;
+# indoors the count starts over.
+exposure:
+  after_minutes: 180
+  every_minutes: 60
+  weathers:
+    light_rain: {tiredness: 1, sickness: 0}
+    heavy_rain: {tiredness: 2, sickness: 1}
+    light_snow: {tiredness: 1, sickness: 0}
+    heavy_snow: {tiredness: 2, sickness: 2}
+    storm: {tiredness: 3, sickness: 2}
+
+# Fishing: the fish bite more under cloud, fog and rain and less in storms, snow and wind (percent of their chance).
+fishing:
+  cloudy: 10
+  light_rain: 20
+  heavy_rain: 30
+  fog: 10
+  light_snow: -10
+  heavy_snow: -20
+  storm: -40
+  wind: -15
+
+# The farm's meat: a wet spell on the farm's map gives more, a dry one less (percent of what the script gives,
+# rounded, never under 1). The farm's town is rainy: about one day in five counts as wet, and one in six as dry.
+harvest:
+  scripts: [164, 207]
+  items: [meat, giant_meat, sirloin]
+  look_back_hours: 48
+  rain: [light_rain, heavy_rain, storm]
+  wet: {rainy_hours: 22, percent: 40}
+  dry: {rainy_hours: 6, percent: -30}

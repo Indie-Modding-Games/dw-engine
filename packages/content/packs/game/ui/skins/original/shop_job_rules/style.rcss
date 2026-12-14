@@ -8,7 +8,7 @@
 	padding-top: 9dp;
 	padding-bottom: 9dp;
 	font-size: 22dp;
-	line-height: 23dp;
+	line-height: 27dp;
 }
 
 #rules-head {

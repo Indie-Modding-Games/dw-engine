@@ -80,9 +80,9 @@ inline constexpr std::string_view LanguageChanged = "game: language changed to {
 inline constexpr std::string_view CannotChangeLanguage = "game: cannot change the language: {}";
 inline constexpr std::string_view FromSavedSetting = "saved setting";
 inline constexpr std::string_view FromSystem = "system locale or default";
-// The player's text font (text_font_setting.cpp): a name that is neither modern nor original.
+// The player's text font (text_font_setting.cpp): a name that is not one of the choices.
 inline constexpr std::string_view UnknownTextFont =
-    "game: unknown text font '{}'; use modern or original";
+    "game: unknown text font '{}'; use modern, original or classic";
 inline constexpr std::string_view UnknownSavedTextFont =
     "game: the saved text font '{}' is unknown; using the default";
 // The player's UI skin (ui_skin_setting.cpp): the id and why it cannot be put on.
@@ -111,6 +111,10 @@ inline constexpr std::string_view UnknownSavedWalkControl =
 // The battle speed (battle_speed.cpp): a saved value that is not normal, key or fast.
 inline constexpr std::string_view UnknownSavedBattleSpeed =
     "game: the saved battle speed '{}' is unknown; fighting at the original's speed";
+
+// The game speed (game_speed.cpp): a saved value that is not x1, x2 or x4.
+inline constexpr std::string_view UnknownSavedGameSpeed =
+    "game: the saved game speed '{}' is unknown; playing at the original's speed";
 
 // The field's shadows (graphics_options.cpp): a saved value that is not off, round or sun.
 inline constexpr std::string_view UnknownSavedShadows =

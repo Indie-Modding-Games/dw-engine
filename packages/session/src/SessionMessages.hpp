@@ -213,7 +213,8 @@ inline constexpr std::string_view StoryPatchNoScript =
 inline constexpr std::string_view StoryPatchBadSection =
     "story patch {}: section {} is outside 0 to 65535; it is left out";
 inline constexpr std::string_view StoryPatchEmpty =
-    "story patch {}: `sections` has no function under an integer key; it patches nothing";
+    "story patch {}: `sections` and `rewrites` have no function under an integer key; it patches "
+    "nothing";
 inline constexpr std::string_view StoryPatchLoaded = "story patch {}: script {}, sections {}";
 inline constexpr std::string_view StoryPatchShadowed =
     "story patches: script {} section 0x{:04x} runs {}; {} loses";

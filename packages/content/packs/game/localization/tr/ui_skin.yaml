@@ -1,0 +1,12 @@
+# The names of the game pack's UI skins in the menus (ui/skins/<id>/skin.yaml names its key). A mod's skin keeps its
+# name in a localization file of its own: one named ui_skin.yaml would replace this one whole.
+modern: "Modern"
+original: "Orijinal"
+pixel: "Piksel sanatı"
+devvago: "DevVago"
+# One line per skin under its name in the boot's box (ui/skin_picker); a mod adds one with its name's key plus
+# .hint.
+modern.hint: "Temiz paneller ve modern yazılar."
+original.hint: "Orijinalin menüleri, keskin biçimde yeniden çizildi."
+pixel.hint: "Lacivert pencereler ve piksel yazı tipleri."
+devvago.hint: "DevVago'nun tasarımı: gece mavisi ve derli toplu menüler."

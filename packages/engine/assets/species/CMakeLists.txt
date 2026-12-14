@@ -14,6 +14,7 @@ dwe_add_module(species
         src/catalog/EvolutionEdges.cpp
         src/chart/ChartLayout.cpp
         src/folder/EdgesYaml.cpp
+        src/folder/FinisherYaml.cpp
         src/folder/SoundsYaml.cpp
         src/folder/SpeciesYaml.cpp
         src/packs/LoadOrder.cpp

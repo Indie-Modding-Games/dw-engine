@@ -65,7 +65,12 @@ struct ScriptText {
 // Decodes the run of script text at the start of bytes: two-byte cells (four for code 0x03) up to a
 // 0x0D cell that is followed by a 0x00 byte, which ends the run with the cell it starts. Fails if
 // the run does not end inside the bytes.
-core::Result<ScriptText> decodeScriptText(std::span<const std::byte> bytes);
+// With PackedAscii a byte that is a letter, a digit, a space or one of . , : ; ? ! ' " + - = is
+// that one character (the one-byte text of ScriptDialect::Extended); the other cells stay two
+// bytes.
+enum class ScriptTextForm : std::uint8_t { Cells, PackedAscii };
+core::Result<ScriptText> decodeScriptText(std::span<const std::byte> bytes,
+                                          ScriptTextForm form = ScriptTextForm::Cells);
 
 // Encodes text written by decodeScriptText back to its bytes, final cells included.
 core::Result<std::vector<std::byte>> encodeScriptText(std::string_view text);

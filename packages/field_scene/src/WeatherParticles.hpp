@@ -70,6 +70,8 @@ struct WeatherFrame {
   float daylight = 1.0F;
   // Whether the wind carries dust (the dry areas) instead of leaves.
   bool dust = false;
+  // The "reduce flashes" option: the lightning swells softly instead of flickering.
+  bool reduceFlashes = false;
 };
 
 // A storm's lightning strike: when it flashes (in seconds of weather animation), how bright, 0 to
@@ -91,6 +93,11 @@ inline constexpr double LongestThunderDelay = 3.5;
 // How bright the lightning is at a moment, 0 to 1: a quick double flicker that fades in about half
 // a second.
 [[nodiscard]] float lightningFlash(double seconds);
+// The lightning with "reduce flashes" on: one slow, dim swell (at most ReducedFlashPeak of the
+// flash's brightness, over LightningGlowSeconds) in place of the quick flicker.
+inline constexpr float ReducedFlashPeak = 0.2F;
+inline constexpr float LightningGlowSeconds = 1.2F;
+[[nodiscard]] float lightningGlow(double seconds);
 
 // The weather look as drawn over a map: without its fog where the map draws its own mist (the
 // Misty Trees' renderMist), which is already as thick as the original gets.

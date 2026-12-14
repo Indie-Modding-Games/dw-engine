@@ -1,0 +1,44 @@
+# The developer menu (hidden, Ctrl+Shift+F9; apps/game/src/dev_menu_screen.hpp): runs console commands to
+# test the game.
+title: "Ontwikkelaarsmenu"
+items: "Voorwerpen"
+money: "Geld"
+clock: "Kloksnelheid"
+stats: "Stats"
+care: "Verzorging"
+evolve: "Evolueren"
+# The partner learns every technique its species can learn (no finisher).
+techniques: "Technieken"
+techniques_done: "Alle mogelijke technieken geleerd"
+warp: "Naar een kaart warpen"
+save: "Nu opslaan"
+close: "Sluiten"
+# How many of an item each entry of the list gives, {amount}.
+amount: "Aantal: {amount}"
+# Sets the money to {bits}.
+money_set: "Geld op {bits}"
+# The game clock at {speed} times its speed.
+clock_speed: "Klok x{speed}"
+# Offense, defense, speed and brains to {value}; HP and MP to {life}.
+stats_set: "Stats op {value} (HP en MP {life})"
+happiness_full: "Volledig geluk"
+discipline_full: "Volledige discipline"
+rested: "Geen vermoeidheid"
+no_mistakes: "Geen verzorgingsfouten"
+sleep: "Slapen"
+toilet: "Naar de wc"
+# What the menu did last, {what}.
+done: "Gedaan: {what}"
+# The developer switches, the first entry: each line names one and says {value}, on or off.
+settings: "Ontwikkelaarsinstellingen"
+dev_tools: "Ontwikkeltools: {value}"
+# Free exploration, a developer switch (apps/docs/architecture/script-warps.md).
+exploration: "Verkenningssnelkoppelingen (dev): {value}"
+on: "Aan"
+off: "Uit"
+# An evolve entry that shares its {name} with the partner form: a map character's copy and a story
+# scene's copy of the species, and the {number} of each when several copies are of one kind.
+map_copy: "{name} (NPC)"
+scene_copy: "{name} (scène)"
+map_copy_number: "{name} (NPC {number})"
+scene_copy_number: "{name} (scène {number})"

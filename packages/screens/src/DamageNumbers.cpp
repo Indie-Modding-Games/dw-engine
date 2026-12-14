@@ -34,7 +34,8 @@ double rounded(double value) {
 } // namespace
 
 void DamageNumbers::add(std::size_t fighter, std::int32_t value, NumberColour colour,
-                        std::optional<WindowFraction> feet, NumberIcon icon) {
+                        std::optional<WindowFraction> feet, NumberIcon icon,
+                        std::int32_t advantage) {
   if (fighter >= Fighters) {
     return;
   }
@@ -49,6 +50,7 @@ void DamageNumbers::add(std::size_t fighter, std::int32_t value, NumberColour co
                            .value = value,
                            .colour = colour,
                            .icon = icon,
+                           .advantage = advantage,
                            .frame = 0});
   ++queue.added;
 }
@@ -74,7 +76,8 @@ void DamageNumbers::step() {
                           .y = entry.y,
                           .value = entry.value,
                           .colour = entry.colour,
-                          .icon = entry.icon});
+                          .icon = entry.icon,
+                          .advantage = entry.advantage});
         moved_.push_back(moved);
       }
       ++entry.frame;
@@ -119,6 +122,14 @@ ScreenSettings settingsOf(const std::vector<ShownNumber>& shown, std::string_vie
     appendNumber(text, number, std::format("{}", number.y));
   }
   return {{.name = std::string{setting}, .value = std::move(text)}};
+}
+
+ScreenSetting advantagesOf(const std::vector<ShownNumber>& shown) {
+  std::string text;
+  for (const ShownNumber& number : shown) {
+    std::format_to(std::back_inserter(text), "{} ", number.advantage);
+  }
+  return {.name = std::string{DamageAdvantagesSetting}, .value = std::move(text)};
 }
 
 ScreenSettings settingsOf(const DamageNumbers& numbers, float progress, std::string_view setting) {

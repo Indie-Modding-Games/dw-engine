@@ -45,6 +45,16 @@ public:
   }
   // The form the field draws now: the old one until the scene shows the new one.
   [[nodiscard]] const std::string& drawnSpecies() const { return parts_.run.drawn; }
+  // The new form once the scene draws it, until the scene ends; nothing before it or while the
+  // scene is being cancelled.
+  [[nodiscard]] std::optional<std::string_view> shownNewForm() const {
+    const EvolutionRun& run = parts_.run;
+    if (!active() || run.phase == EvolutionPhase::Cancelling || run.target.empty() ||
+        run.drawn != run.target) {
+      return std::nullopt;
+    }
+    return run.target;
+  }
 
   // Takes the partner's evolutions (Evolved) for the scene and returns the events left for
   // showPartnerEvents; a rebirth (Reborn) tells the scene the form the field now draws.

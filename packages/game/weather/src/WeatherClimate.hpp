@@ -141,7 +141,7 @@ struct ClimateArea {
 };
 
 // Weather fronts: a weather an area rolls anew may spread to the areas around it, one more area
-// every delayHours, and stays a period there (a purely visual drift: no rule reads it).
+// every delayHours, and stays a period there (only the weather_effects rules read it).
 struct FrontRules {
   // The chance, from 0 to 1, that a weather an area rolls anew spreads; 0 for no fronts.
   float chance = 0.0F;

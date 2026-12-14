@@ -15,9 +15,9 @@ using GymStats = std::array<std::int32_t, GymStatCount>;
 // The stats box after a session (trn_hud.c: TRN_createPostTrainingStatsBox and its tick and
 // render; trn2_hud.c: TRN2_createPostTrainingStatsBox and TRN2_tickPostTrainingStatsBox, the
 // same): it shows the stats from before the session and counts the gains into them, one point a
-// frame after a delay, the first stat with a gain left first. Confirm or cancel adds the rest at
-// once. Only the view counts: the session has already given the gains. The box's tick runs only
-// once it stands (ui.c: tickUIBox), after the frames it grows in.
+// frame (count.points_per_frame) after a delay, the first stat with a gain left first. Confirm or
+// cancel adds the rest at once. Only the view counts: the session has already given the gains. The
+// box's tick runs only once it stands (ui.c: tickUIBox), after the frames it grows in.
 class StatCountup {
 public:
   StatCountup(const CountRules& rules, const GymStats& before, const GymStats& gains);

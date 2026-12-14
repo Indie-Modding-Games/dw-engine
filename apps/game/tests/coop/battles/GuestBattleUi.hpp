@@ -64,7 +64,8 @@ inline dwe::screens::ScreenSettings bagOfMeat(std::int32_t count) {
                        .itemColor = 1,
                        .icon = {},
                        .iconRect = {},
-                       .favorite = false});
+                       .favorite = false,
+                       .care = {}});
   return dwe::screens::settingsOf(bag);
 }
 

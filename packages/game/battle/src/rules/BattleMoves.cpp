@@ -39,16 +39,31 @@ BattleMove battleMoveOf(const assets::MoveEntry& entry, const MoveRules& rules) 
                   .iframes = entry.iframes,
                   .needsTarget = (entry.flags & NeedsTargetFlag) != 0,
                   .sharedCooldown = (entry.flags & SharedCooldownFlag) != 0,
-                  .finisher = rules.finishers.contains(entry),
+                  .finisher = rules.finishers.contains(entry) || entry.added.finisher,
                   .counter = entry.id == rules.counter,
                   .learnable = rules.learnable.contains(entry),
                   .boosted = false,
                   .learnChances = entry.learnChances,
-                  .buff = std::nullopt};
+                  .buff = std::nullopt,
+                  .added = {.dodgeable = entry.added.dodgeable,
+                            .heal = std::nullopt,
+                            .effect = entry.added.effect.value_or(entry.id)}};
   const auto buff = std::ranges::find(rules.buffs, entry.id, &BuffRule::move);
   if (buff != rules.buffs.end()) {
     move.buff =
         BuffPercents{.offense = buff->offense, .defense = buff->defense, .speed = buff->speed};
+  }
+  if (entry.added.support) {
+    const assets::MoveSupport& support = *entry.added.support;
+    if (!move.buff && (support.offense > 0 || support.defense > 0 || support.speed > 0)) {
+      move.buff = BuffPercents{
+          .offense = support.offense, .defense = support.defense, .speed = support.speed};
+    }
+    if (support.healPercent > 0) {
+      move.added.heal = HealSupport{.percent = support.healPercent,
+                                    .ally = support.ally,
+                                    .aiBelowPercent = support.aiHealBelowPercent};
+    }
   }
   return move;
 }

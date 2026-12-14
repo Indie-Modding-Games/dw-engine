@@ -1,7 +1,7 @@
 /* The shop job's rules in the Pixel art look (structure: ../../../shop_job_rules/structure.rcss), over the counter's
    window (../shop_haggle/style.rcss): the gold title over a blue line, the goal muted, the pay tiers in thin boxes with
    the HUD bar's fill colour at their left (pink, blue, light grey, as the bar; the bonus in gold), the tier the
-   shopkeeper joins at in light gold, the faces as a legend in a half window, the rules in the small font with a blue
+   shopkeeper joins at in light gold, the faces as a legend in a window, the rules in the small font with a blue
    line at their left, and the close button as a prompt: key cap and label. This sheet goes over the original skin's,
    so it sets again every property that one gives the panel. */
 
@@ -103,7 +103,7 @@
 	margin: 6dp 0 8dp 0;
 	padding: 8dp 6dp;
 	background-color: transparent;
-	decorator: ninepatch(nb-half-outer, nb-half-inner, 1) border-box;
+	decorator: ninepatch(nb-box-outer, nb-box-inner, 1) border-box;
 }
 
 .rules-face {

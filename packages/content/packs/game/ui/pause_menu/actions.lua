@@ -42,9 +42,16 @@ local function city_action(document, action)
   return true
 end
 
+-- The collections screen: every medal as a grid, packs' ones too, and the cups.
+function open_collections()
+  ui.show("collections", true, { page = "medals" })
+end
+
 local function medals_action(document, action)
   local index = player_page.medal_index
-  if action == "cancel" then
+  if action == "tab_next" then
+    open_collections()
+  elseif action == "cancel" then
     player_page.medals_selecting = false
     player_page.medals_cursor(document)
     document:get("player-tab-medals"):focus()

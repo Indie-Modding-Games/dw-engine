@@ -1,0 +1,20 @@
+id: fi_translation
+version: 0.1.0
+layer: base
+priority: 2
+name:
+  en: "Finnish translation"
+  es: "Traducción al finés"
+  fi: "Suomenkielinen käännös"
+description:
+  en: "The team's own translation of the original's texts into Finnish, as a delta over text/en of the base pack: only the Finnish, with the keys of text/en. See apps/docs/guides/translate.md."
+  es: "Traducción propia del equipo de los textos del original al finés, como delta sobre text/en del paquete base: solo el finés, con las claves de text/en. Ver apps/docs/guides/translate.md."
+  fi: "Tiimin oma käännös alkuperäisen teksteistä suomeksi, lisäkerroksena peruspaketin text/en:n päälle: vain suomenkielinen teksti, text/en:n avaimin. Katso apps/docs/guides/translate.md."
+dependencies:
+  - id: base
+    min_version: 0.1.0
+schemas:
+  sign_overlay:
+    - signs/*/*
+  species_text:
+    - digimon/*/text/*

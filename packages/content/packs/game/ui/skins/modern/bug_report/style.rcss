@@ -1,0 +1,14 @@
+/* The bug report's toast in the modern look: the HUD's chip (../hud/style.rcss) with its hairline border and the amber
+   bar at its left edge, the text as a caption.
+
+   Every rule is scoped to #bug-report-toast:not(.skin-original): the skins that extend this one mark it skin-original
+   in their skin.yaml (document_classes) and keep none of it. */
+
+#bug-report-toast:not(.skin-original) {
+	border: 1dp #2e3a4a;
+	border-left: 3dp #f2a93b;
+	border-radius: 8dp;
+	background-color: #0d121ab8;
+	font-size: 14dp;
+	color: #e9eef5;
+}

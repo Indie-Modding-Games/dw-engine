@@ -1,0 +1,30 @@
+# The shop the story opens (script_common.c: openShop). The keeper's lines are the story's texts
+# (MAPHEAD); these are the screen's own labels.
+next: "Sonraki"
+back: "Geri"
+previous: "Önceki"
+next_page: "Sonraki sayfa"
+# {page} of {pages}.
+page: "{page}/{pages}"
+empty: "Burada bir şey yok."
+# Fallbacks for the choice line when the story's text is missing.
+buy: "Satın al"
+sell: "Sat"
+leave: "Ayrıl"
+bits: "Bit {bits}"
+# A row of the buy list: {name} and its {price}.
+buy_row: "{name}  {price}"
+# A row of the sell list: {name}, its {price} and how many the player has, {count}.
+sale_row: "{name} x{count}  {price}"
+price: "Fiyat {price}"
+# The amount box: {value} of the most, {max}.
+amount: "{value} / {max}"
+total: "Toplam {total}"
+less: "-"
+more: "+"
+max: "Maks."
+# Shop extras (an optional improvement): a buy row with how many the player already has, {owned}.
+buy_row_owned: "{name}  {price}  x{owned}"
+# Shop extras: in the amount box, how many the player has and the money left after the trade.
+owned: "Sende: {owned}"
+money_after: "Sonra kalan: {bits} bit"

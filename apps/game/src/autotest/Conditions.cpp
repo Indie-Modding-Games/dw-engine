@@ -3,9 +3,11 @@
 #include <CoreMessage.hpp>
 #include <CoreNumberText.hpp>
 #include <FieldParts.hpp>
+#include <Fishing.hpp>
 #include <PartnerStatusView.hpp>
 
 #include <algorithm>
+#include <array>
 #include <charconv>
 #include <cmath>
 #include <cstddef>
@@ -37,6 +39,14 @@ constexpr std::string_view FieldNpcSetting = "field.npc.";
 // How many files the saves folder holds (--saves), its subfolders included: a game played without
 // saving must leave it empty.
 constexpr std::string_view SavesFilesSetting = "saves.files";
+// Whether confirm now hooks the fish on the bobber.
+constexpr std::string_view FishingStrikeSetting = "fishing.strike";
+// The rod's step, by name: off, aiming, winding_up, waiting, hooked...
+constexpr std::string_view FishingRodSetting = "fishing.rod";
+constexpr std::array<std::string_view, 17> RodStateNames{
+    "off",        "to_player", "choosing_bait", "readying", "to_bobber",  "aiming",
+    "winding_up", "flying",    "waiting",       "hooked",   "reeling",    "landing",
+    "ending",     "line_cut",  "hook_lost",     "snagged",  "sea_serpent"};
 // Whether an element of a document has a class: has_class.<document>#<element>.<class> is true or
 // false, as which tab a page shows (has_class.partner_menu#tab-tech.selected).
 constexpr std::string_view HasClassSetting = "has_class.";
@@ -120,6 +130,14 @@ std::optional<std::string> gameSetting(const AutotestHost& host, std::string_vie
   }
   if (name == SavesFilesSetting) {
     return std::to_string(savesFiles(host.saves));
+  }
+  if (name == FishingRodSetting) {
+    const auto state =
+        host.fishing != nullptr ? static_cast<std::size_t>(host.fishing->state()) : 0U;
+    return std::string{state < RodStateNames.size() ? RodStateNames[state] : RodStateNames[0]};
+  }
+  if (name == FishingStrikeSetting) {
+    return std::string{truth(host.fishing != nullptr && game::fishing::strikeLands(*host.fishing))};
   }
   if (name == FieldOverlapsSetting && host.scene != nullptr) {
     return std::to_string(host.scene->field().actors().spacing().watch().episodes());

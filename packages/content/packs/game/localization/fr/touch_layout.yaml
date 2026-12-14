@@ -1,0 +1,8 @@
+# The touch controls' layout editor (ui/touch_layout_editor).
+title: "Disposition tactile"
+help: "Fais glisser une commande pour la déplacer, puis change sa taille ou sépare-la. Échap ou Terminé garde la disposition."
+smaller: "Plus petit"
+bigger: "Plus grand"
+split: "Séparer / joindre"
+reset: "Réinitialiser"
+done: "Terminé"

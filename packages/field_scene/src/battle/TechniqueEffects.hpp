@@ -23,6 +23,8 @@ struct TechniqueEffectsState {
   std::uint64_t effectsFrame = 0;
   double effectsSeconds = BattleFrameSeconds;
   std::vector<SceneEffect> effects;
+  // The "reduce flashes" option: a technique's whole-screen flash is drawn dimmed (reducedFlash).
+  bool reduceFlashes = false;
 };
 
 class TechniqueEffects {

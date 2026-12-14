@@ -35,7 +35,9 @@ local function draw_words(document)
     document:get("field-" .. part .. "-unit"):set_class("hidden", unit == "")
     units = units or unit ~= ""
   end
-  document:get("title-date"):set_class("date-units", units)
+  local language = (ui.setting("language") or "en"):match("^%a+")
+  local right_to_left = language == "ar" or language == "he" or language == "fa" or language == "ur"
+  document:get("title-date"):set_class("date-units", units or right_to_left)
 end
 
 function pause_clock.draw_date(document)

@@ -3,6 +3,7 @@
 #include <CoreError.hpp>
 #include <CoreYaml.hpp>
 #include <SaveSections.hpp>
+#include <SessionPackRecord.hpp>
 #include <SessionState.hpp>
 
 #include <string_view>
@@ -108,9 +109,9 @@ struct SectionEntry {
 // Every section of the session, registered in this order: the partner is read before its random
 // numbers.
 struct SessionSerializers {
-  explicit SessionSerializers(SessionState& state)
+  SessionSerializers(SessionState& state, const assets::VirtualFileSystem* files)
       : clock(state), partner(state), tamer(state), field(state), random(state), mode(state),
-        randomizer(state) {}
+        randomizer(state), packs(files) {}
 
   // Registers them all.
   core::Result<void> addTo(game::save::SaveSections& sections);
@@ -122,6 +123,7 @@ struct SessionSerializers {
   RandomSave random;
   ModeSave mode;
   RandomizerSave randomizer;
+  PackRecord packs;
 };
 
 } // namespace dwe::session::sections

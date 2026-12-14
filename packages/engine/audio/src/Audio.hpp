@@ -52,6 +52,9 @@ public:
   core::Result<std::vector<VoiceId>> playAll(std::span<const PlayRequest> requests);
   // Fades a voice out and releases it. A voice that already ended is ignored.
   void stop(VoiceId voice);
+  // Changes a playing voice's gain (0 to 1, values outside are clamped) without starting it again:
+  // the mixer ramps to it. A voice that already ended is ignored.
+  void setGain(VoiceId voice, float gain);
   // Replaces the music with a song from its start, a hard cut as in the original (sound.c:
   // playMusic). Fails when the font or the song is missing or this tick's orders are full.
   core::Result<void> playMusic(const MusicRequest& request);
@@ -64,7 +67,7 @@ public:
   // Turns the sound chip's reverb on or off (on from the start, as the original sets it at boot:
   // sound.c: initializeMusic). Off, the voices still carry their send but nothing is heard of it.
   void setReverb(bool enabled);
-  [[nodiscard]] bool reverb() const { return controls_.reverb(); }
+  [[nodiscard]] bool reverb() const { return game_.controls.reverb(); }
 
   // Whether a voice has not reported its end yet.
   [[nodiscard]] bool isActive(VoiceId voice) const;
@@ -79,10 +82,16 @@ public:
   void update(double seconds);
 
 private:
+  // What the game thread keeps: its voices, the songs it holds and the volumes it set.
+  struct GameSide {
+    VoiceBook voices;
+    MusicHold music;
+    MixControls controls;
+  };
+
+  GameSide game_;
+  // Declared last, so the output stops before the clips and songs held above are let go.
   std::unique_ptr<AudioShared> shared_;
-  VoiceBook voices_;
-  MusicHold music_;
-  MixControls controls_;
 };
 
 } // namespace dwe::audio

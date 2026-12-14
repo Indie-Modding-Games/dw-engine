@@ -1,0 +1,12 @@
+# The island map the M key opens (a dwe improvement): its title, where the player is, the places his map leads to,
+# the legend and the close key.
+title: "Peta pulau"
+here: "Kamu berada di:"
+exits: "Dari sini kamu bisa ke"
+no_exits: "Tak ada jalan keluar dari sini"
+legend_here: "Kamu di sini"
+legend_exit: "Bisa dicapai dari sini"
+legend_unknown: "Belum dikunjungi"
+close: "Tutup"
+fighting: "bertarung"
+go_to: "Pergi ke {name}"

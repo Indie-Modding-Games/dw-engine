@@ -3,6 +3,7 @@
 tab.status: "Status"
 tab.items: "Items"
 tab.care: "Care"
+tab.traits: "Traits"
 # The pages' names in the compact menu (skin.yaml layout: partner_menu: pages: compact).
 nav.partner: "Partner"
 nav.bag: "Bag"
@@ -41,6 +42,8 @@ evolution.due: "Due now"
 # Its species' favourite food (the favorite_food option), with the item's name; "None" when it has none.
 favorite_food: "Favourite food"
 favorite_food.none: "None"
+# The heading of the weather it likes and dislikes (the weather_effects option), over their icons.
+weather.label: "Weather"
 condition.none: "In good shape"
 condition.sleepy: "Sleepy"
 condition.tired: "Tired"
@@ -50,6 +53,7 @@ condition.sulking: "Sulking"
 condition.injured: "Injured"
 condition.sick: "Sick"
 bag.empty: "-"
+bag.filter_empty: "No items of this kind in the bag."
 # {name} is the item being moved.
 bag.move_prompt: "Where to put {name}?"
 # {name} is the item's name in all the bag results.
@@ -120,3 +124,8 @@ tech.change: "Change Techniques"
 tech.unavailable: "Learned techniques only"
 tech.full: "Three technique slots are full"
 tech.need_attack: "Keep a damaging technique equipped"
+# The traits page (ruleset traits): its heading, the line when none is in force and the form each comes from.
+traits.heading: "Traits"
+traits.empty: "No traits right now."
+# {species} is the name of the form the trait comes from.
+traits.from: "From {species}"

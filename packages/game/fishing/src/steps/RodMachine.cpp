@@ -150,9 +150,11 @@ void RodMachine::tickHookedRod() {
       return;
     }
     message(FishingMessage::Hooked);
+    const TensionRules& tension = frame_.setup.rules.tension;
     rod_.tension = {.shown = true,
-                    .limit = rod_.rod == Rod::Amazing ? frame_.setup.rules.tension.amazingRodLimit
-                                                      : frame_.setup.rules.tension.oldRodLimit};
+                    .limit =
+                        (rod_.rod == Rod::Amazing ? tension.amazingRodLimit : tension.oldRodLimit) +
+                        frame_.setup.boosts.lineBonus};
     rod_.pressedFrames = 0;
     rod_.to(RodState::Reeling);
     return;

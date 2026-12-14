@@ -1,0 +1,6 @@
+addon_failed: "Yhteisön käyttöliittymää ei voitu käyttää: peli jatkuu ilman sitä."
+reason.missing: "Käyttöliittymää {name} ei ole asennettu."
+reason.unreadable: "Käyttöliittymää {name} ei voitu lukea."
+reason.broken: "Käyttöliittymässä {name} on virhe."
+reason.plugin: "Lisäosassa {name} on virhe, ja se jätettiin pois."
+reason.failing: "Käyttöliittymä {name} epäonnistui toistuvasti; oletus on palautettu."

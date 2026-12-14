@@ -8,6 +8,7 @@
 #include "autotest/steps/Steps.hpp"
 #include "battle/screen/BattleScreen.hpp"
 #include "core/ui/Messages.hpp"
+#include "curling/match/CurlingHud.hpp"
 #include "shop/shops/ShopHaggleScreen.hpp"
 #include "story_text_rows.hpp"
 
@@ -58,7 +59,10 @@ void confirmScene(const StepContext& context) {
   const bool counter = ui.isVisible(ShopHaggleDocument) || ui.isVisible(ShopJobRulesDocument);
   const bool textbox = !battle && !counter && (!selecting || context.step.wait.answer) &&
                        ui.isVisible(StoryTextboxDocument);
-  if ((!endBox && !textbox) || context.now - context.progress.lastAnswer <= AnswerSeconds) {
+  // The stones game: confirm answers its question and takes each stone, its aim and its power.
+  const bool curling = ui.isVisible(CurlingHudDocument);
+  if ((!endBox && !textbox && !curling) ||
+      context.now - context.progress.lastAnswer <= AnswerSeconds) {
     return;
   }
   context.progress.lastAnswer = context.now;

@@ -2,9 +2,13 @@
 #include <PackYaml.hpp>
 #include <SpeciesExtra.hpp>
 #include <StoryGameOrders.hpp>
+#include <TableComposition.hpp>
+#include <TournamentComposition.hpp>
 #include <TournamentLookups.hpp>
 #include <TournamentTables.hpp>
 
+#include <set>
+#include <string>
 #include <utility>
 
 namespace dwe::session {
@@ -16,30 +20,62 @@ using game::tournament::TournamentSectionName;
 constexpr std::string_view StadiumData = "data/stadium";
 constexpr std::string_view TournamentData = "data/tournaments";
 
-struct Registration {
-  game::tournament::ScheduleRules schedule;
-  game::tournament::TournamentTable table;
+struct ComposedTournaments {
+  core::YamlNode document;
+  std::set<std::string, std::less<>> added;
 };
 
+// data/tournaments composed from every pack that has it: a pack's cups join the base ones.
+core::Result<ComposedTournaments> readTournaments(const assets::VirtualFileSystem& files) {
+  auto id = assets::AssetId::parse(TournamentData);
+  if (!id) {
+    return std::unexpected{id.error()};
+  }
+  auto composed = assets::readComposedTableText(files, *id, assets::TournamentComposition);
+  if (!composed) {
+    return std::unexpected{composed.error()};
+  }
+  auto document = core::parseYaml(composed->text);
+  if (!document) {
+    return std::unexpected{document.error()};
+  }
+  return ComposedTournaments{.document = std::move(*document),
+                             .added = std::move(composed->engineNumbered)};
+}
+
+// The cups as the cup list reads them; none, with a warning, when a pack's cup is broken.
+std::vector<game::collections::CupDefinition>
+readCupDefinitions(const ComposedTournaments& tournaments,
+                   const game::tournament::ScheduleRules& schedule) {
+  auto cups = game::collections::parseCupDefinitions(tournaments.document, tournaments.added,
+                                                     schedule.cycleDays);
+  if (!cups) {
+    core::logWarning("[collections] {}: {}", TournamentData, cups.error().message);
+    return {};
+  }
+  return std::move(*cups);
+}
+
 // The registration's schedule and data/tournaments; none, with a warning, without the table.
-core::Result<std::optional<Registration>> readRegistration(const assets::VirtualFileSystem& files,
-                                                           const ruleset::Section& section) {
+core::Result<std::optional<TournamentCupTables>>
+readRegistration(const assets::VirtualFileSystem& files, const ruleset::Section& section) {
   auto schedule = game::tournament::parseScheduleRules(section);
   if (!schedule) {
     return std::unexpected{schedule.error()};
   }
-  auto tournaments = readPackYaml(files, TournamentData);
+  auto tournaments = readTournaments(files);
   auto table =
       tournaments
-          ? game::tournament::parseTournamentTable(*tournaments)
+          ? game::tournament::parseTournamentTable(tournaments->document)
           : core::Result<game::tournament::TournamentTable>{std::unexpected{tournaments.error()}};
   if (!table) {
     core::logWarning("[port:tournament] {} is not read ({}): no registration", TournamentData,
                      table.error().message);
-    return std::optional<Registration>{};
+    return std::optional<TournamentCupTables>{};
   }
-  return std::optional<Registration>{
-      Registration{.schedule = std::move(*schedule), .table = std::move(*table)}};
+  auto cups = readCupDefinitions(*tournaments, *schedule);
+  return std::optional<TournamentCupTables>{TournamentCupTables{
+      .schedule = std::move(*schedule), .table = std::move(*table), .cups = std::move(cups)}};
 }
 
 std::int32_t limitOf(const StoryValueRules& values, ScriptStat stat) {
@@ -82,16 +118,12 @@ core::Result<void> TournamentTables::read(const ruleset::Ruleset& rules) {
   if (auto cups = readCups(rules, *section, *stadium); !cups) {
     return cups;
   }
-  schedule_.reset();
-  table_.reset();
+  registration_.reset();
   auto registration = readRegistration(*files_, *section);
   if (!registration) {
     return std::unexpected{registration.error()};
   }
-  if (*registration) {
-    schedule_ = std::move((*registration)->schedule);
-    table_ = std::move((*registration)->table);
-  }
+  registration_ = std::move(*registration);
   auto limits = readLimits(rules);
   if (!limits) {
     return std::unexpected{limits.error()};

@@ -3,6 +3,7 @@
 #include <BagView.hpp>
 #include <NameKeys.hpp>
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <optional>
@@ -27,11 +28,12 @@ bool choosing(Phase phase) {
 }
 
 bool cardPhase(Phase phase) {
-  return phase == Phase::CardList || phase == Phase::CardWorth || phase == Phase::CardChoice;
+  return phase == Phase::CardList || phase == Phase::CardWorth || phase == Phase::CardChoice ||
+         phase == Phase::CardAmount;
 }
 
 bool itemPhase(Phase phase) {
-  return phase == Phase::ItemList || phase == Phase::ItemChoice;
+  return phase == Phase::ItemList || phase == Phase::ItemChoice || phase == Phase::ItemAmount;
 }
 
 std::int32_t lineOf(const session::MeritShop& shop, const MeritShopVisit& visit) {
@@ -40,12 +42,14 @@ std::int32_t lineOf(const session::MeritShop& shop, const MeritShopVisit& visit)
   case Phase::Choice:
     return lines.choices;
   case Phase::CardList:
+  case Phase::CardAmount:
     return lines.cardPrompt;
   case Phase::CardWorth:
     return visit.card ? shop.exchange().worthLine(*visit.card) : lines.cardPrompt;
   case Phase::CardChoice:
     return lines.giveCard;
   case Phase::ItemList:
+  case Phase::ItemAmount:
     return lines.itemPrompt;
   case Phase::ItemChoice:
     return lines.takeItem;
@@ -85,12 +89,13 @@ ListRow cardRow(const session::MeritShop& shop, const screens::NameKeys& names,
           .rarity = static_cast<double>(entry != nullptr ? entry->rarity : -1)};
 }
 
-// The list's total and the rows the window shows from its first one: `rowAt` makes the row at an
-// index, an empty one past the end.
+// The list's total, how many of its rows hold something and the rows the window shows from its
+// first one: `rowAt` makes the row at an index, an empty one past the end.
 template <typename RowAt>
-void addListRows(screens::ScreenSettings& out, std::size_t total, const MeritShopVisit& visit,
-                 const RowAt& rowAt) {
+void addListRows(screens::ScreenSettings& out, std::size_t total, std::size_t held,
+                 const MeritShopVisit& visit, const RowAt& rowAt) {
   out.push_back({.name = "merit_shop.total", .value = static_cast<double>(total)});
+  out.push_back({.name = "merit_shop.held", .value = static_cast<double>(held)});
   for (std::int32_t i = 0; i < DiscardVisibleRows; ++i) {
     addRow(out, static_cast<std::size_t>(i), rowAt(static_cast<std::size_t>(visit.list.top + i)));
   }
@@ -99,7 +104,9 @@ void addListRows(screens::ScreenSettings& out, std::size_t total, const MeritSho
 void addCardRows(screens::ScreenSettings& out, const session::MeritShop& shop,
                  const screens::NameKeys& names, const MeritShopVisit& visit) {
   const auto rows = shop.exchange().cardRows();
-  addListRows(out, rows.size(), visit, [&](std::size_t at) {
+  const auto held = static_cast<std::size_t>(
+      std::ranges::count_if(rows, [](const auto& row) { return row.has_value(); }));
+  addListRows(out, rows.size(), held, visit, [&](std::size_t at) {
     return cardRow(shop, names, at < rows.size() ? rows[at] : std::nullopt);
   });
 }
@@ -122,17 +129,35 @@ ListRow itemRow(const session::MeritShop& shop, const screens::NameKeys& names,
 void addItemRows(screens::ScreenSettings& out, const session::MeritShop& shop,
                  const screens::NameKeys& names, const MeritShopVisit& visit) {
   const auto offers = shop.exchange().itemOffers();
-  addListRows(out, offers.size(), visit, [&](std::size_t at) {
+  addListRows(out, offers.size(), offers.size(), visit, [&](std::size_t at) {
     return itemRow(shop, names, at < offers.size() ? &offers[at] : nullptr);
   });
+}
+
+// The bulk trades' box: the card's or the item's name, the count and the most.
+void addAmount(screens::ScreenSettings& out, const session::MeritShop& shop,
+               const screens::NameKeys& names, const MeritShopVisit& visit) {
+  std::string name;
+  if (visit.card) {
+    const assets::CardEntry* entry = shop.exchange().cards().table().find(*visit.card);
+    name = entry != nullptr ? names.species(entry->digimon) : std::string{};
+  } else if (visit.item) {
+    name = names.item(*visit.item);
+  }
+  const bool picking = visit.phase == Phase::CardAmount || visit.phase == Phase::ItemAmount;
+  out.push_back({.name = "merit_shop.amount.name", .value = std::move(name)});
+  out.push_back({.name = "merit_shop.amount.value",
+                 .value = static_cast<double>(picking ? visit.amount.value : visit.count)});
+  out.push_back(
+      {.name = "merit_shop.amount.most", .value = static_cast<double>(visit.amount.most)});
 }
 
 } // namespace
 
 std::string_view meritShopPhaseName(MeritShopPhase phase) {
-  constexpr std::array<std::string_view, 8> Names{"closed",    "greeting",   "choice",
-                                                  "card_list", "card_worth", "card_choice",
-                                                  "item_list", "item_choice"};
+  constexpr std::array<std::string_view, 10> Names{
+      "closed",      "greeting",  "choice",      "card_list",   "card_worth",
+      "card_choice", "item_list", "item_choice", "card_amount", "item_amount"};
   const auto at = static_cast<std::size_t>(std::to_underlying(phase));
   return at < Names.size() ? Names.at(at) : "?";
 }
@@ -162,7 +187,7 @@ screens::ScreenSettings meritShopSettings(const MeritShopView& view, const Merit
        .value = player || visit.keeperSpecies.empty() ? std::string{}
                                                       : names.species(visit.keeperSpecies)},
       {.name = "merit_shop.player",
-       .value = player ? playerDisplayName(view.session, names) : std::string{}},
+       .value = player ? playerDisplayName(view.session) : std::string{}},
       {.name = "merit_shop.line_key", .value = shop.talk().lineKey(lineOf(shop, visit))},
       {.name = "merit_shop.shopvar", .value = static_cast<double>(visit.worth)},
       {.name = "merit_shop.choice", .value = static_cast<double>(visit.choice)},
@@ -173,6 +198,7 @@ screens::ScreenSettings meritShopSettings(const MeritShopView& view, const Merit
       {.name = "merit_shop.top", .value = static_cast<double>(visit.list.top)},
       {.name = "merit_shop.cursor", .value = static_cast<double>(visit.list.cursor)},
   };
+  addAmount(out, shop, names, visit);
   if (cards) {
     addCardRows(out, shop, names, visit);
   } else if (items) {

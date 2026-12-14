@@ -189,9 +189,43 @@ struct ManifestKeys {
   const YamlNode* dependencies = nullptr;
 };
 
+// The keys for people: the texts in one language or several, and the license's file. False for any
+// other key.
+core::Result<bool> readPeopleEntry(const core::YamlEntry& entry, PackManifest& manifest) {
+  const YamlNode& value = entry.value;
+  if (entry.key == "license") {
+    auto file = readText(value, entry.key);
+    if (!file) {
+      return std::unexpected{file.error()};
+    }
+    if (auto id = assetIdOfFile(*file); !id) {
+      return core::failAt(value, std::format("license: {}", id.error().message));
+    }
+    manifest.license = *file;
+    return true;
+  }
+  LocalizedText* text = entry.key == "name"          ? &manifest.name
+                        : entry.key == "description" ? &manifest.description
+                        : entry.key == "credits"     ? &manifest.credits
+                                                     : nullptr;
+  if (text == nullptr) {
+    return false;
+  }
+  auto read = readPeopleText(value, entry.key);
+  if (!read) {
+    return std::unexpected{read.error()};
+  }
+  *text = std::move(*read);
+  return true;
+}
+
 core::Result<void> readManifestEntry(const core::YamlEntry& entry, PackManifest& manifest,
                                      ManifestKeys& seen) {
   const YamlNode& value = entry.value;
+  auto people = readPeopleEntry(entry, manifest);
+  if (!people || *people) {
+    return people.transform([](bool) {});
+  }
   if (entry.key == "id") {
     auto id = readPackId(value, entry.key);
     if (!id) {
@@ -228,18 +262,6 @@ core::Result<void> readManifestEntry(const core::YamlEntry& entry, PackManifest&
       return core::failAt(value, std::format("priority '{}' is not a whole number", *number));
     }
     manifest.priority = *priority;
-  } else if (entry.key == "name") {
-    auto name = readPeopleText(value, entry.key);
-    if (!name) {
-      return std::unexpected{name.error()};
-    }
-    manifest.name = std::move(*name);
-  } else if (entry.key == "description") {
-    auto description = readPeopleText(value, entry.key);
-    if (!description) {
-      return std::unexpected{description.error()};
-    }
-    manifest.description = std::move(*description);
   } else if (entry.key == "api") {
     auto requirement = readApiRequirement(value, entry.key);
     if (!requirement) {

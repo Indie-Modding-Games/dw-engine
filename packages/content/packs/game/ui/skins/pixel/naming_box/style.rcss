@@ -44,3 +44,18 @@ body #typing {
 	line-height: 27dp;
 	color: #93a6bc;
 }
+
+body #panel.touch .button {
+	border: 3dp #7cb6e2;
+	border-radius: 0;
+	background-color: #0d1a33;
+	color: #f2f0e1;
+}
+body #name-box.touch {
+	border: 3dp #7cb6e2;
+	border-radius: 0;
+	background-color: #0d1a33;
+}
+
+/* The navy behind the ninepatch, so Jijimon's staff no longer shows through under the digits (P-74). */
+body #panel { background-color: #181f2c; }

@@ -116,7 +116,7 @@ TEST_CASE("placeholders are what is between braces, and doubled braces are liter
   CHECK_FALSE(placeholdersOf("close}").has_value());
 }
 
-TEST_CASE("a plural placeholder is a count's name and its two to four words") {
+TEST_CASE("a plural placeholder is a count's name and its two to six words") {
   const auto plural = pluralPlaceholderOf("days:day|days");
   REQUIRE(plural.has_value());
   CHECK(plural->count == "days");
@@ -130,8 +130,8 @@ TEST_CASE("a plural placeholder is a count's name and its two to four words") {
   REQUIRE(russian.has_value());
   REQUIRE(russian->formCount == 3);
   CHECK(russian->forms[2] == "дней");
-  CHECK(pluralPlaceholderOf("n:a|b|c|d").has_value());
-  CHECK_FALSE(pluralPlaceholderOf("n:a|b|c|d|e").has_value());
+  CHECK(pluralPlaceholderOf("n:a|b|c|d|e|f").has_value());
+  CHECK_FALSE(pluralPlaceholderOf("n:a|b|c|d|e|f|g").has_value());
   // A word may be empty: "{n:|s}" adds an s for any count but one.
   const auto suffix = pluralPlaceholderOf("n:|s");
   REQUIRE(suffix.has_value());

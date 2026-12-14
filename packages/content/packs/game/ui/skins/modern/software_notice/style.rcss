@@ -1,0 +1,15 @@
+/* The notice that the game draws without a graphics card, in the modern look: the pause menu's slate panel at the top with the amber bar at its left edge, the
+   title bold, the lines in the body size and the secondary grey. */
+
+#box {
+	padding: 14dp 20dp;
+	border: 1dp #263243;
+	border-left: 3dp #f2a93b;
+	border-radius: 12dp;
+	background-color: #121922f2;
+	color: #e9eef5;
+}
+
+#title { font-size: 22dp; font-weight: bold; color: #e9eef5; }
+#body, #fix { font-size: 18dp; color: #e9eef5; }
+#fix { color: #9aa8ba; }

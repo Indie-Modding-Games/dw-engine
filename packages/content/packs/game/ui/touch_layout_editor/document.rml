@@ -1,0 +1,21 @@
+<rml>
+<head>
+	<title>Touch layout editor</title>
+	<link type="text/rcss" href="../common/base.rcss"/>
+	<link type="text/rcss" href="structure.rcss"/>
+	<script src="logic.lua"></script>
+</head>
+<body>
+	<div id="box">
+		<p id="title" text-key="touch_layout.title"></p>
+		<p id="help" text-key="touch_layout.help"></p>
+		<div id="actions">
+			<button id="layout-smaller" onclick="ui.send(commands.TouchLayoutResize, -1)" text-key="touch_layout.smaller"></button>
+			<button id="layout-bigger" onclick="ui.send(commands.TouchLayoutResize, 1)" text-key="touch_layout.bigger"></button>
+			<button id="layout-split" onclick="ui.send(commands.TouchLayoutSplit)" text-key="touch_layout.split"></button>
+			<button id="layout-reset" onclick="ui.send(commands.TouchLayoutReset)" text-key="touch_layout.reset"></button>
+			<button id="layout-done" class="done" onclick="done()" text-key="touch_layout.done"></button>
+		</div>
+	</div>
+</body>
+</rml>

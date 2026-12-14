@@ -7,6 +7,17 @@ it. How it is built inside (sandbox, budgets, function and event registry) is in
 > **Version 1.4.0 (2026-11-07).** The mods' entry script, the game events and their versioned tables (below) arrive,
 > and `api` becomes required in the packs of the `mods` and `user` layers. Nothing that already existed changes: a mod
 > written for 1.3 keeps working if it declares `api: "1.x"` or `api: "1.3"`.
+>
+> **Version 1.5.0 (2026-12-11).** `story.warp_to` also takes a map's id, `story.map_number` arrives and the maps a
+> pack adds run their own story module ([new maps](new-maps.md#story)). A mod written for 1.4 keeps working.
+>
+> **Version 1.6.0 (2026-12-11).** The story's [service orders](story.md#service-orders) arrive, with the [wide
+> registers and recruits by id](story.md#pack-registers-and-recruits). A mod written for 1.5 keeps working.
+>
+> **Version 1.7.0 (2026-12-12).** The orders of the [extended dialect](story.md#extended-dialect) arrive (wide
+> registers' arithmetic, `partner_species`, the wide twins of the species and warp orders, `spawn_daily_item`), and
+> the story's item orders and reads take an [item's id](story.md#items-by-id) as well as the original's number. A mod
+> written for 1.6 keeps working.
 
 ## The entry script
 
@@ -76,7 +87,7 @@ This part is written by the test `the Lua API page lists every game event and st
 `DWE_WRITE_API_DOC=1` it rewrites it.
 
 <!-- api-lua:generated -->
-API version: **1.4.0**. Each event's table: version 1.
+API version: **1.7.0**. Each event's table: version 1.
 
 | Event | Table fields, besides `version` |
 |---|---|
@@ -90,7 +101,7 @@ API version: **1.4.0**. Each event's table: version 1.
 | `game.new_game` | `partner` (string) |
 | `game.loaded` | only `version` |
 
-`story` functions (53):
+`story` functions (58):
 
 - `story.ENDED`
 - `story.PARTNER`
@@ -114,6 +125,8 @@ API version: **1.4.0**. Each event's table: version 1.
 - `story.fadeout_hud`
 - `story.jump_to_file`
 - `story.load_species_model`
+- `story.load_species_model_wide`
+- `story.map_number`
 - `story.move_camera_to`
 - `story.move_camera_to_entity`
 - `story.move_object_to`
@@ -135,15 +148,18 @@ API version: **1.4.0**. Each event's table: version 1.
 - `story.set_var`
 - `story.show_textbox`
 - `story.spawn_npc`
+- `story.spawn_npc_wide`
 - `story.stop_bgm`
 - `story.store_random`
 - `story.teleport`
 - `story.trigger`
 - `story.unload_entity`
 - `story.unload_species_model`
+- `story.unload_species_model_wide`
 - `story.unset_trigger`
 - `story.var`
 - `story.wait_for_entity`
 - `story.warp_to`
+- `story.warp_to_wide`
 
 <!-- /api-lua:generated -->

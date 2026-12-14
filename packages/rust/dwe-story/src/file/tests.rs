@@ -46,3 +46,40 @@ fn a_patch_cannot_reach_the_module() {
         "section 0x0001 calls routines.at_0010, which the patch does not have"
     );
 }
+
+#[test]
+fn reads_and_writes_a_patch_with_rewrites() {
+    const PATCH: &str = "local story <const> = story
+
+local routines = {}
+
+function routines.talk()
+  story.set_trigger(4)
+  return ENDED
+end
+
+return {
+  script = 900,
+  sections = {
+  },
+  rewrites = {
+    [0x0051] = function()
+      return routines.talk()
+    end,
+  },
+}
+";
+    let mut patch = StoryFile::parse(PATCH).unwrap();
+    assert!(patch.sections.is_empty());
+    assert_eq!(patch.rewrites.len(), 1);
+    assert!(patch.rewrite_block(0x51).is_some());
+    assert!(patch.check_patch().is_ok());
+    patch.drop_unreached_routines();
+    assert_eq!(patch.routines.len(), 1);
+    assert_eq!(patch.write(), PATCH);
+    let with_original = PATCH.replace(
+        "function()\n      return",
+        "function(original)\n      return",
+    );
+    assert!(StoryFile::parse(&with_original).is_err());
+}

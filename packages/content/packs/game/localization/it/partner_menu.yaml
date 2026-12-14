@@ -1,0 +1,128 @@
+# The partner's menu (ui/partner_menu): the status page, the item bag and the care page. The original's own labels
+# (HP, MP, the stats, the item options, the sort orders, the drop's question, bits) come from its text tables.
+tab.status: "Stato"
+tab.items: "Oggetti"
+tab.care: "Cure"
+tab.traits: "Tratti"
+# The pages' names in the compact menu (skin.yaml layout: partner_menu: pages: compact).
+nav.partner: "Partner"
+nav.bag: "Borsa"
+# The partner's species, under its own name (game_menu.c: drawDigimonStatsStrings).
+species: "Specie"
+age: "Età"
+# {days} is the partner's age in days; {days:day|days} picks the word by the count (1 day, 2 days).
+age.value: "{days} {days:giorno|giorni}"
+weight: "Peso"
+# {weight} is the partner's weight.
+weight.value: "{weight} G"
+# {lives} is the lives the partner has left.
+lives: "Vite {lives}"
+happiness: "Felicità"
+discipline: "Disciplina"
+virus: "Virus"
+# The status page's extras (the status_extras option), which the original hides: the tiredness bar, the count of
+# care mistakes and of battles, the hours it is awake, the hours of life it has left and the evolution counter.
+tiredness: "Stanchezza"
+care_mistakes: "Errori"
+battles: "Battaglie"
+awake: "Sveglio"
+# {wake} and {sleepy} are the times it wakes up and gets sleepy, as 08:00.
+awake.value: "{wake}-{sleepy}"
+# {value} is a number from 0 to 100 (-100 to 100 for happiness) the status page writes as a percentage: happiness,
+# discipline and tiredness.
+percent.value: "{value}%"
+lifetime: "Vita residua"
+evolution: "Evoluzione"
+# {hours} is a count of game hours.
+hours.value: "{hours} h"
+# {hours} is the evolution counter and {check} the hours its level checks its evolution from.
+evolution.value: "{hours}/{check} h"
+evolution.left: "Mancano {left} h"
+evolution.due: "Ora"
+# Its species' favourite food (the favorite_food option), with the item's name; "None" when it has none.
+favorite_food: "Cibo preferito"
+favorite_food.none: "Nessuno"
+weather.label: "Meteo"
+condition.none: "In forma"
+condition.sleepy: "Ha sonno"
+condition.tired: "Stanco"
+condition.hungry: "Ha fame"
+condition.needs_toilet: "Deve andare in bagno"
+condition.sulking: "Imbronciato"
+condition.injured: "Ferito"
+condition.sick: "Malato"
+bag.empty: "-"
+bag.filter_empty: "Nessun oggetto di questo tipo nella borsa."
+# {name} is the item being moved.
+bag.move_prompt: "Dove mettere {name}?"
+# {name} is the item's name in all the bag results.
+bag_result.used: "Hai usato {name}."
+bag_result.refused: "Il tuo partner non vuole {name}."
+bag_result.not_usable_here: "{name} non si può usare qui."
+bag_result.not_in_bag: "Lì non c'è niente."
+bag_result.useless: "{name} ora non servirebbe a nulla."
+bag_result.moved: "Hai spostato {name}."
+bag_result.dropped: "Hai buttato via {name}."
+bag_result.sorted: "La borsa è in ordine."
+bag_result.failed: "Non si può fare."
+care.praise: "Loda"
+care.scold: "Sgrida"
+care.feed_hint: "Per nutrire il tuo partner, usa il cibo della borsa."
+care.training_hint: "Ci si allena nei punti di allenamento sul campo."
+throw_target_hint: "Scegli il partner"
+care_result.praised: "Hai lodato il tuo partner."
+care_result.scolded: "Hai sgridato il tuo partner."
+
+# Sections of the DIGIMON profile.
+section.profile: "Profilo"
+section.condition: "Condizione"
+section.parameter: "Parametri"
+name: "Nome"
+# The small headings of the profile's marks and of the technique details, where the original has pictures.
+profile.special: "Speciale"
+profile.type: "Tipo"
+profile.active: "Attivo"
+tech.data: "DATI TEC."
+
+# Equipped moves and finisher.
+tab.tech: "Tec."
+tech.set: "Tecniche"
+tech.final: "Final"
+tech.techs: "Tecniche"
+tech.help_first: "Aiuto"
+tech.help_second: "tec."
+# The help page of the change view (game_menu.c: renderDigimonMovesView, MENU_STATE 8): the two hints, split where
+# the page draws a technique cell and the key of the confirm action.
+tech.help_select_before: "Scegli: seleziona"
+tech.help_select_after: "per equipaggiarla"
+tech.help_cancel_before: "Annulla:"
+tech.help_cancel_after: "toglie la tecnica"
+tech.power: "POTENZA"
+tech.mp: "MP"
+tech.range: "PORT."
+tech.effect: "EFF."
+tech.range.1: "Corta"
+tech.range.2: "Lunga"
+tech.range.3: "Area"
+tech.range.4: "Sé"
+tech.effect.1: "Veleno"
+tech.effect.2: "Confusione"
+tech.effect.3: "Stordire"
+tech.effect.4: "Appiattire"
+
+# The technique grid's rows, by specialty (the original draws them as pictures).
+tech.category.0: "FUOCO"
+tech.category.1: "LOTTA"
+tech.category.2: "ARIA"
+tech.category.3: "TERRA"
+tech.category.4: "GHIACCIO"
+tech.category.5: "METALLO"
+tech.category.6: "SPORCO"
+
+tech.change: "Cambia tecniche"
+tech.unavailable: "Solo tecniche apprese"
+tech.full: "I tre spazi tecnica sono pieni"
+tech.need_attack: "Tieni equipaggiata una tecnica che fa danno"
+traits.heading: "Tratti"
+traits.empty: "Nessun tratto per ora."
+traits.from: "Da {species}"

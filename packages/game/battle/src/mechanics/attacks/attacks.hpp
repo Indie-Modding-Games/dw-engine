@@ -27,9 +27,25 @@ void drainPendingDamage(BattleContext& context);
 // What a hit of `damage` does to the defender: its spark, the counters, the pending damage, its hit
 // reaction and the move's status (BTL_handleHitReaction).
 void landHit(BattleContext& context, const AttackInFlight& attack, std::int32_t damage);
+// The damage of a technique hit after the ruleset's critical roll (battle_extras `critical`, off in
+// the original's): no roll at all while it is off.
+std::int32_t criticalDamage(BattleContext& context, const AttackInFlight& attack,
+                            std::int32_t damage);
+// Whether species traits change a move: never a finisher or Counter.
+bool traitsChange(const BattleMove& move);
+// The attacker's traits' damage rise for this attack, in percent: its range's, below its low HP,
+// in versus and until its first technique hit. They add up.
+std::int32_t traitDamageRise(const BattleContext& context, const AttackInFlight& attack);
+// The field weather's change of this attack's damage, in percent (BattleState::weather): by its
+// technique's specialty, for both sides; never a finisher or Counter, as the traits.
+std::int32_t weatherDamageRise(const BattleContext& context, const AttackInFlight& attack);
+// The damage after the defender's damage_taken_percent (after the damage floor).
+std::int32_t traitDamageTaken(const BattleContext& context, const AttackInFlight& attack,
+                              std::int32_t damage);
 // battle_main.c: BTL_applyBuffMove: a support move raises the stats of `id`.
 void applyBuff(BattleContext& context, FighterId id, MoveRef move);
-void addPendingDamage(BattleContext& context, Fighter& fighter, std::int32_t damage);
+// Damage on its way to `id` (a ruleset's wild evolution may hold part of it off).
+void addPendingDamage(BattleContext& context, FighterId id, std::int32_t damage);
 // The finisher of `id` is lost (a hit during its aura).
 void cancelFinisherOf(BattleContext& context, FighterId id);
 // battle_main.c: BTL_removeMoveEffect: what of the own technique of `id` is still on its way stops.

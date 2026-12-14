@@ -35,6 +35,7 @@ result.lives_lost: "Tu compañero perdió{br}{color:7}{amount}{color:1} {amount:
 result.item_lost: "Has perdido{br}{color:7}{name}{color:1} x{amount}.{wait}"
 # {name} is the name of whoever joins the city.
 result.recruit_joined: "¡{color:7}{name}{color:1}{br}se mudará a la ciudad!{wait}"
+result.wild_evolved: "¡El {color:7}{subject}{color:1} salvaje{br}evolucionó a {color:7}{name}{color:1}!{wait}"
 # The short label in front of a healing or buff figure on a fighter (modern look; the original draws
 # the icon).
 number_icon.hp: "PV"
@@ -109,3 +110,10 @@ folder.problem.no_target: "Sin enemigo al que apuntar"
 folder.problem.target_gone: "Su enemigo ya no está"
 folder.problem.unreachable: "No alcanza a su enemigo"
 folder.problem.stunned: "Aturdido: no obedece"
+specialty.0: "Fuego"
+specialty.1: "Lucha"
+specialty.2: "Aire"
+specialty.3: "Tierra"
+specialty.4: "Hielo"
+specialty.5: "Metal"
+specialty.6: "Mugre"

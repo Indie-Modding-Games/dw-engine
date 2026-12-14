@@ -38,6 +38,7 @@
 #include "battle_ground.hpp"
 #include "boss_arrival_scene.hpp"
 #include "care/feeding/EggBoxScreen.hpp"
+#include "care/field/CareMenu.hpp"
 #include "care/field/FieldPoop.hpp"
 #include "chart_requirements.hpp"
 #include "coop/trades/BulkTrades.hpp"
@@ -82,6 +83,7 @@
 #include "story/text/StoryTextbox.hpp"
 #include "story_map_edits.hpp"
 #include "story_set_command.hpp"
+#include "tamer_look/TamerLookController.hpp"
 #include "tournament/bracket/TournamentScheduleScreen.hpp"
 #include "tournament/medals/AwardScreen.hpp"
 #include "tournament_bracket_screen.hpp"
@@ -149,6 +151,7 @@ void wireStory(PlayParts& parts) {
                                 .curling = &parts.field.curlingScreen,
                                 .boss = &parts.scenes.bossArrival,
                                 .ending = &parts.story.endingScene}});
+  parts.venues.scheduleScreen.setCurlingCups(&parts.field.curlingCup);
   parts.menus.itemKeeperScreen.setSpecies(parts.core.species.table());
   parts.menus.discardScreen.setSpecies(parts.core.species.table());
   parts.menus.shopScreen.setSpecies(parts.core.species.table());
@@ -227,17 +230,21 @@ void wireScreens(PlayParts& parts) {
     parts.scenes.namingBox =
         std::make_unique<NamingBox>(core.ui, std::move(newGameScene->naming), newGameScene->sounds);
     parts.scenes.namingBox->setSound(session.audio().sound());
-    parts.scenes.namingBox->setLongNames(core.userSettings.ui.longNames.value_or(true));
+    parts.scenes.namingBox->choose(namingChoicesOf(core.userSettings.ui));
     parts.scenes.storyScenes.attachNaming(parts.scenes.namingBox.get(), &session);
   }
   // A loaded game's partner may be another species than the game pack's partner model.
-  parts.core.species.attachTo(*parts.core.scene, parts.core.game.systems.raising.evolution);
+  parts.core.species.attachTo(*parts.core.scene, parts.core.game.systems.raising.evolution,
+                              parts.core.game.systems.world.climate);
   if (auto shown = parts.core.scene->parts().actors.speciesModels.showPartnerSpecies(
           session.care().partnerView().species);
       !shown) {
     core::logWarning("{}", core::formatMessage(messages::PartnerModelNotShown,
                                                session.care().partnerView().species,
                                                shown.error().message));
+  }
+  if (auto worn = parts.core.scene->parts().actors.speciesModels.showTamerLook(); !worn) {
+    core::logWarning("tamer look: {}", worn.error().message);
   }
 }
 
@@ -257,6 +264,8 @@ core::Result<std::unique_ptr<PlaySession>> PlaySession::create(const PlayContext
   logRuleset(session.rules().store().current());
   if (context.ui != nullptr) {
     publishRulesetChart(*context.ui, *context.files, session.rules().store().current());
+    const std::optional<TamerLookBook> looks = readTamerLooks(*context.files);
+    context.ui->setSetting(TamerLookOfferedSetting, looks.has_value() && !looks->parts.empty());
   }
   // A loaded game starts where it was saved, unless --start says otherwise.
   const std::optional<session::FieldPlace> savedPlace =
@@ -382,6 +391,7 @@ PlaySession::~PlaySession() {
                                           MoneyBoxDocument,
                                           WorldMapDocument,
                                           CareHudDocument,
+                                          CareMenuDocument,
                                           CareAchievementsDocument}) {
     parts.core.ui.hide(document);
   }

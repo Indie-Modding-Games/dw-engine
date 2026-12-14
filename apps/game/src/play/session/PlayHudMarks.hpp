@@ -26,6 +26,8 @@ void publishEvolutionNotice(PlayParts& parts, double frameSeconds);
 [[nodiscard]] std::vector<ui::MinimapMarker> minimapEnemyMarkers(PlayParts& parts);
 // The danger alert's marks (danger_alert.hpp), published when they changed.
 void publishDangerMarks(PlayParts& parts, bool fieldRunning, const assets::DigimonTable* species);
+// The farm bubble (care/field/FarmBubble.hpp), published when it changed.
+void publishFarmBubble(PlayParts& parts, bool fieldRunning);
 // Publishes hud.minimap_allowed when it changes.
 // Draws the minimap of the map's collision and of the step cells that change the map now again
 // (on entering a map, after a preview swapped it in place or a trigger changed those cells).

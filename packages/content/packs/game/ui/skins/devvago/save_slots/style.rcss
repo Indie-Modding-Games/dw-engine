@@ -147,7 +147,7 @@
 	border-radius: 0;
 	background-color: #0a2035;
 	color: #d8f1ff;
-	font-size: 20dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	line-height: 45dp;
 	text-align: left;
 	white-space: nowrap;
@@ -161,7 +161,7 @@
 #panel.slots-original #full {
 	margin: 0 0 9dp 0;
 	color: #a8c7d9;
-	font-size: 16dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 }
 
 #panel.slots-original button.slot:hover {
@@ -193,7 +193,7 @@
 	border-radius: 0;
 	background-color: #102a40;
 	color: #d8f1ff;
-	font-size: 20dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	line-height: 45dp;
 	text-align: left;
 }
@@ -230,7 +230,7 @@
 	background-color: #0b1c2df2;
 	decorator: vertical-gradient(#153653 #0a1929);
 	color: #d8f1ff;
-	font-size: 16dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	line-height: 30dp;
 }
 
@@ -266,3 +266,8 @@
 @media (max-width: 1000dp) {
 	#more-up, #more-down { display: none; }
 }
+
+/* The slot rows in this look's body letter (the detail box stays in Pixel Small), and the detail box as tall as its
+   lines with a 66dp floor, the text in the middle (D-17, D-18). */
+#panel.slots-original button.slot, #panel.slots-original #no-save { font-family: "Pixel Body"; font-size: 30dp; }
+#detail { height: auto; min-height: 66dp; padding: 12dp 20dp; }

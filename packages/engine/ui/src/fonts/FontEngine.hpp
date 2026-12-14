@@ -19,7 +19,8 @@ namespace dwe::ui {
 class FontEngine final : public Rml::FontEngineInterface {
 public:
   FontEngine(Rml::FontEngineInterface& freeType, OriginalLook look,
-             std::optional<BitmapFont> bitmap);
+             std::optional<BitmapFont> bitmap,
+             std::optional<BitmapFont> proportional = std::nullopt);
 
   [[nodiscard]] OriginalLookFaces& originalLook() { return originalLook_; }
   [[nodiscard]] FallbackChains& chains() { return chains_; }

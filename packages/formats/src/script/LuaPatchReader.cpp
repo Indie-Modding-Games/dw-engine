@@ -81,7 +81,7 @@ void PatchReader::readTop() {
   }
 }
 
-// return { script = <id>, sections = { ... } }, the end of the patch.
+// return { script = <id>, sections = { ... }, rewrites = { ... } }, the end of the patch.
 void PatchReader::readTable() {
   const Token& returned = cursor_.peek();
   expect("return");
@@ -101,10 +101,14 @@ void PatchReader::readTable() {
     } else if (cursor_.accept("sections")) {
       expect("=");
       sections = true;
-      readSections();
+      readSections(patch_->sections, false);
+    } else if (cursor_.accept("rewrites")) {
+      expect("=");
+      sections = true;
+      readSections(patch_->rewrites, true);
     } else {
-      cursor_.failAt(key, std::format("'{}' in the patch's table, which has only script and "
-                                      "sections",
+      cursor_.failAt(key, std::format("'{}' in the patch's table, which has only script, "
+                                      "sections and rewrites",
                                       key.text));
     }
     if (!cursor_.accept(",") && !cursor_.accept(";")) {
@@ -215,10 +219,10 @@ void PatchReader::privateRoutine() {
       {.name = name.text, .body = std::move(pieces->front()), .line = close.line});
 }
 
-void PatchReader::readSections() {
+void PatchReader::readSections(std::vector<LuaPatchSection>& into, bool rewrites) {
   expect("{");
   while (!cursor_.failed() && !cursor_.is("}")) {
-    readSection();
+    readSection(into, rewrites);
     if (!cursor_.accept(",") && !cursor_.accept(";")) {
       break;
     }

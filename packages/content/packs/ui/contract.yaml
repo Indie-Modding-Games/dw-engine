@@ -14,6 +14,8 @@ files:
   - contract/hud.yaml
   - contract/pause_menu.yaml
   - contract/ui_notice.yaml
+  - contract/screenshot_notice.yaml
+  - contract/stream_notice.yaml
   - contract/software_notice.yaml
   - contract/field_item_notice.yaml
   - contract/award_notice.yaml
@@ -43,6 +45,7 @@ files:
   - contract/versus.yaml
   - contract/online.yaml
   - contract/carer.yaml
+  - contract/weather.yaml
   - contract/main_menu.yaml
   - contract/save_slots.yaml
   - contract/new_game_mode.yaml
@@ -51,12 +54,14 @@ files:
   - contract/sleep_menu.yaml
   - contract/save_machine.yaml
   - contract/egg_box.yaml
+  - contract/collections.yaml
   - contract/destination_choice.yaml
   - contract/fishing_bait.yaml
   - contract/world_map.yaml
   - contract/shop_menu.yaml
   - contract/shop_haggle.yaml
   - contract/shop_job_rules.yaml
+  - contract/care_menu.yaml
   - contract/card_shop.yaml
   - contract/merit_shop.yaml
   - contract/item_keeper.yaml
@@ -65,4 +70,6 @@ files:
   - contract/discard_menu.yaml
   - contract/tournament_schedule.yaml
   - contract/ds_settings.yaml
+  - contract/touch_layout_editor.yaml
+  - contract/tamer_look.yaml
   - contract/dev_menu.yaml

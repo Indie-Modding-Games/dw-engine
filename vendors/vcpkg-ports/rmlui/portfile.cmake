@@ -1,6 +1,10 @@
-# vcpkg's rmlui port with one patch of ours (dw-engine): cjk-line-breaks-and-unicode-case.patch lets a
-# line break between the characters of Chinese and Japanese text (with their kinsoku rules) and makes
-# text-transform change the case of Latin-1, Latin Extended-A, Greek and Cyrillic letters
+# vcpkg's rmlui port with three patches of ours (dw-engine): cjk-line-breaks-and-unicode-case.patch lets a
+# line break between the characters of Chinese and Japanese text (with their kinsoku rules) and after a
+# zero width space (Thai), and makes text-transform change the case of Latin, Vietnamese, Greek and
+# Cyrillic letters in the element's language (Turkish i, Greek capitals without accents);
+# harfbuzz-shaping.patch shapes complex scripts and right-to-left runs with HarfBuzz in the FreeType
+# font engine; rtl-text-align.patch makes left and right alignment trade places in right-to-left text and lays
+# out the boxes of each of its lines from the right
 # (apps/docs/architecture/ui.md#fonts).
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
@@ -12,6 +16,8 @@ vcpkg_from_github(
         add-itlib-and-robin-hood.patch
         skip-custom-find-modules.patch
         cjk-line-breaks-and-unicode-case.patch
+        harfbuzz-shaping.patch
+        rtl-text-align.patch
 )
 
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS

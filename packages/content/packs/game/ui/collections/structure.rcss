@@ -1,0 +1,330 @@
+/* How the collections screen behaves whatever the skin: two pages, the medals as a grid of six by four cells with the
+   details of the one under the cursor beside it, and the cups as a list of eight rows with the rules card of the one
+   under the cursor. A medal or cup a pack added carries a small mark. The panel is the pause menu's (the skins'
+   pause_menu style). */
+
+#scrim #panel {
+	width: 820dp;
+}
+
+/* The heading and the rules of the classic sheet the original-style skins draw (skins/original/collections/sheet.rcss). */
+#sheet-title,
+.sheet-rule {
+	display: none;
+}
+#title {
+	display: flex;
+	align-items: center;
+}
+
+#scrim #title .collection-tab {
+	display: inline-block;
+	margin-right: 18dp;
+	padding: 2dp 10dp;
+	opacity: 0.55;
+}
+
+#scrim #title .collection-tab.selected {
+	opacity: 1;
+	border-bottom: 3dp #f2a93b;
+}
+
+#count {
+	margin-left: auto;
+	font-size: 20dp;
+	opacity: 0.8;
+}
+
+.page {
+	display: flex;
+	flex-direction: row;
+	height: 420dp;
+}
+
+.page.hidden {
+	display: none;
+}
+
+#medal-grid {
+	position: relative;
+	width: 444dp;
+	height: 400dp;
+}
+
+#scrim #medal-grid .medal-cell {
+	position: absolute;
+	width: 66dp;
+	height: 90dp;
+	padding: 0;
+	margin: 0;
+	border-width: 0;
+	border-radius: 6dp;
+	background-color: #ffffff0d;
+}
+
+#scrim #medal-grid .medal-cell.cursor {
+	background-color: #f2a93b40;
+	border: 2dp #f2a93b;
+}
+
+.medal-ribbon,
+.medal-shadow,
+.medal-picture {
+	position: absolute;
+	left: 10dp;
+	top: 9dp;
+	width: 45dp;
+	height: 72dp;
+}
+
+.medal-picture {
+	left: 3dp;
+	top: 12dp;
+	width: 60dp;
+	height: 60dp;
+}
+
+#scrim #medal-grid .medal-cell.locked .medal-picture {
+	image-color: #ffffff40;
+}
+
+#scrim #medal-grid .medal-cell.custom .medal-ribbon,
+#scrim #medal-grid .medal-cell.custom .medal-shadow {
+	display: none;
+}
+
+.added-mark {
+	position: absolute;
+	right: 4dp;
+	top: 4dp;
+	width: 9dp;
+	height: 9dp;
+	border-radius: 5dp;
+	background-color: #d8b44a;
+}
+
+.added-mark.hidden {
+	display: none;
+}
+
+.detail {
+	width: 330dp;
+	margin-left: 20dp;
+	padding: 12dp 14dp;
+	border-radius: 8dp;
+	background-color: #ffffff0a;
+}
+
+.detail-art {
+	position: relative;
+	height: 96dp;
+}
+
+#medal-detail-ribbon {
+	position: absolute;
+	left: 120dp;
+	width: 45dp;
+	height: 72dp;
+}
+
+#medal-detail-picture {
+	position: absolute;
+	left: 110dp;
+	width: 72dp;
+	height: 72dp;
+}
+
+.detail.turning .detail-art {
+	height: 132dp;
+}
+
+#medal-figure {
+	position: absolute;
+	left: -642dp;
+	top: -219dp;
+	width: 960dp;
+	height: 720dp;
+	pointer-events: none;
+}
+
+#medal-figure.hidden,
+#medal-detail-picture.hidden,
+#medal-detail-ribbon.hidden {
+	display: none;
+}
+
+.detail-title {
+	font-size: 26dp;
+	font-weight: bold;
+	margin-bottom: 6dp;
+}
+
+.detail-tag {
+	font-size: 20dp;
+	color: #f2a93b;
+	margin-bottom: 8dp;
+}
+
+.detail-tag.locked {
+	color: #8a94a3;
+}
+
+.detail-line {
+	font-size: 20dp;
+	margin-bottom: 4dp;
+}
+
+/* A medal's award conditions: one with its bar, several as a checklist (collections/medals.lua). */
+.medal-goals {
+	margin-top: 8dp;
+}
+
+.medal-goal {
+	position: relative;
+	height: 34dp;
+	font-size: 18dp;
+	line-height: 22dp;
+}
+
+.medal-goals.hidden,
+.medal-goal.hidden,
+.goal-mark.hidden,
+.goal-bar.hidden {
+	display: none;
+}
+
+.goal-mark {
+	display: inline-block;
+	width: 12dp;
+	height: 12dp;
+	margin-right: 8dp;
+	border: 2dp #8a94a3;
+	border-radius: 3dp;
+}
+
+.medal-goal.done .goal-mark {
+	border-color: #f2a93b;
+	background-color: #f2a93b;
+}
+
+.goal-count {
+	position: absolute;
+	right: 0dp;
+	top: 0dp;
+	color: #8a94a3;
+}
+
+.medal-goal.done .goal-count {
+	color: #f2a93b;
+}
+
+.goal-bar {
+	position: absolute;
+	left: 0dp;
+	right: 0dp;
+	top: 24dp;
+	height: 6dp;
+	border-radius: 3dp;
+	background-color: #ffffff1a;
+}
+
+.goal-fill {
+	height: 6dp;
+	border-radius: 3dp;
+	background-color: #f2a93b;
+}
+
+.detail-origin {
+	margin-top: 10dp;
+	font-size: 17dp;
+	opacity: 0.6;
+}
+
+#cup-filter {
+	height: 34dp;
+	font-size: 20dp;
+}
+
+#filter-name {
+	margin: 0 12dp;
+	color: #f2a93b;
+}
+
+#cup-list {
+	width: 444dp;
+}
+
+#scrim #cup-list .cup-row {
+	display: flex;
+	align-items: center;
+	height: 42dp;
+	margin: 0;
+	padding: 0 8dp;
+	border-width: 0;
+	line-height: 42dp;
+	border-radius: 6dp;
+	font-size: 21dp;
+}
+
+#scrim #cup-list .cup-row.cursor {
+	background-color: #f2a93b33;
+}
+
+#scrim #cup-list .cup-row.hidden {
+	display: none;
+}
+
+.won-star {
+	display: inline-block;
+	width: 22dp;
+	color: #d8b44a;
+}
+
+.cup-name {
+	flex: 1;
+}
+
+#scrim #cup-list .cup-row.added .cup-name {
+	color: #e8d79a;
+}
+
+.cup-grade,
+.cup-day {
+	margin-left: 10dp;
+	font-size: 17dp;
+	opacity: 0.8;
+}
+
+.cup-day {
+	color: #7fd08a;
+}
+
+#cup-banner {
+	width: 300dp;
+	height: 75dp;
+	margin-bottom: 8dp;
+}
+
+#cup-banner.hidden {
+	display: none;
+}
+
+.cup-notice {
+	font-size: 20dp;
+	color: #ff8a7a;
+	margin-top: 4dp;
+}
+
+.cup-notice.hidden,
+.prompt.hidden {
+	display: none;
+}
+
+#cup-empty {
+	padding: 12dp;
+	opacity: 0.7;
+}
+
+#prompts {
+	margin-top: 10dp;
+}

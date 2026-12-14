@@ -59,3 +59,21 @@ body {
 	border-radius: 4dp;
 	background-color: #ff8a5c;
 }
+
+/* The new form's stage once the scene draws it: a badge in the skin's stage colour (.stage-badge, theme.rcss), at the
+   top centre. */
+#stage {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 48dp;
+	text-align: center;
+}
+
+#stage-badge {
+	display: inline-block;
+	padding: 4dp 18dp;
+	border: 2dp #ffffff;
+	font-size: 22dp;
+	white-space: nowrap;
+}

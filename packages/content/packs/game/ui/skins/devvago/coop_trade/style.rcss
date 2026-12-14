@@ -7,12 +7,12 @@
 	background-color: #0b1c2df2;
 	decorator: original-box(3dp) border-box, image(box-tl scale-none left top) border-box, image(box-tr scale-none right top) border-box,
 		image(box-bl scale-none left bottom) border-box, image(box-br scale-none right bottom) border-box;
-	font-family: original-look;
+	font-family: "Pixel Body";
 	color: #d5eaf7;
 }
 
 .row {
-	font-family: original-look-dialogue;
+	font-family: "Pixel Body";
 }
 
 #title { color: #ffe64a; }
@@ -53,7 +53,7 @@ button.row {
 }
 
 .box {
-	font-size: 22dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	line-height: 28dp;
 }
 
@@ -72,3 +72,8 @@ button.row {
 	line-height: 30dp;
 	color: #a8c7d9;
 }
+.column { background-color: #0a2035; }
+.row .count { color: #a8c7d9; }
+.row.item-field .name { color: #d8f1ff; }
+.none { color: #7890a2; }
+.more { color: #72c7ff; }

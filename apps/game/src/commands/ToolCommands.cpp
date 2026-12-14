@@ -7,6 +7,7 @@
 #include "core/ui/UiShell.hpp"
 #include "dev_tools.hpp"
 #include "ds_panel/ds_panel_commands.hpp"
+#include "flow/PlayFlow.hpp"
 #include "play/session/PlaySession.hpp"
 
 namespace dwe::app {
@@ -47,7 +48,13 @@ core::Result<void> ToolCommands::addRoutes(routing::CommandRouter& router) {
   if (auto added = router.add(devMenuLine); !added) {
     return added;
   }
-  return router.add(addonReload);
+  if (auto added = router.add(addonReload); !added) {
+    return added;
+  }
+  if (auto added = router.add(touchLayout); !added) {
+    return added;
+  }
+  return router.add(tamerLook);
 }
 
 } // namespace dwe::app

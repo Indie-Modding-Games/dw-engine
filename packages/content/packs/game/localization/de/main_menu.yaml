@@ -2,11 +2,15 @@
 title: "Hauptmenü"
 new_game: "Neues Spiel"
 continue: "Fortsetzen"
+new_game_plus: "Neues Spiel+"
 language: "Sprache"
 # The font of the text that looks like the original's (the map name): the original's bitmap font or a modern one.
 text_font: "Text im Original-Look"
 text_font.modern: "Nein"
 text_font.original: "Ja"
+original_font: "Schrift"
+original_font.new: "Neu"
+original_font.classic: "Klassisch"
 # Opens the online versus against another player on their own machine.
 versus: "Online-Versus"
 # Opens the multiplayer hub (online versus, co-op rooms, profile) from the title menu.

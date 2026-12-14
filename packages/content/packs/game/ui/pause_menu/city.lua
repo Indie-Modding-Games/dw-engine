@@ -10,6 +10,9 @@ pause_city = {
   cells = {},
   signature = "",
   cursor_cell = nil,
+  -- The residents' icons by cell, {u, v}, and the step they show (the animated_icons option).
+  icons = {},
+  step = nil,
 }
 
 local city = pause_city
@@ -28,7 +31,11 @@ local city_grey_tone = "tone=grey"
 local function city_footer(document)
   local cell = city.cells[city.index + 1]
   local shown = city.selecting and cell ~= nil
-  document:get("city-name"):set_text(shown and cell.name or "")
+  document:get("city-footer"):set_class("idle", not shown)
+  document:get("city-name"):set_text(
+    shown and cell.name
+      or string.format("%s %d", t("pause_menu.city_prosperity"), player.city().prosperity)
+  )
   document:get("city-points"):set_text(shown and string.format("+%d", cell.points) or "")
 end
 
@@ -59,21 +66,38 @@ function pause_city.cursor(document)
   city_footer(document)
 end
 
--- The chart's settings prefix of each species the chart lists.
+-- The chart's settings prefix of each species the chart lists, by number and by id.
 local function chart_bases(chart_count)
-  local by_species = {}
+  local by_species, by_id = {}, {}
   for i = 0, chart_count - 1 do
-    local index = tonumber(ui.setting(string.format("player.chart.%d.index", i)))
+    local base = string.format("player.chart.%d.", i)
+    local index = tonumber(ui.setting(base .. "index"))
     if index then
-      by_species[math.floor(index)] = string.format("player.chart.%d.", i)
+      by_species[math.floor(index)] = base
+    end
+    local id = ui.setting(base .. "id")
+    if type(id) == "string" and id ~= "" then
+      by_id[id] = base
     end
   end
-  return by_species
+  return by_species, by_id
+end
+
+-- The residents' ids (player.city.ids), from 0; a resident the rules give by number has none.
+local function resident_ids()
+  local ids = {}
+  local position = 0
+  for id in string.gmatch((ui.setting("player.city.ids") or "") .. ",", "([^,]*),") do
+    ids[position] = id ~= "" and id or nil
+    position = position + 1
+  end
+  return ids
 end
 
 local function draw_icon(document, i, base, recruited)
   local icon = document:get("city-icon-" .. i)
   icon:set_class("hidden", base == nil)
+  city.icons[i] = nil
   if not base then
     return
   end
@@ -86,6 +110,25 @@ local function draw_icon(document, i, base, recruited)
     "rect",
     string.format("%d %d 16 16", ui.setting(base .. "u"), ui.setting(base .. "v"))
   )
+  if recruited then
+    city.icons[i] = { u = ui.setting(base .. "u"), v = ui.setting(base .. "v") }
+  end
+end
+
+-- With the animated_icons option the residents' icons show their two idle frames, as the chart's.
+function pause_city.tick_icons(document, seconds)
+  pause_state.icon_time = pause_state.icon_time + seconds
+  local step = math.floor(pause_state.icon_time * 20)
+  if ui.setting("animated_icons") ~= true or step == city.step then
+    return
+  end
+  city.step = step
+  for i, icon in pairs(city.icons) do
+    local second = pause_chart_page.idle_frame(step, i)
+    document
+      :get("city-icon-" .. i)
+      :set_attribute("rect", string.format("%d %d 16 16", icon.u + (second and 16 or 0), icon.v))
+  end
 end
 
 local function draw_cell(document, button, i, lists_of, base)
@@ -108,6 +151,7 @@ local function changed(chart_count)
   local now = player.city()
   local signature = table.concat({
     now.species,
+    tostring(ui.setting("player.city.ids") or ""),
     now.recruited,
     tostring(now.prosperity),
     tostring(chart_count),
@@ -125,8 +169,9 @@ function pause_city.refresh(document)
     return
   end
   city.signature = signature
-  local by_species = chart_bases(chart_count)
+  local by_species, by_id = chart_bases(chart_count)
   local species = lists.number_list("player.city.species")
+  local ids = resident_ids()
   local lists_of = {
     levels = lists.number_list("player.city.levels"),
     points = lists.number_list("player.city.points"),
@@ -139,7 +184,11 @@ function pause_city.refresh(document)
     local number = species[i]
     button:set_class("hidden", number == nil)
     if number ~= nil then
-      joined = joined + draw_cell(document, button, i, lists_of, by_species[number])
+      local base = by_species[number]
+      if ids[i] then
+        base = by_id[ids[i]]
+      end
+      joined = joined + draw_cell(document, button, i, lists_of, base)
     end
   end
   document:get("city-prosperity"):set_text(tostring(player.city().prosperity))

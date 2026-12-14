@@ -6,22 +6,20 @@
 #include <cstdint>
 #include <utility>
 
+#include "CardFixture.hpp"
+
 namespace {
 
-using dwe::assets::CardEntry;
 using dwe::assets::CardTable;
 using dwe::game::inventory::CardCollection;
 using dwe::game::inventory::CardRules;
+using dwe::game::inventory::testing::testCard;
 
 // Made-up cards: numbers 1 and 2, and a limit of 3 copies.
 constexpr std::int32_t MaxCopies = 3;
 
 CardCollection collection() {
-  CardTable table{
-      .prices = {},
-      .cards = {
-          CardEntry{.index = 1, .digimon = {}, .rarity = 0, .meritValue = 0, .iconPalette = {}},
-          CardEntry{.index = 2, .digimon = {}, .rarity = 0, .meritValue = 0, .iconPalette = {}}}};
+  CardTable table{.prices = {}, .cards = {testCard(1, 0), testCard(2, 0)}};
   return CardCollection{
       CardRules{.maxCopies = MaxCopies, .firstListed = 1, .lastListed = 2, .pack = {}, .lines = {}},
       std::move(table)};

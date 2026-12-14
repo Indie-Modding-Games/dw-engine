@@ -18,6 +18,8 @@ struct ItemOffer {
   // The item id (items.yaml), compared with the species' favourite food.
   std::string item;
   RefusalCheck check = RefusalCheck::FavoriteOnly;
+  // A food: a care-free partner refuses every one.
+  bool food = false;
 };
 
 // A food's boost to the training of some stats.

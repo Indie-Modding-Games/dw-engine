@@ -31,7 +31,9 @@ Details: [Linux beta](https://indie-modding-games.github.io/dw-engine/guides/bet
 ## What you get
 
 - The whole original story, from the title screen to the credits.
-- Nine languages: English, Spanish, Portuguese, French, German, Russian, Chinese, Korean and Japanese.
+- Twenty-seven languages: English, Spanish, Portuguese (Brazil and Portugal), French, German, Italian, Catalan, Dutch,
+  Polish, Turkish, Greek, Serbian, Russian, Ukrainian, Chinese (simplified and traditional), Korean, Japanese,
+  Vietnamese, Indonesian, Malay, Filipino, Swedish, Danish, Norwegian and Finnish.
 - Four interface skins, from the original look to a modern one.
 - Online versus and online co-op for up to four players.
 - Optional improvements on top of the original game, such as extra graphics settings and a reworked shop job that can

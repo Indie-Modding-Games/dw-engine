@@ -20,6 +20,7 @@ public:
   explicit FieldItems(FieldItemRules rules) : rules_{rules}, ground_{rules}, chests_{rules} {}
 
   [[nodiscard]] const FieldItemRules& rules() const { return rules_; }
+  [[nodiscard]] std::string_view mapId() const { return mapId_; }
   void setRules(FieldItemRules rules);
 
   [[nodiscard]] auto& ground(this auto& self) { return self.ground_; }

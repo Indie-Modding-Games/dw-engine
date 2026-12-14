@@ -45,8 +45,10 @@ public:
   // the dev assets and which were left out, the mods left out, and the ids that packs override.
   // With a user data folder, the UI addons the player copied into its ui/addons/, as folders or
   // .zip archives, mount as one more mod (UserUiAddonsFileSystem). With a species folder, the
-  // species installed there mount as mods too, one pack per author (species::SpeciesPacks). With a
-  // mods' check, a stack with mods must also pass it: a mod that fails it is left out too.
+  // species installed there mount as mods too, one pack per author (species::SpeciesPacks), and so
+  // do the species/ folders of the mods packs that are folders, after them and only with their
+  // pack. With a mods' check, a stack with mods must also pass it: a mod that fails it is left out
+  // too.
   static core::Result<std::unique_ptr<GameContent>>
   mount(const std::filesystem::path& content, std::span<const std::filesystem::path> mods,
         const assets::DevAssetSources& devAssets = {}, const std::filesystem::path& userData = {},
@@ -76,7 +78,8 @@ public:
     return userUi_ ? userUi_->leftOutArchives() : std::span<const LeftOutUiAddonArchive>{};
   }
 
-  // The species of the species folder, and the ones left out; nullptr without that folder.
+  // The species of the species folder and of the mods packs, and the ones left out; nullptr when
+  // there are none of those folders.
   [[nodiscard]] const species::SpeciesPacks* installedSpecies() const { return species_.get(); }
 
 private:

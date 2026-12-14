@@ -1,0 +1,8 @@
+# The touch controls' layout editor (ui/touch_layout_editor).
+title: "Dokunmatik düzen"
+help: "Taşımak için bir kontrolü sürükle, sonra boyutunu değiştir ya da böl. Esc veya Tamam düzeni saklar."
+smaller: "Küçült"
+bigger: "Büyüt"
+split: "Böl / birleştir"
+reset: "Sıfırla"
+done: "Tamam"

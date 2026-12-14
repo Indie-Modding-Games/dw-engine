@@ -167,3 +167,18 @@
 .dialog-option { font-size: 30dp; white-space: normal; }
 .option-name { display: block; width: auto; }
 .option-hint { display: block; font-family: "Pixel Small"; font-size: 26dp; line-height: 26dp; color: #93a6bc; opacity: 1; }
+
+/* The down sprite already points down: the original look's half turn of its single arrow is undone (P-229). */
+#scroll-down { transform: none; }
+
+/* The dialog opaque, its choices with the gold ▶ and row line like the hub's entries, not the original look's olive
+   outline (P-233); the key bar as wide as the list window (P-230). */
+.dialog { background-color: #181f2c; }
+.dialog-option { margin-left: -34dp; border: 3dp transparent; border-left-width: 34dp; background-color: transparent; }
+.dialog-option:focus {
+	border-color: transparent;
+	background-color: transparent;
+	color: #efc63c;
+	decorator: image(nb-cursor scale-none left center) border-box, ninepatch(nb-row-outer, nb-row-inner, 1) padding-box;
+}
+#prompts { width: 816dp; }

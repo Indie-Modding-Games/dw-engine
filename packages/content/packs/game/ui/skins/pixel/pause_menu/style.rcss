@@ -15,6 +15,14 @@
 	color: #efc63c;
 }
 
+/* The season above the box (the Seasons option, an engine improvement), on a small half-filled plate. */
+#panel.on-main #field-season {
+	border-width: 0;
+	background-color: transparent;
+	decorator: ninepatch(nb-half-outer, nb-half-inner, 1) border-box;
+	color: #efc63c;
+}
+
 #field-year-label,
 #field-day-label,
 #field-year-unit,
@@ -642,4 +650,97 @@
 #chart-more {
 	decorator: image(nb-tri-d scale-none center center);
 	transform: none;
+}
+
+/* The partner's HP and MP (vitals.lua) under the menu's window, in the battle's partner bars (../battle/style.rcss):
+   a window of the look, each value's cap in the small font and its colour, the bar in its ink and blue rim with the
+   tiled fill and the value in the small font. The place is the original skin's, a step lower to clear the gold
+   bracket. */
+#panel.on-main #vitals-box {
+	top: 339dp;
+	background-color: transparent;
+	decorator: ninepatch(nb-box-outer, nb-box-inner, 1) border-box;
+}
+#vitals-box .menu-vital-label {
+	left: -3dp;
+	top: 4dp;
+	width: 40dp;
+	height: 28dp;
+	border: 2dp #7cb6e2;
+	background-color: #050c1a;
+	decorator: none;
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	line-height: 28dp;
+	text-align: center;
+	color: #8fe08a;
+}
+#menu-vital-0-label, #menu-vital-1-label { decorator: none; }
+#vitals-box .mp .menu-vital-label { color: #7cc4ff; }
+#vitals-box .menu-vital-value {
+	top: -3dp;
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	line-height: 26dp;
+	color: #f2f0e1;
+}
+#vitals-box .menu-vital-bar {
+	top: 24dp;
+	height: 10dp;
+	padding: 2dp;
+	border: 2dp #557ea8;
+	background-color: #050c1a;
+}
+#vitals-box .menu-vital-fill {
+	height: 10dp;
+	background-color: transparent;
+	decorator: image(nb-strip-hp fill);
+}
+#vitals-box .mp .menu-vital-fill { decorator: image(nb-strip-mp fill); }
+#panel.on-main.has-fishing #vitals-box { top: 456dp; }
+
+/* The Perks tab (player level perks): the original's rows as the concept's sunk fields (.pin), the gold label and
+   levels reached, the cream perks reached, the rest in the window's dim blue, the current one rimmed in gold. */
+#panel.on-player.has-perks .player-tab,
+#panel.on-player.has-perks .player-tab:focus,
+#panel.on-player.has-perks .player-tab:disabled {
+	width: 171dp;
+}
+
+#panel #player-perks-view #perks-level-label {
+	font-size: 30dp;
+	color: #efc63c;
+}
+
+#panel #player-perks-view #perks-level-box {
+	border: 3dp #050a14;
+	border-right-color: #4c6a8c;
+	border-bottom-color: #4c6a8c;
+	background-color: #0b1322;
+}
+
+#panel #player-perks-view #perks-level {
+	font-size: 30dp;
+	color: #f2f0e1;
+}
+
+#panel #player-perks-view .perk-row {
+	border: 3dp #050a14;
+	border-right-color: #4c6a8c;
+	border-bottom-color: #4c6a8c;
+	background-color: #0b1322;
+	color: #6f86a6;
+}
+
+#panel #player-perks-view .perk-row.reached {
+	background-color: #0b1322;
+	color: #f2f0e1;
+}
+
+#panel #player-perks-view .perk-row.reached .perk-level {
+	color: #efc63c;
+}
+
+#panel #player-perks-view .perk-row.current {
+	border-color: #efc63c;
 }

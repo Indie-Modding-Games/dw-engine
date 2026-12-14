@@ -177,6 +177,10 @@
         "stat_max": {
           "type": "integer",
           "minimum": 1
+        },
+        "points_per_frame": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     },

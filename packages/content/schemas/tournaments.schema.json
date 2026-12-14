@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Tournaments",
-  "description": "tournaments.yaml: TOURNAMENT_NAMES, TOURNAMENT_GRADES, TOURNAMENT_SCHEDULE and TOURNAMENT_MEDAL_IDS of the executable. The entrants are not here: they come from the map scripts.",
+  "description": "tournaments.yaml: TOURNAMENT_NAMES, TOURNAMENT_GRADES, TOURNAMENT_SCHEDULE and TOURNAMENT_MEDAL_IDS of the executable. The entrants are not here: they come from the map scripts. A pack adds cups with `<pack id>:<name>` ids and the optional entry, days, banner, arena, rivals, game and curling keys (apps/docs/modding/collections.md).",
   "type": "object",
   "required": ["tournaments", "schedule", "medal_ids"],
   "additionalProperties": false,
@@ -10,13 +10,55 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "index", "name", "grade"],
+        "required": ["id", "name", "grade"],
         "additionalProperties": false,
         "properties": {
-          "id": { "description": "The tournament's name in lowercase.", "type": "string", "pattern": "^[a-z0-9_]+$" },
-          "index": { "type": "integer", "minimum": 0 },
+          "id": { "description": "The tournament's name in lowercase; a pack's cup is `<pack id>:<name>`.", "type": "string", "pattern": "^([a-z0-9_]{1,64}:)?[a-z0-9_]+$" },
+          "index": { "description": "The base cups' number; the engine numbers a pack's new cup.", "type": "integer", "minimum": 0 },
           "name": { "type": "string" },
-          "grade": { "type": ["string", "null"] }
+          "grade": { "type": ["string", "null"] },
+          "entry": {
+            "description": "Who may enter: every list given must admit the partner; an empty or absent list admits anyone.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "stages": {
+                "type": "array",
+                "items": { "enum": ["in_training", "rookie", "champion", "ultimate", "mega"] }
+              },
+              "attributes": { "type": "array", "items": { "enum": ["free", "data", "vaccine", "virus"] } },
+              "specialties": {
+                "type": "array",
+                "items": { "enum": ["fire", "battle", "air", "earth", "ice", "mech", "filth"] }
+              },
+              "species": {
+                "type": "array",
+                "items": { "type": "string", "pattern": "^([a-z0-9_]{1,64}:)?[a-z0-9_]+$" }
+              }
+            }
+          },
+          "days": {
+            "description": "The days of the schedule's cycle the cup is held, or `every`.",
+            "oneOf": [{ "const": "every" }, { "type": "array", "items": { "type": "integer", "minimum": 0 } }]
+          },
+          "banner": { "description": "An image asset id shown on the cup's rules card.", "type": "string" },
+          "arena": { "description": "The map the cup is played on.", "type": "string" },
+          "rivals": {
+            "description": "The species the partner meets.",
+            "type": "array",
+            "items": { "type": "string", "pattern": "^([a-z0-9_]{1,64}:)?[a-z0-9_]+$" }
+          },
+          "game": { "enum": ["battle", "curling"] },
+          "curling": {
+            "type": "object",
+            "required": ["mode"],
+            "additionalProperties": false,
+            "properties": {
+              "mode": { "enum": ["singles", "doubles", "free_for_all"] },
+              "teams": { "type": "integer", "minimum": 2, "maximum": 4 },
+              "rivals": { "type": "array", "items": { "type": "string", "pattern": "^([a-z0-9_]{1,64}:)?[a-z0-9_]+$" } }
+            }
+          }
         }
       }
     },

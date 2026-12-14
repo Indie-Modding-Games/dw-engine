@@ -18,6 +18,7 @@ class SessionAudio;
 class SessionAutosave;
 class SessionCare;
 class SessionField;
+class SessionPerks;
 class SessionProgress;
 class SessionRuleBook;
 class SessionSaves;
@@ -45,6 +46,7 @@ struct SessionParts {
   std::unique_ptr<SessionCare> care;
   std::unique_ptr<SessionActivities> activities;
   std::unique_ptr<SessionWorldClock> world;
+  std::unique_ptr<SessionPerks> perks;
 };
 
 // Destroys the parts in SessionParts.cpp, where every part's type is complete.

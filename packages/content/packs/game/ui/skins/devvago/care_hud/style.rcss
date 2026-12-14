@@ -1,0 +1,69 @@
+/* The poop cleanup's HUD in the DevVago look: the prompt and the carer box as the field's menu hint (the half-filled
+   box, its smaller key cap), the carer bar as the partner menu's inset with the #32C8C8 fill, the points in yellow
+   (lost ones in the warm red), and the notices in the pause menu's window with its night-blue fill, in Pixel Body. */
+
+#prompt {
+	padding: 0 7dp;
+	border: 3dp transparent;
+	border-radius: 0;
+	background-color: #2d384080;
+	font-family: "Pixel Small"; font-size: 26dp;
+	line-height: 27dp;
+	color: #d8f1ff;
+}
+
+#prompt-key {
+	min-width: 21dp;
+	height: 28dp;
+	padding: 0 7dp;
+	margin-right: 7dp;
+	border: 2dp #90d9fa;
+	background-color: #102a40cc;
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	line-height: 27dp;
+}
+
+/* The carer box sits over the field's gauges, not on them. */
+#carer {
+	right: 30dp;
+	bottom: 111dp;
+	width: 270dp;
+	padding: 3dp 9dp 9dp 9dp;
+	border: 3dp transparent;
+	border-radius: 0;
+	background-color: #0b1c2de8;
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	line-height: 28dp;
+	color: #d8f1ff;
+}
+
+#popup { color: #ffe64a; }
+#popup.lost { color: #ff6b5a; }
+#level-score { color: #a8c7d9; }
+
+#bar {
+	height: 9dp;
+	margin-top: 3dp;
+	border-radius: 0;
+	border: 3dp #020202;
+	border-right-color: #397ca4;
+	border-bottom-color: #397ca4;
+	background-color: #0a2035;
+}
+
+#bar-fill { height: 9dp; border-radius: 0; background-color: #32c8c8; }
+
+#toast {
+	top: 72dp;
+	padding: 9dp 18dp;
+	border: 3dp transparent;
+	border-radius: 0;
+	decorator: original-box(3dp) border-box, image(box-tl scale-none left top) border-box, image(box-tr scale-none right top) border-box,
+		image(box-bl scale-none left bottom) border-box, image(box-br scale-none right bottom) border-box;
+	background-color: #0b1c2df5;
+	font-size: 30dp;
+	line-height: 34dp;
+	color: #d8f1ff;
+}

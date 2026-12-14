@@ -75,6 +75,13 @@ button:active {
 	background-color: #102a40cc;
 }
 
+/* A prompt's word in the cap's own type, as the pause and partner menus' bars write it: the bars that take the modern
+   look's 14dp would leave a tiny word beside a 26dp cap. */
+#prompts .prompt {
+	font-family: "Pixel Small";
+	font-size: 26dp;
+}
+
 /* Button glyphs (../../common/base.rcss): the engine's own shape art inside the cap, like the
    pixel skin. The bitmap font's characters and the animated frames are left out — over the
    pixel caps they drew a second glyph behind the word's letters. */
@@ -119,3 +126,40 @@ button:active {
 	decorator: original-box(3dp) border-box, image(box-tl scale-none left top) border-box, image(box-tr scale-none right top) border-box,
 		image(box-bl scale-none left bottom) border-box, image(box-br scale-none right bottom) border-box;
 }
+
+body .box-outline { border-color: #72c7ff; }
+
+/* The weather icons, drawn by packages/tooling/art/make_weather_icons.py. */
+.weather-icon.clear { decorator: image(/ui/skins/devvago/assets/weather/clear.png contain); }
+.weather-icon.cloudy { decorator: image(/ui/skins/devvago/assets/weather/cloudy.png contain); }
+.weather-icon.light_rain { decorator: image(/ui/skins/devvago/assets/weather/light_rain.png contain); }
+.weather-icon.heavy_rain { decorator: image(/ui/skins/devvago/assets/weather/heavy_rain.png contain); }
+.weather-icon.light_snow { decorator: image(/ui/skins/devvago/assets/weather/light_snow.png contain); }
+.weather-icon.heavy_snow { decorator: image(/ui/skins/devvago/assets/weather/heavy_snow.png contain); }
+.weather-icon.fog { decorator: image(/ui/skins/devvago/assets/weather/fog.png contain); }
+.weather-icon.storm { decorator: image(/ui/skins/devvago/assets/weather/storm.png contain); }
+.weather-icon.wind { decorator: image(/ui/skins/devvago/assets/weather/wind.png contain); }
+
+/* The stage colour table (apps/docs/modding/skins.md#stage-colours): one colour per stage, Fresh to Mega, that
+   every screen naming a species' stage reads by class: .stage-box (a chart box: fill and bevelled border),
+   .stage-text (a stage's name) or .stage-badge (a small tag), each with .stage-<stage>. DevVago keeps its
+   night-blue panels round them and gives each stage a saturated fill with a lighter edge, so the six read apart at a
+   glance: magenta-pink Fresh, violet In-Training, blue Rookie, green Champion, orange Ultimate and crimson Mega. */
+.stage-box.stage-fresh { border-color: #ff8fc0; border-right-color: #ff8fc0; border-bottom-color: #ff8fc0; background-color: #a8436e; }
+.stage-box.stage-in_training { border-color: #c49bff; border-right-color: #c49bff; border-bottom-color: #c49bff; background-color: #6a3fa8; }
+.stage-box.stage-rookie { border-color: #7cc4ff; border-right-color: #7cc4ff; border-bottom-color: #7cc4ff; background-color: #1f6fc4; }
+.stage-box.stage-champion { border-color: #7cf0a0; border-right-color: #7cf0a0; border-bottom-color: #7cf0a0; background-color: #1f9a4c; }
+.stage-box.stage-ultimate { border-color: #ffc07a; border-right-color: #ffc07a; border-bottom-color: #ffc07a; background-color: #c4711f; }
+.stage-box.stage-mega { border-color: #ff6b6b; border-right-color: #ff6b6b; border-bottom-color: #ff6b6b; background-color: #c41e2e; }
+.stage-text.stage-fresh { color: #e08aa8; }
+.stage-text.stage-in_training { color: #c08ae0; }
+.stage-text.stage-rookie { color: #72c7ff; }
+.stage-text.stage-champion { color: #6fe08a; }
+.stage-text.stage-ultimate { color: #f0a868; }
+.stage-text.stage-mega { color: #ff6b78; }
+.stage-badge.stage-fresh { border-color: #ff8fc0; background-color: #a8436e; color: #ffffff; }
+.stage-badge.stage-in_training { border-color: #c49bff; background-color: #6a3fa8; color: #ffffff; }
+.stage-badge.stage-rookie { border-color: #7cc4ff; background-color: #1f6fc4; color: #ffffff; }
+.stage-badge.stage-champion { border-color: #7cf0a0; background-color: #1f9a4c; color: #ffffff; }
+.stage-badge.stage-ultimate { border-color: #ffc07a; background-color: #c4711f; color: #ffffff; }
+.stage-badge.stage-mega { border-color: #ff6b6b; background-color: #c41e2e; color: #ffffff; }

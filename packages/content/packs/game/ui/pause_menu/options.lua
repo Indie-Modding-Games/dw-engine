@@ -5,7 +5,7 @@
 pause_options = {
   -- The options page's tabs, and the most rows one tab may list (the document's pool of rows).
   tabs = { "game", "graphics", "sound", "interface" },
-  slot_count = 40,
+  slot_count = 56,
 }
 
 local ui_scales = { 0.75, 0.9, 1.0, 1.15, 1.3, 1.5, 1.75, 2.0 }
@@ -36,6 +36,12 @@ end
 
 local function on_off(value)
   return t(value and "common.yes" or "common.no")
+end
+
+-- Whether the original-look text draws in a bitmap font: the proportional one or the game's own.
+local function original_look()
+  local font = ui.setting("text_font")
+  return font == "original" or font == "classic"
 end
 
 -- The nearest UI scale step to a value, so a scale set elsewhere still cycles from the right place.
@@ -249,15 +255,34 @@ pause_options.display_entries = {
     help = "pause_menu.help.text_font",
     kind = "toggle",
     original = true,
-    value = function()
-      return ui.setting("text_font") == "original"
-    end,
+    value = original_look,
     text = function()
-      local font = ui.setting("text_font") == "original" and "original" or "modern"
-      return t("main_menu.text_font." .. font)
+      return t("main_menu.text_font." .. (original_look() and "original" or "modern"))
     end,
     change = function(_step)
-      ui.send(option_ids.TextFont, ui.setting("text_font") == "original" and "modern" or "original")
+      ui.send(option_ids.TextFont, original_look() and "modern" or "original")
+    end,
+  },
+  -- Which bitmap font the original skin writes with: the proportional one or the game's own.
+  {
+    id = "original-font",
+    tab = "interface",
+    label = "main_menu.original_font",
+    help = "pause_menu.help.original_font",
+    kind = "toggle",
+    original = true,
+    shown = function()
+      return ui.layout("font") == "original"
+    end,
+    value = function()
+      return ui.setting("text_font") == "classic"
+    end,
+    text = function()
+      local font = ui.setting("text_font") == "classic" and "classic" or "new"
+      return t("main_menu.original_font." .. font)
+    end,
+    change = function(_step)
+      ui.send(option_ids.TextFont, ui.setting("text_font") == "classic" and "original" or "classic")
     end,
   },
 }

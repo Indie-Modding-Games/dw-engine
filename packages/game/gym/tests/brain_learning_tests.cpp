@@ -2,8 +2,11 @@
 
 #include <doctest/doctest.h>
 
+#include <array>
 #include <cstddef>
+#include <cstdint>
 #include <optional>
+#include <vector>
 
 namespace {
 
@@ -53,4 +56,22 @@ TEST_CASE("gym.md brains: crossing two orders draws the later one's words over t
 
 TEST_CASE("gym.md brains: without an order crossed there are no order rows") {
   CHECK_FALSE(rowsFor(140, 15).has_value());
+}
+
+TEST_CASE("gym.md brains: an added specialty teaches its techniques at the blackboard") {
+  BrainLearning rules = learning();
+  rules.movesBySpecial = {{10, 11}, {20}};
+  rules.weights = {std::array<std::int32_t, 3>{60, 50, 40},
+                   std::array<std::int32_t, 3>{30, 20, 10}};
+  dwe::game::gym::addSpecialMoves(rules, 7, {70, 71, 72});
+  REQUIRE(rules.movesBySpecial.size() == 8);
+  CHECK(rules.movesBySpecial.at(7) == std::vector<std::int32_t>{70, 71});
+  dwe::game::gym::addSpecialMoves(rules, 1, {99});
+  CHECK(rules.movesBySpecial.at(1) == std::vector<std::int32_t>{20});
+  const dwe::game::gym::Specials specials{7, std::nullopt, std::nullopt};
+  const auto all = [](std::int32_t) { return true; };
+  CHECK(dwe::game::gym::trainingMove(rules, specials, all, 10) == std::optional<std::int32_t>{70});
+  const auto notFirst = [](std::int32_t move) { return move != 70; };
+  CHECK(dwe::game::gym::trainingMove(rules, specials, notFirst, 10) ==
+        std::optional<std::int32_t>{71});
 }

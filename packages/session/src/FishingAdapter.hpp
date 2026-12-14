@@ -40,6 +40,14 @@ public:
 
   [[nodiscard]] ruleset::SectionChecks sectionChecks() const override;
   core::Result<void> readRules(const ruleset::Ruleset& rules) override;
+  // Keeps the line's strength up with the player level perks (the boosts' lineBonus).
+  void tick(GameSession& session, const ruleset::ClockAdvance& advance) override;
+  // What helps the rod next time it comes out (Fishing::start): the line's strength from the perks,
+  // the bites from the weather (WeatherFishing).
+  template <class Self>
+  [[nodiscard]] auto& boosts(this Self& self) {
+    return std::forward_like<Self&>(self.boosts_);
+  }
 
   template <class Self>
   [[nodiscard]] auto& tackle(this Self& self) {
@@ -84,6 +92,7 @@ private:
   std::optional<game::fishing::FishingRules> rules_;
   std::optional<game::fishing::Fishing> fishing_;
   const assets::FishingMapEntry* map_ = nullptr;
+  game::fishing::FishingBoosts boosts_;
   std::array<std::int32_t, 8> records_{};
 };
 

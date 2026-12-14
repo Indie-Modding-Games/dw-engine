@@ -55,6 +55,63 @@ local function shown_slot_count()
   return math.min(count, (math.floor(math.max(last, 0) / 2) + 1) * 2)
 end
 
+local function slot_answers(index, kind)
+  for word in string.gmatch(setting(slot_setting(index, "care"), ""), "%S+") do
+    if word == kind then
+      return true
+    end
+  end
+  return false
+end
+
+-- The bag's filter (apps/docs/guides/quality-of-life.md): in a battle with battle_bag_filter on,
+-- only what the battle can use; in the field, the kind the care menu asked for
+-- (partner_menu.filter). nil keeps every slot.
+local function slot_filter()
+  if state.in_battle() then
+    if setting("battle_bag_filter", true) == false then
+      return nil
+    end
+    return function(index)
+      return slot_filled(index) and setting(slot_setting(index, "usable"), false)
+    end
+  end
+  local kind = setting("partner_menu.filter", "")
+  if kind == "" then
+    return nil
+  end
+  return function(index)
+    return slot_filled(index) and slot_answers(index, kind)
+  end
+end
+
+-- The slots the bag shows, in their order on the page: every one, or the filter's.
+function partner_slots.order()
+  local keep = slot_filter()
+  local count = math.min(keep and number("bag.slot.count") or shown_slot_count(), state.max_slots)
+  local order = {}
+  for index = 0, count - 1 do
+    if keep == nil or keep(index) then
+      order[#order + 1] = index
+    end
+  end
+  return order, keep ~= nil
+end
+
+-- Where a slot sits on the page, from 0, or nil when the bag does not show it.
+local function place_of(order, index)
+  for place, shown in ipairs(order) do
+    if shown == index then
+      return place - 1
+    end
+  end
+  return nil
+end
+
+function partner_slots.first()
+  return partner_slots.order()[1] or 0
+end
+
 -- The slot the boxes over the bag are open on keeps its cursor under them (inventory.c:
 -- renderInventoryTop draws it in every state).
 local function mark_picked(document)
@@ -78,7 +135,8 @@ local function draw_scrollbar(document, original, rows, total_rows)
 end
 
 function partner_slots.draw(document)
-  local count = shown_slot_count()
+  local order = partner_slots.order()
+  local count = #order
   local original = state.original_menu()
   local rows = count > 10 and 9 or 5
   state.row_offset = math.max(0, math.min(state.row_offset, math.ceil(count / 2) - rows))
@@ -86,8 +144,9 @@ function partner_slots.draw(document)
   local first, past = state.row_offset * 2, (state.row_offset + rows) * 2
   for index = 0, state.max_slots - 1 do
     local slot = document:get("slot-" .. index)
-    slot:set_class("hidden", index >= count or (original and (index < first or index >= past)))
-    if index < count then
+    local place = place_of(order, index)
+    slot:set_class("hidden", place == nil or (original and (place < first or place >= past)))
+    if place ~= nil then
       local empty = not state.original_menu() and t("partner_menu.bag.empty") or ""
       bag_slot.draw(document, "slot-" .. index, index, empty)
       slot:set_class("moving", state.moving == index)
@@ -103,8 +162,9 @@ end
 
 function partner_slots.focus(document, index)
   if state.original_menu() then
-    local row = math.floor(index / 2)
-    local rows = shown_slot_count() > 10 and 9 or 5
+    local order = partner_slots.order()
+    local row = math.floor((place_of(order, index) or 0) / 2)
+    local rows = #order > 10 and 9 or 5
     if row < state.row_offset then
       state.row_offset = row
     elseif row >= state.row_offset + rows then
@@ -131,7 +191,11 @@ function partner_slots.draw_description(document)
     description = bag_slot.description(state.picked)
   else
     local index = partner_slots.focused(document)
-    if index ~= nil then
+    local order, filtered = partner_slots.order()
+    document:get("scrim"):set_class("bag-filter-empty", filtered and #order == 0)
+    if filtered and #order == 0 then
+      description = t("partner_menu.bag.filter_empty")
+    elseif index ~= nil then
       description = bag_slot.description(index)
     end
   end
@@ -250,10 +314,11 @@ function partner_slots.pick(document, index)
     return
   end
   state.picked = index
+  local place = place_of(partner_slots.order(), index) or index
   local scrim = document:get("scrim")
-  scrim:set_class("item-column-right", index % 2 == 1)
+  scrim:set_class("item-column-right", place % 2 == 1)
   for row = 0, 8 do
-    scrim:set_class("option-row-" .. row, math.floor(index / 2) - state.row_offset == row)
+    scrim:set_class("option-row-" .. row, math.floor(place / 2) - state.row_offset == row)
   end
   open_box(document, "options")
 end
@@ -344,16 +409,22 @@ end
 
 -- The slot an arrow goes to from `index` in the original look's bag.
 local function next_slot(index, action)
-  if action == "up" and index >= 2 then
-    return index - 2
-  elseif action == "down" and index < shown_slot_count() - 2 then
-    return index + 2
-  elseif action == "left" and index % 2 == 1 then
-    return index - 1
-  elseif action == "right" and index % 2 == 0 and index + 1 < shown_slot_count() then
-    return index + 1
+  local order = partner_slots.order()
+  local place, count = place_of(order, index), #order
+  if place == nil then
+    return order[1] or index
   end
-  return index
+  local to = place
+  if action == "up" and place >= 2 then
+    to = place - 2
+  elseif action == "down" and place < count - 2 then
+    to = place + 2
+  elseif action == "left" and place % 2 == 1 then
+    to = place - 1
+  elseif action == "right" and place % 2 == 0 and place + 1 < count then
+    to = place + 1
+  end
+  return order[to + 1]
 end
 
 -- inventory.c: tickInventoryTop: up and down by a row within the bag, left and right within the

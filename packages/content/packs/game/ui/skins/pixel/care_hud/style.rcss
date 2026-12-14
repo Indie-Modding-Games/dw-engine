@@ -1,0 +1,49 @@
+/* The poop cleanup's HUD in the new look, over the original's (../../original/care_hud/style.rcss): the prompt and
+   the carer box in the thin window of the HUD's menu hint and the small font, the carer bar as the partner bars'
+   (ink, blue rim, tiled fill), the points in light gold (lost ones red), and the notices in the window with its gold
+   brackets. */
+
+#prompt {
+	padding: 5dp 12dp 5dp 5dp;
+	border-width: 0;
+	border-radius: 0;
+	background-color: transparent;
+	decorator: ninepatch(nb-thin-outer, nb-thin-inner, 1) border-box;
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	line-height: 34dp;
+	color: #f2f0e1;
+}
+
+/* The carer box sits over the field's meters, not on them. */
+#carer {
+	right: 40dp;
+	bottom: 138dp;
+	padding: 6dp 12dp 9dp 12dp;
+	border-width: 0;
+	border-radius: 0;
+	background-color: transparent;
+	decorator: ninepatch(nb-thin-outer, nb-thin-inner, 1) border-box;
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	line-height: 28dp;
+	color: #f2f0e1;
+}
+
+#popup { color: #ffe58a; }
+#popup.lost { color: #e2483d; }
+#level-score { color: #93a6bc; }
+#bar { height: 10dp; padding: 2dp; border: 2dp #557ea8; background-color: #050c1a; }
+#bar-fill { height: 10dp; background-color: transparent; decorator: image(nb-strip-hp scale-none left top); }
+
+#toast {
+	padding: 12dp 24dp;
+	border: 3dp transparent;
+	border-radius: 0;
+	background-color: transparent;
+	decorator: image(nb-brk-tl scale-none left top) border-box, image(nb-brk-br scale-none right bottom) border-box,
+		ninepatch(nb-box-outer, nb-box-inner, 1) border-box;
+	font-size: 30dp;
+	line-height: 34dp;
+	color: #f2f0e1;
+}

@@ -15,18 +15,18 @@ body #confirm, body #description {
 
 /* The column labels: the original's pictures of the English words while the language is English (the engine's
    use-menu-art class), the list_labels texts in the original's ink in any other. */
-.label { font-family: original-look; color: #d0d0d0; font-size: 15dp; line-height: 21dp; white-space: nowrap; }
+.label { font-family: "Pixel Small"; color: #d0d0d0; font-size: 26dp; line-height: 27dp; white-space: nowrap; }
 .use-menu-art .label-menu { decorator: image(keeper-menu-label scale-none left top); color: transparent; }
 .use-menu-art .label-count { decorator: image(keeper-count-label scale-none left top); color: transparent; }
 
-.row, #confirm, #description, #prompts { font-family: original-look; color: #d0d0d0; }
-.row { font-family: original-look-dialogue; }
+.row, #confirm, #description, #prompts { font-family: "Pixel Body"; color: #d0d0d0; }
+.row { font-family: "Pixel Body"; }
 body .row.stuck { color: #e03028; }
 
 /* The rows keep the original's size: the modern look this skin extends gives its own lists 22dp
    (../../modern/original_lists/style.rcss). */
 .row {
-	font-size: 33dp;
+	font-size: 30dp;
 }
 
 /* Terminal palette shared with the other item counters. */
@@ -35,3 +35,6 @@ body #confirm, body #description { background-color: #102a40f5; }
 .label, .row, #confirm, #description, #prompts { color: #d5eaf7; }
 body .row.stuck { color: #ff7775; }
 body .cursor, body .answer.selected { border-color: #ffd51e; background-color: #153653b8; }
+
+/* The key row 12dp higher, off the dialogue box's top edge (D-106). */
+#prompts { top: 447dp; }

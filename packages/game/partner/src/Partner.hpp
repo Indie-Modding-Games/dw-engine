@@ -31,7 +31,10 @@ public:
       : core_{.rules = &rules, .table = &species, .random = ruleset::Random{seed}} {}
 
   // New rules after a ruleset change; the state stays.
-  void setRules(const PartnerRules& rules) { core_.rules = &rules; }
+  void setRules(const PartnerRules& rules) {
+    core_.rules = &rules;
+    lineage().refreshTraits();
+  }
 
   // The partner's random numbers, for the session's save: a loaded game rolls what the saved one
   // would.
@@ -41,6 +44,7 @@ public:
   [[nodiscard]] const std::optional<PartnerStandIn>& standingInFor() const { return core_.standIn; }
   [[nodiscard]] const SpeciesCare& species() const { return *core_.species; }
   [[nodiscard]] bool alive() const { return core_.alive(); }
+  [[nodiscard]] const PartnerTraits& traits() const { return core_.traits; }
 
   // Runs the care rules on the frames an advance of the clock crossed (clock.advance or
   // advanceFrames; not jumpTo, which the commands that skip time do themselves).

@@ -1,0 +1,27 @@
+/* The pause box in the modern look: the pause menu's slate panel (../pause_menu/style.rcss) with its hairline border
+   and rounded corners, the word as a panel title and the options key under it on a capsule.
+
+   Every rule is scoped to #box:not(.skin-original) and #hint:not(.skin-original): the skins that extend this one mark
+   them skin-original in their skin.yaml (document_classes) and keep none of it. */
+
+#box:not(.skin-original) {
+	border: 1dp #263243;
+	border-radius: 12dp;
+	background-color: #121922f2;
+	font-size: 30dp;
+	font-weight: bold;
+	color: #e9eef5;
+}
+
+/* The options key on a dark capsule, so a bright field under it never washes it out. */
+#hint:not(.skin-original) {
+	font-size: 18dp;
+	color: #c9d3de;
+}
+
+#hint:not(.skin-original) #hint-row {
+	display: inline-block;
+	padding: 4dp 10dp;
+	border-radius: 8dp;
+	background-color: #121922d9;
+}

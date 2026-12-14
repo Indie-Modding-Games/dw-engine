@@ -10,3 +10,5 @@
 .layout-menu-original #panel button { nav: none; }
 /* The title picture filling the window (../common/title_picture.lua): only a skin that draws it shows it. */
 #picture, .picture-fade { display: none; pointer-events: none; }
+/* The summary inside each slot's box (skin.yaml layout: save_slots: list: boxes); only that layout shows it. */
+.slot-info { display: none; pointer-events: none; }

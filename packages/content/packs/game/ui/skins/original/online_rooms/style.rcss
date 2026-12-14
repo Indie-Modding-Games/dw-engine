@@ -254,3 +254,11 @@
 
 .option-name { display: block; width: auto; white-space: nowrap; }
 .option-hint { display: block; font-size: 22dp; line-height: 27dp; color: #b2b2b2; opacity: 1; }
+
+/* 9dp between the room's icon and its name (O-238), and a wider name column so "Saturday adventure" fits, Mode and
+   Players narrower to its right (O-240). */
+.room-row .col-name { left: 57dp; width: 340dp; }
+.room-row .col-mode { left: 404dp; width: 110dp; }
+.room-row .col-players { left: 518dp; width: 132dp; }
+#list-head .col-name { left: 84dp; width: 340dp; }
+#list-head .col-mode { left: 431dp; width: 110dp; }

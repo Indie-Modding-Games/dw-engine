@@ -2,6 +2,7 @@
 
 #include <AssetsImage.hpp>
 
+#include <chrono>
 #include <format>
 #include <fstream>
 #include <ios>
@@ -22,6 +23,25 @@ core::Result<void> writeScreenshot(rhi::CapturedImage captured, const std::files
     return core::fail(std::format("cannot write {}", path.string()));
   }
   return {};
+}
+
+core::Result<void> writeCapturedFrame(core::Result<rhi::CapturedImage> captured,
+                                      const std::filesystem::path& path) {
+  if (!captured) {
+    return std::unexpected{captured.error()};
+  }
+  return writeScreenshot(std::move(*captured), path);
+}
+
+std::tm localNow() {
+  const std::time_t now = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
+  std::tm local{};
+#ifdef _WIN32
+  localtime_s(&local, &now);
+#else
+  localtime_r(&now, &local);
+#endif
+  return local;
 }
 
 } // namespace dwe::app

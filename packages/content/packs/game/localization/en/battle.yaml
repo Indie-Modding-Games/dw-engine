@@ -34,6 +34,7 @@ result.lives_lost: "Your partner lost{br}{color:7}{amount}{color:1} {amount:life
 result.item_lost: "Lost {color:7}{name}{color:1}{br}x{amount}.{wait}"
 # {name} is the name of who joined the city.
 result.recruit_joined: "{color:7}{name}{color:1}{br}will move to the city!{wait}"
+result.wild_evolved: "The wild {color:7}{subject}{color:1}{br}evolved into {color:7}{name}{color:1}!{wait}"
 # The short label before a healing or raise number over a fighter (modern look; the original look draws the icon).
 number_icon.hp: "HP"
 number_icon.mp: "MP"
@@ -113,3 +114,11 @@ folder.problem.no_target: "No foe to aim at"
 folder.problem.target_gone: "Its foe is gone"
 folder.problem.unreachable: "Can't reach its foe"
 folder.problem.stunned: "Stunned: not listening"
+# The base specialties' names, by number, for the weather's marks (battle.weather.up and down).
+specialty.0: "FIRE"
+specialty.1: "BATTLE"
+specialty.2: "AIR"
+specialty.3: "EARTH"
+specialty.4: "ICE"
+specialty.5: "MECH"
+specialty.6: "FILTH"

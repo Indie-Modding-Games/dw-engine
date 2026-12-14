@@ -16,3 +16,6 @@
 .egg:focus .egg-name {
 	color: #efc63c;
 }
+
+/* An opaque navy window: Jijimon no longer shows through behind the eggs (P-86). */
+#panel { background-color: #181f2c; }

@@ -1,8 +1,11 @@
 #include "core/aftermath.hpp"
 
+#include <Traits.hpp>
+
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <string>
 #include <vector>
@@ -56,6 +59,8 @@ StatValues statGains(const BattleState& state, const PartnerSide& side, const Ba
     } else if (random.below(Hundred) < strongest * factor * Hundred / scale) {
       gains.at(stat) = 1;
     }
+    gains.at(stat) =
+        std::max(gains.at(stat), winMinimum(rules.extras.winStatGain, strongest, factor));
   }
   const StatGainFallback& fallback = rewards.fallback;
   const BattleCounters& counters = side.counters;
@@ -104,7 +109,8 @@ bool injured(const PartnerSide& side, ruleset::Random& random) {
   }
   const Fighter& partner = side.fighter;
   const std::int32_t hpPercent = Hundred * partner.hp / std::max(partner.stats.maxHp, 1);
-  return random.below(Hundred) < side.condition.tiredness - hpPercent;
+  return random.below(Hundred) < ruleset::withPercent(side.condition.tiredness - hpPercent,
+                                                      side.combatant.traits.injuryChancePercent);
 }
 
 // battle_hud.c: BTL_appendCommandLearnedText: the brain at the start plus its raise reaches a
@@ -164,7 +170,10 @@ std::vector<std::string> learnedMoves(const PartnerSide& side, const BattleState
       continue;
     }
     const auto slot = static_cast<std::size_t>(std::distance(partner.specials.begin(), special));
-    const std::int32_t chance = fixed.value_or(move.learnChances ? move.learnChances->at(slot) : 0);
+    std::int32_t chance = fixed.value_or(move.learnChances ? move.learnChances->at(slot) : 0);
+    if (chance > 0) {
+      chance += partner.traits.learnRollBonus + partner.learnRollBonus;
+    }
     if (chance > random.below(Hundred)) {
       candidates.push_back(ref);
     }
@@ -201,6 +210,34 @@ void addPostBattleTiredness(BattleResult& result, const Fighter& partner,
 
 namespace {
 
+// The bits the beaten enemies leave: an enemy that evolved mid-fight leaves its new form's.
+std::int32_t wonBits(const BattleSetup& setup, const BattleState& state) {
+  std::int32_t bits = 0;
+  for (std::size_t index = 0; index < setup.enemies.size(); ++index) {
+    const Combatant& enemy = setup.enemies[index];
+    const Combatant& fought = state.fighters.at(index + 1).combatant;
+    bits += state.wildEvolution && fought.species != enemy.species ? fought.bits : enemy.bits;
+  }
+  return bits;
+}
+
+// The bits a won battle pays: won_bits' percent of the enemies' bits, times the player's battle
+// bits option, never past what a count of bits holds (the bag's own cap applies on top).
+std::int32_t scaledBits(std::int32_t bits, std::int32_t percent, std::int32_t multiplier) {
+  const std::int64_t scaled =
+      static_cast<std::int64_t>(bits) * percent / Hundred * std::max<std::int64_t>(multiplier, 1);
+  return static_cast<std::int32_t>(
+      std::min<std::int64_t>(scaled, std::numeric_limits<std::int32_t>::max()));
+}
+
+// The scaled won bits, then the partner's perk change.
+std::int32_t partnerBits(const BattleSetup& setup, const BattleState& state,
+                         const PartnerSide& side, const BattleRules& rules) {
+  const auto bits =
+      scaledBits(wonBits(setup, state), rules.extras.wonBits.percent, setup.bitsMultiplier);
+  return ruleset::withPercent(bits, side.combatant.wonBitsPercent);
+}
+
 // What the battle leaves one partner: the team's outcome, the partner's own `personal` one (it ran
 // off or was knocked out in a co-op battle that went on), and with `world` the bits, drops and
 // recruit too. The rolls go in the original's order.
@@ -230,9 +267,10 @@ BattleResult settlePartner(Outcome outcome, const BattleSetup& setup, const Batt
     personal = Outcome::Defeat;
   }
   if (world && outcome == Outcome::Victory) {
-    for (const Combatant& enemy : setup.enemies) {
-      result.bits += enemy.bits;
-    }
+    result.bits = partnerBits(setup, state, side, rules);
+  }
+  if (state.wildEvolution) {
+    result.wildEvolved = state.wildEvolution->evolved;
   }
   if (partner.departure == Departure::KnockedOut && outcome == Outcome::Victory) {
     result.partnerHp = KnockedOutHp;

@@ -8,6 +8,7 @@
 #include <format>
 #include <utility>
 
+#include "fonts/BidiRuns.hpp"
 #include "messages.hpp"
 
 namespace dwe::ui {
@@ -34,6 +35,12 @@ void applyLanguage(Rml::Element& document, const localization::Catalog& texts) {
   applyTextKeys(document, texts);
   if (document.GetAttribute<Rml::String>("lang", "") != texts.language()) {
     document.SetAttribute("lang", texts.language());
+  }
+  const bool rightToLeft = isRightToLeftLanguage(texts.language());
+  if (rightToLeft && document.GetAttribute<Rml::String>("dir", "") != "rtl") {
+    document.SetAttribute("dir", Rml::String{"rtl"});
+  } else if (!rightToLeft && document.HasAttribute("dir")) {
+    document.RemoveAttribute("dir");
   }
   document.SetClass(Rml::String{MenuArtClass}, texts.language() == MenuArtLanguage);
 }

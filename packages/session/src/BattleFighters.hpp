@@ -4,6 +4,7 @@
 #include <BattleRequests.hpp>
 #include <CoreError.hpp>
 
+#include <cstdint>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -44,8 +45,16 @@ public:
   // with the catalog's boosted copy of it. Off until the game turns them on.
   void setBoostedMoves(bool on) { boostedOn_ = on; }
   [[nodiscard]] bool boostedMoves() const { return boostedOn_; }
+  // The wild evolution (the option wild_evolution): with it on, a ruleset's battle_extras
+  // wild_evolution may make a wild enemy evolve mid-fight. Off until the game turns it on.
+  void setWildEvolution(bool on) { wildEvolutionOn_ = on; }
+  [[nodiscard]] bool wildEvolution() const { return wildEvolutionOn_; }
   // The stance the partner starts a Folder battle in (the option battle_start_stance).
   void setStartStance(game::battle::Stance stance) { startStance_ = stance; }
+  // The battle bits option (battle_bits): a won battle's bits are multiplied by it; 1 until the
+  // game sets it.
+  void setBitsMultiplier(std::int32_t multiplier) { bitsMultiplier_ = multiplier; }
+  [[nodiscard]] std::int32_t bitsMultiplier() const { return bitsMultiplier_; }
 
 private:
   void boost(game::battle::Combatant& fighter, std::string_view species,
@@ -54,7 +63,9 @@ private:
   const BattleTables* tables_;
   const BattleMoveBook* book_;
   bool boostedOn_ = false;
+  bool wildEvolutionOn_ = false;
   game::battle::Stance startStance_ = game::battle::Stance::Aggressive;
+  std::int32_t bitsMultiplier_ = 1;
 };
 
 } // namespace dwe::session

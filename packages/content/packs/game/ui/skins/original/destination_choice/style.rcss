@@ -1,0 +1,6 @@
+/* The free-exploration picker: wide enough for a destination and its map on one row, over a fill dark enough for
+   the help line to read on bright grass (O-72, O-73). Plain selectors, so the pixel look's own panel still wins. */
+#panel { width: 780dp; margin-left: -390dp; background-color: #2d3840c0; }
+#subtitle { font-size: 22dp; line-height: 27dp; padding-left: 9dp; opacity: 1; }
+#prompts { padding-right: 9dp; }
+.prompt { margin-right: 18dp; }

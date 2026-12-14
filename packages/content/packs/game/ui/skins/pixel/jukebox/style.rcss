@@ -1,11 +1,11 @@
-/* The jukebox in the new look (concept area C, jukebox: 254-257): half a window with brackets, the N.º / TÍTULO
+/* The jukebox in the new look (concept area C, jukebox: 254-257): a window with brackets, the N.º / TÍTULO
    labels, the number muted, the gold line on the focused row, a gold mark on the song that plays, the speech box. */
 
 body #window {
 	border: 3dp transparent;
 	background-color: transparent;
 	decorator: image(nb-brk-tl scale-none left top) border-box, image(nb-brk-br scale-none right bottom) border-box,
-		ninepatch(nb-half-outer, nb-half-inner, 1) border-box;
+		ninepatch(nb-box-outer, nb-box-inner, 1) border-box;
 }
 
 .label,

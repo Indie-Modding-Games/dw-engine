@@ -115,6 +115,24 @@ TEST_CASE("a page of accented letters comes after the Latin one and its letters 
   CHECK(box.name() == "Bäüß");
 }
 
+TEST_CASE("OK with no name keeps the partner unnamed only with the optional partner name") {
+  const NamingUi english{"en"};
+  NamingBox box{*english.ui, rules(), {}};
+  box.open(NameTarget::Partner, "");
+  CHECK(box.ask({.text = {}, .erase = false, .accept = true}));
+  CHECK_FALSE(tick(box));
+
+  box.choose({.longNames = false, .optionalPartnerName = true});
+  box.open(NameTarget::Tamer, "");
+  CHECK(box.ask({.text = {}, .erase = false, .accept = true}));
+  CHECK_FALSE(tick(box));
+
+  box.open(NameTarget::Partner, "");
+  CHECK(box.ask({.text = {}, .erase = false, .accept = true}));
+  CHECK(tick(box));
+  CHECK(box.name().empty());
+}
+
 TEST_CASE(
     "Korean letters written in the naming box join into syllables and an erase takes them apart") {
   const NamingUi korean{"ko"};

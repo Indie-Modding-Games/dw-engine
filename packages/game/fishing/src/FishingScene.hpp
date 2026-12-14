@@ -14,11 +14,24 @@
 // on it and the Fishing facade owns it.
 namespace dwe::game::fishing {
 
+// What helps the player's rod from outside the fishing's rules.
+struct FishingBoosts {
+  // Added to the line's tension limit with either rod (the player level perks).
+  std::int32_t lineBonus = 0;
+  // The percent a fish's bite chance gains or loses (the weather); the sea serpent keeps its own.
+  std::int32_t biteBonus = 0;
+};
+
+// A bite chance in 100 with a boost's percent: a fish that never bites the bait still does not, any
+// other keeps at least 1 and at most 100.
+[[nodiscard]] std::int32_t boostedBiteChance(std::int32_t chance, std::int32_t percent);
+
 // What a fishing is made of: its numbers, the map's fish tables and the place.
 struct FishingSetup {
   FishingRules rules;
   FishingTables tables;
   FishingPlace place;
+  FishingBoosts boosts;
 };
 
 // The water: the fish that swim there, the pause after a scare, the marks over the fish that
@@ -39,6 +52,12 @@ struct FightState {
   std::int32_t power = 0;
   std::int32_t powerMax = 0;
 };
+
+// Whether a strike now hooks the fish: it pulls the bobber down, in the first half of the pull.
+[[nodiscard]] inline bool strikeHooks(const FightState& fight) {
+  return fight.fish && fight.fish->state == FishState::Pulling &&
+         fight.fish->framesOnState < fight.pullTime / 2;
+}
 
 // The bobber's body (FISH_tickBobberPhysics).
 struct BobberBody {

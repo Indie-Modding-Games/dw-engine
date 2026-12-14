@@ -244,6 +244,30 @@ fn naming_what_the_data_does_not_have_is_an_error_naming_the_file() {
     fails("music: 3\n", "music");
 }
 
+/// An NPC record for `npcs_add`: the slot of [`fixture_map_with_npc`] with another script id.
+fn added_npc(script: i32) -> String {
+    format!(
+        "- type_id: 31\n  follow_mode: 0\n  position: {{x: 200, y: 0, z: 300}}\n  \
+         rotation: {{x: 0, y: 0, z: 0}}\n  tracking_range: 0\n  script_id: {script}\n"
+    )
+}
+
+#[test]
+fn npcs_add_puts_whole_npcs_after_the_datas_up_to_eight() {
+    let text = format!("npcs_add:\n{}{}", added_npc(40), added_npc(41));
+    let map = patched(&fixture_map_with_npc(), &[patch_of(&text, "mod_a")]).unwrap();
+    let scripts: Vec<i32> = map.npcs.iter().map(|npc| npc.script_id).collect();
+    assert_eq!(scripts, [6, 40, 41]);
+    assert_eq!(map.npcs[1].position, vec3(200, 0, 300));
+
+    let too_many = format!("npcs_add:\n{}", (0..8).map(added_npc).collect::<String>());
+    let error = patched(&fixture_map_with_npc(), &[patch_of(&too_many, "mod_a")])
+        .unwrap_err()
+        .to_string();
+    assert!(error.contains("9 NPCs; a map holds at most 8"), "{error}");
+    assert!(check_map_patch("npcs_add:\n- 3\n").is_err());
+}
+
 #[test]
 fn a_patch_is_checked_on_its_own_for_what_it_names() {
     assert!(check_map_patch("warps:\n- {exit: 12, target_exit: 0}\n").is_ok());

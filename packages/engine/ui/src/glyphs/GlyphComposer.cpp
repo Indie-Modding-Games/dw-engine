@@ -4,6 +4,7 @@
 #include <utility>
 
 #include "glyphs/ComposedGlyphTables.hpp"
+#include "glyphs/ExtraGlyphTables.hpp"
 #include "glyphs/GlyphShapes.hpp"
 
 namespace dwe::ui {
@@ -46,14 +47,21 @@ bool GlyphComposer::missing(char32_t character) const {
 }
 
 void GlyphComposer::addAccented() {
-  for (const glyph_tables::Accented& letter : glyph_tables::AccentedLetters) {
+  const auto add = [this](const glyph_tables::Accented& letter) {
     const BitmapGlyph* base = glyphOf_(letter.base);
-    if (base != nullptr && missing(letter.character)) {
-      added_.push_back({.character = letter.character,
-                        .cell = accented(read(*base), *letter.mark, base->advance),
-                        .advance = base->advance});
+    if (base == nullptr || !missing(letter.character)) {
+      return;
     }
-  }
+    GlyphCell cell = accented(read(*base), *letter.mark, base->advance);
+    if (letter.second != nullptr) {
+      cell = accented(std::move(cell), *letter.second, base->advance);
+    }
+    added_.push_back(
+        {.character = letter.character, .cell = std::move(cell), .advance = base->advance});
+  };
+  std::ranges::for_each(glyph_tables::AccentedLetters, add);
+  std::ranges::for_each(glyph_tables::CentralEuropeanLetters, add);
+  std::ranges::for_each(glyph_tables::VietnameseLetters, add);
 }
 
 void GlyphComposer::addTurned() {

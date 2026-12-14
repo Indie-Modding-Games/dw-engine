@@ -106,6 +106,9 @@ items:
     metalbanana: mtet
   # Those in the EVOLUTION_ITEM_TARGET table only work if the target is exactly one level above.
   level_step: 1
+  # Engine knobs, off as in the original: an item evolution gains no stats, no life bonus and no player level.
+  full_evolution: false
+  tamer_level: false
 
 # evl.c: EVL_applyEvolution and EVL_scaleBaseStats. The caps of EVL_clampBaseStats are the partner's (care.yaml,
 # limits): evolution gives the change uncapped and the partner adds it with its caps.

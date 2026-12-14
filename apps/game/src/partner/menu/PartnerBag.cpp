@@ -10,6 +10,9 @@
 #include <InventoryBagMenu.hpp>
 #include <NameKeys.hpp>
 #include <PartnerStatusView.hpp>
+#include <PartnerTraitsView.hpp>
+#include <TechniquePages.hpp>
+#include <WeatherCare.hpp>
 
 #include <charconv>
 #include <cstdint>
@@ -30,6 +33,26 @@ constexpr std::string_view MovedKey = "partner_menu.bag_result.moved";
 constexpr std::string_view DroppedKey = "partner_menu.bag_result.dropped";
 constexpr std::string_view SortedKey = "partner_menu.bag_result.sorted";
 constexpr std::string_view FailedKey = "partner_menu.bag_result.failed";
+
+// The weather the partner likes and dislikes, by kind name; empty with the option off.
+constexpr std::string_view PartnerWeatherLikesSetting = "partner.weather.likes";
+constexpr std::string_view PartnerWeatherDislikesSetting = "partner.weather.dislikes";
+
+std::string kindNameOf(game::weather::WeatherKind kind) {
+  return kind == game::weather::WeatherKind::None
+             ? std::string{}
+             : std::string{game::weather::weatherKindName(kind)};
+}
+
+void addWeatherLikes(screens::ScreenSettings& settings, const PartnerMenuDesc& desc) {
+  const auto likes =
+      desc.weatherCare != nullptr ? desc.weatherCare->partnerLikes(*desc.session) : std::nullopt;
+  const game::weather::WeatherLikes shown = likes.value_or(game::weather::WeatherLikes{});
+  settings.push_back(
+      {.name = std::string{PartnerWeatherLikesSetting}, .value = kindNameOf(shown.likes)});
+  settings.push_back(
+      {.name = std::string{PartnerWeatherDislikesSetting}, .value = kindNameOf(shown.dislikes)});
+}
 
 } // namespace
 
@@ -80,18 +103,32 @@ screens::ScreenSettings partnerStatusOf(const PartnerMenuDesc& desc) {
       view.life.evolutionCheckHours = evolution->checkHoursFor(*form);
     }
   }
+  screens::TechniquePagesView pages;
   if (catalog != nullptr) {
     if (auto partner = desc.battle->fighters().partnerCombatant(*desc.session); partner) {
       view.techniques = screens::equippedTechniqueViewsOf(*partner, *catalog, names);
       // The fighter carries the ruleset's partner type (a species with no table type).
-      view.type = static_cast<std::int32_t>(partner->type);
+      view.traits.type = static_cast<std::int32_t>(partner->type);
       if (const auto* species = desc.battle->tables().species().rowOf(partner->species)) {
         screens::setTechniqueChoices(view, *species, desc.battle->moveBook().moves(), *catalog,
                                      partner->moveVariants, names);
+        pages = screens::techniquePagesViewOf(desc.battle->tables().rules().affinity.added,
+                                              {.species = species,
+                                               .moves = &desc.battle->moveBook().moves(),
+                                               .catalog = catalog,
+                                               .variants = &partner->moveVariants,
+                                               .names = &names});
       }
     }
   }
-  return screens::settingsOf(view);
+  screens::ScreenSettings settings = screens::settingsOf(view);
+  screens::addTechniquePageSettings(settings, pages);
+  const bool traitsOn =
+      desc.session->rules().store().current().section(ruleset::TraitsSection) != nullptr;
+  screens::addTraitSettings(settings, screens::partnerTraitsViewOf(
+                                          traitsOn, desc.session->partner().traits().held, names));
+  addWeatherLikes(settings, desc);
+  return settings;
 }
 
 void PartnerBag::publish() const {
@@ -100,11 +137,14 @@ void PartnerBag::publish() const {
   }
   const screens::NameKeys names{desc_->species, &desc_->inventory->items(), nullptr};
   screens::publish(*desc_->ui, partnerStatusOf(*desc_), screens::PartnerRevisionSetting);
-  screens::publish(*desc_->ui,
-                   screens::settingsOf(screens::bagViewOf(
-                       desc_->inventory->inventory(), desc_->inventory->items(), names, context_,
-                       desc_->inventory->parts().catalog.favoriteFood(*desc_->session))),
-                   screens::BagRevisionSetting);
+  screens::publish(
+      *desc_->ui,
+      screens::settingsOf(screens::bagViewOf(
+          desc_->inventory->inventory(), desc_->inventory->items(), names, context_,
+          desc_->inventory->parts().catalog.favoriteFood(*desc_->session),
+          desc_->inventory->parts().bag.ready() ? &desc_->inventory->parts().bag.effects()
+                                                : nullptr)),
+      screens::BagRevisionSetting);
 }
 
 void PartnerBag::result(std::string_view key, std::optional<assets::ItemHandle> item) const {

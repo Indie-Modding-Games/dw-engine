@@ -1,5 +1,7 @@
 
+/* Above the partner's status box, which holds the bottom right corner. */
 #gauge {
+	bottom: 100dp;
 	border: 3dp transparent;
 	border-radius: 0;
 	background-color: #1d262ef0;

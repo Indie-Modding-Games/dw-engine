@@ -1,0 +1,22 @@
+/* The cup's bracket in the modern look: the shade as the menus' scrim, each fighter's name and the round as the look's
+   captions and title in its ink with a dark outline, so they read over the board. The board, the fighters, their
+   shots and the hit flash are the game's pictures.
+
+   Every rule is scoped to #frame:not(.skin-original) and #shade:not(.skin-original): the skins that extend this one
+   mark them skin-original in their skin.yaml (document_classes) and keep none of it. */
+
+#shade:not(.skin-original) { background-color: #06090dc0; }
+
+#frame:not(.skin-original) .name {
+	font-size: 14dp;
+	font-weight: bold;
+	color: #e9eef5;
+	font-effect: outline(2dp #0d121a);
+}
+
+#frame:not(.skin-original) #label {
+	font-size: 30dp;
+	font-weight: bold;
+	color: #e9eef5;
+	font-effect: outline(3dp #0d121a);
+}

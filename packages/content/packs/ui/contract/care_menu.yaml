@@ -1,0 +1,8 @@
+# The care menu (apps/game: care/field/CareMenu.hpp; packages/screens: CareMenuView.hpp): the partner's needs now, the
+# most urgent first, read through the partner namespace.
+screen: care_menu
+entries:
+  - kind: Option
+    name: "care_menu"
+    value: Boolean
+    summary: "The care menu."

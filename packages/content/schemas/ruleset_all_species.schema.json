@@ -299,6 +299,11 @@
             "minimum": 0
           }
         },
+        "trait": {
+          "description": "The id of its trait in the traits section (rules/<id>/traits.yaml).",
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
         "field_scale": {
           "description": "The size of the partner in the field; 1 is the original's.",
           "type": "number",
@@ -437,7 +442,7 @@
     "species": {
       "type": "object",
       "propertyNames": {
-        "pattern": "^[a-z0-9_]+$"
+        "pattern": "^([a-z0-9_]{1,64}:)?[a-z0-9_]+$"
       },
       "additionalProperties": {
         "$ref": "#/$defs/species_patch"

@@ -1,0 +1,8 @@
+# The touch controls' layout editor (ui/touch_layout_editor).
+title: "觸控配置"
+help: "拖曳控制項來移動，再調整大小或拆分。按Esc或完成保留配置。"
+smaller: "縮小"
+bigger: "放大"
+split: "拆分 / 合併"
+reset: "重設"
+done: "完成"

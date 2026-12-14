@@ -47,6 +47,13 @@ sleep_and_save: "Save and go to sleep"
 machine_in_training: "{name} {species} is in"
 # An empty slot of the battle registration's list (main_menu.c: the registry's rows).
 machine_empty_slot: "."
+# The save machine's partner extras (an addition, partner_rewind): Devolve and the rite of return.
+machine_rite: "Perform the rite of return? {name}'s life ends and it is reborn as an egg."
+machine_devolve: "Take {name} back to {species}? It returns to the form before and must be trained again."
+# The intro lines a ruleset's partner_rewind intro may name (an addition), shown once a run.
+machine_extras_intro: "This machine can do more now than save and register."
+machine_extras_intro_devolve: "It can take {name} back to the form before, with the stats it had as that form. The techniques it learned stay."
+machine_extras_intro_rite: "It can also perform the rite of return: {name}'s life ends by choice and it is reborn as an egg."
 # Back to the title screen from the pause menu (apps/docs/architecture/save-and-load.md, 3.8).
 to_title_confirm: "Anything not saved will be lost. Return to the title screen?"
 # Quitting the game from the pause menu (3.8): "Yes" writes the save and closes the game; "No" keeps playing.
@@ -74,4 +81,6 @@ saving: "Saving"
 loading: "Loading"
 # The save indicator when an autosave was skipped: the adventure has no slot and every slot holds another one.
 autosave_no_slot: "Not autosaved: every slot holds another adventure. Save from the menu."
+# The save indicator when the loaded adventure was on a map of a pack that is not mounted (apps/docs/architecture/save-and-load.md).
+pack_map_gone: "This adventure was saved on a map from a pack that is not mounted; it goes on from the start of the island."
 launcher_confirm: "Save the game and go back to the launcher?"

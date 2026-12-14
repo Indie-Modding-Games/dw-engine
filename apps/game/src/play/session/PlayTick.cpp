@@ -69,6 +69,9 @@
 namespace dwe::app {
 
 void PlayTick::tick(const PlayerCommands& commands, std::span<const GuestFieldIntent> guests) {
+  parts_.field.curlingCup.tick(*parts_.core.scene,
+                               playing::walksByPointer(parts_) && !playing::storyBusy(parts_),
+                               TickSeconds);
   parts_.flags.fieldWalks = false;
   parts_.flags.fieldTookConfirm = false;
   if (parts_.core.scene->parts().queries.stage().othersHidden !=

@@ -72,6 +72,7 @@ local entries = {
   battle = { "battle-yes", "battle-no" },
   language = main_menu_language.entries,
 }
+table.insert(entries.menu, 3, "new-game-plus")
 
 -- The skin's layout of the title (skin.yaml layout: main_menu: menu): "original" lays it out as
 -- the original game's.
@@ -129,6 +130,7 @@ local function lay_out(document)
   for _, id in ipairs({ "play", "continue", "multiplayer", "options" }) do
     show(id, shown == "menu")
   end
+  show("new-game-plus", shown == "menu" and ui.setting("save.cleared") == true)
   show("versus", shown == "menu" and not orig)
   show("erase", shown == "menu" and orig)
   show("battle", shown == "menu" and orig)
@@ -155,6 +157,9 @@ end
 -- The menu's first entry: continue when there is a save to continue (an addition, the original
 -- layout's), else new game.
 local function first_entry()
+  if ui.setting("title.after_ending") == true and ui.setting("save.cleared") == true then
+    return "new-game-plus"
+  end
   if original() and FocusContinueWhenSaved and ui.setting("save.can_continue") == true then
     return "continue"
   end
@@ -250,6 +255,12 @@ function play()
   remembered.menu = "play"
   ui.hide(document_name)
   ui.send(commands.Play)
+end
+
+function new_game_plus()
+  remembered.menu = "new-game-plus"
+  ui.hide(document_name)
+  ui.send(commands.NewGamePlus)
 end
 
 function continue_game()
@@ -400,9 +411,12 @@ function on_tick(document, seconds)
   end
 end
 
--- Up and down through the current view's entries, stopping at the ends (tickMenuInput). False when
--- the cursor did not move, so no move sounds.
-local function step_entries(document, ids, step)
+-- Through the current view's entries, stopping at the ends (tickMenuInput); the language view's
+-- are a grid (language.lua). False when the cursor did not move, so no move sounds.
+local function step_entries(document, ids, action)
+  if view == "language" then
+    return main_menu_language.step(document, action)
+  end
   local current = nil
   local shown = {}
   for _, id in ipairs(ids) do
@@ -417,8 +431,8 @@ local function step_entries(document, ids, step)
   if #shown == 0 then
     return false
   end
-  local next = current == nil and 1 or math.max(1, math.min(#shown, current + step))
-  if next == current then
+  local next = main_menu_language.target(current, #shown, action, 1)
+  if next == nil or next == current then
     return false
   end
   document:get(shown[next]):focus()
@@ -456,8 +470,9 @@ local function original_action(document, action)
     end
     return true
   end
-  if action == "up" or action == "down" then
-    return step_entries(document, entries[view], action == "up" and -1 or 1)
+  local across = view == "language" and (action == "left" or action == "right")
+  if action == "up" or action == "down" or across then
+    return step_entries(document, entries[view], action)
   end
   if action == "confirm" and view == "menu" then
     local element = focused_menu_entry(document)

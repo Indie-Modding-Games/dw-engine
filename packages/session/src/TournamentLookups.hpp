@@ -24,6 +24,9 @@ tournamentMapListing(const assets::VirtualFileSystem& files, StoryAdapter* story
 // The row of the species with the original's number; null when unknown or without the table.
 [[nodiscard]] const assets::DigimonRow* tournamentRowOfNumber(const BattleAdapter* battle,
                                                               std::int32_t number);
+// The row of the species with this id; null when unknown or without the table.
+[[nodiscard]] const assets::DigimonRow* tournamentRowOfId(const BattleAdapter* battle,
+                                                          std::string_view id);
 // The partner's species row; null when its species is unknown.
 [[nodiscard]] const assets::DigimonRow* tournamentPartnerRow(const BattleAdapter& battle,
                                                              const GameSession& session);

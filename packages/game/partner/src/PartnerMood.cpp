@@ -11,6 +11,9 @@ namespace dwe::game::partner {
 void PartnerMood::scold() {
   // partner_impl.c: handlePraiseScold. A scold right after a refusal or a poop on the ground counts
   // more.
+  if (!takesPraise()) {
+    return;
+  }
   const MoodRules& rules = core_->care().mood;
   MoodState& mood = core_->state.mood;
   const std::int32_t discipline = mood.discipline;
@@ -30,6 +33,9 @@ void PartnerMood::scold() {
 }
 
 void PartnerMood::praise() {
+  if (!takesPraise()) {
+    return;
+  }
   const MoodRules& rules = core_->care().mood;
   MoodState& mood = core_->state.mood;
   const std::int32_t discipline = mood.discipline;
@@ -45,6 +51,14 @@ void PartnerMood::rollTamerLevel(std::int32_t percent, std::int32_t amount) {
   if (core_->random.below(constants::Percent) < percent) {
     core_->emit(EventKind::TamerLevelChanged, amount);
   }
+}
+
+void PartnerMood::feel(const MoodChange& change) {
+  if (core_->careFree()) {
+    return;
+  }
+  core_->changeMood(change);
+  core_->clampBoundaries();
 }
 
 void PartnerMood::countCareMistake(CareMistakeCause cause) {
@@ -82,7 +96,7 @@ void PartnerMood::tickTiredness(const FrameTime& time, const CareContext& contex
   }
   core_->setCondition(Condition::Tired, EventKind::BecameTired);
   if (every(time, rules.tiredHappinessFrames)) {
-    state.happiness += rules.tiredHappiness;
+    state.happiness += core_->happinessChange(rules.tiredHappiness);
   }
 }
 

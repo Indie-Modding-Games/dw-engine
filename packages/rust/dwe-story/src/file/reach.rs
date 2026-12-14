@@ -5,12 +5,23 @@ use super::*;
 impl StoryFile {
     /// The routines a section reaches, in the order they are first called, transitively.
     pub fn reached_routines(&self, id: u16) -> Vec<String> {
-        let Some(block) = self.section_block(id) else {
+        match self.section(id) {
+            Some(section) => self.reached_from(section),
+            None => Vec::new(),
+        }
+    }
+
+    fn reached_from(&self, section: &Section) -> Vec<String> {
+        let block = match &section.body {
+            SectionBody::Routine(name) => self.routine(name).map(|routine| &routine.body),
+            SectionBody::Function { body, .. } => Some(body),
+        };
+        let Some(block) = block else {
             return Vec::new();
         };
         let mut reached = Vec::new();
         let mut seen = BTreeSet::new();
-        if let SectionBody::Routine(name) = &self.section(id).expect("found").body {
+        if let SectionBody::Routine(name) = &section.body {
             seen.insert(name.clone());
         }
         let mut pending = vec![block];
@@ -53,11 +64,11 @@ impl StoryFile {
     /// Drops the routines no section reaches.
     pub fn drop_unreached_routines(&mut self) {
         let mut used = BTreeSet::new();
-        for section in &self.sections {
+        for section in self.sections.iter().chain(&self.rewrites) {
             if let SectionBody::Routine(name) = &section.body {
                 used.insert(name.clone());
             }
-            used.extend(self.reached_routines(section.id));
+            used.extend(self.reached_from(section));
         }
         self.routines.retain(|routine| used.contains(&routine.name));
     }

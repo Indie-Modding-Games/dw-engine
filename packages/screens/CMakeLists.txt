@@ -18,11 +18,15 @@ dwe_add_module(screens
         src/ScreensDeathCountdown.cpp
         src/ScreensEnemyHpBars.cpp
         src/FieldHudView.cpp
+        src/CareMenuView.cpp
         src/ScreensFinisherGauge.cpp
         src/LivesBox.cpp
         src/NameKeys.cpp
         src/ScreensPartnerBars.cpp
         src/PartnerStatusView.cpp
+        src/PartnerTraitsView.cpp
+        src/PlayerPerksView.cpp
+        src/TechniquePages.cpp
         src/ScreenSettings.cpp
         src/ScreensStunSigns.cpp
     DEPS core assets species localization ruleset ui battle inventory partner session)

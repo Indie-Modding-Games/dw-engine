@@ -31,6 +31,7 @@ inline constexpr std::string_view ItemTargetText = "an evolution item target";
 inline constexpr std::string_view TableParse = "{}: {}";
 inline constexpr std::string_view RepeatedEntry = "{} '{}' is listed twice";
 inline constexpr std::string_view RepeatedIndex = "{} '{}' repeats the index {}";
+inline constexpr std::string_view NotPercent = "{} must be 0 to 100";
 
 // Content ids (content_id.cpp).
 inline constexpr std::string_view ContentIdEmpty = "a content id cannot be empty";
@@ -100,6 +101,9 @@ inline constexpr std::string_view MapPatchNegative = "'{}' counts from 0, not {}
 inline constexpr std::string_view MapPatchTwice = "'{}' {} of '{}' is changed twice";
 inline constexpr std::string_view MapPatchNoEntry = "the map's data has no '{}' with '{}' {}";
 inline constexpr std::string_view MapPatchNoObjects = "the map's data has no objects to change";
+inline constexpr std::string_view MapPatchNpcToAdd = "every NPC of 'npcs_add' must be a mapping";
+inline constexpr std::string_view MapPatchTooManyNpcs =
+    "'npcs_add' gives the map {} NPCs; a map holds at most {}";
 inline constexpr std::string_view MapPatchCellSize =
     "a rectangle of cells is at least 1 x 1, not {} x {}";
 inline constexpr std::string_view MapPatchCellsOutside =

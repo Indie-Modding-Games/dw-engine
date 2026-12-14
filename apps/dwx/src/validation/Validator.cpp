@@ -50,6 +50,9 @@ void Validator::countInventory(std::span<const assets::AssetId> ids) {
 
 void Validator::checkAsset(DocumentChecker& documents, const assets::AssetId& id) {
   const assets::AssetSource& source = *stack_->resolve(id);
+  if (referenceOnly_.contains(source.packId)) {
+    return;
+  }
   const std::string extension = extensionOf(source);
   if (extension == "yaml" && assets::isMapPatchId(id)) {
     // Every pack's patch of a map applies, not only the one on top (map_patch.hpp).

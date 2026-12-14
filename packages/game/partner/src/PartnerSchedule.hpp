@@ -18,6 +18,8 @@ public:
   [[nodiscard]] const SleepPattern& sleepPattern() const;
   [[nodiscard]] const SleepyPenalty& sleepyPenalty() const;
   [[nodiscard]] std::int32_t awakeCutsPerHour() const;
+  // How much later the traits put it to sleep: the sleep keeps at least an hour.
+  [[nodiscard]] std::int32_t laterHours(std::int32_t asleepHours) const;
   void setFoodTimer(std::int32_t hour, std::int32_t minute);
   // resetPartnerPara.
   void resetCare(std::int32_t hour, std::int32_t minute);

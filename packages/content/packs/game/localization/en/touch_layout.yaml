@@ -1,0 +1,8 @@
+# The touch controls' layout editor (ui/touch_layout_editor).
+title: "Touch layout"
+help: "Drag a control to move it, then size or split it. Esc or Done keeps the layout."
+smaller: "Smaller"
+bigger: "Bigger"
+split: "Split / join"
+reset: "Reset"
+done: "Done"

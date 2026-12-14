@@ -1,4 +1,5 @@
 #include <PartnerHealth.hpp>
+#include <Traits.hpp>
 
 #include <algorithm>
 #include <cstdint>
@@ -26,9 +27,23 @@ bool PartnerHealth::cure(const CureEffect& cure) {
 }
 
 void PartnerHealth::fallSick() {
+  if (core_->careFree()) {
+    return;
+  }
   core_->state.conditions.set(Condition::Sick);
   ++core_->state.health.timesSick;
   core_->state.health.sickHours = 1;
+}
+
+bool PartnerHealth::catchSickness() {
+  if (core_->careFree() || core_->state.conditions.has(Condition::Sick)) {
+    return false;
+  }
+  fallSick();
+  core_->state.mood.happiness += core_->happinessChange(core_->care().sickness.onSickHappiness);
+  core_->clampBoundaries();
+  core_->emit(EventKind::GotSick);
+  return true;
 }
 
 void PartnerHealth::cureInjury() {
@@ -44,7 +59,8 @@ void PartnerHealth::cureSickness() {
 
 void PartnerHealth::rollFoodSickness(std::int32_t percent) {
   const std::int32_t roll = core_->random.below(constants::Percent);
-  if (roll >= percent || core_->state.conditions.has(Condition::Sick)) {
+  if (roll >= ruleset::withPercent(percent, core_->traits.effects.sicknessChancePercent) ||
+      core_->state.conditions.has(Condition::Sick) || core_->careFree()) {
     return;
   }
   fallSick();
@@ -121,9 +137,10 @@ void PartnerHealth::tickSickness(const FrameTime& time, const CareContext& conte
   const bool hour = hourly(time, core_->clockRules);
   if (hour && !wasSick && state.sleep.sleepyHoursForSickness >= rules.missedSleepHours) {
     ++state.health.sicknessTries;
-    if (core_->strategies().sicknessRoll->fallsSick(state, core_->care(), core_->random)) {
+    if (core_->strategies().sicknessRoll->fallsSick(
+            state, core_->care(), core_->traits.effects.sicknessChancePercent, core_->random)) {
       fallSick();
-      state.mood.happiness += rules.onSickHappiness;
+      state.mood.happiness += core_->happinessChange(rules.onSickHappiness);
       state.sleep.sleepyHoursForSickness = 0;
     }
   }

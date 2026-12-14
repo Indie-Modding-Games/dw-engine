@@ -6,8 +6,8 @@
 #panel.rules-panel {
 	padding-top: 9dp;
 	padding-bottom: 9dp;
-	font-size: 22dp;
-	line-height: 23dp;
+	font-family: "Pixel Small"; font-size: 26dp;
+	line-height: 27dp;
 }
 
 #rules-head {
@@ -34,14 +34,14 @@
 }
 
 #rules-title {
-	font-size: 33dp;
+	font-size: 30dp;
 	line-height: 33dp;
 	font-weight: normal;
 	color: #ffe64a;
 }
 
 #rules-goal, #rules-original {
-	font-size: 22dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	color: #a8c7d9;
 }
 
@@ -66,14 +66,14 @@
 }
 
 #rules-characters-title {
-	font-size: 22dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	font-weight: normal;
 	color: #ffe64a;
 }
 
 .rules-character, #rules-prices, #rules-faces-text, #rules-talk, #rules-dismiss {
 	border-left: 3dp #72c7ff;
-	font-size: 22dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	color: #d8f1ff;
 }
 
@@ -88,7 +88,7 @@
 }
 
 .rules-face {
-	font-size: 22dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	font-weight: normal;
 }
 
@@ -107,15 +107,15 @@
 	border: 2dp #397ca4;
 	border-radius: 0;
 	background-color: #0a2035;
-	font-size: 22dp;
+	font-family: "Pixel Small"; font-size: 26dp;
 	line-height: 34dp;
 	color: #d8f1ff;
 	text-transform: uppercase;
 }
 
 #rules-close .key {
-	font-size: 22dp;
-	line-height: 24dp;
+	font-family: "Pixel Small"; font-size: 26dp;
+	line-height: 27dp;
 	color: #72c7ff;
 }
 
@@ -130,3 +130,8 @@
 	background-color: #153653;
 	color: #ffe64a;
 }
+
+/* The legend as five fixed 132dp columns, each name centred under its face (D-166). */
+.rules-face { width: 132dp; margin: 0; }
+.rules-face img { display: block; margin: 0 auto 2dp auto; }
+.rules-face span { display: block; text-align: center; }

@@ -4,6 +4,7 @@
 #include <ScriptStructuring.hpp>
 
 #include <cstdint>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -24,15 +25,17 @@ struct Expression {
   std::vector<std::string> replaced;
 };
 
-// The test of one IF entry, in the domain script_value.c compares it in.
-std::string testText(const Condition& condition, std::uint32_t at, LuaEmitText& out);
+// The test of one IF entry, in the domain script_value.c compares it in; an item by its id when
+// `items` (ids by number) names it.
+std::string testText(const Condition& condition, std::span<const std::string> items,
+                     std::uint32_t at, LuaEmitText& out);
 
 // The result of an IF's entries before `entry`, folded left to right from false (script_interp.c:
 // scriptIfInstruction): AND and OR combine with the result so far, any other test replaces it,
 // and the jump entries leave it as it is. The reads are pure, so Lua's short circuit gives the
 // same result.
 Expression foldCondition(const ScriptListing& listing, const BranchCondition& condition,
-                         LuaEmitText& out);
+                         std::span<const std::string> items, LuaEmitText& out);
 
 // A note after an IF whose entries replaced a result: the listing shows the replaced entries, the
 // condition does not (scriptIfInstruction keeps only the last result before an entry with no

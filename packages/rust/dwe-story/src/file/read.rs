@@ -2,6 +2,8 @@
 
 use super::*;
 
+const NO_SECTIONS: &str = "the file does not return { script = <id>, sections = { ... } }";
+
 impl StoryFile {
     /// Reads a module or a patch.
     pub fn parse(code: &str) -> Result<Self> {
@@ -11,6 +13,7 @@ impl StoryFile {
             routines: Vec::new(),
             script: 0,
             sections: Vec::new(),
+            rewrites: Vec::new(),
         };
         let mut leading = Vec::new();
         let mut returned = false;
@@ -105,6 +108,7 @@ impl StoryFile {
     fn read_returned(&mut self, fields: &[TableField]) -> Result<()> {
         let mut script = None;
         let mut sections = None;
+        let mut rewrites = None;
         for field in fields {
             match field {
                 TableField::Named(name, value) if name == "script" => {
@@ -120,19 +124,30 @@ impl StoryFile {
                 TableField::Named(name, Expr::Table(entries)) if name == "sections" => {
                     sections = Some(entries)
                 }
+                TableField::Named(name, Expr::Table(entries)) if name == "rewrites" => {
+                    rewrites = Some(entries)
+                }
                 _ => {
                     return Err(Error::Invalid(
-                        "the returned table has only script and sections".to_owned(),
+                        "the returned table has only script, sections and rewrites".to_owned(),
                     ));
                 }
             }
         }
-        let (Some(script), Some(entries)) = (script, sections) else {
-            return Err(Error::Invalid(
-                "the file does not return { script = <id>, sections = { ... } }".to_owned(),
-            ));
+        let Some(script) = script else {
+            return Err(Error::Invalid(NO_SECTIONS.to_owned()));
         };
+        if sections.is_none() && rewrites.is_none() {
+            return Err(Error::Invalid(NO_SECTIONS.to_owned()));
+        }
         self.script = script;
+        self.sections = self.read_entries(sections.map_or(&[][..], |e| e.as_slice()), false)?;
+        self.rewrites = self.read_entries(rewrites.map_or(&[][..], |e| e.as_slice()), true)?;
+        Ok(())
+    }
+
+    fn read_entries(&self, entries: &[TableField], rewrites: bool) -> Result<Vec<Section>> {
+        let mut read: Vec<Section> = Vec::new();
         for entry in entries {
             let TableField::Keyed(key, value) = entry else {
                 return Err(Error::Invalid(
@@ -144,7 +159,7 @@ impl StoryFile {
                     "a section that is not a number from 0 to 65535".to_owned(),
                 ));
             };
-            if self.section(id).is_some() {
+            if read.iter().any(|section| section.id == id) {
                 return Err(Error::Invalid(format!("section {id:#06x} is there twice")));
             }
             let body = match value {
@@ -157,6 +172,11 @@ impl StoryFile {
                     }
                     SectionBody::Routine(name.clone())
                 }
+                Expr::Function { params, .. } if rewrites && !params.is_empty() => {
+                    return Err(Error::Invalid(format!(
+                        "rewrite {id:#06x} has a parameter: a rewrite has no original"
+                    )));
+                }
                 Expr::Function { params, body } => SectionBody::Function {
                     params: params.clone(),
                     body: body.clone(),
@@ -167,8 +187,8 @@ impl StoryFile {
                     )));
                 }
             };
-            self.sections.push(Section { id, body });
+            read.push(Section { id, body });
         }
-        Ok(())
+        Ok(read)
     }
 }

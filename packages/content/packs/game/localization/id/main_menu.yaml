@@ -1,0 +1,36 @@
+# The menu shown when the game starts.
+title: "Menu utama"
+new_game: "Game baru"
+continue: "Lanjutkan"
+new_game_plus: "Game Baru+"
+language: "Bahasa"
+# The font of the text that looks like the original's (the map name): the original's bitmap font or a modern one.
+text_font: "Teks gaya asli"
+text_font.modern: "Tidak"
+text_font.original: "Ya"
+original_font: "Fon"
+original_font.new: "Baru"
+original_font.classic: "Klasik"
+# Opens the online versus against another player on their own machine.
+versus: "Versus online"
+# Opens the multiplayer hub (online versus, co-op rooms, profile) from the title menu.
+coop: "Multipemain"
+# Opens the in-game options page over the title screen.
+options: "Opsi"
+quit: "Keluar game"
+# The original look's title screen (ui/main_menu): the line of the screen before the menu, the menu's entries, the
+# battle mode question and the language box, in the original's capitals.
+# The line of the original look's "Press Start" screen: what goes on with the device in use, the key named as the
+# button prompts name it ({key}), or a click with the mouse. In capitals on screen.
+press_key: "Tekan {key}"
+press_click: "Klik"
+press_touch: "Ketuk untuk mulai"
+original.new_game: "GAME BARU"
+original.continue: "LANJUTKAN GAME"
+original.erase: "HAPUS GAME"
+original.battle_mode: "MODE BATTLE"
+original.options: "OPSI"
+original.coop: "MULTIPEMAIN"
+original.battle_mode_message: "Main versus online dengan partner terdaftar dari save?"
+original.language_heading: "LANGUAGE - BAHASA"
+original.language_done: "MULAI"

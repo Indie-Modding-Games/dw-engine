@@ -1,0 +1,20 @@
+/* The money box in the modern look: the pause menu's slate panel (../pause_menu/style.rcss) on the original's place,
+   the word as a small label in the secondary ink and the money as a value, in the look's font.
+
+   Every rule is scoped to #bits-box:not(.skin-original): the skins that extend this one mark it skin-original in their
+   skin.yaml (document_classes) and keep none of it. */
+
+#bits-box:not(.skin-original) {
+	padding: 12dp 0 0 36dp;
+	border: 1dp #263243;
+	border-radius: 12dp;
+	background-color: #121922f2;
+	font-family: "Noto Sans";
+	font-size: 22dp;
+	line-height: 36dp;
+	color: #e9eef5;
+}
+
+#bits-box:not(.skin-original) .bits-row { height: 36dp; }
+#bits-box:not(.skin-original) #bits-label { color: #9aa8ba; }
+#bits-box:not(.skin-original) #bits-value { width: 150dp; font-weight: bold; }

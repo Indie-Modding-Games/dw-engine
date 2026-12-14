@@ -1,0 +1,13 @@
+# The column labels over the lists of the original's shop and keeper screens (item keeper, discard, card shop, merit
+# shop, bird transport, jukebox). The original look draws the original's pictures of these words in English and
+# these texts in any other language; the modern look writes them.
+menu: "OBJECTE"
+count: "QUANT."
+price: "PREU"
+point: "PUNTS"
+place: "LLOC"
+number: "NÚM."
+title: "TÍTOL"
+# The trade's fixed column titles: what the trader asks for and what you get for it.
+want: "Vull"
+have: "Reps"

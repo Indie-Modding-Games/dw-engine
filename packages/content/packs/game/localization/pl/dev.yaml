@@ -1,0 +1,9 @@
+# Texts of the development views.
+test_map: "Mapa testowa"
+# The banner shown while --dev-assets is on.
+assets_active: "Używane są zasoby deweloperskie (--dev-assets)"
+# The notice that a bug report was saved (F12).
+report_saved: "Zapisano raport błędu"
+
+technique: "Technika demo"
+finisher: "Finał demo"

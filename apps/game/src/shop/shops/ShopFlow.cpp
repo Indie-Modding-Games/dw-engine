@@ -24,7 +24,11 @@ void ShopFlow::start() {
   const session::ShopLines& lines = desc_.shop->rules().lines;
   core::logDebug("[port:shop] openShop (script_common.c:1618): state 0, {} items in stock",
                  stock.size());
-  if (stock.empty()) {
+  if (desc_.shop->atStall()) {
+    // A stall opens on its list with the money up, and leaving the list leaves the stall.
+    visit_.bitsShown = true;
+    showList(ShopMode::Buy);
+  } else if (stock.empty()) {
     visit_.talk(lines.nothingToSell, ShopAfter::Close);
   } else {
     visit_.talk(lines.greeting, ShopAfter::Choice);
@@ -144,6 +148,10 @@ void ShopFlow::confirm() {
   }
   visit_.traded = true;
   visit_.picked.reset();
+  if (desc_.shop->atStall()) {
+    visit_.setPhase(ShopPhase::List);
+    return;
+  }
   // openRecycleShop state 7: once the recycle shop has nothing left it says so and the visit ends.
   const bool soldOut = desc_.shop->recycling() && desc_.shop->trade().stock().empty();
   visit_.talk(line, soldOut ? ShopAfter::SoldOut : ShopAfter::Choice);
@@ -160,6 +168,10 @@ void ShopFlow::back() {
     visit_.setPhase(ShopPhase::List);
     break;
   case ShopPhase::List:
+    if (desc_.shop->atStall()) {
+      finish();
+      break;
+    }
     // openShop state 8: "anything else?" and the choice again.
     visit_.talk(desc_.shop->rules().lines.anythingElse, ShopAfter::Choice);
     break;

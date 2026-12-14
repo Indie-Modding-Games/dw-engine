@@ -9,3 +9,4 @@ cancel: "Cancel"
 bits: "Bits"
 # The line under an error whose own words go to the log (ui_notice, versus).
 details_logged: "The details are in the game's log."
+skip_count: "{skip} Skip"

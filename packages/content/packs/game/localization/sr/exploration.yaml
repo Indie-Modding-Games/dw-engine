@@ -1,0 +1,8 @@
+title: "Kuda?"
+place: "{name} ({map})"
+story: "priča"
+stay: "Ostani ovde"
+previous: "Prethodno"
+next: "Sledeće"
+page: "{page}/{pages}"
+subtitle: "Prečice za istraživanje (dev) su uključene. Isključi ih u meniju za razvoj (Ctrl+Shift+F9)."

@@ -69,6 +69,16 @@ puede moverse entre versiones del juego.
 
 | Versión | Cambios |
 |---|---|
+| 0.52.0 | `ui.upper` y `ui.lower` aceptan un idioma opcional y escriben las mayúsculas como él (İ e ı del turco, mayúsculas griegas sin tildes), y conocen las letras del vietnamita |
+| 0.49.0 | El espacio de nombres `weather`: `weather.battle()` da el clima del campo en el combate en curso (`kind`, y las especialidades que favorece, `up`, y frena, `down`, como claves de texto), de los ajustes `battle.weather.kind`, `battle.weather.up.<n>.name` y `battle.weather.down.<n>.name`; la opción `weather_effects` |
+| 0.50.0 | Los ajustes `partner.weather.likes` y `partner.weather.dislikes`: el clima que le gusta y el que no a la especie del compañero, para la página de estado (la opción `weather_effects`) |
+| 0.48.0 | La página `traits` del menú del compañero: los ajustes `partner.traits.on` (el conjunto de reglas tiene rasgos) y la lista `partner.trait.<n>` con `id`, `name` y `description` (las claves de texto `trait_names.<id>` y `trait_descs.<id>`) y `species` (la forma de la que viene); la pestaña `perks` de la página del jugador: los ajustes `player.perks.on` (el conjunto de reglas tiene ventajas por nivel del jugador) y `player.perks.level.<n>` para los niveles 1 a 10, cada uno una lista `clave=valor` de las ventajas que fija ese nivel (claves de texto `pause_menu.perk.<clave>`) |
+| 0.51.0 | `partner.profile.level`, la etapa del compañero (1 Bebé I a 6 Mega), y `evolution_notice.stage`, la etapa de la nueva forma cuando la escena de evolución la dibuja, para sus insignias de etapa, coloreadas con la tabla de colores de etapa de la skin (clases `.stage-<etapa>`, ver [skins](skins.md#colores-de-etapa)) |
+| 0.47.0 | `carer.achievements()` da a cada logro que cuenta algo su `progress` y su `goal` (nil para uno sin contador), de los ajustes `poop_care.achievement.<n>.progress` y `poop_care.achievement.<n>.goal` (-1 si no tiene); la pantalla `care_achievements` pasa a ser una lista con una ficha de detalle y secciones |
+| 0.46.0 | La pantalla `collections` entra en el contrato: sus ajustes `collections.medals.*` y `collections.cups.*`, el argumento `page` y el informe `collections.cup_filter`. Abierta desde el mostrador de la arena (argumento `counter`), confirmar envía `collections_enter_cup` con el id de la copa (`collections.cup.<n>.id`) y el rechazo del mostrador vuelve como la clave de texto `collections.notice`, subiendo `collections.notice_count` cada vez. El informe `collections.medal` nombra la medalla base conseguida que el juego gira en 3D en la ficha |
+| 0.45.0 | Flechas de daño: `battle.numbers()` da a cada número un `advantage` (2 y 1 para una ventaja, -1 y -2 para una desventaja, 0 si no hay o con la nueva opción `damage_arrows` apagada), desde `battle.damage.advantages`. La opción `wild_evolution` ([combate](../modules/game/battle.md#extras-del-ruleset)). Los iconos de especialidades añadidas en la tira de versus: `versus.f.<n>.menu.<n>.icon_image` e `icon_images` en `versus.fighters()` |
+| 0.44.0 | Las técnicas que añaden los paquetes: `partner.technique.pages` (las páginas de 56 celdas de la rejilla; de la celda 56 en adelante están ellas), `partner.technique.row.<n>.special` (la especialidad de cada fila pasada la primera página) y `partner.specialty.<n>.name` / `icon` (las especialidades añadidas de un ruleset); `battle.menu.<n>.icon_image` e `icon_image` en `battle.commands()`: el icono de una especialidad añadida |
+| 0.43.0 | `player.city.ids`: los habitantes de la pestaña Ciudad por id de especie, para que una especie de un pack de la lista encuentre su casilla del gráfico por id |
 | 0.42.0 | `options.value_of(option, value)`: el valor que toma una opción para un valor publicado, según sus reglas tal como las da `options.list()`, las que aplica `options.get`; una pantalla que lista filas propias junto a las opciones del juego las lee igual |
 | 0.41.0 | Todos los comandos que envían las pantallas del juego entran al contrato, cada uno en su pantalla: el título (`main_menu`: `play`, `continue`, `erase`, `versus`, `title_options`, `title_skin_picker`, `title_landing`; `save_slots`, `new_game_mode`, `new_game_rules`, `new_game_randomizer`), las cajas del campo (`sleep_menu`, `save_machine`, `egg_box`, `destination_choice`, `fishing_bait`, `world_map`), las tiendas (`shop_menu`, `shop_haggle`, `shop_job_rules`, `card_shop`, `merit_shop`, `item_keeper`, `jukebox`, `trade_menu`, `discard_menu`, `tournament_schedule`), el `ds_settings` de la consola táctil y el `dev_menu` oculto (`dev_menu_run`, `dev_menu_close` y los interruptores `dev_tools` y `free_exploration`); `coop_open`, `coop_connect` y `coop_close` del lobby cooperativo, `battle_throw` del combate y la opción antigua `minimap_visible`. El `ui.send` de un addon ahora también los deja pasar. `ui/api/commands.lua` nombra además cada opción por su id en la tabla `option_ids`: `ui.send(option_ids.Vsync, true)` |
 | 0.40.0 | La pantalla `bird_transport` entra al contrato: sus ajustes `bird.*` y el comando `bird_action`. La tabla `commands` (`ui/api/commands.lua`, generada) nombra cada comando por su id: `ui.send(commands.BirdAction, "up")` |
@@ -122,7 +132,7 @@ guardar y la caja del nombre); el resto de pantallas llega después.
 ## Referencia
 
 <!-- ui-api:generated -->
-Versión de la API de la interfaz: **0.41.0**.
+Versión de la API de la interfaz: **0.52.0**.
 
 ### `ui`
 
@@ -272,6 +282,7 @@ Versión de la API de la interfaz: **0.41.0**.
 | `pause_menu.start_page` | ajuste | texto | options cuando Esc o Select abrieron el menú en su página de opciones. |
 | `pause_menu.preview_player` | ajuste | sí/no | Abre directamente la página del jugador (vistas previas). |
 | `pause_menu.sleep_enabled` | ajuste | sí/no | Si el compañero puede irse a dormir ahora. |
+| `pause_menu.praise_enabled` | ajuste | sí/no | Falso mientras el compañero no admite que lo feliciten ni lo regañen (una especie sin cuidados); sin valor cuenta como verdadero. |
 | `pause_menu.fishing` | ajuste | número | 0 sin caña, 1 con caña pero sin agua, 2 el jugador puede pescar. |
 | `hud.clock.year` | ajuste | número | El año del reloj del juego, para la cabecera de la fecha. |
 | `hud.clock.day` | ajuste | número | El día del reloj del juego, para la cabecera de la fecha. |
@@ -310,6 +321,7 @@ Versión de la API de la interfaz: **0.41.0**.
 | `player.city.levels` | ajuste | texto | Los niveles de los habitantes, como lista. |
 | `player.city.points` | ajuste | texto | Los puntos de prosperidad que aporta cada habitante, como lista. |
 | `player.city.recruited` | ajuste | texto | Qué habitantes se han reclutado, como lista. |
+| `player.city.ids` | ajuste | texto | Los ids de especie de los habitantes, como lista; vacío donde las reglas dan un número. |
 | `player.city.residents` | ajuste | número | Los habitantes reclutados. |
 | `player.city.total` | ajuste | número | Los habitantes que hay. |
 | `player.city.prosperity` | ajuste | número | La prosperidad de la ciudad. |
@@ -343,7 +355,7 @@ Versión de la API de la interfaz: **0.41.0**.
 | `ui_plugins` | opción | sí/no | Los complementos de ui/addons (addons de tipo plugin), todos encendidos o apagados. |
 | `ui_plugins.count` | ajuste | número | Cuántos complementos se ofrecen. |
 | `ui_addon_reload` | comando | — | Vuelve a leer de sus archivos la interfaz puesta y los complementos. |
-| `text_font` | opción | texto | La fuente del texto con aspecto original: modern u original. |
+| `text_font` | opción | texto | La fuente del texto con aspecto original: modern, original (la proporcional) o classic (la del juego original). |
 | `walk_control` | opción | texto | Caminar con el teclado o con el ratón: keys o mouse. |
 | `autosave` | opción | sí/no | Guardado automático. |
 | `world_map` | opción | sí/no | El mapa de la isla. |
@@ -353,6 +365,7 @@ Versión de la API de la interfaz: **0.41.0**.
 | `minimap_enemies` | opción | sí/no | Enemigos en el minimapa. |
 | `bulk_trades` | opción | sí/no | Intercambios por lotes. |
 | `long_names` | opción | sí/no | Nombres largos. |
+| `optional_partner_name` | opción | sí/no | El compañero puede quedarse con el nombre de su especie. |
 | `evolution_requirements` | opción | sí/no | Los requisitos de evolución en la tabla. |
 | `canonical_stages` | opción | sí/no | Nombres canónicos de las etapas. |
 | `status_extras` | opción | sí/no | Los extras de la página del compañero. |
@@ -370,6 +383,8 @@ Versión de la API de la interfaz: **0.41.0**.
 | `coop_roam` | opción | texto | Adónde pueden ir los jugadores de una sala cooperativa que aloja este jugador: juntos o libres. |
 | `roaming_rare_chance` | opción | texto | Cada cuánto salen los raros errantes: original, percent_5, percent_10, percent_25 o percent_50. |
 | `skip_evolution` | opción | sí/no | Saltar la escena de evolución. |
+| `fast_tallies` | opción | sí/no | Los recuentos tras entrenar y combatir van más rápido. |
+| `frame_tall_partner` | opción | sí/no | La cámara del campo encuadra a un compañero grande. |
 | `hold_to_cancel_evolution` | opción | sí/no | Mantener cancelar detiene una evolución que decidieron las horas. |
 | `evolution_timer_info` | opción | sí/no | Las horas que quedan para la comprobación de evolución y el aviso de vida corta. |
 | `random_eligible_evolution` | opción | sí/no | Una evolución natural sortea entre todos los destinos que cumplen. |
@@ -380,6 +395,7 @@ Versión de la API de la interfaz: **0.41.0**.
 | `angemon_event_zone` | opción | sí/no | Zona del evento de Angemon. |
 | `whamon_in_water` | opción | sí/no | Whamon en el agua. |
 | `boosted_techniques` | opción | sí/no | Técnicas potenciadas. |
+| `wild_evolution` | opción | sí/no | Evolución salvaje: con un paquete que la permita, un enemigo salvaje más débil puede evolucionar a mitad de combate. |
 | `auto_quality` | opción | sí/no | Calidad automática: el juego ajusta los gráficos al tiempo de cada fotograma. |
 | `graphics_preset` | opción | texto | Preajuste gráfico: rendimiento, equilibrado o calidad (el aspecto por defecto); personalizado cuando las opciones no coinciden con ninguno. |
 | `graphics.mode` | ajuste | texto | Cómo dibuja el juego: tarjeta, compatible (la vía de Vulkan 1.2) o procesador. |
@@ -410,9 +426,12 @@ Versión de la API de la interfaz: **0.41.0**.
 | `need_bubble_stack` | opción | sí/no | Todas las necesidades activas sobre el compañero. |
 | `need_meters` | opción | sí/no | Los medidores de necesidades. |
 | `danger_alert` | opción | sí/no | El aviso de peligro. |
+| `damage_arrows` | opción | sí/no | Flechas de daño: arriba o abajo junto al número de un golpe según cómo le va a su especialidad. |
 | `shop_job_bar` | opción | sí/no | La barra del trabajo en la tienda. |
 | `name_spacing` | opción | sí/no | Espaciado de los nombres. |
 | `shop_extras` | opción | sí/no | Extras de las tiendas. |
+| `remember_chart_place` | opción | sí/no | La tabla se abre donde se dejó. |
+| `animated_icons` | opción | sí/no | Los iconos de la tabla y de la Ciudad se mueven. |
 | `favorite_food` | opción | sí/no | La comida favorita del compañero. |
 | `entry` | argumento | texto | Al volver del menú del compañero: items o partner, la entrada que recibe el foco en la maquetación original. |
 
@@ -694,6 +713,9 @@ Versión de la API de la interfaz: **0.41.0**.
 | `partner.profile.special.<n>` | ajuste | número | Un tipo especial; -1 si ninguno. |
 | `partner.technique.<n>.<id>` | ajuste | número o texto | Una técnica equipada: empty, name, power, mp, range, effect, boosted. |
 | `partner.technique.choice.<n>.<id>` | ajuste | número o texto | Una técnica de la cuadrícula: name, available, equipped, known, power, mp, range, effect, slot, special, boosted. |
+| `partner.technique.pages` | ajuste | número | Las páginas de 56 celdas de la rejilla: 1 para la del original; cada una más guarda las técnicas que añaden los paquetes (de la celda 56 en adelante). |
+| `partner.technique.row.<n>.special` | ajuste | número | La especialidad de una fila pasada la primera página (de la fila 7 en adelante); -1 para una fila vacía. |
+| `partner.specialty.<n>.<id>` | ajuste | texto | Una especialidad que añade el ruleset de un paquete (de la 7 en adelante): name (una clave de texto) e icon (una ruta de imagen, o vacío). |
 | `partner.technique.can_finish` | ajuste | sí/no | Si la edición de técnicas puede acabar (queda una técnica de daño). |
 | `partner.technique.result` | ajuste | texto | La clave del mensaje del último cambio; vacía si no hay. |
 | `partner.care_result` | ajuste | texto | La clave del mensaje de la última felicitación o regañina. |
@@ -906,6 +928,7 @@ Versión de la API de la interfaz: **0.41.0**.
 | `battle.menu.<n>.problem` | ajuste | texto | En un combate folder, la clave de texto de por qué no se puede ordenar ahora el movimiento (MP insuficientes, remate no listo...); vacía cuando se puede. |
 | `battle.menu.<n>.area` | ajuste | texto | En un combate Folder, el área de la técnica: around_self, around_target o global; vacío si solo llega a su objetivo. |
 | `battle.menu.<n>.friendly_fire` | ajuste | booleano | En un combate Folder, si la técnica daña también al bando del compañero. |
+| `battle.menu.<n>.icon_image` | ajuste | texto | Una técnica de una especialidad añadida por un paquete: el icono de esa especialidad (una ruta de imagen) para dibujar en lugar del sprite del icono; vacío si no. |
 | `battle.menu.motion` | ajuste | número | Sube cada vez que la tira o las barras del compañero se mueven, o el icono bajo el cursor parpadea. |
 | `battle.menu.top` | ajuste | número | El borde de arriba de la tira, en líneas desde el centro de la pantalla. |
 | `battle.menu.bottom` | ajuste | número | El borde de abajo de la tira. |
@@ -996,6 +1019,8 @@ Versión de la API de la interfaz: **0.41.0**.
 | `battle.intro.pieces` | ajuste | texto | Las piezas del cartel: siete números cada una (x, y, ancho, alto, textura, estela, izquierda). |
 | `battle.damage.revision` | ajuste | número | Sube cada vez que cambian los números sobre los luchadores. |
 | `battle.damage.numbers` | ajuste | texto | Los números sobre los luchadores: siete valores cada uno (x, y, dx, dy, valor, color, icono). |
+| `battle.damage.advantages` | ajuste | texto | Un valor por número, en el mismo orden: cómo le fue a la especialidad de su golpe (2, 1, 0, -1, -2). |
+| `damage_arrows` | opción | sí/no | Si los números muestran las flechas de daño. |
 | `battle.hp_bars.revision` | ajuste | número | Sube cada vez que cambian las barras de vida de los enemigos, las marcas o la cuenta del compañero caído. |
 | `battle.hp_bars.always` | ajuste | sí/no | Si las barras de vida de los enemigos se ven todo el combate. |
 | `battle.hp_bars` | ajuste | texto | Las barras de vida de los enemigos: nueve valores cada una. |
@@ -1022,12 +1047,12 @@ Versión de la API de la interfaz: **0.41.0**.
 | `battle.state(): table` | consulta | tabla | El combate: phase, active, fast, frame_seconds, bag (available, open, item_in_flight), revive_seconds y match_seconds (o nil) y cup (un combate de copa). |
 | `battle.fighters(): table` | consulta | tabla | Los luchadores, el compañero primero: name_key, status_key, hp, max_hp, mp, max_mp, fainted y hp_bar. |
 | `battle.allies(): table` | consulta | tabla | Los compañeros de los otros jugadores que pelean junto al de este en un combate cooperativo (vacío si no): name_key, status_key, hp, max_hp, mp, max_mp, fainted y revive_seconds (la cuenta atrás de un aliado caído, o nil). |
-| `battle.commands(): table` | consulta | tabla | La tira de órdenes, el golpe final primero: command, label_key, icon, available, current, mp_cost, problem_key, area y friendly_fire (combate Folder: el área de la técnica y si daña aliados). |
+| `battle.commands(): table` | consulta | tabla | La tira de órdenes, el golpe final primero: command, label_key, icon, available, current, mp_cost, problem_key, area y friendly_fire (combate Folder: el área de la técnica y si daña aliados), icon_image (el icono de una especialidad añadida por un paquete, o ""). |
 | `battle.finisher(): table` | consulta | tabla | El golpe final: progress, goal, ready, charging (el aura), charge (en porcentaje) y gauge (la esquina superior izquierda del indicador de carga sobre el compañero: x, y en porcentaje, o nil). |
 | `battle.folder(): table` | consulta | tabla | El panel de órdenes del combate folder: active, move_key, phase, phase_percent, committed, active_target_key, active_tag, queue (claves de movimiento), queue_targets (las claves de nombre de sus enemigos), queue_tags, target_key, target_tag, stance, bar, bar_max, broken, broken_seconds y notice (una orden que acaba de terminar de otro modo que done: key, move_key, reason_key, by_key; o nil). |
 | `battle.strip(): table` | consulta | tabla | Dónde están la tira y las barras del compañero al entrar y salir: top, bottom, blink, hp_x y mp_x (o nil). |
 | `battle.intro(): table` | consulta | tabla | La apertura: step, anger (3 marcas), flee (8), anger_scale, flash y pieces (las piezas del cartel, con key). |
-| `battle.numbers(): table` | consulta | tabla | Los números sobre los luchadores: x, y (porcentaje), dx, dy, value, kind (damage, gain, poison) e icon. |
+| `battle.numbers(): table` | consulta | tabla | Los números sobre los luchadores: x, y (porcentaje), dx, dy, value, kind (damage, gain, poison), icon y advantage (2 y 1 una ventaja, -1 y -2 una desventaja, 0 ninguna o con damage_arrows apagada). |
 | `battle.hp_bars(): table` | consulta | tabla | Las barras de vida de los enemigos: always y bars (enemy, x, y, left, top, fill, red, green, hp). |
 | `battle.markers(): table` | consulta | tabla | Las marcas de 1P y COM: fighter (0 el compañero, 1 el rival), x e y (porcentaje). |
 | `battle.stun_signs(): table` | consulta | tabla | Los carteles de aturdimiento sobre los luchadores: left, top, width y height (porcentaje). |
@@ -1123,6 +1148,7 @@ Versión de la API de la interfaz: **0.41.0**.
 | `versus.f.<n>.menu` | ajuste | número | Cuántas órdenes tiene su tira. |
 | `versus.f.<n>.hover` | ajuste | número | La orden señalada en su tira (la del rival, su orden de ahora). |
 | `versus.f.<n>.menu.<n>.icon` | ajuste | texto | El icono de una orden de la tira; vacío para el golpe final. |
+| `versus.f.<n>.menu.<n>.icon_image` | ajuste | texto | La imagen de la especialidad añadida (de un paquete) de una técnica de la tira, o vacío. |
 | `versus.f.<n>.command_name` | ajuste | texto | La clave de texto de la orden señalada, o vacío. |
 | `versus.log` | ajuste | número | Cuántas líneas tiene lo que ha pasado. |
 | `versus.log.<n>.key` | ajuste | texto | La clave de texto de la línea. |
@@ -1151,7 +1177,7 @@ Versión de la API de la interfaz: **0.41.0**.
 | `versus.entry(): table` | consulta | tabla | El código escrito (typed) y si el último no valía (bad). |
 | `versus.saves(): table` | consulta | tabla | Las partidas: player, nickname, partners y usable. |
 | `versus.lineup(): table` | consulta | tabla | Los compañeros (name, species_key, stats, picked) y los elegidos (picks, sus nombres). |
-| `versus.fighters(): table` | consulta | tabla | Los dos lados, el anfitrión primero: hp, max_hp, mp, max_mp, segments, finisher_ready, hover, icons (la tira) y command_key (la orden señalada). |
+| `versus.fighters(): table` | consulta | tabla | Los dos lados, el anfitrión primero: hp, max_hp, mp, max_mp, segments, finisher_ready, hover, icons (la tira), icon_images (la imagen de una especialidad añadida por icono, o "") y command_key (la orden señalada). |
 | `versus.log(): table` | consulta | tabla | Lo que ha pasado, lo último al final: key, who, what_key y amount. |
 | `versus.results(): table` | consulta | tabla | Los combates jugados (rounds: won, lost, draw) y el ganador de la serie (winner). |
 | `versus.score(): table` | consulta | tabla | La pantalla de marcador: round, offset, flash, black, results y sides (wins, losses, faces). |
@@ -1312,6 +1338,8 @@ Versión de la API de la interfaz: **0.41.0**.
 | `poop_care.achievement.<n>.id` | ajuste | texto | El id del logro. |
 | `poop_care.achievement.<n>.held` | ajuste | sí/no | Si el logro está desbloqueado. |
 | `poop_care.achievement.<n>.partner` | ajuste | sí/no | Si es del propio compañero, de su vida actual. |
+| `poop_care.achievement.<n>.progress` | ajuste | número | Por dónde va el contador de un logro que cuenta algo, como mucho su meta; -1 para uno sin contador. |
+| `poop_care.achievement.<n>.goal` | ajuste | número | La cuenta que lo desbloquea (montones, bolsas vaciadas en File City, días limpios o los montones que dejó el compañero para Siempre limpio); -1 para uno sin contador. |
 | `poop_care.legacy.count` | ajuste | número | Cuántos logros guardaron los compañeros anteriores. |
 | `poop_care.legacy.<n>.species` | ajuste | texto | La clave de texto de la especie del compañero anterior. |
 | `poop_care.legacy.<n>.life` | ajuste | número | Qué vida fue, desde 1. |
@@ -1324,7 +1352,7 @@ Versión de la API de la interfaz: **0.41.0**.
 | `poop_care.toast.revision` | ajuste | número | Sube cada vez que se muestra un aviso nuevo. |
 | `carer.state(): table?` | consulta | tabla | La puntuación, el nivel y la bolsa, o nil mientras la limpieza de cacas está apagada: kit, prompt, prompt_x, prompt_y, bag, capacity, score, level, level_key, level_from, next, progress, title, popup y popup_revision. |
 | `carer.notice(): table?` | consulta | tabla | El aviso que se ve ahora, o nil: key, name_key, thing_key y number. |
-| `carer.achievements(): table` | consulta | tabla | Los logros en orden: id, name_key, description_key, held y partner. |
+| `carer.achievements(): table` | consulta | tabla | Los logros en orden: id, name_key, description_key, held, partner, y progress y goal (nil para uno sin contador). |
 | `carer.legacy(): table` | consulta | tabla | Los logros que guardaron los compañeros anteriores: species_key, life, id y name_key. |
 | `carer.changed` | evento | tabla | Cambiaron la puntuación, la bolsa o los logros. Sale de `poop_care.revision`. |
 | `carer.notice` | evento | tabla | Se muestra un aviso nuevo. Sale de `poop_care.toast.revision`. |
@@ -1336,6 +1364,7 @@ Versión de la API de la interfaz: **0.41.0**.
 | `title_landing` | comando | sí/no | Si el menú enseña su portada (la vista de pulsar inicio); se manda cada vez que se entra o se sale. |
 | `play` | comando | — | Empieza una partida nueva: siguen las ranuras o los modos de juego. |
 | `continue` | comando | — | Carga la última partida guardada. |
+| `new_game_plus` | comando | — | Empieza una Nueva partida+ con el historial del guardado terminado más reciente: luego vienen las ranuras. |
 | `erase` | comando | — | Abre las ranuras de guardado para borrar una. |
 | `versus` | comando | — | Abre el versus en línea (desde el menú principal o el centro en línea). |
 | `title_options` | comando | — | Abre las opciones sobre el título. |

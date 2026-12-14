@@ -1,0 +1,74 @@
+/* The care menu in the DevVago look: the pause menu's window (../pause_menu/style.rcss) and its opaque
+   night-blue fill, the heading in the light blue of its Year/Day line over a cyan line, the needs as rows in
+   Pixel Body that the focus frames in yellow on the deep blue, the explanation in Pixel Small and the prompts as the
+   look's key caps under a cyan line. */
+
+body {
+	background-color: transparent;
+}
+
+#panel {
+	top: 120dp;
+	transform: translate(-50%, 0);
+	width: 690dp;
+	max-height: 540dp;
+	padding: 9dp 12dp 12dp 12dp;
+	border-radius: 0;
+	border: 3dp transparent;
+	background-color: #0b1c2df5;
+	decorator: original-box(3dp) border-box, image(box-tl scale-none left top) border-box, image(box-tr scale-none right top) border-box,
+		image(box-bl scale-none left bottom) border-box, image(box-br scale-none right bottom) border-box;
+	font-size: 30dp;
+	color: #d8f1ff;
+}
+
+h1 {
+	font-size: 30dp;
+	font-weight: normal;
+	text-align: left;
+	color: #d8f1ff;
+	margin: 0 0 6dp 0;
+	padding: 0 12dp 6dp 12dp;
+	border-bottom: 3dp #90d9fa;
+}
+
+#empty {
+	text-align: left;
+	margin: 6dp 12dp;
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	color: #a8c7d9;
+}
+
+.row {
+	box-sizing: border-box;
+	padding: 3dp 9dp;
+	margin: 0 0 3dp 0;
+	border: 3dp transparent;
+	border-radius: 0;
+	background-color: transparent;
+	line-height: 34dp;
+	color: #d8f1ff;
+}
+
+.row:focus, .row:hover {
+	border-color: #ffd51e;
+	background-color: #153653;
+	color: #ffe64a;
+}
+
+.row .mark { font-family: "Pixel Small"; font-size: 26dp; color: #ff6b5a; }
+.row .help { font-family: "Pixel Small"; font-size: 26dp; line-height: 28dp; color: #a8c7d9; }
+.row.urgent .need { color: #ffb4a8; }
+.row.idle .help { color: #8fb0c6; }
+.row:focus .help, .row.idle:focus .help { color: #d8f1ff; }
+
+#prompts {
+	margin-top: 12dp;
+	padding-top: 6dp;
+	border-top: 3dp #90d9fa;
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	line-height: 34dp;
+	color: #b2b2b2;
+}

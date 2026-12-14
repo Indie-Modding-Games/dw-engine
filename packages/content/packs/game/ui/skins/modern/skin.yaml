@@ -14,7 +14,7 @@ screens:
     styles: [ui/skins/modern/pause_menu/style]
   # The DS panel's home takes this skin's menu icons.
   digibuddy:
-    styles: [ui/skins/modern/pause_menu/style]
+    styles: [ui/skins/modern/pause_menu/style, ui/skins/modern/digibuddy/style]
   # The main menu uses the pause menu's panels and options.
   main_menu:
     styles: [ui/skins/modern/pause_menu/style, ui/skins/modern/main_menu/style]
@@ -35,7 +35,7 @@ screens:
   story_textbox:
     styles: [ui/skins/modern/story_textbox/style]
   dialog:
-    styles: [ui/skins/modern/pause_menu/style]
+    styles: [ui/skins/modern/pause_menu/style, ui/skins/modern/dialog/style]
   # The new game's rules (hidden content, Ultra → Mega step), too.
   new_game_rules:
     styles: [ui/skins/modern/pause_menu/style]
@@ -60,22 +60,25 @@ screens:
   save_machine:
     styles: [ui/skins/modern/pause_menu/style, ui/skins/modern/save_machine/style]
   gym_stats:
-    styles: [ui/skins/modern/pause_menu/style]
+    styles: [ui/skins/modern/pause_menu/style, ui/skins/modern/gym_stats/style]
   # The shop, too.
   shop_menu:
-    styles: [ui/skins/modern/pause_menu/style]
+    styles: [ui/skins/modern/pause_menu/style, ui/skins/modern/shop_menu/style]
   # The name box of the new game and of the scripts, too.
   naming_box:
-    styles: [ui/skins/modern/pause_menu/style]
+    styles: [ui/skins/modern/pause_menu/style, ui/skins/modern/naming_box/style]
   # The bait menu and the fishing notices, too.
   fishing_bait:
     styles: [ui/skins/modern/pause_menu/style]
   fishing_notice:
     styles: [ui/skins/modern/pause_menu/style]
   gym_slots:
-    styles: [ui/skins/modern/pause_menu/style]
+    styles: [ui/skins/modern/pause_menu/style, ui/skins/modern/gym_slots/style]
   # The egg box after a death, too.
   egg_box:
+    styles: [ui/skins/modern/pause_menu/style, ui/skins/modern/egg_box/style]
+  # The medals grid and the cups list: the pause menu's panel.
+  collections:
     styles: [ui/skins/modern/pause_menu/style]
   # The item trade: its window on the left, away from the minimap.
   trade_menu:
@@ -121,6 +124,74 @@ screens:
     styles: [ui/skins/modern/online_rooms/style]
   online_room:
     styles: [ui/skins/modern/online_room/style]
+  # The care menu (key C): the pause menu's panel and rows.
+  care_menu:
+    styles: [ui/skins/modern/care_menu/style]
+  # The DS panel's settings page: the DS panel's sheets.
+  ds_settings:
+    styles: [ui/skins/modern/pause_menu/style]
+  # The carer's achievements: the pause menu's panel laid out as the collections screen.
+  care_achievements:
+    styles: [ui/skins/modern/pause_menu/style, ui/skins/modern/care_achievements/style]
+  # The poop cleanup's HUD: the menu hint's box and the status bars.
+  care_hud:
+    styles: [ui/skins/modern/care_hud/style]
+  # The evolution notices: the look's boxes and bars.
+  evolution_notice:
+    styles: [ui/skins/modern/evolution_notice/style]
+  # The notice without a graphics card: the look's box.
+  software_notice:
+    styles: [ui/skins/modern/software_notice/style]
+  # The notice that the game's own UI came back: the look's box.
+  ui_notice:
+    styles: [ui/skins/modern/ui_notice/style]
+  screenshot_notice:
+    styles: [ui/skins/modern/screenshot_notice/style]
+  touch_layout_editor:
+    styles: [ui/skins/modern/touch_layout_editor/style]
+  tamer_look:
+    styles: [ui/skins/modern/pause_menu/style, ui/skins/modern/skin_picker/style, ui/skins/modern/tamer_look/style]
+  stream_notice:
+    styles: [ui/skins/modern/stream_notice/style]
+  # The award notices: the story textbox's panel.
+  award_notice:
+    styles: [ui/skins/modern/story_textbox/style]
+  # The found-item notice: the story textbox's panel.
+  field_item_notice:
+    styles: [ui/skins/modern/story_textbox/style, ui/skins/modern/field_item_notice/style]
+  # The lives box: the story textbox's panel, the word as a label.
+  lives_box:
+    styles: [ui/skins/modern/lives_box/style]
+  # The stones game: the story textbox's panel and the HUD's chip.
+  curling_hud:
+    styles: [ui/skins/modern/story_textbox/style, ui/skins/modern/curling_hud/style]
+  # The bug report's toast: the HUD's chip.
+  bug_report:
+    styles: [ui/skins/modern/bug_report/style]
+  # The line's tension: the HUD's chip and the status bars.
+  fishing_hud:
+    styles: [ui/skins/modern/fishing_hud/style]
+  # The money box: the pause menu's panel.
+  money_box:
+    styles: [ui/skins/modern/money_box/style]
+  # The pause box: the pause menu's panel.
+  pause_box:
+    styles: [ui/skins/modern/pause_box/style]
+  # The save indicator: the HUD's chip.
+  save_indicator:
+    styles: [ui/skins/modern/save_indicator/style]
+  # The cup's bracket: the menus' scrim and the look's captions.
+  tournament_bracket:
+    styles: [ui/skins/modern/tournament_bracket/style]
+  # A cup match: the pause menu's panel, the look's titles and amber bars.
+  tournament_match:
+    styles: [ui/skins/modern/tournament_match/style]
+  # The cup registration: the pause menu's panels, hairlines and rows.
+  tournament_schedule:
+    styles: [ui/skins/modern/tournament_schedule/style]
+  # The world map: the menus' scrim, the panel's hairlines and inks.
+  world_map:
+    styles: [ui/skins/modern/world_map/style]
 # How the screens that share a document and script with the original look are laid out: the scripts read these
 # options with ui.layout (apps/docs/architecture/ui.md#skins). menu: the screen's layout; box: how
 # its boxes open (the original's grow from a gray outline).

@@ -10,6 +10,7 @@ dwe_add_module(input_touch
         src/controls/TouchLayout.cpp
         src/controls/TouchPresses.cpp
         src/controls/touch_layout.cpp
+        src/controls/TouchLayoutTweaks.cpp
         src/controls/VirtualStick.cpp
         src/ds/TouchDsFormat.cpp
         src/report_chord/ReportChord.cpp

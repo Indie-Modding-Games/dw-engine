@@ -1,0 +1,20 @@
+id: it_translation
+version: 0.1.0
+layer: base
+priority: 2
+name:
+  en: "Italian translation"
+  es: "Traducción al italiano"
+  it: "Traduzione italiana"
+description:
+  en: "Italian translation of the original texts, imported from an MIT-licensed fan translation (see the third-party notices), as a delta over text/en of the base pack: only the Italian, with the keys of text/en. See apps/docs/guides/translate.md."
+  es: "Traducción al italiano de los textos del original, importada de una traducción de fans con licencia MIT (ver los avisos de terceros), como delta sobre text/en del paquete base: solo el italiano, con las claves de text/en. Ver apps/docs/guides/translate.md."
+  it: "Traduzione italiana dei testi dell'originale, importata da una traduzione amatoriale con licenza MIT (vedi le note di terze parti), come delta su text/en del pacchetto base: solo l'italiano, con le chiavi di text/en. Vedi apps/docs/guides/translate.md."
+dependencies:
+  - id: base
+    min_version: 0.1.0
+schemas:
+  sign_overlay:
+    - signs/*/*
+  species_text:
+    - digimon/*/text/*

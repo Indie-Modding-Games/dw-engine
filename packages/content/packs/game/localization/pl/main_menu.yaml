@@ -1,0 +1,36 @@
+# The menu shown when the game starts.
+title: "Menu główne"
+new_game: "Nowa gra"
+continue: "Kontynuuj"
+new_game_plus: "Nowa gra+"
+language: "Język"
+# The font of the text that looks like the original's (the map name): the original's bitmap font or a modern one.
+text_font: "Tekst w stylu oryginału"
+text_font.modern: "Nie"
+text_font.original: "Tak"
+original_font: "Czcionka"
+original_font.new: "Nowa"
+original_font.classic: "Klasyczna"
+# Opens the online versus against another player on their own machine.
+versus: "Versus online"
+# Opens the multiplayer hub (online versus, co-op rooms, profile) from the title menu.
+coop: "Gra wieloosobowa"
+# Opens the in-game options page over the title screen.
+options: "Opcje"
+quit: "Wyjdź z gry"
+# The original look's title screen (ui/main_menu): the line of the screen before the menu, the menu's entries, the
+# battle mode question and the language box, in the original's capitals.
+# The line of the original look's "Press Start" screen: what goes on with the device in use, the key named as the
+# button prompts name it ({key}), or a click with the mouse. In capitals on screen.
+press_key: "Naciśnij {key}"
+press_click: "Kliknij"
+press_touch: "Dotknij, by zacząć"
+original.new_game: "NOWA GRA"
+original.continue: "KONTYNUUJ GRĘ"
+original.erase: "USUŃ GRĘ"
+original.battle_mode: "TRYB WALKI"
+original.options: "OPCJE"
+original.coop: "GRA WIELOOSOBOWA"
+original.battle_mode_message: "Zagrać versus online zarejestrowanymi partnerami z zapisu?"
+original.language_heading: "JĘZYK - LANGUAGE"
+original.language_done: "START"

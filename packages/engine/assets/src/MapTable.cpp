@@ -5,6 +5,8 @@
 
 #include <algorithm>
 #include <format>
+#include <optional>
+#include <string_view>
 #include <utility>
 
 #include "map_document_reader.hpp"
@@ -17,14 +19,24 @@ using core::YamlNode;
 
 constexpr std::size_t DoorsPerSet = 6;
 
+bool optionalFlag(YamlReader& reader, const YamlNode& node, std::string_view key) {
+  const YamlNode* value = node.find(key);
+  return value != nullptr && reader.boolean(*value);
+}
+
 MapEntry readEntry(YamlReader& reader, const YamlNode& node) {
   if (!reader.expectKeys(node, "a map",
                          {"id", EntryIndexKey, "filename", "images_8bpp", "images_4bpp", "flags",
                           "sound_id", "fixed_time_of_day", "has_npcs", "doors", "toilet",
-                          "loading_name"})) {
+                          "loading_name"},
+                         {"concave", "mist", "arena"})) {
     return {};
   }
   const auto integer = integerFields(reader, node);
+  const std::optional<std::int32_t> arena = reader.optionalInteger<std::int32_t>(node, "arena");
+  if (arena && *arena < 0) {
+    reader.fail(reader.field(node, "arena"), "an arena counts from 0");
+  }
   return {.id = reader.text(reader.field(node, "id")),
           .index = integer(EntryIndexKey),
           .filename = reader.text(reader.field(node, "filename")),
@@ -36,7 +48,10 @@ MapEntry readEntry(YamlReader& reader, const YamlNode& node) {
           .hasNpcs = reader.boolean(reader.field(node, "has_npcs")),
           .doors = reader.optionalInteger<std::int32_t>(reader.field(node, "doors")),
           .toilet = reader.optionalInteger<std::int32_t>(reader.field(node, "toilet")),
-          .loadingName = integer("loading_name")};
+          .loadingName = integer("loading_name"),
+          .concave = optionalFlag(reader, node, "concave"),
+          .mist = optionalFlag(reader, node, "mist"),
+          .arena = arena};
 }
 
 MapDoorSet readDoorSet(YamlReader& reader, const YamlNode& node) {

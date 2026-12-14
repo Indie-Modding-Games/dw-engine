@@ -40,6 +40,23 @@ struct BuffPercents {
   std::int32_t speed = 0;
 };
 
+// What a support technique heals (the move table's `support:`, an engine addition).
+struct HealSupport {
+  std::int32_t percent = 0;
+  // The fighter of the caster's side with the least HP left instead of the caster.
+  bool ally = false;
+  std::int32_t aiBelowPercent = 100;
+};
+
+// What the engine adds to a move from a pack's table (assets::MoveAdditions).
+struct BattleMoveAdditions {
+  // A finisher whose hit rolls as a technique's (the table's `dodgeable:`).
+  bool dodgeable = false;
+  std::optional<HealSupport> heal;
+  // The move whose effect it plays (the table's `effect:`, else its own id).
+  std::string effect;
+};
+
 // A move as the battle uses it: the table's numbers with the battle section's reading of them.
 struct BattleMove {
   std::string id;
@@ -64,7 +81,13 @@ struct BattleMove {
   bool boosted = false;
   std::optional<std::array<std::int32_t, 3>> learnChances;
   std::optional<BuffPercents> buff;
+  BattleMoveAdditions added;
 };
+
+// Whether the move raises or heals instead of only striking.
+[[nodiscard]] inline bool supports(const BattleMove& move) {
+  return move.buff.has_value() || move.added.heal.has_value();
+}
 
 // Which move of the catalog: an index into it.
 using MoveRef = std::size_t;

@@ -1,9 +1,11 @@
 #include <doctest/doctest.h>
 #include <glm/vec2.hpp>
 
+#include <array>
 #include <optional>
 
 #include "camera/CameraFollow.hpp"
+#include "camera/PartnerFraming.hpp"
 
 using dwe::app::FieldCameraFollow;
 
@@ -43,4 +45,23 @@ TEST_CASE("a new map centres the camera on the player again") {
   follow.reset();
   CHECK_FALSE(follow.focus().has_value());
   CHECK(follow.update({500.0F, 20.0F}, true, std::nullopt) == glm::vec2{500.0F, 20.0F});
+}
+
+TEST_CASE("a tall partner's framing centres the pair's box, clamped, and settles 3 px a tick") {
+  using dwe::app::FramingRules;
+  using dwe::app::framingTarget;
+  using dwe::app::PartnerFraming;
+  const FramingRules rules;
+  const std::array<glm::vec2, 2> partner{glm::vec2{240.0F, 300.0F}, glm::vec2{240.0F, 100.0F}};
+  // The box runs x 200..240 and y 100..300: its middle is 20 right and 100 up, so 64 up at most.
+  const glm::vec2 target = framingTarget({200.0F, 300.0F}, partner, rules);
+  CHECK(target == glm::vec2{20.0F, -64.0F});
+  PartnerFraming framing;
+  const double tick = 1.0 / 20.0;
+  CHECK(framing.settle(target, tick, rules) == glm::vec2{3.0F, -3.0F});
+  for (int frame = 0; frame < 30; ++frame) {
+    static_cast<void>(framing.settle(target, tick, rules));
+  }
+  CHECK(framing.shift() == glm::vec2{20.0F, -64.0F});
+  CHECK(framing.settle(std::nullopt, tick, rules) == glm::vec2{17.0F, -61.0F});
 }

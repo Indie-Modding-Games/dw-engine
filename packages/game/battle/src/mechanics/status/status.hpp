@@ -9,7 +9,9 @@
 namespace dwe::game::battle {
 
 // The statuses (battle_main.c: BTL_applyMoveStatus, BTL_tickStatusEffects, BTL_healStatusEffect).
-void applyMoveStatus(BattleContext& context, FighterId id, MoveRef move);
+// The attacker's traits change the chance, the target's its immunities and the duration.
+void applyMoveStatus(BattleContext& context, FighterId id, MoveRef move,
+                     std::optional<FighterId> attacker = std::nullopt);
 void tickStatusEffects(BattleContext& context);
 void cureStatus(BattleContext& context, FighterId id);
 // battle_main.c: BTL_removeStatusEffects: ends the visual of the fighter's statuses, before they

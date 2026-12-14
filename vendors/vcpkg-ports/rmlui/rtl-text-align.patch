@@ -1,0 +1,108 @@
+diff --git a/Source/Core/Layout/InlineContainer.cpp b/Source/Core/Layout/InlineContainer.cpp
+index 2af53e5..81fba29 100644
+--- a/Source/Core/Layout/InlineContainer.cpp
++++ b/Source/Core/Layout/InlineContainer.cpp
+@@ -26,6 +26,16 @@ InlineContainer::InlineContainer(BlockContainer* _parent, float _available_width
+ 	element_line_height = computed.line_height().value;
+ 	wrap_content = (computed.white_space() != Style::WhiteSpace::Nowrap);
+ 	text_align = computed.text_align();
++	// Right-to-left text starts at the right: left and right alignment trade places, and the boxes of a line are laid
++	// out from the right.
++	right_to_left = (computed.direction() == Style::Direction::Rtl);
++	if (right_to_left)
++	{
++		if (text_align == Style::TextAlign::Left)
++			text_align = Style::TextAlign::Right;
++		else if (text_align == Style::TextAlign::Right)
++			text_align = Style::TextAlign::Left;
++	}
+ }
+ 
+ InlineContainer::~InlineContainer() {}
+@@ -156,7 +166,7 @@ void InlineContainer::CloseOpenLineBox(bool split_all_open_boxes, UniquePtr<Line
+ 
+ 		// Now that the line has been given a final position and size, close the line box to submit all the fragments.
+ 		// Our parent block container acts as the containing block for our inline boxes.
+-		line_box->Close(parent->GetElement(), parent->GetPosition(), text_align);
++		line_box->Close(parent->GetElement(), parent->GetPosition(), text_align, right_to_left);
+ 
+ 		// Move the cursor down, unless we should collapse the line.
+ 		if (!line_box->CanCollapseLine())
+diff --git a/Source/Core/Layout/InlineContainer.h b/Source/Core/Layout/InlineContainer.h
+index 931f61d..dda78d4 100644
+--- a/Source/Core/Layout/InlineContainer.h
++++ b/Source/Core/Layout/InlineContainer.h
+@@ -90,6 +90,7 @@ private:
+ 	bool wrap_content = false;
+ 	// The element's text-align property.
+ 	Style::TextAlign text_align = {};
++	bool right_to_left = false;
+ 
+ 	// The vertical position of the currently open line, or otherwise the next one to be placed, relative to the top of this box.
+ 	float box_cursor = 0;
+diff --git a/Source/Core/Layout/LineBox.cpp b/Source/Core/Layout/LineBox.cpp
+index 722575a..aece87d 100644
+--- a/Source/Core/Layout/LineBox.cpp
++++ b/Source/Core/Layout/LineBox.cpp
+@@ -292,7 +292,7 @@ UniquePtr<LineBox> LineBox::DetermineVerticalPositioning(const InlineBoxRoot* ro
+ 	return new_line_box;
+ }
+ 
+-void LineBox::Close(Element* offset_parent, Vector2f offset_parent_position, Style::TextAlign text_align)
++void LineBox::Close(Element* offset_parent, Vector2f offset_parent_position, Style::TextAlign text_align, bool right_to_left)
+ {
+ 	RMLUI_ASSERT(is_vertically_positioned && !is_closed);
+ 
+@@ -309,6 +309,10 @@ void LineBox::Close(Element* offset_parent, Vector2f offset_parent_position, Sty
+ 		}
+ 	}
+ 
++	// A right-to-left line too long for its box overflows on the left.
++	if (right_to_left && box_cursor > line_width)
++		offset_horizontal_alignment = line_width - box_cursor;
++
+ 	// Position and size all inline-level boxes, place geometry boxes.
+ 	for (const Fragment& fragment : fragments)
+ 	{
+@@ -318,13 +322,25 @@ void LineBox::Close(Element* offset_parent, Vector2f offset_parent_position, Sty
+ 
+ 		RMLUI_ASSERT(fragment.layout_width >= 0.f);
+ 
++		Vector2f position = fragment.position;
++		bool split_left = fragment.split_left;
++		bool split_right = fragment.split_right;
++		if (right_to_left)
++		{
++			float outer_width = fragment.layout_width;
++			if (fragment.type == FragmentType::InlineBox)
++				outer_width += (split_left ? 0.f : fragment.box->GetSpacingLeft()) + (split_right ? 0.f : fragment.box->GetSpacingRight());
++			position.x = box_cursor - position.x - outer_width;
++			std::swap(split_left, split_right);
++		}
++
+ 		const PlacedFragment placed_fragment = {
+ 			offset_parent,
+ 			fragment.fragment_handle,
+-			line_position - offset_parent_position + fragment.position + Vector2f(offset_horizontal_alignment, 0.f),
++			line_position - offset_parent_position + position + Vector2f(offset_horizontal_alignment, 0.f),
+ 			fragment.layout_width,
+-			fragment.split_left,
+-			fragment.split_right,
++			split_left,
++			split_right,
+ 		};
+ 		fragment.box->Submit(placed_fragment);
+ 	}
+diff --git a/Source/Core/Layout/LineBox.h b/Source/Core/Layout/LineBox.h
+index 7eed0cd..9b888cb 100644
+--- a/Source/Core/Layout/LineBox.h
++++ b/Source/Core/Layout/LineBox.h
+@@ -47,7 +47,7 @@ public:
+ 
+ 	// Closes the line and submits all fragments. Thereby positioning, sizing, and placing their corresponding boxes.
+ 	// @note The line must have been vertically positioned before closing.
+-	void Close(Element* offset_parent, Vector2f offset_parent_position, Style::TextAlign text_align);
++	void Close(Element* offset_parent, Vector2f offset_parent_position, Style::TextAlign text_align, bool right_to_left = false);
+ 
+ 	float GetBoxCursor() const { return box_cursor; }
+ 	Vector2f GetPosition() const { return line_position; }

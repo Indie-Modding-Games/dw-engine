@@ -156,10 +156,10 @@
             ]
           },
           "section": {
-            "description": "The section of the map's script.",
+            "description": "The section of the map's script: 0-255 on the disc, up to 65535 in a pack's story Lua.",
             "type": "integer",
             "minimum": 0,
-            "maximum": 255
+            "maximum": 65535
           },
           "to": {
             "description": "warp_to: the map and the exit to arrive at; screen when no map has that number.",

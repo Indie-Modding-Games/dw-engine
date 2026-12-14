@@ -80,7 +80,9 @@
           "propertyNames": { "$ref": "#/$defs/id" },
           "additionalProperties": { "$ref": "#/$defs/id" }
         },
-        "level_step": { "description": "An item of the item table works when its form is this many levels above the partner.", "type": "integer" }
+        "level_step": { "description": "An item of the item table works when its form is this many levels above the partner.", "type": "integer" },
+        "full_evolution": { "description": "An item evolution gains stats and the life bonus like any other (false: the original, neither).", "type": "boolean" },
+        "tamer_level": { "description": "With full_evolution, an item evolution may also raise the player level.", "type": "boolean" }
       }
     },
     "stat_gains": {

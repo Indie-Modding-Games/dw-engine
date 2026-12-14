@@ -114,6 +114,9 @@ void addHud(const VersusFlowState& s, screens::ScreenSettings& out) {
     for (std::size_t index = 0; index < menu.size(); ++index) {
       add(std::format("{}menu.{}.icon", prefix, index),
           screens::commandIconOf(menu.at(index), fighter, battle.moves()));
+      add(std::format("{}menu.{}.icon_image", prefix, index),
+          screens::commandIconImageOf(menu.at(index), fighter, battle.moves(),
+                                      battle.rules().affinity));
     }
     std::string name;
     if (hovered >= 0 && static_cast<std::size_t>(hovered) < menu.size()) {

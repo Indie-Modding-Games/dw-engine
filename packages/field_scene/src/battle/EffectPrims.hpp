@@ -33,6 +33,10 @@ struct PrimTexture {
   glm::vec2 size{1.0F};
 };
 
+// A technique's whole-screen veil as "reduce flashes" draws it: an additive one adds a quarter of
+// its colour, a bright opaque one only adds a quarter of it; any other quad stays as it is.
+[[nodiscard]] game::battle::EffectScreenQuad reducedFlash(game::battle::EffectScreenQuad quad);
+
 class EffectPrims {
 public:
   EffectPrims(FieldCore& core, TechniqueEffectsState& techniqueEffectsState)

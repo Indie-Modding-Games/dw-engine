@@ -16,6 +16,10 @@
 #include "play/session/PlayParts.hpp"
 #include "play/session/PlayQueries.hpp"
 
+namespace dwe::game::fishing {
+class Fishing;
+} // namespace dwe::game::fishing
+
 namespace dwe::app {
 
 // What the app reads of the game being played: the field, the fades, the session and the partner.
@@ -134,6 +138,8 @@ public:
   [[nodiscard]] std::optional<std::string> reportSave(ReportSave& save) const;
   [[nodiscard]] std::optional<game::save::SaveFile> coopGuestSave() const;
   [[nodiscard]] std::optional<CoopReturnNote> takeCoopReturnNote();
+  // The water of the map when it is a fishing map (autotest's fishing.* settings).
+  [[nodiscard]] const game::fishing::Fishing* fishingWater() const;
 
 private:
   PlayParts& parts_;

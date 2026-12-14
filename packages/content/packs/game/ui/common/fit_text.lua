@@ -1,7 +1,9 @@
 -- A text squeezed into its room (the engine's long names: apps/docs/modules/apps/game.md, «Nombres
 -- largos»). A player's name of up to twelve letters can make a text wider than the room the
 -- original left for a six-letter one; such a text is drawn narrower, from its left edge, instead of
--- running past its box. A text that fits is left as it is, so the original's texts never change.
+-- running past its box: first with the skin's narrower letters, if its theme gives the
+-- .original-condensed class any (the original skin's proportional font), then narrower still if it
+-- must. A text that fits is left as it is, so the original's texts never change.
 --
 -- A document that uses it links this script, calls fit_text.fit(element, parts, room) each time it
 -- writes the text, and fit_text.tick() from its on_tick: the sizes are those of a laid out
@@ -49,6 +51,12 @@ local function squeeze(entry)
     room = width
   end
   local width = text_width(element, entry.parts)
+  if room > 0 and width > room + 0.5 and not entry.condensed then
+    -- The skin's condensed letters (.original-condensed), if it has any, are measured on the next
+    -- tick, which eases the squeeze below.
+    entry.condensed = true
+    element:set_class("original-condensed", true)
+  end
   if room > 0 and width > room + 0.5 then
     element:set_property("transform-origin", entry.origin or "0% 50%")
     element:set_property("transform", string.format("scale(%.4f, 1)", room / width))
@@ -150,6 +158,7 @@ end
 
 function fit_text.fit(element, parts, room, origin)
   settled[element.id] = nil
+  element:set_class("original-condensed", false)
   local entry = {
     element = element,
     parts = parts or { element },

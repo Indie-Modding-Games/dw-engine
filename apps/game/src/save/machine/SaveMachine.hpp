@@ -23,6 +23,7 @@ namespace dwe::session {
 class BattleAdapter;
 class CityAdapter;
 class GameSession;
+class PartnerRewind;
 class StoryScenes;
 } // namespace dwe::session
 
@@ -55,6 +56,8 @@ public:
     const session::StoryScenes* scenes = nullptr;
     // Where the machine's close is published (SaveMachineClosed); nullptr publishes nothing.
     modules::EventBus* events = nullptr;
+    // The ruleset's Devolve and rite of return, asked first when on; may be null.
+    session::PartnerRewind* rewind = nullptr;
   };
 
   // Everything in `desc` must outlive the machine.

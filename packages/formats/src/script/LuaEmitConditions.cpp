@@ -5,6 +5,8 @@
 #include <cstddef>
 #include <format>
 #include <optional>
+#include <span>
+#include <string>
 #include <string_view>
 #include <utility>
 
@@ -72,10 +74,18 @@ std::string statTest(const Condition& condition, std::uint32_t at, LuaEmitText& 
   return compared(condition, std::format("story.stat({})", stat), constant, at, out);
 }
 
-// A count the game compares as an unsigned 16-bit value: cards or items.
+// A count the game compares as an unsigned 16-bit value: cards, items or a wide register.
 std::string countTest(const Condition& condition, std::string_view read, std::string_view operand,
                       std::uint32_t at, LuaEmitText& out) {
   return compared(condition, std::format("story.{}({})", read, argumentOr0(condition, operand)),
+                  argumentOr0(condition, "value") & (Unsigned16 - 1), at, out);
+}
+
+// An item count: the item by its id when `items` names it.
+std::string itemTest(const Condition& condition, std::string_view read,
+                     std::span<const std::string> items, std::uint32_t at, LuaEmitText& out) {
+  const std::string item = idOrNumber(items, argumentOr0(condition, vocabulary::ItemOperand));
+  return compared(condition, std::format("story.{}({})", read, item),
                   argumentOr0(condition, "value") & (Unsigned16 - 1), at, out);
 }
 
@@ -118,7 +128,8 @@ void combine(Expression& result, Combine combine, const std::string& next) {
 
 } // namespace
 
-std::string testText(const Condition& condition, std::uint32_t at, LuaEmitText& out) {
+std::string testText(const Condition& condition, std::span<const std::string> items,
+                     std::uint32_t at, LuaEmitText& out) {
   switch (condition.test) {
   case ConditionTest::Trigger:
     return triggerTest(condition);
@@ -129,14 +140,25 @@ std::string testText(const Condition& condition, std::uint32_t at, LuaEmitText& 
   case ConditionTest::Card:
     return countTest(condition, "cards", "card", at, out);
   case ConditionTest::ItemCount:
-    return countTest(condition, "items", "item", at, out);
+    return itemTest(condition, "items", items, at, out);
   case ConditionTest::Money:
     return moneyTest(condition, at, out);
+  case ConditionTest::WideRegister:
+    return countTest(condition, "wreg", "register", at, out);
+  case ConditionTest::WideItemCount:
+    return itemTest(condition,
+                    (argumentOr0(condition, "flags") & 1) != 0 ? "items_with_keeper" : "items",
+                    items, at, out);
   case ConditionTest::Move:
     return negated(condition, std::format("story.knows_move({})", argumentOr0(condition, "move")));
   case ConditionTest::Condition:
     return negated(condition,
                    std::format("story.has_condition({})", argumentOr0(condition, "mask")));
+  case ConditionTest::Recruited:
+    return negated(condition, std::format("story.recruited(\"{}\")", condition.species));
+  case ConditionTest::PartnerSpecies:
+    return std::format("story.partner_species() {} \"{}\"",
+                       argumentOr0(condition, "negate") != 0 ? "~=" : "==", condition.species);
   case ConditionTest::GotoIfTrue:
   case ConditionTest::GotoIfFalse:
     break;
@@ -145,7 +167,7 @@ std::string testText(const Condition& condition, std::uint32_t at, LuaEmitText& 
 }
 
 Expression foldCondition(const ScriptListing& listing, const BranchCondition& condition,
-                         LuaEmitText& out) {
+                         std::span<const std::string> items, LuaEmitText& out) {
   if (condition.instruction >= listing.instructions.size()) {
     out.setError(
         std::format("a branch names instruction {}, past the listing", condition.instruction));
@@ -159,7 +181,7 @@ Expression foldCondition(const ScriptListing& listing, const BranchCondition& co
     if (entry.test == ConditionTest::GotoIfTrue || entry.test == ConditionTest::GotoIfFalse) {
       continue;
     }
-    combine(result, entry.combine, testText(entry, instruction.offset, out));
+    combine(result, entry.combine, testText(entry, items, instruction.offset, out));
   }
   return result;
 }

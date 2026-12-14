@@ -1,0 +1,76 @@
+# Pack cups at the arena counter (apps/docs/modding/collections.md#entering-a-cup), run with --start room13,
+# --story-stage stage_3 and --mods packages/testing/mods/collections_pack. At the desk the schedule offers the pack's
+# cups on the next-tab key: the collections screen opens on its cups page, listing the added cups. The Mega Cup
+# refuses the rookie partner with the counter's line; the Ember Cup admits it and runs at once with the pack's
+# rivals, banner and arena: three wins make the partner champion, the cup is marked won by id and the pack's
+# ember_champion medal is awarded.
+name: collections-counter
+device: keyboard
+timeout: 1200
+steps:
+  - wait: {map: room13, partner_within: 400, seconds: 2, timeout: 60}
+  - walk_to: {point: [-50, -350], radius: 40, timeout: 120}
+  - tap: {key: return}
+  - wait: {shown: story_textbox, seconds: 0.5, timeout: 20}
+  - repeat: {times: 8, steps: [{when: {shown: story_textbox, steps: [{tap: {key: return}}]}}, {wait: {seconds: 1.5}}]}
+  - wait: {setting: {story.trigger.91: "true"}, timeout: 30}
+  - wait: {hidden: story_textbox, seconds: 1, timeout: 30}
+  - tap: {key: return}
+  - wait: {shown: story_textbox, seconds: 1, timeout: 20}
+  - repeat: {times: 6, steps: [{when: {hidden: tournament_schedule, steps: [{tap: {key: return}}]}}, {wait: {seconds: 2}}]}
+  - wait: {shown: tournament_schedule, seconds: 2, timeout: 30}
+  - screenshot: counter-schedule
+  - tap: {key: e}
+  - wait: {shown: collections, seconds: 1, timeout: 20}
+  - expect_setting: {collections.cups.filter: added}
+  - screenshot: counter-cups
+  # The second added cup is for megas only.
+  - tap: {key: down}
+  - wait: {seconds: 0.5}
+  - tap: {key: return}
+  - wait: {seconds: 1}
+  - expect_setting: {collections.notice: collections.refuse.not_admitted}
+  - screenshot: counter-refused
+  - tap: {key: up}
+  - wait: {seconds: 0.5}
+  - tap: {key: return}
+  - wait: {hidden: collections, timeout: 20}
+  - wait: {shown: tournament_bracket, timeout: 60}
+  - wait: {seconds: 1}
+  - screenshot: ember-card
+  - wait: {seconds: 7}
+  - screenshot: ember-bracket
+  - wait: {setting: {battle.phase: fight}, seconds: 2, timeout: 120}
+  - screenshot: ember-match
+  - script: battle_win("")
+  - wait: {shown: tournament_bracket, timeout: 120}
+  - wait: {setting: {battle.phase: fight}, seconds: 1, timeout: 120}
+  - script: battle_win("")
+  - wait: {shown: tournament_bracket, timeout: 120}
+  - wait: {setting: {battle.phase: fight}, seconds: 1, timeout: 120}
+  - script: battle_win("")
+  - wait: {shown: tournament_bracket, timeout: 120}
+  - wait: {seconds: 2}
+  - screenshot: ember-champion
+  - wait: {hidden: tournament_bracket, timeout: 60}
+  - wait: {seconds: 7}
+  - screenshot: ember-podium
+  - repeat: {times: 10, steps: [{when: {shown: story_textbox, steps: [{screenshot: ember-after}, {tap: {key: return}}]}}, {wait: {seconds: 2}}]}
+  - wait: {map: room13, hidden: story_textbox, seconds: 1, timeout: 60}
+  - expect_setting: {story.trigger.37: "false"}
+  - wait: {seconds: 3}
+  - screenshot: ember-medal
+  - repeat: {times: 6, steps: [{when: {shown: award_notice, steps: [{tap: {key: return}}]}}, {when: {shown: story_textbox, steps: [{tap: {key: return}}]}}, {wait: {seconds: 1.5}}]}
+  - wait: {hidden: award_notice, seconds: 1, timeout: 30}
+  - menu: open
+  - wait: {seconds: 0.6}
+  - menu_select: open-player
+  - wait: {seconds: 0.6}
+  - menu_select: player-tab-medals
+  - wait: {seconds: 0.6}
+  - tap: {key: e}
+  - wait: {shown: collections, seconds: 1, timeout: 20}
+  - screenshot: collections-medals
+  - tap: {key: e}
+  - wait: {seconds: 1}
+  - screenshot: collections-cups-won

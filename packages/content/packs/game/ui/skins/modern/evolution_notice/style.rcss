@@ -1,0 +1,23 @@
+/* The evolution notices in the modern look: the pause menu's slate panel with its hairline border, the body size, the
+   hold's bar thin and amber on an inset track, the life warning with the amber bar at its left edge. */
+
+#cancel,
+#life {
+	padding: 12dp 20dp;
+	border: 1dp #263243;
+	border-radius: 12dp;
+	background-color: #121922f2;
+	font-size: 18dp;
+	color: #e9eef5;
+}
+
+#life {
+	border-left: 3dp #f2a93b;
+	color: #f2a93b;
+}
+
+#cancel-bar { height: 6dp; margin-top: 8dp; border-radius: 3dp; background-color: #1a2330; }
+#cancel-fill { height: 6dp; border-radius: 3dp; background-color: #f2a93b; }
+
+/* The new form's stage: a rounded chip, bold, edged in its stage colour (theme.rcss). */
+#stage-badge { padding: 6dp 20dp; border-width: 1dp; border-radius: 12dp; font-size: 22dp; font-weight: bold; }

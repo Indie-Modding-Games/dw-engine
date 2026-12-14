@@ -37,6 +37,9 @@ body {
 
 #points-box.hidden { display: none; }
 
+/* The note for an empty list: hidden unless a skin shows it (on #window.empty). */
+#empty-note { display: none; }
+
 .points-row {
 	display: block;
 	height: 39dp;
@@ -211,4 +214,56 @@ body {
 /* The key the talk waits on (common/talk_wait.lua): only a skin that draws it shows it. */
 #talk-wait {
 	display: none;
+}
+
+/* The bulk trades' box, as the item trader's (trade_menu/structure.rcss). */
+#amount {
+	position: absolute;
+	left: 216dp;
+	top: 270dp;
+	width: 645dp;
+	height: 204dp;
+	box-sizing: border-box;
+	background-color: #000000e0;
+	border: 3dp #d0d0d0;
+	font-size: 33dp;
+	line-height: 33dp;
+	display: none;
+}
+
+#frame.amount #amount { display: block; }
+
+#amount-title, #amount-name, #amount-most {
+	position: absolute;
+	left: 27dp;
+	white-space: pre;
+}
+
+#amount-title { top: 9dp; }
+#amount-name { top: 57dp; }
+#amount-most { top: 102dp; }
+#amount-value { position: absolute; left: 447dp; top: 102dp; width: 150dp; text-align: right; }
+
+/* renderHorizontalLine again: dark, blue grey and dark around the measured blue grey row. */
+#amount .rule {
+	position: absolute;
+	height: 9dp;
+	box-sizing: border-box;
+	background-color: #6987a0;
+	border-top: 3dp #020202;
+	border-bottom: 3dp #020202;
+}
+
+#amount-rule-top { left: 9dp; top: 45dp; width: 621dp; }
+#amount-rule-bottom { left: 9dp; top: 144dp; width: 621dp; }
+
+#amount-inset {
+	position: absolute;
+	left: 480dp;
+	top: 96dp;
+	width: 129dp;
+	height: 48dp;
+	box-sizing: border-box;
+	border-width: 3dp;
+	border-color: #000000 #6b849c #6b849c #000000;
 }

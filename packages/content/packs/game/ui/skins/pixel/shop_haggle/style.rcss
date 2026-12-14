@@ -294,3 +294,6 @@
 .haggle-row.offered, .haggle-row.offered .row-price, .haggle-row.offered .row-adds,
 .haggle-row.offered .row-chance { color: #5f6f82; }
 .haggle-row.offered .row-meter-fill { background-color: #2c3d55; }
+
+/* The ▶ sits on the bare border: the original look's olive focus colour no longer fills it (P-166). */
+.haggle-row:focus { border-color: transparent; }

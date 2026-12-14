@@ -434,7 +434,9 @@ return sections
   cruza el reloj, y una vez al empezar partida (`initializeScripts`), suma 1 a los contadores de días (variables
   28–31) salvo si valen 255, y borra el bit 0x80 de la variable 2 (`script_common.c: dailyPStatTrigger`). Las órdenes
   de fecha pueden llamar a `CalendarAdapter::startNewDays`. La tienda de cartas que el original repone ese día queda
-  para después del Hito 1. El original no tiene estaciones.
+  para después del Hito 1. El original no tiene estaciones. Un ruleset puede listar además
+  `new_day.daily_triggers`, triggers que cada día nuevo borra (el stock de una vez al día de un script); el original
+  no tiene ninguno.
 
 ### Sección de guardado (encima de la Q8 de warps de script (b))
 
@@ -494,7 +496,7 @@ la ciudad. Su camino necesita **hablar** (sección por id de NPC), **combate con
   `story.set_var(n, v)`… Un mod las usa como el Lua generado. Lo que un mod **no** puede: tocar la corrutina, la pila
   de continuaciones ni pedir secciones fuera de las entradas (un mod que quiera correr una sección la pide con
   `story.request(...)`, que cumple la regla «un script a la vez»).
-- **Versión de la API:** S2, al publicar `story`, subió `LuaApiVersion` de 1.1.0 a **1.2.0** (hoy es 1.4.0, ver la
+- **Versión de la API:** S2, al publicar `story`, subió `LuaApiVersion` de 1.1.0 a **1.2.0** (hoy es 1.6.0, ver la
   [API de Lua](../modding/lua-api.md)). El paquete base no declara `api:` ([corte 4 de S2](#corte-4-de-s2-decisiones)).
 - **Nombres neutros** («Decidido por el coordinador, 2026-10-22»): las funciones de `story` y las claves que ve un mod
   no nombran franquicia, consola ni empresa. Seis órdenes se renombran al emitir (`load_digimon` →

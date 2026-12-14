@@ -1,3 +1,5 @@
+#include <TempFolder.hpp>
+
 #include <doctest/doctest.h>
 
 #include <cstddef>
@@ -8,6 +10,8 @@
 #include <utility>
 
 #include "autotest/AutotestRoute.hpp"
+#include "core/settings/UserConfig.hpp"
+#include "options.hpp"
 
 namespace dwe::app {
 namespace {
@@ -102,6 +106,29 @@ TEST_CASE("autotest route: an unknown step or device is an error") {
   CHECK_FALSE(parseAutotestRoute("name: a\ndevice: pen\nsteps: []\n").has_value());
   CHECK_FALSE(isAutotestStepName("when_not"));
   CHECK(isAutotestStepName("walk_to"));
+}
+
+TEST_CASE("autotest route: a step or route that is not a mapping is an error, not a crash") {
+  CHECK_FALSE(parseAutotestRoute("name: a\ndevice: keyboard\nsteps: [{tap: down}]\n").has_value());
+  CHECK_FALSE(parseAutotestRoute("name: a\ndevice: keyboard\nsteps: [{wait: 1}]\n").has_value());
+  CHECK_FALSE(parseAutotestRoute("name: a\ndevice: keyboard\nsteps: [{when: 1}]\n").has_value());
+  CHECK_FALSE(parseAutotestRoute("- name\n").has_value());
+}
+
+TEST_CASE("autotest route: settings names the settings file the run starts with") {
+  const auto route =
+      parseAutotestRoute("name: a\ndevice: keyboard\nsettings: bits.yaml\nsteps: []\n");
+  REQUIRE(route.has_value());
+  CHECK(route->start.settings == std::filesystem::path{"bits.yaml"});
+  CHECK_FALSE(parseAutotestRoute("name: a\ndevice: keyboard\nsteps: []\n")->start.settings);
+}
+
+TEST_CASE("autotest route: the settings file is read and never kept") {
+  const test_support::TempFolder folder;
+  folder.write("settings.yaml", "hd_scenery: false\n");
+  const UserConfig config = UserConfig::readOnly(Options{}, folder.path() / "settings.yaml");
+  CHECK(config.settings.graphics.hdScenery == false);
+  CHECK_FALSE(config.file.has_value());
 }
 
 TEST_CASE("autotest route: every route in the repository reads") {

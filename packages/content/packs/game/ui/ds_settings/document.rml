@@ -8,6 +8,7 @@
 <body>
 	<div id="console">
 		<button id="entry-select" class="cell" onclick="ui.send(commands.DsSelect)"><div class="icon touch-icon-back"></div><div class="label" text-key="ds_settings.select"></div></button>
+		<button id="entry-layout" class="cell" onclick="ui.send(commands.TouchLayoutEdit)"><div class="icon touch-icon-accept"></div><div class="label" text-key="ds_settings.layout"></div></button>
 		<button id="entry-debug" class="cell" onclick="ui.send(commands.OpenDevMenu)"><div class="icon touch-icon-accept"></div><div class="label" text-key="ds_settings.debug"></div></button>
 		<button id="entry-close" class="cell" onclick="close()"><div class="icon touch-icon-back"></div><div class="label" text-key="ds_settings.close"></div></button>
 	</div>

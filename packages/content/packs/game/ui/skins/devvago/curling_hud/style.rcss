@@ -9,9 +9,9 @@
 	background-color: #2d384080;
 	decorator: original-box(3dp) border-box, image(box-tl scale-none left top) border-box, image(box-tr scale-none right top) border-box,
 		image(box-bl scale-none left bottom) border-box, image(box-br scale-none right bottom) border-box;
-	font-family: original-look;
-	font-size: 20dp;
-	line-height: 22dp;
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	line-height: 27dp;
 	padding: 2dp 12dp;
 	color: #d0d0d0;
 }
@@ -26,3 +26,28 @@ body #recruit {
 }
 
 body #recruit-perfect, body #recruit.ahead #recruit-standing { color: #ffe64a; }
+
+/* A curling cup's table: one of the original's boxes in its font, the player's row and the cup's name in yellow. */
+#cup {
+	border: 3dp transparent;
+	border-radius: 0;
+	background-color: #2d384080;
+	decorator: original-box(3dp) border-box, image(box-tl scale-none left top) border-box, image(box-tr scale-none right top) border-box,
+		image(box-bl scale-none left bottom) border-box, image(box-br scale-none right bottom) border-box;
+	font-family: "Pixel Small";
+	color: #d0d0d0;
+	font-size: 26dp;
+	line-height: 27dp;
+}
+
+#cup.standings { font-size: 28dp; line-height: 40dp; }
+#cup-name, #cup-result.champion, .cup-row.you { color: #fff371; }
+
+body #cup {
+	background-color: #0b1c2df2;
+	color: #d5eaf7;
+}
+
+body #cup-name, body #cup-result.champion, body .cup-row.you { color: #ffe64a; }
+
+#recruit { color: #d8f1ff; }

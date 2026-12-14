@@ -12,9 +12,11 @@
 	background-color: #2d384080;
 	decorator: original-box(3dp) border-box, image(box-tl scale-none left top) border-box, image(box-tr scale-none right top) border-box,
 		image(box-bl scale-none left bottom) border-box, image(box-br scale-none right bottom) border-box;
-	font-family: original-look;
-	font-size: 22dp;
+	font-family: "Pixel Small";
+	font-size: 26dp;
 	color: #d0d0d0;
 }
 
 body #indicator { background-color: #0b1c2df2; color: #d5eaf7; }
+
+#indicator { color: #d8f1ff; }

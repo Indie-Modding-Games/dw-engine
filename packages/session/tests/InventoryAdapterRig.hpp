@@ -11,6 +11,7 @@
 #include <cstdint>
 #include <memory>
 #include <utility>
+#include <vector>
 
 #include "AdapterRig.hpp"
 #include "adapter_fixture.hpp"
@@ -26,16 +27,22 @@ struct Adapters {
   InventoryAdapter* inventory = nullptr;
 };
 
+// The evolution and inventory adapters on the made-up tables, as session systems.
+inline std::vector<std::unique_ptr<SessionSystem>> adapterSystems(const TestPacks& packs,
+                                                                  Adapters& adapters) {
+  const game::evolution::testing::TableFixture forms;
+  auto evolution = evolutionAdapter(packs, forms);
+  auto inventory = fixtureInventory(packs, evolution.get());
+  adapters = {.evolution = evolution.get(), .inventory = inventory.get()};
+  return systemsOf(std::move(evolution), std::move(inventory));
+}
+
 // A session with the evolution and inventory adapters on the made-up tables, its partner
 // disciplined enough to take every item the rules let it.
 inline std::unique_ptr<GameSession>
 sessionWithItems(const TestPacks& packs, Adapters& adapters,
                  game::save::MemorySaveStorage* storage = nullptr) {
-  const game::evolution::testing::TableFixture forms;
-  auto evolution = evolutionAdapter(packs, forms);
-  auto inventory = fixtureInventory(packs, evolution.get());
-  adapters = {.evolution = evolution.get(), .inventory = inventory.get()};
-  auto session = newGameWith(packs, systemsOf(std::move(evolution), std::move(inventory)), storage);
+  auto session = newGameWith(packs, adapterSystems(packs, adapters), storage);
   game::partner::PartnerState state = session->partner().state();
   state.mood.discipline = FullDiscipline;
   REQUIRE(session->partner().lineage().restore(state).has_value());

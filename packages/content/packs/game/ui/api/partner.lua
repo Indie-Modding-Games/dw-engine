@@ -81,6 +81,40 @@ function partner.needs()
   return list
 end
 
+-- The care alerts (care_bubbles, an improvement) in order, each {id, label_key, active, icon,
+-- icon_rect}: low HP and low MP (below 30%) carry the icon of an item that heals it.
+local alerts = { "low_hp", "low_mp", "scold" }
+
+function partner.alerts()
+  local list = {}
+  for index, id in ipairs(alerts) do
+    local base = "hud.alert." .. (index - 1) .. "."
+    list[index] = {
+      id = id,
+      label_key = key(base .. "label"),
+      active = ui.setting(base .. "active") == true,
+      icon = key(base .. "icon"),
+      icon_rect = key(base .. "icon_rect"),
+    }
+  end
+  return list
+end
+
+-- The care menu's rows (care_menu, an improvement), the most urgent first: {rows = {need, filter,
+-- urgent}, urgent}; filter is the kind of item that answers the need, empty when none does.
+function partner.care()
+  local care = { rows = {}, urgent = ui.setting("hud.care.urgent") == true }
+  for index = 1, whole("hud.care.count") do
+    local base = "hud.care." .. (index - 1) .. "."
+    care.rows[index] = {
+      need = key(base .. "need"),
+      filter = key(base .. "filter"),
+      urgent = ui.setting(base .. "urgent") == true,
+    }
+  end
+  return care
+end
+
 -- The need meters (need_meters, an improvement): hunger, the toilet and tiredness as they build up,
 -- each {id, label_key, value, max, fill, active}: value from 0 (the need just met) to max (it is
 -- due), fill the bar's whole percent the game works out, active whether the partner has the need
@@ -169,4 +203,7 @@ event_source("hud.need.5.label", "partner.changed")
 event_source("hud.gauge.0.label", "partner.changed")
 event_source("hud.gauge.1.label", "partner.changed")
 event_source("hud.gauge.2.label", "partner.changed")
+event_source("hud.alert.0.label", "partner.changed")
+event_source("hud.alert.1.label", "partner.changed")
+event_source("hud.alert.2.label", "partner.changed")
 event_source("hud.partner.revision", "partner.bubble_moved")

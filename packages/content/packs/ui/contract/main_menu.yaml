@@ -15,6 +15,10 @@ entries:
     value: None
     summary: "Loads the last save."
   - kind: Command
+    name: "new_game_plus"
+    value: None
+    summary: "Starts a New Game+ keeping the newest cleared save's record: the slots come next."
+  - kind: Command
     name: "erase"
     value: None
     summary: "Opens the save slots to erase one."

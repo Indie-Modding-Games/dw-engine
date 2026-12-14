@@ -65,6 +65,45 @@ def russia_flag(x, y):
     return stripes([(255, 255, 255), (0, 57, 166), (213, 43, 30)])(x, y)
 
 
+def italy_flag(x, y):
+    """Italy's flag: green, white and red, upright."""
+    return stripes([(0, 140, 69), (244, 245, 240), (205, 33, 42)], vertical=True)(x, y)
+
+
+def catalonia_flag(x, y):
+    """Catalonia's flag: nine stripes, yellow and red, yellow at the top and the bottom."""
+    yellow, red = (252, 221, 9), (218, 18, 26)
+    return stripes([yellow, red] * 4 + [yellow])(x, y)
+
+
+def indonesia_flag(x, y):
+    """Indonesia's flag: red over white."""
+    return stripes([(206, 17, 38), (255, 255, 255)])(x, y)
+
+
+def seal_badge(ink, x, y):
+    """A language read in many countries: no country's flag but a seal, a square of ink with rounded corners and a
+    frame inside it, on paper white."""
+    paper = (246, 241, 230)
+    dx, dy = abs(x - 1.5), abs(y - 1.0)
+    side, corner = 0.62, 0.12
+    qx, qy = max(dx - (side - corner), 0.0), max(dy - (side - corner), 0.0)
+    if math.hypot(qx, qy) >= corner:
+        return paper
+    frame = max(dx, dy)
+    return paper if 0.42 < frame < 0.5 else ink
+
+
+def traditional_chinese_badge(x, y):
+    """Traditional Chinese, read in several places: a red seal."""
+    return seal_badge((178, 34, 34), x, y)
+
+
+def arabic_badge(x, y):
+    """Arabic, read in many countries: a green seal."""
+    return seal_badge((0, 98, 65), x, y)
+
+
 def japan_flag(x, y):
     """Japan's flag: a red disc three fifths of the height across, in the middle of white."""
     return (188, 0, 45) if math.hypot(x - 1.5, y - 1.0) < 0.6 else (255, 255, 255)
@@ -86,6 +125,22 @@ def in_star(x, y, cx, cy, radius, angle):
     return inside
 
 
+def in_polystar(x, y, cx, cy, outer, inner, points, angle):
+    """Whether (x, y) is inside a star of `points` points between radii `inner` and `outer`, one point towards
+    `angle`."""
+    corners = []
+    for i in range(2 * points):
+        r = outer if i % 2 == 0 else inner
+        a = angle + i * math.pi / points
+        corners.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    inside = False
+    for i, (x1, y1) in enumerate(corners):
+        x2, y2 = corners[i - 1]
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+            inside = not inside
+    return inside
+
+
 def china_flag(x, y):
     """China's flag: red with a large yellow star and four small ones turned towards it, on the
     flag's 30 x 20 grid."""
@@ -100,6 +155,145 @@ def china_flag(x, y):
         if in_star(x, y, cx, cy, unit, towards):
             return yellow
     return red
+
+
+def ukraine_flag(x, y):
+    """Ukraine's flag: blue over yellow."""
+    return stripes([(0, 87, 183), (255, 215, 0)])(x, y)
+
+
+def vietnam_flag(x, y):
+    """Vietnam's flag: red with a yellow five-pointed star in the middle, its points on a circle three fifths of the
+    height across."""
+    if in_star(x, y, 1.5, 1.0, 0.6, -math.pi / 2):
+        return (255, 255, 0)
+    return (218, 37, 29)
+
+
+def poland_flag(x, y):
+    """Poland's flag: white over red."""
+    return stripes([(255, 255, 255), (220, 20, 60)])(x, y)
+
+
+def netherlands_flag(x, y):
+    """The Netherlands' flag: red, white and blue."""
+    return stripes([(174, 28, 40), (255, 255, 255), (33, 70, 139)])(x, y)
+
+
+def turkey_flag(x, y):
+    """Turkey's flag on its official construction (G = height = 2 units): the white crescent between a circle of
+    diameter G/2 centred G/2 from the hoist and one of diameter 0.4 G set 1/16 G further out, and the star of
+    diameter G/4 centred a third of G beyond the inner circle's centre, one point towards the hoist."""
+    red, white = (227, 10, 23), (255, 255, 255)
+    g = 2.0
+    if math.hypot(x - 0.5 * g, y - 1.0) < 0.25 * g and math.hypot(x - 0.5625 * g, y - 1.0) >= 0.2 * g:
+        return white
+    if in_star(x, y, 0.5625 * g + g / 3, 1.0, 0.125 * g, math.pi):
+        return white
+    return red
+
+
+def malaysia_flag(x, y):
+    """Malaysia's flag, simplified: fourteen red and white stripes and the blue canton over the top eight with the
+    yellow crescent and fourteen-pointed star."""
+    red, white, blue, yellow = (204, 0, 1), (255, 255, 255), (1, 0, 102), (255, 204, 0)
+    stripe_height = 2.0 / 14
+    if x < 1.5 and y < 8 * stripe_height:
+        cy = 4 * stripe_height
+        if math.hypot(x - 0.56, y - cy) < 0.42 and math.hypot(x - 0.66, y - cy) >= 0.36:
+            return yellow
+        if in_polystar(x, y, 1.12, cy, 0.3, 0.13, 14, -math.pi / 2):
+            return yellow
+        return blue
+    return red if int(y / stripe_height) % 2 == 0 else white
+
+
+def philippines_flag(x, y):
+    """The Philippines' flag: blue over red, the white triangle at the hoist with the yellow eight-rayed sun and the
+    three stars at its corners."""
+    blue, red, white, yellow = (0, 56, 168), (206, 17, 38), (255, 255, 255), (252, 209, 22)
+    tip = math.sqrt(3)
+    if x < tip * (1 - abs(y - 1.0)):
+        cx, cy = tip / 3, 1.0
+        r = math.hypot(x - cx, y - cy)
+        ray = (math.atan2(y - cy, x - cx) % (math.pi / 4)) - math.pi / 8
+        if r < 0.2 or (r < 0.42 and abs(ray) < 0.17 * (1 - r / 0.42) + 0.03):
+            return yellow
+        for sx, sy in ((0.17, 0.24), (0.17, 1.76), (1.42, 1.0)):
+            if in_star(x, y, sx, sy, 0.11, -math.pi / 2):
+                return yellow
+        return white
+    return blue if y < 1.0 else red
+
+
+def portugal_flag(x, y):
+    """Portugal's flag, simplified: green at the hoist and red, two fifths to three, the yellow sphere's ring on the
+    line between them round the red shield with its white middle."""
+    green, red, yellow, white = (4, 106, 56), (218, 41, 28), (255, 227, 0), (255, 255, 255)
+    cx, cy = 1.2, 1.0
+    if abs(x - cx) < 0.22 and -0.26 < y - cy < 0.2 or math.hypot(x - cx, y - cy - 0.2) < 0.22 and y > cy + 0.2:
+        inner = abs(x - cx) < 0.12 and -0.16 < y - cy < 0.2 or math.hypot(x - cx, y - cy - 0.2) < 0.12 and y > cy + 0.2
+        return white if inner else red
+    if 0.4 < math.hypot(x - cx, y - cy) < 0.5:
+        return yellow
+    return green if x < cx else red
+
+
+def nordic_cross(field, centre_u, layers):
+    """A Nordic cross flag: the field, then each cross over the last (color, half width across, half height up),
+    centred centre_u of the width from the hoist and in the middle of the height."""
+
+    def flag(x, y):
+        color = field
+        for cross, half_u, half_v in layers:
+            if abs(x / 3.0 - centre_u) <= half_u or abs(y / 2.0 - 0.5) <= half_v:
+                color = cross
+        return color
+
+    return flag
+
+
+def sweden_flag(x, y):
+    """Sweden's flag: a yellow cross on blue, 5-2-9 by 4-2-4."""
+    return nordic_cross((0, 106, 167), 6 / 16, [((254, 204, 0), 1 / 16, 1 / 10)])(x, y)
+
+
+def denmark_flag(x, y):
+    """Denmark's flag: a white cross on red, 12-4-21 by 12-4-12."""
+    return nordic_cross((200, 16, 46), 14 / 37, [((255, 255, 255), 2 / 37, 2 / 28)])(x, y)
+
+
+def norway_flag(x, y):
+    """Norway's flag: a blue cross bordered white on red, 6-1-2-1-12 by 6-1-2-1-6."""
+    layers = [((255, 255, 255), 2 / 22, 2 / 16), ((0, 32, 91), 1 / 22, 1 / 16)]
+    return nordic_cross((186, 12, 47), 8 / 22, layers)(x, y)
+
+
+def finland_flag(x, y):
+    """Finland's flag: a blue cross on white, 5-3-10 by 4-3-4."""
+    return nordic_cross((255, 255, 255), 6.5 / 18, [((0, 47, 108), 1.5 / 18, 1.5 / 11)])(x, y)
+
+
+def greece_flag(x, y):
+    """Greece's flag: nine blue and white stripes, and a white cross on blue in the canton five stripes tall."""
+    blue, white = (13, 94, 175), (255, 255, 255)
+    stripe = 2.0 / 9
+    if x < 5 * stripe and y < 5 * stripe:
+        cross = abs(x - 2.5 * stripe) < stripe / 2 or abs(y - 2.5 * stripe) < stripe / 2
+        return white if cross else blue
+    return blue if int(y / stripe) % 2 == 0 else white
+
+
+def serbia_flag(x, y):
+    """Serbia's civil flag: red, blue and white."""
+    return stripes([(198, 54, 60), (12, 64, 118), (255, 255, 255)])(x, y)
+
+
+def thailand_flag(x, y):
+    """Thailand's flag: red, white, a blue stripe twice as tall, white and red."""
+    red, white, blue = (165, 25, 49), (255, 255, 255), (45, 42, 74)
+    band = y / 2.0 * 6
+    return red if band < 1 or band >= 5 else (white if band < 2 or band >= 4 else blue)
 
 
 def brazil_flag(x, y):
@@ -164,6 +358,26 @@ FLAGS = {
     "zh": china_flag,
     "ko": korea_flag,
     "ja": japan_flag,
+    "it": italy_flag,
+    "ca": catalonia_flag,
+    "id": indonesia_flag,
+    "zh_hant": traditional_chinese_badge,
+    "pl": poland_flag,
+    "nl": netherlands_flag,
+    "tr": turkey_flag,
+    "uk": ukraine_flag,
+    "vi": vietnam_flag,
+    "ms": malaysia_flag,
+    "fil": philippines_flag,
+    "pt_pt": portugal_flag,
+    "sv": sweden_flag,
+    "da": denmark_flag,
+    "nb": norway_flag,
+    "fi": finland_flag,
+    "el": greece_flag,
+    "sr": serbia_flag,
+    "th": thailand_flag,
+    "ar": arabic_badge,
 }
 
 

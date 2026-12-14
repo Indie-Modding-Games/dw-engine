@@ -109,6 +109,14 @@ the 9 languages (`poop_care.praise.<level>.<n>`, with the resident's species as 
 The partner's achievements belong to its life: on rebirth they go to the legacy list with the species. A toast shows
 each unlock; the list screen opens from the partner page's status with the next-tab key.
 
+The list screen follows the collections screen: the level, its score and bar and the score of the next level in a
+strip at the top, with how many achievements are earned beside the heading; the player's, the partner's and the
+legacy achievements as three tabs (Q / E switch them); the section's rows on the left, a held one with the medal
+ribbon and a locked one dimmed under its shadow, and an achievement that counts something (piles, times, days)
+with its count and, while locked, a short bar; on the right, the card of the row under the cursor with a bigger
+ribbon, the description, the count over a full bar and the state, and for a legacy one the species and the life
+that earned it. The arrows move, Esc closes it.
+
 ## Save and co-op
 
 - The save keeps a `poop_care` section (score, bag, piles scooped, the kit, the last level claimed, the streak, the

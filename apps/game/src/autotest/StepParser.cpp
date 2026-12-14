@@ -44,9 +44,11 @@ AutotestStep readStep(YamlReader& reader, const YamlNode& node) {
 void readWhen(YamlReader& reader, const YamlNode& when, std::vector<AutotestStep>& steps) {
   AutotestStep guard;
   guard.kind = Kind::When;
-  reader.expectKeys(when, WhenKey, {"steps"},
-                    {"map", "partner_within", "player_near", "radius", "menu_open", "shown",
-                     "hidden", "partner_has", "setting"});
+  if (!reader.expectKeys(when, WhenKey, {"steps"},
+                         {"map", "partner_within", "player_near", "radius", "menu_open", "shown",
+                          "hidden", "partner_has", "setting"})) {
+    return;
+  }
   readStepCondition(reader, when, guard);
   std::vector<AutotestStep> block;
   readAutotestSteps(reader, reader.field(when, "steps"), block);
@@ -56,7 +58,9 @@ void readWhen(YamlReader& reader, const YamlNode& when, std::vector<AutotestStep
 }
 
 void readRepeat(YamlReader& reader, const YamlNode& repeat, std::vector<AutotestStep>& steps) {
-  reader.expectKeys(repeat, RepeatKey, {"times", "steps"}, {});
+  if (!reader.expectKeys(repeat, RepeatKey, {"times", "steps"}, {})) {
+    return;
+  }
   const auto times = reader.integer<std::int32_t>(reader.field(repeat, "times"));
   if (times <= 0) {
     reader.fail(repeat, "repeat takes a positive times");

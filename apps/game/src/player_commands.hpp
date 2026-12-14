@@ -6,12 +6,17 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <string_view>
 #include <utility>
 #include <vector>
 
 #include "walk_control.hpp"
 
 namespace dwe::app {
+
+// The sprint option (sprint: true, false; on when not chosen yet): holding `sprint` while running
+// moves the player SprintSpeedFactor times faster.
+inline constexpr std::string_view SprintSetting = "sprint";
 
 // The buttons the fishing reads on a logic tick, besides what the field reads.
 struct FishingButtons {
@@ -60,7 +65,7 @@ public:
 class LocalController final : public PlayerController {
 public:
   void sample(const input::InputState& input, const WalkOrder& walk,
-              input::Vector2 directionalInput, bool clickWalksAway);
+              input::Vector2 directionalInput, bool clickWalksAway, bool sprintAllowed = true);
   void neutral();
   [[nodiscard]] PlayerCommands next(std::uint64_t tick) override;
   void reset() {

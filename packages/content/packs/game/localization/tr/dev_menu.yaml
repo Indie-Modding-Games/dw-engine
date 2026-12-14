@@ -1,0 +1,44 @@
+# The developer menu (hidden, Ctrl+Shift+F9; apps/game/src/dev_menu_screen.hpp): runs console commands to
+# test the game.
+title: "Geliştirici menüsü"
+items: "Eşyalar"
+money: "Para"
+clock: "Saat hızı"
+stats: "Değerler"
+care: "Bakım"
+evolve: "Evrimleştir"
+# The partner learns every technique its species can learn (no finisher).
+techniques: "Teknikler"
+techniques_done: "Öğrenebildiği her tekniği öğrendi"
+warp: "Haritaya ışınlan"
+save: "Şimdi kaydet"
+close: "Kapat"
+# How many of an item each entry of the list gives, {amount}.
+amount: "Miktar: {amount}"
+# Sets the money to {bits}.
+money_set: "Para: {bits}"
+# The game clock at {speed} times its speed.
+clock_speed: "Saat x{speed}"
+# Offense, defense, speed and brains to {value}; HP and MP to {life}.
+stats_set: "Değerler: {value} (HP ve MP {life})"
+happiness_full: "Tam mutluluk"
+discipline_full: "Tam disiplin"
+rested: "Yorgunluk yok"
+no_mistakes: "Bakım hatası yok"
+sleep: "Uyu"
+toilet: "Tuvalete git"
+# What the menu did last, {what}.
+done: "Yapıldı: {what}"
+# The developer switches, the first entry: each line names one and says {value}, on or off.
+settings: "Geliştirici ayarları"
+dev_tools: "Geliştirici araçları: {value}"
+# Free exploration, a developer switch (apps/docs/architecture/script-warps.md).
+exploration: "Keşif kısayolları (dev): {value}"
+on: "Açık"
+off: "Kapalı"
+# An evolve entry that shares its {name} with the partner form: a map character's copy and a story
+# scene's copy of the species, and the {number} of each when several copies are of one kind.
+map_copy: "{name} (NPC)"
+scene_copy: "{name} (sahne)"
+map_copy_number: "{name} (NPC {number})"
+scene_copy_number: "{name} (sahne {number})"

@@ -94,6 +94,10 @@ inline bool evaluate(const dwe::formats::script::Condition& condition, const Wor
   case ConditionTest::Condition:
     return ((world.condition & static_cast<std::uint32_t>(operand(condition, "mask"))) != 0) !=
            (operand(condition, "negate") != 0);
+  case ConditionTest::WideRegister:
+  case ConditionTest::WideItemCount:
+  case ConditionTest::Recruited:
+  case ConditionTest::PartnerSpecies:
   case ConditionTest::GotoIfTrue:
   case ConditionTest::GotoIfFalse:
     break;

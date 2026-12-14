@@ -1,0 +1,9 @@
+# Texts of the development views.
+test_map: "測試地圖"
+# The banner shown while --dev-assets is on.
+assets_active: "正在使用開發用資源 (--dev-assets)"
+# The notice that a bug report was saved (F12).
+report_saved: "錯誤回報已儲存"
+
+technique: "示範招式"
+finisher: "示範必殺技"

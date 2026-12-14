@@ -26,6 +26,12 @@ constexpr std::array FunctionRenames{
     StoryRename{.listing = "set_digimon", .story = "spawn_npc"},
     StoryRename{.listing = "call_digimon_routine", .story = "call_partner_routine"},
     StoryRename{.listing = "unload_digimon", .story = "unload_species_model"},
+    // ScriptDialect::Extended.
+    StoryRename{.listing = "load_digimon_wide", .story = "load_species_model_wide"},
+    StoryRename{.listing = "set_digimon_wide", .story = "spawn_npc_wide"},
+    StoryRename{.listing = "unload_digimon_wide", .story = "unload_species_model_wide"},
+    StoryRename{.listing = "store_digimon_type_wide", .story = "store_partner_species_wide"},
+    StoryRename{.listing = "spawn_item_daily", .story = "spawn_daily_item"},
 };
 
 constexpr std::array OperandRenames{

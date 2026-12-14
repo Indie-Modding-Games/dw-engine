@@ -19,6 +19,10 @@ entries:
     value: Boolean
     summary: "Whether the partner can go to sleep now."
   - kind: Setting
+    name: "pause_menu.praise_enabled"
+    value: Boolean
+    summary: "False while the partner takes no praise or scold (a care-free species); unset means true."
+  - kind: Setting
     name: "pause_menu.fishing"
     value: Number
     summary: "0 without a rod, 1 with a rod but no water, 2 the player can fish."
@@ -38,6 +42,10 @@ entries:
     name: "field.player_y"
     value: Number
     summary: "The player's position in the window as a percentage, from where the menu's box grows."
+  - kind: Setting
+    name: "tamer_look.offered"
+    value: Boolean
+    summary: "Whether the packs have parts to wear (data/tamer_looks), so the player page offers the look page."
   - kind: Setting
     name: "season"
     value: Text
@@ -171,6 +179,10 @@ entries:
     value: Text
     summary: "Which residents have been recruited, as a list."
   - kind: Setting
+    name: "player.city.ids"
+    value: Text
+    summary: "The residents' species ids, as a list; empty where the rules give a number."
+  - kind: Setting
     name: "player.city.residents"
     value: Number
     summary: "The residents recruited."
@@ -182,6 +194,14 @@ entries:
     name: "player.city.prosperity"
     value: Number
     summary: "The city's prosperity."
+  - kind: Setting
+    name: "player.perks.on"
+    value: Boolean
+    summary: "Whether the ruleset has player level perks (the Perks tab shows)."
+  - kind: Setting
+    name: "player.perks.level.<n>"
+    value: Text
+    summary: "The perks player level n (1 to 10) gives, as key=value pairs; empty for none."
   - kind: Setting
     name: "evoreq.version"
     value: Number
@@ -306,7 +326,7 @@ entries:
   - kind: Option
     name: "text_font"
     value: Text
-    summary: "The font of the text with the original look: modern or original."
+    summary: "The font of the text with the original look: modern, original (the proportional one) or classic (the original game's)."
   - kind: Option
     name: "walk_control"
     value: Text
@@ -344,6 +364,10 @@ entries:
     value: Boolean
     summary: "Long names."
   - kind: Option
+    name: "optional_partner_name"
+    value: Boolean
+    summary: "The partner may keep its species name."
+  - kind: Option
     name: "evolution_requirements"
     value: Boolean
     summary: "The evolution requirements on the chart."
@@ -363,6 +387,18 @@ entries:
     name: "battle_speed"
     value: Text
     summary: "Battle speed: normal, key or fast."
+  - kind: Option
+    name: "game_speed"
+    value: Text
+    summary: "The whole game's speed: x1, x2 or x4."
+  - kind: Option
+    name: "battle_bits"
+    value: Text
+    summary: "A won battle's bits multiplier: x1, x2, x3 or x5."
+  - kind: Option
+    name: "auto_pause"
+    value: Boolean
+    summary: "Start's pause opens when the window loses its focus."
   - kind: Option
     name: "enemy_hp_bars"
     value: Boolean
@@ -412,6 +448,22 @@ entries:
     value: Boolean
     summary: "Skip the evolution scene."
   - kind: Option
+    name: "fast_tallies"
+    value: Boolean
+    summary: "The training and battle result counts go faster."
+  - kind: Option
+    name: "frame_tall_partner"
+    value: Boolean
+    summary: "The field's camera frames a big partner."
+  - kind: Option
+    name: "walk_as_rookie"
+    value: Boolean
+    summary: "A partner past Rookie walks the field as the Rookie it was."
+  - kind: Option
+    name: "stream_effects"
+    value: Boolean
+    summary: "A stream's viewers vote on or pay for small effects through the streamer's own bot."
+  - kind: Option
     name: "hold_to_cancel_evolution"
     value: Boolean
     summary: "Holding cancel stops an evolution the hours chose."
@@ -451,6 +503,14 @@ entries:
     name: "boosted_techniques"
     value: Boolean
     summary: "Boosted techniques."
+  - kind: Option
+    name: "weather_effects"
+    value: Boolean
+    summary: "Weather effects: the field's weather changes battles, care, fishing, crops and spawns."
+  - kind: Option
+    name: "wild_evolution"
+    value: Boolean
+    summary: "Wild evolution: with a pack that allows it, a weaker wild enemy may evolve mid-fight."
   - kind: Option
     name: "auto_quality"
     value: Boolean
@@ -568,9 +628,37 @@ entries:
     value: Boolean
     summary: "The need meters."
   - kind: Option
+    name: "care_menu"
+    value: Boolean
+    summary: "The care menu."
+  - kind: Option
+    name: "care_bubbles"
+    value: Boolean
+    summary: "The care bubbles."
+  - kind: Option
+    name: "sprint"
+    value: Boolean
+    summary: "Sprint."
+  - kind: Option
+    name: "battle_bag_filter"
+    value: Boolean
+    summary: "The battle bag's filter."
+  - kind: Option
+    name: "menu_vitals"
+    value: Boolean
+    summary: "The partner's HP and MP under the field menu."
+  - kind: Option
+    name: "farm_bubble"
+    value: Boolean
+    summary: "The Meat bubble over the meat farmer."
+  - kind: Option
     name: "danger_alert"
     value: Boolean
     summary: "The danger alert."
+  - kind: Option
+    name: "damage_arrows"
+    value: Boolean
+    summary: "Damage arrows: up or down beside a hit's number by how its specialty fares."
   - kind: Option
     name: "shop_job_bar"
     value: Boolean
@@ -584,9 +672,21 @@ entries:
     value: Boolean
     summary: "Shop extras."
   - kind: Option
+    name: "remember_chart_place"
+    value: Boolean
+    summary: "The chart opens where it was left."
+  - kind: Option
+    name: "animated_icons"
+    value: Boolean
+    summary: "The chart's and the City's icons move."
+  - kind: Option
     name: "favorite_food"
     value: Boolean
     summary: "The partner's favorite food."
+  - kind: Option
+    name: "reduce_flashes"
+    value: Boolean
+    summary: "Soft, dim lightning and whole-screen technique flashes."
   # What the menu is shown with (ui.show from another menu).
   - kind: Argument
     name: "entry"

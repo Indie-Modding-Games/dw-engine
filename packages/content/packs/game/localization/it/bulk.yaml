@@ -1,0 +1,16 @@
+# The bulk trades (an engine improvement, the bulk_trades option): the item trader and the card
+# shop's packs ask how many at once.
+how_many: "Quanti?"
+# The item trader's box: {count} of the {item} the player gives and gets.
+give: "Dai {count} x {item}"
+get: "Ricevi {count} x {item}"
+# The most the bag allows, {most}.
+most: "Fino a {most}"
+# The card shop's packs: the amount box's name, the keeper's question with the most packs the
+# money covers ({most}), and what they gave: {packs} packs, {cards} cards, {new} new ones.
+packs: "Bustine"
+packs_ask: "Quante bustine?\nPuoi aprirne fino a {most}."
+packs_got: "{packs} {packs:bustina|bustine}: {cards} {cards:carta|carte}.\nIn giallo le nuove: {new}."
+# The column titles of the packs' summary.
+card: "Carta"
+copies: "Copie"

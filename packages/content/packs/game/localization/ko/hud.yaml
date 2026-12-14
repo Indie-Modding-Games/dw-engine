@@ -28,3 +28,7 @@ minimap.north: "북"
 minimap.day: "{day}일"
 # The lives box's word (on losing one), for skins that write it instead of the original's picture.
 lives_box.label: "목숨"
+alert.low_hp: "HP 부족"
+alert.low_mp: "MP 부족"
+alert.scold: "지금 꾸짖기"
+care.badge: "돌봄 필요"

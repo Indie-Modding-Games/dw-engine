@@ -1,0 +1,36 @@
+# The menu shown when the game starts.
+title: "Menú principal"
+new_game: "Partida nova"
+continue: "Continuar"
+new_game_plus: "Nova partida+"
+language: "Idioma"
+# The font of the text that looks like the original's (the map name): the original's bitmap font or a modern one.
+text_font: "Text d'aspecte original"
+text_font.modern: "No"
+text_font.original: "Sí"
+original_font: "Lletra"
+original_font.new: "Nova"
+original_font.classic: "Clàssica"
+# Opens the online versus against another player on their own machine.
+versus: "Versus en línia"
+# Opens the multiplayer hub (online versus, co-op rooms, profile) from the title menu.
+coop: "Multijugador"
+# Opens the in-game options page over the title screen.
+options: "Opcions"
+quit: "Sortir del joc"
+# The original look's title screen (ui/main_menu): the line of the screen before the menu, the menu's entries, the
+# battle mode question and the language box, in the original's capitals.
+# The line of the original look's "Press Start" screen: what goes on with the device in use, the key named as the
+# button prompts name it ({key}), or a click with the mouse. In capitals on screen.
+press_key: "Prem {key}"
+press_click: "Fes clic"
+press_touch: "Toca per començar"
+original.new_game: "PARTIDA NOVA"
+original.continue: "CONTINUAR PARTIDA"
+original.erase: "ESBORRAR PARTIDA"
+original.battle_mode: "MODE COMBAT"
+original.options: "OPCIONS"
+original.coop: "MULTIJUGADOR"
+original.battle_mode_message: "Vols jugar un versus en línia amb els companys registrats d'una partida?"
+original.language_heading: "LANGUAGE - IDIOMA"
+original.language_done: "COMENÇAR"

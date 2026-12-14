@@ -2,8 +2,10 @@
 
 #include <CoreLog.hpp>
 #include <GameMode.hpp>
+#include <NewGamePlus.hpp>
 
 #include <algorithm>
+#include <chrono>
 #include <format>
 #include <optional>
 #include <string>
@@ -116,7 +118,29 @@ screens::ScreenSettings SaveFlow::titleSettings() const {
     saved = std::ranges::any_of(
         infos, [](const SlotInfo& info) { return info.state != SlotInfo::State::Empty; });
   }
-  return {{.name = "save.can_continue", .value = saved}};
+  return {{.name = "save.can_continue", .value = saved},
+          {.name = "save.cleared", .value = saved && clearedSave().has_value()}};
+}
+
+std::optional<ClearedSave> SaveFlow::clearedSave() const {
+  if (slots_ == nullptr) {
+    return std::nullopt;
+  }
+  std::optional<ClearedSave> newest;
+  std::chrono::sys_seconds newestTime{};
+  for (const SlotInfo& info : slots_->list()) {
+    if (info.slot.kind != SlotKind::Manual || info.state != SlotInfo::State::Saved ||
+        !info.header || (newest && info.header->updated <= newestTime)) {
+      continue;
+    }
+    if (auto file = slots_->load(info.slot); file && session::savedCleared(*file)) {
+      newest = ClearedSave{.slot = info.slot,
+                           .rulesetId = info.header->rulesetId,
+                           .mode = info.header->summary.mode};
+      newestTime = info.header->updated;
+    }
+  }
+  return newest;
 }
 
 screens::ScreenSettings SaveFlow::open(SlotListMode mode) {

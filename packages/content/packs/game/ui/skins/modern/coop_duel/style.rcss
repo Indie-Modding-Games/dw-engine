@@ -28,3 +28,6 @@ button:focus {
 #banner-text {
 	color: #9fb0c2;
 }
+#ask-seconds {
+	color: #f2a93b;
+}

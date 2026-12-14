@@ -1,0 +1,237 @@
+/* The collections screen as a sheet of the player pages (the Medals Chart page of pause_menu): the box of the player
+   pages with the two pages as its tabs above it, the page's heading over a rule, the grid or the list left of a
+   vertical rule and the medal or the cup under the cursor right of it, the prompts under a rule at the bottom. Only
+   the layout: each skin that uses it (original, pixel, devvago) draws the box, the tabs, the rules and the text. */
+
+body #scrim {
+	display: block;
+	background-color: transparent;
+}
+
+body #scrim #panel {
+	position: absolute;
+	left: 50%;
+	top: 93dp;
+	width: 900dp;
+	height: 570dp;
+	margin-left: -450dp;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+body #scrim #title {
+	position: absolute;
+	left: 12dp;
+	top: -48dp;
+	width: 870dp;
+	height: 48dp;
+	margin: 0;
+	padding: 0;
+	border-width: 0;
+	display: flex;
+	flex-direction: row;
+	align-items: flex-end;
+}
+
+body #scrim #title .collection-tab {
+	position: relative;
+	width: 270dp;
+	height: 45dp;
+	margin: 0 3dp 0 0;
+	padding: 0;
+	border-width: 0;
+	box-sizing: border-box;
+	background-color: transparent;
+	opacity: 1;
+	text-align: center;
+	line-height: 45dp;
+}
+
+body #scrim #title .collection-tab.selected {
+	height: 48dp;
+	line-height: 48dp;
+}
+
+body #scrim #count {
+	position: absolute;
+	right: 18dp;
+	top: 69dp;
+	margin: 0;
+	opacity: 1;
+	white-space: nowrap;
+}
+
+body #scrim #sheet-title {
+	display: block;
+	position: absolute;
+	left: 120dp;
+	top: 21dp;
+	width: 654dp;
+	height: 36dp;
+	line-height: 36dp;
+	text-align: center;
+	white-space: nowrap;
+}
+
+body #scrim .sheet-rule {
+	display: block;
+	position: absolute;
+	left: 6dp;
+	width: 885dp;
+	height: 9dp;
+}
+
+.sheet-rule span {
+	position: absolute;
+	height: 3dp;
+}
+
+.sheet-rule .first { left: 3dp; right: 3dp; top: 0; }
+.sheet-rule .light { left: 0; right: 0; top: 3dp; }
+.sheet-rule .last { left: 3dp; right: 3dp; top: 6dp; }
+body #scrim #rule-header { top: 63dp; }
+body #scrim #rule-footer { top: 501dp; }
+body #scrim #rule-vertical { left: 486dp; top: 72dp; width: 9dp; height: 429dp; }
+#rule-vertical .first { left: 0; right: auto; top: 0; width: 3dp; height: 429dp; }
+#rule-vertical .light { left: 3dp; right: auto; top: -3dp; width: 3dp; height: 435dp; }
+#rule-vertical .last { left: 6dp; right: auto; top: 0; width: 3dp; height: 429dp; }
+
+body #scrim .page {
+	position: absolute;
+	left: 0;
+	top: 72dp;
+	width: 894dp;
+	height: 429dp;
+	display: block;
+}
+
+body #scrim .page.hidden {
+	display: none;
+}
+
+body #scrim #medal-grid {
+	position: absolute;
+	left: 21dp;
+	top: 18dp;
+	width: 444dp;
+	height: 392dp;
+}
+
+body #scrim #medal-grid .medal-cell {
+	width: 72dp;
+	height: 96dp;
+	border-width: 0;
+	border-radius: 0;
+	background-color: transparent;
+}
+
+body #scrim #medal-grid .medal-cell.cursor {
+	border-width: 0;
+	background-color: transparent;
+}
+
+#medal-grid .medal-ribbon,
+#medal-grid .medal-shadow {
+	left: 14dp;
+	top: 12dp;
+}
+
+#medal-grid .medal-picture {
+	left: 6dp;
+	top: 18dp;
+}
+
+body #scrim .detail {
+	position: absolute;
+	left: 504dp;
+	top: 12dp;
+	width: 372dp;
+	height: 405dp;
+	margin: 0;
+	padding: 0;
+	border-radius: 0;
+	background-color: transparent;
+}
+
+body #scrim .detail.hidden {
+	display: none;
+}
+
+body #scrim .detail-art {
+	height: 96dp;
+}
+
+body #scrim #medal-detail-ribbon { left: 163dp; top: 6dp; }
+body #scrim #medal-detail-picture { left: 150dp; top: 6dp; }
+body #scrim .detail.turning .detail-art { height: 132dp; }
+body #scrim #medal-figure { left: -621dp; top: -219dp; }
+
+body #scrim .detail-title {
+	height: 45dp;
+	margin: 0 0 9dp 0;
+	padding: 0 9dp;
+	box-sizing: border-box;
+	line-height: 39dp;
+	white-space: nowrap;
+	font-weight: normal;
+}
+
+body #scrim .detail-tag,
+body #scrim .detail-line,
+body #scrim .cup-notice {
+	margin: 0 0 3dp 0;
+}
+
+body #scrim .detail-origin {
+	margin-top: 9dp;
+	opacity: 1;
+}
+
+body #scrim #cup-list {
+	position: absolute;
+	left: 12dp;
+	top: 9dp;
+	width: 462dp;
+}
+
+body #scrim #cup-filter {
+	height: 45dp;
+	line-height: 45dp;
+	text-align: center;
+}
+
+body #scrim #cup-list .cup-row {
+	height: 45dp;
+	margin: 0;
+	padding: 0 9dp;
+	border-width: 0;
+	border-radius: 0;
+	line-height: 45dp;
+	background-color: transparent;
+}
+
+body #scrim .cup-name {
+	white-space: nowrap;
+	overflow: hidden;
+}
+
+body #scrim #cup-banner {
+	width: 372dp;
+	height: 93dp;
+	margin: 0 0 9dp 0;
+}
+
+body #scrim #prompts {
+	position: absolute;
+	right: 30dp;
+	top: 516dp;
+	height: 42dp;
+	margin: 0;
+	padding: 0;
+	border-width: 0;
+	white-space: nowrap;
+}
+
+body #scrim #prompts .prompt {
+	margin: 0 0 0 36dp;
+}

@@ -3,18 +3,21 @@
 #include <CoreError.hpp>
 #include <EntryClass.hpp>
 #include <Ruleset.hpp>
+#include <Specialties.hpp>
 
 #include <array>
 #include <cstdint>
 #include <functional>
 #include <map>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
 
 #include "BattleAftermathRules.hpp"
+#include "BattleExtraRules.hpp"
 #include "BattleModeRules.hpp"
 
 namespace dwe::game::battle {
@@ -29,7 +32,8 @@ inline constexpr std::string_view SectionName = "battle";
 
 struct BattleStrategyRegistries;
 
-// How many specials (elements) there are, and so the size of the affinity table.
+// How many specials (elements) the battle section's affinity table has: the base game's. A
+// ruleset's `specialties` section adds more after them (applyRulesetAdditions).
 inline constexpr std::size_t SpecialCount = 7;
 
 // The original's oddities, each a flag of `quirks:` (apps/docs/reference/battle.md, "Rarezas").
@@ -64,8 +68,11 @@ struct DamageTickStep {
 using AffinityMap = std::vector<std::pair<std::int32_t, std::int32_t>>;
 
 struct AffinityRules {
-  // factors[move special][defender special], in tenths.
-  std::array<std::array<std::int32_t, SpecialCount>, SpecialCount> factors{};
+  // factors[move special][defender special], in tenths: the section's SpecialCount × SpecialCount,
+  // then the ruleset's added specialties.
+  std::vector<std::vector<std::int32_t>> factors;
+  // The ruleset's added specialties, special SpecialCount onwards: their names, icons and sparks.
+  std::vector<ruleset::AddedSpecialty> added;
   std::int32_t emptySlot = 0;
   AffinityMap moveWeightBonus;
   AffinityMap targetScore;
@@ -372,13 +379,30 @@ struct BattleRules : BattleCoreRules,
   HudRules hud;
   ruleset::Quirks quirks;
   EffectRules effects;
+  BattleExtraRules extras;
 };
 
 // Reads the `battle` section. The errors name the file, line and column.
 core::Result<BattleRules> readBattleRules(const ruleset::Section& section);
 
-// Reads the section of a ruleset by name.
+// Reads the section of a ruleset by name, with applyRulesetAdditions.
 core::Result<BattleRules> readBattleRules(const ruleset::Ruleset& ruleset);
+
+// What a ruleset's optional sections add to its battle section: the specialties after the base
+// game's (`specialties`, their chart rows and columns) and the extras (`battle_extras`).
+core::Result<void> applyRulesetAdditions(BattleRules& rules, const ruleset::Ruleset& ruleset);
+
+// The kind of hit spark a technique of the special shows: its own for a base one, the one an added
+// specialty names, else the special itself (no colour).
+std::int32_t sparkKindOf(const AffinityRules& affinity, std::int32_t special);
+
+// An ordinary technique's power for an offense - defense difference (battle_main.c:
+// BTL_calculateDamage), with the ruleset's stat_scaling past the difference cap.
+[[nodiscard]] std::int64_t ordinaryPower(const BattleRules& rules, std::int32_t power,
+                                         std::int32_t offense, std::int32_t defense);
+// The ruleset's added specialty a special names; none for a base one.
+[[nodiscard]] const ruleset::AddedSpecialty* addedSpecialtyOf(const AffinityRules& affinity,
+                                                              std::int32_t special);
 
 // The check of the section for the RulesetStore: it reads it and checks that every strategy it
 // names exists, among the registries' or the original ones.
@@ -390,6 +414,16 @@ core::Result<void> checkBattleSectionWith(const ruleset::Section& section,
 // defender has none.
 std::int32_t affinityOf(const AffinityRules& affinity, std::int32_t moveSpecial,
                         std::int32_t defenderSpecial);
+
+// A move special's affinities against a defender's specials, summed, an empty slot's for each one
+// it lacks (battle_main.c: BTL_calculateDamage); `divisor` (DamageRules::affinityDivisor) is even.
+std::int32_t affinitySum(const AffinityRules& affinity, std::int32_t moveSpecial,
+                         std::span<const std::optional<std::int32_t>> defenderSpecials);
+
+// How a sum compares with the even one (an engine addition for the damage arrows): 2 a big
+// advantage (at least 5/3 of it), 1 an advantage (4/3), -1 a disadvantage (4/5 or less), -2 a big
+// one (under half), 0 none.
+std::int32_t advantageOf(std::int32_t sum, std::int32_t divisor);
 
 // Looks a value up in an affinity map; 0 when the affinity is not listed.
 std::int32_t mapAffinity(const AffinityMap& map, std::int32_t affinity);

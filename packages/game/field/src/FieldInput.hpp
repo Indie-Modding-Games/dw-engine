@@ -19,6 +19,8 @@ struct FieldInput {
   glm::vec2 stick{};
   // Run instead of walk.
   bool run = false;
+  // Sprint while running: SprintSpeedFactor times the run speed (an engine improvement).
+  bool sprint = false;
   // Click-to-move: a ground point (from picking on the map) to walk to around walls. It replaces
   // the previous one; it stays until reached, until the stick is used or until cancelTarget.
   std::optional<glm::vec3> moveTarget = std::nullopt;

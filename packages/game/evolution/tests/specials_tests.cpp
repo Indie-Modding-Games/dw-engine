@@ -295,6 +295,23 @@ TEST_CASE("a fixed evolution item works at any level and gives no stats") {
         TableFixture::index("mtet"));
 }
 
+TEST_CASE("a ruleset can let an item evolve like any other, with or without the player level") {
+  EvolutionRules rules = testing::originalRules();
+  rules.items.fullEvolution = true;
+  EvolutionInputs inputs = inputsOf("koro", 10);
+  inputs.stats = {.hp = 100, .mp = 100, .offense = 10, .defense = 10, .speed = 10, .brains = 10};
+  inputs.scriptPaused = true;
+  const EvolutionResult full =
+      valueOf(TableFixture{}.makeEvolution(rules).useItem(inputs, {}, "giga_hand"));
+  CHECK(full.reason == EvolutionReason::Item);
+  CHECK(full.statChange != BaseStats{});
+  CHECK(full.lifetimeBonusHours == 96);
+  CHECK(full.tamerLevelChance == 0);
+  rules.items.tamerLevel = true;
+  CHECK(valueOf(TableFixture{}.makeEvolution(rules).useItem(inputs, {}, "giga_hand"))
+            .tamerLevelChance == 100);
+}
+
 TEST_CASE("an item of the item table works only one level below its form") {
   TableFixture fixture;
   fixture.evolution.itemTargets.push_back(

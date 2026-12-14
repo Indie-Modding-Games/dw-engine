@@ -50,3 +50,12 @@ entries:
     name: "field.danger"
     source: "hud.danger.revision"
     summary: "The danger marks changed."
+  - kind: Query
+    name: "field.farm_bubble"
+    value: Table
+    signature: "(): table?"
+    summary: "The Meat bubble over the meat farmer: x and y (percentage), icon and icon_rect; nil while no harvest waits, the farmer is off the window, the field is stopped or the option is off."
+  - kind: Event
+    name: "field.farm"
+    source: "hud.farm.revision"
+    summary: "The farm bubble changed."

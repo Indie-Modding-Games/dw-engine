@@ -1,0 +1,159 @@
+/* The collections screen in the pixel look, over the original's sheet as the player pages (pause_menu/style): the
+   window with the gold brackets, the trapezoid tabs, gold headings and labels in the pixel fonts, the separators in the
+   window's blue, the name in a sunk field (.pin), the gold four corners on the medal under the cursor (theme.rcss), the ▶ and the
+   outline on the cup row, and the prompts as key caps. */
+
+body #scrim #panel {
+	border-width: 0;
+	background-color: #0a1220d0;
+	decorator: image(nb-brk-tl scale-none left top) border-box, image(nb-brk-br scale-none right bottom) border-box,
+		ninepatch(nb-box-outer, nb-box-inner, 1) border-box;
+	font-family: "Pixel Body";
+	color: #f2f0e1;
+}
+
+body #scrim #title .collection-tab {
+	width: 171dp;
+	height: 48dp;
+	line-height: 48dp;
+	font-size: 30dp;
+	color: #6f9cc4;
+	decorator: ninepatch(nb-tab-outer, nb-tab-inner, 1) border-box;
+}
+
+body #scrim #title .collection-tab.selected {
+	color: #efc63c;
+	decorator: ninepatch(nb-tab-on-outer, nb-tab-on-inner, 1) border-box;
+}
+
+body #scrim #count,
+body #scrim .detail-line,
+body #scrim #cup-list .cup-row,
+body #scrim #cup-filter {
+	font-size: 26dp;
+	color: #f2f0e1;
+}
+
+body #scrim #sheet-title,
+body #scrim #filter-name,
+body #scrim .detail-tag,
+body #scrim #cup-list .cup-row.added .cup-name,
+.won-star {
+	font-size: 30dp;
+	color: #efc63c;
+}
+
+body #scrim .detail-tag.locked {
+	color: #5f6f82;
+}
+
+.sheet-rule span { background-color: #050c1a; }
+.sheet-rule .light { background-color: #7cb6e2; }
+
+.added-mark {
+	background-color: #efc63c;
+}
+
+body #scrim .detail-title {
+	border: 3dp #050a14;
+	border-right-color: #4c6a8c;
+	border-bottom-color: #4c6a8c;
+	background-color: #0b1322;
+	font-size: 30dp;
+	color: #f2f0e1;
+}
+
+body #scrim .detail-origin,
+.cup-day {
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	color: #7cb6e2;
+}
+
+.cup-grade {
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	color: #93a6bc;
+}
+
+body #scrim #cup-list .cup-row {
+	padding-left: 30dp;
+}
+
+body #scrim #cup-list .cup-row.cursor {
+	border-top-width: 0;
+	background-color: transparent;
+	decorator: image(nb-cursor scale-none left center) border-box, ninepatch(nb-row-outer, nb-row-inner, 1) padding-box;
+}
+
+body #scrim .cup-notice {
+	font-size: 26dp;
+	color: #ff7a6a;
+}
+
+body #scrim #cup-empty {
+	font-size: 26dp;
+	color: #5f6f82;
+}
+
+body #scrim #prompts {
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	color: #f2f0e1;
+}
+
+body #scrim #prompts .key,
+body #scrim #cup-filter .key,
+body #scrim #prompt-cancel {
+	display: inline-block;
+	min-width: 18dp;
+	font-size: 26dp;
+	height: 30dp;
+	padding: 0 6dp 4dp 6dp;
+	margin-right: 10dp;
+	line-height: 30dp;
+	color: #f2f0e1;
+	decorator: ninepatch(nb-key-outer, nb-key-inner, 1) border-box;
+}
+
+/* The requirement lines in Pixel Small, so "VER 1 2 3 4 0" keeps to one line (P-207). */
+body #scrim .detail-line { font-family: "Pixel Small"; }
+/* A new medal's mark: a small gold diamond in its cell's corner (P-208). */
+#medal-grid .added-mark { width: 9dp; height: 9dp; transform: rotate(45deg); }
+
+/* The medal card's award conditions (collections/medals.lua): a row each, a bar or a checklist mark. */
+body #scrim .medal-goal {
+	height: 36dp;
+	font-size: 26dp;
+	line-height: 26dp;
+	color: #f2f0e1;
+	font-family: "Pixel Small";
+}
+
+body #scrim .goal-mark {
+	width: 12dp;
+	height: 12dp;
+	border: 2dp #93a6bc;
+	border-radius: 0dp;
+}
+
+body #scrim .medal-goal.done .goal-mark {
+	border-color: #efc63c;
+	background-color: #efc63c;
+}
+
+body #scrim .goal-count { color: #93a6bc; }
+body #scrim .medal-goal.done .goal-count { color: #efc63c; }
+
+body #scrim .goal-bar {
+	top: 28dp;
+	height: 6dp;
+	border-radius: 0dp;
+	background-color: #181f2c;
+}
+
+body #scrim .goal-fill {
+	height: 6dp;
+	border-radius: 0dp;
+	background-color: #efc63c;
+}

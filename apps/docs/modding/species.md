@@ -35,8 +35,10 @@ partner.
 - **`species.yaml`.** `format: 1`, `id`, `level` (0 to 6: 0 is an egg, 1 a baby, 3 a rookie, 6 a mega; see
   [levels](#levels)) and optionally `type`, `size`, `stats`, `care`, `moves` (at most 16), `requires` (other species it
   needs), `chibi: false` (keeps its model out of the chibi style, see
-  [the guide](new-species.md#2-the-data-speciesyaml)), `sounds` (see [sounds](#sounds)) and, in an egg, `shell`.
-- **`text/<lang>.yaml`.** `name` and `description`. A language without a file shows the English text.
+  [the guide](new-species.md#2-the-data-speciesyaml)), `sounds` (see [sounds](#sounds)), `specialties` and
+  `finisher` (see [specialties and finisher](#specialties-and-finisher)) and, in an egg, `shell`.
+- **`text/<lang>.yaml`.** `name`, `description` and `finisher` (its finisher's name). A language without a file shows
+  the English text.
 - **`evolution.yaml`.** `from:` and `to:` lists of `{species, requires, priority}`. `requires` takes `stats`,
   `care_mistakes: {max}`, `weight`, `discipline`, `happiness`, `battles: {min | max}` and `techniques`. When two
   species declare the same edge differently, the one that loads later wins and the load report says so.
@@ -209,11 +211,37 @@ bad sound out, plays the next one in the list and notes it in the load report (`
 The engine turns the files into a sound bank, `digimon/<author>/<name>/bank_meta`, played through the same slots as the
 original's banks ([audio](../architecture/audio.md#64-effects-in-detail)).
 
+## Specialties and finisher
+
+`specialties:` lists one to three specialties (0 fire, 1 battle, 2 air, 3 earth, 4 ice, 5 mech, 6 filth, or one a
+ruleset adds from 7 on); the first is the one it learns techniques from on evolving. Without it the species has fire
+(0), as before.
+
+`finisher:` gives the species its own finisher. Its pack adds the move `<author>:<name>_finisher` after the species'
+`moves` (they count toward the 16) and names it with `finisher:` in `text/<lang>.yaml` (English's, else the species'
+name, in a language that leaves it out):
+
+```yaml
+finisher:
+  power: 240               # or one per level, { 4: 240, 5: 360 }, so a line can share the block
+  effect: blaze_blast      # the move whose effect it plays; its own effect/<id>/ when left out
+  special: 3               # its specialty; the species' first when left out
+  area: false              # true hits every enemy in range
+  dodgeable: false         # true rolls its hit like a technique's; a finisher always hits otherwise
+```
+
+`accuracy`, `status`, `status_chance`, `distance`, `iframes` and `mp_cost` are optional too and default to the base
+finishers' most common numbers (100, 0, 0, 360000, 1, 40). The finisher goes in the finisher slot when the partner
+evolves into the species, as a base finisher does ([battle](../modules/game/battle.md#pack-finishers)). An egg has
+none.
+
 ## Installing
 
 The launcher's **Species** tab installs a zip (the folder at its root, or the folder itself), turns species on and
 off, orders them and removes them. It keeps them in `<data>/species/<id>/` with a `load_order.yaml`, and starts the
 game with `--species <data>/species`. The game can also be started by hand with `--species <folder>`.
+`dwx validate` reads the `species/<id>/` folders a pack brings the same way and says why the game would leave each one
+out ([dwx validate](../architecture/assets-pipeline.md#dwx-validate)).
 
 ## When something is missing
 

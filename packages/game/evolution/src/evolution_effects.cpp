@@ -50,7 +50,8 @@ EvolutionResult EvolutionEffects::apply(const EvolutionInputs& inputs, Species t
   const SpeciesData& formData = *tables_->catalogue().species(form);
   // The stats and the life bonus are left alone by an item evolution only; the original's
   // HAS_USED_EVOITEM also blocks every later one of the session.
-  const bool suppressed = reason == EvolutionReason::Item;
+  const bool item = reason == EvolutionReason::Item;
+  const bool suppressed = item && !rules_->items.fullEvolution;
   const bool scales = scalesStats(inputs, target);
   EvolutionResult result{.target = form,
                          .reason = reason,
@@ -73,7 +74,8 @@ EvolutionResult EvolutionEffects::apply(const EvolutionInputs& inputs, Species t
     result.statChange = changeOf(inputs.stats, scaledStats(inputs.stats, reference));
   } else if (!scales && !suppressed) {
     result.statChange = changeOf(inputs.stats, gainedStats(inputs.stats, reference.stats));
-    result.tamerLevelChance = inputs.scriptPaused ? tamerLevelChance(formData.level) : 0;
+    const bool rolls = inputs.scriptPaused && (!item || rules_->items.tamerLevel);
+    result.tamerLevelChance = rolls ? tamerLevelChance(formData.level) : 0;
   }
   // The step to a Mega (the Mega step's or the Mega level's): its own life bonus and player level
   // chance, and its counter starts again as on a change of level. Without those rules a Mega
@@ -230,7 +232,7 @@ EquippedMoves EvolutionEffects::equippedMoves(const SpeciesData& form,
   for (std::size_t slot = form.moves.size(); slot > 0; --slot) {
     const std::optional<std::string>& move = form.moves.at(slot - 1);
     const assets::MoveEntry* entry = move ? tables_->moves().find(*move) : nullptr;
-    if (entry != nullptr && rules_->moves.finishers.contains(*entry)) {
+    if (entry != nullptr && (entry->added.finisher || rules_->moves.finishers.contains(*entry))) {
       equipped.back() = static_cast<std::int32_t>(slot - 1);
       break;
     }

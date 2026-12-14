@@ -5,6 +5,7 @@
 #include <SessionField.hpp>
 #include <SessionMessages.hpp>
 #include <SessionParts.hpp>
+#include <SessionPerks.hpp>
 #include <SessionProgress.hpp>
 
 #include <algorithm>
@@ -82,6 +83,9 @@ bool SessionCare::cure(const game::partner::CureEffect& cure) {
 }
 
 void SessionCare::scold() {
+  if (!parts_->state->partner.mood().takesPraise()) {
+    return;
+  }
   const PraiseOrScold event = praiseOrScold(*parts_, true);
   parts_->state->partner.mood().scold();
   tellPraiseOrScold(*parts_, event);
@@ -89,6 +93,9 @@ void SessionCare::scold() {
 }
 
 void SessionCare::praise() {
+  if (!parts_->state->partner.mood().takesPraise()) {
+    return;
+  }
   const PraiseOrScold event = praiseOrScold(*parts_, false);
   parts_->state->partner.mood().praise();
   tellPraiseOrScold(*parts_, event);
@@ -158,6 +165,7 @@ void SessionCare::rebirthPartner(std::optional<std::size_t> egg) {
     core::logError("{}", messages::formatMessage(messages::RebirthFailed, reborn.error().message));
     return;
   }
+  parts_->perks->afterRebirth();
   state.tamer.raised = std::min(state.tamer.raised + 1, MaxRaisedCount);
   parts_->autosave->requestAutosave(AutosaveReason::PartnerReborn);
 }

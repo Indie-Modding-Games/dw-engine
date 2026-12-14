@@ -1,4 +1,5 @@
 #include <CoreYaml.hpp>
+#include <StoryNewDay.hpp>
 #include <StoryState.hpp>
 #include <StoryStateYaml.hpp>
 
@@ -171,4 +172,21 @@ TEST_CASE("a version 1 story state is brought up to version 2 and reads the same
   REQUIRE_MESSAGE(read.has_value(), (read ? std::string{} : read.error().message));
   CHECK(*read == state);
   CHECK_FALSE(storyStateFromVersion1(*migrated).has_value());
+}
+
+TEST_CASE("a new day unsets the daily triggers and leaves the others") {
+  StoryState state;
+  REQUIRE(state.setTrigger(798, true));
+  REQUIRE(state.setTrigger(799, true));
+  REQUIRE(state.setTrigger(5, true));
+  const dwe::game::story::NewDayRules rules{
+      .dayCounters = {}, .stoppedValue = 255, .dailyMarks = {}, .dailyTriggers = {798, 799}};
+  REQUIRE(dwe::game::story::startNewDay(state, rules));
+  CHECK(state.trigger(798).value() == false);
+  CHECK(state.trigger(799).value() == false);
+  CHECK(state.trigger(5).value() == true);
+  // A trigger outside the story is an error.
+  const dwe::game::story::NewDayRules outside{
+      .dayCounters = {}, .stoppedValue = 255, .dailyMarks = {}, .dailyTriggers = {100000}};
+  CHECK_FALSE(dwe::game::story::startNewDay(state, outside).has_value());
 }

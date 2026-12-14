@@ -5,8 +5,10 @@
 #include <ItemEffectTable.hpp>
 #include <ItemTable.hpp>
 #include <MapTable.hpp>
+#include <MedalTable.hpp>
 #include <MoveTable.hpp>
 #include <RaiseTable.hpp>
+#include <TournamentComposition.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <algorithm>
@@ -19,7 +21,7 @@ namespace dwe::assets {
 
 namespace {
 
-constexpr std::array<TableKind, 7> Kinds{{
+constexpr std::array<TableKind, 9> Kinds{{
     {.role = "digimon", .defaultId = "data/digimon", .composition = &DigimonComposition},
     {.role = "raise", .defaultId = "data/raise", .composition = &RaiseComposition},
     {.role = "maps", .defaultId = "data/maps", .composition = &MapComposition},
@@ -29,6 +31,8 @@ constexpr std::array<TableKind, 7> Kinds{{
      .composition = &ItemEffectComposition},
     {.role = "moves", .defaultId = "data/moves", .composition = &MoveComposition},
     {.role = "evolution", .defaultId = "data/evolution", .composition = &EvolutionComposition},
+    {.role = "medals", .defaultId = "data/medals", .composition = &MedalComposition},
+    {.role = "tournaments", .defaultId = "data/tournaments", .composition = &TournamentComposition},
 }};
 
 const TableKind* kindOfRole(std::string_view role) {

@@ -11,9 +11,15 @@
 #include <string_view>
 
 #include "ds_panel/ds_panel_command_context.hpp"
-#include "flow/PlayFlow.hpp"
+#include "tamer_look/TamerLookController.hpp"
+#include "touch_hud/TouchLayoutController.hpp"
 
 namespace dwe::app {
+
+template <class Play>
+class AppFlow;
+class PlaySession;
+using PlayFlow = AppFlow<PlaySession>;
 
 class UiShell;
 
@@ -89,6 +95,8 @@ struct ToolCommands {
   DsPanelController dsPanel;
   DevMenuLineController devMenuLine;
   UiAddonReloadController addonReload;
+  TouchLayoutController touchLayout;
+  TamerLookController tamerLook;
 };
 
 } // namespace dwe::app

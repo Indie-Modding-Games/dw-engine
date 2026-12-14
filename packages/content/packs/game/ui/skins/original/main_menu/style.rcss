@@ -260,3 +260,33 @@
 	left: 50%;
 	margin-left: -300dp;
 }
+
+/* Nine languages again in the original's 636dp box, ending before the logo (O-14): the names in the font's 2x cell,
+   smaller flags and trimmed gaps, so "PORTUGUÊS (BRASIL)" still fits. */
+#language-box.compact { width: 636dp; margin-left: -318dp; padding-left: 15dp; padding-right: 15dp; }
+#language-box.compact .language-row { margin: 0 6dp; padding: 3dp 6dp; font-size: 22dp; }
+#language-box.compact .flag { width: 48dp; height: 32dp; margin-right: 18dp; }
+
+/* More than eleven languages (two columns, structure.rcss): the bitmap font draws only at whole multiples, so the names
+   stay at two (22dp) with their letters a pixel closer, the box takes the 4:3 picture's whole width less a margin and
+   the flags are the dense ones, so that "BAHASA INDONESIA" and "PORTUGUÊS (BRASIL)" stay inside half the box. */
+#language-box.compact.columns {
+	width: 940dp;
+	margin-left: -470dp;
+	padding-left: 6dp;
+	padding-right: 6dp;
+}
+
+#language-box.compact.columns .language-row {
+	width: 50%;
+	margin: 0;
+	padding: 3dp 2dp;
+	font-size: 22dp;
+	letter-spacing: -2dp;
+}
+
+#language-box.compact.columns .flag {
+	width: 42dp;
+	height: 28dp;
+	margin-right: 8dp;
+}

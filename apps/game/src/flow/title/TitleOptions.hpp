@@ -48,6 +48,7 @@ inline constexpr auto GameToggles = std::to_array<GameToggle>({
     {contract::OptionId::WorldMap, &HudSettings::worldMap, true},
     {contract::OptionId::BulkTrades, &TweakSettings::bulkTrades, true},
     {contract::OptionId::LongNames, &UiSettings::longNames, true},
+    {contract::OptionId::OptionalPartnerName, &UiSettings::optionalPartnerName, false},
     {contract::OptionId::EvolutionRequirements, &HudSettings::evolutionRequirements, true},
     {contract::OptionId::CanonicalStages, &HudSettings::canonicalStages, false},
     {contract::OptionId::StatusExtras, &HudSettings::statusExtras, true},
@@ -55,6 +56,11 @@ inline constexpr auto GameToggles = std::to_array<GameToggle>({
     {contract::OptionId::EnemyHpBars, &HudSettings::enemyHpBars, false},
     {contract::OptionId::QuickBattleStart, &TweakSettings::quickBattleStart, false},
     {contract::OptionId::SkipEvolution, &TweakSettings::skipEvolution, false},
+    {contract::OptionId::FastTallies, &TweakSettings::fastTallies, false},
+    {contract::OptionId::FrameTallPartner, &TweakSettings::frameTallPartner, false},
+    {contract::OptionId::AutoPause, &TweakSettings::autoPause, false},
+    {contract::OptionId::WalkAsRookie, &TweakSettings::walkAsRookie, false},
+    {contract::OptionId::StreamEffects, &TweakSettings::streamEffects, false},
     {contract::OptionId::HoldToCancelEvolution, &TweakSettings::holdToCancelEvolution, true},
     {contract::OptionId::EvolutionTimerInfo, &HudSettings::evolutionTimerInfo, true},
     {contract::OptionId::ChooseEggAfterLivesLost, &RuleSettings::chooseEggAfterLivesLost, false},
@@ -65,6 +71,8 @@ inline constexpr auto GameToggles = std::to_array<GameToggle>({
     {contract::OptionId::AngemonEventZone, &TweakSettings::angemonEventZone, true},
     {contract::OptionId::WhamonInWater, &TweakSettings::whamonInWater, true},
     {contract::OptionId::BoostedTechniques, &RuleSettings::boostedTechniques, true},
+    {contract::OptionId::WeatherEffects, &RuleSettings::weatherEffects, true},
+    {contract::OptionId::WildEvolution, &RuleSettings::wildEvolution, false},
     // Graphics tab.
     {contract::OptionId::SmoothMotion, &GraphicsSettings::smoothMotion, true},
     {contract::OptionId::ModelCharacters, &GraphicsSettings::modelCharacters, true},
@@ -79,20 +87,32 @@ inline constexpr auto GameToggles = std::to_array<GameToggle>({
     {contract::OptionId::NeedBubbleStack, &HudSettings::needBubbleStack, true},
     {contract::OptionId::ShopJobBar, &HudSettings::shopJobBar, true},
     {contract::OptionId::NameSpacing, &UiSettings::nameSpacing, true},
+    {contract::OptionId::ReduceFlashes, &UiSettings::reduceFlashes, false},
 });
 
 // The on/off options the UI applies by itself, at the title and in a game alike (the documents
 // read their settings): shop extras, the favourite food, the widescreen pictures (the movies read
-// it too, as each starts), the developer tools, the need meters and the danger alert (the game
-// also reads it, to publish no marks while it is off).
+// it too, as each starts), the developer tools, the need meters, the danger alert (the game
+// also reads it, to publish no marks while it is off), the care menu and bubbles, sprint (the game
+// reads both as it samples the keys), the battle bag's filter, the field menu's HP and MP and the
+// farm bubble (the game reads it too, to publish none while it is off).
 inline constexpr auto UiToggles = std::to_array<GameToggle>({
     {contract::OptionId::ShopExtras, &HudSettings::shopExtras, false},
+    {contract::OptionId::RememberChartPlace, &HudSettings::rememberChartPlace, false},
+    {contract::OptionId::AnimatedIcons, &HudSettings::animatedIcons, false},
     {contract::OptionId::FavoriteFood, &HudSettings::favoriteFood, true},
     {contract::OptionId::WidescreenPictures, &GraphicsSettings::widescreenPictures,
      WidescreenPicturesDefault},
     {contract::OptionId::DevTools, &AppSettings::devTools, DevToolsDefault},
     {contract::OptionId::NeedMeters, &HudSettings::needMeters, true},
     {contract::OptionId::DangerAlert, &HudSettings::dangerAlert, true},
+    {contract::OptionId::CareMenu, &QualityOfLifeSettings::careMenu, true},
+    {contract::OptionId::CareBubbles, &QualityOfLifeSettings::careBubbles, true},
+    {contract::OptionId::Sprint, &QualityOfLifeSettings::sprint, true},
+    {contract::OptionId::BattleBagFilter, &QualityOfLifeSettings::battleBagFilter, true},
+    {contract::OptionId::MenuVitals, &QualityOfLifeSettings::menuVitals, true},
+    {contract::OptionId::FarmBubble, &QualityOfLifeSettings::farmBubble, true},
+    {contract::OptionId::DamageArrows, &QualityOfLifeSettings::damageArrows, true},
 });
 
 // Publishes each option's saved value (or its fallback), so the page shows it before any game; the

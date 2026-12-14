@@ -602,6 +602,12 @@
 #hd-1-2, #hd-2-2, #hd-3-2 { left: 42dp; }
 #hd-1-3, #hd-2-3, #hd-3-3 { left: 63dp; }
 
+/* The short bar (the battle layout hp_bar: short): a 50-pixel outline, the fill and the HP placed by
+   fighters/hp_bars.lua. */
+.layout-hp_bar-short .hb-frame {
+	width: 150dp;
+}
+
 /* Enemy life bars (the enemy_hp_bars option) keep this bar: the modern look's compact bar (#hp-bars.always) would win
    over the rules above by its selectors, so the ones it changes are set again here. */
 #hp-bars.always .hb-frame {
@@ -932,6 +938,46 @@
 	background-color: transparent;
 }
 
+#end-skip {
+	display: block;
+	position: absolute;
+	right: 0;
+	top: -27dp;
+	margin: 0;
+	font-size: 14dp;
+	white-space: nowrap;
+	color: #ffffff;
+	font-effect: shadow(2dp 2dp #000000);
+}
+
+#end-skip.hidden {
+	display: none;
+}
+
+/* The skip prompt as the bits box's last row (the battle layout end_skip: row): the box grows by a row of 17 pixels and
+   4 more, a grey line across it, then the prompt centred in the menu's grey. */
+.layout-end_skip-row #end-skip {
+	left: 0;
+	right: auto;
+	top: 429dp;
+	width: 528dp;
+	height: 51dp;
+	padding-top: 6dp;
+	box-sizing: border-box;
+	border-top: 3dp #8e8e8e;
+	font-family: original-look;
+	font-size: 33dp;
+	line-height: 36dp;
+	text-align: center;
+	color: #d6d6d6;
+	font-effect: none;
+}
+.layout-end_skip-row #end-boxes.with-skip #bits { height: 156dp; }
+.layout-end_skip-row #end-boxes.with-skip.with-text #bits { height: 261dp; }
+.layout-end_skip-row #end-skip.after-text { top: 534dp; }
+.layout-end_skip-row #end-skip.after-balance { top: 522dp; }
+.layout-end_skip-row #end-skip.after-balance.after-text { top: 627dp; }
+
 #end-title {
 	display: block;
 	position: absolute;
@@ -1059,6 +1105,11 @@
 	left: 426dp;
 	top: 0;
 	color: #69c2ff;
+}
+
+/* The raises in the cyan of the original's numbers (the battle layout end_skip: row goes with it). */
+.layout-end_skip-row .gain-value {
+	color: #31d6d6;
 }
 
 /* The bits box is as tall as the balance box, and grows to hold the two rows of text when there is any. */
@@ -1420,6 +1471,9 @@
 #fight.folder #command-name,
 #fight.folder #command-name.problem {
 	display: block;
+	left: 320dp;
+	top: 528dp;
+	width: auto;
 }
 
 #fight.folder #command-label {
@@ -1571,4 +1625,86 @@
 
 .ally.throw-target .fighter-name {
 	color: #f8e050;
+}
+
+/* The damage arrows after the digits (an addition; the option damage_arrows): the end box's up arrow of BI_IN
+   (battle-up-arrow, the one by a rising stat) at the digits' height, untinted for an advantage and turned down in the
+   warning red of the original's lists for a disadvantage. */
+.da {
+	width: 24dp;
+	height: 24dp;
+	margin-left: 3dp;
+	image-color: #ffffff;
+}
+
+.da.way-up {
+	decorator: image(battle-up-arrow contain center center);
+	image-color: #ffffff;
+	transform: none;
+}
+
+.da.way-down {
+	decorator: image(battle-up-arrow contain center center);
+	image-color: #e03028;
+	transform: rotate(180deg);
+}
+
+.hb-tag, .fighter-tag { border-radius: 0; background-color: #e8d048; color: #101010; }
+.hb.targeted .hb-tag { background-color: #90d9fa; }
+.hb.queued .hb-tag { border: 2dp #ff9a5c; }
+
+#fight.folder #command-name.problem,
+#fight.folder #command-name.reach {
+	display: block;
+	padding: 3dp 12dp;
+	border-radius: 0;
+	border: 0;
+	border-left: 3dp #e8d048;
+	background-color: #1d262ee8;
+}
+
+#command-row.grouped .command.kind-technique { color: #fff371; }
+#command-row.grouped .command.kind-stance { border: 2dp #505050; background-color: #303030; }
+#command-row.grouped .command.kind-stance.current { border: 2dp #90d9fa; background-color: #3a6a90; color: #ffffff; }
+#command-row.grouped .command.kind-technique:focus,
+#command-row.grouped .command.kind-stance:focus { border-color: #e8d048; background-color: #e8d048; color: #101010; }
+#command-row.grouped .command.short,
+#command-row.grouped .command.short:focus { color: #e03028; background-color: #2a2228; }
+
+/* The field's weather (battle/weather.lua): the original has none; a corner badge at the bottom left, opposite the key
+   hints, with the hints' black box and the original-look text. */
+#battle-weather {
+	left: 16dp;
+	top: auto;
+	bottom: 12dp;
+	height: 36dp;
+	padding: 3dp 9dp;
+	background-color: #000000b0;
+	border-radius: 0dp;
+}
+
+#bw-icon {
+	width: 36dp;
+	height: 36dp;
+}
+
+.bw-row {
+	height: 36dp;
+	line-height: 36dp;
+}
+
+.bw-names {
+	font-family: original-look;
+	font-size: 22dp;
+	color: #f8f8f8;
+}
+
+.bw-mark.up {
+	decorator: image(/ui/battle/arrow_up.png contain center center);
+	image-color: #58f858;
+}
+
+.bw-mark.down {
+	decorator: image(/ui/battle/arrow_down.png contain center center);
+	image-color: #f85858;
 }

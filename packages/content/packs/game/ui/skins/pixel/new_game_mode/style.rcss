@@ -33,3 +33,6 @@
 	line-height: 34dp;
 	color: #93a6bc;
 }
+
+/* 40dp higher, clear of the PROJECT FOLDER plate (P-24). */
+#panel { top: 116dp; }

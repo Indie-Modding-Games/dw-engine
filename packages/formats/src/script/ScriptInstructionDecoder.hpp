@@ -18,6 +18,6 @@ struct DecodeError {
 
 // Decodes the instruction at an offset into `instruction`, its size included.
 std::optional<DecodeError> decodeInstruction(std::span<const std::byte> script,
-                                             Instruction& instruction);
+                                             Instruction& instruction, ScriptDialect dialect);
 
 } // namespace dwe::formats::script::disassembly

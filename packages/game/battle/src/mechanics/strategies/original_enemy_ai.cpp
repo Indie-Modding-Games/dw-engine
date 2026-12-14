@@ -3,6 +3,7 @@
 #include <optional>
 
 #include "mechanics/decisions/targeting.hpp"
+#include "mechanics/decisions/usability.hpp"
 #include "mechanics/strategies/original_strategies.hpp"
 
 namespace dwe::game::battle {
@@ -16,7 +17,8 @@ namespace {
 class OriginalEnemyAi final : public EnemyAi {
 public:
   MoveDecision chooseMove(const BattleView& view, FighterId selfId,
-                          const std::array<bool, EquippedSlots>& usable) override {
+                          const std::array<bool, EquippedSlots>& offered) override {
+    const std::array<bool, EquippedSlots> usable = aiUsableSlots(view, selfId, offered);
     const Fighter& self = view.state->fighters.at(selfId);
     std::array<std::int32_t, EquippedSlots> weights = self.combatant.movePriorities;
     bool anotherEnemyStands = false;
@@ -42,6 +44,7 @@ public:
         weights.at(slot) += self.buffPriority;
       }
     }
+    varyWeights(view.rules->extras.enemyVariety, *view.moves, self, weights);
     return weightedMove(*view.random, self, weights);
   }
 };

@@ -1,0 +1,6 @@
+addon_failed: "Ett gränssnitt från communityn kunde inte användas: spelet fortsätter utan det."
+reason.missing: "Gränssnittet {name} är inte installerat."
+reason.unreadable: "Gränssnittet {name} kunde inte läsas."
+reason.broken: "Gränssnittet {name} har ett fel."
+reason.plugin: "Pluginet {name} har ett fel och hoppades över."
+reason.failing: "Gränssnittet {name} fortsatte att krascha; standardgränssnittet är tillbaka."

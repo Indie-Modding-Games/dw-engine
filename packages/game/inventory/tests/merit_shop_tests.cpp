@@ -9,6 +9,7 @@
 #include <utility>
 #include <vector>
 
+#include "CardFixture.hpp"
 #include "fixture.hpp"
 
 using namespace dwe::game::inventory;
@@ -74,13 +75,22 @@ TEST_CASE("with a full bag only an item with a stack below the most can be taken
   CHECK_FALSE(offers[0].buyable);
 }
 
+TEST_CASE("a full stack is not offered even with a free slot, so no merit goes for nothing") {
+  // shopFillMeritItemList offered it whenever a slot was free, and giveItem then refused the full
+  // stack after openMeritShop state 0xc had taken the merit.
+  const ItemTable items = meritItems();
+  Inventory inventory = originalInventory();
+  inventory.add(handle(items, "recovery"), 99);
+  const std::vector<MeritOffer> offers = meritOffers(inventory, items, 9999);
+  REQUIRE(offers.size() == 3);
+  CHECK_FALSE(offers[0].buyable);
+  CHECK(offers[1].buyable);
+  CHECK(offers[2].buyable);
+}
+
 TEST_CASE("a card is worth its merit value, and the merit stops at the most") {
-  dwe::assets::CardTable table{
-      .prices = {5000, 50},
-      .cards = {dwe::assets::CardEntry{
-                    .index = 1, .digimon = {}, .rarity = 0, .meritValue = 100, .iconPalette = {}},
-                dwe::assets::CardEntry{
-                    .index = 2, .digimon = {}, .rarity = 1, .meritValue = 0, .iconPalette = {}}}};
+  dwe::assets::CardTable table{.prices = {5000, 50},
+                               .cards = {testCard(1, 0, 100), testCard(2, 1)}};
   const CardCollection cards{
       CardRules{.maxCopies = 9, .firstListed = 1, .lastListed = 2, .pack = {}, .lines = {}},
       std::move(table)};

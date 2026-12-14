@@ -61,8 +61,9 @@ void BirdTransportPresenter::addRows(screens::ScreenSettings& out) const {
   for (std::size_t i = 0; i < rows.size(); ++i) {
     const session::BirdDestination& place = transport.rules().destinations[rows[i].destination];
     // calculateBirdramonMenuStrings: MAP_ENTRIES[map].loadingName, then the price.
-    const assets::MapEntry* entry =
-        maps != nullptr ? maps->findByOriginalIndex(place.map) : nullptr;
+    const assets::MapEntry* entry = maps == nullptr       ? nullptr
+                                    : place.mapId.empty() ? maps->findByOriginalIndex(place.map)
+                                                          : maps->find(place.mapId);
     out.push_back({.name = screens::listEntryName(RowList, i, "name"),
                    .value = entry != nullptr ? screens::mapNameKeyOf(*maps, entry->id) : ""});
     out.push_back({.name = screens::listEntryName(RowList, i, "cost"),

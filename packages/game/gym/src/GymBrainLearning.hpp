@@ -44,4 +44,9 @@ using Specials = std::array<std::optional<std::int32_t>, 3>;
 trainingMove(const BrainLearning& rules, const Specials& specials,
              const std::function<bool(std::int32_t)>& learnable, std::int32_t roll);
 
+// A pack's added specialty (special number `special`) teaches its techniques (by move number,
+// first tried first) at the blackboard too, unless the rules already list that special's; a list
+// longer than the ranks' weights is cut to them.
+void addSpecialMoves(BrainLearning& rules, std::size_t special, std::vector<std::int32_t> moves);
+
 } // namespace dwe::game::gym

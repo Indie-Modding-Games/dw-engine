@@ -1,0 +1,20 @@
+id: pt_pt_translation
+version: 0.1.0
+layer: base
+priority: 2
+name:
+  en: "European Portuguese translation"
+  es: "Traducción al portugués europeo"
+  pt_pt: "Tradução para português europeu"
+description:
+  en: "The team's own translation of the original's texts into European Portuguese, as a delta over text/en of the base pack: only the European Portuguese, with the keys of text/en. See apps/docs/guides/translate.md."
+  es: "Traducción propia del equipo de los textos del original al portugués europeo, como delta sobre text/en del paquete base: solo el portugués europeo, con las claves de text/en. Ver apps/docs/guides/translate.md."
+  pt_pt: "Tradução própria da equipa dos textos do original para português europeu, como delta sobre o text/en do pacote base: apenas o português europeu, com as chaves do text/en. Ver apps/docs/guides/translate.md."
+dependencies:
+  - id: base
+    min_version: 0.1.0
+schemas:
+  sign_overlay:
+    - signs/*/*
+  species_text:
+    - digimon/*/text/*

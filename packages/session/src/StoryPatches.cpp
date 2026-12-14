@@ -13,7 +13,9 @@
 #include <format>
 #include <limits>
 #include <optional>
+#include <span>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -27,7 +29,18 @@ struct ReadPatch {
   script::ScriptModule module;
   std::uint16_t script = 0;
   std::vector<std::int64_t> sections;
+  std::vector<std::int64_t> rewrites;
 };
+
+core::Result<std::vector<std::int64_t>> keysAt(const script::ScriptModule& module,
+                                               std::string_view table) {
+  const std::array<ApiValue, 1> path{ApiValue{std::string{table}}};
+  return module.functionKeys(path);
+}
+
+bool outsideSection(std::int64_t section) {
+  return section < 0 || section > std::numeric_limits<std::uint16_t>::max();
+}
 
 // A patch's module with its script number and the sections it gives, or nothing when the log said
 // why it cannot run.
@@ -53,24 +66,27 @@ std::optional<ReadPatch> readPatch(script::ScriptVm& vm, const assets::VirtualFi
     return std::nullopt;
   }
   auto sections = patchedSections(*loaded);
-  if (!sections) {
-    core::logError(
-        "{}", messages::formatMessage(messages::StoryPatchFailed, name, sections.error().message));
-    return std::nullopt;
+  auto rewrites = rewrittenSections(*loaded);
+  for (const auto* keys : {&sections, &rewrites}) {
+    if (!*keys) {
+      core::logError(
+          "{}", messages::formatMessage(messages::StoryPatchFailed, name, keys->error().message));
+      return std::nullopt;
+    }
+    if (const auto outside = std::ranges::find_if(**keys, outsideSection);
+        outside != (*keys)->end()) {
+      core::logError("{}", messages::formatMessage(messages::StoryPatchBadSection, name, *outside));
+      return std::nullopt;
+    }
   }
-  if (const auto outside = std::ranges::find_if(
-          *sections, [](std::int64_t section) { return section < 0 || section > Highest; });
-      outside != sections->end()) {
-    core::logError("{}", messages::formatMessage(messages::StoryPatchBadSection, name, *outside));
-    return std::nullopt;
-  }
-  if (sections->empty()) {
+  if (sections->empty() && rewrites->empty()) {
     core::logWarning("{}", messages::formatMessage(messages::StoryPatchEmpty, name));
     return std::nullopt;
   }
   return ReadPatch{.module = std::move(*loaded),
                    .script = static_cast<std::uint16_t>(*number),
-                   .sections = std::move(*sections)};
+                   .sections = std::move(*sections),
+                   .rewrites = std::move(*rewrites)};
 }
 
 } // namespace
@@ -83,8 +99,11 @@ std::optional<std::int64_t> patchedScript(const script::ScriptModule& module) {
 }
 
 core::Result<std::vector<std::int64_t>> patchedSections(const script::ScriptModule& module) {
-  const std::array<ApiValue, 1> sectionsPath{ApiValue{std::string{"sections"}}};
-  return module.functionKeys(sectionsPath);
+  return keysAt(module, StoryPatchSections);
+}
+
+core::Result<std::vector<std::int64_t>> rewrittenSections(const script::ScriptModule& module) {
+  return keysAt(module, StoryPatchRewrites);
 }
 
 void StoryPatches::load() {
@@ -119,16 +138,21 @@ void StoryPatches::add(const assets::AssetId& id, const assets::MountedPack& pac
   const std::size_t index = patches_.size();
   patches_.push_back(Patch{.module = std::move(read->module), .script = read->script});
   std::string listed;
-  for (const std::int64_t section : read->sections) {
-    const SectionKey key{read->script, static_cast<std::uint16_t>(section)};
-    if (const auto earlier = sections_.find(key); earlier != sections_.end()) {
-      core::logWarning("{}",
-                       messages::formatMessage(messages::StoryPatchShadowed, read->script, section,
-                                               name, patches_[earlier->second].module.name()));
+  const auto take = [&](std::span<const std::int64_t> keys, std::map<SectionKey, std::size_t>& tier,
+                        std::string_view mark) {
+    for (const std::int64_t section : keys) {
+      const SectionKey key{read->script, static_cast<std::uint16_t>(section)};
+      if (const auto earlier = tier.find(key); earlier != tier.end()) {
+        core::logWarning("{}", messages::formatMessage(messages::StoryPatchShadowed, read->script,
+                                                       section, name,
+                                                       patches_[earlier->second].module.name()));
+      }
+      tier.insert_or_assign(key, index);
+      listed += std::format("{}0x{:04x}{}", listed.empty() ? "" : ", ", section, mark);
     }
-    sections_.insert_or_assign(key, index);
-    listed += std::format("{}0x{:04x}", listed.empty() ? "" : ", ", section);
-  }
+  };
+  take(read->rewrites, rewrites_, " (rewrite)");
+  take(read->sections, sections_, "");
   core::logInfo("{}",
                 messages::formatMessage(messages::StoryPatchLoaded, name, read->script, listed));
 }
@@ -139,13 +163,23 @@ const script::ScriptModule* StoryPatches::find(game::story::SectionRef section) 
   return patched == sections_.end() ? nullptr : &patches_[patched->second].module;
 }
 
+const script::ScriptModule* StoryPatches::findRewrite(game::story::SectionRef section) {
+  load();
+  const auto rewritten = rewrites_.find({section.script, section.section});
+  return rewritten == rewrites_.end() ? nullptr : &patches_[rewritten->second].module;
+}
+
 std::optional<std::string> StoryPatches::nameOf(game::story::SectionRef section) {
   const script::ScriptModule* patch = find(section);
+  if (patch == nullptr) {
+    patch = findRewrite(section);
+  }
   return patch != nullptr ? std::optional<std::string>{patch->name()} : std::nullopt;
 }
 
 void StoryPatches::clear() {
   sections_.clear();
+  rewrites_.clear();
   patches_.clear();
   loaded_ = false;
 }

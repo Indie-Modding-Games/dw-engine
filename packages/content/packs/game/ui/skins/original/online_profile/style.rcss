@@ -62,7 +62,7 @@
 }
 
 .row-label {
-	width: 180dp;
+	width: 207dp;
 	color: #b2b2b2;
 	opacity: 1;
 }

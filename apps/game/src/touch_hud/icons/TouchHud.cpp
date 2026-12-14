@@ -153,6 +153,13 @@ TouchHud::TouchHud(render::Renderer& renderer, const assets::VirtualFileSystem& 
       {.scale = static_cast<float>(touchScalePercent(settings.app.touchScale)) / PercentScale,
        .opacity =
            static_cast<float>(touchOpacityPercent(settings.app.touchOpacity)) / PercentScale});
+  if (settings.app.touchLayout) {
+    if (const auto tweaks = input::touch::parseTweaks(*settings.app.touchLayout)) {
+      controls_.frame().setTweaks(*tweaks);
+    } else {
+      core::logWarning("touch: the saved layout does not read; using the fixed one");
+    }
+  }
   auto made = TouchControlsDrawer::create(renderer, controls_);
   if (!made) {
     core::logWarning("{}",
@@ -164,9 +171,9 @@ TouchHud::TouchHud(render::Renderer& renderer, const assets::VirtualFileSystem& 
     dsFrameDrawer_.emplace(std::move(*frame));
     dsFrameDrawer_->setFrameOnly(true);
   }
-  icons_ = loadTouchIcons(renderer, files);
-  if (icons_) {
-    drawer_->setIcons(icons_->base());
+  icons_.catalog = loadTouchIcons(renderer, files);
+  if (icons_.catalog) {
+    drawer_->setIcons(icons_.catalog->base());
   }
 }
 
@@ -188,7 +195,10 @@ void TouchHud::prepare(const TouchFrameStart& frame) {
     frame.events.push_back(input::touch::touchPadConnected());
     announced_ = true;
   }
-  controls_.layout(static_cast<float>(frame.window.width), static_cast<float>(frame.window.height));
+  const glm::vec2 window{static_cast<float>(frame.window.width),
+                         static_cast<float>(frame.window.height)};
+  controls_.layout(window.x, window.y);
+  edit_.frame(window);
 }
 
 void TouchHud::handleRaw(const SDL_Event& raw, std::vector<platform::Event>& events) {
@@ -196,6 +206,10 @@ void TouchHud::handleRaw(const SDL_Event& raw, std::vector<platform::Event>& eve
     return;
   }
   if (const auto finger = fingerEventOf(raw)) {
+    if (edit_.active()) {
+      edit_.finger(*finger);
+      return;
+    }
     controls_.handle(*finger, events);
   }
 }
@@ -206,7 +220,21 @@ void TouchHud::update(const TouchFrame& frame) {
   }
   releaseHeldPointer(controls_, frame.events);
   hideForRealGamepad(controls_, *drawer_, frame.input, frame.events);
-  followSkin(*drawer_, icons_, iconsSkin_, frame.ui.skin());
+  followSkin(*drawer_, icons_.catalog, icons_.skin, frame.ui.skin());
+  if (edit_.active()) {
+    if (edit_.dragging()) {
+      std::erase_if(frame.events, [](const platform::Event& event) {
+        return std::holds_alternative<platform::MouseMoved>(event) ||
+               std::holds_alternative<platform::MouseButtonChanged>(event);
+      });
+    }
+    controls_.setScene({.action = TouchAction::Talk,
+                        .careShown = true,
+                        .battle = false,
+                        .menuOpen = false,
+                        .menuActions = {}});
+    return;
+  }
   feedScene(controls_, frame);
   sendCommands(controls_, frame);
 }

@@ -64,6 +64,18 @@ The fishing camera is the original's: `Fishing` keeps the view's center in backg
 | With the serpent on land fishing is turned off on the map and its scene starts | `tamerTickFishing`, `triggerSeadramonCutscene` | `SeaSerpentLanded` event (value: `sea_serpent.scene_section`, 0x4e4) → `StoryAdapter::request` | - | Same: section 0x4e4 of the header script jumps to 82 of script 7; the serpent comes out and "What the... oh no! It's the Lake Guardian!", as in the original |
 | A reeled-in serpent swims to the player and lands within 50 of them | `FISH_tickHookedFish` (state of the hooked fish), `FISH_tickRod` state 0x11AF: both aim at `FISH_REEL_TARGET` | `reelStep`, `RodState::SeaSerpent` | `fishing reel: a reeled-in sea serpent swims to the player…` | Fixed: `FISH_REEL_TARGET` is never written, so the original's serpent swims to the world's origin; dwe aims at the player |
 
+The ruleset's `fishing_line_bonus` perk ([rulesets](../../architecture/rulesets.md), player level perks) adds to the
+tension limit of either rod while it is out: `Fishing::start` takes it from the session's fishing adapter, which keeps
+it up with the player's level (`FishingAdapter::tick`, the boosts' `lineBonus`). Test: `fishing line bonus: a perk adds
+to the line's tension limit with either rod`.
+
+The weather changes the bites too (**engine improvement**, the "Weather effects" option): the ruleset's
+`weather_effects` `fishing` block gives each weather a percent of the fish's bite chances, and the session's
+`WeatherFishing` writes the one where the player stands into the adapter's boosts (`biteBonus`), which the rod takes
+when it comes out. A fish that never bites the bait still does not, any other stays between 1 and 100
+(`boostedBiteChance`); the sea serpent keeps its own chance. See [weather](weather.md#fishing). Test: `fishing bite
+boost: the weather's percent scales a bite chance, never from or to none`.
+
 ## Marks, ripples, bait and notice
 
 The bite marks and the ripples are two pools of 16 (`effects.hpp`: `MarkerPool`, `RipplePool`) that `Fishing`

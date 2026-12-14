@@ -40,6 +40,7 @@ void tickBattle(BattleScreenState& s, double seconds);
 void showEffects(const BattleScreenState& s);
 void showStatusVisuals(const BattleScreenState& s);
 void stepFieldEffects(const BattleScreenState& s, const game::battle::BattleEvents& frame);
+void stepWildEvolution(BattleScreenState& s, const game::battle::BattleEvents& frame);
 [[nodiscard]] bool reacting(const BattleScreenState& s);
 void takeFigures(BattleScreenState& s);
 void showFighters(BattleScreenState& s, double seconds);

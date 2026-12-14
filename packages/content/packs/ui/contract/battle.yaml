@@ -60,6 +60,10 @@ entries:
     value: Boolean
     summary: "In a folder battle, whether the technique also hits the partner's own side."
   - kind: Setting
+    name: "battle.menu.<n>.icon_image"
+    value: Text
+    summary: "A technique of a pack's added specialty: that specialty's icon (an image path) to draw instead of the icon's sprite; empty otherwise."
+  - kind: Setting
     name: "battle.menu.motion"
     value: Number
     summary: "Goes up each time the strip or the partner's bars move, or the icon under the cursor blinks."
@@ -215,6 +219,26 @@ entries:
     name: "battle.match_seconds"
     value: Number
     summary: "The clock of a cup battle; -1 in the other battles."
+  - kind: Setting
+    name: "battle.weather.kind"
+    value: Text
+    summary: "The field's weather in this battle (the weather_effects option): clear, cloudy, light_rain, heavy_rain, light_snow, heavy_snow, fog, storm or wind; empty without weather (a map without it, an arena, a cup or a versus battle)."
+  - kind: Setting
+    name: "battle.weather.up.count"
+    value: Number
+    summary: "How many specialties the weather favours."
+  - kind: Setting
+    name: "battle.weather.up.<n>.name"
+    value: Text
+    summary: "The name key of a specialty the weather favours (battle.specialty.<n> for a base one)."
+  - kind: Setting
+    name: "battle.weather.down.count"
+    value: Number
+    summary: "How many specialties the weather hinders."
+  - kind: Setting
+    name: "battle.weather.down.<n>.name"
+    value: Text
+    summary: "The name key of a specialty the weather hinders."
   - kind: Setting
     name: "battle.bag.available"
     value: Boolean
@@ -424,6 +448,14 @@ entries:
     value: Text
     summary: "The numbers over the fighters: seven values each (x, y, dx, dy, value, color, icon)."
   - kind: Setting
+    name: "battle.damage.advantages"
+    value: Text
+    summary: "One value per number, in the same order: how its hit's specialty fared (2, 1, 0, -1, -2)."
+  - kind: Option
+    name: "damage_arrows"
+    value: Boolean
+    summary: "Whether the numbers show the damage arrows."
+  - kind: Setting
     name: "battle.hp_bars.revision"
     value: Number
     summary: "Goes up each time the enemies' health bars, the markers or the fainted partner's countdown change."
@@ -534,7 +566,7 @@ entries:
     name: "battle.commands"
     value: Table
     signature: "(): table"
-    summary: "The command strip, the finisher first: command, label_key, icon, available, current, mp_cost, problem_key (folder battle: why the move cannot be ordered now, or \"\"), area and friendly_fire (folder battle: the technique's area, \"\" for one target, and whether it hits allies)."
+    summary: "The command strip, the finisher first: command, label_key, icon, available, current, mp_cost, problem_key (folder battle: why the move cannot be ordered now, or \"\"), area and friendly_fire (folder battle: the technique's area, \"\" for one target, and whether it hits allies), icon_image (a pack's added specialty's icon, or \"\")."
   - kind: Query
     name: "battle.finisher"
     value: Table
@@ -559,7 +591,7 @@ entries:
     name: "battle.numbers"
     value: Table
     signature: "(): table"
-    summary: "The numbers over the fighters: x, y (percentage), dx, dy, value, kind (damage, gain, poison) and icon."
+    summary: "The numbers over the fighters: x, y (percentage), dx, dy, value, kind (damage, gain, poison), icon and advantage (2 and 1 an advantage, -1 and -2 a disadvantage, 0 none or with damage_arrows off)."
   - kind: Query
     name: "battle.hp_bars"
     value: Table

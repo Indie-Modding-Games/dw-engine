@@ -9,6 +9,7 @@
 #include <RareItems.hpp>
 #include <RulesetRandom.hpp>
 #include <SessionSystem.hpp>
+#include <StoryItem.hpp>
 
 #include <glm/vec3.hpp>
 
@@ -59,14 +60,15 @@ public:
 
   // A chest a script places (map_object.c: spawnChest): taken already if its trigger is set.
   // `mapId` is the map the player is on; false when there is no such item or no room.
-  bool spawnChest(std::string_view mapId, std::int32_t originalItem, glm::vec3 position,
+  bool spawnChest(std::string_view mapId, const StoryItem& item, glm::vec3 position,
                   std::int32_t rotation, std::int32_t trigger);
 
   // An item a script lays on a cell of the map the player is on (item.c: spawnItem), by the
-  // original's item number; false when there is no such item or no room on the ground. A spot
-  // where a rare item lies keeps it: the script's item does not come (true).
-  bool spawnItem(std::string_view mapId, std::int32_t originalItem, assets::CollisionCell cell,
-                 float height);
+  // original's item number or an item's id; false when there is no such item or no room on the
+  // ground. A spot where a rare item lies keeps it: the script's item does not come (true). A
+  // `daily` item, once taken, stays out until the next in-game day (DailyPickups::laid).
+  bool spawnItem(std::string_view mapId, const StoryItem& item, assets::CollisionCell cell,
+                 float height, bool daily = false);
 
   // An item a beaten enemy left where it stood on the map the player is on (item.c:
   // spawnDroppedItems), by the item's id, on a free cell of the map's `collision`

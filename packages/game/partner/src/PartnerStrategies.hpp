@@ -43,10 +43,11 @@ public:
 };
 
 // Whether staying awake makes the partner sick this hour (tickSicknessMechanics). The tries are
-// already counted.
+// already counted; `changePercent` is the traits' signed change of the chance.
 class SicknessRoll : public PartnerStrategy {
 public:
   [[nodiscard]] virtual bool fallsSick(const PartnerState& state, const CareRules& rules,
+                                       std::int32_t changePercent,
                                        ruleset::Random& random) const = 0;
 };
 

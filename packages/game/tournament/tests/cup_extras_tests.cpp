@@ -37,13 +37,13 @@ constexpr std::array<std::int32_t, 6> MedalIds{0, 1, 2, 3, 4, 12};
 
 struct World {
   std::set<std::int32_t> triggers;
-  std::int32_t wins = 0;
+  std::int32_t cupsWon = 0;
   std::int32_t cards = 0;
   std::set<std::int32_t> medals;
 
   [[nodiscard]] TournamentMedalFacts facts() const {
     return {.trigger = [this](std::int32_t trigger) { return triggers.contains(trigger); },
-            .tournamentWins = wins,
+            .cupsWon = cupsWon,
             .cardCopies = [this](std::int32_t card) { return card < cards ? 1 : 0; },
             .hasMedal = [this](std::int32_t medal) { return medals.contains(medal); }};
   }
@@ -138,13 +138,13 @@ TEST_CASE(
   // Its medal held: nothing more from it.
   world.medals.insert(1);
   CHECK_FALSE(tournamentMedal(rules, MedalIds, world.facts()));
-  // With 100 wins the wins medal comes, though the group still holds (the original gave none).
-  world.wins = 100;
+  // With 100 cups won the wins medal comes, though the group still holds (the original gave none).
+  world.cupsWon = 100;
   CHECK(tournamentMedal(rules, MedalIds, world.facts()) == 4);
   world.triggers.clear();
   CHECK(tournamentMedal(rules, MedalIds, world.facts()) == 4);
   // Every card and the game beaten: the last one, medal 12.
-  world.wins = 99;
+  world.cupsWon = 99;
   world.cards = 66;
   CHECK_FALSE(tournamentMedal(rules, MedalIds, world.facts()));
   world.triggers.insert(50);

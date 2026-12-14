@@ -1,0 +1,6 @@
+addon_failed: "Không dùng được một giao diện cộng đồng: trò chơi vẫn tiếp tục mà không có nó."
+reason.missing: "Giao diện {name} chưa được cài đặt."
+reason.unreadable: "Không đọc được giao diện {name}."
+reason.broken: "Giao diện {name} bị lỗi."
+reason.plugin: "Plugin {name} bị lỗi nên đã bị bỏ qua."
+reason.failing: "Giao diện {name} liên tục lỗi khi chạy; đã quay về giao diện mặc định."

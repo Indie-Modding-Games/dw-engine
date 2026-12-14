@@ -1,13 +1,18 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <CoreYaml.hpp>
 #include <FileSystem.hpp>
+#include <JsonSchema.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 
 #include <array>
 #include <filesystem>
+#include <format>
+#include <fstream>
+#include <iterator>
 #include <optional>
 #include <ostream>
 #include <string>
@@ -20,6 +25,24 @@ namespace dwe::ruleset::testing {
 template <typename T>
 std::string errorOf(const core::Result<T>& result) {
   return result ? std::string{} : result.error().message;
+}
+
+// Checks a section's text against its schema in the source tree.
+inline void checkSchema(std::string_view section, std::string_view text) {
+  std::ifstream file{std::filesystem::path{DWE_SCHEMA_DIR} /
+                     std::format("ruleset_{}.schema.json", section)};
+  REQUIRE(file.good());
+  const std::string source{std::istreambuf_iterator<char>{file}, {}};
+  const auto parsed = core::parseYaml(source);
+  REQUIRE_MESSAGE(parsed.has_value(), errorOf(parsed));
+  const std::array<std::string_view, 1> annotations{"entryReference"};
+  const auto compiled = core::JsonSchema::compile(*parsed, annotations);
+  REQUIRE_MESSAGE(compiled.has_value(), errorOf(compiled));
+  const auto document = core::parseYaml(text);
+  REQUIRE_MESSAGE(document.has_value(), errorOf(document));
+  for (const core::SchemaProblem& problem : compiled->check(*document).problems) {
+    FAIL_CHECK(std::format("{}: {}: {}", section, problem.path, problem.message));
+  }
 }
 
 inline constexpr std::string_view Clock = R"(frames_per_second: 20

@@ -176,3 +176,16 @@ TEST_CASE("smooth motion: a number is drawn between its last two frames' heights
   numbers.clear();
   CHECK(numbers.moved().empty());
 }
+
+TEST_CASE("a hit's advantage rides with its number into a setting of its own") {
+  DamageNumbers numbers;
+  numbers.add(1, 40, NumberColour::Plain, Feet, NumberIcon::None, 2);
+  numbers.add(2, 12, NumberColour::Plain, Feet);
+  numbers.step();
+  REQUIRE(numbers.shown().size() == 2);
+  CHECK(numbers.shown()[0].advantage == 2);
+  CHECK(numbers.shown()[1].advantage == 0);
+  const dwe::screens::ScreenSetting setting = dwe::screens::advantagesOf(numbers.shown());
+  CHECK(setting.name == "battle.damage.advantages");
+  CHECK(std::get<std::string>(setting.value) == "2 0 ");
+}

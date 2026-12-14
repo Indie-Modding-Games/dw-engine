@@ -1,0 +1,23 @@
+# The touch controls' layout editor (apps/game: touch_hud/touch_layout_controller.cpp).
+screen: touch_layout_editor
+entries:
+  - kind: Command
+    name: "touch_layout_edit"
+    value: None
+    summary: "Closes the touch console's settings panel and starts moving the touch controls."
+  - kind: Command
+    name: "touch_layout_resize"
+    value: Number
+    summary: "Makes the picked control bigger (positive steps) or smaller (negative)."
+  - kind: Command
+    name: "touch_layout_split"
+    value: None
+    summary: "Splits the picked control's group so each button moves alone, or joins it back."
+  - kind: Command
+    name: "touch_layout_reset"
+    value: None
+    summary: "Puts the controls of this orientation back where the game places them."
+  - kind: Command
+    name: "touch_layout_done"
+    value: None
+    summary: "Keeps the layout in the settings file and closes the editor."

@@ -42,6 +42,7 @@ struct PlayHud {
   ShopJobBar shopJobBar;
   std::optional<ShopJobBarView> publishedShopJob;
   std::optional<DangerMarks> publishedDanger;
+  std::optional<screens::ScreenSettings> publishedFarm;
   // The rules panel's tiers and bonus icon for the HUD bar, read once (they come from the rules).
   std::optional<ShopJobRulesView> shopJobBonus;
   // The improved job's perfect score while its bar shows (publishShopJob).

@@ -242,8 +242,8 @@ void showFishingWater(FieldFeature& scene, const session::FishingAdapter& fishin
   for (const game::fishing::Fish& fish : water.pond().fish) {
     addSerpent(prims, scene, fish, pieces, frame);
   }
-  if (water.hooked()) {
-    addSerpent(prims, scene, *water.hooked(), pieces, frame);
+  if (water.fight().fish) {
+    addSerpent(prims, scene, *water.fight().fish, pieces, frame);
   }
   addFishingFish(scene, water, frame, prims);
   addMapSprites(prims, scene, fishing, items, frame);

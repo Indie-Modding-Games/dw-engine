@@ -59,6 +59,7 @@ Everything the engine does is shared; the variants only differ in the rules a ga
 | Extra toilets | Fixed off | The player's option |
 | Choose the egg after losing every life | Fixed off | The player's option |
 | Boosted techniques ([battle](../modules/game/battle.md#boosted-techniques)) | Fixed off | The player's option |
+| Wild evolution ([battle](../modules/game/battle.md#ruleset-extras)) | Inert (the `original` rules have no block) | The player's option, with rules that allow it |
 | Online co-op | Yes (the host's variant rules the shared world) | Yes |
 | Online versus | The same for both: it is not a story game | The same |
 
