@@ -10,6 +10,7 @@ no rule is decided here.
 - `BattleIntro.hpp`: a battle's opening (the anger marks, then the banner and its burst) and its settings.
 - `BattleIntroBanner.hpp`: the "BATTLE" banner's pieces, their flight, flash and burst, and the banner of a language.
 - `BattleView.hpp`: the battle screen while it runs and the end box after it, and their settings.
+- `CareMenuView.hpp`: the care menu: the partner's needs now, the most urgent first.
 - `CommandShout.hpp`: the player's shout of a command over the battle.
 - `DamageNumbers.hpp`: the battle's floating numbers.
 - `FieldHudView.hpp`: the field HUD (clock, bars, needs, HP and MP).
@@ -17,6 +18,8 @@ no rule is decided here.
 - `LivesBox.hpp`: the lives box of a lost life.
 - `NameKeys.hpp`: the text keys of the names the screens show (species, items, moves, maps, commands).
 - `PartnerStatusView.hpp`: the partner's status page, its extras and its technique grid.
+- `PartnerTraitsView.hpp`: the partner menu's traits page, shown when the ruleset has traits.
+- `PlayerPerksView.hpp`: the player page's Perks tab, shown when the ruleset has player level perks.
 - `ScreenSettings.hpp`: a screen's settings, list entry names and `publish`.
 - `ScreensCommandMenu.hpp`: the command strip's motion.
 - `ScreensDeathCountdown.hpp`: the countdown over the fallen partner.
@@ -24,6 +27,7 @@ no rule is decided here.
 - `ScreensFinisherGauge.hpp`: the finisher's charge gauge.
 - `ScreensPartnerBars.hpp`: the slide of the partner's bars.
 - `ScreensStunSigns.hpp`: the stun signs over the fighters.
+- `TechniquePages.hpp`: a page of the technique grid: 7 rows of 8 cells.
 
 ## Diagram
 

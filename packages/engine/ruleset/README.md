@@ -11,12 +11,16 @@ systems read, and keeps the active ruleset of a running game. Target `dwe::rules
 - `InstalledEdges.hpp`: the installed species' evolution edges over a patched evolution table
 - `Ruleset.hpp`: a loaded ruleset, its sections and its values by path
 - `RulesetMessages.hpp`: the module's error messages, as format templates
+- `RulesetPatches.hpp`: a ruleset's patches: a section changed key by key and a table's entries changed field by field
 - `RulesetRandom.hpp`: the seeded random numbers rules draw from
 - `RulesetSectionFile.hpp`: writes tuned values back into a section's file, keeping its comments
 - `RulesetStore.hpp`: the active ruleset, reloaded, switched or tuned while the game runs
 - `RulesetStrategy.hpp`: rules that are logic, picked by name from a registry
 - `RulesetValues.hpp`: value paths, one-line YAML values and value differences
+- `Specialties.hpp`: the technique specialties a ruleset adds after the base game's seven
 - `SpeciesExtra.hpp`: species added or patched by packs, and the tables patched with them
+- `TamerPerks.hpp`: the player level perks: per level, the knobs that change a few systems
+- `Traits.hpp`: the species traits a ruleset defines and gives to species, which only the partner has
 
 ## Diagram
 
