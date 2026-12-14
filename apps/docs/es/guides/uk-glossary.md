@@ -134,7 +134,7 @@ original](translate.md)). Un término nuevo que se repite se agrega aquí con la
 | specialties Fire/Battle/Air/Earth/Ice/Mech/Filth | ВОГОНЬ / БОРОТЬБА / ПОВІТРЯ / ЗЕМЛЯ / ЛІД / МЕХ / БРУД |
 | Steel Heart | Сталеве серце |
 | Mega (stage) | Мега |
-| music titles | Тема: <place> (night versions add (ніч)); long ones drop 'Тема:' |
+| music titles | `Тема: <lugar>` (las versiones de noche añaden (ніч)); las largas quitan 'Тема:' |
 
 ## Títulos de nivel
 
