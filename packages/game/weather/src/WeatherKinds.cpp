@@ -75,8 +75,7 @@ CustomShape readShape(YamlReader& reader, const YamlNode& node) {
       {"leaf", CustomShape::Leaf},
       {"petal", CustomShape::Petal},
   }};
-  const auto* found =
-      std::ranges::find(Shapes, name, [](const auto& shape) { return shape.first; });
+  const auto found = std::ranges::find(Shapes, name, [](const auto& shape) { return shape.first; });
   if (found == Shapes.end()) {
     if (reader.ok()) {
       reader.fail(node, "a particle is a dot, a streak, a leaf or a petal");
