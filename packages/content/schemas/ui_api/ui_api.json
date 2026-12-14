@@ -1,5 +1,5 @@
 {
-  "version": "0.52.0",
+  "version": "0.53.0",
   "screens": {
     "ui": [
       {"name": "ui.setting", "kind": "function", "value": "any", "summary": "The value of a setting the game publishes; nil if it does not publish it.", "signature": "(name: string): any"},
@@ -214,6 +214,11 @@
       {"name": "fullscreen", "kind": "option", "value": "boolean", "summary": "Full screen or windowed."},
       {"name": "vsync", "kind": "option", "value": "boolean", "summary": "Vertical sync."},
       {"name": "ui_scale", "kind": "option", "value": "number", "summary": "The interface's scale; 1 is the normal one."},
+      {"name": "touch.available", "kind": "setting", "value": "boolean", "summary": "The run has touch buttons: the options page lists their size and opacity."},
+      {"name": "refresh_rate.available", "kind": "setting", "value": "boolean", "summary": "The screen's refresh rate can be asked for (Android): the options page lists it."},
+      {"name": "touch_scale", "kind": "option", "value": "number", "summary": "The touch buttons' size, in percent."},
+      {"name": "touch_opacity", "kind": "option", "value": "number", "summary": "The touch buttons' opacity, in percent."},
+      {"name": "refresh_rate", "kind": "option", "value": "number", "summary": "The screen's refresh rate asked of the system: 0 lets it choose."},
       {"name": "ui_skin", "kind": "option", "value": "text", "summary": "The interface's skin."},
       {"name": "ui_addon", "kind": "option", "value": "text", "summary": "The whole interface: default (the game's) or the id of one in ui/addons; applied when the menu closes."},
       {"name": "ui_addons", "kind": "setting", "value": "text", "summary": "The interfaces offered, ids separated by spaces, default first."},

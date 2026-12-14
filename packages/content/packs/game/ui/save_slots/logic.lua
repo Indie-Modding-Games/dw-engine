@@ -118,10 +118,14 @@ local function newest_entry()
   return nil
 end
 
--- A row with nothing to choose: no entry, or a newer game's save that cannot be continued.
+-- A row with nothing to choose: no entry, or a save that cannot be continued (a newer game's, or
+-- one that needs a pack this game lacks).
 local function dimmed(row)
-  return row.entry == nil
-    or (mode() == "continue" and slot_texts.field(row.entry, "state") == "newer")
+  if row.entry == nil then
+    return true
+  end
+  local state = slot_texts.field(row.entry, "state")
+  return mode() == "continue" and (state == "newer" or state == "pack")
 end
 
 local function row_label(row)

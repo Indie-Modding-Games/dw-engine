@@ -85,6 +85,10 @@ public:
   // That NPC's entity itself, which can differ from entityOf(talkedTo()) when several NPCs share
   // its script id (a map's wild NPCs of one species); nothing when it is not known.
   [[nodiscard]] virtual std::optional<std::int64_t> talkedEntity() const { return std::nullopt; }
+  // The id of the section the battle's script runs in, which for an NPC's section is that NPC's
+  // script id (tamer.c: callScriptSection(npc.scriptId)): the enemy when nothing says who the
+  // player talked to; nothing when no section runs.
+  [[nodiscard]] virtual std::optional<std::int64_t> sectionOwner() const { return std::nullopt; }
   virtual void startBattle(const ScriptedBattle& battle) = 0;
   // The outcome once the battle and its aftermath are over; nothing while it runs.
   virtual std::optional<BattleOutcome> battleOutcome() = 0;
@@ -124,6 +128,7 @@ public:
 
 private:
   class BattleTask;
+  class EndedTask;
 
   core::Result<ScriptedBattle> enemies();
   void fightTalkedTo(ScriptedBattle& battle) const;

@@ -320,6 +320,12 @@ the host's or another, so both see the same rain, snow, fog or clear sky and the
 that joins late or comes back hears it with its first clock, and a change on the host is told at once. Whether the
 weather and the seasons' colours show at all stays each player's option.
 
+A player's name follows its game (#499, protocol 25). A profile with no name shows the language's default ("Player")
+on the other players' tags. Now an unnamed profile takes the tamer of the save the player already chose, or else of the
+save played last, when it opens or joins a room. A name that only becomes known later, when the game begins, goes with
+`PlayerName` (`0xD5`, reliable): a guest tells it to the host, which sets the link's name and the roster's, so the
+other guests hear it with the next roster; the host tells it to each guest. A profile with a name never sends it.
+
 ### 5.6 Saves in co-op
 
 Co-op never changes or breaks either player's single-player saves. The rule:

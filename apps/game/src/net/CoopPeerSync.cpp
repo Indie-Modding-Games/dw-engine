@@ -14,6 +14,8 @@
 #include "coop/trades/CoopTrades.hpp"
 #include "coop/training/CoopTraining.hpp"
 #include "coop/world/CoopSync.hpp"
+#include "core/ui/PlayerName.hpp"
+#include "net/CoopNames.hpp"
 #include "play/session/PlaySession.hpp"
 
 namespace dwe::app {
@@ -30,6 +32,8 @@ void CoopPeerSync::tick() {
   }
   clearAfterGame(play);
   join(play, guestsIn);
+  shareName(play, guestsIn);
+  refreshNames(guestsIn);
   attachGuests(play);
   poll(play);
 }
@@ -123,6 +127,7 @@ void CoopPeerSync::endLinks(PlaySession* play) {
     play->gameSession().world().setRoamsFree(false);
   }
   ctx_.whereabouts.reset();
+  ctx_.state.nameSent.clear();
   if (ctx_.state.hostWorld) {
     ctx_.state.seatsKept = ctx_.state.hostWorld->freeRoam().seats();
   }
@@ -173,7 +178,7 @@ void CoopPeerSync::join(PlaySession* play, const Guests& guestsIn) {
 
 void CoopPeerSync::hostJoins(PlaySession* play, const Guests& guestsIn, net::Millis joinedAt) {
   if (!ctx_.state.hostWorld) {
-    ctx_.state.hostWorld.emplace(ctx_.online.profile().name(), std::string{});
+    ctx_.state.hostWorld.emplace(ownName(play), std::string{});
     ctx_.state.hostWorld->setRoam(
         ctx_.lobby.options().coopRoam().value_or(game::coop::CoopRoam::Free));
     ctx_.state.hostWorld->freeRoam().restoreSeats(std::exchange(ctx_.state.seatsKept, {}));
@@ -253,6 +258,7 @@ void CoopPeerSync::addGuest(PlaySession* play, const CoopConnection::Guest& gues
   }
   core::logInfo("coop: guest commands now drive player {} in the host field", guest.id);
   ctx_.state.peers.push_back(std::move(peer));
+  ctx_.state.nameSent.clear();
 }
 
 void CoopPeerSync::guestJoins(PlaySession* play) {
@@ -333,6 +339,63 @@ bool CoopPeerSync::attach(CoopPeer& peer, PlaySession& play) {
     peer.attachFailed = &play;
   }
   return true;
+}
+
+std::string CoopPeerSync::ownName(PlaySession* play) const {
+  const OnlineProfile& profile = ctx_.online.profile();
+  return coopPlayerName({.profile = profile.name(),
+                         .profileNamed = profile.named(),
+                         .chosen = play != nullptr && play->coopGame()
+                                       ? playerDisplayName(&play->gameSession())
+                                       : std::string{},
+                         .recent = {}});
+}
+
+void CoopPeerSync::shareName(PlaySession* play, const Guests& guestsIn) {
+  if (ctx_.online.profile().named() || play == nullptr || !play->coopGame() ||
+      !ctx_.lobby.connected()) {
+    return;
+  }
+  const std::string name = ownName(play);
+  if (name.empty() || name == ctx_.state.nameSent) {
+    return;
+  }
+  const auto tell = [&](game::coop::CoopLink* link, game::coop::PlayerId self) {
+    return link != nullptr &&
+           link->send(game::coop::Message{game::coop::PlayerName{.player = self, .name = name}})
+               .has_value();
+  };
+  bool told = false;
+  if (ctx_.lobby.isHost()) {
+    for (const CoopConnection::Guest& guest : guestsIn) {
+      told = tell(guest.link, game::coop::HostPlayerId) || told;
+    }
+  } else if (game::coop::CoopLink* link = ctx_.lobby.connection().link()) {
+    told = tell(link, link->localPlayer());
+  }
+  if (told) {
+    ctx_.state.nameSent = name;
+  }
+}
+
+void CoopPeerSync::refreshNames(const Guests& guestsIn) {
+  for (CoopPeer& peer : ctx_.state.peers) {
+    std::string name;
+    if (ctx_.lobby.isHost()) {
+      const auto guest = std::ranges::find(guestsIn, peer.id, &CoopConnection::Guest::id);
+      name = guest != guestsIn.end() ? guest->link->remoteName() : std::string{};
+    } else {
+      name = ctx_.lobby.connection().seating().remoteName();
+    }
+    if (name.empty() || name == peer.name) {
+      continue;
+    }
+    peer.name = name;
+    peer.label = ctx_.lobby.isHost() ? coopPlayerLabel(peer.id, name) : coopPeerLabel(false, name);
+    if (ctx_.state.hostWorld) {
+      ctx_.state.hostWorld->rename(peer.id, name);
+    }
+  }
 }
 
 void CoopPeerSync::poll(PlaySession* play) {

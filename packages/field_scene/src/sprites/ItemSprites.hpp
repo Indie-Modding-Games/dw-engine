@@ -40,13 +40,16 @@ struct FlyingItemSprite {
   glm::vec3 position{0.0F};
   std::int32_t icon = 0;
   std::uint8_t palette = 0;
+  // Tells this item from the others in the air (a co-op battle has one per player), so each keeps
+  // its own glide.
+  std::uint16_t key = 0;
 };
 
 struct ItemSpritesState {
   std::vector<GroundItemSprite> groundItems;
   std::optional<HeldItemSprite> heldItem;
-  std::optional<FlyingItemSprite> flyingItem;
-  PoseGlide flyingGlide;
+  std::vector<FlyingItemSprite> flyingItems;
+  std::map<std::uint16_t, PoseGlide> flyingGlides;
   // The billboard textures of the items' image by palette, and of the shadow (nullopt as the key),
   // or nothing for one that failed to load.
   std::map<std::optional<std::uint8_t>, std::optional<std::size_t>> groundItemTextures;
@@ -70,6 +73,8 @@ public:
   // The item flying through the air, drawn until replaced; nullopt for none.
   // With smooth motion the item glides to each new place over a battle frame (PoseGlide).
   void setFlyingItem(std::optional<FlyingItemSprite> item);
+  // Every item in the air at once, drawn until replaced (co-op: one thrown by each player).
+  void setFlyingItems(std::vector<FlyingItemSprite> items);
   // The ground items' billboards.
   void drawGroundItems();
   std::optional<std::size_t> groundItemTexture(std::optional<std::uint8_t> palette);

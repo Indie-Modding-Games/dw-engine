@@ -389,6 +389,8 @@ que el jugador deja, hasta 99 de cada objeto, y lo escribe en la partida; la pan
 (`apps/game: ItemKeeperScreen`) pregunta, enseña las dos ventanas y despide. Medido con el original en el mostrador
 (capturas `orig/bank/keeper-open.png`, `keeper-row4.png`, `keeper-moved-one.png`).
 
+En el teclado, Escape sale de la visita igual que cancelar (mejora del motor: antes no hacía nada ahí, y quien no conocía Retroceso no podía salir).
+
 | Ajuste | Valor | Qué es |
 |---|---|---|
 | `item_keeper.phase` | texto | `ask`, `choice`, `windows`, `description`, `farewell` o `closed` |

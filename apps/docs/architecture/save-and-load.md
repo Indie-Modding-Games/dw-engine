@@ -331,6 +331,7 @@ New keys; the texts are ours, not those from the disc.
 | `save.slots.empty` | Not used | `Sin usar` |
 | `save.slots.damaged` | Damaged save | `Partida dañada` |
 | `save.slots.newer` | From a newer version | `De una versión más nueva` |
+| `save.slots.pack` | Needs the {pack} pack | `Necesita el paquete {pack}` |
 | `save.slots.autosave` | Old autosave {number} | `Autoguardado antiguo {number}` |
 | `save.slots.no_save` | Play without saving | `Jugar sin guardar` |
 | `save.slots.no_save_warning` | You won't be able to save this game. Start anyway? | `No podrás guardar esta partida. ¿Empezar igualmente?` |
@@ -347,6 +348,7 @@ New keys; the texts are ours, not those from the disc.
 | `save.damaged_use_backup` | This save is damaged. Load the previous copy? | `Esta partida está dañada. ¿Cargar la copia anterior?` |
 | `save.damaged_no_backup` | This save is damaged and has no copy. | `Esta partida está dañada y no tiene copia.` |
 | `save.too_new` | This save is from a newer version of the game. | `Esta partida es de una versión más nueva del juego.` |
+| `save.pack_missing` | This save needs a pack that is not installed: | `Esta partida necesita un paquete que no está instalado:` |
 | `save.home_damaged` | This adventure's save is damaged. Save over it? | `La partida de esta aventura está dañada. ¿Guardar encima?` |
 | `save.home_other` | This slot holds another adventure. Save over it? | `Esta ranura tiene otra aventura. ¿Guardar encima?` |
 | `save.home_newer` | This slot holds a save from a newer version of the game. It cannot be saved over. | `Esta ranura tiene una partida de una versión más nueva del juego. No se puede guardar encima.` |
@@ -367,6 +369,7 @@ name (`dialog.file`).
 | Damaged game (cannot be read, cut off, wrong sum or YAML) | Copy 1 if 0 fails; if both do, "data error" and back to the title screen (`main_menu.c: tickMainMenu: 3758-3774`) | The list marks it "damaged". Choosing it: if there is a `.bak`, "load the previous copy?" → `loadBackup`; if not, a notice and it stays in the list. It is never erased or overwritten on its own |
 | A section cannot be read or migrated | — | Load error, transactional load: the app stays on the title screen, the slot does not change |
 | Version newer than the game | — | The list shows it as "from a newer version" (the `problem` of `SlotInfo`), it cannot be loaded or overwritten when starting |
+| Ruleset the packs lack (an expansion not installed) | — | The list shows "needs the <pack> pack" (state `pack`, dimmed when continuing, skipped by the newest-save choice); choosing it says which pack is missing and loads nothing; it can still be erased |
 | Older version | — | It is migrated on loading without asking ([save.md](save.md)); the file on disk does not change until the next save, which leaves the old version in `.bak` |
 | Game saved before a system's section existed | — | The `readMissing` of its system ([save.md](save.md)); for `story`, a new game plus the raised species |
 | Game saved on a map of a pack that is not mounted now | — | Engine addition: every save keeps the mounted packs (the `packs` section: ids and versions; `savedPacksOf`). A place on a `<pack>:<map>` whose pack is not mounted, or whose map no pack has, is dropped: the game goes on at the field's start (`field/warps` `start`) and the save indicator shows `save.pack_map_gone` (`SessionPackRecord.hpp`). A save without the section loads as before |

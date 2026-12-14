@@ -70,6 +70,7 @@ public:
     return found == entities_.end() ? std::nullopt : std::optional{found->second};
   }
   [[nodiscard]] std::optional<std::int64_t> talkedTo() const override { return touchedBy_; }
+  [[nodiscard]] std::optional<std::int64_t> sectionOwner() const override { return owner; }
   void startBattle(const ScriptedBattle& battle) override { started = battle; }
   std::optional<BattleOutcome> battleOutcome() override { return std::exchange(outcome, {}); }
   void startCameraReturn() override {
@@ -80,6 +81,8 @@ public:
   void holdAfterFixedFight() override {}
 
   std::optional<ScriptedBattle> started;
+  // The NPC whose section runs, when the story says so.
+  std::optional<std::int64_t> owner;
   // The outcome the next poll reads, and the camera's pans back onto the player.
   std::optional<BattleOutcome> outcome;
   int cameraReturns = 0;
@@ -96,6 +99,37 @@ FakeBattle bridge() {
   return FakeBattle{{{5, 2}, {6, 3}, {7, 4}}, 7};
 }
 
+// The player came from map 3 into map 5.
+ScreenHistory walkedIntoMap5() {
+  ScreenHistory screens;
+  screens.start(3, 0);
+  screens.enter(5, 2);
+  return screens;
+}
+
+// A section whose outcome variable is at 1, the player just walked into map 5 and the battle asked
+// for started.
+struct StartedBattle {
+  StartedBattle() {
+    REQUIRE(state.setVariable(Rules.outcomeVariable, 1));
+    task = battles.startBattle();
+    REQUIRE(task.has_value());
+  }
+
+  FakeState state;
+  FakeBattle battle = bridge();
+  ScreenHistory screens = walkedIntoMap5();
+  StoryBattles battles{state, battle, screens, Rules};
+  decltype(std::declval<StoryBattles&>().startBattle()) task;
+};
+
+// The battle the story started fights the NPC at `entity`, with a flight allowed.
+void checkFights(const FakeBattle& battle, std::int64_t entity) {
+  REQUIRE(battle.started.has_value());
+  CHECK(battle.started->enemies == std::vector<std::int64_t>{entity});
+  CHECK(battle.started->joinable);
+}
+
 } // namespace
 
 TEST_CASE("a battle with none predefined fights the NPC that touched the player") {
@@ -104,9 +138,7 @@ TEST_CASE("a battle with none predefined fights the NPC that touched the player"
   ScreenHistory screens;
   StoryBattles battles{state, battle, screens, Rules};
   REQUIRE(battles.startBattle().has_value());
-  REQUIRE(battle.started.has_value());
-  CHECK(battle.started->enemies == std::vector<std::int64_t>{4});
-  CHECK(battle.started->joinable);
+  checkFights(battle, 4);
   CHECK_FALSE(battle.started->fixedFight);
   CHECK_FALSE(battle.started->predefined);
 }
@@ -193,15 +225,8 @@ TEST_CASE("a fixed fight won leaves the camera where it is") {
 TEST_CASE("a battle that cannot start is taken as a flight, never as a win") {
   // Before, the game reported a victory when it could not start a story battle (no enemy on the
   // map, a species missing from the content), and the section went on as if the fight was won.
-  FakeState state;
-  REQUIRE(state.setVariable(Rules.outcomeVariable, 1));
-  FakeBattle battle = bridge();
-  ScreenHistory screens;
-  screens.start(3, 0);
-  screens.enter(5, 2);
-  StoryBattles battles{state, battle, screens, Rules};
-  const auto task = battles.startBattle();
-  REQUIRE(task.has_value());
+  StartedBattle fight;
+  auto& [state, battle, screens, battles, task] = fight;
   battle.outcome = BattleOutcome::NotStarted;
   const TaskStep step = (*task)->tick();
   const auto* back = std::get_if<TaskMapChange>(&step);
@@ -216,15 +241,8 @@ TEST_CASE("a battle that cannot start is taken as a flight, never as a win") {
 TEST_CASE("a battle the shared world refuses ends the section where it stands, with no flight") {
   // Co-op holds its battles while one runs or a partner dies: the refusal used to run the flight
   // and send the group back to the previous screen on every touch.
-  FakeState state;
-  REQUIRE(state.setVariable(Rules.outcomeVariable, 1));
-  FakeBattle battle = bridge();
-  ScreenHistory screens;
-  screens.start(3, 0);
-  screens.enter(5, 2);
-  StoryBattles battles{state, battle, screens, Rules};
-  const auto task = battles.startBattle();
-  REQUIRE(task.has_value());
+  StartedBattle fight;
+  auto& [state, battle, screens, battles, task] = fight;
   battle.outcome = BattleOutcome::Refused;
   CHECK(std::holds_alternative<TaskEnded>((*task)->tick()));
   CHECK(screens.place().screen == 5);
@@ -239,4 +257,29 @@ TEST_CASE("a battle the shared world refuses ends the section where it stands, w
   REQUIRE(again.has_value());
   battle.outcome = BattleOutcome::Victory;
   CHECK(std::holds_alternative<TaskRunning>((*again)->tick()));
+}
+
+TEST_CASE("a battle with nobody known as talked to fights the NPC whose section starts it") {
+  // The contact that names the NPC talked to can be gone by the time start_battle runs; the
+  // section's own NPC is the enemy, as the opening fights need.
+  FakeState state;
+  FakeBattle battle{{{5, 2}, {6, 3}, {7, 4}}, std::nullopt};
+  battle.owner = 7;
+  ScreenHistory screens;
+  StoryBattles battles{state, battle, screens, Rules};
+  REQUIRE(battles.startBattle().has_value());
+  checkFights(battle, 4);
+}
+
+TEST_CASE("a battle with no enemy to name ends its section, never a flight") {
+  FakeState state;
+  FakeBattle battle{{{5, 2}, {6, 3}, {7, 4}}, std::nullopt};
+  ScreenHistory screens = walkedIntoMap5();
+  StoryBattles battles{state, battle, screens, Rules};
+  const auto task = battles.startBattle();
+  REQUIRE(task.has_value());
+  CHECK_FALSE(battle.started.has_value());
+  CHECK(std::holds_alternative<TaskEnded>((*task)->tick()));
+  CHECK(screens.place().screen == 5);
+  CHECK(battles.counters().fled == 0);
 }

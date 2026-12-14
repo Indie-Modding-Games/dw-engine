@@ -28,11 +28,6 @@ body {
 	color: #f2f0e1;
 }
 
-/* The pixel fonts have no condensed letters: a name too wide for its field is only drawn narrower. */
-.original-condensed {
-	font-family: inherit;
-}
-
 /* A window (orig.css .obox): ink, light blue, ink and blue lines and the navy fill, at 94 % over what is behind it.
    The gold corner brackets (.brk) are added per window with nb-brk-tl and nb-brk-br. Every window with text over the
    scene uses this opaque nb-box; the see-through nb-half is only for HUD pieces (battle, curling). */

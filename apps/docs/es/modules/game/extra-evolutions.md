@@ -187,8 +187,9 @@ compañeros se deslizaban en reposo y un paseo guionizado solo acababa por su l�
 Túnel Taladro con `evan`). Cada uno conserva su reposo y toma los demás clips de la especie que copia, cuyo esqueleto
 comparte (`grey`, `mtgr`, `sead`, `monz`, `hoee`, `vand`; `evan` es `vand` a 1,35 veces su tamaño), así que sus técnicas
 son las de la lista de ataques que le da el combate, la de su sustituto. `vand` presta los clips que usa como compañero,
-los suyos y los que su receta hace a partir de `devi` (`animation::partnerDonor`). `cegr` y `cemg` conservan la lista
-de relleno del original (16 veces Torre de fuego) y pelean con ella.
+los suyos y los que su receta hace a partir de `devi` (`animation::partnerDonor`). `cegr` y `cemg` guardan en su fila la
+lista de relleno del original (16 veces Torre de fuego), así que como compañeros pelean con los movimientos de la especie
+que copian (`BattleSpeciesRows`); un personaje con ese relleno y sin homónimo lo conserva.
 `partner_species_clips_tests`: "every species with a model walks and runs as the partner".
 
 ## Árbol de evolución

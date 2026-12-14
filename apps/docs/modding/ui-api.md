@@ -69,6 +69,7 @@ between game versions.
 
 | Version | Changes |
 |---|---|
+| 0.53.0 | The touch buttons' size and opacity and the screen's refresh rate: the options `touch_scale`, `touch_opacity` and `refresh_rate`, and the settings `touch.available` and `refresh_rate.available` that tell whether the run has touch buttons or a refresh rate to ask for |
 | 0.52.0 | `ui.upper` and `ui.lower` take an optional language and write capitals as it does (Turkish İ and ı, Greek capitals without accents), and know Vietnamese letters |
 | 0.49.0 | The `weather` namespace: `weather.battle()` gives the field's weather in the battle under way (`kind`, and the specialties it favours, `up`, and hinders, `down`, as text keys), from the settings `battle.weather.kind`, `battle.weather.up.<n>.name` and `battle.weather.down.<n>.name`; the `weather_effects` option |
 | 0.50.0 | The settings `partner.weather.likes` and `partner.weather.dislikes`: the weather the partner's species likes and dislikes, for the status page (the `weather_effects` option) |
@@ -131,7 +132,7 @@ versus, the online rooms, the co-op game's tag and notices and the story boxes (
 ## Reference
 
 <!-- ui-api:generated -->
-UI API version: **0.52.0**.
+UI API version: **0.53.0**.
 
 ### `ui`
 
@@ -367,6 +368,11 @@ UI API version: **0.52.0**.
 | `fullscreen` | option | yes/no | Full screen or windowed. |
 | `vsync` | option | yes/no | Vertical sync. |
 | `ui_scale` | option | number | The interface's scale; 1 is the normal one. |
+| `touch.available` | setting | yes/no | The run has touch buttons: the options page lists their size and opacity. |
+| `refresh_rate.available` | setting | yes/no | The screen's refresh rate can be asked for (Android): the options page lists it. |
+| `touch_scale` | option | number | The touch buttons' size, in percent. |
+| `touch_opacity` | option | number | The touch buttons' opacity, in percent. |
+| `refresh_rate` | option | number | The screen's refresh rate asked of the system: 0 lets it choose. |
 | `ui_skin` | option | text | The interface's skin. |
 | `ui_addon` | option | text | The whole interface: default (the game's) or the id of one in ui/addons; applied when the menu closes. |
 | `ui_addons` | setting | text | The interfaces offered, ids separated by spaces, default first. |

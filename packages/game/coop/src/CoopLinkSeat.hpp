@@ -25,7 +25,7 @@ public:
   LinkSeat(Identity identity, std::string catalogHash, std::string playerName,
            PlayerId guestId = GuestPlayerId);
 
-  [[nodiscard]] std::optional<PlayerId> remotePlayer() const { return remotePlayer_; }
+  [[nodiscard]] std::optional<PlayerId> remotePlayer() const { return remote_.player; }
   // This side's own player id: the host's, or the one the host's welcome gave this guest.
   [[nodiscard]] PlayerId localPlayer() const { return localPlayer_; }
   // On the host: the id this link's guest gets in the welcome. A room of up to four players keeps
@@ -41,12 +41,14 @@ public:
   [[nodiscard]] std::uint64_t seatKey() const { return seatKey_; }
   // The other player's name (its online profile): the guest's, from its hello, on the host; the
   // host's, from its welcome, on the guest. Empty until the link is ready, or from an older host.
-  [[nodiscard]] const std::string& remoteName() const { return remoteName_; }
+  [[nodiscard]] const std::string& remoteName() const { return remote_.name; }
 
 protected:
   // The guest's hello; `rejoinKey`: the seat key of the room it dropped from (0: new).
   [[nodiscard]] Hello hello(std::uint64_t rejoinKey) const;
   void assign(PlayerId guestId) { guestId_ = guestId; }
+  // The other player's name told after the hello (PlayerName).
+  void rename(std::string name) { remote_.name = std::move(name); }
   // The host's welcome for a guest's hello: accepted, that guest is the remote player.
   [[nodiscard]] Welcome welcome(const Hello& hello);
   // The guest takes the host's accepted welcome; false for one that does not fit.
@@ -60,9 +62,11 @@ private:
   std::function<Admission(const Hello&)> admission_;
   PlayerId guestId_ = GuestPlayerId;
   PlayerId localPlayer_ = HostPlayerId;
-  std::optional<PlayerId> remotePlayer_;
   std::uint64_t seatKey_ = 0;
-  std::string remoteName_;
+  struct Remote {
+    std::optional<PlayerId> player;
+    std::string name;
+  } remote_;
 };
 
 } // namespace dwe::game::coop

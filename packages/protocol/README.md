@@ -1,6 +1,6 @@
 # protocol
 
-The network messages of online play: co-op (`dwe::game::coop`, 62 messages) and versus (`dwe::game::versus`, 5),
+The network messages of online play: co-op (`dwe::game::coop`, 63 messages) and versus (`dwe::game::versus`, 5),
 and the signaling server's room list. `netplay.yaml` describes them; `packages/tooling/codegen/netplay.py` turns it
 into each protocol's structs, kinds, traits and codec at build time, the C++ room list record of `dwe::net`
 (`packages/engine/net`) and the TypeScript types of the signaling server (`apps/versus-signal/src/generated/netplay.ts`,
@@ -28,7 +28,7 @@ graph LR
   goldens[tests/codec/goldens] -->|VersionTests| messages
 ```
 
-Compatibility: co-op protocol 24 adds the plate's stance delay seconds; protocol 23 carried the fourth technique's place
+Compatibility: co-op protocol 25 adds the name a player tells after its hello (`PlayerName`), and no other message's bytes changed from 24 (`coop-v24.txt` keeps those); co-op protocol 24 adds the plate's stance delay seconds; protocol 23 carried the fourth technique's place
 in a fighter's equipped moves. From 23 on the battle messages are not the previous release's bytes, and a co-op of mixed
 versions reads no battle of it; co-op protocol 22 only added the hello's trailing catalog hash, so its messages without
 one are protocol 21's bytes (`coop-v21.txt` keeps those). `tests/codec/goldens` holds the bytes a release's codec wrote

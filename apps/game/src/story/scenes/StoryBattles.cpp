@@ -97,9 +97,15 @@ void StoryBattles::startBattle(session::StoryScenes& scenes, BattleScreen& battl
     handOver(scenes, npcs, request);
     return;
   }
+  if (npcs.empty()) {
+    // No enemy on this map: the section ends where it stands, never as a flight to another map.
+    core::logError("[port:battle] startBattle (tamer.c:832): no enemy of the map's NPCs");
+    scenes.requests().battleFinished(game::story::BattleOutcome::Refused);
+    return;
+  }
   auto started = [&]() -> core::Result<void> {
-    if (species == nullptr || npcs.empty()) {
-      return core::fail("no enemy of the map's NPCs");
+    if (species == nullptr) {
+      return core::fail("no species table");
     }
     auto battleRequest = mapBattleRequest(scene.field(), scene.queries().map(), *species, npcs);
     if (!battleRequest) {
@@ -120,7 +126,7 @@ void StoryBattles::startBattle(session::StoryScenes& scenes, BattleScreen& battl
 void StoryBattles::handOver(session::StoryScenes& scenes, const std::vector<std::size_t>& npcs,
                             const game::story::ScriptedBattle& request) {
   if (npcs.empty()) {
-    scenes.requests().battleFinished(game::story::BattleOutcome::NotStarted);
+    scenes.requests().battleFinished(game::story::BattleOutcome::Refused);
     return;
   }
   HandedBattle handed{

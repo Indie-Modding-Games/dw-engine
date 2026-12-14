@@ -225,7 +225,7 @@ bool reacting(const BattleScreenState& s) {
   const game::battle::FighterId own = s.coop.localFighter.value_or(game::battle::PartnerId);
   return s.coop.shared || s.fight.battle->state().finisher.charging ||
          screens::deathCountdownTimerOf(*s.fight.battle, own) || s.hud.bagShown ||
-         s.throws.thrown.has_value() || s.fight.battle->state().thrownItem.has_value() ||
+         !s.throws.thrown.empty() || s.fight.battle->state().thrownItem.has_value() ||
          s.fight.battle->thrownItemOf(own).has_value();
 }
 

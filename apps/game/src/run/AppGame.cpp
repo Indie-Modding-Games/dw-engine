@@ -16,6 +16,7 @@
 #include "routes/GameplayRoutes.hpp"
 #include "run/AppCore.hpp"
 #include "save_indicator.hpp"
+#include "touch_hud/TouchOptions.hpp"
 #include "versus/VersusFeature.hpp"
 
 namespace dwe::app {
@@ -122,6 +123,7 @@ std::expected<void, int> publish(AppGame& game, AppCore& core) {
   game.settings->publish(autotest != nullptr ? std::optional{autotest->walksWithMouse()}
                                              : std::optional<bool>{});
   game.display->publish();
+  game.routes.touchOptions->publish();
   ui.setSetting(SaveIndicatorFigureSetting, core.figures.saveFigureLoaded());
   return core.ui.finish({.platform = *core.platform,
                          .shell = core.shell,
@@ -138,6 +140,9 @@ core::Result<void> addOptionRoutes(AppGame& game, AppCore& core) {
     return added;
   }
   if (auto added = options.add(game.display->options()); !added) {
+    return added;
+  }
+  if (auto added = options.add(*game.routes.touchOptions); !added) {
     return added;
   }
   return options.add(core.ui.addons());
@@ -228,6 +233,8 @@ std::expected<std::unique_ptr<AppGame>, int> AppGame::create(AppCore& core) {
                                         .flow = game->flow,
                                         .newGameLook = game->newGame->look()}},
   });
+  game->routes.touchOptions = std::make_unique<TouchOptions>(
+      TouchOptions::Deps{.ui = core.ui.ui(), .hud = core.touch->hud, .config = core.config});
   if (auto added = addAppRoutes(*game).and_then([&] { return addOptionRoutes(*game, core); });
       !added) {
     core::logError("game: the app's routes: {}", added.error().message);

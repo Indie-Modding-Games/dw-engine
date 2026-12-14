@@ -24,6 +24,7 @@ class NewGameFlow;
 class SettingsApply;
 class TitleController;
 struct ToolCommands;
+class TouchOptions;
 class VersusLink;
 struct AppCore;
 
@@ -31,6 +32,7 @@ struct AppCore;
 struct AppRoutes {
   std::unique_ptr<TitleController> title;
   std::unique_ptr<ToolCommands> tools;
+  std::unique_ptr<TouchOptions> touchOptions;
 };
 
 // The game a run plays once its core is open: the input and the scripts, the title, the game's

@@ -59,7 +59,7 @@ local function label_of(entry)
       end
     end
   else
-    table.insert(parts, t("save.slots." .. state))
+    table.insert(parts, t("save.slots." .. state, { pack = field(entry, "pack") }))
   end
   return table.concat(parts, " · ")
 end
@@ -71,7 +71,7 @@ local function entry_lines(row, boxed)
   if state == "empty" then
     return { t("save.slots.empty"), "" }
   elseif state ~= "saved" then
-    return { t("save.slots." .. state), "" }
+    return { t("save.slots." .. state, { pack = field(row.entry, "pack") }), "" }
   end
   local parts = {}
   local place = { named(row.entry, "map"), played(row.entry), field(row.entry, "updated") }

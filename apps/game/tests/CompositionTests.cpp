@@ -55,6 +55,7 @@
 #include "shop/shops/ShopHaggleScreen.hpp"
 #include "shop/shops/ShopScreen.hpp"
 #include "sleep/sleep/SleepScreen.hpp"
+#include "touch_hud/TouchOptions.hpp"
 #include "tournament/bracket/TournamentScheduleScreen.hpp"
 #include "tournament/medals/AwardScreen.hpp"
 
@@ -75,7 +76,8 @@ using RunOptionTypes =
     std::tuple<std::type_identity<SceneOptions>, std::type_identity<SoundOptions>,
                std::type_identity<GameRuleOptions>, std::type_identity<BattleRewardOptions>,
                std::type_identity<CoopOptions>, std::type_identity<UiToggleOptions>,
-               std::type_identity<DisplayOptions>, std::type_identity<UiAddonChanger>>;
+               std::type_identity<DisplayOptions>, std::type_identity<UiAddonChanger>,
+               std::type_identity<TouchOptions>>;
 
 class CountedFeature final : public modules::FeatureLifecycle {
 public:

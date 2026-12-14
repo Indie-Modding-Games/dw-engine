@@ -14,6 +14,7 @@
 #include "coop/trades/CoopTrades.hpp"
 #include "coop/world/CoopSync.hpp"
 #include "dev_tools.hpp"
+#include "net/CoopNames.hpp"
 #include "online/OnlineFeature.hpp"
 #include "play/session/PlaySession.hpp"
 #include "routes/RouteRun.hpp"
@@ -36,6 +37,24 @@ core::Result<game::save::SaveFile> readSaveSlot(const assets::VirtualFileSystem&
   }
   game::save::SaveSlots slots{*storage, *settings};
   return backup ? slots.loadBackup(slot) : slots.load(slot);
+}
+
+// The tamer of the save played last, for a player whose profile has no name (#499).
+std::string recentTamer(const assets::VirtualFileSystem& files, const Options& options) {
+  auto storage = saveStorageFor(options, true);
+  auto settings = game::save::loadSaveSettings(files);
+  if (!storage || !settings) {
+    return {};
+  }
+  const std::vector<game::save::SlotInfo> listed =
+      game::save::SaveSlots{*storage, *settings}.list();
+  return newestTamer(listed);
+}
+
+// A room's command: one that may host or join, which is when the name goes out.
+bool opensRoom(contract::CommandId id) {
+  const std::string_view name = contract::commandName(id);
+  return name.starts_with("coop_") || name.starts_with("online_");
 }
 
 } // namespace
@@ -61,7 +80,12 @@ void CoopRooms::restoreSettings() {
 }
 
 void CoopRooms::applyProfile() {
-  ctx_->lobby.connection().player().setPlayerName(ctx_->online.profile().name());
+  const OnlineProfile& profile = ctx_->online.profile();
+  ctx_->lobby.connection().player().setPlayerName(coopPlayerName(
+      {.profile = profile.name(),
+       .profileNamed = profile.named(),
+       .chosen = {},
+       .recent = profile.named() ? std::string{} : recentTamer(ctx_->files, ctx_->options)}));
   ctx_->lobby.connection().player().setPlayerIcon(ctx_->online.profile().icon());
   ctx_->lobby.options().setRelayOnly(ctx_->online.profile().relayOnly());
   deps_.versus.setRelayOnly(ctx_->online.profile().relayOnly());
@@ -124,6 +148,9 @@ void CoopRooms::followHost(PlaySession& play) {
 }
 
 void CoopRooms::act(contract::CommandId id, const ui::UiValue& value) {
+  if (!ctx_->online.profile().named() && opensRoom(id)) {
+    applyProfile();
+  }
   static_cast<void>(routeCommand(commands_, id, value));
 }
 

@@ -86,6 +86,19 @@ TEST_CASE("a partner of a species that lists no move fights with its namesake's 
       dwe::assets::listsMoves(*adapters.battle->tables().species().table()->find("agum_copy")));
 }
 
+TEST_CASE("a partner of a story scene's copy fights with its namesake's moves, not the filler") {
+  const TestPacks packs;
+  Adapters adapters;
+  auto session = sessionWithBattle(packs, adapters);
+  const auto& rows = adapters.battle->tables().species();
+  const DigimonRow* scene = rows.rowOf("agum_scene");
+  REQUIRE(scene != nullptr);
+  CHECK(scene->moves == rows.rowOf("agum")->moves);
+  // The table keeps the scene's row, and a character with no namesake keeps its filler.
+  CHECK(dwe::assets::listsFillerMoves(*rows.table()->find("agum_scene")));
+  CHECK(dwe::assets::listsFillerMoves(*rows.rowOf("elder")));
+}
+
 TEST_CASE("a new game's partner of a species with its own position learns and equips that one") {
   // partner_impl.c: initializePartner: the second starting species equips and learns position 2.
   const TestPacks packs;

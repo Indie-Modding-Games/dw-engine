@@ -152,6 +152,8 @@ derecho, como los dos `Shift` del `walk`); también valen `Retroceso`, el clic d
 `{prompt:cancel}` dibujan la cap «CTRL» en teclado, y la pista de la caja de pausa («Esc Opciones») se muestra también en
 teclado.
 
+Las pantallas que abre la historia (banco de objetos, tiendas, lista de descarte, gramola, intercambios) no tienen página de opciones que abrir, así que ahí `Esc`, `F10` y el Back del mando también salen, como `cancel` (`PlayInputs::leaveWithEscape`).
+
 
 ## Controles táctiles (Android)
 

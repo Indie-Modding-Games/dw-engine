@@ -57,7 +57,8 @@ UiValue valueOf(const ScreenSettings& settings, std::string_view name) {
 SaveNames names() {
   return {.species = [](std::string_view id) { return "names." + std::string{id}; },
           .map = [](std::string_view) { return std::string{}; },
-          .mode = [](std::string_view id) { return "modes." + std::string{id} + "_name"; }};
+          .mode = [](std::string_view id) { return "modes." + std::string{id} + "_name"; },
+          .rulesetInstalled = {}};
 }
 
 // Three manual slots: an empty slot 1, a save in slot 2, a damaged slot 3 with its backup; and an
@@ -146,6 +147,34 @@ TEST_CASE("continue lists the saves and says why one cannot be loaded") {
                                      .question = false,
                                      .startOnYes = false});
   CHECK_FALSE(flow.answer(true).has_value());
+}
+
+TEST_CASE("a save of a ruleset the packs lack says which pack it needs and is not continued") {
+  Slots slots;
+  SaveFile expansion = saveOf("agumon");
+  expansion.header.rulesetId = "expansion";
+  expansion.header.updated += std::chrono::days{1};
+  REQUIRE(slots.slots.save(Slot1, expansion).has_value());
+  SaveNames known = names();
+  known.rulesetInstalled = [](std::string_view id) { return id == "original"; };
+  SaveFlow flow{&slots.slots, known};
+
+  const ScreenSettings list = flow.open(SlotListMode::Continue);
+  CHECK(valueOf(list, "save.slot.0.number") == UiValue{1.0});
+  CHECK(valueOf(list, "save.slot.0.state") == UiValue{std::string{"pack"}});
+  CHECK(valueOf(list, "save.slot.0.pack") == UiValue{std::string{"expansion"}});
+  CHECK(valueOf(list, "save.slot.1.state") == UiValue{std::string{"saved"}});
+  CHECK(valueOf(list, "save.slot.1.pack") == UiValue{std::string{}});
+  // The newest save the packs can play is the one continuing starts on, not the newer expansion
+  // one.
+  CHECK(valueOf(list, "save.slots.newest") == UiValue{1.0});
+
+  CHECK(flow.choose(0) == SaveDialog{.text = "save.pack_missing",
+                                     .file = "expansion",
+                                     .question = false,
+                                     .startOnYes = false});
+  CHECK_FALSE(flow.answer(true).has_value());
+  CHECK(flow.choose(1)->question);
 }
 
 TEST_CASE("erase lists the saves this game can write and erases the one confirmed") {

@@ -35,6 +35,12 @@ private:
   // Whether it tried to add the guest this frame (one a frame).
   bool attach(CoopPeer& peer, PlaySession& play);
   void poll(PlaySession* play);
+  // This player's name in the room: its profile's, else its game's tamer (#499).
+  [[nodiscard]] std::string ownName(PlaySession* play) const;
+  // An unnamed profile tells the others the tamer of the game it plays, once.
+  void shareName(PlaySession* play, const Guests& guestsIn);
+  // The names the others told after their hello reach their labels and the roster.
+  void refreshNames(const Guests& guestsIn);
 
   CoopContext& ctx_;
 };

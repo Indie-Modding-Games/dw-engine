@@ -70,6 +70,12 @@ void ItemKeeperScreen::press(const input::InputState& input) {
     return;
   }
   visit_.jumpHeld = input.isDown("walk");
+  // The keyboard's Escape leaves too, as the one key players try first.
+  if (input.wasPressed("settings") && visit_.phase != ItemKeeperPhase::Ask) {
+    act("cancel");
+    visit_.confirm.stop();
+    return;
+  }
   if (visit_.phase == ItemKeeperPhase::Description) {
     if (input.wasPressed("pause") || input.wasPressed("menu") || input.wasPressed("alt") ||
         input.wasPressed("extra")) {

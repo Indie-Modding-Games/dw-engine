@@ -152,6 +152,9 @@ right, like the two `Shift` keys of `walk`); `Backspace`, the right click and th
 `{prompt:cancel}` prompts draw the "CTRL" keycap on the keyboard, and the pause box hint ("Esc Options") is shown on
 the keyboard too.
 
+The screens the story opens (item bank, shops, discard list, jukebox, trades) have no options page to open, so there `Esc`,
+`F10` and the pad's Back also leave, like `cancel` (`PlayInputs::leaveWithEscape`).
+
 
 ## Touch controls (Android)
 

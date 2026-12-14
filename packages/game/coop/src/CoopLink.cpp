@@ -26,7 +26,7 @@ net::Lane laneFor(const Message& message) {
 bool hostReceives(const Message& message) {
   if (const auto* chunk = std::get_if<ProfileChunk>(&message))
     return chunk->kind == ProfilePayloadKind::GuestSave;
-  return holdsAny<Commands, ViewState, PlayerState, Ready, SyncReport>(message) ||
+  return holdsAny<Commands, ViewState, PlayerState, Ready, SyncReport, PlayerName>(message) ||
          // What the guest's game changed of the shared world, and its takes (#357).
          holdsAny<WorldAsk, ItemClaim, PileAsk>(message) ||
          holdsAny<BattleAsk, BattleAction, BattleOffer>(message) ||
@@ -44,7 +44,8 @@ bool hostReceives(const Message& message) {
 bool guestReceives(const Message& message) {
   if (const auto* chunk = std::get_if<ProfileChunk>(&message))
     return chunk->kind == ProfilePayloadKind::HostSave;
-  return holdsAny<JoinState, Snapshot, PlayerCorrection, Roster, Lobby, SyncWatch>(message) ||
+  return holdsAny<JoinState, Snapshot, PlayerCorrection, Roster, Lobby, SyncWatch, PlayerName>(
+             message) ||
          holdsAny<WorldChange, WorldSync, GroundItems, ClaimAnswer, PoopPiles, PileAnswer>(
              message) ||
          // Free roam (#450): the players of a host-less map and a map's live edits.
@@ -178,6 +179,13 @@ void CoopLink::handle(const Message& message) {
   }
   if (const auto* leaveMessage = std::get_if<Leave>(&message)) {
     heardLeave(leaveMessage->reason);
+    return;
+  }
+  if (const auto* name = std::get_if<PlayerName>(&message);
+      name != nullptr && phase() == LinkPhase::Ready) {
+    // The link's own other side: the host's name on a guest, the guest's on the host.
+    if (side_ == Side::Host || name->player == HostPlayerId)
+      rename(name->name);
     return;
   }
   if (phase() == LinkPhase::Ready && directionAllowed(side_, message))

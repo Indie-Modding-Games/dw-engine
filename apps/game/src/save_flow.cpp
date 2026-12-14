@@ -68,12 +68,23 @@ std::string keyOf(const std::function<std::string(std::string_view)>& name, std:
   return name && !id.empty() ? name(id) : std::string{};
 }
 
-// The listed entry saved last, the one continuing starts on; nothing when none holds a save.
-std::optional<std::size_t> newestEntry(const std::vector<SlotInfo>& listed) {
+// The ruleset a saved game needs when the packs lack it; empty when they have it.
+std::string missingPack(const SlotInfo& info, const SaveNames& names) {
+  if (info.state != SlotInfo::State::Saved || !info.header || !names.rulesetInstalled) {
+    return {};
+  }
+  const std::string& id = info.header->rulesetId;
+  return !id.empty() && !names.rulesetInstalled(id) ? id : std::string{};
+}
+
+// The listed entry saved last, the one continuing starts on; nothing when none holds a save the
+// packs can play.
+std::optional<std::size_t> newestEntry(const std::vector<SlotInfo>& listed,
+                                       const SaveNames& names) {
   std::optional<std::size_t> newest;
   for (std::size_t index = 0; index < listed.size(); ++index) {
     const SlotInfo& info = listed[index];
-    if (info.state == SlotInfo::State::Saved && info.header &&
+    if (info.state == SlotInfo::State::Saved && info.header && missingPack(info, names).empty() &&
         (!newest || info.header->updated > listed[*newest].header->updated)) {
       newest = index;
     }
@@ -89,7 +100,9 @@ void addEntry(screens::ScreenSettings& settings, std::size_t index, const SlotIn
   };
   add("kind", std::string{info.slot.kind == SlotKind::Manual ? "slot" : "autosave"});
   add("number", static_cast<double>(info.slot.index));
-  add("state", std::string{stateName(info.state)});
+  const std::string pack = missingPack(info, names);
+  add("state", pack.empty() ? std::string{stateName(info.state)} : std::string{"pack"});
+  add("pack", pack);
   const game::save::SaveHeader header = info.header.value_or(game::save::SaveHeader{});
   // main_menu.c: drawMainMenuStrings shows the partner's own name beside its species.
   add("nickname", header.summary.nickname);
@@ -163,7 +176,7 @@ screens::ScreenSettings SaveFlow::open(SlotListMode mode) {
   // autosaves still on disk. Continuing starts on the save written last (save.slots.newest, -1 for
   // none).
   const std::optional<std::size_t> newest =
-      mode_ == SlotListMode::Continue ? newestEntry(entries_) : std::nullopt;
+      mode_ == SlotListMode::Continue ? newestEntry(entries_, names_) : std::nullopt;
   screens::ScreenSettings settings{
       {.name = "save.slots.mode", .value = std::string{modeName(mode_)}},
       {.name = "save.slots", .value = static_cast<double>(entries_.size())},
@@ -198,6 +211,10 @@ std::optional<SaveDialog> SaveFlow::choose(std::size_t entry) {
     // cp01-record-new-adventure).
     return SaveDialog{.text = "save.confirm_new", .file = {}, .question = true, .startOnYes = true};
   case SlotInfo::State::Saved:
+    if (const std::string pack = missingPack(info, names_); !pack.empty()) {
+      return SaveDialog{
+          .text = "save.pack_missing", .file = pack, .question = false, .startOnYes = false};
+    }
     pending_ = PlayStart{
         .load = info.slot, .backup = false, .saveTo = std::nullopt, .choice = std::nullopt};
     // On yes, as the new game's question: the player chose this save a moment ago, and starting on
