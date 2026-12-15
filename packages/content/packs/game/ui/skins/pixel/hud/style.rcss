@@ -190,6 +190,24 @@
 	right: 0;
 }
 
+/* Its tail: a cream square turned on its corner under the pill's middle, the two lower sides inked like the rim, so
+   the balloon points down at the partner. */
+#field-partner-bubble.shown #field-partner-bubble-tail {
+	display: block;
+	position: absolute;
+	left: 50%;
+	top: 50dp;
+	width: 27dp;
+	height: 27dp;
+	margin-left: -13.5dp;
+	box-sizing: border-box;
+	border: 3dp #050c1a;
+	border-top-width: 0;
+	border-left-width: 0;
+	background-color: #f2f0e1;
+	transform: rotate(45deg);
+}
+
 /* The map's name over the fade (.bmaptitle): light grey with an ink drop. */
 #map-title {
 	font-family: "Pixel Body";

@@ -78,7 +78,7 @@ TEST_CASE("the stacked need bubble keeps five needs apart inside the window at e
     float width;
     bool row;
   };
-  for (const Look look : {Look{"original", 210.0F, false}, Look{"pixel", 312.0F, true}}) {
+  for (const Look look : {Look{"original", 210.0F, false}, Look{"pixel", 360.0F, true}}) {
     for (const Window& window : Windows) {
       for (const double x : {1.0, 50.0, 99.0}) {
         CAPTURE(look.skin);
@@ -124,7 +124,7 @@ TEST_CASE("the stacked need bubble keeps five needs apart inside the window at e
           }
           icons.push_back(*drawn);
         }
-        // The pill: five icons' room and the ends, a third of the original's 320-pixel screen; the
+        // The pill: five icons' room, 6 pixels between them and the ends; the
         // rings: three across.
         const float dp = static_cast<float>(window.height) / 720.0F * window.scale;
         CHECK(bubble->right - bubble->left == doctest::Approx(look.width * dp).epsilon(0.01));

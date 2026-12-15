@@ -24,8 +24,8 @@ It opens where the island map could open: on the field, the game running, no men
 
 ## Care bubbles
 
-Option `care_bubbles`. The partner's bubble also shows low HP and low MP (below 30% of the maximum), with the icon of
-the first item that heals it, and a "!" while a scold would count more (`MoodState::scoldBoost`). They come after
+Option `care_bubbles`. The partner's bubble also shows low HP and low MP (below 30% of the maximum), with the battle's
+heart for HP and its MP orb for MP, so the two never look alike, and a "!" while a scold would count more (`MoodState::scoldBoost`). They come after
 the original's needs and take turns with them, or join the stacked bubble.
 
 ## Sprint
