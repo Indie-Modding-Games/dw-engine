@@ -27,7 +27,15 @@
   on them (`packages/tooling/dev.sh affected`); everything when it touches a global input (the build, the toolchain, the
   content packs in `packages/content/`, `packages/testing/`), `ci.yml` or its scripts, or carries the `full-ci` label. `main` runs every test after each merge
   (`release.yml`, `pr-caches (ci)`). Each run keeps the compiler cache entries it compiled, so the next push of the
-  same pull request compiles only what changed since; they are deleted when the pull request closes. When the launcher, the gateway or the release scripts change, `launcher` also runs its tests.
+  same pull request compiles only what changed since; they are deleted when the pull request closes. When the launcher, the gateway or the release scripts change, `launcher` also runs its tests, and
+  `launcher (windows)` runs the launcher's tests on a real Windows.
+  The checks also cover what only a release used to build, so it breaks on the pull request and not on `main`:
+  `android-configure` configures the Android builds (the host `dwx` that cooks the packs and the arm64 game) on every
+  code change, in a few minutes; the whole `android` workflow (`android.yml`: every ABI and the APKs) runs when the
+  pull request touches Android, the launcher, the packaging, the CMake tooling or the dependencies. `release-dry-run`
+  runs the publish job's checks (`packages/tooling/ci/publish_checks.py`, `sign_apks.sh`) on throwaway APKs signed with
+  a throwaway key when `release.yml`, `android.yml` or those scripts change; their unit tests run with the release
+  scripts' tests.
   If the merge is going to publish a release, the `package (<computer>)` jobs also build the game packages for the
   four computers (they are not required); the merge publishes those same files in 2–4 min instead of building them
   again. For that, the pull request has to be **up to date with `main`** (`main` requires it) and it is best to merge
@@ -35,6 +43,10 @@
   ([Test release](modules/apps/launcher.md#test-release-every-merge-into-main)).
   Outside of pull requests are clang-tidy, the documentation site and the tests on a real Windows
   (`platform-check.yml`, every Monday): `packages/tooling/dev.sh check-full` runs them locally.
+- **Runs GitHub never started:** when a `Release` or `Platform check` run fails only because a hosted runner was never
+  acquired (the annotation "The job was not acquired by Runner", common on macOS), `rerun.yml` waits five minutes and
+  re-runs its failed jobs, up to two times (`packages/tooling/ci/rerun_unstarted.py`). A publish that failed only
+  because such a job left a computer missing counts as part of it; any other failure is never re-run.
 - **Releases:** every merge into `main` publishes a test release on its own (the launcher's "Testing" channel); one that
   has already been tested is promoted to stable by hand, with the same files. An urgent fix follows the same path.
   Details in [Publishing a release](modules/apps/launcher.md#publishing-a-release).
