@@ -6,6 +6,7 @@ import importlib.util
 import json
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -41,12 +42,15 @@ def run(run_id: int, *, path: str = packages.CI_WORKFLOW, event: str = "pull_req
             "repository": {"full_name": REPO}}
 
 
-def jobs(*, failed: tuple[str, ...] = (), missing: tuple[str, ...] = ()) -> dict:
+def jobs(*, failed: tuple[str, ...] = (), missing: tuple[str, ...] = (), running: tuple[str, ...] = ()) -> dict:
     """GET /repos/{repo}/actions/runs/{id}/jobs: the package jobs and some others."""
     listed = [{"name": "linux", "status": "completed", "conclusion": "success"},
               {"name": "mapper", "status": "completed", "conclusion": "failure"}]
     for platform in packages.PLATFORMS:
         if platform in missing:
+            continue
+        if platform in running:
+            listed.append({"name": packages.job_name(platform), "status": "in_progress", "conclusion": None})
             continue
         conclusion = "failure" if platform in failed else "success"
         listed.append({"name": packages.job_name(platform), "status": "completed",
@@ -96,38 +100,71 @@ def every_platform(run_id: int, **kwargs) -> dict[str, list[dict]]:
     return {p: [artifact(p, run_id, **kwargs)] for p in packages.PLATFORMS}
 
 
+LINUX_RUNNER = ("linux-x86_64", "windows-x86_64")
+MACOS = ("darwin-aarch64", "darwin-x86_64")
+
+
+def only(run_id: int, platforms: tuple[str, ...], **kwargs) -> dict[str, list[dict]]:
+    return {p: [artifact(p, run_id, **kwargs)] for p in platforms}
+
+
 class FindRun(unittest.TestCase):
     def setUp(self):
         self.log: list[str] = []
 
-    def find(self, api) -> int | None:
+    def find(self, api) -> packages.Promotion | None:
         return packages.find_run(api, REPO, TREE, log=self.log.append)
+
+    def promoted(self, api) -> tuple[int, tuple[str, ...]] | None:
+        found = self.find(api)
+        return None if found is None else (found.run, found.platforms)
 
     def test_a_run_with_every_package_is_found(self):
         api = api_with(every_platform(7), {7: run(7)}, {7: jobs()})
-        self.assertEqual(self.find(api), 7)
+        self.assertEqual(self.promoted(api), (7, packages.PLATFORMS))
 
     def test_a_failed_job_elsewhere_in_the_run_does_not_matter(self):
         # jobs() has a failed mapper job: only the package jobs count.
         api = api_with(every_platform(7), {7: run(7)}, {7: jobs()})
-        self.assertEqual(self.find(api), 7)
+        self.assertEqual(self.promoted(api), (7, packages.PLATFORMS))
 
     def test_no_artifacts_means_no_run(self):
         api = api_with({}, {}, {})
         self.assertIsNone(self.find(api))
 
-    def test_a_missing_computer_means_no_run(self):
+    def test_a_pull_request_without_macos_packages_promotes_the_others(self):
+        # A pull request that does not touch the macOS build has no darwin package jobs at all.
+        api = api_with(only(7, LINUX_RUNNER), {7: run(7)}, {7: jobs(missing=MACOS)})
+        found = self.find(api)
+        self.assertEqual((found.run, found.platforms, found.pending), (7, LINUX_RUNNER, ()))
+        self.assertIn("no package of darwin-aarch64, darwin-x86_64: built here", "\n".join(self.log))
+
+    def test_a_missing_computer_is_built_and_the_others_promoted(self):
         found = every_platform(7)
         del found["darwin-x86_64"]
         api = api_with(found, {7: run(7)}, {7: jobs()})
-        self.assertIsNone(self.find(api))
+        self.assertEqual(self.promoted(api), (7, packages.PLATFORMS[:3]))
         self.assertIn("darwin-x86_64", "\n".join(self.log))
+
+    def test_an_expired_package_is_built_again(self):
+        found = every_platform(7)
+        found["darwin-aarch64"] = [artifact("darwin-aarch64", 7, expired=True)]
+        api = api_with(found, {7: run(7)}, {7: jobs()})
+        self.assertEqual(self.promoted(api), (7, ("linux-x86_64", "windows-x86_64", "darwin-x86_64")))
 
     def test_packages_of_two_runs_are_not_mixed(self):
         found = every_platform(7)
-        found["darwin-x86_64"] = [artifact("darwin-x86_64", 8)]
+        found["darwin-x86_64"] = [artifact("darwin-x86_64", 8, created="2026-11-10T18:00:00Z")]
         api = api_with(found, {7: run(7), 8: run(8)}, {7: jobs(), 8: jobs()})
-        self.assertIsNone(self.find(api))
+        # Run 7 has three packages, the newer run 8 one: 7's three are taken, darwin-x86_64 is built.
+        self.assertEqual(self.promoted(api), (7, packages.PLATFORMS[:3]))
+
+    def test_the_run_with_more_packages_wins_over_a_newer_one(self):
+        found = {p: [artifact(p, 7, created="2026-11-10T10:00:00Z")] for p in packages.PLATFORMS}
+        for p in LINUX_RUNNER:
+            found[p].append(artifact(p, 9, created="2026-11-10T12:00:00Z"))
+        api = api_with(found, {7: run(7), 9: run(9)}, {7: jobs(), 9: jobs(missing=MACOS)})
+        self.assertEqual(self.promoted(api), (7, packages.PLATFORMS))
 
     def test_a_forks_packages_are_never_promoted(self):
         api = api_with(every_platform(7, head_repo=FORK_ID), {7: run(7)}, {7: jobs()})
@@ -145,19 +182,28 @@ class FindRun(unittest.TestCase):
         api = api_with(every_platform(7), {7: run(7, event="push")}, {7: jobs()})
         self.assertIsNone(self.find(api))
 
-    def test_a_failed_package_job_rejects_the_run(self):
+    def test_a_failed_package_job_is_built_again(self):
         api = api_with(every_platform(7), {7: run(7)}, {7: jobs(failed=("windows-x86_64",))})
+        self.assertEqual(self.promoted(api), (7, ("linux-x86_64", "darwin-aarch64", "darwin-x86_64")))
+        self.assertIn("package job of windows-x86_64 did not succeed", "\n".join(self.log))
+
+    def test_a_run_whose_package_jobs_all_failed_is_no_run(self):
+        api = api_with(every_platform(7), {7: run(7)}, {7: jobs(failed=packages.PLATFORMS)})
         self.assertIsNone(self.find(api))
-        self.assertIn("windows-x86_64", "\n".join(self.log))
+
+    def test_a_running_package_job_is_pending(self):
+        api = api_with(only(7, LINUX_RUNNER), {7: run(7)}, {7: jobs(running=MACOS)})
+        found = self.find(api)
+        self.assertEqual((found.platforms, found.pending), (LINUX_RUNNER, MACOS))
 
     def test_the_newest_good_run_wins(self):
         found = {p: [artifact(p, 7, created="2026-11-10T10:00:00Z"),
                      artifact(p, 9, created="2026-11-10T12:00:00Z")] for p in packages.PLATFORMS}
         api = api_with(found, {7: run(7), 9: run(9)}, {7: jobs(), 9: jobs()})
-        self.assertEqual(self.find(api), 9)
-        # The newest is rejected: the older good one is next.
+        self.assertEqual(self.promoted(api), (9, packages.PLATFORMS))
+        # The newest has a failed job: the older one with every package is taken.
         api = api_with(found, {7: run(7), 9: run(9)}, {7: jobs(), 9: jobs(failed=("linux-x86_64",))})
-        self.assertEqual(self.find(api), 7)
+        self.assertEqual(self.promoted(api), (7, packages.PLATFORMS))
 
     def test_it_asks_for_the_trees_artifacts_by_name(self):
         api = api_with(every_platform(7), {7: run(7)}, {7: jobs()})
@@ -167,35 +213,45 @@ class FindRun(unittest.TestCase):
 
 
 class FindWithWait(unittest.TestCase):
+    def wait(self, api, clock) -> packages.Promotion | None:
+        def sleep(seconds):
+            clock[0] += seconds
+
+        return packages.find_with_wait(api, REPO, TREE, wait=60, every=15, sleep=sleep,
+                                       clock=lambda: clock[0], log=lambda _: None)
+
     def test_it_waits_for_the_last_package_then_finds_it(self):
         clock = [0.0]
         late = every_platform(7)
         del late["darwin-x86_64"]
-        incomplete = api_with(late, {7: run(7)}, {7: jobs()})
+        incomplete = api_with(late, {7: run(7)}, {7: jobs(running=("darwin-x86_64",))})
         complete = api_with(every_platform(7), {7: run(7)}, {7: jobs()})
-        asked = []
 
         def api(path):
-            asked.append(path)
             return (complete if clock[0] >= 30 else incomplete)(path)
 
-        def sleep(seconds):
-            clock[0] += seconds
-
-        run_id = packages.find_with_wait(api, REPO, TREE, wait=60, every=15, sleep=sleep,
-                                         clock=lambda: clock[0], log=lambda _: None)
-        self.assertEqual(run_id, 7)
+        found = self.wait(api, clock)
+        self.assertEqual((found.run, found.platforms), (7, packages.PLATFORMS))
         self.assertEqual(clock[0], 30)
+
+    def test_a_computer_the_pull_request_did_not_build_is_not_waited_for(self):
+        clock = [0.0]
+        api = api_with(only(7, LINUX_RUNNER), {7: run(7)}, {7: jobs(missing=MACOS)})
+        found = self.wait(api, clock)
+        self.assertEqual(found.platforms, LINUX_RUNNER)
+        self.assertEqual(clock[0], 0)
+
+    def test_a_package_job_still_running_after_the_wait_is_built_here(self):
+        clock = [0.0]
+        api = api_with(only(7, LINUX_RUNNER), {7: run(7)}, {7: jobs(running=MACOS)})
+        found = self.wait(api, clock)
+        self.assertEqual((found.platforms, found.pending), (LINUX_RUNNER, MACOS))
+        self.assertLessEqual(clock[0], 60)
+        self.assertEqual(packages.plan_outputs(found)["build"], " ".join(MACOS))
 
     def test_it_gives_up_after_the_wait(self):
         clock = [0.0]
-
-        def sleep(seconds):
-            clock[0] += seconds
-
-        run_id = packages.find_with_wait(api_with({}, {}, {}), REPO, TREE, wait=60, every=15, sleep=sleep,
-                                         clock=lambda: clock[0], log=lambda _: None)
-        self.assertIsNone(run_id)
+        self.assertIsNone(self.wait(api_with({}, {}, {}), clock))
         self.assertLessEqual(clock[0], 60)
 
     def test_an_api_failure_falls_back_instead_of_failing(self):
@@ -207,6 +263,40 @@ class FindWithWait(unittest.TestCase):
                                          clock=lambda: 0.0, log=log.append)
         self.assertIsNone(run_id)
         self.assertIn("cannot ask GitHub", "\n".join(log))
+
+
+class Plan(unittest.TestCase):
+    def test_nothing_found_builds_every_computer(self):
+        out = packages.plan_outputs(None)
+        self.assertEqual((out["run"], out["promoted"], out["caches"]), ("", "", "[]"))
+        self.assertEqual(out["build"].split(), list(packages.PLATFORMS))
+        self.assertEqual([j["platform"] for j in json.loads(out["matrix"])["include"]], list(packages.PLATFORMS))
+
+    def test_a_partial_promotion_builds_only_the_missing_computers(self):
+        out = packages.plan_outputs(packages.Promotion(7, LINUX_RUNNER))
+        self.assertEqual((out["run"], out["promoted"], out["build"]), ("7", " ".join(LINUX_RUNNER), " ".join(MACOS)))
+        self.assertEqual(json.loads(out["matrix"])["include"],
+                         [{"platform": "darwin-aarch64", "runner": "macos-15", "arch": "arm64", "timeout": 150},
+                          {"platform": "darwin-x86_64", "runner": "macos-15", "arch": "x64", "timeout": 150}])
+        self.assertEqual(json.loads(out["caches"]), list(LINUX_RUNNER))
+
+    def test_a_whole_promotion_builds_nothing(self):
+        out = packages.plan_outputs(packages.Promotion(7, packages.PLATFORMS))
+        self.assertEqual((out["build"], json.loads(out["matrix"])), ("", {"include": []}))
+
+    def test_the_command_with_full_builds_everything_without_asking_github(self):
+        script = Path(__file__).resolve().parents[1] / "packages.py"
+        done = subprocess.run([sys.executable, "-B", str(script), "plan", "--repo", REPO, "--tree", TREE, "--full"],
+                              capture_output=True, text=True, check=True)
+        lines = dict(line.split("=", 1) for line in done.stdout.splitlines())
+        self.assertEqual(lines["run"], "")
+        self.assertEqual(lines["build"].split(), list(packages.PLATFORMS))
+
+    def test_the_matrix_command_keeps_the_platforms_order(self):
+        script = Path(__file__).resolve().parents[1] / "packages.py"
+        done = subprocess.run([sys.executable, "-B", str(script), "matrix", "--platform", "darwin-x86_64",
+                               "--platform", "linux-x86_64"], capture_output=True, text=True, check=True)
+        self.assertEqual([j["platform"] for j in json.loads(done.stdout)["include"]], ["linux-x86_64", "darwin-x86_64"])
 
 
 class Verify(unittest.TestCase):

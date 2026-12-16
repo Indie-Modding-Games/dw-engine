@@ -36,10 +36,13 @@
   runs the publish job's checks (`packages/tooling/ci/publish_checks.py`, `sign_apks.sh`) on throwaway APKs signed with
   a throwaway key when `release.yml`, `android.yml` or those scripts change; their unit tests run with the release
   scripts' tests.
-  If the merge is going to publish a release, the `package (<computer>)` jobs also build the game packages for the
-  four computers (they are not required); the merge publishes those same files in 2–4 min instead of building them
-  again. For that, the pull request has to be **up to date with `main`** (`main` requires it) and it is best to merge
-  it once its `package` jobs have finished: otherwise the merge builds everything again (~10–12 min)
+  If the merge is going to publish a release, the `package (<computer>)` jobs also build the game packages (they are
+  not required): Linux and Windows always, the two macOS ones only when the pull request touches the macOS build (its
+  packaging and actions, the CMake tooling, the dependencies, or a source or CMake file with a macOS-only branch) or
+  carries the `full-ci` label, since macOS runners are scarce and slow. The merge publishes those same files in
+  2–4 min and builds only the computers the pull request did not (usually macOS). For that, the pull request has to
+  be **up to date with `main`** (`main` requires it) and it is best to merge it once its `package` jobs have finished:
+  otherwise the merge builds those packages again (~10–12 min)
   ([Test release](modules/apps/launcher.md#test-release-every-merge-into-main)).
   Outside of pull requests are clang-tidy, the documentation site and the tests on a real Windows
   (`platform-check.yml`, every Monday): `packages/tooling/dev.sh check-full` runs them locally.

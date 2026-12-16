@@ -39,9 +39,12 @@
   tirar cuando cambian `release.yml`, `android.yml` o esos scripts; sus pruebas unitarias corren con las de los scripts
   de publicación.
   Si la fusión va a publicar una versión, los trabajos `package (<ordenador>)` compilan además los paquetes del juego
-  de los cuatro ordenadores (no son obligatorios); la fusión publica esos mismos archivos en 2–4 min en vez de
-  compilarlos otra vez. Para eso el pull request tiene que estar **al día con `main`** (lo exige `main`) y conviene
-  fusionarlo cuando sus trabajos `package` hayan terminado: si no, la fusión compila todo de nuevo (~10–12 min)
+  (no son obligatorios): Linux y Windows siempre, los dos de macOS solo cuando el pull request toca la compilación de
+  macOS (su empaquetado y sus acciones, las herramientas de CMake, las dependencias, o un fuente o archivo de CMake con
+  una rama solo de macOS) o lleva la etiqueta `full-ci`, porque los runners de macOS escasean y son lentos. La fusión
+  publica esos mismos archivos en 2–4 min y compila solo los ordenadores que el pull request no compiló (casi siempre
+  macOS). Para eso el pull request tiene que estar **al día con `main`** (lo exige `main`) y conviene fusionarlo
+  cuando sus trabajos `package` hayan terminado: si no, la fusión compila esos paquetes de nuevo (~10–12 min)
   ([Versión de prueba](modules/apps/launcher.md#versión-de-prueba-cada-fusión-en-main)).
   Fuera de los pull requests quedan clang-tidy, el sitio de la documentación y las pruebas en un Windows de verdad
   (`platform-check.yml`, cada lunes): `packages/tooling/dev.sh check-full` los pasa en local.

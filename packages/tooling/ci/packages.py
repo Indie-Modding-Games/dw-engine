@@ -6,17 +6,23 @@
   record --platform P --tarball F [--pr N] [--head SHA] --out source.json
                             writes what a package is: its computer, the tree it was built from,
                             the pull request and its head commit, the file's name, size and SHA-256
-  find --repo R --tree T [--wait S]
-                            prints the id of a same-repository ci.yml run whose package jobs built
-                            every computer's package of tree T, or nothing; it asks again for up to
-                            S seconds while the packages are still on their way
+  matrix --platform P ...    prints the GitHub Actions matrix of the package jobs of those computers
+                            (ci.yml's package, release.yml's game)
+  plan --repo R --tree T [--wait S] [--full]
+                            prints, as GITHUB_OUTPUT lines, which packages of tree T a release promotes
+                            and which it builds: run (the ci.yml run they come from, or empty),
+                            promoted, build, matrix (the game job's, for build) and caches; it asks
+                            again for up to S seconds while a package is still on its way. --full
+                            builds every package
   verify --folder D --tree T --platform P ...
                             checks that D/game-<P>/ holds one package of T with its source.json,
                             for every P
 
 A squash merge of a pull request that is up to date with main gives main a new commit with the
-pull request's tree: the tree, not the commit, says the packages are main's. `find` reads GitHub's
-API through `gh api` (GH_TOKEN).
+pull request's tree: the tree, not the commit, says the packages are main's. A pull request
+builds the macOS packages only when it touches the macOS build (ci.yml), so a release promotes
+the computers the pull request built and builds the others. `plan` reads GitHub's API through
+`gh api` (GH_TOKEN).
 """
 
 from __future__ import annotations
@@ -29,11 +35,24 @@ import sys
 import time
 from collections.abc import Callable
 from pathlib import Path
+from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[3]
 PLATFORMS = ("linux-x86_64", "windows-x86_64", "darwin-aarch64", "darwin-x86_64")
 CI_WORKFLOW = ".github/workflows/ci.yml"
 SOURCE_FILE = "source.json"
+# Where each computer's package job runs. The Windows package is cross-compiled on Linux and the
+# Intel Mac one on Apple silicon (.github/actions/macos-tools). A macOS build with its caches
+# evicted compiles every vcpkg port and the whole game: about 95 minutes (timeout, in minutes;
+# ci.yml's package job reads it).
+JOBS = {
+    "linux-x86_64": {"runner": "ubuntu-24.04"},
+    "windows-x86_64": {"runner": "ubuntu-24.04"},
+    "darwin-aarch64": {"runner": "macos-15", "arch": "arm64", "timeout": 150},
+    "darwin-x86_64": {"runner": "macos-15", "arch": "x64", "timeout": 150},
+}
+# A job GitHub has not finished yet: its package may still come.
+UNFINISHED = {"queued", "in_progress", "waiting", "pending", "requested"}
 
 
 def artifact_name(platform: str, tree: str) -> str:
@@ -81,10 +100,22 @@ def gh_api(path: str) -> dict:
     return json.loads(out)
 
 
-def run_problem(api: Api, repo: str, run_id: int, platforms) -> str | None:
+def matrix(platforms) -> dict:
+    """The package jobs of these computers, in PLATFORMS' order."""
+    return {"include": [{"platform": p, **JOBS[p]} for p in PLATFORMS if p in platforms]}
+
+
+class Promotion(NamedTuple):
+    """The packages of one ci.yml run that a release takes, and the package jobs of that run that
+    have not finished yet."""
+    run: int
+    platforms: tuple[str, ...]
+    pending: tuple[str, ...] = ()
+
+
+def run_problem(api: Api, repo: str, run_id: int) -> str | None:
     """Why a run's packages cannot be promoted, or None: a ci.yml run of a pull request from this
-    repository (a fork's run has no say in a release), whose package job of every computer
-    succeeded."""
+    repository (a fork's run has no say in a release)."""
     run = api(f"repos/{repo}/actions/runs/{run_id}")
     if run.get("path") != CI_WORKFLOW:
         return f"run {run_id} is {run.get('path')}, not {CI_WORKFLOW}"
@@ -92,57 +123,93 @@ def run_problem(api: Api, repo: str, run_id: int, platforms) -> str | None:
         return f"run {run_id} ran on {run.get('event')}, not a pull request"
     if (run.get("head_repository") or {}).get("full_name") != repo:
         return f"run {run_id} is a fork's"
-    jobs = api(f"repos/{repo}/actions/runs/{run_id}/jobs?filter=latest&per_page=100").get("jobs", [])
-    outcome = {job.get("name"): job.get("conclusion") for job in jobs}
-    failed = [p for p in platforms if outcome.get(job_name(p)) != "success"]
-    if failed:
-        return f"run {run_id}: the package job of {', '.join(failed)} did not succeed"
     return None
 
 
-def find_run(api: Api, repo: str, tree: str, platforms=PLATFORMS, log=print) -> int | None:
-    """The newest run with every computer's package of the tree, or None."""
-    runs: dict[int, set[str]] = {}
-    created: dict[int, str] = {}
+def runs_with_packages(api: Api, repo: str, tree: str, platforms) -> dict[int, tuple[str, set[str]]]:
+    """The runs of this repository with packages of the tree that have not expired: when each
+    uploaded its newest and which computers they are."""
+    runs: dict[int, tuple[str, set[str]]] = {}
     for platform in platforms:
         found = api(f"repos/{repo}/actions/artifacts?name={artifact_name(platform, tree)}&per_page=100")
         for artifact in found.get("artifacts", []):
             run = artifact.get("workflow_run") or {}
-            if artifact.get("expired") or run.get("id") is None:
-                continue
             # A fork's pull request runs in this repository but from the fork's head.
-            if run.get("head_repository_id") != run.get("repository_id"):
+            if artifact.get("expired") or run.get("id") is None \
+                    or run.get("head_repository_id") != run.get("repository_id"):
                 continue
-            runs.setdefault(run["id"], set()).add(platform)
-            created[run["id"]] = max(created.get(run["id"], ""), artifact.get("created_at", ""))
-    complete = [r for r, have in runs.items() if have == set(platforms)]
-    for run_id in sorted(complete, key=lambda r: (created[r], r), reverse=True):
-        problem = run_problem(api, repo, run_id, platforms)
-        if problem is None:
-            return run_id
-        log(problem)
-    partial = {r: sorted(set(platforms) - have) for r, have in runs.items() if have != set(platforms)}
-    for run_id, missing in partial.items():
-        log(f"run {run_id} has no package yet for {', '.join(missing)}")
-    return None
+            created, have = runs.get(run["id"], ("", set()))
+            runs[run["id"]] = (max(created, artifact.get("created_at", "")), have | {platform})
+    return runs
+
+
+def promotion(api: Api, repo: str, run_id: int, have: set[str], platforms, log) -> Promotion | None:
+    """What a run can promote: its packages whose package job succeeded, and its package jobs
+    still running."""
+    jobs = api(f"repos/{repo}/actions/runs/{run_id}/jobs?filter=latest&per_page=100").get("jobs", [])
+    by_name = {job.get("name"): job for job in jobs}
+
+    def job(platform: str) -> dict:
+        return by_name.get(job_name(platform)) or {}
+
+    good = tuple(p for p in platforms if p in have and job(p).get("conclusion") == "success")
+    failed = [p for p in platforms if p in have and p not in good]
+    if failed:
+        log(f"run {run_id}: the package job of {', '.join(failed)} did not succeed")
+    pending = tuple(p for p in platforms if p not in good and job(p).get("status") in UNFINISHED)
+    return Promotion(run_id, good, pending) if good else None
+
+
+def find_run(api: Api, repo: str, tree: str, platforms=PLATFORMS, log=print) -> Promotion | None:
+    """The run whose packages of the tree promote the most computers (the newest of equals), or
+    None. A computer counts only when its package job in that run succeeded; the packages of two
+    runs are never mixed."""
+    runs = runs_with_packages(api, repo, tree, platforms)
+    best = None
+    for run_id in sorted(runs, key=lambda r: (runs[r][0], r), reverse=True):
+        problem = run_problem(api, repo, run_id)
+        if problem is not None:
+            log(problem)
+            continue
+        found = promotion(api, repo, run_id, runs[run_id][1], platforms, log)
+        if found is not None and (best is None or len(found.platforms) > len(best.platforms)):
+            best = found
+    if best is not None and len(best.platforms) < len(platforms):
+        missing = [p for p in platforms if p not in best.platforms]
+        log(f"run {best.run} has no package of {', '.join(missing)}: built here")
+    return best
 
 
 def find_with_wait(api: Api, repo: str, tree: str, wait: float, every: float = 15,
-                   sleep=time.sleep, clock=time.monotonic, log=print) -> int | None:
-    """find_run, asked again until `wait` seconds have passed: a package job that is still
-    uploading when main's run starts is worth a short wait, not a full build."""
+                   sleep=time.sleep, clock=time.monotonic, log=print) -> Promotion | None:
+    """find_run, asked again until `wait` seconds have passed while it finds nothing or a package
+    job of the run it found is still running: a package that is still uploading when main's run
+    starts is worth a short wait, not a build. A computer the pull request did not build is not
+    waited for."""
     deadline = clock() + wait
     while True:
         try:
-            run_id = find_run(api, repo, tree, log=log)
+            found = find_run(api, repo, tree, log=log)
         except (subprocess.CalledProcessError, ValueError, KeyError, TypeError) as error:
             # GitHub's API failing is no reason to stop a release: it is built instead.
             log(f"cannot ask GitHub ({error})")
-            run_id = None
-        if run_id is not None or clock() + every > deadline:
-            return run_id
-        log(f"no complete set of packages for tree {tree[:12]} yet; asking again in {every:.0f} s")
+            found = None
+        if (found is not None and not found.pending) or clock() + every > deadline:
+            return found
+        waiting = ", ".join(found.pending) if found is not None else "any package"
+        log(f"waiting for {waiting} of tree {tree[:12]}; asking again in {every:.0f} s")
         sleep(every)
+
+
+def plan_outputs(found: Promotion | None) -> dict[str, str]:
+    """What release.yml's plan says about the game packages (GITHUB_OUTPUT values)."""
+    promoted = found.platforms if found is not None else ()
+    build = [p for p in PLATFORMS if p not in promoted]
+    # release-caches refreshes the compiler caches of the promoted packages built on Linux.
+    caches = [p for p in promoted if JOBS[p]["runner"].startswith("ubuntu")]
+    return {"run": str(found.run) if found is not None else "", "promoted": " ".join(promoted),
+            "build": " ".join(build), "matrix": json.dumps(matrix(build), separators=(",", ":")),
+            "caches": json.dumps(caches, separators=(",", ":"))}
 
 
 def verify(folder: Path, tree: str, platforms) -> list[str]:
@@ -181,10 +248,13 @@ def main(argv: list[str]) -> int:
     rec.add_argument("--pr", type=int)
     rec.add_argument("--head", default="")
     rec.add_argument("--out", type=Path, required=True)
-    find = commands.add_parser("find")
-    find.add_argument("--repo", required=True)
-    find.add_argument("--tree", required=True)
-    find.add_argument("--wait", type=float, default=0)
+    jobs = commands.add_parser("matrix")
+    jobs.add_argument("--platform", action="append", choices=PLATFORMS, required=True)
+    plan = commands.add_parser("plan")
+    plan.add_argument("--repo", required=True)
+    plan.add_argument("--tree", required=True)
+    plan.add_argument("--wait", type=float, default=0)
+    plan.add_argument("--full", action="store_true")
     check = commands.add_parser("verify")
     check.add_argument("--folder", type=Path, required=True)
     check.add_argument("--tree", required=True)
@@ -199,13 +269,16 @@ def main(argv: list[str]) -> int:
         args.out.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
         print(f"packages: {args.tarball.name} is tree {data['tree'][:12]} ({args.platform})")
         return 0
-    if args.command == "find":
+    if args.command == "matrix":
+        print(json.dumps(matrix(args.platform), separators=(",", ":")))
+        return 0
+    if args.command == "plan":
         def log(text: str) -> None:
             print(f"packages: {text}", file=sys.stderr)
 
-        run_id = find_with_wait(gh_api, args.repo, args.tree, args.wait, log=log)
-        if run_id is not None:
-            print(run_id)
+        found = None if args.full else find_with_wait(gh_api, args.repo, args.tree, args.wait, log=log)
+        for key, value in plan_outputs(found).items():
+            print(f"{key}={value}")
         return 0
     problems = verify(args.folder, args.tree, args.platform)
     if problems:

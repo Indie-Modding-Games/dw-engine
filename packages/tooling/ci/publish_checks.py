@@ -9,7 +9,7 @@
                               apksigner verify --print-certs printed F and exited with N: the APK is signed with the
                               release key's certificate (SHA-256) and no other
 
-The built check reads TAG, PACKAGES_RUN, PREVIOUS, LAUNCHER, ANDROID, GITHUB_SERVER_URL, GITHUB_REPOSITORY,
+The built check reads TAG, PACKAGES_RUN, PROMOTED, PREVIOUS, LAUNCHER, ANDROID, GITHUB_SERVER_URL, GITHUB_REPOSITORY,
 GITHUB_STEP_SUMMARY and GITHUB_OUTPUT. apps/docs/contributing.md#workflow says where each runs.
 """
 
@@ -36,16 +36,21 @@ def wanted() -> list[tuple[str, str]]:
 def built(artifacts: Path, env: dict[str, str]) -> tuple[list[str], list[str], list[str]]:
     """The step summary, what is missing and the game's platforms."""
     rows, missing = [], []
+    run = env.get("PACKAGES_RUN", "")
+    promoted = env.get("PROMOTED", "").split() if run else []
     for kind, name in wanted():
         folder = artifacts / f"{kind}-{name}"
         files = sorted(p.name for p in folder.glob("*") if p.is_file()) if folder.is_dir() else []
         if not files:
             missing.append(f"{kind} {name}")
-        rows.append(f"| {kind} | {name} | {'built: ' + ', '.join(files) if files else '**MISSING**'} |")
-    run = env.get("PACKAGES_RUN", "")
+        how = "promoted" if kind == "game" and name in promoted else "built"
+        rows.append(f"| {kind} | {name} | {how + ': ' + ', '.join(files) if files else '**MISSING**'} |")
     server, repo = env.get("GITHUB_SERVER_URL", ""), env.get("GITHUB_REPOSITORY", "")
-    game = f"promoted from the pull request's CI run [{run}]({server}/{repo}/actions/runs/{run})" if run \
-        else "built in this run"
+    game = "built in this run"
+    if promoted:
+        game = f"promoted from the pull request's CI run [{run}]({server}/{repo}/actions/runs/{run})"
+        if len(promoted) < len(GAME_PLATFORMS):
+            game += f" for {', '.join(promoted)}, the others built in this run"
     launcher, android = (f"reused from {env.get('PREVIOUS', '')}" if env.get(kind) == "reuse" else "built in this run"
                          for kind in ("LAUNCHER", "ANDROID"))
     summary = ["## Release " + env.get("TAG", ""), "",
