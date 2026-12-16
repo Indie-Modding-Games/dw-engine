@@ -466,3 +466,8 @@ body {
 }
 
 [data-fan] #fan-date { font-family: "Noto Sans"; font-weight: bold; font-size: 48dp; color: #f0a73a; font-effect: shadow(2dp 2dp #000000); }
+
+/* The need balloon's tail, drawn only by the looks whose balloon has no tail of its own. */
+#field-partner-bubble-tail {
+	display: none;
+}

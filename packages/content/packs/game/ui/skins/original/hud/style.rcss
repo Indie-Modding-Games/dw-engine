@@ -380,9 +380,9 @@ body {
 }
 
 /* Several needs at once (an engine improvement, the option need_bubble_stack): the balloon widens from 32 pixels to
-   50 for two needs, 68 for three, 86 for four and 104 for five, in one row, built from its own pieces so nothing is
+   54 for two needs, 76 for three, 98 for four and 120 for five, in one row, built from its own pieces so nothing is
    stretched: each half is its round edge, one column of its body repeated, and its half of the centre with the tail
-   (skin.yaml: need-bubble-left ...). The needs sit 16 pixels each with 2 between them, 8 from the edges like the
+   (skin.yaml: need-bubble-left ...). The needs sit 16 pixels each with 6 between them, 8 from the edges like the
    original's one, each at the height the original gives it and on the same frames; the most urgent on the left. One
    row keeps the balloon's height and its tail as the original's, and reads in the order of urgency; at five it is a
    third of the original's screen across, and the HUD moves it in from a side of the window it would cross
@@ -395,10 +395,10 @@ body {
 	height: 96dp;
 }
 
-#field-partner-bubble.stack-2 { width: 150dp; decorator: none; }
-#field-partner-bubble.stack-3 { width: 204dp; decorator: none; }
-#field-partner-bubble.stack-4 { width: 258dp; decorator: none; }
-#field-partner-bubble.stack-5 { width: 312dp; decorator: none; }
+#field-partner-bubble.stack-2 { width: 162dp; decorator: none; }
+#field-partner-bubble.stack-3 { width: 228dp; decorator: none; }
+#field-partner-bubble.stack-4 { width: 294dp; decorator: none; }
+#field-partner-bubble.stack-5 { width: 360dp; decorator: none; }
 
 #field-partner-bubble.stack-2 .balloon-half,
 #field-partner-bubble.stack-3 .balloon-half,
@@ -426,10 +426,10 @@ body {
 #field-partner-bubble .need-icon.injured,
 #field-partner-bubble .need-icon.sick { display: block; }
 #field-partner-bubble-icon-0 { left: 24dp; }
-#field-partner-bubble-icon-1 { left: 78dp; }
-#field-partner-bubble-icon-2 { left: 132dp; }
-#field-partner-bubble-icon-3 { left: 186dp; }
-#field-partner-bubble-icon-4 { left: 240dp; }
+#field-partner-bubble-icon-1 { left: 90dp; }
+#field-partner-bubble-icon-2 { left: 156dp; }
+#field-partner-bubble-icon-3 { left: 222dp; }
+#field-partner-bubble-icon-4 { left: 288dp; }
 
 /* Several needs at once in this look (the hud layout bubbles: rings): each need in a round balloon of its own at 0.8
    of the original's (the 32 x 32 balloon, 26 pixels across with its tail), their centres 22 pixels apart; one row for
@@ -495,21 +495,25 @@ body {
 .layout-bubbles-rings #field-partner-bubble.stack-5 #field-partner-bubble-ring-4 { display: block; left: 90dp; top: 35dp; }
 .layout-bubbles-rings #field-partner-bubble.stack-5 #field-partner-bubble-icon-4 { left: 114dp; top: 35dp; }
 
-/* The care alerts in this look (the option care_bubbles, the hud layout bubbles: rings): low HP and low MP show the
-   battle's heart and MP orb, a scold that would count the pause menu's Scold icon, instead of an item's icon or the
-   mark. */
-.layout-bubbles-rings #field-partner-bubble .need-icon.low_hp .alert-icon,
-.layout-bubbles-rings #field-partner-bubble .need-icon.low_hp .alert-mark,
-.layout-bubbles-rings #field-partner-bubble .need-icon.low_mp .alert-icon,
-.layout-bubbles-rings #field-partner-bubble .need-icon.low_mp .alert-mark,
-.layout-bubbles-rings #field-partner-bubble .need-icon.scold .alert-icon,
-.layout-bubbles-rings #field-partner-bubble .need-icon.scold .alert-mark {
+/* The care alerts in this look (the option care_bubbles): low HP and low MP show the battle's heart and MP orb, a
+   scold that would count the pause menu's Scold icon, instead of an item's icon or the mark, so the two pools never
+   look alike. */
+#field-partner-bubble .need-icon.low_hp .alert-icon,
+#field-partner-bubble .need-icon.low_hp .alert-mark,
+#field-partner-bubble .need-icon.low_mp .alert-icon,
+#field-partner-bubble .need-icon.low_mp .alert-mark,
+#field-partner-bubble .need-icon.scold .alert-icon,
+#field-partner-bubble .need-icon.scold .alert-mark {
 	display: none;
 }
 
-.layout-bubbles-rings #field-partner-bubble .need-icon.low_hp { decorator: image(battle-hp contain center 31.25%); }
-.layout-bubbles-rings #field-partner-bubble .need-icon.low_mp { decorator: image(battle-mp contain center 31.25%); }
-.layout-bubbles-rings #field-partner-bubble .need-icon.scold { decorator: image(menu-scold scale-none center 31.25%); }
+#field-partner-bubble .need-icon.low_hp,
+#field-partner-bubble .need-icon.low_mp,
+#field-partner-bubble .need-icon.scold { display: block; }
+
+#field-partner-bubble .need-icon.low_hp { decorator: image(battle-hp contain center 31.25%); }
+#field-partner-bubble .need-icon.low_mp { decorator: image(battle-mp contain center 31.25%); }
+#field-partner-bubble .need-icon.scold { decorator: image(menu-scold scale-none center 31.25%); }
 
 /* Each need's first picture, for a frame the rules below do not name. */
 #field-partner-bubble .need-icon.hunger { decorator: image(need-hunger scale-none center 31.25%); }

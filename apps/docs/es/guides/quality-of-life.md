@@ -27,7 +27,7 @@ Se abre donde podría abrirse el mapa de la isla: en el campo, con el juego en m
 ## Burbujas de cuidado
 
 Opción `care_bubbles`. La burbuja del compañero también enseña PV bajos y PM bajos (menos del 30% del máximo), con el
-icono del primer objeto que los cura, y un "!" mientras una regañina contaría más (`MoodState::scoldBoost`). Van
+corazón de la batalla para los PV y su orbe para los PM, para que nunca se confundan, y un "!" mientras una regañina contaría más (`MoodState::scoldBoost`). Van
 detrás de las necesidades del original y se turnan con ellas, o se suman a la burbuja apilada.
 
 ## Esprintar

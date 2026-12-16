@@ -62,6 +62,7 @@
 	<div id="field-partner-bubble">
 		<div class="balloon-half" id="field-partner-bubble-left"></div>
 		<div class="balloon-half" id="field-partner-bubble-right"></div>
+		<div class="balloon-tail" id="field-partner-bubble-tail"></div>
 		<div class="need-ring" id="field-partner-bubble-ring-0"></div>
 		<div class="need-icon" id="field-partner-bubble-icon-0"><img class="alert-icon hidden" id="field-partner-bubble-alert-0"/><span class="alert-mark hidden" id="field-partner-bubble-mark-0">!</span></div>
 		<div class="need-ring" id="field-partner-bubble-ring-1"></div>

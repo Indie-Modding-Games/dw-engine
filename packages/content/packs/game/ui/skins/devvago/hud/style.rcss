@@ -420,10 +420,10 @@ body #shop-job-rules:focus { border-color: #ffd51e; background-color: #153653; c
 	height: 96dp;
 }
 
-#field-partner-bubble.stack-2 { width: 150dp; decorator: none; }
-#field-partner-bubble.stack-3 { width: 204dp; decorator: none; }
-#field-partner-bubble.stack-4 { width: 258dp; decorator: none; }
-#field-partner-bubble.stack-5 { width: 312dp; decorator: none; }
+#field-partner-bubble.stack-2 { width: 162dp; decorator: none; }
+#field-partner-bubble.stack-3 { width: 228dp; decorator: none; }
+#field-partner-bubble.stack-4 { width: 294dp; decorator: none; }
+#field-partner-bubble.stack-5 { width: 360dp; decorator: none; }
 
 #field-partner-bubble.stack-2 .balloon-half,
 #field-partner-bubble.stack-3 .balloon-half,
@@ -451,10 +451,10 @@ body #shop-job-rules:focus { border-color: #ffd51e; background-color: #153653; c
 #field-partner-bubble .need-icon.injured,
 #field-partner-bubble .need-icon.sick { display: block; }
 #field-partner-bubble-icon-0 { left: 24dp; }
-#field-partner-bubble-icon-1 { left: 78dp; }
-#field-partner-bubble-icon-2 { left: 132dp; }
-#field-partner-bubble-icon-3 { left: 186dp; }
-#field-partner-bubble-icon-4 { left: 240dp; }
+#field-partner-bubble-icon-1 { left: 90dp; }
+#field-partner-bubble-icon-2 { left: 156dp; }
+#field-partner-bubble-icon-3 { left: 222dp; }
+#field-partner-bubble-icon-4 { left: 288dp; }
 
 /* Each need's first picture, for a frame the rules below do not name. */
 #field-partner-bubble .need-icon.hunger { decorator: image(need-hunger scale-none center 31.25%); }
@@ -1093,59 +1093,39 @@ body #shop-job-rules:focus { border-color: #ffd51e; background-color: #153653; c
 	color: #e8483a;
 }
 
-/* The need balloon and the farm balloon as this look's panels: night blue inside a cyan rim, square like its boxes
-   and as wide as the stack when there are several needs; the balloon's own pictures stay for the burst. */
-#field-partner-bubble.shown {
-	decorator: none;
+/* Low HP and low MP as the battle's heart and MP orb, a scold that would count as the Scold icon, instead of an
+   item's icon (the option care_bubbles). */
+#field-partner-bubble .need-icon.low_hp .alert-icon,
+#field-partner-bubble .need-icon.low_hp .alert-mark,
+#field-partner-bubble .need-icon.low_mp .alert-icon,
+#field-partner-bubble .need-icon.low_mp .alert-mark,
+#field-partner-bubble .need-icon.scold .alert-icon,
+#field-partner-bubble .need-icon.scold .alert-mark {
+	display: none;
 }
 
-#field-partner-bubble.shown .balloon-half {
-	display: block;
-	top: 8dp;
-	width: 33dp;
-	height: 60dp;
-	box-sizing: border-box;
-	border: 3dp #72c7ff;
-	background-color: #0b1c2df2;
-	decorator: none;
-}
+#field-partner-bubble .need-icon.low_hp,
+#field-partner-bubble .need-icon.low_mp,
+#field-partner-bubble .need-icon.scold { display: block; }
 
-#field-partner-bubble.shown #field-partner-bubble-left {
-	left: 15dp;
-	border-right-width: 0;
-}
+#field-partner-bubble .need-icon.low_hp { decorator: image(battle-hp contain center 31.25%); }
+#field-partner-bubble .need-icon.low_mp { decorator: image(battle-mp contain center 31.25%); }
+#field-partner-bubble .need-icon.scold { decorator: image(menu-scold scale-none center 31.25%); }
 
-#field-partner-bubble.shown #field-partner-bubble-right {
-	right: 15dp;
-	border-left-width: 0;
-}
-
-#field-partner-bubble.stack-2 .balloon-half,
-#field-partner-bubble.stack-3 .balloon-half,
-#field-partner-bubble.stack-4 .balloon-half,
-#field-partner-bubble.stack-5 .balloon-half {
-	width: 50%;
-	decorator: none;
-}
-
-#field-partner-bubble.stack-2 #field-partner-bubble-left,
-#field-partner-bubble.stack-3 #field-partner-bubble-left,
-#field-partner-bubble.stack-4 #field-partner-bubble-left,
-#field-partner-bubble.stack-5 #field-partner-bubble-left {
-	left: 0;
-}
-
-#field-partner-bubble.stack-2 #field-partner-bubble-right,
-#field-partner-bubble.stack-3 #field-partner-bubble-right,
-#field-partner-bubble.stack-4 #field-partner-bubble-right,
-#field-partner-bubble.stack-5 #field-partner-bubble-right {
-	right: 0;
-}
-
+/* The farm bubble (ui/hud/structure.rcss) in the same round balloon as the partner's needs, with the Meat's icon where
+   a need's picture sits. */
 #field-farm-bubble .balloon {
-	border: 3dp #72c7ff;
+	width: 96dp;
+	height: 96dp;
+	border-width: 0;
 	border-radius: 0;
-	background-color: #0b1c2df2;
+	background-color: transparent;
+	decorator: image(need-bubble);
+}
+
+#field-farm-bubble .icon {
+	top: 22%;
+	margin-top: 0;
 }
 
 [data-fan] #fan-date { font-family: "Pixel Body"; font-weight: normal; font-size: 60dp; color: #ffe64a; font-effect: shadow(3dp 3dp #0a1929); }
