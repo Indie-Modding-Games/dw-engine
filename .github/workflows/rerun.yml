@@ -1,0 +1,38 @@
+name: Retry unstarted runs
+
+# A Release or Platform check run that failed only because GitHub never gave one of its jobs a
+# hosted runner ("The job was not acquired by Runner", mostly macOS) gets its failed jobs re-run
+# after five minutes, up to two times, waiting for each attempt to end
+# (packages/tooling/ci/rerun_unstarted.py, apps/docs/contributing.md#workflow). A run with any
+# other failure is left alone. It runs from main's copy of this file and the script.
+on:
+  workflow_run:
+    workflows: [Release, Platform check]
+    types: [completed]
+
+permissions:
+  contents: read
+  # gh run rerun.
+  actions: write
+  # The failed jobs' annotations.
+  checks: read
+
+concurrency:
+  group: rerun-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  rerun:
+    if: github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: packages/tooling/ci
+
+      - name: Re-run the jobs GitHub never started
+        run: python3 -B packages/tooling/ci/rerun_unstarted.py --repo "$GITHUB_REPOSITORY" --run "$RUN_ID"
