@@ -28,7 +28,16 @@
   los paquetes de contenido de `packages/content/`, `packages/testing/`), `ci.yml` o sus scripts, o lleva la etiqueta `full-ci`. `main` pasa todas las pruebas tras cada
   fusión (`release.yml`, `pr-caches (ci)`). Cada ejecución guarda las entradas de la caché del compilador que compiló,
   así que el siguiente push del mismo pull request compila solo lo que cambió desde entonces; se borran al cerrarse el
-  pull request. Cuando cambia el lanzador, la pasarela o los scripts de publicación corre además `launcher`, sus pruebas.
+  pull request. Cuando cambia el lanzador, la pasarela o los scripts de publicación corre además `launcher`, sus pruebas, y
+  `launcher (windows)` pasa las pruebas del lanzador en un Windows de verdad.
+  Las comprobaciones cubren también lo que antes solo compilaba una versión, para que se rompa en el pull request y no
+  en `main`: `android-configure` configura las compilaciones de Android (el `dwx` del anfitrión que cocina los paquetes
+  y el juego arm64) con cada cambio de código, en pocos minutos; el flujo `android` entero (`android.yml`: cada ABI y
+  los APK) corre cuando el pull request toca Android, el lanzador, el empaquetado, las herramientas de CMake o las
+  dependencias. `release-dry-run` pasa las comprobaciones del trabajo de publicar
+  (`packages/tooling/ci/publish_checks.py`, `sign_apks.sh`) sobre APK de usar y tirar firmados con una clave de usar y
+  tirar cuando cambian `release.yml`, `android.yml` o esos scripts; sus pruebas unitarias corren con las de los scripts
+  de publicación.
   Si la fusión va a publicar una versión, los trabajos `package (<ordenador>)` compilan además los paquetes del juego
   de los cuatro ordenadores (no son obligatorios); la fusión publica esos mismos archivos en 2–4 min en vez de
   compilarlos otra vez. Para eso el pull request tiene que estar **al día con `main`** (lo exige `main`) y conviene
@@ -36,6 +45,11 @@
   ([Versión de prueba](modules/apps/launcher.md#versión-de-prueba-cada-fusión-en-main)).
   Fuera de los pull requests quedan clang-tidy, el sitio de la documentación y las pruebas en un Windows de verdad
   (`platform-check.yml`, cada lunes): `packages/tooling/dev.sh check-full` los pasa en local.
+- **Ejecuciones que GitHub nunca empezó:** cuando una ejecución de `Release` o `Platform check` falla solo porque nunca
+  se consiguió un runner alojado (la anotación «The job was not acquired by Runner», habitual en macOS), `rerun.yml`
+  espera cinco minutos y vuelve a lanzar sus trabajos fallidos, hasta dos veces
+  (`packages/tooling/ci/rerun_unstarted.py`). Una publicación que falló solo porque ese trabajo dejó un ordenador sin
+  archivos cuenta como parte de lo mismo; cualquier otro fallo nunca se repite.
 - **Versiones:** cada fusión en `main` publica sola una versión de prueba (canal «Pruebas» del lanzador); una ya
   probada se promueve a estable a mano, con los mismos archivos. Un arreglo urgente sigue el mismo camino. Detalles en
   [Publicar una versión](modules/apps/launcher.md#publicar-una-versión).

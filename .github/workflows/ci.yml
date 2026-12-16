@@ -21,10 +21,15 @@ name: CI
 # the merge only has to sign and publish them (release.yml finds them by the code's tree). They
 # need no secret and save no cache.
 #
+# What a release builds is checked here too, so it breaks on the pull request and not on main:
+# android-configure configures the Android builds on every code change, the whole android.yml runs
+# when Android's own inputs change, the launcher's tests run on Windows when it changes, and
+# release-dry-run tries the publish job's checks when they change.
+#
 # Left out of this path, as too slow for every pull request: clang-tidy, the documentation site,
-# the tests on Windows itself (platform-check.yml, weekly and by hand) and the format and lint of
-# the files the pull request does not touch. packages/tooling/dev.sh check-full runs them all on a
-# computer.
+# the engine's tests on Windows itself (platform-check.yml, weekly and by hand) and the format and
+# lint of the files the pull request does not touch. packages/tooling/dev.sh check-full runs them
+# all on a computer.
 on:
   pull_request:
     branches: [main]
@@ -48,6 +53,9 @@ jobs:
     outputs:
       code: ${{ steps.changes.outputs.code }}
       launcher: ${{ steps.changes.outputs.launcher }}
+      launcher-app: ${{ steps.changes.outputs.launcher-app }}
+      android: ${{ steps.changes.outputs.android }}
+      release-scripts: ${{ steps.changes.outputs.release-scripts }}
       mapper: ${{ steps.changes.outputs.mapper }}
       release: ${{ steps.changes.outputs.release }}
       base: ${{ steps.changes.outputs.base }}
@@ -88,6 +96,19 @@ jobs:
           launcher_paths='^(apps/launcher/|apps/beta-gateway/|apps/versus-signal/|packages/tooling/launcher\.sh$|packages/tooling/ci/|'
           launcher_paths+='packages/tooling/package/|packages/tooling/release_local\.sh$|\.devcontainer/launcher\.Dockerfile$)'
           grep -qE "$launcher_paths" <<<"$files" && launcher=true
+          launcher_app=false
+          grep -qE '^(apps/launcher/|packages/tooling/package/third_party_notices\.py$)' <<<"$files" && launcher_app=true
+          # What the APKs are built from beyond the code: android.yml runs in full on these.
+          android=false
+          android_paths='^(\.github/workflows/android\.yml$|packages/tooling/android/|packages/tooling/android\.sh$|'
+          android_paths+='packages/tooling/stage_android_game\.sh$|apps/launcher/|packages/tooling/package/|'
+          android_paths+='packages/tooling/cmake/|CMakePresets\.json$|vcpkg\.json$|vendors/vcpkg-ports/|'
+          android_paths+='packages/tooling/triplets/|packages/tooling/ci/maven_mirror\.gradle$)'
+          grep -qE "$android_paths" <<<"$files" && android=true
+          release_scripts=false
+          release_paths='^(\.github/workflows/(release|android)\.yml$|packages/tooling/ci/(publish_checks\.py|'
+          release_paths+='sign_apks\.sh|tests/sign_apks_dry_run\.sh)$)'
+          grep -qE "$release_paths" <<<"$files" && release_scripts=true
           # release.yml's paths-ignore, the same list: a merge that touches only these publishes
           # nothing, so it needs no packages.
           not_released='^(apps/docs/|docs-site/|\.github/|packages/tooling/ci/|packages/testing/|apps/versus-signal/)|\.md$|(^|/)tests/'
@@ -115,12 +136,16 @@ jobs:
               code_filters="$(sed '/^$/d; s/^/--filter /' <<<"$code_selected" | tr '\n' ' ')"
             fi
           fi
-          echo "code=$code launcher=$launcher mapper=$mapper release=$release base=$base"
+          echo "code=$code launcher=$launcher launcher-app=$launcher_app android=$android" \
+            "release-scripts=$release_scripts mapper=$mapper release=$release base=$base"
           echo "packages: ${filters:-all}"
           echo "code: $([[ "$build_code" == true ]] && echo "${code_filters:-all}" || echo none)"
           {
             echo "code=$code"
             echo "launcher=$launcher"
+            echo "launcher-app=$launcher_app"
+            echo "android=$android"
+            echo "release-scripts=$release_scripts"
             echo "mapper=$mapper"
             echo "release=$release"
             echo "base=$base"
@@ -435,6 +460,70 @@ jobs:
           mode: save
           name: ci-windows
 
+  # Not required. The Android builds configured, the host dwx that cooks the team's packs and the
+  # arm64 game with the NDK, on main's Android vcpkg caches (read only): a module graph or toolchain
+  # change only Android sees fails here in minutes. The whole android.yml runs instead (android)
+  # when the pull request touches Android's own inputs.
+  android-configure:
+    name: android-configure
+    needs: changes
+    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.android != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NDK_VERSION: 30.0.16248370
+    steps:
+      - name: Cache folders
+        run: |
+          echo "DWE_CACHE_DIR=$RUNNER_TEMP/vcpkg-cache" >> "$GITHUB_ENV"
+          echo "DWE_CCACHE_DIR=$RUNNER_TEMP/ccache" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v4
+
+      - name: NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" >/dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+
+      - name: Development image
+        run: packages/tooling/ci/image.sh dev
+
+      - name: Restore the host's vcpkg binary cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/vcpkg-cache
+          key: vcpkg-android-host-${{ hashFiles('vcpkg.json', 'packages/tooling/android/vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}-
+          restore-keys: vcpkg-android-host-
+
+      - name: Restore the arm64 vcpkg binary cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/vcpkg-cache
+          key: vcpkg-android-arm64-v8a-${{ hashFiles('vcpkg.json', 'packages/tooling/android/vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}-
+          restore-keys: vcpkg-android-arm64-v8a-
+
+      - name: Configure the host dwx
+        run: packages/tooling/android/build_ci.sh linux-dwx "$RUNNER_TEMP/out/host" --configure-only
+
+      - name: Configure the arm64 game
+        if: ${{ !cancelled() }}
+        run: packages/tooling/android/build_ci.sh android-arm64-game "$RUNNER_TEMP/out/arm64-v8a" --configure-only
+
+  # Not required. The whole Android app as a release builds it (every ABI, the team's packs and the
+  # APKs), when the pull request touches the launcher, the packaging, the CMake tooling, the
+  # dependencies or Android itself. It saves no cache from a pull request.
+  android:
+    name: android
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
+    permissions:
+      contents: read
+      packages: read
+      actions: write
+    uses: ./.github/workflows/android.yml
+
   # Not required. The release's game package of each computer, built by the same steps as
   # release.yml's game job (.github/actions/game-package) from the pull request's head commit,
   # not GitHub's temporary merge commit: when the pull request is up to date with main, its
@@ -615,9 +704,61 @@ jobs:
       - name: Release scripts tests
         working-directory: packages/tooling/ci/tests
         run: |
-          python3 -B -m unittest -v test_release test_packages
+          python3 -B -m unittest -v test_release test_packages test_publish_checks test_rerun_unstarted
           cd ../../package/tests
           python3 -B -m unittest -v test_release_manifest test_third_party_notices
+
+  # Not required. The launcher's tests on Windows itself, as platform-check.yml runs them, when the
+  # launcher changed: the Linux job above does not see what Windows' file system does differently.
+  launcher-windows:
+    name: launcher (windows)
+    needs: changes
+    if: needs.changes.outputs.launcher-app == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up the MSVC environment
+        uses: ilammy/msvc-dev-cmd@v1
+
+      # PowerShell, not bash: Git's bash puts its own coreutils `link` before MSVC's link.exe, which cargo calls.
+      - name: Launcher tests
+        working-directory: apps/launcher/src-tauri
+        shell: pwsh
+        run: |
+          $fonts = '../../../packages/content/packs/game/ui/fonts'
+          New-Item -ItemType Directory -Force ../ui/fonts | Out-Null
+          Copy-Item "$fonts/noto_sans_regular.ttf", "$fonts/noto_sans_bold.ttf", "$fonts/noto_sans_license.txt" ../ui/fonts/
+          New-Item -ItemType Directory -Force notices | Out-Null
+          Copy-Item ../../../LICENSE notices/LICENSE
+          python ../../../packages/tooling/package/third_party_notices.py launcher --manifest-path Cargo.toml `
+            --target x86_64-pc-windows-msvc --extra "Noto Sans (the font)=../ui/fonts/noto_sans_license.txt" `
+            --out notices/THIRD_PARTY_NOTICES.txt
+          cargo test --locked
+
+  # Not required. The publish job's checks of release.yml (packages/tooling/ci/publish_checks.py and
+  # sign_apks.sh) on throwaway APKs signed with throwaway keys, when they or the release workflows change.
+  release-dry-run:
+    name: release-dry-run
+    needs: changes
+    if: needs.changes.outputs.release-scripts == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Publish checks' tests
+        working-directory: packages/tooling/ci/tests
+        run: python3 -B -m unittest -v test_publish_checks test_rerun_unstarted
+
+      - name: Sign throwaway APKs as a release signs them
+        run: packages/tooling/ci/tests/sign_apks_dry_run.sh
 
   # Not required. The map editor's format check, tests and clippy (apps/mapper and its crates in
   # packages/rust), in the launcher's image, when one of them changed. No GPU: the tests are
