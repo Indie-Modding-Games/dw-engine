@@ -58,14 +58,35 @@ class Built(unittest.TestCase):
         self.assertIn("| launcher | macos | **MISSING** |", summary)
 
     def test_the_summary_says_where_the_files_came_from(self):
-        env = {"PACKAGES_RUN": "42", "GITHUB_SERVER_URL": "https://github.com", "GITHUB_REPOSITORY": "o/r",
+        env = {"PACKAGES_RUN": "42", "PROMOTED": " ".join(publish_checks.GAME_PLATFORMS),
+               "GITHUB_SERVER_URL": "https://github.com", "GITHUB_REPOSITORY": "o/r",
                "LAUNCHER": "reuse", "ANDROID": "build", "PREVIOUS": "v0.1.0-beta.6"}
         with tempfile.TemporaryDirectory() as tmp:
             complete(Path(tmp))
             summary, _, _ = publish_checks.built(Path(tmp), env)
         line = summary[2]
-        self.assertIn("[42](https://github.com/o/r/actions/runs/42)", line)
+        self.assertIn("[42](https://github.com/o/r/actions/runs/42);", line)
         self.assertIn("launcher reused from v0.1.0-beta.6; Android APKs built in this run", line)
+
+    def test_a_partial_promotion_says_which_packages_were_built_here(self):
+        env = {"PACKAGES_RUN": "42", "PROMOTED": "linux-x86_64 windows-x86_64",
+               "GITHUB_SERVER_URL": "https://github.com", "GITHUB_REPOSITORY": "o/r"}
+        with tempfile.TemporaryDirectory() as tmp:
+            complete(Path(tmp))
+            summary, missing, _ = publish_checks.built(Path(tmp), env)
+        self.assertEqual(missing, [])
+        self.assertIn("for linux-x86_64, windows-x86_64, the others built in this run", summary[2])
+        self.assertIn("| game | linux-x86_64 | promoted: linux-x86_64.bin |", summary)
+        self.assertIn("| game | darwin-aarch64 | built: darwin-aarch64.bin |", summary)
+
+    def test_a_promoted_computer_that_did_not_arrive_is_missing(self):
+        env = {"PACKAGES_RUN": "42", "PROMOTED": "linux-x86_64 windows-x86_64"}
+        with tempfile.TemporaryDirectory() as tmp:
+            complete(Path(tmp))
+            for file in (Path(tmp) / "game-windows-x86_64").iterdir():
+                file.unlink()
+            _, missing, _ = publish_checks.built(Path(tmp), env)
+        self.assertEqual(missing, ["game windows-x86_64"])
 
     def test_the_command_writes_the_output_only_when_nothing_is_missing(self):
         with tempfile.TemporaryDirectory() as tmp:

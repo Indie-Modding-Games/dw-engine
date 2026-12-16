@@ -19,7 +19,9 @@ name: CI
 #
 # The package jobs build the release's game packages, unsigned, from the pull request's head, so
 # the merge only has to sign and publish them (release.yml finds them by the code's tree). They
-# need no secret and save no cache.
+# need no secret and save no cache. The macOS ones only run when the pull request touches what
+# only the macOS build exercises (or carries the full-ci label): macOS runners are scarce and slow,
+# and the merge builds the macOS packages the pull request left out.
 #
 # What a release builds is checked here too, so it breaks on the pull request and not on main:
 # android-configure configures the Android builds on every code change, the whole android.yml runs
@@ -46,7 +48,7 @@ concurrency:
 
 jobs:
   # What the pull request changes: code (anything but the documentation and the map editor), the
-  # launcher, the map editor, and whether its merge makes a release.
+  # launcher, the map editor, the macOS build, and whether its merge makes a release.
   changes:
     name: changes
     runs-on: ubuntu-24.04
@@ -55,6 +57,8 @@ jobs:
       launcher: ${{ steps.changes.outputs.launcher }}
       launcher-app: ${{ steps.changes.outputs.launcher-app }}
       android: ${{ steps.changes.outputs.android }}
+      macos: ${{ steps.changes.outputs.macos }}
+      package-matrix: ${{ steps.changes.outputs.package-matrix }}
       release-scripts: ${{ steps.changes.outputs.release-scripts }}
       mapper: ${{ steps.changes.outputs.mapper }}
       release: ${{ steps.changes.outputs.release }}
@@ -105,6 +109,20 @@ jobs:
           android_paths+='packages/tooling/cmake/|CMakePresets\.json$|vcpkg\.json$|vendors/vcpkg-ports/|'
           android_paths+='packages/tooling/triplets/|packages/tooling/ci/maven_mirror\.gradle$)'
           grep -qE "$android_paths" <<<"$files" && android=true
+          # What only the macOS packages exercise: their tools and packaging, the toolchains and
+          # dependencies, and the sources and CMake files with a macOS-only branch.
+          macos=false
+          macos_paths='^(\.github/actions/(macos-tools|game-package)/|packages/tooling/package_macos\.sh$|'
+          macos_paths+='packages/tooling/package/|packages/tooling/package_release\.sh$|packages/tooling/cmake/|'
+          macos_paths+='CMakePresets\.json$|vcpkg\.json$|vendors/vcpkg-ports/|packages/tooling/triplets/|'
+          macos_paths+='apps/game/CMakeLists\.txt$)'
+          grep -qE "$macos_paths" <<<"$files" && macos=true
+          mapfile -t sources < <(grep -E '\.(c|cc|cpp|cxx|h|hh|hpp|m|mm)$|(^|/)CMakeLists\.txt$|\.cmake$' <<<"$files")
+          if [[ "$macos" == false && ${#sources[@]} -gt 0 ]] \
+            && git grep -qE '__APPLE__|__MACH__|TARGET_OS_|(^|[^A-Za-z0-9_])APPLE([^A-Za-z0-9_]|$)' -- "${sources[@]}"; then
+            macos=true
+          fi
+          [[ "$FULL_LABEL" == true ]] && macos=true
           release_scripts=false
           release_paths='^(\.github/workflows/(release|android)\.yml$|packages/tooling/ci/(publish_checks\.py|'
           release_paths+='sign_apks\.sh|tests/sign_apks_dry_run\.sh)$)'
@@ -136,8 +154,19 @@ jobs:
               code_filters="$(sed '/^$/d; s/^/--filter /' <<<"$code_selected" | tr '\n' ' ')"
             fi
           fi
-          echo "code=$code launcher=$launcher launcher-app=$launcher_app android=$android" \
+          # The package jobs' matrix (packages/tooling/ci/packages.py has each computer's runner):
+          # Linux and Windows when the merge makes a release, macOS when the macOS build changed,
+          # even if the merge publishes nothing (a change to its own actions); empty: none.
+          platforms=()
+          [[ "$release" == true ]] && platforms+=(--platform linux-x86_64 --platform windows-x86_64)
+          [[ "$macos" == true ]] && platforms+=(--platform darwin-aarch64 --platform darwin-x86_64)
+          package_matrix=""
+          if [[ ${#platforms[@]} -gt 0 ]]; then
+            package_matrix="$(python3 packages/tooling/ci/packages.py matrix "${platforms[@]}")"
+          fi
+          echo "code=$code launcher=$launcher launcher-app=$launcher_app android=$android macos=$macos" \
             "release-scripts=$release_scripts mapper=$mapper release=$release base=$base"
+          echo "package matrix: ${package_matrix:-none}"
           echo "packages: ${filters:-all}"
           echo "code: $([[ "$build_code" == true ]] && echo "${code_filters:-all}" || echo none)"
           {
@@ -145,6 +174,8 @@ jobs:
             echo "launcher=$launcher"
             echo "launcher-app=$launcher_app"
             echo "android=$android"
+            echo "macos=$macos"
+            echo "package-matrix=$package_matrix"
             echo "release-scripts=$release_scripts"
             echo "mapper=$mapper"
             echo "release=$release"
@@ -530,25 +561,21 @@ jobs:
   # squash merge has this tree, and release.yml publishes these files instead of building them
   # again. Unsigned: only release.yml's publish job holds the key. A fork's pull request skips
   # them (its merge builds the packages on main). main's caches are only read here; the pull
-  # request keeps the compiler cache entries it adds (.github/actions/pr-ccache).
+  # request keeps the compiler cache entries it adds (.github/actions/pr-ccache). Linux and
+  # Windows when the merge makes a release; the two macOS ones only when changes says macos (its
+  # package-matrix), and otherwise the merge builds them.
   package:
     name: package (${{ matrix.platform }})
     needs: changes
     if: >-
-      needs.changes.outputs.release == 'true'
+      needs.changes.outputs.package-matrix != ''
       && github.event_name == 'pull_request'
       && github.event.pull_request.head.repo.full_name == github.repository
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - { platform: linux-x86_64, runner: ubuntu-24.04 }
-          - { platform: windows-x86_64, runner: ubuntu-24.04 }
-          - { platform: darwin-aarch64, runner: macos-15, arch: arm64, timeout: 150 }
-          # Cross-compiled on Apple silicon, as in release.yml (.github/actions/macos-tools).
-          - { platform: darwin-x86_64, runner: macos-15, arch: x64, timeout: 150 }
+      # The computers, their runners and the macOS timeouts: packages/tooling/ci/packages.py's JOBS.
+      matrix: ${{ fromJSON(needs.changes.outputs.package-matrix) }}
     runs-on: ${{ matrix.runner }}
-    # A macOS build with its caches evicted compiles every vcpkg port and the whole game: about 95 minutes.
     timeout-minutes: ${{ matrix.timeout || 90 }}
     permissions:
       contents: read
@@ -624,7 +651,7 @@ jobs:
           mode: save
           name: release-${{ matrix.platform }}
 
-      # Named by the tree, which is how release.yml looks for it (packages/tooling/ci/packages.py find).
+      # Named by the tree, which is how release.yml looks for it (packages/tooling/ci/packages.py plan).
       # The last step: a package job that uploaded has succeeded.
       - uses: actions/upload-artifact@v4
         with:

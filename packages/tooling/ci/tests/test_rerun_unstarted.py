@@ -31,8 +31,8 @@ class Decide(unittest.TestCase):
 
     def test_the_weekly_build_without_a_mac_is_re_run(self):
         # Release run 49386388735 (scheduled: nothing to publish).
-        jobs = [job(1, "game (darwin-x86_64, macos-15, x64)", "cancelled"),
-                job(2, "game (darwin-aarch64, macos-15, arm64)", "cancelled"), job(3, "publish", "skipped")]
+        jobs = [job(1, "game (darwin-x86_64)", "cancelled"),
+                job(2, "game (darwin-aarch64)", "cancelled"), job(3, "publish", "skipped")]
         self.assertTrue(decide(jobs, {1: [NOT_ACQUIRED], 2: [NOT_ACQUIRED]})[0])
 
     def test_a_failed_test_is_never_re_run(self):
