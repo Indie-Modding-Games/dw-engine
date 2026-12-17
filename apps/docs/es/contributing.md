@@ -14,40 +14,40 @@
 - **Un pull request es un lote.** Cada pull request junta varias funciones y arreglos ya probados, no uno por arreglo
   pequeño: cada fusión publica una versión de prueba, así que un pull request es una versión. Dentro de la rama los
   commits pueden ser tantos como haga falta; la descripción del pull request lista lo que trae.
-- **Comprobaciones obligatorias** (`.github/workflows/ci.yml`), solo en pull requests y solo del commit más nuevo:
+- **Comprobaciones** (`.github/workflows/ci.yml`). `main` exige una sola comprobación, `checks`, que pasa cuando cada
+  trabajo de abajo pasó o no tenía nada que hacer, y los pull requests entran por la **cola de fusión** (merge queue) de
+  GitHub: junta el pull request aplastado sobre el `main` más nuevo, corre los trabajos obligatorios en ese commit y
+  lo fusiona solo si pasan, así que ya no hace falta poner el pull request al día a mano. Qué corre y cuándo:
 
-  | Comprobación | Qué mira | Tiempo con cachés |
-  |---|---|---|
-  | `linux` | formato y lint de los archivos que cambia el pull request, compilación (debug, avisos como errores) y pruebas de los paquetes a los que llega | ~8–10 min |
-  | `windows` | la misma compilación para Windows (compilación cruzada con clang-cl), pruebas incluidas pero sin pasarlas | ~5–7 min |
-  | `launcher-version` | si el lanzador cambió desde la versión publicada más nueva, su versión sube ([La versión del lanzador](modules/apps/launcher.md#publicar-una-versión)) | segundos |
+  | Cuándo | Qué corre |
+  |---|---|
+  | Pull request en borrador | `linux`: formato y lint de los archivos cambiados y la compilación debug (avisos como errores) de los paquetes a los que llega el cambio; `linux-test (1..6)`: sus pruebas, en seis partes en seis máquinas; `launcher` y `mapper` cuando cambiaron |
+  | Pull request listo para revisión | lo mismo, más `windows` (la compilación cruzada con clang-cl, pruebas compiladas pero no ejecutadas), `launcher-version`, `android-configure`, todo el flujo `android` cuando cambian las entradas de Android, `launcher (windows)` y `release-dry-run` cuando cambian el lanzador o los scripts de publicación, y `perf` cuando el cambio toca lo que mide o lleva la etiqueta `perf` |
+  | Cola de fusión | `linux`, `linux-test`, `windows` y `launcher-version` otra vez sobre el commit aplastado, y `package (<ordenador>)`: los paquetes del juego de la versión para Linux y Windows, y macOS Apple silicon cuando el cambio toca la compilación de macOS. La fusión publica esos mismos archivos |
+  | Cada noche (y a mano) | todo sobre `main`: todas las pruebas, `perf` y las comprobaciones del lanzador y del editor de mapas |
+  | Cada lunes | `platform-check.yml` (clang-tidy, el sitio de documentación, las pruebas en un Windows real) y la compilación completa de `release.yml` sin publicar, Mac Intel incluido |
 
-  Un pull request que solo toca documentación no compila nada: `linux` y `windows` salen como omitidas, que cuenta como
-  pasadas. `linux` y `windows` compilan y prueban solo los paquetes que cambia el pull request y los que dependen de
-  ellos (`packages/tooling/dev.sh affected`); todo cuando toca una entrada global (la compilación, la cadena de herramientas,
-  los paquetes de contenido de `packages/content/`, `packages/testing/`), `ci.yml` o sus scripts, o lleva la etiqueta `full-ci`. `main` pasa todas las pruebas tras cada
-  fusión (`release.yml`, `pr-caches (ci)`). Cada ejecución guarda las entradas de la caché del compilador que compiló,
-  así que el siguiente push del mismo pull request compila solo lo que cambió desde entonces; se borran al cerrarse el
-  pull request. Cuando cambia el lanzador, la pasarela o los scripts de publicación corre además `launcher`, sus pruebas, y
-  `launcher (windows)` pasa las pruebas del lanzador en un Windows de verdad.
-  Las comprobaciones cubren también lo que antes solo compilaba una versión, para que se rompa en el pull request y no
-  en `main`: `android-configure` configura las compilaciones de Android (el `dwx` del anfitrión que cocina los paquetes
-  y el juego arm64) con cada cambio de código, en pocos minutos; el flujo `android` entero (`android.yml`: cada ABI y
-  los APK) corre cuando el pull request toca Android, el lanzador, el empaquetado, las herramientas de CMake o las
-  dependencias. `release-dry-run` pasa las comprobaciones del trabajo de publicar
-  (`packages/tooling/ci/publish_checks.py`, `sign_apks.sh`) sobre APK de usar y tirar firmados con una clave de usar y
-  tirar cuando cambian `release.yml`, `android.yml` o esos scripts; sus pruebas unitarias corren con las de los scripts
-  de publicación.
-  Si la fusión va a publicar una versión, los trabajos `package (<ordenador>)` compilan además los paquetes del juego
-  (no son obligatorios): Linux y Windows siempre, los dos de macOS solo cuando el pull request toca la compilación de
-  macOS (su empaquetado y sus acciones, las herramientas de CMake, las dependencias, o un fuente o archivo de CMake con
-  una rama solo de macOS) o lleva la etiqueta `full-ci`, porque los runners de macOS escasean y son lentos. La fusión
-  publica esos mismos archivos en 2–4 min y compila solo los ordenadores que el pull request no compiló (casi siempre
-  macOS). Para eso el pull request tiene que estar **al día con `main`** (lo exige `main`) y conviene fusionarlo
-  cuando sus trabajos `package` hayan terminado: si no, la fusión compila esos paquetes de nuevo (~10–12 min)
-  ([Versión de prueba](modules/apps/launcher.md#versión-de-prueba-cada-fusión-en-main)).
-  Fuera de los pull requests quedan clang-tidy, el sitio de la documentación y las pruebas en un Windows de verdad
-  (`platform-check.yml`, cada lunes): `packages/tooling/dev.sh check-full` los pasa en local.
+  Un pull request que solo toca documentación no compila nada: sus trabajos salen como omitidos, lo que cuenta como
+  aprobado. `linux` y `windows` compilan y prueban solo los paquetes que toca el cambio y los que dependen de ellos
+  (`packages/tooling/packages.py affected`); todo cuando toca una entrada global (la compilación, la cadena de
+  herramientas, `packages/testing/`), `ci.yml` o sus scripts, o lleva la etiqueta `full-ci`. Los datos de los packs
+  de contenido no son una entrada global: un cambio ahí corre los paquetes que leen los packs. Un cambio que no puede
+  alterar lo que muestra una pantalla corre solo la primera porción de las pruebas `ui` (`packages.py ui-tests`). Cada
+  ejecución guarda las entradas de la caché del compilador que compiló, así el siguiente push del mismo pull request
+  compila solo lo que cambió desde entonces; se borran cuando el pull request se cierra.
+  El juego para Mac Intel nunca se compila para un pull request ni en la cola de fusión: solo en las compilaciones
+  completas (a mano y cada lunes) y cuando una prerelease se promueve a estable
+  ([Publicar una versión](modules/apps/launcher.md#publicar-una-versión)).
+- **Partes de las pruebas.** `linux` compila una vez y `linux-test` corre las pruebas en seis máquinas a la vez.
+  `packages/tooling/ci/test_shards.py` reparte las pruebas en las partes según los segundos que tardó cada una en un
+  runner (`packages/tooling/ci/test_timings.json`), las más largas primero, y comprueba que cada prueba corre una sola
+  vez. Una suite larga se parte en porciones (`TEST_SHARDS` en su llamada de CMake) para que ninguna entrada sola
+  retrase una parte. Cada parte guarda su archivo JUnit 30 días (artefacto `test-times-<n>`); para refrescar los
+  tiempos, descárgalos de una ejecución reciente y corre
+  `packages/tooling/ci/test_shards.py timings --junit junit-1.xml ... --junit junit-6.xml > new.json`, y luego
+  reemplaza `packages/tooling/ci/test_timings.json` por `new.json` (parte del archivo actual).
+  `packages/tooling/ci/ci_minutes.py` informa cuánto tardaron los flujos según el historial de ejecuciones de GitHub
+  (minutos de reloj, el trabajo más lento, minutos de runner por ejecución).
 - **Ejecuciones que GitHub nunca empezó:** cuando una ejecución de `Release` o `Platform check` falla solo porque nunca
   se consiguió un runner alojado (la anotación «The job was not acquired by Runner», habitual en macOS), `rerun.yml`
   espera cinco minutos y vuelve a lanzar sus trabajos fallidos, hasta dos veces

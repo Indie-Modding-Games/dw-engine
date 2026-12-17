@@ -14,38 +14,39 @@
 - **A pull request is a batch.** Each pull request groups several functions and fixes that are already tested, not one
   per small fix: every merge publishes a test release, so one pull request is one release. Inside the branch there can
   be as many commits as needed; the pull request description lists what it brings.
-- **Required checks** (`.github/workflows/ci.yml`), only on pull requests and only for the newest commit:
+- **Checks** (`.github/workflows/ci.yml`). `main` requires a single check, `checks`, which passes when every job
+  below passed or had nothing to do, and pull requests go in through GitHub's **merge queue**: it squashes the pull
+  request onto the newest `main`, runs the required jobs on that commit and merges it only if they pass, so a pull
+  request no longer has to be brought up to date by hand. What runs when:
 
-  | Check | What it looks at | Time with caches |
-  |---|---|---|
-  | `linux` | format and lint of the files the pull request changes, build (debug, warnings as errors) and tests of the packages it reaches | ~8–10 min |
-  | `windows` | the same build for Windows (cross-compiled with clang-cl), tests built but not run | ~5–7 min |
-  | `launcher-version` | if the launcher changed since the newest published release, its version goes up ([The launcher version](modules/apps/launcher.md#publishing-a-release)) | seconds |
+  | When | What runs |
+  |---|---|
+  | Draft pull request | `linux`: format and lint of the changed files and the debug build (warnings as errors) of the packages the change reaches; `linux-test (1..6)`: their tests, in six parts on six machines; `launcher` and `mapper` when those changed |
+  | Pull request ready for review | the same, plus `windows` (the build cross-compiled with clang-cl, tests built but not run), `launcher-version`, `android-configure`, the whole `android` workflow when Android's inputs change, `launcher (windows)` and `release-dry-run` when the launcher or the release scripts change, and `perf` when the change touches what it measures or carries the `perf` label |
+  | Merge queue | `linux`, `linux-test`, `windows` and `launcher-version` again on the squashed commit, and `package (<computer>)`: the release's game packages for Linux and Windows, and Apple silicon macOS when the change touches the macOS build. The merge publishes those same files |
+  | Every night (and by hand) | everything on `main`: every test, `perf`, and the launcher's and map editor's checks |
+  | Every Monday | `platform-check.yml` (clang-tidy, the documentation site, the tests on a real Windows) and `release.yml`'s full build without publishing, the Intel Mac included |
 
-  A pull request that only touches documentation builds nothing: `linux` and `windows` show as skipped, which counts
-  as passed. `linux` and `windows` build and test only the packages the pull request changes and the ones that depend
-  on them (`packages/tooling/dev.sh affected`); everything when it touches a global input (the build, the toolchain, the
-  content packs in `packages/content/`, `packages/testing/`), `ci.yml` or its scripts, or carries the `full-ci` label. `main` runs every test after each merge
-  (`release.yml`, `pr-caches (ci)`). Each run keeps the compiler cache entries it compiled, so the next push of the
-  same pull request compiles only what changed since; they are deleted when the pull request closes. When the launcher, the gateway or the release scripts change, `launcher` also runs its tests, and
-  `launcher (windows)` runs the launcher's tests on a real Windows.
-  The checks also cover what only a release used to build, so it breaks on the pull request and not on `main`:
-  `android-configure` configures the Android builds (the host `dwx` that cooks the packs and the arm64 game) on every
-  code change, in a few minutes; the whole `android` workflow (`android.yml`: every ABI and the APKs) runs when the
-  pull request touches Android, the launcher, the packaging, the CMake tooling or the dependencies. `release-dry-run`
-  runs the publish job's checks (`packages/tooling/ci/publish_checks.py`, `sign_apks.sh`) on throwaway APKs signed with
-  a throwaway key when `release.yml`, `android.yml` or those scripts change; their unit tests run with the release
-  scripts' tests.
-  If the merge is going to publish a release, the `package (<computer>)` jobs also build the game packages (they are
-  not required): Linux and Windows always, the two macOS ones only when the pull request touches the macOS build (its
-  packaging and actions, the CMake tooling, the dependencies, or a source or CMake file with a macOS-only branch) or
-  carries the `full-ci` label, since macOS runners are scarce and slow. The merge publishes those same files in
-  2–4 min and builds only the computers the pull request did not (usually macOS). For that, the pull request has to
-  be **up to date with `main`** (`main` requires it) and it is best to merge it once its `package` jobs have finished:
-  otherwise the merge builds those packages again (~10–12 min)
-  ([Test release](modules/apps/launcher.md#test-release-every-merge-into-main)).
-  Outside of pull requests are clang-tidy, the documentation site and the tests on a real Windows
-  (`platform-check.yml`, every Monday): `packages/tooling/dev.sh check-full` runs them locally.
+  A pull request that only touches documentation builds nothing: its jobs show as skipped, which counts as passed.
+  `linux` and `windows` build and test only the packages the change touches and the ones that depend on them
+  (`packages/tooling/packages.py affected`); everything when it touches a global input (the build, the toolchain,
+  `packages/testing/`), `ci.yml` or its scripts, or carries the `full-ci` label. The content packs' data is not a
+  global input: a change there runs the packages that read the packs. A change that cannot alter what a screen shows
+  runs only the first slice of the `ui` tests (`packages.py ui-tests`). Each run keeps the compiler cache entries it
+  compiled, so the next push of the same pull request compiles only what changed since; they are deleted when the
+  pull request closes.
+  The Intel Mac game is never built for a pull request or in the merge queue: only in the full builds (by hand and
+  every Monday) and when a prerelease is promoted to stable
+  ([Publishing a release](modules/apps/launcher.md#publishing-a-release)).
+- **Test parts.** `linux` builds once and `linux-test` runs the tests on six machines at once.
+  `packages/tooling/ci/test_shards.py` deals the tests into the parts by the seconds each took on a runner
+  (`packages/tooling/ci/test_timings.json`), longest first, and checks that every test runs exactly once. A long test
+  suite is split in slices (`TEST_SHARDS` in its CMake call) so no single entry holds a part back. Every part keeps
+  its JUnit file for 30 days (artifact `test-times-<n>`); to refresh the timings, download them from a recent run and
+  run `packages/tooling/ci/test_shards.py timings --junit junit-1.xml ... --junit junit-6.xml > new.json`, then
+  replace `packages/tooling/ci/test_timings.json` with `new.json` (it starts from the current file).
+  `packages/tooling/ci/ci_minutes.py` reports how long the workflows took from GitHub's run history (wall minutes,
+  the slowest job, runner minutes per run).
 - **Runs GitHub never started:** when a `Release` or `Platform check` run fails only because a hosted runner was never
   acquired (the annotation "The job was not acquired by Runner", common on macOS), `rerun.yml` waits five minutes and
   re-runs its failed jobs, up to two times (`packages/tooling/ci/rerun_unstarted.py`). A publish that failed only
