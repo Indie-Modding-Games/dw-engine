@@ -176,11 +176,13 @@ class FindRun(unittest.TestCase):
         api = api_with(every_platform(7, expired=True), {7: run(7)}, {7: jobs()})
         self.assertIsNone(self.find(api))
 
-    def test_only_ci_pull_request_runs(self):
+    def test_only_ci_merge_queue_and_pull_request_runs(self):
         api = api_with(every_platform(7), {7: run(7, path=".github/workflows/release.yml")}, {7: jobs()})
         self.assertIsNone(self.find(api))
         api = api_with(every_platform(7), {7: run(7, event="push")}, {7: jobs()})
         self.assertIsNone(self.find(api))
+        api = api_with(every_platform(7), {7: run(7, event="merge_group")}, {7: jobs()})
+        self.assertEqual(self.promoted(api)[0], 7)
 
     def test_a_failed_package_job_is_built_again(self):
         api = api_with(every_platform(7), {7: run(7)}, {7: jobs(failed=("windows-x86_64",))})

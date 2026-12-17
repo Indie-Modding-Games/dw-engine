@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The game packages a pull request's CI builds and release.yml promotes (apps/docs/modules/apps/launcher.md).
+"""The game packages main's merge queue builds (ci.yml) and release.yml promotes (apps/docs/modules/apps/launcher.md).
 
   source                    the name a package built from HEAD carries (VERSION, bug reports):
                             tree-<12 hex digits of HEAD's tree>
@@ -18,10 +18,11 @@
                             checks that D/game-<P>/ holds one package of T with its source.json,
                             for every P
 
-A squash merge of a pull request that is up to date with main gives main a new commit with the
-pull request's tree: the tree, not the commit, says the packages are main's. A pull request
-builds the macOS packages only when it touches the macOS build (ci.yml), so a release promotes
-the computers the pull request built and builds the others. `plan` reads GitHub's API through
+The merge queue tests a pull request squashed onto main and then moves main to that commit: the
+tree, not the commit, says the packages are main's (an older pull request run built from the same
+tree counts too). The queue builds the Apple silicon package only when the pull request touches the
+macOS build and never the Intel Mac one (ci.yml), so a release promotes the computers the queue built
+and builds the others. `plan` reads GitHub's API through
 `gh api` (GH_TOKEN).
 """
 
@@ -114,13 +115,13 @@ class Promotion(NamedTuple):
 
 
 def run_problem(api: Api, repo: str, run_id: int) -> str | None:
-    """Why a run's packages cannot be promoted, or None: a ci.yml run of a pull request from this
-    repository (a fork's run has no say in a release)."""
+    """Why a run's packages cannot be promoted, or None: a ci.yml run of main's merge queue, or of a pull
+    request from this repository (a fork's run has no say in a release)."""
     run = api(f"repos/{repo}/actions/runs/{run_id}")
     if run.get("path") != CI_WORKFLOW:
         return f"run {run_id} is {run.get('path')}, not {CI_WORKFLOW}"
-    if run.get("event") != "pull_request":
-        return f"run {run_id} ran on {run.get('event')}, not a pull request"
+    if run.get("event") not in ("merge_group", "pull_request"):
+        return f"run {run_id} ran on {run.get('event')}, not the merge queue or a pull request"
     if (run.get("head_repository") or {}).get("full_name") != repo:
         return f"run {run_id} is a fork's"
     return None
