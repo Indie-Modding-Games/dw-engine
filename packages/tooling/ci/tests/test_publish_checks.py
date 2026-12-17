@@ -88,6 +88,17 @@ class Built(unittest.TestCase):
             _, missing, _ = publish_checks.built(Path(tmp), env)
         self.assertEqual(missing, ["game windows-x86_64"])
 
+    def test_a_group_of_computers_is_checked_on_its_own(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            complete(Path(tmp))
+            for file in (Path(tmp) / "game-darwin-x86_64").iterdir():
+                file.unlink()
+            summary, missing, platforms = publish_checks.built(
+                Path(tmp), {"TAG": "v1"}, ("linux-x86_64", "windows-x86_64"), ("linux", "windows"))
+        self.assertEqual((missing, platforms), ([], ["linux-x86_64", "windows-x86_64"]))
+        self.assertEqual(summary[0], "## Release v1: linux-x86_64, windows-x86_64, linux, windows")
+        self.assertNotIn("darwin", "\n".join(summary))
+
     def test_the_command_writes_the_output_only_when_nothing_is_missing(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "artifacts"
@@ -103,7 +114,7 @@ class Built(unittest.TestCase):
             run = subprocess.run([sys.executable, "-B", str(SCRIPT), "built", "--artifacts", str(root)], env=env,
                                  capture_output=True, text=True, check=False)
             self.assertEqual(run.returncode, 1)
-            self.assertIn("Missing: game darwin-x86_64; nothing is published", run.stderr)
+            self.assertIn("Missing: game darwin-x86_64; nothing of", run.stderr)
             self.assertFalse(output.exists())
             self.assertIn("**Not published**", summary.read_text())
 

@@ -844,7 +844,8 @@ jobs:
       - name: Release scripts tests
         working-directory: packages/tooling/ci/tests
         run: |
-          python3 -B -m unittest -v test_release test_packages test_publish_checks test_rerun_unstarted
+          python3 -B -m unittest -v test_release test_packages test_publish_checks test_rerun_unstarted \
+            test_release_join test_release_files
           cd ../../package/tests
           python3 -B -m unittest -v test_release_manifest test_third_party_notices
 

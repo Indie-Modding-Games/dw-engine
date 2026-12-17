@@ -94,6 +94,71 @@ class PacksOnlyPackage(unittest.TestCase):
             self.run_check([])
 
 
+class JoinedRelease(unittest.TestCase):
+    """A computer added to a published release: the folder holds only its files, the others are released."""
+
+    def write(self, folder: Path, key: str) -> dict:
+        asset = folder / f"dwe-game-0.1.0-beta.1-{key}.tar.xz"
+        asset.write_bytes(b"x" * (2 << 20))
+        (folder / (asset.name + ".sig")).write_text("sig-" + key, encoding="utf-8")
+        return {"asset": asset.name, "size": asset.stat().st_size,
+                "sha256": hashlib.sha256(asset.read_bytes()).hexdigest(), "signature": "sig-" + key}
+
+    def run_check(self, released_names):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "dist"
+            folder.mkdir()
+            old = {"asset": "dwe-game-0.1.0-beta.1-linux-x86_64.tar.xz", "size": 1, "sha256": "0", "signature": "s"}
+            packages = {"linux-x86_64": old, "darwin-aarch64": self.write(folder, "darwin-aarch64")}
+            (folder / "game-manifest.json").write_text(json.dumps(
+                {"schema": 1, "version": "0.1.0-beta.1", "commit": "abcdef0", "extractor_version": 1,
+                 "packages": packages}), encoding="utf-8")
+            mac = folder / "dwe-launcher.app.tar.gz"
+            mac.write_bytes(b"m" * (2 << 20))
+            (folder / (mac.name + ".sig")).write_text("sig-mac", encoding="utf-8")
+            url = f"https://github.com/{REPO}/releases/download/v0.1.0-beta.1/"
+            latest = {"version": "0.1.28", "platforms": {
+                "linux-x86_64": {"signature": "old", "url": url + "dwe-launcher.AppImage"},
+                "darwin-aarch64": {"signature": "sig-mac", "url": url + mac.name}}}
+            (Path(tmp) / "latest.json").write_text(json.dumps(latest), encoding="utf-8")
+            (Path(tmp) / "released.txt").write_text("\n".join(released_names), encoding="utf-8")
+            (Path(tmp) / "key.pub").write_text("key", encoding="utf-8")
+            args = argparse.Namespace(folder=str(folder), pubkey=str(Path(tmp) / "key.pub"),
+                                      platform=["linux-x86_64", "darwin-aarch64"], packs_only=[],
+                                      latest=str(Path(tmp) / "latest.json"), repo=REPO, commit="abcdef0",
+                                      released=str(Path(tmp) / "released.txt"))
+            with mock.patch.object(release_manifest, "verify_signature", return_value=""):
+                release_manifest.check(args)
+
+    def test_the_released_files_are_not_checked_again(self):
+        self.run_check(["dwe-game-0.1.0-beta.1-linux-x86_64.tar.xz", "dwe-launcher.AppImage"])
+
+    def test_a_file_neither_new_nor_released_fails(self):
+        with self.assertRaises(SystemExit):
+            self.run_check(["dwe-launcher.AppImage"])
+        with self.assertRaises(SystemExit):
+            self.run_check(["dwe-game-0.1.0-beta.1-linux-x86_64.tar.xz"])
+
+
+class LauncherMerge(unittest.TestCase):
+    def test_bundles_are_added_to_the_release_manifest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            sig = Path(tmp) / "mac.sig"
+            sig.write_text("sig-mac\n", encoding="utf-8")
+            old = Path(tmp) / "latest.json"
+            old.write_text(json.dumps({"version": "0.1.28", "notes": "v1", "pub_date": "d",
+                                       "platforms": {"linux-x86_64": {"signature": "s", "url": "u"}}}),
+                           encoding="utf-8")
+            args = argparse.Namespace(version="0.1.28", notes="", platform=[("darwin-aarch64", str(sig), "m")],
+                                      merge=str(old))
+            merged = release_manifest.launcher(args)
+            self.assertEqual(sorted(merged["platforms"]), ["darwin-aarch64", "linux-x86_64"])
+            self.assertEqual(merged["platforms"]["darwin-aarch64"], {"signature": "sig-mac", "url": "m"})
+            self.assertEqual(merged["notes"], "v1")
+            with self.assertRaises(SystemExit):
+                release_manifest.launcher(argparse.Namespace(version="0.1.29", notes="", platform=[], merge=str(old)))
+
+
 class HasPackage(unittest.TestCase):
     def run_main(self, key):
         with tempfile.TemporaryDirectory() as tmp:

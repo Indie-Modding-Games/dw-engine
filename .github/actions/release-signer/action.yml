@@ -1,0 +1,35 @@
+name: Release signer
+description: >-
+  tauri's signer on the runner (packages/tooling/launcher.sh sign uses it through DWE_TAURI_CLI),
+  instead of building the launcher image only to sign, and the check that the signing key signs and
+  the public key verifies it, before anything is signed. Writes the public key to
+  runner.temp/key.pub for release_manifest.py check. Needs TAURI_SIGNING_PRIVATE_KEY,
+  TAURI_SIGNING_PRIVATE_KEY_PASSWORD and DWE_LAUNCHER_PUBKEY in the job's environment.
+runs:
+  using: composite
+  steps:
+    # The version the launcher image has, from npm's cache after the first run.
+    - name: Restore tauri's signer
+      uses: actions/cache@v4
+      with:
+        path: ~/.npm
+        key: tauri-cli-2.12.4
+
+    - name: Install tauri's signer
+      shell: bash
+      run: |
+        npm install -g --prefer-offline --no-audit --no-fund @tauri-apps/cli@2.12.4
+        echo "DWE_TAURI_CLI=tauri" >> "$GITHUB_ENV"
+
+    # A wrong password, or a key that is not the public key's, fails here.
+    - name: Check that the key signs and the public key verifies it
+      shell: bash
+      run: |
+        python3 -c 'import cryptography' 2>/dev/null || sudo apt-get install -y python3-cryptography
+        printf '%s' "$DWE_LAUNCHER_PUBKEY" > "$RUNNER_TEMP/key.pub"
+        probe="$RUNNER_TEMP/key-probe"
+        mkdir -p "$probe"
+        head -c 4096 /dev/urandom > "$probe/probe"
+        tauri signer sign "$probe/probe" >/dev/null
+        python3 packages/tooling/package/release_manifest.py verify --pubkey "$RUNNER_TEMP/key.pub" "$probe/probe"
+        rm -rf "$probe"

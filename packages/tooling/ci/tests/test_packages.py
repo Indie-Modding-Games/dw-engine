@@ -282,6 +282,25 @@ class Plan(unittest.TestCase):
                           {"platform": "darwin-x86_64", "runner": "macos-15", "arch": "x64", "timeout": 150}])
         self.assertEqual(json.loads(out["caches"]), list(LINUX_RUNNER))
 
+    def test_the_macos_packages_are_built_apart_and_only_those_shipped(self):
+        wanted = ("linux-x86_64", "windows-x86_64", "darwin-aarch64")
+        out = packages.plan_outputs(packages.Promotion(7, ("linux-x86_64", "darwin-x86_64")), wanted)
+        self.assertEqual((out["promoted"], out["early"], out["late"], out["mac"]),
+                         ("linux-x86_64", "windows-x86_64", "darwin-aarch64", "darwin-aarch64"))
+        self.assertEqual([j["platform"] for j in json.loads(out["early-matrix"])["include"]], ["windows-x86_64"])
+        self.assertEqual([j["platform"] for j in json.loads(out["late-matrix"])["include"]], ["darwin-aarch64"])
+        out = packages.plan_outputs(packages.Promotion(7, ("darwin-x86_64",)), wanted)
+        self.assertEqual((out["run"], out["promoted"]), ("", ""))
+
+    def test_the_command_ships_only_the_platforms_named(self):
+        script = Path(__file__).resolve().parents[1] / "packages.py"
+        done = subprocess.run([sys.executable, "-B", str(script), "plan", "--repo", REPO, "--tree", TREE, "--full",
+                               "--platform", "linux-x86_64", "--platform", "darwin-aarch64"],
+                              capture_output=True, text=True, check=True)
+        lines = dict(line.split("=", 1) for line in done.stdout.splitlines())
+        self.assertEqual((lines["early"], lines["late"], lines["mac"]), ("linux-x86_64", "darwin-aarch64",
+                                                                         "darwin-aarch64"))
+
     def test_a_whole_promotion_builds_nothing(self):
         out = packages.plan_outputs(packages.Promotion(7, packages.PLATFORMS))
         self.assertEqual((out["build"], json.loads(out["matrix"])), ("", {"include": []}))
