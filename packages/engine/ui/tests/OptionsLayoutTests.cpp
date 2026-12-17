@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstddef>
 #include <filesystem>
 #include <fstream>
 #include <initializer_list>
@@ -139,10 +140,12 @@ TEST_CASE("the options page fits the window at large UI scales, over the title a
   }
 }
 
-TEST_CASE("toggles and lists show their values in one column, in every skin and language (#453)") {
-  // The tester's report: the list values sat centred between their arrows and the yes/no boxes
-  // further right, so the two kinds of rows did not line up.
-  forEachLook(testlang::ShippedLanguages, [](Screen& screen) {
+namespace {
+
+// The tester's report (#453): the list values sat centred between their arrows and the yes/no boxes
+// further right, so the two kinds of rows did not line up.
+void checkValueColumns(std::size_t part) {
+  forEachLook(testlang::shippedLanguagesPart(part, 2), [](Screen& screen) {
     openOnOptions(screen);
     for (const Tab& tab : Tabs) {
       showTab(screen, tab.id);
@@ -150,6 +153,18 @@ TEST_CASE("toggles and lists show their values in one column, in every skin and 
       checkValueColumn(*screen.ui, tab);
     }
   });
+}
+
+} // namespace
+
+TEST_CASE(
+    "toggles and lists show their values in one column, in every skin and language (#453, part 1)") {
+  checkValueColumns(0);
+}
+
+TEST_CASE(
+    "toggles and lists show their values in one column, in every skin and language (#453, part 2)") {
+  checkValueColumns(1);
 }
 
 } // namespace dwe::ui::optionstest

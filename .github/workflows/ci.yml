@@ -442,7 +442,8 @@ jobs:
 
       - name: Test
         run: |
-          list="build/ci-tests/part-$PART.txt"
+          # ctest reads the list from the build folder, so the path is absolute.
+          list="$PWD/build/ci-tests/part-$PART.txt"
           if [[ ! -s "$list" ]]; then echo "Part $PART has no tests"; exit 0; fi
           sed 's/^/  /' "$list"
           packages/tooling/dev.sh shell -c "ctest --preset $PRESET --tests-from-file $list -j \$(nproc) \
