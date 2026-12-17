@@ -292,7 +292,7 @@ inline std::vector<Point> duelPositions(const Battle& battle) {
   return {battle.state().fighters[0].position, battle.state().fighters[1].position};
 }
 
-inline bool hasEvent(const BattleEvents& events, EventKind kind) {
+inline bool hasEvent(const BattleEvents& events, dwe::game::battle::EventKind kind) {
   return std::ranges::any_of(events,
                              [kind](const BattleEvent& event) { return event.kind == kind; });
 }
