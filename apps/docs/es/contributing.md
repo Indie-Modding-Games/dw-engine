@@ -37,7 +37,8 @@
   compila solo lo que cambió desde entonces; se borran cuando el pull request se cierra.
   El juego para Mac Intel nunca se compila para un pull request ni en la cola de fusión: solo en las compilaciones
   completas (a mano y cada lunes) y cuando una prerelease se promueve a estable
-  ([Publicar una versión](modules/apps/launcher.md#publicar-una-versión)).
+  ([Publicar una versión](modules/apps/launcher.md#publicar-una-versión)). El launcher igual se actualiza en los Mac
+  Intel desde cada prerelease (el paquete de macOS es universal) y se queda en el juego más nuevo que tiene paquete Intel.
 - **Partes de las pruebas.** `linux` compila una vez y `linux-test` corre las pruebas en seis máquinas a la vez.
   `packages/tooling/ci/test_shards.py` reparte las pruebas en las partes según los segundos que tardó cada una en un
   runner (`packages/tooling/ci/test_timings.json`), las más largas primero, y comprueba que cada prueba corre una sola

@@ -37,7 +37,8 @@
   pull request closes.
   The Intel Mac game is never built for a pull request or in the merge queue: only in the full builds (by hand and
   every Monday) and when a prerelease is promoted to stable
-  ([Publishing a release](modules/apps/launcher.md#publishing-a-release)).
+  ([Publishing a release](modules/apps/launcher.md#publishing-a-release)). The launcher still updates on Intel Macs from
+  every prerelease (the macOS bundle is universal) and keeps the newest game that has an Intel package.
 - **Test parts.** `linux` builds once and `linux-test` runs the tests on six machines at once.
   `packages/tooling/ci/test_shards.py` deals the tests into the parts by the seconds each took on a runner
   (`packages/tooling/ci/test_timings.json`), longest first, and checks that every test runs exactly once. A long test

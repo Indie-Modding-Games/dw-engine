@@ -53,6 +53,9 @@ sign_new() {
   done
 }
 shopt -s nullglob
+# The universal macOS bundle updates the launcher on both Macs, even before a Mac's game
+# package joins.
+MACS="darwin-aarch64 darwin-x86_64"
 
 added=()
 case "$mode" in
@@ -88,7 +91,7 @@ case "$mode" in
         signature="${bundles[0]}.sig"
       fi
       keys=()
-      for platform in "${added[@]}"; do
+      for platform in $MACS; do
         keys+=(--platform "$platform" "$signature" "$(url "$bundle")")
       done
       launcher_version="$(json_get "$dist/latest.json" version)"
@@ -122,11 +125,17 @@ if ((${#added[@]} == 0)); then
   exit 0
 fi
 platform_args=()
-for key in $(json_get "$manifest" packages); do
+packaged="$(json_get "$manifest" packages)"
+for key in $packaged; do
   if [[ "$key" == android-aarch64 ]]; then
     platform_args+=(--packs-only "$key")
   else
     platform_args+=(--platform "$key")
+  fi
+done
+for key in $(json_get "$dist/latest.json" platforms); do
+  if [[ " $MACS " == *" $key "* && " $packaged " != *" $key "* ]]; then
+    platform_args+=(--launcher-only "$key")
   fi
 done
 python3 "$tools/package/release_manifest.py" check --folder "$dist" \

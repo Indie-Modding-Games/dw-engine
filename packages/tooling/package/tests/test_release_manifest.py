@@ -104,7 +104,7 @@ class JoinedRelease(unittest.TestCase):
         return {"asset": asset.name, "size": asset.stat().st_size,
                 "sha256": hashlib.sha256(asset.read_bytes()).hexdigest(), "signature": "sig-" + key}
 
-    def run_check(self, released_names):
+    def run_check(self, released_names, launcher_only=None):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp) / "dist"
             folder.mkdir()
@@ -120,11 +120,14 @@ class JoinedRelease(unittest.TestCase):
             latest = {"version": "0.1.28", "platforms": {
                 "linux-x86_64": {"signature": "old", "url": url + "dwe-launcher.AppImage"},
                 "darwin-aarch64": {"signature": "sig-mac", "url": url + mac.name}}}
+            if launcher_only is not None:
+                latest["platforms"]["darwin-x86_64"] = {"signature": "sig-mac", "url": url + mac.name}
             (Path(tmp) / "latest.json").write_text(json.dumps(latest), encoding="utf-8")
             (Path(tmp) / "released.txt").write_text("\n".join(released_names), encoding="utf-8")
             (Path(tmp) / "key.pub").write_text("key", encoding="utf-8")
             args = argparse.Namespace(folder=str(folder), pubkey=str(Path(tmp) / "key.pub"),
                                       platform=["linux-x86_64", "darwin-aarch64"], packs_only=[],
+                                      launcher_only=launcher_only or [],
                                       latest=str(Path(tmp) / "latest.json"), repo=REPO, commit="abcdef0",
                                       released=str(Path(tmp) / "released.txt"))
             with mock.patch.object(release_manifest, "verify_signature", return_value=""):
@@ -132,6 +135,12 @@ class JoinedRelease(unittest.TestCase):
 
     def test_the_released_files_are_not_checked_again(self):
         self.run_check(["dwe-game-0.1.0-beta.1-linux-x86_64.tar.xz", "dwe-launcher.AppImage"])
+
+    def test_a_launcher_only_mac_passes_without_its_game_package(self):
+        released = ["dwe-game-0.1.0-beta.1-linux-x86_64.tar.xz", "dwe-launcher.AppImage"]
+        self.run_check(released, launcher_only=["darwin-x86_64"])
+        with self.assertRaises(SystemExit):
+            self.run_check(released, launcher_only=[])
 
     def test_a_file_neither_new_nor_released_fails(self):
         with self.assertRaises(SystemExit):
