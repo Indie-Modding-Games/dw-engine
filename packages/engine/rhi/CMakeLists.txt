@@ -51,6 +51,8 @@ dwe_add_module(rhi
     PUBLIC_LIBS Vulkan::Vulkan
     PRIVATE_LIBS vk-bootstrap::vk-bootstrap GPUOpen::VulkanMemoryAllocator nlohmann_json::nlohmann_json)
 
+dwe_unity_exclude("defines VMA_IMPLEMENTATION, which must not reach the sources after it" src/vma.cpp)
 if(WIN32)
     target_link_libraries(dwe_rhi PRIVATE user32 advapi32)
+    dwe_unity_exclude("windows.h macros must not reach the sources after it" src/RhiGpuReport.cpp src/system_facts.cpp)
 endif()

@@ -1,5 +1,6 @@
-# Build speed (apps/docs/getting-started/setup.md#build-speed): precompiled headers (DWE_PCH) for every target of
-# dwe_apply_options. They change how often the compiler reads the same headers, never what the code does.
+# Build speed (apps/docs/getting-started/setup.md#build-speed): precompiled headers (DWE_PCH) and unity builds
+# (DWE_UNITY) for every target of dwe_apply_options. They change how often the compiler reads the same headers, never
+# what the code does.
 
 # Every target precompiles DwePrecompiled.hpp, the standard headers most sources include. A source that uses only a
 # few of them still wins: loading the precompiled header costs far less than parsing one of its headers.
@@ -10,7 +11,20 @@ set(DWE_PCH_HEADER "${CMAKE_CURRENT_LIST_DIR}/DwePrecompiled.hpp")
 # precompiled.
 set(DWE_PCH_TEST_HEADERS <doctest/doctest.h>)
 
-# Applies DWE_PCH to a target of the project.
+# A unity build compiles a target's sources in batches, each batch one translation unit, so the headers they share are
+# parsed once per batch. It is for clean builds (CI, packages): a change to one source compiles its whole batch, and
+# compile_commands.json names the batches instead of the sources, which clang-tidy and clangd need. So it is on by
+# default only in package builds; DWE_UNITY=OFF builds every source on its own. Sources of one target share a
+# translation unit, so no two of them may define the same name with internal linkage (see the setup guide).
+if(DWE_PACKAGE)
+    set(dwe_unity_default ON)
+else()
+    set(dwe_unity_default OFF)
+endif()
+option(DWE_UNITY "Compile each target's sources in batches (unity build)" ${dwe_unity_default})
+set(DWE_UNITY_BATCH_SIZE 8 CACHE STRING "Sources per batch of a unity build (DWE_UNITY); 0 puts a whole target in one")
+
+# Applies DWE_PCH and DWE_UNITY to a target of the project.
 function(dwe_apply_build_speed target)
     get_target_property(type ${target} TYPE)
     if(type STREQUAL "INTERFACE_LIBRARY")
@@ -24,6 +38,32 @@ function(dwe_apply_build_speed target)
         list(TRANSFORM headers REPLACE "^(.+)$" "$<$<COMPILE_LANGUAGE:CXX>:\\1>")
         target_precompile_headers(${target} PRIVATE ${headers})
         set_property(GLOBAL APPEND PROPERTY DWE_PCH_TARGETS ${target})
+    endif()
+    if(DWE_UNITY)
+        set_target_properties(${target} PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE ${DWE_UNITY_BATCH_SIZE})
+    endif()
+endfunction()
+
+# dwe_unity_exclude(<reason> <sources...>): compiles the sources on their own in a unity build, for the few that cannot
+# share a translation unit; the reason says why.
+function(dwe_unity_exclude reason)
+    if(NOT reason)
+        message(FATAL_ERROR "dwe_unity_exclude: say why the sources cannot share a translation unit")
+    endif()
+    set_source_files_properties(${ARGN} PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+endfunction()
+
+# doctest names each test case after DOCTEST_COUNTER, which is __LINE__ on clang 22 (whose __COUNTER__ warns as a C2y
+# extension): two test sources of one batch would then define the same names. A unity build counts with __COUNTER__.
+function(dwe_unity_doctest target)
+    if(NOT DWE_UNITY)
+        return()
+    endif()
+    target_compile_definitions(${target} PUBLIC DOCTEST_COUNTER=__COUNTER__)
+    include(CheckCXXCompilerFlag)
+    check_cxx_compiler_flag(-Wc2y-extensions DWE_HAS_C2Y_EXTENSIONS_WARNING)
+    if(DWE_HAS_C2Y_EXTENSIONS_WARNING)
+        target_compile_options(${target} PUBLIC $<$<COMPILE_LANGUAGE:CXX>:-Wno-c2y-extensions>)
     endif()
 endfunction()
 

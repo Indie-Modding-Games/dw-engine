@@ -499,6 +499,7 @@ target_link_libraries(dwe_game_core PRIVATE imgui::imgui)
 # The control channel's TCP socket (control_socket.hpp) needs Winsock on Windows.
 if(WIN32)
     target_link_libraries(dwe_game_core PUBLIC ws2_32)
+    dwe_unity_exclude("winsock2.h and windows.h macros must not reach the sources after it" src/control_socket.cpp)
 endif()
 
 # A package's layout (packages/tooling/package_linux.sh): the game in bin/ next to dwx, and the team's packs in packs/, where

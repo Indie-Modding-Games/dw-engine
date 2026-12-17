@@ -28,6 +28,7 @@ if(BUILD_TESTING)
     target_compile_definitions(dwe_test_main PUBLIC
         DOCTEST_CONFIG_NO_EXCEPTIONS_BUT_WITH_ALL_ASSERTS DOCTEST_CONFIG_USE_STD_HEADERS)
     dwe_apply_options(dwe_test_main)
+    dwe_unity_doctest(dwe_test_main)
     # The signaling server's recorded transcripts and their replay (packages/testing/support/src/SignalReplay.hpp),
     # for the tests that hold the game's client to what the server says.
     find_package(nlohmann_json CONFIG REQUIRED)
