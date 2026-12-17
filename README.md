@@ -1,4 +1,4 @@
-# dwe
+# dwe (Digimon World 1 Engine)
 
 **Play a classic late-1990s creature-raising RPG on a modern PC, from your own disc, with online play and mods.**
 
