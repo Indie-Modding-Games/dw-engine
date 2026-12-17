@@ -28,11 +28,11 @@ using dwe::session::GameSession;
 
 namespace {
 
-constexpr double TickSeconds = 1.0 / 60.0;
-constexpr Millis TickMillis{16};
-constexpr std::int64_t FramesPerMinute = 20;
+constexpr double TrainingTickSeconds = 1.0 / 60.0;
+constexpr Millis TrainingTickMillis{16};
+constexpr std::int64_t TrainingFramesPerMinute = 20;
 
-coop::Identity identity() {
+coop::Identity trainingIdentity() {
   return {.protocol = coop::ProtocolVersion, .gameVersion = "test", .contentHash = "content"};
 }
 
@@ -40,7 +40,7 @@ dwe::game::partner::TrainingRequest hpCourse() {
   return {.place = "trn", .course = "hp"};
 }
 
-struct Guest {
+struct TrainingGuest {
   coop::PlayerId id;
   dwe::net::LoopbackNetwork network;
   coop::CoopLink hostLink;
@@ -53,30 +53,30 @@ struct Guest {
   CoopTraining training;
   std::string course;
 
-  Guest(coop::PlayerId player, const dwe::session::testing::TestPacks& packs,
-        dwe::game::save::SaveStorage& storage)
+  TrainingGuest(coop::PlayerId player, const dwe::session::testing::TestPacks& packs,
+                dwe::game::save::SaveStorage& storage)
       : id{player}, network{{}, 11U + player},
-        hostLink{coop::CoopLink::host(network.link(0), identity(), "Host", {}, player)},
-        guestLink{coop::CoopLink::guest(network.link(1), identity(), "Guest")},
+        hostLink{coop::CoopLink::host(network.link(0), trainingIdentity(), "Host", {}, player)},
+        guestLink{coop::CoopLink::guest(network.link(1), trainingIdentity(), "Guest")},
         hostSide{hostLink, onHost}, guestSide{guestLink, unused},
         session{dwe::session::testing::newGame(packs, &storage)} {
     session->world().shareClock(ClockShare::Guest);
   }
 };
 
-struct Room {
+struct TrainingRoom {
   dwe::session::testing::TestPacks packs;
   dwe::game::save::MemorySaveStorage storage;
   std::unique_ptr<GameSession> host = dwe::session::testing::newGame(packs, &storage);
   CoopTraining training;
   std::string course;
-  std::vector<std::unique_ptr<Guest>> guests;
+  std::vector<std::unique_ptr<TrainingGuest>> guests;
   Millis now{0};
 
-  explicit Room(std::size_t players) {
+  explicit TrainingRoom(std::size_t players) {
     host->world().shareClock(ClockShare::Host);
     for (coop::PlayerId id = 1; id < players; ++id) {
-      guests.push_back(std::make_unique<Guest>(id, packs, storage));
+      guests.push_back(std::make_unique<TrainingGuest>(id, packs, storage));
     }
     connect();
   }
@@ -91,33 +91,33 @@ struct Room {
     }
   }
 
-  Guest& join(coop::PlayerId id) {
+  TrainingGuest& join(coop::PlayerId id) {
     std::erase_if(guests, [&](const auto& guest) { return guest->id == id; });
-    guests.push_back(std::make_unique<Guest>(id, packs, storage));
+    guests.push_back(std::make_unique<TrainingGuest>(id, packs, storage));
     connect();
     return *guests.back();
   }
 
   void poll() {
-    now += TickMillis;
+    now += TrainingTickMillis;
     for (auto& guest : guests) {
-      guest->network.advance(TickMillis);
+      guest->network.advance(TrainingTickMillis);
       guest->hostSide.poll(now);
       guest->guestSide.poll(now);
     }
   }
 
   void tick() {
-    host->tick(TickSeconds);
+    host->tick(TrainingTickSeconds);
     std::vector<CoopBridgePeer> peers;
     for (auto& guest : guests) {
       peers.push_back({.id = guest->id, .bridge = &guest->hostSide});
     }
-    training.hostTick(*host, course, peers, TickSeconds, false);
+    training.hostTick(*host, course, peers, TrainingTickSeconds, false);
     for (auto& guest : guests) {
-      guest->session->tick(TickSeconds);
+      guest->session->tick(TrainingTickSeconds);
       guest->training.guestTick(*guest->session, guest->course, guest->id, guest->guestSide,
-                                TickSeconds, false);
+                                TrainingTickSeconds, false);
     }
     poll();
   }
@@ -138,7 +138,7 @@ struct Room {
   }
 
   void run(double seconds) {
-    for (double passed = 0.0; passed < seconds; passed += TickSeconds) {
+    for (double passed = 0.0; passed < seconds; passed += TrainingTickSeconds) {
       tick();
     }
   }
@@ -148,7 +148,7 @@ struct Room {
 
 TEST_CASE("coop training: four players train at once, the world's clock runs only with real time "
           "and every guest's follows it") {
-  Room room{4};
+  TrainingRoom room{4};
   const std::int64_t start = room.host->clock().elapsedFrames();
   // Everyone on a course: the host and the three guests, the whole time.
   room.course = "trn_hp";
@@ -165,12 +165,12 @@ TEST_CASE("coop training: four players train at once, the world's clock runs onl
   }
   // Twenty real seconds are twenty game minutes, however many sessions ran.
   const std::int64_t ran = room.host->clock().elapsedFrames() - start;
-  CHECK(ran >= (20 * FramesPerMinute) - 3);
-  CHECK(ran <= (20 * FramesPerMinute) + 3);
+  CHECK(ran >= (20 * TrainingFramesPerMinute) - 3);
+  CHECK(ran <= (20 * TrainingFramesPerMinute) + 3);
   for (auto& guest : room.guests) {
     CAPTURE(guest->id);
     CHECK(std::abs(guest->session->clock().elapsedFrames() - room.host->clock().elapsedFrames()) <=
-          FramesPerMinute);
+          TrainingFramesPerMinute);
     // Each partner paid its twenty hours, as twenty solo sessions would.
     CHECK(guest->session->partner().state().evolution.hours ==
           room.host->partner().state().evolution.hours);
@@ -178,7 +178,7 @@ TEST_CASE("coop training: four players train at once, the world's clock runs onl
 }
 
 TEST_CASE("coop training: every player sees who trains, and a player that leaves stops training") {
-  Room room{3};
+  TrainingRoom room{3};
   room.run(0.5);
   for (coop::PlayerId id = 0; id < 3; ++id) {
     CHECK_FALSE(room.training.training(id));
@@ -213,9 +213,9 @@ TEST_CASE("coop training: every player sees who trains, and a player that leaves
 
 TEST_CASE("coop training: the host's jump reaches the guests at once, and a guest that goes on "
           "past the world waits for it") {
-  Room room{2};
+  TrainingRoom room{2};
   room.run(1.0);
-  Guest& guest = *room.guests.at(0);
+  TrainingGuest& guest = *room.guests.at(0);
   // The host slept to the next morning.
   static_cast<void>(room.host->clock().jumpTo(7, 0));
   room.run(0.5);
@@ -232,14 +232,14 @@ TEST_CASE("coop training: the host's jump reaches the guests at once, and a gues
 TEST_CASE("coop weather (#455): every guest rolls the host's weather, told with its clock: at once "
           "to a guest that joins late or comes back, and again at once when the host's changes") {
   using dwe::game::weather::WeatherRoll;
-  Room room{2};
+  TrainingRoom room{2};
   const WeatherRoll seasons{.seed = 0x1234'5678'9ABCULL, .seasonal = true};
   room.training.shareWeather(seasons);
   CHECK_FALSE(room.guests.front()->training.hostWeather().has_value());
   room.run(0.2);
   CHECK(room.guests.front()->training.hostWeather() == seasons);
 
-  Guest& late = room.join(2);
+  TrainingGuest& late = room.join(2);
   CHECK_FALSE(late.training.hostWeather().has_value());
   room.run(0.2);
   CHECK(late.training.hostWeather() == seasons);
@@ -254,7 +254,7 @@ TEST_CASE("coop weather (#455): every guest rolls the host's weather, told with 
 
   // Player 1 drops and comes back with a fresh game: it hears the host's weather again at once.
   room.training.playerLeft(1);
-  Guest& back = room.join(1);
+  TrainingGuest& back = room.join(1);
   room.run(0.2);
   CHECK(back.training.hostWeather() == plain);
 }
@@ -267,7 +267,7 @@ TEST_CASE("coop weather (#455): a game alone hears no host weather and keeps its
 
 TEST_CASE("coop training: two courses at one machine get its own spot and a side spot; the tags "
           "read the host's table (#460)") {
-  Room room{3};
+  TrainingRoom room{3};
   room.run(0.2);
   REQUIRE(room.ask(room.guests.at(0)->training, "trn_hp") == GymGate::Answer::Go);
   REQUIRE(room.ask(room.guests.at(1)->training, "trn_hp") == GymGate::Answer::Go);
@@ -290,9 +290,9 @@ TEST_CASE("coop training: two courses at one machine get its own spot and a side
 
 TEST_CASE("coop training: a partner three hours ahead of the world is refused with the minutes "
           "left (#460)") {
-  Room room{2};
+  TrainingRoom room{2};
   room.run(0.2);
-  Guest& guest = *room.guests.at(0);
+  TrainingGuest& guest = *room.guests.at(0);
   for (int session = 0; session < 3; ++session) {
     guest.session->world().lead().holdForCourse(true);
     REQUIRE(guest.session->activities().train(hpCourse()).has_value());
@@ -311,7 +311,7 @@ TEST_CASE("coop training: a partner three hours ahead of the world is refused wi
 
 TEST_CASE("coop training: alone in a co-op room a skipped session moves the world as alone; the "
           "lead shows once (#460)") {
-  Room room{1};
+  TrainingRoom room{1};
   room.run(0.2);
   REQUIRE(room.ask(room.training, "trn_hp") == GymGate::Answer::Go);
   const std::int64_t start = room.host->clock().elapsedFrames();
@@ -325,16 +325,16 @@ TEST_CASE("coop training: alone in a co-op room a skipped session moves the worl
   room.run(0.2);
   // The world ran the course's seconds, then jumped by the partner's lead: about an hour in all.
   const std::int64_t ran = room.host->clock().elapsedFrames() - start;
-  CHECK(ran >= 59 * FramesPerMinute);
-  CHECK(ran <= 62 * FramesPerMinute);
+  CHECK(ran >= 59 * TrainingFramesPerMinute);
+  CHECK(ran <= 62 * TrainingFramesPerMinute);
   CHECK(room.host->world().lead().leadMinutes() <= 1);
 }
 
 TEST_CASE("coop training: the world does not jump while another player plays on; the trainer's "
           "HUD tells its lead once (#460)") {
-  Room room{2};
+  TrainingRoom room{2};
   room.run(0.2);
-  Guest& guest = *room.guests.at(0);
+  TrainingGuest& guest = *room.guests.at(0);
   REQUIRE(room.ask(guest.training, "trn_hp") == GymGate::Answer::Go);
   const std::int64_t start = room.host->clock().elapsedFrames();
   guest.session->world().lead().holdForCourse(true);
@@ -342,7 +342,7 @@ TEST_CASE("coop training: the world does not jump while another player plays on;
   REQUIRE(guest.session->activities().train(hpCourse()).has_value());
   guest.training.phase(coop::TrainingPhase::Awarding);
   room.run(0.5);
-  CHECK(room.host->clock().elapsedFrames() - start < 4 * FramesPerMinute);
+  CHECK(room.host->clock().elapsedFrames() - start < 4 * TrainingFramesPerMinute);
   CHECK(guest.session->world().lead().leadMinutes() > 50);
   const auto notice = guest.training.takeNotice();
   REQUIRE(notice);
@@ -353,9 +353,9 @@ TEST_CASE("coop training: the world does not jump while another player plays on;
 
 TEST_CASE("coop training: a course the guest never reports past its bound is released by the "
           "host's watchdog; the guest's game hears it and lets its course go (#460)") {
-  Room room{2};
+  TrainingRoom room{2};
   room.run(0.2);
-  Guest& guest = *room.guests.at(0);
+  TrainingGuest& guest = *room.guests.at(0);
   REQUIRE(room.ask(guest.training, "trn_hp") == GymGate::Answer::Go);
   room.run(1.0);
   CHECK(room.training.training(1));

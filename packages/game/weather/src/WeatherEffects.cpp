@@ -18,7 +18,6 @@ using core::YamlNode;
 constexpr std::string_view BattleKey = "battle";
 constexpr std::string_view SpawnsKey = "spawns";
 constexpr std::string_view ChanceKey = "chance";
-constexpr std::string_view SpeciesKey = "species";
 constexpr std::string_view MoodKey = "mood";
 constexpr std::string_view ExposureKey = "exposure";
 constexpr std::string_view FishingKey = "fishing";

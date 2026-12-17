@@ -1,19 +1,18 @@
 #include <CoreYaml.hpp>
-#include <DiscIso9660.hpp>
-#include <DiscSector.hpp>
 
 #include <doctest/doctest.h>
 
 #include <algorithm>
-#include <memory>
 #include <span>
 #include <string>
 #include <string_view>
 #include <vector>
 
+#include "MountedFixtureDisc.hpp"
 #include "RunReports.hpp"
 #include "base_pack.hpp"
 #include "disc_fixtures.hpp"
+#include "dwx_command.hpp"
 #include "exe_fixture.hpp"
 #include "game_tables.hpp"
 #include "written_pack.hpp"
@@ -24,58 +23,41 @@ using dwe::dwx::testing::reportOf;
 
 namespace {
 
-constexpr std::string_view ExecutablePath = "SLUS_000.01";
+constexpr std::string_view TableExecutablePath = "SLUS_000.01";
 
-std::vector<std::byte> textBytes(std::string_view text) {
-  const auto bytes = std::as_bytes(std::span{text});
-  return {bytes.begin(), bytes.end()};
-}
+using dwe::dwx::testing::textBytes;
 
 // A disc with the synthetic executable of the formats tests, its boot settings and an executable it
 // does not boot.
-struct TableDisc {
+struct TableDisc : dwe::dwx::testing::MountedFixtureDisc {
   TableDisc() {
     const auto executable = dwe::formats::test::makeExecutableFixture();
     fixtures::IsoBuilder builder;
     builder.addFile("SYSTEM.CNF",
                     textBytes("BOOT = cdrom:\\SLUS_000.01;1\r\nTCB=4\r\n\r\nno setting here\r\n"));
-    builder.addFile(std::string{ExecutablePath}, executable.file);
+    builder.addFile(std::string{TableExecutablePath}, executable.file);
     builder.addFile("SLUS_000.02", executable.file);
-    image = builder.build();
-    source = std::make_unique<dwe::formats::disc::MemorySectorSource>(
-        image, dwe::formats::disc::SectorLayout::Cooked);
-    volume = *dwe::formats::disc::readIsoVolume(*source);
+    mount(builder);
     auto read = readGameTables(executable.file, executable.layout);
     REQUIRE(read.has_value());
     tables = std::move(*read);
   }
 
-  std::vector<std::byte> image;
-  std::unique_ptr<dwe::formats::disc::MemorySectorSource> source;
-  dwe::formats::disc::IsoVolume volume{.volumeId = {}, .volumeSectors = 0, .files = {}};
   DiscInfo info{.volumeId = "FIXTURE",
-                .executablePath = std::string{ExecutablePath},
+                .executablePath = std::string{TableExecutablePath},
                 .executableSha1 = "",
                 .version = "test"};
-  GameTables tables;
 };
 
-bool hasNote(const FileReport& report, std::string_view text) {
-  return std::ranges::any_of(report.notes,
-                             [text](const std::string& note) { return note.contains(text); });
-}
+using dwe::dwx::testing::hasNote;
 
 } // namespace
 
 TEST_CASE("the executable gives the documents of its tables") {
   const TableDisc fixture;
-  const Disc disc{*fixture.source, fixture.volume, fixture.info, &fixture.tables};
-  const auto run = runExtractors(disc, extractors());
-  REQUIRE(run.has_value());
-  // The engine loads the pack written from the run and dwx validate finds nothing wrong with it.
-  CHECK(dwe::dwx::testing::problemsOfWrittenPack(*run, fixture.info) == "");
+  const auto run = dwe::dwx::testing::checkedRunOf(fixture, fixture.info);
 
-  const auto& executable = reportOf(*run, ExecutablePath);
+  const auto& executable = reportOf(run, TableExecutablePath);
   CHECK(executable.extractor == "executable");
   CHECK(executable.status == FileStatus::Extracted);
   CHECK(executable.outputs.size() == 18);
@@ -89,7 +71,7 @@ TEST_CASE("the executable gives the documents of its tables") {
   // The map entries of the fixture name files that this disc does not have.
   CHECK(hasNote(executable, "MAP/MAP1/START.MAP, which is not on the disc"));
 
-  const auto& other = reportOf(*run, "SLUS_000.02");
+  const auto& other = reportOf(run, "SLUS_000.02");
   CHECK(other.status == FileStatus::Partial);
   CHECK(other.outputs.empty());
 }
@@ -99,7 +81,7 @@ TEST_CASE("without the tables the executable stays partial") {
   const Disc disc{*fixture.source, fixture.volume, fixture.info};
   const auto run = runExtractors(disc, extractors());
   REQUIRE(run.has_value());
-  const auto& executable = reportOf(*run, ExecutablePath);
+  const auto& executable = reportOf(*run, TableExecutablePath);
   CHECK(executable.status == FileStatus::Partial);
   REQUIRE(executable.unknowns.size() == 1);
   CHECK(executable.unknowns[0].contains("not known"));

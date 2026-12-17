@@ -1,5 +1,6 @@
 #include <CoreLog.hpp>
 #include <PoopCareSave.hpp>
+#include <SessionConstants.hpp>
 #include <YamlReader.hpp>
 
 #include <set>
@@ -15,7 +16,7 @@ using core::YamlNode;
 using game::carer::CarerRecord;
 using game::carer::OwnPile;
 
-constexpr std::string_view SaveText = "the poop_care save section";
+constexpr std::string_view PoopCareSaveText = "the poop_care save section";
 constexpr std::string_view PileText = "a pile";
 constexpr std::string_view LegacyText = "a legacy award";
 constexpr std::string_view PartnerText = "the partner's awards";
@@ -28,20 +29,13 @@ constexpr std::string_view LevelClaimedKey = "level_claimed";
 constexpr std::string_view AchievementsKey = "achievements";
 constexpr std::string_view BinsUsedKey = "bins_used";
 constexpr std::string_view CityThrowsKey = "city_throws";
-constexpr std::string_view PilesKey = "piles";
-constexpr std::string_view MapKey = "map";
-constexpr std::string_view XKey = "x";
-constexpr std::string_view YKey = "y";
 constexpr std::string_view DroppedKey = "dropped";
 constexpr std::string_view CleanStreakKey = "clean_streak";
 constexpr std::string_view WholeDayKey = "whole_day";
 constexpr std::string_view LifeKey = "life";
-constexpr std::string_view PartnerKey = "partner";
 constexpr std::string_view CleanDaysKey = "clean_days";
 constexpr std::string_view LegacyKey = "legacy";
-constexpr std::string_view SpeciesKey = "species";
 constexpr std::string_view AchievementKey = "achievement";
-constexpr std::string_view PraiseKey = "praise";
 constexpr std::string_view DayKey = "day";
 constexpr std::string_view SpokenKey = "spoken";
 constexpr std::string_view GiftedKey = "gifted";
@@ -53,10 +47,6 @@ constexpr std::string_view Missing = "poop care: the save has no poop_care secti
 YamlNode number(std::int64_t value) {
   return YamlNode::scalar(std::to_string(value));
 }
-YamlNode flag(bool value) {
-  return YamlNode::scalar(value ? "true" : "false");
-}
-
 YamlNode texts(const std::set<std::string>& values) {
   YamlNode list = YamlNode::sequence();
   for (const std::string& value : values) {
@@ -137,14 +127,14 @@ YamlNode writeRecord(const CarerRecord& record) {
   root.set(std::string{ScoreKey}, number(record.score));
   root.set(std::string{BagKey}, number(record.bag));
   root.set(std::string{ScoopedKey}, number(record.scooped));
-  root.set(std::string{KitGivenKey}, flag(record.kitGiven));
+  root.set(std::string{KitGivenKey}, flagNode(record.kitGiven));
   root.set(std::string{LevelClaimedKey}, number(record.levelClaimed));
   root.set(std::string{AchievementsKey}, texts(record.achievements));
   root.set(std::string{BinsUsedKey}, texts(record.binsUsed));
   root.set(std::string{CityThrowsKey}, number(record.cityThrows));
   root.set(std::string{PilesKey}, writePiles(record));
   root.set(std::string{CleanStreakKey}, number(record.cleanStreak));
-  root.set(std::string{WholeDayKey}, flag(record.wholeDay));
+  root.set(std::string{WholeDayKey}, flagNode(record.wholeDay));
   root.set(std::string{LifeKey}, number(record.life));
   root.set(std::string{PartnerKey}, writePartner(record));
   root.set(std::string{LegacyKey}, writeLegacy(record));
@@ -166,7 +156,7 @@ void readPiles(YamlReader& reader, const YamlNode& root, CarerRecord& record) {
   }
 }
 
-void readPartner(YamlReader& reader, const YamlNode& root, CarerRecord& record) {
+void readCarerPartner(YamlReader& reader, const YamlNode& root, CarerRecord& record) {
   const YamlNode& partner = reader.field(root, PartnerKey);
   if (reader.expectKeys(partner, PartnerText,
                         {AchievementsKey, CleanDaysKey, DroppedKey, ScoopedKey})) {
@@ -201,7 +191,7 @@ void readPraise(YamlReader& reader, const YamlNode& root, CarerRecord& record) {
 
 core::Result<CarerRecord> readRecord(const YamlNode& root) {
   YamlReader reader;
-  if (!reader.expectKeys(root, SaveText,
+  if (!reader.expectKeys(root, PoopCareSaveText,
                          {ScoreKey, BagKey, ScoopedKey, KitGivenKey, LevelClaimedKey,
                           AchievementsKey, BinsUsedKey, PilesKey, CleanStreakKey, WholeDayKey,
                           LifeKey, PartnerKey, LegacyKey, PraiseKey, RandomKey},
@@ -223,7 +213,7 @@ core::Result<CarerRecord> readRecord(const YamlNode& root) {
   record.cleanStreak = reader.integer<std::int32_t>(reader.field(root, CleanStreakKey));
   record.wholeDay = reader.boolean(reader.field(root, WholeDayKey));
   record.life = reader.integer<std::int32_t>(reader.field(root, LifeKey));
-  readPartner(reader, root, record);
+  readCarerPartner(reader, root, record);
   readLegacy(reader, root, record);
   readPraise(reader, root, record);
   record.random = reader.integer<std::uint64_t>(reader.field(root, RandomKey));

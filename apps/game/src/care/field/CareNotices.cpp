@@ -11,7 +11,7 @@ namespace dwe::app {
 
 namespace {
 
-std::string levelKey(std::string_view id) {
+std::string noticeLevelKey(std::string_view id) {
   return std::format("poop_care.level.{}", id);
 }
 
@@ -21,11 +21,11 @@ std::string achievementKey(std::string_view id) {
 
 void toastLevel(const session::PoopCareAdapter& care, const session::CareNotice& notice,
                 CareToasts& toasts) {
-  toasts.push({.key = "poop_care.notice.level", .thing = levelKey(notice.id)});
+  toasts.push({.key = "poop_care.notice.level", .thing = noticeLevelKey(notice.id)});
   if (const game::carer::CarerRules* rules = care.rules(); rules != nullptr) {
     const auto level = std::ranges::find(rules->levels, notice.id, &game::carer::Level::id);
     if (level != rules->levels.end() && level->title) {
-      toasts.push({.key = "poop_care.notice.title", .thing = levelKey(notice.id)});
+      toasts.push({.key = "poop_care.notice.title", .thing = noticeLevelKey(notice.id)});
     }
     if (level != rules->levels.end() && level->bagSize) {
       toasts.push({.key = "poop_care.notice.bag_upgrade", .number = *level->bagSize});

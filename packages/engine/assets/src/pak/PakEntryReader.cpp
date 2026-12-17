@@ -17,11 +17,11 @@ namespace dwe::assets::pak {
 
 namespace {
 
-struct FreeDecompressor {
+struct ReaderFreeDecompressor {
   void operator()(ZSTD_DCtx* context) const { ZSTD_freeDCtx(context); }
 };
 
-using Decompressor = std::unique_ptr<ZSTD_DCtx, FreeDecompressor>;
+using Decompressor = std::unique_ptr<ZSTD_DCtx, ReaderFreeDecompressor>;
 
 // How much of an entry's stored bytes a reader takes from the archive at a time.
 constexpr std::size_t ReaderChunk = std::size_t{256} << 10U;

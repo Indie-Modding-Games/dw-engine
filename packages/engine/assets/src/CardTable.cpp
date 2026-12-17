@@ -15,15 +15,15 @@ namespace {
 using core::YamlNode;
 
 constexpr std::string_view CardsId = "data/cards";
-constexpr std::string_view Context = "card table";
+constexpr std::string_view CardContext = "card table";
 constexpr std::string_view PricesKey = "prices";
 constexpr std::string_view CardsKey = "cards";
-constexpr std::string_view IndexKey = "index";
-constexpr std::string_view DigimonKey = "digimon";
+constexpr std::string_view CardIndexKey = "index";
+constexpr std::string_view CardDigimonKey = "digimon";
 constexpr std::string_view RarityKey = "sprite_id";
 constexpr std::string_view MeritKey = "merit_value";
 constexpr std::string_view IconPaletteKey = "icon_palette";
-constexpr std::string_view NameKey = "name";
+constexpr std::string_view CardNameKey = "name";
 constexpr std::string_view IconKey = "icon";
 
 std::string optionalText(YamlReader& reader, const YamlNode& node, std::string_view key) {
@@ -32,17 +32,17 @@ std::string optionalText(YamlReader& reader, const YamlNode& node, std::string_v
 }
 
 CardEntry readCard(YamlReader& reader, const YamlNode& node) {
-  if (!reader.expectKeys(node, "a card", {IndexKey, DigimonKey, RarityKey, MeritKey},
-                         {IconPaletteKey, NameKey, IconKey})) {
+  if (!reader.expectKeys(node, "a card", {CardIndexKey, CardDigimonKey, RarityKey, MeritKey},
+                         {IconPaletteKey, CardNameKey, IconKey})) {
     return {};
   }
-  const YamlNode& digimon = reader.field(node, DigimonKey);
-  return {.index = reader.integer<std::int32_t>(reader.field(node, IndexKey)),
+  const YamlNode& digimon = reader.field(node, CardDigimonKey);
+  return {.index = reader.integer<std::int32_t>(reader.field(node, CardIndexKey)),
           .digimon = YamlReader::isNull(digimon) ? std::string{} : reader.text(digimon),
           .rarity = reader.integer<std::int32_t>(reader.field(node, RarityKey)),
           .meritValue = reader.integer<std::int32_t>(reader.field(node, MeritKey)),
           .iconPalette = reader.optionalInteger<std::int32_t>(node, IconPaletteKey),
-          .name = optionalText(reader, node, NameKey),
+          .name = optionalText(reader, node, CardNameKey),
           .icon = optionalText(reader, node, IconKey)};
 }
 
@@ -61,7 +61,7 @@ std::optional<std::int32_t> CardTable::priceOf(std::int32_t rarity) const {
 }
 
 core::Result<CardTable> parseCardTable(std::string_view yaml) {
-  auto document = readYamlDocument(yaml, Context, "the card table", {PricesKey, CardsKey});
+  auto document = readYamlDocument(yaml, CardContext, "the card table", {PricesKey, CardsKey});
   if (!document) {
     return std::unexpected{document.error()};
   }
@@ -82,7 +82,7 @@ core::Result<CardTable> parseCardTable(std::string_view yaml) {
       }
     }
   }
-  return reader.finish(std::move(table), Context);
+  return reader.finish(std::move(table), CardContext);
 }
 
 core::Result<std::optional<CardTable>> loadCardTable(const VirtualFileSystem& vfs) {

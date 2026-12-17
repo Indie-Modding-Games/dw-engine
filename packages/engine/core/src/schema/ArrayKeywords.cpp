@@ -16,7 +16,7 @@ Result<void> readUniqueItems(const KeywordInput& input) {
   return {};
 }
 
-const std::array<Keyword, 4> Keywords = {{
+const std::array<Keyword, 4> ArrayKeywordList = {{
     {"items",
      [](const KeywordInput& input) { return readSchemaInto(input, input.node.array.items); }},
     {"uniqueItems", readUniqueItems},
@@ -29,7 +29,7 @@ const std::array<Keyword, 4> Keywords = {{
 } // namespace
 
 std::span<const Keyword> arrayKeywords() {
-  return Keywords;
+  return ArrayKeywordList;
 }
 
 } // namespace dwe::core

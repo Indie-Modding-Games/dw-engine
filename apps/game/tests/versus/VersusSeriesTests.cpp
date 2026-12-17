@@ -10,8 +10,8 @@ using namespace dwe::app::test::versus_flow;
 TEST_CASE("two machines play an online versus series from the menus to the result") {
   const TestPacks packs;
   LoopbackNetwork network{{.latency = Millis{40}, .jitter = Millis{30}, .lossPercent = 5}, 3};
-  Player host{packs, network, 0, hostPartners()};
-  Player guest{packs, network, 1, guestPartners()};
+  VersusPlayer host{packs, network, 0, hostPartners()};
+  VersusPlayer guest{packs, network, 1, guestPartners()};
   CHECK(host.flow->room() == nullptr);
   connect(network, host, guest);
   // The room session keeps the phase: both in the room once linked.
@@ -65,7 +65,7 @@ TEST_CASE(
     "a code that cannot be one stays on the entry; a wrong one or a silent host ends the join") {
   const TestPacks packs;
   LoopbackNetwork network{{}, 1};
-  Player guest{packs, network, 1, guestPartners()};
+  VersusPlayer guest{packs, network, 1, guestPartners()};
   guest.flow->act("pick:1");
   REQUIRE(guest.flow->view() == View::JoinEntry);
   // Three characters, and a fourth that no code has (0 looks like O).
@@ -102,7 +102,7 @@ TEST_CASE(
   CHECK(guest.flow->room()->code() == "TEST");
   for (int tick = 0; tick < 60 * 30 && guest.flow->view() == View::Joining; ++tick) {
     guest.flow->tick(network.now());
-    network.advance(Tick);
+    network.advance(VersusTick);
   }
   REQUIRE(guest.flow->view() == View::Error);
   CHECK(text(*guest.flow, "versus.error_key") == "versus.error.no_answer");
@@ -117,8 +117,8 @@ TEST_CASE(
 TEST_CASE("a player who leaves a battle ends the series for the other one") {
   const TestPacks packs;
   LoopbackNetwork network{{.latency = Millis{20}}, 5};
-  Player host{packs, network, 0, hostPartners()};
-  Player guest{packs, network, 1, guestPartners()};
+  VersusPlayer host{packs, network, 0, hostPartners()};
+  VersusPlayer guest{packs, network, 1, guestPartners()};
   connectAndPlayToMatch(network, host, guest);
   REQUIRE(guest.flow->view() == View::Match);
 

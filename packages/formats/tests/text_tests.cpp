@@ -15,6 +15,7 @@
 #include <string_view>
 #include <vector>
 
+#include "FormatsTestErrors.hpp"
 #include "text/TextCharset.hpp"
 
 using dwe::formats::text::appendUtf8;
@@ -38,12 +39,9 @@ using dwe::formats::text::unicodeToSjis;
 
 namespace {
 
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::formats::test::errorOf;
 
-std::vector<std::byte> bytesOf(std::initializer_list<unsigned> values) {
+std::vector<std::byte> textBytesOf(std::initializer_list<unsigned> values) {
   std::vector<std::byte> bytes;
   for (const unsigned value : values) {
     bytes.push_back(static_cast<std::byte>(value));
@@ -54,6 +52,19 @@ std::vector<std::byte> bytesOf(std::initializer_list<unsigned> values) {
 void appendU16(std::vector<std::byte>& bytes, unsigned value) {
   bytes.push_back(static_cast<std::byte>(value & 0xFFU));
   bytes.push_back(static_cast<std::byte>(value >> 8U));
+}
+
+// Script text cells, high byte first, and then these bytes.
+std::vector<std::byte> scriptTextCells(std::initializer_list<unsigned> cells,
+                                       std::initializer_list<unsigned> tail) {
+  std::vector<std::byte> bytes;
+  for (const unsigned code : cells) {
+    bytes.push_back(static_cast<std::byte>(code >> 8U));
+    bytes.push_back(static_cast<std::byte>(code & 0xFFU));
+  }
+  const auto tailBytes = textBytesOf(tail);
+  bytes.insert(bytes.end(), tailBytes.begin(), tailBytes.end());
+  return bytes;
 }
 
 // Decodes script text and checks that it encodes back to the same bytes.
@@ -132,7 +143,7 @@ TEST_CASE("UTF-8 is written and read back, and malformed sequences are refused")
 
 TEST_CASE("a byte string decodes to tagged UTF-8 and encodes back") {
   const auto raw =
-      bytesOf({'H', 'i', ' ', '{', '}', 0x01, 0x7F, 0x82, 0x60, 0x81, 0x66, 0x88, 0x9F, 0x81});
+      textBytesOf({'H', 'i', ' ', '{', '}', 0x01, 0x7F, 0x82, 0x60, 0x81, 0x66, 0x88, 0x9F, 0x81});
   const std::string text = decodeByteString(raw);
   CHECK(text == "Hi {{}}{byte:01}{byte:7F}Ａ{sjis:8166}{sjis:889F}{byte:81}");
   const auto encoded = encodeByteString(text);
@@ -164,7 +175,7 @@ TEST_CASE("every control code of script text has a tag that encodes back") {
   for (const auto& tag : scriptControlTags()) {
     for (const unsigned parameter : {0x00U, 0x05U}) {
       const std::string text =
-          roundTripScript(bytesOf({tag.code, parameter, 0x0D, 0x00, 0x00, 0x00}));
+          roundTripScript(textBytesOf({tag.code, parameter, 0x0D, 0x00, 0x00, 0x00}));
       const std::string name{tag.name};
       switch (tag.parameter) {
       case ControlParameter::Value:
@@ -186,49 +197,38 @@ TEST_CASE("every control code of script text has a tag that encodes back") {
 }
 
 TEST_CASE("script text keeps glyphs, new lines and odd cells") {
-  std::vector<std::byte> bytes;
-  for (const unsigned code :
-       {0x8260U, 0x8140U, 0x8142U, 0x8144U, 0x816FU, 0x8170U, 0x8175U, 0x889FU, 0x4142U}) {
-    bytes.push_back(static_cast<std::byte>(code >> 8U));
-    bytes.push_back(static_cast<std::byte>(code & 0xFFU));
-  }
-  const auto tail = bytesOf({0x0D, 0x00, 0x0D, 0x07, 0x03, 0x01, 0x02, 0x03, 0x00, 0x09, 0x1D, 0x05,
-                             0x0D, 0x00, 0x00, 0x00});
-  bytes.insert(bytes.end(), tail.begin(), tail.end());
-  const std::string text = roundTripScript(bytes);
+  const std::string text = roundTripScript(scriptTextCells(
+      {0x8260U, 0x8140U, 0x8142U, 0x8144U, 0x816FU, 0x8170U, 0x8175U, 0x889FU, 0x4142U},
+      {0x0D, 0x00, 0x0D, 0x07, 0x03, 0x01, 0x02, 0x03, 0x00, 0x09, 0x1D, 0x05, 0x0D, 0x00, 0x00,
+       0x00}));
   CHECK(text ==
         "A .．{{}}'{cell:889F}{cell:4142}\n{newline:raw=07}{raw03:010203}{stop:raw=09}{cell:1D05}");
 
   // Bytes after the final cells are not part of the run; final cells other than 0 are kept.
-  const auto ended = decodeScriptText(bytesOf({0x82, 0x60, 0x0D, 0x01, 0x00, 0x02, 0xAA, 0xBB}));
+  const auto ended =
+      decodeScriptText(textBytesOf({0x82, 0x60, 0x0D, 0x01, 0x00, 0x02, 0xAA, 0xBB}));
   REQUIRE_MESSAGE(ended.has_value(), errorOf(ended));
   CHECK(ended->size == 6);
   CHECK(ended->text == "A{end:0102}");
   const auto reencoded = encodeScriptText(ended->text);
   REQUIRE_MESSAGE(reencoded.has_value(), errorOf(reencoded));
-  CHECK(*reencoded == bytesOf({0x82, 0x60, 0x0D, 0x01, 0x00, 0x02}));
-  CHECK(roundTripScript(bytesOf({0x0D, 0x00, 0x00, 0x00})).empty());
+  CHECK(*reencoded == textBytesOf({0x82, 0x60, 0x0D, 0x01, 0x00, 0x02}));
+  CHECK(roundTripScript(textBytesOf({0x0D, 0x00, 0x00, 0x00})).empty());
 }
 
 TEST_CASE("a zero cell is the stop tag, not a missing glyph") {
   // story_054.text.0c02: the US line ends its drawing before the leftovers of a longer one.
-  std::vector<std::byte> bytes;
-  for (const unsigned code : {0x8268U, 0x0000U, 0x8148U, 0x0005U}) {
-    bytes.push_back(static_cast<std::byte>(code >> 8U));
-    bytes.push_back(static_cast<std::byte>(code & 0xFFU));
-  }
-  const auto tail = bytesOf({0x0D, 0x00, 0x00, 0x00});
-  bytes.insert(bytes.end(), tail.begin(), tail.end());
-  const std::string text = roundTripScript(bytes);
+  const std::string text = roundTripScript(
+      scriptTextCells({0x8268U, 0x0000U, 0x8148U, 0x0005U}, {0x0D, 0x00, 0x00, 0x00}));
   CHECK(text == "I{stop}?{stop:raw=05}");
   CHECK(text.find("{cell:") == std::string::npos);
 }
 
 TEST_CASE("malformed script text is refused") {
-  CHECK_FALSE(decodeScriptText(bytesOf({0x82, 0x60})).has_value());
-  CHECK_FALSE(decodeScriptText(bytesOf({0x82, 0x60, 0x03, 0x01})).has_value());
-  CHECK_FALSE(decodeScriptText(bytesOf({0x0D, 0x00, 0x00})).has_value());
-  CHECK_FALSE(decodeScriptText(bytesOf({0x82})).has_value());
+  CHECK_FALSE(decodeScriptText(textBytesOf({0x82, 0x60})).has_value());
+  CHECK_FALSE(decodeScriptText(textBytesOf({0x82, 0x60, 0x03, 0x01})).has_value());
+  CHECK_FALSE(decodeScriptText(textBytesOf({0x0D, 0x00, 0x00})).has_value());
+  CHECK_FALSE(decodeScriptText(textBytesOf({0x82})).has_value());
   for (const std::string_view bad : {"\n{cell:0041}",
                                      "\n{stop}",
                                      "{end:0000}A",

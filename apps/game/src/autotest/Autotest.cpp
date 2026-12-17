@@ -17,58 +17,58 @@
 namespace dwe::app {
 namespace {
 
-using Kind = AutotestStep::Kind;
+using AutotestKind = AutotestStep::Kind;
 
 // The most logic ticks a frame runs while a walk steers (ticksThisFrame): 15 turns a second.
 constexpr int SteeredTicks = 4;
 
 bool runStep(const StepContext& context) {
   switch (context.step.kind) {
-  case Kind::Wait:
+  case AutotestKind::Wait:
     return runWait(context);
-  case Kind::WalkTo:
+  case AutotestKind::WalkTo:
     return runWalkTo(context);
-  case Kind::Menu:
+  case AutotestKind::Menu:
     return runMenu(context);
-  case Kind::MenuSelect:
+  case AutotestKind::MenuSelect:
     return runMenuSelect(context);
-  case Kind::ExpectSetting:
+  case AutotestKind::ExpectSetting:
     return runExpectSetting(context);
-  case Kind::ExpectRange:
+  case AutotestKind::ExpectRange:
     return runExpectRange(context);
-  case Kind::Screenshot:
+  case AutotestKind::Screenshot:
     return runScreenshot(context);
-  case Kind::RememberFrame:
-  case Kind::ExpectFrame:
+  case AutotestKind::RememberFrame:
+  case AutotestKind::ExpectFrame:
     return runFrame(context);
-  case Kind::Resize:
-  case Kind::Fullscreen:
+  case AutotestKind::Resize:
+  case AutotestKind::Fullscreen:
     return runResize(context);
-  case Kind::Press:
-  case Kind::Release:
-  case Kind::Tap:
-  case Kind::Axis:
+  case AutotestKind::Press:
+  case AutotestKind::Release:
+  case AutotestKind::Tap:
+  case AutotestKind::Axis:
     return runControl(context);
-  case Kind::Click:
-  case Kind::Hover:
+  case AutotestKind::Click:
+  case AutotestKind::Hover:
     return runClick(context);
-  case Kind::Script:
+  case AutotestKind::Script:
     return runScript(context);
-  case Kind::Remember:
+  case AutotestKind::Remember:
     return runRemember(context);
-  case Kind::ExpectChange:
+  case AutotestKind::ExpectChange:
     return runExpectChange(context);
-  case Kind::ScriptIf:
+  case AutotestKind::ScriptIf:
     return runScriptIf(context);
-  case Kind::When:
+  case AutotestKind::When:
     return runWhen(context);
-  case Kind::ExpectTextFits:
+  case AutotestKind::ExpectTextFits:
     return runTextFit(context);
-  case Kind::ExpectClear:
+  case AutotestKind::ExpectClear:
     return runClear(context);
-  case Kind::Hold:
+  case AutotestKind::Hold:
     return runHold(context);
-  case Kind::Show:
+  case AutotestKind::Show:
     return runShow(context);
   }
   return true;
@@ -76,8 +76,8 @@ bool runStep(const StepContext& context) {
 
 // Whether the step needs a game being played: a walk, or a click on the ground.
 bool needsGame(const AutotestStep& step) {
-  return step.kind == Kind::WalkTo ||
-         (step.kind == Kind::Click && step.text.empty() && !step.windowPoint);
+  return step.kind == AutotestKind::WalkTo ||
+         (step.kind == AutotestKind::Click && step.text.empty() && !step.windowPoint);
 }
 
 } // namespace
@@ -143,7 +143,7 @@ struct Autotest::Run {
     const AutotestStep& step = context.step;
     // An expected setting says what it read, so a failed run tells the value it was left at.
     const std::string read =
-        step.kind == Kind::ExpectSetting || step.kind == Kind::ExpectRange
+        step.kind == AutotestKind::ExpectSetting || step.kind == AutotestKind::ExpectRange
             ? std::format("; {} is \"{}\"", step.name, context.setting(step.name))
             : std::string{};
     context.fail(std::format("timed out after {:.0f} s; {}{}", step.timeout,
@@ -168,7 +168,7 @@ struct Autotest::Run {
     } else if (runCurrent(current)) {
       finishStep(current);
     } else if (!log.finished() && now - current.progress.start > step.timeout &&
-               step.kind != Kind::Wait && step.kind != Kind::Hold) {
+               step.kind != AutotestKind::Wait && step.kind != AutotestKind::Hold) {
       timedOut(current);
     }
   }
@@ -264,7 +264,7 @@ int Autotest::ticksThisFrame(int ticks) const {
     return ticks;
   }
   const AutotestStep& step = run.route.steps[run.stepIndex];
-  if (step.kind != Kind::WalkTo ||
+  if (step.kind != AutotestKind::WalkTo ||
       step.device.value_or(run.route.device) == AutotestDevice::Mouse) {
     return ticks;
   }

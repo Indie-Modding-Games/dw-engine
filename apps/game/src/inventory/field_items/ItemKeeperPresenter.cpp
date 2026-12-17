@@ -19,7 +19,7 @@ using session::KeeperSide;
 constexpr std::string_view KeptList = "item_keeper.kept";
 constexpr std::string_view BagList = "item_keeper.bag";
 
-const char* phaseName(std::uint8_t phase) {
+const char* keeperPhaseName(std::uint8_t phase) {
   constexpr std::array<const char*, 6> Names{"closed",  "ask",         "choice",
                                              "windows", "description", "farewell"};
   return phase < Names.size() ? Names.at(phase) : "?";
@@ -60,7 +60,7 @@ screens::ScreenSettings itemKeeperSettings(const session::ItemKeeper& keeper,
   const std::string& speaker = keeper.visit() ? keeper.visit()->keeperSpecies : std::string{};
   screens::ScreenSettings out{
       {.name = "item_keeper.phase",
-       .value = std::string{phaseName(std::to_underlying(visit.phase))}},
+       .value = std::string{keeperPhaseName(std::to_underlying(visit.phase))}},
       {.name = "item_keeper.speaker",
        .value = speaker.empty() ? std::string{} : names.species(speaker)},
       {.name = "item_keeper.line_key", .value = line},

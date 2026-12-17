@@ -17,6 +17,7 @@
 #include <utility>
 #include <variant>
 
+#include "FormatsTestErrors.hpp"
 #include "script/ScriptControlFlow.hpp"
 #include "structure_parity.hpp"
 
@@ -32,10 +33,7 @@ using dwe::formats::script::StructuredScript;
 using dwe::formats::script::structureScript;
 using dwe::formats::script::StructuringOptions;
 
-template <typename T>
-inline std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::formats::test::errorOf;
 
 inline YamlNode text(std::string value) {
   return YamlNode::scalar(std::move(value));

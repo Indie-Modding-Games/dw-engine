@@ -30,6 +30,11 @@ core::Result<core::Sha1Digest> hashFile(const std::filesystem::path& path);
 // Writes a whole file, creating the folders it needs.
 core::Result<void> writeFile(const std::filesystem::path& file, std::span<const std::byte> bytes);
 
+// Writes a whole text file, creating the folders it needs.
+inline core::Result<void> writeText(const std::filesystem::path& file, std::string_view text) {
+  return writeFile(file, std::as_bytes(std::span{text}));
+}
+
 // dwx verify: hashes a file and says which known release it belongs to.
 int verify(const std::filesystem::path& path);
 

@@ -16,14 +16,14 @@ namespace {
 
 // A 4:3 window shows the original's 320 x 240 screen: a pixel is 1/320 of its width, 1/240 of its
 // height, from the middle.
-constexpr double Aspect = 4.0 / 3.0;
+constexpr double HpBarsAspect = 4.0 / 3.0;
 
 WindowFraction pixel(double x, double y) {
   return {.x = 0.5 + (x / 320.0), .y = 0.5 + (y / 240.0)};
 }
 
 EnemyOnScreen enemyAt(double x, double y, std::int32_t hp = 400, std::int32_t maxHp = 400) {
-  return {.enemy = 1, .node = pixel(x, y), .aspect = Aspect, .hp = hp, .maxHp = maxHp};
+  return {.enemy = 1, .node = pixel(x, y), .aspect = HpBarsAspect, .hp = hp, .maxHp = maxHp};
 }
 
 } // namespace

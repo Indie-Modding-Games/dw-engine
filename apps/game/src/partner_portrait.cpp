@@ -12,15 +12,16 @@ namespace dwe::app {
 namespace {
 
 // The original's screen, which the menu's page shows the figure in.
-constexpr std::uint32_t ScreenWidth = 320;
-constexpr std::uint32_t ScreenHeight = 240;
+constexpr std::uint32_t PortraitScreenWidth = 320;
+constexpr std::uint32_t PortraitScreenHeight = 240;
 
 } // namespace
 
 core::Result<std::unique_ptr<PartnerPortrait>> PartnerPortrait::create(render::Renderer& renderer) {
   // Drawn at the window's size, not the original's: the page shows it up to the window's height.
-  auto figure = FigureTexture::create(renderer, {.width = ScreenWidth, .height = ScreenHeight},
-                                      FigureTarget::Screen);
+  auto figure = FigureTexture::create(
+      renderer, {.width = PortraitScreenWidth, .height = PortraitScreenHeight},
+      FigureTarget::Screen);
   if (!figure)
     return std::unexpected{figure.error()};
   // It loads while the game runs (a save's first frame, an evolution): its textures are upscaled in
@@ -34,9 +35,10 @@ PartnerPortrait::PartnerPortrait(std::unique_ptr<FigureTexture> figure)
   // The extractor rotates original coordinates (x,y,z) to glTF (x,-y,-z).
   figure_->models().setCamera(
       {.view = glm::lookAt(glm::vec3{1300, 0, 3280}, glm::vec3{0}, glm::vec3{0, 1, 0}),
-       .projection = render::perspective(
-           2.F * std::atan(120.F / 512.F),
-           static_cast<float>(ScreenWidth) / static_cast<float>(ScreenHeight), 10.F, 20000.F),
+       .projection = render::perspective(2.F * std::atan(120.F / 512.F),
+                                         static_cast<float>(PortraitScreenWidth) /
+                                             static_cast<float>(PortraitScreenHeight),
+                                         10.F, 20000.F),
        .viewport = {}});
 }
 

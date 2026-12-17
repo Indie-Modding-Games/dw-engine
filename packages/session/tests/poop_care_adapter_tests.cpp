@@ -44,8 +44,8 @@ using dwe::session::testing::newGameWith;
 using dwe::session::testing::TestPacks;
 
 constexpr std::string_view Kit = "game:poop_kit";
-constexpr std::string_view Map = "twna01";
-constexpr std::int32_t PileSize = 8;
+constexpr std::string_view CareMap = "twna01";
+constexpr std::int32_t CarePileSize = 8;
 
 // The made-up items, with the kit and the first level's prize items.
 dwe::assets::ItemTable careItems() {
@@ -77,7 +77,7 @@ struct Care {
   PoopCareAdapter* care = nullptr;
 };
 
-Care play(const TestPacks& packs, bool withCare = true, bool enabled = true) {
+Care playCare(const TestPacks& packs, bool withCare = true, bool enabled = true) {
   auto inventory =
       std::make_unique<InventoryAdapter>(InventoryAdapterDesc{.files = &packs.files(),
                                                               .items = careItems(),
@@ -110,15 +110,15 @@ std::int32_t held(const Care& care, std::string_view item) {
 
 // The partner leaves a pile at `tile`'s row below, as the field places it (facing 0).
 Tile leavePile(Care& care, std::int32_t x) {
-  const PartnerEvent pooped{.kind = EventKind::PoopedOnGround, .value = PileSize};
+  const PartnerEvent pooped{.kind = EventKind::PoopedOnGround, .value = CarePileSize};
   care.poop->routePartnerEvent(*care.session, pooped);
   if (care.care != nullptr) {
     care.care->routePartnerEvent(*care.session, pooped);
   }
-  const auto placed = care.poop->store().placePending(*care.session, Map, {.x = x, .y = 10}, 0);
+  const auto placed = care.poop->store().placePending(*care.session, CareMap, {.x = x, .y = 10}, 0);
   REQUIRE(placed);
   if (care.care != nullptr) {
-    care.care->cleanup().noteDropped(*care.session, Map, *placed);
+    care.care->cleanup().noteDropped(*care.session, CareMap, *placed);
   }
   return *placed;
 }
@@ -138,7 +138,7 @@ bool told(const std::vector<CareNotice>& notices, CareNotice::Kind kind, std::st
 
 TEST_CASE("the first pile on the ground brings the bag and scoop, once") {
   const TestPacks packs;
-  Care care = play(packs);
+  Care care = playCare(packs);
   REQUIRE(care.care->active());
   CHECK_FALSE(care.care->gifts().hasKit());
   leavePile(care, 0);
@@ -151,44 +151,44 @@ TEST_CASE("the first pile on the ground brings the bag and scoop, once") {
 
 TEST_CASE("the shops sell the kit only while the cleanup is on and the bag lacks it") {
   const TestPacks packs;
-  Care care = play(packs);
+  Care care = playCare(packs);
   CHECK(care.care->gifts().sellsInShop(Kit));
   CHECK_FALSE(care.care->gifts().sellsInShop("tonic"));
   leavePile(care, 0);
   CHECK_FALSE(care.care->gifts().sellsInShop(Kit));
-  Care off = play(packs, true, false);
+  Care off = playCare(packs, true, false);
   CHECK_FALSE(off.care->gifts().sellsInShop(Kit));
 }
 
 TEST_CASE("scooping takes the pile off the ground into the bag, five at most") {
   const TestPacks packs;
-  Care care = play(packs);
+  Care care = playCare(packs);
   const Tile first = leavePile(care, 0);
   std::ignore = care.care->rewards().takeNotices();
-  CHECK(care.care->cleanup().scoopable(Map, first));
-  CHECK(care.care->cleanup().scoop(*care.session, Map, first) == ScoopResult::Scooped);
-  CHECK(care.poop->store().onMap(Map).empty());
+  CHECK(care.care->cleanup().scoopable(CareMap, first));
+  CHECK(care.care->cleanup().scoop(*care.session, CareMap, first) == ScoopResult::Scooped);
+  CHECK(care.poop->store().onMap(CareMap).empty());
   CHECK(care.care->record().bag == 1);
   CHECK(care.care->record().score == 15);
   const auto notices = care.care->rewards().takeNotices();
   CHECK(told(notices, CareNotice::Kind::Points));
   CHECK(told(notices, CareNotice::Kind::Achievement, "first_scoop"));
-  CHECK(care.care->cleanup().scoop(*care.session, Map, first) == ScoopResult::NoPile);
+  CHECK(care.care->cleanup().scoop(*care.session, CareMap, first) == ScoopResult::NoPile);
 
   for (std::int32_t pile = 1; pile < 5; ++pile) {
-    REQUIRE(care.care->cleanup().scoop(*care.session, Map, leavePile(care, pile * 2)) ==
+    REQUIRE(care.care->cleanup().scoop(*care.session, CareMap, leavePile(care, pile * 2)) ==
             ScoopResult::Scooped);
   }
   const Tile sixth = leavePile(care, 20);
-  CHECK(care.care->cleanup().scoop(*care.session, Map, sixth) == ScoopResult::BagFull);
-  CHECK(care.poop->store().onMap(Map).size() == 1);
+  CHECK(care.care->cleanup().scoop(*care.session, CareMap, sixth) == ScoopResult::BagFull);
+  CHECK(care.poop->store().onMap(CareMap).size() == 1);
 }
 
 TEST_CASE("a bin empties the bag for points; the level's prize and happiness come once") {
   const TestPacks packs;
-  Care care = play(packs);
+  Care care = playCare(packs);
   for (std::int32_t pile = 0; pile < 5; ++pile) {
-    REQUIRE(care.care->cleanup().scoop(*care.session, Map, leavePile(care, pile * 2)) ==
+    REQUIRE(care.care->cleanup().scoop(*care.session, CareMap, leavePile(care, pile * 2)) ==
             ScoopResult::Scooped);
   }
   CHECK(care.care->record().score == 75);
@@ -208,16 +208,16 @@ TEST_CASE("a bin empties the bag for points; the level's prize and happiness com
 
 TEST_CASE("the day's end costs the piles left on the ground") {
   const TestPacks packs;
-  Care care = play(packs);
-  REQUIRE(care.care->cleanup().scoop(*care.session, Map, leavePile(care, 0)) ==
+  Care care = playCare(packs);
+  REQUIRE(care.care->cleanup().scoop(*care.session, CareMap, leavePile(care, 0)) ==
           ScoopResult::Scooped);
   leavePile(care, 4);
   leavePile(care, 8);
   endDay(care);
   CHECK(care.care->record().score == 5);
   CHECK(care.care->record().cleanStreak == 0);
-  care.poop->store().remove(Map, {.x = 4, .y = 9});
-  care.poop->store().remove(Map, {.x = 8, .y = 9});
+  care.poop->store().remove(CareMap, {.x = 4, .y = 9});
+  care.poop->store().remove(CareMap, {.x = 8, .y = 9});
   endDay(care);
   CHECK(care.care->record().score == 5);
   CHECK(care.care->record().achievements.contains("spotless_day"));
@@ -225,9 +225,9 @@ TEST_CASE("the day's end costs the piles left on the ground") {
 
 TEST_CASE("the carer record goes in the save; an older save starts at zero") {
   const TestPacks packs;
-  Care saving = play(packs);
+  Care saving = playCare(packs);
   saving.care->cleanup().setCityBins({"city_toilet"});
-  REQUIRE(saving.care->cleanup().scoop(*saving.session, Map, leavePile(saving, 0)) ==
+  REQUIRE(saving.care->cleanup().scoop(*saving.session, CareMap, leavePile(saving, 0)) ==
           ScoopResult::Scooped);
   REQUIRE(saving.care->cleanup().throwAway(*saving.session, "city_toilet") == ThrowResult::Thrown);
   leavePile(saving, 4);
@@ -239,7 +239,7 @@ TEST_CASE("the carer record goes in the save; an older save starts at zero") {
   auto reread = dwe::game::save::parseSaveFile(*text);
   REQUIRE(reread);
 
-  Care loading = play(packs);
+  Care loading = playCare(packs);
   const auto read = loading.session->saves().loadFile(*reread);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   CHECK(loading.care->record() == saving.care->record());
@@ -255,13 +255,13 @@ TEST_CASE("the carer record goes in the save; an older save starts at zero") {
   REQUIRE_MESSAGE(withoutThrows.has_value(), errorOf(withoutThrows));
   auto earlierFile = *reread;
   earlierFile.sections.at("poop_care").state = std::move(*withoutThrows);
-  Care earlier = play(packs);
+  Care earlier = playCare(packs);
   REQUIRE(earlier.session->saves().loadFile(earlierFile).has_value());
   CHECK(earlier.care->record().cityThrows == 0);
   CHECK(earlier.care->record().binsUsed.contains("city_toilet"));
 
   reread->sections.erase("poop_care");
-  Care older = play(packs);
+  Care older = playCare(packs);
   REQUIRE(older.session->saves().loadFile(*reread).has_value());
   CHECK(older.care->record().score == 0);
   CHECK(older.care->record().bag == 0);
@@ -272,11 +272,11 @@ TEST_CASE("the carer record goes in the save; an older save starts at zero") {
 TEST_CASE("off, the game is the original's: the same care gives the same game") {
   const TestPacks packs;
   const auto run = [&](bool withCare, bool enabled) {
-    Care care = play(packs, withCare, enabled);
+    Care care = playCare(packs, withCare, enabled);
     for (std::int32_t pile = 0; pile < 4; ++pile) {
       leavePile(care, pile * 3);
       if (care.care != nullptr) {
-        CHECK(care.care->cleanup().scoop(*care.session, Map, {.x = pile * 3, .y = 9}) ==
+        CHECK(care.care->cleanup().scoop(*care.session, CareMap, {.x = pile * 3, .y = 9}) ==
               ScoopResult::Off);
         CHECK(care.care->cleanup().throwAway(*care.session, "city_toilet") == ThrowResult::Off);
       }

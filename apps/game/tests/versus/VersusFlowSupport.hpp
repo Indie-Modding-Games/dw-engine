@@ -46,7 +46,7 @@ using versus_test::registered;
 using View = dwe::app::VersusFlow::View;
 
 // A game tick, as the flow is ticked: 60 a second.
-constexpr Millis Tick{17};
+constexpr Millis VersusTick{17};
 
 inline std::vector<VersusSave> savesOf(std::vector<dwe::session::RegisteredPartner> partners) {
   std::vector<VersusSave> saves;
@@ -56,9 +56,10 @@ inline std::vector<VersusSave> savesOf(std::vector<dwe::session::RegisteredPartn
 }
 
 // One player's machine with its versus flow on one side of the network.
-struct Player {
-  Player(const TestPacks& packs, LoopbackNetwork& network, std::size_t side,
-         std::vector<dwe::session::RegisteredPartner> partners, VersusBattleView* view = nullptr)
+struct VersusPlayer {
+  VersusPlayer(const TestPacks& packs, LoopbackNetwork& network, std::size_t side,
+               std::vector<dwe::session::RegisteredPartner> partners,
+               VersusBattleView* view = nullptr)
       : machine{packs} {
     auto identity = dwe::session::versusIdentity(
         "0.1.0", machine.session->rules().store().current(), packs.files());
@@ -116,13 +117,13 @@ inline double number(const VersusFlow& flow, std::string_view name) {
 // Both machines tick together until `done` or the ticks run out; each player now and then
 // presses one of its commands.
 template <typename Done>
-void play(LoopbackNetwork& network, Player& host, Player& guest, int ticks, Done done) {
+void play(LoopbackNetwork& network, VersusPlayer& host, VersusPlayer& guest, int ticks, Done done) {
   for (int tick = 0; tick < ticks && !done(); ++tick) {
     host.flow->tick(network.now());
     guest.flow->tick(network.now());
-    network.advance(Tick);
+    network.advance(VersusTick);
     if (tick % 41 == 0) {
-      for (Player* player : {&host, &guest}) {
+      for (VersusPlayer* player : {&host, &guest}) {
         if (player->flow->view() == View::Match) {
           player->flow->act(tick % 82 == 0 ? "right" : "confirm");
         }
@@ -134,7 +135,8 @@ void play(LoopbackNetwork& network, Player& host, Player& guest, int ticks, Done
 // Both players get from the menu to their save pick: the host hosts a series of `battles`, the
 // guest types its join code and joins.
 // The host may also step left through the arenas on the setup's second row.
-inline void connect(LoopbackNetwork& network, Player& host, Player& guest, int arenaStepsLeft = 0) {
+inline void connect(LoopbackNetwork& network, VersusPlayer& host, VersusPlayer& guest,
+                    int arenaStepsLeft = 0) {
   host.flow->act("confirm");
   REQUIRE(host.flow->view() == View::HostSetup);
   host.flow->act("right");
@@ -171,7 +173,7 @@ inline void connect(LoopbackNetwork& network, Player& host, Player& guest, int a
 }
 
 // A player picks its second save (the first has no partners) and three partners.
-inline void pickLineup(Player& player, std::array<int, 3> rows) {
+inline void pickLineup(VersusPlayer& player, std::array<int, 3> rows) {
   player.flow->act("pick:0");
   CHECK(player.flow->view() == View::SavePick);
   player.flow->act("pick:1");
@@ -183,25 +185,28 @@ inline void pickLineup(Player& player, std::array<int, 3> rows) {
 }
 
 // Plays until both machines show `view`, for `ticks` at most.
-inline void playTo(LoopbackNetwork& network, Player& host, Player& guest, View view, int ticks) {
+inline void playTo(LoopbackNetwork& network, VersusPlayer& host, VersusPlayer& guest, View view,
+                   int ticks) {
   play(network, host, guest, ticks,
        [&] { return host.flow->view() == view && guest.flow->view() == view; });
 }
 
 // Both pick their lineups, the host its first three partners, and play to the first battle.
-inline void pickAndPlayToMatch(LoopbackNetwork& network, Player& host, Player& guest) {
+inline void pickAndPlayToMatch(LoopbackNetwork& network, VersusPlayer& host, VersusPlayer& guest) {
   pickLineup(host, {0, 1, 2});
   pickLineup(guest, {1, 0, 2});
   playTo(network, host, guest, View::Match, 600);
 }
 
-inline void connectAndPlayToMatch(LoopbackNetwork& network, Player& host, Player& guest) {
+inline void connectAndPlayToMatch(LoopbackNetwork& network, VersusPlayer& host,
+                                  VersusPlayer& guest) {
   connect(network, host, guest);
   pickAndPlayToMatch(network, host, guest);
 }
 
 // Plays the series to its result on both machines, naming the error that stopped either.
-inline void playToResult(LoopbackNetwork& network, Player& host, Player& guest, int ticks) {
+inline void playToResult(LoopbackNetwork& network, VersusPlayer& host, VersusPlayer& guest,
+                         int ticks) {
   playTo(network, host, guest, View::Result, ticks);
   INFO("host error: " << text(*host.flow, "versus.error_key"));
   INFO("guest error: " << text(*guest.flow, "versus.error_key"));
@@ -209,7 +214,7 @@ inline void playToResult(LoopbackNetwork& network, Player& host, Player& guest, 
   REQUIRE(guest.flow->view() == View::Result);
 }
 
-inline void checkSameWins(const Player& host, const Player& guest) {
+inline void checkSameWins(const VersusPlayer& host, const VersusPlayer& guest) {
   CHECK(number(*host.flow, "versus.wins.0") == number(*guest.flow, "versus.wins.0"));
   CHECK(number(*host.flow, "versus.wins.1") == number(*guest.flow, "versus.wins.1"));
 }

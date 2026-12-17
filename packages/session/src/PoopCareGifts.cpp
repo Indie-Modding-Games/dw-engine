@@ -19,7 +19,7 @@ namespace {
 using game::carer::GiftPool;
 using game::carer::Given;
 
-constexpr std::string_view NoItem = "poop care: item '{}' is not in data/items; not given";
+constexpr std::string_view UnknownGiftItem = "poop care: item '{}' is not in data/items; not given";
 
 void addMissingCards(const CardsAdapter* cards, GiftPool& pool) {
   const game::inventory::CardCollection* collection =
@@ -103,7 +103,7 @@ bool PoopCareGifts::giveItem(std::string_view item, std::int32_t count, bool& ke
   }
   const auto handle = desc.inventory->items().handleOf(item);
   if (!handle) {
-    core::logWarning("{}", core::formatMessage(NoItem, item));
+    core::logWarning("{}", core::formatMessage(UnknownGiftItem, item));
     return false;
   }
   const auto added = desc.inventory->inventory().add(*handle, count);

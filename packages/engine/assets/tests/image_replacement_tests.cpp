@@ -15,20 +15,19 @@
 #include <string_view>
 #include <vector>
 
+#include "AssetsTestValues.hpp"
+
 using dwe::assets::Image;
 using dwe::assets::MapImages;
 using dwe::assets::MemoryFileSystem;
 
 namespace {
 
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::assets::testing::errorOf;
 
 // An 8-bit palette PNG whose pixels are all `index`; palette entry e is red e, opaque. Index 0 is
 // opaque black, which the map loader reads as semi-transparent.
-std::vector<std::byte> palettePng(unsigned width, unsigned height, unsigned char index) {
+std::vector<std::byte> replacementPalettePng(unsigned width, unsigned height, unsigned char index) {
   lodepng::State state;
   for (unsigned entry = 0; entry < 8; ++entry) {
     const auto value = static_cast<unsigned char>(entry);
@@ -64,17 +63,17 @@ std::vector<std::byte> rgbaPng(std::uint32_t width, std::uint32_t height, std::u
   return *png;
 }
 
-constexpr std::string_view PageMeta =
+constexpr std::string_view ReplacementPageMeta =
     "image_rect:\n  x: 384\n  y: 0\nclut_rect:\n  x: 0\n  y: 480\npalettes: []\n";
 
 // The base files of map "m" (2 x 1 tiles): day and night backgrounds of index 3, the left tile's
 // first texel index 0 (semi-transparent), and one texture page.
 void addBase(MemoryFileSystem& memory) {
   memory.addFile("base/pack.yaml", "id: base\nversion: 1.0.0\nlayer: base\n");
-  memory.addFile("base/map/m/background_day.png", palettePng(256, 128, 3));
-  memory.addFile("base/map/m/background_night.png", palettePng(256, 128, 3));
-  memory.addFile("base/map/m/texture8/000.png", palettePng(256, 256, 1));
-  memory.addFile("base/map/m/texture8/000_meta.yaml", PageMeta);
+  memory.addFile("base/map/m/background_day.png", replacementPalettePng(256, 128, 3));
+  memory.addFile("base/map/m/background_night.png", replacementPalettePng(256, 128, 3));
+  memory.addFile("base/map/m/texture8/000.png", replacementPalettePng(256, 256, 1));
+  memory.addFile("base/map/m/texture8/000_meta.yaml", ReplacementPageMeta);
 }
 
 dwe::core::Result<MapImages> loadWithPlayerPack(MemoryFileSystem& memory) {
@@ -145,8 +144,8 @@ TEST_CASE("a replacement takes the class of the background texel under each pixe
   MemoryFileSystem memory;
   addBase(memory);
   // Index 0 is opaque black in the base's palette: semi-transparent once loaded.
-  memory.addFile("base/map/m/background_day.png", palettePng(256, 128, 0));
-  memory.addFile("base/map/m/background_night.png", palettePng(256, 128, 0));
+  memory.addFile("base/map/m/background_day.png", replacementPalettePng(256, 128, 0));
+  memory.addFile("base/map/m/background_night.png", replacementPalettePng(256, 128, 0));
   memory.addFile("mine/map/m/background_day.png", rgbaPng(512, 256, 200));
   const auto images = loadWithPlayerPack(memory);
   REQUIRE_MESSAGE(images.has_value(), errorOf(images));

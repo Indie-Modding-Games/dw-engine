@@ -20,16 +20,16 @@
 namespace dwe::session::testing::inventory_rig {
 
 inline constexpr std::int32_t FullDiscipline = 100;
-inline constexpr std::int32_t Bits = 10'000;
+inline constexpr std::int32_t InventoryRigBits = 10'000;
 
-struct Adapters {
+struct InventoryRigAdapters {
   EvolutionAdapter* evolution = nullptr;
   InventoryAdapter* inventory = nullptr;
 };
 
 // The evolution and inventory adapters on the made-up tables, as session systems.
 inline std::vector<std::unique_ptr<SessionSystem>> adapterSystems(const TestPacks& packs,
-                                                                  Adapters& adapters) {
+                                                                  InventoryRigAdapters& adapters) {
   const game::evolution::testing::TableFixture forms;
   auto evolution = evolutionAdapter(packs, forms);
   auto inventory = fixtureInventory(packs, evolution.get());
@@ -40,7 +40,7 @@ inline std::vector<std::unique_ptr<SessionSystem>> adapterSystems(const TestPack
 // A session with the evolution and inventory adapters on the made-up tables, its partner
 // disciplined enough to take every item the rules let it.
 inline std::unique_ptr<GameSession>
-sessionWithItems(const TestPacks& packs, Adapters& adapters,
+sessionWithItems(const TestPacks& packs, InventoryRigAdapters& adapters,
                  game::save::MemorySaveStorage* storage = nullptr) {
   auto session = newGameWith(packs, adapterSystems(packs, adapters), storage);
   game::partner::PartnerState state = session->partner().state();

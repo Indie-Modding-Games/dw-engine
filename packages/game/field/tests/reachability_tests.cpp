@@ -19,6 +19,7 @@
 #include <string_view>
 #include <vector>
 
+#include "FieldTestErrors.hpp"
 #include "ReachabilitySurvey.hpp"
 #include "content_fixture.hpp"
 
@@ -47,11 +48,6 @@ using dwe::game::field::testing::storyWrites;
 using dwe::game::field::testing::WarpList;
 
 namespace {
-
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
 
 // Measured on the US disc with dwx's field/script_warps (apps/docs/reference/field.md, "Alcance de
 // los mapas"). A new game reaches few maps, all with a way back: the way on from mayo00 waits for

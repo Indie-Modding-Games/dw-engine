@@ -2,6 +2,7 @@
 #include <CoreLog.hpp>
 #include <CoreYaml.hpp>
 #include <SectionRules.hpp>
+#include <SessionConstants.hpp>
 #include <StoryAdapter.hpp>
 #include <YamlReader.hpp>
 
@@ -25,7 +26,6 @@ constexpr std::string_view DayCountersKey = "day_counters";
 constexpr std::string_view StoppedValueKey = "stopped_value";
 constexpr std::string_view DailyMarksKey = "daily_marks";
 constexpr std::string_view DailyTriggersKey = "daily_triggers";
-constexpr std::string_view VariableKey = "variable";
 constexpr std::string_view ClearedBitsKey = "cleared_bits";
 
 std::uint8_t byte(YamlReader& reader, const YamlNode& parent, std::string_view key) {

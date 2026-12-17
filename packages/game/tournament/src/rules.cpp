@@ -14,7 +14,6 @@ using assets::YamlReader;
 using core::YamlNode;
 
 constexpr std::string_view SectionText = "the tournament section";
-constexpr std::string_view StadiumText = "data/stadium";
 constexpr std::string_view StoryKey = "story";
 constexpr std::string_view CupVariableKey = "cup_variable";
 constexpr std::string_view ResultVariableKey = "result_variable";
@@ -44,19 +43,8 @@ constexpr std::string_view MpDivisorKey = "mp_divisor";
 constexpr std::string_view PrioritiesKey = "priorities";
 constexpr std::string_view OpponentBaseStatsKey = "opponent_base_stats";
 constexpr std::string_view WinChancesKey = "win_chances";
-// The registration's part, which parseScheduleRules reads.
-constexpr std::string_view ScheduleKey = "schedule";
-constexpr std::string_view ArenaKey = "arena";
-// Read by cup_extras.cpp.
-constexpr std::string_view BracketKey = "bracket";
-constexpr std::string_view ExtraPrizesKey = "extra_prizes";
-constexpr std::string_view MedalKey = "medal";
 constexpr std::size_t PairSize = 2;
 constexpr std::size_t LevelSize = 3;
-
-std::int32_t integer(YamlReader& reader, const YamlNode& parent, std::string_view key) {
-  return reader.integer<std::int32_t>(reader.field(parent, key));
-}
 
 std::vector<std::pair<std::int32_t, std::int32_t>> pairs(YamlReader& reader, const YamlNode& parent,
                                                          std::string_view key) {

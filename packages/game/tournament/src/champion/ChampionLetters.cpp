@@ -3,12 +3,13 @@
 #include <cstddef>
 
 #include "champion/ChampionCamera.hpp"
+#include "show/ShowMath.hpp"
 
 namespace dwe::game::tournament {
 
 namespace {
 
-constexpr std::int32_t AngleMask = 0xfff;
+using show::AngleMask;
 // STD_loadChampionModels: the letters' row 1980 into the scene.
 constexpr std::int32_t LettersZ = 0x7bc;
 constexpr std::array<std::int32_t, ChampionLetters::Count> LetterX{

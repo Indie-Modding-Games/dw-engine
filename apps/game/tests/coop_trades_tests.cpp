@@ -41,8 +41,8 @@ using dwe::session::testing::TestPacks;
 namespace {
 
 // One player's game: a started session with an empty bag on the made-up items, and its trade side.
-struct Player {
-  Player(const TestPacks& packs, coop::PlayerId id) : party{id} {
+struct TradesPlayer {
+  TradesPlayer(const TestPacks& packs, coop::PlayerId id) : party{id} {
     const TableFixture forms;
     auto evolution = evolutionAdapter(packs, forms);
     auto adapter =
@@ -95,11 +95,13 @@ coop::TradePlace townPlace(coop::PlayerId player) {
 }
 
 // A host and a guest on one map, the host refereeing.
-struct Room {
-  explicit Room(const TestPacks& packs)
+struct TradesRoom {
+  explicit TradesRoom(const TestPacks& packs)
       : host{packs, coop::HostPlayerId}, guest{packs, coop::GuestPlayerId} {}
 
-  [[nodiscard]] Player& of(coop::PlayerId id) { return id == coop::HostPlayerId ? host : guest; }
+  [[nodiscard]] TradesPlayer& of(coop::PlayerId id) {
+    return id == coop::HostPlayerId ? host : guest;
+  }
 
   void toBroker(coop::PlayerId from, const std::optional<coop::Message>& message) {
     if (message) {
@@ -110,7 +112,7 @@ struct Room {
     while (!mails.empty()) {
       std::vector<coop::TradeMail> next;
       for (const coop::TradeMail& mail : mails) {
-        Player& player = of(mail.to);
+        TradesPlayer& player = of(mail.to);
         if (dropGuest && mail.to == coop::GuestPlayerId) {
           continue;
         }
@@ -131,9 +133,20 @@ struct Room {
     REQUIRE(host.party.state());
     REQUIRE(host.party.state()->phase == coop::TradePhase::Open);
   }
+  // The trade opened with `tonics` tonics in the host's bag and `bandages` bandages in the guest's.
+  void openWith(std::int32_t tonics, std::int32_t bandages) {
+    host.give(items::Tonic, tonics);
+    guest.give(items::Bandage, bandages);
+    open();
+  }
+  // The host offering `tonics` tonics and the guest `bandages` bandages.
+  void offerTonicsForBandages(std::uint16_t tonics, std::uint16_t bandages) {
+    offer(coop::HostPlayerId, {{.item = std::string{items::Tonic}, .count = tonics}});
+    offer(coop::GuestPlayerId, {{.item = std::string{items::Bandage}, .count = bandages}});
+  }
 
-  Player host;
-  Player guest;
+  TradesPlayer host;
+  TradesPlayer guest;
   coop::TradeBroker broker;
   std::array<coop::TradePlace, 2> places{townPlace(coop::HostPlayerId),
                                          townPlace(coop::GuestPlayerId)};
@@ -191,8 +204,8 @@ struct LoopbackRoom {
     }
   }
 
-  Player host;
-  Player guest;
+  TradesPlayer host;
+  TradesPlayer guest;
   const coop::Identity identity = testIdentity();
   dwe::net::LoopbackNetwork network{{}};
   coop::CoopLink hostLink = coop::CoopLink::host(network.link(0), identity);
@@ -232,7 +245,7 @@ struct GuestPairRoom {
       : first{packs, coop::GuestPlayerId}, second{packs, SecondGuest} {}
 
   Seat& seatOf(coop::PlayerId id) { return id == coop::GuestPlayerId ? one : two; }
-  Player& playerOf(coop::PlayerId id) { return id == coop::GuestPlayerId ? first : second; }
+  TradesPlayer& playerOf(coop::PlayerId id) { return id == coop::GuestPlayerId ? first : second; }
   void route(const std::vector<coop::TradeMail>& mails) {
     for (const coop::TradeMail& mail : mails) {
       REQUIRE(mail.to != coop::HostPlayerId);
@@ -252,7 +265,7 @@ struct GuestPairRoom {
     while (auto message = seat.hostBridge.receive(coop::MessageFeature::Trades)) {
       route(broker.receive(id, *message, places));
     }
-    Player& player = playerOf(id);
+    TradesPlayer& player = playerOf(id);
     while (auto message = seat.guestBridge.receive(coop::MessageFeature::Trades)) {
       for (const coop::Message& reply : player.party.receive(*message, player.trades)) {
         REQUIRE(seat.guestBridge.send(reply));
@@ -267,8 +280,8 @@ struct GuestPairRoom {
     }
   }
 
-  Player first;
-  Player second;
+  TradesPlayer first;
+  TradesPlayer second;
   const coop::Identity identity = testIdentity();
   Seat one{identity, coop::GuestPlayerId};
   Seat two{identity, SecondGuest};
@@ -281,12 +294,9 @@ struct GuestPairRoom {
 
 TEST_CASE("co-op trade: two bags swap their offers through the wire") {
   const TestPacks packs;
-  Room room{packs};
-  room.host.give(items::Tonic, 5);
-  room.guest.give(items::Bandage, 3);
-  room.open();
-  room.offer(coop::HostPlayerId, {{.item = std::string{items::Tonic}, .count = 2}});
-  room.offer(coop::GuestPlayerId, {{.item = std::string{items::Bandage}, .count = 3}});
+  TradesRoom room{packs};
+  room.openWith(5, 3);
+  room.offerTonicsForBandages(2, 3);
   REQUIRE(room.host.party.canConfirm());
   REQUIRE(room.guest.party.canConfirm());
   room.toBroker(coop::HostPlayerId, room.host.party.confirm(true));
@@ -306,12 +316,9 @@ TEST_CASE("co-op trade: two bags swap their offers through the wire") {
 
 TEST_CASE("co-op trade: a changed offer takes both ready marks back") {
   const TestPacks packs;
-  Room room{packs};
-  room.host.give(items::Tonic, 5);
-  room.guest.give(items::Bandage, 3);
-  room.open();
-  room.offer(coop::HostPlayerId, {{.item = std::string{items::Tonic}, .count = 1}});
-  room.offer(coop::GuestPlayerId, {{.item = std::string{items::Bandage}, .count = 1}});
+  TradesRoom room{packs};
+  room.openWith(5, 3);
+  room.offerTonicsForBandages(1, 1);
   room.toBroker(coop::HostPlayerId, room.host.party.confirm(true));
   REQUIRE(room.guest.party.state()->confirmed[0]);
   room.offer(coop::GuestPlayerId, {{.item = std::string{items::Bandage}, .count = 2}});
@@ -322,7 +329,7 @@ TEST_CASE("co-op trade: a changed offer takes both ready marks back") {
 
 TEST_CASE("co-op trade: a key item cannot be given and nothing moves") {
   const TestPacks packs;
-  Room room{packs};
+  TradesRoom room{packs};
   room.host.give(items::Rod, 1);
   room.guest.give(items::Bandage, 1);
   CHECK_FALSE(dwe::app::tradeable(*room.host.inventory, items::Rod));
@@ -342,7 +349,7 @@ TEST_CASE("co-op trade: a key item cannot be given and nothing moves") {
 
 TEST_CASE("co-op trade: a full bag refuses and both bags stay as they were") {
   const TestPacks packs;
-  Room room{packs};
+  TradesRoom room{packs};
   room.host.give(items::Tonic, 1);
   // The guest's bag full of other kinds, none of which it gives.
   const std::array kinds{items::Bandage,   items::Ether,      items::Floppy,     items::Revival,
@@ -368,7 +375,7 @@ TEST_CASE("co-op trade: a full bag refuses and both bags stay as they were") {
 
 TEST_CASE("co-op trade: the bag's undo puts the items back and keeps the money") {
   const TestPacks packs;
-  Player player{packs, coop::HostPlayerId};
+  TradesPlayer player{packs, coop::HostPlayerId};
   player.give(items::Tonic, 4);
   const std::array give{coop::TradeItem{.item = std::string{items::Tonic}, .count = 4}};
   const std::array get{coop::TradeItem{.item = std::string{items::Bandage}, .count = 2}};
@@ -394,12 +401,9 @@ TEST_CASE("co-op trade: the bag's undo puts the items back and keeps the money")
 
 TEST_CASE("co-op trade: a guest that drops during the swap leaves the host's bag as it was") {
   const TestPacks packs;
-  Room room{packs};
-  room.host.give(items::Tonic, 2);
-  room.guest.give(items::Bandage, 2);
-  room.open();
-  room.offer(coop::HostPlayerId, {{.item = std::string{items::Tonic}, .count = 2}});
-  room.offer(coop::GuestPlayerId, {{.item = std::string{items::Bandage}, .count = 2}});
+  TradesRoom room{packs};
+  room.openWith(2, 2);
+  room.offerTonicsForBandages(2, 2);
   room.toBroker(coop::HostPlayerId, room.host.party.confirm(true));
   // The guest's ready reaches the host, then the link goes before the guest checks its side: the
   // host's side was asked to prepare but nothing was committed, and the leave closes the trade.
@@ -414,8 +418,8 @@ TEST_CASE("co-op trade: a guest that drops during the swap leaves the host's bag
 TEST_CASE("co-op trade: a host and a guest trade over a loopback link") {
   const TestPacks packs;
   LoopbackRoom room{packs};
-  Player& host = room.host;
-  Player& guest = room.guest;
+  TradesPlayer& host = room.host;
+  TradesPlayer& guest = room.guest;
   host.give(items::Tonic, 3);
   guest.give(items::Bandage, 2);
   room.pump();
@@ -453,8 +457,8 @@ TEST_CASE("co-op trade: a host and a guest trade over a loopback link") {
 TEST_CASE("co-op trade: two guests trade through the host, each over its own link") {
   const TestPacks packs;
   GuestPairRoom room{packs};
-  Player& first = room.first;
-  Player& second = room.second;
+  TradesPlayer& first = room.first;
+  TradesPlayer& second = room.second;
   first.give(items::Tonic, 2);
   second.give(items::Bandage, 3);
   room.pump();
@@ -481,7 +485,7 @@ TEST_CASE("co-op trade: two guests trade through the host, each over its own lin
   CHECK(first.count(items::Bandage) == 3);
   CHECK(second.count(items::Tonic) == 2);
   CHECK(second.count(items::Bandage) == 0);
-  for (Player* player : {&first, &second}) {
+  for (TradesPlayer* player : {&first, &second}) {
     const auto closed = player->party.takeClosed();
     REQUIRE(closed);
     CHECK(closed->outcome == coop::TradeOutcome::Done);

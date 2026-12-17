@@ -21,6 +21,7 @@
 #include <utility>
 #include <vector>
 
+#include "FieldTestErrors.hpp"
 #include "FieldTestSupport.hpp"
 #include "content_fixture.hpp"
 
@@ -42,11 +43,6 @@ namespace {
 constexpr float Tick = 1.0F / 60.0F;
 // Each leg must end well within this.
 constexpr int MaxTicksPerLeg = 60 * 60;
-
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
 
 enum class Drive : std::uint8_t { Stick, Click };
 

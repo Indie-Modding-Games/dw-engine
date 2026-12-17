@@ -8,14 +8,14 @@
 #include <cstdint>
 #include <string>
 
+#include "support/Millis.hpp"
+
 using namespace dwe::game::coop;
 namespace net = dwe::net;
 
 namespace {
 
-net::Millis ms(std::int64_t value) {
-  return net::Millis{value};
-}
+using dwe::game::coop::test::ms;
 
 PlayerPose runAt(std::int32_t x, std::int32_t z = 0, std::string map = "mayo01") {
   return {.mapId = std::move(map), .x = x, .y = 0, .z = z, .yaw = 0, .motion = Motion::Run};

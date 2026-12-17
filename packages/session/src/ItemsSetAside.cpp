@@ -2,6 +2,7 @@
 
 #include <CoreLog.hpp>
 #include <InventoryAdapter.hpp>
+#include <SessionConstants.hpp>
 #include <YamlReader.hpp>
 
 #include <cstdint>
@@ -17,8 +18,6 @@ using core::YamlNode;
 using game::inventory::DroppedStack;
 
 constexpr std::string_view StacksKey = "stacks";
-constexpr std::string_view ItemKey = "item";
-constexpr std::string_view CountKey = "count";
 
 } // namespace
 

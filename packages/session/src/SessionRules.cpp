@@ -1,4 +1,5 @@
 #include <SectionRules.hpp>
+#include <SessionConstants.hpp>
 #include <SessionMessages.hpp>
 #include <SessionRules.hpp>
 #include <SessionYamlFields.hpp>
@@ -18,7 +19,6 @@ using core::YamlNode;
 using game::partner::Stat;
 using messages::formatMessage;
 
-constexpr std::string_view PartnerKey = "partner";
 constexpr std::string_view StatsKey = "stats";
 constexpr std::string_view TamerLevelKey = "tamer_level";
 constexpr std::string_view PlusKeepsKey = "plus_keeps";
@@ -26,11 +26,7 @@ constexpr std::string_view LevelMinKey = "level_min";
 constexpr std::string_view LevelMaxKey = "level_max";
 constexpr std::string_view EvolutionLevelGainKey = "evolution_level_gain";
 
-// The keys of the stats, in the order of game::partner::AllStats.
-constexpr std::array<std::string_view, game::partner::StatCount> StatKeys{
-    "hp", "mp", "offense", "defense", "speed", "brain"};
-
-game::partner::StatBlock readStats(YamlReader& reader, const YamlNode& node) {
+game::partner::StatBlock readRuleStats(YamlReader& reader, const YamlNode& node) {
   game::partner::StatBlock stats;
   if (!reader.expectKeys(
           node, messages::StatsText,
@@ -97,7 +93,7 @@ core::Result<NewGameRules> readNewGameRules(const ruleset::Section& section) {
   NewGameRules rules;
   const YamlNode& partner = reader.field(root, PartnerKey);
   rules.partner = reader.ok() ? reader.text(partner) : std::string{};
-  rules.stats = readStats(reader, reader.field(root, StatsKey));
+  rules.stats = readRuleStats(reader, reader.field(root, StatsKey));
   rules.tamerLevel = nonNegativeField(reader, root, TamerLevelKey);
   rules.plusKeeps = readPlusKeeps(reader, root.find(PlusKeepsKey));
   return reader.finish(std::move(rules), section.file);

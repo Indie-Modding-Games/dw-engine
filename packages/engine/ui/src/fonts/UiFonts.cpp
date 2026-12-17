@@ -21,7 +21,7 @@
 namespace dwe::ui {
 namespace {
 
-std::string_view textOf(std::span<const std::byte> bytes) {
+std::string_view fontTextOf(std::span<const std::byte> bytes) {
   return {reinterpret_cast<const char*>(bytes.data()), bytes.size()};
 }
 
@@ -34,7 +34,7 @@ core::Result<std::vector<FallbackChain>> loadFontFallbacks(const assets::Virtual
   if (!bytes) {
     return std::unexpected{bytes.error()};
   }
-  return parseFontFallbacks(textOf(*bytes));
+  return parseFontFallbacks(fontTextOf(*bytes));
 }
 
 core::Result<BitmapFont> loadBitmapFont(const assets::VirtualFileSystem& files,
@@ -60,7 +60,7 @@ core::Result<BitmapFont> loadBitmapFont(const assets::VirtualFileSystem& files,
   if (!meta) {
     return std::unexpected{meta.error()};
   }
-  return BitmapFont::parse(textOf(*meta), std::move(*atlas), baseline);
+  return BitmapFont::parse(fontTextOf(*meta), std::move(*atlas), baseline);
 }
 
 // The proportional font with the original's glyphs for the characters it lacks, or nothing when the
@@ -91,7 +91,7 @@ core::Result<OriginalLook> loadOriginalLook(const assets::VirtualFileSystem& fil
   if (!bytes) {
     return std::unexpected{bytes.error()};
   }
-  return parseOriginalLook(textOf(*bytes));
+  return parseOriginalLook(fontTextOf(*bytes));
 }
 
 } // namespace

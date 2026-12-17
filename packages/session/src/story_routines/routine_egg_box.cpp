@@ -10,7 +10,7 @@ namespace dwe::session {
 
 namespace {
 
-constexpr game::story::RoutineNumber Routine = EggBoxRoutine;
+constexpr game::story::RoutineNumber EggBoxRoutineNumber = EggBoxRoutine;
 // DOO2_openEggBox starts on the first egg.
 constexpr std::size_t FirstEgg = 0;
 
@@ -21,7 +21,7 @@ constexpr std::size_t FirstEgg = 0;
 // no counterpart: the engine has no overlays.
 core::Result<void> registerEggBoxRoutine(StoryScenesContext& scenes) {
   return scenes.routines.registerRoutine(
-      Routine,
+      EggBoxRoutineNumber,
       [&scenes](game::story::RoutineNumber routine) -> core::Result<game::story::RoutineStart> {
         scenes.requests.egg = FirstEgg;
         core::logDebug("[port:death] DOO2_openEggBox (doo2.c:721): the box opens on egg {}",

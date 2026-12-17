@@ -10,6 +10,7 @@ namespace dwe::game::battle {
 inline constexpr std::int32_t AngleUnitsPerTurn = 4096;
 inline constexpr std::int32_t QuarterTurn = AngleUnitsPerTurn / 4;
 inline constexpr std::int32_t HalfTurn = AngleUnitsPerTurn / 2;
+inline constexpr std::int32_t AngleMask = AngleUnitsPerTurn - 1;
 inline constexpr double Tau = 6.283185307179586;
 
 double sineOf(double x);

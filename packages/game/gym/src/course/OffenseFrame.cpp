@@ -54,8 +54,8 @@ ObjectMove bagMove(const CourseSteps& run, const OffenseCourse& offense) {
   return run.regs.counter % 2 == 0 ? shake : ObjectMove{.x = -shake.x, .y = -shake.y};
 }
 
-void swingFrame(CourseSteps& run, GymPorts& ports, const OffenseCourse& offense,
-                const SpeciesAnimation& punch, const GymInput& input) {
+void offenseSwingFrame(CourseSteps& run, GymPorts& ports, const OffenseCourse& offense,
+                       const SpeciesAnimation& punch, const GymInput& input) {
   ++run.regs.step;
   ++run.regs.counter;
   ports.moveObjects(offense.objects, bagMove(run, offense));
@@ -140,7 +140,7 @@ void offenseFrame(CourseSteps& run, GymPorts& ports, const OffenseCourse& offens
     punchFrame(run, ports, offense, punch);
     break;
   case 3:
-    swingFrame(run, ports, offense, punch, input);
+    offenseSwingFrame(run, ports, offense, punch, input);
     break;
   case 4:
     restOnceCounted(run, 5);

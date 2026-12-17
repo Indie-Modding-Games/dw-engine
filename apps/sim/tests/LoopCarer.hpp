@@ -12,13 +12,11 @@
 #include <vector>
 
 #include "LoopAim.hpp"
+#include "ResultErrors.hpp"
 
 namespace dwe::sim::looptest {
 
-template <typename T>
-std::string errorOf(const core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::sim::testing::errorOf;
 
 [[nodiscard]] bool hasEvent(const std::vector<partner::PartnerEvent>& events,
                             partner::EventKind kind);

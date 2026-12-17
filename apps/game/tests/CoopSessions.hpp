@@ -39,7 +39,7 @@ struct CoopHostSide {
 
 // The guest's machine: its lobby, its own game at home and the host's world it plays, the trip
 // that takes its partner and bag home, and its bridge to the host while it plays.
-struct CoopGuestSide {
+struct SessionsGuestSide {
   // The host's world its lobby got (CoopHostWorldArrived), until its game starts on it.
   void onEvent(const CoopHostWorldArrived& arrived) { hostWorld = arrived.saveText; }
 
@@ -78,7 +78,7 @@ public:
   void rejoinGuest(std::string_view code);
 
   [[nodiscard]] CoopHostSide& host() { return host_; }
-  [[nodiscard]] CoopGuestSide& guest() { return guest_; }
+  [[nodiscard]] SessionsGuestSide& guest() { return guest_; }
 
 private:
   // Runs until `done` holds, at most `limit` frames of `step`; whether it did.
@@ -91,7 +91,7 @@ private:
   std::unique_ptr<ui::Ui> ui_;
   LoopbackSeats seats_;
   CoopHostSide host_;
-  CoopGuestSide guest_;
+  SessionsGuestSide guest_;
 };
 
 } // namespace dwe::app::test

@@ -2,6 +2,7 @@
 #include <AssetsMusic.hpp>
 #include <CoreAssert.hpp>
 #include <CoreLog.hpp>
+#include <SessionConstants.hpp>
 #include <SessionJukebox.hpp>
 #include <SessionYamlFields.hpp>
 #include <StoryAdapter.hpp>
@@ -24,14 +25,7 @@ using core::YamlNode;
 constexpr std::string_view ChosenKey = "chosen";
 constexpr std::string_view UnlockTriggerKey = "unlock_trigger";
 constexpr std::string_view LockedTracksKey = "locked_tracks";
-constexpr std::string_view ChosenVariableKey = "chosen_variable";
 constexpr std::string_view NoTrackKey = "no_track";
-
-constexpr std::string_view MusicTableId = "data/music";
-// sound.c: playMusic, the fonts on the disc; a pack without bgm_tracks' fonts names the music
-// menu's entries in their fonts' font_meta (used_by.jukebox).
-constexpr std::int64_t FirstFont = 1;
-constexpr std::int64_t LastFont = 0x21;
 
 std::optional<std::string> readText(const assets::VirtualFileSystem& files, std::string id) {
   auto parsed = assets::AssetId::parse(id);
@@ -79,7 +73,6 @@ core::Result<JukeboxRules> readJukeboxRules(const ruleset::Section& section) {
                           ChosenVariableKey, NoTrackKey})) {
     return std::unexpected{reader.error(section.file)};
   }
-  constexpr std::int32_t ByteMost = 0xFF;
   const YamlNode& lines = reader.field(root, LinesKey);
   if (reader.ok() &&
       !reader.expectKeys(lines, LinesKey, {GreetingKey, AskKey, ChosenKey, FarewellKey})) {
@@ -171,6 +164,8 @@ void JukeboxList::readSongs() {
       songs.emplace_back();
     }
   }
+  // A pack without bgm_tracks' fonts names the music menu's entries in their fonts' font_meta
+  // (used_by.jukebox).
   for (std::int64_t font = FirstFont; font <= LastFont && !missing.empty(); ++font) {
     const auto meta = readText(*files_, std::format("music/{:03}/font_meta", font));
     if (!meta) {

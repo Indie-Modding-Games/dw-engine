@@ -28,7 +28,7 @@ namespace {
 using lua_reader::errorOf;
 using lua_reader::lookupOf;
 using lua_reader::prepare;
-using lua_reader::Prepared;
+using lua_reader::PreparedYaml;
 using lua_reader::read;
 using lua_reader::warpsYaml;
 
@@ -213,8 +213,8 @@ instructions:
   section: 255
 )";
 
-std::map<std::uint16_t, Prepared> scripts() {
-  std::map<std::uint16_t, Prepared> result;
+std::map<std::uint16_t, PreparedYaml> scripts() {
+  std::map<std::uint16_t, PreparedYaml> result;
   result.emplace(script::MapHeadScript, prepare(MapHead));
   result.emplace(1, prepare(MapScript));
   result.emplace(2, prepare(OtherScript));
@@ -226,7 +226,7 @@ struct Emitted {
   script::LuaLineMap lines;
 };
 
-Emitted emit(std::uint16_t id, const Prepared& prepared) {
+Emitted emit(std::uint16_t id, const PreparedYaml& prepared) {
   const script::LuaModuleName name{.script = id,
                                    .source = std::format("script/dg/{:03}", id),
                                    .textSource = std::format("story_{:03}", id)};
@@ -239,8 +239,8 @@ Emitted emit(std::uint16_t id, const Prepared& prepared) {
 }
 
 // Every script written to Lua and read back, with its line map or without.
-std::map<std::uint16_t, script::LuaListing> readBack(const std::map<std::uint16_t, Prepared>& from,
-                                                     bool withLines) {
+std::map<std::uint16_t, script::LuaListing>
+readBack(const std::map<std::uint16_t, PreparedYaml>& from, bool withLines) {
   std::map<std::uint16_t, script::LuaListing> result;
   for (const auto& [id, prepared] : from) {
     const Emitted emitted = emit(id, prepared);

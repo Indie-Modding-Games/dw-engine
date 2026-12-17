@@ -32,11 +32,11 @@ using dwe::session::testing::TestPacks;
 namespace {
 
 constexpr std::int32_t UnlockTrigger = 50;
-constexpr std::int32_t ChosenVariable = 249;
+constexpr std::int32_t JukeboxChosenVariable = 249;
 constexpr std::uint8_t NoTrack = 255;
 constexpr std::int32_t Visible = 6;
 // The music menu's entries: BGM_TRACK_NAMES has 63, the last one locked.
-constexpr std::int32_t Entries = 63;
+constexpr std::int32_t JukeboxEntries = 63;
 
 // A made-up font and song per entry, not the original's: three songs per font.
 MusicSong madeUpSong(std::int32_t entry) {
@@ -46,7 +46,7 @@ MusicSong madeUpSong(std::int32_t entry) {
 // data/music.yaml with the entries' fonts and songs, or without them.
 std::string musicTable(bool withSongs) {
   std::string yaml = "bgm_tracks:\n";
-  for (std::int32_t entry = 0; entry < Entries; ++entry) {
+  for (std::int32_t entry = 0; entry < JukeboxEntries; ++entry) {
     yaml +=
         std::format("- id: \"song_{}\"\n  index: {}\n  name: \"Song {}\"\n", entry, entry, entry);
     if (withSongs) {
@@ -71,24 +71,24 @@ public:
   int replays = 0;
 };
 
-struct Visit {
+struct JukeboxVisit {
   std::unique_ptr<GameSession> session;
   StoryAdapter* story = nullptr;
   Jukebox* jukebox = nullptr;
 
   [[nodiscard]] std::int32_t chosen() const {
-    return story->state().variable(ChosenVariable).value_or(0);
+    return story->state().variable(JukeboxChosenVariable).value_or(0);
   }
   void unlock() const { REQUIRE(story->state().setTrigger(UnlockTrigger, true)); }
 };
 
-Visit sessionWithJukebox(const TestPacks& packs) {
+JukeboxVisit sessionWithJukebox(const TestPacks& packs) {
   const TableFixture forms;
   auto evolution = evolutionAdapter(packs, forms);
   auto story = std::make_unique<StoryAdapter>(StoryAdapterDesc{.files = &packs.files()});
   auto jukebox =
       std::make_unique<Jukebox>(JukeboxDesc{.files = &packs.files(), .story = story.get()});
-  Visit visit{.session = nullptr, .story = story.get(), .jukebox = jukebox.get()};
+  JukeboxVisit visit{.session = nullptr, .story = story.get(), .jukebox = jukebox.get()};
   std::vector<std::unique_ptr<SessionSystem>> systems;
   systems.push_back(std::move(evolution));
   systems.push_back(std::move(story));
@@ -101,7 +101,7 @@ Visit sessionWithJukebox(const TestPacks& packs) {
 
 TEST_CASE("the jukebox reads the original ruleset: MAPHEAD 0x4d6, trigger 50 locks song 62") {
   const TestPacks packs{{"data/music.yaml", musicTable(true)}};
-  const Visit visit = sessionWithJukebox(packs);
+  const JukeboxVisit visit = sessionWithJukebox(packs);
   REQUIRE(visit.jukebox->available());
   const auto& rules = visit.jukebox->rules();
   CHECK(rules.linesSection == 0x4d6);
@@ -111,13 +111,13 @@ TEST_CASE("the jukebox reads the original ruleset: MAPHEAD 0x4d6, trigger 50 loc
   CHECK(rules.lines.farewell == 1);
   CHECK(rules.unlockTrigger == UnlockTrigger);
   CHECK(rules.lockedTracks == std::vector<std::int32_t>{62});
-  CHECK(rules.chosenVariable == ChosenVariable);
+  CHECK(rules.chosenVariable == JukeboxChosenVariable);
   CHECK(rules.noTrack == NoTrack);
 }
 
 TEST_CASE("jukeboxFillTitleList lists 62 songs, and 63 once trigger 50 is set") {
   const TestPacks packs{{"data/music.yaml", musicTable(true)}};
-  const Visit visit = sessionWithJukebox(packs);
+  const JukeboxVisit visit = sessionWithJukebox(packs);
   FakeMusic music;
   REQUIRE(visit.jukebox->open(music));
   CHECK(visit.jukebox->list().rows().size() == 62);
@@ -131,7 +131,7 @@ TEST_CASE("jukeboxFillTitleList lists 62 songs, and 63 once trigger 50 is set") 
 
 TEST_CASE("the map's song is marked in variable 249 and the list opens on its row") {
   const TestPacks packs{{"data/music.yaml", musicTable(true)}};
-  const Visit visit = sessionWithJukebox(packs);
+  const JukeboxVisit visit = sessionWithJukebox(packs);
   FakeMusic music;
   SUBCASE("in the first window") {
     music.active = madeUpSong(4);
@@ -156,7 +156,7 @@ TEST_CASE("the map's song is marked in variable 249 and the list opens on its ro
 
 TEST_CASE("a map song the list lacks stops the music and marks none") {
   const TestPacks packs{{"data/music.yaml", musicTable(true)}};
-  const Visit visit = sessionWithJukebox(packs);
+  const JukeboxVisit visit = sessionWithJukebox(packs);
   FakeMusic music;
   music.active = MusicSong{.font = 30, .track = 2};
   REQUIRE(visit.jukebox->open(music));
@@ -171,7 +171,7 @@ TEST_CASE("a map song the list lacks stops the music and marks none") {
 
 TEST_CASE("a pick plays its song once over the map's, and leaving plays the map's again") {
   const TestPacks packs{{"data/music.yaml", musicTable(true)}};
-  const Visit visit = sessionWithJukebox(packs);
+  const JukeboxVisit visit = sessionWithJukebox(packs);
   FakeMusic music;
   music.active = madeUpSong(2);
   REQUIRE(visit.jukebox->open(music));
@@ -198,7 +198,7 @@ TEST_CASE("a pack without the entries' fonts finds them in the fonts' font_meta"
        "tracks:\n- track: 0\n  file: \"track_00.mid\"\n  plays: forever\n  used_by:\n"
        "    jukebox:\n    - \"song_5\"\n- track: 1\n  file: \"track_01.mid\"\n  plays: once\n"
        "  used_by:\n    jukebox: []\n"}};
-  const Visit visit = sessionWithJukebox(packs);
+  const JukeboxVisit visit = sessionWithJukebox(packs);
   FakeMusic music;
   REQUIRE(visit.jukebox->open(music));
   REQUIRE(visit.jukebox->choose(5));

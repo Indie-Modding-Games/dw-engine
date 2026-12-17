@@ -13,7 +13,7 @@
 namespace dwe::app {
 namespace {
 
-constexpr std::string_view Revision = "world_map.revision";
+constexpr std::string_view WorldMapRevision = "world_map.revision";
 constexpr std::string_view RegionList = "world_map.region";
 constexpr std::string_view ExitList = "world_map.exit";
 constexpr std::string_view PlayerList = "world_map.player";
@@ -81,7 +81,7 @@ bool WorldMapScreen::open(const FieldFeature& scene,
     paintedKnown_ = known;
   }
   ++opened_;
-  screens::publish(*desc_.ui, settings(scene, known), Revision);
+  screens::publish(*desc_.ui, settings(scene, known), WorldMapRevision);
   desc_.ui->show(WorldMapDocument, true);
   open_ = true;
   core::logDebug("world map: opened on {} (area {})", mapId,
@@ -95,7 +95,7 @@ void WorldMapScreen::setPlayers(const FieldFeature& scene, std::vector<WorldMapP
   }
   players_ = std::move(players);
   if (open_ && scene.queries().mapTable() != nullptr) {
-    screens::publish(*desc_.ui, settings(scene, paintedKnown_), Revision);
+    screens::publish(*desc_.ui, settings(scene, paintedKnown_), WorldMapRevision);
   }
 }
 

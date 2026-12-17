@@ -19,7 +19,7 @@ BattleRules wildRules() {
   return rules;
 }
 
-BattleSetup wildDuel() {
+BattleSetup wildEvolutionDuel() {
   BattleSetup setup = duel(evenStats(3000, 200), evenStats(600, 40));
   setup.partner.level = 4;
   Combatant form = fighterWith("foe_champion", evenStats(900, 60), {"punch"}, {.x = 0, .z = 600});
@@ -32,7 +32,7 @@ BattleSetup wildDuel() {
 
 TEST_CASE("a weaker wild enemy evolves once its HP first drops when the roll allows it") {
   const BattleRules rules = wildRules();
-  Battle battle = startBattle(wildDuel(), 7, rules);
+  Battle battle = startBattle(wildEvolutionDuel(), 7, rules);
   const BattleEvents events = runToEnd(battle);
   CHECK(hasEvent(events, EventKind::WildEvolved));
   REQUIRE(battle.state().wildEvolution.has_value());
@@ -41,7 +41,7 @@ TEST_CASE("a weaker wild enemy evolves once its HP first drops when the roll all
 }
 
 TEST_CASE("without forms from the session a wild battle never evolves its enemy") {
-  BattleSetup setup = wildDuel();
+  BattleSetup setup = wildEvolutionDuel();
   setup.wildForms.clear();
   const BattleRules rules = wildRules();
   Battle battle = startBattle(std::move(setup), 7, rules);

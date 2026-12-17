@@ -19,12 +19,13 @@ namespace {
 using dwe::session::StoryImprovement;
 using story_patch::PatchPacks;
 using story_play::Played;
+using story_play::ran;
 using story_play::SectionRef;
 using story_play::StoryPlay;
 
-constexpr std::int64_t Operand = 254;
+constexpr std::int64_t MeatFarmOperand = 254;
 constexpr auto BulkTrades = static_cast<std::int64_t>(StoryImprovement::BulkTrades);
-constexpr std::uint16_t FarmScript = 207;
+constexpr std::uint16_t MeatFarmScript = 207;
 constexpr std::uint16_t FarmSection = 0x0B;
 constexpr std::int64_t DaysSinceMeat = 31;
 constexpr std::int64_t Vegiemon = 225;
@@ -69,7 +70,7 @@ Played talkToFarmer(const PatchPacks& packs, const Farm& farm) {
       dwe::session::StoryNamespace, dwe::session::story_api::CallRoutine,
       [&play, farm](const dwe::script::ApiCall& call) -> dwe::core::Result<dwe::script::ApiValue> {
         const auto routine = call.integer(0);
-        const auto asked = play.state().variable(Operand);
+        const auto asked = play.state().variable(MeatFarmOperand);
         if (!routine || !asked) {
           return dwe::core::fail("routine or operand unread");
         }
@@ -79,16 +80,12 @@ Played talkToFarmer(const PatchPacks& packs, const Farm& farm) {
         }
         const bool yes =
             *routine == dwe::session::StoryImprovementRoutine && *asked == BulkTrades && farm.on;
-        if (auto written = play.state().setVariable(Operand, yes ? 1 : 0); !written) {
+        if (auto written = play.state().setVariable(MeatFarmOperand, yes ? 1 : 0); !written) {
           return std::unexpected{written.error()};
         }
         return dwe::script::ApiValue{};
       }));
-  return play.play(SectionRef{.script = FarmScript, .section = FarmSection}, 1);
-}
-
-bool ran(const Played& played, std::string_view event) {
-  return std::ranges::contains(played.events, std::string{event});
+  return play.play(SectionRef{.script = MeatFarmScript, .section = FarmSection}, 1);
 }
 
 } // namespace

@@ -16,6 +16,8 @@
 #include <string_view>
 #include <vector>
 
+#include "CookCache.hpp"
+
 namespace dwe::dwx {
 
 namespace {
@@ -34,9 +36,7 @@ struct Y4mHeader {
   unsigned bitDepth = 8;
 };
 
-std::string_view textOf(std::span<const std::byte> bytes) {
-  return {reinterpret_cast<const char*>(bytes.data()), bytes.size()};
-}
+using cooking::textOf;
 
 // The line at offset, without its line end, and where the next starts.
 core::Result<std::pair<std::string_view, std::size_t>> lineAt(std::span<const std::byte> source,

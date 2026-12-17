@@ -13,7 +13,7 @@ namespace {
 using core::YamlNode;
 
 constexpr std::string_view ShopsId = "data/shops";
-constexpr std::string_view Context = "shop table";
+constexpr std::string_view ShopContext = "shop table";
 
 std::vector<std::string> readNames(YamlReader& reader, const YamlNode& root, std::string_view key) {
   std::vector<std::string> names;
@@ -27,14 +27,14 @@ std::vector<std::string> readNames(YamlReader& reader, const YamlNode& root, std
 
 core::Result<ShopTable> parseShopTable(std::string_view yaml) {
   auto document =
-      readYamlDocument(yaml, Context, "the shop table", {"shop_maps", "shopkeeper_digimon"});
+      readYamlDocument(yaml, ShopContext, "the shop table", {"shop_maps", "shopkeeper_digimon"});
   if (!document) {
     return std::unexpected{document.error()};
   }
   auto& [root, reader] = *document;
   ShopTable table{.shopMaps = readNames(reader, root, "shop_maps"),
                   .shopkeepers = readNames(reader, root, "shopkeeper_digimon")};
-  return reader.finish(std::move(table), Context);
+  return reader.finish(std::move(table), ShopContext);
 }
 
 core::Result<ShopTable> loadShopTable(const VirtualFileSystem& vfs) {

@@ -25,7 +25,7 @@ namespace {
 
 // The field rules' frame (transition.frame_seconds): the original's field runs at 20 frames a
 // second.
-constexpr float FieldFrame = 0.05F;
+constexpr float NumbersFieldFrame = 0.05F;
 
 // The game pack from the source tree with its field numbers document, and its UI at 1280x720.
 struct NumbersUi : dwe::app::test::GamePackUi {
@@ -38,6 +38,12 @@ struct NumbersUi : dwe::app::test::GamePackUi {
   }
 };
 
+// One deal_damage of 160 at 40% across and halfway down the window.
+void addNumbersShock(FieldNumbers& numbers) {
+  const std::array damage{std::int32_t{160}};
+  numbers.add(damage, screens::WindowFraction{.x = 0.4F, .y = 0.5F});
+}
+
 // One field frame as the game runs it: three ticks of 1/60 s.
 void frame(FieldNumbers& numbers) {
   for (int tick = 0; tick < 3; ++tick) {
@@ -49,12 +55,11 @@ void frame(FieldNumbers& numbers) {
 
 TEST_CASE("deal_damage's number shows over the partner's feet at once, 8 pixels up, then bounces") {
   NumbersUi game;
-  FieldNumbers numbers{*game.ui, FieldFrame};
+  FieldNumbers numbers{*game.ui, NumbersFieldFrame};
   CHECK_FALSE(game.ui->isVisible(FieldNumbersDocument));
   // Elecmon's shock: 20% of 800 (script_interp.c: deal_damage, addEntityText(partner, 0, 0, 160,
   // 0)).
-  const std::array damage{std::int32_t{160}};
-  numbers.add(damage, screens::WindowFraction{.x = 0.4F, .y = 0.5F});
+  addNumbersShock(numbers);
   CHECK(game.ui->isVisible(FieldNumbersDocument));
   CHECK(game.numbers() == "40.0 50.0 0 -8 160 0 0 ");
   // entity_text.c: ENTITY_TEXT_Y_OFFSETS: 7 pixels up on its second frame, not before.
@@ -71,9 +76,8 @@ TEST_CASE("deal_damage's number shows over the partner's feet at once, 8 pixels 
 TEST_CASE(
     "a field number stays 31 field frames, the original's 93 vblanks, and the document goes") {
   NumbersUi game;
-  FieldNumbers numbers{*game.ui, FieldFrame};
-  const std::array damage{std::int32_t{160}};
-  numbers.add(damage, screens::WindowFraction{.x = 0.4F, .y = 0.5F});
+  FieldNumbers numbers{*game.ui, NumbersFieldFrame};
+  addNumbersShock(numbers);
   // The frame it was added drew its first; 30 more draw the rest.
   for (int drawn = 1; drawn < 31; ++drawn) {
     frame(numbers);
@@ -88,7 +92,7 @@ TEST_CASE(
 
 TEST_CASE("three shocks in a row queue their numbers 4 pixels apart; clear takes them away") {
   NumbersUi game;
-  FieldNumbers numbers{*game.ui, FieldFrame};
+  FieldNumbers numbers{*game.ui, NumbersFieldFrame};
   const std::array damage{std::int32_t{160}, std::int32_t{160}};
   numbers.add(damage, screens::WindowFraction{.x = 0.4F, .y = 0.5F});
   // The second waits until the first has shown 11 frames (renderEntityText).
@@ -104,7 +108,7 @@ TEST_CASE("three shocks in a row queue their numbers 4 pixels apart; clear takes
 
 TEST_CASE("a number off the camera is kept in its queue but not drawn") {
   NumbersUi game;
-  FieldNumbers numbers{*game.ui, FieldFrame};
+  FieldNumbers numbers{*game.ui, NumbersFieldFrame};
   const std::array damage{std::int32_t{160}};
   numbers.add(damage, std::nullopt);
   CHECK(numbers.active());
@@ -118,9 +122,8 @@ namespace dwe::app {
 
 TEST_CASE("smooth motion: a field number is drawn between its last two frames, one frame behind") {
   NumbersUi game;
-  FieldNumbers numbers{*game.ui, FieldFrame};
-  const std::array damage{std::int32_t{160}};
-  numbers.add(damage, screens::WindowFraction{.x = 0.4F, .y = 0.5F});
+  FieldNumbers numbers{*game.ui, NumbersFieldFrame};
+  addNumbersShock(numbers);
   numbers.tick(TickSeconds, true);
   numbers.tick(TickSeconds, true);
   CHECK(game.numbers() == "40.0 50.0 0 -8 160 0 0 ");

@@ -11,12 +11,9 @@
 
 using namespace dwe::net;
 using dwe::net::test::FakeSignalServer;
+using dwe::net::test::openerOf;
 
 namespace {
-
-SocketOpener openerOf(FakeSignalServer& server) {
-  return [&server](const std::string& url) { return server.open(url); };
-}
 
 // A link whose room, peer and failure the test sets.
 class FakeLink final : public PeerLink {

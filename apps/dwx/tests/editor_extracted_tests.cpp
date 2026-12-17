@@ -49,7 +49,7 @@ std::optional<std::filesystem::path> extractedBasePack() {
   return *content / BasePackId;
 }
 
-std::string readText(const std::filesystem::path& file) {
+std::string readExtractedText(const std::filesystem::path& file) {
   std::ifstream stream{file, std::ios::binary};
   REQUIRE_MESSAGE(stream.good(), file.string());
   return std::string{std::istreambuf_iterator<char>{stream}, {}};
@@ -99,7 +99,7 @@ std::string extractedDigimonAsset(const std::filesystem::path& base, std::string
 // Writes the mods pack the tools would make from the user's base pack: the first spawn of a map
 // moved, the first toilet of the map table removed and the first text of a script rewritten; a
 // background and a model copied as they are.
-void writeToolPack(const std::filesystem::path& base, const std::filesystem::path& pack) {
+void writeExtractedToolPack(const std::filesystem::path& base, const std::filesystem::path& pack) {
   const auto write = [](const std::filesystem::path& file, std::string_view text) {
     std::filesystem::create_directories(file.parent_path());
     std::ofstream stream{file, std::ios::binary};
@@ -110,15 +110,16 @@ void writeToolPack(const std::filesystem::path& base, const std::filesystem::pat
   for (const auto& [id, extension] : std::array<std::pair<std::string, std::string_view>, 2>{
            {{editedMapAsset("background_day"), PngExtension},
             {extractedDigimonAsset(base, "model"), GlbExtension}}}) {
-    write(packFile(pack, id, extension), readText(packFile(base, id, extension)));
+    write(packFile(pack, id, extension), readExtractedText(packFile(base, id, extension)));
   }
   const std::string mapData = editedMapAsset("data");
   write(packFile(pack, mapData, YamlExtension),
-        movedSpawn(readText(packFile(base, mapData, YamlExtension))));
+        movedSpawn(readExtractedText(packFile(base, mapData, YamlExtension))));
   write(packFile(pack, MapTable, YamlExtension),
-        withoutFirstToilet(readText(packFile(base, MapTable, YamlExtension))));
+        withoutFirstToilet(readExtractedText(packFile(base, MapTable, YamlExtension))));
   write(packFile(pack, EditedScript, YamlExtension),
-        withFirstTextRewritten(readText(packFile(base, EditedScript, YamlExtension)), "Edited"));
+        withFirstTextRewritten(readExtractedText(packFile(base, EditedScript, YamlExtension)),
+                               "Edited"));
 }
 
 } // namespace
@@ -132,7 +133,7 @@ TEST_CASE(
   const auto files = mapDocuments(*base);
   CHECK(files.size() == ExtractedMapCount);
   for (const std::filesystem::path& file : files) {
-    const std::string original = readText(file);
+    const std::string original = readExtractedText(file);
     CHECK_MESSAGE(savedUnchanged(original) == original, file.string());
     const auto map = dwe::assets::parseMapDocument(original);
     REQUIRE_MESSAGE(map.has_value(), file.string(), ": ", errorOf(map));
@@ -153,7 +154,7 @@ TEST_CASE(
   if (!base) {
     return;
   }
-  const std::string original = readText(packFile(*base, MapTable, YamlExtension));
+  const std::string original = readExtractedText(packFile(*base, MapTable, YamlExtension));
   CHECK(savedUnchanged(original) == original);
   REQUIRE_MESSAGE(dwe::assets::parseMapTable(original).has_value(),
                   errorOf(dwe::assets::parseMapTable(original)));
@@ -173,7 +174,7 @@ TEST_CASE(
   CHECK(files.size() == ExtractedListingCount);
   int edited = 0;
   for (const std::filesystem::path& file : files) {
-    const std::string original = readText(file);
+    const std::string original = readExtractedText(file);
     CHECK_MESSAGE(savedUnchanged(original) == original, file.string());
     const dwe::core::YamlNode listing = parsed(original);
     const auto problems = listingProblems(listing);
@@ -202,7 +203,7 @@ TEST_CASE(
   }
   const dwe::test_support::TempFolder folder;
   const std::filesystem::path pack = folder.path() / ToolPackId;
-  writeToolPack(*base, pack);
+  writeExtractedToolPack(*base, pack);
 
   const std::array<std::filesystem::path, 1> with{*base};
   const auto report =
@@ -233,7 +234,7 @@ TEST_CASE(
     CHECK_MESSAGE(source->packId == ToolPackId, id);
   }
   const int originalX =
-      firstSpawnXOf(readText(packFile(*base, editedMapAsset("data"), YamlExtension)));
+      firstSpawnXOf(readExtractedText(packFile(*base, editedMapAsset("data"), YamlExtension)));
   const auto moved = dwe::assets::loadMapDocument(*vfs, EditedMapId);
   REQUIRE_MESSAGE(moved.has_value(), errorOf(moved));
   CHECK(moved->warps[0].spawn.x == originalX + SpawnShift);

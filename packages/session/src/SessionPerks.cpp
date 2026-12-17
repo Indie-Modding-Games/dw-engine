@@ -1,4 +1,5 @@
 #include <GameSession.hpp>
+#include <SessionConstants.hpp>
 #include <SessionParts.hpp>
 #include <SessionPerks.hpp>
 #include <SessionProgress.hpp>
@@ -8,12 +9,7 @@
 
 namespace dwe::session {
 
-namespace {
-
-constexpr std::int32_t Percent = 100;
-constexpr std::int64_t MinutesPerHour = 60;
-
-} // namespace
+namespace {} // namespace
 
 ruleset::PerkKnobs perksInForce(const GameSession& session) {
   return session.rules().sessionRules().perks.at(session.progress().tamer().level);

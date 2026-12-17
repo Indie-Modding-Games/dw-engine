@@ -42,7 +42,7 @@ YamlNode block(const YamlNode& row, const std::array<KeyPair, N>& keys) {
   return out;
 }
 
-YamlNode movesOf(const YamlNode& row) {
+YamlNode splitMovesOf(const YamlNode& row) {
   YamlNode moves = YamlNode::sequence();
   const YamlNode* list = row.find(MovesKey);
   if (list == nullptr || !list->isSequence()) {
@@ -85,7 +85,7 @@ YamlNode speciesFile(const YamlNode& row, const YamlNode* care, const YamlNode* 
   file.set("level", copyOf(row, "level"));
   file.set("type", copyOf(row, "type"));
   file.set(std::string{SizeKey}, block(row, SizeBlock));
-  if (YamlNode moves = movesOf(row); !moves.items().empty()) {
+  if (YamlNode moves = splitMovesOf(row); !moves.items().empty()) {
     file.set(std::string{MovesKey}, std::move(moves));
   }
   file.set(std::string{BattleKey}, battleOf(row));

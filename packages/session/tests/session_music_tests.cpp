@@ -20,8 +20,6 @@
 #include "LogCounter.hpp"
 #include "packages/engine/assets/tests/media_fixtures.hpp"
 
-using namespace dwe;
-
 namespace {
 
 // A font with a day song (0) and a night song (1).
@@ -30,38 +28,38 @@ constexpr std::string_view TwoSongs = R"(tracks:
 - {track: 1, file: "track_01.mid", plays: forever}
 )";
 
-void addFont(assets::MemoryFileSystem& memory, int font) {
+void addFont(dwe::assets::MemoryFileSystem& memory, int font) {
   const std::string folder = std::format("pack/music/{:03}/", font);
   memory.addFile(folder + "font_meta.yaml", TwoSongs);
-  memory.addFile(folder + "font.sf2", assets::testing::soundFontFile());
-  memory.addFile(folder + "track_00.mid", assets::testing::midiFile());
-  memory.addFile(folder + "track_01.mid", assets::testing::midiFile());
+  memory.addFile(folder + "font.sf2", dwe::assets::testing::soundFontFile());
+  memory.addFile(folder + "track_00.mid", dwe::assets::testing::midiFile());
+  memory.addFile(folder + "track_01.mid", dwe::assets::testing::midiFile());
 }
 
-assets::VirtualFileSystem mountedFonts(assets::MemoryFileSystem& memory) {
+dwe::assets::VirtualFileSystem mountedFonts(dwe::assets::MemoryFileSystem& memory) {
   memory.addFile("pack/pack.yaml", "id: base\nversion: 1.0.0\nlayer: base\n");
   addFont(memory, 1);
   addFont(memory, 28);
   const std::vector<std::filesystem::path> roots{"pack"};
-  return assets::VirtualFileSystem::mount(memory, roots).value();
+  return dwe::assets::VirtualFileSystem::mount(memory, roots).value();
 }
 
 // How many songs start (sound.c: seqPlay) and how many stop (sound.c: stopBGM) from now on.
 struct MusicLog {
   std::shared_ptr<const std::size_t> starts =
-      session::testing::countLogLinesWith("seqPlay (sound.c:488)");
+      dwe::session::testing::countLogLinesWith("seqPlay (sound.c:488)");
   std::shared_ptr<const std::size_t> stops =
-      session::testing::countLogLinesWith("stopBGM (sound.c:779)");
+      dwe::session::testing::countLogLinesWith("stopBGM (sound.c:779)");
 };
 
 struct MusicRig {
-  assets::MemoryFileSystem memory;
-  assets::VirtualFileSystem files{mountedFonts(memory)};
-  audio::Audio audio{std::make_unique<audio::NullOutput>()};
+  dwe::assets::MemoryFileSystem memory;
+  dwe::assets::VirtualFileSystem files{mountedFonts(memory)};
+  dwe::audio::Audio audio{std::make_unique<dwe::audio::NullOutput>()};
   std::int32_t hour = 12;
-  session::SessionMusic music{
-      audio, files,
-      session::MusicFacts{.mode = [] { return std::int64_t{0}; }, .hour = [this] { return hour; }}};
+  dwe::session::SessionMusic music{audio, files,
+                                   dwe::session::MusicFacts{.mode = [] { return std::int64_t{0}; },
+                                                            .hour = [this] { return hour; }}};
 
   // map.c: changeMap: the map's head section, with its set_bgm when it has one.
   void enterMap(std::optional<std::int64_t> font) {
@@ -138,14 +136,15 @@ TEST_CASE("a script's set_bgm outside a map change plays the song from its start
 }
 
 TEST_CASE("the game's song stops when the game ends, so the title screen is silent") {
-  assets::MemoryFileSystem memory;
-  const assets::VirtualFileSystem files{mountedFonts(memory)};
-  audio::Audio audio{std::make_unique<audio::NullOutput>()};
+  dwe::assets::MemoryFileSystem memory;
+  const dwe::assets::VirtualFileSystem files{mountedFonts(memory)};
+  dwe::audio::Audio audio{std::make_unique<dwe::audio::NullOutput>()};
   std::optional<MusicLog> playing;
   {
-    session::SessionMusic music{audio, files,
-                                session::MusicFacts{.mode = [] { return std::int64_t{0}; },
-                                                    .hour = [] { return std::int32_t{12}; }}};
+    dwe::session::SessionMusic music{
+        audio, files,
+        dwe::session::MusicFacts{.mode = [] { return std::int64_t{0}; },
+                                 .hour = [] { return std::int32_t{12}; }}};
     music.enterMap();
     music.playBgm(28);
     music.mapHeadDone();
@@ -186,7 +185,7 @@ TEST_CASE(
   rig.music.battle().start({.firstEnemy = "rival",
                             .firstEnemyType = std::nullopt,
                             .scripted = true,
-                            .song = session::MusicSong{.font = 1, .track = 1}});
+                            .song = dwe::session::MusicSong{.font = 1, .track = 1}});
   CHECK(*log.starts == 1);
   rig.music.battle().start(
       {.firstEnemy = "rival", .firstEnemyType = std::nullopt, .scripted = true, .song = {}});

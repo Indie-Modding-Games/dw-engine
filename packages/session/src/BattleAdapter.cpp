@@ -39,7 +39,7 @@ using game::save::AutosaveReason;
 constexpr unsigned SeedHalfBits = 32;
 
 // The names mods see for a battle's kind and outcome (game_hooks.hpp).
-std::string_view kindName(game::battle::BattleKind kind) {
+std::string_view battleKindName(game::battle::BattleKind kind) {
   switch (kind) {
   case game::battle::BattleKind::Normal:
     return "normal";
@@ -359,7 +359,7 @@ core::Result<game::battle::Battle> BattleAdapter::start(GameSession& session,
   const std::string firstEnemy =
       request.enemies.empty() ? std::string{} : request.enemies[0].species;
   const std::string map = request.map;
-  const BattleStartedEvent started{.kind = kindName(request.kind),
+  const BattleStartedEvent started{.kind = battleKindName(request.kind),
                                    .map = map,
                                    .enemies = static_cast<std::int64_t>(request.enemies.size()),
                                    .firstEnemy = firstEnemy,
@@ -453,7 +453,7 @@ core::Result<BattleAftermath> BattleAdapter::finish(GameSession& session,
   if (result.kind != game::battle::BattleKind::Normal) {
     session.autosave().requestAutosave(AutosaveReason::TournamentResult);
   }
-  session.hooks().battleEnded({.kind = kindName(result.kind),
+  session.hooks().battleEnded({.kind = battleKindName(result.kind),
                                .outcome = outcomeName(result.outcome),
                                .recruit = aftermath.recruitJoined.value_or(std::string{})});
   session.care().afterCommand();
@@ -472,7 +472,7 @@ core::Result<BattleAftermath> BattleAdapter::finishVisitor(GameSession& session,
   }
   session.autosave().requestAutosave(AutosaveReason::BattleEnd);
   session.hooks().battleEnded(
-      {.kind = kindName(result.kind), .outcome = outcomeName(result.outcome), .recruit = {}});
+      {.kind = battleKindName(result.kind), .outcome = outcomeName(result.outcome), .recruit = {}});
   session.care().afterCommand();
   return aftermath;
 }

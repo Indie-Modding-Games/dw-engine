@@ -13,8 +13,8 @@ namespace dwe::app {
 
 namespace {
 
-constexpr std::string_view Prefix = "story_textbox";
-constexpr std::string_view RowList = "story_textbox.row";
+constexpr std::string_view TextboxPrefix = "story_textbox";
+constexpr std::string_view TextboxRowList = "story_textbox.row";
 
 // The rows and coloured runs the document has room for: the tallest sized box on the disc has 10
 // rows, and a row changes colour a few times at most.
@@ -148,33 +148,37 @@ std::size_t longestRow(const std::vector<TextRow>& rows, std::size_t first) {
 
 screens::ScreenSettings textboxSettings(const TextboxLook& look, const std::vector<TextRow>& rows) {
   screens::ScreenSettings settings{
-      {.name = std::format("{}.open", Prefix), .value = look.open},
-      {.name = std::format("{}.kind", Prefix),
+      {.name = std::format("{}.open", TextboxPrefix), .value = look.open},
+      {.name = std::format("{}.kind", TextboxPrefix),
        .value = std::string{look.speech ? "speech" : "sized"}},
-      {.name = std::format("{}.columns", Prefix), .value = static_cast<double>(look.columns)},
-      {.name = std::format("{}.rows", Prefix), .value = static_cast<double>(look.rows)},
-      {.name = std::format("{}.opening", Prefix), .value = look.opening},
-      {.name = std::format("{}.origin_x", Prefix),
+      {.name = std::format("{}.columns", TextboxPrefix),
+       .value = static_cast<double>(look.columns)},
+      {.name = std::format("{}.rows", TextboxPrefix), .value = static_cast<double>(look.rows)},
+      {.name = std::format("{}.opening", TextboxPrefix), .value = look.opening},
+      {.name = std::format("{}.origin_x", TextboxPrefix),
        .value = look.origin ? static_cast<double>(look.origin->x) : -1.0},
-      {.name = std::format("{}.origin_y", Prefix),
+      {.name = std::format("{}.origin_y", TextboxPrefix),
        .value = look.origin ? static_cast<double>(look.origin->y) : -1.0},
-      {.name = std::format("{}.prompt", Prefix), .value = look.prompt},
-      {.name = std::format("{}.cursor_row", Prefix),
+      {.name = std::format("{}.prompt", TextboxPrefix), .value = look.prompt},
+      {.name = std::format("{}.cursor_row", TextboxPrefix),
        .value = look.cursorRow ? static_cast<double>(*look.cursorRow) : -1.0},
-      {.name = std::format("{}.cursor_columns", Prefix),
+      {.name = std::format("{}.cursor_columns", TextboxPrefix),
        .value = look.cursorColumns ? static_cast<double>(*look.cursorColumns) : -1.0},
-      {.name = std::format("{}.row_count", Prefix), .value = static_cast<double>(rows.size())},
-      {.name = std::format("{}.top", Prefix), .value = look.top},
-      {.name = std::format("{}.speaker", Prefix), .value = look.speaker},
-      {.name = std::format("{}.speaker_kind", Prefix), .value = std::string{look.speakerKind}},
-      {.name = std::format("{}.options", Prefix), .value = static_cast<double>(look.options)},
-      {.name = std::format("{}.first_option", Prefix),
+      {.name = std::format("{}.row_count", TextboxPrefix),
+       .value = static_cast<double>(rows.size())},
+      {.name = std::format("{}.top", TextboxPrefix), .value = look.top},
+      {.name = std::format("{}.speaker", TextboxPrefix), .value = look.speaker},
+      {.name = std::format("{}.speaker_kind", TextboxPrefix),
+       .value = std::string{look.speakerKind}},
+      {.name = std::format("{}.options", TextboxPrefix),
+       .value = static_cast<double>(look.options)},
+      {.name = std::format("{}.first_option", TextboxPrefix),
        .value = static_cast<double>(look.firstOption)},
   };
   for (std::size_t row = 0; row < rows.size(); ++row) {
-    settings.push_back({.name = screens::listEntryName(RowList, row, "runs"),
+    settings.push_back({.name = screens::listEntryName(TextboxRowList, row, "runs"),
                         .value = static_cast<double>(rows[row].size())});
-    const std::string runs = std::format("{}.{}.run", RowList, row);
+    const std::string runs = std::format("{}.{}.run", TextboxRowList, row);
     for (std::size_t run = 0; run < rows[row].size(); ++run) {
       settings.push_back(
           {.name = screens::listEntryName(runs, run, "text"), .value = rows[row][run].text});

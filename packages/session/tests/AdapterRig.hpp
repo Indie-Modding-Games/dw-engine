@@ -3,8 +3,11 @@
 #include <EvolutionAdapter.hpp>
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
+#include <PartnerState.hpp>
 #include <SaveAutosave.hpp>
 #include <SessionSystem.hpp>
+
+#include <doctest/doctest.h>
 
 #include <algorithm>
 #include <memory>
@@ -49,6 +52,14 @@ inline bool autosavedFor(GameSession& session, game::save::AutosaveReason reason
     }
   }
   return false;
+}
+
+// The partner's state changed by `change`, restored into it.
+template <typename Change>
+void changePartner(GameSession& session, Change change) {
+  game::partner::PartnerState state = session.partner().state();
+  change(state);
+  REQUIRE(session.partner().lineage().restore(state).has_value());
 }
 
 } // namespace dwe::session::testing

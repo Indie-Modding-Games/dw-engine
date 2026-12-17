@@ -5,6 +5,7 @@
 #include <CoreYaml.hpp>
 #include <GameSession.hpp>
 #include <SaveSections.hpp>
+#include <SessionConstants.hpp>
 #include <YamlReader.hpp>
 
 #include <algorithm>
@@ -20,8 +21,8 @@ namespace {
 using assets::YamlReader;
 using core::YamlNode;
 
-constexpr std::string_view SaveName = "battle_registry";
-constexpr std::string_view SaveText = "the battle_registry save section";
+constexpr std::string_view RegistrySaveName = "battle_registry";
+constexpr std::string_view RegistrySaveText = "the battle_registry save section";
 constexpr std::string_view EntryText = "a registered partner";
 constexpr std::string_view MissingInSave =
     "battle registry: the save has no battle_registry section; no partner is registered";
@@ -29,22 +30,10 @@ constexpr std::string_view NoSuchSlot = "battle registry: there is no slot {} (t
 constexpr std::string_view SlotTaken = "battle registry: slot {} is listed twice";
 
 constexpr std::string_view PartnersKey = "partners";
-constexpr std::string_view SlotKey = "slot";
 constexpr std::string_view NameKey = "name";
-constexpr std::string_view SpeciesKey = "species";
-constexpr std::string_view HpKey = "hp";
-constexpr std::string_view MpKey = "mp";
-constexpr std::string_view OffenseKey = "offense";
-constexpr std::string_view DefenseKey = "defense";
-constexpr std::string_view SpeedKey = "speed";
 constexpr std::string_view BrainsKey = "brains";
 constexpr std::string_view DisciplineKey = "discipline";
 constexpr std::string_view TechniquesKey = "techniques";
-constexpr std::string_view NullText = "null";
-
-YamlNode integerNode(std::int64_t value) {
-  return YamlNode::scalar(std::to_string(value));
-}
 
 YamlNode entryNode(std::size_t slot, const RegisteredPartner& partner) {
   YamlNode entry = YamlNode::mapping();
@@ -108,8 +97,8 @@ public:
 
   core::Result<void> read(const YamlNode& state) override {
     YamlReader reader;
-    if (!reader.expectKeys(state, SaveText, {PartnersKey})) {
-      return std::unexpected{reader.error(SaveName)};
+    if (!reader.expectKeys(state, RegistrySaveText, {PartnersKey})) {
+      return std::unexpected{reader.error(RegistrySaveName)};
     }
     std::array<std::optional<RegisteredPartner>, Slots> slots{};
     for (const YamlNode& entry : reader.sequence(reader.field(state, PartnersKey), PartnersKey)) {
@@ -134,7 +123,7 @@ public:
       }
       slots.at(slot) = std::move(partner);
     }
-    auto read = reader.finish(std::move(slots), SaveName);
+    auto read = reader.finish(std::move(slots), RegistrySaveName);
     if (!read) {
       return std::unexpected{read.error()};
     }
@@ -157,7 +146,7 @@ BattleRegistry::BattleRegistry() : serializer_{std::make_unique<Serializer>(*thi
 BattleRegistry::~BattleRegistry() = default;
 
 core::Result<void> BattleRegistry::addSaveSections(game::save::SaveSections& sections) {
-  return sections.add(std::string{SaveName}, *serializer_, game::save::MigrationChain{});
+  return sections.add(std::string{RegistrySaveName}, *serializer_, game::save::MigrationChain{});
 }
 
 core::Result<void> BattleRegistry::startNewGame(GameSession& /*session*/) {

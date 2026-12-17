@@ -28,6 +28,7 @@
 #include <vector>
 
 #include "battle/BattleSpace.hpp"
+#include "battle/BattleVisualNumbers.hpp"
 #include "battle/EffectModels.hpp"
 #include "battle/EffectSheets.hpp"
 #include "battle/SceneEffect.hpp"
@@ -46,7 +47,6 @@ using game::battle::EffectSprite;
 using game::battle::EffectStreak;
 // 4096 is 1 in the console's matrices; 128 is 1 in its colours.
 constexpr float MatrixOne = 4096.0F;
-constexpr float ColorOne = 128.0F;
 // battle_effect.c: BTL_renderProjectedSprite scales the sprite by (scale * VIEWPORT_DISTANCE << 5)
 // over the depth / 4, so a texel is scale / 32 world units wide whatever the depth.
 constexpr float SpriteScaleUnit = 32.0F;
@@ -54,23 +54,16 @@ constexpr float SpriteScaleUnit = 32.0F;
 constexpr float DegreesPerHalfTurn = 180.0F;
 // A line's colour bytes are its colour (drawLine2P: no texture to tint).
 constexpr float ByteOne = 255.0F;
-// The common effect sheet (ETCDAT/DEFEFF.TIM at 768, 384 of the console's VRAM) and the glow of
-// effect_common.c: renderFXParticle on it: u 0, v 160 of the page at 768, 256, CLUT row 489.
-constexpr std::string_view CommonSheet = "texture/etcdat/defeff";
-constexpr std::int32_t GlowPalette = 1;
-constexpr glm::vec2 GlowTexel{0.0F, 32.0F};
-constexpr float GlowTexels = 15.0F;
 // efe.c: CLOUD_FX_SPRITE: 32 x 32 texels of the same page at v 128 (the sheet's top row), CLUT row
 // 488, centred; renderSprite scales it by scale * VIEWPORT_DISTANCE / depth, so it is 32 * scale /
 // 4096 world units wide whatever the depth.
-constexpr std::int32_t CloudPalette = 0;
+constexpr std::int32_t TechniqueCloudPalette = 0;
 constexpr float CloudTexels = 32.0F;
-constexpr std::int32_t FlashQuarter = 64;
 // renderParticleFlash: half side (scale * 63 >> 10) + 1 pixels, with scale = focal * size * 10 /
 // depth + swell; nothing from 0x8000 on, nor sorted at 0x20 or less or from 0x1000 on.
 constexpr std::int32_t FlashSizeScale = 10;
 constexpr std::int32_t FlashScaleShift = 10;
-constexpr std::int32_t FlashScaleLimit = 0x8000;
+constexpr std::int32_t TechniqueFlashScaleLimit = 0x8000;
 constexpr std::int32_t FlashNearestOrder = 0x20;
 constexpr std::int32_t FlashFarOrder = 0x1000;
 constexpr std::int32_t OrderShift = 4;
@@ -247,7 +240,7 @@ void TechniqueEffects::addEffectStreak(const EffectStreak& streak,
 void TechniqueEffects::addEffectCloud(const EffectCloud& cloud,
                                       std::vector<render::MapBillboard>& billboards) {
   const std::optional<std::size_t> texture =
-      effectSheets_.sheetTexture(std::string{CommonSheet}, CloudPalette);
+      effectSheets_.sheetTexture(std::string{CommonSheet}, TechniqueCloudPalette);
   if (!texture) {
     return;
   }
@@ -279,7 +272,7 @@ void TechniqueEffects::addEffectFlash(const EffectFlash& flash,
                              flash.bump;
   const std::int64_t order =
       flash.fixedDepth > 0 ? flash.fixedDepth : (originalDepth >> OrderShift);
-  if (scale >= FlashScaleLimit || order <= FlashNearestOrder || order >= FlashFarOrder) {
+  if (scale >= TechniqueFlashScaleLimit || order <= FlashNearestOrder || order >= FlashFarOrder) {
     return;
   }
   const std::int64_t half = ((scale * (FlashQuarter - 1)) >> FlashScaleShift) + 1;

@@ -11,7 +11,7 @@ namespace dwe::app {
 
 namespace {
 
-using Kind = ControlRequest::Kind;
+using HostCommandKind = ControlRequest::Kind;
 using Reply = core::Result<std::string>;
 
 Reply pickedJson(const Reply& text, std::string_view path) {
@@ -43,14 +43,14 @@ Reply state(const ControlHost& host, const ControlRequest& request, const Contro
 
 Reply script(const ControlHost& host, const ControlRequest& request) {
   std::string code = request.text;
-  if (request.kind != Kind::Script) {
+  if (request.kind != HostCommandKind::Script) {
     auto argument = scriptArgument(request.text);
     if (!argument) {
       return argument;
     }
     // "battle" is battle_trigger.hpp's BattleCommand, which brings the battle's headers along.
     const std::string_view call =
-        request.kind == Kind::Place ? PlaceCommand : std::string_view{"battle"};
+        request.kind == HostCommandKind::Place ? PlaceCommand : std::string_view{"battle"};
     code = std::format("{}({})", call, *argument);
   }
   if (auto ran = host.runScript(code); !ran) {
@@ -186,35 +186,35 @@ Reply storyRun(const ControlHost& host, const ControlRequest& request) {
 Reply hostReply(const ControlHost& host, const ControlRequest& request, const ControlPace& pace,
                 const std::string& held) {
   switch (request.kind) {
-  case Kind::State:
+  case HostCommandKind::State:
     return state(host, request, pace);
-  case Kind::Script:
-  case Kind::Place:
-  case Kind::Battle:
+  case HostCommandKind::Script:
+  case HostCommandKind::Place:
+  case HostCommandKind::Battle:
     return script(host, request);
-  case Kind::Load:
+  case HostCommandKind::Load:
     return load(host, request, pace, held);
-  case Kind::Trace:
+  case HostCommandKind::Trace:
     return trace(host, request);
-  case Kind::Rescan:
+  case HostCommandKind::Rescan:
     return rescan(host);
-  case Kind::ReloadMap:
+  case HostCommandKind::ReloadMap:
     return reloadMap(host, request, pace);
-  case Kind::StoryState:
+  case HostCommandKind::StoryState:
     return storyState(host, request, pace);
-  case Kind::Overlay:
+  case HostCommandKind::Overlay:
     return overlay(host, request);
-  case Kind::Live:
+  case HostCommandKind::Live:
     return live(host, pace);
-  case Kind::PreviewMap:
+  case HostCommandKind::PreviewMap:
     return previewMap(host, request, pace);
-  case Kind::PreviewClear:
+  case HostCommandKind::PreviewClear:
     return previewClear(host);
-  case Kind::LogTail:
+  case HostCommandKind::LogTail:
     return logTail(host, request);
-  case Kind::StorySet:
+  case HostCommandKind::StorySet:
     return storySet(host, request);
-  case Kind::StoryRun:
+  case HostCommandKind::StoryRun:
     return storyRun(host, request);
   default:
     return core::fail("the dispatcher answers this request itself");

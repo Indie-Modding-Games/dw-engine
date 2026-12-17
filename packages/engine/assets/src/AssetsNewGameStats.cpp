@@ -15,7 +15,7 @@ namespace {
 using core::YamlNode;
 
 constexpr std::string_view NewGameStatsId = "data/new_game_stats";
-constexpr std::string_view Context = "new game stats";
+constexpr std::string_view NewGameStatsContext = "new game stats";
 
 StartingStats readStats(YamlReader& reader, const YamlNode& node) {
   if (!reader.expectKeys(
@@ -42,8 +42,8 @@ const StartingStats& NewGameStatsTable::statsOf(std::string_view digimon) const 
 }
 
 core::Result<NewGameStatsTable> parseNewGameStats(std::string_view yaml) {
-  auto document =
-      readYamlDocument(yaml, Context, "the new game stats", {"script", "at", "partners", "others"});
+  auto document = readYamlDocument(yaml, NewGameStatsContext, "the new game stats",
+                                   {"script", "at", "partners", "others"});
   if (!document) {
     return std::unexpected{document.error()};
   }
@@ -58,7 +58,7 @@ core::Result<NewGameStatsTable> parseNewGameStats(std::string_view yaml) {
                                 .stats = readStats(reader, reader.field(partner, "stats"))});
     }
   }
-  return reader.finish(std::move(table), Context);
+  return reader.finish(std::move(table), NewGameStatsContext);
 }
 
 core::Result<std::optional<NewGameStatsTable>> loadNewGameStats(const VirtualFileSystem& vfs) {

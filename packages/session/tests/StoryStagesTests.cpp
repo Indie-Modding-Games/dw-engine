@@ -28,7 +28,7 @@ using namespace story_stages;
 namespace {
 
 constexpr std::uint16_t MapHeadScript = 0;
-constexpr std::uint16_t EventScript = 901;
+constexpr std::uint16_t StagesEventScript = 901;
 constexpr std::uint16_t SequenceScript = 902;
 constexpr std::uint16_t EventSection = 1;
 
@@ -36,12 +36,12 @@ constexpr std::uint16_t EventSection = 1;
 constexpr std::int32_t NewGameMap = 204;
 constexpr std::int32_t FirstRecruit = 200;
 constexpr std::int32_t OutcomeVariable = 255;
-constexpr std::int32_t FixedFightTrigger = 1;
+constexpr std::int32_t StagesFixedFightTrigger = 1;
 constexpr std::int32_t SellingTrigger = 3;
 
 constexpr std::int32_t DoneTrigger = 600;
 
-constexpr SectionRef Event{.script = EventScript, .section = EventSection};
+constexpr SectionRef Event{.script = StagesEventScript, .section = EventSection};
 
 // A story module of the base pack: `body` holds its routines and its return table.
 std::string storyModule(std::uint16_t script, std::string_view body) {
@@ -60,7 +60,7 @@ StageRig stageRig(const TestPacks& packs, std::string_view stage) {
 }
 
 std::string eventModule(std::string_view routine) {
-  return storyModule(EventScript,
+  return storyModule(StagesEventScript,
                      std::string{"local routines = {}\nfunction routines.at_0001()\n"} +
                          std::string{routine} +
                          "\nend\nreturn { script = 901, sections = { [1] = routines.at_0001 } }\n");
@@ -110,7 +110,7 @@ TEST_CASE("E0, the opening: the new game's map head asks for the names and leave
 TEST_CASE("E1, the Native Forest: a resident joins the city and the game autosaves") {
   constexpr std::int32_t Resident = FirstRecruit + 3;
   const TestPacks packs{{modulePath(MapHeadScript), quietMapHead},
-                        {modulePath(EventScript), eventModule(R"lua(
+                        {modulePath(StagesEventScript), eventModule(R"lua(
   if story.trigger(203) then return ENDED end
   story.set_trigger(203)
   return ENDED)lua")}};
@@ -127,7 +127,7 @@ TEST_CASE("E1, the Native Forest: a resident joins the city and the game autosav
 
 TEST_CASE("E2, the jungle: a boss fight won lets its section go on") {
   const TestPacks packs{{modulePath(MapHeadScript), quietMapHead},
-                        {modulePath(EventScript), eventModule(R"lua(
+                        {modulePath(StagesEventScript), eventModule(R"lua(
   story.set_var(250, 2)
   story.set_var(251, 252)
   story.start_battle(0)
@@ -153,7 +153,7 @@ TEST_CASE("E3, Mt. Panorama: a fight lost moves the script to the map head's def
     return ENDED
   end,)lua");
   const TestPacks packs{{modulePath(MapHeadScript), head},
-                        {modulePath(EventScript), eventModule(R"lua(
+                        {modulePath(StagesEventScript), eventModule(R"lua(
   story.set_var(250, 2)
   story.set_var(251, 252)
   story.start_battle(0)
@@ -173,7 +173,7 @@ TEST_CASE("E3, Mt. Panorama: a fight lost moves the script to the map head's def
 
 TEST_CASE("E4, the Great Canyon: the bird's trips open their screen and the section waits for it") {
   const TestPacks packs{{modulePath(MapHeadScript), quietMapHead},
-                        {modulePath(EventScript), eventModule(R"lua(
+                        {modulePath(StagesEventScript), eventModule(R"lua(
   story.call_routine(10)
   story.set_trigger(600)
   return ENDED)lua")}};
@@ -190,7 +190,7 @@ TEST_CASE("E4, the Great Canyon: the bird's trips open their screen and the sect
 TEST_CASE("E5, Freezeland: a fixed fight won makes the whale a resident") {
   constexpr std::int32_t Whale = FirstRecruit + 24;
   const TestPacks packs{{modulePath(MapHeadScript), quietMapHead},
-                        {modulePath(EventScript), eventModule(R"lua(
+                        {modulePath(StagesEventScript), eventModule(R"lua(
   story.set_trigger(1)
   story.set_var(250, 2)
   story.set_var(251, 252)
@@ -206,7 +206,7 @@ TEST_CASE("E5, Freezeland: a fixed fight won makes the whale a resident") {
 
   REQUIRE(rig.log().battles.size() == 1);
   CHECK(rig.log().battles.front().fixedFight);
-  CHECK_FALSE(rig.trigger(FixedFightTrigger));
+  CHECK_FALSE(rig.trigger(StagesFixedFightTrigger));
   CHECK(rig.trigger(Whale));
   CHECK(autosavedFor(rig, dwe::game::save::AutosaveReason::RecruitJoin));
   CHECK(rig.story().lock().exitOpen("gcan03", "frzl01"));
@@ -225,7 +225,7 @@ end
 return { script = 902, sections = { [1] = routines.at_0001 } }
 )lua");
   const TestPacks packs{{modulePath(MapHeadScript), quietMapHead},
-                        {modulePath(EventScript), eventModule(R"lua(
+                        {modulePath(StagesEventScript), eventModule(R"lua(
   story.set_var(40, 0)
   return story.jump_to_file(902, 1))lua")},
                         {modulePath(SequenceScript), sequence}};
@@ -242,7 +242,7 @@ return { script = 902, sections = { [1] = routines.at_0001 } }
 
 TEST_CASE("E7, the optional modules: a shopkeeper opens the shop, or the recycle shop") {
   const TestPacks packs{{modulePath(MapHeadScript), quietMapHead},
-                        {modulePath(EventScript), eventModule(R"lua(
+                        {modulePath(StagesEventScript), eventModule(R"lua(
   story.call_routine(8)
   return ENDED)lua")}};
   StageRig rig = stageRig(packs, "stage_7");
@@ -258,7 +258,7 @@ TEST_CASE("E7, the optional modules: a shopkeeper opens the shop, or the recycle
 
 TEST_CASE("E8, Mt. Infinity: the ending scene plays and the game ends") {
   const TestPacks packs{{modulePath(MapHeadScript), quietMapHead},
-                        {modulePath(EventScript), eventModule(R"lua(
+                        {modulePath(StagesEventScript), eventModule(R"lua(
   story.call_routine(53)
   return ENDED)lua")}};
   StageRig rig = stageRig(packs, "stage_8");
@@ -274,7 +274,7 @@ TEST_CASE("E8, Mt. Infinity: the ending scene plays and the game ends") {
 
 TEST_CASE("E9, the post-game: the way into the Back Dimension opens only after the ending") {
   const TestPacks packs{{modulePath(MapHeadScript), quietMapHead},
-                        {modulePath(EventScript), eventModule(R"lua(
+                        {modulePath(StagesEventScript), eventModule(R"lua(
   if story.var(16) == 0 then return ENDED end
   story.warp_to(180, 2, 0)
   return ENDED)lua")}};

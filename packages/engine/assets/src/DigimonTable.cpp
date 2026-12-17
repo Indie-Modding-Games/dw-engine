@@ -21,13 +21,13 @@ namespace {
 
 using core::YamlNode;
 
-constexpr std::string_view TableKey = "digimon";
-constexpr std::string_view IdKey = "id";
-constexpr std::string_view NameKey = "name";
+constexpr std::string_view DigimonTableKey = "digimon";
+constexpr std::string_view DigimonIdKey = "id";
+constexpr std::string_view DigimonNameKey = "name";
 constexpr std::string_view FileNameKey = "file_name";
 constexpr std::string_view BoneCountKey = "bone_count";
 constexpr std::string_view RadiusKey = "radius";
-constexpr std::string_view HeightKey = "height";
+constexpr std::string_view DigimonHeightKey = "height";
 constexpr std::string_view TypeKey = "type";
 constexpr std::string_view LevelKey = "level";
 constexpr std::string_view SpecialKey = "special";
@@ -65,22 +65,22 @@ std::optional<ConditionFxPoint> readConditionFx(YamlReader& reader, const YamlNo
   return point;
 }
 
-DigimonRow readRow(YamlReader& reader, const YamlNode& node) {
+DigimonRow readDigimonRow(YamlReader& reader, const YamlNode& node) {
   if (!reader.expectKeys(node, messages::DigimonRowText,
-                         {IdKey, EntryIndexKey, NameKey, FileNameKey, BoneCountKey, RadiusKey,
-                          HeightKey, TypeKey, LevelKey, SpecialKey, DropItemKey, DropChanceKey,
-                          MovesKey},
+                         {DigimonIdKey, EntryIndexKey, DigimonNameKey, FileNameKey, BoneCountKey,
+                          RadiusKey, DigimonHeightKey, TypeKey, LevelKey, SpecialKey, DropItemKey,
+                          DropChanceKey, MovesKey},
                          {ConditionFxKey})) {
     return {};
   }
   const auto integer = integerFields(reader, node);
-  return {.id = reader.text(reader.field(node, IdKey)),
+  return {.id = reader.text(reader.field(node, DigimonIdKey)),
           .index = integer(EntryIndexKey),
-          .name = reader.text(reader.field(node, NameKey)),
+          .name = reader.text(reader.field(node, DigimonNameKey)),
           .fileName = reader.text(reader.field(node, FileNameKey)),
           .boneCount = integer(BoneCountKey),
           .radius = integer(RadiusKey),
-          .height = integer(HeightKey),
+          .height = integer(DigimonHeightKey),
           .type = integer(TypeKey),
           .level = integer(LevelKey),
           .special = readOptionals<3>(
@@ -141,9 +141,10 @@ core::Result<DigimonTable> parseDigimonTable(std::string_view yaml) {
   }
   YamlReader reader;
   DigimonTable table;
-  if (reader.expectKeys(*root, messages::DigimonTableText, {TableKey})) {
-    for (const YamlNode& row : reader.sequence(reader.field(*root, TableKey), TableKey)) {
-      table.digimon.push_back(readRow(reader, row));
+  if (reader.expectKeys(*root, messages::DigimonTableText, {DigimonTableKey})) {
+    for (const YamlNode& row :
+         reader.sequence(reader.field(*root, DigimonTableKey), DigimonTableKey)) {
+      table.digimon.push_back(readDigimonRow(reader, row));
     }
   }
   return reader.finish(std::move(table), messages::DigimonTableText);

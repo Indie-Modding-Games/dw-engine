@@ -10,6 +10,9 @@
 // Who decides for the commanded fighters is each system's own (classic/, folder/).
 namespace dwe::game::battle {
 
+// A wait ends when its counter drops under this (battle_main.c: cooldown < 2).
+inline constexpr std::int32_t WaitEndsBelow = 2;
+
 // fighter_upkeep.cpp
 [[nodiscard]] std::size_t randomIndex(ruleset::Random& random, std::size_t count);
 // The obedience roll, the cooldown and the speed reserve of a frame, which a finisher's freeze

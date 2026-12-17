@@ -15,6 +15,7 @@
 #include <string_view>
 #include <utility>
 
+#include "TextFiles.hpp"
 #include "evolution_guide.hpp"
 
 using dwe::assets::DigimonRow;
@@ -108,10 +109,7 @@ Synthetic synthetic() {
   return s;
 }
 
-std::string readText(const std::filesystem::path& file) {
-  std::ifstream in{file, std::ios::binary};
-  return {std::istreambuf_iterator<char>{in}, std::istreambuf_iterator<char>{}};
-}
+using dwe::dwx::testing::readText;
 
 } // namespace
 

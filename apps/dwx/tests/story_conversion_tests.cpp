@@ -7,6 +7,7 @@
 #include <sstream>
 #include <string>
 
+#include "TextFiles.hpp"
 #include "dwx.hpp"
 #include "story_conversion.hpp"
 
@@ -29,12 +30,7 @@ instructions:
     op: end_section
 )";
 
-std::string readText(const std::filesystem::path& path) {
-  std::ifstream file{path, std::ios::binary};
-  std::stringstream text;
-  text << file.rdbuf();
-  return text.str();
-}
+using dwe::dwx::testing::readText;
 
 } // namespace
 

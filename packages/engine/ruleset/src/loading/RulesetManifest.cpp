@@ -34,15 +34,15 @@ constexpr std::string_view SectionPatchesKey = "section_patches";
 constexpr std::string_view TablePatchesKey = "table_patches";
 
 constexpr std::string_view ScriptExtension = ".lua";
-constexpr char FolderSeparator = '/';
+constexpr char ManifestFolderSeparator = '/';
 
-std::string_view textOf(std::span<const std::byte> bytes) {
+std::string_view manifestTextOf(std::span<const std::byte> bytes) {
   return {reinterpret_cast<const char*>(bytes.data()), bytes.size()};
 }
 
 // A ruleset id, a section name or a table role: one segment of an asset id.
 bool isName(std::string_view text) {
-  return !text.contains(FolderSeparator) && AssetId::parse(text).has_value();
+  return !text.contains(ManifestFolderSeparator) && AssetId::parse(text).has_value();
 }
 
 void readInfo(YamlReader& reader, const YamlNode& root, std::string_view id, RulesetInfo& info) {
@@ -161,7 +161,7 @@ void readScript(YamlReader& reader, const YamlNode& item, const assets::VirtualF
     return;
   }
   auto id = assets::assetIdOfFile(rulesetPath(manifest.info.id, file));
-  if (!file.ends_with(ScriptExtension) || file.contains(FolderSeparator) || !id) {
+  if (!file.ends_with(ScriptExtension) || file.contains(ManifestFolderSeparator) || !id) {
     reader.fail(item, formatMessage(messages::BadScript, file));
     return;
   }
@@ -214,9 +214,9 @@ void readPatches(YamlReader& reader, const YamlNode& root, std::string_view key,
 
 std::string rulesetPath(std::string_view id, std::string_view leaf) {
   std::string path{RulesFolder};
-  path += FolderSeparator;
+  path += ManifestFolderSeparator;
   path += id;
-  path += FolderSeparator;
+  path += ManifestFolderSeparator;
   path += leaf;
   return path;
 }
@@ -232,7 +232,7 @@ core::Result<ParsedFile> readYamlAsset(const assets::VirtualFileSystem& vfs, con
   if (!bytes) {
     return core::fail(formatMessage(messages::InFile, file, bytes.error().message));
   }
-  auto node = core::parseYaml(textOf(*bytes));
+  auto node = core::parseYaml(manifestTextOf(*bytes));
   if (!node) {
     return core::fail(formatMessage(messages::InFile, file, node.error().message));
   }

@@ -29,7 +29,7 @@ std::int32_t shadeStep(const game::field::TransitionRules& rules, std::int32_t f
   return rules.shadeMax / (frames + 1);
 }
 
-const char* phaseName(std::uint8_t phase) {
+const char* sleepPhaseName(std::uint8_t phase) {
   constexpr std::array<const char*, 8> Names{
       "awake",     "fading out", "menu",     "fading in",
       "fade tail", "walking up", "settling", "waiting for the world"};
@@ -255,8 +255,8 @@ void SleepRun::follow(const SaveStep& step) {
 
 void SleepRun::setPhase(SleepPhase phase) {
   core::logDebug("[port:save] partnerTickSleep (partner.c:320-362): sleep {} -> {}",
-                 phaseName(static_cast<std::uint8_t>(state_.phase)),
-                 phaseName(static_cast<std::uint8_t>(phase)));
+                 sleepPhaseName(static_cast<std::uint8_t>(state_.phase)),
+                 sleepPhaseName(static_cast<std::uint8_t>(phase)));
   state_.phase = phase;
   publishWait(*deps_.ui, *deps_.session, state_.phase, state_.waitShown);
 }

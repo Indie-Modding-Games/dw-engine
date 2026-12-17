@@ -1,6 +1,7 @@
 #include <BagView.hpp>
 #include <CareMenuView.hpp>
 #include <FieldHudView.hpp>
+#include <ScreensFieldKeys.hpp>
 
 #include <algorithm>
 #include <array>
@@ -26,11 +27,8 @@ constexpr std::array<std::pair<Condition, CareNeed>, 6> ConditionNeeds{{
     {Condition::Sick, CareNeed::Sick},
 }};
 
-constexpr std::string_view NeedField = "need";
 constexpr std::string_view FilterField = "filter";
 constexpr std::string_view UrgentField = "urgent";
-constexpr std::string_view IconField = "icon";
-constexpr std::string_view IconRectField = "icon_rect";
 
 struct Ranked {
   CareRow row;

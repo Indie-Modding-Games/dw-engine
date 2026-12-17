@@ -4,6 +4,7 @@
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
 #include <MeritShop.hpp>
+#include <SessionConstants.hpp>
 #include <SessionYamlFields.hpp>
 #include <StoryAdapter.hpp>
 #include <StoryState.hpp>
@@ -19,7 +20,6 @@ namespace {
 using assets::YamlReader;
 using core::YamlNode;
 
-constexpr std::string_view ChoicesKey = "choices";
 constexpr std::string_view GiveCardKey = "give_card";
 constexpr std::string_view TakeItemKey = "take_item";
 constexpr std::string_view CardPromptKey = "card_prompt";
@@ -29,8 +29,6 @@ constexpr std::string_view PointsSectionKey = "points_section";
 constexpr std::string_view PointsLineKey = "points_line";
 constexpr std::string_view MostMeritKey = "most_merit";
 constexpr std::string_view ChoiceLockTriggerKey = "choice_lock_trigger";
-constexpr std::string_view FailSoundKey = "fail_sound";
-constexpr std::string_view TradeSoundKey = "trade_sound";
 
 } // namespace
 

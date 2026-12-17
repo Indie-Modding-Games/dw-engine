@@ -22,7 +22,7 @@
 namespace dwe::rhi {
 namespace {
 
-VkImageUsageFlags toVulkan(ImageUsage usage, bool mipmapped) {
+VkImageUsageFlags imageUsageFlags(ImageUsage usage, bool mipmapped) {
   VkImageUsageFlags flags = 0;
   if (hasAll(usage, ImageUsage::Sampled)) {
     // Sampled images are filled and updated by copies, and start cleared; a mip chain is blitted
@@ -131,7 +131,7 @@ core::Result<Image> Image::make(Device& device, const ImageDesc& desc,
       .arrayLayers = 1,
       .samples = static_cast<VkSampleCountFlagBits>(desc.samples),
       .tiling = VK_IMAGE_TILING_OPTIMAL,
-      .usage = toVulkan(desc.usage, mipmapped) | extraUsage,
+      .usage = imageUsageFlags(desc.usage, mipmapped) | extraUsage,
       .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
       .queueFamilyIndexCount = 0,
       .pQueueFamilyIndices = nullptr,
@@ -191,7 +191,7 @@ core::Result<Image> Image::createTexture(Device& device, Extent extent,
     return std::unexpected{valid.error()};
   }
   const VkFormat format = toVulkan(Format::Rgba8Unorm);
-  const VkImageUsageFlags usage = toVulkan(ImageUsage::Sampled, false);
+  const VkImageUsageFlags usage = imageUsageFlags(ImageUsage::Sampled, false);
   if (const auto host = mipmapped ? std::nullopt : device.state().hostCopies.find(format, usage)) {
     auto image = make(device,
                       {.extent = extent,

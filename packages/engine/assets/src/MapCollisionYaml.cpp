@@ -18,7 +18,8 @@ namespace {
 using core::YamlNode;
 using CollisionLegend = std::array<std::optional<std::uint8_t>, 256>;
 
-constexpr std::size_t CellCount = static_cast<std::size_t>(MapCollision::Size) * MapCollision::Size;
+constexpr std::size_t YamlCellCount =
+    static_cast<std::size_t>(MapCollision::Size) * MapCollision::Size;
 
 std::optional<std::uint8_t> hexDigit(char c) {
   if (c >= '0' && c <= '9') {
@@ -110,7 +111,7 @@ MapCollision readMapCollision(YamlReader& reader, const YamlNode& node) {
   const CollisionLegend legend = readLegend(reader, reader.field(node, "legend"));
 
   std::vector<std::uint8_t> values;
-  values.reserve(CellCount);
+  values.reserve(YamlCellCount);
   for (const YamlNode& row :
        reader.sequence(reader.field(node, "rows"), "collision rows", MapCollision::Size)) {
     readCollisionRow(reader, row, hex, legend, values);

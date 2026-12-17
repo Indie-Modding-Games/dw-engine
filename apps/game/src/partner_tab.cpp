@@ -28,7 +28,7 @@ constexpr std::array<std::string_view, 7> LevelNames{
     "none", "baby", "in training", "rookie", "champion", "ultimate", "mega"};
 constexpr std::array<std::string_view, game::partner::ConditionCount> ConditionNames{
     "sleepy", "tired", "hungry", "needs toilet", "sulking", "injured", "sick"};
-constexpr std::array<std::string_view, game::partner::StatCount> StatNames{
+constexpr std::array<std::string_view, game::partner::StatCount> TabStatNames{
     "HP", "MP", "offense", "defense", "speed", "brain"};
 
 std::string conditionsText(const game::partner::Conditions& conditions) {
@@ -76,9 +76,9 @@ std::vector<debug::TuningRow> rowsOf(const session::PartnerView& view) {
       textRow("MP left",
               std::format(MeterFormat, view.currentMp, view.stats[game::partner::Stat::Mp])),
   };
-  for (std::size_t index = 0; index < StatNames.size(); ++index) {
+  for (std::size_t index = 0; index < TabStatNames.size(); ++index) {
     rows.push_back(
-        textRow(StatNames[index], std::to_string(view.stats[game::partner::AllStats[index]])));
+        textRow(TabStatNames[index], std::to_string(view.stats[game::partner::AllStats[index]])));
   }
   return rows;
 }

@@ -1,5 +1,6 @@
 #include <CoreLog.hpp>
 #include <MapTable.hpp>
+#include <SessionConstants.hpp>
 #include <SessionPackRecord.hpp>
 #include <VirtualFileSystem.hpp>
 #include <YamlReader.hpp>
@@ -12,20 +13,19 @@ namespace dwe::session {
 
 namespace {
 
-constexpr std::string_view Context = "the packs section";
-constexpr std::string_view IdKey = "id";
+constexpr std::string_view PackRecordContext = "the packs section";
 constexpr std::string_view VersionKey = "version";
 
 core::Result<std::vector<SavedPack>> parseSavedPacks(const core::YamlNode& state) {
   assets::YamlReader reader;
   std::vector<SavedPack> saved;
-  for (const core::YamlNode& entry : reader.sequence(state, Context)) {
+  for (const core::YamlNode& entry : reader.sequence(state, PackRecordContext)) {
     if (reader.expectKeys(entry, "a saved pack", {IdKey, VersionKey})) {
       saved.push_back({.id = reader.text(reader.field(entry, IdKey)),
                        .version = reader.text(reader.field(entry, VersionKey))});
     }
   }
-  return reader.finish(std::move(saved), Context);
+  return reader.finish(std::move(saved), PackRecordContext);
 }
 
 std::string versionText(const assets::Version& version) {

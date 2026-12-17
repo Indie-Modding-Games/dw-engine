@@ -11,17 +11,14 @@
 #include <string_view>
 #include <vector>
 
+#include "AssetsTestValues.hpp"
+
 using dwe::assets::MemoryFileSystem;
 using dwe::assets::VirtualFileSystem;
 
 namespace {
 
-VirtualFileSystem mounted(const MemoryFileSystem& memory,
-                          const std::vector<std::filesystem::path>& roots) {
-  auto vfs = VirtualFileSystem::mount(memory, roots);
-  REQUIRE_MESSAGE(vfs.has_value(), vfs.error().message);
-  return std::move(*vfs);
-}
+using dwe::assets::testing::mountedPacks;
 
 // The role of the kind of a table of the packs, or nothing when it is no content table.
 std::string_view roleOf(const VirtualFileSystem& vfs, std::string_view id) {
@@ -43,7 +40,7 @@ TEST_CASE(
   memory.addFile(
       "packs/base/rules/hard/ruleset.yaml",
       "id: hard\ntables:\n  raise: data/hard_raise\n  shops: data/shops\n  moves: data/missing\n");
-  const VirtualFileSystem vfs = mounted(memory, {"packs/base"});
+  const VirtualFileSystem vfs = mountedPacks(memory, {"packs/base"});
 
   CHECK(roleOf(vfs, "data/raise") == "raise");
   CHECK(roleOf(vfs, "data/hard_raise") == "raise");
@@ -63,7 +60,7 @@ TEST_CASE(
   // A raise row with a key the reader does not know: only the reader of the kind refuses it.
   memory.addFile("packs/my_mod/data/hard_raise.yaml",
                  "raise:\n- digimon: my_mod:pebble\n  colour: grey\n");
-  const VirtualFileSystem vfs = mounted(memory, {"packs/base", "packs/my_mod"});
+  const VirtualFileSystem vfs = mountedPacks(memory, {"packs/base", "packs/my_mod"});
 
   const auto problems = dwe::assets::checkContent(vfs);
   REQUIRE(problems.size() == 1);
@@ -90,10 +87,11 @@ TEST_CASE("the content check refuses a Digimon a pack adds without its model con
   drop_chance: 0
   moves: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
 )");
-  const auto problems = dwe::assets::checkContent(mounted(memory, {"packs/base", "packs/my_mod"}));
+  const auto problems =
+      dwe::assets::checkContent(mountedPacks(memory, {"packs/base", "packs/my_mod"}));
   REQUIRE(problems.size() == 1);
   CHECK(problems.front().message.contains("digimon/my_mod/pebble/contract"));
 
   memory.addFile("packs/my_mod/digimon/my_mod/pebble/contract.yaml", "model: model.glb\n");
-  CHECK(dwe::assets::checkContent(mounted(memory, {"packs/base", "packs/my_mod"})).empty());
+  CHECK(dwe::assets::checkContent(mountedPacks(memory, {"packs/base", "packs/my_mod"})).empty());
 }

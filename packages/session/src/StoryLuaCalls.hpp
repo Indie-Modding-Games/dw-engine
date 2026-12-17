@@ -36,7 +36,7 @@ inline core::Result<script::ApiValue> nothingFrom(const core::Result<void>& done
 // A published function of `Count` integer operands: `order` runs on them and the script gets
 // nothing back, or the order's failure.
 template <std::size_t Count, class Order>
-script::ApiFunction integerOrder(Order order) {
+script::ApiFunction luaIntegerOrder(Order order) {
   return [order = std::move(order)](const script::ApiCall& call) -> core::Result<script::ApiValue> {
     const auto operands = integers<Count>(call);
     if (!operands) {

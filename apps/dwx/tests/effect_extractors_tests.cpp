@@ -13,6 +13,8 @@
 #include <string_view>
 #include <vector>
 
+#include "FormatsTestErrors.hpp"
+#include "TextFiles.hpp"
 #include "effect_extractors.hpp"
 #include "effect_fixtures.hpp"
 #include "schema_check.hpp"
@@ -21,22 +23,19 @@ using namespace dwe::dwx;
 using dwe::core::parseYaml;
 using dwe::formats::test::checkAgainstSchema;
 namespace fx = dwe::formats::effect;
-namespace fixtures = dwe::formats::effect::testing;
+namespace effect_testing = dwe::formats::effect::testing;
 
 namespace {
 
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::formats::test::errorOf;
 
 // A file of three slots: the sample, an empty one and the sample with another slot's effect id.
 std::vector<std::byte> sampleFile() {
-  std::vector<std::byte> file = fixtures::buildSlot(fixtures::sampleSlotParts());
+  std::vector<std::byte> file = effect_testing::buildSlot(effect_testing::sampleSlotParts());
   file.resize(fx::EfeSlotSize * 2, std::byte{0xCD});
-  fixtures::SlotParts misnumbered = fixtures::sampleSlotParts();
+  effect_testing::SlotParts misnumbered = effect_testing::sampleSlotParts();
   misnumbered.effectId = 0x100;
-  const std::vector<std::byte> third = fixtures::buildSlot(misnumbered);
+  const std::vector<std::byte> third = effect_testing::buildSlot(misnumbered);
   file.insert(file.end(), third.begin(), third.end());
   return file;
 }
@@ -50,7 +49,7 @@ std::vector<std::string> outputPaths(const Extraction& extraction) {
   return paths;
 }
 
-std::string textOf(const std::vector<std::byte>& bytes) {
+std::string effectTextOf(const std::vector<std::byte>& bytes) {
   std::string text;
   text.reserve(bytes.size());
   for (const std::byte byte : bytes) {
@@ -59,9 +58,7 @@ std::string textOf(const std::vector<std::byte>& bytes) {
   return text;
 }
 
-bool mentions(const std::vector<std::string>& texts, std::string_view part) {
-  return std::ranges::any_of(texts, [&](const std::string& text) { return text.contains(part); });
-}
+using dwe::dwx::testing::mentions;
 
 } // namespace
 
@@ -94,14 +91,14 @@ TEST_CASE("every slot in use becomes its effect, script, texture and model") {
   const auto effect = std::ranges::find(paths, std::string{"effect/000/effect.yaml"});
   REQUIRE(effect != paths.end());
   const std::string effectText =
-      textOf(extraction->outputs[static_cast<std::size_t>(effect - paths.begin())].bytes);
+      effectTextOf(extraction->outputs[static_cast<std::size_t>(effect - paths.begin())].bytes);
   CHECK(effectText.contains("texture: \"texture.png\"\n"));
   CHECK(effectText.contains("model: \"model.glb\"\n"));
   for (const char* name : {"effect", "script"}) {
     const auto at = std::ranges::find(paths, std::format("effect/000/{}.yaml", name));
     REQUIRE(at != paths.end());
-    const auto document =
-        parseYaml(textOf(extraction->outputs[static_cast<std::size_t>(at - paths.begin())].bytes));
+    const auto document = parseYaml(
+        effectTextOf(extraction->outputs[static_cast<std::size_t>(at - paths.begin())].bytes));
     REQUIRE_MESSAGE(document.has_value(), errorOf(document));
     const std::string_view schema = std::string_view{name} == "effect" ? "effect" : "effect_script";
     for (const std::string& problem : checkAgainstSchema(*document, schema)) {

@@ -1,6 +1,7 @@
 #include <CoreMessage.hpp>
 #include <CoreYaml.hpp>
 #include <FieldItemsRules.hpp>
+#include <SessionConstants.hpp>
 #include <SessionYamlFields.hpp>
 #include <YamlReader.hpp>
 
@@ -31,7 +32,6 @@ constexpr std::string_view RangeBaseKey = "range_base";
 constexpr std::string_view RangePerDistanceKey = "range_per_distance";
 constexpr std::string_view TakeDistanceKey = "take_distance";
 constexpr std::string_view DefaultKey = "default";
-constexpr std::string_view SpeciesKey = "species";
 constexpr std::string_view OfferFrameKey = "offer_frame";
 constexpr std::string_view HandDownFrameKey = "hand_down_frame";
 constexpr std::string_view ClipsKey = "clips";
@@ -45,15 +45,12 @@ constexpr std::string_view ToiletWalkKey = "toilet_walk";
 constexpr std::string_view CameraFramesKey = "camera_frames";
 constexpr std::string_view PartnerClipKey = "partner_clip";
 constexpr std::string_view PraiseScoldKey = "praise_scold";
-constexpr std::string_view PraiseKey = "praise";
 constexpr std::string_view ScoldKey = "scold";
 constexpr std::string_view PlayerClipKey = "player_clip";
 constexpr std::string_view TallPlayerClipKey = "tall_player_clip";
 constexpr std::string_view BoostedPartnerClipKey = "boosted_partner_clip";
 constexpr std::string_view TallFromLevelKey = "tall_from_level";
 constexpr std::string_view ShortSpeciesKey = "short_species";
-constexpr std::string_view SlotKey = "slot";
-constexpr std::string_view SoundKey = "sound";
 
 SoundCue soundCue(YamlReader& reader, const YamlNode& root, std::string_view key) {
   const YamlNode& node = reader.field(root, key);

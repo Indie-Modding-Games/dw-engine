@@ -22,14 +22,13 @@
 #include <utility>
 #include <vector>
 
+#include "common.hpp"
 #include "play/PlayEvents.hpp"
 
 namespace dwe::app {
 
 namespace {
 
-// The original's field runs at 20 frames a second (main.c: gameLoop waits VSync(3)).
-constexpr double OriginalFrameSeconds = 1.0 / 20.0;
 // script_interp.c:1846: routine 51 reads ETCHI\BOSS_EFE.TMD for the rings.
 constexpr std::string_view RingModel = "model/etchi/boss_efe";
 // EAB_startBuildup: EAB_setModelColor(0x3c, 0x3c, 0x3c) on the rings' textured primitives, where
@@ -38,16 +37,16 @@ constexpr float RingShade = static_cast<float>(0x3c) / static_cast<float>(0x80);
 // The sounds' slot: the boss bank routine 51 loaded.
 constexpr std::int64_t SoundSlot = 8;
 // 4096 for the model's own size.
-constexpr float ScaleOne = 4096.0F;
+constexpr float BossScaleOne = 4096.0F;
 // EAB_calculateCameraOrbit looks 100 over the boss's root bone.
 constexpr float OrbitLookUp = 100.0F;
 // EAB_renderParticle draws a side only when both ends are 0x20 to 0x1000 deep (the projected depth
 // over 16).
 constexpr float ParticleNearest = 0x20 * 16.0F;
 constexpr float ParticleFarthest = 0x1000 * 16.0F;
-constexpr float ChannelMax = 255.0F;
+constexpr float BossChannelMax = 255.0F;
 // ETCDAT/SPOT256.TIM: the glow the flashes draw.
-constexpr std::string_view GlowImage = "texture/etcdat/spot256";
+constexpr std::string_view BossGlowImage = "texture/etcdat/spot256";
 // The arrival's first NPC when no charge named the boss: ENTITY_TABLE[2].
 constexpr std::size_t FirstNpc = 0;
 
@@ -221,10 +220,10 @@ void BossArrivalScene::show() {
         continue;
       }
       const game::field::BossRingScale scale = game::field::bossRingScale(*ring);
-      const float across = static_cast<float>(scale.across) / ScaleOne;
+      const float across = static_cast<float>(scale.across) / BossScaleOne;
       rings.push_back(
           {.world = glm::scale(
-               turned, glm::vec3{across, static_cast<float>(scale.high) / ScaleOne, across}),
+               turned, glm::vec3{across, static_cast<float>(scale.high) / BossScaleOne, across}),
            .joints = {},
            .tint = glm::vec4{glm::vec3{RingShade}, 1.0F}});
     }
@@ -277,9 +276,9 @@ void addParticleLines(FieldStage& stage, const StagePaint& paint,
                            particle.point + glm::vec3{-half, 0.0F, -half},
                            particle.point + glm::vec3{-half, 0.0F, half}};
   const std::array<std::int32_t, 3> rgb = game::field::bossParticleColour(particle);
-  const glm::vec4 colour{static_cast<float>(rgb[0]) / ChannelMax,
-                         static_cast<float>(rgb[1]) / ChannelMax,
-                         static_cast<float>(rgb[2]) / ChannelMax, 1.0F};
+  const glm::vec4 colour{static_cast<float>(rgb[0]) / BossChannelMax,
+                         static_cast<float>(rgb[1]) / BossChannelMax,
+                         static_cast<float>(rgb[2]) / BossChannelMax, 1.0F};
   const auto shown = [&paint](glm::vec3 point) {
     const float depth = paint.frame.depth(point);
     return depth > ParticleNearest && depth < ParticleFarthest;
@@ -314,7 +313,7 @@ void addFlashes(FieldStage& stage, const StagePaint& paint,
     return;
   }
   const std::optional<rhi::TextureId> glow =
-      paint.scene.parts().overlays.sceneImages.sceneImage(GlowImage);
+      paint.scene.parts().overlays.sceneImages.sceneImage(BossGlowImage);
   if (!glow) {
     return;
   }
@@ -343,7 +342,8 @@ void addBlackout(FieldStage& stage, rhi::TextureId white, const game::field::Bos
     return;
   }
   ScenePrim quad{.shape = ScenePrim::Shape::Quad,
-                 .color = glm::vec4{glm::vec3{static_cast<float>(*blackout) / ChannelMax}, 1.0F},
+                 .color =
+                     glm::vec4{glm::vec3{static_cast<float>(*blackout) / BossChannelMax}, 1.0F},
                  .texture = white,
                  .blend = ScenePrimBlend::Subtractive};
   quad.corners[0].clip = {-1.0F, -1.0F, 0.0F, 1.0F};

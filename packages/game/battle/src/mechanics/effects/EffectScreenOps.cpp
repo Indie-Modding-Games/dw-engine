@@ -7,6 +7,7 @@
 #include <string_view>
 #include <vector>
 
+#include "mechanics/effects/EffectNumbers.hpp"
 #include "mechanics/effects/EffectOps.hpp"
 #include "mechanics/effects/effect_math.hpp"
 
@@ -22,9 +23,6 @@ namespace {
 namespace fx = effect_math;
 
 using assets::EffectWidth;
-
-constexpr std::int32_t ByteMask = 0xFF;
-constexpr std::int32_t Int16Bytes = 2;
 
 // BTL_renderScrollingBackground: 11 x 9 tiles of 32 pixels (0x1f texels), the scroll wrapping at
 // 0x140 x 0x100, the first tile 0xc0 left and 0x98 up of the screen's centre.
@@ -73,10 +71,8 @@ constexpr std::int32_t ParallaxClutRow = 1;
 // EfeParallaxSprite: s16 size, x, y, depth, u.
 constexpr std::int32_t ParallaxSpriteBytes = 10;
 
-constexpr std::int32_t FixedShift = 12;
 // BTL_renderScreenSprite: GsSortSprite at an entry of the ordering table (0 to 0xfff), added
 // (attribute 0x50000000) in grey 0x80; the turn is in degrees (GsSPRITE rotate / 4096).
-constexpr std::int32_t OrderingTableEntries = 0x1000;
 constexpr std::int32_t UnsignedShortMask = 0xFFFF;
 constexpr std::int32_t DegreesPerTurn = 360;
 constexpr std::int32_t AngleUnits = 4096;
@@ -96,11 +92,6 @@ using fx::rectangle;
 // original's edge at `originalHalf`.
 std::int32_t extraTiles(std::int32_t half, std::int32_t originalHalf) {
   return std::max(0, half - originalHalf + TileSize - 1) / TileSize;
-}
-
-// A GsSPRITE's 16-bit fields.
-std::int32_t int16(std::int32_t value) {
-  return static_cast<std::int16_t>(value);
 }
 
 // Where a screen primitive at an entry of the ordering table is placed from, in pixels from the

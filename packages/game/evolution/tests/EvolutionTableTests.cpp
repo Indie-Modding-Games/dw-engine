@@ -23,7 +23,7 @@ using testing::TableFixture;
 using testing::valueOf;
 using testing::withRolls;
 
-constexpr std::uint64_t Seed = 23;
+constexpr std::uint64_t TableSeed = 23;
 
 struct Asked {
   std::int32_t hp = NoRequirement;
@@ -96,7 +96,7 @@ struct Raising {
 
   EvolutionInputs inputs;
   EvolutionState state;
-  ruleset::Random random{Seed};
+  ruleset::Random random{TableSeed};
 
   std::optional<Species> live(const Evolution& evolution, std::int32_t hours) {
     for (std::int32_t hour = 0; hour < hours; ++hour) {
@@ -213,7 +213,7 @@ TEST_CASE("the mimic table: a rookie that passes nothing falls back at the fallb
 
 TEST_CASE("the mimic table: the specials on waking up and after a praise or a scold") {
   const Evolution evolution = mimicTable().makeEvolution(withRolls(testing::originalRules(), true));
-  ruleset::Random random{Seed};
+  ruleset::Random random{TableSeed};
   EvolutionInputs bird = inputsOf("bird");
   bird.discipline = 100;
   bird.happiness = 100;
@@ -250,7 +250,7 @@ TEST_CASE("the mimic table: items, the virus form and rebirth start the line aga
   sick.virusBackup = VirusBackup{.species = formOf("bird"), .stats = {}};
   CHECK(valueOf(evolution.returnFromVirus(sick, {})).target == formOf("bird"));
 
-  ruleset::Random random{Seed};
+  ruleset::Random random{TableSeed};
   Raising reborn;
   reborn.take(valueOf(rebirth(evolution, inputsOf("species_e", 90), random)));
   const std::set<Species> babies{formOf("bota"), formOf("puni"), formOf("poyo"), formOf("yura")};

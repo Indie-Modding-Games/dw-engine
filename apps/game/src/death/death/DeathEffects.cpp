@@ -11,8 +11,6 @@
 namespace dwe::app {
 namespace {
 
-constexpr std::int32_t FullShare = 16;
-
 // DOOA_tickDissolve phase 0x65 (0xD2 to 0x135): a flash a frame comes down from 100 over the
 // partner's head to the ground, half 0 of the glow, 8 frames, scale 0 to 0x14, a grey of 60 plus
 // up to 99 a channel fading to 0x14, swaying 10 units to each side along 3 turns of _sin.
@@ -31,9 +29,6 @@ constexpr std::int32_t LightGreyRoll = 100;
 constexpr std::int32_t LightSwayTurns = 0x600;
 constexpr std::int32_t LightSway = 10;
 
-// DOOA_tickRebirth: a flash on the egg every frame from 133 to 152.
-constexpr std::int32_t HatchFrame = 132;
-constexpr std::int32_t SwapFrame = 152;
 // The egg's flash: DOOA_FLASH_POSITION (100 over the ground), half 0, 4 frames, scale 0 to
 // lerp(20, 10) * 25 * 4096 / 1000, grey lerp(120, 10) plus up to 50/120 of it, fading to a sixth.
 constexpr std::int32_t EggFlashAbove = 100;
@@ -89,10 +84,11 @@ void addEggFlash(DeathFlashList& list, std::int32_t frame, ruleset::Random& rand
                        .fixedDepth = -1,
                        .length = EggFlashLength,
                        .scaleFrom = 0};
-  flash.scaleTo = originalLerp(EggFlashScaleFrom, EggFlashScaleTo, HatchFrame, SwapFrame, frame) *
-                  EggFlashScaleTimes * DeathOne / EggFlashScaleOver;
+  flash.scaleTo =
+      originalLerp(EggFlashScaleFrom, EggFlashScaleTo, DeathHatchFrame, DeathSwapFrame, frame) *
+      EggFlashScaleTimes * DeathOne / EggFlashScaleOver;
   const std::int32_t grey =
-      originalLerp(EggFlashGreyFrom, EggFlashGreyTo, HatchFrame, SwapFrame, frame);
+      originalLerp(EggFlashGreyFrom, EggFlashGreyTo, DeathHatchFrame, DeathSwapFrame, frame);
   const std::int32_t spread = std::max((grey * EggFlashGreySpread) / EggFlashGreyFrom, 1);
   for (int channel = 0; channel < 3; ++channel) {
     flash.colorFrom[channel] = grey + (deathRoll(random) % spread);
@@ -127,7 +123,7 @@ void DeathEffects::rebirthStep(std::int32_t frame, std::int32_t eggSlot,
                                const std::vector<std::vector<BodyFace>>* egg) {
   egg_.step(frame, eggSlot, egg);
   shards_.rebirth(frame);
-  if (frame > HatchFrame && frame <= SwapFrame) {
+  if (frame > DeathHatchFrame && frame <= DeathSwapFrame) {
     addEggFlash(flashes_, frame, random_);
   }
 }
@@ -143,7 +139,7 @@ std::vector<ScenePrim> DeathEffects::draw(const EvolutionBody& body, const Death
   std::vector<SortedPrim> out;
 
   // model.c: renderWireframed: the whole body while it is not drawn as usual.
-  if (shards_.bodyShare() != FullShare) {
+  if (shards_.bodyShare() != DeathFullShare) {
     for (std::uint32_t bone = 0; bone < body.boneCount(); ++bone) {
       const std::int32_t grey = WireGreyMin + (deathRoll(random_) % (WireGreyMax - WireGreyMin));
       addWiredFaces(body.boneFaces(bone), {.share = shards_.bodyShare(), .grey = grey, .shade = {}},

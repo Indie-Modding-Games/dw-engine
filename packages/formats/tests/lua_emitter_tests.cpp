@@ -21,6 +21,7 @@
 #include <utility>
 #include <vector>
 
+#include "FormatsTestErrors.hpp"
 #include "LuaParity.hpp"
 #include "YamlListing.hpp"
 #include "story_lua_harness.hpp"
@@ -38,10 +39,7 @@ using yaml_listing::YamlListing;
 
 namespace {
 
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::formats::test::errorOf;
 
 } // namespace
 

@@ -24,7 +24,7 @@ namespace {
 // How many files writePak holds in memory at once, read and compressed in parallel and then written
 // in order.
 constexpr std::size_t WriteBatch = 64;
-constexpr unsigned MaxThreads = 16;
+constexpr unsigned WriterMaxThreads = 16;
 constexpr std::array<std::byte, PakAlignment> Zeros{};
 
 // The pack writePak archives: its manifest's bytes and id, and its asset files.
@@ -93,7 +93,7 @@ std::vector<Stored> storeBatch(const FileSystem& fileSystem, const std::filesyst
     }
   };
   const std::size_t threadCount =
-      std::min<std::size_t>(std::clamp(std::thread::hardware_concurrency(), 1U, MaxThreads),
+      std::min<std::size_t>(std::clamp(std::thread::hardware_concurrency(), 1U, WriterMaxThreads),
                             std::max<std::size_t>(files.size(), 1));
   {
     std::vector<std::jthread> helpers;

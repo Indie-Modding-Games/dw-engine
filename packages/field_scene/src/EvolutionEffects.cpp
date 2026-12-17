@@ -55,7 +55,7 @@ constexpr float NormalLength = 4096.0F;
 // EVL_spawnSpark: at most 16 rays (EVL_resetSparks); EVL_renderSparkStreak: the ray reaches
 // length^2 / distance past the middle, length 400 to 500, its tip moved up to 80 each way, grey 10
 // to 137, from DEFEFF (palette 1) at (95, 32), (95, 39), (48, 32), added.
-constexpr std::size_t MaxSparks = 16;
+constexpr std::size_t EvolutionMaxSparks = 16;
 constexpr std::int32_t SparkLengthFrom = 400;
 constexpr std::int32_t SparkLengthTo = 500;
 constexpr std::int32_t SparkJitter = 0x50;
@@ -302,7 +302,7 @@ void EvolutionEffects::breakNext(std::int32_t frame, const EvolutionBody& body) 
     if (bone < bones_.wired.size()) {
       bones_.wired[bone] = true;
     }
-    if (objects_.sparks.size() < MaxSparks) {
+    if (objects_.sparks.size() < EvolutionMaxSparks) {
       objects_.sparks.push_back({.bone = bone, .timer = SwapFrame - frame});
     }
     if (const std::optional<glm::vec3> point = body.bonePoint(bone)) {

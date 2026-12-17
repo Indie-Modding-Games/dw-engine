@@ -10,7 +10,7 @@ namespace dwe::session {
 
 namespace {
 
-constexpr game::story::RoutineNumber Routine = 37;
+constexpr game::story::RoutineNumber RemoveMistRoutineNumber = 37;
 
 // tickScript ticks tickRemoveMist once a frame from the frame after the order until it says the
 // mist is gone.
@@ -43,7 +43,7 @@ private:
 // first tick; from the palettes of boot it would take 7 frames.
 core::Result<void> registerRemoveMistRoutine(StoryScenesContext& scenes) {
   return scenes.routines.registerRoutine(
-      Routine,
+      RemoveMistRoutineNumber,
       [&scenes](game::story::RoutineNumber /*routine*/) -> core::Result<game::story::RoutineStart> {
         if (scenes.trigger(MistGoneTrigger) && scenes.screens.place().screen != MistKeptScreen) {
           // The frames drawn since the trigger was set (renderMist).

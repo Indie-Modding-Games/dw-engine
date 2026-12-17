@@ -13,6 +13,8 @@
 #include <variant>
 #include <vector>
 
+#include "FieldTestErrors.hpp"
+
 using dwe::game::field::Comparison;
 using dwe::game::field::decide;
 using dwe::game::field::evaluate;
@@ -33,11 +35,6 @@ using dwe::game::field::UnknownPolicy;
 using dwe::game::field::WarpGuard;
 using dwe::game::field::warpOnCell;
 using dwe::game::field::WarpVia;
-
-template <typename T>
-inline std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
 
 // Trigger 5 is set, 6 is clear, every other one unknown.
 inline const TriggerState knownTriggers = [](std::int32_t trigger) -> std::optional<bool> {

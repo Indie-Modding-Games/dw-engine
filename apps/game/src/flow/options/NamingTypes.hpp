@@ -11,6 +11,10 @@
 namespace dwe::app {
 
 inline constexpr std::string_view NamingBoxDocument = "naming_box";
+// The settings the naming box's document reads are named after it.
+inline constexpr std::string_view NamingSettingPrefix = NamingBoxDocument;
+// A space is an empty cell: it is no letter to start a name with (tickNamingBox: 0x8140 first).
+inline constexpr std::string_view NamingBlank = " ";
 
 // The longest name with the "Long names" option (an engine improvement,
 // apps/docs/modules/apps/game.md): twelve letters, as many as the original's name box holds at its

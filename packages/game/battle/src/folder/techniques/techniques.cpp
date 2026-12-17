@@ -5,6 +5,7 @@
 #include <utility>
 #include <vector>
 
+#include "core/BattleNumbers.hpp"
 #include "folder/BattleFormulas.hpp"
 #include "folder/fighters.hpp"
 #include "folder/folder.hpp"
@@ -12,8 +13,6 @@
 namespace dwe::game::battle {
 
 namespace {
-
-constexpr std::int32_t Hundred = 100;
 
 // §2.8: a technique hits the user's opposite side; its own side only with friendly fire.
 bool hittable(const BattleContext& context, FighterId attacker, FighterId other,

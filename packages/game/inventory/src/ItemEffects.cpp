@@ -14,12 +14,12 @@ namespace {
 using assets::ItemHandler;
 
 // The handler names, for messages (packages/content/schemas/item_effects.schema.json).
-constexpr std::array<std::string_view, 10> HandlerNames{
+constexpr std::array<std::string_view, 10> EffectHandlerNames{
     "none",   "hp_healing",  "mp_healing", "double_floppy", "status",
     "revive", "battle_disk", "chip",       "food",          "evolution"};
 
 std::string_view nameOf(ItemHandler handler) {
-  return HandlerNames.at(static_cast<std::size_t>(handler));
+  return EffectHandlerNames.at(static_cast<std::size_t>(handler));
 }
 
 template <typename Rule>

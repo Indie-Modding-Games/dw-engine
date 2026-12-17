@@ -19,7 +19,7 @@ namespace dwe::app {
 namespace {
 
 // fadeoutCLUT1's full level: the palettes are black.
-constexpr float PaletteLevelMax = 255.0F;
+constexpr float RebirthPaletteLevelMax = 255.0F;
 
 void pickEgg(DeathParts& parts) {
   // The story's rebirth (partnerTickDying2) has already made the partner the new baby; with no
@@ -126,9 +126,9 @@ void stepRebirth(DeathParts& parts) {
     // fadeoutCLUT1 and the models' palettes from black (255) to their colours; the egg's light is
     // not faded.
     stage.stage().sceneryDarkness =
-        static_cast<float>(deathLerpFrames(static_cast<std::int32_t>(PaletteLevelMax), 0,
+        static_cast<float>(deathLerpFrames(static_cast<std::int32_t>(RebirthPaletteLevelMax), 0,
                                            rules.swapFrame, rules.shownFrame, run.frame)) /
-        PaletteLevelMax;
+        RebirthPaletteLevelMax;
   }
   if (run.reached(rules.shownFrame)) {
     stage.stage() = {};

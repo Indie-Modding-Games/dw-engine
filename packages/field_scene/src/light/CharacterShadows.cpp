@@ -23,6 +23,7 @@
 #include "actors/ActorPoses.hpp"
 #include "actors/FieldCast.hpp"
 #include "light/FieldGraphics.hpp"
+#include "light/ShadowSpot.hpp"
 #include "light/TimeOfDayLight.hpp"
 #include "scene/FieldCore.hpp"
 #include "sprites/ItemSprites.hpp"
@@ -31,10 +32,6 @@ namespace dwe::app {
 
 namespace {
 
-// drop_shadow.c: renderDropShadow: ETCDAT/SPOT256.TIM, uv 0x40, 0x80, 63 x 63 (the image the
-// ground items' shadow uses, ItemSprites.cpp).
-constexpr glm::vec2 ShadowTexel{64.0F, 0.0F};
-constexpr glm::vec2 ShadowTexels{63.0F, 63.0F};
 // map_collision.c: getTileTrigger gives -1 on a cell of raw value 0x80 or 0xFF (a byte read as
 // signed), and renderDropShadow draws no shadow there.
 bool castsShadowOn(const assets::MapCollision& collision, glm::vec3 feet) {

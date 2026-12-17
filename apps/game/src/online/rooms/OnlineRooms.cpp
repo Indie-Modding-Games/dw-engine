@@ -5,7 +5,7 @@
 
 namespace dwe::app {
 
-bool codeCharacter(char value) {
+bool roomCodeCharacter(char value) {
   return (value >= '0' && value <= '9') || (value >= 'a' && value <= 'z') ||
          (value >= 'A' && value <= 'Z');
 }
@@ -107,7 +107,7 @@ void quickMatch(OnlineRoomsState& s, double nowSeconds) {
 void keepCode(OnlineRoomsState& s, std::string_view text) {
   s.code.clear();
   for (const char value : text) {
-    if (codeCharacter(value) && s.code.size() < s.desc.codeLength) {
+    if (roomCodeCharacter(value) && s.code.size() < s.desc.codeLength) {
       s.code.push_back(value);
     }
   }
@@ -154,7 +154,7 @@ void OnlineRooms::type(std::string_view text, bool enter, double nowSeconds) {
   std::string& typed = code ? s.code : s.filter;
   const std::size_t limit = code ? s.desc.codeLength : FilterLength;
   for (const char value : text) {
-    const bool fits = code ? codeCharacter(value) : filterCharacter(value);
+    const bool fits = code ? roomCodeCharacter(value) : filterCharacter(value);
     if (fits && typed.size() < limit) {
       typed.push_back(value);
     }

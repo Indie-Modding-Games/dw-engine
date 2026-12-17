@@ -19,7 +19,7 @@ using dwe::game::battle::folder::Technique;
 
 namespace {
 
-constexpr std::uint8_t GuestOwner = 1;
+constexpr std::uint8_t TechniqueGuestOwner = 1;
 
 Technique techniqueNamed(const FolderRules& rules, std::string_view id) {
   return folder::techniqueOf(rules, testCatalog(), refOf(testCatalog(), id));
@@ -50,12 +50,7 @@ BattleSetup blastSetup(BattleSystemId system) {
   setup.system = system;
   setup.enemies.front().position = {.x = 0, .z = 400};
   setup.enemies.push_back(fighterWith("far", evenStats(3000, 100), {""}, {.x = 0, .z = 6000}));
-  setup.allies.push_back(
-      {.partner = fighterWith("buddy", evenStats(3000, 100), {"punch"}, {.x = 300, .z = 0}),
-       .condition =
-           {.discipline = 50, .tiredness = 0, .sick = false, .injured = false, .knownMoves = {}},
-       .tamer = {.x = 300, .z = -800},
-       .owner = GuestOwner});
+  addCoopAlly(setup, evenStats(3000, 100), TechniqueGuestOwner);
   return setup;
 }
 

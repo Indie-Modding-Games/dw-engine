@@ -9,8 +9,8 @@ namespace {
 
 using Tracks = std::map<std::uint16_t, game::coop::PoseTrack>;
 
-game::coop::PlayerPose poseOf(const game::coop::Snapshot& snapshot,
-                              const game::coop::EntityState& state) {
+game::coop::PlayerPose snapshotPoseOf(const game::coop::Snapshot& snapshot,
+                                      const game::coop::EntityState& state) {
   return game::coop::PlayerPose{.mapId = snapshot.mapId,
                                 .x = state.x,
                                 .y = state.y,
@@ -26,7 +26,7 @@ void fillReachedTracks(Tracks& tracks, const game::coop::Snapshot& snapshot, net
                        net::Millis now) {
   for (const game::coop::EntityState& state : snapshot.entities) {
     if (const auto track = tracks.find(state.networkId); track != tracks.end()) {
-      (void)track->second.push(snapshot.worldTick, sentAt, poseOf(snapshot, state), now);
+      (void)track->second.push(snapshot.worldTick, sentAt, snapshotPoseOf(snapshot, state), now);
     }
   }
 }
@@ -44,7 +44,8 @@ bool CoopSnapshotInterpolation::push(game::coop::Snapshot snapshot, net::Millis 
   if (latest_ && snapshot.mapId != latest_->mapId)
     tracks_.clear();
   for (const game::coop::EntityState& state : snapshot.entities) {
-    (void)tracks_[state.networkId].push(snapshot.worldTick, sentAt, poseOf(snapshot, state), now);
+    (void)tracks_[state.networkId].push(snapshot.worldTick, sentAt, snapshotPoseOf(snapshot, state),
+                                        now);
   }
   // An entity the host no longer sends (a player who left) goes with its track.
   std::erase_if(tracks_, [&](const auto& track) {

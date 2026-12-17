@@ -13,17 +13,17 @@
 
 namespace dwe::app {
 
-using game::partner::EventKind;
+using PartnerEventKind = game::partner::EventKind;
 
 void showPartnerEvents(std::span<const game::partner::PartnerEvent> events,
                        const session::GameSession& session, FieldFeature& scene) {
   for (const game::partner::PartnerEvent& event : events) {
     switch (event.kind) {
-    case EventKind::GotSick:
+    case PartnerEventKind::GotSick:
       // Its notice is the award box's (AwardScreen::noteSickness).
       break;
-    case EventKind::Evolved:
-    case EventKind::Reborn: {
+    case PartnerEventKind::Evolved:
+    case PartnerEventKind::Reborn: {
       const std::string species = session.care().partnerView().species;
       if (auto shown = scene.parts().actors.speciesModels.showPartnerSpecies(species); !shown) {
         core::logWarning("{}", core::formatMessage(messages::PartnerModelNotShown, species,
@@ -41,7 +41,7 @@ void showPartnerEvents(std::span<const game::partner::PartnerEvent> events,
 
 bool fellSick(std::span<const game::partner::PartnerEvent> events) {
   return std::ranges::any_of(events, [](const game::partner::PartnerEvent& event) {
-    return event.kind == EventKind::GotSick;
+    return event.kind == PartnerEventKind::GotSick;
   });
 }
 

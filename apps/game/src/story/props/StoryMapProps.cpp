@@ -17,6 +17,8 @@
 #include <variant>
 #include <vector>
 
+#include "common.hpp"
+
 namespace dwe::app {
 
 namespace {
@@ -49,10 +51,7 @@ constexpr std::string_view WarpCrystalModel = "model/etcna/warp";
 // renderDirtCartModel puts the cart the partner's radius plus 100 in front of it.
 constexpr float CartReach = 100.0F;
 
-// The original's field runs at 20 frames a second (main.c: gameLoop waits VSync(3)).
-constexpr double OriginalFrameSeconds = 1.0 / 20.0;
-
-float radiansOf(std::int32_t originalAngle) {
+float propRadiansOf(std::int32_t originalAngle) {
   return static_cast<float>(originalAngle) * 2.0F * std::numbers::pi_v<float> /
          static_cast<float>(core::OriginalAnglePerTurn);
 }
@@ -180,7 +179,7 @@ void StoryMapProps::show() {
   if (boulder_) {
     const glm::vec3 place = assets::toWorldPosition({boulder_->x, boulder_->y, boulder_->z});
     boulder.push_back(glm::rotate(glm::translate(glm::mat4{1.0F}, place),
-                                  radiansOf(boulder_->pitch), glm::vec3{1.0F, 0.0F, 0.0F}));
+                                  propRadiansOf(boulder_->pitch), glm::vec3{1.0F, 0.0F, 0.0F}));
   }
   setProps(*scene_, BoulderModel, std::move(boulder));
   // renderAngemonPedestal: unturned at (x, 0, z), while the map layer is drawn.
@@ -202,7 +201,7 @@ void StoryMapProps::show() {
     std::vector<PropPlace> places;
     if (toyBoxes_) {
       places.push_back({.world = glm::translate(glm::mat4{1.0F}, assets::toWorldPosition(location)),
-                        .joints = {glm::mat4{1.0F}, glm::rotate(glm::mat4{1.0F}, radiansOf(lid),
+                        .joints = {glm::mat4{1.0F}, glm::rotate(glm::mat4{1.0F}, propRadiansOf(lid),
                                                                 glm::vec3{1.0F, 0.0F, 0.0F})},
                         .tint = glm::vec4{1.0F}});
     }

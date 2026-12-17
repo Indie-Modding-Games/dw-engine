@@ -10,12 +10,13 @@ using namespace dwe::app::test::versus_flow;
 TEST_CASE("vs_select.c: a partner is picked once and a save needs one per battle") {
   const TestPacks packs;
   LoopbackNetwork network{{.latency = Millis{20}}, 7};
-  Player host{packs, network, 0, hostPartners()};
+  VersusPlayer host{packs, network, 0, hostPartners()};
   // The guest's save has two registered partners: too few for a series of three.
-  Player guest{packs,
-               network,
-               1,
-               {registered("x", "second_kind", 500, 60), registered("y", "first_kind", 250, 100)}};
+  VersusPlayer guest{
+      packs,
+      network,
+      1,
+      {registered("x", "second_kind", 500, 60), registered("y", "first_kind", 250, 100)}};
   connect(network, host, guest);
 
   guest.flow->act("pick:1");
@@ -42,8 +43,8 @@ TEST_CASE("vs_scene.c: VS_initializeVS: both machines show and ready each battle
   LoopbackNetwork network{{.latency = Millis{40}, .jitter = Millis{30}, .lossPercent = 5}, 3};
   RecordingView hostView;
   RecordingView guestView;
-  Player host{packs, network, 0, hostPartners(), &hostView};
-  Player guest{packs, network, 1, guestPartners(), &guestView};
+  VersusPlayer host{packs, network, 0, hostPartners(), &hostView};
+  VersusPlayer guest{packs, network, 1, guestPartners(), &guestView};
   connect(network, host, guest);
   pickLineup(host, {0, 1, 2});
   pickLineup(guest, {1, 0, 2});
@@ -72,8 +73,8 @@ TEST_CASE("vs_select.c: the host's arena and each battle's entrance and score, o
   RecordingView guestView;
   hostView.presentFor = 90;
   guestView.presentFor = 20;
-  Player host{packs, network, 0, hostPartners(), &hostView};
-  Player guest{packs, network, 1, guestPartners(), &guestView};
+  VersusPlayer host{packs, network, 0, hostPartners(), &hostView};
+  VersusPlayer guest{packs, network, 1, guestPartners(), &guestView};
   // VS__tickSelectMap: left from the first arena goes round to the last.
   connect(network, host, guest, 1);
   pickLineup(host, {0, 1, 2});
@@ -96,8 +97,8 @@ TEST_CASE("vs_select.c: the host's arena and each battle's entrance and score, o
 TEST_CASE("vs_combat.c: VS__tickInput: left and right go round the commands past the finisher") {
   const TestPacks packs;
   LoopbackNetwork network{{}, 3};
-  Player host{packs, network, 0, hostPartners()};
-  Player guest{packs, network, 1, guestPartners()};
+  VersusPlayer host{packs, network, 0, hostPartners()};
+  VersusPlayer guest{packs, network, 1, guestPartners()};
   connectAndPlayToMatch(network, host, guest);
   REQUIRE(host.flow->view() == View::Match);
   const double count = number(*host.flow, "versus.f.0.menu");

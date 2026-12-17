@@ -9,7 +9,7 @@ namespace dwe::app {
 namespace {
 
 // getShopkeeperLine (script_common.c:1174): operand 0xFF is a shop without an owner.
-constexpr std::int64_t NoOwner = 0xFF;
+constexpr std::int64_t MoneyBoxNoOwner = 0xFF;
 
 } // namespace
 
@@ -31,8 +31,10 @@ bool MoneyBoxScreen::take(const session::StoryScreenRequest& request, const Fiel
   }
   // createShopBitsBox(1): the keeper variable 254 names says its money line (getShopkeeperLine),
   // the map's NPC with that script id, by its species.
-  session::ShopVisit keeper{
-      .ownerless = request.first == NoOwner, .keeperSpecies = {}, .recycle = false, .stall = {}};
+  session::ShopVisit keeper{.ownerless = request.first == MoneyBoxNoOwner,
+                            .keeperSpecies = {},
+                            .recycle = false,
+                            .stall = {}};
   for (const auto& npc : scene.queries().map().npcs) {
     if (!keeper.ownerless && npc.scriptId == request.first && npc.digimon) {
       keeper.keeperSpecies = *npc.digimon;

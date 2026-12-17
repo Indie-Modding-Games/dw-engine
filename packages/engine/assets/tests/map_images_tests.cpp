@@ -12,6 +12,8 @@
 #include <string_view>
 #include <vector>
 
+#include "AssetsTestValues.hpp"
+
 using dwe::assets::MapImages;
 using dwe::assets::MapOrder;
 using dwe::assets::MapSprite;
@@ -22,10 +24,7 @@ using dwe::assets::SpriteBlend;
 
 namespace {
 
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::assets::testing::errorOf;
 
 std::vector<PaletteColor> solidPalette(std::uint8_t red, std::size_t size) {
   return std::vector<PaletteColor>(size,
@@ -67,8 +66,8 @@ std::uint8_t redOf(const MapSpriteSheet& sheet, std::size_t spriteIndex) {
 }
 
 // An 8-bit palette PNG of one index, with a palette of `colors` entries whose red is the entry.
-std::vector<std::byte> palettePng(unsigned width, unsigned height, unsigned char index,
-                                  unsigned colors) {
+std::vector<std::byte> mapPalettePng(unsigned width, unsigned height, unsigned char index,
+                                     unsigned colors) {
   lodepng::State state;
   for (unsigned entry = 0; entry < colors; ++entry) {
     const auto value = static_cast<unsigned char>(entry);
@@ -90,17 +89,33 @@ std::vector<std::byte> palettePng(unsigned width, unsigned height, unsigned char
   return bytes;
 }
 
-constexpr std::string_view PageMeta =
+constexpr std::string_view MapImagesPageMeta =
     "image_rect:\n  x: 384\n  y: 0\nclut_rect:\n  x: 0\n  y: 480\npalettes: []\n";
 
 constexpr std::string_view ShortFourBitMeta =
     "image_rect:\n  x: 704\n  y: 216\nclut_rect:\n  x: 0\n  y: 486\npalettes: []\n";
 
-// Map "m"'s day background and one 8-bit entry `width` texels wide at PageMeta's place.
+void addMapDayBackground(dwe::assets::MemoryFileSystem& memory) {
+  memory.addFile("base/map/m/background_day.png", mapPalettePng(256, 128, 3, 8));
+}
+
+// One 8-bit entry `width` texels wide at the place its metadata names.
+void addMapEightBitTexture(dwe::assets::MemoryFileSystem& memory, unsigned width,
+                           std::string_view meta) {
+  memory.addFile("base/map/m/texture8/000.png", mapPalettePng(width, 256, 1, 4));
+  memory.addFile("base/map/m/texture8/000_meta.yaml", meta);
+}
+
+// gomi02's 4-bit entry: 256 x 32 texels at VRAM (704, 216).
+void addMapShortFourBitTexture(dwe::assets::MemoryFileSystem& memory) {
+  memory.addFile("base/map/m/texture4/000.png", mapPalettePng(256, 32, 5, 16));
+  memory.addFile("base/map/m/texture4/000_meta.yaml", ShortFourBitMeta);
+}
+
+// Map "m"'s day background and one 8-bit entry `width` texels wide at MapImagesPageMeta's place.
 void addEightBitEntry(dwe::assets::MemoryFileSystem& memory, unsigned width) {
-  memory.addFile("base/map/m/background_day.png", palettePng(256, 128, 3, 8));
-  memory.addFile("base/map/m/texture8/000.png", palettePng(width, 256, 1, 4));
-  memory.addFile("base/map/m/texture8/000_meta.yaml", PageMeta);
+  addMapDayBackground(memory);
+  addMapEightBitTexture(memory, width, MapImagesPageMeta);
 }
 
 std::uint8_t indexAt(const MapTexturePage& page, std::uint32_t x, std::uint32_t y) {
@@ -259,10 +274,10 @@ TEST_CASE("a sprite's order value is its view depth in ordering-table entries, c
 TEST_CASE("map images load when the backgrounds have the document's size and fail otherwise") {
   SUBCASE("matching sizes") {
     dwe::assets::MemoryFileSystem memory;
-    memory.addFile("base/map/m/background_day.png", palettePng(256, 128, 3, 8));
-    memory.addFile("base/map/m/background_night.png", palettePng(256, 128, 3, 8));
-    memory.addFile("base/map/m/texture8/000.png", palettePng(256, 256, 1, 4));
-    memory.addFile("base/map/m/texture8/000_meta.yaml", PageMeta);
+    memory.addFile("base/map/m/background_day.png", mapPalettePng(256, 128, 3, 8));
+    memory.addFile("base/map/m/background_night.png", mapPalettePng(256, 128, 3, 8));
+    memory.addFile("base/map/m/texture8/000.png", mapPalettePng(256, 256, 1, 4));
+    memory.addFile("base/map/m/texture8/000_meta.yaml", MapImagesPageMeta);
     const auto images = loadFixture(memory);
     REQUIRE_MESSAGE(images.has_value(), errorOf(images));
     CHECK(images->background.width == 256);
@@ -273,21 +288,21 @@ TEST_CASE("map images load when the backgrounds have the document's size and fai
   }
   SUBCASE("a background that is not tiles x 128") {
     dwe::assets::MemoryFileSystem memory;
-    memory.addFile("base/map/m/background_day.png", palettePng(256, 120, 3, 8));
+    memory.addFile("base/map/m/background_day.png", mapPalettePng(256, 120, 3, 8));
     const auto images = loadFixture(memory);
     REQUIRE_FALSE(images.has_value());
     CHECK(images.error().message.find("2x1 tiles") != std::string::npos);
   }
   SUBCASE("variants of another size") {
     dwe::assets::MemoryFileSystem memory;
-    memory.addFile("base/map/m/background_day.png", palettePng(256, 128, 3, 8));
-    memory.addFile("base/map/m/background_night.png", palettePng(128, 128, 3, 8));
+    memory.addFile("base/map/m/background_day.png", mapPalettePng(256, 128, 3, 8));
+    memory.addFile("base/map/m/background_night.png", mapPalettePng(128, 128, 3, 8));
     CHECK_FALSE(loadFixture(memory).has_value());
   }
   SUBCASE("variants with other pixels") {
     dwe::assets::MemoryFileSystem memory;
-    memory.addFile("base/map/m/background_day.png", palettePng(256, 128, 3, 8));
-    memory.addFile("base/map/m/background_night.png", palettePng(256, 128, 4, 8));
+    memory.addFile("base/map/m/background_day.png", mapPalettePng(256, 128, 3, 8));
+    memory.addFile("base/map/m/background_night.png", mapPalettePng(256, 128, 4, 8));
     CHECK_FALSE(loadFixture(memory).has_value());
   }
 }
@@ -307,11 +322,9 @@ TEST_CASE("a texture entry lands in the pages its VRAM place covers") {
     }
   }
   SUBCASE("an entry shorter than a page lands at its rows of the page") {
-    // gomi02's 4-bit entry: 256 x 32 texels at VRAM (704, 216).
     dwe::assets::MemoryFileSystem memory;
-    memory.addFile("base/map/m/background_day.png", palettePng(256, 128, 3, 8));
-    memory.addFile("base/map/m/texture4/000.png", palettePng(256, 32, 5, 16));
-    memory.addFile("base/map/m/texture4/000_meta.yaml", ShortFourBitMeta);
+    addMapDayBackground(memory);
+    addMapShortFourBitTexture(memory);
     const auto images = loadFixture(memory);
     REQUIRE_MESSAGE(images.has_value(), errorOf(images));
     REQUIRE(images->pages.size() == 1);
@@ -340,12 +353,10 @@ TEST_CASE("texture entries overwrite each other and must fit the map's VRAM") {
     // The 8-bit page at 640 spans x 640-767: the 4-bit entry at 704 is its right half's rows
     // 216-247, two 4-bit 5s to a byte.
     dwe::assets::MemoryFileSystem memory;
-    memory.addFile("base/map/m/background_day.png", palettePng(256, 128, 3, 8));
-    memory.addFile("base/map/m/texture8/000.png", palettePng(256, 256, 1, 4));
-    memory.addFile("base/map/m/texture8/000_meta.yaml",
-                   "image_rect:\n  x: 640\n  y: 0\nclut_rect:\n  x: 0\n  y: 484\npalettes: []\n");
-    memory.addFile("base/map/m/texture4/000.png", palettePng(256, 32, 5, 16));
-    memory.addFile("base/map/m/texture4/000_meta.yaml", ShortFourBitMeta);
+    addMapDayBackground(memory);
+    addMapEightBitTexture(
+        memory, 256, "image_rect:\n  x: 640\n  y: 0\nclut_rect:\n  x: 0\n  y: 484\npalettes: []\n");
+    addMapShortFourBitTexture(memory);
     const auto images = loadFixture(memory);
     REQUIRE_MESSAGE(images.has_value(), errorOf(images));
     REQUIRE(images->pages.size() == 2);
@@ -359,10 +370,9 @@ TEST_CASE("texture entries overwrite each other and must fit the map's VRAM") {
   }
   SUBCASE("an entry that does not fit the map's VRAM") {
     dwe::assets::MemoryFileSystem memory;
-    memory.addFile("base/map/m/background_day.png", palettePng(256, 128, 3, 8));
-    memory.addFile("base/map/m/texture8/000.png", palettePng(256, 256, 1, 4));
-    memory.addFile("base/map/m/texture8/000_meta.yaml",
-                   "image_rect:\n  x: 960\n  y: 0\nclut_rect:\n  x: 0\n  y: 480\npalettes: []\n");
+    addMapDayBackground(memory);
+    addMapEightBitTexture(
+        memory, 256, "image_rect:\n  x: 960\n  y: 0\nclut_rect:\n  x: 0\n  y: 480\npalettes: []\n");
     const auto images = loadFixture(memory);
     REQUIRE_FALSE(images.has_value());
     CHECK(images.error().message.find("do not fit") != std::string::npos);

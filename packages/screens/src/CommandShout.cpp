@@ -1,6 +1,7 @@
 #include <BattleView.hpp>
 #include <CommandShout.hpp>
 #include <LocalizationCatalog.hpp>
+#include <ScreensHudMath.hpp>
 
 #include <algorithm>
 #include <array>
@@ -15,9 +16,6 @@ namespace battle = game::battle;
 
 // The original's shouts, one per plain command from run to change (main: BTL_SHOUTS).
 constexpr std::string_view ShoutsBlock = "shouts";
-// The original's screen is 240 lines tall; getEntityScreenPos counts from its middle.
-constexpr double ScreenLines = 240.0;
-constexpr double Middle = 0.5;
 // BTL_drawCommandShout: the shout's line stays within 100 lines of the middle.
 constexpr std::int32_t LowestLine = 100;
 constexpr std::int32_t HighestLine = -100;
@@ -26,12 +24,6 @@ constexpr std::int32_t DropOver = -40;
 // BTL_renderCommandShout: ((frame * 2) + 2) / 10 for the first 4 frames, then 1.
 constexpr std::int32_t GrowingFrames = 4;
 constexpr std::int32_t FullScale = 10;
-constexpr double Percent = 100.0;
-constexpr double Tenths = 10.0;
-
-double rounded(double value) {
-  return std::round(value * Tenths) / Tenths;
-}
 
 } // namespace
 

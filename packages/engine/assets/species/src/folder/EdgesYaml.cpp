@@ -13,7 +13,7 @@ namespace {
 using core::YamlNode;
 
 // A stat the requirements leave out (the evolution table's -1).
-constexpr std::int32_t NoRequirement = -1;
+constexpr std::int32_t YamlNoRequirement = -1;
 
 // A species another file names: an installed one by its species id (`author.name`), a base one by
 // its content id (`species_a`). Both come back as the tables name them.
@@ -33,13 +33,13 @@ std::string referenceOf(assets::YamlReader& reader, const YamlNode& node) {
   return {};
 }
 
-std::optional<SpeciesStats> readStats(assets::YamlReader& reader, const YamlNode* node) {
+std::optional<SpeciesStats> readEdgeStats(assets::YamlReader& reader, const YamlNode* node) {
   if (node == nullptr) {
     return std::nullopt;
   }
   reader.expectKeys(*node, "stats", {}, {"hp", "mp", "offense", "defense", "speed", "brains"});
   const auto stat = [&](std::string_view key) {
-    return reader.optionalInteger<std::int32_t>(*node, key).value_or(NoRequirement);
+    return reader.optionalInteger<std::int32_t>(*node, key).value_or(YamlNoRequirement);
   };
   return SpeciesStats{.hp = stat("hp"),
                       .mp = stat("mp"),
@@ -54,7 +54,7 @@ EdgeRequirements readRequirements(assets::YamlReader& reader, const YamlNode& no
       node, "requires", {},
       {"stats", "care_mistakes", "weight", "discipline", "happiness", "battles", "techniques"});
   EdgeRequirements requirements{
-      .stats = readStats(reader, node.find("stats")),
+      .stats = readEdgeStats(reader, node.find("stats")),
       .careMistakesMax = std::nullopt,
       .weight = reader.optionalInteger<std::int32_t>(node, "weight"),
       .discipline = reader.optionalInteger<std::int32_t>(node, "discipline"),

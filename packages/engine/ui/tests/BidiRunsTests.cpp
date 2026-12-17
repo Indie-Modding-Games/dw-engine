@@ -11,14 +11,14 @@ namespace {
 
 using Rml::Style::Direction;
 
-struct Run {
+struct BidiRun {
   std::string text;
   bool rightToLeft;
-  bool operator==(const Run&) const = default;
+  bool operator==(const BidiRun&) const = default;
 };
 
-std::vector<Run> runsOf(std::string_view line, Direction direction) {
-  std::vector<Run> runs;
+std::vector<BidiRun> runsOf(std::string_view line, Direction direction) {
+  std::vector<BidiRun> runs;
   for (const VisualRun& run :
        visualRuns(Rml::StringView{line.data(), line.data() + line.size()}, direction)) {
     runs.push_back(
@@ -41,25 +41,26 @@ TEST_CASE("a Latin line needs no bidi unless its paragraph runs right to left") 
 }
 
 TEST_CASE("numbers and Latin words inside Arabic stay left-to-right runs") {
-  const std::vector<Run> runs = runsOf("عندك 12 قطعة", Direction::Rtl);
+  const std::vector<BidiRun> runs = runsOf("عندك 12 قطعة", Direction::Rtl);
   REQUIRE(runs.size() == 3);
   // Shown from the left: the last Arabic word, the number, the first word.
-  CHECK(runs[0] == Run{.text = " قطعة", .rightToLeft = true});
-  CHECK(runs[1] == Run{.text = "12", .rightToLeft = false});
-  CHECK(runs[2] == Run{.text = "عندك ", .rightToLeft = true});
+  CHECK(runs[0] == BidiRun{.text = " قطعة", .rightToLeft = true});
+  CHECK(runs[1] == BidiRun{.text = "12", .rightToLeft = false});
+  CHECK(runs[2] == BidiRun{.text = "عندك ", .rightToLeft = true});
 }
 
 TEST_CASE("an Arabic word in a left-to-right line is one right-to-left run") {
-  const std::vector<Run> runs = runsOf("Name: سامي", Direction::Ltr);
+  const std::vector<BidiRun> runs = runsOf("Name: سامي", Direction::Ltr);
   REQUIRE(runs.size() == 2);
-  CHECK(runs[0] == Run{.text = "Name: ", .rightToLeft = false});
-  CHECK(runs[1] == Run{.text = "سامي", .rightToLeft = true});
+  CHECK(runs[0] == BidiRun{.text = "Name: ", .rightToLeft = false});
+  CHECK(runs[1] == BidiRun{.text = "سامي", .rightToLeft = true});
 }
 
 TEST_CASE("an automatic direction follows the first strong letter") {
   CHECK(runsOf("مرحبا", Direction::Auto) ==
-        std::vector<Run>{{.text = "مرحبا", .rightToLeft = true}});
-  CHECK(runsOf("abc", Direction::Auto) == std::vector<Run>{{.text = "abc", .rightToLeft = false}});
+        std::vector<BidiRun>{{.text = "مرحبا", .rightToLeft = true}});
+  CHECK(runsOf("abc", Direction::Auto) ==
+        std::vector<BidiRun>{{.text = "abc", .rightToLeft = false}});
   CHECK(runsOf("", Direction::Rtl).empty());
 }
 

@@ -14,7 +14,7 @@ const DuelPlace* placeOf(DuelWorld world, PlayerId player) {
   return found == world.end() ? nullptr : &*found;
 }
 
-std::optional<DuelOutcome> outcomeOf(DuelBlock block) {
+std::optional<DuelOutcome> duelOutcomeOf(DuelBlock block) {
   switch (block) {
   case DuelBlock::None:
     return std::nullopt;
@@ -48,7 +48,7 @@ std::optional<DuelBlocked> duelBlocked(DuelWorld world, std::string_view arena,
     }
   }
   for (const PlayerId player : players) {
-    if (const auto outcome = outcomeOf(placeOf(world, player)->block)) {
+    if (const auto outcome = duelOutcomeOf(placeOf(world, player)->block)) {
       return DuelBlocked{.outcome = *outcome, .by = player};
     }
   }

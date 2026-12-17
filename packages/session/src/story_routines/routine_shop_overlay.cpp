@@ -7,7 +7,7 @@ namespace dwe::session {
 
 namespace {
 
-constexpr game::story::RoutineNumber Routine = 35;
+constexpr game::story::RoutineNumber ShopOverlayRoutineNumber = 35;
 
 } // namespace
 
@@ -15,7 +15,7 @@ constexpr game::story::RoutineNumber Routine = 35;
 // loadShopLibrary). The engine has it loaded: the section goes on.
 core::Result<void> registerShopOverlayRoutine(StoryScenesContext& scenes) {
   return scenes.routines.registerRoutine(
-      Routine,
+      ShopOverlayRoutineNumber,
       [](game::story::RoutineNumber /*routine*/) -> core::Result<game::story::RoutineStart> {
         core::logDebug("[port:story] call_routine 35 (script_interp.c:1809): the shops' code is "
                        "always loaded");

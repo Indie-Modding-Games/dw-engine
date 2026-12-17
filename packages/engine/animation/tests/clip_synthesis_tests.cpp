@@ -38,7 +38,7 @@ using dwe::assets::PartnerClipRecipe;
 
 namespace {
 
-constexpr float TicksPerSecond = 20.0F;
+constexpr float SynthesisTicksPerSecond = 20.0F;
 constexpr std::uint32_t Ticks = 5;
 
 glm::quat about(glm::vec3 axis, float degrees) {
@@ -69,7 +69,7 @@ std::vector<float> tickTimes() {
   std::vector<float> times;
   times.reserve(Ticks);
   for (std::uint32_t t = 0; t < Ticks; ++t) {
-    times.push_back(static_cast<float>(t) / TicksPerSecond);
+    times.push_back(static_cast<float>(t) / SynthesisTicksPerSecond);
   }
   return times;
 }
@@ -83,12 +83,13 @@ AnimationClip donorClip(std::uint32_t id) {
   clip.ticksPerSecond = 20;
   clip.tickCount = Ticks;
   clip.frameCount = Ticks;
-  clip.duration = static_cast<float>(Ticks - 1) / TicksPerSecond;
+  clip.duration = static_cast<float>(Ticks - 1) / SynthesisTicksPerSecond;
   clip.rootMotionNode = 0;
   clip.loops = {{.firstTick = 1, .lastTick = 4, .count = std::nullopt}};
   clip.endsInLoop = true;
-  clip.repeat = dwe::assets::ClipRepeat{
-      .start = 1 / TicksPerSecond, .end = 4 / TicksPerSecond, .gap = 1 / TicksPerSecond};
+  clip.repeat = dwe::assets::ClipRepeat{.start = 1 / SynthesisTicksPerSecond,
+                                        .end = 4 / SynthesisTicksPerSecond,
+                                        .gap = 1 / SynthesisTicksPerSecond};
   clip.sounds = {{.tick = 1, .bank = 4, .sound = 2}, {.tick = 2, .bank = 1, .sound = 3}};
   const std::vector<float> times = tickTimes();
   std::vector<glm::vec4> root;
@@ -169,17 +170,18 @@ TEST_CASE("a retargeted clip turns each joint as the donor's turns from its rest
   CHECK(walk->ticksPerSecond == 20);
   REQUIRE(walk->repeat.has_value());
   CHECK(walk->repeat.value_or(dwe::assets::ClipRepeat{}).start ==
-        doctest::Approx(1 / TicksPerSecond));
+        doctest::Approx(1 / SynthesisTicksPerSecond));
   // The donor's voice is not its own; the other sound stays.
   REQUIRE(walk->sounds.size() == 1);
   CHECK(walk->sounds.front().bank == 1);
   // The root moves as the donor's does.
-  CHECK(dwe::animation::rootMotion(target, *walk, 4 / TicksPerSecond).z == doctest::Approx(40.0F));
+  CHECK(dwe::animation::rootMotion(target, *walk, 4 / SynthesisTicksPerSecond).z ==
+        doctest::Approx(40.0F));
 
   const glm::quat restArm = about({0, 1, 0}, 90.0F);
   for (std::uint32_t t = 0; t < Ticks; ++t) {
     CAPTURE(t);
-    const float time = static_cast<float>(t) / TicksPerSecond;
+    const float time = static_cast<float>(t) / SynthesisTicksPerSecond;
     const std::vector<NodeTransform> pose = poseAt(target, *walk, time);
     // Turned 20 degrees a tick about the model's x, on top of its own rest turn.
     CHECK(same(armGlobal(pose), about({1, 0, 0}, 20.0F * static_cast<float>(t)) * restArm));
@@ -215,7 +217,7 @@ TEST_CASE(
       CAPTURE(t);
       const float size = t == 2 ? 0.0F : (t == 3 ? 1.5F : 1.0F);
       const float expected = sameBones ? 2.0F * size : 2.0F;
-      CHECK(poseAt(target, *made, static_cast<float>(t) / TicksPerSecond)[2].scale.y ==
+      CHECK(poseAt(target, *made, static_cast<float>(t) / SynthesisTicksPerSecond)[2].scale.y ==
             doctest::Approx(expected));
     }
   }
@@ -278,14 +280,15 @@ TEST_CASE("a procedural clip takes the donor's timing and lunges forward on its 
   const AnimationClip* lunge = target.findClip(std::uint32_t{46});
   REQUIRE(lunge != nullptr);
   CHECK(lunge->tickCount == Ticks);
-  CHECK(dwe::animation::rootMotion(target, *lunge, 4 / TicksPerSecond).z == doctest::Approx(40.0F));
+  CHECK(dwe::animation::rootMotion(target, *lunge, 4 / SynthesisTicksPerSecond).z ==
+        doctest::Approx(40.0F));
   // At the strike (tick 2 of 0..4) the body leans 30 degrees forward and the hips move forward.
-  const std::vector<NodeTransform> strike = poseAt(target, *lunge, 2 / TicksPerSecond);
+  const std::vector<NodeTransform> strike = poseAt(target, *lunge, 2 / SynthesisTicksPerSecond);
   const glm::vec3 up = strike[1].rotation * glm::vec3{0, 1, 0};
   CHECK(glm::degrees(std::atan2(up.z, up.y)) == doctest::Approx(30.0F).epsilon(1e-3));
   CHECK(strike[1].translation.z == doctest::Approx(0.2F * 200.0F).epsilon(1e-3));
   // Back where it started at the end.
-  const std::vector<NodeTransform> end = poseAt(target, *lunge, 4 / TicksPerSecond);
+  const std::vector<NodeTransform> end = poseAt(target, *lunge, 4 / SynthesisTicksPerSecond);
   CHECK(same(end[1].rotation, glm::quat{1, 0, 0, 0}));
 }
 
@@ -301,7 +304,7 @@ TEST_CASE("an upright body moves forward where it would lean") {
   REQUIRE(lunge != nullptr);
   // At the strike the body stays level and its 30 degrees of lean move it forward instead: the
   // lunge's 0.2 of the hips' height and sin 30 of it more.
-  const std::vector<NodeTransform> strike = poseAt(target, *lunge, 2 / TicksPerSecond);
+  const std::vector<NodeTransform> strike = poseAt(target, *lunge, 2 / SynthesisTicksPerSecond);
   CHECK(same(strike[1].rotation, glm::quat{1, 0, 0, 0}));
   CHECK(strike[1].translation.z == doctest::Approx((0.2F + 0.5F) * 200.0F).epsilon(1e-3));
 }

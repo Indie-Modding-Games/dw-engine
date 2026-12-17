@@ -15,28 +15,28 @@
 namespace dwe::formats::audio::test {
 
 // Appends little-endian (or big-endian, for SEQ headers) fields.
-class Bytes {
+class AudioBytes {
 public:
-  Bytes& u8(std::uint32_t value) {
+  AudioBytes& u8(std::uint32_t value) {
     bytes_.push_back(static_cast<std::byte>(value & 0xFFU));
     return *this;
   }
-  Bytes& u16(std::uint32_t value) { return u8(value).u8(value >> 8U); }
-  Bytes& u32(std::uint32_t value) { return u16(value).u16(value >> 16U); }
-  Bytes& be16(std::uint32_t value) { return u8(value >> 8U).u8(value); }
-  Bytes& be24(std::uint32_t value) { return u8(value >> 16U).be16(value); }
-  Bytes& be32(std::uint32_t value) { return be16(value >> 16U).be16(value); }
-  Bytes& text(std::string_view text) {
+  AudioBytes& u16(std::uint32_t value) { return u8(value).u8(value >> 8U); }
+  AudioBytes& u32(std::uint32_t value) { return u16(value).u16(value >> 16U); }
+  AudioBytes& be16(std::uint32_t value) { return u8(value >> 8U).u8(value); }
+  AudioBytes& be24(std::uint32_t value) { return u8(value >> 16U).be16(value); }
+  AudioBytes& be32(std::uint32_t value) { return be16(value >> 16U).be16(value); }
+  AudioBytes& text(std::string_view text) {
     for (const char c : text) {
       u8(static_cast<unsigned char>(c));
     }
     return *this;
   }
-  Bytes& fill(std::size_t count, std::uint8_t value = 0) {
+  AudioBytes& fill(std::size_t count, std::uint8_t value = 0) {
     bytes_.insert(bytes_.end(), count, std::byte{value});
     return *this;
   }
-  Bytes& append(std::span<const std::byte> other) {
+  AudioBytes& append(std::span<const std::byte> other) {
     bytes_.insert(bytes_.end(), other.begin(), other.end());
     return *this;
   }
@@ -119,7 +119,7 @@ inline std::vector<std::byte> buildVab(const std::vector<ProgramSpec>& programs,
   for (const auto& program : programs) {
     toneCount += program.tones.size();
   }
-  Bytes b;
+  AudioBytes b;
   b.text("pBAV").u32(7).u32(0).u32(static_cast<std::uint32_t>(vhSize + vbSize));
   b.u16(0)
       .u16(static_cast<std::uint32_t>(programs.size()))
@@ -170,7 +170,7 @@ inline std::vector<std::byte> buildVab(const std::vector<ProgramSpec>& programs,
 // A sound bank VHB: {12, vb, vbEnd}, the VH and the VB.
 inline std::vector<std::byte> buildBankVhb(std::span<const std::byte> vh,
                                            std::span<const std::byte> vb) {
-  Bytes b;
+  AudioBytes b;
   const auto vbOffset = static_cast<std::uint32_t>(12 + vh.size());
   b.u32(12)
       .u32(vbOffset)
@@ -184,7 +184,7 @@ inline std::vector<std::byte> buildBankVhb(std::span<const std::byte> vh,
 inline std::vector<std::byte> buildFontVhb(std::span<const std::byte> vh,
                                            std::span<const std::byte> vb,
                                            std::span<const std::byte> seqBank) {
-  Bytes b;
+  AudioBytes b;
   const auto vbOffset = static_cast<std::uint32_t>(16 + vh.size());
   const auto seqOffset = static_cast<std::uint32_t>(vbOffset + vb.size());
   b.u32(16).u32(vbOffset).u32(seqOffset).u32(
@@ -194,8 +194,8 @@ inline std::vector<std::byte> buildFontVhb(std::span<const std::byte> vh,
 }
 
 // A SEQ header: "pQES", version 1, the resolution and tempo, rhythm 1/4.
-inline Bytes seqHeader(std::uint16_t resolution, std::uint32_t tempo) {
-  Bytes b;
+inline AudioBytes seqHeader(std::uint16_t resolution, std::uint32_t tempo) {
+  AudioBytes b;
   b.text("pQES").be32(1).be16(resolution).be24(tempo).u8(1).u8(4);
   return b;
 }

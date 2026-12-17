@@ -34,7 +34,7 @@ namespace dwe::app {
 
 namespace {
 
-constexpr std::string_view Revision = "versus.revision";
+constexpr std::string_view VersusRevision = "versus.revision";
 // Off every arena: where the battle keeps the trainer figure nobody plays.
 constexpr std::int32_t BystanderDistance = 4000;
 
@@ -331,7 +331,7 @@ bool VersusScreen::open() {
   state_.lastSeconds.reset();
   state_.active = true;
   state_.closed = false;
-  screens::publish(*state_.desc.ui, state_.flow->settings(), Revision);
+  screens::publish(*state_.desc.ui, state_.flow->settings(), VersusRevision);
   state_.desc.ui->show(VersusDocument, true);
   return true;
 }
@@ -387,7 +387,7 @@ void VersusScreen::tick(double nowSeconds) {
     close(state_);
     return;
   }
-  screens::publish(*state_.desc.ui, state_.flow->settings(), Revision);
+  screens::publish(*state_.desc.ui, state_.flow->settings(), VersusRevision);
 }
 
 bool VersusScreen::takeClosed() {

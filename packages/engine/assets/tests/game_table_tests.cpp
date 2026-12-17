@@ -15,12 +15,11 @@
 #include <string_view>
 #include <utility>
 
+#include "AssetsTestValues.hpp"
+
 namespace {
 
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::assets::testing::errorOf;
 
 // Made-up rows in the shape dwx extracts.
 constexpr std::string_view MoveDocument = R"(moves:

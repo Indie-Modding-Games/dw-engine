@@ -26,16 +26,16 @@ namespace dwe::app {
 
 namespace {
 
-constexpr std::string_view Revision = "save_machine.revision";
-constexpr std::string_view SlotList = "save_machine.slot";
+constexpr std::string_view SaveMachineRevision = "save_machine.revision";
+constexpr std::string_view SaveMachineSlotList = "save_machine.slot";
 // The original's frames, 20 a second (3 vblanks each).
 constexpr double FrameSeconds = 1.0 / 20.0;
 
-std::string text(std::string_view value) {
+std::string machineText(std::string_view value) {
   return std::string{value};
 }
 
-double number(std::int32_t value) {
+double machineNumber(std::int32_t value) {
   return static_cast<double>(value);
 }
 
@@ -192,7 +192,7 @@ void SaveMachine::publish() {
   const auto* catalog = desc_.battle != nullptr ? &desc_.battle->tables().catalog() : nullptr;
   const screens::NameKeys names{desc_.species, nullptr, catalog};
   screens::ScreenSettings settings{
-      {.name = "save_machine.view", .value = text(saveMachineViewName(flow_.view()))},
+      {.name = "save_machine.view", .value = machineText(saveMachineViewName(flow_.view()))},
       {.name = "save_machine.chosen_slot", .value = static_cast<double>(flow_.slot())},
       {.name = "save_machine.slots",
        .value = static_cast<double>(session::BattleRegistry::MachineSlots)},
@@ -204,10 +204,10 @@ void SaveMachine::publish() {
   }
   if (auto partner = session::registeredPartnerOf(session, *desc_.battle); partner) {
     settings.push_back({.name = "save_machine.species", .value = names.species(partner->species)});
-    settings.push_back({.name = "save_machine.hp", .value = number(partner->hp)});
-    settings.push_back({.name = "save_machine.mp", .value = number(partner->mp)});
-    settings.push_back({.name = "save_machine.offense", .value = number(partner->offense)});
-    settings.push_back({.name = "save_machine.defense", .value = number(partner->defense)});
+    settings.push_back({.name = "save_machine.hp", .value = machineNumber(partner->hp)});
+    settings.push_back({.name = "save_machine.mp", .value = machineNumber(partner->mp)});
+    settings.push_back({.name = "save_machine.offense", .value = machineNumber(partner->offense)});
+    settings.push_back({.name = "save_machine.defense", .value = machineNumber(partner->defense)});
     for (std::size_t place = 0; place < partner->techniques.size(); ++place) {
       const auto& move = partner->techniques.at(place);
       settings.push_back({.name = screens::listEntryName("save_machine.technique", place, "name"),
@@ -219,11 +219,11 @@ void SaveMachine::publish() {
   }
   for (std::size_t slot = 0; slot < session::BattleRegistry::MachineSlots; ++slot) {
     const auto& registered = desc_.registry->at(slot);
-    settings.push_back(
-        {.name = screens::listEntryName(SlotList, slot, "taken"), .value = registered.has_value()});
-    settings.push_back({.name = screens::listEntryName(SlotList, slot, "name"),
+    settings.push_back({.name = screens::listEntryName(SaveMachineSlotList, slot, "taken"),
+                        .value = registered.has_value()});
+    settings.push_back({.name = screens::listEntryName(SaveMachineSlotList, slot, "name"),
                         .value = registered ? registered->name : std::string{}});
-    settings.push_back({.name = screens::listEntryName(SlotList, slot, "species"),
+    settings.push_back({.name = screens::listEntryName(SaveMachineSlotList, slot, "species"),
                         .value = registered ? names.species(registered->species) : std::string{}});
   }
   const auto& dialog = flow_.dialog();
@@ -232,7 +232,7 @@ void SaveMachine::publish() {
   settings.push_back({.name = "save_machine.dialog_question", .value = dialog && dialog->question});
   settings.push_back(
       {.name = "save_machine.dialog_start_on_yes", .value = dialog && dialog->startOnYes});
-  screens::publish(*desc_.ui, settings, Revision);
+  screens::publish(*desc_.ui, settings, SaveMachineRevision);
 }
 
 } // namespace dwe::app

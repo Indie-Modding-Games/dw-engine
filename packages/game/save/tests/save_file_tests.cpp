@@ -8,7 +8,9 @@
 #include <ostream>
 #include <string>
 #include <string_view>
+#include <utility>
 
+#include "SaveTestErrors.hpp"
 #include "fixture.hpp"
 
 namespace {
@@ -19,12 +21,7 @@ using testing::Partner;
 using testing::PartnerSection;
 using testing::readFixture;
 
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
-
-std::string replaced(std::string_view text, std::string_view from, std::string_view to) {
+std::string fileReplaced(std::string_view text, std::string_view from, std::string_view to) {
   std::string result{text};
   result.replace(result.find(from), from.size(), to);
   return result;
@@ -42,6 +39,15 @@ SaveFile sampleFile() {
                  .summary = {},
                  .autosaveReasons = {}};
   return file;
+}
+
+// A save an older format wrote: it reads as the sample's header and writes back as partner_v1.yaml.
+SaveFile olderFormatSave(const std::string& fixture) {
+  auto old = parseSaveFile(readFixture(fixture));
+  REQUIRE_MESSAGE(old, errorOf(old));
+  CHECK(old->header == sampleFile().header);
+  CHECK(writeSaveFile(*old).value() == readFixture("partner_v1.yaml"));
+  return std::move(*old);
 }
 
 } // namespace
@@ -124,7 +130,7 @@ TEST_CASE("a section newer than the game, or too old, is an error") {
   REQUIRE(sections.add("partner", serializer, PartnerSection::migrations()));
   const std::string v1 = readFixture("partner_v1.yaml");
 
-  auto newer = parseSaveFile(replaced(v1, "    version: 1\n", "    version: 3\n"));
+  auto newer = parseSaveFile(fileReplaced(v1, "    version: 1\n", "    version: 3\n"));
   REQUIRE(newer);
   const auto loaded = sections.read(*newer);
   CHECK(errorOf(loaded).contains("section 'partner' is version 3, newer than this game reads (2)"));
@@ -141,7 +147,7 @@ TEST_CASE("a failing migration names the section and the versions") {
   Partner partner;
   PartnerSection serializer{partner};
   REQUIRE(sections.add("partner", serializer, PartnerSection::migrations()));
-  auto file = parseSaveFile(replaced(readFixture("partner_v1.yaml"), "      hp: 950\n", ""));
+  auto file = parseSaveFile(fileReplaced(readFixture("partner_v1.yaml"), "      hp: 950\n", ""));
   REQUIRE(file);
   CHECK(errorOf(sections.read(*file)) ==
         "section 'partner': migrating version 1 to 2: hp is missing");
@@ -192,14 +198,14 @@ TEST_CASE("the header is migrated by the format's chain") {
     renamed.set("summary", summary);
     return renamed;
   });
-  const std::string old = replaced(readFixture("format_v1.yaml"), "label:", "title:");
+  const std::string old = fileReplaced(readFixture("format_v1.yaml"), "label:", "title:");
   CHECK_FALSE(parseSaveFile(old));
   const auto read = parseSaveFile(old, format);
   REQUIRE_MESSAGE(read, errorOf(read));
   CHECK(read->header.label == "File City");
 
   const auto newer = parseSaveFile(
-      replaced(readFixture("partner_v1.yaml"), "format_version: 5", "format_version: 6"));
+      fileReplaced(readFixture("partner_v1.yaml"), "format_version: 5", "format_version: 6"));
   CHECK(errorOf(newer).contains("the save format is version 6, newer than this game reads (5)"));
 }
 
@@ -219,9 +225,9 @@ TEST_CASE("format 1 saves load with no autosave reasons, and autosaves list thei
   REQUIRE_MESSAGE(read, errorOf(read));
   CHECK(read->header == autosaved.header);
 
-  CHECK(errorOf(parseSaveFile(replaced(*text, "- new_day", "- New Day")))
+  CHECK(errorOf(parseSaveFile(fileReplaced(*text, "- new_day", "- New Day")))
             .contains("'New Day' is not an autosave"));
-  CHECK(errorOf(parseSaveFile(replaced(*text, "- new_day\n", "- [new_day]\n")))
+  CHECK(errorOf(parseSaveFile(fileReplaced(*text, "- new_day\n", "- [new_day]\n")))
             .starts_with("save file: "));
   autosaved.header.autosaveReasons = {"Bad Name"};
   CHECK(errorOf(writeSaveFile(autosaved)).contains("'Bad Name' is not an autosave reason"));
@@ -247,33 +253,27 @@ TEST_CASE("the summary is written and read back, and format 2 saves load with an
   CHECK(writeSaveFile(*read).value() == *text);
 
   // format_v2.yaml is partner_v1.yaml as format 2 wrote it: the same save with an empty summary.
-  const auto old = parseSaveFile(readFixture("format_v2.yaml"));
-  REQUIRE_MESSAGE(old, errorOf(old));
-  CHECK(old->header.summary == SaveSummary{});
-  CHECK(old->header == sampleFile().header);
-  CHECK(writeSaveFile(*old).value() == readFixture("partner_v1.yaml"));
+  const SaveFile old = olderFormatSave("format_v2.yaml");
+  CHECK(old.header.summary == SaveSummary{});
 
-  CHECK(errorOf(parseSaveFile(replaced(*text, "  map: \"base:map_01\"\n", ""))).contains("map"));
-  CHECK(errorOf(parseSaveFile(replaced(*text, "  tamer:", "  name:"))).starts_with("save file: "));
+  CHECK(
+      errorOf(parseSaveFile(fileReplaced(*text, "  map: \"base:map_01\"\n", ""))).contains("map"));
+  CHECK(errorOf(parseSaveFile(fileReplaced(*text, "  tamer:", "  name:")))
+            .starts_with("save file: "));
 }
 
 TEST_CASE("format 3 saves load with no game mode in their summary") {
-  const auto old = parseSaveFile(readFixture("format_v3.yaml"));
-  REQUIRE_MESSAGE(old, errorOf(old));
-  CHECK(old->header.summary.mode.empty());
-  CHECK(old->header == sampleFile().header);
-  CHECK(writeSaveFile(*old).value() == readFixture("partner_v1.yaml"));
-  CHECK(errorOf(parseSaveFile(replaced(readFixture("partner_v1.yaml"), "  mode: \"\"\n", "")))
+  const SaveFile old = olderFormatSave("format_v3.yaml");
+  CHECK(old.header.summary.mode.empty());
+  CHECK(errorOf(parseSaveFile(fileReplaced(readFixture("partner_v1.yaml"), "  mode: \"\"\n", "")))
             .contains("mode"));
 }
 
 TEST_CASE("format 4 saves load as games that are no randomized run") {
-  const auto old = parseSaveFile(readFixture("format_v4.yaml"));
-  REQUIRE_MESSAGE(old, errorOf(old));
-  CHECK(old->header.summary.randomizer.empty());
-  CHECK(old->header == sampleFile().header);
-  CHECK(writeSaveFile(*old).value() == readFixture("partner_v1.yaml"));
-  CHECK(errorOf(parseSaveFile(replaced(readFixture("partner_v1.yaml"), "  randomizer: \"\"\n", "")))
+  const SaveFile old = olderFormatSave("format_v4.yaml");
+  CHECK(old.header.summary.randomizer.empty());
+  CHECK(errorOf(
+            parseSaveFile(fileReplaced(readFixture("partner_v1.yaml"), "  randomizer: \"\"\n", "")))
             .contains("randomizer"));
 }
 
@@ -284,15 +284,15 @@ TEST_CASE("corrupt and truncated files are errors") {
   CHECK(errorOf(parseSaveFile("\x01\x02\xff garbage")).starts_with("save file: "));
 
   const std::string v1 = readFixture("partner_v1.yaml");
-  CHECK(errorOf(parseSaveFile(replaced(v1, "complete: true", "complete: false")))
+  CHECK(errorOf(parseSaveFile(fileReplaced(v1, "complete: true", "complete: false")))
             .contains("not complete"));
-  CHECK(errorOf(parseSaveFile(replaced(v1, "2026-10-01T08:00:00Z", "2026-02-30T08:00:00Z")))
+  CHECK(errorOf(parseSaveFile(fileReplaced(v1, "2026-10-01T08:00:00Z", "2026-02-30T08:00:00Z")))
             .contains("YYYY-MM-DDTHH:MM:SSZ"));
-  CHECK(errorOf(parseSaveFile(replaced(v1, "play_seconds: 5400", "play_seconds: -1")))
+  CHECK(errorOf(parseSaveFile(fileReplaced(v1, "play_seconds: 5400", "play_seconds: -1")))
             .contains("negative"));
-  CHECK(errorOf(parseSaveFile(replaced(v1, "  partner:", "  Partner:")))
+  CHECK(errorOf(parseSaveFile(fileReplaced(v1, "  partner:", "  Partner:")))
             .contains("not a section name"));
-  CHECK(errorOf(parseSaveFile(replaced(v1, "    version: 1\n", "    version: 0\n")))
+  CHECK(errorOf(parseSaveFile(fileReplaced(v1, "    version: 1\n", "    version: 0\n")))
             .contains("1 or more"));
 
   // Cut anywhere before its final line end, the file fails: `complete` is its last key.

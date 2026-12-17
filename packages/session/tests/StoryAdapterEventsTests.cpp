@@ -37,7 +37,7 @@ return { script = 0, sections = { [19] = function()
   return story.ENDED
 end } }
 )lua";
-constexpr std::string_view EventScript = R"lua(-- dwx lua 3: a module of the tests
+constexpr std::string_view EventsModuleScript = R"lua(-- dwx lua 3: a module of the tests
 local story <const> = story
 return { script = 1, sections = {
   [0] = function() return story.ENDED end,
@@ -54,7 +54,7 @@ struct EventPacks : TestPacks {
       : TestPacks{{"data/digimon.yaml", digimonTable},
                   {"data/new_game_story.yaml", newGameStory},
                   {"story/000.lua", EventMapHead},
-                  {"story/001.lua", EventScript}} {}
+                  {"story/001.lua", EventsModuleScript}} {}
 };
 
 // Plays on, up to 120 ticks, while the story runs a script.

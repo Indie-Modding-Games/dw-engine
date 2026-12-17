@@ -35,10 +35,10 @@ using dwe::net::Millis;
 
 namespace {
 
-constexpr float TickSeconds = 1.0F / 60.0F;
-constexpr Millis TickMillis{16};
+constexpr float SyncTickSeconds = 1.0F / 60.0F;
+constexpr Millis SyncTickMillis{16};
 
-coop::Identity identity() {
+coop::Identity syncIdentity() {
   return {.protocol = coop::ProtocolVersion, .gameVersion = "test", .contentHash = "content"};
 }
 
@@ -47,7 +47,7 @@ dwe::assets::SpawnPoint at(float x, float z) {
 }
 
 // One guest: its own network to the host, its link on both ends, its field and its world.
-struct Guest {
+struct SyncGuest {
   coop::PlayerId id;
   dwe::net::LoopbackNetwork network;
   coop::CoopLink hostLink;
@@ -61,21 +61,21 @@ struct Guest {
   CoopGuestWorld shared;
   CoopSync sync;
 
-  Guest(coop::PlayerId player, dwe::net::LinkConditions conditions)
+  SyncGuest(coop::PlayerId player, dwe::net::LinkConditions conditions)
       : id{player}, network{conditions, 7U + player},
-        hostLink{coop::CoopLink::host(network.link(0), identity(), "Host", {}, player)},
-        guestLink{coop::CoopLink::guest(network.link(1), identity(), "Guest")},
+        hostLink{coop::CoopLink::host(network.link(0), syncIdentity(), "Host", {}, player)},
+        guestLink{coop::CoopLink::guest(network.link(1), syncIdentity(), "Guest")},
         hostSide{hostLink, onHost}, guestSide{guestLink, unused}, shared{player} {
     field.enterMapAt(roomMap("room"), at(0.0F, 0.0F));
   }
 };
 
-struct Session {
+struct SyncSession {
   dwe::scene::World world;
   Field field{world, originalRules()};
   CoopHostWorld host{"Host", ""};
   CoopSync sync;
-  std::vector<std::unique_ptr<Guest>> guests;
+  std::vector<std::unique_ptr<SyncGuest>> guests;
   // Guests the host's snapshots do not reach (a one-way loss).
   std::set<coop::PlayerId> starved;
   std::vector<std::string> log;
@@ -83,10 +83,10 @@ struct Session {
   std::uint64_t ticks = 0;
   Millis now{0};
 
-  explicit Session(std::size_t players, dwe::net::LinkConditions conditions) {
+  explicit SyncSession(std::size_t players, dwe::net::LinkConditions conditions) {
     field.enterMapAt(roomMap("room"), at(0.0F, 0.0F));
     for (coop::PlayerId id = 1; id < players; ++id) {
-      guests.push_back(std::make_unique<Guest>(id, conditions));
+      guests.push_back(std::make_unique<SyncGuest>(id, conditions));
     }
     // The handshake on every link (lossy links retry their reliable lane).
     for (int step = 0; step < 400; ++step) {
@@ -113,9 +113,9 @@ struct Session {
   }
 
   void advance() {
-    now += TickMillis;
+    now += SyncTickMillis;
     for (auto& guest : guests) {
-      guest->network.advance(TickMillis);
+      guest->network.advance(SyncTickMillis);
     }
   }
 
@@ -145,7 +145,7 @@ struct Session {
                                                 move->at.position, move->at.yaw);
       }
       guest->field.actors().host().setInput(stepOf(static_cast<float>(guest->id) * 1.7F));
-      guest->field.tick(TickSeconds);
+      guest->field.tick(SyncTickSeconds);
       if (auto state = guest->shared.report(guest->field, moving, ticks)) {
         (void)guest->guestSide.send(*state);
       }
@@ -165,7 +165,7 @@ struct Session {
     }
     field.actors().host().setInput(stepOf(0.4F));
     const auto outgoing = host.tick(field, 1, std::nullopt, now);
-    field.tick(TickSeconds);
+    field.tick(SyncTickSeconds);
     for (const CoopOutgoing& message : outgoing) {
       for (auto& guest : guests) {
         if (guest->id == message.to) {
@@ -196,7 +196,7 @@ struct Session {
 };
 
 // The farthest any side holds any player from where the host has it.
-float worstGap(const Session& session) {
+float worstGap(const SyncSession& session) {
   float worst = 0.0F;
   const auto authority = coopSyncAuthority(session.field);
   for (const auto& guest : session.guests) {
@@ -219,7 +219,7 @@ float worstGap(const Session& session) {
 
 void runConverging(std::size_t players) {
   CAPTURE(players);
-  Session session{
+  SyncSession session{
       players,
       {.latency = Millis{30}, .jitter = Millis{40}, .lossPercent = 10, .duplicatePercent = 2}};
   const glm::vec3 start = session.guests.front()->field.actors().host().state().position;
@@ -248,7 +248,7 @@ void runConverging(std::size_t players) {
   CHECK(session.events > 0);
 }
 
-bool logged(const Session& session, std::string_view words) {
+bool logged(const SyncSession& session, std::string_view words) {
   return std::ranges::any_of(session.log,
                              [&](const std::string& line) { return line.contains(words); });
 }
@@ -257,7 +257,7 @@ bool logged(const Session& session, std::string_view words) {
 // that guest, and only it, holds the host elsewhere for good until the snapshots come again.
 void runStarved(std::size_t players) {
   CAPTURE(players);
-  Session session{players, {.latency = Millis{30}, .jitter = Millis{10}}};
+  SyncSession session{players, {.latency = Millis{30}, .jitter = Millis{10}}};
   for (int step = 0; step < 120; ++step) {
     session.tick(false);
   }
@@ -291,7 +291,7 @@ void runStarved(std::size_t players) {
 // Four players; one side loads for 30 s without running its loop while the others play on.
 void runStalled(coop::PlayerId stalled) {
   CAPTURE(stalled);
-  Session session{4, {.latency = Millis{30}, .jitter = Millis{20}, .lossPercent = 5}};
+  SyncSession session{4, {.latency = Millis{30}, .jitter = Millis{20}, .lossPercent = 5}};
   for (int step = 0; step < 120; ++step) {
     session.tick(true);
   }
@@ -334,7 +334,7 @@ TEST_CASE("four players keep their links through a 30 s load on the host or on a
 }
 
 TEST_CASE("with four players every guest's battle messages reach the host on its own link") {
-  Session session{4, {}};
+  SyncSession session{4, {}};
   coop::BattleFighterProfile fighter;
   fighter.species = "partner";
   for (const auto& guest : session.guests) {
@@ -399,7 +399,7 @@ TEST_CASE("four players: only the guest cut off from the snapshots diverges (#35
 }
 
 TEST_CASE("traced, the diagnostics log every report next to where the host has each player") {
-  Session session{3, {}};
+  SyncSession session{3, {}};
   session.sync.ask("trace");
   for (int step = 0; step < 90; ++step) {
     session.tick(false);
@@ -416,7 +416,7 @@ TEST_CASE("traced, the diagnostics log every report next to where the host has e
 }
 
 TEST_CASE("a build without the sync diagnostics never watches, and its guests never report") {
-  Session session{3, {}};
+  SyncSession session{3, {}};
   // A host built without them: nothing switches them on, nothing goes to the guests.
   session.sync = CoopSync{false};
   session.sync.ask("on");
@@ -448,7 +448,7 @@ TEST_CASE("a build without the sync diagnostics never watches, and its guests ne
 }
 
 TEST_CASE("the sync diagnostics send nothing until switched on, and stop when switched off") {
-  Session session{3, {}};
+  SyncSession session{3, {}};
   session.sync.ask("off");
   for (int step = 0; step < 60; ++step) {
     session.tick(false);

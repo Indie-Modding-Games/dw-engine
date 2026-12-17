@@ -1,4 +1,5 @@
 #include <Tournament.hpp>
+#include <TournamentYaml.hpp>
 #include <YamlReader.hpp>
 
 #include <algorithm>
@@ -15,7 +16,6 @@ namespace {
 using assets::YamlReader;
 using core::YamlNode;
 
-constexpr std::string_view ArenaKey = "arena";
 constexpr std::string_view ArenasKey = "arenas";
 constexpr std::string_view ModelKey = "model";
 constexpr std::string_view CollisionKey = "collision";
@@ -33,16 +33,11 @@ constexpr std::string_view MaxDistanceKey = "max_distance";
 constexpr std::string_view EyeHeightKey = "eye_height";
 constexpr std::string_view DropKey = "drop";
 constexpr std::string_view MusicFontKey = "music_font";
-constexpr std::string_view MusicKey = "music";
 constexpr std::string_view PartnerIntroKey = "partner_intro";
 constexpr std::string_view RivalIntroKey = "rival_intro";
 constexpr std::string_view FightKey = "fight";
 constexpr std::string_view WonKey = "won";
 constexpr std::string_view LostKey = "lost";
-
-std::int32_t integer(YamlReader& reader, const YamlNode& parent, std::string_view key) {
-  return reader.integer<std::int32_t>(reader.field(parent, key));
-}
 
 // SquareRoot0: the integer square root.
 std::int64_t squareRoot(std::int64_t value) {

@@ -21,8 +21,8 @@ namespace {
 
 namespace coop = game::coop;
 
-constexpr std::uint32_t PlayerThrowClip = 6;
-constexpr std::uint32_t ThrowHandNode = 9;
+constexpr std::uint32_t GuestPlayerThrowClip = 6;
+constexpr std::uint32_t GuestThrowHandNode = 9;
 // The guest is not told how long a stun lasts: its rings turn until the frames say it is over.
 constexpr std::int32_t GuestStunFrames = 0x7FFF;
 // The most frames one shown frame catches up.
@@ -124,8 +124,8 @@ void GuestBattleScene::followThrows(PlaySession& play, const coop::BattleFrame& 
   for (const coop::PlayerId thrower : step.started) {
     const bool playing =
         thrower == self()
-            ? (scene.parts().actors.playerSceneClip.playPlayerSceneClip(PlayerThrowClip), true)
-            : scene.parts().coop.coopBodies.playCoopPlayerClip(thrower, PlayerThrowClip);
+            ? (scene.parts().actors.playerSceneClip.playPlayerSceneClip(GuestPlayerThrowClip), true)
+            : scene.parts().coop.coopBodies.playCoopPlayerClip(thrower, GuestPlayerThrowClip);
     if (playing && !std::ranges::contains(shown_.throwing, thrower)) {
       shown_.throwing.push_back(thrower);
     }
@@ -170,9 +170,9 @@ void GuestBattleScene::showFlyingItem(PlaySession& play, const CoopThrowFollower
       at = glm::vec3{static_cast<float>(shown.x), static_cast<float>(shown.height),
                      static_cast<float>(shown.z)};
     } else if (shown.thrower == self()) {
-      at = scene.parts().actors.actorPoses.playerNodePoint(ThrowHandNode, glm::vec3{0.0F});
+      at = scene.parts().actors.actorPoses.playerNodePoint(GuestThrowHandNode, glm::vec3{0.0F});
     } else {
-      at = scene.parts().coop.coopViews.coopPlayerNodePoint(shown.thrower, ThrowHandNode,
+      at = scene.parts().coop.coopViews.coopPlayerNodePoint(shown.thrower, GuestThrowHandNode,
                                                             glm::vec3{0.0F});
     }
     if (icon && at) {

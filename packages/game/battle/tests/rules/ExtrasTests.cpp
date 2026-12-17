@@ -57,7 +57,7 @@ constexpr std::string_view WildRules =
     "low_hp: { chance: 0 } }\n";
 
 // A strong partner against a weaker wild enemy that may become `foe_plus`.
-BattleSetup wildDuel() {
+BattleSetup extrasWildDuel() {
   BattleSetup setup = duel(evenStats(3000, 300), evenStats(600, 100), {"punch"}, {"punch"});
   setup.partner.level = 4;
   Combatant form =
@@ -67,7 +67,7 @@ BattleSetup wildDuel() {
   return setup;
 }
 
-std::int32_t countOf(const BattleEvents& events, EventKind kind) {
+std::int32_t extraEventCount(const BattleEvents& events, EventKind kind) {
   return static_cast<std::int32_t>(std::ranges::count_if(
       events, [kind](const BattleEvent& event) { return event.kind == kind; }));
 }
@@ -126,11 +126,11 @@ TEST_CASE("a stat cap past 999 replaces the battle's") {
 TEST_CASE("critical hits only happen with the critical block") {
   const BattleSetup setup = duel(evenStats(2000, 300), evenStats(2000, 300), {"punch"});
   Battle plain = startBattle(setup, 5);
-  CHECK(countOf(runToEnd(plain, 3000), EventKind::CriticalHit) == 0);
+  CHECK(extraEventCount(runToEnd(plain, 3000), EventKind::CriticalHit) == 0);
   const BattleRules critical =
       rulesWithExtras("critical: { chance_percent: 100, damage_percent: 200, burst: [0] }\n");
   Battle always = startBattle(setup, 5, critical);
-  CHECK(countOf(runToEnd(always, 3000), EventKind::CriticalHit) > 0);
+  CHECK(extraEventCount(runToEnd(always, 3000), EventKind::CriticalHit) > 0);
 }
 
 TEST_CASE("the won bits block scales a victory's bits") {
@@ -284,10 +284,10 @@ TEST_CASE("a wild form is a stronger level with the species' techniques") {
 
 TEST_CASE("a weaker wild enemy evolves once when its rule and its form are there") {
   const BattleRules rules = rulesWithExtras(WildRules);
-  Battle battle = startBattle(wildDuel(), 7, rules);
+  Battle battle = startBattle(extrasWildDuel(), 7, rules);
   const BattleEvents events = runToEnd(battle);
-  CHECK(countOf(events, EventKind::WildEvolutionStarted) == 1);
-  CHECK(countOf(events, EventKind::WildEvolved) == 1);
+  CHECK(extraEventCount(events, EventKind::WildEvolutionStarted) == 1);
+  CHECK(extraEventCount(events, EventKind::WildEvolved) == 1);
   const BattleResult& result = resultOf(battle);
   REQUIRE(result.wildEvolved.has_value());
   CHECK(result.wildEvolved->first == "foe");
@@ -295,13 +295,13 @@ TEST_CASE("a weaker wild enemy evolves once when its rule and its form are there
 }
 
 TEST_CASE("without the rule a wild form changes nothing") {
-  BattleSetup plain = wildDuel();
+  BattleSetup plain = extrasWildDuel();
   plain.wildForms.clear();
   Battle a = startBattle(plain, 7);
-  Battle b = startBattle(wildDuel(), 7);
+  Battle b = startBattle(extrasWildDuel(), 7);
   const BattleEvents first = runToEnd(a);
   const BattleEvents second = runToEnd(b);
-  CHECK(countOf(second, EventKind::WildEvolved) == 0);
+  CHECK(extraEventCount(second, EventKind::WildEvolved) == 0);
   REQUIRE(first.size() == second.size());
   CHECK(std::ranges::equal(first, second, [](const BattleEvent& x, const BattleEvent& y) {
     return x.kind == y.kind && x.fighter == y.fighter && x.amount == y.amount;

@@ -12,20 +12,18 @@
 #include <string_view>
 #include <vector>
 
+#include "FormatsTestErrors.hpp"
 #include "disc_fixtures.hpp"
 #include "schema_check.hpp"
 
 using namespace dwe::formats::video;
 using dwe::formats::exe::MemoryImage;
 using dwe::formats::test::checkAgainstSchema;
-using Bytes = std::vector<std::byte>;
+using MovieBytes = std::vector<std::byte>;
 
 namespace {
 
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::formats::test::errorOf;
 
 std::string textOf(std::span<const std::byte> bytes) {
   std::string text;
@@ -35,14 +33,14 @@ std::string textOf(std::span<const std::byte> bytes) {
   return text;
 }
 
-std::uint16_t u16At(const Bytes& bytes, std::size_t offset) {
+std::uint16_t u16At(const MovieBytes& bytes, std::size_t offset) {
   return static_cast<std::uint16_t>(std::to_integer<unsigned>(bytes[offset]) |
                                     (std::to_integer<unsigned>(bytes[offset + 1]) << 8U));
 }
 
 // A fake overlay with MOV_MOVIES at offset 0x100.
-Bytes movieOverlay() {
-  Bytes overlay(0x100 + (MovieCount * 0x28));
+MovieBytes movieOverlay() {
+  MovieBytes overlay(0x100 + (MovieCount * 0x28));
   const std::array<std::string_view, MovieCount> names = {"\\MOVIE\\A.STR;1", "\\MOVIE\\B.STR;1",
                                                           "\\C.STR;1", "\\MOVIE\\D.STR;1"};
   for (std::size_t i = 0; i < MovieCount; ++i) {
@@ -85,7 +83,7 @@ TEST_CASE("the Y4M header and frames hold the planes as decoded") {
                          .y = std::vector<std::uint8_t>(256, 1),
                          .cb = std::vector<std::uint8_t>(64, 2),
                          .cr = std::vector<std::uint8_t>(64, 3)};
-  Bytes out;
+  MovieBytes out;
   REQUIRE(appendY4mFrame(format, frame, out).has_value());
   REQUIRE(out.size() == 6 + 256 + 128);
   CHECK(textOf(std::span{out}.first(6)) == "FRAME\n");
@@ -124,7 +122,7 @@ TEST_CASE("a 10-bit Y4M holds precise planes rescaled to the full 10-bit range")
                            .y = std::vector<std::int16_t>(256, PreciseMax),
                            .cb = std::vector<std::int16_t>(64, 128 * PreciseOne),
                            .cr = std::vector<std::int16_t>(64, 0)};
-  Bytes out;
+  MovieBytes out;
   REQUIRE(appendY4mFrame(format, frame, out).has_value());
   REQUIRE(out.size() == 6 + (2 * (256 + 128)));
   CHECK(textOf(std::span{out}.first(6)) == "FRAME\n");
@@ -166,7 +164,7 @@ TEST_CASE("a WAVE file holds 16-bit PCM after a 44-byte header") {
 }
 
 TEST_CASE("MOV_MOVIES gives each movie's path, first frame and frame count") {
-  const Bytes overlay = movieOverlay();
+  const MovieBytes overlay = movieOverlay();
   const auto image = MemoryImage::fromOverlay(overlay, MovieOverlayLoadAddress);
   const auto entries = readMovieTable(image, MovieOverlayLoadAddress + 0x100);
   REQUIRE_MESSAGE(entries.has_value(), errorOf(entries));
@@ -178,7 +176,7 @@ TEST_CASE("MOV_MOVIES gives each movie's path, first frame and frame count") {
   CHECK(movieVolumePath((*entries)[2].path) == "C.STR");
 
   CHECK_FALSE(readMovieTable(image, MovieOverlayLoadAddress + 0x108).has_value());
-  Bytes unterminated = overlay;
+  MovieBytes unterminated = overlay;
   for (std::size_t i = 0; i < 0x20; ++i) {
     fixtures::putU8(unterminated, 0x100 + i, 'X');
   }

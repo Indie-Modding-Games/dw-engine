@@ -27,14 +27,13 @@
 #include <string_view>
 #include <vector>
 
+#include "ResultErrors.hpp"
+
 namespace dwe::sim {
 
 namespace {
 
-template <typename T>
-std::string errorOf(const core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::sim::testing::errorOf;
 
 // A scenario of the tests: rolls dice with the run's seed, so a run that took another run's seed
 // would show.

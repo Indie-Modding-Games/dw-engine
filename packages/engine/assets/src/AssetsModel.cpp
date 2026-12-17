@@ -12,11 +12,11 @@ namespace dwe::assets {
 
 namespace {
 
-struct CgltfDeleter {
+struct SummaryCgltfDeleter {
   void operator()(cgltf_data* data) const { cgltf_free(data); }
 };
 
-std::string_view resultText(cgltf_result result) {
+std::string_view summaryResultText(cgltf_result result) {
   switch (result) {
   case cgltf_result_data_too_short:
     return "the data is too short";
@@ -80,11 +80,12 @@ core::Result<ModelSummary> readModel(std::span<const std::byte> bytes) {
   cgltf_data* parsed = nullptr;
   if (const cgltf_result result = cgltf_parse(&options, bytes.data(), bytes.size(), &parsed);
       result != cgltf_result_success) {
-    return core::fail(std::format("not a glTF model: {}", resultText(result)));
+    return core::fail(std::format("not a glTF model: {}", summaryResultText(result)));
   }
-  const std::unique_ptr<cgltf_data, CgltfDeleter> data{parsed};
+  const std::unique_ptr<cgltf_data, SummaryCgltfDeleter> data{parsed};
   if (const cgltf_result result = cgltf_validate(data.get()); result != cgltf_result_success) {
-    return core::fail(std::format("the glTF model does not validate: {}", resultText(result)));
+    return core::fail(
+        std::format("the glTF model does not validate: {}", summaryResultText(result)));
   }
   ModelSummary summary;
   for (const cgltf_buffer& buffer : std::span{data->buffers, data->buffers_count}) {

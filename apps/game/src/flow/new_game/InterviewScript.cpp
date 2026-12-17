@@ -14,7 +14,7 @@ namespace dwe::app {
 namespace {
 
 // The selections' two choices (tickSelectionDialogue).
-constexpr std::int64_t InterviewChoices = 2;
+constexpr std::int64_t InterviewScriptChoices = 2;
 
 // The states of newGameStateMachine that do something else than show a line.
 constexpr std::uint8_t AnswerFirst = 0x08;
@@ -148,7 +148,7 @@ std::int64_t choicesOf(const NewGameSceneRules& rules, const InterviewProgress& 
       progress.question < rules.interview->questions.size()) {
     return static_cast<std::int64_t>(rules.interview->questions[progress.question].answers.size());
   }
-  return InterviewChoices;
+  return InterviewScriptChoices;
 }
 
 } // namespace

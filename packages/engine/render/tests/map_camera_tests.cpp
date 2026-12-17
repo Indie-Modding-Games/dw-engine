@@ -7,6 +7,8 @@
 #include <cmath>
 #include <cstdint>
 
+#include "RoomCamera.hpp"
+
 using dwe::render::BackgroundPoint;
 using dwe::render::MapCamera;
 using dwe::render::mapCameraDesc;
@@ -17,8 +19,7 @@ namespace {
 // Two real cameras from the extracted maps: an open town square and a small room.
 const OriginalMapCamera town{
     .viewpoint = {0, -4301, -5973}, .reference = {0, 0, -256}, .projection = 1813, .tiles = {6, 5}};
-const OriginalMapCamera room{
-    .viewpoint = {-650, -800, -1400}, .reference = {0, 0, 0}, .projection = 686, .tiles = {5, 3}};
+using dwe::render::testing::roomCamera;
 const OriginalMapCamera smallRoom{
     .viewpoint = {-209, -392, -769}, .reference = {68, 0, -3}, .projection = 373, .tiles = {3, 2}};
 
@@ -188,7 +189,7 @@ TEST_CASE("the raw camera is doubled and turned into world space") {
 }
 
 TEST_CASE("the reference point projects to the centre of the background") {
-  for (const auto& raw : {town, room, smallRoom}) {
+  for (const auto& raw : {town, roomCamera, smallRoom}) {
     const MapCamera camera{mapCameraDesc(raw)};
     const auto point = camera.projectToBackground(mapCameraDesc(raw).target);
     REQUIRE(point.has_value());
@@ -210,7 +211,7 @@ TEST_CASE("projections match the original's fixed-point pipeline within a pixel"
     checkAgainstOriginal(town, {2800, 0, -2500}, 2400);
   }
   SUBCASE("room") {
-    checkAgainstOriginal(room, {150, 0, 100}, 500);
+    checkAgainstOriginal(roomCamera, {150, 0, 100}, 500);
   }
   SUBCASE("small room") {
     checkAgainstOriginal(smallRoom, {0, 0, 0}, 250);
@@ -218,7 +219,7 @@ TEST_CASE("projections match the original's fixed-point pipeline within a pixel"
 }
 
 TEST_CASE("the matrices agree with the helpers") {
-  MapCamera camera{mapCameraDesc(room)};
+  MapCamera camera{mapCameraDesc(roomCamera)};
   camera.setViewport({1920.0F, 1080.0F});
   camera.follow(toWorld({100, 0, 50}));
   for (const glm::ivec3 point : samplePoints(500)) {
@@ -281,11 +282,11 @@ TEST_CASE("any viewport shows at least the original's window, wider or taller, n
 // The death scene hides the scenery while it changes map (DOOA_tickDissolve, changeToDeathMap):
 // the new map's camera is never prepared then, and its pixel scale sizes the scene's glows.
 TEST_CASE("a camera made for a known viewport has its scale and picture from the start") {
-  const MapCamera camera{mapCameraDesc(room), {1280.0F, 720.0F}};
+  const MapCamera camera{mapCameraDesc(roomCamera), {1280.0F, 720.0F}};
   CHECK(camera.scale() == doctest::Approx(3.0F));
   CHECK(camera.viewportSize().x == doctest::Approx(1280.0F));
   CHECK(camera.visibleSize().y == doctest::Approx(240.0F));
-  const auto point = camera.projectToBackground(mapCameraDesc(room).target);
+  const auto point = camera.projectToBackground(mapCameraDesc(roomCamera).target);
   REQUIRE(point.has_value());
   CHECK(point.value_or(BackgroundPoint{}).pixel.x ==
         doctest::Approx(camera.desc().backgroundSize.x / 2.0F));
@@ -326,7 +327,7 @@ TEST_CASE("a background narrower than the window is centred between bars") {
 }
 
 TEST_CASE("picking the ground gives back the point under the cursor") {
-  for (const auto& raw : {town, room}) {
+  for (const auto& raw : {town, roomCamera}) {
     MapCamera camera{mapCameraDesc(raw)};
     camera.setViewport({2560.0F, 1080.0F});
     camera.follow(toWorld({100, 0, -100}));
@@ -344,7 +345,7 @@ TEST_CASE("picking the ground gives back the point under the cursor") {
 }
 
 TEST_CASE("points behind the camera do not project") {
-  const MapCamera camera{mapCameraDesc(room)};
+  const MapCamera camera{mapCameraDesc(roomCamera)};
   const glm::vec3 behind = (camera.desc().eye * 2.0F) - camera.desc().target;
   CHECK_FALSE(camera.projectToBackground(behind).has_value());
   CHECK_FALSE(camera.worldToWindow(behind).has_value());

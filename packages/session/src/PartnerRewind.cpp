@@ -6,6 +6,7 @@
 #include <PartnerRewind.hpp>
 #include <SaveSections.hpp>
 #include <SectionRules.hpp>
+#include <SessionConstants.hpp>
 #include <YamlReader.hpp>
 
 #include <array>
@@ -23,7 +24,7 @@ using core::YamlNode;
 using game::partner::EventKind;
 using game::partner::StatBlock;
 
-constexpr std::string_view SectionText = "the partner's rewind and rite";
+constexpr std::string_view RewindSectionText = "the partner's rewind and rite";
 constexpr std::string_view DevolveKey = "devolve";
 constexpr std::string_view DevolveNeedsKey = "devolve_needs_new_game_plus";
 constexpr std::string_view RiteFromKey = "rite_from_level";
@@ -31,20 +32,12 @@ constexpr std::string_view KeepsakeKey = "keepsake";
 constexpr std::string_view KeepsakeHappinessKey = "keepsake_happiness";
 constexpr std::string_view IntroKey = "intro";
 constexpr std::string_view LineKey = "line";
-constexpr std::string_view SpeciesKey = "species";
 constexpr std::string_view NewGamePlusKey = "new_game_plus";
 constexpr std::string_view KeepsakePendingKey = "keepsake_pending";
 constexpr std::string_view LineStatsKey = "line_stats";
 constexpr std::string_view ArrivedKey = "arrived";
 constexpr std::string_view IntroSeenKey = "intro_seen";
 constexpr std::string_view StatsText = "the stats a form arrived with";
-// The keys of the stats, in the order of game::partner::AllStats.
-constexpr std::array<std::string_view, game::partner::StatCount> StatKeys{
-    "hp", "mp", "offense", "defense", "speed", "brain"};
-
-YamlNode flag(bool value) {
-  return YamlNode::scalar(value ? "true" : "false");
-}
 
 bool optionalFlag(YamlReader& reader, const YamlNode& node, std::string_view key) {
   const YamlNode* value = node.find(key);
@@ -63,7 +56,7 @@ YamlNode statsNode(const std::optional<StatBlock>& stats) {
   return node;
 }
 
-std::optional<StatBlock> readStats(YamlReader& reader, const YamlNode& node) {
+std::optional<StatBlock> readRewindStats(YamlReader& reader, const YamlNode& node) {
   if (YamlReader::isNull(node) || !reader.expectKeys(node, StatsText,
                                                      {StatKeys[0], StatKeys[1], StatKeys[2],
                                                       StatKeys[3], StatKeys[4], StatKeys[5]})) {
@@ -82,7 +75,7 @@ std::optional<StatBlock> readStats(YamlReader& reader, const YamlNode& node) {
 core::Result<PartnerRewindRules> readPartnerRewindRules(const ruleset::Section& section) {
   YamlReader reader;
   PartnerRewindRules rules;
-  if (!reader.expectKeys(section.node, SectionText, {},
+  if (!reader.expectKeys(section.node, RewindSectionText, {},
                          {DevolveKey, DevolveNeedsKey, RiteFromKey, KeepsakeKey,
                           KeepsakeHappinessKey, IntroKey})) {
     return std::unexpected{reader.error(section.file)};
@@ -126,9 +119,9 @@ public:
     root.set(std::string{LineStatsKey}, std::move(lineStats));
     root.set(std::string{SpeciesKey}, YamlNode::scalar(state_->species));
     root.set(std::string{ArrivedKey}, statsNode(state_->arrived));
-    root.set(std::string{NewGamePlusKey}, flag(state_->newGamePlus));
-    root.set(std::string{KeepsakePendingKey}, flag(state_->keepsakePending));
-    root.set(std::string{IntroSeenKey}, flag(state_->introSeen));
+    root.set(std::string{NewGamePlusKey}, flagNode(state_->newGamePlus));
+    root.set(std::string{KeepsakePendingKey}, flagNode(state_->keepsakePending));
+    root.set(std::string{IntroSeenKey}, flagNode(state_->introSeen));
     return root;
   }
 
@@ -144,11 +137,11 @@ public:
       if (const YamlNode* lineStats = state.find(LineStatsKey)) {
         const auto stats = reader.sequence(*lineStats, LineStatsKey);
         for (std::size_t index = 0; index < stats.size() && index < read.line.size(); ++index) {
-          read.line.at(index).stats = readStats(reader, stats[index]);
+          read.line.at(index).stats = readRewindStats(reader, stats[index]);
         }
       }
       if (const YamlNode* arrived = state.find(ArrivedKey)) {
-        read.arrived = readStats(reader, *arrived);
+        read.arrived = readRewindStats(reader, *arrived);
       }
       read.species = reader.text(reader.field(state, SpeciesKey));
       read.newGamePlus = optionalFlag(reader, state, NewGamePlusKey);

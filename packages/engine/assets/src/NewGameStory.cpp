@@ -17,7 +17,7 @@ namespace {
 using core::YamlNode;
 
 constexpr std::string_view NewGameStoryId = "data/new_game_story";
-constexpr std::string_view Context = "new game story";
+constexpr std::string_view NewGameStoryContext = "new game story";
 // script_interp.c: initializeScripts clears this many trigger bits.
 constexpr std::int32_t TriggerCount = 800;
 
@@ -64,9 +64,9 @@ NewGameOpening opening(YamlReader& reader, const YamlNode& node) {
 } // namespace
 
 core::Result<NewGameStory> parseNewGameStory(std::string_view yaml) {
-  auto document =
-      readYamlDocument(yaml, Context, "the new game story", {"map", "script", "triggers_set"},
-                       {"agreed", "triggers_unknown", "opening"});
+  auto document = readYamlDocument(yaml, NewGameStoryContext, "the new game story",
+                                   {"map", "script", "triggers_set"},
+                                   {"agreed", "triggers_unknown", "opening"});
   if (!document) {
     return std::unexpected{document.error()};
   }
@@ -87,7 +87,7 @@ core::Result<NewGameStory> parseNewGameStory(std::string_view yaml) {
   if (const YamlNode* found = root.find("opening"); found != nullptr) {
     story.opening = opening(reader, *found);
   }
-  return reader.finish(std::move(story), Context);
+  return reader.finish(std::move(story), NewGameStoryContext);
 }
 
 core::Result<std::optional<NewGameStory>> loadNewGameStory(const VirtualFileSystem& vfs) {

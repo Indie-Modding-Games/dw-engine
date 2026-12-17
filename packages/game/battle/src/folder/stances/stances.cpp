@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <optional>
 
+#include "core/BattleNumbers.hpp"
 #include "folder/BattleFormulas.hpp"
 #include "folder/fighters.hpp"
 #include "folder/folder.hpp"
@@ -15,7 +16,6 @@ namespace dwe::game::battle {
 
 namespace {
 
-constexpr std::int32_t Hundred = 100;
 // Distance keeps the fighter between this share of its preferred distance (squared) and all of it.
 constexpr std::int64_t DistanceBandPercent = 80;
 

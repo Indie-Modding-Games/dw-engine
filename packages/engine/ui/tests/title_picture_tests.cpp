@@ -19,16 +19,16 @@ namespace {
 
 using fixture::Screen;
 
-struct Window {
+struct TitleWindow {
   int width = 0;
   int height = 0;
 };
 
 // 16:9 at two sizes, 21:9, 16:10 and 4:3.
-constexpr std::array Windows{
-    Window{.width = 1920, .height = 1080}, Window{.width = 2560, .height = 1440},
-    Window{.width = 2560, .height = 1080}, Window{.width = 1680, .height = 1050},
-    Window{.width = 1440, .height = 1080}};
+constexpr std::array TitleWindows{
+    TitleWindow{.width = 1920, .height = 1080}, TitleWindow{.width = 2560, .height = 1440},
+    TitleWindow{.width = 2560, .height = 1080}, TitleWindow{.width = 1680, .height = 1050},
+    TitleWindow{.width = 1440, .height = 1080}};
 
 // TITLE2's columns mirrored on its left (skin.yaml: ow-title-wide) and its logo's rectangles in its
 // pixels (the badge on top, then the body and the wordmark).
@@ -64,14 +64,14 @@ std::array<Ui::Rect, 2> logoIn(const Ui::Rect& picture) {
   return logo;
 }
 
-void checkCovers(const Ui::Rect& picture, const Window& window) {
+void checkCovers(const Ui::Rect& picture, const TitleWindow& window) {
   CHECK(picture.left <= Tolerance);
   CHECK(picture.top <= Tolerance);
   CHECK(picture.right >= static_cast<float>(window.width) - Tolerance);
   CHECK(picture.bottom >= static_cast<float>(window.height) - Tolerance);
 }
 
-void checkInsideAndOffLogo(const Ui::Rect& box, const Window& window,
+void checkInsideAndOffLogo(const Ui::Rect& box, const TitleWindow& window,
                            const std::array<Ui::Rect, 2>& logo) {
   CHECK(box.left >= -Tolerance);
   CHECK(box.top >= -Tolerance);
@@ -85,7 +85,7 @@ void checkInsideAndOffLogo(const Ui::Rect& box, const Window& window,
 } // namespace
 
 TEST_CASE("the title's picture covers the window, its logo whole and the menu off it") {
-  for (const Window& window : Windows) {
+  for (const TitleWindow& window : TitleWindows) {
     CAPTURE(window.width);
     CAPTURE(window.height);
     Screen screen{"main_menu"};
@@ -160,7 +160,7 @@ TEST_CASE("a 4:3 window draws the title as the original, and the option off keep
 }
 
 TEST_CASE("the slot list stays in the window over the larger picture") {
-  for (const Window& window : Windows) {
+  for (const TitleWindow& window : TitleWindows) {
     CAPTURE(window.width);
     CAPTURE(window.height);
     Screen screen{"save_slots"};

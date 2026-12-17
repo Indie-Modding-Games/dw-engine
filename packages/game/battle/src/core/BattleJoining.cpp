@@ -4,11 +4,11 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "core/BattleNumbers.hpp"
+
 namespace dwe::game::battle {
 
 namespace {
-
-constexpr std::int32_t Hundred = 100;
 
 bool carries(std::span<const std::string> inventory, const std::string& item) {
   return std::ranges::find(inventory, item) != inventory.end();

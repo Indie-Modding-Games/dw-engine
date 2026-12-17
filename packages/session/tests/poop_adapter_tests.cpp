@@ -24,11 +24,11 @@ using dwe::session::testing::TestPacks;
 
 namespace {
 
-constexpr std::string_view Map = "map/test";
+constexpr std::string_view PoopMap = "map/test";
 constexpr Tile Standing{.x = 40, .y = 40};
 // Facing the original's rotation 0 puts the pile one row up (createPoopPile).
 constexpr Tile InFront{.x = 40, .y = 39};
-constexpr std::int32_t PileSize = 12;
+constexpr std::int32_t PoopPileSize = 12;
 
 std::unique_ptr<GameSession> sessionWithPoop(const TestPacks& packs, PoopAdapter*& poop) {
   auto adapter = std::make_unique<PoopAdapter>();
@@ -49,20 +49,20 @@ TEST_CASE("a pile the partner left waits for the field, which places it in front
   CHECK_FALSE(poop->store().nextPending().has_value());
 
   poop->routePartnerEvent(*session,
-                          PartnerEvent{.kind = EventKind::PoopedOnGround, .value = PileSize});
+                          PartnerEvent{.kind = EventKind::PoopedOnGround, .value = PoopPileSize});
   REQUIRE(poop->store().nextPending().has_value());
-  CHECK(poop->store().nextPending().value_or(dwe::session::PendingPile{}).size == PileSize);
-  const auto placed = poop->store().placePending(*session, Map, Standing, 0);
+  CHECK(poop->store().nextPending().value_or(dwe::session::PendingPile{}).size == PoopPileSize);
+  const auto placed = poop->store().placePending(*session, PoopMap, Standing, 0);
   REQUIRE(placed.has_value());
   CHECK(placed.value_or(Tile{}) == InFront);
   CHECK_FALSE(poop->store().nextPending().has_value());
 
-  const auto piles = poop->store().onMap(Map);
+  const auto piles = poop->store().onMap(PoopMap);
   REQUIRE(piles.size() == 1);
-  CHECK(piles.front().size == PileSize);
+  CHECK(piles.front().size == PoopPileSize);
   CHECK(poop->store().onMap("map/other").empty());
-  CHECK(poop->store().remove(Map, InFront) == PileSize);
-  CHECK(poop->store().onMap(Map).empty());
+  CHECK(poop->store().remove(PoopMap, InFront) == PoopPileSize);
+  CHECK(poop->store().onMap(PoopMap).empty());
 }
 
 TEST_CASE("the piles go in the save and come back") {
@@ -70,8 +70,8 @@ TEST_CASE("the piles go in the save and come back") {
   PoopAdapter* saving = nullptr;
   auto saved = sessionWithPoop(packs, saving);
   saving->routePartnerEvent(*saved,
-                            PartnerEvent{.kind = EventKind::PoopedOnGround, .value = PileSize});
-  REQUIRE(saving->store().placePending(*saved, Map, Standing, 0).has_value());
+                            PartnerEvent{.kind = EventKind::PoopedOnGround, .value = PoopPileSize});
+  REQUIRE(saving->store().placePending(*saved, PoopMap, Standing, 0).has_value());
   auto file = saved->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   REQUIRE(file->sections.contains("poop_piles"));
@@ -80,13 +80,13 @@ TEST_CASE("the piles go in the save and come back") {
   auto loaded = sessionWithPoop(packs, loading);
   const auto read = loaded->saves().loadFile(*file);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
-  const auto piles = loading->store().onMap(Map);
+  const auto piles = loading->store().onMap(PoopMap);
   REQUIRE(piles.size() == 1);
   CHECK(piles.front().tile == InFront);
-  CHECK(piles.front().size == PileSize);
+  CHECK(piles.front().size == PoopPileSize);
 
   REQUIRE(loaded->startNewGame().has_value());
-  CHECK(loading->store().onMap(Map).empty());
+  CHECK(loading->store().onMap(PoopMap).empty());
 }
 
 TEST_CASE("the original's piles play their scene and are found nearer when small") {

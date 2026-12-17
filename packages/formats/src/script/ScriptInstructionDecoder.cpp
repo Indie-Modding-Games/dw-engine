@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "script/ScriptOpcodes.hpp"
+#include "script/listing_vocabulary.hpp"
 
 namespace dwe::formats::script::disassembly {
 
@@ -88,7 +89,7 @@ private:
   std::uint32_t at_;
 };
 
-constexpr std::array<std::string_view, 6> CompareNames = {"eq", "ne", "ge", "le", "gt", "lt"};
+using vocabulary::CompareNames;
 
 // The test of an IF entry by its code: bits 3-5 pick the kind and, for the extended kind 0x20, the
 // low bits the test.

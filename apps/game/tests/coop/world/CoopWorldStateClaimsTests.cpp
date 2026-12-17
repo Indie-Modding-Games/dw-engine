@@ -10,7 +10,7 @@ using namespace dwe::app::test::coop_world_state;
 TEST_CASE("a chest taken by two players within one round trip gives its item to one of them") {
   using State = FieldItemClaim::State;
   SUBCASE("the host and a guest: the host's take is at once, the guest's claim comes too late") {
-    Session session;
+    WorldSession session;
     REQUIRE(session.hostGame.takeChest());
     session.firstGame.claimTake(true, 0);
     session.exchange();
@@ -27,7 +27,7 @@ TEST_CASE("a chest taken by two players within one round trip gives its item to 
     CHECK(session.firstGame.items.chests().slots()[0]->taken);
   }
   SUBCASE("two guests: the first claim the host reads gets it, the other is refused") {
-    Session session;
+    WorldSession session;
     session.firstGame.claimTake(true, 0);
     session.secondGame.claimTake(true, 0);
     session.exchange();
@@ -54,7 +54,7 @@ TEST_CASE("a chest taken by two players within one round trip gives its item to 
 
 TEST_CASE("an item on the ground goes to the one player who picks it up, once") {
   using State = FieldItemClaim::State;
-  Session session;
+  WorldSession session;
   REQUIRE(session.hostGame.items.ground().spawn(meatItem(), {.column = 4, .row = 5}, 0.0F));
   REQUIRE(session.hostGame.items.ground().spawn(medicineItem(), {.column = 6, .row = 5}, 0.0F));
   session.exchange();
@@ -102,7 +102,7 @@ TEST_CASE("an item on the ground goes to the one player who picks it up, once") 
 
 TEST_CASE("a guest's granted pick-up of the last item on the ground leaves its slot readable") {
   using State = FieldItemClaim::State;
-  Session session;
+  WorldSession session;
   REQUIRE(session.hostGame.items.ground().spawn(meatItem(), {.column = 4, .row = 5}, 0.0F));
   session.exchange();
   REQUIRE(session.firstGame.items.ground().at(0));
@@ -120,7 +120,7 @@ TEST_CASE("a guest's granted pick-up of the last item on the ground leaves its s
 TEST_CASE("a guest's step from before the host reset the room does not outlive the reset") {
   constexpr std::int32_t Path = 161;
   constexpr std::int32_t NextPath = 162;
-  Session session;
+  WorldSession session;
   REQUIRE(session.firstGame.story.setTrigger(Path, true));
   session.exchange();
   session.exchange();

@@ -62,7 +62,7 @@ constexpr std::int32_t StepCount = 13;
 // A ring's step n is FISH_SPRITES[n + 4]; a splash's FISH_SPRITES[n - 1].
 constexpr std::int32_t RingSpriteOffset = 4;
 
-constexpr float FixedOne = 4096.0F;
+constexpr float EffectFixedOne = 4096.0F;
 
 FishSprite spriteOf(const SpriteEntry& entry) {
   return {.texel = {entry.u0, entry.v0 - ImageTop},
@@ -197,7 +197,7 @@ std::optional<FishSprite> rippleSprite(const Ripple& ripple) {
 float rippleUnitsPerTexel(std::int32_t mapScale, std::int32_t rippleScale) {
   // (mapScale * scale) >> 12, then each corner's (offset * that) >> 12.
   const std::int64_t perAxis = (static_cast<std::int64_t>(mapScale) * rippleScale) >> 12;
-  return static_cast<float>(perAxis) / FixedOne;
+  return static_cast<float>(perAxis) / EffectFixedOne;
 }
 
 } // namespace dwe::game::fishing

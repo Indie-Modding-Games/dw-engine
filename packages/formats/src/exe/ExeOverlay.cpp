@@ -15,8 +15,8 @@ namespace {
 
 using bytes::ByteCursor;
 
-constexpr std::array<std::byte, 4> Magic = {std::byte{'M'}, std::byte{'W'}, std::byte{'o'},
-                                            std::byte{'1'}};
+constexpr std::array<std::byte, 4> OverlayMagic = {std::byte{'M'}, std::byte{'W'}, std::byte{'o'},
+                                                   std::byte{'1'}};
 constexpr std::size_t IdPadding = 3;     // bytes 5 to 7
 constexpr std::size_t SizesPadding = 12; // bytes 0x14 to 0x1F
 constexpr std::size_t NameSize = 0x20;
@@ -262,7 +262,7 @@ constexpr OverlayLayout Shop = {
 // data from config/<build>/<overlay>.yaml. Neither SHOP_REL.BIN nor DGET_REL.BIN has a
 // stored-memory offset: neither has
 // *_bss data.
-constexpr std::array Layouts = {
+constexpr std::array OverlayFileLayouts = {
     battle("BTL_REL.BIN", 0x21374),
     battle("STD_REL.BIN", 0x28B84),
     battle("VS_REL.BIN", 0x1EBB0),
@@ -350,7 +350,7 @@ core::Result<OverlayHeader> readOverlayHeader(std::span<const std::byte> file, s
         std::format("no room for a 0x{:X}-byte header at 0x{:X}", OverlayHeaderSize, offset));
   }
   ByteCursor c{file.subspan(offset, OverlayHeaderSize)};
-  if (!std::ranges::equal(c.take(Magic.size()), Magic)) {
+  if (!std::ranges::equal(c.take(OverlayMagic.size()), OverlayMagic)) {
     return core::fail(std::format("no \"MWo1\" header at 0x{:X}", offset));
   }
   OverlayHeader header;
@@ -374,11 +374,11 @@ core::Result<OverlayHeader> readOverlayHeader(std::span<const std::byte> file, s
 }
 
 std::span<const OverlayLayout> overlayLayouts() {
-  return Layouts;
+  return OverlayFileLayouts;
 }
 
 std::optional<OverlayLayout> findOverlayLayout(std::string_view version, std::string_view path) {
-  for (const OverlayLayout& layout : Layouts) {
+  for (const OverlayLayout& layout : OverlayFileLayouts) {
     if (layout.version == version && layout.path == path) {
       return layout;
     }

@@ -21,7 +21,7 @@ PatternNode nodeOf(PatternNode::Kind kind) {
   return node;
 }
 
-bool isDecimalDigit(char c) {
+bool isRegexDigit(char c) {
   return c >= '0' && c <= '9';
 }
 
@@ -34,7 +34,7 @@ bool isPrintableAscii(char c) {
 }
 
 bool isPunctuation(char c) {
-  return isPrintableAscii(c) && c != ' ' && !isDecimalDigit(c) && (c < 'a' || c > 'z') &&
+  return isPrintableAscii(c) && c != ' ' && !isRegexDigit(c) && (c < 'a' || c > 'z') &&
          (c < 'A' || c > 'Z');
 }
 
@@ -305,7 +305,7 @@ private:
     ++position_;
     const auto number = [this]() -> std::optional<std::size_t> {
       const std::size_t start = position_;
-      while (!atEnd() && isDecimalDigit(peek())) {
+      while (!atEnd() && isRegexDigit(peek())) {
         ++position_;
       }
       std::size_t value = 0;

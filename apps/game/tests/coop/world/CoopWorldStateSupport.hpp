@@ -66,7 +66,7 @@ inline bool sharedRule(const coop::WorldEdit& edit) {
 }
 
 // One game of the session: its story, its ground and chests, on its map.
-struct Game {
+struct WorldGame {
   StoryState story;
   FieldItems items{{.groundSlots = 11, .chestSlots = 2, .reachCells = 1}};
   std::string mapId = "room";
@@ -75,7 +75,7 @@ struct Game {
   // The item notice's take waiting for the host (a guest's game only sends it).
   FieldItemClaim claim;
 
-  Game() {
+  WorldGame() {
     items.enterMap(mapId);
     REQUIRE(items.chests().spawn({.item = itemTable().handleOf(itemTable().entries().front()),
                                   .position = {-1235.0F, 0.0F, -1587.0F},
@@ -146,15 +146,15 @@ inline void deliver(const std::vector<CoopOutgoing>& out, coop::PlayerId from,
 }
 
 // A host and two guests in session, each game agreed with the host (syncs taken).
-struct Session {
-  Game hostGame;
-  Game firstGame;
-  Game secondGame;
+struct WorldSession {
+  WorldGame hostGame;
+  WorldGame firstGame;
+  WorldGame secondGame;
   CoopHostWorld host{"Host", "agumon"};
   CoopGuestWorld first{1};
   CoopGuestWorld second{2};
 
-  Session() {
+  WorldSession() {
     REQUIRE(host.join("One", "gabumon", Millis{0}) == coop::PlayerId{1});
     REQUIRE(host.join("Two", "patamon", Millis{0}) == coop::PlayerId{2});
     exchange();

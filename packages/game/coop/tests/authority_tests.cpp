@@ -11,6 +11,8 @@
 #include <string>
 #include <vector>
 
+#include "support/Millis.hpp"
+
 using namespace dwe::game::coop;
 namespace net = dwe::net;
 
@@ -33,9 +35,7 @@ PlayerPose poseAt(std::int32_t x, std::string map = "mayo01") {
   return {.mapId = std::move(map), .x = x, .y = 0, .z = 0, .yaw = 0, .motion = Motion::Idle};
 }
 
-net::Millis ms(std::int64_t value) {
-  return net::Millis{value};
-}
+using dwe::game::coop::test::ms;
 
 // A session with the host on mayo01 and one guest put at x = 0 (epoch 1).
 WorldAuthority sessionWithGuest() {

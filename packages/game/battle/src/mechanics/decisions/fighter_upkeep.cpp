@@ -10,9 +10,6 @@ namespace dwe::game::battle {
 
 namespace {
 
-// A wait ends when its counter drops under this (battle_main.c: cooldown < 2).
-constexpr std::int32_t WaitEndsBelow = 2;
-
 // battle_main.c: BTL_increaseSpeedBuffer.
 void growSpeedReserve(const BattleContext& context, Fighter& fighter) {
   const SpeedReserveRules& rules = context.rules->speedReserve;

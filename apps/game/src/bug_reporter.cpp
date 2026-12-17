@@ -24,7 +24,7 @@ namespace {
 
 constexpr std::string_view ReportsFolderName = "reports";
 // How long the toast stays on screen, in seconds.
-constexpr double ToastSeconds = 2.5;
+constexpr double ReporterToastSeconds = 2.5;
 // Reports made in the same second on the same map get a number: -2, -3...
 constexpr int MaxSameSecondReports = 100;
 
@@ -164,7 +164,7 @@ void BugReporter::update(ui::UiScreens& ui, double frameSeconds) {
   // The toast shows once the screenshot is taken, so it is not in it.
   if (shot_ && *shot_ != Shot::Waiting) {
     shot_.reset();
-    toastSeconds_ = ToastSeconds;
+    toastSeconds_ = ReporterToastSeconds;
     ui.show(BugReportDocument);
     return;
   }

@@ -6,6 +6,7 @@
 
 #include <array>
 #include <format>
+#include <ostream>
 #include <string>
 #include <string_view>
 
@@ -18,22 +19,26 @@ namespace {
 using fixture::checkInside;
 using fixture::Screen;
 
-struct Window {
+struct ScreenWindow {
   int width = 0;
   int height = 0;
   float scale = 1.0F;
+
+  friend std::ostream& operator<<(std::ostream& stream, const ScreenWindow& window) {
+    return stream << window.width << "x" << window.height << " at " << window.scale;
+  }
 };
 
 // 16:10 at the scale step the speech box first ran out at, 16:9 and 4:3 at larger steps, a small
 // window at the largest.
-constexpr std::array Windows{
-    Window{.width = 1680, .height = 1050, .scale = 1.15F},
-    Window{.width = 1280, .height = 720, .scale = 1.3F},
-    Window{.width = 1920, .height = 1080, .scale = 1.3F},
-    Window{.width = 1920, .height = 1080, .scale = 1.5F},
-    Window{.width = 1024, .height = 768, .scale = 1.5F},
-    Window{.width = 1280, .height = 720, .scale = 2.0F},
-    Window{.width = 800, .height = 600, .scale = 2.0F},
+constexpr std::array ScreenWindows{
+    ScreenWindow{.width = 1680, .height = 1050, .scale = 1.15F},
+    ScreenWindow{.width = 1280, .height = 720, .scale = 1.3F},
+    ScreenWindow{.width = 1920, .height = 1080, .scale = 1.3F},
+    ScreenWindow{.width = 1920, .height = 1080, .scale = 1.5F},
+    ScreenWindow{.width = 1024, .height = 768, .scale = 1.5F},
+    ScreenWindow{.width = 1280, .height = 720, .scale = 2.0F},
+    ScreenWindow{.width = 800, .height = 600, .scale = 2.0F},
 };
 
 // The speech box with the speaker's row and three rows of text, the most it holds.
@@ -54,23 +59,25 @@ void publishSpeech(Ui& ui) {
   ui.setSetting("story_textbox.revision", 1.0);
 }
 
-Ui::Rect windowRect(const Window& window) {
+Ui::Rect windowRect(const ScreenWindow& window) {
   return fixture::windowOf(window.width, window.height);
+}
+
+void fitScreenToWindow(Screen& screen, std::string_view skin, const ScreenWindow& window) {
+  screen.skin(skin);
+  screen.ui->resize(window.width, window.height);
+  screen.ui->setScale(window.scale);
 }
 
 } // namespace
 
 TEST_CASE("the speech box and its rows stay inside the window at every UI scale") {
   for (const std::string_view skin : {"original", "modern"}) {
-    for (const Window& window : Windows) {
+    for (const ScreenWindow& window : ScreenWindows) {
       CAPTURE(skin);
-      CAPTURE(window.width);
-      CAPTURE(window.height);
-      CAPTURE(window.scale);
+      CAPTURE(window);
       Screen screen{"story_textbox"};
-      screen.skin(skin);
-      screen.ui->resize(window.width, window.height);
-      screen.ui->setScale(window.scale);
+      fitScreenToWindow(screen, skin, window);
       screen.ui->show("story_textbox");
       publishSpeech(*screen.ui);
       screen.frames();
@@ -107,14 +114,11 @@ TEST_CASE("a speech box that fits the window is drawn where it is laid out") {
 
 TEST_CASE("the notices in the speech box's place stay inside the window at every UI scale") {
   for (const std::string_view document : {"field_item_notice", "award_notice"}) {
-    for (const Window& window : Windows) {
+    for (const ScreenWindow& window : ScreenWindows) {
       CAPTURE(document);
-      CAPTURE(window.width);
-      CAPTURE(window.scale);
+      CAPTURE(window);
       Screen screen{document};
-      screen.skin("original");
-      screen.ui->resize(window.width, window.height);
-      screen.ui->setScale(window.scale);
+      fitScreenToWindow(screen, "original", window);
       screen.ui->show(document);
       screen.frames();
       const auto box = screen.ui->elementDrawnRect(document, "box");
@@ -126,15 +130,11 @@ TEST_CASE("the notices in the speech box's place stay inside the window at every
 
 TEST_CASE("the partner's status page stays inside the window at every UI scale") {
   for (const std::string_view skin : {"original", "modern"}) {
-    for (const Window& window : Windows) {
+    for (const ScreenWindow& window : ScreenWindows) {
       CAPTURE(skin);
-      CAPTURE(window.width);
-      CAPTURE(window.height);
-      CAPTURE(window.scale);
+      CAPTURE(window);
       Screen screen{"partner_menu", "es"};
-      screen.skin(skin);
-      screen.ui->resize(window.width, window.height);
-      screen.ui->setScale(window.scale);
+      fitScreenToWindow(screen, skin, window);
       screen.ui->setSetting("status_extras", true);
       screen.ui->show("partner_menu", true);
       screen.frames(30);
@@ -164,14 +164,12 @@ TEST_CASE("the partner's status page stays inside the window at every UI scale")
 
 TEST_CASE("the carer's level on the partner's status page covers nothing of the panel (#444)") {
   for (const std::string_view skin : {"original", "modern", "pixel", "devvago"}) {
-    for (const Window window : {Window{.width = 1280, .height = 720, .scale = 1.0F},
-                                Window{.width = 1024, .height = 768, .scale = 1.0F}}) {
+    for (const ScreenWindow window : {ScreenWindow{.width = 1280, .height = 720, .scale = 1.0F},
+                                      ScreenWindow{.width = 1024, .height = 768, .scale = 1.0F}}) {
       CAPTURE(skin);
       CAPTURE(window.width);
       Screen screen{"partner_menu", "es"};
-      screen.skin(skin);
-      screen.ui->resize(window.width, window.height);
-      screen.ui->setScale(window.scale);
+      fitScreenToWindow(screen, skin, window);
       screen.ui->setSetting("status_extras", true);
       screen.ui->setSetting("poop_care.on", true);
       screen.ui->setSetting("poop_care.kit", true);

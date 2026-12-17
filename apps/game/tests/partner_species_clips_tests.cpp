@@ -25,6 +25,7 @@
 #include <string>
 #include <string_view>
 #include <tuple>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -36,15 +37,15 @@ constexpr std::array<std::string_view, 3> ExtraRulesets{"todas", "todas_oculto",
                                                         "todas_oculto_mega"};
 constexpr std::uint32_t IdleClip = 0;
 
-struct Content {
+struct ClipsContent {
   assets::VirtualFileSystem vfs;
   assets::PartnerClipBook book;
   assets::CharacterModel partner;
   std::filesystem::path speciesFolder;
 };
 
-std::optional<Content> openContent(const assets::DiskFileSystem& disk,
-                                   const std::filesystem::path& content) {
+std::optional<ClipsContent> openContent(const assets::DiskFileSystem& disk,
+                                        const std::filesystem::path& content) {
   auto packs = assets::findPacks(disk, content);
   REQUIRE(packs.has_value());
   packs->packs.push_back({.path = DWE_GAME_PACK, .kind = assets::FoundPack::Kind::Folder});
@@ -59,13 +60,31 @@ std::optional<Content> openContent(const assets::DiskFileSystem& disk,
   REQUIRE(partner.has_value());
   const std::filesystem::path folder =
       std::filesystem::path{partner->model.str()}.parent_path().parent_path();
-  return Content{.vfs = std::move(*vfs),
-                 .book = std::move(*book),
-                 .partner = std::move(*partner),
-                 .speciesFolder = folder};
+  return ClipsContent{.vfs = std::move(*vfs),
+                      .book = std::move(*book),
+                      .partner = std::move(*partner),
+                      .speciesFolder = folder};
 }
 
-std::optional<assets::ModelData> modelOf(const Content& content, std::string_view species) {
+// The user's extracted content (DWE_CONTENT) opened on `disk`, or none when it is not set.
+std::optional<ClipsContent> userClipsContent(const assets::DiskFileSystem& disk) {
+  const std::optional<std::filesystem::path> path = test_support::userContent();
+  if (!path) {
+    MESSAGE("DWE_CONTENT is not set: skipping the test on the extracted content");
+    return std::nullopt;
+  }
+  std::optional<ClipsContent> content = openContent(disk, *path);
+  REQUIRE(content.has_value());
+  return content;
+}
+
+assets::RaiseTable clipsRaiseTable(const ClipsContent& content) {
+  auto raise = assets::loadRaiseTable(content.vfs, *assets::AssetId::parse("data/raise"));
+  REQUIRE(raise.has_value());
+  return std::move(*raise);
+}
+
+std::optional<assets::ModelData> modelOf(const ClipsContent& content, std::string_view species) {
   const auto id = assets::AssetId::parse(
       (content.speciesFolder / std::string{species} / "model").generic_string());
   REQUIRE(id.has_value());
@@ -77,7 +96,7 @@ std::optional<assets::ModelData> modelOf(const Content& content, std::string_vie
 // the ruleset's stand-ins, then the walk or idle for any partner animation still missing. Returns
 // the clips that last step had to fill.
 std::map<std::uint32_t, std::uint32_t>
-asPartner(const Content& content, std::string_view species, assets::ModelData& model,
+asPartner(const ClipsContent& content, std::string_view species, assets::ModelData& model,
           const std::map<std::uint32_t, std::uint32_t>& standIns) {
   if (const assets::PartnerClipRecipe* recipe = content.book.find(species)) {
     const auto donor = animation::partnerDonor(content.book, *recipe, [&](std::string_view id) {
@@ -97,7 +116,7 @@ asPartner(const Content& content, std::string_view species, assets::ModelData& m
 }
 
 // Every clip a partner plays (the book's and its techniques') is there, moves and ends.
-void checkPlayedClips(const Content& content, const assets::DigimonRow& row,
+void checkPlayedClips(const ClipsContent& content, const assets::DigimonRow& row,
                       const assets::ModelData& own, const assets::ModelData& model) {
   std::vector<std::uint32_t> wanted = content.book.clips;
   for (std::size_t slot = 0; slot < row.moves.size(); ++slot) {
@@ -124,8 +143,8 @@ void checkPlayedClips(const Content& content, const assets::DigimonRow& row,
 }
 
 // Its own clips that move stay as the disc has them.
-void checkOwnClipsKept(const Content& content, std::string_view id, const assets::ModelData& own,
-                       const assets::ModelData& model) {
+void checkOwnClipsKept(const ClipsContent& content, std::string_view id,
+                       const assets::ModelData& own, const assets::ModelData& model) {
   for (const assets::AnimationClip& clip : own.clips) {
     CAPTURE(clip.name);
     const assets::AnimationClip* kept = clip.id ? model.findClip(*clip.id) : nullptr;
@@ -146,16 +165,12 @@ void checkOwnClipsKept(const Content& content, std::string_view id, const assets
 // story and battle code asks for and for each technique of its row, a clip that moves and is not
 // its idle (apps/docs/modules/content/extra-species-animations.md).
 TEST_CASE("the user's disc, extracted: every new partner species plays every partner clip") {
-  const std::optional<std::filesystem::path> path = test_support::userContent();
-  if (!path) {
-    MESSAGE("DWE_CONTENT is not set: skipping the test on the extracted content");
+  const assets::DiskFileSystem disk;
+  const std::optional<ClipsContent> content = userClipsContent(disk);
+  if (!content) {
     return;
   }
-  const assets::DiskFileSystem disk;
-  const std::optional<Content> content = openContent(disk, *path);
-  REQUIRE(content.has_value());
-  const auto raise = assets::loadRaiseTable(content->vfs, *assets::AssetId::parse("data/raise"));
-  REQUIRE(raise.has_value());
+  const assets::RaiseTable raise = clipsRaiseTable(*content);
 
   std::set<std::string> checked;
   for (const std::string_view name : ExtraRulesets) {
@@ -167,7 +182,7 @@ TEST_CASE("the user's disc, extracted: every new partner species plays every par
     const auto species = ruleset::loadPatchedDigimonTable(content->vfs, *rules);
     REQUIRE_MESSAGE(species.has_value(), (species ? "" : species.error().message));
     for (const auto& [id, patch] : extra->species) {
-      if (raise->find(id) != nullptr) {
+      if (raise.find(id) != nullptr) {
         continue;
       }
       CAPTURE(id);
@@ -190,16 +205,12 @@ TEST_CASE("the user's disc, extracted: every new partner species plays every par
 // The original's partner forms get nothing made or stood in: no recipe, no ruleset stand-in, and
 // the field plays their own clips as the disc has them.
 TEST_CASE("the user's disc, extracted: the original's partners keep their own clips") {
-  const std::optional<std::filesystem::path> path = test_support::userContent();
-  if (!path) {
-    MESSAGE("DWE_CONTENT is not set: skipping the test on the extracted content");
+  const assets::DiskFileSystem disk;
+  const std::optional<ClipsContent> content = userClipsContent(disk);
+  if (!content) {
     return;
   }
-  const assets::DiskFileSystem disk;
-  const std::optional<Content> content = openContent(disk, *path);
-  REQUIRE(content.has_value());
-  const auto raise = assets::loadRaiseTable(content->vfs, *assets::AssetId::parse("data/raise"));
-  REQUIRE(raise.has_value());
+  const assets::RaiseTable raise = clipsRaiseTable(*content);
   std::vector<ruleset::SpeciesExtra> extras;
   for (const std::string_view name :
        {"original", "oculto", "oculto_mega", "todas", "todas_oculto", "todas_oculto_mega"}) {
@@ -210,7 +221,7 @@ TEST_CASE("the user's disc, extracted: the original's partners keep their own cl
     extras.push_back(std::move(*extra));
   }
   std::size_t compared = 0;
-  for (const assets::RaiseRow& raised : raise->raise) {
+  for (const assets::RaiseRow& raised : raise.raise) {
     if (!raised.digimon) {
       continue;
     }
@@ -243,14 +254,11 @@ TEST_CASE("the user's disc, extracted: the original's partners keep their own cl
 // Any species can be the partner through the developer's evolve, the story scenes' character
 // copies too: each walks and runs on a clip that moves, as the scripted walks and the field ask.
 TEST_CASE("the user's disc, extracted: every species with a model walks and runs as the partner") {
-  const std::optional<std::filesystem::path> path = test_support::userContent();
-  if (!path) {
-    MESSAGE("DWE_CONTENT is not set: skipping the test on the extracted content");
+  const assets::DiskFileSystem disk;
+  const std::optional<ClipsContent> content = userClipsContent(disk);
+  if (!content) {
     return;
   }
-  const assets::DiskFileSystem disk;
-  const std::optional<Content> content = openContent(disk, *path);
-  REQUIRE(content.has_value());
   const auto table =
       assets::loadDigimonTable(content->vfs, *assets::AssetId::parse("data/digimon"));
   REQUIRE_MESSAGE(table.has_value(), (table ? "" : table.error().message));

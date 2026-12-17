@@ -34,7 +34,7 @@ return { script = 9, sections = {
 } }
 )lua";
 
-struct Visit {
+struct VendingVisit {
   std::int64_t money = 1000;
   std::int64_t meat = 0;
   bool bagFull = false;
@@ -48,7 +48,7 @@ struct Bag {
   bool refused = false;
 };
 
-Played buyFromMachine(const PatchPacks& packs, const Visit& visit, Bag& bag) {
+Played buyFromMachine(const PatchPacks& packs, const VendingVisit& visit, Bag& bag) {
   bag = {.money = visit.money, .meat = visit.meat, .full = visit.bagFull};
   StoryPlay play{packs.files()};
   for (const std::string_view call :

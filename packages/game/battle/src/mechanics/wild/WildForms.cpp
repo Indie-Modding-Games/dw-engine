@@ -6,11 +6,12 @@
 #include <optional>
 #include <string>
 
+#include "core/BattleNumbers.hpp"
+
 namespace dwe::game::battle {
 
 namespace {
 
-constexpr std::int64_t Hundred = 100;
 constexpr std::int32_t PoolCap = 9999;
 constexpr std::size_t FormTechniques = 3;
 
@@ -18,9 +19,9 @@ bool technique(const BattleMove& move) {
   return move.power > 0 && !move.finisher && !move.counter && !supports(move);
 }
 
-std::int32_t scaled(std::int32_t value, std::int32_t percent, std::int32_t cap) {
+std::int32_t formScaled(std::int32_t value, std::int32_t percent, std::int32_t cap) {
   const auto grown = static_cast<std::int32_t>(
-      std::min<std::int64_t>(static_cast<std::int64_t>(value) * percent / Hundred, cap));
+      std::min<std::int64_t>(static_cast<std::int64_t>(value) * percent / WideHundred, cap));
   return std::max(value, grown);
 }
 
@@ -85,12 +86,12 @@ std::optional<Combatant> wildFormOf(const Combatant& enemy, const assets::Digimo
   }
   form.movePriorities.at(FinisherSlot) = enemy.movePriorities.at(FinisherSlot);
   const CombatStats& from = enemy.stats;
-  form.stats = {.maxHp = scaled(from.maxHp, statPercent, PoolCap),
-                .maxMp = scaled(from.maxMp, statPercent, PoolCap),
-                .offense = scaled(from.offense, statPercent, statCap),
-                .defense = scaled(from.defense, statPercent, statCap),
-                .speed = scaled(from.speed, statPercent, statCap),
-                .brain = scaled(from.brain, statPercent, statCap)};
+  form.stats = {.maxHp = formScaled(from.maxHp, statPercent, PoolCap),
+                .maxMp = formScaled(from.maxMp, statPercent, PoolCap),
+                .offense = formScaled(from.offense, statPercent, statCap),
+                .defense = formScaled(from.defense, statPercent, statCap),
+                .speed = formScaled(from.speed, statPercent, statCap),
+                .brain = formScaled(from.brain, statPercent, statCap)};
   form.hp = form.stats.maxHp;
   form.mp = form.stats.maxMp;
   form.chargeMode = enemy.chargeMode;
@@ -104,7 +105,7 @@ std::optional<Combatant> wildFormOf(const Combatant& enemy, const assets::Digimo
 
 std::int32_t wildStatPercent(const WildEvolutionRules& rules, std::int32_t level) {
   const auto found = rules.statPercent.find(level);
-  return found != rules.statPercent.end() ? found->second : static_cast<std::int32_t>(Hundred);
+  return found != rules.statPercent.end() ? found->second : static_cast<std::int32_t>(WideHundred);
 }
 
 } // namespace dwe::game::battle

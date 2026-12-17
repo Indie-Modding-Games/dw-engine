@@ -20,7 +20,7 @@ using core::original::sin512;
 
 // CLOUD_FX_SPRITE: 32 x 32 texels at v 0x80 of the page (row 0 of the image), its point the
 // middle; the GsSPRITE's scale is in 4096ths.
-constexpr float CloudSide = 32.0F;
+constexpr float FieldCloudSide = 32.0F;
 constexpr float ScaleOne = 4096.0F;
 // renderSprite sorts at distance >> 4 below 0x1000.
 constexpr float SpriteFarDepth = 0x1000 * 16.0F;
@@ -31,10 +31,10 @@ constexpr std::array<std::int32_t, 3> ParticleCounts{0x19, 0x30, 0x14};
 // page (row 64 of the image), mirrored into four; its size scales by VIEWPORT_DISTANCE * 8 over
 // the depth, in 1024ths of the 63 texels.
 constexpr std::int32_t FlashState = 2;
-constexpr std::int32_t FlashScaleTimes = 8;
+constexpr std::int32_t FieldFlashScaleTimes = 8;
 constexpr std::int32_t FlashTexels = 63;
 constexpr std::int32_t FlashShift = 10;
-constexpr glm::vec2 GlowImageSize{128.0F, 128.0F};
+constexpr glm::vec2 FieldGlowImageSize{128.0F, 128.0F};
 constexpr glm::vec2 FlashTexel{64.0F, 64.0F};
 constexpr float FlashSide = 64.0F;
 // The particles spread along sin (512 a turn) of 0 to 0x6E over the timer, >> 7.
@@ -213,12 +213,12 @@ void drawCloud(std::vector<Sorted>& sorted, const FieldEffectView& view, const F
     return;
   }
   const float side =
-      CloudSide * look(game::battle::CloudFxScale) / ScaleOne * view.focalLength / depth;
+      FieldCloudSide * look(game::battle::CloudFxScale) / ScaleOne * view.focalLength / depth;
   const auto u = static_cast<float>(game::battle::CloudFxU.at(state));
   sorted.push_back(
       {.depth = depth,
        .prim = upright(view.frame.clip(world), glm::vec2{side / 2.0F}, {u, 0.0F},
-                       glm::vec2{CloudSide}, EffectImageSize, *view.images.clouds,
+                       glm::vec2{FieldCloudSide}, EffectImageSize, *view.images.clouds,
                        glm::vec4{glm::vec3{look(game::battle::CloudFxShade) / ShadeOne}, 1.0F})});
 }
 
@@ -234,10 +234,10 @@ void drawFlash(std::vector<Sorted>& sorted, const FieldEffectView& view, const F
     if (depth <= 0.0F || order <= OrderMin || order >= OrderMax) {
       continue;
     }
-    const auto scale =
-        static_cast<std::int64_t>((static_cast<std::int64_t>(spark.spread[3].at(i)) *
-                                   static_cast<std::int64_t>(view.focalLength * FlashScaleTimes)) /
-                                  static_cast<std::int64_t>(depth));
+    const auto scale = static_cast<std::int64_t>(
+        (static_cast<std::int64_t>(spark.spread[3].at(i)) *
+         static_cast<std::int64_t>(view.focalLength * FieldFlashScaleTimes)) /
+        static_cast<std::int64_t>(depth));
     const std::int64_t reach = (scale * FlashTexels) >> FlashShift;
     if (reach <= 0) {
       continue;
@@ -248,7 +248,7 @@ void drawFlash(std::vector<Sorted>& sorted, const FieldEffectView& view, const F
                          .texture = *view.images.glow,
                          .texel = FlashTexel,
                          .side = glm::vec2{FlashSide},
-                         .imageSize = GlowImageSize};
+                         .imageSize = FieldGlowImageSize};
     for (const ScenePrim& quarter : glowQuarters(glow)) {
       sorted.push_back({.depth = depth, .prim = quarter});
     }

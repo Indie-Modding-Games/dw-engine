@@ -12,19 +12,13 @@
 #include <cstdint>
 #include <optional>
 
+#include "actors/ClipFade.hpp"
 #include "actors/FieldCast.hpp"
 #include "scene/FieldCore.hpp"
 
 namespace dwe::app {
 
-namespace {
-
-// anim.c: startAnimation switches clips at once, for the player, the partner and the NPCs alike;
-// the partner ends a clip's pass before its walk changes (partner.c: partnerTickWalking, in
-// game::field::PartnerFollow), which is what keeps it from popping.
-constexpr float ClipFadeSeconds = 0.0F;
-
-} // namespace
+namespace {} // namespace
 
 void PartnerFollowLook::setPartnerMood(const game::partner::Conditions& conditions,
                                        std::int32_t happiness) {

@@ -13,6 +13,7 @@
 #include <utility>
 #include <vector>
 
+#include "mechanics/effects/EffectNumbers.hpp"
 #include "mechanics/effects/EffectOp.hpp"
 #include "mechanics/effects/effect_math.hpp"
 
@@ -24,7 +25,6 @@ namespace fx = effect_math;
 
 using assets::EffectWidth;
 
-constexpr std::int32_t ByteMask = 0xFF;
 // BTL_addParticleEmitter: the start offset is the strength * 16, the speed strength / 8 * 16 and
 // the slowing strength / 160 * 16.
 constexpr std::int32_t EmitterOffsetScale = 16;
@@ -60,8 +60,6 @@ constexpr std::int32_t FlashFadeEnd = 0x14;
 constexpr std::int32_t FlashSwellAngle = 0x1EB;
 constexpr std::int32_t FlashSwellFrames = 0x17;
 constexpr std::int32_t FlashSwellSize = 300;
-
-constexpr std::int32_t FixedShift = 12;
 
 std::int16_t short16(std::int32_t value) {
   return static_cast<std::int16_t>(fx::toShort(value));

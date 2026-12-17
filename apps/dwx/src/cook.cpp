@@ -46,7 +46,7 @@ using core::YamlNode;
 // The cache key of files copied without a cooker.
 constexpr std::string_view CopyKey = "copy";
 
-constexpr std::array Registry = {
+constexpr std::array CookerRegistry = {
     Cooker{.name = "texture",
            .version = 3,
            .sourceExtension = "png",
@@ -135,7 +135,7 @@ struct Job {
 // The most threads a cook uses. Assets are independent, so they are hashed and cooked in parallel;
 // whatever depends on their order is decided between the parallel steps, so the output does not
 // depend on the number of threads.
-constexpr unsigned MaxThreads = 16;
+constexpr unsigned CookMaxThreads = 16;
 
 // Runs task(0) to task(count - 1) on several threads and returns when all are done.
 template <typename Task>
@@ -146,7 +146,7 @@ void runInParallel(std::size_t count, const Task& task) {
       task(index);
     }
   };
-  const unsigned threadCount = std::clamp(std::thread::hardware_concurrency(), 1U, MaxThreads);
+  const unsigned threadCount = std::clamp(std::thread::hardware_concurrency(), 1U, CookMaxThreads);
   std::vector<std::jthread> threads;
   for (unsigned i = 1; i < threadCount; ++i) {
     threads.emplace_back(worker);
@@ -389,7 +389,7 @@ bool isWithin(const std::filesystem::path& path, const std::filesystem::path& fo
 }
 
 std::span<const Cooker> cookers() {
-  return Registry;
+  return CookerRegistry;
 }
 
 const Cooker* findCooker(std::span<const Cooker> registry, std::string_view extension) {

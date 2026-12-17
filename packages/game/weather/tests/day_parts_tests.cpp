@@ -11,6 +11,8 @@
 #include <sstream>
 #include <string>
 
+#include "ClimatePack.hpp"
+
 namespace {
 
 using dwe::game::weather::ClimateArea;
@@ -18,20 +20,8 @@ using dwe::game::weather::ClimateRules;
 using dwe::game::weather::DayPart;
 using dwe::game::weather::Season;
 using dwe::game::weather::WeatherKind;
-
-ClimateRules packRules() {
-  std::ifstream file{std::filesystem::path{DWE_GAME_PACK} / "field" / "weather.yaml"};
-  std::stringstream text;
-  text << file.rdbuf();
-  auto rules = dwe::game::weather::parseClimateRules(text.str());
-  REQUIRE(rules.has_value());
-  return *rules;
-}
-
-std::size_t slotOf(WeatherKind kind) {
-  return static_cast<std::size_t>(std::ranges::find(dwe::game::weather::RolledKinds, kind) -
-                                  dwe::game::weather::RolledKinds.begin());
-}
+using weather_test::packRules;
+using weather_test::slotOf;
 
 } // namespace
 

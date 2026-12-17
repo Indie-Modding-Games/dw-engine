@@ -21,7 +21,7 @@ using game::save::SlotId;
 using game::save::SlotInfo;
 using game::save::SlotKind;
 
-constexpr std::string_view SlotList = "save.slot";
+constexpr std::string_view SaveSlotList = "save.slot";
 
 std::string_view stateName(SlotInfo::State state) {
   switch (state) {
@@ -96,7 +96,7 @@ void addEntry(screens::ScreenSettings& settings, std::size_t index, const SlotIn
               const SaveNames& names) {
   const auto add = [&](std::string_view field, ui::UiValue value) {
     settings.push_back(
-        {.name = screens::listEntryName(SlotList, index, field), .value = std::move(value)});
+        {.name = screens::listEntryName(SaveSlotList, index, field), .value = std::move(value)});
   };
   add("kind", std::string{info.slot.kind == SlotKind::Manual ? "slot" : "autosave"});
   add("number", static_cast<double>(info.slot.index));

@@ -42,7 +42,7 @@ std::optional<FolderAsset> folderAssetOf(std::string_view asset) {
   return std::nullopt;
 }
 
-std::string textOf(const std::vector<std::byte>& bytes) {
+std::string filesTextOf(const std::vector<std::byte>& bytes) {
   return {reinterpret_cast<const char*>(bytes.data()), bytes.size()};
 }
 
@@ -84,7 +84,7 @@ readSpeciesFile(const VirtualFileSystem& files, const SpeciesFileSet& set, std::
     return std::nullopt;
   }
   return files.read(found->second).transform([](const std::vector<std::byte>& bytes) {
-    return std::optional{textOf(bytes)};
+    return std::optional{filesTextOf(bytes)};
   });
 }
 
@@ -99,7 +99,7 @@ core::Result<std::string> hashSpeciesFiles(const VirtualFileSystem& files,
           return std::unexpected{bytes.error()};
         }
         hashed += std::format("{}\n{}\n", asset.str(), bytes->size());
-        hashed += textOf(*bytes);
+        hashed += filesTextOf(*bytes);
       }
     }
   }

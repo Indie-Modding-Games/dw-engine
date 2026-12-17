@@ -14,7 +14,7 @@ namespace {
 using core::YamlNode;
 using namespace original;
 
-YamlNode quotedText(std::string_view text) {
+YamlNode joinQuotedText(std::string_view text) {
   return YamlNode::scalar(std::string{text}, YamlNode::ScalarStyle::Quoted);
 }
 
@@ -47,12 +47,12 @@ void unblock(YamlNode& row, const YamlNode& block, const std::array<KeyPair, N>&
 
 YamlNode keyed(std::string_view key, std::string_view id, std::int32_t index) {
   YamlNode row = YamlNode::mapping();
-  row.set(std::string{key}, quotedText(id));
+  row.set(std::string{key}, joinQuotedText(id));
   row.set(std::string{IndexKey}, number(index));
   return row;
 }
 
-YamlNode movesOf(const YamlNode& species) {
+YamlNode joinMovesOf(const YamlNode& species) {
   YamlNode moves = YamlNode::sequence();
   const YamlNode* list = species.find(MovesKey);
   const std::size_t used = list != nullptr && list->isSequence() ? list->items().size() : 0;
@@ -65,7 +65,7 @@ YamlNode movesOf(const YamlNode& species) {
 YamlNode digimonRow(const OriginalSpecies& species) {
   const YamlNode& file = species.species;
   YamlNode row = YamlNode::mapping();
-  row.set(std::string{IdKey}, quotedText(species.id));
+  row.set(std::string{IdKey}, joinQuotedText(species.id));
   YamlNode original = blockOf(file, OriginalKey);
   original.set(std::string{IndexKey}, number(species.index));
   unblock(row, original, OriginalBlock);
@@ -74,7 +74,7 @@ YamlNode digimonRow(const OriginalSpecies& species) {
   row.set("level", valueOr(file, "level"));
   const YamlNode& battle = blockOf(file, BattleKey);
   unblock(row, battle, BattleBlock);
-  row.set(std::string{MovesKey}, movesOf(file));
+  row.set(std::string{MovesKey}, joinMovesOf(file));
   if (const YamlNode* fx = battle.find(ConditionFxKey)) {
     row.set(std::string{ConditionFxKey}, *fx);
   }
@@ -98,7 +98,7 @@ YamlNode requirementRow(const OriginalSpecies& species, const YamlNode& requirem
 YamlNode statsRow(const OriginalSpecies& species, const YamlNode& stats) {
   YamlNode row = keyed(TargetKey, species.id, species.index);
   unblock(row, stats, StatsBlock);
-  row.set(std::string{TargetDigimonKey}, quotedText(species.id));
+  row.set(std::string{TargetDigimonKey}, joinQuotedText(species.id));
   return row;
 }
 
@@ -156,7 +156,7 @@ YamlNode tableOf(std::string_view section, YamlNode rows) {
 void addNames(const OriginalSpecies& species, std::map<std::string, YamlNode, std::less<>>& names) {
   for (const auto& [language, name] : species.names) {
     auto [table, added] = names.try_emplace(language, YamlNode::mapping());
-    table->second.set(std::format("{}.{}", NamesBlock, species.id), quotedText(name));
+    table->second.set(std::format("{}.{}", NamesBlock, species.id), joinQuotedText(name));
   }
 }
 
@@ -196,7 +196,7 @@ core::Result<OriginalTablesView> joinOriginalTables(std::span<const OriginalSpec
   view.evolution.set(std::string{StatsGainsSection}, std::move(lists.statsGains));
   view.evolution.set(std::string{PathsSection}, std::move(lists.paths));
   if (!lists.cells.items().empty()) {
-    view.chart.set(std::string{ImageKey}, quotedText(lists.chartImage));
+    view.chart.set(std::string{ImageKey}, joinQuotedText(lists.chartImage));
     view.chart.set(std::string{ChartEntries}, std::move(lists.cells));
   }
   return view;

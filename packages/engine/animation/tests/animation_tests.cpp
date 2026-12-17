@@ -30,10 +30,10 @@ using dwe::assets::NodeTransform;
 
 namespace {
 
-constexpr float TicksPerSecond = 20.0F;
+constexpr float AnimationTicksPerSecond = 20.0F;
 
 double ticks(double n) {
-  return n / static_cast<double>(TicksPerSecond);
+  return n / static_cast<double>(AnimationTicksPerSecond);
 }
 
 glm::vec4 turnY(float degrees) {
@@ -57,7 +57,7 @@ ModelData testModel() {
   std::vector<glm::vec4> root;
   std::vector<glm::vec4> turn;
   for (int t = 0; t < 5; ++t) {
-    times.push_back(static_cast<float>(t) / TicksPerSecond);
+    times.push_back(static_cast<float>(t) / AnimationTicksPerSecond);
     root.emplace_back(0, 0, 10 * t, 0);
     turn.push_back(turnY(10.0F * static_cast<float>(t)));
   }
@@ -69,9 +69,9 @@ ModelData testModel() {
                      .frameCount = 5,
                      .loops = {{.firstTick = 1, .lastTick = 4, .count = std::nullopt}},
                      .endsInLoop = true,
-                     .repeat = dwe::assets::ClipRepeat{.start = 1 / TicksPerSecond,
-                                                       .end = 4 / TicksPerSecond,
-                                                       .gap = 1 / TicksPerSecond},
+                     .repeat = dwe::assets::ClipRepeat{.start = 1 / AnimationTicksPerSecond,
+                                                       .end = 4 / AnimationTicksPerSecond,
+                                                       .gap = 1 / AnimationTicksPerSecond},
                      .rootMotionNode = 0,
                      .channels = {},
                      .sounds = {}};
@@ -84,13 +84,13 @@ ModelData testModel() {
   AnimationClip lift;
   lift.name = "anim_05";
   lift.id = 5;
-  lift.duration = 2 / TicksPerSecond;
+  lift.duration = 2 / AnimationTicksPerSecond;
   lift.ticksPerSecond = 20;
   lift.tickCount = 3;
   lift.rootMotionNode = 0;
   lift.channels.push_back({.node = 1,
                            .path = ChannelPath::Translation,
-                           .times = {0, 1 / TicksPerSecond, 2 / TicksPerSecond},
+                           .times = {0, 1 / AnimationTicksPerSecond, 2 / AnimationTicksPerSecond},
                            .values = {{0, 10, 0, 0}, {0, 15, 0, 0}, {0, 20, 0, 0}}});
   model.clips.push_back(lift);
   return model;
@@ -157,8 +157,8 @@ TEST_CASE("root motion keeps going through every repeat") {
 TEST_CASE("a loop over the whole clip does not move the root in its step back") {
   const ModelData model = testModel();
   AnimationClip whole = *model.findClip(2U);
-  whole.repeat =
-      dwe::assets::ClipRepeat{.start = 0.0F, .end = 4 / TicksPerSecond, .gap = 1 / TicksPerSecond};
+  whole.repeat = dwe::assets::ClipRepeat{
+      .start = 0.0F, .end = 4 / AnimationTicksPerSecond, .gap = 1 / AnimationTicksPerSecond};
   // One round: ticks 0 to 4 move 40 units, then the step back to tick 0 holds still.
   CHECK(rootMotion(model, whole, ticks(4.5)).z == doctest::Approx(40.0F));
   CHECK(rootMotion(model, whole, ticks(5.0)).z == doctest::Approx(40.0F));
@@ -236,15 +236,15 @@ TEST_CASE("a clip plays its sounds on the ticks it leaves, on every round of its
   AnimationClip run{
       .name = "anim_03",
       .id = 3,
-      .duration = 12 / TicksPerSecond,
+      .duration = 12 / AnimationTicksPerSecond,
       .ticksPerSecond = 20,
       .tickCount = 13,
       .frameCount = 13,
       .loops = {{.firstTick = 1, .lastTick = 12, .count = std::nullopt}},
       .endsInLoop = true,
-      .repeat = dwe::assets::ClipRepeat{.start = 1 / TicksPerSecond,
-                                        .end = 12 / TicksPerSecond,
-                                        .gap = 1 / TicksPerSecond},
+      .repeat = dwe::assets::ClipRepeat{.start = 1 / AnimationTicksPerSecond,
+                                        .end = 12 / AnimationTicksPerSecond,
+                                        .gap = 1 / AnimationTicksPerSecond},
       .rootMotionNode = std::nullopt,
       .channels = {},
       .sounds = {{.tick = 2, .bank = 1, .sound = 27}, {.tick = 8, .bank = 1, .sound = 27}}};

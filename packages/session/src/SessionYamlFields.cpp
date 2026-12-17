@@ -1,3 +1,4 @@
+#include <SessionConstants.hpp>
 #include <SessionMessages.hpp>
 #include <SessionYamlFields.hpp>
 
@@ -7,14 +8,6 @@
 namespace dwe::session {
 
 namespace {
-
-constexpr std::string_view SlotKey = "slot";
-constexpr std::string_view SoundKey = "sound";
-constexpr std::string_view ItemKey = "item";
-constexpr std::string_view CountKey = "count";
-constexpr std::string_view FailSoundKey = "fail_sound";
-constexpr std::string_view TradeSoundKey = "trade_sound";
-constexpr std::string_view MapKey = "map";
 
 std::int32_t fieldAtLeast(assets::YamlReader& reader, const core::YamlNode& parent,
                           std::string_view key, std::int32_t least, std::string_view problem) {

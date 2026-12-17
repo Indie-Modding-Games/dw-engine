@@ -7,14 +7,14 @@
 #include <cstdint>
 #include <vector>
 
+#include "support/Millis.hpp"
+
 using namespace dwe::game::coop;
 namespace net = dwe::net;
 
 namespace {
 
-net::Millis ms(std::int64_t value) {
-  return net::Millis{value};
-}
+using dwe::game::coop::test::ms;
 
 } // namespace
 

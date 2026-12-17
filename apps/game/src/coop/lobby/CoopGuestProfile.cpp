@@ -20,10 +20,10 @@
 
 namespace dwe::app {
 namespace {
-constexpr std::string_view PartnerSection = "partner";
+constexpr std::string_view ProfilePartnerSection = "partner";
 constexpr std::string_view ModeSection = "mode";
 constexpr std::string_view ModeIdKey = "id";
-static_assert(CoopGuestOwnSections[0] == PartnerSection);
+static_assert(CoopGuestOwnSections[0] == ProfilePartnerSection);
 static_assert(CoopGuestOwnSections[1] == session::MovesSaveName);
 static_assert(CoopGuestOwnSections[2] == session::EvolutionSaveName);
 static_assert(CoopGuestOwnSections[3] == session::InventorySaveName);
@@ -101,7 +101,7 @@ core::Result<CoopGuestPartnerProfile> extractCoopGuestPartnerProfile(std::string
   if (!parsed)
     return std::unexpected{parsed.error()};
 
-  const auto section = parsed->sections.find(PartnerSection);
+  const auto section = parsed->sections.find(ProfilePartnerSection);
   if (section == parsed->sections.end()) {
     return core::fail("cooperative guest save has no partner section");
   }
@@ -133,13 +133,13 @@ core::Result<std::string> hostWorldWithGuestPartner(std::string_view hostSaveTex
     return std::unexpected{guest.error()};
 
   host->sections.insert_or_assign(
-      std::string{PartnerSection},
+      std::string{ProfilePartnerSection},
       game::save::SavedSection{.version = game::partner::PartnerStateVersion,
                                .state = game::partner::toYaml(guest->state)});
   if (auto parsedGuest = game::save::parseSaveFile(guestSaveText)) {
     takeGuestPlayerPage(*host, *parsedGuest);
     for (const std::string_view name : CoopGuestOwnSections) {
-      if (name == PartnerSection) {
+      if (name == ProfilePartnerSection) {
         continue;
       }
       if (const auto own = parsedGuest->sections.find(name); own != parsedGuest->sections.end()) {

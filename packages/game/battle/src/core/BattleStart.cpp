@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "core/BattleCore.hpp"
+#include "core/BattleNumbers.hpp"
 #include "core/TechniqueCommands.hpp"
 #include "core/aftermath.hpp"
 #include "core/battle_system.hpp"
@@ -29,7 +30,6 @@ namespace dwe::game::battle {
 
 namespace {
 
-constexpr std::int32_t Hundred = 100;
 // battle_setup.c: BTL_initializeCombat: BATTLE_FRAME_COUNT starts at 1.
 constexpr std::int64_t FirstFrame = 1;
 

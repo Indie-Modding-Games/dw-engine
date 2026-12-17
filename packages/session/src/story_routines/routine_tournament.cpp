@@ -5,13 +5,13 @@ namespace dwe::session {
 
 namespace {
 
-constexpr game::story::RoutineNumber Routine = 6;
+constexpr game::story::RoutineNumber TournamentRoutineNumber = 6;
 
 } // namespace
 
 // Routine 6: a tournament of the arena (tournament.c:128 scriptStartTournament).
 core::Result<void> registerTournamentRoutine(StoryScenesContext& scenes) {
-  return registerScreenRoutine(scenes, Routine, StoryScreen::Tournament, true);
+  return registerScreenRoutine(scenes, TournamentRoutineNumber, StoryScreen::Tournament, true);
 }
 
 } // namespace dwe::session

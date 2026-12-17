@@ -31,7 +31,7 @@ Rml::ColourbPremultiplied colourOf(unsigned rgb, float opacity) {
       .ToPremultiplied(opacity);
 }
 
-struct ElementData {
+struct BoxElementData {
   Rml::Geometry geometry;
 };
 
@@ -64,16 +64,16 @@ public:
     if (!mesh) {
       return Rml::Decorator::INVALID_DECORATORDATAHANDLE;
     }
-    auto* data = new ElementData{render->MakeGeometry(std::move(mesh))};
+    auto* data = new BoxElementData{render->MakeGeometry(std::move(mesh))};
     return reinterpret_cast<Rml::DecoratorDataHandle>(data);
   }
 
   void ReleaseElementData(Rml::DecoratorDataHandle handle) const override {
-    delete reinterpret_cast<ElementData*>(handle);
+    delete reinterpret_cast<BoxElementData*>(handle);
   }
 
   void RenderElement(Rml::Element* element, Rml::DecoratorDataHandle handle) const override {
-    reinterpret_cast<ElementData*>(handle)->geometry.Render(
+    reinterpret_cast<BoxElementData*>(handle)->geometry.Render(
         element->GetAbsoluteOffset(Rml::BoxArea::Border));
   }
 

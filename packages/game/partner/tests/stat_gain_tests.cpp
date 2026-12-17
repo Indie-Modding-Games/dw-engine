@@ -29,7 +29,7 @@ TrainingRequest boostedHpCourse() {
           .hasTrainingManual = true};
 }
 
-StatBlock trained(Raising& raising) {
+StatBlock trainedOnce(Raising& raising) {
   auto result = raising.partner().activities().train(boostedHpCourse(), raising.clock());
   REQUIRE_MESSAGE(result.has_value(), testing::errorOf(result));
   return result->gains;
@@ -40,7 +40,7 @@ StatBlock trained(Raising& raising) {
 TEST_CASE("stat gains: a training gain stops at 999") {
   OriginalRuleset original;
   Raising raising(original.rules());
-  const StatBlock gains = trained(raising);
+  const StatBlock gains = trainedOnce(raising);
   CHECK(gains[Stat::Hp] == 999);
   CHECK(gains[Stat::Offense] == 20);
   CHECK(raising.state().stats.base[Stat::Hp] == 1999);
@@ -51,10 +51,10 @@ TEST_CASE("stat gains: the cap is the ruleset's value") {
   OriginalRuleset original;
   original.set("care", "limits.stat_gain_max", "5000");
   Raising uncapped(original.rules());
-  CHECK(trained(uncapped)[Stat::Hp] == 1040);
+  CHECK(trainedOnce(uncapped)[Stat::Hp] == 1040);
   original.set("care", "limits.stat_gain_max", "50");
   Raising low(original.rules());
-  const StatBlock gains = trained(low);
+  const StatBlock gains = trainedOnce(low);
   CHECK(gains[Stat::Hp] == 50);
   CHECK(gains[Stat::Offense] == 20);
 }

@@ -24,12 +24,11 @@
 #include <utility>
 #include <vector>
 
+#include "AssetsTestValues.hpp"
+
 namespace {
 
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::assets::testing::errorOf;
 
 // Made-up items in the shape dwx writes.
 constexpr std::string_view FixtureItems = R"(items:

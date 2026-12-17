@@ -32,7 +32,7 @@ constexpr std::string_view StoryPrefix = "story/";
 constexpr std::string_view PatchFolder = "story/patches/";
 constexpr std::string_view LinesSuffix = "_lines";
 
-std::string textOf(const std::vector<std::byte>& bytes) {
+std::string storyTextOf(const std::vector<std::byte>& bytes) {
   std::string text(bytes.size(), '\0');
   std::ranges::transform(bytes, text.begin(), [](std::byte b) { return static_cast<char>(b); });
   return text;
@@ -184,7 +184,7 @@ core::Result<std::string> readPackText(const assets::VirtualFileSystem& files,
   if (!bytes) {
     return std::unexpected{bytes.error()};
   }
-  return textOf(*bytes);
+  return storyTextOf(*bytes);
 }
 
 // Every story module of the packs with the packs' story patches applied, read back, by the script

@@ -4,7 +4,6 @@
 
 #include <doctest/doctest.h>
 
-#include <cstddef>
 #include <cstdint>
 #include <map>
 #include <optional>
@@ -12,13 +11,13 @@
 #include <variant>
 #include <vector>
 
+#include "StoryTestPorts.hpp"
+
 using namespace dwe::game::story;
 
 namespace {
 
 // The original ruleset's numbers (rules/original/story_scenes.yaml).
-constexpr std::int64_t Triggers = 800;
-constexpr std::int64_t Variables = 256;
 constexpr std::int64_t Predefined = 250;
 constexpr std::int64_t FirstEnemy = 251;
 constexpr std::int64_t NoEnemy = 255;
@@ -34,30 +33,7 @@ constexpr StoryBattleRules Rules{.outcomeVariable = 255,
                                  .showNameVariable = 6,
                                  .showNameNever = 2};
 
-class FakeState final : public StoryStatePort {
-public:
-  [[nodiscard]] std::int64_t triggerCount() const override { return Triggers; }
-  [[nodiscard]] std::int64_t variableCount() const override { return Variables; }
-  [[nodiscard]] dwe::core::Result<bool> trigger(std::int64_t trigger) const override {
-    return triggers_.at(static_cast<std::size_t>(trigger));
-  }
-  dwe::core::Result<void> setTrigger(std::int64_t trigger, bool set) override {
-    triggers_.at(static_cast<std::size_t>(trigger)) = set;
-    return {};
-  }
-  [[nodiscard]] dwe::core::Result<std::int64_t> variable(std::int64_t variable) const override {
-    return variables_.at(static_cast<std::size_t>(variable));
-  }
-  dwe::core::Result<void> setVariable(std::int64_t variable, std::int64_t value) override {
-    variables_.at(static_cast<std::size_t>(variable)) = value;
-    return {};
-  }
-
-private:
-  std::vector<bool> triggers_ = std::vector<bool>(static_cast<std::size_t>(Triggers));
-  std::vector<std::int64_t> variables_ =
-      std::vector<std::int64_t>(static_cast<std::size_t>(Variables));
-};
+using BattleFakeState = dwe::game::story::tests::SizedStoryState;
 
 // A map whose NPCs have the script ids `entities` names; the player was touched by `touchedBy`.
 class FakeBattle final : public StoryBattlePort {
@@ -116,7 +92,7 @@ struct StartedBattle {
     REQUIRE(task.has_value());
   }
 
-  FakeState state;
+  BattleFakeState state;
   FakeBattle battle = bridge();
   ScreenHistory screens = walkedIntoMap5();
   StoryBattles battles{state, battle, screens, Rules};
@@ -133,7 +109,7 @@ void checkFights(const FakeBattle& battle, std::int64_t entity) {
 } // namespace
 
 TEST_CASE("a battle with none predefined fights the NPC that touched the player") {
-  FakeState state;
+  BattleFakeState state;
   FakeBattle battle = bridge();
   ScreenHistory screens;
   StoryBattles battles{state, battle, screens, Rules};
@@ -144,7 +120,7 @@ TEST_CASE("a battle with none predefined fights the NPC that touched the player"
 }
 
 TEST_CASE("a predefined battle fights the NPCs its variables name, turned into entities") {
-  FakeState state;
+  BattleFakeState state;
   REQUIRE(state.setVariable(Predefined, 1));
   REQUIRE(state.setVariable(FirstEnemy, 6));
   REQUIRE(state.setVariable(FirstEnemy + 1, NoEnemy));
@@ -170,7 +146,7 @@ TEST_CASE(
   // variable 250 at 1 and its enemy turned into entity 3 in variable 251, on another map. The next
   // NPC that touches the player found no enemy, the story read a victory and the NPC's section ran
   // again forever.
-  FakeState state;
+  BattleFakeState state;
   REQUIRE(state.setVariable(Predefined, 1));
   REQUIRE(state.setVariable(FirstEnemy, 3));
   REQUIRE(state.setVariable(FirstEnemy + 1, NoEnemy));
@@ -191,7 +167,7 @@ TEST_CASE("a victory goes on once the camera has panned back onto the player") {
   // script_interp.c:1949: after a won battle the camera's slot pans to the player (0xFD) in 10
   // frames and the section waits on it; the player ran back in the battle's opening and would stay
   // off the centre of the screen.
-  FakeState state;
+  BattleFakeState state;
   FakeBattle battle = bridge();
   ScreenHistory screens;
   StoryBattles battles{state, battle, screens, Rules};
@@ -210,7 +186,7 @@ TEST_CASE("a victory goes on once the camera has panned back onto the player") {
 
 TEST_CASE("a fixed fight won leaves the camera where it is") {
   // script_interp.c:1944: with trigger 1 set the section goes on at once, with no pan.
-  FakeState state;
+  BattleFakeState state;
   FakeBattle battle = bridge();
   ScreenHistory screens;
   StoryBattles battles{state, battle, screens, Rules};
@@ -262,7 +238,7 @@ TEST_CASE("a battle the shared world refuses ends the section where it stands, w
 TEST_CASE("a battle with nobody known as talked to fights the NPC whose section starts it") {
   // The contact that names the NPC talked to can be gone by the time start_battle runs; the
   // section's own NPC is the enemy, as the opening fights need.
-  FakeState state;
+  BattleFakeState state;
   FakeBattle battle{{{5, 2}, {6, 3}, {7, 4}}, std::nullopt};
   battle.owner = 7;
   ScreenHistory screens;
@@ -272,7 +248,7 @@ TEST_CASE("a battle with nobody known as talked to fights the NPC whose section 
 }
 
 TEST_CASE("a battle with no enemy to name ends its section, never a flight") {
-  FakeState state;
+  BattleFakeState state;
   FakeBattle battle{{{5, 2}, {6, 3}, {7, 4}}, std::nullopt};
   ScreenHistory screens = walkedIntoMap5();
   StoryBattles battles{state, battle, screens, Rules};

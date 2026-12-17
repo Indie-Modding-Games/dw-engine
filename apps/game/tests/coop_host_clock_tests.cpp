@@ -28,34 +28,34 @@ using dwe::session::GameSession;
 
 namespace {
 
-constexpr double TickSeconds = 1.0 / 60.0;
-constexpr Millis TickMillis{16};
-constexpr std::int64_t FramesPerMinute = 20;
+constexpr double ClockTickSeconds = 1.0 / 60.0;
+constexpr Millis ClockTickMillis{16};
+constexpr std::int64_t ClockFramesPerMinute = 20;
 constexpr int MaxTicks = 600;
 
 // Ticked as the game loop does: the field, then the session.
-struct Player {
+struct ClockPlayer {
   std::unique_ptr<GameSession> session;
   dwe::scene::World world;
   Field field{world, originalRules()};
   dwe::assets::MapDocument map = roomMap("room");
 
-  Player(const dwe::session::testing::TestPacks& packs, dwe::game::save::SaveStorage& storage,
-         ClockShare share)
+  ClockPlayer(const dwe::session::testing::TestPacks& packs, dwe::game::save::SaveStorage& storage,
+              ClockShare share)
       : session{dwe::session::testing::newGame(packs, &storage)} {
     session->world().shareClock(share);
     REQUIRE(field.enterMap(map, 0).has_value());
     session->field().attachField(field);
   }
-  Player(const Player&) = delete;
-  Player& operator=(const Player&) = delete;
-  Player(Player&&) = delete;
-  Player& operator=(Player&&) = delete;
-  ~Player() { session->field().detachField(); }
+  ClockPlayer(const ClockPlayer&) = delete;
+  ClockPlayer& operator=(const ClockPlayer&) = delete;
+  ClockPlayer(ClockPlayer&&) = delete;
+  ClockPlayer& operator=(ClockPlayer&&) = delete;
+  ~ClockPlayer() { session->field().detachField(); }
 
   void tick() {
-    field.tick(static_cast<float>(TickSeconds));
-    session->tick(TickSeconds);
+    field.tick(static_cast<float>(ClockTickSeconds));
+    session->tick(ClockTickSeconds);
   }
 
   void settle() {
@@ -78,8 +78,8 @@ struct Pair {
   NetworkFieldController unused;
   CoopGameplayBridge hostSide{link.host(), onHost};
   CoopGameplayBridge guestSide{link.guest(), unused};
-  Player host{packs, storage, ClockShare::Host};
-  Player guest{packs, storage, ClockShare::Guest};
+  ClockPlayer host{packs, storage, ClockShare::Host};
+  ClockPlayer guest{packs, storage, ClockShare::Guest};
   CoopTraining hostTraining;
   CoopTraining guestTraining;
   // A host screen (a shop): the loop ticks only GameSession::tickHeldPlayer.
@@ -94,30 +94,40 @@ struct Pair {
 
   void tick() {
     if (hostScreen) {
-      host.session->world().tickHeldPlayer(TickSeconds);
+      host.session->world().tickHeldPlayer(ClockTickSeconds);
     } else {
       host.tick();
     }
     const std::vector<CoopBridgePeer> peers{{.id = coop::GuestPlayerId, .bridge = &hostSide}};
-    hostTraining.hostTick(*host.session, {}, peers, TickSeconds, false);
+    hostTraining.hostTick(*host.session, {}, peers, ClockTickSeconds, false);
     guest.tick();
-    guestTraining.guestTick(*guest.session, {}, coop::GuestPlayerId, guestSide, TickSeconds, false);
-    link.network().advance(TickMillis);
+    guestTraining.guestTick(*guest.session, {}, coop::GuestPlayerId, guestSide, ClockTickSeconds,
+                            false);
+    link.network().advance(ClockTickMillis);
     hostSide.poll(link.now());
     guestSide.poll(link.now());
   }
 
   void run(double seconds) {
-    for (double passed = 0.0; passed < seconds; passed += TickSeconds) {
+    for (double passed = 0.0; passed < seconds; passed += ClockTickSeconds) {
       tick();
     }
   }
 };
 
-void run(Player& player, double seconds) {
-  for (double passed = 0.0; passed < seconds; passed += TickSeconds) {
+void run(ClockPlayer& player, double seconds) {
+  for (double passed = 0.0; passed < seconds; passed += ClockTickSeconds) {
     player.tick();
   }
+}
+
+// The host's clock ran on 20 minutes from `start`, the guest's kept up with it and the host's
+// partner, held, ate nothing from `food`.
+void checkHostClockRanTwenty(const Pair& pair, std::int64_t start, std::int32_t food) {
+  const std::int64_t ran = pair.host.frames() - start;
+  CHECK(ran >= (20 * ClockFramesPerMinute) - 3);
+  CHECK(std::abs(pair.guest.frames() - pair.host.frames()) <= ClockFramesPerMinute);
+  CHECK(pair.host.food() == food);
 }
 
 } // namespace
@@ -131,9 +141,9 @@ TEST_CASE("coop host clock: a script of the host's own runs the world's clock on
   pair.run(30.0);
   // Thirty real seconds of a talk are thirty minutes of the world, for both games.
   const std::int64_t ran = pair.host.frames() - start;
-  CHECK(ran >= (30 * FramesPerMinute) - 3);
-  CHECK(ran <= (30 * FramesPerMinute) + 3);
-  CHECK(std::abs(pair.guest.frames() - pair.host.frames()) <= FramesPerMinute);
+  CHECK(ran >= (30 * ClockFramesPerMinute) - 3);
+  CHECK(ran <= (30 * ClockFramesPerMinute) + 3);
+  CHECK(std::abs(pair.guest.frames() - pair.host.frames()) <= ClockFramesPerMinute);
   CHECK(pair.host.session->world().worldTime().running);
   CHECK(pair.host.food() == food);
   pair.host.field.stage().holds().holdForScript(false);
@@ -144,8 +154,8 @@ TEST_CASE("coop host clock: a script of the host's own runs the world's clock on
 TEST_CASE("coop host clock: the host's partner lives what it stood as it would have played it") {
   dwe::session::testing::TestPacks packs;
   dwe::game::save::MemorySaveStorage storage;
-  Player held{packs, storage, ClockShare::Host};
-  Player free{packs, storage, ClockShare::Host};
+  ClockPlayer held{packs, storage, ClockShare::Host};
+  ClockPlayer free{packs, storage, ClockShare::Host};
   held.settle();
   free.settle();
   REQUIRE(held.frames() == free.frames());
@@ -169,25 +179,25 @@ TEST_CASE("coop host clock: alone a script stands the clock, as the original; a 
           "follows the world's clock, and its partner lives that time once let go") {
   dwe::session::testing::TestPacks packs;
   dwe::game::save::MemorySaveStorage storage;
-  Player alone{packs, storage, ClockShare::Own};
+  ClockPlayer alone{packs, storage, ClockShare::Own};
   alone.settle();
   alone.field.stage().holds().holdForScript(true);
   run(alone, 0.2);
   const std::int64_t stood = alone.frames();
   run(alone, 10.0);
   CHECK(alone.frames() == stood);
-  alone.session->world().tickHeldPlayer(TickSeconds);
+  alone.session->world().tickHeldPlayer(ClockTickSeconds);
   CHECK(alone.frames() == stood);
 
   Pair pair;
   const std::int32_t food = pair.guest.food();
   pair.guest.field.stage().holds().holdForScript(true);
   pair.run(30.0);
-  CHECK(std::abs(pair.guest.frames() - pair.host.frames()) <= FramesPerMinute);
+  CHECK(std::abs(pair.guest.frames() - pair.host.frames()) <= ClockFramesPerMinute);
   CHECK(pair.guest.food() == food);
   pair.guest.field.stage().holds().holdForScript(false);
   pair.run(0.5);
-  CHECK(std::abs(pair.guest.frames() - pair.host.frames()) <= FramesPerMinute);
+  CHECK(std::abs(pair.guest.frames() - pair.host.frames()) <= ClockFramesPerMinute);
   CHECK(pair.guest.food() < food);
 }
 
@@ -198,10 +208,7 @@ TEST_CASE("coop host clock: a screen of the host's own (a shop) no longer stands
   const std::int32_t food = pair.host.food();
   pair.hostScreen = true;
   pair.run(20.0);
-  const std::int64_t ran = pair.host.frames() - start;
-  CHECK(ran >= (20 * FramesPerMinute) - 3);
-  CHECK(std::abs(pair.guest.frames() - pair.host.frames()) <= FramesPerMinute);
-  CHECK(pair.host.food() == food);
+  checkHostClockRanTwenty(pair, start, food);
   pair.hostScreen = false;
   pair.run(0.1);
   CHECK(pair.host.food() < food);
@@ -211,7 +218,7 @@ TEST_CASE("coop host clock: the gym's menu is lived before the course; the cours
           "lived twice") {
   dwe::session::testing::TestPacks packs;
   dwe::game::save::MemorySaveStorage storage;
-  Player host{packs, storage, ClockShare::Host};
+  ClockPlayer host{packs, storage, ClockShare::Host};
   host.settle();
   // The gym's menu: a script of the host's own.
   host.field.stage().holds().holdForScript(true);
@@ -247,13 +254,10 @@ TEST_CASE("coop host clock: in free roam the host's map change no longer stands 
                                                         false);
     pair.run(20.0);
     REQUIRE(pair.host.field.transition().mapChangePending());
-    const std::int64_t ran = pair.host.frames() - start;
     if (free) {
-      CHECK(ran >= (20 * FramesPerMinute) - 3);
-      CHECK(std::abs(pair.guest.frames() - pair.host.frames()) <= FramesPerMinute);
-      CHECK(pair.host.food() == food);
+      checkHostClockRanTwenty(pair, start, food);
     } else {
-      CHECK(ran <= 1);
+      CHECK(pair.host.frames() - start <= 1);
     }
   }
 }

@@ -17,12 +17,12 @@ namespace dwe::app::test {
 
 using session::testing::errorOf;
 
-game::coop::PlayerId CoopGuestSide::id() const {
+game::coop::PlayerId SessionsGuestSide::id() const {
   REQUIRE(lobby->connection().link() != nullptr);
   return lobby->connection().link()->localPlayer();
 }
 
-std::uint64_t CoopGuestSide::seatKey() const {
+std::uint64_t SessionsGuestSide::seatKey() const {
   REQUIRE(lobby->connection().link() != nullptr);
   return lobby->connection().link()->seatKey();
 }

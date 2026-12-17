@@ -31,7 +31,7 @@ constexpr std::string_view AutotalkOperand = "autotalk";
 constexpr std::array<std::string_view, 8> VariableWriteOps = {
     "set_pstat",          "add_to_pstat", "reduce_pstat",           "store_map_id",
     "store_digimon_type", "store_random", "add_minutes_to_date_at", "add_minutes_to_date_at_2"};
-constexpr std::string_view VariableOperand = "pstat";
+constexpr std::string_view SpawnVariableOperand = "pstat";
 constexpr std::string_view TriggerOperand = "trigger";
 
 bool spawnsNpc(const ListingInstruction& instruction) {
@@ -45,7 +45,7 @@ bool writesVariable(const ListingInstruction& instruction) {
 // The variable or trigger number a test reads.
 std::optional<std::int32_t> testedNumber(const Condition& test) {
   const std::string_view name =
-      test.test == ConditionTest::Pstat ? VariableOperand : TriggerOperand;
+      test.test == ConditionTest::Pstat ? SpawnVariableOperand : TriggerOperand;
   for (const Argument& argument : test.arguments) {
     if (argument.name == name) {
       return argument.value;
@@ -239,7 +239,7 @@ std::vector<std::uint16_t> writtenVariables(const ScriptLookup& lookup, std::uin
        walkSection(MapHeadScript, section, lookup, &writesVariable)) {
     const ListingInstruction* instruction = instructionAt(lookup, found.place);
     const auto variable =
-        instruction != nullptr ? instruction->argument(VariableOperand) : std::nullopt;
+        instruction != nullptr ? instruction->argument(SpawnVariableOperand) : std::nullopt;
     if (variable && !std::ranges::contains(written, static_cast<std::uint16_t>(*variable))) {
       written.push_back(static_cast<std::uint16_t>(*variable));
     }

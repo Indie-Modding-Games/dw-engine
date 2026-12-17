@@ -15,7 +15,8 @@ namespace dwe::assets {
 
 namespace {
 
-constexpr std::size_t CellCount = static_cast<std::size_t>(MapCollision::Size) * MapCollision::Size;
+constexpr std::size_t DocumentCellCount =
+    static_cast<std::size_t>(MapCollision::Size) * MapCollision::Size;
 constexpr std::int32_t GridOrigin = MapCollision::Size / 2;
 
 int variantOrder(std::string_view variant) {
@@ -41,10 +42,10 @@ std::size_t MapCollision::indexOf(CollisionCell cell) {
          static_cast<std::size_t>(cell.column);
 }
 
-MapCollision::MapCollision() : values_(CellCount, 0) {}
+MapCollision::MapCollision() : values_(DocumentCellCount, 0) {}
 
 std::optional<MapCollision> MapCollision::fromValues(std::vector<std::uint8_t> values) {
-  if (values.size() != CellCount) {
+  if (values.size() != DocumentCellCount) {
     return std::nullopt;
   }
   return MapCollision{std::move(values)};

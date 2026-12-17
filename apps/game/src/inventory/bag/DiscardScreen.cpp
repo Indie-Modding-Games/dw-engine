@@ -17,13 +17,13 @@
 namespace dwe::app {
 namespace {
 
-constexpr std::string_view Revision = "discard.revision";
-constexpr std::string_view RowList = "discard.row";
+constexpr std::string_view DiscardRevision = "discard.revision";
+constexpr std::string_view DiscardRowList = "discard.row";
 // tickSingleCardShop: left is yes, right is no.
-constexpr std::int32_t Yes = 0;
-constexpr std::int32_t No = 1;
+constexpr std::int32_t DiscardYes = 0;
+constexpr std::int32_t DiscardNo = 1;
 
-const char* phaseName(std::uint8_t phase) {
+const char* discardPhaseName(std::uint8_t phase) {
   constexpr std::array<const char*, 4> Names{"closed", "list", "confirm", "description"};
   return phase < Names.size() ? Names.at(phase) : "?";
 }
@@ -79,7 +79,7 @@ bool DiscardScreen::take(const session::StoryScreenRequest& request) {
     return true;
   }
   list_ = {};
-  choice_ = Yes;
+  choice_ = DiscardYes;
   phase_ = Phase::List;
   desc_.ui->show(DiscardMenuDocument, true);
   return true;
@@ -112,8 +112,8 @@ void DiscardScreen::act(std::string_view action) {
     return;
   case Phase::Confirm:
     if (action == "left" || action == "right") {
-      choice_ = action == "left" ? Yes : No;
-    } else if (action == "confirm" && choice_ == Yes) {
+      choice_ = action == "left" ? DiscardYes : DiscardNo;
+    } else if (action == "confirm" && choice_ == DiscardYes) {
       // tickSingleCardShop: the item goes to the story and the menu closes (openDiscardItem 4).
       if (const auto row = current(); row && desc_.menu->choose(*row)) {
         close();
@@ -150,7 +150,7 @@ void DiscardScreen::actInList(std::string_view action) {
   } else if (action == "confirm") {
     // createSingleCardShopMenu: an empty slot or an item that cannot be thrown away fails.
     if (const auto row = current(); row && row->choosable) {
-      choice_ = Yes;
+      choice_ = DiscardYes;
       phase_ = Phase::Confirm;
     }
   }
@@ -163,7 +163,7 @@ void DiscardScreen::close() {
 
 void DiscardScreen::update(session::StoryScenes& scenes) {
   if (phase_ != Phase::Closed) {
-    screens::publish(*desc_.ui, settings(), Revision);
+    screens::publish(*desc_.ui, settings(), DiscardRevision);
     return;
   }
   releaseWaitingScene(waiting_, scenes);
@@ -188,7 +188,7 @@ screens::ScreenSettings DiscardScreen::settings() const {
       screens::bagViewOf(desc_.inventory->inventory(), menu.items(), names);
   const std::optional<session::DiscardRow> shown = current();
   screens::ScreenSettings out{
-      {.name = "discard.phase", .value = std::string{phaseName(std::to_underlying(phase_))}},
+      {.name = "discard.phase", .value = std::string{discardPhaseName(std::to_underlying(phase_))}},
       {.name = "discard.total", .value = static_cast<double>(rows.size())},
       {.name = "discard.top", .value = static_cast<double>(list_.top)},
       {.name = "discard.cursor", .value = static_cast<double>(list_.cursor)},
@@ -208,15 +208,15 @@ screens::ScreenSettings DiscardScreen::settings() const {
     const screens::BagSlotView* slot =
         row && at < bag.slots.size() && !bag.slots[at].empty ? &bag.slots[at] : nullptr;
     const auto entry = static_cast<std::size_t>(i);
-    out.push_back({.name = screens::listEntryName(RowList, entry, "name"),
+    out.push_back({.name = screens::listEntryName(DiscardRowList, entry, "name"),
                    .value = row ? names.item(row->item) : std::string{}});
-    out.push_back({.name = screens::listEntryName(RowList, entry, "count"),
+    out.push_back({.name = screens::listEntryName(DiscardRowList, entry, "count"),
                    .value = static_cast<double>(row ? row->count : 0)});
-    out.push_back({.name = screens::listEntryName(RowList, entry, "choosable"),
+    out.push_back({.name = screens::listEntryName(DiscardRowList, entry, "choosable"),
                    .value = row && row->choosable});
-    out.push_back({.name = screens::listEntryName(RowList, entry, "icon"),
+    out.push_back({.name = screens::listEntryName(DiscardRowList, entry, "icon"),
                    .value = slot != nullptr ? slot->icon : std::string{}});
-    out.push_back({.name = screens::listEntryName(RowList, entry, "icon_rect"),
+    out.push_back({.name = screens::listEntryName(DiscardRowList, entry, "icon_rect"),
                    .value = slot != nullptr ? slot->iconRect : std::string{}});
   }
   return out;

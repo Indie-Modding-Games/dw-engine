@@ -5,6 +5,8 @@
 #include <algorithm>
 #include <utility>
 
+#include "core/BattleNumbers.hpp"
+
 namespace dwe::game::battle {
 
 namespace {
@@ -12,7 +14,6 @@ namespace {
 using assets::YamlReader;
 using core::YamlNode;
 
-constexpr std::int32_t Hundred = 100;
 constexpr std::string_view PowerPercentKey = "power_percent";
 constexpr std::string_view MpCostPercentKey = "mp_cost_percent";
 constexpr std::string_view SpeciesKey = "species";

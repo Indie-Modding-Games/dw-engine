@@ -13,13 +13,15 @@
 #include <utility>
 #include <vector>
 
+#include "TournamentPackSection.hpp"
+
 namespace {
 
 using namespace dwe::game::tournament;
 using dwe::ruleset::Random;
 
 // data/stadium's shape, with the original's numbers for the tables these tests read.
-constexpr std::string_view Stadium = R"(opponent_base_stats: [100, 150, 200, 250, 300, 0]
+constexpr std::string_view TournamentStadium = R"(opponent_base_stats: [100, 150, 200, 250, 300, 0]
 win_chances:
 - [50, 20, 5]
 - [80, 50, 15]
@@ -28,16 +30,10 @@ grades: []
 )";
 
 TournamentRules originalRules() {
-  const auto bytes = dwe::assets::DiskFileSystem{}.readFile(
-      std::filesystem::path{DWE_GAME_PACK} / "rules" / "original" / "tournament.yaml");
-  REQUIRE(bytes);
-  auto node = dwe::core::parseYaml(
-      std::string_view{reinterpret_cast<const char*>(bytes->data()), bytes->size()});
-  REQUIRE(node);
-  auto stadium = dwe::core::parseYaml(Stadium);
+  auto stadium = dwe::core::parseYaml(TournamentStadium);
   REQUIRE(stadium);
-  auto rules = parseTournamentRules(
-      {.name = "tournament", .owner = "test", .file = "tournament.yaml", .node = *node}, *stadium);
+  auto rules =
+      parseTournamentRules(dwe::game::tournament::testing::originalTournamentSection(), *stadium);
   REQUIRE_MESSAGE(rules, (rules ? std::string{} : rules.error().message));
   return *rules;
 }
@@ -217,14 +213,7 @@ instructions:
 namespace {
 
 ScheduleRules originalScheduleRules() {
-  const auto bytes = dwe::assets::DiskFileSystem{}.readFile(
-      std::filesystem::path{DWE_GAME_PACK} / "rules" / "original" / "tournament.yaml");
-  REQUIRE(bytes);
-  auto node = dwe::core::parseYaml(
-      std::string_view{reinterpret_cast<const char*>(bytes->data()), bytes->size()});
-  REQUIRE(node);
-  auto rules = parseScheduleRules(
-      {.name = "tournament", .owner = "test", .file = "tournament.yaml", .node = *node});
+  auto rules = parseScheduleRules(dwe::game::tournament::testing::originalTournamentSection());
   REQUIRE_MESSAGE(rules, (rules ? std::string{} : rules.error().message));
   return *rules;
 }
@@ -376,14 +365,7 @@ instructions:
 }
 
 TEST_CASE("std_setup.c STD_tournamentMain: the arena, where the fighters stand, the orbit camera") {
-  const auto bytes = dwe::assets::DiskFileSystem{}.readFile(
-      std::filesystem::path{DWE_GAME_PACK} / "rules" / "original" / "tournament.yaml");
-  REQUIRE(bytes);
-  auto node = dwe::core::parseYaml(
-      std::string_view{reinterpret_cast<const char*>(bytes->data()), bytes->size()});
-  REQUIRE(node);
-  auto read = parseArenaRules(
-      {.name = "tournament", .owner = "test", .file = "tournament.yaml", .node = *node});
+  auto read = parseArenaRules(dwe::game::tournament::testing::originalTournamentSection());
   REQUIRE_MESSAGE(read, (read ? std::string{} : read.error().message));
   const ArenaRules& rules = *read;
   // The versus' third arena (vs_scene.c: VS_ARENA_MODELS[2]) follows the cups' two.

@@ -1,4 +1,5 @@
 #include <BattleIntro.hpp>
+#include <ScreensHudMath.hpp>
 
 #include <cmath>
 #include <cstddef>
@@ -35,12 +36,6 @@ constexpr std::string_view StepBurst = "burst";
 constexpr std::string_view XField = "x";
 constexpr std::string_view YField = "y";
 constexpr std::string_view ShownField = "shown";
-constexpr double Percent = 100.0;
-constexpr double Tenths = 10.0;
-
-double rounded(double value) {
-  return std::round(value * Tenths) / Tenths;
-}
 
 std::string_view stepName(IntroStep step) {
   switch (step) {

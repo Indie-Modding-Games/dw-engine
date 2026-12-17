@@ -8,6 +8,7 @@
 #include <MedalsAdapter.hpp>
 #include <PartnerState.hpp>
 #include <SectionRules.hpp>
+#include <SessionConstants.hpp>
 #include <StoryAdapter.hpp>
 #include <YamlReader.hpp>
 
@@ -25,12 +26,10 @@ using core::YamlNode;
 using game::partner::Stat;
 using game::story::MedalRules;
 
-constexpr std::string_view FirstTriggerKey = "first_trigger";
 constexpr std::string_view MedalLimitKey = "medal_limit";
 constexpr std::string_view ConditionsKey = "conditions";
 constexpr std::string_view AwardSoundKey = "award_sound";
 constexpr std::string_view MedalKey = "medal";
-constexpr std::string_view CountKey = "count";
 constexpr std::string_view AllMovesKey = "all_moves";
 constexpr std::string_view MaxStatsKey = "max_stats";
 constexpr std::string_view MoneyKey = "money";
@@ -39,17 +38,9 @@ constexpr std::string_view AllRaisedKey = "all_raised";
 constexpr std::string_view FishKey = "fish";
 constexpr std::string_view AllCardsKey = "all_cards";
 constexpr std::string_view AmountKey = "amount";
-constexpr std::string_view FirstKey = "first";
 constexpr std::string_view EndKey = "end";
 constexpr std::string_view TamerLevelsKey = "tamer_levels";
-constexpr std::string_view HpKey = "hp";
-constexpr std::string_view MpKey = "mp";
-constexpr std::string_view OffenseKey = "offense";
-constexpr std::string_view DefenseKey = "defense";
-constexpr std::string_view SpeedKey = "speed";
 constexpr std::string_view BrainKey = "brain";
-constexpr std::string_view SlotKey = "slot";
-constexpr std::string_view SoundKey = "sound";
 
 // The condition at `key` with exactly these keys, or nullptr when the section leaves it out.
 const YamlNode* condition(YamlReader& reader, const YamlNode& conditions, std::string_view key,

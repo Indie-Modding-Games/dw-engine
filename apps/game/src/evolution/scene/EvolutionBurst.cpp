@@ -19,13 +19,13 @@ constexpr std::int32_t FixedOne = 4096;
 constexpr float FixedOneF = 4096.0F;
 // State 0 (evl.c:384): the map's and the other characters' palettes go to black, 0 to 255 over
 // the dimming's frames.
-constexpr std::int32_t PaletteLevelMax = 0xFF;
+constexpr std::int32_t BurstPaletteLevelMax = 0xFF;
 // The scene's images: the glow of the flashes and the rays' streak (DEFEFF's palette 1).
-constexpr std::string_view GlowImage = "texture/etcdat/spot256";
+constexpr std::string_view BurstGlowImage = "texture/etcdat/spot256";
 constexpr std::string_view SparkImage = "texture/etcdat/defeff?palette=1";
-constexpr std::uint32_t BitsPerMask = 64;
+constexpr std::uint32_t BurstBitsPerMask = 64;
 // The partner's voices (sound/vlall).
-constexpr std::int64_t PartnerVoiceSlot = 3;
+constexpr std::int64_t BurstPartnerVoiceSlot = 3;
 
 EvolutionSize sizeOf(const EvolutionParts& parts, std::string_view species) {
   const assets::DigimonRow* row =
@@ -107,8 +107,8 @@ void stepDimming(EvolutionParts& parts) {
   const std::int32_t dimFrames = run.rules.dimFrames;
   parts.stage.sceneryDarkness =
       run.frame < dimFrames
-          ? static_cast<float>(originalLerp(0, PaletteLevelMax, 0, dimFrames, run.frame)) /
-                static_cast<float>(PaletteLevelMax)
+          ? static_cast<float>(originalLerp(0, BurstPaletteLevelMax, 0, dimFrames, run.frame)) /
+                static_cast<float>(BurstPaletteLevelMax)
           : 1.0F;
   scene.setStage(parts.stage);
   if (run.frame < dimFrames) {
@@ -175,7 +175,7 @@ void drawNewForm(EvolutionParts& parts) {
   }
   run.drawn = run.target;
   // evl.c:539: the new form's voices reach slot 3 with the new model.
-  parts.desc.session->audio().keepPartnerSounds(PartnerVoiceSlot, std::nullopt);
+  parts.desc.session->audio().keepPartnerSounds(BurstPartnerVoiceSlot, std::nullopt);
   parts.stage.partnerScale = glm::vec3{1.0F};
   scene.setStage(parts.stage);
   run.burstClipPlaying = false;
@@ -209,7 +209,7 @@ void showEvolutionEffects(EvolutionParts& parts) {
       .frame = {},
       .focalLength = parts.camera.focalLength(),
       .images = {.white = scene.parts().overlays.sceneImages.whiteTexture(),
-                 .glow = scene.parts().overlays.sceneImages.sceneImage(GlowImage),
+                 .glow = scene.parts().overlays.sceneImages.sceneImage(BurstGlowImage),
                  .spark = scene.parts().overlays.sceneImages.sceneImage(SparkImage)}};
   if (stage.camera) {
     view.frame = {.view = stage.camera->view,
@@ -219,7 +219,7 @@ void showEvolutionEffects(EvolutionParts& parts) {
   stage.prims = stage.camera ? parts.effects.draw(body, view) : std::vector<ScenePrim>{};
   stage.partnerLift = parts.effects.lift();
   stage.partnerHiddenBones = 0;
-  for (std::uint32_t bone = 0; bone < body.boneCount() && bone < BitsPerMask; ++bone) {
+  for (std::uint32_t bone = 0; bone < body.boneCount() && bone < BurstBitsPerMask; ++bone) {
     if (parts.effects.boneWired(bone)) {
       stage.partnerHiddenBones |= std::uint64_t{1} << bone;
     }

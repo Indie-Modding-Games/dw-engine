@@ -16,6 +16,7 @@
 #include <utility>
 #include <vector>
 
+#include "FormatsTestErrors.hpp"
 #include "schema_check.hpp"
 #include "script_builder.hpp"
 
@@ -35,10 +36,7 @@ using script_fixtures::ScriptBuilder;
 
 namespace {
 
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::formats::test::errorOf;
 
 const dwe::formats::script::Instruction* instructionAt(const Disassembly& disassembly,
                                                        std::uint32_t offset) {

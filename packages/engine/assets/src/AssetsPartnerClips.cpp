@@ -19,7 +19,7 @@ namespace {
 
 using core::YamlNode;
 
-constexpr std::string_view Context = "partner clips";
+constexpr std::string_view PartnerClipsContext = "partner clips";
 constexpr std::string_view SameBones = "same";
 constexpr std::string_view KeepAll = "all";
 
@@ -262,13 +262,14 @@ core::Result<PartnerClipBook> parsePartnerClipBook(std::string_view yaml) {
   }
   YamlReader reader;
   PartnerClipBook book;
-  if (reader.expectKeys(*root, Context, {"clips", "first_technique", "motions", "technique"})) {
+  if (reader.expectKeys(*root, PartnerClipsContext,
+                        {"clips", "first_technique", "motions", "technique"})) {
     book.clips = idList(reader, reader.field(*root, "clips"), "clips", MaxClipId);
     book.firstTechnique = boundedId(reader, reader.field(*root, "first_technique"), MaxClipId);
     book.motions = readMotions(reader, reader.field(*root, "motions"));
     book.technique = readMotion(reader, reader.field(*root, "technique"));
   }
-  return reader.finish(std::move(book), Context);
+  return reader.finish(std::move(book), PartnerClipsContext);
 }
 
 core::Result<PartnerClipRecipe> parsePartnerClipRecipe(std::string_view yaml) {
@@ -278,7 +279,7 @@ core::Result<PartnerClipRecipe> parsePartnerClipRecipe(std::string_view yaml) {
   }
   YamlReader reader;
   PartnerClipRecipe recipe = readRecipe(reader, *root);
-  return reader.finish(std::move(recipe), Context);
+  return reader.finish(std::move(recipe), PartnerClipsContext);
 }
 
 core::Result<PartnerClipBook> loadPartnerClipBook(const VirtualFileSystem& vfs, const AssetId& id) {

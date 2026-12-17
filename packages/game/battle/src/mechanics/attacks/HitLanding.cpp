@@ -9,6 +9,7 @@
 #include <utility>
 #include <vector>
 
+#include "core/BattleNumbers.hpp"
 #include "core/battle_system.hpp"
 #include "mechanics/animation/animation.hpp"
 #include "mechanics/attacks/attacks.hpp"
@@ -21,7 +22,6 @@ namespace dwe::game::battle {
 
 namespace {
 
-constexpr std::int32_t Hundred = 100;
 // The original's hit spark (HitParticles) lives the technique's invulnerable frames + 0x10 and
 // takes the technique's `special` as its colour (BTL_startHitAnimation).
 constexpr std::int32_t HitSparkFrames = 0x10;

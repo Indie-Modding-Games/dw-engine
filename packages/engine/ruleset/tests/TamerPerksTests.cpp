@@ -22,7 +22,7 @@ constexpr std::string_view Example = R"(levels:
   - { level: 10, birth_lifetime_hours: 24 }
 )";
 
-Section sectionOf(std::string_view text) {
+Section perkSectionOf(std::string_view text) {
   auto node = core::parseYaml(text);
   REQUIRE_MESSAGE(node.has_value(), errorOf(node));
   return {.name = std::string{TamerPerksSection},
@@ -32,7 +32,7 @@ Section sectionOf(std::string_view text) {
 }
 
 TamerPerkRules readExample() {
-  auto rules = readTamerPerkRules(sectionOf(Example));
+  auto rules = readTamerPerkRules(perkSectionOf(Example));
   REQUIRE_MESSAGE(rules.has_value(), errorOf(rules));
   return *rules;
 }
@@ -62,7 +62,7 @@ TEST_CASE("tamer perks: each knob takes the value of the highest listed level re
 }
 
 TEST_CASE("tamer perks: levels are sorted whatever order they are listed in") {
-  auto rules = readTamerPerkRules(sectionOf(R"(levels:
+  auto rules = readTamerPerkRules(perkSectionOf(R"(levels:
   - { level: 5, battle_bits_percent: 20 }
   - { level: 2, battle_bits_percent: 5 }
 )"));
@@ -72,16 +72,16 @@ TEST_CASE("tamer perks: levels are sorted whatever order they are listed in") {
 }
 
 TEST_CASE("tamer perks: unknown perks, levels out of range and repeated levels are errors") {
-  CHECK(errorOf(readTamerPerkRules(sectionOf("levels: [{level: 1, run_speed: 3}]")))
+  CHECK(errorOf(readTamerPerkRules(perkSectionOf("levels: [{level: 1, run_speed: 3}]")))
             .contains("unknown perk 'run_speed'"));
-  CHECK(errorOf(readTamerPerkRules(sectionOf("levels: [{level: 11, learn_roll_bonus: 3}]")))
+  CHECK(errorOf(readTamerPerkRules(perkSectionOf("levels: [{level: 11, learn_roll_bonus: 3}]")))
             .contains("from 1 to 10"));
-  CHECK(errorOf(readTamerPerkRules(sectionOf("levels: [{level: 0, learn_roll_bonus: 3}]")))
+  CHECK(errorOf(readTamerPerkRules(perkSectionOf("levels: [{level: 0, learn_roll_bonus: 3}]")))
             .contains("from 1 to 10"));
-  CHECK(errorOf(
-            readTamerPerkRules(sectionOf("levels: [{level: 2, learn_roll_bonus: 3}, {level: 2}]")))
+  CHECK(errorOf(readTamerPerkRules(
+                    perkSectionOf("levels: [{level: 2, learn_roll_bonus: 3}, {level: 2}]")))
             .contains("listed twice"));
-  CHECK_FALSE(readTamerPerkRules(sectionOf("perks: []")).has_value());
+  CHECK_FALSE(readTamerPerkRules(perkSectionOf("perks: []")).has_value());
 }
 
 TEST_CASE("tamer perks: a ruleset reads its section, and one without it has none") {

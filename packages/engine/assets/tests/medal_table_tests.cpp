@@ -56,7 +56,7 @@ TEST_CASE("the medal table refuses a medal listed twice or with four lines") {
 
 namespace {
 
-dwe::assets::MedalTable parsed(std::string_view yaml) {
+dwe::assets::MedalTable medalParsed(std::string_view yaml) {
   auto table = dwe::assets::parseMedalTable(yaml);
   REQUIRE_MESSAGE(table.has_value(), (table ? std::string{} : table.error().message));
   return std::move(*table);
@@ -65,7 +65,7 @@ dwe::assets::MedalTable parsed(std::string_view yaml) {
 } // namespace
 
 TEST_CASE("a secret medal keeps its hint; every medal is shown by default") {
-  const dwe::assets::MedalTable table = parsed(R"(medals:
+  const dwe::assets::MedalTable table = medalParsed(R"(medals:
 - {id: "a", index: 1, name: "A", description: [], hidden: true, hint: "Fish in the rain"}
 - {id: "b", index: 2, name: "B", description: []}
 )");
@@ -80,7 +80,7 @@ TEST_CASE("a secret medal keeps its hint; every medal is shown by default") {
 }
 
 TEST_CASE("a medal's tiers climb, at most four, each with an optional tint") {
-  const dwe::assets::MedalTable table = parsed(R"(medals:
+  const dwe::assets::MedalTable table = medalParsed(R"(medals:
 - id: "a"
   index: 1
   name: "A"

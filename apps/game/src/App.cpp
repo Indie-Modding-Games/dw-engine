@@ -53,7 +53,7 @@ int finish(AppCore& core, AppGame& game, AppLoop& loop) {
   return judge(core, game, loop);
 }
 
-int play(AppCore& core) {
+int playApp(AppCore& core) {
   auto game = AppGame::create(core);
   if (!game) {
     return game.error();
@@ -79,7 +79,7 @@ int App::run(const Options& requested) {
     core.exitCode = opened.error();
     return core.exitCode;
   }
-  core.exitCode = play(core);
+  core.exitCode = playApp(core);
   return core.exitCode;
 }
 

@@ -18,6 +18,7 @@
 
 #include "battle/BattleGlide.hpp"
 #include "battle/BattleSpace.hpp"
+#include "battle/BattleVisualNumbers.hpp"
 #include "battle/BattleVisuals.hpp"
 #include "battle/EffectModels.hpp"
 #include "scene/FieldCore.hpp"
@@ -27,8 +28,6 @@ namespace dwe::app {
 namespace {
 
 using game::battle::StatusVisuals;
-constexpr float One = 4096.0F;
-constexpr float Percent = 100.0F;
 // model/etcdat/feel_ef: three objects 0x78 units around and 0x78 over the condition point, a
 // third of a turn apart (0xAA of _sin), each turned by its roll, the spin and a third more (0x555),
 // tilted 0xE3 about z (BTL_renderConfusionEffect; BTL_CONFUSION_SCALE is 1).
@@ -48,7 +47,6 @@ constexpr float StunRingWidth = 0x4000 / 350.0F;
 constexpr float StunRingHeight = 0x3000 / One;
 constexpr float StunRingGrowFrames = 4;
 constexpr float StunRingFirstWidth = 0.1F;
-constexpr float SignLift = 113.0F;
 // libgte RotMatrix(0, y, z) = Ry · Rz in the original's axes, then F M F with F = diag(1, -1, -1)
 // in the world's.
 glm::mat4 rotationYZ(float y, std::int32_t z) {

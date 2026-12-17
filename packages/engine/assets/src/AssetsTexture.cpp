@@ -114,7 +114,7 @@ Ktx2Supercompression supercompressionOf(ktxSupercmpScheme scheme) {
 
 // Opens a KTX2 texture without loading its texel data, and reads its header and level index.
 core::Result<std::pair<std::unique_ptr<ktxTexture2, KtxTextureDeleter>, Ktx2Header>>
-openKtx2(std::span<const std::byte> ktx2) {
+openTextureKtx2(std::span<const std::byte> ktx2) {
   // libktx 4.4.2 leaks its memory stream when the header itself is cut short, so that is refused
   // before it.
   if (ktx2.size() < Ktx2HeaderSize) {
@@ -164,7 +164,7 @@ openKtx2(std::span<const std::byte> ktx2) {
 } // namespace
 
 core::Result<Ktx2Header> inspectKtx2(std::span<const std::byte> ktx2) {
-  auto opened = openKtx2(ktx2);
+  auto opened = openTextureKtx2(ktx2);
   if (!opened) {
     return std::unexpected{opened.error()};
   }
@@ -211,7 +211,7 @@ core::Result<void> checkPlain2dKtx2(const Ktx2Header& header, std::uint32_t maxS
 }
 
 core::Result<TextureData> decodeKtx2(std::span<const std::byte> ktx2, TexelEncoding encoding) {
-  auto opened = openKtx2(ktx2);
+  auto opened = openTextureKtx2(ktx2);
   if (!opened) {
     return std::unexpected{opened.error()};
   }

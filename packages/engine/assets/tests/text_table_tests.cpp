@@ -10,15 +10,13 @@
 #include <string>
 #include <vector>
 
+#include "AssetsTestValues.hpp"
+
 using namespace dwe::assets;
 
 namespace {
 
-AssetId idOf(std::string_view text) {
-  auto id = AssetId::parse(text);
-  REQUIRE(id.has_value());
-  return *id;
-}
+using dwe::assets::testing::idOf;
 
 TextTable engineTable(std::string_view yaml, std::string_view area) {
   auto table = parseTextTable(

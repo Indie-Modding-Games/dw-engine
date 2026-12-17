@@ -26,7 +26,7 @@ using dwe::net::Millis;
 
 namespace {
 
-dwe::assets::SpawnPoint at(float x, float z) {
+dwe::assets::SpawnPoint replicationAt(float x, float z) {
   return {.position = {x, 0.0F, z}, .yaw = 0.0F};
 }
 
@@ -35,17 +35,17 @@ std::string partnerIn(const coop::Roster& roster, coop::PlayerId id) {
   return found != roster.players.end() ? found->partnerSpecies : std::string{};
 }
 
-struct HostSession {
+struct ReplicationHost {
   dwe::scene::World world;
   Field field{world, originalRules()};
   CoopHostWorld host{"Host", ""};
   coop::PlayerCorrection placed;
   coop::Roster roster;
 
-  HostSession() {
-    field.enterMapAt(roomMap("room"), at(0.0F, 0.0F));
+  ReplicationHost() {
+    field.enterMapAt(roomMap("room"), replicationAt(0.0F, 0.0F));
     REQUIRE(host.join("Guest", "agumon", Millis{0}) == coop::GuestPlayerId);
-    REQUIRE(field.actors().guests().add(coop::GuestPlayerId, at(500.0F, 0.0F)));
+    REQUIRE(field.actors().guests().add(coop::GuestPlayerId, replicationAt(500.0F, 0.0F)));
     REQUIRE(
         field.actors().guests().addPartner(coop::GuestPlayerId, "models/guest_partner", 120.0F));
     const auto out = host.tick(field, 1, std::nullopt, Millis{0});
@@ -95,7 +95,7 @@ struct GuestSession {
   CoopGuestWorld guest{coop::GuestPlayerId};
 
   explicit GuestSession(const coop::PlayerCorrection& placed) {
-    field.enterMapAt(roomMap("room"), at(0.0F, 0.0F));
+    field.enterMapAt(roomMap("room"), replicationAt(0.0F, 0.0F));
     guest.receive(placed);
     if (const auto move = guest.apply(field, false)) {
       field.actors().spacing().placeAt(field.actors().host().entity(), move->at.position,
@@ -119,7 +119,7 @@ glm::vec3 snapshotPosition(Field& field, coop::PlayerId owner, coop::EntityRole 
 } // namespace
 
 TEST_CASE("co-op evolution: the host's new form reaches every guest's roster once") {
-  HostSession session;
+  ReplicationHost session;
   session.host.setPartner(coop::HostPlayerId, "agumon");
   auto rosters = messagesOf<coop::Roster>(
       session.host.tick(session.field, 1, std::nullopt, Millis{16}), coop::GuestPlayerId);
@@ -144,7 +144,7 @@ TEST_CASE("co-op evolution: the host's new form reaches every guest's roster onc
 }
 
 TEST_CASE("co-op evolution: a guest's new form is told to the host until its roster lists it") {
-  HostSession session;
+  ReplicationHost session;
   GuestSession guest{session.placed};
   // No roster yet: nothing to compare with.
   CHECK_FALSE(guest.guest.partnerForm("agumon", 1));
@@ -174,7 +174,7 @@ TEST_CASE("co-op evolution: a guest's new form is told to the host until its ros
 }
 
 TEST_CASE("co-op training: a guest's course shows on the host where and as the guest plays it") {
-  HostSession session;
+  ReplicationHost session;
   GuestSession guest{session.placed};
   const glm::vec3 equipment{900.0F, 0.0F, 700.0F};
   guest.field.stage().holds().holdForScript(true);
@@ -233,7 +233,7 @@ TEST_CASE("co-op training: a guest's course shows on the host where and as the g
 
 TEST_CASE("co-op training: two courses at one machine draw everyone where its game has it, ending "
           "in either order (#452)") {
-  HostSession session;
+  ReplicationHost session;
   const glm::vec3 equipment{600.0F, 0.0F, 300.0F};
   const glm::vec3 placed{static_cast<float>(session.placed.x), 0.0F,
                          static_cast<float>(session.placed.z)};
@@ -302,7 +302,7 @@ TEST_CASE("co-op training: two courses at one machine draw everyone where its ga
 }
 
 TEST_CASE("co-op training: a held partner reported far from its player is not drawn there") {
-  HostSession session;
+  ReplicationHost session;
   session.hear(session.heldReport({.x = session.placed.x + 5000,
                                    .z = session.placed.z,
                                    .action = coop::ActionClip{.clip = 41}}),
@@ -313,7 +313,7 @@ TEST_CASE("co-op training: a held partner reported far from its player is not dr
 }
 
 TEST_CASE("co-op partners: the host draws a guest's partner where the guest's game has it (#411)") {
-  HostSession session;
+  ReplicationHost session;
   GuestSession guest{session.placed};
   coop::test::CoopPair pair;
   REQUIRE(pair.connect());

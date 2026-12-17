@@ -32,7 +32,7 @@ using formats::exe::OverlayParts;
 using formats::exe::OverlayTablesLayout;
 using formats::exe::TablesYaml;
 
-constexpr std::string_view OverlaySuffix = "_REL.BIN";
+constexpr std::string_view OverlayFileSuffix = "_REL.BIN";
 constexpr std::string_view TrainingPath = "TRN_REL.BIN";
 constexpr std::string_view BattlePath = "BTL_REL.BIN";
 // The overlay of the movie player: what it stores past its data are the buffers of the decoder
@@ -111,7 +111,7 @@ void checkEmbeddedFiles(const Disc& disc, std::span<const std::byte> file,
   }
 }
 
-std::string_view kindName(OverlayDataKind kind) {
+std::string_view overlayKindName(OverlayDataKind kind) {
   switch (kind) {
   case OverlayDataKind::JumpTable:
     return "jump table of";
@@ -144,7 +144,7 @@ void noteDataRanges(const Disc& disc, std::span<const std::byte> file, const Ove
   const auto executable = mapExecutable(disc, storage);
   for (const OverlayDataRange& data : parts.dataRanges) {
     const FileRange part{.begin = data.begin, .end = data.end};
-    std::string note = std::format("{}: {} {}", range(part), kindName(data.kind), data.what);
+    std::string note = std::format("{}: {} {}", range(part), overlayKindName(data.kind), data.what);
     if (data.executableAddress != 0) {
       const auto copy = executableCopy(executable, data.executableAddress, part.size());
       if (!copy) {
@@ -296,7 +296,8 @@ core::Result<void> convertTables(const Disc& disc, std::span<const std::byte> fi
 } // namespace
 
 bool handlesOverlay(std::string_view path) {
-  return path.ends_with(OverlaySuffix) && path.size() > OverlaySuffix.size() && !path.contains('/');
+  return path.ends_with(OverlayFileSuffix) && path.size() > OverlayFileSuffix.size() &&
+         !path.contains('/');
 }
 
 core::Result<Extraction> extractOverlay(const Disc& disc, const formats::disc::IsoFile& file) {

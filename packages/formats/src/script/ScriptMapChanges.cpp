@@ -17,7 +17,7 @@ constexpr std::string_view WideWarpToOp = "warp_to_wide";
 constexpr std::string_view ScreenOperand = "screen";
 constexpr std::string_view ExitOperand = "exit";
 constexpr std::string_view SectionOperand = "section";
-constexpr std::string_view VariableOperand = "pstat";
+constexpr std::string_view ChangeVariableOperand = "pstat";
 
 template <typename T>
 std::vector<T> commonStart(const std::vector<T>& a, const std::vector<T>& b) {
@@ -84,7 +84,7 @@ std::vector<MapChange> findMapChanges(std::uint16_t script, std::uint16_t sectio
       change.exit = instruction.argument(ExitOperand);
       change.arrivalSection = instruction.argument(SectionOperand);
     } else {
-      change.screenVariable = instruction.argument(VariableOperand);
+      change.screenVariable = instruction.argument(ChangeVariableOperand);
     }
     changes.push_back(std::move(change));
   }

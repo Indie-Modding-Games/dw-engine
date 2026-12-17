@@ -3,6 +3,7 @@
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
 #include <Partner.hpp>
+#include <SessionConstants.hpp>
 #include <SessionMessages.hpp>
 #include <SessionYamlFields.hpp>
 #include <ShopCounter.hpp>
@@ -31,24 +32,16 @@ constexpr std::string_view OwnerlessLinesSectionKey = "ownerless_lines_section";
 constexpr std::string_view RecycleTriggerKey = "recycle_trigger";
 constexpr std::string_view AmountStepKey = "amount_step";
 constexpr std::string_view NothingToSellKey = "nothing_to_sell";
-constexpr std::string_view ChoicesKey = "choices";
 constexpr std::string_view FarewellAfterTradeKey = "farewell_after_trade";
-constexpr std::string_view BitsKey = "bits";
 constexpr std::string_view BuyPromptKey = "buy_prompt";
-constexpr std::string_view SellPromptKey = "sell_prompt";
-constexpr std::string_view ThanksKey = "thanks";
 constexpr std::string_view AnythingElseKey = "anything_else";
 constexpr std::string_view DiscountKey = "discount";
 constexpr std::string_view RecycleChoicesKey = "recycle_choices";
-constexpr std::string_view SoldOutKey = "sold_out";
 constexpr std::string_view RecyclableKey = "recyclable";
 constexpr std::string_view RecycleMaxKey = "recycle_max";
-constexpr std::string_view StallsKey = "stalls";
 // The save section of the recycle shop's stock.
-constexpr std::string_view ShopSaveName = "shop";
+constexpr std::string_view CounterSaveName = "shop";
 constexpr std::string_view RecycledKey = "recycled";
-constexpr std::string_view CountKey = "count";
-constexpr std::string_view ItemKey = "item";
 
 ShopLines readLines(YamlReader& reader, const YamlNode& node) {
   if (!reader.expectKeys(node, messages::ShopLinesText,
@@ -115,7 +108,7 @@ core::Result<YamlNode> RecycleStock::write() const {
 core::Result<void> RecycleStock::read(const YamlNode& state) {
   YamlReader reader;
   std::map<std::string, std::int32_t, std::less<>> recycled;
-  if (reader.expectKeys(state, ShopSaveName, {RecycledKey})) {
+  if (reader.expectKeys(state, CounterSaveName, {RecycledKey})) {
     for (const YamlNode& entry : reader.sequence(reader.field(state, RecycledKey), RecycledKey)) {
       if (reader.expectKeys(entry, RecycledKey, {ItemKey, CountKey})) {
         const std::string item = reader.text(reader.field(entry, ItemKey));
@@ -123,7 +116,7 @@ core::Result<void> RecycleStock::read(const YamlNode& state) {
       }
     }
   }
-  auto read = reader.finish(std::move(recycled), std::string{ShopSaveName});
+  auto read = reader.finish(std::move(recycled), std::string{CounterSaveName});
   if (!read) {
     return std::unexpected{read.error()};
   }
@@ -175,7 +168,7 @@ ShopCounter::ShopCounter(ShopCounterDesc desc)
       desc_(std::move(desc)) {}
 
 core::Result<void> ShopCounter::addSaveSections(game::save::SaveSections& sections) {
-  return sections.add(std::string{ShopSaveName}, recycleStock_, game::save::MigrationChain{});
+  return sections.add(std::string{CounterSaveName}, recycleStock_, game::save::MigrationChain{});
 }
 
 core::Result<void> ShopCounter::startNewGame(GameSession& /*session*/) {

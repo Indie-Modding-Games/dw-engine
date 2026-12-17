@@ -91,7 +91,7 @@ struct Content {
   std::unique_ptr<dwe::assets::VirtualFileSystem> files;
 };
 
-std::unique_ptr<Content> mountContent(const std::filesystem::path& folder) {
+std::unique_ptr<Content> mountStagesContent(const std::filesystem::path& folder) {
   auto content = std::make_unique<Content>();
   auto found = dwe::assets::findPacks(content->disk, folder);
   REQUIRE_MESSAGE(found.has_value(), dwe::session::testing::errorOf(found));
@@ -112,7 +112,7 @@ TEST_CASE("the user's disc, extracted: the story's event of each stage plays to 
   if (!folder) {
     return;
   }
-  const auto content = mountContent(*folder);
+  const auto content = mountStagesContent(*folder);
   for (const DiscEvent& event : discEvents()) {
     CAPTURE(event.section.script);
     CAPTURE(event.section.section);

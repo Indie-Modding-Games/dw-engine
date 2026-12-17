@@ -12,13 +12,12 @@
 #include <string>
 #include <vector>
 
+#include "source_files.hpp"
+
 namespace dwe::ui {
 namespace {
 
-std::string readFile(const std::filesystem::path& path) {
-  std::ifstream stream{path, std::ios::binary};
-  return std::string{std::istreambuf_iterator<char>{stream}, std::istreambuf_iterator<char>{}};
-}
+using dwe::ui::fixture::readFile;
 
 std::vector<std::filesystem::path> filesWithExtension(std::string_view extension) {
   std::vector<std::filesystem::path> files;

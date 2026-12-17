@@ -19,6 +19,7 @@ namespace {
 
 using story_patch::PatchPacks;
 using story_play::Played;
+using story_play::ran;
 using story_play::SectionRef;
 using story_play::StoryPlay;
 
@@ -32,10 +33,6 @@ void recordOrders(StoryPlay& play) {
     REQUIRE(play.vm().api().publish(dwe::session::StoryNamespace, order,
                                     story_play::recordedCall(play.recorder(), std::string{order})));
   }
-}
-
-bool ran(const Played& played, std::string_view event) {
-  return std::ranges::contains(played.events, std::string{event});
 }
 
 // Each stand-in section sets trigger 1, so a test sees the original ran.

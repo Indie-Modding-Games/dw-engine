@@ -25,6 +25,7 @@
 #include "battle/BattleVisualModels.hpp"
 #include "battle/StatusBillboards.hpp"
 #include "battle/TechniqueEffects.hpp"
+#include "light/ShadowSpot.hpp"
 #include "scene/FieldCore.hpp"
 #include "scene/TextureImages.hpp"
 
@@ -46,8 +47,6 @@ constexpr float IconWorldSide = 128.0F;
 // (subtract) and colour 0x30, behind everything (ordering table 0xFFD).
 constexpr std::string_view ShadowImage = "texture/etcdat/spot256";
 constexpr float ShadowWorldSide = 200.0F;
-constexpr glm::vec2 ShadowTexel{64.0F, 0.0F};
-constexpr glm::vec2 ShadowTexels{63.0F, 63.0F};
 constexpr float ShadowShade = 0x30 / 128.0F;
 // The image's pixels for a billboard: the items' image with a palette, or the shadow's. The
 // shadow's prim is semi-transparent and every colour of its palette has STP, so its drawn texels

@@ -18,6 +18,8 @@
 #include <string_view>
 #include <vector>
 
+#include "RoomCamera.hpp"
+
 using dwe::assets::MapObjectInstance;
 using dwe::assets::MapSprite;
 using dwe::assets::MapSpriteFrame;
@@ -45,8 +47,7 @@ MapSprite sprite(std::int32_t texX, std::int32_t clut, glm::ivec3 position = {0,
           .transparency = transparency};
 }
 
-const dwe::render::OriginalMapCamera roomCamera{
-    .viewpoint = {-650, -800, -1400}, .reference = {0, 0, 0}, .projection = 686, .tiles = {5, 3}};
+using dwe::render::testing::roomCamera;
 
 } // namespace
 

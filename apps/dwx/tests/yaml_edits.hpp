@@ -12,6 +12,8 @@
 #include <string_view>
 #include <vector>
 
+#include "FormatsTestErrors.hpp"
+
 // The edits the map editor makes to a document of the engine: it reads the YAML into a tree,
 // changes one value, and writes the tree back with emitYaml
 // (apps/docs/architecture/external-tools.md).
@@ -104,12 +106,7 @@ inline core::YamlNode withoutKey(const core::YamlNode& root, const YamlPath& pat
   });
 }
 
-// The message of a failed result, or nothing. doctest builds a message even when the check passes,
-// so it cannot call error() unguarded.
-template <typename T>
-std::string errorOf(const core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::formats::test::errorOf;
 
 // A tree written with emitYaml, which must succeed.
 inline std::string emitted(const core::YamlNode& root) {

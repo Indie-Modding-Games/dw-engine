@@ -34,7 +34,7 @@ end
 return { script = 1, sections = { [5] = routines.gate } }
 )lua";
 
-const std::vector<std::string> Maps{"start", "", "my_mod:cave"};
+const std::vector<std::string> SpeciesConditionMaps{"start", "", "my_mod:cave"};
 
 std::string replaced(std::string_view from, std::string_view to) {
   std::string code{GateModule};
@@ -53,7 +53,7 @@ std::vector<script::Condition> conditionsOf(const script::LuaListing& module) {
 } // namespace
 
 TEST_CASE("an if reads story.recruited and story.partner_species() compared with an id") {
-  const auto module = script::readLuaModule(GateModule, nullptr, {}, Maps);
+  const auto module = script::readLuaModule(GateModule, nullptr, {}, SpeciesConditionMaps);
   REQUIRE_MESSAGE(module.has_value(), module.error().message);
   const auto conditions = conditionsOf(*module);
   REQUIRE(conditions.size() >= 2);
@@ -73,7 +73,7 @@ TEST_CASE("a not before story.recruited negates it and == compares the partner a
   const auto module = script::readLuaModule(
       replaced(R"(story.recruited("my_mod:pebble") and story.partner_species() ~= "agumon")",
                R"(not story.recruited("my_mod:pebble") and story.partner_species() == "agumon")"),
-      nullptr, {}, Maps);
+      nullptr, {}, SpeciesConditionMaps);
   REQUIRE_MESSAGE(module.has_value(), module.error().message);
   const auto conditions = conditionsOf(*module);
   CHECK(script::argumentNamed(conditions[0].arguments, "negate") == 1);
@@ -88,7 +88,8 @@ TEST_CASE("a species test that is not an id, or an order compare of the partner,
                    std::string_view{R"(story.partner_species() > "agumon")"},
                    std::string_view{"with == or ~="}}}) {
     CAPTURE(to);
-    const auto module = script::readLuaModule(replaced(from, to), nullptr, {}, Maps);
+    const auto module =
+        script::readLuaModule(replaced(from, to), nullptr, {}, SpeciesConditionMaps);
     REQUIRE_FALSE(module.has_value());
     CHECK(module.error().message.contains(message));
   }
@@ -98,21 +99,21 @@ TEST_CASE("story.set_recruited runs nothing the walk reads, and needs its specie
   const std::string marks = replaced(R"(story.warp_to("my_mod:cave", 2, 255))",
                                      "story.set_recruited(\"my_mod:pebble\", false)\n    "
                                      R"(story.warp_to("my_mod:cave", 2, 255))");
-  const auto module = script::readLuaModule(marks, nullptr, {}, Maps);
+  const auto module = script::readLuaModule(marks, nullptr, {}, SpeciesConditionMaps);
   REQUIRE_MESSAGE(module.has_value(), module.error().message);
   CHECK(std::ranges::none_of(module->listing.instructions, [](const script::ListingInstruction& i) {
     return i.op.contains("recruit");
   }));
   const auto bare = script::readLuaModule(
       replaced(R"(story.warp_to("my_mod:cave", 2, 255))", "story.set_recruited()"), nullptr, {},
-      Maps);
+      SpeciesConditionMaps);
   REQUIRE_FALSE(bare.has_value());
   CHECK(bare.error().message.contains("takes a species id"));
 }
 
 TEST_CASE("the 16-bit warp_to goes where it names, as warp_to does") {
-  const auto module =
-      script::readLuaModule(replaced("story.warp_to(", "story.warp_to_wide("), nullptr, {}, Maps);
+  const auto module = script::readLuaModule(replaced("story.warp_to(", "story.warp_to_wide("),
+                                            nullptr, {}, SpeciesConditionMaps);
   REQUIRE_MESSAGE(module.has_value(), module.error().message);
   const script::ScriptLookup lookup =
       [&](std::uint16_t id) -> std::optional<script::WalkableScript> {

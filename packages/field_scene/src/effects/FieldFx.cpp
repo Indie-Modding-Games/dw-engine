@@ -34,7 +34,7 @@ namespace {
 // ETCDAT/ETCTIM.BIN entries 2 and 3 and ETCDAT/SPOT256.TIM (field_effects.hpp).
 constexpr std::string_view EffectSheet = "texture/etcdat/etctim/002";
 constexpr std::string_view ButterflySheet = "texture/etcdat/etctim/003";
-constexpr std::size_t CloudPalette = 0;
+constexpr std::size_t FxCloudPalette = 0;
 constexpr std::size_t ParticlePalette = 1;
 constexpr std::size_t ButterflyPalette = 2;
 constexpr std::size_t FighterParticlePalette = 2;
@@ -78,7 +78,7 @@ std::vector<ScenePrim> FieldFx::drawEffects() {
                 .projection = camera.projection(),
                 .pixelScale = camera.scale()},
       .focalLength = camera.desc().focalLength,
-      .images = {.clouds = sceneImages_.stpSceneImage(EffectSheet, CloudPalette),
+      .images = {.clouds = sceneImages_.stpSceneImage(EffectSheet, FxCloudPalette),
                  .particles = sceneImages_.stpSceneImage(EffectSheet, ParticlePalette),
                  .butterfly = sceneImages_.stpSceneImage(ButterflySheet, ButterflyPalette),
                  .glow = sceneImages_.sceneImage(GlowImage),

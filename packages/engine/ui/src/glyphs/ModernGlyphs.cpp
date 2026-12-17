@@ -14,15 +14,15 @@ namespace dwe::ui {
 namespace {
 
 constexpr int ModernSize = 64;
-constexpr int Samples = 4;
+constexpr int ModernSamples = 4;
 constexpr std::uint8_t WhiteChannel = 255;
 
-struct Point {
+struct ModernPoint {
   double x;
   double y;
 };
 
-double segmentDistance(Point p, Point a, Point b) {
+double segmentDistance(ModernPoint p, ModernPoint a, ModernPoint b) {
   const double vx = b.x - a.x;
   const double vy = b.y - a.y;
   const double t =
@@ -34,11 +34,11 @@ double segmentDistance(Point p, Point a, Point b) {
 template <typename Inside>
 int samplesInside(const Inside& inside, int x, int y) {
   int covered = 0;
-  for (int sy = 0; sy < Samples; ++sy) {
-    for (int sx = 0; sx < Samples; ++sx) {
+  for (int sy = 0; sy < ModernSamples; ++sy) {
+    for (int sx = 0; sx < ModernSamples; ++sx) {
       // The centre of the image is (0, 0) and its sides at +-32.
-      const Point p{.x = x + ((sx + 0.5) / Samples) - (ModernSize / 2.0),
-                    .y = y + ((sy + 0.5) / Samples) - (ModernSize / 2.0)};
+      const ModernPoint p{.x = x + ((sx + 0.5) / ModernSamples) - (ModernSize / 2.0),
+                          .y = y + ((sy + 0.5) / ModernSamples) - (ModernSize / 2.0)};
       covered += inside(p) ? 1 : 0;
     }
   }
@@ -51,8 +51,8 @@ assets::Image modern(Inside inside) {
   image.pixels.reserve(static_cast<std::size_t>(ModernSize) * ModernSize * 4);
   for (int y = 0; y < ModernSize; ++y) {
     for (int x = 0; x < ModernSize; ++x) {
-      const auto alpha =
-          static_cast<std::uint8_t>((samplesInside(inside, x, y) * 255) / (Samples * Samples));
+      const auto alpha = static_cast<std::uint8_t>((samplesInside(inside, x, y) * 255) /
+                                                   (ModernSamples * ModernSamples));
       for (const std::uint8_t channel : {WhiteChannel, WhiteChannel, WhiteChannel, alpha}) {
         image.pixels.push_back(static_cast<std::byte>(channel));
       }
@@ -64,38 +64,38 @@ assets::Image modern(Inside inside) {
 constexpr double Stroke = 3.5; // half the width of a symbol's line
 constexpr double Reach = 17.0; // how far a symbol reaches from the centre
 
-bool insideCross(Point p) {
+bool insideCross(ModernPoint p) {
   const double r = Reach - 2.0;
   return segmentDistance(p, {-r, -r}, {r, r}) <= Stroke ||
          segmentDistance(p, {-r, r}, {r, -r}) <= Stroke;
 }
 
-bool insideCircle(Point p) {
+bool insideCircle(ModernPoint p) {
   return std::abs(std::hypot(p.x, p.y) - Reach) <= Stroke;
 }
 
-bool insideSquare(Point p) {
+bool insideSquare(ModernPoint p) {
   const double r = Reach - 2.0;
   const double d = std::max(std::abs(p.x), std::abs(p.y));
   return std::abs(d - r) <= Stroke;
 }
 
-bool insideTriangle(Point p) {
-  const Point top{0.0, -Reach};
-  const Point left{-Reach, Reach * 0.75};
-  const Point right{Reach, Reach * 0.75};
+bool insideTriangle(ModernPoint p) {
+  const ModernPoint top{0.0, -Reach};
+  const ModernPoint left{-Reach, Reach * 0.75};
+  const ModernPoint right{Reach, Reach * 0.75};
   return segmentDistance(p, top, left) <= Stroke || segmentDistance(p, left, right) <= Stroke ||
          segmentDistance(p, right, top) <= Stroke;
 }
 
-bool insideTick(Point p) {
-  const Point a{.x = -Reach * 0.6, .y = 0.0};
-  const Point b{.x = -Reach * 0.15, .y = Reach * 0.5};
-  const Point c{.x = Reach * 0.7, .y = -Reach * 0.55};
+bool insideTick(ModernPoint p) {
+  const ModernPoint a{.x = -Reach * 0.6, .y = 0.0};
+  const ModernPoint b{.x = -Reach * 0.15, .y = Reach * 0.5};
+  const ModernPoint c{.x = Reach * 0.7, .y = -Reach * 0.55};
   return segmentDistance(p, a, b) <= Stroke || segmentDistance(p, b, c) <= Stroke;
 }
 
-bool insideBackChevron(Point p) {
+bool insideBackChevron(ModernPoint p) {
   const double r = Reach - 2.0;
   return segmentDistance(p, {r * 0.4, -r * 0.7}, {-r * 0.5, 0.0}) <= Stroke ||
          segmentDistance(p, {-r * 0.5, 0.0}, {r * 0.4, r * 0.7}) <= Stroke;
@@ -103,7 +103,7 @@ bool insideBackChevron(Point p) {
 
 struct Shape {
   std::string_view name;
-  bool (*inside)(Point);
+  bool (*inside)(ModernPoint);
 };
 
 constexpr std::array Shapes{
@@ -116,19 +116,19 @@ constexpr std::array Shapes{
 };
 
 // An arrow, as on the arrow keys: a shaft and a head (a value's arrows, the change hint).
-constexpr std::array Arrows{std::pair<std::string_view, Point>{"@left", {-1.0, 0.0}},
-                            std::pair<std::string_view, Point>{"@right", {1.0, 0.0}},
-                            std::pair<std::string_view, Point>{"@up", {0.0, -1.0}},
-                            std::pair<std::string_view, Point>{"@down", {0.0, 1.0}}};
+constexpr std::array Arrows{std::pair<std::string_view, ModernPoint>{"@left", {-1.0, 0.0}},
+                            std::pair<std::string_view, ModernPoint>{"@right", {1.0, 0.0}},
+                            std::pair<std::string_view, ModernPoint>{"@up", {0.0, -1.0}},
+                            std::pair<std::string_view, ModernPoint>{"@down", {0.0, 1.0}}};
 
-bool insideArrow(Point p, Point to) {
+bool insideModernArrow(ModernPoint p, ModernPoint to) {
   const double r = Reach - 2.0;
   const double head = r * 0.7;
-  const Point tip{.x = to.x * r, .y = to.y * r};
-  const Point tail{.x = -to.x * r, .y = -to.y * r};
+  const ModernPoint tip{.x = to.x * r, .y = to.y * r};
+  const ModernPoint tail{.x = -to.x * r, .y = -to.y * r};
   // The head's two strokes go back from the tip, one to each side of the shaft.
-  const Point back{.x = tip.x - (to.x * head), .y = tip.y - (to.y * head)};
-  const Point side{.x = -to.y * head, .y = to.x * head};
+  const ModernPoint back{.x = tip.x - (to.x * head), .y = tip.y - (to.y * head)};
+  const ModernPoint side{.x = -to.y * head, .y = to.x * head};
   return segmentDistance(p, tail, tip) <= Stroke ||
          segmentDistance(p, tip, {.x = back.x + side.x, .y = back.y + side.y}) <= Stroke ||
          segmentDistance(p, tip, {.x = back.x - side.x, .y = back.y - side.y}) <= Stroke;
@@ -136,14 +136,14 @@ bool insideArrow(Point p, Point to) {
 
 struct Position {
   std::string_view name;
-  Point at;
+  ModernPoint at;
 };
 
 constexpr std::array Positions{Position{"@south", {0.0, Reach}}, Position{"@east", {Reach, 0.0}},
                                Position{"@west", {-Reach, 0.0}}, Position{"@north", {0.0, -Reach}}};
 
 // The button meant is a full dot, the other three are rings.
-bool insidePositions(Point p, std::string_view meant) {
+bool insidePositions(ModernPoint p, std::string_view meant) {
   return std::ranges::any_of(Positions, [&](const Position& position) {
     const double d = std::hypot(p.x - position.at.x, p.y - position.at.y);
     return position.name == meant ? d <= 9.0 : std::abs(d - 7.0) <= 1.5;
@@ -156,13 +156,14 @@ core::Result<assets::Image> modernGlyph(std::string_view symbol) {
   if (const auto shape = std::ranges::find(Shapes, symbol, &Shape::name); shape != Shapes.end()) {
     return modern(shape->inside);
   }
-  const auto arrow = std::ranges::find(Arrows, symbol, &std::pair<std::string_view, Point>::first);
+  const auto arrow =
+      std::ranges::find(Arrows, symbol, &std::pair<std::string_view, ModernPoint>::first);
   if (arrow != Arrows.end()) {
-    return modern([to = arrow->second](Point p) { return insideArrow(p, to); });
+    return modern([to = arrow->second](ModernPoint p) { return insideModernArrow(p, to); });
   }
   const auto meant = std::ranges::find(Positions, symbol, &Position::name);
   if (meant != Positions.end()) {
-    return modern([name = meant->name](Point p) { return insidePositions(p, name); });
+    return modern([name = meant->name](ModernPoint p) { return insidePositions(p, name); });
   }
   return core::fail(std::format("no modern glyph '{}'", symbol));
 }

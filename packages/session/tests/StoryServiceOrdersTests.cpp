@@ -58,7 +58,7 @@ ServiceSession serviceSession(const TestPacks& packs, const TableFixture& fixtur
   return made;
 }
 
-void run(StoryAdapter& story, std::string_view code) {
+void runServiceOrders(StoryAdapter& story, std::string_view code) {
   REQUIRE(story.vm() != nullptr);
   const auto ran = story.vm()->runString(code, "service orders test");
   REQUIRE_MESSAGE(ran.has_value(), errorOf(ran));
@@ -99,18 +99,20 @@ TEST_CASE("the service orders evolve the partner, clear the piles and see the mo
   const TableFixture fixture;
   const ServiceSession game = serviceSession(packs, fixture);
 
-  run(*game.story, "assert(story.evolve_partner('species_b'))");
+  runServiceOrders(*game.story, "assert(story.evolve_partner('species_b'))");
   CHECK(game.session->partner().state().species == "species_b");
-  run(*game.story, "assert(not pcall(story.evolve_partner, 'nobody'))");
+  runServiceOrders(*game.story, "assert(not pcall(story.evolve_partner, 'nobody'))");
 
   game.poop->routePartnerEvent(
       *game.session, {.kind = dwe::game::partner::EventKind::PoopedOnGround, .value = 12});
   REQUIRE(game.poop->store().placePending(*game.session, "map/test", {.x = 40, .y = 40}, 0));
   REQUIRE(game.poop->store().onMap("map/test").size() == 1);
-  run(*game.story, "story.clear_island_poop()");
+  runServiceOrders(*game.story, "story.clear_island_poop()");
   CHECK(game.poop->store().onMap("map/test").empty());
 
-  run(*game.story, "assert(story.pack_mounted('base'))\nassert(not story.pack_mounted('nope'))");
-  run(*game.story, "local wind = story.wind_evolution_check()\n"
+  runServiceOrders(*game.story,
+                   "assert(story.pack_mounted('base'))\nassert(not story.pack_mounted('nope'))");
+  runServiceOrders(*game.story,
+                   "local wind = story.wind_evolution_check()\n"
                    "assert(wind == 'wound' or wind == 'no_check' or wind == 'no_life')");
 }

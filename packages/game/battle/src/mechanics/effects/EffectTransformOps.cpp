@@ -6,8 +6,11 @@
 #include <string_view>
 #include <utility>
 
+#include "core/BattleNumbers.hpp"
+#include "mechanics/effects/EffectNumbers.hpp"
 #include "mechanics/effects/EffectOps.hpp"
 #include "mechanics/effects/effect_math.hpp"
+#include "mechanics/movement/Facings.hpp"
 
 // The sub-ops that place and turn the running instance (EfeInstance.transform); the arguments come
 // in push order.
@@ -20,16 +23,8 @@ namespace fx = effect_math;
 using assets::EffectWidth;
 
 constexpr std::int32_t FullCircle512 = 0x1FF;
-constexpr std::int32_t Quarter512 = 0x80;
-constexpr std::int32_t AngleMask = 0xFFF;
-constexpr std::int32_t QuarterTurn = 0x400;
-constexpr std::int32_t HalfTurn = 0x800;
 constexpr std::int32_t FullTurn = 0x1000;
-constexpr std::int32_t FixedShift = 12;
 constexpr std::int32_t VectorBytes = 12;
-constexpr std::int32_t Int32Bytes = 4;
-constexpr std::int32_t PairBytes = 8;
-constexpr std::int32_t Int16Bytes = 2;
 // BTL_setTransformToSourceBone moves the point 25 units forward.
 constexpr std::int32_t SourceBoneForward = 25;
 
@@ -167,7 +162,6 @@ std::int32_t homingSpeed(std::int32_t speed, std::int32_t turned, std::int32_t l
   constexpr std::int32_t OnCourse = 40;
   constexpr std::int32_t SpeedUp = 130;
   constexpr std::int32_t SlowDown = 82;
-  constexpr std::int32_t Percent = 100;
   if (limit * OnCourse / Percent >= turned) {
     return std::min(speed * SpeedUp / Percent, maxSpeed);
   }

@@ -9,7 +9,7 @@ namespace {
 
 using dwe::screens::CommandMenuMotion;
 
-std::pair<int, int> edges(const CommandMenuMotion& menu) {
+std::pair<int, int> menuEdges(const CommandMenuMotion& menu) {
   return {menu.top(), menu.bottom()};
 }
 
@@ -20,7 +20,7 @@ TEST_CASE("the command strip drops in, bottom edge first, in 13 frames") {
   CHECK_FALSE(menu.shown());
   menu.open();
   CHECK(menu.shown());
-  CHECK(edges(menu) == std::pair{-152, -120});
+  CHECK(menuEdges(menu) == std::pair{-152, -120});
   // BTL_tickCommandMenu: BTL_COMMAND_MENU_SLIDE_Y for the bottom, then _X for the top; the 7th
   // frame moves both.
   const std::vector<std::pair<int, int>> expected{
@@ -29,7 +29,7 @@ TEST_CASE("the command strip drops in, bottom edge first, in 13 frames") {
   };
   for (const auto& edge : expected) {
     menu.step(false);
-    CHECK(edges(menu) == edge);
+    CHECK(menuEdges(menu) == edge);
   }
 }
 
@@ -75,7 +75,7 @@ TEST_CASE("the command strip goes back up top edge first and the battle ends 16 
   while (!menu.closed()) {
     menu.step(false);
     if (frames < static_cast<int>(expected.size())) {
-      CHECK(edges(menu) == expected.at(static_cast<std::size_t>(frames)));
+      CHECK(menuEdges(menu) == expected.at(static_cast<std::size_t>(frames)));
     }
     ++frames;
     REQUIRE(frames < 40);
@@ -99,10 +99,10 @@ TEST_CASE("a cup match's strip stands at the foot of the screen and leaves at on
   CommandMenuMotion menu;
   menu.openForMatch();
   // STD_addCommandMenu: STD_COMMAND_MENU_TOP 0x44, the bottom 0x20 under it, no slide.
-  CHECK(edges(menu) == std::pair{68, 100});
+  CHECK(menuEdges(menu) == std::pair{68, 100});
   for (int frame = 1; frame <= 16; ++frame) {
     menu.step(true);
-    CHECK(edges(menu) == std::pair{68, 100});
+    CHECK(menuEdges(menu) == std::pair{68, 100});
     // STD_tickCommandMenu still swaps the hovered icon every 8 frames.
     CHECK(menu.blink() == (frame >= 8 && frame < 16));
   }
@@ -113,5 +113,5 @@ TEST_CASE("a cup match's strip stands at the foot of the screen and leaves at on
   CHECK_FALSE(menu.shown());
   // A field battle after it slides again.
   menu.open();
-  CHECK(edges(menu) == std::pair{-152, -120});
+  CHECK(menuEdges(menu) == std::pair{-152, -120});
 }

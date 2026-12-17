@@ -12,7 +12,7 @@ namespace dwe::app {
 namespace {
 
 constexpr std::string_view RowsList = "shop.row";
-constexpr std::int32_t ChoiceCount = 3;
+constexpr std::int32_t ShopChoiceCount = 3;
 // openRecycleShop: buy or leave.
 constexpr std::int32_t RecycleChoiceCount = 2;
 
@@ -28,7 +28,7 @@ screens::ScreenSettings counterSettings(const session::ShopCounter& shop, const 
       {.name = "shop.mode", .value = std::string{visit.mode == ShopMode::Buy ? "buy" : "sell"}},
       {.name = "shop.line_key", .value = shop.talk().lineKey(lineShown)},
       {.name = "shop.choice_count",
-       .value = static_cast<double>(shop.recycling() ? RecycleChoiceCount : ChoiceCount)},
+       .value = static_cast<double>(shop.recycling() ? RecycleChoiceCount : ShopChoiceCount)},
       {.name = "shop.bits_key", .value = shop.talk().lineKey(lines.bits)},
       {.name = "shop.money", .value = static_cast<double>(shop.trade().money())},
       {.name = "shop.bits_shown", .value = visit.bitsShown},

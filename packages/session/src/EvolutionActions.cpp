@@ -23,7 +23,7 @@ using game::partner::Stat;
 using game::partner::StatBlock;
 using messages::formatMessage;
 
-StatBlock statBlockOf(const BaseStats& stats) {
+StatBlock baseBlockOf(const BaseStats& stats) {
   StatBlock block;
   block[Stat::Hp] = stats.hp;
   block[Stat::Mp] = stats.mp;
@@ -52,11 +52,11 @@ void applyStats(GameSession& session, const EvolutionResult& result) {
     // Back from the virus form: set, then each stat at its limit, with no cap per gain (decision of
     // 2026-10-20).
     game::partner::PartnerStats stats = partner.state().stats;
-    stats.base = clampedToLimits(statBlockOf(*result.restoredStats),
+    stats.base = clampedToLimits(baseBlockOf(*result.restoredStats),
                                  session.rules().partnerRules().care.limits);
     partner.growth().setStats(stats);
   } else {
-    partner.growth().addStatGains(statBlockOf(result.statChange));
+    partner.growth().addStatGains(baseBlockOf(result.statChange));
   }
   // evl.c: EVL_applyEvolution keeps the current HP and MP within the new maximums.
   game::partner::PartnerStats stats = partner.state().stats;
@@ -86,7 +86,7 @@ void applyCounters(GameSession& session, const EvolutionResult& result,
   if (result.virusBackup) {
     partner.growth().setVirusBackup(
         {.species = std::string{tables.idOf(result.virusBackup->species)},
-         .stats = statBlockOf(result.virusBackup->stats)});
+         .stats = baseBlockOf(result.virusBackup->stats)});
   }
 }
 

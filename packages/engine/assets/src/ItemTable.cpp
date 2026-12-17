@@ -15,7 +15,7 @@ namespace {
 using core::YamlNode;
 
 constexpr std::string_view ItemsId = "data/items";
-constexpr std::string_view Context = "item table";
+constexpr std::string_view ItemContext = "item table";
 
 ItemEntry readItem(YamlReader& reader, const YamlNode& node) {
   if (!reader.expectKeys(node, "an item",
@@ -84,7 +84,7 @@ const ItemEntry* ItemTable::findByOriginalIndex(std::int32_t index) const {
 
 core::Result<ItemTable> parseItemTable(std::string_view yaml,
                                        const std::set<std::string, std::less<>>& engineNumbered) {
-  auto document = readYamlDocument(yaml, Context, "the item table", {"items"});
+  auto document = readYamlDocument(yaml, ItemContext, "the item table", {"items"});
   if (!document) {
     return std::unexpected{document.error()};
   }
@@ -116,7 +116,7 @@ core::Result<ItemTable> parseItemTable(std::string_view yaml,
     entry.iconCell = icon ? std::optional{icon->cell} : std::nullopt;
     entry.iconPalette = icon ? std::optional{icon->palette} : std::nullopt;
   }
-  auto read = reader.finish(std::move(entries), Context);
+  auto read = reader.finish(std::move(entries), ItemContext);
   if (!read) {
     return std::unexpected{read.error()};
   }

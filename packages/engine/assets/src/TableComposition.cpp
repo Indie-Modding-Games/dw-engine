@@ -26,7 +26,7 @@ bool hasBaseRights(const TableContribution& contribution) {
   return assets::hasBaseRights(contribution.origin, contribution.layer);
 }
 
-std::string textOf(std::span<const std::byte> bytes) {
+std::string compositionTextOf(std::span<const std::byte> bytes) {
   return std::string{reinterpret_cast<const char*>(bytes.data()), bytes.size()};
 }
 
@@ -290,7 +290,7 @@ core::Result<TableContribution> readContribution(const VirtualFileSystem& vfs,
     return core::fail(
         messages::formatMessage(messages::InFile, pathText(source.file), bytes.error().message));
   }
-  auto document = core::parseYaml(textOf(*bytes));
+  auto document = core::parseYaml(compositionTextOf(*bytes));
   if (!document) {
     return core::fail(
         messages::formatMessage(messages::InFile, pathText(source.file), document.error().message));
@@ -345,7 +345,7 @@ core::Result<ComposedTableText> readComposedTableText(const VirtualFileSystem& v
     if (!bytes) {
       return std::unexpected{bytes.error()};
     }
-    composed.text = textOf(*bytes);
+    composed.text = compositionTextOf(*bytes);
     return composed;
   }
   auto text = core::emitYaml(table);

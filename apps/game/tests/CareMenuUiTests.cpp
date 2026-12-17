@@ -6,17 +6,17 @@
 #include <string_view>
 
 #include "GamePackUi.hpp"
+#include "partner/menu/PartnerMenu.hpp"
 
 namespace dwe::app {
 namespace {
 
 constexpr std::string_view CareMenu = "care_menu";
-constexpr std::string_view PartnerMenu = "partner_menu";
 
 struct CareUi : test::GamePackUi {
   CareUi() : GamePackUi{"en"} {
     load(CareMenu, "ui/care_menu/document");
-    load(PartnerMenu, "ui/partner_menu/document");
+    load(PartnerMenuDocument, "ui/partner_menu/document");
   }
 
   void row(int index, std::string_view need, std::string_view filter, bool urgent) const {
@@ -80,42 +80,42 @@ TEST_CASE("the battle's bag lists only what the battle can use, unless the optio
   CareUi care;
   care.bag();
   care.ui->setSetting("partner_menu.context", std::string{"battle"});
-  care.ui->show(PartnerMenu, true);
+  care.ui->show(PartnerMenuDocument, true);
   care.ui->update();
-  CHECK_FALSE(care.shown(PartnerMenu, "slot-0"));
-  CHECK(care.shown(PartnerMenu, "slot-1"));
-  CHECK(care.shown(PartnerMenu, "slot-2"));
-  CHECK(care.shown(PartnerMenu, "slot-3"));
-  CHECK_FALSE(care.shown(PartnerMenu, "slot-4"));
-  CHECK(care.ui->focusedElementId(PartnerMenu) == "slot-1");
+  CHECK_FALSE(care.shown(PartnerMenuDocument, "slot-0"));
+  CHECK(care.shown(PartnerMenuDocument, "slot-1"));
+  CHECK(care.shown(PartnerMenuDocument, "slot-2"));
+  CHECK(care.shown(PartnerMenuDocument, "slot-3"));
+  CHECK_FALSE(care.shown(PartnerMenuDocument, "slot-4"));
+  CHECK(care.ui->focusedElementId(PartnerMenuDocument) == "slot-1");
 
   care.ui->setSetting("battle_bag_filter", false);
   care.ui->update();
-  CHECK(care.shown(PartnerMenu, "slot-0"));
+  CHECK(care.shown(PartnerMenuDocument, "slot-0"));
 }
 
 TEST_CASE("the care menu's kind lists only the items that answer it in the field's bag") {
   CareUi care;
   care.bag();
-  care.ui->show(PartnerMenu, true);
+  care.ui->show(PartnerMenuDocument, true);
   care.ui->setSetting("partner_menu.filter", std::string{"medicine"});
   care.ui->update();
-  CHECK_FALSE(care.shown(PartnerMenu, "slot-0"));
-  CHECK_FALSE(care.shown(PartnerMenu, "slot-1"));
-  CHECK(care.shown(PartnerMenu, "slot-2"));
-  CHECK_FALSE(care.shown(PartnerMenu, "slot-3"));
-  CHECK(care.ui->focusedElementId(PartnerMenu) == "slot-2");
+  CHECK_FALSE(care.shown(PartnerMenuDocument, "slot-0"));
+  CHECK_FALSE(care.shown(PartnerMenuDocument, "slot-1"));
+  CHECK(care.shown(PartnerMenuDocument, "slot-2"));
+  CHECK_FALSE(care.shown(PartnerMenuDocument, "slot-3"));
+  CHECK(care.ui->focusedElementId(PartnerMenuDocument) == "slot-2");
 
   care.ui->setSetting("partner_menu.filter", std::string{"mp"});
   care.ui->update();
-  CHECK_FALSE(care.shown(PartnerMenu, "slot-2"));
-  CHECK(care.ui->elementText(PartnerMenu, "bag-description") ==
+  CHECK_FALSE(care.shown(PartnerMenuDocument, "slot-2"));
+  CHECK(care.ui->elementText(PartnerMenuDocument, "bag-description") ==
         "No items of this kind in the bag.");
 
   care.ui->setSetting("partner_menu.filter", std::string{});
   care.ui->update();
-  CHECK(care.shown(PartnerMenu, "slot-0"));
-  CHECK(care.shown(PartnerMenu, "slot-5"));
+  CHECK(care.shown(PartnerMenuDocument, "slot-0"));
+  CHECK(care.shown(PartnerMenuDocument, "slot-5"));
 }
 
 } // namespace dwe::app

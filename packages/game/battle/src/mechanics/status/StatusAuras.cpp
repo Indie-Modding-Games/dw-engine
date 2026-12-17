@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <optional>
 
+#include "mechanics/effects/EffectNumbers.hpp"
 #include "mechanics/effects/effect_math.hpp"
 
 namespace dwe::game::battle {
@@ -16,9 +17,6 @@ namespace {
 namespace math = effect_math;
 
 using status_pools::ItemParticleCount;
-
-constexpr std::uint32_t RandMask = 0x7FFF;
-constexpr std::int32_t One = 4096;
 
 // BTL_initializeItemParticleVelocities: each glow leaves straight up at 0x230 / 16 tilted by up to
 // 500 either way about x and turned at random about y; the drag takes x and z back over 60 to 30
@@ -45,10 +43,6 @@ constexpr std::int32_t SparkReach = 0x320;
 constexpr std::int32_t SparkReachRange = 0x190;
 constexpr std::int32_t HalfCircle = 180;
 constexpr std::int32_t FullCircle = 360;
-
-std::int32_t rand15(ruleset::Random& random) {
-  return static_cast<std::int32_t>(random.next() & RandMask);
-}
 
 StatusVec3 vec3Of(const math::Vector& v) {
   return {v.x, v.y, v.z};

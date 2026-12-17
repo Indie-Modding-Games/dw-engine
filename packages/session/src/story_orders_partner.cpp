@@ -37,7 +37,7 @@ using script::ApiValue;
 
 // deal_damage takes a percent of the maximum HP and leaves at least this much (script_interp.c:
 // 1975).
-constexpr std::int64_t Percent = 100;
+constexpr std::int64_t OrderPercent = 100;
 constexpr std::int32_t LeastHpLeft = 1;
 
 enum class StatChange : std::uint8_t { Set, Add, Reduce };
@@ -120,7 +120,7 @@ std::int32_t* recordField(TamerRecord& record, ScriptStat stat) {
 }
 
 // The highest value set_stat and add_stat leave (script_value.c:356 enforceStatsLimits).
-std::int64_t limitOf(const StoryGameContext& context, ScriptStat stat) {
+std::int64_t contextLimitOf(const StoryGameContext& context, ScriptStat stat) {
   const PartnerState& partner = context.game().partner().state();
   if (stat == ScriptStat::CurrentHp) {
     return partner.stats.base[Stat::Hp];
@@ -162,10 +162,10 @@ core::Result<ApiValue> changeStat(const StoryGameContext& context, std::int64_t 
   std::int64_t value = 0;
   switch (change) {
   case StatChange::Set:
-    value = std::min(amount, limitOf(context, *stat));
+    value = std::min(amount, contextLimitOf(context, *stat));
     break;
   case StatChange::Add:
-    value = std::min(current + amount, limitOf(context, *stat));
+    value = std::min(current + amount, contextLimitOf(context, *stat));
     break;
   case StatChange::Reduce: {
     // reduce_stat has no limit, and a floor of 0, or happiness_floor for the happiness.
@@ -237,7 +237,7 @@ core::Result<ApiValue> dealDamage(StoryGameContext& context, std::int64_t variab
     return std::unexpected{percent.error()};
   }
   PartnerState partner = context.game().partner().state();
-  std::int64_t damage = partner.stats.base[Stat::Hp] * *percent / Percent;
+  std::int64_t damage = partner.stats.base[Stat::Hp] * *percent / OrderPercent;
   // script_interp.c:1978: the HP never goes under 1; at 0 HP this heals to 1, as the original.
   if (partner.stats.currentHp - damage < LeastHpLeft) {
     damage = partner.stats.currentHp - LeastHpLeft;

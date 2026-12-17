@@ -11,11 +11,14 @@
 #include <sstream>
 #include <string>
 
+#include "SchemaCheck.hpp"
+
 using dwe::game::weather::customLook;
 using dwe::game::weather::CustomShape;
 using dwe::game::weather::customWeatherId;
 using dwe::game::weather::parseWeatherKinds;
 using dwe::game::weather::WeatherKind;
+using weather_test::readText;
 
 namespace {
 
@@ -33,13 +36,6 @@ kinds:
     look: { cloud_cover: 0.6, fog: 0.3 }
     particles: { shape: dot, colour: [0.55, 0.55, 0.55], per_screen: 50, size: 1.5, fall: 12, drift: 6, sway: 5 }
 )";
-
-std::string readText(const std::filesystem::path& path) {
-  std::ifstream file{path};
-  std::stringstream text;
-  text << file.rdbuf();
-  return text.str();
-}
 
 } // namespace
 

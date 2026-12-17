@@ -18,7 +18,7 @@ const TradePlace* placeOf(TradeWorld world, PlayerId player) {
   return found == world.end() ? nullptr : &*found;
 }
 
-TradeOutcome outcomeOf(TradeCheck check) {
+TradeOutcome tradeOutcomeOf(TradeCheck check) {
   switch (check) {
   case TradeCheck::Ok:
     return TradeOutcome::Done;
@@ -265,7 +265,7 @@ void TradeBroker::reply(Deal& deal, std::size_t side, const TradeReply& replied,
     }
     deal.prepared[side] = replied.check;
     if (replied.check != TradeCheck::Ok) {
-      close(trade, outcomeOf(replied.check), player, out);
+      close(trade, tradeOutcomeOf(replied.check), player, out);
     } else if (deal.prepared[1 - side] == TradeCheck::Ok) {
       deal.committed = true;
       for (const PlayerId to : deal.state.players) {
@@ -279,7 +279,7 @@ void TradeBroker::reply(Deal& deal, std::size_t side, const TradeReply& replied,
   }
   deal.applied[side] = replied.check;
   if (replied.check != TradeCheck::Ok) {
-    close(trade, outcomeOf(replied.check), player, out);
+    close(trade, tradeOutcomeOf(replied.check), player, out);
   } else if (deal.applied[1 - side] == TradeCheck::Ok) {
     close(trade, TradeOutcome::Done, deal.state.players[0], out);
   }

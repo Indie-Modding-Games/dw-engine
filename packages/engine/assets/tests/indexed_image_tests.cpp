@@ -15,18 +15,15 @@
 #include <string_view>
 #include <vector>
 
+#include "AssetsTestValues.hpp"
+
 using dwe::assets::applyPalette;
 using dwe::assets::decodeIndexedPng;
 using dwe::assets::PaletteColor;
 
 namespace {
 
-std::vector<std::byte> toBytes(const std::vector<unsigned char>& values) {
-  std::vector<std::byte> bytes(values.size());
-  std::ranges::transform(values, bytes.begin(),
-                         [](unsigned char value) { return std::byte{value}; });
-  return bytes;
-}
+using dwe::assets::testing::toBytes;
 
 // Encodes packed palette indices at the given bit depth with a palette of `colors` entries: entry i
 // is (i, 2i, 3i) and entry 0 is transparent.

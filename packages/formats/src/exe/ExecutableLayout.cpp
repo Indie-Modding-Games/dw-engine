@@ -53,7 +53,7 @@ constexpr std::array UsMusicOverrideValues{
 // partner.h, model.c, map_object.h, tournament.c, sound.c, shop/script_menu.c) or, where there is
 // none, the symbol's size divided by the struct size. EU and JP are known but not located yet;
 // their readers fail until someone fills them from config/<version>/symbols.txt.
-constexpr std::array Layouts = {
+constexpr std::array ExecutableLayouts = {
     ExecutableLayout{
         ExeReleaseInfo{
             .version = "us",
@@ -163,11 +163,11 @@ constexpr std::array Layouts = {
 } // namespace
 
 std::span<const ExecutableLayout> executableLayouts() {
-  return Layouts;
+  return ExecutableLayouts;
 }
 
 std::optional<ExecutableLayout> findExecutableLayout(std::string_view version) {
-  for (const auto& layout : Layouts) {
+  for (const auto& layout : ExecutableLayouts) {
     if (layout.version == version) {
       return layout;
     }

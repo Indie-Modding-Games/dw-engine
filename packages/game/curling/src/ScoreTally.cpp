@@ -11,7 +11,7 @@ constexpr std::int32_t BlinkFirst = 0xB;
 constexpr std::int32_t BlinkGap = 10;
 constexpr std::int32_t BlinkCount = 7;
 // The minigame's sounds.
-constexpr std::int32_t Bank = 8;
+constexpr std::int32_t TallyBank = 8;
 constexpr std::int32_t RingSound = 5;
 constexpr std::int32_t MinusRingSound = 6;
 
@@ -107,7 +107,7 @@ void ScoreTally::countStone(Rink& rink, EventLog& events) {
   rink.teams().at(team).score += rink.points(ring);
   step_ = 2;
   if (stone.ring != stone.previousRing && ring != 0) {
-    events.sound(Bank, ring == ring_code::Minus ? MinusRingSound : RingSound);
+    events.sound(TallyBank, ring == ring_code::Minus ? MinusRingSound : RingSound);
     events.emit(CurlingEvent::Kind::Tally, static_cast<std::int32_t>(team), ring);
   }
 }

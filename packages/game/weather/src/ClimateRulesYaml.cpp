@@ -22,8 +22,6 @@ namespace {
 using assets::YamlReader;
 using core::YamlNode;
 
-// The calendar's hours in a day (fixed, as GameClock's).
-constexpr std::int64_t HoursPerDay = 24;
 // The most areas a front can cross, and the longest it can take to cross one.
 constexpr std::int32_t LongestReach = 16;
 constexpr std::int32_t LongestDelay = 240;

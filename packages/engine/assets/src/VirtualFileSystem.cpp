@@ -9,12 +9,13 @@
 #include <utility>
 
 #include "messages.hpp"
+#include "pak/PakLayout.hpp"
 
 namespace dwe::assets {
 
 namespace {
 
-constexpr std::string_view ManifestName = "pack.yaml";
+using pak::ManifestName;
 
 core::Result<MountedPack> readPack(const PackLocation& location) {
   auto manifest = readPackManifest(location);

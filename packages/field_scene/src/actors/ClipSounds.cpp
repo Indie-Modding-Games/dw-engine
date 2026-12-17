@@ -21,6 +21,7 @@
 #include <vector>
 
 #include "actors/FieldCast.hpp"
+#include "actors/SpeciesModelPath.hpp"
 #include "camera/FieldCamera.hpp"
 #include "scene/FieldCore.hpp"
 
@@ -28,10 +29,6 @@ namespace dwe::app {
 
 namespace {
 
-// A species' model is digimon/<species>/model (dwx: digimonSlug), digimon/<pack>/<name>/model for a
-// species a pack adds (assets::ContentId::assetPath).
-constexpr std::string_view SpeciesModelFolder = "digimon/";
-constexpr std::string_view SpeciesModelName = "/model";
 // The species a model draws (speciesModelOf the other way round), nothing for another model.
 std::optional<std::string> speciesOfModel(std::string_view model) {
   if (!model.starts_with(SpeciesModelFolder) || !model.ends_with(SpeciesModelName)) {

@@ -20,7 +20,7 @@ struct Coverage {
   int filled = 0;
 };
 
-constexpr int Samples = 4;
+constexpr int MarkerSamples = 4;
 constexpr std::uint32_t Edge = 0x101418;
 
 // A pixel's Samples x Samples samples against a shape, each as (u, v) in parts of the image's side
@@ -29,11 +29,11 @@ template <typename Classify>
 Coverage coverageOf(std::uint32_t x, std::uint32_t y, std::uint32_t size,
                     const Classify& classify) {
   Coverage coverage;
-  for (int sy = 0; sy < Samples; ++sy) {
-    for (int sx = 0; sx < Samples; ++sx) {
-      const float u = (static_cast<float>(x) + ((static_cast<float>(sx) + 0.5F) / Samples)) /
+  for (int sy = 0; sy < MarkerSamples; ++sy) {
+    for (int sx = 0; sx < MarkerSamples; ++sx) {
+      const float u = (static_cast<float>(x) + ((static_cast<float>(sx) + 0.5F) / MarkerSamples)) /
                       static_cast<float>(size);
-      const float v = (static_cast<float>(y) + ((static_cast<float>(sy) + 0.5F) / Samples)) /
+      const float v = (static_cast<float>(y) + ((static_cast<float>(sy) + 0.5F) / MarkerSamples)) /
                       static_cast<float>(size);
       const Sample sample = classify(u, v);
       coverage.covered += sample != Sample::Outside ? 1 : 0;
@@ -50,7 +50,8 @@ std::uint32_t shade(Coverage coverage) {
     const auto edge = static_cast<float>((Edge >> shift) & 0xFFU);
     return static_cast<std::uint32_t>(std::lround((255.0F * share) + (edge * (1.0F - share))));
   };
-  const auto alpha = static_cast<std::uint32_t>((coverage.covered * 255) / (Samples * Samples));
+  const auto alpha =
+      static_cast<std::uint32_t>((coverage.covered * 255) / (MarkerSamples * MarkerSamples));
   return (mix(16) << 24U) | (mix(8) << 16U) | (mix(0) << 8U) | alpha;
 }
 
@@ -69,17 +70,17 @@ assets::Image drawOutlined(std::uint32_t size, const Classify& classify) {
   return image;
 }
 
-struct Point {
+struct MarkerPoint {
   float x;
   float y;
 };
 
 // The marker's arrow, with y down, in a unit square.
-constexpr std::array<Point, 4> Arrow{
-    Point{.x = 0.50F, .y = 0.04F},
-    Point{.x = 0.90F, .y = 0.94F},
-    Point{.x = 0.50F, .y = 0.72F},
-    Point{.x = 0.10F, .y = 0.94F},
+constexpr std::array<MarkerPoint, 4> Arrow{
+    MarkerPoint{.x = 0.50F, .y = 0.04F},
+    MarkerPoint{.x = 0.90F, .y = 0.94F},
+    MarkerPoint{.x = 0.50F, .y = 0.72F},
+    MarkerPoint{.x = 0.10F, .y = 0.94F},
 };
 
 // Calls visit with each edge of the arrow: a corner and the one before it.
@@ -90,9 +91,9 @@ void forEachArrowEdge(Visit visit) {
   }
 }
 
-bool insideArrow(Point p) {
+bool insideMarkerArrow(MarkerPoint p) {
   bool odd = false;
-  forEachArrowEdge([&](Point a, Point b) {
+  forEachArrowEdge([&](MarkerPoint a, MarkerPoint b) {
     if ((a.y > p.y) != (b.y > p.y) && p.x < ((b.x - a.x) * (p.y - a.y) / (b.y - a.y)) + a.x) {
       odd = !odd;
     }
@@ -100,9 +101,9 @@ bool insideArrow(Point p) {
   return odd;
 }
 
-float distanceToArrowEdge(Point p) {
+float distanceToArrowEdge(MarkerPoint p) {
   float best = 1.0F;
-  forEachArrowEdge([&](Point a, Point b) {
+  forEachArrowEdge([&](MarkerPoint a, MarkerPoint b) {
     const float dx = b.x - a.x;
     const float dy = b.y - a.y;
     const float t =
@@ -130,8 +131,8 @@ assets::Image drawCentred(std::uint32_t size, float radius, float outline, Reach
 assets::Image buildMinimapMarker(std::uint32_t size) {
   constexpr float Outline = 0.09F;
   return drawOutlined(size, [](float u, float v) {
-    const Point p{.x = u, .y = v};
-    if (!insideArrow(p)) {
+    const MarkerPoint p{.x = u, .y = v};
+    if (!insideMarkerArrow(p)) {
       return Sample::Outside;
     }
     return distanceToArrowEdge(p) > Outline ? Sample::Inside : Sample::Outline;

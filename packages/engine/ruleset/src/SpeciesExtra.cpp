@@ -19,7 +19,7 @@ using core::YamlNode;
 constexpr std::string_view SpeciesKey = "species";
 // The battle section's moves.slot_techniques (game/battle reads the rest of the section).
 constexpr std::string_view BattleSection = "battle";
-constexpr std::string_view SlotTechniquesKey = "slot_techniques";
+constexpr std::string_view ExtraSlotTechniquesKey = "slot_techniques";
 constexpr std::string_view SlotKey = "slot";
 constexpr std::string_view MoveKey = "move";
 // Read by the tournaments (packages/game/tournament: parseExtraPrizes), in the format of
@@ -40,14 +40,14 @@ constexpr std::string_view EvolvesFromKey = "evolves_from";
 constexpr std::string_view EvolvesToKey = "evolves_to";
 constexpr std::string_view StatsGainsKey = "stats_gains";
 constexpr std::string_view RaiseKey = "raise";
-constexpr std::string_view MovesKey = "moves";
+constexpr std::string_view ExtraMovesKey = "moves";
 constexpr std::string_view PartnerTypeKey = "partner_type";
 constexpr std::string_view PartnerMovesKey = "partner_moves";
 constexpr std::string_view EffectTypeKey = "effect_type";
 constexpr std::string_view ClipsKey = "clips";
 constexpr std::string_view FieldScaleKey = "field_scale";
-constexpr std::string_view LevelKey = "level";
-constexpr std::string_view ChartKey = "chart";
+constexpr std::string_view ExtraLevelKey = "level";
+constexpr std::string_view ExtraChartKey = "chart";
 constexpr std::string_view TraitKey = "trait";
 
 constexpr std::int32_t NoRequirement = -1;
@@ -57,7 +57,7 @@ constexpr std::int32_t CareIsMaximumFlag = 0x10;
 
 constexpr std::int32_t HoursPerDay = 24;
 // The highest level of a species row (ultimate).
-constexpr std::int32_t HighestLevel = 5;
+constexpr std::int32_t HighestExtraLevel = 5;
 
 std::int32_t optionalValue(YamlReader& reader, const YamlNode& node, std::string_view key) {
   return reader.optionalInteger<std::int32_t>(node, key).value_or(NoRequirement);
@@ -180,8 +180,8 @@ void readPatch(YamlReader& reader, const YamlNode& node, std::string_view specie
                SpeciesPatch& patch) {
   reader.expectKeys(node, species, {},
                     {RequirementKey, GateKey, EvolvesFromKey, EvolvesToKey, StatsGainsKey, RaiseKey,
-                     MovesKey, PartnerTypeKey, PartnerMovesKey, EffectTypeKey, ClipsKey,
-                     FieldScaleKey, ChartKey, LevelKey, TraitKey});
+                     ExtraMovesKey, PartnerTypeKey, PartnerMovesKey, EffectTypeKey, ClipsKey,
+                     FieldScaleKey, ExtraChartKey, ExtraLevelKey, TraitKey});
   if (const YamlNode* value = node.find(RequirementKey)) {
     patch.requirement = readRequirement(reader, *value, species);
   }
@@ -205,18 +205,18 @@ void readPatch(YamlReader& reader, const YamlNode& node, std::string_view specie
   if (const YamlNode* value = node.find(RaiseKey)) {
     patch.raise = readRaise(reader, *value);
   }
-  if (const YamlNode* value = node.find(MovesKey)) {
+  if (const YamlNode* value = node.find(ExtraMovesKey)) {
     if (value->isMapping()) {
-      reader.expectKeys(*value, MovesKey, {CopyKey});
+      reader.expectKeys(*value, ExtraMovesKey, {CopyKey});
       patch.movesCopy = reader.text(reader.field(*value, CopyKey));
     } else {
-      patch.moves = ids(reader, *value, MovesKey);
+      patch.moves = ids(reader, *value, ExtraMovesKey);
     }
   }
-  if (const YamlNode* value = node.find(LevelKey)) {
+  if (const YamlNode* value = node.find(ExtraLevelKey)) {
     patch.level = reader.integer<std::int32_t>(*value);
-    if (*patch.level < 1 || *patch.level > HighestLevel) {
-      reader.fail(*value, std::format("level must be from 1 to {}", HighestLevel));
+    if (*patch.level < 1 || *patch.level > HighestExtraLevel) {
+      reader.fail(*value, std::format("level must be from 1 to {}", HighestExtraLevel));
     }
   }
   if (const YamlNode* value = node.find(PartnerTypeKey)) {
@@ -246,8 +246,8 @@ void readPatch(YamlReader& reader, const YamlNode& node, std::string_view specie
   if (const YamlNode* value = node.find(TraitKey)) {
     patch.trait = reader.text(*value);
   }
-  if (const YamlNode* value = node.find(ChartKey)) {
-    reader.expectKeys(*value, ChartKey, {"x", "y", "icon", "palette"});
+  if (const YamlNode* value = node.find(ExtraChartKey)) {
+    reader.expectKeys(*value, ExtraChartKey, {"x", "y", "icon", "palette"});
     patch.chart =
         ChartCell{.x = reader.integer<std::int32_t>(reader.field(*value, "x")),
                   .y = reader.integer<std::int32_t>(reader.field(*value, "y")),
@@ -421,14 +421,14 @@ core::Result<SpeciesExtra> readSpeciesExtra(const Ruleset& ruleset) {
 core::Result<std::vector<SlotTechnique>> readSlotTechniques(const Ruleset& ruleset) {
   std::vector<SlotTechnique> techniques;
   const Section* section = ruleset.section(BattleSection);
-  const YamlNode* moves = section != nullptr ? section->node.find(MovesKey) : nullptr;
-  const YamlNode* list = moves != nullptr ? moves->find(SlotTechniquesKey) : nullptr;
+  const YamlNode* moves = section != nullptr ? section->node.find(ExtraMovesKey) : nullptr;
+  const YamlNode* list = moves != nullptr ? moves->find(ExtraSlotTechniquesKey) : nullptr;
   if (list == nullptr) {
     return techniques;
   }
   YamlReader reader;
-  for (const YamlNode& item : reader.sequence(*list, SlotTechniquesKey)) {
-    if (!reader.expectKeys(item, SlotTechniquesKey, {SpeciesKey, SlotKey, MoveKey})) {
+  for (const YamlNode& item : reader.sequence(*list, ExtraSlotTechniquesKey)) {
+    if (!reader.expectKeys(item, ExtraSlotTechniquesKey, {SpeciesKey, SlotKey, MoveKey})) {
       break;
     }
     techniques.push_back({.species = reader.text(reader.field(item, SpeciesKey)),

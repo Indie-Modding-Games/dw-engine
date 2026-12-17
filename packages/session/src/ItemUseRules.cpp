@@ -1,5 +1,6 @@
 #include <ContentId.hpp>
 #include <ItemUseRules.hpp>
+#include <SessionConstants.hpp>
 #include <SessionMessages.hpp>
 #include <YamlReader.hpp>
 
@@ -27,12 +28,7 @@ constexpr std::string_view DisciplineCheckedBelowKey = "discipline_checked_below
 constexpr std::string_view DisciplineCheckedIdsKey = "discipline_checked_ids";
 constexpr std::string_view FixedLevelEvolutionsKey = "fixed_level_evolutions";
 constexpr std::string_view RefusedLevelDifferencesKey = "refused_level_differences";
-constexpr std::string_view ItemKey = "item";
 constexpr std::string_view LevelKey = "level";
-
-// The keys of the stats, in the order of game::partner::AllStats.
-constexpr std::array<std::string_view, game::partner::StatCount> StatKeys{
-    "hp", "mp", "offense", "defense", "speed", "brain"};
 
 std::int32_t nonNegative(YamlReader& reader, const YamlNode& node) {
   const auto value = reader.integer<std::int32_t>(node);

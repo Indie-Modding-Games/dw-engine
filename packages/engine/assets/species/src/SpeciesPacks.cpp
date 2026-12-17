@@ -15,7 +15,7 @@ namespace dwe::species {
 
 namespace {
 
-std::string textOf(std::span<const std::byte> bytes) {
+std::string packTextOf(std::span<const std::byte> bytes) {
   return {reinterpret_cast<const char*>(bytes.data()), bytes.size()};
 }
 
@@ -71,7 +71,7 @@ void SpeciesPacks::readSource(const SpeciesSource& source, const SpeciesFolderLi
         return 0;
       }
       return disk_.readFile(source.folder / id / "contract.yaml").and_then([](const auto& bytes) {
-        return contractBoneCount(textOf(bytes));
+        return contractBoneCount(packTextOf(bytes));
       });
     });
     if (!bones) {

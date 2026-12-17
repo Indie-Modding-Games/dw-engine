@@ -1,22 +1,21 @@
 #include <CoreYaml.hpp>
 #include <FieldItemsAdapter.hpp>
+#include <FieldItemsRules.hpp>
 #include <FileSystem.hpp>
-#include <JsonSchema.hpp>
 #include <Ruleset.hpp>
 #include <SessionRules.hpp>
 
 #include <doctest/doctest.h>
 
 #include <array>
-#include <cstddef>
 #include <filesystem>
 #include <format>
 #include <ostream>
-#include <span>
 #include <string>
 #include <string_view>
 #include <utility>
 
+#include "packages/engine/ruleset/tests/ruleset_fixture.hpp"
 #include "session_fixture.hpp"
 
 using dwe::session::testing::errorOf;
@@ -25,35 +24,35 @@ using dwe::session::testing::TestPacks;
 
 namespace {
 
-std::string_view textOf(std::span<const std::byte> bytes) {
-  return {reinterpret_cast<const char*>(bytes.data()), bytes.size()};
+// A file of the game pack's original ruleset.
+std::string originalRulesText(std::string_view file) {
+  const auto bytes = dwe::assets::DiskFileSystem{}.readFile(std::filesystem::path{DWE_GAME_PACK} /
+                                                            "rules/original" / file);
+  REQUIRE_MESSAGE(bytes.has_value(), errorOf(bytes));
+  return {reinterpret_cast<const char*>(bytes->data()), bytes->size()};
+}
+
+// The original ruleset's field_items section, read.
+dwe::session::FieldItemsRules originalFieldItemRules() {
+  auto document = dwe::core::parseYaml(originalRulesText("field_items.yaml"));
+  REQUIRE_MESSAGE(document.has_value(), errorOf(document));
+  const dwe::ruleset::Section section{.name = "field_items",
+                                      .owner = "original",
+                                      .file = "field_items.yaml",
+                                      .node = std::move(*document)};
+  auto rules = dwe::session::readFieldItemRules(section);
+  REQUIRE_MESSAGE(rules.has_value(), errorOf(rules));
+  return std::move(*rules);
 }
 
 } // namespace
 
 TEST_CASE("the session's sections follow their schemas") {
-  const dwe::assets::DiskFileSystem disk;
   constexpr std::array<std::string_view, 7> Sections{
       "new_game", "tamer", "item_use", "partner_moves", "boosted_moves", "city", "medals"};
   for (const std::string_view section : Sections) {
     CAPTURE(section);
-    const auto schemaBytes = disk.readFile(std::filesystem::path{DWE_SCHEMA_DIR} /
-                                           std::format("ruleset_{}.schema.json", section));
-    REQUIRE_MESSAGE(schemaBytes.has_value(), errorOf(schemaBytes));
-    const auto schemaText = dwe::core::parseYaml(textOf(*schemaBytes));
-    REQUIRE_MESSAGE(schemaText.has_value(), errorOf(schemaText));
-    constexpr std::array<std::string_view, 1> Annotations{"entryReference"};
-    const auto schema = dwe::core::JsonSchema::compile(*schemaText, Annotations);
-    REQUIRE_MESSAGE(schema.has_value(), errorOf(schema));
-    const auto bytes = disk.readFile(std::filesystem::path{DWE_GAME_PACK} /
-                                     std::format("rules/original/{}.yaml", section));
-    REQUIRE_MESSAGE(bytes.has_value(), errorOf(bytes));
-    const auto document = dwe::core::parseYaml(textOf(*bytes));
-    REQUIRE_MESSAGE(document.has_value(), errorOf(document));
-    for (const dwe::core::SchemaProblem& problem : schema->check(*document).problems) {
-      FAIL_CHECK(std::format("{}:{}: {}: {}", problem.line, problem.column, problem.path,
-                             problem.message));
-    }
+    dwe::ruleset::testing::checkSchema(section, originalRulesText(std::format("{}.yaml", section)));
   }
 }
 
@@ -82,48 +81,26 @@ TEST_CASE("the session's checks refuse values it cannot use") {
 
 TEST_CASE("the original's feeding takes the item at 360, or farther for the big species, and the "
           "toilet walk pans the camera in 20 frames") {
-  const dwe::assets::DiskFileSystem disk;
-  const auto bytes =
-      disk.readFile(std::filesystem::path{DWE_GAME_PACK} / "rules/original/field_items.yaml");
-  REQUIRE_MESSAGE(bytes.has_value(), errorOf(bytes));
-  auto document = dwe::core::parseYaml(textOf(*bytes));
-  REQUIRE_MESSAGE(document.has_value(), errorOf(document));
-  const dwe::ruleset::Section section{.name = "field_items",
-                                      .owner = "original",
-                                      .file = "field_items.yaml",
-                                      .node = std::move(*document)};
-  const auto rules = dwe::session::readFieldItemRules(section);
-  REQUIRE_MESSAGE(rules.has_value(), errorOf(rules));
-  REQUIRE(rules->feed.has_value());
-  const dwe::session::FeedRules feed = rules->feed.value_or(dwe::session::FeedRules{});
+  const dwe::session::FieldItemsRules rules = originalFieldItemRules();
+  REQUIRE(rules.feed.has_value());
+  const dwe::session::FeedRules feed = rules.feed.value_or(dwe::session::FeedRules{});
   CHECK(feed.rangeOf("agu") == doctest::Approx(360.0F));
   CHECK(feed.rangeOf("grey") == doctest::Approx(460.0F));
   CHECK(feed.rangeOf("skul") == doctest::Approx(660.0F));
   CHECK(feed.clips.partnerEat == 8);
-  REQUIRE(rules->toiletWalk.has_value());
+  REQUIRE(rules.toiletWalk.has_value());
   const dwe::session::ToiletWalkRules toilet =
-      rules->toiletWalk.value_or(dwe::session::ToiletWalkRules{});
+      rules.toiletWalk.value_or(dwe::session::ToiletWalkRules{});
   CHECK(toilet.cameraFrames == 20);
   CHECK(toilet.partnerClip == 10);
 }
 
 TEST_CASE("the original's praise reaches up to a tall partner, and a scold right after a refusal "
           "gets its own answer") {
-  const dwe::assets::DiskFileSystem disk;
-  const auto bytes =
-      disk.readFile(std::filesystem::path{DWE_GAME_PACK} / "rules/original/field_items.yaml");
-  REQUIRE_MESSAGE(bytes.has_value(), errorOf(bytes));
-  auto document = dwe::core::parseYaml(textOf(*bytes));
-  REQUIRE_MESSAGE(document.has_value(), errorOf(document));
-  const dwe::ruleset::Section section{.name = "field_items",
-                                      .owner = "original",
-                                      .file = "field_items.yaml",
-                                      .node = std::move(*document)};
-  const auto rules = dwe::session::readFieldItemRules(section);
-  REQUIRE_MESSAGE(rules.has_value(), errorOf(rules));
-  REQUIRE(rules->praiseScold.has_value());
+  const dwe::session::FieldItemsRules rules = originalFieldItemRules();
+  REQUIRE(rules.praiseScold.has_value());
   const dwe::session::PraiseScoldRules clips =
-      rules->praiseScold.value_or(dwe::session::PraiseScoldRules{});
+      rules.praiseScold.value_or(dwe::session::PraiseScoldRules{});
   // tamer.c: tamerTickPraiseScold: 0x26 below champion and for three short ultimates, else 0x27.
   constexpr std::int32_t Rookie = 3;
   constexpr std::int32_t Champion = 4;
@@ -142,20 +119,9 @@ TEST_CASE("the original's praise reaches up to a tall partner, and a scold right
 
 TEST_CASE("the original's player crouches with clip 12 for an item on the ground, and a ruleset "
           "without the clip leaves the player standing") {
-  const dwe::assets::DiskFileSystem disk;
-  const auto bytes =
-      disk.readFile(std::filesystem::path{DWE_GAME_PACK} / "rules/original/field_items.yaml");
-  REQUIRE_MESSAGE(bytes.has_value(), errorOf(bytes));
-  auto document = dwe::core::parseYaml(textOf(*bytes));
-  REQUIRE_MESSAGE(document.has_value(), errorOf(document));
-  const dwe::ruleset::Section section{.name = "field_items",
-                                      .owner = "original",
-                                      .file = "field_items.yaml",
-                                      .node = std::move(*document)};
-  const auto rules = dwe::session::readFieldItemRules(section);
-  REQUIRE_MESSAGE(rules.has_value(), errorOf(rules));
+  const dwe::session::FieldItemsRules rules = originalFieldItemRules();
   // tamer.c: tamerTickPickupItem state 0: startAnimation(ENTITY_TABLE[0], 0xc).
-  CHECK(rules->pickupPlayerClip == 12U);
+  CHECK(rules.pickupPlayerClip == 12U);
 
   auto bare = dwe::core::parseYaml(
       "ground_slots: 11\nchest_slots: 8\nreach_cells: 1\npickup_sound: {slot: 0, sound: 7}\n"

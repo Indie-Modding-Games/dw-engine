@@ -21,8 +21,8 @@ using yaml::quoted;
 constexpr std::size_t TileMapColumns = 11;
 constexpr std::size_t TileMapRows = 9;
 constexpr std::size_t RibbonPointCount = 10;
-constexpr std::uint32_t ListEntrySize = 10;
-constexpr std::uint8_t FillByte = 0xCD;
+constexpr std::uint32_t DataListEntrySize = 10;
+constexpr std::uint8_t DataFillByte = 0xCD;
 
 std::string_view kindName(EfeArgKind kind) {
   using enum EfeArgKind;
@@ -67,8 +67,8 @@ std::string_view kindName(EfeArgKind kind) {
 template <typename Entry>
 YamlNode listEntries(const EfeDataItem& item, Entry entryOf) {
   YamlNode list = YamlNode::sequence();
-  for (std::uint32_t at = item.offset; at + ListEntrySize <= item.offset + item.size;
-       at += ListEntrySize) {
+  for (std::uint32_t at = item.offset; at + DataListEntrySize <= item.offset + item.size;
+       at += DataListEntrySize) {
     list.append(entryOf(at));
   }
   return list;
@@ -82,12 +82,12 @@ void setKindAndSize(YamlNode& node, std::string kind, std::uint32_t size) {
 } // namespace
 
 std::uint8_t EfeDataBytes::byteAt(std::uint32_t at) const {
-  return reader_.u8(at).value_or(FillByte);
+  return reader_.u8(at).value_or(DataFillByte);
 }
 
 bool EfeDataBytes::isFill(std::uint32_t at, std::uint32_t size) const {
   for (std::uint32_t i = 0; i < size; ++i) {
-    if (byteAt(at + i) != FillByte) {
+    if (byteAt(at + i) != DataFillByte) {
       return false;
     }
   }

@@ -1,3 +1,4 @@
+#include <ScreensHudMath.hpp>
 #include <ScreensStunSigns.hpp>
 
 #include <format>
@@ -7,10 +8,8 @@
 namespace dwe::screens {
 namespace {
 
-constexpr double ScreenLines = 240.0;
 constexpr double Width = 40.0;
 constexpr double Height = 44.0;
-constexpr double Percent = 100.0;
 
 } // namespace
 

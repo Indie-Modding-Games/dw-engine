@@ -8,7 +8,6 @@ namespace dwe::game::weather {
 namespace {
 
 constexpr std::string_view AfterMinutesKey = "after_minutes";
-constexpr std::string_view EveryMinutesKey = "every_minutes";
 constexpr std::string_view WeathersKey = "weathers";
 constexpr std::string_view TirednessKey = "tiredness";
 constexpr std::string_view SicknessKey = "sickness";

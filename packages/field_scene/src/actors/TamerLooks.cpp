@@ -27,7 +27,7 @@ constexpr std::string_view Context = "data/tamer_looks";
 constexpr std::size_t ColorDigits = 6;
 constexpr int Hex = 16;
 constexpr std::int32_t ChannelMost = 255;
-constexpr std::size_t Channels = 3;
+constexpr std::size_t LookChannels = 3;
 constexpr std::size_t TexelBytes = 4;
 
 constexpr std::array LookSections{
@@ -41,7 +41,7 @@ std::array<std::uint8_t, 3> readColor(YamlReader& reader, const YamlNode& node) 
     reader.fail(node, "a colour is #rrggbb");
     return color;
   }
-  for (std::size_t channel = 0; channel < Channels; ++channel) {
+  for (std::size_t channel = 0; channel < LookChannels; ++channel) {
     const char* first = text.data() + 1 + (channel * 2);
     const auto [end, error] = std::from_chars(first, first + 2, color[channel], Hex);
     if (error != std::errc{} || end != first + 2) {
@@ -124,13 +124,13 @@ void recolorImage(assets::Image& image, const TamerRecolor& recolor) {
   for (std::size_t at = 0; at + TexelBytes <= image.pixels.size(); at += TexelBytes) {
     const std::span<std::byte> texel{image.pixels.data() + at, TexelBytes};
     bool matches = true;
-    for (std::size_t channel = 0; channel < Channels; ++channel) {
+    for (std::size_t channel = 0; channel < LookChannels; ++channel) {
       matches = matches && near(texel[channel], recolor.from[channel], recolor.range);
     }
     if (!matches) {
       continue;
     }
-    for (std::size_t channel = 0; channel < Channels; ++channel) {
+    for (std::size_t channel = 0; channel < LookChannels; ++channel) {
       const std::int32_t shifted = std::to_integer<std::int32_t>(texel[channel]) +
                                    recolor.to[channel] - recolor.from[channel];
       texel[channel] = static_cast<std::byte>(std::clamp(shifted, 0, ChannelMost));

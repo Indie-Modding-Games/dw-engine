@@ -36,8 +36,8 @@ constexpr std::array<std::int32_t, 32> ScaleCurve{
 constexpr std::int32_t ScaleLast = 0x1F;
 constexpr std::int32_t ScaleLeap = 0x12C;
 constexpr std::int32_t LeapAbove = 100;
-constexpr std::int32_t Hundred = 100;
-constexpr std::int32_t ScaleOne = 4096;
+constexpr std::int32_t DissolveHundred = 100;
+constexpr std::int32_t DissolveScaleOne = 4096;
 
 void enterBlack(DeathParts& parts) {
   // Phase 0 ends: the wake map, and the partner alone on black, still where it stood and seen
@@ -92,15 +92,15 @@ void squash(DeathParts& parts) {
   const std::int32_t curve =
       ScaleCurve.at(static_cast<std::size_t>(std::clamp(index, 0, ScaleLast)));
   const auto stretch = [](std::int32_t height) {
-    return (((height - Hundred) * 2 * Hundred) / Hundred) + Hundred;
+    return (((height - DissolveHundred) * 2 * DissolveHundred) / DissolveHundred) + DissolveHundred;
   };
   std::int32_t work = stretch(curve);
-  std::int32_t tall = (work * ScaleOne) / Hundred;
-  std::int32_t wide = ((10000 / work) * ScaleOne) / Hundred;
-  wide = originalLerp(wide, wide * 50 / Hundred, from, to, run.frame);
+  std::int32_t tall = (work * DissolveScaleOne) / DissolveHundred;
+  std::int32_t wide = ((10000 / work) * DissolveScaleOne) / DissolveHundred;
+  wide = originalLerp(wide, wide * 50 / DissolveHundred, from, to, run.frame);
   if (curve > ScaleLeap) {
     work = stretch(ScaleLeap - (curve - ScaleLeap));
-    tall = (work * ScaleOne) / Hundred;
+    tall = (work * DissolveScaleOne) / DissolveHundred;
     const float leap =
         static_cast<float>(static_cast<std::int32_t>(parts.stage.partnerHeight()) + LeapAbove);
     game::field::Field& field = parts.stage.desc().scene->field();
@@ -109,7 +109,7 @@ void squash(DeathParts& parts) {
   }
   parts.stage.stage().partnerScale =
       glm::vec3{static_cast<float>(wide), static_cast<float>(tall), static_cast<float>(wide)} /
-      static_cast<float>(ScaleOne);
+      static_cast<float>(DissolveScaleOne);
 }
 
 void vanish(DeathParts& parts) {

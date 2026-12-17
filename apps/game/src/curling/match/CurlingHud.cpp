@@ -18,7 +18,7 @@ constexpr std::array<std::array<std::string_view, 2>, 2> ScoreSettings{{
     {"curling_hud.score_1_tens", "curling_hud.score_1_units"},
 }};
 constexpr std::string_view SecondOpponentSetting = "curling_hud.second";
-constexpr std::string_view ReadySetting = "curling_hud.ready";
+constexpr std::string_view CurlingReadySetting = "curling_hud.ready";
 constexpr std::string_view GaugeTeamSetting = "curling_hud.gauge_team";
 constexpr std::string_view ChevronsSetting = "curling_hud.chevrons";
 constexpr std::string_view HandTeamSetting = "curling_hud.hand_team";
@@ -84,7 +84,7 @@ void CurlingHud::update(const session::CurlingAdapter& curling) {
   const game::curling::HudView hud = match->hud();
   showScores(*ui_, hud);
   ui_->setSetting(SecondOpponentSetting, hud.secondOpponent ? 1.0 : 0.0);
-  ui_->setSetting(ReadySetting, hud.ready ? 1.0 : 0.0);
+  ui_->setSetting(CurlingReadySetting, hud.ready ? 1.0 : 0.0);
   ui_->setSetting(GaugeTeamSetting, hud.gauge ? static_cast<double>(hud.gauge->team) : Hidden);
   ui_->setSetting(ChevronsSetting, hud.gauge ? static_cast<double>(hud.gauge->chevrons) : 0.0);
   ui_->setSetting(HandTeamSetting, hud.cursor ? static_cast<double>(hud.cursor->team) : Hidden);

@@ -1,6 +1,8 @@
 #include <CareMenuView.hpp>
 #include <FieldHudView.hpp>
 #include <NameKeys.hpp>
+#include <ScreensFieldKeys.hpp>
+#include <ScreensHudMath.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -37,7 +39,7 @@ constexpr std::array<std::pair<Condition, std::string_view>, NeedCount> NeedLabe
 // of urgency.
 constexpr std::array<std::size_t, NeedCount> BubbleOrder{1, 3, 0, 2, 4, 5};
 
-constexpr std::array<Stat, PoolCount> PoolStats{Stat::Hp, Stat::Mp};
+constexpr std::array<Stat, PoolCount> HudPoolStats{Stat::Hp, Stat::Mp};
 
 constexpr std::array<std::string_view, AlertCount> AlertLabels{
     "hud.alert.low_hp", "hud.alert.low_mp", "hud.alert.scold"};
@@ -55,15 +57,9 @@ constexpr std::string_view PoolList = FieldHudPoolList;
 constexpr std::string_view GaugeList = FieldHudGaugeList;
 constexpr std::string_view AlertList = FieldHudAlertList;
 
-constexpr std::string_view LabelField = "label";
-constexpr std::string_view TwoToneField = "two_tone";
-constexpr std::string_view ValueField = "value";
-constexpr std::string_view MinField = "min";
-constexpr std::string_view MaxField = "max";
 constexpr std::string_view ActiveField = "active";
 constexpr std::string_view UrgencyField = "urgency";
 constexpr std::string_view MoodField = "mood";
-constexpr std::string_view NeedField = "need";
 constexpr std::string_view FillField = "fill";
 
 // The dial's night (clock.c: renderGameClock) and the parts of the day flanking its boundaries.
@@ -80,7 +76,6 @@ double number(std::int32_t value) {
   return static_cast<double>(value);
 }
 
-constexpr double Percent = 100.0;
 // The partner's place is published in tenths of a percent: finer than a pixel on a 1000-pixel
 // window, and the published value does not change on every sub-pixel step of the partner's walk.
 constexpr double PlaceSteps = 10.0;
@@ -224,10 +219,10 @@ ScreenSettings fieldHudLabelSettings() {
     settings.push_back({.name = listEntryName(AlertList, index, LabelField),
                         .value = std::string{AlertLabels.at(index)}});
   }
-  for (std::size_t index = 0; index < PoolStats.size(); ++index) {
+  for (std::size_t index = 0; index < HudPoolStats.size(); ++index) {
     settings.push_back(
         {.name = listEntryName(PoolList, index, LabelField),
-         .value = mainLabelKey(StatLabelsBlock, static_cast<std::size_t>(PoolStats.at(index)))});
+         .value = mainLabelKey(StatLabelsBlock, static_cast<std::size_t>(HudPoolStats.at(index)))});
   }
   return settings;
 }

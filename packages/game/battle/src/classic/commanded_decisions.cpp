@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "classic/classic.hpp"
+#include "core/BattleNumbers.hpp"
 #include "mechanics/actions/actions.hpp"
 #include "mechanics/decisions/decisions.hpp"
 #include "mechanics/decisions/targeting.hpp"
@@ -15,8 +16,6 @@
 namespace dwe::game::battle {
 
 namespace {
-
-constexpr std::int32_t Hundred = 100;
 
 std::optional<FighterId> nextUnskippedEnemy(const BattleContext& context, const Fighter& self,
                                             std::optional<FighterId> skipped) {

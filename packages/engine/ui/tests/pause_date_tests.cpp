@@ -14,7 +14,7 @@ namespace {
 
 using fixture::Screen;
 
-constexpr std::array<std::string_view, 4> Skins{"original", "modern", "pixel", "devvago"};
+constexpr std::array<std::string_view, 4> PauseDateSkins{"original", "modern", "pixel", "devvago"};
 
 struct DateWords {
   std::string_view language;
@@ -68,7 +68,7 @@ void checkGroup(Ui& ui, std::string_view part, std::string_view label, std::stri
 TEST_CASE("the pause header puts each number before or after its words as the language writes "
           "dates, in every skin") {
   for (const DateWords& date : Dates) {
-    for (const std::string_view skin : Skins) {
+    for (const std::string_view skin : PauseDateSkins) {
       CAPTURE(date.language);
       CAPTURE(skin);
       Screen screen{"pause_menu", date.language};

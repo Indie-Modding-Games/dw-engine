@@ -15,12 +15,9 @@
 #include <utility>
 #include <vector>
 
-namespace {
+#include "FieldTestErrors.hpp"
 
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+namespace {
 
 constexpr std::string_view Rules = R"(player:
   model: digimon/species_g/model

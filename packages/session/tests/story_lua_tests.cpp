@@ -28,7 +28,7 @@ using story_play::StoryPlay;
 
 namespace {
 
-constexpr std::string_view Header = R"lua(-- dwx lua 3: a module of the tests
+constexpr std::string_view LuaModuleHeader = R"lua(-- dwx lua 3: a module of the tests
 local story <const> = story
 local ENDED <const> = story.ENDED
 local routines = {}
@@ -73,7 +73,7 @@ private:
                                 layer == "base" ? "" : "api: \"1.x\"\n"));
     for (const auto& [script, body] : modules) {
       memory_.addFile(std::format("{}/story/{:03}.lua", pack, script),
-                      std::format("{}{}", Header, body));
+                      std::format("{}{}", LuaModuleHeader, body));
     }
   }
 

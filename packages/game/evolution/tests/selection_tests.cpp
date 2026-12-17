@@ -17,7 +17,7 @@ using testing::inputsOf;
 using testing::TableFixture;
 using testing::valueOf;
 
-constexpr std::uint64_t Seed = 7;
+constexpr std::uint64_t SelectionSeed = 7;
 
 // The original's scoring of one target, with no best candidate so far.
 std::int32_t scoreOf(const EvolutionTables& tables, const EvolutionInputs& inputs,
@@ -56,9 +56,9 @@ void asksFor(TableFixture& fixture, std::string_view target, std::int32_t BaseSt
   row.brain = wanted.brains;
 }
 
-NaturalCheck checkAt(const Evolution& evolution, const EvolutionInputs& inputs,
-                     std::int64_t hoursCrossed = 1) {
-  ruleset::Random random{Seed};
+NaturalCheck selectionCheckAt(const Evolution& evolution, const EvolutionInputs& inputs,
+                              std::int64_t hoursCrossed = 1) {
+  ruleset::Random random{SelectionSeed};
   return evolution.checkNatural(inputs, {}, CheckSpan::hourly(hoursCrossed), random);
 }
 
@@ -69,8 +69,8 @@ NaturalCheck checkAt(const Evolution& evolution, const EvolutionInputs& inputs,
 
 TEST_CASE("a baby becomes its in-training form once the counter reaches the baby's hours") {
   const Evolution evolution = TableFixture{}.makeEvolution();
-  CHECK_FALSE(checkAt(evolution, inputsOf("bota", 5)).evolution);
-  const NaturalCheck check = checkAt(evolution, inputsOf("bota", 6));
+  CHECK_FALSE(selectionCheckAt(evolution, inputsOf("bota", 5)).evolution);
+  const NaturalCheck check = selectionCheckAt(evolution, inputsOf("bota", 6));
   REQUIRE(check.evolution);
   CHECK(valueOf(check.evolution).target == TableFixture::index("koro"));
   CHECK(valueOf(check.evolution).reason == EvolutionReason::Normal);
@@ -93,20 +93,20 @@ TEST_CASE("each level checks from its own hours, and the ultimate never") {
     inputs.stats.offense = 10;
     return inputs;
   };
-  CHECK_FALSE(checkAt(evolution, inputsOf("koro", 23)).evolution);
-  CHECK(checkAt(evolution, inputsOf("koro", 24)).evolution);
-  CHECK_FALSE(checkAt(evolution, withOffense("agum", 71)).evolution);
-  CHECK(checkAt(evolution, withOffense("agum", 72)).evolution);
-  CHECK_FALSE(checkAt(evolution, withOffense("species_b", 143)).evolution);
-  CHECK(checkAt(evolution, withOffense("species_b", 144)).evolution);
-  CHECK_FALSE(checkAt(evolution, withOffense("species_e", 1000)).evolution);
+  CHECK_FALSE(selectionCheckAt(evolution, inputsOf("koro", 23)).evolution);
+  CHECK(selectionCheckAt(evolution, inputsOf("koro", 24)).evolution);
+  CHECK_FALSE(selectionCheckAt(evolution, withOffense("agum", 71)).evolution);
+  CHECK(selectionCheckAt(evolution, withOffense("agum", 72)).evolution);
+  CHECK_FALSE(selectionCheckAt(evolution, withOffense("species_b", 143)).evolution);
+  CHECK(selectionCheckAt(evolution, withOffense("species_b", 144)).evolution);
+  CHECK_FALSE(selectionCheckAt(evolution, withOffense("species_e", 1000)).evolution);
 }
 
 TEST_CASE("no natural evolution while the tamer is busy") {
   const Evolution evolution = TableFixture{}.makeEvolution();
   EvolutionInputs inputs = inputsOf("bota", 6);
   inputs.tamerFree = false;
-  const NaturalCheck check = checkAt(evolution, inputs);
+  const NaturalCheck check = selectionCheckAt(evolution, inputs);
   CHECK_FALSE(check.evolution);
   CHECK(check.evolutionTimer == 6);
 }
@@ -117,13 +117,13 @@ TEST_CASE("a baby baby_targets does not list evolves into fallback.baby_target")
   rules.babyTargets.erase(rules.babyTargets.find("bota"));
   REQUIRE(rules.fallback.babyTarget == "koro");
   const Evolution evolution = TableFixture{}.makeEvolution(rules);
-  const NaturalCheck check = checkAt(evolution, inputsOf("bota", 8));
+  const NaturalCheck check = selectionCheckAt(evolution, inputsOf("bota", 8));
   REQUIRE(check.evolution);
   CHECK(valueOf(check.evolution).target == TableFixture::index("koro"));
 
   rules.fallback.babyTarget.clear();
   const Evolution none = TableFixture{}.makeEvolution(rules);
-  const NaturalCheck kept = checkAt(none, inputsOf("bota", 8));
+  const NaturalCheck kept = selectionCheckAt(none, inputsOf("bota", 8));
   CHECK_FALSE(kept.evolution);
   CHECK(kept.evolutionTimer == 8);
 }
@@ -135,13 +135,13 @@ TEST_CASE(
   asksFor(fixture, "agum", &BaseStats::brains, FavouredStat);
   const Evolution evolution = fixture.makeEvolution();
   // Hours 21 to 30 are crossed: the in-training check passes at hour 24, and 6 hours follow it.
-  const NaturalCheck check = checkAt(evolution, inputsOf("koro", 30), 10);
+  const NaturalCheck check = selectionCheckAt(evolution, inputsOf("koro", 30), 10);
   REQUIRE(check.evolution);
   CHECK(valueOf(check.evolution).target == TableFixture::index("agum"));
   CHECK(check.evolutionTimer == 6);
   CHECK(valueOf(check.evolution).evolutionTimer == 6);
   // One hour crossed checks only the counter's own value.
-  CHECK(checkAt(evolution, inputsOf("koro", 30)).evolutionTimer == 0);
+  CHECK(selectionCheckAt(evolution, inputsOf("koro", 30)).evolutionTimer == 0);
 }
 
 // --- Candidate scoring (evolution.c: calculateRequirementScore) ---
@@ -326,8 +326,8 @@ TEST_CASE("each candidate's average is its own") {
 
 TEST_CASE("a rookie with no candidate becomes the fallback form after the fallback hours") {
   const Evolution evolution = TableFixture{}.makeEvolution();
-  CHECK_FALSE(checkAt(evolution, inputsOf("agum", 95)).evolution);
-  const NaturalCheck check = checkAt(evolution, inputsOf("agum", 96));
+  CHECK_FALSE(selectionCheckAt(evolution, inputsOf("agum", 95)).evolution);
+  const NaturalCheck check = selectionCheckAt(evolution, inputsOf("agum", 96));
   REQUIRE(check.evolution);
   CHECK(valueOf(check.evolution).target == TableFixture::index("nume"));
   CHECK(valueOf(check.evolution).reason == EvolutionReason::Normal);
@@ -365,8 +365,8 @@ EvolutionInputs strongRookie() {
 
 TEST_CASE("random_eligible: the same seed draws the same qualifying target") {
   const EvolutionTables tables = threeQualifying().build();
-  ruleset::Random first{Seed};
-  ruleset::Random again{Seed};
+  ruleset::Random first{SelectionSeed};
+  ruleset::Random again{SelectionSeed};
   const auto drawn = drawnOf(tables, strongRookie(), &first);
   REQUIRE(drawn);
   CHECK(drawnOf(tables, strongRookie(), &again) == drawn);
@@ -396,7 +396,7 @@ TEST_CASE("random_eligible: one qualifying target is taken without a roll") {
   EvolutionInputs inputs = strongRookie();
   inputs.stats.defense = 9;
   inputs.stats.speed = 9;
-  ruleset::Random random{Seed};
+  ruleset::Random random{SelectionSeed};
   const std::uint64_t before = random.state();
   CHECK(drawnOf(tables, inputs, &random) == TableFixture::index("species_b"));
   CHECK(random.state() == before);
@@ -407,8 +407,8 @@ TEST_CASE("random_eligible: the periodic check draws with the session's random")
                                  std::make_unique<RandomEligibleSelection>(),
                                  std::make_unique<OriginalScoring>());
   REQUIRE(built.has_value());
-  ruleset::Random random{Seed};
-  ruleset::Random same{Seed};
+  ruleset::Random random{SelectionSeed};
+  ruleset::Random same{SelectionSeed};
   const NaturalCheck check = built->checkNatural(strongRookie(), {}, CheckSpan::hourly(1), random);
   REQUIRE(check.evolution);
   CHECK(drawnOf(threeQualifying().build(), strongRookie(), &same) == check.evolution->target);
@@ -419,7 +419,7 @@ TEST_CASE("random_eligible: the rookie fallback and the baby's fixed form stay")
                                  std::make_unique<RandomEligibleSelection>(),
                                  std::make_unique<OriginalScoring>());
   REQUIRE(built.has_value());
-  ruleset::Random random{Seed};
+  ruleset::Random random{SelectionSeed};
   const NaturalCheck fallback =
       built->checkNatural(inputsOf("agum", 96), {}, CheckSpan::hourly(1), random);
   REQUIRE(fallback.evolution);

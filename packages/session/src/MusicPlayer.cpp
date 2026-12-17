@@ -2,6 +2,7 @@
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <MusicPlayer.hpp>
+#include <SessionConstants.hpp>
 #include <SessionMessages.hpp>
 
 #include <format>
@@ -13,9 +14,6 @@ namespace dwe::session {
 
 namespace {
 
-// sound.c: playMusic, the fonts on the disc.
-constexpr std::int64_t FirstFont = 1;
-constexpr std::int64_t LastFont = 0x21;
 // sound.c: seqPlay, SsSeqSetVol(.., 0x50, 0x50) of a full 0x7F.
 constexpr float SequenceVolume = 80.0F / 127.0F;
 

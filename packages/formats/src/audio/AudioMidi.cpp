@@ -9,10 +9,10 @@ namespace dwe::formats::audio {
 
 namespace {
 
-constexpr std::uint8_t MetaStatus = 0xFF;
-constexpr std::uint8_t TempoMeta = 0x51;
+constexpr std::uint8_t MidiMetaStatus = 0xFF;
+constexpr std::uint8_t MidiTempoMeta = 0x51;
 constexpr std::uint8_t MarkerMeta = 0x06;
-constexpr std::uint8_t EndMeta = 0x2F;
+constexpr std::uint8_t MidiEndMeta = 0x2F;
 constexpr std::uint8_t RpnMsb = 101;
 constexpr std::uint8_t RpnLsb = 100;
 constexpr std::uint8_t DataEntryMsb = 6;
@@ -31,7 +31,7 @@ public:
 
   void meta(std::uint32_t tick, std::uint8_t type, std::span<const std::uint8_t> data) {
     delta(tick);
-    u8(MetaStatus);
+    u8(MidiMetaStatus);
     u8(type);
     quantity(static_cast<std::uint32_t>(data.size()));
     for (const auto value : data) {
@@ -134,7 +134,7 @@ void writeEvent(TrackWriter& track, const SeqEvent& event, const BendRanges& ben
     track.event(event.tick, {channelStatus(0xE0), event.data1, event.data2});
     break;
   case SeqEventType::Tempo:
-    track.meta(event.tick, TempoMeta, tempoBytes(event.tempo));
+    track.meta(event.tick, MidiTempoMeta, tempoBytes(event.tempo));
     break;
   case SeqEventType::LoopStart:
     track.text(event.tick, MarkerMeta, MidiLoopStartMarker);
@@ -143,7 +143,7 @@ void writeEvent(TrackWriter& track, const SeqEvent& event, const BendRanges& ben
     track.text(event.tick, MarkerMeta, MidiLoopEndMarker);
     break;
   case SeqEventType::End:
-    track.meta(event.tick, EndMeta, {});
+    track.meta(event.tick, MidiEndMeta, {});
     break;
   }
 }
@@ -163,7 +163,7 @@ BendRanges pitchBendRanges(const Vab& vab) {
 
 std::vector<std::byte> convertSeqToMidi(const Seq& seq, const BendRanges& bendRanges) {
   TrackWriter track;
-  track.meta(0, TempoMeta, tempoBytes(seq.header.tempo));
+  track.meta(0, MidiTempoMeta, tempoBytes(seq.header.tempo));
   for (const auto& event : seq.events) {
     writeEvent(track, event, bendRanges);
   }

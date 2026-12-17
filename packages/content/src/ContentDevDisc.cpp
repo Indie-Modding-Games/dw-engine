@@ -18,7 +18,7 @@ namespace {
 // In the build tree, the folder of every program is apps/<program>.
 constexpr std::string_view BuildTreeDwxFolder = "dwx";
 
-constexpr std::string_view ExtractCommand = "extract";
+constexpr std::string_view DevDiscExtractCommand = "extract";
 constexpr std::string_view CacheOption = "--cache";
 
 // How much of an unexpected output of dwx an error quotes, in bytes.
@@ -105,8 +105,8 @@ core::Result<std::filesystem::path> extractedDiscContent(const std::filesystem::
                                              assets::pathText(extraction.dwx),
                                              assets::pathText(extraction.cache)));
   const std::array<std::string, 5> command{
-      assets::pathText(extraction.dwx), std::string{ExtractCommand}, std::string{CacheOption},
-      assets::pathText(extraction.cache), assets::pathText(disc)};
+      assets::pathText(extraction.dwx), std::string{DevDiscExtractCommand},
+      std::string{CacheOption}, assets::pathText(extraction.cache), assets::pathText(disc)};
   const auto result = extraction.run(command);
   if (!result) {
     return std::unexpected{result.error()};

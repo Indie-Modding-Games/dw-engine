@@ -7,6 +7,8 @@
 #include <optional>
 #include <span>
 
+#include "core/BattleNumbers.hpp"
+#include "mechanics/effects/EffectNumbers.hpp"
 #include "mechanics/effects/effect_math.hpp"
 
 namespace dwe::game::battle {
@@ -21,10 +23,7 @@ using BuffTrail = StatusBuffs::BuffTrail;
 using BuffTrails = StatusBuffs::BuffTrails;
 using TrailOffsets = std::array<std::array<std::int32_t, 4>, status_pools::BuffTrailCount>;
 
-constexpr std::uint32_t RandMask = 0x7FFF;
-constexpr std::int32_t One = 4096;
 constexpr std::int32_t BodyScale = 200;
-constexpr std::int32_t Percent = 100;
 
 // BTL_initializeBuffTrails: eight directions an eighth of a turn apart (shuffled) plus up to 0x200,
 // each a 0x3C-wide streak (30 either side) at 160 to 198 out, for a radius of 200; a streak is
@@ -72,10 +71,6 @@ constexpr std::array<StatusVec3, 4> RingColors{{
     {235, 150, 220},
     {180, 180, 180},
 }};
-
-std::int32_t rand15(ruleset::Random& random) {
-  return static_cast<std::int32_t>(random.next() & RandMask);
-}
 
 const Fighter* fighterAt(std::span<const Fighter> fighters, FighterId id) {
   return id < fighters.size() ? &fighters[id] : nullptr;

@@ -23,7 +23,7 @@ using dwe::session::readDailyPickupRules;
 
 namespace {
 
-dwe::ruleset::Section sectionOf(std::string_view text) {
+dwe::ruleset::Section pickupsSectionOf(std::string_view text) {
   auto node = dwe::core::parseYaml(text);
   REQUIRE(node.has_value());
   return {.name = "daily_pickups",
@@ -32,12 +32,12 @@ dwe::ruleset::Section sectionOf(std::string_view text) {
           .node = std::move(*node)};
 }
 
-struct Played {
+struct PickupsPlayed {
   std::unique_ptr<dwe::session::GameSession> session;
   DailyPickups* daily = nullptr;
 };
 
-Played play(const dwe::session::testing::TestPacks& packs) {
+PickupsPlayed playPickups(const dwe::session::testing::TestPacks& packs) {
   auto made = std::make_unique<DailyPickups>();
   DailyPickups* daily = made.get();
   std::vector<std::unique_ptr<dwe::session::SessionSystem>> systems;
@@ -48,7 +48,7 @@ Played play(const dwe::session::testing::TestPacks& packs) {
 } // namespace
 
 TEST_CASE("daily pickups read the switch and a pack's spots") {
-  const auto rules = readDailyPickupRules(sectionOf(R"(once_per_day: true
+  const auto rules = readDailyPickupRules(pickupsSectionOf(R"(once_per_day: true
 maps:
   forest01:
     - { cell: [12, 7], item: some_item }
@@ -58,7 +58,7 @@ maps:
   REQUIRE(rules->maps.at("forest01").size() == 1);
   CHECK(rules->maps.at("forest01")[0].cell == CollisionCell{.column = 12, .row = 7});
   CHECK(rules->maps.at("forest01")[0].item == "some_item");
-  CHECK_FALSE(readDailyPickupRules(sectionOf("maps: {}\n")).has_value());
+  CHECK_FALSE(readDailyPickupRules(pickupsSectionOf("maps: {}\n")).has_value());
 }
 
 TEST_CASE("a daily spot taken stays empty for the rest of the day and gives again the next") {
@@ -106,7 +106,7 @@ TEST_CASE(
     "the base rules take a ground item once a day, kept in the save; older saves free every spot") {
   const dwe::session::testing::TestPacks packs;
   const CollisionCell cell{.column = 7, .row = 2};
-  Played saved = play(packs);
+  PickupsPlayed saved = playPickups(packs);
   static_cast<void>(saved.daily->newLoad("map"));
   saved.daily->laid(cell, true);
   saved.daily->taken("map", cell);
@@ -115,7 +115,7 @@ TEST_CASE(
   REQUIRE_MESSAGE(file.has_value(), dwe::session::testing::errorOf(file));
   REQUIRE(file->sections.contains(std::string{dwe::session::DailyPickupsSave}));
 
-  Played loaded = play(packs);
+  PickupsPlayed loaded = playPickups(packs);
   REQUIRE(loaded.session->saves().loadFile(*file).has_value());
   CHECK(loaded.daily->takenToday("map", cell));
 

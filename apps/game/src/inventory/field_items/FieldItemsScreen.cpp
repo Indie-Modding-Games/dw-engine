@@ -21,6 +21,8 @@
 #include <utility>
 #include <vector>
 
+#include "common.hpp"
+
 namespace dwe::app {
 
 namespace {
@@ -45,8 +47,6 @@ constexpr std::int32_t ClaimWaitFrames = 200;
 constexpr std::string_view ChestModel = "model/etcna/taka";
 // tamerTickTakeChest state 0: startAnimation(player, 0), and partnerTickIdle's clip 0.
 constexpr std::uint32_t StandClip = 0;
-// The original's field runs at 20 frames a second (main.c: gameLoop waits VSync(3)).
-constexpr double OriginalFrameSeconds = 1.0 / 20.0;
 
 bool chestStep(const FieldItemsParts& parts) {
   return parts.hold.field == game::field::ItemHold::Chest;

@@ -16,12 +16,12 @@ using dwe::render::FrameView;
 
 namespace {
 
-constexpr std::uint32_t Width = 320;
-constexpr std::uint32_t Height = 180;
+constexpr std::uint32_t FrameWidth = 320;
+constexpr std::uint32_t FrameHeight = 180;
 
 struct Frame {
-  std::uint32_t width = Width;
-  std::uint32_t height = Height;
+  std::uint32_t width = FrameWidth;
+  std::uint32_t height = FrameHeight;
   std::vector<std::byte> pixels;
 
   [[nodiscard]] FrameView view() const {
@@ -38,7 +38,8 @@ void put(Frame& frame, std::uint32_t x, std::uint32_t y, int red, int green, int
 }
 
 // A room-like frame: a dark wall over a lit floor, with a shelf of thin stripes.
-Frame room(std::uint32_t width = Width, std::uint32_t height = Height, int light = 0) {
+Frame roomFrame(std::uint32_t width = FrameWidth, std::uint32_t height = FrameHeight,
+                int light = 0) {
   Frame frame{.width = width,
               .height = height,
               .pixels = std::vector<std::byte>(std::size_t{width} * height * 4)};
@@ -70,7 +71,7 @@ Frame noisy(Frame frame) {
 } // namespace
 
 TEST_CASE("the same frame is alike itself") {
-  const Frame frame = room();
+  const Frame frame = roomFrame();
   const FrameDifference difference = compareFrames(frame.view(), frame.view());
   CHECK(difference.layout == doctest::Approx(0.0));
   CHECK(difference.detail == doctest::Approx(1.0));
@@ -78,32 +79,32 @@ TEST_CASE("the same frame is alike itself") {
 }
 
 TEST_CASE("a lighter look is alike") {
-  const Frame reference = room();
-  const Frame frame = room(Width, Height, 12);
+  const Frame reference = roomFrame();
+  const Frame frame = roomFrame(FrameWidth, FrameHeight, 12);
   const FrameDifference difference = compareFrames(reference.view(), frame.view());
   CHECK(difference.layout < 0.06);
   CHECK(framesAlike(difference, FrameLimits{}));
 }
 
 TEST_CASE("coloured noise over the scene is not alike") {
-  const Frame reference = room();
-  const FrameDifference difference = compareFrames(reference.view(), noisy(room()).view());
+  const Frame reference = roomFrame();
+  const FrameDifference difference = compareFrames(reference.view(), noisy(roomFrame()).view());
   CHECK(difference.detail > 3.0);
   CHECK_FALSE(framesAlike(difference, FrameLimits{}));
 }
 
 TEST_CASE("a black frame is not alike the room") {
-  const Frame reference = room();
-  Frame black = room();
+  const Frame reference = roomFrame();
+  Frame black = roomFrame();
   std::ranges::fill(black.pixels, std::byte{0});
   CHECK_FALSE(framesAlike(compareFrames(reference.view(), black.view()), FrameLimits{}));
 }
 
 TEST_CASE("frames too small or short of pixels are not alike") {
-  const Frame reference = room();
-  Frame cut = room();
+  const Frame reference = roomFrame();
+  Frame cut = roomFrame();
   cut.pixels.resize(cut.pixels.size() / 2);
   CHECK_FALSE(framesAlike(compareFrames(reference.view(), cut.view()), FrameLimits{}));
-  const Frame tiny = room(8, 8);
+  const Frame tiny = roomFrame(8, 8);
   CHECK_FALSE(framesAlike(compareFrames(reference.view(), tiny.view()), FrameLimits{}));
 }

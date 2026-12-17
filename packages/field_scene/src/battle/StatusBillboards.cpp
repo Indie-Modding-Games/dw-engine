@@ -42,6 +42,7 @@
 #include "actors/FieldCast.hpp"
 #include "battle/BattleGlide.hpp"
 #include "battle/BattleSpace.hpp"
+#include "battle/BattleVisualNumbers.hpp"
 #include "battle/BattleVisuals.hpp"
 #include "battle/EffectSheets.hpp"
 #include "scene/FieldCore.hpp"
@@ -51,8 +52,6 @@ namespace dwe::app {
 namespace {
 
 using game::battle::StatusVisuals;
-constexpr float One = 4096.0F;
-constexpr float Percent = 100.0F;
 // ETCDAT/FEEL_EF.TIM: the bubble's six frames, 16 x 16 from u 0x20 on row 48, palette 7, added
 // (BTL_POISON_BUBBLE_SPRITE: attribute 0x50000000), the frame changing every 2 frames
 // (BTL_POISON_BUBBLE_FRAME_U).
@@ -80,7 +79,6 @@ constexpr float FarthestDepth = 0x10000;
 // flash) and the countdown, two big digits and two small ones of (duration - frame) * 100 / 20
 // (BTL_STUN_DIGIT_SPRITE, BTL_STUN_SMALL_DIGIT_SPRITE, BTL_D_8007376C, BTL_D_80073790).
 constexpr std::string_view SignImage = "texture/etcdat/bi_in";
-constexpr float SignLift = 113.0F;
 constexpr std::int32_t DigitPalette = 2;
 struct SignSprite {
   glm::vec2 texel;

@@ -12,7 +12,7 @@ namespace dwe::net {
 namespace {
 
 // How long poll() must have been away before the keepalives go from a thread of their own.
-constexpr Millis BusyAfter{500};
+constexpr Millis KeeperBusyAfter{500};
 
 // A clock of its own for the busy keepalives: the thread cannot read the game's.
 Millis steadyNow() {
@@ -52,7 +52,7 @@ void RtcBusyKeeper::run(const std::stop_token& stop) {
     }
     const int channel = channel_.load();
     const Millis away = steadyNow() - Millis{polledAt_.load()};
-    if (!stop.stop_requested() && channel >= 0 && away >= BusyAfter &&
+    if (!stop.stop_requested() && channel >= 0 && away >= KeeperBusyAfter &&
         away < Millis{limit_.load()}) {
       const char keepAlive = static_cast<char>(RtcKeepAliveByte);
       rtcSendMessage(channel, &keepAlive, 1);

@@ -10,16 +10,16 @@
 namespace dwe::app {
 namespace {
 
-using game::partner::EventKind;
+using EvolutionEventKind = game::partner::EventKind;
 using game::partner::PartnerEvent;
 
 // Not in the original: a scene clip that never ends (a model whose last clip repeats) gives the
 // field back after this many frames instead of holding it forever.
-constexpr std::int32_t ClipWaitGuardFrames = 200;
+constexpr std::int32_t EvolutionClipWaitGuardFrames = 200;
 // The first seed of the effects' rolls (libc rand's increment); each scene takes the next.
 constexpr std::uint32_t FirstEffectSeed = 0x3039;
 // The partner's sound slots: its voices (sound/vlall) and its own bank (sound/vball).
-constexpr std::int64_t PartnerVoiceSlot = 3;
+constexpr std::int64_t EvolutionPartnerVoiceSlot = 3;
 constexpr std::int64_t PartnerBankSlot = 4;
 
 // The field's map change and fade in go on under the scene, as the original draws its fades on
@@ -75,11 +75,11 @@ EvolutionScene::EvolutionScene(const EvolutionSceneDesc& desc) : parts_(desc) {}
 bool EvolutionScene::takeEvent(const PartnerEvent& event) {
   const EvolutionSceneDesc& desc = parts_.desc;
   const std::string species = desc.session->care().partnerView().species;
-  if (event.kind == EventKind::Reborn) {
+  if (event.kind == EvolutionEventKind::Reborn) {
     parts_.run.drawn = species;
     return false;
   }
-  if (event.kind != EventKind::Evolved) {
+  if (event.kind != EvolutionEventKind::Evolved) {
     return false;
   }
   if (std::exchange(parts_.cancel.committed, false)) {
@@ -135,7 +135,7 @@ void EvolutionScene::start(const std::string& target) {
   run.burstClipPlaying = false;
   // The partner is the new form already, but until getEvoSequenceState its sound slots still hold
   // the old form's banks.
-  desc.session->audio().keepPartnerSounds(PartnerVoiceSlot, run.drawn);
+  desc.session->audio().keepPartnerSounds(EvolutionPartnerVoiceSlot, run.drawn);
   desc.session->audio().keepPartnerSounds(PartnerBankSlot, run.drawn);
   // partnerTickEvolving (partner.c:751): the fishing stops for the scene.
   if (desc.fishing != nullptr) {
@@ -267,7 +267,7 @@ void EvolutionScene::step() {
   case EvolutionPhase::Finishing:
     run.waitFrames += 1;
     if (scene.parts().actors.partnerSceneClip.partnerClipFinished() ||
-        run.waitFrames >= ClipWaitGuardFrames) {
+        run.waitFrames >= EvolutionClipWaitGuardFrames) {
       finishEvolution(parts_);
       return;
     }
@@ -318,7 +318,7 @@ void finishEvolution(EvolutionParts& parts) {
   if (run.drawn != run.target) {
     drawNewForm(parts);
   }
-  desc.session->audio().keepPartnerSounds(PartnerVoiceSlot, std::nullopt);
+  desc.session->audio().keepPartnerSounds(EvolutionPartnerVoiceSlot, std::nullopt);
   desc.session->audio().keepPartnerSounds(PartnerBankSlot, std::nullopt);
   desc.scene->parts().actors.partnerSceneClip.playPartnerClip(std::nullopt);
   desc.scene->setStage({});

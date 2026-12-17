@@ -14,7 +14,7 @@ namespace {
 
 using test_support::TempFolder;
 
-constexpr std::string_view FromBase = R"(from:
+constexpr std::string_view CatalogFromBase = R"(from:
   - species: species_a
     requires: { stats: { defense: 150 }, care_mistakes: { max: 3 }, weight: 25 }
 to:
@@ -35,7 +35,7 @@ assets::EvolutionTable baseEvolution() {
 TEST_CASE(
     "the catalog adds an installed species after its source's targets and prunes edges to missing ones") {
   const TempFolder folder;
-  test::writeSpecies(folder, "sample.pebble", FromBase);
+  test::writeSpecies(folder, "sample.pebble", CatalogFromBase);
   const test::SpeciesMount mount{folder};
   REQUIRE_MESSAGE(mount.files, mount.error);
   const auto catalog = SpeciesCatalog::read(*mount.files);

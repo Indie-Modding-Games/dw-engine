@@ -15,7 +15,7 @@ namespace {
 using game::inventory::SoldCard;
 using session::CardShopKind;
 
-constexpr std::string_view RowList = "card_shop.row";
+constexpr std::string_view CardShopRowList = "card_shop.row";
 
 std::string cardName(const session::CardShop& shop, const assets::DigimonTable* species,
                      std::int32_t card) {
@@ -76,7 +76,7 @@ void addRows(screens::ScreenSettings& out, const session::CardShop& shop,
     const std::optional<CardShopRow> row =
         at < shown.size() && shown[at].card ? std::optional{shown[at]} : std::nullopt;
     const auto entry = [i](std::string_view field) {
-      return screens::listEntryName(RowList, static_cast<std::size_t>(i), field);
+      return screens::listEntryName(CardShopRowList, static_cast<std::size_t>(i), field);
     };
     out.push_back({.name = entry("name"),
                    .value = row ? cardName(shop, species, *row->card) : std::string{}});

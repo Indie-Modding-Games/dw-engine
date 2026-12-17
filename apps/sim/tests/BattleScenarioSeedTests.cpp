@@ -14,6 +14,8 @@
 #include <sstream>
 #include <string>
 
+#include "ResultErrors.hpp"
+
 namespace dwe::sim {
 
 namespace {
@@ -22,10 +24,7 @@ std::filesystem::path duelGolden() {
   return std::filesystem::path{DWE_SIM_GOLDEN} / "battle-duel-runs.csv";
 }
 
-template <typename T>
-std::string errorOf(const core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::sim::testing::errorOf;
 
 const assets::VirtualFileSystem& standInContent() {
   static const auto mounted = content::GameContent::mount(DWE_STAND_IN_CONTENT, {});

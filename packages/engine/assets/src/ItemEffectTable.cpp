@@ -14,7 +14,7 @@ namespace {
 using core::YamlNode;
 
 constexpr std::string_view ItemEffectsId = "data/item_effects";
-constexpr std::string_view Context = "item effect table";
+constexpr std::string_view ItemEffectContext = "item effect table";
 // The index of a row a pack added for an item of its own.
 constexpr std::int32_t NoOriginalIndex = -1;
 
@@ -144,7 +144,8 @@ const ItemEffectEntry* ItemEffectTable::find(std::string_view item) const {
 }
 
 core::Result<ItemEffectTable> parseItemEffectTable(std::string_view yaml) {
-  auto document = readYamlDocument(yaml, Context, "the item effect table", {"item_effects"});
+  auto document =
+      readYamlDocument(yaml, ItemEffectContext, "the item effect table", {"item_effects"});
   if (!document) {
     return std::unexpected{document.error()};
   }
@@ -163,7 +164,7 @@ core::Result<ItemEffectTable> parseItemEffectTable(std::string_view yaml) {
       }
     }
   }
-  return reader.finish(std::move(table), Context);
+  return reader.finish(std::move(table), ItemEffectContext);
 }
 
 core::Result<ItemEffectTable> loadItemEffectTable(const VirtualFileSystem& vfs) {

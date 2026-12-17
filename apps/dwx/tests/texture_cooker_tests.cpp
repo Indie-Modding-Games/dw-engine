@@ -43,7 +43,8 @@ const dwe::assets::AssetId& textureId() {
   return id;
 }
 
-Image imageOf(std::uint32_t width, std::uint32_t height, const std::vector<std::uint8_t>& rgba) {
+Image textureImageOf(std::uint32_t width, std::uint32_t height,
+                     const std::vector<std::uint8_t>& rgba) {
   REQUIRE(rgba.size() == std::size_t{width} * height * 4);
   Image image{.width = width, .height = height, .pixels = {}};
   for (const std::uint8_t value : rgba) {
@@ -79,14 +80,14 @@ TEST_CASE("a mip chain halves each side down to 1x1") {
   CHECK(levels[2].width == 1);
   CHECK(levels[2].height == 1);
   CHECK(levels[0].pixels == image.pixels);
-  CHECK(buildMipChain(imageOf(1, 1, {1, 2, 3, 4}), true).size() == 1);
+  CHECK(buildMipChain(textureImageOf(1, 1, {1, 2, 3, 4}), true).size() == 1);
 }
 
 TEST_CASE("mip levels average the area they cover") {
   // Linear data averages the values; three texels into one weigh a third each.
-  CHECK(valuesOf(buildMipChain(imageOf(2, 1, {0, 100, 200, 255, 100, 200, 0, 255}), false)[1]) ==
-        std::vector<std::uint8_t>{50, 150, 100, 255});
-  CHECK(valuesOf(buildMipChain(imageOf(3, 1, {0, 0, 0, 255, 90, 0, 0, 255, 180, 0, 0, 255}),
+  CHECK(valuesOf(buildMipChain(textureImageOf(2, 1, {0, 100, 200, 255, 100, 200, 0, 255}),
+                               false)[1]) == std::vector<std::uint8_t>{50, 150, 100, 255});
+  CHECK(valuesOf(buildMipChain(textureImageOf(3, 1, {0, 0, 0, 255, 90, 0, 0, 255, 180, 0, 0, 255}),
                                false)[1]) == std::vector<std::uint8_t>{90, 0, 0, 255});
   // Colour averages in linear light: three white texels and a black one are lighter than 3/4 of
   // 255.
@@ -96,12 +97,12 @@ TEST_CASE("mip levels average the area they cover") {
   square.insert(square.end(), white.begin(), white.end());
   square.insert(square.end(), white.begin(), white.end());
   square.insert(square.end(), black.begin(), black.end());
-  CHECK(valuesOf(buildMipChain(imageOf(2, 2, square), true)[1]) ==
+  CHECK(valuesOf(buildMipChain(textureImageOf(2, 2, square), true)[1]) ==
         std::vector<std::uint8_t>{225, 225, 225, 255});
-  CHECK(valuesOf(buildMipChain(imageOf(2, 2, square), false)[1]) ==
+  CHECK(valuesOf(buildMipChain(textureImageOf(2, 2, square), false)[1]) ==
         std::vector<std::uint8_t>{191, 191, 191, 255});
   // A transparent texel lowers the alpha but does not darken the colour.
-  CHECK(valuesOf(buildMipChain(imageOf(2, 1, {255, 0, 0, 255, 0, 0, 0, 0}), true)[1]) ==
+  CHECK(valuesOf(buildMipChain(textureImageOf(2, 1, {255, 0, 0, 255, 0, 0, 0, 0}), true)[1]) ==
         std::vector<std::uint8_t>{255, 0, 0, 128});
 }
 

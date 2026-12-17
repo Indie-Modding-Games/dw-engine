@@ -11,7 +11,7 @@
 namespace dwe::app {
 namespace {
 
-constexpr std::array Attributes{
+constexpr std::array ScenePrimAttributes{
     rhi::VertexAttribute{
         .location = 0,
         .format = rhi::VertexFormat::Float4,
@@ -62,7 +62,7 @@ core::Result<std::unique_ptr<ScenePrimDrawer>> ScenePrimDrawer::create(render::R
   const auto make = [&](rhi::BlendMode blend) {
     return renderer.createPipeline(
         {.spirv = shaders::ScenePrims,
-         .vertex = {.stride = sizeof(Vertex), .attributes = Attributes},
+         .vertex = {.stride = sizeof(Vertex), .attributes = ScenePrimAttributes},
          .depth = {.test = true, .write = false, .compare = rhi::CompareOp::LessOrEqual},
          .blend = blend,
          .name = "scene prims"},

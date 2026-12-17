@@ -16,13 +16,13 @@ constexpr std::string_view TextFolder = "text/";
 constexpr std::string_view YamlExtension = ".yaml";
 constexpr std::string_view GlbMagic = "glTF";
 
-std::string textOf(std::span<const std::byte> bytes) {
+std::string folderTextOf(std::span<const std::byte> bytes) {
   return {reinterpret_cast<const char*>(bytes.data()), bytes.size()};
 }
 
 core::Result<std::string> readText(const assets::FileSystem& files,
                                    const std::filesystem::path& root, std::string_view file) {
-  return files.readFile(root / file).transform(textOf);
+  return files.readFile(root / file).transform(folderTextOf);
 }
 
 core::Result<void> requireFiles(std::span<const std::string> listed,
@@ -68,7 +68,7 @@ core::Result<void> checkModel(const assets::FileSystem& files, const std::filesy
   if (!model) {
     return std::unexpected{model.error()};
   }
-  if (model->size() < GlbMagic.size() || !textOf(*model).starts_with(GlbMagic)) {
+  if (model->size() < GlbMagic.size() || !folderTextOf(*model).starts_with(GlbMagic)) {
     return core::fail("model.glb: no binary glTF");
   }
   // The rest of the model is checked when it loads.

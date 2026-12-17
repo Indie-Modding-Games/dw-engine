@@ -36,7 +36,7 @@ using yaml::quotedList;
 
 constexpr std::string_view PackId = "base";
 constexpr std::string_view PackVersion = "0.1.0";
-constexpr std::string_view ManifestFile = "pack.yaml";
+constexpr std::string_view BaseManifestFile = "pack.yaml";
 // The tool's own files go in its folder of the pack, so their ids cannot clash with an asset's.
 constexpr std::string_view ToolFolder = "dwx/";
 constexpr std::string_view CoverageFile = "dwx/coverage.yaml";
@@ -96,10 +96,6 @@ core::Result<void> writeOutput(const std::filesystem::path& file, const OutputFi
   return {};
 }
 
-core::Result<void> writeText(const std::filesystem::path& file, std::string_view text) {
-  return writeFile(file, std::as_bytes(std::span{text}));
-}
-
 core::Result<std::string> manifestYaml() {
   YamlNode manifest = YamlNode::mapping();
   manifest.set("id", YamlNode::scalar(std::string{PackId}));
@@ -122,7 +118,7 @@ core::Result<std::string> manifestYaml() {
 // The most threads an extraction uses. Files are independent, so they are hashed and extracted in
 // parallel; the results are put together in path order, so the output does not depend on the number
 // of threads.
-constexpr unsigned MaxThreads = 16;
+constexpr unsigned BaseMaxThreads = 16;
 
 // Lets several threads read one sector source: reads take turns, and each thread gets its own copy
 // of the user data, valid until that thread's next read.
@@ -186,7 +182,7 @@ std::vector<FileWork> extractFiles(const Disc& disc, std::span<const Extractor> 
   std::vector<FileWork> work(files.size());
   std::mutex progressMutex;
   std::size_t done = 0;
-  core::runInParallel(files.size(), MaxThreads, [&](std::size_t i) {
+  core::runInParallel(files.size(), BaseMaxThreads, [&](std::size_t i) {
     work[i] = extractFile(shared, view, registry, files[i]);
     if (onFile) {
       const std::scoped_lock lock{progressMutex};
@@ -401,7 +397,7 @@ core::Result<void> writeBasePack(const std::filesystem::path& folder, const Extr
     }
   }
   for (const auto& [name, text] :
-       {std::pair{ManifestFile, std::string_view{*manifest}},
+       {std::pair{BaseManifestFile, std::string_view{*manifest}},
         std::pair{CoverageFile, std::string_view{*coverage}}, std::pair{MarkerFile, MarkerText}}) {
     if (auto written = writeText(folder / name, text); !written) {
       return written;

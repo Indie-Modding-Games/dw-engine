@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstdint>
 
+#include "core/BattleNumbers.hpp"
 #include "mechanics/actions/actions.hpp"
 #include "mechanics/attacks/attacks.hpp"
 #include "mechanics/decisions/decisions.hpp"
@@ -11,8 +12,6 @@
 namespace dwe::game::battle {
 
 namespace {
-
-constexpr std::int32_t Hundred = 100;
 
 using Visual = StatusVisuals::Kind;
 
@@ -164,8 +163,8 @@ std::int32_t statusChanceOf(const BattleContext& context, const BattleMove& move
                               context.fighter(*attacker).combatant.traits.statusChancePercent);
 }
 
-// The squash (moveRange -1 and the struck flag) at the start and the end of being flattened.
-void squash(Fighter& fighter) {
+// The squashFighter (moveRange -1 and the struck flag) at the start and the end of being flattened.
+void squashFighter(Fighter& fighter) {
   fighter.pose = Pose::Squashed;
   fighter.moveRange = -1;
   fighter.planned = true;
@@ -190,7 +189,7 @@ void tickFlatten(BattleContext& context, FighterId id) {
       if (fighter.knockedBack || fighter.attack) {
         ++status.flatFrames;
       } else {
-        squash(fighter);
+        squashFighter(fighter);
       }
     } else if (status.flatFrames == 0) {
       status.flattened = false;
@@ -219,7 +218,7 @@ void tickFlatten(BattleContext& context, FighterId id) {
     return;
   }
   if (status.flatFrames == squashAt) {
-    squash(fighter);
+    squashFighter(fighter);
   } else if (status.flatFrames == 0) {
     status.flattened = true;
     status.flatFrames = lastingFor(

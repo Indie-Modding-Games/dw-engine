@@ -22,7 +22,7 @@ std::string entryName(std::string_view hash) {
   return std::format("{}-{}", CookedFormat, hash);
 }
 
-std::string textOf(const std::vector<std::byte>& bytes) {
+std::string cacheTextOf(const std::vector<std::byte>& bytes) {
   return {reinterpret_cast<const char*>(bytes.data()), bytes.size()};
 }
 
@@ -52,7 +52,7 @@ core::Result<PackFileTexts> CatalogCache::readCooked(const std::filesystem::path
     if (!bytes) {
       return std::unexpected{bytes.error()};
     }
-    files.emplace(path, textOf(*bytes));
+    files.emplace(path, cacheTextOf(*bytes));
   }
   return files;
 }

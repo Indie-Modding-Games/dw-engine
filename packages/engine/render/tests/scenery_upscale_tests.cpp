@@ -24,7 +24,7 @@ using assets::PaletteColor;
 
 namespace {
 
-constexpr PaletteColor Clear{};
+constexpr PaletteColor UpscaleClear{};
 
 PaletteColor grey(std::uint8_t value) {
   return {.red = value, .green = value, .blue = value, .alpha = 255};
@@ -178,7 +178,7 @@ TEST_CASE("transparent and STP texels never mix with opaque ones, and keep their
   // Left half opaque white, a middle column of STP grey, right half never drawn (colour 0, black).
   constexpr std::uint32_t Side = 12;
   std::vector<PaletteColor> palette(256, grey(255));
-  palette[0] = Clear;
+  palette[0] = UpscaleClear;
   palette[1] = {.red = 100, .green = 100, .blue = 100, .alpha = 128};
   const auto indices = picture(
       Side, Side, [](std::uint32_t x, std::uint32_t) { return x < 5 ? 2 : (x == 5 ? 1 : 0); });
@@ -239,7 +239,7 @@ TEST_CASE("the sharpen adds definition to a soft step and stays within its sides
 TEST_CASE("a model texture's cut-out edge takes no dark fringe from its transparent texels") {
   // A white square in the middle of transparent black texels.
   constexpr std::uint32_t Side = 8;
-  std::vector<PaletteColor> texels(Side * Side, Clear);
+  std::vector<PaletteColor> texels(Side * Side, UpscaleClear);
   for (std::uint32_t y = 2; y < 6; ++y) {
     for (std::uint32_t x = 2; x < 6; ++x) {
       texels[(y * Side) + x] = grey(250);

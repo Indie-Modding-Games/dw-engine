@@ -9,7 +9,7 @@
 namespace dwe::app {
 namespace {
 
-constexpr std::string_view Revision = "shop.revision";
+constexpr std::string_view ShopRevision = "shop.revision";
 
 } // namespace
 
@@ -36,7 +36,7 @@ void ShopScreen::update() {
     flow_.start();
   }
   if (flow_.active()) {
-    screens::publish(*desc.ui, shopSettings(desc, flow_.visit()), Revision);
+    screens::publish(*desc.ui, shopSettings(desc, flow_.visit()), ShopRevision);
   }
 }
 

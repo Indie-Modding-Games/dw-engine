@@ -15,7 +15,7 @@ namespace {
 using core::YamlNode;
 using Kind = SongEvent::Kind;
 
-constexpr std::string_view Context = "the music font";
+constexpr std::string_view MusicContext = "the music font";
 constexpr std::string_view LoopStartMarker = "loopStart";
 constexpr std::string_view LoopEndMarker = "loopEnd";
 constexpr std::uint8_t MetaStatus = 0xFF;
@@ -230,7 +230,7 @@ std::vector<std::string> readJukeboxUse(YamlReader& reader, const YamlNode& trac
 } // namespace
 
 core::Result<MusicFont> readMusicFont(std::string_view yaml) {
-  auto document = readYamlDocument(yaml, Context);
+  auto document = readYamlDocument(yaml, MusicContext);
   if (!document) {
     return std::unexpected{document.error()};
   }
@@ -252,7 +252,7 @@ core::Result<MusicFont> readMusicFont(std::string_view yaml) {
     }
     font.tracks.push_back(std::move(track));
   }
-  return reader.finish(std::move(font), Context);
+  return reader.finish(std::move(font), MusicContext);
 }
 
 const FieldMusicOverride* MusicTable::overrideOf(std::int64_t mode) const {

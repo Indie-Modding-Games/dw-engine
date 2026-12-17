@@ -42,12 +42,12 @@ struct FreeDecoder {
   void operator()(OpusDecoder* decoder) const { opus_decoder_destroy(decoder); }
 };
 
-std::string_view textOf(std::span<const std::byte> bytes) {
+std::string_view soundTextOf(std::span<const std::byte> bytes) {
   return {reinterpret_cast<const char*>(bytes.data()), bytes.size()};
 }
 
 core::Result<Head> readHead(std::span<const std::byte> packet) {
-  if (packet.size() < HeadSize || textOf(packet.first(HeadMagic.size())) != HeadMagic) {
+  if (packet.size() < HeadSize || soundTextOf(packet.first(HeadMagic.size())) != HeadMagic) {
     return core::fail("its first packet is not an OpusHead");
   }
   const auto version = std::to_integer<std::uint8_t>(packet[8]);
@@ -68,7 +68,8 @@ core::Result<Head> readHead(std::span<const std::byte> packet) {
 // Reads the comments dwx cook writes; the others are skipped. Comment names are case-insensitive.
 core::Result<Comments> readTags(std::span<const std::byte> packet) {
   const auto fail = [] { return core::fail("its second packet is not a valid OpusTags"); };
-  if (packet.size() < TagsMagic.size() + 8 || textOf(packet.first(TagsMagic.size())) != TagsMagic) {
+  if (packet.size() < TagsMagic.size() + 8 ||
+      soundTextOf(packet.first(TagsMagic.size())) != TagsMagic) {
     return fail();
   }
   std::size_t at = TagsMagic.size();
@@ -92,7 +93,7 @@ core::Result<Comments> readTags(std::span<const std::byte> packet) {
     if (length > packet.size() - at) {
       return fail();
     }
-    const std::string_view comment = textOf(packet.subspan(at, length));
+    const std::string_view comment = soundTextOf(packet.subspan(at, length));
     at += length;
     const std::size_t equals = comment.find('=');
     if (equals == std::string_view::npos) {

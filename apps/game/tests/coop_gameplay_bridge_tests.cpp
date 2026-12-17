@@ -15,7 +15,7 @@
 using namespace dwe::app;
 
 namespace {
-dwe::game::coop::Identity testIdentity() {
+dwe::game::coop::Identity bridgeIdentity() {
   return {.protocol = dwe::game::coop::ProtocolVersion,
           .gameVersion = "test",
           .contentHash = "content"};
@@ -29,23 +29,35 @@ std::optional<PresentedCoopEntity> partnerOf(const PresentedCoopWorld& world,
   });
   return found == world.entities.end() ? std::nullopt : std::optional{*found};
 }
+
+// A host's and a guest's bridges over a loopback network, through their handshake.
+struct CoopBridgePair {
+  CoopBridgePair() { exchange(8); }
+
+  // Advances the network `rounds` milliseconds, the host polling before the guest each one.
+  void exchange(int rounds) {
+    for (int i = 0; i < rounds; ++i) {
+      network.advance(dwe::net::Millis{1});
+      host.poll(network.now());
+      guest.poll(network.now());
+    }
+  }
+
+  dwe::net::LoopbackNetwork network{dwe::net::LinkConditions{}};
+  dwe::game::coop::CoopLink hostLink =
+      dwe::game::coop::CoopLink::host(network.link(0), bridgeIdentity());
+  dwe::game::coop::CoopLink guestLink =
+      dwe::game::coop::CoopLink::guest(network.link(1), bridgeIdentity(), "Guest");
+  NetworkFieldController hostController;
+  NetworkFieldController guestController;
+  CoopGameplayBridge host{hostLink, hostController};
+  CoopGameplayBridge guest{guestLink, guestController};
+};
 } // namespace
 
-TEST_CASE("coop gameplay bridge routes guest movement into the host controller") {
+TEST_CASE_FIXTURE(CoopBridgePair,
+                  "coop gameplay bridge routes guest movement into the host controller") {
   using namespace dwe::game::coop;
-  dwe::net::LoopbackNetwork network({});
-  CoopLink hostLink = CoopLink::host(network.link(0), testIdentity());
-  CoopLink guestLink = CoopLink::guest(network.link(1), testIdentity(), "Guest");
-  NetworkFieldController remoteController;
-  CoopGameplayBridge host{hostLink, remoteController};
-  NetworkFieldController unusedController;
-  CoopGameplayBridge guest{guestLink, unusedController};
-
-  for (int i = 0; i < 8; ++i) {
-    network.advance(dwe::net::Millis{1});
-    host.poll(network.now());
-    guest.poll(network.now());
-  }
   REQUIRE(hostLink.phase() == LinkPhase::Ready);
   REQUIRE(guestLink.phase() == LinkPhase::Ready);
 
@@ -58,7 +70,7 @@ TEST_CASE("coop gameplay bridge routes guest movement into the host controller")
 
   network.advance(dwe::net::Millis{1});
   host.poll(network.now());
-  const PlayerCommands received = remoteController.next(0);
+  const PlayerCommands received = hostController.next(0);
   CHECK(received.sequence == 23);
   CHECK(received.field.stick.x == doctest::Approx(0.25F).epsilon(0.0001));
   CHECK(received.field.stick.y == -1.0F);
@@ -85,20 +97,8 @@ TEST_CASE("coop gameplay bridge routes guest movement into the host controller")
   CHECK(receivedSnapshot->entities[1].position.x == doctest::Approx(120.0F));
 }
 
-TEST_CASE("the guest's partner offer reaches the host's battles") {
+TEST_CASE_FIXTURE(CoopBridgePair, "the guest's partner offer reaches the host's battles") {
   using namespace dwe::game::coop;
-  dwe::net::LoopbackNetwork network({});
-  CoopLink hostLink = CoopLink::host(network.link(0), testIdentity());
-  CoopLink guestLink = CoopLink::guest(network.link(1), testIdentity(), "Guest");
-  NetworkFieldController remoteController;
-  CoopGameplayBridge host{hostLink, remoteController};
-  NetworkFieldController unusedController;
-  CoopGameplayBridge guest{guestLink, unusedController};
-  for (int i = 0; i < 8; ++i) {
-    network.advance(dwe::net::Millis{1});
-    host.poll(network.now());
-    guest.poll(network.now());
-  }
   REQUIRE(guestLink.phase() == LinkPhase::Ready);
 
   BattleFighterProfile fighter;
@@ -119,22 +119,11 @@ TEST_CASE("the guest's partner offer reaches the host's battles") {
   CHECK(offer->fighter.species == "gabu");
 }
 
-TEST_CASE("a bridge drops what no part of the play reads instead of queueing it") {
+TEST_CASE_FIXTURE(CoopBridgePair,
+                  "a bridge drops what no part of the play reads instead of queueing it") {
   // A guest in play that keeps sending lobby messages (its ready, its save's chunks) must not grow
   // a queue on the host that nothing drains; the messages the play reads still get through.
   using namespace dwe::game::coop;
-  dwe::net::LoopbackNetwork network({});
-  CoopLink hostLink = CoopLink::host(network.link(0), testIdentity());
-  CoopLink guestLink = CoopLink::guest(network.link(1), testIdentity(), "Guest");
-  NetworkFieldController hostController;
-  NetworkFieldController guestController;
-  CoopGameplayBridge host{hostLink, hostController};
-  CoopGameplayBridge guest{guestLink, guestController};
-  for (int i = 0; i < 8; ++i) {
-    network.advance(dwe::net::Millis{1});
-    host.poll(network.now());
-    guest.poll(network.now());
-  }
   REQUIRE(hostLink.phase() == LinkPhase::Ready);
 
   constexpr std::size_t Flood = 200;
@@ -150,11 +139,7 @@ TEST_CASE("a bridge drops what no part of the play reads instead of queueing it"
   walk.sequence = 5;
   walk.field.stick = {1.0F, 0.0F};
   REQUIRE(guest.sendLocalField(walk));
-  for (int i = 0; i < 20; ++i) {
-    network.advance(dwe::net::Millis{1});
-    host.poll(network.now());
-    guest.poll(network.now());
-  }
+  exchange(20);
   CHECK(host.ignored() == Flood * 2);
   CHECK_FALSE(host.receiveBattle());
   CHECK_FALSE(host.receive(dwe::game::coop::MessageFeature::Trades));
@@ -162,22 +147,11 @@ TEST_CASE("a bridge drops what no part of the play reads instead of queueing it"
   CHECK(hostController.latestSequence() == 5U);
 }
 
-TEST_CASE("each game sees the other player's partner following them, interpolated") {
+TEST_CASE_FIXTURE(CoopBridgePair,
+                  "each game sees the other player's partner following them, interpolated") {
   // The host's field moves the guest and the guest's partner; its snapshots carry both pairs, so
   // the guest draws the host's partner and the host draws the guest's partner from its own field.
   using namespace dwe::game::coop;
-  dwe::net::LoopbackNetwork network({});
-  CoopLink hostLink = CoopLink::host(network.link(0), testIdentity());
-  CoopLink guestLink = CoopLink::guest(network.link(1), testIdentity(), "Guest");
-  NetworkFieldController guestOnHost;
-  CoopGameplayBridge host{hostLink, guestOnHost};
-  NetworkFieldController unused;
-  CoopGameplayBridge guest{guestLink, unused};
-  for (int i = 0; i < 8; ++i) {
-    network.advance(dwe::net::Millis{1});
-    host.poll(network.now());
-    guest.poll(network.now());
-  }
   REQUIRE(guestLink.phase() == LinkPhase::Ready);
 
   dwe::scene::World world;
@@ -238,20 +212,9 @@ TEST_CASE("each game sees the other player's partner following them, interpolate
   CHECK(guestMiddle->position.x < guestAfter->position.x);
 }
 
-TEST_CASE("a map lead's NPCs reach the host's world queue and a guest's own track (#450)") {
+TEST_CASE_FIXTURE(CoopBridgePair,
+                  "a map lead's NPCs reach the host's world queue and a guest's own track (#450)") {
   using namespace dwe::game::coop;
-  dwe::net::LoopbackNetwork network({});
-  CoopLink hostLink = CoopLink::host(network.link(0), testIdentity());
-  CoopLink guestLink = CoopLink::guest(network.link(1), testIdentity(), "Guest");
-  NetworkFieldController hostController;
-  CoopGameplayBridge host{hostLink, hostController};
-  NetworkFieldController guestController;
-  CoopGameplayBridge guest{guestLink, guestController};
-  for (int i = 0; i < 8; ++i) {
-    network.advance(dwe::net::Millis{1});
-    host.poll(network.now());
-    guest.poll(network.now());
-  }
   REQUIRE(guestLink.phase() == LinkPhase::Ready);
 
   const EntityState wild{.networkId = NpcNetworkBase + 2,

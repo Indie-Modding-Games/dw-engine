@@ -16,12 +16,12 @@ namespace {
 
 using core::YamlNode;
 
-constexpr char PathSeparator = '.';
+constexpr char ValuesPathSeparator = '.';
 // inlineYaml writes the value under this key and keeps what follows it.
 constexpr std::string_view InlineKey = "v";
 constexpr std::string_view InlineKeyPrefix = "v: ";
-constexpr char LineEnd = '\n';
-constexpr char FolderSeparator = '/';
+constexpr char ValuesLineEnd = '\n';
+constexpr char ValuesFolderSeparator = '/';
 
 bool isEmptyContainer(const YamlNode& node) {
   return (node.isSequence() && node.items().empty()) ||
@@ -66,10 +66,10 @@ core::Result<std::string> inlineYaml(const YamlNode& value) {
     return std::unexpected{text.error()};
   }
   std::string_view line = *text;
-  if (line.ends_with(LineEnd)) {
+  if (line.ends_with(ValuesLineEnd)) {
     line.remove_suffix(1);
   }
-  if (!line.starts_with(InlineKeyPrefix) || line.contains(LineEnd)) {
+  if (!line.starts_with(InlineKeyPrefix) || line.contains(ValuesLineEnd)) {
     return core::fail(messages::formatMessage(messages::NotOneLine, line));
   }
   line.remove_prefix(InlineKeyPrefix.size());
@@ -81,7 +81,7 @@ std::string joinPath(std::string_view parent, std::string_view key) {
     return std::string{key};
   }
   std::string path{parent};
-  path += PathSeparator;
+  path += ValuesPathSeparator;
   path += key;
   return path;
 }
@@ -138,8 +138,8 @@ std::vector<ValueDifference> diffValues(const Ruleset& before, const Ruleset& af
 std::vector<std::string> listRulesets(const assets::VirtualFileSystem& vfs) {
   std::vector<std::string> ids;
   std::string prefix{RulesFolder};
-  prefix += FolderSeparator;
-  std::string suffix(1, FolderSeparator);
+  prefix += ValuesFolderSeparator;
+  std::string suffix(1, ValuesFolderSeparator);
   suffix += ManifestLeaf;
   for (const assets::AssetId& id : vfs.ids()) {
     const std::string_view text = id.str();
@@ -149,7 +149,7 @@ std::vector<std::string> listRulesets(const assets::VirtualFileSystem& vfs) {
     }
     const std::string_view rulesetId =
         text.substr(prefix.size(), text.size() - prefix.size() - suffix.size());
-    if (!rulesetId.contains(FolderSeparator)) {
+    if (!rulesetId.contains(ValuesFolderSeparator)) {
       ids.emplace_back(rulesetId);
     }
   }

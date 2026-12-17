@@ -21,7 +21,7 @@ using dwe::session::regainOf;
 using dwe::session::WalkClock;
 using dwe::session::testing::errorOf;
 using dwe::session::testing::TestPacks;
-using dwe::session::testing::battle_rig::Adapters;
+using dwe::session::testing::battle_rig::BattleRigAdapters;
 using dwe::session::testing::battle_rig::sessionWithBattle;
 
 namespace {
@@ -64,7 +64,7 @@ struct PerkedAndPlain {
 
 TEST_CASE("perks: the session's knobs follow the player level, the highest listed level wins") {
   const TestPacks packs = perkPacks();
-  Adapters adapters;
+  BattleRigAdapters adapters;
   auto session = sessionWithBattle(packs, adapters, nullptr, "perked");
   session->progress().setTamerLevel(0);
   CHECK(perksInForce(*session) == PerkKnobs{});
@@ -79,7 +79,7 @@ TEST_CASE("perks: the session's knobs follow the player level, the highest liste
 
 TEST_CASE("perks: the partner's fighter carries the learning roll and the bits change") {
   const TestPacks packs = perkPacks();
-  Adapters adapters;
+  BattleRigAdapters adapters;
   auto session = sessionWithBattle(packs, adapters, nullptr, "perked");
   session->progress().setTamerLevel(3);
   auto partner = adapters.battle->fighters().partnerCombatant(*session);
@@ -88,7 +88,7 @@ TEST_CASE("perks: the partner's fighter carries the learning roll and the bits c
   CHECK(partner->wonBitsPercent == 10);
 
   const TestPacks plainPacks;
-  Adapters plainAdapters;
+  BattleRigAdapters plainAdapters;
   auto plain = sessionWithBattle(plainPacks, plainAdapters);
   plain->progress().setTamerLevel(3);
   auto none = plainAdapters.battle->fighters().partnerCombatant(*plain);
@@ -126,7 +126,7 @@ TEST_CASE("perks: the walking regen is a share of the max, at least 1") {
 TEST_CASE("perks: without a field the player never walks, so the partner regains nothing more") {
   const PerkedAndPlain games{7};
   for (GameSession* session : games.both()) {
-    dwe::session::testing::battle_rig::changePartner(
+    dwe::session::testing::changePartner(
         *session, [](dwe::game::partner::PartnerState& state) { state.stats.currentHp = 1; });
     session->clock().setSpeed(dwe::session::testing::SixtyGameHoursPerSecond);
     (void)dwe::session::testing::session_rig::play(*session, 0.1);

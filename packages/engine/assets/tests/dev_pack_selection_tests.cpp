@@ -21,7 +21,7 @@ using dwe::assets::ShadowedDevPack;
 namespace {
 
 // Adds <folder>/pack.yaml with this id.
-void addPack(MemoryFileSystem& memory, std::string_view folder, std::string_view id) {
+void selectionAddPack(MemoryFileSystem& memory, std::string_view folder, std::string_view id) {
   memory.addFile(std::format("{}/pack.yaml", folder),
                  std::format("id: {}\nversion: 1.0.0\nlayer: base\n", id));
 }
@@ -50,9 +50,9 @@ std::vector<std::filesystem::path> rootsOf(const std::vector<PackLocation>& pack
 
 TEST_CASE("the dev packs are those of each extracted content folder, in order") {
   MemoryFileSystem memory;
-  addPack(memory, "older/base", "base");
-  addPack(memory, "newer/base", "base");
-  addPack(memory, "newer/extra", "extra");
+  selectionAddPack(memory, "older/base", "base");
+  selectionAddPack(memory, "newer/base", "base");
+  selectionAddPack(memory, "newer/extra", "extra");
   const std::vector<std::filesystem::path> folders{"newer", "older"};
   const auto found = findDevPacks(memory, folders);
   REQUIRE_MESSAGE(found.has_value(), found.error().message);
@@ -65,7 +65,7 @@ TEST_CASE("the dev packs are those of each extracted content folder, in order") 
 
 TEST_CASE("without dev packs nothing is selected") {
   MemoryFileSystem memory;
-  addPack(memory, "content/game", "game");
+  selectionAddPack(memory, "content/game", "game");
   const DevPackSelection selection = selected({at(memory, "content/game")}, {});
   CHECK(selection.packs.empty());
   CHECK(selection.shadowed.empty());
@@ -73,8 +73,8 @@ TEST_CASE("without dev packs nothing is selected") {
 
 TEST_CASE("a dev pack whose id no normal pack has is selected, filling gaps") {
   MemoryFileSystem memory;
-  addPack(memory, "content/game", "game");
-  addPack(memory, "extracted/base", "base");
+  selectionAddPack(memory, "content/game", "game");
+  selectionAddPack(memory, "extracted/base", "base");
   const DevPackSelection selection =
       selected({at(memory, "content/game")}, {at(memory, "extracted/base")});
   CHECK(rootsOf(selection.packs) == std::vector<std::filesystem::path>{"extracted/base"});
@@ -83,9 +83,9 @@ TEST_CASE("a dev pack whose id no normal pack has is selected, filling gaps") {
 
 TEST_CASE("a normal pack wins over the dev pack with its id, whatever their folder names") {
   MemoryFileSystem memory;
-  addPack(memory, "content/base", "base");
-  addPack(memory, "extracted/base_old", "base");
-  addPack(memory, "extracted/extra", "extra");
+  selectionAddPack(memory, "content/base", "base");
+  selectionAddPack(memory, "extracted/base_old", "base");
+  selectionAddPack(memory, "extracted/extra", "extra");
   const DevPackSelection selection =
       selected({at(memory, "content/base")},
                {at(memory, "extracted/base_old"), at(memory, "extracted/extra")});
@@ -97,8 +97,8 @@ TEST_CASE("a normal pack wins over the dev pack with its id, whatever their fold
 
 TEST_CASE("the earlier of two dev packs with the same id is selected") {
   MemoryFileSystem memory;
-  addPack(memory, "newer/base", "base");
-  addPack(memory, "older/base", "base");
+  selectionAddPack(memory, "newer/base", "base");
+  selectionAddPack(memory, "older/base", "base");
   const DevPackSelection selection =
       selected({}, {at(memory, "newer/base"), at(memory, "older/base")});
   CHECK(rootsOf(selection.packs) == std::vector<std::filesystem::path>{"newer/base"});

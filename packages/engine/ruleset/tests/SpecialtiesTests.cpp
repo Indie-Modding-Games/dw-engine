@@ -39,7 +39,7 @@ constexpr std::string_view TwoAdded = R"(added:
     defense: [10, 10]
 )";
 
-Section sectionOf(std::string_view text) {
+Section specialtySectionOf(std::string_view text) {
   auto node = core::parseYaml(text);
   REQUIRE_MESSAGE(node.has_value(), errorOf(node));
   return {.name = std::string{SpecialtiesSection},
@@ -64,7 +64,7 @@ enemy_variety:
 } // namespace
 
 TEST_CASE("a specialties section lists the added specialties in order") {
-  const auto rules = readSpecialtyRules(sectionOf(TwoAdded), 2);
+  const auto rules = readSpecialtyRules(specialtySectionOf(TwoAdded), 2);
   REQUIRE_MESSAGE(rules.has_value(), errorOf(rules));
   REQUIRE(rules->added.size() == 2);
   CHECK(rules->added[0].id == "light");
@@ -77,7 +77,7 @@ TEST_CASE("a specialties section lists the added specialties in order") {
 }
 
 TEST_CASE("the added specialties grow the base chart by their rows and columns") {
-  const auto rules = readSpecialtyRules(sectionOf(TwoAdded), 2);
+  const auto rules = readSpecialtyRules(specialtySectionOf(TwoAdded), 2);
   REQUIRE_MESSAGE(rules.has_value(), errorOf(rules));
   const auto chart = specialtyChart(Base, *rules);
   REQUIRE_MESSAGE(chart.has_value(), errorOf(chart));
@@ -87,7 +87,7 @@ TEST_CASE("the added specialties grow the base chart by their rows and columns")
 TEST_CASE("a whole chart replaces the rows the entries give") {
   std::string text{TwoAdded};
   text += "chart: [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]]\n";
-  const auto rules = readSpecialtyRules(sectionOf(text), 2);
+  const auto rules = readSpecialtyRules(specialtySectionOf(text), 2);
   REQUIRE_MESSAGE(rules.has_value(), errorOf(rules));
   const auto chart = specialtyChart(Base, *rules);
   REQUIRE_MESSAGE(chart.has_value(), errorOf(chart));
@@ -101,18 +101,18 @@ TEST_CASE("no added specialty leaves the base chart as it is") {
 }
 
 TEST_CASE("a specialties section refuses lists that do not fit the chart") {
-  CHECK_FALSE(readSpecialtyRules(sectionOf(R"(added:
+  CHECK_FALSE(readSpecialtyRules(specialtySectionOf(R"(added:
   - { id: light, name: n, techniques: [], attack: [10, 10], defense: [10, 10] }
 )"),
                                  2)
                   .has_value());
-  CHECK_FALSE(readSpecialtyRules(sectionOf(R"(added:
+  CHECK_FALSE(readSpecialtyRules(specialtySectionOf(R"(added:
   - { id: light, name: n, techniques: [], attack: [10, 10, 10], defense: [10, 10] }
   - { id: light, name: n, techniques: [], attack: [10, 10, 10], defense: [10, 10] }
 )"),
                                  2)
                   .has_value());
-  CHECK_FALSE(readSpecialtyRules(sectionOf(R"(added:
+  CHECK_FALSE(readSpecialtyRules(specialtySectionOf(R"(added:
   - { id: light, name: n, spark: 9, techniques: [], attack: [10, 10, 10], defense: [10, 10] }
 )"),
                                  2)

@@ -30,7 +30,7 @@ using game::inventory::Inventory;
 using script::ApiValue;
 
 // remove_item leaves the bag alone for this item number (item.c: removeItem).
-constexpr std::int64_t NoItem = 255;
+constexpr std::int64_t BagNoItem = 255;
 
 core::Result<Inventory*> bagOf(const StoryGameContext& context) {
   if (context.desc.inventory == nullptr) {
@@ -109,7 +109,7 @@ core::Result<ApiValue> removeItem(const StoryGameContext& context, const StoryIt
   if (!bag) {
     return std::unexpected{bag.error()};
   }
-  if (item == StoryItem{NoItem}) {
+  if (item == StoryItem{BagNoItem}) {
     core::logDebug("[port:story] remove_item (script_interp.c:1115): item 255, nothing");
     return ApiValue{};
   }

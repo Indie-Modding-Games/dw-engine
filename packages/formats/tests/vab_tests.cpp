@@ -6,22 +6,20 @@
 #include <string>
 #include <vector>
 
+#include "FormatsTestErrors.hpp"
 #include "audio_fixtures.hpp"
 
 using namespace dwe::formats::audio;
+using dwe::formats::audio::test::AudioBytes;
 using dwe::formats::audio::test::buildBankVhb;
 using dwe::formats::audio::test::buildFontVhb;
 using dwe::formats::audio::test::buildVab;
-using dwe::formats::audio::test::Bytes;
 using dwe::formats::audio::test::ProgramSpec;
 using dwe::formats::audio::test::ToneSpec;
 
 namespace {
 
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::formats::test::errorOf;
 
 // Two programs in slots 0 and 3 (a gap, as two music banks have), three samples.
 std::vector<ProgramSpec> twoPrograms() {
@@ -192,7 +190,7 @@ TEST_CASE("sound files: the known files and their entries") {
   CHECK(entries[2] == SectorRange{.first = 14, .count = 7});
   CHECK(findSoundFile("SOUND/VHB/NONE.VHB") == nullptr);
 
-  Bytes file;
+  AudioBytes file;
   file.fill(3 * SoundSectorSize);
   const std::vector<SectorRange> ranges = {{.first = 0, .count = 1}, {.first = 1, .count = 2}};
   const auto parts = splitSoundFile(file.bytes(), ranges);

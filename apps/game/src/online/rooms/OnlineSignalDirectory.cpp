@@ -7,7 +7,7 @@ namespace dwe::app {
 namespace {
 
 // How long a read of the list may take before the screens say the server did not answer.
-constexpr double AnswerSeconds = 8.0;
+constexpr double SignalAnswerSeconds = 8.0;
 
 // The room's phase as the list shows it (a first-protocol server sends its state only); none
 // for a room already playing that takes no one, which the list leaves out. A game under way with
@@ -102,7 +102,7 @@ void SignalRoomDirectory::tick(double nowSeconds) {
       info_ = infoRequest_->info();
       infoRequest_.reset();
       askList();
-    } else if (nowSeconds - askedAt_ > AnswerSeconds) {
+    } else if (nowSeconds - askedAt_ > SignalAnswerSeconds) {
       infoRequest_.reset();
       state_ = DirectoryState::Unavailable;
       error_ = "signal_timeout";
@@ -122,7 +122,7 @@ void SignalRoomDirectory::tick(double nowSeconds) {
       state_ = DirectoryState::Ready;
     }
     request_.reset();
-  } else if (nowSeconds - askedAt_ > AnswerSeconds) {
+  } else if (nowSeconds - askedAt_ > SignalAnswerSeconds) {
     request_.reset();
     state_ = DirectoryState::Unavailable;
     error_ = "signal_timeout";

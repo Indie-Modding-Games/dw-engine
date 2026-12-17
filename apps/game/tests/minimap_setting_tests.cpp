@@ -119,7 +119,7 @@ namespace {
 using Rect = dwe::ui::Ui::Rect;
 
 constexpr Rect Minimap{.left = 1000.0F, .top = 20.0F, .right = 1260.0F, .bottom = 280.0F};
-constexpr double Frame = 1.0 / 60.0;
+constexpr double MinimapFrameSeconds = 1.0 / 60.0;
 
 // The game pack from the source tree with a test window document, whose style the test gives, and
 // their UI at 1280x720, on the modern skin (the packs have no disc art).
@@ -134,7 +134,7 @@ struct HudUi : dwe::app::test::GamePackUi {
   }
 
   // One frame as the game runs it: the cover from the last layout, then the layout.
-  void frame(dwe::app::MinimapCover& cover, double seconds = Frame) const {
+  void frame(dwe::app::MinimapCover& cover, double seconds = MinimapFrameSeconds) const {
     cover.update(*ui, seconds);
     ui->update();
   }
@@ -150,20 +150,20 @@ TEST_CASE("the minimap hides while a window lies over it and shows a moment afte
   dwe::app::MinimapCover cover;
   const std::array window{Rect{.left = 900.0F, .top = 100.0F, .right = 1100.0F, .bottom = 400.0F}};
   const std::array elsewhere{Rect{.left = 0.0F, .top = 400.0F, .right = 600.0F, .bottom = 700.0F}};
-  CHECK_FALSE(cover.update(Minimap, elsewhere, Frame));
-  CHECK(cover.update(Minimap, window, Frame));
+  CHECK_FALSE(cover.update(Minimap, elsewhere, MinimapFrameSeconds));
+  CHECK(cover.update(Minimap, window, MinimapFrameSeconds));
   // Gone: it stays hidden for HoldSeconds, then shows.
   CHECK(cover.update(Minimap, elsewhere, dwe::app::MinimapCover::HoldSeconds / 2.0));
   CHECK_FALSE(cover.update(Minimap, elsewhere, dwe::app::MinimapCover::HoldSeconds / 2.0));
   // A window back within the hold starts it again.
-  CHECK(cover.update(Minimap, window, Frame));
-  CHECK(cover.update(Minimap, {}, Frame));
+  CHECK(cover.update(Minimap, window, MinimapFrameSeconds));
+  CHECK(cover.update(Minimap, {}, MinimapFrameSeconds));
   // Touching edges are not over it, and a minimap the HUD does not lay out is never covered.
   const std::array touching{Rect{.left = 0.0F, .top = 0.0F, .right = 1000.0F, .bottom = 720.0F}};
   dwe::app::MinimapCover fresh;
-  CHECK_FALSE(fresh.update(Minimap, touching, Frame));
-  CHECK_FALSE(fresh.update(std::nullopt, window, Frame));
-  CHECK_FALSE(fresh.update(Rect{}, window, Frame));
+  CHECK_FALSE(fresh.update(Minimap, touching, MinimapFrameSeconds));
+  CHECK_FALSE(fresh.update(std::nullopt, window, MinimapFrameSeconds));
+  CHECK_FALSE(fresh.update(Rect{}, window, MinimapFrameSeconds));
 }
 
 TEST_CASE("the HUD draws no minimap under a window, whatever the window") {

@@ -1,6 +1,7 @@
 #include <AssetId.hpp>
 #include <AssetsReadById.hpp>
 #include <AssetsSound.hpp>
+#include <AudioMixing.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <EffectBank.hpp>
@@ -19,13 +20,11 @@ namespace {
 
 // The chip plays a sample at its own rate when the key is the tone's root, in steps of a 16th of a
 // semitone, and its pitch register tops out at 0x3FFF / 0x1000 times that rate.
-constexpr double ChipRate = 44100.0;
 constexpr double MaxChipRate = ChipRate * 0x3FFF / 0x1000;
 constexpr int StepsPerSemitone = 16;
 constexpr double StepsPerOctave = 12.0 * StepsPerSemitone;
 // The fine tune is in 128ths of a semitone and the chip keeps its top 4 bits.
 constexpr int FineTuneToSteps = 3;
-constexpr float MidiMax = 127.0F;
 constexpr int PanCentre = 64;
 
 core::Result<EffectSample> loadSample(const assets::VirtualFileSystem& files,

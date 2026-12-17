@@ -16,28 +16,29 @@ using core::YamlNode;
 constexpr std::string_view BaseVersion = "0.1.0";
 constexpr std::string_view NamesBlock = "digimon_names";
 
-YamlNode quotedText(std::string_view text) {
+YamlNode packQuotedText(std::string_view text) {
   return YamlNode::scalar(std::string{text}, YamlNode::ScalarStyle::Quoted);
 }
 
 YamlNode schema(std::string_view path) {
   YamlNode list = YamlNode::sequence();
-  list.append(quotedText(path));
+  list.append(packQuotedText(path));
   return list;
 }
 
 YamlNode manifest() {
   YamlNode root = YamlNode::mapping();
-  root.set("id", quotedText(SpeciesTablesPackId));
-  root.set("version", quotedText(BaseVersion));
-  root.set("layer", quotedText("base"));
-  root.set("api", quotedText(std::format("{}.{}", SupportedLuaApi.major, SupportedLuaApi.minor)));
+  root.set("id", packQuotedText(SpeciesTablesPackId));
+  root.set("version", packQuotedText(BaseVersion));
+  root.set("layer", packQuotedText("base"));
+  root.set("api",
+           packQuotedText(std::format("{}.{}", SupportedLuaApi.major, SupportedLuaApi.minor)));
   YamlNode name = YamlNode::mapping();
-  name.set("en", quotedText("Species of the disc"));
+  name.set("en", packQuotedText("Species of the disc"));
   root.set("name", std::move(name));
   YamlNode base = YamlNode::mapping();
-  base.set("id", quotedText("base"));
-  base.set("min_version", quotedText(BaseVersion));
+  base.set("id", packQuotedText("base"));
+  base.set("min_version", packQuotedText(BaseVersion));
   YamlNode dependencies = YamlNode::sequence();
   dependencies.append(std::move(base));
   root.set("dependencies", std::move(dependencies));

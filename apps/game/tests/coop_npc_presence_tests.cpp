@@ -114,7 +114,7 @@ bool shared(const coop::WorldEdit& /*edit*/) {
 }
 
 // One game: its story and the town's NPCs, as the map head put them there on entering.
-struct Game {
+struct PresenceGame {
   dwe::game::story::StoryState story;
   dwe::scene::World world;
   field::FieldNpcs npcs{world, field::testing::originalRules().npc, 1.0F / 30.0F};
@@ -123,7 +123,7 @@ struct Game {
   // Whether a script of this game runs (the follow waits for it).
   bool scriptRuns = false;
 
-  Game() {
+  PresenceGame() {
     std::vector<dwe::assets::MapNpc> records = dwe::app::test::npcRow(4, 0, 5);
     records[HelperSlot].typeId = 77;
     records[RecruitSlot].typeId = 152;
@@ -183,23 +183,23 @@ struct Game {
   }
 };
 
-coop::Identity identity() {
+coop::Identity presenceIdentity() {
   return {.protocol = coop::ProtocolVersion, .gameVersion = "test", .contentHash = "content"};
 }
 
 // A host and a guest whose games talk through real links.
 struct Linked {
   dwe::net::LoopbackNetwork network{{}};
-  coop::CoopLink hostLink = coop::CoopLink::host(network.link(0), identity());
-  coop::CoopLink guestLink = coop::CoopLink::guest(network.link(1), identity(), "Guest");
+  coop::CoopLink hostLink = coop::CoopLink::host(network.link(0), presenceIdentity());
+  coop::CoopLink guestLink = coop::CoopLink::guest(network.link(1), presenceIdentity(), "Guest");
   NetworkFieldController hostController;
   NetworkFieldController guestController;
   CoopGameplayBridge hostBridge{hostLink, hostController};
   CoopGameplayBridge guestBridge{guestLink, guestController};
   CoopHostWorld host{"Host", "agumon"};
   std::optional<CoopGuestWorld> guest;
-  Game hostGame;
-  Game guestGame;
+  PresenceGame hostGame;
+  PresenceGame guestGame;
   CoopWorldShare lastHost;
   CoopWorldShare lastGuest;
 
@@ -333,7 +333,7 @@ TEST_CASE("a visitor the map head's count leaves undecided goes when another pla
 }
 
 TEST_CASE("a story change taken just before a map load is left to that map's head") {
-  Game game;
+  PresenceGame game;
   const CoopFactChange recruited{
       .edit = {.kind = coop::WorldEditKind::Trigger, .key = Recruited, .value = 1}, .previous = 0};
   REQUIRE(game.story.setTrigger(Recruited, true));

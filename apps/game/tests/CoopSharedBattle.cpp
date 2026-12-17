@@ -98,7 +98,7 @@ void guestSees(CoopSharedBattle& shared, const coop::BattleFrame& frame) {
 
 // What the guest's bridge brought of the host's battle.
 void guestReceives(CoopSharedBattle& shared) {
-  CoopGuestSide& side = shared.room->guest();
+  SessionsGuestSide& side = shared.room->guest();
   while (side.bridge) {
     auto message = side.bridge->receiveBattle();
     if (!message) {

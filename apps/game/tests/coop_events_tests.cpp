@@ -16,11 +16,11 @@ using dwe::net::Millis;
 
 namespace {
 
-coop::Identity identity() {
+coop::Identity eventsIdentity() {
   return {.protocol = coop::ProtocolVersion, .gameVersion = "test", .contentHash = "content"};
 }
 
-struct Guest {
+struct EventsGuest {
   coop::PlayerId id;
   dwe::net::LoopbackNetwork network;
   coop::CoopLink hostLink;
@@ -32,22 +32,22 @@ struct Guest {
   CoopEvents events;
   std::optional<CoopEvent> own;
 
-  explicit Guest(coop::PlayerId player)
+  explicit EventsGuest(coop::PlayerId player)
       : id{player}, network{{}, 21U + player},
-        hostLink{coop::CoopLink::host(network.link(0), identity(), "Host", {}, player)},
-        guestLink{coop::CoopLink::guest(network.link(1), identity(), "Guest")},
+        hostLink{coop::CoopLink::host(network.link(0), eventsIdentity(), "Host", {}, player)},
+        guestLink{coop::CoopLink::guest(network.link(1), eventsIdentity(), "Guest")},
         hostSide{hostLink, onHost}, guestSide{guestLink, unused} {}
 };
 
-struct Room {
+struct EventsRoom {
   CoopEvents events;
   std::optional<CoopEvent> own;
-  std::vector<std::unique_ptr<Guest>> guests;
+  std::vector<std::unique_ptr<EventsGuest>> guests;
   Millis now{0};
 
-  explicit Room(std::size_t players) {
+  explicit EventsRoom(std::size_t players) {
     for (coop::PlayerId id = 1; id < players; ++id) {
-      guests.push_back(std::make_unique<Guest>(id));
+      guests.push_back(std::make_unique<EventsGuest>(id));
     }
     for (int step = 0; step < 100; ++step) {
       poll();
@@ -88,7 +88,7 @@ using Held = std::vector<std::int32_t>;
 
 TEST_CASE("coop events: a guest's event holds its NPC in every other game until it ends, so the "
           "host does not start it again (#417)") {
-  Room room{3};
+  EventsRoom room{3};
   room.run();
   CHECK(room.events.heldByOthers(coop::HostPlayerId, "town").empty());
 
@@ -112,7 +112,7 @@ TEST_CASE("coop events: a guest's event holds its NPC in every other game until 
 }
 
 TEST_CASE("coop events: a guest that leaves in the middle of an event lets its NPC go") {
-  Room room{3};
+  EventsRoom room{3};
   room.guests.at(1)->own = CoopEvent{.mapId = "town", .npc = 5};
   room.run();
   REQUIRE(room.guests.at(0)->events.heldByOthers(1, "town") == Held{5});

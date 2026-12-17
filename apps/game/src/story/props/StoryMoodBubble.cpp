@@ -17,6 +17,7 @@
 #include <utility>
 #include <vector>
 
+#include "common.hpp"
 #include "condition_point.hpp"
 #include "story/props/StoryCharacters.hpp"
 
@@ -24,8 +25,6 @@ namespace dwe::app {
 
 namespace {
 
-// The original's field runs at 20 frames a second (main.c: gameLoop waits VSync(3)).
-constexpr double OriginalFrameSeconds = 1.0 / 20.0;
 // renderMonochromonMoodBubble's GsSPRITE: the faces of the image at VRAM (640, 0) with the CLUT at
 // (0, 486), the first 4-bit image of the map and its first palette row (overworld.c:
 // loadMapImage2); five faces of 32 x 32 in a row. The map's asset folder (a pack's map is

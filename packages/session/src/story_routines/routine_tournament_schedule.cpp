@@ -5,13 +5,14 @@ namespace dwe::session {
 
 namespace {
 
-constexpr game::story::RoutineNumber Routine = 18;
+constexpr game::story::RoutineNumber TournamentScheduleRoutineNumber = 18;
 
 } // namespace
 
 // Routine 18: the tournaments' calendar (dget/dget.c:664 initTournamentSchedule).
 core::Result<void> registerTournamentScheduleRoutine(StoryScenesContext& scenes) {
-  return registerScreenRoutine(scenes, Routine, StoryScreen::TournamentSchedule, true);
+  return registerScreenRoutine(scenes, TournamentScheduleRoutineNumber,
+                               StoryScreen::TournamentSchedule, true);
 }
 
 } // namespace dwe::session

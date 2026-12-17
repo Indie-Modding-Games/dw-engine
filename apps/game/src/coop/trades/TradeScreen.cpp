@@ -12,10 +12,10 @@
 namespace dwe::app {
 namespace {
 
-constexpr std::string_view Revision = "trade.revision";
+constexpr std::string_view TradeRevision = "trade.revision";
 // showMapheadSelection(0xc, 0xfd, 2, ...): yes and no.
-constexpr std::int32_t ChoiceCount = 2;
-constexpr std::int32_t Yes = 0;
+constexpr std::int32_t TradeChoiceCount = 2;
+constexpr std::int32_t TradeYes = 0;
 
 } // namespace
 
@@ -29,7 +29,7 @@ void TradeScreen::open(const StoryShopKeeper& keeper) {
     return;
   }
   visit_.cursor = {};
-  visit_.choice = Yes;
+  visit_.choice = TradeYes;
   visit_.count = 1;
   visit_.phase = TradePhase::Greeting;
   // The trade_menu document draws the menu, its rules as script_common.c: renderHorizontalLine (a
@@ -65,19 +65,20 @@ void TradeScreen::act(std::string_view action) {
   case TradePhase::Confirm:
     if (action == "confirm") {
       // State 4: the yes-or-no, on yes.
-      visit_.choice = Yes;
+      visit_.choice = TradeYes;
       visit_.phase = TradePhase::Choice;
     }
     return;
   case TradePhase::Choice:
     if (action == "up" || action == "down") {
       // tickSelectionDialogue: the cursor wraps around.
-      visit_.choice = (visit_.choice + (action == "up" ? ChoiceCount - 1 : 1)) % ChoiceCount;
-    } else if (action == "confirm" && visit_.choice == Yes && visit_.count > 1) {
+      visit_.choice =
+          (visit_.choice + (action == "up" ? TradeChoiceCount - 1 : 1)) % TradeChoiceCount;
+    } else if (action == "confirm" && visit_.choice == TradeYes && visit_.count > 1) {
       // The bulk trade: that many state 5s at once; the first the bag refuses ends them.
       visit_.phase = desc_.trader->deal().tradeMany(visit_.count) > 0 ? TradePhase::Thanks
                                                                       : TradePhase::BagFull;
-    } else if (action == "confirm" && visit_.choice == Yes) {
+    } else if (action == "confirm" && visit_.choice == TradeYes) {
       // State 5: the trade; the menu closes.
       visit_.phase = desc_.trader->deal().trade() == session::TradeOutcome::Traded
                          ? TradePhase::Thanks
@@ -164,7 +165,7 @@ void TradeScreen::publish() const {
       *desc_.ui,
       tradeSettings({.trader = *desc_.trader, .session = desc_.session, .species = species()},
                     visit_),
-      Revision);
+      TradeRevision);
 }
 
 } // namespace dwe::app

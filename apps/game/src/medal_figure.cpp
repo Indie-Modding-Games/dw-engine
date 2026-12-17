@@ -12,6 +12,7 @@
 #include <numbers>
 #include <vector>
 
+#include "common.hpp"
 #include "medal_sheet.hpp"
 
 namespace dwe::app {
@@ -19,19 +20,17 @@ namespace {
 
 constexpr std::string_view MedalModel = "model/etcna/medal";
 // The original's screen.
-constexpr std::uint32_t ScreenWidth = 320;
-constexpr std::uint32_t ScreenHeight = 240;
+constexpr std::uint32_t MedalScreenWidth = 320;
+constexpr std::uint32_t MedalScreenHeight = 240;
 // game_menu.c: MEDAL_VIEW looks from (-1050, 220, -10000) at (-1050, 220, 0), with the projection
 // distance 0x400 (GsSetProjection), in the original's axes (y down, turned to the world's).
 constexpr glm::vec3 ViewFrom{-1050.F, -220.F, 10000.F};
 constexpr glm::vec3 ViewAt{-1050.F, -220.F, 0.F};
 constexpr float ProjectionDistance = 1024.F;
-// The original's menu draws 20 frames a second, as its field (main.c: gameLoop waits VSync(3)).
-constexpr double OriginalFrameSeconds = 1.0 / 20.0;
 constexpr std::size_t BytesPerTexel = 4;
 
 // The RGBA8 pixels of a region of an image; empty when it does not fit.
-std::vector<std::byte> regionOf(const assets::Image& image, const rhi::Rect& region) {
+std::vector<std::byte> imageRegionOf(const assets::Image& image, const rhi::Rect& region) {
   if (region.x < 0 || region.y < 0 ||
       static_cast<std::uint32_t>(region.x) + region.width > image.width ||
       static_cast<std::uint32_t>(region.y) + region.height > image.height) {
@@ -53,8 +52,8 @@ std::vector<std::byte> regionOf(const assets::Image& image, const rhi::Rect& reg
 } // namespace
 
 core::Result<std::unique_ptr<MedalFigure>> MedalFigure::create(render::Renderer& renderer) {
-  auto figure = FigureTexture::create(renderer, {.width = ScreenWidth, .height = ScreenHeight},
-                                      FigureTarget::Screen);
+  auto figure = FigureTexture::create(
+      renderer, {.width = MedalScreenWidth, .height = MedalScreenHeight}, FigureTarget::Screen);
   if (!figure) {
     return std::unexpected{figure.error()};
   }
@@ -62,12 +61,13 @@ core::Result<std::unique_ptr<MedalFigure>> MedalFigure::create(render::Renderer&
 }
 
 MedalFigure::MedalFigure(std::unique_ptr<FigureTexture> figure) : figure_(std::move(figure)) {
-  const float halfHeight = 0.5F * static_cast<float>(ScreenHeight);
+  const float halfHeight = 0.5F * static_cast<float>(MedalScreenHeight);
   figure_->models().setCamera(
       {.view = glm::lookAt(ViewFrom, ViewAt, glm::vec3{0, 1, 0}),
-       .projection = render::perspective(
-           2.F * std::atan(halfHeight / ProjectionDistance),
-           static_cast<float>(ScreenWidth) / static_cast<float>(ScreenHeight), 10.F, 20000.F),
+       .projection = render::perspective(2.F * std::atan(halfHeight / ProjectionDistance),
+                                         static_cast<float>(MedalScreenWidth) /
+                                             static_cast<float>(MedalScreenHeight),
+                                         10.F, 20000.F),
        .viewport = {}});
 }
 
@@ -94,7 +94,7 @@ void MedalFigure::show(std::int32_t medal) {
   if (!figure_->model() || !data_ || medal_ == medal) {
     return;
   }
-  const std::vector<std::byte> face = regionOf(data_->images.front(), medalFace(medal));
+  const std::vector<std::byte> face = imageRegionOf(data_->images.front(), medalFace(medal));
   if (face.empty()) {
     core::logWarning("medal figure: no face for medal {}", medal);
     return;

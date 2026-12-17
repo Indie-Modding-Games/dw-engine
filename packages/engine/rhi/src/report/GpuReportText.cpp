@@ -10,7 +10,7 @@ namespace {
 
 // A string the driver filled in, which may not end in a null.
 template <std::size_t Size>
-std::string_view fixedText(const char (&chars)[Size]) {
+std::string_view reportFixedText(const char (&chars)[Size]) {
   return {chars, std::ranges::find(chars, '\0')};
 }
 
@@ -84,7 +84,7 @@ std::string resultText(VkResult result) {
 
 std::string describeDeviceFault(const VkDeviceFaultCountsEXT& counts,
                                 const VkDeviceFaultInfoEXT& fault) {
-  std::string text = std::format("device fault: {}\n", fixedText(fault.description));
+  std::string text = std::format("device fault: {}\n", reportFixedText(fault.description));
   for (const VkDeviceFaultAddressInfoEXT& address :
        std::span{fault.pAddressInfos, counts.addressInfoCount}) {
     const VkDeviceSize low = address.reportedAddress & ~(address.addressPrecision - 1);
@@ -93,8 +93,9 @@ std::string describeDeviceFault(const VkDeviceFaultCountsEXT& counts,
   }
   for (const VkDeviceFaultVendorInfoEXT& vendor :
        std::span{fault.pVendorInfos, counts.vendorInfoCount}) {
-    text += std::format("  vendor: {} (code {:#x}, data {:#x})\n", fixedText(vendor.description),
-                        vendor.vendorFaultCode, vendor.vendorFaultData);
+    text +=
+        std::format("  vendor: {} (code {:#x}, data {:#x})\n", reportFixedText(vendor.description),
+                    vendor.vendorFaultCode, vendor.vendorFaultData);
   }
   return text;
 }

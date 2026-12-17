@@ -17,11 +17,11 @@ using testing::inputsOf;
 using testing::TableFixture;
 using testing::valueOf;
 
-constexpr std::uint64_t Seed = 11;
+constexpr std::uint64_t ReportSeed = 11;
 
 // What the periodic check does with the partner as it is: the target it evolves into, if any.
 std::optional<Species> checkedTarget(const Evolution& evolution, const EvolutionInputs& inputs) {
-  ruleset::Random random{Seed};
+  ruleset::Random random{ReportSeed};
   const NaturalCheck check = evolution.checkNatural(inputs, {}, CheckSpan::hourly(1), random);
   return check.evolution ? std::optional{check.evolution->target} : std::nullopt;
 }
@@ -38,7 +38,7 @@ std::int32_t scoreOf(const Evolution& evolution, const EvolutionInputs& inputs, 
 // A champion target asking every kind of thing: care at most 3, weight 30, offense 100 and HP 50
 // (500 of the stat), and the bonus by the previous form, discipline 60, battles at most 10 and 20
 // learned moves.
-TableFixture championFixture() {
+TableFixture reportChampionFixture() {
   TableFixture fixture;
   fixture.setPath("agum", {"species_b", "aird"});
   assets::EvolutionRequirementEntry& row = fixture.requirement("species_b");
@@ -71,7 +71,7 @@ EvolutionInputs meetingAll() {
 } // namespace
 
 TEST_CASE("the report of a target lists each group as the scoring counts it") {
-  const Evolution evolution = championFixture().makeEvolution();
+  const Evolution evolution = reportChampionFixture().makeEvolution();
   const Species target = TableFixture::index("species_b");
   const auto report = evolution.report(meetingAll(), {}, target);
   REQUIRE(report);
@@ -110,7 +110,7 @@ TEST_CASE("the report of a target lists each group as the scoring counts it") {
 }
 
 TEST_CASE("the report's points are the score, for every mix of met and unmet groups") {
-  const Evolution evolution = championFixture().makeEvolution();
+  const Evolution evolution = reportChampionFixture().makeEvolution();
   const Species target = TableFixture::index("species_b");
   // Each bit breaks one group: care, weight, stats, bonus.
   for (int broken = 0; broken < 16; ++broken) {
@@ -176,7 +176,7 @@ TEST_CASE("a target without a requirement row has no report") {
 }
 
 TEST_CASE("the outlook's next form is the one the check evolves into once it is due") {
-  const Evolution evolution = championFixture().makeEvolution();
+  const Evolution evolution = reportChampionFixture().makeEvolution();
   const Species passing = TableFixture::index("species_b");
 
   SUBCASE("before the level's hours the check waits, the outlook says what it would pick") {
@@ -257,14 +257,14 @@ TEST_CASE("the outlook of an in-training partner prefers a form not raised yet, 
   state.raised.insert(TableFixture::index("agum"));
   const EvolutionOutlook outlook = evolution.outlook(inputs, state);
   CHECK(outlook.next == TableFixture::index("kune"));
-  ruleset::Random random{Seed};
+  ruleset::Random random{ReportSeed};
   const NaturalCheck check = evolution.checkNatural(inputs, state, CheckSpan::hourly(1), random);
   REQUIRE(check.evolution);
   CHECK(check.evolution->target == outlook.next);
 }
 
 TEST_CASE("a rookie's outlook names the fallback form and its hours") {
-  const Evolution evolution = championFixture().makeEvolution();
+  const Evolution evolution = reportChampionFixture().makeEvolution();
   EvolutionInputs inputs = meetingAll();
   inputs.weight = 50;
   inputs.careMistakes = 9;

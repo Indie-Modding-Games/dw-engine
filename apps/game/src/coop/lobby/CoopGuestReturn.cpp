@@ -14,7 +14,7 @@ namespace {
 
 constexpr std::string_view HostKey = "host";
 constexpr std::string_view SpeciesKey = "species";
-constexpr std::string_view PartnerSection = "partner";
+constexpr std::string_view ReturnPartnerSection = "partner";
 constexpr std::string_view InventorySection = "inventory";
 constexpr std::string_view LabelSeparator = " ";
 constexpr std::int32_t MaxPool = 9999;
@@ -93,7 +93,7 @@ core::Result<CoopSave> coopGuestReturn(const CoopSave& home, const CoopSave& bro
   if (!samePlaythrough(home.header, brought.header)) {
     return core::fail("the guest's slot holds another game than the one it brought");
   }
-  const game::save::SavedSection* partnerSection = sectionOf(played, PartnerSection);
+  const game::save::SavedSection* partnerSection = sectionOf(played, ReturnPartnerSection);
   if (partnerSection == nullptr) {
     return core::fail("the guest's game has no partner to take home");
   }

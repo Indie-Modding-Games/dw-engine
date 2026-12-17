@@ -70,7 +70,7 @@ core::Result<Upload> uploadKtx2(rhi::Device& device, std::span<const std::byte> 
                     bc7 ? "KTX2 UASTC, transcoded to BC7" : "KTX2 UASTC, transcoded to RGBA8"};
 }
 
-void textWrapped(const std::string& text) {
+void previewTextWrapped(const std::string& text) {
   ImGui::PushTextWrapPos(0.0F);
   ImGui::TextUnformatted(text.c_str());
   ImGui::PopTextWrapPos();
@@ -124,12 +124,12 @@ void AssetPreview::clear() {
 void AssetPreview::draw() {
   if (!error_.empty()) {
     ImGui::PushStyleColor(ImGuiCol_Text, ErrorColor);
-    textWrapped(error_);
+    previewTextWrapped(error_);
     ImGui::PopStyleColor();
     return;
   }
   if (!shown_) {
-    textWrapped(
+    previewTextWrapped(
         "No preview: the viewer shows PNG and KTX2 textures only. Models need the 3D render path.");
     return;
   }

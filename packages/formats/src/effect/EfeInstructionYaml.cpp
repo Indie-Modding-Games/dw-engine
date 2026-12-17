@@ -15,7 +15,7 @@ using yaml::null;
 using yaml::number;
 using yaml::quoted;
 
-constexpr std::uint8_t FillByte = 0xCD;
+constexpr std::uint8_t InstructionFillByte = 0xCD;
 
 std::string variableText(const EfeVariable& variable) {
   const std::string_view space = variable.space == EfeSpace::Base ? "base" : "instance";
@@ -41,7 +41,7 @@ void setAddress(YamlNode& node, const EfeInstruction& in) {
   setVariable(node, "address", in.variable);
   if (in.variant() == 1 || in.variant() == 2 || in.variant() == 4) {
     node.set("declared_width", number(in.variant()));
-  } else if (in.variant() != FillByte) {
+  } else if (in.variant() != InstructionFillByte) {
     node.set("variant", quoted(std::format("{:#04x}", in.variant())));
   }
 }

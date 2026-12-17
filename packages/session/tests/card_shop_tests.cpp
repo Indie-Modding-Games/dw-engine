@@ -12,62 +12,37 @@
 #include <algorithm>
 #include <cstdint>
 #include <memory>
-#include <string_view>
+#include <string>
 #include <utility>
 #include <vector>
 
+#include "MadeUpCards.hpp"
 #include "adapter_fixture.hpp"
 #include "packages/game/inventory/tests/fixture.hpp"
 #include "session_fixture.hpp"
 
 namespace items = dwe::game::inventory::testing;
-using dwe::game::evolution::testing::TableFixture;
 using dwe::game::inventory::SoldCard;
 using dwe::session::CardShop;
 using dwe::session::CardShopKind;
-using dwe::session::testing::evolutionAdapter;
 using dwe::session::testing::newGameWith;
-using dwe::session::testing::TestPacks;
 
 namespace {
 
-// Made-up cards in the shape dwx extracts: card 1 costs 500 and card 2 costs 50.
-constexpr std::string_view CardTable = R"(prices: [500, 50]
-cards:
-- {index: 0, digimon: null, sprite_id: 5, merit_value: 0}
-- {index: 1, digimon: "kabu", sprite_id: 0, merit_value: 100}
-- {index: 2, digimon: "kabu", sprite_id: 1, merit_value: 50}
-)";
+// Made-up cards: card 1 costs 500 and card 2 costs 50.
+std::string cardShopCards() {
+  return dwe::session::testing::madeUpCardTable(500, 50, 50);
+}
 
 // A new game on the game's rules with the bag (made-up items), the cards and the card shop.
-struct Shop {
-  TestPacks packs{{"data/cards.yaml", CardTable}};
-  dwe::session::StoryAdapter story{dwe::session::StoryAdapterDesc{.files = &packs.files()}};
-  dwe::session::InventoryAdapter* inventory = nullptr;
-  dwe::session::CardsAdapter* cards = nullptr;
+struct Shop : dwe::session::testing::MadeUpCardPacks {
   CardShop* cardShop = nullptr;
   std::unique_ptr<dwe::session::GameSession> session;
 
-  Shop() {
-    const TableFixture forms;
-    auto evolution = evolutionAdapter(packs, forms);
-    auto bag = std::make_unique<dwe::session::InventoryAdapter>(
-        dwe::session::InventoryAdapterDesc{.files = &packs.files(),
-                                           .items = items::fixtureItems(),
-                                           .effects = items::fixtureEffects(),
-                                           .evolution = evolution.get()});
-    auto table = dwe::assets::parseCardTable(CardTable);
-    REQUIRE(table.has_value());
-    auto held = std::make_unique<dwe::session::CardsAdapter>(story, std::move(*table), nullptr);
+  Shop() : MadeUpCardPacks{cardShopCards(), items::fixtureItems()} {
     auto counter = std::make_unique<CardShop>(dwe::session::CardShopDesc{
-        .files = &packs.files(), .cards = held.get(), .inventory = bag.get()});
-    inventory = bag.get();
-    cards = held.get();
+        .files = &packs.files(), .cards = cards, .inventory = inventory});
     cardShop = counter.get();
-    std::vector<std::unique_ptr<dwe::session::SessionSystem>> playing;
-    playing.push_back(std::move(evolution));
-    playing.push_back(std::move(bag));
-    playing.push_back(std::move(held));
     playing.push_back(std::move(counter));
     session = newGameWith(packs, std::move(playing));
   }

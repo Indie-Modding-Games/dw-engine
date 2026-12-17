@@ -45,7 +45,7 @@ constexpr std::string_view IdKey = "id";
 constexpr std::string_view HungerWindowKey = "hunger_window_minutes";
 constexpr std::string_view FoodMinutesKey = "food_minutes";
 constexpr std::string_view PoopStepsKey = "poop_steps";
-constexpr std::string_view UrgeFramesKey = "urge_frames";
+constexpr std::string_view TrainingUrgeFramesKey = "urge_frames";
 constexpr std::string_view CountsPracticeKey = "counts_practice";
 constexpr std::string_view CoursesKey = "courses";
 constexpr std::string_view AptitudeKey = "aptitude";
@@ -126,8 +126,8 @@ TrainingCourse readCourse(YamlReader& reader, const YamlNode& node) {
 
 TrainingPlace readPlace(YamlReader& reader, const YamlNode& node) {
   if (!reader.expectKeys(node, messages::PlaceText,
-                         {IdKey, HungerWindowKey, FoodMinutesKey, PoopStepsKey, UrgeFramesKey,
-                          CountsPracticeKey, CoursesKey})) {
+                         {IdKey, HungerWindowKey, FoodMinutesKey, PoopStepsKey,
+                          TrainingUrgeFramesKey, CountsPracticeKey, CoursesKey})) {
     return {};
   }
   TrainingPlace place;
@@ -136,7 +136,7 @@ TrainingPlace readPlace(YamlReader& reader, const YamlNode& node) {
   place.hungerWindowMinutes = nonNegative(reader, node, HungerWindowKey);
   place.foodMinutes = nonNegative(reader, node, FoodMinutesKey);
   place.poopSteps = nonNegative(reader, node, PoopStepsKey);
-  place.urgeFrames = nonNegative(reader, node, UrgeFramesKey);
+  place.urgeFrames = nonNegative(reader, node, TrainingUrgeFramesKey);
   place.countsPractice = flag(reader, node, CountsPracticeKey);
   const YamlNode& courses = reader.field(node, CoursesKey);
   if (reader.ok()) {

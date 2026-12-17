@@ -14,6 +14,7 @@
 #include <utility>
 #include <vector>
 
+#include "TextFiles.hpp"
 #include "dwx.hpp"
 #include "map_documents.hpp"
 #include "script_warps_command.hpp"
@@ -113,14 +114,11 @@ constexpr std::string_view Transport = R"(destinations:
   - {map: 118, entry: 9, trigger: 30, cost: 100}
 )";
 
-std::string readText(const std::filesystem::path& file) {
-  std::ifstream stream{file, std::ios::binary};
-  return {std::istreambuf_iterator<char>{stream}, {}};
-}
+using dwe::dwx::testing::readText;
 
 // An invented content folder: a base pack with the fixture map table, two maps and the story Lua,
 // and a rules pack with the transport menu's destinations.
-void writeContent(const TempFolder& folder, std::string_view town = TownModule) {
+void writeWarpsContent(const TempFolder& folder, std::string_view town = TownModule) {
   folder.write("content/base/pack.yaml", "id: base\nversion: 1.0.0\nlayer: base\n");
   folder.write("content/base/data/maps.yaml", std::string{dwe::assets::testing::FixtureTable});
   folder.write("content/base/map/twna01/data.yaml", dwe::assets::testing::fixtureMap());
@@ -152,7 +150,7 @@ bool hasNote(const DerivedScriptWarps& derived, std::string_view text) {
 
 TEST_CASE("dwx script-warps derives the map changes of the story Lua, transport picks and all") {
   const TempFolder folder;
-  writeContent(folder);
+  writeWarpsContent(folder);
   const DerivedScriptWarps derived = derive(folder);
   CHECK(derived.modules == 2);
   CHECK(derived.warps == 2);
@@ -168,7 +166,7 @@ TEST_CASE("dwx script-warps derives the map changes of the story Lua, transport 
 
 TEST_CASE("dwx script-warps leaves the transport out for a ruleset without destinations") {
   const TempFolder folder;
-  writeContent(folder);
+  writeWarpsContent(folder);
   const DerivedScriptWarps derived = derive(folder, "other");
   CHECK(derived.warps == 1);
   CHECK(derived.yaml.contains(StepRecord));
@@ -177,7 +175,7 @@ TEST_CASE("dwx script-warps leaves the transport out for a ruleset without desti
 
 TEST_CASE("dwx script-warps compares with the packs' field/script_warps and writes it with -o") {
   const TempFolder folder;
-  writeContent(folder);
+  writeWarpsContent(folder);
   const std::string derived = derive(folder).yaml;
   folder.write("content/base/field/script_warps.yaml", derived);
   const auto folders = foldersOf(folder);
@@ -204,7 +202,7 @@ TEST_CASE("dwx script-warps fails, naming the module and its line, on Lua it can
   broken.replace(broken.find("  if story.trigger(10) then"),
                  std::string_view{"  if story.trigger(10) then"}.size(),
                  "  for i = 1, 2 do end\n  if story.trigger(10) then");
-  writeContent(folder, broken);
+  writeWarpsContent(folder, broken);
   const auto folders = foldersOf(folder);
   const auto derived = deriveScriptWarps(folders, dwe::dwx::DefaultTransportRules);
   REQUIRE_FALSE(derived.has_value());
@@ -217,7 +215,7 @@ TEST_CASE("dwx script-warps fails, naming the module and its line, on Lua it can
 
 TEST_CASE("dwx script-warps does not use a line map that the Lua no longer matches") {
   const TempFolder folder;
-  writeContent(folder);
+  writeWarpsContent(folder);
   // Only the warp's line has an offset: the if before it has none.
   folder.write("content/base/story/001_lines.yaml", "7: 0x0010\n");
   const DerivedScriptWarps derived = derive(folder);
@@ -256,7 +254,7 @@ TEST_CASE(
 
 TEST_CASE("dwx script-warps applies the packs' story patches, the highest winning a section") {
   const TempFolder folder;
-  writeContent(folder);
+  writeWarpsContent(folder);
   // A mod wraps the town's step: a new warp behind trigger 11, then the original's.
   folder.write("content/low_mod/pack.yaml", "id: low_mod\nversion: 1.0.0\nlayer: mods\n");
   folder.write("content/low_mod/story/patches/town.lua", R"lua(local story <const> = story
@@ -290,7 +288,7 @@ return { script = 1, sections = {
 
 TEST_CASE("dwx script-warps fails, naming the patch and its line, on a patch it cannot follow") {
   const TempFolder folder;
-  writeContent(folder);
+  writeWarpsContent(folder);
   folder.write("content/my_mod/pack.yaml", "id: my_mod\nversion: 1.0.0\nlayer: mods\n");
   folder.write("content/my_mod/story/patches/wrap.lua", R"lua(return { script = 1, sections = {
   [51] = function(original)
@@ -308,7 +306,7 @@ TEST_CASE("dwx script-warps fails, naming the patch and its line, on a patch it 
 
 TEST_CASE("dwx script-warps derives field/npc_spawns from the map heads, a mod's patch included") {
   const TempFolder folder;
-  writeContent(folder);
+  writeWarpsContent(folder);
   folder.write("content/base/story/000.lua", std::string{SpawningMapHead});
   const DerivedScriptWarps derived = derive(folder);
   CHECK(derived.spawns == 1);
@@ -349,7 +347,7 @@ namespace {
 void writeAddedMap(const TempFolder& folder, std::string_view destination) {
   std::string town{TownModule};
   town.replace(town.find("118"), 3, "\"my_mod:cave\"");
-  writeContent(folder, town);
+  writeWarpsContent(folder, town);
   folder.write("content/my_mod/pack.yaml", "id: my_mod\nversion: 1.0.0\nlayer: mods\n");
   folder.write("content/my_mod/data/maps.yaml",
                "maps:\n- {id: \"my_mod:cave\", filename: \"\", images_8bpp: 0, images_4bpp: 0, "

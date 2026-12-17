@@ -12,12 +12,9 @@
 
 using namespace dwe::net;
 using dwe::net::test::FakeSignalServer;
+using dwe::net::test::openerOf;
 
 namespace {
-
-SocketOpener openerOf(FakeSignalServer& server) {
-  return [&server](const std::string& url) { return server.open(url); };
-}
 
 // A socket that connects for a while, as a real WebSocket does, and drops what is sent meanwhile.
 class SlowSocket final : public SignalSocket {

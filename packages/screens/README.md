@@ -24,7 +24,9 @@ no rule is decided here.
 - `ScreensCommandMenu.hpp`: the command strip's motion.
 - `ScreensDeathCountdown.hpp`: the countdown over the fallen partner.
 - `ScreensEnemyHpBars.hpp`: the enemies' HP bars and the cup match marks.
+- `ScreensFieldKeys.hpp`: the fields of the list entries more than one view publishes.
 - `ScreensFinisherGauge.hpp`: the finisher's charge gauge.
+- `ScreensHudMath.hpp`: the original's screen lines and the battle HUD's rounding to a tenth.
 - `ScreensPartnerBars.hpp`: the slide of the partner's bars.
 - `ScreensStunSigns.hpp`: the stun signs over the fighters.
 - `TechniquePages.hpp`: a page of the technique grid: 7 rows of 8 cells.

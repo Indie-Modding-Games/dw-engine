@@ -22,14 +22,14 @@ constexpr PlayerId Bo = 2;
 constexpr PlayerId Cy = 3;
 
 template <typename T>
-void roundTrip(const T& value) {
+void duelRoundTrip(const T& value) {
   const auto decoded = decode(encode(Message{value}));
   REQUIRE(decoded);
   REQUIRE(decoded->has_value());
   CHECK(std::get<T>(**decoded) == value);
 }
 
-struct Session {
+struct DuelSession {
   std::vector<DuelPlace> places{{.player = Host, .map = "forest"},
                                 {.player = Ann, .map = "forest"},
                                 {.player = Bo, .map = "forest"},
@@ -74,35 +74,35 @@ DuelClosed closedOf(DuelParty& party) {
 } // namespace
 
 TEST_CASE("duel messages round trip and a duel's battle begin carries the rival") {
-  roundTrip(DuelAsk{.with = Bo});
-  roundTrip(DuelAnswer{.duel = 3, .accept = true});
-  roundTrip(DuelAnswer{.duel = 4, .accept = false});
-  roundTrip(DuelAnswer{.duel = 4, .accept = false, .reason = DuelOutcome::Asleep});
-  roundTrip(DuelCancel{.duel = 5});
-  roundTrip(DuelState{
+  duelRoundTrip(DuelAsk{.with = Bo});
+  duelRoundTrip(DuelAnswer{.duel = 3, .accept = true});
+  duelRoundTrip(DuelAnswer{.duel = 4, .accept = false});
+  duelRoundTrip(DuelAnswer{.duel = 4, .accept = false, .reason = DuelOutcome::Asleep});
+  duelRoundTrip(DuelCancel{.duel = 5});
+  duelRoundTrip(DuelState{
       .duel = 6, .players = {Ann, Bo}, .phase = DuelPhase::Asked, .secondsLeft = DuelAskSeconds});
-  roundTrip(DuelState{.duel = 6, .players = {Bo, Host}, .phase = DuelPhase::Fighting});
-  roundTrip(DuelClosed{.duel = 7, .outcome = DuelOutcome::Won, .by = Cy, .players = {Cy, Ann}});
-  roundTrip(
+  duelRoundTrip(DuelState{.duel = 6, .players = {Bo, Host}, .phase = DuelPhase::Fighting});
+  duelRoundTrip(DuelClosed{.duel = 7, .outcome = DuelOutcome::Won, .by = Cy, .players = {Cy, Ann}});
+  duelRoundTrip(
       DuelClosed{.duel = 8, .outcome = DuelOutcome::Reborn, .by = Ann, .players = {Host, Ann}});
-  roundTrip(BattleBegin{.battle = 11,
-                        .starter = Ann,
-                        .ask = 2,
-                        .mapId = "forest",
-                        .enemyNpcs = {allyFigureSlot(Bo)},
-                        .species = {"agumon", "gabumon"},
-                        .fixedFight = true,
-                        .allies = {},
-                        .duelRival = Bo});
-  roundTrip(BattleBegin{.battle = 12,
-                        .starter = Host,
-                        .ask = 0,
-                        .mapId = "forest",
-                        .enemyNpcs = {allyFigureSlot(Cy)},
-                        .species = {"agumon", "gabumon"},
-                        .fixedFight = true,
-                        .allies = {},
-                        .duelRival = Cy});
+  duelRoundTrip(BattleBegin{.battle = 11,
+                            .starter = Ann,
+                            .ask = 2,
+                            .mapId = "forest",
+                            .enemyNpcs = {allyFigureSlot(Bo)},
+                            .species = {"agumon", "gabumon"},
+                            .fixedFight = true,
+                            .allies = {},
+                            .duelRival = Bo});
+  duelRoundTrip(BattleBegin{.battle = 12,
+                            .starter = Host,
+                            .ask = 0,
+                            .mapId = "forest",
+                            .enemyNpcs = {allyFigureSlot(Cy)},
+                            .species = {"agumon", "gabumon"},
+                            .fixedFight = true,
+                            .allies = {},
+                            .duelRival = Cy});
 }
 
 TEST_CASE("duel messages reject what a duel cannot be") {
@@ -134,7 +134,7 @@ TEST_CASE("duel messages reject what a duel cannot be") {
 }
 
 TEST_CASE("a challenge reaches both players, and its yes starts the duel once") {
-  Session session;
+  DuelSession session;
   session.send(Ann, session.parties[Ann].ask(Bo));
   CHECK(session.parties[Ann].asking());
   REQUIRE(session.parties[Bo].invited());
@@ -155,21 +155,21 @@ TEST_CASE("a challenge reaches both players, and its yes starts the duel once") 
 }
 
 TEST_CASE("a no, the challenger's cancel and fifteen seconds of silence each close a challenge") {
-  Session refused;
+  DuelSession refused;
   refused.send(Ann, refused.parties[Ann].ask(Host));
   refused.send(Host, refused.parties[Host].answer(false));
   CHECK(closedOf(refused.parties[Ann]).outcome == DuelOutcome::Refused);
   CHECK(closedOf(refused.parties[Host]).by == Host);
   CHECK(refused.broker.open() == 0);
 
-  Session cancelled;
+  DuelSession cancelled;
   cancelled.send(Bo, cancelled.parties[Bo].ask(Cy));
   CHECK_FALSE(cancelled.parties[Cy].cancel());
   cancelled.send(Bo, cancelled.parties[Bo].cancel());
   CHECK(closedOf(cancelled.parties[Cy]).outcome == DuelOutcome::Cancelled);
   CHECK_FALSE(cancelled.parties[Cy].invited());
 
-  Session silent;
+  DuelSession silent;
   silent.send(Ann, silent.parties[Ann].ask(Bo));
   silent.tick(DuelAskTicks - 1);
   CHECK(silent.parties[Bo].invited());
@@ -185,7 +185,7 @@ TEST_CASE("a no, the challenger's cancel and fifteen seconds of silence each clo
 
 TEST_CASE("who can duel: both on the host's map, free, with a partner awake and alive") {
   const auto reasonFor = [](auto change) {
-    Session session;
+    DuelSession session;
     change(session);
     session.send(Ann, session.parties[Ann].ask(Bo));
     const auto closed = session.parties[Ann].takeClosed();
@@ -193,29 +193,29 @@ TEST_CASE("who can duel: both on the host's map, free, with a partner awake and 
     return closed ? std::optional{std::pair{closed->outcome, closed->by}} : std::nullopt;
   };
   using Reason = std::optional<std::pair<DuelOutcome, PlayerId>>;
-  CHECK(reasonFor([](Session& s) { s.place(Bo).map = "beach"; }) ==
+  CHECK(reasonFor([](DuelSession& s) { s.place(Bo).map = "beach"; }) ==
         Reason{{DuelOutcome::Apart, Bo}});
-  CHECK(reasonFor([](Session& s) {
+  CHECK(reasonFor([](DuelSession& s) {
           s.place(Ann).map = "beach";
           s.place(Bo).map = "beach";
         }) == Reason{{DuelOutcome::Apart, Ann}});
-  CHECK(reasonFor([](Session& s) { s.place(Bo).block = DuelBlock::Battling; }) ==
+  CHECK(reasonFor([](DuelSession& s) { s.place(Bo).block = DuelBlock::Battling; }) ==
         Reason{{DuelOutcome::Battling, Bo}});
-  CHECK(reasonFor([](Session& s) { s.place(Ann).block = DuelBlock::Busy; }) ==
+  CHECK(reasonFor([](DuelSession& s) { s.place(Ann).block = DuelBlock::Busy; }) ==
         Reason{{DuelOutcome::Busy, Ann}});
-  CHECK(reasonFor([](Session& s) { s.place(Bo).block = DuelBlock::Asleep; }) ==
+  CHECK(reasonFor([](DuelSession& s) { s.place(Bo).block = DuelBlock::Asleep; }) ==
         Reason{{DuelOutcome::Asleep, Bo}});
-  CHECK(reasonFor([](Session& s) { s.place(Bo).block = DuelBlock::Reborn; }) ==
+  CHECK(reasonFor([](DuelSession& s) { s.place(Bo).block = DuelBlock::Reborn; }) ==
         Reason{{DuelOutcome::Reborn, Bo}});
-  CHECK(reasonFor([](Session& s) {
+  CHECK(reasonFor([](DuelSession& s) {
           std::erase_if(s.places, [](auto& p) { return p.player == Bo; });
         })->first == DuelOutcome::Left);
   // Between maps the host runs no battle anywhere.
-  CHECK(reasonFor([](Session& s) { s.arena.clear(); })->first == DuelOutcome::Apart);
+  CHECK(reasonFor([](DuelSession& s) { s.arena.clear(); })->first == DuelOutcome::Apart);
 }
 
 TEST_CASE("a challenged player's game declines for it, saying why") {
-  Session session;
+  DuelSession session;
   session.send(Ann, session.parties[Ann].ask(Cy));
   session.send(Cy, session.parties[Cy].answer(false, DuelOutcome::Reborn));
   const DuelClosed closed = closedOf(session.parties[Ann]);
@@ -224,7 +224,7 @@ TEST_CASE("a challenged player's game declines for it, saying why") {
 }
 
 TEST_CASE("a yes is judged again, and a player is in one duel at a time") {
-  Session session;
+  DuelSession session;
   session.send(Ann, session.parties[Ann].ask(Bo));
   session.place(Bo).block = DuelBlock::Busy;
   session.send(Bo, session.parties[Bo].answer(true));
@@ -247,7 +247,7 @@ TEST_CASE("a yes is judged again, and a player is in one duel at a time") {
 }
 
 TEST_CASE("one duel fights at a time on the map") {
-  Session session;
+  DuelSession session;
   const DuelState first = session.fight(Ann, Bo);
   session.place(Ann).block = DuelBlock::Battling;
   session.place(Bo).block = DuelBlock::Battling;
@@ -259,7 +259,7 @@ TEST_CASE("one duel fights at a time on the map") {
 }
 
 TEST_CASE("a fighting duel ends with a winner or a draw, told to both players") {
-  Session won;
+  DuelSession won;
   const DuelState duel = won.fight(Host, Ann);
   won.deliver(won.broker.finished(duel.duel, Ann));
   const DuelClosed result = closedOf(won.parties[Host]);
@@ -270,20 +270,20 @@ TEST_CASE("a fighting duel ends with a winner or a draw, told to both players") 
   CHECK(won.broker.open() == 0);
   CHECK(won.broker.finished(duel.duel, Ann).empty());
 
-  Session drawn;
+  DuelSession drawn;
   const DuelState even = drawn.fight(Bo, Cy);
   drawn.deliver(drawn.broker.finished(even.duel, std::nullopt));
   CHECK(closedOf(drawn.parties[Cy]).outcome == DuelOutcome::Draw);
   CHECK_FALSE(drawn.parties[Host].takeClosed());
 
-  Session broken;
+  DuelSession broken;
   const DuelState failed = broken.fight(Ann, Bo);
   broken.deliver(broken.broker.failed(failed.duel));
   CHECK(closedOf(broken.parties[Bo]).outcome == DuelOutcome::Failed);
 }
 
 TEST_CASE("guest against guest: the host referees and its own party stays out of it") {
-  Session session;
+  DuelSession session;
   const DuelState duel = session.fight(Bo, Cy);
   CHECK(duel.players == std::array<PlayerId, 2>{Bo, Cy});
   CHECK_FALSE(session.parties[Host].state());
@@ -300,7 +300,7 @@ TEST_CASE("guest against guest: the host referees and its own party stays out of
 }
 
 TEST_CASE("leaving the session or the map mid-duel loses it, and a challenge just closes") {
-  Session gone;
+  DuelSession gone;
   const DuelState duel = gone.fight(Ann, Bo);
   gone.deliver(gone.broker.leave(Bo));
   const DuelClosed left = closedOf(gone.parties[Ann]);
@@ -311,21 +311,21 @@ TEST_CASE("leaving the session or the map mid-duel loses it, and a challenge jus
   CHECK_FALSE(gone.parties[Bo].takeClosed());
   CHECK(gone.broker.finished(duel.duel, Ann).empty());
 
-  Session walked;
+  DuelSession walked;
   walked.fight(Host, Cy);
   walked.place(Cy).map = "beach";
   walked.tick();
   CHECK(closedOf(walked.parties[Host]).outcome == DuelOutcome::Left);
   CHECK(walked.broker.takeForfeit() == Cy);
 
-  Session asked;
+  DuelSession asked;
   asked.send(Ann, asked.parties[Ann].ask(Bo));
   asked.place(Ann).map = "beach";
   asked.tick();
   CHECK(closedOf(asked.parties[Bo]).outcome == DuelOutcome::Apart);
   CHECK_FALSE(asked.broker.takeForfeit());
 
-  Session quit;
+  DuelSession quit;
   quit.send(Ann, quit.parties[Ann].ask(Bo));
   quit.deliver(quit.broker.leave(Ann));
   CHECK(closedOf(quit.parties[Bo]).outcome == DuelOutcome::Left);
@@ -333,7 +333,7 @@ TEST_CASE("leaving the session or the map mid-duel loses it, and a challenge jus
 }
 
 TEST_CASE("four players: two duels can be asked at once, each closes alone") {
-  Session session;
+  DuelSession session;
   session.send(Host, session.parties[Host].ask(Ann));
   session.send(Bo, session.parties[Bo].ask(Cy));
   CHECK(session.broker.open() == 2);

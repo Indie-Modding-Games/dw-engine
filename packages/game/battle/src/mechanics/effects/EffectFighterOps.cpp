@@ -57,7 +57,7 @@ void checkTechCompatibility(const EffectOp& op, const EffectArgs& args) {
 }
 
 // A fighter the target picks may take: standing, and not the source unless allowed.
-bool eligible(const EffectOp& op, FighterId fighter, bool allowSelf) {
+bool effectEligible(const EffectOp& op, FighterId fighter, bool allowSelf) {
   const std::optional<EffectBody> body = op.engine.fighters.body(fighter);
   return body && body->standing && (allowSelf || op.self().source != fighter);
 }
@@ -67,7 +67,7 @@ bool eligible(const EffectOp& op, FighterId fighter, bool allowSelf) {
 void selectNextTarget(const EffectOp& op, const EffectArgs& args) {
   const std::vector<FighterId> fighters = op.engine.fighters.all();
   std::size_t& cursor = op.registers().targetCursor;
-  while (cursor < fighters.size() && !eligible(op, fighters[cursor], false)) {
+  while (cursor < fighters.size() && !effectEligible(op, fighters[cursor], false)) {
     ++cursor;
   }
   if (cursor >= fighters.size()) {
@@ -88,12 +88,13 @@ void selectRandomTarget(const EffectOp& op, const EffectArgs& args) {
   // never lets a technique hit its own user, so its random pick passes over the source (Nightmare
   // Syndromer's bats may fly back to their user in the original; there they hit nobody here).
   const bool allowSelf = args[0] != 0 && !op.engine.probe.on;
-  if (std::ranges::none_of(fighters, [&](FighterId f) { return eligible(op, f, allowSelf); })) {
+  if (std::ranges::none_of(fighters,
+                           [&](FighterId f) { return effectEligible(op, f, allowSelf); })) {
     return;
   }
   for (std::uint32_t n = op.engine.rolls.draw() % Skips + 1; n > 0;) {
     cursor = (cursor + 1) % fighters.size();
-    if (eligible(op, fighters[cursor], allowSelf)) {
+    if (effectEligible(op, fighters[cursor], allowSelf)) {
       --n;
     }
   }

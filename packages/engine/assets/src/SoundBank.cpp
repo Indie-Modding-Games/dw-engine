@@ -12,7 +12,7 @@ namespace {
 
 using core::YamlNode;
 
-constexpr std::string_view Context = "the sound bank";
+constexpr std::string_view SoundBankContext = "the sound bank";
 constexpr std::size_t AdsrText = 9; // "hhhh hhhh"
 
 template <typename Item>
@@ -98,7 +98,7 @@ const SoundBankSample* SoundBank::sample(std::uint32_t number) const {
 }
 
 core::Result<SoundBank> readSoundBank(std::string_view yaml) {
-  auto document = readYamlDocument(yaml, Context);
+  auto document = readYamlDocument(yaml, SoundBankContext);
   if (!document) {
     return std::unexpected{document.error()};
   }
@@ -147,7 +147,7 @@ core::Result<SoundBank> readSoundBank(std::string_view yaml) {
   for (std::size_t i = 0; i < bank.sounds.size() && reader.ok(); ++i) {
     checkSound(reader, sounds[i], bank, bank.sounds[i]);
   }
-  return reader.finish(std::move(bank), Context);
+  return reader.finish(std::move(bank), SoundBankContext);
 }
 
 } // namespace dwe::assets

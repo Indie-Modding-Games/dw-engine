@@ -17,6 +17,7 @@
 #include <utility>
 #include <vector>
 
+#include "AssetsTestValues.hpp"
 #include "map_documents.hpp"
 
 namespace {
@@ -28,10 +29,7 @@ using dwe::assets::VirtualFileSystem;
 using dwe::assets::WarpIssue;
 using dwe::assets::WarpProblem;
 
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::assets::testing::errorOf;
 
 // Exit 0 of the fixture map, whose trigger (110) is in its collision.
 constexpr std::string_view FixtureExit = "  target_map: 118\n  target_map_id: \"room08\"\n";

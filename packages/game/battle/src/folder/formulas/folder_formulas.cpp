@@ -2,14 +2,13 @@
 #include <cstddef>
 #include <utility>
 
+#include "core/BattleNumbers.hpp"
 #include "folder/BattleFormulas.hpp"
 #include "folder/orders/orders.hpp"
 
 namespace dwe::game::battle::folder {
 
 namespace {
-
-constexpr std::int32_t Hundred = 100;
 
 std::int64_t scaled(const FolderRules& rules, std::int32_t stat) {
   return std::clamp(stat, 0, rules.statScale);

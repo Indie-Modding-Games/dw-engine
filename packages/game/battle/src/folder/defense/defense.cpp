@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <optional>
 
+#include "core/BattleNumbers.hpp"
 #include "folder/BattleFormulas.hpp"
 #include "folder/fighters.hpp"
 #include "mechanics/actions/actions.hpp"
@@ -15,8 +16,6 @@
 namespace dwe::game::battle {
 
 namespace {
-
-constexpr std::int32_t Hundred = 100;
 
 void emitFor(const BattleContext& context, EventKind kind, FighterId id, std::int32_t amount) {
   context.emit({.kind = kind,
@@ -30,7 +29,7 @@ void emitFor(const BattleContext& context, EventKind kind, FighterId id, std::in
 
 // §6.2, §3.8: the damage of `attack`, covered or not, with the partner's difficulty share as in
 // Classic.
-std::int32_t damageOf(BattleContext& context, const AttackInFlight& attack, bool covered) {
+std::int32_t defendedDamageOf(BattleContext& context, const AttackInFlight& attack, bool covered) {
   const FolderRules& rules = folderRules(context);
   const BattleState& state = *context.state;
   const Fighter& attacker = context.fighter(attack.attacker);
@@ -148,7 +147,7 @@ void handleFolderAttack(BattleContext& context, const AttackInFlight& attack) {
       folder::coverDistanceBonus(rules,
                                  integerSqrt(distanceSquared(attack.origin, fighter.position)));
   const bool covered = !own.broken() && (guarding || context.random->below(Hundred) < chance);
-  const std::int32_t damage = damageOf(context, attack, covered);
+  const std::int32_t damage = defendedDamageOf(context, attack, covered);
   if (!covered || !fighter.attack) {
     // A finisher cut during its aura or before its hit leaves keeps its gauge, so the order
     // retries it.

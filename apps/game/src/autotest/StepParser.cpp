@@ -14,7 +14,7 @@
 namespace dwe::app {
 namespace {
 
-using Kind = AutotestStep::Kind;
+using ParserStepKind = AutotestStep::Kind;
 using assets::YamlReader;
 using core::YamlNode;
 
@@ -31,8 +31,8 @@ AutotestStep readStep(YamlReader& reader, const YamlNode& node) {
     return step;
   }
   const core::YamlEntry& entry = node.entries().front();
-  const std::optional<Kind> kind = autotestStepKind(entry.key);
-  if (!kind || *kind == Kind::When) {
+  const std::optional<ParserStepKind> kind = autotestStepKind(entry.key);
+  if (!kind || *kind == ParserStepKind::When) {
     reader.fail(node, std::format("unknown step '{}'", entry.key));
     return step;
   }
@@ -43,7 +43,7 @@ AutotestStep readStep(YamlReader& reader, const YamlNode& node) {
 
 void readWhen(YamlReader& reader, const YamlNode& when, std::vector<AutotestStep>& steps) {
   AutotestStep guard;
-  guard.kind = Kind::When;
+  guard.kind = ParserStepKind::When;
   if (!reader.expectKeys(when, WhenKey, {"steps"},
                          {"map", "partner_within", "player_near", "radius", "menu_open", "shown",
                           "hidden", "partner_has", "setting"})) {

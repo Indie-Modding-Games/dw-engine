@@ -111,7 +111,7 @@ constexpr std::array<GamePackRuleset, 5> OptionalRulesets{{
     {.id = "todas_oculto_mega", .section = "all_species", .folder = "todas"},
 }};
 
-std::string_view textOf(std::span<const std::byte> bytes) {
+std::string_view extraTextOf(std::span<const std::byte> bytes) {
   return {reinterpret_cast<const char*>(bytes.data()), bytes.size()};
 }
 
@@ -139,24 +139,11 @@ TEST_CASE("the game pack's optional rulesets follow their schemas and read") {
   REQUIRE_MESSAGE(vfs.has_value(), errorOf(vfs));
   for (const GamePackRuleset& hidden : OptionalRulesets) {
     CAPTURE(hidden.id);
-    const auto schemaBytes = disk.readFile(std::filesystem::path{DWE_SCHEMA_DIR} /
-                                           std::format("ruleset_{}.schema.json", hidden.section));
-    REQUIRE_MESSAGE(schemaBytes.has_value(), errorOf(schemaBytes));
-    const auto schemaText = core::parseYaml(textOf(*schemaBytes));
-    REQUIRE_MESSAGE(schemaText.has_value(), errorOf(schemaText));
-    constexpr std::array<std::string_view, 1> Annotations{"entryReference"};
-    const auto schema = core::JsonSchema::compile(*schemaText, Annotations);
-    REQUIRE_MESSAGE(schema.has_value(), errorOf(schema));
     const auto bytes =
         disk.readFile(std::filesystem::path{DWE_GAME_PACK} /
                       std::format("rules/{}/{}.yaml", hidden.folder, hidden.section));
     REQUIRE_MESSAGE(bytes.has_value(), errorOf(bytes));
-    const auto document = core::parseYaml(textOf(*bytes));
-    REQUIRE_MESSAGE(document.has_value(), errorOf(document));
-    for (const core::SchemaProblem& problem : schema->check(*document).problems) {
-      FAIL_CHECK(std::format("{}:{}: {}: {}", problem.line, problem.column, problem.path,
-                             problem.message));
-    }
+    testing::checkSchema(hidden.section, extraTextOf(*bytes));
     const auto ruleset = loadRuleset(*vfs, hidden.id);
     REQUIRE_MESSAGE(ruleset.has_value(), errorOf(ruleset));
     CHECK(ruleset->info().chain.back() == "original");
@@ -439,7 +426,7 @@ TEST_CASE("the per-species sections take a pack's species by their prefixed ids"
     const auto bytes = disk.readFile(std::filesystem::path{DWE_SCHEMA_DIR} /
                                      std::format("ruleset_{}.schema.json", section));
     REQUIRE_MESSAGE(bytes.has_value(), errorOf(bytes));
-    const auto text = core::parseYaml(textOf(*bytes));
+    const auto text = core::parseYaml(extraTextOf(*bytes));
     REQUIRE_MESSAGE(text.has_value(), errorOf(text));
     constexpr std::array<std::string_view, 1> Annotations{"entryReference"};
     const auto schema = core::JsonSchema::compile(*text, Annotations);

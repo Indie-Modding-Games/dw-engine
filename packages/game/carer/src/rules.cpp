@@ -52,7 +52,7 @@ constexpr std::string_view HeroKey = "hero";
 constexpr std::string_view TidyDaysKey = "tidy_days";
 constexpr std::string_view CleanCityKey = "clean_city";
 
-constexpr std::int32_t Hundred = 100;
+constexpr std::int32_t RulesHundred = 100;
 
 std::int32_t positive(YamlReader& reader, const YamlNode& root, std::string_view key) {
   const YamlNode& node = reader.field(root, key);
@@ -78,7 +78,7 @@ std::int32_t percent(YamlReader& reader, const YamlNode& root, std::string_view 
     return 0;
   }
   const auto value = reader.integer<std::int32_t>(*node);
-  if (reader.ok() && (value < 0 || value > Hundred)) {
+  if (reader.ok() && (value < 0 || value > RulesHundred)) {
     reader.fail(*node, core::formatMessage(messages::NotPercent, key));
   }
   return value;

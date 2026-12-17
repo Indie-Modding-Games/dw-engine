@@ -14,16 +14,14 @@
 #include <string_view>
 
 #include "game_pack_fixture.hpp"
+#include "source_files.hpp"
 
 namespace dwe::ui {
 namespace {
 
 using fixture::Screen;
 
-std::string readFile(const std::filesystem::path& path) {
-  std::ifstream stream{path, std::ios::binary};
-  return {std::istreambuf_iterator<char>{stream}, std::istreambuf_iterator<char>{}};
-}
+using dwe::ui::fixture::readFile;
 
 } // namespace
 

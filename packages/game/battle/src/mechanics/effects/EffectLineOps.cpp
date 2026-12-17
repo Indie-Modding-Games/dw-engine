@@ -4,6 +4,8 @@
 #include <cstdint>
 #include <string_view>
 
+#include "core/BattleNumbers.hpp"
+#include "mechanics/effects/EffectNumbers.hpp"
 #include "mechanics/effects/EffectOps.hpp"
 #include "mechanics/effects/effect_math.hpp"
 
@@ -19,13 +21,6 @@ namespace {
 namespace fx = effect_math;
 
 using assets::EffectWidth;
-
-constexpr std::int32_t ByteMask = 0xFF;
-constexpr std::int32_t Int16Bytes = 2;
-constexpr std::int32_t OrderingTableEntries = 0x1000;
-// The ordering-table entry of a projected point is SZ / 16 (BTL_projectPositionToScreen:
-// otz << 2 >> 4).
-constexpr std::int32_t OrderShift = 4;
 
 // battle_effect.c: the ribbons: 10 points (SVECTOR: x, y, z, pad), first x -0x708 and 0x190
 // apart, y from -0x96 to 0x96 and a drift (pad) from -0x1e to 0x1e; each frame a point whose turn
@@ -54,7 +49,6 @@ constexpr std::int32_t RibbonFadeOutStart = 0x17;
 constexpr std::int32_t RibbonFadeOutEnd = 0x1E;
 constexpr std::int32_t RibbonFadeSwitch = 0xF;
 constexpr std::int32_t FixedOne = 4096;
-constexpr std::int32_t FixedShift = 12;
 // BTL_renderEFELine: drawn between entries 0x20 and 0x1000 (both out); flag 0x20 draws it four
 // times a pixel round (BTL_LINE_OFFSET_X/Y) at half the colour, added (mode 5).
 constexpr std::int32_t LineNearest = 0x20;
@@ -62,7 +56,6 @@ constexpr std::int32_t LineGlowFlag = 0x20;
 constexpr std::array<EffectScreenPoint, 4> LineGlowOffsets = {
     EffectScreenPoint{.x = 1, .y = 0}, EffectScreenPoint{.x = 0, .y = 1},
     EffectScreenPoint{.x = -1, .y = 0}, EffectScreenPoint{.x = 0, .y = -1}};
-constexpr std::int32_t Percent = 100;
 constexpr std::int32_t LineGlowPercent = 50;
 // BTL_renderParallelLines: a line is drawn when both ends are between 0x200 and 0x10000 of view
 // depth (worldPosToScreenPos: otz << 2), at entry 0xffd.
@@ -83,10 +76,6 @@ constexpr std::array<std::array<std::size_t, 4>, 4> BoxLines = {
 constexpr std::int32_t BoxOrder = 0x22;
 
 using fx::interpolateClamped;
-
-std::int32_t int16(std::int32_t value) {
-  return static_cast<std::int16_t>(value);
-}
 
 using fx::sum;
 

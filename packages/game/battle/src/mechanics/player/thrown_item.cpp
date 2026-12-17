@@ -79,7 +79,7 @@ void showCureRings(BattleContext& context, FighterId id, const Fighter& partner)
 // item.c: the item's handler, now that it reached the partner. The healing ones show what they
 // heal over the partner (addEntityText(partner, 0, 0xb, value, icon)): the item's own amount, not
 // what the maximum let in; handleDoubleFloppy shows the HP and then the MP.
-void land(BattleContext& context, const ThrownItem& item, FighterId id) {
+void landItem(BattleContext& context, const ThrownItem& item, FighterId id) {
   Fighter& partner = context.fighter(id);
   if (item.consciousOnly && partner.fainted) {
     return;
@@ -142,7 +142,7 @@ void tickFlight(BattleContext& context, std::optional<ThrownItemState>& thrown) 
   const ThrownItem item = thrown->item;
   const FighterId target = thrown->target;
   thrown.reset();
-  land(context, item, target);
+  landItem(context, item, target);
   // main.c: tickThrownItem: BTL_addItemParticles(ENTITY_TABLE[1]) after the item's handler.
   if (context.visuals != nullptr) {
     context.visuals->addItemParticles(target, context.fighter(target));

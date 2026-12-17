@@ -24,7 +24,7 @@
 namespace dwe::ui {
 namespace {
 
-std::string_view textOf(std::span<const std::byte> bytes) {
+std::string_view imageTextOf(std::span<const std::byte> bytes) {
   return {reinterpret_cast<const char*>(bytes.data()), bytes.size()};
 }
 
@@ -133,7 +133,7 @@ core::Result<assets::Image> applyMetaPalette(const assets::VirtualFileSystem& fi
   if (!meta) {
     return core::fail(core::formatMessage(messages::NoImageMeta, reference.asset.str()));
   }
-  auto palettes = assets::parseImagePalettes(textOf(*meta));
+  auto palettes = assets::parseImagePalettes(imageTextOf(*meta));
   if (!palettes) {
     return std::unexpected{palettes.error()};
   }

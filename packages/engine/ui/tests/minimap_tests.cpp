@@ -46,7 +46,7 @@ MinimapGrid gridOf(const std::vector<std::string_view>& rows) {
   return grid;
 }
 
-std::uint32_t pixelAt(const assets::Image& image, std::uint32_t x, std::uint32_t y) {
+std::uint32_t minimapPixelAt(const assets::Image& image, std::uint32_t x, std::uint32_t y) {
   const std::size_t offset = ((static_cast<std::size_t>(y) * image.width) + x) * 4;
   std::uint32_t rgba = 0;
   for (std::size_t channel = 0; channel < 4; ++channel) {
@@ -81,13 +81,14 @@ TEST_CASE("the minimap is cropped to the walkable area with a margin") {
 
   // The margin is transparent; the inside of a walkable cell is filled; its sides along walls are
   // edged.
-  CHECK(pixelAt(minimap.image, 0, 0) == 0);
+  CHECK(minimapPixelAt(minimap.image, 0, 0) == 0);
   // Cell (c, r) of the grid is at ((c - 2) * 4, (r - 1) * 4) on the image.
-  CHECK(pixelAt(minimap.image, 4, 5) == style.edge); // cell (3, 2), left side: a wall to its left
-  CHECK(pixelAt(minimap.image, 5, 5) == style.walkable); // cell (3, 2), inside
-  CHECK(pixelAt(minimap.image, 9, 4) == style.edge);     // cell (4, 2), top side: a wall above
-  CHECK(pixelAt(minimap.image, 9, 9) == style.walkable); // cell (4, 3), inside
-  CHECK(pixelAt(minimap.image, 14, 10) == style.exit);   // cell (5, 3) is the exit
+  CHECK(minimapPixelAt(minimap.image, 4, 5) ==
+        style.edge); // cell (3, 2), left side: a wall to its left
+  CHECK(minimapPixelAt(minimap.image, 5, 5) == style.walkable); // cell (3, 2), inside
+  CHECK(minimapPixelAt(minimap.image, 9, 4) == style.edge); // cell (4, 2), top side: a wall above
+  CHECK(minimapPixelAt(minimap.image, 9, 9) == style.walkable); // cell (4, 3), inside
+  CHECK(minimapPixelAt(minimap.image, 14, 10) == style.exit);   // cell (5, 3) is the exit
 }
 
 TEST_CASE("a map without walkable cells has no minimap") {
@@ -184,10 +185,10 @@ TEST_CASE("the marker is an opaque arrow in a transparent square") {
   const assets::Image marker = buildMinimapMarker(32);
   CHECK(marker.width == 32);
   CHECK(marker.height == 32);
-  CHECK(pixelAt(marker, 0, 0) == 0);                  // a corner is outside the arrow
-  CHECK(pixelAt(marker, 16, 16) == 0xFFFFFFFF);       // its middle is filled white
-  CHECK((pixelAt(marker, 16, 2) & 0xFFU) > 0);        // the tip is drawn
-  CHECK((pixelAt(marker, 16, 2) >> 8U) != 0xFFFFFFU); // in the outline colour
+  CHECK(minimapPixelAt(marker, 0, 0) == 0);                  // a corner is outside the arrow
+  CHECK(minimapPixelAt(marker, 16, 16) == 0xFFFFFFFF);       // its middle is filled white
+  CHECK((minimapPixelAt(marker, 16, 2) & 0xFFU) > 0);        // the tip is drawn
+  CHECK((minimapPixelAt(marker, 16, 2) >> 8U) != 0xFFFFFFU); // in the outline colour
 }
 
 TEST_CASE(
@@ -195,11 +196,12 @@ TEST_CASE(
   const assets::Image dot = buildMinimapDot(32);
   CHECK(dot.width == 32);
   CHECK(dot.height == 32);
-  CHECK(pixelAt(dot, 0, 0) == 0);            // a corner is outside the dot
-  CHECK(pixelAt(dot, 16, 16) == 0xFFFFFFFF); // its middle is filled white, so a tint colours it
-  CHECK((pixelAt(dot, 16, 2) & 0xFFU) > 0);  // its edge is drawn
-  CHECK((pixelAt(dot, 16, 2) >> 8U) != 0xFFFFFFU);    // in the outline colour
-  CHECK(pixelAt(dot, 2, 16) == pixelAt(dot, 29, 16)); // round: the same on both sides
+  CHECK(minimapPixelAt(dot, 0, 0) == 0); // a corner is outside the dot
+  CHECK(minimapPixelAt(dot, 16, 16) ==
+        0xFFFFFFFF); // its middle is filled white, so a tint colours it
+  CHECK((minimapPixelAt(dot, 16, 2) & 0xFFU) > 0);                  // its edge is drawn
+  CHECK((minimapPixelAt(dot, 16, 2) >> 8U) != 0xFFFFFFU);           // in the outline colour
+  CHECK(minimapPixelAt(dot, 2, 16) == minimapPixelAt(dot, 29, 16)); // round: the same on both sides
 }
 
 TEST_CASE(
@@ -207,16 +209,17 @@ TEST_CASE(
   const assets::Image diamond = buildMinimapDiamond(32);
   CHECK(diamond.width == 32);
   CHECK(diamond.height == 32);
-  CHECK(pixelAt(diamond, 0, 0) == 0);            // a corner is outside the diamond
-  CHECK(pixelAt(diamond, 16, 16) == 0xFFFFFFFF); // its middle is filled white, so a tint colours it
-  CHECK((pixelAt(diamond, 16, 2) & 0xFFU) > 0);  // its top corner is drawn
-  CHECK((pixelAt(diamond, 16, 2) >> 8U) != 0xFFFFFFU); // in the outline colour
-  CHECK(pixelAt(diamond, 2, 16) == pixelAt(diamond, 29, 16));
+  CHECK(minimapPixelAt(diamond, 0, 0) == 0); // a corner is outside the diamond
+  CHECK(minimapPixelAt(diamond, 16, 16) ==
+        0xFFFFFFFF); // its middle is filled white, so a tint colours it
+  CHECK((minimapPixelAt(diamond, 16, 2) & 0xFFU) > 0);        // its top corner is drawn
+  CHECK((minimapPixelAt(diamond, 16, 2) >> 8U) != 0xFFFFFFU); // in the outline colour
+  CHECK(minimapPixelAt(diamond, 2, 16) == minimapPixelAt(diamond, 29, 16));
   // Where the dot is round the diamond is cut: half way to a corner of the square, on the
   // diagonal, the dot is drawn and the diamond is not.
   const assets::Image dot = buildMinimapDot(32);
-  CHECK((pixelAt(dot, 7, 7) & 0xFFU) > 0);
-  CHECK(pixelAt(diamond, 7, 7) == 0);
+  CHECK((minimapPixelAt(dot, 7, 7) & 0xFFU) > 0);
+  CHECK(minimapPixelAt(diamond, 7, 7) == 0);
 }
 
 TEST_CASE("a map's collision becomes a minimap grid") {

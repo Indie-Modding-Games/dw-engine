@@ -9,6 +9,8 @@
 #include <string>
 #include <vector>
 
+#include "AssetsTestValues.hpp"
+
 using dwe::assets::decodePng;
 using dwe::assets::encodePng;
 using dwe::assets::Image;
@@ -22,12 +24,7 @@ namespace {
 constexpr std::size_t WidthOffset = 16;
 constexpr std::size_t IhdrOffset = 8;
 
-std::vector<std::byte> toBytes(const std::vector<unsigned char>& values) {
-  std::vector<std::byte> bytes(values.size());
-  std::ranges::transform(values, bytes.begin(),
-                         [](unsigned char value) { return std::byte{value}; });
-  return bytes;
-}
+using dwe::assets::testing::toBytes;
 
 std::vector<unsigned char> encode(const std::vector<unsigned char>& raw, unsigned width,
                                   unsigned height, LodePNGColorType colorType) {

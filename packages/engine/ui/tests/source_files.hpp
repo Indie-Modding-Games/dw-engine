@@ -11,12 +11,19 @@
 #include <filesystem>
 #include <fstream>
 #include <ios>
+#include <iterator>
 #include <memory>
 #include <string>
 #include <utility>
 #include <vector>
 
 namespace dwe::ui::fixture {
+
+// A whole file as text.
+inline std::string readFile(const std::filesystem::path& path) {
+  std::ifstream stream{path, std::ios::binary};
+  return {std::istreambuf_iterator<char>{stream}, std::istreambuf_iterator<char>{}};
+}
 
 inline std::vector<std::byte> readSourceFile(const std::filesystem::path& path) {
   std::ifstream stream{path, std::ios::binary | std::ios::ate};

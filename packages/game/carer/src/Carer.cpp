@@ -11,7 +11,7 @@ namespace {
 
 constexpr std::int64_t MinutesPerHour = 60;
 constexpr std::int64_t HoursPerDay = 24;
-constexpr std::int32_t Hundred = 100;
+constexpr std::int32_t CarerHundred = 100;
 constexpr std::uint64_t SeedMix = 0x9E3779B97F4A7C15ULL;
 
 void unlock(CarerRecord& record, Outcome& outcome, std::string_view id) {
@@ -318,14 +318,14 @@ std::optional<Praise> meetResident(CarerRecord& record, const CarerRules& rules,
   if (level.praisePercent <= 0 || !record.praise.spoken.insert(resident).second) {
     return std::nullopt;
   }
-  if (static_cast<std::int32_t>(below(record, Hundred)) >= level.praisePercent) {
+  if (static_cast<std::int32_t>(below(record, CarerHundred)) >= level.praisePercent) {
     return std::nullopt;
   }
   Praise praise{.variant = static_cast<std::int32_t>(
                     below(record, static_cast<std::uint32_t>(std::max(rules.praise.variants, 1))))};
   const bool room =
       record.praise.gifts < rules.praise.giftsPerDay && !record.praise.gifted.contains(resident);
-  if (room && static_cast<std::int32_t>(below(record, Hundred)) < level.giftPercent) {
+  if (room && static_cast<std::int32_t>(below(record, CarerHundred)) < level.giftPercent) {
     praise.gift = true;
     record.praise.gifted.insert(resident);
     ++record.praise.gifts;

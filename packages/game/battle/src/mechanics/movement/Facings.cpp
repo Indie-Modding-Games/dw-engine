@@ -17,7 +17,6 @@ namespace dwe::game::battle {
 
 namespace {
 
-constexpr std::int32_t AngleMask = AngleUnitsPerTurn - 1;
 constexpr std::int32_t EighthTurn = AngleUnitsPerTurn / 8;
 // Below tan(pi / 8) the arctangent series converges fast enough.
 constexpr double TanEighthPi = 0.41421356237309503;

@@ -292,7 +292,7 @@ void showRunning(GuestBattleState& s, PlaySession& play) {
   }
 }
 
-void follow(GuestBattleState& s, PlaySession& play, CoopBattleLink& link) {
+void followBattle(GuestBattleState& s, PlaySession& play, CoopBattleLink& link) {
   receive(s, link);
   askForHanded(s, play, link);
   sendOffer(s, play, link);
@@ -358,7 +358,7 @@ void GuestBattles::tick(const BattleTick& tick, const CoopBattlePeer& runner, co
     mirror = coop::BattleMirror{self};
   }
   if (runner.bridge != nullptr) {
-    follow(s, play, *runner.bridge);
+    followBattle(s, play, *runner.bridge);
   }
 }
 

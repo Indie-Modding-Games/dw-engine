@@ -9,7 +9,7 @@ namespace dwe::formats::exe {
 
 namespace {
 
-constexpr std::string_view Magic = "PS-X EXE";
+constexpr std::string_view PsxExeMagic = "PS-X EXE";
 constexpr std::size_t Pc0Offset = 0x10;
 constexpr std::size_t Gp0Offset = 0x14;
 constexpr std::size_t TAddrOffset = 0x18;
@@ -19,7 +19,7 @@ constexpr std::size_t TSizeOffset = 0x1C;
 
 core::Result<PsxExeHeader> readPsxExeHeader(std::span<const std::byte> executable) {
   const ByteReader reader{executable};
-  const auto magic = reader.chars(0, Magic.size());
+  const auto magic = reader.chars(0, PsxExeMagic.size());
   const auto pc0 = reader.u32(Pc0Offset);
   const auto gp0 = reader.u32(Gp0Offset);
   const auto tAddr = reader.u32(TAddrOffset);
@@ -27,7 +27,7 @@ core::Result<PsxExeHeader> readPsxExeHeader(std::span<const std::byte> executabl
   if (!magic || !pc0 || !gp0 || !tAddr || !tSize || executable.size() < PsxExeHeaderSize) {
     return core::fail("the executable is shorter than its header");
   }
-  if (*magic != Magic) {
+  if (*magic != PsxExeMagic) {
     return core::fail("not a PS-X EXE: the magic is missing");
   }
   if (!reader.contains(PsxExeHeaderSize, *tSize)) {

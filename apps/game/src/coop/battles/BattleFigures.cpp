@@ -27,7 +27,7 @@ std::uint16_t yawOf(float radians) {
       static_cast<std::uint32_t>(std::lround(turn / FullTurn * YawSteps)) & 0xFFFFU);
 }
 
-float radiansOf(std::uint16_t yaw) {
+float figureRadiansOf(std::uint16_t yaw) {
   return static_cast<float>(yaw) / YawSteps * FullTurn;
 }
 
@@ -49,7 +49,7 @@ coop::BattleFigure figureOf(const HeldFigure& held) {
 FighterFigure fighterOf(const coop::BattleFigure& figure) {
   return {.x = static_cast<float>(figure.x),
           .z = static_cast<float>(figure.z),
-          .yaw = radiansOf(figure.yaw),
+          .yaw = figureRadiansOf(figure.yaw),
           .clip = figure.clip,
           .starts = figure.starts,
           .frozen = figure.frozen,

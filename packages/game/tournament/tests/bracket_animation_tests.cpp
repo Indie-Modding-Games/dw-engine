@@ -14,7 +14,7 @@ using namespace dwe::game::tournament;
 
 // data/stadium's bracket with a made-up board: rows climbing 26, 26 and 22 pixels, the loser's
 // hop and each slot's path through the tree (a first-round pair stands 40 pixels apart).
-constexpr std::string_view Stadium = R"(bracket:
+constexpr std::string_view BracketStadium = R"(bracket:
   row_y: [30, 4, 4, -22, -22, -48, -48, -70]
   hop_y: [0, 0, 1, 1, 2, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 22, 21, 20, 21, 22]
   paths:
@@ -32,7 +32,7 @@ constexpr std::string_view Stadium = R"(bracket:
 )";
 
 BracketLayout layout() {
-  auto stadium = dwe::core::parseYaml(Stadium);
+  auto stadium = dwe::core::parseYaml(BracketStadium);
   REQUIRE(stadium);
   auto parsed = parseBracketLayout(*stadium);
   REQUIRE(parsed);

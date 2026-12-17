@@ -17,7 +17,7 @@ namespace {
 
 // What dwx identify and extract are run with.
 constexpr std::string_view IdentifyCommand = "identify";
-constexpr std::string_view ExtractCommand = "extract";
+constexpr std::string_view InstallExtractCommand = "extract";
 constexpr std::string_view CookPakCommand = "cook-pak";
 constexpr std::string_view OutOption = "--out";
 constexpr std::string_view ShortOutOption = "-o";
@@ -156,7 +156,7 @@ void InstallPipeline::startExtraction() {
   core::logInfo("first run: extracting {} into {}", assets::pathText(folders_.image),
                 assets::pathText(folders_.partial));
   const std::array<std::string, 5> arguments{
-      std::string{ExtractCommand}, std::string{OutOption},
+      std::string{InstallExtractCommand}, std::string{OutOption},
       assets::pathText(folders_.partial / BasePackFolderName), std::string{ProgressOption},
       assets::pathText(folders_.image)};
   startDwx(arguments);

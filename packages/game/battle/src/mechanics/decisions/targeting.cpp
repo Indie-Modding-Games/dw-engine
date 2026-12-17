@@ -5,11 +5,12 @@
 #include <limits>
 #include <numeric>
 
+#include "core/BattleNumbers.hpp"
+
 namespace dwe::game::battle {
 
 namespace {
 
-constexpr std::int32_t Hundred = 100;
 constexpr std::int32_t ScoreDivisor = 10;
 
 } // namespace

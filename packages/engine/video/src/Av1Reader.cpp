@@ -18,7 +18,7 @@ namespace {
 
 // The picture sizes the reader accepts, as the Y4M reader's: a forged size cannot ask for
 // gigabytes.
-constexpr std::uint32_t MaxDimension = 4096;
+constexpr std::uint32_t Av1MaxDimension = 4096;
 // A frame larger than this is not one dwx wrote: an uncompressed 4096 x 4096 picture is 24 MB.
 constexpr std::uint32_t MaxFrameBytes = 32U * 1024U * 1024U;
 
@@ -88,7 +88,7 @@ core::Result<Av1Reader> Av1Reader::open(std::unique_ptr<assets::FileReader> file
   if (!info) {
     return core::fail(std::format("the video '{}': {}", name, info.error().message));
   }
-  if (info->picture.width > MaxDimension || info->picture.height > MaxDimension) {
+  if (info->picture.width > Av1MaxDimension || info->picture.height > Av1MaxDimension) {
     return core::fail(std::format("the video '{}' is {}x{}, larger than the reader takes", name,
                                   info->picture.width, info->picture.height));
   }

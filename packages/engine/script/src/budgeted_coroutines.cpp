@@ -11,7 +11,7 @@ namespace dwe::script::detail {
 namespace {
 
 constexpr int CoroutineArgument = 1;
-constexpr int OriginalUpvalue = 1;
+constexpr int CoroutineOriginalUpvalue = 1;
 constexpr int ThreadUpvalue = 1;
 constexpr int ResumeUpvalue = 2;
 constexpr int CreateUpvalue = 1;
@@ -50,7 +50,7 @@ int resumeCharged(lua_State* state) {
     budget.arm(coroutine);
     budget.running = coroutine;
   }
-  lua_pushvalue(state, lua_upvalueindex(OriginalUpvalue));
+  lua_pushvalue(state, lua_upvalueindex(CoroutineOriginalUpvalue));
   lua_insert(state, 1);
   const int status = lua_pcall(state, lua_gettop(state) - 1, LUA_MULTRET, 0);
   budget.running = resumer;
@@ -105,7 +105,7 @@ int closeGuarded(lua_State* state) {
   if (isEngineThread(state, CoroutineArgument)) {
     return raiseError(state, {CloseName, messages::EngineCoroutine});
   }
-  lua_pushvalue(state, lua_upvalueindex(OriginalUpvalue));
+  lua_pushvalue(state, lua_upvalueindex(CoroutineOriginalUpvalue));
   lua_insert(state, 1);
   lua_call(state, lua_gettop(state) - 1, LUA_MULTRET);
   return lua_gettop(state);

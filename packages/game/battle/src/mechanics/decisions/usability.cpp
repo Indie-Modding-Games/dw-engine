@@ -4,11 +4,11 @@
 
 #include <algorithm>
 
+#include "core/BattleNumbers.hpp"
+
 namespace dwe::game::battle {
 
 namespace {
-
-constexpr std::int32_t Hundred = 100;
 
 std::int32_t discountPercent(const ConditionRules& condition, std::int32_t brain) {
   const auto tier =

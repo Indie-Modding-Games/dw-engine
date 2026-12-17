@@ -14,10 +14,10 @@ namespace {
 
 using session::CardShopKind;
 
-constexpr std::string_view Revision = "card_shop.revision";
+constexpr std::string_view CardShopRevision = "card_shop.revision";
 // tickSingleCardShop: left is yes, right is no.
-constexpr std::int32_t Yes = 0;
-constexpr std::int32_t No = 1;
+constexpr std::int32_t CardShopYes = 0;
+constexpr std::int32_t CardShopNo = 1;
 // tickItemMenuAmountBox: the alternative button moves the amount by ten.
 constexpr std::int32_t AmountStep = 10;
 
@@ -39,7 +39,7 @@ void CardShopScreen::open(const StoryShopKeeper& keeper) {
   menu_.keeperSpecies = keeper.species;
   menu_.mapId = keeper.mapId;
   menu_.list = {};
-  menu_.choice = Yes;
+  menu_.choice = CardShopYes;
   menu_.picked.reset();
   menu_.summary.clear();
   // The card_shop document draws the boxes: the amount box (script_common.c:
@@ -156,7 +156,7 @@ void CardShopScreen::pick() {
   }
   menu_.picked = row->card;
   if (menu_.kind == CardShopKind::Buy) {
-    menu_.choice = Yes;
+    menu_.choice = CardShopYes;
     menu_.phase = CardShopPhase::Confirm;
   } else {
     // createItemMenuAmountBox: the box starts at one, up to the copies held.
@@ -167,10 +167,10 @@ void CardShopScreen::pick() {
 
 void CardShopScreen::actInConfirm(std::string_view action) {
   if (action == "left" || action == "right") {
-    menu_.choice = action == "left" ? Yes : No;
+    menu_.choice = action == "left" ? CardShopYes : CardShopNo;
     return;
   }
-  if (action == "confirm" && menu_.choice == Yes) {
+  if (action == "confirm" && menu_.choice == CardShopYes) {
     // tickSingleCardShop: the card is bought, the slot sold, and the whole menu closes.
     if (desc_.shop->counter().buy(static_cast<std::size_t>(menu_.list.index()))) {
       desc_.shop->talk().playTradeSound(menu_.mapId);
@@ -229,7 +229,7 @@ void CardShopScreen::close() {
 }
 
 void CardShopScreen::publish() const {
-  screens::publish(*desc_.ui, cardShopSettings(*desc_.shop, species(), menu_), Revision);
+  screens::publish(*desc_.ui, cardShopSettings(*desc_.shop, species(), menu_), CardShopRevision);
 }
 
 } // namespace dwe::app

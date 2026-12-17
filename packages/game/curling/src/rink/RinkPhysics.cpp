@@ -47,7 +47,7 @@ constexpr std::int32_t HalfTurn = 0x800;
 constexpr std::int32_t AngleMask = 0xFFF;
 constexpr std::int32_t QuarterTurn = 0x400;
 // The sounds of bank 8.
-constexpr std::int32_t Bank = 8;
+constexpr std::int32_t RinkBank = 8;
 constexpr std::int32_t HardKnockSound = 1;
 constexpr std::int32_t SoftKnockSound = 2;
 constexpr std::int32_t WallSound = 3;
@@ -183,14 +183,14 @@ void collidePeggedStone(Stone& pegged, Point a, Stone& mover, Point b) {
 void resolveStoneCollision(Stone& a, Point atA, Stone& b, Point atB, EventLog& events) {
   const std::int32_t speed = shortOf(a.speed + b.speed);
   if (a.pegged() || b.pegged()) {
-    events.sound(Bank, speed >= HardKnock ? HardKnockSound : SoftKnockSound);
+    events.sound(RinkBank, speed >= HardKnock ? HardKnockSound : SoftKnockSound);
     if (a.pegged()) {
       collidePeggedStone(a, atA, b, atB);
     } else {
       collidePeggedStone(b, atB, a, atA);
     }
   } else if (exchangeAlongCentres(a, atA, b, atB)) {
-    events.sound(Bank, speed >= HardKnock ? HardKnockSound : SoftKnockSound);
+    events.sound(RinkBank, speed >= HardKnock ? HardKnockSound : SoftKnockSound);
   }
 }
 
@@ -201,7 +201,7 @@ void bounceOffWall(Stone& stone, EventLog& events) {
   }
   const std::int32_t zone = wallZone(stone.position.x, stone.position.z);
   if (zone > 0 && zone < 6) {
-    events.sound(Bank, WallSound);
+    events.sound(RinkBank, WallSound);
   }
   switch (zone) {
   case 1:
@@ -226,7 +226,7 @@ void bounceOffWall(Stone& stone, EventLog& events) {
     break;
   case 6:
     if (stone.target.z < FrontLine) {
-      events.sound(Bank, WallSound);
+      events.sound(RinkBank, WallSound);
       stone.angle = -stone.angle;
       stone.position.z -= (stone.position.z - FrontLine) * 2;
     }
@@ -276,7 +276,7 @@ void slide(Stone& stone, const CurlingRules& rules, EventLog& events) {
   }
   if (stone.state == Sliding && move <= 0 && stone.type == PeggedType) {
     stone.state = Pegged;
-    events.sound(Bank, PegSound);
+    events.sound(RinkBank, PegSound);
   }
 }
 

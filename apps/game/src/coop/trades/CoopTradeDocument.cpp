@@ -23,7 +23,7 @@ namespace coop = game::coop;
 
 namespace {
 
-std::string_view phaseName(const coop::TradeParty& party) {
+std::string_view tradePhaseName(const coop::TradeParty& party) {
   if (!party.state()) {
     return "asking";
   }
@@ -143,7 +143,7 @@ void publish(CoopTradeState& s, const PlaySession& play, const LabelOf& labelOf)
   const screens::NameKeys names = play.coopNameKeys();
   screens::ScreenSettings settings{
       {.name = "coop_trade.shown", .value = true},
-      {.name = "coop_trade.phase", .value = std::string{phaseName(*s.party)}},
+      {.name = "coop_trade.phase", .value = std::string{tradePhaseName(*s.party)}},
   };
   publishLabel(settings, labelOf ? labelOf(other) : CoopPeerLabel{});
   const std::vector<coop::TradeItem>& own = s.party->ownOffer();

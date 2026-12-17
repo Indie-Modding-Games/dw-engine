@@ -5,6 +5,7 @@
 #include <utility>
 #include <vector>
 
+#include "core/BattleNumbers.hpp"
 #include "core/battle_system.hpp"
 #include "mechanics/actions/actions.hpp"
 #include "mechanics/animation/animation.hpp"
@@ -16,10 +17,6 @@
 namespace dwe::game::battle {
 
 namespace {
-
-// A wait ends when its counter drops under this (battle_main.c: cooldown < 2).
-constexpr std::int32_t WaitEndsBelow = 2;
-constexpr std::int32_t Hundred = 100;
 
 // battle_main.c: BTL_tickAttackState: a counter aimed at a fighter holds its attack still.
 bool heldByCounter(const BattleContext& context, FighterId id) {

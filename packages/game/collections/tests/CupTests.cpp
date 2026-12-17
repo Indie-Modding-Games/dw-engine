@@ -18,7 +18,7 @@ using dwe::game::collections::CurlingMode;
 using dwe::game::collections::listCups;
 using dwe::game::collections::parseCupDefinitions;
 
-constexpr std::string_view Table = R"(
+constexpr std::string_view CupTable = R"(
 tournaments:
   - { id: grade_d, index: 0, name: Grade D, grade: D }
   - id: test_pack:fire_cup
@@ -38,8 +38,8 @@ tournaments:
 schedule: []
 )";
 
-std::vector<CupDefinition> cups() {
-  auto node = dwe::core::parseYaml(Table);
+std::vector<CupDefinition> cupTable() {
+  auto node = dwe::core::parseYaml(CupTable);
   REQUIRE(node);
   auto parsed = parseCupDefinitions(*node, {"test_pack:fire_cup", "test_pack:rink_cup"}, 30);
   REQUIRE_MESSAGE(parsed, (parsed ? std::string{} : parsed.error().message));
@@ -49,7 +49,7 @@ std::vector<CupDefinition> cups() {
 } // namespace
 
 TEST_CASE("a pack's cup reads its entry rules, days, banner and curling match") {
-  const auto table = cups();
+  const auto table = cupTable();
   REQUIRE(table.size() == 3);
   CHECK_FALSE(table[0].added);
   CHECK_FALSE(table[0].entry);
@@ -69,7 +69,7 @@ TEST_CASE("a pack's cup reads its entry rules, days, banner and curling match") 
 }
 
 TEST_CASE("entry rules admit only the partners every list names") {
-  const auto table = cups();
+  const auto table = cupTable();
   const auto& rules = *table[1].entry;
   CHECK(admits(rules, {.species = "agumon", .stage = 3, .attribute = 2, .specialty = 0}));
   CHECK_FALSE(admits(rules, {.species = "agumon", .stage = 5, .attribute = 2, .specialty = 0}));
@@ -91,7 +91,7 @@ TEST_CASE("bad cup data is an error") {
 }
 
 TEST_CASE("the cup list marks today, tomorrow and won, and filters") {
-  const auto table = cups();
+  const auto table = cupTable();
   const std::vector<std::vector<std::int32_t>> schedule{{0}, {}, {}};
   CupListFacts facts{.cycleDay = 0,
                      .cycleDays = 30,

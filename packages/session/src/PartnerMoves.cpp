@@ -1,4 +1,5 @@
 #include <PartnerMoves.hpp>
+#include <SessionConstants.hpp>
 #include <SessionMessages.hpp>
 #include <YamlReader.hpp>
 
@@ -22,7 +23,6 @@ constexpr std::string_view NewGameSpeciesSlotsKey = "new_game_species_slots";
 constexpr std::string_view RebornSlotKey = "reborn_slot";
 constexpr std::string_view LearnedKey = "learned";
 constexpr std::string_view EquippedKey = "equipped";
-constexpr std::string_view NullText = "null";
 
 MoveSlot slotOf(YamlReader& reader, const YamlNode& node) {
   const auto slot = reader.integer<MoveSlot>(node);

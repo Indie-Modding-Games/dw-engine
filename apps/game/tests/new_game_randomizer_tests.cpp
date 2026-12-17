@@ -18,8 +18,8 @@ using dwe::game::randomizer::seedText;
 
 namespace {
 
-constexpr std::uint64_t Seed = 0x1234567890U;
-using Outcome = NewGameRandomizer::Outcome;
+constexpr std::uint64_t RandomizerSeed = 0x1234567890U;
+using RandomizerOutcome = NewGameRandomizer::Outcome;
 
 template <typename T>
 T settingOf(const NewGameRandomizer& setup, std::string_view name) {
@@ -38,38 +38,38 @@ T settingOf(const NewGameRandomizer& setup, std::string_view name) {
 
 TEST_CASE("the randomizer's setup starts off with the seed it is given") {
   NewGameRandomizer setup;
-  setup.open(Seed);
-  CHECK(setup.run() == RunSettings{.seed = Seed});
+  setup.open(RandomizerSeed);
+  CHECK(setup.run() == RunSettings{.seed = RandomizerSeed});
   CHECK_FALSE(setup.run().active());
-  CHECK(settingOf<std::string>(setup, "seed") == seedText(Seed));
+  CHECK(settingOf<std::string>(setup, "seed") == seedText(RandomizerSeed));
   CHECK(settingOf<std::string>(setup, "learn") == "original");
   CHECK_FALSE(settingOf<bool>(setup, "active"));
 }
 
 TEST_CASE("the setup toggles each option, steps the learning chance and applies the presets") {
   NewGameRandomizer setup;
-  setup.open(Seed);
-  CHECK(setup.act("toggle:enemies") == Outcome::Changed);
+  setup.open(RandomizerSeed);
+  CHECK(setup.act("toggle:enemies") == RandomizerOutcome::Changed);
   CHECK(setup.run().enemies);
-  CHECK(setup.act("learn") == Outcome::Changed);
+  CHECK(setup.act("learn") == RandomizerOutcome::Changed);
   CHECK(setup.run().learnChance == LearnChance::Quarter);
   for (int step = 0; step < 4; ++step) {
     static_cast<void>(setup.act("learn"));
   }
   CHECK(setup.run().learnChance == LearnChance::Original);
   static_cast<void>(setup.act("preset:chaos"));
-  CHECK(setup.run() == chaos(Seed));
+  CHECK(setup.run() == chaos(RandomizerSeed));
   static_cast<void>(setup.act("preset:off"));
-  CHECK(setup.run() == RunSettings{.seed = Seed});
+  CHECK(setup.run() == RunSettings{.seed = RandomizerSeed});
   static_cast<void>(setup.act("reseed"));
-  CHECK(setup.run().seed != Seed);
-  CHECK(setup.act("start") == Outcome::Start);
-  CHECK(setup.act("back") == Outcome::Back);
+  CHECK(setup.run().seed != RandomizerSeed);
+  CHECK(setup.act("start") == RandomizerOutcome::Start);
+  CHECK(setup.act("back") == RandomizerOutcome::Back);
 }
 
 TEST_CASE("a typed seed or run code replaces the seed; anything else leaves it and says so") {
   NewGameRandomizer setup;
-  setup.open(Seed);
+  setup.open(RandomizerSeed);
   static_cast<void>(setup.act("edit"));
   REQUIRE(setup.takesText());
   setup.type("k7qh-2m9x!", false);
@@ -78,7 +78,7 @@ TEST_CASE("a typed seed or run code replaces the seed; anything else leaves it a
   CHECK_FALSE(setup.takesText());
   CHECK(settingOf<std::string>(setup, "seed") == "K7QH2M9X");
 
-  RunSettings shared = chaos(Seed);
+  RunSettings shared = chaos(RandomizerSeed);
   shared.drops = false;
   static_cast<void>(setup.act("edit"));
   setup.type(runCode(shared), true);
@@ -99,7 +99,7 @@ TEST_CASE("a typed seed or run code replaces the seed; anything else leaves it a
 
 TEST_CASE("paste reads the clipboard as a typed code") {
   NewGameRandomizer setup;
-  RunSettings shared = chaos(Seed);
+  RunSettings shared = chaos(RandomizerSeed);
   shared.learnChance = LearnChance::Half;
   setup.setClipboard([&shared] { return " " + runCode(shared) + "\n"; });
   setup.open(1);
@@ -110,10 +110,10 @@ TEST_CASE("paste reads the clipboard as a typed code") {
 
 TEST_CASE("picking another row while the seed takes letters keeps what is typed") {
   NewGameRandomizer setup;
-  setup.open(Seed);
+  setup.open(RandomizerSeed);
   static_cast<void>(setup.act("edit"));
   setup.type("k7qh2m9x", false);
-  CHECK(setup.act("toggle:items") == Outcome::Changed);
+  CHECK(setup.act("toggle:items") == RandomizerOutcome::Changed);
   CHECK_FALSE(setup.takesText());
   CHECK(settingOf<std::string>(setup, "seed") == "K7QH2M9X");
   CHECK(setup.run().items);

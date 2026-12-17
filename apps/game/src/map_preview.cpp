@@ -39,8 +39,8 @@ glm::vec3 clampToGround(glm::vec3 point) {
 
 } // namespace
 
-core::Result<std::unique_ptr<MapPreview>> MapPreview::create(render::Renderer& renderer,
-                                                             const MapPreviewDesc& desc) {
+core::Result<std::unique_ptr<MapPreviewView>> MapPreviewView::create(render::Renderer& renderer,
+                                                                     const MapPreviewDesc& desc) {
   if (desc.mapIds.empty()) {
     return core::fail("map preview: no map to show");
   }
@@ -64,18 +64,19 @@ core::Result<std::unique_ptr<MapPreview>> MapPreview::create(render::Renderer& r
   if (!map) {
     return std::unexpected{map.error()};
   }
-  std::unique_ptr<MapPreview> preview{new MapPreview{std::move(content), std::move(*map), desc}};
+  std::unique_ptr<MapPreviewView> preview{
+      new MapPreviewView{std::move(content), std::move(*map), desc}};
   if (auto shown = preview->show(0, desc.focus); !shown) {
     return std::unexpected{shown.error()};
   }
   return preview;
 }
 
-MapPreview::MapPreview(std::unique_ptr<Content> content, std::unique_ptr<render::MapRenderer> map,
-                       MapPreviewDesc desc)
+MapPreviewView::MapPreviewView(std::unique_ptr<Content> content,
+                               std::unique_ptr<render::MapRenderer> map, MapPreviewDesc desc)
     : content_(std::move(content)), map_(std::move(map)), desc_(std::move(desc)) {}
 
-core::Result<void> MapPreview::show(std::size_t mapIndex, std::optional<glm::vec2> focus) {
+core::Result<void> MapPreviewView::show(std::size_t mapIndex, std::optional<glm::vec2> focus) {
   const std::string& mapId = desc_.mapIds[mapIndex];
   const auto start = std::chrono::steady_clock::now();
   const assets::VirtualFileSystem& vfs = *content_->vfs;
@@ -116,7 +117,7 @@ core::Result<void> MapPreview::show(std::size_t mapIndex, std::optional<glm::vec
   return {};
 }
 
-void MapPreview::handle(const platform::Event& event) {
+void MapPreviewView::handle(const platform::Event& event) {
   if (const auto* moved = std::get_if<platform::MouseMoved>(&event)) {
     marker_.cursor = {moved->x, moved->y};
   } else if (const auto* button = std::get_if<platform::MouseButtonChanged>(&event)) {
@@ -126,7 +127,7 @@ void MapPreview::handle(const platform::Event& event) {
   }
 }
 
-void MapPreview::tick(const input::InputState& input, double seconds) {
+void MapPreviewView::tick(const input::InputState& input, double seconds) {
   for (std::size_t time = 0; time < TimeActions.size(); ++time) {
     if (input.wasPressed(TimeActions[time])) {
       map_->colors().setVariant(
@@ -163,7 +164,7 @@ void MapPreview::tick(const input::InputState& input, double seconds) {
   }
 }
 
-void MapPreview::update(double frameSeconds) {
+void MapPreviewView::update(double frameSeconds) {
   if (framesToLog_ > 0) {
     core::logInfo("map preview: frame {} after the switch: {:.2f} ms",
                   FramesLoggedAfterSwitch - framesToLog_, frameSeconds * 1000.0);

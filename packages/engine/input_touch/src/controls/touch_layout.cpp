@@ -105,20 +105,20 @@ glm::vec2 pointOf(const Anchors& anchors, Anchor anchor) {
   return anchors.hub;
 }
 
-glm::vec2 place(const LayoutFrame& frame, const Anchors& anchors, Spot spot) {
+glm::vec2 placeAt(const LayoutFrame& frame, const Anchors& anchors, Spot spot) {
   return frame.origin + pointOf(anchors, spot.anchor) + spot.units * frame.unit;
 }
 
 ControlShape shapeOf(const LayoutFrame& frame, const Anchors& anchors, const ShapeRow& row,
                      std::size_t slot) {
-  const glm::vec2 field = place(frame, anchors, row.field);
+  const glm::vec2 field = placeAt(frame, anchors, row.field);
   return {.kind = row.kind,
           .button = row.button,
           .tint = row.tint,
           .slot = slot,
           .size = row.sizeUnits * frame.unit,
           .fieldCenter = field,
-          .menuCenter = row.menu ? place(frame, anchors, *row.menu) : field};
+          .menuCenter = row.menu ? placeAt(frame, anchors, *row.menu) : field};
 }
 
 ShapeRow menuActionRow(std::size_t slot) {

@@ -15,7 +15,7 @@
 
 using dwe::session::testing::errorOf;
 using dwe::session::testing::TestPacks;
-using dwe::session::testing::battle_rig::Adapters;
+using dwe::session::testing::battle_rig::BattleRigAdapters;
 using dwe::session::testing::battle_rig::duelWithFoe;
 using dwe::session::testing::battle_rig::sessionWithBattle;
 
@@ -36,7 +36,7 @@ TestPacks boostedPacks(std::string_view move) {
 
 TEST_CASE("the partner fights with its boosted technique once it knows it and the option is on") {
   const TestPacks packs = boostedPacks("punch");
-  Adapters adapters;
+  BattleRigAdapters adapters;
   auto session = sessionWithBattle(packs, adapters, nullptr, "boosted");
   CHECK(adapters.battle->tables().forms().boostedMoveOf("agum") == "punch");
   CHECK_FALSE(adapters.battle->tables().forms().boostedMoveOf("nobody"));
@@ -70,7 +70,7 @@ TEST_CASE("the partner fights with its boosted technique once it knows it and th
 
 TEST_CASE("a boosted technique the partner has not learned stays the table's") {
   const TestPacks packs = boostedPacks("shot");
-  Adapters adapters;
+  BattleRigAdapters adapters;
   auto session = sessionWithBattle(packs, adapters, nullptr, "boosted");
   adapters.battle->fighters().setBoostedMoves(true);
   REQUIRE_FALSE(dwe::session::knows(adapters.battle->moveBook().moves(), "shot"));
@@ -84,7 +84,7 @@ TEST_CASE("a boosted pick the species cannot learn is left out") {
   for (const std::string_view move : {"big_finish", "no_such_move"}) {
     CAPTURE(move);
     const TestPacks packs = boostedPacks(move);
-    Adapters adapters;
+    BattleRigAdapters adapters;
     auto session = sessionWithBattle(packs, adapters, nullptr, "boosted");
     CHECK_FALSE(adapters.battle->tables().forms().boostedMoveOf("agum"));
     CHECK(adapters.battle->tables().forms().boostedMoveOf("foe") == "punch");
@@ -93,7 +93,7 @@ TEST_CASE("a boosted pick the species cannot learn is left out") {
 
 TEST_CASE("the game pack's boosted techniques: power +25% and MP cost -25%") {
   const TestPacks packs;
-  Adapters adapters;
+  BattleRigAdapters adapters;
   auto session = sessionWithBattle(packs, adapters);
   const auto rules = dwe::session::testing::boostedMoveRules(*session);
   CHECK(rules.powerPercent == 125);

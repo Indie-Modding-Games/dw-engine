@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "RunReports.hpp"
+#include "TextFiles.hpp"
 #include "base_pack.hpp"
 #include "disc_fixtures.hpp"
 #include "exe_fixture.hpp"
@@ -53,17 +54,14 @@ struct OverlayDisc {
   DiscInfo info{.volumeId = "FIXTURE", .executablePath = "", .executableSha1 = "", .version = ""};
 };
 
-ExtractionRun runOn(const OverlayDisc& fixture) {
+ExtractionRun runOnOverlay(const OverlayDisc& fixture) {
   const Disc disc{*fixture.source, fixture.volume, fixture.info};
   auto run = runExtractors(disc, extractors());
   REQUIRE(run.has_value());
   return std::move(*run);
 }
 
-bool mentions(const std::vector<std::string>& lines, std::string_view text) {
-  return std::ranges::any_of(lines,
-                             [text](const std::string& line) { return line.contains(text); });
-}
+using dwe::dwx::testing::mentions;
 
 // A plain overlay of the US layout: header at the start of the file, at its load address.
 std::vector<std::byte> plainOverlay(std::uint32_t loadAddress, std::size_t codeSize,
@@ -77,7 +75,7 @@ std::vector<std::byte> plainOverlay(std::uint32_t loadAddress, std::size_t codeS
 }
 
 constexpr std::uint32_t SharedLoad = 0x80080800; // DGET and SHOP
-constexpr std::string_view ExecutablePath = "SLUS_000.01";
+constexpr std::string_view OverlayExecutablePath = "SLUS_000.01";
 // A made-up executable large enough to hold the copies of SHOP_REL.BIN's tables.
 constexpr std::uint32_t ExecutableBase = 0x80130000;
 constexpr std::size_t ExecutableSize = 0x800;
@@ -133,7 +131,7 @@ TEST_CASE("the overlay extractor takes the *_REL.BIN files at the root") {
 
 TEST_CASE("an overlay whose every part is understood is extracted, with each part noted") {
   const OverlayDisc fixture{{{"DGET_REL.BIN", plainOverlay(SharedLoad, 0x20, 0x10)}}, "us"};
-  const auto run = runOn(fixture);
+  const auto run = runOnOverlay(fixture);
   const FileReport& report = reportOf(run, "DGET_REL.BIN");
   CHECK(report.extractor == "overlay");
   CHECK(report.status == FileStatus::Extracted);
@@ -151,19 +149,19 @@ TEST_CASE("an overlay that does not match its layout, or has none, is partial") 
   ended.back() = std::byte{1};
   auto moved = plainOverlay(SharedLoad + 4, 0x20, 0x10);
   const OverlayDisc fixture{{{"DGET_REL.BIN", ended}, {"MURD_REL.BIN", moved}}, "us"};
-  const auto run = runOn(fixture);
+  const auto run = runOnOverlay(fixture);
   CHECK(reportOf(run, "DGET_REL.BIN").status == FileStatus::Partial);
   CHECK(mentions(reportOf(run, "DGET_REL.BIN").unknowns, "last word"));
   CHECK(reportOf(run, "MURD_REL.BIN").status == FileStatus::Partial);
 
   const OverlayDisc unknownVersion{{{"DGET_REL.BIN", plainOverlay(SharedLoad, 0x20, 0x10)}},
                                    "other"};
-  const auto other = runOn(unknownVersion);
+  const auto other = runOnOverlay(unknownVersion);
   CHECK(reportOf(other, "DGET_REL.BIN").status == FileStatus::Partial);
   CHECK(mentions(reportOf(other, "DGET_REL.BIN").unknowns, "[0x0, 0x74): no layout"));
 
   const OverlayDisc noHeader{{{"DGET_REL.BIN", fixtures::patternBytes(0x80, 0)}}, "us"};
-  CHECK(reportOf(runOn(noHeader), "DGET_REL.BIN").status == FileStatus::Partial);
+  CHECK(reportOf(runOnOverlay(noHeader), "DGET_REL.BIN").status == FileStatus::Partial);
 }
 
 TEST_CASE("an overlay with a data map has each range noted, and the executable's copies compared") {
@@ -211,10 +209,10 @@ TEST_CASE("an overlay with a data map has each range noted, and the executable's
   REQUIRE(first != 0);
   image.u8(first, 0xEE);
 
-  OverlayDisc fixture{{{"SHOP_REL.BIN", file}, {std::string{ExecutablePath}, image.executable()}},
-                      "us"};
-  fixture.info.executablePath = ExecutablePath;
-  const auto run = runOn(fixture);
+  OverlayDisc fixture{
+      {{"SHOP_REL.BIN", file}, {std::string{OverlayExecutablePath}, image.executable()}}, "us"};
+  fixture.info.executablePath = OverlayExecutablePath;
+  const auto run = runOnOverlay(fixture);
   const FileReport& report = reportOf(run, "SHOP_REL.BIN");
   CHECK(report.status == FileStatus::Extracted);
   CHECK(report.unknowns.empty());
@@ -234,7 +232,7 @@ TEST_CASE("an overlay with a data map has each range noted, and the executable's
 
   // Without the executable, the ranges it has copies of cannot be compared.
   const OverlayDisc alone{{{"SHOP_REL.BIN", file}}, "us"};
-  const auto unchecked = reportOf(runOn(alone), "SHOP_REL.BIN");
+  const auto unchecked = reportOf(runOnOverlay(alone), "SHOP_REL.BIN");
   CHECK(unchecked.status == FileStatus::Partial);
   CHECK(mentions(unchecked.unknowns, "could not be compared with the executable's copy"));
 }
@@ -242,7 +240,7 @@ TEST_CASE("an overlay with a data map has each range noted, and the executable's
 TEST_CASE(
     "an overlay whose data does not match its data map is partial, with the ranges that do not") {
   const OverlayDisc fixture{{{"SHOP_REL.BIN", plainOverlay(SharedLoad, 0x20, 0x10)}}, "us"};
-  const auto run = runOn(fixture);
+  const auto run = runOnOverlay(fixture);
   const FileReport& report = reportOf(run, "SHOP_REL.BIN");
   CHECK(report.status == FileStatus::Partial);
   REQUIRE(report.unknowns.size() == 1);
@@ -258,7 +256,7 @@ TEST_CASE(
   constexpr std::size_t DataSize = 0x9EC - 0x40 - CodeSize;
   const OverlayDisc fixture{{{"MOV_REL.BIN", plainOverlay(MovieLoad, CodeSize, DataSize + 0x30)}},
                             "us"};
-  const auto run = runOn(fixture);
+  const auto run = runOnOverlay(fixture);
   const FileReport& report = reportOf(run, "MOV_REL.BIN");
   CHECK(report.status == FileStatus::Extracted);
   CHECK(mentions(report.notes, "[0x9EC, 0xA1C): the movie decoder's buffers"));
@@ -270,7 +268,7 @@ TEST_CASE("the files a battle overlay carries are checked against the loose file
   files["BTL_REL.BIN"] = battleOverlay(files);
   {
     const OverlayDisc fixture{files, "us"};
-    const auto run = runOn(fixture);
+    const auto run = runOnOverlay(fixture);
     const FileReport& report = reportOf(run, "BTL_REL.BIN");
     // The fixture's executable has no known tables, so the battle tables stay unconverted.
     CHECK(report.status == FileStatus::Partial);
@@ -283,7 +281,7 @@ TEST_CASE("the files a battle overlay carries are checked against the loose file
   files["ETCHI/MAHI.TMD"][3] ^= std::byte{1};
   files.erase("ETCDAT/EX.TMD");
   const OverlayDisc fixture{files, "us"};
-  const auto run = runOn(fixture);
+  const auto run = runOnOverlay(fixture);
   const FileReport& report = reportOf(run, "BTL_REL.BIN");
   CHECK(report.status == FileStatus::Partial);
   CHECK(mentions(report.unknowns, "not those of ETCHI/MAHI.TMD"));
@@ -295,7 +293,7 @@ TEST_CASE("an overlay with gameplay tables is partial when the executable's tabl
   constexpr std::size_t CodeSize = 0xA120;
   const OverlayDisc fixture{
       {{"FISH_REL.BIN", plainOverlay(0x80070000, CodeSize, 0xAB40 - 0x40 - CodeSize + 8)}}, "us"};
-  const auto run = runOn(fixture);
+  const auto run = runOnOverlay(fixture);
   const FileReport& report = reportOf(run, "FISH_REL.BIN");
   CHECK(report.status == FileStatus::Partial);
   CHECK(mentions(report.unknowns, "the gameplay tables in the data were not converted"));

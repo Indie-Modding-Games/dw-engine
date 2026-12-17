@@ -3,6 +3,7 @@
 #include <CoreLog.hpp>
 #include <Inventory.hpp>
 #include <InventoryAdapter.hpp>
+#include <SessionConstants.hpp>
 #include <SessionYamlFields.hpp>
 #include <StoryAdapter.hpp>
 #include <StoryState.hpp>
@@ -18,34 +19,26 @@ namespace {
 using assets::YamlReader;
 using core::YamlNode;
 
-constexpr std::string_view ConfirmKey = "confirm";
-constexpr std::string_view ChoicesKey = "choices";
-constexpr std::string_view BitsKey = "bits";
 constexpr std::string_view BitsSectionKey = "bits_section";
 constexpr std::string_view MapVariableKey = "map_variable";
 constexpr std::string_view EntryVariableKey = "entry_variable";
 constexpr std::string_view TravelSectionKey = "travel_section";
-constexpr std::string_view ChoiceLockKey = "choice_lock_trigger";
-constexpr std::string_view RefuseSoundKey = "refuse_sound";
 constexpr std::string_view DestinationsKey = "destinations";
-constexpr std::string_view MapKey = "map";
 constexpr std::string_view EntryKey = "entry";
 constexpr std::string_view TriggerKey = "trigger";
 constexpr std::string_view CostKey = "cost";
-constexpr std::string_view SectionKey = "section";
 
-constexpr std::int32_t ByteMost = 0xFF;
-constexpr std::int32_t TriggerMost = game::story::BaseTriggerCount - 1;
+constexpr std::int32_t BirdTriggerMost = game::story::BaseTriggerCount - 1;
 // A destination on an added map can use the story's extra triggers (StorySectionRules: at most
 // 1 << 16); a trigger past the capacity the rules give keeps the place off the list.
-constexpr std::int32_t PackTriggerMost = TriggerMost + (1 << 16);
+constexpr std::int32_t PackTriggerMost = BirdTriggerMost + (1 << 16);
 constexpr std::int32_t SectionMost = 0xFFFF;
 // calculateBirdramonMenuStrings writes the price in four digits.
 constexpr std::int32_t CostMost = 9999;
 // birdraFillTargetList keeps a destination's index in seven bits.
 constexpr std::size_t DestinationsMost = 0x7F;
 
-void setVariable(game::story::StoryState& story, std::int32_t variable, std::int32_t value) {
+void setBirdVariable(game::story::StoryState& story, std::int32_t variable, std::int32_t value) {
   if (auto set = story.setVariable(variable, static_cast<std::uint8_t>(value)); !set) {
     core::logWarning("[port:bird] tickBirdraTransport: {}", set.error().message);
   }
@@ -54,13 +47,13 @@ void setVariable(game::story::StoryState& story, std::int32_t variable, std::int
 BirdDestination readDestination(YamlReader& reader, const YamlNode& place) {
   const YamlNode& map = reader.field(place, MapKey);
   const bool added = map.isScalar() && map.text().find(':') != std::string::npos;
-  BirdDestination destination{
-      .map = added ? 0 : integerInRange(reader, place, MapKey, ByteMost),
-      .entry = integerInRange(reader, place, EntryKey, ByteMost),
-      .trigger = integerInRange(reader, place, TriggerKey, added ? PackTriggerMost : TriggerMost),
-      .cost = integerInRange(reader, place, CostKey, CostMost),
-      .mapId = added ? map.text() : std::string{},
-      .section = std::nullopt};
+  BirdDestination destination{.map = added ? 0 : integerInRange(reader, place, MapKey, ByteMost),
+                              .entry = integerInRange(reader, place, EntryKey, ByteMost),
+                              .trigger = integerInRange(reader, place, TriggerKey,
+                                                        added ? PackTriggerMost : BirdTriggerMost),
+                              .cost = integerInRange(reader, place, CostKey, CostMost),
+                              .mapId = added ? map.text() : std::string{},
+                              .section = std::nullopt};
   if (place.find(SectionKey) != nullptr) {
     destination.section = integerInRange(reader, place, SectionKey, SectionMost);
   }
@@ -88,7 +81,7 @@ core::Result<BirdTransportRules> readBirdTransportRules(const ruleset::Section& 
       .mapVariable = integerInRange(reader, root, MapVariableKey, ByteMost),
       .entryVariable = integerInRange(reader, root, EntryVariableKey, ByteMost),
       .travelSection = integerInRange(reader, root, TravelSectionKey, SectionMost),
-      .choiceLockTrigger = integerInRange(reader, root, ChoiceLockKey, TriggerMost),
+      .choiceLockTrigger = integerInRange(reader, root, ChoiceLockKey, BirdTriggerMost),
       .refuseSound = {},
       .destinations = {}};
   const YamlNode& lines = reader.field(root, LinesKey);
@@ -201,9 +194,9 @@ std::int32_t BirdTrip::travel() {
   const BirdDestination& place = rules.destinations[rows_[*picked_].destination];
   game::story::StoryState& story = desc_->story->state();
   if (place.mapId.empty()) {
-    setVariable(story, rules.mapVariable, place.map);
+    setBirdVariable(story, rules.mapVariable, place.map);
   }
-  setVariable(story, rules.entryVariable, place.entry);
+  setBirdVariable(story, rules.entryVariable, place.entry);
   // MONEY -= SHOP_VARIABLE: the price the confirm kept.
   desc_->inventory->inventory().spendMoney(place.cost);
   const std::int32_t section = place.section.value_or(rules.travelSection);

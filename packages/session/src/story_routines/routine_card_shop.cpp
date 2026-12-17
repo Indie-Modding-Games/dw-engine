@@ -13,7 +13,7 @@ namespace dwe::session {
 
 namespace {
 
-constexpr game::story::RoutineNumber Routine = 14;
+constexpr game::story::RoutineNumber CardShopRoutineNumber = 14;
 
 // rollCardPack (shop/script_menu.c:679): from the frame after the order, each state draws a card
 // (rollCard), adds its copy and shows its line with the player as the speaker (showCardTextbox:
@@ -63,7 +63,7 @@ private:
 // pack (openSellCardMenu, openBuyCardMenu, rollCardPack; shop/script_menu.c:679).
 core::Result<void> registerCardShopRoutine(StoryScenesContext& scenes) {
   return scenes.routines.registerRoutine(
-      Routine,
+      CardShopRoutineNumber,
       [&scenes](game::story::RoutineNumber routine) -> core::Result<game::story::RoutineStart> {
         if (scenes.trigger(scenes.rules.sellingTrigger)) {
           return scenes.requests.openScreen({.screen = StoryScreen::CardSell,

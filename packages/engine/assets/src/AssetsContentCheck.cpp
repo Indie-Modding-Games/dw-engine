@@ -45,7 +45,7 @@ using Opener = core::Result<void> (*)(std::span<const std::byte>);
 constexpr std::string_view MapTableId = "data/maps";
 
 // The most threads the check uses. Assets are independent, so they are opened in parallel.
-constexpr unsigned MaxThreads = 16;
+constexpr unsigned CheckMaxThreads = 16;
 
 // Turns the result of a reader into success or its error, dropping what it read.
 template <auto Reader>
@@ -82,7 +82,7 @@ core::Result<void> discardParsed(std::span<const std::byte> bytes) {
 }
 
 // Transcodes a cooked texture to BC7, as the engine loads it on every GPU that samples BC7.
-core::Result<void> openKtx2(std::span<const std::byte> bytes) {
+core::Result<void> checkKtx2(std::span<const std::byte> bytes) {
   if (auto texture = decodeKtx2(bytes, TexelEncoding::Bc7); !texture) {
     return std::unexpected{texture.error()};
   }
@@ -148,7 +148,7 @@ core::Result<void> openFont(std::span<const std::byte> bytes) {
 
 constexpr std::array<std::pair<std::string_view, Opener>, 19> Openers = {{
     {"png", discardValue<decodePng>},
-    {"ktx2", openKtx2},
+    {"ktx2", checkKtx2},
     {"glb", discardValue<parseModel>},
     {"gltf", discardValue<readModel>},
     {"yaml", openYaml},
@@ -381,7 +381,8 @@ std::vector<ContentProblem> checkContent(const VirtualFileSystem& fileSystem,
     return std::nullopt;
   };
   std::vector<std::optional<ContentProblem>> found(ids.size());
-  core::runInParallel(ids.size(), MaxThreads, [&](std::size_t i) { found[i] = check(ids[i]); });
+  core::runInParallel(ids.size(), CheckMaxThreads,
+                      [&](std::size_t i) { found[i] = check(ids[i]); });
   std::vector<ContentProblem> problems;
   for (std::size_t i = 0; i < ids.size(); ++i) {
     std::optional<ContentProblem>& first = found[i];

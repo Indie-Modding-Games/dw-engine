@@ -3,7 +3,7 @@
 namespace dwe::ui {
 namespace {
 
-constexpr char Ink = '#';
+constexpr char CellInk = '#';
 
 } // namespace
 
@@ -28,7 +28,7 @@ std::optional<InkBox> inkBox(const GlyphCell& cell) {
 void draw(GlyphCell& cell, Drawing drawing, int left, int top) {
   for (std::size_t y = 0; y < drawing.size(); ++y) {
     for (std::size_t x = 0; x < drawing[y].size(); ++x) {
-      if (drawing[y][x] == Ink) {
+      if (drawing[y][x] == CellInk) {
         cell.set(left + static_cast<int>(x), top + static_cast<int>(y));
       }
     }

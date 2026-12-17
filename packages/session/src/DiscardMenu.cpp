@@ -2,6 +2,7 @@
 #include <CoreLog.hpp>
 #include <DiscardMenu.hpp>
 #include <InventoryAdapter.hpp>
+#include <SessionConstants.hpp>
 #include <SessionYamlFields.hpp>
 #include <StoryAdapter.hpp>
 #include <YamlReader.hpp>
@@ -17,11 +18,7 @@ namespace {
 using assets::YamlReader;
 using core::YamlNode;
 
-constexpr std::string_view ConfirmSectionKey = "confirm_section";
-constexpr std::string_view ConfirmLineKey = "confirm_line";
 constexpr std::string_view CancelTriggerKey = "cancel_trigger";
-constexpr std::string_view ChosenVariableKey = "chosen_variable";
-constexpr std::string_view NoItemKey = "no_item";
 
 } // namespace
 
@@ -33,7 +30,6 @@ core::Result<DiscardMenuRules> readDiscardMenuRules(const ruleset::Section& sect
           {ConfirmSectionKey, ConfirmLineKey, CancelTriggerKey, ChosenVariableKey, NoItemKey})) {
     return std::unexpected{reader.error(section.file)};
   }
-  constexpr std::int32_t ByteMost = 0xFF;
   DiscardMenuRules rules{.confirmSection = integerInRange(reader, root, ConfirmSectionKey),
                          .confirmLine = integerInRange(reader, root, ConfirmLineKey),
                          .cancelTrigger = integerInRange(reader, root, CancelTriggerKey),

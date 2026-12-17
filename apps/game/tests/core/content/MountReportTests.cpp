@@ -25,7 +25,7 @@
 namespace dwe::app {
 namespace {
 
-std::string standInTable(std::string_view role) {
+std::string mountStandInTable(std::string_view role) {
   std::ifstream stream{std::filesystem::path{DWE_STAND_IN_TABLES} / std::format("{}.yaml", role)};
   return {std::istreambuf_iterator<char>{stream}, {}};
 }
@@ -36,7 +36,7 @@ class ReportPacks {
 public:
   ReportPacks() {
     memory_.addFile("base/pack.yaml", test_support::StandInBaseManifest);
-    memory_.addFile("base/data/digimon.yaml", standInTable("digimon"));
+    memory_.addFile("base/data/digimon.yaml", mountStandInTable("digimon"));
     memory_.addFile("base/data/maps.yaml", assets::testing::FixtureTable);
     memory_.addFile("base/rules/original/new_game.yaml", "partner: \"agum\"\n");
     memory_.addFile("base/story/opening.lua", "story.load_species_model(\"bota\")\n");

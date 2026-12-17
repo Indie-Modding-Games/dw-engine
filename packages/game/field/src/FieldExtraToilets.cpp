@@ -17,7 +17,7 @@ using assets::YamlReader;
 using core::YamlNode;
 
 constexpr std::string_view ExtraToiletsId = "field/extra_toilets";
-constexpr std::string_view Context = "extra toilets";
+constexpr std::string_view ToiletsContext = "extra toilets";
 
 ExtraToilet readToilet(YamlReader& reader, const YamlNode& node, const std::string& model) {
   ExtraToilet toilet;
@@ -96,7 +96,8 @@ std::vector<assets::CollisionCell> ExtraToilet::frontCells() const {
 }
 
 core::Result<std::vector<ExtraToilet>> parseExtraToilets(std::string_view yaml) {
-  auto document = assets::readYamlDocument(yaml, Context, Context, {"model", "toilets"});
+  auto document =
+      assets::readYamlDocument(yaml, ToiletsContext, ToiletsContext, {"model", "toilets"});
   if (!document) {
     return std::unexpected{document.error()};
   }
@@ -106,7 +107,7 @@ core::Result<std::vector<ExtraToilet>> parseExtraToilets(std::string_view yaml) 
   for (const YamlNode& node : reader.sequence(reader.field(root, "toilets"), "toilets")) {
     toilets.push_back(readToilet(reader, node, model));
   }
-  return reader.finish(std::move(toilets), Context);
+  return reader.finish(std::move(toilets), ToiletsContext);
 }
 
 core::Result<std::vector<ExtraToilet>> loadExtraToilets(const assets::VirtualFileSystem& vfs) {

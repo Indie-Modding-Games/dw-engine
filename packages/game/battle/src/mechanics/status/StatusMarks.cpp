@@ -6,6 +6,8 @@
 #include <cstdint>
 #include <optional>
 
+#include "mechanics/effects/EffectNumbers.hpp"
+
 namespace dwe::game::battle {
 
 namespace {
@@ -28,11 +30,6 @@ constexpr std::int32_t BubbleSpreadHalf = 50;
 constexpr std::int32_t ConfusionTurn = 7;
 constexpr std::int32_t ConfusionSpin = 0x5B;
 // The original's rand() gives 15 bits; the battle's own generator is cut to the same.
-constexpr std::uint32_t RandMask = 0x7FFF;
-
-std::int32_t rand15(ruleset::Random& random) {
-  return static_cast<std::int32_t>(random.next() & RandMask);
-}
 
 template <typename Pool>
 auto firstFree(Pool& pool) {

@@ -7,8 +7,10 @@
 #include <string_view>
 #include <vector>
 
+#include "mechanics/effects/EffectNumbers.hpp"
 #include "mechanics/effects/EffectOps.hpp"
 #include "mechanics/effects/effect_math.hpp"
+#include "mechanics/movement/Facings.hpp"
 
 // The hit checks under the flight probe (EffectRunner::touchBodies), which test the effects'
 // instances against the fighters' bodies, and find_hit_entity, which always does; the arguments
@@ -20,13 +22,6 @@ namespace {
 namespace fx = effect_math;
 
 using assets::EffectWidth;
-
-constexpr std::int32_t Quarter512 = 0x80;
-constexpr std::int32_t AngleMask = 0xFFF;
-constexpr std::int32_t QuarterTurn = 0x400;
-constexpr std::int32_t HalfTurn = 0x800;
-constexpr std::int32_t FixedShift = 12;
-constexpr std::int32_t PairBytes = 8;
 
 // The processor's multiply, which keeps the low 32 bits of the product.
 std::int32_t wrappingProduct(std::int32_t a, std::int32_t b) {

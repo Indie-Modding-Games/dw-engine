@@ -22,10 +22,10 @@ using namespace reading;
 // The groups of the care section.
 constexpr std::string_view LimitsKey = "limits";
 constexpr std::string_view StartKey = "start";
-constexpr std::string_view HungerKey = "hunger";
+constexpr std::string_view HungerRulesKey = "hunger";
 constexpr std::string_view RefusalKey = "refusal";
 constexpr std::string_view SicknessKey = "sickness";
-constexpr std::string_view MoodKey = "mood";
+constexpr std::string_view MoodRulesKey = "mood";
 constexpr std::string_view TirednessGroupKey = "tiredness";
 constexpr std::string_view YearKey = "year";
 constexpr std::string_view StrategiesKey = "strategies";
@@ -150,9 +150,9 @@ CareStart readStart(YamlReader& reader, const YamlNode& root) {
           .happiness = integer(reader, *node, HappinessKey)};
 }
 
-HungerRules readHunger(YamlReader& reader, const YamlNode& root) {
+HungerRules readHungerRules(YamlReader& reader, const YamlNode& root) {
   const YamlNode* node = nullptr;
-  if (!group(reader, root, HungerKey,
+  if (!group(reader, root, HungerRulesKey,
              {BabyIntervalKey, InTrainingIntervalKey, WindowMinutesKey, WindowStepFramesKey,
               StarvingWeightLossKey, TiredHungerTirednessKey, TiredHungerFramesKey,
               TiredHungerMinutesKey, FedHappinessKey, FedDisciplineKey, OverfedHappinessKey,
@@ -210,9 +210,9 @@ SicknessRules readSickness(YamlReader& reader, const YamlNode& root) {
           .hourlyPenalty = moodChange(reader, *node, HourlyPenaltyKey)};
 }
 
-MoodRules readMood(YamlReader& reader, const YamlNode& root) {
+MoodRules readMoodRules(YamlReader& reader, const YamlNode& root) {
   const YamlNode* node = nullptr;
-  if (!group(reader, root, MoodKey,
+  if (!group(reader, root, MoodRulesKey,
              {ScoldDisciplineKey, ScoldHappinessKey, BoostedScoldDisciplineKey,
               BoostedScoldHappinessKey, PraiseDisciplineKey, PraiseHappinessKey, PraiseDivisorKey,
               SulkCheckKey, SulkRecoveryKey, SulkStatLossFramesKey, SulkStatLossPercentKey,
@@ -291,19 +291,19 @@ core::Result<CareRules> readCareRules(const ruleset::Section& section) {
   YamlReader reader;
   const YamlNode& root = section.node;
   if (!reader.expectKeys(root, messages::CareSectionText,
-                         {LimitsKey, StartKey, HungerKey, RefusalKey, SleepKey, ToiletKey,
-                          SicknessKey, MoodKey, TirednessGroupKey, YearKey, StrategiesKey,
-                          ruleset::QuirksKey})) {
+                         {LimitsKey, StartKey, HungerRulesKey, RefusalKey, SleepRulesKey,
+                          ToiletRulesKey, SicknessKey, MoodRulesKey, TirednessGroupKey, YearKey,
+                          StrategiesKey, ruleset::QuirksKey})) {
     return std::unexpected{reader.error(section.file)};
   }
   CareRules rules{.limits = readLimits(reader, root),
                   .start = readStart(reader, root),
-                  .hunger = readHunger(reader, root),
+                  .hunger = readHungerRules(reader, root),
                   .refusal = readRefusal(reader, root),
                   .sleep = readSleepRules(reader, root),
                   .toilet = readToiletRules(reader, root),
                   .sickness = readSickness(reader, root),
-                  .mood = readMood(reader, root),
+                  .mood = readMoodRules(reader, root),
                   .tiredness = readTiredness(reader, root),
                   .year = readYear(reader, root),
                   .strategies = readStrategyNames(reader, root),

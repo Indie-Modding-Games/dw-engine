@@ -15,7 +15,7 @@ namespace dwe::app {
 
 namespace {
 
-constexpr float Turn = 2.0F * std::numbers::pi_v<float>;
+constexpr float GlideTurn = 2.0F * std::numbers::pi_v<float>;
 
 std::int32_t mix(std::int32_t from, std::int32_t to, float progress) {
   return from + static_cast<std::int32_t>(std::lround(static_cast<float>(to - from) * progress));
@@ -74,7 +74,7 @@ scene::Pose PoseGlide::drawn(double ahead) const {
   }
   const auto progress =
       static_cast<float>(std::clamp((seconds_ + ahead) / BattleFrameSeconds, 0.0, 1.0));
-  const float turn = std::remainder(to_->yaw - from_.yaw, Turn);
+  const float turn = std::remainder(to_->yaw - from_.yaw, GlideTurn);
   return {.position = glm::mix(from_.position, to_->position, progress),
           .yaw = from_.yaw + (turn * progress)};
 }

@@ -37,16 +37,16 @@ using dwe::session::testing::evolutionAdapter;
 using dwe::session::testing::newGameWith;
 using dwe::session::testing::systemsOf;
 using dwe::session::testing::TestPacks;
-using dwe::session::testing::inventory_rig::Adapters;
-using dwe::session::testing::inventory_rig::Bits;
 using dwe::session::testing::inventory_rig::FullDiscipline;
+using dwe::session::testing::inventory_rig::InventoryRigAdapters;
+using dwe::session::testing::inventory_rig::InventoryRigBits;
 using dwe::session::testing::inventory_rig::sessionWithItems;
 
 namespace {
 
 // A new game whose partner is down to 1 HP, with a tonic in the bag.
 std::unique_ptr<dwe::session::GameSession> woundedWithTonic(const TestPacks& packs,
-                                                            Adapters& adapters) {
+                                                            InventoryRigAdapters& adapters) {
   auto session = sessionWithItems(packs, adapters);
   PartnerState state = session->partner().state();
   state.stats.currentHp = 1;
@@ -88,7 +88,7 @@ TEST_CASE(
   }};
   static_assert(Classes.size() == items::FixtureItems.size());
   const TestPacks packs;
-  Adapters adapters;
+  InventoryRigAdapters adapters;
   auto session = sessionWithItems(packs, adapters);
   const dwe::session::ItemRefusalRules& rules =
       adapters.inventory->parts().catalog.useRules().refusal;
@@ -107,7 +107,7 @@ TEST_CASE(
 
 TEST_CASE("a healing item heals the partner within its maximum and is used up") {
   const TestPacks packs;
-  Adapters adapters;
+  InventoryRigAdapters adapters;
   auto session = woundedWithTonic(packs, adapters);
   const auto used =
       adapters.inventory->parts().partnerUse.use(*session, items::handleOf(items::Tonic));
@@ -120,7 +120,7 @@ TEST_CASE("a healing item heals the partner within its maximum and is used up") 
 
 TEST_CASE("the feeding scene offers an item first and gives it once the partner ate it") {
   const TestPacks packs;
-  Adapters adapters;
+  InventoryRigAdapters adapters;
   auto session = woundedWithTonic(packs, adapters);
   const auto offered =
       adapters.inventory->parts().partnerUse.offer(*session, items::handleOf(items::Tonic));
@@ -138,7 +138,7 @@ TEST_CASE("the feeding scene offers an item first and gives it once the partner 
 
 TEST_CASE("food feeds the partner: energy, weight and the training boost of its flag's stats") {
   const TestPacks packs;
-  Adapters adapters;
+  InventoryRigAdapters adapters;
   auto session = sessionWithItems(packs, adapters);
   const PartnerState before = session->partner().state();
   adapters.inventory->inventory().add(items::handleOf(items::Steak), 1);
@@ -156,7 +156,7 @@ TEST_CASE("food feeds the partner: energy, weight and the training boost of its 
 
 TEST_CASE("a chip raises the stats through the partner's gains and may lower the tamer level") {
   const TestPacks packs;
-  Adapters adapters;
+  InventoryRigAdapters adapters;
   auto session = sessionWithItems(packs, adapters);
   const PartnerState before = session->partner().state();
   adapters.inventory->inventory().add(items::handleOf(items::BrainChip), 1);
@@ -169,7 +169,7 @@ TEST_CASE("a chip raises the stats through the partner's gains and may lower the
 
 TEST_CASE("item.c handleChips: the auto pilot chip asks once for its map-head section") {
   const TestPacks packs;
-  Adapters adapters;
+  InventoryRigAdapters adapters;
   auto session = sessionWithItems(packs, adapters);
   CHECK_FALSE(adapters.inventory->parts().partnerUse.takeScriptSection().has_value());
   adapters.inventory->inventory().add(items::handleOf(items::ScriptChip), 1);
@@ -184,7 +184,7 @@ TEST_CASE("item.c handleChips: the auto pilot chip asks once for its map-head se
 
 TEST_CASE("the partner never takes some items, and nothing is used up") {
   const TestPacks packs;
-  Adapters adapters;
+  InventoryRigAdapters adapters;
   auto session = sessionWithItems(packs, adapters);
   adapters.inventory->inventory().add(items::handleOf(items::Charm), 1);
   const auto used =
@@ -196,7 +196,7 @@ TEST_CASE("the partner never takes some items, and nothing is used up") {
 
 TEST_CASE("a fixed evolution item is refused away from its level and evolves the partner at it") {
   const TestPacks packs;
-  Adapters adapters;
+  InventoryRigAdapters adapters;
   auto session = sessionWithItems(packs, adapters);
   // The partner starts as a rookie (level 3); giga_hand asks for a champion (level 4).
   adapters.inventory->inventory().add(items::handleOf(items::BigCrest), 1);
@@ -244,7 +244,7 @@ TEST_CASE(
     PartnerState state = session->partner().state();
     state.mood.discipline = FullDiscipline;
     state.conditions.set(Condition::Hungry);
-    state.hunger.energy = Bits;
+    state.hunger.energy = InventoryRigBits;
     REQUIRE(session->partner().lineage().restore(state).has_value());
     const dwe::assets::ItemHandle bun = adapter.items().handleOf(HoneyBun).value();
     adapter.inventory().add(bun, 1);

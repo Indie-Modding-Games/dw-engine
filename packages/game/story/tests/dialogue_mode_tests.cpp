@@ -2,7 +2,6 @@
 // sets TEXTBOX_CLOSE_MODE 0; its initializeTextbox, script_textbox.c:412, clears AUTOCLOSE_FRAMES),
 // whatever mode the last section left (apps/docs/modules/game/story.md).
 
-#include <CoreError.hpp>
 #include <StoryDialogue.hpp>
 #include <StoryPorts.hpp>
 
@@ -11,43 +10,21 @@
 #include <cstdint>
 #include <optional>
 
+#include "StoryTestPorts.hpp"
+
 namespace {
 
 using dwe::game::story::Dialogue;
 using dwe::game::story::DialogueKeys;
 using dwe::game::story::DialogueRules;
-using dwe::game::story::DialogueScenePort;
 using dwe::game::story::ResumeValue;
-using dwe::game::story::StoryStatePort;
 
 constexpr std::int64_t AutoMode = 1;
 constexpr int FramesWatched = 12;
 
-class State final : public StoryStatePort {
-public:
-  [[nodiscard]] std::int64_t triggerCount() const override { return 64; }
-  [[nodiscard]] std::int64_t variableCount() const override { return 0; }
-  [[nodiscard]] dwe::core::Result<bool> trigger(std::int64_t /*trigger*/) const override {
-    return false;
-  }
-  dwe::core::Result<void> setTrigger(std::int64_t /*trigger*/, bool /*set*/) override { return {}; }
-  [[nodiscard]] dwe::core::Result<std::int64_t> variable(std::int64_t /*variable*/) const override {
-    return 0;
-  }
-  dwe::core::Result<void> setVariable(std::int64_t /*variable*/, std::int64_t /*value*/) override {
-    return {};
-  }
-};
-
-class Scene final : public DialogueScenePort {
-public:
-  void freeze(std::int64_t /*speaker*/) override {}
-  [[nodiscard]] bool onMap(std::int64_t /*speaker*/) const override { return false; }
-};
-
 struct Talk {
-  State state;
-  Scene scene;
+  dwe::game::story::tests::SizedStoryState state{64, 0};
+  dwe::game::story::tests::EmptyDialogueScene scene;
   Dialogue dialogue{state, scene,
                     DialogueRules{.openFrames = 0,
                                   .noCancelTrigger = 49,

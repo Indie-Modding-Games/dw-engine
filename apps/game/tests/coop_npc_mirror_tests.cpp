@@ -24,7 +24,7 @@ using dwe::net::Millis;
 
 namespace {
 
-constexpr float Tick = 1.0F / 60.0F;
+constexpr float MirrorTick = 1.0F / 60.0F;
 
 struct Side {
   dwe::scene::World world;
@@ -37,9 +37,9 @@ struct Side {
   }
 
   void run(float seconds) {
-    const auto ticks = static_cast<int>(std::ceil(seconds / Tick));
+    const auto ticks = static_cast<int>(std::ceil(seconds / MirrorTick));
     for (int tick = 0; tick < ticks; ++tick) {
-      field.tick(Tick);
+      field.tick(MirrorTick);
     }
   }
 

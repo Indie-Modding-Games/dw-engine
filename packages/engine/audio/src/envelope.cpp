@@ -8,7 +8,6 @@ namespace dwe::audio {
 
 namespace {
 
-constexpr double ChipRate = 44100.0;
 constexpr double TicksPerFrame = ChipRate / static_cast<double>(MixSampleRate);
 constexpr std::int32_t MaxLevel = 0x7FFF;
 constexpr std::int32_t SustainLevelUnit = 0x800;

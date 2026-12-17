@@ -10,7 +10,7 @@ namespace dwe::session {
 
 namespace {
 
-constexpr game::story::RoutineNumber Routine = 33;
+constexpr game::story::RoutineNumber BeetleCupEntryRoutineNumber = 33;
 
 // script_interp.c:1796: the entry's triggers and variables.
 constexpr std::array<std::int64_t, 3> EntryTriggers{0x25, 0x26, 0x27};
@@ -35,7 +35,7 @@ BeetleCupEntry beetleCupEntry(std::int32_t day, std::int64_t partnerSpecies) {
 // partner's species, and goes on in the same frame.
 core::Result<void> registerBeetleCupEntryRoutine(StoryScenesContext& scenes) {
   return scenes.routines.registerRoutine(
-      Routine,
+      BeetleCupEntryRoutineNumber,
       [&scenes](game::story::RoutineNumber /*routine*/) -> core::Result<game::story::RoutineStart> {
         if (scenes.session == nullptr || !scenes.digimon) {
           core::logWarning("[port:story] call_routine 33 (script_interp.c:1796): no game to enter");

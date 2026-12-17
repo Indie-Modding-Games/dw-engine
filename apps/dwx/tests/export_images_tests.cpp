@@ -14,6 +14,7 @@
 #include <string_view>
 #include <vector>
 
+#include "TextFiles.hpp"
 #include "cook.hpp"
 #include "cook_pak.hpp"
 #include "export_images.hpp"
@@ -60,7 +61,7 @@ std::string bytesText(const std::vector<std::byte>& bytes) {
   return {reinterpret_cast<const char*>(bytes.data()), bytes.size()};
 }
 
-std::string indexedPng(std::uint32_t width, std::uint32_t height) {
+std::string exportIndexedPng(std::uint32_t width, std::uint32_t height) {
   const std::vector<std::uint8_t> indices(static_cast<std::size_t>(width) * height, 1);
   const std::array<dwe::formats::image::Rgba8, 3> palette{
       {{}, {.r = 200, .a = 255}, {.b = 200, .a = 255}}};
@@ -71,24 +72,21 @@ std::string indexedPng(std::uint32_t width, std::uint32_t height) {
 
 // An invented content folder: a base pack with one map background, an image with two palettes and
 // one without metadata, and a translation pack that names one of the maps.
-void writeContent(const TempFolder& folder) {
+void writeExportContent(const TempFolder& folder) {
   folder.write("content/base/pack.yaml", "id: base\nversion: 1.0.0\nlayer: base\n");
   folder.write("content/base/data/maps.yaml", MapTable);
-  folder.write("content/base/map/mayo01/background_day.png", indexedPng(8, 4));
-  folder.write("content/base/map/mayo01/texture8/000.png", indexedPng(4, 4));
-  folder.write("content/base/texture/ui/sheet.png", indexedPng(2, 2));
+  folder.write("content/base/map/mayo01/background_day.png", exportIndexedPng(8, 4));
+  folder.write("content/base/map/mayo01/texture8/000.png", exportIndexedPng(4, 4));
+  folder.write("content/base/texture/ui/sheet.png", exportIndexedPng(2, 2));
   folder.write(
       "content/base/texture/ui/sheet_meta.yaml",
       "mode: indexed4\nwidth: 2\nheight: 2\npalettes:\n- \"0000 001f 7c00\"\n- \"0000 03e0 7c00\"\n");
-  folder.write("content/base/texture/ui/plain.png", indexedPng(2, 2));
+  folder.write("content/base/texture/ui/plain.png", exportIndexedPng(2, 2));
   folder.write("packs/es/pack.yaml", "id: es\nversion: 1.0.0\nlayer: base\n");
   folder.write("packs/es/text/es/main.yaml", "\"map_names.0000\": \"  Bosque Nativo  \"\n");
 }
 
-std::string readText(const std::filesystem::path& file) {
-  std::ifstream stream{file, std::ios::binary};
-  return {std::istreambuf_iterator<char>{stream}, {}};
-}
+using dwe::dwx::testing::readText;
 
 dwe::assets::Image decoded(const std::filesystem::path& file) {
   const std::string text = readText(file);
@@ -101,7 +99,7 @@ dwe::assets::Image decoded(const std::filesystem::path& file) {
 
 TEST_CASE("dwx export-images writes each image as a custom image pack names it") {
   const TempFolder folder;
-  writeContent(folder);
+  writeExportContent(folder);
   const std::filesystem::path out = folder.path() / "export";
   const std::array folders{folder.path() / "content", folder.path() / "packs"};
   auto summary = exportImages(folders, out, "es");
@@ -110,9 +108,9 @@ TEST_CASE("dwx export-images writes each image as a custom image pack names it")
   CHECK(summary->images == 3);
   CHECK(summary->maps == 2);
 
-  CHECK(readText(out / "map/mayo01/background_day.png") == indexedPng(8, 4));
+  CHECK(readText(out / "map/mayo01/background_day.png") == exportIndexedPng(8, 4));
   CHECK_FALSE(std::filesystem::exists(out / "map/mayo01/texture8"));
-  CHECK(readText(out / "texture/ui/plain_palette0.png") == indexedPng(2, 2));
+  CHECK(readText(out / "texture/ui/plain_palette0.png") == exportIndexedPng(2, 2));
 
   const dwe::assets::Image red = decoded(out / "texture/ui/sheet_palette0.png");
   const dwe::assets::Image green = decoded(out / "texture/ui/sheet_palette1.png");
@@ -135,7 +133,7 @@ TEST_CASE("dwx export-images writes each image as a custom image pack names it")
 
 TEST_CASE("dwx export-images reads a cooked base.pak, decoding the images cooked to KTX2") {
   const TempFolder folder;
-  writeContent(folder);
+  writeExportContent(folder);
   const auto cooked = dwe::dwx::cookPakArchive(dwe::dwx::cookers(), folder.path() / "content/base",
                                                folder.path() / "installed/base.pak");
   REQUIRE_MESSAGE(cooked.has_value(), cooked.error().message);
@@ -146,7 +144,7 @@ TEST_CASE("dwx export-images reads a cooked base.pak, decoding the images cooked
   CHECK(summary->backgrounds == 1);
   CHECK(summary->images == 3);
   // The background and the image with two palettes stay PNG in the archive, as they were.
-  CHECK(readText(out / "map/mayo01/background_day.png") == indexedPng(8, 4));
+  CHECK(readText(out / "map/mayo01/background_day.png") == exportIndexedPng(8, 4));
   CHECK(decoded(out / "texture/ui/sheet_palette1.png").width == 2);
   // The image of one palette is a KTX2 texture there: it comes out in colour, at its size.
   const dwe::assets::Image plain = decoded(out / "texture/ui/plain_palette0.png");

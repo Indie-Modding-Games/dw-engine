@@ -11,23 +11,17 @@
 #include <sstream>
 #include <string>
 
+#include "ClimatePack.hpp"
+
 namespace {
 
 using dwe::game::weather::ClimateArea;
 using dwe::game::weather::ClimateRules;
 using dwe::game::weather::WeatherBlend;
 using dwe::game::weather::WeatherKind;
+using weather_test::packRules;
 
 // The pack's own field/weather.yaml.
-ClimateRules packRules() {
-  std::ifstream file{std::filesystem::path{DWE_GAME_PACK} / "field" / "weather.yaml"};
-  std::stringstream text;
-  text << file.rdbuf();
-  auto rules = dwe::game::weather::parseClimateRules(text.str());
-  REQUIRE(rules.has_value());
-  return *rules;
-}
-
 // The kinds an area rolls over many periods, counted.
 std::map<WeatherKind, int> rolled(const ClimateRules& rules, const ClimateArea& area,
                                   std::uint64_t seed, int periods) {
@@ -166,6 +160,7 @@ TEST_CASE("bad climate rules are refused") {
 namespace {
 
 using dwe::game::weather::Season;
+using weather_test::packRules;
 
 // The kinds an area rolls with seasons over the periods of one season (a period is 3 game hours, so
 // a season of 3 days is 24 periods), over many years.

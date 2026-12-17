@@ -16,17 +16,12 @@ using namespace battle_test;
 
 namespace {
 
-constexpr std::uint8_t GuestOwner = 1;
+constexpr std::uint8_t CoopGuestOwner = 1;
 
 // The duel with a second partner beside the first, its player behind it.
 BattleSetup coopDuel(CombatStats partner, CombatStats ally, CombatStats enemy) {
   BattleSetup setup = duel(partner, enemy);
-  setup.allies.push_back(
-      {.partner = fighterWith("buddy", ally, {"punch"}, {.x = 300, .z = 0}),
-       .condition =
-           {.discipline = 50, .tiredness = 0, .sick = false, .injured = false, .knownMoves = {}},
-       .tamer = {.x = 300, .z = -800},
-       .owner = GuestOwner});
+  addCoopAlly(setup, ally, CoopGuestOwner);
   return setup;
 }
 
@@ -57,7 +52,7 @@ TEST_CASE("an ally fights after the enemies, on the partner's side") {
   CHECK_FALSE(state.foes(ally, PartnerId));
   CHECK(state.foes(ally, 1));
   CHECK(state.foes(1, ally));
-  CHECK(state.allies.front().owner == GuestOwner);
+  CHECK(state.allies.front().owner == CoopGuestOwner);
 }
 
 TEST_CASE("a battle without allies is the original one") {
@@ -79,7 +74,7 @@ TEST_CASE("two partners win together: the bits stay in the battle's result") {
   CHECK(result.bits == 50);
   REQUIRE(battle.allyResults().size() == 1);
   const AllyResult& ally = battle.allyResults().front();
-  CHECK(ally.owner == GuestOwner);
+  CHECK(ally.owner == CoopGuestOwner);
   CHECK(ally.result.outcome == Outcome::Victory);
   CHECK(ally.result.bits == 0);
   CHECK(ally.result.care.battles == 1);

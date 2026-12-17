@@ -24,7 +24,7 @@ namespace dwe::session {
 
 namespace {
 
-constexpr std::string_view Context = "data/new_game_interview";
+constexpr std::string_view InterviewContext = "data/new_game_interview";
 
 constexpr std::array InterviewSections{
     assets::EntrySection{.section = "questions", .entryKey = "id", .numbered = false},
@@ -85,8 +85,8 @@ InterviewResult readResult(assets::YamlReader& reader, const core::YamlNode& nod
 core::Result<NewGameInterview> readInterview(const core::YamlNode& root) {
   assets::YamlReader reader;
   NewGameInterview interview;
-  if (!reader.expectKeys(root, Context, {"axes", "questions", "results"})) {
-    return reader.finish(std::move(interview), Context);
+  if (!reader.expectKeys(root, InterviewContext, {"axes", "questions", "results"})) {
+    return reader.finish(std::move(interview), InterviewContext);
   }
   for (const core::YamlNode& axis : reader.sequence(reader.field(root, "axes"), "axes")) {
     std::vector<std::string>& traits = interview.axes.emplace_back();
@@ -106,7 +106,7 @@ core::Result<NewGameInterview> readInterview(const core::YamlNode& root) {
       (interview.questions.empty() || interview.results.empty() || interview.axes.empty())) {
     reader.fail(root, "the interview needs an axis, a question and a result");
   }
-  return reader.finish(std::move(interview), Context);
+  return reader.finish(std::move(interview), InterviewContext);
 }
 
 std::size_t matched(const InterviewResult& result, std::span<const std::string> traits) {
@@ -119,7 +119,7 @@ std::size_t matched(const InterviewResult& result, std::span<const std::string> 
 } // namespace
 
 core::Result<NewGameInterview> parseNewGameInterview(std::string_view yaml) {
-  auto tree = assets::parseTableDocument(yaml, Context);
+  auto tree = assets::parseTableDocument(yaml, InterviewContext);
   if (!tree) {
     return std::unexpected{tree.error()};
   }
@@ -135,7 +135,7 @@ loadNewGameInterview(const assets::VirtualFileSystem& files) {
   if (files.resolve(*id) == nullptr) {
     return std::optional<NewGameInterview>{};
   }
-  auto tree = assets::readTableDocument(files, *id, Context, InterviewComposition);
+  auto tree = assets::readTableDocument(files, *id, InterviewContext, InterviewComposition);
   if (!tree) {
     return std::unexpected{tree.error()};
   }

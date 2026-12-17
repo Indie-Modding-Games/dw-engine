@@ -28,7 +28,7 @@ constexpr std::string_view FewCopiesKey = "few_copies";
 constexpr std::string_view AgainKey = "again";
 constexpr std::string_view ManyKey = "many";
 
-std::int32_t integer(YamlReader& reader, const YamlNode& parent, std::string_view key) {
+std::int32_t cardInteger(YamlReader& reader, const YamlNode& parent, std::string_view key) {
   return reader.integer<std::int32_t>(reader.field(parent, key));
 }
 
@@ -49,16 +49,16 @@ core::Result<CardRules> parseCardRules(const ruleset::Section& section) {
     return std::unexpected{reader.error(section.file)};
   }
   CardRules rules{
-      .maxCopies = integer(reader, root, MaxCopiesKey),
-      .firstListed = integer(reader, listed, FirstKey),
-      .lastListed = integer(reader, listed, LastKey),
-      .pack = {.draws = integer(reader, pack, DrawsKey),
-               .rarityRoll = integer(reader, pack, RarityRollKey),
+      .maxCopies = cardInteger(reader, root, MaxCopiesKey),
+      .firstListed = cardInteger(reader, listed, FirstKey),
+      .lastListed = cardInteger(reader, listed, LastKey),
+      .pack = {.draws = cardInteger(reader, pack, DrawsKey),
+               .rarityRoll = cardInteger(reader, pack, RarityRollKey),
                .rarityBelow = assets::integers<std::int32_t>(reader, pack, RarityBelowKey)},
       .lines = {.newByRarity = assets::integers<std::int32_t>(reader, lines, NewByRarityKey),
-                .fewCopies = integer(reader, lines, FewCopiesKey),
-                .again = integer(reader, lines, AgainKey),
-                .many = integer(reader, lines, ManyKey)}};
+                .fewCopies = cardInteger(reader, lines, FewCopiesKey),
+                .again = cardInteger(reader, lines, AgainKey),
+                .many = cardInteger(reader, lines, ManyKey)}};
   return reader.finish(std::move(rules), section.file);
 }
 

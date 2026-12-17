@@ -9,7 +9,7 @@ namespace dwe::assets {
 
 // Reads a validated glTF into the engine's model, one step per part: nodes, images, materials, the
 // skin, the meshes and the animations.
-core::Result<ModelData> readModel(const cgltf_data& data);
+core::Result<ModelData> readModelData(const cgltf_data& data);
 
 core::Result<void> readModelImages(const cgltf_data& data, ModelData& model);
 core::Result<void> readModelMaterials(const cgltf_data& data, ModelData& model);

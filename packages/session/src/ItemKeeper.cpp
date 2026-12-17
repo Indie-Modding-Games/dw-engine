@@ -2,6 +2,7 @@
 #include <CoreLog.hpp>
 #include <InventoryAdapter.hpp>
 #include <ItemKeeper.hpp>
+#include <SessionConstants.hpp>
 #include <SessionYamlFields.hpp>
 #include <YamlReader.hpp>
 
@@ -17,14 +18,11 @@ namespace {
 using assets::YamlReader;
 using core::YamlNode;
 
-constexpr std::string_view ChoicesKey = "choices";
 constexpr std::string_view MaxCountKey = "max_count";
 constexpr std::string_view StepKey = "step";
 // The save section of what the keeper holds.
 constexpr std::string_view KeeperSaveName = "item_keeper";
 constexpr std::string_view KeptKey = "kept";
-constexpr std::string_view ItemKey = "item";
-constexpr std::string_view CountKey = "count";
 
 } // namespace
 

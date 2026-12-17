@@ -1,6 +1,4 @@
 #include <CoreYaml.hpp>
-#include <DiscIso9660.hpp>
-#include <DiscSector.hpp>
 #include <TablesYaml.hpp>
 #include <TempFolder.hpp>
 
@@ -8,12 +6,13 @@
 
 #include <algorithm>
 #include <array>
-#include <memory>
 #include <string>
 #include <string_view>
 #include <vector>
 
+#include "MountedFixtureDisc.hpp"
 #include "RunReports.hpp"
+#include "TextFiles.hpp"
 #include "audio_fixtures.hpp"
 #include "base_pack.hpp"
 #include "disc_fixtures.hpp"
@@ -22,16 +21,17 @@
 #include "written_pack.hpp"
 
 using namespace dwe::dwx;
-using dwe::formats::audio::test::adpcmBlock;
-using dwe::formats::audio::test::adpcmSample;
-using dwe::formats::audio::test::buildBankVhb;
-using dwe::formats::audio::test::buildFontVhb;
-using dwe::formats::audio::test::buildVab;
-using dwe::formats::audio::test::Bytes;
-using dwe::formats::audio::test::nibblesOf;
-using dwe::formats::audio::test::ProgramSpec;
-using dwe::formats::audio::test::seqHeader;
-using dwe::formats::audio::test::ToneSpec;
+namespace audio_extractor_fixtures = dwe::formats::audio::test;
+using audio_extractor_fixtures::adpcmBlock;
+using audio_extractor_fixtures::adpcmSample;
+using audio_extractor_fixtures::AudioBytes;
+using audio_extractor_fixtures::buildBankVhb;
+using audio_extractor_fixtures::buildFontVhb;
+using audio_extractor_fixtures::buildVab;
+using audio_extractor_fixtures::nibblesOf;
+using audio_extractor_fixtures::ProgramSpec;
+using audio_extractor_fixtures::seqHeader;
+using audio_extractor_fixtures::ToneSpec;
 
 using dwe::dwx::testing::reportOf;
 
@@ -70,10 +70,10 @@ std::vector<std::byte> soundBank() {
 std::vector<std::byte> musicFont() {
   const auto vh = buildVab({ProgramSpec{.slot = 0, .tones = {ToneSpec{}}, .mvol = 127, .mpan = 64}},
                            {48, 48}, 2);
-  Bytes seq = seqHeader(480, 500000);
+  AudioBytes seq = seqHeader(480, 500000);
   seq.u8(0).u8(0xC0).u8(0).u8(0).u8(0x90).u8(60).u8(100).u8(0x83).u8(0x60).u8(60).u8(0);
   seq.u8(0).u8(0xFF).u8(0x2F).u8(0).u8(0xCD).u8(0xCD); // the fill that aligns the next SEQ
-  Bytes bank;
+  AudioBytes bank;
   bank.u32(4).append(seq.bytes());
   return buildFontVhb(vh, twoSamples(), bank.bytes());
 }
@@ -85,7 +85,7 @@ std::vector<std::byte> padded(std::vector<std::byte> bytes, std::size_t sectors)
 
 // A disc with a sound bank, every music font and a map sound file of two slices; map 0 uses
 // slice 1.
-struct SoundDisc {
+struct SoundDisc : dwe::dwx::testing::MountedFixtureDisc {
   explicit SoundDisc(std::vector<std::byte> bank = soundBank()) {
     tables.tables.bgmTrackNames = {"Town Theme"};
     tables.tables.jukeboxTracks = {{.font = 1, .track = 0}};
@@ -109,17 +109,10 @@ struct SoundDisc {
     const auto second = padded(soundBank(), MapBankSectors);
     slices.insert(slices.end(), second.begin(), second.end());
     builder.addFile("SOUND/VHB/ESALL.VHB", std::move(slices));
-    image = builder.build();
-    source = std::make_unique<dwe::formats::disc::MemorySectorSource>(
-        image, dwe::formats::disc::SectorLayout::Cooked);
-    volume = *dwe::formats::disc::readIsoVolume(*source);
+    mount(builder);
   }
 
-  std::vector<std::byte> image;
-  std::unique_ptr<dwe::formats::disc::MemorySectorSource> source;
-  dwe::formats::disc::IsoVolume volume{.volumeId = {}, .volumeSectors = 0, .files = {}};
   DiscInfo info{.volumeId = "FIXTURE", .executablePath = "", .executableSha1 = "", .version = ""};
-  GameTables tables;
 };
 
 const OutputFile& outputOf(const ExtractionRun& run, std::string_view path) {
@@ -135,37 +128,30 @@ dwe::core::YamlNode yamlOf(const OutputFile& output) {
   return std::move(*yaml);
 }
 
-bool mentions(const std::vector<std::string>& texts, std::string_view text) {
-  return std::ranges::any_of(texts,
-                             [text](const std::string& each) { return each.contains(text); });
-}
+using dwe::dwx::testing::mentions;
 
 } // namespace
 
 TEST_CASE("a sound bank gives a SoundFont, a WAV per sample and what the game plays from it") {
   const SoundDisc fixture;
-  const Disc disc{*fixture.source, fixture.volume, fixture.info, &fixture.tables};
-  const auto run = runExtractors(disc, extractors());
-  REQUIRE(run.has_value());
-  // The engine loads the pack written from the run and dwx validate finds nothing wrong with it.
-  CHECK(dwe::dwx::testing::problemsOfWrittenPack(*run, fixture.info) == "");
+  const auto run = dwe::dwx::testing::checkedRunOf(fixture, fixture.info);
 
-  const auto& bank = reportOf(*run, "SOUND/VHB/SS.VHB");
+  const auto& bank = reportOf(run, "SOUND/VHB/SS.VHB");
   CHECK(bank.extractor == "sound_bank");
   CHECK(bank.status == FileStatus::Extracted);
   CHECK(bank.outputs == std::vector<std::string>{"sound/ss/bank.sf2", "sound/ss/sample_001.wav",
                                                  "sound/ss/sample_002.wav",
                                                  "sound/ss/bank_meta.yaml"});
 
-  const auto font = dwe::formats::audio::test::parseRiff(outputOf(*run, "sound/ss/bank.sf2").bytes);
+  const auto font = audio_extractor_fixtures::parseRiff(outputOf(run, "sound/ss/bank.sf2").bytes);
   CHECK(font.type == "sfbk");
   // The second sample plays a semitone above its centre at its top key.
-  const auto& wav = outputOf(*run, "sound/ss/sample_002.wav").bytes;
-  CHECK(dwe::formats::audio::test::readU32(wav, 24) == 46722);
-  CHECK(dwe::formats::audio::test::readU32(outputOf(*run, "sound/ss/sample_001.wav").bytes, 24) ==
+  const auto& wav = outputOf(run, "sound/ss/sample_002.wav").bytes;
+  CHECK(audio_extractor_fixtures::readU32(wav, 24) == 46722);
+  CHECK(audio_extractor_fixtures::readU32(outputOf(run, "sound/ss/sample_001.wav").bytes, 24) ==
         44100);
 
-  const auto meta = yamlOf(outputOf(*run, "sound/ss/bank_meta.yaml"));
+  const auto meta = yamlOf(outputOf(run, "sound/ss/bank_meta.yaml"));
   const auto& sounds = meta.find("sounds")->items();
   REQUIRE(sounds.size() == 2);
   CHECK(sounds[1].find("value")->text() == "1");

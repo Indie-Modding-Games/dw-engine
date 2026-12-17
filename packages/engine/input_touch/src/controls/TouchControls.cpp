@@ -13,7 +13,7 @@
 namespace dwe::input::touch {
 namespace {
 
-void place(TouchLayout& layout, const HubFan& fan, const TouchScene& scene) {
+void placeHub(TouchLayout& layout, const HubFan& fan, const TouchScene& scene) {
   layout.place(fan.placement(scene.careShown, scene.action));
 }
 
@@ -56,7 +56,7 @@ void TouchControls::layout(float windowWidth, float windowHeight) {
                                  layout_.tweaks().forWindow(frame->width, frame->height),
                                  frame->unit),
                 frame->unit * StickUnits);
-    place(layout_, presses_.fan(), scene_);
+    placeHub(layout_, presses_.fan(), scene_);
   }
 }
 
@@ -65,7 +65,7 @@ void TouchControls::setScene(TouchScene scene) {
     scene.menuActions.resize(MaxMenuActions);
   }
   scene_ = std::move(scene);
-  place(layout_, presses_.fan(), scene_);
+  placeHub(layout_, presses_.fan(), scene_);
 }
 
 bool TouchControls::stickShown() const {
@@ -83,7 +83,7 @@ bool TouchControls::active(const Control& control) const {
 }
 
 void TouchControls::handle(const FingerEvent& finger, std::vector<platform::Event>& out) {
-  place(layout_, presses_.fan(), scene_);
+  placeHub(layout_, presses_.fan(), scene_);
   if (layout_.controls().empty()) {
     return;
   }
@@ -122,7 +122,7 @@ void TouchControls::releaseAll(std::vector<platform::Event>& out) {
 }
 
 float TouchControls::opacity(std::uint64_t nowMs) {
-  place(layout_, presses_.fan(), scene_);
+  placeHub(layout_, presses_.fan(), scene_);
   const float seconds = presses_.fade().frame(nowMs, holdsFinger());
   if (!scene_.careShown) {
     presses_.fan().close();

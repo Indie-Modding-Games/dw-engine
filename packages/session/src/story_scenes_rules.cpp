@@ -12,7 +12,7 @@ namespace dwe::session {
 
 namespace {
 
-constexpr std::string_view SectionText = "story_scenes";
+constexpr std::string_view ScenesSectionText = "story_scenes";
 constexpr std::string_view OriginalChain = "original";
 constexpr std::string_view SeededChain = "seeded";
 // main_menu.c: a registry record keeps three moves.
@@ -48,8 +48,8 @@ void readBattle(assets::YamlReader& reader, const core::YamlNode& node,
   battle.showNameNever = integerAt(reader, node, "show_name_never");
 }
 
-void readPartner(assets::YamlReader& reader, const core::YamlNode& node,
-                 game::story::PartnerRoutineRules& partner) {
+void readRoutinePartner(assets::YamlReader& reader, const core::YamlNode& node,
+                        game::story::PartnerRoutineRules& partner) {
   if (!reader.expectKeys(node, "story_scenes.partner",
                          {"virus_backup_variable", "target_variable"})) {
     return;
@@ -116,8 +116,8 @@ void readOverrides(assets::YamlReader& reader, const core::YamlNode& node,
   }
 }
 
-StorySceneSound readSound(assets::YamlReader& reader, const core::YamlNode& node,
-                          std::string_view key) {
+StorySceneSound readSceneSound(assets::YamlReader& reader, const core::YamlNode& node,
+                               std::string_view key) {
   const core::YamlNode& sound = reader.field(node, key);
   if (!reader.expectKeys(sound, "story_scenes.death.egg_box sound", {"slot", "sound"})) {
     return {};
@@ -136,9 +136,9 @@ void readDeath(assets::YamlReader& reader, const core::YamlNode& node, StoryScen
   rules.death = StoryDeathRules{
       .section = reader.integer<std::uint16_t>(reader.field(node, "section")),
       .clearedVariable = integerAt(reader, node, "cleared_variable"),
-      .eggBox = {.open = readSound(reader, eggBox, "open"),
-                 .move = readSound(reader, eggBox, "move"),
-                 .choose = readSound(reader, eggBox, "choose")},
+      .eggBox = {.open = readSceneSound(reader, eggBox, "open"),
+                 .move = readSceneSound(reader, eggBox, "move"),
+                 .choose = readSceneSound(reader, eggBox, "choose")},
   };
 }
 
@@ -203,13 +203,13 @@ core::Result<StoryScenesRules> readStoryScenesRules(const ruleset::Section& sect
   const core::YamlNode& root = section.node;
   StoryScenesRules rules;
   if (!reader.expectKeys(
-          root, SectionText,
+          root, ScenesSectionText,
           {"battle", "partner", "routines", "recruits", "new_game", "previous_screen"},
           {"death", "ending", "forget_moves", "shop_job"})) {
     return std::unexpected{reader.error(section.file)};
   }
   readBattle(reader, reader.field(root, "battle"), rules.battle);
-  readPartner(reader, reader.field(root, "partner"), rules.partner);
+  readRoutinePartner(reader, reader.field(root, "partner"), rules.partner);
   readRoutines(reader, reader.field(root, "routines"), rules);
   readRecruits(reader, reader.field(root, "recruits"), rules);
   readNewGame(reader, reader.field(root, "new_game"), rules);

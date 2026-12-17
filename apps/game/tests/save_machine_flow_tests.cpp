@@ -31,7 +31,7 @@ using dwe::game::save::SlotKind;
 using dwe::session::BattleRegistry;
 using dwe::session::RegisteredPartner;
 
-constexpr SlotId Slot1{.kind = SlotKind::Manual, .index = 1};
+constexpr SlotId MachineSlot1{.kind = SlotKind::Manual, .index = 1};
 constexpr std::size_t Yes = 0;
 constexpr std::size_t No = 1;
 
@@ -80,7 +80,16 @@ struct Machine {
   void open(bool hasSlot = true, bool belowRookie = false) {
     flow.open({.hasSlot = hasSlot,
                .belowRookie = belowRookie,
-               .playthrough = {.home = Slot1, .started = started()}});
+               .playthrough = {.home = MachineSlot1, .started = started()}});
+  }
+
+  // Yes to the save's question: the flow closes saved, its write the `expectedWrites`th.
+  void saveAtQuestion(int expectedWrites) {
+    REQUIRE(flow.view() == SaveMachineView::SaveQuestion);
+    flow.choose(Yes);
+    CHECK_FALSE(flow.active());
+    CHECK(flow.takeResult() == SaveResult::Saved);
+    CHECK(writes == expectedWrites);
   }
 };
 
@@ -129,28 +138,21 @@ TEST_CASE("the save machine without registering asks to save, and no closes it")
 
   machine.open();
   machine.flow.cancel();
-  REQUIRE(machine.flow.view() == SaveMachineView::SaveQuestion);
-  machine.flow.choose(Yes);
-  CHECK_FALSE(machine.flow.active());
-  CHECK(machine.flow.takeResult() == SaveResult::Saved);
-  CHECK(machine.writes == 1);
+  machine.saveAtQuestion(1);
   CHECK_FALSE(machine.registry.at(0).has_value());
 }
 
 TEST_CASE("the ending's save asks to save at once, and without a slot asks nothing") {
   // main_menu.c: gameClearSave: TARGET_MENU 0x45, or -1 with no card or slot.
   Machine machine;
-  machine.flow.openSaveQuestion(
-      {.hasSlot = true, .belowRookie = true, .playthrough = {.home = Slot1, .started = started()}});
-  REQUIRE(machine.flow.view() == SaveMachineView::SaveQuestion);
-  machine.flow.choose(Yes);
-  CHECK_FALSE(machine.flow.active());
-  CHECK(machine.flow.takeResult() == SaveResult::Saved);
-  CHECK(machine.writes == 1);
+  machine.flow.openSaveQuestion({.hasSlot = true,
+                                 .belowRookie = true,
+                                 .playthrough = {.home = MachineSlot1, .started = started()}});
+  machine.saveAtQuestion(1);
 
   machine.flow.openSaveQuestion({.hasSlot = true,
                                  .belowRookie = false,
-                                 .playthrough = {.home = Slot1, .started = started()}});
+                                 .playthrough = {.home = MachineSlot1, .started = started()}});
   machine.flow.choose(No);
   CHECK_FALSE(machine.flow.active());
   CHECK(machine.writes == 1);
@@ -217,7 +219,7 @@ TEST_CASE("the partner extras ask first: no goes on, yes closes the machine with
                      .belowRookie = false,
                      .canDevolve = true,
                      .canRite = true,
-                     .playthrough = {.home = Slot1, .started = started()}});
+                     .playthrough = {.home = MachineSlot1, .started = started()}});
   REQUIRE(machine.flow.view() == SaveMachineView::Devolve);
   machine.flow.cancel();
   REQUIRE(machine.flow.view() == SaveMachineView::Rite);
@@ -230,7 +232,7 @@ TEST_CASE("the partner extras ask first: no goes on, yes closes the machine with
   machine.flow.open({.hasSlot = true,
                      .belowRookie = false,
                      .canRite = true,
-                     .playthrough = {.home = Slot1, .started = started()}});
+                     .playthrough = {.home = MachineSlot1, .started = started()}});
   REQUIRE(machine.flow.view() == SaveMachineView::Rite);
   machine.flow.choose(Yes);
   CHECK_FALSE(machine.flow.active());
@@ -245,7 +247,7 @@ TEST_CASE("the extras' intro shows its lines one by one before the first questio
                      .canDevolve = false,
                      .canRite = true,
                      .intro = {"save.machine_extras_intro", "save.machine_extras_intro_rite"},
-                     .playthrough = {.home = Slot1, .started = started()}});
+                     .playthrough = {.home = MachineSlot1, .started = started()}});
   REQUIRE(machine.flow.view() == SaveMachineView::Intro);
   REQUIRE(machine.flow.dialog().has_value());
   CHECK(machine.flow.dialog()->text == "save.machine_extras_intro");
@@ -265,6 +267,6 @@ TEST_CASE("the extras' intro shows its lines one by one before the first questio
                      .canDevolve = false,
                      .canRite = false,
                      .intro = {"save.machine_extras_intro"},
-                     .playthrough = {.home = Slot1, .started = started()}});
+                     .playthrough = {.home = MachineSlot1, .started = started()}});
   CHECK(machine.flow.view() == SaveMachineView::Register);
 }

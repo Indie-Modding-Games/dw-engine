@@ -4,26 +4,26 @@
 namespace dwe::app {
 namespace {
 
-using Kind = AutotestStep::Kind;
+using ControlStepKind = AutotestStep::Kind;
 
 void pressKey(const StepContext& context) {
   const platform::KeyCode code = keyNamed(context.step.text).value_or(platform::KeyCode{0});
-  if (context.step.kind == Kind::Tap) {
+  if (context.step.kind == ControlStepKind::Tap) {
     context.controls.key(code, true);
     context.controls.key(code, false, TapTicks);
   } else {
-    context.controls.key(code, context.step.kind != Kind::Release);
+    context.controls.key(code, context.step.kind != ControlStepKind::Release);
   }
 }
 
 void pressButton(const StepContext& context) {
   const platform::GamepadButton pressed =
       gamepadButtonNamed(context.step.text).value_or(platform::GamepadButton::South);
-  if (context.step.kind == Kind::Tap) {
+  if (context.step.kind == ControlStepKind::Tap) {
     context.controls.button(pressed, true);
     context.controls.button(pressed, false, TapTicks);
   } else {
-    context.controls.button(pressed, context.step.kind != Kind::Release);
+    context.controls.button(pressed, context.step.kind != ControlStepKind::Release);
   }
 }
 
@@ -34,7 +34,7 @@ bool runControl(const StepContext& context) {
   if (progress.phase == 1) {
     return true;
   }
-  if (context.step.kind != Kind::Axis && context.step.name == "key") {
+  if (context.step.kind != ControlStepKind::Axis && context.step.name == "key") {
     progress.phase = 1;
     pressKey(context);
     return false;
@@ -43,7 +43,7 @@ bool runControl(const StepContext& context) {
     return false;
   }
   progress.phase = 1;
-  if (context.step.kind == Kind::Axis) {
+  if (context.step.kind == ControlStepKind::Axis) {
     const auto named = gamepadAxisNamed(context.step.text);
     context.controls.axis(named.value_or(platform::GamepadAxis::LeftX), context.step.value);
   } else {

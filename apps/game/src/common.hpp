@@ -13,6 +13,8 @@ namespace dwe::app {
 // original's loop (main.c:3933, gameLoop: input, script, objects, drawing, then VSync(3)) runs 20
 // times a second; the field counts its frames at that rate out of these ticks.
 inline constexpr double TickSeconds = 1.0 / 60.0;
+// One of the original's frames, 20 a second (main.c: gameLoop waits VSync(3)).
+inline constexpr double OriginalFrameSeconds = 1.0 / 20.0;
 // A longer frame (a stall, a breakpoint) runs at most this much logic, so the game slows down
 // instead of spiralling.
 inline constexpr double MaxFrameSeconds = 0.25;

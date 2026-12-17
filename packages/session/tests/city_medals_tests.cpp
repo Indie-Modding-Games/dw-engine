@@ -35,9 +35,9 @@ using dwe::session::testing::TestPacks;
 namespace {
 
 // The first partner (3, a rookie), a champion (5) and Numemon's number (11), a champion too.
-const std::string digimonTable = "digimon:\n" + digimonYamlRow("agum", 3, 3, "X") +
-                                 digimonYamlRow("champ", 5, 4, "X") +
-                                 digimonYamlRow("nume", 11, 4, "X");
+const std::string medalsDigimonTable = "digimon:\n" + digimonYamlRow("agum", 3, 3, "X") +
+                                       digimonYamlRow("champ", 5, 4, "X") +
+                                       digimonYamlRow("nume", 11, 4, "X");
 
 struct ProgressSession {
   std::unique_ptr<dwe::session::GameSession> session;
@@ -73,7 +73,7 @@ void set(StoryAdapter& story, std::int32_t trigger) {
 } // namespace
 
 TEST_CASE("a save of the player's rebuilds the prosperity from the recruit triggers first") {
-  const TestPacks packs{{"data/digimon.yaml", digimonTable}};
+  const TestPacks packs{{"data/digimon.yaml", medalsDigimonTable}};
   MemorySaveStorage storage;
   const auto [session, story, city, medals] = progressSession(packs, &storage);
   // A new game starts with none (main.c: main runs recalculatePPandArena before the game loop).
@@ -93,7 +93,7 @@ TEST_CASE("a save of the player's rebuilds the prosperity from the recruit trigg
 }
 
 TEST_CASE("a load rebuilds the prosperity, whatever the save held") {
-  const TestPacks packs{{"data/digimon.yaml", digimonTable}};
+  const TestPacks packs{{"data/digimon.yaml", medalsDigimonTable}};
   const auto saved = progressSession(packs);
   set(*saved.story, 200 + 5);
   REQUIRE(saved.story->state().setVariable(1, 40).has_value());
@@ -107,7 +107,7 @@ TEST_CASE("a load rebuilds the prosperity, whatever the save held") {
 }
 
 TEST_CASE("a finished game continues on the File City screen of how the city grew") {
-  const TestPacks packs{{"data/digimon.yaml", digimonTable}};
+  const TestPacks packs{{"data/digimon.yaml", medalsDigimonTable}};
   const auto [session, story, city, medals] = progressSession(packs);
   CHECK(city->clearedMap() == 168);
   set(*story, 0xdc);
@@ -117,7 +117,7 @@ TEST_CASE("a finished game continues on the File City screen of how the city gre
 }
 
 TEST_CASE("the city lists who can live in it, who joined and the prosperity the scripts see") {
-  const TestPacks packs{{"data/digimon.yaml", digimonTable}};
+  const TestPacks packs{{"data/digimon.yaml", medalsDigimonTable}};
   const auto [session, story, city, medals] = progressSession(packs);
   set(*story, 200 + 11);
   REQUIRE(story->state().setVariable(1, 7).has_value());
@@ -135,7 +135,7 @@ TEST_CASE("the city lists who can live in it, who joined and the prosperity the 
 }
 
 TEST_CASE("the field's medal check gives a medal once and leaves its notice due") {
-  const TestPacks packs{{"data/digimon.yaml", digimonTable}};
+  const TestPacks packs{{"data/digimon.yaml", medalsDigimonTable}};
   const auto [session, story, city, medals] = progressSession(packs);
   medals->check(*session);
   CHECK_FALSE(medals->awardPending());
@@ -153,7 +153,7 @@ TEST_CASE("the field's medal check gives a medal once and leaves its notice due"
 }
 
 TEST_CASE("a tamer level change is announced only when it stays within the limits") {
-  const TestPacks packs{{"data/digimon.yaml", digimonTable}};
+  const TestPacks packs{{"data/digimon.yaml", medalsDigimonTable}};
   const auto [session, story, city, medals] = progressSession(packs);
   CHECK_FALSE(session->progress().tamerLevelAward().has_value());
   session->progress().addTamerLevel(100, 1);

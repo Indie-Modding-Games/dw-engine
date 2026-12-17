@@ -25,14 +25,13 @@
 #include "ScriptWarpExtraction.hpp"
 #include "asset_names.hpp"
 #include "map_extractors.hpp"
+#include "script_maps.hpp"
 #include "story_conversion.hpp"
 
 namespace dwe::dwx {
 
 namespace {
 
-constexpr std::string_view MapHeadPath = "SCN/MAPHEAD.SCN";
-constexpr std::string_view ScriptPackPath = "SCN/DG.SCN";
 // data/new_game_stats: what the new-game script sets.
 constexpr std::string_view NewGameStatsDocument = "new_game_stats";
 // The language of the story's text catalogs: the script texts decode with the US release's charset

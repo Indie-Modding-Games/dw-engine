@@ -10,10 +10,10 @@ using namespace dwe::app::test::coop_world_state;
 
 TEST_CASE("in free roam a door moved where the host is not reaches the players there, and those "
           "who come later, until nobody stands there (#450)") {
-  Session session;
+  WorldSession session;
   session.host.setRoam(coop::CoopRoam::Free);
   std::uint32_t sequence = 10;
-  const auto standOn = [&](coop::PlayerId id, Game& game, const std::string& map) {
+  const auto standOn = [&](coop::PlayerId id, WorldGame& game, const std::string& map) {
     session.host.receive(id,
                          coop::PlayerState{.player = id,
                                            .sequence = sequence += 3,
@@ -69,12 +69,12 @@ using State = FieldItemClaim::State;
 
 // Two guests on "cave" in free roam while the host stays on "room": the first one there leads it.
 struct CaveLead {
-  Session session;
+  WorldSession session;
   std::uint32_t sequence = 10;
 
   CaveLead() { session.host.setRoam(coop::CoopRoam::Free); }
 
-  void standOn(coop::PlayerId id, Game& game, const std::string& map, Millis at = Millis{0}) {
+  void standOn(coop::PlayerId id, WorldGame& game, const std::string& map, Millis at = Millis{0}) {
     session.host.receive(id,
                          coop::PlayerState{.player = id,
                                            .sequence = sequence += 3,
@@ -235,7 +235,7 @@ TEST_CASE("in free roam the first guest on a map the host is not on leads it: it
 TEST_CASE("a guest away from the host tells only the enemies its battle took off, and takes off "
           "the ones the host tells (#450)") {
   namespace field = dwe::game::field;
-  Game game;
+  WorldGame game;
   game.mapId = "cave";
   ++game.serial;
   game.items.enterMap("cave");

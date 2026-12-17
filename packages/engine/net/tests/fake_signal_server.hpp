@@ -37,4 +37,8 @@ private:
   FakeSignalRooms rooms_;
 };
 
+inline SocketOpener openerOf(FakeSignalServer& server) {
+  return [&server](const std::string& url) { return server.open(url); };
+}
+
 } // namespace dwe::net::test

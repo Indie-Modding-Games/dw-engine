@@ -21,7 +21,7 @@ using dwe::assets::DigimonTable;
 using dwe::session::PartnerMoves;
 using dwe::session::testing::errorOf;
 using dwe::session::testing::TestPacks;
-using dwe::session::testing::battle_rig::Adapters;
+using dwe::session::testing::battle_rig::BattleRigAdapters;
 using dwe::session::testing::battle_rig::madeUpDigimon;
 using dwe::session::testing::battle_rig::sessionWithBattle;
 using dwe::session::testing::battle_rig::victory;
@@ -30,7 +30,7 @@ namespace {
 
 // The partner's moves in a new game that loaded `file`.
 PartnerMoves movesLoadedFrom(const TestPacks& packs, const dwe::game::save::SaveFile& file) {
-  Adapters loading;
+  BattleRigAdapters loading;
   const auto loaded = sessionWithBattle(packs, loading);
   const auto read = loaded->saves().loadFile(file);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
@@ -43,7 +43,7 @@ TEST_CASE("the ending's save finishes the game and gives the registry's last rec
   // main_menu.c: gameClearSave (MAIN_STATE 2) and awardMachinedramonData: record 39 takes the
   // partner's name, stats and discipline as another species with three of its techniques.
   const TestPacks packs;
-  Adapters adapters;
+  BattleRigAdapters adapters;
   const auto session = sessionWithBattle(packs, adapters);
   dwe::session::BattleRegistry registry;
   const auto partner = dwe::session::registeredPartnerOf(*session, *adapters.battle);
@@ -73,7 +73,7 @@ TEST_CASE("the ending's save finishes the game and gives the registry's last rec
 
 TEST_CASE("the partner's moves go in the save and come back") {
   const TestPacks packs;
-  Adapters saving;
+  BattleRigAdapters saving;
   auto saved = sessionWithBattle(packs, saving);
   REQUIRE(saving.battle->finish(*saved, victory()).has_value());
   REQUIRE(saving.battle->moveBook().equip(*saved, 2, 2).has_value());
@@ -85,7 +85,7 @@ TEST_CASE("the partner's moves go in the save and come back") {
 
 TEST_CASE("learn_all: the partner learns every move its species can learn, once, and saves them") {
   const TestPacks packs;
-  Adapters saving;
+  BattleRigAdapters saving;
   auto saved = sessionWithBattle(packs, saving);
   // The made-up list's moves the catalog marks learnable: no finisher, no gap, each once.
   const DigimonTable table = madeUpDigimon();

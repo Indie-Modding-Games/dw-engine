@@ -32,15 +32,13 @@
 #include <vector>
 
 #include "boss_arrival_scene.hpp"
+#include "common.hpp"
 #include "condition_point.hpp"
 #include "story/props/StoryCharacters.hpp"
 
 namespace dwe::app {
 
 namespace {
-
-// The original's field runs at 20 frames a second (main.c: gameLoop waits VSync(3)).
-constexpr double OriginalFrameSeconds = 1.0 / 20.0;
 
 // tickMeramonShake's POLY_FT4: the glow image at VRAM (832, 384), 8-bit, with the CLUT at (0,
 // 0x1e7) (ETCDAT\SPOT256.TIM and its first palette), texels (64, 0) to (127, 63): a soft white

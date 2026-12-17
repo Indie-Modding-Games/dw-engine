@@ -4,7 +4,7 @@ namespace dwe::app {
 
 namespace {
 
-constexpr double ToastSeconds = 3.5;
+constexpr double CareToastSeconds = 3.5;
 
 } // namespace
 
@@ -22,7 +22,7 @@ void CareToasts::tick(double seconds) {
 void CareToasts::publish() {
   const bool shown = !toasts_.empty();
   if (shown && seconds_ <= 0.0) {
-    seconds_ = ToastSeconds;
+    seconds_ = CareToastSeconds;
     const CareToast& toast = toasts_.front();
     ui_->setSetting("poop_care.toast.key", toast.key);
     ui_->setSetting("poop_care.toast.name", toast.name);

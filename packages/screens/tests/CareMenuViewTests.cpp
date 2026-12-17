@@ -30,7 +30,8 @@ dwe::session::PartnerView healthy() {
   return view;
 }
 
-const dwe::ui::UiValue* find(const dwe::screens::ScreenSettings& settings, std::string_view name) {
+const dwe::ui::UiValue* careValue(const dwe::screens::ScreenSettings& settings,
+                                  std::string_view name) {
   return screens_test::valueNamed(settings, name);
 }
 
@@ -123,12 +124,12 @@ TEST_CASE("the care menu's settings name each row's need, filter and urgency") {
   partner.conditions.set(Condition::Injured);
   partner.currentHp = 100;
   const auto settings = dwe::screens::settingsOf(dwe::screens::careMenuViewOf(partner, Hour));
-  CHECK(*find(settings, "hud.care.count") == dwe::ui::UiValue{2.0});
-  CHECK(*find(settings, "hud.care.urgent") == dwe::ui::UiValue{true});
-  CHECK(*find(settings, "hud.care.0.need") == dwe::ui::UiValue{std::string{"low_hp"}});
-  CHECK(*find(settings, "hud.care.0.filter") == dwe::ui::UiValue{std::string{"hp"}});
-  CHECK(*find(settings, "hud.care.1.need") == dwe::ui::UiValue{std::string{"injured"}});
-  CHECK(*find(settings, "hud.care.1.urgent") == dwe::ui::UiValue{false});
+  CHECK(*careValue(settings, "hud.care.count") == dwe::ui::UiValue{2.0});
+  CHECK(*careValue(settings, "hud.care.urgent") == dwe::ui::UiValue{true});
+  CHECK(*careValue(settings, "hud.care.0.need") == dwe::ui::UiValue{std::string{"low_hp"}});
+  CHECK(*careValue(settings, "hud.care.0.filter") == dwe::ui::UiValue{std::string{"hp"}});
+  CHECK(*careValue(settings, "hud.care.1.need") == dwe::ui::UiValue{std::string{"injured"}});
+  CHECK(*careValue(settings, "hud.care.1.urgent") == dwe::ui::UiValue{false});
 }
 
 TEST_CASE("the field HUD raises the low HP, low MP and scold alerts for a living partner") {
@@ -141,8 +142,8 @@ TEST_CASE("the field HUD raises the low HP, low MP and scold alerts for a living
   partner.scoldCounts = true;
   const auto view = dwe::screens::fieldHudViewOf(time, partner, true);
   CHECK(view.alerts == std::array<bool, dwe::screens::AlertCount>{true, true, true});
-  CHECK(*find(dwe::screens::settingsOf(view), "hud.alert.2.active") == dwe::ui::UiValue{true});
-  CHECK(*find(dwe::screens::fieldHudLabelSettings(), "hud.alert.0.label") ==
+  CHECK(*careValue(dwe::screens::settingsOf(view), "hud.alert.2.active") == dwe::ui::UiValue{true});
+  CHECK(*careValue(dwe::screens::fieldHudLabelSettings(), "hud.alert.0.label") ==
         dwe::ui::UiValue{std::string{"hud.alert.low_hp"}});
   partner.alive = false;
   CHECK(dwe::screens::fieldHudViewOf(time, partner, true).alerts ==

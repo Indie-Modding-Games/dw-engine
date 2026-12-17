@@ -17,6 +17,14 @@
 namespace dwe::ui {
 namespace {
 
+// How every test document starts: the base style sheet and white text in the modern font at 20 dp.
+constexpr std::string_view TextFitHead = R"(<rml>
+<head>
+<link type="text/rcss" href="../common/base.rcss"/>
+<style>
+body { width: 100%; height: 100%; font-family: Noto Sans; font-size: 20dp; color: #ffffff; }
+)";
+
 // The team pack from the source tree (its fonts and base style sheet) and a pack for the test's
 // document, both the engine's own, in memory.
 struct Content {
@@ -29,8 +37,9 @@ struct Content {
                    "id: tests\nversion: 0.1.0\nlayer: base\npriority: 2\n");
   }
 
+  // Mounts the packs with the test's document: TextFitHead and then `document`.
   const assets::VirtualFileSystem& mount(std::string_view document) {
-    memory.addFile("packs/tests/ui/fit/document.rml", document);
+    memory.addFile("packs/tests/ui/fit/document.rml", std::string{TextFitHead}.append(document));
     const auto location = [this](std::string_view root) {
       return assets::PackLocation{
           .fileSystem = &memory, .root = std::string{root}, .origin = assets::PackOrigin::Engine};
@@ -45,12 +54,7 @@ struct Content {
 };
 
 // Boxes round texts that fit and texts that do not, in the modern font at 20 dp.
-constexpr std::string_view Document = R"(<rml>
-<head>
-<link type="text/rcss" href="../common/base.rcss"/>
-<style>
-body { width: 100%; height: 100%; font-family: Noto Sans; font-size: 20dp; color: #ffffff; }
-.box { position: absolute; background-color: #000080; }
+constexpr std::string_view Document = R"(.box { position: absolute; background-color: #000080; }
 .line { white-space: nowrap; }
 #roomy { left: 100dp; top: 100dp; width: 300dp; height: 60dp; }
 #narrow { left: 100dp; top: 200dp; width: 60dp; height: 40dp; }
@@ -200,12 +204,8 @@ TEST_CASE("a hidden document's texts are not checked") {
 
 // A scrim over the window, a box, a box closed by the original look's animation, a hidden one, a
 // transparent one and an image, at 1280x720 (one pixel a dp).
-constexpr std::string_view Windows = R"(<rml>
-<head>
-<link type="text/rcss" href="../common/base.rcss"/>
-<style>
-body { width: 100%; height: 100%; font-family: Noto Sans; font-size: 20dp; color: #ffffff; }
-#scrim { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: #00000080; }
+constexpr std::string_view TextFitWindows =
+    R"(#scrim { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: #00000080; }
 .box { position: absolute; background-color: #000080; }
 #window { left: 100dp; top: 100dp; width: 300dp; height: 60dp; }
 #closed { left: 100dp; top: 300dp; width: 300dp; height: 60dp; }
@@ -227,7 +227,7 @@ body { width: 100%; height: 100%; font-family: Noto Sans; font-size: 20dp; color
 
 TEST_CASE("the drawn rectangles of the other documents leave out scrims and what is not seen") {
   Content content;
-  const assets::VirtualFileSystem& files = content.mount(Windows);
+  const assets::VirtualFileSystem& files = content.mount(TextFitWindows);
   auto ui = uiWith(files, 1280, 720);
   const std::vector<Ui::Rect> drawn = ui->drawnRects("save_indicator");
   // The window, and the image cut at the window's edge; not the scrim over the whole window, the
@@ -249,12 +249,7 @@ TEST_CASE("the drawn rectangles of the other documents leave out scrims and what
 
 // A panel holding a label, a clock with a time box under it, and a box beside the clock, at
 // 1280x720 (one pixel a dp).
-constexpr std::string_view Parts = R"(<rml>
-<head>
-<link type="text/rcss" href="../common/base.rcss"/>
-<style>
-body { width: 100%; height: 100%; font-family: Noto Sans; font-size: 20dp; color: #ffffff; }
-.box { position: absolute; background-color: #000080; }
+constexpr std::string_view Parts = R"(.box { position: absolute; background-color: #000080; }
 #panel { left: 600dp; top: 400dp; width: 300dp; height: 100dp; }
 #label { position: absolute; left: 10dp; top: 10dp; width: 100dp; height: 30dp; background-color: #800000; }
 #clock { left: 100dp; top: 100dp; width: 100dp; height: 100dp; }

@@ -21,12 +21,12 @@ namespace dwe::dwx {
 namespace {
 
 constexpr std::string_view CookFolderSuffix = ".cook";
-constexpr std::string_view PartialSuffix = ".partial";
+constexpr std::string_view CookPartialSuffix = ".partial";
 // The share of the whole job each step ends at, in percent: cooking is most of it (UASTC textures,
 // AV1 movies), packing and the engine's check far less.
 constexpr int CookEnd = 80;
 constexpr int PackEnd = 95;
-constexpr int CheckStart = 96;
+constexpr int CookCheckStart = 96;
 constexpr int Whole = 100;
 
 // Tells progress the percent of the whole job from done of total of a step that spans [from, to).
@@ -111,7 +111,7 @@ core::Result<CookPakSummary> cookAndPack(std::span<const Cooker> registry,
   if (!entries) {
     return std::unexpected{entries.error()};
   }
-  progress.tell(CheckStart, cook_pak_step::Check);
+  progress.tell(CookCheckStart, cook_pak_step::Check);
   if (auto read = checkArchive(cooked, partial, *entries); !read) {
     return core::fail(std::format("the archive does not read back: {}", read.error().message));
   }
@@ -142,7 +142,7 @@ std::filesystem::path cookFolderOf(const std::filesystem::path& archive) {
 
 std::filesystem::path partialArchiveOf(const std::filesystem::path& archive) {
   std::filesystem::path partial = archive;
-  partial += PartialSuffix;
+  partial += CookPartialSuffix;
   return partial;
 }
 

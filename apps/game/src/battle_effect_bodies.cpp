@@ -22,8 +22,8 @@ namespace {
 using game::battle::EffectMatrix;
 using game::battle::EffectVector;
 
-constexpr double Turn = 4096.0;
-constexpr std::int32_t AngleMask = 0xFFF;
+constexpr double EffectTurn = 4096.0;
+constexpr std::int32_t EffectAngleMask = 0xFFF;
 
 // The console's axes are the world's with y and z the other way (core::fromOriginalAxes).
 EffectVector originalOf(glm::vec3 world) {
@@ -34,13 +34,13 @@ EffectVector originalOf(glm::vec3 world) {
 
 // rotation.vy of a fighter facing this ground direction: the original's rotation 0 faces its -z,
 // the world's +z, and a quarter turn its -x (map_document.hpp: yawFromOriginal).
-std::int32_t rotationOf(const game::battle::Facing& facing) {
+std::int32_t facingRotationOf(const game::battle::Facing& facing) {
   if (facing.x == 0 && facing.z == 0) {
     return 0;
   }
   const double angle = std::atan2(-static_cast<double>(facing.x), static_cast<double>(facing.z));
-  return static_cast<std::int32_t>(std::lround(angle / (2.0 * std::numbers::pi) * Turn)) &
-         AngleMask;
+  return static_cast<std::int32_t>(std::lround(angle / (2.0 * std::numbers::pi) * EffectTurn)) &
+         EffectAngleMask;
 }
 
 } // namespace
@@ -67,7 +67,7 @@ BattleEffectBodies::body(game::battle::FighterId fighter) const {
   out.species = std::string{battle_->rules().effects.originalTypeOf(shown.combatant.species)};
   out.location = originalOf(
       {static_cast<float>(shown.position.x), 0.0F, static_cast<float>(shown.position.z)});
-  out.rotationY = rotationOf(shown.facing);
+  out.rotationY = facingRotationOf(shown.facing);
   if (const assets::DigimonRow* row =
           species_ != nullptr ? species_->find(shown.combatant.species) : nullptr) {
     out.radius = row->radius;

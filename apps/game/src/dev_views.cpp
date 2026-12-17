@@ -105,7 +105,7 @@ namespace {
 struct DevContent {
   std::unique_ptr<TestScene> testScene;
   std::unique_ptr<ModelViewer> modelViewer;
-  std::unique_ptr<MapPreview> mapPreview;
+  std::unique_ptr<MapPreviewView> mapPreview;
 };
 
 bool createScene(DevContent& content, render::Renderer& renderer, const Options& options) {
@@ -137,10 +137,10 @@ bool createContent(DevContent& content, render::Renderer& renderer, const Option
     return true;
   }
   auto preview =
-      MapPreview::create(renderer, {.content = options.content,
-                                    .mapIds = options.maps,
-                                    .time = options.time.value_or(render::TimeOfDay::Day),
-                                    .focus = options.focus});
+      MapPreviewView::create(renderer, {.content = options.content,
+                                        .mapIds = options.maps,
+                                        .time = options.time.value_or(render::TimeOfDay::Day),
+                                        .focus = options.focus});
   if (!preview) {
     core::logError("{}", preview.error().message);
     return false;
@@ -191,7 +191,7 @@ bool pumpEvents(DevLoop& loop, std::vector<platform::Event>& events) {
   return running;
 }
 
-void runTicks(DevLoop& loop, int ticks) {
+void runDevTicks(DevLoop& loop, int ticks) {
   for (int tick = 0; tick < ticks; ++tick) {
     if (loop.input.wasPressed("debug_console")) {
       loop.debugUi.toggle();
@@ -244,8 +244,8 @@ debug::Marker scriptMarker(const DevLoop& loop) {
 }
 
 // Draws one frame; false when there was nothing to draw into.
-bool drawFrame(DevLoop& loop, render::Renderer& renderer, const FrameDrawers& frameDrawers,
-               const debug::FrameStats& stats) {
+bool drawDevFrame(DevLoop& loop, render::Renderer& renderer, const FrameDrawers& frameDrawers,
+                  const debug::FrameStats& stats) {
   const std::span<render::Drawer* const> all{frameDrawers.drawers};
   const debug::Marker marker = scriptMarker(loop);
   return renderer.renderFrame({
@@ -260,7 +260,7 @@ bool drawFrame(DevLoop& loop, render::Renderer& renderer, const FrameDrawers& fr
   });
 }
 
-void runLoop(DevLoop& loop, render::Renderer& renderer) {
+void runDevLoop(DevLoop& loop, render::Renderer& renderer) {
   core::FixedStep step{TickSeconds, MaxFrameSeconds};
   FpsCounter fps;
   std::vector<platform::Event> events;
@@ -272,14 +272,14 @@ void runLoop(DevLoop& loop, render::Renderer& renderer) {
     previous = now;
     fps.frame(now);
     const int ticks = step.advance(frameSeconds);
-    runTicks(loop, ticks);
+    runDevTicks(loop, ticks);
     const FrameDrawers drawers = updateContent(loop.content, frameSeconds, now - start, renderer);
-    const bool drawn = drawFrame(loop, renderer, drawers,
-                                 {
-                                     .framesPerSecond = fps.framesPerSecond,
-                                     .frameMilliseconds = frameSeconds * 1000.0,
-                                     .ticksThisFrame = ticks,
-                                 });
+    const bool drawn = drawDevFrame(loop, renderer, drawers,
+                                    {
+                                        .framesPerSecond = fps.framesPerSecond,
+                                        .frameMilliseconds = frameSeconds * 1000.0,
+                                        .ticksThisFrame = ticks,
+                                    });
     // No frame means nothing to draw into, as with a window minimized to zero size. Sleep until
     // something happens instead of spinning. A minimized window is not skipped up front: some
     // drivers only finish the frames already presented when the next one is, and waiting on those
@@ -343,7 +343,7 @@ int runDevView(const Options& options) {
                .scripts = **scripts,
                .input = input,
                .content = content};
-  runLoop(loop, **renderer);
+  runDevLoop(loop, **renderer);
   (*device)->waitIdle();
   return EXIT_SUCCESS;
 }

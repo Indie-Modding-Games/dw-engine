@@ -1,4 +1,5 @@
 #include <PartnerStatusView.hpp>
+#include <ScreensFieldKeys.hpp>
 #include <TechniquePages.hpp>
 
 #include <algorithm>
@@ -24,7 +25,7 @@ constexpr std::int32_t StatBarMax = 999;
 // (renderDigimonStatsBar(maxHp, 9999, ...)); the bar shows the maximum, not what is left.
 constexpr std::int32_t PoolBarMax = 9999;
 
-constexpr std::array<Stat, 2> PoolStats{Stat::Hp, Stat::Mp};
+constexpr std::array<Stat, 2> StatusPoolStats{Stat::Hp, Stat::Mp};
 constexpr std::array<Stat, 4> BarStats{Stat::Offense, Stat::Defense, Stat::Speed, Stat::Brain};
 
 // The bars below the stats, in the original's order, with the texts of their labels.
@@ -44,11 +45,6 @@ constexpr std::array<std::pair<Condition, std::string_view>, game::partner::Cond
         {Condition::Sick, "partner_menu.condition.sick"},
     }};
 
-constexpr std::string_view LabelField = "label";
-constexpr std::string_view ValueField = "value";
-constexpr std::string_view MinField = "min";
-constexpr std::string_view MaxField = "max";
-constexpr std::string_view TwoToneField = "two_tone";
 constexpr std::string_view KeyField = "key";
 // The evolution check's hours of a level that never evolves on its own.
 constexpr std::int32_t NoCheckHours = -1;
@@ -124,8 +120,8 @@ PartnerStatusView partnerStatusViewOf(const session::PartnerView& partner, const
                                   .sleepyMinute = partner.schedule.sleepyMinute},
                          .favoriteFoodKey = {},
                          .conditionKeys = {}};
-  for (std::size_t index = 0; index < PoolStats.size(); ++index) {
-    const Stat stat = PoolStats.at(index);
+  for (std::size_t index = 0; index < StatusPoolStats.size(); ++index) {
+    const Stat stat = StatusPoolStats.at(index);
     view.pools.at(index) = {.labelKey =
                                 mainLabelKey(StatLabelsBlock, static_cast<std::size_t>(stat)),
                             .value = partner.stats[stat],

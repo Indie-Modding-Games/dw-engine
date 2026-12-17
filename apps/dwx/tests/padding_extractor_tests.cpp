@@ -34,7 +34,7 @@ struct PaddingDisc {
   DiscInfo info{.volumeId = "FIXTURE", .executablePath = "", .executableSha1 = "", .version = ""};
 };
 
-const FileReport& runOn(const PaddingDisc& fixture, ExtractionRun& run) {
+const FileReport& runOnPadding(const PaddingDisc& fixture, ExtractionRun& run) {
   const Disc disc{*fixture.source, fixture.volume, fixture.info};
   auto result = runExtractors(disc, extractors());
   REQUIRE(result.has_value());
@@ -69,7 +69,7 @@ TEST_CASE("the runs of bytes that are not zero are found and described") {
 TEST_CASE("an all-zero filler file is extracted with a note and no output") {
   const PaddingDisc fixture{std::vector<std::byte>(5000)};
   ExtractionRun run;
-  const auto& report = runOn(fixture, run);
+  const auto& report = runOnPadding(fixture, run);
   CHECK(report.extractor == "padding");
   CHECK(report.status == FileStatus::Extracted);
   CHECK(report.outputs.empty());
@@ -82,7 +82,7 @@ TEST_CASE("a filler file with bytes that are not zero is partial and names them"
   padding[2100] = std::byte{0x7f};
   const PaddingDisc fixture{std::move(padding)};
   ExtractionRun run;
-  const auto& report = runOn(fixture, run);
+  const auto& report = runOnPadding(fixture, run);
   CHECK(report.status == FileStatus::Partial);
   REQUIRE(report.unknowns.size() == 1);
   CHECK(report.unknowns.front().contains("0x834-0x835"));

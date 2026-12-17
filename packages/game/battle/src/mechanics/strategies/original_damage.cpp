@@ -1,14 +1,13 @@
 #include <algorithm>
 #include <cstddef>
 
+#include "core/BattleNumbers.hpp"
 #include "mechanics/strategies/original_strategies.hpp"
 #include "rules/BattleEnemyDifficulty.hpp"
 
 namespace dwe::game::battle {
 
 namespace {
-
-constexpr std::int32_t Hundred = 100;
 
 bool isAttacking(const BattleState& state, FighterId fighter) {
   return state.fighters.at(fighter).attack.has_value() || state.finisher.fighter == fighter;

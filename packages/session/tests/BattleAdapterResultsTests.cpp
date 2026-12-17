@@ -28,6 +28,7 @@ using dwe::game::save::AutosaveReason;
 using dwe::game::save::MemorySaveStorage;
 using dwe::session::BattleRequest;
 using dwe::session::testing::autosavedFor;
+using dwe::session::testing::changePartner;
 using dwe::session::testing::errorOf;
 using dwe::session::testing::TestPacks;
 using namespace dwe::session::testing::battle_rig;
@@ -35,7 +36,8 @@ using namespace dwe::session::testing::battle_rig;
 namespace {
 
 // What `result` leaves once the battle adapter gives it to the session.
-dwe::session::BattleAftermath finished(Adapters& adapters, dwe::session::GameSession& session,
+dwe::session::BattleAftermath finished(BattleRigAdapters& adapters,
+                                       dwe::session::GameSession& session,
                                        const BattleResult& result) {
   auto aftermath = adapters.battle->finish(session, result);
   REQUIRE_MESSAGE(aftermath.has_value(), errorOf(aftermath));
@@ -54,7 +56,7 @@ TEST_CASE(
     "a won battle gives the partner its HP, raises, care, minutes, moves and bits, leaves the drops on the ground, and autosaves") {
   const TestPacks packs;
   MemorySaveStorage storage;
-  Adapters adapters;
+  BattleRigAdapters adapters;
   auto session = sessionWithBattle(packs, adapters, &storage);
   const PartnerState before = session->partner().state();
   const std::int32_t minute = session->clock().time().minute;
@@ -76,7 +78,7 @@ TEST_CASE(
   CHECK(session->clock().time().minute == (minute + 20) % 60);
   CHECK(aftermath.learnedMoves == std::vector<std::string>{"dynamite_kick"});
   CHECK(dwe::session::knows(adapters.battle->moveBook().moves(), "dynamite_kick"));
-  CHECK(adapters.inventory->inventory().money() == money + Bits);
+  CHECK(adapters.inventory->inventory().money() == money + BattleRigBits);
   CHECK(adapters.inventory->inventory().countOf(items::handleOf(items::Tonic)) == tonics);
   CHECK(aftermath.drops == result.drops);
   CHECK(aftermath.recruitJoined == "foe");
@@ -85,7 +87,7 @@ TEST_CASE(
 
 TEST_CASE("a lost battle costs a life and items from the bag, and its hour costs lifetime") {
   const TestPacks packs;
-  Adapters adapters;
+  BattleRigAdapters adapters;
   auto session = sessionWithBattle(packs, adapters);
   for (const std::string_view item :
        {items::Tonic, items::Ether, items::Bandage, items::Bun, items::Steak}) {
@@ -112,7 +114,7 @@ TEST_CASE("a lost battle costs a life and items from the bag, and its hour costs
 TEST_CASE("a tournament's battle asks for the tournament's autosave besides the battle's end") {
   const TestPacks packs;
   MemorySaveStorage storage;
-  Adapters adapters;
+  BattleRigAdapters adapters;
   auto session = sessionWithBattle(packs, adapters, &storage);
   BattleResult result = victory();
   result.kind = BattleKind::Tournament;
@@ -123,7 +125,7 @@ TEST_CASE("a tournament's battle asks for the tournament's autosave besides the 
 TEST_CASE("a recruit that joins asks for its autosave") {
   const TestPacks packs;
   MemorySaveStorage storage;
-  Adapters adapters;
+  BattleRigAdapters adapters;
   auto session = sessionWithBattle(packs, adapters, &storage);
   BattleResult result = victory();
   result.recruitJoined = "foe";
@@ -134,7 +136,7 @@ TEST_CASE("a recruit that joins asks for its autosave") {
 TEST_CASE(
     "a battle started by the session runs to its end and its result goes back to the partner") {
   const TestPacks packs;
-  Adapters adapters;
+  BattleRigAdapters adapters;
   auto session = sessionWithBattle(packs, adapters);
   changePartner(*session, [](PartnerState& state) {
     fillHp(state);
@@ -159,7 +161,7 @@ TEST_CASE("a story battle the session starts as scripted offers no Run and refus
   // on the strip, so the fight ends only by winning or losing.
   using dwe::game::battle::Command;
   const TestPacks packs;
-  Adapters adapters;
+  BattleRigAdapters adapters;
   auto session = sessionWithBattle(packs, adapters);
   auto free = adapters.battle->start(*session, duelWithFoe());
   REQUIRE_MESSAGE(free.has_value(), errorOf(free));
@@ -177,7 +179,7 @@ TEST_CASE(
     "an item thrown in battle is consumed at once and lands with the throw; field items stay in the bag") {
   using dwe::game::inventory::UseOutcome;
   const TestPacks packs;
-  Adapters adapters;
+  BattleRigAdapters adapters;
   auto session = sessionWithBattle(packs, adapters);
   changePartner(*session, [](PartnerState& state) { fillHp(state); });
   dwe::game::inventory::Inventory& bag = adapters.inventory->inventory();

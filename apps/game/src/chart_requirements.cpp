@@ -27,12 +27,12 @@ constexpr std::string_view RequirementPrefix = "evoreq.req.";
 constexpr std::string_view PartnerPrefix = "evoreq.partner.";
 constexpr std::string_view OutlookSetting = "evoreq.partner";
 constexpr std::string_view VersionSetting = "evoreq.version";
-constexpr std::string_view ReadySetting = "evoreq.ready";
+constexpr std::string_view ChartReadySetting = "evoreq.ready";
 constexpr std::string_view RandomSetting = "evoreq.random";
 constexpr std::string_view DiscoveredSetting = "player.chart.raised";
 
 // The stats of a requirement by their keys in the chart's texts, in the original's order.
-constexpr std::array<std::string_view, game::evolution::RequiredStatCount> StatKeys{
+constexpr std::array<std::string_view, game::evolution::RequiredStatCount> ChartStatKeys{
     "hp", "mp", "off", "def", "spd", "brn"};
 
 std::string_view bonusKey(BonusKind kind) {
@@ -51,7 +51,7 @@ std::string_view bonusKey(BonusKind kind) {
   return "from";
 }
 
-std::string number(std::int32_t value) {
+std::string requirementNumber(std::int32_t value) {
   return std::to_string(value);
 }
 
@@ -89,18 +89,18 @@ std::vector<RequirementRow> requirementRows(const RequirementReport& report) {
   }
   rows.push_back({.key = "care",
                   .range = requirementRange(report.careMistakes, report.careIsMaximum),
-                  .value = number(report.careValue),
+                  .value = requirementNumber(report.careValue),
                   .met = report.careMet});
   rows.push_back({.key = "weight",
                   .range = weightRange(report.weightMin, report.weightMax),
-                  .value = number(report.weightValue),
+                  .value = requirementNumber(report.weightValue),
                   .met = report.weightMet});
   // A favoured stats target names the partner's highest stat in its group line.
-  rows.push_back(
-      {.key = "stats",
-       .range = report.favouredStats ? "top" : "min",
-       .value = report.favouredStats ? std::string{StatKeys.at(report.highestStat)} : std::string{},
-       .met = report.statsMet});
+  rows.push_back({.key = "stats",
+                  .range = report.favouredStats ? "top" : "min",
+                  .value = report.favouredStats ? std::string{ChartStatKeys.at(report.highestStat)}
+                                                : std::string{},
+                  .met = report.statsMet});
   for (std::size_t i = 0; i < report.stats.size(); ++i) {
     const game::evolution::StatLine& stat = report.stats.at(i);
     const bool asked = report.favouredStats ? stat.required == game::evolution::FavouredStat
@@ -108,11 +108,11 @@ std::vector<RequirementRow> requirementRows(const RequirementReport& report) {
     if (!asked) {
       continue;
     }
-    rows.push_back({.key = std::string{StatKeys.at(i)},
+    rows.push_back({.key = std::string{ChartStatKeys.at(i)},
                     .range = report.favouredStats
                                  ? std::string{}
                                  : requirementRange(stat.required * stat.divisor, false),
-                    .value = number(stat.stat),
+                    .value = requirementNumber(stat.stat),
                     .met = stat.met});
   }
   if (report.bonus.empty()) {
@@ -122,9 +122,9 @@ std::vector<RequirementRow> requirementRows(const RequirementReport& report) {
   for (const BonusLine& bonus : report.bonus) {
     rows.push_back({.key = std::string{bonusKey(bonus.kind)},
                     .range = bonus.kind == BonusKind::From
-                                 ? number(bonus.required)
+                                 ? requirementNumber(bonus.required)
                                  : requirementRange(bonus.required, bonus.isMaximum),
-                    .value = number(bonus.value),
+                    .value = requirementNumber(bonus.value),
                     .met = bonus.met});
   }
   return rows;
@@ -213,7 +213,7 @@ void ChartRequirements::publishRequirements(const game::evolution::Evolution& ev
     byLevel += std::format(",{}", mega->checkHours);
   }
   set("evoreq.hours", std::move(byLevel));
-  ui_->setSetting(ReadySetting, true);
+  ui_->setSetting(ChartReadySetting, true);
 }
 
 void ChartRequirements::update(const session::GameSession& session) {

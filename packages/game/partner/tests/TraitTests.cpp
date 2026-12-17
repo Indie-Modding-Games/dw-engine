@@ -43,7 +43,7 @@ std::vector<std::string> traitIds(const Partner& partner) {
   return ids;
 }
 
-void evolve(Raising& raising, std::string_view species) {
+void traitEvolve(Raising& raising, std::string_view species) {
   auto changed = raising.partner().lineage().changeSpecies(species, raising.clock());
   REQUIRE_MESSAGE(changed.has_value(), testing::errorOf(changed));
 }
@@ -68,12 +68,12 @@ TEST_CASE("traits: the forms of the current life give theirs while their level l
       {{"line_small", "young"}, {"line_big", "big"}});
   Raising raising(std::move(rules), "line_small");
   CHECK(traitIds(raising.partner()) == std::vector<std::string>{"young@line_small"});
-  evolve(raising, "line_mid");
+  traitEvolve(raising, "line_mid");
   CHECK(traitIds(raising.partner()) ==
         std::vector<std::string>{"young@line_small", "tested@line_mid"});
-  evolve(raising, "line_big");
+  traitEvolve(raising, "line_big");
   CHECK(traitIds(raising.partner()) == std::vector<std::string>{"tested@line_mid", "big@line_big"});
-  evolve(raising, "line_mid");
+  traitEvolve(raising, "line_mid");
   CHECK(traitIds(raising.partner()) ==
         std::vector<std::string>{"young@line_small", "tested@line_mid"});
 }
@@ -90,7 +90,7 @@ TEST_CASE(
     "traits: an old save with no lineage has none of the earlier forms; one with it has them") {
   Raising raising(withTraits({}, {{.id = "young", .effects = {}}}, {{"line_small", "young"}}),
                   "line_small");
-  evolve(raising, "line_big");
+  traitEvolve(raising, "line_big");
   PartnerState saved = raising.partner().lineage().savedState();
   PartnerState old = saved;
   old.lineage.clear();

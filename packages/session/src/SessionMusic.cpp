@@ -1,6 +1,7 @@
 #include <AssetsReadById.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
+#include <SessionConstants.hpp>
 #include <SessionMessages.hpp>
 #include <SessionMusic.hpp>
 
@@ -21,7 +22,6 @@ constexpr std::int64_t DayNightMode = 0;
 constexpr std::int64_t DaySongMode = 1;
 constexpr std::int32_t DayStart = 6;
 constexpr std::int32_t NightStart = 21;
-constexpr std::string_view MusicTableId = "data/music";
 
 } // namespace
 
