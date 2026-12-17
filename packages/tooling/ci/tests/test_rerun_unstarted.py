@@ -29,6 +29,13 @@ class Decide(unittest.TestCase):
         self.assertTrue(rerun)
         self.assertIn("launcher (macos, macos-15)", reason)
 
+    def test_a_mac_never_acquired_and_the_late_publish_it_starved_are_re_run(self):
+        jobs = [job(1, "publish", "success"), job(2, "game-mac (darwin-aarch64)", "cancelled"),
+                job(3, "publish-mac", "failure", "Check that every computer was built")]
+        rerun, reason = decide(jobs, {2: [NOT_ACQUIRED], 3: [EXIT_1]})
+        self.assertTrue(rerun)
+        self.assertIn("game-mac (darwin-aarch64)", reason)
+
     def test_the_weekly_build_without_a_mac_is_re_run(self):
         # Release run 49386388735 (scheduled: nothing to publish).
         jobs = [job(1, "game (darwin-x86_64)", "cancelled"),

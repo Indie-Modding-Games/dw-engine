@@ -12,7 +12,9 @@
 # With --android it decides the same for the Android APKs (android.yml), which also carry the game,
 # dwx and the team's packs: their inputs are the launcher's and the game's and dwx's packages with
 # what those depend on (packages/tooling/packages.py), their files the two APKs of this launcher
-# version and their programs the launcher libraries inside them.
+# version and their programs the launcher libraries inside them. The packs' data and the
+# documentation are not inputs: the phone takes the release's packs from its android-aarch64
+# package, so an APK with older packs inside still plays the new ones.
 #
 # Usage: packages/tooling/ci/launcher_reuse.sh [--android] <previous release's tag>
 # Needs gh (GH_TOKEN), GITHUB_REPOSITORY, a checkout with the history, DWE_LAUNCHER_GATEWAY,
@@ -50,6 +52,7 @@ if $android; then
   mapfile -t game < <(python3 "$root/packages/tooling/packages.py" inputs 'game...' 'dwx...')
   ((${#game[@]} > 0)) || build "packages/tooling/packages.py did not list the game's inputs"
   inputs+=("${game[@]}" ':(exclude,glob)**/tests/**' ':(exclude)packages/testing'
+    ':(exclude)packages/content/packs' ':(exclude,glob)**/*.md'
     packages/tooling/android packages/tooling/stage_android_game.sh
     packages/tooling/package/cook_team_packs.sh .github/workflows/android.yml)
 else

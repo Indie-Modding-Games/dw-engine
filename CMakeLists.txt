@@ -90,6 +90,13 @@ if(BUILD_TESTING)
         add_test(NAME "release scripts: the versions, the launcher's version and the notes"
             COMMAND ${DWE_PYTHON3} -B -m unittest -v test_release
             WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/packages/tooling/ci/tests)
+        add_test(NAME "release scripts: the CI's test parts and its minutes report"
+            COMMAND ${DWE_PYTHON3} -B -m unittest -v test_test_shards test_ci_minutes
+            WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/packages/tooling/ci/tests)
+        add_test(NAME "release scripts: computers join a published release, manifests last"
+            COMMAND ${DWE_PYTHON3} -B -m unittest -v test_release_join test_release_files test_publish_checks
+                test_rerun_unstarted
+            WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/packages/tooling/ci/tests)
         add_test(NAME "release scripts: the Actions caches stay within the budget, the checks' first"
             COMMAND ${DWE_PYTHON3} -B -m unittest -v test_cache_budget
             WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/packages/tooling/ci/tests)

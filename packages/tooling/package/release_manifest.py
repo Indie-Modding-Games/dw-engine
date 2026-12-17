@@ -4,8 +4,10 @@
     release_manifest.py game --package <file> --signature <file.sig> --version <v> --commit <c>
                              --extractor-version <n> [--platform linux-x86_64] [--merge <manifest>]
     release_manifest.py launcher --version <v> --notes <text> --platform <key> <file.sig> <url> ...
+                                 [--merge <latest.json>]
     release_manifest.py check --folder <dist> --pubkey <key.pub> --platform <key> ...
                               [--packs-only <key> ...] [--latest <latest.json>] [--repo <owner/name>] [--commit <sha>]
+                              [--released <names.txt>]
     release_manifest.py verify --pubkey <key.pub> <file> ...
     release_manifest.py has-package --manifest <game-manifest.json> <key>
 
@@ -16,7 +18,8 @@ launcher: latest.json for the launcher's own updater (the Tauri updater format),
 (https://github.com/<repo>/releases/download/<tag>/<name>), which the beta gateway
 (apps/beta-gateway) rewrites to its own address before a launcher sees it. Unlike the API URL
 (.../releases/assets/<id>, still accepted), it stays right when a file is uploaded again.
-The manifest goes to the standard output.
+--merge adds the bundles to the latest.json of a published release of the same launcher version
+(release.yml adds computers to a release one at a time). The manifest goes to the standard output.
 check: the checks before a release is uploaded (packages/tooling/release_local.sh): every file of the folder
 but the manifests has its .sig, which the public key verifies (minisign, as the launcher checks
 it), and a sane size; game-manifest.json and latest.json parse, name exactly the --platform keys and
@@ -28,7 +31,10 @@ latest.json only the --platform ones. latest.json may
 also name a computer's installer kinds (<key>-<installer>, such as linux-x86_64-deb): Tauri's
 updater takes that entry first, so a launcher installed from the .deb updates with a .deb, and
 falls back to the plain key. It prints what it
-checked and fails on the first list of problems.
+checked and fails on the first list of problems. --released lists, one per line, the files a
+published release already has: computers are added to a release later (release.yml), so the folder
+then holds only the new files, and a package or bundle of a released file was checked when it was
+uploaded.
 verify: checks each file's .sig with the public key. Verifying needs the cryptography module.
 has-package: exits 0 when the game manifest names the package <key>, else 1.
 """
@@ -71,12 +77,16 @@ def game(args) -> dict:
 
 
 def launcher(args) -> dict:
-    platforms = {}
+    manifest = {"version": args.version, "notes": args.notes,
+                "pub_date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "platforms": {}}
+    if args.merge:
+        manifest = json.loads(Path(args.merge).read_text(encoding="utf-8"))
+        if manifest.get("version") != args.version:
+            sys.exit("release_manifest: --merge names a launcher manifest of another version")
     for key, sig, url in args.platform:
-        platforms[key] = {"signature": signature_text(Path(sig)), "url": url}
-    return {"version": args.version, "notes": args.notes,
-            "pub_date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "platforms": platforms}
+        manifest["platforms"][key] = {"signature": signature_text(Path(sig)), "url": url}
+    return manifest
 
 
 # The installer kinds Tauri's updater looks for before the plain <os>-<arch> key.
@@ -166,9 +176,13 @@ def check_asset(path: Path, public_key: str, signatures: dict[str, str]) -> list
     return problems
 
 
-def package_problems(folder: Path, key: str, package: dict, signatures: dict[str, str]) -> list[str]:
-    """What a package the game manifest names gets wrong against the file in the folder."""
+def package_problems(folder: Path, key: str, package: dict, signatures: dict[str, str],
+                     released: set[str] = frozenset()) -> list[str]:
+    """What a package the game manifest names gets wrong against the file in the folder (none for a file the
+    release already has and the folder does not)."""
     path = folder / package["asset"]
+    if not path.is_file() and package["asset"] in released:
+        return []
     if not path.is_file():
         return [f"game-manifest.json: {key} names {package['asset']}, not in the folder"]
     problems = []
@@ -182,7 +196,7 @@ def package_problems(folder: Path, key: str, package: dict, signatures: dict[str
 
 
 def manifest_problems(folder: Path, wanted_commit: str, packages_wanted: set[str],
-                      signatures: dict[str, str]) -> list[str]:
+                      signatures: dict[str, str], released: set[str] = frozenset()) -> list[str]:
     problems = []
     try:
         manifest = json.loads((folder / "game-manifest.json").read_text(encoding="utf-8"))
@@ -197,13 +211,28 @@ def manifest_problems(folder: Path, wanted_commit: str, packages_wanted: set[str
         if set(packages) != packages_wanted:
             problems.append(f"game-manifest.json: names {sorted(packages)}, not {sorted(packages_wanted)}")
         for key, package in packages.items():
-            problems += package_problems(folder, key, package, signatures)
+            problems += package_problems(folder, key, package, signatures, released)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         problems.append(f"game-manifest.json: unreadable ({error!r})")
     return problems
 
 
-def latest_problems(args, platforms: set[str], signatures: dict[str, str], names: set[str]) -> list[str]:
+def bundle_problems(key: str, bundle: dict, repo: str, signatures: dict[str, str], names: set[str],
+                    released: set[str]) -> list[str]:
+    name = bundle["url"].rsplit("/", 1)[-1]
+    # A bundle the release already has was checked when it was uploaded.
+    if name in released and name not in names:
+        problem = bundle_url_problem(key, bundle["url"], repo, released)
+        return [problem] if problem else []
+    problems = []
+    if bundle["signature"] not in signatures.values():
+        problems.append(f"latest.json: {key}'s signature is not one of the folder's files")
+    problem = bundle_url_problem(key, bundle["url"], repo, names)
+    return problems + ([problem] if problem else [])
+
+
+def latest_problems(args, platforms: set[str], signatures: dict[str, str], names: set[str],
+                    released: set[str] = frozenset()) -> list[str]:
     problems = []
     try:
         latest = json.loads(Path(args.latest).read_text(encoding="utf-8"))
@@ -212,11 +241,7 @@ def latest_problems(args, platforms: set[str], signatures: dict[str, str], names
         bundles = latest.get("platforms", {})
         problems += latest_key_problems(bundles, platforms)
         for key, bundle in bundles.items():
-            if bundle["signature"] not in signatures.values():
-                problems.append(f"latest.json: {key}'s signature is not one of the folder's files")
-            problem = bundle_url_problem(key, bundle["url"], args.repo, names)
-            if problem:
-                problems.append(problem)
+            problems += bundle_problems(key, bundle, args.repo, signatures, names, released)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         problems.append(f"latest.json: unreadable ({error!r})")
     return problems
@@ -229,13 +254,16 @@ def check(args) -> None:
     packages_wanted = platforms | set(args.packs_only)
     problems = []
     signatures = {}
+    released = set()
+    if getattr(args, "released", None):
+        released = set(Path(args.released).read_text(encoding="utf-8").split())
     files = sorted(p for p in folder.iterdir() if p.is_file())
     for path in files:
         problems += check_asset(path, public_key, signatures)
 
-    problems += manifest_problems(folder, args.commit, packages_wanted, signatures)
+    problems += manifest_problems(folder, args.commit, packages_wanted, signatures, released)
     if args.latest:
-        problems += latest_problems(args, platforms, signatures, {f.name for f in files})
+        problems += latest_problems(args, platforms, signatures, {f.name for f in files}, released)
 
     if problems:
         sys.exit("release_manifest: the release is not ready:\n  " + "\n  ".join(problems))
@@ -262,6 +290,7 @@ def main():
     l.add_argument("--version", required=True)
     l.add_argument("--notes", default="")
     l.add_argument("--platform", nargs=3, action="append", default=[], metavar=("KEY", "SIG", "URL"))
+    l.add_argument("--merge")
     c = commands.add_parser("check")
     c.add_argument("--folder", required=True)
     c.add_argument("--pubkey", required=True)
@@ -270,6 +299,7 @@ def main():
     c.add_argument("--latest")
     c.add_argument("--repo", default="Indie-Modding-Games/dw-engine")
     c.add_argument("--commit", default="")
+    c.add_argument("--released")
     v = commands.add_parser("verify")
     v.add_argument("--pubkey", required=True)
     v.add_argument("files", nargs="+")

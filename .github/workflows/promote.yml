@@ -1,11 +1,15 @@
 name: Promote
 
 # Makes a tested prerelease the stable release, by hand only (Actions > Promote > Run workflow,
-# with its tag): the launcher's «Estable» channel. Nothing is built or signed again: the same
-# release, with the same files, signatures and manifests that the «Pruebas» channel tested,
-# stops being a prerelease and becomes the repository's latest release, with notes of the changes
-# since the previous stable one. A fix goes the same way: a pull request to main, its prerelease,
-# then this. apps/docs/modules/apps/launcher.md explains the channels.
+# with its tag): the launcher's «Estable» channel. Nothing that the «Pruebas» channel tested is
+# built or signed again: the same release, with the same files, signatures and manifests, stops
+# being a prerelease and becomes the repository's latest release, with notes of the changes since
+# the previous stable one. A prerelease usually has no Intel Mac package (release.yml builds it
+# only in its full builds): it is built here from the release's commit and added to the release
+# first (packages/tooling/ci/join_release.sh), so a stable release always has every computer. A
+# prerelease still missing another computer is refused: re-run the failed jobs of its Release run
+# first. A fix goes the same way: a pull request to main, its prerelease, then this.
+# apps/docs/modules/apps/launcher.md explains the channels.
 on:
   workflow_dispatch:
     inputs:
@@ -20,17 +24,24 @@ concurrency:
   group: promote
   cancel-in-progress: false
 
+env:
+  DWE_LAUNCHER_PUBKEY: ${{ vars.DWE_SIGNING_PUBKEY }}
+
 jobs:
-  promote:
+  # Only a published prerelease of release.yml's versions, newer than the stable release, with
+  # every computer but the Intel Mac.
+  check:
     runs-on: ubuntu-24.04
+    outputs:
+      stable: ${{ steps.release.outputs.stable }}
+      commit: ${{ steps.release.outputs.commit }}
+      intel: ${{ steps.release.outputs.intel }}
     env:
       TAG: ${{ inputs.tag }}
       GH_TOKEN: ${{ github.token }}
-      DWE_LAUNCHER_PUBKEY: ${{ vars.DWE_SIGNING_PUBKEY }}
     steps:
       - uses: actions/checkout@v4
 
-      # Only a published prerelease of this workflow's versions, newer than the stable release.
       - name: Check the release
         id: release
         run: |
@@ -52,7 +63,115 @@ jobs:
               exit 1
             }
           fi
-          echo "stable=$stable" >> "$GITHUB_OUTPUT"
+          gh release download "$TAG" -p game-manifest.json -D "$RUNNER_TEMP"
+          manifest="$RUNNER_TEMP/game-manifest.json"
+          missing=()
+          for key in linux-x86_64 windows-x86_64 darwin-aarch64 android-aarch64; do
+            python3 packages/tooling/package/release_manifest.py has-package --manifest "$manifest" "$key" \
+              || missing+=("$key")
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "$TAG has no ${missing[*]} yet: re-run the failed jobs of its Release run, then promote it" >&2
+            exit 1
+          fi
+          intel=true
+          if python3 packages/tooling/package/release_manifest.py has-package --manifest "$manifest" darwin-x86_64; then
+            intel=false
+          fi
+          {
+            echo "stable=$stable"
+            echo "commit=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["commit"])' "$manifest")"
+            echo "intel=$intel"
+          } >> "$GITHUB_OUTPUT"
+
+  # The Intel Mac package of the release's commit, by release.yml's steps
+  # (.github/actions/game-package), on main's caches.
+  intel:
+    needs: check
+    if: needs.check.outputs.intel == 'true'
+    runs-on: macos-15
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.check.outputs.commit }}
+
+      - name: Restore the vcpkg binary cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/vcpkg-cache
+          key: vcpkg-release-darwin-x86_64-llvm22-${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
+          restore-keys: vcpkg-release-darwin-x86_64-
+
+      - name: Restore the compiler cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/ccache
+          key: ccache-release-darwin-x86_64-${{ github.run_id }}
+          restore-keys: ccache-release-darwin-x86_64-
+
+      - name: Game package
+        uses: ./.github/actions/game-package
+        with:
+          platform: darwin-x86_64
+          arch: x64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game-darwin-x86_64
+          path: |
+            dist/dwe-beta-*-darwin-x86_64.tar.xz
+            dist/source.json
+          if-no-files-found: error
+
+  # Signed and added to the release, its manifests rewritten with it (the launcher's universal
+  # macOS bundle already serves Intel Macs). The scripts are this workflow's (main's).
+  join-intel:
+    needs: [check, intel]
+    runs-on: ubuntu-24.04
+    env:
+      TAG: ${{ inputs.tag }}
+      PLATFORMS: darwin-x86_64
+      GH_TOKEN: ${{ github.token }}
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.DWE_SIGNING_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.DWE_SIGNING_KEY_PASSWORD }}
+      COMMIT: ${{ needs.check.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: game-darwin-x86_64
+          path: artifacts/game-darwin-x86_64
+
+      - name: Check that the package is the release's
+        run: |
+          python3 packages/tooling/ci/packages.py verify --folder artifacts --tree "$(git rev-parse "$COMMIT^{tree}")" \
+            --platform darwin-x86_64
+
+      - name: Signer
+        uses: ./.github/actions/release-signer
+
+      - name: Sign the package and add it to the manifests
+        run: packages/tooling/ci/join_release.sh mac artifacts dist
+
+      - name: Add it to the release
+        run: python3 -B packages/tooling/ci/release_join.py upload --tag "$TAG" --dir dist
+
+  promote:
+    needs: [check, join-intel]
+    if: >-
+      ${{ !cancelled() && needs.check.result == 'success'
+      && contains(fromJSON('["success", "skipped"]'), needs.join-intel.result) }}
+    runs-on: ubuntu-24.04
+    env:
+      TAG: ${{ inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
 
       # The files as a launcher gets them: every signature, both manifests and latest.json's URLs.
       - name: Check the files
@@ -67,18 +186,14 @@ jobs:
           for platform in linux-x86_64 windows-x86_64 darwin-aarch64 darwin-x86_64; do
             platform_args+=(--platform "$platform")
           done
-          # Releases from the phone's packs on also name android-aarch64 (the team's packs, no launcher).
-          if python3 packages/tooling/package/release_manifest.py has-package \
-            --manifest "$RUNNER_TEMP/files/game-manifest.json" android-aarch64; then
-            platform_args+=(--packs-only android-aarch64)
-          fi
+          platform_args+=(--packs-only android-aarch64)
           python3 packages/tooling/package/release_manifest.py check --folder "$RUNNER_TEMP/files" \
             --pubkey "$RUNNER_TEMP/key.pub" "${platform_args[@]}" --latest "$RUNNER_TEMP/files/latest.json" \
             --repo "$GITHUB_REPOSITORY" --commit "$commit"
 
       - name: Publish as the stable release
         env:
-          STABLE: ${{ steps.release.outputs.stable }}
+          STABLE: ${{ needs.check.outputs.stable }}
         run: |
           version="${TAG#v}"
           args=(-f tag_name="$TAG")

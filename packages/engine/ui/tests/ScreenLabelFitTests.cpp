@@ -129,9 +129,11 @@ TEST_CASE("the randomizer's setup says what Chaos turns on, and when only some o
   CHECK(ui.elementText(Document, "about") == "Every option off: the game as it is.");
 }
 
-TEST_CASE("every screen's labels stay inside their boxes in every skin and language") {
+namespace {
+
+void checkEveryScreenFits(std::size_t part) {
   const std::vector<std::string> names = documents();
-  for (const std::string_view language : Languages) {
+  for (const std::string_view language : testlang::shippedLanguagesPart(part, 4)) {
     CAPTURE(language);
     const auto screen = screenIn("hud", language);
     for (const std::string& name : names) {
@@ -155,6 +157,24 @@ TEST_CASE("every screen's labels stay inside their boxes in every skin and langu
       }
     }
   }
+}
+
+} // namespace
+
+TEST_CASE("every screen's labels stay inside their boxes in every skin and language (part 1)") {
+  checkEveryScreenFits(0);
+}
+
+TEST_CASE("every screen's labels stay inside their boxes in every skin and language (part 2)") {
+  checkEveryScreenFits(1);
+}
+
+TEST_CASE("every screen's labels stay inside their boxes in every skin and language (part 3)") {
+  checkEveryScreenFits(2);
+}
+
+TEST_CASE("every screen's labels stay inside their boxes in every skin and language (part 4)") {
+  checkEveryScreenFits(3);
 }
 
 } // namespace dwe::ui::labelfit

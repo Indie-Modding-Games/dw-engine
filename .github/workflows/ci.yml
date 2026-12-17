@@ -1,32 +1,34 @@
 name: CI
 
-# The checks of a pull request to main (apps/docs/contributing.md). main's ruleset requires the jobs
-# linux, windows and launcher-version. Only a pull request's newest commit is checked: a newer push
-# cancels the run of the older one. Nothing runs on main itself: a squash-merged pull request
-# already passed these checks (release.yml builds main and keeps the compiler caches these jobs
-# start from warm).
+# The checks of a pull request to main and of main's merge queue (apps/docs/contributing.md#workflow).
+# main's ruleset requires the job checks, which passes when linux, its linux-test parts, windows,
+# launcher-version and, in the merge queue, the package jobs passed or had nothing to do. Only a
+# pull request's newest commit is checked: a newer push cancels the run of the older one.
+#
+# A draft pull request runs the lint, the builds and the tests of what it changes (linux,
+# linux-test, launcher, mapper); marking it ready for review runs the rest. The merge queue runs
+# the required jobs again on the pull request squashed onto main, and builds there the release's
+# game packages, which release.yml then signs and publishes instead of building them again. Every
+# night (schedule) and by hand everything runs on main: every test, the performance budget and the
+# map editor's and the launcher's checks.
 #
 # A pull request that only touches documentation builds nothing: the workflow still runs (a
 # required check that never reports would hold the pull request forever), and the jobs with
 # nothing to check are skipped, which counts as passed. The linux and windows jobs build and test
 # only the packages the change reaches (packages/tooling/packages.py affected); all of them when a global
-# input, this workflow or its scripts changed, with the full-ci label and when run by hand.
-# release.yml's pr-caches job runs every test on main after the merge.
+# input, this workflow or its scripts changed, with the full-ci label and when run by hand or at night.
+# A change that cannot change what a screen shows runs one slice of the ui tests (packages.py ui-tests).
 #
 # The compiler caches: main's, saved by release.yml, plus the entries the pull request compiled
 # itself in its earlier runs (.github/actions/pr-ccache), so a new push compiles only what it
 # changed. cleanup.yml deletes a pull request's caches when it closes.
 #
-# The package jobs build the release's game packages, unsigned, from the pull request's head, so
-# the merge only has to sign and publish them (release.yml finds them by the code's tree). They
-# need no secret and save no cache. The macOS ones only run when the pull request touches what
-# only the macOS build exercises (or carries the full-ci label): macOS runners are scarce and slow,
-# and the merge builds the macOS packages the pull request left out.
-#
-# What a release builds is checked here too, so it breaks on the pull request and not on main:
+# What a release builds is checked on the pull request, so it breaks there and not on main:
 # android-configure configures the Android builds on every code change, the whole android.yml runs
 # when Android's own inputs change, the launcher's tests run on Windows when it changes, and
-# release-dry-run tries the publish job's checks when they change.
+# release-dry-run tries the publish job's checks when they change. perf, the performance budget,
+# runs when the pull request touches what it measures or carries the perf label, and every night.
+# A label added after the push counts from the next push (or a close and reopen).
 #
 # Left out of this path, as too slow for every pull request: clang-tidy, the documentation site,
 # the engine's tests on Windows itself (platform-check.yml, weekly and by hand) and the format and
@@ -35,6 +37,10 @@ name: CI
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  merge_group:
+  schedule:
+    - cron: "23 3 * * *"
   workflow_dispatch:
 
 permissions:
@@ -47,8 +53,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # What the pull request changes: code (anything but the documentation and the map editor), the
-  # launcher, the map editor, the macOS build, and whether its merge makes a release.
+  # What the pull request or the merge queue's entry changes: code (anything but the documentation
+  # and the map editor), the launcher, the map editor, the macOS build, whether its merge makes a
+  # release, and which jobs this event runs.
   changes:
     name: changes
     runs-on: ubuntu-24.04
@@ -66,6 +73,11 @@ jobs:
       filters: ${{ steps.changes.outputs.filters }}
       code-filters: ${{ steps.changes.outputs.code-filters }}
       build-code: ${{ steps.changes.outputs.build-code }}
+      ui-tests: ${{ steps.changes.outputs.ui-tests }}
+      perf: ${{ steps.changes.outputs.perf }}
+      draft: ${{ steps.changes.outputs.draft }}
+      extras: ${{ steps.changes.outputs.extras }}
+      pr: ${{ steps.changes.outputs.pr }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -76,8 +88,13 @@ jobs:
       - name: List what changed
         id: changes
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
           FULL_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'full-ci') }}
+          PERF_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'perf') }}
+          DRAFT: ${{ github.event.pull_request.draft == true }}
+          EVENT: ${{ github.event_name }}
+          QUEUE_REF: ${{ github.event.merge_group.head_ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           if [[ -n "$BASE" ]] && base="$(git merge-base "$BASE" HEAD)"; then
             files="$(git diff-tree -r --name-only "$base" HEAD)"
@@ -123,6 +140,24 @@ jobs:
             macos=true
           fi
           [[ "$FULL_LABEL" == true ]] && macos=true
+          # What the performance budget measures (packages/testing/perf): the start to the main menu
+          # (the platform layer, the renderer, the assets, scripts, modules and UI it loads), the
+          # simulator's battle frame and the memory of many species, and how they are built. Other
+          # changes are measured at night.
+          perf=false
+          perf_paths='^(packages/testing/perf/|packages/engine/(core|platform|render|rhi|assets|scene|animation|video|'
+          perf_paths+='modules|script|ui)/|apps/(game|sim)/|packages/game/battle/|packages/tooling/cmake/|'
+          perf_paths+='packages/tooling/triplets/|CMakePresets\.json$|vcpkg\.json$|vendors/|\.devcontainer/Dockerfile$|'
+          perf_paths+='\.github/workflows/ci\.yml$)'
+          grep -qE "$perf_paths" <<<"$files" && perf=true
+          [[ "$PERF_LABEL" == true || "$EVENT" == schedule || "$EVENT" == workflow_dispatch ]] && perf=true
+          # The checks that are not required run on a pull request that is ready for review, at
+          # night and by hand; not on a draft nor in the merge queue (the pull request ran them).
+          extras=true
+          [[ "$DRAFT" == true || "$EVENT" == merge_group ]] && extras=false
+          [[ "$code" == true && "$extras" == true ]] || perf=false
+          pr="$PR_NUMBER"
+          [[ "$QUEUE_REF" =~ /pr-([0-9]+)- ]] && pr="${BASH_REMATCH[1]}"
           release_scripts=false
           release_paths='^(\.github/workflows/(release|android)\.yml$|packages/tooling/ci/(publish_checks\.py|'
           release_paths+='sign_apks\.sh|tests/sign_apks_dry_run\.sh)$)'
@@ -138,6 +173,7 @@ jobs:
           filters=""
           code_filters=""
           build_code=true
+          ui_tests=full
           full_paths='^(\.github/workflows/ci\.yml|\.github/actions/|packages/tooling/dev\.sh|packages/tooling/packages\.py|packages/tooling/ci/)'
           if [[ -n "$base" && "$FULL_LABEL" != true ]] && ! grep -qE "$full_paths" <<<"$files"; then
             selected="$(python3 packages/tooling/packages.py affected --kinds --base "$base" \
@@ -146,6 +182,7 @@ jobs:
             if [[ -n "$(comm -13 <(echo "$selected") <(echo "$every") | sed '/^$/d')" ]]; then
               filters="$(sed '/^$/d; s/^/--filter /' <<<"${selected:-repo}" | tr '\n' ' ')"
             fi
+            ui_tests="$(python3 packages/tooling/packages.py ui-tests --base "$base")"
             code_selected="$(python3 packages/tooling/packages.py affected --kinds --part code --base "$base" \
               | awk -F'\t' '$2 == "cmake" || $2 == "repo" { print $1 }' | sort)"
             if [[ -z "$code_selected" ]]; then
@@ -154,18 +191,23 @@ jobs:
               code_filters="$(sed '/^$/d; s/^/--filter /' <<<"$code_selected" | tr '\n' ' ')"
             fi
           fi
-          # The package jobs' matrix (packages/tooling/ci/packages.py has each computer's runner):
-          # Linux and Windows when the merge makes a release, macOS when the macOS build changed,
-          # even if the merge publishes nothing (a change to its own actions); empty: none.
+          # The package jobs' matrix, in the merge queue only (packages/tooling/ci/packages.py has
+          # each computer's runner): Linux and Windows when the merge makes a release, Apple
+          # silicon when the macOS build changed, even if the merge publishes nothing (a change to
+          # its own actions); empty: none. The Intel Mac package is built by the weekly and the
+          # full builds and on promotion to stable, never for a pull request.
           platforms=()
-          [[ "$release" == true ]] && platforms+=(--platform linux-x86_64 --platform windows-x86_64)
-          [[ "$macos" == true ]] && platforms+=(--platform darwin-aarch64 --platform darwin-x86_64)
+          if [[ "$EVENT" == merge_group ]]; then
+            [[ "$release" == true ]] && platforms+=(--platform linux-x86_64 --platform windows-x86_64)
+            [[ "$macos" == true ]] && platforms+=(--platform darwin-aarch64)
+          fi
           package_matrix=""
           if [[ ${#platforms[@]} -gt 0 ]]; then
             package_matrix="$(python3 packages/tooling/ci/packages.py matrix "${platforms[@]}")"
           fi
           echo "code=$code launcher=$launcher launcher-app=$launcher_app android=$android macos=$macos" \
             "release-scripts=$release_scripts mapper=$mapper release=$release base=$base"
+          echo "draft=$DRAFT extras=$extras perf=$perf ui-tests=$ui_tests pr=${pr:-none}"
           echo "package matrix: ${package_matrix:-none}"
           echo "packages: ${filters:-all}"
           echo "code: $([[ "$build_code" == true ]] && echo "${code_filters:-all}" || echo none)"
@@ -183,11 +225,16 @@ jobs:
             echo "filters=$filters"
             echo "code-filters=$code_filters"
             echo "build-code=$build_code"
+            echo "ui-tests=$ui_tests"
+            echo "perf=$perf"
+            echo "draft=$DRAFT"
+            echo "extras=$extras"
+            echo "pr=$pr"
           } >> "$GITHUB_OUTPUT"
 
-  # Required. The format and the lint of the changed files, then the packages the change reaches
-  # built for Linux (debug, warnings as errors) and their tests; the tests that need the player's
-  # disc or extracted content skip.
+  # Part of the required checks. The format and the lint of the changed files, then the packages the
+  # change reaches built for Linux (debug, warnings as errors); their tests run on the linux-test
+  # machines.
   linux:
     name: linux
     needs: changes
@@ -199,13 +246,19 @@ jobs:
       packages: read
       # Deleting the pull request's older compiler cache entries (.github/actions/pr-ccache).
       actions: write
+    outputs:
+      tests: ${{ steps.split.outcome == 'success' }}
+      chaos: ${{ steps.split.outputs.chaos }}
     env:
       PRESET: ci
+      # The machines the tests are split over (the linux-test job's matrix).
+      TEST_PARTS: 6
       GH_TOKEN: ${{ github.token }}
       BASE: ${{ needs.changes.outputs.base }}
       FILTERS: ${{ needs.changes.outputs.filters }}
       CODE_FILTERS: ${{ needs.changes.outputs.code-filters }}
       BUILD_CODE: ${{ needs.changes.outputs.build-code }}
+      UI_TESTS: ${{ needs.changes.outputs.ui-tests }}
       DWE_CCACHE_SIZE: 4G
     steps:
       # The runner context only exists inside steps, so the cache folders go to the job here.
@@ -314,29 +367,110 @@ jobs:
           mode: save
           name: ci-linux
 
-      - name: Test
+      # The tests run on the linux-test machines (below): the build's ctest entries are split in
+      # parts by the time each took on a runner (packages/tooling/ci/test_shards.py), and the test
+      # programs and what they read from the build folder go to them in one archive.
+      - name: Split the tests
+        id: split
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
-          read -ra filters <<<"$FILTERS"
-          [[ -z "$FILTERS" ]] || filters+=(--no-tests=ignore)
-          packages/tooling/dev.sh test "${filters[@]}" -j "$(nproc)"
+          labels=()
+          for name in $FILTERS; do [[ "$name" == --filter ]] || labels+=("$name"); done
+          select=()
+          if ((${#labels[@]})); then select=(-L "^($(IFS='|'; echo "${labels[*]}"))\$"); fi
+          mkdir -p build/ci-tests
+          packages/tooling/dev.sh shell -c "ctest --preset $PRESET ${select[*]@Q} --show-only=json-v1" \
+            > build/ci-tests/listing.json
+          smoke=()
+          [[ "$UI_TESTS" == smoke ]] && smoke=(--smoke ui)
+          python3 -B packages/tooling/ci/test_shards.py plan --listing build/ci-tests/listing.json \
+            --parts "$TEST_PARTS" --out build/ci-tests --exclude game.chaos "${smoke[@]}"
+          python3 -B packages/tooling/ci/test_shards.py check --listing build/ci-tests/listing.json \
+            --dir build/ci-tests --exclude game.chaos "${smoke[@]}"
+          chaos="$(python3 -c 'import json, sys; print(str(any(t["name"] == "game.chaos" for t in json.load(open(sys.argv[1]))["tests"])).lower())' build/ci-tests/listing.json)"
+          echo "chaos=$chaos" >> "$GITHUB_OUTPUT"
 
-      # D11: optional content removed or broken at random; the game still mounts, loads a save
-      # and plays (apps/docs/architecture/optional-content.md). Whenever the game's tests were built.
+      # Everything a test reads from the build folder but the objects, the static libraries and
+      # the dependencies' build trees.
+      - name: Pack the tests
+        if: steps.split.outcome == 'success'
+        run: packages/tooling/ci/pack_tests.sh build/ci build/ci-tests "$RUNNER_TEMP/tests.tar.zst"
+
+      - name: Keep the tests for the test machines
+        if: steps.split.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-tests
+          path: ${{ runner.temp }}/tests.tar.zst
+          retention-days: 1
+          compression-level: 0
+
+  # Part of the required checks. One part of the linux job's tests per machine, at once; the tests
+  # that need the player's disc or extracted content skip. Part 1 also runs the chaos test (D11):
+  # optional content removed or broken at random, the game still mounts, loads a save and plays
+  # (apps/docs/architecture/optional-content.md).
+  linux-test:
+    name: linux-test (${{ matrix.part }})
+    needs: linux
+    if: needs.linux.outputs.tests == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
+    permissions:
+      contents: read
+      packages: read
+    env:
+      PRESET: ci
+      PART: ${{ matrix.part }}
+      CHAOS: ${{ needs.linux.outputs.chaos }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Development image
+        run: packages/tooling/ci/image.sh dev
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-tests
+          path: ${{ runner.temp }}
+
+      - name: Unpack the tests
+        run: tar --zstd -xf "$RUNNER_TEMP/tests.tar.zst"
+
+      - name: Test
+        run: |
+          # ctest reads the list from the build folder, so the path is absolute.
+          list="$PWD/build/ci-tests/part-$PART.txt"
+          if [[ ! -s "$list" ]]; then echo "Part $PART has no tests"; exit 0; fi
+          sed 's/^/  /' "$list"
+          packages/tooling/dev.sh shell -c "ctest --preset $PRESET --tests-from-file $list -j \$(nproc) \
+            --output-junit $PWD/build/ci-tests/junit-$PART.xml"
+
       - name: Chaos test
-        if: >-
-          ${{ !cancelled() && steps.build.outcome == 'success'
-          && hashFiles('build/ci/apps/game/dwe_game_tests') != '' }}
-        run: packages/tooling/dev.sh test -R '^game\.chaos$'
+        if: ${{ !cancelled() && matrix.part == 1 && env.CHAOS == 'true' }}
+        run: packages/tooling/dev.sh shell -c "ctest --preset $PRESET -R '^game\.chaos\$'"
 
-  # The performance budget (apps/docs/guides/perf-budget.md): the game's start to its main menu, dwe-sim's battle
+      # Each entry's seconds on a runner, for packages/tooling/ci/test_shards.py timings.
+      - name: Keep the test times
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-times-${{ matrix.part }}
+          path: build/ci-tests/junit-${{ matrix.part }}.xml
+          if-no-files-found: ignore
+          retention-days: 30
+
+  # Not required. The performance budget (apps/docs/guides/perf-budget.md): the game's start to its main menu, dwe-sim's battle
   # frame time and its memory with 1000 synthetic species, each against main's number in
   # packages/testing/perf/baseline.json; a number over its margin fails and says which. Built as players get it
   # (linux-clang-release: optimized, no sanitizers), on the objects release.yml's pr-caches job saves from main.
   perf:
     name: perf
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.perf == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     permissions:
@@ -391,13 +525,13 @@ jobs:
           path: build/linux-clang-release/packages/testing/perf/perf-*.json
           if-no-files-found: ignore
 
-  # Required. The same sources cross-compiled for Windows with clang-cl and the MSVC library, the
+  # Part of the required checks. The same sources cross-compiled for Windows with clang-cl and the MSVC library, the
   # release's toolchain: built, tests included, but not run (platform-check.yml runs them on
   # Windows).
   windows:
     name: windows
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.draft != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     permissions:
@@ -498,7 +632,9 @@ jobs:
   android-configure:
     name: android-configure
     needs: changes
-    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.android != 'true'
+    if: >-
+      needs.changes.outputs.code == 'true' && needs.changes.outputs.android != 'true'
+      && needs.changes.outputs.extras == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -548,29 +684,24 @@ jobs:
   android:
     name: android
     needs: changes
-    if: needs.changes.outputs.android == 'true'
+    if: needs.changes.outputs.android == 'true' && needs.changes.outputs.extras == 'true'
     permissions:
       contents: read
       packages: read
       actions: write
     uses: ./.github/workflows/android.yml
 
-  # Not required. The release's game package of each computer, built by the same steps as
-  # release.yml's game job (.github/actions/game-package) from the pull request's head commit,
-  # not GitHub's temporary merge commit: when the pull request is up to date with main, its
-  # squash merge has this tree, and release.yml publishes these files instead of building them
-  # again. Unsigned: only release.yml's publish job holds the key. A fork's pull request skips
-  # them (its merge builds the packages on main). main's caches are only read here; the pull
-  # request keeps the compiler cache entries it adds (.github/actions/pr-ccache). Linux and
-  # Windows when the merge makes a release; the two macOS ones only when changes says macos (its
-  # package-matrix), and otherwise the merge builds them.
+  # Part of the required checks in the merge queue. The release's game package of each computer,
+  # built by the same steps as release.yml's game job (.github/actions/game-package) from the merge
+  # queue's commit: main moves to that very commit, so release.yml finds these files by its tree
+  # and publishes them instead of building them again. Unsigned: only release.yml's publish job
+  # holds the key. main's caches are only read here. Linux and Windows when the merge makes a
+  # release, Apple silicon when changes says macos (its package-matrix); release.yml builds the
+  # others.
   package:
     name: package (${{ matrix.platform }})
     needs: changes
-    if: >-
-      needs.changes.outputs.package-matrix != ''
-      && github.event_name == 'pull_request'
-      && github.event.pull_request.head.repo.full_name == github.repository
+    if: needs.changes.outputs.package-matrix != '' && github.event_name == 'merge_group'
     strategy:
       fail-fast: false
       # The computers, their runners and the macOS timeouts: packages/tooling/ci/packages.py's JOBS.
@@ -583,8 +714,6 @@ jobs:
       actions: write
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
 
       # main's caches of the release build (release.yml's game job saves them).
       - name: Restore the MSVC libraries and the Windows SDK
@@ -608,20 +737,13 @@ jobs:
           key: ccache-release-${{ matrix.platform }}-${{ github.run_id }}
           restore-keys: ccache-release-${{ matrix.platform }}-
 
-      - name: Restore the pull request's compiler cache
-        id: pr-ccache
-        uses: ./.github/actions/pr-ccache
-        with:
-          mode: restore
-          name: release-${{ matrix.platform }}
-
       - name: Game package
         id: package
         uses: ./.github/actions/game-package
         with:
           platform: ${{ matrix.platform }}
           arch: ${{ matrix.arch }}
-          pr: ${{ github.event.pull_request.number }}
+          pr: ${{ needs.changes.outputs.pr }}
 
       # vcpkg prints only the paths of a failed port's logs; their ends say why.
       - name: Show the logs of a failed vcpkg step
@@ -643,14 +765,6 @@ jobs:
           if [[ "$RUNNER_OS" == macOS ]]; then ccache --show-stats || true
           else packages/tooling/dev.sh shell -c 'ccache --show-stats' || true; fi
 
-      - name: Save the pull request's compiler cache
-        if: always() && steps.pr-ccache.outcome == 'success'
-        continue-on-error: true
-        uses: ./.github/actions/pr-ccache
-        with:
-          mode: save
-          name: release-${{ matrix.platform }}
-
       # Named by the tree, which is how release.yml looks for it (packages/tooling/ci/packages.py plan).
       # The last step: a package job that uploaded has succeeded.
       - uses: actions/upload-artifact@v4
@@ -662,7 +776,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  # Required. The launcher's version can ship (packages/tooling/ci/launcher_version.sh): installed
+  # Part of the required checks. The launcher's version can ship (packages/tooling/ci/launcher_version.sh): installed
   # launchers update only to a higher version. Seconds, and run on every pull request: the newest
   # release may be newer than the pull request's base.
   launcher-version:
@@ -684,7 +798,7 @@ jobs:
   launcher:
     name: launcher
     needs: changes
-    if: needs.changes.outputs.launcher == 'true'
+    if: needs.changes.outputs.launcher == 'true' && github.event_name != 'merge_group'
     runs-on: ubuntu-24.04
     env:
       GH_TOKEN: ${{ github.token }}
@@ -731,7 +845,8 @@ jobs:
       - name: Release scripts tests
         working-directory: packages/tooling/ci/tests
         run: |
-          python3 -B -m unittest -v test_release test_packages test_publish_checks test_rerun_unstarted
+          python3 -B -m unittest -v test_release test_packages test_publish_checks test_rerun_unstarted \
+            test_release_join test_release_files
           cd ../../package/tests
           python3 -B -m unittest -v test_release_manifest test_third_party_notices
 
@@ -740,7 +855,7 @@ jobs:
   launcher-windows:
     name: launcher (windows)
     needs: changes
-    if: needs.changes.outputs.launcher-app == 'true'
+    if: needs.changes.outputs.launcher-app == 'true' && needs.changes.outputs.extras == 'true'
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
@@ -769,7 +884,7 @@ jobs:
   release-dry-run:
     name: release-dry-run
     needs: changes
-    if: needs.changes.outputs.release-scripts == 'true'
+    if: needs.changes.outputs.release-scripts == 'true' && needs.changes.outputs.extras == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -793,7 +908,7 @@ jobs:
   mapper:
     name: mapper
     needs: changes
-    if: needs.changes.outputs.mapper == 'true'
+    if: needs.changes.outputs.mapper == 'true' && github.event_name != 'merge_group'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
@@ -817,3 +932,20 @@ jobs:
         env:
           DWE_MAPPER_CARGO_DIR: ${{ runner.temp }}/mapper-cargo
         run: packages/tooling/mapper.sh test
+
+  # The one required check (main's ruleset): every job below passed or had nothing to do. A job
+  # that failed, was cancelled or never ran because one it needs failed fails it.
+  checks:
+    name: checks
+    needs: [changes, linux, linux-test, windows, launcher-version, package]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Every required job passed
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          failed="$(jq -r 'to_entries[] | select(.value.result != "success" and .value.result != "skipped")
+            | "\(.key): \(.value.result)"' <<<"$NEEDS")"
+          if [[ -n "$failed" ]]; then echo "::error::Not passed: ${failed//$'\n'/, }"; exit 1; fi
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<<"$NEEDS"

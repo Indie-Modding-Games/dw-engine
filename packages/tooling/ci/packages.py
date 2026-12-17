@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The game packages a pull request's CI builds and release.yml promotes (apps/docs/modules/apps/launcher.md).
+"""The game packages main's merge queue builds (ci.yml) and release.yml promotes (apps/docs/modules/apps/launcher.md).
 
   source                    the name a package built from HEAD carries (VERSION, bug reports):
                             tree-<12 hex digits of HEAD's tree>
@@ -8,20 +8,24 @@
                             the pull request and its head commit, the file's name, size and SHA-256
   matrix --platform P ...    prints the GitHub Actions matrix of the package jobs of those computers
                             (ci.yml's package, release.yml's game)
-  plan --repo R --tree T [--wait S] [--full]
+  plan --repo R --tree T [--wait S] [--full] [--platform P ...]
                             prints, as GITHUB_OUTPUT lines, which packages of tree T a release promotes
                             and which it builds: run (the ci.yml run they come from, or empty),
-                            promoted, build, matrix (the game job's, for build) and caches; it asks
-                            again for up to S seconds while a package is still on its way. --full
-                            builds every package
+                            promoted, build and matrix (every computer built), early and
+                            early-matrix (the Linux runners' ones, which publish first), late and
+                            late-matrix (the macOS ones, which join the release later), mac (the
+                            macOS computers the release ships) and caches; it asks again for up to S
+                            seconds while a package is still on its way. --full builds every package.
+                            --platform names the computers the release ships (default all)
   verify --folder D --tree T --platform P ...
                             checks that D/game-<P>/ holds one package of T with its source.json,
                             for every P
 
-A squash merge of a pull request that is up to date with main gives main a new commit with the
-pull request's tree: the tree, not the commit, says the packages are main's. A pull request
-builds the macOS packages only when it touches the macOS build (ci.yml), so a release promotes
-the computers the pull request built and builds the others. `plan` reads GitHub's API through
+The merge queue tests a pull request squashed onto main and then moves main to that commit: the
+tree, not the commit, says the packages are main's (an older pull request run built from the same
+tree counts too). The queue builds the Apple silicon package only when the pull request touches the
+macOS build and never the Intel Mac one (ci.yml), so a release promotes the computers the queue built
+and builds the others. `plan` reads GitHub's API through
 `gh api` (GH_TOKEN).
 """
 
@@ -114,13 +118,13 @@ class Promotion(NamedTuple):
 
 
 def run_problem(api: Api, repo: str, run_id: int) -> str | None:
-    """Why a run's packages cannot be promoted, or None: a ci.yml run of a pull request from this
-    repository (a fork's run has no say in a release)."""
+    """Why a run's packages cannot be promoted, or None: a ci.yml run of main's merge queue, or of a pull
+    request from this repository (a fork's run has no say in a release)."""
     run = api(f"repos/{repo}/actions/runs/{run_id}")
     if run.get("path") != CI_WORKFLOW:
         return f"run {run_id} is {run.get('path')}, not {CI_WORKFLOW}"
-    if run.get("event") != "pull_request":
-        return f"run {run_id} ran on {run.get('event')}, not a pull request"
+    if run.get("event") not in ("merge_group", "pull_request"):
+        return f"run {run_id} ran on {run.get('event')}, not the merge queue or a pull request"
     if (run.get("head_repository") or {}).get("full_name") != repo:
         return f"run {run_id} is a fork's"
     return None
@@ -181,7 +185,7 @@ def find_run(api: Api, repo: str, tree: str, platforms=PLATFORMS, log=print) -> 
 
 
 def find_with_wait(api: Api, repo: str, tree: str, wait: float, every: float = 15,
-                   sleep=time.sleep, clock=time.monotonic, log=print) -> Promotion | None:
+                   sleep=time.sleep, clock=time.monotonic, log=print, platforms=PLATFORMS) -> Promotion | None:
     """find_run, asked again until `wait` seconds have passed while it finds nothing or a package
     job of the run it found is still running: a package that is still uploading when main's run
     starts is worth a short wait, not a build. A computer the pull request did not build is not
@@ -189,7 +193,7 @@ def find_with_wait(api: Api, repo: str, tree: str, wait: float, every: float = 1
     deadline = clock() + wait
     while True:
         try:
-            found = find_run(api, repo, tree, log=log)
+            found = find_run(api, repo, tree, platforms, log=log)
         except (subprocess.CalledProcessError, ValueError, KeyError, TypeError) as error:
             # GitHub's API failing is no reason to stop a release: it is built instead.
             log(f"cannot ask GitHub ({error})")
@@ -201,14 +205,26 @@ def find_with_wait(api: Api, repo: str, tree: str, wait: float, every: float = 1
         sleep(every)
 
 
-def plan_outputs(found: Promotion | None) -> dict[str, str]:
-    """What release.yml's plan says about the game packages (GITHUB_OUTPUT values)."""
-    promoted = found.platforms if found is not None else ()
-    build = [p for p in PLATFORMS if p not in promoted]
+def on_mac(platform: str) -> bool:
+    return JOBS[platform]["runner"].startswith("macos")
+
+
+def plan_outputs(found: Promotion | None, platforms=PLATFORMS) -> dict[str, str]:
+    """What release.yml's plan says about the game packages of the computers it ships (GITHUB_OUTPUT values)."""
+    promoted = tuple(p for p in (found.platforms if found is not None else ()) if p in platforms)
+    build = [p for p in PLATFORMS if p in platforms and p not in promoted]
+    early = [p for p in build if not on_mac(p)]
+    late = [p for p in build if on_mac(p)]
     # release-caches refreshes the compiler caches of the promoted packages built on Linux.
-    caches = [p for p in promoted if JOBS[p]["runner"].startswith("ubuntu")]
-    return {"run": str(found.run) if found is not None else "", "promoted": " ".join(promoted),
-            "build": " ".join(build), "matrix": json.dumps(matrix(build), separators=(",", ":")),
+    caches = [p for p in promoted if not on_mac(p)]
+
+    def jobs(names):
+        return json.dumps(matrix(names), separators=(",", ":"))
+
+    return {"run": str(found.run) if found is not None and promoted else "", "promoted": " ".join(promoted),
+            "build": " ".join(build), "matrix": jobs(build), "early": " ".join(early), "early-matrix": jobs(early),
+            "late": " ".join(late), "late-matrix": jobs(late),
+            "mac": " ".join(p for p in PLATFORMS if p in platforms and on_mac(p)),
             "caches": json.dumps(caches, separators=(",", ":"))}
 
 
@@ -255,6 +271,7 @@ def main(argv: list[str]) -> int:
     plan.add_argument("--tree", required=True)
     plan.add_argument("--wait", type=float, default=0)
     plan.add_argument("--full", action="store_true")
+    plan.add_argument("--platform", action="append", choices=PLATFORMS)
     check = commands.add_parser("verify")
     check.add_argument("--folder", type=Path, required=True)
     check.add_argument("--tree", required=True)
@@ -276,8 +293,10 @@ def main(argv: list[str]) -> int:
         def log(text: str) -> None:
             print(f"packages: {text}", file=sys.stderr)
 
-        found = None if args.full else find_with_wait(gh_api, args.repo, args.tree, args.wait, log=log)
-        for key, value in plan_outputs(found).items():
+        platforms = tuple(p for p in PLATFORMS if p in (args.platform or PLATFORMS))
+        found = None if args.full else find_with_wait(gh_api, args.repo, args.tree, args.wait, log=log,
+                                                      platforms=platforms)
+        for key, value in plan_outputs(found, platforms).items():
             print(f"{key}={value}")
         return 0
     problems = verify(args.folder, args.tree, args.platform)

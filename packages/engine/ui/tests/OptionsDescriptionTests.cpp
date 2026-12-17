@@ -68,9 +68,10 @@ TEST_CASE("every row's description stays inside its panel, in every skin and bot
   });
 }
 
-TEST_CASE("the options' foot and key hints stay in the window in every skin, in long languages") {
-  constexpr std::array<std::string_view, 4> Languages{"es", "de", "ru", "ja"};
-  forEachLook(Languages, [](Screen& screen) {
+namespace {
+
+void checkFootAndHints(std::span<const std::string_view> languages) {
+  forEachLook(languages, [](Screen& screen) {
     screen.ui->setSetting("options.variant", std::string{"modes.classic_name"});
     screen.ui->setSetting("options.locked.rare_items", true);
     openOnOptions(screen);
@@ -92,6 +93,21 @@ TEST_CASE("the options' foot and key hints stay in the window in every skin, in 
       }
     }
   });
+}
+
+} // namespace
+
+// Two cases of two languages each, so ctest's slices run them side by side.
+TEST_CASE(
+    "the options' foot and key hints stay in the window in every skin, in Spanish and German") {
+  constexpr std::array<std::string_view, 2> Languages{"es", "de"};
+  checkFootAndHints(Languages);
+}
+
+TEST_CASE(
+    "the options' foot and key hints stay in the window in every skin, in Russian and Japanese") {
+  constexpr std::array<std::string_view, 2> Languages{"ru", "ja"};
+  checkFootAndHints(Languages);
 }
 
 } // namespace dwe::ui::optionstest

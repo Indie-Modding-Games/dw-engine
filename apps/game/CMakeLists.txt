@@ -584,7 +584,7 @@ if(BUILD_TESTING)
         DWE_SCHEMA_DIR="${PROJECT_SOURCE_DIR}/packages/content/schemas")
     dwe_apply_options(dwe_game_tests)
     dwe_add_to_package(dwe_game_tests)
-    _dwe_add_tests(game dwe_game_tests 4 ${game_test_sources})
+    _dwe_add_tests(game dwe_game_tests 12 ${game_test_sources})
     # The chaos test on its own too, for CI's named step (D11).
     add_test(NAME game.chaos COMMAND dwe_game_tests "--test-case=chaos:*")
     dwe_label_tests(game.chaos)
