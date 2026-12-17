@@ -14,7 +14,7 @@ using platform::GamepadAxis;
 using platform::GamepadButton;
 
 constexpr double Tick = 1.0 / 60.0;
-constexpr platform::GamepadId Pad = 7;
+constexpr platform::GamepadId NavigationPad = 7;
 
 // Runs one logic tick: navigation reads the input, then the tick closes.
 std::vector<NavCommand> tick(Navigation& navigation, input::InputState& input) {
@@ -27,7 +27,7 @@ std::vector<NavCommand> tick(Navigation& navigation, input::InputState& input) {
 input::InputState withGamepad() {
   input::InputState input{input::defaultActionMap()};
   input.handle(platform::GamepadConnected{
-      .id = Pad, .family = platform::GamepadFamily::Xbox, .name = "pad"});
+      .id = NavigationPad, .family = platform::GamepadFamily::Xbox, .name = "pad"});
   return input;
 }
 
@@ -44,19 +44,22 @@ TEST_CASE("keys, the stick and the pad's D-pad step: the arrows navigate, the D-
   CHECK(tick(navigation, input).empty());
 
   // The pad's D-pad picks the battle's quick stances (apps/docs/architecture/controls.md).
-  input.handle(
-      platform::GamepadButtonChanged{.id = Pad, .button = GamepadButton::DpadUp, .down = true});
+  input.handle(platform::GamepadButtonChanged{
+      .id = NavigationPad, .button = GamepadButton::DpadUp, .down = true});
   CHECK(tick(navigation, input) == std::vector{NavCommand::BattleStanceAggressive});
-  input.handle(
-      platform::GamepadButtonChanged{.id = Pad, .button = GamepadButton::DpadUp, .down = false});
+  input.handle(platform::GamepadButtonChanged{
+      .id = NavigationPad, .button = GamepadButton::DpadUp, .down = false});
   CHECK(tick(navigation, input).empty());
 
   // A stick only counts once it is pushed past the threshold.
-  input.handle(platform::GamepadAxisMoved{.id = Pad, .axis = GamepadAxis::LeftX, .value = 0.3F});
+  input.handle(
+      platform::GamepadAxisMoved{.id = NavigationPad, .axis = GamepadAxis::LeftX, .value = 0.3F});
   CHECK(tick(navigation, input).empty());
-  input.handle(platform::GamepadAxisMoved{.id = Pad, .axis = GamepadAxis::LeftX, .value = 0.9F});
+  input.handle(
+      platform::GamepadAxisMoved{.id = NavigationPad, .axis = GamepadAxis::LeftX, .value = 0.9F});
   CHECK(tick(navigation, input) == std::vector{NavCommand::Right});
-  input.handle(platform::GamepadAxisMoved{.id = Pad, .axis = GamepadAxis::LeftX, .value = 0.0F});
+  input.handle(
+      platform::GamepadAxisMoved{.id = NavigationPad, .axis = GamepadAxis::LeftX, .value = 0.0F});
   CHECK(tick(navigation, input).empty());
 }
 
@@ -72,14 +75,14 @@ TEST_CASE("confirm, cancel and menu come from every device") {
   input.handle(platform::KeyChanged{.key = input::keys::Tab, .down = true, .repeat = false});
   CHECK(tick(navigation, input) == std::vector{NavCommand::Menu});
 
-  input.handle(
-      platform::GamepadButtonChanged{.id = Pad, .button = GamepadButton::South, .down = true});
+  input.handle(platform::GamepadButtonChanged{
+      .id = NavigationPad, .button = GamepadButton::South, .down = true});
   CHECK(tick(navigation, input) == std::vector{NavCommand::Confirm});
-  input.handle(
-      platform::GamepadButtonChanged{.id = Pad, .button = GamepadButton::East, .down = true});
+  input.handle(platform::GamepadButtonChanged{
+      .id = NavigationPad, .button = GamepadButton::East, .down = true});
   CHECK(tick(navigation, input) == std::vector{NavCommand::Cancel});
-  input.handle(
-      platform::GamepadButtonChanged{.id = Pad, .button = GamepadButton::North, .down = true});
+  input.handle(platform::GamepadButtonChanged{
+      .id = NavigationPad, .button = GamepadButton::North, .down = true});
   CHECK(tick(navigation, input) == std::vector{NavCommand::Menu});
   // Held buttons do not repeat.
   CHECK(tick(navigation, input).empty());
@@ -98,10 +101,10 @@ TEST_CASE("Q and E, and the pad's shoulders, step a page's tabs once per press")
   input.handle(platform::KeyChanged{.key = input::keys::E, .down = false, .repeat = false});
 
   input.handle(platform::GamepadButtonChanged{
-      .id = Pad, .button = GamepadButton::LeftShoulder, .down = true});
+      .id = NavigationPad, .button = GamepadButton::LeftShoulder, .down = true});
   CHECK(tick(navigation, input) == std::vector{NavCommand::TabPrevious});
   input.handle(platform::GamepadButtonChanged{
-      .id = Pad, .button = GamepadButton::RightShoulder, .down = true});
+      .id = NavigationPad, .button = GamepadButton::RightShoulder, .down = true});
   // The pad's right shoulder is the battle's next-foe key too: a page with tabs ignores that step,
   // as the battle ignores the tab's (apps/docs/architecture/controls.md).
   CHECK(tick(navigation, input) == std::vector{NavCommand::TabNext, NavCommand::BattleTarget});

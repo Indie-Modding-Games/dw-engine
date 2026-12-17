@@ -14,11 +14,11 @@
 namespace dwe::app {
 namespace {
 
-constexpr std::string_view RowList = "trade.row";
+constexpr std::string_view TradeRowList = "trade.row";
 // The column titles the original draws over the menu (renderMojyaTradeMenu: MAIN_D_801307CC).
 constexpr std::string_view LabelBlock = "script_menu_trade_label";
 
-std::int32_t lineOf(const session::ItemTraderLines& lines, TradePhase phase) {
+std::int32_t tradeLineOf(const session::ItemTraderLines& lines, TradePhase phase) {
   switch (phase) {
   case TradePhase::Greeting:
     return lines.greeting;
@@ -54,7 +54,7 @@ screens::ScreenSettings tradeSettings(const TradeView& view, const TradeVisit& v
   const session::ItemTrader& trader = view.trader;
   const session::ItemTraderLines& lines = trader.rules().lines;
   const screens::NameKeys names{view.species, &trader.items(), nullptr};
-  const std::int32_t line = lineOf(lines, visit.phase);
+  const std::int32_t line = tradeLineOf(lines, visit.phase);
   const std::string& speaker = trader.visit() ? trader.visit()->traderSpecies : std::string{};
   const auto offered = trader.deal().offered();
   screens::ScreenSettings out{
@@ -81,12 +81,14 @@ screens::ScreenSettings tradeSettings(const TradeView& view, const TradeVisit& v
   const std::vector<session::TradeRow> rows = trader.rows();
   out.push_back({.name = "trade.total", .value = static_cast<double>(rows.size())});
   for (std::size_t i = 0; i < rows.size(); ++i) {
+    out.push_back({.name = screens::listEntryName(TradeRowList, i, "give"),
+                   .value = names.item(rows[i].give)});
     out.push_back(
-        {.name = screens::listEntryName(RowList, i, "give"), .value = names.item(rows[i].give)});
+        {.name = screens::listEntryName(TradeRowList, i, "get"), .value = names.item(rows[i].get)});
     out.push_back(
-        {.name = screens::listEntryName(RowList, i, "get"), .value = names.item(rows[i].get)});
-    out.push_back({.name = screens::listEntryName(RowList, i, "owned"), .value = rows[i].owned});
-    out.push_back({.name = screens::listEntryName(RowList, i, "traded"), .value = rows[i].traded});
+        {.name = screens::listEntryName(TradeRowList, i, "owned"), .value = rows[i].owned});
+    out.push_back(
+        {.name = screens::listEntryName(TradeRowList, i, "traded"), .value = rows[i].traded});
   }
   return out;
 }

@@ -20,14 +20,14 @@ using dwe::game::partner::EventKind;
 using dwe::session::PartnerMoves;
 using dwe::session::testing::madeUpRow;
 using dwe::session::testing::TestPacks;
-using dwe::session::testing::battle_rig::Adapters;
+using dwe::session::testing::battle_rig::BattleRigAdapters;
 using dwe::session::testing::battle_rig::sessionWithBattle;
 using dwe::session::testing::battle_rig::ShotPosition;
 using dwe::session::testing::battle_rig::victory;
 
 TEST_CASE("a reborn partner equips one move again and keeps the learned ones") {
   const TestPacks packs;
-  Adapters adapters;
+  BattleRigAdapters adapters;
   auto session = sessionWithBattle(packs, adapters);
   REQUIRE(adapters.battle->finish(*session, victory()).has_value());
   adapters.battle->routePartnerEvent(*session, {.kind = EventKind::Reborn, .value = 0});
@@ -50,7 +50,7 @@ TEST_CASE("script_common.c lostAllLives: (10 - trainer level) * 2 percent of the
 
 TEST_CASE("utils2.c unlearnMove: the partner forgets only that move and its place empties") {
   const TestPacks packs;
-  Adapters adapters;
+  BattleRigAdapters adapters;
   auto session = sessionWithBattle(packs, adapters);
   REQUIRE(adapters.battle->finish(*session, victory()).has_value());
   REQUIRE(adapters.battle->moveBook().learnMoveNumber(1).has_value());
@@ -76,7 +76,7 @@ TEST_CASE("an evolution teaches the new form's move and sets the four places aga
   // finisher) enters the fifth slot (BattleCombatant.hpp).
   using dwe::session::MoveSlot;
   const TestPacks packs;
-  Adapters adapters;
+  BattleRigAdapters adapters;
   auto session = sessionWithBattle(packs, adapters);
   const std::array<std::optional<dwe::session::MoveSlot>, dwe::game::evolution::EquippedMoveSlots>
       equipped{2, std::nullopt, std::nullopt, 5};

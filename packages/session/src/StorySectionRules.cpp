@@ -1,4 +1,5 @@
 #include <CoreLog.hpp>
+#include <SessionConstants.hpp>
 #include <SessionMessages.hpp>
 #include <StoryLock.hpp>
 #include <StorySectionRules.hpp>
@@ -31,12 +32,8 @@ constexpr std::string_view ExtraTriggersKey = "extra_triggers";
 constexpr std::string_view ExtraVariablesKey = "extra_variables";
 constexpr std::string_view ExtraVariableMaxKey = "extra_variable_max";
 constexpr std::string_view ExtraRaisedKey = "extra_raised";
-constexpr std::string_view FirstTriggerKey = "first_trigger";
-constexpr std::string_view SpeciesKey = "species";
 constexpr std::string_view RoamingRaresKey = "roaming_rares";
 constexpr std::string_view ScriptKey = "script";
-constexpr std::string_view SectionKey = "section";
-constexpr std::string_view VariableKey = "variable";
 constexpr std::string_view HighestKey = "highest";
 constexpr std::string_view HitsAtMostKey = "hits_at_most";
 constexpr std::string_view PlayerOwnVariablesKey = "player_own_variables";

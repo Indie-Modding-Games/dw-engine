@@ -12,7 +12,7 @@ namespace dwe::app {
 
 namespace {
 
-std::string levelKey(std::string_view id) {
+std::string hudLevelKey(std::string_view id) {
   return std::format("poop_care.level.{}", id);
 }
 
@@ -54,7 +54,7 @@ void CareHud::publish(const session::PoopCareAdapter& care, const std::string& p
   ui_->setSetting("poop_care.bag", static_cast<double>(record.bag));
   ui_->setSetting("poop_care.capacity", static_cast<double>(care.cleanup().capacity()));
   ui_->setSetting("poop_care.score", static_cast<double>(record.score));
-  ui_->setSetting("poop_care.level", levelKey(rules->levels[level].id));
+  ui_->setSetting("poop_care.level", hudLevelKey(rules->levels[level].id));
   ui_->setSetting("poop_care.level_index", static_cast<double>(level));
   ui_->setSetting("poop_care.level_from", static_cast<double>(rules->levels[level].from));
   ui_->setSetting("poop_care.level_next",

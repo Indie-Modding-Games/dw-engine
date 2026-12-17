@@ -25,7 +25,7 @@ namespace {
 using fixture::checkInside;
 using fixture::Screen;
 
-struct Window {
+struct HudWindow {
   int width = 0;
   int height = 0;
   float scale = 1.0F;
@@ -33,15 +33,15 @@ struct Window {
 
 // 4:3, 16:10, 16:9 and wider at the default UI scale, 130 % and larger, and a small window at the
 // largest.
-constexpr std::array Windows{
-    Window{.width = 1024, .height = 768, .scale = 1.0F},
-    Window{.width = 1280, .height = 720, .scale = 1.0F},
-    Window{.width = 1280, .height = 720, .scale = 1.3F},
-    Window{.width = 1680, .height = 1050, .scale = 1.3F},
-    Window{.width = 2560, .height = 1080, .scale = 1.3F},
-    Window{.width = 1024, .height = 768, .scale = 1.5F},
-    Window{.width = 1280, .height = 720, .scale = 2.0F},
-    Window{.width = 800, .height = 600, .scale = 2.0F},
+constexpr std::array HudWindows{
+    HudWindow{.width = 1024, .height = 768, .scale = 1.0F},
+    HudWindow{.width = 1280, .height = 720, .scale = 1.0F},
+    HudWindow{.width = 1280, .height = 720, .scale = 1.3F},
+    HudWindow{.width = 1680, .height = 1050, .scale = 1.3F},
+    HudWindow{.width = 2560, .height = 1080, .scale = 1.3F},
+    HudWindow{.width = 1024, .height = 768, .scale = 1.5F},
+    HudWindow{.width = 1280, .height = 720, .scale = 2.0F},
+    HudWindow{.width = 800, .height = 600, .scale = 2.0F},
 };
 
 void bump(Ui& ui, std::string_view revision) {
@@ -79,7 +79,7 @@ TEST_CASE("the stacked need bubble keeps five needs apart inside the window at e
     bool row;
   };
   for (const Look look : {Look{"original", 210.0F, false}, Look{"pixel", 360.0F, true}}) {
-    for (const Window& window : Windows) {
+    for (const HudWindow& window : HudWindows) {
       for (const double x : {1.0, 50.0, 99.0}) {
         CAPTURE(look.skin);
         CAPTURE(window.width);
@@ -220,7 +220,7 @@ TEST_CASE("the need meters fill to the game's share, turn red when due and hide 
 }
 
 TEST_CASE("the pixel look's need meters stay in the window, clear of the bars, at every UI scale") {
-  for (const Window& window : Windows) {
+  for (const HudWindow& window : HudWindows) {
     CAPTURE(window.width);
     CAPTURE(window.height);
     CAPTURE(window.scale);

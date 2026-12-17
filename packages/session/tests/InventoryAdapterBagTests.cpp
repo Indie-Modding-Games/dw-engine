@@ -42,7 +42,7 @@ bool autosaveRequested(GameSession& session, AutosaveReason reason) {
 TEST_CASE(
     "a new game's bag is the original's: 10 slots, no money and no items, as script dg 193 leaves it") {
   const TestPacks packs;
-  Adapters adapters;
+  InventoryRigAdapters adapters;
   auto session = sessionWithItems(packs, adapters);
   const auto& bag = adapters.inventory->inventory();
   CHECK(bag.state().slotCount == 10);
@@ -52,7 +52,7 @@ TEST_CASE(
 
 TEST_CASE("the session puts a ruleset's new-game items in the bag, and refuses an unknown one") {
   const TestPacks packs;
-  Adapters adapters;
+  InventoryRigAdapters adapters;
   auto session = sessionWithItems(packs, adapters);
   REQUIRE(session->rules()
               .store()
@@ -75,9 +75,9 @@ TEST_CASE("the session puts a ruleset's new-game items in the bag, and refuses a
 TEST_CASE("buying a key item asks for the key item autosave; a baby buys at the discount") {
   const TestPacks packs;
   MemorySaveStorage storage;
-  Adapters adapters;
+  InventoryRigAdapters adapters;
   auto session = sessionWithItems(packs, adapters, &storage);
-  adapters.inventory->inventory().addMoney(Bits);
+  adapters.inventory->inventory().addMoney(InventoryRigBits);
   const AllInStock stock;
   const auto bought = adapters.inventory->buy(*session, items::handleOf(items::Rod), 1, stock);
   REQUIRE_MESSAGE(bought.has_value(), errorOf(bought));
@@ -97,8 +97,8 @@ TEST_CASE("buying a key item asks for the key item autosave; a baby buys at the 
 TEST_CASE(
     "a defeat takes stacks with the session's random numbers: the same seed loses the same ones") {
   const TestPacks packs;
-  Adapters first;
-  Adapters second;
+  InventoryRigAdapters first;
+  InventoryRigAdapters second;
   auto one = sessionWithItems(packs, first);
   auto two = sessionWithItems(packs, second);
   for (const std::string_view item :
@@ -113,7 +113,7 @@ TEST_CASE(
 
 TEST_CASE("the inventory adapter registers the inventory and item_use sections' checks") {
   const TestPacks packs;
-  Adapters adapters;
+  InventoryRigAdapters adapters;
   auto session = sessionWithItems(packs, adapters);
   CHECK_FALSE(session->rules()
                   .store()

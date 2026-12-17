@@ -28,6 +28,7 @@
 #include "actors/FieldCast.hpp"
 #include "battle/BattleGlide.hpp"
 #include "battle/BattleSpace.hpp"
+#include "battle/BattleVisualNumbers.hpp"
 #include "battle/BattleVisuals.hpp"
 #include "battle/EffectModels.hpp"
 #include "battle/EffectSheets.hpp"
@@ -38,9 +39,7 @@ namespace dwe::app {
 namespace {
 
 using game::battle::StatusVisuals;
-constexpr float One = 4096.0F;
 constexpr float SineTurn = 512.0F;
-constexpr float ColorOne = 128.0F;
 constexpr float SubUnit = 16.0F;
 using Matrix3 = ConsoleMatrix;
 
@@ -91,7 +90,6 @@ constexpr std::int32_t AuraSwayTurn = 0x200;
 constexpr std::int32_t AuraSwayFrames = 0x10;
 constexpr float AuraSwayKept = 0.85F;
 constexpr float AuraSway = 0.15F;
-constexpr float AuraRadius = 150.0F;
 constexpr float AuraHeight = 350.0F;
 // model/etcdat/defeff (ETCDAT/DEFEFF.TMD, BUFF_MODEL): the disk is object 5, its palette row 491
 // on even frames and 492 on odd ones (morphBuffModel: 0x7ACC, 0x7B0C); the rings are objects
@@ -102,10 +100,6 @@ constexpr std::uint32_t DiskRow = 491;
 constexpr std::int32_t DiskOtherPalette = 4;
 constexpr std::array<std::size_t, StatusVisuals::BuffRingCount> RingObjects{3, 0, 1, 2, 4};
 constexpr float RingGrowth = 10.0F;
-constexpr std::string_view CommonSheet = "texture/etcdat/defeff";
-constexpr std::int32_t GlowPalette = 1;
-constexpr glm::vec2 GlowTexel{0.0F, 32.0F};
-constexpr float GlowTexels = 15.0F;
 // BTL_renderItemParticles: renderFXParticle(pos, 0x14, brightness >> 4).
 constexpr float ItemGlowSize = 0x14;
 

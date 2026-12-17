@@ -11,11 +11,11 @@ namespace dwe::formats::audio {
 namespace {
 
 constexpr std::string_view SeqMagic = "pQES";
-constexpr std::size_t HeaderSize = 15;
+constexpr std::size_t SeqHeaderSize = 15;
 constexpr std::size_t MaxDeltaBytes = 4;
-constexpr std::uint8_t MetaStatus = 0xFF;
-constexpr std::uint8_t TempoMeta = 0x51;
-constexpr std::uint8_t EndMeta = 0x2F;
+constexpr std::uint8_t SeqMetaStatus = 0xFF;
+constexpr std::uint8_t SeqTempoMeta = 0x51;
+constexpr std::uint8_t SeqEndMeta = 0x2F;
 constexpr std::uint8_t SystemStatus = 0xF0;
 constexpr std::size_t SeqOffsetSize = 4;
 
@@ -59,7 +59,7 @@ public:
 
 private:
   ByteReader reader_;
-  std::size_t offset_ = HeaderSize;
+  std::size_t offset_ = SeqHeaderSize;
 };
 
 SeqEventType channelEventType(std::uint8_t status) {
@@ -125,7 +125,7 @@ core::Result<SeqHeader> readHeader(std::span<const std::byte> bytes) {
   if (reader.chars(0, SeqMagic.size()) != SeqMagic) {
     return core::fail("not a SEQ: it does not start with pQES");
   }
-  if (bytes.size() < HeaderSize) {
+  if (bytes.size() < SeqHeaderSize) {
     return core::fail(std::format("SEQ of {} bytes is shorter than its header", bytes.size()));
   }
   const auto byteAt = [&reader](std::size_t offset) {
@@ -158,7 +158,7 @@ public:
     if (auto read = readStatus(); !read) {
       return std::unexpected(read.error());
     }
-    if (status_ == MetaStatus) {
+    if (status_ == SeqMetaStatus) {
       status_ = 0;
       return readMeta();
     }
@@ -211,7 +211,7 @@ private:
 
   core::Result<bool> readMeta() {
     const auto meta = cursor_.next();
-    if (meta == TempoMeta) {
+    if (meta == SeqTempoMeta) {
       const auto b0 = cursor_.next();
       const auto b1 = cursor_.next();
       const auto b2 = cursor_.next();
@@ -223,7 +223,7 @@ private:
       events_.push_back(event);
       return true;
     }
-    if (meta == EndMeta && cursor_.next() == 0) {
+    if (meta == SeqEndMeta && cursor_.next() == 0) {
       events_.push_back(newEvent(SeqEventType::End));
       return false;
     }

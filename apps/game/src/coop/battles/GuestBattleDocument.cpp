@@ -25,7 +25,7 @@ namespace coop = game::coop;
 // A number the guest's document reads as none (no target picked, no countdown shown).
 constexpr double NoTarget = -1.0;
 
-std::string_view phaseName(coop::BattlePhase phase) {
+std::string_view battlePhaseName(coop::BattlePhase phase) {
   switch (phase) {
   case coop::BattlePhase::Intro:
     return "intro";
@@ -55,7 +55,7 @@ screens::ScreenSettings headSettings(const FollowedBattle& followed, const CoopP
       {.name = "coop_battle.shown", .value = true},
       {.name = "coop_battle.role", .value = std::string{roleNameOf(followed.mirror.role())}},
       {.name = "coop_battle.phase",
-       .value = std::string{phaseName(frame ? frame->phase : coop::BattlePhase::Intro)}},
+       .value = std::string{battlePhaseName(frame ? frame->phase : coop::BattlePhase::Intro)}},
       {.name = "coop_battle.command", .value = static_cast<double>(frame ? frame->command : 0)},
       {.name = "coop_battle.bag", .value = frame && frame->bagAvailable},
       {.name = "coop_battle.fighter_count", .value = static_cast<double>(followed.fighters.size())},

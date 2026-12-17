@@ -26,7 +26,7 @@ namespace {
 
 constexpr std::uint32_t SlotSize = 0x800;
 
-std::vector<std::byte> bytesOf(std::initializer_list<unsigned> values) {
+std::vector<std::byte> scriptBytesOf(std::initializer_list<unsigned> values) {
   std::vector<std::byte> bytes;
   for (const unsigned value : values) {
     bytes.push_back(static_cast<std::byte>(value));
@@ -36,8 +36,8 @@ std::vector<std::byte> bytesOf(std::initializer_list<unsigned> values) {
 
 // A script with one section (0xFE at 8) and the given code.
 std::vector<std::byte> script(std::initializer_list<unsigned> code) {
-  auto bytes = bytesOf({0x08, 0x00, 0xFE, 0x00, 0x08, 0x00, 0xFF, 0xFF});
-  const auto rest = bytesOf(code);
+  auto bytes = scriptBytesOf({0x08, 0x00, 0xFE, 0x00, 0x08, 0x00, 0xFF, 0xFF});
+  const auto rest = scriptBytesOf(code);
   bytes.insert(bytes.end(), rest.begin(), rest.end());
   return bytes;
 }
@@ -82,10 +82,7 @@ struct ScriptDisc {
   DiscInfo info{.volumeId = "FIXTURE", .executablePath = "", .executableSha1 = "", .version = ""};
 };
 
-bool hasNote(const FileReport& report, std::string_view text) {
-  return std::ranges::any_of(report.notes,
-                             [text](const std::string& note) { return note.contains(text); });
-}
+using dwe::dwx::testing::hasNote;
 
 } // namespace
 

@@ -9,7 +9,7 @@ namespace {
 
 using dwe::screens::PartnerBarsMotion;
 
-std::pair<int, int> edges(const PartnerBarsMotion& bars) {
+std::pair<int, int> barsEdges(const PartnerBarsMotion& bars) {
   return {bars.hpX(), bars.mpX()};
 }
 
@@ -18,7 +18,7 @@ std::pair<int, int> edges(const PartnerBarsMotion& bars) {
 TEST_CASE("the partner's bars come in from the right edge, the MP bar two frames behind") {
   PartnerBarsMotion bars;
   bars.reset();
-  CHECK(edges(bars) == std::pair{160, 160});
+  CHECK(barsEdges(bars) == std::pair{160, 160});
   // battle_hud.c: BTL_tickPartnerStatusBars with BTL_STATUS_BAR_X.
   const std::vector<std::pair<int, int>> expected{
       {129, 160}, {104, 160}, {83, 129}, {66, 104}, {55, 83},
@@ -26,7 +26,7 @@ TEST_CASE("the partner's bars come in from the right edge, the MP bar two frames
   };
   for (const auto& edge : expected) {
     bars.step(true);
-    CHECK(edges(bars) == edge);
+    CHECK(barsEdges(bars) == edge);
   }
 }
 
@@ -42,10 +42,10 @@ TEST_CASE("once the strip goes up the bars leave, the MP bar first, gone on the 
   };
   for (const auto& edge : expected) {
     bars.step(false);
-    CHECK(edges(bars) == edge);
+    CHECK(barsEdges(bars) == edge);
   }
   // A new battle starts them off the screen again.
   bars.step(true);
   bars.reset();
-  CHECK(edges(bars) == std::pair{160, 160});
+  CHECK(barsEdges(bars) == std::pair{160, 160});
 }

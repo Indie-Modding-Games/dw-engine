@@ -16,6 +16,7 @@
 #include <utility>
 #include <vector>
 
+#include "SessionRig.hpp"
 #include "adapter_fixture.hpp"
 #include "packages/game/inventory/tests/fixture.hpp"
 #include "packages/session/src/story_routines/routines.hpp"
@@ -71,7 +72,7 @@ struct Job {
   ShopJobAdapter* job = nullptr;
 };
 
-Job play(const TestPacks& packs, std::uint64_t seed) {
+Job playJob(const TestPacks& packs, std::uint64_t seed) {
   auto inventory =
       std::make_unique<InventoryAdapter>(InventoryAdapterDesc{.files = &packs.files(),
                                                               .items = withBonusItem(),
@@ -96,14 +97,6 @@ Job play(const TestPacks& packs, std::uint64_t seed) {
   return played;
 }
 
-dwe::game::save::SaveFile throughText(const dwe::game::save::SaveFile& file) {
-  const auto text = dwe::game::save::writeSaveFile(file);
-  REQUIRE_MESSAGE(text.has_value(), errorOf(text));
-  auto read = dwe::game::save::parseSaveFile(*text);
-  REQUIRE_MESSAGE(read.has_value(), errorOf(read));
-  return std::move(*read);
-}
-
 std::int64_t variable(const Job& job, std::int32_t number) {
   return job.story->state().variable(number).value_or(-1);
 }
@@ -123,11 +116,18 @@ std::unique_ptr<dwe::session::StoryScenesContext> scenesFor(Job& job) {
   return scenes;
 }
 
+// The bag's handle of the bonus item.
+auto bonusItemOf(const Job& job) {
+  auto item = job.inventory->items().handleOf(BonusItem);
+  REQUIRE(item.has_value());
+  return item;
+}
+
 } // namespace
 
 TEST_CASE("the improved shop job's line comes back the same after a save and a load") {
   const TestPacks packs;
-  Job saving = play(packs, 21);
+  Job saving = playJob(packs, 21);
   REQUIRE(saving.job->rules() != nullptr);
   saving.job->startJob(saving.session->rules().seed());
   REQUIRE(saving.job->lineup() != nullptr);
@@ -136,8 +136,9 @@ TEST_CASE("the improved shop job's line comes back the same after a save and a l
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   REQUIRE(file->sections.contains(ShopJobAdapter::SaveName));
 
-  Job loading = play(packs, 21);
-  const auto read = loading.session->saves().loadFile(throughText(*file));
+  Job loading = playJob(packs, 21);
+  const auto read =
+      loading.session->saves().loadFile(dwe::session::testing::session_rig::throughText(*file));
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   REQUIRE(loading.job->lineup() != nullptr);
   CHECK(loading.job->lineup()->customers == line);
@@ -149,7 +150,7 @@ TEST_CASE("the improved shop job's line comes back the same after a save and a l
 
 TEST_CASE("routines 256 to 259 tell the story the mode, the next customer and a counter turn") {
   const TestPacks packs;
-  Job job = play(packs, 5);
+  Job job = playJob(packs, 5);
   auto scenes = scenesFor(job);
   REQUIRE(scenes->routines.call(256));
   CHECK(variable(job, Result) == 1);
@@ -198,7 +199,7 @@ TEST_CASE("routines 256 to 259 tell the story the mode, the next customer and a 
 
 TEST_CASE("a dismissed customer leaves at once and the original mode ignores the routines") {
   const TestPacks packs;
-  Job job = play(packs, 9);
+  Job job = playJob(packs, 9);
   auto scenes = scenesFor(job);
   REQUIRE(job.story->state().setVariable(Customers, 0));
   REQUIRE(scenes->routines.call(257));
@@ -217,10 +218,9 @@ TEST_CASE("a dismissed customer leaves at once and the original mode ignores the
 
 TEST_CASE("routine 260 gives the bonus item from a tally of 3584") {
   const TestPacks packs;
-  Job job = play(packs, 3);
+  Job job = playJob(packs, 3);
   auto scenes = scenesFor(job);
-  const auto item = job.inventory->items().handleOf(BonusItem);
-  REQUIRE(item.has_value());
+  const auto item = bonusItemOf(job);
   job.story->setShopTally(3583);
   REQUIRE(scenes->routines.call(260));
   CHECK(variable(job, Result) == 0);
@@ -233,10 +233,9 @@ TEST_CASE("routine 260 gives the bonus item from a tally of 3584") {
 
 TEST_CASE("with a full bag the bonus item goes to the item keeper") {
   const TestPacks packs;
-  Job job = play(packs, 3);
+  Job job = playJob(packs, 3);
   auto scenes = scenesFor(job);
-  const auto item = job.inventory->items().handleOf(BonusItem);
-  REQUIRE(item.has_value());
+  const auto item = bonusItemOf(job);
   dwe::game::inventory::Inventory& bag = job.inventory->inventory();
   for (const dwe::assets::ItemEntry& entry : job.inventory->items().entries()) {
     if (entry.id != BonusItem && bag.hasRoomFor(*item)) {

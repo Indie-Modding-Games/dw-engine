@@ -17,6 +17,8 @@
 #include <string>
 #include <string_view>
 
+#include "AssetsTestValues.hpp"
+
 #ifndef DWE_MAPPER_WRITTEN
 #error "DWE_MAPPER_WRITTEN must name the folder of the editor's written maps"
 #endif
@@ -26,10 +28,7 @@ using dwe::assets::MapPatchText;
 
 namespace {
 
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::assets::testing::errorOf;
 
 std::string readText(const std::filesystem::path& path) {
   std::ifstream file{path, std::ios::binary};

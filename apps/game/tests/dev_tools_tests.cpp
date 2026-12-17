@@ -21,7 +21,7 @@
 
 namespace {
 
-std::string text(const dwe::screens::ScreenSettings& settings, std::string_view name) {
+std::string devText(const dwe::screens::ScreenSettings& settings, std::string_view name) {
   for (const auto& setting : settings) {
     if (setting.name == name) {
       return std::get<std::string>(setting.value);
@@ -30,7 +30,7 @@ std::string text(const dwe::screens::ScreenSettings& settings, std::string_view 
   return {};
 }
 
-double number(const dwe::screens::ScreenSettings& settings, std::string_view name) {
+double devNumber(const dwe::screens::ScreenSettings& settings, std::string_view name) {
   for (const auto& setting : settings) {
     if (setting.name == name) {
       return std::get<double>(setting.value);
@@ -68,15 +68,15 @@ TEST_CASE("developer tools: the menu's lists are published with their ids and na
                    .formNumber = 2}},
       .maps = {}};
   const dwe::screens::ScreenSettings settings = dwe::app::devMenuSettings(lists);
-  CHECK(number(settings, "dev_menu.items.count") == doctest::Approx(2.0));
-  CHECK(text(settings, "dev_menu.items.1.id") == "item_b");
-  CHECK(text(settings, "dev_menu.items.1.name") == "items.b");
-  CHECK(number(settings, "dev_menu.species.count") == doctest::Approx(1.0));
-  CHECK(text(settings, "dev_menu.species.0.id") == "form_a");
-  CHECK(text(settings, "dev_menu.species.0.form") == "dev_menu.map_copy_number");
-  CHECK(number(settings, "dev_menu.species.0.number") == doctest::Approx(2.0));
-  CHECK(text(settings, "dev_menu.items.0.form").empty());
-  CHECK(number(settings, "dev_menu.maps.count") == doctest::Approx(0.0));
+  CHECK(devNumber(settings, "dev_menu.items.count") == doctest::Approx(2.0));
+  CHECK(devText(settings, "dev_menu.items.1.id") == "item_b");
+  CHECK(devText(settings, "dev_menu.items.1.name") == "items.b");
+  CHECK(devNumber(settings, "dev_menu.species.count") == doctest::Approx(1.0));
+  CHECK(devText(settings, "dev_menu.species.0.id") == "form_a");
+  CHECK(devText(settings, "dev_menu.species.0.form") == "dev_menu.map_copy_number");
+  CHECK(devNumber(settings, "dev_menu.species.0.number") == doctest::Approx(2.0));
+  CHECK(devText(settings, "dev_menu.items.0.form").empty());
+  CHECK(devNumber(settings, "dev_menu.maps.count") == doctest::Approx(0.0));
 }
 
 TEST_CASE("developer tools: the evolve list tells the copies of a species' name apart") {

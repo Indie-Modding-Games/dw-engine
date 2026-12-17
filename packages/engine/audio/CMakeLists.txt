@@ -26,6 +26,7 @@ dwe_add_module(audio
 target_include_directories(dwe_audio SYSTEM PRIVATE ${TSF_INCLUDE_DIR})
 # The synthesizer reads SoundFonts from memory only, so it needs no file functions.
 target_compile_definitions(dwe_audio PRIVATE TSF_NO_STDIO)
+dwe_unity_exclude("defines TSF_IMPLEMENTATION, which must not reach the sources after it" src/tsf.cpp)
 
 if(BUILD_TESTING)
     # The SoundFont tests load the media files of the assets tests.

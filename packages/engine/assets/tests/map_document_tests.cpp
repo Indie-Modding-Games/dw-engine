@@ -13,6 +13,7 @@
 #include <string_view>
 #include <vector>
 
+#include "AssetsTestValues.hpp"
 #include "map_documents.hpp"
 
 using dwe::assets::CollisionCell;
@@ -29,11 +30,7 @@ namespace {
 
 constexpr float Pi = std::numbers::pi_v<float>;
 
-// The error of a failed result, or an empty text. doctest builds messages even for passing checks.
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::assets::testing::errorOf;
 
 constexpr std::string_view FixtureObjects = R"(
   sprites:

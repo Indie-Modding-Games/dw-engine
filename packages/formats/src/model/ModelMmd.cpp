@@ -9,7 +9,7 @@ namespace dwe::formats::model {
 
 namespace {
 
-constexpr std::size_t HeaderSize = 8;
+constexpr std::size_t MmdHeaderSize = 8;
 constexpr std::size_t EntrySize = 4;
 constexpr std::uint32_t StreamAlignment = 2;
 
@@ -24,7 +24,7 @@ core::Result<Mmd> readMmd(std::span<const std::byte> bytes) {
   }
   const std::uint32_t tmdOffset = *tmdOffsetField;
   const std::uint32_t animTableOffset = *animTableOffsetField;
-  if (tmdOffset < HeaderSize || animTableOffset <= tmdOffset || animTableOffset > bytes.size()) {
+  if (tmdOffset < MmdHeaderSize || animTableOffset <= tmdOffset || animTableOffset > bytes.size()) {
     return core::fail(std::format(
         "MMD offsets {:#x} (model) and {:#x} (animations) do not fit a file of {} bytes", tmdOffset,
         animTableOffset, bytes.size()));

@@ -39,16 +39,16 @@ struct MapPreviewDesc {
 // cursor (MapCamera::pickGround), debug_time_day, debug_time_dusk and debug_time_night fade to that
 // time of day, and debug_next_map switches to the next map of the list, logging how long the switch
 // took.
-class MapPreview {
+class MapPreviewView {
 public:
-  static core::Result<std::unique_ptr<MapPreview>> create(render::Renderer& renderer,
-                                                          const MapPreviewDesc& desc);
+  static core::Result<std::unique_ptr<MapPreviewView>> create(render::Renderer& renderer,
+                                                              const MapPreviewDesc& desc);
 
-  MapPreview(const MapPreview&) = delete;
-  MapPreview& operator=(const MapPreview&) = delete;
-  MapPreview(MapPreview&&) = delete;
-  MapPreview& operator=(MapPreview&&) = delete;
-  ~MapPreview() = default;
+  MapPreviewView(const MapPreviewView&) = delete;
+  MapPreviewView& operator=(const MapPreviewView&) = delete;
+  MapPreviewView(MapPreviewView&&) = delete;
+  MapPreviewView& operator=(MapPreviewView&&) = delete;
+  ~MapPreviewView() = default;
 
   // Sees raw events the preview reacts to: clicks, with the cursor position. MouseMoved must give
   // drawable pixels (the platform scales window points by the pixel density), the space
@@ -80,8 +80,8 @@ private:
     glm::vec2 cursor{0.0F};
   };
 
-  MapPreview(std::unique_ptr<Content> content, std::unique_ptr<render::MapRenderer> map,
-             MapPreviewDesc desc);
+  MapPreviewView(std::unique_ptr<Content> content, std::unique_ptr<render::MapRenderer> map,
+                 MapPreviewDesc desc);
 
   // Loads a map and shows it with the marker on its focus point.
   core::Result<void> show(std::size_t mapIndex, std::optional<glm::vec2> focus);

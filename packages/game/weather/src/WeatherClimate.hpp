@@ -17,6 +17,9 @@
 // load. Nothing here changes a rule: stats, encounters, timers and collisions never read it.
 namespace dwe::game::weather {
 
+// The calendar's hours in a day (fixed, as GameClock's).
+inline constexpr std::int64_t HoursPerDay = 24;
+
 enum class WeatherKind : std::uint8_t {
   // No weather: interiors, caves, buildings, maps no area lists, or the option turned off.
   None,

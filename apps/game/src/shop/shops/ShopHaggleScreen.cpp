@@ -19,7 +19,7 @@ namespace {
 
 namespace shop_job = game::shop_job;
 
-constexpr std::string_view RowList = "shop_haggle.row";
+constexpr std::string_view HaggleRowList = "shop_haggle.row";
 constexpr std::string_view OfferList = "shop_haggle.offer";
 // The face of no reaction yet: the document shows none.
 constexpr double NoFace = -1.0;
@@ -28,12 +28,16 @@ constexpr double NoFace = -1.0;
 constexpr std::string_view CharacterKey = "shop_job.character.{}";
 constexpr std::string_view MoodKey = "shop_job.mood.{}";
 
-double number(std::int64_t value) {
+double haggleNumber(std::int64_t value) {
   return static_cast<double>(value);
 }
 
-std::string setting(std::string_view name) {
+std::string haggleSetting(std::string_view name) {
   return std::format("shop_haggle.{}", name);
+}
+
+std::string haggleRow(std::size_t row, std::string_view field) {
+  return screens::listEntryName(HaggleRowList, row, field);
 }
 
 } // namespace
@@ -41,15 +45,15 @@ std::string setting(std::string_view name) {
 screens::ScreenSettings shopHaggleSettings(const ShopHaggleView& view) {
   screens::ScreenSettings out;
   const auto put = [&out](std::string_view name, ui::UiValue value) {
-    out.push_back({.name = setting(name), .value = std::move(value)});
+    out.push_back({.name = haggleSetting(name), .value = std::move(value)});
   };
-  put("tally", number(view.tally));
-  put("goal", number(view.perfectScore));
-  put("better_pay", number(view.tiers.betterPay));
-  put("joins", number(view.tiers.joins));
-  put("bonus", number(view.tiers.bonus));
-  put("customer", number(static_cast<std::int64_t>(view.customer)));
-  put("customers", number(static_cast<std::int64_t>(view.customers)));
+  put("tally", haggleNumber(view.tally));
+  put("goal", haggleNumber(view.perfectScore));
+  put("better_pay", haggleNumber(view.tiers.betterPay));
+  put("joins", haggleNumber(view.tiers.joins));
+  put("bonus", haggleNumber(view.tiers.bonus));
+  put("customer", haggleNumber(static_cast<std::int64_t>(view.customer)));
+  put("customers", haggleNumber(static_cast<std::int64_t>(view.customers)));
   if (view.rules == nullptr || view.haggle == nullptr) {
     put("shown", false);
     return out;
@@ -93,16 +97,15 @@ screens::ScreenSettings shopHaggleSettings(const ShopHaggleView& view) {
     const shop_job::ReactionRules& likely = rules.rulesOf(haggle.predicted(level));
     const bool offered = std::ranges::any_of(
         offers, [level](const shop_job::Offer& offer) { return offer.level == level; });
-    out.push_back({.name = screens::listEntryName(RowList, row, "price"),
-                   .value = static_cast<double>(item.prices.at(row))});
-    out.push_back({.name = screens::listEntryName(RowList, row, "profit"),
-                   .value = number(rules.profit(customer.item, level))});
-    out.push_back({.name = screens::listEntryName(RowList, row, "chance"),
-                   .value = static_cast<double>(haggle.chance(level))});
-    out.push_back({.name = screens::listEntryName(RowList, row, "reaction"), .value = likely.name});
-    out.push_back({.name = screens::listEntryName(RowList, row, "face"),
-                   .value = static_cast<double>(likely.face)});
-    out.push_back({.name = screens::listEntryName(RowList, row, "offered"), .value = offered});
+    out.push_back(
+        {.name = haggleRow(row, "price"), .value = static_cast<double>(item.prices.at(row))});
+    out.push_back({.name = haggleRow(row, "profit"),
+                   .value = haggleNumber(rules.profit(customer.item, level))});
+    out.push_back(
+        {.name = haggleRow(row, "chance"), .value = static_cast<double>(haggle.chance(level))});
+    out.push_back({.name = haggleRow(row, "reaction"), .value = likely.name});
+    out.push_back({.name = haggleRow(row, "face"), .value = static_cast<double>(likely.face)});
+    out.push_back({.name = haggleRow(row, "offered"), .value = offered});
   }
   put("offers", static_cast<double>(offers.size()));
   for (std::size_t index = 0; index < offers.size(); ++index) {

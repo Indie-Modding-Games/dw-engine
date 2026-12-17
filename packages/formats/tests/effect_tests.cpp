@@ -25,7 +25,7 @@ using dwe::formats::test::checkAgainstSchema;
 
 namespace {
 
-void putU32(std::vector<std::byte>& bytes, std::size_t offset, std::uint32_t value) {
+void effectPutU32(std::vector<std::byte>& bytes, std::size_t offset, std::uint32_t value) {
   for (std::size_t i = 0; i < 4; ++i) {
     bytes[offset + i] = static_cast<std::byte>((value >> (8U * i)) & 0xFFU);
   }
@@ -76,33 +76,33 @@ TEST_CASE("a header whose parts are out of order, apart or past the slot is refu
   const std::vector<std::byte> good = buildSlot(sampleSlotParts());
   SUBCASE("data past the slot") {
     std::vector<std::byte> slot = good;
-    putU32(slot, 0x20, 0x5000);
-    putU32(slot, 0x24, 0x5000);
+    effectPutU32(slot, 0x20, 0x5000);
+    effectPutU32(slot, 0x24, 0x5000);
     CHECK_FALSE(readEfeHeader(slot).has_value());
   }
   SUBCASE("offsets out of order") {
     std::vector<std::byte> slot = good;
-    putU32(slot, 0x04, dwe::core::littleEndianAt<std::uint32_t>(slot, 0x00) - 2);
+    effectPutU32(slot, 0x04, dwe::core::littleEndianAt<std::uint32_t>(slot, 0x00) - 2);
     CHECK_FALSE(readEfeHeader(slot).has_value());
   }
   SUBCASE("a negative offset") {
     std::vector<std::byte> slot = good;
-    putU32(slot, 0x00, 0xFFFFFFFE);
+    effectPutU32(slot, 0x00, 0xFFFFFFFE);
     CHECK_FALSE(readEfeHeader(slot).has_value());
   }
   SUBCASE("a gap between the TMD and the TIM") {
     std::vector<std::byte> slot = good;
-    putU32(slot, 0x1C, dwe::core::littleEndianAt<std::uint32_t>(slot, 0x1C) + 4);
+    effectPutU32(slot, 0x1C, dwe::core::littleEndianAt<std::uint32_t>(slot, 0x1C) + 4);
     CHECK_FALSE(readEfeHeader(slot).has_value());
   }
   SUBCASE("a UV animation room that is not whole records") {
     std::vector<std::byte> slot = good;
-    putU32(slot, 0x08, dwe::core::littleEndianAt<std::uint32_t>(slot, 0x08) + 2);
+    effectPutU32(slot, 0x08, dwe::core::littleEndianAt<std::uint32_t>(slot, 0x08) + 2);
     CHECK_FALSE(readEfeHeader(slot).has_value());
   }
   SUBCASE("a sub-effect room of the wrong size") {
     std::vector<std::byte> slot = good;
-    putU32(slot, 0x2C, 2);
+    effectPutU32(slot, 0x2C, 2);
     CHECK_FALSE(readEfeHeader(slot).has_value());
   }
   SUBCASE("a slot shorter than its header") {

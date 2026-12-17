@@ -18,6 +18,7 @@
 #include <string_view>
 #include <utility>
 
+#include "actors/ClipFade.hpp"
 #include "actors/FieldCast.hpp"
 #include "actors/SpeciesModels.hpp"
 #include "actors/SpriteStandIns.hpp"
@@ -26,14 +27,7 @@
 
 namespace dwe::app {
 
-namespace {
-
-// anim.c: startAnimation switches clips at once, for the player, the partner and the NPCs alike;
-// the partner ends a clip's pass before its walk changes (partner.c: partnerTickWalking, in
-// game::field::PartnerFollow), which is what keeps it from popping.
-constexpr float ClipFadeSeconds = 0.0F;
-
-} // namespace
+namespace {} // namespace
 
 core::Result<void> CoopBodies::addCoopGuest(game::field::PlayerId id,
                                             std::string_view partnerSpecies) {

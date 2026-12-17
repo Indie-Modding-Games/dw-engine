@@ -11,19 +11,11 @@
 #include <sstream>
 #include <string>
 
+#include "SchemaCheck.hpp"
+
 using dwe::game::weather::parseWeatherShelters;
 using dwe::game::weather::ShelterRect;
-
-namespace {
-
-std::string readText(const std::filesystem::path& path) {
-  std::ifstream file{path};
-  std::stringstream text;
-  text << file.rdbuf();
-  return text.str();
-}
-
-} // namespace
+using weather_test::readText;
 
 TEST_CASE("the pack's weather shelters follow their schema and load") {
   const std::string pack =

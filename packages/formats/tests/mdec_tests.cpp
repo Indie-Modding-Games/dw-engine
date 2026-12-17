@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 
+#include "FormatsTestErrors.hpp"
 #include "video_fixtures.hpp"
 
 using namespace dwe::formats::video;
@@ -18,10 +19,7 @@ using Codes = std::vector<std::uint16_t>;
 
 namespace {
 
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::formats::test::errorOf;
 
 std::uint16_t code(unsigned top6, int bottom10) {
   return static_cast<std::uint16_t>((top6 << 10U) | (static_cast<unsigned>(bottom10) & 0x3FFU));

@@ -8,8 +8,10 @@
 #include <doctest/doctest.h>
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
+#include <iterator>
 #include <memory>
 #include <span>
 #include <string>
@@ -30,7 +32,7 @@ using dwe::formats::image::TimPixelMode;
 using dwe::formats::image::VramRect;
 using dwe::formats::image::test::buildTim;
 using dwe::formats::image::test::indexedTim;
-namespace fixtures = dwe::formats::model::testing;
+namespace model_testing = dwe::formats::model::testing;
 
 namespace {
 
@@ -50,6 +52,17 @@ Tim texture(VramRect image, VramRect clut) {
       indexedTim(TimPixelMode::Indexed4, clut, std::move(colors), image, std::move(pixels))));
   REQUIRE(tim.has_value());
   return *tim;
+}
+
+// A chain of four bones over the sample model, each the child of the one before: two without an
+// object, then its objects 0 and 1.
+std::vector<dwe::formats::exe::SkeletonBone> sampleModelSkeleton() {
+  std::vector<dwe::formats::exe::SkeletonBone> bones;
+  for (const std::int8_t object : std::array<std::int8_t, 4>{-1, -1, 0, 1}) {
+    bones.push_back(
+        {.objIndex = object, .parentIndex = static_cast<std::int8_t>(std::ssize(bones) - 1)});
+  }
+  return bones;
 }
 
 // Where the sample model's primitives look: page (320, 0), palettes (0, 488) and (0, 489).
@@ -102,13 +115,11 @@ TEST_CASE("Digimon model paths name their type through the folder and the file n
 }
 
 TEST_CASE("a Digimon model gets its skeleton, its animations and an image per palette in use") {
-  const auto tmd = fixtures::buildSampleTmd();
-  const auto mmd = fixtures::buildMmd(
-      tmd, {fixtures::buildSampleAnimationWithLoop(), {}, fixtures::buildSampleAnimationForever()});
-  const std::vector<dwe::formats::exe::SkeletonBone> skeleton{{.objIndex = -1, .parentIndex = -1},
-                                                              {.objIndex = -1, .parentIndex = 0},
-                                                              {.objIndex = 0, .parentIndex = 1},
-                                                              {.objIndex = 1, .parentIndex = 2}};
+  const auto tmd = model_testing::buildSampleTmd();
+  const auto mmd = model_testing::buildMmd(tmd, {model_testing::buildSampleAnimationWithLoop(),
+                                                 {},
+                                                 model_testing::buildSampleAnimationForever()});
+  const auto skeleton = sampleModelSkeleton();
   const auto model = buildDigimonModel(mmd, sampleTexture(), skeleton);
   REQUIRE(model.has_value());
   // The sample's line primitive is the only thing left out.
@@ -138,13 +149,10 @@ TEST_CASE("a Digimon model gets its skeleton, its animations and an image per pa
 TEST_CASE(
     "an animation that cannot be converted is left out of the model and set apart in its contract") {
   // The last stream stops after its header, so its first pose reads past the end of the file.
-  const auto mmd =
-      fixtures::buildMmd(fixtures::buildSampleTmd(),
-                         {fixtures::buildSampleAnimationForever(), {std::byte{100}, std::byte{0}}});
-  const std::vector<dwe::formats::exe::SkeletonBone> skeleton{{.objIndex = -1, .parentIndex = -1},
-                                                              {.objIndex = -1, .parentIndex = 0},
-                                                              {.objIndex = 0, .parentIndex = 1},
-                                                              {.objIndex = 1, .parentIndex = 2}};
+  const auto mmd = model_testing::buildMmd(
+      model_testing::buildSampleTmd(),
+      {model_testing::buildSampleAnimationForever(), {std::byte{100}, std::byte{0}}});
+  const auto skeleton = sampleModelSkeleton();
   const auto model = buildDigimonModel(mmd, sampleTexture(), skeleton);
   REQUIRE(model.has_value());
   CHECK(hasUnknown(*model, "animation 1:"));
@@ -173,7 +181,7 @@ TEST_CASE(
 }
 
 TEST_CASE("textures come from what was uploaded last, and palettes may come from anywhere") {
-  const auto tmd = dwe::formats::model::readTmd(fixtures::buildSampleTmd());
+  const auto tmd = dwe::formats::model::readTmd(model_testing::buildSampleTmd());
   REQUIRE(tmd.has_value());
 
   VramScene scene;
@@ -223,7 +231,7 @@ TEST_CASE("textures can only be moved, and keep pointing at their own images whe
   // standard library does, since its deque's move may throw) left them pointing at freed memory.
   static_assert(!std::is_copy_constructible_v<ModelTextures>);
   static_assert(!std::is_copy_assignable_v<ModelTextures>);
-  const auto tmd = dwe::formats::model::readTmd(fixtures::buildSampleTmd());
+  const auto tmd = dwe::formats::model::readTmd(model_testing::buildSampleTmd());
   REQUIRE(tmd.has_value());
   VramScene scene;
   scene.addTim(sampleTexture());
@@ -251,7 +259,7 @@ TEST_CASE("textures can only be moved, and keep pointing at their own images whe
 
 TEST_CASE(
     "a model without a skeleton has a node per object and a variant per scene that draws it differently") {
-  const auto tmd = fixtures::buildSampleTmd();
+  const auto tmd = model_testing::buildSampleTmd();
   std::vector<NamedScene> scenes(3);
   scenes[0].name = "first";
   scenes[0].scene.addTim(texture({.x = 320, .y = 0, .width = 64, .height = 128},
@@ -314,12 +322,13 @@ TEST_CASE(
 TEST_CASE("a semi-transparent model blends only the texels whose colour has STP") {
   // ETCNA/UNTI.TMD: the pile is semi-transparent but its palette has no STP, so the console draws
   // it opaque; the shadow under it has STP and blends.
-  const auto tmd = fixtures::buildTmd(
+  const auto tmd = model_testing::buildTmd(
       {{.vertices = {0, 0, 0, 100, 0, 0, 0, -100, 0},
         .normals = {0, 0, -4096},
-        .primitives = {{fixtures::primitiveHeader(0x36, 0, 6), fixtures::uvWord(0, 0, 0x7A00),
-                        fixtures::uvWord(15, 0, 0x0045), fixtures::uvWord(0, 15, 0),
-                        fixtures::pair(0, 0), fixtures::pair(0, 1), fixtures::pair(0, 2)}}}});
+        .primitives = {{model_testing::primitiveHeader(0x36, 0, 6),
+                        model_testing::uvWord(0, 0, 0x7A00), model_testing::uvWord(15, 0, 0x0045),
+                        model_testing::uvWord(0, 15, 0), model_testing::pair(0, 0),
+                        model_testing::pair(0, 1), model_testing::pair(0, 2)}}}});
   const auto alphaModes = [&](const Tim& tim) {
     std::vector<NamedScene> scenes(1);
     scenes[0].name = "scene";

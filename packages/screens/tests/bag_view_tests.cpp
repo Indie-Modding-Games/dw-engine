@@ -13,7 +13,7 @@ using namespace dwe::game::inventory::testing;
 
 TEST_CASE("the bag view lists the usable slots with the items' names, counts and colour") {
   auto inventory = originalInventory();
-  const auto& items = fixtureItems();
+  const auto& items = dwe::game::inventory::testing::fixtureItems();
   inventory.add(handleOf(Tonic), 3);
   inventory.add(handleOf(GateKey), 1);
   inventory.addMoney(250);
@@ -51,7 +51,7 @@ TEST_CASE("the bag view lists the usable slots with the items' names, counts and
 
 TEST_CASE("the bag view says which items are used where the bag is open, by their item colour") {
   auto inventory = originalInventory();
-  const auto& items = fixtureItems();
+  const auto& items = dwe::game::inventory::testing::fixtureItems();
   inventory.add(handleOf(Tonic), 1);
   inventory.add(handleOf(Ether), 1);
   inventory.add(handleOf(Bun), 1);
@@ -72,7 +72,7 @@ TEST_CASE("the bag view says which items are used where the bag is open, by thei
 TEST_CASE(
     "the bag view marks the partner's favourite food, and nothing for a partner without one") {
   auto inventory = originalInventory();
-  const auto& items = fixtureItems();
+  const auto& items = dwe::game::inventory::testing::fixtureItems();
   inventory.add(handleOf(Tonic), 1);
   inventory.add(handleOf(Bun), 2);
   const dwe::screens::NameKeys names{nullptr, &items, nullptr};
@@ -122,8 +122,9 @@ TEST_CASE("a pack's item shows an original item's icon and names its form's spec
         dwe::screens::ItemIconView{.image = "/texture/etcdat/item?palette=10",
                                    .rect = "240 96 15 16"});
 
-  std::vector<dwe::assets::ItemEntry> entries{fixtureItems().entries().begin(),
-                                              fixtureItems().entries().end()};
+  std::vector<dwe::assets::ItemEntry> entries{
+      dwe::game::inventory::testing::fixtureItems().entries().begin(),
+      dwe::game::inventory::testing::fixtureItems().entries().end()};
   entries.push_back({.id = "my_pack:gem",
                      .index = 300,
                      .originalIndex = false,

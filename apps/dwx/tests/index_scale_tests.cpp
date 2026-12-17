@@ -16,7 +16,8 @@ namespace {
 constexpr std::uint8_t A = 1;
 constexpr std::uint8_t B = 2;
 
-IndexedImage imageOf(std::uint32_t width, std::uint32_t height, std::vector<std::uint8_t> indices) {
+IndexedImage indexImageOf(std::uint32_t width, std::uint32_t height,
+                          std::vector<std::uint8_t> indices) {
   return IndexedImage{.width = width,
                       .height = height,
                       .indices = std::move(indices),
@@ -26,7 +27,7 @@ IndexedImage imageOf(std::uint32_t width, std::uint32_t height, std::vector<std:
 
 // The checkerboard of two colours, the smallest image where the edge rules join the diagonals.
 IndexedImage checkerboard() {
-  return imageOf(2, 2, {A, B, B, A});
+  return indexImageOf(2, 2, {A, B, B, A});
 }
 
 } // namespace
@@ -68,7 +69,7 @@ TEST_CASE("index_scale's edge rules triple a checkerboard's corner pixel along i
 TEST_CASE("index_scale keeps flat areas and straight edges as they are") {
   // A one-pixel vertical line on a plain field: no corner of it has two agreeing neighbours across
   // a diagonal.
-  const IndexedImage line = imageOf(3, 3, {A, B, A, A, B, A, A, B, A});
+  const IndexedImage line = indexImageOf(3, 3, {A, B, A, A, B, A, A, B, A});
   const auto grown = indexScale(line, 2, IndexScaleMode::Edge);
   REQUIRE(grown.has_value());
   const auto nearest = indexScale(line, 2, IndexScaleMode::Nearest);
@@ -97,7 +98,7 @@ TEST_CASE("index_scale composes 4, 6 and 8 from the 2x and 3x rules, 2 first") {
 }
 
 TEST_CASE("index_scale's nearest mode repeats each pixel") {
-  const auto grown = indexScale(imageOf(2, 1, {A, B}), 3, IndexScaleMode::Nearest);
+  const auto grown = indexScale(indexImageOf(2, 1, {A, B}), 3, IndexScaleMode::Nearest);
   REQUIRE(grown.has_value());
   CHECK(grown->indices == std::vector<std::uint8_t>{A, A, A, B, B, B, //
                                                     A, A, A, B, B, B, //
@@ -112,5 +113,5 @@ TEST_CASE("index_scale refuses the factors its modes do not have, and malformed 
   CHECK_FALSE(supportsIndexScale(IndexScaleMode::Nearest, 9));
   CHECK_FALSE(supportsIndexScale(IndexScaleMode::Nearest, 0));
   CHECK_FALSE(indexScale(checkerboard(), 5, IndexScaleMode::Edge).has_value());
-  CHECK_FALSE(indexScale(imageOf(2, 2, {A, B, A}), 2, IndexScaleMode::Edge).has_value());
+  CHECK_FALSE(indexScale(indexImageOf(2, 2, {A, B, A}), 2, IndexScaleMode::Edge).has_value());
 }

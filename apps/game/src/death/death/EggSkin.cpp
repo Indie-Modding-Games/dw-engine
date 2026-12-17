@@ -14,7 +14,7 @@ namespace dwe::app {
 
 namespace {
 
-constexpr float Turn = 2.0F * std::numbers::pi_v<float>;
+constexpr float EggTurn = 2.0F * std::numbers::pi_v<float>;
 constexpr float Front = 0.5F;
 // Corners of one face further apart than this round the egg lie across the back, where the skin's
 // left and right edges meet.
@@ -31,7 +31,7 @@ constexpr glm::vec3 IconLight{-0.45F, 0.65F, 0.6F};
 constexpr float IconAmbient = 0.55F;
 constexpr float IconDiffuse = 0.55F;
 constexpr std::size_t Channels = 4;
-constexpr float ChannelMax = 255.0F;
+constexpr float EggChannelMax = 255.0F;
 
 struct Range {
   float low = std::numeric_limits<float>::max();
@@ -50,7 +50,7 @@ struct EggBounds {
 };
 
 float turnOf(glm::vec3 point) {
-  return Front + (std::atan2(point.x, point.z) / Turn);
+  return Front + (std::atan2(point.x, point.z) / EggTurn);
 }
 
 bool onAxis(glm::vec3 point) {
@@ -219,7 +219,7 @@ private:
         IconAmbient + (IconDiffuse * std::max(glm::dot(normal, glm::normalize(IconLight)), 0.0F));
     sample.colour =
         glm::vec4{static_cast<float>(painted[0]) * light, static_cast<float>(painted[1]) * light,
-                  static_cast<float>(painted[2]) * light, ChannelMax};
+                  static_cast<float>(painted[2]) * light, EggChannelMax};
   }
 
   [[nodiscard]] std::optional<glm::vec4> averaged(std::uint32_t column, std::uint32_t row) const {
@@ -245,8 +245,8 @@ private:
                        glm::vec4 colour) {
     const std::size_t at = ((std::size_t{row} * image.width) + column) * Channels;
     for (std::size_t channel = 0; channel < Channels; ++channel) {
-      image.pixels[at + channel] = static_cast<std::byte>(
-          std::lround(std::clamp(colour[static_cast<glm::length_t>(channel)], 0.0F, ChannelMax)));
+      image.pixels[at + channel] = static_cast<std::byte>(std::lround(
+          std::clamp(colour[static_cast<glm::length_t>(channel)], 0.0F, EggChannelMax)));
     }
   }
 
@@ -278,7 +278,7 @@ private:
         if (!isDrawn(column, row) && (isDrawn(column - 1, row) || isDrawn(column + 1, row) ||
                                       isDrawn(column, row - 1) || isDrawn(column, row + 1))) {
           setPixel(icon, static_cast<std::uint32_t>(column), static_cast<std::uint32_t>(row),
-                   glm::vec4{0.0F, 0.0F, 0.0F, ChannelMax});
+                   glm::vec4{0.0F, 0.0F, 0.0F, EggChannelMax});
         }
       }
     }

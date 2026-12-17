@@ -32,11 +32,11 @@ using assets::YamlReader;
 using core::YamlNode;
 using messages::formatMessage;
 
-constexpr char PathSeparator = '.';
+constexpr char RulesetPathSeparator = '.';
 
 std::vector<std::string_view> keysOf(std::string_view path) {
   std::vector<std::string_view> keys;
-  for (const auto part : std::views::split(path, PathSeparator)) {
+  for (const auto part : std::views::split(path, RulesetPathSeparator)) {
     keys.emplace_back(part);
   }
   return keys;

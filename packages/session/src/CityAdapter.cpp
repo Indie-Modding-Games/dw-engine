@@ -2,6 +2,7 @@
 #include <CoreLog.hpp>
 #include <CoreYaml.hpp>
 #include <SectionRules.hpp>
+#include <SessionConstants.hpp>
 #include <StoryAdapter.hpp>
 #include <StoryPackState.hpp>
 #include <YamlReader.hpp>
@@ -34,11 +35,9 @@ constexpr std::string_view CupVariableKey = "cup_variable";
 constexpr std::string_view NoCupFromKey = "no_cup_from";
 constexpr std::string_view RegistrationKey = "registration_triggers";
 constexpr std::string_view TriggersKey = "triggers";
-constexpr std::string_view MapKey = "map";
 constexpr std::string_view ModeKey = "mode";
 constexpr std::string_view RosterMode = "roster";
 constexpr std::string_view ResidentsKey = "residents";
-constexpr std::string_view SpeciesKey = "species";
 constexpr std::string_view PointsKey = "points";
 constexpr std::int32_t BaseVariableMax = 255;
 

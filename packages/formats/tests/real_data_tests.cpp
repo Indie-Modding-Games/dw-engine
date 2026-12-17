@@ -31,7 +31,7 @@ namespace map = dwe::formats::map;
 
 namespace {
 
-std::optional<std::vector<std::byte>> readFile(const std::filesystem::path& path) {
+std::optional<std::vector<std::byte>> readRealFile(const std::filesystem::path& path) {
   std::ifstream file{path, std::ios::binary};
   if (!file) {
     return std::nullopt;
@@ -52,7 +52,7 @@ std::optional<exe::ExecutableTables> readSampleTables() {
   if (path == nullptr) {
     return std::nullopt;
   }
-  const auto file = readFile(path).value_or(std::vector<std::byte>{});
+  const auto file = readRealFile(path).value_or(std::vector<std::byte>{});
   REQUIRE_FALSE(file.empty());
   const auto image = exe::MemoryImage::fromExecutable(file);
   REQUIRE_MESSAGE(image.has_value(), image.error().message);
@@ -145,8 +145,8 @@ void checkBackgrounds(std::span<const std::byte> tfsFile, const map::MapFile& fi
 
 void checkMap(const std::filesystem::path& folder, const exe::MapEntry& entry,
               const exe::TableIds& ids, MapSurvey& survey) {
-  const auto mapFile = readFile(folder / (entry.filename + ".MAP"));
-  const auto tfsFile = readFile(folder / (entry.filename + ".TFS"));
+  const auto mapFile = readRealFile(folder / (entry.filename + ".MAP"));
+  const auto tfsFile = readRealFile(folder / (entry.filename + ".TFS"));
   if (!mapFile || !tfsFile) {
     ++survey.missing;
     return;

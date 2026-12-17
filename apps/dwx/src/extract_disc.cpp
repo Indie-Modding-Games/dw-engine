@@ -25,7 +25,7 @@ double percent(std::uint64_t part, std::uint64_t whole) {
 // Where each step of an extraction starts, in percent: reading the files takes most of it.
 constexpr int ExtractStart = 2;
 constexpr int WriteStart = 80;
-constexpr int CheckStart = 90;
+constexpr int ExtractCheckStart = 90;
 constexpr int UpscaleStart = 95;
 constexpr int Finished = 100;
 
@@ -35,7 +35,7 @@ void tell(const ExtractProgress& progress, int at, std::string_view step) {
   }
 }
 
-std::string_view kindName(DiscKind kind) {
+std::string_view discKindName(DiscKind kind) {
   switch (kind) {
   case DiscKind::Supported:
     return "supported";
@@ -78,7 +78,7 @@ int identify(const std::filesystem::path& path) {
     std::println(stderr, "dwx: {}", identity.error().message);
     return ExitFailed;
   }
-  std::println("{} {}", kindName(identity->kind),
+  std::println("{} {}", discKindName(identity->kind),
                identity->version.empty() ? "-" : identity->version);
   switch (identity->kind) {
   case DiscKind::Supported:
@@ -144,7 +144,7 @@ core::Result<void> extractBasePack(const std::filesystem::path& path,
   std::println(report, "Outputs: {} ({} repeat another output byte for byte)", summary.outputs,
                summary.duplicates);
 
-  tell(progress, CheckStart, ExtractStep::Check);
+  tell(progress, ExtractCheckStart, ExtractStep::Check);
   std::vector<std::string> checkWarnings;
   const auto assets = checkBasePack(out, *run, &checkWarnings);
   for (const auto& warning : checkWarnings) {

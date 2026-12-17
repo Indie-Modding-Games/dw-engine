@@ -22,11 +22,11 @@ namespace {
 using core::YamlNode;
 using messages::formatMessage;
 
-constexpr char LineEnd = '\n';
+constexpr char SectionLineEnd = '\n';
 constexpr char DoubleQuote = '"';
 constexpr char SingleQuote = '\'';
 constexpr char Escape = '\\';
-constexpr char FolderSeparator = '/';
+constexpr char SectionFolderSeparator = '/';
 // The bytes that continue a UTF-8 character: 10xxxxxx.
 constexpr unsigned char ContinuationMask = 0xC0;
 constexpr unsigned char ContinuationBits = 0x80;
@@ -108,7 +108,7 @@ core::Result<void> collectPatches(const YamlNode& file, const YamlNode& values,
 std::optional<std::size_t> lineStart(std::string_view text, std::size_t line) {
   std::size_t offset = 0;
   for (std::size_t current = 1; current < line; ++current) {
-    const std::size_t end = text.find(LineEnd, offset);
+    const std::size_t end = text.find(SectionLineEnd, offset);
     if (end == std::string_view::npos) {
       return std::nullopt;
     }
@@ -127,7 +127,7 @@ std::optional<std::size_t> columnByte(std::string_view text, std::size_t start,
                                       std::size_t column) {
   std::size_t offset = start;
   for (std::size_t current = 1; current < column; ++current) {
-    if (offset >= text.size() || text[offset] == LineEnd) {
+    if (offset >= text.size() || text[offset] == SectionLineEnd) {
       return std::nullopt;
     }
     ++offset;
@@ -168,7 +168,7 @@ core::Result<TextSpan> findScalar(std::string_view text, const ScalarPatch& patc
   if (!begin || *begin >= text.size()) {
     return notInPlace();
   }
-  const std::size_t lineEnd = std::min(text.find(LineEnd, *begin), text.size());
+  const std::size_t lineEnd = std::min(text.find(SectionLineEnd, *begin), text.size());
   const std::string_view line = text.substr(0, lineEnd);
   if (line[*begin] == DoubleQuote || line[*begin] == SingleQuote) {
     const std::optional<std::size_t> end = quotedEnd(line, *begin);
@@ -183,15 +183,15 @@ core::Result<TextSpan> findScalar(std::string_view text, const ScalarPatch& patc
   return TextSpan{.begin = *begin, .end = *begin + patch.oldText.size()};
 }
 
-std::string_view textOf(std::span<const std::byte> bytes) {
+std::string_view sectionTextOf(std::span<const std::byte> bytes) {
   return {reinterpret_cast<const char*>(bytes.data()), bytes.size()};
 }
 
 core::Result<assets::AssetId> sectionId(const Section& section) {
   std::string path{RulesFolder};
-  path += FolderSeparator;
+  path += SectionFolderSeparator;
   path += section.owner;
-  path += FolderSeparator;
+  path += SectionFolderSeparator;
   path += section.name;
   return assets::AssetId::parse(path);
 }
@@ -253,7 +253,7 @@ core::Result<std::filesystem::path> saveSection(const assets::VirtualFileSystem&
   if (!bytes) {
     return std::unexpected{bytes.error()};
   }
-  auto patched = patchSectionText(textOf(*bytes), section.node);
+  auto patched = patchSectionText(sectionTextOf(*bytes), section.node);
   if (!patched) {
     return core::fail(
         formatMessage(messages::InFile, assets::pathText(source->file), patched.error().message));

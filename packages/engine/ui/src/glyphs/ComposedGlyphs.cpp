@@ -13,7 +13,7 @@
 namespace dwe::ui {
 namespace {
 
-constexpr std::byte Opaque{0xFF};
+constexpr std::byte ComposedOpaque{0xFF};
 
 // Characters drawn with another one's glyph: the curly quotes the original only has closing, and
 // the dashes and minus as its hyphen.
@@ -82,7 +82,8 @@ void stampCell(assets::Image& atlas, const GlyphCell& cell, const BitmapGlyph& g
       const std::size_t at = ((static_cast<std::size_t>(glyph.y + y) * atlas.width) +
                               static_cast<std::size_t>(glyph.x + x)) *
                              AtlasPixelBytes;
-      std::fill_n(atlas.pixels.begin() + static_cast<std::ptrdiff_t>(at), AtlasPixelBytes, Opaque);
+      std::fill_n(atlas.pixels.begin() + static_cast<std::ptrdiff_t>(at), AtlasPixelBytes,
+                  ComposedOpaque);
     }
   }
 }

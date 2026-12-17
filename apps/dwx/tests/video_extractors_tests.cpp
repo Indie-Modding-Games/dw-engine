@@ -14,6 +14,7 @@
 #include <string_view>
 #include <vector>
 
+#include "FormatsTestErrors.hpp"
 #include "base_pack.hpp"
 #include "disc_fixtures.hpp"
 #include "extractor.hpp"
@@ -28,10 +29,7 @@ namespace submode = dwe::formats::video::submode;
 
 namespace {
 
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::formats::test::errorOf;
 
 constexpr std::uint32_t MovieSectors = 10;
 constexpr std::uint8_t VideoSubmode = submode::Data | submode::RealTime;
@@ -140,7 +138,7 @@ const OutputFile& outputOf(const Extraction& extraction, std::string_view id) {
   return *found;
 }
 
-std::string textOf(std::span<const std::byte> bytes) {
+std::string videoTextOf(std::span<const std::byte> bytes) {
   std::string text;
   for (const std::byte value : bytes) {
     text += static_cast<char>(value);
@@ -171,7 +169,7 @@ TEST_CASE("a movie becomes its video, its audio and its document") {
   std::size_t parts = 0;
   const auto streamed =
       video.stream([&](std::span<const std::byte> part) -> dwe::core::Result<void> {
-        written += textOf(part);
+        written += videoTextOf(part);
         ++parts;
         return {};
       });
@@ -197,7 +195,7 @@ TEST_CASE("a movie becomes its video, its audio and its document") {
   CHECK(audio.bytes.size() == 44 + (2 * 2016 * 4));
 
   const OutputFile& document = outputOf(*extraction, "movie/a/movie");
-  const auto yaml = dwe::core::parseYaml(textOf(document.bytes));
+  const auto yaml = dwe::core::parseYaml(videoTextOf(document.bytes));
   REQUIRE_MESSAGE(yaml.has_value(), errorOf(yaml));
   CHECK(yaml->find("video")->find("frames")->text() == "2");
   CHECK(yaml->find("audio")->find("sample_frames")->text() == "4032");
@@ -257,7 +255,7 @@ TEST_CASE("frames whose size is not made of macroblocks are unknowns") {
       });
   REQUIRE_MESSAGE(streamed.has_value(), errorOf(streamed));
   CHECK(size > 0);
-  const auto yaml = dwe::core::parseYaml(textOf(outputOf(*extraction, "movie/a/movie").bytes));
+  const auto yaml = dwe::core::parseYaml(videoTextOf(outputOf(*extraction, "movie/a/movie").bytes));
   REQUIRE_MESSAGE(yaml.has_value(), errorOf(yaml));
   CHECK(yaml->find("video")->find("frames")->text() == "1");
   CHECK(yaml->find("video")->find("first_frame")->text() == "2");
@@ -276,7 +274,7 @@ TEST_CASE("audio of another channel is an unknown and is left out of the movie's
   CHECK(extraction->unknowns[0].find("channel 2") != std::string::npos);
   // Only the first audio sector is decoded: 2016 stereo sample frames.
   CHECK(outputOf(*extraction, "movie/a/audio").bytes.size() == 44 + (2016 * 4));
-  const auto yaml = dwe::core::parseYaml(textOf(outputOf(*extraction, "movie/a/movie").bytes));
+  const auto yaml = dwe::core::parseYaml(videoTextOf(outputOf(*extraction, "movie/a/movie").bytes));
   REQUIRE_MESSAGE(yaml.has_value(), errorOf(yaml));
   CHECK(yaml->find("audio")->find("sample_frames")->text() == "2016");
 }

@@ -4,8 +4,10 @@
 #include <string_view>
 #include <utility>
 
+#include "mechanics/effects/EffectNumbers.hpp"
 #include "mechanics/effects/EffectOps.hpp"
 #include "mechanics/effects/effect_math.hpp"
+#include "mechanics/movement/Facings.hpp"
 
 // The sub-ops that compute with vectors and numbers; the arguments come in push order.
 namespace dwe::game::battle {
@@ -15,9 +17,6 @@ namespace {
 namespace fx = effect_math;
 
 using assets::EffectWidth;
-
-constexpr std::int32_t AngleMask = 0xFFF;
-constexpr std::int32_t FixedShift = 12;
 
 using Combine = std::int32_t (*)(std::int32_t, std::int32_t);
 struct PairOp {

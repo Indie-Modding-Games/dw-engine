@@ -16,7 +16,7 @@ using dwe::game::collections::entryRefusal;
 using dwe::game::collections::refusalKey;
 using dwe::game::collections::strengthCupOf;
 
-constexpr std::string_view Table = R"(
+constexpr std::string_view EntryTable = R"(
 tournaments:
   - { index: 0, id: grade_d, grade: D, name: Grade D }
   - { index: 1, id: grade_c, grade: C, name: Grade C }
@@ -30,8 +30,8 @@ tournaments:
   - { id: test_pack:rink_cup, index: 26, name: Rink, grade: B, days: every, game: curling }
 )";
 
-std::vector<CupDefinition> cups() {
-  auto node = dwe::core::parseYaml(Table);
+std::vector<CupDefinition> entryCups() {
+  auto node = dwe::core::parseYaml(EntryTable);
   REQUIRE(node);
   auto parsed = dwe::game::collections::parseCupDefinitions(
       *node, {"test_pack:fire_cup", "test_pack:open_cup", "test_pack:rink_cup"}, 30);
@@ -42,7 +42,7 @@ std::vector<CupDefinition> cups() {
 } // namespace
 
 TEST_CASE("the counter takes a pack's cup only on its days and for a partner its rules admit") {
-  const auto table = cups();
+  const auto table = entryCups();
   const CupDefinition& fire = table[2];
   CupEntryFacts facts{.cycleDay = 1,
                       .schedule = {},
@@ -68,7 +68,7 @@ TEST_CASE("the counter takes a pack's cup only on its days and for a partner its
 }
 
 TEST_CASE("a pack's cup is as strong as the first base cup of its grade, else the first base cup") {
-  const auto table = cups();
+  const auto table = entryCups();
   CHECK(strengthCupOf(table, table[2]) == 1);
   CHECK(strengthCupOf(table, table[3]) == 0);
   CHECK(strengthCupOf(table, table[1]) == 1);

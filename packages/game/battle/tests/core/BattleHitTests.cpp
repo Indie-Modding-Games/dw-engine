@@ -103,7 +103,7 @@ BattleEvents hitFrame(Bench& bench) {
   return bench.events;
 }
 
-std::int32_t countOf(const BattleEvents& events, EventKind kind) {
+std::int32_t hitEventCount(const BattleEvents& events, EventKind kind) {
   return static_cast<std::int32_t>(std::ranges::count(events, kind, &BattleEvent::kind));
 }
 
@@ -128,25 +128,25 @@ TEST_CASE("an effect that checks over several frames touches a fighter that bloc
   bench.fighter(1).combatant.level = 4;
   bench.fighter(1).blocking = true;
   bench.state.inFlight.push_back(kickOnEnemy(bench));
-  CHECK(countOf(hitFrame(bench), EventKind::AttackLanded) == 1);
+  CHECK(hitEventCount(hitFrame(bench), EventKind::AttackLanded) == 1);
   // The block takes the first touch and the effect touches again on the next frame.
   BattleEvents events = hitFrame(bench);
-  CHECK(countOf(events, EventKind::AttackBlocked) == 1);
-  CHECK(countOf(events, EventKind::AttackLanded) == 1);
+  CHECK(hitEventCount(events, EventKind::AttackBlocked) == 1);
+  CHECK(hitEventCount(events, EventKind::AttackLanded) == 1);
   const std::int32_t chip = bench.fighter(1).pendingDamage;
   CHECK(chip > 0);
   // Still blocking within its 3 frames: blocked again, without damage, and held 3 more.
   CHECK(bench.fighter(1).invulnerableFrames == 3);
   bench.fighter(1).invulnerableFrames = 1;
   events = hitFrame(bench);
-  CHECK(countOf(events, EventKind::AttackHit) == 0);
+  CHECK(hitEventCount(events, EventKind::AttackHit) == 0);
   CHECK(bench.fighter(1).invulnerableFrames == 3);
   CHECK(bench.fighter(1).pendingDamage == chip);
   // The sweep's guard down (nothing left to dodge with): the last contact hits in full.
   bench.fighter(1).blocking = false;
   bench.fighter(1).speedReserve = 0;
   events = hitFrame(bench);
-  REQUIRE(countOf(events, EventKind::AttackHit) == 1);
+  REQUIRE(hitEventCount(events, EventKind::AttackHit) == 1);
   CHECK(bench.fighter(1).pendingDamage > chip * 3);
   CHECK(bench.state.inFlight.empty());
 }
@@ -159,12 +159,12 @@ TEST_CASE("an effect's later contacts pass by a fighter still in its hit reactio
   bench.state.inFlight.push_back(kickOnEnemy(bench));
   static_cast<void>(hitFrame(bench));
   BattleEvents events = hitFrame(bench);
-  REQUIRE(countOf(events, EventKind::AttackHit) == 1);
+  REQUIRE(hitEventCount(events, EventKind::AttackHit) == 1);
   const std::int32_t damage = bench.fighter(1).pendingDamage;
   for (int frame = 0; frame < 3; ++frame) {
     events = hitFrame(bench);
-    CHECK(countOf(events, EventKind::AttackLanded) == 0);
-    CHECK(countOf(events, EventKind::AttackMissed) == 0);
+    CHECK(hitEventCount(events, EventKind::AttackLanded) == 0);
+    CHECK(hitEventCount(events, EventKind::AttackMissed) == 0);
   }
   CHECK(bench.fighter(1).pendingDamage == damage);
   CHECK(bench.state.inFlight.empty());

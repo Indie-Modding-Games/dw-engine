@@ -158,8 +158,10 @@ TEST_CASE("the shop's description box opens clear of the list, its rows and its 
   }
 }
 
-TEST_CASE("the field menu's words stay apart from their neighbours' in every skin and language") {
-  for (const std::string_view language : Languages) {
+namespace {
+
+void checkFieldMenuWords(std::size_t part) {
+  for (const std::string_view language : testlang::shippedLanguagesPart(part, 2)) {
     CAPTURE(language);
     const auto screen = screenIn("pause_menu", language, true);
     // The original's bitmap font keeps its size in a small window, a co-op guest's.
@@ -168,6 +170,18 @@ TEST_CASE("the field menu's words stay apart from their neighbours' in every ski
       checkFieldMenuAt(*screen, width, height);
     }
   }
+}
+
+} // namespace
+
+TEST_CASE(
+    "the field menu's words stay apart from their neighbours' in every skin and language (part 1)") {
+  checkFieldMenuWords(0);
+}
+
+TEST_CASE(
+    "the field menu's words stay apart from their neighbours' in every skin and language (part 2)") {
+  checkFieldMenuWords(1);
 }
 
 TEST_CASE("the original field menu centres each word under its icon, a clear gap apart (#444)") {

@@ -13,12 +13,11 @@
 #include <utility>
 #include <vector>
 
+#include "AssetsTestValues.hpp"
+
 namespace {
 
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::assets::testing::errorOf;
 
 constexpr std::string_view BaseMedals = R"(medals:
 - {id: "first_cup", index: 0, name: "First Cup", description: ["One"]}

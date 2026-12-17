@@ -159,13 +159,13 @@ struct Rgba {
   std::uint8_t a = 0;
 };
 
-constexpr Rgba Outline{24, 24, 24, 255};
+constexpr Rgba ArtOutline{24, 24, 24, 255};
 constexpr Rgba Base{49, 49, 49, 255};
 constexpr Rgba BaseLight{65, 65, 65, 255};
 constexpr Rgba Cap{106, 106, 106, 255};
 constexpr Rgba CapLight{139, 139, 139, 255};
 constexpr Rgba CapEdge{90, 90, 90, 255};
-constexpr Rgba Ink{98, 180, 246, 255};
+constexpr Rgba ArtInk{98, 180, 246, 255};
 constexpr Rgba InkShadow{74, 98, 139, 255};
 
 constexpr int ClassicHeight = 12;
@@ -250,7 +250,7 @@ void stampPass(Canvas& canvas, const Bitmap& bitmap, int left, int top, bool sha
       if (cell == '.' || (shadow && cell == 'o')) {
         continue;
       }
-      const Rgba color = shadow || cell == 'o' ? InkShadow : Ink;
+      const Rgba color = shadow || cell == 'o' ? InkShadow : ArtInk;
       canvas.set(left + column, top + row + (shadow ? 1 : 0), color);
     }
   }
@@ -269,7 +269,7 @@ void stamp(Canvas& canvas, std::string_view symbol, int left, int top) {
 assets::Image classicButton(std::string_view symbol, int frame) {
   Canvas canvas{ButtonWidth, ClassicHeight};
   // The base the button sits in, then its top, a pixel lower each frame.
-  ellipse(canvas, 8.0, 7.5, 7.5, 4.5, Base, Outline);
+  ellipse(canvas, 8.0, 7.5, 7.5, 4.5, Base, ArtOutline);
   for (int x = 3; x < 13; ++x) {
     canvas.set(x, 10, BaseLight);
   }
@@ -286,7 +286,7 @@ assets::Image classicButton(std::string_view symbol, int frame) {
 assets::Image classicCap(std::string_view symbol, int frame) {
   const int width = classicCapWidth(symbol);
   Canvas canvas{width, ClassicHeight};
-  roundRect(canvas, 0, 3, width - 1, ClassicHeight - 1, Base, Outline);
+  roundRect(canvas, 0, 3, width - 1, ClassicHeight - 1, Base, ArtOutline);
   for (int x = 2; x < width - 2; ++x) {
     canvas.set(x, ClassicHeight - 2, BaseLight);
   }

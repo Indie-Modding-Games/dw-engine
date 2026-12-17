@@ -20,6 +20,7 @@
 #include <utility>
 #include <vector>
 
+#include "CookCache.hpp"
 #include "dwx.hpp"
 #include "messages.hpp"
 
@@ -27,21 +28,19 @@ namespace dwe::dwx {
 
 namespace {
 
-constexpr std::string_view PngExtension = ".png";
+constexpr std::string_view ExportPngExtension = ".png";
 // A cooked base pack keeps an image as a KTX2 texture when the game loads it as one (ADR 0017).
 constexpr std::string_view Ktx2Extension = ".ktx2";
 constexpr std::string_view MapPrefix = "map/";
 constexpr std::string_view BackgroundPrefix = "background_";
 constexpr std::string_view TexturePrefix = "texture/";
-constexpr std::string_view PartialSuffix = ".partial";
+constexpr std::string_view ExportPartialSuffix = ".partial";
 // The text that translates the map names, and the key of each name in it (map_names.0001).
 constexpr std::string_view TextFolder = "text/";
-constexpr std::string_view MainText = "/main";
+constexpr std::string_view ExportMainText = "/main";
 constexpr std::string_view MapNameKey = "map_names.{:04}";
 
-std::string_view textOf(std::span<const std::byte> bytes) {
-  return {reinterpret_cast<const char*>(bytes.data()), bytes.size()};
-}
+using cooking::textOf;
 
 std::string_view trimmed(std::string_view text) {
   const std::size_t first = text.find_first_not_of(' ');
@@ -72,7 +71,7 @@ const assets::AssetSource* baseImage(const assets::VirtualFileSystem& files,
     return nullptr;
   }
   const std::string extension = assets::pathText(sources.front().file.extension());
-  return extension == PngExtension || extension == Ktx2Extension ? &sources.front() : nullptr;
+  return extension == ExportPngExtension || extension == Ktx2Extension ? &sources.front() : nullptr;
 }
 
 // A KTX2 texture's largest level as an RGBA PNG.
@@ -97,10 +96,6 @@ core::Result<std::vector<std::byte>> pngOf(const assets::VirtualFileSystem& file
     return bytes;
   }
   return pngOfKtx2(*bytes);
-}
-
-core::Result<void> writeText(const std::filesystem::path& file, std::string_view text) {
-  return writeFile(file, std::as_bytes(std::span{text}));
 }
 
 // The image's palettes as colours, from its metadata; none when it has no metadata or palettes.
@@ -138,7 +133,7 @@ core::Result<void> writePaletteImage(const assets::AssetId& image, std::size_t p
   if (!id) {
     return std::unexpected{id.error()};
   }
-  return writeFile(folder / (id->str() + std::string{PngExtension}), png);
+  return writeFile(folder / (id->str() + std::string{ExportPngExtension}), png);
 }
 
 // Writes an image of texture/ once per palette; returns how many files it wrote.
@@ -182,7 +177,8 @@ core::Result<std::size_t> exportTexture(const assets::VirtualFileSystem& files,
 // The map names of the language's main text, when the packs have it.
 std::optional<core::YamlNode> translatedText(const assets::VirtualFileSystem& files,
                                              const std::string& language) {
-  auto id = assets::AssetId::parse(std::string{TextFolder} + language + std::string{MainText});
+  auto id =
+      assets::AssetId::parse(std::string{TextFolder} + language + std::string{ExportMainText});
   if (!id || files.resolve(*id) == nullptr) {
     return std::nullopt;
   }
@@ -241,7 +237,7 @@ core::Result<ExportSummary> writeExport(const assets::VirtualFileSystem& files,
       if (!bytes) {
         return std::unexpected{bytes.error()};
       }
-      if (auto written = writeFile(folder / (id.str() + std::string{PngExtension}), *bytes);
+      if (auto written = writeFile(folder / (id.str() + std::string{ExportPngExtension}), *bytes);
           !written) {
         return std::unexpected{written.error()};
       }
@@ -279,7 +275,7 @@ core::Result<ExportSummary> exportImages(std::span<const std::filesystem::path> 
     return std::unexpected{mounted.error()};
   }
   std::filesystem::path partial = out;
-  partial += PartialSuffix;
+  partial += ExportPartialSuffix;
   if (!replaceable(out) || !replaceable(partial)) {
     return core::fail(core::formatMessage(messages::ExportOutputTaken, assets::pathText(out)));
   }

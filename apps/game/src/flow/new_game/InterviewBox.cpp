@@ -13,9 +13,9 @@ namespace dwe::app {
 namespace {
 
 // The selections' two choices (tickSelectionDialogue).
-constexpr std::size_t InterviewChoices = 2;
-constexpr std::string_view TamerArgument = "tamer";
-constexpr std::string_view PartnerArgument = "partner";
+constexpr std::size_t InterviewBoxChoices = 2;
+constexpr std::string_view InterviewTamerArgument = "tamer";
+constexpr std::string_view InterviewPartnerArgument = "partner";
 
 template <class Page>
 void putText(Page& page, InterviewText text) {
@@ -48,7 +48,7 @@ void InterviewBox::say(InterviewText text, const InterviewNames& names, std::uin
 void InterviewBox::ask(InterviewText text, const InterviewNames& names, std::uint64_t now) {
   ++page_.count;
   putText(page_, std::move(text));
-  page_.choices = page_.keys.empty() ? InterviewChoices : page_.keys.size() - 1;
+  page_.choices = page_.keys.empty() ? InterviewBoxChoices : page_.keys.size() - 1;
   page_.cursor = 0;
   page_.waiting = InterviewWaiting::Selection;
   show(names, now);
@@ -164,9 +164,9 @@ std::string InterviewBox::lineText(std::size_t line, const InterviewNames& names
   // Before any naming it is empty (cp02-q1-choice-yes).
   const bool partnerConfirm =
       line == InterviewNameConfirmLine && names.target == NameTarget::Partner;
-  arguments.push_back(
-      {.name = TamerArgument, .value = partnerConfirm ? names.shownPartner() : names.tamer});
-  arguments.push_back({.name = PartnerArgument, .value = names.shownPartner()});
+  arguments.push_back({.name = InterviewTamerArgument,
+                       .value = partnerConfirm ? names.shownPartner() : names.tamer});
+  arguments.push_back({.name = InterviewPartnerArgument, .value = names.shownPartner()});
   return localization::tr(lines_.at(line), arguments);
 }
 

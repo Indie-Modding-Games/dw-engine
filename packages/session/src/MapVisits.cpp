@@ -1,5 +1,6 @@
 #include <GameSession.hpp>
 #include <MapVisits.hpp>
+#include <SessionConstants.hpp>
 #include <YamlReader.hpp>
 
 #include <string>
@@ -12,8 +13,6 @@ namespace {
 
 using assets::YamlReader;
 using core::YamlNode;
-
-constexpr std::string_view MapsKey = "maps";
 
 } // namespace
 

@@ -9,21 +9,15 @@
 #include <sstream>
 #include <string>
 
+#include "ClimatePack.hpp"
+
 namespace {
 
 using dwe::game::weather::ClimateArea;
 using dwe::game::weather::ClimateRules;
 using dwe::game::weather::Front;
 using dwe::game::weather::WeatherKind;
-
-ClimateRules packRules() {
-  std::ifstream file{std::filesystem::path{DWE_GAME_PACK} / "field" / "weather.yaml"};
-  std::stringstream text;
-  text << file.rdbuf();
-  auto rules = dwe::game::weather::parseClimateRules(text.str());
-  REQUIRE(rules.has_value());
-  return *rules;
-}
+using weather_test::packRules;
 
 ClimateRules rulesOf(const std::string& yaml) {
   auto rules = dwe::game::weather::parseClimateRules(yaml);

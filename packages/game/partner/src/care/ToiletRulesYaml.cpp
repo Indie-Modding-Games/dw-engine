@@ -19,7 +19,7 @@ using namespace reading;
 
 constexpr std::string_view PoopStepKey = "poop_step_minutes";
 constexpr std::string_view UrgeOffsetKey = "urge_discipline_offset";
-constexpr std::string_view UrgeFramesKey = "urge_frames_per_hundred";
+constexpr std::string_view ToiletUrgeFramesKey = "urge_frames_per_hundred";
 constexpr std::string_view ToiletHappinessKey = "toilet_happiness";
 constexpr std::string_view ToiletDisciplineKey = "toilet_discipline";
 constexpr std::string_view WildHappinessKey = "wild_happiness";
@@ -37,24 +37,24 @@ constexpr std::string_view PilesTotalKey = "piles_total";
 constexpr std::string_view BelowSizeKey = "below_size";
 constexpr std::string_view HpDivisorKey = "hp_divisor";
 constexpr std::string_view MpDivisorKey = "mp_divisor";
-constexpr std::string_view WeightKey = "weight";
+constexpr std::string_view ToiletWeightKey = "weight";
 constexpr std::string_view CurePercentKey = "cure_percent";
 
 PoopMeal readMeal(YamlReader& reader, const YamlNode& node, bool largest) {
   if (largest) {
     if (!reader.expectKeys(node, messages::PoopMealText,
-                           {HpDivisorKey, MpDivisorKey, WeightKey, CurePercentKey})) {
+                           {HpDivisorKey, MpDivisorKey, ToiletWeightKey, CurePercentKey})) {
       return {};
     }
   } else if (!reader.expectKeys(
                  node, messages::PoopMealText,
-                 {BelowSizeKey, HpDivisorKey, MpDivisorKey, WeightKey, CurePercentKey})) {
+                 {BelowSizeKey, HpDivisorKey, MpDivisorKey, ToiletWeightKey, CurePercentKey})) {
     return {};
   }
   return {.belowSize = largest ? 0 : positive(reader, node, BelowSizeKey),
           .hpDivisor = positive(reader, node, HpDivisorKey),
           .mpDivisor = positive(reader, node, MpDivisorKey),
-          .weight = integer(reader, node, WeightKey),
+          .weight = integer(reader, node, ToiletWeightKey),
           .curePercent = nonNegative(reader, node, CurePercentKey)};
 }
 
@@ -75,18 +75,18 @@ std::vector<std::string> readNames(YamlReader& reader, const YamlNode& parent,
 
 ToiletRules readToiletRules(YamlReader& reader, const YamlNode& root) {
   const YamlNode* node = nullptr;
-  if (!group(reader, root, ToiletKey,
-             {PoopStepKey, UrgeOffsetKey, UrgeFramesKey, ToiletHappinessKey, ToiletDisciplineKey,
-              WildHappinessKey, WildDisciplineKey, WildTamerKey, WeightLossRollKey,
-              WeightLossDivisorKey, VirusBarLimitKey, VirusFormKey, PoopEatersKey, EatingKey,
-              EatingLargestKey, PilesPerMapKey, PilesTotalKey},
+  if (!group(reader, root, ToiletRulesKey,
+             {PoopStepKey, UrgeOffsetKey, ToiletUrgeFramesKey, ToiletHappinessKey,
+              ToiletDisciplineKey, WildHappinessKey, WildDisciplineKey, WildTamerKey,
+              WeightLossRollKey, WeightLossDivisorKey, VirusBarLimitKey, VirusFormKey,
+              PoopEatersKey, EatingKey, EatingLargestKey, PilesPerMapKey, PilesTotalKey},
              node)) {
     return {};
   }
   ToiletRules rules;
   rules.poopStepMinutes = positive(reader, *node, PoopStepKey);
   rules.urgeDisciplineOffset = integer(reader, *node, UrgeOffsetKey);
-  rules.urgeFramesPerHundred = nonNegative(reader, *node, UrgeFramesKey);
+  rules.urgeFramesPerHundred = nonNegative(reader, *node, ToiletUrgeFramesKey);
   rules.toilet = {.happiness = integer(reader, *node, ToiletHappinessKey),
                   .discipline = integer(reader, *node, ToiletDisciplineKey)};
   rules.wild = {.happiness = integer(reader, *node, WildHappinessKey),

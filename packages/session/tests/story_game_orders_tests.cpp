@@ -55,7 +55,7 @@ void setHp(dwe::session::GameSession& session, std::int32_t maximum, std::int32_
   session.partner().growth().takeStoryChange(std::move(partner));
 }
 
-void run(StoryAdapter& story, std::string_view code) {
+void runGameOrders(StoryAdapter& story, std::string_view code) {
   REQUIRE(story.vm() != nullptr);
   const auto ran = story.vm()->runString(code, "deal_damage test");
   REQUIRE_MESSAGE(ran.has_value(), errorOf(ran));
@@ -69,7 +69,7 @@ TEST_CASE("deal_damage freezes the world, takes the percent of the maximum HP an
   setHp(*game.session, 800, 800);
   REQUIRE(game.story->state().variable(FrozenVariable).value_or(-1) != FrozenValue);
   // Elecmon's shock (gias02's script 68, section 5): set_pstat(200, 20), deal_damage(200).
-  run(*game.story, "story.set_var(200, 20)\nstory.deal_damage(200)");
+  runGameOrders(*game.story, "story.set_var(200, 20)\nstory.deal_damage(200)");
   // script_interp.c: scriptPauseGame(0xff) first: the player stays where the script puts him.
   CHECK(game.story->state().variable(FrozenVariable).value_or(-1) == FrozenValue);
   CHECK(game.session->partner().state().stats.currentHp == 640);
@@ -77,7 +77,7 @@ TEST_CASE("deal_damage freezes the world, takes the percent of the maximum HP an
   CHECK(game.orders->takePartnerDamage() == std::vector<std::int32_t>{160});
   CHECK(game.orders->takePartnerDamage().empty());
   // Three shocks: 800, 640, 480, 320 (measured in the original).
-  run(*game.story, "story.deal_damage(200)\nstory.deal_damage(200)");
+  runGameOrders(*game.story, "story.deal_damage(200)\nstory.deal_damage(200)");
   CHECK(game.session->partner().state().stats.currentHp == 320);
   CHECK(game.orders->takePartnerDamage() == std::vector<std::int32_t>{160, 160});
 }
@@ -89,9 +89,9 @@ TEST_CASE("reduce_merit takes the amount off the merit and stops at 0") {
   record.merit = 500;
   game.session->progress().setTamerRecord(record);
   // The original wrote -amount and stopped it at 0, leaving 0 (no script of the disc uses it).
-  run(*game.story, "story.reduce_merit(120)");
+  runGameOrders(*game.story, "story.reduce_merit(120)");
   CHECK(game.session->progress().tamer().record.merit == 380);
-  run(*game.story, "story.reduce_merit(1000)");
+  runGameOrders(*game.story, "story.reduce_merit(1000)");
   CHECK(game.session->progress().tamer().record.merit == 0);
 }
 
@@ -99,7 +99,7 @@ TEST_CASE("deal_damage leaves at least 1 HP and shows the damage it did") {
   const TestPacks packs;
   const OrdersSession game = ordersSession(packs);
   setHp(*game.session, 800, 100);
-  run(*game.story, "story.set_var(200, 20)\nstory.deal_damage(200)");
+  runGameOrders(*game.story, "story.set_var(200, 20)\nstory.deal_damage(200)");
   CHECK(game.session->partner().state().stats.currentHp == 1);
   CHECK(game.orders->takePartnerDamage() == std::vector<std::int32_t>{99});
 }

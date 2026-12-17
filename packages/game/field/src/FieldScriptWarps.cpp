@@ -26,7 +26,7 @@ using assets::YamlReader;
 using core::YamlNode;
 
 constexpr std::string_view ScriptWarpsId = "field/script_warps";
-constexpr std::string_view Context = "script warps";
+constexpr std::string_view WarpsContext = "script warps";
 constexpr std::array<std::string_view, 5> ViaNames = {"step", "confirm", "enter", "other", "talk"};
 
 Truth both(Truth a, Truth b) {
@@ -414,7 +414,7 @@ std::vector<const ScriptWarp*> explorationWarps(std::span<const ScriptWarp> warp
 }
 
 core::Result<std::vector<ScriptWarp>> parseScriptWarps(std::string_view yaml) {
-  auto document = assets::readYamlDocument(yaml, Context, "the script warps", {"warps"});
+  auto document = assets::readYamlDocument(yaml, WarpsContext, "the script warps", {"warps"});
   if (!document) {
     return std::unexpected{document.error()};
   }
@@ -426,7 +426,7 @@ core::Result<std::vector<ScriptWarp>> parseScriptWarps(std::string_view yaml) {
       break;
     }
   }
-  return reader.finish(std::move(warps), Context);
+  return reader.finish(std::move(warps), WarpsContext);
 }
 
 core::Result<std::vector<ScriptWarp>> loadScriptWarps(const assets::VirtualFileSystem& vfs) {

@@ -100,8 +100,9 @@ def feature_lines(protocol: Protocol) -> list[str]:
 def feature_of_lines(protocol: Protocol) -> list[str]:
     if not protocol.features:
         return []
-    return ["[[nodiscard]] constexpr MessageFeature featureOf(const Message& message) {",
-            "  return std::visit([]<class T>(const T&) { return MessageTraits<T>::feature; }, message);", "}", ""]
+    # Defined in the codec's source: a visit of the whole message variant costs a second or more to compile, which
+    # every source that includes this header would pay again.
+    return ["[[nodiscard]] MessageFeature featureOf(const Message& message);", ""]
 
 
 def header(protocol: Protocol) -> str:

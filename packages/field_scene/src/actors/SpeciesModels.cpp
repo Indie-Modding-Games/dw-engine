@@ -40,6 +40,7 @@
 #include "actors/FieldCast.hpp"
 #include "actors/PartnerFollowLook.hpp"
 #include "actors/PartnerSceneClip.hpp"
+#include "actors/SpeciesModelPath.hpp"
 #include "actors/SpriteStandIns.hpp"
 #include "scene/FieldCore.hpp"
 
@@ -81,11 +82,6 @@ std::vector<const TamerLookPart*> lookParts(SpeciesModelsState& state,
   }
   return *state.lookBook ? wornParts(**state.lookBook, look) : std::vector<const TamerLookPart*>{};
 }
-
-// A species' model is digimon/<species>/model (dwx: digimonSlug), digimon/<pack>/<name>/model for a
-// species a pack adds (assets::ContentId::assetPath).
-constexpr std::string_view SpeciesModelFolder = "digimon/";
-constexpr std::string_view SpeciesModelName = "/model";
 
 // A species a pack or the player adds, whose model has only the clips its contract asks for.
 bool addedSpecies(std::string_view species) {

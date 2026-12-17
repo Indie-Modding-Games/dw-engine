@@ -2,6 +2,7 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "core/BattleNumbers.hpp"
 #include "folder/BattleFormulas.hpp"
 #include "mechanics/movement/movement.hpp"
 
@@ -9,10 +10,9 @@ namespace dwe::game::battle::folder {
 
 namespace {
 
-constexpr std::int64_t Hundred = 100;
 // The cost is summed in hundredths of a percent of an MP, so that every part stays exact until the
 // final rounding up.
-constexpr std::int64_t Exact = Hundred * Hundred;
+constexpr std::int64_t Exact = WideHundred * WideHundred;
 
 TechniqueFunctions functionsOf(const BattleMove& move) {
   TechniqueFunctions functions = 0;
@@ -85,7 +85,7 @@ std::int64_t buffCost(const MpCostRules& costs, const BuffPercents& buff) {
                                                                  : 2;
   const std::int32_t cost =
       raised == 1 ? costs.singleBuffCosts.at(tier) : costs.severalBuffCosts.at(tier);
-  return cost * durationPercent(costs, costs.buffDuration) * Hundred;
+  return cost * durationPercent(costs, costs.buffDuration) * WideHundred;
 }
 
 } // namespace
@@ -96,7 +96,7 @@ std::int32_t mpCostOf(const FolderRules& rules, const BattleMove& move, const Te
     return 0;
   }
   const MpCostRules& costs = rules.mpCosts;
-  std::int64_t exact = static_cast<std::int64_t>(move.power) * costs.powerPercent * Hundred;
+  std::int64_t exact = static_cast<std::int64_t>(move.power) * costs.powerPercent * WideHundred;
   if (move.status != StatusEffect::None) {
     const auto status = static_cast<std::size_t>(move.status) - 1;
     exact += costs.statusCosts.at(status) * static_cast<std::int64_t>(move.statusChance) *

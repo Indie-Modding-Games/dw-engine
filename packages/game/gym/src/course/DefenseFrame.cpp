@@ -16,8 +16,8 @@ constexpr std::int32_t Counting = 12;
 constexpr std::int32_t Resting = 13;
 constexpr std::int32_t Leaving = 14;
 
-void swingFrame(CourseSteps& run, GymPorts& ports, const DefenseCourse& defense,
-                const GymInput& input) {
+void defenseSwingFrame(CourseSteps& run, GymPorts& ports, const DefenseCourse& defense,
+                       const GymInput& input) {
   ++run.regs.counter;
   if (input.cancel || input.cancelHeld) {
     run.regs.counter = run.course->cycleFrames;
@@ -95,7 +95,7 @@ void defenseFrame(CourseSteps& run, GymPorts& ports, const DefenseCourse& defens
     }
     break;
   case Swinging:
-    swingFrame(run, ports, defense, input);
+    defenseSwingFrame(run, ports, defense, input);
     break;
   case BackToLog:
     backAtLog(run, ports, defense, input);

@@ -79,15 +79,8 @@ inline StoryEvolution sessionWithStory(const TestPacks& packs, const TableFixtur
   return made;
 }
 
-// The partner's state changed by `change`, restored into it.
-template <typename Change>
-void changePartner(GameSession& session, Change change) {
-  PartnerState state = session.partner().state();
-  change(state);
-  REQUIRE(session.partner().lineage().restore(state).has_value());
-}
-
 using dwe::session::testing::autosavedFor;
+using dwe::session::testing::changePartner;
 
 // The partner turned into the baby at its check hour.
 inline void dueBaby(GameSession& session) {

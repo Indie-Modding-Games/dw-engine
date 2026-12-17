@@ -1,4 +1,5 @@
 #include <ScreensFinisherGauge.hpp>
+#include <ScreensHudMath.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -9,15 +10,10 @@
 namespace dwe::screens {
 namespace {
 
-// The original's screen: 240 lines, its middle the drawing offset.
-constexpr double ScreenLines = 240.0;
-constexpr double Middle = 0.5;
 // BTL_initializeFinisherChargeup: the point less (0xb7 - 160, 0x8c - 120), within 100 each way.
 constexpr std::int32_t Left = 0xb7 - 160;
 constexpr std::int32_t Up = 0x8c - 120;
 constexpr std::int32_t Bound = 100;
-
-constexpr double Percent = 100.0;
 
 } // namespace
 

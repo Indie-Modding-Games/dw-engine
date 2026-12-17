@@ -14,7 +14,7 @@ namespace {
 
 constexpr float ListWidth = 320.0F;
 
-void textWrapped(const std::string& text) {
+void viewerTextWrapped(const std::string& text) {
   ImGui::PushTextWrapPos(0.0F);
   ImGui::TextUnformatted(text.c_str());
   ImGui::PopTextWrapPos();
@@ -43,7 +43,7 @@ void AssetViewer::draw(bool& open) {
   const assets::VirtualFileSystem* vfs = content_.files();
   if (vfs == nullptr) {
     ImGui::Separator();
-    textWrapped(
+    viewerTextWrapped(
         "Packs come from the disc: `dwx extract <disc image>` writes the base pack to content/base. Then "
         "mount that folder, or a folder of packs, here or with `dwe-game --content <folder>`.");
     ImGui::End();
@@ -72,7 +72,7 @@ void AssetViewer::drawFolder() {
   if (ImGui::Button("Mount") || entered) {
     mount(std::filesystem::path{folder_.data()});
   }
-  textWrapped(content_.status());
+  viewerTextWrapped(content_.status());
 }
 
 void AssetViewer::drawDetails(const assets::VirtualFileSystem& vfs) {
@@ -86,9 +86,10 @@ void AssetViewer::drawDetails(const assets::VirtualFileSystem& vfs) {
     return;
   }
   const assets::AssetSource& winner = sources.back();
-  textWrapped(std::format("from pack '{}': {}", winner.packId, assets::pathText(winner.file)));
+  viewerTextWrapped(
+      std::format("from pack '{}': {}", winner.packId, assets::pathText(winner.file)));
   for (auto source = sources.rbegin() + 1; source != sources.rend(); ++source) {
-    textWrapped(
+    viewerTextWrapped(
         std::format("overrides pack '{}': {}", source->packId, assets::pathText(source->file)));
   }
   ImGui::Separator();

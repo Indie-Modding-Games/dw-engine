@@ -24,8 +24,8 @@ namespace {
 // The original's screen is 240 lines tall; a projection distance over half of it gives the field
 // of view.
 constexpr float ScreenHalfLines = 120.0F;
-constexpr float NearPlane = 10.0F;
-constexpr float FarPlane = 20000.0F;
+constexpr float InterviewNearPlane = 10.0F;
+constexpr float InterviewFarPlane = 20000.0F;
 constexpr std::string_view SpeciesModelFolder = "digimon/";
 constexpr std::string_view SpeciesModelName = "/model";
 
@@ -136,8 +136,9 @@ void InterviewScene::update(double frameSeconds, rhi::Extent extent) {
   const float fovY = 2.0F * std::atan(ScreenHalfLines / camera_.projection);
   // Vulkan's clip space has Y down: a centre below the middle moves the picture down.
   const float centre = (camera_.centreLine - ScreenHalfLines) / ScreenHalfLines;
-  const glm::mat4 projection = glm::translate(glm::mat4{1.0F}, glm::vec3{0.0F, centre, 0.0F}) *
-                               render::perspective(fovY, aspect, NearPlane, FarPlane);
+  const glm::mat4 projection =
+      glm::translate(glm::mat4{1.0F}, glm::vec3{0.0F, centre, 0.0F}) *
+      render::perspective(fovY, aspect, InterviewNearPlane, InterviewFarPlane);
   models_->setCamera({.view = view, .projection = projection, .viewport = {}});
   models_->clear();
   const glm::mat4 world = glm::rotate(glm::translate(glm::mat4{1.0F}, host_.position), host_.yaw,

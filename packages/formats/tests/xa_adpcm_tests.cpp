@@ -6,16 +6,14 @@
 #include <string>
 #include <vector>
 
+#include "FormatsTestErrors.hpp"
 #include "disc_fixtures.hpp"
 
 using namespace dwe::formats::video;
 
 namespace {
 
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::formats::test::errorOf;
 
 constexpr XaCoding MonoFourBit{.channels = 1, .sampleRate = 37800, .bitsPerSample = 4};
 constexpr XaCoding StereoFourBit{.channels = 2, .sampleRate = 37800, .bitsPerSample = 4};

@@ -21,7 +21,7 @@ Result<void> readPattern(const KeywordInput& input) {
   return {};
 }
 
-const std::array<Keyword, 3> Keywords = {{
+const std::array<Keyword, 3> StringKeywordList = {{
     {"minLength",
      [](const KeywordInput& input) { return readCountInto(input, input.node.string.minLength); }},
     {"maxLength",
@@ -32,7 +32,7 @@ const std::array<Keyword, 3> Keywords = {{
 } // namespace
 
 std::span<const Keyword> stringKeywords() {
-  return Keywords;
+  return StringKeywordList;
 }
 
 } // namespace dwe::core

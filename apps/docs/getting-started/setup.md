@@ -37,6 +37,35 @@ Compiled objects are stored in a ccache cache (the `dwe-ccache` volume), so rebu
 built, even in another folder or worktree of the repository, comes from the cache. The build, the tests,
 clang-tidy and clang-format all use every core; `DWE_JOBS=6` limits them.
 
+### Build speed
+
+Two CMake options (packages/tooling/cmake/DweBuildSpeed.cmake) make a clean build faster without changing
+what the code does:
+
+- `DWE_PCH` (on by default): every target precompiles the standard headers most sources include
+  (`DwePrecompiled.hpp`), plus doctest in the test programs. A source with its own compile options (an
+  optimisation level, say) parses its headers itself. Sources still include what they use: a build with
+  `-DDWE_PCH=OFF` checks that.
+- `DWE_UNITY` (on in package builds, off otherwise): each target compiles its sources in batches of
+  `DWE_UNITY_BATCH_SIZE` (16), one translation unit per batch. A change to one source rebuilds its whole batch
+  and `compile_commands.json` names the batches, which clang-tidy and clangd need per source, so day-to-day
+  builds keep it off. Turn it on with `-DDWE_UNITY=ON`.
+
+The sources of a target may end up in one translation unit, so for new code:
+
+- No two sources of a target may define the same name with internal linkage (an anonymous namespace or
+  `static`): give file-local constants, helpers and test types a name specific to the file
+  (`ShopCountKey`, not `CountKey`), or move a value several files share into one header of the package.
+- No `using namespace` at namespace scope in a source: it reaches the sources after it in the batch. Put it
+  in a function, or qualify the names.
+- Overloads of a file-local helper in two sources are a trap: in one batch, a call can silently pick the
+  other file's overload. Use distinct names.
+- A source that defines a single-header library's implementation macro, or includes windows.h, is kept out
+  of the batches with `dwe_unity_exclude("reason" file.cpp)` in its CMakeLists.txt.
+
+A unity build of the whole tree finds collisions: `cmake build/ci -DDWE_UNITY=ON -DDWE_UNITY_BATCH_SIZE=0`
+puts each target in one translation unit.
+
 ### Build and test one package
 
 Each folder in `packages/` and `apps/` is a package, named after its folder (`packages/engine/core` is `core`,

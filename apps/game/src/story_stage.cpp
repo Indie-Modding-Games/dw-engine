@@ -23,7 +23,7 @@ using game::story::PartnerScriptId;
 using game::story::PlayerScriptId;
 
 // The move slots of the player and the partner (script_value.c: scriptIdToEntityId).
-constexpr std::int64_t PlayerSlot = 0;
+constexpr std::int64_t StagePlayerSlot = 0;
 constexpr std::int64_t PartnerSlot = 1;
 
 // The field has no NPCs yet: their slice brings them.
@@ -51,7 +51,7 @@ std::optional<scene::Transform> npcTransform(const FieldFeature& scene, std::int
 
 std::optional<std::int64_t> StoryStage::slotOf(std::int64_t character) const {
   if (character == PlayerScriptId) {
-    return PlayerSlot;
+    return StagePlayerSlot;
   }
   if (character == PartnerScriptId) {
     return PartnerSlot;

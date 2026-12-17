@@ -1,4 +1,5 @@
 #include <DamageNumbers.hpp>
+#include <ScreensHudMath.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -23,13 +24,6 @@ constexpr std::int32_t NextAfter = 11;
 // number the queue took before.
 constexpr std::int32_t Lift = 8;
 constexpr std::int32_t Stagger = 4;
-
-constexpr double Percent = 100.0;
-constexpr double Tenths = 10.0;
-
-double rounded(double value) {
-  return std::round(value * Tenths) / Tenths;
-}
 
 } // namespace
 

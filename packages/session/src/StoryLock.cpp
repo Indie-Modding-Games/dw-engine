@@ -1,5 +1,6 @@
 #include <CoreLog.hpp>
 #include <SectionRules.hpp>
+#include <SessionConstants.hpp>
 #include <SessionMessages.hpp>
 #include <StoryLock.hpp>
 #include <YamlReader.hpp>
@@ -22,12 +23,8 @@ using messages::formatMessage;
 constexpr std::string_view ActiveStageKey = "active_stage";
 constexpr std::string_view ClosedMessageKey = "closed_message";
 constexpr std::string_view StagesKey = "stages";
-constexpr std::string_view IdKey = "id";
-constexpr std::string_view MapsKey = "maps";
 constexpr std::string_view ExitsKey = "exits";
 constexpr std::string_view SectionsKey = "sections";
-constexpr std::string_view MapKey = "map";
-constexpr std::string_view OpenKey = "open";
 // What separates the pack from the name in the id of a map a pack adds (assets::ContentId).
 constexpr char PackMapSeparator = ':';
 

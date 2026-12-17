@@ -5,18 +5,16 @@
 #include <string>
 #include <vector>
 
+#include "FormatsTestErrors.hpp"
 #include "audio_fixtures.hpp"
 
 using namespace dwe::formats::audio;
-using dwe::formats::audio::test::Bytes;
+using dwe::formats::audio::test::AudioBytes;
 using dwe::formats::audio::test::seqHeader;
 
 namespace {
 
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::formats::test::errorOf;
 
 SeqEvent event(std::uint32_t tick, SeqEventType type, std::uint8_t channel, std::uint8_t data1,
                std::uint8_t data2) {
@@ -27,7 +25,7 @@ SeqEvent event(std::uint32_t tick, SeqEventType type, std::uint8_t channel, std:
 } // namespace
 
 TEST_CASE("SEQ: header, running status, tempo without a length byte and the end") {
-  Bytes b = seqHeader(480, 500000);
+  AudioBytes b = seqHeader(480, 500000);
   b.u8(0).u8(0xC1).u8(5);                 // program 5 on channel 1
   b.u8(0).u8(0x91).u8(60).u8(100);        // note on
   b.u8(0x83).u8(0x60).u8(60).u8(0);       // delta 480, running status: note on with velocity 0
@@ -54,7 +52,7 @@ TEST_CASE("SEQ: header, running status, tempo without a length byte and the end"
 }
 
 TEST_CASE("SEQ: the NRPN loop markers become loop events") {
-  Bytes b = seqHeader(480, 500000);
+  AudioBytes b = seqHeader(480, 500000);
   b.u8(0).u8(0xB0).u8(99).u8(20); // loop start
   b.u8(0).u8(6).u8(127);          // running status: CC6 = count
   b.u8(0).u8(7).u8(100);          // CC7 stays a control
@@ -73,7 +71,7 @@ TEST_CASE("SEQ: the NRPN loop markers become loop events") {
 
 TEST_CASE("SEQ: malformed streams are errors") {
   const auto withEvents = [](std::initializer_list<std::uint8_t> events) {
-    Bytes b = seqHeader(480, 500000);
+    AudioBytes b = seqHeader(480, 500000);
     for (const auto value : events) {
       b.u8(value);
     }
@@ -89,13 +87,13 @@ TEST_CASE("SEQ: malformed streams are errors") {
   CHECK_FALSE(withEvents({0, 0x90, 0x80, 100}).has_value());         // data byte above 0x7F
   CHECK_FALSE(withEvents({0x80, 0x80, 0x80, 0x80, 0, 0xFF, 0x2F, 0}).has_value()); // 5-byte delta
   CHECK_FALSE(withEvents({0, 0xFF, 0x51, 1}).has_value());                         // cut tempo
-  CHECK_FALSE(readSeq(Bytes{}.text("pQES").u8(0).bytes()).has_value());
-  CHECK_FALSE(readSeq(Bytes{}.text("MThd").fill(20).bytes()).has_value());
+  CHECK_FALSE(readSeq(AudioBytes{}.text("pQES").u8(0).bytes()).has_value());
+  CHECK_FALSE(readSeq(AudioBytes{}.text("MThd").fill(20).bytes()).has_value());
   CHECK_FALSE(readSeq(seqHeader(0, 500000).u8(0).u8(0xFF).u8(0x2F).u8(0).bytes()).has_value());
 }
 
 TEST_CASE("SEQ banks: offsets from the bank's start, as many as the first offset / 4") {
-  Bytes b;
+  AudioBytes b;
   b.u32(12).u32(16).u32(20).fill(4, 1).fill(4, 2).fill(6, 3);
   const auto seqs = splitSeqBank(b.bytes());
   REQUIRE_MESSAGE(seqs.has_value(), errorOf(seqs));
@@ -104,9 +102,9 @@ TEST_CASE("SEQ banks: offsets from the bank's start, as many as the first offset
   CHECK((*seqs)[2].size() == 6);
   CHECK((*seqs)[1][0] == std::byte{2});
 
-  CHECK_FALSE(splitSeqBank(Bytes{}.u32(0).bytes()).has_value());
-  CHECK_FALSE(splitSeqBank(Bytes{}.u32(6).fill(4).bytes()).has_value());
-  CHECK_FALSE(splitSeqBank(Bytes{}.u32(8).u32(4).bytes()).has_value());
-  CHECK_FALSE(splitSeqBank(Bytes{}.u32(8).u32(20).bytes()).has_value());
-  CHECK_FALSE(splitSeqBank(Bytes{}.u32(16).bytes()).has_value());
+  CHECK_FALSE(splitSeqBank(AudioBytes{}.u32(0).bytes()).has_value());
+  CHECK_FALSE(splitSeqBank(AudioBytes{}.u32(6).fill(4).bytes()).has_value());
+  CHECK_FALSE(splitSeqBank(AudioBytes{}.u32(8).u32(4).bytes()).has_value());
+  CHECK_FALSE(splitSeqBank(AudioBytes{}.u32(8).u32(20).bytes()).has_value());
+  CHECK_FALSE(splitSeqBank(AudioBytes{}.u32(16).bytes()).has_value());
 }

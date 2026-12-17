@@ -19,26 +19,24 @@ constexpr std::array<std::int8_t, 16> WireTable{6,  3, 11, 8,  10, 13, 1, 4,
 // v 64 (u 0x40 for half 0, 0 for half 1), mirrored into four; its colour fades along math.c's sin
 // (512 a turn) of 0x80 to 0x14, its size is the projection distance times the scale times 10 over
 // the depth, plus a bump of up to 300 along sin of 0 to 0x1EB over 0x17 frames.
-constexpr glm::vec2 GlowImageSize{128.0F, 128.0F};
+constexpr glm::vec2 EvolutionGlowImageSize{128.0F, 128.0F};
 constexpr std::array<float, 2> GlowHalfU{64.0F, 0.0F};
 constexpr float GlowV = 64.0F;
 constexpr float GlowSide = 64.0F;
-constexpr std::int32_t GlowTexels = 63;
+constexpr std::int32_t EvolutionGlowTexels = 63;
 constexpr std::int32_t FlashShadeFrom = 0x80;
 constexpr std::int32_t FlashShadeTo = 0x14;
 constexpr std::int32_t FlashBumpAngle = 0x1EB;
 constexpr std::int32_t FlashBumpFrames = 0x17;
 constexpr std::int32_t FlashBump = 300;
-constexpr std::int32_t FlashScaleTimes = 10;
-constexpr std::int32_t FlashScaleLimit = 0x8000;
-constexpr std::int32_t FixedShift = 12;
+constexpr std::int32_t EvolutionFlashScaleTimes = 10;
+constexpr std::int32_t EvolutionFlashScaleLimit = 0x8000;
+constexpr std::int32_t EvolutionFixedShift = 12;
 constexpr std::int32_t SizeShift = 10;
 constexpr float InFrontOfAll = -1.0e9F;
 
 // math.c _sin: 512 a turn (0x80 is a right angle), 4096 for 1; libgte rsin is 4096 a turn.
-[[nodiscard]] std::int32_t sin512(std::int32_t angle) {
-  return core::original::sin512(angle);
-}
+using core::original::sin512;
 
 glm::vec3 eyeOf(const glm::mat4& view) {
   return glm::vec3{glm::inverse(view)[3]};
@@ -125,19 +123,22 @@ void addFlashPrims(const EvolutionFlash& flash, const ScenePrimFrame& frame, flo
   };
   const std::int32_t fade = sin512(at(FlashShadeFrom, FlashShadeTo));
   const glm::vec3 color =
-      glm::vec3{static_cast<float>((at(flash.colorFrom.r, flash.colorTo.r) * fade) >> FixedShift),
-                static_cast<float>((at(flash.colorFrom.g, flash.colorTo.g) * fade) >> FixedShift),
-                static_cast<float>((at(flash.colorFrom.b, flash.colorTo.b) * fade) >> FixedShift)} /
+      glm::vec3{static_cast<float>((at(flash.colorFrom.r, flash.colorTo.r) * fade) >>
+                                   EvolutionFixedShift),
+                static_cast<float>((at(flash.colorFrom.g, flash.colorTo.g) * fade) >>
+                                   EvolutionFixedShift),
+                static_cast<float>((at(flash.colorFrom.b, flash.colorTo.b) * fade) >>
+                                   EvolutionFixedShift)} /
       TexturedColorOne;
-  const auto scaled =
-      static_cast<std::int64_t>(focalLength) * at(flash.scaleFrom, flash.scaleTo) * FlashScaleTimes;
+  const auto scaled = static_cast<std::int64_t>(focalLength) * at(flash.scaleFrom, flash.scaleTo) *
+                      EvolutionFlashScaleTimes;
   std::int64_t scale = scaled / static_cast<std::int64_t>(depth);
   const std::int32_t bump = originalLerp(0, FlashBumpAngle, 0, FlashBumpFrames, flash.progress);
-  scale += ((static_cast<std::int64_t>(sin512(bump)) * FlashBump) >> FixedShift) + 1;
-  if (scale >= FlashScaleLimit || scale <= 0) {
+  scale += ((static_cast<std::int64_t>(sin512(bump)) * FlashBump) >> EvolutionFixedShift) + 1;
+  if (scale >= EvolutionFlashScaleLimit || scale <= 0) {
     return;
   }
-  const std::int64_t reach = (scale * GlowTexels) >> SizeShift;
+  const std::int64_t reach = (scale * EvolutionGlowTexels) >> SizeShift;
   if (reach <= 0) {
     return;
   }
@@ -151,7 +152,7 @@ void addFlashPrims(const EvolutionFlash& flash, const ScenePrimFrame& frame, flo
                        .texture = image,
                        .texel = {GlowHalfU.at(static_cast<std::size_t>(flash.mode & 1)), GlowV},
                        .side = glm::vec2{GlowSide},
-                       .imageSize = GlowImageSize,
+                       .imageSize = EvolutionGlowImageSize,
                        .blend = flash.mode == FlashSubtractMode ? ScenePrimBlend::Subtractive
                                                                 : ScenePrimBlend::Additive};
   for (const ScenePrim& quarter : glowQuarters(glow)) {

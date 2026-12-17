@@ -7,25 +7,21 @@
 #include "coop/battle_view/CoopBattleView.hpp"
 #include "packages/game/battle/tests/fixture.hpp"
 
-using namespace battle_test;
-
 namespace {
+
+using dwe::game::battle::BattleSetup;
 
 constexpr std::uint8_t GuestOwner = 2;
 
 BattleSetup withAlly(BattleSetup setup) {
-  setup.allies.push_back(
-      {.partner = fighterWith("buddy", evenStats(400, 100), {"punch"}, {.x = 300, .z = 0}),
-       .condition =
-           {.discipline = 50, .tiredness = 0, .sick = false, .injured = false, .knownMoves = {}},
-       .tamer = {.x = 300, .z = -800},
-       .owner = GuestOwner});
+  battle_test::addCoopAlly(setup, battle_test::evenStats(400, 100), GuestOwner);
   return setup;
 }
 
 } // namespace
 
 TEST_CASE("an ally whose player left the battle runs off and the battle goes on without it") {
+  using namespace battle_test;
   Battle battle = startBattle(withAlly(duel(evenStats(400, 100), evenStats(400, 100))), 5);
   const FighterId ally = battle.state().allies.front().id;
   REQUIRE(battle.openBag(ally));
@@ -46,6 +42,7 @@ TEST_CASE("an ally whose player left the battle runs off and the battle goes on 
 }
 
 TEST_CASE("a story battle's ally whose player left fights on its own call") {
+  using namespace battle_test;
   BattleSetup setup = withAlly(duel(evenStats(400, 100), evenStats(400, 100)));
   setup.scripted = true;
   Battle battle = startBattle(std::move(setup), 5);

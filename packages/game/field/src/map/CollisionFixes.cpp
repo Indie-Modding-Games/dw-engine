@@ -17,7 +17,7 @@ using assets::YamlReader;
 using core::YamlNode;
 
 constexpr std::string_view CollisionFixesId = "field/collision_fixes";
-constexpr std::string_view Context = "collision fixes";
+constexpr std::string_view FixesContext = "collision fixes";
 
 CollisionFix readFix(YamlReader& reader, const YamlNode& node) {
   CollisionFix fix;
@@ -47,7 +47,7 @@ bool holdsOriginal(const assets::MapCollision& collision, const CollisionFix& fi
 } // namespace
 
 core::Result<std::vector<CollisionFix>> parseCollisionFixes(std::string_view yaml) {
-  auto document = assets::readYamlDocument(yaml, Context, Context, {"fixes"});
+  auto document = assets::readYamlDocument(yaml, FixesContext, FixesContext, {"fixes"});
   if (!document) {
     return std::unexpected{document.error()};
   }
@@ -56,7 +56,7 @@ core::Result<std::vector<CollisionFix>> parseCollisionFixes(std::string_view yam
   for (const YamlNode& node : reader.sequence(reader.field(root, "fixes"), "fixes")) {
     fixes.push_back(readFix(reader, node));
   }
-  return reader.finish(std::move(fixes), Context);
+  return reader.finish(std::move(fixes), FixesContext);
 }
 
 core::Result<std::vector<CollisionFix>> loadCollisionFixes(const assets::VirtualFileSystem& vfs) {

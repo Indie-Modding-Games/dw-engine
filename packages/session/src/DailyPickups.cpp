@@ -4,6 +4,7 @@
 #include <GameSession.hpp>
 #include <SaveSections.hpp>
 #include <SectionRules.hpp>
+#include <SessionConstants.hpp>
 #include <YamlReader.hpp>
 
 #include <algorithm>
@@ -17,11 +18,9 @@ namespace {
 using assets::YamlReader;
 using core::YamlNode;
 
-constexpr std::string_view SectionText = "the daily ground pickups";
+constexpr std::string_view PickupsSectionText = "the daily ground pickups";
 constexpr std::string_view OncePerDayKey = "once_per_day";
-constexpr std::string_view MapsKey = "maps";
 constexpr std::string_view CellKey = "cell";
-constexpr std::string_view ItemKey = "item";
 constexpr std::string_view TakenKey = "taken";
 constexpr std::string_view NotMapping = "{}: a mapping of map ids";
 constexpr std::size_t CellValues = 2;
@@ -58,7 +57,7 @@ std::vector<DailySpot> readSpots(YamlReader& reader, const YamlNode& node) {
 core::Result<DailyPickupRules> readDailyPickupRules(const ruleset::Section& section) {
   YamlReader reader;
   DailyPickupRules rules;
-  if (!reader.expectKeys(section.node, SectionText, {OncePerDayKey}, {MapsKey})) {
+  if (!reader.expectKeys(section.node, PickupsSectionText, {OncePerDayKey}, {MapsKey})) {
     return std::unexpected{reader.error(section.file)};
   }
   rules.oncePerDay = reader.boolean(reader.field(section.node, OncePerDayKey));

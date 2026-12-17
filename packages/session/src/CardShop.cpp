@@ -4,6 +4,7 @@
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
 #include <Ruleset.hpp>
+#include <SessionConstants.hpp>
 #include <SessionYamlFields.hpp>
 #include <YamlReader.hpp>
 
@@ -21,21 +22,13 @@ using core::YamlNode;
 using game::inventory::SoldCard;
 
 constexpr std::string_view StockKey = "stock";
-constexpr std::string_view SizeKey = "size";
-constexpr std::string_view FirstKey = "first";
 constexpr std::string_view LastKey = "last";
 constexpr std::string_view SkippedKey = "skipped";
 constexpr std::string_view SellDivisorKey = "sell_divisor";
 constexpr std::string_view TodayKey = "today";
-constexpr std::string_view SoldOutKey = "sold_out";
-constexpr std::string_view SellPromptKey = "sell_prompt";
-constexpr std::string_view ConfirmSectionKey = "confirm_section";
-constexpr std::string_view ConfirmLineKey = "confirm_line";
-constexpr std::string_view FailSoundKey = "fail_sound";
-constexpr std::string_view TradeSoundKey = "trade_sound";
 constexpr std::string_view PackPriceKey = "pack_price";
 // The save section of the stock; a sold slot is saved as SoldCard.
-constexpr std::string_view ShopSaveName = "card_shop";
+constexpr std::string_view CardShopSaveName = "card_shop";
 
 } // namespace
 
@@ -103,12 +96,12 @@ core::Result<YamlNode> CardCounter::write() const {
 core::Result<void> CardCounter::read(const YamlNode& state) {
   YamlReader reader;
   std::vector<std::int32_t> stock;
-  if (reader.expectKeys(state, ShopSaveName, {StockKey})) {
+  if (reader.expectKeys(state, CardShopSaveName, {StockKey})) {
     for (const YamlNode& card : reader.sequence(reader.field(state, StockKey), StockKey)) {
       stock.push_back(reader.integer<std::int32_t>(card));
     }
   }
-  auto read = reader.finish(std::move(stock), std::string{ShopSaveName});
+  auto read = reader.finish(std::move(stock), std::string{CardShopSaveName});
   if (!read) {
     return std::unexpected{read.error()};
   }
@@ -290,7 +283,7 @@ CardShop::CardShop(CardShopDesc desc)
       desc_(std::move(desc)) {}
 
 core::Result<void> CardShop::addSaveSections(game::save::SaveSections& sections) {
-  return sections.add(std::string{ShopSaveName}, counter_, game::save::MigrationChain{});
+  return sections.add(std::string{CardShopSaveName}, counter_, game::save::MigrationChain{});
 }
 
 core::Result<void> CardShop::startNewGame(GameSession& session) {

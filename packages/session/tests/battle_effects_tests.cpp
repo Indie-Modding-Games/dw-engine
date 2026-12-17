@@ -33,7 +33,7 @@ using dwe::game::battle::EffectBodies;
 using dwe::game::battle::EffectBody;
 using dwe::game::battle::EffectDraw;
 using dwe::game::battle::EffectMatrix;
-using dwe::game::battle::EventKind;
+using BattleEventKind = dwe::game::battle::EventKind;
 using dwe::game::battle::FighterId;
 using dwe::game::battle::MoveRef;
 
@@ -202,7 +202,7 @@ private:
   std::unique_ptr<dwe::assets::VirtualFileSystem> files_;
 };
 
-std::string readText(const std::filesystem::path& path) {
+std::string readEffectText(const std::filesystem::path& path) {
   std::ifstream in{path};
   std::ostringstream text;
   text << in.rdbuf();
@@ -235,7 +235,7 @@ std::map<std::size_t, std::size_t> drawsBySlot(const dwe::assets::VirtualFileSys
     if (const auto found = script.starts.find(frame); found != script.starts.end()) {
       for (const auto& [attacker, target] : found->second) {
         dwe::game::battle::BattleEvent start;
-        start.kind = EventKind::AttackStarted;
+        start.kind = BattleEventKind::AttackStarted;
         start.fighter = attacker;
         start.other = target;
         start.move = move;
@@ -245,7 +245,7 @@ std::map<std::size_t, std::size_t> drawsBySlot(const dwe::assets::VirtualFileSys
     if (const auto found = script.landings.find(frame); found != script.landings.end()) {
       for (const FighterId attacker : found->second) {
         dwe::game::battle::BattleEvent landed;
-        landed.kind = EventKind::AttackLanded;
+        landed.kind = BattleEventKind::AttackLanded;
         landed.fighter = attacker == 0 ? FighterId{1} : FighterId{0};
         landed.other = attacker;
         events.push_back(landed);
@@ -271,7 +271,7 @@ std::optional<std::pair<std::string, std::string>> extracted(std::string_view mo
     return std::nullopt;
   }
   const std::filesystem::path folder = *content / "base" / "effect" / move;
-  return std::pair{readText(folder / "effect.yaml"), readText(folder / "script.yaml")};
+  return std::pair{readEffectText(folder / "effect.yaml"), readEffectText(folder / "script.yaml")};
 }
 
 } // namespace
@@ -292,7 +292,7 @@ TEST_CASE("the effects run and draw without a sound port") {
   dwe::session::BattleEffects effects{pack.files()};
   effects.setBodies(bodies);
   dwe::game::battle::BattleEvent start;
-  start.kind = EventKind::AttackStarted;
+  start.kind = BattleEventKind::AttackStarted;
   start.fighter = 0;
   start.other = FighterId{1};
   start.move = battle_test::refOf(battle_test::testCatalog(), Move);

@@ -17,7 +17,7 @@ namespace dwe::ui {
 namespace {
 
 constexpr std::string_view StyleExtension = ".rcss";
-constexpr std::string_view DocumentExtension = ".rml";
+constexpr std::string_view CatalogDocumentExtension = ".rml";
 
 std::string_view textOf(std::span<const std::byte> bytes) {
   return {reinterpret_cast<const char*>(bytes.data()), bytes.size()};
@@ -62,7 +62,7 @@ core::Result<void> checkAssets(const assets::VirtualFileSystem& files, const Ski
       }
     }
     if (screen.document) {
-      if (auto found = checkAsset(files, *screen.document, DocumentExtension); !found) {
+      if (auto found = checkAsset(files, *screen.document, CatalogDocumentExtension); !found) {
         return found;
       }
     }

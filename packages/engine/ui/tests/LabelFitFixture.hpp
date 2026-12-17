@@ -16,7 +16,6 @@
 #include <filesystem>
 #include <format>
 #include <fstream>
-#include <iterator>
 #include <memory>
 #include <optional>
 #include <ranges>
@@ -42,11 +41,6 @@ inline std::filesystem::path translationTexts(std::string_view language) {
          std::format("{}-translation", language) / "text" / language;
 }
 
-inline std::string fileText(const std::filesystem::path& path) {
-  std::ifstream stream{path, std::ios::binary};
-  return {std::istreambuf_iterator<char>{stream}, std::istreambuf_iterator<char>{}};
-}
-
 // With `font`, the original's font from the user's extracted content (DWE_CONTENT), when there is
 // one: its letters are wider than the fallback's.
 inline std::unique_ptr<Screen> screenIn(std::string_view document, std::string_view language,
@@ -59,7 +53,7 @@ inline std::unique_ptr<Screen> screenIn(std::string_view document, std::string_v
         if (content) {
           for (const std::string_view file : {"main.png", "main_meta.yaml"}) {
             memory.addFile(std::filesystem::path{"packs/base/font"} / file,
-                           fileText(*content / "base" / "font" / file));
+                           fixture::readFile(*content / "base" / "font" / file));
           }
         }
         if (!std::filesystem::is_directory(texts)) {
@@ -68,7 +62,7 @@ inline std::unique_ptr<Screen> screenIn(std::string_view document, std::string_v
         for (const auto& entry : std::filesystem::directory_iterator{texts}) {
           memory.addFile(std::filesystem::path{"packs/base/text"} / language /
                              entry.path().filename(),
-                         fileText(entry.path()));
+                         fixture::readFile(entry.path()));
         }
       });
 }

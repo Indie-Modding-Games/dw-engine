@@ -9,7 +9,7 @@ using namespace dwe::app;
 using namespace dwe::app::test::coop_world_state;
 
 TEST_CASE("a chest trigger a guest's game sets is taken in the host's world and every guest's") {
-  Session session;
+  WorldSession session;
   REQUIRE(session.firstGame.takeChest());
   // The guest's game asks; the host takes it, applies it and tells every guest.
   auto firstView = session.firstGame.view();
@@ -51,7 +51,7 @@ TEST_CASE("a chest trigger a guest's game sets is taken in the host's world and 
 }
 
 TEST_CASE("the host's own interactions reach every guest; a player's own facts stay home") {
-  Session session;
+  WorldSession session;
   REQUIRE(session.hostGame.story.setTrigger(120, true));
   REQUIRE(session.hostGame.story.setVariable(7, 42));
   REQUIRE(session.hostGame.story.setTrigger(MedalTrigger, true));
@@ -71,7 +71,7 @@ TEST_CASE("the host's own interactions reach every guest; a player's own facts s
 }
 
 TEST_CASE("a guest that joins late or changes map gets the world as it is now") {
-  Game hostGame;
+  WorldGame hostGame;
   CoopHostWorld host{"Host", "agumon"};
   REQUIRE(hostGame.story.setTrigger(300, true));
   REQUIRE(hostGame.story.setVariable(200, 9));
@@ -82,7 +82,7 @@ TEST_CASE("a guest that joins late or changes map gets the world as it is now") 
   (void)host.share(hostView);
 
   // A guest whose copy of the world is older (its game started from an earlier save).
-  Game late;
+  WorldGame late;
   REQUIRE(late.story.setTrigger(301, true));
   CoopGuestWorld guest{1};
   REQUIRE(host.join("Late", "gabumon", Millis{0}) == coop::PlayerId{1});
@@ -118,7 +118,7 @@ TEST_CASE("a guest that joins late or changes map gets the world as it is now") 
 }
 
 TEST_CASE("a door a guest's script moves moves on the host's map and for the others there") {
-  Session session;
+  WorldSession session;
   const coop::WorldEdit door = doorEdit();
   const coop::WorldEdit gate{
       .kind = coop::WorldEditKind::MapBlock, .key = 20, .value = 21, .width = 2, .height = 1};
@@ -138,7 +138,7 @@ TEST_CASE("a door a guest's script moves moves on the host's map and for the oth
 }
 
 TEST_CASE("together a door only moves on the host's map, and no map's edits are kept (#450)") {
-  Session session;
+  WorldSession session;
   const coop::WorldEdit door = doorEdit();
   session.firstGame.mapEdits = {door};
   session.exchange();

@@ -9,7 +9,7 @@
 namespace dwe::script::detail {
 namespace {
 
-constexpr int TableArgument = 1;
+constexpr int LockedTableArgument = 1;
 constexpr int KeyArgument = 2;
 
 int refuseChange(lua_State* state) {
@@ -41,7 +41,8 @@ bool hasLockedMetatable(lua_State* state, int index) {
 
 // Upvalue 1 is Lua's rawset.
 int guardedRawset(lua_State* state) {
-  if (lua_type(state, TableArgument) == LUA_TTABLE && hasLockedMetatable(state, TableArgument)) {
+  if (lua_type(state, LockedTableArgument) == LUA_TTABLE &&
+      hasLockedMetatable(state, LockedTableArgument)) {
     return raiseError(state, {messages::RawsetOnLockedTable});
   }
   lua_pushvalue(state, lua_upvalueindex(1));

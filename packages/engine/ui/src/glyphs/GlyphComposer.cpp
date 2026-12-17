@@ -10,7 +10,7 @@
 namespace dwe::ui {
 namespace {
 
-constexpr std::size_t AlphaByte = 3;
+constexpr std::size_t ComposerAlphaByte = 3;
 
 } // namespace
 
@@ -34,7 +34,7 @@ GlyphCell GlyphComposer::read(const BitmapGlyph& glyph) const {
       const std::size_t at = ((static_cast<std::size_t>(glyph.y + y) * atlas_->width) +
                               static_cast<std::size_t>(glyph.x + x)) *
                              AtlasPixelBytes;
-      cell.set(x, y, atlas_->pixels[at + AlphaByte] != std::byte{0});
+      cell.set(x, y, atlas_->pixels[at + ComposerAlphaByte] != std::byte{0});
     }
   }
   return cell;

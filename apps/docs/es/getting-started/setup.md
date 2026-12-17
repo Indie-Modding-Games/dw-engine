@@ -37,6 +37,35 @@ Los objetos compilados se guardan en una caché de ccache (el volumen `dwe-ccach
 que ya se compiló, aunque sea en otra carpeta o worktree del repositorio, sale de la caché. El build, los tests,
 clang-tidy y clang-format usan todos los núcleos; `DWE_JOBS=6` los limita.
 
+### Velocidad de compilación
+
+Dos opciones de CMake (packages/tooling/cmake/DweBuildSpeed.cmake) aceleran un build limpio sin cambiar lo
+que hace el código:
+
+- `DWE_PCH` (activa por defecto): cada target precompila las cabeceras estándar que incluye la mayoría de
+  las fuentes (`DwePrecompiled.hpp`), y doctest en los programas de pruebas. Una fuente con opciones de
+  compilación propias (un nivel de optimización, por ejemplo) lee sus cabeceras ella misma. Las fuentes
+  siguen incluyendo lo que usan: un build con `-DDWE_PCH=OFF` lo comprueba.
+- `DWE_UNITY` (activa en los builds de paquete, apagada en el resto): cada target compila sus fuentes en
+  lotes de `DWE_UNITY_BATCH_SIZE` (16), una unidad de traducción por lote. Cambiar una fuente recompila todo
+  su lote y `compile_commands.json` nombra los lotes, cuando clang-tidy y clangd necesitan cada fuente, así
+  que el día a día la deja apagada. Se activa con `-DDWE_UNITY=ON`.
+
+Las fuentes de un target pueden acabar en una sola unidad de traducción, así que en código nuevo:
+
+- Dos fuentes de un target no pueden definir el mismo nombre con enlace interno (un namespace anónimo o
+  `static`): las constantes, funciones y tipos de prueba locales llevan un nombre propio del archivo
+  (`ShopCountKey`, no `CountKey`), o el valor que comparten varios archivos va a una cabecera del paquete.
+- Nada de `using namespace` a nivel de namespace en una fuente: llega a las fuentes que vienen después en el
+  lote. Ponlo dentro de una función o califica los nombres.
+- Sobrecargas de una función local en dos fuentes son una trampa: en un lote, una llamada puede tomar sin
+  aviso la del otro archivo. Usa nombres distintos.
+- Una fuente que define la macro de implementación de una librería de una sola cabecera, o que incluye
+  windows.h, queda fuera de los lotes con `dwe_unity_exclude("motivo" archivo.cpp)` en su CMakeLists.txt.
+
+Un build unity de todo el árbol encuentra las colisiones: `cmake build/ci -DDWE_UNITY=ON
+-DDWE_UNITY_BATCH_SIZE=0` pone cada target en una sola unidad de traducción.
+
 ### Compilar y probar un paquete
 
 Cada carpeta de `packages/` y de `apps/` es un paquete, con el nombre de su carpeta (`packages/engine/core` es `core`,

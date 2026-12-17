@@ -16,7 +16,7 @@ using assets::YamlReader;
 using core::YamlNode;
 
 constexpr std::int32_t Percent = 100;
-constexpr std::int32_t HighestLevel = 6;
+constexpr std::int32_t HighestTraitLevel = 6;
 constexpr std::string_view TraitText = "a trait";
 constexpr std::string_view EffectsKey = "effects";
 constexpr std::string_view LowHpDamageKey = "low_hp_damage_percent";
@@ -118,9 +118,9 @@ Trait readTrait(YamlReader& reader, const YamlNode& node) {
               .untilLevel = reader.optionalInteger<std::int32_t>(node, "until_level"),
               .effects = readEffects(reader, reader.field(node, EffectsKey))};
   if (reader.ok() && trait.untilLevel &&
-      (*trait.untilLevel < 1 || *trait.untilLevel > HighestLevel)) {
+      (*trait.untilLevel < 1 || *trait.untilLevel > HighestTraitLevel)) {
     reader.fail(*node.find("until_level"),
-                core::formatMessage("until_level must be from 1 to {}", HighestLevel));
+                core::formatMessage("until_level must be from 1 to {}", HighestTraitLevel));
   }
   return trait;
 }

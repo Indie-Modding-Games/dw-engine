@@ -16,7 +16,7 @@
 namespace dwe::app {
 namespace {
 
-using Kind = AutotestStep::Kind;
+using RouteStepKind = AutotestStep::Kind;
 
 constexpr std::string_view Route = R"(name: sample
 device: keyboard
@@ -44,7 +44,7 @@ TEST_CASE("autotest route: a route's start and steps read as written") {
   REQUIRE(route->steps.size() == 11);
 
   const AutotestStep& walk = route->steps[0];
-  CHECK(walk.kind == Kind::WalkTo);
+  CHECK(walk.kind == RouteStepKind::WalkTo);
   CHECK(walk.walkTo.trigger == 3);
   CHECK(walk.walkTo.walk);
   CHECK(walk.walkTo.encounters);
@@ -53,7 +53,7 @@ TEST_CASE("autotest route: a route's start and steps read as written") {
   CHECK(walk.timeout == doctest::Approx(30.0));
 
   const AutotestStep& wait = route->steps[1];
-  CHECK(wait.kind == Kind::Wait);
+  CHECK(wait.kind == RouteStepKind::Wait);
   CHECK(wait.wait.seconds == doctest::Approx(2.0));
   CHECK(wait.ticks == 5);
   CHECK(wait.wait.confirm);
@@ -65,18 +65,18 @@ TEST_CASE("autotest route: a route's start and steps read as written") {
 TEST_CASE("autotest route: repeat copies its steps and when guards the block after it") {
   const auto route = parseAutotestRoute(Route);
   REQUIRE_MESSAGE(route.has_value(), route.error().message);
-  CHECK(route->steps[2].kind == Kind::Tap);
-  CHECK(route->steps[3].kind == Kind::Tap);
+  CHECK(route->steps[2].kind == RouteStepKind::Tap);
+  CHECK(route->steps[3].kind == RouteStepKind::Tap);
   CHECK(route->steps[2].text == "return");
 
   const AutotestStep& when = route->steps[4];
-  CHECK(when.kind == Kind::When);
+  CHECK(when.kind == RouteStepKind::When);
   CHECK(when.block == 2);
   CHECK(when.until.shown == "battle");
-  CHECK(route->steps[5].kind == Kind::Click);
+  CHECK(route->steps[5].kind == RouteStepKind::Click);
   CHECK(route->steps[5].windowPoint);
   CHECK(route->steps[5].point.value_or(glm::vec2{0.0F}).y == doctest::Approx(20.0F));
-  CHECK(route->steps[6].kind == Kind::Hold);
+  CHECK(route->steps[6].kind == RouteStepKind::Hold);
   CHECK(route->steps[6].keys.size() == 2);
   CHECK(route->steps[6].ticks == 6);
 }
@@ -91,7 +91,7 @@ TEST_CASE("autotest route: the checks keep their names, bounds and timeouts") {
   CHECK(range.timeout == doctest::Approx(3.0));
   CHECK(route->steps[8].size.width == 800);
   CHECK(route->steps[9].timeout == doctest::Approx(20.0));
-  CHECK(route->steps[10].kind == Kind::ExpectChange);
+  CHECK(route->steps[10].kind == RouteStepKind::ExpectChange);
   CHECK(route->steps[10].text == "down");
 }
 

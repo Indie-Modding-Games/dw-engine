@@ -22,6 +22,7 @@
 #include "actors/ActorPoses.hpp"
 #include "actors/FieldCast.hpp"
 #include "battle/BattleSpace.hpp"
+#include "battle/BattleVisualNumbers.hpp"
 #include "battle/BattleVisuals.hpp"
 #include "effects/SceneImages.hpp"
 #include "scene/CameraFrame.hpp"
@@ -32,16 +33,12 @@ namespace dwe::app {
 namespace {
 
 using game::battle::StatusVisuals;
-constexpr float One = 4096.0F;
-constexpr float ColorOne = 128.0F;
-constexpr float AuraRadius = 150.0F;
 // BTL_FINISHER_AURA_COLOR, fading over the sparks' 7 frames.
 constexpr glm::vec3 AuraSparkColor{0xCC, 0xA8, 0x28};
 // The DEFEFF sheet with its palette 1 (row 489): the common glow (15 x 15 at 0, 32), the sparks'
 // 7 x 7 at 48, 40 (BTL_renderFinisherAuraSpark, BTL_renderBuffRingsSpark) and the trails' 47 x 7
 // at 48, 32 (BTL_renderBuffTrails), all added.
 constexpr std::string_view SparkSheet = "texture/etcdat/defeff?palette=1";
-constexpr std::string_view CommonSheet = "texture/etcdat/defeff";
 constexpr glm::vec2 SheetSize{256.0F, 48.0F};
 constexpr std::array<glm::vec2, 3> SparkTexels{{{0x30, 0x28}, {0x37, 0x28}, {0x30, 0x2F}}};
 constexpr std::array<glm::vec2, 4> TrailTexels{

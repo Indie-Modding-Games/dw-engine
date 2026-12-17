@@ -14,7 +14,7 @@ using assets::YamlReader;
 using core::YamlNode;
 
 constexpr std::string_view AddedKey = "added";
-constexpr std::string_view ChartKey = "chart";
+constexpr std::string_view SpecialtyChartKey = "chart";
 constexpr std::string_view SpecialtyText = "a specialty";
 constexpr std::string_view WrongLength = "{} has {} factors where {} are needed";
 constexpr std::string_view NotSquare = "chart is not {} by {}";
@@ -75,7 +75,7 @@ void checkSizes(YamlReader& reader, const YamlNode& root, const SpecialtyRules& 
   if (reader.ok() && rules.chart &&
       (rules.chart->size() != all ||
        std::ranges::any_of(*rules.chart, [all](const auto& row) { return row.size() != all; }))) {
-    reader.fail(*root.find(ChartKey), core::formatMessage(NotSquare, all, all));
+    reader.fail(*root.find(SpecialtyChartKey), core::formatMessage(NotSquare, all, all));
   }
 }
 
@@ -86,7 +86,7 @@ core::Result<SpecialtyRules> readSpecialtyRules(const Section& section,
   YamlReader reader;
   const YamlNode& root = section.node;
   SpecialtyRules rules;
-  if (!reader.expectKeys(root, SpecialtiesSection, {}, {AddedKey, ChartKey})) {
+  if (!reader.expectKeys(root, SpecialtiesSection, {}, {AddedKey, SpecialtyChartKey})) {
     return std::unexpected{reader.error(section.file)};
   }
   if (const YamlNode* added = root.find(AddedKey)) {
@@ -98,9 +98,9 @@ core::Result<SpecialtyRules> readSpecialtyRules(const Section& section,
       rules.added.push_back(std::move(specialty));
     }
   }
-  if (const YamlNode* chart = root.find(ChartKey)) {
+  if (const YamlNode* chart = root.find(SpecialtyChartKey)) {
     std::vector<std::vector<std::int32_t>> rows;
-    for (const YamlNode& row : reader.sequence(*chart, ChartKey)) {
+    for (const YamlNode& row : reader.sequence(*chart, SpecialtyChartKey)) {
       rows.push_back(factors(reader, row, "a row of chart"));
     }
     rules.chart = std::move(rows);

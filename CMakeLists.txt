@@ -28,6 +28,7 @@ if(BUILD_TESTING)
     target_compile_definitions(dwe_test_main PUBLIC
         DOCTEST_CONFIG_NO_EXCEPTIONS_BUT_WITH_ALL_ASSERTS DOCTEST_CONFIG_USE_STD_HEADERS)
     dwe_apply_options(dwe_test_main)
+    dwe_unity_doctest(dwe_test_main)
     # The signaling server's recorded transcripts and their replay (packages/testing/support/src/SignalReplay.hpp),
     # for the tests that hold the game's client to what the server says.
     find_package(nlohmann_json CONFIG REQUIRED)
@@ -88,6 +89,13 @@ if(BUILD_TESTING)
         # The decisions of the release workflows (.github/workflows/release.yml and promote.yml).
         add_test(NAME "release scripts: the versions, the launcher's version and the notes"
             COMMAND ${DWE_PYTHON3} -B -m unittest -v test_release
+            WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/packages/tooling/ci/tests)
+        add_test(NAME "release scripts: the CI's test parts and its minutes report"
+            COMMAND ${DWE_PYTHON3} -B -m unittest -v test_test_shards test_ci_minutes
+            WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/packages/tooling/ci/tests)
+        add_test(NAME "release scripts: computers join a published release, manifests last"
+            COMMAND ${DWE_PYTHON3} -B -m unittest -v test_release_join test_release_files test_publish_checks
+                test_rerun_unstarted
             WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/packages/tooling/ci/tests)
         add_test(NAME "release scripts: the Actions caches stay within the budget, the checks' first"
             COMMAND ${DWE_PYTHON3} -B -m unittest -v test_cache_budget

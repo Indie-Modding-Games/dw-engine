@@ -8,12 +8,12 @@
 #include <span>
 #include <vector>
 
+#include "mechanics/effects/EffectNumbers.hpp"
+
 namespace dwe::game::battle {
 
 namespace {
 
-// libc rand(): 15 bits.
-constexpr std::uint32_t RandMask = 0x7FFF;
 constexpr std::size_t HitFlash = 2;
 // The frames a spark runs before it may end, by `count` (fx->timer).
 constexpr std::int32_t PlainTimer = 0x13;
@@ -36,11 +36,6 @@ constexpr std::int32_t CloudLife = 0xE;
 // createCloudFX: at most 60 clouds (CLOUD_FX_DATA).
 constexpr std::size_t CloudSlots = 0x3C;
 // math.c _sin and _cos: 512 a turn; libgte's rsin and rcos 4096.
-constexpr std::int32_t FixedShift = 12;
-
-std::int32_t rand(ruleset::Random& random) {
-  return static_cast<std::int32_t>(random.next() & RandMask);
-}
 
 std::int32_t sin512(std::int32_t angle) {
   return core::original::sin512(angle);
@@ -92,8 +87,8 @@ void puff(ruleset::Random& random, const SparkFx& spark, std::span<const Fighter
   const std::int32_t radius = fighter != nullptr ? fighter->combatant.radius : 0;
   const std::int32_t spread = radius >> 1;
   for (std::int32_t i = 0; i < spark.endFrame + CloudsOver; ++i) {
-    const std::int32_t angle = rand(random);
-    const std::int32_t roll = rand(random);
+    const std::int32_t angle = rand15(random);
+    const std::int32_t roll = rand15(random);
     const std::int32_t distance = radius + (spread > 0 ? roll % spread : 0);
     addCloud(clouds, baseX + ((distance * sin512(angle)) >> FixedShift),
              baseZ - ((distance * cos512(angle)) >> FixedShift));
@@ -131,16 +126,16 @@ void HitParticles::spawn(ruleset::Random& random, Spark spark, std::int32_t kind
   }
   SparkFx fx{.spark = spark, .kind = kind, .position = position, .fighter = fighter};
   const auto spread = [&random] {
-    return (rand(random) % SparkRolls::SpreadRoll) - SparkRolls::SpreadHalf;
+    return (rand15(random) % SparkRolls::SpreadRoll) - SparkRolls::SpreadHalf;
   };
   fx.spread[0][0] = spread();
   fx.spread[1][0] = spread();
   fx.spread[2][0] = spread();
-  fx.spread[3][0] = (rand(random) % SparkRolls::FlashSizeRoll) + SparkRolls::FlashSizeFrom;
+  fx.spread[3][0] = (rand15(random) % SparkRolls::FlashSizeRoll) + SparkRolls::FlashSizeFrom;
   fx.spread[0][1] = spread();
   fx.spread[1][1] = spread();
   fx.spread[2][1] = spread();
-  fx.spread[3][1] = (rand(random) % SparkRolls::FlashSizeRoll) + SparkRolls::FlashSizeFrom;
+  fx.spread[3][1] = (rand15(random) % SparkRolls::FlashSizeRoll) + SparkRolls::FlashSizeFrom;
   switch (spark) {
   case Spark::Plain:
     fx.timer = PlainTimer;
@@ -150,7 +145,7 @@ void HitParticles::spawn(ruleset::Random& random, Spark spark, std::int32_t kind
     fx.spread[0][HitFlash] = spread();
     fx.spread[1][HitFlash] = spread();
     fx.spread[2][HitFlash] = spread();
-    fx.spread[3][HitFlash] = (rand(random) % SparkRolls::HitSizeRoll) + SparkRolls::HitSizeFrom;
+    fx.spread[3][HitFlash] = (rand15(random) % SparkRolls::HitSizeRoll) + SparkRolls::HitSizeFrom;
     break;
   case Spark::Block:
     fx.timer = BlockTimer;

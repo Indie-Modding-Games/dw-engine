@@ -5,6 +5,7 @@
 #include <optional>
 #include <utility>
 
+#include "core/BattleNumbers.hpp"
 #include "mechanics/decisions/targeting.hpp"
 #include "mechanics/decisions/usability.hpp"
 #include "mechanics/strategies/original_strategies.hpp"
@@ -13,7 +14,6 @@ namespace dwe::game::battle {
 
 namespace {
 
-constexpr std::int32_t Hundred = 100;
 // The values the original gives a slot that does not take part in a ranking.
 constexpr std::int32_t UnrankedHigh = -1;
 constexpr std::int32_t UnrankedLowMp = 10000;

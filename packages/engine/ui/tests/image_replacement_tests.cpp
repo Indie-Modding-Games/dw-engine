@@ -23,7 +23,7 @@ namespace dwe::ui {
 namespace {
 
 // An indexed PNG of `side` x `side`, every pixel index 1.
-std::vector<std::byte> indexedPng(unsigned side) {
+std::vector<std::byte> replacementIndexedPng(unsigned side) {
   lodepng::State state;
   for (unsigned entry = 0; entry < 2; ++entry) {
     REQUIRE(lodepng_palette_add(&state.info_png.color, 9, 9, 9, 255) == 0);
@@ -42,7 +42,7 @@ std::vector<std::byte> indexedPng(unsigned side) {
 }
 
 // An RGBA PNG of one colour whose green is `green`.
-std::vector<std::byte> rgbaPng(unsigned width, unsigned height, unsigned char green) {
+std::vector<std::byte> replacementRgbaPng(unsigned width, unsigned height, unsigned char green) {
   std::vector<unsigned char> pixels;
   for (std::size_t pixel = 0; pixel < std::size_t{width} * height; ++pixel) {
     pixels.insert(pixels.end(), {10, green, 30, 255});
@@ -59,20 +59,20 @@ constexpr std::string_view SheetMeta =
 
 // The extracted 4x4 sheet, a remaster's copy 4 times larger (as ui_original), and the player's
 // images: palette 1 twice as large, palette 0 of another aspect ratio.
-struct Packs {
+struct ReplacementPacks {
   assets::MemoryFileSystem memory;
   std::unique_ptr<assets::VirtualFileSystem> files;
 
-  Packs() {
+  ReplacementPacks() {
     memory.addFile("base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\n");
     memory.addFile("remaster/pack.yaml", "id: remaster\nversion: 0.1.0\nlayer: remaster\n");
     memory.addFile("mine/pack.yaml", "id: custom_images\nversion: 1.0.0\nlayer: user\n");
-    memory.addFile("base/texture/sheet.png", indexedPng(4));
+    memory.addFile("base/texture/sheet.png", replacementIndexedPng(4));
     memory.addFile("base/texture/sheet_meta.yaml", SheetMeta);
-    memory.addFile("remaster/texture/sheet.png", indexedPng(16));
+    memory.addFile("remaster/texture/sheet.png", replacementIndexedPng(16));
     memory.addFile("remaster/texture/sheet_meta.yaml", SheetMeta);
-    memory.addFile("mine/texture/sheet_palette1.png", rgbaPng(8, 8, 200));
-    memory.addFile("mine/texture/sheet_palette0.png", rgbaPng(8, 4, 100));
+    memory.addFile("mine/texture/sheet_palette1.png", replacementRgbaPng(8, 8, 200));
+    memory.addFile("mine/texture/sheet_palette0.png", replacementRgbaPng(8, 4, 100));
     const std::vector<std::filesystem::path> roots{"base", "remaster", "mine"};
     auto mounted = assets::VirtualFileSystem::mount(memory, roots);
     REQUIRE_MESSAGE(mounted.has_value(), mounted.error().message);
@@ -93,7 +93,7 @@ std::uint8_t greenOf(const assets::Image& image) {
 } // namespace
 
 TEST_CASE("a player's image of a palette is drawn instead, at the size of the game's image") {
-  const Packs packs;
+  const ReplacementPacks packs;
   const auto drawn = packs.load("/texture/sheet.png?palette=1");
   REQUIRE_MESSAGE(drawn.has_value(), drawn.error().message);
   CHECK(drawn->pixels.width == 8);
@@ -111,7 +111,7 @@ TEST_CASE("a player's image of a palette is drawn instead, at the size of the ga
 }
 
 TEST_CASE("mirrored sides count the game's pixels, in a player's image and a remaster's alike") {
-  const Packs packs;
+  const ReplacementPacks packs;
   const auto size = [&](std::string_view path) {
     auto reference = parseImageReference(path);
     REQUIRE(reference.has_value());
@@ -136,7 +136,7 @@ TEST_CASE("mirrored sides count the game's pixels, in a player's image and a rem
 }
 
 TEST_CASE("a player's image of another aspect ratio is left out: the game's is drawn") {
-  const Packs packs;
+  const ReplacementPacks packs;
   const auto drawn = packs.load("/texture/sheet.png?palette=0");
   REQUIRE_MESSAGE(drawn.has_value(), drawn.error().message);
   // The remaster's copy, with palette 0 (white), at its own size as before.
@@ -150,7 +150,7 @@ TEST_CASE("a player's image of another aspect ratio is left out: the game's is d
 }
 
 TEST_CASE("a palette with no player's image is drawn from the game's images, the tone on top") {
-  Packs packs;
+  ReplacementPacks packs;
   packs.memory.removeFile("mine/texture/sheet_palette1.png");
   const std::vector<std::filesystem::path> roots{"base", "remaster", "mine"};
   auto mounted = assets::VirtualFileSystem::mount(packs.memory, roots);
@@ -161,7 +161,7 @@ TEST_CASE("a palette with no player's image is drawn from the game's images, the
   REQUIRE(drawn.has_value());
   CHECK(drawn->pixels.width == 16);
   // A player's image takes the tone too.
-  const Packs withImage;
+  const ReplacementPacks withImage;
   const auto toned = withImage.load("/texture/sheet?palette=1&tone=grey");
   REQUIRE(toned.has_value());
   CHECK(toned->pixels.width == 8);
@@ -170,7 +170,7 @@ TEST_CASE("a palette with no player's image is drawn from the game's images, the
 
 TEST_CASE(
     "RmlUi lays out a player's image at the game image's size; the texture keeps its pixels") {
-  const Packs packs;
+  const ReplacementPacks packs;
   TextureSources sources{*packs.files};
   RenderBridge bridge{sources, nullptr};
   Rml::Vector2i size;

@@ -64,7 +64,7 @@ void tickGuest(CoopConnectionState& s, net::Millis now) {
   }
 }
 
-bool codeCharacter(char value) {
+bool lobbyCodeCharacter(char value) {
   return (value >= '0' && value <= '9') || (value >= 'a' && value <= 'z') ||
          (value >= 'A' && value <= 'Z');
 }
@@ -323,7 +323,7 @@ void CoopCodeEntry::type(std::string_view text, bool enter) {
   if (s_->view != CoopConnectionView::JoinEntry)
     return;
   for (const char value : text) {
-    if (codeCharacter(value) && s_->typed.size() < net::RoomCodeLength) {
+    if (lobbyCodeCharacter(value) && s_->typed.size() < net::RoomCodeLength) {
       s_->typed.push_back(value);
       s_->error.clear();
     }

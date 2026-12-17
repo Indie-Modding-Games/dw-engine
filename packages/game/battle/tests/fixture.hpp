@@ -215,6 +215,16 @@ inline BattleSetup duel(CombatStats partner, CombatStats enemy,
   return setup;
 }
 
+// A second partner with `stats` beside the first, its player `owner` behind it.
+inline void addCoopAlly(BattleSetup& setup, CombatStats stats, std::uint8_t owner) {
+  AllySetup& ally = setup.allies.emplace_back();
+  ally.partner = fighterWith("buddy", stats, {"punch"}, {.x = 300, .z = 0});
+  ally.condition = {
+      .discipline = 50, .tiredness = 0, .sick = false, .injured = false, .knownMoves = {}};
+  ally.tamer = {.x = 300, .z = -800};
+  ally.owner = owner;
+}
+
 inline Battle startBattle(BattleSetup setup, std::uint64_t seed,
                           const BattleRules& rules = originalRules()) {
   auto battle = Battle::start(std::move(setup), rules, testCatalog(), originalStrategies(), seed);
@@ -282,7 +292,7 @@ inline std::vector<Point> duelPositions(const Battle& battle) {
   return {battle.state().fighters[0].position, battle.state().fighters[1].position};
 }
 
-inline bool hasEvent(const BattleEvents& events, EventKind kind) {
+inline bool hasEvent(const BattleEvents& events, dwe::game::battle::EventKind kind) {
   return std::ranges::any_of(events,
                              [kind](const BattleEvent& event) { return event.kind == kind; });
 }

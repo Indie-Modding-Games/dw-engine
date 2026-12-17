@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "bitmap_font_fixture.hpp"
+#include "source_files.hpp"
 
 namespace dwe::ui {
 namespace {
@@ -27,18 +28,18 @@ BitmapFont fixtureFont() {
   return std::move(*font);
 }
 
-struct Run {
+struct FontRun {
   std::string text;
   bool bitmap = false;
 
-  friend bool operator==(const Run&, const Run&) = default;
-  friend std::ostream& operator<<(std::ostream& stream, const Run& run) {
+  friend bool operator==(const FontRun&, const FontRun&) = default;
+  friend std::ostream& operator<<(std::ostream& stream, const FontRun& run) {
     return stream << (run.bitmap ? "bitmap '" : "fallback '") << run.text << "'";
   }
 };
 
-std::vector<Run> runsOf(const BitmapFont& font, std::string_view text) {
-  std::vector<Run> runs;
+std::vector<FontRun> runsOf(const BitmapFont& font, std::string_view text) {
+  std::vector<FontRun> runs;
   for (const TextRun& run : font.splitRuns(text)) {
     runs.push_back({.text = std::string{run.text}, .bitmap = run.bitmap});
   }
@@ -51,10 +52,7 @@ std::string replaced(std::string_view text, std::string_view from, std::string_v
   return result;
 }
 
-std::string readFile(const std::filesystem::path& path) {
-  std::ifstream stream{path, std::ios::binary};
-  return {std::istreambuf_iterator<char>{stream}, std::istreambuf_iterator<char>{}};
-}
+using dwe::ui::fixture::readFile;
 
 } // namespace
 
@@ -98,21 +96,21 @@ TEST_CASE("characters the font lacks are missing, not drawn as the original's fa
 
 TEST_CASE("text splits into runs the bitmap font draws and runs that fall back") {
   const BitmapFont font = fixtureFont();
-  CHECK(runsOf(font, "") == std::vector<Run>{});
-  CHECK(runsOf(font, "AB") == std::vector<Run>{{.text = "AB", .bitmap = true}});
-  CHECK(runsOf(font, "ñ") == std::vector<Run>{{.text = "ñ", .bitmap = false}});
-  CHECK(runsOf(font, "A¿ñB○") == std::vector<Run>{{.text = "A", .bitmap = true},
-                                                  {.text = "¿ñ", .bitmap = false},
-                                                  {.text = "B○", .bitmap = true}});
+  CHECK(runsOf(font, "") == std::vector<FontRun>{});
+  CHECK(runsOf(font, "AB") == std::vector<FontRun>{{.text = "AB", .bitmap = true}});
+  CHECK(runsOf(font, "ñ") == std::vector<FontRun>{{.text = "ñ", .bitmap = false}});
+  CHECK(runsOf(font, "A¿ñB○") == std::vector<FontRun>{{.text = "A", .bitmap = true},
+                                                      {.text = "¿ñ", .bitmap = false},
+                                                      {.text = "B○", .bitmap = true}});
   // Á is composed from the font's A; ¡ needs a ! the fixture lacks.
   CHECK(runsOf(font, "¡AÁ") ==
-        std::vector<Run>{{.text = "¡", .bitmap = false}, {.text = "AÁ", .bitmap = true}});
+        std::vector<FontRun>{{.text = "¡", .bitmap = false}, {.text = "AÁ", .bitmap = true}});
   // A byte that is not UTF-8 is not a glyph: it goes to the fallback, which shows what it shows for
   // such bytes.
   CHECK(runsOf(font, "A\xFF"
-                     "B") == std::vector<Run>{{.text = "A", .bitmap = true},
-                                              {.text = "\xFF", .bitmap = false},
-                                              {.text = "B", .bitmap = true}});
+                     "B") == std::vector<FontRun>{{.text = "A", .bitmap = true},
+                                                  {.text = "\xFF", .bitmap = false},
+                                                  {.text = "B", .bitmap = true}});
 }
 
 TEST_CASE("the ink atlas is white ink over transparency, each pixel repeated by the scale") {

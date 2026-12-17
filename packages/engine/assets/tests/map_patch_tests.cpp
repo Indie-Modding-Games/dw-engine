@@ -15,6 +15,7 @@
 #include <string_view>
 #include <vector>
 
+#include "AssetsTestValues.hpp"
 #include "map_documents.hpp"
 
 using dwe::assets::AssetId;
@@ -27,10 +28,7 @@ using dwe::assets::testing::fixtureMap;
 
 namespace {
 
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::assets::testing::errorOf;
 
 MapPatchText patchOf(std::string text, std::string pack = "mod_a", bool baseRights = false) {
   return {.pack = std::move(pack),

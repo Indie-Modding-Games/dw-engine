@@ -57,7 +57,7 @@ constexpr std::array<CollisionCell, 7> ForestSpots{{{.column = 33, .row = 49},
 constexpr std::int32_t ForestHeadTrigger = 236;
 constexpr std::string_view Forest = "trop06";
 
-std::string_view textOf(std::span<const std::byte> bytes) {
+std::string_view rareItemsTextOf(std::span<const std::byte> bytes) {
   return {reinterpret_cast<const char*>(bytes.data()), bytes.size()};
 }
 
@@ -65,7 +65,7 @@ dwe::core::YamlNode gamePackFile(std::string_view path) {
   const dwe::assets::DiskFileSystem disk;
   const auto bytes = disk.readFile(std::filesystem::path{DWE_GAME_PACK} / path);
   REQUIRE_MESSAGE(bytes.has_value(), errorOf(bytes));
-  auto document = dwe::core::parseYaml(textOf(*bytes));
+  auto document = dwe::core::parseYaml(rareItemsTextOf(*bytes));
   REQUIRE_MESSAGE(document.has_value(), errorOf(document));
   return std::move(*document);
 }
@@ -104,14 +104,14 @@ dwe::assets::ItemTable withRareItems() {
 
 // A session on the hidden content with the bag (the packs' items: the game pack's rare ones), the
 // story and the field items; a spot's chance is 100 so every load lays.
-struct Field {
+struct RareItemsField {
   std::unique_ptr<GameSession> session;
   InventoryAdapter* inventory = nullptr;
   StoryAdapter* story = nullptr;
   FieldItemsAdapter* fieldItems = nullptr;
 };
 
-Field fieldOnHiddenContent(const TestPacks& packs) {
+RareItemsField fieldOnHiddenContent(const TestPacks& packs) {
   auto inventory =
       std::make_unique<InventoryAdapter>(InventoryAdapterDesc{.files = &packs.files(),
                                                               .items = withRareItems(),
@@ -119,10 +119,10 @@ Field fieldOnHiddenContent(const TestPacks& packs) {
                                                               .evolution = nullptr});
   auto story = std::make_unique<StoryAdapter>(StoryAdapterDesc{.files = &packs.files()});
   auto fieldItems = std::make_unique<FieldItemsAdapter>(*inventory, *story);
-  Field field{.session = nullptr,
-              .inventory = inventory.get(),
-              .story = story.get(),
-              .fieldItems = fieldItems.get()};
+  RareItemsField field{.session = nullptr,
+                       .inventory = inventory.get(),
+                       .story = story.get(),
+                       .fieldItems = fieldItems.get()};
   std::vector<std::unique_ptr<SessionSystem>> systems;
   systems.push_back(std::move(inventory));
   systems.push_back(std::move(story));
@@ -150,7 +150,7 @@ TEST_CASE("the hidden content's rare items: 1 in 100 on the forest's seven spots
   const auto schemaBytes =
       disk.readFile(std::filesystem::path{DWE_SCHEMA_DIR} / "ruleset_rare_items.schema.json");
   REQUIRE_MESSAGE(schemaBytes.has_value(), errorOf(schemaBytes));
-  const auto schemaText = dwe::core::parseYaml(textOf(*schemaBytes));
+  const auto schemaText = dwe::core::parseYaml(rareItemsTextOf(*schemaBytes));
   REQUIRE_MESSAGE(schemaText.has_value(), errorOf(schemaText));
   const auto schema = dwe::core::JsonSchema::compile(*schemaText);
   REQUIRE_MESSAGE(schema.has_value(), errorOf(schema));
@@ -214,7 +214,7 @@ TEST_CASE("a rare item roll at 100 lays each item on the first spots; with none 
 TEST_CASE("the field lays a rare item as the forest loads, only with the option on, never over "
           "the head's spot, nor once the head lays nothing or the bag has it") {
   const TestPacks packs;
-  Field field = fieldOnHiddenContent(packs);
+  RareItemsField field = fieldOnHiddenContent(packs);
   FieldItemsAdapter& adapter = *field.fieldItems;
   Random& random = field.session->random();
   const std::optional<ItemHandle> moon = field.inventory->items().handleOf("game:blood_moon");
@@ -258,7 +258,7 @@ TEST_CASE("the field lays a rare item as the forest loads, only with the option 
 
 TEST_CASE("a bag with the rare items goes in the save by their ids and comes back") {
   const TestPacks packs;
-  Field saving = fieldOnHiddenContent(packs);
+  RareItemsField saving = fieldOnHiddenContent(packs);
   for (const std::string_view id : {"game:blood_moon", "game:steel_heart"}) {
     const std::optional<ItemHandle> item = saving.inventory->items().handleOf(id);
     REQUIRE(item);
@@ -271,7 +271,7 @@ TEST_CASE("a bag with the rare items goes in the save by their ids and comes bac
   CHECK(text->contains("item: \"game:blood_moon\""));
   CHECK(text->contains("item: \"game:steel_heart\""));
 
-  Field loading = fieldOnHiddenContent(packs);
+  RareItemsField loading = fieldOnHiddenContent(packs);
   const auto read = loading.session->saves().loadFile(*file);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   for (const std::string_view id : {"game:blood_moon", "game:steel_heart"}) {

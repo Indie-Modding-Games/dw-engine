@@ -26,14 +26,15 @@ using dwe::game::inventory::testing::testCard;
 using dwe::ruleset::Random;
 
 // Made-up cards: 1 of rarity 0 (price 500), 2 of rarity 1 (price 50), at most 3 copies.
-constexpr std::int32_t MaxCopies = 3;
+constexpr std::int32_t ShopMaxCopies = 3;
 constexpr std::int32_t RarePrice = 500;
 constexpr std::int32_t CommonPrice = 50;
 
-CardCollection collection() {
+CardCollection shopCollection() {
   CardTable table{.prices = {RarePrice, CommonPrice}, .cards = {testCard(1, 0), testCard(2, 1)}};
   return CardCollection{
-      CardRules{.maxCopies = MaxCopies, .firstListed = 1, .lastListed = 3, .pack = {}, .lines = {}},
+      CardRules{
+          .maxCopies = ShopMaxCopies, .firstListed = 1, .lastListed = 3, .pack = {}, .lines = {}},
       std::move(table)};
 }
 
@@ -78,7 +79,7 @@ TEST_CASE("a new day's stock holds each card once while the range has another") 
 }
 
 TEST_CASE("the buy list prices each card and tells what the player can buy") {
-  CardCollection cards = collection();
+  CardCollection cards = shopCollection();
   REQUIRE(cards.giveCopy(2));
   const auto offers = cardOffers({1, SoldCard, 2, 9}, cards, CommonPrice);
   REQUIRE(offers.size() == 4);
@@ -100,7 +101,7 @@ TEST_CASE("the buy list prices each card and tells what the player can buy") {
 }
 
 TEST_CASE("the shop buys a card for half its price and the copies sold leave") {
-  CardCollection cards = collection();
+  CardCollection cards = shopCollection();
   CHECK(cardSellPrice(cards, 1, 2) == RarePrice / 2);
   CHECK_FALSE(cardSellPrice(cards, 9, 2).has_value());
   REQUIRE(cards.giveCopy(1));
@@ -112,7 +113,7 @@ TEST_CASE("the shop buys a card for half its price and the copies sold leave") {
 }
 
 TEST_CASE("the sell list has one row per listed card, empty for the ones not held") {
-  CardCollection cards = collection();
+  CardCollection cards = shopCollection();
   REQUIRE(cards.giveCopy(2));
   const auto rows = cardSaleRows(cards);
   REQUIRE(rows.size() == 3);

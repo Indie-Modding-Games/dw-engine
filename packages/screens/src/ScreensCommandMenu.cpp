@@ -11,7 +11,7 @@ namespace {
 // edge at each step.
 constexpr std::array<std::int32_t, 8> SlideBottom{-120, -106, -94, -84, -77, -72, -69, -68};
 constexpr std::array<std::int32_t, 8> SlideTop{-152, -151, -148, -143, -136, -126, -114, -100};
-constexpr std::int32_t LastStep = 7;
+constexpr std::int32_t MenuLastStep = 7;
 // std_main.c: STD_addCommandMenu: STD_COMMAND_MENU_TOP 0x44 and the bottom 0x20 under it.
 constexpr std::int32_t MatchTop = 0x44;
 constexpr std::int32_t MatchBottom = MatchTop + 0x20;
@@ -54,10 +54,10 @@ void CommandMenuMotion::step(bool fighting) {
       }
       return;
     }
-    if (bottomStep_ < LastStep) {
+    if (bottomStep_ < MenuLastStep) {
       ++bottomStep_;
     }
-    if (bottomStep_ == LastStep && topStep_ < LastStep) {
+    if (bottomStep_ == MenuLastStep && topStep_ < MenuLastStep) {
       ++topStep_;
     }
     if (fighting && timer_ % BlinkFrames == 0) {

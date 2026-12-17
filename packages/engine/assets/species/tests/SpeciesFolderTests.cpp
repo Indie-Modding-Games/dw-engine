@@ -16,7 +16,7 @@ namespace {
 
 using test_support::TempFolder;
 
-constexpr std::string_view FromBase = R"(from:
+constexpr std::string_view FolderFromBase = R"(from:
   - species: species_a
     requires: { stats: { defense: 150 }, care_mistakes: { max: 3 }, weight: 25, battles: { min: 10 } }
     priority: 40
@@ -33,7 +33,7 @@ core::Result<SpeciesFolder> readFolder(const TempFolder& root, std::string_view 
 
 TEST_CASE("a species folder reads its species, edges, chart hint and texts") {
   const TempFolder root;
-  test::writeSpecies(root, "sample.pebble", FromBase);
+  test::writeSpecies(root, "sample.pebble", FolderFromBase);
   root.write("sample.pebble/chart.yaml", "near: species_a\n");
   const auto folder = readFolder(root, "sample.pebble");
   REQUIRE_MESSAGE(folder, folder.error().message);

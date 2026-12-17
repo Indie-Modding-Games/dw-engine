@@ -8,12 +8,11 @@
 namespace dwe::app {
 namespace {
 
-constexpr std::string_view Prefix = "naming_box";
 constexpr std::string_view RevisionSetting = "naming_box.revision";
 constexpr std::string_view TamerTitle = "naming.tamer";
 constexpr std::string_view PartnerTitle = "naming.partner";
 
-void play(const NamingSetup& setup, const game::story::DialogueSound& sound) {
+void playNamingSound(const NamingSetup& setup, const game::story::DialogueSound& sound) {
   if (setup.sound != nullptr) {
     setup.sound->playSound(sound.slot, sound.sound);
   }
@@ -38,12 +37,12 @@ void NamingEditor::write(const std::string& letter) {
   if (written == NamingLetters::Write::Full) {
     cursor_.goTo(NamingButton::Ok);
   }
-  play(*setup_, setup_->sounds.confirm);
+  playNamingSound(*setup_, setup_->sounds.confirm);
 }
 
 void NamingEditor::deleteLast() {
   if (letters_.deleteLast(grid_.joinsHangul())) {
-    play(*setup_, setup_->sounds.confirm);
+    playNamingSound(*setup_, setup_->sounds.confirm);
   }
 }
 
@@ -51,7 +50,7 @@ bool NamingEditor::accept() {
   if (name().empty() && setup_->target == NameTarget::Partner &&
       setup_->rules.partnerMayStayUnnamed) {
     core::logDebug("naming box: OK with no name keeps the partner's species name");
-    play(*setup_, setup_->sounds.confirm);
+    playNamingSound(*setup_, setup_->sounds.confirm);
     return true;
   }
   if (name().empty()) {
@@ -60,14 +59,14 @@ bool NamingEditor::accept() {
     return false;
   }
   core::logDebug("[port:story] tickNamingBox (script_menu.c:2855): the name is '{}'", name());
-  play(*setup_, setup_->sounds.confirm);
+  playNamingSound(*setup_, setup_->sounds.confirm);
   return true;
 }
 
 void NamingEditor::clear() {
   letters_.clear();
   core::logDebug("[port:story] tickNamingBox (script_menu.c:2794): the name is cleared");
-  play(*setup_, setup_->sounds.confirm);
+  playNamingSound(*setup_, setup_->sounds.confirm);
 }
 
 bool NamingEditor::confirm() {
@@ -84,32 +83,35 @@ bool NamingEditor::confirm() {
 
 void NamingEditor::goTo(NamingButton button) {
   cursor_.goTo(button);
-  play(*setup_, setup_->sounds.cursor);
+  playNamingSound(*setup_, setup_->sounds.cursor);
 }
 
 void NamingEditor::move(std::string_view action) {
-  play(*setup_, setup_->sounds.cursor);
+  playNamingSound(*setup_, setup_->sounds.cursor);
   cursor_.move(action, grid_.sideRows(), grid_.columns());
 }
 
 void NamingEditor::turnPage(int step) {
   if (grid_.turnPage(step)) {
-    play(*setup_, setup_->sounds.cursor);
+    playNamingSound(*setup_, setup_->sounds.cursor);
   }
 }
 
 void NamingEditor::refuse() const {
-  play(*setup_, setup_->sounds.refused);
+  playNamingSound(*setup_, setup_->sounds.refused);
 }
 
 void NamingEditor::publish() const {
   const std::size_t columns = grid_.columns() * 2;
   screens::ScreenSettings settings{
-      {.name = std::format("{}.title", Prefix),
+      {.name = std::format("{}.title", NamingSettingPrefix),
        .value = std::string{setup_->target == NameTarget::Tamer ? TamerTitle : PartnerTitle}},
-      {.name = std::format("{}.length", Prefix), .value = static_cast<double>(letters_.length())},
-      {.name = std::format("{}.rows", Prefix), .value = static_cast<double>(grid_.sideRows())},
-      {.name = std::format("{}.columns", Prefix), .value = static_cast<double>(columns)},
+      {.name = std::format("{}.length", NamingSettingPrefix),
+       .value = static_cast<double>(letters_.length())},
+      {.name = std::format("{}.rows", NamingSettingPrefix),
+       .value = static_cast<double>(grid_.sideRows())},
+      {.name = std::format("{}.columns", NamingSettingPrefix),
+       .value = static_cast<double>(columns)},
   };
   cursor_.addSettings(settings, grid_.columns());
   grid_.addPageSettings(settings);

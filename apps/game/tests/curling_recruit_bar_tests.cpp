@@ -21,7 +21,7 @@ using namespace dwe::game::curling;
 
 namespace {
 
-CurlingRules originalRules() {
+CurlingRules curlingOriginalRules() {
   const auto bytes = dwe::assets::DiskFileSystem{}.readFile(std::filesystem::path{DWE_GAME_PACK} /
                                                             "rules" / "original" / "curling.yaml");
   REQUIRE(bytes);
@@ -55,7 +55,7 @@ std::array<Team, Teams> rink(std::int32_t playerThrown, std::int32_t opponentThr
 } // namespace
 
 TEST_CASE("the stones game's recruit bar shows only during a match, and not with the option off") {
-  const CurlingRules rules = originalRules();
+  const CurlingRules rules = curlingOriginalRules();
   dwe::ruleset::Random random{3};
   CHECK_FALSE(curlingRecruitOf(nullptr, rules, true).shown);
   Match match{rules, Opponent::Penguinmon, random};
@@ -76,7 +76,7 @@ TEST_CASE("the stones game's recruit bar shows only during a match, and not with
 }
 
 TEST_CASE("the stones game's recruit bar follows the score and the throws left") {
-  const CurlingRules rules = originalRules();
+  const CurlingRules rules = curlingOriginalRules();
   dwe::ruleset::Random random{3};
   Match match{rules, Opponent::Penguinmon, random};
   auto teams = rink(2, 1);
@@ -100,7 +100,7 @@ TEST_CASE("the stones game's recruit bar follows the score and the throws left")
 TEST_CASE("the perfect score shows while every stone of the player could still rest on 2 points") {
   // KAR_finishMatch: a win of perfect_score (10) or more is the perfect score; the best ring is
   // worth 2, so all five of the player's stones must stay in the game.
-  const CurlingRules rules = originalRules();
+  const CurlingRules rules = curlingOriginalRules();
   REQUIRE(rules.perfectScore == 10);
   dwe::ruleset::Random random{3};
   Match match{rules, Opponent::Penguinmon, random};

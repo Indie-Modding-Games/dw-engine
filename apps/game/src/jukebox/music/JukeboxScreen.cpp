@@ -16,12 +16,12 @@
 namespace dwe::app {
 namespace {
 
-constexpr std::string_view Revision = "jukebox.revision";
-constexpr std::string_view RowList = "jukebox.row";
+constexpr std::string_view JukeboxRevision = "jukebox.revision";
+constexpr std::string_view JukeboxRowList = "jukebox.row";
 // BGM_TRACK_NAMES in main's text.
 constexpr std::string_view TrackNamesBlock = "bgm_track_names";
 
-const char* phaseName(std::uint8_t phase) {
+const char* jukeboxPhaseName(std::uint8_t phase) {
   constexpr std::array<const char*, 4> Names{"closed", "greeting", "list", "farewell"};
   return phase < Names.size() ? Names.at(phase) : "?";
 }
@@ -114,13 +114,13 @@ void JukeboxScreen::actInList(std::string_view action) {
 void JukeboxScreen::close() {
   desc_.jukebox->close();
   phase_ = Phase::Closed;
-  screens::publish(*desc_.ui, settings(), Revision);
+  screens::publish(*desc_.ui, settings(), JukeboxRevision);
   desc_.ui->hide(JukeboxDocument);
 }
 
 void JukeboxScreen::update(session::StoryScenes& scenes) {
   if (phase_ != Phase::Closed) {
-    screens::publish(*desc_.ui, settings(), Revision);
+    screens::publish(*desc_.ui, settings(), JukeboxRevision);
     return;
   }
   releaseWaitingScene(waiting_, scenes);
@@ -139,7 +139,7 @@ screens::ScreenSettings JukeboxScreen::settings() const {
   const std::optional<std::int32_t> chosen = jukebox.chosenTrack();
   const auto& rows = jukebox.list().rows();
   screens::ScreenSettings out{
-      {.name = "jukebox.phase", .value = std::string{phaseName(std::to_underlying(phase_))}},
+      {.name = "jukebox.phase", .value = std::string{jukeboxPhaseName(std::to_underlying(phase_))}},
       {.name = "jukebox.speaker", .value = owner_.empty() ? std::string{} : names.species(owner_)},
       {.name = "jukebox.line_key", .value = jukebox.lineKey(line)},
       {.name = "jukebox.chosen_key",
@@ -156,13 +156,13 @@ screens::ScreenSettings JukeboxScreen::settings() const {
     const auto entry = static_cast<std::size_t>(i);
     // calculateMusicMenuStrings: the song's number from 1, its name, and colour 6 for the one that
     // plays.
-    out.push_back({.name = screens::listEntryName(RowList, entry, "number"),
+    out.push_back({.name = screens::listEntryName(JukeboxRowList, entry, "number"),
                    .value = static_cast<double>(track ? *track + 1 : 0)});
     out.push_back(
-        {.name = screens::listEntryName(RowList, entry, "name"),
+        {.name = screens::listEntryName(JukeboxRowList, entry, "name"),
          .value = track ? screens::mainLabelKey(TrackNamesBlock, static_cast<std::size_t>(*track))
                         : std::string{}});
-    out.push_back({.name = screens::listEntryName(RowList, entry, "playing"),
+    out.push_back({.name = screens::listEntryName(JukeboxRowList, entry, "playing"),
                    .value = track && track == chosen});
   }
   return out;

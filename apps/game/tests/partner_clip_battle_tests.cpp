@@ -33,12 +33,11 @@ namespace {
 
 using namespace dwe;
 using namespace dwe::game::battle;
-using battle_test::originalRules;
 using battle_test::speciesFighter;
 
 // The ruleset whose all_species section adds the character models as partners.
 constexpr std::string_view AllSpeciesRuleset = "todas";
-constexpr std::uint64_t Seed = 7;
+constexpr std::uint64_t ClipBattleSeed = 7;
 // The enemy both partners fight.
 constexpr std::string_view Enemy = "agum";
 // The original's filler move list of the character rows: one move in every slot.
@@ -58,7 +57,8 @@ Fought fight(const assets::DigimonRow& partner, FighterClips clips, const assets
   setup.partner = speciesFighter(partner, moves, {.x = 0, .z = 0});
   setup.enemies.push_back(speciesFighter(enemy, moves, {.x = 0, .z = 900}));
   setup.condition.discipline = 50;
-  auto battle = Battle::start(setup, originalRules(), moves, originalStrategies(), Seed);
+  auto battle = Battle::start(setup, battle_test::originalRules(), moves, originalStrategies(),
+                              ClipBattleSeed);
   REQUIRE_MESSAGE(battle.has_value(), (battle ? "" : battle.error().message));
   battle->setClips(PartnerId, std::move(clips));
   Fought fought;
@@ -187,7 +187,7 @@ TEST_CASE("the user's disc, extracted: each character model fights with its part
   REQUIRE_MESSAGE(species.has_value(), (species ? "" : species.error().message));
   const auto moveTable = assets::loadMoveTable(*vfs, *assets::AssetId::parse("data/moves"));
   REQUIRE(moveTable.has_value());
-  const auto moves = MoveCatalog::build(*moveTable, originalRules());
+  const auto moves = MoveCatalog::build(*moveTable, battle_test::originalRules());
   REQUIRE(moves.has_value());
   const auto book =
       assets::loadPartnerClipBook(*vfs, *assets::AssetId::parse(assets::PartnerClipBookAsset));

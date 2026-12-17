@@ -19,7 +19,7 @@ using dwe::session::readEarnedEvolutions;
 
 namespace {
 
-dwe::ruleset::Section sectionOf(std::string_view text) {
+dwe::ruleset::Section earnedSectionOf(std::string_view text) {
   auto node = dwe::core::parseYaml(text);
   REQUIRE(node.has_value());
   return {.name = "earned_evolutions",
@@ -31,7 +31,7 @@ dwe::ruleset::Section sectionOf(std::string_view text) {
 } // namespace
 
 TEST_CASE("earned evolutions read their rules and refuse an unknown trigger or percent") {
-  const auto rules = readEarnedEvolutions(sectionOf(R"(evolutions:
+  const auto rules = readEarnedEvolutions(earnedSectionOf(R"(evolutions:
   - { on: lost_life, from: [a, b], chance_percent: 30, to: c }
   - { on: lost_life, chance_percent: 100, to: d }
 )"));
@@ -41,11 +41,11 @@ TEST_CASE("earned evolutions read their rules and refuse an unknown trigger or p
   CHECK((*rules)[0].chancePercent == 30);
   CHECK((*rules)[1].from.empty());
   CHECK((*rules)[1].to == "d");
-  CHECK_FALSE(readEarnedEvolutions(sectionOf(R"(evolutions:
+  CHECK_FALSE(readEarnedEvolutions(earnedSectionOf(R"(evolutions:
   - { on: won_battle, chance_percent: 30, to: c }
 )"))
                   .has_value());
-  CHECK_FALSE(readEarnedEvolutions(sectionOf(R"(evolutions:
+  CHECK_FALSE(readEarnedEvolutions(earnedSectionOf(R"(evolutions:
   - { on: lost_life, chance_percent: 101, to: c }
 )"))
                   .has_value());
@@ -87,7 +87,7 @@ TEST_CASE("an earned evolution's chance hits about its percent") {
 }
 
 TEST_CASE("an earned evolution with a stat check fires only for a partner whose stats reach it") {
-  const auto read = readEarnedEvolutions(sectionOf(R"(evolutions:
+  const auto read = readEarnedEvolutions(earnedSectionOf(R"(evolutions:
   - { on: lost_life, chance_percent: 100, to: c, min_stats: { offense: 300, brain: 200 } }
 )"));
   REQUIRE(read.has_value());
@@ -102,11 +102,11 @@ TEST_CASE("an earned evolution with a stat check fires only for a partner whose 
   stats[Stat::Brain] = 200;
   CHECK(earnedTarget(*read, EarnedTrigger::LostLife, "a", stats, random) ==
         std::optional<std::string>{"c"});
-  CHECK_FALSE(readEarnedEvolutions(sectionOf(R"(evolutions:
+  CHECK_FALSE(readEarnedEvolutions(earnedSectionOf(R"(evolutions:
   - { on: lost_life, chance_percent: 100, to: c, min_stats: { charm: 3 } }
 )"))
                   .has_value());
-  CHECK_FALSE(readEarnedEvolutions(sectionOf(R"(evolutions:
+  CHECK_FALSE(readEarnedEvolutions(earnedSectionOf(R"(evolutions:
   - { on: lost_life, chance_percent: 100, to: c, min_stats: { hp: -1 } }
 )"))
                   .has_value());

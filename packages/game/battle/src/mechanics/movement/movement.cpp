@@ -10,6 +10,7 @@
 #include <utility>
 #include <vector>
 
+#include "core/BattleNumbers.hpp"
 #include "mechanics/actions/actions.hpp"
 #include "mechanics/animation/animation.hpp"
 #include "mechanics/effects/effect_math.hpp"
@@ -20,7 +21,6 @@ namespace dwe::game::battle {
 
 namespace {
 
-constexpr std::int32_t Hundred = 100;
 // The largest turn of a confused fighter, in the original's angle units (4096 a turn): rand(0x400)
 // - 0x200.
 constexpr std::int32_t ConfusedTurnSpan = 0x400;

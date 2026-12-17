@@ -10,7 +10,7 @@ namespace {
 // executable). Counts: the array declarations in src/fish/fish.c, src/std/std_main.c and
 // std_setup.c, src/vs/vs_scene.c and vs_camera.c, src/trn/trn_reward.c, trn_hud.c and trn_slots.c
 // and their trn2 copies, and src/btl/battle_effect.c.
-constexpr std::array Layouts = {
+constexpr std::array OverlayLayoutList = {
     OverlayTablesLayout{
         .version = "us",
         .fishing = {.baitChances = {.address = 0x8007A1F4, .count = 6},
@@ -82,7 +82,7 @@ constexpr std::array Layouts = {
 } // namespace
 
 std::optional<OverlayTablesLayout> findOverlayTablesLayout(std::string_view version) {
-  for (const OverlayTablesLayout& layout : Layouts) {
+  for (const OverlayTablesLayout& layout : OverlayLayoutList) {
     if (layout.version == version) {
       return layout;
     }

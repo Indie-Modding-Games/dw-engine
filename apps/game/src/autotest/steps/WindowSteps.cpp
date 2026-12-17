@@ -14,7 +14,7 @@
 namespace dwe::app {
 namespace {
 
-using Kind = AutotestStep::Kind;
+using WindowStepKind = AutotestStep::Kind;
 
 // Frames after a resize, a screenshot or a mode change that the steady frame times leave out.
 constexpr int SettleFrames = 10;
@@ -86,7 +86,7 @@ void requestWindow(const StepContext& context) {
   const AutotestStep& step = context.step;
   platform::Window& window = *context.host.window;
   core::Result<void> changed;
-  if (step.kind == Kind::Fullscreen) {
+  if (step.kind == WindowStepKind::Fullscreen) {
     changed = window.setFullscreen(step.flag);
   } else {
     if (window.isFullscreen()) {
@@ -192,7 +192,7 @@ bool runFrame(const StepContext& context) {
     context.fail(captured.error().message);
     return false;
   }
-  if (context.step.kind == Kind::RememberFrame) {
+  if (context.step.kind == WindowStepKind::RememberFrame) {
     context.remembered.frames.insert_or_assign(context.step.text, std::move(*captured));
     return true;
   }
@@ -219,8 +219,8 @@ bool runResize(const StepContext& context) {
   if (progress.stableFrames < StableFrames || context.now - progress.start < MinimumSeconds) {
     return false;
   }
-  return context.step.kind == Kind::Fullscreen ? fullscreenSettled(context, extent)
-                                               : sizeSettled(context, extent);
+  return context.step.kind == WindowStepKind::Fullscreen ? fullscreenSettled(context, extent)
+                                                         : sizeSettled(context, extent);
 }
 
 } // namespace dwe::app

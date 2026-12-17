@@ -11,7 +11,7 @@ namespace dwe::session {
 
 namespace {
 
-constexpr game::story::RoutineNumber Routine = 28;
+constexpr game::story::RoutineNumber MoodBubbleRoutineNumber = 28;
 // readPStat(0xf7) and readPStat(0xf8): the character and its mood.
 constexpr std::int64_t CharacterVariable = 0xF7;
 constexpr std::int64_t MoodVariable = 0xF8;
@@ -25,7 +25,7 @@ constexpr std::int64_t Moods = 5;
 // on the map (scriptIdToEntityId) is the app's to see.
 core::Result<void> registerMoodBubbleRoutine(StoryScenesContext& scenes) {
   return scenes.routines.registerRoutine(
-      Routine,
+      MoodBubbleRoutineNumber,
       [&scenes](game::story::RoutineNumber /*routine*/) -> core::Result<game::story::RoutineStart> {
         const std::int64_t character = scenes.variable(CharacterVariable) & 0xFF;
         const std::int64_t mood = scenes.variable(MoodVariable) & 0xFF;

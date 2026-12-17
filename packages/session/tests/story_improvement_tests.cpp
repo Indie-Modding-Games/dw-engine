@@ -12,6 +12,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <format>
+#include <functional>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -35,8 +36,8 @@ using story_play::Played;
 using story_play::SectionRef;
 using story_play::StoryPlay;
 
-constexpr std::int64_t Operand = 254;
-constexpr std::int64_t Answer = Operand;
+constexpr std::int64_t ImprovementOperand = 254;
+constexpr std::int64_t Answer = ImprovementOperand;
 constexpr auto AngemonZone = static_cast<std::int64_t>(StoryImprovement::AngemonZone);
 
 // The Ice Sanctuary ground floor's script (93): the light freed (322), Angemon joined (220), the
@@ -85,29 +86,60 @@ return { script = 136, sections = {
 } }
 )lua";
 
+// A new game with the story adapter; `story` is set to the adapter.
+std::unique_ptr<dwe::session::GameSession>
+newGameWithStory(const dwe::session::testing::TestPacks& packs,
+                 dwe::session::StoryAdapter*& story) {
+  auto owned = std::make_unique<dwe::session::StoryAdapter>(
+      dwe::session::StoryAdapterDesc{.files = &packs.files()});
+  story = owned.get();
+  std::vector<std::unique_ptr<dwe::session::SessionSystem>> systems;
+  systems.push_back(std::move(owned));
+  return dwe::session::testing::newGameWith(packs, std::move(systems));
+}
+
+// A new game with the story adapter, and the scenes' context on its story.
+struct ImprovementScenes {
+  ImprovementScenes() { scenes.rules.operandVariable = ImprovementOperand; }
+
+  dwe::session::testing::TestPacks packs;
+  dwe::session::StoryAdapter* story = nullptr;
+  std::unique_ptr<dwe::session::GameSession> session = newGameWithStory(packs, story);
+  dwe::session::StoryScenesContext scenes{dwe::session::StoryScenesDesc{.story = story}};
+};
+
+// Answers the patch's routine calls: what `answerOf` gives for the routine and the asked
+// improvement goes to the answer variable.
+void answerImprovementRoutines(StoryPlay& play,
+                               std::function<std::int64_t(std::int64_t, std::int64_t)> answerOf) {
+  REQUIRE(play.vm().api().publish(
+      dwe::session::StoryNamespace, dwe::session::story_api::CallRoutine,
+      [&play, answerOf = std::move(answerOf)](
+          const dwe::script::ApiCall& call) -> dwe::core::Result<dwe::script::ApiValue> {
+        const auto routine = call.integer(0);
+        if (!routine) {
+          return std::unexpected{routine.error()};
+        }
+        const auto asked = play.state().variable(ImprovementOperand);
+        if (!asked) {
+          return std::unexpected{asked.error()};
+        }
+        if (auto written = play.state().setVariable(Answer, answerOf(*routine, *asked)); !written) {
+          return std::unexpected{written.error()};
+        }
+        return dwe::script::ApiValue{};
+      }));
+}
+
 // Steps on the corridor band with the light and Angemon's triggers so, the engine answering
 // routine 261 with `on` for the zone (any other routine or improvement: 0).
 Played stepOnBand(const PatchPacks& packs, bool on, bool lightFreed, bool angemonJoined) {
   StoryPlay play{packs.files()};
   REQUIRE(play.state().setTrigger(LightFreed, lightFreed));
   REQUIRE(play.state().setTrigger(AngemonJoined, angemonJoined));
-  REQUIRE(play.vm().api().publish(
-      dwe::session::StoryNamespace, dwe::session::story_api::CallRoutine,
-      [&play, on](const dwe::script::ApiCall& call) -> dwe::core::Result<dwe::script::ApiValue> {
-        const auto routine = call.integer(0);
-        if (!routine) {
-          return std::unexpected{routine.error()};
-        }
-        const auto asked = play.state().variable(Operand);
-        if (!asked) {
-          return std::unexpected{asked.error()};
-        }
-        const bool yes = *routine == StoryImprovementRoutine && *asked == AngemonZone && on;
-        if (auto written = play.state().setVariable(Answer, yes ? 1 : 0); !written) {
-          return std::unexpected{written.error()};
-        }
-        return dwe::script::ApiValue{};
-      }));
+  answerImprovementRoutines(play, [on](std::int64_t routine, std::int64_t asked) -> std::int64_t {
+    return routine == StoryImprovementRoutine && asked == AngemonZone && on ? 1 : 0;
+  });
   return play.play(SectionRef{.script = IceSanctuaryScript, .section = CorridorBand}, 1);
 }
 
@@ -122,46 +154,27 @@ Played enterBeachCave(const PatchPacks& packs, bool on, std::int64_t arrival, bo
     REQUIRE(play.vm().api().publish(dwe::session::StoryNamespace, move,
                                     story_play::recordedCall(play.recorder(), std::string{move})));
   }
-  REQUIRE(play.vm().api().publish(
-      dwe::session::StoryNamespace, dwe::session::story_api::CallRoutine,
-      [&play, on,
-       arrival](const dwe::script::ApiCall& call) -> dwe::core::Result<dwe::script::ApiValue> {
-        const auto routine = call.integer(0);
-        if (!routine) {
-          return std::unexpected{routine.error()};
+  answerImprovementRoutines(
+      play, [on, arrival](std::int64_t routine, std::int64_t asked) -> std::int64_t {
+        if (routine == StoryImprovementRoutine) {
+          return asked == WhamonInWater && on ? 1 : 0;
         }
-        const auto asked = play.state().variable(Operand);
-        if (!asked) {
-          return std::unexpected{asked.error()};
+        if (routine == dwe::session::ArrivalSectionRoutine) {
+          return arrival;
         }
-        std::int64_t answer = 0;
-        if (*routine == StoryImprovementRoutine) {
-          answer = *asked == WhamonInWater && on ? 1 : 0;
-        } else if (*routine == dwe::session::ArrivalSectionRoutine) {
-          answer = arrival;
-        }
-        if (auto written = play.state().setVariable(Answer, answer); !written) {
-          return std::unexpected{written.error()};
-        }
-        return dwe::script::ApiValue{};
-      }));
+        return 0;
+      });
   return play.play(SectionRef{.script = BeachCaveScript, .section = MapEntry}, 1);
 }
 
 } // namespace
 
 TEST_CASE("routine 261 tells a story patch whether a story improvement is on") {
-  const dwe::session::testing::TestPacks packs;
-  auto owned = std::make_unique<dwe::session::StoryAdapter>(
-      dwe::session::StoryAdapterDesc{.files = &packs.files()});
-  dwe::session::StoryAdapter* story = owned.get();
-  std::vector<std::unique_ptr<dwe::session::SessionSystem>> systems;
-  systems.push_back(std::move(owned));
-  const auto session = dwe::session::testing::newGameWith(packs, std::move(systems));
-  dwe::session::StoryScenesContext scenes{dwe::session::StoryScenesDesc{.story = story}};
-  scenes.rules.operandVariable = Operand;
+  ImprovementScenes rig;
+  dwe::session::StoryAdapter* story = rig.story;
+  dwe::session::StoryScenesContext& scenes = rig.scenes;
   REQUIRE(dwe::session::registerStoryImprovementRoutine(scenes));
-  constexpr std::int32_t OperandVariable = Operand;
+  constexpr std::int32_t OperandVariable = ImprovementOperand;
   const auto ask = [&](std::int32_t improvement) {
     REQUIRE(story->state().setVariable(OperandVariable, improvement));
     REQUIRE(scenes.routines.call(StoryImprovementRoutine));
@@ -216,20 +229,14 @@ TEST_CASE("the Angemon zone patch plays the event on the corridor band once the 
 }
 
 TEST_CASE("routine 262 tells a map's entry section the arrival section that runs after it") {
-  const dwe::session::testing::TestPacks packs;
-  auto owned = std::make_unique<dwe::session::StoryAdapter>(
-      dwe::session::StoryAdapterDesc{.files = &packs.files()});
-  dwe::session::StoryAdapter* story = owned.get();
-  std::vector<std::unique_ptr<dwe::session::SessionSystem>> systems;
-  systems.push_back(std::move(owned));
-  const auto session = dwe::session::testing::newGameWith(packs, std::move(systems));
-  dwe::session::StoryScenesContext scenes{dwe::session::StoryScenesDesc{.story = story}};
-  scenes.rules.operandVariable = Operand;
+  ImprovementScenes rig;
+  dwe::session::StoryAdapter* story = rig.story;
+  dwe::session::StoryScenesContext& scenes = rig.scenes;
   REQUIRE(dwe::session::registerArrivalSectionRoutine(scenes));
   REQUIRE(story->runner() != nullptr);
   const auto ask = [&] {
     REQUIRE(scenes.routines.call(dwe::session::ArrivalSectionRoutine));
-    return story->state().variable(static_cast<std::int32_t>(Operand)).value_or(-1);
+    return story->state().variable(static_cast<std::int32_t>(ImprovementOperand)).value_or(-1);
   };
 
   // A walk in: none.

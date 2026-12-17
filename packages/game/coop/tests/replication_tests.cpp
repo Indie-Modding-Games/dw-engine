@@ -14,7 +14,7 @@ using dwe::game::coop::test::CoopPair;
 
 namespace {
 
-void roundTrip(const Message& message) {
+void replicationRoundTrip(const Message& message) {
   const auto decoded = decode(encode(message));
   REQUIRE(decoded);
   REQUIRE(decoded->has_value());
@@ -24,45 +24,46 @@ void roundTrip(const Message& message) {
 } // namespace
 
 TEST_CASE("coop replication: scripted clips, a held partner and a partner form round trip") {
-  roundTrip(Snapshot{.mapId = "gym",
-                     .worldTick = 9,
-                     .acknowledgedCommand = 2,
-                     .entities = {{.networkId = 1,
-                                   .owner = HostPlayerId,
-                                   .role = EntityRole::Player,
-                                   .x = 10,
-                                   .y = 0,
-                                   .z = -20,
-                                   .yaw = 300,
-                                   .motion = Motion::Walk},
-                                  {.networkId = 2,
-                                   .owner = HostPlayerId,
-                                   .role = EntityRole::Partner,
-                                   .x = 700,
-                                   .y = 0,
-                                   .z = 600,
-                                   .yaw = 9000,
-                                   .motion = Motion::Idle,
-                                   .action = ActionClip{.clip = 41, .starts = 255}}}});
-  roundTrip(PlayerState{.player = GuestPlayerId,
-                        .sequence = 30,
-                        .epoch = 2,
-                        .mapId = "gym",
-                        .x = 1,
-                        .y = 2,
-                        .z = 3,
-                        .yaw = 4,
-                        .motion = Motion::Idle,
-                        .action = ActionClip{.clip = 7, .starts = 1},
-                        .partner = HeldPartner{.x = 700,
-                                               .y = 0,
-                                               .z = 600,
-                                               .yaw = 16384,
-                                               .motion = Motion::Walk,
-                                               .action = ActionClip{.clip = 41, .starts = 2}}});
-  roundTrip(PlayerState{
+  replicationRoundTrip(Snapshot{.mapId = "gym",
+                                .worldTick = 9,
+                                .acknowledgedCommand = 2,
+                                .entities = {{.networkId = 1,
+                                              .owner = HostPlayerId,
+                                              .role = EntityRole::Player,
+                                              .x = 10,
+                                              .y = 0,
+                                              .z = -20,
+                                              .yaw = 300,
+                                              .motion = Motion::Walk},
+                                             {.networkId = 2,
+                                              .owner = HostPlayerId,
+                                              .role = EntityRole::Partner,
+                                              .x = 700,
+                                              .y = 0,
+                                              .z = 600,
+                                              .yaw = 9000,
+                                              .motion = Motion::Idle,
+                                              .action = ActionClip{.clip = 41, .starts = 255}}}});
+  replicationRoundTrip(
+      PlayerState{.player = GuestPlayerId,
+                  .sequence = 30,
+                  .epoch = 2,
+                  .mapId = "gym",
+                  .x = 1,
+                  .y = 2,
+                  .z = 3,
+                  .yaw = 4,
+                  .motion = Motion::Idle,
+                  .action = ActionClip{.clip = 7, .starts = 1},
+                  .partner = HeldPartner{.x = 700,
+                                         .y = 0,
+                                         .z = 600,
+                                         .yaw = 16384,
+                                         .motion = Motion::Walk,
+                                         .action = ActionClip{.clip = 41, .starts = 2}}});
+  replicationRoundTrip(PlayerState{
       .player = 3, .sequence = 1, .epoch = 1, .mapId = "gym", .partner = HeldPartner{.x = -5}});
-  roundTrip(PartnerForm{.player = GuestPlayerId, .species = "greymon"});
+  replicationRoundTrip(PartnerForm{.player = GuestPlayerId, .species = "greymon"});
 
   CHECK_FALSE(decode(encode(PartnerForm{.player = HostPlayerId, .species = "greymon"})));
   CHECK_FALSE(decode(encode(PartnerForm{.player = 1, .species = std::string(65, 'g')})));

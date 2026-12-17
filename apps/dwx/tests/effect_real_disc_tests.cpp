@@ -17,6 +17,7 @@
 #include <string>
 #include <string_view>
 
+#include "FormatsTestErrors.hpp"
 #include "UserDisc.hpp"
 #include "disc_description.hpp"
 #include "extractor.hpp"
@@ -25,10 +26,7 @@ using namespace dwe::dwx;
 
 namespace {
 
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::formats::test::errorOf;
 
 } // namespace
 

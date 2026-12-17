@@ -46,7 +46,7 @@ namespace {
 using dwe::assets::MapDocument;
 using dwe::assets::VirtualFileSystem;
 using dwe::game::field::Field;
-using dwe::game::field::MapChange;
+using FieldMapChange = dwe::game::field::MapChange;
 using dwe::session::GameSession;
 using dwe::session::testing::digimonYamlRow;
 using dwe::session::testing::errorOf;
@@ -54,7 +54,7 @@ using dwe::session::testing::errorOf;
 constexpr std::string_view NewSpecies = "example_mod:pebblemon";
 constexpr std::string_view NewMap = "example_mod:meadow";
 constexpr std::string_view OriginalMap = "twna01";
-constexpr float Tick = 1.0F / 60.0F;
+constexpr float ModTick = 1.0F / 60.0F;
 constexpr int MaxWalkTicks = 1200;
 
 // A made-up row of data/digimon, in the shape the base pack has.
@@ -174,11 +174,11 @@ newGameWithNewPartner(const VirtualFileSystem& files,
 }
 
 // Pushes the stick east until the field leaves the map.
-std::optional<MapChange> walkEastToWarp(Field& field) {
+std::optional<FieldMapChange> walkEastToWarp(Field& field) {
   field.actors().host().setInput({.stick = {1.0F, 0.0F}, .run = true});
-  std::optional<MapChange> change;
+  std::optional<FieldMapChange> change;
   for (int tick = 0; tick < MaxWalkTicks && !change; ++tick) {
-    field.tick(Tick);
+    field.tick(ModTick);
     change = field.transition().takeMapChange();
   }
   return change;
@@ -212,7 +212,7 @@ TEST_CASE(
   Field field{world, dwe::game::field::testing::originalRules()};
   // West of the exit's trigger cell, column 10 of row 20.
   field.enterMapAt(original, {.position = {-4050.0F, 0.0F, -2950.0F}, .yaw = 0.0F});
-  const std::optional<MapChange> toNewMap = walkEastToWarp(field);
+  const std::optional<FieldMapChange> toNewMap = walkEastToWarp(field);
   if (!toNewMap) {
     FAIL("no warp to the example mod's map");
     return;
@@ -224,7 +224,7 @@ TEST_CASE(
   REQUIRE(field.enterMap(meadow, toNewMap->exit).has_value());
   CHECK(field.terrain().mapId() == NewMap);
 
-  const std::optional<MapChange> back = walkEastToWarp(field);
+  const std::optional<FieldMapChange> back = walkEastToWarp(field);
   if (!back) {
     FAIL("no warp out of the example mod's map");
     return;
@@ -276,12 +276,12 @@ TEST_CASE(
 namespace {
 
 constexpr std::string_view Installed = "sample:pebblemon";
-constexpr std::string_view Rookie = "agum";
+constexpr std::string_view ModRookie = "agum";
 
 // A save of a partner whose line went through the base rookie into the installed species.
 dwe::game::save::SaveFile savedWithInstalledPartner(const ExampleModPacks& packs) {
   const std::unique_ptr<GameSession> session = newGameWithNewPartner(packs.files(), {});
-  REQUIRE(session->partner().lineage().changeSpecies(Rookie, session->clock()).has_value());
+  REQUIRE(session->partner().lineage().changeSpecies(ModRookie, session->clock()).has_value());
   REQUIRE(session->partner().lineage().changeSpecies(Installed, session->clock()).has_value());
   auto file = session->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
@@ -324,7 +324,7 @@ TEST_CASE("an installed species evolves from the base rookie its folder names") 
   const auto evolution =
       dwe::ruleset::loadPatchedEvolutionTable(packs.files(), rulesWithNewPartner(packs.files()));
   REQUIRE_MESSAGE(evolution.has_value(), errorOf(evolution));
-  const auto rookie = std::ranges::find(evolution->paths, std::optional{std::string{Rookie}},
+  const auto rookie = std::ranges::find(evolution->paths, std::optional{std::string{ModRookie}},
                                         &dwe::assets::EvolutionPathEntry::digimon);
   REQUIRE(rookie != evolution->paths.end());
   CHECK(std::ranges::contains(rookie->to, std::optional{std::string{Installed}}));
@@ -332,7 +332,7 @@ TEST_CASE("an installed species evolves from the base rookie its folder names") 
       std::ranges::find(evolution->requirements, std::optional{std::string{Installed}},
                         &dwe::assets::EvolutionRequirementEntry::target);
   REQUIRE(needs != evolution->requirements.end());
-  CHECK(needs->digimon == std::optional{std::string{Rookie}});
+  CHECK(needs->digimon == std::optional{std::string{ModRookie}});
 }
 
 TEST_CASE("a save whose partner's species was removed loads with the last installed form of its "
@@ -341,11 +341,11 @@ TEST_CASE("a save whose partner's species was removed loads with the last instal
       savedWithInstalledPartner(ExampleModPacks{DWE_SPECIES_EXAMPLES});
 
   const dwe::game::save::SaveFile resaved =
-      resavedWithoutSpecies(saved, Rookie, "the save loads without the species");
+      resavedWithoutSpecies(saved, ModRookie, "the save loads without the species");
   loadWithSpeciesBack(resaved, [](GameSession& back) {
     CHECK_FALSE(back.partner().standingInFor().has_value());
     CHECK(back.partner().state().line ==
-          std::vector<std::string>{std::string{NewSpecies}, std::string{Rookie}});
+          std::vector<std::string>{std::string{NewSpecies}, std::string{ModRookie}});
   });
 }
 

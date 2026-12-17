@@ -4,6 +4,8 @@
 #include <cstdint>
 #include <optional>
 
+#include "mechanics/effects/EffectNumbers.hpp"
+
 namespace dwe::game::battle {
 
 namespace {
@@ -11,8 +13,6 @@ namespace {
 using assets::EffectWidth;
 
 constexpr std::uint32_t ByteBits = 8;
-constexpr std::int32_t Int32Bytes = 4;
-constexpr std::int32_t PairBytes = 8;
 
 } // namespace
 

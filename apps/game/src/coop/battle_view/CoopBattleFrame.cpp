@@ -9,7 +9,7 @@ namespace dwe::app {
 
 namespace {
 
-constexpr std::int32_t Hundred = 100;
+constexpr std::int32_t CoopFrameHundred = 100;
 
 namespace coop = game::coop;
 using game::battle::Command;
@@ -63,7 +63,8 @@ coop::BattleFolderPlate plateOf(const game::battle::Battle& battle,
     plate.phase = static_cast<std::uint8_t>(folder.phase);
     if (folder.phaseLength > 0) {
       plate.phasePercent = clampedTo<std::uint8_t>(std::min(
-          (folder.phaseLength - folder.phaseFrames) * Hundred / folder.phaseLength, Hundred));
+          (folder.phaseLength - folder.phaseFrames) * CoopFrameHundred / folder.phaseLength,
+          CoopFrameHundred));
     }
     plate.committed = folder.committed;
   }

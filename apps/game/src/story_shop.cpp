@@ -11,7 +11,7 @@ namespace dwe::app {
 namespace {
 
 // getShopkeeperLine (script_common.c:1174): operand 0xFF is a shop without an owner.
-constexpr std::int64_t NoOwner = 0xFF;
+constexpr std::int64_t StoryShopNoOwner = 0xFF;
 
 } // namespace
 
@@ -24,8 +24,10 @@ bool StoryShop::take(const session::StoryScreenRequest& request, const FieldFeat
   if (request.screen != session::StoryScreen::Shop && !recycle) {
     return false;
   }
-  session::ShopVisit visit{
-      .ownerless = request.first == NoOwner, .keeperSpecies = {}, .recycle = recycle, .stall = {}};
+  session::ShopVisit visit{.ownerless = request.first == StoryShopNoOwner,
+                           .keeperSpecies = {},
+                           .recycle = recycle,
+                           .stall = {}};
   // scriptIdToEntityId: the keeper is the map's NPC with that script id, by its species.
   for (const auto& npc : scene.queries().map().npcs) {
     if (!visit.ownerless && npc.scriptId == request.first && npc.digimon) {

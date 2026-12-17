@@ -13,12 +13,14 @@
 #include <span>
 #include <vector>
 
+#include "MixerRig.hpp"
 #include "chip_reverb.hpp"
 #include "clip_fixtures.hpp"
 #include "mixer.hpp"
 #include "orders.hpp"
 
 using namespace dwe::audio;
+using namespace dwe::audio::tests;
 
 namespace {
 
@@ -53,21 +55,6 @@ std::span<const float> secondsOf(std::span<const float> samples, double from, do
   return samples.subspan(frames(from) * OutputChannels,
                          (frames(to) - frames(from)) * OutputChannels);
 }
-
-// A mixer with its two queues, standing in for both threads.
-struct MixerRig {
-  OrderQueue orders;
-  EndQueue ends;
-  VoicePositions positions{};
-  std::atomic<std::uint64_t> musicTaken{0};
-  Mixer mixer{orders, ends, positions, musicTaken};
-
-  std::vector<float> render(std::size_t frameCount) {
-    std::vector<float> samples(frameCount * OutputChannels);
-    mixer.render(samples);
-    return samples;
-  }
-};
 
 } // namespace
 

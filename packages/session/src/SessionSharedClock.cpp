@@ -1,3 +1,4 @@
+#include <SessionConstants.hpp>
 #include <SessionSharedClock.hpp>
 
 #include <algorithm>
@@ -8,8 +9,6 @@
 namespace dwe::session {
 
 namespace {
-
-constexpr std::int64_t MinutesPerHour = 60;
 
 // The frames the world's clock runs in `seconds`, as the host said it runs.
 double framesIn(const WorldTime& time, double seconds, double framesPerSecond) {

@@ -36,8 +36,8 @@ using dwe::session::testing::TestPacks;
 namespace {
 
 constexpr std::int32_t CancelTrigger = 3;
-constexpr std::int32_t ChosenVariable = 254;
-constexpr std::uint8_t NoItem = 255;
+constexpr std::int32_t DiscardChosenVariable = 254;
+constexpr std::uint8_t DiscardNoItem = 255;
 
 struct Picking {
   std::unique_ptr<GameSession> session;
@@ -50,7 +50,7 @@ struct Picking {
     return story->state().trigger(CancelTrigger).value_or(false);
   }
   [[nodiscard]] std::int32_t chosen() const {
-    return story->state().variable(ChosenVariable).value_or(0);
+    return story->state().variable(DiscardChosenVariable).value_or(0);
   }
   void setCancel(bool set) const { REQUIRE(story->state().setTrigger(CancelTrigger, set)); }
   [[nodiscard]] DiscardRow row(std::string_view id) const {
@@ -104,8 +104,8 @@ TEST_CASE("the discard menu reads the original ruleset: MAPHEAD 0x4d8, trigger 3
   CHECK(picking.menu->rules().confirmSection == 0x4d8);
   CHECK(picking.menu->rules().confirmLine == 0);
   CHECK(picking.menu->rules().cancelTrigger == CancelTrigger);
-  CHECK(picking.menu->rules().chosenVariable == ChosenVariable);
-  CHECK(picking.menu->rules().noItem == NoItem);
+  CHECK(picking.menu->rules().chosenVariable == DiscardChosenVariable);
+  CHECK(picking.menu->rules().noItem == DiscardNoItem);
 }
 
 TEST_CASE("openDiscardItem without a droppable item sets trigger 3 and 255 and stays closed") {
@@ -116,7 +116,7 @@ TEST_CASE("openDiscardItem without a droppable item sets trigger 3 and 255 and s
   CHECK_FALSE(picking.menu->open());
   CHECK_FALSE(picking.menu->isOpen());
   CHECK(picking.cancelSet());
-  CHECK(picking.chosen() == NoItem);
+  CHECK(picking.chosen() == DiscardNoItem);
 }
 
 TEST_CASE("shopFillSellItemList lists every slot; only droppable items can be picked") {
@@ -165,12 +165,12 @@ TEST_CASE("cancel closes the menu only while trigger 3 is set, with 255 and the 
   REQUIRE(picking.menu->choose(picking.row(items::Bun)));
 
   // Handing an item over: the story set trigger 3, so the player may keep everything.
-  REQUIRE(picking.story->state().setVariable(ChosenVariable, 0));
+  REQUIRE(picking.story->state().setVariable(DiscardChosenVariable, 0));
   picking.setCancel(true);
   REQUIRE(picking.menu->open());
   CHECK(picking.menu->cancellable());
   REQUIRE(picking.menu->cancel());
   CHECK_FALSE(picking.menu->isOpen());
-  CHECK(picking.chosen() == NoItem);
+  CHECK(picking.chosen() == DiscardNoItem);
   CHECK_FALSE(picking.cancelSet());
 }

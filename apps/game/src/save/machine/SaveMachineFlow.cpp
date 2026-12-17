@@ -9,7 +9,7 @@ namespace dwe::app {
 
 namespace {
 
-constexpr std::size_t Yes = 0;
+constexpr std::size_t SaveMachineYes = 0;
 
 } // namespace
 
@@ -93,7 +93,7 @@ void SaveMachineFlow::choose(std::size_t row) {
   switch (state_.view) {
   case SaveMachineView::Register:
     // 0x3C: yes lists the slots, no goes on to the save's question.
-    state_.view = row == Yes ? SaveMachineView::Slots : SaveMachineView::SaveQuestion;
+    state_.view = row == SaveMachineYes ? SaveMachineView::Slots : SaveMachineView::SaveQuestion;
     break;
   case SaveMachineView::Slots:
     // 0x3D: the slot under the cursor (BATTLE_REGISTRATION_SLOT).
@@ -104,7 +104,7 @@ void SaveMachineFlow::choose(std::size_t row) {
     break;
   case SaveMachineView::ConfirmRegister:
     // 0x3E: yes registers and saves (0x3F on), no goes back to the list.
-    if (row == Yes) {
+    if (row == SaveMachineYes) {
       registerAndSave();
     } else {
       state_.view = SaveMachineView::Slots;
@@ -112,7 +112,7 @@ void SaveMachineFlow::choose(std::size_t row) {
     break;
   case SaveMachineView::SaveQuestion:
     // 0x45: yes saves, no closes the machine.
-    if (row == Yes) {
+    if (row == SaveMachineYes) {
       save();
     } else {
       close();
@@ -128,11 +128,11 @@ void SaveMachineFlow::choose(std::size_t row) {
     break;
   case SaveMachineView::SaveDialog:
     state_.dialog.reset();
-    follow(writes_.saves.answer(row == Yes));
+    follow(writes_.saves.answer(row == SaveMachineYes));
     break;
   case SaveMachineView::Devolve:
   case SaveMachineView::Rite:
-    chooseExtra(row == Yes);
+    chooseExtra(row == SaveMachineYes);
     break;
   case SaveMachineView::Intro:
     if (++state_.introLine < state_.intro.size()) {
@@ -174,7 +174,7 @@ void SaveMachineFlow::cancel() {
     choose(1);
     break;
   case SaveMachineView::Intro:
-    choose(Yes);
+    choose(SaveMachineYes);
     break;
   case SaveMachineView::SaveQuestion:
     // 0x45 takes no cancel: the player answers yes or no.

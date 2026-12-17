@@ -16,7 +16,6 @@ using Kind = assets::SongEvent::Kind;
 // A song without a tempo event plays at 120 beats per minute, as the MIDI standard says.
 constexpr std::uint32_t DefaultTempo = 500000;
 constexpr double MicrosecondsPerSecond = 1'000'000.0;
-constexpr float MidiMax = 127.0F;
 constexpr int PitchCentre = 8192;
 constexpr std::uint8_t ChannelVolume = 7;
 constexpr std::uint8_t ResetControllers = 121;

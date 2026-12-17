@@ -7,7 +7,7 @@ namespace dwe::session {
 
 namespace {
 
-constexpr game::story::RoutineNumber Routine = 34;
+constexpr game::story::RoutineNumber ScreenShakeRoutineNumber = 34;
 
 } // namespace
 
@@ -15,7 +15,7 @@ constexpr game::story::RoutineNumber Routine = 34;
 // createMeramonShake): Meramon's tremor in tunn08.
 core::Result<void> registerScreenShakeRoutine(StoryScenesContext& scenes) {
   return scenes.routines.registerRoutine(
-      Routine,
+      ScreenShakeRoutineNumber,
       [&scenes](game::story::RoutineNumber /*routine*/) -> core::Result<game::story::RoutineStart> {
         scenes.requests.propRequests.emplace_back(ScreenShakeStarted{});
         return game::story::RoutineGoesOn{};

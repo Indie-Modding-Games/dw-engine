@@ -3,13 +3,12 @@
 #include <algorithm>
 #include <cstdint>
 
+#include "core/BattleNumbers.hpp"
 #include "mechanics/attacks/attacks.hpp"
 
 namespace dwe::game::battle {
 
 namespace {
-
-constexpr std::int32_t Hundred = 100;
 
 std::int32_t rangeRise(const ruleset::TraitEffects& traits, MoveRange range) {
   switch (range) {

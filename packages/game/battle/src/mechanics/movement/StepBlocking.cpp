@@ -10,6 +10,7 @@
 #include <utility>
 #include <vector>
 
+#include "core/BattleNumbers.hpp"
 #include "mechanics/actions/actions.hpp"
 #include "mechanics/animation/animation.hpp"
 #include "mechanics/effects/effect_math.hpp"
@@ -19,8 +20,6 @@
 namespace dwe::game::battle {
 
 namespace {
-
-constexpr std::int32_t Hundred = 100;
 
 // Without a ground, the combat area is the ruleset's arena radius around where the fighters
 // started: a step may not go further out past it.

@@ -13,15 +13,13 @@
 #include <string>
 #include <vector>
 
+#include "FormatsTestErrors.hpp"
 #include "effect_fixtures.hpp"
 
 // Decodes a synthetic slot the way the tools read a real one: header, scripts, then the analysis.
 namespace dwe::formats::effect::testing {
 
-template <typename T>
-inline std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::formats::test::errorOf;
 
 struct Decoded {
   std::vector<std::byte> slot;

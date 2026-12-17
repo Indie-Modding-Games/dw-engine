@@ -9,7 +9,7 @@
 namespace dwe::game::partner {
 
 // The care section's toilet group.
-inline constexpr std::string_view ToiletKey = "toilet";
+inline constexpr std::string_view ToiletRulesKey = "toilet";
 
 // Reads the toilet group of the care section; the reader keeps the first problem.
 ToiletRules readToiletRules(assets::YamlReader& reader, const core::YamlNode& root);

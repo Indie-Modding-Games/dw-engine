@@ -12,12 +12,13 @@
 namespace dwe::app {
 namespace {
 
-constexpr GameSpeedMoment Field{.playing = true, .sharedWorld = false, .battle = {}};
+constexpr GameSpeedMoment SpeedField{.playing = true, .sharedWorld = false, .battle = {}};
 constexpr GameSpeedMoment Title{.playing = false, .sharedWorld = false, .battle = {}};
 constexpr GameSpeedMoment Coop{.playing = true, .sharedWorld = true, .battle = {}};
-constexpr GameSpeedMoment Fighting{.playing = true,
-                                   .battle = {.fighting = true, .reacting = false}};
-constexpr GameSpeedMoment Reacting{.playing = true, .battle = {.fighting = true, .reacting = true}};
+constexpr GameSpeedMoment SpeedFighting{.playing = true,
+                                        .battle = {.fighting = true, .reacting = false}};
+constexpr GameSpeedMoment SpeedReacting{.playing = true,
+                                        .battle = {.fighting = true, .reacting = true}};
 
 } // namespace
 
@@ -34,7 +35,7 @@ TEST_CASE("x1 is the original's tick and a saved unknown speed is x1") {
   const BattleSpeedChanger battle{settings, std::nullopt};
   const GameSpeedChanger speed{settings, std::nullopt};
   CHECK(speed.speed() == GameSpeed::X1);
-  CHECK(speed.ticksPerTick(Field, battle) == 1);
+  CHECK(speed.ticksPerTick(SpeedField, battle) == 1);
 }
 
 TEST_CASE("x4 runs the field four ticks a frame, never the title nor co-op") {
@@ -43,7 +44,7 @@ TEST_CASE("x4 runs the field four ticks a frame, never the title nor co-op") {
   GameSpeedChanger speed{settings, std::nullopt};
   speed.change(std::string{GameSpeedX4});
   CHECK(settings.tweaks.gameSpeed == std::optional<std::string>{"x4"});
-  CHECK(speed.ticksPerTick(Field, battle) == 4);
+  CHECK(speed.ticksPerTick(SpeedField, battle) == 4);
   CHECK(speed.ticksPerTick(Title, battle) == 1);
   CHECK(speed.ticksPerTick(Coop, battle) == 1);
 }
@@ -54,8 +55,8 @@ TEST_CASE("x2 stacks with a quick battle and a reaction moment keeps the origina
   settings.tweaks.gameSpeed = "x2";
   const BattleSpeedChanger battle{settings, std::nullopt};
   const GameSpeedChanger speed{settings, std::nullopt};
-  CHECK(speed.ticksPerTick(Fighting, battle) == 2 * FastBattleTicks);
-  CHECK(speed.ticksPerTick(Reacting, battle) == 1);
+  CHECK(speed.ticksPerTick(SpeedFighting, battle) == 2 * FastBattleTicks);
+  CHECK(speed.ticksPerTick(SpeedReacting, battle) == 1);
 }
 
 TEST_CASE("a value that is not a game speed changes nothing") {

@@ -5,6 +5,7 @@
 #include <string_view>
 #include <utility>
 
+#include "mechanics/effects/EffectNumbers.hpp"
 #include "mechanics/effects/EffectOps.hpp"
 #include "mechanics/effects/effect_math.hpp"
 
@@ -18,12 +19,10 @@ namespace fx = effect_math;
 
 using assets::EffectWidth;
 
-constexpr std::int32_t Int32Bytes = 4;
 // BTL_renderCenteredSprite: no turn, semi-transparent with rate 1 (add), the first palette row.
 constexpr std::int32_t CenteredAttribute = 5;
 // GsSPRITE attribute bits 28 to 31 as the scripts give them (attribute << 28): the rate, the
 // semi-transparency switch and the display-off bit.
-constexpr std::int32_t RateMask = 3;
 constexpr std::int32_t SemiTransparentBit = 4;
 constexpr std::int32_t HiddenBit = 8;
 // The scripts' -1 for "no keyframes" (BTL_initializeUVAnim).

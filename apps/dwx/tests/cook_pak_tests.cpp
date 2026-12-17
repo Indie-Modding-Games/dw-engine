@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "CookFixtures.hpp"
+#include "TextFiles.hpp"
 #include "cook.hpp"
 #include "cook_pak.hpp"
 #include "dwx.hpp"
@@ -29,10 +30,7 @@ using dwe::test_support::TempFolder;
 
 namespace {
 
-std::string readText(const std::filesystem::path& file) {
-  std::ifstream stream{file, std::ios::binary};
-  return {std::istreambuf_iterator<char>{stream}, {}};
-}
+using dwe::dwx::testing::readText;
 
 // The names in a folder, sorted.
 std::vector<std::string> namesIn(const std::filesystem::path& folder) {
@@ -44,7 +42,7 @@ std::vector<std::string> namesIn(const std::filesystem::path& folder) {
   return names;
 }
 
-std::string indexedPng() {
+std::string cookIndexedPng() {
   const std::vector<std::uint8_t> indices(4, 1);
   const std::array<dwe::formats::image::Rgba8, 2> palette{{{}, {.r = 200, .a = 255}}};
   return dwe::dwx::testing::twoByTwoPng(indices, palette);
@@ -100,8 +98,8 @@ TEST_CASE("an install from scratch ends with base.pak alone, which the engine mo
 TEST_CASE("cook-pak cooks a loose pack into an archive the engine reads, keeping the pack") {
   const TempFolder temp;
   temp.write("content/base/pack.yaml", "id: base\nversion: 1.0.0\nlayer: base\n");
-  temp.write("content/base/texture/ui/plain.png", indexedPng());
-  temp.write("content/base/map/start/background_day.png", indexedPng());
+  temp.write("content/base/texture/ui/plain.png", cookIndexedPng());
+  temp.write("content/base/map/start/background_day.png", cookIndexedPng());
   const std::filesystem::path archive = temp.path() / "convert/base.pak";
   std::vector<std::string> steps;
   const auto summary = cookPakArchive(cookers(), temp.path() / "content/base", archive,

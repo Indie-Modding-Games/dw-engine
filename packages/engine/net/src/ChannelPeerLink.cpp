@@ -60,7 +60,7 @@ std::optional<Bytes> ChannelPeerLink::receive(Lane lane) {
 namespace {
 
 // How long poll() must have been away before the link counts the game as busy.
-constexpr Millis BusyAfter{500};
+constexpr Millis LinkBusyAfter{500};
 
 } // namespace
 
@@ -74,7 +74,7 @@ void ChannelPeerLink::serviceWhileBusy(Millis now) {
     return;
   }
   const Millis away = now - *lastPolled_;
-  if (away >= BusyAfter && away < busyLimit_) {
+  if (away >= LinkBusyAfter && away < busyLimit_) {
     service(now);
   }
 }

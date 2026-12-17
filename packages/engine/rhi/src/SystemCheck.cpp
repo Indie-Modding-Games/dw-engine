@@ -89,7 +89,7 @@ GpuKind kindOf(VkPhysicalDeviceType type) {
 // A Vulkan fixed-size text field, up to its terminating zero.
 template <std::size_t Size>
 // NOLINTNEXTLINE(cppcoreguidelines-avoid-c-arrays,modernize-avoid-c-arrays): Vulkan's fields are C arrays.
-std::string_view fixedText(const char (&text)[Size]) {
+std::string_view checkFixedText(const char (&text)[Size]) {
   return {std::begin(text), std::ranges::find(text, '\0')};
 }
 
@@ -99,7 +99,7 @@ GpuInfo describeGpu(VkPhysicalDevice device) {
   // NOLINTNEXTLINE(bugprone-invalid-enum-default-initialization): Vulkan fills it in.
   VkPhysicalDeviceProperties properties{};
   vkGetPhysicalDeviceProperties(device, &properties);
-  GpuInfo info{.name = std::string{fixedText(properties.deviceName)},
+  GpuInfo info{.name = std::string{checkFixedText(properties.deviceName)},
                .vendorId = properties.vendorID,
                .kind = kindOf(properties.deviceType),
                .apiVersion = properties.apiVersion,
@@ -114,8 +114,8 @@ GpuInfo describeGpu(VkPhysicalDevice device) {
     properties2.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2;
     properties2.pNext = &driver;
     vkGetPhysicalDeviceProperties2(device, &properties2);
-    const std::string_view name = fixedText(driver.driverName);
-    const std::string_view version = fixedText(driver.driverInfo);
+    const std::string_view name = checkFixedText(driver.driverName);
+    const std::string_view version = checkFixedText(driver.driverInfo);
     if (name.empty() || version.empty()) {
       info.driver = name.empty() ? std::string{version} : std::string{name};
     } else {

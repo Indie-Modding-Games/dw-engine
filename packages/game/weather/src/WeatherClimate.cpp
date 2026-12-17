@@ -38,8 +38,6 @@ constexpr std::array DayPartNames{std::string_view{"dawn"}, std::string_view{"da
                                   std::string_view{"dusk"}, std::string_view{"night"}};
 static_assert(DayPartNames.size() == DayPartCount);
 
-// The calendar's hours in a day (fixed, as GameClock's).
-constexpr std::int64_t HoursPerDay = 24;
 // Seasonal weights are in hundredths of the area's.
 constexpr float SeasonalScale = 100.0F;
 

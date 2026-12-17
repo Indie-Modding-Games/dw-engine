@@ -79,8 +79,9 @@ TEST_CASE("PNG encoding is deterministic") {
 
 TEST_CASE("an indexed PNG keeps its indices and palette, with alpha in tRNS") {
   const std::vector<std::uint8_t> indices = {0, 1, 2, 3, 3, 2};
-  const std::vector<Rgba8> palette = {test::Clear, test::OpaqueRed, test::OpaqueGreen,
-                                      test::OpaqueBlue};
+  const std::vector<Rgba8> palette = {
+      dwe::formats::image::test::Clear, dwe::formats::image::test::OpaqueRed,
+      dwe::formats::image::test::OpaqueGreen, dwe::formats::image::test::OpaqueBlue};
   const auto png = encodePngIndexed(3, 2, indices, palette);
   REQUIRE(png.has_value());
   CHECK(hasChunk(*png, "PLTE"));

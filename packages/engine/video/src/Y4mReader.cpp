@@ -17,7 +17,7 @@ constexpr std::string_view FrameSignature = "FRAME";
 // A header line longer than this is not a stream dwx wrote (its lines are under 100 bytes).
 constexpr std::size_t MaxHeaderLine = 1024;
 // The picture sizes the reader accepts: generous, and a forged size cannot ask for gigabytes.
-constexpr std::uint32_t MaxDimension = 4096;
+constexpr std::uint32_t Y4mMaxDimension = 4096;
 
 // Reads one line, without its line end; nothing when the file ends before any byte of it.
 core::Result<std::optional<std::string>> readLine(assets::FileReader& file, std::string_view name) {
@@ -51,7 +51,7 @@ bool readParameter(std::string_view token, Y4mStream& stream) {
   switch (token.front()) {
   case 'W':
   case 'H': {
-    const auto size = y4mSize(value, MaxDimension);
+    const auto size = y4mSize(value, Y4mMaxDimension);
     if (!size) {
       return false;
     }

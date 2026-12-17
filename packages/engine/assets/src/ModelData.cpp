@@ -19,12 +19,12 @@ namespace dwe::assets {
 
 namespace {
 
-struct CgltfDeleter {
+struct DataCgltfDeleter {
   void operator()(cgltf_data* data) const { cgltf_free(data); }
 };
-using CgltfData = std::unique_ptr<cgltf_data, CgltfDeleter>;
+using CgltfData = std::unique_ptr<cgltf_data, DataCgltfDeleter>;
 
-std::string_view resultText(cgltf_result result) {
+std::string_view dataResultText(cgltf_result result) {
   switch (result) {
   case cgltf_result_success:
     return "success";
@@ -75,17 +75,17 @@ core::Result<ModelData> parseModel(std::span<const std::byte> glb) {
   cgltf_data* raw = nullptr;
   if (const cgltf_result result = cgltf_parse(&options, glb.data(), glb.size(), &raw);
       result != cgltf_result_success) {
-    return core::fail(std::format("not a binary glTF: {}", resultText(result)));
+    return core::fail(std::format("not a binary glTF: {}", dataResultText(result)));
   }
   const CgltfData data{raw};
   if (const cgltf_result result = cgltf_load_buffers(&options, data.get(), nullptr);
       result != cgltf_result_success) {
-    return core::fail(std::format("cannot load the model's buffers: {}", resultText(result)));
+    return core::fail(std::format("cannot load the model's buffers: {}", dataResultText(result)));
   }
   if (const cgltf_result result = cgltf_validate(data.get()); result != cgltf_result_success) {
-    return core::fail(std::format("the model is not valid glTF: {}", resultText(result)));
+    return core::fail(std::format("the model is not valid glTF: {}", dataResultText(result)));
   }
-  return readModel(*data);
+  return readModelData(*data);
 }
 
 core::Result<ModelData> loadModel(const VirtualFileSystem& vfs, const AssetId& id) {

@@ -14,7 +14,7 @@ namespace {
 
 constexpr std::uint32_t TmdId = 0x41;
 constexpr std::uint32_t TmdFlagAbsoluteOffsets = 1;
-constexpr std::size_t HeaderSize = 12;
+constexpr std::size_t TmdHeaderSize = 12;
 constexpr std::size_t ObjectHeaderSize = 28;
 constexpr std::size_t VectorSize = 8;
 constexpr std::size_t WordSize = 4;
@@ -326,7 +326,7 @@ core::Result<Tmd> readTmd(std::span<const std::byte> bytes) {
     return core::fail("TMD uses absolute addresses; only relative offsets can be read from a file");
   }
   Tmd tmd{.flags = *flags, .objects = {}, .issues = {}, .notes = {}};
-  const ByteReader table{bytes.subspan(HeaderSize)};
+  const ByteReader table{bytes.subspan(TmdHeaderSize)};
   if (!table.contains(0, std::size_t{*objectCount} * ObjectHeaderSize)) {
     return core::fail(
         std::format("TMD object table of {} objects goes past the end", *objectCount));

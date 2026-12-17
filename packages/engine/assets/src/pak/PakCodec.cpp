@@ -17,7 +17,7 @@ struct FreeCompressor {
   void operator()(ZSTD_CCtx* context) const { ZSTD_freeCCtx(context); }
 };
 
-struct FreeDecompressor {
+struct CodecFreeDecompressor {
   void operator()(ZSTD_DCtx* context) const { ZSTD_freeDCtx(context); }
 };
 
@@ -83,7 +83,7 @@ core::Result<std::vector<std::byte>> decompress(std::span<const std::byte> store
       ZSTD_findFrameCompressedSize(stored.data(), stored.size()) != stored.size()) {
     return core::fail("it is not one zstd frame of its size");
   }
-  const std::unique_ptr<ZSTD_DCtx, FreeDecompressor> context{ZSTD_createDCtx()};
+  const std::unique_ptr<ZSTD_DCtx, CodecFreeDecompressor> context{ZSTD_createDCtx()};
   if (!context) {
     return core::fail("cannot create a zstd context");
   }

@@ -3,6 +3,7 @@
 #include <CoreYaml.hpp>
 #include <InventoryAdapter.hpp>
 #include <RareItems.hpp>
+#include <SessionConstants.hpp>
 #include <StoryAdapter.hpp>
 #include <YamlReader.hpp>
 
@@ -21,12 +22,9 @@ namespace {
 using assets::YamlReader;
 using core::YamlNode;
 
-constexpr std::string_view ChancePercentKey = "chance_percent";
 constexpr std::string_view PoolKey = "pool";
-constexpr std::string_view MapsKey = "maps";
 constexpr std::string_view SpotsKey = "spots";
 constexpr std::string_view UnlessTriggerKey = "unless_trigger";
-constexpr std::int32_t PercentScale = 100;
 // A spot: [column, row], the cell spawn_item takes.
 constexpr std::size_t SpotValues = 2;
 

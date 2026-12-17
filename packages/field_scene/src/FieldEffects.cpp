@@ -18,7 +18,7 @@ using Rolls = game::battle::SparkRolls;
 constexpr std::size_t MaxClouds = 0x3C;
 
 // efe.c: createParticleFX: PARTICLE_FX_DATA has 4 entries.
-constexpr std::size_t MaxSparks = 4;
+constexpr std::size_t FieldMaxSparks = 4;
 // The frames the particles spread over, by `count` (fx->timer).
 constexpr std::array<std::int32_t, 3> SparkTimers{0x13, 0x16, 0xE};
 constexpr std::int32_t SparkEndExtra = 4;
@@ -46,7 +46,7 @@ constexpr std::int32_t RingScatter = 60;
 constexpr std::int32_t RingScatterHalf = 30;
 constexpr std::int32_t RingTurn = 512;
 constexpr std::int32_t RingTurnFrames = 13;
-constexpr std::int32_t FixedShift = 12;
+constexpr std::int32_t FieldFixedShift = 12;
 // addHealingParticleEffect: the spiral starts 70 over the species' height, its radius 12 / 10 of
 // the species'.
 constexpr std::int32_t HealingLift = 70;
@@ -57,12 +57,8 @@ constexpr std::int32_t RadiusOver = 10;
 constexpr std::uint32_t RandMask = 0x7FFF;
 
 // math.c _sin and _cos: 512 a turn.
-std::int32_t sin512(std::int32_t angle) {
-  return core::original::sin512(angle);
-}
-std::int32_t cos512(std::int32_t angle) {
-  return core::original::cos512(angle);
-}
+using core::original::cos512;
+using core::original::sin512;
 
 // libc rand: 15 bits.
 std::int32_t originalRand(ruleset::Random& random) {
@@ -80,8 +76,9 @@ void tickHealing(FieldHealing& healing, ruleset::Random& random) {
     mote.counter = SpiralLit;
     // RotMatrixZYX(0, frame * 640, 0) applied to (radius, 0, 0).
     const std::int32_t turn = (healing.frame * SpiralTurn) & TurnMask4096;
-    mote.position.x = ((healing.radius * core::original::rcos(turn)) >> FixedShift) + origin.x;
-    mote.position.z = (-(healing.radius * core::original::rsin(turn)) >> FixedShift) + origin.z;
+    mote.position.x = ((healing.radius * core::original::rcos(turn)) >> FieldFixedShift) + origin.x;
+    mote.position.z =
+        (-(healing.radius * core::original::rsin(turn)) >> FieldFixedShift) + origin.z;
     mote.position.y = origin.y - originalLerp(0, origin.y, 0, SpiralFrames, healing.frame);
   }
   for (HealingMote& mote : healing.spiral) {
@@ -100,9 +97,9 @@ void tickHealing(FieldHealing& healing, ruleset::Random& random) {
       mote.counter = RingLit;
       const std::int32_t reach = healing.radius + RingWider;
       mote.position.x = origin.x + ((originalRand(random) % RingScatter) - RingScatterHalf) -
-                        ((reach * sin512(angle)) >> FixedShift);
+                        ((reach * sin512(angle)) >> FieldFixedShift);
       mote.position.z = origin.z + ((originalRand(random) % RingScatter) - RingScatterHalf) +
-                        ((reach * cos512(angle)) >> FixedShift);
+                        ((reach * cos512(angle)) >> FieldFixedShift);
       mote.position.y =
           originalLerp((originalRand(random) % RingScatter) - RingScatterHalf + origin.y, 0, 0,
                        RingFrames, healing.frame);
@@ -135,7 +132,7 @@ std::optional<glm::ivec3> fieldSparkColor(std::int32_t kind) {
 
 void FieldEffects::addSpark(std::int32_t kind, std::int32_t mode, OriginalPoint position,
                             std::int32_t lifetime, FieldEffectBirth birth) {
-  if (shown_.sparks.size() >= MaxSparks) {
+  if (shown_.sparks.size() >= FieldMaxSparks) {
     return;
   }
   FieldSpark spark{.position = position, .mode = mode};

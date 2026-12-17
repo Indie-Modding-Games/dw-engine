@@ -23,7 +23,7 @@ TEST_CASE("the end box lists the drops, the moves learned and what a defeat took
   using dwe::screens::EndMessage;
   using dwe::screens::endMessageKey;
   const auto species = fixtureSpecies();
-  const auto items = fixtureItems();
+  const auto items = screens_test::fixtureItems();
   const NameKeys names{&species, &items, &testCatalog()};
   BattleResult result;
   result.outcome = Outcome::Victory;
@@ -115,7 +115,7 @@ TEST_CASE("a name whose row is unknown has no key") {
   CHECK(names.species("hero").empty());
   CHECK(names.move("punch").empty());
   CHECK(names.item(std::string_view{"tonic"}).empty());
-  const auto items = fixtureItems();
+  const auto items = screens_test::fixtureItems();
   const dwe::assets::ItemEntry* tonic = items.find("tonic");
   REQUIRE(tonic != nullptr);
   CHECK(names.item(items.handleOf(*tonic)).empty());

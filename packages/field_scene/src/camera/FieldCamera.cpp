@@ -41,12 +41,12 @@ void publishPlayerPoint(ui::UiFrame& ui, const FieldFeature& scene) {
   // The bone is about the player's waist; a lift of 120 units over the feet (an estimate, not
   // measured).
   constexpr float WaistLift = 120.0F;
-  constexpr double Percent = 100.0;
+  constexpr double WindowPercent = 100.0;
   glm::vec3 point = scene.field().actors().host().state().position;
   point.y += WaistLift;
   const std::optional<glm::vec2> fraction = scene.parts().view.camera.worldToWindowFraction(point);
-  ui.setSetting("field.player_x", fraction ? fraction->x * Percent : 50.0);
-  ui.setSetting("field.player_y", fraction ? fraction->y * Percent : 50.0);
+  ui.setSetting("field.player_x", fraction ? fraction->x * WindowPercent : 50.0);
+  ui.setSetting("field.player_y", fraction ? fraction->y * WindowPercent : 50.0);
 }
 
 const render::MapCamera* FieldCamera::camera() const {

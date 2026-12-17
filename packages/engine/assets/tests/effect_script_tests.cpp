@@ -106,7 +106,7 @@ data:
   bytes: "beef"
 )";
 
-dwe::core::YamlNode parsed(std::string_view text) {
+dwe::core::YamlNode effectParsed(std::string_view text) {
   auto node = dwe::core::parseYaml(text);
   REQUIRE_MESSAGE(node.has_value(), (node ? std::string{} : node.error().message));
   return *node;
@@ -124,7 +124,7 @@ std::int64_t readLittle(const EffectScript& script, std::size_t at, std::size_t 
 } // namespace
 
 TEST_CASE("an effect script reads with its labels resolved and its operands decoded") {
-  const auto script = readEffectScript(parsed(EffectYaml), parsed(ScriptYaml));
+  const auto script = readEffectScript(effectParsed(EffectYaml), effectParsed(ScriptYaml));
   REQUIRE_MESSAGE(script.has_value(), (script ? std::string{} : script.error().message));
   CHECK(script->move == "made_up_breath");
   CHECK(script->subEffectCount == 5);
@@ -165,7 +165,7 @@ TEST_CASE("an effect script reads with its labels resolved and its operands deco
 }
 
 TEST_CASE("an effect script's data area holds the values the scripts start from") {
-  const auto script = readEffectScript(parsed(EffectYaml), parsed(ScriptYaml));
+  const auto script = readEffectScript(effectParsed(EffectYaml), effectParsed(ScriptYaml));
   REQUIRE(script.has_value());
   REQUIRE(script->data.size() == 0x40);
   CHECK(readLittle(*script, 0x00, 4) == 300);
@@ -184,11 +184,11 @@ TEST_CASE("an effect script's data area holds the values the scripts start from"
 TEST_CASE("an effect script with an op the game does not have, or data past its area, is refused") {
   const std::string unknownOp{
       std::string{ScriptYaml}.replace(std::string{ScriptYaml}.find("op: stop"), 8, "op: teleport")};
-  const auto script = readEffectScript(parsed(EffectYaml), parsed(unknownOp));
+  const auto script = readEffectScript(effectParsed(EffectYaml), effectParsed(unknownOp));
   REQUIRE_FALSE(script.has_value());
   CHECK(script.error().message.find("teleport") != std::string::npos);
 
   const std::string pastData{
       std::string{ScriptYaml}.replace(std::string{ScriptYaml}.find("\"0x0030\""), 8, "\"0x003f\"")};
-  CHECK_FALSE(readEffectScript(parsed(EffectYaml), parsed(pastData)).has_value());
+  CHECK_FALSE(readEffectScript(effectParsed(EffectYaml), effectParsed(pastData)).has_value());
 }

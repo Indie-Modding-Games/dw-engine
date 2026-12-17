@@ -1,4 +1,5 @@
 #include <ScreensEnemyHpBars.hpp>
+#include <ScreensHudMath.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -9,10 +10,6 @@
 
 namespace dwe::screens {
 namespace {
-
-// The original's screen is 240 lines tall; getEntityScreenPos counts from its middle.
-constexpr double ScreenLines = 240.0;
-constexpr double Middle = 0.5;
 
 // BTL_renderEnemyHPBars: the bar's corner from the node, and where it stops.
 constexpr std::int32_t RightOfNode = 20;
@@ -26,26 +23,19 @@ constexpr std::int32_t HighestBar = -100;
 constexpr std::int32_t FillPixels = 50;
 constexpr std::int32_t Plain = 0x80;
 constexpr std::int32_t Bright = 0xff;
-constexpr std::int32_t Yellow = 15;
+constexpr std::int32_t YellowFill = 15;
 constexpr std::int32_t Orange = 5;
 constexpr std::int32_t TintSteps = 127;
 constexpr std::int32_t GreenSpan = 35;
 constexpr std::int32_t YellowSpan = 10;
 
-constexpr double Percent = 100.0;
-constexpr double Tenths = 10.0;
-
-double rounded(double value) {
-  return std::round(value * Tenths) / Tenths;
-}
-
 // The fill's red and green for its width (BTL_renderEnemyHPBars).
 std::pair<std::int32_t, std::int32_t> tintOf(std::int32_t fill) {
-  if (fill >= Yellow) {
+  if (fill >= YellowFill) {
     return {((FillPixels - fill) * TintSteps / GreenSpan) + Plain, Bright};
   }
   if (fill >= Orange) {
-    return {Bright, Bright - ((Yellow - fill) * TintSteps / YellowSpan)};
+    return {Bright, Bright - ((YellowFill - fill) * TintSteps / YellowSpan)};
   }
   return {Bright, Plain};
 }

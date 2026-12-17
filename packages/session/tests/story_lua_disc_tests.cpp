@@ -73,7 +73,7 @@ constexpr std::size_t LoopRounds = 20;
 constexpr std::uint32_t LoopSeeds = 16;
 constexpr std::size_t LoopEventLimit = 20'000;
 
-std::string readText(const std::filesystem::path& path) {
+std::string readDiscText(const std::filesystem::path& path) {
   std::ifstream file{path, std::ios::binary};
   std::ostringstream text;
   text << file.rdbuf();
@@ -92,7 +92,7 @@ std::map<std::uint16_t, ScriptListing> readListings(const std::filesystem::path&
   std::map<std::uint16_t, ScriptListing> listings;
   for (const auto& [id, path] : paths) {
     CAPTURE(path.string());
-    const auto yaml = dwe::core::parseYaml(readText(path));
+    const auto yaml = dwe::core::parseYaml(readDiscText(path));
     REQUIRE(yaml.has_value());
     auto listing = script::readScriptListing(*yaml);
     REQUIRE_MESSAGE(listing.has_value(), story_play::errorText(listing));
@@ -233,7 +233,7 @@ struct Mounted {
   std::vector<std::string> species;
 };
 
-std::unique_ptr<Mounted> mountContent(const std::filesystem::path& content) {
+std::unique_ptr<Mounted> mountDiscContent(const std::filesystem::path& content) {
   auto mounted = std::make_unique<Mounted>();
   const auto packs = dwe::assets::findPacks(mounted->disk, content);
   REQUIRE_MESSAGE(packs.has_value(), story_play::errorText(packs));
@@ -266,7 +266,7 @@ std::set<std::uint16_t> sectionsOf(const ScriptListing& listing) {
 // the guard of the return stack.
 struct DiscStory {
   explicit DiscStory(const std::filesystem::path& content)
-      : listings{readListings(content / "base")}, mounted{mountContent(content)},
+      : listings{readListings(content / "base")}, mounted{mountDiscContent(content)},
         play{*mounted->files}, stubs{play},
         tooDeep{dwe::session::testing::countLogLinesWith("past the guard of")} {}
 
@@ -410,7 +410,7 @@ TEST_CASE("the user's disc, extracted: the modules use the story values and read
   std::string modules;
   for (const auto& entry : std::filesystem::directory_iterator{*content / "base" / "story"}) {
     if (entry.path().extension() == ".lua") {
-      modules += readText(entry.path());
+      modules += readDiscText(entry.path());
     }
   }
   for (const std::string_view name : {api::Ended, api::Trigger, api::Variable}) {

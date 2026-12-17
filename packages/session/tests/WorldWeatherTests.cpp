@@ -24,16 +24,16 @@ using dwe::session::testing::TestPacks;
 
 namespace {
 
-struct Rig {
+struct WorldRig {
   std::unique_ptr<dwe::session::GameSession> session;
   WorldWeather* weather = nullptr;
 };
 
-Rig started(const TestPacks& packs) {
+WorldRig startedWorld(const TestPacks& packs) {
   auto seed = std::make_unique<WeatherSeed>();
   auto weather = std::make_unique<WorldWeather>(
       dwe::session::WorldWeatherDesc{.files = &packs.files(), .seed = seed.get()});
-  Rig rig{.session = nullptr, .weather = weather.get()};
+  WorldRig rig{.session = nullptr, .weather = weather.get()};
   std::vector<std::unique_ptr<dwe::session::SessionSystem>> systems;
   systems.push_back(std::move(seed));
   systems.push_back(std::move(weather));
@@ -76,7 +76,7 @@ WildMap rookieMap(std::size_t count) {
 
 TEST_CASE("world weather: a weather brings its species onto the wild enemies of their stage") {
   const TestPacks packs;
-  Rig rig = started(packs);
+  WorldRig rig = startedWorld(packs);
   rig.weather->forceKind(WeatherKind::HeavySnow);
   WildMap map = rookieMap(200);
   const std::size_t swapped =
@@ -99,7 +99,7 @@ TEST_CASE("world weather: a weather brings its species onto the wild enemies of 
 
 TEST_CASE("world weather: no spawns with the option off, without a row or off the slots") {
   const TestPacks packs;
-  Rig rig = started(packs);
+  WorldRig rig = startedWorld(packs);
   rig.weather->forceKind(WeatherKind::HeavySnow);
   WildMap map = rookieMap(200);
   rig.weather->setEffects(false);
@@ -115,7 +115,7 @@ TEST_CASE("world weather: no spawns with the option off, without a row or off th
 
 TEST_CASE("world weather: a map of an area has the field's roll, others none") {
   const TestPacks packs;
-  Rig rig = started(packs);
+  WorldRig rig = startedWorld(packs);
   const auto* area = rig.weather->areaOf("twna01");
   REQUIRE(area != nullptr);
   CHECK(area->id == "file_city");
@@ -129,7 +129,7 @@ TEST_CASE("world weather: a map of an area has the field's roll, others none") {
 
 TEST_CASE("world weather: with the option off every question answers no weather") {
   const TestPacks packs;
-  Rig rig = started(packs);
+  WorldRig rig = startedWorld(packs);
   rig.weather->setEffects(false);
   CHECK_FALSE(rig.weather->effects());
   CHECK(rig.weather->kindOn(*rig.session, "twna01") == WeatherKind::None);
@@ -139,14 +139,14 @@ TEST_CASE("world weather: with the option off every question answers no weather"
 
 TEST_CASE("world weather: the base ruleset's weather_effects section is read") {
   const TestPacks packs;
-  const Rig rig = started(packs);
+  const WorldRig rig = startedWorld(packs);
   REQUIRE(rig.weather->rules().battleRow(WeatherKind::Storm) != nullptr);
   CHECK_FALSE(rig.weather->rules().battleRow(WeatherKind::Storm)->changes.empty());
 }
 
 TEST_CASE("world weather: the hour follows the game clock") {
   const TestPacks packs;
-  Rig rig = started(packs);
+  WorldRig rig = startedWorld(packs);
   const std::int64_t before = dwe::session::weatherHourOf(*rig.session);
   rig.session->clock().setSpeed(dwe::session::testing::SixtyGameHoursPerSecond);
   dwe::session::testing::careFor(*rig.session, 1.0);

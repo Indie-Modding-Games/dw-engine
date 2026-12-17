@@ -23,7 +23,8 @@ struct DevViewOptions {
   // (--texture-churn, render.md).
   bool testScene = false;
   bool textureChurn = false;
-  // Maps shown by app::MapPreview (--map): the first, and the others in turn with debug_next_map.
+  // Maps shown by app::MapPreviewView (--map): the first, and the others in turn with
+  // debug_next_map.
   std::vector<std::string> maps;
   std::optional<glm::vec2> focus;
   // The UI demo (--ui-demo), with this file of virtual gamepad commands.

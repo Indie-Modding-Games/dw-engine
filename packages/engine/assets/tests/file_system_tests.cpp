@@ -12,15 +12,15 @@
 #include <system_error>
 #include <vector>
 
+#include "AssetsTestValues.hpp"
+
 using dwe::assets::DiskFileSystem;
 using dwe::assets::MemoryFileSystem;
 using dwe::test_support::TempFolder;
 
 namespace {
 
-std::string textOf(const std::vector<std::byte>& bytes) {
-  return {reinterpret_cast<const char*>(bytes.data()), bytes.size()};
-}
+using dwe::assets::testing::textOf;
 
 std::vector<std::string> sorted(std::vector<std::string> files) {
   std::ranges::sort(files);

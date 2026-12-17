@@ -42,7 +42,7 @@ using dwe::session::testing::TestPacks;
 namespace {
 
 constexpr std::int32_t TableVariable = 249;
-constexpr std::uint8_t NoItem = 255;
+constexpr std::uint8_t TraderNoItem = 255;
 constexpr std::int32_t FirstTraded = 5;
 constexpr std::int32_t AllTraded = 9;
 
@@ -52,7 +52,7 @@ ItemTraderRules madeUpRules() {
       .linesSection = 0,
       .lines = {},
       .tableVariable = TableVariable,
-      .noItem = NoItem,
+      .noItem = TraderNoItem,
       .firstTradedTrigger = FirstTraded,
       .allTradedTrigger = AllTraded,
       .choiceLockTrigger = 49,
@@ -102,7 +102,7 @@ TEST_CASE(
   CHECK(rules.lines.thanks == 13);
   CHECK(rules.lines.bagFull == 14);
   CHECK(rules.tableVariable == TableVariable);
-  CHECK(rules.noItem == NoItem);
+  CHECK(rules.noItem == TraderNoItem);
   CHECK(rules.firstTradedTrigger == 5);
   CHECK(rules.allTradedTrigger == 14);
   CHECK(rules.choiceLockTrigger == 0x31);
@@ -212,7 +212,7 @@ TEST_CASE("openMojyamonShop takes the table from variable 249 and writes 255 the
   REQUIRE(state.state().setVariable(TableVariable, 1));
   REQUIRE(visit.open({.traderSpecies = "trader"}));
   CHECK(visit.visit());
-  CHECK(state.state().variable(TableVariable).value_or(0) == NoItem);
+  CHECK(state.state().variable(TableVariable).value_or(0) == TraderNoItem);
   // The made-up item table has none of the original's trade items: no row can be offered.
   CHECK_FALSE(visit.deal().offer(0));
   CHECK_FALSE(visit.deal().offered());

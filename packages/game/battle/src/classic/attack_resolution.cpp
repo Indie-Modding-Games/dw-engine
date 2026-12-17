@@ -6,6 +6,7 @@
 #include <optional>
 
 #include "classic/classic.hpp"
+#include "core/BattleNumbers.hpp"
 #include "mechanics/actions/actions.hpp"
 #include "mechanics/attacks/attacks.hpp"
 #include "mechanics/decisions/decisions.hpp"
@@ -14,8 +15,6 @@
 namespace dwe::game::battle {
 
 namespace {
-
-constexpr std::int32_t Hundred = 100;
 
 // battle_main.c: BTL_retargetAfterHit.
 void retargetAfterHit(BattleContext& context, FighterId id, FighterId attacker) {
@@ -65,7 +64,7 @@ bool tryCounter(BattleContext& context, FighterId id, FighterId attacker) {
 // The damage strategy's damage of a hit, with the difficulty's partner share (an engine
 // improvement; 100 in the original's ruleset), the attacker's traits' rise and the field weather's,
 // kept within the formula's min and max.
-std::int32_t damageOf(BattleContext& context, const AttackInFlight& attack) {
+std::int32_t attackDamageOf(BattleContext& context, const AttackInFlight& attack) {
   const DamageRules& rules = context.rules->damage;
   std::int32_t damage = context.strategies->damage->damage(context.view(), attack.attacker,
                                                            attack.defender, attack.move);
@@ -83,7 +82,7 @@ std::int32_t damageOf(BattleContext& context, const AttackInFlight& attack) {
 
 void hit(BattleContext& context, const AttackInFlight& attack) {
   retargetAfterHit(context, attack.defender, attack.attacker);
-  const std::int32_t damage = criticalDamage(context, attack, damageOf(context, attack));
+  const std::int32_t damage = criticalDamage(context, attack, attackDamageOf(context, attack));
   if (attack.firstHit) {
     context.fighter(attack.attacker).firstHitSpent = true;
   }
@@ -108,7 +107,7 @@ void block(BattleContext& context, const AttackInFlight& attack) {
   }
   std::int32_t damage = 0;
   if (context.moves->at(attack.move).range == MoveRange::Melee) {
-    damage = damageOf(context, attack);
+    damage = attackDamageOf(context, attack);
     const std::int32_t span = rules.blockedMeleeMaxPercent - rules.blockedMeleeMinPercent + 1;
     damage = std::max(
         damage * (context.random->below(span) + rules.blockedMeleeMinPercent) / Hundred, 1);

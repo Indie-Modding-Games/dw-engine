@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "FormatsTestErrors.hpp"
 #include "audio/AudioEnvelope.hpp"
 #include "audio_fixtures.hpp"
 #include "riff_reader.hpp"
@@ -18,10 +19,7 @@ using namespace dwe::formats::audio::test;
 
 namespace {
 
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::formats::test::errorOf;
 
 std::int16_t expectedTimecents(double samples) {
   return static_cast<std::int16_t>(std::round(1200.0 * std::log2(samples / 44100.0)));

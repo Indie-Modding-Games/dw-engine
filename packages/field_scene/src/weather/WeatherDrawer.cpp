@@ -14,7 +14,7 @@ namespace dwe::app {
 
 namespace {
 
-constexpr std::array Attributes{
+constexpr std::array WeatherAttributes{
     rhi::VertexAttribute{.location = 0,
                          .format = rhi::VertexFormat::Float4,
                          .offset =
@@ -37,7 +37,7 @@ constexpr std::array Attributes{
 };
 
 // The cloud picture's side in texels.
-constexpr std::uint32_t CloudSide = 128;
+constexpr std::uint32_t WeatherCloudSide = 128;
 
 } // namespace
 
@@ -45,7 +45,7 @@ core::Result<std::unique_ptr<WeatherDrawer>> WeatherDrawer::create(render::Rende
   const auto make = [&](rhi::BlendMode blend) {
     return renderer.createPipeline(
         {.spirv = shaders::Weather,
-         .vertex = {.stride = sizeof(Vertex), .attributes = Attributes},
+         .vertex = {.stride = sizeof(Vertex), .attributes = WeatherAttributes},
          .depth = {.test = false, .write = false, .compare = rhi::CompareOp::Always},
          .blend = blend,
          .name = "weather"},
@@ -56,8 +56,9 @@ core::Result<std::unique_ptr<WeatherDrawer>> WeatherDrawer::create(render::Rende
     return std::unexpected{pipelines.error()};
   }
   std::optional<rhi::TextureId> clouds;
-  const std::vector<std::byte> pixels = cloudNoisePixels(CloudSide);
-  if (auto made = renderer.queueTexture({.width = CloudSide, .height = CloudSide}, pixels)) {
+  const std::vector<std::byte> pixels = cloudNoisePixels(WeatherCloudSide);
+  if (auto made =
+          renderer.queueTexture({.width = WeatherCloudSide, .height = WeatherCloudSide}, pixels)) {
     clouds = *made;
   } else {
     core::logWarning("weather: no cloud picture: {}", made.error().message);

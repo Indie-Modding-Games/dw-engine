@@ -24,7 +24,7 @@ using namespace dwe::formats::model;
 
 namespace {
 
-std::vector<std::byte> readFile(const char* path) {
+std::vector<std::byte> readModelFile(const char* path) {
   std::ifstream file(path, std::ios::binary);
   const std::vector<char> chars{std::istreambuf_iterator<char>(file),
                                 std::istreambuf_iterator<char>()};
@@ -136,7 +136,7 @@ TEST_CASE("a model of the user's disc is read and every animation plays") {
     dwe::test_support::skipCase("DWE_MMD_SAMPLE is not set");
     return;
   }
-  const auto bytes = readFile(path);
+  const auto bytes = readModelFile(path);
   const auto mmd = readMmd(bytes);
   REQUIRE_MESSAGE(mmd.has_value(), mmd.error().message);
   reportTmd(path, *mmd);

@@ -10,30 +10,26 @@
 
 #include <cstdint>
 #include <memory>
+#include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
 
+#include "MadeUpCards.hpp"
 #include "adapter_fixture.hpp"
 #include "packages/game/inventory/tests/fixture.hpp"
 #include "session_fixture.hpp"
 
 namespace items = dwe::game::inventory::testing;
-using dwe::game::evolution::testing::TableFixture;
 using dwe::session::MeritShop;
-using dwe::session::testing::evolutionAdapter;
 using dwe::session::testing::newGameWith;
-using dwe::session::testing::TestPacks;
 
 namespace {
 
-// Made-up cards in the shape dwx extracts: card 1 is worth 100 merit and card 2 30.
-constexpr std::string_view CardTable = R"(prices: [5000, 1500]
-cards:
-- {index: 0, digimon: null, sprite_id: 5, merit_value: 0}
-- {index: 1, digimon: "kabu", sprite_id: 0, merit_value: 100}
-- {index: 2, digimon: "kabu", sprite_id: 1, merit_value: 30}
-)";
+// Made-up cards: card 1 is worth 100 merit and card 2 30.
+std::string meritCards() {
+  return dwe::session::testing::madeUpCardTable(5000, 1500, 30);
+}
 
 // The made-up items, with merit prices on the tonic (20) and the brain chip (800).
 dwe::assets::ItemTable meritItems() {
@@ -50,34 +46,14 @@ dwe::assets::ItemTable meritItems() {
 }
 
 // A new game on the game's rules with the bag, the cards and the merit exchange.
-struct Exchange {
-  TestPacks packs{{"data/cards.yaml", CardTable}};
-  dwe::session::StoryAdapter story{dwe::session::StoryAdapterDesc{.files = &packs.files()}};
-  dwe::session::InventoryAdapter* inventory = nullptr;
-  dwe::session::CardsAdapter* cards = nullptr;
+struct Exchange : dwe::session::testing::MadeUpCardPacks {
   MeritShop* meritShop = nullptr;
   std::unique_ptr<dwe::session::GameSession> session;
 
-  Exchange() {
-    const TableFixture forms;
-    auto evolution = evolutionAdapter(packs, forms);
-    auto bag = std::make_unique<dwe::session::InventoryAdapter>(
-        dwe::session::InventoryAdapterDesc{.files = &packs.files(),
-                                           .items = meritItems(),
-                                           .effects = items::fixtureEffects(),
-                                           .evolution = evolution.get()});
-    auto table = dwe::assets::parseCardTable(CardTable);
-    REQUIRE(table.has_value());
-    auto held = std::make_unique<dwe::session::CardsAdapter>(story, std::move(*table), nullptr);
+  Exchange() : MadeUpCardPacks{meritCards(), meritItems()} {
     auto exchange = std::make_unique<MeritShop>(dwe::session::MeritShopDesc{
-        .files = &packs.files(), .cards = held.get(), .inventory = bag.get(), .story = &story});
-    inventory = bag.get();
-    cards = held.get();
+        .files = &packs.files(), .cards = cards, .inventory = inventory, .story = &story});
     meritShop = exchange.get();
-    std::vector<std::unique_ptr<dwe::session::SessionSystem>> playing;
-    playing.push_back(std::move(evolution));
-    playing.push_back(std::move(bag));
-    playing.push_back(std::move(held));
     playing.push_back(std::move(exchange));
     session = newGameWith(packs, std::move(playing));
   }

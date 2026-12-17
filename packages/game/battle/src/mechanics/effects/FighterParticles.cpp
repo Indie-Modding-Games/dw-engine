@@ -5,20 +5,16 @@
 #include <cstdint>
 #include <optional>
 
+#include "mechanics/effects/EffectNumbers.hpp"
+
 namespace dwe::game::battle {
 
 namespace {
 
-// libc rand(): 15 bits.
-constexpr std::uint32_t RandMask = 0x7FFF;
 // tickEntityParticleFX: every 4th frame a particle moves to another node and takes one of the 9
 // looks (ENTITY_PARTICLE_FX_MODES).
 constexpr std::int32_t NodeEvery = 4;
 constexpr std::int32_t Looks = 9;
-
-std::int32_t rand(ruleset::Random& random) {
-  return static_cast<std::int32_t>(random.next() & RandMask);
-}
 
 } // namespace
 
@@ -42,7 +38,7 @@ void FighterParticles::tick(ruleset::Random& random, std::optional<Particle>& sl
   }
   if (particle.timer % NodeEvery == 0) {
     particle.node = rollNode(random, particle.fighter);
-    particle.look = rand(random) % Looks;
+    particle.look = rand15(random) % Looks;
   }
   --particle.timer;
 }
@@ -61,7 +57,7 @@ std::size_t FighterParticles::count() const {
 }
 
 std::int32_t FighterParticles::rollNode(ruleset::Random& random, FighterId fighter) const {
-  const std::int32_t roll = rand(random);
+  const std::int32_t roll = rand15(random);
   const std::int32_t nodes = fighter < nodeCounts_.size() ? nodeCounts_[fighter] : 0;
   // A species with a single node never comes here in the original; it would divide by 0.
   return nodes > 1 ? (roll % (nodes - 1)) + 1 : 0;

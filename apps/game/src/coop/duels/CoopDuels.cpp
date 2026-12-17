@@ -49,7 +49,7 @@ void hideDocument(CoopDuelState& s) {
   s.ui->hide(CoopDuelDocument);
 }
 
-void noticeOf(CoopDuelState& s, const coop::DuelClosed& closed, bool watching) {
+void duelNoticeOf(CoopDuelState& s, const coop::DuelClosed& closed, bool watching) {
   const coop::PlayerId self = s.party ? s.party->self() : coop::HostPlayerId;
   const bool aboutSelf = !watching && closed.by == self;
   const coop::PlayerId other = closed.players[0] == self ? closed.players[1] : closed.players[0];
@@ -78,7 +78,7 @@ void deliver(CoopDuelState& s, std::vector<coop::DuelMail> mails) {
     if (closed != nullptr && s.spectated && s.spectated->duel == closed->duel) {
       // The host watched it: it hears how it ended too, once.
       s.spectated.reset();
-      noticeOf(s, *closed, true);
+      duelNoticeOf(s, *closed, true);
     }
     if (s.party && mail.to == s.party->self()) {
       s.party->receive(mail.message);
@@ -147,7 +147,7 @@ void hostTick(CoopDuelState& s, PlaySession& play) {
   }
 }
 
-std::optional<coop::PlayerId> nearest(const CoopDuelState& s, const PlaySession& play) {
+std::optional<coop::PlayerId> nearestDuel(const CoopDuelState& s, const PlaySession& play) {
   const FieldFeature& scene = play.scene();
   std::vector<DuelCandidate> others;
   const CoopViews& views = scene.parts().coop.coopViews;
@@ -169,7 +169,7 @@ void openMenu(CoopDuelState& s, const PlaySession& play) {
       CoopDuels::localBlock(play) != coop::DuelBlock::None) {
     return;
   }
-  s.menuWith = nearest(s, play);
+  s.menuWith = nearestDuel(s, play);
 }
 
 void publishWatching(CoopDuelState& s, const CoopDuels::LabelOf& label) {
@@ -274,7 +274,7 @@ void CoopDuels::tick(PlaySession& play, std::span<const CoopBridgePeer> links, R
   }
   flush(s, links);
   if (auto closed = s.party->takeClosed()) {
-    noticeOf(s, *closed, false);
+    duelNoticeOf(s, *closed, false);
   }
   publish(s, play, labelOf);
   s.wasFighting = s.party->fighting();
@@ -337,7 +337,7 @@ void CoopDuels::playerLeft(PlaySession* play, coop::PlayerId player) {
     return;
   }
   if (auto closed = s.party->takeClosed()) {
-    noticeOf(s, *closed, false);
+    duelNoticeOf(s, *closed, false);
   }
 }
 

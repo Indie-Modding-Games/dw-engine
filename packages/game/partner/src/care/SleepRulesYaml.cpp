@@ -133,7 +133,7 @@ SleepScene readScene(YamlReader& reader, const YamlNode& parent) {
 
 SleepRules readSleepRules(YamlReader& reader, const YamlNode& root) {
   const YamlNode* node = nullptr;
-  if (!group(reader, root, SleepKey,
+  if (!group(reader, root, SleepRulesKey,
              {TirednessPerMinuteKey, TirednessThresholdKey, AwakeCutMinutesKey, BabyAwakeKey,
               InTrainingAwakeKey, YoungVariationKey, PatternsKey, BabyPenaltyKey,
               InTrainingPenaltyKey, AdultPenaltyKey, MissedSleepTamerKey, RegenerationKey,

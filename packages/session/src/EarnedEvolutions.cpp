@@ -1,6 +1,7 @@
 #include <CoreMessage.hpp>
 #include <CoreYaml.hpp>
 #include <EarnedEvolutions.hpp>
+#include <SessionConstants.hpp>
 #include <YamlReader.hpp>
 
 #include <algorithm>
@@ -15,21 +16,16 @@ namespace {
 using assets::YamlReader;
 using core::YamlNode;
 
-constexpr std::string_view SectionText = "the earned evolutions";
+constexpr std::string_view EarnedSectionText = "the earned evolutions";
 constexpr std::string_view EvolutionsKey = "evolutions";
 constexpr std::string_view OnKey = "on";
 constexpr std::string_view FromKey = "from";
-constexpr std::string_view ChancePercentKey = "chance_percent";
 constexpr std::string_view ToKey = "to";
 constexpr std::string_view MinStatsKey = "min_stats";
-// In the order of game::partner::AllStats, as the new game's stats.
-constexpr std::array<std::string_view, game::partner::StatCount> StatKeys{
-    "hp", "mp", "offense", "defense", "speed", "brain"};
 constexpr std::string_view NotStat = "{}: a stat of zero or more";
 constexpr std::string_view LostLifeName = "lost_life";
 constexpr std::string_view UnknownTrigger = "{}: unknown trigger (lost_life)";
 constexpr std::string_view NotPercent = "{}: a percent from 0 to 100";
-constexpr std::int32_t PercentScale = 100;
 
 // The least stats an evolution asks for (min_stats); a stat left out asks for nothing.
 void readMinStats(YamlReader& reader, const YamlNode& least, game::partner::StatBlock& stats) {
@@ -54,7 +50,7 @@ void readMinStats(YamlReader& reader, const YamlNode& least, game::partner::Stat
 core::Result<std::vector<EarnedEvolution>> readEarnedEvolutions(const ruleset::Section& section) {
   YamlReader reader;
   std::vector<EarnedEvolution> rules;
-  if (!reader.expectKeys(section.node, SectionText, {EvolutionsKey})) {
+  if (!reader.expectKeys(section.node, EarnedSectionText, {EvolutionsKey})) {
     return std::unexpected{reader.error(section.file)};
   }
   for (const YamlNode& node :

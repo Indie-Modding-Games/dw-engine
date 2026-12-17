@@ -23,7 +23,7 @@ using Part = CoopLeadBattles::Part;
 
 namespace {
 
-coop::Identity testIdentity() {
+coop::Identity leadIdentity() {
   return {.protocol = coop::ProtocolVersion, .gameVersion = "test", .contentHash = "content"};
 }
 
@@ -31,10 +31,10 @@ coop::Identity testIdentity() {
 struct ThreeGames {
   dwe::net::LoopbackNetwork toFirst{{}};
   dwe::net::LoopbackNetwork toSecond{{}};
-  coop::CoopLink hostFirst = coop::CoopLink::host(toFirst.link(0), testIdentity());
-  coop::CoopLink first = coop::CoopLink::guest(toFirst.link(1), testIdentity(), "One");
-  coop::CoopLink hostSecond = coop::CoopLink::host(toSecond.link(0), testIdentity());
-  coop::CoopLink second = coop::CoopLink::guest(toSecond.link(1), testIdentity(), "Two");
+  coop::CoopLink hostFirst = coop::CoopLink::host(toFirst.link(0), leadIdentity());
+  coop::CoopLink first = coop::CoopLink::guest(toFirst.link(1), leadIdentity(), "One");
+  coop::CoopLink hostSecond = coop::CoopLink::host(toSecond.link(0), leadIdentity());
+  coop::CoopLink second = coop::CoopLink::guest(toSecond.link(1), leadIdentity(), "Two");
   NetworkFieldController controllers[4];
   CoopGameplayBridge hostToFirst{hostFirst, controllers[0]};
   CoopGameplayBridge firstBridge{first, controllers[1]};

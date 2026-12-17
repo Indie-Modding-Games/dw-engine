@@ -18,7 +18,7 @@ std::vector<dwe::ruleset::TraitInForce> held() {
           {.trait = {.id = "quick_eater", .untilLevel = 3, .effects = {}}, .species = "baby_a"}};
 }
 
-const ScreenSetting* find(const ScreenSettings& settings, const std::string& name) {
+const ScreenSetting* traitSetting(const ScreenSettings& settings, const std::string& name) {
   for (const ScreenSetting& setting : settings) {
     if (setting.name == name) {
       return &setting;
@@ -39,12 +39,12 @@ TEST_CASE("traits page: each trait in force with its text keys, in order") {
 
   ScreenSettings settings;
   addTraitSettings(settings, view);
-  REQUIRE(find(settings, "partner.traits.on") != nullptr);
-  CHECK(find(settings, "partner.traits.on")->value == dwe::ui::UiValue{true});
-  CHECK(find(settings, "partner.trait.count")->value == dwe::ui::UiValue{2.0});
-  CHECK(find(settings, "partner.trait.1.id")->value ==
+  REQUIRE(traitSetting(settings, "partner.traits.on") != nullptr);
+  CHECK(traitSetting(settings, "partner.traits.on")->value == dwe::ui::UiValue{true});
+  CHECK(traitSetting(settings, "partner.trait.count")->value == dwe::ui::UiValue{2.0});
+  CHECK(traitSetting(settings, "partner.trait.1.id")->value ==
         dwe::ui::UiValue{std::string{"quick_eater"}});
-  CHECK(find(settings, "partner.trait.0.name")->value ==
+  CHECK(traitSetting(settings, "partner.trait.0.name")->value ==
         dwe::ui::UiValue{std::string{"trait_names.sturdy"}});
 }
 
@@ -55,6 +55,6 @@ TEST_CASE("traits page: a ruleset without traits hides the page and lists none")
   CHECK(view.traits.empty());
   ScreenSettings settings;
   addTraitSettings(settings, view);
-  CHECK(find(settings, "partner.traits.on")->value == dwe::ui::UiValue{false});
-  CHECK(find(settings, "partner.trait.count")->value == dwe::ui::UiValue{0.0});
+  CHECK(traitSetting(settings, "partner.traits.on")->value == dwe::ui::UiValue{false});
+  CHECK(traitSetting(settings, "partner.trait.count")->value == dwe::ui::UiValue{0.0});
 }

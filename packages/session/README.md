@@ -78,6 +78,7 @@ played and saved.
 - `SessionAudio.hpp`: the session's sound banks and music, silent without an audio device.
 - `SessionAutosave.hpp`: the autosaves.
 - `SessionCare.hpp`: the player's care commands to the partner and the partner's events.
+- `SessionConstants.hpp`: the YAML keys, numbers and node builders several session sources share.
 - `SessionDesc.hpp`: what a session is made from.
 - `SessionEffectFixes.hpp`: the fixes of the original's effect scripts, applied as they are read.
 - `SessionField.hpp`: the scene's field as the session sees it: its game time drives the clock, its map changes route.

@@ -20,7 +20,7 @@ using messages::formatMessage;
 // The slot list's label of a save: the partner's species, then the map.
 constexpr std::string_view LabelSeparator = " ";
 
-std::chrono::sys_seconds now(const SessionDesc& desc) {
+std::chrono::sys_seconds descNow(const SessionDesc& desc) {
   return desc.wallClock ? desc.wallClock() : std::chrono::sys_seconds{};
 }
 
@@ -52,7 +52,7 @@ game::save::SaveHeader headerOf(const SessionParts& parts,
   return {.gameVersion = parts.desc.gameVersion,
           .rulesetId = parts.rules->store().current().id(),
           .created = created,
-          .updated = now(parts.desc),
+          .updated = descNow(parts.desc),
           .playSeconds = static_cast<std::int64_t>(std::floor(parts.progress->playSeconds())),
           .label = std::move(label),
           .summary = std::move(summary),
@@ -86,7 +86,7 @@ core::Result<void> SessionSaves::open() {
 
 void SessionSaves::startPlaythrough() {
   file_ = {};
-  file_.header.created = now(parts_->desc);
+  file_.header.created = descNow(parts_->desc);
   homeSlot_.reset();
 }
 

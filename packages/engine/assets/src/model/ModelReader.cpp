@@ -130,7 +130,7 @@ core::Result<void> readSkin(const cgltf_data& data, ModelData& model) {
 
 } // namespace
 
-core::Result<ModelData> readModel(const cgltf_data& data) {
+core::Result<ModelData> readModelData(const cgltf_data& data) {
   if (data.nodes_count > MaxModelNodes) {
     return core::fail(std::format("{} nodes, more than {}", data.nodes_count, MaxModelNodes));
   }

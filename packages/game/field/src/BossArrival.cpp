@@ -6,8 +6,8 @@ namespace dwe::game::field {
 
 namespace {
 
-constexpr std::int32_t One = 4096;
-constexpr std::int32_t QuarterTurn512 = 0x80;
+constexpr std::int32_t ArrivalOne = 4096;
+constexpr std::int32_t ArrivalQuarterTurn512 = 0x80;
 
 // eab.c: EAB_tickBuildup counts 0 to 17 and adds a ring every 6.
 constexpr std::int32_t BuildupCycle = 18;
@@ -133,13 +133,15 @@ void BossArrival::tickArrival(glm::vec3 bossPoint, std::optional<std::int32_t> f
     if (strength != 0) {
       BossParticle& added = effects_.addParticle(bossPoint);
       const std::int32_t green = effectLerp(50, 0xe6, 1, 5, strength);
-      const std::int32_t angle = effectLerp(0, QuarterTurn512, RiseFrame, TurnUntil - 1, frame);
+      const std::int32_t angle =
+          effectLerp(0, ArrivalQuarterTurn512, RiseFrame, TurnUntil - 1, frame);
       // RGB8's green is a byte.
-      added.rgb.at(1) = ((green * sin512(angle)) / One) & 0xFF;
+      added.rgb.at(1) = ((green * sin512(angle)) / ArrivalOne) & 0xFF;
     }
     if (frame >= RiseFrame && frame < TurnUntil) {
-      const std::int32_t shares = effectLerp(QuarterTurn512, 0, RiseFrame, TurnUntil - 1, frame);
-      view_.solidShares = BossSolidShares - ((sin512(shares) * BossSolidShares) / One);
+      const std::int32_t shares =
+          effectLerp(ArrivalQuarterTurn512, 0, RiseFrame, TurnUntil - 1, frame);
+      view_.solidShares = BossSolidShares - ((sin512(shares) * BossSolidShares) / ArrivalOne);
     }
     if (frame != ViewBackFrame) {
       orbitAt(frame);

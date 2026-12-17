@@ -14,7 +14,7 @@
 namespace dwe::ui {
 namespace {
 
-constexpr std::string_view DocumentExtension = ".rml";
+constexpr std::string_view TrustDocumentExtension = ".rml";
 
 } // namespace
 
@@ -31,7 +31,7 @@ core::Result<void> CodeTrust::endLoad() {
 }
 
 void CodeTrust::noteRead(std::string_view path) {
-  if (!loading_ || !verdict_ || std::filesystem::path{path}.extension() != DocumentExtension) {
+  if (!loading_ || !verdict_ || std::filesystem::path{path}.extension() != TrustDocumentExtension) {
     return;
   }
   if (!sandboxed_ && inAddon(path)) {

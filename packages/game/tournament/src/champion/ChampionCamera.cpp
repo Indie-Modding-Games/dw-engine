@@ -5,6 +5,8 @@
 #include <algorithm>
 #include <cstddef>
 
+#include "show/ShowMath.hpp"
+
 namespace dwe::game::tournament {
 
 namespace {
@@ -12,7 +14,7 @@ namespace {
 using core::original::rcos;
 using core::original::rsin;
 
-constexpr std::int32_t AngleMask = 0xfff;
+using show::AngleMask;
 // STD_setChampionCamera: the eye 200 up, the radius twice plus 800 back.
 constexpr std::int32_t EyeY = -0xc8;
 constexpr std::int32_t EyeBack = 0x320;

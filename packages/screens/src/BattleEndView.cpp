@@ -1,6 +1,7 @@
 #include <BattleTextKeys.hpp>
 #include <BattleView.hpp>
 #include <LocalizationCatalog.hpp>
+#include <ScreensFieldKeys.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -21,21 +22,18 @@ constexpr std::string_view LivesLostTextKey = "battle.result.lives_lost";
 constexpr std::string_view RecruitJoinedTextKey = "battle.result.recruit_joined";
 constexpr std::string_view WildEvolvedTextKey = "battle.result.wild_evolved";
 // The original's marks the end box's lines join (main: BTL_STR_YELLOW, BTL_STR_WHITE_WAIT).
-constexpr std::string_view Yellow = "{color:7}";
+constexpr std::string_view EndYellow = "{color:7}";
 constexpr std::string_view WhiteWait = "{color:1}{wait}";
 constexpr std::string_view NewRow = "{br}";
 // battle_hud.c: BTL_appendMPBonusText ends with the percent and "%!#W" (main: BTL_STR_5..20,
 // BTL_STR_MP_BONUS_PERCENT).
 constexpr std::string_view MpBonusPercentTextKey = "battle.result.mp_bonus_percent";
 // The fields of the end box's lines.
-constexpr std::string_view NameField = "name";
 constexpr std::string_view PartsField = "parts";
 // The pieces of a line go to the document joined by this mark, which no key or mark holds.
 constexpr char PartSeparator = '|';
 constexpr std::string_view AmountField = "amount";
 constexpr std::string_view SubjectField = "subject";
-constexpr std::string_view MaxField = "max";
-constexpr std::string_view ValueField = "value";
 
 // battle_hud.c: BTL_appendCommandLearnedText: the message of the commands a brain's menu opened,
 // "Listens to !" after it.
@@ -87,7 +85,7 @@ std::vector<EndLine> originalLines(const battle::BattleResult& result,
                                    const session::BattleAftermath& aftermath,
                                    const NameKeys& names) {
   std::vector<EndLine> lines;
-  const std::string yellow{Yellow};
+  const std::string yellow{EndYellow};
   for (const battle::Drop& drop : result.drops) {
     lines.push_back(
         originalLine({yellow, names.species(drop.species), endMessageKey(EndMessage::Dropped),

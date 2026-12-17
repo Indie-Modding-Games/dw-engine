@@ -15,8 +15,8 @@ namespace {
 
 using core::YamlNode;
 
-constexpr std::string_view TableKey = "raise";
-constexpr std::string_view DigimonKey = "digimon";
+constexpr std::string_view RaiseTableKey = "raise";
+constexpr std::string_view RaiseDigimonKey = "digimon";
 constexpr std::string_view HungerTimesKey = "hunger_times";
 constexpr std::string_view EnergyCapKey = "energy_cap";
 constexpr std::string_view EnergyThresholdKey = "energy_threshold";
@@ -31,18 +31,18 @@ constexpr std::string_view TrainingTypeKey = "training_type";
 constexpr std::string_view DefaultWeightKey = "default_weight";
 constexpr std::string_view ViewKey = "view";
 constexpr std::string_view FreeKey = "free";
-constexpr std::string_view XKey = "x";
-constexpr std::string_view YKey = "y";
+constexpr std::string_view RaiseXKey = "x";
+constexpr std::string_view RaiseYKey = "y";
 constexpr std::string_view ZKey = "z";
 
 constexpr std::size_t HungerTimeCount = 8;
 
 std::array<std::int32_t, 3> readView(YamlReader& reader, const YamlNode& node) {
-  if (!reader.expectKeys(node, messages::ViewText, {XKey, YKey, ZKey})) {
+  if (!reader.expectKeys(node, messages::ViewText, {RaiseXKey, RaiseYKey, ZKey})) {
     return {};
   }
-  return {reader.integer<std::int32_t>(reader.field(node, XKey)),
-          reader.integer<std::int32_t>(reader.field(node, YKey)),
+  return {reader.integer<std::int32_t>(reader.field(node, RaiseXKey)),
+          reader.integer<std::int32_t>(reader.field(node, RaiseYKey)),
           reader.integer<std::int32_t>(reader.field(node, ZKey))};
 }
 
@@ -57,9 +57,9 @@ std::array<std::int32_t, HungerTimeCount> readHungerTimes(YamlReader& reader,
   return hours;
 }
 
-RaiseRow readRow(YamlReader& reader, const YamlNode& node) {
+RaiseRow readRaiseRow(YamlReader& reader, const YamlNode& node) {
   if (!reader.expectKeys(node, messages::RaiseRowText,
-                         {DigimonKey, HungerTimesKey, EnergyCapKey, EnergyThresholdKey,
+                         {RaiseDigimonKey, HungerTimesKey, EnergyCapKey, EnergyThresholdKey,
                           EnergyUsageKey, PoopTimerKey, Unknown0eKey, PoopSizeKey, FavoriteFoodKey,
                           SleepCycleKey, FavoredRegionKey, TrainingTypeKey, DefaultWeightKey,
                           ViewKey},
@@ -67,7 +67,7 @@ RaiseRow readRow(YamlReader& reader, const YamlNode& node) {
     return {};
   }
   const auto integer = integerFields(reader, node);
-  return {.digimon = reader.optionalText(reader.field(node, DigimonKey)),
+  return {.digimon = reader.optionalText(reader.field(node, RaiseDigimonKey)),
           .index = entryIndex(reader, node),
           .hungerTimes = readHungerTimes(reader, reader.field(node, HungerTimesKey)),
           .energyCap = integer(EnergyCapKey),
@@ -100,9 +100,9 @@ core::Result<RaiseTable> parseRaiseTable(std::string_view yaml) {
   }
   YamlReader reader;
   RaiseTable table;
-  if (reader.expectKeys(*root, messages::RaiseTableText, {TableKey})) {
-    for (const YamlNode& row : reader.sequence(reader.field(*root, TableKey), TableKey)) {
-      table.raise.push_back(readRow(reader, row));
+  if (reader.expectKeys(*root, messages::RaiseTableText, {RaiseTableKey})) {
+    for (const YamlNode& row : reader.sequence(reader.field(*root, RaiseTableKey), RaiseTableKey)) {
+      table.raise.push_back(readRaiseRow(reader, row));
     }
   }
   return reader.finish(std::move(table), messages::RaiseTableText);

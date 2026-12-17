@@ -7,17 +7,14 @@
 #include <cstdlib>
 #include <utility>
 
+#include "mechanics/effects/EffectNumbers.hpp"
+#include "mechanics/movement/Facings.hpp"
+
 namespace dwe::game::battle::effect_math {
 
 namespace {
 
-constexpr std::int32_t One = 4096;
-constexpr std::int32_t AngleMask = 0xFFF;
-constexpr std::int32_t HalfTurn = 0x800;
-constexpr std::int32_t QuarterTurn = 0x400;
 constexpr std::int32_t ShortBits = 16;
-constexpr std::int32_t FixedShift = 12;
-constexpr std::int32_t ByteMask = 0xFF;
 
 std::int32_t fixed(std::int64_t value) {
   return static_cast<std::int32_t>(value >> FixedShift);

@@ -40,7 +40,7 @@ namespace fs = std::filesystem;
 constexpr std::string_view ModSpecies = "example_mod:pebblemon";
 constexpr std::uint32_t Seeds = 8;
 constexpr int PlayTicks = 600;
-constexpr double TickSeconds = 0.1;
+constexpr double ChaosTickSeconds = 0.1;
 
 enum class Fate : std::uint8_t { Kept, Removed, Broken };
 
@@ -54,15 +54,15 @@ struct Piece {
 };
 
 template <typename T>
-std::string errorOf(const core::Result<T>& result) {
+std::string chaosErrorOf(const core::Result<T>& result) {
   return result ? std::string{} : result.error().message;
 }
 
-core::YamlNode standInTable(std::string_view role) {
+core::YamlNode chaosStandInTable(std::string_view role) {
   std::ifstream stream{fs::path{DWE_STAND_IN_TABLES} / std::format("{}.yaml", role)};
   const std::string text{std::istreambuf_iterator<char>{stream}, {}};
   auto parsed = core::parseYaml(text);
-  REQUIRE_MESSAGE(parsed.has_value(), errorOf(parsed));
+  REQUIRE_MESSAGE(parsed.has_value(), chaosErrorOf(parsed));
   return std::move(*parsed);
 }
 
@@ -70,12 +70,12 @@ core::YamlNode standInTable(std::string_view role) {
 void writeStandInSpecies(const fs::path& base) {
   auto evolution = core::parseYaml("requirements: []\nstats_gains: []\npaths: []\n");
   REQUIRE(evolution.has_value());
-  auto folders = assets::splitOriginalTables({.digimon = standInTable("digimon"),
-                                              .raise = standInTable("raise"),
+  auto folders = assets::splitOriginalTables({.digimon = chaosStandInTable("digimon"),
+                                              .raise = chaosStandInTable("raise"),
                                               .evolution = std::move(*evolution),
                                               .chart = std::nullopt,
                                               .englishNames = {}});
-  REQUIRE_MESSAGE(folders.has_value(), errorOf(folders));
+  REQUIRE_MESSAGE(folders.has_value(), chaosErrorOf(folders));
   for (const auto& [path, node] : *folders) {
     auto text = core::emitYaml(node);
     REQUIRE(text.has_value());
@@ -181,7 +181,7 @@ std::unique_ptr<session::GameSession> newGame(const assets::VirtualFileSystem& f
 std::unique_ptr<content::GameContent> mounted(const ChaosWorld& world,
                                               modules::LoadReport& report) {
   auto content = mountGameContent(world.options(), false, report);
-  REQUIRE_MESSAGE(content.has_value(), errorOf(content));
+  REQUIRE_MESSAGE(content.has_value(), chaosErrorOf(content));
   return std::move(*content);
 }
 
@@ -190,12 +190,12 @@ game::save::SaveFile fullSave(const ChaosWorld& world) {
   modules::LoadReport report;
   const auto content = mounted(world, report);
   auto rules = ruleset::loadRuleset(content->files(), ruleset::OriginalRuleset);
-  REQUIRE_MESSAGE(rules.has_value(), errorOf(rules));
+  REQUIRE_MESSAGE(rules.has_value(), chaosErrorOf(rules));
   REQUIRE(rules->setValue("new_game", "partner", std::format("\"{}\"", ModSpecies)).has_value());
   const auto session = newGame(content->files(), std::move(*rules));
   session->tick(1.0);
   auto file = session->saves().saveFile();
-  REQUIRE_MESSAGE(file.has_value(), errorOf(file));
+  REQUIRE_MESSAGE(file.has_value(), chaosErrorOf(file));
   return std::move(*file);
 }
 
@@ -212,15 +212,15 @@ std::optional<game::save::SaveFile> playThrough(const ChaosWorld& world,
   const auto content = mounted(world, report);
   const auto session = newGame(content->files(), std::nullopt);
   const auto loaded = session->saves().loadFile(saved);
-  CHECK_MESSAGE(loaded.has_value(), errorOf(loaded));
+  CHECK_MESSAGE(loaded.has_value(), chaosErrorOf(loaded));
   if (!loaded) {
     return std::nullopt;
   }
   for (int tick = 0; tick < PlayTicks; ++tick) {
-    session->tick(TickSeconds);
+    session->tick(ChaosTickSeconds);
   }
   auto resaved = session->saves().saveFile();
-  CHECK_MESSAGE(resaved.has_value(), errorOf(resaved));
+  CHECK_MESSAGE(resaved.has_value(), chaosErrorOf(resaved));
   if (!resaved) {
     return std::nullopt;
   }
@@ -250,7 +250,7 @@ void runChaos(const fs::path& root, const fs::path& content) {
   const auto whole = mounted(world, report);
   const auto session = newGame(whole->files(), std::nullopt);
   const auto loaded = session->saves().loadFile(save);
-  CHECK_MESSAGE(loaded.has_value(), errorOf(loaded));
+  CHECK_MESSAGE(loaded.has_value(), chaosErrorOf(loaded));
   if (!loaded) {
     return;
   }

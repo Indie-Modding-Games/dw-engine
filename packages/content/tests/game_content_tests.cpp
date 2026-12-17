@@ -50,7 +50,7 @@ std::string fileText(const std::filesystem::path& file) {
 
 // A content folder with its own game pack, so the team's packs of the source tree stay out of the
 // tests.
-void writeContent(const TempFolder& folder) {
+void writeGameContent(const TempFolder& folder) {
   writePack(folder, "content/game", "game", "base");
   folder.write("content/game/ui/menu.txt", "game menu");
   writePack(folder, "content/base", "base", "base");
@@ -63,7 +63,8 @@ DevAssetSources extractedOnly(std::vector<std::filesystem::path> folders) {
   return sources;
 }
 
-std::unique_ptr<GameContent> mounted(const TempFolder& folder, const DevAssetSources& devAssets) {
+std::unique_ptr<GameContent> mountedGame(const TempFolder& folder,
+                                         const DevAssetSources& devAssets) {
   auto content = GameContent::mount(folder.path() / "content", {}, devAssets);
   REQUIRE_MESSAGE(content.has_value(), content.error().message);
   return std::move(*content);
@@ -113,16 +114,16 @@ void addCarriedSpecies(const TempFolder& folder, const std::filesystem::path& pa
 
 TEST_CASE("without dev assets the stack has the normal packs only") {
   const TempFolder folder;
-  writeContent(folder);
+  writeGameContent(folder);
   writePack(folder, "extracted/extra", "extra", "base");
-  const auto content = mounted(folder, {});
+  const auto content = mountedGame(folder, {});
   CHECK(content->devPacks().empty());
   CHECK(content->files().packs().size() == 2);
 }
 
 TEST_CASE("the dev assets only fill what the normal packs lack, under all of them and the mods") {
   const TempFolder folder;
-  writeContent(folder);
+  writeGameContent(folder);
   writePack(folder, "mods/story", "story", "mods");
   folder.write("mods/story/data/story.txt", "mods story");
   writePack(folder, "extracted/base", "base", "base");
@@ -145,22 +146,22 @@ TEST_CASE("the dev assets only fill what the normal packs lack, under all of the
 
 TEST_CASE("a dev pack with a normal pack's id is left out, whatever its folder is called") {
   const TempFolder folder;
-  writeContent(folder);
+  writeGameContent(folder);
   writePack(folder, "extracted/base_old", "base", "base");
-  const auto content = mounted(folder, extractedOnly({folder.path() / "extracted"}));
+  const auto content = mountedGame(folder, extractedOnly({folder.path() / "extracted"}));
   CHECK(content->devPacks().empty());
   CHECK(content->files().packs().size() == 2);
 }
 
 TEST_CASE("GameContent takes a pack id from the earlier of two extracted content folders") {
   const TempFolder folder;
-  writeContent(folder);
+  writeGameContent(folder);
   writePack(folder, "newer/story", "story", "mods");
   folder.write("newer/story/data/story.txt", "newer");
   writePack(folder, "older/story", "story", "mods");
   folder.write("older/story/data/story.txt", "older");
   const auto content =
-      mounted(folder, extractedOnly({folder.path() / "newer", folder.path() / "older"}));
+      mountedGame(folder, extractedOnly({folder.path() / "newer", folder.path() / "older"}));
   CHECK(content->devPacks() == std::vector{folder.path() / "newer" / "story"});
 }
 
@@ -210,7 +211,7 @@ TEST_CASE(
 
 TEST_CASE("mods written for the engine's Lua API are mounted") {
   const TempFolder folder;
-  writeContent(folder);
+  writeGameContent(folder);
   addMod(folder, "my_mod", "id: my_mod\nversion: 1.0.0\nlayer: mods\napi: \"1.x\"\n");
   addMod(folder, "exact_mod", "id: exact_mod\nversion: 1.0.0\nlayer: mods\napi: \"1.0\"\n");
   const std::array mods{folder.path() / "mods"};
@@ -222,7 +223,7 @@ TEST_CASE("mods written for the engine's Lua API are mounted") {
 
 TEST_CASE("a mod that cannot mount is left out with its reason, and the others still mount") {
   const TempFolder folder;
-  writeContent(folder);
+  writeGameContent(folder);
   addMod(folder, "good_mod", "id: good_mod\nversion: 1.0.0\nlayer: mods\napi: \"1.x\"\n");
   addMod(folder, "other_api", "id: other_api\nversion: 1.0.0\nlayer: mods\napi: \"2.x\"\n");
   addMod(folder, "newer_minor", "id: newer_minor\nversion: 1.0.0\nlayer: mods\napi: \"1.8\"\n");
@@ -264,7 +265,7 @@ TEST_CASE("a mod that cannot mount is left out with its reason, and the others s
 TEST_CASE(
     "a mod of data only without an API still mounts, as packs written before it was required") {
   const TempFolder folder;
-  writeContent(folder);
+  writeGameContent(folder);
   addMod(folder, "images", "id: images\nversion: 1.0.0\nlayer: user\n");
   folder.write(std::filesystem::path{"mods"} / "images" / "texture" / "a.yaml", "a: 1\n");
   const std::array mods{folder.path() / "mods"};
@@ -276,7 +277,7 @@ TEST_CASE(
 
 TEST_CASE("the species folders inside a mods pack mount with it and only with it") {
   const TempFolder folder;
-  writeContent(folder);
+  writeGameContent(folder);
   const std::filesystem::path voyage = folder.path() / "expansions/voyage";
   const std::filesystem::path broken = folder.path() / "expansions/broken_trip";
   folder.write(voyage / "pack.yaml",
@@ -304,7 +305,7 @@ TEST_CASE("the species folders inside a mods pack mount with it and only with it
 
 TEST_CASE("a mods folder that does not exist is left out") {
   const TempFolder folder;
-  writeContent(folder);
+  writeGameContent(folder);
   const std::array mods{folder.path() / "no_such_folder"};
   auto content = GameContent::mount(folder.path() / "content", mods);
   REQUIRE_MESSAGE(content.has_value(), content.error().message);
@@ -314,7 +315,7 @@ TEST_CASE("a mods folder that does not exist is left out") {
 
 TEST_CASE("with dev assets, a mod whose manifest is broken is left out like without them") {
   const TempFolder folder;
-  writeContent(folder);
+  writeGameContent(folder);
   writePack(folder, "extracted/extra", "extra", "base");
   addMod(folder, "broken", "id: Broken\nversion: 1.0.0\nlayer: mods\n");
   addMod(folder, "good_mod", "id: good_mod\nversion: 1.0.0\nlayer: mods\napi: \"1.x\"\n");
@@ -376,7 +377,7 @@ TEST_CASE(
 TEST_CASE(
     "a mod that declares an engine layer is skipped, and only the engine's own packs are of engine origin") {
   const TempFolder folder;
-  writeContent(folder);
+  writeGameContent(folder);
   writePack(folder, "extracted/extra", "extra", "base");
   addMod(folder, "fake_base", "id: fake_base\nversion: 1.0.0\nlayer: base\n");
   addMod(folder, "fake_remaster", "id: fake_remaster\nversion: 1.0.0\nlayer: remaster\n");
@@ -409,7 +410,7 @@ TEST_CASE(
 
 TEST_CASE("the player's UI addons folder mounts as a pack of its own, with its addons only") {
   TempFolder folder;
-  writeContent(folder);
+  writeGameContent(folder);
   folder.write("user/ui/addons/clock/addon.yaml", "id: clock\n");
   folder.write("user/ui/addons/clock/clock/document.rml", "<rml/>");
   // The rest of the user data folder (saves, settings) stays out.
@@ -428,7 +429,7 @@ TEST_CASE("the player's UI addons folder mounts as a pack of its own, with its a
 
 TEST_CASE("without a UI addons folder no pack of the player's mounts") {
   TempFolder folder;
-  writeContent(folder);
+  writeGameContent(folder);
   folder.write("user/settings.yaml", "language: es\n");
   auto content = GameContent::mount(folder.path() / "content", {}, {}, folder.path() / "user");
   REQUIRE_MESSAGE(content.has_value(), content.error().message);

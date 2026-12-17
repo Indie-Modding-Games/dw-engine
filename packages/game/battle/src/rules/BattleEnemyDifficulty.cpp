@@ -3,11 +3,11 @@
 #include <algorithm>
 #include <cstdint>
 
+#include "core/BattleNumbers.hpp"
+
 namespace dwe::game::battle {
 
 namespace {
-
-constexpr std::int64_t Hundred = 100;
 
 bool applies(const EnemyDifficultyRules& rules, bool fixed) {
   return !fixed || rules.fixedFights;
@@ -26,11 +26,12 @@ std::int64_t lateShare(std::int64_t value, std::int64_t from, std::int64_t full,
 
 std::int64_t steppedHp(const EnemyDifficultyRules& rules, std::int64_t hp) {
   return hp + (hp * lateShare(hp, rules.lateFromHp, rules.lateFullHp, rules.lateHpPercent - 100) /
-               Hundred);
+               WideHundred);
 }
 
-std::int32_t scaled(std::int64_t value, std::int32_t percent, std::int32_t cap, std::int32_t own) {
-  const std::int64_t next = value * percent / Hundred;
+std::int32_t difficultyScaled(std::int64_t value, std::int32_t percent, std::int32_t cap,
+                              std::int32_t own) {
+  const std::int64_t next = value * percent / WideHundred;
   return static_cast<std::int32_t>(std::min<std::int64_t>(next, std::max(cap, own)));
 }
 
@@ -41,13 +42,15 @@ CombatStats difficultyStats(const EnemyDifficultyRules& rules, const CombatStats
   if (!applies(rules, fixed)) {
     return stats;
   }
-  return {.maxHp = std::max(
-              1, scaled(steppedHp(rules, stats.maxHp), rules.hpPercent, rules.hpCap, stats.maxHp)),
+  return {.maxHp = std::max(1, difficultyScaled(steppedHp(rules, stats.maxHp), rules.hpPercent,
+                                                rules.hpCap, stats.maxHp)),
           .maxMp = stats.maxMp,
-          .offense = scaled(stats.offense, rules.offensePercent, rules.statCap, stats.offense),
-          .defense = scaled(stats.defense, rules.defensePercent, rules.statCap, stats.defense),
-          .speed = scaled(stats.speed, rules.speedPercent, rules.statCap, stats.speed),
-          .brain = scaled(stats.brain, rules.brainPercent, rules.statCap, stats.brain)};
+          .offense =
+              difficultyScaled(stats.offense, rules.offensePercent, rules.statCap, stats.offense),
+          .defense =
+              difficultyScaled(stats.defense, rules.defensePercent, rules.statCap, stats.defense),
+          .speed = difficultyScaled(stats.speed, rules.speedPercent, rules.statCap, stats.speed),
+          .brain = difficultyScaled(stats.brain, rules.brainPercent, rules.statCap, stats.brain)};
 }
 
 std::int32_t damageFloorPercent(const EnemyDifficultyRules& rules, const CombatStats& stats,
@@ -56,7 +59,7 @@ std::int32_t damageFloorPercent(const EnemyDifficultyRules& rules, const CombatS
     return 0;
   }
   const std::int64_t fullHp =
-      rules.lateFullHp * static_cast<std::int64_t>(rules.lateHpPercent) / Hundred;
+      rules.lateFullHp * static_cast<std::int64_t>(rules.lateHpPercent) / WideHundred;
   const auto late = static_cast<std::int32_t>(
       lateShare(steppedHp(rules, stats.maxHp), rules.lateFromHp, fullHp, rules.lateFloorPercent));
   return std::max(rules.damageFloorPercent, late);
@@ -67,7 +70,7 @@ std::int32_t withDamageFloor(std::int32_t damage, std::int32_t zeroDefense, std:
     return damage;
   }
   const std::int64_t floor =
-      ((static_cast<std::int64_t>(zeroDefense) * percent) + Hundred - 1) / Hundred;
+      ((static_cast<std::int64_t>(zeroDefense) * percent) + WideHundred - 1) / WideHundred;
   return static_cast<std::int32_t>(std::max<std::int64_t>(damage, floor));
 }
 
@@ -76,7 +79,7 @@ std::int32_t enemyFinisherPower(const EnemyDifficultyRules& rules, std::int32_t 
     return power;
   }
   return static_cast<std::int32_t>(static_cast<std::int64_t>(power) * rules.finisherPowerPercent /
-                                   Hundred);
+                                   WideHundred);
 }
 
 } // namespace dwe::game::battle

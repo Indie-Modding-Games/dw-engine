@@ -1,5 +1,6 @@
 #include <BagView.hpp>
 #include <CareMenuView.hpp>
+#include <ScreensFieldKeys.hpp>
 
 #include <algorithm>
 #include <cstddef>
@@ -16,7 +17,6 @@ namespace {
 constexpr std::int32_t NeverUsedColor = 255;
 
 constexpr std::string_view EmptyField = "empty";
-constexpr std::string_view NameField = "name";
 constexpr std::string_view DescriptionField = "description";
 constexpr std::string_view DescriptionSpeciesField = "description_species";
 constexpr std::string_view CountField = "count";
@@ -24,8 +24,6 @@ constexpr std::string_view DimmedField = "dimmed";
 constexpr std::string_view UsableField = "usable";
 constexpr std::string_view DiscardableField = "discardable";
 constexpr std::string_view ItemColorField = "item_color";
-constexpr std::string_view IconField = "icon";
-constexpr std::string_view IconRectField = "icon_rect";
 constexpr std::string_view FavoriteField = "favorite";
 constexpr std::string_view CareField = "care";
 

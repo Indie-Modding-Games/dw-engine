@@ -19,7 +19,7 @@ using assets::YamlReader;
 using core::YamlNode;
 
 constexpr std::string_view NpcSpawnsId = "field/npc_spawns";
-constexpr std::string_view Context = "npc spawns";
+constexpr std::string_view SpawnsContext = "npc spawns";
 
 NpcSpawnRule readSpawn(YamlReader& reader, const YamlNode& item) {
   NpcSpawnRule rule;
@@ -68,7 +68,7 @@ const NpcSpawnRule* holdingSpawn(std::span<const NpcSpawnRule> rules, std::strin
 } // namespace
 
 core::Result<std::vector<NpcSpawnRule>> parseNpcSpawns(std::string_view yaml) {
-  auto document = assets::readYamlDocument(yaml, Context, "the NPC spawns", {"spawns"});
+  auto document = assets::readYamlDocument(yaml, SpawnsContext, "the NPC spawns", {"spawns"});
   if (!document) {
     return std::unexpected{document.error()};
   }
@@ -80,7 +80,7 @@ core::Result<std::vector<NpcSpawnRule>> parseNpcSpawns(std::string_view yaml) {
       break;
     }
   }
-  return reader.finish(std::move(rules), Context);
+  return reader.finish(std::move(rules), SpawnsContext);
 }
 
 core::Result<std::vector<NpcSpawnRule>> loadNpcSpawns(const assets::VirtualFileSystem& vfs) {

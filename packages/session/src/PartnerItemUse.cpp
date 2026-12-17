@@ -6,6 +6,7 @@
 #include <Partner.hpp>
 #include <PartnerEffects.hpp>
 #include <PartnerItemUse.hpp>
+#include <SessionConstants.hpp>
 #include <SessionMessages.hpp>
 
 #include <algorithm>
@@ -25,9 +26,7 @@ using game::partner::RefusalCheck;
 using game::partner::Stat;
 using game::partner::StatBlock;
 
-constexpr std::int32_t Percent = 100;
-
-StatBlock statBlockOf(const game::inventory::StatGain& gain) {
+StatBlock gainBlockOf(const game::inventory::StatGain& gain) {
   StatBlock block;
   block[Stat::Hp] = gain.maxHp;
   block[Stat::Mp] = gain.maxMp;
@@ -158,7 +157,7 @@ private:
   void applyGains(const ItemEffect& effect) const {
     game::partner::Partner& partner = session_->partner();
     if (effect.statGain) {
-      partner.growth().addStatGains(statBlockOf(*effect.statGain));
+      partner.growth().addStatGains(gainBlockOf(*effect.statGain));
     }
     if (effect.care) {
       partner.health().addLifetime(effect.care->lifetimeHours);
@@ -186,7 +185,7 @@ private:
             .discipline = care.discipline,
             .weight = care.weight,
             .lifetimeHours = care.lifetimeHours,
-            .permanentGain = effect.statGain ? statBlockOf(*effect.statGain) : StatBlock{},
+            .permanentGain = effect.statGain ? gainBlockOf(*effect.statGain) : StatBlock{},
             .hpHeal = effect.healing.hp,
             .mpHeal = effect.healing.mp,
             .boost = boostOf(care.trainingBoost),

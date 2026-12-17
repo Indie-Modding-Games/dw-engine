@@ -29,7 +29,7 @@ namespace dwe::session::testing::battle_rig {
 // The made-up new game partner's move list: techniques at 0 to 3, a finisher at 4 and 6, and a gap.
 inline constexpr std::int32_t FinisherPosition = 6;
 inline constexpr std::int32_t ShotPosition = 1;
-inline constexpr std::int32_t Bits = 120;
+inline constexpr std::int32_t BattleRigBits = 120;
 inline constexpr std::int32_t FullHp = 900;
 
 // The fixture forms' new game partner with made-up moves, and a foe.
@@ -56,7 +56,7 @@ inline assets::DigimonTable madeUpDigimon() {
   return table;
 }
 
-struct Adapters {
+struct BattleRigAdapters {
   BattleAdapter* battle = nullptr;
   InventoryAdapter* inventory = nullptr;
 };
@@ -64,7 +64,7 @@ struct Adapters {
 // The inventory and battle adapters, in that order, the inventory's evolution items going to
 // `evolution`.
 inline std::vector<std::unique_ptr<SessionSystem>>
-battleSystems(const TestPacks& packs, Adapters& adapters, EvolutionAdapter* evolution) {
+battleSystems(const TestPacks& packs, BattleRigAdapters& adapters, EvolutionAdapter* evolution) {
   auto inventory = fixtureInventory(packs, evolution);
   auto battle =
       std::make_unique<BattleAdapter>(BattleAdapterDesc{.files = &packs.files(),
@@ -76,17 +76,10 @@ battleSystems(const TestPacks& packs, Adapters& adapters, EvolutionAdapter* evol
 }
 
 inline std::unique_ptr<GameSession>
-sessionWithBattle(const TestPacks& packs, Adapters& adapters,
+sessionWithBattle(const TestPacks& packs, BattleRigAdapters& adapters,
                   game::save::MemorySaveStorage* storage = nullptr,
                   std::string_view rulesetId = "original") {
   return newGameWith(packs, battleSystems(packs, adapters, nullptr), storage, 7, rulesetId);
-}
-
-template <typename Change>
-void changePartner(GameSession& session, Change change) {
-  game::partner::PartnerState state = session.partner().state();
-  change(state);
-  REQUIRE(session.partner().lineage().restore(state).has_value());
 }
 
 inline game::battle::BattleResult victory() {
@@ -95,7 +88,7 @@ inline game::battle::BattleResult victory() {
   result.partnerHp = 40;
   result.partnerMp = 30;
   result.statGains = {10, 0, 3, 0, 0, 2};
-  result.bits = Bits;
+  result.bits = BattleRigBits;
   result.drops = {{.item = "tonic", .species = "foe", .position = {.x = 100, .z = 600}}};
   result.learnedMoves = {"dynamite_kick", "punch"};
   result.care = {.happiness = 2, .discipline = 0, .tiredness = 5, .battles = 1};

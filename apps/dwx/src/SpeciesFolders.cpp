@@ -22,12 +22,12 @@ constexpr std::string_view RaiseTable = "data/raise";
 constexpr std::string_view EvolutionTable = "data/evolution";
 constexpr std::string_view ChartTable = "data/evolution_chart";
 constexpr std::string_view SkeletonTable = "data/skeletons";
-constexpr std::string_view MainText = "text/en/main";
+constexpr std::string_view SpeciesMainText = "text/en/main";
 constexpr std::string_view NamePrefix = "digimon_names.";
 constexpr std::string_view SkeletonSection = "skeletons";
 constexpr std::string_view SkeletonSpecies = "digimon";
 constexpr std::string_view BonesKey = "bones";
-constexpr std::string_view YamlExtension = "yaml";
+constexpr std::string_view SpeciesYamlExtension = "yaml";
 
 OutputFile* findOutput(ExtractionRun& run, std::string_view id) {
   const auto found = std::ranges::find_if(
@@ -35,7 +35,7 @@ OutputFile* findOutput(ExtractionRun& run, std::string_view id) {
   return found == run.outputs.end() ? nullptr : &*found;
 }
 
-std::string_view textOf(const OutputFile& output) {
+std::string_view outputTextOf(const OutputFile& output) {
   return {reinterpret_cast<const char*>(output.bytes.data()), output.bytes.size()};
 }
 
@@ -44,7 +44,7 @@ core::Result<std::optional<YamlNode>> parsed(ExtractionRun& run, std::string_vie
   if (output == nullptr) {
     return std::optional<YamlNode>{};
   }
-  auto document = core::parseYaml(textOf(*output));
+  auto document = core::parseYaml(outputTextOf(*output));
   if (!document) {
     return core::fail(std::format("{}: {}", id, document.error().message));
   }
@@ -111,7 +111,7 @@ void addSkeletons(const YamlNode& skeletons, assets::FolderDocuments& folders) {
 }
 
 core::Result<OutputFile> folderOutput(std::string_view path, const YamlNode& document) {
-  const std::string_view id = path.substr(0, path.size() - YamlExtension.size() - 1);
+  const std::string_view id = path.substr(0, path.size() - SpeciesYamlExtension.size() - 1);
   auto assetId = assets::AssetId::parse(id);
   if (!assetId) {
     return core::fail(std::format("{}: {}", path, assetId.error().message));
@@ -122,7 +122,7 @@ core::Result<OutputFile> folderOutput(std::string_view path, const YamlNode& doc
   }
   const auto bytes = std::as_bytes(std::span{*text});
   return OutputFile{.id = std::move(*assetId),
-                    .extension = std::string{YamlExtension},
+                    .extension = std::string{SpeciesYamlExtension},
                     .bytes = {bytes.begin(), bytes.end()}};
 }
 
@@ -137,7 +137,7 @@ core::Result<assets::FolderDocuments> speciesFolders(ExtractionRun& run, YamlNod
     }
     *slot = std::move(*document);
   }
-  auto text = parsed(run, MainText);
+  auto text = parsed(run, SpeciesMainText);
   if (!text) {
     return std::unexpected{text.error()};
   }
@@ -160,7 +160,7 @@ core::Result<assets::FolderDocuments> speciesFolders(ExtractionRun& run, YamlNod
 
 void replaceInReports(ExtractionRun& run, const std::set<std::string, std::less<>>& removed,
                       std::vector<std::string> added) {
-  const std::string anchor = std::format("{}.{}", DigimonTable, YamlExtension);
+  const std::string anchor = std::format("{}.{}", DigimonTable, SpeciesYamlExtension);
   for (FileReport& report : run.files) {
     const bool owner = std::ranges::contains(report.outputs, anchor);
     std::erase_if(report.outputs,
@@ -189,13 +189,13 @@ core::Result<void> splitSpeciesTables(ExtractionRun& run) {
   if (!folders) {
     return std::unexpected{folders.error()};
   }
-  if (OutputFile* text = findOutput(run, MainText); text != nullptr) {
-    text->bytes = withoutNames(textOf(*text));
+  if (OutputFile* text = findOutput(run, SpeciesMainText); text != nullptr) {
+    text->bytes = withoutNames(outputTextOf(*text));
   }
   std::set<std::string, std::less<>> removed;
   for (const std::string_view id :
        {DigimonTable, RaiseTable, EvolutionTable, ChartTable, SkeletonTable}) {
-    removed.insert(std::format("{}.{}", id, YamlExtension));
+    removed.insert(std::format("{}.{}", id, SpeciesYamlExtension));
   }
   std::erase_if(run.outputs, [&removed](const OutputFile& output) {
     return removed.contains(outputPath(output));

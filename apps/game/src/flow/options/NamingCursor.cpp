@@ -7,7 +7,6 @@
 namespace dwe::app {
 namespace {
 
-constexpr std::string_view Prefix = "naming_box";
 constexpr std::array<std::string_view, 4> MoveActions{"move_up", "move_down", "move_left",
                                                       "move_right"};
 // From a button the cursor goes into the grid on this row: right to the left side's first column,
@@ -85,12 +84,12 @@ std::optional<std::string> NamingCursor::repeat(const input::InputState& input, 
 
 void NamingCursor::addSettings(screens::ScreenSettings& settings, std::size_t columns) const {
   const std::optional<NamingButton>& button = spot_.button;
-  settings.push_back({.name = std::format("{}.cursor_row", Prefix),
+  settings.push_back({.name = std::format("{}.cursor_row", NamingSettingPrefix),
                       .value = button ? NoCell : static_cast<double>(spot_.row)});
   settings.push_back(
-      {.name = std::format("{}.cursor_column", Prefix),
+      {.name = std::format("{}.cursor_column", NamingSettingPrefix),
        .value = button ? NoCell : static_cast<double>((spot_.side * columns) + spot_.column)});
-  settings.push_back({.name = std::format("{}.cursor_button", Prefix),
+  settings.push_back({.name = std::format("{}.cursor_button", NamingSettingPrefix),
                       .value = button ? static_cast<double>(std::to_underlying(*button)) : NoCell});
 }
 

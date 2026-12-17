@@ -126,7 +126,7 @@ SleepState readSleep(YamlReader& reader, const YamlNode& root) {
           .missedSleepHours = integer(reader, *node, MissedSleepHoursKey)};
 }
 
-HungerState readHunger(YamlReader& reader, const YamlNode& root) {
+HungerState readHungerState(YamlReader& reader, const YamlNode& root) {
   const YamlNode* node = nullptr;
   if (!group(reader, root, HungerKey,
              {FoodLevelKey, NextHungerHourKey, WindowStepsKey, EnergyKey, EmptyStomachKey,
@@ -169,7 +169,7 @@ HealthState readHealth(YamlReader& reader, const YamlNode& root) {
           .timesSick = integer(reader, *node, TimesSickKey)};
 }
 
-MoodState readMood(YamlReader& reader, const YamlNode& root) {
+MoodState readMoodState(YamlReader& reader, const YamlNode& root) {
   const YamlNode* node = nullptr;
   if (!group(reader, root, MoodKey,
              {HappinessKey, DisciplineKey, TirednessKey, SubTirednessKey, AreaFramesKey,
@@ -261,10 +261,10 @@ core::Result<PartnerState> fromYaml(const YamlNode& node) {
   state.stats = readPartnerStats(reader, node);
   state.conditions = readConditions(reader, node);
   state.sleep = readSleep(reader, node);
-  state.hunger = readHunger(reader, node);
+  state.hunger = readHungerState(reader, node);
   state.toilet = readToilet(reader, node);
   state.health = readHealth(reader, node);
-  state.mood = readMood(reader, node);
+  state.mood = readMoodState(reader, node);
   state.life = readLife(reader, node);
   state.evolution = readEvolution(reader, node);
   state.training = readTraining(reader, node);

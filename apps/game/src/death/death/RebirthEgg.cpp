@@ -19,8 +19,6 @@ namespace {
 constexpr std::int32_t EggFillFrom = 100;
 constexpr std::int32_t EggFillTo = 132;
 constexpr std::int32_t EggFullFrom = 130;
-constexpr std::int32_t HatchFrame = 132;
-constexpr std::int32_t SwapFrame = 152;
 constexpr std::int32_t StreaksUntil = 147;
 constexpr std::int32_t StreaksFrom = 5;
 constexpr std::int32_t StreaksFadeTo = 150;
@@ -36,7 +34,6 @@ constexpr std::array<std::int8_t, 47> PieceTable = [] {
   return table;
 }();
 constexpr std::int32_t PiecesPerEgg = 6;
-constexpr std::int32_t FullShare = 16;
 
 // doo2.c: a broken piece lives 41 frames, its shade from 128 down to 54; its faces move by their
 // normal over 240 (speed 80 times 3) and fall faster each frame; at most 6 pieces.
@@ -136,16 +133,16 @@ void RebirthEgg::step(std::int32_t frame, std::int32_t slot,
   }
   streaks_ = 0;
   if (frame > EggFillFrom && frame <= EggFillTo) {
-    share_ = frame >= EggFullFrom ? FullShare
-                                  : originalLerp(1, FullShare, EggFillFrom, EggFillTo, frame);
+    share_ = frame >= EggFullFrom ? DeathFullShare
+                                  : originalLerp(1, DeathFullShare, EggFillFrom, EggFillTo, frame);
   }
-  if (frame == HatchFrame) {
+  if (frame == DeathHatchFrame) {
     // DOO2_releaseAllShardSets.
     shards_.clear();
   }
-  if (frame > HatchFrame && frame <= SwapFrame && frame < StreaksUntil) {
+  if (frame > DeathHatchFrame && frame <= DeathSwapFrame && frame < StreaksUntil) {
     // Phase 0xCE: sparks while the egg is opening.
-    streaks_ = originalLerp(StreaksFrom, 0, HatchFrame, StreaksFadeTo, frame);
+    streaks_ = originalLerp(StreaksFrom, 0, DeathHatchFrame, StreaksFadeTo, frame);
   }
   if (frame >= BreakFrom && frame - BreakFrom < static_cast<std::int32_t>(PieceTable.size())) {
     // Phase 0xD0: the egg breaks around the baby.

@@ -15,7 +15,7 @@
 #include "SessionRig.hpp"
 #include "session_fixture.hpp"
 
-using dwe::game::partner::EventKind;
+using PartnerLifeEventKind = dwe::game::partner::EventKind;
 using dwe::game::partner::PartnerEvent;
 using dwe::game::save::AutosaveReason;
 using dwe::game::save::MemorySaveStorage;
@@ -26,7 +26,7 @@ using namespace dwe::session::testing::session_rig;
 namespace {
 
 // The partner's events of up to 120 ticks, until one of `kind`.
-std::vector<PartnerEvent> eventsUntil(GameSession& session, EventKind kind) {
+std::vector<PartnerEvent> eventsUntil(GameSession& session, PartnerLifeEventKind kind) {
   std::vector<PartnerEvent> events;
   for (std::int32_t step = 0; step < 120 && !has(events, kind); ++step) {
     session.tick(Tick);
@@ -42,9 +42,9 @@ TEST_CASE("a partner that dies is reborn as a baby") {
   const TestPacks packs;
   const auto session = newGame(packs, nullptr);
   makePartnerDie(*session);
-  const std::vector<PartnerEvent> events = eventsUntil(*session, EventKind::Reborn);
-  CHECK(has(events, EventKind::Died));
-  CHECK(has(events, EventKind::Reborn));
+  const std::vector<PartnerEvent> events = eventsUntil(*session, PartnerLifeEventKind::Reborn);
+  CHECK(has(events, PartnerLifeEventKind::Died));
+  CHECK(has(events, PartnerLifeEventKind::Reborn));
   CHECK(session->partner().alive());
   constexpr std::array<std::string_view, 4> Babies{"bota", "puni", "poyo", "yura"};
   CHECK(std::ranges::find(Babies, session->partner().state().species) != Babies.end());
@@ -63,7 +63,7 @@ TEST_CASE("the partner's events wait for the game to take them, whatever the tic
   session->tick(Tick);
   session->tick(Tick);
   const std::vector<PartnerEvent> events = session->care().takePartnerEvents();
-  CHECK(has(events, EventKind::Died));
+  CHECK(has(events, PartnerLifeEventKind::Died));
   CHECK(session->care().takePartnerEvents().empty());
 }
 
@@ -71,8 +71,8 @@ TEST_CASE("a partner whose death the story plays waits for the story's rebirth a
   const TestPacks packs;
   const auto session = newGame(packs, nullptr);
   makePartnerDieInStory(*session);
-  const std::vector<PartnerEvent> events = eventsUntil(*session, EventKind::Died);
-  REQUIRE(has(events, EventKind::Died));
+  const std::vector<PartnerEvent> events = eventsUntil(*session, PartnerLifeEventKind::Died);
+  REQUIRE(has(events, PartnerLifeEventKind::Died));
   session->tick(Tick);
   CHECK_FALSE(session->partner().alive());
   constexpr std::size_t LastEgg = 3;

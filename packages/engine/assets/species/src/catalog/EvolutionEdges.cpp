@@ -7,7 +7,7 @@ namespace dwe::species {
 
 namespace {
 
-constexpr std::int32_t NoRequirement = -1;
+constexpr std::int32_t EdgeNoRequirement = -1;
 constexpr std::int32_t BattlesAreMaximum = 0x01;
 constexpr std::int32_t CareIsMaximum = 0x10;
 
@@ -49,12 +49,12 @@ void replaceOrAdd(std::vector<Row>& rows, Row row) {
 
 assets::EvolutionRequirementEntry requirementOf(const SpeciesEdge& edge) {
   const EdgeRequirements& needs = edge.requirements;
-  const SpeciesStats stats = needs.stats.value_or(SpeciesStats{.hp = NoRequirement,
-                                                               .mp = NoRequirement,
-                                                               .offense = NoRequirement,
-                                                               .defense = NoRequirement,
-                                                               .speed = NoRequirement,
-                                                               .brains = NoRequirement});
+  const SpeciesStats stats = needs.stats.value_or(SpeciesStats{.hp = EdgeNoRequirement,
+                                                               .mp = EdgeNoRequirement,
+                                                               .offense = EdgeNoRequirement,
+                                                               .defense = EdgeNoRequirement,
+                                                               .speed = EdgeNoRequirement,
+                                                               .brains = EdgeNoRequirement});
   return {.target = edge.to,
           .index = std::nullopt,
           .digimon = edge.from,
@@ -65,11 +65,11 @@ assets::EvolutionRequirementEntry requirementOf(const SpeciesEdge& edge) {
           .speed = stats.speed,
           .brain = stats.brains,
           .care = needs.careMistakesMax.value_or(0),
-          .weight = needs.weight.value_or(NoRequirement),
-          .discipline = needs.discipline.value_or(NoRequirement),
-          .happiness = needs.happiness.value_or(NoRequirement),
-          .battles = needs.battlesMax.value_or(needs.battlesMin.value_or(NoRequirement)),
-          .techs = needs.techniques.value_or(NoRequirement),
+          .weight = needs.weight.value_or(EdgeNoRequirement),
+          .discipline = needs.discipline.value_or(EdgeNoRequirement),
+          .happiness = needs.happiness.value_or(EdgeNoRequirement),
+          .battles = needs.battlesMax.value_or(needs.battlesMin.value_or(EdgeNoRequirement)),
+          .techs = needs.techniques.value_or(EdgeNoRequirement),
           .flags = (needs.careMistakesMax ? CareIsMaximum : 0) |
                    (needs.battlesMax ? BattlesAreMaximum : 0)};
 }

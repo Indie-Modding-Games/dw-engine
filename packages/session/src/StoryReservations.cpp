@@ -27,7 +27,7 @@ constexpr std::array ClaimKeys{ClaimKey{"triggers", StoryClaimKind::Trigger},
                                ClaimKey{"variables", StoryClaimKind::Variable},
                                ClaimKey{"wide_registers", StoryClaimKind::WideRegister}};
 
-std::string_view kindName(StoryClaimKind kind) {
+std::string_view claimKindName(StoryClaimKind kind) {
   switch (kind) {
   case StoryClaimKind::Trigger:
     return "triggers";
@@ -115,7 +115,8 @@ std::vector<std::string> storyClaimOverlaps(const std::vector<StoryClaim>& claim
       overlaps.push_back(std::format(
           "story: packs '{}' and '{}' both claim {} {}-{}; their stories may change each other's "
           "state",
-          a.pack, b.pack, kindName(a.kind), std::max(a.first, b.first), std::min(a.last, b.last)));
+          a.pack, b.pack, claimKindName(a.kind), std::max(a.first, b.first),
+          std::min(a.last, b.last)));
     }
   }
   return overlaps;

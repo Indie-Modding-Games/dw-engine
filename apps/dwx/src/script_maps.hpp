@@ -5,6 +5,7 @@
 
 #include <cstdint>
 #include <span>
+#include <string_view>
 #include <vector>
 
 #include "extractor.hpp"
@@ -12,6 +13,10 @@
 // Which field maps run which event scripts, so an extractor can tell where the original does
 // something a script asks for (script_interp.c: tickScript).
 namespace dwe::dwx {
+
+// The disc files that hold the scripts.
+inline constexpr std::string_view MapHeadPath = "SCN/MAPHEAD.SCN";
+inline constexpr std::string_view ScriptPackPath = "SCN/DG.SCN";
 
 struct ScriptCode {
   std::uint16_t id = 0;

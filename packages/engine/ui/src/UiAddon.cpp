@@ -17,7 +17,7 @@
 namespace dwe::ui {
 namespace {
 
-constexpr std::size_t MaxNameLength = 64;
+constexpr std::size_t AddonMaxNameLength = 64;
 constexpr std::size_t MaxVersionLength = 32;
 constexpr std::size_t MaxDocuments = 128;
 
@@ -212,7 +212,7 @@ core::Result<UiAddon> parseUiAddon(std::string_view yaml, std::string_view folde
   reader.expectKeys(*tree, messages::UiAddonWhat, {"id", "name", "version", "ui_api", "type"},
                     {"screens", "documents"});
   addon.id = plainName(reader, reader.field(*tree, "id"), messages::BadUiAddonId);
-  addon.name = shownText(reader, reader.field(*tree, "name"), MaxNameLength);
+  addon.name = shownText(reader, reader.field(*tree, "name"), AddonMaxNameLength);
   addon.version = shownText(reader, reader.field(*tree, "version"), MaxVersionLength);
   readUiApi(reader, reader.field(*tree, "ui_api"), addon);
   readType(reader, reader.field(*tree, "type"), addon);

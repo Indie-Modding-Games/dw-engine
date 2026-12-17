@@ -12,6 +12,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <format>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -20,8 +21,6 @@
 
 #include "LogCounter.hpp"
 #include "packages/engine/assets/tests/map_documents.hpp"
-
-using namespace dwe;
 
 namespace {
 
@@ -72,17 +71,17 @@ sounds:
          std::to_string(value) + ", program: 0, note: 60, tones: [0]}\n";
 }
 
-void addBank(assets::MemoryFileSystem& memory, const std::string& folder, int value) {
+void addBank(dwe::assets::MemoryFileSystem& memory, const std::string& folder, int value) {
   memory.addFile("pack/sound/" + folder + "/bank_meta.yaml", bankMeta(value));
   memory.addFile("pack/sound/" + folder + "/sample_001.wav", shortWav());
 }
 
 // Fills the pack with the map table, the system bank and the bank of sound_id 9, and mounts it.
-assets::VirtualFileSystem mountedPack(assets::MemoryFileSystem& memory) {
+dwe::assets::VirtualFileSystem mountedPack(dwe::assets::MemoryFileSystem& memory) {
   memory.addFile("pack/pack.yaml", "id: base\nversion: 1.0.0\nlayer: base\n");
   // A pack that is not the engine's own names the maps it adds after itself and leaves their
   // numbers to the engine.
-  std::string maps{assets::testing::FixtureTable};
+  std::string maps{dwe::assets::testing::FixtureTable};
   for (const std::string_view id : {"twna01", "room08", "map_119"}) {
     const std::string quoted = std::format("\"{}\"", id);
     maps.replace(maps.find(quoted), quoted.size(), std::format("\"base:{}\"", id));
@@ -95,20 +94,20 @@ assets::VirtualFileSystem mountedPack(assets::MemoryFileSystem& memory) {
   addBank(memory, "esall/009", 5);
   addBank(memory, "sb", 34);
   const std::vector<std::filesystem::path> roots{"pack"};
-  return assets::VirtualFileSystem::mount(memory, roots).value();
+  return dwe::assets::VirtualFileSystem::mount(memory, roots).value();
 }
 
 struct SoundRig {
-  assets::MemoryFileSystem memory;
-  assets::VirtualFileSystem files{mountedPack(memory)};
-  audio::Audio audio{std::make_unique<audio::NullOutput>()};
+  dwe::assets::MemoryFileSystem memory;
+  dwe::assets::VirtualFileSystem files{mountedPack(memory)};
+  dwe::audio::Audio audio{std::make_unique<dwe::audio::NullOutput>()};
 };
 
 } // namespace
 
 TEST_CASE("the story's slots play the system bank and the bank of the map") {
   SoundRig rig;
-  session::SessionSound sound{rig.audio, rig.files};
+  dwe::session::SessionSound sound{rig.audio, rig.files};
 
   sound.playSound(0, 3);
   CHECK(rig.audio.activeVoiceCount() == 1);
@@ -132,7 +131,7 @@ TEST_CASE("the story's slots play the system bank and the bank of the map") {
 
 TEST_CASE("a battle holds the battle bank in slot 8, and held sounds keep a handle") {
   SoundRig rig;
-  session::SessionSound sound{rig.audio, rig.files};
+  dwe::session::SessionSound sound{rig.audio, rig.files};
   sound.enterMap("base:twna01");
   sound.startBattleBank();
   // The map's sound 5 is not in the battle bank; the battle's 34 is.
@@ -157,10 +156,10 @@ TEST_CASE("a battle holds the battle bank in slot 8, and held sounds keep a hand
 TEST_CASE("a won battle gives slot 8 back to the map's bank; a fled one keeps the battle's") {
   SoundRig rig;
   addBank(rig.memory, "esall/021", 1);
-  const assets::VirtualFileSystem files =
-      assets::VirtualFileSystem::mount(rig.memory, std::vector<std::filesystem::path>{"pack"})
+  const dwe::assets::VirtualFileSystem files =
+      dwe::assets::VirtualFileSystem::mount(rig.memory, std::vector<std::filesystem::path>{"pack"})
           .value();
-  session::SessionSound sound{rig.audio, files};
+  dwe::session::SessionSound sound{rig.audio, files};
   sound.enterMap("base:twna01");
   // Routine 51's bank (0x15) in slot 8: the map's sound 5 is not in it.
   sound.useSceneBank(0x15);
@@ -194,16 +193,17 @@ namespace {
 
 // How many warnings the log has from now on.
 std::shared_ptr<const std::size_t> countWarnings() {
-  return session::testing::countLogLines([](core::LogLevel level, std::string_view /*message*/) {
-    return level == core::LogLevel::Warning;
-  });
+  return dwe::session::testing::countLogLines(
+      [](dwe::core::LogLevel level, std::string_view /*message*/) {
+        return level == dwe::core::LogLevel::Warning;
+      });
 }
 
 } // namespace
 
 TEST_CASE("a sound or a bank that fails warns once, across maps too") {
   SoundRig rig;
-  session::SessionSound sound{rig.audio, rig.files};
+  dwe::session::SessionSound sound{rig.audio, rig.files};
   sound.enterMap("base:room08");
   const auto warnings = countWarnings();
   sound.playSound(1, 3);
@@ -223,7 +223,7 @@ TEST_CASE("a sound or a bank that fails warns once, across maps too") {
 namespace {
 
 // A species bank (sound/vlall or sound/vball) that the given species use, as dwx writes used_by.
-void addSpeciesBank(assets::MemoryFileSystem& memory, const std::string& folder, int value,
+void addSpeciesBank(dwe::assets::MemoryFileSystem& memory, const std::string& folder, int value,
                     std::string_view users, bool fallback = false) {
   std::string meta = bankMeta(value) + "used_by:\n  types:\n" + std::string{users};
   if (fallback) {
@@ -233,7 +233,13 @@ void addSpeciesBank(assets::MemoryFileSystem& memory, const std::string& folder,
   memory.addFile("pack/sound/" + folder + "/sample_001.wav", shortWav());
 }
 
-assets::VirtualFileSystem speciesPack(assets::MemoryFileSystem& memory) {
+// The species banks, after whatever banks `addBanks` adds first, mounted.
+dwe::assets::VirtualFileSystem
+speciesPack(dwe::assets::MemoryFileSystem& memory,
+            const std::function<void(dwe::assets::MemoryFileSystem&)>& addBanks) {
+  if (addBanks) {
+    addBanks(memory);
+  }
   addSpeciesBank(memory, "vlall/001", 49, "  - {type: 3, id: \"agum\"}\n");
   addSpeciesBank(memory, "vlall/015", 7, "  - {type: 14, id: \"monz\"}\n", true);
   addSpeciesBank(memory, "vball/002", 50,
@@ -242,13 +248,23 @@ assets::VirtualFileSystem speciesPack(assets::MemoryFileSystem& memory) {
   return mountedPack(memory);
 }
 
+// The species banks and the session's sound on them.
+struct SpeciesSoundRig {
+  explicit SpeciesSoundRig(const std::function<void(dwe::assets::MemoryFileSystem&)>& addBanks = {})
+      : files{speciesPack(memory, addBanks)} {}
+
+  dwe::assets::MemoryFileSystem memory;
+  dwe::assets::VirtualFileSystem files;
+  dwe::audio::Audio audio{std::make_unique<dwe::audio::NullOutput>()};
+  dwe::session::SessionSound sound{audio, files};
+};
+
 } // namespace
 
 TEST_CASE("slots 3 and 4 hold the partner's species banks, 5 to 7 the last battle's enemies'") {
-  assets::MemoryFileSystem memory;
-  const assets::VirtualFileSystem files = speciesPack(memory);
-  audio::Audio audio{std::make_unique<audio::NullOutput>()};
-  session::SessionSound sound{audio, files};
+  SpeciesSoundRig rig;
+  dwe::audio::Audio& audio = rig.audio;
+  dwe::session::SessionSound& sound = rig.sound;
   std::string partner = "agum";
   sound.attachPartner([&partner] { return partner; });
 
@@ -283,10 +299,9 @@ TEST_CASE("slots 3 and 4 hold the partner's species banks, 5 to 7 the last battl
 }
 
 TEST_CASE("slots 3 and 4 keep the old form's banks while the evolution scene holds them") {
-  assets::MemoryFileSystem memory;
-  const assets::VirtualFileSystem files = speciesPack(memory);
-  audio::Audio audio{std::make_unique<audio::NullOutput>()};
-  session::SessionSound sound{audio, files};
+  SpeciesSoundRig rig;
+  dwe::audio::Audio& audio = rig.audio;
+  dwe::session::SessionSound& sound = rig.sound;
   // The partner is the new form (Monzaemon here) from the scene's start.
   std::string partner = "monz";
   sound.attachPartner([&partner] { return partner; });
@@ -319,10 +334,9 @@ TEST_CASE("slots 3 and 4 keep the old form's banks while the evolution scene hol
 }
 
 TEST_CASE("a slot from 5 to 7 takes the vball entry of a species number") {
-  assets::MemoryFileSystem memory;
-  const assets::VirtualFileSystem files = speciesPack(memory);
-  audio::Audio audio{std::make_unique<audio::NullOutput>()};
-  session::SessionSound sound{audio, files};
+  SpeciesSoundRig rig;
+  dwe::audio::Audio& audio = rig.audio;
+  dwe::session::SessionSound& sound = rig.sound;
   // script_interp.c:1845: routine 51: readVBALLSection(5, 0x73); here number 17's entry.
   sound.useSpeciesBank(5, 17);
   sound.playSound(5, 51);
@@ -337,11 +351,11 @@ TEST_CASE("a slot from 5 to 7 takes the vball entry of a species number") {
 
 TEST_CASE("a map the table did not have when it was read is looked up again") {
   SoundRig rig;
-  session::SessionSound sound{rig.audio, rig.files};
+  dwe::session::SessionSound sound{rig.audio, rig.files};
   sound.enterMap("base:twna01");
   // A map editor adds a map (here: renames twna01, whose sound_id is 9) and the game reloads.
   const std::vector<std::byte> bytes =
-      rig.files.read(assets::AssetId::parse("data/maps").value()).value();
+      rig.files.read(dwe::assets::AssetId::parse("data/maps").value()).value();
   std::string maps(reinterpret_cast<const char*>(bytes.data()), bytes.size());
   const std::string_view old = "\"base:twna01\"";
   maps.replace(maps.find(old), old.size(), "\"base:twna02\"");
@@ -355,19 +369,19 @@ namespace {
 
 // The sample species' own sound file, an Ogg Opus one.
 std::vector<std::byte> sampleOgg() {
-  const assets::DiskFileSystem disk;
+  const dwe::assets::DiskFileSystem disk;
   return disk
       .readFile(std::filesystem::path{DWE_SPECIES_EXAMPLES} / "sample.pebblemon/sounds/happy.ogg")
       .value();
 }
 
 // An installed species' own bank, as its pack gives it (species::speciesSoundBank).
-void addInstalledBank(assets::MemoryFileSystem& memory, std::string_view folder,
-                      const std::vector<species::SpeciesSoundFile>& files,
+void addInstalledBank(dwe::assets::MemoryFileSystem& memory, std::string_view folder,
+                      const std::vector<dwe::species::SpeciesSoundFile>& files,
                       const std::optional<std::string>& like) {
   memory.addFile(std::format("pack/digimon/{}/bank_meta.yaml", folder),
-                 species::speciesSoundBank(files, like));
-  for (const species::SpeciesSoundFile& file : files) {
+                 dwe::species::speciesSoundBank(files, like));
+  for (const dwe::species::SpeciesSoundFile& file : files) {
     memory.addFile(std::format("pack/digimon/{}/{}", folder, file.file), sampleOgg());
   }
 }
@@ -376,17 +390,17 @@ void addInstalledBank(assets::MemoryFileSystem& memory, std::string_view folder,
 
 TEST_CASE("an installed species plays its own sounds, then the base species it is like, then the "
           "generic ones") {
-  assets::MemoryFileSystem memory;
-  addSpeciesBank(memory, "vball/014", 53, "  - {type: 14, id: \"monz\"}\n");
-  addBank(memory, "sl", 16);
-  addInstalledBank(memory, "rivarux/pteromon",
-                   {{.key = "complain", .file = "sounds/complain.ogg", .rate = 48000},
-                    {.key = "step", .file = "step.ogg", .rate = 48000}},
-                   "agum");
-  addInstalledBank(memory, "rivarux/fluffymon", {}, "agum");
-  const assets::VirtualFileSystem files = speciesPack(memory);
-  audio::Audio audio{std::make_unique<audio::NullOutput>()};
-  session::SessionSound sound{audio, files};
+  SpeciesSoundRig rig{[](dwe::assets::MemoryFileSystem& memory) {
+    addSpeciesBank(memory, "vball/014", 53, "  - {type: 14, id: \"monz\"}\n");
+    addBank(memory, "sl", 16);
+    addInstalledBank(memory, "rivarux/pteromon",
+                     {{.key = "complain", .file = "sounds/complain.ogg", .rate = 48000},
+                      {.key = "step", .file = "step.ogg", .rate = 48000}},
+                     "agum");
+    addInstalledBank(memory, "rivarux/fluffymon", {}, "agum");
+  }};
+  dwe::audio::Audio& audio = rig.audio;
+  dwe::session::SessionSound& sound = rig.sound;
   std::string partner = "rivarux:pteromon";
   sound.attachPartner([&partner] { return partner; });
   std::size_t played = 0;
@@ -411,7 +425,7 @@ TEST_CASE("an installed species plays its own sounds, then the base species it i
   sound.useEnemyBanks(pteromon);
   sound.useAllyBanks(pteromon);
   CHECK(plays(5, 96));
-  CHECK(plays(session::FirstAllySoundSlot, 50));
+  CHECK(plays(dwe::session::FirstAllySoundSlot, 50));
 
   // `like` alone: agum's sounds and the generic ones, nothing of its own.
   partner = "rivarux:fluffymon";

@@ -9,7 +9,7 @@
 
 using dwe::session::testing::errorOf;
 using dwe::session::testing::TestPacks;
-namespace rig = dwe::session::testing::battle_rig;
+namespace traits_rig = dwe::session::testing::battle_rig;
 
 namespace {
 
@@ -31,8 +31,8 @@ TestPacks traitPacks() {
 
 TEST_CASE("traits: the partner fights with its own, a species' trait holds up to its level") {
   const TestPacks packs = traitPacks();
-  rig::Adapters adapters;
-  auto session = rig::sessionWithBattle(packs, adapters, nullptr, "traited");
+  traits_rig::BattleRigAdapters adapters;
+  auto session = traits_rig::sessionWithBattle(packs, adapters, nullptr, "traited");
   const auto& forms = adapters.battle->tables().forms();
   CHECK(forms.traitsOf("agum", 3).meleeDamagePercent == 20);
   CHECK(forms.traitsOf("foe", 1).damageTakenPercent == -10);
@@ -44,7 +44,7 @@ TEST_CASE("traits: the partner fights with its own, a species' trait holds up to
   REQUIRE_MESSAGE(partner.has_value(), errorOf(partner));
   CHECK(partner->traits == session->partner().traits().effects);
 
-  auto battle = adapters.battle->start(*session, rig::duelWithFoe());
+  auto battle = adapters.battle->start(*session, traits_rig::duelWithFoe());
   REQUIRE_MESSAGE(battle.has_value(), errorOf(battle));
   CHECK(battle->state().partner().combatant.traits.meleeDamagePercent == 20);
   CHECK(battle->state().fighters.at(1).combatant.traits == dwe::ruleset::TraitEffects{});
@@ -52,8 +52,8 @@ TEST_CASE("traits: the partner fights with its own, a species' trait holds up to
 
 TEST_CASE("traits: a ruleset without them gives the partner none") {
   const TestPacks packs;
-  rig::Adapters adapters;
-  auto session = rig::sessionWithBattle(packs, adapters);
+  traits_rig::BattleRigAdapters adapters;
+  auto session = traits_rig::sessionWithBattle(packs, adapters);
   CHECK(session->partner().traits().held.empty());
   auto partner = adapters.battle->fighters().partnerCombatant(*session);
   REQUIRE_MESSAGE(partner.has_value(), errorOf(partner));

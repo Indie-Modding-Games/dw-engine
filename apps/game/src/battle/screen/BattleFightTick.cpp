@@ -66,7 +66,7 @@ namespace dwe::app {
 namespace {
 
 // btl.c: loadBattleData: the partner's species bank is in slot 4 and enemy i's in slot 4 + i.
-constexpr std::int64_t PartnerSoundSlot = 4;
+constexpr std::int64_t FightPartnerSoundSlot = 4;
 
 } // namespace
 
@@ -233,7 +233,7 @@ bool reacting(const BattleScreenState& s) {
 // partner's and the NPCs' entities, which the battle moves, turns and animates itself).
 void takeFigures(BattleScreenState& s) {
   const game::battle::BattleState& state = s.fight.battle->state();
-  s.fight.figures = fighterFiguresOf(state, PartnerSoundSlot);
+  s.fight.figures = fighterFiguresOf(state, FightPartnerSoundSlot);
   s.fight.partnerStance = static_cast<std::uint32_t>(game::battle::stanceClipOf(state.partner()));
 }
 

@@ -11,7 +11,7 @@ namespace dwe::app {
 namespace {
 
 namespace coop = game::coop;
-using game::battle::EventKind;
+using BattleEventKind = game::battle::EventKind;
 using game::battle::HitParticles;
 using game::battle::Pose;
 
@@ -42,7 +42,7 @@ void addCueEvent(game::battle::BattleEvents& events, const coop::BattleCue& cue,
   switch (cue.kind) {
   case coop::BattleCueKind::Attack:
     if (cue.move < moveCount) {
-      events.push_back({.kind = EventKind::AttackStarted,
+      events.push_back({.kind = BattleEventKind::AttackStarted,
                         .fighter = cue.fighter,
                         .other = cue.other,
                         .move = cue.move});
@@ -50,14 +50,14 @@ void addCueEvent(game::battle::BattleEvents& events, const coop::BattleCue& cue,
     break;
   case coop::BattleCueKind::Landed:
     if (cue.other) {
-      events.push_back({.kind = EventKind::AttackLanded,
+      events.push_back({.kind = BattleEventKind::AttackLanded,
                         .fighter = *cue.other,
                         .other = cue.fighter,
                         .move = std::nullopt});
     }
     break;
   case coop::BattleCueKind::Struck:
-    events.push_back({.kind = EventKind::AttackHit,
+    events.push_back({.kind = BattleEventKind::AttackHit,
                       .fighter = cue.fighter,
                       .other = std::nullopt,
                       .move = std::nullopt});

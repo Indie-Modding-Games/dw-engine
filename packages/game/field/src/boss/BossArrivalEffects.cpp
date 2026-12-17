@@ -7,8 +7,8 @@ namespace dwe::game::field {
 
 namespace {
 
-constexpr std::int32_t One = 4096;
-constexpr std::int32_t QuarterTurn512 = 0x80;
+constexpr std::int32_t EffectsOne = 4096;
+constexpr std::int32_t EffectsQuarterTurn512 = 0x80;
 // EAB_tickBuildupRing and EAB_tickSpawnRing: the frames a ring lives.
 constexpr std::int32_t BuildupRingLife = 0x12;
 constexpr std::int32_t SpawnRingLife = 9;
@@ -50,15 +50,15 @@ std::int32_t sin512(std::int32_t angle) {
 }
 
 BossRingScale bossRingScale(const BossRing& ring) {
-  const std::int32_t rise = sin512(effectLerp(0, QuarterTurn512, 1, RingGrowth, ring.timer));
+  const std::int32_t rise = sin512(effectLerp(0, EffectsQuarterTurn512, 1, RingGrowth, ring.timer));
   if (ring.kind == BossRingKind::Buildup) {
     // EAB_renderBuildupRing: narrows from 0x10b8 to 0x614 while it rises to 0xd98.
     return {.across = effectLerp(0x10b8, 0x614, 1, RingGrowth, ring.timer),
-            .high = ((rise * 0xc3c) / One) + 0x15c};
+            .high = ((rise * 0xc3c) / EffectsOne) + 0x15c};
   }
   // EAB_renderSpawnRing: narrows from 0x16cc toward 0x10b8 while it rises toward 0x366.
   return {.across = effectLerp(0x16cc, 0x10b8, 1, RingGrowth, ring.timer),
-          .high = ((rise * 0x2b8) / One) + 0xae};
+          .high = ((rise * 0x2b8) / EffectsOne) + 0xae};
 }
 
 std::int32_t bossParticleHalfSide(const BossParticle& particle) {

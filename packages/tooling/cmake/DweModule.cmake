@@ -70,6 +70,7 @@ if(DWE_PACKAGE AND MSVC)
     add_link_options("/PDBALTPATH:%_PDB%")
 endif()
 set(DWE_SANITIZERS "" CACHE STRING "Sanitizers to enable, separated by semicolons (address;undefined)")
+include(${CMAKE_CURRENT_LIST_DIR}/DweBuildSpeed.cmake)
 
 function(_dwe_layer_index layer out)
     list(FIND DWE_LAYERS "${layer}" index)
@@ -182,6 +183,7 @@ function(dwe_apply_options target)
         target_compile_options(${target} PRIVATE -fsanitize=${sanitizers} -fno-omit-frame-pointer)
         target_link_options(${target} PRIVATE -fsanitize=${sanitizers})
     endif()
+    dwe_apply_build_speed(${target})
 endfunction()
 
 # The test cases on the user's disc are named "the user's disc: ..." and read the whole disc, which takes minutes. Each

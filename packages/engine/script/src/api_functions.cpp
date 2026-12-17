@@ -18,7 +18,7 @@ namespace dwe::script::detail {
 namespace {
 
 constexpr int FunctionUpvalue = 1;
-constexpr int PackUpvalue = 2;
+constexpr int ApiPackUpvalue = 2;
 
 const PublishedFunction& publishedFunction(lua_State* state) {
   return *static_cast<const PublishedFunction*>(
@@ -27,7 +27,7 @@ const PublishedFunction& publishedFunction(lua_State* state) {
 
 std::string_view callingPack(lua_State* state) {
   std::size_t length = 0;
-  const char* pack = lua_tolstring(state, lua_upvalueindex(PackUpvalue), &length);
+  const char* pack = lua_tolstring(state, lua_upvalueindex(ApiPackUpvalue), &length);
   return {pack, length};
 }
 

@@ -78,7 +78,7 @@ readRegistration(const assets::VirtualFileSystem& files, const ruleset::Section&
       .schedule = std::move(*schedule), .table = std::move(*table), .cups = std::move(cups)}};
 }
 
-std::int32_t limitOf(const StoryValueRules& values, ScriptStat stat) {
+std::int32_t rulesLimitOf(const StoryValueRules& values, ScriptStat stat) {
   return values.statLimits.at(static_cast<std::size_t>(stat));
 }
 
@@ -93,9 +93,9 @@ core::Result<std::optional<TournamentRecordLimits>> readLimits(const ruleset::Ru
     return std::unexpected{limits.error()};
   }
   return std::optional<TournamentRecordLimits>{
-      TournamentRecordLimits{.won = limitOf(*limits, ScriptStat::TournamentsWon),
-                             .wins = limitOf(*limits, ScriptStat::TournamentWins),
-                             .lost = limitOf(*limits, ScriptStat::TournamentsLost)}};
+      TournamentRecordLimits{.won = rulesLimitOf(*limits, ScriptStat::TournamentsWon),
+                             .wins = rulesLimitOf(*limits, ScriptStat::TournamentWins),
+                             .lost = rulesLimitOf(*limits, ScriptStat::TournamentsLost)}};
 }
 
 } // namespace

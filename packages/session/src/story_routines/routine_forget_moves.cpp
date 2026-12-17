@@ -20,9 +20,9 @@ namespace dwe::session {
 
 namespace {
 
-constexpr game::story::RoutineNumber Routine = 47;
+constexpr game::story::RoutineNumber ForgetMovesRoutineNumber = 47;
 
-void setVariable(StoryScenesContext& scenes, std::int64_t variable, std::int64_t value) {
+void setForgetVariable(StoryScenesContext& scenes, std::int64_t variable, std::int64_t value) {
   if (auto set = scenes.state().setVariable(variable, value); !set) {
     core::logWarning("[port:story] lostAllLives (script_common.c:2456): {}", set.error().message);
   }
@@ -48,7 +48,7 @@ protected:
       }
       waiting_ = false;
       --left_;
-      setVariable(scenes, rules.countVariable, left_);
+      setForgetVariable(scenes, rules.countVariable, left_);
       return left_ <= 0 ? game::story::TaskStep{game::story::TaskDone{}}
                         : game::story::TaskStep{game::story::TaskRunning{}};
     }
@@ -65,7 +65,7 @@ protected:
     core::logDebug("[port:story] lostAllLives (script_common.c:2514): unlearnMove({:#x}) forgot "
                    "{} move(s), {} box(es) left",
                    move, forgotten.size(), left_);
-    setVariable(scenes, rules.moveVariable, move);
+    setForgetVariable(scenes, rules.moveVariable, move);
     dialogue.orders().setOwner(game::story::NoSpeaker);
     static_cast<void>(dialogue.orders().showText(line_));
     waiting_ = true;
@@ -102,7 +102,7 @@ std::string boxLine(const StoryScenesContext& scenes, const StoryForgetMovesRule
 // lostAllLives). State 0 counts them (movesToForget) and goes on at once when there are none.
 core::Result<void> registerForgetMovesRoutine(StoryScenesContext& scenes) {
   return scenes.routines.registerRoutine(
-      Routine,
+      ForgetMovesRoutineNumber,
       [&scenes](game::story::RoutineNumber /*routine*/) -> core::Result<game::story::RoutineStart> {
         if (!scenes.rules.forgetMoves || scenes.desc.battle == nullptr ||
             scenes.desc.story == nullptr || scenes.session == nullptr) {
@@ -120,7 +120,7 @@ core::Result<void> registerForgetMovesRoutine(StoryScenesContext& scenes) {
         if (count == 0) {
           return game::story::RoutineGoesOn{};
         }
-        setVariable(scenes, rules.countVariable, count);
+        setForgetVariable(scenes, rules.countVariable, count);
         return game::story::RoutineWaits{
             .task = std::make_shared<ForgetMovesTask>(scenes, count, boxLine(scenes, rules))};
       });

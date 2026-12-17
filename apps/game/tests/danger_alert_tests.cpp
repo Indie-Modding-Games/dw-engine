@@ -38,7 +38,7 @@ DangerAnchor anchorAt(screens::WindowFraction at) {
 // Section 1 fights wild; 2 sets the fixed-fight trigger first, 3 names its enemies in the
 // predefined variable, 4 does both only on one branch of a check and fights wild on the other, and
 // 5 clears the trigger it set before its battle.
-constexpr std::string_view Listing = R"yaml(
+constexpr std::string_view DangerListing = R"yaml(
 sections:
 - id: 0x0001
   at: l_0010
@@ -202,7 +202,7 @@ TEST_CASE("danger alert: the marks are published per slot, to tenths of a percen
 }
 
 TEST_CASE("danger alert: a battle the story fixes or names its enemies for is not a wild one") {
-  auto listing = core::parseYaml(Listing);
+  auto listing = core::parseYaml(DangerListing);
   REQUIRE(listing.has_value());
   const StoryFightMarks marks{.fixedFightTrigger = 1, .predefinedVariable = 250};
   CHECK(fightingSections(*listing) == std::set<std::int32_t>{1, 2, 3, 4, 5});

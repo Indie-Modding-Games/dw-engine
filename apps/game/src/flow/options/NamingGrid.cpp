@@ -10,9 +10,6 @@
 namespace dwe::app {
 namespace {
 
-constexpr std::string_view Prefix = "naming_box";
-// A space is an empty cell: it is no letter to start a name with (tickNamingBox: 0x8140 first).
-constexpr std::string_view Blank = " ";
 constexpr unsigned char ContinuationMask = 0xC0U;
 constexpr unsigned char ContinuationBits = 0x80U;
 constexpr std::string_view PagePreviousId = "page-previous";
@@ -101,11 +98,11 @@ std::string NamingGrid::letterAt(std::size_t side, std::size_t row, std::size_t 
   // tickNamingBox: the left side's rows, then the right side's (NAMING_CHAR_PAGES[page * 2 + 1]).
   const std::vector<std::string>& rows = pages_.empty() ? rules_->rows : *pages_.at(page_).rows;
   const std::vector<std::string> letters = namingLettersOf(rows.at(row + (side * sideRows())));
-  return column < letters.size() ? letters[column] : std::string{Blank};
+  return column < letters.size() ? letters[column] : std::string{NamingBlank};
 }
 
 bool NamingGrid::knows(std::string_view letter) const {
-  if (letter == Blank) {
+  if (letter == NamingBlank) {
     return true;
   }
   if (std::ranges::any_of(pages_, [&](const Page& page) { return rowsHave(*page.rows, letter); })) {
@@ -153,11 +150,12 @@ std::optional<int> NamingGrid::arrowAt(glm::vec2 point) const {
 }
 
 void NamingGrid::addPageSettings(screens::ScreenSettings& settings) const {
+  settings.push_back({.name = std::format("{}.pages", NamingSettingPrefix),
+                      .value = static_cast<double>(pages_.size())});
   settings.push_back(
-      {.name = std::format("{}.pages", Prefix), .value = static_cast<double>(pages_.size())});
-  settings.push_back({.name = std::format("{}.page", Prefix), .value = static_cast<double>(page_)});
+      {.name = std::format("{}.page", NamingSettingPrefix), .value = static_cast<double>(page_)});
   settings.push_back(
-      {.name = std::format("{}.page_name", Prefix),
+      {.name = std::format("{}.page_name", NamingSettingPrefix),
        .value = pages_.empty() ? std::string{} : std::string{pages_.at(page_).name}});
 }
 
@@ -165,7 +163,7 @@ void NamingGrid::addCellSettings(screens::ScreenSettings& settings) const {
   const std::size_t columns = rules_->columns;
   for (std::size_t row = 0; row < sideRows(); ++row) {
     for (std::size_t column = 0; column < columns * 2; ++column) {
-      settings.push_back({.name = std::format("{}.cell.{}.{}", Prefix, row, column),
+      settings.push_back({.name = std::format("{}.cell.{}.{}", NamingSettingPrefix, row, column),
                           .value = letterAt(column / columns, row, column % columns)});
     }
   }

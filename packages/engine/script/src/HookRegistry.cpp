@@ -21,7 +21,7 @@ namespace detail {
 namespace {
 
 constexpr int EventArgument = 1;
-constexpr int HandlerArgument = 2;
+constexpr int HookHandlerArgument = 2;
 constexpr int VmUpvalue = 1;
 constexpr int HandlersUpvalue = 2;
 
@@ -35,7 +35,7 @@ constexpr lua_Unsigned MaxHandlersPerEvent = 64;
 int registerHandler(lua_State* state) {
   std::size_t length = 0;
   const char* event = luaL_checklstring(state, EventArgument, &length);
-  luaL_checktype(state, HandlerArgument, LUA_TFUNCTION);
+  luaL_checktype(state, HookHandlerArgument, LUA_TFUNCTION);
   const auto* vm = static_cast<const VmState*>(lua_touserdata(state, lua_upvalueindex(VmUpvalue)));
   if (!vm->events.contains(std::string_view{event, length})) {
     return raiseError(state, {messages::UnknownEvent, std::string_view{event, length},
@@ -54,7 +54,7 @@ int registerHandler(lua_State* state) {
   if (registered >= MaxHandlersPerEvent) {
     return raiseError(state, {messages::TooManyHandlers, std::string_view{event, length}});
   }
-  lua_pushvalue(state, HandlerArgument);
+  lua_pushvalue(state, HookHandlerArgument);
   lua_rawseti(state, -2, static_cast<lua_Integer>(registered) + 1);
   return 0;
 }

@@ -25,7 +25,7 @@ std::int32_t optionalInt(assets::YamlReader& reader, const YamlNode& node, std::
   return reader.optionalInteger<std::int32_t>(node, key).value_or(fallback);
 }
 
-SpeciesStats readStats(assets::YamlReader& reader, const YamlNode& node) {
+SpeciesStats readSpeciesStats(assets::YamlReader& reader, const YamlNode& node) {
   reader.expectKeys(node, "stats", {}, {"hp", "mp", "offense", "defense", "speed", "brains"});
   return {.hp = optionalInt(reader, node, "hp", 0),
           .mp = optionalInt(reader, node, "mp", 0),
@@ -145,7 +145,7 @@ core::Result<SpeciesDefinition> readSpecies(assets::YamlReader& reader, const Ya
     species.height = intOf(reader, *size, "height");
   }
   if (const YamlNode* stats = root.find("stats")) {
-    species.stats = readStats(reader, *stats);
+    species.stats = readSpeciesStats(reader, *stats);
   }
   if (const YamlNode* care = root.find("care")) {
     species.care = readCare(reader, *care);

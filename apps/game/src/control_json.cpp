@@ -19,9 +19,9 @@ namespace {
 // Deeper than any request or trace line; it keeps a hostile line from exhausting the stack.
 constexpr int MaxDepth = 64;
 
-class Reader {
+class JsonReader {
 public:
-  explicit Reader(std::string_view text) : text_{text} {}
+  explicit JsonReader(std::string_view text) : text_{text} {}
 
   core::Result<JsonValue> document() {
     auto value = this->value(0);
@@ -335,7 +335,7 @@ const JsonValue* JsonValue::find(std::string_view key) const {
 }
 
 core::Result<JsonValue> parseJson(std::string_view text) {
-  return Reader{text}.document();
+  return JsonReader{text}.document();
 }
 
 std::string writeJson(const JsonValue& value) {

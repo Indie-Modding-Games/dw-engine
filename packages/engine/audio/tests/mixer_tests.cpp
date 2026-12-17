@@ -11,6 +11,7 @@
 #include <span>
 #include <vector>
 
+#include "MixerRig.hpp"
 #include "clip_fixtures.hpp"
 #include "mixer.hpp"
 #include "orders.hpp"
@@ -24,37 +25,6 @@ constexpr float Half = 16384.0F / 32768.0F;
 const float centreGain = std::cos(std::numbers::pi_v<float> / 4.0F);
 constexpr std::size_t RampFrames = 480;
 constexpr std::size_t FadeFrames = 240;
-
-// A mixer with its two queues, standing in for both threads.
-struct MixerRig {
-  OrderQueue orders;
-  EndQueue ends;
-  VoicePositions positions{};
-  std::atomic<std::uint64_t> musicTaken{0};
-  Mixer mixer{orders, ends, positions, musicTaken};
-
-  void send(const Order& order) { REQUIRE(orders.push(order)); }
-
-  void play(VoiceId voice, const Clip& clip, Bus bus = Bus::Effects, float pan = 0.0F,
-            float pitch = 1.0F) {
-    send(PlayOrder{
-        .voice = voice, .clip = &clip, .bus = bus, .gain = 1.0F, .pan = pan, .pitch = pitch});
-  }
-
-  std::vector<float> render(std::size_t frames) {
-    std::vector<float> samples(frames * OutputChannels);
-    mixer.render(samples);
-    return samples;
-  }
-
-  std::vector<VoiceId> ended() {
-    std::vector<VoiceId> voices;
-    while (const auto end = ends.pop()) {
-      voices.push_back(end->voice);
-    }
-    return voices;
-  }
-};
 
 std::unique_ptr<MixerRig> makeRig() {
   return std::make_unique<MixerRig>();

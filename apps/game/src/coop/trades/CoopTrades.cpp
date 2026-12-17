@@ -54,7 +54,7 @@ std::string noticeKey(coop::TradeOutcome outcome, bool self) {
   return "coop_trade.notice.cancelled";
 }
 
-void noticeOf(CoopTradeState& s, const coop::TradeClosed& closed) {
+void tradeNoticeOf(CoopTradeState& s, const coop::TradeClosed& closed) {
   const bool self = s.party && closed.by == s.party->self();
   core::logInfo("coop: trade {} closed: {} (player {})", closed.trade,
                 noticeKey(closed.outcome, self), closed.by);
@@ -65,7 +65,7 @@ void noticeOf(CoopTradeState& s, const coop::TradeClosed& closed) {
                                            : closed.by};
 }
 
-std::optional<coop::PlayerId> nearest(const CoopTradeState& s, const PlaySession& play) {
+std::optional<coop::PlayerId> nearestTrade(const CoopTradeState& s, const PlaySession& play) {
   const FieldFeature& scene = play.scene();
   const auto own = scene.field().actors().host().state();
   const CoopViews& views = scene.parts().coop.coopViews;
@@ -118,7 +118,7 @@ void CoopTrades::tick(PlaySession& play, std::span<const CoopBridgePeer> links, 
   }
   flush(s, links);
   if (auto closed = s.party->takeClosed()) {
-    noticeOf(s, *closed);
+    tradeNoticeOf(s, *closed);
   }
   publish(s, play, labelOf);
 }
@@ -139,7 +139,7 @@ void CoopTrades::press(const input::InputState& input, const PlaySession& play) 
 bool CoopTrades::askNearest(const PlaySession& play, coop::PlayerId tagged) {
   CoopTradeState& s = state_;
   const bool free = s.party && !s.party->state() && !s.party->asking() && play.fieldRunning();
-  const auto with = free ? nearest(s, play) : std::nullopt;
+  const auto with = free ? nearestTrade(s, play) : std::nullopt;
   if (std::exchange(s.askPressed, false) && free) {
     if (with) {
       fromParty(s, s.party->ask(*with));
@@ -162,7 +162,7 @@ void CoopTrades::playerLeft(coop::PlayerId player) {
     return;
   }
   if (auto closed = s.party->takeClosed()) {
-    noticeOf(s, *closed);
+    tradeNoticeOf(s, *closed);
   }
 }
 

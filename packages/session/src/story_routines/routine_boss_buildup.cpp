@@ -10,7 +10,7 @@ namespace dwe::session {
 
 namespace {
 
-constexpr game::story::RoutineNumber Routine = 40;
+constexpr game::story::RoutineNumber BossBuildupRoutineNumber = 40;
 // script_interp.c:1858: EAB_startBuildup(ENTITY_TABLE[scriptIdToEntityId(5)]): the map's first
 // NPC, the final boss set_digimon put there.
 constexpr std::int64_t BossCharacter = 5;
@@ -22,7 +22,7 @@ constexpr std::int64_t BossCharacter = 5;
 // boss in. The app hides the boss, draws the rings and plays the hum.
 core::Result<void> registerBossBuildupRoutine(StoryScenesContext& scenes) {
   return scenes.routines.registerRoutine(
-      Routine,
+      BossBuildupRoutineNumber,
       [&scenes](game::story::RoutineNumber /*routine*/) -> core::Result<game::story::RoutineStart> {
         core::logDebug("[port:story] call_routine 40: EAB_startBuildup on character {}",
                        BossCharacter);

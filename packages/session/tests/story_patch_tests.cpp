@@ -31,7 +31,7 @@ using story_play::StoryPlay;
 
 namespace {
 
-constexpr std::string_view Header = "-- dwx lua 3: a module of the tests\n";
+constexpr std::string_view PatchModuleHeader = "-- dwx lua 3: a module of the tests\n";
 
 // The base module of the tests: script 1 sets trigger 1 in section 1 and trigger 2 in section 2.
 constexpr std::string_view BaseModule = R"lua(
@@ -64,12 +64,12 @@ struct TestPack {
 };
 
 // The base pack with script 1, and the packs over it. Not movable: the VFS points into it.
-class PatchPacks {
+class LayeredPatchPacks {
 public:
-  explicit PatchPacks(std::initializer_list<TestPack> packs) {
+  explicit LayeredPatchPacks(std::initializer_list<TestPack> packs) {
     add({.id = "base", .layer = "base", .priority = 0, .files = {}},
         dwe::assets::PackOrigin::Engine);
-    memory_.addFile("base/story/001.lua", std::format("{}{}", Header, BaseModule));
+    memory_.addFile("base/story/001.lua", std::format("{}{}", PatchModuleHeader, BaseModule));
     for (const TestPack& pack : packs) {
       add(pack, dwe::assets::PackOrigin::Mod);
     }
@@ -77,11 +77,11 @@ public:
     REQUIRE_MESSAGE(vfs.has_value(), story_play::errorText(vfs));
     files_ = std::make_unique<dwe::assets::VirtualFileSystem>(std::move(*vfs));
   }
-  PatchPacks(const PatchPacks&) = delete;
-  PatchPacks& operator=(const PatchPacks&) = delete;
-  PatchPacks(PatchPacks&&) = delete;
-  PatchPacks& operator=(PatchPacks&&) = delete;
-  ~PatchPacks() = default;
+  LayeredPatchPacks(const LayeredPatchPacks&) = delete;
+  LayeredPatchPacks& operator=(const LayeredPatchPacks&) = delete;
+  LayeredPatchPacks(LayeredPatchPacks&&) = delete;
+  LayeredPatchPacks& operator=(LayeredPatchPacks&&) = delete;
+  ~LayeredPatchPacks() = default;
 
   [[nodiscard]] const dwe::assets::VirtualFileSystem& files() const { return *files_; }
   // A map editor saving a file while the game runs: written, then the packs listed again.
@@ -110,7 +110,7 @@ private:
   std::unique_ptr<dwe::assets::VirtualFileSystem> files_;
 };
 
-Played play(const PatchPacks& packs, std::uint16_t section) {
+Played playPatched(const LayeredPatchPacks& packs, std::uint16_t section) {
   StoryPlay player{packs.files()};
   return player.play(SectionRef{.script = 1, .section = section}, 1);
 }
@@ -130,10 +130,10 @@ std::string writtenStory(std::string_view path) {
 } // namespace
 
 TEST_CASE("a story patch replaces one section and leaves the module's others") {
-  const PatchPacks packs{{.id = "my_mod",
-                          .layer = "mods",
-                          .priority = 0,
-                          .files = {{.path = "story/patches/first.lua", .text = R"lua(
+  const LayeredPatchPacks packs{{.id = "my_mod",
+                                 .layer = "mods",
+                                 .priority = 0,
+                                 .files = {{.path = "story/patches/first.lua", .text = R"lua(
 return { script = 1, sections = {
   [1] = function()
     story.set_trigger(10)
@@ -141,18 +141,18 @@ return { script = 1, sections = {
   end,
 } }
 )lua"}}}};
-  const Played patched = play(packs, 1);
+  const Played patched = playPatched(packs, 1);
   CHECK(patched.status == "ended");
   CHECK(patched.events == std::vector<std::string>{"trigger 10 = 1"});
-  const Played kept = play(packs, 2);
+  const Played kept = playPatched(packs, 2);
   CHECK(kept.events == std::vector<std::string>{"trigger 2 = 1"});
 }
 
 TEST_CASE("a story patch can wrap the section it replaces, waits included") {
-  const PatchPacks packs{{.id = "my_mod",
-                          .layer = "mods",
-                          .priority = 0,
-                          .files = {{.path = "story/patches/wrap.lua", .text = R"lua(
+  const LayeredPatchPacks packs{{.id = "my_mod",
+                                 .layer = "mods",
+                                 .priority = 0,
+                                 .files = {{.path = "story/patches/wrap.lua", .text = R"lua(
 return { script = 1, sections = {
   [1] = function(original)
     story.set_var(5, 1)
@@ -165,12 +165,12 @@ return { script = 1, sections = {
   end,
 } }
 )lua"}}}};
-  const Played wrapped = play(packs, 1);
+  const Played wrapped = playPatched(packs, 1);
   CHECK(wrapped.status == "ended");
   CHECK(wrapped.events ==
         std::vector<std::string>{"var 5 = 1", "trigger 1 = 1", "delay(2)", "var 5 = 2"});
   // A section the module does not have: the patch adds it, with no original.
-  const Played added = play(packs, 3);
+  const Played added = playPatched(packs, 3);
   CHECK(added.events == std::vector<std::string>{"var 6 = 1"});
 }
 
@@ -183,14 +183,14 @@ return { script = 1, sections = { [1] = function() story.set_trigger(20) end,
   constexpr std::string_view High = R"lua(
 return { script = 1, sections = { [1] = function() story.set_trigger(30) end } }
 )lua";
-  const PatchPacks packs{{.id = "high_mod",
-                          .layer = "mods",
-                          .priority = 5,
-                          .files = {{.path = "story/patches/b.lua", .text = High}}},
-                         {.id = "low_mod",
-                          .layer = "mods",
-                          .priority = 1,
-                          .files = {{.path = "story/patches/a.lua", .text = Low}}}};
+  const LayeredPatchPacks packs{{.id = "high_mod",
+                                 .layer = "mods",
+                                 .priority = 5,
+                                 .files = {{.path = "story/patches/b.lua", .text = High}}},
+                                {.id = "low_mod",
+                                 .layer = "mods",
+                                 .priority = 1,
+                                 .files = {{.path = "story/patches/a.lua", .text = Low}}}};
   StoryPlay player{packs.files()};
   CHECK(player.host().modules().patchOf({.script = 1, .section = 1}) ==
         std::optional<std::string>{"high_mod:story/patches/b"});
@@ -226,14 +226,15 @@ return { script = 1, rewrites = {
   end,
 } }
 )lua";
-  const PatchPacks packs{{.id = "fixes",
-                          .layer = "mods",
-                          .priority = 1,
-                          .files = {{.path = "story/patches/fix.lua", .text = Wrapper}}},
-                         {.id = "story_mod",
-                          .layer = "mods",
-                          .priority = 5,
-                          .files = {{.path = "story/patches/rewrite.lua", .text = Rewrite}}}};
+  const LayeredPatchPacks packs{
+      {.id = "fixes",
+       .layer = "mods",
+       .priority = 1,
+       .files = {{.path = "story/patches/fix.lua", .text = Wrapper}}},
+      {.id = "story_mod",
+       .layer = "mods",
+       .priority = 5,
+       .files = {{.path = "story/patches/rewrite.lua", .text = Rewrite}}}};
   StoryPlay player{packs.files()};
   CHECK(player.play(SectionRef{.script = 1, .section = 1}, 1).events ==
         std::vector<std::string>{"var 5 = 1", "trigger 40 = 1"});
@@ -256,14 +257,14 @@ return { script = 1, rewrites = { [1] = function() story.set_trigger(50) end,
 return { script = 1, rewrites = { [1] = function() story.set_trigger(60) end },
          sections = { [2] = function() story.set_trigger(61) end } }
 )lua";
-  const PatchPacks packs{{.id = "top",
-                          .layer = "mods",
-                          .priority = 5,
-                          .files = {{.path = "story/patches/b.lua", .text = High}}},
-                         {.id = "low",
-                          .layer = "mods",
-                          .priority = 1,
-                          .files = {{.path = "story/patches/a.lua", .text = Low}}}};
+  const LayeredPatchPacks packs{{.id = "top",
+                                 .layer = "mods",
+                                 .priority = 5,
+                                 .files = {{.path = "story/patches/b.lua", .text = High}}},
+                                {.id = "low",
+                                 .layer = "mods",
+                                 .priority = 1,
+                                 .files = {{.path = "story/patches/a.lua", .text = Low}}}};
   StoryPlay player{packs.files()};
   CHECK(player.play(SectionRef{.script = 1, .section = 1}, 1).events ==
         std::vector<std::string>{"trigger 60 = 1"});
@@ -273,10 +274,10 @@ return { script = 1, rewrites = { [1] = function() story.set_trigger(60) end },
 }
 
 TEST_CASE("a patch runs in its pack's environment") {
-  const PatchPacks packs{{.id = "my_mod",
-                          .layer = "mods",
-                          .priority = 0,
-                          .files = {{.path = "story/patches/probe.lua", .text = R"lua(
+  const LayeredPatchPacks packs{{.id = "my_mod",
+                                 .layer = "mods",
+                                 .priority = 0,
+                                 .files = {{.path = "story/patches/probe.lua", .text = R"lua(
 return { script = 1, sections = { [2] = function(original)
   probe.pack()
   return original()
@@ -300,28 +301,28 @@ TEST_CASE("a broken story patch is left out and the module's section runs") {
   const auto noScript = dwe::session::testing::countLogLinesWith("`script` must be a script id");
   const auto failed =
       dwe::session::testing::countLogLinesWith("story patch bad_mod:story/patches/syntax");
-  const PatchPacks packs{
+  const LayeredPatchPacks packs{
       {.id = "bad_mod",
        .layer = "mods",
        .priority = 0,
        .files = {{.path = "story/patches/no_script.lua",
                   .text = "return { sections = { [2] = function() story.set_trigger(40) end } }"},
                  {.path = "story/patches/syntax.lua", .text = "return { script = "}}}};
-  const Played played = play(packs, 2);
+  const Played played = playPatched(packs, 2);
   CHECK(played.events == std::vector<std::string>{"trigger 2 = 1"});
   CHECK(*noScript == 1);
   CHECK(*failed == 1);
 }
 
 TEST_CASE("reloading the scripts reads edited modules and new patches, and keeps the state") {
-  PatchPacks packs{{.id = "my_mod", .layer = "mods", .priority = 0, .files = {}}};
+  LayeredPatchPacks packs{{.id = "my_mod", .layer = "mods", .priority = 0, .files = {}}};
   StoryPlay player{packs.files()};
   CHECK(player.play(SectionRef{.script = 1, .section = 2}, 1).events ==
         std::vector<std::string>{"trigger 2 = 1"});
 
   // The base module's section 2 edited and a patch of section 1 added: until the reload, the
   // loaded ones run.
-  packs.write("base/story/001.lua", std::format("{}{}", Header, R"lua(
+  packs.write("base/story/001.lua", std::format("{}{}", PatchModuleHeader, R"lua(
 return { script = 1, sections = { [2] = function()
   story.set_trigger(7)
   return story.ENDED
@@ -348,7 +349,7 @@ end } }
 }
 
 TEST_CASE("the scripts do not reload while a section runs") {
-  const PatchPacks packs{};
+  const LayeredPatchPacks packs{};
   StoryPlay player{packs.files()};
   auto handle = player.host().start(SectionRef{.script = 1, .section = 1});
   REQUIRE(handle.has_value());
@@ -362,14 +363,15 @@ TEST_CASE("the scripts do not reload while a section runs") {
 TEST_CASE("a patch the map editor wrote runs its own copy of the module's shared routine") {
   const std::string module = writtenStory("story/900.lua");
   const std::string patch = writtenStory("story/patches/mapper_900.lua");
-  const PatchPacks packs{{.id = "mapper",
-                          .layer = "mods",
-                          .priority = 5,
-                          .files = {{.path = "story/patches/mapper_900.lua", .text = patch}}},
-                         {.id = "story_900",
-                          .layer = "mods",
-                          .priority = 1,
-                          .files = {{.path = "story/900.lua", .text = module}}}};
+  const LayeredPatchPacks packs{
+      {.id = "mapper",
+       .layer = "mods",
+       .priority = 5,
+       .files = {{.path = "story/patches/mapper_900.lua", .text = patch}}},
+      {.id = "story_900",
+       .layer = "mods",
+       .priority = 1,
+       .files = {{.path = "story/900.lua", .text = module}}}};
   StoryPlay player{packs.files()};
   for (const std::string_view name : {"set_dialog_owner", "show_textbox"}) {
     REQUIRE(player.vm().api().publish(
@@ -429,7 +431,7 @@ TEST_CASE("the walks read the map editor's patch, its own routine composed under
 }
 
 TEST_CASE("a section a tool sends runs once in place of the packs' and says where it waits") {
-  const PatchPacks packs{};
+  const LayeredPatchPacks packs{};
   StoryPlay player{packs.files()};
   constexpr std::string_view Sent = R"lua(return { script = 1, sections = {
   [1] = function(original)
@@ -450,7 +452,7 @@ TEST_CASE("a section a tool sends runs once in place of the packs' and says wher
   CHECK_FALSE(player.host().modules().stageSection({.script = 1, .section = 1}, Sent));
   player.host().close(*handle);
   // Once: the next start runs the module's section again.
-  CHECK(play(packs, 1).events == std::vector<std::string>{"trigger 1 = 1", "delay(2)"});
+  CHECK(playPatched(packs, 1).events == std::vector<std::string>{"trigger 1 = 1", "delay(2)"});
 
   REQUIRE(player.host().modules().stageSection({.script = 1, .section = 1}, Sent));
   const Played sent = player.play(SectionRef{.script = 1, .section = 1}, 1);
@@ -458,7 +460,7 @@ TEST_CASE("a section a tool sends runs once in place of the packs' and says wher
 }
 
 TEST_CASE("a sent section that does not load, is for another script or lacks it is refused") {
-  const PatchPacks packs{};
+  const LayeredPatchPacks packs{};
   StoryPlay player{packs.files()};
   CHECK_FALSE(player.host().modules().stageSection({.script = 1, .section = 1}, "return {"));
   CHECK_FALSE(player.host().modules().stageSection(

@@ -26,7 +26,8 @@ using session::StoryAdapter;
 using session::testing::errorOf;
 using session::testing::TestPacks;
 
-const std::string digimonTable = "digimon:\n" + session::testing::digimonYamlRow("agum", 3, 3, "X");
+const std::string collectionsDigimonTable =
+    "digimon:\n" + session::testing::digimonYamlRow("agum", 3, 3, "X");
 
 // A base medal as dwx extracts it and one the pack adds without an index, with its award list.
 constexpr std::string_view MedalTable = R"(medals:
@@ -70,7 +71,8 @@ Collected collected(const TestPacks& packs, bool withRecord = true) {
 } // namespace
 
 TEST_CASE("a pack's medal is given by its award list and kept by id") {
-  const TestPacks packs{{"data/digimon.yaml", digimonTable}, {"data/medals.yaml", MedalTable}};
+  const TestPacks packs{{"data/digimon.yaml", collectionsDigimonTable},
+                        {"data/medals.yaml", MedalTable}};
   const auto made = collected(packs);
   REQUIRE(made.medals->table().has_value());
   REQUIRE(made.medals->table()->medals.size() == 2);
@@ -93,7 +95,8 @@ TEST_CASE("a pack's medal is given by its award list and kept by id") {
 }
 
 TEST_CASE("the collections record travels in the save and an older save loads empty") {
-  const TestPacks packs{{"data/digimon.yaml", digimonTable}, {"data/medals.yaml", MedalTable}};
+  const TestPacks packs{{"data/digimon.yaml", collectionsDigimonTable},
+                        {"data/medals.yaml", MedalTable}};
   const auto saved = collected(packs);
   saved.record->giveMedal("veteran");
   saved.record->markCupWon("test_pack:fire_cup");
@@ -136,7 +139,8 @@ constexpr std::string_view TieredTable = R"(medals:
 } // namespace
 
 TEST_CASE("a medal's tiers climb with its count, one notice per climb, kept in the save") {
-  const TestPacks packs{{"data/digimon.yaml", digimonTable}, {"data/medals.yaml", TieredTable}};
+  const TestPacks packs{{"data/digimon.yaml", collectionsDigimonTable},
+                        {"data/medals.yaml", TieredTable}};
   const auto made = collected(packs);
   made.medals->check(*made.game);
   CHECK(made.record->tierOf("climber") == 0);

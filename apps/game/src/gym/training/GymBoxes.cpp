@@ -29,7 +29,7 @@ constexpr std::int32_t MachineUp = 6;
 constexpr std::int32_t MachineSquare = 16;
 constexpr std::uint32_t PartnerNode = 1;
 // ui.c: createAnimatedUIBox and renderUIBoxAnim: the system sounds 0 and 1 of slot 0.
-constexpr std::int32_t BoxSoundSlot = 0;
+constexpr std::int32_t GymBoxSoundSlot = 0;
 constexpr std::int32_t BoxOpenSound = 0;
 constexpr std::int32_t BoxCloseSound = 1;
 // The original's screen is 240 lines tall; getEntityScreenPos counts from its middle.
@@ -83,7 +83,7 @@ game::gym::BoxRect partnerOnScreen(const GymScreenDesc& desc) {
 
 void playUiSound(session::GameSession& session, std::int32_t sound) {
   if (game::story::SoundPort* port = session.audio().sound(); port != nullptr) {
-    port->playSound(BoxSoundSlot, sound);
+    port->playSound(GymBoxSoundSlot, sound);
   }
 }
 

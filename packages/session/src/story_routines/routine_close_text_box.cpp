@@ -5,7 +5,7 @@ namespace dwe::session {
 
 namespace {
 
-constexpr game::story::RoutineNumber Routine = 16;
+constexpr game::story::RoutineNumber CloseTextBoxRoutineNumber = 16;
 
 } // namespace
 
@@ -13,7 +13,7 @@ constexpr game::story::RoutineNumber Routine = 16;
 // script_textbox.c:589 triggerBoxCloseFlag(2)). The text boxes are the dialogue's: the app takes
 // the request.
 core::Result<void> registerCloseTextBoxRoutine(StoryScenesContext& scenes) {
-  return registerFrameRoutine(scenes, Routine, StoryScreen::CloseTextBox,
+  return registerFrameRoutine(scenes, CloseTextBoxRoutineNumber, StoryScreen::CloseTextBox,
                               [](const StoryScenesContext& /*context*/) {
                                 return std::pair<std::int64_t, std::int64_t>{0, 0};
                               });

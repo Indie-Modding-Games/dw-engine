@@ -9,6 +9,8 @@
 #include <string_view>
 #include <vector>
 
+#include "AssetsTestValues.hpp"
+
 using dwe::assets::AssetId;
 using dwe::assets::DiskFileSystem;
 using dwe::assets::FoundPack;
@@ -18,29 +20,16 @@ using dwe::test_support::TempFolder;
 
 namespace {
 
-AssetId idOf(std::string_view text) {
-  auto id = AssetId::parse(text);
-  REQUIRE(id.has_value());
-  return *id;
-}
-
-std::string textOf(const std::vector<std::byte>& bytes) {
-  return {reinterpret_cast<const char*>(bytes.data()), bytes.size()};
-}
+using dwe::assets::testing::idOf;
+using dwe::assets::testing::mountedPacks;
+using dwe::assets::testing::textOf;
 
 // Adds packs/<id>/pack.yaml with the given layer, priority and extra manifest lines.
-void addPack(MemoryFileSystem& memory, std::string_view id, std::string_view layer,
-             int priority = 0, std::string_view extra = "") {
+void vfsAddPack(MemoryFileSystem& memory, std::string_view id, std::string_view layer,
+                int priority = 0, std::string_view extra = "") {
   memory.addFile(std::format("packs/{}/pack.yaml", id),
                  std::format("id: {}\nversion: 1.2.0\nlayer: {}\npriority: {}\n{}", id, layer,
                              priority, extra));
-}
-
-VirtualFileSystem mounted(const MemoryFileSystem& memory,
-                          const std::vector<std::filesystem::path>& roots) {
-  auto vfs = VirtualFileSystem::mount(memory, roots);
-  REQUIRE_MESSAGE(vfs.has_value(), vfs.error().message);
-  return std::move(*vfs);
 }
 
 std::string mountError(const MemoryFileSystem& memory,
@@ -72,15 +61,15 @@ std::vector<std::string> textsOf(const std::vector<AssetId>& ids) {
 
 TEST_CASE("higher layers override assets by id and new ids are added") {
   MemoryFileSystem memory;
-  addPack(memory, "base", "base");
+  vfsAddPack(memory, "base", "base");
   memory.addFile("packs/base/digimon/agumon/model.gltf", "base model");
   memory.addFile("packs/base/map/start/background.png", "base background");
-  addPack(memory, "hd", "remaster", 0, "dependencies:\n- {id: base, min_version: 1.0.0}\n");
+  vfsAddPack(memory, "hd", "remaster", 0, "dependencies:\n- {id: base, min_version: 1.0.0}\n");
   memory.addFile("packs/hd/map/start/background.ktx2", "hd background");
-  addPack(memory, "story", "mods");
+  vfsAddPack(memory, "story", "mods");
   memory.addFile("packs/story/digimon/newcomer/model.gltf", "new model");
 
-  const VirtualFileSystem vfs = mounted(memory, {"packs/story", "packs/base", "packs/hd"});
+  const VirtualFileSystem vfs = mountedPacks(memory, {"packs/story", "packs/base", "packs/hd"});
   CHECK(packOrder(vfs) == std::vector<std::string>{"base", "hd", "story"});
   CHECK(textsOf(vfs.ids()) == std::vector<std::string>{"digimon/agumon/model",
                                                        "digimon/newcomer/model",
@@ -103,8 +92,8 @@ TEST_CASE("higher layers override assets by id and new ids are added") {
 
 TEST_CASE("unknown assets are reported") {
   MemoryFileSystem memory;
-  addPack(memory, "base", "base");
-  const VirtualFileSystem vfs = mounted(memory, {"packs/base"});
+  vfsAddPack(memory, "base", "base");
+  const VirtualFileSystem vfs = mountedPacks(memory, {"packs/base"});
   CHECK(vfs.ids().empty());
   CHECK(vfs.resolve(idOf("map/x")) == nullptr);
   CHECK(vfs.sources(idOf("map/x")).empty());
@@ -113,10 +102,10 @@ TEST_CASE("unknown assets are reported") {
 
 TEST_CASE("a rescan sees the files added to and removed from the mounted packs") {
   MemoryFileSystem memory;
-  addPack(memory, "base", "base");
+  vfsAddPack(memory, "base", "base");
   memory.addFile("packs/base/map/start/data.yaml", "base map");
-  addPack(memory, "edits", "mods");
-  VirtualFileSystem vfs = mounted(memory, {"packs/base", "packs/edits"});
+  vfsAddPack(memory, "edits", "mods");
+  VirtualFileSystem vfs = mountedPacks(memory, {"packs/base", "packs/edits"});
 
   memory.addFile("packs/edits/map/start/data.yaml", "edited map");
   memory.addFile("packs/edits/map/added/data.yaml", "new map");
@@ -141,18 +130,18 @@ TEST_CASE("a rescan sees the files added to and removed from the mounted packs")
 
 TEST_CASE("packs of one layer stack by priority, then dependencies, then id") {
   MemoryFileSystem memory;
-  addPack(memory, "zeta", "mods");
-  addPack(memory, "alpha", "mods", 0, "dependencies:\n- {id: zeta, min_version: 1.0.0}\n");
-  addPack(memory, "beta", "mods");
-  addPack(memory, "low", "mods", -1);
-  addPack(memory, "high", "mods", 5);
+  vfsAddPack(memory, "zeta", "mods");
+  vfsAddPack(memory, "alpha", "mods", 0, "dependencies:\n- {id: zeta, min_version: 1.0.0}\n");
+  vfsAddPack(memory, "beta", "mods");
+  vfsAddPack(memory, "low", "mods", -1);
+  vfsAddPack(memory, "high", "mods", 5);
   // Priority comes first: a dependency with a higher priority stays above the pack that needs it.
-  addPack(memory, "needs_high", "mods", 1, "dependencies:\n- {id: high, min_version: 1.0.0}\n");
-  addPack(memory, "settings", "user", -10);
+  vfsAddPack(memory, "needs_high", "mods", 1, "dependencies:\n- {id: high, min_version: 1.0.0}\n");
+  vfsAddPack(memory, "settings", "user", -10);
 
   const VirtualFileSystem vfs =
-      mounted(memory, {"packs/settings", "packs/high", "packs/beta", "packs/alpha",
-                       "packs/needs_high", "packs/zeta", "packs/low"});
+      mountedPacks(memory, {"packs/settings", "packs/high", "packs/beta", "packs/alpha",
+                            "packs/needs_high", "packs/zeta", "packs/low"});
   CHECK(packOrder(vfs) ==
         std::vector<std::string>{"low", "beta", "zeta", "alpha", "needs_high", "high", "settings"});
 }
@@ -160,11 +149,11 @@ TEST_CASE("packs of one layer stack by priority, then dependencies, then id") {
 TEST_CASE("the same packs always give the same stack") {
   MemoryFileSystem memory;
   for (const char* id : {"c", "a", "b"}) {
-    addPack(memory, id, "mods");
+    vfsAddPack(memory, id, "mods");
     memory.addFile(std::format("packs/{}/shared.png", id), id);
   }
-  const VirtualFileSystem first = mounted(memory, {"packs/a", "packs/b", "packs/c"});
-  const VirtualFileSystem second = mounted(memory, {"packs/c", "packs/a", "packs/b"});
+  const VirtualFileSystem first = mountedPacks(memory, {"packs/a", "packs/b", "packs/c"});
+  const VirtualFileSystem second = mountedPacks(memory, {"packs/c", "packs/a", "packs/b"});
   CHECK(packOrder(first) == std::vector<std::string>{"a", "b", "c"});
   CHECK(packOrder(second) == packOrder(first));
   CHECK(textOf(*first.read(idOf("shared"))) == "c");
@@ -172,15 +161,16 @@ TEST_CASE("the same packs always give the same stack") {
 
 TEST_CASE("dependencies must be mounted, recent enough, below and without cycles") {
   MemoryFileSystem memory;
-  addPack(memory, "base", "base");
-  addPack(memory, "needs_missing", "mods", 0,
-          "dependencies:\n- {id: missing, min_version: 1.0.0}\n");
-  addPack(memory, "needs_newer", "mods", 0, "dependencies:\n- {id: base, min_version: 1.3.0}\n");
-  addPack(memory, "mod", "mods");
-  addPack(memory, "needs_mod", "remaster", 0, "dependencies:\n- {id: mod, min_version: 1.0.0}\n");
-  addPack(memory, "one", "mods", 0, "dependencies:\n- {id: two, min_version: 1.0.0}\n");
-  addPack(memory, "two", "mods", 3, "dependencies:\n- {id: three, min_version: 1.0.0}\n");
-  addPack(memory, "three", "mods", 0, "dependencies:\n- {id: one, min_version: 1.0.0}\n");
+  vfsAddPack(memory, "base", "base");
+  vfsAddPack(memory, "needs_missing", "mods", 0,
+             "dependencies:\n- {id: missing, min_version: 1.0.0}\n");
+  vfsAddPack(memory, "needs_newer", "mods", 0, "dependencies:\n- {id: base, min_version: 1.3.0}\n");
+  vfsAddPack(memory, "mod", "mods");
+  vfsAddPack(memory, "needs_mod", "remaster", 0,
+             "dependencies:\n- {id: mod, min_version: 1.0.0}\n");
+  vfsAddPack(memory, "one", "mods", 0, "dependencies:\n- {id: two, min_version: 1.0.0}\n");
+  vfsAddPack(memory, "two", "mods", 3, "dependencies:\n- {id: three, min_version: 1.0.0}\n");
+  vfsAddPack(memory, "three", "mods", 0, "dependencies:\n- {id: one, min_version: 1.0.0}\n");
 
   CHECK(mountError(memory, {"packs/needs_missing"}) ==
         "pack 'needs_missing' needs pack 'missing', which is not mounted");
@@ -194,14 +184,14 @@ TEST_CASE("dependencies must be mounted, recent enough, below and without cycles
 
 TEST_CASE("mounting reports bad packs") {
   MemoryFileSystem memory;
-  addPack(memory, "base", "base");
+  vfsAddPack(memory, "base", "base");
   memory.addFile("packs/copy/pack.yaml", "id: base\nversion: 1.0.0\nlayer: base\n");
   memory.addFile("packs/no_manifest/a.png", "");
   memory.addFile("packs/bad_manifest/pack.yaml", "id: bad\nversion: 1\nlayer: base\n");
-  addPack(memory, "ambiguous", "mods");
+  vfsAddPack(memory, "ambiguous", "mods");
   memory.addFile("packs/ambiguous/digimon/x/model.gltf", "");
   memory.addFile("packs/ambiguous/digimon/x/model.glb", "");
-  addPack(memory, "bad_name", "mods");
+  vfsAddPack(memory, "bad_name", "mods");
   memory.addFile("packs/bad_name/Map/a.png", "");
 
   CHECK(mountError(memory, {"packs/base", "packs/copy"}) ==
@@ -237,8 +227,8 @@ TEST_CASE("packs mount from disk") {
 
 TEST_CASE("packs are found in a content folder or as the folder itself") {
   MemoryFileSystem memory;
-  addPack(memory, "base", "base");
-  addPack(memory, "hd", "remaster");
+  vfsAddPack(memory, "base", "base");
+  vfsAddPack(memory, "hd", "remaster");
   memory.addFile("packs/notes/readme.txt", "not a pack");
   memory.addFile("packs/deep/inside/pack.yaml", "too deep to count");
 
@@ -264,8 +254,8 @@ TEST_CASE("packs are found in a content folder or as the folder itself") {
 TEST_CASE(
     ".pak archives are found next to folder packs, and a folder wins over the archive with its name") {
   MemoryFileSystem memory;
-  addPack(memory, "base", "base");
-  addPack(memory, "hd", "remaster");
+  vfsAddPack(memory, "base", "base");
+  vfsAddPack(memory, "hd", "remaster");
   memory.addFile("packs/music.pak", "an archive");
   memory.addFile("packs/hd.pak", "the archive built from hd/");
   memory.addFile("packs/.pak", "no name");
@@ -291,11 +281,11 @@ TEST_CASE(
 
 TEST_CASE("a pack that fills gaps stacks under every other pack, whatever its layer and priority") {
   MemoryFileSystem memory;
-  addPack(memory, "base", "base");
+  vfsAddPack(memory, "base", "base");
   memory.addFile("packs/base/data/table.yaml", "base");
-  addPack(memory, "story", "mods");
+  vfsAddPack(memory, "story", "mods");
   memory.addFile("packs/story/data/story.yaml", "story");
-  addPack(memory, "dev", "user", 99);
+  vfsAddPack(memory, "dev", "user", 99);
   memory.addFile("packs/dev/data/table.yaml", "dev");
   memory.addFile("packs/dev/data/story.yaml", "dev");
   memory.addFile("packs/dev/data/only_dev.yaml", "dev");

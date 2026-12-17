@@ -15,7 +15,7 @@ namespace {
 using bytes::ByteCursor;
 
 constexpr std::string_view VabMagic = "pBAV"; // "VABp" stored as a little-endian u32
-constexpr std::size_t HeaderSize = 0x20;
+constexpr std::size_t VabHeaderSize = 0x20;
 constexpr std::size_t ProgramSize = 16;
 constexpr std::size_t ToneSize = 32;
 constexpr std::size_t VagSizeEntry = 2;
@@ -119,8 +119,8 @@ std::span<const ToneAttributes> Vab::tonesOf(std::size_t program) const {
 }
 
 std::size_t vabHeaderSize(std::size_t programs) {
-  return HeaderSize + (VabProgramSlots * ProgramSize) + (programs * VabTonesPerProgram * ToneSize) +
-         (VabVagSlots * VagSizeEntry);
+  return VabHeaderSize + (VabProgramSlots * ProgramSize) +
+         (programs * VabTonesPerProgram * ToneSize) + (VabVagSlots * VagSizeEntry);
 }
 
 core::Result<Vab> readVab(std::span<const std::byte> bytes) {

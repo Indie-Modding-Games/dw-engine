@@ -20,15 +20,14 @@
 #include <variant>
 #include <vector>
 
+#include "FormatsTestErrors.hpp"
+
 using namespace dwe::formats::disc;
 using namespace dwe::formats::video;
 
 namespace {
 
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::formats::test::errorOf;
 
 constexpr std::size_t FramesToDecode = 12;
 

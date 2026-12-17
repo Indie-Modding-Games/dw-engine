@@ -25,12 +25,12 @@ using dwe::game::partner::Stat;
 using dwe::session::GameSession;
 using dwe::session::PartnerMoves;
 using dwe::session::SessionSystem;
+using dwe::session::testing::changePartner;
 using dwe::session::testing::errorOf;
 using dwe::session::testing::newGameWith;
 using dwe::session::testing::TestPacks;
-using dwe::session::testing::battle_rig::Adapters;
+using dwe::session::testing::battle_rig::BattleRigAdapters;
 using dwe::session::testing::battle_rig::battleSystems;
-using dwe::session::testing::battle_rig::changePartner;
 using dwe::session::testing::battle_rig::FinisherPosition;
 using dwe::session::testing::battle_rig::sessionWithBattle;
 using dwe::session::testing::battle_rig::ShotPosition;
@@ -43,7 +43,7 @@ namespace {
 std::unique_ptr<GameSession>
 sessionWithEvolutionAndBattle(const TestPacks& packs,
                               const dwe::game::evolution::testing::TableFixture& fixture,
-                              Adapters& adapters) {
+                              BattleRigAdapters& adapters) {
   auto evolution = dwe::session::testing::evolutionAdapter(packs, fixture);
   std::vector<std::unique_ptr<SessionSystem>> systems =
       battleSystems(packs, adapters, evolution.get());
@@ -68,14 +68,14 @@ void checkNewGameMoves(const PartnerMoves& moves, const std::string& technique,
 TEST_CASE(
     "a new game's partner learns and equips its first technique and equips the last finisher of its list") {
   const TestPacks packs;
-  Adapters adapters;
+  BattleRigAdapters adapters;
   auto session = sessionWithBattle(packs, adapters);
   checkNewGameMoves(adapters.battle->moveBook().moves(), "punch", 0);
 }
 
 TEST_CASE("a partner of a species that lists no move fights with its namesake's moves") {
   const TestPacks packs;
-  Adapters adapters;
+  BattleRigAdapters adapters;
   auto session = sessionWithBattle(packs, adapters);
   const DigimonRow* copy = adapters.battle->tables().species().rowOf("agum_copy");
   REQUIRE(copy != nullptr);
@@ -88,7 +88,7 @@ TEST_CASE("a partner of a species that lists no move fights with its namesake's 
 
 TEST_CASE("a partner of a story scene's copy fights with its namesake's moves, not the filler") {
   const TestPacks packs;
-  Adapters adapters;
+  BattleRigAdapters adapters;
   auto session = sessionWithBattle(packs, adapters);
   const auto& rows = adapters.battle->tables().species();
   const DigimonRow* scene = rows.rowOf("agum_scene");
@@ -102,7 +102,7 @@ TEST_CASE("a partner of a story scene's copy fights with its namesake's moves, n
 TEST_CASE("a new game's partner of a species with its own position learns and equips that one") {
   // partner_impl.c: initializePartner: the second starting species equips and learns position 2.
   const TestPacks packs;
-  Adapters adapters;
+  BattleRigAdapters adapters;
   auto session = sessionWithBattle(packs, adapters);
   REQUIRE(
       session->rules().store().setValue("partner_moves", "new_game_species_slots", "{agum: 2}"));
@@ -136,7 +136,7 @@ TEST_CASE(
   // The new game's technique and one more, but the second is past the 64 moves the original counts.
   const auto speciesAfterLearning = [&](const std::string& move) {
     const TestPacks packs;
-    Adapters adapters;
+    BattleRigAdapters adapters;
     auto session = sessionWithEvolutionAndBattle(packs, fixture, adapters);
     BattleResult result = victory();
     result.learnedMoves = {move};
@@ -153,7 +153,7 @@ TEST_CASE(
 
 TEST_CASE("the partner fights with its stats, HP, MP and the moves at its equipped positions") {
   const TestPacks packs;
-  Adapters adapters;
+  BattleRigAdapters adapters;
   auto session = sessionWithBattle(packs, adapters);
   changePartner(*session, [](PartnerState& state) { state.stats.currentHp = 77; });
   const auto fighter = adapters.battle->fighters().partnerCombatant(*session);
@@ -172,7 +172,7 @@ TEST_CASE("the partner fights with its own charge mode, 0 unless something chang
   // battle_setup.c: BTL_initializeCombat keeps PARTNER_ENTITY's chargeMode, 0 in every measured
   // state of the original (new game, the forest fight, later saves).
   const TestPacks packs;
-  Adapters adapters;
+  BattleRigAdapters adapters;
   auto session = sessionWithBattle(packs, adapters);
   const auto usual = adapters.battle->fighters().partnerCombatant(*session);
   REQUIRE_MESSAGE(usual.has_value(), errorOf(usual));
@@ -185,7 +185,7 @@ TEST_CASE("the partner fights with its own charge mode, 0 unless something chang
 
 TEST_CASE("only learned techniques are equipped, at positions the species has a move at") {
   const TestPacks packs;
-  Adapters adapters;
+  BattleRigAdapters adapters;
   auto session = sessionWithBattle(packs, adapters);
   CHECK_FALSE(adapters.battle->moveBook().equip(*session, 1, ShotPosition).has_value());
   CHECK_FALSE(adapters.battle->moveBook().equip(*session, 1, 5).has_value());

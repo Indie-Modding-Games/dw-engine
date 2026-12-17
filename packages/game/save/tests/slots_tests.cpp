@@ -15,15 +15,12 @@
 #include <string_view>
 #include <vector>
 
+#include "SaveTestErrors.hpp"
+
 namespace {
 
 using namespace dwe::game::save;
 using dwe::test_support::TempFolder;
-
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
 
 SaveFile fileLabelled(std::string label, std::chrono::sys_seconds updated) {
   SaveFile file;

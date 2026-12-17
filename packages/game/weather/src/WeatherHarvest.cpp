@@ -16,8 +16,6 @@ constexpr std::string_view WetKey = "wet";
 constexpr std::string_view DryKey = "dry";
 constexpr std::string_view RainyHoursKey = "rainy_hours";
 constexpr std::string_view PercentKey = "percent";
-constexpr std::int32_t LowestPercent = -100;
-constexpr std::int32_t HighestPercent = 200;
 
 HarvestSpell readSpell(assets::YamlReader& reader, const core::YamlNode& node,
                        std::string_view what) {

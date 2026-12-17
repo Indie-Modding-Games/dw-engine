@@ -23,7 +23,7 @@ namespace dwe::dwx {
 namespace {
 
 // Every extractor, most specific first: CHDAT/ALLTIM.TIM is a pack before it is a .TIM file.
-constexpr std::array Registry = {
+constexpr std::array ExtractorRegistry = {
     Extractor{.name = "tim_pack", .handles = handlesTimPack, .extract = extractTimPack},
     Extractor{.name = "stacked_tim", .handles = handlesStackedTims, .extract = extractStackedTims},
     Extractor{.name = "tim_file", .handles = handlesTimFile, .extract = extractTimFile},
@@ -93,7 +93,7 @@ std::vector<const formats::disc::IsoFile*> Disc::filesNamed(std::string_view nam
 }
 
 std::span<const Extractor> extractors() {
-  return Registry;
+  return ExtractorRegistry;
 }
 
 const Extractor* findExtractor(std::span<const Extractor> registry, std::string_view path) {

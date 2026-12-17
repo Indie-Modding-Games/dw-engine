@@ -12,7 +12,7 @@ namespace {
 
 constexpr std::uint32_t VectorSize = 12;
 constexpr std::uint32_t Int32Size = 4;
-constexpr std::uint32_t ListEntrySize = 10;
+constexpr std::uint32_t CollectorListEntrySize = 10;
 constexpr std::uint32_t ListTerminatorSize = 2;
 constexpr std::uint32_t KeyframeSize = 4;
 constexpr std::uint32_t TileMapSize = 11 * 9;
@@ -70,7 +70,7 @@ std::optional<std::uint32_t> fixedSize(EfeArgKind kind) {
 std::optional<std::uint32_t> listSize(const ByteReader& reader, std::uint32_t dataEnd,
                                       std::int32_t offset) {
   for (auto at = static_cast<std::uint32_t>(offset); at + ListTerminatorSize <= dataEnd;
-       at += ListEntrySize) {
+       at += CollectorListEntrySize) {
     if (static_cast<std::int16_t>(reader.u16(at).value_or(0)) < 0) {
       return at - static_cast<std::uint32_t>(offset) + ListTerminatorSize;
     }

@@ -27,8 +27,8 @@ constexpr float Spacing = 350.0F;
 constexpr float Margin = 60.0F;
 constexpr float CameraTurnSeconds = 40.0F;
 constexpr float FieldOfView = 0.6F;
-constexpr float NearPlane = 10.0F;
-constexpr float FarPlane = 20000.0F;
+constexpr float ViewerNearPlane = 10.0F;
+constexpr float ViewerFarPlane = 20000.0F;
 // The camera looks a little down from this share of its distance above the models' middle.
 constexpr float CameraRise = 0.15F;
 // The tallest model fills this share of the view's height, and the row this share of its width.
@@ -213,7 +213,7 @@ void ModelViewer::update(double seconds, rhi::Extent extent) {
                                            distance * std::cos(angle)};
   models_->setCamera(
       {.view = glm::lookAt(eye, target, glm::vec3{0, 1, 0}),
-       .projection = render::perspective(FieldOfView, aspect, NearPlane, FarPlane),
+       .projection = render::perspective(FieldOfView, aspect, ViewerNearPlane, ViewerFarPlane),
        // An empty viewport is the whole target, which may have been resized since `extent`.
        .viewport = {}});
 }

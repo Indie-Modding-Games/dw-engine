@@ -5,7 +5,7 @@ namespace dwe::session {
 
 namespace {
 
-constexpr game::story::RoutineNumber Routine = 55;
+constexpr game::story::RoutineNumber AnimationLoopRoutineNumber = 55;
 
 } // namespace
 
@@ -13,7 +13,7 @@ constexpr game::story::RoutineNumber Routine = 55;
 // section waits a frame (script_interp.c:1865, overworld.c:1821 setLoopCountToOne). The entities
 // are the field's: the app takes the request.
 core::Result<void> registerAnimationLoopRoutine(StoryScenesContext& scenes) {
-  return registerFrameRoutine(scenes, Routine, StoryScreen::EndAnimationLoop,
+  return registerFrameRoutine(scenes, AnimationLoopRoutineNumber, StoryScreen::EndAnimationLoop,
                               [](const StoryScenesContext& context) {
                                 return std::pair{context.operand(), std::int64_t{0}};
                               });

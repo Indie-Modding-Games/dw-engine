@@ -8,7 +8,7 @@ namespace dwe::game::inventory {
 
 namespace {
 
-constexpr std::int32_t FullPercent = 100;
+constexpr std::int32_t ShopFullPercent = 100;
 
 bool hasEmptySlot(const Inventory& inventory) {
   return std::ranges::any_of(inventory.slots(),
@@ -69,7 +69,7 @@ std::int32_t buyPrice(const Inventory& inventory, const assets::ItemEntry& item,
   if (!buyer.partnerIsBaby) {
     return item.value;
   }
-  return item.value * inventory.rules().shop.babyDiscountPercent / FullPercent;
+  return item.value * inventory.rules().shop.babyDiscountPercent / ShopFullPercent;
 }
 
 std::int32_t sellPrice(const Inventory& inventory, const assets::ItemEntry& item) {

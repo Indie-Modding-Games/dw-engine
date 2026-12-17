@@ -20,6 +20,7 @@
 #include <string>
 #include <string_view>
 
+#include "FormatsTestErrors.hpp"
 #include "exe/ExeItemEffects.hpp"
 
 using namespace dwe::formats;
@@ -27,10 +28,7 @@ using exe::ItemHandler;
 
 namespace {
 
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::formats::test::errorOf;
 
 // The items whose case does more than set values (item.c: handleChips): the auto pilot runs a
 // script section and the porta potty resets the toilet timer.

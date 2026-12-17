@@ -158,7 +158,7 @@ constexpr std::int32_t Plains = 19;
 constexpr std::int32_t Unlisted = 20;
 constexpr std::int32_t Placed = 1;
 constexpr std::int32_t MamemonJoined = 213;
-constexpr int Entries = 2000;
+constexpr int RuleEntryCount = 2000;
 
 struct MapEntries {
   int placed = 0;
@@ -174,7 +174,7 @@ MapEntries enterRepeatedly(std::optional<std::int32_t> percent, std::int32_t map
   story->scripts().ports().roaming.setChance(percent);
   REQUIRE(story->state().setTrigger(MamemonJoined, joined));
   MapEntries entries;
-  for (int entry = 0; entry < Entries; ++entry) {
+  for (int entry = 0; entry < RuleEntryCount; ++entry) {
     REQUIRE(story->state().setTrigger(Placed, false));
     story->field().mapEntered(map);
     for (int tick = 0; tick < 30 && story->scriptRunning(); ++tick) {
@@ -192,10 +192,10 @@ MapEntries enterRepeatedly(std::optional<std::int32_t> percent, std::int32_t map
 TEST_CASE("a roaming rare's tuned chance places it about that often, with the original's draws") {
   const MapEntries original = enterRepeatedly(std::nullopt, Plains);
   const MapEntries tenPercent = enterRepeatedly(10, Plains);
-  CHECK(original.placed > Entries * 15 / 1000);
-  CHECK(original.placed < Entries * 45 / 1000);
-  CHECK(tenPercent.placed > Entries * 7 / 100);
-  CHECK(tenPercent.placed < Entries * 13 / 100);
+  CHECK(original.placed > RuleEntryCount * 15 / 1000);
+  CHECK(original.placed < RuleEntryCount * 45 / 1000);
+  CHECK(tenPercent.placed > RuleEntryCount * 7 / 100);
+  CHECK(tenPercent.placed < RuleEntryCount * 13 / 100);
   CHECK(tenPercent.laterRolls == original.laterRolls);
 }
 

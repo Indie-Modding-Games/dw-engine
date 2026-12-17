@@ -155,6 +155,11 @@ struct Played {
   std::size_t peakSections = 0;
 };
 
+// Whether `event` is among the events `played` ran.
+inline bool ran(const Played& played, std::string_view event) {
+  return std::ranges::contains(played.events, std::string{event});
+}
+
 // Records how the host's sections leave each resume; the status is how the last one left.
 class RecordingHost final : public dwe::game::story::SectionHost {
 public:

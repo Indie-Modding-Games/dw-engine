@@ -64,4 +64,5 @@ endif()
 # The system's root certificates (src/NetTrustedRoots.cpp).
 if(WIN32)
     target_link_libraries(dwe_net PRIVATE crypt32)
+    dwe_unity_exclude("windows.h macros must not reach the sources after it" src/NetTrustedRoots.cpp)
 endif()

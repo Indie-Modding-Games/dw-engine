@@ -22,14 +22,11 @@
 #include <string_view>
 #include <vector>
 
+#include "SaveTestErrors.hpp"
+
 namespace {
 
 using namespace dwe::game::save;
-
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
 
 dwe::ruleset::Section saveSection(std::string_view yaml) {
   return {.name = std::string{SaveSectionName},
@@ -59,7 +56,7 @@ constexpr std::array<std::string_view, AutosaveReasons.size()> ReasonFlags{
     "on_evolution",      "on_tournament_result", "on_recruit_join",  "on_key_item",
     "on_dangerous_area", "on_story_progress",    "on_partner_reborn"};
 
-std::string replaced(std::string text, std::string_view from, std::string_view to) {
+std::string autosaveReplaced(std::string text, std::string_view from, std::string_view to) {
   text.replace(text.find(from), from.size(), to);
   return text;
 }
@@ -119,14 +116,14 @@ TEST_CASE("the save section says which reasons autosave") {
 
   const auto missing = readAutosaveRules(saveSection("autosave:\n  on_map_change: true\n"));
   CHECK(errorOf(missing).starts_with("rules/test/save.yaml: "));
-  CHECK(errorOf(readAutosaveRules(saveSection(replaced(
+  CHECK(errorOf(readAutosaveRules(saveSection(autosaveReplaced(
                     std::string{MapChangeOnly}, "on_map_change: true", "on_map_change: yes"))))
             .starts_with("rules/test/save.yaml: "));
-  CHECK(errorOf(readAutosaveRules(saveSection(replaced(
+  CHECK(errorOf(readAutosaveRules(saveSection(autosaveReplaced(
                     std::string{MapChangeOnly}, "coalesce_seconds: 2", "coalesce_seconds: 0.5"))))
             .contains("coalesce_seconds must be 1 or more"));
-  CHECK_FALSE(readAutosaveRules(saveSection(
-      replaced(std::string{MapChangeOnly}, "coalesce_seconds: 2", "coalesce_seconds: .nan"))));
+  CHECK_FALSE(readAutosaveRules(saveSection(autosaveReplaced(
+      std::string{MapChangeOnly}, "coalesce_seconds: 2", "coalesce_seconds: .nan"))));
   CHECK(saveSectionCheck()(saveSection(MapChangeOnly)));
   CHECK_FALSE(saveSectionCheck()(saveSection("autosave: {}\n")));
 }

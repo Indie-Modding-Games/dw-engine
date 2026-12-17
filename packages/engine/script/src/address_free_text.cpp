@@ -10,7 +10,7 @@ namespace {
 
 constexpr int ValueArgument = 1;
 constexpr int FormatArgument = 1;
-constexpr int OriginalUpvalue = 1;
+constexpr int TextOriginalUpvalue = 1;
 constexpr char Conversion = '%';
 constexpr char PointerConversion = 'p';
 constexpr char TextConversion = 's';
@@ -86,7 +86,7 @@ int addressFreeFormat(lua_State* state) {
   }
   luaL_pushresult(&rewritten);
   lua_replace(state, FormatArgument);
-  lua_pushvalue(state, lua_upvalueindex(OriginalUpvalue));
+  lua_pushvalue(state, lua_upvalueindex(TextOriginalUpvalue));
   lua_insert(state, 1);
   lua_call(state, arguments, 1);
   return 1;

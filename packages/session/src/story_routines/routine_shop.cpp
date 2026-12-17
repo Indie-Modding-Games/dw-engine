@@ -5,7 +5,7 @@ namespace dwe::session {
 
 namespace {
 
-constexpr game::story::RoutineNumber Routine = 8;
+constexpr game::story::RoutineNumber ShopRoutineNumber = 8;
 
 } // namespace
 
@@ -13,7 +13,7 @@ constexpr game::story::RoutineNumber Routine = 8;
 // openShop or openRecycleShop, shop/script_menu.c:584).
 core::Result<void> registerShopRoutine(StoryScenesContext& scenes) {
   return scenes.routines.registerRoutine(
-      Routine,
+      ShopRoutineNumber,
       [&scenes](game::story::RoutineNumber routine) -> core::Result<game::story::RoutineStart> {
         const bool selling = scenes.trigger(scenes.rules.sellingTrigger);
         return scenes.requests.openScreen(

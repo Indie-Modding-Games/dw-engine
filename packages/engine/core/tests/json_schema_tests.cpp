@@ -25,20 +25,20 @@ std::string errorOf(const dwe::core::Result<T>& result) {
   return result ? std::string{} : result.error().message;
 }
 
-YamlNode parsed(std::string_view text) {
+YamlNode schemaParsed(std::string_view text) {
   auto node = parseYaml(text);
   REQUIRE_MESSAGE(node.has_value(), errorOf(node));
   return std::move(*node);
 }
 
 JsonSchema compiled(std::string_view schema, std::span<const std::string_view> annotations = {}) {
-  auto compiled = JsonSchema::compile(parsed(schema), annotations);
+  auto compiled = JsonSchema::compile(schemaParsed(schema), annotations);
   REQUIRE_MESSAGE(compiled.has_value(), errorOf(compiled));
   return std::move(*compiled);
 }
 
 std::string compileError(std::string_view schema) {
-  const auto compiled = JsonSchema::compile(parsed(schema));
+  const auto compiled = JsonSchema::compile(schemaParsed(schema));
   REQUIRE_FALSE(compiled.has_value());
   return errorOf(compiled);
 }
@@ -46,7 +46,7 @@ std::string compileError(std::string_view schema) {
 // The problems of a document as "path: message" lines.
 std::vector<std::string> problems(const JsonSchema& schema, std::string_view document) {
   std::vector<std::string> lines;
-  for (const auto& problem : schema.check(parsed(document)).problems) {
+  for (const auto& problem : schema.check(schemaParsed(document)).problems) {
     lines.push_back(problem.path + ": " + problem.message);
   }
   return lines;
@@ -212,7 +212,7 @@ TEST_CASE("a schema checks exclusive limits, the number of keys and the keys' na
       std::vector<std::string>{"$.clips.Idle: the key: 'Idle' does not match the pattern ^[a-z_]+$",
                                "$.clips.2: the key: '2' does not match the pattern ^[a-z_]+$"});
   // A key's problem points at its value: keys keep no position of their own.
-  const auto report = schema.check(parsed("clips:\n  Idle: 0\n"));
+  const auto report = schema.check(schemaParsed("clips:\n  Idle: 0\n"));
   REQUIRE(report.problems.size() == 1);
   CHECK(report.problems[0].line == 2);
 }
@@ -298,7 +298,7 @@ TEST_CASE("a schema follows references to its definitions and to itself") {
 
 TEST_CASE("problems point at the line and column of the value") {
   const JsonSchema schema = compiled(R"({"properties": {"level": {"type": "integer"}}})");
-  const SchemaReport report = schema.check(parsed("id: a\nlevel: high\n"));
+  const SchemaReport report = schema.check(schemaParsed("id: a\nlevel: high\n"));
   REQUIRE(report.problems.size() == 1);
   CHECK(report.problems[0].line == 2);
   CHECK(report.problems[0].column == 8);
@@ -313,7 +313,7 @@ TEST_CASE("annotation keywords report the strings they apply to") {
         }
     })",
                                      Keywords);
-  const SchemaReport report = schema.check(parsed("file: bank.sf2\ntarget: ~\n"));
+  const SchemaReport report = schema.check(schemaParsed("file: bank.sf2\ntarget: ~\n"));
   CHECK(report.problems.empty());
   REQUIRE(report.annotations.size() == 1);
   CHECK(report.annotations[0].keyword == "assetReference");

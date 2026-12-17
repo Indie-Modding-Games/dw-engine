@@ -23,7 +23,6 @@ constexpr std::uint32_t FirstShardBone = 2;
 constexpr std::int32_t ShardKeepMask = 3;
 // The partner is hidden at 0xD1 and the body is whole again.
 constexpr std::int32_t BodyBackFrame = 0xD1;
-constexpr std::int32_t FullShare = 16;
 // Phase 3 starts: the shards flicker (DOOA_toggleShardFlicker).
 constexpr std::int32_t FlickerFrame = 0x135;
 
@@ -47,7 +46,6 @@ constexpr std::int32_t EggCentreAbove = 100;
 // DOOA_tickRebirth: the shards rise at 10 and close in at 100; they go at 132.
 constexpr std::int32_t RiseFrame = 10;
 constexpr std::int32_t CloseFrame = 100;
-constexpr std::int32_t HatchFrame = 132;
 
 // DOOA_spawnBoneShards for each bone from 2: of its object's faces, those of the wave (by their
 // place among the object's) that rand() keeps.
@@ -156,7 +154,7 @@ void tickShard(DeathShard& shard, std::int32_t state, bool entered, std::int32_t
 } // namespace
 
 void DeathShards::clear() {
-  bodyShare_ = FullShare;
+  bodyShare_ = DeathFullShare;
   anchor_ = glm::ivec3{0};
   partnerHeight_ = 0.0F;
   shards_.clear();
@@ -180,7 +178,7 @@ void DeathShards::dissolve(std::int32_t frame, const EvolutionBody& body,
     }
   }
   if (frame == BodyBackFrame) {
-    bodyShare_ = FullShare;
+    bodyShare_ = DeathFullShare;
   }
   if (frame == FlickerFrame) {
     flicker_ = !flicker_;
@@ -195,7 +193,7 @@ void DeathShards::rebirth(std::int32_t frame) {
   if (frame == CloseFrame) {
     state_ = 3;
   }
-  if (frame == HatchFrame) {
+  if (frame == DeathHatchFrame) {
     // DOOA_removeShardEffect.
     shards_.clear();
   }

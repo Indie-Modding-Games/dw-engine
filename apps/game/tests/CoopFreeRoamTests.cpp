@@ -25,14 +25,14 @@ using EatState = FieldPileShare::Eat::State;
 
 namespace {
 
-constexpr coop::PlayerId First = 1;
-constexpr coop::PlayerId Second = 2;
+constexpr coop::PlayerId RoamFirst = 1;
+constexpr coop::PlayerId RoamSecond = 2;
 constexpr int Settle = 30;
 // Past CoopLeadQuiet and its CoopLeadQuietPaces snapshot paces (one every third frame).
 constexpr int LeadLost = static_cast<int>(CoopLeadQuiet / FreeRoamRoom::Frame) +
                          (static_cast<int>(CoopLeadQuietPaces) * 3) + Settle;
 
-dwe::assets::SpawnPoint at(float x, float z) {
+dwe::assets::SpawnPoint roamAt(float x, float z) {
   return {.position = {x, 0.0F, z}, .yaw = 0.0F};
 }
 
@@ -55,9 +55,9 @@ std::string mapOf(const CoopGuestWorld& guest, coop::PlayerId id) {
 
 // Both guests on `mapId` (the first one first), the host elsewhere.
 void bothOn(FreeRoamRoom& room, const std::string& mapId) {
-  room.at(First).game().enter(mapId, at(300.0F, 0.0F));
+  room.at(RoamFirst).game().enter(mapId, roamAt(300.0F, 0.0F));
   room.run(Settle);
-  room.at(Second).game().enter(mapId, at(-300.0F, 0.0F));
+  room.at(RoamSecond).game().enter(mapId, roamAt(-300.0F, 0.0F));
   room.run(Settle);
 }
 
@@ -66,36 +66,37 @@ void bothOn(FreeRoamRoom& room, const std::string& mapId) {
 TEST_CASE("free roam end to end: each player draws only the players on its own map") {
   FreeRoamRoom room;
   room.run(Settle);
-  CHECK(sorted(room.at(First).drawn(room.now())) == std::vector{coop::HostPlayerId, Second});
+  CHECK(sorted(room.at(RoamFirst).drawn(room.now())) ==
+        std::vector{coop::HostPlayerId, RoamSecond});
 
-  room.at(First).game().enter("cave", at(0.0F, 0.0F));
+  room.at(RoamFirst).game().enter("cave", roamAt(0.0F, 0.0F));
   room.run(Settle);
-  CHECK(room.host().playersOn("cave") == std::vector{First});
-  CHECK(room.host().away("room") == std::vector{First});
-  CHECK_FALSE(room.host().bodyWanted(First, "room"));
-  CHECK(room.at(First).drawn(room.now()).empty());
-  CHECK(room.at(Second).drawn(room.now()) == std::vector{coop::HostPlayerId});
-  CHECK(mapOf(room.at(Second).world(), First) == "cave");
+  CHECK(room.host().playersOn("cave") == std::vector{RoamFirst});
+  CHECK(room.host().away("room") == std::vector{RoamFirst});
+  CHECK_FALSE(room.host().bodyWanted(RoamFirst, "room"));
+  CHECK(room.at(RoamFirst).drawn(room.now()).empty());
+  CHECK(room.at(RoamSecond).drawn(room.now()) == std::vector{coop::HostPlayerId});
+  CHECK(mapOf(room.at(RoamSecond).world(), RoamFirst) == "cave");
   CoopWhereabouts whereabouts{[](std::string_view map) { return std::string{map}; }};
-  const auto others = coopWhereOf(rosterOf(room.at(Second).world()), Second);
+  const auto others = coopWhereOf(rosterOf(room.at(RoamSecond).world()), RoamSecond);
   CHECK(whereabouts.elsewhere(others, "room") ==
-        std::vector{CoopElsewhere{.id = First, .zoneKey = "cave"}});
+        std::vector{CoopElsewhere{.id = RoamFirst, .zoneKey = "cave"}});
 
-  room.at(Second).game().enter("cave", at(400.0F, 0.0F));
+  room.at(RoamSecond).game().enter("cave", roamAt(400.0F, 0.0F));
   room.run(Settle);
-  CHECK(room.at(First).drawn(room.now()) == std::vector{Second});
-  CHECK(room.at(Second).drawn(room.now()) == std::vector{First});
-  const auto shown = room.at(First).shown(room.now());
+  CHECK(room.at(RoamFirst).drawn(room.now()) == std::vector{RoamSecond});
+  CHECK(room.at(RoamSecond).drawn(room.now()) == std::vector{RoamFirst});
+  const auto shown = room.at(RoamFirst).shown(room.now());
   REQUIRE(shown.has_value());
   const PresentedCoopWorld seen = shown.value_or(PresentedCoopWorld{});
-  const auto second = std::ranges::find(seen.entities, Second, &PresentedCoopEntity::owner);
+  const auto second = std::ranges::find(seen.entities, RoamSecond, &PresentedCoopEntity::owner);
   REQUIRE(second != seen.entities.end());
   CHECK(second->position.x == doctest::Approx(400.0F).epsilon(0.05));
 
-  room.at(First).game().enter("room", at(0.0F, 0.0F));
+  room.at(RoamFirst).game().enter("room", roamAt(0.0F, 0.0F));
   room.run(Settle);
-  CHECK(sorted(room.at(First).drawn(room.now())) == std::vector{coop::HostPlayerId});
-  CHECK(room.at(Second).drawn(room.now()).empty());
+  CHECK(sorted(room.at(RoamFirst).drawn(room.now())) == std::vector{coop::HostPlayerId});
+  CHECK(room.at(RoamSecond).drawn(room.now()).empty());
 }
 
 TEST_CASE("free roam end to end: the first guest on a host-less map leads it, and the lead "
@@ -103,29 +104,29 @@ TEST_CASE("free roam end to end: the first guest on a host-less map leads it, an
   FreeRoamRoom room;
   room.run(Settle);
   bothOn(room, "cave");
-  CHECK(room.host().roamMaps().leadOf("cave") == First);
-  CHECK(room.at(First).world().session().leads("cave"));
-  CHECK_FALSE(room.at(Second).world().session().leads("cave"));
-  CHECK(room.at(Second).world().session().leadOf("cave") == First);
+  CHECK(room.host().roamMaps().leadOf("cave") == RoamFirst);
+  CHECK(room.at(RoamFirst).world().session().leads("cave"));
+  CHECK_FALSE(room.at(RoamSecond).world().session().leads("cave"));
+  CHECK(room.at(RoamSecond).world().session().leadOf("cave") == RoamFirst);
 
-  room.at(First).stall(true);
+  room.at(RoamFirst).stall(true);
   room.run(LeadLost);
-  CHECK(room.host().roamMaps().leadOf("cave") == Second);
-  CHECK(room.at(Second).world().session().leads("cave"));
-  room.at(First).stall(false);
+  CHECK(room.host().roamMaps().leadOf("cave") == RoamSecond);
+  CHECK(room.at(RoamSecond).world().session().leads("cave"));
+  room.at(RoamFirst).stall(false);
   room.run(Settle);
-  CHECK(room.host().roamMaps().leadOf("cave") == Second);
-  CHECK_FALSE(room.at(First).world().session().leads("cave"));
+  CHECK(room.host().roamMaps().leadOf("cave") == RoamSecond);
+  CHECK_FALSE(room.at(RoamFirst).world().session().leads("cave"));
 
-  room.at(Second).game().enter("room", at(0.0F, 0.0F));
+  room.at(RoamSecond).game().enter("room", roamAt(0.0F, 0.0F));
   room.run(Settle);
-  CHECK(room.host().roamMaps().leadOf("cave") == First);
-  CHECK(room.at(First).world().session().leads("cave"));
+  CHECK(room.host().roamMaps().leadOf("cave") == RoamFirst);
+  CHECK(room.at(RoamFirst).world().session().leads("cave"));
 
   room.hostEnter("cave");
   room.run(Settle);
   CHECK_FALSE(room.host().roamMaps().leadOf("cave"));
-  CHECK_FALSE(room.at(First).world().session().leads("cave"));
+  CHECK_FALSE(room.at(RoamFirst).world().session().leads("cave"));
 }
 
 TEST_CASE("free roam end to end: a group map opens to a guest only with the host there, and "
@@ -137,26 +138,26 @@ TEST_CASE("free roam end to end: a group map opens to a guest only with the host
     const auto& roster = room.at(id).world().roster();
     return coopMapOpenToGuest(true, roster ? &*roster : nullptr, to);
   };
-  CHECK_FALSE(open(First, "lake"));
+  CHECK_FALSE(open(RoamFirst, "lake"));
 
   room.hostEnter("lake");
   room.run(Settle);
-  CHECK(open(First, "lake"));
-  CHECK(room.at(First).game().field.terrain().mapId() == "room");
+  CHECK(open(RoamFirst, "lake"));
+  CHECK(room.at(RoamFirst).game().field.terrain().mapId() == "room");
 
-  room.at(Second).world().askedToGo("lake");
-  REQUIRE(room.at(Second).side().send(coop::TravelAsk{.to = coop::HostPlayerId}));
+  room.at(RoamSecond).world().askedToGo("lake");
+  REQUIRE(room.at(RoamSecond).side().send(coop::TravelAsk{.to = coop::HostPlayerId}));
   room.run(static_cast<int>(CoopZoneLeadTicks) + Settle);
-  CHECK(room.at(Second).game().field.terrain().mapId() == "lake");
-  CHECK(room.host().playersOn("lake") == std::vector{coop::HostPlayerId, Second});
-  CHECK(room.at(Second).drawn(room.now()) == std::vector{coop::HostPlayerId});
+  CHECK(room.at(RoamSecond).game().field.terrain().mapId() == "lake");
+  CHECK(room.host().playersOn("lake") == std::vector{coop::HostPlayerId, RoamSecond});
+  CHECK(room.at(RoamSecond).drawn(room.now()) == std::vector{coop::HostPlayerId});
 
   room.hostEnter("room");
   room.run(Settle);
-  CHECK_FALSE(open(First, "lake"));
-  REQUIRE(room.at(First).side().send(coop::TravelAsk{.to = Second}));
+  CHECK_FALSE(open(RoamFirst, "lake"));
+  REQUIRE(room.at(RoamFirst).side().send(coop::TravelAsk{.to = RoamSecond}));
   room.run(static_cast<int>(CoopZoneLeadTicks) + Settle);
-  CHECK(room.at(First).game().field.terrain().mapId() == "room");
+  CHECK(room.at(RoamFirst).game().field.terrain().mapId() == "room");
 }
 
 TEST_CASE("free roam end to end: a guest's NPCs follow the host's on its map, and the lead's "
@@ -171,34 +172,34 @@ TEST_CASE("free roam end to end: a guest's NPCs follow the host's on its map, an
     CHECK(shown.field.npcs().mirrors().mirrored(slot));
     CHECK(glm::distance(mirrored->position, simulated->position) < 400.0F);
   };
-  close(room.at(First).game(), room.hostGame(), 0);
-  close(room.at(Second).game(), room.hostGame(), 1);
+  close(room.at(RoamFirst).game(), room.hostGame(), 0);
+  close(room.at(RoamSecond).game(), room.hostGame(), 1);
 
   bothOn(room, "cave");
   room.run(Settle * 4);
-  REQUIRE(room.at(First).world().session().leads("cave"));
-  CHECK_FALSE(room.at(First).game().field.npcs().mirrors().mirrored(0));
-  close(room.at(Second).game(), room.at(First).game(), 0);
-  close(room.at(Second).game(), room.at(First).game(), 1);
+  REQUIRE(room.at(RoamFirst).world().session().leads("cave"));
+  CHECK_FALSE(room.at(RoamFirst).game().field.npcs().mirrors().mirrored(0));
+  close(room.at(RoamSecond).game(), room.at(RoamFirst).game(), 0);
+  close(room.at(RoamSecond).game(), room.at(RoamFirst).game(), 1);
 }
 
 TEST_CASE("free roam end to end: a pile left on any map shows in every game and is scooped once") {
   FreeRoamRoom room;
   room.run(Settle);
-  room.at(First).game().enter("cave", at(0.0F, 0.0F));
+  room.at(RoamFirst).game().enter("cave", roamAt(0.0F, 0.0F));
   room.run(Settle);
 
-  CoopRoamGame& first = room.at(First).game();
+  CoopRoamGame& first = room.at(RoamFirst).game();
   const Tile tile{.x = 4, .y = 4};
   const Tile placed = first.piles.placeAt("cave", tile, 10, first.random);
   first.pileShare.left.push_back({.map = "cave", .tile = placed, .size = 10});
   room.run(Settle);
   CHECK(room.hostGame().piles.at("cave", placed).has_value());
-  CHECK(room.at(Second).game().piles.at("cave", placed).has_value());
+  CHECK(room.at(RoamSecond).game().piles.at("cave", placed).has_value());
 
-  room.at(Second).game().enter("cave", at(500.0F, 0.0F));
+  room.at(RoamSecond).game().enter("cave", roamAt(500.0F, 0.0F));
   room.run(Settle);
-  CoopRoamGame& second = room.at(Second).game();
+  CoopRoamGame& second = room.at(RoamSecond).game();
   REQUIRE(second.piles.at("cave", placed).has_value());
   second.pileShare.scoop = {
       .state = EatState::Asked, .mapId = "cave", .tile = placed, .number = 0, .size = 0};

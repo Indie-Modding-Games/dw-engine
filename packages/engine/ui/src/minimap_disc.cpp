@@ -119,7 +119,7 @@ struct Params {
   Rml::NumericValue glowWidth;
 };
 
-struct ElementData {
+struct DiscElementData {
   Rml::Geometry fill;
   Rml::Geometry ring;
   Rml::Vector2f centre;
@@ -160,7 +160,7 @@ public:
                           std::max(0.0F, element->ResolveLength(params_.glowWidth)))) {
       addBand(ring, centre, radius, band, opacity);
     }
-    auto* data = new ElementData{};
+    auto* data = new DiscElementData{};
     data->fill = render->MakeGeometry(std::move(fill));
     data->ring = render->MakeGeometry(std::move(ring));
     data->centre = centre;
@@ -169,11 +169,11 @@ public:
   }
 
   void ReleaseElementData(Rml::DecoratorDataHandle handle) const override {
-    delete reinterpret_cast<ElementData*>(handle);
+    delete reinterpret_cast<DiscElementData*>(handle);
   }
 
   void RenderElement(Rml::Element* element, Rml::DecoratorDataHandle handle) const override {
-    auto* data = reinterpret_cast<ElementData*>(handle);
+    auto* data = reinterpret_cast<DiscElementData*>(handle);
     const Rml::Vector2f offset = element->GetAbsoluteOffset(Rml::BoxArea::Border);
     data->fill.Render(offset);
     if (!state_->source.empty()) {

@@ -18,8 +18,8 @@ namespace dwe::ui {
 namespace {
 
 constexpr std::size_t RgbaBytes = 4;
-constexpr std::size_t AlphaByte = 3;
-constexpr std::byte Opaque{0xFF};
+constexpr std::size_t FontAlphaByte = 3;
+constexpr std::byte FontOpaque{0xFF};
 
 // The one character a meta string holds, or nothing.
 std::optional<char32_t> singleCharacter(std::string_view text) {
@@ -37,7 +37,7 @@ std::optional<char32_t> singleCharacter(std::string_view text) {
 }
 
 bool isInk(const assets::Image& atlas, std::size_t x, std::size_t y) {
-  return atlas.pixels[(((y * atlas.width) + x) * RgbaBytes) + AlphaByte] != std::byte{0};
+  return atlas.pixels[(((y * atlas.width) + x) * RgbaBytes) + FontAlphaByte] != std::byte{0};
 }
 
 // Whether the pixel at (column, row) of glyph's cell is ink.
@@ -244,7 +244,7 @@ assets::Image BitmapFont::inkAtlas(int scale) const {
     for (std::size_t x = 0; x < ink.width; ++x) {
       if (isInk(atlas_, x / factor, y / factor)) {
         const std::size_t at = ((y * ink.width) + x) * RgbaBytes;
-        std::fill_n(ink.pixels.begin() + static_cast<std::ptrdiff_t>(at), RgbaBytes, Opaque);
+        std::fill_n(ink.pixels.begin() + static_cast<std::ptrdiff_t>(at), RgbaBytes, FontOpaque);
       }
     }
   }

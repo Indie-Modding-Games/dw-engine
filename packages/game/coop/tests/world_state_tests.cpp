@@ -13,7 +13,7 @@ using namespace dwe::game::coop;
 namespace {
 
 template <typename T>
-T roundTrip(const T& value) {
+T worldRoundTrip(const T& value) {
   const auto bytes = encode(Message{value});
   // Every world message travels reliably, under one datagram.
   CHECK(bytes.size() + 1 <= dwe::net::MaxDatagram);
@@ -42,7 +42,7 @@ TEST_CASE("the shared world's messages round trip within one datagram") {
       .edits = std::vector<WorldEdit>(
           MaxWorldEdits,
           {.kind = WorldEditKind::MapBlock, .key = 3, .value = 4, .width = 2, .height = 1})};
-  CHECK(roundTrip(ask) == ask);
+  CHECK(worldRoundTrip(ask) == ask);
   const WorldChange change{.revision = 9,
                            .origin = 2,
                            .ask = 7,
@@ -51,7 +51,7 @@ TEST_CASE("the shared world's messages round trip within one datagram") {
                                      trigger(13, false),
                                      {.kind = WorldEditKind::Variable, .key = 5, .value = -3},
                                      {.kind = WorldEditKind::MapObject, .key = 4, .value = 1}}};
-  CHECK(roundTrip(change) == change);
+  CHECK(worldRoundTrip(change) == change);
 
   std::vector<bool> triggers(MaxSyncTriggers);
   triggers[0] = triggers[9] = triggers[MaxSyncTriggers - 1] = true;
@@ -62,7 +62,7 @@ TEST_CASE("the shared world's messages round trip within one datagram") {
                        .triggers = triggers,
                        .firstVariable = 128,
                        .variables = std::vector<std::int32_t>(MaxSyncVariables, -2'000'000'000)};
-  CHECK(roundTrip(sync) == sync);
+  CHECK(worldRoundTrip(sync) == sync);
   const WorldSync odd{.revision = 1,
                       .part = 0,
                       .parts = 1,
@@ -70,7 +70,7 @@ TEST_CASE("the shared world's messages round trip within one datagram") {
                       .triggers = {true, false, true},
                       .firstVariable = 0,
                       .variables = {}};
-  CHECK(roundTrip(odd) == odd);
+  CHECK(worldRoundTrip(odd) == odd);
 }
 
 TEST_CASE("the ground's items and the claims on them round trip within one datagram") {
@@ -85,17 +85,17 @@ TEST_CASE("the ground's items and the claims on them round trip within one datag
                             .y = 0,
                             .z = MaxWorldCoordinate});
   }
-  CHECK(roundTrip(ground) == ground);
+  CHECK(worldRoundTrip(ground) == ground);
 
   const ItemClaim chest{
       .claim = 3, .kind = ClaimKind::Chest, .key = 670, .id = 0, .mapId = std::string(255, 'c')};
-  CHECK(roundTrip(chest) == chest);
+  CHECK(worldRoundTrip(chest) == chest);
   const ItemClaim lying{
       .claim = 4, .kind = ClaimKind::GroundItem, .key = 10, .id = 77, .mapId = "START"};
-  CHECK(roundTrip(lying) == lying);
-  CHECK(roundTrip(ClaimAnswer{.claim = 4, .granted = true}) ==
+  CHECK(worldRoundTrip(lying) == lying);
+  CHECK(worldRoundTrip(ClaimAnswer{.claim = 4, .granted = true}) ==
         ClaimAnswer{.claim = 4, .granted = true});
-  CHECK(roundTrip(ClaimAnswer{.claim = 5, .granted = false}) ==
+  CHECK(worldRoundTrip(ClaimAnswer{.claim = 5, .granted = false}) ==
         ClaimAnswer{.claim = 5, .granted = false});
 }
 
@@ -104,21 +104,21 @@ TEST_CASE("the poop piles and the asks on them round trip within one datagram") 
                         .restart = true,
                         .piles =
                             std::vector<PileEntry>(MaxMapPiles, {.x = -3, .y = 99, .size = 40})};
-  CHECK(roundTrip(piles) == piles);
+  CHECK(worldRoundTrip(piles) == piles);
   const PoopPiles between{.mapId = {}, .restart = true, .piles = {}};
-  CHECK(roundTrip(between) == between);
+  CHECK(worldRoundTrip(between) == between);
   const PileAsk left{
       .ask = 2, .action = PileAction::Leave, .mapId = "START", .x = 5, .y = 7, .size = 12};
-  CHECK(roundTrip(left) == left);
+  CHECK(worldRoundTrip(left) == left);
   const PileAsk eat{
       .ask = 3, .action = PileAction::Eat, .mapId = "START", .x = 5, .y = 7, .size = 0};
-  CHECK(roundTrip(eat) == eat);
+  CHECK(worldRoundTrip(eat) == eat);
   const PileAsk scoop{
       .ask = 4, .action = PileAction::Scoop, .mapId = "START", .x = 5, .y = 7, .size = 0};
-  CHECK(roundTrip(scoop) == scoop);
-  CHECK(roundTrip(PileAnswer{.ask = 3, .granted = true, .size = 12}) ==
+  CHECK(worldRoundTrip(scoop) == scoop);
+  CHECK(worldRoundTrip(PileAnswer{.ask = 3, .granted = true, .size = 12}) ==
         PileAnswer{.ask = 3, .granted = true, .size = 12});
-  CHECK(roundTrip(PileAnswer{.ask = 4, .granted = false, .size = 0}) ==
+  CHECK(worldRoundTrip(PileAnswer{.ask = 4, .granted = false, .size = 0}) ==
         PileAnswer{.ask = 4, .granted = false, .size = 0});
 }
 

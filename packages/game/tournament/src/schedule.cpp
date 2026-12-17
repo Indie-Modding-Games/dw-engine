@@ -1,4 +1,5 @@
 #include <Tournament.hpp>
+#include <TournamentYaml.hpp>
 #include <YamlReader.hpp>
 
 #include <algorithm>
@@ -14,7 +15,6 @@ namespace {
 using assets::YamlReader;
 using core::YamlNode;
 
-constexpr std::string_view ScheduleKey = "schedule";
 constexpr std::string_view DayVariableKey = "day_variable";
 constexpr std::string_view SpeciesVariableKey = "species_variable";
 constexpr std::string_view TomorrowFlagKey = "tomorrow_flag";
@@ -26,7 +26,7 @@ constexpr std::string_view RecruitTriggerEndKey = "recruit_trigger_end";
 constexpr std::string_view GradeAWonTriggerKey = "grade_a_won_trigger";
 constexpr std::string_view LocalListSectionKey = "local_list_section";
 constexpr std::string_view LinesKey = "lines";
-constexpr std::string_view LinesSectionKey = "section";
+constexpr std::string_view ScheduleLinesSectionKey = "section";
 constexpr std::string_view TitleKey = "title";
 constexpr std::string_view AskKey = "ask";
 constexpr std::string_view AskOverlevelKey = "ask_overlevel";
@@ -53,10 +53,6 @@ enum class Requirement : std::uint8_t { None = 0, GradeAWon = 1, LocalList = 2 }
 constexpr std::size_t TriggersAt = 0;
 constexpr std::size_t WinsAt = 1;
 constexpr std::size_t TypeAt = 2;
-
-std::int32_t integer(YamlReader& reader, const YamlNode& parent, std::string_view key) {
-  return reader.integer<std::int32_t>(reader.field(parent, key));
-}
 
 std::int32_t requirement(const CupData& data, std::size_t at) {
   return at < data.requirements.size() ? data.requirements[at] : 0;
@@ -93,9 +89,10 @@ core::Result<ScheduleRules> parseScheduleRules(const ruleset::Section& section) 
     rules.gradeAWonTrigger = integer(reader, schedule, GradeAWonTriggerKey);
     rules.localListSection = integer(reader, schedule, LocalListSectionKey);
     const YamlNode& lines = reader.field(schedule, LinesKey);
-    if (reader.expectKeys(lines, LinesKey,
-                          {LinesSectionKey, TitleKey, AskKey, AskOverlevelKey, ChoiceKey})) {
-      rules.linesSection = integer(reader, lines, LinesSectionKey);
+    if (reader.expectKeys(
+            lines, LinesKey,
+            {ScheduleLinesSectionKey, TitleKey, AskKey, AskOverlevelKey, ChoiceKey})) {
+      rules.linesSection = integer(reader, lines, ScheduleLinesSectionKey);
       rules.titleLine = integer(reader, lines, TitleKey);
       rules.askLine = integer(reader, lines, AskKey);
       rules.askOverlevelLine = integer(reader, lines, AskOverlevelKey);

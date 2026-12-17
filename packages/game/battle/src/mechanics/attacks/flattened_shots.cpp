@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <optional>
 
+#include "core/BattleNumbers.hpp"
 #include "mechanics/attacks/attacks.hpp"
 #include "mechanics/movement/movement.hpp"
 
@@ -16,7 +17,6 @@ namespace {
 // battle_effect.c: BTL_addAuraProjectile: the shot leaves half the fighter's height up and as far
 // ahead of it (the species height * 50 / 100).
 constexpr std::int32_t HalfPercent = 50;
-constexpr std::int32_t Hundred = 100;
 
 // `length` units the way `facing` looks, as ApplyMatrixSV rounds them (wholeUnits).
 Point along(Facing facing, std::int32_t length) {
@@ -50,7 +50,7 @@ std::optional<FighterId> touchedBy(const BattleContext& context, const Flattened
 
 // BTL_tickAuraProjectile: addAttackObject at the shot, which BTL_tickAttackHits takes on the next
 // frame as any other hit.
-void land(BattleContext& context, const FlattenedShot& shot, FighterId defender) {
+void landShot(BattleContext& context, const FlattenedShot& shot, FighterId defender) {
   context.fighter(defender).incoming.push_back(
       AttackInFlight{.attacker = shot.attacker,
                      .defender = defender,
@@ -121,7 +121,7 @@ void tickFlattenedShots(BattleContext& context) {
     if (!touched || context.fighter(*touched).struck) {
       continue;
     }
-    land(context, shot, *touched);
+    landShot(context, shot, *touched);
     slot.reset();
   }
 }

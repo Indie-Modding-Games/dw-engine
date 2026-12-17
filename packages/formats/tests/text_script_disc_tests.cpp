@@ -29,16 +29,14 @@
 #include <string_view>
 #include <vector>
 
+#include "FormatsTestErrors.hpp"
 #include "text/TextCharset.hpp"
 
 using namespace dwe::formats;
 
 namespace {
 
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::formats::test::errorOf;
 
 constexpr std::uint8_t SetSelection = 0x10;
 

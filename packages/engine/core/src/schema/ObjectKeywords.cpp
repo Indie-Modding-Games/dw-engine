@@ -74,7 +74,7 @@ Result<void> readAdditionalProperties(const KeywordInput& input) {
   return {};
 }
 
-const std::array<Keyword, 7> Keywords = {{
+const std::array<Keyword, 7> ObjectKeywordList = {{
     {"properties", readProperties},
     {"patternProperties", readPatternProperties},
     {"required", readRequired},
@@ -96,7 +96,7 @@ const std::array<Keyword, 7> Keywords = {{
 } // namespace
 
 std::span<const Keyword> objectKeywords() {
-  return Keywords;
+  return ObjectKeywordList;
 }
 
 } // namespace dwe::core

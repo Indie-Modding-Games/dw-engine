@@ -22,10 +22,12 @@
 #include <system_error>
 #include <vector>
 
+#include "TextFiles.hpp"
 #include "base_pack.hpp"
 #include "disc_cache.hpp"
 #include "disc_fixtures.hpp"
 #include "dwx.hpp"
+#include "dwx_command.hpp"
 #include "effect_fixtures.hpp"
 #include "model_fixtures.hpp"
 #include "tim_builder.hpp"
@@ -85,18 +87,9 @@ constexpr std::array Fingerprints{
     FingerprintRow{.version = 17, .fingerprint = "0d7d66cb1a9480d34ec45dfdae9102a0ed3300dc"},
 };
 
-std::vector<std::byte> bytesOf(std::initializer_list<unsigned> values) {
-  std::vector<std::byte> bytes;
-  for (const unsigned value : values) {
-    bytes.push_back(static_cast<std::byte>(value));
-  }
-  return bytes;
-}
+using dwe::formats::image::test::bytesOf;
 
-std::vector<std::byte> textBytes(std::string_view text) {
-  const auto bytes = std::as_bytes(std::span{text});
-  return {bytes.begin(), bytes.end()};
-}
+using dwe::dwx::testing::textBytes;
 
 // A cooked disc image with a file for each extractor that works without the executable's tables,
 // and an executable that is not a known release.
@@ -166,7 +159,7 @@ std::string withNewlines(std::string_view output) {
   return text;
 }
 
-std::vector<std::string> names(const std::filesystem::path& folder) {
+std::vector<std::string> cachedNames(const std::filesystem::path& folder) {
   std::vector<std::string> found;
   for (const auto& entry : std::filesystem::directory_iterator{folder}) {
     found.push_back(utf8(entry.path().filename()));
@@ -175,10 +168,7 @@ std::vector<std::string> names(const std::filesystem::path& folder) {
   return found;
 }
 
-std::string readText(const std::filesystem::path& file) {
-  std::ifstream stream{file, std::ios::binary};
-  return std::string{std::istreambuf_iterator<char>{stream}, {}};
-}
+using dwe::dwx::testing::readText;
 
 // The SHA-1 of every file of a folder: its path inside the folder and its bytes, in path order.
 std::string treeFingerprint(const std::filesystem::path& folder) {
@@ -261,7 +251,7 @@ TEST_CASE("a disc is extracted into the cache once and reused after that") {
   CHECK(readText(first->folder / CacheRecordFile)
             .contains(std::format("extractor_version: {}", ExtractorVersion)));
   CHECK(readText(first->folder / CacheRecordFile).contains(key->discSha1));
-  CHECK(names(cache) == std::vector<std::string>{key->name()});
+  CHECK(cachedNames(cache) == std::vector<std::string>{key->name()});
 
   const auto second = cachedContent(cache, *key, extract);
   REQUIRE(second.has_value());
@@ -293,7 +283,7 @@ TEST_CASE("a failed extraction leaves nothing in the cache") {
   const auto content = cachedContent(cache, key, failing);
   REQUIRE_FALSE(content.has_value());
   CHECK(content.error().message == "the disc stopped reading");
-  CHECK(names(cache).empty());
+  CHECK(cachedNames(cache).empty());
 }
 
 TEST_CASE(
@@ -310,7 +300,7 @@ TEST_CASE(
   REQUIRE_MESSAGE(content.has_value(), content.error().message);
   CHECK_FALSE(content->extracted);
   CHECK(content->folder == cache / key.name());
-  CHECK(names(cache) == std::vector<std::string>{key.name()});
+  CHECK(cachedNames(cache) == std::vector<std::string>{key.name()});
 }
 
 TEST_CASE(
@@ -328,7 +318,7 @@ TEST_CASE(
   const auto removed = removeStaleEntries(cache, key);
   REQUIRE_MESSAGE(removed.has_value(), removed.error().message);
   CHECK(*removed == std::vector<std::filesystem::path>{cache / "ab-v4"});
-  CHECK(names(cache) ==
+  CHECK(cachedNames(cache) ==
         std::vector<std::string>{".ab-v4.partial-0123", "ab-v3", "ab-v5", "ab-v6", "cd-v4"});
 }
 
@@ -342,7 +332,7 @@ TEST_CASE("only a disc's SHA-1, -v and digits name an entry of an older version"
   const auto removed = removeStaleEntries(cache, key);
   REQUIRE_MESSAGE(removed.has_value(), removed.error().message);
   CHECK(removed->empty());
-  CHECK(names(cache).size() == 5);
+  CHECK(cachedNames(cache).size() == 5);
 }
 
 TEST_CASE(
@@ -481,7 +471,7 @@ TEST_CASE(
     CHECK(result->exitCode == ExitOk);
     CHECK(withNewlines(result->output) == expected);
   }
-  CHECK(names(cache) == std::vector<std::string>{key->name()});
+  CHECK(cachedNames(cache) == std::vector<std::string>{key->name()});
 }
 
 TEST_CASE("dwx extract --cache goes with no other option of extract") {

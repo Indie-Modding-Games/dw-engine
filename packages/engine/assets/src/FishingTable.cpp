@@ -18,7 +18,7 @@ namespace {
 using core::YamlNode;
 
 constexpr std::string_view FishingId = "data/fishing";
-constexpr std::string_view Context = "fishing table";
+constexpr std::string_view FishingContext = "fishing table";
 constexpr std::string_view BaitChancesKey = "bait_chances";
 constexpr std::string_view ItemKey = "item";
 constexpr std::string_view ThresholdKey = "threshold";
@@ -27,7 +27,7 @@ constexpr std::string_view FirstDepthKey = "first_depth";
 constexpr std::string_view RowsKey = "rows";
 constexpr std::string_view UnusedKey = "unused";
 constexpr std::string_view KindsKey = "kinds";
-constexpr std::string_view IndexKey = "index";
+constexpr std::string_view FishingIndexKey = "index";
 constexpr std::string_view Unknown0Key = "unknown_0";
 constexpr std::string_view SizeMinKey = "size_min";
 constexpr std::string_view SizeMaxKey = "size_max";
@@ -38,8 +38,8 @@ constexpr std::string_view Unknown16Key = "unknown_16";
 constexpr std::string_view ShorelinesKey = "shorelines";
 constexpr std::string_view AxisKey = "axis";
 constexpr std::string_view PointsKey = "points";
-constexpr std::string_view XKey = "x";
-constexpr std::string_view YKey = "y";
+constexpr std::string_view FishingXKey = "x";
+constexpr std::string_view FishingYKey = "y";
 constexpr std::string_view MapsKey = "maps";
 constexpr std::string_view MapKey = "map";
 constexpr std::string_view Unknown2Key = "unknown_2";
@@ -78,8 +78,8 @@ std::vector<std::int32_t> integers(YamlReader& reader, const YamlNode& node, std
 std::vector<glm::ivec2> points(YamlReader& reader, const YamlNode& node, std::string_view key) {
   std::vector<glm::ivec2> result;
   for (const YamlNode& point : reader.sequence(reader.field(node, key), key)) {
-    if (reader.expectKeys(point, "a point", {XKey, YKey})) {
-      result.emplace_back(integer(reader, point, XKey), integer(reader, point, YKey));
+    if (reader.expectKeys(point, "a point", {FishingXKey, FishingYKey})) {
+      result.emplace_back(integer(reader, point, FishingXKey), integer(reader, point, FishingYKey));
     }
   }
   return result;
@@ -87,7 +87,7 @@ std::vector<glm::ivec2> points(YamlReader& reader, const YamlNode& node, std::st
 
 FishingKindEntry readKind(YamlReader& reader, const YamlNode& node) {
   if (!reader.expectKeys(node, "a fish kind",
-                         {IndexKey, Unknown0Key, SizeMinKey, SizeMaxKey, MoveDelayMinKey,
+                         {FishingIndexKey, Unknown0Key, SizeMinKey, SizeMaxKey, MoveDelayMinKey,
                           MoveDelayMaxKey, BaitKey, Unknown16Key})) {
     return {};
   }
@@ -159,7 +159,7 @@ const FishingMapEntry* FishingTable::findMap(std::string_view id) const {
 
 core::Result<FishingTable> parseFishingTable(std::string_view yaml) {
   auto document =
-      readYamlDocument(yaml, Context, "the fishing table",
+      readYamlDocument(yaml, FishingContext, "the fishing table",
                        {BaitChancesKey, BiteChancesKey, KindsKey, ShorelinesKey, MapsKey});
   if (!document) {
     return std::unexpected{document.error()};
@@ -200,7 +200,7 @@ core::Result<FishingTable> parseFishingTable(std::string_view yaml) {
   for (const YamlNode& map : reader.sequence(reader.field(root, MapsKey), MapsKey)) {
     table.maps.push_back(readMap(reader, map));
   }
-  return reader.finish(std::move(table), Context);
+  return reader.finish(std::move(table), FishingContext);
 }
 
 core::Result<std::optional<FishingTable>> loadFishingTable(const VirtualFileSystem& vfs) {

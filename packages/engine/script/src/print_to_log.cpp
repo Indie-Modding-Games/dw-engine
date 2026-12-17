@@ -21,7 +21,7 @@ constexpr std::size_t MaxScriptTextBytes = 4096;
 // The lines one call may print.
 constexpr std::size_t MaxLinesPerCall = 100;
 
-constexpr int PackUpvalue = 1;
+constexpr int PrintPackUpvalue = 1;
 constexpr int LogsUpvalue = 2;
 
 // Joins the arguments with tabs, as Lua's print does. The line is built in a Lua buffer because a
@@ -68,7 +68,7 @@ int printForMod(lua_State* state) {
     return 0;
   }
   std::size_t length = 0;
-  const char* packText = lua_tolstring(state, lua_upvalueindex(PackUpvalue), &length);
+  const char* packText = lua_tolstring(state, lua_upvalueindex(PrintPackUpvalue), &length);
   const std::string_view pack{packText, length};
   auto* logs = static_cast<PackLogs*>(lua_touserdata(state, lua_upvalueindex(LogsUpvalue)));
   const std::string writer = core::formatMessage(messages::ModWriter, pack);

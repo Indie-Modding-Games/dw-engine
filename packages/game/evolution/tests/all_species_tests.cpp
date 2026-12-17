@@ -9,6 +9,7 @@
 #include <string>
 #include <utility>
 
+#include "ExtraEvolution.hpp"
 #include "fixture.hpp"
 
 // Every species as a partner (apps/docs/modules/game/extra-evolutions.md): the all_species targets
@@ -17,10 +18,12 @@ namespace dwe::game::evolution {
 
 namespace {
 
+using testing::evolutionWith;
+using testing::nextOf;
 using testing::TableFixture;
 using testing::valueOf;
 
-constexpr std::uint64_t Seed = 5;
+constexpr std::uint64_t AllSpeciesSeed = 5;
 // A requirement no fixture partner meets: with two of the four groups failed a target does not
 // pass.
 constexpr std::int32_t FarWeight = 99;
@@ -28,27 +31,10 @@ constexpr std::int32_t HighOffense = 500;
 // A rookie's requirement marks its favoured stat with 1.
 constexpr std::int32_t FavouredMark = 1;
 
-Evolution evolutionWith(const TableFixture& fixture, const ruleset::SpeciesExtra& extra) {
-  EvolutionTables tables = fixture.build();
-  const auto used = tables.useExtra(extra);
-  REQUIRE_MESSAGE(used.has_value(), testing::errorOf(used));
-  auto built =
-      Evolution::create(testing::originalRules(), std::move(tables),
-                        std::make_unique<OriginalSelection>(), std::make_unique<OriginalScoring>());
-  REQUIRE_MESSAGE(built.has_value(), testing::errorOf(built));
-  return std::move(*built);
-}
-
 ruleset::SpeciesExtra fallback(std::string_view id) {
   ruleset::SpeciesExtra extra;
   extra.species[std::string{id}] = ruleset::SpeciesPatch{.yields = true};
   return extra;
-}
-
-// What the periodic check would pick once due.
-std::optional<Species> nextOf(const Evolution& evolution, const EvolutionInputs& inputs) {
-  const EvolutionOutlook outlook = evolution.outlook(inputs, {});
-  return outlook.checkHours ? outlook.next : std::nullopt;
 }
 
 EvolutionInputs championInputs() {
@@ -58,7 +44,7 @@ EvolutionInputs championInputs() {
 }
 
 // A champion whose two targets both pass, the fallback one first in its path.
-TableFixture championFixture() {
+TableFixture allSpeciesChampionFixture() {
   TableFixture fixture;
   fixture.setPath("nume", {"bird", "mono"});
   fixture.requirement("bird").offense = 0;
@@ -69,7 +55,7 @@ TableFixture championFixture() {
 } // namespace
 
 TEST_CASE("a fallback target is picked only when no target of the original's passes") {
-  TableFixture fixture = championFixture();
+  TableFixture fixture = allSpeciesChampionFixture();
   // Without fallback targets the pick is the original's: on a tie, the first.
   CHECK(nextOf(evolutionWith(fixture, {}), championInputs()) == TableFixture::index("bird"));
   CHECK(nextOf(evolutionWith(fixture, fallback("bird")), championInputs()) ==
@@ -96,7 +82,7 @@ TEST_CASE("an original's target that passes wins over a fallback one with more p
 }
 
 TEST_CASE("a fallback form that learns no technique fights with the first move of its list") {
-  TableFixture fixture = championFixture();
+  TableFixture fixture = allSpeciesChampionFixture();
   fixture.requirement("mono").offense = HighOffense;
   fixture.requirement("mono").weight = FarWeight;
   // No specialty: the original's rule teaches it nothing.
@@ -104,7 +90,7 @@ TEST_CASE("a fallback form that learns no technique fights with the first move o
   const Evolution evolution = evolutionWith(fixture, fallback("bird"));
   EvolutionInputs inputs = championInputs();
   inputs.evolutionTimer = valueOf(evolution.outlook(inputs, {}).checkHours);
-  ruleset::Random random{Seed};
+  ruleset::Random random{AllSpeciesSeed};
   const NaturalCheck check = evolution.checkNatural(inputs, {}, CheckSpan::hourly(1), random);
   REQUIRE(check.evolution);
   CHECK(valueOf(check.evolution).target == TableFixture::index("bird"));

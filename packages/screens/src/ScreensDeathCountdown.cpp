@@ -1,5 +1,6 @@
 #include <Battle.hpp>
 #include <ScreensDeathCountdown.hpp>
+#include <ScreensHudMath.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -31,12 +32,8 @@ constexpr double TurnDegrees = 64.0;
 
 // BTL_addDeathCountdown: getEntityScreenPos counts from the 240-line screen's middle; the sign
 // stays within 140 pixels of it across and 100 up or down.
-constexpr double ScreenLines = 240.0;
-constexpr double Middle = 0.5;
 constexpr std::int32_t Across = 140;
 constexpr std::int32_t UpOrDown = 100;
-
-constexpr double Percent = 100.0;
 
 std::int32_t stepOf(std::int32_t timer) {
   return timer < Cycle ? timer : (timer % Cycle) + 1;

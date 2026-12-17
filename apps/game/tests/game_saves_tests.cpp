@@ -24,7 +24,7 @@ using dwe::game::save::SaveSlots;
 using dwe::game::save::SlotId;
 using dwe::game::save::SlotKind;
 
-constexpr SlotId Slot1{.kind = SlotKind::Manual, .index = 1};
+constexpr SlotId SavesSlot1{.kind = SlotKind::Manual, .index = 1};
 
 std::chrono::sys_seconds startedAt(int second) {
   using namespace std::chrono;
@@ -43,16 +43,16 @@ SaveFile saveOf(std::chrono::sys_seconds started, std::string species) {
 
 // One manual slot and the playthrough a game saves from it: what it writes is that playthrough's
 // save, with the partner it has now.
-struct Game {
+struct SavesGame {
   MemorySaveStorage storage;
   SaveSlots slots{storage, {.manualSlots = 1}};
-  Playthrough playthrough{.home = Slot1, .started = startedAt(0)};
+  Playthrough playthrough{.home = SavesSlot1, .started = startedAt(0)};
   GameSaves saves{&slots, [this](SlotId slot) -> dwe::core::Result<void> {
                     return slots.save(slot, saveOf(playthrough.started, "now"));
                   }};
 
   [[nodiscard]] std::string savedSpecies() const {
-    auto file = slots.load(Slot1);
+    auto file = slots.load(SavesSlot1);
     return file ? file->header.summary.species : std::string{};
   }
 };
@@ -72,31 +72,31 @@ SaveStep question(std::string text) {
 } // namespace
 
 TEST_CASE("a save in the game writes the playthrough's own slot without asking") {
-  Game game;
-  REQUIRE(game.slots.save(Slot1, saveOf(startedAt(0), "before")).has_value());
+  SavesGame game;
+  REQUIRE(game.slots.save(SavesSlot1, saveOf(startedAt(0), "before")).has_value());
   CHECK(game.saves.save(game.playthrough) == saved());
   CHECK(game.savedSpecies() == "now");
 }
 
 TEST_CASE("with no slot or no saves a save in the game writes nothing") {
-  Game game;
+  SavesGame game;
   game.playthrough.home.reset();
   CHECK(game.saves.save(game.playthrough) ==
         SaveStep{.dialog = std::nullopt, .result = SaveResult::NotSaved});
   GameSaves unsaved{nullptr, [](SlotId) -> dwe::core::Result<void> { return {}; }};
-  CHECK(unsaved.save({.home = Slot1, .started = startedAt(0)}) ==
+  CHECK(unsaved.save({.home = SavesSlot1, .started = startedAt(0)}) ==
         SaveStep{.dialog = std::nullopt, .result = SaveResult::NotSaved});
   CHECK(game.savedSpecies().empty());
 }
 
 TEST_CASE("a slot whose file was deleted outside the game is written again") {
-  Game game;
+  SavesGame game;
   CHECK(game.saves.save(game.playthrough) == saved());
   CHECK(game.savedSpecies() == "now");
 }
 
 TEST_CASE("a damaged slot is written over only when the player says so") {
-  Game game;
+  SavesGame game;
   game.storage.put("slot_01.yaml", "format: dwe-save\n");
   CHECK(game.saves.save(game.playthrough) == question("save.home_damaged"));
   CHECK(game.saves.answer(false) ==
@@ -108,8 +108,8 @@ TEST_CASE("a damaged slot is written over only when the player says so") {
 }
 
 TEST_CASE("another playthrough's save, started a second apart, is told apart and asked about") {
-  Game game;
-  REQUIRE(game.slots.save(Slot1, saveOf(startedAt(1), "other")).has_value());
+  SavesGame game;
+  REQUIRE(game.slots.save(SavesSlot1, saveOf(startedAt(1), "other")).has_value());
   CHECK(game.saves.save(game.playthrough) == question("save.home_other"));
   CHECK(game.saves.answer(false).result == SaveResult::NotSaved);
   CHECK(game.savedSpecies() == "other");
@@ -121,7 +121,7 @@ TEST_CASE("another playthrough's save, started a second apart, is told apart and
 }
 
 TEST_CASE("a newer game's save is never written over") {
-  Game game;
+  SavesGame game;
   game.storage.put("slot_01.yaml", "format: dwe-save\nformat_version: 99\n");
   CHECK(game.saves.save(game.playthrough) ==
         SaveStep{.dialog = SaveDialog{.text = "save.home_newer",
@@ -135,8 +135,8 @@ TEST_CASE("a newer game's save is never written over") {
 }
 
 TEST_CASE("a save that fails says so and leaves the slot as it was") {
-  Game game;
-  REQUIRE(game.slots.save(Slot1, saveOf(startedAt(0), "before")).has_value());
+  SavesGame game;
+  REQUIRE(game.slots.save(SavesSlot1, saveOf(startedAt(0), "before")).has_value());
   game.storage.failNextWrite();
   CHECK(game.saves.save(game.playthrough) == SaveStep{.dialog = SaveDialog{.text = "save.failed",
                                                                            .file = "slot_01.yaml",

@@ -25,9 +25,9 @@ constexpr std::array StringFunctionsByLength{"byte",     "char",    "format", "l
                                              "packsize", "reverse", "sub",    "unpack", "upper"};
 constexpr std::array Utf8FunctionsByLength{"char", "codepoint", "len", "offset"};
 
-constexpr int OriginalUpvalue = 1;
+constexpr int StringOriginalUpvalue = 1;
 constexpr int IteratorResult = 1;
-constexpr int PositionArgument = 2;
+constexpr int StringPositionArgument = 2;
 constexpr int PositionResult = 1;
 constexpr std::int64_t CodeStep = 1;
 
@@ -70,8 +70,8 @@ int repeatText(lua_State* state) {
 int stepCodesCharged(lua_State* state) {
   std::size_t length = 0;
   luaL_checklstring(state, TextArgument, &length);
-  const auto from = static_cast<lua_Unsigned>(lua_tointeger(state, PositionArgument));
-  lua_pushvalue(state, lua_upvalueindex(OriginalUpvalue));
+  const auto from = static_cast<lua_Unsigned>(lua_tointeger(state, StringPositionArgument));
+  lua_pushvalue(state, lua_upvalueindex(StringOriginalUpvalue));
   lua_insert(state, 1);
   lua_call(state, lua_gettop(state) - 1, LUA_MULTRET);
   // Where the step stopped: the next character, or the end of the text when there is none.
@@ -90,7 +90,7 @@ int stepCodesCharged(lua_State* state) {
 // utf8.codes: the original one (upvalue 1), with its iterator wrapped by stepCodesCharged.
 int codesCharged(lua_State* state) {
   chargeBudget(state, CodeStep);
-  lua_pushvalue(state, lua_upvalueindex(OriginalUpvalue));
+  lua_pushvalue(state, lua_upvalueindex(StringOriginalUpvalue));
   lua_insert(state, 1);
   lua_call(state, lua_gettop(state) - 1, LUA_MULTRET);
   lua_pushvalue(state, IteratorResult);

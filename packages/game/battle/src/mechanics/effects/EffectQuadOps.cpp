@@ -5,6 +5,7 @@
 #include <string_view>
 #include <vector>
 
+#include "mechanics/effects/EffectNumbers.hpp"
 #include "mechanics/effects/EffectOps.hpp"
 #include "mechanics/effects/effect_math.hpp"
 
@@ -20,17 +21,13 @@ namespace fx = effect_math;
 
 using assets::EffectWidth;
 
-constexpr std::int32_t ByteMask = 0xFF;
 constexpr std::int32_t ShortMask = 0xFFFF;
-constexpr std::int32_t Int32Bytes = 4;
 // A POLY_FT4's tpage: the semi-transparency rate in bits 5 and 6.
 constexpr std::int32_t RateShift = 5;
-constexpr std::int32_t RateMask = 3;
 // The ordering table's entries the effects may use (0x20 < entry < 0x1000), the view depth's
 // 16 units each.
 constexpr std::int32_t NearestEntry = 0x20;
 constexpr std::int32_t Entries = 0x1000;
-constexpr std::int32_t OrderShift = 4;
 
 // BTL_renderRingTube: 10 points a ring (512 per turn for _cos and _sin, from 0x80), the rings'
 // texels 0x17 x 0x1f, every other ring 24 texels to the right, added.
@@ -40,7 +37,6 @@ constexpr std::int32_t TubeStart = 0x80;
 constexpr std::int32_t TubeTexelWidth = 0x17;
 constexpr std::int32_t TubeTexelHeight = 0x1F;
 constexpr std::int32_t TubeOtherU = 24;
-constexpr std::int32_t FixedShift = 12;
 
 // BTL_renderRadialWaves: 6 rays a turn apart by 0x2aa (the first already turned), each quads from
 // radius 0xc8 out to 0xbb8 by 0x64; a quad's height eases 0xc8 -> 0xfa -> 0x7d -> 0xa over the
@@ -88,11 +84,6 @@ EffectBlend blendOfPage(std::int32_t semi) {
     return EffectBlend::Opaque;
   }
   return static_cast<EffectBlend>((semi >> RateShift) & RateMask);
-}
-
-// A POLY_FT4's 16-bit coordinates.
-std::int32_t int16(std::int32_t value) {
-  return static_cast<std::int16_t>(value);
 }
 
 // The ordering-table entry of a view depth, if the effects draw there.

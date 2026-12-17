@@ -16,7 +16,7 @@ namespace dwe::app {
 
 namespace {
 
-constexpr std::int64_t PartnerSoundSlot = 4;
+constexpr std::int64_t CoopViewPartnerSoundSlot = 4;
 
 namespace coop = game::coop;
 using game::battle::Command;
@@ -339,7 +339,7 @@ screens::BattleView coopBattleViewOf(const CoopBattleViewSource& source,
 
 std::int64_t CoopBattleSounds::slotOf(std::int16_t figureSlot) const {
   const auto found = slots.find(figureSlot);
-  return found != slots.end() ? found->second : PartnerSoundSlot;
+  return found != slots.end() ? found->second : CoopViewPartnerSoundSlot;
 }
 
 CoopBattleSounds coopBattleSoundsOf(const game::coop::BattleBegin& begin,
@@ -350,7 +350,8 @@ CoopBattleSounds coopBattleSoundsOf(const game::coop::BattleBegin& begin,
   };
   for (std::size_t enemy = 0; enemy < begin.enemyNpcs.size(); ++enemy) {
     sounds.enemies.push_back(speciesAt(enemy + 1));
-    sounds.slots[begin.enemyNpcs[enemy]] = PartnerSoundSlot + 1 + static_cast<std::int64_t>(enemy);
+    sounds.slots[begin.enemyNpcs[enemy]] =
+        CoopViewPartnerSoundSlot + 1 + static_cast<std::int64_t>(enemy);
   }
   const auto other = [&](std::int16_t figureSlot, std::size_t fighter) {
     if (sounds.partners.size() >= session::AllySoundSlots) {

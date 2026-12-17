@@ -12,7 +12,6 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
-#include <cstdlib>
 #include <filesystem>
 #include <format>
 #include <memory>
@@ -21,6 +20,8 @@
 #include <string_view>
 #include <vector>
 
+#include "TestSupportKtx2.hpp"
+#include "game_pack_fixture.hpp"
 #include "rendering/RenderBridge.hpp"
 #include "rml_interfaces.hpp"
 
@@ -30,7 +31,7 @@ namespace {
 constexpr std::uint32_t Side = 4;
 
 // A 4x4 indexed PNG whose pixels are the palette indices 0 to 3, row by row, with palette 0 grey.
-std::vector<std::byte> indexedPng() {
+std::vector<std::byte> referenceIndexedPng() {
   lodepng::State state;
   for (unsigned entry = 0; entry < 4; ++entry) {
     REQUIRE(lodepng_palette_add(&state.info_png.color, 9, 9, 9, 255) == 0);
@@ -77,25 +78,7 @@ std::vector<std::byte> basisKtx2() {
   params.threadCount = 1;
   params.uastcFlags = KTX_PACK_UASTC_LEVEL_DEFAULT;
   REQUIRE(ktxTexture2_CompressBasisEx(texture, &params) == KTX_SUCCESS);
-  ktx_uint8_t* written = nullptr;
-  ktx_size_t size = 0;
-  const KTX_error_code result = ktxTexture2_WriteToMemory(texture, &written, &size);
-  ktxTexture2_Destroy(texture);
-  REQUIRE(result == KTX_SUCCESS);
-  const auto* begin = reinterpret_cast<const std::byte*>(written);
-  std::vector<std::byte> bytes{begin, begin + size};
-  // NOLINTNEXTLINE(cppcoreguidelines-no-malloc,cppcoreguidelines-owning-memory): libktx allocates it with malloc
-  std::free(written);
-  return bytes;
-}
-
-// An opaque RGBA PNG of any size.
-std::vector<std::byte> rgbaPng(unsigned width, unsigned height) {
-  const std::vector<unsigned char> pixels(std::size_t{width} * height * 4, 255);
-  std::vector<unsigned char> png;
-  REQUIRE(lodepng::encode(png, pixels, width, height) == 0);
-  const auto* begin = reinterpret_cast<const std::byte*>(png.data());
-  return {begin, begin + png.size()};
+  return test_support::ktx2FileOf(texture);
 }
 
 // A KTX2 texture with one uncompressed RGBA8 level of any size.
@@ -111,35 +94,26 @@ std::vector<std::byte> rgbaKtx2(std::uint32_t width, std::uint32_t height) {
   info.numFaces = 1;
   ktxTexture2* texture = nullptr;
   REQUIRE(ktxTexture2_Create(&info, KTX_TEXTURE_CREATE_ALLOC_STORAGE, &texture) == KTX_SUCCESS);
-  ktx_uint8_t* written = nullptr;
-  ktx_size_t size = 0;
-  const KTX_error_code result = ktxTexture2_WriteToMemory(texture, &written, &size);
-  ktxTexture2_Destroy(texture);
-  REQUIRE(result == KTX_SUCCESS);
-  const auto* begin = reinterpret_cast<const std::byte*>(written);
-  std::vector<std::byte> bytes{begin, begin + size};
-  // NOLINTNEXTLINE(cppcoreguidelines-no-malloc,cppcoreguidelines-owning-memory): libktx allocates it with malloc
-  std::free(written);
-  return bytes;
+  return test_support::ktx2FileOf(texture);
 }
 
 // A base pack with the extracted images and a remaster that replaces one with a KTX2 texture.
-struct Packs {
+struct ReferencePacks {
   assets::MemoryFileSystem memory;
   std::unique_ptr<assets::VirtualFileSystem> files;
 
-  Packs() {
+  ReferencePacks() {
     memory.addFile("packs/base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\npriority: 0\n");
     memory.addFile("packs/remaster/pack.yaml",
                    "id: remaster\nversion: 0.1.0\nlayer: remaster\npriority: 0\n");
-    memory.addFile("packs/base/texture/sheet.png", indexedPng());
+    memory.addFile("packs/base/texture/sheet.png", referenceIndexedPng());
     memory.addFile("packs/base/texture/sheet_meta.yaml", IndexedMeta);
-    memory.addFile("packs/base/texture/plain.png", indexedPng());
-    memory.addFile("packs/base/texture/frame.png", indexedPng());
-    memory.addFile("packs/base/ui/skins/modern/frame.png", rgbaPng(Side, Side));
-    memory.addFile("packs/remaster/ui/user_frame.png", rgbaPng(Side, Side));
+    memory.addFile("packs/base/texture/plain.png", referenceIndexedPng());
+    memory.addFile("packs/base/texture/frame.png", referenceIndexedPng());
+    memory.addFile("packs/base/ui/skins/modern/frame.png", fixture::whitePng(Side, Side));
+    memory.addFile("packs/remaster/ui/user_frame.png", fixture::whitePng(Side, Side));
     memory.addFile("packs/remaster/texture/frame.ktx2", basisKtx2());
-    memory.addFile("packs/base/texture/wide.png", rgbaPng(MaxUiImageSide + 1, 1));
+    memory.addFile("packs/base/texture/wide.png", fixture::whitePng(MaxUiImageSide + 1, 1));
     memory.addFile("packs/remaster/texture/wide_texture.ktx2", rgbaKtx2(MaxUiImageSide + 1, 1));
     const std::vector<std::filesystem::path> roots{"packs/base", "packs/remaster"};
     auto mounted = assets::VirtualFileSystem::mount(memory, roots);
@@ -160,7 +134,7 @@ struct Packs {
   }
 };
 
-std::array<std::byte, 4> pixelAt(const assets::Image& image, std::size_t index) {
+std::array<std::byte, 4> referencePixelAt(const assets::Image& image, std::size_t index) {
   return {image.pixels.at(index * 4), image.pixels.at((index * 4) + 1),
           image.pixels.at((index * 4) + 2), image.pixels.at((index * 4) + 3)};
 }
@@ -303,7 +277,7 @@ TEST_CASE("a grey image is a light grey silhouette: its shading kept, its alpha 
   CHECK(greyToneOf(0, 255, 0) > greyToneOf(255, 0, 0));
   CHECK(greyToneOf(255, 0, 0) > greyToneOf(0, 0, 255));
 
-  const Packs packs;
+  const ReferencePacks packs;
   auto grey = packs.load("texture/sheet.png?palette=1&tone=grey");
   REQUIRE_MESSAGE(grey.has_value(), grey.error().message);
   const auto toned = [](int red, int green, int blue, int alpha) {
@@ -311,14 +285,15 @@ TEST_CASE("a grey image is a light grey silhouette: its shading kept, its alpha 
                                   static_cast<std::uint8_t>(blue));
     return rgba(value, value, value, alpha);
   };
-  CHECK(pixelAt(*grey, 0) == toned(0, 0, 0, 0));
-  CHECK(pixelAt(*grey, 1) == toned(255, 0, 0, 255));
-  CHECK(pixelAt(*grey, 2) == toned(0, 255, 0, 255));
-  CHECK(pixelAt(*grey, 3) == toned(0, 0, 255, 255));
+  CHECK(referencePixelAt(*grey, 0) == toned(0, 0, 0, 0));
+  CHECK(referencePixelAt(*grey, 1) == toned(255, 0, 0, 255));
+  CHECK(referencePixelAt(*grey, 2) == toned(0, 255, 0, 255));
+  CHECK(referencePixelAt(*grey, 3) == toned(0, 0, 255, 255));
   // Any image takes a tone, not only the disc's indexed ones.
   auto user = packs.load("ui/user_frame.png?tone=grey");
   REQUIRE(user.has_value());
-  CHECK(pixelAt(*user, 0) == rgba(GreyToneLightest, GreyToneLightest, GreyToneLightest, 255));
+  CHECK(referencePixelAt(*user, 0) ==
+        rgba(GreyToneLightest, GreyToneLightest, GreyToneLightest, 255));
 
   // The same image in its natural tone is a separate texture, left as it was.
   TextureSources sources{*packs.files};
@@ -349,7 +324,7 @@ TEST_CASE(
 
 TEST_CASE(
     "only a texture named with a palette draws sharp; font, skin and user images stay linear") {
-  const Packs packs;
+  const ReferencePacks packs;
   TextureSources sources{*packs.files};
   RenderBridge bridge{sources, nullptr};
   Rml::Vector2i size;
@@ -390,28 +365,28 @@ TEST_CASE(
 }
 
 TEST_CASE("a remaster's KTX2 texture answers the references to the PNG it replaces") {
-  const Packs packs;
+  const ReferencePacks packs;
   for (const std::string_view path : {"texture/frame.png", "texture/frame", "texture/frame.ktx2"}) {
     auto image = packs.load(path);
     REQUIRE_MESSAGE(image.has_value(), image.error().message);
     CHECK(image->width == Side);
     CHECK(image->height == Side);
-    CHECK(pixelAt(*image, 0) == rgba(255, 255, 255, 255));
+    CHECK(referencePixelAt(*image, 0) == rgba(255, 255, 255, 255));
   }
 }
 
 TEST_CASE("an indexed image draws with any palette of its metadata") {
-  const Packs packs;
+  const ReferencePacks packs;
   auto own = packs.load("texture/sheet.png");
   REQUIRE(own.has_value());
-  CHECK(pixelAt(*own, 1) == rgba(9, 9, 9, 255));
+  CHECK(referencePixelAt(*own, 1) == rgba(9, 9, 9, 255));
 
   auto second = packs.load("texture/sheet.png?palette=1");
   REQUIRE_MESSAGE(second.has_value(), second.error().message);
-  CHECK(pixelAt(*second, 0) == rgba(0, 0, 0, 0));
-  CHECK(pixelAt(*second, 1) == rgba(255, 0, 0, 255));
-  CHECK(pixelAt(*second, 2) == rgba(0, 255, 0, 255));
-  CHECK(pixelAt(*second, 3) == rgba(0, 0, 255, 255));
+  CHECK(referencePixelAt(*second, 0) == rgba(0, 0, 0, 0));
+  CHECK(referencePixelAt(*second, 1) == rgba(255, 0, 0, 255));
+  CHECK(referencePixelAt(*second, 2) == rgba(0, 255, 0, 255));
+  CHECK(referencePixelAt(*second, 3) == rgba(0, 0, 255, 255));
 
   CHECK_FALSE(packs.load("texture/sheet.png?palette=2").has_value());
   // No metadata, or a texture that has no palettes.
@@ -422,7 +397,7 @@ TEST_CASE("an indexed image draws with any palette of its metadata") {
 
 TEST_CASE(
     "an image wider than the UI allows is refused from its header, by its size and before it is decoded") {
-  const Packs packs;
+  const ReferencePacks packs;
   for (const std::string_view path : {"texture/wide.png", "texture/wide_texture.png"}) {
     CAPTURE(path);
     const std::string expected =
@@ -440,7 +415,7 @@ TEST_CASE(
 }
 
 TEST_CASE("a UI image file larger than MaxUiImageFileBytes is not read") {
-  Packs packs;
+  ReferencePacks packs;
   const std::vector<std::byte> huge(MaxUiImageFileBytes + 1);
   packs.memory.addFile("packs/base/texture/huge.png", huge);
   const std::vector<std::filesystem::path> roots{"packs/base", "packs/remaster"};

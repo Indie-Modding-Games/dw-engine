@@ -23,7 +23,7 @@ namespace {
 using assets::YamlReader;
 using core::YamlNode;
 
-constexpr std::string_view Context = "data/resident_challenges";
+constexpr std::string_view ChallengesContext = "data/resident_challenges";
 constexpr std::int32_t PercentWhole = 100;
 constexpr std::int32_t FirstChallengeLevel = 3;
 
@@ -79,8 +79,8 @@ ChallengeRiddleEntry readRiddle(YamlReader& reader, const YamlNode& node) {
 core::Result<ResidentChallengeTable> readTable(const YamlNode& root) {
   YamlReader reader;
   ResidentChallengeTable table;
-  if (!reader.expectKeys(root, Context, {"rule", "pools", "residents"}, {"riddles"})) {
-    return reader.finish(std::move(table), Context);
+  if (!reader.expectKeys(root, ChallengesContext, {"rule", "pools", "residents"}, {"riddles"})) {
+    return reader.finish(std::move(table), ChallengesContext);
   }
   const YamlNode& rule = reader.field(root, "rule");
   if (reader.expectKeys(rule, "rule", {"partner_percent", "stages"}, {"no_items"})) {
@@ -121,7 +121,7 @@ core::Result<ResidentChallengeTable> readTable(const YamlNode& root) {
     }
     table.residents.push_back(std::move(resident));
   }
-  return reader.finish(std::move(table), Context);
+  return reader.finish(std::move(table), ChallengesContext);
 }
 
 const ChallengeResident* residentOf(const ResidentChallengeTable& table, std::string_view id) {
@@ -215,7 +215,7 @@ core::Result<ChallengeDay*> openDay(std::map<std::string, ChallengeDay, std::les
 } // namespace
 
 core::Result<ResidentChallengeTable> parseResidentChallenges(std::string_view yaml) {
-  auto tree = assets::parseTableDocument(yaml, Context);
+  auto tree = assets::parseTableDocument(yaml, ChallengesContext);
   if (!tree) {
     return std::unexpected{tree.error()};
   }
@@ -231,7 +231,7 @@ loadResidentChallenges(const assets::VirtualFileSystem& files) {
   if (files.resolve(*id) == nullptr) {
     return std::optional<ResidentChallengeTable>{};
   }
-  auto tree = assets::readTableDocument(files, *id, Context, ChallengeComposition);
+  auto tree = assets::readTableDocument(files, *id, ChallengesContext, ChallengeComposition);
   if (!tree) {
     return std::unexpected{tree.error()};
   }
@@ -251,7 +251,7 @@ std::int32_t challengeStat(std::int32_t own, std::int32_t partner, std::int32_t 
 
 namespace {
 
-constexpr std::string_view SaveName = "resident_challenges";
+constexpr std::string_view ChallengesSaveName = "resident_challenges";
 
 class ChallengesSerializer final : public game::save::SectionSerializer {
 public:
@@ -308,7 +308,7 @@ public:
         day.solved = reader.boolean(*solved);
       }
     }
-    auto read = reader.finish(std::move(days), std::string{SaveName});
+    auto read = reader.finish(std::move(days), std::string{ChallengesSaveName});
     if (!read) {
       return std::unexpected{read.error()};
     }
@@ -345,7 +345,7 @@ ResidentChallenges::ResidentChallenges(ResidentChallengesDesc desc)
 ResidentChallenges::~ResidentChallenges() = default;
 
 core::Result<void> ResidentChallenges::addSaveSections(game::save::SaveSections& sections) {
-  return sections.add(std::string{SaveName}, *serializer_, game::save::MigrationChain{});
+  return sections.add(std::string{ChallengesSaveName}, *serializer_, game::save::MigrationChain{});
 }
 
 core::Result<void> ResidentChallenges::startNewGame(GameSession& /*session*/) {

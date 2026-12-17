@@ -16,12 +16,12 @@ namespace {
 
 using Phase = MeritShopPhase;
 
-constexpr std::string_view Revision = "merit_shop.revision";
+constexpr std::string_view MeritShopRevision = "merit_shop.revision";
 // showMapheadSelection(1, 0xfd, 3, ...): show a card, use the points, leave.
 constexpr std::int32_t ShowCard = 0;
 constexpr std::int32_t UsePoints = 1;
 // showMapheadSelection(2 or 3, 0xfd, 2, ...): yes and cancel.
-constexpr std::int32_t Yes = 0;
+constexpr std::int32_t MeritShopYes = 0;
 // The bulk trades option: the most items one trade takes, a bag stack's most.
 constexpr std::int32_t MostItemsAtOnce = 99;
 
@@ -81,7 +81,7 @@ void MeritShopScreen::act(std::string_view action) {
   case Phase::CardWorth:
     // The worth read, state 7 asks to give it.
     if (action == "confirm") {
-      visit_.choice = Yes;
+      visit_.choice = MeritShopYes;
       visit_.phase = Phase::CardChoice;
     }
     return;
@@ -157,14 +157,14 @@ void MeritShopScreen::answer(std::int32_t picked) {
   case Phase::CardChoice:
     // State 8 on yes: the card goes for its worth; state 9 on cancel. Both close the list and go
     // back to the three choices.
-    if (picked == Yes && visit_.card &&
+    if (picked == MeritShopYes && visit_.card &&
         tradeTimes(visit_.count, [&] { return desc_.shop->exchange().giveCard(*visit_.card); })) {
       desc_.shop->talk().playTradeSound(visit_.mapId);
     }
     break;
   case Phase::ItemChoice:
     // State 0xc on yes: the item for its price; state 0xd on cancel.
-    if (picked == Yes && visit_.item &&
+    if (picked == MeritShopYes && visit_.item &&
         tradeTimes(visit_.count, [&] { return desc_.shop->exchange().takeItem(*visit_.item); })) {
       desc_.shop->talk().playTradeSound(visit_.mapId);
     }
@@ -222,7 +222,7 @@ void MeritShopScreen::pickItem() {
     return;
   }
   visit_.item = offers[at].item;
-  visit_.choice = Yes;
+  visit_.choice = MeritShopYes;
   const std::int32_t price = offers[at].price;
   askAmount(std::min(price > 0 ? desc_.shop->exchange().merit() / price : MostItemsAtOnce,
                      MostItemsAtOnce),
@@ -242,7 +242,7 @@ void MeritShopScreen::publish() const {
       *desc_.ui,
       meritShopSettings({.shop = *desc_.shop, .session = desc_.session, .species = species()},
                         visit_),
-      Revision);
+      MeritShopRevision);
 }
 
 } // namespace dwe::app

@@ -8,6 +8,7 @@
 #include <tuple>
 
 #include "game_pack_fixture.hpp"
+#include "source_files.hpp"
 
 namespace dwe::ui {
 namespace {
@@ -23,10 +24,7 @@ bool surrounds(const Ui::Rect& outer, const Ui::Rect& inner) {
          outer.bottom > inner.bottom;
 }
 
-std::string readFile(const std::filesystem::path& path) {
-  std::ifstream in{path, std::ios::binary};
-  return {std::istreambuf_iterator<char>{in}, std::istreambuf_iterator<char>{}};
-}
+using dwe::ui::fixture::readFile;
 
 } // namespace
 

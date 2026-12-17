@@ -18,10 +18,10 @@ using testing::valueOf;
 
 namespace {
 
-constexpr std::uint64_t Seed = 7;
+constexpr std::uint64_t NaturalMapSeed = 7;
 
-NaturalCheck checkAt(const Evolution& evolution, const EvolutionInputs& inputs) {
-  ruleset::Random random{Seed};
+NaturalCheck naturalCheckAt(const Evolution& evolution, const EvolutionInputs& inputs) {
+  ruleset::Random random{NaturalMapSeed};
   return evolution.checkNatural(inputs, {}, CheckSpan::hourly(1), random);
 }
 
@@ -35,7 +35,7 @@ TEST_CASE("a mapped natural evolution gives the mapped form of the same stage, f
     asked.emplace_back(from, target);
     return target == TableFixture::index("koro") ? TableFixture::index("tane") : target;
   });
-  const NaturalCheck check = checkAt(evolution, inputsOf("bota", 6));
+  const NaturalCheck check = naturalCheckAt(evolution, inputsOf("bota", 6));
   REQUIRE(check.evolution);
   CHECK(valueOf(check.evolution).target == TableFixture::index("tane"));
   CHECK(valueOf(check.evolution).reason == EvolutionReason::Normal);
@@ -50,7 +50,7 @@ TEST_CASE("the rookie's fallback is mapped too, and the outlook shows the mapped
   evolution.mapNaturalTargets([](Species /*from*/, Species target) {
     return target == TableFixture::index("nume") ? TableFixture::index("aird") : target;
   });
-  const NaturalCheck check = checkAt(evolution, inputsOf("agum", 96));
+  const NaturalCheck check = naturalCheckAt(evolution, inputsOf("agum", 96));
   REQUIRE(check.evolution);
   CHECK(valueOf(check.evolution).target == TableFixture::index("aird"));
   const EvolutionOutlook outlook = evolution.outlook(inputsOf("agum", 96), {});
@@ -62,7 +62,7 @@ TEST_CASE("without a map, or after it is cleared, the chart's forms stay") {
   evolution.mapNaturalTargets(
       [](Species /*from*/, Species /*target*/) { return TableFixture::index("tane"); });
   evolution.mapNaturalTargets({});
-  const NaturalCheck check = checkAt(evolution, inputsOf("bota", 6));
+  const NaturalCheck check = naturalCheckAt(evolution, inputsOf("bota", 6));
   REQUIRE(check.evolution);
   CHECK(valueOf(check.evolution).target == TableFixture::index("koro"));
 }

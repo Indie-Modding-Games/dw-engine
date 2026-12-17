@@ -342,6 +342,13 @@ def protocol_types(protocol: Protocol, type_) -> list[str]:
     return names
 
 
+def feature_of_lines(protocol: Protocol) -> list[str]:
+    if not protocol.features:
+        return []
+    return ["MessageFeature featureOf(const Message& message) {",
+            "  return std::visit([]<class T>(const T&) { return MessageTraits<T>::feature; }, message);", "}", ""]
+
+
 def source(protocol: Protocol, public_header: str) -> str:
     codec = Codec(protocol)
     used = encoded_structs(protocol)
@@ -364,6 +371,6 @@ def source(protocol: Protocol, public_header: str) -> str:
     for struct in structs:
         lines += codec.put_struct(struct)
         lines += codec.get_struct(struct)
-    lines += ["} // namespace", "", *encode_lines(protocol), *decode_lines(protocol),
+    lines += ["} // namespace", "", *encode_lines(protocol), *decode_lines(protocol), *feature_of_lines(protocol),
               f"}} // namespace {protocol.namespace}", ""]
     return "\n".join(lines)

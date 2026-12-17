@@ -22,7 +22,7 @@ using dwe::session::testing::TestPacks;
 namespace {
 
 // Made-up cards in the shape dwx extracts.
-constexpr std::string_view CardTable = R"(prices: [5000, 1500]
+constexpr std::string_view SystemsCardTable = R"(prices: [5000, 1500]
 cards:
 - {index: 0, digimon: null, sprite_id: 0, merit_value: 100}
 - {index: 1, digimon: null, sprite_id: 1, merit_value: 50}
@@ -31,7 +31,7 @@ cards:
 } // namespace
 
 TEST_CASE("the game's systems read the cards from the packs when they are given no tables") {
-  const TestPacks packs{{"data/cards.yaml", CardTable}};
+  const TestPacks packs{{"data/cards.yaml", SystemsCardTable}};
   dwe::session::GameSystems systems = dwe::session::createGameSystems(packs.files());
   REQUIRE(systems.raising.cards != nullptr);
   dwe::session::CardsAdapter& cards = *systems.raising.cards;

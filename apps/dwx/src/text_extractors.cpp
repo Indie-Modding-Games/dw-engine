@@ -30,7 +30,7 @@ using formats::text::StringBlock;
 using formats::text::StringManifest;
 
 constexpr std::string_view MainSource = "main";
-constexpr std::string_view OverlaySuffix = "_REL.BIN";
+constexpr std::string_view TextOverlaySuffix = "_REL.BIN";
 // The columns of the font atlas: 16 cells of 12 pixels make it 192 pixels wide.
 constexpr std::uint32_t AtlasColumns = 16;
 
@@ -49,8 +49,9 @@ std::string sourceName(std::string_view file) {
   if (file.empty()) {
     return std::string{MainSource};
   }
-  return names::segment(
-      file.ends_with(OverlaySuffix) ? file.substr(0, file.size() - OverlaySuffix.size()) : file);
+  return names::segment(file.ends_with(TextOverlaySuffix)
+                            ? file.substr(0, file.size() - TextOverlaySuffix.size())
+                            : file);
 }
 
 // Reads the strings of the blocks of one source into a flat table {"<block>.<slot>": string}

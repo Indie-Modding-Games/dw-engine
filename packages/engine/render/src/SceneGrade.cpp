@@ -11,13 +11,13 @@ namespace dwe::render {
 namespace {
 
 // One light as scene_grade.slang reads it.
-struct GpuLight {
+struct SceneGpuLight {
   glm::vec2 centre;
   float radius;
   float strength;
   glm::vec4 color;
 };
-static_assert(sizeof(GpuLight) == 32);
+static_assert(sizeof(SceneGpuLight) == 32);
 
 struct GradePush {
   std::uint64_t lights;
@@ -84,7 +84,7 @@ void SceneGrade::draw(DrawContext& context) {
   if (context.pass() != Pass::Post || !scene.valid()) {
     return;
   }
-  std::vector<GpuLight> gpuLights;
+  std::vector<SceneGpuLight> gpuLights;
   if (camera_ != nullptr) {
     for (const WindowLight& light : windowLights(lights_, *camera_)) {
       gpuLights.push_back({.centre = light.centre,
@@ -98,7 +98,7 @@ void SceneGrade::draw(DrawContext& context) {
   if (gpuLights.empty()) {
     gpuLights.push_back({});
   }
-  const auto lights = context.upload().upload(std::span<const GpuLight>{gpuLights});
+  const auto lights = context.upload().upload(std::span<const SceneGpuLight>{gpuLights});
   if (!lights) {
     return;
   }

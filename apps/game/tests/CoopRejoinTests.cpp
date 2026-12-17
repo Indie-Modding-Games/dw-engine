@@ -67,7 +67,7 @@ std::map<std::string, dwe::core::YamlNode, std::less<>> worldOf(std::string_view
 
 void checkBack(CoopSessions& room, dwe::game::coop::PlayerId id, std::uint64_t key,
                const GuestOwn& own) {
-  CoopGuestSide& guest = room.guest();
+  SessionsGuestSide& guest = room.guest();
   REQUIRE(guest.game != nullptr);
   CHECK(guest.lobby->connection().seating().returning());
   CHECK(guest.id() == id);

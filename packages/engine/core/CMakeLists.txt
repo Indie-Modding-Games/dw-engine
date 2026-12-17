@@ -25,6 +25,7 @@ dwe_add_module(core
         src/pattern/RegexParser.cpp
         src/CoreYaml.cpp
         src/CoreNumberText.cpp
+        src/CoreMessage.cpp
     DEPS process_log
     PUBLIC_LIBS glm::glm
     PRIVATE_LIBS yaml)

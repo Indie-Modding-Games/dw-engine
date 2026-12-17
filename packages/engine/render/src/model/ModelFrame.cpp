@@ -9,13 +9,13 @@ namespace dwe::render {
 namespace {
 
 // The C++ mirror of the shader's Frame (std430).
-struct alignas(16) GpuLight {
+struct alignas(16) ModelGpuLight {
   glm::vec4 direction;
   glm::vec4 color;
 };
 struct alignas(16) GpuFrame {
   glm::mat4 viewProjection;
-  std::array<GpuLight, 3> lights;
+  std::array<ModelGpuLight, 3> lights;
   glm::vec4 ambient;
 };
 

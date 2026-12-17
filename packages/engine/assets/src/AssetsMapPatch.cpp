@@ -41,7 +41,7 @@ constexpr std::string_view CollisionKey = "collision";
 constexpr std::string_view GridKey = "grid";
 constexpr std::string_view CellsKey = "cells";
 // What names the entry a change is for: its place in the data's list, or an exit's number.
-constexpr std::string_view IndexKey = "index";
+constexpr std::string_view PatchIndexKey = "index";
 constexpr std::string_view ExitKey = "exit";
 constexpr std::string_view ViewpointKey = "viewpoint";
 constexpr std::string_view ReferenceKey = "reference";
@@ -49,7 +49,7 @@ constexpr std::string_view ProjectionKey = "projection";
 constexpr std::string_view ColumnKey = "column";
 constexpr std::string_view RowKey = "row";
 constexpr std::string_view WidthKey = "width";
-constexpr std::string_view HeightKey = "height";
+constexpr std::string_view PatchHeightKey = "height";
 constexpr std::string_view ValueKey = "value";
 
 // A change to one entry of one of the data's lists: the entry's number and the patch's mapping,
@@ -115,14 +115,14 @@ std::vector<CellChange> readCells(YamlReader& reader, const YamlNode& node) {
   std::vector<CellChange> cells;
   for (const YamlNode& item : reader.sequence(node, CellsKey)) {
     if (!reader.expectKeys(item, "a rectangle of cells", {ColumnKey, RowKey, ValueKey},
-                           {WidthKey, HeightKey})) {
+                           {WidthKey, PatchHeightKey})) {
       break;
     }
     const CellChange cell{
         .first = {.column = reader.integer<std::int32_t>(reader.field(item, ColumnKey)),
                   .row = reader.integer<std::int32_t>(reader.field(item, RowKey))},
         .width = reader.optionalInteger<std::int32_t>(item, WidthKey).value_or(1),
-        .height = reader.optionalInteger<std::int32_t>(item, HeightKey).value_or(1),
+        .height = reader.optionalInteger<std::int32_t>(item, PatchHeightKey).value_or(1),
         .value = reader.integer<std::uint8_t>(reader.field(item, ValueKey))};
     if (!reader.ok()) {
       break;
@@ -157,9 +157,9 @@ MapPatch readPatch(YamlReader& reader, const YamlNode& root) {
                                              {ViewpointKey, ReferenceKey, ProjectionKey})) {
     patch.camera = camera;
   }
-  patch.lights = readChanges(reader, root, LightsKey, IndexKey);
+  patch.lights = readChanges(reader, root, LightsKey, PatchIndexKey);
   patch.warps = readChanges(reader, root, WarpsKey, ExitKey);
-  patch.npcs = readChanges(reader, root, NpcsKey, IndexKey);
+  patch.npcs = readChanges(reader, root, NpcsKey, PatchIndexKey);
   if (const YamlNode* added = root.find(NpcsAddKey)) {
     for (const YamlNode& npc : reader.sequence(*added, NpcsAddKey)) {
       if (!npc.isMapping()) {
@@ -173,8 +173,8 @@ MapPatch readPatch(YamlReader& reader, const YamlNode& root) {
       objects != nullptr &&
       reader.expectKeys(*objects, "the objects of a patch", {}, {SpritesKey, InstancesKey})) {
     patch.objects = objects;
-    patch.sprites = readChanges(reader, *objects, SpritesKey, IndexKey);
-    patch.instances = readChanges(reader, *objects, InstancesKey, IndexKey);
+    patch.sprites = readChanges(reader, *objects, SpritesKey, PatchIndexKey);
+    patch.instances = readChanges(reader, *objects, InstancesKey, PatchIndexKey);
   }
   if (const YamlNode* collision = root.find(CollisionKey);
       collision != nullptr &&
@@ -267,9 +267,9 @@ void applyPatch(YamlReader& reader, const MapPatch& patch, YamlNode& data) {
       data.set(std::string{CameraKey}, withFields(*camera, *patch.camera, {}));
     }
   }
-  applyChanges(reader, data, LightsKey, patch.lights, IndexKey);
+  applyChanges(reader, data, LightsKey, patch.lights, PatchIndexKey);
   applyChanges(reader, data, WarpsKey, patch.warps, ExitKey);
-  applyChanges(reader, data, NpcsKey, patch.npcs, IndexKey);
+  applyChanges(reader, data, NpcsKey, patch.npcs, PatchIndexKey);
   if (patch.npcsAdd != nullptr) {
     addNpcs(reader, data, *patch.npcsAdd);
   }
@@ -280,8 +280,8 @@ void applyPatch(YamlReader& reader, const MapPatch& patch, YamlNode& data) {
       return;
     }
     YamlNode changed = *objects;
-    applyChanges(reader, changed, SpritesKey, patch.sprites, IndexKey);
-    applyChanges(reader, changed, InstancesKey, patch.instances, IndexKey);
+    applyChanges(reader, changed, SpritesKey, patch.sprites, PatchIndexKey);
+    applyChanges(reader, changed, InstancesKey, patch.instances, PatchIndexKey);
     data.set(std::string{ObjectsKey}, std::move(changed));
   }
   if (patch.grid != nullptr) {

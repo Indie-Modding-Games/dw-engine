@@ -34,6 +34,11 @@ inline constexpr double VolumeRampSeconds = 0.010;
 // A stopped voice fades out this long before it is released, so it does not click.
 inline constexpr double StopFadeSeconds = 0.005;
 
+// The sound chip's own sample rate.
+inline constexpr double ChipRate = 44100.0;
+// The top of a MIDI velocity, volume or controller value.
+inline constexpr float MidiMax = 127.0F;
+
 // The group a voice is mixed in, with its own volume.
 enum class Bus : std::uint8_t {
   Music,

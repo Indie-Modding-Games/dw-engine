@@ -44,7 +44,7 @@ void own(CoopTrainingState& s, game::coop::PlayerId self, std::string_view cours
   s.courses.at(self) = std::move(now);
 }
 
-void follow(CoopTrainingState& s, const session::GameSession& session, bool asleep) {
+void followTraining(CoopTrainingState& s, const session::GameSession& session, bool asleep) {
   s.lead = session.world().lead().leadMinutes();
   s.client.setLead(s.lead);
   s.client.setAsleep(asleep);
@@ -172,7 +172,7 @@ void CoopTraining::hostTick(session::GameSession& session, std::string_view ownC
   for (const CoopBridgePeer& guest : guests) {
     hearGuest(s, guest);
   }
-  follow(s, session, asleep);
+  followTraining(s, session, asleep);
   hostOwn(s);
   watchSessions(s, session);
   s.tableSince += realSeconds;
@@ -220,7 +220,7 @@ void CoopTraining::guestTick(session::GameSession& session, std::string_view own
       s.client.hear(*table);
     }
   }
-  follow(s, session, asleep);
+  followTraining(s, session, asleep);
   for (const game::coop::Message& message : s.client.outbox(s.now)) {
     if (auto sent = host.send(message); !sent) {
       core::logWarning("coop: could not tell the host this player's training: {}",

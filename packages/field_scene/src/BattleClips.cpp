@@ -12,7 +12,7 @@ namespace dwe::app {
 namespace {
 
 // The original's angles (4096 per turn) and fixed-point ones (4096 for 1).
-constexpr double Turn = 4096.0;
+constexpr double ClipTurn = 4096.0;
 
 } // namespace
 
@@ -57,7 +57,7 @@ game::battle::BonePose originalPose(const assets::NodeTransform& node) {
   const double m12 = 2.0 * ((y * z) - (w * x));
   const double m22 = 1.0 - (2.0 * ((x * x) + (y * y)));
   const auto angle = [&](double radians) {
-    return unit(radians / (2.0 * std::numbers::pi) * Turn);
+    return unit(radians / (2.0 * std::numbers::pi) * ClipTurn);
   };
   return {.rotation = {.x = angle(std::atan2(-m12, m22)),
                        .y = angle(std::asin(std::clamp(m02, -1.0, 1.0))),
@@ -65,9 +65,9 @@ game::battle::BonePose originalPose(const assets::NodeTransform& node) {
           .location = {.x = unit(node.translation.x),
                        .y = unit(-node.translation.y),
                        .z = unit(-node.translation.z)},
-          .scale = {.x = unit(node.scale.x * Turn),
-                    .y = unit(node.scale.y * Turn),
-                    .z = unit(node.scale.z * Turn)}};
+          .scale = {.x = unit(node.scale.x * ClipTurn),
+                    .y = unit(node.scale.y * ClipTurn),
+                    .z = unit(node.scale.z * ClipTurn)}};
 }
 
 std::optional<std::vector<game::battle::BonePose>>

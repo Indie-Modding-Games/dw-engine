@@ -17,7 +17,7 @@ using testing::OriginalRuleset;
 using testing::Raising;
 using Forms = std::vector<std::string>;
 
-void evolve(Raising& raising, std::string_view species) {
+void lineageEvolve(Raising& raising, std::string_view species) {
   REQUIRE(raising.partner().lineage().changeSpecies(species, raising.clock()).has_value());
 }
 
@@ -32,8 +32,8 @@ TEST_CASE("lineage: each life keeps the forms it reached, and a rebirth opens a 
   OriginalRuleset original;
   Raising raising(original.rules(), "koro");
   raising.quiet();
-  evolve(raising, "agu");
-  evolve(raising, "greymon");
+  lineageEvolve(raising, "agu");
+  lineageEvolve(raising, "greymon");
   CHECK(raising.partner().lineage().lives() == std::vector<Forms>{{"koro", "agu", "greymon"}});
   dieAndHatch(raising);
   const std::string baby = raising.state().species;
@@ -48,10 +48,10 @@ TEST_CASE("lineage: each life keeps the forms it reached, and a rebirth opens a 
 TEST_CASE("lineage: going back a form leaves the forms reached after it in force") {
   OriginalRuleset original;
   Raising raising(original.rules(), "koro");
-  evolve(raising, "agu");
-  evolve(raising, "greymon");
+  lineageEvolve(raising, "agu");
+  lineageEvolve(raising, "greymon");
   CHECK(raising.partner().lineage().formsInForce() == Forms{"koro", "agu", "greymon"});
-  evolve(raising, "agu");
+  lineageEvolve(raising, "agu");
   CHECK(raising.partner().lineage().formsInForce() == Forms{"koro", "agu"});
   CHECK(raising.partner().lineage().lives().back() == Forms{"koro", "agu", "greymon", "agu"});
   CHECK(raising.partner().lineage().hasEverBeen("greymon"));
@@ -61,7 +61,7 @@ TEST_CASE("lineage: a save keeps every life, and one from before the lineage loa
   OriginalRuleset original;
   Raising raising(original.rules(), "koro");
   raising.quiet();
-  evolve(raising, "agu");
+  lineageEvolve(raising, "agu");
   dieAndHatch(raising);
   const PartnerState saved = raising.partner().lineage().savedState();
   const core::YamlNode node = toYaml(saved);
@@ -82,7 +82,7 @@ TEST_CASE("lineage: a save keeps every life, and one from before the lineage loa
   REQUIRE(resumed.partner().lineage().restore(*loaded).has_value());
   CHECK(resumed.partner().lineage().lives().empty());
   CHECK(resumed.partner().lineage().formsInForce() == Forms{loaded->species});
-  evolve(resumed, "greymon");
+  lineageEvolve(resumed, "greymon");
   CHECK(resumed.partner().lineage().lives() == std::vector<Forms>{{loaded->species, "greymon"}});
 }
 

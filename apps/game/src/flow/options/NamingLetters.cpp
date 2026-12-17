@@ -8,13 +8,6 @@
 #include "hangul_input.hpp"
 
 namespace dwe::app {
-namespace {
-
-constexpr std::string_view Prefix = "naming_box";
-// A space is an empty cell: it is no letter to start a name with (tickNamingBox: 0x8140 first).
-constexpr std::string_view Blank = " ";
-
-} // namespace
 
 void NamingLetters::open(std::string_view name, std::size_t length) {
   length_ = length;
@@ -25,7 +18,7 @@ void NamingLetters::open(std::string_view name, std::size_t length) {
 }
 
 NamingLetters::Write NamingLetters::write(const std::string& letter, bool joinsHangul) {
-  if (letter == Blank && letters_.empty()) {
+  if (letter == NamingBlank && letters_.empty()) {
     core::logDebug("[port:story] tickNamingBox (script_menu.c:2813): a name starts with no space");
     return Write::Refused;
   }
@@ -87,7 +80,7 @@ void NamingLetters::addSettings(screens::ScreenSettings& settings) const {
   // script_menu.c: renderNameDisplayBox: the name's box shows the letters so far, one per place,
   // and the skin draws the underscore under the next one.
   for (std::size_t letter = 0; letter < length_; ++letter) {
-    settings.push_back({.name = std::format("{}.name.{}", Prefix, letter),
+    settings.push_back({.name = std::format("{}.name.{}", NamingSettingPrefix, letter),
                         .value = letter < letters_.size() ? letters_[letter] : std::string{}});
   }
 }

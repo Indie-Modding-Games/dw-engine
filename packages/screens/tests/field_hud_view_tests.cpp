@@ -15,7 +15,7 @@ namespace {
 using dwe::game::partner::Condition;
 using dwe::game::partner::Stat;
 
-dwe::session::PartnerView partner() {
+dwe::session::PartnerView hudPartner() {
   dwe::session::PartnerView view;
   view.stats[Stat::Hp] = 900;
   view.stats[Stat::Mp] = 400;
@@ -30,7 +30,8 @@ dwe::session::PartnerView partner() {
   return view;
 }
 
-const dwe::ui::UiValue* find(const dwe::screens::ScreenSettings& settings, std::string_view name) {
+const dwe::ui::UiValue* hudValue(const dwe::screens::ScreenSettings& settings,
+                                 std::string_view name) {
   return screens_test::valueNamed(settings, name);
 }
 
@@ -38,7 +39,7 @@ const dwe::ui::UiValue* find(const dwe::screens::ScreenSettings& settings, std::
 
 TEST_CASE("the field HUD shows the clock, the two bars, the needs and HP and MP from the session") {
   const dwe::ruleset::GameTime time{.year = 0, .day = 4, .hour = 17, .minute = 5};
-  const auto view = dwe::screens::fieldHudViewOf(time, partner(), true);
+  const auto view = dwe::screens::fieldHudViewOf(time, hudPartner(), true);
   CHECK(view.shown);
   CHECK(view.clock.hour == 17);
   CHECK(view.clock.minute == 5);
@@ -61,59 +62,59 @@ TEST_CASE("the field HUD shows the clock, the two bars, the needs and HP and MP 
 
 TEST_CASE("the field HUD's view changes only when something it shows changes") {
   const dwe::ruleset::GameTime time{.year = 0, .day = 0, .hour = 8, .minute = 0};
-  const auto before = dwe::screens::fieldHudViewOf(time, partner(), true);
-  auto aged = partner();
+  const auto before = dwe::screens::fieldHudViewOf(time, hudPartner(), true);
+  auto aged = hudPartner();
   aged.ageDays = 3;
   aged.meters.weight.value = 40;
   CHECK(dwe::screens::fieldHudViewOf(time, aged, true) == before);
-  CHECK_FALSE(dwe::screens::fieldHudViewOf(time, partner(), false) == before);
+  CHECK_FALSE(dwe::screens::fieldHudViewOf(time, hudPartner(), false) == before);
   const dwe::ruleset::GameTime later{.year = 0, .day = 0, .hour = 8, .minute = 1};
-  CHECK_FALSE(dwe::screens::fieldHudViewOf(later, partner(), true) == before);
+  CHECK_FALSE(dwe::screens::fieldHudViewOf(later, hudPartner(), true) == before);
 }
 
 TEST_CASE("the field HUD's settings name each value and each label once") {
   const dwe::ruleset::GameTime time{.year = 2, .day = 29, .hour = 23, .minute = 59};
   const auto settings =
-      dwe::screens::settingsOf(dwe::screens::fieldHudViewOf(time, partner(), true));
-  CHECK(*find(settings, "hud.shown") == dwe::ui::UiValue{true});
-  CHECK(*find(settings, "hud.clock.hour") == dwe::ui::UiValue{23.0});
-  CHECK(*find(settings, "hud.clock.minute") == dwe::ui::UiValue{59.0});
-  CHECK(*find(settings, "hud.clock.day") == dwe::ui::UiValue{30.0});
-  CHECK(*find(settings, "hud.clock.year") == dwe::ui::UiValue{3.0});
-  CHECK(*find(settings, "hud.meter.0.value") == dwe::ui::UiValue{-30.0});
-  CHECK(*find(settings, "hud.meter.0.min") == dwe::ui::UiValue{-100.0});
-  CHECK(*find(settings, "hud.meter.1.max") == dwe::ui::UiValue{100.0});
-  CHECK(*find(settings, "hud.clock.night") == dwe::ui::UiValue{true});
-  CHECK(*find(settings, "hud.clock.phase") == dwe::ui::UiValue{std::string{"night"}});
-  CHECK(*find(settings, "hud.meter.0.mood") == dwe::ui::UiValue{std::string{"low"}});
-  CHECK(*find(settings, "hud.meter.1.mood") == dwe::ui::UiValue{std::string{"high"}});
-  CHECK(*find(settings, "hud.need.0.active") == dwe::ui::UiValue{true});
-  CHECK(*find(settings, "hud.need.1.active") == dwe::ui::UiValue{false});
-  CHECK(*find(settings, "hud.need.3.active") == dwe::ui::UiValue{true});
-  CHECK(*find(settings, "hud.pool.0.value") == dwe::ui::UiValue{650.0});
-  CHECK(*find(settings, "hud.pool.1.max") == dwe::ui::UiValue{400.0});
+      dwe::screens::settingsOf(dwe::screens::fieldHudViewOf(time, hudPartner(), true));
+  CHECK(*hudValue(settings, "hud.shown") == dwe::ui::UiValue{true});
+  CHECK(*hudValue(settings, "hud.clock.hour") == dwe::ui::UiValue{23.0});
+  CHECK(*hudValue(settings, "hud.clock.minute") == dwe::ui::UiValue{59.0});
+  CHECK(*hudValue(settings, "hud.clock.day") == dwe::ui::UiValue{30.0});
+  CHECK(*hudValue(settings, "hud.clock.year") == dwe::ui::UiValue{3.0});
+  CHECK(*hudValue(settings, "hud.meter.0.value") == dwe::ui::UiValue{-30.0});
+  CHECK(*hudValue(settings, "hud.meter.0.min") == dwe::ui::UiValue{-100.0});
+  CHECK(*hudValue(settings, "hud.meter.1.max") == dwe::ui::UiValue{100.0});
+  CHECK(*hudValue(settings, "hud.clock.night") == dwe::ui::UiValue{true});
+  CHECK(*hudValue(settings, "hud.clock.phase") == dwe::ui::UiValue{std::string{"night"}});
+  CHECK(*hudValue(settings, "hud.meter.0.mood") == dwe::ui::UiValue{std::string{"low"}});
+  CHECK(*hudValue(settings, "hud.meter.1.mood") == dwe::ui::UiValue{std::string{"high"}});
+  CHECK(*hudValue(settings, "hud.need.0.active") == dwe::ui::UiValue{true});
+  CHECK(*hudValue(settings, "hud.need.1.active") == dwe::ui::UiValue{false});
+  CHECK(*hudValue(settings, "hud.need.3.active") == dwe::ui::UiValue{true});
+  CHECK(*hudValue(settings, "hud.pool.0.value") == dwe::ui::UiValue{650.0});
+  CHECK(*hudValue(settings, "hud.pool.1.max") == dwe::ui::UiValue{400.0});
   // The labels go apart, once: the values never carry text.
-  CHECK(find(settings, "hud.meter.0.label") == nullptr);
+  CHECK(hudValue(settings, "hud.meter.0.label") == nullptr);
 
   const auto labels = dwe::screens::fieldHudLabelSettings();
-  CHECK(*find(labels, "hud.meter.0.label") ==
+  CHECK(*hudValue(labels, "hud.meter.0.label") ==
         dwe::ui::UiValue{std::string{"partner_menu.happiness"}});
-  CHECK(*find(labels, "hud.meter.1.label") ==
+  CHECK(*hudValue(labels, "hud.meter.1.label") ==
         dwe::ui::UiValue{std::string{"partner_menu.discipline"}});
-  CHECK(*find(labels, "hud.meter.0.two_tone") == dwe::ui::UiValue{true});
-  CHECK(*find(labels, "hud.need.0.label") == dwe::ui::UiValue{std::string{"hud.need.hunger"}});
-  CHECK(*find(labels, "hud.need.1.label") == dwe::ui::UiValue{std::string{"hud.need.sleep"}});
-  CHECK(*find(labels, "hud.need.2.label") == dwe::ui::UiValue{std::string{"hud.need.toilet"}});
-  CHECK(*find(labels, "hud.need.3.label") == dwe::ui::UiValue{std::string{"hud.need.tired"}});
-  CHECK(*find(labels, "hud.need.4.label") == dwe::ui::UiValue{std::string{"hud.need.injured"}});
-  CHECK(*find(labels, "hud.need.5.label") == dwe::ui::UiValue{std::string{"hud.need.sick"}});
+  CHECK(*hudValue(labels, "hud.meter.0.two_tone") == dwe::ui::UiValue{true});
+  CHECK(*hudValue(labels, "hud.need.0.label") == dwe::ui::UiValue{std::string{"hud.need.hunger"}});
+  CHECK(*hudValue(labels, "hud.need.1.label") == dwe::ui::UiValue{std::string{"hud.need.sleep"}});
+  CHECK(*hudValue(labels, "hud.need.2.label") == dwe::ui::UiValue{std::string{"hud.need.toilet"}});
+  CHECK(*hudValue(labels, "hud.need.3.label") == dwe::ui::UiValue{std::string{"hud.need.tired"}});
+  CHECK(*hudValue(labels, "hud.need.4.label") == dwe::ui::UiValue{std::string{"hud.need.injured"}});
+  CHECK(*hudValue(labels, "hud.need.5.label") == dwe::ui::UiValue{std::string{"hud.need.sick"}});
   // The original's labels of HP and MP (main.stat_labels).
-  CHECK(*find(labels, "hud.pool.0.label") ==
+  CHECK(*hudValue(labels, "hud.pool.0.label") ==
         dwe::ui::UiValue{std::string{"main.stat_labels.0000"}});
-  CHECK(*find(labels, "hud.pool.1.label") ==
+  CHECK(*hudValue(labels, "hud.pool.1.label") ==
         dwe::ui::UiValue{std::string{"main.stat_labels.0001"}});
   for (const auto& label : labels) {
-    CHECK(find(settings, label.name) == nullptr);
+    CHECK(hudValue(settings, label.name) == nullptr);
   }
 }
 
@@ -122,11 +123,11 @@ TEST_CASE(
   const dwe::ruleset::GameTime time{.year = 0, .day = 0, .hour = 8, .minute = 0};
   // Hunger (0), toilet (2), tiredness (3) and sickness (5); no deadlines known: the original
   // bubble's order (tiredness, hunger, toilet, sickness).
-  auto view = dwe::screens::fieldHudViewOf(time, partner(), true);
+  auto view = dwe::screens::fieldHudViewOf(time, hudPartner(), true);
   CHECK(view.urgency == std::array<std::int32_t, 6>{2, 0, 3, 1, 0, 4});
   // The toilet's urge runs out first, then the sickness costs a life, then the hunger window
   // closes; tiredness has no deadline, so it goes last.
-  auto timed = partner();
+  auto timed = hudPartner();
   timed.needDeadlines.set(Condition::Hungry, 1800);
   timed.needDeadlines.set(Condition::NeedsToilet, 240);
   timed.needDeadlines.set(Condition::Sick, 1200);
@@ -145,33 +146,36 @@ TEST_CASE(
   view = dwe::screens::fieldHudViewOf(time, all, true);
   CHECK(view.urgency == std::array<std::int32_t, 6>{3, 1, 4, 6, 5, 2});
   const auto settings = dwe::screens::settingsOf(view);
-  CHECK(*find(settings, "hud.need.1.urgency") == dwe::ui::UiValue{1.0});
-  CHECK(*find(settings, "hud.need.3.urgency") == dwe::ui::UiValue{6.0});
+  CHECK(*hudValue(settings, "hud.need.1.urgency") == dwe::ui::UiValue{1.0});
+  CHECK(*hudValue(settings, "hud.need.3.urgency") == dwe::ui::UiValue{6.0});
   // A need the partner does not have has none, and a new order is a new view to publish.
-  CHECK(*find(dwe::screens::settingsOf(dwe::screens::fieldHudViewOf(time, partner(), true)),
-              "hud.need.1.urgency") == dwe::ui::UiValue{0.0});
+  CHECK(*hudValue(dwe::screens::settingsOf(dwe::screens::fieldHudViewOf(time, hudPartner(), true)),
+                  "hud.need.1.urgency") == dwe::ui::UiValue{0.0});
   CHECK_FALSE(dwe::screens::fieldHudViewOf(time, timed, true) ==
-              dwe::screens::fieldHudViewOf(time, partner(), true));
+              dwe::screens::fieldHudViewOf(time, hudPartner(), true));
 }
 
 TEST_CASE(
     "the field HUD publishes how the partner feels about the map as the original's number, 0, 1 or 2") {
   using dwe::game::partner::AreaResponse;
   const dwe::ruleset::GameTime time{.year = 0, .day = 0, .hour = 8, .minute = 0};
-  auto liked = partner();
+  auto liked = hudPartner();
   liked.area = AreaResponse::Liked;
-  auto disliked = partner();
+  auto disliked = hudPartner();
   disliked.area = AreaResponse::Disliked;
-  const auto neutralView = dwe::screens::fieldHudViewOf(time, partner(), true);
+  const auto neutralView = dwe::screens::fieldHudViewOf(time, hudPartner(), true);
   const auto likedView = dwe::screens::fieldHudViewOf(time, liked, true);
   const auto dislikedView = dwe::screens::fieldHudViewOf(time, disliked, true);
   CHECK(likedView.area == AreaResponse::Liked);
   // The face changes with it, so the view does too.
   CHECK_FALSE(likedView == neutralView);
   // map.c: MAP_TILE_DATA.partnerAreaResponse.
-  CHECK(*find(dwe::screens::settingsOf(neutralView), "hud.partner.area") == dwe::ui::UiValue{0.0});
-  CHECK(*find(dwe::screens::settingsOf(likedView), "hud.partner.area") == dwe::ui::UiValue{1.0});
-  CHECK(*find(dwe::screens::settingsOf(dislikedView), "hud.partner.area") == dwe::ui::UiValue{2.0});
+  CHECK(*hudValue(dwe::screens::settingsOf(neutralView), "hud.partner.area") ==
+        dwe::ui::UiValue{0.0});
+  CHECK(*hudValue(dwe::screens::settingsOf(likedView), "hud.partner.area") ==
+        dwe::ui::UiValue{1.0});
+  CHECK(*hudValue(dwe::screens::settingsOf(dislikedView), "hud.partner.area") ==
+        dwe::ui::UiValue{2.0});
 }
 
 TEST_CASE(
@@ -192,9 +196,9 @@ TEST_CASE(
   CHECK(dwe::screens::fieldPartnerViewOf(std::nullopt, true) == FieldPartnerView{});
 
   const auto settings = dwe::screens::settingsOf(view);
-  CHECK(*find(settings, "hud.partner.visible") == dwe::ui::UiValue{true});
-  CHECK(*find(settings, "hud.partner.x") == dwe::ui::UiValue{25.0});
-  CHECK(*find(settings, "hud.partner.y") == dwe::ui::UiValue{12.3});
+  CHECK(*hudValue(settings, "hud.partner.visible") == dwe::ui::UiValue{true});
+  CHECK(*hudValue(settings, "hud.partner.x") == dwe::ui::UiValue{25.0});
+  CHECK(*hudValue(settings, "hud.partner.y") == dwe::ui::UiValue{12.3});
 }
 
 TEST_CASE(
@@ -205,14 +209,14 @@ TEST_CASE(
   // partner.c: partnerTickEvolving stops the game time, and the bubble still shows (main/evl.c:47).
   const auto evolving = dwe::screens::fieldPartnerViewOf(head, false, 12);
   CHECK(evolving == FieldPartnerView{.visible = true, .x = 50.0, .y = 25.0, .evolvingFrame = 12});
-  CHECK(*find(dwe::screens::settingsOf(evolving), "hud.partner.evolving") ==
+  CHECK(*hudValue(dwe::screens::settingsOf(evolving), "hud.partner.evolving") ==
         dwe::ui::UiValue{12.0});
   // Each frame is a new view to publish.
   CHECK_FALSE(dwe::screens::fieldPartnerViewOf(head, false, 13) == evolving);
   // Without the bubble the stopped field shows no point, and the running one no evolving frame.
   CHECK(dwe::screens::fieldPartnerViewOf(head, false, 0) == FieldPartnerView{});
-  CHECK(*find(dwe::screens::settingsOf(dwe::screens::fieldPartnerViewOf(head, true)),
-              "hud.partner.evolving") == dwe::ui::UiValue{0.0});
+  CHECK(*hudValue(dwe::screens::settingsOf(dwe::screens::fieldPartnerViewOf(head, true)),
+                  "hud.partner.evolving") == dwe::ui::UiValue{0.0});
   // Off the screen, nothing.
   CHECK(dwe::screens::fieldPartnerViewOf(std::nullopt, false, 12) == FieldPartnerView{});
 }
@@ -239,7 +243,7 @@ TEST_CASE("the field HUD tells the night, the part of the day and a bar's low ha
 }
 
 TEST_CASE("the need meters take hunger, the toilet and tiredness from the session's gauges") {
-  auto gauges = partner();
+  auto gauges = hudPartner();
   gauges.meters.hungerGauge = {.value = 180, .min = 0, .max = 240};
   gauges.meters.toiletGauge = {.value = 15, .min = 0, .max = 60};
   gauges.meters.tiredness = {.value = 80, .min = 0, .max = 100};
@@ -249,11 +253,11 @@ TEST_CASE("the need meters take hunger, the toilet and tiredness from the sessio
   CHECK(view.gauges.at(1) == dwe::screens::FieldMeterView{.value = 15, .min = 0, .max = 60});
   CHECK(view.gauges.at(2) == dwe::screens::FieldMeterView{.value = 80, .min = 0, .max = 100});
   const auto settings = dwe::screens::settingsOf(view);
-  CHECK(*find(settings, "hud.gauge.0.value") == dwe::ui::UiValue{180.0});
-  CHECK(*find(settings, "hud.gauge.0.max") == dwe::ui::UiValue{240.0});
-  CHECK(*find(settings, "hud.gauge.0.fill") == dwe::ui::UiValue{75.0});
-  CHECK(*find(settings, "hud.gauge.1.fill") == dwe::ui::UiValue{25.0});
-  CHECK(*find(settings, "hud.gauge.2.fill") == dwe::ui::UiValue{80.0});
+  CHECK(*hudValue(settings, "hud.gauge.0.value") == dwe::ui::UiValue{180.0});
+  CHECK(*hudValue(settings, "hud.gauge.0.max") == dwe::ui::UiValue{240.0});
+  CHECK(*hudValue(settings, "hud.gauge.0.fill") == dwe::ui::UiValue{75.0});
+  CHECK(*hudValue(settings, "hud.gauge.1.fill") == dwe::ui::UiValue{25.0});
+  CHECK(*hudValue(settings, "hud.gauge.2.fill") == dwe::ui::UiValue{80.0});
   auto later = gauges;
   later.meters.hungerGauge.value = 181;
   CHECK_FALSE(dwe::screens::fieldHudViewOf(time, later, true) == view);
@@ -274,10 +278,10 @@ TEST_CASE("a need meter's fill is its share of the range in whole percent, kept 
 
 TEST_CASE("the need meters' labels name their needs once") {
   const auto labels = dwe::screens::fieldHudLabelSettings();
-  CHECK(*find(labels, "hud.gauge.0.label") == dwe::ui::UiValue{std::string{"hud.need.hunger"}});
-  CHECK(*find(labels, "hud.gauge.1.label") == dwe::ui::UiValue{std::string{"hud.need.toilet"}});
-  CHECK(*find(labels, "hud.gauge.2.label") == dwe::ui::UiValue{std::string{"hud.need.tired"}});
-  CHECK(*find(labels, "hud.gauge.0.need") == dwe::ui::UiValue{0.0});
-  CHECK(*find(labels, "hud.gauge.1.need") == dwe::ui::UiValue{2.0});
-  CHECK(*find(labels, "hud.gauge.2.need") == dwe::ui::UiValue{3.0});
+  CHECK(*hudValue(labels, "hud.gauge.0.label") == dwe::ui::UiValue{std::string{"hud.need.hunger"}});
+  CHECK(*hudValue(labels, "hud.gauge.1.label") == dwe::ui::UiValue{std::string{"hud.need.toilet"}});
+  CHECK(*hudValue(labels, "hud.gauge.2.label") == dwe::ui::UiValue{std::string{"hud.need.tired"}});
+  CHECK(*hudValue(labels, "hud.gauge.0.need") == dwe::ui::UiValue{0.0});
+  CHECK(*hudValue(labels, "hud.gauge.1.need") == dwe::ui::UiValue{2.0});
+  CHECK(*hudValue(labels, "hud.gauge.2.need") == dwe::ui::UiValue{3.0});
 }

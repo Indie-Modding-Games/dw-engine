@@ -12,7 +12,7 @@ using dwe::core::YamlNode;
 
 namespace {
 
-YamlNode parsed(std::string_view text) {
+YamlNode yamlParsed(std::string_view text) {
   auto node = parseYaml(text);
   REQUIRE_MESSAGE(node.has_value(), node.error().message);
   return std::move(*node);
@@ -34,7 +34,7 @@ std::string errorOf(std::string_view text, const YamlLimits& limits = {}) {
 
 TEST_CASE("yaml reads mappings, sequences and scalars in document order") {
   const YamlNode root =
-      parsed("id: base\nversion: \"1.0.0\"\ntags: [a, b]\nnested:\n  zeta: 1\n  alpha: 2\n");
+      yamlParsed("id: base\nversion: \"1.0.0\"\ntags: [a, b]\nnested:\n  zeta: 1\n  alpha: 2\n");
   REQUIRE(root.isMapping());
   REQUIRE(root.entries().size() == 4);
   CHECK(root.entries()[0].key == "id");
@@ -60,7 +60,7 @@ TEST_CASE("yaml reads mappings, sequences and scalars in document order") {
 }
 
 TEST_CASE("yaml reads an empty text as an empty scalar") {
-  const YamlNode root = parsed("");
+  const YamlNode root = yamlParsed("");
   REQUIRE(root.isScalar());
   CHECK(root.text().empty());
 }
@@ -111,9 +111,9 @@ TEST_CASE("yaml round-trips through the emitter") {
                                     "flow: {x: 1, y: [2, 3]}\n"
                                     "empty: {}\n"
                                     "blank:\n";
-  const YamlNode first = parsed(Text);
+  const YamlNode first = yamlParsed(Text);
   const std::string once = emitted(first);
-  const YamlNode second = parsed(once);
+  const YamlNode second = yamlParsed(once);
   CHECK(second == first);
   CHECK(emitted(second) == once);
   CHECK(second.find("quoted")->style() == YamlNode::ScalarStyle::Quoted);
@@ -122,9 +122,9 @@ TEST_CASE("yaml round-trips through the emitter") {
 }
 
 TEST_CASE("yaml compares trees by content") {
-  CHECK(parsed("a: [1, 2]") == parsed("a:\n- 1\n- 2\n"));
-  CHECK_FALSE(parsed("a: 1\nb: 2") == parsed("b: 2\na: 1"));
-  CHECK_FALSE(parsed("a: 1") == parsed("[a, 1]"));
+  CHECK(yamlParsed("a: [1, 2]") == yamlParsed("a:\n- 1\n- 2\n"));
+  CHECK_FALSE(yamlParsed("a: 1\nb: 2") == yamlParsed("b: 2\na: 1"));
+  CHECK_FALSE(yamlParsed("a: 1") == yamlParsed("[a, 1]"));
 }
 
 TEST_CASE("yaml reports syntax errors with their position") {

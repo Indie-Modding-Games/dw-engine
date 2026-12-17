@@ -47,7 +47,7 @@ bool* optionNamed(RunSettings& run, std::string_view name) {
   return nullptr;
 }
 
-std::string setting(std::string_view name) {
+std::string randomizerSetting(std::string_view name) {
   return std::string{Setting} + std::string{name};
 }
 
@@ -147,19 +147,19 @@ screens::ScreenSettings NewGameRandomizer::settings() const {
     draft.push_back(character >= 'a' && character <= 'z' ? static_cast<char>(character - 'a' + 'A')
                                                          : character);
   }
-  return {
-      {.name = setting("evolutions"), .value = run_.evolutions},
-      {.name = setting("learn"), .value = std::string{game::randomizer::nameOf(run_.learnChance)}},
-      {.name = setting("starter"), .value = run_.starter},
-      {.name = setting("enemies"), .value = run_.enemies},
-      {.name = setting("items"), .value = run_.items},
-      {.name = setting("drops"), .value = run_.drops},
-      {.name = setting("seed"), .value = game::randomizer::seedText(run_.seed)},
-      {.name = setting("code"), .value = game::randomizer::runCode(run_)},
-      {.name = setting("active"), .value = run_.active()},
-      {.name = setting("editing"), .value = editing_},
-      {.name = setting("draft"), .value = draft},
-      {.name = setting("invalid"), .value = invalid_}};
+  return {{.name = randomizerSetting("evolutions"), .value = run_.evolutions},
+          {.name = randomizerSetting("learn"),
+           .value = std::string{game::randomizer::nameOf(run_.learnChance)}},
+          {.name = randomizerSetting("starter"), .value = run_.starter},
+          {.name = randomizerSetting("enemies"), .value = run_.enemies},
+          {.name = randomizerSetting("items"), .value = run_.items},
+          {.name = randomizerSetting("drops"), .value = run_.drops},
+          {.name = randomizerSetting("seed"), .value = game::randomizer::seedText(run_.seed)},
+          {.name = randomizerSetting("code"), .value = game::randomizer::runCode(run_)},
+          {.name = randomizerSetting("active"), .value = run_.active()},
+          {.name = randomizerSetting("editing"), .value = editing_},
+          {.name = randomizerSetting("draft"), .value = draft},
+          {.name = randomizerSetting("invalid"), .value = invalid_}};
 }
 
 } // namespace dwe::app

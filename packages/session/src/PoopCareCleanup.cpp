@@ -21,7 +21,7 @@ constexpr std::string_view Scooped = "poop care: scooped {} ({}, {}): {:+} point
 constexpr std::string_view Thrown = "poop care: emptied {} piles into bin {}: {:+} points";
 constexpr std::string_view DayEnded = "poop care: day ended with {} piles left: {:+} points";
 
-std::int64_t now(const GameSession& session) {
+std::int64_t sessionNow(const GameSession& session) {
   const ruleset::GameTime time = session.clock().time();
   return game::carer::minuteOf(time.year, time.day, time.hour, time.minute,
                                session.clock().rules().daysPerYear);
@@ -44,7 +44,7 @@ void PoopCareCleanup::noteDropped(GameSession& session, std::string_view map, Ti
   }
   game::carer::noteDropped(
       save_->record(),
-      {.map = std::string{map}, .x = tile.x, .y = tile.y, .dropped = now(session)});
+      {.map = std::string{map}, .x = tile.x, .y = tile.y, .dropped = sessionNow(session)});
 }
 
 bool PoopCareCleanup::scoopable(std::string_view map, Tile tile) const {
@@ -74,7 +74,7 @@ ScoopResult PoopCareCleanup::scoop(GameSession& session, std::string_view map, T
     return pile.map == map && pile.x == tile.x && pile.y == tile.y;
   });
   const game::carer::Outcome outcome =
-      game::carer::scoop(record, *setup_->rules, map, tile.x, tile.y, now(session), own);
+      game::carer::scoop(record, *setup_->rules, map, tile.x, tile.y, sessionNow(session), own);
   core::logInfo("{}", core::formatMessage(Scooped, map, tile.x, tile.y, outcome.points, record.bag,
                                           capacity()));
   rewards_->apply(session, outcome);
@@ -99,7 +99,7 @@ void PoopCareCleanup::meetResident(GameSession& session, std::int32_t species) {
   if (!setup_->active()) {
     return;
   }
-  const std::int64_t day = now(session) / (24 * 60);
+  const std::int64_t day = sessionNow(session) / (24 * 60);
   const auto praise = game::carer::meetResident(save_->record(), *setup_->rules, species, day);
   if (praise) {
     rewards_->praise(species, *praise);

@@ -51,13 +51,13 @@ const dwe::ui::UiValue* find(const dwe::screens::ScreenSettings& settings, std::
   return nullptr;
 }
 
-double number(const dwe::screens::ScreenSettings& settings, std::string_view name) {
+double haggleNumber(const dwe::screens::ScreenSettings& settings, std::string_view name) {
   const dwe::ui::UiValue* value = find(settings, name);
   REQUIRE_MESSAGE(value != nullptr, name);
   return std::get<double>(*value);
 }
 
-std::string text(const dwe::screens::ScreenSettings& settings, std::string_view name) {
+std::string haggleText(const dwe::screens::ScreenSettings& settings, std::string_view name) {
   const dwe::ui::UiValue* value = find(settings, name);
   REQUIRE_MESSAGE(value != nullptr, name);
   return std::get<std::string>(*value);
@@ -84,33 +84,34 @@ TEST_CASE("the haggle screen's settings carry the customer, the nine rows and th
       .customers = 20};
   auto settings = dwe::app::shopHaggleSettings(view);
   CHECK(std::get<bool>(*find(settings, "shop_haggle.shown")));
-  CHECK(text(settings, "shop_haggle.species") == "species.digimon_names.keeper");
-  CHECK(text(settings, "shop_haggle.species_icon") == "/texture/stddat/stdtim/001?palette=1");
-  CHECK(text(settings, "shop_haggle.species_icon_rect") == "224 32 16 16");
-  CHECK(text(settings, "shop_haggle.character") == "shop_job.character.spendthrift");
-  CHECK(text(settings, "shop_haggle.mood") == "shop_job.mood.normal");
-  CHECK(number(settings, "shop_haggle.patience") == 4.0);
-  CHECK(number(settings, "shop_haggle.regular_price") == 50.0);
-  CHECK(number(settings, "shop_haggle.face") == -1.0);
-  CHECK(number(settings, "shop_haggle.goal") == 4150.0);
-  CHECK(number(settings, "shop_haggle.rows") == 9.0);
-  CHECK(number(settings, "shop_haggle.row.0.price") == 75.0);
-  CHECK(number(settings, "shop_haggle.row.0.profit") == 40.0);
-  CHECK(number(settings, "shop_haggle.row.0.chance") == 45.0);
-  CHECK(number(settings, "shop_haggle.row.8.chance") == 100.0);
-  CHECK(number(settings, "shop_haggle.offers") == 0.0);
+  CHECK(haggleText(settings, "shop_haggle.species") == "species.digimon_names.keeper");
+  CHECK(haggleText(settings, "shop_haggle.species_icon") == "/texture/stddat/stdtim/001?palette=1");
+  CHECK(haggleText(settings, "shop_haggle.species_icon_rect") == "224 32 16 16");
+  CHECK(haggleText(settings, "shop_haggle.character") == "shop_job.character.spendthrift");
+  CHECK(haggleText(settings, "shop_haggle.mood") == "shop_job.mood.normal");
+  CHECK(haggleNumber(settings, "shop_haggle.patience") == 4.0);
+  CHECK(haggleNumber(settings, "shop_haggle.regular_price") == 50.0);
+  CHECK(haggleNumber(settings, "shop_haggle.face") == -1.0);
+  CHECK(haggleNumber(settings, "shop_haggle.goal") == 4150.0);
+  CHECK(haggleNumber(settings, "shop_haggle.rows") == 9.0);
+  CHECK(haggleNumber(settings, "shop_haggle.row.0.price") == 75.0);
+  CHECK(haggleNumber(settings, "shop_haggle.row.0.profit") == 40.0);
+  CHECK(haggleNumber(settings, "shop_haggle.row.0.chance") == 45.0);
+  CHECK(haggleNumber(settings, "shop_haggle.row.8.chance") == 100.0);
+  CHECK(haggleNumber(settings, "shop_haggle.offers") == 0.0);
 
   // A refused offer at the dearest price: its row is marked and the history has it.
   const shop_job::OfferResult refused = haggle.offer(0);
   REQUIRE_FALSE(refused.sold);
   settings = dwe::app::shopHaggleSettings(view);
-  CHECK(number(settings, "shop_haggle.offers") == 1.0);
-  CHECK(number(settings, "shop_haggle.offer.0.price") == 75.0);
-  CHECK(text(settings, "shop_haggle.offer.0.reaction") == text(settings, "shop_haggle.reaction"));
-  CHECK(number(settings, "shop_haggle.face") >= 2.0);
+  CHECK(haggleNumber(settings, "shop_haggle.offers") == 1.0);
+  CHECK(haggleNumber(settings, "shop_haggle.offer.0.price") == 75.0);
+  CHECK(haggleText(settings, "shop_haggle.offer.0.reaction") ==
+        haggleText(settings, "shop_haggle.reaction"));
+  CHECK(haggleNumber(settings, "shop_haggle.face") >= 2.0);
   CHECK(std::get<bool>(*find(settings, "shop_haggle.row.0.offered")));
   CHECK_FALSE(std::get<bool>(*find(settings, "shop_haggle.row.1.offered")));
-  CHECK(number(settings, "shop_haggle.row.0.chance") == 0.0);
+  CHECK(haggleNumber(settings, "shop_haggle.row.0.chance") == 0.0);
 }
 
 TEST_CASE("the haggle screen without a customer says so") {
@@ -127,9 +128,9 @@ TEST_CASE("the rules panel's settings carry the tiers and the bonus item") {
                                       .customers = 20,
                                       .talkNeeds = 2,
                                       .improved = true});
-  CHECK(number(settings, "shop_job_rules.joins") == 3072.0);
-  CHECK(number(settings, "shop_job_rules.bonus") == 3584.0);
-  CHECK(text(settings, "shop_job_rules.bonus_item") == "game.item.steel_heart");
+  CHECK(haggleNumber(settings, "shop_job_rules.joins") == 3072.0);
+  CHECK(haggleNumber(settings, "shop_job_rules.bonus") == 3584.0);
+  CHECK(haggleText(settings, "shop_job_rules.bonus_item") == "game.item.steel_heart");
   CHECK(std::get<bool>(*find(settings, "shop_job_rules.improved")));
 }
 

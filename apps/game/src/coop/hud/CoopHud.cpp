@@ -11,7 +11,7 @@
 namespace dwe::app {
 namespace {
 
-constexpr double Percent = 100.0;
+constexpr double HudPercent = 100.0;
 
 void publishLabel(ui::UiFrame& ui, const CoopPeerLabel& peer, std::string_view name,
                   std::string_view key, std::string_view number) {
@@ -67,8 +67,8 @@ CoopTagView coopTagViewOf(const std::optional<CoopPeerLabel>& peer,
     return {};
   }
   return {.visible = true,
-          .x = head->x * Percent,
-          .y = head->y * Percent,
+          .x = head->x * HudPercent,
+          .y = head->y * HudPercent,
           .peer = *peer,
           .trade = trade,
           .training = training};

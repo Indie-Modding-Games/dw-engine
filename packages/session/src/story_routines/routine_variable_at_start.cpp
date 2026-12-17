@@ -7,7 +7,7 @@ namespace dwe::session {
 
 namespace {
 
-constexpr game::story::RoutineNumber Routine = 25;
+constexpr game::story::RoutineNumber VariableAtStartRoutineNumber = 25;
 
 } // namespace
 
@@ -15,7 +15,7 @@ constexpr game::story::RoutineNumber Routine = 25;
 // the start (script_interp.c:1775, MAIN_D_80134FE7). The first map's entry section uses it.
 core::Result<void> registerVariableAtStartRoutine(StoryScenesContext& scenes) {
   return scenes.routines.registerRoutine(
-      Routine,
+      VariableAtStartRoutineNumber,
       [&scenes](game::story::RoutineNumber /*routine*/) -> core::Result<game::story::RoutineStart> {
         scenes.runner().setVariableAtStart(scenes.operand());
         return game::story::RoutineGoesOn{};

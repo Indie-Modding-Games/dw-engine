@@ -28,8 +28,8 @@ using namespace dwe::session::testing::battle_rig;
 namespace {
 
 // The battle the adapter starts on `request`.
-dwe::game::battle::Battle started(Adapters& adapters, dwe::session::GameSession& session,
-                                  BattleRequest request) {
+dwe::game::battle::Battle startedMatch(BattleRigAdapters& adapters,
+                                       dwe::session::GameSession& session, BattleRequest request) {
   auto battle = adapters.battle->start(session, std::move(request));
   REQUIRE_MESSAGE(battle.has_value(), errorOf(battle));
   return std::move(*battle);
@@ -47,7 +47,7 @@ TEST_CASE(
 
 TEST_CASE("a visiting partner fights instead of the session's and leaves it untouched") {
   const TestPacks packs;
-  Adapters adapters;
+  BattleRigAdapters adapters;
   auto session = sessionWithBattle(packs, adapters);
   dwe::session::VisitingPartner visitor = adapters.battle->fighters().visitorOf(*session);
   CHECK(visitor.species == "agum");
@@ -72,7 +72,7 @@ TEST_CASE("a visiting partner fights instead of the session's and leaves it unto
 
   BattleRequest request = duelWithFoe();
   request.visitor = visitor;
-  auto battle = started(adapters, *session, std::move(request));
+  auto battle = startedMatch(adapters, *session, std::move(request));
   CHECK(battle.state().partner().combatant.hp == 1500);
   CHECK(battle.state().partner().combatant.stats.offense == 333);
 
@@ -85,7 +85,7 @@ TEST_CASE("a visiting partner fights instead of the session's and leaves it unto
   const auto aftermath = adapters.battle->finishVisitor(*session, lost);
   REQUIRE_MESSAGE(aftermath.has_value(), errorOf(aftermath));
   CHECK(session->partner().state() == before);
-  CHECK(adapters.inventory->inventory().money() == money + Bits);
+  CHECK(adapters.inventory->inventory().money() == money + BattleRigBits);
   CHECK(aftermath->drops.size() == 1);
   CHECK(aftermath->itemsLost.empty());
   CHECK(adapters.battle->moveBook().moves().learned == std::vector<std::string>{"punch"});
@@ -93,7 +93,7 @@ TEST_CASE("a visiting partner fights instead of the session's and leaves it unto
 
 TEST_CASE("a co-op ally fights beside the partner: a guest's visitor or this session's own") {
   const TestPacks packs;
-  Adapters adapters;
+  BattleRigAdapters adapters;
   auto session = sessionWithBattle(packs, adapters);
   dwe::session::VisitingPartner visitor = adapters.battle->fighters().visitorOf(*session);
   visitor.hp = 900;
@@ -104,7 +104,7 @@ TEST_CASE("a co-op ally fights beside the partner: a guest's visitor or this ses
                             .partner = {.x = 300, .z = -600},
                             .tamer = {.x = 300, .z = -800},
                             .owner = 0});
-  auto battle = started(adapters, *session, std::move(request));
+  auto battle = startedMatch(adapters, *session, std::move(request));
   const dwe::game::battle::BattleState& state = battle.state();
   REQUIRE(state.allies.size() == 1);
   const dwe::game::battle::Fighter& ally = state.fighters.at(state.allies.front().id);
@@ -120,7 +120,7 @@ TEST_CASE("a friendly duel: the other player's partner is the commanded rival, n
   using dwe::game::battle::Command;
   using dwe::game::battle::RivalId;
   const TestPacks packs;
-  Adapters adapters;
+  BattleRigAdapters adapters;
   auto session = sessionWithBattle(packs, adapters);
   dwe::session::VisitingPartner rival = adapters.battle->fighters().visitorOf(*session);
   rival.hp = 700;
@@ -132,7 +132,7 @@ TEST_CASE("a friendly duel: the other player's partner is the commanded rival, n
   request.timeLimit = 90;
   request.duel =
       dwe::session::BattleDuel{.rival = rival, .position = {.x = 0, .z = 500}, .owner = 2};
-  auto battle = started(adapters, *session, std::move(request));
+  auto battle = startedMatch(adapters, *session, std::move(request));
   const dwe::game::battle::BattleState& state = battle.state();
   REQUIRE(state.fighters.size() == 2);
   CHECK(state.versus());

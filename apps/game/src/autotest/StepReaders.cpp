@@ -13,7 +13,7 @@
 namespace dwe::app {
 namespace {
 
-using Kind = AutotestStep::Kind;
+using ReaderStepKind = AutotestStep::Kind;
 using assets::YamlReader;
 using core::YamlNode;
 
@@ -207,8 +207,8 @@ void readExpectSetting(YamlReader& reader, const YamlNode& value, AutotestStep& 
     step.name = setting->first;
     step.text = setting->second;
   }
-  if (step.kind == Kind::ExpectChange && step.text != ChangedUp && step.text != ChangedDown &&
-      step.text != ChangedAtAll) {
+  if (step.kind == ReaderStepKind::ExpectChange && step.text != ChangedUp &&
+      step.text != ChangedDown && step.text != ChangedAtAll) {
     reader.fail(value, "expect_change is {name: up | down | changed}");
   }
 }
@@ -237,7 +237,7 @@ void readResize(YamlReader& reader, const YamlNode& value, AutotestStep& step) {
   }
 }
 
-void readHold(YamlReader& reader, const YamlNode& value, AutotestStep& step) {
+void readHoldStep(YamlReader& reader, const YamlNode& value, AutotestStep& step) {
   if (!reader.expectKeys(value, "hold", {"ticks"}, {"keys"})) {
     return;
   }
@@ -289,7 +289,7 @@ void readAxis(YamlReader& reader, const YamlNode& value, AutotestStep& step) {
 void readPointer(YamlReader& reader, const YamlNode& value, AutotestStep& step) {
   const std::string_view kind = autotestStepName(step.kind);
   if (!value.isMapping()) {
-    if (step.kind == Kind::Hover) {
+    if (step.kind == ReaderStepKind::Hover) {
       reader.fail(value, "hover takes element or window");
     } else {
       step.point = readPoint(reader, value, "click");
@@ -313,12 +313,12 @@ void readPointer(YamlReader& reader, const YamlNode& value, AutotestStep& step) 
 void readText(YamlReader& reader, const YamlNode& value, AutotestStep& step) {
   step.text = reader.text(value);
   switch (step.kind) {
-  case Kind::MenuSelect:
+  case ReaderStepKind::MenuSelect:
     step.timeout = 20.0;
     break;
   // A box or window that is still opening or moving fits and is clear once it is in place.
-  case Kind::ExpectTextFits:
-  case Kind::ExpectClear:
+  case ReaderStepKind::ExpectTextFits:
+  case ReaderStepKind::ExpectClear:
     step.timeout = 1.0;
     break;
   default:
@@ -330,50 +330,50 @@ void readText(YamlReader& reader, const YamlNode& value, AutotestStep& step) {
 
 void readStepValue(YamlReader& reader, const YamlNode& value, AutotestStep& step) {
   switch (step.kind) {
-  case Kind::Wait:
+  case ReaderStepKind::Wait:
     readWait(reader, value, step);
     break;
-  case Kind::WalkTo:
+  case ReaderStepKind::WalkTo:
     readWalkTo(reader, value, step);
     break;
-  case Kind::Menu:
+  case ReaderStepKind::Menu:
     readMenu(reader, value, step);
     break;
-  case Kind::ScriptIf:
+  case ReaderStepKind::ScriptIf:
     readScriptIf(reader, value, step);
     break;
-  case Kind::ExpectSetting:
-  case Kind::ExpectChange:
+  case ReaderStepKind::ExpectSetting:
+  case ReaderStepKind::ExpectChange:
     readExpectSetting(reader, value, step);
     break;
-  case Kind::ExpectRange:
+  case ReaderStepKind::ExpectRange:
     readRange(reader, value, step);
     break;
-  case Kind::Remember:
+  case ReaderStepKind::Remember:
     step.name = reader.text(value);
     break;
-  case Kind::ExpectFrame:
+  case ReaderStepKind::ExpectFrame:
     readExpectFrame(reader, value, step);
     break;
-  case Kind::Resize:
+  case ReaderStepKind::Resize:
     readResize(reader, value, step);
     break;
-  case Kind::Fullscreen:
+  case ReaderStepKind::Fullscreen:
     step.flag = reader.boolean(value);
     break;
-  case Kind::Hold:
-    readHold(reader, value, step);
+  case ReaderStepKind::Hold:
+    readHoldStep(reader, value, step);
     break;
-  case Kind::Press:
-  case Kind::Release:
-  case Kind::Tap:
+  case ReaderStepKind::Press:
+  case ReaderStepKind::Release:
+  case ReaderStepKind::Tap:
     readControl(reader, value, step);
     break;
-  case Kind::Axis:
+  case ReaderStepKind::Axis:
     readAxis(reader, value, step);
     break;
-  case Kind::Click:
-  case Kind::Hover:
+  case ReaderStepKind::Click:
+  case ReaderStepKind::Hover:
     readPointer(reader, value, step);
     break;
   default:

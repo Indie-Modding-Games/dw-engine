@@ -72,7 +72,7 @@ FlattenScale stretch(std::int32_t angle) {
 }
 
 // BTL_applySquashScale: shorter and wider.
-FlattenScale squash(std::int32_t angle) {
+FlattenScale clipSquash(std::int32_t angle) {
   return {.across = 1.0F + (sineOf(angle) / 2.0F), .up = 1.0F - (sineOf(angle) / 2.0F)};
 }
 
@@ -280,7 +280,7 @@ std::optional<FlattenScale> flattenScale(std::int32_t flatFrames) {
   for (const Stage& stage : Stages) {
     if (flatFrames >= stage.from) {
       const std::int32_t angle = (stage.end - flatFrames) << stage.shift;
-      return stage.stretches ? stretch(angle) : squash(angle);
+      return stage.stretches ? stretch(angle) : clipSquash(angle);
     }
   }
   // 5 and 4 shrink to nothing; 3 to 0 grow back.

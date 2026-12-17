@@ -1,5 +1,6 @@
 #pragma once
 
+#include <CoreMessage.hpp>
 #include <ProcessLog.hpp>
 
 #include <format>
@@ -25,22 +26,22 @@ inline void writeLog(LogLevel level, std::string_view message) {
 
 template <typename... Args>
 void logDebug(std::format_string<Args...> format, Args&&... args) {
-  writeLog(LogLevel::Debug, std::format(format, std::forward<Args>(args)...));
+  writeLog(LogLevel::Debug, formatMessageWith(format.get(), std::make_format_args(args...)));
 }
 
 template <typename... Args>
 void logInfo(std::format_string<Args...> format, Args&&... args) {
-  writeLog(LogLevel::Info, std::format(format, std::forward<Args>(args)...));
+  writeLog(LogLevel::Info, formatMessageWith(format.get(), std::make_format_args(args...)));
 }
 
 template <typename... Args>
 void logWarning(std::format_string<Args...> format, Args&&... args) {
-  writeLog(LogLevel::Warning, std::format(format, std::forward<Args>(args)...));
+  writeLog(LogLevel::Warning, formatMessageWith(format.get(), std::make_format_args(args...)));
 }
 
 template <typename... Args>
 void logError(std::format_string<Args...> format, Args&&... args) {
-  writeLog(LogLevel::Error, std::format(format, std::forward<Args>(args)...));
+  writeLog(LogLevel::Error, formatMessageWith(format.get(), std::make_format_args(args...)));
 }
 
 } // namespace dwe::core

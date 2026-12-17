@@ -13,13 +13,12 @@
 #include <vector>
 
 #include "core/BattleCore.hpp"
+#include "core/BattleNumbers.hpp"
 #include "mechanics/status/status.hpp"
 
 namespace dwe::game::battle {
 
 namespace {
-
-constexpr std::int64_t Hundred = 100;
 
 const WildEvolutionRules& rulesOf(const BattleContext& context) {
   return context.rules->extras.wildEvolution;
@@ -31,7 +30,7 @@ const std::optional<Combatant>& formOf(const WildEvolutionState& wild, FighterId
 }
 
 bool atMost(std::int32_t value, std::int32_t max, std::int32_t percent) {
-  return static_cast<std::int64_t>(value) * Hundred <= static_cast<std::int64_t>(max) * percent;
+  return static_cast<std::int64_t>(value) * WideHundred <= static_cast<std::int64_t>(max) * percent;
 }
 
 std::int32_t hpLeft(const Fighter& fighter) {
@@ -41,7 +40,7 @@ std::int32_t hpLeft(const Fighter& fighter) {
 bool partnerFit(const BattleContext& context) {
   const Fighter& partner = context.state->partner();
   return !partner.fainted &&
-         static_cast<std::int64_t>(hpLeft(partner)) * Hundred >=
+         static_cast<std::int64_t>(hpLeft(partner)) * WideHundred >=
              static_cast<std::int64_t>(partner.stats.maxHp) * rulesOf(context).partnerHpPercent;
 }
 
@@ -52,26 +51,27 @@ std::int64_t strengthOf(const Fighter& fighter) {
 
 // The roll's tests: a stage below the partner's, the partner strong and healthy enough, and a form
 // no higher than the partner's stage.
-bool eligible(const BattleContext& context, FighterId id, const Combatant& form) {
+bool evolutionEligible(const BattleContext& context, FighterId id, const Combatant& form) {
   const Fighter& partner = context.state->partner();
   const Fighter& enemy = context.fighter(id);
   const std::int32_t partnerLevel = partner.combatant.level;
   return enemy.combatant.level > 0 && enemy.combatant.level < partnerLevel &&
          form.level <= partnerLevel &&
-         strengthOf(partner) * Hundred >= strengthOf(enemy) * rulesOf(context).strengthPercent &&
+         strengthOf(partner) * WideHundred >=
+             strengthOf(enemy) * rulesOf(context).strengthPercent &&
          partnerFit(context);
 }
 
 void roll(BattleContext& context, WildEvolutionState& wild, FighterId id) {
   const std::optional<Combatant>& form = formOf(wild, id);
-  if (!form || !eligible(context, id, *form)) {
+  if (!form || !evolutionEligible(context, id, *form)) {
     return;
   }
   const WildEvolutionRules& rules = rulesOf(context);
   const std::int32_t gap =
       context.state->partner().combatant.level - context.fighter(id).combatant.level;
   const std::int32_t chance = gap >= rules.farStages ? rules.chanceFar : rules.chance;
-  if (context.random->below(static_cast<std::int32_t>(Hundred)) < chance) {
+  if (context.random->below(static_cast<std::int32_t>(WideHundred)) < chance) {
     wild.pending = id;
     wild.waitFrames = 0;
   }
@@ -87,7 +87,7 @@ void hold(WildEvolutionState& wild, Fighter& fighter) {
 
 void markLowHpBattle(BattleContext& context, WildEvolutionState& wild) {
   const WildEvolutionRules& rules = rulesOf(context);
-  if (context.random->below(static_cast<std::int32_t>(Hundred)) >= rules.lowHpChance) {
+  if (context.random->below(static_cast<std::int32_t>(WideHundred)) >= rules.lowHpChance) {
     return;
   }
   const std::int32_t partnerLevel = context.state->partner().combatant.level;
@@ -163,7 +163,7 @@ void evolve(BattleContext& context, WildEvolutionState& wild, FighterId id) {
   }
   Combatant next = *form;
   next.bits = static_cast<std::int32_t>(static_cast<std::int64_t>(old.combatant.bits) *
-                                        rulesOf(context).bitsPercent / Hundred);
+                                        rulesOf(context).bitsPercent / WideHundred);
   auto made = enemyFighterOf(next, *context.rules, *context.moves, context.state->scripted);
   if (!made) {
     dropPending(context, wild);
@@ -183,7 +183,7 @@ void evolve(BattleContext& context, WildEvolutionState& wild, FighterId id) {
   changed.startStats = next.stats;
   changed.hp = std::max<std::int32_t>(
       1, static_cast<std::int32_t>(static_cast<std::int64_t>(changed.stats.maxHp) *
-                                   rulesOf(context).hpPercent / Hundred));
+                                   rulesOf(context).hpPercent / WideHundred));
   changed.mp = changed.stats.maxMp;
   changed.status = {};
   changed.status.protectedFromStatus = protectedFromStatus;

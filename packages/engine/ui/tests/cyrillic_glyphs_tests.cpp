@@ -14,6 +14,8 @@
 #include <string_view>
 #include <vector>
 
+#include "source_files.hpp"
+
 namespace dwe::ui {
 namespace {
 
@@ -33,10 +35,7 @@ struct Glyph {
   bool operator==(const Glyph&) const = default;
 };
 
-std::string readFile(const std::filesystem::path& path) {
-  std::ifstream stream{path, std::ios::binary};
-  return {std::istreambuf_iterator<char>{stream}, std::istreambuf_iterator<char>{}};
-}
+using dwe::ui::fixture::readFile;
 
 std::filesystem::path fontPath(std::string_view file) {
   return std::filesystem::path{DWE_GAME_PACK} / "ui/fonts" / file;

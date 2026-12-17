@@ -12,7 +12,7 @@
 namespace dwe::rhi {
 namespace {
 
-VkBufferUsageFlags toVulkan(BufferUsage usage) {
+VkBufferUsageFlags bufferUsageFlags(BufferUsage usage) {
   VkBufferUsageFlags flags = VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT;
   if (hasAll(usage, BufferUsage::Vertex)) {
     flags |= VK_BUFFER_USAGE_VERTEX_BUFFER_BIT;
@@ -35,7 +35,7 @@ core::Result<Buffer> Buffer::create(Device& device, const BufferDesc& desc) {
   if (desc.size == 0) {
     return core::fail("a buffer needs at least one byte");
   }
-  VkBufferUsageFlags usage = toVulkan(desc.usage);
+  VkBufferUsageFlags usage = bufferUsageFlags(desc.usage);
   // Device buffers are filled by copies; host buffers may be the source of one (staging).
   usage |= desc.location == MemoryLocation::Device ? VK_BUFFER_USAGE_TRANSFER_DST_BIT
                                                    : VK_BUFFER_USAGE_TRANSFER_SRC_BIT;

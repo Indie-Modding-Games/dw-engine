@@ -23,7 +23,7 @@ namespace {
 // A map script's listing as dwx writes it (script/dg/<n>): section 5 fights at once, 6 only talks,
 // 7 fights after a choice, 8 calls a routine that fights, 9 jumps past a battle it never reaches,
 // and 10 fights only when a trigger is set.
-constexpr std::string_view Listing = R"yaml(
+constexpr std::string_view EnemiesListing = R"yaml(
 code_start: 0x002c
 sections:
 - id: 0x0005
@@ -103,7 +103,7 @@ instructions:
 )yaml";
 
 core::YamlNode listing() {
-  auto parsed = core::parseYaml(Listing);
+  auto parsed = core::parseYaml(EnemiesListing);
   REQUIRE_MESSAGE(parsed.has_value(), parsed.error().message);
   return *parsed;
 }
@@ -156,7 +156,7 @@ TEST_CASE("the minimap marks the NPCs on the map that fight, where they stand") 
 TEST_CASE("the finder reads the active script's listing once and none without a script") {
   assets::MemoryFileSystem memory;
   memory.addFile("base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\n");
-  memory.addFile("base/script/dg/038.yaml", std::string{Listing});
+  memory.addFile("base/script/dg/038.yaml", std::string{EnemiesListing});
   const std::array<std::filesystem::path, 1> roots{"base"};
   auto files = assets::VirtualFileSystem::mount(memory, roots, assets::PackOrigin::Engine);
   REQUIRE(files.has_value());

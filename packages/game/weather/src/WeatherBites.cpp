@@ -5,13 +5,6 @@
 
 namespace dwe::game::weather {
 
-namespace {
-
-constexpr std::int32_t LowestPercent = -100;
-constexpr std::int32_t HighestPercent = 200;
-
-} // namespace
-
 WeatherBiteRules readWeatherBites(assets::YamlReader& reader, const core::YamlNode& node) {
   WeatherBiteRules rules;
   if (!node.isMapping()) {

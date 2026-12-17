@@ -25,6 +25,7 @@
 #include <vector>
 
 #include "battle/BattleSpace.hpp"
+#include "battle/BattleVisualNumbers.hpp"
 #include "battle/EffectSheets.hpp"
 #include "battle/SceneEffect.hpp"
 #include "battle/TechniqueEffects.hpp"
@@ -40,8 +41,7 @@ using game::battle::EffectRibbon;
 using game::battle::EffectScreenLine;
 using game::battle::EffectScreenQuad;
 using game::battle::EffectVector;
-constexpr std::size_t Channels = 4;
-constexpr float ColorOne = 128.0F;
+constexpr std::size_t EffectChannels = 4;
 constexpr float FlatColorOne = 255.0F;
 constexpr auto Opaque = std::byte{0xFF};
 constexpr auto Clear = std::byte{0};
@@ -287,7 +287,8 @@ EffectPrims::effectPrimTexture(const std::string& move, std::int32_t palette, Te
       effectSheetImage(*core_.files, std::format("effect/{}/texture", move), palette, rewritten);
   if (image) {
     // Colours with STP come at SemiTransparentAlpha, the others opaque, colour 0 clear.
-    for (std::size_t alpha = Channels - 1; alpha < image->pixels.size(); alpha += Channels) {
+    for (std::size_t alpha = EffectChannels - 1; alpha < image->pixels.size();
+         alpha += EffectChannels) {
       std::byte& texel = image->pixels[alpha];
       const bool stp = texel == std::byte{assets::SemiTransparentAlpha};
       const bool solid = texel == Opaque;

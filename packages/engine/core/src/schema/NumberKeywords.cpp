@@ -16,7 +16,7 @@ Result<void> readLimitInto(const KeywordInput& input, std::optional<double>& slo
   return {};
 }
 
-const std::array<Keyword, 4> Keywords = {{
+const std::array<Keyword, 4> NumberKeywordList = {{
     {"minimum",
      [](const KeywordInput& input) { return readLimitInto(input, input.node.number.minimum); }},
     {"maximum",
@@ -34,7 +34,7 @@ const std::array<Keyword, 4> Keywords = {{
 } // namespace
 
 std::span<const Keyword> numberKeywords() {
-  return Keywords;
+  return NumberKeywordList;
 }
 
 } // namespace dwe::core

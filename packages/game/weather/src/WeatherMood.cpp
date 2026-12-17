@@ -8,11 +8,9 @@ namespace dwe::game::weather {
 
 namespace {
 
-constexpr std::string_view EveryMinutesKey = "every_minutes";
 constexpr std::string_view LikedKey = "liked";
 constexpr std::string_view DislikedKey = "disliked";
 constexpr std::string_view SpecialtiesKey = "specialties";
-constexpr std::string_view SpeciesKey = "species";
 constexpr std::string_view LikesKey = "likes";
 constexpr std::string_view DislikesKey = "dislikes";
 

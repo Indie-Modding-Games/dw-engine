@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "core/BattleCore.hpp"
+#include "core/BattleNumbers.hpp"
 #include "core/aftermath.hpp"
 #include "core/battle_system.hpp"
 #include "folder/BattleFormulas.hpp"
@@ -32,7 +33,6 @@ namespace {
 // The longest real frame advance() takes into account: a longer one (a breakpoint, a window drag)
 // runs as this.
 constexpr double MaxFrameSeconds = 0.25;
-constexpr std::int32_t Hundred = 100;
 
 bool enemiesDown(const BattleState& state) {
   for (FighterId id = 1; id <= state.enemyCount(); ++id) {

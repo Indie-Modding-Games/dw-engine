@@ -31,7 +31,7 @@ namespace {
 
 using testing::errorOf;
 
-std::string_view textOf(std::span<const std::byte> bytes) {
+std::string_view originalTextOf(std::span<const std::byte> bytes) {
   return {reinterpret_cast<const char*>(bytes.data()), bytes.size()};
 }
 
@@ -153,14 +153,14 @@ TEST_CASE(
     const auto schemaBytes = disk.readFile(std::filesystem::path{DWE_SCHEMA_DIR} /
                                            std::format("{}.schema.json", schemaName));
     REQUIRE_MESSAGE(schemaBytes.has_value(), errorOf(schemaBytes));
-    const auto schemaText = core::parseYaml(textOf(*schemaBytes));
+    const auto schemaText = core::parseYaml(originalTextOf(*schemaBytes));
     REQUIRE_MESSAGE(schemaText.has_value(), errorOf(schemaText));
     const auto schema = core::JsonSchema::compile(*schemaText, Annotations);
     REQUIRE_MESSAGE(schema.has_value(), errorOf(schema));
 
     const auto bytes = vfs->read(id);
     REQUIRE_MESSAGE(bytes.has_value(), errorOf(bytes));
-    const auto table = core::parseYaml(textOf(*bytes));
+    const auto table = core::parseYaml(originalTextOf(*bytes));
     REQUIRE_MESSAGE(table.has_value(), errorOf(table));
     const core::SchemaReport report = schema->check(*table);
     for (const core::SchemaProblem& problem : report.problems) {

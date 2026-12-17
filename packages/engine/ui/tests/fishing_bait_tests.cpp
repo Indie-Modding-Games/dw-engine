@@ -16,7 +16,7 @@ using fixture::Screen;
 
 constexpr std::string_view Bait = "fishing_bait";
 
-void open(Screen& screen) {
+void openBaits(Screen& screen) {
   screen.ui->setSetting("fishing_baits", 2.0);
   screen.ui->setSetting("fishing_bait_name.0", std::string{"fishing.bait.title"});
   screen.ui->setSetting("fishing_bait_count.0", 3.0);
@@ -32,7 +32,7 @@ TEST_CASE("the bait menu writes the count after an x in two cells, as the origin
   for (const std::string_view language : {"en", "es"}) {
     CAPTURE(language);
     Screen screen{Bait, language};
-    open(screen);
+    openBaits(screen);
     const std::string one = screen.ui->elementText(Bait, "bait-1");
     const std::string two = screen.ui->elementText(Bait, "bait-2");
     CHECK(one.ends_with(" x 3"));

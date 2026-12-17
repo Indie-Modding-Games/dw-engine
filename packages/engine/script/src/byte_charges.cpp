@@ -5,7 +5,7 @@
 namespace dwe::script::detail {
 namespace {
 
-constexpr int OriginalUpvalue = 1;
+constexpr int ChargeOriginalUpvalue = 1;
 
 // One step per value, and the bytes of the texts among them.
 std::int64_t stepsForValues(lua_State* state, int first, int last) {
@@ -30,7 +30,7 @@ int chargeResults(lua_State* state, int /*status*/, lua_KContext /*context*/) {
 
 int callCharged(lua_State* state) {
   chargeBudget(state, stepsForValues(state, 1, lua_gettop(state)));
-  lua_pushvalue(state, lua_upvalueindex(OriginalUpvalue));
+  lua_pushvalue(state, lua_upvalueindex(ChargeOriginalUpvalue));
   lua_insert(state, 1);
   lua_callk(state, lua_gettop(state) - 1, LUA_MULTRET, 0, chargeResults);
   return chargeResults(state, LUA_OK, 0);

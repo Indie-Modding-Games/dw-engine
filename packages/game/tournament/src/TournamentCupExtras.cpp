@@ -1,4 +1,5 @@
 #include <TournamentCupExtras.hpp>
+#include <TournamentYaml.hpp>
 #include <YamlReader.hpp>
 
 #include <algorithm>
@@ -12,10 +13,8 @@ namespace {
 using assets::YamlReader;
 using core::YamlNode;
 
-constexpr std::string_view BracketKey = "bracket";
 constexpr std::string_view FramesPerSecondKey = "frames_per_second";
 constexpr std::string_view SoundBankKey = "sound_bank";
-constexpr std::string_view MusicKey = "music";
 constexpr std::string_view FontKey = "font";
 constexpr std::string_view IntroKey = "intro";
 constexpr std::string_view MatchKey = "match";
@@ -33,23 +32,17 @@ constexpr std::string_view VKey = "v";
 constexpr std::string_view SizeKey = "size";
 constexpr std::string_view PaletteKey = "palette";
 
-constexpr std::string_view ExtraPrizesKey = "extra_prizes";
 constexpr std::string_view CupKey = "cup";
 constexpr std::string_view ItemKey = "item";
 constexpr std::string_view AmountKey = "amount";
 constexpr std::string_view MoneyKey = "money";
 
-constexpr std::string_view MedalKey = "medal";
 constexpr std::string_view CupGroupsKey = "cup_groups";
 constexpr std::string_view WinsKey = "wins";
 constexpr std::string_view BeatenTriggerKey = "beaten_trigger";
-constexpr std::string_view LinesSectionKey = "lines_section";
+constexpr std::string_view CupLinesSectionKey = "lines_section";
 
 constexpr std::string_view GradesKey = "grades";
-
-std::int32_t integer(YamlReader& reader, const YamlNode& parent, std::string_view key) {
-  return reader.integer<std::int32_t>(reader.field(parent, key));
-}
 
 std::string_view sectionName(const ruleset::Section& section) {
   return section.file;
@@ -187,7 +180,7 @@ parseTournamentMedalRules(const ruleset::Section& section) {
   YamlReader reader;
   TournamentMedalRules rules;
   if (reader.expectKeys(*node, MedalKey,
-                        {CupGroupsKey, WinsKey, CardsKey, BeatenTriggerKey, LinesSectionKey})) {
+                        {CupGroupsKey, WinsKey, CardsKey, BeatenTriggerKey, CupLinesSectionKey})) {
     for (const YamlNode& group : reader.sequence(reader.field(*node, CupGroupsKey), CupGroupsKey)) {
       const auto pair = reader.sequence(group, CupGroupsKey, 2);
       if (pair.size() == 2) {
@@ -198,7 +191,7 @@ parseTournamentMedalRules(const ruleset::Section& section) {
     rules.wins = integer(reader, *node, WinsKey);
     rules.cards = integer(reader, *node, CardsKey);
     rules.beatenTrigger = integer(reader, *node, BeatenTriggerKey);
-    rules.linesSection = integer(reader, *node, LinesSectionKey);
+    rules.linesSection = integer(reader, *node, CupLinesSectionKey);
   }
   if (!reader.ok()) {
     return std::unexpected{reader.error(sectionName(section))};

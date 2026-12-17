@@ -45,10 +45,10 @@ namespace dwe::app {
 namespace {
 
 // main.c: startThrowingItem: startAnimation(ENTITY_TABLE[0], 6), the player's throw.
-constexpr std::uint32_t PlayerThrowClip = 6;
+constexpr std::uint32_t BattlePlayerThrowClip = 6;
 // main.c: addThrownItem, tickThrownItem: the item sits on the player's node 9 (posData[9]) until it
 // leaves the hand.
-constexpr std::uint32_t ThrowHandNode = 9;
+constexpr std::uint32_t BattleThrowHandNode = 9;
 constexpr std::int32_t LandedThrowFrames = 20;
 
 // The thrown item as the other player's game draws it, in its hand until a stage says otherwise.
@@ -74,9 +74,10 @@ void startThrow(BattleScreenState& s, assets::ItemHandle item, game::battle::Fig
     return;
   }
   if (!hand) {
-    s.desc.scene->parts().actors.playerSceneClip.playPlayerSceneClip(PlayerThrowClip);
+    s.desc.scene->parts().actors.playerSceneClip.playPlayerSceneClip(BattlePlayerThrowClip);
     s.throws.playerThrowing = true;
-  } else if (s.desc.scene->parts().coop.coopBodies.playCoopPlayerClip(*hand, PlayerThrowClip) &&
+  } else if (s.desc.scene->parts().coop.coopBodies.playCoopPlayerClip(*hand,
+                                                                      BattlePlayerThrowClip) &&
              !std::ranges::contains(s.throws.coopThrowing, *hand)) {
     // Co-op: the other player's body throws on this game as this player's own does.
     s.throws.coopThrowing.push_back(*hand);
@@ -151,10 +152,10 @@ void stepThrow(BattleScreenState& s) {
 void holdThrown(const BattleScreenState& s, BattleThrownSprite& thrown) {
   // addThrownItem, tickThrownItem: in the hand the item follows the node.
   const std::optional<glm::vec3> hand =
-      thrown.hand
-          ? s.desc.scene->parts().coop.coopViews.coopPlayerNodePoint(*thrown.hand, ThrowHandNode,
-                                                                     glm::vec3{0.0F})
-          : s.desc.scene->parts().actors.actorPoses.playerNodePoint(ThrowHandNode, glm::vec3{0.0F});
+      thrown.hand ? s.desc.scene->parts().coop.coopViews.coopPlayerNodePoint(
+                        *thrown.hand, BattleThrowHandNode, glm::vec3{0.0F})
+                  : s.desc.scene->parts().actors.actorPoses.playerNodePoint(BattleThrowHandNode,
+                                                                            glm::vec3{0.0F});
   if (!hand) {
     return;
   }

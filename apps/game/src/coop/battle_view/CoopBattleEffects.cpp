@@ -20,13 +20,14 @@ namespace {
 
 namespace coop = game::coop;
 
-constexpr std::int32_t AngleMask = 0xFFF;
+constexpr std::int32_t CoopEffectAngleMask = 0xFFF;
 constexpr double YawToAngle = 4096.0 / 65536.0;
 
 // The figure's yaw (assets::yawOfDirection over 65536) as the original's rotation.vy, which turns
-// the other way (BattleEffectBodies: rotationOf).
-std::int32_t rotationOf(std::uint16_t yaw) {
-  return static_cast<std::int32_t>(std::lround(-static_cast<double>(yaw) * YawToAngle)) & AngleMask;
+// the other way (BattleEffectBodies: facingRotationOf).
+std::int32_t angleRotationOf(std::uint16_t yaw) {
+  return static_cast<std::int32_t>(std::lround(-static_cast<double>(yaw) * YawToAngle)) &
+         CoopEffectAngleMask;
 }
 
 std::int16_t figureSlotOf(std::optional<std::int32_t> npc) {
@@ -120,7 +121,7 @@ void CoopBattleEffects::Bodies::place(const coop::BattleFrame& frame) {
     const auto figure = std::ranges::find(frame.figures, slot, &coop::BattleFigure::slot);
     if (figure != frame.figures.end()) {
       bodies_[fighter].location = {.x = figure->x, .y = 0, .z = -figure->z};
-      bodies_[fighter].rotationY = rotationOf(figure->yaw);
+      bodies_[fighter].rotationY = angleRotationOf(figure->yaw);
     }
     if (fighter < frame.fighters.size()) {
       bodies_[fighter].standing = !frame.fighters[fighter].down && !frame.fighters[fighter].ranOff;

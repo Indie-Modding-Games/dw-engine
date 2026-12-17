@@ -33,7 +33,7 @@ constexpr std::string_view MasteredText = "trn.reward_mastered.0000";
 constexpr std::int32_t NoteFirstRow = 6;
 constexpr std::int32_t NoteSecondRow = 18;
 constexpr std::int32_t NoteThirdRow = 34;
-constexpr std::int32_t Hundred = 100;
+constexpr std::int32_t GymRewardHundred = 100;
 
 // The rules with each of the ruleset's added specialties teaching its techniques.
 game::gym::BrainLearning withAddedSpecialties(const game::gym::BrainLearning& learning,
@@ -67,7 +67,7 @@ void learnMove(const GymScreenDesc& desc, session::GymFieldPorts& ports,
     return session::learnsNew(*row, catalog, desc.battle->moveBook().moves(), number);
   };
   const auto move = game::gym::trainingMove(withAddedSpecialties(learning, desc), row->special,
-                                            learnable, ports.randomBelow(Hundred));
+                                            learnable, ports.randomBelow(GymRewardHundred));
   const auto id = move ? session::moveIdOf(catalog, *move) : std::nullopt;
   if (!id) {
     return;

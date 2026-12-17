@@ -10,11 +10,12 @@
 #include <string>
 #include <vector>
 
+#include "core/BattleNumbers.hpp"
+
 namespace dwe::game::battle {
 
 namespace {
 
-constexpr std::int32_t Hundred = 100;
 constexpr std::int32_t MinutesPerHour = 60;
 // Crossing an hour costs the partner an hour of its lifetime (tamer.c: advanceBattleTime).
 constexpr std::int32_t LifetimeHoursPerHour = 1;

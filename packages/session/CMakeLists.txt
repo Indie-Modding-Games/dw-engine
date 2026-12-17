@@ -3,6 +3,7 @@
 # apps/docs/architecture/dependency-rules.md), so this is the one place that joins them.
 dwe_add_module(session
     LAYER session
+    TEST_SHARDS 3
     SOURCES
         src/BattleAdapter.cpp
         src/BattleAdapterThrows.cpp

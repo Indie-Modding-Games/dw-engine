@@ -19,7 +19,7 @@
 
 using dwe::assets::MapDocument;
 using dwe::game::field::Field;
-using dwe::game::field::MapChange;
+using ClockMapChange = dwe::game::field::MapChange;
 using dwe::game::field::testing::fill;
 using dwe::game::field::testing::originalRules;
 using dwe::game::field::testing::roomMap;
@@ -36,7 +36,7 @@ namespace {
 
 constexpr std::int32_t TownToHouseExit = 2;
 constexpr std::uint8_t TownToHouseTrigger = 112;
-constexpr std::int32_t MaxTicks = 600;
+constexpr std::int32_t ClockMaxTicks = 600;
 // Rounding of the clock's frame fractions over many ticks.
 constexpr double FrameSlack = 1e-6;
 
@@ -83,7 +83,7 @@ public:
     LoopRun seen;
     for (std::int32_t step = 0; step < ticks; ++step) {
       field_.tick(static_cast<float>(Tick));
-      if (const std::optional<MapChange> change = field_.transition().takeMapChange()) {
+      if (const std::optional<ClockMapChange> change = field_.transition().takeMapChange()) {
         REQUIRE(field_.enterMap(maps_.house, change->exit).has_value());
       }
       session_.tick(Tick);
@@ -102,12 +102,13 @@ public:
   LoopRun walkIntoHouse() {
     field_.actors().host().setInput({.stick = {0.0F, 1.0F}});
     LoopRun walked;
-    for (std::int32_t step = 0; step < MaxTicks && field_.terrain().mapId() != "house"; ++step) {
+    for (std::int32_t step = 0; step < ClockMaxTicks && field_.terrain().mapId() != "house";
+         ++step) {
       append(walked, run(1));
     }
     REQUIRE(field_.terrain().mapId() == "house");
     field_.actors().host().setInput({});
-    append(walked, run(MaxTicks / 2));
+    append(walked, run(ClockMaxTicks / 2));
     return walked;
   }
 
@@ -138,7 +139,7 @@ TEST_CASE(
   GameLoop loop(*session, maps);
   // The first map fades in with game time stopped, as every map does.
   const std::int64_t before = minutesOf(session->clock().time());
-  for (std::int32_t step = 0; step < MaxTicks && !loop.field().actors().timing().gameTimeRan();
+  for (std::int32_t step = 0; step < ClockMaxTicks && !loop.field().actors().timing().gameTimeRan();
        ++step) {
     static_cast<void>(loop.run(1));
   }

@@ -17,11 +17,11 @@ constexpr int RouteMapTimeout = 60;
 constexpr int RouteSettleSeconds = 2;
 constexpr int RouteTimeout = 120;
 
-YamlNode text(std::string value) {
+YamlNode reportText(std::string value) {
   return YamlNode::scalar(std::move(value), YamlNode::ScalarStyle::Quoted);
 }
 
-YamlNode number(std::int64_t value) {
+YamlNode reportNumber(std::int64_t value) {
   return YamlNode::scalar(std::to_string(value));
 }
 
@@ -58,27 +58,27 @@ YamlNode saveNode(const ReportSave& save) {
   YamlNode node = YamlNode::mapping();
   node.set("kind", YamlNode::scalar(std::string{saveKindName(save.kind)}));
   if (save.kind != ReportSaveKind::None) {
-    node.set("file", text(std::string{ReportSaveFile}));
+    node.set("file", reportText(std::string{ReportSaveFile}));
   }
   if (save.kind == ReportSaveKind::FieldSnapshot) {
     node.set("seconds_ago", decimal(save.secondsAgo));
   }
   if (!save.reason.empty()) {
-    node.set("reason", text(save.reason));
+    node.set("reason", reportText(save.reason));
   }
   return node;
 }
 
 YamlNode screenNode(const BugReportState& state) {
   YamlNode node = YamlNode::mapping();
-  node.set("screen", text(state.screen));
+  node.set("screen", reportText(state.screen));
   if (!state.battlePhase.empty()) {
-    node.set("battle_phase", text(state.battlePhase));
+    node.set("battle_phase", reportText(state.battlePhase));
   }
   node.set("script_running", flag(state.scriptRunning));
   YamlNode sections = YamlNode::sequence();
   for (const std::string& section : state.scriptSections) {
-    sections.append(text(section));
+    sections.append(reportText(section));
   }
   node.set("script_sections", std::move(sections));
   node.set("held_by_script", flag(state.heldByScript));
@@ -91,29 +91,29 @@ YamlNode screenNode(const BugReportState& state) {
 
 YamlNode npcNode(const ReportNpc& npc) {
   YamlNode node = YamlNode::mapping();
-  node.set("script_id", number(npc.scriptId));
-  node.set("slot", number(static_cast<std::int64_t>(npc.slot)));
-  node.set("species", text(npc.species));
-  node.set("model", text(npc.model));
+  node.set("script_id", reportNumber(npc.scriptId));
+  node.set("slot", reportNumber(static_cast<std::int64_t>(npc.slot)));
+  node.set("species", reportText(npc.species));
+  node.set("model", reportText(npc.model));
   node.set("pose", poseNode(npc.pose));
   node.set("held", flag(npc.held));
   node.set("scripted", flag(npc.scripted));
-  node.set("scripted_animation", number(npc.scriptedAnimation));
+  node.set("scripted_animation", reportNumber(npc.scriptedAnimation));
   return node;
 }
 
 YamlNode fighterNode(const ReportFighter& fighter) {
   YamlNode node = YamlNode::mapping();
-  node.set("species", text(fighter.species));
+  node.set("species", reportText(fighter.species));
   if (fighter.npc) {
-    node.set("npc", number(*fighter.npc));
+    node.set("npc", reportNumber(*fighter.npc));
   }
-  node.set("hp", number(fighter.hp));
-  node.set("max_hp", number(fighter.maxHp));
-  node.set("mp", number(fighter.mp));
-  node.set("max_mp", number(fighter.maxMp));
-  node.set("x", number(fighter.x));
-  node.set("z", number(fighter.z));
+  node.set("hp", reportNumber(fighter.hp));
+  node.set("max_hp", reportNumber(fighter.maxHp));
+  node.set("mp", reportNumber(fighter.mp));
+  node.set("max_mp", reportNumber(fighter.maxMp));
+  node.set("x", reportNumber(fighter.x));
+  node.set("z", reportNumber(fighter.z));
   return node;
 }
 
@@ -135,16 +135,16 @@ std::string bugReportFolderName(const std::tm& local, std::string_view map) {
 core::Result<std::string> bugReportStateYaml(const BugReportState& state) {
   YamlNode root = YamlNode::mapping();
   YamlNode build = YamlNode::mapping();
-  build.set("commit", text(state.build.commit));
-  build.set("game_version", text(state.build.gameVersion));
+  build.set("commit", reportText(state.build.commit));
+  build.set("game_version", reportText(state.build.gameVersion));
   root.set("build", std::move(build));
-  root.set("created", text(state.created));
-  root.set("map", text(state.map));
+  root.set("created", reportText(state.created));
+  root.set("map", reportText(state.map));
   YamlNode time = YamlNode::mapping();
-  time.set("year", number(state.time.year));
-  time.set("day", number(state.time.day));
-  time.set("hour", number(state.time.hour));
-  time.set("minute", number(state.time.minute));
+  time.set("year", reportNumber(state.time.year));
+  time.set("day", reportNumber(state.time.day));
+  time.set("hour", reportNumber(state.time.hour));
+  time.set("minute", reportNumber(state.time.minute));
   root.set("game_time", std::move(time));
   root.set("screen", screenNode(state));
   root.set("save", saveNode(state.save));
@@ -161,15 +161,15 @@ core::Result<std::string> bugReportStateYaml(const BugReportState& state) {
   }
   root.set("battle_fighters", std::move(fighters));
   YamlNode partnerStats = YamlNode::mapping();
-  partnerStats.set("species", text(state.partnerStats.species));
+  partnerStats.set("species", reportText(state.partnerStats.species));
   YamlNode status = YamlNode::mapping();
   for (const ReportSetting& setting : state.partnerStats.status) {
-    status.set(setting.name, text(setting.value));
+    status.set(setting.name, reportText(setting.value));
   }
   partnerStats.set("status", std::move(status));
   root.set("partner_stats", std::move(partnerStats));
   YamlNode field = YamlNode::mapping();
-  field.set("overlaps", number(state.overlaps));
+  field.set("overlaps", reportNumber(state.overlaps));
   root.set("field", std::move(field));
   return core::emitYaml(root);
 }
@@ -178,14 +178,14 @@ core::Result<std::string> bugReportRouteYaml(std::string_view map, bool hasSave)
   YamlNode root = YamlNode::mapping();
   root.set("name", YamlNode::scalar("report"));
   root.set("device", YamlNode::scalar("keyboard"));
-  root.set("timeout", number(RouteTimeout));
+  root.set("timeout", reportNumber(RouteTimeout));
   if (hasSave) {
-    root.set("load_save", text(std::string{ReportSaveFile}));
+    root.set("load_save", reportText(std::string{ReportSaveFile}));
   }
   YamlNode wait = YamlNode::mapping();
-  wait.set("map", text(std::string{map}));
-  wait.set("seconds", number(RouteSettleSeconds));
-  wait.set("timeout", number(RouteMapTimeout));
+  wait.set("map", reportText(std::string{map}));
+  wait.set("seconds", reportNumber(RouteSettleSeconds));
+  wait.set("timeout", reportNumber(RouteMapTimeout));
   YamlNode waitStep = YamlNode::mapping();
   waitStep.set("wait", std::move(wait));
   YamlNode shotStep = YamlNode::mapping();

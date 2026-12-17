@@ -12,19 +12,11 @@
 #include <utility>
 #include <vector>
 
+#include "TournamentPackSection.hpp"
+
 namespace {
 
 using namespace dwe::game::tournament;
-
-dwe::ruleset::Section originalSection() {
-  const auto bytes = dwe::assets::DiskFileSystem{}.readFile(
-      std::filesystem::path{DWE_GAME_PACK} / "rules" / "original" / "tournament.yaml");
-  REQUIRE(bytes);
-  auto node = dwe::core::parseYaml(
-      std::string_view{reinterpret_cast<const char*>(bytes->data()), bytes->size()});
-  REQUIRE(node);
-  return {.name = "tournament", .owner = "test", .file = "tournament.yaml", .node = *node};
-}
 
 dwe::ruleset::Section sectionOf(std::string_view text) {
   auto node = dwe::core::parseYaml(text);
@@ -52,7 +44,7 @@ struct World {
 } // namespace
 
 TEST_CASE("tournament.yaml: the bracket's rules, no extra prizes and the medal's groups") {
-  const dwe::ruleset::Section section = originalSection();
+  const dwe::ruleset::Section section = dwe::game::tournament::testing::originalTournamentSection();
   auto bracket = parseBracketRules(section);
   REQUIRE_MESSAGE(bracket, (bracket ? std::string{} : bracket.error().message));
   REQUIRE(bracket->has_value());
@@ -124,7 +116,8 @@ TEST_CASE("extra_prizes: the hidden content's species patches give each new form
 
 TEST_CASE(
     "checkTournamentMedalConditions: the first unheld medal of a group, the wins, the cards") {
-  auto medal = parseTournamentMedalRules(originalSection());
+  auto medal =
+      parseTournamentMedalRules(dwe::game::tournament::testing::originalTournamentSection());
   REQUIRE(medal);
   REQUIRE(medal->has_value());
   const TournamentMedalRules& rules = **medal;

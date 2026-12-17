@@ -38,6 +38,7 @@
 #include "UiDemoFixtures.hpp"
 #include "UiDemoMenu.hpp"
 #include "UiDemoOptions.hpp"
+#include "common.hpp"
 #include "core/ui/SkinCursor.hpp"
 #include "medal_sheet.hpp"
 #include "menu_portraits.hpp"
@@ -47,16 +48,6 @@
 
 namespace dwe::app {
 namespace {
-
-constexpr double TickSeconds = 1.0 / 60.0;
-constexpr double MaxFrameSeconds = 0.25;
-constexpr std::chrono::milliseconds IdleWait{16};
-
-#ifdef NDEBUG
-constexpr bool Validation = false;
-#else
-constexpr bool Validation = true;
-#endif
 
 int failed(std::string_view prefix, const core::Error& error) {
   core::logError("{}{}", prefix, error.message);
@@ -239,7 +230,7 @@ bool pollEvents(DemoParts& parts, input::InputState& input, std::vector<platform
   return running;
 }
 
-void runTicks(DemoParts& parts, input::InputState& input, int ticks) {
+void runDemoTicks(DemoParts& parts, input::InputState& input, int ticks) {
   for (int tick = 0; tick < ticks; ++tick) {
     parts.ui.tick(input, TickSeconds);
     if (!parts.ui.isVisible("pause_menu") && !parts.ui.isVisible("partner_menu")) {
@@ -285,7 +276,7 @@ void logPage(const ui::Ui& ui, DemoLogged& logged) {
   }
 }
 
-void drawFrame(DemoParts& parts) {
+void drawDemoFrame(DemoParts& parts) {
   const std::array<render::Drawer*, 1> uiDrawers{&parts.uiRenderer};
   std::vector<render::TextureScene> portraitScenes;
   // The portraits the menus ask for (menu_portraits.hpp).
@@ -309,7 +300,7 @@ void drawFrame(DemoParts& parts) {
   }
 }
 
-core::Result<void> runLoop(DemoParts& parts) {
+core::Result<void> runDemoLoop(DemoParts& parts) {
   DemoMenuRoutes menuRoutes{parts.ui, parts.bag, parts.techniques};
   DemoOptionRoutes optionRoutes{parts.ui, parts.window, parts.settings};
   DemoRouters routers;
@@ -332,7 +323,7 @@ core::Result<void> runLoop(DemoParts& parts) {
     }
     running = pollEvents(parts, input, events);
     const double now = parts.platform.nowSeconds();
-    runTicks(parts, input, step.advance(now - previous));
+    runDemoTicks(parts, input, step.advance(now - previous));
     previous = now;
     running = applyCommands(parts, routers, menuRoutes) && running;
     logFocus(parts.ui, logged);
@@ -344,7 +335,7 @@ core::Result<void> runLoop(DemoParts& parts) {
     parts.platform.cursor().reapply();
     cost.add(parts.platform.nowSeconds() - uiStart, parts.uiRenderer.drawCount());
     logPage(parts.ui, logged);
-    drawFrame(parts);
+    drawDemoFrame(parts);
   }
   return {};
 }
@@ -424,7 +415,7 @@ int runUiDemo(const UiDemoOptions& options) {
                   .settings = settings,
                   .bag = menus->bag ? &*menus->bag : nullptr,
                   .techniques = menus->techniques ? &*menus->techniques : nullptr};
-  const core::Result<void> ran = runLoop(parts);
+  const core::Result<void> ran = runDemoLoop(parts);
   // The locals go in reverse order: the UI releases its textures into the UI renderer's renderer
   // before either.
   (*device)->waitIdle();

@@ -22,6 +22,7 @@
 #include <vector>
 
 #include "RunReports.hpp"
+#include "TextFiles.hpp"
 #include "base_pack.hpp"
 #include "cook.hpp"
 #include "disc_fixtures.hpp"
@@ -141,10 +142,7 @@ void checkSameMap(const dwe::assets::MapImages& loaded, const dwe::assets::MapIm
   CHECK(loaded.sprites.textures.at(texture).timeOfDayPalette);
 }
 
-bool mentions(const std::vector<std::string>& texts, std::string_view text) {
-  return std::ranges::any_of(texts,
-                             [text](const std::string& each) { return each.contains(text); });
-}
+using dwe::dwx::testing::mentions;
 
 } // namespace
 

@@ -3,6 +3,7 @@
 #include <Inventory.hpp>
 #include <InventoryAdapter.hpp>
 #include <ItemTrader.hpp>
+#include <SessionConstants.hpp>
 #include <SessionYamlFields.hpp>
 #include <StoryAdapter.hpp>
 #include <StoryState.hpp>
@@ -18,22 +19,15 @@ namespace {
 using assets::YamlReader;
 using core::YamlNode;
 
-constexpr std::string_view ConfirmKey = "confirm";
-constexpr std::string_view ChoicesKey = "choices";
-constexpr std::string_view ThanksKey = "thanks";
 constexpr std::string_view BagFullKey = "bag_full";
 constexpr std::string_view TableVariableKey = "table_variable";
-constexpr std::string_view NoItemKey = "no_item";
 constexpr std::string_view FirstTradedKey = "first_traded_trigger";
 constexpr std::string_view AllTradedKey = "all_traded_trigger";
-constexpr std::string_view ChoiceLockKey = "choice_lock_trigger";
-constexpr std::string_view RefuseSoundKey = "refuse_sound";
 constexpr std::string_view TablesKey = "tables";
 constexpr std::string_view GiveKey = "give";
 constexpr std::string_view GetKey = "get";
 
-constexpr std::int32_t ByteMost = 0xFF;
-constexpr std::int32_t TriggerMost = 799;
+constexpr std::int32_t TraderTriggerMost = 799;
 
 // The trade's place across the tables: ITEM_MENU_TYPE (the table times its length) plus the row.
 std::size_t tradeNumber(const ItemTraderRules& rules, std::size_t table, std::size_t row) {
@@ -63,9 +57,9 @@ core::Result<ItemTraderRules> readItemTraderRules(const ruleset::Section& sectio
       .lines = {},
       .tableVariable = integerInRange(reader, root, TableVariableKey, ByteMost),
       .noItem = integerInRange(reader, root, NoItemKey, ByteMost),
-      .firstTradedTrigger = integerInRange(reader, root, FirstTradedKey, TriggerMost),
-      .allTradedTrigger = integerInRange(reader, root, AllTradedKey, TriggerMost),
-      .choiceLockTrigger = integerInRange(reader, root, ChoiceLockKey, TriggerMost),
+      .firstTradedTrigger = integerInRange(reader, root, FirstTradedKey, TraderTriggerMost),
+      .allTradedTrigger = integerInRange(reader, root, AllTradedKey, TraderTriggerMost),
+      .choiceLockTrigger = integerInRange(reader, root, ChoiceLockKey, TraderTriggerMost),
       .refuseSound = {},
       .tables = {}};
   const YamlNode& lines = reader.field(root, LinesKey);

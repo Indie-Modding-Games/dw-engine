@@ -14,8 +14,8 @@ namespace dwe::ruleset {
 
 namespace {
 
-constexpr std::string_view MovesKey = "moves";
-constexpr std::string_view SlotTechniquesKey = "slot_techniques";
+constexpr std::string_view PatchMovesKey = "moves";
+constexpr std::string_view PatchSlotTechniquesKey = "slot_techniques";
 
 core::Error tableError(std::string_view table, std::string_view problem) {
   return core::Error{std::format("species_extra: {}: {}", table, problem)};
@@ -89,7 +89,7 @@ core::Result<void> applySlotTechniques(std::span<const SlotTechnique> techniques
     }
     if (technique.slot < 0 || std::cmp_greater_equal(technique.slot, row->moves.size())) {
       return std::unexpected{tableError(
-          SlotTechniquesKey, std::format("{} has no move slot {}", row->id, technique.slot))};
+          PatchSlotTechniquesKey, std::format("{} has no move slot {}", row->id, technique.slot))};
     }
     row->moves.at(static_cast<std::size_t>(technique.slot)) = technique.move;
   }
@@ -114,8 +114,8 @@ core::Result<void> applySpeciesExtra(const SpeciesExtra& extra, assets::DigimonT
       const assets::DigimonRow* source = disc.find(*patch.movesCopy);
       if (source == nullptr) {
         return std::unexpected{
-            tableError(MovesKey, std::format("{} copies the move row of {}, which has none", id,
-                                             *patch.movesCopy))};
+            tableError(PatchMovesKey, std::format("{} copies the move row of {}, which has none",
+                                                  id, *patch.movesCopy))};
       }
       row->moves = source->moves;
     }

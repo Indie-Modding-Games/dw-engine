@@ -18,7 +18,7 @@ namespace {
 using assets::YamlReader;
 using core::YamlNode;
 
-constexpr std::int32_t FullPercent = 100;
+constexpr std::int32_t RulesFullPercent = 100;
 
 constexpr std::string_view NewGameItemsKey = "new_game_items";
 constexpr std::string_view StartingItemKey = "item";
@@ -30,7 +30,7 @@ struct HandlerName {
 };
 
 // The handler names of data/item_effects (packages/content/schemas/item_effects.schema.json).
-constexpr std::array<HandlerName, 10> HandlerNames{{
+constexpr std::array<HandlerName, 10> RuleHandlerNames{{
     {.name = "none", .handler = assets::ItemHandler::None},
     {.name = "hp_healing", .handler = assets::ItemHandler::HpHealing},
     {.name = "mp_healing", .handler = assets::ItemHandler::MpHealing},
@@ -43,12 +43,12 @@ constexpr std::array<HandlerName, 10> HandlerNames{{
     {.name = "evolution", .handler = assets::ItemHandler::Evolution},
 }};
 
-std::int32_t integer(YamlReader& reader, const YamlNode& node, std::string_view key) {
+std::int32_t ruleInteger(YamlReader& reader, const YamlNode& node, std::string_view key) {
   return reader.integer<std::int32_t>(reader.field(node, key));
 }
 
 std::int32_t positive(YamlReader& reader, const YamlNode& node, std::string_view key) {
-  const std::int32_t value = integer(reader, node, key);
+  const std::int32_t value = ruleInteger(reader, node, key);
   if (reader.ok() && value <= 0) {
     reader.fail(reader.field(node, key), messages::NotPositive);
   }
@@ -56,7 +56,7 @@ std::int32_t positive(YamlReader& reader, const YamlNode& node, std::string_view
 }
 
 std::int32_t nonNegative(YamlReader& reader, const YamlNode& node, std::string_view key) {
-  const std::int32_t value = integer(reader, node, key);
+  const std::int32_t value = ruleInteger(reader, node, key);
   if (reader.ok() && value < 0) {
     reader.fail(reader.field(node, key), messages::Negative);
   }
@@ -64,8 +64,8 @@ std::int32_t nonNegative(YamlReader& reader, const YamlNode& node, std::string_v
 }
 
 std::int32_t percent(YamlReader& reader, const YamlNode& node, std::string_view key) {
-  const std::int32_t value = integer(reader, node, key);
-  if (reader.ok() && (value < 0 || value > FullPercent)) {
+  const std::int32_t value = ruleInteger(reader, node, key);
+  if (reader.ok() && (value < 0 || value > RulesFullPercent)) {
     reader.fail(reader.field(node, key), messages::PercentRange);
   }
   return value;
@@ -134,7 +134,7 @@ std::vector<StartingItem> readStartingItems(YamlReader& reader, const YamlNode& 
       return items;
     }
     StartingItem item{.item = itemId(reader, entry, StartingItemKey),
-                      .count = integer(reader, entry, StartingCountKey)};
+                      .count = ruleInteger(reader, entry, StartingCountKey)};
     if (reader.ok() && (item.count < 1 || item.count > maxStack)) {
       reader.fail(reader.field(entry, StartingCountKey),
                   messages::formatMessage(messages::StartingCountRange, maxStack));
@@ -204,8 +204,8 @@ UseRules readUse(YamlReader& reader, const YamlNode& node) {
   }
   return {.fieldColors = integers(reader, node, "field_colors"),
           .battleColors = integers(reader, node, "battle_colors"),
-          .discardDroppable = integer(reader, node, "discard_droppable"),
-          .keyItemDroppable = integer(reader, node, "key_item_droppable")};
+          .discardDroppable = ruleInteger(reader, node, "discard_droppable"),
+          .keyItemDroppable = ruleInteger(reader, node, "key_item_droppable")};
 }
 
 ShopRules readShop(YamlReader& reader, const YamlNode& node) {
@@ -225,8 +225,8 @@ std::vector<assets::ItemHandler> readHandlers(YamlReader& reader, const YamlNode
   std::vector<assets::ItemHandler> handlers;
   for (const YamlNode& item : reader.sequence(reader.field(node, key), key)) {
     const std::string name = reader.text(item);
-    const auto found = std::ranges::find(HandlerNames, name, &HandlerName::name);
-    if (found == HandlerNames.end()) {
+    const auto found = std::ranges::find(RuleHandlerNames, name, &HandlerName::name);
+    if (found == RuleHandlerNames.end()) {
       if (reader.ok()) {
         reader.fail(item, messages::formatMessage(messages::UnknownHandler, name));
       }
@@ -301,7 +301,7 @@ void readChip(YamlReader& reader, const YamlNode& node, EffectRules& effects) {
   if (reader.expectKeys(tamer, "tamer_level", {"items", "chance_percent", "amount"})) {
     effects.tamerLevel = {.items = itemIds(reader, tamer, "items"),
                           .chancePercent = percent(reader, tamer, "chance_percent"),
-                          .amount = integer(reader, tamer, "amount")};
+                          .amount = ruleInteger(reader, tamer, "amount")};
   }
 }
 
@@ -311,8 +311,8 @@ void readFood(YamlReader& reader, const YamlNode& node, EffectRules& effects) {
     return;
   }
   effects.favouriteEnergyPercent = nonNegative(reader, node, "favourite_energy_percent");
-  effects.favouriteHappiness = integer(reader, node, "favourite_happiness");
-  effects.poopLevelChange = integer(reader, node, "poop_level_change");
+  effects.favouriteHappiness = ruleInteger(reader, node, "favourite_happiness");
+  effects.poopLevelChange = ruleInteger(reader, node, "poop_level_change");
 }
 
 void readEvolution(YamlReader& reader, const YamlNode& node, EffectRules& effects) {

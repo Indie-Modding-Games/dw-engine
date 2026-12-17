@@ -20,6 +20,7 @@
 #include <string>
 #include <string_view>
 
+#include "FormatsTestErrors.hpp"
 #include "RunReports.hpp"
 #include "UserDisc.hpp"
 #include "base_pack.hpp"
@@ -33,12 +34,7 @@ using dwe::dwx::testing::reportOf;
 
 namespace {
 
-// The message of a failed result. doctest builds a message even when the check passes, so it cannot
-// call error().
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::formats::test::errorOf;
 
 bool hasOutput(const ExtractionRun& run, std::string_view prefix) {
   return std::ranges::any_of(run.outputs, [prefix](const OutputFile& output) {

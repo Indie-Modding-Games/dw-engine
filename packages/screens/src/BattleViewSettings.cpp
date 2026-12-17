@@ -1,4 +1,5 @@
 #include <BattleView.hpp>
+#include <ScreensFieldKeys.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -14,7 +15,6 @@ namespace {
 // The setting a document reads when a number has no value (no revive countdown).
 constexpr double NoValue = -1.0;
 // The fields of the lists' entries.
-constexpr std::string_view NameField = "name";
 constexpr std::string_view HpField = "hp";
 constexpr std::string_view MaxHpField = "max_hp";
 constexpr std::string_view MpField = "mp";
@@ -30,10 +30,8 @@ constexpr std::string_view QueuedField = "queued";
 constexpr std::string_view OrderField = "order";
 constexpr std::string_view ThrowTargetField = "throw_target";
 constexpr std::string_view CommandField = "command";
-constexpr std::string_view LabelField = "label";
 constexpr std::string_view AvailableField = "available";
 constexpr std::string_view CurrentField = "current";
-constexpr std::string_view IconField = "icon";
 constexpr std::string_view MpCostField = "mp_cost";
 constexpr std::string_view ProblemField = "problem";
 constexpr std::string_view AreaField = "area";

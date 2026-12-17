@@ -18,38 +18,39 @@ namespace dwe::app {
 
 namespace {
 
-using Kind = PartnerWrite::Kind;
+using WriteKind = PartnerWrite::Kind;
 
 constexpr std::int32_t ValueLimit = 99999;
 
-constexpr std::array<std::pair<std::string_view, Kind>, 16> Names{{{"hp", Kind::Hp},
-                                                                   {"mp", Kind::Mp},
-                                                                   {"offense", Kind::Offense},
-                                                                   {"defense", Kind::Defense},
-                                                                   {"speed", Kind::Speed},
-                                                                   {"brains", Kind::Brains},
-                                                                   {"weight", Kind::Weight},
-                                                                   {"care", Kind::CareMistakes},
-                                                                   {"battles", Kind::Battles},
-                                                                   {"hours", Kind::Hours},
-                                                                   {"discipline", Kind::Discipline},
-                                                                   {"poop", Kind::Poop},
-                                                                   {"happiness", Kind::Happiness},
-                                                                   {"tiredness", Kind::Tiredness},
-                                                                   {"lives", Kind::Lives},
-                                                                   {"lifetime", Kind::Lifetime}}};
+constexpr std::array<std::pair<std::string_view, WriteKind>, 16> PartnerSetNames{
+    {{"hp", WriteKind::Hp},
+     {"mp", WriteKind::Mp},
+     {"offense", WriteKind::Offense},
+     {"defense", WriteKind::Defense},
+     {"speed", WriteKind::Speed},
+     {"brains", WriteKind::Brains},
+     {"weight", WriteKind::Weight},
+     {"care", WriteKind::CareMistakes},
+     {"battles", WriteKind::Battles},
+     {"hours", WriteKind::Hours},
+     {"discipline", WriteKind::Discipline},
+     {"poop", WriteKind::Poop},
+     {"happiness", WriteKind::Happiness},
+     {"tiredness", WriteKind::Tiredness},
+     {"lives", WriteKind::Lives},
+     {"lifetime", WriteKind::Lifetime}}};
 
-game::partner::Stat statOf(Kind kind) {
+game::partner::Stat statOf(WriteKind kind) {
   switch (kind) {
-  case Kind::Mp:
+  case WriteKind::Mp:
     return game::partner::Stat::Mp;
-  case Kind::Offense:
+  case WriteKind::Offense:
     return game::partner::Stat::Offense;
-  case Kind::Defense:
+  case WriteKind::Defense:
     return game::partner::Stat::Defense;
-  case Kind::Speed:
+  case WriteKind::Speed:
     return game::partner::Stat::Speed;
-  case Kind::Brains:
+  case WriteKind::Brains:
     return game::partner::Stat::Brain;
   default:
     return game::partner::Stat::Hp;
@@ -70,8 +71,9 @@ core::Result<PartnerWrite> partnerWriteFromText(std::string_view text) {
     return usage();
   }
   const auto value = core::wholeNumber<std::int32_t>(words[1]);
-  const auto name = std::ranges::find(Names, words[0], &std::pair<std::string_view, Kind>::first);
-  if (!value || *value < 0 || *value > ValueLimit || name == Names.end()) {
+  const auto name =
+      std::ranges::find(PartnerSetNames, words[0], &std::pair<std::string_view, WriteKind>::first);
+  if (!value || *value < 0 || *value > ValueLimit || name == PartnerSetNames.end()) {
     return usage();
   }
   return PartnerWrite{.kind = name->second, .value = *value};
@@ -81,45 +83,46 @@ void applyPartnerWrite(game::partner::Partner& partner, const PartnerWrite& writ
   const game::partner::PartnerState& state = partner.state();
   game::partner::EvolutionCounters counters = state.evolution;
   switch (write.kind) {
-  case Kind::Weight:
+  case WriteKind::Weight:
     partner.growth().setWeight(write.value);
     return;
-  case Kind::CareMistakes:
+  case WriteKind::CareMistakes:
     counters.careMistakes = write.value;
     partner.growth().setEvolutionCounters(counters);
     return;
-  case Kind::Battles:
+  case WriteKind::Battles:
     counters.battles = write.value;
     partner.growth().setEvolutionCounters(counters);
     return;
-  case Kind::Hours:
+  case WriteKind::Hours:
     counters.hours = write.value;
     partner.growth().setEvolutionCounters(counters);
     return;
-  case Kind::Discipline: {
+  case WriteKind::Discipline: {
     // Set in place, as a story order would, between 0 and 100.
     game::partner::PartnerState changed = state;
     changed.mood.discipline = std::clamp(write.value, 0, 100);
     partner.growth().takeStoryChange(std::move(changed));
     return;
   }
-  case Kind::Happiness:
-  case Kind::Tiredness: {
+  case WriteKind::Happiness:
+  case WriteKind::Tiredness: {
     // Set in place like discipline, between 0 and 100.
     game::partner::PartnerState changed = state;
-    (write.kind == Kind::Happiness ? changed.mood.happiness : changed.mood.tiredness) =
+    (write.kind == WriteKind::Happiness ? changed.mood.happiness : changed.mood.tiredness) =
         std::clamp(write.value, 0, 100);
     partner.growth().takeStoryChange(std::move(changed));
     return;
   }
-  case Kind::Lives:
-  case Kind::Lifetime: {
+  case WriteKind::Lives:
+  case WriteKind::Lifetime: {
     game::partner::PartnerState changed = state;
-    (write.kind == Kind::Lives ? changed.life.lives : changed.life.remainingLifetime) = write.value;
+    (write.kind == WriteKind::Lives ? changed.life.lives : changed.life.remainingLifetime) =
+        write.value;
     partner.growth().takeStoryChange(std::move(changed));
     return;
   }
-  case Kind::Poop: {
+  case WriteKind::Poop: {
     // The need of the toilet with the frames it holds on (partner_impl.c: tickPoopingMechanic,
     // poopingTimer); at 0 it goes on the ground at the next tick it may.
     game::partner::PartnerState changed = state;

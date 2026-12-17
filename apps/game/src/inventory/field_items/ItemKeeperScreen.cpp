@@ -18,9 +18,9 @@ using session::KeeperAmount;
 using session::KeeperRow;
 using session::KeeperSide;
 
-constexpr std::string_view Revision = "item_keeper.revision";
+constexpr std::string_view KeeperRevision = "item_keeper.revision";
 // showMapheadSelection: yes and no.
-constexpr std::int32_t ChoiceCount = 2;
+constexpr std::int32_t KeeperChoiceCount = 2;
 
 std::optional<std::int32_t> indexOf(const std::vector<KeeperRow>& rows, assets::ItemHandle item) {
   const auto found = std::ranges::find(rows, item, &KeeperRow::item);
@@ -61,7 +61,8 @@ void ItemKeeperScreen::update() {
                    desc_.keeper->store().keptRows().size());
   }
   if (visit_.phase != ItemKeeperPhase::Closed) {
-    screens::publish(*desc_.ui, itemKeeperSettings(*desc_.keeper, species_, visit_), Revision);
+    screens::publish(*desc_.ui, itemKeeperSettings(*desc_.keeper, species_, visit_),
+                     KeeperRevision);
   }
 }
 
@@ -129,7 +130,8 @@ void ItemKeeperScreen::act(std::string_view action) {
     return;
   case ItemKeeperPhase::Choice:
     if (action == "up" || action == "down") {
-      visit_.choice = std::clamp(visit_.choice + (action == "up" ? -1 : 1), 0, ChoiceCount - 1);
+      visit_.choice =
+          std::clamp(visit_.choice + (action == "up" ? -1 : 1), 0, KeeperChoiceCount - 1);
     } else if (action == "confirm" && visit_.choice == 0) {
       // State 4: the windows, with what each holds.
       visit_.phase = ItemKeeperPhase::Windows;

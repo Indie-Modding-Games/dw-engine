@@ -80,7 +80,7 @@ Result<void> readConst(const KeywordInput& input) {
   return {};
 }
 
-const std::array<Keyword, 7> Keywords = {{
+const std::array<Keyword, 7> ValueKeywordList = {{
     {"type", readType},
     {"$ref", readReference},
     {"enum", readEnum},
@@ -96,7 +96,7 @@ const std::array<Keyword, 7> Keywords = {{
 } // namespace
 
 std::span<const Keyword> valueKeywords() {
-  return Keywords;
+  return ValueKeywordList;
 }
 
 } // namespace dwe::core

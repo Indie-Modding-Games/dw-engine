@@ -19,6 +19,11 @@ inline constexpr std::int32_t DeathOne = 4096;
 // Colours of 0x80 are 1 on a textured primitive.
 inline constexpr float DeathTexturedOne = 128.0F;
 inline constexpr float DeathTurnRadians = 2.0F * 3.14159265358979323846F;
+// A body or an egg drawn whole: all 16 of its shares.
+inline constexpr std::int32_t DeathFullShare = 16;
+// DOOA_tickRebirth: the egg hatches at 132; the flash on it ends and the egg swaps at 152.
+inline constexpr std::int32_t DeathHatchFrame = 132;
+inline constexpr std::int32_t DeathSwapFrame = 152;
 
 // The effects' own rand().
 [[nodiscard]] inline std::int32_t deathRoll(ruleset::Random& random) {

@@ -1,6 +1,7 @@
 #include <ApiRegistry.hpp>
 #include <CoreLog.hpp>
 #include <ScriptVm.hpp>
+#include <SessionConstants.hpp>
 #include <SessionMessages.hpp>
 #include <SessionStoryDialogue.hpp>
 #include <SessionStoryLua.hpp>
@@ -24,7 +25,7 @@ namespace dwe::session {
 
 namespace {
 
-namespace msg = dialogue_messages;
+namespace dialogue_msg = dialogue_messages;
 namespace api = story_dialogue_api;
 using game::story::Dialogue;
 using game::story::DialogueRules;
@@ -38,16 +39,11 @@ constexpr std::string_view SpeechBoxKey = "speech_box";
 constexpr std::string_view ColumnsKey = "columns";
 constexpr std::string_view RowsKey = "rows";
 constexpr std::string_view SoundsKey = "sounds";
-constexpr std::string_view OpenKey = "open";
 constexpr std::string_view AdvanceKey = "advance";
 constexpr std::string_view CancelKey = "cancel";
-constexpr std::string_view CursorKey = "cursor";
 constexpr std::string_view RefusedKey = "refused";
-constexpr std::string_view SlotKey = "slot";
-constexpr std::string_view SoundKey = "sound";
 constexpr std::string_view NameColorsKey = "name_colors";
 constexpr std::string_view PlayerKey = "player";
-constexpr std::string_view PartnerKey = "partner";
 constexpr std::string_view CharacterKey = "character";
 constexpr std::string_view SpecialKey = "special";
 
@@ -56,13 +52,13 @@ std::int64_t atLeast(assets::YamlReader& reader, const core::YamlNode& mapping,
   const core::YamlNode& node = reader.field(mapping, key);
   const auto value = reader.integer<std::int64_t>(node);
   if (reader.ok() && value < least) {
-    reader.fail(node, messages::formatMessage(msg::RuleTooLow, key, least));
+    reader.fail(node, messages::formatMessage(dialogue_msg::RuleTooLow, key, least));
   }
   return value;
 }
 
-DialogueSound readSound(assets::YamlReader& reader, const core::YamlNode& sounds,
-                        std::string_view key) {
+DialogueSound readDialogueSound(assets::YamlReader& reader, const core::YamlNode& sounds,
+                                std::string_view key) {
   const core::YamlNode& node = reader.field(sounds, key);
   if (!reader.expectKeys(node, key, {SlotKey, SoundKey})) {
     return {};
@@ -135,17 +131,17 @@ void publishBoxOrders(script::ApiRegistry& registry, Published& published, Dialo
                                        }));
   published.push_back(
       registry.publish(StoryNamespace, api::SetTextboxMode,
-                       integerOrder<2>([&dialogue](const std::array<std::int64_t, 2>& operands) {
+                       luaIntegerOrder<2>([&dialogue](const std::array<std::int64_t, 2>& operands) {
                          return dialogue.orders().setMode(operands[0], operands[1]);
                        })));
   published.push_back(registry.publish(
       StoryNamespace, api::SetTextboxSize,
-      integerOrder<3>([&dialogue](const std::array<std::int64_t, 3>& operands) {
+      luaIntegerOrder<3>([&dialogue](const std::array<std::int64_t, 3>& operands) {
         return dialogue.orders().setSizedBox(operands[0], operands[1], operands[2]);
       })));
   published.push_back(registry.publish(
       StoryNamespace, api::SetTextboxOrigin,
-      integerOrder<3>([&dialogue](const std::array<std::int64_t, 3>& operands) {
+      luaIntegerOrder<3>([&dialogue](const std::array<std::int64_t, 3>& operands) {
         dialogue.orders().setOrigin({.x = operands[0], .y = operands[1], .z = operands[2]});
         return core::Result<void>{};
       })));
@@ -174,7 +170,7 @@ core::Result<DialogueRules> readDialogueRules(const ruleset::Section& section) {
   assets::YamlReader reader;
   const core::YamlNode& root = section.node;
   if (!reader.expectKeys(
-          root, msg::SectionText,
+          root, dialogue_msg::SectionText,
           {OpenFramesKey, NoCancelTriggerKey, SpeechBoxKey, SoundsKey, NameColorsKey})) {
     return std::unexpected{reader.error(section.file)};
   }
@@ -189,11 +185,11 @@ core::Result<DialogueRules> readDialogueRules(const ruleset::Section& section) {
   const core::YamlNode& sounds = reader.field(root, SoundsKey);
   if (reader.expectKeys(sounds, SoundsKey,
                         {OpenKey, AdvanceKey, CancelKey, CursorKey, RefusedKey})) {
-    rules.openSound = readSound(reader, sounds, OpenKey);
-    rules.advanceSound = readSound(reader, sounds, AdvanceKey);
-    rules.cancelSound = readSound(reader, sounds, CancelKey);
-    rules.cursorSound = readSound(reader, sounds, CursorKey);
-    rules.refusedSound = readSound(reader, sounds, RefusedKey);
+    rules.openSound = readDialogueSound(reader, sounds, OpenKey);
+    rules.advanceSound = readDialogueSound(reader, sounds, AdvanceKey);
+    rules.cancelSound = readDialogueSound(reader, sounds, CancelKey);
+    rules.cursorSound = readDialogueSound(reader, sounds, CursorKey);
+    rules.refusedSound = readDialogueSound(reader, sounds, RefusedKey);
   }
   const core::YamlNode& colors = reader.field(root, NameColorsKey);
   if (reader.expectKeys(colors, NameColorsKey, {PlayerKey, PartnerKey, CharacterKey, SpecialKey})) {
@@ -216,7 +212,8 @@ void StoryDialogue::attach(game::story::StoryRunner& runner) {
 }
 
 void StoryDialogue::freeze(std::int64_t speaker) {
-  core::logDebug("{}", messages::formatMessage(msg::PortFreeze, speaker, runner_ != nullptr));
+  core::logDebug("{}",
+                 messages::formatMessage(dialogue_msg::PortFreeze, speaker, runner_ != nullptr));
   if (runner_ != nullptr) {
     runner_->freezeWorld();
   }
@@ -240,7 +237,7 @@ core::Result<void> StoryLuaHost::publishDialogue(Dialogue& owner) {
   publishBoxOrders(registry, published, owner);
   publishBoxClose(registry, published, yield_.wait, owner);
   if (auto done = firstFailure(published); !done) {
-    return core::fail(messages::formatMessage(msg::PublishFailed, done.error().message));
+    return core::fail(messages::formatMessage(dialogue_msg::PublishFailed, done.error().message));
   }
   return {};
 }

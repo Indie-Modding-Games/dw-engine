@@ -28,6 +28,7 @@
 #include <vector>
 
 #include "DiscWalk.hpp"
+#include "FormatsTestErrors.hpp"
 #include "story_lua_harness.hpp"
 
 namespace script = dwe::formats::script;
@@ -45,10 +46,7 @@ constexpr std::int32_t TriggerCount = 800;
 // The worlds each section runs in, in Lua and in the reference interpreter.
 constexpr std::uint32_t ParitySeeds = 2;
 
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::formats::test::errorOf;
 
 struct Script {
   std::uint16_t id = 0;

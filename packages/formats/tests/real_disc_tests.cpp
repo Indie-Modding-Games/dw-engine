@@ -19,16 +19,13 @@
 #include <string_view>
 #include <utility>
 
+#include "FormatsTestErrors.hpp"
+
 using namespace dwe::formats::disc;
 
 namespace {
 
-// The message of a failed result. doctest builds a message even when the check passes, so it cannot
-// call error().
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::formats::test::errorOf;
 
 } // namespace
 

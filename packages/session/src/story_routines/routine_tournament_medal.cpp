@@ -14,7 +14,7 @@ namespace dwe::session {
 
 namespace {
 
-constexpr game::story::RoutineNumber Routine = 22;
+constexpr game::story::RoutineNumber TournamentMedalRoutineNumber = 22;
 
 // scriptCheckTournamentMedal's state 1 (SCRIPT_TEXTBOX_MODE = 1): the script waits until the
 // player closes the medal's text box.
@@ -49,7 +49,7 @@ private:
 // the medal is given (unlockMedal) and its line shown, and the script waits for it to close.
 core::Result<void> registerTournamentMedalRoutine(StoryScenesContext& scenes) {
   return scenes.routines.registerRoutine(
-      Routine,
+      TournamentMedalRoutineNumber,
       [&scenes](game::story::RoutineNumber /*routine*/) -> core::Result<game::story::RoutineStart> {
         if (scenes.setup.tournament == nullptr || scenes.session == nullptr ||
             scenes.desc.story == nullptr) {

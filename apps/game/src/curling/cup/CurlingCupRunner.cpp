@@ -28,7 +28,7 @@ constexpr std::int32_t RinkExit = 1;
 constexpr std::int32_t RinkStepVariable = 113;
 constexpr double StandingsSeconds = 4.0;
 
-std::string setting(std::string_view name) {
+std::string cupSetting(std::string_view name) {
   return std::format("curling_cup.{}", name);
 }
 
@@ -82,7 +82,7 @@ void CurlingCupRunner::tick(FieldFeature& scene, bool free, double seconds) {
     break;
   case Step::Back:
     if (free && map == origin_) {
-      desc_.ui->setSetting(setting("shown"), false);
+      desc_.ui->setSetting(cupSetting("shown"), false);
       step_ = Step::Idle;
     }
     break;
@@ -135,8 +135,8 @@ void CurlingCupRunner::finish(FieldFeature& scene) {
     (void)desc_.story->state().setVariable(RinkStepVariable, *rinkStep_);
     rinkStep_.reset();
   }
-  desc_.ui->setSetting(setting("shown"), false);
-  desc_.ui->setSetting(setting("standings"), false);
+  desc_.ui->setSetting(cupSetting("shown"), false);
+  desc_.ui->setSetting(cupSetting("standings"), false);
   step_ = Step::Back;
   scene.field().transition().startScriptedMapChange({.map = origin_, .exit = 0, .trigger = 0},
                                                     true);
@@ -144,25 +144,27 @@ void CurlingCupRunner::finish(FieldFeature& scene) {
 
 void CurlingCupRunner::publish(bool standings) const {
   ui::Ui& ui = *desc_.ui;
-  ui.setSetting(setting("shown"), true);
-  ui.setSetting(setting("standings"), standings);
-  ui.setSetting(setting("name"), cupName_);
-  ui.setSetting(setting("match"), static_cast<double>(run_->matchesPlayed() + (standings ? 0 : 1)));
-  ui.setSetting(setting("matches"), static_cast<double>(run_->matchesInAll()));
+  ui.setSetting(cupSetting("shown"), true);
+  ui.setSetting(cupSetting("standings"), standings);
+  ui.setSetting(cupSetting("name"), cupName_);
+  ui.setSetting(cupSetting("match"),
+                static_cast<double>(run_->matchesPlayed() + (standings ? 0 : 1)));
+  ui.setSetting(cupSetting("matches"), static_cast<double>(run_->matchesInAll()));
   const auto table = run_->standings();
-  ui.setSetting(setting("rows"), static_cast<double>(table.size()));
+  ui.setSetting(cupSetting("rows"), static_cast<double>(table.size()));
   for (std::size_t row = 0; row < table.size(); ++row) {
-    ui.setSetting(setting(std::format("row.{}.team", row)), static_cast<double>(table[row].team));
-    ui.setSetting(setting(std::format("row.{}.won", row)), static_cast<double>(table[row].won));
-    ui.setSetting(setting(std::format("row.{}.points", row)),
+    ui.setSetting(cupSetting(std::format("row.{}.team", row)),
+                  static_cast<double>(table[row].team));
+    ui.setSetting(cupSetting(std::format("row.{}.won", row)), static_cast<double>(table[row].won));
+    ui.setSetting(cupSetting(std::format("row.{}.points", row)),
                   static_cast<double>(table[row].points));
   }
   std::string result;
   if (standings) {
     result = run_->over() ? (run_->won() ? "champion" : "out") : "next";
   }
-  ui.setSetting(setting("result"), result);
-  ui.setSetting(setting("next"), static_cast<double>(run_->dueRival().value_or(0)));
+  ui.setSetting(cupSetting("result"), result);
+  ui.setSetting(cupSetting("next"), static_cast<double>(run_->dueRival().value_or(0)));
 }
 
 } // namespace dwe::app

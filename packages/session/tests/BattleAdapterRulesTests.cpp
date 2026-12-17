@@ -8,7 +8,7 @@
 
 using dwe::session::testing::errorOf;
 using dwe::session::testing::TestPacks;
-using dwe::session::testing::battle_rig::Adapters;
+using dwe::session::testing::battle_rig::BattleRigAdapters;
 using dwe::session::testing::battle_rig::sessionWithBattle;
 
 TEST_CASE("a ruleset's species patches give the partner its own type and move values") {
@@ -20,7 +20,7 @@ TEST_CASE("a ruleset's species patches give the partner its own type and move va
       {"rules/patched/species_extra.yaml",
        "species:\n  agum:\n    partner_type: 3\n    partner_moves:\n"
        "      punch: { power: 240, iframes: 1 }\n"}};
-  Adapters adapters;
+  BattleRigAdapters adapters;
   auto session = sessionWithBattle(packs, adapters, nullptr, "patched");
   const auto fighter = adapters.battle->fighters().partnerCombatant(*session);
   REQUIRE_MESSAGE(fighter.has_value(), errorOf(fighter));
@@ -43,11 +43,11 @@ TEST_CASE("a species drawn at another size fights with its body at that size") {
        "id: patched\nname: patched\nversion: 0.1.0\ndescription: test\nextends: original\n"
        "sections:\n  - species_extra\n"},
       {"rules/patched/species_extra.yaml", "species:\n  agum:\n    field_scale: 0.5\n"}};
-  Adapters usualAdapters;
+  BattleRigAdapters usualAdapters;
   auto usualSession = sessionWithBattle(packs, usualAdapters);
   const auto usual = usualAdapters.battle->fighters().partnerCombatant(*usualSession);
   REQUIRE_MESSAGE(usual.has_value(), errorOf(usual));
-  Adapters adapters;
+  BattleRigAdapters adapters;
   auto session = sessionWithBattle(packs, adapters, nullptr, "patched");
   const auto halved = adapters.battle->fighters().partnerCombatant(*session);
   REQUIRE_MESSAGE(halved.has_value(), errorOf(halved));
@@ -58,7 +58,7 @@ TEST_CASE("a species drawn at another size fights with its body at that size") {
 
 TEST_CASE("the battle adapter registers the battle and partner_moves sections' checks") {
   const TestPacks packs;
-  Adapters adapters;
+  BattleRigAdapters adapters;
   auto session = sessionWithBattle(packs, adapters);
   CHECK_FALSE(
       session->rules().store().setValue("partner_moves", "new_game_slot", "16").has_value());
@@ -81,7 +81,7 @@ TEST_CASE("the rules read again stay where the field and a running battle point 
   // field's mood bubble and a running battle keep pointers to the rules, the effect points and
   // the move catalog, which must go on reading the new values instead of freed ones.
   const TestPacks packs;
-  Adapters adapters;
+  BattleRigAdapters adapters;
   auto session = sessionWithBattle(packs, adapters);
   const dwe::game::battle::BattleRules* rules = &adapters.battle->tables().rules();
   const dwe::game::battle::EffectRules* effects = adapters.battle->tables().effectRules();

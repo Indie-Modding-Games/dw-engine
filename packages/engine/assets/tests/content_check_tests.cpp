@@ -22,6 +22,7 @@
 #include <utility>
 #include <vector>
 
+#include "AssetsTestValues.hpp"
 #include "media_fixtures.hpp"
 
 using namespace dwe::assets;
@@ -29,12 +30,7 @@ using dwe::assets::testing::ByteWriter;
 
 namespace {
 
-// The message of a failed result. doctest builds a message even when the check passes, so it cannot
-// call error().
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::assets::testing::errorOf;
 
 std::vector<std::byte> bytesOf(std::string_view text) {
   return ByteWriter{}.text(text).data();

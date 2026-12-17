@@ -15,13 +15,14 @@
 
 #include "core/ui/Messages.hpp"
 #include "death/death/DeathEffects.hpp"
+#include "death/death/DeathGeometry.hpp"
 
 namespace dwe::app {
 namespace {
 
 // MURD_createLivesBox grows the box from the partner's middle: half its height over its feet.
 constexpr float PartnerMiddle = 0.5F;
-constexpr double Percent = 100.0;
+constexpr double DeathPercent = 100.0;
 constexpr screens::WindowFraction WindowMiddle{.x = 50.0, .y = 50.0};
 // The evolution's images: the iris and the flashes are SPOT256, the sparks DEFEFF's palette 1.
 constexpr std::string_view GlowImageSource = "texture/etcdat/spot256";
@@ -29,8 +30,7 @@ constexpr std::string_view SparkImageSource = "texture/etcdat/defeff?palette=1";
 // MURD_renderScene and DOOA_renderDissolve draw the iris while the frame is below 0x24.
 constexpr std::int32_t IrisUntil = 0x24;
 // The partner's bones a mask can hide.
-constexpr std::uint32_t BitsPerMask = 64;
-constexpr std::int32_t FullShare = 16;
+constexpr std::uint32_t DeathBitsPerMask = 64;
 
 const assets::DigimonRow* partnerRow(const DeathSceneDesc& desc) {
   return desc.species != nullptr ? desc.species->find(desc.session->care().partnerView().species)
@@ -72,7 +72,7 @@ screens::WindowFraction DeathStage::partnerPoint() const {
   if (!fraction) {
     return WindowMiddle;
   }
-  return {.x = fraction->x * Percent, .y = fraction->y * Percent};
+  return {.x = fraction->x * DeathPercent, .y = fraction->y * DeathPercent};
 }
 
 void DeathStage::showIris(std::int32_t end, std::int32_t frame) {
@@ -120,8 +120,8 @@ void DeathStage::showEffects(DeathEffects& effects, float focalLength) {
   FieldFeature& scene = *desc_.scene;
   stage_.partnerHiddenBones = 0;
   const EvolutionBody& body = scene.parts().overlays.sceneImages.partnerBody();
-  if (effects.bodyShare() != FullShare) {
-    for (std::uint32_t bone = 0; bone < body.boneCount() && bone < BitsPerMask; ++bone) {
+  if (effects.bodyShare() != DeathFullShare) {
+    for (std::uint32_t bone = 0; bone < body.boneCount() && bone < DeathBitsPerMask; ++bone) {
       stage_.partnerHiddenBones |= std::uint64_t{1} << bone;
     }
   }

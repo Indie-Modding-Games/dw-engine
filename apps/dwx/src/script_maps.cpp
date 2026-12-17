@@ -15,9 +15,6 @@ namespace dwe::dwx {
 
 namespace {
 
-constexpr std::string_view MapHeadPath = "SCN/MAPHEAD.SCN";
-constexpr std::string_view ScriptPackPath = "SCN/DG.SCN";
-
 std::optional<std::int32_t> argument(const formats::script::Instruction& instruction,
                                      std::string_view name) {
   const auto found =

@@ -5,9 +5,9 @@
 namespace dwe::script::detail {
 namespace {
 
-constexpr int OriginalUpvalue = 1;
+constexpr int HandlerOriginalUpvalue = 1;
 constexpr int HandlerUpvalue = 1;
-constexpr int HandlerArgument = 2;
+constexpr int ErrorHandlerArgument = 2;
 
 // The message handler xpcall gets: the script's handler, upvalue 1, unless the budget ran out. Then
 // the error stays as it is.
@@ -29,11 +29,11 @@ int returnAll(lua_State* state, int /*status*/, lua_KContext /*context*/) {
 // xpcall(f, handler, ...). Upvalue 1 is Lua's own. Called with a continuation, so f may yield
 // inside a coroutine.
 int xpcallWithinBudget(lua_State* state) {
-  luaL_checktype(state, HandlerArgument, LUA_TFUNCTION);
-  lua_pushvalue(state, HandlerArgument);
+  luaL_checktype(state, ErrorHandlerArgument, LUA_TFUNCTION);
+  lua_pushvalue(state, ErrorHandlerArgument);
   lua_pushcclosure(state, handleWithinBudget, 1);
-  lua_replace(state, HandlerArgument);
-  lua_pushvalue(state, lua_upvalueindex(OriginalUpvalue));
+  lua_replace(state, ErrorHandlerArgument);
+  lua_pushvalue(state, lua_upvalueindex(HandlerOriginalUpvalue));
   lua_insert(state, 1);
   lua_callk(state, lua_gettop(state) - 1, LUA_MULTRET, 0, returnAll);
   return returnAll(state, LUA_OK, 0);

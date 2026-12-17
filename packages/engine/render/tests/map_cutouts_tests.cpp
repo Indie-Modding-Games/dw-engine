@@ -16,9 +16,9 @@ using namespace dwe;
 
 namespace {
 
-constexpr std::uint32_t Side = 8;
+constexpr std::uint32_t CutoutSide = 8;
 // Index 0 is 0x0000 (never drawn) in every variant; the others are colours.
-constexpr std::uint8_t Clear = 0;
+constexpr std::uint8_t CutoutClear = 0;
 
 // A background whose index at (x, y) is 1 + x + y * Side (never Clear), a day and a night
 // palette, and a sheet of one texture: sprite 0 the rectangle at (1, 1) of 3 x 2 texels, cut from
@@ -26,30 +26,31 @@ constexpr std::uint8_t Clear = 0;
 // their own (a fixed palette).
 assets::MapImages cutImages() {
   assets::MapImages images;
-  images.background = {.width = Side, .height = Side, .indices = {}, .palette = {}};
-  for (std::uint32_t y = 0; y < Side; ++y) {
-    for (std::uint32_t x = 0; x < Side; ++x) {
-      images.background.indices.push_back(static_cast<std::uint8_t>(1 + x + (y * Side)));
+  images.background = {.width = CutoutSide, .height = CutoutSide, .indices = {}, .palette = {}};
+  for (std::uint32_t y = 0; y < CutoutSide; ++y) {
+    for (std::uint32_t x = 0; x < CutoutSide; ++x) {
+      images.background.indices.push_back(static_cast<std::uint8_t>(1 + x + (y * CutoutSide)));
     }
   }
   for (int variant = 0; variant < 2; ++variant) {
     std::vector<assets::PaletteColor> palette(256, {.red = 9, .green = 9, .blue = 9, .alpha = 255});
-    palette[Clear] = {};
+    palette[CutoutClear] = {};
     images.backgroundPalettes.push_back(palette);
   }
-  assets::MapSpriteSheet::Texture page{.timeOfDayPalette = true,
-                                       .indices = {.width = 6,
-                                                   .height = 4,
-                                                   .indices = std::vector<std::uint8_t>(24, Clear),
-                                                   .palette = {}},
-                                       .colors = {}};
+  assets::MapSpriteSheet::Texture page{
+      .timeOfDayPalette = true,
+      .indices = {.width = 6,
+                  .height = 4,
+                  .indices = std::vector<std::uint8_t>(24, CutoutClear),
+                  .palette = {}},
+      .colors = {}};
   for (std::uint32_t row = 0; row < 2; ++row) {
     for (std::uint32_t column = 0; column < 3; ++column) {
-      const std::size_t under = 4 + column + ((2 + row) * Side);
+      const std::size_t under = 4 + column + ((2 + row) * CutoutSide);
       page.indices.indices[1 + column + ((1 + row) * 6)] = images.background.indices[under];
     }
   }
-  page.indices.indices[1 + 6] = Clear;
+  page.indices.indices[1 + 6] = CutoutClear;
   images.sprites.textures.push_back(page);
   assets::MapSpriteSheet::Texture colored{.timeOfDayPalette = false, .indices = {}, .colors = {}};
   colored.colors.width = 6;
@@ -81,17 +82,17 @@ TEST_CASE("a sprite cut out of the background is one only where it was cut") {
 TEST_CASE("only the texels a sprite draws must match the background, in some variant") {
   assets::MapImages images = cutImages();
   // Under the clear texel the background may hold anything.
-  images.background.indices[4 + (2 * Side)] = 200;
+  images.background.indices[4 + (2 * CutoutSide)] = 200;
   CHECK(render::MapCutouts{images}.isCutout(0, {4.0F, 2.0F}));
   // Drawn at night only, it must match.
-  images.backgroundPalettes[1][Clear] = {.red = 1, .green = 2, .blue = 3, .alpha = 255};
+  images.backgroundPalettes[1][CutoutClear] = {.red = 1, .green = 2, .blue = 3, .alpha = 255};
   CHECK_FALSE(render::MapCutouts{images}.isCutout(0, {4.0F, 2.0F}));
 }
 
 TEST_CASE("a sprite with a palette of its own, or that draws nothing, is no cut-out") {
   assets::MapImages images = cutImages();
   CHECK_FALSE(render::MapCutouts{images}.isCutout(1, {4.0F, 2.0F}));
-  std::ranges::fill(images.sprites.textures[0].indices.indices, Clear);
+  std::ranges::fill(images.sprites.textures[0].indices.indices, CutoutClear);
   CHECK_FALSE(render::MapCutouts{images}.isCutout(0, {4.0F, 2.0F}));
 }
 

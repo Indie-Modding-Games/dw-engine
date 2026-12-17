@@ -19,6 +19,7 @@
 #include <tuple>
 #include <vector>
 
+#include "battle/BattleVisualNumbers.hpp"
 #include "scene/FieldCore.hpp"
 #include "scene/TextureImages.hpp"
 
@@ -31,7 +32,6 @@ using game::battle::EffectPalettes;
 // efe.c: renderEFEFlash: SPOT256 (8-bit, at 832, 384, CLUT row 487) in the page at 832, 256; its
 // 64 x 64 quarter at u and v 0xC0 of the page (row 64 of the sheet), corner at the centre.
 constexpr std::string_view LightSheet = "texture/etcdat/spot256";
-constexpr std::int32_t FlashQuarter = 64;
 constexpr std::int32_t FlashRow = 64;
 constexpr std::size_t PixelBytes = 4;
 } // namespace

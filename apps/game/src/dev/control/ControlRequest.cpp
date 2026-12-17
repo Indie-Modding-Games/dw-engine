@@ -13,8 +13,8 @@ namespace dwe::app {
 
 namespace {
 
-using Kind = ControlRequest::Kind;
-using Reader = core::Result<void> (*)(const JsonValue&, ControlRequest&);
+using RequestKind = ControlRequest::Kind;
+using RequestFieldReader = core::Result<void> (*)(const JsonValue&, ControlRequest&);
 
 // A press with no length holds its keys for a tenth of a second.
 constexpr std::uint64_t DefaultPressTicks = 6;
@@ -68,7 +68,7 @@ core::Result<void> readPress(const JsonValue& request, ControlRequest& out) {
   return read;
 }
 
-core::Result<void> readHold(const JsonValue& request, ControlRequest& out) {
+core::Result<void> readHoldRequest(const JsonValue& request, ControlRequest& out) {
   return readKeys(request, out, true);
 }
 
@@ -191,36 +191,36 @@ core::Result<void> readStoryRun(const JsonValue& request, ControlRequest& out) {
 
 struct CommandName {
   std::string_view name;
-  Kind kind;
-  Reader read;
+  RequestKind kind;
+  RequestFieldReader read;
 };
 
 constexpr std::array Commands{
-    CommandName{"status", Kind::Status, readNothing},
-    CommandName{"state", Kind::State, readOptionalPathText},
-    CommandName{"press", Kind::Press, readPress},
-    CommandName{"hold", Kind::Hold, readHold},
-    CommandName{"release", Kind::Release, readRelease},
-    CommandName{"pause", Kind::Pause, readPause},
-    CommandName{"resume", Kind::Resume, readNothing},
-    CommandName{"advance", Kind::Advance, readAdvance},
-    CommandName{"screenshot", Kind::Screenshot, readScreenshot},
-    CommandName{"script", Kind::Script, readScript},
-    CommandName{"place", Kind::Place, readPlace},
-    CommandName{"battle", Kind::Battle, readBattle},
-    CommandName{"load", Kind::Load, readLoad},
-    CommandName{"trace", Kind::Trace, readTrace},
-    CommandName{"quit", Kind::Quit, readNothing},
-    CommandName{"rescan", Kind::Rescan, readNothing},
-    CommandName{"reload_map", Kind::ReloadMap, readReloadMap},
-    CommandName{"story_state", Kind::StoryState, readOptionalPathText},
-    CommandName{"overlay", Kind::Overlay, readOverlay},
-    CommandName{"live", Kind::Live, readNothing},
-    CommandName{"preview_map", Kind::PreviewMap, readPreviewMap},
-    CommandName{"preview_clear", Kind::PreviewClear, readNothing},
-    CommandName{"log_tail", Kind::LogTail, readLogTail},
-    CommandName{"story_set", Kind::StorySet, readStorySet},
-    CommandName{"story_run", Kind::StoryRun, readStoryRun},
+    CommandName{"status", RequestKind::Status, readNothing},
+    CommandName{"state", RequestKind::State, readOptionalPathText},
+    CommandName{"press", RequestKind::Press, readPress},
+    CommandName{"hold", RequestKind::Hold, readHoldRequest},
+    CommandName{"release", RequestKind::Release, readRelease},
+    CommandName{"pause", RequestKind::Pause, readPause},
+    CommandName{"resume", RequestKind::Resume, readNothing},
+    CommandName{"advance", RequestKind::Advance, readAdvance},
+    CommandName{"screenshot", RequestKind::Screenshot, readScreenshot},
+    CommandName{"script", RequestKind::Script, readScript},
+    CommandName{"place", RequestKind::Place, readPlace},
+    CommandName{"battle", RequestKind::Battle, readBattle},
+    CommandName{"load", RequestKind::Load, readLoad},
+    CommandName{"trace", RequestKind::Trace, readTrace},
+    CommandName{"quit", RequestKind::Quit, readNothing},
+    CommandName{"rescan", RequestKind::Rescan, readNothing},
+    CommandName{"reload_map", RequestKind::ReloadMap, readReloadMap},
+    CommandName{"story_state", RequestKind::StoryState, readOptionalPathText},
+    CommandName{"overlay", RequestKind::Overlay, readOverlay},
+    CommandName{"live", RequestKind::Live, readNothing},
+    CommandName{"preview_map", RequestKind::PreviewMap, readPreviewMap},
+    CommandName{"preview_clear", RequestKind::PreviewClear, readNothing},
+    CommandName{"log_tail", RequestKind::LogTail, readLogTail},
+    CommandName{"story_set", RequestKind::StorySet, readStorySet},
+    CommandName{"story_run", RequestKind::StoryRun, readStoryRun},
 };
 
 std::string commandList() {

@@ -18,8 +18,8 @@ namespace {
 // The most elements one table.move may copy, whatever budget is left.
 constexpr lua_Integer MaxMovedElements = lua_Integer{1} << 24;
 
-constexpr int TableArgument = 1;
-constexpr int PositionArgument = 2;
+constexpr int BudgetedTableArgument = 1;
+constexpr int TablePositionArgument = 2;
 constexpr int ComparatorArgument = 2;
 constexpr int FirstArgument = 2;
 constexpr int LastArgument = 3;
@@ -41,18 +41,18 @@ bool hasMetafield(lua_State* state, const char* name) {
 // The length of a table, or of a value whose metatable makes it behave like one (checktab and
 // aux_getn in ltablib.c).
 lua_Integer tableLength(lua_State* state) {
-  const int type = lua_type(state, TableArgument);
+  const int type = lua_type(state, BudgetedTableArgument);
   if (type != LUA_TTABLE) {
-    const bool behavesAsTable = lua_getmetatable(state, TableArgument) != 0 &&
+    const bool behavesAsTable = lua_getmetatable(state, BudgetedTableArgument) != 0 &&
                                 hasMetafield(state, IndexField) &&
                                 hasMetafield(state, NewIndexField) &&
                                 (type == LUA_TSTRING || hasMetafield(state, LengthField));
     if (!behavesAsTable) {
-      luaL_checktype(state, TableArgument, LUA_TTABLE);
+      luaL_checktype(state, BudgetedTableArgument, LUA_TTABLE);
     }
     lua_pop(state, 1);
   }
-  return luaL_len(state, TableArgument);
+  return luaL_len(state, BudgetedTableArgument);
 }
 
 lua_Integer plusOne(lua_Integer value) {
@@ -66,41 +66,41 @@ int insert(lua_State* state) {
   case InsertAtEndArguments:
     break;
   case InsertAtPositionArguments:
-    position = luaL_checkinteger(state, PositionArgument);
+    position = luaL_checkinteger(state, TablePositionArgument);
     luaL_argcheck(state,
                   static_cast<lua_Unsigned>(position) - 1U < static_cast<lua_Unsigned>(firstEmpty),
-                  PositionArgument, messages::PositionOutOfBounds.data());
+                  TablePositionArgument, messages::PositionOutOfBounds.data());
     chargeMoves(state, static_cast<lua_Unsigned>(firstEmpty) - static_cast<lua_Unsigned>(position));
     for (lua_Integer i = firstEmpty; i > position; --i) {
-      lua_geti(state, TableArgument, i - 1);
-      lua_seti(state, TableArgument, i);
+      lua_geti(state, BudgetedTableArgument, i - 1);
+      lua_seti(state, BudgetedTableArgument, i);
     }
     break;
   default:
     return raiseError(state, {messages::WrongInsertArguments});
   }
-  lua_seti(state, TableArgument, position);
+  lua_seti(state, BudgetedTableArgument, position);
   return 0;
 }
 
 int remove(lua_State* state) {
   const lua_Integer size = tableLength(state);
-  lua_Integer position = luaL_optinteger(state, PositionArgument, size);
+  lua_Integer position = luaL_optinteger(state, TablePositionArgument, size);
   if (position != size) {
     luaL_argcheck(state,
                   static_cast<lua_Unsigned>(position) - 1U <= static_cast<lua_Unsigned>(size),
-                  PositionArgument, messages::PositionOutOfBounds.data());
+                  TablePositionArgument, messages::PositionOutOfBounds.data());
   }
-  lua_geti(state, TableArgument, position);
+  lua_geti(state, BudgetedTableArgument, position);
   if (position < size) {
     chargeMoves(state, static_cast<lua_Unsigned>(size) - static_cast<lua_Unsigned>(position));
   }
   for (; position < size; ++position) {
-    lua_geti(state, TableArgument, position + 1);
-    lua_seti(state, TableArgument, position);
+    lua_geti(state, BudgetedTableArgument, position + 1);
+    lua_seti(state, BudgetedTableArgument, position);
   }
   lua_pushnil(state);
-  lua_seti(state, TableArgument, position);
+  lua_seti(state, BudgetedTableArgument, position);
   return 1;
 }
 
@@ -136,7 +136,7 @@ std::size_t longestString(lua_State* state, lua_Integer count) {
   std::size_t longest = 0;
   for (lua_Integer index = 1; index <= count; ++index) {
     std::size_t length = 0;
-    if (lua_rawgeti(state, TableArgument, index) == LUA_TSTRING) {
+    if (lua_rawgeti(state, BudgetedTableArgument, index) == LUA_TSTRING) {
       lua_tolstring(state, -1, &length);
     }
     longest = length > longest ? length : longest;
@@ -147,8 +147,8 @@ std::size_t longestString(lua_State* state, lua_Integer count) {
 
 // Charges a sort without a comparator for the comparisons Lua's sort makes in C.
 void chargeComparisons(lua_State* state) {
-  luaL_checktype(state, TableArgument, LUA_TTABLE);
-  const lua_Integer count = luaL_len(state, TableArgument);
+  luaL_checktype(state, BudgetedTableArgument, LUA_TTABLE);
+  const lua_Integer count = luaL_len(state, BudgetedTableArgument);
   if (count > 1) {
     chargeBudget(state, count);
     chargeBudget(state, sortComparisons(count) * (1 + stepsForBytes(longestString(state, count))));

@@ -65,7 +65,7 @@ std::optional<std::uint32_t> colourOf(const YamlNode* node) {
   return (rgb << 8U) | Opaque;
 }
 
-core::Result<WorldMapRegion> regionOf(const YamlNode& node) {
+core::Result<WorldMapRegion> mapRegionOf(const YamlNode& node) {
   WorldMapRegion region;
   const YamlNode* id = scalarAt(node, "id");
   const YamlNode* name = scalarAt(node, "name");
@@ -129,7 +129,7 @@ core::Result<WorldMapLayout> parseWorldMapLayout(std::string_view yaml) {
   layout.height = canvas->second;
   std::map<std::int32_t, std::string> owners;
   for (const YamlNode& node : regions->items()) {
-    auto region = regionOf(node);
+    auto region = mapRegionOf(node);
     if (!region) {
       return std::unexpected{region.error()};
     }

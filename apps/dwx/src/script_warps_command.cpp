@@ -133,7 +133,7 @@ std::vector<std::string> mapIds(const assets::MapTable& table) {
 
 // Writes a derived document, making its folder (a mod's field/) when there is none; false, having
 // said why, when it cannot.
-bool writeText(const std::filesystem::path& path, std::string_view text) {
+bool writeDerivedText(const std::filesystem::path& path, std::string_view text) {
   if (path.has_parent_path()) {
     std::error_code ignored;
     std::filesystem::create_directories(path.parent_path(), ignored);
@@ -279,7 +279,7 @@ int scriptWarpsCommand(std::span<const std::filesystem::path> folders,
   }
   if (outputs.warps || outputs.spawns) {
     if (outputs.warps) {
-      if (!writeText(*outputs.warps, derived->yaml)) {
+      if (!writeDerivedText(*outputs.warps, derived->yaml)) {
         return ExitFailed;
       }
       std::println("{}", core::formatMessage(messages::ScriptWarpsWritten,
@@ -287,7 +287,7 @@ int scriptWarpsCommand(std::span<const std::filesystem::path> folders,
                                              derived->modules));
     }
     if (outputs.spawns) {
-      if (!writeText(*outputs.spawns, derived->spawnsYaml)) {
+      if (!writeDerivedText(*outputs.spawns, derived->spawnsYaml)) {
         return ExitFailed;
       }
       std::println("{}", core::formatMessage(messages::NpcSpawnsWritten,

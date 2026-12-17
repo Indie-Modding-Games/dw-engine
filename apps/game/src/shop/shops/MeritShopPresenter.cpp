@@ -17,7 +17,7 @@ namespace {
 
 using Phase = MeritShopPhase;
 
-constexpr std::string_view RowList = "merit_shop.row";
+constexpr std::string_view MeritShopRowList = "merit_shop.row";
 // showMapheadSelection(1, 0xfd, 3, ...): show a card, use the points, leave.
 constexpr std::int32_t MainChoices = 3;
 // showMapheadSelection(2 or 3, 0xfd, 2, ...): yes and cancel.
@@ -36,7 +36,7 @@ bool itemPhase(Phase phase) {
   return phase == Phase::ItemList || phase == Phase::ItemChoice || phase == Phase::ItemAmount;
 }
 
-std::int32_t lineOf(const session::MeritShop& shop, const MeritShopVisit& visit) {
+std::int32_t meritLineOf(const session::MeritShop& shop, const MeritShopVisit& visit) {
   const session::MeritShopLines& lines = shop.rules().lines;
   switch (visit.phase) {
   case Phase::Choice:
@@ -70,14 +70,17 @@ struct ListRow {
 };
 
 void addRow(screens::ScreenSettings& out, std::size_t slot, ListRow row) {
+  out.push_back({.name = screens::listEntryName(MeritShopRowList, slot, "name"),
+                 .value = std::move(row.name)});
   out.push_back(
-      {.name = screens::listEntryName(RowList, slot, "name"), .value = std::move(row.name)});
-  out.push_back({.name = screens::listEntryName(RowList, slot, "value"), .value = row.value});
-  out.push_back({.name = screens::listEntryName(RowList, slot, "rarity"), .value = row.rarity});
-  out.push_back({.name = screens::listEntryName(RowList, slot, "stuck"), .value = row.stuck});
+      {.name = screens::listEntryName(MeritShopRowList, slot, "value"), .value = row.value});
   out.push_back(
-      {.name = screens::listEntryName(RowList, slot, "icon"), .value = std::move(row.icon)});
-  out.push_back({.name = screens::listEntryName(RowList, slot, "icon_rect"),
+      {.name = screens::listEntryName(MeritShopRowList, slot, "rarity"), .value = row.rarity});
+  out.push_back(
+      {.name = screens::listEntryName(MeritShopRowList, slot, "stuck"), .value = row.stuck});
+  out.push_back({.name = screens::listEntryName(MeritShopRowList, slot, "icon"),
+                 .value = std::move(row.icon)});
+  out.push_back({.name = screens::listEntryName(MeritShopRowList, slot, "icon_rect"),
                  .value = std::move(row.iconRect)});
 }
 
@@ -188,7 +191,7 @@ screens::ScreenSettings meritShopSettings(const MeritShopView& view, const Merit
                                                       : names.species(visit.keeperSpecies)},
       {.name = "merit_shop.player",
        .value = player ? playerDisplayName(view.session) : std::string{}},
-      {.name = "merit_shop.line_key", .value = shop.talk().lineKey(lineOf(shop, visit))},
+      {.name = "merit_shop.line_key", .value = shop.talk().lineKey(meritLineOf(shop, visit))},
       {.name = "merit_shop.shopvar", .value = static_cast<double>(visit.worth)},
       {.name = "merit_shop.choice", .value = static_cast<double>(visit.choice)},
       // createShopBitsBox(0) at state 3, closed with the visit at state 6.

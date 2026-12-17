@@ -7,10 +7,11 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
-#include <cstdlib>
 #include <string>
 #include <string_view>
 #include <vector>
+
+#include "TestSupportKtx2.hpp"
 
 using dwe::assets::checkPlain2dKtx2;
 using dwe::assets::decodeKtx2;
@@ -31,19 +32,6 @@ struct Ktx2Shape {
   bool basis = false; // UASTC, as dwx cook writes it; otherwise uncompressed RGBA8
   bool zstd = false;  // supercompressed with Zstd
 };
-
-std::vector<std::byte> writtenBytes(ktxTexture2* texture) {
-  ktx_uint8_t* written = nullptr;
-  ktx_size_t size = 0;
-  const KTX_error_code result = ktxTexture2_WriteToMemory(texture, &written, &size);
-  ktxTexture2_Destroy(texture);
-  REQUIRE(result == KTX_SUCCESS);
-  const auto* begin = reinterpret_cast<const std::byte*>(written);
-  std::vector<std::byte> bytes{begin, begin + size};
-  // NOLINTNEXTLINE(cppcoreguidelines-no-malloc,cppcoreguidelines-owning-memory): libktx allocates it with malloc
-  std::free(written);
-  return bytes;
-}
 
 // A KTX2 texture with one level, white, written by libktx.
 std::vector<std::byte> ktx2Of(const Ktx2Shape& shape) {
@@ -71,7 +59,7 @@ std::vector<std::byte> ktx2Of(const Ktx2Shape& shape) {
   if (shape.zstd) {
     REQUIRE(ktxTexture2_DeflateZstd(texture, 1) == KTX_SUCCESS);
   }
-  return writtenBytes(texture);
+  return dwe::test_support::ktx2FileOf(texture);
 }
 
 // A 4x4 KTX2 texture with one uncompressed RGBA8 level.

@@ -1,3 +1,4 @@
+#include <SessionConstants.hpp>
 #include <ShopStall.hpp>
 
 #include <algorithm>
@@ -5,11 +6,7 @@
 
 namespace dwe::session {
 
-namespace {
-
-constexpr std::string_view StallsKey = "stalls";
-
-} // namespace
+namespace {} // namespace
 
 std::vector<ShopStall> readShopStalls(assets::YamlReader& reader, const core::YamlNode& section) {
   std::vector<ShopStall> stalls;

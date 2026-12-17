@@ -17,6 +17,7 @@
 #include <utility>
 #include <vector>
 
+#include "AdapterRig.hpp"
 #include "adapter_fixture.hpp"
 #include "app_flow.hpp"
 #include "packages/game/evolution/tests/fixture.hpp"
@@ -34,11 +35,11 @@ using dwe::game::save::SlotId;
 using dwe::game::save::SlotKind;
 using dwe::session::GameSession;
 using dwe::session::InventoryAdapter;
-using dwe::session::InventoryAdapterDesc;
 using dwe::session::SessionSystem;
 using dwe::session::testing::careFor;
 using dwe::session::testing::errorOf;
 using dwe::session::testing::evolutionAdapter;
+using dwe::session::testing::fixtureInventory;
 using dwe::session::testing::newGameWith;
 using dwe::session::testing::TestPacks;
 
@@ -47,16 +48,16 @@ constexpr SlotId EmptySlot{.kind = SlotKind::Manual, .index = 2};
 
 // A game as the flow holds it: a session with its bag. It counts the games alive, so a test can
 // see that two never are.
-struct Game {
-  explicit Game(std::unique_ptr<GameSession> played, InventoryAdapter* bag)
+struct AppFlowGame {
+  explicit AppFlowGame(std::unique_ptr<GameSession> played, InventoryAdapter* bag)
       : session(std::move(played)), inventory(bag) {
     ++alive;
   }
-  Game(const Game&) = delete;
-  Game& operator=(const Game&) = delete;
-  Game(Game&&) = delete;
-  Game& operator=(Game&&) = delete;
-  ~Game() { --alive; }
+  AppFlowGame(const AppFlowGame&) = delete;
+  AppFlowGame& operator=(const AppFlowGame&) = delete;
+  AppFlowGame(AppFlowGame&&) = delete;
+  AppFlowGame& operator=(AppFlowGame&&) = delete;
+  ~AppFlowGame() { --alive; }
 
   [[nodiscard]] dwe::core::Result<void> saveTo(SlotId slot) const {
     return session->saves().save(slot);
@@ -73,32 +74,29 @@ struct Game {
 
 // The app flow over bare sessions with a bag: a new game, or the save in a slot of `storage`.
 // `whileStarting` runs while a game starts.
-AppFlow<Game> flowOn(const TestPacks& packs, MemorySaveStorage& storage,
-                     std::function<void()> whileStarting = {}) {
-  return AppFlow<Game>{[&packs, &storage, whileStarting = std::move(whileStarting)](
-                           const PlayStart& start) -> dwe::core::Result<std::unique_ptr<Game>> {
-    if (whileStarting) {
-      whileStarting();
-    }
-    const TableFixture forms;
-    auto evolution = evolutionAdapter(packs, forms);
-    auto inventory =
-        std::make_unique<InventoryAdapter>(InventoryAdapterDesc{.files = &packs.files(),
-                                                                .items = items::fixtureItems(),
-                                                                .effects = items::fixtureEffects(),
-                                                                .evolution = evolution.get()});
-    InventoryAdapter* bag = inventory.get();
-    std::vector<std::unique_ptr<SessionSystem>> systems;
-    systems.push_back(std::move(evolution));
-    systems.push_back(std::move(inventory));
-    auto session = newGameWith(packs, std::move(systems), &storage);
-    if (start.load) {
-      if (auto loaded = session->saves().load(*start.load); !loaded) {
-        return std::unexpected{loaded.error()};
-      }
-    }
-    return std::make_unique<Game>(std::move(session), bag);
-  }};
+AppFlow<AppFlowGame> flowOn(const TestPacks& packs, MemorySaveStorage& storage,
+                            std::function<void()> whileStarting = {}) {
+  return AppFlow<AppFlowGame>{
+      [&packs, &storage, whileStarting = std::move(whileStarting)](
+          const PlayStart& start) -> dwe::core::Result<std::unique_ptr<AppFlowGame>> {
+        if (whileStarting) {
+          whileStarting();
+        }
+        const TableFixture forms;
+        auto evolution = evolutionAdapter(packs, forms);
+        auto inventory = fixtureInventory(packs, evolution.get());
+        InventoryAdapter* bag = inventory.get();
+        std::vector<std::unique_ptr<SessionSystem>> systems;
+        systems.push_back(std::move(evolution));
+        systems.push_back(std::move(inventory));
+        auto session = newGameWith(packs, std::move(systems), &storage);
+        if (start.load) {
+          if (auto loaded = session->saves().load(*start.load); !loaded) {
+            return std::unexpected{loaded.error()};
+          }
+        }
+        return std::make_unique<AppFlowGame>(std::move(session), bag);
+      }};
 }
 
 std::int64_t freshClock(const TestPacks& packs) {
@@ -135,7 +133,7 @@ TEST_CASE("the app goes from the title screen to a game and back with nothing le
 
   flow.toTitle();
   CHECK(flow.playing() == nullptr);
-  CHECK(Game::alive == 0);
+  CHECK(AppFlowGame::alive == 0);
 
   const auto newOne = flow.play({});
   REQUIRE_MESSAGE(newOne.has_value(), errorOf(newOne));
@@ -150,7 +148,7 @@ TEST_CASE("the app goes from the title screen to a game and back with nothing le
   CHECK(flow.playing()->session->clock().elapsedFrames() > savedClock);
   CHECK(flow.playing()->session->saves().homeSlot() == FirstSlot);
   CHECK(flow.playing()->tonics() == 3);
-  CHECK(Game::alive == 1);
+  CHECK(AppFlowGame::alive == 1);
 }
 
 TEST_CASE("a load that fails leaves the app at the title screen, from the title or a game") {
@@ -172,7 +170,7 @@ TEST_CASE("a load that fails leaves the app at the title screen, from the title 
               {.load = EmptySlot, .backup = false, .saveTo = std::nullopt, .choice = std::nullopt})
           .has_value());
   CHECK(flow.playing() == nullptr);
-  CHECK(Game::alive == 0);
+  CHECK(AppFlowGame::alive == 0);
   const auto file = storage.read("slot_02.yaml");
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   CHECK_FALSE(file->has_value());
@@ -189,7 +187,7 @@ TEST_CASE("a new game in a slot is saved to it as it starts, or does not start")
   CHECK_FALSE(flow.play(inFirst).has_value());
   CHECK(flow.saveFailed());
   CHECK(flow.playing() == nullptr);
-  CHECK(Game::alive == 0);
+  CHECK(AppFlowGame::alive == 0);
   CHECK_FALSE(storage.read("slot_01.yaml").value().has_value());
 
   const auto started = flow.play(inFirst);
@@ -237,8 +235,8 @@ TEST_CASE("the game being played is gone before the next one starts") {
   const TestPacks packs;
   MemorySaveStorage storage;
   std::vector<int> aliveWhileStarting;
-  auto flow =
-      flowOn(packs, storage, [&aliveWhileStarting] { aliveWhileStarting.push_back(Game::alive); });
+  auto flow = flowOn(packs, storage,
+                     [&aliveWhileStarting] { aliveWhileStarting.push_back(AppFlowGame::alive); });
   REQUIRE(flow.play({}).has_value());
   REQUIRE(flow.play({}).has_value());
   CHECK(aliveWhileStarting == std::vector<int>{0, 0});
@@ -250,8 +248,8 @@ TEST_CASE("every game goes through the ending hook before it ends, while it is s
   MemorySaveStorage storage;
   auto flow = flowOn(packs, storage);
   std::vector<int> ended;
-  flow.setBeforeEnd([&ended](Game& game) {
-    ended.push_back(Game::alive);
+  flow.setBeforeEnd([&ended](AppFlowGame& game) {
+    ended.push_back(AppFlowGame::alive);
     CHECK(game.session->playing());
   });
   flow.toTitle();
@@ -260,5 +258,5 @@ TEST_CASE("every game goes through the ending hook before it ends, while it is s
   REQUIRE(flow.play({}).has_value());
   flow.toTitle();
   CHECK(ended == std::vector<int>{1, 1});
-  CHECK(Game::alive == 0);
+  CHECK(AppFlowGame::alive == 0);
 }

@@ -21,22 +21,20 @@
 #include <utility>
 
 #include "CheckedYaml.hpp"
+#include "FormatsTestErrors.hpp"
 
 namespace lua_reader {
 
 namespace script = dwe::formats::script;
 
-template <typename T>
-inline std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::formats::test::errorOf;
 
-struct Prepared {
+struct PreparedYaml {
   script::ScriptListing listing;
   script::StructuredScript structured;
 };
 
-inline Prepared prepare(std::string_view yaml) {
+inline PreparedYaml prepare(std::string_view yaml) {
   const auto node = dwe::core::parseYaml(yaml);
   REQUIRE_MESSAGE(node.has_value(), errorOf(node));
   auto listing = script::readScriptListing(*node);
@@ -46,7 +44,7 @@ inline Prepared prepare(std::string_view yaml) {
   return {.listing = std::move(*listing), .structured = std::move(*structured)};
 }
 
-inline script::ScriptLookup lookupOf(const std::map<std::uint16_t, Prepared>& prepared) {
+inline script::ScriptLookup lookupOf(const std::map<std::uint16_t, PreparedYaml>& prepared) {
   return [&prepared](std::uint16_t id) -> std::optional<script::WalkableScript> {
     const auto found = prepared.find(id);
     if (found == prepared.end()) {

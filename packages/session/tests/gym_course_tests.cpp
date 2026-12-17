@@ -44,6 +44,7 @@ using dwe::game::gym::GymInput;
 using dwe::game::gym::SessionRecord;
 using dwe::session::testing::newGameWith;
 using dwe::session::testing::TestPacks;
+using dwe::session::testing::Tick;
 
 namespace {
 
@@ -53,9 +54,8 @@ constexpr std::int32_t Step = 10;
 // Clip ids 0 to this, every clip of the courses.
 constexpr std::int32_t ClipCount = 64;
 constexpr std::size_t ClipFrames = 16;
-constexpr double Tick = 1.0 / 60.0;
 // Long enough for the walk there, the session, the count and the walk back.
-constexpr int MaxTicks = 60 * 600;
+constexpr int GymMaxTicks = 60 * 600;
 // The count's box takes a confirm this often, as a player who reads it.
 constexpr int ConfirmEvery = 30;
 // The record reads whole units each frame: a few frames' rounding.
@@ -118,11 +118,26 @@ private:
 };
 
 // A whole session of a course of the game pack, on a field of its own.
-struct Played {
+struct GymPlayed {
   SessionRecord record;
   bool finished = false;
   // The ground the player covered during the session.
   float playerPath = 0.0F;
+};
+
+// A new game of the game pack with the gym adapter in it.
+struct GymCourseSession {
+  GymCourseSession() {
+    auto gym = std::make_unique<dwe::session::GymAdapter>();
+    adapter = gym.get();
+    std::vector<std::unique_ptr<dwe::session::SessionSystem>> systems;
+    systems.push_back(std::move(gym));
+    session = newGameWith(packs, std::move(systems));
+  }
+
+  TestPacks packs;
+  const dwe::session::GymAdapter* adapter = nullptr;
+  std::unique_ptr<dwe::session::GameSession> session;
 };
 
 const CourseRules& courseOf(const dwe::game::gym::GymRules& rules, std::string_view map,
@@ -132,13 +147,10 @@ const CourseRules& courseOf(const dwe::game::gym::GymRules& rules, std::string_v
   return *found;
 }
 
-Played play(std::string_view map, std::string_view id) {
-  const TestPacks packs;
-  auto gym = std::make_unique<dwe::session::GymAdapter>();
-  const dwe::session::GymAdapter& adapter = *gym;
-  std::vector<std::unique_ptr<dwe::session::SessionSystem>> systems;
-  systems.push_back(std::move(gym));
-  const auto session = newGameWith(packs, std::move(systems));
+GymPlayed play(std::string_view map, std::string_view id) {
+  const GymCourseSession gymRun;
+  const dwe::session::GymAdapter& adapter = *gymRun.adapter;
+  const auto& session = gymRun.session;
   const dwe::game::gym::GymRules& rules = adapter.rules();
   const CourseRules& course = courseOf(rules, map, id);
 
@@ -154,8 +166,8 @@ Played play(std::string_view map, std::string_view id) {
   FieldPorts ports{{.session = session.get(), .field = &field, .rules = &rules}};
   CourseRun run{rules, course, false};
   const double frameSeconds = 1.0 / session->clock().rules().framesPerSecond;
-  Played played;
-  for (int tick = 0; tick < MaxTicks && !run.finished(); ++tick) {
+  GymPlayed played;
+  for (int tick = 0; tick < GymMaxTicks && !run.finished(); ++tick) {
     const bool counting = run.record().award.has_value();
     const bool during = run.record().frames > 0 && !counting;
     const glm::vec3 before = field.actors().host().state().position;
@@ -192,7 +204,7 @@ constexpr std::int32_t carried(std::int32_t frames) {
 }
 
 void check(std::string_view map, std::string_view id, const Expected& expected) {
-  const Played played = play(map, id);
+  const GymPlayed played = play(map, id);
   const SessionRecord& record = played.record;
   INFO(map, " ", id, ": frames ", record.frames, ", path ", record.path, ", offset ",
        record.maxOffset, ", player ", played.playerPath);
@@ -322,12 +334,9 @@ namespace {
 
 // Frames the clock ran over a whole town gym boulder session; a skipped one cancels on frame one.
 std::int64_t clockOverCourse(dwe::session::ClockShare share, bool skipped) {
-  const TestPacks packs;
-  auto gym = std::make_unique<dwe::session::GymAdapter>();
-  const dwe::session::GymAdapter& adapter = *gym;
-  std::vector<std::unique_ptr<dwe::session::SessionSystem>> systems;
-  systems.push_back(std::move(gym));
-  const auto session = newGameWith(packs, std::move(systems));
+  const GymCourseSession gymRun;
+  const dwe::session::GymAdapter& adapter = *gymRun.adapter;
+  const auto& session = gymRun.session;
   session->world().shareClock(share);
   const dwe::game::gym::GymRules& rules = adapter.rules();
   const CourseRules& course = courseOf(rules, "trai00", "hp");
@@ -344,7 +353,7 @@ std::int64_t clockOverCourse(dwe::session::ClockShare share, bool skipped) {
   const double frameSeconds = 1.0 / session->clock().rules().framesPerSecond;
   const std::int64_t before = session->clock().elapsedFrames();
   field.stage().holds().holdForScript(true);
-  for (int tick = 0; tick < MaxTicks && !run.finished(); ++tick) {
+  for (int tick = 0; tick < GymMaxTicks && !run.finished(); ++tick) {
     const bool counting = run.record().award.has_value();
     const bool skip = skipped && !counting && run.record().frames > 0;
     run.tick(ports, Tick, frameSeconds,
@@ -379,14 +388,9 @@ TEST_CASE("training check: in co-op a course frees its player when its award is 
 }
 
 TEST_CASE("training check: every course of the game pack has its check here") {
-  const TestPacks packs;
-  auto gym = std::make_unique<dwe::session::GymAdapter>();
-  const dwe::session::GymAdapter& adapter = *gym;
-  std::vector<std::unique_ptr<dwe::session::SessionSystem>> systems;
-  systems.push_back(std::move(gym));
-  const auto session = newGameWith(packs, std::move(systems));
+  const GymCourseSession gymRun;
   std::vector<std::string> courses;
-  for (const CourseRules& course : adapter.rules().courses) {
+  for (const CourseRules& course : gymRun.adapter->rules().courses) {
     courses.push_back(course.map + " " + course.id);
   }
   // A new course needs a test above and a route in packages/testing/autotest/training.

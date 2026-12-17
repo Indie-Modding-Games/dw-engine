@@ -17,18 +17,14 @@
 
 #include "actors/ActorPoses.hpp"
 #include "actors/FieldCast.hpp"
+#include "battle/BattleVisualNumbers.hpp"
 #include "battle/BattleVisuals.hpp"
 #include "camera/FieldCamera.hpp"
 #include "scene/FieldCore.hpp"
 
 namespace dwe::app {
 
-namespace {
-
-constexpr float Percent = 100.0F;
-constexpr float SignLift = 113.0F;
-
-} // namespace
+namespace {} // namespace
 
 std::optional<glm::vec2> FighterViews::fighterFeetOnWindow(std::optional<std::int32_t> npc) const {
   const FieldActor* actor = cast_.fighterActor(npc);

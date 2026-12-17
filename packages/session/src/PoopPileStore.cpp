@@ -1,6 +1,7 @@
 #include <CoreLog.hpp>
 #include <GameSession.hpp>
 #include <PoopPileStore.hpp>
+#include <SessionConstants.hpp>
 #include <YamlReader.hpp>
 
 #include <string>
@@ -17,18 +18,6 @@ using core::YamlNode;
 using game::partner::PoopPile;
 using game::partner::PoopPiles;
 using game::partner::Tile;
-
-constexpr std::string_view CursorKey = "cursor";
-constexpr std::string_view PilesKey = "piles";
-constexpr std::string_view SlotKey = "slot";
-constexpr std::string_view MapKey = "map";
-constexpr std::string_view XKey = "x";
-constexpr std::string_view YKey = "y";
-constexpr std::string_view SizeKey = "size";
-
-YamlNode integerNode(std::int64_t value) {
-  return YamlNode::scalar(std::to_string(value));
-}
 
 YamlNode pileNode(std::size_t slot, const PoopPile& pile) {
   YamlNode entry = YamlNode::mapping();

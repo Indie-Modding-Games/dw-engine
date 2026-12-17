@@ -20,7 +20,7 @@ namespace {
 using dwe::game::partner::Condition;
 using dwe::game::partner::Stat;
 
-dwe::session::PartnerView partner() {
+dwe::session::PartnerView statusPartner() {
   dwe::session::PartnerView view;
   view.species = "hero";
   view.ageDays = 4;
@@ -54,7 +54,7 @@ TEST_CASE("the status page shows what the original's does, in its order") {
   species.digimon.push_back(hero);
   const dwe::screens::NameKeys names{&species, nullptr, nullptr};
 
-  const auto view = dwe::screens::partnerStatusViewOf(partner(), names);
+  const auto view = dwe::screens::partnerStatusViewOf(statusPartner(), names);
   CHECK(view.nameKey == "species.digimon_names.hero");
   CHECK(view.ageDays == 4);
   CHECK(view.weight == 21);
@@ -104,7 +104,7 @@ TEST_CASE("the status page shows what the original's does, in its order") {
 TEST_CASE("the status page names the species' favourite food, empty for a species without one") {
   const auto& items = dwe::game::inventory::testing::fixtureItems();
   const dwe::screens::NameKeys names{nullptr, &items, nullptr};
-  auto view = dwe::screens::partnerStatusViewOf(partner(), names);
+  auto view = dwe::screens::partnerStatusViewOf(statusPartner(), names);
   CHECK(view.favoriteFoodKey.empty());
   dwe::screens::setFavoriteFood(view, dwe::game::inventory::testing::Bun, names);
   CHECK(view.favoriteFoodKey == names.item(dwe::game::inventory::testing::Bun));
@@ -123,7 +123,7 @@ TEST_CASE("the status page names the species' favourite food, empty for a specie
 
 TEST_CASE("the status page's extras carry the tiredness and the care mistakes the original hides") {
   const dwe::screens::NameKeys names{nullptr, nullptr, nullptr};
-  const auto view = dwe::screens::partnerStatusViewOf(partner(), names);
+  const auto view = dwe::screens::partnerStatusViewOf(statusPartner(), names);
   CHECK(view.tiredness == dwe::screens::MeterView{.labelKey = "partner_menu.tiredness",
                                                   .value = 35,
                                                   .min = 0,
@@ -157,7 +157,7 @@ TEST_CASE("the status page's extras carry the tiredness and the care mistakes th
 
 TEST_CASE("the status page's extras carry the battles, the lifetime, the evolution counter and the "
           "waking hours") {
-  auto partnerView = partner();
+  auto partnerView = statusPartner();
   partnerView.record.battles = 7;
   partnerView.lifetimeHoursLeft = 353;
   partnerView.record.evolutionHours = 5;

@@ -14,8 +14,8 @@ namespace dwe::app {
 
 namespace {
 
-constexpr std::string_view Revision = "tournament_bracket.revision";
-constexpr std::string_view Prefix = "tournament_bracket.";
+constexpr std::string_view BracketRevision = "tournament_bracket.revision";
+constexpr std::string_view BracketPrefix = "tournament_bracket.";
 // playSound(8, n): the board's sounds are in the map's slot, where loadMapSounds(0x10) put them.
 constexpr std::int64_t BoardSoundSlot = 8;
 // The engine's texts of the board (localization/<language>/tournament.yaml), shown by skins that
@@ -27,15 +27,15 @@ constexpr std::string_view ChampionKey = "tournament.bracket.champion";
 constexpr std::string_view CupKey = "tournament.bracket.cup";
 constexpr std::size_t FinalRound = 2;
 
-std::string setting(std::string_view name) {
-  return std::format("{}{}", Prefix, name);
+std::string bracketSetting(std::string_view name) {
+  return std::format("{}{}", BracketPrefix, name);
 }
 
 std::string rectOf(const game::tournament::BracketCell& cell) {
   return std::format("{} {} {} {}", cell.u, cell.v, cell.width, cell.height);
 }
 
-const char* phaseName(std::uint8_t phase) {
+const char* bracketPhaseName(std::uint8_t phase) {
   constexpr std::array<const char*, 4> Names{"hidden", "intro", "board", "tail"};
   return phase < Names.size() ? Names.at(phase) : "?";
 }
@@ -80,12 +80,12 @@ std::string pageSource(const game::tournament::BracketRules& rules, std::int32_t
 void pushSprite(screens::ScreenSettings& out, const std::string& base, const auto& shown,
                 const game::tournament::BracketRules& rules,
                 const game::tournament::BracketCell& cell) {
-  out.push_back({.name = setting(base + "x"), .value = static_cast<double>(shown.x)});
-  out.push_back({.name = setting(base + "y"), .value = static_cast<double>(shown.y)});
+  out.push_back({.name = bracketSetting(base + "x"), .value = static_cast<double>(shown.x)});
+  out.push_back({.name = bracketSetting(base + "y"), .value = static_cast<double>(shown.y)});
   out.push_back(
-      {.name = setting(base + "src"), .value = pageSource(rules, cell.page, cell.palette)});
-  out.push_back({.name = setting(base + "rect"), .value = rectOf(cell)});
-  out.push_back({.name = setting(base + "flip"), .value = shown.flipped});
+      {.name = bracketSetting(base + "src"), .value = pageSource(rules, cell.page, cell.palette)});
+  out.push_back({.name = bracketSetting(base + "rect"), .value = rectOf(cell)});
+  out.push_back({.name = bracketSetting(base + "flip"), .value = shown.flipped});
 }
 
 std::string speciesName(const TournamentBracketScreenDesc& desc, std::int32_t number) {
@@ -146,7 +146,7 @@ bool TournamentBracketScreen::open() {
   animation_->startIntro();
   phase_ = Phase::Intro;
   seconds_ = 0.0;
-  screens::publish(*desc_.ui, settings(), Revision);
+  screens::publish(*desc_.ui, settings(), BracketRevision);
   desc_.ui->show(TournamentBracketDocument);
   core::logInfo("[port:tournament] STD_addBracketIntro (std_main.c:3672): cup {} card '{}'",
                 tournament->run().cup(), cup_.card);
@@ -170,7 +170,7 @@ void TournamentBracketScreen::show(game::tournament::BracketShow show) {
   phase_ = Phase::Board;
   tailFrames_ = 0;
   seconds_ = 0.0;
-  screens::publish(*desc_.ui, settings(), Revision);
+  screens::publish(*desc_.ui, settings(), BracketRevision);
   desc_.ui->show(TournamentBracketDocument);
 }
 
@@ -214,7 +214,7 @@ void TournamentBracketScreen::tick(double seconds) {
     changed = true;
   }
   if (changed && phase_ != Phase::Hidden) {
-    screens::publish(*desc_.ui, settings(), Revision);
+    screens::publish(*desc_.ui, settings(), BracketRevision);
   }
 }
 
@@ -256,13 +256,14 @@ void TournamentBracketScreen::frame() {
 
 void TournamentBracketScreen::hide() {
   phase_ = Phase::Hidden;
-  screens::publish(*desc_.ui, settings(), Revision);
+  screens::publish(*desc_.ui, settings(), BracketRevision);
   desc_.ui->hide(TournamentBracketDocument);
 }
 
 screens::ScreenSettings TournamentBracketScreen::settings() const {
   screens::ScreenSettings out{
-      {.name = setting("phase"), .value = std::string{phaseName(std::to_underlying(phase_))}},
+      {.name = bracketSetting("phase"),
+       .value = std::string{bracketPhaseName(std::to_underlying(phase_))}},
   };
   if (phase_ == Phase::Hidden || !animation_) {
     return out;
@@ -271,23 +272,23 @@ screens::ScreenSettings TournamentBracketScreen::settings() const {
   const game::tournament::BracketLayout& layout =
       *desc_.tournament->tables().arenas().bracketLayout();
   const auto number = [](auto value) { return static_cast<double>(value); };
-  out.push_back({.name = setting("fade"), .value = number(view.fade)});
-  out.push_back({.name = setting("card"), .value = number(view.card)});
-  out.push_back({.name = setting("shade"), .value = number(view.shade)});
-  out.push_back({.name = setting("intro"), .value = view.intro});
+  out.push_back({.name = bracketSetting("fade"), .value = number(view.fade)});
+  out.push_back({.name = bracketSetting("card"), .value = number(view.card)});
+  out.push_back({.name = bracketSetting("shade"), .value = number(view.shade)});
+  out.push_back({.name = bracketSetting("intro"), .value = view.intro});
   // fadeToBlack(10) after the champion's climb.
   const double blackout =
       phase_ == Phase::Tail && rules_->championFadeFrames > 0
           ? std::min(1.0, number(tailFrames_) / number(rules_->championFadeFrames))
           : 0.0;
-  out.push_back({.name = setting("blackout"), .value = blackout});
-  out.push_back({.name = setting("board"), .value = std::format("/{}", rules_->board)});
-  out.push_back({.name = setting("card_src"),
+  out.push_back({.name = bracketSetting("blackout"), .value = blackout});
+  out.push_back({.name = bracketSetting("board"), .value = std::format("/{}", rules_->board)});
+  out.push_back({.name = bracketSetting("card_src"),
                  .value = cup_.card.empty() ? std::string{} : std::format("/{}", cup_.card)});
-  out.push_back({.name = setting("label"),
+  out.push_back({.name = bracketSetting("label"),
                  .value = label(phase_ == Phase::Intro, showing_.show, showing_.round)});
   const std::array<localization::TextArgument, 1> cup{{{.name = "grade", .value = cup_.grade}}};
-  out.push_back({.name = setting("cup"),
+  out.push_back({.name = bracketSetting("cup"),
                  .value = cup_.grade.empty() ? std::string{} : localization::tr(CupKey, cup)});
   for (std::size_t slot = 0; slot < view.slots.size(); ++slot) {
     const auto& shown = view.slots.at(slot);
@@ -295,26 +296,28 @@ screens::ScreenSettings TournamentBracketScreen::settings() const {
         game::tournament::bracketSpriteCell(layout, shown.species, shown.face);
     const std::string base = std::format("slot.{}.", slot);
     pushSprite(out, base, shown, *rules_, cell);
-    out.push_back(
-        {.name = setting(base + "name"), .value = speciesName(desc_, cup_.species.at(slot))});
+    out.push_back({.name = bracketSetting(base + "name"),
+                   .value = speciesName(desc_, cup_.species.at(slot))});
   }
-  out.push_back({.name = setting("shots"), .value = number(view.shots.size())});
+  out.push_back({.name = bracketSetting("shots"), .value = number(view.shots.size())});
   for (std::size_t shot = 0; shot < view.shots.size(); ++shot) {
     const auto& shown = view.shots[shot];
     const game::tournament::BracketCell cell =
         game::tournament::bracketShotCell(layout, shown.species);
     const std::string base = std::format("shot.{}.", shot);
     pushSprite(out, base, shown, *rules_, cell);
-    out.push_back({.name = setting(base + "doubled"), .value = shown.doubled});
+    out.push_back({.name = bracketSetting(base + "doubled"), .value = shown.doubled});
   }
-  out.push_back({.name = setting("flashes"), .value = number(view.flashes.size())});
-  out.push_back({.name = setting("flash_src"),
+  out.push_back({.name = bracketSetting("flashes"), .value = number(view.flashes.size())});
+  out.push_back({.name = bracketSetting("flash_src"),
                  .value = pageSource(*rules_, rules_->flash.page, rules_->flash.palette)});
-  out.push_back({.name = setting("flash_rect"), .value = rectOf(rules_->flash)});
+  out.push_back({.name = bracketSetting("flash_rect"), .value = rectOf(rules_->flash)});
   for (std::size_t flash = 0; flash < view.flashes.size(); ++flash) {
     const auto& slot = view.slots.at(view.flashes[flash]);
-    out.push_back({.name = setting(std::format("flash.{}.x", flash)), .value = number(slot.x)});
-    out.push_back({.name = setting(std::format("flash.{}.y", flash)), .value = number(slot.y)});
+    out.push_back(
+        {.name = bracketSetting(std::format("flash.{}.x", flash)), .value = number(slot.x)});
+    out.push_back(
+        {.name = bracketSetting(std::format("flash.{}.y", flash)), .value = number(slot.y)});
   }
   return out;
 }

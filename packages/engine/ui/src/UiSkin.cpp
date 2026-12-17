@@ -15,13 +15,13 @@
 namespace dwe::ui {
 namespace {
 
-constexpr std::size_t MaxNameLength = 64;
+constexpr std::size_t SkinMaxNameLength = 64;
 constexpr std::size_t RectangleValues = 4;
 constexpr std::size_t SizeValues = 2;
 
 // A name the style sheets use (a sprite sheet, a sprite): an RCSS identifier.
 bool isStyleName(std::string_view name) {
-  return !name.empty() && name.size() <= MaxNameLength && name.front() >= 'a' &&
+  return !name.empty() && name.size() <= SkinMaxNameLength && name.front() >= 'a' &&
          name.front() <= 'z' && std::ranges::all_of(name, [](char c) {
            return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-';
          });
@@ -167,7 +167,7 @@ std::optional<SkinSpriteSheet> readSpriteSheet(assets::YamlReader& reader,
 
 // An element id of a document: what RML accepts in id="..." and the scripts look up.
 bool isElementId(std::string_view id) {
-  return !id.empty() && id.size() <= MaxNameLength && std::ranges::all_of(id, [](char c) {
+  return !id.empty() && id.size() <= SkinMaxNameLength && std::ranges::all_of(id, [](char c) {
     return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' ||
            c == '-';
   });

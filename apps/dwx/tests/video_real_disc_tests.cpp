@@ -18,6 +18,7 @@
 #include <string>
 #include <string_view>
 
+#include "FormatsTestErrors.hpp"
 #include "UserDisc.hpp"
 #include "disc_description.hpp"
 #include "extractor.hpp"
@@ -27,12 +28,9 @@ using namespace dwe::dwx;
 
 namespace {
 
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
+using dwe::formats::test::errorOf;
 
-std::string textOf(std::span<const std::byte> bytes) {
+std::string videoDiscTextOf(std::span<const std::byte> bytes) {
   std::string text;
   for (const std::byte value : bytes) {
     text += static_cast<char>(value);
@@ -63,7 +61,7 @@ TEST_CASE("the user's disc: every movie is extracted without unknowns") {
     REQUIRE(extraction->outputs.size() == 3);
 
     const auto& document = extraction->outputs.back();
-    const auto yaml = dwe::core::parseYaml(textOf(document.bytes));
+    const auto yaml = dwe::core::parseYaml(videoDiscTextOf(document.bytes));
     REQUIRE(yaml.has_value());
     const auto* video = yaml->find("video");
     CHECK(video->find("width")->text() == "320");

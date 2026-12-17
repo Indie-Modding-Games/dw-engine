@@ -1,44 +1,59 @@
 name: Release
 
-# Every push to main (a merged pull request) publishes a prerelease, the launcher's «Pruebas»
-# channel: the game packages for the launcher (no game data) for Linux, Windows and macOS, the
-# launcher's installers (AppImage and .deb, the Windows NSIS installer, the macOS .dmg), the
-# Android APKs (one per ABI, android.yml), their signatures, game-manifest.json and latest.json. A
-# merge that only touches documentation, tests or the CI's own files publishes nothing. Actions >
-# Release > Run workflow does the same for main's tip by hand. The pr-caches job also keeps the
-# compiler caches ci.yml's pull request checks start from.
+# Every push to main (a pull request merged by the merge queue) publishes a prerelease, the
+# launcher's «Pruebas» channel: the game packages for the launcher (no game data) for Linux, Windows
+# and Apple silicon Macs, the launcher's installers (AppImage and .deb, the Windows NSIS installer,
+# the macOS .dmg), the Android APKs (one per ABI, android.yml), their signatures,
+# game-manifest.json and latest.json. A merge that only touches documentation, tests or the CI's own
+# files publishes nothing. Actions > Release > Run workflow does the same for main's tip by hand.
+# The pr-caches job also keeps the compiler caches ci.yml's checks start from.
 #
 # Two ways to the same files, per computer, and the run's summary says which one each took:
-#   - promotion (2-4 min): the pull request's CI already built the game packages (ci.yml's package
-#     jobs) from the tree main now has, since main only takes pull requests that are up to date
-#     with it. plan finds them (packages/tooling/ci/packages.py) and publish signs them and
-#     publishes them as they are. A pull request builds Linux and Windows, and macOS only when it
-#     touches the macOS build;
-#   - build, for the computers without such a package (macOS usually, a fork's pull request, one
-#     merged before its packages were built, a failed or expired package): the game job builds
-#     only those here, as the package jobs do (~10-12 min for all). A run by hand with "full
-#     build" and the Monday one build every computer.
+#   - promotion (2-4 min): the merge queue already built the game packages (ci.yml's package jobs)
+#     from the tree main now has, since main moves to the very commit the queue tested. plan finds
+#     them (packages/tooling/ci/packages.py) and the publish jobs sign them and publish them as they
+#     are. The queue builds Linux and Windows, and Apple silicon only when the pull request touches
+#     the macOS build;
+#   - build, for the computers without such a package (Apple silicon usually, a merge made without
+#     the queue, a failed or expired package): the game and game-mac jobs build only those here, as
+#     the package jobs do (~10-12 min for Linux and Windows). A run by hand with "full build" and
+#     the Monday one build every computer, the Intel Mac too.
+# The Intel Mac package is built only by those full builds and when promote.yml makes a release
+# stable, which adds it to the release first: the stable channel always has it, a prerelease
+# usually does not.
 # The launcher, and apart from it the APKs, are built only when what they are built from changed
 # since the previous release (packages/tooling/ci/launcher_reuse.sh); otherwise that release's files, the
 # same version and already signed, are published again. The APKs carry the game, so a change to the
-# game rebuilds them too, in parallel with the rest (~20 min with warm caches).
+# game's code rebuilds them too, in parallel with the rest (~20 min with warm caches); a change to
+# the packs' data alone does not (the phone takes the packs from the android-aarch64 package).
 #
-# The version needs no one (packages/tooling/ci/release.py version): <CMakeLists.txt's version>-beta.<N>, N
-# the commits on main, and the tag is v<version>. A newer merge cancels the run of an older one:
-# only the newest commit gets a release, and a cancelled run leaves at most a draft, which the next
-# run deletes. promote.yml later makes a tested prerelease the stable release, with the same files.
-# apps/docs/modules/apps/launcher.md explains the versions and the channels.
+# One computer never waits for another. publish publishes the release as soon as Linux and Windows
+# (and the APKs when they are reused) are signed and checked; publish-mac adds the Macs and
+# publish-android the APKs and the phone's packs to that same release when they are built, each
+# rewriting game-manifest.json and latest.json after its files are up
+# (packages/tooling/ci/release_join.py). A launcher takes a computer's update only from a release
+# whose manifest names its package and has the file (apps/launcher/src-tauri/src/releases.rs), so a
+# missing or failed computer stays on the newest release that has it, and "Re-run failed jobs" adds
+# it later. The version needs no one (packages/tooling/ci/release.py version):
+# <CMakeLists.txt's version>-beta.<N>, N the commits on main, and the tag is v<version>. plan tags
+# the commit at once, while it is still main's newest: GitHub refuses this workflow's token a new
+# tag on a commit whose workflow files differ from main's, which a re-run after such a change would
+# hit. A newer merge does not cancel an older run: the publish jobs run one at a time (a newer one
+# waiting replaces an older one waiting) and an older run never publishes after a newer release; a
+# Mac build or the APKs of a newer merge wait for the one running and replace one still waiting, so
+# the slow computers join the newest release they can. A draft left is an unfinished run's, which
+# the next publish deletes. promote.yml later makes a tested prerelease the stable release, with the
+# same files. apps/docs/modules/apps/launcher.md explains the versions and the channels.
 #
 # Every Monday (schedule) the full build of the game and the launcher runs without publishing, so
 # the fallback never rots and the caches the package jobs start from stay warm.
 #
 # The Windows builds are cross-compiled on Linux (the same Docker images as a developer's machine);
-# only the macOS ones need macOS runners. Every computer builds on its own: one that fails does not
-# stop the others, and the publish job then says in the run's summary which computers are missing
-# and publishes nothing; "Re-run failed jobs" builds only what failed and publishes. The release is
-# uploaded as a draft and published once every file and both manifests are there and checked, so a
-# launcher never sees a half-uploaded release. Only the publish job holds the signing key and the
-# Android keystore.
+# only the macOS ones need macOS runners. Every computer builds on its own; a publish job whose
+# computers failed says which in the run's summary and publishes nothing of them; "Re-run failed
+# jobs" builds only what failed and publishes it. A release is uploaded as a draft and published
+# once Linux's and Windows' files and both manifests are there and checked, so a launcher never sees
+# a half-uploaded release. Only the publish jobs hold the signing key and the Android keystore.
 #
 # apps/docs/modules/apps/launcher.md explains the secrets:
 #   secrets.DWE_SIGNING_KEY            the private key of `tauri signer generate` (its text)
@@ -78,10 +93,11 @@ permissions:
   # The development images in GitHub's container registry, for the next runs and for ci.yml.
   packages: write
 
-# The weekly build has a group of its own: it must never cancel a merge's release.
+# Only the weekly build cancels its older run. A merge's run always goes on: its jobs that must not
+# overlap with another run's have groups of their own (the macOS builds, the APKs, the publish jobs).
 concurrency:
-  group: release-${{ github.event_name == 'schedule' && 'weekly' || 'main' }}
-  cancel-in-progress: true
+  group: ${{ github.event_name == 'schedule' && 'release-weekly' || format('release-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'schedule' }}
 
 env:
   DWE_LAUNCHER_PUBKEY: ${{ vars.DWE_SIGNING_PUBKEY }}
@@ -98,12 +114,17 @@ jobs:
       tag: ${{ steps.version.outputs.tag }}
       previous: ${{ steps.version.outputs.previous }}
       # The ci.yml run whose packages are promoted (empty: none), the computers promoted from it,
-      # the ones the game job builds (and its matrix) and the promoted ones whose caches
+      # the ones built here (the game job's on Linux runners, the game-mac job's on macOS, with
+      # their matrices), the Macs the release ships and the promoted ones whose caches
       # release-caches refreshes (JSON).
       packages-run: ${{ steps.packages.outputs.run }}
       promoted: ${{ steps.packages.outputs.promoted }}
       build: ${{ steps.packages.outputs.build }}
-      build-matrix: ${{ steps.packages.outputs.matrix }}
+      early: ${{ steps.packages.outputs.early }}
+      early-matrix: ${{ steps.packages.outputs.early-matrix }}
+      late: ${{ steps.packages.outputs.late }}
+      late-matrix: ${{ steps.packages.outputs.late-matrix }}
+      mac: ${{ steps.packages.outputs.mac }}
       caches: ${{ steps.packages.outputs.caches }}
       # build or reuse
       launcher: ${{ steps.launcher.outputs.launcher }}
@@ -160,9 +181,10 @@ jobs:
             echo "tree=$(git rev-parse 'HEAD^{tree}')"
           } >> "$GITHUB_OUTPUT"
 
-      # A published release is never touched; a draft of the same tag is an unfinished run's and
-      # the publish job replaces it. The new game version must be above the newest release's, or
-      # no launcher would install it.
+      # A published release is never replaced; a draft of the same tag is an unfinished run's and
+      # the publish job replaces it. The tag may exist already on this commit (an earlier attempt of
+      # this run made it). The new game version must be above the newest release's, or no launcher
+      # would install it.
       - name: Pick the version
         id: version
         if: steps.mode.outputs.publish == 'true'
@@ -174,8 +196,9 @@ jobs:
             echo "$tag is already released: this commit was built before" >&2
             exit 1
           fi
-          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
-            echo "The tag $tag exists without a release; delete it or merge a new commit" >&2
+          if tagged="$(git ls-remote --tags origin "refs/tags/$tag" | cut -f1)" && [ -n "$tagged" ] \
+            && [ "$tagged" != "$GITHUB_SHA" ]; then
+            echo "The tag $tag exists on $tagged, not on this commit; delete it or merge a new commit" >&2
             exit 1
           fi
           previous="$(gh release list -R "$GITHUB_REPOSITORY" --exclude-drafts --limit 1 --json tagName \
@@ -197,23 +220,44 @@ jobs:
             echo "previous=$previous"
           } >> "$GITHUB_OUTPUT"
 
+      # Now, while this commit is main's newest: later, after main changed a workflow file, GitHub
+      # would refuse this run's token the tag (HTTP 403), and a re-run could not publish. publish
+      # makes the release on this tag (gh release create --verify-tag).
+      - name: Tag the commit
+        if: steps.mode.outputs.publish == 'true'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          tagged="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq .object.sha 2>/dev/null)" || tagged=""
+          if [ -z "$tagged" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" >/dev/null
+            echo "Tagged $GITHUB_SHA as $TAG"
+          elif [ "$tagged" != "$GITHUB_SHA" ]; then
+            echo "$TAG is on $tagged, not on $GITHUB_SHA" >&2
+            exit 1
+          fi
+
       # Installed launchers update themselves only to a higher version: a release whose launcher
       # changed must raise it (the same check as CI's launcher-version).
       - name: Check the launcher's version
         if: steps.mode.outputs.publish == 'true'
         run: packages/tooling/ci/launcher_version.sh
 
-      # The pull request's packages of this tree, those its CI built: they are promoted and the
-      # game job builds the other computers. A package job that is still running gets a minute;
-      # after that the game job builds that computer here instead. GitHub's API failing builds
-      # every computer, as a full build does.
-      - name: Find the pull request's packages
+      # The merge queue's packages of this tree: they are promoted and the game jobs build the
+      # other computers. A package job that is still running gets a minute; after that the game
+      # jobs build that computer here instead. GitHub's API failing builds every computer, as a full
+      # build does. Only the full builds make the Intel Mac package (and promote.yml).
+      - name: Find the merge queue's packages
         id: packages
         env:
           FIND: ${{ steps.mode.outputs.publish == 'true' && steps.mode.outputs.full != 'true' }}
+          FULL: ${{ steps.mode.outputs.full }}
           TREE: ${{ steps.mode.outputs.tree }}
         run: |
           plan=(python3 packages/tooling/ci/packages.py plan --repo "$GITHUB_REPOSITORY" --tree "$TREE")
+          if [ "$FULL" != true ]; then
+            plan+=(--platform linux-x86_64 --platform windows-x86_64 --platform darwin-aarch64)
+          fi
           if [ "$FIND" != true ] || ! out="$("${plan[@]}" --wait 60)"; then out="$("${plan[@]}" --full)"; fi
           tee -a "$GITHUB_OUTPUT" <<<"$out"
 
@@ -238,6 +282,7 @@ jobs:
           RUN: ${{ steps.packages.outputs.run }}
           PROMOTED: ${{ steps.packages.outputs.promoted }}
           BUILD: ${{ steps.packages.outputs.build }}
+          MAC: ${{ steps.packages.outputs.mac }}
           LAUNCHER: ${{ steps.launcher.outputs.launcher }}
           ANDROID: ${{ steps.launcher.outputs.android }}
           PREVIOUS: ${{ steps.version.outputs.previous }}
@@ -247,7 +292,7 @@ jobs:
             echo
             if [ "$PUBLISH" != true ]; then echo "- Weekly full build: nothing is published."; fi
             if [ -n "$RUN" ]; then
-              echo "- Game packages **promoted** from the pull request's CI run" \
+              echo "- Game packages **promoted** from the merge queue's CI run" \
                 "[$RUN]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$RUN) (tree \`${TREE:0:12}\`): $PROMOTED."
             fi
             if [ -n "$BUILD" ]; then
@@ -257,22 +302,27 @@ jobs:
             else echo "- Launcher: built here."; fi
             if [ "$ANDROID" = reuse ]; then echo "- Android APKs: reused from $PREVIOUS (unchanged)."
             else echo "- Android APKs: built here."; fi
+            if [ "$PUBLISH" = true ]; then
+              late="${MAC:+$MAC (publish-mac)}"
+              [ "$ANDROID" = reuse ] || late="${late:+$late, }the APKs and the phone's packs (publish-android)"
+              echo "- Published first: Linux and Windows. Joining the release when built: ${late:-nothing}."
+            fi
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
   # One unsigned game package per computer plan found none to promote for (every computer on
   # Monday and on a "full build"), by the same steps as ci.yml's package jobs
-  # (.github/actions/game-package). The publish job signs them. This job also saves the caches the
-  # package jobs start from.
+  # (.github/actions/game-package): Linux and Windows here, the Macs in game-mac (the same steps).
+  # The publish jobs sign them. These jobs also save the caches the package jobs start from.
   game:
     name: game (${{ matrix.platform }})
     needs: plan
-    if: needs.plan.outputs.build != ''
+    if: needs.plan.outputs.early != ''
     strategy:
       fail-fast: false
       # The computers and their runners: packages/tooling/ci/packages.py's JOBS.
-      matrix: ${{ fromJSON(needs.plan.outputs.build-matrix) }}
+      matrix: ${{ fromJSON(needs.plan.outputs.early-matrix) }}
     runs-on: ${{ matrix.runner }}
-    steps:
+    steps: &game-steps
       # The compiler cache keeps only what this job used (below), so the job notes when it began.
       - name: Note the start
         run: echo "DWE_JOB_START=$(date +%s)" >> "$GITHUB_ENV"
@@ -387,14 +437,35 @@ jobs:
           key: ccache-release-${{ matrix.platform }}-${{ github.run_id }}
           path: ${{ runner.temp }}/ccache
 
+  # The Macs' packages, which join the release later (publish-mac). A newer merge's build waits for
+  # the one running and replaces one still waiting: a Mac build takes longer than merges come, and
+  # cancelling it would leave every release without it.
+  game-mac:
+    name: game-mac (${{ matrix.platform }})
+    needs: plan
+    if: needs.plan.outputs.late != ''
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.late-matrix) }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: ${{ matrix.timeout || 150 }}
+    concurrency:
+      group: release-${{ matrix.platform }}-${{ github.event_name == 'schedule' && 'weekly' || 'main' }}
+      cancel-in-progress: false
+    steps: *game-steps
+
   # The compiler caches of ci.yml's Linux and Windows package jobs, when their packages were
   # promoted and the game job did not build them: without this job they would only be refreshed by
-  # a build, and every pull request's package jobs would compile more and more of the game again.
-  # The macOS ones are left to the game job, which builds them on most merges and every Monday.
+  # a build, and the merge queue's package jobs would compile more and more of the game again.
+  # The macOS ones are left to game-mac, which builds them on most merges and every Monday. Only
+  # the newest merge's refresh matters.
   release-caches:
     name: release-caches (${{ matrix.platform }})
     needs: plan
     if: needs.plan.outputs.caches != '[]' && needs.plan.outputs.caches != ''
+    concurrency:
+      group: release-caches-${{ matrix.platform }}-${{ github.event_name == 'schedule' && 'weekly' || 'main' }}
+      cancel-in-progress: true
     strategy:
       fail-fast: false
       matrix:
@@ -475,9 +546,11 @@ jobs:
           key: vcpkg-release-${{ matrix.platform }}-${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
           path: ${{ runner.temp }}/vcpkg-cache
 
-  # The launcher's installers, unsigned (DWE_LAUNCHER_UNSIGNED): the publish job signs them. Only
-  # when plan says it changed since the previous release, and every Monday.
+  # The launcher's installers, unsigned (DWE_LAUNCHER_UNSIGNED): the publish jobs sign them. Only
+  # when plan says it changed since the previous release, and every Monday. Linux and Windows here,
+  # for publish; macOS in launcher-mac (the same steps), for publish-mac.
   launcher:
+    name: launcher (${{ matrix.system }})
     needs: plan
     if: needs.plan.outputs.launcher == 'build'
     strategy:
@@ -486,13 +559,12 @@ jobs:
         include:
           - { system: linux, runner: ubuntu-24.04 }
           - { system: windows, runner: ubuntu-24.04 }
-          - { system: macos, runner: macos-15 }
     runs-on: ${{ matrix.runner }}
-    env:
+    env: &launcher-env
       # Built into the launcher (apps/launcher/src-tauri/src/beta_key.rs); the log never shows it.
       DWE_LAUNCHER_BETA_KEY: ${{ secrets.DWE_BETA_KEY }}
       DWE_LAUNCHER_UNSIGNED: 1
-    steps:
+    steps: &launcher-steps
       - uses: actions/checkout@v4
 
       - name: Launcher image
@@ -633,21 +705,39 @@ jobs:
             ~/.cargo/registry/cache
             ~/.cargo/git/db
 
-  # The APKs, signed with the debug key: the publish job signs them with the release key. On ubuntu,
+  launcher-mac:
+    name: launcher (macos)
+    needs: plan
+    if: needs.plan.outputs.launcher == 'build'
+    strategy:
+      matrix:
+        include:
+          - { system: macos, runner: macos-15 }
+    runs-on: ${{ matrix.runner }}
+    env: *launcher-env
+    steps: *launcher-steps
+
+  # The APKs, signed with the debug key: publish-android signs them with the release key. On ubuntu,
   # beside the other jobs. Only when plan says they changed since the previous release, and every
-  # Monday.
+  # Monday. A newer merge's build waits for the one running and replaces one still waiting.
   android:
     needs: plan
     if: needs.plan.outputs.android == 'build'
+    concurrency:
+      group: release-android-${{ github.event_name == 'schedule' && 'weekly' || 'main' }}
+      cancel-in-progress: false
     uses: ./.github/workflows/android.yml
     secrets:
       DWE_BETA_KEY: ${{ secrets.DWE_BETA_KEY }}
 
   # Not part of the release: the objects of ci.yml's presets (ci for Linux, windows-cross for
   # Windows) built on main and saved, so a pull request's linux and windows checks compile only
-  # what it changed. Nothing is tested here: the pull request was.
+  # what it changed. Only the newest merge's matters: a newer one cancels it.
   pr-caches:
     name: pr-caches (${{ matrix.preset }})
+    concurrency:
+      group: pr-caches-${{ matrix.preset }}-${{ github.event_name == 'schedule' && 'weekly' || 'main' }}
+      cancel-in-progress: true
     strategy:
       fail-fast: false
       matrix:
@@ -770,139 +860,102 @@ jobs:
         if: ${{ !cancelled() && matrix.preset == 'ci' && steps.build.outcome == 'success' }}
         run: packages/tooling/dev.sh test -j "$(nproc)"
 
-  # Runs even when a computer failed, to say which in the summary; then it publishes nothing. The
-  # only job with the signing key and the Android keystore.
+  # Publishes the release with Linux and Windows (and the APKs when they are reused) as soon as
+  # they are built; the other computers join it later (publish-mac, publish-android). Runs even
+  # when a computer failed, to say which in the summary; then it publishes nothing. One at a time:
+  # a newer run's publish waiting replaces an older one waiting, and a run whose version is no
+  # longer the newest publishes nothing.
   publish:
-    needs: [plan, game, launcher, android]
+    needs: [plan, game, launcher]
     if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.publish == 'true' }}
     runs-on: ubuntu-24.04
+    concurrency:
+      group: release-publish
+      cancel-in-progress: false
+    outputs:
+      published: ${{ steps.publish.outputs.published }}
     env:
       TAG: ${{ needs.plan.outputs.tag }}
       VERSION: ${{ needs.plan.outputs.version }}
       PREVIOUS: ${{ needs.plan.outputs.previous }}
       PACKAGES_RUN: ${{ needs.plan.outputs.packages-run }}
       PROMOTED: ${{ needs.plan.outputs.promoted }}
-      BUILD: ${{ needs.plan.outputs.build }}
+      BUILD: ${{ needs.plan.outputs.early }}
       LAUNCHER: ${{ needs.plan.outputs.launcher }}
       ANDROID: ${{ needs.plan.outputs.android }}
       TREE: ${{ needs.plan.outputs.tree }}
+      PLATFORMS: linux-x86_64 windows-x86_64
       GH_TOKEN: ${{ github.token }}
       TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.DWE_SIGNING_KEY }}
       TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.DWE_SIGNING_KEY_PASSWORD }}
     steps:
-      # A re-run after main changed a workflow can't publish: GitHub refuses this run's token a tag on a commit
-      # whose workflows differ from main's (HTTP 403 when the draft is created), after the builds were waited on.
-      - name: Check that the commit can still be tagged
-        run: |
-          changed="$(gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...main" \
-            --jq '[.files[]?.filename | select(startswith(".github/workflows/"))] | join(" ")')"
-          if [ -n "$changed" ]; then
-            echo "::error::main changed $changed after this commit, so this run's token can't tag it. Run Release on main instead (Actions > Release > Run workflow)."
-            exit 1
-          fi
-
       - uses: actions/checkout@v4
 
-      # What this run built: the game packages plan found none to promote for, a launcher or APKs
-      # that changed. The artifacts of earlier attempts of this run count too ("Re-run failed jobs").
+      # What this run built for Linux and Windows. The artifacts of earlier attempts of this run
+      # count too ("Re-run failed jobs").
       - uses: actions/download-artifact@v4
-        if: env.BUILD != '' || env.LAUNCHER == 'build' || env.ANDROID == 'build'
+        if: env.BUILD != '' || env.LAUNCHER == 'build'
         with:
+          pattern: '{game-linux-x86_64,game-windows-x86_64,launcher-linux,launcher-windows}'
           path: artifacts
 
-      # The packages the pull request's CI built from this tree (plan found them), all at once.
-      - name: Fetch the pull request's packages
+      # The packages the merge queue built from this tree (plan found them), all at once.
+      - name: Fetch the merge queue's packages
         if: env.PACKAGES_RUN != ''
-        run: |
-          pids=()
-          for platform in $PROMOTED; do
-            gh run download "$PACKAGES_RUN" -R "$GITHUB_REPOSITORY" -n "package-$platform-$TREE" \
-              -D "artifacts/game-$platform" &
-            pids+=("$!")
-          done
-          failed=0
-          for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
-          exit "$failed"
+        run: python3 -B packages/tooling/ci/release_files.py promoted --platforms "$PLATFORMS" --dir artifacts
 
       # The launcher did not change: the previous release's files, signed when they were published.
       - name: Fetch the previous release's launcher
         if: env.LAUNCHER == 'reuse'
-        run: |
-          from="$RUNNER_TEMP/launcher"
-          gh release download "$PREVIOUS" -R "$GITHUB_REPOSITORY" -D "$from" -p 'dwe-launcher*.AppImage*' \
-            -p 'dwe-launcher*.deb*' -p 'dwe-launcher*-setup.exe*' -p 'dwe-launcher*.dmg*' -p 'dwe-launcher*.app.tar.gz*'
-          mkdir -p artifacts/launcher-linux artifacts/launcher-windows artifacts/launcher-macos
-          mv "$from"/*.AppImage* "$from"/*.deb* artifacts/launcher-linux/
-          mv "$from"/*-setup.exe* artifacts/launcher-windows/
-          mv "$from"/*.dmg* "$from"/*.app.tar.gz* artifacts/launcher-macos/
+        run: python3 -B packages/tooling/ci/release_files.py launcher --systems "linux windows" --dir artifacts
 
-      # The APKs did not change: the previous release's, signed when they were published.
+      # The APKs did not change: the previous release's, signed when they were published; they go
+      # out with this release. When they changed, publish-android adds them.
       - name: Fetch the previous release's APKs
         if: env.ANDROID == 'reuse'
-        run: |
-          gh release download "$PREVIOUS" -R "$GITHUB_REPOSITORY" -p 'dwe-launcher_*_android-*.apk*' \
-            -D artifacts/launcher-android
+        run: python3 -B packages/tooling/ci/release_files.py launcher --systems android --dir artifacts
 
       - name: Check that every computer was built
         id: built
-        run: python3 -B packages/tooling/ci/publish_checks.py built --artifacts artifacts
+        run: |
+          launchers=(--launcher linux --launcher windows)
+          [ "$ANDROID" = reuse ] && launchers+=(--launcher android)
+          python3 -B packages/tooling/ci/publish_checks.py built --artifacts artifacts \
+            --game linux-x86_64 --game windows-x86_64 "${launchers[@]}"
 
       # Whichever way they came, the packages are of the code main has now (its tree) and are the
       # files their jobs built (SHA-256 in source.json).
       - name: Check that the packages are main's
-        env:
-          PLATFORMS: ${{ steps.built.outputs.platforms }}
         run: |
           platform_args=()
           for platform in $PLATFORMS; do platform_args+=(--platform "$platform"); done
           python3 packages/tooling/ci/packages.py verify --folder artifacts --tree "$(git rev-parse 'HEAD^{tree}')" \
             "${platform_args[@]}"
 
-      # tauri's signer on the runner, instead of building the launcher image only to sign: the
-      # version the launcher image has, from npm's cache after the first run.
-      - name: Restore tauri's signer
-        uses: actions/cache@v4
-        with:
-          path: ~/.npm
-          key: tauri-cli-2.12.4
-
-      - name: Install tauri's signer
-        run: |
-          npm install -g --prefer-offline --no-audit --no-fund @tauri-apps/cli@2.12.4
-          echo "DWE_TAURI_CLI=tauri" >> "$GITHUB_ENV"
-
-      # A wrong password, or a key that is not the public key's, fails here, before anything is signed.
-      - name: Check that the key signs and the public key verifies it
-        run: |
-          python3 -c 'import cryptography' 2>/dev/null || sudo apt-get install -y python3-cryptography
-          probe="$RUNNER_TEMP/key-probe"
-          mkdir -p "$probe"
-          head -c 4096 /dev/urandom > "$probe/probe"
-          printf '%s' "$DWE_LAUNCHER_PUBKEY" > "$probe/key.pub"
-          tauri signer sign "$probe/probe" >/dev/null
-          python3 packages/tooling/package/release_manifest.py verify --pubkey "$probe/key.pub" "$probe/probe"
-          rm -rf "$probe"
+      - name: Signer
+        uses: ./.github/actions/release-signer
 
       # keytool and apksigner (the runner's Android SDK).
       - uses: actions/setup-java@v4
+        if: env.ANDROID == 'reuse'
         with:
           distribution: temurin
           java-version: 17
 
-      # Every CI run's debug key is a new one: the APKs built in this run are signed again with the release key, and
-      # every APK, reused ones too, must carry its certificate and the game (ci.yml's release-dry-run tries it).
-      - name: Sign the APKs
+      # Every APK, reused ones too, must carry the release key's certificate and the game (ci.yml's
+      # release-dry-run tries it).
+      - name: Check the APKs
+        if: env.ANDROID == 'reuse'
         env:
           DWE_ANDROID_KEYSTORE: ${{ secrets.DWE_ANDROID_KEYSTORE }}
           DWE_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.DWE_ANDROID_KEYSTORE_PASSWORD }}
         run: packages/tooling/ci/sign_apks.sh artifacts/launcher-android
 
-      # One game-manifest.json of one version names every package; it names main's commit, which
-      # only exists now (the packages name their tree). Every launcher file built in this run is
-      # signed here; reused ones keep the signatures they were published with.
+      # One game-manifest.json of one version names every package; it names main's commit (the
+      # packages name their tree). Every launcher file built in this run is signed here; reused ones
+      # keep the signatures they were published with. The phone's packs go with the reused APKs;
+      # with new APKs publish-android adds both.
       - name: Sign the files and write the game manifest
-        env:
-          PLATFORMS: ${{ steps.built.outputs.platforms }}
         run: |
           for platform in $PLATFORMS; do
             tarballs=(artifacts/game-"$platform"/dwe-beta-*-"$platform".tar.xz)
@@ -910,44 +963,17 @@ jobs:
             packages/tooling/package_release.sh --platform "$platform" --tarball "${tarballs[0]}" --version "$VERSION" \
               --commit "$GITHUB_SHA" --out dist
           done
-          # The team's packs for the phone (the engine ships in the APK): the cooked packs of the Linux
-          # package (the same bytes on every system), signed and named in the same game-manifest.json.
-          linux=(artifacts/game-linux-x86_64/dwe-beta-*-linux-x86_64.tar.xz)
-          packages/tooling/package_release.sh --platform android-aarch64 --packs-from "${linux[0]}" --version "$VERSION" \
-            --commit "$GITHUB_SHA" --out dist
+          if [ "$ANDROID" = reuse ]; then
+            linux=(artifacts/game-linux-x86_64/dwe-beta-*-linux-x86_64.tar.xz)
+            packages/tooling/package_release.sh --platform android-aarch64 --packs-from "${linux[0]}" --version "$VERSION" \
+              --commit "$GITHUB_SHA" --out dist
+          fi
           cp artifacts/launcher-*/* dist/
-          for file in dist/*.AppImage dist/*.deb dist/*-setup.exe dist/*.dmg dist/*.app.tar.gz dist/*.apk; do
+          for file in dist/*.AppImage dist/*.deb dist/*-setup.exe dist/*.apk; do
             [ -f "$file" ] || continue
             [ -f "$file.sig" ] && continue
             packages/tooling/launcher.sh sign "$file"
           done
-
-      - name: Check the files
-        env:
-          PLATFORMS: ${{ steps.built.outputs.platforms }}
-        run: |
-          printf '%s' "$DWE_LAUNCHER_PUBKEY" > "$RUNNER_TEMP/key.pub"
-          platform_args=()
-          for platform in $PLATFORMS; do platform_args+=(--platform "$platform"); done
-          # Every file's signature, sizes and game-manifest.json; latest.json is checked once it has
-          # the files' URLs, after the upload.
-          python3 packages/tooling/package/release_manifest.py check --folder dist --pubkey "$RUNNER_TEMP/key.pub" \
-            "${platform_args[@]}" --packs-only android-aarch64 --repo "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA"
-          # Nothing read from a disc in any package: the packagers' own check, again on what ships.
-          # shellcheck source=packages/tooling/package/no_disc_data.sh
-          source packages/tooling/package/no_disc_data.sh
-          for tarball in dist/dwe-game-*.tar.xz; do
-            rm -rf "$RUNNER_TEMP/game" && mkdir -p "$RUNNER_TEMP/game"
-            tar -C "$RUNNER_TEMP/game" -xJf "$tarball"
-            package_no_disc_data "$RUNNER_TEMP/game" "$(basename "$tarball")"
-          done
-          for deb in dist/*.deb; do
-            if dpkg-deb -c "$deb" | awk '{ printf "%s%c", $6, 0 }' | policy_forbidden_paths_in >&2; then
-              echo "$(basename "$deb") holds disc data" >&2
-              exit 1
-            fi
-          done
-          rm -rf "$RUNNER_TEMP/game"
 
       # GitHub's notes (the squashed pull requests' titles since the previous release), in
       # Spanish; the launcher shows them as its news.
@@ -960,31 +986,10 @@ jobs:
             --generated "$RUNNER_TEMP/generated.md" > "$RUNNER_TEMP/notes.md"
           cat "$RUNNER_TEMP/notes.md"
 
-      # Only this workflow makes drafts, one run at a time: a draft left is a cancelled run's,
-      # never seen by a launcher (the gateway hides drafts), and has no tag yet. The files go up
-      # several at a time: the upload is most of this job.
-      - name: Draft release with the files
-        run: |
-          gh release list --json tagName,isDraft --jq '.[] | select(.isDraft) | .tagName' | while read -r draft; do
-            [[ "$draft" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]] || continue
-            echo "Deleting the draft $draft of an unfinished run"
-            gh release delete "$draft" --yes
-          done
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "A published release $TAG exists; it is never replaced" >&2
-            exit 1
-          fi
-          gh release create "$TAG" --draft --prerelease --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" \
-            --target "$GITHUB_SHA"
-          find dist -maxdepth 1 -type f -print0 | xargs -0 -n 1 -P 6 gh release upload "$TAG"
-
       # latest.json names each update file by its download URL (release and file name), which
       # stays right if a file is uploaded again, unlike an asset id; the beta gateway points it at
-      # itself when a launcher asks, so testers never reach GitHub. The universal macOS bundle
-      # serves both Mac processors.
+      # itself when a launcher asks, so testers never reach GitHub. publish-mac adds the Macs.
       - name: Launcher update manifest
-        env:
-          PLATFORMS: ${{ steps.built.outputs.platforms }}
         run: |
           url() {
             printf 'https://github.com/%s/releases/download/%s/%s' "$GITHUB_REPOSITORY" "$TAG" "$1"
@@ -1002,23 +1007,176 @@ jobs:
             --platform linux-x86_64-appimage "$appimage.sig" "$(url "$(basename "$appimage")")"
             --platform linux-x86_64-deb "$deb.sig" "$(url "$(basename "$deb")")"
             --platform windows-x86_64 "$setup.sig" "$(url "$(basename "$setup")")")
-          mac="$(one dist/*.app.tar.gz)"
-          bundles+=(--platform darwin-aarch64 "$mac.sig" "$(url "$(basename "$mac")")"
-            --platform darwin-x86_64 "$mac.sig" "$(url "$(basename "$mac")")")
           version="$(python3 -c 'import json; print(json.load(open("apps/launcher/src-tauri/tauri.conf.json"))["version"])')"
           python3 packages/tooling/package/release_manifest.py launcher --version "$version" --notes "$TAG" \
             "${bundles[@]}" > dist/latest.json
+
+      - name: Check the files
+        run: |
           platform_args=()
           for platform in $PLATFORMS; do platform_args+=(--platform "$platform"); done
+          [ "$ANDROID" = reuse ] && platform_args+=(--packs-only android-aarch64)
+          # Every file's signature and size, both manifests and latest.json's URLs.
           python3 packages/tooling/package/release_manifest.py check --folder dist --pubkey "$RUNNER_TEMP/key.pub" \
-            "${platform_args[@]}" --packs-only android-aarch64 --latest dist/latest.json --repo "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA"
-          gh release upload "$TAG" dist/latest.json
+            "${platform_args[@]}" --latest dist/latest.json --repo "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA"
+          packages/tooling/ci/no_disc_data_check.sh dist
+
+      # Only the publish jobs make drafts, one at a time: a draft left is a cancelled run's, never
+      # seen by a launcher (the gateway hides drafts). The tag is plan's. A newer release already
+      # out means a newer merge got there first: this one is not published (a launcher would take
+      # the newest release it lists, and this one would be listed first). The files go up several
+      # at a time: the upload is most of this job.
+      - name: Publish the release
+        id: publish
+        run: |
+          gh release list --json tagName,isDraft --jq '.[] | select(.isDraft) | .tagName' | while read -r draft; do
+            [[ "$draft" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]] || continue
+            echo "Deleting the draft $draft of an unfinished run"
+            gh release delete "$draft" --yes
+          done
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "A published release $TAG exists; it is never replaced" >&2
+            exit 1
+          fi
+          newest="$(gh release list --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName // ""')"
+          if [ -n "$newest" ] && python3 packages/tooling/ci/release.py newer "${newest#v}" "$VERSION"; then
+            echo "::notice::$newest is newer than $TAG: a newer merge published first, so $TAG is not published"
+            echo "published=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          gh release create "$TAG" --draft --prerelease --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
+          find dist -maxdepth 1 -type f ! -name latest.json ! -name game-manifest.json -print0 \
+            | xargs -0 -n 1 -P 6 gh release upload "$TAG"
+          gh release upload "$TAG" dist/latest.json dist/game-manifest.json
           gh release edit "$TAG" --draft=false --prerelease
-          url="$(gh release view "$TAG" --json url --jq .url)"
+          echo "published=true" >> "$GITHUB_OUTPUT"
           {
-            echo "Published: $url"
+            echo "Published: $(gh release view "$TAG" --json url --jq .url)"
             echo
             echo '```'
             find dist -maxdepth 1 -type f -printf '%12s  %f\n' | sort -k2
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # The tags of older runs that never published (plan tags before the builds). A failure only warns.
+      - name: Delete the tags of unpublished runs
+        if: steps.publish.outputs.published == 'true'
+        continue-on-error: true
+        run: python3 -B packages/tooling/ci/release_files.py orphan-tags --before "$TAG" --delete
+
+  # The Macs join the release publish made, when game-mac built them (or the merge queue did) and,
+  # when the launcher changed, launcher-mac built its bundle. One join at a time per run. A Mac
+  # build a newer merge's replaced (cancelled) joins nothing: that merge's release gets the Macs.
+  publish-mac:
+    needs: [plan, publish, game-mac, launcher-mac]
+    if: >-
+      ${{ !cancelled() && needs.publish.outputs.published == 'true' && needs.plan.outputs.mac != ''
+      && needs.game-mac.result != 'cancelled' }}
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: release-join-${{ github.run_id }}
+      cancel-in-progress: false
+    env:
+      TAG: ${{ needs.plan.outputs.tag }}
+      VERSION: ${{ needs.plan.outputs.version }}
+      PREVIOUS: ${{ needs.plan.outputs.previous }}
+      PACKAGES_RUN: ${{ needs.plan.outputs.packages-run }}
+      PROMOTED: ${{ needs.plan.outputs.promoted }}
+      BUILD: ${{ needs.plan.outputs.late }}
+      LAUNCHER: ${{ needs.plan.outputs.launcher }}
+      TREE: ${{ needs.plan.outputs.tree }}
+      PLATFORMS: ${{ needs.plan.outputs.mac }}
+      GH_TOKEN: ${{ github.token }}
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.DWE_SIGNING_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.DWE_SIGNING_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        if: env.BUILD != '' || env.LAUNCHER == 'build'
+        with:
+          pattern: '{game-darwin-*,launcher-macos}'
+          path: artifacts
+
+      - name: Fetch the merge queue's packages
+        if: env.PACKAGES_RUN != ''
+        run: python3 -B packages/tooling/ci/release_files.py promoted --platforms "$PLATFORMS" --dir artifacts
+
+      - name: Fetch the previous release's launcher
+        if: env.LAUNCHER == 'reuse'
+        run: python3 -B packages/tooling/ci/release_files.py launcher --systems macos --dir artifacts
+
+      - name: Check that every computer was built
+        run: |
+          games=()
+          for platform in $PLATFORMS; do games+=(--game "$platform"); done
+          python3 -B packages/tooling/ci/publish_checks.py built --artifacts artifacts "${games[@]}" --launcher macos
+
+      - name: Check that the packages are main's
+        run: |
+          platform_args=()
+          for platform in $PLATFORMS; do platform_args+=(--platform "$platform"); done
+          python3 packages/tooling/ci/packages.py verify --folder artifacts --tree "$(git rev-parse 'HEAD^{tree}')" \
+            "${platform_args[@]}"
+
+      - name: Signer
+        uses: ./.github/actions/release-signer
+
+      # The release's manifests, with the Macs added; a Mac the release already names (a re-run
+      # after it joined) is left as it is. One universal macOS bundle serves both Mac processors.
+      - name: Sign the files and add them to the manifests
+        run: packages/tooling/ci/join_release.sh mac artifacts dist
+
+      - name: Add the files to the release
+        run: python3 -B packages/tooling/ci/release_join.py upload --tag "$TAG" --dir dist
+
+  # The APKs and the phone's packs join the release publish made, when android built new APKs.
+  publish-android:
+    needs: [plan, publish, android]
+    if: >-
+      ${{ !cancelled() && needs.publish.outputs.published == 'true' && needs.plan.outputs.android == 'build'
+      && needs.android.result != 'cancelled' }}
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: release-join-${{ github.run_id }}
+      cancel-in-progress: false
+    env:
+      TAG: ${{ needs.plan.outputs.tag }}
+      VERSION: ${{ needs.plan.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.DWE_SIGNING_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.DWE_SIGNING_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: launcher-android
+          path: artifacts/launcher-android
+
+      - name: Check that every computer was built
+        run: python3 -B packages/tooling/ci/publish_checks.py built --artifacts artifacts --game none --launcher android
+
+      - name: Signer
+        uses: ./.github/actions/release-signer
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # Every CI run's debug key is a new one: the APKs are signed again with the release key, and
+      # must carry its certificate and the game (ci.yml's release-dry-run tries it).
+      - name: Sign the APKs
+        env:
+          DWE_ANDROID_KEYSTORE: ${{ secrets.DWE_ANDROID_KEYSTORE }}
+          DWE_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.DWE_ANDROID_KEYSTORE_PASSWORD }}
+        run: packages/tooling/ci/sign_apks.sh artifacts/launcher-android
+
+      # The phone's packs come from the release's Linux package (the same cooked bytes); the game
+      # manifest names them only now, with the APKs there.
+      - name: Sign the files and add them to the manifests
+        run: packages/tooling/ci/join_release.sh android artifacts dist
+
+      - name: Add the files to the release
+        run: python3 -B packages/tooling/ci/release_join.py upload --tag "$TAG" --dir dist

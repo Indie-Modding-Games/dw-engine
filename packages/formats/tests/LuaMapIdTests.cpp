@@ -24,7 +24,7 @@ end
 return { script = 1, sections = { [5] = routines.cave } }
 )lua";
 
-const std::vector<std::string> Maps{"start", "", "my_mod:cave"};
+const std::vector<std::string> MapIdMaps{"start", "", "my_mod:cave"};
 
 std::string withMap(std::string_view map) {
   std::string code{CaveModule};
@@ -35,7 +35,7 @@ std::string withMap(std::string_view map) {
 } // namespace
 
 TEST_CASE("a warp names its map by id when the reader has the maps' numbers") {
-  const auto module = script::readLuaModule(CaveModule, nullptr, {}, Maps);
+  const auto module = script::readLuaModule(CaveModule, nullptr, {}, MapIdMaps);
   REQUIRE_MESSAGE(module.has_value(), module.error().message);
   const auto& instructions = module->listing.instructions;
   const auto warp =
@@ -53,7 +53,7 @@ TEST_CASE("a map id is refused without the maps' numbers and when no pack has th
   CHECK(unnumbered.error().message.contains("not a number"));
   for (const std::string_view map : {"my_mod:hut", ""}) {
     CAPTURE(map);
-    const auto unknown = script::readLuaModule(withMap(map), nullptr, {}, Maps);
+    const auto unknown = script::readLuaModule(withMap(map), nullptr, {}, MapIdMaps);
     REQUIRE_FALSE(unknown.has_value());
     CHECK(unknown.error().message.contains("no pack has"));
   }

@@ -11,12 +11,12 @@ namespace dwe::core {
 
 namespace {
 
-bool isDecimalDigit(char c) {
+bool isSchemaDigit(char c) {
   return c >= '0' && c <= '9';
 }
 
 bool isHexDigit(char c) {
-  return isDecimalDigit(c) || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+  return isSchemaDigit(c) || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
 }
 
 bool isOctalDigit(char c) {
@@ -38,7 +38,7 @@ bool isIntegerText(std::string_view text) {
   if (text.starts_with("0o")) {
     return allOf(text.substr(2), isOctalDigit);
   }
-  return allOf(withoutSign(text), isDecimalDigit);
+  return allOf(withoutSign(text), isSchemaDigit);
 }
 
 bool isInfinityText(std::string_view text) {
@@ -59,7 +59,7 @@ bool isNumberText(std::string_view text) {
   std::size_t position = 0;
   std::size_t digits = 0;
   const auto skipDigits = [&] {
-    while (position < body.size() && isDecimalDigit(body[position])) {
+    while (position < body.size() && isSchemaDigit(body[position])) {
       ++position;
       ++digits;
     }
@@ -73,7 +73,7 @@ bool isNumberText(std::string_view text) {
     return false;
   }
   if (position < body.size() && (body[position] == 'e' || body[position] == 'E')) {
-    return allOf(withoutSign(body.substr(position + 1)), isDecimalDigit);
+    return allOf(withoutSign(body.substr(position + 1)), isSchemaDigit);
   }
   return position == body.size();
 }

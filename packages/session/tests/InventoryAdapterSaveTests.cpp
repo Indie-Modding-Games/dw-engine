@@ -25,7 +25,8 @@ using namespace dwe::session::testing::inventory_rig;
 namespace {
 
 // A new game that loaded `file`, its adapters in `adapters`.
-std::unique_ptr<dwe::session::GameSession> loadedFrom(const TestPacks& packs, Adapters& adapters,
+std::unique_ptr<dwe::session::GameSession> loadedFrom(const TestPacks& packs,
+                                                      InventoryRigAdapters& adapters,
                                                       const dwe::game::save::SaveFile& file) {
   auto loaded = sessionWithItems(packs, adapters);
   const auto read = loaded->saves().loadFile(file);
@@ -37,15 +38,15 @@ std::unique_ptr<dwe::session::GameSession> loadedFrom(const TestPacks& packs, Ad
 
 TEST_CASE("the bag goes in the save and comes back") {
   const TestPacks packs;
-  Adapters saving;
+  InventoryRigAdapters saving;
   auto saved = sessionWithItems(packs, saving);
   saving.inventory->inventory().add(items::handleOf(items::Bun), 7);
-  saving.inventory->inventory().addMoney(Bits);
+  saving.inventory->inventory().addMoney(InventoryRigBits);
   auto file = saved->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   REQUIRE(file->sections.contains("inventory"));
 
-  Adapters loading;
+  InventoryRigAdapters loading;
   const auto loaded = loadedFrom(packs, loading, *file);
   CHECK(loading.inventory->inventory().state() == saving.inventory->inventory().state());
 }
@@ -53,11 +54,11 @@ TEST_CASE("the bag goes in the save and comes back") {
 TEST_CASE("a save that names an item no pack mounted has, from a removed mod, loads without that "
           "stack, keeps it set aside in the save, and gives it back once the item is there") {
   const TestPacks packs;
-  Adapters saving;
+  InventoryRigAdapters saving;
   auto saved = sessionWithItems(packs, saving);
   saving.inventory->inventory().add(items::handleOf(items::Bun), 7);
   saving.inventory->inventory().add(items::handleOf(items::Steak), 1);
-  saving.inventory->inventory().addMoney(Bits);
+  saving.inventory->inventory().addMoney(InventoryRigBits);
   auto file = saved->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   auto text = dwe::core::emitYaml(file->sections.at("inventory").state);
@@ -69,12 +70,12 @@ TEST_CASE("a save that names an item no pack mounted has, from a removed mod, lo
   REQUIRE_MESSAGE(state.has_value(), errorOf(state));
   file->sections.at("inventory").state = std::move(*state);
 
-  Adapters loading;
+  InventoryRigAdapters loading;
   const auto loaded = loadedFrom(packs, loading, *file);
   const auto& bag = loading.inventory->inventory();
   CHECK(bag.countOf(items::handleOf(items::Bun)) == 7);
   CHECK(bag.countOf(items::handleOf(items::Steak)) == 0);
-  CHECK(bag.money() == Bits);
+  CHECK(bag.money() == InventoryRigBits);
   REQUIRE(loading.inventory->itemsSetAside().size() == 1);
   CHECK(loading.inventory->itemsSetAside().front().item == "my_mod:pie");
 
@@ -91,7 +92,7 @@ TEST_CASE("a save that names an item no pack mounted has, from a removed mod, lo
   auto back = dwe::core::parseYaml(*aside);
   REQUIRE_MESSAGE(back.has_value(), errorOf(back));
   resaved->sections.at("items_set_aside").state = std::move(*back);
-  Adapters reinstalled;
+  InventoryRigAdapters reinstalled;
   const auto again = loadedFrom(packs, reinstalled, *resaved);
   CHECK(reinstalled.inventory->inventory().countOf(items::handleOf(items::Steak)) == 1);
   CHECK(reinstalled.inventory->itemsSetAside().empty());
@@ -99,7 +100,7 @@ TEST_CASE("a save that names an item no pack mounted has, from a removed mod, lo
 
 TEST_CASE("a saved bag names its items by id: the section is at version 2, with no item number") {
   const TestPacks packs;
-  Adapters adapters;
+  InventoryRigAdapters adapters;
   auto session = sessionWithItems(packs, adapters);
   adapters.inventory->inventory().add(items::handleOf(items::Bun), 7);
   adapters.inventory->inventory().add(items::handleOf(items::GateKey), 1);
@@ -125,13 +126,13 @@ TEST_CASE("a save whose bag is at version 1, items by number, loads with the ite
   const auto old = dwe::core::parseYaml(text);
   REQUIRE_MESSAGE(old.has_value(), errorOf(old));
   const TestPacks packs;
-  Adapters saving;
+  InventoryRigAdapters saving;
   auto saved = sessionWithItems(packs, saving);
   auto file = saved->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   file->sections.at("inventory") = {.version = 1, .state = *old};
 
-  Adapters loading;
+  InventoryRigAdapters loading;
   const auto loaded = loadedFrom(packs, loading, *file);
   const auto& bag = loading.inventory->inventory();
   CHECK(bag.state().slotCount == 20);

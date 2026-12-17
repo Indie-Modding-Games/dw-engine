@@ -12,16 +12,16 @@
 namespace dwe::app {
 namespace {
 
-using game::partner::EventKind;
+using DeathEventKind = game::partner::EventKind;
 using game::partner::PartnerEvent;
 
 // Not in the original: a last clip that never ends (a model whose clip repeats) gives the field
 // back after this many frames instead of holding it forever.
-constexpr std::int32_t ClipWaitGuardFrames = 200;
+constexpr std::int32_t DeathClipWaitGuardFrames = 200;
 // The lives box's sounds are the UI's, in slot 0 (ui.c: createAnimatedUIBox, renderUIBoxAnim).
-constexpr std::int64_t BoxSoundSlot = 0;
+constexpr std::int64_t DeathBoxSoundSlot = 0;
 
-const char* phaseName(DeathPhase phase) {
+const char* deathPhaseName(DeathPhase phase) {
   constexpr std::array<const char*, 8> Names{
       "idle",          "lost life alone", "lost life fade out", "lost life fade in", "dissolve",
       "await rebirth", "rebirth",         "rebirth finish"};
@@ -32,7 +32,8 @@ const char* phaseName(DeathPhase phase) {
 } // namespace
 
 void DeathRun::setPhase(DeathPhase next) {
-  core::logDebug("[port:death] {} -> {} at frame {}", phaseName(phase), phaseName(next), frame);
+  core::logDebug("[port:death] {} -> {} at frame {}", deathPhaseName(phase), deathPhaseName(next),
+                 frame);
   phase = next;
 }
 
@@ -40,7 +41,7 @@ void showLivesBox(DeathParts& parts) {
   const DeathSceneDesc& desc = parts.stage.desc();
   if (const std::optional<std::int64_t> sound = parts.livesBox.takeSound()) {
     if (game::story::SoundPort* port = desc.session->audio().sound()) {
-      port->playSound(BoxSoundSlot, *sound);
+      port->playSound(DeathBoxSoundSlot, *sound);
     }
   }
   if (desc.ui == nullptr) {
@@ -95,12 +96,12 @@ std::vector<PartnerEvent> DeathScene::take(std::span<const PartnerEvent> events)
   const bool byStory = desc.scenes != nullptr && desc.scenes->playsDeath();
   std::vector<PartnerEvent> rest;
   for (const PartnerEvent& event : events) {
-    if (byStory && (event.kind == EventKind::LostLife || event.kind == EventKind::Died)) {
+    if (byStory && (event.kind == DeathEventKind::LostLife || event.kind == DeathEventKind::Died)) {
       rest.push_back(event);
       continue;
     }
     switch (event.kind) {
-    case EventKind::LostLife:
+    case DeathEventKind::LostLife:
       // tamer.c: tamerTickBattleLostLife and tamerTickSicknessLostLife run MURD_tick; with no lives
       // left it leads into the death (murd.c:308).
       if (event.value > 0) {
@@ -110,12 +111,12 @@ std::vector<PartnerEvent> DeathScene::take(std::span<const PartnerEvent> events)
       }
       rest.push_back(event);
       break;
-    case EventKind::Died:
+    case DeathEventKind::Died:
       pending_.push_back({.kind = DeathSceneKind::Death, .lives = lastLifeLost_ ? 0 : 1});
       lastLifeLost_ = false;
       rest.push_back(event);
       break;
-    case EventKind::Reborn:
+    case DeathEventKind::Reborn:
       // The new baby is drawn on the rebirth's frame, not now; the event names its egg.
       parts_.run.baby = desc.session->care().partnerView().species;
       parts_.run.egg = static_cast<std::int32_t>(event.value);
@@ -238,7 +239,7 @@ void DeathScene::step() {
     parts_.effects.tickObjects();
     parts_.stage.showEffects(parts_.effects, parts_.camera.focal());
     if (parts_.stage.desc().scene->parts().actors.partnerSceneClip.partnerClipFinished() ||
-        run.waitFrames >= ClipWaitGuardFrames) {
+        run.waitFrames >= DeathClipWaitGuardFrames) {
       finishDeath(parts_);
     }
     break;

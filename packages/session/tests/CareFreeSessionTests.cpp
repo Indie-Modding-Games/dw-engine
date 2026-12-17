@@ -28,8 +28,8 @@ using dwe::session::testing::startedSession;
 using dwe::session::testing::systemsOf;
 using dwe::session::testing::TestPacks;
 using dwe::session::testing::testSessionDesc;
-using dwe::session::testing::inventory_rig::Adapters;
 using dwe::session::testing::inventory_rig::adapterSystems;
+using dwe::session::testing::inventory_rig::InventoryRigAdapters;
 
 namespace {
 
@@ -47,7 +47,8 @@ std::shared_ptr<const SpeciesTable> careFreeForms() {
 }
 
 // A new game whose partner is care-free, with the evolution and inventory adapters.
-std::unique_ptr<GameSession> careFreeSession(const TestPacks& packs, Adapters& adapters) {
+std::unique_ptr<GameSession> careFreeSession(const TestPacks& packs,
+                                             InventoryRigAdapters& adapters) {
   dwe::session::SessionDesc desc = testSessionDesc(packs.files());
   desc.species = careFreeForms();
   desc.systems = adapterSystems(packs, adapters);
@@ -58,7 +59,7 @@ std::unique_ptr<GameSession> careFreeSession(const TestPacks& packs, Adapters& a
 
 TEST_CASE("care-free: food from the bag is refused and stays in the bag; a healing item works") {
   const TestPacks packs;
-  Adapters adapters;
+  InventoryRigAdapters adapters;
   auto session = careFreeSession(packs, adapters);
   REQUIRE(session->partner().species().careFree);
   adapters.inventory->inventory().add(items::handleOf(items::Steak), 1);
@@ -81,7 +82,7 @@ TEST_CASE("care-free: food from the bag is refused and stays in the bag; a heali
 
 TEST_CASE("care-free: the session's praise and scold leave the partner as it was") {
   const TestPacks packs;
-  Adapters adapters;
+  InventoryRigAdapters adapters;
   auto session = careFreeSession(packs, adapters);
   const MoodState before = session->partner().state().mood;
   session->care().praise();

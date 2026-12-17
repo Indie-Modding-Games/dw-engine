@@ -1,5 +1,6 @@
 dwe_add_module(inventory
     LAYER game
+    TEST_SHARDS 2
     SOURCES
         src/InventoryRules.cpp
         src/InventoryStacking.cpp

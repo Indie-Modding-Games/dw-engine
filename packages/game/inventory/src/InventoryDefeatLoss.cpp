@@ -9,7 +9,7 @@ namespace dwe::game::inventory {
 
 namespace {
 
-constexpr std::int32_t FullPercent = 100;
+constexpr std::int32_t LossFullPercent = 100;
 
 std::vector<std::size_t> occupiedSlots(const Inventory& inventory) {
   std::vector<std::size_t> occupied;
@@ -23,7 +23,7 @@ std::vector<std::size_t> occupiedSlots(const Inventory& inventory) {
 
 std::int32_t defeatLossCount(const Inventory& inventory) {
   return static_cast<std::int32_t>(occupiedSlots(inventory).size()) *
-         inventory.rules().defeatLostPercent / FullPercent;
+         inventory.rules().defeatLostPercent / LossFullPercent;
 }
 
 std::optional<Stack> pickOccupiedStack(const Inventory& inventory, ruleset::Random& random) {

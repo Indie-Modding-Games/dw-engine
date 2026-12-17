@@ -14,17 +14,14 @@
 #include <string_view>
 #include <vector>
 
+#include "FieldTestErrors.hpp"
+
 using dwe::game::field::parseTriggerBands;
 using dwe::game::field::TriggerBand;
 using dwe::game::field::TriggerBands;
 using dwe::game::field::WarpVia;
 
 namespace {
-
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
 
 constexpr std::string_view Original = R"(step:
   first: 51

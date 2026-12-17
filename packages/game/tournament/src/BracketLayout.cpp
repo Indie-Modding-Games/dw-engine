@@ -13,8 +13,6 @@ namespace {
 using assets::YamlReader;
 using core::YamlNode;
 
-constexpr std::string_view StadiumText = "data/stadium";
-constexpr std::string_view BracketKey = "bracket";
 constexpr std::string_view RowYKey = "row_y";
 constexpr std::string_view HopYKey = "hop_y";
 constexpr std::string_view PathsKey = "paths";
@@ -23,7 +21,7 @@ constexpr std::string_view PathFlipKey = "flip";
 constexpr std::string_view SpritePalettesKey = "sprite_palettes";
 constexpr std::string_view ProjectileIconsKey = "projectile_icons";
 constexpr std::string_view ProjectilePalettesKey = "projectile_palettes";
-constexpr std::size_t Steps = 8;
+constexpr std::size_t PathSteps = 8;
 // STD_renderBracketDigimon: 16 x 16 cells, a species' four in a 32 x 32 block, 64 species a page;
 // the page's last row and column are 15 wide.
 constexpr std::int32_t Cell = 16;
@@ -57,9 +55,11 @@ core::Result<std::optional<BracketLayout>> parseBracketLayout(const core::YamlNo
   layout.hopY = readIntegers(reader, reader.field(*node, HopYKey), HopYKey);
   const auto paths = reader.sequence(reader.field(*node, PathsKey), PathsKey, Entrants);
   for (std::size_t slot = 0; slot < paths.size() && slot < Entrants; ++slot) {
-    const auto xs = reader.sequence(reader.field(paths[slot], PathXKey), PathXKey, Steps);
-    const auto flips = reader.sequence(reader.field(paths[slot], PathFlipKey), PathFlipKey, Steps);
-    for (std::size_t step = 0; step < Steps && step < xs.size() && step < flips.size(); ++step) {
+    const auto xs = reader.sequence(reader.field(paths[slot], PathXKey), PathXKey, PathSteps);
+    const auto flips =
+        reader.sequence(reader.field(paths[slot], PathFlipKey), PathFlipKey, PathSteps);
+    for (std::size_t step = 0; step < PathSteps && step < xs.size() && step < flips.size();
+         ++step) {
       layout.paths.at(slot).x.at(step) = reader.integer<std::int32_t>(xs[step]);
       layout.paths.at(slot).flip.at(step) = reader.integer<std::int32_t>(flips[step]) != 0;
     }
@@ -70,7 +70,7 @@ core::Result<std::optional<BracketLayout>> parseBracketLayout(const core::YamlNo
       readIntegers(reader, reader.field(*node, ProjectileIconsKey), ProjectileIconsKey);
   layout.projectilePalettes =
       readIntegers(reader, reader.field(*node, ProjectilePalettesKey), ProjectilePalettesKey);
-  if (reader.ok() && (layout.rowY.size() < Steps || layout.hopY.empty())) {
+  if (reader.ok() && (layout.rowY.size() < PathSteps || layout.hopY.empty())) {
     reader.fail(*node, "the bracket has too few rows");
   }
   if (!reader.ok()) {

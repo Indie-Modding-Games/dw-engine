@@ -8,7 +8,7 @@
 
 namespace dwe::app {
 
-using Kind = ControlRequest::Kind;
+using RemoteRequestKind = ControlRequest::Kind;
 
 RemoteControl::RemoteControl(ControlHost host, bool paused)
     : host_{std::move(host)},
@@ -40,33 +40,33 @@ void RemoteControl::handle(std::uint64_t client, const std::string& id,
 bool RemoteControl::handleHere(std::uint64_t client, const std::string& id,
                                const ControlRequest& request) {
   switch (request.kind) {
-  case Kind::Press:
+  case RemoteRequestKind::Press:
     press(client, id, request);
     return true;
-  case Kind::Advance:
+  case RemoteRequestKind::Advance:
     advance(client, id, request);
     return true;
-  case Kind::Hold:
+  case RemoteRequestKind::Hold:
     keys_.hold(request.keys, request.keyNames);
     outbox_.reply(client, id, std::format(R"(,"held":{})", namesJson(keys_.heldNames())));
     return true;
-  case Kind::Release:
+  case RemoteRequestKind::Release:
     keys_.release(request.keys);
     outbox_.reply(client, id, std::format(R"(,"held":{})", namesJson(keys_.heldNames())));
     return true;
-  case Kind::Pause:
-  case Kind::Resume:
-    pace_.paused = request.kind == Kind::Pause;
+  case RemoteRequestKind::Pause:
+  case RemoteRequestKind::Resume:
+    pace_.paused = request.kind == RemoteRequestKind::Pause;
     pace_.pending = 0;
     pace_.drawAlpha = pace_.paused ? request.alpha : std::nullopt;
     [[fallthrough]];
-  case Kind::Status:
+  case RemoteRequestKind::Status:
     outbox_.reply(client, id, statusFields(host_.status(), pace_, namesJson(keys_.heldNames())));
     return true;
-  case Kind::Screenshot:
+  case RemoteRequestKind::Screenshot:
     host_.screenshot(*request.path, outbox_.replyOnShot(client, id));
     return true;
-  case Kind::Quit:
+  case RemoteRequestKind::Quit:
     outbox_.reply(client, id, "");
     host_.quit();
     return true;

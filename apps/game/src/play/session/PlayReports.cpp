@@ -64,7 +64,7 @@ std::string valueText(const ui::UiValue& value) {
   return ui::valueText(value, {});
 }
 
-ReportPose poseOf(const game::field::CharacterState& state) {
+ReportPose characterPoseOf(const game::field::CharacterState& state) {
   return {.position = state.position, .yaw = state.yaw};
 }
 
@@ -171,8 +171,8 @@ BugReportState PlayReports::reportState() const {
       parts_.story.storyTextbox.has_value() && story != nullptr && story->dialogue().view().open;
   state.menuOpen = ui.isVisible(MenuDocument) || ui.isVisible(PartnerMenuDocument);
   state.mapChanging = field.transition().mapChangePending();
-  state.player = poseOf(field.actors().host().state());
-  state.partner = poseOf(field.actors().partner().state());
+  state.player = characterPoseOf(field.actors().host().state());
+  state.partner = characterPoseOf(field.actors().partner().state());
   state.npcs = reportNpcs(*parts_.core.scene);
   state.fighters = reportFighters(parts_.scenes.battleScreen, *parts_.core.scene);
   state.partnerStats.species = session.partner().state().species;

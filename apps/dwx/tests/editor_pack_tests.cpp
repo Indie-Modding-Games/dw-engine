@@ -62,7 +62,7 @@ dwe::assets::PackManifest basePackManifest() {
           .api = {}};
 }
 
-std::string textOf(std::span<const std::byte> bytes) {
+std::string editorTextOf(std::span<const std::byte> bytes) {
   return bytes | std::views::transform([](std::byte value) { return static_cast<char>(value); }) |
          std::ranges::to<std::string>();
 }
@@ -75,7 +75,7 @@ std::string backgroundPng() {
       {.r = 0x7F, .g = 0x7F, .b = 0x7F, .a = 0xFF}};
   const auto png = dwe::formats::image::encodePngIndexed(1, 1, indices, palette);
   REQUIRE_MESSAGE(png.has_value(), errorOf(png));
-  return textOf(png.value_or(std::vector<std::byte>{}));
+  return editorTextOf(png.value_or(std::vector<std::byte>{}));
 }
 
 std::string baseMapTable() {
@@ -109,12 +109,12 @@ void writeBasePack(const TempFolder& folder) {
   folder.write(packFile(baseFolder(), MapHeadScript, YamlExtension),
                extractedScript(NewGameSection));
   folder.write(packFile(baseFolder(), editedDigimonAsset("model"), GlbExtension),
-               textOf(studioModel(1)));
+               editorTextOf(studioModel(1)));
   folder.write(packFile(baseFolder(), editedDigimonAsset("contract"), YamlExtension),
                modelContract());
 }
 
-void writeToolPack(const TempFolder& folder, const ToolEdits& edits) {
+void writeEditedToolPack(const TempFolder& folder, const ToolEdits& edits) {
   folder.write(toolFolder() / "pack.yaml", manifestText(toolPackManifest()));
   folder.write(packFile(toolFolder(), editedMapAsset("data"), YamlExtension), edits.map);
   folder.write(packFile(toolFolder(), editedMapAsset("background_day"), PngExtension),
@@ -125,7 +125,7 @@ void writeToolPack(const TempFolder& folder, const ToolEdits& edits) {
   folder.write(packFile(toolFolder(), EditedScript, YamlExtension), edits.script);
   folder.write(packFile(toolFolder(), MapHeadScript, YamlExtension), edits.mapHead);
   folder.write(packFile(toolFolder(), editedDigimonAsset("model"), GlbExtension),
-               textOf(edits.model));
+               editorTextOf(edits.model));
 }
 
 dwe::core::Result<dwe::dwx::ValidationReport> validateToolPack(const TempFolder& folder) {
@@ -141,7 +141,7 @@ TEST_CASE(
   const TempFolder folder;
   const ToolEdits edits;
   writeBasePack(folder);
-  writeToolPack(folder, edits);
+  writeEditedToolPack(folder, edits);
 
   const auto report = validateToolPack(folder);
   REQUIRE_MESSAGE(report.has_value(), errorOf(report));
@@ -195,7 +195,7 @@ TEST_CASE("a model from the animation studio without a clip of its contract fail
   ToolEdits edits;
   edits.model = studioModel(1, 1); // anim_01 instead of the contract's anim_00
   writeBasePack(folder);
-  writeToolPack(folder, edits);
+  writeEditedToolPack(folder, edits);
   const auto report = validateToolPack(folder);
   REQUIRE_MESSAGE(report.has_value(), errorOf(report));
   REQUIRE(report->problems.size() == 1);

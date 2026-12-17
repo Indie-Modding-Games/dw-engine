@@ -26,15 +26,15 @@ namespace dwe::dwx {
 
 namespace {
 
-constexpr std::string_view PngExtension = ".png";
-constexpr std::string_view YamlExtension = ".yaml";
-constexpr std::string_view ManifestFile = "pack.yaml";
+constexpr std::string_view UpscalePngExtension = ".png";
+constexpr std::string_view UpscaleYamlExtension = ".yaml";
+constexpr std::string_view UpscaleManifestFile = "pack.yaml";
 // The key an upscaled image's metadata gains: how many of its pixels make one pixel of the
 // original.
 constexpr std::string_view ScaleKey = "scale";
 // The folder written before it replaces the output, so a stopped run never leaves half a pack under
 // the pack's name.
-constexpr std::string_view PartialSuffix = ".partial";
+constexpr std::string_view UpscalePartialSuffix = ".partial";
 constexpr std::string_view UpscalePackVersion = "0.1.0";
 
 // A folder resolved, with no trailing separator: "out/" names the folder "out", so the output's
@@ -105,7 +105,7 @@ std::vector<formats::image::Rgba8> paletteOf(const assets::IndexedImage& image) 
 
 bool providesPng(const assets::VirtualFileSystem& files, const assets::AssetId& id) {
   const assets::AssetSource* source = files.resolve(id);
-  return source != nullptr && assets::pathText(source->file.extension()) == PngExtension;
+  return source != nullptr && assets::pathText(source->file.extension()) == UpscalePngExtension;
 }
 
 core::Result<std::vector<std::byte>> upscaledPng(const UpscaleRecipe& recipe,
@@ -173,17 +173,13 @@ std::string manifestOf(const UpscaleRecipe& recipe) {
   return core::emitYaml(manifest).value_or(std::string{});
 }
 
-core::Result<void> writeText(const std::filesystem::path& file, std::string_view text) {
-  return writeFile(file, std::as_bytes(std::span{text}));
-}
-
 core::Result<UpscaleSummary> writeUpscaled(const UpscaleRecipe& recipe,
                                            const assets::VirtualFileSystem& files,
                                            const std::filesystem::path& folder,
                                            MissingImage missing) {
   // The manifest goes first: it marks the folder as this recipe's (isOwnOutput) from the start, so
   // a run that stops halfway leaves a .partial the next run knows it may remove.
-  if (auto written = writeText(folder / ManifestFile, manifestOf(recipe)); !written) {
+  if (auto written = writeText(folder / UpscaleManifestFile, manifestOf(recipe)); !written) {
     return std::unexpected{written.error()};
   }
   UpscaleSummary summary;
@@ -196,7 +192,7 @@ core::Result<UpscaleSummary> writeUpscaled(const UpscaleRecipe& recipe,
     if (!png) {
       return std::unexpected{png.error()};
     }
-    const std::filesystem::path image = folder / (id.str() + std::string{PngExtension});
+    const std::filesystem::path image = folder / (id.str() + std::string{UpscalePngExtension});
     if (auto written = writeFile(image, *png); !written) {
       return std::unexpected{written.error()};
     }
@@ -207,7 +203,7 @@ core::Result<UpscaleSummary> writeUpscaled(const UpscaleRecipe& recipe,
     }
     if (*metadata) {
       const std::string metaFile =
-          id.str() + std::string{assets::ImageMetaSuffix} + std::string{YamlExtension};
+          id.str() + std::string{assets::ImageMetaSuffix} + std::string{UpscaleYamlExtension};
       if (auto written = writeText(folder / metaFile, **metadata); !written) {
         return std::unexpected{written.error()};
       }
@@ -270,7 +266,7 @@ core::Result<UpscaleSummary> upscalePacks(const UpscaleRecipe& recipe,
     return std::unexpected{files.error()};
   }
   std::filesystem::path partial = out;
-  partial += PartialSuffix;
+  partial += UpscalePartialSuffix;
   std::error_code error;
   if (std::filesystem::exists(partial, error) && !isOwnOutput(partial, recipe) &&
       !std::filesystem::is_empty(partial, error)) {

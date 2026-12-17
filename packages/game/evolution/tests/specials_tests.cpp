@@ -19,14 +19,14 @@ using testing::TableFixture;
 using testing::valueOf;
 using testing::withRolls;
 
-constexpr std::uint64_t Seed = 11;
+constexpr std::uint64_t SpecialsSeed = 11;
 
 Evolution alwaysRolling(const TableFixture& fixture = TableFixture{}) {
   return fixture.makeEvolution(withRolls(testing::originalRules(), true));
 }
 
 std::optional<Species> wakeUpTarget(const Evolution& evolution, const EvolutionInputs& inputs) {
-  ruleset::Random random{Seed};
+  ruleset::Random random{SpecialsSeed};
   const auto result = evolution.wakeUp(inputs, {}, random);
   if (result) {
     CHECK(valueOf(result).reason == EvolutionReason::Special);
@@ -37,13 +37,13 @@ std::optional<Species> wakeUpTarget(const Evolution& evolution, const EvolutionI
 
 std::optional<Species> praiseScoldTarget(const Evolution& evolution, const EvolutionInputs& inputs,
                                          const PraiseScold& event) {
-  ruleset::Random random{Seed};
+  ruleset::Random random{SpecialsSeed};
   const auto result = evolution.praiseOrScold(inputs, {}, event, random);
   return result ? std::optional<Species>{valueOf(result).target} : std::nullopt;
 }
 
-NaturalCheck checkAt(const Evolution& evolution, const EvolutionInputs& inputs) {
-  ruleset::Random random{Seed};
+NaturalCheck specialsCheckAt(const Evolution& evolution, const EvolutionInputs& inputs) {
+  ruleset::Random random{SpecialsSeed};
   return evolution.checkNatural(inputs, {}, CheckSpan::hourly(1), random);
 }
 
@@ -117,7 +117,7 @@ TEST_CASE("a special needs its roll and a free tamer") {
   // With the real roll some of many tries pass and some do not.
   const Evolution original = TableFixture{}.makeEvolution();
   inputs.tamerFree = true;
-  ruleset::Random random{Seed};
+  ruleset::Random random{SpecialsSeed};
   std::int32_t passed = 0;
   constexpr std::int32_t Tries = 200;
   for (std::int32_t i = 0; i < Tries; ++i) {
@@ -165,7 +165,7 @@ TEST_CASE("praise or scold: the timer, scold and late-champion specials") {
 TEST_CASE(
     "a champion at the timer hours runs the praise and scold specials, without the scold ones") {
   const Evolution evolution = alwaysRolling();
-  const NaturalCheck check = checkAt(evolution, inputsOf("species_b", 360));
+  const NaturalCheck check = specialsCheckAt(evolution, inputsOf("species_b", 360));
   REQUIRE(check.evolution);
   CHECK(valueOf(check.evolution).target == TableFixture::index("veda"));
   CHECK(valueOf(check.evolution).reason == EvolutionReason::Special);
@@ -179,7 +179,7 @@ TEST_CASE("at the timer hours a failed special keeps the normal target") {
   EvolutionInputs inputs = inputsOf("species_b", 360);
   inputs.stats.offense = 10;
   const EvolutionRules never = withRolls(testing::originalRules(), false);
-  const NaturalCheck check = checkAt(fixture.makeEvolution(never), inputs);
+  const NaturalCheck check = specialsCheckAt(fixture.makeEvolution(never), inputs);
   REQUIRE(check.evolution);
   CHECK(valueOf(check.evolution).target == TableFixture::index("species_e"));
   CHECK(valueOf(check.evolution).reason == EvolutionReason::Normal);
@@ -187,7 +187,7 @@ TEST_CASE("at the timer hours a failed special keeps the normal target") {
 
 TEST_CASE("at the timer hours the special rolls on every checked frame until one gives a form") {
   const Evolution evolution = TableFixture{}.makeEvolution();
-  ruleset::Random random{Seed};
+  ruleset::Random random{SpecialsSeed};
   // 64 frames of the hour, each with its own roll below 50 of 100.
   const NaturalCheck check =
       evolution.checkNatural(inputsOf("species_b", 360), {},
@@ -203,7 +203,7 @@ TEST_CASE("a span checks each counter value its frames went through") {
   const Evolution evolution = fixture.makeEvolution(withRolls(testing::originalRules(), false));
   EvolutionInputs inputs = inputsOf("species_b", 360);
   inputs.stats.offense = 10;
-  ruleset::Random random{Seed};
+  ruleset::Random random{SpecialsSeed};
   // Two frames, both in the timer hour: the specials fail and the normal target stays.
   const NaturalCheck check = evolution.checkNatural(
       inputs, {}, {.frames = 2, .frameInHour = 1, .framesPerHour = 1200}, random);
