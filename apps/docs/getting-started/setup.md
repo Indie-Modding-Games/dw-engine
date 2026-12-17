@@ -47,7 +47,7 @@ what the code does:
   optimisation level, say) parses its headers itself. Sources still include what they use: a build with
   `-DDWE_PCH=OFF` checks that.
 - `DWE_UNITY` (on in package builds, off otherwise): each target compiles its sources in batches of
-  `DWE_UNITY_BATCH_SIZE` (8), one translation unit per batch. A change to one source rebuilds its whole batch
+  `DWE_UNITY_BATCH_SIZE` (16), one translation unit per batch. A change to one source rebuilds its whole batch
   and `compile_commands.json` names the batches, which clang-tidy and clangd need per source, so day-to-day
   builds keep it off. Turn it on with `-DDWE_UNITY=ON`.
 

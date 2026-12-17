@@ -22,7 +22,7 @@ else()
     set(dwe_unity_default OFF)
 endif()
 option(DWE_UNITY "Compile each target's sources in batches (unity build)" ${dwe_unity_default})
-set(DWE_UNITY_BATCH_SIZE 8 CACHE STRING "Sources per batch of a unity build (DWE_UNITY); 0 puts a whole target in one")
+set(DWE_UNITY_BATCH_SIZE 16 CACHE STRING "Sources per batch of a unity build (DWE_UNITY); 0 puts a whole target in one")
 
 # Applies DWE_PCH and DWE_UNITY to a target of the project.
 function(dwe_apply_build_speed target)
