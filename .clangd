@@ -3,3 +3,6 @@
 # configure).
 CompileFlags:
   CompilationDatabase: build/linux-clang-debug
+  # A build's precompiled header (DWE_PCH) loads only in the compiler version that built it, and the
+  # editor's clangd may be another: clangd reads each source's own includes instead.
+  Remove: [-include-pch, -include, -Winvalid-pch]
