@@ -11,6 +11,23 @@ set(DWE_PCH_HEADER "${CMAKE_CURRENT_LIST_DIR}/DwePrecompiled.hpp")
 # precompiled.
 set(DWE_PCH_TEST_HEADERS <doctest/doctest.h>)
 
+# ccache caches a source that loads a precompiled header only when the header has no timestamp and the cache ignores
+# its defines and time macros; it never caches clang-cl's /Yu, so a cached clang-cl build parses its headers instead.
+if(DWE_PCH AND CMAKE_CXX_COMPILER_LAUNCHER MATCHES "ccache")
+    if(MSVC)
+        set(DWE_PCH OFF)
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+        foreach(lang C CXX)
+            if(CMAKE_${lang}_COMPILER_LAUNCHER MATCHES "ccache")
+                list(GET CMAKE_${lang}_COMPILER_LAUNCHER 0 dwe_ccache)
+                set(CMAKE_${lang}_COMPILER_LAUNCHER
+                    "${dwe_ccache};sloppiness=pch_defines,time_macros,include_file_mtime,include_file_ctime")
+            endif()
+        endforeach()
+        add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:SHELL:-Xclang -fno-pch-timestamp>")
+    endif()
+endif()
+
 # A unity build compiles a target's sources in batches, each batch one translation unit, so the headers they share are
 # parsed once per batch. It is for clean builds (CI, packages): a change to one source compiles its whole batch, and
 # compile_commands.json names the batches instead of the sources, which clang-tidy and clangd need. So it is on by

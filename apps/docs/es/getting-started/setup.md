@@ -45,7 +45,9 @@ que hace el código:
 - `DWE_PCH` (activa por defecto): cada target precompila las cabeceras estándar que incluye la mayoría de
   las fuentes (`DwePrecompiled.hpp`), y doctest en los programas de pruebas. Una fuente con opciones de
   compilación propias (un nivel de optimización, por ejemplo) lee sus cabeceras ella misma. Las fuentes
-  siguen incluyendo lo que usan: un build con `-DDWE_PCH=OFF` lo comprueba.
+  siguen incluyendo lo que usan: un build con `-DDWE_PCH=OFF` lo comprueba. Con ccache como lanzador del
+  compilador, el build fija lo que ccache necesita para guardar las fuentes que cargan una cabecera precompilada;
+  ccache no puede guardar las de clang-cl, así que un build de clang-cl con caché la apaga.
 - `DWE_UNITY` (activa en los builds de paquete, apagada en el resto): cada target compila sus fuentes en
   lotes de `DWE_UNITY_BATCH_SIZE` (16), una unidad de traducción por lote. Cambiar una fuente recompila todo
   su lote y `compile_commands.json` nombra los lotes, cuando clang-tidy y clangd necesitan cada fuente, así

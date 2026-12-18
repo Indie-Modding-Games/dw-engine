@@ -45,7 +45,8 @@ what the code does:
 - `DWE_PCH` (on by default): every target precompiles the standard headers most sources include
   (`DwePrecompiled.hpp`), plus doctest in the test programs. A source with its own compile options (an
   optimisation level, say) parses its headers itself. Sources still include what they use: a build with
-  `-DDWE_PCH=OFF` checks that.
+  `-DDWE_PCH=OFF` checks that. With ccache as the compiler launcher the build sets what ccache needs to cache
+  sources that load a precompiled header; ccache cannot cache clang-cl's, so a cached clang-cl build turns it off.
 - `DWE_UNITY` (on in package builds, off otherwise): each target compiles its sources in batches of
   `DWE_UNITY_BATCH_SIZE` (16), one translation unit per batch. A change to one source rebuilds its whole batch
   and `compile_commands.json` names the batches, which clang-tidy and clangd need per source, so day-to-day
