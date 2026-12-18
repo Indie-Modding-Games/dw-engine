@@ -675,6 +675,14 @@ jobs:
       - name: Development image
         run: packages/tooling/ci/image.sh dev
 
+      # The linux check's dependencies: the host's dwx and the game's host tools use the same packages.
+      - name: Restore the linux check's vcpkg binary cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/vcpkg-cache
+          key: vcpkg-ci-linux-x86_64-${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
+          restore-keys: vcpkg-ci-linux-x86_64-
+
       - name: Restore the host's vcpkg binary cache
         uses: actions/cache/restore@v4
         with:

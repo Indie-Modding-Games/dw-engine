@@ -6,11 +6,19 @@
 # down, lua.org, then stops only a run that has never downloaded it): the big ones (KTX, Slang, the
 # OpenGL registry) come from GitHub and added about 0.5 GB to each cache, and vcpkg's own tools and
 # git scratch folder are fetched again in seconds.
-# Usage: packages/tooling/ci/prune_vcpkg_cache.sh <cache folder> [<build folder>...]
+# Usage: packages/tooling/ci/prune_vcpkg_cache.sh [--shared <list>] <cache> [<build folder>...]
 #   every vcpkg_installed/vcpkg/status under the build folders names the packages to keep (Abi:);
 #   without build folders (a build that failed before installing them all) only the downloads go
+#   --shared: a file listing package archives (paths under the cache folder) that another cache
+#   restored and keeps; they go too, so the two caches do not hold the same packages
 set -euo pipefail
-cache="${1:?usage: prune_vcpkg_cache.sh <cache folder> [<build folder>...]}"
+usage="usage: prune_vcpkg_cache.sh [--shared <list>] <cache folder> [<build folder>...]"
+shared=""
+if [[ "${1:-}" == --shared ]]; then
+  shared="${2:?$usage}"
+  shift 2
+fi
+cache="${1:?$usage}"
 shift
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -20,6 +28,10 @@ sizes() { echo "${before} MB -> $(du -sm "$cache" | cut -f1) MB"; }
 if [[ -d "$cache/downloads" ]]; then
   rm -rf "$cache/downloads/tools" "$cache/downloads/git-tmp"
   find "$cache/downloads" -type f -size +20M -delete
+fi
+if [[ -n "$shared" && -s "$shared" ]]; then
+  while IFS= read -r zip; do rm -f "$cache/$zip"; done <"$shared"
+  echo "prune_vcpkg_cache: dropped the $(wc -l <"$shared") packages another cache keeps"
 fi
 
 if [[ $# -gt 0 ]]; then
