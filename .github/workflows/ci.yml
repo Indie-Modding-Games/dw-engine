@@ -426,6 +426,8 @@ jobs:
       PRESET: ci
       PART: ${{ matrix.part }}
       CHAOS: ${{ needs.linux.outputs.chaos }}
+      # Logs in to the registry to pull the development image (packages/tooling/ci/image.sh).
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
 
@@ -479,6 +481,7 @@ jobs:
     env:
       PRESET: linux-clang-release
       DWE_CCACHE_SIZE: 4G
+      GH_TOKEN: ${{ github.token }}
     steps:
       - name: Cache folders
         run: |
