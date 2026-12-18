@@ -139,7 +139,8 @@ jobs:
           # dependencies, and the sources and CMake files with a macOS-only branch.
           macos=false
           macos_paths='^(\.github/actions/(macos-tools|game-package)/|packages/tooling/package_macos\.sh$|'
-          macos_paths+='packages/tooling/package/|packages/tooling/package_release\.sh$|packages/tooling/cmake/|'
+          macos_paths+='packages/tooling/package/(cook_team_packs\.sh|macos_cross_libs\.sh|pak_manifest\.sh|'
+          macos_paths+='third_party_notices\.py|README-macos\.md)$|packages/tooling/package_release\.sh$|packages/tooling/cmake/|'
           macos_paths+='CMakePresets\.json$|vcpkg\.json$|vendors/vcpkg-ports/|packages/tooling/triplets/|'
           macos_paths+='apps/game/CMakeLists\.txt$)'
           grep -qE "$macos_paths" <<<"$files" && macos=true
