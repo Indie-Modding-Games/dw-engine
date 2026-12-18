@@ -6,7 +6,8 @@
     release_manifest.py launcher --version <v> --notes <text> --platform <key> <file.sig> <url> ...
                                  [--merge <latest.json>]
     release_manifest.py check --folder <dist> --pubkey <key.pub> --platform <key> ...
-                              [--packs-only <key> ...] [--latest <latest.json>] [--repo <owner/name>] [--commit <sha>]
+                              [--packs-only <key> ...] [--launcher-only <key> ...] [--latest <latest.json>]
+                              [--repo <owner/name>] [--commit <sha>]
                               [--released <names.txt>]
     release_manifest.py verify --pubkey <key.pub> <file> ...
     release_manifest.py has-package --manifest <game-manifest.json> <key>
@@ -27,7 +28,9 @@ match the files (size, SHA-256, signature); latest.json's URLs name a file of th
 download URL, or have the API form. --packs-only
 names a package of the game manifest that has no launcher (android-aarch64: the team's packs for the
 phone, whose engine ships in the APK): game-manifest.json names the --platform keys and these,
-latest.json only the --platform ones. latest.json may
+latest.json only the --platform ones. --launcher-only names a computer whose launcher updates from
+this release without a game package in it (an Intel Mac before promote.yml adds its package: the
+universal macOS bundle serves both Macs): latest.json names it, game-manifest.json does not. latest.json may
 also name a computer's installer kinds (<key>-<installer>, such as linux-x86_64-deb): Tauri's
 updater takes that entry first, so a launcher installed from the .deb updates with a .deb, and
 falls back to the plain key. It prints what it
@@ -263,7 +266,8 @@ def check(args) -> None:
 
     problems += manifest_problems(folder, args.commit, packages_wanted, signatures, released)
     if args.latest:
-        problems += latest_problems(args, platforms, signatures, {f.name for f in files}, released)
+        launchers = platforms | set(getattr(args, "launcher_only", []))
+        problems += latest_problems(args, launchers, signatures, {f.name for f in files}, released)
 
     if problems:
         sys.exit("release_manifest: the release is not ready:\n  " + "\n  ".join(problems))
@@ -296,6 +300,7 @@ def main():
     c.add_argument("--pubkey", required=True)
     c.add_argument("--platform", action="append", required=True)
     c.add_argument("--packs-only", action="append", default=[])
+    c.add_argument("--launcher-only", action="append", default=[])
     c.add_argument("--latest")
     c.add_argument("--repo", default="Indie-Modding-Games/dw-engine")
     c.add_argument("--commit", default="")
