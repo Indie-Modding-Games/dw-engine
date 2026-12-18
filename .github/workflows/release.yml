@@ -854,10 +854,13 @@ jobs:
           key: ${{ matrix.cache }}-${{ github.run_id }}
           path: ${{ runner.temp }}/ccache
 
-      # Every test, after the caches are saved: a pull request's linux check runs only the tests of
-      # the packages it changes (ci.yml), so main runs them all after each merge.
+      # Every test, after the caches are saved, only on the weekly and the hand runs: a merge's
+      # commit is the tree the merge queue already built and tested (squashed, one pull request per
+      # entry), and ci.yml runs every test on main each night.
       - name: Test
-        if: ${{ !cancelled() && matrix.preset == 'ci' && steps.build.outcome == 'success' }}
+        if: >-
+          ${{ !cancelled() && github.event_name != 'push' && matrix.preset == 'ci'
+          && steps.build.outcome == 'success' }}
         run: packages/tooling/dev.sh test -j "$(nproc)"
 
   # Publishes the release with Linux and Windows (and the APKs when they are reused) as soon as

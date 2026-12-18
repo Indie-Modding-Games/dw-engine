@@ -38,6 +38,9 @@ if [[ -n "${GH_TOKEN:-}" && -n "${GITHUB_ACTOR:-}" ]]; then
   printf '%s' "$GH_TOKEN" \
     | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin >/dev/null 2>&1 \
     || echo "image.sh: could not log in to ghcr.io; trying without"
+elif [[ "${GITHUB_ACTIONS:-}" == true ]]; then
+  # The registry is private: without the token the pull fails and the image is built (minutes).
+  echo "::warning::image.sh: no GH_TOKEN in this job's env; pulling $package without logging in"
 fi
 if docker pull -q "$remote" >/dev/null 2>&1; then
   docker tag "$remote" "$local_name"
