@@ -22,7 +22,7 @@
   | When | What runs |
   |---|---|
   | Draft pull request | `linux`: format and lint of the changed files and the debug build (warnings as errors) of the packages the change reaches; `linux-test (1..6)`: their tests, in six parts on six machines; `launcher` and `mapper` when those changed |
-  | Pull request ready for review | the same, plus `windows` (the build cross-compiled with clang-cl, tests built but not run), `launcher-version`, `android-configure`, the whole `android` workflow when Android's inputs change, `launcher (windows)` and `release-dry-run` when the launcher or the release scripts change, and `perf` when the change touches what it measures or carries the `perf` label |
+  | Pull request ready for review | the same, plus `windows` (the build cross-compiled with clang-cl, tests built but not run), `launcher-version`, `android-configure` when a CMake file, the presets or the dependencies change, the whole `android` workflow when Android's inputs change, `launcher (windows)` and `release-dry-run` when the launcher or the release scripts change, and `perf` when the change touches what it measures or carries the `perf` label |
   | Merge queue | `linux`, `linux-test`, `windows` and `launcher-version` again on the squashed commit, and `package (<computer>)`: the release's game packages for Linux and Windows, and Apple silicon macOS when the change touches the macOS build. The merge publishes those same files |
   | Every night (and by hand) | everything on `main`: every test, `perf`, and the launcher's and map editor's checks |
   | Every Monday | `platform-check.yml` (clang-tidy, the documentation site, the tests on a real Windows) and `release.yml`'s full build without publishing, the Intel Mac included |
@@ -30,11 +30,12 @@
   A pull request that only touches documentation builds nothing: its jobs show as skipped, which counts as passed.
   `linux` and `windows` build and test only the packages the change touches and the ones that depend on them
   (`packages/tooling/packages.py affected`); everything when it touches a global input (the build, the toolchain,
-  `packages/testing/`), `ci.yml` or its scripts, or carries the `full-ci` label. The content packs' data is not a
-  global input: a change there runs the packages that read the packs. A change that cannot alter what a screen shows
-  runs only the first slice of the `ui` tests (`packages.py ui-tests`). Each run keeps the compiler cache entries it
-  compiled, so the next push of the same pull request compiles only what changed since; they are deleted when the
-  pull request closes.
+  `packages/testing/`), `ci.yml` or the scripts that build and split its tests, or carries the `full-ci` label. A
+  change only to the release and packaging scripts runs just their own tests (the `repo` package and `launcher`). The
+  content packs' data is not a global input: a change there runs the packages that read the packs. A change that
+  cannot alter what a screen shows runs only the first slice of the `ui` tests (`packages.py ui-tests`). Each run
+  keeps the compiler cache entries it compiled, so the next push of the same pull request compiles only what changed
+  since; they are deleted when the pull request closes.
   The Intel Mac game is never built for a pull request or in the merge queue: only in the full builds (by hand and
   every Monday) and when a prerelease is promoted to stable
   ([Publishing a release](modules/apps/launcher.md#publishing-a-release)).

@@ -24,8 +24,8 @@ name: CI
 # changed. cleanup.yml deletes a pull request's caches when it closes.
 #
 # What a release builds is checked on the pull request, so it breaks there and not on main:
-# android-configure configures the Android builds on every code change, the whole android.yml runs
-# when Android's own inputs change, the launcher's tests run on Windows when it changes, and
+# android-configure configures the Android builds when a CMake file, the presets or the dependencies
+# change, the whole android.yml runs when Android's own inputs change, the launcher's tests run on Windows when it changes, and
 # release-dry-run tries the publish job's checks when they change. perf, the performance budget,
 # runs when the pull request touches what it measures or carries the perf label, and every night.
 # A label added after the push counts from the next push (or a close and reopen).
@@ -64,6 +64,7 @@ jobs:
       launcher: ${{ steps.changes.outputs.launcher }}
       launcher-app: ${{ steps.changes.outputs.launcher-app }}
       android: ${{ steps.changes.outputs.android }}
+      android-cmake: ${{ steps.changes.outputs.android-cmake }}
       macos: ${{ steps.changes.outputs.macos }}
       package-matrix: ${{ steps.changes.outputs.package-matrix }}
       release-scripts: ${{ steps.changes.outputs.release-scripts }}
@@ -122,10 +123,18 @@ jobs:
           # What the APKs are built from beyond the code: android.yml runs in full on these.
           android=false
           android_paths='^(\.github/workflows/android\.yml$|packages/tooling/android/|packages/tooling/android\.sh$|'
-          android_paths+='packages/tooling/stage_android_game\.sh$|apps/launcher/|packages/tooling/package/|'
+          android_paths+='packages/tooling/stage_android_game\.sh$|apps/launcher/|'
+          android_paths+='packages/tooling/package/(cook_team_packs\.sh|third_party_notices\.py)$|'
           android_paths+='packages/tooling/cmake/|CMakePresets\.json$|vcpkg\.json$|vendors/vcpkg-ports/|'
           android_paths+='packages/tooling/triplets/|packages/tooling/ci/maven_mirror\.gradle$)'
           grep -qE "$android_paths" <<<"$files" && android=true
+          # What Android's configure reads: the sources are listed in the CMake files, so a change
+          # to a source alone cannot break it.
+          android_cmake=false
+          android_cmake_paths='(^|/)CMakeLists\.txt$|\.cmake$|^(CMakePresets\.json|vcpkg\.json)$|'
+          android_cmake_paths+='^(vendors|\.devcontainer|packages/tooling/(android|triplets|codegen))/|'
+          android_cmake_paths+='^packages/tooling/ci/fetch_source\.sh$'
+          grep -qE "$android_cmake_paths" <<<"$files" && android_cmake=true
           # What only the macOS packages exercise: their tools and packaging, the toolchains and
           # dependencies, and the sources and CMake files with a macOS-only branch.
           macos=false
@@ -167,14 +176,17 @@ jobs:
           not_released='^(apps/docs/|docs-site/|\.github/|packages/tooling/ci/|packages/testing/|apps/versus-signal/)|\.md$|(^|/)tests/'
           grep -qvE "$not_released" <<<"$files" && release=true
           # The packages the change reaches, as dev.sh's --filter arguments; empty builds and
-          # tests everything. This workflow and the scripts it runs are checked in full. The
+          # tests everything. This workflow and the scripts that build or split the tests are
+          # checked in full; the release scripts only run their own tests (the repo package). The
           # code-filters are the packages whose code (not only their tests) the change reaches:
           # a change only to tests builds no library or program (build-code=false).
           filters=""
           code_filters=""
           build_code=true
           ui_tests=full
-          full_paths='^(\.github/workflows/ci\.yml|\.github/actions/|packages/tooling/dev\.sh|packages/tooling/packages\.py|packages/tooling/ci/)'
+          full_paths='^(\.github/workflows/ci\.yml|\.github/actions/|packages/tooling/dev\.sh|packages/tooling/packages\.py|'
+          full_paths+='packages/tooling/ci/(image\.sh|pack_tests\.sh|test_shards\.py|test_timings\.json|fetch_source\.sh|'
+          full_paths+='ccache_delta\.sh)$)'
           if [[ -n "$base" && "$FULL_LABEL" != true ]] && ! grep -qE "$full_paths" <<<"$files"; then
             selected="$(python3 packages/tooling/packages.py affected --kinds --base "$base" \
               | awk -F'\t' '$2 == "cmake" || $2 == "repo" { print $1 }' | sort)"
@@ -205,7 +217,8 @@ jobs:
           if [[ ${#platforms[@]} -gt 0 ]]; then
             package_matrix="$(python3 packages/tooling/ci/packages.py matrix "${platforms[@]}")"
           fi
-          echo "code=$code launcher=$launcher launcher-app=$launcher_app android=$android macos=$macos" \
+          echo "code=$code launcher=$launcher launcher-app=$launcher_app android=$android" \
+            "android-cmake=$android_cmake macos=$macos" \
             "release-scripts=$release_scripts mapper=$mapper release=$release base=$base"
           echo "draft=$DRAFT extras=$extras perf=$perf ui-tests=$ui_tests pr=${pr:-none}"
           echo "package matrix: ${package_matrix:-none}"
@@ -216,6 +229,7 @@ jobs:
             echo "launcher=$launcher"
             echo "launcher-app=$launcher_app"
             echo "android=$android"
+            echo "android-cmake=$android_cmake"
             echo "macos=$macos"
             echo "package-matrix=$package_matrix"
             echo "release-scripts=$release_scripts"
@@ -630,14 +644,15 @@ jobs:
 
   # Not required. The Android builds configured, the host dwx that cooks the team's packs and the
   # arm64 game with the NDK, on main's Android vcpkg caches (read only): a module graph or toolchain
-  # change only Android sees fails here in minutes. The whole android.yml runs instead (android)
-  # when the pull request touches Android's own inputs.
+  # change only Android sees fails here in minutes. Only when what the configure reads changed
+  # (android-cmake); the whole android.yml runs instead (android) when the pull request touches
+  # Android's own inputs.
   android-configure:
     name: android-configure
     needs: changes
     if: >-
       needs.changes.outputs.code == 'true' && needs.changes.outputs.android != 'true'
-      && needs.changes.outputs.extras == 'true'
+      && needs.changes.outputs.android-cmake == 'true' && needs.changes.outputs.extras == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
