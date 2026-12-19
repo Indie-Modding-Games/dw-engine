@@ -290,6 +290,10 @@ entries:
     value: Boolean
     summary: "All the active needs over the partner, not only the first."
   - kind: Option
+    name: "need_bubble_style"
+    value: Text
+    summary: "How the bubble over the partner draws its needs: classic, tidy_pill, balloon_chips or thought_cloud."
+  - kind: Option
     name: "need_meters"
     value: Boolean
     summary: "The need meters on the field."

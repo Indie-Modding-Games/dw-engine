@@ -1,6 +1,5 @@
 #pragma once
 
-#include <AudioOutput.hpp>
 #include <CommandRouter.hpp>
 #include <CoreError.hpp>
 #include <Ui.hpp>
@@ -11,9 +10,14 @@
 #include "core/settings/BattleRewardOptions.hpp"
 #include "core/settings/CoopOptions.hpp"
 #include "core/settings/GameRuleOptions.hpp"
+#include "core/settings/NeedBubbleOptions.hpp"
 #include "core/settings/SceneOptions.hpp"
 #include "core/settings/SoundOptions.hpp"
 #include "flow/title/TitleOptions.hpp"
+
+namespace dwe::audio {
+class Audio;
+} // namespace dwe::audio
 
 namespace dwe::app {
 
@@ -52,6 +56,7 @@ public:
   void changeShopJobMode(std::string_view mode) { rules_.changeShopJobMode(mode); }
   void changeHdScenery(const ui::UiValue& value) { scene_.changeHdScenery(value); }
   void changeBattleSpeed(const ui::UiValue& value) { rules_.changeBattleSpeed(value); }
+  void changeNeedBubbleStyle(const ui::UiValue& value) { needBubble_.change(value); }
   void showBattleFast() { rules_.showBattleFast(); }
 
 private:
@@ -59,6 +64,7 @@ private:
   SoundOptions sound_;
   GameRuleOptions rules_;
   BattleRewardOptions rewards_;
+  NeedBubbleOptions needBubble_;
   CoopOptions coop_;
   UiToggleOptions uiToggles_;
   TitleToggleOptions titleToggles_;

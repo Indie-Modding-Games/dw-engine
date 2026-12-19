@@ -79,11 +79,18 @@ std::string bubbleNeed(const Ui& ui) {
   return {};
 }
 
+// The HUD with each skin's own bubble (need_bubble_style "classic"), the one these tests check.
+std::unique_ptr<Ui> classicHudUi(Content& content) {
+  auto ui = hudUi(content);
+  ui->setSetting("need_bubble_style", std::string{"classic"});
+  return ui;
+}
+
 } // namespace
 
 TEST_CASE("the need bubble shows the need the original's bubble would, over the partner's head") {
   Content content;
-  auto ui = hudUi(content);
+  auto ui = classicHudUi(content);
   input::InputState input{input::defaultActionMap()};
   // The original's bubble: the stacked one (need_bubble_stack) off.
   ui->setSetting("need_bubble_stack", false);
@@ -91,12 +98,16 @@ TEST_CASE("the need bubble shows the need the original's bubble would, over the 
   setFieldNeeds(*ui, false, false, false);
   CHECK_FALSE(ui->elementHasClass("hud", "field-partner-bubble", "shown"));
   CHECK_FALSE(ui->elementHasClass("hud", "field-partner-bubble", "stack-2"));
-  CHECK(ui->styleProperty("hud", "field-partner-bubble", "left") == "40%");
-  CHECK(ui->styleProperty("hud", "field-partner-bubble", "top") == "30%");
 
-  // Each need alone.
+  // Each need alone, the bubble's corner on a whole pixel.
   setFieldNeeds(*ui, true, false, false);
   CHECK(ui->elementHasClass("hud", "field-partner-bubble", "shown"));
+  for (const std::string_view side : {"left", "top"}) {
+    const std::string place = ui->styleProperty("hud", "field-partner-bubble", side);
+    CAPTURE(place);
+    CHECK(place.ends_with("px"));
+    CHECK(place.find('.') == std::string::npos);
+  }
   CHECK(bubbleNeed(*ui) == "hunger");
   setFieldNeeds(*ui, false, true, false);
   CHECK(bubbleNeed(*ui) == "sleep");
@@ -136,9 +147,13 @@ TEST_CASE("the need bubble shows the need the original's bubble would, over the 
   ui->tick(input, 2.6);
   CHECK(bubbleNeed(*ui) == "tired");
 
-  // Hidden while the partner is not on the screen.
+  // Hidden while the partner is not on the screen, once it has shrunk away with what it showed.
   placePartner(*ui, false);
+  CHECK(ui->elementHasClass("hud", "field-partner-bubble", "closing"));
+  CHECK(bubbleNeed(*ui) == "tired");
+  ui->tick(input, 0.3);
   CHECK_FALSE(ui->elementHasClass("hud", "field-partner-bubble", "shown"));
+  CHECK_FALSE(ui->elementHasClass("hud", "field-partner-bubble", "closing"));
 }
 
 namespace {
@@ -165,7 +180,7 @@ TEST_CASE(
   // An engine improvement (need_bubble_stack, on unless turned off): the original shows one need at
   // a time, the two most urgent taking turns (partner_impl.c: handleConditionBubble).
   Content content;
-  auto ui = hudUi(content);
+  auto ui = classicHudUi(content);
   input::InputState input{input::defaultActionMap()};
   placePartner(*ui, true);
 
@@ -237,7 +252,7 @@ TEST_CASE("the need bubble plays the original's frames: growth, the need's anima
   // (handleConditionBubble: CONDITION_BUBBLE_TIMER) or at 50 for the other need's; the skin draws
   // each frame by the class "frame-<n>".
   Content content;
-  auto ui = hudUi(content);
+  auto ui = classicHudUi(content);
   input::InputState input{input::defaultActionMap()};
   ui->setSetting("need_bubble_stack", false);
   placePartner(*ui, true);
@@ -283,7 +298,7 @@ TEST_CASE("the evolving bubble shows over the partner on the game's frames, over
   for (const bool stacked : {false, true}) {
     CAPTURE(stacked);
     Content content;
-    auto ui = hudUi(content);
+    auto ui = classicHudUi(content);
     input::InputState input{input::defaultActionMap()};
     ui->setSetting("need_bubble_stack", stacked);
     placePartner(*ui, true);
@@ -309,12 +324,88 @@ TEST_CASE("the evolving bubble shows over the partner on the game's frames, over
     // Gone after the burst; the new form has no need.
     setFieldNeeds(*ui, false, false, false);
     setEvolvingFrame(*ui, 0);
+    ui->tick(input, 0.3);
     CHECK_FALSE(ui->elementHasClass("hud", "field-partner-bubble", "shown"));
     CHECK_FALSE(ui->elementHasClass("hud", "field-partner-bubble", "evolving"));
     CHECK_FALSE(ui->elementHasClass("hud", "field-partner-bubble-icon-0", "evolving"));
     // A need after it is the need bubble again.
     setFieldNeeds(*ui, true, false, false);
     CHECK(bubbleNeed(*ui) == "hunger");
+  }
+}
+
+namespace {
+
+// The needs on the shared bubble's slots, most urgent first; empty slots left out.
+std::vector<std::string> sharedNeeds(const Ui& ui) {
+  std::vector<std::string> needs;
+  for (int slot = 0; slot < 5; ++slot) {
+    for (const std::string_view need : {"hunger", "sleep", "toilet", "tired", "injured", "sick"}) {
+      if (ui.elementHasClass("hud", std::format("field-need-bubble-icon-{}", slot), need)) {
+        needs.emplace_back(need);
+      }
+    }
+  }
+  return needs;
+}
+
+} // namespace
+
+TEST_CASE("the chosen need bubble style draws one shared bubble in every skin, most urgent first") {
+  // An engine improvement (need_bubble_style, balloon_chips unless chosen): the three new looks are
+  // one element styled by ui/hud/need_bubble.rcss alone, shown instead of the skin's own bubble.
+  for (const std::string_view skin : {"original", "pixel", "devvago", "modern"}) {
+    CAPTURE(skin);
+    Content content;
+    auto ui = hudUi(content, skin);
+    input::InputState input{input::defaultActionMap()};
+    placePartner(*ui, true);
+    setFieldUrgency(*ui, {3, 0, 1, 2, 0, 0});
+    setFieldNeeds(*ui, true, false, false);
+    // Nothing chosen: the default style, one need in the round balloon.
+    CHECK(ui->elementHasClass("hud", "field-need-bubble", "shown"));
+    CHECK(ui->elementHasClass("hud", "field-need-bubble", "balloon_chips"));
+    CHECK(ui->elementHasClass("hud", "field-need-bubble", "count-1"));
+    CHECK_FALSE(ui->elementHasClass("hud", "field-partner-bubble", "shown"));
+    CHECK(sharedNeeds(*ui) == std::vector<std::string>{"hunger"});
+
+    for (const std::string_view style : {"tidy_pill", "balloon_chips", "thought_cloud"}) {
+      CAPTURE(style);
+      ui->setSetting("need_bubble_style", std::string{style});
+      ui->update();
+      setFieldNeeds(*ui, true, false, true, true);
+      CHECK(ui->elementHasClass("hud", "field-need-bubble", style));
+      CHECK(ui->elementHasClass("hud", "field-need-bubble", "count-3"));
+      CHECK_FALSE(ui->elementHasClass("hud", "field-need-bubble", "count-1"));
+      CHECK(sharedNeeds(*ui) == std::vector<std::string>{"toilet", "tired", "hunger"});
+      // The pill keeps every slot the same size; the others shrink all but the most urgent.
+      CHECK_FALSE(ui->elementHasClass("hud", "field-need-bubble-slot-0", "small"));
+      CHECK(ui->elementHasClass("hud", "field-need-bubble-slot-1", "small") ==
+            (style != "tidy_pill"));
+      for (const std::string_view other : {"tidy_pill", "balloon_chips", "thought_cloud"}) {
+        if (other != style) {
+          CHECK_FALSE(ui->elementHasClass("hud", "field-need-bubble", other));
+        }
+      }
+    }
+
+    // Classic hands the needs back to the skin's own bubble (the modern skin's style hides it).
+    ui->setSetting("need_bubble_style", std::string{"classic"});
+    ui->update();
+    ui->tick(input, 0.3);
+    CHECK_FALSE(ui->elementHasClass("hud", "field-need-bubble", "shown"));
+    CHECK(ui->elementHasClass("hud", "field-partner-bubble", "shown"));
+
+    // Closing, it shrinks away whole with what it showed.
+    ui->setSetting("need_bubble_style", std::string{"thought_cloud"});
+    ui->update();
+    CHECK(ui->elementHasClass("hud", "field-need-bubble", "shown"));
+    placePartner(*ui, false);
+    CHECK(ui->elementHasClass("hud", "field-need-bubble", "closing"));
+    CHECK(sharedNeeds(*ui) == std::vector<std::string>{"toilet", "tired", "hunger"});
+    ui->tick(input, 0.3);
+    CHECK_FALSE(ui->elementHasClass("hud", "field-need-bubble", "shown"));
+    CHECK_FALSE(ui->elementHasClass("hud", "field-need-bubble", "closing"));
   }
 }
 

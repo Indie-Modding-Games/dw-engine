@@ -106,37 +106,39 @@ inline constexpr std::array<std::string_view, 19> GraphicsRows{"display-mode",
                                                                "seasons"};
 inline constexpr std::array<std::string_view, 4> SoundRows{"music-volume", "effects-volume",
                                                            "continuous-music", "reverb"};
-inline constexpr std::array<std::string_view, 19> InterfaceRows{
-    "ui-skin",          "ui-scale",          "language",        "text-font",
-    "translated-signs", "show-minimap",      "minimap-enemies", "digital-time",
-    "save-notice",      "need-bubble-stack", "need-meters",     "danger-alert",
-    "damage-arrows",    "shop-job-bar",      "shop-extras",     "remember-chart-place",
-    "animated-icons",   "favorite-food",     "reduce-flashes"};
+inline constexpr std::array<std::string_view, 20> InterfaceRows{"ui-skin",
+                                                                "ui-scale",
+                                                                "language",
+                                                                "text-font",
+                                                                "translated-signs",
+                                                                "show-minimap",
+                                                                "minimap-enemies",
+                                                                "digital-time",
+                                                                "save-notice",
+                                                                "need-bubble-stack",
+                                                                "need-bubble-style",
+                                                                "need-meters",
+                                                                "danger-alert",
+                                                                "damage-arrows",
+                                                                "shop-job-bar",
+                                                                "shop-extras",
+                                                                "remember-chart-place",
+                                                                "animated-icons",
+                                                                "favorite-food",
+                                                                "reduce-flashes"};
 inline const std::array<Tab, 4> Tabs{{{.id = "game", .rows = GameRows},
                                       {.id = "graphics", .rows = GraphicsRows},
                                       {.id = "sound", .rows = SoundRows},
                                       {.id = "interface", .rows = InterfaceRows}}};
 // The original skin adds its font row after the original-look text's.
-inline constexpr std::array<std::string_view, 20> OriginalInterfaceRows{"ui-skin",
-                                                                        "ui-scale",
-                                                                        "language",
-                                                                        "text-font",
-                                                                        "original-font",
-                                                                        "translated-signs",
-                                                                        "show-minimap",
-                                                                        "minimap-enemies",
-                                                                        "digital-time",
-                                                                        "save-notice",
-                                                                        "need-bubble-stack",
-                                                                        "need-meters",
-                                                                        "danger-alert",
-                                                                        "damage-arrows",
-                                                                        "shop-job-bar",
-                                                                        "shop-extras",
-                                                                        "remember-chart-place",
-                                                                        "animated-icons",
-                                                                        "favorite-food",
-                                                                        "reduce-flashes"};
+inline constexpr std::array<std::string_view, 21> OriginalInterfaceRows{
+    "ui-skin",        "ui-scale",          "language",
+    "text-font",      "original-font",     "translated-signs",
+    "show-minimap",   "minimap-enemies",   "digital-time",
+    "save-notice",    "need-bubble-stack", "need-bubble-style",
+    "need-meters",    "danger-alert",      "damage-arrows",
+    "shop-job-bar",   "shop-extras",       "remember-chart-place",
+    "animated-icons", "favorite-food",     "reduce-flashes"};
 inline std::array<Tab, 4> tabsIn(std::string_view skin) {
   std::array<Tab, 4> tabs = Tabs;
   if (skin == "original") {

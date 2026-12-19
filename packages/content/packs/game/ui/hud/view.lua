@@ -212,97 +212,6 @@ local function draw_dangers(document)
   end
 end
 
--- The room a stacked balloon keeps from the window's sides, in dp.
-local bubble_margin_dp = 6
-
--- A stacked balloon is wider than the original's: over a partner near a side of the window it moves
--- in, as little as it needs, so it stays whole. The shift goes on its margin, which its transforms
--- (the anchor at its bottom centre, the growth) leave alone; the original's bubble never moves. The
--- balloon's width is the skin's, read from its layout, so a change of size lands on the next tick.
-local function keep_bubble_inside(document, bubble, stacked, x)
-  local shift = 0
-  local _, _, window_width = document:rect()
-  local _, _, width = bubble:rect()
-  local room = window_width - 2 * bubble_margin_dp
-  if stacked and width > 0 and width <= room then
-    local centre = x / 100 * window_width
-    local half = width / 2
-    local wanted =
-      math.max(bubble_margin_dp + half, math.min(centre, bubble_margin_dp + room - half))
-    shift = wanted - centre
-  end
-  local value = string.format("%.1fdp", shift)
-  if bubble:attribute("data-shift") ~= value then
-    bubble:set_attribute("data-shift", value)
-    bubble:set_property("margin-left", value)
-  end
-end
-
--- The frame the bubble shows, as its class "frame-<n>".
-local bubble_frame = nil
-
-local function draw_bubble_frame(bubble, frame)
-  if frame == bubble_frame then
-    return
-  end
-  if bubble_frame ~= nil then
-    bubble:set_class("frame-" .. bubble_frame, false)
-  end
-  bubble:set_class("frame-" .. frame, true)
-  bubble_frame = frame
-end
-
-local function draw_bubble(document)
-  local state = hud.bubble()
-  local bubble = document:get("field-partner-bubble")
-  local evolving = state.evolving ~= nil
-  bubble:set_property("left", string.format("%.2f%%", state.x))
-  bubble:set_property("top", string.format("%.2f%%", state.y))
-  bubble:set_class("shown", state.visible and (evolving or state.need ~= nil))
-  bubble:set_class("evolving", evolving)
-  draw_bubble_frame(bubble, state.frame)
-  -- One need alone is the original's bubble either way: its need on the bubble and on the first
-  -- icon. The evolving bubble shows no need.
-  local count = #state.stack
-  for size = 2, hud.bubble_stack_most do
-    bubble:set_class("stack-" .. size, count == size)
-  end
-  for need in pairs(hud.bubble_needs) do
-    bubble:set_class(need, not evolving and count == 0 and need == state.need)
-  end
-  local icons = count > 0 and state.stack or { not evolving and state.need or nil }
-  local alerts = hud.alerts()
-  for index = 0, hud.bubble_stack_most - 1 do
-    local icon = document:get("field-partner-bubble-icon-" .. index)
-    for need in pairs(hud.bubble_needs) do
-      icon:set_class(need, icons[index + 1] == need)
-    end
-    icon:set_class("evolving", evolving and index == 0)
-    hud_alerts.draw(document, icon, index, alerts[icons[index + 1]])
-  end
-  keep_bubble_inside(document, bubble, count > 0, state.x)
-end
-
-local function pick_bubble(document)
-  hud.pick_bubble()
-  draw_bubble(document)
-end
-
-local function tick_bubble(document, seconds)
-  local step = hud.tick_bubble(seconds)
-  if step == nil then
-    return
-  end
-  local bubble = document:get("field-partner-bubble")
-  local state = hud.bubble()
-  keep_bubble_inside(document, bubble, #state.stack > 0, state.x)
-  if step == "need" then
-    draw_bubble(document)
-  else
-    draw_bubble_frame(bubble, state.frame)
-  end
-end
-
 local function draw_field(document)
   local field = hud.field()
   local status = document:get("field-status")
@@ -322,7 +231,7 @@ local function draw_field(document)
   end
   draw_field_gauges(document, field.gauges)
   document:get("care-badge"):set_class("shown", field.shown and hud.care_badge())
-  pick_bubble(document)
+  hud_bubble.pick(document)
 end
 
 -- The shop job's bar: #shop-job takes the class "shown", "improved" with the improved job, and
@@ -452,17 +361,17 @@ on("partner.changed", function(event, document)
   end
 end)
 on("partner.bubble_moved", function(_, document)
-  draw_bubble(document)
+  hud_bubble.draw(document)
 end)
 on("options.changed", function(event, document)
-  if event.name == "need_bubble_stack" then
-    draw_bubble(document)
+  if event.name == "need_bubble_stack" or event.name == "need_bubble_style" then
+    hud_bubble.draw(document)
   elseif event.name == "digital_time" then
     draw_digital(document)
   elseif event.name == "need_meters" or event.name == "care_menu" then
     draw_field(document)
   elseif event.name == "care_bubbles" then
-    pick_bubble(document)
+    hud_bubble.pick(document)
   elseif event.name == "ui_skin" then
     -- A new skin may set or clear classes the drawing reads (pips): draw the field status and the
     -- bubble again.
@@ -482,6 +391,6 @@ local function refresh_minigame(document)
 end
 
 function on_tick(document, seconds)
-  tick_bubble(document, seconds)
+  hud_bubble.tick(document, seconds)
   refresh_minigame(document)
 end

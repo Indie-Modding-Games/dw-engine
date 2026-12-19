@@ -174,6 +174,12 @@ std::tuple<double, double, double, double> rect(const LuaElement& self) {
                          static_cast<double>(size.x / ratio), static_cast<double>(size.y / ratio));
 }
 
+// The window's pixels in one dp where the element is drawn, to put a box on whole pixels.
+double pixelRatio(const LuaElement& self) {
+  const Rml::Context* context = self.element ? self.element->GetContext() : nullptr;
+  return context != nullptr ? static_cast<double>(context->GetDensityIndependentPixelRatio()) : 1.0;
+}
+
 void focus(const LuaElement& self) {
   if (self.element) {
     self.element->Focus(true);
@@ -226,6 +232,7 @@ void bindElementType(sol::state& state, const ScriptHost& host) {
       "set_property", &setProperty,
       "remove_property", &removeProperty,
       "rect", &rect,
+      "pixel_ratio", &pixelRatio,
       "focus", &focus,
       "has_focus", &hasFocus,
       "click", &click,

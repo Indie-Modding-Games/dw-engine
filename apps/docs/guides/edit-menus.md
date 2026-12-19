@@ -25,7 +25,7 @@ packages/content/packs/game/ui/
   save_slots/, dialog/       the cover's slot list and the save dialog
   hud/document.rml           the HUD with the minimap
   hud/presenter.lua          what the HUD shows (from the game's data)
-  hud/view.lua               how it draws it
+  hud/view.lua               how it draws it; bubble.lua, the partner's bubble
   ui_sounds.yaml             which sound each menu prompt plays (move, confirm, cancel): a bank from
                              sound/ and a sound from it (see apps/docs/architecture/audio.md)
 ```

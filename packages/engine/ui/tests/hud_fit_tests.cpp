@@ -66,6 +66,25 @@ void publishPartner(Ui& ui, double x, int needs) {
   ui.update();
 }
 
+struct FiveNeeds {
+  std::string_view skin;
+  std::string_view style;
+  HudWindow window;
+  double x = 0.0;
+};
+
+// The HUD in a skin, a need bubble style and a window, with the partner at x percent of its width
+// and five needs, past the bubble's growth (its first 10 frames at 20 a second).
+void showFiveNeeds(Screen& screen, const FiveNeeds& shown) {
+  screen.skin(shown.skin);
+  screen.ui->setSetting("need_bubble_style", std::string{shown.style});
+  screen.ui->resize(shown.window.width, shown.window.height);
+  screen.ui->setScale(shown.window.scale);
+  screen.ui->show("hud");
+  publishPartner(*screen.ui, shown.x, 5);
+  screen.frames(40);
+}
+
 } // namespace
 
 TEST_CASE("the stacked need bubble keeps five needs apart inside the window at every UI scale") {
@@ -87,13 +106,7 @@ TEST_CASE("the stacked need bubble keeps five needs apart inside the window at e
         CAPTURE(window.scale);
         CAPTURE(x);
         Screen screen{"hud", "en"};
-        screen.skin(look.skin);
-        screen.ui->resize(window.width, window.height);
-        screen.ui->setScale(window.scale);
-        screen.ui->show("hud");
-        publishPartner(*screen.ui, x, 5);
-        // Past the balloon's growth (its first 10 frames at 20 a second).
-        screen.frames(40);
+        showFiveNeeds(screen, {.skin = look.skin, .style = "classic", .window = window, .x = x});
         REQUIRE(screen.ui->elementHasClass("hud", "field-partner-bubble", "stack-5"));
         const auto bubble = screen.ui->elementDrawnRect("hud", "field-partner-bubble");
         REQUIRE(bubble.has_value());
@@ -144,6 +157,7 @@ TEST_CASE(
     CAPTURE(stacked);
     Screen screen{"hud", "en"};
     screen.skin("original");
+    screen.ui->setSetting("need_bubble_style", std::string{"classic"});
     screen.ui->setSetting("need_bubble_stack", stacked);
     screen.ui->show("hud");
     // One need is the original's bubble either way; off, several are too.
@@ -151,7 +165,48 @@ TEST_CASE(
     screen.frames(40);
     const auto bubble = screen.ui->elementDrawnRect("hud", "field-partner-bubble");
     REQUIRE(bubble.has_value());
-    CHECK((bubble->left + bubble->right) / 2.0F == doctest::Approx(1280.0F * 0.01F).epsilon(0.01));
+    // Within half a pixel: its corner sits on a whole one.
+    CHECK(std::abs((bubble->left + bubble->right) / 2.0F - (1280.0F * 0.01F)) <= 0.5F);
+  }
+}
+
+TEST_CASE("the shared need bubble styles keep five needs inside the window at every UI scale") {
+  // An engine improvement (need_bubble_style): one look in every skin, every part of it (the
+  // frame, the side pill, the bubbles around the most urgent) moved in from a side it would cross.
+  for (const std::string_view style : {"tidy_pill", "balloon_chips", "thought_cloud"}) {
+    for (const std::string_view skin : {"original", "modern"}) {
+      for (const HudWindow& window : HudWindows) {
+        for (const double x : {1.0, 50.0, 99.0}) {
+          CAPTURE(style);
+          CAPTURE(skin);
+          CAPTURE(window.width);
+          CAPTURE(window.scale);
+          CAPTURE(x);
+          Screen screen{"hud", "en"};
+          showFiveNeeds(screen, {.skin = skin, .style = style, .window = window, .x = x});
+          REQUIRE(screen.ui->elementHasClass("hud", "field-need-bubble", "count-5"));
+          const Ui::Rect inside{.left = 0.0F,
+                                .top = 0.0F,
+                                .right = static_cast<float>(window.width),
+                                .bottom = static_cast<float>(window.height)};
+          for (int slot = 0; slot < 5; ++slot) {
+            CAPTURE(slot);
+            const auto drawn =
+                screen.ui->elementDrawnRect("hud", std::format("field-need-bubble-slot-{}", slot));
+            REQUIRE(drawn.has_value());
+            CHECK(drawn->right - drawn->left > 0.0F);
+            checkInside(*drawn, inside);
+          }
+          for (const std::string_view part :
+               {"field-need-bubble-frame", "field-need-bubble-chips"}) {
+            const auto drawn = screen.ui->elementDrawnRect("hud", part);
+            if (drawn.has_value() && drawn->right > drawn->left) {
+              checkInside(*drawn, inside);
+            }
+          }
+        }
+      }
+    }
   }
 }
 

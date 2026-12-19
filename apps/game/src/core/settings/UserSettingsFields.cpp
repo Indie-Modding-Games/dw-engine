@@ -38,6 +38,7 @@ constexpr auto Fields = std::to_array<UserSettingField>({
     {"reduce_flashes", &UiSettings::reduceFlashes},
     {"continuous_music", &SoundSettings::continuousMusic},
     {"need_bubble_stack", &HudSettings::needBubbleStack},
+    {"need_bubble_style", &UiSettings::needBubbleStyle},
     {"need_meters", &HudSettings::needMeters},
     {"danger_alert", &HudSettings::dangerAlert},
     {"damage_arrows", &QualityOfLifeSettings::damageArrows},

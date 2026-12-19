@@ -3,6 +3,7 @@
 #include <utility>
 
 #include "core/display/GraphicsChanger.hpp"
+#include "core/settings/NeedBubbleOptions.hpp"
 #include "core/skins/UiAddonSetting.hpp"
 
 namespace dwe::app {
@@ -33,6 +34,7 @@ void ConsoleCommands::bind(script::ScriptVm& scripts) {
   keepText(scripts, BattleSpeedSetting, battleSpeed_);
   keepText(scripts, UiAddonSetting, uiAddon_);
   keepText(scripts, ShopJobModeSetting, shopJobMode_);
+  keepText(scripts, NeedBubbleStyleSetting, needBubbleStyle_);
   keepText(scripts, BattleSystemSetting, battleSystem_);
   keepText(scripts, ui::UiSkinSetting, uiSkin_);
 }
@@ -56,6 +58,9 @@ void ConsoleCommands::apply(UiShell& ui, SettingsApply& settings, PlayFlow& flow
   }
   if (shopJobMode_) {
     settings.changeShopJobMode(*std::exchange(shopJobMode_, std::nullopt));
+  }
+  if (needBubbleStyle_) {
+    settings.changeNeedBubbleStyle(ui::UiValue{*std::exchange(needBubbleStyle_, std::nullopt)});
   }
   if (const auto name = std::exchange(battleSystem_, std::nullopt)) {
     if (PlaySession* play = flow.playing()) {

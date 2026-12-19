@@ -40,8 +40,8 @@ struct ScreenScripts {
 
 constexpr auto Screens = std::to_array<ScreenScripts>({
     {.screen = "hud",
-     .files = {"hud/presenter.lua", "hud/alerts.lua", "hud/farm.lua", "hud/view.lua",
-               "hud/document.rml"}},
+     .files = {"hud/presenter.lua", "hud/alerts.lua", "hud/bubble.lua", "hud/farm.lua",
+               "hud/view.lua", "hud/document.rml"}},
     {.screen = "pause_menu",
      .files = {"common/ui_skin_choice.lua", "common/original_box.lua", "common/panel_enter.lua",
                "common/game_options.lua", "pause_menu/", "pause_menu/document.rml"}},

@@ -30,7 +30,8 @@ behavior is described in [Game variants](../architecture/game-variants.md).
 - Co-op guests get the host's variant through the host's save, with no protocol change.
 - A mod adds or replaces a variant with a `mode.yaml`, like any other asset.
 - Only the options a game applies from its own settings can be fixed (`FixableOptions`); fixing graphics or interface
-  options would need more work.
+  options would need more work. The need bubble's style is the one interface option a mode can fix, since the game
+  publishes it from its own settings too (the classic mode keeps `classic`).
 
 ## Alternatives rejected
 

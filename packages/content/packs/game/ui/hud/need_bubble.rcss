@@ -1,0 +1,159 @@
+/* The need bubble's own styles (the option need_bubble_style, an improvement): one look in every skin, so no skin
+   sheet styles #field-need-bubble. The script shows it instead of the skin's bubble (#field-partner-bubble, the
+   "classic" style) with the class of the style, "count-<n>" for the needs it shows (most urgent first, in slot 0) and
+   the frame classes of the skin's bubble; it opens and closes as that one does (structure.rcss). Its icons are the
+   skin's need sprites at whole dp a sprite pixel (3, or 4 for the small HP and MP marks), at two thirds in the
+   small slots. Every length is whole dp:
+   tidy_pill, one pill with a slot of 56 dp per need; balloon_chips, the most urgent need in a round balloon with the
+   others in a small pill at its side; thought_cloud, a round bubble per need around the most urgent one and two dots
+   down to the partner instead of a tail. */
+
+#field-need-bubble {
+	display: none;
+	position: absolute;
+	transform-origin: 50% 100%;
+	transform: translate(0dp, 0dp) scale(1.000, 1.000);
+	opacity: 1;
+	transition: transform 0.3s back-out, opacity 0.15s cubic-out;
+}
+#field-need-bubble.shown { display: block; }
+#field-need-bubble.frame-1,
+#field-need-bubble.entering {
+	transform: translate(0dp, 0dp) scale(0.400, 0.400);
+	opacity: 0;
+	transition: none;
+}
+#field-need-bubble.burst,
+#field-need-bubble.closing {
+	transform: translate(0dp, 0dp) scale(0.400, 0.400);
+	opacity: 0;
+	transition: transform 0.2s cubic-in, opacity 0.2s cubic-in;
+}
+
+#field-need-bubble .nb-frame,
+#field-need-bubble .nb-chips,
+#field-need-bubble .nb-tail,
+#field-need-bubble .nb-dot,
+#field-need-bubble .nb-slot {
+	display: none;
+	position: absolute;
+	box-sizing: border-box;
+}
+#field-need-bubble .nb-frame,
+#field-need-bubble .nb-chips,
+#field-need-bubble .nb-dot {
+	background-color: #f2f0e1;
+	border: 3dp #050c1a;
+}
+#field-need-bubble .nb-tail {
+	width: 16dp;
+	height: 16dp;
+	margin-left: -8dp;
+	left: 50%;
+	background-color: #f2f0e1;
+	border: 3dp #050c1a;
+	border-top-width: 0;
+	border-left-width: 0;
+	transform: rotate(45deg);
+}
+
+/* A slot holds one need's icon, centred: the sprite's whole 48 dp, or scaled to 32 dp in a small slot. */
+#field-need-bubble .nb-icon {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 48dp;
+	height: 48dp;
+	margin-left: -24dp;
+	margin-top: -24dp;
+	transform-origin: 50% 50%;
+}
+#field-need-bubble .nb-slot.small .nb-icon { transform: scale(0.667, 0.667); }
+#field-need-bubble .nb-icon.hunger { decorator: image(need-hunger scale-none center center); }
+#field-need-bubble .nb-icon.toilet { decorator: image(need-toilet scale-none center center); }
+#field-need-bubble .nb-icon.tired { decorator: image(need-tired-1 scale-none center center); }
+#field-need-bubble .nb-icon.sleep {
+	decorator: image(need-sleep scale-none 87.5% 75%), image(need-sleep-1 scale-none 12.5% 50%),
+		image(need-sleep-2 scale-none 62.5% 12.5%);
+}
+#field-need-bubble .nb-icon.injured { decorator: image(need-injured scale-none center center); }
+#field-need-bubble .nb-icon.sick { decorator: image(need-sick scale-none center center); }
+#field-need-bubble .nb-icon.low_hp,
+#field-need-bubble .nb-icon.low_mp { padding: 2dp; box-sizing: border-box; }
+#field-need-bubble .nb-icon.scold { padding: 4dp; box-sizing: border-box; }
+#field-need-bubble .nb-icon.low_hp { decorator: image(battle-hp contain center center) content-box; }
+#field-need-bubble .nb-icon.low_mp { decorator: image(battle-mp contain center center) content-box; }
+#field-need-bubble .nb-icon.scold { decorator: image(menu-scold contain center center) content-box; }
+#field-need-bubble .nb-icon.evolving { decorator: image(need-evolving scale-none center center); }
+
+/* tidy_pill: one cream pill with an ink rim that fits the needs, slots of 56 dp 6 dp apart and 10 dp in from its
+   ends (round with one need), the tail under its middle and a soft yellow card behind the most urgent need. */
+#field-need-bubble.tidy_pill { width: 64dp; height: 74dp; }
+#field-need-bubble.tidy_pill.count-2 { width: 138dp; }
+#field-need-bubble.tidy_pill.count-3 { width: 200dp; }
+#field-need-bubble.tidy_pill.count-4 { width: 262dp; }
+#field-need-bubble.tidy_pill.count-5 { width: 324dp; }
+#field-need-bubble.tidy_pill .nb-frame { display: block; left: 0; top: 0; width: 100%; height: 64dp; border-radius: 32dp; }
+#field-need-bubble.tidy_pill .nb-tail { display: block; top: 53dp; }
+#field-need-bubble.tidy_pill .nb-slot { top: 6dp; width: 56dp; height: 52dp; border-radius: 10dp; }
+#field-need-bubble.tidy_pill #field-need-bubble-slot-0 { display: block; left: 4dp; }
+#field-need-bubble.tidy_pill.count-2 #field-need-bubble-slot-0,
+#field-need-bubble.tidy_pill.count-3 #field-need-bubble-slot-0,
+#field-need-bubble.tidy_pill.count-4 #field-need-bubble-slot-0,
+#field-need-bubble.tidy_pill.count-5 #field-need-bubble-slot-0 { left: 10dp; background-color: #f7e08a; }
+#field-need-bubble.tidy_pill.count-2 #field-need-bubble-slot-1,
+#field-need-bubble.tidy_pill.count-3 #field-need-bubble-slot-1,
+#field-need-bubble.tidy_pill.count-4 #field-need-bubble-slot-1,
+#field-need-bubble.tidy_pill.count-5 #field-need-bubble-slot-1 { display: block; left: 72dp; }
+#field-need-bubble.tidy_pill.count-3 #field-need-bubble-slot-2,
+#field-need-bubble.tidy_pill.count-4 #field-need-bubble-slot-2,
+#field-need-bubble.tidy_pill.count-5 #field-need-bubble-slot-2 { display: block; left: 134dp; }
+#field-need-bubble.tidy_pill.count-4 #field-need-bubble-slot-3,
+#field-need-bubble.tidy_pill.count-5 #field-need-bubble-slot-3 { display: block; left: 196dp; }
+#field-need-bubble.tidy_pill.count-5 #field-need-bubble-slot-4 { display: block; left: 258dp; }
+
+/* balloon_chips: the most urgent need alone in a round balloon of 72 dp with the tail, the others at two thirds in a
+   small pill tucked under its right side, 36 dp apart, most urgent first. */
+#field-need-bubble.balloon_chips { width: 72dp; height: 80dp; }
+#field-need-bubble.balloon_chips .nb-frame { display: block; left: 0; top: 0; width: 72dp; height: 72dp; border-radius: 36dp; }
+#field-need-bubble.balloon_chips .nb-tail { display: block; top: 61dp; width: 14dp; height: 14dp; margin-left: -7dp; }
+#field-need-bubble.balloon_chips .nb-chips { left: 64dp; top: 14dp; height: 44dp; border-radius: 22dp; }
+#field-need-bubble.balloon_chips.count-2 .nb-chips { display: block; width: 52dp; }
+#field-need-bubble.balloon_chips.count-3 .nb-chips { display: block; width: 88dp; }
+#field-need-bubble.balloon_chips.count-4 .nb-chips { display: block; width: 124dp; }
+#field-need-bubble.balloon_chips.count-5 .nb-chips { display: block; width: 160dp; }
+#field-need-bubble.balloon_chips #field-need-bubble-slot-0 { display: block; left: 12dp; top: 12dp; width: 48dp; height: 48dp; }
+#field-need-bubble.balloon_chips .nb-slot.small { top: 20dp; width: 32dp; height: 32dp; }
+#field-need-bubble.balloon_chips.count-2 #field-need-bubble-slot-1,
+#field-need-bubble.balloon_chips.count-3 #field-need-bubble-slot-1,
+#field-need-bubble.balloon_chips.count-4 #field-need-bubble-slot-1,
+#field-need-bubble.balloon_chips.count-5 #field-need-bubble-slot-1 { display: block; left: 76dp; }
+#field-need-bubble.balloon_chips.count-3 #field-need-bubble-slot-2,
+#field-need-bubble.balloon_chips.count-4 #field-need-bubble-slot-2,
+#field-need-bubble.balloon_chips.count-5 #field-need-bubble-slot-2 { display: block; left: 112dp; }
+#field-need-bubble.balloon_chips.count-4 #field-need-bubble-slot-3,
+#field-need-bubble.balloon_chips.count-5 #field-need-bubble-slot-3 { display: block; left: 148dp; }
+#field-need-bubble.balloon_chips.count-5 #field-need-bubble-slot-4 { display: block; left: 184dp; }
+
+/* thought_cloud: a round bubble per need, the most urgent of 68 dp in the middle (a red rim with company), the others
+   of 48 dp by rank at its left, right, top left and top right, and two dots down to the partner. */
+#field-need-bubble.thought_cloud { width: 68dp; height: 100dp; }
+#field-need-bubble.thought_cloud .nb-dot { display: block; }
+#field-need-bubble.thought_cloud #field-need-bubble-dot-0 { left: 30dp; top: 90dp; width: 8dp; height: 8dp; border-width: 2dp; border-radius: 4dp; }
+#field-need-bubble.thought_cloud #field-need-bubble-dot-1 { left: 36dp; top: 76dp; width: 12dp; height: 12dp; border-width: 2dp; border-radius: 6dp; }
+#field-need-bubble.thought_cloud .nb-slot { background-color: #f2f0e1; border: 3dp #050c1a; width: 48dp; height: 48dp; border-radius: 24dp; }
+#field-need-bubble.thought_cloud #field-need-bubble-slot-0 { display: block; left: 0; top: 0; width: 68dp; height: 68dp; border-radius: 34dp; }
+#field-need-bubble.thought_cloud.count-2 #field-need-bubble-slot-0,
+#field-need-bubble.thought_cloud.count-3 #field-need-bubble-slot-0,
+#field-need-bubble.thought_cloud.count-4 #field-need-bubble-slot-0,
+#field-need-bubble.thought_cloud.count-5 #field-need-bubble-slot-0 { border-color: #e2483d; }
+#field-need-bubble.thought_cloud.count-2 #field-need-bubble-slot-1,
+#field-need-bubble.thought_cloud.count-3 #field-need-bubble-slot-1,
+#field-need-bubble.thought_cloud.count-4 #field-need-bubble-slot-1,
+#field-need-bubble.thought_cloud.count-5 #field-need-bubble-slot-1 { display: block; left: -52dp; top: 18dp; }
+#field-need-bubble.thought_cloud.count-3 #field-need-bubble-slot-2,
+#field-need-bubble.thought_cloud.count-4 #field-need-bubble-slot-2,
+#field-need-bubble.thought_cloud.count-5 #field-need-bubble-slot-2 { display: block; left: 68dp; top: 24dp; }
+#field-need-bubble.thought_cloud.count-4 #field-need-bubble-slot-3,
+#field-need-bubble.thought_cloud.count-5 #field-need-bubble-slot-3 { display: block; left: -20dp; top: -36dp; }
+#field-need-bubble.thought_cloud.count-5 #field-need-bubble-slot-4 { display: block; left: 42dp; top: -32dp; }

@@ -1,5 +1,5 @@
 {
-  "version": "0.53.0",
+  "version": "0.54.0",
   "screens": {
     "ui": [
       {"name": "ui.setting", "kind": "function", "value": "any", "summary": "The value of a setting the game publishes; nil if it does not publish it.", "signature": "(name: string): any"},
@@ -49,6 +49,7 @@
       {"name": "Element:set_property", "kind": "function", "value": "none", "summary": "Sets a style property.", "signature": "(name: string, value: string)"},
       {"name": "Element:remove_property", "kind": "function", "value": "none", "summary": "Removes a property that set_property set.", "signature": "(name: string)"},
       {"name": "Element:rect", "kind": "function", "value": "number", "summary": "Its box in dp from the window's corner: left, top, width and height.", "signature": "(): number, number, number, number"},
+      {"name": "Element:pixel_ratio", "kind": "function", "value": "number", "summary": "The window's pixels in one dp, to put a box on whole pixels.", "signature": "(): number"},
       {"name": "Element:focus", "kind": "function", "value": "none", "summary": "Gives it the focus.", "signature": "()"},
       {"name": "Element:has_focus", "kind": "function", "value": "boolean", "summary": "Whether it has the focus.", "signature": "(): boolean"},
       {"name": "Element:click", "kind": "function", "value": "none", "summary": "Presses it.", "signature": "()"},
@@ -132,6 +133,7 @@
       {"name": "minimap_size", "kind": "option", "value": "text", "summary": "The minimap's size."},
       {"name": "digital_time", "kind": "option", "value": "boolean", "summary": "The time in digits."},
       {"name": "need_bubble_stack", "kind": "option", "value": "boolean", "summary": "All the active needs over the partner, not only the first."},
+      {"name": "need_bubble_style", "kind": "option", "value": "text", "summary": "How the bubble over the partner draws its needs: classic, tidy_pill, balloon_chips or thought_cloud."},
       {"name": "need_meters", "kind": "option", "value": "boolean", "summary": "The need meters on the field."},
       {"name": "care_menu", "kind": "option", "value": "boolean", "summary": "The care menu and the badge when a need is urgent."},
       {"name": "care_bubbles", "kind": "option", "value": "boolean", "summary": "Low HP, low MP and a scold that would count in the partner's bubble."},
@@ -302,6 +304,7 @@
       {"name": "digital_time", "kind": "option", "value": "boolean", "summary": "The time in digits."},
       {"name": "save_notice", "kind": "option", "value": "boolean", "summary": "The save notice."},
       {"name": "need_bubble_stack", "kind": "option", "value": "boolean", "summary": "All the active needs over the partner."},
+      {"name": "need_bubble_style", "kind": "option", "value": "text", "summary": "The need bubble's style."},
       {"name": "need_meters", "kind": "option", "value": "boolean", "summary": "The need meters."},
       {"name": "care_menu", "kind": "option", "value": "boolean", "summary": "The care menu."},
       {"name": "care_bubbles", "kind": "option", "value": "boolean", "summary": "The care bubbles."},

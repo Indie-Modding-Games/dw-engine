@@ -4,6 +4,7 @@
 allow:
   - {sheet: skins/modern/theme.rcss, selector: ".original-look.original-dialogue", skins: [original], reason: "the original theme sets the dialogue font again for every screen"}
   - {sheet: common/base.rcss, selector: ".box-outline", skins: [original], reason: "the original's opening outline (ui.c: renderUIBoxAnim)"}
+  - {sheet: hud/need_bubble.rcss, selector: "*", skins: [devvago, original, pixel], reason: "the shared need bubble styles (need_bubble_style): one look in every skin"}
   - {sheet: story_textbox/structure.rcss, selector: "*", skins: [original], reason: "the original's text colours (font.c TEXT_COLORS)"}
   - {sheet: tournament_schedule/structure.rcss, selector: "*", skins: [original], reason: "measured from the original (dget.c)"}
   - {sheet: tournament_bracket/structure.rcss, selector: "*", skins: [original], reason: "measured from the original (std_main.c)"}

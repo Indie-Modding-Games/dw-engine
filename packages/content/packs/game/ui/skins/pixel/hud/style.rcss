@@ -140,9 +140,21 @@
 }
 
 /* The need balloon: a cream pill with an ink rim (66 x 60) round the need, as wide as the stack when there are
-   several; the balloon's own pictures stay for the burst. */
+   several. It has no burst picture: from its burst it shrinks and fades whole, tail and needs too, as it does when
+   it goes (ui/hud/structure.rcss). */
 #field-partner-bubble.shown {
 	decorator: none;
+}
+
+#field-partner-bubble.burst {
+	transform: translate(0dp, 0dp) scale(0.400, 0.400);
+	transition: transform 0.2s cubic-in, opacity 0.2s cubic-in;
+}
+
+#field-partner-bubble.burst .need-icon,
+#field-partner-bubble.burst .balloon-half,
+#field-partner-bubble.burst .balloon-tail {
+	visibility: visible;
 }
 
 #field-partner-bubble.shown .balloon-half {

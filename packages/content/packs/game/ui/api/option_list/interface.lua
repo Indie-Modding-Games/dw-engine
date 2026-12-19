@@ -65,6 +65,19 @@ option_list.interface = {
     help = "pause_menu.help.need_bubble_stack",
     original = false,
   },
+  -- Need bubble style: how the bubble over the partner draws its needs, the same in every skin
+  -- (ui/hud/need_bubble.rcss): one pill, a balloon with chips (the default) or a thought cloud;
+  -- classic keeps each skin's own bubble, as the classic mode does.
+  {
+    name = "need_bubble_style",
+    label = "pause_menu.need_bubble_style",
+    values = { "classic", "tidy_pill", "balloon_chips", "thought_cloud" },
+    texts = "pause_menu.need_bubble_style",
+    default = "balloon_chips",
+    tab = "interface",
+    help = "pause_menu.help.need_bubble_style",
+    original = "classic",
+  },
   -- Need meters: hunger, the toilet and tiredness as bars on the field that fill as each need nears
   -- (on by default; off leaves the original's happiness and discipline bars only).
   {

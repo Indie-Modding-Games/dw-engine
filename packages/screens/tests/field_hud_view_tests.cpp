@@ -184,10 +184,10 @@ TEST_CASE(
   using dwe::screens::WindowFraction;
   const auto view =
       dwe::screens::fieldPartnerViewOf(WindowFraction{.x = 0.25, .y = 0.123456}, true);
-  CHECK(view == FieldPartnerView{.visible = true, .x = 25.0, .y = 12.3});
-  // A move under a tenth of a percent is no change.
-  CHECK(dwe::screens::fieldPartnerViewOf(WindowFraction{.x = 0.2504, .y = 0.1234}, true) == view);
-  CHECK_FALSE(dwe::screens::fieldPartnerViewOf(WindowFraction{.x = 0.2506, .y = 0.123456}, true) ==
+  CHECK(view == FieldPartnerView{.visible = true, .x = 25.0, .y = 12.35});
+  // A move under a hundredth of a percent is no change.
+  CHECK(dwe::screens::fieldPartnerViewOf(WindowFraction{.x = 0.25004, .y = 0.12349}, true) == view);
+  CHECK_FALSE(dwe::screens::fieldPartnerViewOf(WindowFraction{.x = 0.25006, .y = 0.123456}, true) ==
               view);
   CHECK(dwe::screens::fieldPartnerViewOf(WindowFraction{.x = 0.25, .y = 0.5}, false) ==
         FieldPartnerView{});
@@ -198,7 +198,7 @@ TEST_CASE(
   const auto settings = dwe::screens::settingsOf(view);
   CHECK(*hudValue(settings, "hud.partner.visible") == dwe::ui::UiValue{true});
   CHECK(*hudValue(settings, "hud.partner.x") == dwe::ui::UiValue{25.0});
-  CHECK(*hudValue(settings, "hud.partner.y") == dwe::ui::UiValue{12.3});
+  CHECK(*hudValue(settings, "hud.partner.y") == dwe::ui::UiValue{12.35});
 }
 
 TEST_CASE(

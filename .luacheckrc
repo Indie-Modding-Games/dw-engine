@@ -52,9 +52,14 @@ files["packages/content/packs/*/ui/hud/presenter.lua"] = {
 }
 
 -- The HUD's view, which draws through the helpers its document loads before it (ui/hud/alerts.lua,
--- ui/hud/farm.lua, ui/hud/clock.lua).
+-- ui/hud/bubble.lua, ui/hud/farm.lua, ui/hud/clock.lua).
 files["packages/content/packs/*/ui/hud/view.lua"] = {
-  read_globals = { "hud_alerts", "hud_farm", "hud_clock" },
+  read_globals = { "hud_alerts", "hud_bubble", "hud_farm", "hud_clock" },
+}
+
+-- The partner's bubble, which draws its care alerts through ui/hud/alerts.lua.
+files["packages/content/packs/*/ui/hud/bubble.lua"] = {
+  read_globals = { "hud_alerts" },
 }
 
 -- The title screen's slot list, which writes a save's texts through the helper its document loads

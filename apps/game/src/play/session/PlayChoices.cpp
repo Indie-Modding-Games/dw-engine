@@ -35,6 +35,7 @@
 #include "coop/trades/BulkTrades.hpp"
 #include "coop/world/CoopContacts.hpp"
 #include "core/settings/BattleRewardOptions.hpp"
+#include "core/settings/NeedBubbleOptions.hpp"
 #include "core/settings/UserSettings.hpp"
 #include "curling/match/CurlingScreen.hpp"
 #include "evolution_notice.hpp"
@@ -156,6 +157,8 @@ void applyPlayOptions(PlayParts& parts) {
       settings.rules.shopJobMode.value_or(std::string{ShopJobImproved}) != ShopJobOriginal;
   parts.core.ui.setSetting(ShopJobModeSetting,
                            std::string{shopJobImproved ? ShopJobImproved : ShopJobOriginal});
+  parts.core.ui.setSetting(NeedBubbleStyleSetting,
+                           std::string{needBubbleStyleName(settings.ui.needBubbleStyle)});
   if (parts.core.game.systems.services.shopJob != nullptr) {
     parts.core.game.systems.services.shopJob->setImproved(shopJobImproved);
   }

@@ -56,6 +56,7 @@ UserSettings everythingOn() {
   settings.tweaks.skipEvolution = true;
   settings.tweaks.battleSpeed = "fast";
   settings.graphics.smoothMotion = false;
+  settings.ui.needBubbleStyle = "thought_cloud";
   settings.rules.roamingRareChance = "percent_50";
   return settings;
 }
@@ -67,7 +68,7 @@ TEST_CASE("Classic Enhanced fixes the options that change the rules, and keeps t
   const GameMode* classic = modes.find(dwe::game::modes::ClassicMode);
   REQUIRE(classic != nullptr);
   ModeOptions fixed{classic, nullptr};
-  CHECK(fixed.pins().size() == 8);
+  CHECK(fixed.pins().size() == 9);
   const UserSettings player = everythingOn();
   const UserSettings played = fixed.over(player);
   CHECK(played.rules.difficulty == "normal");
@@ -78,6 +79,7 @@ TEST_CASE("Classic Enhanced fixes the options that change the rules, and keeps t
   CHECK(played.rules.chooseEggAfterLivesLost == false);
   CHECK(played.rules.boostedTechniques == false);
   CHECK(played.rules.roamingRareChance == "original");
+  CHECK(played.ui.needBubbleStyle == "classic");
   CHECK(played.tweaks.skipEvolution == true);
   CHECK(played.tweaks.battleSpeed == "fast");
   CHECK(played.graphics.smoothMotion == false);
@@ -108,7 +110,7 @@ TEST_CASE("a co-op guest's egg choice follows its own variant, not the host's (#
   CHECK_FALSE(hostClassic.fixes("choose_egg_after_lives_lost"));
   CHECK(hostClassic.over(everythingOn()).rules.chooseEggAfterLivesLost == true);
   CHECK(hostClassic.over(everythingOn()).rules.rareItems == false);
-  CHECK(hostClassic.pins().size() == 7);
+  CHECK(hostClassic.pins().size() == 8);
 
   ModeOptions hostFolder{folder, nullptr};
   hostFolder.follow(dwe::app::ChooseEggAfterLivesLostSetting, classic);
@@ -119,7 +121,7 @@ TEST_CASE("a co-op guest's egg choice follows its own variant, not the host's (#
 
   ModeOptions same{classic, nullptr};
   same.follow(dwe::app::ChooseEggAfterLivesLostSetting, classic);
-  CHECK(same.pins().size() == 8);
+  CHECK(same.pins().size() == 9);
 }
 
 TEST_CASE("a change of a fixed option is refused; any other goes through") {
