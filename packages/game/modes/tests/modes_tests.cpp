@@ -168,7 +168,8 @@ TEST_CASE("the game pack ships the two variants, Classic Enhanced first, and Fol
                                {.option = "poop_cleanup", .value = "false"},
                                {.option = "choose_egg_after_lives_lost", .value = "false"},
                                {.option = "boosted_techniques", .value = "false"},
-                               {.option = "roaming_rare_chance", .value = "original"}});
+                               {.option = "roaming_rare_chance", .value = "original"},
+                               {.option = "need_bubble_style", .value = "classic"}});
   CHECK_FALSE(classic.randomizer);
   const GameMode* folder = catalog.defaultMode();
   REQUIRE(folder != nullptr);

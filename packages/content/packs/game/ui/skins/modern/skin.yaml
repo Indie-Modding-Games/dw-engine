@@ -213,3 +213,42 @@ sprite_sheets:
     sprites:
       boost-up: [0, 0, 28, 32]
       boost-down: [36, 0, 28, 32]
+  # The need icons of the shared need bubble styles (ui/hud/need_bubble.rcss; packages/tooling/art/make_need_icons.py),
+  # 4 dp per art pixel. The sheets carry the names of the original look's sheets that hold those sprites, so the looks
+  # with the original's pictures replace them whole and draw their own.
+  - name: ow-need
+    image: ui/skins/modern/assets/need_icons
+    dp_per_pixel: 1
+    sprites:
+      need-hunger: [8, 4, 48, 52]
+      need-toilet: [72, 8, 48, 48]
+      need-injured: [200, 8, 48, 44]
+  - name: ow-tired
+    image: ui/skins/modern/assets/need_icons
+    dp_per_pixel: 1
+    sprites:
+      need-tired-1: [140, 8, 36, 48]
+      need-sick: [264, 8, 48, 44]
+  - name: ow-sleep
+    image: ui/skins/modern/assets/need_icons
+    dp_per_pixel: 1
+    sprites:
+      need-sleep: [576, 0, 32, 32]
+      need-sleep-1: [576, 32, 32, 32]
+      need-sleep-2: [608, 0, 32, 32]
+  - name: ow-evolving
+    image: ui/skins/modern/assets/need_icons
+    dp_per_pixel: 1
+    sprites:
+      need-evolving: [512, 16, 64, 32]
+  - name: ow-battle-icons
+    image: ui/skins/modern/assets/need_icons
+    dp_per_pixel: 1
+    sprites:
+      battle-hp: [328, 8, 44, 44]
+      battle-mp: [392, 8, 44, 44]
+  - name: ow-field-menu-neutral
+    image: ui/skins/modern/assets/need_icons
+    dp_per_pixel: 1
+    sprites:
+      menu-scold: [460, 12, 40, 40]

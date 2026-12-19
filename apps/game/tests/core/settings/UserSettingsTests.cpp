@@ -20,7 +20,8 @@ UserSettings everySettingChanged() {
              .uiAddon = "big",
              .uiPlugins = false,
              .translatedSigns = false,
-             .walkControl = "mouse"},
+             .walkControl = "mouse",
+             .needBubbleStyle = "tidy_pill"},
       .hud = {.minimap = "off",
               .saveNotice = false,
               .digitalTime = false,
@@ -87,6 +88,7 @@ TEST_CASE("the player's settings survive a write and a read, the UI skin with th
   CHECK(read->ui.walkControl == std::optional<std::string>{"mouse"});
   CHECK(read->sound.continuousMusic == std::optional<bool>{false});
   CHECK(read->hud.needBubbleStack == std::optional<bool>{false});
+  CHECK(read->ui.needBubbleStyle == std::optional<std::string>{"tidy_pill"});
   CHECK(read->graphics.chibiStyle == std::optional<std::string>{"all"});
   CHECK(read->hud.minimapEnemies == std::optional<bool>{false});
   CHECK(read->hud.minimapItems == std::optional<bool>{false});
@@ -134,6 +136,7 @@ TEST_CASE("a settings file from before a setting existed leaves it to the packs"
   CHECK_FALSE(older->ui.walkControl.has_value());
   CHECK_FALSE(older->sound.continuousMusic.has_value());
   CHECK_FALSE(older->hud.needBubbleStack.has_value());
+  CHECK_FALSE(older->ui.needBubbleStyle.has_value());
   CHECK_FALSE(older->graphics.chibiStyle.has_value());
   CHECK_FALSE(older->hud.minimapEnemies.has_value());
   CHECK_FALSE(older->hud.minimapItems.has_value());

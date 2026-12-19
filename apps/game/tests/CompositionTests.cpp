@@ -30,6 +30,7 @@
 #include "commands/ToolCommands.hpp"
 #include "coop/trades/TradeScreen.hpp"
 #include "core/settings/DisplayApply.hpp"
+#include "core/settings/NeedBubbleOptions.hpp"
 #include "core/settings/SettingsApply.hpp"
 #include "core/settings/UserConfig.hpp"
 #include "core/skins/UiAddonSetting.hpp"
@@ -75,9 +76,9 @@ constexpr std::array<std::string_view, 0> UnroutedOptions{};
 using RunOptionTypes =
     std::tuple<std::type_identity<SceneOptions>, std::type_identity<SoundOptions>,
                std::type_identity<GameRuleOptions>, std::type_identity<BattleRewardOptions>,
-               std::type_identity<CoopOptions>, std::type_identity<UiToggleOptions>,
-               std::type_identity<DisplayOptions>, std::type_identity<UiAddonChanger>,
-               std::type_identity<TouchOptions>>;
+               std::type_identity<CoopOptions>, std::type_identity<NeedBubbleOptions>,
+               std::type_identity<UiToggleOptions>, std::type_identity<DisplayOptions>,
+               std::type_identity<UiAddonChanger>, std::type_identity<TouchOptions>>;
 
 class CountedFeature final : public modules::FeatureLifecycle {
 public:

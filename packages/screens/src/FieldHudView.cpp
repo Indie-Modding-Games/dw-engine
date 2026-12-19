@@ -76,9 +76,16 @@ double number(std::int32_t value) {
   return static_cast<double>(value);
 }
 
-// The partner's place is published in tenths of a percent: finer than a pixel on a 1000-pixel
-// window, and the published value does not change on every sub-pixel step of the partner's walk.
+// A mark's place is published in tenths of a percent: finer than a pixel on a 1000-pixel window,
+// and the published value does not change on every sub-pixel step of a walk.
 constexpr double PlaceSteps = 10.0;
+// The partner's in hundredths: a fifth of a pixel on a 1920-pixel window, so the HUD puts the
+// bubble on the whole pixel nearest the partner's head as it walks.
+constexpr double PartnerPlaceSteps = 100.0;
+
+double partnerPercent(double fraction) {
+  return std::round(fraction * Percent * PartnerPlaceSteps) / PartnerPlaceSteps;
+}
 
 // Ranks the needs the partner has by their deadlines, the soonest first; a need with none after
 // every need with one; ties in the original bubble's order.
@@ -147,8 +154,8 @@ FieldPartnerView fieldPartnerViewOf(std::optional<WindowFraction> bubble, bool f
     return {};
   }
   return {.visible = true,
-          .x = windowPercent(bubble->x),
-          .y = windowPercent(bubble->y),
+          .x = partnerPercent(bubble->x),
+          .y = partnerPercent(bubble->y),
           .evolvingFrame = evolving ? evolvingFrame : 0};
 }
 

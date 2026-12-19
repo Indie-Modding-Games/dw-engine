@@ -215,6 +215,39 @@ TEST_CASE("support moves raise the caster's stats by their percentages") {
   CHECK(battle.state().partner().stats.offense >= 260);
 }
 
+TEST_CASE("a support move aims at its user but leaves the user's target on its foe") {
+  // battle_main.c: BTL_setupMoveExecution: a range 4 move sets BATTLE_TARGETED_DIGIMON to its user
+  // and keeps fighter->targetId, so the shots after it go for the foe, not the user.
+  Battle battle =
+      startBattle(duel(evenStats(1000, 200), evenStats(1000, 100), {"muscle_charge", "shot"}), 3);
+  std::optional<BattleEvent> buffStart;
+  BattleEvents later;
+  while (!battle.finished() && battle.state().frame < 4000) {
+    for (const BattleEvent& event : battle.step()) {
+      if (!buffStart && event.kind == EventKind::AttackStarted && event.fighter == PartnerId &&
+          event.move == refOf(testCatalog(), "muscle_charge")) {
+        buffStart = event;
+        CHECK(battle.state().partner().target == std::optional<FighterId>{1});
+      } else if (buffStart) {
+        later.push_back(event);
+      }
+    }
+  }
+  REQUIRE(buffStart.has_value());
+  CHECK(buffStart->other == std::optional<FighterId>{PartnerId});
+  CHECK(hasEvent(later, EventKind::Buffed));
+  const auto selfHit = [](const BattleEvent& event) {
+    return event.kind == EventKind::AttackHit && event.fighter == PartnerId &&
+           event.other == std::optional<FighterId>{PartnerId};
+  };
+  const auto foeHit = [](const BattleEvent& event) {
+    return event.kind == EventKind::AttackHit && event.fighter == 1 &&
+           event.other == std::optional<FighterId>{PartnerId};
+  };
+  CHECK_FALSE(std::ranges::any_of(later, selfHit));
+  CHECK(std::ranges::any_of(later, foeHit));
+}
+
 TEST_CASE("a support move shows each stat it raises, by the raise before the cap") {
   CombatStats partner = evenStats(1000, 200);
   partner.offense = 990;

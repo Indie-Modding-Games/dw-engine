@@ -27,3 +27,5 @@ options:
   boosted_techniques: false
   # The roaming rares appear at the original's chance.
   roaming_rare_chance: original
+  # The skin's own need bubble, as the original draws it.
+  need_bubble_style: classic

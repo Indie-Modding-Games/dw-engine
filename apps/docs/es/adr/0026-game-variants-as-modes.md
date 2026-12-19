@@ -34,7 +34,9 @@ describe en [Variantes de juego](../architecture/game-variants.md).
 - Los invitados del cooperativo reciben la variante del host a través de la partida del host, sin cambio de protocolo.
 - Un mod añade o sustituye una variante con un `mode.yaml`, como cualquier otro recurso.
 - Solo se pueden fijar las opciones que una partida aplica desde su propia configuración (`FixableOptions`); fijar
-  opciones de gráficos o de interfaz necesitaría más trabajo.
+  opciones de gráficos o de interfaz necesitaría más trabajo. El estilo del globo de necesidades es la única opción de
+  interfaz que un modo puede fijar, porque la partida también lo publica desde su propia configuración (el modo clásico
+  deja `classic`).
 
 ## Alternativas descartadas
 

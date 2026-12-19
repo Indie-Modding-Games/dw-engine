@@ -3,8 +3,10 @@
 	<title>HUD</title>
 	<link type="text/rcss" href="../common/base.rcss"/>
 	<link type="text/rcss" href="structure.rcss"/>
+	<link type="text/rcss" href="need_bubble.rcss"/>
 	<script src="presenter.lua"></script>
 	<script src="alerts.lua"></script>
+	<script src="bubble.lua"></script>
 	<script src="farm.lua"></script>
 	<script src="clock.lua"></script>
 	<script src="view.lua"></script>
@@ -58,6 +60,18 @@
 		<div class="field-danger" id="field-danger-6"><div class="icon"></div></div>
 		<div class="field-danger" id="field-danger-7"><div class="icon"></div></div>
 		<div id="field-farm-bubble"><div class="balloon"><img class="icon hidden" id="field-farm-bubble-icon"/></div></div>
+	</div>
+	<div id="field-need-bubble">
+		<div class="nb-chips" id="field-need-bubble-chips"></div>
+		<div class="nb-frame" id="field-need-bubble-frame"></div>
+		<div class="nb-tail" id="field-need-bubble-tail"></div>
+		<div class="nb-dot" id="field-need-bubble-dot-0"></div>
+		<div class="nb-dot" id="field-need-bubble-dot-1"></div>
+		<div class="nb-slot" id="field-need-bubble-slot-0"><div class="nb-icon" id="field-need-bubble-icon-0"></div></div>
+		<div class="nb-slot" id="field-need-bubble-slot-1"><div class="nb-icon" id="field-need-bubble-icon-1"></div></div>
+		<div class="nb-slot" id="field-need-bubble-slot-2"><div class="nb-icon" id="field-need-bubble-icon-2"></div></div>
+		<div class="nb-slot" id="field-need-bubble-slot-3"><div class="nb-icon" id="field-need-bubble-icon-3"></div></div>
+		<div class="nb-slot" id="field-need-bubble-slot-4"><div class="nb-icon" id="field-need-bubble-icon-4"></div></div>
 	</div>
 	<div id="field-partner-bubble">
 		<div class="balloon-half" id="field-partner-bubble-left"></div>

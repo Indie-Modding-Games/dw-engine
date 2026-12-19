@@ -358,11 +358,12 @@ body {
    pictures changes; the drop (pivot y 23 + CONDITION_TIRED_FRAME_MY) 1 pixel over the top, falling to 8 under it;
    the three "Z" (pivots (0, 13), (8, 19) and (3, 28)) up and to the right of the middle.
 
-   The frames (bubble.c: tickConditionBubble, renderConditionBubble): the balloon grows from nothing over the first
-   10, the need plays its own animation by the bubble's frame count (the meal's four pictures every 19 frames, the
+   The frames (bubble.c: tickConditionBubble, renderConditionBubble): the balloon grows over the first
+   frames (an eased growth shared by every skin, ui/hud/structure.rcss, where the original steps it in 10), the
+   need plays its own animation by the bubble's frame count (the meal's four pictures every 19 frames, the
    toilet's three every 13, the injury's every 20, the sickness's two every 20, the drop falling every 13 and the
    "Z" appearing one by one, CONDITION_ICON_SLEEPY), on frame 51 the balloon bursts (CONDITION_SPRITES[10] at 2.5
-   times, its middle 23 pixels over the anchor), and it is gone until the game makes it again on frame 60. Its bob of
+   times, its middle 23 pixels over the anchor; here it grows into it and fades out), and it is gone until the game makes it again on frame 60. Its bob of
    12 units is not imitated. Each scale is spelt long on purpose: RmlUi 6.3 compares a transform's last function
    against its longest names (11 characters) without checking the string's end, so a short "scale(1)" at the end
    reads past it. */
@@ -522,18 +523,6 @@ body {
 #field-partner-bubble .need-icon.sleep { decorator: image(need-sleep scale-none right 75%); }
 #field-partner-bubble .need-icon.injured { decorator: image(need-injured scale-none center 31.25%); }
 #field-partner-bubble .need-icon.sick { decorator: image(need-sick scale-none center 31.25%); }
-
-/* The growth. */
-#field-partner-bubble.frame-1 { transform: translate(-50%, -100%) scale(0.000, 0.000); }
-#field-partner-bubble.frame-2 { transform: translate(-50%, -100%) scale(0.100, 0.100); }
-#field-partner-bubble.frame-3 { transform: translate(-50%, -100%) scale(0.200, 0.200); }
-#field-partner-bubble.frame-4 { transform: translate(-50%, -100%) scale(0.300, 0.300); }
-#field-partner-bubble.frame-5 { transform: translate(-50%, -100%) scale(0.400, 0.400); }
-#field-partner-bubble.frame-6 { transform: translate(-50%, -100%) scale(0.500, 0.500); }
-#field-partner-bubble.frame-7 { transform: translate(-50%, -100%) scale(0.600, 0.600); }
-#field-partner-bubble.frame-8 { transform: translate(-50%, -100%) scale(0.700, 0.700); }
-#field-partner-bubble.frame-9 { transform: translate(-50%, -100%) scale(0.800, 0.800); }
-#field-partner-bubble.frame-10 { transform: translate(-50%, -100%) scale(0.900, 0.900); }
 
 /* Each need's picture on each frame (renderConditionBubble). */
 #field-partner-bubble.frame-1 .need-icon.hunger, #field-partner-bubble.frame-2 .need-icon.hunger,
@@ -797,26 +786,18 @@ body {
 	decorator: image(need-evolving-3 scale-none center 31.25%);
 }
 
-/* The burst, alone, and the gap until the next bubble. */
-#field-partner-bubble.frame-51 {
+/* The burst, alone: the balloon's burst picture at 2.5 times, its middle 23 pixels over the anchor, which it grows
+   into as it fades out over the gap until the next bubble (the HUD's "burst" class, ui/hud/structure.rcss). */
+#field-partner-bubble.burst {
 	decorator: image(need-bubble-burst scale-none center bottom);
-	transform: translate(-50%, -100%) translate(0dp, -9dp) scale(2.500, 2.500);
+	transform: translate(0dp, -9dp) scale(2.500, 2.500);
+	transition: transform 0.2s cubic-out, opacity 0.2s cubic-in;
 }
 
-#field-partner-bubble.frame-51 .need-icon,
-#field-partner-bubble.frame-51 .balloon-half {
-	visibility: hidden;
-}
-
-#field-partner-bubble.frame-52,
-#field-partner-bubble.frame-53,
-#field-partner-bubble.frame-54,
-#field-partner-bubble.frame-55,
-#field-partner-bubble.frame-56,
-#field-partner-bubble.frame-57,
-#field-partner-bubble.frame-58,
-#field-partner-bubble.frame-59,
-#field-partner-bubble.frame-60 {
+#field-partner-bubble.burst .need-icon,
+#field-partner-bubble.burst .need-ring,
+#field-partner-bubble.burst .balloon-half,
+#field-partner-bubble.burst .balloon-tail {
 	visibility: hidden;
 }
 

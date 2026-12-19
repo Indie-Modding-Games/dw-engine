@@ -1,10 +1,30 @@
 /* How the HUD behaves whatever the skin: the need bubble hangs from the point the script places it at (the partner's
-   head, hud.partner.x and hud.partner.y), by the middle of its bottom edge, so a skin only gives it a size and a
-   look (apps/docs/architecture/ui.md#field-status). */
+   head, hud.partner.x and hud.partner.y), by the middle of its bottom edge, its corner on a whole pixel, so a skin
+   only gives it a size and a look (apps/docs/architecture/ui.md#field-status). It opens and closes the same way in
+   every skin: it grows from 40% with a little overshoot and fades in from frame 2, and it shrinks back and fades out
+   from its burst ("burst", frame 51 on) or as it goes ("closing"); on frame 1 and as it comes back mid-cycle
+   ("entering") it waits closed. Each scale is spelt long (see the original skin's sheet). */
 
 #field-partner-bubble {
 	position: absolute;
-	transform: translate(-50%, -100%);
+	transform-origin: 50% 100%;
+	transform: translate(0dp, 0dp) scale(1.000, 1.000);
+	opacity: 1;
+	transition: transform 0.3s back-out, opacity 0.15s cubic-out;
+}
+
+#field-partner-bubble.frame-1,
+#field-partner-bubble.entering {
+	transform: translate(0dp, 0dp) scale(0.400, 0.400);
+	opacity: 0;
+	transition: none;
+}
+
+#field-partner-bubble.burst,
+#field-partner-bubble.closing {
+	transform: translate(0dp, 0dp) scale(0.400, 0.400);
+	opacity: 0;
+	transition: transform 0.2s cubic-in, opacity 0.2s cubic-in;
 }
 
 /* The enemies' dots (the option minimap_enemies): the UI puts one <img class="marker enemy"> per enemy in view in

@@ -644,6 +644,10 @@ entries:
     value: Boolean
     summary: "All the active needs over the partner."
   - kind: Option
+    name: "need_bubble_style"
+    value: Text
+    summary: "The need bubble's style."
+  - kind: Option
     name: "need_meters"
     value: Boolean
     summary: "The need meters."

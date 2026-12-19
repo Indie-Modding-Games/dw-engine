@@ -103,6 +103,8 @@ constexpr std::array NativeContract{
            "Removes a property that set_property set."),
     native("Element", "Element:rect", NumberValue, "(): number, number, number, number",
            "Its box in dp from the window's corner: left, top, width and height."),
+    native("Element", "Element:pixel_ratio", NumberValue, "(): number",
+           "The window's pixels in one dp, to put a box on whole pixels."),
     native("Element", "Element:focus", NoValue, "()", "Gives it the focus."),
     native("Element", "Element:has_focus", BooleanValue, "(): boolean",
            "Whether it has the focus."),

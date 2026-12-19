@@ -211,6 +211,7 @@ option_ids = {
   MusicVolume = "music_volume",
   NameSpacing = "name_spacing",
   NeedBubbleStack = "need_bubble_stack",
+  NeedBubbleStyle = "need_bubble_style",
   NeedMeters = "need_meters",
   OptionalPartnerName = "optional_partner_name",
   PoopCleanup = "poop_cleanup",

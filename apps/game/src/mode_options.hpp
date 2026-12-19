@@ -16,7 +16,7 @@ namespace dwe::app {
 inline constexpr std::string_view OptionsVariantSetting = "options.variant";
 inline constexpr std::string_view OptionsLockedPrefix = "options.locked.";
 
-inline constexpr std::array<std::string_view, 16> FixableOptions{
+inline constexpr std::array<std::string_view, 17> FixableOptions{
     "difficulty",          "rare_items",
     "free_exploration",    "extra_toilets",
     "poop_cleanup",        "choose_egg_after_lives_lost",
@@ -24,7 +24,8 @@ inline constexpr std::array<std::string_view, 16> FixableOptions{
     "skip_evolution",      "angemon_event_zone",
     "whamon_in_water",     "shop_job_mode",
     "coop_difficulty",     "boosted_techniques",
-    "roaming_rare_chance", "random_eligible_evolution"};
+    "roaming_rare_chance", "random_eligible_evolution",
+    "need_bubble_style"};
 
 [[nodiscard]] ui::UiValue pinnedUiValue(std::string_view text);
 

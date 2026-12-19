@@ -154,7 +154,7 @@ Un modo solo puede fijar las opciones que una partida aplica desde su propia con
 raros, la exploración libre, los baños extra, el huevo tras perder todas las vidas, los cuatro caprichos "justos", el
 rango de conversación generoso, el inicio rápido de combate, saltar evoluciones, un cancelar que cierra una elección,
 los arreglos de la historia de Angemon y Whamon, el modo del trabajo en la tienda, la dificultad del cooperativo y
-las técnicas potenciadas (`FixableOptions`). Un valor fijo sobre otra opción, o con un valor que la opción no admite, se deja fuera con su motivo
+las técnicas potenciadas y el estilo del globo de necesidades (`FixableOptions`). Un valor fijo sobre otra opción, o con un valor que la opción no admite, se deja fuera con su motivo
 en el log, y los demás se mantienen.
 
 ## Partidas guardadas

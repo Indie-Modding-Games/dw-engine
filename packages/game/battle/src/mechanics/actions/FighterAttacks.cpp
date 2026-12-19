@@ -131,15 +131,16 @@ void beginFlattenedShot(BattleContext& context, FighterId id) {
                 .command = Command::None});
 }
 
-// battle_main.c: BTL_setupMoveExecution: the target the move needs.
-void aimMove(BattleContext& context, FighterId id, const BattleMove& move) {
+// battle_main.c: BTL_setupMoveExecution: the target the move needs, and whom the move itself aims
+// at. A support move aims at its user (BATTLE_TARGETED_DIGIMON) and leaves the fighter's target
+// (targetId) alone, so its next attack still goes for its foe.
+std::optional<FighterId> aimMove(BattleContext& context, FighterId id, const BattleMove& move) {
   Fighter& fighter = context.fighter(id);
   if (move.range == MoveRange::Self) {
-    fighter.target = id;
-    return;
+    return id;
   }
   if (fighter.target || !move.needsTarget) {
-    return;
+    return fighter.target;
   }
   if (context.state->versus()) {
     setTarget(context, id, id == PartnerId ? RivalId : PartnerId);
@@ -152,6 +153,7 @@ void aimMove(BattleContext& context, FighterId id, const BattleMove& move) {
       }
     }
   }
+  return fighter.target;
 }
 
 // The move's MP: a commanded fighter's waits for the strip, the others pay at once and show the
@@ -229,7 +231,7 @@ void beginAttack(BattleContext& context, FighterId id) {
   const MoveRef ref = *fighter.queuedMove;
   const BattleMove& move = context.moves->at(ref);
   fighter.lastMove = ref;
-  aimMove(context, id, move);
+  const std::optional<FighterId> aim = aimMove(context, id, move);
   payForMove(context, id, ref, move);
   if (move.range == MoveRange::Self && fighter.buffsLeft != 0) {
     --fighter.buffsLeft;
@@ -246,11 +248,11 @@ void beginAttack(BattleContext& context, FighterId id) {
   // it (BTL_setupMoveExecution, BTL_startEFE) and its touch, not the clip's hit frame, decides when
   // it lands. The original has no other hit: a melee move only waits for contact to start
   // (BTL_tickMeleeAttack) and its effect's checks (apply_line_hit for Sonic Jab...) strike.
-  const bool followed = move.range != MoveRange::Self && fighter.target && *fighter.target != id &&
-                        effectLanding(context, id, *fighter.target, ref, clip).has_value();
+  const bool followed =
+      aim && *aim != id && effectLanding(context, id, *aim, ref, clip).has_value();
   fighter.attack = ActiveAttack{
       .move = ref,
-      .target = fighter.target,
+      .target = aim,
       .frame = 0,
       .length = length,
       .releaseFrame = followed ? 0 : std::min(timing.hitFrame, std::max(length - 1, 0)),
@@ -259,7 +261,7 @@ void beginAttack(BattleContext& context, FighterId id) {
   fighter.pose = Pose::Attacking;
   context.emit({.kind = EventKind::AttackStarted,
                 .fighter = id,
-                .other = fighter.target,
+                .other = aim,
                 .move = ref,
                 .amount = 0,
                 .status = StatusEffect::None,

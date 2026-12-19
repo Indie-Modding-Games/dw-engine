@@ -48,6 +48,9 @@ struct UiSettings {
   // Reduce flashes (reduce_flashes: true, false; off by default): the lightning and the
   // techniques' whole-screen flashes are drawn soft and dim (PlayChoices).
   std::optional<bool> reduceFlashes = std::nullopt;
+  // The need bubble's style (need_bubble_style: classic, tidy_pill, balloon_chips, thought_cloud;
+  // NeedBubbleOptions.hpp); balloon_chips when not chosen yet.
+  std::optional<std::string> needBubbleStyle = std::nullopt;
 };
 
 // What the field's HUD and the menus show beyond the original: the minimap and its marks, the need

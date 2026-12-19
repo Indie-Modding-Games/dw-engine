@@ -69,6 +69,7 @@ between game versions.
 
 | Version | Changes |
 |---|---|
+| 0.54.0 | `Element:pixel_ratio()`: the window's pixels in one dp, so a script can put a box on whole pixels (the HUD's need bubble keeps its shape as the partner walks) |
 | 0.53.0 | The touch buttons' size and opacity and the screen's refresh rate: the options `touch_scale`, `touch_opacity` and `refresh_rate`, and the settings `touch.available` and `refresh_rate.available` that tell whether the run has touch buttons or a refresh rate to ask for |
 | 0.52.0 | `ui.upper` and `ui.lower` take an optional language and write capitals as it does (Turkish İ and ı, Greek capitals without accents), and know Vietnamese letters |
 | 0.49.0 | The `weather` namespace: `weather.battle()` gives the field's weather in the battle under way (`kind`, and the specialties it favours, `up`, and hinders, `down`, as text keys), from the settings `battle.weather.kind`, `battle.weather.up.<n>.name` and `battle.weather.down.<n>.name`; the `weather_effects` option |
@@ -132,7 +133,7 @@ versus, the online rooms, the co-op game's tag and notices and the story boxes (
 ## Reference
 
 <!-- ui-api:generated -->
-UI API version: **0.53.0**.
+UI API version: **0.54.0**.
 
 ### `ui`
 
@@ -194,6 +195,7 @@ UI API version: **0.53.0**.
 | `Element:set_property(name: string, value: string)` | function | — | Sets a style property. |
 | `Element:remove_property(name: string)` | function | — | Removes a property that set_property set. |
 | `Element:rect(): number, number, number, number` | function | number | Its box in dp from the window's corner: left, top, width and height. |
+| `Element:pixel_ratio(): number` | function | number | The window's pixels in one dp, to put a box on whole pixels. |
 | `Element:focus()` | function | — | Gives it the focus. |
 | `Element:has_focus(): boolean` | function | yes/no | Whether it has the focus. |
 | `Element:click()` | function | — | Presses it. |
@@ -283,6 +285,7 @@ UI API version: **0.53.0**.
 | `minimap_size` | option | text | The minimap's size. |
 | `digital_time` | option | yes/no | The time in digits. |
 | `need_bubble_stack` | option | yes/no | All the active needs over the partner, not only the first. |
+| `need_bubble_style` | option | text | How the bubble over the partner draws its needs: classic, tidy_pill, balloon_chips or thought_cloud. |
 | `need_meters` | option | yes/no | The need meters on the field. |
 | `care_menu` | option | yes/no | The care menu and the badge when a need is urgent. |
 | `care_bubbles` | option | yes/no | Low HP, low MP and a scold that would count in the partner's bubble. |
@@ -456,6 +459,7 @@ UI API version: **0.53.0**.
 | `digital_time` | option | yes/no | The time in digits. |
 | `save_notice` | option | yes/no | The save notice. |
 | `need_bubble_stack` | option | yes/no | All the active needs over the partner. |
+| `need_bubble_style` | option | text | The need bubble's style. |
 | `need_meters` | option | yes/no | The need meters. |
 | `care_menu` | option | yes/no | The care menu. |
 | `care_bubbles` | option | yes/no | The care bubbles. |

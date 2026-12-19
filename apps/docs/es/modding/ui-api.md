@@ -69,6 +69,7 @@ puede moverse entre versiones del juego.
 
 | Versión | Cambios |
 |---|---|
+| 0.54.0 | `Element:pixel_ratio()`: los píxeles de la ventana en un dp, para que un script ponga una caja en píxeles enteros (la burbuja de necesidades del HUD no se deforma mientras el compañero anda) |
 | 0.53.0 | El tamaño y la opacidad de los botones táctiles y la frecuencia de actualización de la pantalla: las opciones `touch_scale`, `touch_opacity` y `refresh_rate`, y los ajustes `touch.available` y `refresh_rate.available` que dicen si la ejecución tiene botones táctiles o una frecuencia que pedir |
 | 0.52.0 | `ui.upper` y `ui.lower` aceptan un idioma opcional y escriben las mayúsculas como él (İ e ı del turco, mayúsculas griegas sin tildes), y conocen las letras del vietnamita |
 | 0.49.0 | El espacio de nombres `weather`: `weather.battle()` da el clima del campo en el combate en curso (`kind`, y las especialidades que favorece, `up`, y frena, `down`, como claves de texto), de los ajustes `battle.weather.kind`, `battle.weather.up.<n>.name` y `battle.weather.down.<n>.name`; la opción `weather_effects` |
@@ -133,7 +134,7 @@ guardar y la caja del nombre); el resto de pantallas llega después.
 ## Referencia
 
 <!-- ui-api:generated -->
-Versión de la API de la interfaz: **0.53.0**.
+Versión de la API de la interfaz: **0.54.0**.
 
 ### `ui`
 
@@ -195,6 +196,7 @@ Versión de la API de la interfaz: **0.53.0**.
 | `Element:set_property(name: string, value: string)` | función | — | Pone una propiedad de estilo. |
 | `Element:remove_property(name: string)` | función | — | Quita una propiedad que puso set_property. |
 | `Element:rect(): number, number, number, number` | función | número | Su caja en dp desde la esquina de la ventana: izquierda, arriba, ancho y alto. |
+| `Element:pixel_ratio(): number` | función | número | Los píxeles de la ventana en un dp, para poner una caja en píxeles enteros. |
 | `Element:focus()` | función | — | Le da el foco. |
 | `Element:has_focus(): boolean` | función | sí/no | Si tiene el foco. |
 | `Element:click()` | función | — | Lo pulsa. |
@@ -269,6 +271,7 @@ Versión de la API de la interfaz: **0.53.0**.
 | `minimap_size` | opción | texto | El tamaño del minimapa. |
 | `digital_time` | opción | sí/no | La hora en cifras. |
 | `need_bubble_stack` | opción | sí/no | Todas las necesidades activas sobre el compañero, no solo la primera. |
+| `need_bubble_style` | opción | texto | Cómo dibuja sus necesidades el globo sobre el compañero: classic, tidy_pill, balloon_chips o thought_cloud. |
 | `need_meters` | opción | sí/no | Los medidores de necesidades en el campo. |
 | `danger_alert` | opción | sí/no | La marca sobre los monstruos salvajes que aplastarían al compañero. |
 | `open_menu` | comando | — | Abre el menú de pausa (el botón de menú del HUD). |
@@ -425,6 +428,7 @@ Versión de la API de la interfaz: **0.53.0**.
 | `digital_time` | opción | sí/no | La hora en cifras. |
 | `save_notice` | opción | sí/no | El aviso de guardado. |
 | `need_bubble_stack` | opción | sí/no | Todas las necesidades activas sobre el compañero. |
+| `need_bubble_style` | opción | texto | El estilo del globo de necesidades. |
 | `need_meters` | opción | sí/no | Los medidores de necesidades. |
 | `danger_alert` | opción | sí/no | El aviso de peligro. |
 | `damage_arrows` | opción | sí/no | Flechas de daño: arriba o abajo junto al número de un golpe según cómo le va a su especialidad. |
