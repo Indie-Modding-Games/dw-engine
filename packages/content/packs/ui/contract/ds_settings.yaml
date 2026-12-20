@@ -1,5 +1,6 @@
 # The touch console's settings panel (apps/game: ds_panel/ds_panel_commands.cpp).
 screen: ds_settings
+tiers: [T1, T2, T3]
 entries:
   - kind: Command
     name: "ds_select"

@@ -133,6 +133,15 @@ tests (`packages/tooling/ci/tests/`) include a case that must fail for each rule
 CMake checks the same layers when configuring (`packages/tooling/cmake/DweModule.cmake`), so a forbidden dependency
 fails before anything compiles.
 
+### The UI backend {#ui-backend}
+
+The ui module is splitting into a runtime-neutral part and the RmlUi + Lua backend, so that a UI can bring its own
+backend. `packages/tooling/ci/ui_classify.yaml` gives every C++ file of `packages/engine/ui/src` a class: A stays
+neutral, B is the backend, C mixes both and splits later. The lint's `ui-backend` rule fails when a source of the ui
+module includes RmlUi, sol2, Lua or the script module, and its baseline lists only class B and C files. A new file
+gets a line in `ui_classify.yaml` (the lint's tests check that every file has one); a neutral file that needs the
+backend asks for it through the ui facade instead.
+
 ## Limits
 
 `packages/tooling/ci/arch_limits.py` measures the C++, Lua, Rust, TypeScript and Python sources of `apps/` and

@@ -8,7 +8,53 @@
 # Action, Event or Report), a name, a value (None, Boolean, Number, Text, Any or Table; an event's is Table), a
 # summary and, for a query or an action, its Lua signature, for an event the settings it fires on (source). A name may
 # hold placeholders: <n> for a whole number, <id> for an identifier.
+# An entry may also say what a numeric key and a plain value need (apps/docs/modding/ui-api.md#ids-and-tiers): index
+# (per placeholder: the highest <n>, an id set below or any), number (int, real, q16 or q8) and unit, text (key, enum
+# with its set, asset or literal), min and max, rate (frame, change or demand) and tiers (T0 to T3; a screen file's
+# tiers are its entries' default). Each entry's numeric id lives in contract.ids, which only grows.
 format: 1
+# The identifiers an <id> placeholder or an enum text takes: closed lists (values, or the names of a kind with of) and
+# open sets the game interns at start, with room for max of them.
+id_sets:
+  - name: bar_field
+    summary: "The fields of a bar: its label, value, range and whether it fills from its center."
+    values: [label, value, min, max, two_tone]
+  - name: awake_field
+    summary: "The hours of the partner's day."
+    values: [wake_hour, wake_minute, sleepy_hour, sleepy_minute]
+  - name: technique_field
+    summary: "The fields of an equipped move."
+    values: [empty, name, power, mp, range, effect, boosted]
+  - name: technique_choice_field
+    summary: "The fields of a move of the grid."
+    values: [name, available, equipped, known, power, mp, range, effect, slot, special, boosted]
+  - name: specialty_field
+    summary: "The fields of a specialty a ruleset adds."
+    values: [name, icon]
+  - name: bag_slot_field
+    summary: "The fields of a bag slot."
+    values: [empty, name, description, description_species, count, dimmed, usable, discardable, item_color, icon, icon_rect, favorite, care]
+  - name: chart_cell_field
+    summary: "The position of a chart cell and the rectangle of its image."
+    values: [index, x, y, u, v]
+  - name: chart_detail_table
+    summary: "The tables of the chart's detail view."
+    values: [lines, colors, sprites, insets]
+  - name: software_notice_param
+    summary: "The values of the software mode notice's reason."
+    values: [gpu, adapter, dedicated, driver, minimum, api]
+  - name: look_slot
+    summary: "The slots of the player character's look."
+    values: [body, skin, hairstyle, hair_colour, face, shirt, trousers, shoes, backpack]
+  - name: option
+    summary: "The options of the contract."
+    of: Option
+  - name: species
+    summary: "The species the packs bring, interned at start."
+    max: 1024
+  - name: ui_addon
+    summary: "The interfaces the packs bring, interned at start."
+    max: 64
 # The screens and namespaces, in the order the reference page lists them.
 files:
   - contract/hud.yaml

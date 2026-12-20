@@ -1,6 +1,7 @@
 # The hidden developer menu (apps/game: dev/tools/DevMenuScreen.cpp, dev_tools.cpp, dev/tools/FreeExploration.cpp); the
 # touch console's settings panel opens it (open_dev_menu).
 screen: dev_menu
+tiers: [T1, T2, T3]
 entries:
   - kind: Command
     name: "open_dev_menu"

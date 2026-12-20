@@ -17,7 +17,7 @@ Read [modules/apps/mapper](https://indie-modding-games.github.io/dw-engine/modul
 - `crates/mapper-core`: the headless model (`Mapper`, `Action`, the texts in English and Spanish); every test drives it, on the synthetic content its `testing` feature writes
 - `crates/mapper-live`: the link to a running game
 - `crates/mapper-mcp`: the MCP server that drives the model from an agent
-- `Cargo.toml`: the workspace, with `packages/rust/dwe-map`, `dwe-pack` and `dwe-story`
+- `Cargo.toml`: the workspace, with `packages/dwe-map`, `dwe-pack` and `dwe-story`
 
 ## Diagram
 

@@ -2,7 +2,7 @@ use super::*;
 use crate::ast::Expr;
 use crate::edit::{StmtPath, call_of_mut, insert, stmt_at};
 
-const MODULE: &str = include_str!("../../../../session/tests/data/written_story/story/900.lua");
+const MODULE: &str = include_str!("../../../session/tests/data/written_story/story/900.lua");
 
 struct Packs {
     dir: tempfile::TempDir,

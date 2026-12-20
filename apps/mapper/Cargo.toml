@@ -5,9 +5,9 @@ members = [
   "crates/mapper-core",
   "crates/mapper-live",
   "crates/mapper-mcp",
-  "../../packages/rust/dwe-pack",
-  "../../packages/rust/dwe-map",
-  "../../packages/rust/dwe-story",
+  "../../packages/dwe-pack",
+  "../../packages/dwe-map",
+  "../../packages/dwe-story",
 ]
 
 [workspace.package]
@@ -17,9 +17,9 @@ publish = false
 rust-version = "1.85"
 
 [workspace.dependencies]
-dwe-pack = { path = "../../packages/rust/dwe-pack" }
-dwe-map = { path = "../../packages/rust/dwe-map" }
-dwe-story = { path = "../../packages/rust/dwe-story" }
+dwe-pack = { path = "../../packages/dwe-pack" }
+dwe-map = { path = "../../packages/dwe-map" }
+dwe-story = { path = "../../packages/dwe-story" }
 mapper-core = { path = "crates/mapper-core" }
 mapper-live = { path = "crates/mapper-live" }
 mapper-mcp = { path = "crates/mapper-mcp" }

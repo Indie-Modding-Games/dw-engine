@@ -7,10 +7,13 @@ name: CI
 #
 # A draft pull request runs the lint, the builds and the tests of what it changes (linux,
 # linux-test, launcher, mapper); marking it ready for review runs the rest. The merge queue runs
-# the required jobs again on the pull request squashed onto main, and builds there the release's
-# game packages, which release.yml then signs and publishes instead of building them again. Every
-# night (schedule) and by hand everything runs on main: every test, the performance budget and the
-# map editor's and the launcher's checks.
+# the linux job and its tests again on the pull request squashed onto main, unless a run of the
+# pull request already passed that very tree (main did not move since), and builds there the
+# release's game packages, which release.yml then signs and publishes instead of building them
+# again; the Windows package stands in for the windows job there. Every night (schedule) and by
+# hand everything runs on main: every test, the performance budget and the map editor's and the
+# launcher's checks. Pull requests and the merge queue compile in unity batches (DWE_UNITY); the
+# night compiles each source on its own.
 #
 # A pull request that only touches documentation builds nothing: the workflow still runs (a
 # required check that never reports would hold the pull request forever), and the jobs with
@@ -19,9 +22,9 @@ name: CI
 # input, this workflow or its scripts changed, with the full-ci label and when run by hand or at night.
 # A change that cannot change what a screen shows runs one slice of the ui tests (packages.py ui-tests).
 #
-# The compiler caches: main's, saved by release.yml, plus the entries the pull request compiled
-# itself in its earlier runs (.github/actions/pr-ccache), so a new push compiles only what it
-# changed. cleanup.yml deletes a pull request's caches when it closes.
+# No compiler cache: with the precompiled headers (DWE_PCH) ccache caches nothing, so every build
+# is a clean one, which the unity batches make about four times cheaper. The dependencies come
+# from main's vcpkg caches (release.yml).
 #
 # What a release builds is checked on the pull request, so it breaks there and not on main:
 # android-configure configures the Android builds when a CMake file, the presets or the dependencies
@@ -59,6 +62,10 @@ jobs:
   changes:
     name: changes
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      # Looking for the proof of a pull request's run (the checks job's ci-proven artifact).
+      actions: read
     outputs:
       code: ${{ steps.changes.outputs.code }}
       launcher: ${{ steps.changes.outputs.launcher }}
@@ -79,6 +86,9 @@ jobs:
       draft: ${{ steps.changes.outputs.draft }}
       extras: ${{ steps.changes.outputs.extras }}
       pr: ${{ steps.changes.outputs.pr }}
+      tree: ${{ steps.changes.outputs.tree }}
+      proven: ${{ steps.changes.outputs.proven }}
+      windows: ${{ steps.changes.outputs.windows }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -96,6 +106,7 @@ jobs:
           EVENT: ${{ github.event_name }}
           QUEUE_REF: ${{ github.event.merge_group.head_ref }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [[ -n "$BASE" ]] && base="$(git merge-base "$BASE" HEAD)"; then
             files="$(git diff-tree -r --name-only "$base" HEAD)"
@@ -110,7 +121,7 @@ jobs:
           release=false
           docs='^(apps/docs/|docs-site/|\.github/ISSUE_TEMPLATE/|\.github/pull_request_template\.md$|LICENSE)|\.md$'
           # The map editor builds with cargo alone: a change only there builds no C++.
-          mapper_paths='^(apps/mapper/|packages/rust/|packages/tooling/mapper\.sh$)'
+          mapper_paths='^(apps/mapper/|packages/dwe-(map|pack|story)/|packages/tooling/mapper\.sh$)'
           grep -vE "$docs" <<<"$files" | grep -qvE "$mapper_paths" && code=true
           # The feature map is checked with the code (packages/tooling/ci/feature_map.py).
           grep -qx 'apps/docs/features.yaml' <<<"$files" && code=true
@@ -186,8 +197,7 @@ jobs:
           build_code=true
           ui_tests=full
           full_paths='^(\.github/workflows/ci\.yml|\.github/actions/|packages/tooling/dev\.sh|packages/tooling/packages\.py|'
-          full_paths+='packages/tooling/ci/(image\.sh|pack_tests\.sh|test_shards\.py|test_timings\.json|fetch_source\.sh|'
-          full_paths+='ccache_delta\.sh)$)'
+          full_paths+='packages/tooling/ci/(image\.sh|pack_tests\.sh|test_shards\.py|test_timings\.json|fetch_source\.sh)$)'
           if [[ -n "$base" && "$FULL_LABEL" != true ]] && ! grep -qE "$full_paths" <<<"$files"; then
             selected="$(python3 packages/tooling/packages.py affected --kinds --base "$base" \
               | awk -F'\t' '$2 == "cmake" || $2 == "repo" { print $1 }' | sort)"
@@ -218,10 +228,32 @@ jobs:
           if [[ ${#platforms[@]} -gt 0 ]]; then
             package_matrix="$(python3 packages/tooling/ci/packages.py matrix "${platforms[@]}")"
           fi
+          # A merge queue entry whose tree a pull request's run already passed (the same pull
+          # request on the same main: its checks job left a ci-proven-<tree> artifact) is not built
+          # and tested again; only its packages are built. Proofs of pull requests from forks do
+          # not count. The windows job does not run in the merge queue when the Windows package
+          # builds the same sources with the same toolchain; a draft skips it too.
+          tree="$(git rev-parse 'HEAD^{tree}')"
+          proven=false
+          if [[ "$EVENT" == merge_group ]]; then
+            run_id="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=ci-proven-$tree&per_page=20" \
+              --jq '[.artifacts[] | select(.expired == false
+                and .workflow_run.head_repository_id == .workflow_run.repository_id)][0].workflow_run.id // empty' \
+              || true)"
+            if [[ -n "$run_id" ]] \
+              && [[ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" --jq .path || true)" == .github/workflows/ci.yml ]]; then
+              proven=true
+              echo "Tree $tree already passed in run $run_id: only its packages are built"
+            fi
+          fi
+          windows="$code"
+          [[ "$DRAFT" == true || "$proven" == true ]] && windows=false
+          [[ "$EVENT" == merge_group && "$release" == true ]] && windows=false
           echo "code=$code launcher=$launcher launcher-app=$launcher_app android=$android" \
             "android-cmake=$android_cmake macos=$macos" \
             "release-scripts=$release_scripts mapper=$mapper release=$release base=$base"
           echo "draft=$DRAFT extras=$extras perf=$perf ui-tests=$ui_tests pr=${pr:-none}"
+          echo "tree=$tree proven=$proven windows=$windows"
           echo "package matrix: ${package_matrix:-none}"
           echo "packages: ${filters:-all}"
           echo "code: $([[ "$build_code" == true ]] && echo "${code_filters:-all}" || echo none)"
@@ -245,6 +277,9 @@ jobs:
             echo "draft=$DRAFT"
             echo "extras=$extras"
             echo "pr=$pr"
+            echo "tree=$tree"
+            echo "proven=$proven"
+            echo "windows=$windows"
           } >> "$GITHUB_OUTPUT"
 
   # Part of the required checks. The format and the lint of the changed files, then the packages the
@@ -253,14 +288,12 @@ jobs:
   linux:
     name: linux
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.proven != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     permissions:
       contents: read
       packages: read
-      # Deleting the pull request's older compiler cache entries (.github/actions/pr-ccache).
-      actions: write
     outputs:
       tests: ${{ steps.split.outcome == 'success' }}
       chaos: ${{ steps.split.outputs.chaos }}
@@ -275,6 +308,12 @@ jobs:
       BUILD_CODE: ${{ needs.changes.outputs.build-code }}
       UI_TESTS: ${{ needs.changes.outputs.ui-tests }}
       DWE_CCACHE_SIZE: 4G
+      # Unity batches (DWE_UNITY, packages/tooling/cmake/DweBuildSpeed.cmake) for pull requests and the
+      # merge queue: the precompiled headers keep ccache from caching anything, so every build is
+      # clean, and a clean build in batches takes about a quarter of the compiler time. The night
+      # builds each source on its own, as computers do, so a source that compiles only next to
+      # others in its batch fails there.
+      DWE_UNITY: ${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && 'ON' || 'OFF' }}
     steps:
       # The runner context only exists inside steps, so the cache folders go to the job here.
       - name: Cache folders
@@ -299,22 +338,6 @@ jobs:
           path: ${{ runner.temp }}/vcpkg-cache
           key: vcpkg-ci-linux-x86_64-${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
           restore-keys: vcpkg-ci-linux-x86_64-
-
-      # main's newest objects of this preset, saved by release.yml's pr-caches job.
-      - name: Restore the compiler cache
-        uses: actions/cache/restore@v4
-        with:
-          path: ${{ runner.temp }}/ccache
-          key: ccache-ci-linux-${{ github.sha }}
-          restore-keys: ccache-ci-linux-
-
-      - name: Restore the pull request's compiler cache
-        id: pr-ccache
-        if: github.event_name == 'pull_request'
-        uses: ./.github/actions/pr-ccache
-        with:
-          mode: restore
-          name: ci-linux
 
       - name: Format of the changed files
         if: env.BASE != ''
@@ -347,6 +370,7 @@ jobs:
           -DVCPKG_TARGET_TRIPLET=x64-linux-libcxx-release
           -DVCPKG_HOST_TRIPLET=x64-linux-libcxx-release
           -DVCPKG_MANIFEST_NO_DEFAULT_FEATURES=ON
+          -DDWE_UNITY=$DWE_UNITY
           && packages/tooling/dev.sh shell -c 'ccache --zero-stats' >/dev/null
 
       - name: Build the code
@@ -369,18 +393,6 @@ jobs:
       - name: Compiler cache statistics
         if: always() && (steps.build.outcome != 'skipped' || steps.build-code.outcome != 'skipped')
         run: packages/tooling/dev.sh shell -c 'ccache --show-stats' || true
-
-      # Before the tests, and even when the build failed or the run was cancelled: whatever was
-      # compiled is kept for the next push.
-      - name: Save the pull request's compiler cache
-        if: >-
-          always() && steps.pr-ccache.outcome == 'success'
-          && (steps.build.outcome != 'skipped' || steps.build-code.outcome != 'skipped')
-        continue-on-error: true
-        uses: ./.github/actions/pr-ccache
-        with:
-          mode: save
-          name: ci-linux
 
       # The tests run on the linux-test machines (below): the build's ctest entries are split in
       # parts by the time each took on a runner (packages/tooling/ci/test_shards.py), and the test
@@ -483,7 +495,7 @@ jobs:
   # Not required. The performance budget (apps/docs/guides/perf-budget.md): the game's start to its main menu, dwe-sim's battle
   # frame time and its memory with 1000 synthetic species, each against main's number in
   # packages/testing/perf/baseline.json; a number over its margin fails and says which. Built as players get it
-  # (linux-clang-release: optimized, no sanitizers), on the objects release.yml's pr-caches job saves from main.
+  # (linux-clang-release: optimized, no sanitizers, in unity batches like the packages).
   perf:
     name: perf
     needs: changes
@@ -515,19 +527,14 @@ jobs:
           key: vcpkg-release-linux-x86_64-${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
           restore-keys: vcpkg-release-linux-x86_64-
 
-      - name: Restore the compiler cache
-        uses: actions/cache/restore@v4
-        with:
-          path: ${{ runner.temp }}/ccache
-          key: ccache-perf-linux-${{ github.sha }}
-          restore-keys: ccache-perf-linux-
-
-      # The Linux package's dependencies (ci's are built with AddressSanitizer), which the vcpkg cache above has.
+      # The Linux package's dependencies (ci's are built with AddressSanitizer), which the vcpkg cache above has,
+      # and its unity batches.
       - name: Configure
         run: >-
           packages/tooling/dev.sh configure
           -DVCPKG_TARGET_TRIPLET=x64-linux-libcxx-package
           -DVCPKG_MANIFEST_NO_DEFAULT_FEATURES=ON
+          -DDWE_UNITY=ON
 
       - name: Build the measured programs
         run: packages/tooling/dev.sh build --target game sim_cli
@@ -549,13 +556,12 @@ jobs:
   windows:
     name: windows
     needs: changes
-    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.draft != 'true'
+    if: needs.changes.outputs.windows == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     permissions:
       contents: read
       packages: read
-      actions: write
     env:
       PRESET: windows-cross
       GH_TOKEN: ${{ github.token }}
@@ -563,6 +569,8 @@ jobs:
       CODE_FILTERS: ${{ needs.changes.outputs.code-filters }}
       BUILD_CODE: ${{ needs.changes.outputs.build-code }}
       DWE_CCACHE_SIZE: 4G
+      # Unity batches as in the linux job.
+      DWE_UNITY: ${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && 'ON' || 'OFF' }}
     steps:
       # The runner context only exists inside steps, so the cache folders go to the job here.
       - name: Cache folders
@@ -595,24 +603,9 @@ jobs:
           key: vcpkg-release-windows-x86_64-${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
           restore-keys: vcpkg-release-windows-x86_64-
 
-      - name: Restore the compiler cache
-        uses: actions/cache/restore@v4
-        with:
-          path: ${{ runner.temp }}/ccache
-          key: ccache-ci-windows-${{ github.sha }}
-          restore-keys: ccache-ci-windows-
-
-      - name: Restore the pull request's compiler cache
-        id: pr-ccache
-        if: github.event_name == 'pull_request'
-        uses: ./.github/actions/pr-ccache
-        with:
-          mode: restore
-          name: ci-windows
-
       - name: Configure
         run: |
-          packages/tooling/dev.sh configure
+          packages/tooling/dev.sh configure -DDWE_UNITY="$DWE_UNITY"
           packages/tooling/dev.sh shell -c 'ccache --zero-stats' >/dev/null
 
       - name: Build the code
@@ -632,16 +625,6 @@ jobs:
       - name: Compiler cache statistics
         if: always() && (steps.build.outcome != 'skipped' || steps.build-code.outcome != 'skipped')
         run: packages/tooling/dev.sh shell -c 'ccache --show-stats' || true
-
-      - name: Save the pull request's compiler cache
-        if: >-
-          always() && steps.pr-ccache.outcome == 'success'
-          && (steps.build.outcome != 'skipped' || steps.build-code.outcome != 'skipped')
-        continue-on-error: true
-        uses: ./.github/actions/pr-ccache
-        with:
-          mode: save
-          name: ci-windows
 
   # Not required. The Android builds configured, the host dwx that cooks the team's packs and the
   # arm64 game with the NDK, on main's Android vcpkg caches (read only): a module graph or toolchain
@@ -929,8 +912,8 @@ jobs:
       - name: Sign throwaway APKs as a release signs them
         run: packages/tooling/ci/tests/sign_apks_dry_run.sh
 
-  # Not required. The map editor's format check, tests and clippy (apps/mapper and its crates in
-  # packages/rust), in the launcher's image, when one of them changed. No GPU: the tests are
+  # Not required. The map editor's format check, tests and clippy (apps/mapper and its crates
+  # packages/dwe-map, dwe-pack and dwe-story), in the launcher's image, when one of them changed. No GPU: the tests are
   # headless. Nothing on main saves this cache, so the job keeps its own.
   mapper:
     name: mapper
@@ -976,3 +959,17 @@ jobs:
             | "\(.key): \(.value.result)"' <<<"$NEEDS")"
           if [[ -n "$failed" ]]; then echo "::error::Not passed: ${failed//$'\n'/, }"; exit 1; fi
           jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<<"$NEEDS"
+
+      # The proof that this tree passed every required job of a pull request ready for review: the
+      # merge queue does not build and test the same tree again (the changes job looks for it).
+      - name: Note the proof of this tree
+        if: github.event_name == 'pull_request' && needs.changes.outputs.draft != 'true'
+        run: echo "${{ github.sha }}" > "$RUNNER_TEMP/ci-proven.txt"
+
+      - name: Keep the proof of this tree
+        if: github.event_name == 'pull_request' && needs.changes.outputs.draft != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-proven-${{ needs.changes.outputs.tree }}
+          path: ${{ runner.temp }}/ci-proven.txt
+          retention-days: 14

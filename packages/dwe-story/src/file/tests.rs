@@ -2,7 +2,7 @@ use super::*;
 
 /// The synthetic module of packages/session/tests/data/written_story.
 pub(crate) const MODULE: &str =
-    include_str!("../../../../../packages/session/tests/data/written_story/story/900.lua");
+    include_str!("../../../session/tests/data/written_story/story/900.lua");
 
 #[test]
 fn reads_a_module() {

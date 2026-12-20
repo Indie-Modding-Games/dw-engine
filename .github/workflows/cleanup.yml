@@ -1,6 +1,6 @@
 name: Cleanup
 
-# A closed pull request's caches (ci.yml's compiler cache entries, .github/actions/pr-ccache) are
+# A closed pull request's caches (the map editor's, any a pull request saved) are
 # deleted, so they never take the repository's cache space from main's: when one of this
 # repository's pull requests closes, and every day for all of them, since a fork's pull request
 # only gets a read-only token. GitHub blocks pull_request_target on public repositories by default,

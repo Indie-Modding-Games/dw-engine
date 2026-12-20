@@ -6,7 +6,7 @@ A package is a folder of packages/ or apps/ whose CMakeLists.txt declares a modu
 dwe_add_app); its name is the folder's. Its dependencies are the modules its CMakeLists.txt names (DEPS, dwe::<name>)
 and the packages whose folders it names. The apps without CMake (the launcher, the studio, the beta gateway, the map
 editor) are packages without dependencies; the folders outside the app that its Cargo.toml names by path (the map
-editor's crates in packages/rust) belong to it. repo stands for the repository's own tests (the scripts').
+editor's crates packages/dwe-map, dwe-pack and dwe-story) belong to it. repo stands for the repository's own tests (the scripts').
 
     packages.py list                       name, folder and dependencies of every package
     packages.py select <spec>...           the packages the specs name, one per line

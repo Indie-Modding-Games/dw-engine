@@ -1,4 +1,5 @@
 screen: coop_duel
+tiers: [T1, T2, T3]
 entries:
   - kind: Setting
     name: "coop_duel.shown"

@@ -1,5 +1,6 @@
 # The touch controls' layout editor (apps/game: touch_hud/touch_layout_controller.cpp).
 screen: touch_layout_editor
+tiers: [T1, T2, T3]
 entries:
   - kind: Command
     name: "touch_layout_edit"

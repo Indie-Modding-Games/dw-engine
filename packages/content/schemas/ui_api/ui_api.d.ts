@@ -1,0 +1,3403 @@
+// Generated from packages/content/packs/ui/contract.yaml by
+// python3 packages/tooling/codegen/ui_contract.py ts: do not edit it by hand.
+// A name keeps its placeholders: <n> is a whole number, <id> an identifier.
+
+/** The hash of the contract the ids belong to; a UI built for another hash must not start. */
+export type ContractHash = 0xA0E3C273;
+
+/** The values the game publishes, read by name. */
+export interface Settings {
+  /** Goes up each time the field state below changes. */
+  "hud.revision": number;
+  /** Whether the field's status panels are shown. */
+  "hud.shown": boolean;
+  /** The year of the game clock. */
+  "hud.clock.year": number;
+  /** The day of the year of the game clock. */
+  "hud.clock.day": number;
+  /** The hour of the game clock, from 0 to 23. */
+  "hud.clock.hour": number;
+  /** The minute of the game clock. */
+  "hud.clock.minute": number;
+  /** Whether it is night: before 6:00 and from 17:00, when the original's clock shows the moon. */
+  "hud.clock.night": boolean;
+  /** The part of the day: morning, day, late or night (the game's rule, not the interface's). */
+  "hud.clock.phase": string;
+  /** The text key of a partner meter (happiness, discipline). */
+  "hud.meter.<n>.label": string;
+  /** The value of a partner meter. */
+  "hud.meter.<n>.value": number;
+  /** The lowest value of a partner meter. */
+  "hud.meter.<n>.min": number;
+  /** The highest value of a partner meter. */
+  "hud.meter.<n>.max": number;
+  /** low below the middle of its range, where the original changes the bar's icon; otherwise high. */
+  "hud.meter.<n>.mood": string;
+  /** Whether the meter fills toward both sides from its center. */
+  "hud.meter.<n>.two_tone": boolean;
+  /** The text key of the HP or the MP. */
+  "hud.pool.<n>.label": string;
+  /** The partner's HP or MP now. */
+  "hud.pool.<n>.value": number;
+  /** The partner's maximum HP or MP. */
+  "hud.pool.<n>.max": number;
+  /** The text key of an alert: low HP, low MP, a scold that would count. */
+  "hud.alert.<n>.label": string;
+  /** Whether the alert holds now. */
+  "hud.alert.<n>.active": boolean;
+  /** The image of the alert's item icon (low HP and low MP: an item that heals it), empty for none. */
+  "hud.alert.<n>.icon": string;
+  /** The icon's rectangle in its image, x y width height. */
+  "hud.alert.<n>.icon_rect": string;
+  /** The rows of the care menu: the partner's needs now. */
+  "hud.care.count": number;
+  /** A row's need, the most urgent first: hunger, sleep, toilet, tired, injured, sick, low_hp, low_mp or scold. */
+  "hud.care.<n>.need": string;
+  /** The kind of item that answers it (food, hp, mp, medicine), empty when no item does. */
+  "hud.care.<n>.filter": string;
+  /** Whether the need is urgent: it does harm within the hour, sickness or low HP. */
+  "hud.care.<n>.urgent": boolean;
+  /** Whether any need is urgent, for the HUD's badge. */
+  "hud.care.urgent": boolean;
+  /** The text key of a need (hunger, sleep, toilet...). */
+  "hud.need.<n>.label": string;
+  /** Whether the partner has that need now. */
+  "hud.need.<n>.active": boolean;
+  /** Its rank among the active needs; 1 is the most urgent. */
+  "hud.need.<n>.urgency": number;
+  /** The text key of a need meter's need (hunger, toilet, tiredness). */
+  "hud.gauge.<n>.label": string;
+  /** The place in the hud.need list of the meter's need. */
+  "hud.gauge.<n>.need": number;
+  /** How far the need has built up: 0 just met, max when it is due. */
+  "hud.gauge.<n>.value": number;
+  /** The value at which the need is due. */
+  "hud.gauge.<n>.max": number;
+  /** The meter's bar in whole percent, from 0 to 100. */
+  "hud.gauge.<n>.fill": number;
+  /** Goes up each time a danger mark below changes. */
+  "hud.danger.revision": number;
+  /** Whether the wild monster in that map slot shows the danger mark. */
+  "hud.danger.<n>.visible": boolean;
+  /** Where the mark hangs, as a percentage of the window's width. */
+  "hud.danger.<n>.x": number;
+  /** Where the mark hangs, as a percentage of the window's height. */
+  "hud.danger.<n>.y": number;
+  /** Goes up each time the farm bubble below changes. */
+  "hud.farm.revision": number;
+  /** Whether the meat farmer shows the Meat bubble: a harvest waits. */
+  "hud.farm.visible": boolean;
+  /** Where the bubble hangs, as a percentage of the window's width. */
+  "hud.farm.x": number;
+  /** Where the bubble hangs, as a percentage of the window's height. */
+  "hud.farm.y": number;
+  /** The Meat's icon image. */
+  "hud.farm.icon": string;
+  /** The Meat's icon cell in that image. */
+  "hud.farm.icon_rect": string;
+  /** 1 if the partner likes the area, 2 if it dislikes it, 0 if neither. */
+  "hud.partner.area": number;
+  /** Goes up each time the partner position below changes. */
+  "hud.partner.revision": number;
+  /** The partner's position in the window, as a percentage of its width. */
+  "hud.partner.x": number;
+  /** The partner's position in the window, as a percentage of its height. */
+  "hud.partner.y": number;
+  /** Whether the partner is in the window. */
+  "hud.partner.visible": boolean;
+  /** Whether the partner is evolving. */
+  "hud.partner.evolving": boolean;
+  /** False while the minimap is not on screen (battles, scenes). */
+  "hud.minimap_allowed": boolean;
+  /** True while a window covers the minimap. */
+  "hud.minimap_covered": boolean;
+  /** Whether a battle is in progress. */
+  "battle.active": boolean;
+  /** How dark the screen fade is, from 0 to 1. */
+  "screen_fade": number;
+  /** The text key of the map title shown on arrival; empty if there is none. */
+  "map_title_key": string;
+  /** Whether the shop job bar is shown. */
+  "shop_job.shown": boolean;
+  /** The shop job's tally so far. */
+  "shop_job.tally": number;
+  /** The tally from which the shopkeeper joins. */
+  "shop_job.goal": number;
+  /** The tally from which the pay is better. */
+  "shop_job.better_pay": number;
+  /** The customers served. */
+  "shop_job.customers": number;
+  /** The customer being served. */
+  "shop_job.customer": number;
+  /** The bar's end: the lineup's perfect score in the improved job, the joining tally in the original. */
+  "shop_job.top": number;
+  /** The tally from which the improved job gives the bonus; 0 if the bar does not reach it. */
+  "shop_job.bonus": number;
+  /** The image of the bonus icon; empty if there is none. */
+  "shop_job.bonus_icon": string;
+  /** The part of that image. */
+  "shop_job.bonus_icon_rect": string;
+  /** The pay reached: lowest, better, joins or bonus. */
+  "shop_job.tier": string;
+  /** Whether the improved job is played. */
+  "shop_job.improved": boolean;
+  /** Goes up each time something about the shop job changes. */
+  "shop_job.revision": number;
+  /** The menu opens over the title screen: only the options. */
+  "pause_menu.at_title": boolean;
+  /** options when Esc or Select opened the menu on its options page. */
+  "pause_menu.start_page": string;
+  /** Opens the player page directly (previews). */
+  "pause_menu.preview_player": boolean;
+  /** Whether the partner can go to sleep now. */
+  "pause_menu.sleep_enabled": boolean;
+  /** False while the partner takes no praise or scold (a care-free species); unset means true. */
+  "pause_menu.praise_enabled": boolean;
+  /** 0 without a rod, 1 with a rod but no water, 2 the player can fish. */
+  "pause_menu.fishing": number;
+  /** The player's position in the window as a percentage, from where the menu's box grows. */
+  "field.player_x": number;
+  /** The player's position in the window as a percentage, from where the menu's box grows. */
+  "field.player_y": number;
+  /** Whether the packs have parts to wear (data/tamer_looks), so the player page offers the look page. */
+  "tamer_look.offered": boolean;
+  /** The current season, when seasons are on. */
+  "season": string;
+  /** The player's name. */
+  "player.name": string;
+  /** The player's level. */
+  "player.level": number;
+  /** The player's money. */
+  "player.bits": number;
+  /** The time played, in seconds. */
+  "player.seconds": number;
+  /** The partners raised. */
+  "player.raised": number;
+  /** The medals earned. */
+  "player.medals": number;
+  /** Each medal, 1 if held or 0, as a list of numbers. */
+  "player.medals.held": string;
+  /** The text key of a medal. */
+  "player.medal.<n>.name": string;
+  /** A line of a medal's description, as a text key. */
+  "player.medal.<n>.line.<n>": string;
+  /** The key items held, as a list of numbers. */
+  "player.items.held": string;
+  /** The copies of each card, as a list of numbers. */
+  "player.cards.copies": string;
+  /** The palette a card's image is drawn with. */
+  "player.card.<n>.palette": number;
+  /** The cells of the evolution chart. */
+  "player.chart.count": number;
+  /** The species of a chart cell. */
+  "player.chart.<n>.id": string;
+  /** The name of a chart cell. */
+  "player.chart.<n>.name": string;
+  /** The level of a chart cell. */
+  "player.chart.<n>.level": number;
+  /** The image of a chart cell. */
+  "player.chart.<n>.source": string;
+  /** The position of a chart cell and the rectangle of its image (index, x, y, u, v). */
+  "player.chart.<n>.<id>": number;
+  /** A cell a chart cell evolves from; -1 if none. */
+  "player.chart.<n>.from.<n>": number;
+  /** A cell a chart cell evolves into; -1 if none. */
+  "player.chart.<n>.to.<n>": number;
+  /** The tables of the detail view (lines, colors, sprites, margins). */
+  "player.chart.detail.<id>.<n>.<n>": number;
+  /** The detail view's tables are published. */
+  "player.chart.detail.layout_ready": boolean;
+  /** The cells' from and to lists are published. */
+  "player.chart.detail.paths_ready": boolean;
+  /** The cells raised so far, as a list of numbers. */
+  "player.chart.raised": string;
+  /** The species of the Mega step, separated by commas. */
+  "player.chart.mega": string;
+  /** The partner's species number, -1 for none. */
+  "player.chart.partner": number;
+  /** The partner's species name. */
+  "player.chart.partner_name": string;
+  /** Opens the player page on the chart (previews). */
+  "player.chart.preview": boolean;
+  /** The city's residents, as a list. */
+  "player.city.species": string;
+  /** The residents' levels, as a list. */
+  "player.city.levels": string;
+  /** The prosperity points each resident adds, as a list. */
+  "player.city.points": string;
+  /** Which residents have been recruited, as a list. */
+  "player.city.recruited": string;
+  /** The residents' species ids, as a list; empty where the rules give a number. */
+  "player.city.ids": string;
+  /** The residents recruited. */
+  "player.city.residents": number;
+  /** The residents there are. */
+  "player.city.total": number;
+  /** The city's prosperity. */
+  "player.city.prosperity": number;
+  /** Whether the ruleset has player level perks (the Perks tab shows). */
+  "player.perks.on": boolean;
+  /** The perks player level n (1 to 10) gives, as key=value pairs; empty for none. */
+  "player.perks.level.<n>": string;
+  /** Goes up each time the evolution requirements below change. */
+  "evoreq.version": number;
+  /** The evolution requirements are published. */
+  "evoreq.ready": boolean;
+  /** The natural evolution draws among every qualifying target. */
+  "evoreq.random": boolean;
+  /** The hours of each evolution step. */
+  "evoreq.hours": string;
+  /** How the partner stands regarding its evolutions. */
+  "evoreq.partner": string;
+  /** How the partner meets the requirements of an evolution. */
+  "evoreq.partner.<id>": string;
+  /** A species' evolution requirements, as ranges. */
+  "evoreq.req.<id>": string;
+  /** The run has touch buttons: the options page lists their size and opacity. */
+  "touch.available": boolean;
+  /** The screen's refresh rate can be asked for (Android): the options page lists it. */
+  "refresh_rate.available": boolean;
+  /** The interfaces offered, ids separated by spaces, default first. */
+  "ui_addons": string;
+  /** The name of an interface, from its addon.yaml. */
+  "ui_addon.name.<id>": string;
+  /** Safe mode (--safe-ui or Shift at startup): only the game's interface. */
+  "ui_addon.safe": boolean;
+  /** How many plugins are offered. */
+  "ui_plugins.count": number;
+  /** How the game draws: card, compatible (the Vulkan 1.2 path) or processor. */
+  "graphics.mode": string;
+  /** The graphics device's name. */
+  "graphics.gpu": string;
+  /** Why the automatic quality chose the look: software, integrated, compatible or slow; empty when it does not choose. */
+  "graphics.auto_reason": string;
+  /** Why the chosen interface could not be used; empty if it could. */
+  "ui_addon.problem": string;
+  /** The file the last screenshot went to; empty when it could not be written. */
+  "screenshot.file": string;
+  /** The effects on the vote, by id, split by |. */
+  "stream.choices": string;
+  /** Their votes, in the same order, split by |. */
+  "stream.tallies": string;
+  /** The seconds left on the vote. */
+  "stream.seconds": number;
+  /** The last effect fired and the viewer who picked it, split by |; empty before the first. */
+  "stream.fired": string;
+  /** Whether the game draws without a graphics card (software mode); the notice shows once a run. */
+  "software_mode": boolean;
+  /** software (no graphics card) or compatible (the card in the Vulkan 1.2 mode). */
+  "software_notice.kind": string;
+  /** Why, as a reason code of apps/docs/architecture/graphics-diagnosis.md; empty if unknown. */
+  "software_notice.reason": string;
+  /** The reason's values: gpu, adapter, dedicated, driver, minimum and api. */
+  "software_notice.<value>": string;
+  /** The text key of the notice for an item on the ground or in a chest. */
+  "field_item_notice.text": string;
+  /** The text key of the item's name; empty for an empty chest. */
+  "field_item_notice.item": string;
+  /** Whether the notice accepts confirm now: sound, quiet (no sound) or empty (not yet). */
+  "field_item_notice.answer": string;
+  /** open while shown; closing when the player has answered and the notice closes. */
+  "field_item_notice.phase": string;
+  /** The text key of the notice for a prize or a change of the partner. */
+  "award_notice.lines": string;
+  /** The color of the name, as a number. */
+  "award_notice.color": number;
+  /** The name the notice shows. */
+  "award_notice.name": string;
+  /** The text key of what was caught. */
+  "fishing_notice.text": string;
+  /** The text key of the name of what was caught. */
+  "fishing_notice.item": string;
+  /** The size of what was caught. */
+  "fishing_notice.size": number;
+  /** What the save indicator says (saving, loading...). */
+  "save_indicator.text": string;
+  /** How visible the indicator is, from 0 to 1. */
+  "save_indicator.opacity": number;
+  /** How far the indicator has risen on appearing, from 0 to 1. */
+  "save_indicator.lift": number;
+  /** Whether the indicator shows the spinning figure. */
+  "save_indicator.figure": boolean;
+  /** Whether the prompt to hold cancel and stop the evolution shows. */
+  "evolution_notice.cancel": boolean;
+  /** How far the cancel hold has filled, from 0 to 1. */
+  "evolution_notice.fill": number;
+  /** Whether the once-a-day warning that the partner has little life left shows. */
+  "evolution_notice.life": boolean;
+  /** The stage of the new form once the evolution scene draws it (1 Fresh to 6 Mega); 0 otherwise. */
+  "evolution_notice.stage": number;
+  /** Whether the other co-op player's name shows over their head (they are in the window and the field runs). */
+  "coop_hud.tag.visible": boolean;
+  /** Where the point over the other player's head is, in percent of the window's width. */
+  "coop_hud.tag.x": number;
+  /** Where the point over the other player's head is, in percent of the window's height. */
+  "coop_hud.tag.y": number;
+  /** The other player's own name; empty when they are named by a text key. */
+  "coop_hud.tag.name": string;
+  /** The text key that names the other player without a name of their own (the host, or a guest by number). */
+  "coop_hud.tag.name_key": string;
+  /** The number that fills {number} in the name's text key. */
+  "coop_hud.tag.number": number;
+  /** Goes up each time the tag's values change: the tag is drawn again. */
+  "coop_hud.tag.revision": number;
+  /** Whether the other player can be asked for a trade now (the trade key's hint under the name). */
+  "coop_hud.tag.trade": boolean;
+  /** Whether the other player's partner is training at the gym now (a line under the name). */
+  "coop_hud.tag.training": boolean;
+  /** In a room of more than two, whether the tag over another player shows (n 2 and 3; coop_hud.tag.revision redraws them too). */
+  "coop_hud.tag.<n>.visible": boolean;
+  /** Where that tag's anchor is across the window, in percent. */
+  "coop_hud.tag.<n>.x": number;
+  /** Where that tag's anchor is down the window, in percent. */
+  "coop_hud.tag.<n>.y": number;
+  /** That player's own name, or empty. */
+  "coop_hud.tag.<n>.name": string;
+  /** The text key that names that player when it has no name of its own. */
+  "coop_hud.tag.<n>.name_key": string;
+  /** The number that fills {number} in that name's text key. */
+  "coop_hud.tag.<n>.number": number;
+  /** Whether that player can be asked for a trade now (the trade key's hint under the name). */
+  "coop_hud.tag.<n>.trade": boolean;
+  /** Whether that player's partner is training at the gym now. */
+  "coop_hud.tag.<n>.training": boolean;
+  /** Whether a co-op notice shows (a few seconds each). */
+  "coop_hud.notice.shown": boolean;
+  /** The notice's text key; {name} in it stands for the player it is about. */
+  "coop_hud.notice.text": string;
+  /** The own name of the player the notice is about; empty when named by a text key. */
+  "coop_hud.notice.name": string;
+  /** The text key that names the player the notice is about, if they have no name. */
+  "coop_hud.notice.name_key": string;
+  /** The number that fills {number} in that text key. */
+  "coop_hud.notice.number": number;
+  /** Goes up with each notice and when it goes: the notice is drawn again. */
+  "coop_hud.notice.revision": number;
+  /** The text key of the zone that {zone} in the notice stands for, or empty. */
+  "coop_hud.notice.zone_key": string;
+  /** In free roam, whether row n (1 to 3) of the players on other maps shows. */
+  "coop_hud.away.<n>.visible": boolean;
+  /** That player's own name, or empty. */
+  "coop_hud.away.<n>.name": string;
+  /** The text key that names that player when it has no name of its own. */
+  "coop_hud.away.<n>.name_key": string;
+  /** The number that fills {number} in that name's text key. */
+  "coop_hud.away.<n>.number": number;
+  /** The text key of the name of the map that player stands on. */
+  "coop_hud.away.<n>.zone_key": string;
+  /** Goes up each time the list of players on other maps changes. */
+  "coop_hud.away.revision": number;
+  /** Whether the host's battle shows on this co-op guest's screen. */
+  "coop_battle.shown": boolean;
+  /** This player's part in it: starter (their partner fights and takes their orders), ally (their partner fights beside the starter's and takes their orders) or helper (they help with items and cheers). */
+  "coop_battle.role": string;
+  /** Where the battle is: intro, fight, victory, end (the end box) or closing. */
+  "coop_battle.phase": string;
+  /** The order this player's partner follows now (the fighting one's for a helper; a command's number). */
+  "coop_battle.command": number;
+  /** Whether an item can be thrown now. */
+  "coop_battle.bag": boolean;
+  /** How many fighters there are: the partner first, then the enemies, then the allies. */
+  "coop_battle.fighter_count": number;
+  /** The text key of a fighter's species name. */
+  "coop_battle.fighter.<n>.name_key": string;
+  /** A fighter's HP now. */
+  "coop_battle.fighter.<n>.hp": number;
+  /** A fighter's most HP. */
+  "coop_battle.fighter.<n>.max_hp": number;
+  /** Whether a fighter is beaten. */
+  "coop_battle.fighter.<n>.down": boolean;
+  /** A fighter's MP now. */
+  "coop_battle.fighter.<n>.mp": number;
+  /** A fighter's most MP. */
+  "coop_battle.fighter.<n>.max_mp": number;
+  /** Whose side a fighter is on: partner (a player's partner) or enemy. */
+  "coop_battle.fighter.<n>.side": string;
+  /** Whether a fighter is this player's own partner. */
+  "coop_battle.fighter.<n>.mine": boolean;
+  /** A fallen partner's revive countdown in seconds; -1 without one. */
+  "coop_battle.fighter.<n>.revive_seconds": number;
+  /** The fighter this player's items fly to (a partner's number, picked with coop_battle_target); -1 for its own partner (the fighting one for a helper). */
+  "coop_battle.target": number;
+  /** How many orders this player can give its partner now (none for the helper). */
+  "coop_battle.order_count": number;
+  /** An order's command number, sent with coop_battle_order. */
+  "coop_battle.order.<n>.command": number;
+  /** The text key of an order's name. */
+  "coop_battle.order.<n>.label_key": string;
+  /** How many kinds of items of this player's bag can be thrown in a battle. */
+  "coop_battle.item_count": number;
+  /** An item's id, sent with coop_battle_item. */
+  "coop_battle.item.<n>.id": string;
+  /** The text key of an item's name. */
+  "coop_battle.item.<n>.name_key": string;
+  /** How many of an item this player has. */
+  "coop_battle.item.<n>.count": number;
+  /** Whether the end box is up and this player waits on the starter to close it. */
+  "coop_battle.waiting": boolean;
+  /** How the battle ended, for the end box: victory, fled or defeat; empty before it ends. */
+  "coop_battle.outcome": string;
+  /** The name of the player who started the battle; empty when it has none. */
+  "coop_battle.starter.name": string;
+  /** Without a name, the text key that names the starter (Host, Guest {number}). */
+  "coop_battle.starter.name_key": string;
+  /** The number in the starter's name_key text. */
+  "coop_battle.starter.number": number;
+  /** Goes up each time the values above change: the screen is drawn again. */
+  "coop_battle.revision": number;
+  /** Whether an item trade with another co-op player shows (an ask or the trade itself). */
+  "coop_trade.shown": boolean;
+  /** Where the trade is: asking (this player waits for the answer), invited (the other player asks this one), open (both choose) or executing (both are ready: the items change hands). */
+  "coop_trade.phase": string;
+  /** The other player's own name; empty when named by a text key. */
+  "coop_trade.other.name": string;
+  /** The text key that names the other player without a name of their own. */
+  "coop_trade.other.name_key": string;
+  /** The number that fills {number} in that text key. */
+  "coop_trade.other.number": number;
+  /** How many kinds of items this player's bag holds. */
+  "coop_trade.bag_count": number;
+  /** A bag item's id, sent with coop_trade_add. */
+  "coop_trade.bag.<n>.id": string;
+  /** The text key of a bag item's name. */
+  "coop_trade.bag.<n>.name_key": string;
+  /** How many of a bag item are left out of the offer. */
+  "coop_trade.bag.<n>.count": number;
+  /** How many of a bag item this player offers. */
+  "coop_trade.bag.<n>.offered": number;
+  /** Whether a bag item can be given (what can be thrown away). */
+  "coop_trade.bag.<n>.tradeable": boolean;
+  /** A bag item's use: 0 field, 1 battle, 2 both, 255 none. */
+  "coop_trade.bag.<n>.item_color": number;
+  /** A bag item's icon image. */
+  "coop_trade.bag.<n>.icon": string;
+  /** The icon's part of that image. */
+  "coop_trade.bag.<n>.icon_rect": string;
+  /** How many kinds of items this player offers. */
+  "coop_trade.own_count": number;
+  /** An offered item's id, sent with coop_trade_take. */
+  "coop_trade.own.<n>.id": string;
+  /** The text key of an offered item's name. */
+  "coop_trade.own.<n>.name_key": string;
+  /** How many of an item this player offers. */
+  "coop_trade.own.<n>.count": number;
+  /** An offered item's use: 0 field, 1 battle, 2 both, 255 none. */
+  "coop_trade.own.<n>.item_color": number;
+  /** An offered item's icon image. */
+  "coop_trade.own.<n>.icon": string;
+  /** The icon's part of that image. */
+  "coop_trade.own.<n>.icon_rect": string;
+  /** How many kinds of items the other player offers. */
+  "coop_trade.their_count": number;
+  /** An item the other player offers: its id. */
+  "coop_trade.their.<n>.id": string;
+  /** The text key of that item's name. */
+  "coop_trade.their.<n>.name_key": string;
+  /** How many of it the other player offers. */
+  "coop_trade.their.<n>.count": number;
+  /** That item's use: 0 field, 1 battle, 2 both, 255 none. */
+  "coop_trade.their.<n>.item_color": number;
+  /** That item's icon image. */
+  "coop_trade.their.<n>.icon": string;
+  /** The icon's part of that image. */
+  "coop_trade.their.<n>.icon_rect": string;
+  /** Whether this player is ready to trade what is on the table. */
+  "coop_trade.own_confirmed": boolean;
+  /** Whether the other player is ready; any change of an offer takes both back. */
+  "coop_trade.their_confirmed": boolean;
+  /** Whether this player can say ready now (something is on the table and its own last change reached the host). */
+  "coop_trade.can_confirm": boolean;
+  /** Goes up each time the values above change: the screen is drawn again. */
+  "coop_trade.revision": number;
+  /** Whether a friendly duel's box or the duel's banner shows. */
+  "coop_duel.shown": boolean;
+  /** What shows: menu (the menu next to another player), asking (this player waits for the answer), invited (another player challenges this one) or watching (the host watches two guests duel). */
+  "coop_duel.phase": string;
+  /** The other player's own name; empty when named by a text key. */
+  "coop_duel.other.name": string;
+  /** The text key that names the other player without a name of their own. */
+  "coop_duel.other.name_key": string;
+  /** The number that fills {number} in that text key. */
+  "coop_duel.other.number": number;
+  /** The seconds left to answer a challenge before it declines by itself. */
+  "coop_duel.seconds": number;
+  /** While watching: the first duelist's own name; empty when named by a text key. */
+  "coop_duel.first.name": string;
+  /** The text key that names the first duelist without a name of their own. */
+  "coop_duel.first.name_key": string;
+  /** The number that fills {number} in that text key. */
+  "coop_duel.first.number": number;
+  /** While watching: the second duelist's own name; empty when named by a text key. */
+  "coop_duel.second.name": string;
+  /** The text key that names the second duelist without a name of their own. */
+  "coop_duel.second.name_key": string;
+  /** The number that fills {number} in that text key. */
+  "coop_duel.second.number": number;
+  /** Goes up each time the values above change: the box is drawn again. */
+  "coop_duel.revision": number;
+  /** The player's money. */
+  "money_box.money": number;
+  /** The text key of the currency's name. */
+  "money_box.bits_key": string;
+  /** Goes up each time the values above change: the box is drawn again. */
+  "money_box.revision": number;
+  /** Where the talk with the carrier is: greeting, list, confirm, choice or farewell. */
+  "bird.phase": string;
+  /** The text key of the carrier's name; empty on the yes-or-no. */
+  "bird.speaker": string;
+  /** The player's name, on the yes-or-no. */
+  "bird.player": string;
+  /** The text key of what the carrier says, or of the yes-or-no's lines. */
+  "bird.line_key": string;
+  /** The text key of the currency's name. */
+  "bird.bits_key": string;
+  /** The player's money. */
+  "bird.money": number;
+  /** The yes-or-no's answer: 0 yes, 1 no. */
+  "bird.choice": number;
+  /** The destination row the cursor is on. */
+  "bird.cursor": number;
+  /** How many destinations the list has. */
+  "bird.total": number;
+  /** The text key of a destination's name. */
+  "bird.row.<n>.name": string;
+  /** What the trip there costs. */
+  "bird.row.<n>.cost": number;
+  /** Whether the player can pay for it and the story lets them go (white, not red). */
+  "bird.row.<n>.affordable": boolean;
+  /** Goes up each time the values above change: the screen is drawn again. */
+  "bird.revision": number;
+  /** Whether the lives box is opening or closing (the border only). */
+  "lives_box.outline": boolean;
+  /** How far the border has grown, from 0 to 1. */
+  "lives_box.grow": number;
+  /** Where it grows from, from 0 to 1 horizontally (the partner). */
+  "lives_box.anchor_x": number;
+  /** Where it grows from, from 0 to 1 vertically. */
+  "lives_box.anchor_y": number;
+  /** The lives the partner has left. */
+  "lives_box.lives": number;
+  /** How many lives fit in the box. */
+  "lives_box.slots": number;
+  /** Whether the life being lost is still drawn full (it blinks as it is lost). */
+  "lives_box.lost_full": boolean;
+  /** Goes up each time the values above change. */
+  "lives_box.revision": number;
+  /** The page the menu opens on: items or status. */
+  "partner_menu.start_page": string;
+  /** In the field, the kind of item the bag lists (food, hp, mp, medicine; the care menu's rows); empty for every item. */
+  "partner_menu.filter": string;
+  /** battle for the player's bag in a battle; shortcut when opened from a shortcut (Cancel goes back to the field); empty in the field. */
+  "partner_menu.context": string;
+  /** The presses of the extra button while the menu is open. */
+  "partner_menu.extra_presses": number;
+  /** Goes up each time the partner settings below change. */
+  "partner.revision": number;
+  /** The text key of the species' name. */
+  "partner.name": string;
+  /** The partner's name. */
+  "partner.nickname": string;
+  /** Its age in days. */
+  "partner.age": number;
+  /** Its weight. */
+  "partner.weight": number;
+  /** The lives it has left. */
+  "partner.lives": number;
+  /** Its HP now. */
+  "partner.hp": number;
+  /** Its maximum HP. */
+  "partner.max_hp": number;
+  /** Its MP now. */
+  "partner.mp": number;
+  /** Its maximum MP. */
+  "partner.max_mp": number;
+  /** The HP or MP bar: label, value, min, max. */
+  "partner.pool.<n>.<id>": unknown;
+  /** The bar of a stat: label, value, min, max. */
+  "partner.stat.<n>.<id>": unknown;
+  /** The bar of a meter: label, value, min, max, two_tone. */
+  "partner.meter.<n>.<id>": unknown;
+  /** The conditions in the list. */
+  "partner.condition.count": number;
+  /** The text key of a condition. */
+  "partner.condition.<n>.key": string;
+  /** The tiredness bar (status extras): label, value, min, max. */
+  "partner.tiredness.<id>": unknown;
+  /** Care mistakes (status extras). */
+  "partner.care_mistakes": number;
+  /** Battles fought (status extras). */
+  "partner.battles": number;
+  /** Hours lived. */
+  "partner.lifetime_hours": number;
+  /** Hours since it last changed level. */
+  "partner.evolution.hours": number;
+  /** Hours from which its level checks for an evolution; -1 if never. */
+  "partner.evolution.check_hours": number;
+  /** Hours left until its level checks for an evolution, 0 once due; -1 if never. */
+  "partner.evolution.hours_left": number;
+  /** Its life left is under a day or shorter than the evolution's wait. */
+  "partner.life_short": boolean;
+  /** Its wake-up and sleep hour and minute (status extras). */
+  "partner.awake.<id>": number;
+  /** The text key of its favorite food's name. */
+  "partner.favorite_food": string;
+  /** The weather its species likes (clear, heavy_rain...); empty with weather_effects off. */
+  "partner.weather.likes": string;
+  /** The weather its species dislikes; empty with weather_effects off. */
+  "partner.weather.dislikes": string;
+  /** Whether the ruleset has traits; the traits page shows only then. */
+  "partner.traits.on": boolean;
+  /** The traits in force: those of the forms of its current life while their level limit holds. */
+  "partner.trait.count": number;
+  /** The trait's id. */
+  "partner.trait.<n>.id": string;
+  /** The text key of the trait's name (trait_names.<id>, from a pack). */
+  "partner.trait.<n>.name": string;
+  /** The text key of the trait's description (trait_descs.<id>, from a pack). */
+  "partner.trait.<n>.description": string;
+  /** The text key of the name of the form it comes from. */
+  "partner.trait.<n>.species": string;
+  /** Its type. */
+  "partner.profile.type": number;
+  /** Its species' stage: 1 Fresh, 2 In-Training, 3 Rookie, 4 Champion, 5 Ultimate, 6 Mega. */
+  "partner.profile.level": number;
+  /** Its activity pattern. */
+  "partner.profile.active": number;
+  /** A special type; -1 if none. */
+  "partner.profile.special.<n>": number;
+  /** An equipped move: empty, name, power, mp, range, effect, boosted. */
+  "partner.technique.<n>.<id>": unknown;
+  /** A move of the grid: name, available, equipped, known, power, mp, range, effect, slot, special, boosted. */
+  "partner.technique.choice.<n>.<id>": unknown;
+  /** The grid's pages of 56 cells: 1 for the original's; each more holds the techniques packs add (cells 56 onwards). */
+  "partner.technique.pages": number;
+  /** The specialty of a row past the first page (rows 7 onwards); -1 for an empty row. */
+  "partner.technique.row.<n>.special": number;
+  /** A specialty a pack's ruleset adds (7 onwards): name (a text key) and icon (an image path, or empty). */
+  "partner.specialty.<n>.<id>": string;
+  /** Whether the move editing can finish (a damage move is left). */
+  "partner.technique.can_finish": boolean;
+  /** The text key of the last change's message; empty if there is none. */
+  "partner.technique.result": string;
+  /** The text key of the last praise or scolding's message. */
+  "partner.care_result": string;
+  /** Goes up each time the bag settings below change. */
+  "bag.revision": number;
+  /** The player's money. */
+  "bag.money": number;
+  /** The bag's slots. */
+  "bag.slot.count": number;
+  /** A slot: empty, name, description, description_species, count, dimmed, usable, discardable, item_color, icon, icon_rect, favorite, care (the kinds of care it answers: food, hp, mp, medicine). */
+  "bag.slot.<n>.<id>": unknown;
+  /** The text key of the last bag action's message. */
+  "bag.result": string;
+  /** The item of the last bag action. */
+  "bag.result_item": string;
+  /** Whether this bag is a co-op guest's battle bag, whose tab_previous and tab_next pick the partner its item flies to. */
+  "bag.throw_pick": boolean;
+  /** Goes up each time the text box below changes. */
+  "story_textbox.revision": number;
+  /** Whether a text box is open. */
+  "story_textbox.open": boolean;
+  /** speech (the speaker's box) or sized (a box of its own size). */
+  "story_textbox.kind": string;
+  /** The text columns of the box of its own size. */
+  "story_textbox.columns": number;
+  /** The text rows of the box of its own size. */
+  "story_textbox.rows": number;
+  /** How far the box has opened, from 0 to 1; the text shows at 1. */
+  "story_textbox.opening": number;
+  /** Where the box grows from, as a fraction of the window's width; -1 if it appears without growing. */
+  "story_textbox.origin_x": number;
+  /** Where the box grows from, as a fraction of the window's height; -1 if it appears without growing. */
+  "story_textbox.origin_y": number;
+  /** Whether the page waits for confirmation and shows its prompt. */
+  "story_textbox.prompt": boolean;
+  /** The row the cursor of a choice is on, from 0; -1 without a choice. */
+  "story_textbox.cursor_row": number;
+  /** The characters the bar of a choice spans; -1 without a choice. */
+  "story_textbox.cursor_columns": number;
+  /** How many rows the page has. */
+  "story_textbox.row_count": number;
+  /** Whether the box is at the top of the window instead of the bottom. */
+  "story_textbox.top": boolean;
+  /** How many runs of one color a row has. */
+  "story_textbox.row.<n>.runs": number;
+  /** The text of a run, already in the player's language. */
+  "story_textbox.row.<n>.run.<n>.text": string;
+  /** The font color of a run, from 0 to 10. */
+  "story_textbox.row.<n>.run.<n>.color": number;
+  /** The speaker's name (also in the first row); empty if nobody speaks. */
+  "story_textbox.speaker": string;
+  /** Who speaks: none, player, partner, character or special. */
+  "story_textbox.speaker_kind": string;
+  /** How many options the visible choice has; 0 without a choice. */
+  "story_textbox.options": number;
+  /** The row of the choice's first option. */
+  "story_textbox.first_option": number;
+  /** What the box waits for from the player: page, choice or empty. */
+  "story_textbox.input": string;
+  /** Counts the pages that have appeared: it changes with each new page. */
+  "story_textbox.page": number;
+  /** Goes up each time the dialog below changes. */
+  "dialog.revision": number;
+  /** The text key of what the dialog says. */
+  "dialog.text": string;
+  /** The save file it talks about, or empty. */
+  "dialog.file": string;
+  /** Whether it is a question (yes or no); otherwise a notice (accept). */
+  "dialog.question": boolean;
+  /** Whether the question starts on yes, like the original's new game one. */
+  "dialog.start_on_yes": boolean;
+  /** Whether the title screen shows it. */
+  "dialog.at_title": boolean;
+  /** Goes up each time the naming box below changes. */
+  "naming_box.revision": number;
+  /** The text key of who is being named. */
+  "naming_box.title": string;
+  /** The letters the name can have. */
+  "naming_box.length": number;
+  /** A letter of the typed name; empty if there is none. */
+  "naming_box.name.<n>": string;
+  /** The rows of the letter grid. */
+  "naming_box.rows": number;
+  /** The columns of the letter grid. */
+  "naming_box.columns": number;
+  /** The letter of a grid cell; a space if it is empty. */
+  "naming_box.cell.<n>.<n>": string;
+  /** The cursor's row in the grid; -1 on a button. */
+  "naming_box.cursor_row": number;
+  /** The cursor's column in the grid; -1 on a button. */
+  "naming_box.cursor_column": number;
+  /** The cursor's button: 0 Back, 1 Accept; -1 in the grid. */
+  "naming_box.cursor_button": number;
+  /** The pages of letters the player's language has (its own, then the Latin one). */
+  "naming_box.pages": number;
+  /** The page of letters shown, from 0. */
+  "naming_box.page": number;
+  /** The text key of the shown page's name. */
+  "naming_box.page_name": string;
+  /** The name key of the game variant being played; empty at the title. See options.variant(). */
+  "options.variant": string;
+  /** Whether the game being played fixes the option. Read it with options.locked(name). */
+  "options.locked.<name>": boolean;
+  /** Goes up each time the fighters, the command strip, the finisher or the bag change. */
+  "battle.revision": number;
+  /** The phase: intro (the opening), fight, victory (the poses), end (the end box) or closing (the strip goes up). */
+  "battle.phase": string;
+  /** How long a battle frame lasts, for the pace of the end box. */
+  "battle.frame_seconds": number;
+  /** Whether the battle runs at double speed. */
+  "battle.fast": boolean;
+  /** How many commands the strip has. */
+  "battle.menu.count": number;
+  /** The command's number (1 run... 8 to 11 the moves, 12 the finisher). */
+  "battle.menu.<n>.command": number;
+  /** The text key of the command's or move's name. */
+  "battle.menu.<n>.label": string;
+  /** The command's icon in the skin's sheets; empty for the finisher. */
+  "battle.menu.<n>.icon": string;
+  /** Whether the command can be given now. */
+  "battle.menu.<n>.available": boolean;
+  /** Whether it is the command the partner follows now. */
+  "battle.menu.<n>.current": boolean;
+  /** The MP the move costs the partner now; 0 for the other commands. */
+  "battle.menu.<n>.mp_cost": number;
+  /** In a folder battle, the text key of why the move cannot be ordered now (not enough MP, finisher not ready...); empty when it can. */
+  "battle.menu.<n>.problem": string;
+  /** In a folder battle, a technique's area: around_self, around_target or global; empty when it reaches its target alone. */
+  "battle.menu.<n>.area": string;
+  /** In a folder battle, whether the technique also hits the partner's own side. */
+  "battle.menu.<n>.friendly_fire": boolean;
+  /** A technique of a pack's added specialty: that specialty's icon (an image path) to draw instead of the icon's sprite; empty otherwise. */
+  "battle.menu.<n>.icon_image": string;
+  /** Goes up each time the strip or the partner's bars move, or the icon under the cursor blinks. */
+  "battle.menu.motion": number;
+  /** The strip's top edge, in lines from the screen's center. */
+  "battle.menu.top": number;
+  /** The strip's bottom edge. */
+  "battle.menu.bottom": number;
+  /** Whether the icon under the cursor shows its second frame. */
+  "battle.menu.blink": boolean;
+  /** The left edge of the partner's HP bar while it enters or leaves. */
+  "battle.bars.hp_x": number;
+  /** The left edge of the partner's MP bar while it enters or leaves. */
+  "battle.bars.mp_x": number;
+  /** How many fighters there are: the partner (0, in co-op this player's own) and the enemies. */
+  "battle.fighter.count": number;
+  /** The text key of its name. */
+  "battle.fighter.<n>.name": string;
+  /** The text key of its status ailment, or empty. */
+  "battle.fighter.<n>.status": string;
+  /** A fighter's HP. */
+  "battle.fighter.<n>.hp": number;
+  /** A fighter's maximum HP. */
+  "battle.fighter.<n>.max_hp": number;
+  /** A fighter's MP. */
+  "battle.fighter.<n>.mp": number;
+  /** A fighter's maximum MP. */
+  "battle.fighter.<n>.max_mp": number;
+  /** Whether it has fainted. */
+  "battle.fighter.<n>.fainted": boolean;
+  /** Whether its HP bar is shown now (an enemy's, for a while after taking damage). */
+  "battle.fighter.<n>.hp_bar": boolean;
+  /** Its number in the battle, the one battle.hp_bars names an enemy by. */
+  "battle.fighter.<n>.id": number;
+  /** A foe's letter (A, B...) when another foe is of its species; empty otherwise. */
+  "battle.fighter.<n>.tag": string;
+  /** In a Folder battle, whether the next orders aim at this foe. */
+  "battle.fighter.<n>.targeted": boolean;
+  /** In a Folder battle, whether the active or a waiting order aims at this foe. */
+  "battle.fighter.<n>.queued": boolean;
+  /** How many other players' partners fight beside the partner (co-op; 0 otherwise). */
+  "battle.ally.count": number;
+  /** The text key of an ally's name. */
+  "battle.ally.<n>.name": string;
+  /** The text key of an ally's status ailment, or empty. */
+  "battle.ally.<n>.status": string;
+  /** An ally's HP. */
+  "battle.ally.<n>.hp": number;
+  /** An ally's maximum HP. */
+  "battle.ally.<n>.max_hp": number;
+  /** An ally's MP. */
+  "battle.ally.<n>.mp": number;
+  /** An ally's maximum MP. */
+  "battle.ally.<n>.max_mp": number;
+  /** Whether an ally has fainted. */
+  "battle.ally.<n>.fainted": boolean;
+  /** Always on for an ally. */
+  "battle.ally.<n>.hp_bar": boolean;
+  /** The countdown to revive a fainted ally; -1 without one. */
+  "battle.ally.<n>.revive_seconds": number;
+  /** The text key of an ally's current order: its command, its Folder move or stance. */
+  "battle.ally.<n>.order": string;
+  /** In a co-op guest's battle, whether its next thrown item flies to this ally (tab_previous and tab_next pick it while the bag is open). */
+  "battle.ally.<n>.throw_target": boolean;
+  /** How much the finisher gauge has charged. */
+  "battle.finisher.progress": number;
+  /** How much it has to charge to be full. */
+  "battle.finisher.goal": number;
+  /** Whether the finisher is ready. */
+  "battle.finisher.ready": boolean;
+  /** Whether the aura, in which each press charges the finisher, lasts. */
+  "battle.finisher.charging": boolean;
+  /** The aura's charge, as a percentage. */
+  "battle.finisher.charge": number;
+  /** The charge gauge over the partner during the aura: its top-left corner (x, y as percentages), or empty. */
+  "battle.finisher.gauge": string;
+  /** The countdown to revive the fainted partner; -1 without one. */
+  "battle.revive_seconds": number;
+  /** The clock of a cup battle; -1 in the other battles. */
+  "battle.match_seconds": number;
+  /** The field's weather in this battle (the weather_effects option): clear, cloudy, light_rain, heavy_rain, light_snow, heavy_snow, fog, storm or wind; empty without weather (a map without it, an arena, a cup or a versus battle). */
+  "battle.weather.kind": string;
+  /** How many specialties the weather favours. */
+  "battle.weather.up.count": number;
+  /** The name key of a specialty the weather favours (battle.specialty.<n> for a base one). */
+  "battle.weather.up.<n>.name": string;
+  /** How many specialties the weather hinders. */
+  "battle.weather.down.count": number;
+  /** The name key of a specialty the weather hinders. */
+  "battle.weather.down.<n>.name": string;
+  /** Whether the bag can be opened. */
+  "battle.bag.available": boolean;
+  /** Whether the bag is open over the battle. */
+  "battle.bag.open": boolean;
+  /** Whether the battle is a Folder battle: the strip gives orders and stances. */
+  "battle.folder.active": boolean;
+  /** The text key of the active order's move, or empty. */
+  "battle.folder.move": string;
+  /** The active order's phase: processing, positioning, preparing, executing, recovering or empty. */
+  "battle.folder.phase": string;
+  /** How far a timed phase is, in percent. */
+  "battle.folder.phase_percent": number;
+  /** How many orders wait. */
+  "battle.folder.queue.count": number;
+  /** The text key of a waiting order's move, the next first. */
+  "battle.folder.queue.<n>.move": string;
+  /** The name key of the foe a waiting order aims at; empty when it aims at none. */
+  "battle.folder.queue.<n>.target": string;
+  /** The letter of the foe a waiting order aims at (battle.fighter.<n>.tag). */
+  "battle.folder.queue.<n>.tag": string;
+  /** The name key of the foe the active order aims at; empty when it aims at none. */
+  "battle.folder.active_target": string;
+  /** The letter of the foe the active order aims at. */
+  "battle.folder.active_tag": string;
+  /** Whether the active order's technique has thrown what lands: a hit no longer stops it. */
+  "battle.folder.committed": boolean;
+  /** The stance the partner moves by now: aggressive, hold, distance or guard (hold while the defense is broken). */
+  "battle.folder.stance": string;
+  /** The seconds the broken defense lasts yet. */
+  "battle.folder.broken_seconds": number;
+  /** The seconds before another change of stance may apply (0 when none waits); a technique fired from Guard starts it. */
+  "battle.folder.stance_delay_seconds": number;
+  /** The partner's defense bar: the damage taken lately. */
+  "battle.folder.bar": number;
+  /** The defense bar's capacity; full, the defense breaks. */
+  "battle.folder.bar_max": number;
+  /** Whether the partner's defense is broken now. */
+  "battle.folder.broken": boolean;
+  /** The name key of the foe the next orders aim at; empty without one. */
+  "battle.folder.target": string;
+  /** The letter of the foe the next orders aim at. */
+  "battle.folder.target_tag": string;
+  /** For a few seconds after an order ends other than done, the text key of how (cancelled, interrupted, invalid, replaced); empty otherwise. */
+  "battle.folder.notice": string;
+  /** The move name key of the order the notice tells about. */
+  "battle.folder.notice_move": string;
+  /** The text key of why that order ended; empty when the ending says it all. */
+  "battle.folder.notice_reason": string;
+  /** A replaced order's notice: the move name key of the order that took its place. */
+  "battle.folder.notice_by": string;
+  /** Whether a thrown item is on its way to the partner. */
+  "battle.item_in_flight": boolean;
+  /** The text key of the result in the end box. */
+  "battle.end.outcome": string;
+  /** How many lines the end box has. */
+  "battle.end.count": number;
+  /** The pieces of a line, separated by |: text keys or marks in braces. */
+  "battle.end.<n>.parts": string;
+  /** The text key of the line's name ({name}). */
+  "battle.end.<n>.name": string;
+  /** The text key of who it refers to ({subject}). */
+  "battle.end.<n>.subject": string;
+  /** The line's number ({amount}). */
+  "battle.end.<n>.amount": number;
+  /** A stat before the gain (HP, MP, attack, defense, speed, brain). */
+  "battle.end.stat.<n>.value": number;
+  /** That stat's cap. */
+  "battle.end.stat.<n>.max": number;
+  /** How much that stat goes up. */
+  "battle.end.gain.<n>.value": number;
+  /** The bits earned. */
+  "battle.end.bits": number;
+  /** The money with the bits already in. */
+  "battle.end.money": number;
+  /** The frames before the stats start to go up. */
+  "battle.end.count_delay_frames": number;
+  /** The frames each line of the end box waits. */
+  "battle.end.wait_frames": number;
+  /** Goes up each time the battle's opening changes. */
+  "battle.intro.revision": number;
+  /** The opening's step: anger, banner, burst or done. */
+  "battle.intro.step": string;
+  /** Whether the anger mark over an enemy is shown. */
+  "battle.intro.anger.<n>.shown": boolean;
+  /** Where that mark is, as a percentage of the width. */
+  "battle.intro.anger.<n>.x": number;
+  /** Where that mark is, as a percentage of the height. */
+  "battle.intro.anger.<n>.y": number;
+  /** The size of the marks, as a percentage. */
+  "battle.intro.anger.scale": number;
+  /** Whether the mark over a fleeing character is shown. */
+  "battle.intro.flee.<n>.shown": boolean;
+  /** Where it is, as a percentage of the width. */
+  "battle.intro.flee.<n>.x": number;
+  /** Where it is, as a percentage of the height. */
+  "battle.intro.flee.<n>.y": number;
+  /** The banner's flash, from 0 to 2. */
+  "battle.intro.flash": number;
+  /** The banner's pieces: seven numbers each (x, y, width, height, texture, trail, left). */
+  "battle.intro.pieces": string;
+  /** Goes up each time the numbers over the fighters change. */
+  "battle.damage.revision": number;
+  /** The numbers over the fighters: seven values each (x, y, dx, dy, value, color, icon). */
+  "battle.damage.numbers": string;
+  /** One value per number, in the same order: how its hit's specialty fared (2, 1, 0, -1, -2). */
+  "battle.damage.advantages": string;
+  /** Goes up each time the enemies' health bars, the markers or the fainted partner's countdown change. */
+  "battle.hp_bars.revision": number;
+  /** Whether the enemies' health bars are shown for the whole battle. */
+  "battle.hp_bars.always": boolean;
+  /** The enemies' health bars: nine values each. */
+  "battle.hp_bars": string;
+  /** The 1P and COM markers of a cup battle between two of the same species: three values each. */
+  "battle.markers": string;
+  /** The countdown over the fainted partner: seven values, or empty. */
+  "battle.death_countdown": string;
+  /** The stun signs over the fighters: four values each (left, top, width, height as percentages). */
+  "battle.stun_signs": string;
+  /** Goes up each time the player's shout changes. */
+  "battle.shout.revision": number;
+  /** Whether the player's shout is shown. */
+  "battle.shout.shown": boolean;
+  /** The text key of the shout. */
+  "battle.shout.text": string;
+  /** Where the shout is anchored, as a percentage of the width. */
+  "battle.shout.anchor_x": number;
+  /** Where the shout is anchored, as a percentage of the height. */
+  "battle.shout.anchor_y": number;
+  /** The partner's point from the screen's center. */
+  "battle.shout.node_x": number;
+  /** The partner's point from the screen's center. */
+  "battle.shout.node_y": number;
+  /** The shout's line. */
+  "battle.shout.y": number;
+  /** The shout's hop. */
+  "battle.shout.hop": number;
+  /** The shout's size. */
+  "battle.shout.scale": number;
+  /** Goes up each time what is below changes. */
+  "tournament_match.revision": number;
+  /** Whether it is shown. */
+  "tournament_match.shown": boolean;
+  /** The name of the fighter in the introduction, as much of it as has come in (already in the language). */
+  "tournament_match.name": string;
+  /** The name's row. */
+  "tournament_match.name_y": number;
+  /** Whether the stats box is shown. */
+  "tournament_match.stats": boolean;
+  /** Whether its numbers are shown. */
+  "tournament_match.counted": boolean;
+  /** The name of a stat. */
+  "tournament_match.stat.<n>.label": string;
+  /** The value of a stat. */
+  "tournament_match.stat.<n>.value": number;
+  /** The width of its bar. */
+  "tournament_match.stat.<n>.width": number;
+  /** Whether the time-up notice is shown. */
+  "tournament_match.time_up": boolean;
+  /** The text of that notice. */
+  "tournament_match.time_up_label": string;
+  /** Whether the damage box is shown. */
+  "tournament_match.box": boolean;
+  /** The partner's name. */
+  "tournament_match.partner": string;
+  /** The rival's name. */
+  "tournament_match.rival": string;
+  /** The title of the damage box. */
+  "tournament_match.damage_label": string;
+  /** The damage dealt. */
+  "tournament_match.dealt": number;
+  /** The damage taken. */
+  "tournament_match.taken": number;
+  /** The height of one of the curtain's 32 columns, from 0 to 240. */
+  "tournament_match.wipe.<n>": number;
+  /** Goes up each time the versus changes. */
+  "versus.revision": number;
+  /** The view: menu, host_setup, hosting, join_entry, joining, save_pick, lineup, waiting_lineup, match, intermission, result or error. */
+  "versus.view": string;
+  /** The row with the focus, or in a battle the command pointed at. */
+  "versus.cursor": number;
+  /** How many battles the series has. */
+  "versus.battles": number;
+  /** The row of the chosen series length. */
+  "versus.choice": number;
+  /** How many series lengths there are. */
+  "versus.choices": number;
+  /** The number of the chosen arena (its text is versus.arena.<n>). */
+  "versus.arena": number;
+  /** The row of the chosen arena. */
+  "versus.arena_choice": number;
+  /** How many arenas there are. */
+  "versus.arenas": number;
+  /** The room code; empty until there is one. */
+  "versus.code": string;
+  /** How the connection stands: creating, waiting or connecting. */
+  "versus.stage": string;
+  /** The code typed so far. */
+  "versus.typed": string;
+  /** Whether the last code was not valid. */
+  "versus.bad_entry": boolean;
+  /** How many saves there are to choose from. */
+  "versus.saves": number;
+  /** The name of the save's player. */
+  "versus.save.<n>.player": string;
+  /** The partner's name. */
+  "versus.save.<n>.nickname": string;
+  /** How many partners it has. */
+  "versus.save.<n>.partners": number;
+  /** Whether it has partners for the whole series. */
+  "versus.save.<n>.usable": boolean;
+  /** How many partners there are to choose from. */
+  "versus.partners": number;
+  /** The partner's name. */
+  "versus.partner.<n>.name": string;
+  /** The text key of its species. */
+  "versus.partner.<n>.species": string;
+  /** Its stats in a text. */
+  "versus.partner.<n>.stats": string;
+  /** Whether it is already chosen. */
+  "versus.partner.<n>.picked": boolean;
+  /** How many partners are chosen. */
+  "versus.picks": number;
+  /** The name of a chosen one, in order. */
+  "versus.pick.<n>.name": string;
+  /** The player's side: 0 the host's, 1 the guest's. */
+  "versus.local": number;
+  /** The battle being shown, from 1. */
+  "versus.round": number;
+  /** The wins of each side (0 and 1). */
+  "versus.wins.<n>": number;
+  /** The seconds on the battle's clock. */
+  "versus.clock": number;
+  /** Whether the rival has sent nothing for a while. */
+  "versus.stalled": boolean;
+  /** Whether another cancel leaves the versus. */
+  "versus.leave_asked": boolean;
+  /** Whether the icon pointed at shows its second frame. */
+  "versus.blink": boolean;
+  /** The HP of a side (0 and 1). */
+  "versus.f.<n>.hp": number;
+  /** Its maximum HP. */
+  "versus.f.<n>.max_hp": number;
+  /** Its MP. */
+  "versus.f.<n>.mp": number;
+  /** Its maximum MP. */
+  "versus.f.<n>.max_mp": number;
+  /** The lit letters of the finisher, from 0 to 6. */
+  "versus.f.<n>.segments": number;
+  /** Whether the finisher is ready. */
+  "versus.f.<n>.finisher_ready": boolean;
+  /** How many commands its strip has. */
+  "versus.f.<n>.menu": number;
+  /** The command pointed at in its strip (the rival's, its current command). */
+  "versus.f.<n>.hover": number;
+  /** The icon of a strip command; empty for the finisher. */
+  "versus.f.<n>.menu.<n>.icon": string;
+  /** The image of a strip technique's added specialty (a pack's), or empty. */
+  "versus.f.<n>.menu.<n>.icon_image": string;
+  /** The text key of the command pointed at, or empty. */
+  "versus.f.<n>.command_name": string;
+  /** How many lines what has happened has. */
+  "versus.log": number;
+  /** The text key of the line. */
+  "versus.log.<n>.key": string;
+  /** Who. */
+  "versus.log.<n>.who": string;
+  /** The text key of the move, or empty. */
+  "versus.log.<n>.what": string;
+  /** How much. */
+  "versus.log.<n>.amount": number;
+  /** How many battles have been played. */
+  "versus.results": number;
+  /** How the player did: won, lost or draw. */
+  "versus.result.<n>.outcome": string;
+  /** Who won the series at the end: you, rival or draw. */
+  "versus.winner": string;
+  /** The text key of why it stopped. */
+  "versus.error_key": string;
+  /** The error in its own words. */
+  "versus.error_detail": string;
+  /** What the arena shows: banner, fight, ending, score or nothing; not present without an arena. */
+  "versus.show": string;
+  /** The row of the score screen that moves. */
+  "versus.score.round": number;
+  /** How far it has moved, in the original's pixels. */
+  "versus.score.offset": number;
+  /** Whether the row's flash is shown. */
+  "versus.score.flash": boolean;
+  /** The opacity of the fade to black, from 0 to 1. */
+  "versus.score.black": number;
+  /** How many battles have a result. */
+  "versus.score.results": number;
+  /** Who won a battle: host, guest or draw. */
+  "versus.score.result.<n>": string;
+  /** The wins of each side. */
+  "versus.score.wins.<n>": number;
+  /** The losses of each side. */
+  "versus.score.losses.<n>": number;
+  /** The face of a side's fighter in a battle (by its species' number). */
+  "versus.score.face.<n>.<n>": number;
+  /** Goes up each time the online state changes. */
+  "online.revision": number;
+  /** Whether the rooms screens are open. */
+  "online.open": boolean;
+  /** Whether the list and the room are the development sample's. */
+  "online.sample": boolean;
+  /** Whether the switch to the sample rooms is offered (the developer tools are on). */
+  "online.sample_offered": boolean;
+  /** The public room list: loading, ready or unavailable. */
+  "online.list.state": string;
+  /** Why the list is unavailable (an error code), or empty. */
+  "online.list.error": string;
+  /** How many rooms the list has. */
+  "online.rooms": number;
+  /** The room's id in the list. */
+  "online.room.<n>.id": string;
+  /** The name its host gave it, or empty. */
+  "online.room.<n>.name": string;
+  /** The text key of its name when it has no name of its own (the sample rooms). */
+  "online.room.<n>.name_key": string;
+  /** Its game mode: campaign, versus, training or free. */
+  "online.room.<n>.mode": string;
+  /** How many players are in it. */
+  "online.room.<n>.players": number;
+  /** How many players fit. */
+  "online.room.<n>.capacity": number;
+  /** The round trip to it in milliseconds; -1 when not measured. */
+  "online.room.<n>.ping": number;
+  /** Whether it can be joined now (waiting, not full, a mode this game plays in rooms). */
+  "online.room.<n>.joinable": boolean;
+  /** Its join code. */
+  "online.room.<n>.code": string;
+  /** The host's message, or empty. */
+  "online.room.<n>.message": string;
+  /** The host's name, or empty. */
+  "online.room.<n>.host_name": string;
+  /** waiting, full, starting or in_progress (a game under way that takes players). */
+  "online.room.<n>.state": string;
+  /** The text field taking the keyboard: filter, code, name, or empty. */
+  "online.field": string;
+  /** What is typed in the room search. */
+  "online.filter": string;
+  /** What is typed in the room code field. */
+  "online.code": string;
+  /** How many characters a room code has. */
+  "online.code_length": number;
+  /** none when the quick match found no room to join; else empty. */
+  "online.quick": string;
+  /** A step the game did not take (a notice code), or empty. */
+  "online.notice": string;
+  /** Whether online_retry has a room to ask for again (one was asked for). */
+  "online.can_retry": boolean;
+  /** The name the other players see (kept in the game's settings). */
+  "online.profile.name": string;
+  /** Whether the player chose that name (false while it is the default one). */
+  "online.profile.named": boolean;
+  /** The profile's icon id. */
+  "online.profile.icon": string;
+  /** Online versus matches won. */
+  "online.profile.wins": number;
+  /** Online versus matches lost. */
+  "online.profile.losses": number;
+  /** The name being typed on the profile screen. */
+  "online.profile.draft": string;
+  /** Rooms connect through the server's relay only, hiding this machine's address. */
+  "online.profile.relay_only": boolean;
+  /** How many icons a profile can pick from. */
+  "online.icons": number;
+  /** An icon's id, in the screens' order. */
+  "online.icon.<n>.id": string;
+  /** How many game modes a room lists. */
+  "online.modes": number;
+  /** A mode's id, in the screens' order. */
+  "online.mode.<n>.id": string;
+  /** Whether the mode can be played in rooms now. */
+  "online.mode.<n>.available": boolean;
+  /** Whether the player is in a room. */
+  "online.current.active": boolean;
+  /** The room's code; empty until it has one. */
+  "online.current.code": string;
+  /** The room's name, or empty. */
+  "online.current.name": string;
+  /** The text key of its name when it has no name of its own. */
+  "online.current.name_key": string;
+  /** Whether this player hosts it. */
+  "online.current.host": boolean;
+  /** Whether it is public (in the list) rather than private (by code only). */
+  "online.current.listed": boolean;
+  /** connecting, open, connected, ready, playing or closed. */
+  "online.current.phase": string;
+  /** The room's game mode. */
+  "online.current.mode": string;
+  /** How many players fit. */
+  "online.current.capacity": number;
+  /** Why it closed or a step failed (an error code or the game's words), or empty. */
+  "online.current.error": string;
+  /** Whether the host can start now. */
+  "online.current.can_start": boolean;
+  /** Whether this guest can mark itself ready now. */
+  "online.current.can_ready": boolean;
+  /** Whether this player is ready. */
+  "online.current.ready": boolean;
+  /** How many players are in the room. */
+  "online.current.members": number;
+  /** Whether the room's game is under way (a guest that readies joins it). */
+  "online.current.in_progress": boolean;
+  /** Whether the room's game, once under way, takes new players (guests coming back to their seat always get in). */
+  "online.current.open_to_join": boolean;
+  /** The host's co-op difficulty: off, standard, hard, or empty until it is known. */
+  "online.current.coop_difficulty": string;
+  /** The room's roam: together, free, or empty until it is known. */
+  "online.current.coop_roam": string;
+  /** A member's name, or empty. */
+  "online.member.<n>.name": string;
+  /** The text key of a member's name when it has none of its own. */
+  "online.member.<n>.name_key": string;
+  /** The member's profile icon id, or empty when it has not sent one. */
+  "online.member.<n>.icon": string;
+  /** Whether the member hosts the room. */
+  "online.member.<n>.host": boolean;
+  /** Whether the member is ready. */
+  "online.member.<n>.ready": boolean;
+  /** Whether the member is the player at this machine. */
+  "online.member.<n>.local": boolean;
+  /** Whether the member's seat is taken while its connection is still being set up. */
+  "online.member.<n>.arriving": boolean;
+  /** Goes up each time the score, the bag or the achievements change. */
+  "poop_care.revision": number;
+  /** Whether the poop cleanup is on (the poop_cleanup option). */
+  "poop_care.on": boolean;
+  /** Whether the player has the bag and scoop. */
+  "poop_care.kit": boolean;
+  /** What the action key does here: scoop next to a pile, throw next to a bin, or empty. */
+  "poop_care.prompt": string;
+  /** Where the pile or bin of the prompt is, as a fraction of the window's width, or -1. */
+  "poop_care.prompt_x": number;
+  /** Where the pile or bin of the prompt is, as a fraction of the window's height, or -1. */
+  "poop_care.prompt_y": number;
+  /** How many piles the bag holds now. */
+  "poop_care.bag": number;
+  /** How many piles the bag holds at most. */
+  "poop_care.capacity": number;
+  /** The carer score, never below 0. */
+  "poop_care.score": number;
+  /** The text key of the carer level. */
+  "poop_care.level": string;
+  /** The carer level, from 0 (novice) to 4 (master carer). */
+  "poop_care.level_index": number;
+  /** The score the current level starts at. */
+  "poop_care.level_from": number;
+  /** The score the next level starts at, or -1 at the top level. */
+  "poop_care.level_next": number;
+  /** How far the score is toward the next level, from 0 to 100. */
+  "poop_care.progress": number;
+  /** Whether the player holds the master title. */
+  "poop_care.title": boolean;
+  /** The last points won (positive) or lost (negative). */
+  "poop_care.popup": number;
+  /** Goes up each time points are won or lost. */
+  "poop_care.popup_revision": number;
+  /** How many achievements there are. */
+  "poop_care.achievement.count": number;
+  /** The achievement's id. */
+  "poop_care.achievement.<n>.id": string;
+  /** Whether the achievement is unlocked. */
+  "poop_care.achievement.<n>.held": boolean;
+  /** Whether it is the partner's own, of its current life. */
+  "poop_care.achievement.<n>.partner": boolean;
+  /** How far the counter of an achievement that counts something is, capped at its goal; -1 for one without a counter. */
+  "poop_care.achievement.<n>.progress": number;
+  /** The count that unlocks it (piles, bags emptied in File City, clean days, or the piles the partner left for Always Clean); -1 for one without a counter. */
+  "poop_care.achievement.<n>.goal": number;
+  /** How many achievements earlier partners kept. */
+  "poop_care.legacy.count": number;
+  /** The text key of the earlier partner's species. */
+  "poop_care.legacy.<n>.species": string;
+  /** Which life it was, from 1. */
+  "poop_care.legacy.<n>.life": number;
+  /** The achievement's id. */
+  "poop_care.legacy.<n>.id": string;
+  /** Whether a notice is shown now. */
+  "poop_care.toast.shown": boolean;
+  /** The notice's text key. */
+  "poop_care.toast.key": string;
+  /** The text key the notice's {name} stands for, or empty. */
+  "poop_care.toast.name": string;
+  /** The text key the notice's {thing} stands for, or empty. */
+  "poop_care.toast.thing": string;
+  /** The notice's {number}. */
+  "poop_care.toast.number": number;
+  /** Goes up each time a new notice is shown. */
+  "poop_care.toast.revision": number;
+  /** How many medals data/medals lists, the packs' ones included. */
+  "collections.medals.count": number;
+  /** Which medals the player holds, in the table's order: 1 held, 0 not ("1,0,0"). */
+  "collections.medals.held": string;
+  /** How many cups the list shows with the current filter. */
+  "collections.cups.count": number;
+  /** The cup list's filter: all, today, not_won, added or curling. */
+  "collections.cups.filter": string;
+  /** The text key of the receptionist's line when the counter turns a cup down; empty for none. */
+  "collections.notice": string;
+  /** How many times the counter turned a cup down: a new line shows when it grows. */
+  "collections.notice_count": number;
+  /** The text key of the part the slot wears; empty for the base tamer's. */
+  "tamer_look.part.<slot>": string;
+  /** How many looks the slot offers, the base tamer's included. */
+  "tamer_look.choices.<slot>": number;
+}
+
+/** The commands a UI sends, with the type of their value. */
+export interface Commands {
+  /** Opens the pause menu (the HUD's menu button). */
+  "open_menu": null;
+  /** Opens the shop job's rules panel (the ? button on its bar). */
+  "shop_job_rules": null;
+  /** Opens the partner's menu on a page: items or status; shortcut:items or shortcut:status leaves to the field on Cancel. */
+  "open_partner_menu": string;
+  /** Praises the partner. */
+  "praise": null;
+  /** Scolds the partner. */
+  "scold": null;
+  /** Closes the menu and sends the partner to sleep. */
+  "sleep": null;
+  /** Closes the menu and takes out the rod. */
+  "fish": null;
+  /** Saves the game. */
+  "quick_save": null;
+  /** Goes back to the title screen. */
+  "to_title": null;
+  /** Quits the game. */
+  "quit": null;
+  /** Closes the options opened over the title screen. */
+  "title_options_back": null;
+  /** Reads the interface in use and the plugins again from their files. */
+  "ui_addon_reload": null;
+  /** The player confirms the notice. */
+  "field_item_notice_ok": null;
+  /** The box finished closing (after closing). */
+  "field_item_notice_closed": null;
+  /** The player confirms the notice. */
+  "award_notice_ok": null;
+  /** The player confirms the notice. */
+  "fishing_notice_ok": null;
+  /** This player's order for its own partner (a command's number). */
+  "coop_battle_order": number;
+  /** A cheer: charges the finisher as the battle's charge buttons do. */
+  "coop_battle_cheer": null;
+  /** Throws one of an item (its id) from this player's bag at the partner coop_battle.target names, else at its own partner (the fighting one for a helper). */
+  "coop_battle_item": string;
+  /** Picks the partner this player's items fly to (a fighter's number); the same again picks none. */
+  "coop_battle_target": number;
+  /** The starter closes the end box. */
+  "coop_battle_close": null;
+  /** The answer to a trade ask: true accepts. */
+  "coop_trade_answer": boolean;
+  /** Puts one more of a bag item (its id) on the table. */
+  "coop_trade_add": string;
+  /** Takes one of an offered item (its id) back. */
+  "coop_trade_take": string;
+  /** Says ready (true) or takes it back (false). */
+  "coop_trade_confirm": boolean;
+  /** Calls the trade (or this player's ask) off. */
+  "coop_trade_cancel": null;
+  /** Challenges the player of the menu to a duel. */
+  "coop_duel_challenge": null;
+  /** The answer to a challenge: true accepts. */
+  "coop_duel_answer": boolean;
+  /** Closes the menu or calls this player's challenge off. */
+  "coop_duel_cancel": null;
+  /** A move on the transport: up, down, confirm or cancel. */
+  "bird_action": string;
+  /** Uses the item of a slot. */
+  "bag_use": number;
+  /** Drops the item of a slot. */
+  "bag_drop": number;
+  /** Swaps two slots: "from to". */
+  "bag_move": string;
+  /** Sorts the bag in an order. */
+  "bag_sort": number;
+  /** Equips or removes a move by its slot in the species. */
+  "partner_toggle_technique": number;
+  /** Praises the partner (the care tab). */
+  "partner_praise": null;
+  /** Scolds the partner (the care tab). */
+  "partner_scold": null;
+  /** Sets the skin of the focused row without saving it. */
+  "ui_skin_preview": string;
+  /** The skin is chosen: the title screen goes on to «Press Start» (the language box already appeared before). */
+  "skin_picker_done": null;
+  /** Confirms, like the confirm button, while the box waits for the player. */
+  "story_advance": null;
+  /** Picks an option of the visible choice, from 0, like a click on it. */
+  "story_choose": number;
+  /** Cancels, like the cancel button, while the box waits for the player. */
+  "story_cancel": null;
+  /** The dialog's answer: true only for yes. */
+  "dialog_answer": boolean;
+  /** Types the grid letters it carries, like the keyboard. */
+  "naming_write": string;
+  /** Removes the last letter, like cancel. */
+  "naming_erase": null;
+  /** Accept: the game takes the name if it is not empty. */
+  "naming_accept": null;
+  /** Gives the partner a command (its number, battle.menu.<n>.command). For an addon, only in the fight phase, or a stance in a Folder battle's opening. */
+  "battle_command": number;
+  /** Opens the player's bag. For an addon, only in the fight phase. */
+  "battle_bag_open": null;
+  /** Closes the player's bag and returns to the battle. For an addon, only with the bag open. */
+  "battle_bag_close": null;
+  /** A press of the finisher's charge. For an addon, only in the fight phase. */
+  "battle_charge": null;
+  /** Closes the battle's end box. For an addon, only in the end phase. */
+  "battle_close": null;
+  /** A step of the count of the bits at the battle's end. For an addon, only in the end phase. */
+  "battle_end_count": null;
+  /** The count of the bits at the battle's end has finished. For an addon, only in the end phase. */
+  "battle_end_counted": null;
+  /** Throws the item of a bag slot at the partner (for the console and tests). */
+  "battle_throw": number;
+  /** A step in the view: up, down, left, right, confirm, cancel, menu, tab_previous, tab_next, finisher, or pick:<row> to go to a row and confirm it. */
+  "versus_action": string;
+  /** The rooms screens opened: the list is asked for. */
+  "online_open": null;
+  /** The rooms screens closed. */
+  "online_close": null;
+  /** Asks for the room list again. */
+  "online_refresh": null;
+  /** The text field that takes the keyboard: filter, code, name, or empty for none. */
+  "online_field": string;
+  /** Replaces the room search's text. */
+  "online_filter": string;
+  /** Replaces the code field's text. */
+  "online_code": string;
+  /** Replaces the name being typed on the profile screen. */
+  "online_profile_name": string;
+  /** Keeps the typed name as the profile's (notice name_empty when nothing is left). */
+  "online_profile_save": null;
+  /** Changes the profile's icon. */
+  "online_profile_icon": string;
+  /** Connects the next rooms through the server's relay only (true) or directly (false). */
+  "online_profile_relay": boolean;
+  /** Asks again for the room last asked for (hosting, joining from the list or by code). */
+  "online_retry": null;
+  /** The co-op lobby's: opens a room this player hosts, true public (listed), false private (by code only). */
+  "coop_host": boolean;
+  /** Joins a listed room by its id. */
+  "online_join": string;
+  /** The co-op lobby's: joins a room by the code given (without one it opens the lobby's code entry). */
+  "coop_join": string;
+  /** Joins a room by the code typed in the code field. */
+  "online_join_code": null;
+  /** Joins the first open room of a playable mode, or answers online.quick none. */
+  "online_quick": null;
+  /** The host picks the room's mode. */
+  "online_mode": string;
+  /** The co-op lobby's: the guest marks itself ready, or not when it was. */
+  "coop_ready": null;
+  /** The co-op lobby's: the host starts the room's game. */
+  "coop_start": null;
+  /** The host says whether its game, once under way, takes new players (true, the default) or only guests coming back. */
+  "online_open_to_join": boolean;
+  /** The host sets the room's roam before its game starts: together or free. */
+  "online_coop_roam": string;
+  /** Leaves the room (the host closes it). */
+  "online_leave": null;
+  /** Clears the notice, the quick match's answer and a room that closed. */
+  "online_dismiss": null;
+  /** Switches to the sample rooms and back (only with the developer tools on). */
+  "online_sample": boolean;
+  /** The co-op lobby's: opens it on a fresh page, not hosting yet. */
+  "coop_open": null;
+  /** The co-op lobby's: joins the room whose code the join page holds. */
+  "coop_connect": null;
+  /** The co-op lobby's: leaves it; a connected peer stays for the save step. */
+  "coop_close": null;
+  /** Whether the menu shows its landing (the press-start view); sent each time it is entered or left. */
+  "title_landing": boolean;
+  /** Starts a new game: the slots or the game modes come next. */
+  "play": null;
+  /** Loads the last save. */
+  "continue": null;
+  /** Starts a New Game+ keeping the newest cleared save's record: the slots come next. */
+  "new_game_plus": null;
+  /** Opens the save slots to erase one. */
+  "erase": null;
+  /** Opens online versus (from the main menu or the online hub). */
+  "versus": null;
+  /** Opens the options over the title. */
+  "title_options": null;
+  /** Asks for the skin picker over the title once the language box closes. */
+  "title_skin_picker": null;
+  /** The save entry the player chose, to start, load or erase there. */
+  "choose_slot": string;
+  /** Starts the new game without a save slot. */
+  "play_without_saving": boolean;
+  /** Leaves the slots for the main menu. */
+  "slots_back": boolean;
+  /** The id of the game mode the player chose. */
+  "new_game_mode": string;
+  /** Leaves the mode list. */
+  "new_game_mode_back": boolean;
+  /** Starts with the ruleset the page built. */
+  "new_game_rules": Record<string, unknown>;
+  /** Leaves the ruleset page. */
+  "new_game_rules_back": boolean;
+  /** A step on the page: toggle:<rule>, learn, paste, reseed and the rest of its buttons. */
+  "new_game_randomizer": string;
+  /** Sleeps without saving. */
+  "sleep_only": null;
+  /** Saves, then sleeps. */
+  "sleep_and_save": null;
+  /** Wakes the partner while the box waits for the night to pass. */
+  "sleep_wake": null;
+  /** The row the player confirmed: a save slot, or an answer of the question. */
+  "save_machine_choose": number;
+  /** Leaves the save machine. */
+  "save_machine_cancel": boolean;
+  /** The egg the cursor moved to (from 0). */
+  "egg_box_move": number;
+  /** The egg the player chose (from 0). */
+  "egg_box_choose": number;
+  /** The box finished closing on the chosen egg (from 0). */
+  "egg_box_closed": number;
+  /** From the arena counter: enters the cup with this id, or leaves the receptionist's line saying why not. */
+  "collections_enter_cup": string;
+  /** The place the player chose to go to. */
+  "choose_destination": unknown;
+  /** Closes the list and stays. */
+  "stay_here": boolean;
+  /** The bait the player chose. */
+  "choose_bait": unknown;
+  /** Fishes without bait. */
+  "no_bait": boolean;
+  /** The id of the place the player goes to. */
+  "world_map_go_to": number;
+  /** A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen. */
+  "world_map_action": string;
+  /** Goes on with the shopkeeper's talk. */
+  "shop_next": boolean;
+  /** The answer the player chose on the shopkeeper's question (from 0). */
+  "shop_choice": number;
+  /** The row of the list the cursor is on; -1 on none. */
+  "shop_cursor": number;
+  /** The row of the list the player picked. */
+  "shop_pick": number;
+  /** Changes the amount by this many (-1 or 1). */
+  "shop_amount": number;
+  /** Sets the largest amount. */
+  "shop_amount_max": boolean;
+  /** Buys or sells the amount. */
+  "shop_confirm": boolean;
+  /** Goes back a step: the amount to the list, the list to the talk. */
+  "shop_back": boolean;
+  /** The price level the player offers. */
+  "shop_haggle_offer": number;
+  /** Talks the customer round. */
+  "shop_haggle_talk": null;
+  /** Sends the customer away. */
+  "shop_haggle_dismiss": null;
+  /** Closes the rules panel. */
+  "shop_job_rules_close": null;
+  /** A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen. */
+  "card_shop_action": string;
+  /** A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen. */
+  "merit_shop_action": string;
+  /** A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen. */
+  "item_keeper_action": string;
+  /** A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen. */
+  "jukebox_action": string;
+  /** A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen. */
+  "trade_action": string;
+  /** A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen. */
+  "discard_action": string;
+  /** A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen. */
+  "tournament_schedule_action": string;
+  /** Closes the panel and presses the pad's Select. */
+  "ds_select": null;
+  /** Closes the touch console's settings panel and starts moving the touch controls. */
+  "touch_layout_edit": null;
+  /** Makes the picked control bigger (positive steps) or smaller (negative). */
+  "touch_layout_resize": number;
+  /** Splits the picked control's group so each button moves alone, or joins it back. */
+  "touch_layout_split": null;
+  /** Puts the controls of this orientation back where the game places them. */
+  "touch_layout_reset": null;
+  /** Keeps the layout in the settings file and closes the editor. */
+  "touch_layout_done": null;
+  /** Opens the look page for the tamer in play. */
+  "tamer_look_open": null;
+  /** Wears the slot's next part (the slot's id); after the last, the base tamer's. */
+  "tamer_look_next": string;
+  /** Wears the slot's previous part (the slot's id). */
+  "tamer_look_previous": string;
+  /** Keeps the look and closes the page. */
+  "tamer_look_done": null;
+  /** Closes the touch console's settings panel and opens the developer menu over the game. */
+  "open_dev_menu": null;
+  /** A console line of the menu's own entries; the game runs only those, and only while the menu is open over a game. */
+  "dev_menu_run": string;
+  /** Closes the developer menu. */
+  "dev_menu_close": boolean;
+}
+
+/** The options a UI changes by sending its name. */
+export interface Options {
+  /** The minimap: on or off. */
+  "minimap": string;
+  /** The minimap's size. */
+  "minimap_size": string;
+  /** The time in digits. */
+  "digital_time": boolean;
+  /** All the active needs over the partner, not only the first. */
+  "need_bubble_stack": boolean;
+  /** How the bubble over the partner draws its needs: classic, tidy_pill, balloon_chips or thought_cloud. */
+  "need_bubble_style": string;
+  /** The need meters on the field. */
+  "need_meters": boolean;
+  /** The care menu and the badge when a need is urgent. */
+  "care_menu": boolean;
+  /** Low HP, low MP and a scold that would count in the partner's bubble. */
+  "care_bubbles": boolean;
+  /** The mark over the wild monsters that would crush the partner. */
+  "danger_alert": boolean;
+  /** The Meat bubble over the meat farmer while a harvest waits. */
+  "farm_bubble": boolean;
+  /** The old switch minimap replaces: true is on, false off. */
+  "minimap_visible": boolean;
+  /** The language. */
+  "language": string;
+  /** Full screen or windowed. */
+  "fullscreen": boolean;
+  /** Vertical sync. */
+  "vsync": boolean;
+  /** The interface's scale; 1 is the normal one. */
+  "ui_scale": number;
+  /** The touch buttons' size, in percent. */
+  "touch_scale": number;
+  /** The touch buttons' opacity, in percent. */
+  "touch_opacity": number;
+  /** The screen's refresh rate asked of the system: 0 lets it choose. */
+  "refresh_rate": number;
+  /** The interface's skin. */
+  "ui_skin": string;
+  /** The whole interface: default (the game's) or the id of one in ui/addons; applied when the menu closes. */
+  "ui_addon": string;
+  /** The plugins in ui/addons (addons of type plugin), all on or all off. */
+  "ui_plugins": boolean;
+  /** The font of the text with the original look: modern, original (the proportional one) or classic (the original game's). */
+  "text_font": string;
+  /** Walking with the keyboard or the mouse: keys or mouse. */
+  "walk_control": string;
+  /** Autosave. */
+  "autosave": boolean;
+  /** The island map. */
+  "world_map": boolean;
+  /** Items on the minimap. */
+  "minimap_items": boolean;
+  /** Enemies on the minimap. */
+  "minimap_enemies": boolean;
+  /** Bulk trades. */
+  "bulk_trades": boolean;
+  /** Long names. */
+  "long_names": boolean;
+  /** The partner may keep its species name. */
+  "optional_partner_name": boolean;
+  /** The evolution requirements on the chart. */
+  "evolution_requirements": boolean;
+  /** Canonical stage names. */
+  "canonical_stages": boolean;
+  /** The extras of the partner's page. */
+  "status_extras": boolean;
+  /** Rare items. */
+  "rare_items": boolean;
+  /** Battle speed: normal, key or fast. */
+  "battle_speed": string;
+  /** The whole game's speed: x1, x2 or x4. */
+  "game_speed": string;
+  /** A won battle's bits multiplier: x1, x2, x3 or x5. */
+  "battle_bits": string;
+  /** Start's pause opens when the window loses its focus. */
+  "auto_pause": boolean;
+  /** Enemies' HP bars. */
+  "enemy_hp_bars": boolean;
+  /** Gym sessions in a row. */
+  "gym_sessions": number;
+  /** Quick battle start. */
+  "quick_battle_start": boolean;
+  /** Difficulty: normal, easy or hard. */
+  "difficulty": string;
+  /** The canyon shop job: improved or original. */
+  "shop_job_mode": string;
+  /** The game's battle system, classic or folder; the next battle plays it. Fixed unless the game's mode offers both. */
+  "battle_system": string;
+  /** The stance a Folder battle starts the partner in: aggressive, hold, distance or guard. */
+  "battle_start_stance": string;
+  /** How co-op battles scale their enemies: off, standard or hard. */
+  "coop_difficulty": string;
+  /** Whether a co-op game this player hosts takes new players once under way. */
+  "coop_open_to_join": boolean;
+  /** Where the players of a co-op room this player hosts may go: together or free. */
+  "coop_roam": string;
+  /** How often the roaming rares appear: original, percent_5, percent_10, percent_25 or percent_50. */
+  "roaming_rare_chance": string;
+  /** Skip the evolution scene. */
+  "skip_evolution": boolean;
+  /** The training and battle result counts go faster. */
+  "fast_tallies": boolean;
+  /** The field's camera frames a big partner. */
+  "frame_tall_partner": boolean;
+  /** A partner past Rookie walks the field as the Rookie it was. */
+  "walk_as_rookie": boolean;
+  /** A stream's viewers vote on or pay for small effects through the streamer's own bot. */
+  "stream_effects": boolean;
+  /** Holding cancel stops an evolution the hours chose. */
+  "hold_to_cancel_evolution": boolean;
+  /** The hours left to the evolution check and the short-life warning. */
+  "evolution_timer_info": boolean;
+  /** A natural evolution draws among every qualifying target. */
+  "random_eligible_evolution": boolean;
+  /** Choose the egg when the lives are lost. */
+  "choose_egg_after_lives_lost": boolean;
+  /** Generous talk. */
+  "generous_talk": boolean;
+  /** Extra toilets. */
+  "extra_toilets": boolean;
+  /** The bag and scoop, the bins and the carer score. */
+  "poop_cleanup": boolean;
+  /** Angemon's event zone. */
+  "angemon_event_zone": boolean;
+  /** Whamon in the water. */
+  "whamon_in_water": boolean;
+  /** Boosted techniques. */
+  "boosted_techniques": boolean;
+  /** Weather effects: the field's weather changes battles, care, fishing, crops and spawns. */
+  "weather_effects": boolean;
+  /** Wild evolution: with a pack that allows it, a weaker wild enemy may evolve mid-fight. */
+  "wild_evolution": boolean;
+  /** Automatic quality: the game adjusts the graphics to the frame time. */
+  "auto_quality": boolean;
+  /** Graphics preset: performance, balanced or quality (the default look); custom when the options match none. */
+  "graphics_preset": string;
+  /** Render scale: 100, 75 or 50 (percent). */
+  "render_scale": string;
+  /** Frame limit: off, 60 or 30. */
+  "frame_limit": string;
+  /** Smooth motion. */
+  "smooth_motion": boolean;
+  /** HD scenery. */
+  "hd_scenery": boolean;
+  /** Scenery quality: upscaled or smooth. */
+  "scenery_quality": string;
+  /** Antialiasing. */
+  "antialiasing": boolean;
+  /** Texture filter: upscaled, smooth or nearest. */
+  "texture_filter": string;
+  /** Characters as models. */
+  "model_characters": boolean;
+  /** Widescreen pictures. */
+  "widescreen_pictures": boolean;
+  /** Enhanced lighting. */
+  "enhanced_lighting": boolean;
+  /** Vivid colors. */
+  "vivid_colors": boolean;
+  /** Shadows: sun, round or off. */
+  "shadows": string;
+  /** Chibi style: off or external. */
+  "chibi_style": string;
+  /** Weather. */
+  "weather": boolean;
+  /** Seasons. */
+  "seasons": boolean;
+  /** Music volume. */
+  "music_volume": number;
+  /** Effects volume. */
+  "effects_volume": number;
+  /** Continuous music. */
+  "continuous_music": boolean;
+  /** Reverb. */
+  "reverb": boolean;
+  /** Translated signs. */
+  "translated_signs": boolean;
+  /** The save notice. */
+  "save_notice": boolean;
+  /** Sprint. */
+  "sprint": boolean;
+  /** The battle bag's filter. */
+  "battle_bag_filter": boolean;
+  /** The partner's HP and MP under the field menu. */
+  "menu_vitals": boolean;
+  /** Damage arrows: up or down beside a hit's number by how its specialty fares. */
+  "damage_arrows": boolean;
+  /** The shop job bar. */
+  "shop_job_bar": boolean;
+  /** Name spacing. */
+  "name_spacing": boolean;
+  /** Shop extras. */
+  "shop_extras": boolean;
+  /** The chart opens where it was left. */
+  "remember_chart_place": boolean;
+  /** The chart's and the City's icons move. */
+  "animated_icons": boolean;
+  /** The partner's favorite food. */
+  "favorite_food": boolean;
+  /** Soft, dim lightning and whole-screen technique flashes. */
+  "reduce_flashes": boolean;
+  /** The developer tools: the hidden menu's switch. */
+  "dev_tools": boolean;
+  /** Free exploration: the hidden menu's switch. */
+  "free_exploration": boolean;
+}
+
+/** The values a UI reports back, latest one per name. */
+export interface Reports {
+  /** Whether the game draws the player in 3D over its page (an improvement). */
+  "pause_menu.portrait": boolean;
+  /** The medal the game draws in 3D over the medals page, from 0 to 14; -1 none. */
+  "pause_menu.medal": number;
+  /** Whether the game draws the partner in 3D over the status page (an improvement). */
+  "partner_menu.portrait": boolean;
+  /** The base medal the game turns in 3D in the medal card, from 0 to 14; -1 none. */
+  "collections.medal": number;
+  /** The filter the screen asks for; the game lists the cups again for it. */
+  "collections.cup_filter": string;
+}
+
+/** The arguments a screen is shown with. */
+export interface Arguments {
+  /** When coming back from the partner's menu: items or partner, the entry that gets the focus in the original layout. */
+  "entry": string;
+  /** The page it opens on: medals or cups. */
+  "page": string;
+  /** Opened from the arena counter: the cups page enters a pack's cup held today on confirm. */
+  "counter": boolean;
+}
+
+/** The events the game fires, with their fields. */
+export interface Events {
+  /** The box changed: it opened, grew, another page, the cursor. */
+  "story.changed": Record<string, unknown>;
+  /** A new page appears. */
+  "story.text": Record<string, unknown>;
+  /** The box started or stopped waiting for the player. */
+  "story.input": Record<string, unknown>;
+  /** The game set the text of a dialog. */
+  "dialog.changed": Record<string, unknown>;
+  /** The name, the cursor or the grid changed. */
+  "naming.changed": Record<string, unknown>;
+  /** The field state changed, the time included. */
+  "clock.changed": Record<string, unknown>;
+  /** The fade changed. */
+  "field.fade": Record<string, unknown>;
+  /** The map name shown changed. */
+  "field.map_title": Record<string, unknown>;
+  /** Whether the minimap can be seen, or whether something covers it, changed. */
+  "field.minimap": Record<string, unknown>;
+  /** The shop job changed. */
+  "field.shop_job": Record<string, unknown>;
+  /** The danger marks changed. */
+  "field.danger": Record<string, unknown>;
+  /** The farm bubble changed. */
+  "field.farm": Record<string, unknown>;
+  /** Something about the partner changed; name says which setting. */
+  "partner.changed": Record<string, unknown>;
+  /** Its head moved in the window. */
+  "partner.bubble_moved": Record<string, unknown>;
+  /** The bag changed. */
+  "bag.changed": Record<string, unknown>;
+  /** The game answered a bag action. */
+  "bag.result": Record<string, unknown>;
+  /** An option changed; name says which and value its value. */
+  "options.changed": Record<string, unknown>;
+  /** A battle starts (battle.active becomes true). */
+  "battle.started": Record<string, unknown>;
+  /** A battle ends, after the end box closes (battle.active becomes false). */
+  "battle.ended": Record<string, unknown>;
+  /** The phase changed; value says which. */
+  "battle.phase": Record<string, unknown>;
+  /** The fighters, the strip, the finisher, the bag or the counts changed. */
+  "battle.changed": Record<string, unknown>;
+  /** The battle switched to fast or to normal speed. */
+  "battle.speed": Record<string, unknown>;
+  /** The strip or the partner's bars moved, or the icon under the cursor blinked. */
+  "battle.strip_moved": Record<string, unknown>;
+  /** The opening changed. */
+  "battle.intro": Record<string, unknown>;
+  /** The numbers over the fighters changed. */
+  "battle.numbers": Record<string, unknown>;
+  /** The enemies' health bars, the 1P and COM markers or the fainted partner's countdown changed. */
+  "battle.overlays": Record<string, unknown>;
+  /** The player's shout changed. */
+  "battle.shout": Record<string, unknown>;
+  /** What a cup battle shows on top changed. */
+  "battle.match": Record<string, unknown>;
+  /** The versus changed. */
+  "versus.changed": Record<string, unknown>;
+  /** The list, the room or the screens' state changed. */
+  "online.changed": Record<string, unknown>;
+  /** The score, the bag or the achievements changed. */
+  "carer.changed": Record<string, unknown>;
+  /** A new notice is shown. */
+  "carer.notice": Record<string, unknown>;
+}
+
+/** The queries of the UI API, by their Lua signature. */
+export interface Queries {
+  /** What the box waits for from the player: page (its confirmation), choice (an option) or "" (nothing). Lua: (): string */
+  "story.input": string;
+  /** The box: open, kind, size (columns, rows), top, opening, origin, prompt, input, page, speaker (name, kind), rows (each with runs: text, color), cursor_row and cursor_columns. Lua: (): table */
+  "story.textbox": Record<string, unknown>;
+  /** The visible choice: options (text and row of each) and cursor (from 0); nil without a choice. Lua: (): table? */
+  "story.choice": Record<string, unknown>;
+  /** The dialog: text_key, file, question, start_on_yes, at_title and options. Lua: (): table */
+  "dialog.state": Record<string, unknown>;
+  /** Its options in order (id, label_key, yes): yes and no in a question, accept in a notice. Lua: (): table */
+  "dialog.options": Record<string, unknown>;
+  /** Whether the dialog is shown, waiting for its answer. Lua: (): boolean */
+  "dialog.is_open": boolean;
+  /** Whether the naming box is shown, waiting for a name. Lua: (): boolean */
+  "naming.is_open": boolean;
+  /** The box: title_key, length, letters, name, grid (rows, columns), cursor (row, column, button) and page (index, count, name_key). Lua: (): table */
+  "naming.state": Record<string, unknown>;
+  /** The letter of a grid cell, from 0; " " if it is empty. Lua: (row: integer, column: integer): string */
+  "naming.cell": string;
+  /** The time: year, day, hour, minute, night, phase (morning, day, late, night) and running (whether the game's time runs). Lua: (): table */
+  "clock.now": Record<string, unknown>;
+  /** How dark the map change's fade is, from 0 to 1. Lua: (): number */
+  "field.fade": number;
+  /** The text key of the map name shown on arrival, or nil. Lua: (): string? */
+  "field.map_title": string;
+  /** The minimap: shown (the option and the field allow it), covered (a window covers it) and size. Lua: (): table */
+  "field.minimap": Record<string, unknown>;
+  /** Where the player is in the window: x and y as a percentage. Lua: (): table */
+  "field.player": Record<string, unknown>;
+  /** The shop job's tally while it lasts (tally, goal, better_pay, customer, customers, top, bonus, bonus_icon, bonus_icon_rect, tier, improved), or nil. Lua: (): table? */
+  "field.shop_job": Record<string, unknown>;
+  /** The danger marks over the wild monsters that would crush the partner: slot, x and y (percentage); empty with the option off or the field stopped. Lua: (): table */
+  "field.dangers": Record<string, unknown>;
+  /** The Meat bubble over the meat farmer: x and y (percentage), icon and icon_rect; nil while no harvest waits, the farmer is off the window, the field is stopped or the option is off. Lua: (): table? */
+  "field.farm_bubble": Record<string, unknown>;
+  /** The bars (meters: id, label_key, value, min, max, two_tone, mood), the HP and MP (pools) and what it thinks of the map (area: liked, disliked or nil). Lua: (): table */
+  "partner.status": Record<string, unknown>;
+  /** The needs in order: id, label_key, active and urgency (1 the most urgent; 0 if it does not have it). Lua: (): table */
+  "partner.needs": Record<string, unknown>;
+  /** The alerts in order (low_hp, low_mp, scold): id, label_key, active, icon and icon_rect. Lua: (): table */
+  "partner.alerts": Record<string, unknown>;
+  /** The care menu's rows, the most urgent first: need, filter and urgent; and urgent, whether any is. Lua: (): table */
+  "partner.care": Record<string, unknown>;
+  /** The need meters in order (hunger, toilet, tired): id, label_key, value, max, fill (percentage) and active. Lua: (): table */
+  "partner.gauges": Record<string, unknown>;
+  /** Where its head is in the window: visible, x, y (percentage) and evolving (the evolution bubble's box, or nil). Lua: (): table */
+  "partner.bubble": Record<string, unknown>;
+  /** Care mistakes, battles and hours lived; nil if the player has the status extras off. Lua: (): table? */
+  "partner.extras": Record<string, unknown>;
+  /** The bag's slots. Lua: (): integer */
+  "bag.count": number;
+  /** The player's money. Lua: (): integer */
+  "bag.money": number;
+  /** A piece of data of a slot, or its default value. Lua: (index: integer, name: string): any */
+  "bag.field": unknown;
+  /** A slot: empty, name, description, description_species, count, dimmed, usable, discardable, item_color, icon, icon_rect, favorite, care (the kinds of care it answers: food, hp, mp, medicine). Lua: (index: integer): table */
+  "bag.slot": Record<string, unknown>;
+  /** The answer to the last action: key (the message's key) and item; nil before any. Lua: (): table? */
+  "bag.result": Record<string, unknown>;
+  /** The player: name, level, bits, seconds, raised, medals, items, cards. Lua: (): table */
+  "player.profile": Record<string, unknown>;
+  /** The medals the game publishes (not a fixed number): held and name_key. Lua: (): table */
+  "player.medals": Record<string, unknown>;
+  /** The city: recruited, total and prosperity. Lua: (): table */
+  "player.city": Record<string, unknown>;
+  /** The game's options in order: name, kind (toggle, list, range), label_key, help_key, help_prompt (the action whose control `{key}` in the help names), tab, default, original, values, texts, min, max. Lua: (): table */
+  "options.list": Record<string, unknown>;
+  /** An option's value now (or its default value); nil if it does not exist. Lua: (name: string): any */
+  "options.get": unknown;
+  /** The value an option takes for a published value, by its rules as options.list() gives them (min and max, values, or on and off): a number rounded and kept from min to max, one of its values, or true or false; its default for any other value. Lua: (option: table, value: any): any */
+  "options.value_of": unknown;
+  /** The name key of the game variant (the game mode) of the game being played; nil at the title. Lua: (): string? */
+  "options.variant": string;
+  /** Whether the game being played fixes the option at one value (Classic Enhanced fixes those that change the rules); set refuses it while the game lasts. Lua: (name: string): boolean */
+  "options.locked": boolean;
+  /** The battle: phase, active, fast, frame_seconds, bag (available, open, item_in_flight), revive_seconds and match_seconds (or nil), cup (a cup battle) and helper (a co-op guest whose partner is not in the fight: no orders, its finisher key cheers). Lua: (): table */
+  "battle.state": Record<string, unknown>;
+  /** The fighters, the partner first: name_key, status_key, hp, max_hp, mp, max_mp, fainted, hp_bar, id, tag, targeted and queued. Lua: (): table */
+  "battle.fighters": Record<string, unknown>;
+  /** The other players' partners fighting beside this player's in a co-op battle (empty otherwise): name_key, status_key, hp, max_hp, mp, max_mp, fainted and revive_seconds (a fallen ally's countdown, or nil). Lua: (): table */
+  "battle.allies": Record<string, unknown>;
+  /** The command strip, the finisher first: command, label_key, icon, available, current, mp_cost, problem_key (folder battle: why the move cannot be ordered now, or ""), area and friendly_fire (folder battle: the technique's area, "" for one target, and whether it hits allies), icon_image (a pack's added specialty's icon, or ""). Lua: (): table */
+  "battle.commands": Record<string, unknown>;
+  /** The finisher: progress, goal, ready, charging (the aura), charge (as a percentage) and gauge (the charge gauge's top-left corner over the partner: x, y as percentages, or nil). Lua: (): table */
+  "battle.finisher": Record<string, unknown>;
+  /** The folder battle's order panel: active, move_key, phase, phase_percent, committed, active_target_key, active_tag, queue (move keys), queue_targets (their foes' name keys), queue_tags, target_key, target_tag, stance, bar, bar_max, broken, broken_seconds, stance_delay_seconds and notice (an order that just ended other than done: key, move_key, reason_key, by_key; or nil). Lua: (): table */
+  "battle.folder": Record<string, unknown>;
+  /** Where the strip and the partner's bars are when entering and leaving: top, bottom, blink, hp_x and mp_x (or nil). Lua: (): table */
+  "battle.strip": Record<string, unknown>;
+  /** The opening: step, anger (3 marks), flee (8), anger_scale, flash and pieces (the banner's pieces, with key). Lua: (): table */
+  "battle.intro": Record<string, unknown>;
+  /** The numbers over the fighters: x, y (percentage), dx, dy, value, kind (damage, gain, poison), icon and advantage (2 and 1 an advantage, -1 and -2 a disadvantage, 0 none or with damage_arrows off). Lua: (): table */
+  "battle.numbers": Record<string, unknown>;
+  /** The enemies' health bars: always and bars (enemy, x, y, left, top, fill, red, green, hp). Lua: (): table */
+  "battle.hp_bars": Record<string, unknown>;
+  /** The 1P and COM markers: fighter (0 the partner, 1 the rival), x and y (percentage). Lua: (): table */
+  "battle.markers": Record<string, unknown>;
+  /** The stun signs over the fighters: left, top, width and height (percentage). Lua: (): table */
+  "battle.stun_signs": Record<string, unknown>;
+  /** The countdown over the fainted partner (x, y, digit, digit_scale, badge_scale, turn, palette), or nil. Lua: (): table? */
+  "battle.death_countdown": Record<string, unknown>;
+  /** The player's shout (text_key, x, y, node_x, node_y, line, hop, scale), or nil. Lua: (): table? */
+  "battle.shout": Record<string, unknown>;
+  /** The end box: outcome_key, lines (parts, name_key, subject_key, amount), stats (value, max, gain), bits, money, count_delay_frames and wait_frames. Lua: (): table */
+  "battle.result": Record<string, unknown>;
+  /** What a cup battle shows on top: shown, name, name_y, stats, counted, stat, time_up, time_up_label, box, partner, rival, damage_label, dealt, taken and wipe. Lua: (): table */
+  "battle.match": Record<string, unknown>;
+  /** The view, the cursor, the series' battles and, in a battle: round, clock, side (the player's side), wins, stalled, leave_asked, blink and arena (what the arena shows, or nil without one). Lua: (): table */
+  "versus.state": Record<string, unknown>;
+  /** The host's setup: series and series_count, arena, arena_row and arenas. Lua: (): table */
+  "versus.setup": Record<string, unknown>;
+  /** The connection: stage (creating, waiting, connecting) and code (the room code). Lua: (): table */
+  "versus.connection": Record<string, unknown>;
+  /** The code typed (typed) and whether the last one was not valid (bad). Lua: (): table */
+  "versus.entry": Record<string, unknown>;
+  /** The saves: player, nickname, partners and usable. Lua: (): table */
+  "versus.saves": Record<string, unknown>;
+  /** The partners (name, species_key, stats, picked) and the chosen ones (picks, their names). Lua: (): table */
+  "versus.lineup": Record<string, unknown>;
+  /** The two sides, the host first: hp, max_hp, mp, max_mp, segments, finisher_ready, hover, icons (the strip), icon_images (an added specialty's image per icon, or "") and command_key (the command pointed at). Lua: (): table */
+  "versus.fighters": Record<string, unknown>;
+  /** What has happened, the latest last: key, who, what_key and amount. Lua: (): table */
+  "versus.log": Record<string, unknown>;
+  /** The battles played (rounds: won, lost, draw) and the series' winner (winner). Lua: (): table */
+  "versus.results": Record<string, unknown>;
+  /** The score screen: round, offset, flash, black, results and sides (wins, losses, faces). Lua: (): table */
+  "versus.score": Record<string, unknown>;
+  /** Why it stopped: key (text key) and detail. Lua: (): table */
+  "versus.error": Record<string, unknown>;
+  /** The screens' state: open, sample, sample_offered, field, filter, code, code_length, quick, notice, notice_key and can_retry. Lua: (): table */
+  "online.state": Record<string, unknown>;
+  /** The player's online profile: name, named, icon, wins, losses, draft and relay_only. Lua: (): table */
+  "online.profile": Record<string, unknown>;
+  /** The icons a profile can pick: id and label_key. Lua: (): table */
+  "online.icons": Record<string, unknown>;
+  /** The room list: state, error, error_key, total and the rooms matching the filter (id, code, name, message, host_name, state, mode, mode_key, players, capacity, ping, ping_level, full, in_progress, joinable). Lua: (): table */
+  "online.list": Record<string, unknown>;
+  /** The game modes: id, label_key, description_key, short_key, available and selected. Lua: (): table */
+  "online.modes": Record<string, unknown>;
+  /** The room the player is in, or nil: code, name, host, listed, phase, phase_key, mode, mode_key, capacity, error, error_key, detail, can_start, can_ready, ready, in_progress, open_to_join, coop_difficulty, coop_difficulty_key, coop_roam, coop_roam_key and members (name, icon, host, ready, local). Lua: (): table? */
+  "online.room": Record<string, unknown>;
+  /** The text key of an error code; unknown codes give online.error.unknown. Lua: (code: string?): string */
+  "online.error_key": string;
+  /** The text key of a notice code. Lua: (code: string?): string */
+  "online.notice_key": string;
+  /** The score, the level and the bag, or nil while the poop cleanup is off: kit, prompt, prompt_x, prompt_y, bag, capacity, score, level, level_key, level_from, next, progress, title, popup and popup_revision. Lua: (): table? */
+  "carer.state": Record<string, unknown>;
+  /** The notice shown now, or nil: key, name_key, thing_key and number. Lua: (): table? */
+  "carer.notice": Record<string, unknown>;
+  /** The achievements in order: id, name_key, description_key, held, partner, and progress and goal (nil for one without a counter). Lua: (): table */
+  "carer.achievements": Record<string, unknown>;
+  /** The achievements earlier partners kept: species_key, life, id and name_key. Lua: (): table */
+  "carer.legacy": Record<string, unknown>;
+  /** The field's weather in the battle under way: kind (empty without weather), up and down (the name keys of the specialties it favours and hinders). Lua: (): table */
+  "weather.battle": Record<string, unknown>;
+}
+
+/** The actions of the UI API, by their Lua signature. */
+export interface Actions {
+  /** Asks to confirm: the page goes on or the choice takes the cursor's option. Lua: (): boolean, string? */
+  "story.advance": boolean;
+  /** Asks to pick an option of the choice, from 0. Lua: (option: integer): boolean, string? */
+  "story.choose": boolean;
+  /** Asks to cancel, like the cancel button. Lua: (): boolean, string? */
+  "story.cancel": boolean;
+  /** Answers with one of its options, from 0. Lua: (option: integer): boolean, string? */
+  "dialog.answer": boolean;
+  /** Cancels: no to a question, accept to a notice. Lua: (): boolean, string? */
+  "dialog.cancel": boolean;
+  /** Asks to type grid letters at the end of the name. Lua: (letters: string): boolean, string? */
+  "naming.write": boolean;
+  /** Asks to remove the last letter. Lua: (): boolean, string? */
+  "naming.erase": boolean;
+  /** Asks to accept the name; the game does not take an empty one. Lua: (): boolean, string? */
+  "naming.accept": boolean;
+  /** Asks to praise it. Lua: (): boolean */
+  "partner.praise": boolean;
+  /** Asks to scold it. Lua: (): boolean */
+  "partner.scold": boolean;
+  /** Asks to equip or remove the move of that slot of the species. Lua: (slot: integer): boolean, string? */
+  "partner.toggle_technique": boolean;
+  /** Asks to use the item of a slot. Lua: (index: integer): boolean, string? */
+  "bag.use": boolean;
+  /** Asks to drop the item of a slot. Lua: (index: integer): boolean, string? */
+  "bag.drop": boolean;
+  /** Asks to swap two slots. Lua: (from: integer, to: integer): boolean, string? */
+  "bag.move": boolean;
+  /** Asks to sort the bag in an order. Lua: (order: integer): boolean, string? */
+  "bag.sort": boolean;
+  /** Asks to give an option a value; checks the type and the values it accepts, and refuses an option the game fixes. Lua: (name: string, value: any): boolean, string? */
+  "options.set": boolean;
+  /** Asks the partner to follow a command of the strip (its command); only in the fight phase, or a stance in a Folder battle's opening. Lua: (command: integer): boolean, string? */
+  "battle.command": boolean;
+  /** A press of the finisher's charge; only in the fight phase. Lua: (): boolean, string? */
+  "battle.charge": boolean;
+  /** Asks to open the bag over the battle (the partner_menu screen); only in the fight phase. Lua: (): boolean, string? */
+  "battle.open_bag": boolean;
+  /** Asks to close the bag and return to the battle. Lua: (): boolean, string? */
+  "battle.close_bag": boolean;
+  /** The end box has finished: the battle closes; only in the end phase. Lua: (): boolean, string? */
+  "battle.close": boolean;
+  /** A point or a bit counted in the end box (its sound); only in the end phase. Lua: (): boolean, string? */
+  "battle.end_count": boolean;
+  /** All the bits in (the sound that ends the count); only in the end phase. Lua: (): boolean, string? */
+  "battle.end_counted": boolean;
+  /** A step in the view: up, down, left, right, confirm, cancel, menu, tab_previous, tab_next or finisher (the finisher, with its meter full). Lua: (step: string): boolean, string? */
+  "versus.step": boolean;
+  /** Goes to a row of the view (or to a command of the player's strip) and confirms it. Lua: (row: integer): boolean, string? */
+  "versus.pick": boolean;
+  /** The rooms screens opened. Lua: (): boolean */
+  "online.open": boolean;
+  /** The rooms screens closed. Lua: (): boolean */
+  "online.close": boolean;
+  /** Asks for the list again. Lua: (): boolean */
+  "online.refresh": boolean;
+  /** The text field that takes the keyboard: filter, code, name or nil. Lua: (field: string?): boolean, string? */
+  "online.edit": boolean;
+  /** Replaces the room search's text. Lua: (value: string): boolean, string? */
+  "online.set_filter": boolean;
+  /** Replaces the code field's text. Lua: (value: string): boolean, string? */
+  "online.set_code": boolean;
+  /** Opens a room: public (listed) or private (by code only). Lua: (public: boolean): boolean, string? */
+  "online.host": boolean;
+  /** Joins a listed room. Lua: (room_id: string): boolean, string? */
+  "online.join": boolean;
+  /** Joins a room by a code, or by the typed one. Lua: (code: string?): boolean, string? */
+  "online.join_by_code": boolean;
+  /** Joins the first open playable room, or answers quick = none. Lua: (): boolean */
+  "online.quick_match": boolean;
+  /** The host picks the room's mode. Lua: (id: string): boolean, string? */
+  "online.set_mode": boolean;
+  /** The guest marks itself ready or not. Lua: (ready: boolean): boolean, string? */
+  "online.set_ready": boolean;
+  /** The host starts the game. Lua: (): boolean */
+  "online.start": boolean;
+  /** The host says whether its game, once under way, takes new players or only guests coming back. Lua: (open: boolean): boolean, string? */
+  "online.set_open_to_join": boolean;
+  /** The host sets the room's roam before its game starts: together or free. Lua: (roam: string): boolean, string? */
+  "online.set_coop_roam": boolean;
+  /** Leaves the room. Lua: (): boolean */
+  "online.leave": boolean;
+  /** Replaces the name being typed on the profile screen. Lua: (value: string): boolean, string? */
+  "online.set_name_draft": boolean;
+  /** Keeps the typed name as the profile's. Lua: (): boolean */
+  "online.save_name": boolean;
+  /** Changes the profile's icon. Lua: (id: string): boolean, string? */
+  "online.set_icon": boolean;
+  /** Connects the next rooms through the server's relay only, or directly when possible. Lua: (on: boolean): boolean, string? */
+  "online.set_relay_only": boolean;
+  /** Asks again for the room last asked for, after a failure. Lua: (): boolean */
+  "online.retry": boolean;
+  /** Clears the notice, the quick match's answer and a closed room. Lua: (): boolean */
+  "online.dismiss": boolean;
+  /** Switches to the sample rooms and back. Lua: (on: boolean): boolean, string? */
+  "online.set_sample": boolean;
+}
+
+/** The stable id of every entry, by screen, kind and name (contract.ids). */
+export interface EntryIds {
+  "hud/Setting/hud.revision": 1;
+  "hud/Setting/hud.shown": 2;
+  "hud/Setting/hud.clock.year": 3;
+  "hud/Setting/hud.clock.day": 4;
+  "hud/Setting/hud.clock.hour": 5;
+  "hud/Setting/hud.clock.minute": 6;
+  "hud/Setting/hud.clock.night": 7;
+  "hud/Setting/hud.clock.phase": 8;
+  "hud/Setting/hud.meter.<n>.label": 9;
+  "hud/Setting/hud.meter.<n>.value": 10;
+  "hud/Setting/hud.meter.<n>.min": 11;
+  "hud/Setting/hud.meter.<n>.max": 12;
+  "hud/Setting/hud.meter.<n>.mood": 13;
+  "hud/Setting/hud.meter.<n>.two_tone": 14;
+  "hud/Setting/hud.pool.<n>.label": 15;
+  "hud/Setting/hud.pool.<n>.value": 16;
+  "hud/Setting/hud.pool.<n>.max": 17;
+  "hud/Setting/hud.alert.<n>.label": 18;
+  "hud/Setting/hud.alert.<n>.active": 19;
+  "hud/Setting/hud.alert.<n>.icon": 20;
+  "hud/Setting/hud.alert.<n>.icon_rect": 21;
+  "hud/Setting/hud.care.count": 22;
+  "hud/Setting/hud.care.<n>.need": 23;
+  "hud/Setting/hud.care.<n>.filter": 24;
+  "hud/Setting/hud.care.<n>.urgent": 25;
+  "hud/Setting/hud.care.urgent": 26;
+  "hud/Setting/hud.need.<n>.label": 27;
+  "hud/Setting/hud.need.<n>.active": 28;
+  "hud/Setting/hud.need.<n>.urgency": 29;
+  "hud/Setting/hud.gauge.<n>.label": 30;
+  "hud/Setting/hud.gauge.<n>.need": 31;
+  "hud/Setting/hud.gauge.<n>.value": 32;
+  "hud/Setting/hud.gauge.<n>.max": 33;
+  "hud/Setting/hud.gauge.<n>.fill": 34;
+  "hud/Setting/hud.danger.revision": 35;
+  "hud/Setting/hud.danger.<n>.visible": 36;
+  "hud/Setting/hud.danger.<n>.x": 37;
+  "hud/Setting/hud.danger.<n>.y": 38;
+  "hud/Setting/hud.farm.revision": 39;
+  "hud/Setting/hud.farm.visible": 40;
+  "hud/Setting/hud.farm.x": 41;
+  "hud/Setting/hud.farm.y": 42;
+  "hud/Setting/hud.farm.icon": 43;
+  "hud/Setting/hud.farm.icon_rect": 44;
+  "hud/Setting/hud.partner.area": 45;
+  "hud/Setting/hud.partner.revision": 46;
+  "hud/Setting/hud.partner.x": 47;
+  "hud/Setting/hud.partner.y": 48;
+  "hud/Setting/hud.partner.visible": 49;
+  "hud/Setting/hud.partner.evolving": 50;
+  "hud/Setting/hud.minimap_allowed": 51;
+  "hud/Setting/hud.minimap_covered": 52;
+  "hud/Setting/battle.active": 53;
+  "hud/Setting/screen_fade": 54;
+  "hud/Setting/map_title_key": 55;
+  "hud/Setting/shop_job.shown": 56;
+  "hud/Setting/shop_job.tally": 57;
+  "hud/Setting/shop_job.goal": 58;
+  "hud/Setting/shop_job.better_pay": 59;
+  "hud/Setting/shop_job.customers": 60;
+  "hud/Setting/shop_job.customer": 61;
+  "hud/Setting/shop_job.top": 62;
+  "hud/Setting/shop_job.bonus": 63;
+  "hud/Setting/shop_job.bonus_icon": 64;
+  "hud/Setting/shop_job.bonus_icon_rect": 65;
+  "hud/Setting/shop_job.tier": 66;
+  "hud/Setting/shop_job.improved": 67;
+  "hud/Setting/shop_job.revision": 68;
+  "hud/Option/minimap": 69;
+  "hud/Option/minimap_size": 70;
+  "hud/Option/digital_time": 71;
+  "hud/Option/need_bubble_stack": 72;
+  "hud/Option/need_bubble_style": 73;
+  "hud/Option/need_meters": 74;
+  "hud/Option/care_menu": 75;
+  "hud/Option/care_bubbles": 76;
+  "hud/Option/danger_alert": 77;
+  "hud/Option/farm_bubble": 78;
+  "hud/Command/open_menu": 79;
+  "hud/Command/shop_job_rules": 80;
+  "hud/Option/minimap_visible": 81;
+  "pause_menu/Setting/pause_menu.at_title": 82;
+  "pause_menu/Setting/pause_menu.start_page": 83;
+  "pause_menu/Setting/pause_menu.preview_player": 84;
+  "pause_menu/Setting/pause_menu.sleep_enabled": 85;
+  "pause_menu/Setting/pause_menu.praise_enabled": 86;
+  "pause_menu/Setting/pause_menu.fishing": 87;
+  "pause_menu/Setting/hud.clock.year": 88;
+  "pause_menu/Setting/hud.clock.day": 89;
+  "pause_menu/Setting/field.player_x": 90;
+  "pause_menu/Setting/field.player_y": 91;
+  "pause_menu/Setting/tamer_look.offered": 92;
+  "pause_menu/Setting/season": 93;
+  "pause_menu/Setting/player.name": 94;
+  "pause_menu/Setting/player.level": 95;
+  "pause_menu/Setting/player.bits": 96;
+  "pause_menu/Setting/player.seconds": 97;
+  "pause_menu/Setting/player.raised": 98;
+  "pause_menu/Setting/player.medals": 99;
+  "pause_menu/Setting/player.medals.held": 100;
+  "pause_menu/Setting/player.medal.<n>.name": 101;
+  "pause_menu/Setting/player.medal.<n>.line.<n>": 102;
+  "pause_menu/Setting/player.items.held": 103;
+  "pause_menu/Setting/player.cards.copies": 104;
+  "pause_menu/Setting/player.card.<n>.palette": 105;
+  "pause_menu/Setting/player.chart.count": 106;
+  "pause_menu/Setting/player.chart.<n>.id": 107;
+  "pause_menu/Setting/player.chart.<n>.name": 108;
+  "pause_menu/Setting/player.chart.<n>.level": 109;
+  "pause_menu/Setting/player.chart.<n>.source": 110;
+  "pause_menu/Setting/player.chart.<n>.<id>": 111;
+  "pause_menu/Setting/player.chart.<n>.from.<n>": 112;
+  "pause_menu/Setting/player.chart.<n>.to.<n>": 113;
+  "pause_menu/Setting/player.chart.detail.<id>.<n>.<n>": 114;
+  "pause_menu/Setting/player.chart.detail.layout_ready": 115;
+  "pause_menu/Setting/player.chart.detail.paths_ready": 116;
+  "pause_menu/Setting/player.chart.raised": 117;
+  "pause_menu/Setting/player.chart.mega": 118;
+  "pause_menu/Setting/player.chart.partner": 119;
+  "pause_menu/Setting/player.chart.partner_name": 120;
+  "pause_menu/Setting/player.chart.preview": 121;
+  "pause_menu/Setting/player.city.species": 122;
+  "pause_menu/Setting/player.city.levels": 123;
+  "pause_menu/Setting/player.city.points": 124;
+  "pause_menu/Setting/player.city.recruited": 125;
+  "pause_menu/Setting/player.city.ids": 126;
+  "pause_menu/Setting/player.city.residents": 127;
+  "pause_menu/Setting/player.city.total": 128;
+  "pause_menu/Setting/player.city.prosperity": 129;
+  "pause_menu/Setting/player.perks.on": 130;
+  "pause_menu/Setting/player.perks.level.<n>": 131;
+  "pause_menu/Setting/evoreq.version": 132;
+  "pause_menu/Setting/evoreq.ready": 133;
+  "pause_menu/Setting/evoreq.random": 134;
+  "pause_menu/Setting/evoreq.hours": 135;
+  "pause_menu/Setting/evoreq.partner": 136;
+  "pause_menu/Setting/evoreq.partner.<id>": 137;
+  "pause_menu/Setting/evoreq.req.<id>": 138;
+  "pause_menu/Command/open_partner_menu": 139;
+  "pause_menu/Report/pause_menu.portrait": 140;
+  "pause_menu/Report/pause_menu.medal": 141;
+  "pause_menu/Command/praise": 142;
+  "pause_menu/Command/scold": 143;
+  "pause_menu/Command/sleep": 144;
+  "pause_menu/Command/fish": 145;
+  "pause_menu/Command/quick_save": 146;
+  "pause_menu/Command/to_title": 147;
+  "pause_menu/Command/quit": 148;
+  "pause_menu/Command/title_options_back": 149;
+  "pause_menu/Option/language": 150;
+  "pause_menu/Option/fullscreen": 151;
+  "pause_menu/Option/vsync": 152;
+  "pause_menu/Option/ui_scale": 153;
+  "pause_menu/Setting/touch.available": 154;
+  "pause_menu/Setting/refresh_rate.available": 155;
+  "pause_menu/Option/touch_scale": 156;
+  "pause_menu/Option/touch_opacity": 157;
+  "pause_menu/Option/refresh_rate": 158;
+  "pause_menu/Option/ui_skin": 159;
+  "pause_menu/Option/ui_addon": 160;
+  "pause_menu/Setting/ui_addons": 161;
+  "pause_menu/Setting/ui_addon.name.<id>": 162;
+  "pause_menu/Setting/ui_addon.safe": 163;
+  "pause_menu/Option/ui_plugins": 164;
+  "pause_menu/Setting/ui_plugins.count": 165;
+  "pause_menu/Command/ui_addon_reload": 166;
+  "pause_menu/Option/text_font": 167;
+  "pause_menu/Option/walk_control": 168;
+  "pause_menu/Option/autosave": 169;
+  "pause_menu/Option/world_map": 170;
+  "pause_menu/Option/minimap": 171;
+  "pause_menu/Option/minimap_size": 172;
+  "pause_menu/Option/minimap_items": 173;
+  "pause_menu/Option/minimap_enemies": 174;
+  "pause_menu/Option/bulk_trades": 175;
+  "pause_menu/Option/long_names": 176;
+  "pause_menu/Option/optional_partner_name": 177;
+  "pause_menu/Option/evolution_requirements": 178;
+  "pause_menu/Option/canonical_stages": 179;
+  "pause_menu/Option/status_extras": 180;
+  "pause_menu/Option/rare_items": 181;
+  "pause_menu/Option/battle_speed": 182;
+  "pause_menu/Option/game_speed": 183;
+  "pause_menu/Option/battle_bits": 184;
+  "pause_menu/Option/auto_pause": 185;
+  "pause_menu/Option/enemy_hp_bars": 186;
+  "pause_menu/Option/gym_sessions": 187;
+  "pause_menu/Option/quick_battle_start": 188;
+  "pause_menu/Option/difficulty": 189;
+  "pause_menu/Option/shop_job_mode": 190;
+  "pause_menu/Option/battle_system": 191;
+  "pause_menu/Option/battle_start_stance": 192;
+  "pause_menu/Option/coop_difficulty": 193;
+  "pause_menu/Option/coop_open_to_join": 194;
+  "pause_menu/Option/coop_roam": 195;
+  "pause_menu/Option/roaming_rare_chance": 196;
+  "pause_menu/Option/skip_evolution": 197;
+  "pause_menu/Option/fast_tallies": 198;
+  "pause_menu/Option/frame_tall_partner": 199;
+  "pause_menu/Option/walk_as_rookie": 200;
+  "pause_menu/Option/stream_effects": 201;
+  "pause_menu/Option/hold_to_cancel_evolution": 202;
+  "pause_menu/Option/evolution_timer_info": 203;
+  "pause_menu/Option/random_eligible_evolution": 204;
+  "pause_menu/Option/choose_egg_after_lives_lost": 205;
+  "pause_menu/Option/generous_talk": 206;
+  "pause_menu/Option/extra_toilets": 207;
+  "pause_menu/Option/poop_cleanup": 208;
+  "pause_menu/Option/angemon_event_zone": 209;
+  "pause_menu/Option/whamon_in_water": 210;
+  "pause_menu/Option/boosted_techniques": 211;
+  "pause_menu/Option/weather_effects": 212;
+  "pause_menu/Option/wild_evolution": 213;
+  "pause_menu/Option/auto_quality": 214;
+  "pause_menu/Option/graphics_preset": 215;
+  "pause_menu/Setting/graphics.mode": 216;
+  "pause_menu/Setting/graphics.gpu": 217;
+  "pause_menu/Setting/graphics.auto_reason": 218;
+  "pause_menu/Option/render_scale": 219;
+  "pause_menu/Option/frame_limit": 220;
+  "pause_menu/Option/smooth_motion": 221;
+  "pause_menu/Option/hd_scenery": 222;
+  "pause_menu/Option/scenery_quality": 223;
+  "pause_menu/Option/antialiasing": 224;
+  "pause_menu/Option/texture_filter": 225;
+  "pause_menu/Option/model_characters": 226;
+  "pause_menu/Option/widescreen_pictures": 227;
+  "pause_menu/Option/enhanced_lighting": 228;
+  "pause_menu/Option/vivid_colors": 229;
+  "pause_menu/Option/shadows": 230;
+  "pause_menu/Option/chibi_style": 231;
+  "pause_menu/Option/weather": 232;
+  "pause_menu/Option/seasons": 233;
+  "pause_menu/Option/music_volume": 234;
+  "pause_menu/Option/effects_volume": 235;
+  "pause_menu/Option/continuous_music": 236;
+  "pause_menu/Option/reverb": 237;
+  "pause_menu/Option/translated_signs": 238;
+  "pause_menu/Option/digital_time": 239;
+  "pause_menu/Option/save_notice": 240;
+  "pause_menu/Option/need_bubble_stack": 241;
+  "pause_menu/Option/need_bubble_style": 242;
+  "pause_menu/Option/need_meters": 243;
+  "pause_menu/Option/care_menu": 244;
+  "pause_menu/Option/care_bubbles": 245;
+  "pause_menu/Option/sprint": 246;
+  "pause_menu/Option/battle_bag_filter": 247;
+  "pause_menu/Option/menu_vitals": 248;
+  "pause_menu/Option/farm_bubble": 249;
+  "pause_menu/Option/danger_alert": 250;
+  "pause_menu/Option/damage_arrows": 251;
+  "pause_menu/Option/shop_job_bar": 252;
+  "pause_menu/Option/name_spacing": 253;
+  "pause_menu/Option/shop_extras": 254;
+  "pause_menu/Option/remember_chart_place": 255;
+  "pause_menu/Option/animated_icons": 256;
+  "pause_menu/Option/favorite_food": 257;
+  "pause_menu/Option/reduce_flashes": 258;
+  "pause_menu/Argument/entry": 259;
+  "ui_notice/Setting/ui_addon.problem": 260;
+  "screenshot_notice/Setting/screenshot.file": 261;
+  "stream_notice/Setting/stream.choices": 262;
+  "stream_notice/Setting/stream.tallies": 263;
+  "stream_notice/Setting/stream.seconds": 264;
+  "stream_notice/Setting/stream.fired": 265;
+  "software_notice/Setting/software_mode": 266;
+  "software_notice/Setting/software_notice.kind": 267;
+  "software_notice/Setting/software_notice.reason": 268;
+  "software_notice/Setting/software_notice.<value>": 269;
+  "field_item_notice/Setting/field_item_notice.text": 270;
+  "field_item_notice/Setting/field_item_notice.item": 271;
+  "field_item_notice/Setting/field_item_notice.answer": 272;
+  "field_item_notice/Setting/field_item_notice.phase": 273;
+  "field_item_notice/Setting/field.player_x": 274;
+  "field_item_notice/Setting/field.player_y": 275;
+  "field_item_notice/Command/field_item_notice_ok": 276;
+  "field_item_notice/Command/field_item_notice_closed": 277;
+  "award_notice/Setting/award_notice.lines": 278;
+  "award_notice/Setting/award_notice.color": 279;
+  "award_notice/Setting/award_notice.name": 280;
+  "award_notice/Command/award_notice_ok": 281;
+  "fishing_notice/Setting/fishing_notice.text": 282;
+  "fishing_notice/Setting/fishing_notice.item": 283;
+  "fishing_notice/Setting/fishing_notice.size": 284;
+  "fishing_notice/Command/fishing_notice_ok": 285;
+  "save_indicator/Setting/save_indicator.text": 286;
+  "save_indicator/Setting/save_indicator.opacity": 287;
+  "save_indicator/Setting/save_indicator.lift": 288;
+  "save_indicator/Setting/save_indicator.figure": 289;
+  "evolution_notice/Setting/evolution_notice.cancel": 290;
+  "evolution_notice/Setting/evolution_notice.fill": 291;
+  "evolution_notice/Setting/evolution_notice.life": 292;
+  "evolution_notice/Setting/evolution_notice.stage": 293;
+  "coop_hud/Setting/coop_hud.tag.visible": 294;
+  "coop_hud/Setting/coop_hud.tag.x": 295;
+  "coop_hud/Setting/coop_hud.tag.y": 296;
+  "coop_hud/Setting/coop_hud.tag.name": 297;
+  "coop_hud/Setting/coop_hud.tag.name_key": 298;
+  "coop_hud/Setting/coop_hud.tag.number": 299;
+  "coop_hud/Setting/coop_hud.tag.revision": 300;
+  "coop_hud/Setting/coop_hud.tag.trade": 301;
+  "coop_hud/Setting/coop_hud.tag.training": 302;
+  "coop_hud/Setting/coop_hud.tag.<n>.visible": 303;
+  "coop_hud/Setting/coop_hud.tag.<n>.x": 304;
+  "coop_hud/Setting/coop_hud.tag.<n>.y": 305;
+  "coop_hud/Setting/coop_hud.tag.<n>.name": 306;
+  "coop_hud/Setting/coop_hud.tag.<n>.name_key": 307;
+  "coop_hud/Setting/coop_hud.tag.<n>.number": 308;
+  "coop_hud/Setting/coop_hud.tag.<n>.trade": 309;
+  "coop_hud/Setting/coop_hud.tag.<n>.training": 310;
+  "coop_hud/Setting/coop_hud.notice.shown": 311;
+  "coop_hud/Setting/coop_hud.notice.text": 312;
+  "coop_hud/Setting/coop_hud.notice.name": 313;
+  "coop_hud/Setting/coop_hud.notice.name_key": 314;
+  "coop_hud/Setting/coop_hud.notice.number": 315;
+  "coop_hud/Setting/coop_hud.notice.revision": 316;
+  "coop_hud/Setting/coop_hud.notice.zone_key": 317;
+  "coop_hud/Setting/coop_hud.away.<n>.visible": 318;
+  "coop_hud/Setting/coop_hud.away.<n>.name": 319;
+  "coop_hud/Setting/coop_hud.away.<n>.name_key": 320;
+  "coop_hud/Setting/coop_hud.away.<n>.number": 321;
+  "coop_hud/Setting/coop_hud.away.<n>.zone_key": 322;
+  "coop_hud/Setting/coop_hud.away.revision": 323;
+  "coop_battle/Setting/coop_battle.shown": 324;
+  "coop_battle/Setting/coop_battle.role": 325;
+  "coop_battle/Setting/coop_battle.phase": 326;
+  "coop_battle/Setting/coop_battle.command": 327;
+  "coop_battle/Setting/coop_battle.bag": 328;
+  "coop_battle/Setting/coop_battle.fighter_count": 329;
+  "coop_battle/Setting/coop_battle.fighter.<n>.name_key": 330;
+  "coop_battle/Setting/coop_battle.fighter.<n>.hp": 331;
+  "coop_battle/Setting/coop_battle.fighter.<n>.max_hp": 332;
+  "coop_battle/Setting/coop_battle.fighter.<n>.down": 333;
+  "coop_battle/Setting/coop_battle.fighter.<n>.mp": 334;
+  "coop_battle/Setting/coop_battle.fighter.<n>.max_mp": 335;
+  "coop_battle/Setting/coop_battle.fighter.<n>.side": 336;
+  "coop_battle/Setting/coop_battle.fighter.<n>.mine": 337;
+  "coop_battle/Setting/coop_battle.fighter.<n>.revive_seconds": 338;
+  "coop_battle/Setting/coop_battle.target": 339;
+  "coop_battle/Setting/coop_battle.order_count": 340;
+  "coop_battle/Setting/coop_battle.order.<n>.command": 341;
+  "coop_battle/Setting/coop_battle.order.<n>.label_key": 342;
+  "coop_battle/Setting/coop_battle.item_count": 343;
+  "coop_battle/Setting/coop_battle.item.<n>.id": 344;
+  "coop_battle/Setting/coop_battle.item.<n>.name_key": 345;
+  "coop_battle/Setting/coop_battle.item.<n>.count": 346;
+  "coop_battle/Setting/coop_battle.waiting": 347;
+  "coop_battle/Setting/coop_battle.outcome": 348;
+  "coop_battle/Setting/coop_battle.starter.name": 349;
+  "coop_battle/Setting/coop_battle.starter.name_key": 350;
+  "coop_battle/Setting/coop_battle.starter.number": 351;
+  "coop_battle/Setting/coop_battle.revision": 352;
+  "coop_battle/Command/coop_battle_order": 353;
+  "coop_battle/Command/coop_battle_cheer": 354;
+  "coop_battle/Command/coop_battle_item": 355;
+  "coop_battle/Command/coop_battle_target": 356;
+  "coop_battle/Command/coop_battle_close": 357;
+  "coop_trade/Setting/coop_trade.shown": 358;
+  "coop_trade/Setting/coop_trade.phase": 359;
+  "coop_trade/Setting/coop_trade.other.name": 360;
+  "coop_trade/Setting/coop_trade.other.name_key": 361;
+  "coop_trade/Setting/coop_trade.other.number": 362;
+  "coop_trade/Setting/coop_trade.bag_count": 363;
+  "coop_trade/Setting/coop_trade.bag.<n>.id": 364;
+  "coop_trade/Setting/coop_trade.bag.<n>.name_key": 365;
+  "coop_trade/Setting/coop_trade.bag.<n>.count": 366;
+  "coop_trade/Setting/coop_trade.bag.<n>.offered": 367;
+  "coop_trade/Setting/coop_trade.bag.<n>.tradeable": 368;
+  "coop_trade/Setting/coop_trade.bag.<n>.item_color": 369;
+  "coop_trade/Setting/coop_trade.bag.<n>.icon": 370;
+  "coop_trade/Setting/coop_trade.bag.<n>.icon_rect": 371;
+  "coop_trade/Setting/coop_trade.own_count": 372;
+  "coop_trade/Setting/coop_trade.own.<n>.id": 373;
+  "coop_trade/Setting/coop_trade.own.<n>.name_key": 374;
+  "coop_trade/Setting/coop_trade.own.<n>.count": 375;
+  "coop_trade/Setting/coop_trade.own.<n>.item_color": 376;
+  "coop_trade/Setting/coop_trade.own.<n>.icon": 377;
+  "coop_trade/Setting/coop_trade.own.<n>.icon_rect": 378;
+  "coop_trade/Setting/coop_trade.their_count": 379;
+  "coop_trade/Setting/coop_trade.their.<n>.id": 380;
+  "coop_trade/Setting/coop_trade.their.<n>.name_key": 381;
+  "coop_trade/Setting/coop_trade.their.<n>.count": 382;
+  "coop_trade/Setting/coop_trade.their.<n>.item_color": 383;
+  "coop_trade/Setting/coop_trade.their.<n>.icon": 384;
+  "coop_trade/Setting/coop_trade.their.<n>.icon_rect": 385;
+  "coop_trade/Setting/coop_trade.own_confirmed": 386;
+  "coop_trade/Setting/coop_trade.their_confirmed": 387;
+  "coop_trade/Setting/coop_trade.can_confirm": 388;
+  "coop_trade/Setting/coop_trade.revision": 389;
+  "coop_trade/Command/coop_trade_answer": 390;
+  "coop_trade/Command/coop_trade_add": 391;
+  "coop_trade/Command/coop_trade_take": 392;
+  "coop_trade/Command/coop_trade_confirm": 393;
+  "coop_trade/Command/coop_trade_cancel": 394;
+  "coop_duel/Setting/coop_duel.shown": 395;
+  "coop_duel/Setting/coop_duel.phase": 396;
+  "coop_duel/Setting/coop_duel.other.name": 397;
+  "coop_duel/Setting/coop_duel.other.name_key": 398;
+  "coop_duel/Setting/coop_duel.other.number": 399;
+  "coop_duel/Setting/coop_duel.seconds": 400;
+  "coop_duel/Setting/coop_duel.first.name": 401;
+  "coop_duel/Setting/coop_duel.first.name_key": 402;
+  "coop_duel/Setting/coop_duel.first.number": 403;
+  "coop_duel/Setting/coop_duel.second.name": 404;
+  "coop_duel/Setting/coop_duel.second.name_key": 405;
+  "coop_duel/Setting/coop_duel.second.number": 406;
+  "coop_duel/Setting/coop_duel.revision": 407;
+  "coop_duel/Command/coop_duel_challenge": 408;
+  "coop_duel/Command/coop_duel_answer": 409;
+  "coop_duel/Command/coop_duel_cancel": 410;
+  "money_box/Setting/money_box.money": 411;
+  "money_box/Setting/money_box.bits_key": 412;
+  "money_box/Setting/money_box.revision": 413;
+  "bird_transport/Setting/bird.phase": 414;
+  "bird_transport/Setting/bird.speaker": 415;
+  "bird_transport/Setting/bird.player": 416;
+  "bird_transport/Setting/bird.line_key": 417;
+  "bird_transport/Setting/bird.bits_key": 418;
+  "bird_transport/Setting/bird.money": 419;
+  "bird_transport/Setting/bird.choice": 420;
+  "bird_transport/Setting/bird.cursor": 421;
+  "bird_transport/Setting/bird.total": 422;
+  "bird_transport/Setting/bird.row.<n>.name": 423;
+  "bird_transport/Setting/bird.row.<n>.cost": 424;
+  "bird_transport/Setting/bird.row.<n>.affordable": 425;
+  "bird_transport/Setting/bird.revision": 426;
+  "bird_transport/Command/bird_action": 427;
+  "lives_box/Setting/lives_box.outline": 428;
+  "lives_box/Setting/lives_box.grow": 429;
+  "lives_box/Setting/lives_box.anchor_x": 430;
+  "lives_box/Setting/lives_box.anchor_y": 431;
+  "lives_box/Setting/lives_box.lives": 432;
+  "lives_box/Setting/lives_box.slots": 433;
+  "lives_box/Setting/lives_box.lost_full": 434;
+  "lives_box/Setting/lives_box.revision": 435;
+  "lives_box/Setting/screen_fade": 436;
+  "partner_menu/Setting/partner_menu.start_page": 437;
+  "partner_menu/Setting/partner_menu.filter": 438;
+  "partner_menu/Setting/partner_menu.context": 439;
+  "partner_menu/Setting/partner_menu.extra_presses": 440;
+  "partner_menu/Setting/partner.revision": 441;
+  "partner_menu/Setting/partner.name": 442;
+  "partner_menu/Setting/partner.nickname": 443;
+  "partner_menu/Setting/partner.age": 444;
+  "partner_menu/Setting/partner.weight": 445;
+  "partner_menu/Setting/partner.lives": 446;
+  "partner_menu/Setting/partner.hp": 447;
+  "partner_menu/Setting/partner.max_hp": 448;
+  "partner_menu/Setting/partner.mp": 449;
+  "partner_menu/Setting/partner.max_mp": 450;
+  "partner_menu/Setting/partner.pool.<n>.<id>": 451;
+  "partner_menu/Setting/partner.stat.<n>.<id>": 452;
+  "partner_menu/Setting/partner.meter.<n>.<id>": 453;
+  "partner_menu/Setting/partner.condition.count": 454;
+  "partner_menu/Setting/partner.condition.<n>.key": 455;
+  "partner_menu/Setting/partner.tiredness.<id>": 456;
+  "partner_menu/Setting/partner.care_mistakes": 457;
+  "partner_menu/Setting/partner.battles": 458;
+  "partner_menu/Setting/partner.lifetime_hours": 459;
+  "partner_menu/Setting/partner.evolution.hours": 460;
+  "partner_menu/Setting/partner.evolution.check_hours": 461;
+  "partner_menu/Setting/partner.evolution.hours_left": 462;
+  "partner_menu/Setting/partner.life_short": 463;
+  "partner_menu/Setting/partner.awake.<id>": 464;
+  "partner_menu/Setting/partner.favorite_food": 465;
+  "partner_menu/Setting/partner.weather.likes": 466;
+  "partner_menu/Setting/partner.weather.dislikes": 467;
+  "partner_menu/Setting/partner.traits.on": 468;
+  "partner_menu/Setting/partner.trait.count": 469;
+  "partner_menu/Setting/partner.trait.<n>.id": 470;
+  "partner_menu/Setting/partner.trait.<n>.name": 471;
+  "partner_menu/Setting/partner.trait.<n>.description": 472;
+  "partner_menu/Setting/partner.trait.<n>.species": 473;
+  "partner_menu/Setting/partner.profile.type": 474;
+  "partner_menu/Setting/partner.profile.level": 475;
+  "partner_menu/Setting/partner.profile.active": 476;
+  "partner_menu/Setting/partner.profile.special.<n>": 477;
+  "partner_menu/Setting/partner.technique.<n>.<id>": 478;
+  "partner_menu/Setting/partner.technique.choice.<n>.<id>": 479;
+  "partner_menu/Setting/partner.technique.pages": 480;
+  "partner_menu/Setting/partner.technique.row.<n>.special": 481;
+  "partner_menu/Setting/partner.specialty.<n>.<id>": 482;
+  "partner_menu/Setting/partner.technique.can_finish": 483;
+  "partner_menu/Setting/partner.technique.result": 484;
+  "partner_menu/Setting/partner.care_result": 485;
+  "partner_menu/Setting/bag.revision": 486;
+  "partner_menu/Setting/bag.money": 487;
+  "partner_menu/Setting/bag.slot.count": 488;
+  "partner_menu/Setting/bag.slot.<n>.<id>": 489;
+  "partner_menu/Setting/bag.result": 490;
+  "partner_menu/Setting/bag.result_item": 491;
+  "partner_menu/Setting/bag.throw_pick": 492;
+  "partner_menu/Setting/field.player_x": 493;
+  "partner_menu/Setting/field.player_y": 494;
+  "partner_menu/Report/partner_menu.portrait": 495;
+  "partner_menu/Command/bag_use": 496;
+  "partner_menu/Command/bag_drop": 497;
+  "partner_menu/Command/bag_move": 498;
+  "partner_menu/Command/bag_sort": 499;
+  "partner_menu/Command/partner_toggle_technique": 500;
+  "partner_menu/Command/partner_praise": 501;
+  "partner_menu/Command/partner_scold": 502;
+  "partner_menu/Option/language": 503;
+  "partner_menu/Option/status_extras": 504;
+  "partner_menu/Option/evolution_timer_info": 505;
+  "partner_menu/Option/battle_bag_filter": 506;
+  "partner_menu/Option/favorite_food": 507;
+  "skin_picker/Option/ui_skin": 508;
+  "skin_picker/Command/ui_skin_preview": 509;
+  "skin_picker/Command/skin_picker_done": 510;
+  "story/Setting/story_textbox.revision": 511;
+  "story/Setting/story_textbox.open": 512;
+  "story/Setting/story_textbox.kind": 513;
+  "story/Setting/story_textbox.columns": 514;
+  "story/Setting/story_textbox.rows": 515;
+  "story/Setting/story_textbox.opening": 516;
+  "story/Setting/story_textbox.origin_x": 517;
+  "story/Setting/story_textbox.origin_y": 518;
+  "story/Setting/story_textbox.prompt": 519;
+  "story/Setting/story_textbox.cursor_row": 520;
+  "story/Setting/story_textbox.cursor_columns": 521;
+  "story/Setting/story_textbox.row_count": 522;
+  "story/Setting/story_textbox.top": 523;
+  "story/Setting/story_textbox.row.<n>.runs": 524;
+  "story/Setting/story_textbox.row.<n>.run.<n>.text": 525;
+  "story/Setting/story_textbox.row.<n>.run.<n>.color": 526;
+  "story/Setting/story_textbox.speaker": 527;
+  "story/Setting/story_textbox.speaker_kind": 528;
+  "story/Setting/story_textbox.options": 529;
+  "story/Setting/story_textbox.first_option": 530;
+  "story/Setting/story_textbox.input": 531;
+  "story/Setting/story_textbox.page": 532;
+  "story/Command/story_advance": 533;
+  "story/Command/story_choose": 534;
+  "story/Command/story_cancel": 535;
+  "story/Query/story.input": 536;
+  "story/Query/story.textbox": 537;
+  "story/Query/story.choice": 538;
+  "story/Action/story.advance": 539;
+  "story/Action/story.choose": 540;
+  "story/Action/story.cancel": 541;
+  "story/Event/story.changed": 542;
+  "story/Event/story.text": 543;
+  "story/Event/story.input": 544;
+  "dialog/Setting/dialog.revision": 545;
+  "dialog/Setting/dialog.text": 546;
+  "dialog/Setting/dialog.file": 547;
+  "dialog/Setting/dialog.question": 548;
+  "dialog/Setting/dialog.start_on_yes": 549;
+  "dialog/Setting/dialog.at_title": 550;
+  "dialog/Command/dialog_answer": 551;
+  "dialog/Query/dialog.state": 552;
+  "dialog/Query/dialog.options": 553;
+  "dialog/Query/dialog.is_open": 554;
+  "dialog/Action/dialog.answer": 555;
+  "dialog/Action/dialog.cancel": 556;
+  "dialog/Event/dialog.changed": 557;
+  "naming/Setting/naming_box.revision": 558;
+  "naming/Setting/naming_box.title": 559;
+  "naming/Setting/naming_box.length": 560;
+  "naming/Setting/naming_box.name.<n>": 561;
+  "naming/Setting/naming_box.rows": 562;
+  "naming/Setting/naming_box.columns": 563;
+  "naming/Setting/naming_box.cell.<n>.<n>": 564;
+  "naming/Setting/naming_box.cursor_row": 565;
+  "naming/Setting/naming_box.cursor_column": 566;
+  "naming/Setting/naming_box.cursor_button": 567;
+  "naming/Setting/naming_box.pages": 568;
+  "naming/Setting/naming_box.page": 569;
+  "naming/Setting/naming_box.page_name": 570;
+  "naming/Command/naming_write": 571;
+  "naming/Command/naming_erase": 572;
+  "naming/Command/naming_accept": 573;
+  "naming/Query/naming.is_open": 574;
+  "naming/Query/naming.state": 575;
+  "naming/Query/naming.cell": 576;
+  "naming/Action/naming.write": 577;
+  "naming/Action/naming.erase": 578;
+  "naming/Action/naming.accept": 579;
+  "naming/Event/naming.changed": 580;
+  "clock/Query/clock.now": 581;
+  "clock/Event/clock.changed": 582;
+  "field/Query/field.fade": 583;
+  "field/Query/field.map_title": 584;
+  "field/Query/field.minimap": 585;
+  "field/Query/field.player": 586;
+  "field/Query/field.shop_job": 587;
+  "field/Event/field.fade": 588;
+  "field/Event/field.map_title": 589;
+  "field/Event/field.minimap": 590;
+  "field/Query/field.dangers": 591;
+  "field/Event/field.shop_job": 592;
+  "field/Event/field.danger": 593;
+  "field/Query/field.farm_bubble": 594;
+  "field/Event/field.farm": 595;
+  "partner/Query/partner.status": 596;
+  "partner/Query/partner.needs": 597;
+  "partner/Query/partner.alerts": 598;
+  "partner/Query/partner.care": 599;
+  "partner/Query/partner.gauges": 600;
+  "partner/Query/partner.bubble": 601;
+  "partner/Query/partner.extras": 602;
+  "partner/Action/partner.praise": 603;
+  "partner/Action/partner.scold": 604;
+  "partner/Action/partner.toggle_technique": 605;
+  "partner/Event/partner.changed": 606;
+  "partner/Event/partner.bubble_moved": 607;
+  "bag/Query/bag.count": 608;
+  "bag/Query/bag.money": 609;
+  "bag/Query/bag.field": 610;
+  "bag/Query/bag.slot": 611;
+  "bag/Query/bag.result": 612;
+  "bag/Action/bag.use": 613;
+  "bag/Action/bag.drop": 614;
+  "bag/Action/bag.move": 615;
+  "bag/Action/bag.sort": 616;
+  "bag/Event/bag.changed": 617;
+  "bag/Event/bag.result": 618;
+  "player/Query/player.profile": 619;
+  "player/Query/player.medals": 620;
+  "player/Query/player.city": 621;
+  "options/Query/options.list": 622;
+  "options/Query/options.get": 623;
+  "options/Query/options.value_of": 624;
+  "options/Action/options.set": 625;
+  "options/Query/options.variant": 626;
+  "options/Query/options.locked": 627;
+  "options/Setting/options.variant": 628;
+  "options/Setting/options.locked.<name>": 629;
+  "options/Event/options.changed": 630;
+  "battle/Setting/battle.revision": 631;
+  "battle/Setting/battle.phase": 632;
+  "battle/Setting/battle.frame_seconds": 633;
+  "battle/Setting/battle.fast": 634;
+  "battle/Setting/battle.menu.count": 635;
+  "battle/Setting/battle.menu.<n>.command": 636;
+  "battle/Setting/battle.menu.<n>.label": 637;
+  "battle/Setting/battle.menu.<n>.icon": 638;
+  "battle/Setting/battle.menu.<n>.available": 639;
+  "battle/Setting/battle.menu.<n>.current": 640;
+  "battle/Setting/battle.menu.<n>.mp_cost": 641;
+  "battle/Setting/battle.menu.<n>.problem": 642;
+  "battle/Setting/battle.menu.<n>.area": 643;
+  "battle/Setting/battle.menu.<n>.friendly_fire": 644;
+  "battle/Setting/battle.menu.<n>.icon_image": 645;
+  "battle/Setting/battle.menu.motion": 646;
+  "battle/Setting/battle.menu.top": 647;
+  "battle/Setting/battle.menu.bottom": 648;
+  "battle/Setting/battle.menu.blink": 649;
+  "battle/Setting/battle.bars.hp_x": 650;
+  "battle/Setting/battle.bars.mp_x": 651;
+  "battle/Setting/battle.fighter.count": 652;
+  "battle/Setting/battle.fighter.<n>.name": 653;
+  "battle/Setting/battle.fighter.<n>.status": 654;
+  "battle/Setting/battle.fighter.<n>.hp": 655;
+  "battle/Setting/battle.fighter.<n>.max_hp": 656;
+  "battle/Setting/battle.fighter.<n>.mp": 657;
+  "battle/Setting/battle.fighter.<n>.max_mp": 658;
+  "battle/Setting/battle.fighter.<n>.fainted": 659;
+  "battle/Setting/battle.fighter.<n>.hp_bar": 660;
+  "battle/Setting/battle.fighter.<n>.id": 661;
+  "battle/Setting/battle.fighter.<n>.tag": 662;
+  "battle/Setting/battle.fighter.<n>.targeted": 663;
+  "battle/Setting/battle.fighter.<n>.queued": 664;
+  "battle/Setting/battle.ally.count": 665;
+  "battle/Setting/battle.ally.<n>.name": 666;
+  "battle/Setting/battle.ally.<n>.status": 667;
+  "battle/Setting/battle.ally.<n>.hp": 668;
+  "battle/Setting/battle.ally.<n>.max_hp": 669;
+  "battle/Setting/battle.ally.<n>.mp": 670;
+  "battle/Setting/battle.ally.<n>.max_mp": 671;
+  "battle/Setting/battle.ally.<n>.fainted": 672;
+  "battle/Setting/battle.ally.<n>.hp_bar": 673;
+  "battle/Setting/battle.ally.<n>.revive_seconds": 674;
+  "battle/Setting/battle.ally.<n>.order": 675;
+  "battle/Setting/battle.ally.<n>.throw_target": 676;
+  "battle/Setting/battle.finisher.progress": 677;
+  "battle/Setting/battle.finisher.goal": 678;
+  "battle/Setting/battle.finisher.ready": 679;
+  "battle/Setting/battle.finisher.charging": 680;
+  "battle/Setting/battle.finisher.charge": 681;
+  "battle/Setting/battle.finisher.gauge": 682;
+  "battle/Setting/battle.revive_seconds": 683;
+  "battle/Setting/battle.match_seconds": 684;
+  "battle/Setting/battle.weather.kind": 685;
+  "battle/Setting/battle.weather.up.count": 686;
+  "battle/Setting/battle.weather.up.<n>.name": 687;
+  "battle/Setting/battle.weather.down.count": 688;
+  "battle/Setting/battle.weather.down.<n>.name": 689;
+  "battle/Setting/battle.bag.available": 690;
+  "battle/Setting/battle.bag.open": 691;
+  "battle/Setting/battle.folder.active": 692;
+  "battle/Setting/battle.folder.move": 693;
+  "battle/Setting/battle.folder.phase": 694;
+  "battle/Setting/battle.folder.phase_percent": 695;
+  "battle/Setting/battle.folder.queue.count": 696;
+  "battle/Setting/battle.folder.queue.<n>.move": 697;
+  "battle/Setting/battle.folder.queue.<n>.target": 698;
+  "battle/Setting/battle.folder.queue.<n>.tag": 699;
+  "battle/Setting/battle.folder.active_target": 700;
+  "battle/Setting/battle.folder.active_tag": 701;
+  "battle/Setting/battle.folder.committed": 702;
+  "battle/Setting/battle.folder.stance": 703;
+  "battle/Setting/battle.folder.broken_seconds": 704;
+  "battle/Setting/battle.folder.stance_delay_seconds": 705;
+  "battle/Setting/battle.folder.bar": 706;
+  "battle/Setting/battle.folder.bar_max": 707;
+  "battle/Setting/battle.folder.broken": 708;
+  "battle/Setting/battle.folder.target": 709;
+  "battle/Setting/battle.folder.target_tag": 710;
+  "battle/Setting/battle.folder.notice": 711;
+  "battle/Setting/battle.folder.notice_move": 712;
+  "battle/Setting/battle.folder.notice_reason": 713;
+  "battle/Setting/battle.folder.notice_by": 714;
+  "battle/Setting/battle.item_in_flight": 715;
+  "battle/Setting/battle.end.outcome": 716;
+  "battle/Setting/battle.end.count": 717;
+  "battle/Setting/battle.end.<n>.parts": 718;
+  "battle/Setting/battle.end.<n>.name": 719;
+  "battle/Setting/battle.end.<n>.subject": 720;
+  "battle/Setting/battle.end.<n>.amount": 721;
+  "battle/Setting/battle.end.stat.<n>.value": 722;
+  "battle/Setting/battle.end.stat.<n>.max": 723;
+  "battle/Setting/battle.end.gain.<n>.value": 724;
+  "battle/Setting/battle.end.bits": 725;
+  "battle/Setting/battle.end.money": 726;
+  "battle/Setting/battle.end.count_delay_frames": 727;
+  "battle/Setting/battle.end.wait_frames": 728;
+  "battle/Setting/battle.intro.revision": 729;
+  "battle/Setting/battle.intro.step": 730;
+  "battle/Setting/battle.intro.anger.<n>.shown": 731;
+  "battle/Setting/battle.intro.anger.<n>.x": 732;
+  "battle/Setting/battle.intro.anger.<n>.y": 733;
+  "battle/Setting/battle.intro.anger.scale": 734;
+  "battle/Setting/battle.intro.flee.<n>.shown": 735;
+  "battle/Setting/battle.intro.flee.<n>.x": 736;
+  "battle/Setting/battle.intro.flee.<n>.y": 737;
+  "battle/Setting/battle.intro.flash": 738;
+  "battle/Setting/battle.intro.pieces": 739;
+  "battle/Setting/battle.damage.revision": 740;
+  "battle/Setting/battle.damage.numbers": 741;
+  "battle/Setting/battle.damage.advantages": 742;
+  "battle/Option/damage_arrows": 743;
+  "battle/Setting/battle.hp_bars.revision": 744;
+  "battle/Setting/battle.hp_bars.always": 745;
+  "battle/Setting/battle.hp_bars": 746;
+  "battle/Setting/battle.markers": 747;
+  "battle/Setting/battle.death_countdown": 748;
+  "battle/Setting/battle.stun_signs": 749;
+  "battle/Setting/battle.shout.revision": 750;
+  "battle/Setting/battle.shout.shown": 751;
+  "battle/Setting/battle.shout.text": 752;
+  "battle/Setting/battle.shout.anchor_x": 753;
+  "battle/Setting/battle.shout.anchor_y": 754;
+  "battle/Setting/battle.shout.node_x": 755;
+  "battle/Setting/battle.shout.node_y": 756;
+  "battle/Setting/battle.shout.y": 757;
+  "battle/Setting/battle.shout.hop": 758;
+  "battle/Setting/battle.shout.scale": 759;
+  "battle/Command/battle_command": 760;
+  "battle/Command/battle_bag_open": 761;
+  "battle/Command/battle_bag_close": 762;
+  "battle/Command/battle_charge": 763;
+  "battle/Command/battle_close": 764;
+  "battle/Command/battle_end_count": 765;
+  "battle/Command/battle_end_counted": 766;
+  "battle/Query/battle.state": 767;
+  "battle/Query/battle.fighters": 768;
+  "battle/Query/battle.allies": 769;
+  "battle/Query/battle.commands": 770;
+  "battle/Query/battle.finisher": 771;
+  "battle/Query/battle.folder": 772;
+  "battle/Query/battle.strip": 773;
+  "battle/Query/battle.intro": 774;
+  "battle/Query/battle.numbers": 775;
+  "battle/Query/battle.hp_bars": 776;
+  "battle/Query/battle.markers": 777;
+  "battle/Query/battle.stun_signs": 778;
+  "battle/Query/battle.death_countdown": 779;
+  "battle/Query/battle.shout": 780;
+  "battle/Query/battle.result": 781;
+  "battle/Query/battle.match": 782;
+  "battle/Action/battle.command": 783;
+  "battle/Action/battle.charge": 784;
+  "battle/Action/battle.open_bag": 785;
+  "battle/Action/battle.close_bag": 786;
+  "battle/Action/battle.close": 787;
+  "battle/Action/battle.end_count": 788;
+  "battle/Action/battle.end_counted": 789;
+  "battle/Event/battle.started": 790;
+  "battle/Event/battle.ended": 791;
+  "battle/Event/battle.phase": 792;
+  "battle/Event/battle.changed": 793;
+  "battle/Event/battle.speed": 794;
+  "battle/Event/battle.strip_moved": 795;
+  "battle/Event/battle.intro": 796;
+  "battle/Event/battle.numbers": 797;
+  "battle/Event/battle.overlays": 798;
+  "battle/Event/battle.shout": 799;
+  "battle/Event/battle.match": 800;
+  "battle/Command/battle_throw": 801;
+  "tournament_match/Setting/tournament_match.revision": 802;
+  "tournament_match/Setting/tournament_match.shown": 803;
+  "tournament_match/Setting/tournament_match.name": 804;
+  "tournament_match/Setting/tournament_match.name_y": 805;
+  "tournament_match/Setting/tournament_match.stats": 806;
+  "tournament_match/Setting/tournament_match.counted": 807;
+  "tournament_match/Setting/tournament_match.stat.<n>.label": 808;
+  "tournament_match/Setting/tournament_match.stat.<n>.value": 809;
+  "tournament_match/Setting/tournament_match.stat.<n>.width": 810;
+  "tournament_match/Setting/tournament_match.time_up": 811;
+  "tournament_match/Setting/tournament_match.time_up_label": 812;
+  "tournament_match/Setting/tournament_match.box": 813;
+  "tournament_match/Setting/tournament_match.partner": 814;
+  "tournament_match/Setting/tournament_match.rival": 815;
+  "tournament_match/Setting/tournament_match.damage_label": 816;
+  "tournament_match/Setting/tournament_match.dealt": 817;
+  "tournament_match/Setting/tournament_match.taken": 818;
+  "tournament_match/Setting/tournament_match.wipe.<n>": 819;
+  "versus/Setting/versus.revision": 820;
+  "versus/Setting/versus.view": 821;
+  "versus/Setting/versus.cursor": 822;
+  "versus/Setting/versus.battles": 823;
+  "versus/Setting/versus.choice": 824;
+  "versus/Setting/versus.choices": 825;
+  "versus/Setting/versus.arena": 826;
+  "versus/Setting/versus.arena_choice": 827;
+  "versus/Setting/versus.arenas": 828;
+  "versus/Setting/versus.code": 829;
+  "versus/Setting/versus.stage": 830;
+  "versus/Setting/versus.typed": 831;
+  "versus/Setting/versus.bad_entry": 832;
+  "versus/Setting/versus.saves": 833;
+  "versus/Setting/versus.save.<n>.player": 834;
+  "versus/Setting/versus.save.<n>.nickname": 835;
+  "versus/Setting/versus.save.<n>.partners": 836;
+  "versus/Setting/versus.save.<n>.usable": 837;
+  "versus/Setting/versus.partners": 838;
+  "versus/Setting/versus.partner.<n>.name": 839;
+  "versus/Setting/versus.partner.<n>.species": 840;
+  "versus/Setting/versus.partner.<n>.stats": 841;
+  "versus/Setting/versus.partner.<n>.picked": 842;
+  "versus/Setting/versus.picks": 843;
+  "versus/Setting/versus.pick.<n>.name": 844;
+  "versus/Setting/versus.local": 845;
+  "versus/Setting/versus.round": 846;
+  "versus/Setting/versus.wins.<n>": 847;
+  "versus/Setting/versus.clock": 848;
+  "versus/Setting/versus.stalled": 849;
+  "versus/Setting/versus.leave_asked": 850;
+  "versus/Setting/versus.blink": 851;
+  "versus/Setting/versus.f.<n>.hp": 852;
+  "versus/Setting/versus.f.<n>.max_hp": 853;
+  "versus/Setting/versus.f.<n>.mp": 854;
+  "versus/Setting/versus.f.<n>.max_mp": 855;
+  "versus/Setting/versus.f.<n>.segments": 856;
+  "versus/Setting/versus.f.<n>.finisher_ready": 857;
+  "versus/Setting/versus.f.<n>.menu": 858;
+  "versus/Setting/versus.f.<n>.hover": 859;
+  "versus/Setting/versus.f.<n>.menu.<n>.icon": 860;
+  "versus/Setting/versus.f.<n>.menu.<n>.icon_image": 861;
+  "versus/Setting/versus.f.<n>.command_name": 862;
+  "versus/Setting/versus.log": 863;
+  "versus/Setting/versus.log.<n>.key": 864;
+  "versus/Setting/versus.log.<n>.who": 865;
+  "versus/Setting/versus.log.<n>.what": 866;
+  "versus/Setting/versus.log.<n>.amount": 867;
+  "versus/Setting/versus.results": 868;
+  "versus/Setting/versus.result.<n>.outcome": 869;
+  "versus/Setting/versus.winner": 870;
+  "versus/Setting/versus.error_key": 871;
+  "versus/Setting/versus.error_detail": 872;
+  "versus/Setting/versus.show": 873;
+  "versus/Setting/versus.score.round": 874;
+  "versus/Setting/versus.score.offset": 875;
+  "versus/Setting/versus.score.flash": 876;
+  "versus/Setting/versus.score.black": 877;
+  "versus/Setting/versus.score.results": 878;
+  "versus/Setting/versus.score.result.<n>": 879;
+  "versus/Setting/versus.score.wins.<n>": 880;
+  "versus/Setting/versus.score.losses.<n>": 881;
+  "versus/Setting/versus.score.face.<n>.<n>": 882;
+  "versus/Command/versus_action": 883;
+  "versus/Query/versus.state": 884;
+  "versus/Query/versus.setup": 885;
+  "versus/Query/versus.connection": 886;
+  "versus/Query/versus.entry": 887;
+  "versus/Query/versus.saves": 888;
+  "versus/Query/versus.lineup": 889;
+  "versus/Query/versus.fighters": 890;
+  "versus/Query/versus.log": 891;
+  "versus/Query/versus.results": 892;
+  "versus/Query/versus.score": 893;
+  "versus/Query/versus.error": 894;
+  "versus/Action/versus.step": 895;
+  "versus/Action/versus.pick": 896;
+  "versus/Event/versus.changed": 897;
+  "online/Setting/online.revision": 898;
+  "online/Setting/online.open": 899;
+  "online/Setting/online.sample": 900;
+  "online/Setting/online.sample_offered": 901;
+  "online/Setting/online.list.state": 902;
+  "online/Setting/online.list.error": 903;
+  "online/Setting/online.rooms": 904;
+  "online/Setting/online.room.<n>.id": 905;
+  "online/Setting/online.room.<n>.name": 906;
+  "online/Setting/online.room.<n>.name_key": 907;
+  "online/Setting/online.room.<n>.mode": 908;
+  "online/Setting/online.room.<n>.players": 909;
+  "online/Setting/online.room.<n>.capacity": 910;
+  "online/Setting/online.room.<n>.ping": 911;
+  "online/Setting/online.room.<n>.joinable": 912;
+  "online/Setting/online.room.<n>.code": 913;
+  "online/Setting/online.room.<n>.message": 914;
+  "online/Setting/online.room.<n>.host_name": 915;
+  "online/Setting/online.room.<n>.state": 916;
+  "online/Setting/online.field": 917;
+  "online/Setting/online.filter": 918;
+  "online/Setting/online.code": 919;
+  "online/Setting/online.code_length": 920;
+  "online/Setting/online.quick": 921;
+  "online/Setting/online.notice": 922;
+  "online/Setting/online.can_retry": 923;
+  "online/Setting/online.profile.name": 924;
+  "online/Setting/online.profile.named": 925;
+  "online/Setting/online.profile.icon": 926;
+  "online/Setting/online.profile.wins": 927;
+  "online/Setting/online.profile.losses": 928;
+  "online/Setting/online.profile.draft": 929;
+  "online/Setting/online.profile.relay_only": 930;
+  "online/Setting/online.icons": 931;
+  "online/Setting/online.icon.<n>.id": 932;
+  "online/Setting/online.modes": 933;
+  "online/Setting/online.mode.<n>.id": 934;
+  "online/Setting/online.mode.<n>.available": 935;
+  "online/Setting/online.current.active": 936;
+  "online/Setting/online.current.code": 937;
+  "online/Setting/online.current.name": 938;
+  "online/Setting/online.current.name_key": 939;
+  "online/Setting/online.current.host": 940;
+  "online/Setting/online.current.listed": 941;
+  "online/Setting/online.current.phase": 942;
+  "online/Setting/online.current.mode": 943;
+  "online/Setting/online.current.capacity": 944;
+  "online/Setting/online.current.error": 945;
+  "online/Setting/online.current.can_start": 946;
+  "online/Setting/online.current.can_ready": 947;
+  "online/Setting/online.current.ready": 948;
+  "online/Setting/online.current.members": 949;
+  "online/Setting/online.current.in_progress": 950;
+  "online/Setting/online.current.open_to_join": 951;
+  "online/Setting/online.current.coop_difficulty": 952;
+  "online/Setting/online.current.coop_roam": 953;
+  "online/Setting/online.member.<n>.name": 954;
+  "online/Setting/online.member.<n>.name_key": 955;
+  "online/Setting/online.member.<n>.icon": 956;
+  "online/Setting/online.member.<n>.host": 957;
+  "online/Setting/online.member.<n>.ready": 958;
+  "online/Setting/online.member.<n>.local": 959;
+  "online/Setting/online.member.<n>.arriving": 960;
+  "online/Command/online_open": 961;
+  "online/Command/online_close": 962;
+  "online/Command/online_refresh": 963;
+  "online/Command/online_field": 964;
+  "online/Command/online_filter": 965;
+  "online/Command/online_code": 966;
+  "online/Command/online_profile_name": 967;
+  "online/Command/online_profile_save": 968;
+  "online/Command/online_profile_icon": 969;
+  "online/Command/online_profile_relay": 970;
+  "online/Command/online_retry": 971;
+  "online/Command/coop_host": 972;
+  "online/Command/online_join": 973;
+  "online/Command/coop_join": 974;
+  "online/Command/online_join_code": 975;
+  "online/Command/online_quick": 976;
+  "online/Command/online_mode": 977;
+  "online/Command/coop_ready": 978;
+  "online/Command/coop_start": 979;
+  "online/Command/online_open_to_join": 980;
+  "online/Command/online_coop_roam": 981;
+  "online/Command/online_leave": 982;
+  "online/Command/online_dismiss": 983;
+  "online/Command/online_sample": 984;
+  "online/Query/online.state": 985;
+  "online/Query/online.profile": 986;
+  "online/Query/online.icons": 987;
+  "online/Query/online.list": 988;
+  "online/Query/online.modes": 989;
+  "online/Query/online.room": 990;
+  "online/Query/online.error_key": 991;
+  "online/Query/online.notice_key": 992;
+  "online/Action/online.open": 993;
+  "online/Action/online.close": 994;
+  "online/Action/online.refresh": 995;
+  "online/Action/online.edit": 996;
+  "online/Action/online.set_filter": 997;
+  "online/Action/online.set_code": 998;
+  "online/Action/online.host": 999;
+  "online/Action/online.join": 1000;
+  "online/Action/online.join_by_code": 1001;
+  "online/Action/online.quick_match": 1002;
+  "online/Action/online.set_mode": 1003;
+  "online/Action/online.set_ready": 1004;
+  "online/Action/online.start": 1005;
+  "online/Action/online.set_open_to_join": 1006;
+  "online/Action/online.set_coop_roam": 1007;
+  "online/Action/online.leave": 1008;
+  "online/Action/online.set_name_draft": 1009;
+  "online/Action/online.save_name": 1010;
+  "online/Action/online.set_icon": 1011;
+  "online/Action/online.set_relay_only": 1012;
+  "online/Action/online.retry": 1013;
+  "online/Action/online.dismiss": 1014;
+  "online/Action/online.set_sample": 1015;
+  "online/Event/online.changed": 1016;
+  "online/Command/coop_open": 1017;
+  "online/Command/coop_connect": 1018;
+  "online/Command/coop_close": 1019;
+  "carer/Setting/poop_care.revision": 1020;
+  "carer/Setting/poop_care.on": 1021;
+  "carer/Setting/poop_care.kit": 1022;
+  "carer/Setting/poop_care.prompt": 1023;
+  "carer/Setting/poop_care.prompt_x": 1024;
+  "carer/Setting/poop_care.prompt_y": 1025;
+  "carer/Setting/poop_care.bag": 1026;
+  "carer/Setting/poop_care.capacity": 1027;
+  "carer/Setting/poop_care.score": 1028;
+  "carer/Setting/poop_care.level": 1029;
+  "carer/Setting/poop_care.level_index": 1030;
+  "carer/Setting/poop_care.level_from": 1031;
+  "carer/Setting/poop_care.level_next": 1032;
+  "carer/Setting/poop_care.progress": 1033;
+  "carer/Setting/poop_care.title": 1034;
+  "carer/Setting/poop_care.popup": 1035;
+  "carer/Setting/poop_care.popup_revision": 1036;
+  "carer/Setting/poop_care.achievement.count": 1037;
+  "carer/Setting/poop_care.achievement.<n>.id": 1038;
+  "carer/Setting/poop_care.achievement.<n>.held": 1039;
+  "carer/Setting/poop_care.achievement.<n>.partner": 1040;
+  "carer/Setting/poop_care.achievement.<n>.progress": 1041;
+  "carer/Setting/poop_care.achievement.<n>.goal": 1042;
+  "carer/Setting/poop_care.legacy.count": 1043;
+  "carer/Setting/poop_care.legacy.<n>.species": 1044;
+  "carer/Setting/poop_care.legacy.<n>.life": 1045;
+  "carer/Setting/poop_care.legacy.<n>.id": 1046;
+  "carer/Setting/poop_care.toast.shown": 1047;
+  "carer/Setting/poop_care.toast.key": 1048;
+  "carer/Setting/poop_care.toast.name": 1049;
+  "carer/Setting/poop_care.toast.thing": 1050;
+  "carer/Setting/poop_care.toast.number": 1051;
+  "carer/Setting/poop_care.toast.revision": 1052;
+  "carer/Query/carer.state": 1053;
+  "carer/Query/carer.notice": 1054;
+  "carer/Query/carer.achievements": 1055;
+  "carer/Query/carer.legacy": 1056;
+  "carer/Event/carer.changed": 1057;
+  "carer/Event/carer.notice": 1058;
+  "weather/Query/weather.battle": 1059;
+  "main_menu/Command/title_landing": 1060;
+  "main_menu/Command/play": 1061;
+  "main_menu/Command/continue": 1062;
+  "main_menu/Command/new_game_plus": 1063;
+  "main_menu/Command/erase": 1064;
+  "main_menu/Command/versus": 1065;
+  "main_menu/Command/title_options": 1066;
+  "main_menu/Command/title_skin_picker": 1067;
+  "save_slots/Command/choose_slot": 1068;
+  "save_slots/Command/play_without_saving": 1069;
+  "save_slots/Command/slots_back": 1070;
+  "new_game_mode/Command/new_game_mode": 1071;
+  "new_game_mode/Command/new_game_mode_back": 1072;
+  "new_game_rules/Command/new_game_rules": 1073;
+  "new_game_rules/Command/new_game_rules_back": 1074;
+  "new_game_randomizer/Command/new_game_randomizer": 1075;
+  "sleep_menu/Command/sleep_only": 1076;
+  "sleep_menu/Command/sleep_and_save": 1077;
+  "sleep_menu/Command/sleep_wake": 1078;
+  "save_machine/Command/save_machine_choose": 1079;
+  "save_machine/Command/save_machine_cancel": 1080;
+  "egg_box/Command/egg_box_move": 1081;
+  "egg_box/Command/egg_box_choose": 1082;
+  "egg_box/Command/egg_box_closed": 1083;
+  "collections/Argument/page": 1084;
+  "collections/Setting/collections.medals.count": 1085;
+  "collections/Setting/collections.medals.held": 1086;
+  "collections/Setting/collections.cups.count": 1087;
+  "collections/Setting/collections.cups.filter": 1088;
+  "collections/Report/collections.medal": 1089;
+  "collections/Report/collections.cup_filter": 1090;
+  "collections/Argument/counter": 1091;
+  "collections/Setting/collections.notice": 1092;
+  "collections/Setting/collections.notice_count": 1093;
+  "collections/Command/collections_enter_cup": 1094;
+  "destination_choice/Command/choose_destination": 1095;
+  "destination_choice/Command/stay_here": 1096;
+  "fishing_bait/Command/choose_bait": 1097;
+  "fishing_bait/Command/no_bait": 1098;
+  "world_map/Command/world_map_go_to": 1099;
+  "world_map/Command/world_map_action": 1100;
+  "shop_menu/Command/shop_next": 1101;
+  "shop_menu/Command/shop_choice": 1102;
+  "shop_menu/Command/shop_cursor": 1103;
+  "shop_menu/Command/shop_pick": 1104;
+  "shop_menu/Command/shop_amount": 1105;
+  "shop_menu/Command/shop_amount_max": 1106;
+  "shop_menu/Command/shop_confirm": 1107;
+  "shop_menu/Command/shop_back": 1108;
+  "shop_haggle/Command/shop_haggle_offer": 1109;
+  "shop_haggle/Command/shop_haggle_talk": 1110;
+  "shop_haggle/Command/shop_haggle_dismiss": 1111;
+  "shop_job_rules/Command/shop_job_rules_close": 1112;
+  "care_menu/Option/care_menu": 1113;
+  "card_shop/Command/card_shop_action": 1114;
+  "merit_shop/Command/merit_shop_action": 1115;
+  "item_keeper/Command/item_keeper_action": 1116;
+  "jukebox/Command/jukebox_action": 1117;
+  "trade_menu/Command/trade_action": 1118;
+  "discard_menu/Command/discard_action": 1119;
+  "tournament_schedule/Command/tournament_schedule_action": 1120;
+  "ds_settings/Command/ds_select": 1121;
+  "touch_layout_editor/Command/touch_layout_edit": 1122;
+  "touch_layout_editor/Command/touch_layout_resize": 1123;
+  "touch_layout_editor/Command/touch_layout_split": 1124;
+  "touch_layout_editor/Command/touch_layout_reset": 1125;
+  "touch_layout_editor/Command/touch_layout_done": 1126;
+  "tamer_look/Setting/tamer_look.part.<slot>": 1127;
+  "tamer_look/Setting/tamer_look.choices.<slot>": 1128;
+  "tamer_look/Command/tamer_look_open": 1129;
+  "tamer_look/Command/tamer_look_next": 1130;
+  "tamer_look/Command/tamer_look_previous": 1131;
+  "tamer_look/Command/tamer_look_done": 1132;
+  "dev_menu/Command/open_dev_menu": 1133;
+  "dev_menu/Command/dev_menu_run": 1134;
+  "dev_menu/Command/dev_menu_close": 1135;
+  "dev_menu/Option/dev_tools": 1136;
+  "dev_menu/Option/free_exploration": 1137;
+}

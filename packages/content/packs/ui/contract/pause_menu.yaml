@@ -128,6 +128,7 @@ entries:
     summary: "The image of a chart cell."
   - kind: Setting
     name: "player.chart.<n>.<id>"
+    index: [any, chart_cell_field]
     value: Number
     summary: "The position of a chart cell and the rectangle of its image (index, x, y, u, v)."
   - kind: Setting
@@ -140,6 +141,7 @@ entries:
     summary: "A cell a chart cell evolves into; -1 if none."
   - kind: Setting
     name: "player.chart.detail.<id>.<n>.<n>"
+    index: [chart_detail_table, any, any]
     value: Number
     summary: "The tables of the detail view (lines, colors, sprites, margins)."
   - kind: Setting
@@ -232,10 +234,12 @@ entries:
     summary: "How the partner stands regarding its evolutions."
   - kind: Setting
     name: "evoreq.partner.<id>"
+    index: [species]
     value: Text
     summary: "How the partner meets the requirements of an evolution."
   - kind: Setting
     name: "evoreq.req.<id>"
+    index: [species]
     value: Text
     summary: "A species' evolution requirements, as ranges."
   - kind: Command
@@ -333,6 +337,7 @@ entries:
     summary: "The interfaces offered, ids separated by spaces, default first."
   - kind: Setting
     name: "ui_addon.name.<id>"
+    index: [ui_addon]
     value: Text
     summary: "The name of an interface, from its addon.yaml."
   - kind: Setting

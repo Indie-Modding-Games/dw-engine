@@ -3,7 +3,8 @@ standard library alone so every build host can generate the contract.
 
 A file holds top-level `key: value` lines and `key:` lines followed by a list. A list item is a scalar
 (`- contract/hud.yaml`) or a mapping (`- kind: Setting` and more `key: value` lines indented under it). A value is
-a plain word or a double-quoted string with JSON's escapes. Lines starting with `#` are comments.
+a plain word, a double-quoted string with JSON's escapes or a flow list of those (`[8, need]`, read as a list of
+strings). Lines starting with `#` are comments.
 """
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 KEY_VALUE = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*):(?: (.*))?$")
+FLOW_ITEM = re.compile(r'\s*("(?:[^"\\]|\\.)*"|[^,\[\]"]+?)\s*(,|$)')
 
 
 class ContractYamlError(Exception):
@@ -44,6 +46,21 @@ class Reader:
             raise self.fail(number, f"write {text!r} as a plain word or in double quotes")
         return text
 
+    def value(self, number: int, text: str) -> str | list[str]:
+        text = text.strip()
+        if not text.startswith("["):
+            return self.scalar(number, text)
+        if not text.endswith("]"):
+            raise self.fail(number, "a flow list is not closed with ]")
+        inner, items, position = text[1:-1], [], 0
+        while inner.strip() and position < len(inner):
+            found = FLOW_ITEM.match(inner, position)
+            if found is None:
+                raise self.fail(number, "a flow list holds plain words or quoted strings, separated by commas")
+            items.append(self.scalar(number, found.group(1)))
+            position = found.end()
+        return items
+
     def top_level(self, number: int, line: str) -> None:
         found = KEY_VALUE.match(line)
         if found is None:
@@ -56,7 +73,7 @@ class Reader:
             self.document[key] = self.current_list
         else:
             self.current_list = None
-            self.document[key] = self.scalar(number, value)
+            self.document[key] = self.value(number, value)
         self.current_item = None
 
     def list_item(self, number: int, text: str) -> None:
@@ -78,7 +95,7 @@ class Reader:
         key, value = found.groups()
         if key in self.current_item:
             raise self.fail(number, f"{key} is set twice in one item")
-        self.current_item[key] = self.scalar(number, value)
+        self.current_item[key] = self.value(number, value)
 
     def line(self, number: int, line: str) -> None:
         stripped = line.strip()
