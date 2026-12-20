@@ -13,6 +13,7 @@ The inventory: the player's bag, their money, item use and trading.
 - `InventoryRules.hpp`: the inventory section of a ruleset
 - `InventoryShop.hpp`: the shops' trade
 - `InventoryStacking.hpp`: how items stack in a bag slot
+- `InventoryTools.hpp`: the player page's tool slots: the tool list rules and the tool box
 - `InventoryTrade.hpp`: a co-op trade's swap of items
 - `InventoryUse.hpp`: what came of using an item
 - `InventoryYaml.hpp`: the inventory's state as YAML for its save section

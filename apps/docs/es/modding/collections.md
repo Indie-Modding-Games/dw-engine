@@ -26,6 +26,10 @@ medals:
 Una medalla secreta lleva `hidden: true` y puede llevar una `hint` (clave de texto o texto llano): hasta conseguirla,
 la pantalla de colecciones la llama `???`, muestra solo la pista en lugar de sus líneas y ninguna fila de condiciones.
 
+Una medalla de una opción del motor lleva `option` (el ajuste de la opción, como `poop_cleanup`): mientras esa opción
+está apagada, la medalla no aparece en la pantalla de colecciones y nunca se da, así que el juego queda igual que sin la
+opción. La medalla `game:master_carer` del paquete la usa.
+
 Una medalla puede subir `tiers` (hasta cuatro, de menor a mayor) sobre la cuenta de su primera condición, que sigue
 contando pasada su meta:
 
@@ -53,7 +57,7 @@ hecha antes del paquete carga bien. Las medallas base mantienen las condiciones 
 |---|---|---|
 | `moves_learned`, `species_raised`, `cards_held` | `first`, `end`, `at_least` | `at_least` de los números en [first, end) están aprendidos, criados o en posesión; todos sin `at_least`; `end` por defecto es la cuenta del ruleset |
 | `stats` | `at_least` o `exactly`: `{hp, mp, offense, defense, speed, brain}` | cada estadística dada pasa la prueba |
-| `money`, `year`, `fish_caught`, `cups_won_count`, `tamer_level`, `medals_held` | `at_least` o `exactly` | el número pasa la prueba |
+| `money`, `year`, `fish_caught`, `cups_won_count`, `tamer_level`, `medals_held`, `carer_level` | `at_least` o `exactly` | el número pasa la prueba (`carer_level`: el nivel de cuidador, 1 el primero, 0 con la limpieza de cacas apagada) |
 | `story_variable` | `variable`, `at_least` o `exactly` | la variable de historia pasa la prueba |
 | `story_trigger` | `trigger` | el disparador de historia está activo |
 | `cups_won` | `cups` | se ganaron todas las copas de la lista |

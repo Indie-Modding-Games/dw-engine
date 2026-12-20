@@ -33,7 +33,7 @@
       }
     },
     "prize": {
-      "description": "Fixed items, gifts drawn for the player (each falls back to the next kind when there is none) and happiness for the partner.",
+      "description": "Fixed items, gifts drawn for the player (each falls back to the next kind when there is none), bits for the player and happiness for the partner.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -52,6 +52,11 @@
               "rare_item"
             ]
           }
+        },
+        "bits": {
+          "description": "Bits paid to the player.",
+          "type": "integer",
+          "minimum": 0
         },
         "happiness": {
           "type": "integer",
@@ -262,6 +267,27 @@
           "description": "Bags emptied into File City bins for Ciudad limpia.",
           "type": "integer",
           "minimum": 1
+        },
+        "rewards": {
+          "description": "Each achievement's reward, by its id.",
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "first_scoop",
+              "hands_on",
+              "sweeper",
+              "cleanup_hero",
+              "full_bag",
+              "clean_city",
+              "spotless_day",
+              "good_neighbour",
+              "tidy_digimon",
+              "always_clean"
+            ]
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/prize"
+          }
         }
       }
     }

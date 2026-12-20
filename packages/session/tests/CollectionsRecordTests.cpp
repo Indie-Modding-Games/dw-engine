@@ -7,6 +7,7 @@
 
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -68,6 +69,15 @@ Collected collected(const TestPacks& packs, bool withRecord = true) {
   return made;
 }
 
+// The table's medal with this id (the game pack adds its own medals next to the test's).
+const dwe::assets::MedalEntry& medalOf(const Collected& made, std::string_view id) {
+  REQUIRE(made.medals->table().has_value());
+  const auto& medals = made.medals->table()->medals;
+  const auto found = std::ranges::find(medals, id, &dwe::assets::MedalEntry::id);
+  REQUIRE(found != medals.end());
+  return *found;
+}
+
 } // namespace
 
 TEST_CASE("a pack's medal is given by its award list and kept by id") {
@@ -75,8 +85,7 @@ TEST_CASE("a pack's medal is given by its award list and kept by id") {
                         {"data/medals.yaml", MedalTable}};
   const auto made = collected(packs);
   REQUIRE(made.medals->table().has_value());
-  REQUIRE(made.medals->table()->medals.size() == 2);
-  const auto& veteran = made.medals->table()->medals[1];
+  const auto& veteran = medalOf(made, "veteran");
   CHECK(veteran.added);
   CHECK(veteran.picture == "texture/test/veteran");
   made.medals->check(*made.game);
@@ -92,6 +101,34 @@ TEST_CASE("a pack's medal is given by its award list and kept by id") {
   // The base medals stay story triggers: the pack's medal takes none.
   CHECK_FALSE(
       made.story->state().trigger(session::FirstMedalTrigger + veteran.index).value_or(false));
+}
+
+TEST_CASE("a medal of a game option is never given while the option is off") {
+  constexpr std::string_view OptionTable = R"(medals:
+- id: "veteran"
+  name: "Veteran"
+  description: ["Reach tamer level 2", "", ""]
+  option: poop_cleanup
+  award:
+  - kind: tamer_level
+    at_least: 2
+)";
+  const TestPacks packs{{"data/digimon.yaml", collectionsDigimonTable},
+                        {"data/medals.yaml", OptionTable}};
+  const auto made = collected(packs);
+  REQUIRE(made.medals->table().has_value());
+  CHECK(medalOf(made, "veteran").option == "poop_cleanup");
+  session::MedalOptions off;
+  off.off.emplace("poop_cleanup");
+  made.medals->setOptions(off);
+  made.game->progress().setTamerLevel(2);
+  made.medals->check(*made.game);
+  CHECK_FALSE(made.record->holdsMedal("veteran"));
+  CHECK_FALSE(made.medals->awardPending());
+
+  made.medals->setOptions({});
+  made.medals->check(*made.game);
+  CHECK(made.record->holdsMedal("veteran"));
 }
 
 TEST_CASE("the collections record travels in the save and an older save loads empty") {

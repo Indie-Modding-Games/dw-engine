@@ -20,6 +20,7 @@ void LocalController::sample(const input::InputState& input, const WalkOrder& wa
   commands.field.cancelTarget = input.wasPressed("cancel");
   commands.field.confirm =
       clickWalksAway ? input.wasPressedByKeyOrPad("confirm") : input.wasPressed("confirm");
+  commands.field.scoop = input.wasPressed("scoop");
   commands.fishing = {.confirmDown = input.isDown("confirm"),
                       .cancelPressed = commands.field.cancelTarget,
                       .cameraDown = input.isDown("alt"),

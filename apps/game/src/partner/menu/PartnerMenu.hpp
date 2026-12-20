@@ -21,6 +21,8 @@ struct DigimonTable;
 namespace dwe::session {
 class CardsAdapter;
 class EvolutionAdapter;
+class PlayerToolsAdapter;
+class PoopCareAdapter;
 class StoryAdapter;
 class WeatherCare;
 } // namespace dwe::session
@@ -76,6 +78,9 @@ struct PartnerMenuDesc {
   const session::EvolutionAdapter* evolution = nullptr;
   // The weather the partner likes and dislikes, for the status page; it may be null.
   const session::WeatherCare* weatherCare = nullptr;
+  // The player page's tool slots and the poop kit's bag; they may be null.
+  const session::PlayerToolsAdapter* tools = nullptr;
+  const session::PoopCareAdapter* care = nullptr;
   // The field's feeding scene, which the bag's Use starts when it can; null: the bag uses the
   // item at once.
   FeedScene* feed = nullptr;
@@ -133,6 +138,8 @@ private:
 
   void show();
   [[nodiscard]] PartnerBag bag() const;
+  // The player page's tool slots (player.tool.*).
+  void publishTools() const;
 
   PartnerMenuDesc desc_;
   State state_;

@@ -9,6 +9,10 @@
 #include <string_view>
 #include <vector>
 
+namespace dwe::session {
+class PoopCareAdapter;
+}
+
 namespace dwe::app {
 
 // The console's and the scripts' debug commands for the partner's care, until the field's toilets
@@ -22,6 +26,8 @@ inline constexpr std::string_view ScoldDebugCommand =
     "scold"; // scold(""): scold, as the care tab's Scold
 inline constexpr std::string_view ClockSpeedCommand =
     "clock_speed"; // clock_speed("<multiplier>"): setSpeed
+inline constexpr std::string_view CarerPointsCommand =
+    "carer_points"; // carer_points("<points>"): the carer score, its levels and prizes
 
 // Queues the care commands the console and the scripts send, and runs them between frames, like the
 // menus' commands.
@@ -32,19 +38,23 @@ public:
 
   // Runs the queued commands on the session, in order; a command that fails is logged and the rest
   // still run. Whether any ran.
-  bool apply(session::GameSession& session);
+  bool apply(session::GameSession& session, session::PoopCareAdapter* carer);
 
   // Whether a command is queued.
   [[nodiscard]] bool pending() const { return !queued_.empty(); }
 
 private:
-  enum class Kind : std::uint8_t { Toilet, Sleep, Train, Scold, ClockSpeed };
+  enum class Kind : std::uint8_t { Toilet, Sleep, Train, Scold, ClockSpeed, CarerPoints };
   struct Queued {
     Kind kind = Kind::Toilet;
     std::string argument;
   };
 
-  static core::Result<void> run(session::GameSession& session, const Queued& command);
+  static core::Result<void> run(session::GameSession& session, session::PoopCareAdapter* carer,
+                                const Queued& command);
+  static core::Result<void> addCarerPoints(session::GameSession& session,
+                                           session::PoopCareAdapter* carer,
+                                           std::string_view argument);
   static core::Result<void> train(session::GameSession& session, std::string_view argument);
   static core::Result<void> setClockSpeed(session::GameSession& session, std::string_view argument);
 

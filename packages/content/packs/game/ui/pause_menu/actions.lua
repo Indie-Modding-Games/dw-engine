@@ -127,6 +127,10 @@ local function tab_action(document, action)
     chart.pick(document, chart.index)
     return true
   end
+  -- Up and down on the player's tab turn the tool slots' page while there are more than four tools.
+  if tab == "player" and (action == "down" or action == "up") then
+    return player_page.step_tools(document, action == "down" and 1 or -1) or nil
+  end
   -- Up and down on the chart's tab turn its page while it has more than one.
   if tab == "chart" and (action == "down" or action == "up") then
     return chart.turn(document, chart.page + (action == "down" and 1 or -1)) or nil
@@ -143,6 +147,13 @@ local function player_action(document, action)
     return true
   end
   local tab = state.player_tab
+  if
+    tab == "player"
+    and (action == "tab_next" or action == "tab_previous")
+    and player_page.step_tools(document, action == "tab_next" and 1 or -1)
+  then
+    return true
+  end
   if tab == "city" and city.selecting then
     return city_action(document, action)
   end
@@ -182,6 +193,15 @@ function pause_actions.page(document, action)
       return handled
     end
   end
+  -- The modern look's player page: left and right turn the tool strip's page.
+  if current == "player" and not original and state.player_tab == "player" then
+    if
+      (action == "left" or action == "right")
+      and player_page.step_tools(document, action == "left" and -1 or 1)
+    then
+      return true
+    end
+  end
   if current == "player" and not state.player_tools_open and original then
     return player_action(document, action)
   end
@@ -208,8 +228,8 @@ end
 -- The original look's main page: the arrows walk its grid of entries.
 function pause_actions.grid(document, action)
   local grid = { "open-items", "open-partner", "open-player", "praise", "scold", "sleep" }
-  if state.fishing() ~= 0 then
-    table.insert(grid, "fish")
+  for _, id in ipairs(pause_entries.top_row()) do
+    grid[#grid + 1] = id
   end
   for index, id in ipairs(grid) do
     if document:get(id):has_focus() then

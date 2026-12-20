@@ -81,12 +81,14 @@
 #panel.on-main #scold { left: 150dp; top: 198dp; }
 #panel.on-main #sleep { left: 255dp; top: 198dp; }
 #panel.on-main #fish { left: 42dp; top: 78dp; }
-#panel.on-main.has-fishing #open-items,
-#panel.on-main.has-fishing #open-partner,
-#panel.on-main.has-fishing #open-player { top: 198dp; }
-#panel.on-main.has-fishing #praise,
-#panel.on-main.has-fishing #scold,
-#panel.on-main.has-fishing #sleep { top: 318dp; }
+#panel.on-main #open-carer { left: 42dp; top: 78dp; }
+#panel.on-main.has-fishing #open-carer { left: 150dp; }
+#panel.on-main.has-top-row #open-items,
+#panel.on-main.has-top-row #open-partner,
+#panel.on-main.has-top-row #open-player { top: 198dp; }
+#panel.on-main.has-top-row #praise,
+#panel.on-main.has-top-row #scold,
+#panel.on-main.has-top-row #sleep { top: 318dp; }
 
 #panel.on-main .field-menu-icon {
 	left: 13dp;
@@ -110,6 +112,8 @@
 .menu-sleep,
 #panel.on-main.icon-flash .field-entry:focus .menu-sleep { decorator: image(menu-sleep-icon contain); }
 #panel.on-main .menu-fish { height: 60dp; padding: 0; }
+/* Carer: the poop kit's bag-and-shovel icon, its 16 pixels at three times over the 60 of the others. */
+#panel.on-main .menu-carer { left: 19dp; top: 15dp; width: 48dp; height: 48dp; padding: 0; }
 
 #panel.on-main .menu-label {
 	top: 84dp;
@@ -697,7 +701,7 @@
 	decorator: image(nb-strip-hp fill);
 }
 #vitals-box .mp .menu-vital-fill { decorator: image(nb-strip-mp fill); }
-#panel.on-main.has-fishing #vitals-box { top: 456dp; }
+#panel.on-main.has-top-row #vitals-box { top: 456dp; }
 
 /* The Perks tab (player level perks): the original's rows as the concept's sunk fields (.pin), the gold label and
    levels reached, the cream perks reached, the rest in the window's dim blue, the current one rimmed in gold. */
@@ -744,3 +748,39 @@
 #panel #player-perks-view .perk-row.current {
 	border-color: #efc63c;
 }
+
+/* The tools' slots past four tools (player.lua: draw_tools): the sheet's solid triangles 9 pixels off each end of
+   the row, the page's number and the poop kit's bag under the boxes in the small face. */
+#panel.on-player .player-tools-arrow {
+	image-color: #efc63c;
+	transform: none;
+}
+
+#panel.on-player .player-tools-arrow:hover {
+	image-color: #f2f0e1;
+}
+
+#panel.on-player .player-tools-arrow.unavailable {
+	image-color: #3a4a5c;
+}
+
+#player-tools-prev {
+	decorator: image(nb-tri-l scale-none center center);
+}
+
+#player-tools-next {
+	decorator: image(nb-tri-r scale-none center center);
+}
+
+#panel.on-player .player-tool-gauge,
+#panel.on-player #player-tools-page {
+	font-family: "Pixel Small";
+	font-size: 26dp;
+	color: #b6e4f7;
+}
+
+#panel.on-player .player-tool-gauge.full {
+	color: #ff8a6a;
+}
+/* The modern list's tool strip: this skin draws the tools in its own slots. */
+#player-tools-line { display: none; }

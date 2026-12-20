@@ -5,7 +5,7 @@
 --
 -- Loaded last: the entry points the markup, the engine and the tests call by name, over the modules
 -- of the scripts before it (state.lua, options.lua, tabs.lua, clock.lua, chart/, player.lua,
--- city.lua, perks.lua, actions.lua).
+-- city.lua, perks.lua, entries.lua, actions.lua).
 
 local state = pause_state
 local tabs = pause_tabs
@@ -19,7 +19,7 @@ local directions = { up = true, down = true, left = true, right = true }
 -- The field menu's entries, whose words are squeezed into the room between their neighbours. A word
 -- wider than its box runs on from the box's left edge, so it is squeezed from there and fills it.
 local field_entries =
-  { "open-items", "open-partner", "open-player", "praise", "scold", "sleep", "fish" }
+  { "open-items", "open-partner", "open-player", "praise", "scold", "sleep", "fish", "open-carer" }
 
 local function refresh(document)
   player_page.refresh_medals(document)
@@ -34,13 +34,7 @@ local function refresh(document)
   for _, id in ipairs(field_entries) do
     fit_text.fit(document:get(id .. "-label"), { document:get(id .. "-text") })
   end
-  document:get("sleep"):set_class("unavailable", not state.can_sleep())
-  document:get("praise"):set_class("unavailable", not state.can_praise())
-  document:get("scold"):set_class("unavailable", not state.can_praise())
-  document:get("panel"):set_class("has-fishing", original and state.fishing() ~= 0)
-  document:get("sleep"):set_class("hidden", false)
-  document:get("fish"):set_class("hidden", state.fishing() == 0)
-  document:get("fish"):set_class("unavailable", state.fishing() ~= 2)
+  pause_entries.mark(document, original)
   local mode = pause_options.minimap_value("minimap-mode")
   document:get("minimap-mode-value"):set_text(t("pause_menu.minimap_mode." .. mode))
   local size = pause_options.minimap_value("minimap-size")
@@ -86,7 +80,7 @@ end
 local function first_focus(name)
   local original = state.original_menu()
   if name == "main" and original then
-    return state.fishing() ~= 0 and "fish" or "open-items"
+    return pause_entries.top_row()[1] or "open-items"
   end
   if name == "player" and original then
     return state.player_tools_open and "player-minimap" or "player-tab-" .. state.player_tab

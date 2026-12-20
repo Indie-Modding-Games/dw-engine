@@ -16,7 +16,8 @@ class PoopCareGifts {
 public:
   explicit PoopCareGifts(const PoopCareSetup& setup) : setup_(&setup) {}
 
-  // Whether the bag and scoop are in the bag.
+  // Whether the player holds the bag and scoop: in the tool box when a tool stands for the kit,
+  // else in the bag.
   [[nodiscard]] bool hasKit() const;
   // Whether the shops sell this item now: the kit, while the cleanup is on and the bag lacks it.
   [[nodiscard]] bool sellsInShop(std::string_view item) const;

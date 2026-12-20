@@ -1,0 +1,15 @@
+# The medals the engine adds to the collections (apps/docs/modding/collections.md): the Master Carer medal of the poop
+# cleanup (option poop_cleanup, rules/original/poop_care.yaml), given on reaching the last carer level. While the
+# option is off the medal is left out of the collections altogether (option), so the game stays the
+# original's.
+medals:
+- id: "game:master_carer"
+  name: "poop_care.medal.name"
+  description: ["poop_care.medal.line_1", "poop_care.medal.line_2", ""]
+  picture: "ui/medals/master_carer"
+  hidden: true
+  hint: "poop_care.medal.hint"
+  option: poop_cleanup
+  award:
+  - kind: carer_level
+    at_least: 5

@@ -7,6 +7,8 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
+#include <map>
 #include <optional>
 #include <set>
 #include <span>
@@ -48,10 +50,12 @@ struct Points {
   std::int32_t leftPenaltyCap = 0;
 };
 
-// Prizes: fixed items, gifts drawn when the level or the streak is reached, and the extras.
+// Prizes: fixed items, gifts drawn when the level, the streak or the achievement is reached, and
+// the extras: bits for the player and happiness for the partner.
 struct Prize {
   std::vector<ItemCount> items;
   std::vector<GiftKind> gifts;
+  std::int32_t bits = 0;
   std::int32_t happiness = 0;
 };
 
@@ -89,6 +93,8 @@ struct AchievementRules {
   std::int32_t hero = 100;
   std::int32_t tidyDays = 3;
   std::int32_t cleanCity = 10;
+  // Each achievement's reward, by its id.
+  std::map<std::string, Prize, std::less<>> rewards{};
 };
 
 struct CarerRules {
@@ -103,6 +109,9 @@ struct CarerRules {
 };
 
 core::Result<CarerRules> parseCarerRules(const ruleset::Section& section);
+
+// An achievement's reward, or nullptr.
+[[nodiscard]] const Prize* achievementReward(const CarerRules& rules, std::string_view id);
 
 // The achievements' ids (text keys poop_care.achievement.<id>).
 namespace achievement {
@@ -174,6 +183,8 @@ struct CarerRecord {
   // The highest level whose prizes were given (0, the first level, has none).
   std::int32_t levelClaimed = 0;
   std::set<std::string> achievements;
+  // The achievements whose rewards were given; the rest are given once on load.
+  std::set<std::string> rewarded{};
   std::set<std::string> binsUsed;
   std::int32_t cityThrows = 0;
   std::vector<OwnPile> piles;
@@ -279,6 +290,7 @@ std::vector<Given> givePrize(CarerRecord& record, const CarerRules& rules, const
 struct LevelPrize {
   std::size_t level = 0;
   std::vector<Given> given;
+  std::int32_t bits = 0;
   std::int32_t happiness = 0;
 };
 std::vector<LevelPrize> claimLevels(CarerRecord& record, const CarerRules& rules, GiftPool& pool);

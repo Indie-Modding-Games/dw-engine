@@ -28,6 +28,9 @@ struct FieldInput {
   // The confirm button was pressed this tick: on a cell of value 80-109 it runs the map's script
   // (tamer.c: checkMapInteraction).
   bool confirm = false;
+  // The scoop key was pressed this tick: the poop kit picks up the pile in its longer reach, or
+  // empties the bag into a bin there (apps/docs/reference/poop-care.md).
+  bool scoop = false;
 };
 
 using PlayerId = std::uint8_t;

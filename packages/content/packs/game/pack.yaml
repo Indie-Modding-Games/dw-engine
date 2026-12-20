@@ -148,6 +148,8 @@ schemas:
     - rules/*/shop_job
   ruleset_poop_care:
     - rules/*/poop_care
+  ruleset_player_tools:
+    - rules/*/player_tools
   ruleset_movies:
     - rules/*/movies
   ruleset_story_lock:

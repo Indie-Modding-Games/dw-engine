@@ -48,6 +48,11 @@ function field.minimap()
   }
 end
 
+-- Whether the field's status panels show: false in battles, events and menus.
+function field.panels_shown()
+  return ui.setting("hud.shown") == true
+end
+
 -- Where the player stands on the window, in percent of its width and height.
 function field.player()
   local x, y = ui.setting("field.player_x"), ui.setting("field.player_y")

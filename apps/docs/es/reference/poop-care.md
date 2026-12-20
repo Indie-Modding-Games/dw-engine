@@ -29,6 +29,14 @@ comerse esa). Los tiempos de las cacas, los baños, los errores de cuidado y la 
 - **Recoger**: junto a una caca la tecla de acción dice «Recoger» (el jugador se agacha con el clip de recoger). Con la
   bolsita llena: «La bolsita está llena: busca una caneca».
 - **Tirar**: junto a una caneca con algo en la bolsita, «Tirar» la vacía.
+- **Tecla de recoger**: X (o la cruceta abajo del mando) hace lo mismo desde más lejos: la caca más cercana a 260
+  unidades (120 con la tecla de acción) o, con algo en la bolsita, la caneca más cercana a 300 (170). El jugador se
+  gira hacia la caca y se agacha; la cuenta de la bolsita salta en el HUD.
+- **Pista de campo**: mientras se tiene el kit y no hay aviso, una flechita en un anillo alrededor del jugador apunta a
+  la caca más cercana del mapa o, con la bolsita llena, a la caneca más cercana. Cada skin la pinta con sus colores.
+- **Casilla de herramienta**: el kit deja la bolsa por su propia casilla en la página del jugador, junto a las cañas,
+  con su propio icono (`icon_image` de `data/items`) y la cuenta de la bolsita debajo. Con más de cuatro herramientas
+  las casillas se pasan de cuatro en cuatro con flechas a los dos lados.
 - El aviso sale encima de la caca o la caneca a la que se refiere. La pulsación que recoge o tira solo hace eso: no
   abre el menú de duelo del cooperativo en el mismo fotograma.
 - **Canecas**: objetos de mapa en `field/trash_bins.yaml` (esquema `field_trash_bins.schema.json`), con nuestro modelo
@@ -66,6 +74,11 @@ Una caneca más es otra línea en `bins`: `{id, maps, position: [x, z], facing, 
 La puntuación nunca baja de 0. Los niveles: Novato 0, Aprendiz 100, Cuidador 300, Experto 700, Maestro cuidador 1500. La
 barra está en la página del compañero (estado), en una caja bajo el panel de la página, y sale unos segundos en el HUD
 cuando cambian los puntos. Al salir de la partida al título o a la sala, el HUD de la recogida se va con ella.
+
+**Pantalla del cuidador**: la entrada Cuidador del menú de pausa (sale mientras se tiene el kit; en la rejilla del
+original comparte una fila de arriba con Pescar) abre la pantalla de la lista en su sección Cuidador: el nivel con su
+barra hasta el siguiente, el premio del siguiente nivel, la racha limpia con su próximo premio y la medalla de Cuidador
+maestro. El estado de la página del compañero la sigue abriendo con la tecla de pestaña siguiente.
 
 El premio de cada nivel llega una sola vez (la partida guarda el último nivel cobrado) y el compañero gana +5 de
 felicidad (nunca disciplina ni estadísticas, así que no compra ninguna evolución):
@@ -107,12 +120,36 @@ son plantillas genéricas en los 9 idiomas (`poop_care.praise.<nivel>.<n>`, con 
 | Digimon pulcro (compañero) | 3 días impecables seguidos en esta vida |
 | Siempre limpio (compañero) | Una vida terminada con todas sus cacas recogidas |
 
+Cada logro da una recompensa, puesta en `achievements.rewards` de `rules/<id>/poop_care.yaml` como un premio (objetos,
+regalos, `bits` para el jugador y felicidad para el compañero; nunca disciplina ni estadísticas):
+
+| Logro | Recompensa |
+|---|---|
+| Primera bolsita | 50 bits |
+| Manos a la obra | 100 bits y un Portable potty |
+| Barrendero | 300 bits y un Super recovery |
+| Héroe de la limpieza | 500 bits y un objeto raro |
+| Bolsita llena | 50 bits y +2 de felicidad |
+| Ciudad limpia | 200 bits y una carta que falte |
+| Día impecable | 50 bits y +2 de felicidad |
+| Buen vecino | 100 bits |
+| Digimon pulcro | +5 de felicidad |
+| Siempre limpio | +5 de felicidad y un Sirloin |
+
 Los logros del compañero son de su vida: al renacer pasan a la lista de legado con la especie. Un aviso sale con cada
-logro; la pantalla de la lista se abre desde el estado de la página del compañero con la tecla de pestaña siguiente.
+logro, seguido de su recompensa; la ficha de la lista también la nombra. Los logros de una partida de antes de las
+recompensas (los del cuidador y los del compañero actual) dan su recompensa una vez, con su aviso, al cargarla con la
+opción activa; la partida guarda qué recompensas ya se dieron (`rewarded`). La pantalla de la lista se abre desde la
+entrada Cuidador del menú de pausa o desde el estado de la página del compañero con la tecla de pestaña siguiente.
+
+**Medalla de Cuidador maestro** (`game:master_carer`, `data/medals.yaml` del paquete del juego): se da al llegar al
+último nivel, con la condición de medalla `carer_level` (el nivel de cuidador, 1 para Novato, 0 con la recogida
+apagada). Sale en las colecciones como cualquier medalla de paquete, secreta y con una pista hasta tenerla, y la
+sección del cuidador tiene su fila. Con la opción apagada no aparece en las colecciones (`option: poop_cleanup`).
 
 La pantalla de la lista sigue a la de colecciones: el nivel, su puntuación y su barra y la puntuación del siguiente
-nivel en una franja arriba, con cuántos logros están conseguidos junto al título; los logros del jugador, los del
-compañero y los del legado como tres pestañas (Q / E las cambian); las filas de la sección a la izquierda, una
+nivel en una franja arriba, con cuántos logros están conseguidos junto al título; la sección Cuidador, los logros del
+jugador, los del compañero y los del legado como cuatro pestañas (Q / E las cambian); las filas de la sección a la izquierda, una
 conseguida con la cinta de medalla y una bloqueada atenuada bajo su sombra, y un logro que cuenta algo (montones,
 veces, días) con su cuenta y, mientras está bloqueado, una barra corta; a la derecha, la ficha de la fila bajo el
 cursor con la cinta más grande, la descripción, la cuenta sobre una barra entera y el estado, y en uno del legado la
@@ -126,6 +163,11 @@ especie y la vida que lo consiguió. Las flechas mueven, Esc la cierra.
 - Cooperativo: el anfitrión decide cada recogida, como cuando un compañero se come una caca (protocolo 17,
   `PileAction::Scoop`), así que dos jugadores nunca se llevan la misma; cada jugador tiene su propia puntuación, bolsita
   y logros. El agacharse se ve con la réplica de animaciones que ya existe.
+
+## Comando de depuración
+
+`carer_points("<n>")` (consola y scripts de autotest) suma n puntos a la puntuación de cuidador como lo haría una
+recogida, con los premios de nivel y los avisos que alcance; con n negativo los quita.
 
 ## Pendiente
 

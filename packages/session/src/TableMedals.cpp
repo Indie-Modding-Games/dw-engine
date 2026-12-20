@@ -110,11 +110,15 @@ std::optional<TierNotice> TableMedals::takeTierNotice() {
 
 bool TableMedals::award(StoryAdapter* story, CollectionRecord* record,
                         const game::story::MedalRules& rules,
-                        const game::collections::AwardFacts& facts) {
+                        const game::collections::AwardFacts& facts,
+                        const std::set<std::string, std::less<>>& optionsOff) {
   bool given = false;
   for (const Awarded& awarded : awarded_) {
-    climbTiers(record, awarded, facts);
     const assets::MedalEntry& medal = table_->medals[awarded.medal];
+    if (!medal.option.empty() && optionsOff.contains(medal.option)) {
+      continue;
+    }
+    climbTiers(record, awarded, facts);
     if (holds(story, record, rules, medal) ||
         !game::collections::awardHolds(awarded.conditions, facts)) {
       continue;

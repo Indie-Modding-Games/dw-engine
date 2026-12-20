@@ -24,6 +24,7 @@
 #include <MeritShop.hpp>
 #include <ModScripts.hpp>
 #include <PartnerRewind.hpp>
+#include <PlayerToolsAdapter.hpp>
 #include <PoopAdapter.hpp>
 #include <PoopCareAdapter.hpp>
 #include <ResidentChallenges.hpp>
@@ -339,12 +340,15 @@ void listExtras(GameSystems& game, const assets::VirtualFileSystem& files) {
                                                               .inventory = raising.inventory,
                                                               .keeper = game.services.itemKeeper}));
   game.world.scenes->setup().attachShopJob(game.services.shopJob);
+  raising.tools = add(game, std::make_unique<PlayerToolsAdapter>(PlayerToolsDesc{
+                                .inventory = raising.inventory, .story = game.world.story}));
   auto poopCare = std::make_unique<PoopCareAdapter>(PoopCareDesc{.inventory = raising.inventory,
                                                                  .keeper = game.services.itemKeeper,
                                                                  .cards = raising.cards,
                                                                  .evolution = raising.evolution,
                                                                  .story = game.world.story,
-                                                                 .poop = raising.poop});
+                                                                 .poop = raising.poop,
+                                                                 .tools = raising.tools});
   if (game.services.shop != nullptr) {
     game.services.shop->storyStock().setExtra(
         [care = poopCare.get()](const assets::ItemEntry& item) {
@@ -352,6 +356,9 @@ void listExtras(GameSystems& game, const assets::VirtualFileSystem& files) {
         });
   }
   raising.poopCare = add(game, std::move(poopCare));
+  if (game.world.medals != nullptr) {
+    game.world.medals->attachCarer(raising.poopCare);
+  }
   raising.partnerRewind =
       add(game, std::make_unique<PartnerRewind>(raising.evolution, raising.inventory));
 }

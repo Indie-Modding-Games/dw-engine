@@ -52,10 +52,12 @@ void CareNotices::take(session::PoopCareAdapter& care, CareToasts& toasts) {
       break;
     case session::CareNotice::Kind::Achievement:
       toasts.push({.key = "poop_care.notice.achievement", .thing = achievementKey(notice.id)});
+      queueGiven(care, notice, {}, toasts);
       break;
     case session::CareNotice::Kind::PartnerAchievement:
       toasts.push(
           {.key = "poop_care.notice.partner_achievement", .thing = achievementKey(notice.id)});
+      queueGiven(care, notice, {}, toasts);
       break;
     case session::CareNotice::Kind::Streak:
       toasts.push({.key = "poop_care.notice.streak", .number = notice.points});
@@ -88,6 +90,9 @@ void CareNotices::queueGiven(session::PoopCareAdapter& care, const session::Care
     }
     toasts.push(std::move(toast));
   }
+  if (notice.bits > 0) {
+    toasts.push({.key = "poop_care.notice.prize_bits", .number = notice.bits});
+  }
   if (notice.kept) {
     toasts.push({.key = "poop_care.notice.kept"});
   }
@@ -103,6 +108,10 @@ std::string CareNotices::speciesKey(std::int32_t species) const {
 
 std::string CareNotices::speciesKey(std::string_view id) const {
   return screens::NameKeys{species_, items_, nullptr}.species(id);
+}
+
+std::string CareNotices::itemKey(std::string_view id) const {
+  return screens::NameKeys{species_, items_, nullptr}.item(id);
 }
 
 } // namespace dwe::app

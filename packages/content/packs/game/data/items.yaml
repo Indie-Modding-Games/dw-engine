@@ -3,7 +3,8 @@
 # (`icon`) and their description names the species of `description_species` at run time, so neither the
 # image nor the species name is here. The engine gives them their number (`index`).
 # game:poop_kit is the bag and scoop of the poop cleanup (option poop_cleanup, rules/original/poop_care.yaml): a key
-# item (droppable 0) Jijimon hands over, and the shops sell it cheap while the player lacks one.
+# item (droppable 0) Jijimon hands over, and the shops sell it cheap while the player lacks one. The menus show its
+# own picture (icon_image, ui/items/poop_kit.png); the field keeps the potty's icon.
 items:
 - id: "game:steel_heart"
   name: "Steel Heart"
@@ -37,3 +38,4 @@ items:
   droppable: 0
   unknown_1e: 0
   icon: "port_potty"
+  icon_image: "/ui/items/poop_kit.png"

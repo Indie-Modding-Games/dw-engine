@@ -3,10 +3,12 @@
 #include <MedalsAdapter.hpp>
 #include <Ui.hpp>
 
+#include <cstddef>
 #include <cstdint>
 #include <format>
 #include <string>
 #include <string_view>
+#include <variant>
 #include <vector>
 
 #include "MedalGridSettings.hpp"
@@ -60,25 +62,40 @@ void publishGoals(ui::Ui& ui, std::size_t at, const session::MedalGoals& goals) 
 
 } // namespace
 
+std::vector<std::size_t> offeredMedals(const assets::MedalTable& table, const ui::Ui& ui) {
+  std::vector<std::size_t> offered;
+  for (std::size_t at = 0; at < table.medals.size(); ++at) {
+    const std::string& option = table.medals[at].option;
+    const ui::UiValue value = option.empty() ? ui::UiValue{} : ui.setting(option);
+    const bool* on = std::get_if<bool>(&value);
+    if (on == nullptr || *on) {
+      offered.push_back(at);
+    }
+  }
+  return offered;
+}
+
 void publishMedalGrid(ui::Ui& ui, const session::MedalsAdapter* medals,
                       const session::GameSession* session) {
   const auto* table = medals != nullptr && medals->table() ? &*medals->table() : nullptr;
-  const std::size_t count = table != nullptr ? table->medals.size() : 0;
-  for (std::size_t at = 0; at < count; ++at) {
-    publishMedal(ui, at, table->medals[at]);
-    publishGoals(ui, at,
+  const std::vector<std::size_t> offered =
+      table != nullptr ? offeredMedals(*table, ui) : std::vector<std::size_t>{};
+  for (std::size_t slot = 0; slot < offered.size(); ++slot) {
+    const std::size_t at = offered[slot];
+    publishMedal(ui, slot, table->medals[at]);
+    publishGoals(ui, slot,
                  session != nullptr ? medals->goalsOf(*session, at) : session::MedalGoals{});
   }
-  ui.setSetting(collection_settings::MedalCount, static_cast<double>(count));
+  ui.setSetting(collection_settings::MedalCount, static_cast<double>(offered.size()));
   publishMedalsHeld(ui, medals);
 }
 
 void publishMedalsHeld(ui::Ui& ui, const session::MedalsAdapter* medals) {
   std::string held;
   if (medals != nullptr && medals->table()) {
-    for (const assets::MedalEntry& medal : medals->table()->medals) {
+    for (const std::size_t at : offeredMedals(*medals->table(), ui)) {
       held += held.empty() ? "" : ",";
-      held += medals->holds(medal) ? "1" : "0";
+      held += medals->holds(medals->table()->medals[at]) ? "1" : "0";
     }
   }
   ui.setSetting(collection_settings::MedalsHeld, held);

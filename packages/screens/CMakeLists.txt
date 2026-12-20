@@ -5,6 +5,7 @@ dwe_add_module(screens
     LAYER presentation
     SOURCES
         src/BagView.cpp
+        src/PlayerToolsView.cpp
         src/ScreensCommandMenu.cpp
         src/CommandShout.cpp
         src/BattleIntro.cpp

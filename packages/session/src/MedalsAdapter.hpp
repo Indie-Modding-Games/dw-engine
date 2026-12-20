@@ -7,7 +7,9 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -18,6 +20,7 @@ class BattleAdapter;
 class CardsAdapter;
 class CollectionRecord;
 class InventoryAdapter;
+class PoopCareAdapter;
 class StoryAdapter;
 class TournamentAdapter;
 
@@ -39,6 +42,13 @@ struct MedalsRules {
 // Reads the medals section; errors name the file and line.
 core::Result<MedalsRules> readMedalsRules(const ruleset::Section& section);
 
+// The game's options the medals read: the difficulty played on, for the medals that ask for one,
+// and the options switched off, whose medals (assets::MedalEntry::option) are never given.
+struct MedalOptions {
+  std::string difficulty{};
+  std::set<std::string, std::less<>> off{};
+};
+
 struct MedalsAdapterDesc {
   // They must outlive the adapter.
   StoryAdapter* story = nullptr;
@@ -50,6 +60,9 @@ struct MedalsAdapterDesc {
   const assets::VirtualFileSystem* files = nullptr;
   CollectionRecord* record = nullptr;
   const TournamentAdapter* tournament = nullptr;
+  // The poop cleanup, for the medals of the carer level; attached once it exists.
+  const PoopCareAdapter* carer = nullptr;
+  MedalOptions options{};
 };
 
 // The medals the field gives (tamer.c: checkMedalConditions) and the notice they leave due
@@ -83,13 +96,12 @@ public:
   [[nodiscard]] MedalGoals goalsOf(const GameSession& session, std::size_t medal) const;
   // The next tier notice due, oldest first.
   [[nodiscard]] std::optional<TierNotice> takeTierNotice() { return table_.takeTierNotice(); }
-  // The difficulty played on, for the medals that ask for one (the game's option).
-  void setDifficulty(std::string difficulty) { difficulty_ = std::move(difficulty); }
+  void setOptions(MedalOptions options) { desc_.options = std::move(options); }
+  void attachCarer(const PoopCareAdapter* carer) { desc_.carer = carer; }
 
 private:
   MedalsAdapterDesc desc_;
   TableMedals table_;
-  std::string difficulty_;
   std::optional<MedalsRules> rules_;
   bool awardPending_ = false;
 };

@@ -31,6 +31,7 @@ enum class AwardKind : std::uint8_t {
   CupsWon,
   GameCleared,
   Difficulty,
+  CarerLevel,
 };
 
 enum class Comparison : std::uint8_t { AtLeast, Exactly };
@@ -82,7 +83,8 @@ public:
   [[nodiscard]] virtual bool holds(AwardKind kind, std::int32_t number) const = 0;
   // Where a range kind ends when the condition gives no `end`.
   [[nodiscard]] virtual std::int32_t rangeEnd(AwardKind kind) const = 0;
-  // The value of a number kind (money, year, fish, cups won, tamer level, medals held).
+  // The value of a number kind (money, year, fish, cups won, tamer level, medals held, carer
+  // level).
   [[nodiscard]] virtual std::int64_t number(AwardKind kind) const = 0;
   [[nodiscard]] virtual std::int64_t stat(AwardStat stat) const = 0;
   [[nodiscard]] virtual std::int64_t variable(std::int32_t variable) const = 0;

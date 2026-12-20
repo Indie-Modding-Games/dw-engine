@@ -299,11 +299,12 @@ game::field::FieldInput PlayTick::takeConfirm(const game::field::FieldInput& int
   }
   if (parts_.field.fieldCare != nullptr && !field.transition().mapChangePending() &&
       field.transition().fadeLevel() == 0.0F &&
-      parts_.field.fieldCare->tick(*parts_.core.scene, fieldIntent.confirm, TickSeconds,
-                                   !field.stage().holds().heldByScript() &&
-                                       !parts_.field.fieldItemsScreen.active() &&
-                                       !parts_.scenes.fieldPoop.active() &&
-                                       !parts_.core.game.systems.world.story->scriptRunning())) {
+      parts_.field.fieldCare->tick(
+          *parts_.core.scene, {.confirm = fieldIntent.confirm, .scoop = fieldIntent.scoop},
+          TickSeconds,
+          !field.stage().holds().heldByScript() && !parts_.field.fieldItemsScreen.active() &&
+              !parts_.scenes.fieldPoop.active() &&
+              !parts_.core.game.systems.world.story->scriptRunning())) {
     parts_.flags.fieldTookConfirm = parts_.flags.fieldTookConfirm || fieldIntent.confirm;
     fieldIntent.confirm = false;
   }

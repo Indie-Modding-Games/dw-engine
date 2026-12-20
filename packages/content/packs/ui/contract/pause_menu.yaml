@@ -91,6 +91,14 @@ entries:
     value: Text
     summary: "The key items held, as a list of numbers."
   - kind: Setting
+    name: "player.tool.count"
+    value: Number
+    summary: "How many tool slots the player page shows (more than four page)."
+  - kind: Setting
+    name: "player.tool.<n>.<id>"
+    value: Any
+    summary: "A tool slot: id, owned, sprite (a skin sprite), icon, icon_rect, gauge (\"3/5\" or empty), gauge_full."
+  - kind: Setting
     name: "player.cards.copies"
     value: Text
     summary: "The copies of each card, as a list of numbers."

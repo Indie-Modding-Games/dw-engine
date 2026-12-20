@@ -2,6 +2,7 @@
 -- medals' and cards' cursors.
 
 pause_player = {
+  tool_page = 0,
   medals_selecting = false,
   medal_index = 0,
   cards_selecting = false,
@@ -258,6 +259,120 @@ local function rank_of(level)
   return label ~= key and label or ""
 end
 
+local tools_per_page = 4
+
+-- The tool slots' pages: four tools a page.
+function pause_player.tool_pages(count)
+  return math.max(1, math.ceil(count / tools_per_page))
+end
+
+-- The tools as the game publishes them (player.tools); a game that publishes none shows the
+-- original's four boxes from the items held (renderPlayerInfoView: the rods and two more).
+local function tool_list(profile)
+  local tools = player.tools()
+  if #tools > 0 then
+    return tools
+  end
+  for slot = 0, 3 do
+    tools[slot + 1] = {
+      owned = ((profile.items or {})[slot] or 0) ~= 0,
+      sprite = "player-item-" .. slot,
+      icon = "",
+      icon_rect = "",
+      gauge = "",
+    }
+  end
+  return tools
+end
+
+local function draw_native_slot(document, slot, tool)
+  local sprite = document:get("player-item-" .. slot)
+  local image = document:get("player-tool-img-" .. slot)
+  local owned = tool ~= nil and tool.owned
+  local by_sprite = owned and tool.sprite ~= ""
+  sprite:set_class("hidden", not by_sprite)
+  if by_sprite then
+    sprite:set_property("decorator", "image(" .. tool.sprite .. ")")
+  end
+  local by_icon = owned and not by_sprite and tool.icon ~= ""
+  image:set_class("hidden", not by_icon)
+  if by_icon then
+    image:set_attribute("src", tool.icon)
+    image:set_attribute("rect", tool.icon_rect)
+  end
+  local gauge = document:get("player-tool-gauge-" .. slot)
+  local text = tool ~= nil and tool.gauge or ""
+  gauge:set_class("hidden", text == "")
+  gauge:set_class("full", tool ~= nil and tool.gauge_full == true)
+  gauge:set_text(text)
+end
+
+local function draw_mini_slot(document, slot, tool)
+  local box = document:get("player-tool-mini-" .. slot)
+  box:set_class("hidden", tool == nil)
+  if tool == nil then
+    return
+  end
+  local image = document:get("player-tool-mini-img-" .. slot)
+  local shown = tool.owned and tool.icon ~= ""
+  box:set_class("missing", not tool.owned)
+  image:set_class("hidden", not shown)
+  if shown then
+    image:set_attribute("src", tool.icon)
+    image:set_attribute("rect", tool.icon_rect)
+  end
+  local gauge = document:get("player-tool-mini-gauge-" .. slot)
+  gauge:set_text(tool.gauge or "")
+  gauge:set_class("hidden", (tool.gauge or "") == "")
+  gauge:set_class("full", tool.gauge_full == true)
+end
+
+-- The tool slots of the page shown, with the arrows and the page's number when there are more
+-- than four tools (the original look's boxes and the modern look's strip).
+function pause_player.draw_tools(document, profile)
+  local tools = tool_list(profile or player.profile())
+  local pages = pause_player.tool_pages(#tools)
+  player_page.tool_page = math.max(0, math.min(player_page.tool_page, pages - 1))
+  local first = player_page.tool_page * tools_per_page
+  for slot = 0, tools_per_page - 1 do
+    local tool = tools[first + slot + 1]
+    draw_native_slot(document, slot, tool)
+    draw_mini_slot(document, slot, tool)
+  end
+  local paged = pages > 1
+  local label = string.format("%d/%d", player_page.tool_page + 1, pages)
+  for _, id in ipairs({ "player-tools-prev", "player-tools-next", "player-tools-page" }) do
+    document:get(id):set_class("hidden", not paged)
+  end
+  for _, id in ipairs({
+    "player-tools-mini-prev",
+    "player-tools-mini-next",
+    "player-tools-mini-page",
+  }) do
+    document:get(id):set_class("hidden", not paged)
+  end
+  document:get("player-tools-prev"):set_class("unavailable", player_page.tool_page == 0)
+  document:get("player-tools-next"):set_class("unavailable", player_page.tool_page == pages - 1)
+  document:get("player-tools-mini-prev"):set_class("unavailable", player_page.tool_page == 0)
+  document
+    :get("player-tools-mini-next")
+    :set_class("unavailable", player_page.tool_page == pages - 1)
+  document:get("player-tools-page"):set_text(label)
+  document:get("player-tools-mini-page"):set_text(label)
+end
+
+-- The next or the previous page of tools, without going round: true when the page changed.
+function pause_player.step_tools(document, step)
+  local pages = pause_player.tool_pages(#tool_list(player.profile()))
+  local page = math.max(0, math.min(player_page.tool_page + step, pages - 1))
+  if page == player_page.tool_page then
+    return false
+  end
+  player_page.tool_page = page
+  pause_player.draw_tools(document)
+  return true
+end
+
 -- The PLAYER page's own fields: its name, level, rank, bits, counts, items and play time.
 function pause_player.refresh_profile(document)
   local profile = player.profile()
@@ -271,11 +386,7 @@ function pause_player.refresh_profile(document)
   for _, field in ipairs({ "raised", "medals" }) do
     document:get("player-" .. field):set_text(whole(profile[field]))
   end
-  -- renderPlayerInfoView: the item boxes show the rods and the two other items the player has.
-  local items = profile.items
-  for slot = 0, 3 do
-    document:get("player-item-" .. slot):set_class("hidden", (items[slot] or 0) == 0)
-  end
+  pause_player.draw_tools(document, profile)
   local seconds = profile.seconds
   document:get("player-time"):set_text(
     type(seconds) == "number"
@@ -312,6 +423,7 @@ end
 -- The page entered from the main page: on its first tab, or on the last one with the
 -- remember_chart_place option.
 function pause_player.enter(document)
+  pause_player.tool_page = 0
   local last_tab = pause_chart_page.remembers() and pause_state.player_tab or "player"
   pause_player.reset_tabs(document, "player")
   pause_chart_page.cursor(document)

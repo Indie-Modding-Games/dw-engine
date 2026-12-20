@@ -283,11 +283,11 @@
 .player-line { color: #fff371; padding: 6dp 12dp; }
 .player-value { color: #d6d6d6; }
 
-/* Field stage: 132 × 110 original pixels (149 with the fishing entry).
+/* Field stage: 132 × 110 original pixels (149 with the top row of Fish and Carer).
    The six regular icons start at (20,31), (56,31), (91,31), then y=71.
    Coordinates below account for the panel's one-pixel RCSS border. */
 
-#panel.on-main.has-fishing { height: 441dp; }
+#panel.on-main.has-top-row { height: 441dp; }
 
 #panel.on-main #open-items { left: 45dp; top: 81dp; }
 #panel.on-main #open-partner { left: 153dp; top: 81dp; }
@@ -296,8 +296,15 @@
 #panel.on-main #scold { left: 153dp; top: 201dp; }
 #panel.on-main #sleep { left: 258dp; top: 201dp; }
 #panel.on-main #fish { left: 45dp; top: 81dp; }
-#panel.on-main.has-fishing #open-items, #panel.on-main.has-fishing #open-partner, #panel.on-main.has-fishing #open-player { top: 201dp; }
-#panel.on-main.has-fishing #praise, #panel.on-main.has-fishing #scold, #panel.on-main.has-fishing #sleep { top: 321dp; }
+/* Carer (the poop cleanup's carer screen): the poop kit's own bag-and-shovel icon at three times its pixels, beside Fish
+   in the top row or in Fish's place, its name in text, which the original's label sheet never had. */
+#panel.on-main #open-carer { left: 45dp; top: 81dp; }
+#panel.on-main.has-fishing #open-carer { left: 153dp; }
+.menu-carer { decorator: image(/ui/items/poop_kit.png contain center center); }
+#panel.on-main .menu-carer { height: 48dp; padding-bottom: 18dp; }
+#panel.on-main.use-menu-art .menu-carer-label { left: -6dp; width: 96dp; color: #d6d6d6; decorator: none; }
+#panel.on-main.has-top-row #open-items, #panel.on-main.has-top-row #open-partner, #panel.on-main.has-top-row #open-player { top: 201dp; }
+#panel.on-main.has-top-row #praise, #panel.on-main.has-top-row #scold, #panel.on-main.has-top-row #sleep { top: 321dp; }
 #panel.on-main.use-menu-art .menu-item-label { left: 9dp; width: 72dp; }
 #panel.on-main.use-menu-art .menu-digimon-label { left: 3dp; width: 84dp; }
 #panel.on-main.use-menu-art .menu-player-label { left: 9dp; width: 84dp; }
@@ -625,6 +632,20 @@
 #player-item-0 { left: 0; decorator: image(player-item-0); } #player-item-1 { left: 3dp; decorator: image(player-item-1); }
 #player-item-2 { left: 6dp; decorator: image(player-item-2); } #player-item-3 { left: 9dp; decorator: image(player-item-3); }
 .player-item-icon.hidden { display: none; }
+/* The tools' slots (player.lua: draw_tools; a dwe addition): a tool without a sprite of the sheet shows its item's
+   16 x 16 icon in the box, a gauge (the poop kit's bag) under its box, and past four tools the arrows stand 9 pixels
+   off each end of the row (13 at the right, past the fourth sprite's 4-pixel overhang) with the page's number under
+   the right one. */
+.player-tool-img { left: 1dp; top: 1dp; width: 48dp; height: 48dp; }
+#panel.on-player .player-tool-gauge { position: absolute; top: 486dp; width: 57dp; height: 24dp; line-height: 24dp; font-size: 22dp; text-align: center; color: #d6d6d6; }
+#panel.on-player .player-tool-gauge.full { color: #ff8a6a; }
+#player-tool-gauge-0 { left: 600dp; } #player-tool-gauge-1 { left: 660dp; } #player-tool-gauge-2 { left: 720dp; } #player-tool-gauge-3 { left: 780dp; }
+#panel.on-player .player-tools-arrow { position: absolute; top: 436dp; width: 24dp; height: 36dp; padding: 0; border: 0; background-color: transparent; image-color: #90d9fa; }
+#panel.on-player .player-tools-arrow:hover { image-color: #fff371; }
+#panel.on-player .player-tools-arrow.unavailable { image-color: #4a5a64; }
+#player-tools-prev { left: 567dp; decorator: image(battle-up-arrow contain center center); transform: rotate(-90deg); }
+#player-tools-next { left: 850dp; decorator: image(battle-up-arrow contain center center); transform: rotate(90deg); }
+#panel.on-player #player-tools-page { position: absolute; top: 489dp; left: 790dp; width: 80dp; height: 24dp; line-height: 24dp; font-size: 24dp; text-align: right; color: #d6d6d6; }
 
 /* renderMedalView: a held medal has no dark cover; the selected one's name in the box at (56, 111) of the page and its
    three lines from (23, 127), 13 pixels apart. */
@@ -689,7 +710,7 @@
 	decorator: original-box(3dp) border-box, image(box-tl scale-none left top) border-box, image(box-tr scale-none right top) border-box,
 		image(box-bl scale-none left bottom) border-box, image(box-br scale-none right bottom) border-box;
 }
-#panel.on-main.has-fishing #vitals-box { top: 447dp; }
+#panel.on-main.has-top-row #vitals-box { top: 447dp; }
 #vitals-box .menu-vital { display: block; position: absolute; left: 18dp; width: 348dp; height: 39dp; }
 #menu-vital-0 { top: 6dp; }
 #menu-vital-1 { top: 45dp; }
@@ -742,7 +763,7 @@
    maximum stays on the partner's status page. The menu sits in the middle of the window, so the bars go by it: the
    panel's left edge is the screen's 94 and its top 40. */
 .layout-vitals-bars #panel.on-main #vitals-box,
-.layout-vitals-bars #panel.on-main.has-fishing #vitals-box {
+.layout-vitals-bars #panel.on-main.has-top-row #vitals-box {
 	left: 303dp;
 	top: -75dp;
 	width: 312dp;
@@ -788,3 +809,5 @@
 
 /* With no resident under the cursor the name strip shows the prosperity in grey, not an empty box (O-106). */
 #city-footer.idle #city-name { visibility: visible; color: #b2b2b2; }
+/* The modern list's tool strip: this skin draws the tools in its own slots. */
+#player-tools-line { display: none; }

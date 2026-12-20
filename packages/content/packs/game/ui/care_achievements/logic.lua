@@ -1,12 +1,15 @@
 -- The carer's achievements (the carer namespace of the UI API; apps/docs/reference/poop-care.md):
 -- the level and its bar over a list of one section at a time (the player's, the partner's of its
 -- current life and the ones earlier partners kept) beside the card of the row under the cursor, as
--- the collections screen's cups page. Up and down move, the tab keys change the section, cancel or
--- the menu key closes it. Opened from the partner page (its "Achievements" key).
+-- the collections screen's cups page; the first section, the carer's, lists the level, the next
+-- level's reward and the clean streak the same way (carer_overview.lua). Up and down move, the tab
+-- keys change the section, cancel or the menu key closes it. Opened from the pause menu's Carer
+-- entry and from the partner page (its "Achievements" key).
 
 local Rows = 8
-local Sections = { "player", "partner", "legacy" }
+local Sections = { "carer", "player", "partner", "legacy" }
 local TabKeys = {
+  carer = "poop_care.screen.carer",
   player = "poop_care.screen.player",
   partner = "poop_care.screen.partner",
   legacy = "poop_care.screen.tab_legacy",
@@ -20,7 +23,7 @@ local Units = {
   tidy_digimon = "days",
 }
 
-local view = { section = "player", index = 0, top = 0 }
+local view = { section = "carer", index = 0, top = 0 }
 
 local function legacy_entries()
   local list = {}
@@ -40,6 +43,8 @@ end
 local function entries(section)
   if section == "legacy" then
     return legacy_entries()
+  elseif section == "carer" then
+    return carer_overview.entries()
   end
   local list = {}
   for _, entry in ipairs(carer.achievements()) do
@@ -51,6 +56,9 @@ local function entries(section)
 end
 
 local function count_text(entry)
+  if entry.count_text ~= nil then
+    return entry.count_text
+  end
   if entry.life ~= nil then
     return t("poop_care.screen.life", { life = entry.life })
   end
@@ -62,6 +70,9 @@ local function count_text(entry)
 end
 
 local function row_count(entry)
+  if entry.row_count ~= nil then
+    return entry.row_count
+  end
   if entry.life ~= nil then
     return t(entry.species_key)
   end
@@ -92,26 +103,30 @@ local function fill_row(document, row, list)
   end
   element:set_class("cursor", at == view.index)
   element:set_class("held", entry.held)
-  element:set_class("locked", not entry.held)
+  element:set_class("locked", not (entry.held or entry.info))
   set_mark(document, "ach-ribbon-" .. row, "ach-shadow-" .. row, entry.held)
-  document:get("ach-name-" .. row):set_text(t(entry.name_key))
+  document:get("ach-name-" .. row):set_text(entry.name or t(entry.name_key))
   document:get("ach-count-" .. row):set_text(row_count(entry))
   set_bar(document, "ach-bar-" .. row, "ach-fill-" .. row, entry, not entry.held)
 end
 
 local function detail(document, entry)
   set_mark(document, "detail-ribbon", "detail-shadow", entry.held)
-  document:get("detail-name"):set_text(t(entry.name_key))
+  document:get("detail-name"):set_text(entry.name or t(entry.name_key))
   local state = document:get("detail-state")
-  state:set_text(t(entry.held and "poop_care.screen.held" or "poop_care.screen.locked"))
-  state:set_class("locked", not entry.held)
-  document:get("detail-desc"):set_text(t(entry.description_key))
+  state:set_text(
+    entry.state or t(entry.held and "poop_care.screen.held" or "poop_care.screen.locked")
+  )
+  state:set_class("locked", not (entry.held or entry.info))
+  document:get("detail-desc"):set_text(entry.description or t(entry.description_key))
   local counted = count_text(entry)
   document:get("detail-count"):set_text(counted)
   document:get("detail-count"):set_class("hidden", counted == "")
   set_bar(document, "detail-bar", "detail-fill", entry, true)
   local origin = ""
-  if entry.life ~= nil then
+  if entry.reward ~= nil then
+    origin = t("poop_care.screen.reward", { reward = carer_overview.reward_text(entry.reward) })
+  elseif entry.life ~= nil then
     origin = t("poop_care.screen.legacy_row", {
       species = t(entry.species_key),
       life = entry.life,
@@ -207,7 +222,7 @@ local function move(document, step)
 end
 
 function on_show(document)
-  show_section(document, "player")
+  show_section(document, "carer")
 end
 
 function on_setting(document, name)

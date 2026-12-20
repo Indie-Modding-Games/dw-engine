@@ -11,6 +11,9 @@
 #include <Partner.hpp>
 #include <PartnerStatusView.hpp>
 #include <PlayerPerksView.hpp>
+#include <PlayerToolsAdapter.hpp>
+#include <PlayerToolsView.hpp>
+#include <PoopCareAdapter.hpp>
 #include <ScreenSettings.hpp>
 #include <StoryAdapter.hpp>
 
@@ -20,7 +23,9 @@
 #include <functional>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <variant>
+#include <vector>
 
 #include "core/ui/Messages.hpp"
 #include "partner/menu/PartnerBag.hpp"
@@ -31,6 +36,8 @@ namespace {
 
 // The pause menu, which the partner menu replaces when it opens from it.
 constexpr std::string_view PauseMenuDocument = "pause_menu";
+// The gauge of the poop kit's slot: the bag's fill (rules/original/player_tools.yaml).
+constexpr std::string_view PoopBagGauge = "poop_bag";
 // The player page's card list: 11 by 6 slots (game_menu.c: renderCardsView).
 constexpr std::int32_t PlayerCardSlots = 66;
 
@@ -129,6 +136,7 @@ void PartnerMenu::publishPlayer(bool withCity) const {
                          numberList(session::PlayerItemCount, [&](std::int32_t slot) {
                            return story.record().hasPlayerItem(slot) ? 1 : 0;
                          }));
+    publishTools();
     std::string raised;
     for (const auto index : desc_.story->record().raisedSpecies()) {
       if (!raised.empty())
@@ -150,6 +158,24 @@ void PartnerMenu::publishPlayer(bool withCity) const {
          screens::perkSettings(desc_.session->rules().sessionRules().perks)) {
       desc_.ui->setSetting(setting.name, setting.value);
     }
+  }
+}
+
+void PartnerMenu::publishTools() const {
+  if (desc_.tools == nullptr || desc_.inventory == nullptr) {
+    return;
+  }
+  const std::vector<game::inventory::ToolSlot> slots = desc_.tools->slots();
+  const session::PoopCareAdapter* care = desc_.care;
+  const auto gaugeOf = [care](std::string_view gauge) -> std::optional<screens::ToolGauge> {
+    if (gauge != PoopBagGauge || care == nullptr || !care->active()) {
+      return std::nullopt;
+    }
+    return screens::ToolGauge{.filled = care->record().bag, .capacity = care->cleanup().capacity()};
+  };
+  for (const screens::ScreenSetting& setting :
+       screens::playerToolSettings(slots, desc_.inventory->items(), gaugeOf)) {
+    desc_.ui->setSetting(setting.name, setting.value);
   }
 }
 

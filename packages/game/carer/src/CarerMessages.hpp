@@ -13,6 +13,9 @@ inline constexpr std::string_view StreakText = "a streak";
 inline constexpr std::string_view RareText = "a rare item";
 inline constexpr std::string_view PraiseText = "praise";
 inline constexpr std::string_view AchievementsText = "achievements";
+inline constexpr std::string_view RewardsText =
+    "achievements.rewards must map achievement ids to prizes";
+inline constexpr std::string_view UnknownAchievement = "rewards: '{}' is no achievement";
 
 inline constexpr std::string_view NotPositive = "{} must be more than zero";
 inline constexpr std::string_view Negative = "{} cannot be below zero";

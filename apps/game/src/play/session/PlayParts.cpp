@@ -106,6 +106,8 @@ PlayHud::PlayHud(PlayCore& core, PlayScenes& scenes, std::function<void()> guard
                    .city = core.game.systems.world.city,
                    .evolution = core.game.systems.raising.evolution,
                    .weatherCare = core.game.systems.world.weatherCare,
+                   .tools = core.game.systems.raising.tools,
+                   .care = core.game.systems.raising.poopCare,
                    .feed = &scenes.feedScene}),
       partnerMenuRoutes({.menu = partnerMenu,
                          .battleBag = core.composition.battleBag(),

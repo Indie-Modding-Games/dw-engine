@@ -517,6 +517,20 @@
 	color: #e9eef5;
 }
 
+/* The player's tools (player.lua: draw_tools): their icons in small framed cells, a missing one dimmed, a gauge as a
+   badge on its cell (the poop kit's bag), and past four tools < > and the page's number. */
+#player-tools-line { height: 34dp; line-height: 34dp; }
+#player-tools-strip { height: 34dp; }
+.tool-mini { display: inline-block; position: relative; width: 30dp; height: 30dp; margin: 2dp 0 0 6dp; box-sizing: border-box; border: 1dp #2e3a4a; border-radius: 6dp; background-color: #0c1118; vertical-align: top; }
+.tool-mini.missing { opacity: 0.45; }
+.tool-mini-img { position: absolute; left: 3dp; top: 3dp; width: 24dp; height: 24dp; }
+.tool-mini-gauge { position: absolute; right: -6dp; bottom: -6dp; height: 16dp; padding: 0 3dp; border-radius: 4dp; background-color: #1d4f7a; font-size: 14dp; line-height: 16dp; font-weight: bold; color: #e9eef5; }
+.tool-mini-gauge.full { background-color: #a8452f; }
+.tools-mini-arrow { display: inline-block; width: 20dp; height: 30dp; margin: 2dp 0 0 6dp; padding: 0; border: 0; background-color: transparent; font-size: 18dp; line-height: 30dp; text-align: center; color: #9aa8ba; vertical-align: top; }
+.tools-mini-arrow:hover { color: #f0a73a; }
+.tools-mini-arrow.unavailable { color: #3a4656; }
+.tools-mini-page { display: inline-block; margin-left: 8dp; font-size: 14dp; font-weight: normal; color: #9aa8ba; vertical-align: top; }
+
 #panel:not(.skin-original) #player-profile {
 	margin-bottom: 8dp;
 	padding: 4dp 0;

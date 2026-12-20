@@ -6,6 +6,7 @@
 #include <InventoryAdapter.hpp>
 #include <InventoryCards.hpp>
 #include <ItemKeeper.hpp>
+#include <PlayerToolsAdapter.hpp>
 #include <PoopCareGifts.hpp>
 #include <StoryAdapter.hpp>
 
@@ -54,7 +55,14 @@ void addEvolutionItems(const PoopCareDesc& desc, GiftPool& pool) {
 
 bool PoopCareGifts::hasKit() const {
   const PoopCareDesc& desc = setup_->desc;
-  if (!setup_->rules || desc.inventory == nullptr) {
+  if (!setup_->rules) {
+    return false;
+  }
+  if (desc.tools != nullptr &&
+      game::inventory::toolForItem(desc.tools->rules(), setup_->rules->kitItem) != nullptr) {
+    return desc.tools->holdsItem(setup_->rules->kitItem);
+  }
+  if (desc.inventory == nullptr) {
     return false;
   }
   const auto kit = desc.inventory->items().handleOf(setup_->rules->kitItem);

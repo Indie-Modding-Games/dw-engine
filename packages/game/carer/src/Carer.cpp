@@ -43,6 +43,11 @@ std::uint32_t below(CarerRecord& record, std::uint32_t limit) {
 
 } // namespace
 
+const Prize* achievementReward(const CarerRules& rules, std::string_view id) {
+  const auto found = rules.achievements.rewards.find(id);
+  return found == rules.achievements.rewards.end() ? nullptr : &found->second;
+}
+
 CarerRecord newRecord(std::uint64_t gameSeed) {
   CarerRecord record;
   record.random = ruleset::Random{gameSeed ^ SeedMix}.state();
@@ -288,6 +293,7 @@ std::vector<LevelPrize> claimLevels(CarerRecord& record, const CarerRules& rules
     const Level& level = rules.levels[static_cast<std::size_t>(record.levelClaimed)];
     prizes.push_back({.level = static_cast<std::size_t>(record.levelClaimed),
                       .given = givePrize(record, rules, level.prize, pool),
+                      .bits = level.prize.bits,
                       .happiness = level.prize.happiness});
   }
   return prizes;
@@ -305,6 +311,7 @@ std::optional<LevelPrize> claimStreak(CarerRecord& record, const CarerRules& rul
   }
   return LevelPrize{.level = static_cast<std::size_t>(found - rules.streaks.begin()),
                     .given = givePrize(record, rules, found->prize, pool),
+                    .bits = found->prize.bits,
                     .happiness = found->prize.happiness};
 }
 

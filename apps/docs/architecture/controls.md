@@ -50,6 +50,7 @@ one the prompts show.
 | `settings` | Esc, F10 | — | Back | In-game options: they open the pause menu directly on its options page, and close it if it was already there. The prompt under the pause box names the device's key. |
 | `world_map` | M | — | LeftShoulder | Island map. A dwe improvement; unused in the original. |
 | `care` | C | — | D-pad up | Care menu on the field ([quality of life](../guides/quality-of-life.md#care-menu)). A dwe improvement. |
+| `scoop` | **X** | — | D-pad down | Scoops the poop pile in reach with the poop kit, without opening the care menu ([poop care](../reference/poop-care.md)). Only with the poop cleanup option on and the kit in the bag. A dwe improvement. |
 | `sprint` | Left Alt | — | Right trigger | Held while running: about 40% faster ([quality of life](../guides/quality-of-life.md#sprint)). A dwe improvement. |
 | `move_left/right/up/down` | A/D/W/S or arrows | — | Left stick | The field's movement. The pad's D-pad does not walk: in a Folder battle it picks the stances (`battle_stance_*`), and on the field the left stick walks. UI navigation went to `nav_*`. |
 | `nav_up/down/left/right` | Arrows | — | Left stick | The menus' directions (the pause menu, the dialogs, the battle bar's cursor). The letters do not navigate menus: in a Folder battle W/A/S/D pick the stances, and a keyboard player keeps the arrows. |

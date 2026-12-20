@@ -30,6 +30,7 @@ public:
   core::Result<void> startNewGame(GameSession& session) override;
   void tick(GameSession& session, const ruleset::ClockAdvance& advance) override;
   void routePartnerEvent(GameSession& session, const game::partner::PartnerEvent& event) override;
+  void afterLoad(GameSession& session) override;
 
   void setEnabled(bool enabled) { setup_.enabled = enabled; }
   // Whether the improvement runs: the option is on and the ruleset has its rules.

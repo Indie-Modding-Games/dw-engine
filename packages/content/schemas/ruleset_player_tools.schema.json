@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ruleset: player_tools",
+  "description": "rules/<id>/player_tools.yaml: the player page's tool slots in order (packages/game/inventory: InventoryTools.hpp).",
+  "type": "object",
+  "required": ["tools"],
+  "additionalProperties": false,
+  "properties": {
+    "tools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "description": "The tool's id.", "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "trigger": { "description": "Owned while this story trigger is set.", "type": "integer", "minimum": 0 },
+          "item": { "description": "Owned while the tool box holds it; this bag item moves into the tool box.", "type": "string" },
+          "sprite": { "description": "The skin's player-items sprite drawn in the slot, where the skin has it.", "type": "string" },
+          "icon": { "description": "The item whose icon the slot shows otherwise; item by default.", "type": "string" },
+          "option": { "description": "The user setting the tool needs on to take a slot.", "type": "string" },
+          "gauge": { "description": "What the slot shows under it.", "enum": ["poop_bag"] },
+          "shown": { "description": "Whether the slot is there always or only while the tool is owned.", "enum": ["always", "owned"] }
+        },
+        "anyOf": [{ "required": ["trigger"] }, { "required": ["item"] }]
+      }
+    }
+  }
+}

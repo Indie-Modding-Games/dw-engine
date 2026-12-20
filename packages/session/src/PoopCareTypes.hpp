@@ -13,6 +13,7 @@ class CardsAdapter;
 class EvolutionAdapter;
 class InventoryAdapter;
 class ItemKeeper;
+class PlayerToolsAdapter;
 class PoopAdapter;
 class StoryAdapter;
 
@@ -25,6 +26,8 @@ struct PoopCareDesc {
   EvolutionAdapter* evolution = nullptr;
   StoryAdapter* story = nullptr;
   PoopAdapter* poop = nullptr;
+  // The tool box the kit is held in; without it the kit is a bag item.
+  PlayerToolsAdapter* tools = nullptr;
 };
 
 // What the player should be told: points won or lost, a level reached with its prize, an
@@ -45,6 +48,8 @@ struct CareNotice {
   // The level's or the achievement's id, the streak's days, the kit's item.
   std::string id{};
   std::vector<game::carer::Given> given{};
+  // The bits a prize paid the player.
+  std::int32_t bits = 0;
   // A praise: the resident's species number and its line's variant.
   std::int32_t speaker = 0;
   std::int32_t variant = 0;

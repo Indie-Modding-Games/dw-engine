@@ -64,3 +64,14 @@ TEST_CASE("C and the pad's D-pad up open the care menu; Left Alt and the right t
   pad.handle(GamepadAxisMoved{.id = 7, .axis = GamepadAxis::RightTrigger, .value = 1.0F});
   CHECK(pad.isDown("sprint"));
 }
+
+TEST_CASE("X and the pad's D-pad down scoop with the poop kit") {
+  InputState input{defaultActionMap()};
+  input.handle(KeyChanged{.key = keys::X, .down = true, .repeat = false});
+  CHECK(input.wasPressed("scoop"));
+  CHECK_FALSE(input.wasPressed("confirm"));
+  CHECK_FALSE(input.wasPressed("care"));
+
+  InputState pad = padPressing(GamepadButton::DpadDown);
+  CHECK(pad.wasPressed("scoop"));
+}

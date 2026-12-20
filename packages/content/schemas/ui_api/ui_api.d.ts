@@ -3,7 +3,7 @@
 // A name keeps its placeholders: <n> is a whole number, <id> an identifier.
 
 /** The hash of the contract the ids belong to; a UI built for another hash must not start. */
-export type ContractHash = 0xA0E3C273;
+export type ContractHash = 0x1CDDAB5E;
 
 /** The values the game publishes, read by name. */
 export interface Settings {
@@ -183,6 +183,10 @@ export interface Settings {
   "player.medal.<n>.line.<n>": string;
   /** The key items held, as a list of numbers. */
   "player.items.held": string;
+  /** How many tool slots the player page shows (more than four page). */
+  "player.tool.count": number;
+  /** A tool slot: id, owned, sprite (a skin sprite), icon, icon_rect, gauge ("3/5" or empty), gauge_full. */
+  "player.tool.<n>.<id>": unknown;
   /** The copies of each card, as a list of numbers. */
   "player.cards.copies": string;
   /** The palette a card's image is drawn with. */
@@ -1337,6 +1341,14 @@ export interface Settings {
   "poop_care.prompt_x": number;
   /** Where the pile or bin of the prompt is, as a fraction of the window's height, or -1. */
   "poop_care.prompt_y": number;
+  /** Where the field hint points while no prompt is up: pile (the nearest pile, while the bag has room), bin (the nearest bin, while the bag holds any) or empty. */
+  "poop_care.hint": string;
+  /** Where the hint's arrow goes, on a ring around the player, as a fraction of the window's width, or -1. */
+  "poop_care.hint_x": number;
+  /** Where the hint's arrow goes as a fraction of the window's height, or -1. */
+  "poop_care.hint_y": number;
+  /** The hint's direction on the window, in degrees clockwise from the right. */
+  "poop_care.hint_angle": number;
   /** How many piles the bag holds now. */
   "poop_care.bag": number;
   /** How many piles the bag holds at most. */
@@ -1371,6 +1383,18 @@ export interface Settings {
   "poop_care.achievement.<n>.progress": number;
   /** The count that unlocks it (piles, bags emptied in File City, clean days, or the piles the partner left for Always Clean); -1 for one without a counter. */
   "poop_care.achievement.<n>.goal": number;
+  /** How many fixed items the achievement's reward has (0 without a reward). */
+  "poop_care.achievement.<n>.reward.count": number;
+  /** The text key of a reward item. */
+  "poop_care.achievement.<n>.reward.<i>.name": string;
+  /** How many of that item. */
+  "poop_care.achievement.<n>.reward.<i>.count": number;
+  /** How many surprise gifts the reward draws. */
+  "poop_care.achievement.<n>.reward.gifts": number;
+  /** The bits the reward pays the player. */
+  "poop_care.achievement.<n>.reward.bits": number;
+  /** The happiness the reward gives the partner. */
+  "poop_care.achievement.<n>.reward.happiness": number;
   /** How many achievements earlier partners kept. */
   "poop_care.legacy.count": number;
   /** The text key of the earlier partner's species. */
@@ -1379,6 +1403,28 @@ export interface Settings {
   "poop_care.legacy.<n>.life": number;
   /** The achievement's id. */
   "poop_care.legacy.<n>.id": string;
+  /** The clean streak: the days in a row with none of the partner's poop left on the ground. */
+  "poop_care.streak": number;
+  /** The days of the next streak prize, or -1 past the last one. */
+  "poop_care.streak_next": number;
+  /** The text key of the next carer level, whose prize the rest tell, or empty at the top level. */
+  "poop_care.next_reward.level": string;
+  /** How many fixed items the next level's prize has. */
+  "poop_care.next_reward.count": number;
+  /** The text key of the prize's item. */
+  "poop_care.next_reward.<n>.name": string;
+  /** How many of that item. */
+  "poop_care.next_reward.<n>.count": number;
+  /** How many surprise gifts the prize draws (a missing card, an evolution item or a rare item). */
+  "poop_care.next_reward.gifts": number;
+  /** The bits the prize pays the player. */
+  "poop_care.next_reward.bits": number;
+  /** The happiness the prize gives the partner. */
+  "poop_care.next_reward.happiness": number;
+  /** The bag's new size from that level on, or 0 when it stays. */
+  "poop_care.next_reward.bag_size": number;
+  /** Whether that level gives the carer title. */
+  "poop_care.next_reward.title": boolean;
   /** Whether a notice is shown now. */
   "poop_care.toast.shown": boolean;
   /** The notice's text key. */
@@ -2031,6 +2077,8 @@ export interface Queries {
   "field.map_title": string;
   /** The minimap: shown (the option and the field allow it), covered (a window covers it) and size. Lua: (): table */
   "field.minimap": Record<string, unknown>;
+  /** Whether the field's status panels show (not in battles, events or menus). Lua: (): boolean */
+  "field.panels_shown": boolean;
   /** Where the player is in the window: x and y as a percentage. Lua: (): table */
   "field.player": Record<string, unknown>;
   /** The shop job's tally while it lasts (tally, goal, better_pay, customer, customers, top, bonus, bonus_icon, bonus_icon_rect, tier, improved), or nil. Lua: (): table? */
@@ -2067,6 +2115,8 @@ export interface Queries {
   "player.profile": Record<string, unknown>;
   /** The medals the game publishes (not a fixed number): held and name_key. Lua: (): table */
   "player.medals": Record<string, unknown>;
+  /** The player page's tool slots in order: id, owned, sprite, icon, icon_rect, gauge, gauge_full. Lua: (): table */
+  "player.tools": Record<string, unknown>;
   /** The city: recruited, total and prosperity. Lua: (): table */
   "player.city": Record<string, unknown>;
   /** The game's options in order: name, kind (toggle, list, range), label_key, help_key, help_prompt (the action whose control `{key}` in the help names), tab, default, original, values, texts, min, max. Lua: (): table */
@@ -2149,11 +2199,13 @@ export interface Queries {
   "online.error_key": string;
   /** The text key of a notice code. Lua: (code: string?): string */
   "online.notice_key": string;
-  /** The score, the level and the bag, or nil while the poop cleanup is off: kit, prompt, prompt_x, prompt_y, bag, capacity, score, level, level_key, level_from, next, progress, title, popup and popup_revision. Lua: (): table? */
+  /** The score, the level and the bag, or nil while the poop cleanup is off: kit, prompt, prompt_x, prompt_y, hint, hint_x, hint_y, hint_angle, bag, capacity, score, level, level_key, level_from, next, progress, title, popup, popup_revision, streak and streak_next (-1 past the last streak prize). Lua: (): table? */
   "carer.state": Record<string, unknown>;
+  /** The next level's prize, or nil at the top level: level_key, from, items (name_key and count each), gifts, bits, happiness, bag_size and title. Lua: (): table? */
+  "carer.next_reward": Record<string, unknown>;
   /** The notice shown now, or nil: key, name_key, thing_key and number. Lua: (): table? */
   "carer.notice": Record<string, unknown>;
-  /** The achievements in order: id, name_key, description_key, held, partner, and progress and goal (nil for one without a counter). Lua: (): table */
+  /** The achievements in order: id, name_key, description_key, held, partner, progress and goal (nil for one without a counter), and reward (items, gifts, bits and happiness; nil without one). Lua: (): table */
   "carer.achievements": Record<string, unknown>;
   /** The achievements earlier partners kept: species_key, life, id and name_key. Lua: (): table */
   "carer.legacy": Record<string, unknown>;
@@ -3400,4 +3452,30 @@ export interface EntryIds {
   "dev_menu/Command/dev_menu_close": 1135;
   "dev_menu/Option/dev_tools": 1136;
   "dev_menu/Option/free_exploration": 1137;
+  "pause_menu/Setting/player.tool.count": 1138;
+  "pause_menu/Setting/player.tool.<n>.<id>": 1139;
+  "field/Query/field.panels_shown": 1140;
+  "player/Query/player.tools": 1141;
+  "carer/Setting/poop_care.hint": 1142;
+  "carer/Setting/poop_care.hint_x": 1143;
+  "carer/Setting/poop_care.hint_y": 1144;
+  "carer/Setting/poop_care.hint_angle": 1145;
+  "carer/Setting/poop_care.achievement.<n>.reward.count": 1146;
+  "carer/Setting/poop_care.achievement.<n>.reward.<i>.name": 1147;
+  "carer/Setting/poop_care.achievement.<n>.reward.<i>.count": 1148;
+  "carer/Setting/poop_care.achievement.<n>.reward.gifts": 1149;
+  "carer/Setting/poop_care.achievement.<n>.reward.bits": 1150;
+  "carer/Setting/poop_care.achievement.<n>.reward.happiness": 1151;
+  "carer/Setting/poop_care.streak": 1152;
+  "carer/Setting/poop_care.streak_next": 1153;
+  "carer/Setting/poop_care.next_reward.level": 1154;
+  "carer/Setting/poop_care.next_reward.count": 1155;
+  "carer/Setting/poop_care.next_reward.<n>.name": 1156;
+  "carer/Setting/poop_care.next_reward.<n>.count": 1157;
+  "carer/Setting/poop_care.next_reward.gifts": 1158;
+  "carer/Setting/poop_care.next_reward.bits": 1159;
+  "carer/Setting/poop_care.next_reward.happiness": 1160;
+  "carer/Setting/poop_care.next_reward.bag_size": 1161;
+  "carer/Setting/poop_care.next_reward.title": 1162;
+  "carer/Query/carer.next_reward": 1163;
 }

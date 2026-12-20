@@ -3,6 +3,7 @@
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <CoreNumberText.hpp>
+#include <PoopCareAdapter.hpp>
 #include <SessionActivities.hpp>
 
 #include <charconv>
@@ -32,16 +33,17 @@ void CareCommands::bind(script::ScriptVm& scripts) {
   scripts.bindCommand(TrainCommand, queue(Kind::Train));
   scripts.bindCommand(ScoldDebugCommand, queue(Kind::Scold));
   scripts.bindCommand(ClockSpeedCommand, queue(Kind::ClockSpeed));
+  scripts.bindCommand(CarerPointsCommand, queue(Kind::CarerPoints));
 }
 
-bool CareCommands::apply(session::GameSession& session) {
+bool CareCommands::apply(session::GameSession& session, session::PoopCareAdapter* carer) {
   const std::vector<Queued> commands = std::exchange(queued_, {});
   for (const Queued& command : commands) {
     if (!session.playing()) {
       core::logWarning("{}", core::formatMessage(messages::CareCommandFailed, messages::NoGame));
       continue;
     }
-    if (auto done = run(session, command); !done) {
+    if (auto done = run(session, carer, command); !done) {
       core::logWarning("{}",
                        core::formatMessage(messages::CareCommandFailed, done.error().message));
     }
@@ -49,7 +51,8 @@ bool CareCommands::apply(session::GameSession& session) {
   return !commands.empty();
 }
 
-core::Result<void> CareCommands::run(session::GameSession& session, const Queued& command) {
+core::Result<void> CareCommands::run(session::GameSession& session, session::PoopCareAdapter* carer,
+                                     const Queued& command) {
   switch (command.kind) {
   case Kind::Toilet:
     session.care().useToilet();
@@ -74,6 +77,8 @@ core::Result<void> CareCommands::run(session::GameSession& session, const Queued
     return {};
   case Kind::ClockSpeed:
     return setClockSpeed(session, command.argument);
+  case Kind::CarerPoints:
+    return addCarerPoints(session, carer, command.argument);
   }
   return {};
 }
@@ -103,6 +108,24 @@ core::Result<void> CareCommands::setClockSpeed(session::GameSession& session,
   }
   session.clock().setSpeed(speed);
   core::logInfo("{}", core::formatMessage(messages::ClockSpeedSet, speed));
+  return {};
+}
+
+core::Result<void> CareCommands::addCarerPoints(session::GameSession& session,
+                                                session::PoopCareAdapter* carer,
+                                                std::string_view argument) {
+  if (carer == nullptr || !carer->active()) {
+    return core::fail(std::string{messages::CarerOff});
+  }
+  std::int32_t points = 0;
+  const auto [rest, error] =
+      core::fromChars(argument.data(), argument.data() + argument.size(), points);
+  if (error != std::errc{} || rest != argument.data() + argument.size()) {
+    return core::fail(core::formatMessage(messages::BadCarerPoints, argument));
+  }
+  carer->rewards().addPoints(session, points);
+  core::logInfo("{}",
+                core::formatMessage(messages::CarerPointsAdded, points, carer->record().score));
   return {};
 }
 

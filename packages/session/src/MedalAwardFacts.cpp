@@ -4,6 +4,7 @@
 #include <InventoryAdapter.hpp>
 #include <MedalAwardFacts.hpp>
 #include <PartnerState.hpp>
+#include <PoopCareAdapter.hpp>
 #include <StoryAdapter.hpp>
 #include <TournamentAdapter.hpp>
 
@@ -69,6 +70,8 @@ std::int64_t MedalAwardFacts::number(AwardKind kind) const {
     return session_->progress().tamer().level;
   case AwardKind::MedalsHeld:
     return medalsHeld_ ? medalsHeld_() : 0;
+  case AwardKind::CarerLevel:
+    return carerLevel();
   default:
     return 0;
   }
@@ -88,6 +91,15 @@ bool MedalAwardFacts::trigger(std::int32_t trigger) const {
 
 bool MedalAwardFacts::cupWon(std::string_view cup) const {
   return sources_.tournament != nullptr && sources_.tournament->cupWon(cup);
+}
+
+std::int64_t MedalAwardFacts::carerLevel() const {
+  const PoopCareAdapter* carer = sources_.carer;
+  if (carer == nullptr || !carer->active() || carer->rules() == nullptr) {
+    return 0;
+  }
+  return static_cast<std::int64_t>(game::carer::levelOf(*carer->rules(), carer->record().score)) +
+         1;
 }
 
 bool MedalAwardFacts::gameCleared() const {

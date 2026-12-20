@@ -271,11 +271,11 @@
 .player-line { color: #fff371; padding: 6dp 12dp; }
 .player-value { color: #d6d6d6; }
 
-/* Field stage: 132 × 110 original pixels (149 with the fishing entry).
+/* Field stage: 132 × 110 original pixels (149 with the top row of Fish and Carer).
    The six regular icons start at (20,31), (56,31), (91,31), then y=71.
    Coordinates below account for the panel's one-pixel RCSS border. */
 
-#panel.on-main.has-fishing { height: 441dp; }
+#panel.on-main.has-top-row { height: 441dp; }
 
 #panel.on-main #open-items { left: 45dp; top: 81dp; }
 #panel.on-main #open-partner { left: 153dp; top: 81dp; }
@@ -284,8 +284,14 @@
 #panel.on-main #scold { left: 153dp; top: 201dp; }
 #panel.on-main #sleep { left: 258dp; top: 201dp; }
 #panel.on-main #fish { left: 45dp; top: 81dp; }
-#panel.on-main.has-fishing #open-items, #panel.on-main.has-fishing #open-partner, #panel.on-main.has-fishing #open-player { top: 201dp; }
-#panel.on-main.has-fishing #praise, #panel.on-main.has-fishing #scold, #panel.on-main.has-fishing #sleep { top: 321dp; }
+/* Carer: the poop kit's bag-and-shovel icon beside Fish in the top row or in Fish's place, its name in text. */
+#panel.on-main #open-carer { left: 45dp; top: 81dp; }
+#panel.on-main.has-fishing #open-carer { left: 153dp; }
+.menu-carer { decorator: image(/ui/items/poop_kit.png contain center center); }
+#panel.on-main .menu-carer { height: 48dp; padding-bottom: 18dp; }
+#panel.on-main.use-menu-art .menu-carer-label { left: -6dp; width: 96dp; color: #d6d6d6; decorator: none; }
+#panel.on-main.has-top-row #open-items, #panel.on-main.has-top-row #open-partner, #panel.on-main.has-top-row #open-player { top: 201dp; }
+#panel.on-main.has-top-row #praise, #panel.on-main.has-top-row #scold, #panel.on-main.has-top-row #sleep { top: 321dp; }
 #panel.on-main.use-menu-art .menu-item-label { left: 9dp; width: 72dp; }
 #panel.on-main.use-menu-art .menu-digimon-label { left: 3dp; width: 84dp; }
 #panel.on-main.use-menu-art .menu-player-label { left: 9dp; width: 84dp; }
@@ -447,8 +453,9 @@ body.layout-tabs-minimal #panel #player-tab-back { margin-left: auto; margin-rig
 #player-time-box { left: 410dp; top: 195dp; width: 170dp; }
 #player-medals-box { left: 824dp; top: 250dp; width: 56dp; }
 #panel.on-player .player-item-box { top: 296dp; width: 50dp; height: 50dp; }
-#player-item-box-0 { left: 330dp; } #player-item-box-1 { left: 386dp; } #panel.on-player #player-item-box-2, #panel.on-player #player-item-box-3 { top: 352dp; }
-#panel.on-player #player-item-box-2 { left: 330dp; } #panel.on-player #player-item-box-3 { left: 386dp; }
+/* The grid sits centred in its column (318 to the medals' box at 486) so the tools' arrows fit on both sides. */
+#player-item-box-0 { left: 349dp; } #player-item-box-1 { left: 405dp; } #panel.on-player #player-item-box-2, #panel.on-player #player-item-box-3 { top: 372dp; }
+#panel.on-player #player-item-box-2 { left: 349dp; } #panel.on-player #player-item-box-3 { left: 405dp; }
 /* The classic port drew the icons a pixel further into each following box (21-pixel spacing over
    20-pixel boxes); the flat grid centers them in every box alike. */
 #panel.on-player #player-item-0, #panel.on-player #player-item-1, #panel.on-player #player-item-2, #panel.on-player #player-item-3 { left: 1dp; top: 1dp; }
@@ -647,6 +654,20 @@ body.layout-tabs-minimal #panel #player-tab-back { margin-left: auto; margin-rig
 #player-item-0 { left: 0; decorator: image(player-item-0); } #player-item-1 { left: 3dp; decorator: image(player-item-1); }
 #player-item-2 { left: 6dp; decorator: image(player-item-2); } #player-item-3 { left: 9dp; decorator: image(player-item-3); }
 .player-item-icon.hidden { display: none; }
+/* The tools' slots (player.lua: draw_tools): an item's icon where the sheet has no sprite, a gauge chip (the poop
+   kit's bag) under its box (the grid's rows 26dp apart for it), and past four tools the arrows 5dp off each side of
+   the grid, centred on it, with the page's number under its right corner. */
+.player-tool-img { left: 1dp; top: 1dp; width: 48dp; height: 48dp; }
+#panel.on-player .player-tool-gauge { position: absolute; width: 40dp; height: 18dp; box-sizing: border-box; border: 1dp #345875; background-color: #0a2035; font-family: "Pixel Small"; font-size: 16dp; line-height: 16dp; text-align: center; color: #d8f1ff; }
+#panel.on-player .player-tool-gauge.full { border-color: #ff8a6a; color: #ff8a6a; }
+#player-tool-gauge-0 { left: 354dp; top: 349dp; } #player-tool-gauge-1 { left: 410dp; top: 349dp; }
+#player-tool-gauge-2 { left: 354dp; top: 425dp; } #player-tool-gauge-3 { left: 410dp; top: 425dp; }
+#panel.on-player .player-tools-arrow { position: absolute; top: 344dp; width: 20dp; height: 30dp; padding: 0; border: 0; background-color: transparent; image-color: #72c7ff; }
+#panel.on-player .player-tools-arrow:hover { image-color: #ffd51e; }
+#panel.on-player .player-tools-arrow.unavailable { image-color: #345875; }
+#player-tools-prev { left: 324dp; decorator: image(battle-up-arrow contain center center); transform: rotate(-90deg); }
+#player-tools-next { left: 460dp; decorator: image(battle-up-arrow contain center center); transform: rotate(90deg); }
+#panel.on-player #player-tools-page { position: absolute; left: 400dp; top: 446dp; width: 80dp; height: 20dp; font-family: "Pixel Small"; font-size: 16dp; line-height: 20dp; text-align: right; color: #9cbad0; }
 
 /* renderMedalView: a held medal has no dark cover; the selected one's name in the box at (56, 111) of the page and its
    three lines from (23, 127), 13 pixels apart. */
@@ -890,7 +911,7 @@ body.layout-medals-profile #panel #city-rule { display: block; }
 	decorator: original-box(3dp) border-box, image(box-tl scale-none left top) border-box, image(box-tr scale-none right top) border-box,
 		image(box-bl scale-none left bottom) border-box, image(box-br scale-none right bottom) border-box;
 }
-#panel.on-main.has-fishing #vitals-box { top: 447dp; }
+#panel.on-main.has-top-row #vitals-box { top: 447dp; }
 #vitals-box .menu-vital { display: block; position: absolute; left: 18dp; width: 348dp; height: 39dp; }
 #menu-vital-0 { top: 6dp; }
 #menu-vital-1 { top: 45dp; }
@@ -974,3 +995,5 @@ body.layout-medals-profile #panel #perks-rule { display: block; }
 /* The chart's keys stand 18dp off the box's edge, their actions in the look's light ink (D-98). */
 #chart-prompts { right: 18dp; }
 .page-prompts { color: #d8f1ff; }
+/* The modern list's tool strip: this skin draws the tools in its own slots. */
+#player-tools-line { display: none; }

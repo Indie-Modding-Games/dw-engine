@@ -175,6 +175,11 @@ void bindImprovements(ActionMap& map) {
   map.bind(actions::Screenshot, KeyBinding{keys::PrintScreen});
   map.bind(actions::Care, GamepadButtonBinding{GamepadButton::DpadUp});
 
+  // The poop kit's pickup in reach (apps/docs/reference/poop-care.md): X, and the pad's D-pad
+  // down, which only a Folder battle reads.
+  map.bind(actions::Scoop, KeyBinding{keys::X});
+  map.bind(actions::Scoop, GamepadButtonBinding{GamepadButton::DpadDown});
+
   // Held while running: sprint. Left Alt, and the pad's right trigger, which only a fight reads.
   map.bind(actions::Sprint, KeyBinding{keys::LeftAlt});
   map.bind(actions::Sprint,

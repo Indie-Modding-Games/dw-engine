@@ -1,11 +1,14 @@
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <GameSession.hpp>
+#include <InventoryAdapter.hpp>
+#include <PlayerToolsAdapter.hpp>
 #include <PoopCareGifts.hpp>
 #include <PoopCareRewards.hpp>
 #include <PoopCareSave.hpp>
 
 #include <algorithm>
+#include <set>
 #include <string>
 #include <utility>
 
@@ -22,10 +25,10 @@ void PoopCareRewards::apply(GameSession& session, const game::carer::Outcome& ou
     notices_.push_back({.kind = CareNotice::Kind::Points, .points = outcome.points});
   }
   for (const std::string& id : outcome.achievements) {
-    notices_.push_back({.kind = CareNotice::Kind::Achievement, .id = id});
+    reward(session, {.kind = CareNotice::Kind::Achievement, .id = id});
   }
   for (const std::string& id : outcome.partnerAchievements) {
-    notices_.push_back({.kind = CareNotice::Kind::PartnerAchievement, .id = id});
+    reward(session, {.kind = CareNotice::Kind::PartnerAchievement, .id = id});
   }
   claim(session);
   if (!outcome.streak) {
@@ -34,11 +37,21 @@ void PoopCareRewards::apply(GameSession& session, const game::carer::Outcome& ou
   game::carer::GiftPool pool = gifts_->giftPool();
   if (auto prize = game::carer::claimStreak(save_->record(), *setup_->rules, outcome, pool)) {
     cheer(session, prize->happiness);
+    pay(prize->bits);
     notices_.push_back(gifts_->give({.kind = CareNotice::Kind::Streak,
                                      .points = *outcome.streak,
                                      .id = std::to_string(*outcome.streak),
-                                     .given = std::move(prize->given)}));
+                                     .given = std::move(prize->given),
+                                     .bits = prize->bits}));
   }
+}
+
+void PoopCareRewards::addPoints(GameSession& session, std::int32_t points) {
+  game::carer::CarerRecord& record = save_->record();
+  record.score = std::max(record.score + points, 0);
+  game::carer::Outcome outcome;
+  outcome.points = points;
+  apply(session, outcome);
 }
 
 void PoopCareRewards::claim(GameSession& session) {
@@ -46,9 +59,50 @@ void PoopCareRewards::claim(GameSession& session) {
   for (game::carer::LevelPrize& prize :
        game::carer::claimLevels(save_->record(), *setup_->rules, pool)) {
     cheer(session, prize.happiness);
+    pay(prize.bits);
     notices_.push_back(gifts_->give({.kind = CareNotice::Kind::Level,
                                      .id = setup_->rules->levels[prize.level].id,
-                                     .given = std::move(prize.given)}));
+                                     .given = std::move(prize.given),
+                                     .bits = prize.bits}));
+  }
+}
+
+void PoopCareRewards::rewardHeld(GameSession& session) {
+  const game::carer::CarerRecord& record = save_->record();
+  std::vector<CareNotice> unpaid;
+  const auto collect = [&](const std::set<std::string>& held, CareNotice::Kind kind) {
+    for (const std::string& id : held) {
+      if (!record.rewarded.contains(id) &&
+          game::carer::achievementReward(*setup_->rules, id) != nullptr) {
+        unpaid.push_back({.kind = kind, .id = id});
+      }
+    }
+  };
+  collect(record.achievements, CareNotice::Kind::Achievement);
+  collect(record.partner.achievements, CareNotice::Kind::PartnerAchievement);
+  for (CareNotice& notice : unpaid) {
+    reward(session, std::move(notice));
+  }
+}
+
+void PoopCareRewards::reward(GameSession& session, CareNotice notice) {
+  const game::carer::Prize* prize = game::carer::achievementReward(*setup_->rules, notice.id);
+  save_->record().rewarded.insert(notice.id);
+  if (prize == nullptr) {
+    notices_.push_back(std::move(notice));
+    return;
+  }
+  game::carer::GiftPool pool = gifts_->giftPool();
+  notice.given = game::carer::givePrize(save_->record(), *setup_->rules, *prize, pool);
+  notice.bits = prize->bits;
+  cheer(session, prize->happiness);
+  pay(prize->bits);
+  notices_.push_back(gifts_->give(std::move(notice)));
+}
+
+void PoopCareRewards::pay(std::int32_t bits) const {
+  if (bits > 0 && setup_->desc.inventory != nullptr) {
+    setup_->desc.inventory->inventory().addMoney(bits);
   }
 }
 
@@ -65,7 +119,12 @@ void PoopCareRewards::giveKit() {
   const game::carer::CarerRules& rules = *setup_->rules;
   save_->record().kitGiven = true;
   bool kept = false;
-  if (gifts_->hasKit() || !gifts_->giveItem(rules.kitItem, 1, kept)) {
+  if (gifts_->hasKit()) {
+    return;
+  }
+  PlayerToolsAdapter* tools = setup_->desc.tools;
+  if ((tools == nullptr || !tools->giveItem(rules.kitItem)) &&
+      !gifts_->giveItem(rules.kitItem, 1, kept)) {
     return;
   }
   core::logInfo("{}", core::formatMessage(KitGiven, rules.kitItem, kept));
