@@ -40,14 +40,15 @@ if(BUILD_TESTING AND NOT WIN32)
 endif()
 # The T0 profile in C99: the packed table of the entries tagged T0 within its budget, and the header as plain C.
 if(BUILD_TESTING)
-    add_executable(dwe_ui_contract_c99 tests/c99/ContractT0Size.c tests/c99/ContractDesktopHeader.c
+    add_executable(dwe_ui_contract_c99_tests tests/c99/ContractT0Size.c tests/c99/ContractDesktopHeader.c
         ${generated_dir}/dwe_ui_contract_t0.c)
-    set_target_properties(dwe_ui_contract_c99 PROPERTIES C_STANDARD 99 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
-    target_include_directories(dwe_ui_contract_c99 PRIVATE ${generated_dir})
+    set_target_properties(dwe_ui_contract_c99_tests PROPERTIES C_STANDARD 99 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+    target_include_directories(dwe_ui_contract_c99_tests PRIVATE ${generated_dir})
     set_source_files_properties(tests/c99/ContractT0Size.c ${generated_dir}/dwe_ui_contract_t0.c
         PROPERTIES COMPILE_DEFINITIONS DWE_UI_PROFILE_PS1)
-    add_dependencies(dwe_ui_contract_c99 dwe_ui_contract)
-    add_test(NAME "ui contract: the T0 descriptor table fits its budget" COMMAND dwe_ui_contract_c99)
+    add_dependencies(dwe_ui_contract_c99_tests dwe_ui_contract)
+    dwe_add_to_package(dwe_ui_contract_c99_tests)
+    add_test(NAME "ui contract: the T0 descriptor table fits its budget" COMMAND dwe_ui_contract_c99_tests)
 endif()
 if(BUILD_TESTING)
     target_compile_definitions(dwe_ui_contract_tests
