@@ -11,7 +11,7 @@ namespace dwe::app {
 
 namespace {
 
-constexpr std::string_view Menu = "pause_menu";
+constexpr std::string_view ToolsMenu = "pause_menu";
 
 void publishTools(ui::Ui& ui, int count) {
   ui.setSetting("player.tool.count", static_cast<double>(count));
@@ -28,7 +28,7 @@ void publishTools(ui::Ui& ui, int count) {
 }
 
 void click(test::MenuUi& menu, std::string_view element) {
-  const auto point = menu.ui->elementCenter(Menu, element);
+  const auto point = menu.ui->elementCenter(ToolsMenu, element);
   REQUIRE(point.has_value());
   static_cast<void>(menu.ui->handleEvent(platform::MouseMoved{.x = point->x, .y = point->y}));
   static_cast<void>(menu.ui->handleEvent(
@@ -39,7 +39,7 @@ void click(test::MenuUi& menu, std::string_view element) {
 }
 
 void openPlayerPage(test::MenuUi& menu) {
-  menu.ui->show(Menu, true);
+  menu.ui->show(ToolsMenu, true);
   menu.ui->update();
   click(menu, "open-player");
 }
@@ -50,34 +50,34 @@ TEST_CASE("four tools or fewer fill one page of slots without arrows") {
   test::MenuUi menu;
   publishTools(*menu.ui, 3);
   openPlayerPage(menu);
-  CHECK_FALSE(menu.ui->elementHasClass(Menu, "player-tool-mini-2", "hidden"));
-  CHECK(menu.ui->elementHasClass(Menu, "player-tool-mini-3", "hidden"));
-  CHECK(menu.ui->elementText(Menu, "player-tool-mini-gauge-2") == "3/5");
-  CHECK_FALSE(menu.ui->elementShown(Menu, "player-tools-mini-next"));
-  CHECK_FALSE(menu.ui->elementShown(Menu, "player-tools-mini-prev"));
-  CHECK(menu.ui->elementHasClass(Menu, "player-tools-page", "hidden"));
+  CHECK_FALSE(menu.ui->elementHasClass(ToolsMenu, "player-tool-mini-2", "hidden"));
+  CHECK(menu.ui->elementHasClass(ToolsMenu, "player-tool-mini-3", "hidden"));
+  CHECK(menu.ui->elementText(ToolsMenu, "player-tool-mini-gauge-2") == "3/5");
+  CHECK_FALSE(menu.ui->elementShown(ToolsMenu, "player-tools-mini-next"));
+  CHECK_FALSE(menu.ui->elementShown(ToolsMenu, "player-tools-mini-prev"));
+  CHECK(menu.ui->elementHasClass(ToolsMenu, "player-tools-page", "hidden"));
 }
 
 TEST_CASE("more than four tools page by four, the arrows clicked stop at either end") {
   test::MenuUi menu;
   publishTools(*menu.ui, 6);
   openPlayerPage(menu);
-  REQUIRE(menu.ui->elementShown(Menu, "player-tools-mini-next"));
-  CHECK(menu.ui->elementText(Menu, "player-tools-mini-page") == "1/2");
-  CHECK(menu.ui->elementHasClass(Menu, "player-tools-mini-prev", "unavailable"));
+  REQUIRE(menu.ui->elementShown(ToolsMenu, "player-tools-mini-next"));
+  CHECK(menu.ui->elementText(ToolsMenu, "player-tools-mini-page") == "1/2");
+  CHECK(menu.ui->elementHasClass(ToolsMenu, "player-tools-mini-prev", "unavailable"));
   click(menu, "player-tools-mini-prev");
-  CHECK(menu.ui->elementText(Menu, "player-tools-mini-page") == "1/2");
+  CHECK(menu.ui->elementText(ToolsMenu, "player-tools-mini-page") == "1/2");
   click(menu, "player-tools-mini-next");
-  CHECK(menu.ui->elementText(Menu, "player-tools-page") == "2/2");
-  CHECK_FALSE(menu.ui->elementHasClass(Menu, "player-tool-mini-1", "hidden"));
-  CHECK(menu.ui->elementHasClass(Menu, "player-tool-mini-2", "hidden"));
-  CHECK(menu.ui->elementHasClass(Menu, "player-tools-mini-next", "unavailable"));
+  CHECK(menu.ui->elementText(ToolsMenu, "player-tools-page") == "2/2");
+  CHECK_FALSE(menu.ui->elementHasClass(ToolsMenu, "player-tool-mini-1", "hidden"));
+  CHECK(menu.ui->elementHasClass(ToolsMenu, "player-tool-mini-2", "hidden"));
+  CHECK(menu.ui->elementHasClass(ToolsMenu, "player-tools-mini-next", "unavailable"));
   click(menu, "player-tools-mini-next");
-  CHECK(menu.ui->elementText(Menu, "player-tools-mini-page") == "2/2");
+  CHECK(menu.ui->elementText(ToolsMenu, "player-tools-mini-page") == "2/2");
   publishTools(*menu.ui, 4);
   menu.ui->update();
-  CHECK_FALSE(menu.ui->elementShown(Menu, "player-tools-mini-next"));
-  CHECK_FALSE(menu.ui->elementHasClass(Menu, "player-tool-mini-0", "hidden"));
+  CHECK_FALSE(menu.ui->elementShown(ToolsMenu, "player-tools-mini-next"));
+  CHECK_FALSE(menu.ui->elementHasClass(ToolsMenu, "player-tool-mini-0", "hidden"));
 }
 
 } // namespace dwe::app

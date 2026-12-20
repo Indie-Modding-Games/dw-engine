@@ -49,7 +49,8 @@ TEST_CASE("the player page's tool slots publish the sprite, the item's icon and 
     return dwe::screens::ToolGauge{.filled = 5, .capacity = 5};
   };
 
-  const auto settings = dwe::screens::playerToolSettings(slots, fixtureItems(), gauges);
+  const auto settings = dwe::screens::playerToolSettings(
+      slots, dwe::game::inventory::testing::fixtureItems(), gauges);
   CHECK(valueOf(settings, "player.tool.count") == dwe::ui::UiValue{3.0});
   CHECK(valueOf(settings, "player.tool.0.sprite") ==
         dwe::ui::UiValue{std::string{"player-item-0"}});

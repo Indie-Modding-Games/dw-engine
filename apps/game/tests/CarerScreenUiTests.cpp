@@ -11,8 +11,8 @@
 namespace dwe::app {
 namespace {
 
-constexpr std::string_view Menu = "pause_menu";
-constexpr std::string_view Screen = "care_achievements";
+constexpr std::string_view CarerMenu = "pause_menu";
+constexpr std::string_view CarerScreen = "care_achievements";
 
 void click(ui::Ui& ui, std::string_view document, std::string_view element) {
   const auto point = ui.elementCenter(document, element);
@@ -27,8 +27,8 @@ void click(ui::Ui& ui, std::string_view document, std::string_view element) {
 
 struct CarerUi : test::GamePackUi {
   CarerUi() : GamePackUi{"en"} {
-    load(Menu, "ui/pause_menu/document");
-    load(Screen, "ui/care_achievements/document");
+    load(CarerMenu, "ui/pause_menu/document");
+    load(CarerScreen, "ui/care_achievements/document");
   }
 
   void carer(bool kit) const {
@@ -56,35 +56,35 @@ struct CarerUi : test::GamePackUi {
 TEST_CASE("the pause menu's Carer entry shows only with the poop kit") {
   CarerUi menu;
   menu.carer(false);
-  menu.ui->show(Menu, true);
+  menu.ui->show(CarerMenu, true);
   menu.ui->update();
-  CHECK(menu.ui->elementHasClass(Menu, "open-carer", "hidden"));
+  CHECK(menu.ui->elementHasClass(CarerMenu, "open-carer", "hidden"));
 
-  menu.ui->show(Menu, false);
+  menu.ui->show(CarerMenu, false);
   menu.carer(true);
-  menu.ui->show(Menu, true);
+  menu.ui->show(CarerMenu, true);
   menu.ui->update();
-  CHECK_FALSE(menu.ui->elementHasClass(Menu, "open-carer", "hidden"));
-  click(*menu.ui, Menu, "open-carer");
-  CHECK(menu.ui->isVisible(Screen));
+  CHECK_FALSE(menu.ui->elementHasClass(CarerMenu, "open-carer", "hidden"));
+  click(*menu.ui, CarerMenu, "open-carer");
+  CHECK(menu.ui->isVisible(CarerScreen));
 }
 
 TEST_CASE("the carer screen opens on the level, the next reward and the clean streak") {
   CarerUi screen;
   screen.carer(true);
-  screen.ui->show(Screen, true);
+  screen.ui->show(CarerScreen, true);
   screen.ui->update();
-  CHECK(screen.ui->elementHasClass(Screen, "tab-carer", "selected"));
-  CHECK(screen.ui->elementText(Screen, "ach-name-0") == "Novice");
-  CHECK(screen.ui->elementText(Screen, "ach-count-0") == "40/100");
-  CHECK_FALSE(screen.ui->elementHasClass(Screen, "ach-row-0", "locked"));
-  CHECK(screen.ui->elementText(Screen, "ach-name-1") == "Next reward");
-  CHECK(screen.ui->elementText(Screen, "ach-count-1") == "Apprentice");
-  CHECK(screen.ui->elementText(Screen, "ach-name-2") == "Clean streak");
-  CHECK(screen.ui->elementText(Screen, "ach-count-2") == "2/3");
-  CHECK(screen.ui->elementText(Screen, "ach-name-3") == "Master Carer");
-  CHECK(screen.ui->elementHasClass(Screen, "ach-row-3", "locked"));
-  CHECK_FALSE(screen.ui->elementShown(Screen, "ach-row-4"));
+  CHECK(screen.ui->elementHasClass(CarerScreen, "tab-carer", "selected"));
+  CHECK(screen.ui->elementText(CarerScreen, "ach-name-0") == "Novice");
+  CHECK(screen.ui->elementText(CarerScreen, "ach-count-0") == "40/100");
+  CHECK_FALSE(screen.ui->elementHasClass(CarerScreen, "ach-row-0", "locked"));
+  CHECK(screen.ui->elementText(CarerScreen, "ach-name-1") == "Next reward");
+  CHECK(screen.ui->elementText(CarerScreen, "ach-count-1") == "Apprentice");
+  CHECK(screen.ui->elementText(CarerScreen, "ach-name-2") == "Clean streak");
+  CHECK(screen.ui->elementText(CarerScreen, "ach-count-2") == "2/3");
+  CHECK(screen.ui->elementText(CarerScreen, "ach-name-3") == "Master Carer");
+  CHECK(screen.ui->elementHasClass(CarerScreen, "ach-row-3", "locked"));
+  CHECK_FALSE(screen.ui->elementShown(CarerScreen, "ach-row-4"));
 }
 
 TEST_CASE("an achievement's card names its reward") {
@@ -98,10 +98,10 @@ TEST_CASE("an achievement's card names its reward") {
   screen.ui->setSetting("poop_care.achievement.0.reward.gifts", 0.0);
   screen.ui->setSetting("poop_care.achievement.0.reward.bits", 50.0);
   screen.ui->setSetting("poop_care.achievement.0.reward.happiness", 2.0);
-  screen.ui->show(Screen, true);
+  screen.ui->show(CarerScreen, true);
   screen.ui->update();
-  click(*screen.ui, Screen, "tab-player");
-  CHECK(screen.ui->elementText(Screen, "detail-origin") ==
+  click(*screen.ui, CarerScreen, "tab-player");
+  CHECK(screen.ui->elementText(CarerScreen, "detail-origin") ==
         "Reward: 50 bits, +2 happiness for your partner");
 }
 
