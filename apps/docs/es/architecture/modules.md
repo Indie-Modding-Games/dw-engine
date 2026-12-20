@@ -138,6 +138,15 @@ tests de los chequeos (`packages/tooling/ci/tests/`) incluyen un caso que debe f
 CMake revisa las mismas capas al configurar (`packages/tooling/cmake/DweModule.cmake`), así que una dependencia
 prohibida falla antes de compilar nada.
 
+### El backend de la UI {#ui-backend}
+
+El módulo ui se está separando en una parte neutral y el backend de RmlUi + Lua, para que una UI pueda traer su propio
+backend. `packages/tooling/ci/ui_classify.yaml` le da una clase a cada archivo C++ de `packages/engine/ui/src`: A queda
+neutral, B es el backend, C mezcla los dos y se parte después. La regla `ui-backend` del lint falla cuando un fuente del
+módulo ui incluye RmlUi, sol2, Lua o el módulo script, y su baseline lista solo archivos de clase B y C. Un archivo
+nuevo agrega su línea en `ui_classify.yaml` (los tests del lint revisan que todos la tengan); un archivo neutral que
+necesita el backend lo pide por la fachada de ui.
+
 ## Límites {#limits}
 
 `packages/tooling/ci/arch_limits.py` mide el código C++, Lua, Rust, TypeScript y Python de `apps/` y `packages/` (las

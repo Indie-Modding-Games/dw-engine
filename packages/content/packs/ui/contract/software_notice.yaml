@@ -14,5 +14,6 @@ entries:
     summary: "Why, as a reason code of apps/docs/architecture/graphics-diagnosis.md; empty if unknown."
   - kind: Setting
     name: "software_notice.<value>"
+    index: [software_notice_param]
     value: Text
     summary: "The reason's values: gpu, adapter, dedicated, driver, minimum and api."

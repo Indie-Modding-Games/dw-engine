@@ -61,6 +61,39 @@ Una pantalla que se maqueta de dos formas pregunta cuál quiere el aspecto con `
 que el aspecto pone a esa opción en esa pantalla o `nil` (`skin.yaml`, `layout:`; ver [aspectos](skins.md)). Los
 scripts no preguntan por el id del aspecto (`ui.setting("ui_skin")`) ni por sus clases para decidir la disposición.
 
+## Ids y niveles {#ids-and-tiers}
+
+Además de su nombre, cada entrada tiene un id numérico estable, para que una interfaz escrita en otro lenguaje, o una
+hecha para una consola chica, hable con el juego sin textos. `packages/content/packs/ui/contract.ids` los guarda: una
+línea por entrada con su id, pantalla, tipo y nombre. El archivo solo crece. Una entrada nueva recibe el id siguiente,
+una que el contrato ya no tiene queda en el archivo marcada `retired`, y un id nunca pasa a otra entrada. Mover una
+entrada a otra pantalla cuenta como una entrada nueva. Corre `python3 packages/tooling/codegen/ui_contract.py ids`
+después de cambiar el contrato; el build falla mientras el archivo esté viejo, y el lint del CI falla cuando un cambio
+borra una línea o le cambia el número.
+
+El build escribe el contrato como datos de C junto a `CommandId.hpp`: `dwe_ui_contract.h` con un `EntryId` por entrada
+(`EntryId.hpp` para C++), el tipo de la clave (una entrada y hasta tres índices de sus marcadores), un descriptor por
+entrada (tipo, valor, cotas de los índices, ritmo, pantalla, niveles) y un hash de todo lo que un backend usa. Una
+interfaz hecha para otro hash no debe arrancar. `ui_contract.py ts` escribe los mismos nombres, tipos de valor e ids
+para TypeScript en `packages/content/schemas/ui_api/ui_api.d.ts`.
+
+Una entrada puede decir más que su valor, y todo es opcional:
+
+| Campo | Qué dice |
+|---|---|
+| `id` | fija el id que la entrada ya tiene en `contract.ids`; uno distinto falla |
+| `index` | por marcador: el `<n>` más alto, un conjunto de ids o `any` (`index: [8, bar_field]`) |
+| `number`, `unit`, `min`, `max` | un Number como `int`, `real` (el valor por defecto), punto fijo `q16` o `q8`, en una unidad como `px`, `seconds` o `world`, dentro de un rango |
+| `text`, `set`, `max` | un Text como `key` de texto, un `enum` de un conjunto cerrado, un `asset`, o un `literal` (el valor por defecto) de hasta `max` bytes |
+| `rate` | `frame`, `change` (el valor por defecto) o `demand` (el de consultas y acciones) |
+| `tiers` | las plataformas que la responden: `T0` (retro, memoria fija), `T1` (móvil y portátil), `T2` (escritorio), `T3` (web) |
+
+Los conjuntos de ids están al principio de `contract.yaml` (`id_sets`): listas cerradas de valores, los nombres de un
+tipo (`of: Option`), o conjuntos abiertos que el juego llena al arrancar con lugar para `max` (especies, interfaces).
+Un archivo de pantalla puede fijar los `tiers` de todas sus entradas; si no, cada entrada está en los cuatro, salvo
+consultas y acciones, que esperan en T0 hasta que sus resultados tengan tipos. El build de T0 guarda solo sus entradas,
+empacadas en 8 bytes cada una y sin nombres: `ui_contract.py size` imprime el tamaño de la tabla en los dos perfiles.
+
 ## Versiones
 
 La API de la interfaz lleva su propia versión, aparte de la [API de Lua](lua-api.md): una versión menor añade

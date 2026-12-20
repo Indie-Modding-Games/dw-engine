@@ -61,6 +61,38 @@ A screen that is laid out in two ways asks which one the skin wants with `ui.lay
 the skin sets for that option on that screen or `nil` (`skin.yaml`, `layout:`; see [skins](skins.md)). Scripts do not
 ask for the skin's id (`ui.setting("ui_skin")`) or its classes to decide the arrangement.
 
+## Ids and tiers
+
+Besides its name, each entry has a stable numeric id, so that a UI written in another language, or one built for a
+small console, can talk to the game without strings. `packages/content/packs/ui/contract.ids` keeps them: one line per
+entry with its id, screen, kind and name. The file only grows. A new entry gets the next id, an entry the contract no
+longer has stays in the file marked `retired`, and an id is never given to another entry. Moving an entry to another
+screen counts as a new entry. Run `python3 packages/tooling/codegen/ui_contract.py ids` after changing the contract;
+the build fails while the file is stale, and the CI's lint fails when a change drops a line or renumbers one.
+
+The build writes the contract as C data next to `CommandId.hpp`: `dwe_ui_contract.h` with an `EntryId` per entry
+(`EntryId.hpp` for C++), the key type (an entry and up to three placeholder indices), one descriptor per entry (kind,
+value, index bounds, rate, screen, tiers) and a hash of everything a backend relies on. A UI built for another hash
+must not start. `ui_contract.py ts` writes the same names, value types and ids for TypeScript in
+`packages/content/schemas/ui_api/ui_api.d.ts`.
+
+An entry can say more than its value, and all of it is optional:
+
+| Field | Meaning |
+|---|---|
+| `id` | pins the id the entry already has in `contract.ids`; a different one fails |
+| `index` | per placeholder: the highest `<n>`, an id set or `any` (`index: [8, bar_field]`) |
+| `number`, `unit`, `min`, `max` | a Number as `int`, `real` (the default), `q16` or `q8` fixed point, in a unit such as `px`, `seconds` or `world`, within a range |
+| `text`, `set`, `max` | a Text as a text `key`, an `enum` of a closed id set, an `asset`, or a `literal` (the default) of at most `max` bytes |
+| `rate` | `frame`, `change` (the default) or `demand` (the default of queries and actions) |
+| `tiers` | the platforms that answer it: `T0` (retro, fixed memory), `T1` (mobile and handheld), `T2` (desktop), `T3` (web) |
+
+The id sets are at the top of `contract.yaml` (`id_sets`): closed lists of values, the names of a kind (`of: Option`),
+or open sets the game fills at start with room for `max` of them (species, interfaces). A screen file may set the
+`tiers` of all its entries; without it every entry is on all four, except queries and actions, which wait on T0 until
+their results are typed. The T0 build keeps only its entries, packed in 8 bytes each and without names:
+`ui_contract.py size` prints the table's size for both profiles.
+
 ## Versions
 
 The interface API carries its own version, apart from the [Lua API](lua-api.md): a minor version adds names, a major

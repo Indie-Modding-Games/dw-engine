@@ -60,14 +60,17 @@ entries:
     summary: "Its maximum MP."
   - kind: Setting
     name: "partner.pool.<n>.<id>"
+    index: [2, bar_field]
     value: Any
     summary: "The HP or MP bar: label, value, min, max."
   - kind: Setting
     name: "partner.stat.<n>.<id>"
+    index: [any, bar_field]
     value: Any
     summary: "The bar of a stat: label, value, min, max."
   - kind: Setting
     name: "partner.meter.<n>.<id>"
+    index: [any, bar_field]
     value: Any
     summary: "The bar of a meter: label, value, min, max, two_tone."
   - kind: Setting
@@ -80,6 +83,7 @@ entries:
     summary: "The text key of a condition."
   - kind: Setting
     name: "partner.tiredness.<id>"
+    index: [bar_field]
     value: Any
     summary: "The tiredness bar (status extras): label, value, min, max."
   - kind: Setting
@@ -112,6 +116,7 @@ entries:
     summary: "Its life left is under a day or shorter than the evolution's wait."
   - kind: Setting
     name: "partner.awake.<id>"
+    index: [awake_field]
     value: Number
     summary: "Its wake-up and sleep hour and minute (status extras)."
   - kind: Setting
@@ -168,10 +173,12 @@ entries:
     summary: "A special type; -1 if none."
   - kind: Setting
     name: "partner.technique.<n>.<id>"
+    index: [any, technique_field]
     value: Any
     summary: "An equipped move: empty, name, power, mp, range, effect, boosted."
   - kind: Setting
     name: "partner.technique.choice.<n>.<id>"
+    index: [any, technique_choice_field]
     value: Any
     summary: "A move of the grid: name, available, equipped, known, power, mp, range, effect, slot, special, boosted."
   - kind: Setting
@@ -184,6 +191,7 @@ entries:
     summary: "The specialty of a row past the first page (rows 7 onwards); -1 for an empty row."
   - kind: Setting
     name: "partner.specialty.<n>.<id>"
+    index: [any, specialty_field]
     value: Text
     summary: "A specialty a pack's ruleset adds (7 onwards): name (a text key) and icon (an image path, or empty)."
   - kind: Setting
@@ -212,6 +220,7 @@ entries:
     summary: "The bag's slots."
   - kind: Setting
     name: "bag.slot.<n>.<id>"
+    index: [any, bag_slot_field]
     value: Any
     summary: "A slot: empty, name, description, description_species, count, dimmed, usable, discardable, item_color, icon, icon_rect, favorite, care (the kinds of care it answers: food, hp, mp, medicine)."
   - kind: Setting

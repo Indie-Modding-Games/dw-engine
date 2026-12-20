@@ -50,8 +50,13 @@ class YamlTests(unittest.TestCase):
         self.assertEqual(document["entries"][0]["summary"], 'The row, "quoted" and café.')
         self.assertEqual(len(document["entries"]), 4)
 
+    def test_reads_flow_lists_of_words(self) -> None:
+        document = contract_yaml.parse('a: [8, need, "x, y"]\nb: []\n', Path("x.yaml"))
+        self.assertEqual(document, {"a": ["8", "need", "x, y"], "b": []})
+
     def test_rejects_what_the_subset_lacks(self) -> None:
-        for text in ("a: 'single'\n", "a: [1, 2]\n", "a: word # comment\n", "a:\n  - b: 1\n  - c\n    d: 2\n",
+        for text in ("a: 'single'\n", "a: [1, [2]]\n", "a: [1, 2\n", "a: word # comment\n",
+                     "a:\n  - b: 1\n  - c\n    d: 2\n",
                      'a: "open\n', "a: 1\na: 2\n", "  - outside\n"):
             with self.subTest(text=text), self.assertRaises(contract_yaml.ContractYamlError):
                 contract_yaml.parse(text, Path("x.yaml"))

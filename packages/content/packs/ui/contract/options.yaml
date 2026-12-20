@@ -36,6 +36,7 @@ entries:
     summary: "The name key of the game variant being played; empty at the title. See options.variant()."
   - kind: Setting
     name: "options.locked.<name>"
+    index: [option]
     value: Boolean
     summary: "Whether the game being played fixes the option. Read it with options.locked(name)."
   - kind: Event
