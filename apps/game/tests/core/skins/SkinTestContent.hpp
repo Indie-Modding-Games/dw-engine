@@ -2,8 +2,9 @@
 
 #include <FileSystem.hpp>
 #include <LocalizationCatalog.hpp>
+#include <RmlUiBackend.hpp>
 #include <Ui.hpp>
-#include <UiSkin.hpp>
+#include <UiLook.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
@@ -20,7 +21,7 @@
 #include <utility>
 
 #include "TestPackMount.hpp"
-#include "packages/engine/ui/tests/game_pack_fixture.hpp"
+#include "packages/engine/ui_rmlui/tests/game_pack_fixture.hpp"
 
 namespace dwe::app::testing {
 
@@ -52,7 +53,7 @@ struct Content {
     files = test_support::mountTestPacks(locations);
     texts = std::make_unique<localization::Catalog>(ui::fixture::Screen::catalog(*files, "en"));
     // 1280x720, the UI's default size.
-    auto created = ui::Ui::create(
+    auto created = ui::RmlUiBackend::createUi(
         {.files = files.get(), .texts = texts.get(), .clock = {}, .scripts = {}, .cursor = {}});
     REQUIRE_MESSAGE(created.has_value(), created.error().message);
     ui = std::move(*created);
@@ -82,7 +83,7 @@ struct Content {
   // The skin picker's row of a skin: the skins the player can pick, in their order, from 1. A
   // hidden skin (the modern base) has no row.
   [[nodiscard]] std::string rowOf(std::string_view skin) const {
-    const auto offered = ui->skins().offered();
+    const auto offered = ui->offeredSkins();
     const auto found = std::ranges::find(offered, skin);
     REQUIRE(found != offered.end());
     return std::to_string(std::distance(offered.begin(), found) + 1);

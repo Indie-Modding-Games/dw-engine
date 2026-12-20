@@ -1,10 +1,9 @@
+#include <DpScale.hpp>
 #include <Ui.hpp>
 
 #include <doctest/doctest.h>
 
 #include <limits>
-
-#include "document/DpScale.hpp"
 
 namespace dwe::ui {
 namespace {

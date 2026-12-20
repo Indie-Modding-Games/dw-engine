@@ -1,4 +1,5 @@
 #include <EntryId.hpp>
+#include <NativeUiContract.hpp>
 #include <UiContract.hpp>
 
 #include <doctest/doctest.h>

@@ -1350,7 +1350,7 @@ más reciente»). Los `autosave_NN.yaml` de versiones anteriores siguen en la li
 abajo): se cargan y se borran, nunca se escriben, y al cargarlos la partida sigue en la ranura manual que nombran.
 Tests: `the autosave option is published ...` (`save_indicator_tests.cpp`), `the pause menu's autosave row ...`
 (`core/display/GraphicsOptionsTests.cpp`), `over the title the options page keeps its tabs and rows ...`
-(`packages/engine/ui/tests/OptionsNavigationTests.cpp`), `continue starts
+(`packages/engine/ui_rmlui/tests/OptionsNavigationTests.cpp`), `continue starts
 on the newest save ...` (`save_flow_tests.cpp`) y los de la sesión ([session](session.md)).
 
 ## Hora en dígitos
@@ -1377,8 +1377,8 @@ clase `digital` en `#field-clock`.
 La ruta `route-digital-time.yaml` hace capturas por la mañana a 1280x720, 1920x1080 y 1024x768, por la noche, con el
 menú de pausa y con la opción apagada; cada captura con la caja pasa `expect_clear: hud#field-time` (no pisa nada del
 HUD ni de otro documento, ver [UI](../engine/ui.md)) y `text_fit`. Tests: `the field clock tells the game time in
-digits as HH:MM while the option is on` (`packages/engine/ui/tests/FieldHudTests.cpp`), `one part of a document is checked against
-the rest of it but the panel round it` (`packages/engine/ui/tests/text_fit_tests.cpp`) y los ajustes del usuario
+digits as HH:MM while the option is on` (`packages/engine/ui_rmlui/tests/FieldHudTests.cpp`), `one part of a document is checked against
+the rest of it but the panel round it` (`packages/engine/ui_rmlui/tests/text_fit_tests.cpp`) y los ajustes del usuario
 (`apps/game/tests/core/settings/UserSettingsTests.cpp`).
 
 ## Caminar con teclado o ratón
@@ -2966,7 +2966,7 @@ herramientas de desarrollo (o `--online-sample`), la tecla del menú cambia a la
 `SampleRoomBackend`): siete salas de ejemplo de hasta cuatro jugadores y una sala propia a la que entran dos invitados
 de ejemplo que se ponen listos, marcadas «Datos de ejemplo» en pantalla; nunca inicia una partida. Tests:
 `apps/game/tests/online_rooms_tests.cpp`, `apps/game/tests/online_profile_tests.cpp`,
-`packages/engine/ui/tests/Online*ScreensTests.cpp`.
+`packages/engine/ui_rmlui/tests/Online*ScreensTests.cpp`.
 
 ### En la partida cooperativa
 

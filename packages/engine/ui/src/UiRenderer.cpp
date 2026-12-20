@@ -1,5 +1,6 @@
 #include <RenderCamera.hpp>
 #include <UiRenderer.hpp>
+#include <UiRendererImpl.hpp>
 #include <dwe/shaders/rml.hpp>
 
 #include <algorithm>
@@ -9,21 +10,19 @@
 #include <span>
 #include <utility>
 
-#include "ui_renderer_impl.hpp"
-
 namespace dwe::ui {
 namespace {
 
 constexpr std::array RmlAttributes{
     rhi::VertexAttribute{.location = 0,
                          .format = rhi::VertexFormat::Float2,
-                         .offset = static_cast<std::uint32_t>(offsetof(Rml::Vertex, position))},
+                         .offset = static_cast<std::uint32_t>(offsetof(UiVertex, position))},
     rhi::VertexAttribute{.location = 1,
                          .format = rhi::VertexFormat::Unorm8x4,
-                         .offset = static_cast<std::uint32_t>(offsetof(Rml::Vertex, colour))},
+                         .offset = static_cast<std::uint32_t>(offsetof(UiVertex, colour))},
     rhi::VertexAttribute{.location = 2,
                          .format = rhi::VertexFormat::Float2,
-                         .offset = static_cast<std::uint32_t>(offsetof(Rml::Vertex, tex_coord))},
+                         .offset = static_cast<std::uint32_t>(offsetof(UiVertex, texCoord))},
 };
 
 // Mirrors Push in rml.slang.
@@ -56,7 +55,7 @@ core::Result<std::unique_ptr<UiRenderer>> UiRenderer::create(render::Renderer& r
   auto pipeline = renderer.createPipeline(
       {
           .spirv = shaders::Rml,
-          .vertex = {.stride = sizeof(Rml::Vertex), .attributes = RmlAttributes},
+          .vertex = {.stride = sizeof(UiVertex), .attributes = RmlAttributes},
           .blend = rhi::BlendMode::PremultipliedAlpha,
           .name = "ui",
       },

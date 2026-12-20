@@ -1,10 +1,9 @@
 #include <FlingScroller.hpp>
+#include <TouchScrollConstants.hpp>
 
 #include <doctest/doctest.h>
 
 #include <cmath>
-
-#include "touch_scroll/touch_scroll_constants.hpp"
 
 namespace dwe::ui {
 namespace {

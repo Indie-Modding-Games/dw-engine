@@ -1,203 +1,216 @@
-# The classification of every C++ file of packages/engine/ui/src for the split of the UI module into a
-# runtime-neutral part and the RmlUi + Lua backend (apps/docs/architecture/modules.md#ui-backend).
+# The classification of every C++ file of the ui module and its RmlUi + Lua backend (ui_rmlui), paths from
+# packages/engine (apps/docs/architecture/modules.md#ui-backend).
 #
-# class A: runtime-neutral; it stays in the ui module and never includes RmlUi, sol2, Lua or the script module.
-# class B: the RmlUi + Lua backend; it moves to the backend module as a whole.
-# class C: mixed; it splits into a neutral part and a backend part.
-# The module lint's ui-backend rule holds class A to that, and its baseline lists only class B and C files.
-# A new file of packages/engine/ui/src gets its line here.
+# class A: runtime-neutral; it lives in ui and never includes RmlUi, sol2, Lua or the script module.
+# class B: the RmlUi + Lua backend; it lives in ui_rmlui as a whole.
+# class C: mixed before the split; each half lives in its module (the note says how it was split).
+# ui holds only A and C files, ui_rmlui only B and C ones; the module lint's ui-backend rule holds all of ui to
+# that, with no baseline. A new file of either module gets its line here.
 files:
-  - {path: BitmapFont.cpp, class: C, note: "bitmap font data; uses RmlUi's UTF-8 iterator until a dwe one replaces it"}
-  - {path: BitmapFont.hpp, class: A, note: "bitmap font data"}
-  - {path: ImageReference.cpp, class: A, note: "image path -> asset+palette; also used by field_scene/app"}
-  - {path: ImageReference.hpp, class: A, note: "image path -> asset+palette; also used by field_scene/app"}
-  - {path: Ui.hpp, class: A, note: "facade, 217 includers"}
-  - {path: UiAddonHost.hpp, class: A, note: "facade: addons"}
-  - {path: UiCommand.hpp, class: A, note: "command + cue types"}
-  - {path: UiContractEntry.cpp, class: A, note: "contract entry types, version"}
-  - {path: UiContractEntry.hpp, class: A, note: "contract entry types, version"}
-  - {path: UiFrame.hpp, class: A, note: "facade: frame exchange"}
-  - {path: UiGlyphArt.cpp, class: A, note: "button glyphs drawn from code"}
-  - {path: UiGlyphArt.hpp, class: A, note: "button glyphs drawn from code"}
-  - {path: UiHudFeed.hpp, class: A, note: "facade: HUD feed"}
-  - {path: UiInspection.hpp, class: A, note: "facade: element queries (tests/autotest + save indicator)"}
-  - {path: UiLook.hpp, class: A, note: "facade: look"}
-  - {path: UiMinimap.cpp, class: A, note: "minimap grid and markers (game feed)"}
-  - {path: UiMinimap.hpp, class: A, note: "minimap grid and markers (game feed)"}
-  - {path: UiNavigation.cpp, class: A, note: "menu navigation steps from input"}
-  - {path: UiNavigation.hpp, class: A, note: "menu navigation steps from input"}
-  - {path: UiPlainName.cpp, class: A, note: "id/yaml name rule"}
-  - {path: UiPlainName.hpp, class: A, note: "id/yaml name rule"}
-  - {path: UiPrompts.cpp, class: A, note: "prompt labels per device"}
-  - {path: UiPrompts.hpp, class: A, note: "prompt labels per device"}
-  - {path: UiScreens.hpp, class: A, note: "facade: screens"}
-  - {path: UiTypes.hpp, class: A, note: "screen areas, DS split"}
-  - {path: UiValue.cpp, class: A, note: "value variant of the contract"}
-  - {path: UiValue.hpp, class: A, note: "value variant of the contract"}
-  - {path: UiWorldMap.cpp, class: A, note: "island map picture + painter, plain pixels"}
-  - {path: UiWorldMap.hpp, class: A, note: "island map picture + painter, plain pixels"}
-  - {path: contract/ContractJson.cpp, class: A, note: "contract doc/json generators"}
-  - {path: contract/ContractMarkdown.cpp, class: A, note: "contract doc/json generators"}
-  - {path: contract/ContractText.cpp, class: A, note: "contract doc/json generators"}
-  - {path: contract/ContractText.hpp, class: A, note: "contract doc/json generators"}
-  - {path: document/DpScale.cpp, class: A, note: "dp ratio math"}
-  - {path: document/DpScale.hpp, class: A, note: "dp ratio math"}
-  - {path: glyphs/ComposedGlyphTables.hpp, class: A, note: "glyph shapes/composition: plain pixels"}
-  - {path: glyphs/ComposedGlyphs.cpp, class: A, note: "glyph shapes/composition: plain pixels"}
-  - {path: glyphs/ExtraGlyphTables.hpp, class: A, note: "glyph shapes/composition: plain pixels"}
-  - {path: glyphs/GlyphCell.cpp, class: A, note: "glyph shapes/composition: plain pixels"}
-  - {path: glyphs/GlyphCell.hpp, class: A, note: "glyph shapes/composition: plain pixels"}
-  - {path: glyphs/GlyphComposer.cpp, class: A, note: "glyph shapes/composition: plain pixels"}
-  - {path: glyphs/GlyphComposer.hpp, class: A, note: "glyph shapes/composition: plain pixels"}
-  - {path: glyphs/GlyphShapes.cpp, class: A, note: "glyph shapes/composition: plain pixels"}
-  - {path: glyphs/GlyphShapes.hpp, class: A, note: "glyph shapes/composition: plain pixels"}
-  - {path: glyphs/ModernGlyphs.cpp, class: A, note: "glyph shapes/composition: plain pixels"}
-  - {path: glyphs/ModernGlyphs.hpp, class: A, note: "glyph shapes/composition: plain pixels"}
-  - {path: images/ImageFile.cpp, class: A, note: "image file loading/replacement over the VFS"}
-  - {path: images/ImageFile.hpp, class: A, note: "image file loading/replacement over the VFS"}
-  - {path: images/ImageReplacement.cpp, class: A, note: "image file loading/replacement over the VFS"}
-  - {path: images/ImageReplacement.hpp, class: A, note: "image file loading/replacement over the VFS"}
-  - {path: minimap/MinimapMarkerImages.cpp, class: A, note: "minimap pixel images (plain pixels)"}
-  - {path: minimap/MinimapPixels.hpp, class: A, note: "minimap pixel images (plain pixels)"}
-  - {path: prompts/ControlNames.hpp, class: A, note: "prompt glyph choice"}
-  - {path: prompts/PromptGlyphs.cpp, class: A, note: "prompt glyph choice"}
-  - {path: split_layout/placement.hpp, class: A, note: "DS split numbers"}
-  - {path: split_layout/split_layout_constants.hpp, class: A, note: "DS split numbers"}
-  - {path: touch_scroll/touch_scroll_constants.hpp, class: A, note: "touch fling numbers"}
-  - {path: UiConstants.hpp, class: B, note: "RML attribute name"}
-  - {path: UiCore.cpp, class: B, note: "state of the RmlUi runtime"}
-  - {path: UiCore.hpp, class: B, note: "state of the RmlUi runtime"}
-  - {path: UiDocumentNames.hpp, class: B, note: "HUD element ids"}
-  - {path: UiSpriteSheetRcss.cpp, class: B, note: "RCSS @spritesheet"}
-  - {path: UiSpriteSheetRcss.hpp, class: B, note: "RCSS @spritesheet"}
-  - {path: contract/ContractLuaStubs.cpp, class: B, note: "LuaLS definitions: Lua only"}
-  - {path: contract/NativeUiContract.cpp, class: B, note: "the Lua API of the classic backend (ui, hooks, element)"}
-  - {path: document/CommandQueue.cpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
-  - {path: document/CommandQueue.hpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
-  - {path: document/Document.hpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
-  - {path: document/DocumentLoader.cpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
-  - {path: document/DocumentLoader.hpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
-  - {path: document/Documents.cpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
-  - {path: document/Documents.hpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
-  - {path: document/ElementQueries.cpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
-  - {path: document/HotReload.cpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
-  - {path: document/HotReload.hpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
-  - {path: document/RmlRuntime.cpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
-  - {path: document/RmlRuntime.hpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
-  - {path: document/ScriptBridge.cpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
-  - {path: document/ScriptBridge.hpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
-  - {path: document/SkinSwitch.cpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
-  - {path: document/SkinSwitch.hpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
-  - {path: document/TextKeys.cpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
-  - {path: document/TextKeys.hpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
-  - {path: document/UiSettings.cpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
-  - {path: document/UiSettings.hpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
-  - {path: input/MenuNavigation.cpp, class: B, note: "RmlUi context input"}
-  - {path: input/MenuNavigation.hpp, class: B, note: "RmlUi context input"}
-  - {path: input/PointerInput.cpp, class: B, note: "RmlUi context input"}
-  - {path: input/PointerInput.hpp, class: B, note: "RmlUi context input"}
-  - {path: markers/DotLayer.cpp, class: B, note: "RmlUi decorators for minimap markers"}
-  - {path: markers/DotLayer.hpp, class: B, note: "RmlUi decorators for minimap markers"}
-  - {path: markers/MarkerLayer.cpp, class: B, note: "RmlUi decorators for minimap markers"}
-  - {path: markers/MarkerLayer.hpp, class: B, note: "RmlUi decorators for minimap markers"}
-  - {path: markers/MarkerState.cpp, class: B, note: "RmlUi decorators for minimap markers"}
-  - {path: markers/MarkerState.hpp, class: B, note: "RmlUi decorators for minimap markers"}
-  - {path: markers/MinimapDecorator.cpp, class: B, note: "RmlUi decorators for minimap markers"}
-  - {path: markers/MinimapDecorator.hpp, class: B, note: "RmlUi decorators for minimap markers"}
-  - {path: minimap_disc.cpp, class: B, note: "RmlUi decorator drawing the minimap"}
-  - {path: minimap_disc.hpp, class: B, note: "RmlUi decorator drawing the minimap"}
-  - {path: original_box.cpp, class: B, note: "RmlUi decorator"}
-  - {path: original_box.hpp, class: B, note: "RmlUi decorator"}
-  - {path: prompts/PromptMarkup.cpp, class: B, note: "prompt glyphs as RML markup"}
-  - {path: rendering/DrawRecorder.cpp, class: B, note: "RmlUi RenderInterface, geometry recording, textures"}
-  - {path: rendering/DrawRecorder.hpp, class: B, note: "RmlUi RenderInterface, geometry recording, textures"}
-  - {path: rendering/ImageSmoother.cpp, class: B, note: "RmlUi RenderInterface, geometry recording, textures"}
-  - {path: rendering/ImageSmoother.hpp, class: B, note: "RmlUi RenderInterface, geometry recording, textures"}
-  - {path: rendering/RenderBridge.cpp, class: B, note: "RmlUi RenderInterface, geometry recording, textures"}
-  - {path: rendering/RenderBridge.hpp, class: B, note: "RmlUi RenderInterface, geometry recording, textures"}
-  - {path: rendering/TextureStore.cpp, class: B, note: "RmlUi RenderInterface, geometry recording, textures"}
-  - {path: rendering/TextureStore.hpp, class: B, note: "RmlUi RenderInterface, geometry recording, textures"}
-  - {path: rml_interfaces.cpp, class: B, note: "RmlUi System/File interfaces, texture sources"}
-  - {path: rml_interfaces.hpp, class: B, note: "RmlUi System/File interfaces, texture sources"}
-  - {path: scripting/AddonSandbox.cpp, class: B, note: "sandboxed Lua API (sol2)"}
-  - {path: scripting/AddonSandbox.hpp, class: B, note: "sandboxed Lua API (sol2)"}
-  - {path: scripting/DocumentApi.cpp, class: B, note: "sandboxed Lua API (sol2)"}
-  - {path: scripting/ElementApi.cpp, class: B, note: "sandboxed Lua API (sol2)"}
-  - {path: scripting/EventApi.cpp, class: B, note: "sandboxed Lua API (sol2)"}
-  - {path: scripting/HooksApi.cpp, class: B, note: "sandboxed Lua API (sol2)"}
-  - {path: scripting/LuaCallFrame.cpp, class: B, note: "sandboxed Lua API (sol2)"}
-  - {path: scripting/LuaCallFrame.hpp, class: B, note: "sandboxed Lua API (sol2)"}
-  - {path: scripting/LuaChecks.cpp, class: B, note: "sandboxed Lua API (sol2)"}
-  - {path: scripting/LuaChecks.hpp, class: B, note: "sandboxed Lua API (sol2)"}
-  - {path: scripting/LuaPush.cpp, class: B, note: "sandboxed Lua API (sol2)"}
-  - {path: scripting/LuaPush.hpp, class: B, note: "sandboxed Lua API (sol2)"}
-  - {path: scripting/LuaValues.hpp, class: B, note: "sandboxed Lua API (sol2)"}
-  - {path: scripting/MessageApi.cpp, class: B, note: "sandboxed Lua API (sol2)"}
-  - {path: scripting/ScriptHost.hpp, class: B, note: "sandboxed Lua API (sol2)"}
-  - {path: scripting/ScriptInstancers.cpp, class: B, note: "sandboxed Lua API (sol2)"}
-  - {path: scripting/ScriptInstancers.hpp, class: B, note: "sandboxed Lua API (sol2)"}
-  - {path: scripting/ScriptLimits.hpp, class: B, note: "sandboxed Lua API (sol2)"}
-  - {path: scripting/ScriptRunner.cpp, class: B, note: "sandboxed Lua API (sol2)"}
-  - {path: scripting/ScriptRunner.hpp, class: B, note: "sandboxed Lua API (sol2)"}
-  - {path: scripting/ScriptedDocument.cpp, class: B, note: "sandboxed Lua API (sol2)"}
-  - {path: scripting/ScriptedDocument.hpp, class: B, note: "sandboxed Lua API (sol2)"}
-  - {path: scripting/Scripting.cpp, class: B, note: "sandboxed Lua API (sol2)"}
-  - {path: scripting/Scripting.hpp, class: B, note: "sandboxed Lua API (sol2)"}
-  - {path: scripting/SettingsApi.cpp, class: B, note: "sandboxed Lua API (sol2)"}
-  - {path: scripting/TextApi.cpp, class: B, note: "sandboxed Lua API (sol2)"}
-  - {path: scripting/UiApiBindings.hpp, class: B, note: "sandboxed Lua API (sol2)"}
-  - {path: scripting/UiApiScripts.cpp, class: B, note: "sandboxed Lua API (sol2)"}
-  - {path: scripting/UiApiScripts.hpp, class: B, note: "sandboxed Lua API (sol2)"}
-  - {path: scripting/UiLuaApi.cpp, class: B, note: "sandboxed Lua API (sol2)"}
-  - {path: scripting/UiLuaApi.hpp, class: B, note: "sandboxed Lua API (sol2)"}
-  - {path: skin_styler.cpp, class: B, note: "skin RCSS per document"}
-  - {path: skin_styler.hpp, class: B, note: "skin RCSS per document"}
-  - {path: split_layout/split_layout.cpp, class: B, note: "RmlUi element placement"}
-  - {path: split_layout/split_layout.hpp, class: B, note: "RmlUi element placement"}
-  - {path: text_fit.hpp, class: B, note: "RmlUi element geometry"}
-  - {path: text_fit/DrawnRects.cpp, class: B, note: "RmlUi element geometry"}
-  - {path: text_fit/ElementGeometry.cpp, class: B, note: "RmlUi element geometry"}
-  - {path: text_fit/ElementGeometry.hpp, class: B, note: "RmlUi element geometry"}
-  - {path: text_fit/TextOverflows.cpp, class: B, note: "RmlUi element geometry"}
-  - {path: touch_scroll/rml_touch_scroll.cpp, class: B, note: "RmlUi touch scroll"}
-  - {path: touch_scroll/rml_touch_scroll.hpp, class: B, note: "RmlUi touch scroll"}
-  - {path: ui_selectors.hpp, class: B, note: "RCSS selector"}
-  - {path: whole_words.cpp, class: B, note: "RmlUi element text fitting"}
-  - {path: whole_words.hpp, class: B, note: "RmlUi element text fitting"}
-  - {path: SkinCatalog.cpp, class: C, note: "skin list/chain over packs; user-facing ids in dwe, catalog in backend"}
-  - {path: SkinCatalog.hpp, class: C, note: "skin list/chain over packs; user-facing ids in dwe, catalog in backend"}
-  - {path: Ui.cpp, class: C, note: "creates UiCore + ScriptVm: becomes backend loader"}
-  - {path: UiAddon.cpp, class: C, note: "addon folder description (yaml) neutral; loading is RmlUi"}
-  - {path: UiAddon.hpp, class: C, note: "addon folder description (yaml) neutral; loading is RmlUi"}
-  - {path: UiAddonHost.cpp, class: C, note: "forwards to UiCore addons"}
-  - {path: UiDesc.hpp, class: C, note: "creation params: files, renderer*, catalog, ScriptLimits, cursor callback"}
-  - {path: UiFrame.cpp, class: C, note: "forwards to UiCore (events, tick, commands)"}
-  - {path: UiHudFeed.cpp, class: C, note: "forwards to UiCore (minimap/markers/split)"}
-  - {path: UiLook.cpp, class: C, note: "forwards to UiCore (size, skin, fonts)"}
-  - {path: UiRenderer.cpp, class: C, note: "replays draws with rml.slang; stays as draw-list renderer"}
-  - {path: UiRenderer.hpp, class: C, note: "dwe-side drawer of recorded geometry (stays), but Impl exposes Rml::Vertex"}
-  - {path: UiScreens.cpp, class: C, note: "forwards to UiCore (documents)"}
-  - {path: UiSkin.cpp, class: C, note: "skin setting name neutral; skin.yaml sprite sheets/RCSS classic"}
-  - {path: UiSkin.hpp, class: C, note: "skin setting name neutral; skin.yaml sprite sheets/RCSS classic"}
-  - {path: UiTextFont.cpp, class: C, note: "text_font setting enum neutral; original_look.yaml RCSS family classic"}
-  - {path: UiTextFont.hpp, class: C, note: "text_font setting enum neutral; original_look.yaml RCSS family classic"}
-  - {path: addons/UiAddons.cpp, class: C, note: "UiAddons state holds documents/plugins"}
-  - {path: addons/UiAddons.hpp, class: C, note: "UiAddons state holds documents/plugins"}
-  - {path: code_trust.cpp, class: C, note: "which Lua may run: policy in dwe, tracking in the backend"}
-  - {path: code_trust.hpp, class: C, note: "which Lua may run: policy in dwe, tracking in the backend"}
-  - {path: fonts/BidiRuns.cpp, class: C, note: "RmlUi FontEngineInterface + FreeType/Bidi/bitmap faces"}
-  - {path: fonts/BidiRuns.hpp, class: C, note: "RmlUi FontEngineInterface + FreeType/Bidi/bitmap faces"}
-  - {path: fonts/BitmapFaces.cpp, class: C, note: "RmlUi FontEngineInterface + FreeType/Bidi/bitmap faces"}
-  - {path: fonts/BitmapFaces.hpp, class: C, note: "RmlUi FontEngineInterface + FreeType/Bidi/bitmap faces"}
-  - {path: fonts/FallbackChains.cpp, class: C, note: "RmlUi FontEngineInterface + FreeType/Bidi/bitmap faces"}
-  - {path: fonts/FallbackChains.hpp, class: C, note: "RmlUi FontEngineInterface + FreeType/Bidi/bitmap faces"}
-  - {path: fonts/FontCoverage.cpp, class: C, note: "RmlUi FontEngineInterface + FreeType/Bidi/bitmap faces"}
-  - {path: fonts/FontCoverage.hpp, class: C, note: "RmlUi FontEngineInterface + FreeType/Bidi/bitmap faces"}
-  - {path: fonts/FontEngine.cpp, class: C, note: "RmlUi FontEngineInterface + FreeType/Bidi/bitmap faces"}
-  - {path: fonts/FontEngine.hpp, class: C, note: "RmlUi FontEngineInterface + FreeType/Bidi/bitmap faces"}
-  - {path: fonts/OriginalLookFaces.cpp, class: C, note: "RmlUi FontEngineInterface + FreeType/Bidi/bitmap faces"}
-  - {path: fonts/OriginalLookFaces.hpp, class: C, note: "RmlUi FontEngineInterface + FreeType/Bidi/bitmap faces"}
-  - {path: fonts/UiFonts.cpp, class: C, note: "RmlUi FontEngineInterface + FreeType/Bidi/bitmap faces"}
-  - {path: fonts/UiFonts.hpp, class: C, note: "RmlUi FontEngineInterface + FreeType/Bidi/bitmap faces"}
-  - {path: messages.hpp, class: C, note: "log messages: part bitmap font/yaml (neutral), part Lua/RmlUi"}
-  - {path: ui_renderer_impl.hpp, class: C, note: "UiGeometry/UiDraw: neutral shape, Rml::Vertex layout"}
+  - {path: ui/src/BitmapFont.cpp, class: A, note: "bitmap font data; its own UTF-8 decoder (M2)"}
+  - {path: ui/src/BitmapFont.hpp, class: A, note: "bitmap font data"}
+  - {path: ui/src/ContractText.hpp, class: A, note: "contract doc/json generators"}
+  - {path: ui/src/DpScale.cpp, class: A, note: "dp ratio math"}
+  - {path: ui/src/DpScale.hpp, class: A, note: "dp ratio math"}
+  - {path: ui/src/ImageReference.cpp, class: A, note: "image path -> asset+palette; also used by field_scene/app"}
+  - {path: ui/src/ImageReference.hpp, class: A, note: "image path -> asset+palette; also used by field_scene/app"}
+  - {path: ui/src/SplitLayoutConstants.hpp, class: A, note: "DS split numbers"}
+  - {path: ui/src/SplitPlacement.hpp, class: A, note: "DS split numbers"}
+  - {path: ui/src/TouchScrollConstants.hpp, class: A, note: "touch fling numbers"}
+  - {path: ui/src/Ui.cpp, class: A, note: "facade: takes a Backend, hands each facet its calls (M2)"}
+  - {path: ui/src/Ui.hpp, class: A, note: "facade, 217 includers"}
+  - {path: ui/src/UiAddon.cpp, class: C, note: "addon folder description (yaml); loading moved with addons/UiAddons (M2)"}
+  - {path: ui/src/UiAddon.hpp, class: C, note: "addon folder description (yaml); loading moved with addons/UiAddons (M2)"}
+  - {path: ui/src/UiAddonHost.cpp, class: A, note: "facade: forwards to Backend::addons (M2)"}
+  - {path: ui/src/UiAddonHost.hpp, class: A, note: "facade: addons"}
+  - {path: ui/src/UiBackend.hpp, class: A, note: "the backend interface: one group of calls per facet (M2)"}
+  - {path: ui/src/UiBackendCalls.hpp, class: A, note: "base of the call groups (M2)"}
+  - {path: ui/src/UiCommand.hpp, class: A, note: "command + cue types"}
+  - {path: ui/src/UiContractEntry.cpp, class: A, note: "contract entry types, version"}
+  - {path: ui/src/UiContractEntry.hpp, class: A, note: "contract entry types, version"}
+  - {path: ui/src/UiFrame.cpp, class: A, note: "facade: forwards to Backend::frame (M2)"}
+  - {path: ui/src/UiFrame.hpp, class: A, note: "facade: frame exchange"}
+  - {path: ui/src/UiGlyphArt.cpp, class: A, note: "button glyphs drawn from code"}
+  - {path: ui/src/UiGlyphArt.hpp, class: A, note: "button glyphs drawn from code"}
+  - {path: ui/src/UiHudFeed.cpp, class: A, note: "facade: forwards to Backend::hudFeed (M2)"}
+  - {path: ui/src/UiHudFeed.hpp, class: A, note: "facade: HUD feed"}
+  - {path: ui/src/UiInspection.cpp, class: A, note: "facade: forwards to Backend::inspection (M2)"}
+  - {path: ui/src/UiInspection.hpp, class: A, note: "facade: element queries (tests/autotest + save indicator)"}
+  - {path: ui/src/UiLook.cpp, class: A, note: "facade: forwards to Backend::look (M2)"}
+  - {path: ui/src/UiLook.hpp, class: A, note: "facade: look; holds UiSkinSetting (M2)"}
+  - {path: ui/src/UiMinimap.cpp, class: A, note: "minimap grid and markers (game feed)"}
+  - {path: ui/src/UiMinimap.hpp, class: A, note: "minimap grid and markers (game feed)"}
+  - {path: ui/src/UiNavigation.cpp, class: A, note: "menu navigation steps from input"}
+  - {path: ui/src/UiNavigation.hpp, class: A, note: "menu navigation steps from input"}
+  - {path: ui/src/UiPlainName.cpp, class: A, note: "id/yaml name rule"}
+  - {path: ui/src/UiPlainName.hpp, class: A, note: "id/yaml name rule"}
+  - {path: ui/src/UiPrompts.cpp, class: A, note: "prompt labels per device"}
+  - {path: ui/src/UiPrompts.hpp, class: A, note: "prompt labels per device"}
+  - {path: ui/src/UiRenderer.cpp, class: C, note: "replays draws with rml.slang over UiVertex (M2)"}
+  - {path: ui/src/UiRenderer.hpp, class: C, note: "dwe-side drawer of recorded geometry"}
+  - {path: ui/src/UiRendererImpl.hpp, class: C, note: "UiGeometry/UiDraw and the neutral UiVertex; the backend asserts Rml::Vertex matches (M2)"}
+  - {path: ui/src/UiScreens.cpp, class: A, note: "facade: forwards to Backend::screens (M2)"}
+  - {path: ui/src/UiScreens.hpp, class: A, note: "facade: screens"}
+  - {path: ui/src/UiTextFont.cpp, class: C, note: "text_font setting and original_look.yaml data; no RmlUi include, kept whole in ui (M2)"}
+  - {path: ui/src/UiTextFont.hpp, class: C, note: "text_font setting and original_look.yaml data; no RmlUi include, kept whole in ui (M2)"}
+  - {path: ui/src/UiTypes.hpp, class: A, note: "screen areas, DS split"}
+  - {path: ui/src/UiValue.cpp, class: A, note: "value variant of the contract"}
+  - {path: ui/src/UiValue.hpp, class: A, note: "value variant of the contract"}
+  - {path: ui/src/UiWorldMap.cpp, class: A, note: "island map picture + painter, plain pixels"}
+  - {path: ui/src/UiWorldMap.hpp, class: A, note: "island map picture + painter, plain pixels"}
+  - {path: ui/src/contract/ContractJson.cpp, class: A, note: "contract doc/json generators"}
+  - {path: ui/src/contract/ContractMarkdown.cpp, class: A, note: "contract doc/json generators"}
+  - {path: ui/src/contract/ContractText.cpp, class: A, note: "contract doc/json generators"}
+  - {path: ui/src/glyphs/ComposedGlyphTables.hpp, class: A, note: "glyph shapes/composition: plain pixels"}
+  - {path: ui/src/glyphs/ComposedGlyphs.cpp, class: A, note: "glyph shapes/composition: plain pixels"}
+  - {path: ui/src/glyphs/ExtraGlyphTables.hpp, class: A, note: "glyph shapes/composition: plain pixels"}
+  - {path: ui/src/glyphs/GlyphCell.cpp, class: A, note: "glyph shapes/composition: plain pixels"}
+  - {path: ui/src/glyphs/GlyphCell.hpp, class: A, note: "glyph shapes/composition: plain pixels"}
+  - {path: ui/src/glyphs/GlyphComposer.cpp, class: A, note: "glyph shapes/composition: plain pixels"}
+  - {path: ui/src/glyphs/GlyphComposer.hpp, class: A, note: "glyph shapes/composition: plain pixels"}
+  - {path: ui/src/glyphs/GlyphShapes.cpp, class: A, note: "glyph shapes/composition: plain pixels"}
+  - {path: ui/src/glyphs/GlyphShapes.hpp, class: A, note: "glyph shapes/composition: plain pixels"}
+  - {path: ui/src/glyphs/ModernGlyphs.cpp, class: A, note: "glyph shapes/composition: plain pixels"}
+  - {path: ui/src/glyphs/ModernGlyphs.hpp, class: A, note: "glyph shapes/composition: plain pixels"}
+  - {path: ui/src/images/ImageFile.cpp, class: A, note: "image file loading/replacement over the VFS"}
+  - {path: ui/src/images/ImageFile.hpp, class: A, note: "image file loading/replacement over the VFS"}
+  - {path: ui/src/images/ImageReplacement.cpp, class: A, note: "image file loading/replacement over the VFS"}
+  - {path: ui/src/images/ImageReplacement.hpp, class: A, note: "image file loading/replacement over the VFS"}
+  - {path: ui/src/messages.hpp, class: C, note: "log messages of the neutral part; the backend ones are in ui_rmlui BackendMessages.hpp (M2)"}
+  - {path: ui/src/minimap/MinimapMarkerImages.cpp, class: A, note: "minimap pixel images (plain pixels)"}
+  - {path: ui/src/minimap/MinimapPixels.hpp, class: A, note: "minimap pixel images (plain pixels)"}
+  - {path: ui/src/prompts/ControlNames.hpp, class: A, note: "prompt glyph choice"}
+  - {path: ui/src/prompts/PromptGlyphs.cpp, class: A, note: "prompt glyph choice"}
+  - {path: ui/src/prompts/PromptMarkup.cpp, class: A, note: "prompt glyphs as markup text; implements UiPrompts.hpp, no RmlUi include (B in appendix A, kept in ui in M2)"}
+  - {path: ui_rmlui/src/BackendMessages.hpp, class: C, note: "log messages of the backend, split from messages.hpp (M2)"}
+  - {path: ui_rmlui/src/NativeUiContract.hpp, class: B, note: "the Lua API part of the contract (M2)"}
+  - {path: ui_rmlui/src/RmlUiAddonHost.cpp, class: C, note: "forwards to UiCore addons; moved whole to the backend (M2)"}
+  - {path: ui_rmlui/src/RmlUiBackend.cpp, class: C, note: "creates UiCore + ScriptVm: becomes backend loader; moved whole to the backend (M2)"}
+  - {path: ui_rmlui/src/RmlUiBackend.hpp, class: B, note: "the RmlUi + Lua Backend: creates UiCore + ScriptVm (M2)"}
+  - {path: ui_rmlui/src/RmlUiCalls.hpp, class: B, note: "the call groups over UiCore (M2)"}
+  - {path: ui_rmlui/src/RmlUiFrame.cpp, class: C, note: "forwards to UiCore (events, tick, commands); moved whole to the backend (M2)"}
+  - {path: ui_rmlui/src/RmlUiHudFeed.cpp, class: C, note: "forwards to UiCore (minimap/markers/split); moved whole to the backend (M2)"}
+  - {path: ui_rmlui/src/RmlUiLook.cpp, class: C, note: "forwards to UiCore (size, skin, fonts); moved whole to the backend (M2)"}
+  - {path: ui_rmlui/src/RmlUiScreens.cpp, class: C, note: "forwards to UiCore (documents); moved whole to the backend (M2)"}
+  - {path: ui_rmlui/src/SkinCatalog.cpp, class: C, note: "skin list/chain over packs; user-facing ids in dwe, catalog in backend; moved whole to the backend (M2)"}
+  - {path: ui_rmlui/src/SkinCatalog.hpp, class: C, note: "skin list/chain over packs; user-facing ids in dwe, catalog in backend; moved whole to the backend (M2)"}
+  - {path: ui_rmlui/src/UiConstants.hpp, class: B, note: "RML attribute name"}
+  - {path: ui_rmlui/src/UiCore.cpp, class: B, note: "state of the RmlUi runtime"}
+  - {path: ui_rmlui/src/UiCore.hpp, class: B, note: "state of the RmlUi runtime"}
+  - {path: ui_rmlui/src/UiDesc.hpp, class: C, note: "creation params: files, renderer*, catalog, ScriptLimits, cursor callback; moved whole to the backend (M2)"}
+  - {path: ui_rmlui/src/UiDocumentNames.hpp, class: B, note: "HUD element ids"}
+  - {path: ui_rmlui/src/UiSkin.cpp, class: C, note: "skin setting name neutral; skin.yaml sprite sheets/RCSS classic; moved whole to the backend (M2)"}
+  - {path: ui_rmlui/src/UiSkin.hpp, class: C, note: "skin setting name neutral; skin.yaml sprite sheets/RCSS classic; moved whole to the backend (M2)"}
+  - {path: ui_rmlui/src/UiSpriteSheetRcss.cpp, class: B, note: "RCSS @spritesheet"}
+  - {path: ui_rmlui/src/UiSpriteSheetRcss.hpp, class: B, note: "RCSS @spritesheet"}
+  - {path: ui_rmlui/src/addons/UiAddons.cpp, class: C, note: "UiAddons state holds documents/plugins; moved whole to the backend (M2)"}
+  - {path: ui_rmlui/src/addons/UiAddons.hpp, class: C, note: "UiAddons state holds documents/plugins; moved whole to the backend (M2)"}
+  - {path: ui_rmlui/src/code_trust.cpp, class: C, note: "which Lua may run: policy in dwe, tracking in the backend; moved whole to the backend (M2)"}
+  - {path: ui_rmlui/src/code_trust.hpp, class: C, note: "which Lua may run: policy in dwe, tracking in the backend; moved whole to the backend (M2)"}
+  - {path: ui_rmlui/src/contract/ContractLuaStubs.cpp, class: B, note: "LuaLS definitions: Lua only"}
+  - {path: ui_rmlui/src/contract/NativeUiContract.cpp, class: B, note: "the Lua API of the classic backend (ui, hooks, element)"}
+  - {path: ui_rmlui/src/document/CommandQueue.cpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
+  - {path: ui_rmlui/src/document/CommandQueue.hpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
+  - {path: ui_rmlui/src/document/Document.hpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
+  - {path: ui_rmlui/src/document/DocumentLoader.cpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
+  - {path: ui_rmlui/src/document/DocumentLoader.hpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
+  - {path: ui_rmlui/src/document/Documents.cpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
+  - {path: ui_rmlui/src/document/Documents.hpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
+  - {path: ui_rmlui/src/document/ElementQueries.cpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
+  - {path: ui_rmlui/src/document/HotReload.cpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
+  - {path: ui_rmlui/src/document/HotReload.hpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
+  - {path: ui_rmlui/src/document/RmlRuntime.cpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
+  - {path: ui_rmlui/src/document/RmlRuntime.hpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
+  - {path: ui_rmlui/src/document/ScriptBridge.cpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
+  - {path: ui_rmlui/src/document/ScriptBridge.hpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
+  - {path: ui_rmlui/src/document/SkinSwitch.cpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
+  - {path: ui_rmlui/src/document/SkinSwitch.hpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
+  - {path: ui_rmlui/src/document/TextKeys.cpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
+  - {path: ui_rmlui/src/document/TextKeys.hpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
+  - {path: ui_rmlui/src/document/UiSettings.cpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
+  - {path: ui_rmlui/src/document/UiSettings.hpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
+  - {path: ui_rmlui/src/fonts/BidiRuns.cpp, class: C, note: "RmlUi FontEngineInterface + FreeType/Bidi/bitmap faces; moved whole to the backend (M2)"}
+  - {path: ui_rmlui/src/fonts/BidiRuns.hpp, class: C, note: "RmlUi FontEngineInterface + FreeType/Bidi/bitmap faces; moved whole to the backend (M2)"}
+  - {path: ui_rmlui/src/fonts/BitmapFaces.cpp, class: C, note: "RmlUi FontEngineInterface + FreeType/Bidi/bitmap faces; moved whole to the backend (M2)"}
+  - {path: ui_rmlui/src/fonts/BitmapFaces.hpp, class: C, note: "RmlUi FontEngineInterface + FreeType/Bidi/bitmap faces; moved whole to the backend (M2)"}
+  - {path: ui_rmlui/src/fonts/FallbackChains.cpp, class: C, note: "RmlUi FontEngineInterface + FreeType/Bidi/bitmap faces; moved whole to the backend (M2)"}
+  - {path: ui_rmlui/src/fonts/FallbackChains.hpp, class: C, note: "RmlUi FontEngineInterface + FreeType/Bidi/bitmap faces; moved whole to the backend (M2)"}
+  - {path: ui_rmlui/src/fonts/FontCoverage.cpp, class: C, note: "RmlUi FontEngineInterface + FreeType/Bidi/bitmap faces; moved whole to the backend (M2)"}
+  - {path: ui_rmlui/src/fonts/FontCoverage.hpp, class: C, note: "RmlUi FontEngineInterface + FreeType/Bidi/bitmap faces; moved whole to the backend (M2)"}
+  - {path: ui_rmlui/src/fonts/FontEngine.cpp, class: C, note: "RmlUi FontEngineInterface + FreeType/Bidi/bitmap faces; moved whole to the backend (M2)"}
+  - {path: ui_rmlui/src/fonts/FontEngine.hpp, class: C, note: "RmlUi FontEngineInterface + FreeType/Bidi/bitmap faces; moved whole to the backend (M2)"}
+  - {path: ui_rmlui/src/fonts/OriginalLookFaces.cpp, class: C, note: "RmlUi FontEngineInterface + FreeType/Bidi/bitmap faces; moved whole to the backend (M2)"}
+  - {path: ui_rmlui/src/fonts/OriginalLookFaces.hpp, class: C, note: "RmlUi FontEngineInterface + FreeType/Bidi/bitmap faces; moved whole to the backend (M2)"}
+  - {path: ui_rmlui/src/fonts/UiFonts.cpp, class: C, note: "RmlUi FontEngineInterface + FreeType/Bidi/bitmap faces; moved whole to the backend (M2)"}
+  - {path: ui_rmlui/src/fonts/UiFonts.hpp, class: C, note: "RmlUi FontEngineInterface + FreeType/Bidi/bitmap faces; moved whole to the backend (M2)"}
+  - {path: ui_rmlui/src/input/MenuNavigation.cpp, class: B, note: "RmlUi context input"}
+  - {path: ui_rmlui/src/input/MenuNavigation.hpp, class: B, note: "RmlUi context input"}
+  - {path: ui_rmlui/src/input/PointerInput.cpp, class: B, note: "RmlUi context input"}
+  - {path: ui_rmlui/src/input/PointerInput.hpp, class: B, note: "RmlUi context input"}
+  - {path: ui_rmlui/src/markers/DotLayer.cpp, class: B, note: "RmlUi decorators for minimap markers"}
+  - {path: ui_rmlui/src/markers/DotLayer.hpp, class: B, note: "RmlUi decorators for minimap markers"}
+  - {path: ui_rmlui/src/markers/MarkerLayer.cpp, class: B, note: "RmlUi decorators for minimap markers"}
+  - {path: ui_rmlui/src/markers/MarkerLayer.hpp, class: B, note: "RmlUi decorators for minimap markers"}
+  - {path: ui_rmlui/src/markers/MarkerState.cpp, class: B, note: "RmlUi decorators for minimap markers"}
+  - {path: ui_rmlui/src/markers/MarkerState.hpp, class: B, note: "RmlUi decorators for minimap markers"}
+  - {path: ui_rmlui/src/markers/MinimapDecorator.cpp, class: B, note: "RmlUi decorators for minimap markers"}
+  - {path: ui_rmlui/src/markers/MinimapDecorator.hpp, class: B, note: "RmlUi decorators for minimap markers"}
+  - {path: ui_rmlui/src/minimap_disc.cpp, class: B, note: "RmlUi decorator drawing the minimap"}
+  - {path: ui_rmlui/src/minimap_disc.hpp, class: B, note: "RmlUi decorator drawing the minimap"}
+  - {path: ui_rmlui/src/original_box.cpp, class: B, note: "RmlUi decorator"}
+  - {path: ui_rmlui/src/original_box.hpp, class: B, note: "RmlUi decorator"}
+  - {path: ui_rmlui/src/rendering/DrawRecorder.cpp, class: B, note: "RmlUi RenderInterface, geometry recording, textures"}
+  - {path: ui_rmlui/src/rendering/DrawRecorder.hpp, class: B, note: "RmlUi RenderInterface, geometry recording, textures"}
+  - {path: ui_rmlui/src/rendering/ImageSmoother.cpp, class: B, note: "RmlUi RenderInterface, geometry recording, textures"}
+  - {path: ui_rmlui/src/rendering/ImageSmoother.hpp, class: B, note: "RmlUi RenderInterface, geometry recording, textures"}
+  - {path: ui_rmlui/src/rendering/RenderBridge.cpp, class: B, note: "RmlUi RenderInterface, geometry recording, textures"}
+  - {path: ui_rmlui/src/rendering/RenderBridge.hpp, class: B, note: "RmlUi RenderInterface, geometry recording, textures"}
+  - {path: ui_rmlui/src/rendering/TextureStore.cpp, class: B, note: "RmlUi RenderInterface, geometry recording, textures"}
+  - {path: ui_rmlui/src/rendering/TextureStore.hpp, class: B, note: "RmlUi RenderInterface, geometry recording, textures"}
+  - {path: ui_rmlui/src/rml_interfaces.cpp, class: B, note: "RmlUi System/File interfaces, texture sources"}
+  - {path: ui_rmlui/src/rml_interfaces.hpp, class: B, note: "RmlUi System/File interfaces, texture sources"}
+  - {path: ui_rmlui/src/scripting/AddonSandbox.cpp, class: B, note: "sandboxed Lua API (sol2)"}
+  - {path: ui_rmlui/src/scripting/AddonSandbox.hpp, class: B, note: "sandboxed Lua API (sol2)"}
+  - {path: ui_rmlui/src/scripting/DocumentApi.cpp, class: B, note: "sandboxed Lua API (sol2)"}
+  - {path: ui_rmlui/src/scripting/ElementApi.cpp, class: B, note: "sandboxed Lua API (sol2)"}
+  - {path: ui_rmlui/src/scripting/EventApi.cpp, class: B, note: "sandboxed Lua API (sol2)"}
+  - {path: ui_rmlui/src/scripting/HooksApi.cpp, class: B, note: "sandboxed Lua API (sol2)"}
+  - {path: ui_rmlui/src/scripting/LuaCallFrame.cpp, class: B, note: "sandboxed Lua API (sol2)"}
+  - {path: ui_rmlui/src/scripting/LuaCallFrame.hpp, class: B, note: "sandboxed Lua API (sol2)"}
+  - {path: ui_rmlui/src/scripting/LuaChecks.cpp, class: B, note: "sandboxed Lua API (sol2)"}
+  - {path: ui_rmlui/src/scripting/LuaChecks.hpp, class: B, note: "sandboxed Lua API (sol2)"}
+  - {path: ui_rmlui/src/scripting/LuaPush.cpp, class: B, note: "sandboxed Lua API (sol2)"}
+  - {path: ui_rmlui/src/scripting/LuaPush.hpp, class: B, note: "sandboxed Lua API (sol2)"}
+  - {path: ui_rmlui/src/scripting/LuaValues.hpp, class: B, note: "sandboxed Lua API (sol2)"}
+  - {path: ui_rmlui/src/scripting/MessageApi.cpp, class: B, note: "sandboxed Lua API (sol2)"}
+  - {path: ui_rmlui/src/scripting/ScriptHost.hpp, class: B, note: "sandboxed Lua API (sol2)"}
+  - {path: ui_rmlui/src/scripting/ScriptInstancers.cpp, class: B, note: "sandboxed Lua API (sol2)"}
+  - {path: ui_rmlui/src/scripting/ScriptInstancers.hpp, class: B, note: "sandboxed Lua API (sol2)"}
+  - {path: ui_rmlui/src/scripting/ScriptLimits.hpp, class: B, note: "sandboxed Lua API (sol2)"}
+  - {path: ui_rmlui/src/scripting/ScriptRunner.cpp, class: B, note: "sandboxed Lua API (sol2)"}
+  - {path: ui_rmlui/src/scripting/ScriptRunner.hpp, class: B, note: "sandboxed Lua API (sol2)"}
+  - {path: ui_rmlui/src/scripting/ScriptedDocument.cpp, class: B, note: "sandboxed Lua API (sol2)"}
+  - {path: ui_rmlui/src/scripting/ScriptedDocument.hpp, class: B, note: "sandboxed Lua API (sol2)"}
+  - {path: ui_rmlui/src/scripting/Scripting.cpp, class: B, note: "sandboxed Lua API (sol2)"}
+  - {path: ui_rmlui/src/scripting/Scripting.hpp, class: B, note: "sandboxed Lua API (sol2)"}
+  - {path: ui_rmlui/src/scripting/SettingsApi.cpp, class: B, note: "sandboxed Lua API (sol2)"}
+  - {path: ui_rmlui/src/scripting/TextApi.cpp, class: B, note: "sandboxed Lua API (sol2)"}
+  - {path: ui_rmlui/src/scripting/UiApiBindings.hpp, class: B, note: "sandboxed Lua API (sol2)"}
+  - {path: ui_rmlui/src/scripting/UiApiScripts.cpp, class: B, note: "sandboxed Lua API (sol2)"}
+  - {path: ui_rmlui/src/scripting/UiApiScripts.hpp, class: B, note: "sandboxed Lua API (sol2)"}
+  - {path: ui_rmlui/src/scripting/UiLuaApi.cpp, class: B, note: "sandboxed Lua API (sol2)"}
+  - {path: ui_rmlui/src/scripting/UiLuaApi.hpp, class: B, note: "sandboxed Lua API (sol2)"}
+  - {path: ui_rmlui/src/skin_styler.cpp, class: B, note: "skin RCSS per document"}
+  - {path: ui_rmlui/src/skin_styler.hpp, class: B, note: "skin RCSS per document"}
+  - {path: ui_rmlui/src/split_layout/split_layout.cpp, class: B, note: "RmlUi element placement"}
+  - {path: ui_rmlui/src/split_layout/split_layout.hpp, class: B, note: "RmlUi element placement"}
+  - {path: ui_rmlui/src/text_fit.hpp, class: B, note: "RmlUi element geometry"}
+  - {path: ui_rmlui/src/text_fit/DrawnRects.cpp, class: B, note: "RmlUi element geometry"}
+  - {path: ui_rmlui/src/text_fit/ElementGeometry.cpp, class: B, note: "RmlUi element geometry"}
+  - {path: ui_rmlui/src/text_fit/ElementGeometry.hpp, class: B, note: "RmlUi element geometry"}
+  - {path: ui_rmlui/src/text_fit/TextOverflows.cpp, class: B, note: "RmlUi element geometry"}
+  - {path: ui_rmlui/src/touch_scroll/rml_touch_scroll.cpp, class: B, note: "RmlUi touch scroll"}
+  - {path: ui_rmlui/src/touch_scroll/rml_touch_scroll.hpp, class: B, note: "RmlUi touch scroll"}
+  - {path: ui_rmlui/src/ui_selectors.hpp, class: B, note: "RCSS selector"}
+  - {path: ui_rmlui/src/whole_words.cpp, class: B, note: "RmlUi element text fitting"}
+  - {path: ui_rmlui/src/whole_words.hpp, class: B, note: "RmlUi element text fitting"}

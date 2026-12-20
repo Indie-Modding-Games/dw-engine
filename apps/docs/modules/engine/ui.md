@@ -1,5 +1,9 @@
 # ui
 
+The UI is two modules ([the backend split](../../architecture/modules.md#ui-backend)): `ui` holds the `Ui` facade,
+its value types, the contract, the bitmap fonts and the renderer, and `ui_rmlui` is the RmlUi + Lua backend behind
+`ui::Backend`, where the documents, skins, fonts and scripts this page describes live.
+
 The game's UI with RmlUi ([ADR 0009](../../adr/0009-rmlui.md)): RML documents and RCSS styles read by asset id
 from the VFS, with its logic in Lua (a `ScriptVm` of its own, sandboxed). `Ui` opens the menu with the `menu` action, navigates it with
 the actions from any device, sends the app commands (`UiCommand`) and shows the HUD with the minimap.
@@ -66,7 +70,7 @@ player sees is compared with the drawn box that surrounds it (opaque background,
 frame), with what clips it and with the window, and then with the edges of the boxes and the texts next to it. What
 a later opaque box covers does not count. The margin is one pixel of the original (3dp). The autotest step
 `expect_text_fit` and the route key `text_fit` use it ([vertical slice](../../guides/vertical-slice.md#route-format));
-its cases are in `packages/engine/ui/tests/text_fit_tests.cpp` (at 1280x720, 1920x1080, 1366x768 and 1024x768).
+its cases are in `packages/engine/ui_rmlui/tests/text_fit_tests.cpp` (at 1280x720, 1920x1080, 1366x768 and 1024x768).
 
 `Ui::drawnRects(exceptDocument)` gives the rectangles of what the player sees in the shown documents except one
 (texts, boxes with a background, border or decorator, and images), clipped to the window; it leaves out what is hidden, what is

@@ -213,6 +213,8 @@ def cpp_table(entries: list[Entry]) -> str:
     return f"""// {GENERATED}.
 #include "UiContract.hpp"
 
+#include <NativeUiContract.hpp>
+
 #include <array>
 #include <span>
 #include <vector>

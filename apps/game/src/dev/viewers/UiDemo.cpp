@@ -14,10 +14,11 @@
 #include <RaiseTable.hpp>
 #include <Renderer.hpp>
 #include <RhiDevice.hpp>
+#include <RmlUiBackend.hpp>
 #include <Ui.hpp>
+#include <UiLook.hpp>
 #include <UiMinimap.hpp>
 #include <UiRenderer.hpp>
-#include <UiSkin.hpp>
 
 #include <array>
 #include <chrono>
@@ -85,7 +86,7 @@ core::Result<std::unique_ptr<ui::Ui>> createDemoUi(platform::Platform& platform,
                                                    ui::UiRenderer& uiRenderer,
                                                    const localization::Catalog& texts,
                                                    platform::PixelSize size) {
-  return ui::Ui::create({
+  return ui::RmlUiBackend::createUi({
       .files = &files,
       .renderer = &uiRenderer,
       .texts = &texts,

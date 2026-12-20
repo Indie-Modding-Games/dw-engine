@@ -90,11 +90,6 @@ struct UiContractEntry {
                                                        std::string_view screen, UiContractKind kind,
                                                        std::string_view name);
 
-// The engine's own Lua API (scripting/), which every game's contract starts with: the ui table,
-// hooks, t, document_name, the handlers a document defines, and the methods of its elements and
-// events.
-[[nodiscard]] std::span<const UiContractEntry> nativeUiContract();
-
 // The contract as packages/content/schemas/ui_api/ui_api.d.lua: LuaLS definitions of every
 // function, with its parameters and results, and the names of the events, for completion in an
 // editor.

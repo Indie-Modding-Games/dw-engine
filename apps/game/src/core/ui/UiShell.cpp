@@ -3,6 +3,7 @@
 #include <Audio.hpp>
 #include <CoreLog.hpp>
 #include <Platform.hpp>
+#include <RmlUiBackend.hpp>
 #include <UiAddon.hpp>
 #include <UpscaleCache.hpp>
 
@@ -24,7 +25,7 @@ namespace dwe::app {
 std::expected<void, int> UiShell::open(const Start& start) {
   platform::Platform& platform = start.platform;
   const platform::PixelSize size = start.shell.window().pixelSize();
-  auto ui = ui::Ui::create({
+  auto ui = ui::RmlUiBackend::createUi({
       .files = &start.shell.content().files(),
       .renderer = &start.shell.uiRenderer(),
       .texts = &start.shell.texts(),

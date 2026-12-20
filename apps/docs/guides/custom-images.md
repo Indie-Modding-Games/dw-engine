@@ -87,6 +87,6 @@ To test in the game without a launcher: create a folder with the launcher's
 
 The tests: `packages/engine/assets/tests/image_replacement_tests.cpp` (scale, failures and return to the original),
 `packages/engine/render/tests/scenery_upscale_tests.cpp` (where each pixel lands),
-`packages/engine/ui/tests/image_replacement_tests.cpp` (palettes and size), `apps/dwx/tests/export_images_tests.cpp`
+`packages/engine/ui_rmlui/tests/image_replacement_tests.cpp` (palettes and size), `apps/dwx/tests/export_images_tests.cpp`
 and, in the launcher, `custom_images/tests.rs` (names, checks, bulk and per-image load, export) and `launch.rs`
 (`--mods`).
