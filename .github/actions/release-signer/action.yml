@@ -1,14 +1,14 @@
 name: Release signer
 description: >-
-  tauri's signer on the runner (packages/tooling/launcher.sh sign uses it through DWE_TAURI_CLI),
-  instead of building the launcher image only to sign, and the check that the signing key signs and
-  the public key verifies it, before anything is signed. Writes the public key to
+  tauri's signer on the runner, installed from npm (packages/tooling/package/sign.sh uses it
+  through DWE_TAURI_CLI), and the check that the signing key signs and the public key verifies
+  it, before anything is signed. Writes the public key to
   runner.temp/key.pub for release_manifest.py check. Needs TAURI_SIGNING_PRIVATE_KEY,
   TAURI_SIGNING_PRIVATE_KEY_PASSWORD and DWE_LAUNCHER_PUBKEY in the job's environment.
 runs:
   using: composite
   steps:
-    # The version the launcher image has, from npm's cache after the first run.
+    # From npm's cache after the first run.
     - name: Restore tauri's signer
       uses: actions/cache@v4
       with:

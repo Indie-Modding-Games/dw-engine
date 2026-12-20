@@ -154,7 +154,7 @@ return {
 
 ## Editar eventos con el mapper
 
-El [editor de mapas](../modules/apps/mapper.md#eventos) escribe estos parches por ti:
+El [editor de mapas](https://github.com/Indie-Modding-Games/dw-mapper/blob/main/docs/es/mapper.md#eventos) escribe estos parches por ti:
 
 1. Abre el contenido y el mapa, elige el paquete de mod en «Archivo → Destino» y enciende la capa **Eventos** (tecla
    0). El panel «Eventos» lista lo que hace el mapa al entrar, al pisar o pulsar en cada celda de disparo y al hablar
@@ -165,7 +165,7 @@ El [editor de mapas](../modules/apps/mapper.md#eventos) escribe estos parches po
 3. Ctrl+S guarda `story/patches/<paquete>_<script>.lua` con las secciones cambiadas (y las rutinas que usan, como
    rutinas privadas) y las líneas de texto en el `text/<idioma>` del paquete. Si ya había un parche del paquete para
    ese script, se edita ese.
-4. Con el juego abierto y conectado ([En vivo](../modules/apps/mapper.md#en-vivo)), «Probar» pone la historia del
+4. Con el juego abierto y conectado ([En vivo](https://github.com/Indie-Modding-Games/dw-mapper/blob/main/docs/es/mapper.md#en-vivo)), «Probar» pone la historia del
    juego en el estado que la sección necesita, recarga el mapa, lleva al jugador al evento y enseña lo que cambió.
 
 Si el cambio añade o mueve un `story.warp_to`, vuelve a sacar `field/script_warps` con `dwx script-warps` (el editor
@@ -176,7 +176,7 @@ momento. Antes de publicar, `dwx validate` sobre el mod.
 ## Editar escenas con la línea de tiempo
 
 Una escena (el jugador anda, la cámara le sigue, alguien habla) se edita mejor en el tiempo que línea a línea. En el
-editor de sección, «Línea de tiempo» abre la [sección como pistas](../modules/apps/mapper.md#secuencias): una por
+editor de sección, «Línea de tiempo» abre la [sección como pistas](https://github.com/Indie-Modding-Games/dw-mapper/blob/main/docs/es/mapper.md#secuencias): una por
 personaje, la cámara, los textos, el sonido, las esperas y el resto del estado.
 
 1. Mueve el cursor por la regla para ver a cada uno en el mapa donde estaría en ese cuadro (20 por segundo). Los

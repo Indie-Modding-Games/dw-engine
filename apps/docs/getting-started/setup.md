@@ -84,8 +84,7 @@ packages/tooling/dev.sh test --affected                   # only the tests for t
 
 `--filter` can be repeated and combines with `--affected`. `affected` compares against the branch base and the working
 tree; use `DWE_AFFECTED_BASE=<branch or commit>` for another base. Dependencies come from the `CMakeLists.txt` files
-(`packages/tooling/packages.py`). The launcher is built and tested with `packages/tooling/launcher.sh` and the beta gateway with
-`node --test`; the other packages, with their CMake `pkg_<name>` target.
+(`packages/tooling/packages.py`). The packages are built and tested with their CMake `pkg_<name>` target.
 
 ### Check before a PR
 

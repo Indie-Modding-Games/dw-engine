@@ -2,8 +2,8 @@
 
 `cpp --protocol NAME --out DIR` writes the protocol's declarations (<header>.hpp), its codec (<header>Codec.cpp)
 and the samples its tests round-trip (<header>Samples.hpp/.cpp). `records --out FILE` writes the C++ room list
-records and `ts --out FILE` the TypeScript ones the signaling server builds; `--check` only checks that FILE is up
-to date.
+records and `ts --out FILE` the TypeScript ones the signaling server (dw-signal) builds; `--check` only checks that
+FILE is up to date.
 """
 
 from __future__ import annotations
@@ -62,8 +62,7 @@ def run(arguments: argparse.Namespace) -> int:
     if arguments.target == "records":
         text = netplay_records.cpp_header(schema.records, arguments.namespace)
         return check_or_write(arguments.out, text, arguments.check, "records")
-    out = arguments.out or ROOT / "apps/versus-signal/src/generated/netplay.ts"
-    return check_or_write(out, netplay_records.typescript(schema.records), arguments.check, "ts")
+    return check_or_write(arguments.out, netplay_records.typescript(schema.records), arguments.check, "ts")
 
 
 def main(argv: list[str]) -> int:
@@ -72,10 +71,11 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--schema", type=Path, default=ROOT / "packages/protocol/netplay.yaml")
     parser.add_argument("--protocol", default="coop", help="the protocol whose C++ files to write")
     parser.add_argument("--namespace", default="dwe::net", help="the namespace of the C++ records")
-    parser.add_argument("--out", type=Path, help="the folder of the C++ files, or the records file")
+    parser.add_argument("--out", type=Path, help="the folder of the C++ files, or the records file (ts: "
+                        "dw-signal's src/generated/netplay.ts)")
     parser.add_argument("--check", action="store_true", help="only check that the file is up to date")
     arguments = parser.parse_args(argv)
-    if arguments.out is None and arguments.target != "ts":
+    if arguments.out is None:
         parser.error(f"{arguments.target} needs --out")
     try:
         return run(arguments)

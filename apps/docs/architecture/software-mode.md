@@ -1,7 +1,7 @@
 # Software mode
 
 When no graphics card can run the game, the launcher starts it on lavapipe, Mesa's Vulkan driver that draws with the
-processor ([launcher: without a graphics card](../modules/apps/launcher.md#computer-requirements)). The game notices it on
+processor ([launcher: without a graphics card](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/docs/launcher.md#computer-requirements)). The game notices it on
 its own, starts from a cheap preset, adjusts the quality to the frame time while it runs and tells the player once per
 run. Everything stays an option the player can change.
 

@@ -1,2 +1,0 @@
-# Cargo builds on the host (packages/tooling/mapper.sh builds in build/mapper)
-/target/

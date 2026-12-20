@@ -62,7 +62,7 @@ versiones que vio, por ejemplo `vulkan: Vulkan 1.4 path (host image copy on; dev
 la swapchain), `Device::create` prueba la siguiente en la misma llamada y escribe en el log por qué: 1.4, luego 1.3,
 luego 1.2 compatible (`nextVulkanAttempt`). Una GPU que funciona se queda en su primera ruta, así que para ella no
 cambia nada. Si ninguna funciona, el juego sale con el código 114, que el lanzador lee como «este paso gráfico no
-arranca aquí» ([lanzador](../apps/launcher.md#requisitos-del-equipo)). `--check-system` sigue la misma cadena e imprime
+arranca aquí» ([lanzador](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/docs/es/launcher.md#requisitos-del-equipo)). `--check-system` sigue la misma cadena e imprime
 `floor=1.2` cuando solo pasó el mínimo compatible.
 
 `chooseVulkanPath` y `nextVulkanAttempt` son funciones puras (versiones y bits de características de entrada, ruta de

@@ -7,8 +7,10 @@ se toca nunca: el juego aplica el parche encima al cargar el mapa, igual que el 
 
 ## 1. Abrir el contenido con tus mods
 
+Compila el editor desde [dw-mapper](https://github.com/Indie-Modding-Games/dw-mapper) (su README tiene los pasos) y ábrelo:
+
 ```sh
-packages/tooling/mapper.sh run --content <carpeta de contenido> --mods <carpeta de mods>
+dwe-mapper --content <carpeta de contenido> --mods <carpeta de mods>
 ```
 
 `--mods` es la misma carpeta (o paquete suelto) que se le da al juego. Sin ella el editor no tiene dónde guardar
@@ -75,7 +77,7 @@ celdas y las salidas tal como las ve el motor.
 Sin guardar: con «Vista previa en vivo» el juego enseña el cambio en cuanto lo haces (solo en memoria; no toca el
 paquete ni la partida). «Seguir al juego» abre el mapa al que entra el juego, la capa «Juego» enseña dónde están el
 jugador y los NPC, y con el botón derecho sobre el mapa puedes llevar al jugador a un punto o probar una salida. Más
-en [mapper → En vivo](../modules/apps/mapper.md#en-vivo).
+en [mapper → En vivo](https://github.com/Indie-Modding-Games/dw-mapper/blob/main/docs/es/mapper.md#en-vivo).
 
 Para comprobar el paquete sin abrir el juego:
 

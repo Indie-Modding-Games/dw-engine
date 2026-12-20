@@ -1,14 +1,16 @@
 # Add a new map
 
 A mod pack can bring maps that the original game does not have and connect them to the others through their exits. The
-map editor (`dwe-mapper`, [module](../modules/apps/mapper.md#new-map)) creates them in the target pack: the base
+map editor (`dwe-mapper`, [module](https://github.com/Indie-Modding-Games/dw-mapper/blob/main/docs/mapper.md#new-map)) creates them in the target pack: the base
 pack is not touched. Which files they are and what the game asks for: [Maps that a pack
 adds](../formats/maps.md#maps-a-package-adds).
 
 ## 1. Open the content and choose the target
 
+Build the editor from [dw-mapper](https://github.com/Indie-Modding-Games/dw-mapper) (its README has the steps) and open it:
+
 ```sh
-packages/tooling/mapper.sh run --content <content folder> --mods <mods folder>
+dwe-mapper --content <content folder> --mods <mods folder>
 ```
 
 In "File → Target" choose the mod pack where the map will go, or create one with "New mod pack…" (same as in

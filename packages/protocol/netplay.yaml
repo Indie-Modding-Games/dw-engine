@@ -1,6 +1,6 @@
 # The network's messages, the one source for both ends (plan D3): packages/tooling/codegen/netplay.py turns it into
 # the C++ structs, codecs and round-trip samples of each protocol (packages/protocol) and the TypeScript types of the
-# signaling server (apps/versus-signal/src/generated/netplay.ts). The format is described in packages/protocol/README.md.
+# signaling server (dw-signal's src/generated/netplay.ts). The format is described in packages/protocol/README.md.
 #
 # A field is `name: TYPE attributes`. TYPE: u8..u64, i8..i64, bool, text (one length byte), bytes (the rest of the
 # message), bits (a u16 count and the bits packed eight to a byte), a named enum, alias or struct, list<T>,
@@ -1409,7 +1409,7 @@ protocols:
 
     messages: [Hello, Welcome, Lineup, RoundOver, Leave]
 
-# The signaling server's public room list (GET /v1/rooms, apps/versus-signal), as JSON: the game reads it
+# The signaling server's public room list (GET /v1/rooms, dw-signal), as JSON: the game reads it
 # (packages/engine/net, signal.hpp) and the worker writes it.
 records:
   - record: RoomListing

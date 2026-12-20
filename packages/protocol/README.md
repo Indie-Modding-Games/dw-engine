@@ -3,7 +3,7 @@
 The network messages of online play: co-op (`dwe::game::coop`, 63 messages) and versus (`dwe::game::versus`, 5),
 and the signaling server's room list. `netplay.yaml` describes them; `packages/tooling/codegen/netplay.py` turns it
 into each protocol's structs, kinds, traits and codec at build time, the C++ room list record of `dwe::net`
-(`packages/engine/net`) and the TypeScript types of the signaling server (`apps/versus-signal/src/generated/netplay.ts`,
+(`packages/engine/net`) and the TypeScript types of the signaling server (dw-signal's `src/generated/netplay.ts`,
 kept in the sources and checked by a test). See [the multiplayer architecture](../../apps/docs/architecture/multiplayer.md) (§5.5).
 
 ## Public files
@@ -22,7 +22,7 @@ schema cannot say (`MessageValidation.hpp`).
 graph LR
   yaml[netplay.yaml] -->|netplay.py cpp| messages[CoopMessages.hpp, CoopMessagesCodec.cpp]
   yaml -->|netplay.py records| listing[dwe/net/RoomListing.hpp]
-  yaml -->|netplay.py ts| ts[versus-signal generated/netplay.ts]
+  yaml -->|netplay.py ts| ts[dw-signal generated/netplay.ts]
   messages --> coop[game/coop, apps/game coop and net]
   validation[codec/MessageValidation.cpp] --> messages
   goldens[tests/codec/goldens] -->|VersionTests| messages

@@ -36,11 +36,10 @@ flowchart LR
 | Contenedor | Qué es | Quién lo usa |
 |---|---|---|
 | `apps/game` | `dwe-game`, el ejecutable del juego | Jugadores |
-| `apps/launcher` | El lanzador de escritorio: instala el disco, elige los ajustes, los mods y las imágenes propias, y actualiza el juego (canales Estable y Pruebas) | Jugadores |
+| Lanzador ([dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher)) | El lanzador, en su propio repositorio: instala el disco, elige los ajustes, los mods y las imágenes propias, y actualiza el juego desde las versiones de este repositorio (canales Estable y Pruebas) | Jugadores |
 | `apps/dwx` | CLI: `extract`, `validate`, `cook`, `pack`, `export-images`, `evolution-guide`, `upscale`, `convert-script` | Equipo, modders y el launcher |
 | `apps/sim` | `dwe-sim`: simulaciones sin gráficos que juegan escenarios con semillas e informan del balance ([simulaciones](../guides/simulations.md)) | Equipo y diseño |
-| `apps/studio` | DWE Studio, banco de trabajo de desarrollo | Equipo |
-| `apps/beta-gateway` | La pasarela entre el lanzador y las versiones publicadas | El lanzador |
+| Pasarela de la beta ([dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher)) | La pasarela entre el lanzador y las versiones publicadas | El lanzador |
 | Paquetes de contenido | Datos y scripts en formatos abiertos (base, remaster, mods) | Los carga el juego |
 
 ## Capas

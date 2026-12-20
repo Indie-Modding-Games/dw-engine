@@ -244,7 +244,7 @@ Las salidas que llevan a un mapa así usan solo `target_map_id` con `target_map:
 ([Destino de una salida](#destino-de-una-salida)). El candado de historia no cierra nunca un mapa de un paquete ni las
 salidas hacia él. `dwx validate` (y `dwe-game --check-content`) da como error unos datos sin entrada en
 `data/maps` («el juego nunca entra»), una entrada sin datos en ningún paquete y un mapa sin fondo. El editor de mapas
-escribe todo esto de una vez ([Nuevo mapa](../modules/apps/mapper.md#nuevo-mapa)); el paso a paso está en
+escribe todo esto de una vez ([Nuevo mapa](https://github.com/Indie-Modding-Games/dw-mapper/blob/main/docs/es/mapper.md#nuevo-mapa)); el paso a paso está en
 [Añadir un mapa nuevo](../modding/new-maps.md).
 
 ### Marcas de la entrada
@@ -305,7 +305,7 @@ collision:
   destino y celdas a una salida sin usar.
 - **`npcs_add`** pone registros de NPC enteros (todas las claves de los `npcs` del dato) después de los del dato, una
   vez aplicados los cambios de `npcs`; el mapa tiene como mucho 8 en total. Varios parches añaden en el orden de la
-  pila. Un mod que quita NPC sigue trayendo el `data` del mapa entero (el [mapper](../modules/apps/mapper.md#editar)
+  pila. Un mod que quita NPC sigue trayendo el `data` del mapa entero (el [mapper](https://github.com/Indie-Modding-Games/dw-mapper/blob/main/docs/es/mapper.md#editar)
   lo guarda así solo). Un NPC añadido aparece como los demás: cuando una sección de la historia lo hace aparecer con
   `story.spawn_npc`.
 - **La colisión** se da entera en `collision.grid` (con la forma de la `collision` del dato) o por rectángulos en
@@ -326,7 +326,7 @@ collision:
 Lo ven todos los que leen mapas, porque todos pasan por `loadMapDocument`: el campo del juego y la vista previa de
 mapas (`render::loadMapSceneData`), las pruebas de rutas y de la simulación y `dwx validate`, que comprueba cada parche contra su esquema (los de todos los paquetes, no solo el
 de arriba), lo aplica como el juego y busca los warps muertos del mapa ya parcheado. El editor de mapas
-([mapper](../modules/apps/mapper.md), en Rust) aplica los parches con las mismas reglas (`packages/dwe-map`,
+([mapper](../modules/apps/mapper.md), en Rust, en [dw-mapper](https://github.com/Indie-Modding-Games/dw-mapper)) aplica los parches con las mismas reglas (su crate `dwe-map`,
 con pruebas que repiten las del motor) y dice en su panel qué paquetes parchearon el mapa. En el juego que corre,
 `reload_map` del [canal de control](../guides/remote-control.md#edición-de-mapas-en-vivo) vuelve a leer el mapa con
 sus parches, y la línea `field: entered ...` del log nombra los paquetes que lo parchearon. La regla de esquema

@@ -8,7 +8,7 @@ hoy, con código de sala, sigue igual y es el de siempre.
 explícito de la sala en el cliente (tarjeta 2, #292: `net::RoomSession`, que usan el versus y la sala cooperativa; el
 invitado ve el nombre del anfitrión), las pantallas de salas y el perfil en línea (tarjetas 3 y 4) y TURN con
 credenciales de corta vida más el «solo por relevo» del perfil (tarjeta 5, #295; funciona en cuanto el servidor tiene
-sus secretos de TURN, ver el [servidor](../modules/services/versus-signal.md#relevo-turn)). Falta: espectadores
+sus secretos de TURN, ver el [servidor](https://github.com/Indie-Modding-Games/dw-signal/blob/main/docs/es/signal.md#relevo-turn)). Falta: espectadores
 (tarjeta 6). La tabla «Estado actual» de abajo es cómo estaba antes.
 
 ## Resumen
@@ -30,7 +30,7 @@ sus secretos de TURN, ver el [servidor](../modules/services/versus-signal.md#rel
 | Pieza | Cómo es hoy |
 |---|---|
 | Emparejar | Por código de sala: el anfitrión crea la serie y recibe un código de cuatro caracteres; el invitado lo escribe ([versus-signal](../modules/services/versus-signal.md)) |
-| Servidor | Un Worker de Cloudflare con un Durable Object por sala (`apps/versus-signal`). Reenvía la oferta, la respuesta y los candidatos de WebRTC y cierra la sala cuando los dos están conectados. Una sala vive como mucho 5 minutos; no hay lista de salas ni datos guardados |
+| Servidor | Un Worker de Cloudflare con un Durable Object por sala ([dw-signal](https://github.com/Indie-Modding-Games/dw-signal)). Reenvía la oferta, la respuesta y los candidatos de WebRTC y cierra la sala cuando los dos están conectados. Una sala vive como mucho 5 minutos; no hay lista de salas ni datos guardados |
 | Conexión | WebRTC de par a par con libdatachannel ([net](../modules/engine/net.md)): un carril fiable y otro sin garantías, STUN de Cloudflare, sin TURN. El certificado del servidor se comprueba (#273) |
 | Partida | Lockstep: cada máquina manda solo sus entradas y las dos simulan lo mismo. Antes de empezar se comprueban la versión del protocolo y una suma del contenido (`versusContentHash`): dos jugadores con distinto contenido no juegan |
 | Cliente | `VersusFlow` (`apps/game/src/versus/match/VersusFlow.hpp`) es el flujo sin UI, con un enum explícito de pantallas (`View`: menú, preparar la sala, esperar, código, elegir partida y compañeros, combate, resultado, error). `VersusScreen` lo pone en el documento `ui/versus` |
@@ -187,7 +187,7 @@ cachea unos segundos en el Worker; el plan de pago (5 USD al mes) sube los lími
    - La sala avisa al directorio al cerrarse o caducar; la lista quita las que juegan.
    - Límites: Rate Limiting por IP al crear y al listar, una sala pública abierta por IP, apodo validado, 50 salas como
      máximo.
-   - Cierre: tests de `apps/versus-signal` (`node --test`) para las rutas nuevas, la caducidad y cada límite; las rutas
+   - Cierre: tests de [dw-signal](https://github.com/Indie-Modding-Games/dw-signal) (`node --test`) para las rutas nuevas, la caducidad y cada límite; las rutas
      de hoy no cambian (sus tests siguen pasando) y el README del servidor documenta el protocolo nuevo.
 2. **Estado de sala explícito en el cliente**
    - Una clase de sesión de sala con un enum (`RoomPhase`: Abierta, Conectado, Listo, Jugando, Cerrada) que

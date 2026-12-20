@@ -49,8 +49,8 @@ class PlanTest(unittest.TestCase):
         mac = cache("vcpkg-release-darwin-aarch64-llvm22-a", 2700 * MB)
         _, dropped = cache_budget.plan(PROTECTED + [mac])
         self.assertEqual(keys(dropped), [mac["key"]])
-        launcher = cache("launcher-linux-a", 2700 * MB)
-        _, dropped = cache_budget.plan(PROTECTED + [launcher])
+        cross = cache("macos-cross-a", 2700 * MB)
+        _, dropped = cache_budget.plan(PROTECTED + [cross])
         self.assertEqual(dropped, [])
 
     def test_within_a_tier_the_most_recently_used_stay(self) -> None:
@@ -62,7 +62,7 @@ class PlanTest(unittest.TestCase):
     def test_tiers(self) -> None:
         self.assertEqual(cache_budget.tier_of("ccache-ci-linux-123"), 0)
         self.assertEqual(cache_budget.tier_of("ccache-pr-ci-linux-527-1-1"), 2)
-        self.assertEqual(cache_budget.tier_of("gradle-android-abc"), 5)
+        self.assertEqual(cache_budget.tier_of("ccache-android-abc"), 5)
         self.assertEqual(cache_budget.tier_of("setup-java-Linux-x64-gradle-a"), cache_budget.OTHER_TIER)
 
 
@@ -89,20 +89,20 @@ class RoomTest(unittest.TestCase):
         self.assertEqual(deleted, [android["key"]])
 
     def test_what_does_not_fit_deletes_nothing(self) -> None:
-        launcher = cache("launcher-linux-a", 2600 * MB)
-        fits, deleted = self.room(PROTECTED + [launcher], "vcpkg-android-arm64-v8a-b", "vcpkg-android-arm64-v8a-")
+        cross = cache("macos-cross-a", 2600 * MB)
+        fits, deleted = self.room(PROTECTED + [cross], "vcpkg-android-arm64-v8a-b", "vcpkg-android-arm64-v8a-")
         self.assertFalse(fits)
         self.assertEqual(deleted, [])
 
     def test_the_older_copy_does_not_count_and_gives_the_size(self) -> None:
-        launcher = cache("launcher-linux-a", 4600 * MB)
-        fits, deleted = self.room(PROTECTED + [launcher], "ccache-ci-linux-2", "ccache-ci-linux-")
+        cross = cache("macos-cross-a", 4600 * MB)
+        fits, deleted = self.room(PROTECTED + [cross], "ccache-ci-linux-2", "ccache-ci-linux-")
         self.assertTrue(fits)
         self.assertEqual(deleted, [])
-        # Main's copy is not a pull request's older copy: it counts, and the launcher's goes.
-        fits, deleted = self.room(PROTECTED + [launcher], "ccache-ci-linux-2", "ccache-ci-linux-", ref=PR)
+        # Main's copy is not a pull request's older copy: it counts, and the cross tools go.
+        fits, deleted = self.room(PROTECTED + [cross], "ccache-ci-linux-2", "ccache-ci-linux-", ref=PR)
         self.assertTrue(fits)
-        self.assertEqual(deleted, [launcher["key"]])
+        self.assertEqual(deleted, [cross["key"]])
 
     def test_a_failed_deletion_does_not_save(self) -> None:
         android = cache("vcpkg-android-host-a", 2600 * MB)

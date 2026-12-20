@@ -261,7 +261,7 @@ point, and the host keeps playing alone.
 
 ### 5.4 Signaling, relay and rooms
 
-The versus signaling Worker (`apps/versus-signal`) is used, with a new room type. The open-room cards
+The versus signaling Worker ([dw-signal](https://github.com/Indie-Modding-Games/dw-signal)) is used, with a new room type. The open-room cards
 (#291 public directory, #292 explicit room state, #293 public games screen, #294 local
 online profile and #295 TURN relay) serve co-op just as well, so they are **common ground**. Deploying the Worker or
 enabling TURN still needs an OK.
@@ -683,7 +683,7 @@ pile eaten by two partners at once, a late joiner and a new map) and the shared 
 What #352 and #359 add (protocol version 7, kinds `0xA0`–`0xA2`).
 
 **Rooms.** A co-op room seats the host and up to three guests. The signaling Worker keeps such a room open while the
-host waits (`apps/versus-signal`, "Rooms of up to four"): the host holds one link waiting for the next guest, each
+host waits ([dw-signal](https://github.com/Indie-Modding-Games/dw-signal), "Rooms of up to four"): the host holds one link waiting for the next guest, each
 guest pairs with one of them, and the room never relays one pair's signals to another. In the game,
 `CoopConnection` owns one `CoopLink` per guest, welcomes each with the lowest free id (1 to 3) and lets one guest
 leave the lobby without closing the room. Once the game starts, a room of three or four keeps a seat waiting
@@ -734,7 +734,7 @@ countdown and the Aim of the bag can be checked without a long fight.
 Tests: `packages/game/coop/tests/sync_watch_tests.cpp`, `apps/game/tests/coop/connection/` (four seats),
 `apps/game/tests/coop_sync_tests.cpp` (2, 3 and 4 players headless over lossy links, converging, and one guest cut off
 from the snapshots diverging alone) and the seat tests of
-`apps/versus-signal/test`.
+[dw-signal](https://github.com/Indie-Modding-Games/dw-signal) (`test/`).
 
 ### 5.10 Joining and rejoining a game in progress
 
@@ -745,7 +745,7 @@ starts, as it does in the lobby (even while every seat is taken, or the Worker f
 guest frees finds `no-room`). The host's room option "open to new players" (on by default, `online.set_open_to_join`)
 decides who takes it: open, anyone with the code or the listing; closed, only a guest coming back to its seat (any
 other gets `RejectReason::Closed`, `room_closed` on the guest's screen). The signaling Worker lists such a game as one
-to join while it has a free seat and is open (`apps/versus-signal`, "Games in progress"); the rooms screen shows it
+to join while it has a free seat and is open ([dw-signal](https://github.com/Indie-Modding-Games/dw-signal), "Games in progress"); the rooms screen shows it
 with its player count and the "game in progress" mode text.
 
 **A late joiner** goes through the usual path: `Hello`, `Welcome` with the lowest free id, the lobby (`Lobby` says the
@@ -794,7 +794,7 @@ start (versus has no game to join).
 Tests: `packages/protocol/tests/codec/CoopCheckTests.cpp` (fields round trip), `packages/game/coop/tests/LinkTests.cpp`
 (admission through real `CoopLink`s),
 `apps/game/tests/coop/connection/` (join at 2→3, drop and rejoin by key, no seat back without the key, taking a seat over, a closed game, the grace
-window), `packages/engine/net/tests/signal_tests.cpp` and the game-in-progress tests of `apps/versus-signal/test`.
+window), `packages/engine/net/tests/signal_tests.cpp` and the game-in-progress tests of [dw-signal](https://github.com/Indie-Modding-Games/dw-signal) (`test/`).
 
 ## 6. Game decisions
 

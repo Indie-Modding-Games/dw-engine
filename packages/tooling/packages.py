@@ -4,9 +4,8 @@
 
 A package is a folder of packages/ or apps/ whose CMakeLists.txt declares a module or a program (dwe_add_module,
 dwe_add_app); its name is the folder's. Its dependencies are the modules its CMakeLists.txt names (DEPS, dwe::<name>)
-and the packages whose folders it names. The apps without CMake (the launcher, the studio, the beta gateway, the map
-editor) are packages without dependencies; the folders outside the app that its Cargo.toml names by path (the map
-editor's crates packages/dwe-map, dwe-pack and dwe-story) belong to it. repo stands for the repository's own tests (the scripts').
+and the packages whose folders it names. An app without CMake is a package without dependencies. repo stands for the
+repository's own tests (the scripts').
 
     packages.py list                       name, folder and dependencies of every package
     packages.py select <spec>...           the packages the specs name, one per line
@@ -45,7 +44,6 @@ KEYWORDS = {"LAYER", "SOURCES", "DEPS", "PUBLIC_LIBS", "PRIVATE_LIBS", "TEST_LIB
 MODULE_REFERENCE = re.compile(r"\bdwe::(\w+)")
 COMMENT = re.compile(r"#[^\n]*")
 FOLDER_REFERENCE = re.compile(r"\b((?:packages|apps)/[\w./-]+)")
-CARGO_PATH = re.compile(r"\bpath\s*=\s*\"([^\"]+)\"")
 # The data packages/content mounts, kept apart from its C++ library: naming it is no dependency on the library.
 CONTENT_DATA = ("packages/content/packs/", "packages/content/schemas/", "packages/content/enhance/",
                 "packages/content/ui_original/", "packages/content/examples/")
@@ -84,23 +82,8 @@ class Package:
     deps: set[str] = field(default_factory=set)
     # The layer of its first declaration (dwe_add_module, dwe_add_app); empty without CMake.
     layer: str = ""
-    # Folders outside its own that belong to it (an app's crates named by path in its Cargo.toml).
-    extra_folders: list[str] = field(default_factory=list)
     # Its tests read the packs (PACK_DATA).
     reads_packs: bool = False
-
-
-def cargo_path_folders(root: Path, app: Path) -> list[str]:
-    """The folders outside app that its Cargo.toml names by path, relative to root."""
-    manifest = app / "Cargo.toml"
-    if not manifest.exists():
-        return []
-    folders = []
-    for reference in CARGO_PATH.findall(COMMENT.sub("", manifest.read_text(encoding="utf-8"))):
-        folder = (app / reference).resolve()
-        if folder.is_relative_to(root.resolve()) and not folder.is_relative_to(app.resolve()):
-            folders.append(folder.relative_to(root.resolve()).as_posix())
-    return sorted(set(folders))
 
 
 def folders_of(packages: dict[str, Package]) -> dict[str, str]:
@@ -108,8 +91,7 @@ def folders_of(packages: dict[str, Package]) -> dict[str, str]:
     by_folder: dict[str, str] = {}
     for name, package in packages.items():
         if name != REPO:
-            for folder in (package.folder, *package.extra_folders):
-                by_folder[folder] = name
+            by_folder[package.folder] = name
     return by_folder
 
 
@@ -165,8 +147,7 @@ def find_packages(root: Path) -> dict[str, Package]:
             add_cmake_package(root, build_file, packages, texts)
         for app in sorted((root / top).iterdir()) if top == "apps" else ():
             if app.is_dir() and not (app / "CMakeLists.txt").exists() and not is_documentation(app, root):
-                packages[app.name] = Package(app.name, app.relative_to(root).as_posix(), False,
-                                             extra_folders=cargo_path_folders(root, app))
+                packages[app.name] = Package(app.name, app.relative_to(root).as_posix(), False)
     by_folder = folders_of(packages)
     for name, text in texts.items():
         deps = {dep for dep in declared_deps(text) if dep in packages}
@@ -228,7 +209,7 @@ def select(packages: dict[str, Package], specs: list[str]) -> set[str]:
 def inputs_of(packages: dict[str, Package], names: set[str]) -> list[str]:
     """The folders of the packages and the inputs every package is built from, as git pathspecs; the packs too when
     one of them reads them."""
-    folders = {folder for name in names for folder in (packages[name].folder, *packages[name].extra_folders)}
+    folders = {packages[name].folder for name in names}
     data = {path for name in names if packages[name].reads_packs for path in PACK_DATA}
     return sorted(folders | {path.rstrip("/") for path in (*GLOBAL_INPUTS, *data)})
 

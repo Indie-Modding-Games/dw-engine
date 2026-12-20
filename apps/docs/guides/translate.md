@@ -223,9 +223,8 @@ Adding a language with code `<code>` takes these pieces, all following the Spani
 7. **The glossary**: `apps/docs/guides/<code>-glossary.md`, with its Spanish copy in `apps/docs/es/guides/<code>-glossary.md`,
    records the language's term decisions as the [Spanish glossary](spanish-glossary.md) does: stages, items, HP and
    MP, what is done with the Digimon names and the techniques.
-8. **The launcher**: `apps/launcher/ui/js/i18n/<code>.js` with the keys of `en.js`.
-   `node apps/launcher/tools/i18n_check.mjs <code>` lists the missing keys (shown in English) and fails on them, on
-   keys English does not have or on `{placeholders}` that differ; CI runs it for every language.
+8. **The launcher**: its texts live in [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher) (`ui/js/i18n/<code>.js` with the keys of `en.js`,
+   checked by `tools/i18n_check.mjs <code>` in its CI); add the language there.
 
 On first start, the disc screen asks for the language if there is more than one: it lists them from the
 `localization/` folders that have `language.yaml`, so a new language appears as soon as it brings that table. With a

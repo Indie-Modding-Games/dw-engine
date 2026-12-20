@@ -88,7 +88,7 @@ dependencias que hacen falta para ellos.
   un golpe. Una instalación desde cero acaba con `base.pak`, `ui_original/` e `install.yaml`. Las instalaciones que ya
   existían las convierte el lanzador al abrirse, sin volver a leer el disco: cocina en `content.convert/`, mueve el
   archivo a `content/` y solo entonces retira la carpeta suelta, así que un corte deja siempre un paquete base entero
-  ([lanzador](../modules/apps/launcher.md#instalaciones-con-el-paquete-base-suelto)). `ui_original` (lo que crece la
+  ([lanzador](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/docs/es/launcher.md#instalaciones-con-el-paquete-base-suelto)). `ui_original` (lo que crece la
   receta de `dwx extract`) sigue en carpeta: es pequeño y lo reescribe cada extracción.
   - Lo que leía ficheros sueltos de `content/base` lee ahora cualquiera de las dos formas: el fondo del lanzador
     (un fondo de mapa, que sigue en PNG dentro del `.pak`, leído con un lector mínimo del formato en Rust) y

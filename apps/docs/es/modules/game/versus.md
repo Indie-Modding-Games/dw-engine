@@ -9,7 +9,7 @@ el juego ([game](../apps/game.md), «Versus en línea»).
 
 0. Los dos se conectan por WebRTC: el anfitrión crea una sala en el servidor de señalización y enseña su código de
    cuatro caracteres, el invitado lo escribe y los dos abren una conexión directa ([net](../engine/net.md),
-   [versus-signal](../services/versus-signal.md)).
+   [dw-signal](https://github.com/Indie-Modding-Games/dw-signal)).
 1. El invitado manda `Hello` con su identidad: versión del protocolo (2), versión de dwe y la suma del contenido.
 2. El anfitrión la compara con la suya. Si algo difiere responde `Leave` con el motivo (versión, protocolo o
    contenido) y los dos lo enseñan; si no, `Welcome` con la serie: número de combates, arena, semilla y retraso de

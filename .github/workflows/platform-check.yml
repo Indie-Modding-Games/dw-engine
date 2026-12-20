@@ -1,6 +1,6 @@
 name: Platform check
 
-# Builds the engine and runs its unit tests, and the launcher's tests, on Windows and (when the
+# Builds the engine and runs its unit tests on Windows and (when the
 # `macos` input is ticked) on macOS: every Monday on Windows, and by hand (Actions > Platform check
 # > Run workflow; apps/docs/guides/beta-windows-macos.md). A pull request's windows check only
 # cross-compiles them (ci.yml). The tests that need the player's disc or extracted content skip,
@@ -88,22 +88,6 @@ jobs:
       - name: Test
         run: ctest --preset windows-ci -j 4
 
-      # PowerShell, not bash: Git's bash puts its own coreutils `link` before MSVC's link.exe, which cargo calls.
-      - name: Launcher tests
-        working-directory: apps/launcher/src-tauri
-        shell: pwsh
-        run: |
-          $fonts = '../../../packages/content/packs/game/ui/fonts'
-          New-Item -ItemType Directory -Force ../ui/fonts | Out-Null
-          Copy-Item "$fonts/noto_sans_regular.ttf", "$fonts/noto_sans_bold.ttf", "$fonts/noto_sans_license.txt" ../ui/fonts/
-          # The bundle's notices, which the build looks for (packages/tooling/launcher.sh, write_notices).
-          New-Item -ItemType Directory -Force notices | Out-Null
-          Copy-Item ../../../LICENSE notices/LICENSE
-          python ../../../packages/tooling/package/third_party_notices.py launcher --manifest-path Cargo.toml `
-            --target x86_64-pc-windows-msvc --extra "Noto Sans (the font)=../ui/fonts/noto_sans_license.txt" `
-            --out notices/THIRD_PARTY_NOTICES.txt
-          cargo test --locked
-
   macos:
     if: inputs.macos
     runs-on: macos-15
@@ -154,20 +138,6 @@ jobs:
 
       - name: Test
         run: ctest --preset macos-arm64-release -j 3
-
-      - name: Launcher tests
-        working-directory: apps/launcher/src-tauri
-        run: |
-          fonts=../../../packages/content/packs/game/ui/fonts
-          mkdir -p ../ui/fonts
-          cp "$fonts/noto_sans_regular.ttf" "$fonts/noto_sans_bold.ttf" "$fonts/noto_sans_license.txt" ../ui/fonts/
-          # The bundle's notices, which the build looks for (packages/tooling/launcher.sh, write_notices).
-          mkdir -p notices
-          cp ../../../LICENSE notices/LICENSE
-          python3 ../../../packages/tooling/package/third_party_notices.py launcher --manifest-path Cargo.toml \
-            --target aarch64-apple-darwin --extra "Noto Sans (the font)=../ui/fonts/noto_sans_license.txt" \
-            --out notices/THIRD_PARTY_NOTICES.txt
-          cargo test --locked
 
   # The darwin-x86_64 job of release.yml without the release: the same tools, cache key and script.
   # Its vcpkg cache is saved for this branch's next runs; the compiler cache is not kept.

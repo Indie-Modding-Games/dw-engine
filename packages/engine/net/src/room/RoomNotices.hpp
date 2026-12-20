@@ -11,7 +11,7 @@
 
 namespace dwe::net {
 
-// A public room's state is re-sent this often (apps/versus-signal/src/directory.ts,
+// A public room's state is re-sent this often (dw-signal's src/directory.ts,
 // ROOM_REFRESH_MS and STATE_MAX_AGE_MS), so a crashed host's entry leaves the list soon.
 inline constexpr Millis RoomRefreshEvery{60 * 1000};
 

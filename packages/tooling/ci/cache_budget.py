@@ -48,16 +48,13 @@ TIERS = [
     ("ccache-release-windows-x86_64-", 1, 500 * MB),
     # A pull request's own compiler cache entries (.github/actions/pr-ccache).
     ("ccache-pr-", 2, 0),
-    ("launcher-", 3, 0),
     ("tauri-cli-", 3, 0),
-    ("mapper-", 3, 0),
     ("macos-cross-", 3, 0),
     ("vcpkg-release-darwin-", 4, 0),
     ("ccache-release-darwin-", 4, 0),
     # Android is only built when it changed, and on Mondays.
     ("vcpkg-android-", 5, 0),
     ("ccache-android-", 5, 0),
-    ("gradle-android-", 5, 0),
 ]
 # The weekly platform check's and any other.
 OTHER_TIER = 6

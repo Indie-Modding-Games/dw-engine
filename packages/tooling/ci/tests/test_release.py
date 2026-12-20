@@ -49,18 +49,6 @@ class BuildVersion(unittest.TestCase):
             release.build_version("project(other)", 1)
 
 
-class LauncherVersion(unittest.TestCase):
-    def test_unchanged_launcher_may_keep_its_version(self):
-        self.assertIsNone(release.launcher_problem("0.1.3", "0.1.3", False, "v1"))
-
-    def test_changed_launcher_must_rise(self):
-        self.assertIn("still 0.1.3", release.launcher_problem("0.1.3", "0.1.3", True, "v1"))
-        self.assertIsNone(release.launcher_problem("0.1.4", "0.1.3", True, "v1"))
-
-    def test_never_lower(self):
-        self.assertIn("lower", release.launcher_problem("0.1.2", "0.1.3", False, "v1"))
-
-
 class Notes(unittest.TestCase):
     GENERATED = (
         "## What's Changed\n"

@@ -66,8 +66,8 @@
   ([Setting up the environment](getting-started/setup.md#check-before-a-pr)); while you work,
   `packages/tooling/dev.sh test --affected` runs only the tests of the packages you touched and of those that depend on them,
   and `packages/tooling/dev.sh test --filter <package>` those of one package ([build and test a package](getting-started/setup.md#build-and-test-one-package));
-- if the launcher changes (`apps/launcher/ui` or `apps/launcher/src-tauri`), its version goes up in `tauri.conf.json`,
-  `Cargo.toml` and `Cargo.lock`;
+- the launcher it ships only changes through `packages/tooling/package/launcher-version`
+  ([Shipping a new launcher](modules/apps/launcher.md#shipping-a-new-launcher));
 - it brings tests for the behavior it changes;
 - it **updates `apps/docs/`** if an architecture, an API, a format or a rule changes;
 - it brings an ADR if it makes an architecture decision (see [how ADRs work](adr/index.md));

@@ -10,7 +10,7 @@ package_release.sh and release_manifest.py add the new computers to them. upload
 (again when a re-run sends it again), then latest.json when it changed, then game-manifest.json: a launcher only
 takes a computer once the manifest names it, and by then its files are there. A manifest is replaced by uploading it
 under a temporary name, deleting the old one and renaming the new one, so a failed upload leaves the old one, and a
-launcher that asks in between finds no manifest and keeps to an older release (apps/launcher/src-tauri/src/releases.rs).
+launcher that asks in between finds no manifest and keeps to an older release (dw-launcher's releases.rs).
 Reads GitHub through `gh` (GH_TOKEN, GITHUB_REPOSITORY).
 """
 

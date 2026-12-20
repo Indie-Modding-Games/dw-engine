@@ -29,11 +29,7 @@ TREE = {
                                 "target_link_libraries(dwe_game_tests PRIVATE dwe::game_core dwe::assets)\n",
     "packages/CMakeLists.txt": "add_subdirectory(engine)\n",
     "vendors/cgltf/CMakeLists.txt": "add_library(dwe_cgltf STATIC cgltf.cpp)\n",
-    "apps/launcher/package.json": "{}\n",
-    "apps/mapper/Cargo.toml": "[workspace]\nmembers = [\".\", \"crates/core\", \"../../packages/maps\"]\n"
-                              "[workspace.dependencies]\n# a = { path = \"../../packages/old\" }\n"
-                              "maps = { path = \"../../packages/maps\" }\n"
-                              "core = { path = \"crates/core\" }\n",
+    "apps/tool/package.json": "{}\n",
 }
 
 
@@ -50,10 +46,10 @@ class PackageTests(unittest.TestCase):
         self.folder.cleanup()
 
     def test_a_package_is_a_folder_that_declares_a_module_or_a_program(self):
-        self.assertEqual(sorted(self.packages), ["assets", "core", "field", "game", "launcher", "mapper", "repo",
-                                                "session", "ui"])
+        self.assertEqual(sorted(self.packages), ["assets", "core", "field", "game", "repo", "session", "tool",
+                                                "ui"])
         self.assertEqual(self.packages["field"].folder, "packages/game/field")
-        self.assertFalse(self.packages["launcher"].cmake)
+        self.assertFalse(self.packages["tool"].cmake)
 
     def test_a_feature_package_takes_a_suffix_to_differ_from_its_game_module(self):
         self.assertEqual(packages.package_name("packages/features/battle"), "battle_feature")
@@ -68,7 +64,7 @@ class PackageTests(unittest.TestCase):
     def test_the_layer_is_the_one_its_first_declaration_names(self):
         self.assertEqual(self.packages["field"].layer, "game")
         self.assertEqual(self.packages["core"].layer, "core")
-        self.assertEqual(self.packages["launcher"].layer, "")
+        self.assertEqual(self.packages["tool"].layer, "")
 
     def test_the_dependencies_are_the_modules_and_folders_its_build_file_names(self):
         self.assertEqual(self.packages["field"].deps, {"assets"})
@@ -84,23 +80,18 @@ class PackageTests(unittest.TestCase):
             packages.select(self.packages, ["physics"])
 
     def test_the_inputs_are_the_folders_of_the_packages_and_the_global_inputs(self):
-        inputs = packages.inputs_of(self.packages, packages.select(self.packages, ["field...", "mapper"]))
+        inputs = packages.inputs_of(self.packages, packages.select(self.packages, ["field...", "tool"]))
         self.assertIn("packages/game/field", inputs)
         self.assertIn("packages/engine/core", inputs)
-        self.assertIn("packages/maps", inputs)
+        self.assertIn("apps/tool", inputs)
         self.assertIn("packages/tooling/cmake", inputs)
         self.assertNotIn("packages/session", inputs)
 
     def test_a_change_affects_its_package_and_every_dependent(self):
         self.assertEqual(packages.affected_by(self.packages, ["packages/engine/assets/src/a.cpp"]),
                          {"assets", "field", "session", "game", "ui"})
-        self.assertEqual(packages.affected_by(self.packages, ["apps/launcher/ui/app.js"]), {"launcher"})
+        self.assertEqual(packages.affected_by(self.packages, ["apps/tool/ui/app.js"]), {"tool"})
         self.assertEqual(packages.affected_by(self.packages, ["packages/tooling/dev.sh"]), {"repo"})
-
-    def test_the_crates_an_app_names_by_path_belong_to_it(self):
-        self.assertEqual(self.packages["mapper"].extra_folders, ["packages/maps"])
-        self.assertEqual(packages.affected_by(self.packages, ["packages/maps/src/lib.rs"]), {"mapper"})
-        self.assertEqual(packages.affected_by(self.packages, ["apps/mapper/crates/core/src/lib.rs"]), {"mapper"})
 
     def test_documentation_affects_nothing_and_the_build_affects_everything(self):
         self.assertEqual(packages.affected_by(self.packages, ["apps/docs/index.md", "packages/session/README.md"]), set())

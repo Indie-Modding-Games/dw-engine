@@ -38,11 +38,17 @@ class Files(unittest.TestCase):
 
     def test_the_previous_launcher_files_go_to_one_folder_per_system(self):
         gh = Recorder()
-        release_files.launcher(gh, ENV, ["macos", "android"], Path("artifacts"))
+        release_files.main(["launcher", "--systems", "macos android", "--dir", "artifacts"], gh, ENV)
         self.assertEqual(gh.calls[0], ["release", "download", "v0.1.0-beta.8", "-R", "o/r", "-D",
                                        "artifacts/launcher-macos", "-p", "dwe-launcher*.dmg*",
                                        "-p", "dwe-launcher*.app.tar.gz*"])
         self.assertEqual(gh.calls[1][6], "artifacts/launcher-android")
+
+    def test_a_named_release_is_fetched_instead_of_the_previous_one(self):
+        gh = Recorder()
+        release_files.main(["launcher", "--systems", "linux", "--dir", "artifacts",
+                            "--repo", "o/launcher", "--tag", "v0.1.29"], gh, ENV)
+        self.assertEqual(gh.calls[0][:6], ["release", "download", "v0.1.29", "-R", "o/launcher", "-D"])
 
     def test_orphan_tags_are_the_older_ones_without_a_release(self):
         refs = "\n".join(f"refs/tags/v0.1.0-beta.{n}" for n in (3, 7, 8, 9, 10, 11)) + "\nrefs/tags/v0.1.0-beta.x\n"

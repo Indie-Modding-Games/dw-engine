@@ -96,7 +96,7 @@ fi
 # The game reads the packs from a copy: a stale copy of the game pack stops it with "The game
 # could not start".
 [[ -f "$content/base/pack.yaml" ]] \
-  || fail "$content no tiene el paquete base; prepáralo una vez con packages/tooling/studio-run.sh."
+  || fail "$content no tiene el paquete base; prepáralo una vez extrayendo tu disco con dwx (apps/dwx/README.md)."
 mkdir -p "$content/packs/game"
 rsync -a --delete-after "$root/packages/content/packs/game/" "$content/packs/game/"
 

@@ -12,7 +12,7 @@
 
 namespace dwe::net::test {
 
-// The signaling server's rooms (services/versus-signal) in one process, for the tests: a host
+// The signaling server's rooms (dw-signal) in one process, for the tests: a host
 // gets the next code of `codes`, a guest joins by code, and until both say done each one's
 // "signal" messages go to the other. A room of more than two seats takes its host's next seats
 // (`/v1/host/<code>?token=`): each seat is a pair of its own here, keyed "<code>/<n>".

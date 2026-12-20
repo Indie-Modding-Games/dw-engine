@@ -9,7 +9,7 @@ the game ([game](../apps/game.md), "Online versus").
 
 0. The two connect over WebRTC: the host creates a room on the signaling server and shows its four-character
    code, the guest types it and the two open a direct connection ([net](../engine/net.md),
-   [versus-signal](../services/versus-signal.md)).
+   [dw-signal](https://github.com/Indie-Modding-Games/dw-signal)).
 1. The guest sends `Hello` with their identity: protocol version (2), dwe version and the content checksum.
 2. The host compares it with their own. If anything differs it answers `Leave` with the reason (version, protocol or
    content) and both show it; if not, `Welcome` with the series: number of battles, arena, seed and input

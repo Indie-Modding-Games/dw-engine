@@ -144,11 +144,9 @@ Usage: packages/tooling/dev.sh <command> [args]
 Packages:
   A package is a folder of packages/ or apps/ (packages/tooling/packages.py): packages/engine/core
   is core, apps/game is game, and repo is the repository's own tests. A CMake package builds with
-  the target pkg_<name> and its tests carry the ctest label <name>; the launcher builds and tests
-  with packages/tooling/launcher.sh, the map editor with packages/tooling/mapper.sh, the beta
-  gateway tests with node. A spec of --filter is a name (core), a name with its dependencies
-  (game...), a name with its dependents (...core) or a folder pattern (packages/game/*). --affected
-  selects what affected lists.
+  the target pkg_<name> and its tests carry the ctest label <name>. A spec of --filter is a name
+  (core), a name with its dependencies (game...), a name with its dependents (...core) or a folder
+  pattern (packages/game/*). --affected selects what affected lists.
 
 Environment:
   PRESET              CMake preset (default linux-clang-debug; ci for the checks)
@@ -646,17 +644,6 @@ run_packages() {
 run_other_package() {
   local action="$1" name="$2"
   case "$name" in
-    launcher) "$root/packages/tooling/launcher.sh" "$action" ;;
-    mapper) "$root/packages/tooling/mapper.sh" "$action" ;;
-    beta-gateway)
-      if [[ "$action" != test ]]; then
-        echo "dev.sh: beta-gateway has nothing to build" >&2
-      elif command -v node >/dev/null; then
-        (cd "$root/apps/beta-gateway" && node --test)
-      else
-        echo "dev.sh: beta-gateway's tests need node on the host; skipped" >&2
-      fi
-      ;;
     *) echo "dev.sh: $name has no $action here; see apps/$name/README.md" >&2 ;;
   esac
 }

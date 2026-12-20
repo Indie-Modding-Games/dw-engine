@@ -7,7 +7,7 @@
   "additionalProperties": false,
   "properties": {
     "signal_server": {
-      "description": "The signaling server (services/versus-signal), ws:// or wss://. Empty: none is set up.",
+      "description": "The signaling server (dw-signal), ws:// or wss://. Empty: none is set up.",
       "type": "string",
       "pattern": "^(|wss?://.+)$"
     },

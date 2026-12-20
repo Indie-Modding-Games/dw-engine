@@ -81,8 +81,8 @@ size and `maps.tsv` (`<id>\t<name>`). It only replaces an empty folder or a prev
 the install left it, folder or `base.pak`: in `base.pak` the single-palette images are cooked to KTX2, and the export
 decodes them to color PNG (the palette is already applied, like `_palette0`).
 
-To test in the game without a launcher: create a folder with the `pack.yaml` from
-`apps/launcher/src-tauri/src/custom_images/pack.yaml` and the images with the names above, and start the game with
+To test in the game without a launcher: create a folder with the launcher's
+[`pack.yaml`](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/apps/launcher/src-tauri/src/custom_images/pack.yaml) and the images with the names above, and start the game with
 `--mods <folder>`. The log says `map <id>: drawing the player's background images, 2x, ...`.
 
 The tests: `packages/engine/assets/tests/image_replacement_tests.cpp` (scale, failures and return to the original),

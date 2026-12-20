@@ -69,11 +69,16 @@ capas y lo que puede usar cada una están en las [reglas de dependencias](../arc
 | [game](apps/game.md) | `dwe-game`, el ejecutable del juego |
 | [dwx](apps/dwx.md) | La herramienta de assets: extraer, validar, cocinar y empaquetar |
 | [sim](apps/sim.md) | `dwe-sim`: simulaciones de balance sin gráficos |
-| [launcher](apps/launcher.md) | El lanzador de escritorio: lee el disco, actualiza el juego y lo arranca |
-| [studio](apps/studio.md) | DWE Studio, banco de trabajo de desarrollo: editor, compilar, arrancar y comparar con el original |
-| [mapper](apps/mapper.md) | `dwe-mapper`, el editor de mapas: colisiones, salidas, personajes y eventos de la historia sobre el fondo, y mapas nuevos |
-| [beta-gateway](services/beta-gateway.md) | La pasarela de la beta entre el lanzador y las versiones de GitHub, con la clave de la beta |
-| [versus-signal](services/versus-signal.md) | El servidor de señalización del versus en línea: salas con código para que dos juegos se conecten por WebRTC |
+| [launcher](apps/launcher.md) | Cómo las versiones distribuyen el lanzador junto al juego (el lanzador vive en dw-launcher) |
+
+### Movidos a sus propios repositorios
+
+| Repositorio | Qué contiene |
+|---|---|
+| [dw-mapper](https://github.com/Indie-Modding-Games/dw-mapper) | `dwe-mapper`, el editor de mapas, y su servidor MCP ([resumen](apps/mapper.md)) |
+| [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher) | El lanzador y la [pasarela de la beta](services/beta-gateway.md) |
+| [dw-signal](https://github.com/Indie-Modding-Games/dw-signal) | El [servidor de señalización](services/versus-signal.md) del versus en línea y de las salas cooperativas |
+| [dw-studio](https://github.com/Indie-Modding-Games/dw-studio) | [DWE Studio](apps/studio.md), archivado |
 
 ## Otros
 

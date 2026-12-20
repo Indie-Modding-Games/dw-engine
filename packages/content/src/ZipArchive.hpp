@@ -13,7 +13,7 @@
 namespace dwe::content {
 
 // What a .zip a player drops in may hold. The sizes are the launcher's for content add-ons
-// (apps/launcher/src-tauri/src/addons/package.rs), so the same archive is accepted by both.
+// (dw-launcher's apps/launcher/src-tauri/src/addons/package.rs), so both accept the same archive.
 struct ZipLimits {
   // The archive file itself.
   std::uint64_t maxArchiveBytes = 20ULL * 1024 * 1024;

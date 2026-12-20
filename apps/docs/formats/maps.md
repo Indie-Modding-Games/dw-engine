@@ -244,7 +244,7 @@ Exits that lead to such a map use only `target_map_id` with `target_map: -1`
 ([Destination of an exit](#destination-of-an-exit)). The story lock never closes a package's map or the
 exits toward it. `dwx validate` (and `dwe-game --check-content`) gives as an error data without an entry in
 `data/maps` ("the game never enters"), an entry without data in any package and a map without a background. The map editor
-writes all of this at once ([New map](../modules/apps/mapper.md#new-map)); the step by step is in
+writes all of this at once ([New map](https://github.com/Indie-Modding-Games/dw-mapper/blob/main/docs/mapper.md#new-map)); the step by step is in
 [Adding a new map](../modding/new-maps.md).
 
 ### Entry flags
@@ -304,7 +304,7 @@ collision:
   exit a destination and cells.
 - **`npcs_add`** puts whole NPC records (all the keys of the data's `npcs`) after the data's, once the `npcs` changes
   are applied; the map holds at most 8 in all. Several patches add in stack order. A mod that removes NPCs still
-  brings the whole map `data` (the [mapper](../modules/apps/mapper.md#edit) saves it that way on its own). An added
+  brings the whole map `data` (the [mapper](https://github.com/Indie-Modding-Games/dw-mapper/blob/main/docs/mapper.md#edit) saves it that way on its own). An added
   NPC appears like the others: when a story section makes it appear with `story.spawn_npc`.
 - **Collision** is given whole in `collision.grid` (with the shape of the data's `collision`) or by rectangles in
   `collision.cells` (column and row of the first cell, `width` and `height` 1 by default, and the raw value: 0 free,
@@ -324,7 +324,7 @@ collision:
 All those that read maps see it, because all go through `loadMapDocument`: the game field and the map
 preview (`render::loadMapSceneData`), the route and simulation tests and `dwx validate`, which checks each patch against its schema (those of all packages, not only the
 top one), applies it as the game does and looks for dead warps in the already patched map. The map editor
-([mapper](../modules/apps/mapper.md), in Rust) applies patches with the same rules (`packages/dwe-map`,
+([mapper](../modules/apps/mapper.md), in Rust, in [dw-mapper](https://github.com/Indie-Modding-Games/dw-mapper)) applies patches with the same rules (its `dwe-map` crate,
 with tests that repeat the engine's) and says in its panel which packages patched the map. In the running game,
 `reload_map` of the [control channel](../guides/remote-control.md#live-map-editing) reads the map again with
 its patches, and the `field: entered ...` log line names the packages that patched it. The schema rule

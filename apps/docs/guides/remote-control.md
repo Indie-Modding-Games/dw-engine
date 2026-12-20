@@ -77,7 +77,7 @@ For example:
 
 The number in `story_set` goes in `number` and not in `id`, which is the request's.
 
-`story_run` is what the [mapper](../modules/apps/mapper.md#sequences)'s "Play from here" uses: it sends a patch that
+`story_run` is what the [mapper](https://github.com/Indie-Modding-Games/dw-mapper/blob/main/docs/mapper.md#sequences)'s "Play from here" uses: it sends a patch that
 places everyone where they would be and runs the rest of the section. While it runs, `story_state` says which line it
 is at (`lines`), and the mapper turns it into the order of the patch that wrote it:
 

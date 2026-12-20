@@ -45,8 +45,8 @@ END_MARK = "<!-- port-coverage:end -->"
 
 CODE_DIRS = ("packages", "apps", ":(exclude)apps/docs")
 # Code that reads the disc or edits content names the original's functions to find its tables: that is not a port.
-TOOL_PREFIXES = ("apps/dwx/", "apps/studio/", "apps/studio-vscode/", "apps/beta-gateway/", "packages/formats/",
-                 "packages/content/schemas/", "packages/content/enhance/", "packages/engine/rhi/shaders/")
+TOOL_PREFIXES = ("apps/dwx/", "packages/formats/", "packages/content/schemas/", "packages/content/enhance/",
+                 "packages/engine/rhi/shaders/")
 DOC_DIRS = ("apps/docs",)
 TEXT_SUFFIXES = {
     ".cpp", ".hpp", ".h", ".c", ".ixx", ".cppm", ".inl", ".lua", ".yaml", ".yml", ".rml", ".rcss", ".json", ".md",

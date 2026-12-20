@@ -60,13 +60,18 @@ class Built(unittest.TestCase):
     def test_the_summary_says_where_the_files_came_from(self):
         env = {"PACKAGES_RUN": "42", "PROMOTED": " ".join(publish_checks.GAME_PLATFORMS),
                "GITHUB_SERVER_URL": "https://github.com", "GITHUB_REPOSITORY": "o/r",
-               "LAUNCHER": "reuse", "ANDROID": "build", "PREVIOUS": "v0.1.0-beta.6"}
+               "LAUNCHER": "reuse", "PREVIOUS": "v0.1.0-beta.6"}
         with tempfile.TemporaryDirectory() as tmp:
             complete(Path(tmp))
             summary, _, _ = publish_checks.built(Path(tmp), env)
         line = summary[2]
         self.assertIn("[42](https://github.com/o/r/actions/runs/42);", line)
-        self.assertIn("launcher reused from v0.1.0-beta.6; Android APKs built in this run", line)
+        self.assertIn("launcher reused from v0.1.0-beta.6.", line)
+        env["LAUNCHER"] = "fetch"
+        with tempfile.TemporaryDirectory() as tmp:
+            complete(Path(tmp))
+            summary, _, _ = publish_checks.built(Path(tmp), env)
+        self.assertIn("launcher fetched from dw-launcher.", summary[2])
 
     def test_a_partial_promotion_says_which_packages_were_built_here(self):
         env = {"PACKAGES_RUN": "42", "PROMOTED": "linux-x86_64 windows-x86_64",
