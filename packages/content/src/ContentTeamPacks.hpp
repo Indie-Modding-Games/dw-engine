@@ -21,6 +21,17 @@ teamPacksCandidates(const std::optional<std::filesystem::path>& executableFolder
 // development build takes a folder or an archive.
 [[nodiscard]] std::filesystem::path teamPacksFolder();
 
+// The folder of the UI's packs (the classic UI, dw-ui-classic) that a development build mounts with
+// the team's packs of the source tree: givenUiPacksFolder, else the folder the build names (the
+// submodule the source tree pins). A package build has none: it ships the UI's packs with the
+// team's packs.
+[[nodiscard]] std::optional<std::filesystem::path> uiPacksFolder();
+
+// The folder of UI packs a development build is given in the DWE_UI_PACKS environment variable,
+// such as a checkout of dw-ui-classic being edited: mounted even over a content folder with its own
+// packs, and its packs replace the ones of the same name.
+[[nodiscard]] std::optional<std::filesystem::path> givenUiPacksFolder();
+
 // Whether a folder holds the team's game pack, as teamPacksFolder looks for it.
 [[nodiscard]] bool hasTeamGamePack(const std::filesystem::path& folder);
 

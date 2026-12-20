@@ -29,14 +29,16 @@ dwe_add_module(content
 # A package build (DWE_PACKAGE) names no folder of the build machine: its packs are next to the executable.
 # It ships them as .pak archives and loads only those (content::teamPacksFolder).
 if(NOT DWE_PACKAGE)
-    target_compile_definitions(dwe_content PRIVATE DWE_TEAM_PACKS="${PROJECT_SOURCE_DIR}/packages/content/packs")
+    target_compile_definitions(dwe_content PRIVATE DWE_TEAM_PACKS="${PROJECT_SOURCE_DIR}/packages/content/packs"
+        DWE_UI_PACKS="${DWE_UI_PACKS}")
 else()
     target_compile_definitions(dwe_content PRIVATE DWE_PACKAGE)
 endif()
 
 if(BUILD_TESTING)
-    # The banner's document and texts in the game pack name the banner key that content owns.
+    # The banner's document in the classic UI and its texts in the game pack name the banner key that content owns.
     target_compile_definitions(dwe_content_tests PRIVATE DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/packages/content/packs/game")
+    target_link_libraries(dwe_content_tests PRIVATE dwe_test_ui_packs)
     if(DWE_PACKAGE)
         target_compile_definitions(dwe_content_tests PRIVATE DWE_PACKAGE)
     endif()

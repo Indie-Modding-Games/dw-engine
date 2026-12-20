@@ -1,3 +1,4 @@
+#include <TestSupportUiPacks.hpp>
 #include <UiAddon.hpp>
 #include <UiContractEntry.hpp>
 
@@ -16,7 +17,7 @@ namespace {
 constexpr std::string_view DevAssetsDirectory = "dev_assets";
 
 dwe::ui::UiAddon defaultUi() {
-  const std::filesystem::path manifest = std::filesystem::path{DWE_GAME_PACK} / "ui" / "addon.yaml";
+  const std::filesystem::path manifest = dwe::test_support::classicUiPack() / "ui" / "addon.yaml";
   std::ifstream in{manifest};
   REQUIRE(in.good());
   std::ostringstream text;
@@ -36,7 +37,7 @@ TEST_CASE(
   CHECK(addon.id == dwe::ui::DefaultUiId);
   CHECK(addon.type == dwe::ui::UiAddonType::Ui);
   CHECK(addon.uiApi.contains(dwe::ui::CurrentUiApiVersion));
-  const std::filesystem::path ui = std::filesystem::path{DWE_GAME_PACK} / "ui";
+  const std::filesystem::path ui = dwe::test_support::classicUiPack() / "ui";
   std::size_t documents = 0;
   for (const std::filesystem::directory_entry& entry : std::filesystem::directory_iterator{ui}) {
     const std::string directory = entry.path().filename().string();

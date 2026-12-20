@@ -1,0 +1,13 @@
+id: ui_test
+version: 0.1.0
+layer: base
+priority: 1
+name:
+  en: "Test UI"
+  es: "Interfaz de prueba"
+description:
+  en: "The smallest UI the engine loads: one screen and its addon.yaml. The engine's tests use it instead of the classic UI."
+  es: "La interfaz más pequeña que carga el motor: una pantalla y su addon.yaml. Los tests del motor la usan en lugar de la interfaz clásica."
+schemas:
+  ui_addon:
+    - ui/addon

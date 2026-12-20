@@ -29,8 +29,6 @@
 // UiAddonExampleScreensTests.cpp).
 namespace dwe::app::ui_addon_examples {
 
-using ui_contract_files::readText;
-
 // Every example: a folder of packages/content/examples/ui-addons/, sorted.
 inline std::vector<std::filesystem::path> examples() {
   std::vector<std::filesystem::path> folders;
@@ -72,23 +70,17 @@ struct Installed {
   std::unique_ptr<localization::Catalog> texts;
 
   explicit Installed(const std::filesystem::path& example, Copied copied = Copied::Folder) {
-    const auto copy = [this](const std::filesystem::path& from, const std::filesystem::path& to) {
-      for (const auto& entry : std::filesystem::recursive_directory_iterator{from}) {
-        if (entry.is_regular_file()) {
-          memory.addFile(to / entry.path().lexically_relative(from), readText(entry.path()));
-        }
-      }
-    };
-    copy(DWE_GAME_PACK, "packs/game");
-    memory.addFile("packs/base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\npriority: 0\n");
+    test::addGamePack(memory);
     const auto location = [this](std::string_view root, assets::PackOrigin origin) {
       return assets::PackLocation{
           .fileSystem = &memory, .root = std::string{root}, .origin = origin};
     };
     std::vector locations{location("packs/base", assets::PackOrigin::Engine),
-                          location("packs/game", assets::PackOrigin::Engine)};
+                          location("packs/game", assets::PackOrigin::Engine),
+                          location(test::ClassicUiRoot, assets::PackOrigin::Engine)};
     if (copied == Copied::Folder) {
-      copy(example, std::filesystem::path{"packs/addons/ui/addons"} / example.filename());
+      test_support::copyFolderToMemory(
+          memory, example, std::filesystem::path{"packs/addons/ui/addons"} / example.filename());
       memory.addFile("packs/addons/pack.yaml",
                      "id: addons\nversion: 0.1.0\nlayer: mods\npriority: 0\n");
       locations.push_back(location("packs/addons", assets::PackOrigin::Mod));

@@ -1,5 +1,6 @@
 #include <AssetsImage.hpp>
 #include <BitmapFont.hpp>
+#include <TestSupportUiPacks.hpp>
 #include <UiTextFont.hpp>
 
 #include <doctest/doctest.h>
@@ -160,8 +161,7 @@ TEST_CASE("the text font setting's names") {
 }
 
 TEST_CASE("the game pack's original look reads the extracted font and defaults to it") {
-  const std::string yaml =
-      readFile(std::filesystem::path{DWE_GAME_PACK} / "ui/fonts/original_look.yaml");
+  const std::string yaml = readFile(test_support::gamePack() / "ui/fonts/original_look.yaml");
   auto look = parseOriginalLook(yaml);
   REQUIRE_MESSAGE(look.has_value(), look.error().message);
   CHECK(look->family == "original-look");
@@ -192,7 +192,7 @@ TEST_CASE("the game pack's original look reads the extracted font and defaults t
 }
 
 TEST_CASE("the game pack's proportional font places its glyphs with their kerning") {
-  const std::filesystem::path pack{DWE_GAME_PACK};
+  const std::filesystem::path pack = test_support::gamePack();
   const std::string png = readFile(pack / "font/proportional.png");
   auto atlas = assets::decodePng(std::as_bytes(std::span{png.data(), png.size()}));
   REQUIRE_MESSAGE(atlas.has_value(), atlas.error().message);

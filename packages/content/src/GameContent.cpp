@@ -12,6 +12,7 @@
 #include <cstddef>
 #include <iterator>
 #include <memory>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -19,6 +20,7 @@
 #include <utility>
 #include <vector>
 
+#include "folder.hpp"
 #include "messages.hpp"
 
 namespace dwe::content {
@@ -49,8 +51,27 @@ struct ModMounting {
   std::vector<SkippedMod> skipped;
 };
 
-// The game's own packs: the content folder, its packs/ folder, and the team's packs when there is
-// no game pack.
+// The packs of a folder of UI packs, each one in place of a pack of its name found already.
+core::Result<void> addUiPacks(const assets::FileSystem& disk, const std::filesystem::path& folder,
+                              std::vector<assets::FoundPack>& found) {
+  if (!isFolder(folder)) {
+    return {};
+  }
+  auto packs = assets::findPacks(disk, folder);
+  if (!packs) {
+    return std::unexpected{packs.error()};
+  }
+  for (const assets::FoundPack& pack : packs->packs) {
+    std::erase_if(found, [&pack](const assets::FoundPack& other) {
+      return other.path.stem() == pack.path.stem();
+    });
+    found.push_back(pack);
+  }
+  return {};
+}
+
+// The game's own packs: the content folder, its packs/ folder, and the team's and the UI's packs
+// when there is no game pack.
 core::Result<std::vector<assets::FoundPack>> findGamePacks(const assets::FileSystem& disk,
                                                            const std::filesystem::path& content) {
   std::vector<std::filesystem::path> folders{content};
@@ -91,6 +112,13 @@ core::Result<std::vector<assets::FoundPack>> findGamePacks(const assets::FileSys
     constexpr bool ArchivesOnly = false;
 #endif
     if (auto added = add(teamPacksFolder(), ArchivesOnly); !added) {
+      return std::unexpected{added.error()};
+    }
+  }
+  // The UI's packs come with the team's packs of the source tree; a folder given to the game comes
+  // over any content folder.
+  if (const auto ui = hasGamePack ? givenUiPacksFolder() : uiPacksFolder()) {
+    if (auto added = addUiPacks(disk, *ui, found); !added) {
       return std::unexpected{added.error()};
     }
   }

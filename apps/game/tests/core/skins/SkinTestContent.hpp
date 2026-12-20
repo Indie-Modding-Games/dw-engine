@@ -28,7 +28,8 @@ namespace dwe::app::testing {
 // needs.
 enum class DiscArt : std::uint8_t { Missing, Extracted };
 
-// The game pack and the test skin's pack from the source tree over a stand-in base pack, in memory.
+// The game pack, the classic UI and the test skin's pack from the source tree over a stand-in base
+// pack, in memory.
 struct Content {
   assets::MemoryFileSystem memory{ui::fixture::packsInMemory()};
   std::unique_ptr<assets::VirtualFileSystem> files;
@@ -46,6 +47,9 @@ struct Content {
             .fileSystem = &memory, .root = "packs/base", .origin = assets::PackOrigin::Engine},
         assets::PackLocation{
             .fileSystem = &memory, .root = "packs/game", .origin = assets::PackOrigin::Engine},
+        assets::PackLocation{.fileSystem = &memory,
+                             .root = std::string{ui::fixture::ClassicUiRoot},
+                             .origin = assets::PackOrigin::Engine},
         assets::PackLocation{.fileSystem = &memory,
                              .root = "packs/test_contrast",
                              .origin = assets::PackOrigin::Mod}};

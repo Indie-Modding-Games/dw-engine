@@ -378,12 +378,12 @@ sources() {
   git_paths ls-files --cached --others --exclude-standard -- '*.cpp' '*.hpp'
 }
 
-# The engine's own Lua: the game's scripts, the packs' and the example addons' (the extracted story
-# is dwx's output, not a source).
+# The engine's own Lua: the game's scripts, the packs', the classic UI's and the example addons'
+# (the extracted story is dwx's output, not a source).
 lua_sources() {
   git_paths ls-files --cached --others --exclude-standard -- \
     ':(glob)apps/**/*.lua' ':(glob)packages/content/packs/**/*.lua' \
-    ':(glob)packages/content/examples/**/*.lua'
+    ':(glob)packages/ui_classic/**/*.lua' ':(glob)packages/content/examples/**/*.lua'
 }
 
 shell_sources() {

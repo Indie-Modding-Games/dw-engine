@@ -504,11 +504,12 @@ if(WIN32)
     dwe_unity_exclude("winsock2.h and windows.h macros must not reach the sources after it" src/control_socket.cpp)
 endif()
 
-# A package's layout (packages/tooling/package_linux.sh): the game in bin/ next to dwx, and the team's packs in packs/, where
-# content::teamPacksFolder finds them. Installing drops the build tree's runtime path; a Linux package ships its own
-# Vulkan loader in lib/, so the player needs none installed.
+# A package's layout (packages/tooling/package_linux.sh): the game in bin/ next to dwx, and the team's and the UI's packs
+# in packs/, where content::teamPacksFolder finds them. Installing drops the build tree's runtime path; a Linux package
+# ships its own Vulkan loader in lib/, so the player needs none installed.
 install(TARGETS game RUNTIME DESTINATION bin)
 install(DIRECTORY ${PROJECT_SOURCE_DIR}/packages/content/packs/ DESTINATION packs)
+install(DIRECTORY ${DWE_UI_PACKS}/ DESTINATION packs)
 if(DWE_PACKAGE AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set_target_properties(game PROPERTIES INSTALL_RPATH "\$ORIGIN/../lib")
 endif()
@@ -561,7 +562,9 @@ if(BUILD_TESTING)
     add_executable(dwe_game_tests ${game_test_sources})
     # lodepng: the UI tests' game pack fixture (packages/engine/ui/tests) draws its stand-in images.
     find_package(lodepng CONFIG REQUIRED)
-    target_link_libraries(dwe_game_tests PRIVATE dwe::game_core dwe_test_main dwe_signal_replay lodepng)
+    # dwe_test_ui_packs: the classic UI's screens, which the screen tests show over the game pack.
+    target_link_libraries(dwe_game_tests PRIVATE dwe::game_core dwe_test_main dwe_signal_replay dwe_test_ui_packs
+        lodepng)
     # The session's test packs and made-up species (session_fixture.hpp), for the save debug command.
     # The tests' shared fixtures (pause_menu_ui.hpp...) for the tests in subfolders.
     target_include_directories(dwe_game_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests

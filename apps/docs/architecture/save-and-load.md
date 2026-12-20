@@ -102,7 +102,7 @@ returns to the title screen (`script_interp.c: 516-520`, `main.c: main: 3522-352
 | `AppFlow` | `apps/game` (`app_flow.hpp`, a template over the game so it can be tested without a window) | The app's state machine: `Title` → `Playing` → `Title`. It creates and destroys the game in play; the previous one goes away before the new one is created |
 | `PlaySession` | `apps/game` (`play_session.{hpp,cpp}`) | Everything that lives as long as a game lasts: `GameSession`, `FieldFeature`, the battle, the partner menu, the HUD and the tuning panel. It is built whole from a slot or from a new game and destroyed whole. The script VM belongs to the app: its game commands are queued in `SessionCommands` and, with no game, discarded with a warning |
 | `SaveFlow` | `apps/game` (`save_flow.{hpp,cpp}`) | The **game's slot** (the one chosen when starting or continuing, or none) and the player's saves: sleep, machine, end of the game. It publishes the result for the interface |
-| Documents | `packages/content/packs/game/ui/` | `main_menu` (the title screen), `save_slots` (slot list), `dialog` (yes/no and notices, shared), `sleep_menu`, `pause_menu` (with "Sleep" and "Return to title") |
+| Documents | `packages/ui_classic/packs/ui_classic/ui/` | `main_menu` (the title screen), `save_slots` (slot list), `dialog` (yes/no and notices, shared), `sleep_menu`, `pause_menu` (with "Sleep" and "Return to title") |
 | Texts | `packages/content/packs/game/localization/{en,es}/` | `save.yaml` (extended), `main_menu.yaml`, `pause_menu.yaml` |
 | Routes | `packages/testing/autotest/`, `apps/game/src/autotest/` | The save routes ([section 6](#6-routes-and-tests)) |
 

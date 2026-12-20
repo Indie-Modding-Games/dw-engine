@@ -16,7 +16,7 @@ game.
 | JSON | `diagnosisJson` | `dwe-game --check-system` prints it as `diagnosis=<json>`; a failed start writes `dwe-diagnosis 1 <json>` to the game's log |
 | Advice | [`diagnosis.rs`](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/apps/launcher/src-tauri/src/diagnosis.rs) (dw-launcher) | Turns each code into step keys and buttons (driver pages, Windows graphics settings), builds the report "Copy details" copies; cargo tests |
 | Text | [`app.js`](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/apps/launcher/ui/js/app.js) (dw-launcher, `adviceBlock`), `ui/js/i18n/*.js` (`why.*`) | What happened, why, the numbered steps, the buttons, what the game does meanwhile, the other reasons, the collapsed details, in 9 languages |
-| In game | `packages/content/packs/game/ui/software_notice`, `localization/*/software_notice.yaml` | The notice names the reason the launcher passed in `DWE_GRAPHICS_REASON` (`code\|key=value\|…`), or, in compatible mode without the launcher, the game's own first reason |
+| In game | `packages/ui_classic/packs/ui_classic/ui/software_notice`, `localization/*/software_notice.yaml` | The notice names the reason the launcher passed in `DWE_GRAPHICS_REASON` (`code\|key=value\|…`), or, in compatible mode without the launcher, the game's own first reason |
 
 When the launcher narrows the drivers to its software one (`VK_DRIVER_FILES`), the game cannot see the real card any
 more: the reason then comes from the launcher's own check, made before narrowing.

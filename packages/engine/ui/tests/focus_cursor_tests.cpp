@@ -1,3 +1,5 @@
+#include <TestSupportUiPacks.hpp>
+
 #include <doctest/doctest.h>
 
 #include <filesystem>
@@ -100,7 +102,7 @@ TEST_CASE("the pixel skin draws the gold four corners round the randomizer's foc
 }
 
 TEST_CASE("the pixel skin keeps its four-corner cursor in one shared rule") {
-  const std::filesystem::path pixel = std::filesystem::path{DWE_GAME_PACK} / "ui/skins/pixel";
+  const std::filesystem::path pixel = test_support::classicUiPack() / "ui/skins/pixel";
   for (const auto& entry : std::filesystem::recursive_directory_iterator{pixel}) {
     if (entry.path().extension() != ".rcss") {
       continue;

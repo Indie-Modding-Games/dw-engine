@@ -3,6 +3,8 @@
 #include <AssetId.hpp>
 #include <FileSystem.hpp>
 #include <LocalizationCatalog.hpp>
+#include <TestPackMount.hpp>
+#include <TestSupportUiPacks.hpp>
 #include <Ui.hpp>
 #include <VirtualFileSystem.hpp>
 
@@ -21,17 +23,14 @@
 
 namespace dwe::app::test {
 
-// The game pack's files (DWE_GAME_PACK) in memory under packs/game, next to an empty base pack.
+// Where the classic UI's pack goes in memory, next to packs/game.
+inline constexpr std::string_view ClassicUiRoot = "packs/ui_classic";
+
+// The game pack's files (DWE_GAME_PACK) in memory under packs/game and the classic UI's under
+// ClassicUiRoot, next to an empty base pack.
 inline void addGamePack(assets::MemoryFileSystem& memory) {
-  const std::filesystem::path pack{DWE_GAME_PACK};
-  for (const auto& entry : std::filesystem::recursive_directory_iterator{pack}) {
-    if (entry.is_regular_file()) {
-      std::ifstream stream{entry.path(), std::ios::binary};
-      memory.addFile(
-          std::filesystem::path{"packs/game"} / entry.path().lexically_relative(pack),
-          std::string{std::istreambuf_iterator<char>{stream}, std::istreambuf_iterator<char>{}});
-    }
-  }
+  test_support::copyFolderToMemory(memory, DWE_GAME_PACK, "packs/game");
+  test_support::copyFolderToMemory(memory, test_support::classicUiPack(), ClassicUiRoot);
   memory.addFile("packs/base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\npriority: 0\n");
 }
 
@@ -103,8 +102,9 @@ struct GamePackUi {
     if (addPacks) {
       addPacks(memory);
     }
-    files = extraRoot.empty() ? mountPacks(memory, {"packs/base", "packs/game"})
-                              : mountPacks(memory, {"packs/base", "packs/game", extraRoot});
+    files = extraRoot.empty()
+                ? mountPacks(memory, {"packs/base", "packs/game", ClassicUiRoot})
+                : mountPacks(memory, {"packs/base", "packs/game", ClassicUiRoot, extraRoot});
     texts = loadTexts(*files, language);
     ui = createUi(files.get(), texts.get());
   }

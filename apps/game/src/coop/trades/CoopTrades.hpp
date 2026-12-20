@@ -27,8 +27,9 @@ namespace dwe::app {
 
 class PlaySession;
 
-// The trade document (packages/content/packs/game/ui/coop_trade): an ask waiting for its answer, an
-// ask to answer, and the table with this player's bag, both offers and both confirmations.
+// The trade document (packages/ui_classic/packs/ui_classic/ui/coop_trade): an ask waiting for its
+// answer, an ask to answer, and the table with this player's bag, both offers and both
+// confirmations.
 inline constexpr std::string_view CoopTradeDocument = "coop_trade";
 // The action that asks the nearest player in reach for a trade (T, the pad's right stick press).
 inline constexpr std::string_view CoopTradeAction = "trade";

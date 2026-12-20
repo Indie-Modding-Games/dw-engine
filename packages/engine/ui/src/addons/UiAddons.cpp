@@ -38,12 +38,7 @@ core::Result<void> checkAddon(const UiAddon& addon, UiAddonType type, std::strin
   if (addon.type != type) {
     return core::fail(core::formatMessage(wrongType, addon.id));
   }
-  if (!addon.uiApi.contains(CurrentUiApiVersion)) {
-    return core::fail(core::formatMessage(messages::UiAddonWantsOtherApi, addon.id,
-                                          uiApiRangeText(addon.uiApi),
-                                          uiApiVersionText(CurrentUiApiVersion)));
-  }
-  return {};
+  return checkUiApi(addon);
 }
 
 // The code that runs sandboxed: the UI addon's and the plugins'.

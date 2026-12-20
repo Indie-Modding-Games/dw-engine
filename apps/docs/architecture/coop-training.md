@@ -308,7 +308,7 @@ The cases the issue lists:
 | Routing and the game loop | `apps/game` (`coop_gameplay_bridge`, `coop_training`, `loop/`, `net/`, `play_session`) |
 | The host held by its own script or screen | `packages/session` (`SessionWorldClock.cpp: heldByOwnScript`, `SessionHostClock::runPastHeldPlayer`, `SessionHostClock::liveStood`, `tickHeldPlayer`), `apps/game` (`PlaySession::tickSystems`) |
 | A guest's course drawn on the host's field | `apps/game` (`CoopHostWorld::showHeld`, `presentCoopPlayers`) |
-| The tag | `packages/content/packs/game/ui/coop_hud`, UI API 0.25.0 |
+| The tag | `packages/ui_classic/packs/ui_classic/ui/coop_hud`, UI API 0.25.0 |
 
 ## 7. Limits and follow-ups
 

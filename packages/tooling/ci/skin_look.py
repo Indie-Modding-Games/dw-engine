@@ -26,8 +26,8 @@ import skin_coverage
 from skin_look_rules import Element, Matcher, Rule, parse_rcss, parse_rml
 
 DOC = "apps/docs/guides/edit-menus.md#the-skin-look-check"
-UI = Path("packages/content/packs/game/ui")
-PACK = Path("packages/content/packs/game")
+UI = Path("packages/ui_classic/packs/ui_classic/ui")
+PACK = Path("packages/ui_classic/packs/ui_classic")
 LIST = Path("packages/tooling/ci/skin_look.yaml")
 BASELINE = "baseline"
 # Classes the engine puts on the elements it touches (PromptMarkup.cpp): a skin rule that needs one still covers.

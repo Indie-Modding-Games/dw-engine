@@ -14,8 +14,8 @@ namespace dwe::app {
 
 class PlaySession;
 
-// The guest's battle document (packages/content/packs/game/ui/coop_battle): the host's battle as
-// this player sees it, with the orders of the starter and the help of the other player.
+// The guest's battle document (packages/ui_classic/packs/ui_classic/ui/coop_battle): the host's
+// battle as this player sees it, with the orders of the starter and the help of the other player.
 inline constexpr std::string_view CoopBattleDocument = "coop_battle";
 // Its settings (packages/content/packs/ui/contract.yaml lists them all); each publish counts the
 // revision up.

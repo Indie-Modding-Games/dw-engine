@@ -9,6 +9,7 @@
 #include <InputState.hpp>
 #include <LocalizationCatalog.hpp>
 #include <PlatformEvents.hpp>
+#include <TestPackMount.hpp>
 #include <Ui.hpp>
 #include <VirtualFileSystem.hpp>
 
@@ -98,7 +99,8 @@ inline constexpr std::array<ArtStandIn, 14> OriginalArt{{
     {.path = "texture/stddat/16taisen.png", .width = 256, .height = 256},
 }};
 
-// The team pack from the source tree and a stand-in base pack, in memory, built once.
+// The team pack and the classic UI from the source tree and a stand-in base pack, in memory, built
+// once.
 inline const assets::MemoryFileSystem& packsInMemory() {
   static const std::unique_ptr<assets::MemoryFileSystem> packs = [] {
     auto memory = std::make_unique<assets::MemoryFileSystem>(teamPack());
@@ -123,17 +125,13 @@ struct Content {
   // `edit` may change the pack's files before it is mounted.
   explicit Content(const std::function<void(assets::MemoryFileSystem&)>& edit = {})
       : memory{packsInMemory()} {
-    const auto location = [this](std::string_view root) {
-      return assets::PackLocation{
-          .fileSystem = &memory, .root = std::string{root}, .origin = assets::PackOrigin::Engine};
-    };
     if (edit) {
       edit(memory);
     }
-    const std::array locations{location("packs/base"), location("packs/game")};
-    auto mounted = assets::VirtualFileSystem::mount(locations);
-    REQUIRE_MESSAGE(mounted.has_value(), mounted.error().message);
-    files = std::make_unique<assets::VirtualFileSystem>(std::move(*mounted));
+    files = test_support::mountTestPacks(
+        std::array{test_support::enginePack(memory, "packs/base"),
+                   test_support::enginePack(memory, "packs/game"),
+                   test_support::enginePack(memory, std::string{ClassicUiRoot})});
   }
 };
 

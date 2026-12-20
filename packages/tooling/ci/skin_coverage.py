@@ -21,7 +21,7 @@ from pathlib import Path
 import yaml
 
 DOC = "apps/docs/guides/edit-menus.md#styling-a-new-screen-for-every-skin"
-UI = Path("packages/content/packs/game/ui")
+UI = Path("packages/ui_classic/packs/ui_classic/ui")
 LIST = Path("packages/tooling/ci/skin_coverage.yaml")
 SHEET_TOOL = "packages/tooling/skin_sheet.py"
 NOT_SCREENS = {"skins"}

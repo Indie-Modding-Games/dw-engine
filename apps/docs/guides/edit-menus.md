@@ -1,13 +1,13 @@
 # Editing menus
 
-The menus and the HUD are RmlUi documents in the `game` pack (`packages/content/packs/game/ui/`). They are edited as text and,
+The menus and the HUD are RmlUi documents in the `game` pack (`packages/ui_classic/packs/ui_classic/ui/`). They are edited as text and,
 in a development build, the game reloads them by itself when they are saved. Architecture in
 [ui.md](../architecture/ui.md).
 
 ## Where everything is
 
 ```
-packages/content/packs/game/ui/
+packages/ui_classic/packs/ui_classic/ui/
   common/base.rcss           the common structure, the same in all looks: display, size, navigation
   common/ui_skin_choice.lua  the "Interface style" row of the options
   skins/modern/skin.yaml     the modern look: which sheets it puts on each screen
@@ -232,7 +232,7 @@ too, to work through the debt.
 
 - `packages/tooling/dev.sh run -- --ui-demo --content <extracted content>` opens the UI demo with the minimap of a map
   (`--map <id>`) and a player who walks around; the `menu` action (Tab, north button) opens the menu. Editing and
-  saving a `.rml`, `.rcss` or `.lua` in `packages/content/packs/game/ui/` reloads it at once.
+  saving a `.rml`, `.rcss` or `.lua` in `packages/ui_classic/packs/ui_classic/ui/` reloads it at once.
 - RML, RCSS and Lua errors appear in the log with the file and line.
 - `dwe_ui_tests` walks through the pause menu with keyboard, controller and mouse; if the ids of its elements are
   changed, its tests have to be updated.

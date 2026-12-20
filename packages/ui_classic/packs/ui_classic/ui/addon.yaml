@@ -4,7 +4,7 @@
 id: default
 name: Interfaz del juego
 version: 1.0.0
-ui_api: "0.8"
+ui_api: "0.54"
 type: ui
 screens:
   hud: hud/document

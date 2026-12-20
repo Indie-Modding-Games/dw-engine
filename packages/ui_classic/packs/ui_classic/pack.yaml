@@ -1,0 +1,26 @@
+id: ui_classic
+version: 0.1.0
+layer: base
+priority: 1
+name:
+  en: "Classic UI"
+  es: "Interfaz clásica"
+description:
+  en: "The game's screens, their Lua and the four skins (original, modern, pixel, devvago), drawn with RmlUi. Built on the game pack's UI API and fonts."
+  es: "Las pantallas del juego, su Lua y los cuatro aspectos (original, moderno, pixel, devvago), dibujados con RmlUi. Usa la API de la interfaz y las fuentes del paquete del juego."
+dependencies:
+  - id: game
+    min_version: 0.1.0
+schemas:
+  ui_skin:
+    - ui/skins/*/skin
+  ui_skin_choice:
+    - ui/ui_skin
+  ui_addon:
+    - ui/addon
+  ui_sounds:
+    - ui/ui_sounds
+  world_map_layout:
+    - ui/world_map/layout
+  save_figure:
+    - ui/save_indicator/figure

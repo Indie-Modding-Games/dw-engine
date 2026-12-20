@@ -118,8 +118,10 @@ dwe_add_shaders(dwe_ui FILES shaders/rml.slang)
 target_include_directories(dwe_ui SYSTEM PRIVATE ${LUA_INCLUDE_DIR})
 target_compile_definitions(dwe_ui PRIVATE SOL_ALL_SAFETIES_ON=1 SOL_NO_EXCEPTIONS=1)
 if(TARGET dwe_ui_tests)
-    # The tests load the team pack's real menus and font from the source tree.
+    # The tests load the team pack's UI API and fonts and the classic UI's real menus (DWE_UI_PACKS); a test program
+    # built here can run on another checkout (packages/testing/support/src/TestSupportUiPacks.hpp).
     target_compile_definitions(dwe_ui_tests PRIVATE DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/packages/content/packs/game")
+    target_link_libraries(dwe_ui_tests PRIVATE dwe_test_ui_packs)
     # And the test skin a mod pack adds, which the skin route uses too.
     target_compile_definitions(dwe_ui_tests
         PRIVATE DWE_SKIN_TEST_PACK="${PROJECT_SOURCE_DIR}/packages/testing/mods/ui_skin/test_contrast")

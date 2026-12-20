@@ -111,7 +111,7 @@ documents:              # los documentos que enseña encima de la interfaz
   una versión fuera del rango, la interfaz no se usa y el aviso lo dice.
 - `screens` nombra, para cada pantalla que cambias, su documento sin la extensión `.rml`, relativo a la carpeta. Las
   pantallas que no nombras siguen con el documento del juego. La lista de pantallas está en
-  `packages/content/packs/game/ui/addon.yaml` y en la [API de la interfaz](ui-api.md).
+  `packages/ui_classic/packs/ui_classic/ui/addon.yaml` y en la [API de la interfaz](ui-api.md).
 - `documents` (solo complementos) nombra sus documentos igual. Se enseñan siempre, encima de la interfaz y sin
   quitarle el foco al menú; el propio documento decide cuándo esconder lo suyo (el reloj se esconde cuando el tiempo
   del juego está parado). Su `.rcss` lo coloca: `position: absolute` donde quieras, con `pointer-events: none` para
@@ -122,7 +122,7 @@ documents:              # los documentos que enseña encima de la interfaz
 ### Los documentos
 
 Cada documento es un `.rml` de [RmlUi](https://mikke89.github.io/RmlUiDoc/) con su estilo `.rcss` y su código Lua,
-como los del juego (`packages/content/packs/game/ui/`). Pueden enlazar los estilos comunes del juego (`ui/common/base.rcss`)
+como los del juego (`packages/ui_classic/packs/ui_classic/ui/`). Pueden enlazar los estilos comunes del juego (`ui/common/base.rcss`)
 con una ruta relativa.
 
 El código Lua de la pantalla lee el juego con la [API de la interfaz](ui-api.md): `ui.setting(...)`, las funciones
@@ -180,7 +180,7 @@ Estas pantallas tienen en la [API de la interfaz](ui-api.md) todo lo que leen y 
 | `dialog` | El diálogo de guardar: una pregunta de sí o no, o un aviso, sobre las partidas guardadas |
 | `naming_box` | La caja que pide un nombre, del jugador o del compañero |
 
-El resto de pantallas de `packages/content/packs/game/ui/addon.yaml` también se pueden nombrar en `screens`, pero lo que leen
+El resto de pantallas de `packages/ui_classic/packs/ui_classic/ui/addon.yaml` también se pueden nombrar en `screens`, pero lo que leen
 todavía no está en el contrato y puede cambiar entre versiones del juego.
 
 ### El combate

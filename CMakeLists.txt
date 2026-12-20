@@ -16,6 +16,10 @@ if(NOT DWE_DWX_ONLY)
     include(packages/tooling/cmake/DweShaders.cmake)
 endif()
 
+# The folder of the UI's packs: the classic UI (dw-ui-classic), pinned as a submodule. A development build mounts it
+# next to the team's packs and a package installs it with them (apps/docs/architecture/ui.md, "Where the UI lives").
+set(DWE_UI_PACKS "${PROJECT_SOURCE_DIR}/packages/ui_classic/packs" CACHE PATH "The folder of the UI's packs")
+
 if(BUILD_TESTING)
     find_package(doctest CONFIG REQUIRED)
     add_library(dwe_test_main STATIC packages/testing/main.cpp packages/testing/support/src/TestSupportUserAssets.cpp
@@ -40,6 +44,11 @@ if(BUILD_TESTING)
     # (packages/testing/support/src/StandInBasePacks.hpp, ExtractedContentPacks.hpp).
     add_library(dwe_test_packs INTERFACE)
     target_link_libraries(dwe_test_packs INTERFACE dwe_test_main dwe::assets)
+    # The UI's packs and the minimal UI pack, for the tests that show screens (TestSupportUiPacks.hpp).
+    add_library(dwe_test_ui_packs INTERFACE)
+    target_link_libraries(dwe_test_ui_packs INTERFACE dwe_test_main)
+    target_compile_definitions(dwe_test_ui_packs INTERFACE DWE_UI_PACKS="${DWE_UI_PACKS}"
+        DWE_UI_TEST_PACK="${PROJECT_SOURCE_DIR}/packages/testing/ui_test_pack")
 
     # The guard of packages/testing/main.cpp: an entry whose --test-case filter matches nothing fails, here a truncated name.
     add_executable(dwe_filter_guard_tests packages/testing/filter_guard_tests.cpp)

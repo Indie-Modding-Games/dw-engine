@@ -63,7 +63,7 @@ They are destroyed in reverse: `Ui` (releases its textures in the renderer), `Ui
 ### Screens and the default interface
 
 The game requests **screens** (`hud`, `pause_menu`, `partner_menu`...) and the active interface decides which document
-shows them. The default interface is described in `packages/content/packs/game/ui/addon.yaml` (schema
+shows them. The default interface is described in `packages/ui_classic/packs/ui_classic/ui/addon.yaml` (schema
 `packages/content/schemas/ui_addon.schema.json`): it names each screen's document, and the game loads it under the
 screen's name (`ui::readUiAddon` + `loadDocument`). A test checks that every `ui/<folder>/document.rml` in the pack is
 there, except `ui/dev_assets`, which loads `DevAssetsBanner`.
@@ -74,6 +74,29 @@ continue with the document of their name, and `clearScreenMap` goes back to the 
 `isVisible`, the calls that read or change elements of a document, the menu key and the scripts' `ui.show`
 read the name the same way: first as a screen, then as a document. That way the ~180 game calls that already use
 the screen's name do not change.
+
+### Where the UI lives
+
+The engine and the screens are apart. The engine (`packages/engine/ui`) has the RmlUi backend, the sandboxed Lua,
+the Lua/DOM API and the contract; the game pack keeps the UI API's Lua (`ui/api/`) and the fonts (`ui/fonts/`). The
+screens, their Lua and the four skins are the classic UI, its own pack `ui_classic`, in the repository
+`Indie-Modding-Games/dw-ui-classic`. dwe pins that repository as a submodule at `packages/ui_classic`
+(`git submodule update --init packages/ui_classic`).
+
+- **Where the engine finds it.** CMake's `DWE_UI_PACKS` names the folder of the UI's packs (by default the submodule's
+  `packs/`). A development build mounts it with the team's packs of the source tree (`content::uiPacksFolder`). The
+  `DWE_UI_PACKS` environment variable gives a development build another folder, such as a checkout of dw-ui-classic
+  being edited; its packs go over any content folder and replace the packs of the same name. A package installs the
+  UI's packs next to the team's (`packs/ui_classic.pak`), and `cook_team_packs.sh` refuses a package without it.
+- **Which API it needs.** The default UI's `addon.yaml` declares the UI API range it is written for (`ui_api`), and the
+  game checks it when it loads the UI (`ui::checkUiApi`), as it checks an addon's. A UI written for another major
+  version is refused before any document loads.
+- **The tests.** The engine's own tests use the smallest UI, `packages/testing/ui_test_pack` (one screen and its
+  `addon.yaml`). The screen tests show the classic UI from `DWE_UI_PACKS` and link `dwe_test_ui_packs`
+  (`packages/testing/support/src/TestSupportUiPacks.hpp`); `DWE_UI_PACKS` and `DWE_GAME_PACK` from the environment
+  point a test program built here at another checkout, which is how the classic UI's CI runs them.
+- **What a UI change rebuilds.** `packages/tooling/packages.py` treats `packages/ui_classic` as data: a bump of the
+  submodule affects only the packages that read it (`DWE_UI_PACKS`, `dwe_test_ui_packs`), not the engine.
 
 ### Interface addons
 
@@ -1124,7 +1147,7 @@ Design lead's decisions about the map name (see the [field sheet](../reference/f
 
 ### The `original` skin
 
-`packages/content/packs/game/ui/skins/original/` extends the modern one and redraws each screen with the original's arrangement, colors
+`packages/ui_classic/packs/ui_classic/ui/skins/original/` extends the modern one and redraws each screen with the original's arrangement, colors
 and proportions, sharp at any resolution: one pixel of the original is 3dp (its 240 lines over
 the UI's 720dp), so each measure is an integer number of pixels times 3. The primitives (frames, bars,
 gradients, fills) are RCSS; icons and sprites come from the images that `dwx extract` extracts and that its included

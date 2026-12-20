@@ -1,3 +1,5 @@
+#include <TestSupportUiPacks.hpp>
+
 #include <doctest/doctest.h>
 #include <ft2build.h>
 #include FT_FREETYPE_H
@@ -38,7 +40,7 @@ struct Glyph {
 using dwe::ui::fixture::readFile;
 
 std::filesystem::path fontPath(std::string_view file) {
-  return std::filesystem::path{DWE_GAME_PACK} / "ui/fonts" / file;
+  return test_support::gamePack() / "ui/fonts" / file;
 }
 
 std::vector<char32_t> cyrillicLetters() {
@@ -165,8 +167,7 @@ bool climbsBetweenStems(const Glyph& glyph) {
 }
 
 std::string originalLookFallback() {
-  const std::string yaml =
-      readFile(std::filesystem::path{DWE_GAME_PACK} / "ui/fonts/original_look.yaml");
+  const std::string yaml = readFile(test_support::gamePack() / "ui/fonts/original_look.yaml");
   const std::string_view key = "fallback_family: \"";
   const std::size_t start = yaml.find(key);
   if (start == std::string::npos) {

@@ -1,5 +1,5 @@
 # The rules of the generic layer whose look stays under some skins (skin_look.py, apps/docs/guides/edit-menus.md#the-skin-look-check).
-# Each entry: sheet (under packages/content/packs/game/ui), selector ("*" for every rule of the sheet), skins, reason.
+# Each entry: sheet (under packages/ui_classic/packs/ui_classic/ui), selector ("*" for every rule of the sheet), skins, reason.
 # Entries whose reason is baseline are debt from before the check: restyle the element in the skin and remove them.
 allow:
   - {sheet: skins/modern/theme.rcss, selector: ".original-look.original-dialogue", skins: [original], reason: "the original theme sets the dialogue font again for every screen"}

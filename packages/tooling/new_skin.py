@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fork and manage DWE UI skins (apps/docs/architecture/ui.md#skins).
 
-A DWE *skin* (aspecto) is one folder `packages/content/packs/game/ui/skins/<id>/` with a `skin.yaml`
+A DWE *skin* (aspecto) is one folder `packages/ui_classic/packs/ui_classic/ui/skins/<id>/` with a `skin.yaml`
 and per-screen `.rcss` style sheets. The documents (ui/<pantalla>/) never change with a skin:
 only the look does. A mod adds one by dropping a folder; the game starts with the skin named in
 `ui/ui_skin.yaml` (`default`, optional `fallback`).
@@ -41,7 +41,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 GAME_PACK = REPO / "packages/content/packs/game"
-UI_ROOT = GAME_PACK / "ui"
+UI_ROOT = REPO / "packages/ui_classic/packs/ui_classic/ui"
 SKINS_DIR = UI_ROOT / "skins"
 SKIN_CHOICE = UI_ROOT / "ui_skin.yaml"
 LOCALIZATION_ROOT = GAME_PACK / "localization"

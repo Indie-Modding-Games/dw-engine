@@ -1,5 +1,6 @@
 #include <CommandId.hpp>
 #include <OptionId.hpp>
+#include <TestSupportUiPacks.hpp>
 
 #include <doctest/doctest.h>
 
@@ -47,19 +48,21 @@ std::string readText(const std::filesystem::path& path) {
 // constants.
 int checkConstants(std::string_view table, std::span<const std::string_view> names) {
   const std::regex constant{std::format(R"(\b{}\.([A-Za-z0-9]+))", table)};
-  const std::filesystem::path ui = std::filesystem::path{DWE_GAME_PACK} / "ui";
   int found = 0;
-  for (const auto& entry : std::filesystem::recursive_directory_iterator{ui}) {
-    if (entry.path().extension() != ".lua" || entry.path().filename() == "commands.lua") {
-      continue;
-    }
-    const std::string text = readText(entry.path());
-    for (std::sregex_iterator match{text.begin(), text.end(), constant};
-         match != std::sregex_iterator{}; ++match) {
-      ++found;
-      CHECK_MESSAGE(isConstant(names, (*match)[1].str()),
-                    std::format("{} uses {}.{}, which contract.yaml lacks", entry.path().string(),
-                                table, (*match)[1].str()));
+  for (const std::filesystem::path& ui :
+       {std::filesystem::path{DWE_GAME_PACK} / "ui", test_support::classicUiPack() / "ui"}) {
+    for (const auto& entry : std::filesystem::recursive_directory_iterator{ui}) {
+      if (entry.path().extension() != ".lua" || entry.path().filename() == "commands.lua") {
+        continue;
+      }
+      const std::string text = readText(entry.path());
+      for (std::sregex_iterator match{text.begin(), text.end(), constant};
+           match != std::sregex_iterator{}; ++match) {
+        ++found;
+        CHECK_MESSAGE(isConstant(names, (*match)[1].str()),
+                      std::format("{} uses {}.{}, which contract.yaml lacks", entry.path().string(),
+                                  table, (*match)[1].str()));
+      }
     }
   }
   return found;

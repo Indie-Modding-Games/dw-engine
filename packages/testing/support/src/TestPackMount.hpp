@@ -1,15 +1,20 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <FileSystem.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 
+#include <cstddef>
 #include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <memory>
 #include <span>
 #include <string>
 #include <utility>
+#include <vector>
 
 namespace dwe::test_support {
 
@@ -34,6 +39,22 @@ inline assets::PackLocation enginePack(const assets::FileSystem& fileSystem,
           .root = std::move(root),
           .fillsGaps = false,
           .origin = assets::PackOrigin::Engine};
+}
+
+// Every file under `folder`, at any depth, copied into `memory` under `into`.
+inline void copyFolderToMemory(assets::MemoryFileSystem& memory,
+                               const std::filesystem::path& folder,
+                               const std::filesystem::path& into) {
+  for (const auto& entry : std::filesystem::recursive_directory_iterator{folder}) {
+    if (entry.is_regular_file()) {
+      std::ifstream stream{entry.path(), std::ios::binary};
+      std::vector<char> text{std::istreambuf_iterator<char>{stream},
+                             std::istreambuf_iterator<char>{}};
+      REQUIRE_MESSAGE(!stream.bad(), entry.path().string());
+      memory.addFile(into / entry.path().lexically_relative(folder),
+                     std::as_bytes(std::span{text}));
+    }
+  }
 }
 
 } // namespace dwe::test_support

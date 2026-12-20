@@ -16,7 +16,7 @@ constexpr std::string_view LabelDocument = R"(<rml><head><title>Labels</title></
 <body id="labels"><span id="menu-label" text-key="list_labels.menu"></span></body></rml>)";
 
 void addLabelDocument(assets::MemoryFileSystem& memory) {
-  memory.addFile("packs/game/ui/labels_test/document.rml", std::string{LabelDocument});
+  memory.addFile("packs/ui_classic/ui/labels_test/document.rml", std::string{LabelDocument});
 }
 
 } // namespace

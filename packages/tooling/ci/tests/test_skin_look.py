@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import skin_look  # noqa: E402
 from skin_look_rules import Matcher, parse_rcss, parse_rml  # noqa: E402
 
-UI = "packages/content/packs/game/ui"
+UI = "packages/ui_classic/packs/ui_classic/ui"
 LIST = Path("skin_look.yaml")
 DOCUMENT = """<rml><head><link type="text/rcss" href="structure.rcss"/></head>
 <body><div id="panel"><p id="title">Title</p><span class="row" id="row-0"></span><div id="gone"><b id="inner"/></div>
