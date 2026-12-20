@@ -485,9 +485,9 @@ testing and the timeline.
 
 | Crate | Folder | What it does |
 |---|---|---|
-| `dwe-pack` | `packages/rust/dwe-pack` | The packs like the engine ([virtual file system](../../architecture/vfs.md)): `pack.yaml`, the stack by layer, priority and dependencies, the asset ids, the composed tables (`data/maps`) and the mounting of the game content with the team packs and the mods |
-| `dwe-map` | `packages/rust/dwe-map` | A map document read from the YAML with its patches and written back (`emit`, `diff`, `save`), the collision with its legend or in hexadecimal, the trigger bands from `field/triggers`, the names from `story/names`, the coordinates ([world space](../../architecture/world-space.md)), the camera with its projection onto the background and the doors and bathroom from `data/maps` (`places`) |
-| `dwe-story` | `packages/rust/dwe-story` | The story scripts in Lua: a reader and writer of the subset that the modules and patches use (`parse`, `write`), the scripts with their patches applied like the game (`script`), the events of a map (`events`), the sentences and command labels in English or Spanish (`describe`, `commands`), editing by lines and conditions (`edit`), the conditions of a section for testing it (`needs`), the section as a timeline and the "Play from here" patch (`sequence`) and saving as a patch (`save`) |
+| `dwe-pack` | `packages/dwe-pack` | The packs like the engine ([virtual file system](../../architecture/vfs.md)): `pack.yaml`, the stack by layer, priority and dependencies, the asset ids, the composed tables (`data/maps`) and the mounting of the game content with the team packs and the mods |
+| `dwe-map` | `packages/dwe-map` | A map document read from the YAML with its patches and written back (`emit`, `diff`, `save`), the collision with its legend or in hexadecimal, the trigger bands from `field/triggers`, the names from `story/names`, the coordinates ([world space](../../architecture/world-space.md)), the camera with its projection onto the background and the doors and bathroom from `data/maps` (`places`) |
+| `dwe-story` | `packages/dwe-story` | The story scripts in Lua: a reader and writer of the subset that the modules and patches use (`parse`, `write`), the scripts with their patches applied like the game (`script`), the events of a map (`events`), the sentences and command labels in English or Spanish (`describe`, `commands`), editing by lines and conditions (`edit`), the conditions of a section for testing it (`needs`), the section as a timeline and the "Play from here" patch (`sequence`) and saving as a patch (`save`) |
 | `mapper-core` | `apps/mapper/crates/mapper-core` | The editor model without a window: the open content, the map, the view, the layers, the map list, what is drawn (`MapOverlay`), the tools (`tools`), the undo history (`edit`) and the save destinations (`targets`). Every change enters through the `Action` enum |
 | `mapper-live` | `apps/mapper/crates/mapper-live` | The remote control client (JSON lines over a Unix socket or local TCP) and `LiveLink`, the thread that queries the game, reconnects and sends it the editor's commands without stopping the window |
 | `mapper-mcp` | `apps/mapper/crates/mapper-mcp` | The windowless MCP server: the tools, their schemas and the JSON-RPC loop over stdio on top of `mapper-core` |
@@ -498,7 +498,7 @@ Rust tool will be able to use them. Their tests check those rules with synthetic
 
 - **Camera:** `dwe-map/tests/camera.rs` compares the projection, the offset and `pick_ground` with the values that
   the engine's `MapCamera` gives on the same inputs (`tests/data/camera_vectors.txt` → `.expected`).
-  `packages/tooling/mapper.sh camera-vectors` generates them again by compiling `tests/cpp/camera_vectors.cpp` with the engine.
+  `packages/tooling/mapper.sh camera-vectors` generates them again by compiling `tests/engine_camera/camera_vectors.cpp` with the engine.
 - **Collision:** reading and rewriting the section gives the same text as `dwx` (legend and hexadecimal).
 - **Patches:** `dwe-map/src/patch.rs` repeats the cases of `packages/engine/assets/tests/map_patch_tests.cpp` on the
   same test map (an exit field by field, the stack order, rectangles after a whole grid, objects,
@@ -593,6 +593,6 @@ packages/tooling/dev.sh test --filter mapper   # or packages/tooling/mapper.sh t
 ```
 
 `packages/tooling/mapper.sh test` passes `cargo fmt --check`, `cargo test --locked` and `cargo clippy -D warnings` across the whole
-workspace (`apps/mapper/Cargo.toml` is its root and includes the crates in `packages/rust`). In CI the `mapper` job runs
-when `apps/mapper/`, `packages/rust/` or `packages/tooling/mapper.sh` changes; it is not required and a change only there
+workspace (`apps/mapper/Cargo.toml` is its root and includes the crates `packages/dwe-map`, `packages/dwe-pack` and `packages/dwe-story`). In CI the `mapper` job runs
+when `apps/mapper/`, one of those crates or `packages/tooling/mapper.sh` changes; it is not required and a change only there
 does not build the C++.

@@ -324,7 +324,7 @@ collision:
 All those that read maps see it, because all go through `loadMapDocument`: the game field and the map
 preview (`render::loadMapSceneData`), the route and simulation tests and `dwx validate`, which checks each patch against its schema (those of all packages, not only the
 top one), applies it as the game does and looks for dead warps in the already patched map. The map editor
-([mapper](../modules/apps/mapper.md), in Rust) applies patches with the same rules (`packages/rust/dwe-map`,
+([mapper](../modules/apps/mapper.md), in Rust) applies patches with the same rules (`packages/dwe-map`,
 with tests that repeat the engine's) and says in its panel which packages patched the map. In the running game,
 `reload_map` of the [control channel](../guides/remote-control.md#live-map-editing) reads the map again with
 its patches, and the `field: entered ...` log line names the packages that patched it. The schema rule

@@ -12,7 +12,7 @@ use dwe_story::edit::{StmtPath, call_of_mut, insert, new_command, set_condition,
 use dwe_story::{Expr, StoryFile};
 
 fn fixture() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../session/tests/data/written_story/story")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../session/tests/data/written_story/story")
 }
 
 #[test]

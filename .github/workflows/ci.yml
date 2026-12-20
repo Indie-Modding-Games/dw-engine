@@ -121,7 +121,7 @@ jobs:
           release=false
           docs='^(apps/docs/|docs-site/|\.github/ISSUE_TEMPLATE/|\.github/pull_request_template\.md$|LICENSE)|\.md$'
           # The map editor builds with cargo alone: a change only there builds no C++.
-          mapper_paths='^(apps/mapper/|packages/rust/|packages/tooling/mapper\.sh$)'
+          mapper_paths='^(apps/mapper/|packages/dwe-(map|pack|story)/|packages/tooling/mapper\.sh$)'
           grep -vE "$docs" <<<"$files" | grep -qvE "$mapper_paths" && code=true
           # The feature map is checked with the code (packages/tooling/ci/feature_map.py).
           grep -qx 'apps/docs/features.yaml' <<<"$files" && code=true
@@ -912,8 +912,8 @@ jobs:
       - name: Sign throwaway APKs as a release signs them
         run: packages/tooling/ci/tests/sign_apks_dry_run.sh
 
-  # Not required. The map editor's format check, tests and clippy (apps/mapper and its crates in
-  # packages/rust), in the launcher's image, when one of them changed. No GPU: the tests are
+  # Not required. The map editor's format check, tests and clippy (apps/mapper and its crates
+  # packages/dwe-map, dwe-pack and dwe-story), in the launcher's image, when one of them changed. No GPU: the tests are
   # headless. Nothing on main saves this cache, so the job keeps its own.
   mapper:
     name: mapper

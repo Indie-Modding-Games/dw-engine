@@ -326,7 +326,7 @@ collision:
 Lo ven todos los que leen mapas, porque todos pasan por `loadMapDocument`: el campo del juego y la vista previa de
 mapas (`render::loadMapSceneData`), las pruebas de rutas y de la simulación y `dwx validate`, que comprueba cada parche contra su esquema (los de todos los paquetes, no solo el
 de arriba), lo aplica como el juego y busca los warps muertos del mapa ya parcheado. El editor de mapas
-([mapper](../modules/apps/mapper.md), en Rust) aplica los parches con las mismas reglas (`packages/rust/dwe-map`,
+([mapper](../modules/apps/mapper.md), en Rust) aplica los parches con las mismas reglas (`packages/dwe-map`,
 con pruebas que repiten las del motor) y dice en su panel qué paquetes parchearon el mapa. En el juego que corre,
 `reload_map` del [canal de control](../guides/remote-control.md#edición-de-mapas-en-vivo) vuelve a leer el mapa con
 sus parches, y la línea `field: entered ...` del log nombra los paquetes que lo parchearon. La regla de esquema
