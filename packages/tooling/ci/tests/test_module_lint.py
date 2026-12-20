@@ -12,6 +12,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import module_lint  # noqa: E402
+import yaml  # noqa: E402
+
+REPOSITORY = Path(__file__).resolve().parents[4]
 
 MODULE_CMAKE = """set(DWE_LAYERS core base systems services game session presentation features apps)
 set(DWE_LAYER_FORBIDS_game rhi platform modules)
@@ -40,6 +43,10 @@ TREE = {
     "packages/features/fishing/src/FishingFeature.hpp": "#pragma once\n",
     "packages/features/fishing/src/casting/CastLine.hpp": "#pragma once\n",
     "packages/features/fishing/src/testing/FakeRod.hpp": "#pragma once\n",
+    "packages/engine/script/CMakeLists.txt": "dwe_add_module(script LAYER services DEPS core)\n",
+    "packages/engine/script/src/ScriptVm.hpp": "#pragma once\n",
+    "packages/engine/ui/CMakeLists.txt": "dwe_add_module(ui LAYER services DEPS core script)\n",
+    "packages/engine/ui/src/Ui.hpp": "#pragma once\n",
     "apps/game/CMakeLists.txt": "dwe_add_app(game LAYER apps SOURCES src/main.cpp DEPS session)\n",
     "apps/game/src/main.cpp": "#include <dwe/session/session.hpp>\n",
 }
@@ -158,6 +165,51 @@ class ModuleLintTests(unittest.TestCase):
         status, output = self.lint(file, "", {key})
         self.assertEqual(status, 1)
         self.assertIn("allows a violation that is gone", output)
+
+
+    def test_a_ui_file_that_uses_the_backend_libraries_fails_once_per_library(self):
+        status, output = self.lint("packages/engine/ui/src/UiPanel.cpp",
+                                   "#include <RmlUi/Core/Element.h>\n#include <RmlUi/Core/Core.h>\n"
+                                   "#include <sol/sol.hpp>\n#include <ScriptVm.hpp>\n")
+        self.assertEqual(status, 1)
+        self.assertEqual(output.count("error: "), 3)
+        self.assertIn("UiPanel.cpp:1 includes RmlUi", output)
+        self.assertIn("UiPanel.cpp:4 includes script", output)
+        self.assertIn("does not use sol2", output)
+        self.assertIn(f"See {DOC}#ui-backend", output)
+        file = "packages/engine/ui/src/UiPanel.cpp"
+        status, _ = self.lint(file, "#include <RmlUi/Core/Core.h>\n", {f"ui-backend\t{file}\tRmlUi"})
+        self.assertEqual(status, 0)
+
+    def test_the_ui_tests_and_other_modules_may_use_the_backend_libraries(self):
+        status, _ = self.lint("packages/engine/ui/tests/UiPanelTests.cpp", "#include <RmlUi/Core/Core.h>\n")
+        self.assertEqual(status, 0)
+        status, _ = self.lint("packages/game/field/src/Lua.cpp", "#include <sol/sol.hpp>\n")
+        self.assertEqual(status, 0)
+
+
+class UiClassifyTests(unittest.TestCase):
+    """ui_classify.yaml against the tree: every file of the ui module's src/ has a class, and the baseline of the
+    ui-backend rule lists only files of class B or C."""
+
+    def setUp(self):
+        data = yaml.safe_load((REPOSITORY / module_lint.UI_CLASSIFY).read_text(encoding="utf-8"))
+        self.classes = {entry["path"]: entry["class"] for entry in data["files"]}
+
+    def test_every_source_of_the_ui_module_has_one_class(self):
+        source = REPOSITORY / "packages/engine/ui/src"
+        files = {path.relative_to(source).as_posix() for path in source.rglob("*")
+                 if path.suffix in module_lint.CPP_SUFFIXES}
+        self.assertEqual(set(self.classes), files)
+        self.assertLessEqual(set(self.classes.values()), {"A", "B", "C"})
+
+    def test_the_ui_backend_baseline_lists_only_class_b_and_c(self):
+        baseline = module_lint.read_baseline(module_lint.BASELINE)
+        prefix = "packages/engine/ui/src/"
+        listed = {entry.split("\t")[1].removeprefix(prefix) for entry in baseline if entry.startswith("ui-backend\t")}
+        self.assertTrue(listed)
+        neutral = {file: self.classes.get(file) for file in listed if self.classes.get(file) not in ("B", "C")}
+        self.assertEqual(neutral, {})
 
 
 if __name__ == "__main__":

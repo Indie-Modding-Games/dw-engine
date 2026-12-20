@@ -10,15 +10,21 @@ documents' `commands` and `option_ids` tables (`packages/content/packs/game/ui/a
 
 - `UiContract.hpp`: `gameUiContract()`, the engine's Lua API followed by the game's entries.
 
-Generated at build time next to it: CommandId.hpp (`CommandId`, `CommandNames`, `commandName()`, `commandIdOf()`)
-and OptionId.hpp (`OptionId`, `OptionNames`, `optionName()`, `optionIdOf()`).
+Generated at build time next to it: CommandId.hpp (`CommandId`, `CommandNames`, `commandName()`, `commandIdOf()`),
+OptionId.hpp (`OptionId`, `OptionNames`, `optionName()`, `optionIdOf()`), EntryId.hpp (`EntryId`, the stable id of
+every entry, and `ContractHash`) and dwe_ui_contract.h (the same contract as C data: `dwe_ui_key`, one
+`dwe_ui_entry_desc` per entry in `dwe_ui_contract_table`, the hash and the T0 profile). The ids come from
+`packages/content/packs/ui/contract.ids`; see [ids and tiers](../../apps/docs/modding/ui-api.md#ids-and-tiers).
 
 ## Diagram
 
 ```mermaid
 graph LR
   yaml[contract.yaml + contract/screen.yaml] -->|ui_contract.py cpp| CommandId[CommandId.hpp, UiContractTable.cpp]
+  ids[contract.ids] -->|ui_contract.py cpp| cdata[EntryId.hpp, dwe_ui_contract.h, descriptors, T0 table]
+  yaml -->|ui_contract.py ids| ids
   yaml -->|ui_contract.py lua| lua[packs/game/ui/api/commands.lua]
+  yaml -->|ui_contract.py ts| ts[schemas/ui_api/ui_api.d.ts]
   CommandId --> CommandRouter
   CommandId -->|the game's tests| page[ui-api.md]
 ```

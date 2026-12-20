@@ -44,6 +44,11 @@ PRIVATE_FOLDER = "src"
 TESTS_FOLDER = "tests"
 TEST_DOUBLES = "/src/testing/"
 APPS_ROOT = "apps/"
+UI_MODULE = "ui"
+UI_CLASSIFY = Path("packages/tooling/ci/ui_classify.yaml")
+UI_BACKEND_LIBRARIES = (("RmlUi", re.compile(r"^RmlUi/")), ("sol2", re.compile(r"^sol/")),
+                        ("Lua", re.compile(r"^(lua|lualib|lauxlib)\.(h|hpp)$")))
+UI_BACKEND_MODULES = ("script",)
 
 
 @dataclass(frozen=True)
@@ -66,6 +71,9 @@ RULES = {
     "app-from-package": Rule("Packages never use apps/. Move the code you need into a package.", "folders"),
     "sdl": Rule("Only {sdl_owner} includes SDL. Use the {sdl_owner} module's API (dwe/{sdl_owner}/...), or add "
                 "what you need there.", "platform"),
+    "ui-backend": Rule("A runtime-neutral file of the ui module (class A in {ui_classify}) does not use {backend}. "
+                       "Put that code in a file of class B or C there, or reach it through the ui facade.",
+                       "ui-backend"),
     "naming": Rule("C++ files are named in PascalCase after their main type (BattleController.hpp, "
                    "BattleControllerTests.cpp); rename it to {suggestion}.", "names"),
 }
@@ -198,6 +206,26 @@ def include_rule(layout: Layout, file: str, module: str, quote: str, target: str
     return (check_module_include(layout, file, module, resolved) if resolved else None), resolved or target
 
 
+def ui_backend_of(layout: Layout, file: str, quote: str, target: str) -> str | None:
+    """The backend library or module an #include of the ui module names, if it names one."""
+    for library, pattern in UI_BACKEND_LIBRARIES:
+        if quote == "<" and pattern.search(target):
+            return library
+    resolved = resolve(layout, file, quote, target)
+    owner = layout.module_of(resolved) if resolved else None
+    return owner if owner in UI_BACKEND_MODULES else None
+
+
+def ui_backend_violations(layout: Layout, file: str, text: str) -> list[Violation]:
+    found: dict[str, Violation] = {}
+    for match in INCLUDE.finditer(text):
+        backend = ui_backend_of(layout, file, *match.groups())
+        if backend and backend not in found:
+            context = (("ui_classify", UI_CLASSIFY.as_posix()), ("backend", backend))
+            found[backend] = Violation("ui-backend", file, text.count("\n", 0, match.start()) + 1, backend, context)
+    return list(found.values())
+
+
 def violation(layout: Layout, rule: str, file: str, line: int, shown: str, module: str) -> Violation:
     owner = layout.module_of(shown) or ""
     layer = layout.packages[module].layer
@@ -216,6 +244,8 @@ def violations_of(layout: Layout, file: str) -> list[Violation]:
         rule, shown = include_rule(layout, file, module, *match.groups())
         if rule:
             found.append(violation(layout, rule, file, text.count("\n", 0, match.start()) + 1, shown, module))
+    if module == UI_MODULE and not is_test(file):
+        found += ui_backend_violations(layout, file, text)
     if not is_pascal_case(file) and file.startswith(STRICT_NAMING_ROOTS):
         found.append(Violation("naming", file, 0, file, (("suggestion", pascal_case_name(file)),)))
     return found

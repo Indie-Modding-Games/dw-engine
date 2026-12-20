@@ -1,6 +1,6 @@
 # The game's UI contract (D3): packages/content/packs/ui/contract.yaml and its screen files, turned by
-# packages/tooling/codegen/ui_contract.py into the contract's table and the typed CommandId and OptionId at
-# build time.
+# packages/tooling/codegen/ui_contract.py into the contract's table, the typed CommandId and OptionId and the C data
+# (EntryId, dwe_ui_contract.h with its descriptors and hash, the T0 table) with the ids of contract.ids at build time.
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 set(contract_dir ${PROJECT_SOURCE_DIR}/packages/content/packs/ui)
 file(GLOB contract_files CONFIGURE_DEPENDS ${contract_dir}/contract/*.yaml)
@@ -8,18 +8,21 @@ set(generator_dir ${PROJECT_SOURCE_DIR}/packages/tooling/codegen)
 set(generated_dir ${CMAKE_CURRENT_BINARY_DIR}/generated)
 add_custom_command(
     OUTPUT ${generated_dir}/CommandId.hpp ${generated_dir}/OptionId.hpp
-        ${generated_dir}/UiContractTable.cpp
+        ${generated_dir}/UiContractTable.cpp ${generated_dir}/EntryId.hpp ${generated_dir}/dwe_ui_contract.h
+        ${generated_dir}/UiContractDescriptors.cpp ${generated_dir}/dwe_ui_contract_t0.c
     COMMAND Python3::Interpreter -B ${generator_dir}/ui_contract.py cpp
         --contract ${contract_dir}/contract.yaml --out ${generated_dir}
-    DEPENDS ${contract_dir}/contract.yaml ${contract_files} ${generator_dir}/ui_contract.py
-        ${generator_dir}/contract_yaml.py
+    DEPENDS ${contract_dir}/contract.yaml ${contract_dir}/contract.ids ${contract_files}
+        ${generator_dir}/ui_contract.py ${generator_dir}/contract_yaml.py ${generator_dir}/contract_fields.py
+        ${generator_dir}/contract_ids.py ${generator_dir}/contract_c.py
     COMMENT "Generating the UI contract from contract.yaml"
     VERBATIM)
 
 dwe_add_module(ui_contract
     LAYER presentation
     SOURCES src/UiContract.cpp ${generated_dir}/UiContractTable.cpp ${generated_dir}/CommandId.hpp
-        ${generated_dir}/OptionId.hpp
+        ${generated_dir}/OptionId.hpp ${generated_dir}/UiContractDescriptors.cpp ${generated_dir}/EntryId.hpp
+        ${generated_dir}/dwe_ui_contract.h
     DEPS ui)
 target_include_directories(dwe_ui_contract PUBLIC ${generated_dir})
 
@@ -28,8 +31,23 @@ if(BUILD_TESTING AND NOT WIN32)
     add_test(NAME "ui contract: commands.lua is the one contract.yaml generates"
         COMMAND Python3::Interpreter -B ${generator_dir}/ui_contract.py lua --check)
     add_test(NAME "ui contract: the generator reads the contract's YAML and writes C++ and Lua"
-        COMMAND Python3::Interpreter -B -m unittest -v test_ui_contract
+        COMMAND Python3::Interpreter -B -m unittest -v test_ui_contract test_contract_data
         WORKING_DIRECTORY ${generator_dir}/tests)
+    add_test(NAME "ui contract: contract.ids gives every entry its id"
+        COMMAND Python3::Interpreter -B ${generator_dir}/ui_contract.py ids --check)
+    add_test(NAME "ui contract: ui_api.d.ts is the one contract.yaml generates"
+        COMMAND Python3::Interpreter -B ${generator_dir}/ui_contract.py ts --check)
+endif()
+# The T0 profile in C99: the packed table of the entries tagged T0 within its budget, and the header as plain C.
+if(BUILD_TESTING)
+    add_executable(dwe_ui_contract_c99 tests/c99/ContractT0Size.c tests/c99/ContractDesktopHeader.c
+        ${generated_dir}/dwe_ui_contract_t0.c)
+    set_target_properties(dwe_ui_contract_c99 PROPERTIES C_STANDARD 99 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+    target_include_directories(dwe_ui_contract_c99 PRIVATE ${generated_dir})
+    set_source_files_properties(tests/c99/ContractT0Size.c ${generated_dir}/dwe_ui_contract_t0.c
+        PROPERTIES COMPILE_DEFINITIONS DWE_UI_PROFILE_PS1)
+    add_dependencies(dwe_ui_contract_c99 dwe_ui_contract)
+    add_test(NAME "ui contract: the T0 descriptor table fits its budget" COMMAND dwe_ui_contract_c99)
 endif()
 if(BUILD_TESTING)
     target_compile_definitions(dwe_ui_contract_tests

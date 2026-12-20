@@ -3,10 +3,12 @@ screen: tamer_look
 entries:
   - kind: Setting
     name: "tamer_look.part.<slot>"
+    index: [look_slot]
     value: Text
     summary: "The text key of the part the slot wears; empty for the base tamer's."
   - kind: Setting
     name: "tamer_look.choices.<slot>"
+    index: [look_slot]
     value: Number
     summary: "How many looks the slot offers, the base tamer's included."
   - kind: Command
