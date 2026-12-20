@@ -328,6 +328,8 @@ jobs:
 
       # The package names its tree, which one commit is enough to know.
       - uses: actions/checkout@v4
+        with:
+          submodules: true
 
       # The MSVC libraries and the Windows SDK change only with xwin's version (the image's Dockerfile).
       - name: Restore the MSVC libraries and the Windows SDK

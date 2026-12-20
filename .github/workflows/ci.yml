@@ -311,6 +311,7 @@ jobs:
 
       - uses: actions/checkout@v4
         with:
+          submodules: true
           # The format and the lint compare with the pull request's base.
           fetch-depth: 0
           filter: blob:none
@@ -445,6 +446,8 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
 
       - name: Development image
         run: packages/tooling/ci/image.sh dev
@@ -504,6 +507,8 @@ jobs:
           echo "DWE_CCACHE_DIR=$RUNNER_TEMP/ccache" >> "$GITHUB_ENV"
 
       - uses: actions/checkout@v4
+        with:
+          submodules: true
 
       - name: Development image
         run: packages/tooling/ci/image.sh dev
@@ -568,6 +573,8 @@ jobs:
           echo "DWE_XWIN_DIR=$RUNNER_TEMP/xwin" >> "$GITHUB_ENV"
 
       - uses: actions/checkout@v4
+        with:
+          submodules: true
 
       - name: Development image
         run: packages/tooling/ci/image.sh dev
@@ -712,6 +719,8 @@ jobs:
       actions: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
 
       # main's caches of the release build (release.yml's game job saves them).
       - name: Restore the MSVC libraries and the Windows SDK
@@ -806,6 +815,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
 
       - uses: actions/setup-java@v4
         with:

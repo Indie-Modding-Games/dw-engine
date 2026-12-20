@@ -19,6 +19,10 @@ endif()
 # The folder of the UI's packs: the classic UI (dw-ui-classic), pinned as a submodule. A development build mounts it
 # next to the team's packs and a package installs it with them (apps/docs/architecture/ui.md, "Where the UI lives").
 set(DWE_UI_PACKS "${PROJECT_SOURCE_DIR}/packages/ui_classic/packs" CACHE PATH "The folder of the UI's packs")
+if(NOT EXISTS "${DWE_UI_PACKS}/ui_classic/pack.yaml")
+    message(WARNING "No classic UI in ${DWE_UI_PACKS}: the game shows no menus "
+        "(git submodule update --init packages/ui_classic)")
+endif()
 
 if(BUILD_TESTING)
     find_package(doctest CONFIG REQUIRED)

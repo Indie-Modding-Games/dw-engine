@@ -35,6 +35,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
 
       - name: Set up the MSVC environment
         uses: ilammy/msvc-dev-cmd@v1
@@ -93,6 +95,8 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
 
       - name: Install the tools
         run: |
@@ -147,6 +151,8 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
 
       - name: Install the macOS tools
         uses: ./.github/actions/macos-tools
