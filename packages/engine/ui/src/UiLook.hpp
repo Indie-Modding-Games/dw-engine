@@ -15,6 +15,8 @@ class UpscaleCache;
 
 namespace dwe::ui {
 
+class RendererGfx;
+
 // The setting that names the skin shown (ui.setting("ui_skin")).
 inline constexpr std::string_view UiSkinSetting = "ui_skin";
 
@@ -35,7 +37,6 @@ public:
   [[nodiscard]] virtual std::string_view skin() const = 0;
   [[nodiscard]] virtual std::vector<std::string> checkSkinDocuments() const = 0;
   virtual void setSmoothPictures(bool smooth) = 0;
-  virtual void setUpscaleCache(std::shared_ptr<const render::UpscaleCache> cache) = 0;
 };
 
 // How the Ui looks: its size and scale, its skin, its fonts and the language of its texts.
@@ -93,10 +94,11 @@ public:
   void setUpscaleCache(std::shared_ptr<const render::UpscaleCache> cache);
 
 protected:
-  explicit UiLook(LookCalls& calls) : calls_{calls} {}
+  UiLook(LookCalls& calls, RendererGfx& gfx) : calls_{calls}, gfx_{gfx} {}
 
 private:
   LookCalls& calls_;
+  RendererGfx& gfx_;
 };
 
 } // namespace dwe::ui

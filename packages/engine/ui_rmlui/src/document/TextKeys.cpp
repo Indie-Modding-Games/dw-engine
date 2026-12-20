@@ -1,7 +1,8 @@
 #include "document/TextKeys.hpp"
 
-#include <Ui.hpp>
+#include <UiBackend.hpp>
 #include <UiDocumentNames.hpp>
+#include <UiHostTypes.hpp>
 
 #include <RmlUi/Core/StringUtilities.h>
 
@@ -23,7 +24,7 @@ std::string_view trimmed(std::string_view text) {
   return text.substr(first, text.find_last_not_of(Blanks) - first + 1);
 }
 
-void applyTextKeys(Rml::Element& root, const localization::Catalog& texts) {
+void applyTextKeys(Rml::Element& root, const HostText& texts) {
   if (const Rml::Variant* key = root.GetAttribute(Rml::String{TextKeyAttribute})) {
     root.SetInnerRML(Rml::StringUtilities::EncodeRml(texts.text(key->Get<Rml::String>())));
   }
@@ -32,10 +33,10 @@ void applyTextKeys(Rml::Element& root, const localization::Catalog& texts) {
   }
 }
 
-void applyLanguage(Rml::Element& document, const localization::Catalog& texts) {
+void applyLanguage(Rml::Element& document, const HostText& texts) {
   applyTextKeys(document, texts);
   if (document.GetAttribute<Rml::String>("lang", "") != texts.language()) {
-    document.SetAttribute("lang", texts.language());
+    document.SetAttribute("lang", Rml::String{texts.language()});
   }
   const bool rightToLeft = isRightToLeftLanguage(texts.language());
   if (rightToLeft && document.GetAttribute<Rml::String>("dir", "") != "rtl") {
@@ -44,20 +45,6 @@ void applyLanguage(Rml::Element& document, const localization::Catalog& texts) {
     document.RemoveAttribute("dir");
   }
   document.SetClass(Rml::String{MenuArtClass}, texts.language() == MenuArtLanguage);
-}
-
-core::Result<void> UiTexts::load(const UiDesc& desc) {
-  if (desc.texts != nullptr) {
-    catalog = desc.texts;
-    return {};
-  }
-  auto loaded = localization::Catalog::load(*desc.files, localization::FallbackLanguage);
-  if (!loaded) {
-    return core::fail(std::format(messages::NoTexts, loaded.error().message));
-  }
-  own = std::move(*loaded);
-  catalog = &*own;
-  return {};
 }
 
 } // namespace dwe::ui

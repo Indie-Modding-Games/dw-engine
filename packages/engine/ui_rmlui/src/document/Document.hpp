@@ -1,7 +1,7 @@
 #pragma once
 
-#include <AssetId.hpp>
 #include <SplitPlacement.hpp>
+#include <UiHostTypes.hpp>
 
 #include <RmlUi/Core/StyleSheetContainer.h>
 
@@ -19,8 +19,8 @@ class ScriptedDocument;
 struct Document {
   ScriptedDocument* element = nullptr;
   // The document shown, and the screen's own one, which a skin may replace.
-  assets::AssetId asset;
-  assets::AssetId screenAsset;
+  AssetId asset;
+  AssetId screenAsset;
   // The document's own style sheet, under the skin's.
   Rml::SharedPtr<Rml::StyleSheetContainer> ownSheet;
   std::string path;

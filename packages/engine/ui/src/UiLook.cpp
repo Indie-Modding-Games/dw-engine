@@ -1,4 +1,5 @@
 #include <UiLook.hpp>
+#include <UiRendererGfx.hpp>
 
 #include <memory>
 #include <string>
@@ -65,7 +66,7 @@ void UiLook::setSmoothPictures(bool smooth) {
 }
 
 void UiLook::setUpscaleCache(std::shared_ptr<const render::UpscaleCache> cache) {
-  calls_.setUpscaleCache(std::move(cache));
+  gfx_.setUpscaleCache(std::move(cache));
 }
 
 } // namespace dwe::ui

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <UiBackend.hpp>
+#include <UiHostTypes.hpp>
 
 #include <cstddef>
 #include <functional>
@@ -21,8 +22,8 @@ class RmlUiFrame final : public FrameCalls {
 public:
   using Area = ScreenArea;
   explicit RmlUiFrame(UiCore& core) : core_{core} {}
-  bool handleEvent(const platform::Event& event) override;
-  void tick(const input::InputState& input, double seconds) override;
+  bool handleEvent(const UiEvent& event) override;
+  void tick(double seconds) override;
   void update() override;
   [[nodiscard]] bool capturesInput() const override;
   [[nodiscard]] bool hasModal() const override;
@@ -43,7 +44,7 @@ private:
 class RmlUiScreens final : public ScreenCalls {
 public:
   explicit RmlUiScreens(UiCore& core) : core_{core} {}
-  core::Result<void> loadDocument(std::string_view name, const assets::AssetId& document) override;
+  Result<void> loadDocument(std::string_view name, const AssetId& document) override;
   void showScreen(std::string_view screen, bool modal, const UiArguments& arguments) override;
   void hideScreen(std::string_view screen) override;
   [[nodiscard]] bool isScreenOpen(std::string_view screen) const override;
@@ -53,8 +54,8 @@ public:
   void setMenuDocument(std::string_view name) override;
   void setMenuShut(bool shut) override;
   void reloadChanged() override;
-  core::Result<void> callScript(std::string_view document, std::string_view function,
-                                std::span<const std::string> arguments) override;
+  Result<void> callScript(std::string_view document, std::string_view function,
+                          std::span<const std::string> arguments) override;
 
 private:
   UiCore& core_;
@@ -73,11 +74,10 @@ public:
   [[nodiscard]] std::string_view language() const override;
   void refreshTexts() override;
   [[nodiscard]] std::vector<std::string> offeredSkins() const override;
-  core::Result<void> setSkin(std::string_view id) override;
+  Result<void> setSkin(std::string_view id) override;
   [[nodiscard]] std::string_view skin() const override;
   [[nodiscard]] std::vector<std::string> checkSkinDocuments() const override;
   void setSmoothPictures(bool smooth) override;
-  void setUpscaleCache(std::shared_ptr<const render::UpscaleCache> cache) override;
 
 private:
   UiCore& core_;
@@ -90,7 +90,7 @@ public:
   void setMinimapMarkers(const MinimapMarker& player, const std::optional<MinimapMarker>& partner,
                          std::span<const MinimapMarker> enemies,
                          std::span<const MinimapMarker> items) override;
-  std::string setGeneratedImage(std::string_view name, assets::Image image) override;
+  std::string setGeneratedImage(std::string_view name, Image image) override;
   void setSplit(const ScreenSplit& split) override;
   void setPanelHome(std::string_view name) override;
   void setTouchFan(bool open) override;
@@ -102,11 +102,11 @@ private:
 class RmlUiAddonHost final : public AddonCalls {
 public:
   explicit RmlUiAddonHost(UiCore& core) : core_{core} {}
-  core::Result<void> useUiAddon(const UiAddon& addon) override;
+  Result<void> useUiAddon(const UiAddon& addon) override;
   void useDefaultUi() override;
   [[nodiscard]] std::string_view uiAddon() const override;
   [[nodiscard]] std::size_t uiAddonFailures() const override;
-  core::Result<void> addUiPlugin(const UiAddon& plugin) override;
+  Result<void> addUiPlugin(const UiAddon& plugin) override;
   void removeUiPlugins() override;
   [[nodiscard]] std::vector<std::string> uiPlugins() const override;
   void setAddonCommandFilter(std::function<bool(std::string_view)> filter) override;

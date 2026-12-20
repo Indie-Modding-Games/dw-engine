@@ -1,20 +1,11 @@
 #include "rendering/ImageSmoother.hpp"
 
-#include <RenderSceneryUpscale.hpp>
-
 #include <chrono>
 #include <span>
 #include <stop_token>
 #include <utility>
 
 namespace dwe::ui {
-namespace {
-
-// The version of what smoothImage returns: a change to it upscales every kept image again.
-constexpr std::uint32_t SmoothImageVersion = 1;
-
-} // namespace
-
 // In place, through plain pointers: whole sprite sheets go through it, and a checked access per
 // byte made that slow in debug builds.
 void premultiplyAlpha(std::vector<std::byte>& pixels) {
@@ -34,36 +25,18 @@ void premultiplyAlpha(std::vector<std::byte>& pixels) {
   }
 }
 
-std::vector<std::byte> smoothImage(std::uint32_t width, std::uint32_t height,
-                                   std::vector<std::byte> pixels, std::uint32_t doublings,
-                                   const render::UpscaleCache* cache) {
-  const std::size_t bytes = pixels.size() << (2U * doublings);
-  render::UpscaleKey key;
-  key.add(SmoothImageVersion).add(doublings).add(width).add(height);
-  key.add(std::span<const std::byte>{pixels});
-  if (cache != nullptr) {
-    if (auto kept = cache->load(key.value(), bytes)) {
-      return std::move(*kept);
-    }
-  }
-  std::vector<std::byte> grown = render::upscaleRgba(width, height, pixels, doublings);
-  if (cache != nullptr && grown.size() == bytes) {
-    cache->store(key.value(), grown);
-  }
-  return grown;
-}
-
 void ImageSmoother::start(Rml::TextureHandle texture, std::uint32_t width, std::uint32_t height,
-                          std::vector<std::byte> pixels, std::uint32_t doublings) {
+                          std::vector<std::byte> pixels, std::uint32_t doublings,
+                          ImageSmoothing smooth) {
   auto job = std::make_shared<Smoothing>();
   job->width = width << doublings;
   job->height = height << doublings;
-  std::jthread thread{[job, turn = turn_, cache = cache_, width, height, pixels = std::move(pixels),
-                       doublings](const std::stop_token& stop) mutable {
+  std::jthread thread{[job, turn = turn_, smooth = std::move(smooth), width, height,
+                       pixels = std::move(pixels), doublings](const std::stop_token& stop) mutable {
     const std::scoped_lock lock{*turn};
     if (!stop.stop_requested()) {
       const auto start = std::chrono::steady_clock::now();
-      job->pixels = smoothImage(width, height, std::move(pixels), doublings, cache.get());
+      job->pixels = smooth(width, height, std::move(pixels), doublings);
       premultiplyAlpha(job->pixels);
       job->milliseconds =
           std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start)

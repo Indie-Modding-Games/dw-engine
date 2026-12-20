@@ -155,17 +155,17 @@ masks (`EnableClipMask`) are not implemented: they are only needed to clip trans
   the player did not move. While a field of the top menu takes letters (an `.editing` element: the online profile's
   name, the rooms' filter and code, the randomizer's seed) the pointer does not move the focus at all: the keys keep
   going to the field, and a click elsewhere keeps what is typed before it acts. Right click goes back, like `cancel`.
-- **Touch drag scrolling:** a touch reaches the UI as the pointer's left button, and RmlUi scrolls only with the wheel and
-  the bar, so `Ui` scrolls by itself. On the press it looks for the nearest ancestor of the element under the finger with
-  `overflow-y: auto|scroll` and something to scroll (never under a scrollbar, slider, `input`, `select` or `textarea`,
-  which drag for themselves). A vertical move past 10dp (and more vertical than horizontal) starts the drag: the list
-  follows the finger, the pointer leaves the pressed entry (so letting go is no click) and RmlUi no longer sees the moves.
-  A touch that does not pass 10dp is a click as before. A release within 80 ms of the last move keeps the speed
-  (at least 300 px/s, at most 8000) and the list goes on in `Ui::tick`, slowing by `e^(-4.5 t)` until it stops or reaches
-  an end; a wheel turn or a new press stops it. A mouse's left-button drag over a list scrolls it the same way. The
-  physics is `FlingScroller` from [input_touch](../modules/engine/input_touch.md#scrolling-with-a-fling), shared with
-  the first start's screen; `RmlTouchScroll` (`ui/src/touch_scroll/`) adapts the list to it, with the numbers above in
-  `RmlFlingTuning`.
+- **Touch drag scrolling:** a touch reaches the UI as the pointer's left button, and RmlUi scrolls only with the wheel
+  and the bar, so `Ui` scrolls by itself. On the press it looks for the nearest ancestor of the element under the finger
+  with `overflow-y: auto|scroll` and something to scroll (never under a scrollbar, slider, `input`, `select` or
+  `textarea`, which drag for themselves). A vertical move past 10dp (and more vertical than horizontal) starts the drag:
+  the list follows the finger, the pointer leaves the pressed entry (so letting go is no click) and RmlUi no longer sees
+  the moves. A touch that does not pass 10dp is a click as before. A release within 80 ms of the last move keeps the
+  speed (at least 300 px/s, at most 8000) and the list goes on in `Ui::tick`, slowing by `e^(-4.5 t)` until it stops or
+  reaches an end; a wheel turn or a new press stops it. A mouse's left-button drag over a list scrolls it the same way.
+  The physics is `FlingScroller` from [input_touch](../modules/engine/input_touch.md#scrolling-with-a-fling), shared
+  with the first start's screen; `ui::TouchFling` (`ui/src/UiTouchFling.hpp`) adapts the list to it for `RmlTouchScroll`
+  (`ui_rmlui/src/touch_scroll/`), with the numbers above in `RmlFlingTuning`.
 - **Declared prompts:** `element:set_prompt(action)` also leaves the action on the element (`data-prompt-action`), and
   `Ui::promptActions()` gives the visible ones of the top modal document, in order, each once: what the open menu's help bar
   asks of a pad. The game feeds it to the touch controls (apps/docs/architecture/controls.md, «Touch buttons over a menu»).

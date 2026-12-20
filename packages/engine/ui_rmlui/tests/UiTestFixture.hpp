@@ -130,12 +130,16 @@ struct FakeClock {
 
 // The UI the tests make: a 1280x720 window.
 inline UiDesc testUiDesc(const VirtualFileSystem& files) {
-  return UiDesc{
-      .files = &files, .width = 1280, .height = 720, .clock = {}, .scripts = {}, .cursor = {}};
+  return UiDesc{.files = &files,
+                .width = 1280,
+                .height = 720,
+                .clock = {},
+                .cursor = {},
+                .engineCode = fixture::engineCode()};
 }
 
-inline std::unique_ptr<Ui> createUi(const UiDesc& desc) {
-  auto ui = RmlUiBackend::createUi(desc);
+inline std::unique_ptr<Ui> createUi(const UiDesc& desc, const script::ScriptLimits& limits = {}) {
+  auto ui = ui::createUi(desc, RmlUiBackend::entry(limits));
   REQUIRE_MESSAGE(ui.has_value(), ui.error().message);
   return std::move(*ui);
 }
@@ -149,11 +153,10 @@ inline std::unique_ptr<Ui> createUi(const VirtualFileSystem& files, FakeClock* c
                                     const script::ScriptLimits& limits = {}) {
   UiDesc desc = testUiDesc(files);
   desc.hotReload = hotReload;
-  desc.scripts = limits;
   if (clock != nullptr) {
     followClock(desc, *clock);
   }
-  return createUi(desc);
+  return createUi(desc, limits);
 }
 
 // Puts on a skin the way the game does: the switch, then its mirror for the scripts

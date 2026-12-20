@@ -1,11 +1,10 @@
 #include "rml_interfaces.hpp"
 
-#include <CoreLog.hpp>
-#include <ImageReference.hpp>
 #include <UiGlyphArt.hpp>
+#include <UiHostTypes.hpp>
+#include <UiImageReference.hpp>
 
 #include <algorithm>
-#include <chrono>
 #include <cstdio>
 #include <cstring>
 #include <format>
@@ -24,8 +23,7 @@ std::size_t fingerprintOf(const std::vector<std::byte>& bytes) {
 
 } // namespace
 
-core::Result<assets::AssetId> assetIdOfPath(const assets::VirtualFileSystem& files,
-                                            std::string_view path) {
+Result<AssetId> assetIdOfPath(const HostFiles& files, std::string_view path) {
   while (path.starts_with('/')) {
     path.remove_prefix(1);
   }
@@ -36,17 +34,17 @@ core::Result<assets::AssetId> assetIdOfPath(const assets::VirtualFileSystem& fil
     extension = path.substr(dot);
     path = path.substr(0, dot);
   }
-  auto id = assets::AssetId::parse(path);
+  auto id = AssetId::parse(path);
   if (!id) {
     return id;
   }
-  const assets::AssetSource* source = files.resolve(*id);
-  if (source == nullptr) {
-    return core::fail(std::format("no {} in the packs", path));
+  const std::optional<FileSource> source = files.find(*id);
+  if (!source) {
+    return fail(std::format("no {} in the packs", path));
   }
-  if (source->file.extension().string() != extension) {
-    return core::fail(std::format("{}{} is asked for, but the packs have {}", path, extension,
-                                  source->file.filename().string()));
+  if (source->extension != extension) {
+    return fail(
+        std::format("{}{} is asked for, but the packs have {}", path, extension, source->fileName));
   }
   return id;
 }
@@ -91,11 +89,7 @@ std::string joinUiPath(std::string_view documentPath, std::string_view path) {
 }
 
 double SystemInterface::GetElapsedTime() {
-  if (clock_) {
-    return clock_();
-  }
-  static const auto start = std::chrono::steady_clock::now();
-  return std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+  return time_->seconds();
 }
 
 void SystemInterface::JoinPath(Rml::String& translatedPath, const Rml::String& documentPath,
@@ -107,14 +101,14 @@ bool SystemInterface::LogMessage(Rml::Log::Type type, const Rml::String& message
   switch (type) {
   case Rml::Log::LT_ERROR:
   case Rml::Log::LT_ASSERT:
-    core::logError("ui: {}", message);
+    log_->error("ui: {}", message);
     break;
   case Rml::Log::LT_WARNING:
-    core::logWarning("ui: {}", message);
+    log_->warning("ui: {}", message);
     break;
   case Rml::Log::LT_ALWAYS:
   case Rml::Log::LT_INFO:
-    core::logInfo("ui: {}", message);
+    log_->info("ui: {}", message);
     break;
   case Rml::Log::LT_DEBUG:
   case Rml::Log::LT_MAX:
@@ -126,7 +120,7 @@ bool SystemInterface::LogMessage(Rml::Log::Type type, const Rml::String& message
 std::optional<std::vector<std::byte>> FileInterface::read(std::string_view path) {
   auto id = assetIdOfPath(*files_, path);
   if (!id) {
-    core::logWarning("ui: {}", id.error().message);
+    log_->warning("ui: {}", id.error().message);
     return std::nullopt;
   }
   auto bytes = files_->read(*id);
@@ -237,15 +231,15 @@ bool TextureSources::isSmoothed(std::string_view source) {
   return reference && reference->smooth;
 }
 
-core::Result<DrawnImage> TextureSources::load(std::string_view source) const {
-  const auto drawnAsItIs = [](assets::Image image) {
+Result<DrawnImage> TextureSources::load(std::string_view source) const {
+  const auto drawnAsItIs = [](Image image) {
     const ImageSize size{.width = image.width, .height = image.height};
     return DrawnImage{.pixels = std::move(image), .size = size};
   };
   if (source.starts_with(GeneratedPrefix)) {
     auto found = generated_.find(source.substr(GeneratedPrefix.size()));
     if (found == generated_.end()) {
-      return core::fail(std::format("no generated image '{}'", source));
+      return fail(std::format("no generated image '{}'", source));
     }
     return drawnAsItIs(found->second);
   }
@@ -260,7 +254,7 @@ core::Result<DrawnImage> TextureSources::load(std::string_view source) const {
   if (!reference) {
     return std::unexpected{reference.error()};
   }
-  return loadDrawnImage(*files_, *reference);
+  return files_->loadImage(*reference);
 }
 
 } // namespace dwe::ui

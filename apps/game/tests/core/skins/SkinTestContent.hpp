@@ -57,8 +57,12 @@ struct Content {
     files = test_support::mountTestPacks(locations);
     texts = std::make_unique<localization::Catalog>(ui::fixture::Screen::catalog(*files, "en"));
     // 1280x720, the UI's default size.
-    auto created = ui::RmlUiBackend::createUi(
-        {.files = files.get(), .texts = texts.get(), .clock = {}, .scripts = {}, .cursor = {}});
+    auto created = ui::createUi({.files = files.get(),
+                                 .texts = texts.get(),
+                                 .clock = {},
+                                 .cursor = {},
+                                 .engineCode = ui::fixture::engineCode()},
+                                ui::RmlUiBackend::entry());
     REQUIRE_MESSAGE(created.has_value(), created.error().message);
     ui = std::move(*created);
   }

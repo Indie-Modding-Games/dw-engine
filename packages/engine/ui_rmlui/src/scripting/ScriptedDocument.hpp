@@ -1,6 +1,6 @@
 #pragma once
 
-#include <CoreError.hpp>
+#include <UiHostTypes.hpp>
 #include <UiValue.hpp>
 
 #include <RmlUi/Core/ElementDocument.h>
@@ -34,8 +34,8 @@ public:
 
   // Whether the document may run the Lua written inside it (CodeTrust). Until its load ends it may
   // not.
-  void setOwnCode(core::Result<void> verdict) { ownCode_ = std::move(verdict); }
-  [[nodiscard]] const core::Result<void>& ownCode() const { return ownCode_; }
+  void setOwnCode(Result<void> verdict) { ownCode_ = std::move(verdict); }
+  [[nodiscard]] const Result<void>& ownCode() const { return ownCode_; }
   [[nodiscard]] const std::string& name() const { return name_; }
 
   [[nodiscard]] sol::environment& environment() { return environment_; }
@@ -67,7 +67,7 @@ private:
   Scripting* scripting_;
   sol::environment environment_;
   std::string name_;
-  core::Result<void> ownCode_;
+  Result<void> ownCode_;
   std::vector<Hook> hooks_;
 };
 

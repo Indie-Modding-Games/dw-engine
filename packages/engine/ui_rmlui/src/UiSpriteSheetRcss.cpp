@@ -1,5 +1,5 @@
-#include <CoreMessage.hpp>
-#include <ImageReference.hpp>
+#include <UiHostTypes.hpp>
+#include <UiImageReference.hpp>
 #include <UiSpriteSheetRcss.hpp>
 
 #include <cstdint>
@@ -24,13 +24,13 @@ std::optional<std::uint32_t> upscaleOf(std::uint32_t image, std::optional<std::u
 
 } // namespace
 
-core::Result<std::string> spriteSheetRcss(const SkinSpriteSheet& sheet, std::uint32_t imageWidth,
-                                          std::uint32_t imageHeight) {
+Result<std::string> spriteSheetRcss(const SkinSpriteSheet& sheet, std::uint32_t imageWidth,
+                                    std::uint32_t imageHeight) {
   const std::optional<std::uint32_t> across = upscaleOf(imageWidth, sheet.originalWidth);
   const std::optional<std::uint32_t> down = upscaleOf(imageHeight, sheet.originalHeight);
   if (!across || !down || *across != *down) {
-    return core::fail(core::formatMessage(messages::SpriteSheetSizeMismatch, sheet.name, imageWidth,
-                                          imageHeight));
+    return fail(
+        formatMessage(messages::SpriteSheetSizeMismatch, sheet.name, imageWidth, imageHeight));
   }
   const std::uint32_t scale = *across;
   // RmlUi draws a sprite at its size in image pixels divided by the resolution, in dp.
@@ -44,7 +44,7 @@ core::Result<std::string> spriteSheetRcss(const SkinSpriteSheet& sheet, std::uin
     const std::uint64_t right = std::uint64_t{sprite.x} + sprite.width;
     const std::uint64_t bottom = std::uint64_t{sprite.y} + sprite.height;
     if (right > imageWidth / scale || bottom > imageHeight / scale) {
-      return core::fail(core::formatMessage(messages::SpriteOutsideImage, sprite.name, sheet.name));
+      return fail(formatMessage(messages::SpriteOutsideImage, sprite.name, sheet.name));
     }
     rcss += std::format("\t{}: {}px {}px {}px {}px;\n", sprite.name, sprite.x * wide,
                         sprite.y * wide, sprite.width * wide, sprite.height * wide);

@@ -1,7 +1,5 @@
 #include "document/ScriptBridge.hpp"
 
-#include <UiPrompts.hpp>
-
 #include <format>
 #include <span>
 #include <string>
@@ -27,21 +25,9 @@ void bindMessages(ScriptHost& host, UiCore& ui) {
 
 // The texts, the prompts of the device in use and the skins.
 void bindLook(ScriptHost& host, UiCore& ui) {
-  host.prompt = [&ui](std::string_view action) -> std::string {
-    return promptLabel(ui.menu.actionMap(), ui.menu.device, ui.menu.family, action,
-                       *ui.texts.catalog);
-  };
-  host.glyph = [&ui](std::string_view action) -> PromptGlyph {
-    return promptGlyph(ui.menu.actionMap(), ui.menu.device, ui.menu.family, action,
-                       *ui.texts.catalog);
-  };
-  host.text = [&ui](std::string_view key, std::span<const localization::TextArgument> arguments) {
-    return ui.texts.catalog->text(key, arguments);
-  };
-  host.languages = [&ui]() {
-    return std::vector<std::string>{ui.texts.catalog->languages().begin(),
-                                    ui.texts.catalog->languages().end()};
-  };
+  host.prompt = [&ui](std::string_view action) { return ui.host.input.promptLabel(action); };
+  host.glyph = [&ui](std::string_view action) { return ui.host.input.promptGlyph(action); };
+  host.texts = &ui.host.text;
   host.skins = [&ui]() { return ui.look.skins.offered(); };
   host.skinNameKey = [&ui](std::string_view id) -> std::string {
     const Skin* skin = ui.look.skins.find(id);
@@ -51,9 +37,9 @@ void bindLook(ScriptHost& host, UiCore& ui) {
     return ui.look.styler.layoutOption(screen, option);
   };
   host.device = [&ui]() -> std::string {
-    return ui.menu.device == input::DeviceKind::Gamepad ? "gamepad" : "keyboard_mouse";
+    return ui.menu.device.device == UiDevice::Gamepad ? "gamepad" : "keyboard_mouse";
   };
-  host.gamepadFamily = [&ui]() { return std::string{gamepadFamilyName(ui.menu.family)}; };
+  host.gamepadFamily = [&ui]() { return std::string{ui.menu.device.family}; };
 }
 
 // The documents a script shows and hides.

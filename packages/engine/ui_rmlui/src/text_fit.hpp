@@ -1,6 +1,6 @@
 #pragma once
 
-#include <Ui.hpp>
+#include <UiBackend.hpp>
 
 #include <string_view>
 #include <vector>
@@ -18,16 +18,15 @@ namespace dwe::ui {
 // the texts drawn beside it. What a later opaque box covers is hidden, not out of place. A text
 // does not fit when it passes or overlaps one of them by more than one of the original's pixels
 // (3dp); `dpRatio` gives the pixels per dp.
-[[nodiscard]] std::vector<Ui::TextOverflow> findTextOverflows(Rml::ElementDocument& document,
-                                                              std::string_view name, float dpRatio,
-                                                              float windowWidth,
-                                                              float windowHeight);
+[[nodiscard]] std::vector<UiInspection::TextOverflow>
+findTextOverflows(Rml::ElementDocument& document, std::string_view name, float dpRatio,
+                  float windowWidth, float windowHeight);
 
 // What the player sees of a laid out document, or of one element of it, within the window
 // (Ui::drawnRects). `leftOut`, when given, and all it holds are left out, and so are the boxes
 // round it (an ancestor whose box holds it whole: its panel).
-[[nodiscard]] std::vector<Ui::Rect> findDrawnRects(Rml::Element& root, float windowWidth,
-                                                   float windowHeight,
-                                                   Rml::Element* leftOut = nullptr);
+[[nodiscard]] std::vector<UiInspection::Rect> findDrawnRects(Rml::Element& root, float windowWidth,
+                                                             float windowHeight,
+                                                             Rml::Element* leftOut = nullptr);
 
 } // namespace dwe::ui

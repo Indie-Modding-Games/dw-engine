@@ -1,6 +1,6 @@
 #pragma once
 
-#include <PlatformEvents.hpp>
+#include <UiEvent.hpp>
 #include <UiNavigation.hpp>
 
 #include <RmlUi/Core/Context.h>
@@ -21,12 +21,13 @@ namespace dwe::ui {
 // Each handler returns whether the UI takes the event.
 class PointerInput {
 public:
-  bool moved(const platform::MouseMoved& moved, Rml::Context& context, Documents& documents);
+  explicit PointerInput(const HostTime& time) : touchScroll_{time} {}
+
+  bool moved(const PointerMoved& moved, Rml::Context& context, Documents& documents);
   // A right click on an open menu backs out of it, as cancel does: it adds a step.
-  bool buttonChanged(const platform::MouseButtonChanged& button, Rml::Context& context,
+  bool buttonChanged(const PointerButtonChanged& button, Rml::Context& context,
                      const Documents& documents, std::vector<NavCommand>& steps);
-  bool wheel(const platform::MouseWheelMoved& wheel, Rml::Context& context,
-             const Documents& documents);
+  bool wheel(const WheelMoved& wheel, Rml::Context& context, const Documents& documents);
   // The window lost the focus: buttons held now are released where the UI cannot see it. RmlUi
   // forgets them without a click, because the pointer leaves first.
   void focusLost(Rml::Context& context);
@@ -35,8 +36,8 @@ public:
   void tick(double seconds) { touchScroll_.tick(seconds); }
 
 private:
-  void press(platform::MouseButton button, Rml::Context& context);
-  void release(platform::MouseButton button, Rml::Context& context);
+  void press(PointerButton button, Rml::Context& context);
+  void release(PointerButton button, Rml::Context& context);
   // Whether an element is one the player picks: keyboard and gamepad navigation stops on it.
   static bool selectable(const Rml::Element* element);
   static Rml::Element* entryUnderPointer(Rml::Context& context);
@@ -50,7 +51,7 @@ private:
   // The entry under the pointer at its last move: the focus follows the pointer only onto another
   // entry.
   Rml::ObserverPtr<Rml::Element> entry_;
-  std::array<bool, platform::MouseButtonCount> capturedButtons_{};
+  std::array<bool, PointerButtonCount> capturedButtons_{};
   // RmlUi's buttons (left, right, middle) held down, released on a focus loss.
   std::array<bool, 3> rmlButtonsDown_{};
   bool known_ = true;

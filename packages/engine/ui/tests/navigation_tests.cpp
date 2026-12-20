@@ -5,6 +5,7 @@
 
 #include <doctest/doctest.h>
 
+#include <string_view>
 #include <vector>
 
 namespace dwe::ui {
@@ -16,10 +17,24 @@ using platform::GamepadButton;
 constexpr double Tick = 1.0 / 60.0;
 constexpr platform::GamepadId NavigationPad = 7;
 
+class StateActions final : public ActionInput {
+public:
+  explicit StateActions(const input::InputState& state) : state_{&state} {}
+  [[nodiscard]] bool isDown(std::string_view action) const override {
+    return state_->isDown(action);
+  }
+  [[nodiscard]] bool wasPressed(std::string_view action) const override {
+    return state_->wasPressed(action);
+  }
+
+private:
+  const input::InputState* state_;
+};
+
 // Runs one logic tick: navigation reads the input, then the tick closes.
 std::vector<NavCommand> tick(Navigation& navigation, input::InputState& input) {
   std::vector<NavCommand> steps;
-  navigation.tick(input, Tick, steps);
+  navigation.tick(StateActions{input}, Tick, steps);
   input.endTick();
   return steps;
 }

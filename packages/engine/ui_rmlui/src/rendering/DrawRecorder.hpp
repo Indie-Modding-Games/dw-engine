@@ -1,13 +1,11 @@
 #pragma once
 
-#include <CoreMath.hpp>
-#include <RhiTypes.hpp>
-#include <UiRenderer.hpp>
-#include <UiRendererImpl.hpp>
+#include <UiHostGfx.hpp>
 
 #include <RmlUi/Core/Types.h>
 #include <RmlUi/Core/Vertex.h>
 
+#include <array>
 #include <map>
 #include <memory>
 
@@ -16,11 +14,11 @@
 namespace dwe::ui {
 
 // The geometry RmlUi compiles and the draws of each frame, with the scissor and transform each
-// draw had, recorded for the UiRenderer. Headless, nothing is kept.
+// draw had, recorded for the host. Headless, nothing is kept.
 class DrawRecorder {
 public:
-  DrawRecorder(UiRenderer::Impl* gpu, const TextureStore& textures)
-      : gpu_{gpu}, textures_{&textures} {}
+  DrawRecorder(HostGfx& gfx, const TextureStore& textures, const HostLog& log)
+      : gfx_{&gfx}, textures_{&textures}, log_{&log} {}
 
   // Forgets the last frame's draws.
   void beginFrame();
@@ -34,12 +32,13 @@ public:
   void setTransform(const Rml::Matrix4f* transform);
 
 private:
-  UiRenderer::Impl* gpu_;
+  HostGfx* gfx_;
   const TextureStore* textures_;
+  const HostLog* log_;
   std::map<Rml::CompiledGeometryHandle, std::shared_ptr<const UiGeometry>> geometries_;
   bool scissorEnabled_ = false;
-  rhi::Rect scissor_;
-  glm::mat4 transform_{1.0F};
+  UiScissor scissor_;
+  std::array<float, 16> transform_ = IdentityTransform;
 };
 
 } // namespace dwe::ui

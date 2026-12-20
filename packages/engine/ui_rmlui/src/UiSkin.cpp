@@ -1,8 +1,6 @@
-#include <CoreMessage.hpp>
-#include <CoreYaml.hpp>
+#include <UiHostTypes.hpp>
 #include <UiPlainName.hpp>
 #include <UiSkin.hpp>
-#include <YamlReader.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -27,7 +25,7 @@ bool isStyleName(std::string_view name) {
          });
 }
 
-std::string styleName(assets::YamlReader& reader, const core::YamlNode& node) {
+std::string styleName(YamlReader& reader, const YamlNode& node) {
   std::string name = reader.text(node);
   if (reader.ok() && !isStyleName(name)) {
     reader.fail(node, messages::BadStyleName);
@@ -35,8 +33,8 @@ std::string styleName(assets::YamlReader& reader, const core::YamlNode& node) {
   return name;
 }
 
-std::optional<assets::AssetId> assetId(assets::YamlReader& reader, const core::YamlNode& node) {
-  auto id = assets::AssetId::parse(reader.text(node));
+std::optional<AssetId> assetId(YamlReader& reader, const YamlNode& node) {
+  auto id = AssetId::parse(reader.text(node));
   if (!id) {
     reader.fail(node, id.error().message);
     return std::nullopt;
@@ -44,10 +42,9 @@ std::optional<assets::AssetId> assetId(assets::YamlReader& reader, const core::Y
   return std::move(*id);
 }
 
-std::vector<assets::AssetId> assetIds(assets::YamlReader& reader, const core::YamlNode& node,
-                                      std::string_view what) {
-  std::vector<assets::AssetId> ids;
-  for (const core::YamlNode& item : reader.sequence(node, what)) {
+std::vector<AssetId> assetIds(YamlReader& reader, const YamlNode& node, std::string_view what) {
+  std::vector<AssetId> ids;
+  for (const YamlNode& item : reader.sequence(node, what)) {
     if (auto id = assetId(reader, item)) {
       ids.push_back(std::move(*id));
     }
@@ -55,19 +52,19 @@ std::vector<assets::AssetId> assetIds(assets::YamlReader& reader, const core::Ya
   return ids;
 }
 
-SkinScreen readScreen(assets::YamlReader& reader, const core::YamlNode& node) {
+SkinScreen readScreen(YamlReader& reader, const YamlNode& node) {
   SkinScreen screen;
   reader.expectKeys(node, messages::SkinScreenWhat, {}, {"styles", "document"});
-  if (const core::YamlNode* styles = node.find("styles")) {
+  if (const YamlNode* styles = node.find("styles")) {
     screen.styles = assetIds(reader, *styles, messages::SkinStylesWhat);
   }
-  if (const core::YamlNode* document = node.find("document")) {
+  if (const YamlNode* document = node.find("document")) {
     screen.document = assetId(reader, *document);
   }
   return screen;
 }
 
-SkinSprite readSprite(assets::YamlReader& reader, const core::YamlEntry& entry) {
+SkinSprite readSprite(YamlReader& reader, const YamlEntry& entry) {
   const auto values = reader.sequence(entry.value, messages::SpriteRectangleWhat, RectangleValues);
   SkinSprite sprite{.name = entry.key, .x = 0, .y = 0, .width = 0, .height = 0};
   if (!isStyleName(entry.key)) {
@@ -85,8 +82,7 @@ SkinSprite readSprite(assets::YamlReader& reader, const core::YamlEntry& entry) 
   return sprite;
 }
 
-void readOriginalSize(assets::YamlReader& reader, const core::YamlNode& node,
-                      SkinSpriteSheet& sheet) {
+void readOriginalSize(YamlReader& reader, const YamlNode& node, SkinSpriteSheet& sheet) {
   const auto values = reader.sequence(node, messages::OriginalSizeWhat, SizeValues);
   if (values.size() != SizeValues) {
     return;
@@ -99,8 +95,7 @@ void readOriginalSize(assets::YamlReader& reader, const core::YamlNode& node,
 }
 
 // The columns mirrored past the image's left and right edges (ImageReference::mirrorLeft).
-void readMirrorSides(assets::YamlReader& reader, const core::YamlNode& node,
-                     SkinSpriteSheet& sheet) {
+void readMirrorSides(YamlReader& reader, const YamlNode& node, SkinSpriteSheet& sheet) {
   const auto values = reader.sequence(node, messages::MirrorSidesWhat, SizeValues);
   if (values.size() != SizeValues) {
     return;
@@ -108,19 +103,18 @@ void readMirrorSides(assets::YamlReader& reader, const core::YamlNode& node,
   const auto left = reader.integer<std::uint32_t>(values[0]);
   const auto right = reader.integer<std::uint32_t>(values[1]);
   if (reader.ok() && (left > MaxMirroredColumns || right > MaxMirroredColumns)) {
-    reader.fail(node, core::formatMessage(messages::TooManyMirroredColumns, MaxMirroredColumns));
+    reader.fail(node, formatMessage(messages::TooManyMirroredColumns, MaxMirroredColumns));
     return;
   }
   sheet.image.mirrorLeft = left;
   sheet.image.mirrorRight = right;
 }
 
-std::optional<SkinSpriteSheet> readSpriteSheet(assets::YamlReader& reader,
-                                               const core::YamlNode& node) {
+std::optional<SkinSpriteSheet> readSpriteSheet(YamlReader& reader, const YamlNode& node) {
   reader.expectKeys(node, messages::SpriteSheetWhat, {"name", "image", "sprites"},
                     {"palette", "original_size", "dp_per_pixel", "upscale", "mirror_sides"});
   std::string name = styleName(reader, reader.field(node, "name"));
-  std::optional<assets::AssetId> image = assetId(reader, reader.field(node, "image"));
+  std::optional<AssetId> image = assetId(reader, reader.field(node, "image"));
   if (!image) {
     return std::nullopt;
   }
@@ -130,36 +124,35 @@ std::optional<SkinSpriteSheet> readSpriteSheet(assets::YamlReader& reader,
                         .originalHeight = std::nullopt,
                         .dpPerPixel = DefaultDpPerPixel,
                         .sprites = {}};
-  if (const core::YamlNode* palette = node.find("palette")) {
+  if (const YamlNode* palette = node.find("palette")) {
     sheet.image.palette = reader.integer<std::uint32_t>(*palette);
   }
-  if (const core::YamlNode* upscale = node.find("upscale")) {
+  if (const YamlNode* upscale = node.find("upscale")) {
     const std::string mode = reader.text(*upscale);
     if (reader.ok() && mode != SmoothUpscaleName) {
-      reader.fail(*upscale, core::formatMessage(messages::UnknownSheetUpscale, mode));
+      reader.fail(*upscale, formatMessage(messages::UnknownSheetUpscale, mode));
     }
     sheet.smooth = reader.ok();
   }
-  if (const core::YamlNode* sides = node.find("mirror_sides")) {
+  if (const YamlNode* sides = node.find("mirror_sides")) {
     readMirrorSides(reader, *sides, sheet);
   }
-  if (const core::YamlNode* size = node.find("original_size")) {
+  if (const YamlNode* size = node.find("original_size")) {
     readOriginalSize(reader, *size, sheet);
   }
-  if (const core::YamlNode* scale = node.find("dp_per_pixel")) {
+  if (const YamlNode* scale = node.find("dp_per_pixel")) {
     sheet.dpPerPixel = reader.number(*scale);
     if (reader.ok() && (!std::isfinite(sheet.dpPerPixel) || sheet.dpPerPixel < MinDpPerPixel ||
                         sheet.dpPerPixel > MaxDpPerPixel)) {
-      reader.fail(*scale, core::formatMessage(messages::DpPerPixelOutOfRange, MinDpPerPixel,
-                                              MaxDpPerPixel));
+      reader.fail(*scale,
+                  formatMessage(messages::DpPerPixelOutOfRange, MinDpPerPixel, MaxDpPerPixel));
     }
   }
-  const core::YamlNode& sprites = reader.field(node, "sprites");
+  const YamlNode& sprites = reader.field(node, "sprites");
   if (reader.ok() && (!sprites.isMapping() || sprites.entries().empty())) {
     reader.fail(sprites, messages::NoSprites);
   }
-  for (const core::YamlEntry& entry :
-       reader.ok() ? sprites.entries() : std::span<const core::YamlEntry>{}) {
+  for (const YamlEntry& entry : reader.ok() ? sprites.entries() : std::span<const YamlEntry>{}) {
     sheet.sprites.push_back(readSprite(reader, entry));
   }
   return sheet;
@@ -173,23 +166,23 @@ bool isElementId(std::string_view id) {
   });
 }
 
-SkinElementClasses readElementClasses(assets::YamlReader& reader, const core::YamlNode& node) {
+SkinElementClasses readElementClasses(YamlReader& reader, const YamlNode& node) {
   SkinElementClasses classes;
   if (!node.isMapping()) {
     reader.fail(node, messages::DocumentClassesNotMapping);
     return classes;
   }
-  for (const core::YamlEntry& entry : node.entries()) {
+  for (const YamlEntry& entry : node.entries()) {
     if (!isElementId(entry.key)) {
       reader.fail(entry.value, messages::BadElementId);
     }
     std::vector<std::string>& names = classes[entry.key];
-    const std::span<const core::YamlNode> items =
+    const std::span<const YamlNode> items =
         reader.sequence(entry.value, messages::ElementClassesWhat);
     if (reader.ok() && items.empty()) {
       reader.fail(entry.value, messages::NoElementClasses);
     }
-    for (const core::YamlNode& item : items) {
+    for (const YamlNode& item : items) {
       std::string name = styleName(reader, item);
       if (!std::ranges::contains(names, name)) {
         names.push_back(std::move(name));
@@ -199,12 +192,12 @@ SkinElementClasses readElementClasses(assets::YamlReader& reader, const core::Ya
   return classes;
 }
 
-void readDocumentClasses(assets::YamlReader& reader, const core::YamlNode& node, Skin& skin) {
+void readDocumentClasses(YamlReader& reader, const YamlNode& node, Skin& skin) {
   if (!node.isMapping()) {
     reader.fail(node, messages::DocumentClassesNotMapping);
     return;
   }
-  for (const core::YamlEntry& entry : node.entries()) {
+  for (const YamlEntry& entry : node.entries()) {
     if (!isPlainName(entry.key)) {
       reader.fail(entry.value, messages::BadSkinName);
     }
@@ -212,13 +205,13 @@ void readDocumentClasses(assets::YamlReader& reader, const core::YamlNode& node,
   }
 }
 
-SkinScreenLayout readScreenLayout(assets::YamlReader& reader, const core::YamlNode& node) {
+SkinScreenLayout readScreenLayout(YamlReader& reader, const YamlNode& node) {
   SkinScreenLayout options;
   if (!node.isMapping()) {
     reader.fail(node, messages::LayoutNotMapping);
     return options;
   }
-  for (const core::YamlEntry& entry : node.entries()) {
+  for (const YamlEntry& entry : node.entries()) {
     if (!isPlainName(entry.key)) {
       reader.fail(entry.value, messages::BadSkinName);
     }
@@ -227,12 +220,12 @@ SkinScreenLayout readScreenLayout(assets::YamlReader& reader, const core::YamlNo
   return options;
 }
 
-void readLayout(assets::YamlReader& reader, const core::YamlNode& node, Skin& skin) {
+void readLayout(YamlReader& reader, const YamlNode& node, Skin& skin) {
   if (!node.isMapping()) {
     reader.fail(node, messages::LayoutNotMapping);
     return;
   }
-  for (const core::YamlEntry& entry : node.entries()) {
+  for (const YamlEntry& entry : node.entries()) {
     if (!isPlainName(entry.key)) {
       reader.fail(entry.value, messages::BadSkinName);
     }
@@ -240,12 +233,12 @@ void readLayout(assets::YamlReader& reader, const core::YamlNode& node, Skin& sk
   }
 }
 
-void readScreens(assets::YamlReader& reader, const core::YamlNode& node, Skin& skin) {
+void readScreens(YamlReader& reader, const YamlNode& node, Skin& skin) {
   if (!node.isMapping()) {
     reader.fail(node, messages::ScreensNotMapping);
     return;
   }
-  for (const core::YamlEntry& entry : node.entries()) {
+  for (const YamlEntry& entry : node.entries()) {
     if (!isPlainName(entry.key)) {
       reader.fail(entry.value, messages::BadSkinName);
     }
@@ -253,15 +246,15 @@ void readScreens(assets::YamlReader& reader, const core::YamlNode& node, Skin& s
   }
 }
 
-void readSpriteSheets(assets::YamlReader& reader, const core::YamlNode& node, Skin& skin) {
-  for (const core::YamlNode& sheet : reader.sequence(node, messages::SpriteSheetsWhat)) {
+void readSpriteSheets(YamlReader& reader, const YamlNode& node, Skin& skin) {
+  for (const YamlNode& sheet : reader.sequence(node, messages::SpriteSheetsWhat)) {
     if (auto read = readSpriteSheet(reader, sheet)) {
       skin.spriteSheets.push_back(std::move(*read));
     }
   }
 }
 
-void readCursorHotspot(assets::YamlReader& reader, const core::YamlNode& node, Skin& skin) {
+void readCursorHotspot(YamlReader& reader, const YamlNode& node, Skin& skin) {
   const auto values = reader.sequence(node, messages::HotspotWhat, SizeValues);
   if (values.size() == SizeValues) {
     skin.cursorHotspotX = reader.integer<std::uint32_t>(values[0]);
@@ -279,21 +272,21 @@ void resolveRelativeIds(Skin& skin) {
     return;
   }
   const std::string prefix = std::string{SkinsFolder} + skin.id + "/";
-  const auto absolutize = [&](assets::AssetId& id) {
+  const auto absolutize = [&](AssetId& id) {
     const std::string_view text = id.str();
     if (text.starts_with(SkinsFolder)) {
       return;
     }
-    if (auto joined = assets::AssetId::parse(prefix + std::string{text})) {
+    if (auto joined = AssetId::parse(prefix + std::string{text})) {
       id = std::move(*joined);
     }
   };
-  for (assets::AssetId& id : skin.theme) {
+  for (AssetId& id : skin.theme) {
     absolutize(id);
   }
   for (auto& [screenName, screen] : skin.screens) {
     static_cast<void>(screenName);
-    for (assets::AssetId& id : screen.styles) {
+    for (AssetId& id : screen.styles) {
       absolutize(id);
     }
     if (screen.document) {
@@ -307,60 +300,60 @@ void resolveRelativeIds(Skin& skin) {
 
 } // namespace
 
-core::Result<Skin> parseSkin(std::string_view yaml) {
-  auto tree = core::parseYaml(yaml);
+Result<Skin> parseSkin(std::string_view yaml) {
+  auto tree = parseYaml(yaml);
   if (!tree) {
     return std::unexpected{tree.error()};
   }
-  assets::YamlReader reader;
+  YamlReader reader;
   Skin skin;
   reader.expectKeys(*tree, messages::SkinWhat, {"id", "name"},
                     {"extends", "theme", "screens", "sprite_sheets", "document_classes", "layout",
                      "cursor", "cursor_hotspot", "hidden"});
   skin.id = plainName(reader, reader.field(*tree, "id"), messages::BadSkinName);
   skin.nameKey = reader.text(reader.field(*tree, "name"));
-  if (const core::YamlNode* extends = tree->find("extends")) {
+  if (const YamlNode* extends = tree->find("extends")) {
     skin.extends = plainName(reader, *extends, messages::BadSkinName);
   }
-  if (const core::YamlNode* hidden = tree->find("hidden")) {
+  if (const YamlNode* hidden = tree->find("hidden")) {
     skin.hidden = reader.boolean(*hidden);
   }
-  if (const core::YamlNode* theme = tree->find("theme")) {
+  if (const YamlNode* theme = tree->find("theme")) {
     skin.theme = assetIds(reader, *theme, messages::SkinThemeWhat);
   }
-  if (const core::YamlNode* screens = tree->find("screens")) {
+  if (const YamlNode* screens = tree->find("screens")) {
     readScreens(reader, *screens, skin);
   }
-  if (const core::YamlNode* sheets = tree->find("sprite_sheets")) {
+  if (const YamlNode* sheets = tree->find("sprite_sheets")) {
     readSpriteSheets(reader, *sheets, skin);
   }
-  if (const core::YamlNode* classes = tree->find("document_classes")) {
+  if (const YamlNode* classes = tree->find("document_classes")) {
     readDocumentClasses(reader, *classes, skin);
   }
-  if (const core::YamlNode* layout = tree->find("layout")) {
+  if (const YamlNode* layout = tree->find("layout")) {
     readLayout(reader, *layout, skin);
   }
-  if (const core::YamlNode* cursor = tree->find("cursor")) {
+  if (const YamlNode* cursor = tree->find("cursor")) {
     skin.cursor = assetId(reader, *cursor);
   }
-  if (const core::YamlNode* hotspot = tree->find("cursor_hotspot")) {
+  if (const YamlNode* hotspot = tree->find("cursor_hotspot")) {
     readCursorHotspot(reader, *hotspot, skin);
   }
   resolveRelativeIds(skin);
   return reader.finish(std::move(skin), messages::SkinContext);
 }
 
-core::Result<SkinChoice> parseSkinChoice(std::string_view yaml) {
-  auto tree = core::parseYaml(yaml);
+Result<SkinChoice> parseSkinChoice(std::string_view yaml) {
+  auto tree = parseYaml(yaml);
   if (!tree) {
     return std::unexpected{tree.error()};
   }
-  assets::YamlReader reader;
+  YamlReader reader;
   reader.expectKeys(*tree, messages::SkinChoiceContext, {"default"}, {"fallback"});
   SkinChoice choice{.preferred =
                         plainName(reader, reader.field(*tree, "default"), messages::BadSkinName),
                     .fallback = std::nullopt};
-  if (const core::YamlNode* fallback = tree->find("fallback")) {
+  if (const YamlNode* fallback = tree->find("fallback")) {
     choice.fallback = plainName(reader, *fallback, messages::BadSkinName);
   }
   return reader.finish(std::move(choice), messages::SkinChoiceContext);

@@ -135,17 +135,46 @@ fails before anything compiles.
 
 ### The UI backend {#ui-backend}
 
-The UI is two modules, so that a UI can bring its own backend. `ui` is runtime-neutral: the `Ui` facade the app
-holds, its value types, the contract, the bitmap fonts, glyphs, images and the draw-list renderer. `ui_rmlui` is the
-RmlUi + Lua backend: documents, skins, fonts, scripts and addons. Each facet of `Ui` forwards to its group of calls of
+The UI is two modules, so that a UI can bring its own backend. `ui` is runtime-neutral: the `Ui` facade the app holds,
+its value types, the contract, the bitmap fonts, glyphs, images and the draw-list renderer. `ui_rmlui` is the RmlUi +
+Lua backend: documents, skins, fonts, scripts and addons. Each facet of `Ui` forwards to its group of calls of
 `ui::Backend` (`UiBackend.hpp`), a C++ interface with the shape of the backend's future C table; `RmlUiBackend`
-implements it, and `RmlUiBackend::createUi` makes the `Ui` the app holds. Only the app (and the contract, for the
-backend's own Lua API) depends on `ui_rmlui`; the rest of the game uses `ui`.
+implements it, and `ui::createUi(desc, RmlUiBackend::entry())` makes the `Ui` the app holds. Only the app (and the
+contract, for the backend's own Lua API) depends on `ui_rmlui`; the rest of the game uses `ui`.
 
 The lint's `ui-backend` rule fails when a source of `ui` includes RmlUi, sol2, Lua or the script module, with no
 baseline. `packages/tooling/ci/ui_classify.yaml` gives every C++ file of both modules a class: A neutral, B backend,
 C split between the two. `ui` holds only A and C files and `ui_rmlui` only B and C ones; a new file gets a line there
 (the lint's tests check both). Code of `ui` that needs the backend asks for it through `ui::Backend`.
+
+### Backend isolation {#backend-isolation}
+
+`ui_rmlui` is meant to leave dwe for a repository of its own, so it reaches dwe only through `ui`. The lint's
+`backend-isolation` rule fails when a source of `ui_rmlui` includes anything of dwe but the headers of `ui` that
+`ui_classify.yaml` marks `backend_facing`: the `ui::Backend` call groups, the host interfaces and the types they
+carry, the C++ twin of the future C header. The standard library, the backend's third parties (RmlUi, sol2, Lua,
+FreeType, SheenBidi, glm) and the `script` library (the Lua sandbox, linked as a library) are fine. A backend-facing
+header itself includes only other backend-facing headers and the `host_values` the same file lists: plain values
+and helpers without state, such as `core::Result` or an asset id. Files, texts, drawing, input, the clock and the log
+come through the host interfaces. The rule ignores the backend's tests and has no baseline entries left; the lint's
+tests keep it that way.
+
+`ui::UiHost` (`UiHost.hpp`) is what the backend gets from `BackendDesc::host`. `UiBackendHost` builds it from the
+`UiDesc` the app passes to `ui::createUi`, owns it and outlives the backend. Each interface is abstract, with the
+shape of a future C table:
+
+| Interface | Header | What the backend gets | The host side |
+|---|---|---|---|
+| `HostFiles` | `UiHostFiles.hpp` | pack files by asset id, the engine code rules, images | `PackFiles` over the asset index |
+| `HostLog` | `UiHostLog.hpp` | the log | `ProcessLog` |
+| `HostTime` | `UiHostTime.hpp` | seconds since start | `AppClock` |
+| `HostText` | `UiHostText.hpp` | texts by key with arguments, the languages, upper and lower case, numbers | `CatalogText` over the text catalog |
+| `HostInput` | `UiHostInput.hpp` | the player's actions, the device in use, the button prompts of its controls | `InputFeed`, bound to the frame's input |
+| `HostGfx` | `UiHostGfx.hpp` | textures, geometry, the frame's draws, image smoothing, the cursor | `RendererGfx` over the UI renderer |
+
+Platform events reach the backend as `ui::UiEvent` values (`UiEvent.hpp`), turned from the platform's by `UiFrame`.
+The finger drag and fling over a list is `ui::TouchFling` (`UiTouchFling.hpp`), a helper of `ui` the backend adapts
+its lists to.
 
 ## Limits
 

@@ -2,10 +2,7 @@
 
 #include <InputState.hpp>
 #include <PlatformEvents.hpp>
-#include <UiBackendCalls.hpp>
-#include <UiCommand.hpp>
-#include <UiTypes.hpp>
-#include <UiValue.hpp>
+#include <UiFrameCalls.hpp>
 
 #include <cstddef>
 #include <optional>
@@ -15,24 +12,7 @@
 
 namespace dwe::ui {
 
-// The calls UiFrame forwards to the backend (Backend::frame).
-class FrameCalls : public BackendCalls {
-public:
-  virtual bool handleEvent(const platform::Event& event) = 0;
-  virtual void tick(const input::InputState& input, double seconds) = 0;
-  virtual void update() = 0;
-  [[nodiscard]] virtual bool capturesInput() const = 0;
-  [[nodiscard]] virtual bool hasModal() const = 0;
-  virtual void setDirectionsFree(bool free) = 0;
-  [[nodiscard]] virtual std::vector<std::string> promptActions() const = 0;
-  [[nodiscard]] virtual std::optional<ScreenArea> editingField() const = 0;
-  [[nodiscard]] virtual std::vector<UiCommand> takeCommands() = 0;
-  [[nodiscard]] virtual UiValue reported(std::string_view name) const = 0;
-  [[nodiscard]] virtual std::vector<UiCue> takeCues() = 0;
-  virtual void setSetting(std::string_view name, UiValue value) = 0;
-  [[nodiscard]] virtual UiValue setting(std::string_view name) const = 0;
-  virtual std::size_t fireEvent(std::string_view event, const UiArguments& table) = 0;
-};
+class InputFeed;
 
 // What passes between the app and the Ui every frame: the platform's events and the input in, the
 // layout and drawing, and the menus' commands, cues, reports, settings and events.
@@ -94,10 +74,11 @@ public:
   std::size_t fireEvent(std::string_view event, const UiArguments& table);
 
 protected:
-  explicit UiFrame(FrameCalls& calls) : calls_{calls} {}
+  UiFrame(FrameCalls& calls, InputFeed& input) : calls_{calls}, input_{input} {}
 
 private:
   FrameCalls& calls_;
+  InputFeed& input_;
 };
 
 } // namespace dwe::ui

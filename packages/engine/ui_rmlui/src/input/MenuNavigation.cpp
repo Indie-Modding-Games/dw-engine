@@ -1,6 +1,6 @@
 #include "input/MenuNavigation.hpp"
 
-#include <Ui.hpp>
+#include <UiBackend.hpp>
 #include <UiDocumentNames.hpp>
 
 #include <RmlUi/Core/Input.h>
@@ -56,11 +56,6 @@ bool isDirection(NavCommand command) {
 
 } // namespace
 
-const input::ActionMap& MenuNavigation::actionMap() const {
-  static const input::ActionMap defaults = input::defaultActionMap();
-  return input != nullptr ? input->actionMap() : defaults;
-}
-
 void MenuNavigation::step(NavCommand command, Rml::Context& context, Documents& documents,
                           CommandQueue& queue) {
   Document* modal = documents.topModal();
@@ -97,24 +92,22 @@ void MenuNavigation::step(NavCommand command, Rml::Context& context, Documents& 
   // A tab step that the document does not take does nothing: a page without tabs ignores it.
 }
 
-void MenuNavigation::tick(const input::InputState& state, double seconds, Rml::Context& context,
+void MenuNavigation::tick(const HostInput& input, double seconds, Rml::Context& context,
                           Documents& documents, CommandQueue& queue) {
-  input = &state;
   capturedThisTick = false;
-  if (state.devices().lastDevice() != device || state.devices().lastGamepadFamily() != family) {
-    device = state.devices().lastDevice();
-    family = state.devices().lastGamepadFamily();
+  if (input.deviceInUse() != device) {
+    device = input.deviceInUse();
     documents.forEachVisible(
         [](Document& document) { document.element->callHandler("on_device"); });
   }
   std::vector<NavCommand> steps = std::exchange(pendingSteps, {});
-  navigation.tick(state, seconds, steps);
+  navigation.tick(input, seconds, steps);
   if (directionsFree) {
     std::erase_if(steps, isDirection);
   }
   // Without a game menu to open (the title, a movie, a naming box), Start does what the
   // original's Start does there, the same as `menu`; in a game the app takes it to pause.
-  if (menuDocument.empty() && state.wasPressed("pause") && !state.wasPressed("menu")) {
+  if (menuDocument.empty() && input.wasPressed("pause") && !input.wasPressed("menu")) {
     steps.push_back(NavCommand::Menu);
   }
   for (const NavCommand command : steps) {

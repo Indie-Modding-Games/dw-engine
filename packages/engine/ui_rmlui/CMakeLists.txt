@@ -79,7 +79,7 @@ dwe_add_module(ui_rmlui
         src/text_fit/TextOverflows.cpp
         src/touch_scroll/rml_touch_scroll.cpp
         src/whole_words.cpp
-    DEPS ui core platform input input_gamepad input_touch assets render script
+    DEPS ui script
     # FreeType reads which characters each loaded font has (FontEngine.cpp: the fallback chains).
     PRIVATE_LIBS RmlUi::RmlUi sol2::sol2 Freetype::Freetype SheenBidi::SheenBidi ${LUA_LIBRARIES}
     # The image tests write indexed PNGs and KTX2 textures; the glyph tests draw the pack's fonts.

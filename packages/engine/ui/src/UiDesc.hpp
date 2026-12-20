@@ -1,29 +1,31 @@
 #pragma once
 
-#include <AssetsImage.hpp>
+#include <AssetId.hpp>
+#include <CoreError.hpp>
 #include <LocalizationCatalog.hpp>
-#include <ScriptVm.hpp>
+#include <UiHostTypes.hpp>
 #include <VirtualFileSystem.hpp>
 
-#include <cstdint>
 #include <functional>
 #include <optional>
 
 namespace dwe::ui {
 
-// The mouse cursor a skin asks the app to install: an RGBA image (the same layout as assets::Image)
-// and the click point (hotX, hotY) from its top-left corner, in image pixels. The app turns it into
-// a system cursor; nothing (nullopt) means the skin lets the OS arrow show.
-struct UiCursor {
-  assets::Image image;
-  std::uint32_t hotX = 0;
-  std::uint32_t hotY = 0;
-};
-
 // Draws the UI's geometry. The headless UI (tests, tools) draws nothing; the game passes one built
 // on render.
 class UiRenderer;
 
+// Whether the Lua, or the inline Lua of a document, that an asset holds may run as the engine. The
+// game passes script::checkEngineScript and script::checkEngineDocument.
+using EngineCodeRule = core::Result<void> (*)(const assets::VirtualFileSystem& files,
+                                              const assets::AssetId& id);
+
+struct EngineCodeRules {
+  EngineCodeRule scripts = nullptr;
+  EngineCodeRule documents = nullptr;
+};
+
+// What the app gives the UI: the services the host offers its backend, and the area it covers.
 struct UiDesc {
   // Where documents, styles, scripts and fonts are read from, by asset id. Must outlive the UI.
   const assets::VirtualFileSystem* files = nullptr;
@@ -41,13 +43,12 @@ struct UiDesc {
   bool hotReload = false;
   // Seconds from a monotonic clock, for animations and transitions; a steady clock when empty.
   std::function<double()> clock;
-  // What the documents' scripts may use. A call from the UI and everything it causes (handlers of
-  // the elements it clicks, documents it shows) share one instruction budget.
-  script::ScriptLimits scripts;
   // Called whenever the current skin changes (once with the starting skin, then on every
   // Ui::setSkin) with the cursor that skin shows, or nullopt for the system arrow. The app turns
   // the image into a system cursor. When unset, the UI changes no cursor.
   std::function<void(std::optional<UiCursor> cursor)> cursor;
+  // Which packs may provide code that runs as the engine. Required.
+  EngineCodeRules engineCode;
 };
 
 } // namespace dwe::ui

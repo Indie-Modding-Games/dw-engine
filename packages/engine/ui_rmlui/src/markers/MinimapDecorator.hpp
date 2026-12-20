@@ -1,7 +1,8 @@
 #pragma once
 
-#include <LocalizationCatalog.hpp>
-#include <Ui.hpp>
+#include <UiBackend.hpp>
+#include <UiHostLog.hpp>
+#include <UiHostText.hpp>
 #include <UiMinimap.hpp>
 
 #include <RmlUi/Core/ElementDocument.h>
@@ -30,7 +31,7 @@ struct MinimapShown {
 // RmlUi starts (its property parsers are RmlUi's), it outlives Rml::Shutdown.
 class MinimapDecorator {
 public:
-  MinimapDecorator() = default;
+  explicit MinimapDecorator(const HostLog& log) : log_{&log} {}
   ~MinimapDecorator() = default;
   MinimapDecorator(const MinimapDecorator&) = delete;
   MinimapDecorator& operator=(const MinimapDecorator&) = delete;
@@ -43,13 +44,14 @@ public:
   // Shows a map's minimap in place of the one shown; a map without a walkable cell shows none.
   void show(const MinimapGrid& grid, std::string_view mapNameKey, TextureSources& sources);
   // Writes the map's name in a document's name element, if it has one.
-  void showName(Rml::ElementDocument& document, const localization::Catalog& texts,
+  void showName(Rml::ElementDocument& document, const HostText& texts,
                 WholeWords& wholeWords) const;
   // Centres the disc on the player.
   void follow(const MinimapMarker& player);
   [[nodiscard]] const MinimapShown* shown() const { return shown_ ? &*shown_ : nullptr; }
 
 private:
+  const HostLog* log_;
   MinimapDiscState disc_;
   std::unique_ptr<MinimapDiscInstancer> instancer_;
   std::optional<MinimapShown> shown_;

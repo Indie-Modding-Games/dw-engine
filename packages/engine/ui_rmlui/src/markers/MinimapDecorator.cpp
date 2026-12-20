@@ -1,6 +1,5 @@
 #include "markers/MinimapDecorator.hpp"
 
-#include <CoreLog.hpp>
 #include <UiDocumentNames.hpp>
 
 #include <RmlUi/Core/Core.h>
@@ -44,12 +43,12 @@ void MinimapDecorator::show(const MinimapGrid& grid, std::string_view mapNameKey
     };
     sources.setGenerated(name, std::move(built->image));
   } else {
-    core::logWarning("ui: the map {} has no walkable cell for the minimap", mapNameKey);
+    log_->warning("ui: the map {} has no walkable cell for the minimap", mapNameKey);
   }
   disc_.source = shown_ ? shown_->source : std::string{};
 }
 
-void MinimapDecorator::showName(Rml::ElementDocument& document, const localization::Catalog& texts,
+void MinimapDecorator::showName(Rml::ElementDocument& document, const HostText& texts,
                                 WholeWords& wholeWords) const {
   Rml::Element* name = document.GetElementById(Rml::String{hud::MinimapName});
   if (name == nullptr) {

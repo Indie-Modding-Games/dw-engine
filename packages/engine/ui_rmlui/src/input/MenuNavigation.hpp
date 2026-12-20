@@ -1,8 +1,6 @@
 #pragma once
 
-#include <ActionMap.hpp>
-#include <InputState.hpp>
-#include <PlatformEvents.hpp>
+#include <UiHostInput.hpp>
 #include <UiNavigation.hpp>
 
 #include <RmlUi/Core/Context.h>
@@ -27,15 +25,12 @@ struct MenuNavigation {
   // The stick walks the partner (the menu is touched): the directions are not the menu's.
   bool directionsFree = false;
   bool capturedThisTick = false;
-  const input::InputState* input = nullptr;
-  input::DeviceKind device = input::DeviceKind::KeyboardMouse;
-  platform::GamepadFamily family = platform::GamepadFamily::Generic;
+  // The device of the last tick: a change tells the shown documents (on_device).
+  DeviceInUse device;
 
-  void tick(const input::InputState& state, double seconds, Rml::Context& context,
-            Documents& documents, CommandQueue& queue);
+  void tick(const HostInput& input, double seconds, Rml::Context& context, Documents& documents,
+            CommandQueue& queue);
   void step(NavCommand command, Rml::Context& context, Documents& documents, CommandQueue& queue);
-  // The player's controls, or the default ones before the first tick.
-  [[nodiscard]] const input::ActionMap& actionMap() const;
 };
 
 } // namespace dwe::ui

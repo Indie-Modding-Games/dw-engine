@@ -1,8 +1,8 @@
 #pragma once
 
-#include <CoreError.hpp>
-#include <CoreLog.hpp>
 #include <ScriptVm.hpp>
+#include <UiHostLog.hpp>
+#include <UiHostTypes.hpp>
 
 #include <sol/sol.hpp>
 
@@ -25,17 +25,17 @@ namespace dwe::ui {
 // their arguments and run inside one lua_pcall (call()).
 class ScriptRunner {
 public:
-  explicit ScriptRunner(script::ScriptVm& vm) : vm_{&vm} {}
+  ScriptRunner(script::ScriptVm& vm, const HostLog& log) : vm_{&vm}, log_{&log} {}
 
   // Compiles Lua source as text in an environment.
-  core::Result<sol::protected_function> compile(std::string_view source, std::string_view chunkName,
-                                                const sol::environment& environment);
+  Result<sol::protected_function> compile(std::string_view source, std::string_view chunkName,
+                                          const sol::environment& environment);
 
   // Calls a function with the arguments (elements, events, strings, numbers). Only the outermost
   // call gets a fresh instruction budget: a handler that clicks an element or shows a document runs
   // other handlers inside its own call, and those must not refill its budget.
   template <typename... Arguments>
-  core::Result<LuaCallResult> call(const LuaCallee& callee, const Arguments&... arguments);
+  Result<LuaCallResult> call(const LuaCallee& callee, const Arguments&... arguments);
 
   // call(), logging an error as `ui script <owner> <what>: ...`. Returns whether the function
   // returned true.
@@ -53,19 +53,19 @@ public:
 
 private:
   script::ScriptVm* vm_;
+  const HostLog* log_;
   std::map<std::string, std::size_t, std::less<>> failures_;
 };
 
 template <typename... Arguments>
-core::Result<LuaCallResult> ScriptRunner::call(const LuaCallee& callee,
-                                               const Arguments&... arguments) {
+Result<LuaCallResult> ScriptRunner::call(const LuaCallee& callee, const Arguments&... arguments) {
   // Nested calls (a document's script calling into another) share the budget of the outermost one.
   const script::ScriptCall scope{*vm_};
   lua_State* state = scope.lua().lua_state();
   const int top = lua_gettop(state);
   scripting::CallFrame<Arguments...> frame{.callee = &callee, .arguments = {arguments...}};
   if (lua_checkstack(state, 2) == 0) {
-    return core::fail("the script has no memory left");
+    return fail("the script has no memory left");
   }
   lua_pushcfunction(state, &scripting::trampoline<Arguments...>);
   lua_pushlightuserdata(state, &frame);
@@ -77,7 +77,7 @@ bool ScriptRunner::run(const LuaCallee& callee, std::string_view owner, std::str
                        const Arguments&... arguments) {
   auto result = call(callee, arguments...);
   if (!result) {
-    core::logError("ui script {} {}: {}", owner, what, result.error().message);
+    log_->error("ui script {} {}: {}", owner, what, result.error().message);
     ++failures_[std::string{owner}];
     return false;
   }

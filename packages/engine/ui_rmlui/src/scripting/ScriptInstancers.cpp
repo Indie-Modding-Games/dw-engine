@@ -1,6 +1,6 @@
 #include "scripting/ScriptInstancers.hpp"
 
-#include <CoreLog.hpp>
+#include <UiHostTypes.hpp>
 
 #include <RmlUi/Core/EventListener.h>
 #include <RmlUi/Core/Factory.h>
@@ -60,7 +60,7 @@ private:
           "local event, element, document = ...\n" + code_,
           std::format("={}:{}", document.GetSourceURL(), event.GetType()), document.environment());
       if (!compiled) {
-        core::logError("ui: {}", compiled.error().message);
+        document.scripting().log().error("ui: {}", compiled.error().message);
         code_.clear();
         compiled_ = sol::protected_function{};
         return false;
@@ -92,7 +92,7 @@ Rml::EventListener* ListenerInstancer::InstanceEventListener(const Rml::String& 
   // While a document loads, its elements are not in it yet: the load's verdict applies. Later, the
   // element's document's. An element with neither is refused.
   CodeTrust& trust = scripting_->trust();
-  core::Result<void> trusted = core::fail(std::string{messages::CodeOutsideLoad});
+  Result<void> trusted = fail(std::string{messages::CodeOutsideLoad});
   if (trust.loading()) {
     trusted = trust.loadVerdict();
   } else if (ScriptedDocument* document = scriptedOwner(element); document != nullptr) {
@@ -102,7 +102,7 @@ Rml::EventListener* ListenerInstancer::InstanceEventListener(const Rml::String& 
     if (trust.loading()) {
       trust.reportRefusedInline();
     } else {
-      core::logError("ui: {}", trusted.error().message);
+      scripting_->log().error("ui: {}", trusted.error().message);
     }
     return nullptr;
   }

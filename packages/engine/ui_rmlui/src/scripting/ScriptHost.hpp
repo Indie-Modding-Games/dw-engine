@@ -1,8 +1,8 @@
 #pragma once
 
-#include <LocalizationCatalog.hpp>
 #include <UiCommand.hpp>
-#include <UiPrompts.hpp>
+#include <UiHostText.hpp>
+#include <UiPromptGlyph.hpp>
 #include <UiValue.hpp>
 
 #include <functional>
@@ -27,10 +27,8 @@ struct ScriptHost {
   std::function<std::string(std::string_view)> prompt;
   // The glyph of the control that triggers an action on the device in use (prompts.hpp).
   std::function<PromptGlyph(std::string_view)> glyph;
-  // The text of a key in the player's language with its placeholders filled.
-  std::function<std::string(std::string_view, std::span<const localization::TextArgument>)> text;
-  // The languages the player can choose.
-  std::function<std::vector<std::string>()> languages;
+  // The player's texts and the languages they can choose.
+  const HostText* texts = nullptr;
   // The skins the player can choose, by id, and the text key of a skin's name (empty for an unknown
   // id).
   std::function<std::vector<std::string>()> skins;

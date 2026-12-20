@@ -63,8 +63,7 @@ std::string_view actionOf(NavCommand command) {
   return "";
 }
 
-void Navigation::tick(const input::InputState& input, double seconds,
-                      std::vector<NavCommand>& steps) {
+void Navigation::tick(const ActionInput& input, double seconds, std::vector<NavCommand>& steps) {
   if (waitForRelease_) {
     bool anyDown = false;
     for (const NavCommand direction : Directions) {

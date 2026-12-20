@@ -101,7 +101,7 @@ public:
       : document_{document}, name_{name}, dpRatio_{dpRatio}, tolerance_{3.0F * dpRatio},
         window_{window}, drawn_{drawnOrderOf(document, window)} {}
 
-  std::vector<Ui::TextOverflow> run() {
+  std::vector<UiInspection::TextOverflow> run() {
     std::erase_if(drawn_.texts, [this](const SeenText& text) { return covered(text); });
     std::erase_if(drawn_.texts, [this](const SeenText& text) { return scrolledOut(text); });
     for (std::size_t i = 0; i < drawn_.texts.size(); ++i) {
@@ -231,14 +231,14 @@ private:
   float tolerance_;
   Rect window_;
   DrawnOrder drawn_;
-  std::vector<Ui::TextOverflow> found_;
+  std::vector<UiInspection::TextOverflow> found_;
 };
 
 } // namespace
 
-std::vector<Ui::TextOverflow> findTextOverflows(Rml::ElementDocument& document,
-                                                std::string_view name, float dpRatio,
-                                                float windowWidth, float windowHeight) {
+std::vector<UiInspection::TextOverflow> findTextOverflows(Rml::ElementDocument& document,
+                                                          std::string_view name, float dpRatio,
+                                                          float windowWidth, float windowHeight) {
   if (!document.IsVisible()) {
     return {};
   }

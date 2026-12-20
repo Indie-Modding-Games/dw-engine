@@ -5,6 +5,7 @@
 #include <RhiBuffer.hpp>
 #include <RhiPipeline.hpp>
 #include <RhiTypes.hpp>
+#include <UiHostGfx.hpp>
 #include <UiRenderer.hpp>
 
 #include <array>
@@ -16,15 +17,6 @@
 #include <vector>
 
 namespace dwe::ui {
-
-// A vertex of the geometry a backend hands over: its position in pixels, its colour with the alpha
-// multiplied in and its texture coordinates. The RmlUi backend's vertices have this layout
-// (rendering/DrawRecorder.cpp checks it), so their bytes go to the GPU as they are.
-struct UiVertex {
-  glm::vec2 position{0.0F};
-  std::array<std::uint8_t, 4> colour{};
-  glm::vec2 texCoord{0.0F};
-};
 
 // Geometry RmlUi compiled, in GPU buffers made once when it is compiled. Dropping it goes through
 // the device's deferred destruction, so frames in flight can still draw it.

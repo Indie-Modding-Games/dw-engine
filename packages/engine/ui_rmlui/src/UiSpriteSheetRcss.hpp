@@ -1,6 +1,6 @@
 #pragma once
 
-#include <CoreError.hpp>
+#include <UiHostTypes.hpp>
 #include <UiSkin.hpp>
 
 #include <cstdint>
@@ -12,7 +12,7 @@ namespace dwe::ui {
 // image that is the original size times a whole number (an upscaled copy) gets its rectangles times
 // that number and a resolution that keeps every sprite at dpPerPixel dp per original pixel. Fails
 // for an image of any other size.
-core::Result<std::string> spriteSheetRcss(const SkinSpriteSheet& sheet, std::uint32_t imageWidth,
-                                          std::uint32_t imageHeight);
+Result<std::string> spriteSheetRcss(const SkinSpriteSheet& sheet, std::uint32_t imageWidth,
+                                    std::uint32_t imageHeight);
 
 } // namespace dwe::ui

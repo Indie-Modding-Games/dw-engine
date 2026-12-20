@@ -3,14 +3,10 @@
 #include <RmlUi/Core/ComputedValues.h>
 #include <RmlUi/Core/Context.h>
 
-#include <algorithm>
-#include <chrono>
-#include <string_view>
-
 namespace dwe::ui {
 namespace {
 
-class RmlScrollTarget final : public input::touch::ScrollTarget {
+class RmlScrollTarget final : public TouchScrollTarget {
 public:
   explicit RmlScrollTarget(Rml::Element& element) : element_(&element) {}
 
@@ -23,16 +19,6 @@ public:
 private:
   Rml::Element* element_;
 };
-
-double secondsNow() {
-  return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
-}
-
-bool dragsItself(std::string_view tag) {
-  return std::ranges::any_of(SelfDraggingTagPrefixes,
-                             [&](std::string_view prefix) { return tag.starts_with(prefix); }) ||
-         std::ranges::find(SelfDraggingTags, tag) != SelfDraggingTags.end();
-}
 
 bool scrollsVertically(Rml::Element& element) {
   const auto overflow = element.GetComputedValues().overflow_y();
@@ -53,12 +39,6 @@ Rml::Element* scrollableAt(Rml::Context& context, float x, float y) {
   return nullptr;
 }
 
-input::touch::FlingTuning tuningFor(const Rml::Context& context) {
-  input::touch::FlingTuning tuning = RmlFlingTuning;
-  tuning.dragThreshold *= context.GetDensityIndependentPixelRatio();
-  return tuning;
-}
-
 } // namespace
 
 void RmlTouchScroll::press(Rml::Context& context, float x, float y) {
@@ -69,21 +49,21 @@ void RmlTouchScroll::press(Rml::Context& context, float x, float y) {
     return;
   }
   target_ = element->GetObserverPtr();
-  scroller_ = input::touch::FlingScroller{tuningFor(context)};
-  scroller_.press(RmlScrollTarget{*element}, {.along = y, .across = x}, secondsNow());
+  RmlScrollTarget target{*element};
+  scroller_.press(target, x, y, context.GetDensityIndependentPixelRatio(), time_->seconds());
 }
 
-input::touch::DragStep RmlTouchScroll::move(float x, float y) {
+TouchDrag RmlTouchScroll::move(float x, float y) {
   if (!scroller_.pressed()) {
-    return input::touch::DragStep::None;
+    return TouchDrag::None;
   }
   Rml::Element* element = target_.get();
   if (element == nullptr) {
     scroller_.stop();
-    return input::touch::DragStep::None;
+    return TouchDrag::None;
   }
   RmlScrollTarget target{*element};
-  return scroller_.move(target, {.along = y, .across = x}, secondsNow());
+  return scroller_.move(target, x, y, time_->seconds());
 }
 
 void RmlTouchScroll::release() {
@@ -91,7 +71,7 @@ void RmlTouchScroll::release() {
     scroller_.stop();
     return;
   }
-  scroller_.release(secondsNow());
+  scroller_.release(time_->seconds());
 }
 
 void RmlTouchScroll::tick(double seconds) {

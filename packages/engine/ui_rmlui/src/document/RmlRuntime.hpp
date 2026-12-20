@@ -1,9 +1,9 @@
 #pragma once
 
-#include <AssetsImage.hpp>
 #include <ScriptVm.hpp>
-#include <Ui.hpp>
-#include <UiDesc.hpp>
+#include <UiBackend.hpp>
+#include <UiBackendEntry.hpp>
+#include <UiHostTypes.hpp>
 
 #include <RmlUi/Core/Context.h>
 
@@ -30,14 +30,15 @@ inline constexpr std::string_view UiContextName = "dwe";
 // (`decorator: original-box`, which outlives Rml::Shutdown as the font engine does) and the
 // context the documents live in.
 struct RmlRuntime {
-  RmlRuntime(const UiDesc& desc, std::unique_ptr<script::ScriptVm> scripts)
-      : vm{std::move(scripts)}, system{desc.clock}, trust{*desc.files}, files{*desc.files, trust},
-        sources{*desc.files}, render{sources, desc.renderer} {}
+  RmlRuntime(const BackendDesc& desc, std::unique_ptr<script::ScriptVm> scripts)
+      : vm{std::move(scripts)}, system{*desc.host}, trust{*desc.host}, files{*desc.host, trust},
+        sources{desc.host->files}, render{sources, desc.host->gfx, desc.host->log},
+        fonts{desc.host->log} {}
 
   // Installs the interfaces, starts RmlUi and registers the original box's decorator.
-  [[nodiscard]] core::Result<void> start();
+  [[nodiscard]] Result<void> start();
   // Gives an image the app made a new source, in place of the one it had (Ui::setGeneratedImage).
-  std::string setGeneratedImage(std::string_view name, assets::Image image);
+  std::string setGeneratedImage(std::string_view name, Image image);
 
   std::unique_ptr<script::ScriptVm> vm;
   SystemInterface system;

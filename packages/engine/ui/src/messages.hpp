@@ -6,6 +6,12 @@
 // placeholders.
 namespace dwe::ui::messages {
 
+// What the host needs to start a UI (UiBackendHost.cpp).
+inline constexpr std::string_view NoFileSystem = "the UI needs a file system";
+inline constexpr std::string_view NoEngineCodeRules =
+    "the UI needs the rules of which packs provide engine code";
+inline constexpr std::string_view NoTexts = "cannot read the texts of the packs: {}";
+
 // Bitmap font meta (font/main_meta.yaml).
 inline constexpr std::string_view BitmapFontContext = "bitmap font";
 inline constexpr std::string_view CellSizeTooSmall =

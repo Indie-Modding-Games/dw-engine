@@ -1,5 +1,7 @@
 #include "fonts/BitmapFaces.hpp"
 
+#include <UiHostTypes.hpp>
+
 #include <RmlUi/Core/MeshUtilities.h>
 #include <RmlUi/Core/StringUtilities.h>
 
@@ -40,7 +42,7 @@ int bitmapScale(int size, int cellHeight, float dpRatio) {
   return std::max(1, static_cast<int>(static_cast<double>(design) * ratio + ScaleSlack));
 }
 
-Rml::Span<const Rml::byte> bytesOf(const assets::Image& image) {
+Rml::Span<const Rml::byte> bytesOf(const Image& image) {
   return {reinterpret_cast<const Rml::byte*>(image.pixels.data()), image.pixels.size()};
 }
 
@@ -123,7 +125,7 @@ void addBitmapRun(const BitmapFace& face, Rml::StringView run, Rml::ColourbPremu
   }
 }
 
-Rml::CallbackTextureSource atlasTexture(assets::Image atlas, Rml::Vector2i atlasSize,
+Rml::CallbackTextureSource atlasTexture(Image atlas, Rml::Vector2i atlasSize,
                                         std::function<void()> before) {
   return Rml::CallbackTextureSource{
       [atlas = std::move(atlas), atlasSize,
@@ -174,7 +176,7 @@ Rml::FontFaceHandle BitmapFaces::faceHandle(bool dialogue, bool condensed,
   if (fallback == 0) {
     return 0;
   }
-  assets::Image atlas = font.inkAtlas(scale);
+  Image atlas = font.inkAtlas(scale);
   const Rml::Vector2i atlasSize{static_cast<int>(atlas.width), static_cast<int>(atlas.height)};
   faces_.push_back(std::make_unique<BitmapFace>(BitmapFace{
       .font = &font,

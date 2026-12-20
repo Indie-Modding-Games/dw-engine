@@ -1,6 +1,6 @@
 #pragma once
 
-#include <InputState.hpp>
+#include <UiHostInput.hpp>
 
 #include <array>
 #include <cstdint>
@@ -53,7 +53,7 @@ public:
   explicit Navigation(NavigationTiming timing = {}) : timing_{timing} {}
 
   // Appends the steps of one tick of the given length.
-  void tick(const input::InputState& input, double seconds, std::vector<NavCommand>& steps);
+  void tick(const ActionInput& input, double seconds, std::vector<NavCommand>& steps);
 
   // Forgets the held directions, so a direction already held when a menu opens does not repeat into
   // it.

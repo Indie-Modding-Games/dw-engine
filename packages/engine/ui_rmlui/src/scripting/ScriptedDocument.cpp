@@ -1,7 +1,5 @@
 #include "scripting/ScriptedDocument.hpp"
 
-#include <CoreLog.hpp>
-
 #include <RmlUi/Core/FileInterface.h>
 
 #include <algorithm>
@@ -79,12 +77,12 @@ void ScriptedDocument::LoadInlineScript(const Rml::String& content, const Rml::S
 void ScriptedDocument::LoadExternalScript(const Rml::String& sourcePath) {
   // The script file is the engine's code only if the engine's layers provide it, whoever names it.
   if (auto trusted = scripting_->trust().checkScript(sourcePath); !trusted) {
-    core::logError("ui: {}", trusted.error().message);
+    scripting_->log().error("ui: {}", trusted.error().message);
     return;
   }
   Rml::String source;
   if (!Rml::GetFileInterface()->LoadFile(sourcePath, source)) {
-    core::logError("ui: could not read the script {}", sourcePath);
+    scripting_->log().error("ui: could not read the script {}", sourcePath);
     return;
   }
   runScript(source, "@" + sourcePath, sourcePath);
@@ -94,7 +92,7 @@ void ScriptedDocument::runScript(std::string_view source, const std::string& chu
                                  const Rml::String& sourcePath) {
   auto compiled = scripting_->runner().compile(source, chunkName, environment_);
   if (!compiled) {
-    core::logError("ui: {}", compiled.error().message);
+    scripting_->log().error("ui: {}", compiled.error().message);
     return;
   }
   scripting_->runner().run(LuaCallee{.function = &*compiled, .environment = nullptr, .name = {}},

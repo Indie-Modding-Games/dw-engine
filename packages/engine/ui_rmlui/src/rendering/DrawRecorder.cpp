@@ -1,7 +1,5 @@
 #include "rendering/DrawRecorder.hpp"
 
-#include <CoreLog.hpp>
-
 #include <algorithm>
 #include <cstddef>
 #include <cstring>
@@ -17,47 +15,39 @@ static_assert(offsetof(Rml::Vertex, colour) == offsetof(UiVertex, colour));
 static_assert(offsetof(Rml::Vertex, tex_coord) == offsetof(UiVertex, texCoord));
 
 void DrawRecorder::beginFrame() {
-  if (gpu_ != nullptr) {
-    gpu_->draws.clear();
+  if (gfx_->draws()) {
+    gfx_->clearDraws();
   }
 }
 
 void DrawRecorder::compile(Rml::CompiledGeometryHandle handle,
                            Rml::Span<const Rml::Vertex> vertices, Rml::Span<const int> indices) {
-  if (gpu_ == nullptr || vertices.empty() || indices.empty()) {
+  if (!gfx_->draws() || vertices.empty() || indices.empty()) {
     return;
   }
-  rhi::Device& device = gpu_->renderer->device();
-  auto vertexBuffer = rhi::Buffer::createMapped(
-      device, rhi::BufferUsage::Vertex, std::as_bytes(std::span{vertices.data(), vertices.size()}));
-  auto indexBuffer = rhi::Buffer::createMapped(
-      device, rhi::BufferUsage::Index, std::as_bytes(std::span{indices.data(), indices.size()}));
-  if (!vertexBuffer || !indexBuffer) {
+  auto geometry = gfx_->compileGeometry(std::as_bytes(std::span{vertices.data(), vertices.size()}),
+                                        std::span{indices.data(), indices.size()});
+  if (!geometry) {
     // That element is not drawn; the rest of the UI is.
-    core::logWarning("ui: no memory for an element's geometry: {}",
-                     (vertexBuffer ? indexBuffer.error() : vertexBuffer.error()).message);
+    log_->warning("ui: no memory for an element's geometry: {}", geometry.error().message);
     return;
   }
-  geometries_.emplace(handle, std::make_shared<const UiGeometry>(UiGeometry{
-                                  .vertices = std::move(*vertexBuffer),
-                                  .indices = std::move(*indexBuffer),
-                                  .indexCount = static_cast<std::uint32_t>(indices.size()),
-                              }));
+  geometries_.emplace(handle, std::move(*geometry));
 }
 
 void DrawRecorder::record(Rml::CompiledGeometryHandle geometry, Rml::Vector2f translation,
                           Rml::TextureHandle texture) {
-  if (gpu_ == nullptr) {
+  if (!gfx_->draws()) {
     return;
   }
   const auto found = geometries_.find(geometry);
   if (found == geometries_.end()) {
     return;
   }
-  gpu_->draws.push_back(UiDraw{
+  gfx_->record(UiDrawCall{
       .geometry = found->second,
       .translation = {translation.x, translation.y},
-      .texture = texture == 0 ? gpu_->renderer->whiteTexture() : textures_->drawn(texture),
+      .texture = texture == 0 ? UiTextureId{0} : textures_->drawn(texture),
       .sharp = textures_->drawsSharp(texture),
       .scissor = scissorEnabled_ ? std::optional{scissor_} : std::nullopt,
       .transform = transform_,
@@ -73,10 +63,10 @@ void DrawRecorder::setScissor(Rml::Rectanglei region) {
 
 void DrawRecorder::setTransform(const Rml::Matrix4f* transform) {
   if (transform == nullptr) {
-    transform_ = glm::mat4{1.0F};
+    transform_ = IdentityTransform;
     return;
   }
-  std::memcpy(&transform_, transform->data(), sizeof(transform_));
+  std::memcpy(transform_.data(), transform->data(), sizeof(transform_));
 }
 
 } // namespace dwe::ui

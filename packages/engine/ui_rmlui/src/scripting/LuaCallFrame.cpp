@@ -1,5 +1,7 @@
 #include "scripting/LuaCallFrame.hpp"
 
+#include <UiHostTypes.hpp>
+
 #include "scripting/LuaPush.hpp"
 
 namespace dwe::ui::scripting {
@@ -51,14 +53,14 @@ void pushArgument(lua_State* state, const UiArguments& arguments) {
   }
 }
 
-core::Result<LuaCallResult> protectedCall(lua_State* state, int top) {
+Result<LuaCallResult> protectedCall(lua_State* state, int top) {
   // ScriptRunner::call holds the ScriptCall that gives this its budget.
   if (lua_pcall(state, 1, 2, 0) != LUA_OK) {
     std::string message = lua_type(state, -1) == LUA_TSTRING
                               ? std::string{lua_tostring(state, -1)}
                               : std::string{"the script raised a value that is not a text"};
     lua_settop(state, top);
-    return core::fail(std::move(message));
+    return fail(std::move(message));
   }
   const LuaCallResult called{
       .called = lua_toboolean(state, -2) != 0,

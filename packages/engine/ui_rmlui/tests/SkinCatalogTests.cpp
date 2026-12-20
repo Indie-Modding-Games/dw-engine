@@ -53,12 +53,13 @@ TEST_CASE(
   const WarningCapture& warnings = watched.warnings;
   CHECK(skinIds(*ui) == std::vector<std::string>{"modern", "test_contrast"});
   CHECK(warnings.has("the skin original is left out"));
-  CHECK(RmlUiBackend::of(*ui).skins().defaultSkin() == "modern");
+  CHECK(RmlUiBackend::of(ui->backend()).skins().defaultSkin() == "modern");
   CHECK(ui->skin() == "modern");
-  const Skin* added = RmlUiBackend::of(*ui).skins().find("test_contrast");
+  const Skin* added = RmlUiBackend::of(ui->backend()).skins().find("test_contrast");
   REQUIRE(added != nullptr);
   CHECK(watched.texts.text(added->nameKey) == "Contraste de prueba");
-  CHECK(watched.texts.text(RmlUiBackend::of(*ui).skins().find("modern")->nameKey) == "Moderno");
+  CHECK(watched.texts.text(RmlUiBackend::of(ui->backend()).skins().find("modern")->nameKey) ==
+        "Moderno");
 }
 
 TEST_CASE(
@@ -70,14 +71,15 @@ TEST_CASE(
   const WarningCapture& warnings = watched.warnings;
   CHECK(skinIds(*ui) ==
         std::vector<std::string>{"devvago", "modern", "original", "pixel", "test_contrast"});
-  CHECK(RmlUiBackend::of(*ui).skins().defaultSkin() == "original");
+  CHECK(RmlUiBackend::of(ui->backend()).skins().defaultSkin() == "original");
   CHECK(ui->skin() == "original");
-  CHECK(watched.texts.text(RmlUiBackend::of(*ui).skins().find("original")->nameKey) == "Original");
+  CHECK(watched.texts.text(RmlUiBackend::of(ui->backend()).skins().find("original")->nameKey) ==
+        "Original");
   // The modern look stays the base of the chain and the start's fallback, but the player is not
   // offered it: `offered` leaves it out while `find` still resolves it.
   CHECK(ui->offeredSkins() ==
         std::vector<std::string>{"devvago", "original", "pixel", "test_contrast"});
-  CHECK(RmlUiBackend::of(*ui).skins().find("modern") != nullptr);
+  CHECK(RmlUiBackend::of(ui->backend()).skins().find("modern") != nullptr);
   // With the screens that share the pause menu's panel, whose panel the skin marks as its own
   // (skin-original), so the modern look's rules stay off it.
   loadEveryScreen(*ui);
@@ -107,32 +109,42 @@ TEST_CASE(
   const WatchedUi watched{content, "es"};
   const auto& ui = watched.ui;
   const WarningCapture& warnings = watched.warnings;
-  const Skin* devvago = RmlUiBackend::of(*ui).skins().find("devvago");
+  const Skin* devvago = RmlUiBackend::of(ui->backend()).skins().find("devvago");
   REQUIRE(devvago != nullptr);
   CHECK(watched.texts.text(devvago->nameKey) == "DevVago");
   CHECK(devvago->extends == std::optional<std::string>{"modern"});
   // Its own options, and the modern look's for the rest.
-  const SkinScreenLayout pause = RmlUiBackend::of(*ui).skins().layoutOf(*devvago, "pause_menu");
+  const SkinScreenLayout pause =
+      RmlUiBackend::of(ui->backend()).skins().layoutOf(*devvago, "pause_menu");
   CHECK(pause ==
         SkinScreenLayout{
             {"box", "modern"}, {"medals", "profile"}, {"menu", "original"}, {"tabs", "minimal"}});
-  const SkinScreenLayout partner = RmlUiBackend::of(*ui).skins().layoutOf(*devvago, "partner_menu");
+  const SkinScreenLayout partner =
+      RmlUiBackend::of(ui->backend()).skins().layoutOf(*devvago, "partner_menu");
   CHECK(partner ==
         SkinScreenLayout{
             {"box", "modern"}, {"menu", "modern"}, {"pages", "compact"}, {"pool", "current"}});
-  CHECK(RmlUiBackend::of(*ui).skins().layoutOf(*devvago, "battle").at("menu") == "modern");
-  CHECK(RmlUiBackend::of(*ui).skins().layoutOf(*devvago, "battle").at("strip") == "cards");
-  CHECK(RmlUiBackend::of(*ui).skins().layoutOf(*devvago, "main_menu").at("menu") == "original");
-  CHECK(RmlUiBackend::of(*ui).skins().layoutOf(*devvago, "main_menu").at("picture") == "modern");
+  CHECK(RmlUiBackend::of(ui->backend()).skins().layoutOf(*devvago, "battle").at("menu") ==
+        "modern");
+  CHECK(RmlUiBackend::of(ui->backend()).skins().layoutOf(*devvago, "battle").at("strip") ==
+        "cards");
+  CHECK(RmlUiBackend::of(ui->backend()).skins().layoutOf(*devvago, "main_menu").at("menu") ==
+        "original");
+  CHECK(RmlUiBackend::of(ui->backend()).skins().layoutOf(*devvago, "main_menu").at("picture") ==
+        "modern");
   // No other skin of the game pack sets the options only devvago uses.
   constexpr std::array<std::string_view, 3> Others{"modern", "original", "pixel"};
   for (const std::string_view other : Others) {
-    const Skin* skin = RmlUiBackend::of(*ui).skins().find(other);
+    const Skin* skin = RmlUiBackend::of(ui->backend()).skins().find(other);
     REQUIRE(skin != nullptr);
-    CHECK_FALSE(RmlUiBackend::of(*ui).skins().layoutOf(*skin, "pause_menu").contains("tabs"));
-    CHECK_FALSE(RmlUiBackend::of(*ui).skins().layoutOf(*skin, "pause_menu").contains("medals"));
-    CHECK_FALSE(RmlUiBackend::of(*ui).skins().layoutOf(*skin, "partner_menu").contains("pool"));
-    CHECK(RmlUiBackend::of(*ui).skins().layoutOf(*skin, "partner_menu").at("pages") != "compact");
+    CHECK_FALSE(
+        RmlUiBackend::of(ui->backend()).skins().layoutOf(*skin, "pause_menu").contains("tabs"));
+    CHECK_FALSE(
+        RmlUiBackend::of(ui->backend()).skins().layoutOf(*skin, "pause_menu").contains("medals"));
+    CHECK_FALSE(
+        RmlUiBackend::of(ui->backend()).skins().layoutOf(*skin, "partner_menu").contains("pool"));
+    CHECK(RmlUiBackend::of(ui->backend()).skins().layoutOf(*skin, "partner_menu").at("pages") !=
+          "compact");
   }
 
   loadEveryScreen(*ui);
@@ -196,7 +208,7 @@ TEST_CASE("a default the packs do not offer gives way to the fallback ui/ui_skin
   content.add("ui/ui_skin.yaml", "default: nowhere\nfallback: modern\n");
   const SkinnedUi skinned{content, "en"};
   const auto& ui = skinned.ui;
-  CHECK(RmlUiBackend::of(*ui).skins().defaultSkin() == "modern");
+  CHECK(RmlUiBackend::of(ui->backend()).skins().defaultSkin() == "modern");
   CHECK(ui->skin() == "modern");
 }
 
@@ -205,7 +217,7 @@ TEST_CASE("every skin the player can pick styles each screen another pickable sk
   addOriginalArt(content);
   const SkinnedUi skinned{content, "en"};
   const auto& ui = skinned.ui;
-  const SkinCatalog& skins = RmlUiBackend::of(*ui).skins();
+  const SkinCatalog& skins = RmlUiBackend::of(ui->backend()).skins();
   std::vector<std::string> picked = skins.offered();
   std::erase(picked, std::string{"test_contrast"});
   REQUIRE(picked == std::vector<std::string>{"devvago", "original", "pixel"});

@@ -189,8 +189,8 @@ inline std::vector<std::string> textColours(const Ui& ui) {
 
 inline std::vector<std::string> skinIds(const Ui& ui) {
   std::vector<std::string> ids;
-  ids.reserve(RmlUiBackend::of(ui).skins().skins().size());
-  for (const Skin& skin : RmlUiBackend::of(ui).skins().skins()) {
+  ids.reserve(RmlUiBackend::of(ui.backend()).skins().skins().size());
+  for (const Skin& skin : RmlUiBackend::of(ui.backend()).skins().skins()) {
     ids.push_back(skin.id);
   }
   return ids;

@@ -5,6 +5,8 @@
 #include <PackManifest.hpp>
 #include <VirtualFileSystem.hpp>
 
+#include <cstddef>
+#include <span>
 #include <string>
 #include <string_view>
 
@@ -44,6 +46,14 @@ core::Result<ScriptAsset> readScriptAsset(const assets::VirtualFileSystem& files
 // the developer console's commands.
 core::Result<ScriptAsset> readEngineScriptAsset(const assets::VirtualFileSystem& files,
                                                 const assets::AssetId& id);
+
+// Fails for a file that is not Lua (extension, with the file's path in its pack for the error), so
+// data never runs as code.
+core::Result<void> checkLuaFile(const assets::AssetId& id, std::string_view extension,
+                                std::string_view file);
+
+// The text of a script file read whole; fails for one larger than the VM compiles.
+core::Result<std::string> scriptTextOf(const assets::AssetId& id, std::span<const std::byte> bytes);
 
 // The chunk name of a script asset, so its errors read `pack:id:line: ...`.
 std::string assetChunkName(std::string_view pack, const assets::AssetId& id);

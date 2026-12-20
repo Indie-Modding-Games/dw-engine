@@ -15,7 +15,7 @@ void bindSettings(sol::table& api, const ScriptHost& host) {
     return result(lua, [&] { return host.prompt(action); });
   };
   api["languages"] = [&host](sol::this_state lua) {
-    return result(lua, [&] { return host.languages(); });
+    return result(lua, [&] { return host.texts->languages(); });
   };
   api["skins"] = [&host](sol::this_state lua) { return result(lua, [&] { return host.skins(); }); };
   api["skin_name_key"] = [&host](std::string_view id, sol::this_state lua) {

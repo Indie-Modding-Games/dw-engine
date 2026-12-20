@@ -12,6 +12,11 @@ dwe_add_module(ui
         src/DpScale.cpp
         src/ImageReference.cpp
         src/Ui.cpp
+        src/UiBackendHost.cpp
+        src/UiHostServices.cpp
+        src/UiInputFeed.cpp
+        src/UiRendererGfx.cpp
+        src/UiTouchFling.cpp
         src/UiAddon.cpp
         src/UiAddonHost.cpp
         src/UiContractEntry.cpp

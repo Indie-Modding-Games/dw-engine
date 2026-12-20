@@ -1,7 +1,6 @@
 #include "addons/UiAddons.hpp"
 
-#include <CoreLog.hpp>
-#include <CoreMessage.hpp>
+#include <UiHostTypes.hpp>
 
 #include <RmlUi/Core/ElementDocument.h>
 
@@ -22,7 +21,7 @@ namespace {
 struct WantedDocument {
   std::string key;
   std::string name;
-  assets::AssetId asset;
+  AssetId asset;
 };
 
 using LoadedDocuments = std::vector<std::pair<std::string, Document>>;
@@ -34,9 +33,9 @@ struct ShownScreen {
   std::size_t stackPlace = 0;
 };
 
-core::Result<void> checkAddon(const UiAddon& addon, UiAddonType type, std::string_view wrongType) {
+Result<void> checkAddon(const UiAddon& addon, UiAddonType type, std::string_view wrongType) {
   if (addon.type != type) {
-    return core::fail(core::formatMessage(wrongType, addon.id));
+    return fail(formatMessage(wrongType, addon.id));
   }
   return checkUiApi(addon);
 }
@@ -54,8 +53,8 @@ void allowAddonCode(UiCore& ui) {
 }
 
 // Loads every document an addon brings, detached; if any cannot load, none is kept.
-core::Result<LoadedDocuments> loadAddonDocuments(UiCore& ui, const UiAddon& addon,
-                                                 const std::vector<WantedDocument>& wanted) {
+Result<LoadedDocuments> loadAddonDocuments(UiCore& ui, const UiAddon& addon,
+                                           const std::vector<WantedDocument>& wanted) {
   LoadedDocuments fresh;
   std::string errors;
   for (const WantedDocument& document : wanted) {
@@ -71,7 +70,7 @@ core::Result<LoadedDocuments> loadAddonDocuments(UiCore& ui, const UiAddon& addo
       ui.rml.context->UnloadDocument(document.element);
     }
     allowAddonCode(ui);
-    return core::fail(core::formatMessage(messages::UiAddonFailed, addon.id, errors));
+    return fail(formatMessage(messages::UiAddonFailed, addon.id, errors));
   }
   return fresh;
 }
@@ -141,7 +140,7 @@ void switchUi(UiCore& ui, std::string id, std::string folder, DocumentMap fresh)
 
 // A plugin's document's name: "<id>.<its path in the folder, dots for slashes>", such as
 // "clock.document" or "clock.corner.document".
-std::string pluginDocumentName(const UiAddon& addon, const assets::AssetId& document) {
+std::string pluginDocumentName(const UiAddon& addon, const AssetId& document) {
   std::string path = document.str().substr(addon.folder.size() + 1);
   std::ranges::replace(path, '/', '.');
   return std::format("{}.{}", addon.id, path);
@@ -149,14 +148,14 @@ std::string pluginDocumentName(const UiAddon& addon, const assets::AssetId& docu
 
 } // namespace
 
-core::Result<void> useUiAddon(UiCore& ui, const UiAddon& addon) {
+Result<void> useUiAddon(UiCore& ui, const UiAddon& addon) {
   if (auto fit = checkAddon(addon, UiAddonType::Ui, messages::UiAddonNotUi); !fit) {
     return fit;
   }
   std::vector<WantedDocument> wanted;
   for (const auto& [screen, asset] : addon.screens) {
     if (!ui.documents.entries.contains(screen)) {
-      return core::fail(core::formatMessage(messages::UiAddonUnknownScreen, addon.id, screen));
+      return fail(formatMessage(messages::UiAddonUnknownScreen, addon.id, screen));
     }
     wanted.push_back(WantedDocument{
         .key = screen, .name = std::format("{}.{}", addon.id, screen), .asset = asset});
@@ -172,7 +171,7 @@ core::Result<void> useUiAddon(UiCore& ui, const UiAddon& addon) {
     fresh.emplace(screen, std::move(document));
   }
   switchUi(ui, addon.id, folder, std::move(fresh));
-  core::logInfo("{}", core::formatMessage(messages::UiAddonOn, addon.id));
+  ui.host.log.info("{}", formatMessage(messages::UiAddonOn, addon.id));
   return {};
 }
 
@@ -183,17 +182,17 @@ void useDefaultUi(UiCore& ui) {
   switchUi(ui, {}, {}, {});
 }
 
-core::Result<void> addUiPlugin(UiCore& ui, const UiAddon& addon) {
+Result<void> addUiPlugin(UiCore& ui, const UiAddon& addon) {
   if (auto fit = checkAddon(addon, UiAddonType::Plugin, messages::UiAddonNotPlugin); !fit) {
     return fit;
   }
   if (std::ranges::contains(ui.addons.plugins, addon.id, &UiPlugin::id)) {
-    return core::fail(core::formatMessage(messages::UiPluginAlreadyOn, addon.id));
+    return fail(formatMessage(messages::UiPluginAlreadyOn, addon.id));
   }
   const std::string folder = addon.folder + "/";
   ui.rml.trust.allowAddon(folder);
   std::vector<WantedDocument> wanted;
-  for (const assets::AssetId& asset : addon.documents) {
+  for (const AssetId& asset : addon.documents) {
     std::string name = pluginDocumentName(addon, asset);
     wanted.push_back(WantedDocument{.key = name, .name = name, .asset = asset});
   }
@@ -214,7 +213,7 @@ core::Result<void> addUiPlugin(UiCore& ui, const UiAddon& addon) {
     document.element->Show(Rml::ModalFlag::None, Rml::FocusFlag::None);
     document.element->callHandler("on_show", UiArguments{});
   }
-  core::logInfo("{}", core::formatMessage(messages::UiPluginOn, addon.id));
+  ui.host.log.info("{}", formatMessage(messages::UiPluginOn, addon.id));
   return {};
 }
 
