@@ -336,6 +336,10 @@ function field.map_title() end
 ---@return table
 function field.minimap() end
 
+--- Whether the field's status panels show (not in battles, events or menus).
+---@return boolean
+function field.panels_shown() end
+
 --- Where the player is in the window: x and y as a percentage.
 ---@return table
 function field.player() end

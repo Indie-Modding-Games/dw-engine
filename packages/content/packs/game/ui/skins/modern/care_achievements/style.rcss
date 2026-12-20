@@ -16,3 +16,18 @@
 #panel:not(.skin-original) #ach-list .ach-row.locked .ach-name { color: #5d6a7c; }
 #panel:not(.skin-original) .ach-count { font-size: 14dp; color: #9aa8ba; opacity: 1; }
 #panel:not(.skin-original) #ach-list .ach-row.held .ach-count { color: #f2a93b; }
+
+/* Four sections share the title row: the tabs at the labels' size and never squeezed, the earned count on one line at
+   the row's end. */
+#panel:not(.skin-original) #title .collection-tab {
+	flex-shrink: 0;
+	margin-right: 6dp;
+	padding: 2dp 8dp;
+	font-size: 22dp;
+}
+#panel:not(.skin-original) #count {
+	flex-shrink: 0;
+	padding-left: 12dp;
+	font-size: 18dp;
+	white-space: nowrap;
+}

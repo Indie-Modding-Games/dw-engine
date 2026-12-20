@@ -4,10 +4,10 @@
 -- (poop_care.popup, counted by poop_care.popup_revision) and one notice at a time
 -- (poop_care.toast.key with .name, .thing and .number, shown while poop_care.toast.shown). The bag
 -- and the bar show for a few seconds after the points change, and while the prompt is up; the bag
--- pops when a pile goes in, and the box hides with the field's panels (hud.shown), so a message or
--- a medal notice never sits under it. With no prompt up, an arrow around the player points toward
--- the next pile or bin (poop_care.hint, .hint_x, .hint_y, .hint_angle): #hint-arrow turns, and a
--- skin draws #hint-glyph pointing right.
+-- pops when a pile goes in, and the box hides with the field's panels (field.panels_shown), so a
+-- message or a medal notice never sits under it. With no prompt up, an arrow around the player
+-- points toward the next pile or bin (poop_care.hint, .hint_x, .hint_y, .hint_angle): #hint-arrow
+-- turns, and a skin draws #hint-glyph pointing right.
 
 local SHOW_SECONDS = 4
 local POP_SECONDS = 0.35
@@ -83,8 +83,8 @@ local function draw_carer(document)
     :set_text(t("poop_care.bag", { count = state.bag, capacity = state.capacity }))
   carer_level.draw(document, state)
   pop_bag(document, state)
-  local field = ui.setting("hud.shown") == true
-  box:set_class("hidden", not state.kit or not field or (shown_for <= 0 and state.prompt == ""))
+  local waiting = shown_for <= 0 and state.prompt == ""
+  box:set_class("hidden", not state.kit or not field.panels_shown() or waiting)
 end
 
 local function draw_popup(document)

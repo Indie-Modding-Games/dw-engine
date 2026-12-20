@@ -69,7 +69,7 @@ between game versions.
 
 | Version | Changes |
 |---|---|
-| 0.55.0 | The player page's tool slots as data: `player.tools()` (id, owned, sprite, icon, icon_rect, gauge, gauge_full) from the settings `player.tool.count` and `player.tool.<n>.<id>`; more than four tools page by four; the poop kit's field hint in `carer.state()` (`hint`, `hint_x`, `hint_y`, `hint_angle`; settings `poop_care.hint*`) and the `scoop` action's glyph for `set_prompt`; the Carer entry of `pause_menu` (class `has-top-row` on the panel in the original's grid) that opens `care_achievements` on its new `carer` section (level, next reward, clean streak and Master Carer medal), with `carer.next_reward()`, `streak` and `streak_next` in `carer.state()` (settings `poop_care.streak*` and `poop_care.next_reward.*`); and each achievement's reward in `carer.achievements()` (`reward`; settings `poop_care.achievement.<n>.reward.*`) |
+| 0.55.0 | The player page's tool slots as data: `player.tools()` (id, owned, sprite, icon, icon_rect, gauge, gauge_full) from the settings `player.tool.count` and `player.tool.<n>.<id>`; more than four tools page by four; the poop kit's field hint in `carer.state()` (`hint`, `hint_x`, `hint_y`, `hint_angle`; settings `poop_care.hint*`) and the `scoop` action's glyph for `set_prompt`; the Carer entry of `pause_menu` (class `has-top-row` on the panel in the original's grid) that opens `care_achievements` on its new `carer` section (level, next reward, clean streak and Master Carer medal), with `carer.next_reward()`, `streak` and `streak_next` in `carer.state()` (settings `poop_care.streak*` and `poop_care.next_reward.*`); each achievement's reward in `carer.achievements()` (`reward`; settings `poop_care.achievement.<n>.reward.*`); and `field.panels_shown()`, whether the field's status panels show (setting `hud.shown`) |
 | 0.54.0 | `Element:pixel_ratio()`: the window's pixels in one dp, so a script can put a box on whole pixels (the HUD's need bubble keeps its shape as the partner walks) |
 | 0.53.0 | The touch buttons' size and opacity and the screen's refresh rate: the options `touch_scale`, `touch_opacity` and `refresh_rate`, and the settings `touch.available` and `refresh_rate.available` that tell whether the run has touch buttons or a refresh rate to ask for |
 | 0.52.0 | `ui.upper` and `ui.lower` take an optional language and write capitals as it does (Turkish İ and ı, Greek capitals without accents), and know Vietnamese letters |
@@ -921,6 +921,7 @@ UI API version: **0.55.0**.
 | `field.fade(): number` | query | number | How dark the map change's fade is, from 0 to 1. |
 | `field.map_title(): string?` | query | text | The text key of the map name shown on arrival, or nil. |
 | `field.minimap(): table` | query | table | The minimap: shown (the option and the field allow it), covered (a window covers it) and size. |
+| `field.panels_shown(): boolean` | query | yes/no | Whether the field's status panels show (not in battles, events or menus). |
 | `field.player(): table` | query | table | Where the player is in the window: x and y as a percentage. |
 | `field.shop_job(): table?` | query | table | The shop job's tally while it lasts (tally, goal, better_pay, customer, customers, top, bonus, bonus_icon, bonus_icon_rect, tier, improved), or nil. |
 | `field.fade` | event | table | The fade changed. Comes from `screen_fade`. |

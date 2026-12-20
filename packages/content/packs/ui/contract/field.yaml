@@ -16,6 +16,11 @@ entries:
     signature: "(): table"
     summary: "The minimap: shown (the option and the field allow it), covered (a window covers it) and size."
   - kind: Query
+    name: "field.panels_shown"
+    value: Boolean
+    signature: "(): boolean"
+    summary: "Whether the field's status panels show (not in battles, events or menus)."
+  - kind: Query
     name: "field.player"
     value: Table
     signature: "(): table"

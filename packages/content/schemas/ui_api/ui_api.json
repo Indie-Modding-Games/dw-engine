@@ -696,6 +696,7 @@
       {"name": "field.fade", "kind": "query", "value": "number", "summary": "How dark the map change's fade is, from 0 to 1.", "signature": "(): number"},
       {"name": "field.map_title", "kind": "query", "value": "text", "summary": "The text key of the map name shown on arrival, or nil.", "signature": "(): string?"},
       {"name": "field.minimap", "kind": "query", "value": "table", "summary": "The minimap: shown (the option and the field allow it), covered (a window covers it) and size.", "signature": "(): table"},
+      {"name": "field.panels_shown", "kind": "query", "value": "boolean", "summary": "Whether the field's status panels show (not in battles, events or menus).", "signature": "(): boolean"},
       {"name": "field.player", "kind": "query", "value": "table", "summary": "Where the player is in the window: x and y as a percentage.", "signature": "(): table"},
       {"name": "field.shop_job", "kind": "query", "value": "table", "summary": "The shop job's tally while it lasts (tally, goal, better_pay, customer, customers, top, bonus, bonus_icon, bonus_icon_rect, tier, improved), or nil.", "signature": "(): table?"},
       {"name": "field.fade", "kind": "event", "value": "table", "summary": "The fade changed.", "source": "screen_fade"},
