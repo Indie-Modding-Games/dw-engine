@@ -35,19 +35,15 @@ SHARED_FROM_TIER = 4
 # matches gives a key its tier; a lower tier matters more. The space kept free stops a cache that
 # matters less from taking the place of one that is being saved again in the same run.
 TIERS = [
-    # The pull requests' linux and windows checks.
+    # The pull requests' linux and windows checks (no compiler cache: ccache caches nothing with the
+    # precompiled headers).
     ("vcpkg-ci-linux-x86_64-", 0, 1300 * MB),
-    ("ccache-ci-linux-", 0, 1400 * MB),
     ("xwin-", 0, 100 * MB),
     ("vcpkg-release-windows-x86_64-", 0, 1700 * MB),
-    ("ccache-ci-windows-", 0, 900 * MB),
     # Their perf job and their Linux and Windows package jobs.
     ("vcpkg-release-linux-x86_64-", 1, 1500 * MB),
-    ("ccache-perf-linux-", 1, 450 * MB),
     ("ccache-release-linux-x86_64-", 1, 500 * MB),
     ("ccache-release-windows-x86_64-", 1, 500 * MB),
-    # A pull request's own compiler cache entries (.github/actions/pr-ccache).
-    ("ccache-pr-", 2, 0),
     ("launcher-", 3, 0),
     ("tauri-cli-", 3, 0),
     ("mapper-", 3, 0),

@@ -215,7 +215,7 @@ def plan_outputs(found: Promotion | None, platforms=PLATFORMS) -> dict[str, str]
     build = [p for p in PLATFORMS if p in platforms and p not in promoted]
     early = [p for p in build if not on_mac(p)]
     late = [p for p in build if on_mac(p)]
-    # release-caches refreshes the compiler caches of the promoted packages built on Linux.
+    # release-caches brings back the missing vcpkg and xwin caches of the promoted packages built on Linux.
     caches = [p for p in promoted if not on_mac(p)]
 
     def jobs(names):
