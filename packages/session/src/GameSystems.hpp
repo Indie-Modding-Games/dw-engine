@@ -38,6 +38,7 @@ class EvolutionAdapter;
 class FishingAdapter;
 class InventoryAdapter;
 class PoopAdapter;
+class PlayerToolsAdapter;
 class PoopCareAdapter;
 class ShopCounter;
 class ItemKeeper;
@@ -93,6 +94,8 @@ struct RaisingSystems {
   PoopAdapter* poop = nullptr;
   // The poop cleanup and the carer score (an engine improvement, the option poop_cleanup).
   PoopCareAdapter* poopCare = nullptr;
+  // The player page's tools: the rods and the tools the engine adds (the poop kit).
+  PlayerToolsAdapter* tools = nullptr;
   // The partners registered at the save machine.
   BattleRegistry* registry = nullptr;
   // The save machine's Devolve and rite of return (an engine improvement a ruleset turns on).

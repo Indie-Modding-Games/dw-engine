@@ -77,6 +77,55 @@ body {
 	background-color: #7fd18b;
 }
 
+/* The hint toward the next pile (or the bin, .to-bin) on a ring around the player: the game places #hint and turns
+   #hint-arrow; #hint-glyph points right and nudges along. */
+#hint {
+	position: absolute;
+	width: 30dp;
+	height: 30dp;
+	margin-left: -15dp;
+	margin-top: -15dp;
+}
+
+#hint-arrow {
+	position: absolute;
+	left: 0dp;
+	top: 0dp;
+	width: 30dp;
+	height: 30dp;
+}
+
+#hint-glyph {
+	position: absolute;
+	left: 0dp;
+	top: 0dp;
+	width: 30dp;
+	height: 30dp;
+	decorator: image(/ui/battle/arrow_up.png contain center center);
+	image-color: #7fd18b;
+	transform: rotate(90deg);
+	animation: 0.6s sine-in-out infinite alternate care-hint-nudge;
+}
+
+#hint.to-bin #hint-glyph {
+	image-color: #ffd479;
+}
+
+@keyframes care-hint-nudge {
+	from { left: -3dp; }
+	to { left: 5dp; }
+}
+
+/* The bag pops for a moment when a pile goes in. */
+#carer.pop #bag {
+	animation: 0.35s cubic-out care-bag-pop;
+}
+
+@keyframes care-bag-pop {
+	from { transform: scale(1.25); }
+	to { transform: scale(1); }
+}
+
 #toast {
 	position: absolute;
 	left: 18%;

@@ -1,5 +1,5 @@
 ---@meta
--- The UI API 0.54.0 (apps/docs/modding/ui-api.md) for the Lua language server. The game
+-- The UI API 0.55.0 (apps/docs/modding/ui-api.md) for the Lua language server. The game
 -- tests write it with DWE_WRITE_API_DOC=1: do not edit it by hand.
 
 ui = {}
@@ -456,6 +456,10 @@ function player.profile() end
 ---@return table
 function player.medals() end
 
+--- The player page's tool slots in order: id, owned, sprite, icon, icon_rect, gauge, gauge_full.
+---@return table
+function player.tools() end
+
 --- The city: recruited, total and prosperity.
 ---@return table
 function player.city() end
@@ -811,15 +815,19 @@ function online.set_sample(on) end
 
 carer = {}
 
---- The score, the level and the bag, or nil while the poop cleanup is off: kit, prompt, prompt_x, prompt_y, bag, capacity, score, level, level_key, level_from, next, progress, title, popup and popup_revision.
+--- The score, the level and the bag, or nil while the poop cleanup is off: kit, prompt, prompt_x, prompt_y, hint, hint_x, hint_y, hint_angle, bag, capacity, score, level, level_key, level_from, next, progress, title, popup, popup_revision, streak and streak_next (-1 past the last streak prize).
 ---@return table?
 function carer.state() end
+
+--- The next level's prize, or nil at the top level: level_key, from, items (name_key and count each), gifts, bits, happiness, bag_size and title.
+---@return table?
+function carer.next_reward() end
 
 --- The notice shown now, or nil: key, name_key, thing_key and number.
 ---@return table?
 function carer.notice() end
 
---- The achievements in order: id, name_key, description_key, held, partner, and progress and goal (nil for one without a counter).
+--- The achievements in order: id, name_key, description_key, held, partner, progress and goal (nil for one without a counter), and reward (items, gifts, bits and happiness; nil without one).
 ---@return table
 function carer.achievements() end
 

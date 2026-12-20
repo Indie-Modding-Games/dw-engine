@@ -5,12 +5,13 @@
 	<link type="text/rcss" href="../collections/structure.rcss"/>
 	<link type="text/rcss" href="structure.rcss"/>
 	<script src="../common/carer_level.lua"></script>
+	<script src="carer_overview.lua"></script>
 	<script src="logic.lua"></script>
 </head>
 <body>
 	<div id="scrim">
 		<div id="panel">
-			<h1 id="title"><button id="tab-player" class="collection-tab" onclick="show_section(document, 'player')" text-key="poop_care.screen.player"></button><button id="tab-partner" class="collection-tab" onclick="show_section(document, 'partner')" text-key="poop_care.screen.partner"></button><button id="tab-legacy" class="collection-tab" onclick="show_section(document, 'legacy')" text-key="poop_care.screen.tab_legacy"></button><span id="count"></span></h1>
+			<h1 id="title"><button id="tab-carer" class="collection-tab" onclick="show_section(document, 'carer')" text-key="poop_care.screen.carer"></button><button id="tab-player" class="collection-tab" onclick="show_section(document, 'player')" text-key="poop_care.screen.player"></button><button id="tab-partner" class="collection-tab" onclick="show_section(document, 'partner')" text-key="poop_care.screen.partner"></button><button id="tab-legacy" class="collection-tab" onclick="show_section(document, 'legacy')" text-key="poop_care.screen.tab_legacy"></button><span id="count"></span></h1>
 			<div id="sheet-title" text-key="poop_care.screen.title"></div>
 			<div id="rule-header" class="sheet-rule"><span class="first"></span><span class="light"></span><span class="last"></span></div>
 			<div id="summary"><span id="level-name"></span><span id="level-score"></span><div id="bar"><div id="bar-fill"></div></div><span id="level-next"></span></div>

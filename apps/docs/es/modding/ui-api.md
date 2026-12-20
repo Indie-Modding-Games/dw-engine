@@ -69,6 +69,7 @@ puede moverse entre versiones del juego.
 
 | Versión | Cambios |
 |---|---|
+| 0.55.0 | Las casillas de herramientas de la página del jugador como datos: `player.tools()` (id, owned, sprite, icon, icon_rect, gauge, gauge_full) a partir de los ajustes `player.tool.count` y `player.tool.<n>.<id>`; con más de cuatro herramientas se pasan de cuatro en cuatro; la pista de campo del kit de cacas en `carer.state()` (`hint`, `hint_x`, `hint_y`, `hint_angle`; ajustes `poop_care.hint*`) y el glifo de la acción `scoop` para `set_prompt`; la entrada Cuidador de `pause_menu` (clase `has-top-row` del panel en la rejilla del original) que abre `care_achievements` en su nueva sección `carer` (nivel, siguiente premio, racha limpia y medalla de cuidador maestro), con `carer.next_reward()`, `streak` y `streak_next` en `carer.state()` (ajustes `poop_care.streak*` y `poop_care.next_reward.*`); y la recompensa de cada logro en `carer.achievements()` (`reward`; ajustes `poop_care.achievement.<n>.reward.*`) |
 | 0.54.0 | `Element:pixel_ratio()`: los píxeles de la ventana en un dp, para que un script ponga una caja en píxeles enteros (la burbuja de necesidades del HUD no se deforma mientras el compañero anda) |
 | 0.53.0 | El tamaño y la opacidad de los botones táctiles y la frecuencia de actualización de la pantalla: las opciones `touch_scale`, `touch_opacity` y `refresh_rate`, y los ajustes `touch.available` y `refresh_rate.available` que dicen si la ejecución tiene botones táctiles o una frecuencia que pedir |
 | 0.52.0 | `ui.upper` y `ui.lower` aceptan un idioma opcional y escriben las mayúsculas como él (İ e ı del turco, mayúsculas griegas sin tildes), y conocen las letras del vietnamita |
@@ -134,7 +135,7 @@ guardar y la caja del nombre); el resto de pantallas llega después.
 ## Referencia
 
 <!-- ui-api:generated -->
-Versión de la API de la interfaz: **0.54.0**.
+Versión de la API de la interfaz: **0.55.0**.
 
 ### `ui`
 
@@ -303,6 +304,8 @@ Versión de la API de la interfaz: **0.54.0**.
 | `player.medal.<n>.name` | ajuste | texto | La clave de texto de una medalla. |
 | `player.medal.<n>.line.<n>` | ajuste | texto | Una línea de la descripción de una medalla, como clave de texto. |
 | `player.items.held` | ajuste | texto | Los objetos clave que se tienen, como lista de números. |
+| `player.tool.count` | ajuste | número | Cuántas casillas de herramientas muestra la página del jugador (con más de cuatro hay páginas). |
+| `player.tool.<n>.<id>` | ajuste | número o texto | Una casilla de herramienta: id, owned, sprite (un sprite de la skin), icon, icon_rect, gauge ("3/5" o vacío), gauge_full. |
 | `player.cards.copies` | ajuste | texto | Las copias de cada carta, como lista de números. |
 | `player.card.<n>.palette` | ajuste | número | La paleta con la que se dibuja la imagen de una carta. |
 | `player.chart.count` | ajuste | número | Las casillas de la tabla de evoluciones. |
@@ -899,6 +902,7 @@ Versión de la API de la interfaz: **0.54.0**.
 |---|---|---|---|
 | `player.profile(): table` | consulta | tabla | El jugador: name, level, bits, seconds, raised, medals, items, cards. |
 | `player.medals(): table` | consulta | tabla | Las medallas que publica el juego (no un número fijo): held y name_key. |
+| `player.tools(): table` | consulta | tabla | Las casillas de herramientas de la página del jugador en orden: id, owned, sprite, icon, icon_rect, gauge, gauge_full. |
 | `player.city(): table` | consulta | tabla | La ciudad: recruited, total y prosperity. |
 
 ### `options`
@@ -1328,6 +1332,10 @@ Versión de la API de la interfaz: **0.54.0**.
 | `poop_care.prompt` | ajuste | texto | Qué hace aquí la tecla de acción: scoop junto a un montón, throw junto a un cubo, o vacío. |
 | `poop_care.prompt_x` | ajuste | número | Dónde está el montón o el cubo del aviso, como fracción del ancho de la ventana, o -1. |
 | `poop_care.prompt_y` | ajuste | número | Dónde está el montón o el cubo del aviso, como fracción del alto de la ventana, o -1. |
+| `poop_care.hint` | ajuste | texto | Adónde apunta la pista de campo mientras no hay aviso: pile (el montón más cercano, mientras la bolsa tiene sitio), bin (el cubo más cercano, mientras la bolsa lleva alguno) o vacío. |
+| `poop_care.hint_x` | ajuste | número | Dónde va la flecha de la pista, en un anillo alrededor del jugador, como fracción del ancho de la ventana, o -1. |
+| `poop_care.hint_y` | ajuste | número | Dónde va la flecha de la pista como fracción del alto de la ventana, o -1. |
+| `poop_care.hint_angle` | ajuste | número | La dirección de la pista en la ventana, en grados en sentido horario desde la derecha. |
 | `poop_care.bag` | ajuste | número | Cuántos montones lleva ahora la bolsa. |
 | `poop_care.capacity` | ajuste | número | Cuántos montones caben como mucho en la bolsa. |
 | `poop_care.score` | ajuste | número | La puntuación de cuidador, nunca por debajo de 0. |
@@ -1345,19 +1353,37 @@ Versión de la API de la interfaz: **0.54.0**.
 | `poop_care.achievement.<n>.partner` | ajuste | sí/no | Si es del propio compañero, de su vida actual. |
 | `poop_care.achievement.<n>.progress` | ajuste | número | Por dónde va el contador de un logro que cuenta algo, como mucho su meta; -1 para uno sin contador. |
 | `poop_care.achievement.<n>.goal` | ajuste | número | La cuenta que lo desbloquea (montones, bolsas vaciadas en File City, días limpios o los montones que dejó el compañero para Siempre limpio); -1 para uno sin contador. |
+| `poop_care.achievement.<n>.reward.count` | ajuste | número | Cuántos objetos fijos tiene la recompensa del logro (0 sin recompensa). |
+| `poop_care.achievement.<n>.reward.<i>.name` | ajuste | texto | La clave de texto de un objeto de la recompensa. |
+| `poop_care.achievement.<n>.reward.<i>.count` | ajuste | número | Cuántos de ese objeto. |
+| `poop_care.achievement.<n>.reward.gifts` | ajuste | número | Cuántos regalos sorpresa sortea la recompensa. |
+| `poop_care.achievement.<n>.reward.bits` | ajuste | número | Los bits que la recompensa paga al jugador. |
+| `poop_care.achievement.<n>.reward.happiness` | ajuste | número | La felicidad que la recompensa da al compañero. |
 | `poop_care.legacy.count` | ajuste | número | Cuántos logros guardaron los compañeros anteriores. |
 | `poop_care.legacy.<n>.species` | ajuste | texto | La clave de texto de la especie del compañero anterior. |
 | `poop_care.legacy.<n>.life` | ajuste | número | Qué vida fue, desde 1. |
 | `poop_care.legacy.<n>.id` | ajuste | texto | El id del logro. |
+| `poop_care.streak` | ajuste | número | La racha limpia: los días seguidos sin ningún montón del compañero en el suelo. |
+| `poop_care.streak_next` | ajuste | número | Los días del siguiente premio de racha, o -1 pasado el último. |
+| `poop_care.next_reward.level` | ajuste | texto | La clave de texto del siguiente nivel de cuidador, cuyo premio dicen los demás, o vacía en el nivel más alto. |
+| `poop_care.next_reward.count` | ajuste | número | Cuántos objetos fijos tiene el premio del siguiente nivel. |
+| `poop_care.next_reward.<n>.name` | ajuste | texto | La clave de texto del objeto del premio. |
+| `poop_care.next_reward.<n>.count` | ajuste | número | Cuántos de ese objeto. |
+| `poop_care.next_reward.gifts` | ajuste | número | Cuántos regalos sorpresa sortea el premio (una carta que falta, un objeto de evolución o un objeto raro). |
+| `poop_care.next_reward.bits` | ajuste | número | Los bits que el premio paga al jugador. |
+| `poop_care.next_reward.happiness` | ajuste | número | La felicidad que el premio da al compañero. |
+| `poop_care.next_reward.bag_size` | ajuste | número | El nuevo tamaño de la bolsa desde ese nivel, o 0 si no cambia. |
+| `poop_care.next_reward.title` | ajuste | sí/no | Si ese nivel da el título de cuidador. |
 | `poop_care.toast.shown` | ajuste | sí/no | Si se ve un aviso ahora. |
 | `poop_care.toast.key` | ajuste | texto | La clave de texto del aviso. |
 | `poop_care.toast.name` | ajuste | texto | La clave de texto que representa {name} en el aviso, o vacía. |
 | `poop_care.toast.thing` | ajuste | texto | La clave de texto que representa {thing} en el aviso, o vacía. |
 | `poop_care.toast.number` | ajuste | número | El {number} del aviso. |
 | `poop_care.toast.revision` | ajuste | número | Sube cada vez que se muestra un aviso nuevo. |
-| `carer.state(): table?` | consulta | tabla | La puntuación, el nivel y la bolsa, o nil mientras la limpieza de cacas está apagada: kit, prompt, prompt_x, prompt_y, bag, capacity, score, level, level_key, level_from, next, progress, title, popup y popup_revision. |
+| `carer.state(): table?` | consulta | tabla | La puntuación, el nivel y la bolsa, o nil mientras la limpieza de cacas está apagada: kit, prompt, prompt_x, prompt_y, hint, hint_x, hint_y, hint_angle, bag, capacity, score, level, level_key, level_from, next, progress, title, popup, popup_revision, streak y streak_next (-1 pasado el último premio de racha). |
+| `carer.next_reward(): table?` | consulta | tabla | El premio del siguiente nivel, o nil en el nivel más alto: level_key, from, items (name_key y count cada uno), gifts, bits, happiness, bag_size y title. |
 | `carer.notice(): table?` | consulta | tabla | El aviso que se ve ahora, o nil: key, name_key, thing_key y number. |
-| `carer.achievements(): table` | consulta | tabla | Los logros en orden: id, name_key, description_key, held, partner, y progress y goal (nil para uno sin contador). |
+| `carer.achievements(): table` | consulta | tabla | Los logros en orden: id, name_key, description_key, held, partner, progress y goal (nil para uno sin contador), y reward (items, gifts, bits y happiness; nil sin recompensa). |
 | `carer.legacy(): table` | consulta | tabla | Los logros que guardaron los compañeros anteriores: species_key, life, id y name_key. |
 | `carer.changed` | evento | tabla | Cambiaron la puntuación, la bolsa o los logros. Sale de `poop_care.revision`. |
 | `carer.notice` | evento | tabla | Se muestra un aviso nuevo. Sale de `poop_care.toast.revision`. |

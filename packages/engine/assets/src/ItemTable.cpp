@@ -21,7 +21,7 @@ ItemEntry readItem(YamlReader& reader, const YamlNode& node) {
   if (!reader.expectKeys(node, "an item",
                          {"id", EntryIndexKey, "name", "description", "value", "merit_value",
                           "sorting_value", "item_color", "droppable", "unknown_1e"},
-                         {"icon_palette", "icon", "description_species"})) {
+                         {"icon_palette", "icon", "icon_image", "description_species"})) {
     return {};
   }
   const auto text = [&](std::string_view key) -> std::optional<std::string> {
@@ -38,6 +38,8 @@ ItemEntry readItem(YamlReader& reader, const YamlNode& node) {
           .droppable = integer("droppable"),
           .iconPalette = reader.optionalInteger<std::uint8_t>(node, "icon_palette"),
           .iconOf = text("icon"),
+          .iconCell = std::nullopt,
+          .iconImage = text("icon_image"),
           .descriptionSpecies = text("description_species")};
 }
 

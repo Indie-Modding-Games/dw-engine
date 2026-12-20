@@ -67,3 +67,8 @@
 	line-height: 34dp;
 	color: #d8f1ff;
 }
+
+/* The hint's arrow as the menus' blue triangle, yellow toward a bin; the bag pops yellow. */
+#hint-glyph { decorator: image(battle-up-arrow contain center center); image-color: #72c7ff; transform: rotate(90deg); }
+#hint.to-bin #hint-glyph { image-color: #ffd51e; }
+#carer.pop #bag-text { color: #ffd51e; }

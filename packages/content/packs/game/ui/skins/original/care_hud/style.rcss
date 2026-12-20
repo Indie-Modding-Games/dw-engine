@@ -19,10 +19,11 @@
 	border: 3dp #90d9fa;
 }
 
-/* The carer box sits over the field's meters, not on them. */
+/* The carer box sits over the field's meters, five rows with need_meters (the last one's top 219dp up), not on
+   them. */
 #carer {
 	right: 30dp;
-	bottom: 99dp;
+	bottom: 228dp;
 	width: 270dp;
 	padding: 3dp 9dp 9dp 9dp;
 	border: 3dp transparent;
@@ -61,3 +62,8 @@
 	line-height: 36dp;
 	color: #d0d0d0;
 }
+
+/* The hint's arrow as the menus' blue triangle, the headings' yellow toward a bin; the bag pops in that yellow. */
+#hint-glyph { decorator: image(battle-up-arrow contain center center); image-color: #90d9fa; transform: rotate(90deg); }
+#hint.to-bin #hint-glyph { image-color: #fff371; }
+#carer.pop #bag-text { color: #fff371; }

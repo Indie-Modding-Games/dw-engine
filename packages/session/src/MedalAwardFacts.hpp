@@ -12,6 +12,7 @@ class BattleAdapter;
 class CardsAdapter;
 class GameSession;
 class InventoryAdapter;
+class PoopCareAdapter;
 class StoryAdapter;
 class TournamentAdapter;
 
@@ -21,6 +22,8 @@ struct MedalAwardSources {
   const InventoryAdapter* inventory = nullptr;
   const CardsAdapter* cards = nullptr;
   const TournamentAdapter* tournament = nullptr;
+  // The carer level (1 for the first) while the poop cleanup is on.
+  const PoopCareAdapter* carer = nullptr;
 };
 
 // What a pack medal's award conditions read, from the session's systems. Without an `end`, a
@@ -42,6 +45,8 @@ public:
   [[nodiscard]] std::string difficulty() const override { return difficulty_; }
 
 private:
+  [[nodiscard]] std::int64_t carerLevel() const;
+
   const GameSession* session_;
   MedalAwardSources sources_;
   const game::story::MedalRules* rules_;

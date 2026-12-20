@@ -87,4 +87,21 @@ praise: {reach: 300, variants: 3, gifts_per_day: 2, maps: [twna, twnb, room]}
 
 # Piles scooped for the achievements Manos a la obra, Barrendero and Héroe de la limpieza, the clean days in a row
 # for Digimon pulcro, and the bags emptied into File City bins for Ciudad limpia.
-achievements: {hands_on: 10, sweeper: 50, hero: 100, tidy_days: 3, clean_city: 10}
+achievements:
+  hands_on: 10
+  sweeper: 50
+  hero: 100
+  tidy_days: 3
+  clean_city: 10
+  # Each achievement's reward (a prize: items, gifts, bits for the player, happiness for the partner).
+  rewards:
+    first_scoop: {bits: 50}
+    hands_on: {bits: 100, items: [{item: port_potty, count: 1}]}
+    sweeper: {bits: 300, items: [{item: sup_recovery, count: 1}]}
+    cleanup_hero: {bits: 500, gifts: [rare_item]}
+    full_bag: {bits: 50, happiness: 2}
+    clean_city: {bits: 200, gifts: [missing_card]}
+    spotless_day: {bits: 50, happiness: 2}
+    good_neighbour: {bits: 100}
+    tidy_digimon: {happiness: 5}
+    always_clean: {happiness: 5, items: [{item: sirloin, count: 1}]}

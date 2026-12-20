@@ -4,6 +4,7 @@
 #include <CoreYaml.hpp>
 #include <YamlReader.hpp>
 
+#include <algorithm>
 #include <string>
 #include <utility>
 
@@ -51,6 +52,8 @@ constexpr std::string_view SweeperKey = "sweeper";
 constexpr std::string_view HeroKey = "hero";
 constexpr std::string_view TidyDaysKey = "tidy_days";
 constexpr std::string_view CleanCityKey = "clean_city";
+constexpr std::string_view RewardsKey = "rewards";
+constexpr std::string_view BitsKey = "bits";
 
 constexpr std::int32_t RulesHundred = 100;
 
@@ -99,7 +102,8 @@ std::optional<GiftKind> giftKind(std::string_view text) {
 
 Prize readPrize(YamlReader& reader, const YamlNode& node) {
   Prize prize;
-  if (!reader.expectKeys(node, messages::PrizeText, {}, {ItemsKey, GiftsKey, HappinessKey})) {
+  if (!reader.expectKeys(node, messages::PrizeText, {},
+                         {ItemsKey, GiftsKey, BitsKey, HappinessKey})) {
     return prize;
   }
   if (const YamlNode* items = node.find(ItemsKey)) {
@@ -124,6 +128,9 @@ Prize readPrize(YamlReader& reader, const YamlNode& node) {
       }
       prize.gifts.push_back(*kind);
     }
+  }
+  if (node.find(BitsKey) != nullptr) {
+    prize.bits = notNegative(reader, node, BitsKey);
   }
   if (node.find(HappinessKey) != nullptr) {
     prize.happiness = notNegative(reader, node, HappinessKey);
@@ -207,14 +214,33 @@ void readPraise(YamlReader& reader, const YamlNode& root, CarerRules& rules) {
 void readAchievements(YamlReader& reader, const YamlNode& root, CarerRules& rules) {
   const YamlNode& node = reader.field(root, AchievementsKey);
   if (!reader.expectKeys(node, messages::AchievementsText,
-                         {HandsOnKey, SweeperKey, HeroKey, TidyDaysKey, CleanCityKey})) {
+                         {HandsOnKey, SweeperKey, HeroKey, TidyDaysKey, CleanCityKey},
+                         {RewardsKey})) {
     return;
   }
-  rules.achievements = {.handsOn = positive(reader, node, HandsOnKey),
-                        .sweeper = positive(reader, node, SweeperKey),
-                        .hero = positive(reader, node, HeroKey),
-                        .tidyDays = positive(reader, node, TidyDaysKey),
-                        .cleanCity = positive(reader, node, CleanCityKey)};
+  rules.achievements.handsOn = positive(reader, node, HandsOnKey);
+  rules.achievements.sweeper = positive(reader, node, SweeperKey);
+  rules.achievements.hero = positive(reader, node, HeroKey);
+  rules.achievements.tidyDays = positive(reader, node, TidyDaysKey);
+  rules.achievements.cleanCity = positive(reader, node, CleanCityKey);
+  const YamlNode* rewards = node.find(RewardsKey);
+  if (rewards == nullptr) {
+    return;
+  }
+  if (!rewards->isMapping()) {
+    reader.fail(*rewards, std::string{messages::RewardsText});
+    return;
+  }
+  for (const core::YamlEntry& entry : rewards->entries()) {
+    const bool known =
+        std::ranges::find(TamerAchievements, entry.key) != TamerAchievements.end() ||
+        std::ranges::find(PartnerAchievements, entry.key) != PartnerAchievements.end();
+    if (!known) {
+      reader.fail(entry.value, core::formatMessage(messages::UnknownAchievement, entry.key));
+      return;
+    }
+    rules.achievements.rewards.insert_or_assign(entry.key, readPrize(reader, entry.value));
+  }
 }
 
 core::Result<void> validate(const CarerRules& rules, std::string_view file) {

@@ -90,6 +90,24 @@ TEST_CASE("the pack's poop_care rules read as documented") {
   CHECK(rules.praise.maps == std::vector<std::string>{"twna", "twnb", "room"});
 }
 
+TEST_CASE("every achievement has its reward in the pack's rules") {
+  const CarerRules rules = packRules();
+  for (const std::string_view id : TamerAchievements) {
+    CHECK_MESSAGE(achievementReward(rules, id) != nullptr, id);
+  }
+  for (const std::string_view id : PartnerAchievements) {
+    CHECK_MESSAGE(achievementReward(rules, id) != nullptr, id);
+  }
+  const Prize* first = achievementReward(rules, achievement::FirstScoop);
+  REQUIRE(first != nullptr);
+  CHECK(first->bits == 50);
+  const Prize* tidy = achievementReward(rules, achievement::TidyDigimon);
+  REQUIRE(tidy != nullptr);
+  CHECK(tidy->happiness == 5);
+  CHECK(tidy->bits == 0);
+  CHECK(achievementReward(rules, "unknown") == nullptr);
+}
+
 TEST_CASE("poop_care rules refuse bad values") {
   const std::string text = packText();
   CHECK_FALSE(parsed(replaced(text, "bag_size: 5", "bag_size: 0")));
@@ -98,7 +116,9 @@ TEST_CASE("poop_care rules refuse bad values") {
   CHECK_FALSE(parsed(replaced(text, "gifts: [rare_item]", "gifts: [money]")));
   CHECK_FALSE(parsed(replaced(text, "praise_percent: 25", "praise_percent: 150")));
   CHECK_FALSE(parsed(replaced(text, "{days: 7,", "{days: 2,")));
-  CHECK_FALSE(parsed(replaced(text, "clean_city: 10}", "clean_city: 10, extra: 1}")));
+  CHECK_FALSE(parsed(replaced(text, "  clean_city: 10\n", "  clean_city: 10\n  extra: 1\n")));
+  CHECK_FALSE(parsed(replaced(text, "first_scoop: {bits: 50}", "first_steps: {bits: 50}")));
+  CHECK_FALSE(parsed(replaced(text, "first_scoop: {bits: 50}", "first_scoop: {bits: -5}")));
   CHECK_FALSE(parsed(replaced(text, ", maps: [twna, twnb, room]}", "}")));
 }
 

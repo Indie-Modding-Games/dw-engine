@@ -68,4 +68,11 @@ inline constexpr std::string_view SaveSlotCount = "the save has {} slots, not {}
 inline constexpr std::string_view SaveStack = "a stack must hold 1 to {} items";
 inline constexpr std::string_view SaveMoney = "money must be from 0 to {}";
 
+// The player page's tools.
+inline constexpr std::string_view ToolsText = "the player_tools section";
+inline constexpr std::string_view ToolText = "a tool";
+inline constexpr std::string_view UnknownToolShown = "shown must be always or owned, not '{}'";
+inline constexpr std::string_view ToolWithoutOwner = "tool '{}' needs a trigger or an item";
+inline constexpr std::string_view ToolTwice = "tool '{}' is listed twice";
+
 } // namespace dwe::game::inventory::messages

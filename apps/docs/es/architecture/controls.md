@@ -50,6 +50,7 @@ que muestran los avisos.
 | `settings` | Esc, F10 | — | Back | Opciones en partida: abren el menú de pausa directo en su página de opciones, y lo cierran si ya estaba ahí. El aviso bajo la caja de pausa nombra la tecla del dispositivo. |
 | `world_map` | M | — | LeftShoulder | Mapa de la isla. Mejora de dwe; sin uso en el original. |
 | `care` | C | — | Cruceta arriba | Menú de cuidados en el campo ([calidad de vida](../guides/quality-of-life.md#menu-de-cuidados)). Mejora de dwe. |
+| `scoop` | **X** | — | Cruceta abajo | Recoge la pila de caca al alcance con el kit, sin abrir el menú de cuidados ([cuidado de la caca](../reference/poop-care.md)). Solo con la opción de limpieza activa y el kit en la bolsa. Mejora de dwe. |
 | `sprint` | Alt izquierdo | — | Gatillo derecho | Mantenido mientras corre: un 40% más rápido ([calidad de vida](../guides/quality-of-life.md#esprintar)). Mejora de dwe. |
 | `move_left/right/up/down` | A/D/W/S o flechas | - | Stick izq. | El movimiento del campo. La cruceta del pad no anda: en un combate Folder elige las posturas (`battle_stance_*`), y en el campo el stick izquierdo anda. La navegación de la UI pasó a `nav_*`. |
 | `nav_up/down/left/right` | Flechas | - | Stick izq. | Las direcciones de los menús (la pausa, los diálogos, el cursor de la barra de batalla). Las letras no navegan menús: en un combate Folder W/A/S/D eligen las posturas, y quien use teclado conserva las flechas. |

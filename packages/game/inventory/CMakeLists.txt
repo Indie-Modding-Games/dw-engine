@@ -15,6 +15,7 @@ dwe_add_module(inventory
         src/InventoryCards.cpp
         src/InventoryCardShop.cpp
         src/InventoryMeritShop.cpp
+        src/InventoryTools.cpp
     DEPS core assets ruleset)
 
 # The tests read the game pack from the source tree.

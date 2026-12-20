@@ -23,6 +23,8 @@ inline constexpr std::string_view BattleSpeed = "battle_speed";
 inline constexpr std::string_view Help = "help";
 inline constexpr std::string_view Trade = "trade";
 inline constexpr std::string_view Care = "care";
+// The poop kit's one-key pickup on the field (apps/docs/reference/poop-care.md).
+inline constexpr std::string_view Scoop = "scoop";
 inline constexpr std::string_view Sprint = "sprint";
 inline constexpr std::string_view DebugConsole = "debug_console";
 inline constexpr std::string_view DevMenu = "dev_menu";

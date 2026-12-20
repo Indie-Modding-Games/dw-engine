@@ -58,6 +58,12 @@ void PoopCareAdapter::tick(GameSession& /*session*/, const ruleset::ClockAdvance
   }
 }
 
+void PoopCareAdapter::afterLoad(GameSession& session) {
+  if (active()) {
+    rewards_.rewardHeld(session);
+  }
+}
+
 void PoopCareAdapter::routePartnerEvent(GameSession& session,
                                         const game::partner::PartnerEvent& event) {
   if (!active()) {

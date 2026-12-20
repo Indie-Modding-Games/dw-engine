@@ -79,10 +79,10 @@ void FieldCare::enterMap(FieldFeature& scene) {
   }
 }
 
-bool FieldCare::tick(FieldFeature& scene, bool confirm, double seconds, bool walking) {
+bool FieldCare::tick(FieldFeature& scene, CareKeys keys, double seconds, bool walking) {
   hud_.toasts().tick(seconds);
   if (pose_.tick(scene, seconds)) {
-    return confirm;
+    return keys.confirm;
   }
   settleScoop(scene);
   target_.clear();
@@ -91,28 +91,46 @@ bool FieldCare::tick(FieldFeature& scene, bool confirm, double seconds, bool wal
   }
   meetResidents(scene, *session_, *care_, residents_, hud_.notices().species());
   hud_.take(*care_);
+  const bool kit = care_->gifts().hasKit();
   const bool scoops =
-      care_->gifts().hasKit() &&
-      (share_ == nullptr || share_->scoop.state != FieldPileShare::Eat::State::Sent);
-  target_.find(scene.field(), *poop_, bins_, scoops, care_->record().bag > 0);
-  if (!confirm || target_.prompt().empty()) {
-    return false;
+      kit && (share_ == nullptr || share_->scoop.state != FieldPileShare::Eat::State::Sent);
+  const bool throws = care_->record().bag > 0;
+  target_.find(scene.field(), *poop_, bins_, scoops, throws);
+  if (kit && target_.prompt().empty()) {
+    target_.hint().find(scene.field(), *poop_, bins_,
+                        {.held = care_->record().bag, .capacity = care_->cleanup().capacity()});
   }
-  if (target_.pile()) {
-    scoop(scene, *target_.pile());
+  const auto act = [&](const CareTarget& target) {
+    if (target.pile()) {
+      scoop(scene, *target.pile());
+      return;
+    }
+    const game::carer::TrashBin& bin = *target.bin();
+    if (care_->cleanup().throwAway(*session_, bin.id) == session::ThrowResult::Thrown) {
+      scene.field().actors().host().turnTo(binCentre(bin));
+      pose_.playSound();
+    }
+    hud_.take(*care_);
+  };
+  if (keys.confirm && !target_.prompt().empty()) {
+    act(target_);
     return true;
   }
-  const game::carer::TrashBin& bin = *target_.bin();
-  if (care_->cleanup().throwAway(*session_, bin.id) == session::ThrowResult::Thrown) {
-    scene.field().actors().host().turnTo(binCentre(bin));
-    pose_.playSound();
+  if (keys.scoop) {
+    CareTarget reach;
+    reach.find(scene.field(), *poop_, bins_, scoops, throws, ScoopKeyReach);
+    if (!reach.prompt().empty()) {
+      act(reach);
+    }
   }
-  hud_.take(*care_);
-  return true;
+  return false;
 }
 
 void FieldCare::scoop(FieldFeature& scene, game::partner::Tile tile) {
   const std::string map = scene.field().terrain().mapId();
+  scene.field().actors().host().turnTo(
+      assets::collisionCellCenter({.column = tile.x, .row = tile.y}));
+  target_.hint().clear();
   if (care_->record().bag >= care_->cleanup().capacity()) {
     hud_.toast({.key = "poop_care.notice.bag_full"});
     return;
@@ -156,7 +174,8 @@ void FieldCare::settleScoop(FieldFeature& scene) {
 void FieldCare::show(FieldFeature& scene) {
   bins_.draw(scene, care_->active());
   target_.place(scene);
-  hud_.show(*care_, target_.prompt(), target_.at());
+  hud_.show(*care_,
+            {.prompt = target_.prompt(), .promptAt = target_.at(), .hint = target_.hint().view()});
 }
 
 } // namespace dwe::app

@@ -26,6 +26,10 @@ medals:
 A secret medal carries `hidden: true` and may carry a `hint` (a text key or plain text): until it is held, the
 collections screen names it `???`, shows only the hint in place of its lines and no condition rows.
 
+A medal of an engine option carries `option` (the option's setting, such as `poop_cleanup`): while that option is
+off the medal is left out of the collections screen altogether and never given, so the game stays as it was without
+the option. The pack's own `game:master_carer` medal uses it.
+
 A medal may climb `tiers` (up to four, lowest first) on the count of its first condition, which keeps counting past
 its goal:
 
@@ -51,7 +55,7 @@ medals keep the ruleset's conditions (`rules/<id>/medals.yaml`) and their story 
 |---|---|---|
 | `moves_learned`, `species_raised`, `cards_held` | `first`, `end`, `at_least` | `at_least` of the numbers in [first, end) are learned, raised or held; all of them without `at_least`; `end` defaults to the ruleset's count |
 | `stats` | `at_least` or `exactly`: `{hp, mp, offense, defense, speed, brain}` | each stat given passes the test |
-| `money`, `year`, `fish_caught`, `cups_won_count`, `tamer_level`, `medals_held` | `at_least` or `exactly` | the number passes the test |
+| `money`, `year`, `fish_caught`, `cups_won_count`, `tamer_level`, `medals_held`, `carer_level` | `at_least` or `exactly` | the number passes the test (`carer_level`: the carer level, 1 for the first, 0 while the poop cleanup is off) |
 | `story_variable` | `variable`, `at_least` or `exactly` | the story variable passes the test |
 | `story_trigger` | `trigger` | the story trigger is set |
 | `cups_won` | `cups` | every cup listed has been won |

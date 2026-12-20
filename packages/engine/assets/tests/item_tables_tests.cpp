@@ -134,6 +134,17 @@ TEST_CASE("the item table reads every item and finds them by id and original num
   CHECK(table->find("nothing") == nullptr);
 }
 
+TEST_CASE("an item may name a picture of its pack for the menus") {
+  std::string withImage{FixtureItems};
+  withImage.replace(withImage.find("icon_palette: 3"), 15,
+                    "icon_palette: 3\n  icon_image: \"/ui/items/tonic.png\"");
+  const auto table = dwe::assets::parseItemTable(withImage);
+  REQUIRE_MESSAGE(table.has_value(), errorOf(table));
+  CHECK(table->find("tonic")->iconImage == "/ui/items/tonic.png");
+  CHECK(table->find("tonic")->icon().has_value());
+  CHECK_FALSE(table->find("gate_key")->iconImage.has_value());
+}
+
 TEST_CASE("the item table refuses unknown keys and items listed twice") {
   std::string unknown{FixtureItems};
   unknown.replace(unknown.find("unknown_1e: 0"), 13, "colour: 3");

@@ -37,10 +37,19 @@ namespace dwe::app {
 
 class FieldFeature;
 
+// The keys the poop cleanup reads on a tick: the action key next to a pile or a bin, and the scoop
+// key with its longer reach.
+struct CareKeys {
+  bool confirm = false;
+  bool scoop = false;
+};
+
 // The poop cleanup on the field (session::PoopCareAdapter, apps/docs/reference/poop-care.md): next
 // to a pile the action key scoops it into the bag (the player crouches on the ruleset's pickup
-// clip), next to a bin it empties the bag; the bins of field/trash_bins are drawn and solid. The
-// care_hud document shows the prompt, the bag, the points and the notices; recruited File City
+// clip), next to a bin it empties the bag; the scoop key does the same from further away, turning
+// the player to it. The bins of field/trash_bins are drawn and solid. The care_hud document shows
+// the prompt, the hint toward the next pile or bin, the bag, the points and the notices; recruited
+// File City
 // residents met on the way may praise the player. Off, it draws, holds and says nothing.
 class FieldCare {
 public:
@@ -62,9 +71,9 @@ public:
 
   // Makes the current map's bins solid; after each map entry.
   void enterMap(FieldFeature& scene);
-  // Before the field ticks, while it is idle: the prompt, a confirm it takes (returned), the
-  // scoop's pose and the residents met.
-  bool tick(FieldFeature& scene, bool confirm, double seconds, bool walking);
+  // Before the field ticks, while it is idle: the prompt and the hint, a confirm it takes
+  // (returned), the scoop key, the scoop's pose and the residents met.
+  bool tick(FieldFeature& scene, CareKeys keys, double seconds, bool walking);
   // Draws the current map's bins and publishes the HUD's settings, once a frame.
   void show(FieldFeature& scene);
   // The pile the co-op host granted or refused.

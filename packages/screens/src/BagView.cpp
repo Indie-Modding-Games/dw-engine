@@ -31,6 +31,7 @@ constexpr std::string_view CareField = "care";
 // 16, by the item's original number, with the item's palette. A cell that starts at texel 0xF0 is
 // 15 texels wide or tall.
 constexpr std::string_view ItemIconImage = "/texture/etcdat/item";
+constexpr std::string_view WholeIconImage = "0 0 16 16";
 constexpr std::int32_t ItemIconSide = 16;
 constexpr std::int32_t ItemIconsPerRow = 16;
 constexpr std::int32_t LastIconTexel = 0xF0;
@@ -81,6 +82,9 @@ BagSlotView slotViewOf(const std::optional<game::inventory::Stack>& slot,
 } // namespace
 
 std::optional<ItemIconView> itemIconOf(const assets::ItemEntry& entry) {
+  if (entry.iconImage) {
+    return ItemIconView{.image = *entry.iconImage, .rect = std::string{WholeIconImage}};
+  }
   const std::optional<assets::ItemEntry::Icon> icon = entry.icon();
   if (!icon) {
     return std::nullopt;

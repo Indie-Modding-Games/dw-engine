@@ -33,7 +33,7 @@ struct KindName {
   Shape shape;
 };
 
-constexpr std::array<KindName, 15> KindNames{{
+constexpr std::array<KindName, 16> KindNames{{
     {.name = "moves_learned", .kind = AwardKind::MovesLearned, .shape = Shape::Range},
     {.name = "species_raised", .kind = AwardKind::SpeciesRaised, .shape = Shape::Range},
     {.name = "cards_held", .kind = AwardKind::CardsHeld, .shape = Shape::Range},
@@ -49,6 +49,7 @@ constexpr std::array<KindName, 15> KindNames{{
     {.name = "cups_won", .kind = AwardKind::CupsWon, .shape = Shape::Cups},
     {.name = "game_cleared", .kind = AwardKind::GameCleared, .shape = Shape::Flag},
     {.name = "difficulty", .kind = AwardKind::Difficulty, .shape = Shape::Text},
+    {.name = "carer_level", .kind = AwardKind::CarerLevel, .shape = Shape::Number},
 }};
 
 constexpr std::array<std::string_view, AwardStatCount> StatKeys{"hp",      "mp",    "offense",

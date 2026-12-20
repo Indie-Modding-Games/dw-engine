@@ -11,6 +11,11 @@ entries:
     signature: "(): table"
     summary: "The medals the game publishes (not a fixed number): held and name_key."
   - kind: Query
+    name: "player.tools"
+    value: Table
+    signature: "(): table"
+    summary: "The player page's tool slots in order: id, owned, sprite, icon, icon_rect, gauge, gauge_full."
+  - kind: Query
     name: "player.city"
     value: Table
     signature: "(): table"

@@ -27,6 +27,7 @@ constexpr std::string_view ScoopedKey = "scooped";
 constexpr std::string_view KitGivenKey = "kit_given";
 constexpr std::string_view LevelClaimedKey = "level_claimed";
 constexpr std::string_view AchievementsKey = "achievements";
+constexpr std::string_view RewardedKey = "rewarded";
 constexpr std::string_view BinsUsedKey = "bins_used";
 constexpr std::string_view CityThrowsKey = "city_throws";
 constexpr std::string_view DroppedKey = "dropped";
@@ -130,6 +131,7 @@ YamlNode writeRecord(const CarerRecord& record) {
   root.set(std::string{KitGivenKey}, flagNode(record.kitGiven));
   root.set(std::string{LevelClaimedKey}, number(record.levelClaimed));
   root.set(std::string{AchievementsKey}, texts(record.achievements));
+  root.set(std::string{RewardedKey}, texts(record.rewarded));
   root.set(std::string{BinsUsedKey}, texts(record.binsUsed));
   root.set(std::string{CityThrowsKey}, number(record.cityThrows));
   root.set(std::string{PilesKey}, writePiles(record));
@@ -195,7 +197,7 @@ core::Result<CarerRecord> readRecord(const YamlNode& root) {
                          {ScoreKey, BagKey, ScoopedKey, KitGivenKey, LevelClaimedKey,
                           AchievementsKey, BinsUsedKey, PilesKey, CleanStreakKey, WholeDayKey,
                           LifeKey, PartnerKey, LegacyKey, PraiseKey, RandomKey},
-                         {CityThrowsKey})) {
+                         {CityThrowsKey, RewardedKey})) {
     return std::unexpected{reader.error(PoopCareSaveName)};
   }
   CarerRecord record;
@@ -205,6 +207,9 @@ core::Result<CarerRecord> readRecord(const YamlNode& root) {
   record.kitGiven = reader.boolean(reader.field(root, KitGivenKey));
   record.levelClaimed = reader.integer<std::int32_t>(reader.field(root, LevelClaimedKey));
   record.achievements = readTexts(reader, root, AchievementsKey);
+  if (root.find(RewardedKey) != nullptr) {
+    record.rewarded = readTexts(reader, root, RewardedKey);
+  }
   record.binsUsed = readTexts(reader, root, BinsUsedKey);
   if (const YamlNode* throws = root.find(CityThrowsKey)) {
     record.cityThrows = reader.integer<std::int32_t>(*throws);

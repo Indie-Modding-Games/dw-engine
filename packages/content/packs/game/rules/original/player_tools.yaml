@@ -1,0 +1,14 @@
+# The tool slots of the player page (packages/game/inventory: InventoryTools.hpp), in slot order. The original draws four
+# boxes for triggers 45 to 48: the old rod, the amazing rod and two more that never fill (game_menu.c:
+# renderPlayerInfoView); dwe adds its own tools here. More than four tools page with arrows, four at a time.
+# trigger: owned while the story trigger is set. item: owned while the tool box holds it; the bag item of that id moves
+# there (a save from before the tool, a purchase). sprite: the skin's player-items sprite drawn in the slot where the
+# skin has it; icon: the item whose icon the slot shows otherwise (item by default). option: the user setting the tool
+# needs on. gauge: what the slot shows under it (poop_bag: the bag fill). shown: always (the original's boxes, empty
+# until owned) or owned.
+tools:
+  - {id: old_rod, trigger: 45, sprite: player-item-0, icon: old_fishrod}
+  - {id: amazing_rod, trigger: 46, sprite: player-item-1, icon: amazing_rod}
+  - {id: poop_kit, item: "game:poop_kit", option: poop_cleanup, gauge: poop_bag}
+  - {id: player_item_2, trigger: 47, sprite: player-item-2, shown: owned}
+  - {id: player_item_3, trigger: 48, sprite: player-item-3, shown: owned}

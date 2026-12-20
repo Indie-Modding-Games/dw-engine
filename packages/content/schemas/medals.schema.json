@@ -19,6 +19,7 @@
           "description": { "type": "array", "maxItems": 3, "items": { "type": "string" } },
           "hidden": { "description": "A secret medal: its card shows ??? and only its hint until it is held.", "type": "boolean" },
           "hint": { "description": "A secret medal's hint (a text key or plain text), shown while it is not held.", "type": "string" },
+          "option": { "description": "The game option the medal belongs to (an options-menu setting such as poop_cleanup): while it is off the medal is left out of the collections and never given.", "type": "string", "pattern": "^[a-z0-9_]+$" },
           "tiers": {
             "description": "Bronze, silver, gold... steps on the count of the medal's first award condition, lowest first (apps/docs/modding/collections.md).",
             "type": "array",
@@ -44,7 +45,7 @@
               "type": "object",
               "required": ["kind"],
               "properties": {
-                "kind": { "enum": ["moves_learned", "species_raised", "cards_held", "stats", "money", "year", "fish_caught", "cups_won_count", "tamer_level", "medals_held", "story_variable", "story_trigger", "cups_won", "game_cleared", "difficulty"] },
+                "kind": { "enum": ["moves_learned", "species_raised", "cards_held", "stats", "money", "year", "fish_caught", "cups_won_count", "tamer_level", "medals_held", "carer_level", "story_variable", "story_trigger", "cups_won", "game_cleared", "difficulty"] },
                 "first": { "type": "integer", "minimum": 0 },
                 "end": { "type": "integer", "minimum": 0 },
                 "at_least": { "type": ["integer", "object"] },

@@ -69,6 +69,7 @@ between game versions.
 
 | Version | Changes |
 |---|---|
+| 0.55.0 | The player page's tool slots as data: `player.tools()` (id, owned, sprite, icon, icon_rect, gauge, gauge_full) from the settings `player.tool.count` and `player.tool.<n>.<id>`; more than four tools page by four; the poop kit's field hint in `carer.state()` (`hint`, `hint_x`, `hint_y`, `hint_angle`; settings `poop_care.hint*`) and the `scoop` action's glyph for `set_prompt`; the Carer entry of `pause_menu` (class `has-top-row` on the panel in the original's grid) that opens `care_achievements` on its new `carer` section (level, next reward, clean streak and Master Carer medal), with `carer.next_reward()`, `streak` and `streak_next` in `carer.state()` (settings `poop_care.streak*` and `poop_care.next_reward.*`); and each achievement's reward in `carer.achievements()` (`reward`; settings `poop_care.achievement.<n>.reward.*`) |
 | 0.54.0 | `Element:pixel_ratio()`: the window's pixels in one dp, so a script can put a box on whole pixels (the HUD's need bubble keeps its shape as the partner walks) |
 | 0.53.0 | The touch buttons' size and opacity and the screen's refresh rate: the options `touch_scale`, `touch_opacity` and `refresh_rate`, and the settings `touch.available` and `refresh_rate.available` that tell whether the run has touch buttons or a refresh rate to ask for |
 | 0.52.0 | `ui.upper` and `ui.lower` take an optional language and write capitals as it does (Turkish İ and ı, Greek capitals without accents), and know Vietnamese letters |
@@ -133,7 +134,7 @@ versus, the online rooms, the co-op game's tag and notices and the story boxes (
 ## Reference
 
 <!-- ui-api:generated -->
-UI API version: **0.54.0**.
+UI API version: **0.55.0**.
 
 ### `ui`
 
@@ -321,6 +322,8 @@ UI API version: **0.54.0**.
 | `player.medal.<n>.name` | setting | text | The text key of a medal. |
 | `player.medal.<n>.line.<n>` | setting | text | A line of a medal's description, as a text key. |
 | `player.items.held` | setting | text | The key items held, as a list of numbers. |
+| `player.tool.count` | setting | number | How many tool slots the player page shows (more than four page). |
+| `player.tool.<n>.<id>` | setting | number or text | A tool slot: id, owned, sprite (a skin sprite), icon, icon_rect, gauge ("3/5" or empty), gauge_full. |
 | `player.cards.copies` | setting | text | The copies of each card, as a list of numbers. |
 | `player.card.<n>.palette` | setting | number | The palette a card's image is drawn with. |
 | `player.chart.count` | setting | number | The cells of the evolution chart. |
@@ -968,6 +971,7 @@ UI API version: **0.54.0**.
 |---|---|---|---|
 | `player.profile(): table` | query | table | The player: name, level, bits, seconds, raised, medals, items, cards. |
 | `player.medals(): table` | query | table | The medals the game publishes (not a fixed number): held and name_key. |
+| `player.tools(): table` | query | table | The player page's tool slots in order: id, owned, sprite, icon, icon_rect, gauge, gauge_full. |
 | `player.city(): table` | query | table | The city: recruited, total and prosperity. |
 
 ### `options`
@@ -1403,6 +1407,10 @@ UI API version: **0.54.0**.
 | `poop_care.prompt` | setting | text | What the action key does here: scoop next to a pile, throw next to a bin, or empty. |
 | `poop_care.prompt_x` | setting | number | Where the pile or bin of the prompt is, as a fraction of the window's width, or -1. |
 | `poop_care.prompt_y` | setting | number | Where the pile or bin of the prompt is, as a fraction of the window's height, or -1. |
+| `poop_care.hint` | setting | text | Where the field hint points while no prompt is up: pile (the nearest pile, while the bag has room), bin (the nearest bin, while the bag holds any) or empty. |
+| `poop_care.hint_x` | setting | number | Where the hint's arrow goes, on a ring around the player, as a fraction of the window's width, or -1. |
+| `poop_care.hint_y` | setting | number | Where the hint's arrow goes as a fraction of the window's height, or -1. |
+| `poop_care.hint_angle` | setting | number | The hint's direction on the window, in degrees clockwise from the right. |
 | `poop_care.bag` | setting | number | How many piles the bag holds now. |
 | `poop_care.capacity` | setting | number | How many piles the bag holds at most. |
 | `poop_care.score` | setting | number | The carer score, never below 0. |
@@ -1420,19 +1428,37 @@ UI API version: **0.54.0**.
 | `poop_care.achievement.<n>.partner` | setting | yes/no | Whether it is the partner's own, of its current life. |
 | `poop_care.achievement.<n>.progress` | setting | number | How far the counter of an achievement that counts something is, capped at its goal; -1 for one without a counter. |
 | `poop_care.achievement.<n>.goal` | setting | number | The count that unlocks it (piles, bags emptied in File City, clean days, or the piles the partner left for Always Clean); -1 for one without a counter. |
+| `poop_care.achievement.<n>.reward.count` | setting | number | How many fixed items the achievement's reward has (0 without a reward). |
+| `poop_care.achievement.<n>.reward.<i>.name` | setting | text | The text key of a reward item. |
+| `poop_care.achievement.<n>.reward.<i>.count` | setting | number | How many of that item. |
+| `poop_care.achievement.<n>.reward.gifts` | setting | number | How many surprise gifts the reward draws. |
+| `poop_care.achievement.<n>.reward.bits` | setting | number | The bits the reward pays the player. |
+| `poop_care.achievement.<n>.reward.happiness` | setting | number | The happiness the reward gives the partner. |
 | `poop_care.legacy.count` | setting | number | How many achievements earlier partners kept. |
 | `poop_care.legacy.<n>.species` | setting | text | The text key of the earlier partner's species. |
 | `poop_care.legacy.<n>.life` | setting | number | Which life it was, from 1. |
 | `poop_care.legacy.<n>.id` | setting | text | The achievement's id. |
+| `poop_care.streak` | setting | number | The clean streak: the days in a row with none of the partner's poop left on the ground. |
+| `poop_care.streak_next` | setting | number | The days of the next streak prize, or -1 past the last one. |
+| `poop_care.next_reward.level` | setting | text | The text key of the next carer level, whose prize the rest tell, or empty at the top level. |
+| `poop_care.next_reward.count` | setting | number | How many fixed items the next level's prize has. |
+| `poop_care.next_reward.<n>.name` | setting | text | The text key of the prize's item. |
+| `poop_care.next_reward.<n>.count` | setting | number | How many of that item. |
+| `poop_care.next_reward.gifts` | setting | number | How many surprise gifts the prize draws (a missing card, an evolution item or a rare item). |
+| `poop_care.next_reward.bits` | setting | number | The bits the prize pays the player. |
+| `poop_care.next_reward.happiness` | setting | number | The happiness the prize gives the partner. |
+| `poop_care.next_reward.bag_size` | setting | number | The bag's new size from that level on, or 0 when it stays. |
+| `poop_care.next_reward.title` | setting | yes/no | Whether that level gives the carer title. |
 | `poop_care.toast.shown` | setting | yes/no | Whether a notice is shown now. |
 | `poop_care.toast.key` | setting | text | The notice's text key. |
 | `poop_care.toast.name` | setting | text | The text key the notice's {name} stands for, or empty. |
 | `poop_care.toast.thing` | setting | text | The text key the notice's {thing} stands for, or empty. |
 | `poop_care.toast.number` | setting | number | The notice's {number}. |
 | `poop_care.toast.revision` | setting | number | Goes up each time a new notice is shown. |
-| `carer.state(): table?` | query | table | The score, the level and the bag, or nil while the poop cleanup is off: kit, prompt, prompt_x, prompt_y, bag, capacity, score, level, level_key, level_from, next, progress, title, popup and popup_revision. |
+| `carer.state(): table?` | query | table | The score, the level and the bag, or nil while the poop cleanup is off: kit, prompt, prompt_x, prompt_y, hint, hint_x, hint_y, hint_angle, bag, capacity, score, level, level_key, level_from, next, progress, title, popup, popup_revision, streak and streak_next (-1 past the last streak prize). |
+| `carer.next_reward(): table?` | query | table | The next level's prize, or nil at the top level: level_key, from, items (name_key and count each), gifts, bits, happiness, bag_size and title. |
 | `carer.notice(): table?` | query | table | The notice shown now, or nil: key, name_key, thing_key and number. |
-| `carer.achievements(): table` | query | table | The achievements in order: id, name_key, description_key, held, partner, and progress and goal (nil for one without a counter). |
+| `carer.achievements(): table` | query | table | The achievements in order: id, name_key, description_key, held, partner, progress and goal (nil for one without a counter), and reward (items, gifts, bits and happiness; nil without one). |
 | `carer.legacy(): table` | query | table | The achievements earlier partners kept: species_key, life, id and name_key. |
 | `carer.changed` | event | table | The score, the bag or the achievements changed. Comes from `poop_care.revision`. |
 | `carer.notice` | event | table | A new notice is shown. Comes from `poop_care.toast.revision`. |

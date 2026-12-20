@@ -38,3 +38,8 @@
 	font-size: 18dp;
 	color: #e9eef5;
 }
+
+/* The hint's arrow in amber, white toward a bin; the bag pops amber. */
+#hint-glyph { image-color: #f2a93b; }
+#hint.to-bin #hint-glyph { image-color: #e9eef5; }
+#carer.pop #bag-text { color: #f2a93b; }

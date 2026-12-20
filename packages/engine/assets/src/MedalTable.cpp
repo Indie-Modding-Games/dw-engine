@@ -26,6 +26,7 @@ constexpr std::string_view PictureKey = "picture";
 constexpr std::string_view AwardKey = "award";
 constexpr std::string_view HiddenKey = "hidden";
 constexpr std::string_view HintKey = "hint";
+constexpr std::string_view OptionKey = "option";
 constexpr std::string_view TiersKey = "tiers";
 constexpr std::string_view TierAtKey = "at";
 constexpr std::string_view TintKey = "tint";
@@ -59,7 +60,7 @@ std::vector<MedalTier> readTiers(YamlReader& reader, const YamlNode& node) {
 
 MedalEntry readMedal(YamlReader& reader, const YamlNode& node) {
   if (!reader.expectKeys(node, "a medal", {MedalIdKey, MedalIndexKey, MedalNameKey, DescriptionKey},
-                         {PictureKey, AwardKey, HiddenKey, HintKey, TiersKey})) {
+                         {PictureKey, AwardKey, HiddenKey, HintKey, OptionKey, TiersKey})) {
     return {};
   }
   MedalEntry medal{.id = reader.text(reader.field(node, MedalIdKey)),
@@ -71,6 +72,7 @@ MedalEntry readMedal(YamlReader& reader, const YamlNode& node) {
                    .added = false,
                    .hidden = false,
                    .hint = {},
+                   .option = {},
                    .tiers = {}};
   const YamlNode& lines = reader.field(node, DescriptionKey);
   const std::span<const YamlNode> sequence = reader.sequence(lines, DescriptionKey);
@@ -93,6 +95,9 @@ MedalEntry readMedal(YamlReader& reader, const YamlNode& node) {
   }
   if (const YamlNode* hint = node.find(HintKey)) {
     medal.hint = reader.text(*hint);
+  }
+  if (const YamlNode* option = node.find(OptionKey)) {
+    medal.option = reader.text(*option);
   }
   if (const YamlNode* tiers = node.find(TiersKey)) {
     medal.tiers = readTiers(reader, *tiers);

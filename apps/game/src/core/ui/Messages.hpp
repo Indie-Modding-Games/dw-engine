@@ -226,6 +226,9 @@ inline constexpr std::string_view BadClockSpeed = "'{}' is not a clock speed";
 inline constexpr std::string_view CareToilet = "game: the partner used the toilet";
 inline constexpr std::string_view CareSlept = "game: the partner slept";
 inline constexpr std::string_view CareTrained = "game: the partner trained {} {}";
+inline constexpr std::string_view CarerOff = "the poop cleanup is off";
+inline constexpr std::string_view BadCarerPoints = "carer_points needs a whole number, got '{}'";
+inline constexpr std::string_view CarerPointsAdded = "game: carer points {:+}, score {}";
 inline constexpr std::string_view ClockSpeedSet = "game: clock speed {}";
 
 // The save debug command (save_command.cpp).

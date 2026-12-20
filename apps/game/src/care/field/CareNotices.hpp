@@ -30,6 +30,7 @@ public:
   void take(session::PoopCareAdapter& care, CareToasts& toasts);
   [[nodiscard]] std::string speciesKey(std::int32_t species) const;
   [[nodiscard]] std::string speciesKey(std::string_view id) const;
+  [[nodiscard]] std::string itemKey(std::string_view id) const;
   [[nodiscard]] const assets::DigimonTable* species() const { return species_; }
   [[nodiscard]] const CareCounts& counts() const { return counts_; }
 

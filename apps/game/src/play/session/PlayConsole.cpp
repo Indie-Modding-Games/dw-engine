@@ -268,7 +268,7 @@ bool PlayConsole::applyGameCommands(SessionCommands& commands, Autotest* autotes
       parts_.core.composition.modules().events.publish(GameEnded{});
     }
   }
-  bool changed = commands.care.apply(session);
+  bool changed = commands.care.apply(session, parts_.core.game.systems.raising.poopCare);
   if (std::exchange(commands.saveMachine, false)) {
     parts_.story.saveMachine.open();
   }

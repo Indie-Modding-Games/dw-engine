@@ -51,6 +51,7 @@ dwe_add_module(session
         src/ShopJobAdapter.cpp
         src/MapHeadLineKeys.cpp
         src/PoopAdapter.cpp
+        src/PlayerToolsAdapter.cpp
         src/PoopCareAdapter.cpp
         src/PoopCareCleanup.cpp
         src/PoopCareGifts.cpp

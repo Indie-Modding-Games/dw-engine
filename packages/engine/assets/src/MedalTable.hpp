@@ -45,6 +45,9 @@ struct MedalEntry {
   // A secret medal: "???" and only its hint (a text key, may be empty) until it is held.
   bool hidden = false;
   std::string hint;
+  // The game option the medal belongs to (an options-menu setting, such as poop_cleanup): while
+  // it is off the medal is left out of the collections and never given. Empty for every medal.
+  std::string option;
   // Its tiers, lowest first; none for most medals.
   std::vector<MedalTier> tiers;
 };

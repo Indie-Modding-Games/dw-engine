@@ -64,6 +64,7 @@ played and saved.
 - `PartnerRewind.hpp`: the save machine's partner extras (devolve and the rite of return) and their save section.
 - `PartnerView.hpp`: what the partner UI and the tuning panel show of the partner.
 - `PlayerCards.hpp`: the player's card collection and the `cards` save section it writes and reads; none without cards.
+- `PlayerToolsAdapter.hpp`: the player page's tools: the tool box, its `player_tools` save section and the slots shown.
 - `PoopAdapter.hpp`: the partner's poop piles around the world, as a session system.
 - `PoopCareAdapter.hpp`: the poop cleanup and the carer score (the option poop_cleanup, on by default).
 - `PoopCareCleanup.hpp`: the cleanup itself.

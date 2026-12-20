@@ -422,6 +422,7 @@ dwe_add_app_core(game_core
         src/tournament/bracket/TournamentScheduleTexts.cpp
         src/field_care.cpp
         src/care/field/CareBins.cpp
+        src/care/field/CareHint.cpp
         src/care/field/CareHud.cpp
         src/care/field/CareNotices.cpp
         src/care/field/CarePose.cpp

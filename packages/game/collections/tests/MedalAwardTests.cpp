@@ -73,6 +73,10 @@ TEST_CASE("number awards compare at least or exactly") {
   CHECK_FALSE(awardHolds(conditions("- { kind: money, exactly: 999 }"), facts));
   facts.numbers[AwardKind::CupsWonCount] = 100;
   CHECK(awardHolds(conditions("- { kind: cups_won_count, at_least: 100 }"), facts));
+  CHECK_FALSE(awardHolds(conditions("- { kind: carer_level, at_least: 5 }"), facts));
+  facts.numbers[AwardKind::CarerLevel] = 5;
+  CHECK(awardHolds(conditions("- { kind: carer_level, at_least: 5 }"), facts));
+  CHECK(awardKindName(AwardKind::CarerLevel) == "carer_level");
 }
 
 TEST_CASE("the stats award checks only the stats it names") {

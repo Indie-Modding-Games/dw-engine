@@ -28,6 +28,14 @@ can no longer eat that one). The poop timers, the toilets, the care mistakes and
 - **Scoop**: next to a pile the action key shows «Scoop up» (the player crouches on the pickup clip). With the bag full:
   «The bag is full: find a bin».
 - **Throw**: next to a bin with something in the bag, «Throw away» empties it.
+- **Scoop key**: X (or the pad's d-pad down) does the same from further away: the nearest pile within 260 units
+  (120 for the action key) or, with something in the bag, the nearest bin within 300 (170). The player turns to the
+  pile and crouches; the bag's count pops in the HUD.
+- **Field hint**: while the kit is owned and no prompt shows, a small arrow on a ring around the player points to the
+  nearest pile on the map or, with the bag full, to the nearest bin. Each skin draws it in its own colours.
+- **Tool slot**: the kit leaves the bag for its own slot on the player page, beside the rods, with its own icon
+  (`icon_image` of `data/items`) and the bag's count under it. With more than four tools the slots page by four with
+  arrows on both sides.
 - The prompt stands over the pile or bin it is for. The press that scoops or throws does only that: it opens no
   co-op duel menu on the same frame.
 - **Bins**: map objects in `field/trash_bins.yaml` (schema `field_trash_bins.schema.json`), drawn with our own model
@@ -65,6 +73,11 @@ A bin is one more line in `bins`: `{id, maps, position: [x, z], facing, city}`.
 The score never goes below 0. The levels: Novice 0, Apprentice 100, Carer 300, Expert 700, Master carer 1500. The bar
 is on the partner page (status), in a box under the page's panel, and shows for a few seconds in the HUD when points
 change. Leaving the game for the title or the lobby takes the cleanup's HUD with it.
+
+**Carer screen**: the pause menu's Carer entry (shown while the kit is owned; in the original's grid it shares a top row
+with Fish) opens the list screen on its Carer section: the level with its bar to the next one, the next level's reward,
+the clean streak with its next prize and the Master Carer medal. The partner page's status still opens it with the
+next-tab key.
 
 Each level's prize comes once (the save keeps the last level claimed), and the partner gets +5 happiness (never
 discipline or stats, so no evolution is bought with it):
@@ -106,12 +119,36 @@ the 9 languages (`poop_care.praise.<level>.<n>`, with the resident's species as 
 | Tidy Digimon (partner) | 3 spotless days in a row in this life |
 | Always Clean (partner) | A life ended with every pile it left scooped |
 
+Every achievement gives a reward, set in `achievements.rewards` of `rules/<id>/poop_care.yaml` as a prize (items,
+gifts, `bits` for the player and happiness for the partner; never discipline or stats):
+
+| Achievement | Reward |
+|---|---|
+| First Scoop | 50 bits |
+| Hands On | 100 bits and a Portable potty |
+| Sweeper | 300 bits and a Super recovery floppy |
+| Cleanup Hero | 500 bits and a rare item |
+| Full Bag | 50 bits and +2 happiness |
+| Clean City | 200 bits and a missing card |
+| Spotless Day | 50 bits and +2 happiness |
+| Good Neighbour | 100 bits |
+| Tidy Digimon | +5 happiness |
+| Always Clean | +5 happiness and a Sirloin |
+
 The partner's achievements belong to its life: on rebirth they go to the legacy list with the species. A toast shows
-each unlock; the list screen opens from the partner page's status with the next-tab key.
+each unlock, followed by its reward; the card of the list names the reward too. Achievements held in a save from
+before the rewards existed (the player's and the current partner's) get their rewards once, with their toasts, when the
+save loads with the option on; the save keeps which rewards were given (`rewarded`). The list screen opens from the pause
+menu's Carer entry or from the partner page's status with the next-tab key.
+
+**Master Carer medal** (`game:master_carer`, the game pack's `data/medals.yaml`): given on reaching the last level,
+through the medal condition `carer_level` (the carer level, 1 for Novice, 0 while the cleanup is off). It shows in the
+collections like any pack medal, a secret with a hint until it is held, and the carer section has its row. With the
+option off it is not in the collections at all (`option: poop_cleanup`).
 
 The list screen follows the collections screen: the level, its score and bar and the score of the next level in a
-strip at the top, with how many achievements are earned beside the heading; the player's, the partner's and the
-legacy achievements as three tabs (Q / E switch them); the section's rows on the left, a held one with the medal
+strip at the top, with how many achievements are earned beside the heading; the Carer section, the player's, the
+partner's and the legacy achievements as four tabs (Q / E switch them); the section's rows on the left, a held one with the medal
 ribbon and a locked one dimmed under its shadow, and an achievement that counts something (piles, times, days)
 with its count and, while locked, a short bar; on the right, the card of the row under the cursor with a bigger
 ribbon, the description, the count over a full bar and the state, and for a legacy one the species and the life
@@ -125,6 +162,11 @@ that earned it. The arrows move, Esc closes it.
 - Co-op: the host decides each scoop, as with a partner eating a pile (protocol 17, `PileAction::Scoop`), so two players
   never take one pile; each player keeps their own score, bag and achievements. The crouch shows through the existing
   animation replication.
+
+## Debug command
+
+`carer_points("<n>")` (console and autotest scripts) adds n points to the carer score as a scoop would, with the level
+prizes and toasts they reach; a negative n takes points off.
 
 ## Not done yet
 

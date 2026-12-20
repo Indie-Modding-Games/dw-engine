@@ -48,6 +48,31 @@ function player.profile()
   }
 end
 
+local function text(name)
+  local value = ui.setting(name)
+  return type(value) == "string" and value or ""
+end
+
+-- The player page's tool slots in order (the rods, the poop kit...), as many as the game
+-- publishes: each {id, owned, sprite, icon, icon_rect, gauge, gauge_full}. sprite names a skin
+-- sprite; without one, icon and icon_rect are the item's icon. gauge is "3/5" or "".
+function player.tools()
+  local list = {}
+  for index = 0, whole("player.tool.count") - 1 do
+    local base = "player.tool." .. index .. "."
+    list[#list + 1] = {
+      id = text(base .. "id"),
+      owned = ui.setting(base .. "owned") == true,
+      sprite = text(base .. "sprite"),
+      icon = text(base .. "icon"),
+      icon_rect = text(base .. "icon_rect"),
+      gauge = text(base .. "gauge"),
+      gauge_full = ui.setting(base .. "gauge_full") == true,
+    }
+  end
+  return list
+end
+
 -- The medals, as many as the game publishes (not a fixed number): each {held, name_key}.
 function player.medals()
   local list = {}

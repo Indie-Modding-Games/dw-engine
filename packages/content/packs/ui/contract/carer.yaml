@@ -1,5 +1,5 @@
 # The poop cleanup and the carer score (apps/game: field_care.cpp; apps/docs/reference/poop-care.md), read through the
-# carer namespace by care_hud, care_achievements and partner_menu.
+# carer namespace by care_hud, care_achievements, partner_menu and pause_menu (its Carer entry).
 screen: carer
 entries:
   - kind: Setting
@@ -26,6 +26,22 @@ entries:
     name: "poop_care.prompt_y"
     value: Number
     summary: "Where the pile or bin of the prompt is, as a fraction of the window's height, or -1."
+  - kind: Setting
+    name: "poop_care.hint"
+    value: Text
+    summary: "Where the field hint points while no prompt is up: pile (the nearest pile, while the bag has room), bin (the nearest bin, while the bag holds any) or empty."
+  - kind: Setting
+    name: "poop_care.hint_x"
+    value: Number
+    summary: "Where the hint's arrow goes, on a ring around the player, as a fraction of the window's width, or -1."
+  - kind: Setting
+    name: "poop_care.hint_y"
+    value: Number
+    summary: "Where the hint's arrow goes as a fraction of the window's height, or -1."
+  - kind: Setting
+    name: "poop_care.hint_angle"
+    value: Number
+    summary: "The hint's direction on the window, in degrees clockwise from the right."
   - kind: Setting
     name: "poop_care.bag"
     value: Number
@@ -95,6 +111,30 @@ entries:
     value: Number
     summary: "The count that unlocks it (piles, bags emptied in File City, clean days, or the piles the partner left for Always Clean); -1 for one without a counter."
   - kind: Setting
+    name: "poop_care.achievement.<n>.reward.count"
+    value: Number
+    summary: "How many fixed items the achievement's reward has (0 without a reward)."
+  - kind: Setting
+    name: "poop_care.achievement.<n>.reward.<i>.name"
+    value: Text
+    summary: "The text key of a reward item."
+  - kind: Setting
+    name: "poop_care.achievement.<n>.reward.<i>.count"
+    value: Number
+    summary: "How many of that item."
+  - kind: Setting
+    name: "poop_care.achievement.<n>.reward.gifts"
+    value: Number
+    summary: "How many surprise gifts the reward draws."
+  - kind: Setting
+    name: "poop_care.achievement.<n>.reward.bits"
+    value: Number
+    summary: "The bits the reward pays the player."
+  - kind: Setting
+    name: "poop_care.achievement.<n>.reward.happiness"
+    value: Number
+    summary: "The happiness the reward gives the partner."
+  - kind: Setting
     name: "poop_care.legacy.count"
     value: Number
     summary: "How many achievements earlier partners kept."
@@ -110,6 +150,50 @@ entries:
     name: "poop_care.legacy.<n>.id"
     value: Text
     summary: "The achievement's id."
+  - kind: Setting
+    name: "poop_care.streak"
+    value: Number
+    summary: "The clean streak: the days in a row with none of the partner's poop left on the ground."
+  - kind: Setting
+    name: "poop_care.streak_next"
+    value: Number
+    summary: "The days of the next streak prize, or -1 past the last one."
+  - kind: Setting
+    name: "poop_care.next_reward.level"
+    value: Text
+    summary: "The text key of the next carer level, whose prize the rest tell, or empty at the top level."
+  - kind: Setting
+    name: "poop_care.next_reward.count"
+    value: Number
+    summary: "How many fixed items the next level's prize has."
+  - kind: Setting
+    name: "poop_care.next_reward.<n>.name"
+    value: Text
+    summary: "The text key of the prize's item."
+  - kind: Setting
+    name: "poop_care.next_reward.<n>.count"
+    value: Number
+    summary: "How many of that item."
+  - kind: Setting
+    name: "poop_care.next_reward.gifts"
+    value: Number
+    summary: "How many surprise gifts the prize draws (a missing card, an evolution item or a rare item)."
+  - kind: Setting
+    name: "poop_care.next_reward.bits"
+    value: Number
+    summary: "The bits the prize pays the player."
+  - kind: Setting
+    name: "poop_care.next_reward.happiness"
+    value: Number
+    summary: "The happiness the prize gives the partner."
+  - kind: Setting
+    name: "poop_care.next_reward.bag_size"
+    value: Number
+    summary: "The bag's new size from that level on, or 0 when it stays."
+  - kind: Setting
+    name: "poop_care.next_reward.title"
+    value: Boolean
+    summary: "Whether that level gives the carer title."
   - kind: Setting
     name: "poop_care.toast.shown"
     value: Boolean
@@ -138,7 +222,12 @@ entries:
     name: "carer.state"
     value: Table
     signature: "(): table?"
-    summary: "The score, the level and the bag, or nil while the poop cleanup is off: kit, prompt, prompt_x, prompt_y, bag, capacity, score, level, level_key, level_from, next, progress, title, popup and popup_revision."
+    summary: "The score, the level and the bag, or nil while the poop cleanup is off: kit, prompt, prompt_x, prompt_y, hint, hint_x, hint_y, hint_angle, bag, capacity, score, level, level_key, level_from, next, progress, title, popup, popup_revision, streak and streak_next (-1 past the last streak prize)."
+  - kind: Query
+    name: "carer.next_reward"
+    value: Table
+    signature: "(): table?"
+    summary: "The next level's prize, or nil at the top level: level_key, from, items (name_key and count each), gifts, bits, happiness, bag_size and title."
   - kind: Query
     name: "carer.notice"
     value: Table
@@ -148,7 +237,7 @@ entries:
     name: "carer.achievements"
     value: Table
     signature: "(): table"
-    summary: "The achievements in order: id, name_key, description_key, held, partner, and progress and goal (nil for one without a counter)."
+    summary: "The achievements in order: id, name_key, description_key, held, partner, progress and goal (nil for one without a counter), and reward (items, gifts, bits and happiness; nil without one)."
   - kind: Query
     name: "carer.legacy"
     value: Table

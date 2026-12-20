@@ -8,6 +8,7 @@
 #include <FieldParts.hpp>
 #include <GameSession.hpp>
 #include <MedalsAdapter.hpp>
+#include <PlayerToolsAdapter.hpp>
 #include <SessionFieldFacts.hpp>
 #include <ShopJobAdapter.hpp>
 #include <ShopJobRulesPanel.hpp>
@@ -24,6 +25,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -125,6 +127,19 @@ RuleChoices ruleChoicesOf(const UserSettings& settings) {
           .fastTallies = settings.tweaks.fastTallies.value_or(false)};
 }
 
+// Publishes the on/off play options; the medals take those switched off.
+session::MedalOptions publishOnOff(ui::Ui& ui, const UserSettings& settings) {
+  session::MedalOptions medals;
+  for (const PlayOption& option : PlayOptions) {
+    const bool on = settingIn(settings, option.saved).value_or(option.fallback);
+    ui.setSetting(option.setting, on);
+    if (!on) {
+      medals.off.emplace(option.setting);
+    }
+  }
+  return medals;
+}
+
 } // namespace
 
 UserSettings playSettings(const PlayParts& parts) {
@@ -144,14 +159,12 @@ void publishBattleSystem(PlayParts& parts) {
 
 void applyPlayOptions(PlayParts& parts) {
   const UserSettings settings = playing::playSettings(parts);
-  for (const PlayOption& option : PlayOptions) {
-    parts.core.ui.setSetting(option.setting,
-                             settingIn(settings, option.saved).value_or(option.fallback));
-  }
+  session::MedalOptions medalOptions = publishOnOff(parts.core.ui, settings);
   const RuleChoices rules = ruleChoicesOf(settings);
   parts.core.ui.setSetting(DifficultySetting, rules.difficulty);
   if (parts.core.game.systems.world.medals != nullptr) {
-    parts.core.game.systems.world.medals->setDifficulty(rules.difficulty);
+    medalOptions.difficulty = rules.difficulty;
+    parts.core.game.systems.world.medals->setOptions(std::move(medalOptions));
   }
   const bool shopJobImproved =
       settings.rules.shopJobMode.value_or(std::string{ShopJobImproved}) != ShopJobOriginal;
@@ -207,6 +220,10 @@ void applyPlayOptions(PlayParts& parts) {
         parts.core.game.systems.raising.poopCare->active()) {
       parts.field.fieldCare->enterMap(*parts.core.scene);
     }
+  }
+  if (parts.core.game.systems.raising.tools != nullptr) {
+    parts.core.game.systems.raising.tools->setOption("poop_cleanup",
+                                                     settings.tweaks.poopCleanup.value_or(true));
   }
   const std::string_view roamingRares = roamingRareStep(settings.rules.roamingRareChance);
   parts.core.ui.setSetting(RoamingRareChanceSetting, std::string{roamingRares});

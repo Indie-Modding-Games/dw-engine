@@ -47,3 +47,10 @@
 	line-height: 34dp;
 	color: #f2f0e1;
 }
+
+/* The hint's arrow as the window's gold triangle, light blue toward a bin; the bag pops light gold. */
+#hint { width: 24dp; height: 24dp; margin-left: -12dp; margin-top: -12dp; }
+#hint-arrow { width: 24dp; height: 24dp; }
+#hint-glyph { width: 24dp; height: 24dp; decorator: image(nb-tri-r contain center center); image-color: #efc63c; transform: none; }
+#hint.to-bin #hint-glyph { image-color: #b6e4f7; }
+#carer.pop #bag-text { color: #ffe27a; }

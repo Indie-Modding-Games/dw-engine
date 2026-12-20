@@ -7,7 +7,9 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -57,8 +59,10 @@ public:
                                        const game::story::MedalRules& rules) const;
   // Gives every medal whose conditions now hold, whether any was given; also climbs the medals'
   // tiers, each climb leaving a notice due.
+  // A medal of an option in `optionsOff` is never given.
   bool award(StoryAdapter* story, CollectionRecord* record, const game::story::MedalRules& rules,
-             const game::collections::AwardFacts& facts);
+             const game::collections::AwardFacts& facts,
+             const std::set<std::string, std::less<>>& optionsOff);
   [[nodiscard]] std::optional<TierNotice> takeTierNotice();
   void clearTierNotices() { tierNotices_.clear(); }
 

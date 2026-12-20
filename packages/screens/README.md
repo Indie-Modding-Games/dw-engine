@@ -20,6 +20,7 @@ no rule is decided here.
 - `PartnerStatusView.hpp`: the partner's status page, its extras and its technique grid.
 - `PartnerTraitsView.hpp`: the partner menu's traits page, shown when the ruleset has traits.
 - `PlayerPerksView.hpp`: the player page's Perks tab, shown when the ruleset has player level perks.
+- `PlayerToolsView.hpp`: the player page's tool slots and their settings.
 - `ScreenSettings.hpp`: a screen's settings, list entry names and `publish`.
 - `ScreensCommandMenu.hpp`: the command strip's motion.
 - `ScreensDeathCountdown.hpp`: the countdown over the fallen partner.

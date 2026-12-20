@@ -48,6 +48,9 @@ struct ItemEntry {
   std::optional<std::string> iconOf = std::nullopt;
   // The cell of that icon in `texture/etcdat/item`, as the table resolved it.
   std::optional<std::int32_t> iconCell = std::nullopt;
+  // A 16 x 16 picture of the pack (`icon_image`, a path such as /ui/items/x.png) the menus show
+  // instead of that icon; the field and the battle keep drawing the icon's cell.
+  std::optional<std::string> iconImage = std::nullopt;
   // The species its description names (`description_species`, a species id): the description's
   // {species} placeholder shows that species' name, read from the species names at run time.
   std::optional<std::string> descriptionSpecies = std::nullopt;

@@ -163,7 +163,8 @@ MedalAwardSources sourcesOf(const MedalsAdapterDesc& desc) {
           .battle = desc.battle,
           .inventory = desc.inventory,
           .cards = desc.cards,
-          .tournament = desc.tournament};
+          .tournament = desc.tournament,
+          .carer = desc.carer};
 }
 
 } // namespace
@@ -174,7 +175,8 @@ MedalGoals MedalsAdapter::goalsOf(const GameSession& session, std::size_t medal)
   }
   return table_.goalsOf(medal, desc_.record,
                         MedalAwardFacts{session, sourcesOf(desc_), rules_->medals,
-                                        [this] { return std::int64_t{heldCount()}; }, difficulty_});
+                                        [this] { return std::int64_t{heldCount()}; },
+                                        desc_.options.difficulty});
 }
 
 core::Result<void> MedalsAdapter::startNewGame(GameSession& /*session*/) {
@@ -222,8 +224,9 @@ void MedalsAdapter::check(GameSession& session) {
     return;
   }
   const MedalAwardFacts awardFacts{session, sourcesOf(desc_), rules_->medals,
-                                   [this] { return std::int64_t{heldCount()}; }, difficulty_};
-  if (table_.award(desc_.story, desc_.record, rules_->medals, awardFacts)) {
+                                   [this] { return std::int64_t{heldCount()}; },
+                                   desc_.options.difficulty};
+  if (table_.award(desc_.story, desc_.record, rules_->medals, awardFacts, desc_.options.off)) {
     awardPending_ = true;
   }
   if (earned->medals.empty()) {

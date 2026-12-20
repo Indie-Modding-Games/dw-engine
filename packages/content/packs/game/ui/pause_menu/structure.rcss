@@ -228,3 +228,15 @@
 [dir=rtl] #title-date.date-units #field-year-label, [dir=rtl] #title-date.date-units #field-day-label { margin-right: 0; margin-left: 6dp; }
 [dir=rtl] #title-date.date-units #field-year-digits { margin-left: 24dp; }
 [dir=rtl] #title-date.date-units, [dir=rtl] #panel.on-main #title-date.date-units { padding-left: 0; padding-right: 15dp; }
+
+/* The player page's tool slots (player.lua: draw_tools): the original look's boxes take the tools of the page shown,
+   with arrows on both sides and the page's number when there are more than four; the modern look lists them in a row
+   of its own, which the original look leaves out. */
+#panel.on-player #player-tools-line { display: none; }
+.player-tool-img { position: absolute; }
+.player-tool-img.hidden, .tool-mini.hidden, .tools-mini-arrow.hidden, .tools-mini-page.hidden, .tool-mini-img.hidden,
+.tool-mini-gauge.hidden { display: none; }
+#panel .player-tool-gauge.hidden, #panel .player-tools-arrow.hidden, #panel #player-tools-page.hidden,
+#panel.on-player .player-tool-gauge.hidden, #panel.on-player .player-tools-arrow.hidden,
+#panel.on-player #player-tools-page.hidden { display: none; }
+.player-tools-arrow, .tools-mini-arrow { tab-index: none; }
