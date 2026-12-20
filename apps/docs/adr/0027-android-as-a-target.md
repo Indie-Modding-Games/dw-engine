@@ -25,7 +25,8 @@ in [Android launcher](../architecture/android.md).
 
 - One code base: the launcher's Android parts are `cfg(target_os = "android")` branches and a Gradle project, and
   `dwx` gets a build option that builds only it (`DWE_DWX_ONLY`).
-- CI gains an Android workflow on GitHub's runners (`android.yml`); the project's containers stay without the SDK.
+- CI gains an Android workflow on GitHub's runners (`android.yml`, since moved to
+  [dw-android](https://github.com/Indie-Modding-Games/dw-android)); the project's containers stay without the SDK.
 - Players can prepare their content on a phone before the game runs there.
 - Every new launcher feature has to work on Android or be hidden there.
 

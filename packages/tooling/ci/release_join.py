@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Adds computers to a published release (release.yml's publish-mac and publish-android, promote.yml).
+"""Adds computers to a published release (release.yml's publish-mac, promote.yml).
 
     release_join.py fetch --tag T --dir D --released FILE
     release_join.py upload --tag T --dir D

@@ -65,12 +65,10 @@ dw-engine/
 │     │  └─ toolchains/     compiler and standard library for each platform
 │     ├─ triplets/          our own vcpkg triplets (dependencies with Clang and libc++)
 │     ├─ ci/ · hooks/ · style/  the CI's checks and lint, git's hooks, the formatters
-│     ├─ android/           the Android build and its vcpkg manifest
 │     └─ …                  packages.py (the packages and what a change affects), gate.sh, training-check.sh,
 │                           packaging (package_*.sh, package/) and publishing (release_local.sh)
 ├─ vendors/                 third-party code only, not our own
 │  ├─ cgltf/                build wrapper for an external library that vcpkg installs without a CMake package
-│  ├─ sdl-android/          SDL's Android Java
 │  └─ vcpkg-ports/          our vcpkg ports, which patch third-party libraries
 ├─ .devcontainer/           development Docker images: Clang, libc++, CMake, vcpkg, Node and VitePress (ADR 0015);
 │                           and the Wine one

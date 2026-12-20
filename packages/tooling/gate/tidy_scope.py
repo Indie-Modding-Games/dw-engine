@@ -26,8 +26,7 @@ TIDY_CONFIG_FILE = ".clang-tidy"
 BUILD_FILE = "CMakeLists.txt"
 # Changes to these affect the flags or the tools of every translation unit; packages/tooling/dev.sh runs clang-tidy.
 TOOLCHAIN_DIRS = (".devcontainer/", "packages/tooling/cmake/", "packages/tooling/triplets/", "vendors/vcpkg-ports/")
-TOOLCHAIN_ROOT_FILES = (BUILD_FILE, "CMakePresets.json", "vcpkg.json", "packages/tooling/dev.sh",
-                        "packages/tooling/android/vcpkg.json")
+TOOLCHAIN_ROOT_FILES = (BUILD_FILE, "CMakePresets.json", "vcpkg.json", "packages/tooling/dev.sh")
 # A template that CMake's configure_file turns into a generated header in the build folder: the include graph of the
 # sources cannot see what includes the generated file, so a change to one checks everything.
 CONFIGURE_TEMPLATE_SUFFIX = ".in"

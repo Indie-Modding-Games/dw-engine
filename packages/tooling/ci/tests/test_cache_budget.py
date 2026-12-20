@@ -30,22 +30,22 @@ def keys(caches: list[dict]) -> list[str]:
 
 
 class PlanTest(unittest.TestCase):
-    def test_android_goes_before_the_checks_caches(self) -> None:
-        android = [cache("vcpkg-android-arm64-v8a-a", 1300 * MB, 99), cache("ccache-android-arm64-v8a-1", 500 * MB, 99)]
-        kept, dropped = cache_budget.plan(PROTECTED + android + [cache("unknown-a", 3 * GB, 99)])
-        self.assertEqual(keys(kept), keys(PROTECTED) + keys(android))
+    def test_mac_goes_before_the_unknown_caches(self) -> None:
+        mac = [cache("vcpkg-release-darwin-aarch64-a", 1300 * MB, 99), cache("ccache-release-darwin-aarch64-1", 500 * MB, 99)]
+        kept, dropped = cache_budget.plan(PROTECTED + mac + [cache("unknown-a", 3 * GB, 99)])
+        self.assertEqual(keys(kept), keys(PROTECTED) + keys(mac))
         self.assertEqual(keys(dropped), ["unknown-a"])
 
     def test_a_missing_checks_cache_keeps_its_space_free(self) -> None:
         present = [c for c in PROTECTED if not c["key"].startswith("vcpkg-ci-linux-x86_64-")]
-        android = cache("vcpkg-android-x86_64-a", 3500 * MB)
-        _, dropped = cache_budget.plan(present + [android])
-        self.assertEqual(keys(dropped), [android["key"]])
-        # With it present, the same Android cache fits.
-        _, dropped = cache_budget.plan(PROTECTED + [android])
+        mac = cache("vcpkg-release-darwin-x86_64-a", 3500 * MB)
+        _, dropped = cache_budget.plan(present + [mac])
+        self.assertEqual(keys(dropped), [mac["key"]])
+        # With it present, the same Mac cache fits.
+        _, dropped = cache_budget.plan(PROTECTED + [mac])
         self.assertEqual(dropped, [])
 
-    def test_mac_and_android_fill_only_the_shared_budget(self) -> None:
+    def test_mac_fills_only_the_shared_budget(self) -> None:
         mac = cache("vcpkg-release-darwin-aarch64-llvm22-a", 4200 * MB)
         _, dropped = cache_budget.plan(PROTECTED + [mac])
         self.assertEqual(keys(dropped), [mac["key"]])
@@ -62,7 +62,8 @@ class PlanTest(unittest.TestCase):
     def test_tiers(self) -> None:
         self.assertEqual(cache_budget.tier_of("vcpkg-ci-linux-x86_64-123"), 0)
         self.assertEqual(cache_budget.tier_of("ccache-release-linux-x86_64-527"), 1)
-        self.assertEqual(cache_budget.tier_of("ccache-android-abc"), 5)
+        self.assertEqual(cache_budget.tier_of("ccache-release-darwin-abc"), 4)
+        self.assertEqual(cache_budget.tier_of("ccache-android-abc"), cache_budget.OTHER_TIER)
         self.assertEqual(cache_budget.tier_of("setup-java-Linux-x64-gradle-a"), cache_budget.OTHER_TIER)
 
 
@@ -83,14 +84,14 @@ class RoomTest(unittest.TestCase):
             return cache_budget.room(key, prefix, []), deleted
 
     def test_room_is_made_by_deleting_what_matters_less(self) -> None:
-        android = cache("vcpkg-android-host-a", 4000 * MB)
-        fits, deleted = self.room(PROTECTED + [android], "macos-cross-7", "macos-cross-", ref=PR)
+        mac = cache("vcpkg-release-darwin-aarch64-a", 4000 * MB)
+        fits, deleted = self.room(PROTECTED + [mac], "macos-cross-7", "macos-cross-", ref=PR)
         self.assertTrue(fits)
-        self.assertEqual(deleted, [android["key"]])
+        self.assertEqual(deleted, [mac["key"]])
 
     def test_what_does_not_fit_deletes_nothing(self) -> None:
         cross = cache("macos-cross-a", 4000 * MB)
-        fits, deleted = self.room(PROTECTED + [cross], "vcpkg-android-arm64-v8a-b", "vcpkg-android-arm64-v8a-")
+        fits, deleted = self.room(PROTECTED + [cross], "vcpkg-release-darwin-aarch64-b", "vcpkg-release-darwin-aarch64-")
         self.assertFalse(fits)
         self.assertEqual(deleted, [])
 
@@ -105,8 +106,8 @@ class RoomTest(unittest.TestCase):
         self.assertEqual(deleted, [cross["key"]])
 
     def test_a_failed_deletion_does_not_save(self) -> None:
-        android = cache("vcpkg-android-host-a", 4000 * MB)
-        fits, _ = self.room(PROTECTED + [android], "macos-cross-7", "macos-cross-", ref=PR,
+        mac = cache("vcpkg-release-darwin-aarch64-a", 4000 * MB)
+        fits, _ = self.room(PROTECTED + [mac], "macos-cross-7", "macos-cross-", ref=PR,
                             deletes=False)
         self.assertFalse(fits)
 

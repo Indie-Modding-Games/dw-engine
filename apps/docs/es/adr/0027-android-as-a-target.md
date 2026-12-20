@@ -26,8 +26,8 @@ juego aún no está disponible en este dispositivo. Los detalles y el contrato d
 
 - Un solo código: lo propio de Android en el launcher son ramas `cfg(target_os = "android")` y un proyecto de
   Gradle, y `dwx` gana una opción de compilación que solo lo compila a él (`DWE_DWX_ONLY`).
-- La CI gana un flujo de Android en los runners de GitHub (`android.yml`); los contenedores del proyecto siguen sin el
-  SDK.
+- La CI gana un flujo de Android en los runners de GitHub (`android.yml`, que luego pasó a
+  [dw-android](https://github.com/Indie-Modding-Games/dw-android)); los contenedores del proyecto siguen sin el SDK.
 - Los jugadores pueden preparar su contenido en el teléfono antes de que el juego funcione allí.
 - Toda función nueva del launcher tiene que funcionar en Android o quedar oculta allí.
 

@@ -27,8 +27,8 @@ name: CI
 # from main's vcpkg caches (release.yml).
 #
 # What a release builds is checked on the pull request, so it breaks there and not on main:
-# android-configure configures the Android builds when a CMake file, the presets or the dependencies
-# change, the whole android.yml runs when Android's own inputs change, and release-dry-run tries the publish job's checks when they change. perf, the performance budget,
+# release-dry-run tries the publish job's checks when they change. The Android build lives in the
+# dw-android repository, which builds this engine every Monday too. perf, the performance budget,
 # runs when the pull request touches what it measures or carries the perf label, and every night.
 # A label added after the push counts from the next push (or a close and reopen).
 #
@@ -68,8 +68,6 @@ jobs:
     outputs:
       code: ${{ steps.changes.outputs.code }}
       release-tools: ${{ steps.changes.outputs.release-tools }}
-      android: ${{ steps.changes.outputs.android }}
-      android-cmake: ${{ steps.changes.outputs.android-cmake }}
       macos: ${{ steps.changes.outputs.macos }}
       package-matrix: ${{ steps.changes.outputs.package-matrix }}
       release-scripts: ${{ steps.changes.outputs.release-scripts }}
@@ -121,21 +119,6 @@ jobs:
           release_tools=false
           grep -qE '^(packages/tooling/ci/|packages/tooling/package/|packages/tooling/release_local\.sh$)' <<<"$files" \
             && release_tools=true
-          # What the Android game bundle is built from beyond the code: android.yml runs in full on these.
-          android=false
-          android_paths='^(\.github/workflows/android\.yml$|packages/tooling/android/|packages/tooling/android\.sh$|'
-          android_paths+='packages/tooling/stage_android_game\.sh$|'
-          android_paths+='packages/tooling/package/cook_team_packs\.sh$|'
-          android_paths+='packages/tooling/cmake/|CMakePresets\.json$|vcpkg\.json$|vendors/vcpkg-ports/|'
-          android_paths+='packages/tooling/triplets/|packages/tooling/ci/maven_mirror\.gradle$)'
-          grep -qE "$android_paths" <<<"$files" && android=true
-          # What Android's configure reads: the sources are listed in the CMake files, so a change
-          # to a source alone cannot break it.
-          android_cmake=false
-          android_cmake_paths='(^|/)CMakeLists\.txt$|\.cmake$|^(CMakePresets\.json|vcpkg\.json)$|'
-          android_cmake_paths+='^(vendors|\.devcontainer|packages/tooling/(android|triplets|codegen))/|'
-          android_cmake_paths+='^packages/tooling/ci/fetch_source\.sh$'
-          grep -qE "$android_cmake_paths" <<<"$files" && android_cmake=true
           # What only the macOS packages exercise: their tools and packaging, the toolchains and
           # dependencies, and the sources and CMake files with a macOS-only branch.
           macos=false
@@ -170,7 +153,7 @@ jobs:
           pr="$PR_NUMBER"
           [[ "$QUEUE_REF" =~ /pr-([0-9]+)- ]] && pr="${BASH_REMATCH[1]}"
           release_scripts=false
-          release_paths='^(\.github/workflows/(release|android)\.yml$|packages/tooling/ci/(publish_checks\.py|'
+          release_paths='^(\.github/workflows/release\.yml$|packages/tooling/ci/(publish_checks\.py|'
           release_paths+='sign_apks\.sh|tests/sign_apks_dry_run\.sh)$)'
           grep -qE "$release_paths" <<<"$files" && release_scripts=true
           # release.yml's paths-ignore, the same list: a merge that touches only these publishes
@@ -239,8 +222,7 @@ jobs:
           windows="$code"
           [[ "$DRAFT" == true || "$proven" == true ]] && windows=false
           [[ "$EVENT" == merge_group && "$release" == true ]] && windows=false
-          echo "code=$code release-tools=$release_tools android=$android" \
-            "android-cmake=$android_cmake macos=$macos" \
+          echo "code=$code release-tools=$release_tools macos=$macos" \
             "release-scripts=$release_scripts release=$release base=$base"
           echo "draft=$DRAFT extras=$extras perf=$perf ui-tests=$ui_tests pr=${pr:-none}"
           echo "tree=$tree proven=$proven windows=$windows"
@@ -250,8 +232,6 @@ jobs:
           {
             echo "code=$code"
             echo "release-tools=$release_tools"
-            echo "android=$android"
-            echo "android-cmake=$android_cmake"
             echo "macos=$macos"
             echo "package-matrix=$package_matrix"
             echo "release-scripts=$release_scripts"
@@ -620,81 +600,6 @@ jobs:
       - name: Compiler cache statistics
         if: always() && (steps.build.outcome != 'skipped' || steps.build-code.outcome != 'skipped')
         run: packages/tooling/dev.sh shell -c 'ccache --show-stats' || true
-
-  # Not required. The Android builds configured, the host dwx that cooks the team's packs and the
-  # arm64 game with the NDK, on main's Android vcpkg caches (read only): a module graph or toolchain
-  # change only Android sees fails here in minutes. Only when what the configure reads changed
-  # (android-cmake); the whole android.yml runs instead (android) when the pull request touches
-  # Android's own inputs.
-  android-configure:
-    name: android-configure
-    needs: changes
-    if: >-
-      needs.changes.outputs.code == 'true' && needs.changes.outputs.android != 'true'
-      && needs.changes.outputs.android-cmake == 'true' && needs.changes.outputs.extras == 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    env:
-      GH_TOKEN: ${{ github.token }}
-      NDK_VERSION: 30.0.16248370
-    steps:
-      - name: Cache folders
-        run: |
-          echo "DWE_CACHE_DIR=$RUNNER_TEMP/vcpkg-cache" >> "$GITHUB_ENV"
-          echo "DWE_CCACHE_DIR=$RUNNER_TEMP/ccache" >> "$GITHUB_ENV"
-
-      - uses: actions/checkout@v4
-
-      - name: NDK
-        run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" >/dev/null
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
-
-      - name: Development image
-        run: packages/tooling/ci/image.sh dev
-
-      # The linux check's dependencies: the host's dwx and the game's host tools use the same packages.
-      - name: Restore the linux check's vcpkg binary cache
-        uses: actions/cache/restore@v4
-        with:
-          path: ${{ runner.temp }}/vcpkg-cache
-          key: vcpkg-ci-linux-x86_64-${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
-          restore-keys: vcpkg-ci-linux-x86_64-
-
-      - name: Restore the host's vcpkg binary cache
-        uses: actions/cache/restore@v4
-        with:
-          path: ${{ runner.temp }}/vcpkg-cache
-          key: vcpkg-android-host-${{ hashFiles('vcpkg.json', 'packages/tooling/android/vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}-
-          restore-keys: vcpkg-android-host-
-
-      - name: Restore the arm64 vcpkg binary cache
-        uses: actions/cache/restore@v4
-        with:
-          path: ${{ runner.temp }}/vcpkg-cache
-          key: vcpkg-android-arm64-v8a-${{ hashFiles('vcpkg.json', 'packages/tooling/android/vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}-
-          restore-keys: vcpkg-android-arm64-v8a-
-
-      - name: Configure the host dwx
-        run: packages/tooling/android/build_ci.sh linux-dwx "$RUNNER_TEMP/out/host" --configure-only
-
-      - name: Configure the arm64 game
-        if: ${{ !cancelled() }}
-        run: packages/tooling/android/build_ci.sh android-arm64-game "$RUNNER_TEMP/out/arm64-v8a" --configure-only
-
-  # Not required. The whole Android game bundle as a release builds it (every ABI and the team's
-  # packs), when the pull request touches the packaging, the CMake tooling, the dependencies or
-  # Android itself. It saves no cache from a pull request.
-  android:
-    name: android
-    needs: changes
-    if: needs.changes.outputs.android == 'true' && needs.changes.outputs.extras == 'true'
-    permissions:
-      contents: read
-      packages: read
-      actions: write
-    uses: ./.github/workflows/android.yml
 
   # Part of the required checks in the merge queue. The release's game package of each computer,
   # built by the same steps as release.yml's game job (.github/actions/game-package) from the merge

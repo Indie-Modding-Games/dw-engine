@@ -26,7 +26,7 @@ from datetime import datetime
 MB = 1024 * 1024
 GB = 1024 * MB
 BUDGET = 9 * GB
-# The Mac and Android caches are saved by several jobs at once: filling only up to here, two of
+# The Mac caches are saved by several jobs at once: filling only up to here, two of
 # them saved together never take the space past GitHub's 10 GB.
 SHARED_BUDGET = 7 * GB
 SHARED_FROM_TIER = 4
@@ -48,12 +48,9 @@ TIERS = [
     ("macos-cross-", 3, 0),
     ("vcpkg-release-darwin-", 4, 0),
     ("ccache-release-darwin-", 4, 0),
-    # Android is only built when it changed, and on Mondays.
-    ("vcpkg-android-", 5, 0),
-    ("ccache-android-", 5, 0),
 ]
 # The weekly platform check's and any other.
-OTHER_TIER = 6
+OTHER_TIER = 5
 MAIN = "refs/heads/main"
 
 
