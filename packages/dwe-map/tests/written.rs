@@ -17,7 +17,7 @@ use dwe_map::{Cell, MapDocument, MapPatchText, patch_map_document};
 const MAP_ID: &str = "testa01";
 
 fn folder() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../engine/assets/tests/data/written_maps")
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../engine/assets/tests/data/written_maps")
 }
 
 fn base_text() -> String {

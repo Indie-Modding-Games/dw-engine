@@ -2,7 +2,7 @@
 name = "dwe-map"
 version = "0.1.0"
 # The crate is built by the map editor's workspace, which holds the lock file.
-workspace = "../../../apps/mapper"
+workspace = "../../apps/mapper"
 description = "dwe's field map documents: the map model, its collision grid, world space and the camera that projects it on the background"
 edition.workspace = true
 license.workspace = true

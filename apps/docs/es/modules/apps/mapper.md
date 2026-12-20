@@ -486,9 +486,9 @@ prueba de eventos y la línea de tiempo.
 
 | Crate | Carpeta | Qué hace |
 |---|---|---|
-| `dwe-pack` | `packages/rust/dwe-pack` | Los packs como el motor ([sistema de archivos virtual](../../architecture/vfs.md)): `pack.yaml`, la pila por capa, prioridad y dependencias, los ids de asset, las tablas compuestas (`data/maps`) y el montaje del contenido del juego con los packs del equipo y los mods |
-| `dwe-map` | `packages/rust/dwe-map` | El documento de un mapa leído del YAML con sus parches y escrito de vuelta (`emit`, `diff`, `save`), la colisión con su leyenda o en hexadecimal, las bandas de disparo de `field/triggers`, los nombres de `story/names`, las coordenadas ([espacio del mundo](../../architecture/world-space.md)), la cámara con su proyección al fondo y las puertas y el baño de `data/maps` (`places`) |
-| `dwe-story` | `packages/rust/dwe-story` | Los scripts de historia en Lua: un lector y escritor del subconjunto que usan los módulos y los parches (`parse`, `write`), los scripts con sus parches aplicados como el juego (`script`), los eventos de un mapa (`events`), las frases y los nombres de los comandos en inglés o en español (`describe`, `commands`), la edición por líneas y condiciones (`edit`), las condiciones de una sección para probarla (`needs`), la sección como línea de tiempo y el parche de «Reproducir desde aquí» (`sequence`) y el guardado como parche (`save`) |
+| `dwe-pack` | `packages/dwe-pack` | Los packs como el motor ([sistema de archivos virtual](../../architecture/vfs.md)): `pack.yaml`, la pila por capa, prioridad y dependencias, los ids de asset, las tablas compuestas (`data/maps`) y el montaje del contenido del juego con los packs del equipo y los mods |
+| `dwe-map` | `packages/dwe-map` | El documento de un mapa leído del YAML con sus parches y escrito de vuelta (`emit`, `diff`, `save`), la colisión con su leyenda o en hexadecimal, las bandas de disparo de `field/triggers`, los nombres de `story/names`, las coordenadas ([espacio del mundo](../../architecture/world-space.md)), la cámara con su proyección al fondo y las puertas y el baño de `data/maps` (`places`) |
+| `dwe-story` | `packages/dwe-story` | Los scripts de historia en Lua: un lector y escritor del subconjunto que usan los módulos y los parches (`parse`, `write`), los scripts con sus parches aplicados como el juego (`script`), los eventos de un mapa (`events`), las frases y los nombres de los comandos en inglés o en español (`describe`, `commands`), la edición por líneas y condiciones (`edit`), las condiciones de una sección para probarla (`needs`), la sección como línea de tiempo y el parche de «Reproducir desde aquí» (`sequence`) y el guardado como parche (`save`) |
 | `mapper-core` | `apps/mapper/crates/mapper-core` | El modelo del editor sin ventana: el contenido abierto, el mapa, la vista, las capas, la lista de mapas, lo que se dibuja (`MapOverlay`), las herramientas (`tools`), el historial de deshacer (`edit`) y los destinos de guardado (`targets`). Todo cambio entra por el enum `Action` |
 | `mapper-live` | `apps/mapper/crates/mapper-live` | El cliente del control remoto (líneas JSON por socket Unix o TCP local) y `LiveLink`, el hilo que pregunta al juego, vuelve a conectar y le manda las órdenes del editor sin parar la ventana |
 | `mapper-mcp` | `apps/mapper/crates/mapper-mcp` | El servidor MCP sin ventana: las herramientas, sus esquemas y el bucle de JSON-RPC por stdio sobre `mapper-core` |
@@ -499,7 +499,7 @@ herramienta en Rust. Sus tests comprueban esas reglas con packs sintéticos de i
 
 - **Cámara:** `dwe-map/tests/camera.rs` compara la proyección, el desplazamiento y `pick_ground` con los valores que
   da el `MapCamera` del motor sobre las mismas entradas (`tests/data/camera_vectors.txt` → `.expected`).
-  `packages/tooling/mapper.sh camera-vectors` los vuelve a generar compilando `tests/cpp/camera_vectors.cpp` con el motor.
+  `packages/tooling/mapper.sh camera-vectors` los vuelve a generar compilando `tests/engine_camera/camera_vectors.cpp` con el motor.
 - **Colisión:** leer y volver a escribir la sección da el mismo texto que `dwx` (leyenda y hexadecimal).
 - **Parches:** `dwe-map/src/patch.rs` repite los casos de `packages/engine/assets/tests/map_patch_tests.cpp` sobre el
   mismo mapa de prueba (una salida campo a campo, el orden de la pila, rectángulos tras una rejilla entera, objetos,
@@ -594,6 +594,6 @@ packages/tooling/dev.sh test --filter mapper   # o packages/tooling/mapper.sh te
 ```
 
 `packages/tooling/mapper.sh test` pasa `cargo fmt --check`, `cargo test --locked` y `cargo clippy -D warnings` en todo el
-workspace (`apps/mapper/Cargo.toml` es su raíz e incluye los crates de `packages/rust`). En CI corre el trabajo
-`mapper` cuando cambia `apps/mapper/`, `packages/rust/` o `packages/tooling/mapper.sh`; no es obligatorio y un cambio solo ahí
+workspace (`apps/mapper/Cargo.toml` es su raíz e incluye los crates `packages/dwe-map`, `packages/dwe-pack` y `packages/dwe-story`). En CI corre el trabajo
+`mapper` cuando cambia `apps/mapper/`, uno de esos crates o `packages/tooling/mapper.sh`; no es obligatorio y un cambio solo ahí
 no compila el C++.

@@ -30,9 +30,9 @@ TREE = {
     "packages/CMakeLists.txt": "add_subdirectory(engine)\n",
     "vendors/cgltf/CMakeLists.txt": "add_library(dwe_cgltf STATIC cgltf.cpp)\n",
     "apps/launcher/package.json": "{}\n",
-    "apps/mapper/Cargo.toml": "[workspace]\nmembers = [\".\", \"crates/core\", \"../../packages/rust/maps\"]\n"
+    "apps/mapper/Cargo.toml": "[workspace]\nmembers = [\".\", \"crates/core\", \"../../packages/maps\"]\n"
                               "[workspace.dependencies]\n# a = { path = \"../../packages/old\" }\n"
-                              "maps = { path = \"../../packages/rust/maps\" }\n"
+                              "maps = { path = \"../../packages/maps\" }\n"
                               "core = { path = \"crates/core\" }\n",
 }
 
@@ -87,7 +87,7 @@ class PackageTests(unittest.TestCase):
         inputs = packages.inputs_of(self.packages, packages.select(self.packages, ["field...", "mapper"]))
         self.assertIn("packages/game/field", inputs)
         self.assertIn("packages/engine/core", inputs)
-        self.assertIn("packages/rust/maps", inputs)
+        self.assertIn("packages/maps", inputs)
         self.assertIn("packages/tooling/cmake", inputs)
         self.assertNotIn("packages/session", inputs)
 
@@ -98,8 +98,8 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(packages.affected_by(self.packages, ["packages/tooling/dev.sh"]), {"repo"})
 
     def test_the_crates_an_app_names_by_path_belong_to_it(self):
-        self.assertEqual(self.packages["mapper"].extra_folders, ["packages/rust/maps"])
-        self.assertEqual(packages.affected_by(self.packages, ["packages/rust/maps/src/lib.rs"]), {"mapper"})
+        self.assertEqual(self.packages["mapper"].extra_folders, ["packages/maps"])
+        self.assertEqual(packages.affected_by(self.packages, ["packages/maps/src/lib.rs"]), {"mapper"})
         self.assertEqual(packages.affected_by(self.packages, ["apps/mapper/crates/core/src/lib.rs"]), {"mapper"})
 
     def test_documentation_affects_nothing_and_the_build_affects_everything(self):

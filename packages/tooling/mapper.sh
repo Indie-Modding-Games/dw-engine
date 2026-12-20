@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds and tests the map editor (apps/mapper, apps/docs/modules/apps/mapper.md) and its crates
-# (packages/rust) in the launcher's image, so the host needs nothing but Docker. The tests need no
-# GPU and no screen; the program it builds runs on the host.
+# (packages/dwe-map, dwe-pack, dwe-story) in the launcher's image, so the host needs nothing but
+# Docker. The tests need no GPU and no screen; the program it builds runs on the host.
 #
 # Usage: packages/tooling/mapper.sh <command> [args...]
 #   image           build the image (dwe-launcher-dev, .devcontainer/launcher.Dockerfile)
@@ -9,7 +9,7 @@
 #   build           the release program, build/mapper/release/dwe-mapper
 #   run [args]      build, then run the program on the host with these arguments
 #   shell [cmd]     a shell (or a command) in the image, in apps/mapper
-#   camera-vectors  regenerate packages/rust/dwe-map/tests/data/camera_vectors.expected with the
+#   camera-vectors  regenerate packages/dwe-map/tests/data/camera_vectors.expected with the
 #                   engine's map camera (C++, in the dwe-dev image)
 # Environment:
 #   DWE_MAPPER_CARGO_DIR  host folder for cargo's downloads (registry/ and git/); default: the
@@ -67,7 +67,7 @@ run() {
 # The engine's map camera (packages/engine/render) over the test inputs, built with glm in a
 # throwaway container: the expected answers of the camera tests.
 camera_vectors() {
-  local data="packages/rust/dwe-map/tests/data"
+  local data="packages/dwe-map/tests/data"
   docker run --rm -u root -e DEBIAN_FRONTEND=noninteractive -v "$root":/src:ro "$cpp_image" \
     bash -c '
     set -euo pipefail
@@ -76,7 +76,7 @@ camera_vectors() {
     clang++ -std=c++2c -O1 -DGLM_FORCE_RADIANS -DGLM_FORCE_DEPTH_ZERO_TO_ONE \
       -Ipackages/engine/render/src -Ipackages/engine/assets/src \
       -Ipackages/engine/core/src \
-      packages/rust/dwe-map/tests/cpp/camera_vectors.cpp \
+      packages/dwe-map/tests/engine_camera/camera_vectors.cpp \
       packages/engine/render/src/MapCamera.cpp -o /tmp/camera_vectors
     /tmp/camera_vectors < "$1/camera_vectors.txt"' -- "$data" >"$root/$data/camera_vectors.expected"
   echo "mapper.sh: $data/camera_vectors.expected"
