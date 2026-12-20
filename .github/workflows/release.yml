@@ -3,8 +3,8 @@ name: Release
 # Every push to main (a pull request merged by the merge queue) publishes a prerelease, the
 # launcher's «Pruebas» channel: the game packages for the launcher (no game data) for Linux, Windows
 # and Apple silicon Macs, the launcher's installers (AppImage and .deb, the Windows NSIS installer,
-# the macOS .dmg) and Android APKs (one per ABI), the Android game bundle (android.yml), their
-# signatures, game-manifest.json and latest.json. A merge that only touches documentation, tests or the CI's own
+# the macOS .dmg) and Android APKs (one per ABI), their signatures, game-manifest.json and
+# latest.json. A merge that only touches documentation, tests or the CI's own
 # files publishes nothing. Actions > Release > Run workflow does the same for main's tip by hand.
 # The pr-caches job also keeps the dependencies and the development image ci.yml's checks start
 # from.
@@ -26,15 +26,12 @@ name: Release
 # names the version this repository ships. plan reuses the previous release's launcher files when
 # they are that version, built with this run's values, and otherwise the publish jobs fetch
 # dw-launcher's release v<version> and sign it (packages/tooling/ci/launcher_reuse.sh). The Android
-# game bundle, which dw-launcher's APKs carry, is built only when the game's code changed since the
-# newest release that has one (packages/tooling/ci/android_game.sh), in parallel with the rest; a
-# change to the packs' data alone does not (the phone takes the packs from the android-aarch64
-# package).
+# game bundle those APKs carry is built and published by the dw-android repository from a release
+# of this one; the phone takes each release's packs from the android-aarch64 package here.
 #
 # One computer never waits for another. publish publishes the release as soon as Linux and Windows,
-# the APKs and the phone's packs are signed and checked; publish-mac adds the Macs and
-# publish-android the Android game bundle to that same release when they are built, publish-mac
-# rewriting game-manifest.json and latest.json after its files are up
+# the APKs and the phone's packs are signed and checked; publish-mac adds the Macs to that same
+# release when they are built, rewriting game-manifest.json and latest.json after its files are up
 # (packages/tooling/ci/release_join.py). A launcher takes a computer's update only from a release
 # whose manifest names its package and has the file (dw-launcher's releases.rs), so a
 # missing or failed computer stays on the newest release that has it, and "Re-run failed jobs" adds
@@ -44,7 +41,7 @@ name: Release
 # tag on a commit whose workflow files differ from main's, which a re-run after such a change would
 # hit. A newer merge does not cancel an older run: the publish jobs run one at a time (a newer one
 # waiting replaces an older one waiting) and an older run never publishes after a newer release; a
-# Mac build or the Android bundle of a newer merge wait for the one running and replace one still waiting, so
+# Mac build of a newer merge waits for the one running and replaces one still waiting, so
 # the slow computers join the newest release they can. A draft left is an unfinished run's, which
 # the next publish deletes. promote.yml later makes a tested prerelease the stable release, with the
 # same files. apps/docs/modules/apps/launcher.md explains the versions and the channels.
@@ -86,7 +83,7 @@ on:
   workflow_dispatch:
     inputs:
       full_build:
-        description: Build every game package and the Android game bundle here instead of reusing them
+        description: Build every game package here instead of reusing them
         type: boolean
         default: false
 
@@ -99,7 +96,7 @@ permissions:
   packages: write
 
 # Only the weekly build cancels its older run. A merge's run always goes on: its jobs that must not
-# overlap with another run's have groups of their own (the macOS builds, the Android bundle, the publish jobs).
+# overlap with another run's have groups of their own (the macOS builds, the publish jobs).
 concurrency:
   group: ${{ github.event_name == 'schedule' && 'release-weekly' || format('release-{0}', github.run_id) }}
   cancel-in-progress: ${{ github.event_name == 'schedule' }}
@@ -131,9 +128,8 @@ jobs:
       late-matrix: ${{ steps.packages.outputs.late-matrix }}
       mac: ${{ steps.packages.outputs.mac }}
       caches: ${{ steps.packages.outputs.caches }}
-      # The launcher: reuse or fetch. The Android game bundle: build or skip.
+      # The launcher: reuse or fetch.
       launcher: ${{ steps.launcher.outputs.launcher }}
-      android: ${{ steps.launcher.outputs.android }}
     env:
       GH_TOKEN: ${{ github.token }}
       # Built into the launcher; plan only checks it and compares it with the previous launcher.
@@ -141,8 +137,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # The version counts the commits; the game's sources are compared with the newest
-          # Android bundle's tag. Without the files' contents, which none of that needs.
+          # The version counts the commits. Without the files' contents, which it does not need.
           fetch-depth: 0
           filter: blob:none
 
@@ -260,18 +255,13 @@ jobs:
           if [ "$FIND" != true ] || ! out="$("${plan[@]}" --wait 60)"; then out="$("${plan[@]}" --full)"; fi
           tee -a "$GITHUB_OUTPUT" <<<"$out"
 
-      - name: Reuse or fetch the launcher, build the Android game or not
+      - name: Reuse or fetch the launcher
         id: launcher
         env:
-          FULL: ${{ steps.mode.outputs.full }}
           PREVIOUS: ${{ steps.version.outputs.previous }}
         run: |
           launcher="$(packages/tooling/ci/launcher_reuse.sh "$PREVIOUS")" || launcher=fetch
-          if [ "$FULL" = true ]; then android=build
-          else android="$(packages/tooling/ci/android_game.sh)" || android=build
-          fi
           echo "launcher=$launcher" >> "$GITHUB_OUTPUT"
-          echo "android=$android" >> "$GITHUB_OUTPUT"
 
       - name: Say which way this run goes
         env:
@@ -282,7 +272,6 @@ jobs:
           BUILD: ${{ steps.packages.outputs.build }}
           MAC: ${{ steps.packages.outputs.mac }}
           LAUNCHER: ${{ steps.launcher.outputs.launcher }}
-          ANDROID: ${{ steps.launcher.outputs.android }}
           PREVIOUS: ${{ steps.version.outputs.previous }}
         run: |
           {
@@ -299,11 +288,8 @@ jobs:
             launcher_version="$(tr -d '[:space:]' < packages/tooling/package/launcher-version)"
             if [ "$LAUNCHER" = reuse ]; then echo "- Launcher $launcher_version: reused from $PREVIOUS."
             else echo "- Launcher $launcher_version: fetched from dw-launcher's v$launcher_version and signed here."; fi
-            if [ "$ANDROID" = build ]; then echo "- Android game bundle: built here."
-            else echo "- Android game bundle: unchanged since the newest release that has one."; fi
             if [ "$PUBLISH" = true ]; then
               late="${MAC:+$MAC (publish-mac)}"
-              [ "$ANDROID" = build ] && late="${late:+$late, }the Android game bundle (publish-android)"
               echo "- Published first: Linux and Windows. Joining the release when built: ${late:-nothing}."
             fi
           } | tee -a "$GITHUB_STEP_SUMMARY"
@@ -523,19 +509,6 @@ jobs:
           key: vcpkg-release-${{ matrix.platform }}-${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
           path: ${{ runner.temp }}/vcpkg-cache
 
-  # The Android game bundle, unsigned: publish-android signs it. On ubuntu, beside the other jobs.
-  # Only when plan says the game changed since the newest release that has one, and every Monday. A
-  # newer merge's build waits for the one running and replaces one still waiting.
-  android:
-    needs: plan
-    if: needs.plan.outputs.android == 'build'
-    concurrency:
-      group: release-android-${{ github.event_name == 'schedule' && 'weekly' || 'main' }}
-      cancel-in-progress: false
-    uses: ./.github/workflows/android.yml
-    with:
-      version: ${{ needs.plan.outputs.version }}
-
   # Not part of the release: what ci.yml's checks start from, refreshed from main. The development
   # image they pull, and the linux check's own dependencies (x64-linux-libcxx-release, without the
   # default features) when that vcpkg cache is missing; the others are the packages' (the game and
@@ -596,8 +569,7 @@ jobs:
           path: ${{ runner.temp }}/vcpkg-cache
 
   # Publishes the release with Linux and Windows, the launcher (APKs too) and the phone's packs as
-  # soon as they are built; the Macs and the Android game bundle join it later (publish-mac,
-  # publish-android). Runs even
+  # soon as they are built; the Macs join it later (publish-mac). Runs even
   # when a computer failed, to say which in the summary; then it publishes nothing. One at a time:
   # a newer run's publish waiting replaces an older one waiting, and a run whose version is no
   # longer the newest publishes nothing.
@@ -618,7 +590,6 @@ jobs:
       PROMOTED: ${{ needs.plan.outputs.promoted }}
       BUILD: ${{ needs.plan.outputs.early }}
       LAUNCHER: ${{ needs.plan.outputs.launcher }}
-      ANDROID: ${{ needs.plan.outputs.android }}
       DWE_LAUNCHER_BETA_KEY: ${{ secrets.DWE_BETA_KEY }}
       TREE: ${{ needs.plan.outputs.tree }}
       PLATFORMS: linux-x86_64 windows-x86_64
@@ -867,39 +838,6 @@ jobs:
       # after it joined) is left as it is. One universal macOS bundle serves both Mac processors.
       - name: Sign the files and add them to the manifests
         run: packages/tooling/ci/join_release.sh mac artifacts dist
-
-      - name: Add the files to the release
-        run: python3 -B packages/tooling/ci/release_join.py upload --tag "$TAG" --dir dist
-
-  # The Android game bundle joins the release publish made, when android built it.
-  publish-android:
-    needs: [plan, publish, android]
-    if: >-
-      ${{ !cancelled() && needs.publish.outputs.published == 'true' && needs.plan.outputs.android == 'build'
-      && needs.android.result != 'cancelled' }}
-    runs-on: ubuntu-24.04
-    concurrency:
-      group: release-join-${{ github.run_id }}
-      cancel-in-progress: false
-    env:
-      TAG: ${{ needs.plan.outputs.tag }}
-      VERSION: ${{ needs.plan.outputs.version }}
-      GH_TOKEN: ${{ github.token }}
-      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.DWE_SIGNING_KEY }}
-      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.DWE_SIGNING_KEY_PASSWORD }}
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/download-artifact@v4
-        with:
-          name: android-game
-          path: artifacts/android-game
-
-      - name: Signer
-        uses: ./.github/actions/release-signer
-
-      - name: Sign the bundle
-        run: packages/tooling/ci/join_release.sh android artifacts dist
 
       - name: Add the files to the release
         run: python3 -B packages/tooling/ci/release_join.py upload --tag "$TAG" --dir dist

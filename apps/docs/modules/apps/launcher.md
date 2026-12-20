@@ -52,8 +52,8 @@ and Apple silicon macOS when the change touches the macOS build (the same steps 
 artifact is called `package-<computer>-<tree>` and carries a `source.json` with the tree, the pull request number, the
 commit it was built from and the package's SHA-256 (`packages/tooling/ci/packages.py`). They are kept 14 days.
 
-**Each computer joins the release when it is ready.** Linux and Windows publish the release; the Macs and the Android
-game bundle are added to it as soon as they are built and checked. A computer that fails or is slow never holds the
+**Each computer joins the release when it is ready.** Linux and Windows publish the release; the Macs are added to it as
+soon as they are built and checked. A computer that fails or is slow never holds the
 others back: the release goes out without it, and a launcher on that computer stays on the newest release that has
 its package until it joins.
 
@@ -74,15 +74,12 @@ What `release.yml` does, in order:
      files go out again with the signatures they already had, so installed launchers see nothing new. Otherwise
      `launcher=fetch`: it downloads the release `v<version>` of dw-launcher (the AppImage and `.deb`, the Windows
      installer, the universal macOS bundle and one APK per Android ABI).
-   - **Android game bundle**: built only when the game, dwx or what builds the bundle changed since the newest
-     release that has one (`packages/tooling/ci/android_game.sh`).
 
    The run summary says which path it took and which computers join later.
 2. **Build** (only if needed): one `game` job per Linux or Windows package plan did not promote and one `game-mac` job
    per Mac one (the Intel one built on an Apple silicon runner and tested with Rosetta), in parallel and independent.
-   None signs anything. When plan says so, the `android` job (`android.yml`) builds the engine for the phone and
-   packs the [Android game bundle](#the-android-game-bundle). The launcher is never built here.
-3. **Publish** Linux and Windows, as soon as their packages are there (it never waits for the Macs or Android). Only
+   None signs anything. The launcher and the [Android game bundle](#the-android-game-bundle) are never built here.
+3. **Publish** Linux and Windows, as soon as their packages are there (it never waits for the Macs). Only
    the publish jobs have the signing key and the Android keystore. It checks that each package is from `main`'s tree
    and is the file that was built (`packages/tooling/ci/packages.py verify`); tests that the key signs and that the
    public key verifies that signature (`.github/actions/release-signer`); signs the game packages and the fetched
@@ -94,8 +91,8 @@ What `release.yml` does, in order:
    `game-manifest.json`, and only then publishes it as a prerelease. A launcher never sees a half-uploaded release
    (the gateway does not show drafts); the draft of a canceled run is deleted by the next one. If Linux or Windows is
    missing, nothing is published; *Re-run failed jobs* repeats only what failed.
-4. **Join**: `publish-mac` adds the Macs, and `publish-android` the Android game bundle when it was built
-   (`packages/tooling/ci/join_release.sh`), each when its build is done, one at a time. Each fetches the release's
+4. **Join**: `publish-mac` adds the Macs (`packages/tooling/ci/join_release.sh`), each when its build is done, one
+   at a time. Each fetches the release's
    manifests, signs and adds its files, checks the whole release again (`release_manifest.py check --released`) and
    uploads with `packages/tooling/ci/release_join.py`: first the new files, then `latest.json`, and
    `game-manifest.json` last, so a launcher only sees a computer once its files are there. A join that fails leaves
@@ -121,14 +118,16 @@ repacking each package and would not change what the game carries compiled insid
 
 ### The Android game bundle
 
-`android.yml` keeps the engine's Android build but no longer builds the APK. It publishes
-`dwe-android-game-<version>.tar.xz` (and its `.sig`) in the dw-engine release, with `jniLibs/<abi>/libdwe-game.so` and
-`jniLibs/<abi>/libdwx.so` for each ABI, `assets/EXTRACTOR_VERSION` and `assets/packs/*.pak`. dw-launcher's release
-puts it into its APKs ([Android](../../architecture/android.md)).
+The game for Android is built in its own repository,
+[dw-android](https://github.com/Indie-Modding-Games/dw-android), which pins this engine and publishes
+`dwe-android-game-<version>.tar.xz` in its releases: `jniLibs/<abi>/libdwe-game.so` and `jniLibs/<abi>/libdwx.so`
+for each ABI, `assets/EXTRACTOR_VERSION`, `assets/packs/*.pak` and the game's Java (`game-java/`). dw-launcher's
+release puts it into its APKs, and this repository's release re-signs those APKs with the release keystore
+([Android](../../architecture/android.md)).
 
 The phone's packs (the `android-aarch64` package in `game-manifest.json`) still come from every dw-engine release, so
-the packs on a phone update with each release. The game code inside the APK only changes when dw-launcher publishes a
-new release.
+the packs on a phone update with each release. The game code inside the APK only changes when dw-android and then
+dw-launcher publish a new release.
 
 ### Shipping a new launcher
 
@@ -174,7 +173,7 @@ promotion runs in the full builds and every Monday:
 |---|---|---|
 | vcpkg dependencies, per computer | `vcpkg.json`, `vendors/vcpkg-ports/`, `packages/tooling/triplets/`, toolchains and the image (on macOS, also the pinned LLVM) | 6–8 min per computer; it is saved even if packaging fails. Before saving it, `packages/tooling/ci/prune_vcpkg_cache.sh` deletes the packages the build no longer uses, so it does not grow with each dependency change, and the sources' downloads over 20 MB. The Windows one is also read by the pull requests' `windows` check |
 | vcpkg dependencies and xwin of the Linux and Windows packages, again after eviction | those of their rows | `release-caches` saves them on each merge when their exact key is missing, instead of waiting for the next full build; while they were missing, each pull request built them from source (6–8 min more, and the `windows` check all of Windows'). `pr-caches` saves only the `linux` check's. Before saving a new vcpkg cache the earlier copies of its prefix are deleted (`.github/actions/trim-caches`), so two copies for one computer do not coexist |
-| vcpkg dependencies of the `linux` check (`vcpkg-ci-linux-x86_64`) | the same | its triplet (`x64-linux-libcxx-release`) is not the package's: `pr-caches` saves it so each pull request does not build the 44 dependencies. The Android builds restore it too: their host tools (Slang) and the host's `dwx` are the same packages, so the Android caches (`vcpkg-android-<abi>`) keep only what it lacks, without the big downloads |
+| vcpkg dependencies of the `linux` check (`vcpkg-ci-linux-x86_64`) | the same | its triplet (`x64-linux-libcxx-release`) is not the package's: `pr-caches` saves it so each pull request does not build the 44 dependencies. |
 | Game objects (ccache), per computer | one per run; the earlier ones are deleted before saving it, and it only saves the objects that run built or reused (those from earlier commits filled the limit and evicted the vcpkg ones) | 12–20 min of building, except the files that changed. The package's tree (`DWE_BUILD_COMMIT`) is received only by `bug_reporter.cpp`, so it does not invalidate the rest of the game. The pull requests' `package` jobs start from it |
 | MSVC libraries and Windows SDK (xwin) | the image's Dockerfile | ~1 min of download |
 | libc++ and Intel MoltenVK for the Intel Mac package (`macos-cross-x64`) | the LLVM version and `packages/tooling/package/macos_cross_libs.sh` | building Intel's libc++ on every run; `.github/actions/macos-tools` saves it on `main`, the `package` jobs only read it |
@@ -183,8 +182,8 @@ promotion runs in the full builds and every Monday:
 they hold: a merge's Android caches, saved last, once evicted the `linux` check's and every pull request's `linux` job
 ran out of time. So every cache is saved through `.github/actions/save-cache`, and `packages/tooling/ci/cache_budget.py`
 lets it in only if it fits in 9 GB, first deleting the caches that matter less: the `linux` and `windows` checks' come
-first, then `perf`'s and the Linux and Windows packages', the pull requests' own, and last the Mac and
-Android ones (these only up to 7 GB, as several jobs save them at once). A missing cache of the first two groups keeps
+first, then `perf`'s and the Linux and Windows packages', the pull requests' own, and last the Mac ones
+(these only up to 7 GB, as several jobs save them at once). A missing cache of the first two groups keeps
 its space free until it is saved again. `cleanup.yml` sweeps once a day and lists the caches in its summary.
 
 When the vcpkg cache is missing (the 10 GB limit evicts it), the job downloads the dependency sources again from their

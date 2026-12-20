@@ -368,7 +368,7 @@ endfunction()
 #             [ANDROID_ACTIVITY])
 # Declares an executable. On Linux libc++ is linked statically so the binary runs on a host without it; on Windows the
 # toolchain selects the static CRT. On Android an app has no executable to start: with ANDROID_ACTIVITY it is a shared
-# library that the activity of the APK (android/) loads and whose main() it runs, and SDL (static) comes inside it.
+# library that the activity of the APK (the dw-android repository's java/game) loads and whose main() it runs, and SDL (static) comes inside it.
 # CORE links a library of dwe_add_app_core whole, so the objects that only register themselves are kept.
 function(dwe_add_app name)
     cmake_parse_arguments(PARSE_ARGV 1 arg "ANDROID_ACTIVITY" "LAYER;OUTPUT_NAME;CORE" "SOURCES;DEPS")

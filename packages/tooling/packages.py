@@ -67,7 +67,7 @@ UI_PACKAGE = "ui_rmlui"
 # A change here may affect every package: the build, the toolchain, the vendored libraries, the shared tests and the
 # data schemas.
 GLOBAL_INPUTS = ("CMakeLists.txt", "CMakePresets.json", "vcpkg.json", ".devcontainer/", "packages/tooling/cmake/",
-                 "packages/tooling/codegen/", "packages/tooling/triplets/", "packages/tooling/android/vcpkg.json", "vendors/", "packages/testing/",
+                 "packages/tooling/codegen/", "packages/tooling/triplets/", "vendors/", "packages/testing/",
                  *(path for path in CONTENT_DATA[:-1] if path not in PACK_DATA), NETPLAY_SCHEMA,
                  "packages/CMakeLists.txt", "packages/engine/CMakeLists.txt", "packages/game/CMakeLists.txt",
                  "apps/CMakeLists.txt")

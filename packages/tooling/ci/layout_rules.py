@@ -187,7 +187,7 @@ def declarations(text: str) -> tuple[set[str], set[str]]:
 
 
 def dwx_only_findings(root: Path) -> list[Finding]:
-    """The folders the dwx-only build of the root CMakeLists.txt (DWE_DWX_ONLY, the Android release's host job) adds
+    """The folders the dwx-only build of the root CMakeLists.txt (DWE_DWX_ONLY, built by the dw-android repository) adds
     before the modules they depend on: CMake stops there, and no pull request's CI configures that build."""
     root_build = root / "CMakeLists.txt"
     block = DWX_ONLY.search(root_build.read_text(encoding="utf-8")) if root_build.is_file() else None

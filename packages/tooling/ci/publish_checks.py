@@ -12,7 +12,7 @@
                               apksigner verify --print-certs printed F and exited with N: the APK is signed with the
                               release key's certificate (SHA-256) and no other
 
-The built check reads TAG, PACKAGES_RUN, PROMOTED, PREVIOUS, LAUNCHER, ANDROID, GITHUB_SERVER_URL, GITHUB_REPOSITORY,
+The built check reads TAG, PACKAGES_RUN, PROMOTED, PREVIOUS, LAUNCHER, GITHUB_SERVER_URL, GITHUB_REPOSITORY,
 GITHUB_STEP_SUMMARY and GITHUB_OUTPUT. apps/docs/contributing.md#workflow says where each runs.
 """
 

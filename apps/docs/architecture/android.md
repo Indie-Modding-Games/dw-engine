@@ -6,8 +6,10 @@ ready for the game. Nothing of the original game is in the app. The decision is 
 [ADR 0027](../adr/0027-android-as-a-target.md). The game is in the same APK, as a second activity in its own process:
 this page ends at the [hand-off](#hand-off-to-the-game), and
 [android-bridge.md](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/docs/android-bridge.md) in dw-launcher describes the one-app build, the content writes and
-the game's side. The launcher and its APK live in dw-launcher; this repository builds the engine for Android and
-publishes the [game bundle](../modules/apps/launcher.md#the-android-game-bundle) the APK carries.
+the game's side. The launcher and its APK live in dw-launcher. The game's Java activity and the build that publishes the
+[game bundle](../modules/apps/launcher.md#the-android-game-bundle) the APK carries live in
+[dw-android](https://github.com/Indie-Modding-Games/dw-android). This repository keeps the engine's Android code (`apps/game/src/platform/android`
+and the Android paths of the platform and render layers) and signs the APKs in its releases.
 
 ## What the APK holds
 
@@ -15,7 +17,7 @@ publishes the [game bundle](../modules/apps/launcher.md#the-android-game-bundle)
 |---|---|---|
 | Launcher | `MainActivity`, Tauri's activity with the launcher's web UI | [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher) (the same crate as on PC, built as `libdwe_launcher.so`) |
 | Disc reader | `libdwx.so`: the `dwx` program under a library's name, one per ABI | `apps/dwx`, cross-compiled with the NDK |
-| Game | `DweActivity` (SDL, process `:game`) with `libdwe-game.so` and the team's packs | `apps/game`, staged by `packages/tooling/stage_android_game.sh` |
+| Game | `DweActivity` (SDL, process `:game`) with `libdwe-game.so` and the team's packs | `apps/game` and dw-android's `java/game`, staged by its `tools/stage_game.sh` |
 
 Android only lets an app run programs from its own library folder, so `dwx` is packaged as `lib/<abi>/libdwx.so` and
 the APK keeps its libraries extracted (`useLegacyPackaging`). Android then installs it in the app's
@@ -108,7 +110,7 @@ No launcher page writes `refresh_rate`, `touch_scale` or `touch_opacity`: the ga
 size and Button opacity under Interface, Refresh rate under Graphics, each listed only where it applies), applying the
 change at once and saving it to the file.
 
-## The game's activity (`apps/game/android`)
+## The game's activity (dw-android's `java/game`)
 
 `DweActivity` is SDL's activity told which library holds the game (`dwe-game`; SDL is linked into it statically, as on
 the other platforms) and that its entry point is the game's own `main` (SDL looks for `SDL_main` by default). It is a
@@ -197,33 +199,16 @@ not apply. Every new string is in the nine languages.
 
 ## Building
 
-`.github/workflows/android.yml` builds the engine for Android on GitHub's runners; the project's containers have no
-Android SDK. It has no trigger of its own on `main`: `release.yml` calls it (`workflow_call`), and
-*Actions → Android → Run workflow* runs it by hand. It no longer builds the APK: the launcher and its APK live in
-[dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher), whose release takes the game from the bundle this workflow publishes.
-
-The CI builds what the APK needs from this repository: the engine's library, the phone's `dwx` and the cooked team
-packs. Each build job runs `packages/tooling/android/build_ci.sh <preset>` in the
-development image, with its own vcpkg binary cache and compiler cache (`vcpkg-android-<abi>-`, `ccache-android-<abi>-`;
-the older copies are deleted, so one per job is kept):
-
-1. **build** (three jobs in parallel):
-   - `arm64-v8a` and `x86_64` (presets `android-arm64-game`, `android-x64-game`): the NDK and the vcpkg overlay
-     triplets `arm64-android-libcxx` and `x64-android-libcxx` build `libdwe-game.so` and the phone's `dwx` (targets
-     `game` and `dwx_cli`, `DWE_PACKAGE` on, the root manifest with SDL3 and the rest of the game's libraries). The
-     host tools (slangc for the shaders) come from the triplet `x64-linux-libcxx-release`.
-   - `host` (preset `linux-dwx`): a `dwx` for the runner, `DWE_DWX_ONLY` with the manifest `packages/tooling/android/vcpkg.json`,
-     cooks the team's packs into `.pak` archives (`packages/tooling/package/cook_team_packs.sh`); they hold nothing read from a
-     disc, so the same bytes serve both ABIs.
-2. **bundle**: `packages/tooling/stage_android_game.sh <build> <abi>` stages each ABI's stripped `libdwe-game.so` and
-   `libdwx.so` into `jniLibs/<abi>`, and the packs and `EXTRACTOR_VERSION` into `assets/`. They are packed as
-   `dwe-android-game-<version>.tar.xz` ([the Android game bundle](../modules/apps/launcher.md#the-android-game-bundle));
-   dw-launcher's release builds the APKs around it.
+The game for Android (the engine's library, the phone's `dwx`, the cooked team packs and the game's Java) is built by
+[dw-android](https://github.com/Indie-Modding-Games/dw-android), which pins this repository as a submodule, configures it with the NDK and
+publishes `dwe-android-game-<version>.tar.xz`. Its CI also builds this repository's `main` every Monday, so a change
+here that breaks the Android build shows up there. The developer build (`./android.sh`: doctor, build, package,
+install, run, log) and its CI are described in dw-android's `docs/en/android.md`.
 
 ### In the releases
 
-Every release (`release.yml`, [Publishing a release](../modules/apps/launcher.md#publishing-a-release)) carries
-`dwe-android-game-<version>.tar.xz` with its `.sig` and the phone's packs (`android-aarch64` in `game-manifest.json`).
+Every release (`release.yml`, [Publishing a release](../modules/apps/launcher.md#publishing-a-release)) carries the
+phone's packs (`android-aarch64` in `game-manifest.json`); the game bundle is published by dw-android's releases.
 The APKs come from dw-launcher's release `v<launcher version>`: plan either reuses the previous release's signed APKs
 or fetches them, and only the publish job holds the keystore: it signs fetched APKs again with the release key
 (`sign_apks.sh`, `apksigner`) and then signs them for the release like the other files. Promoting a release to
@@ -254,39 +239,6 @@ the installed app: every player has to uninstall it, losing what the app keeps (
 and install the new one. A leaked one lets anyone ship an update to installed apps: replace it then, which costs the same
 uninstall.
 
-### The developer build (`packages/tooling/android.sh`)
-
-`packages/tooling/android.sh` is the entry point (commands `doctor`, `build`, `package`, `install`, `run`, `log`, `all`, the
-default; `--help` lists the options). Its parts live in `packages/tooling/android/`, one file per job:
-
-| File | Job |
-|---|---|
-| `lib.sh` | Constants (package, activity, preset, ABI, paths) and tool discovery: SDK, NDK, `llvm-strip`, host `dwx`, Tauri CLI, the newest APK, the build lock |
-| `doctor.sh` | The tool check: a table of label, probe, need and hint rows read by one loop |
-| `build.sh` | `cmake --build` of `game` and `dwx_cli` |
-| `package.sh` | Stages fonts, the phone's `dwx` and the game, runs `tauri android build` and checks the APK |
-| `device.sh` | Picks the phone, installs, runs and reads its log |
-| `build_ci.sh` | CI's builds in the development image: the game and `dwx` of an ABI, or the host `dwx` that cooks the packs |
-
-`packages/tooling/stage_android_game.sh` sources `lib.sh` too. What the scripts guard against:
-
-- cmake wants the NDK in the system's form (`C:\...` on Windows), the packager in the shell's (`/c/...`); Git Bash's
-  path rewriting (`MSYS_NO_PATHCONV`) is turned off so real Windows paths reach the SDK tools.
-- A build that fails quietly would leave the old APK: every step fails loudly, and the APK must be newer than the
-  engine's library, its Java, the staged packs and the launcher's sources.
-- Two builds at once break each other: `build/android.lock` lets one run.
-- It installs only this app's package, over itself (`adb install -r`): never a clear or an uninstall. The older
-  packages of this work (`com.indiemoddinggames.dwe`, `org.indie_modding_games.dwe_launcher`) are not touched.
-- Without a listed device it looks up wireless debugging over mDNS, whose port changes.
-- The Tauri CLI is `cargo tauri`, `tauri` on the `PATH`, `DWE_TAURI_CLI=<path>` or `~/.dwe-tools/tauri-cli`
-  (`npm install @tauri-apps/cli@2`); Gradle's Rust task runs `tauri` by name, so a CLI found by path is put on the
-  `PATH`. Cargo needs the `aarch64-linux-android` target.
-- Environment: `ANDROID_HOME` / `ANDROID_SDK_ROOT` (or Android Studio's folder), `DWE_ANDROID_NDK` /
-  `ANDROID_NDK_HOME` (else the SDK's newest NDK), `VCPKG_ROOT`, `ANDROID_SERIAL`, `DWE_DWX`.
-- The launcher runs its own `dwx`: the phone's build, stripped, goes into `jniLibs` as `libdwx.so` (an app may only
-  run programs from its library folder) and its extractor version into `assets/EXTRACTOR_VERSION`. The launcher's
-  fonts are copied from the game pack. None of it is versioned (`gen/android/app/.gitignore`).
-
 ## The NDK and C++26
 
 `dwx` is C++26 built with Clang and libc++ 22 on PC ([ADR 0002](../adr/0002-cpp26.md)). The NDK ships its own Clang
@@ -297,10 +249,10 @@ order: a small shim in `core`, as the engine has for floating-point `std::from_c
 (`core/number_text.hpp`); a newer NDK; or our own Clang and libc++ built for Android against the NDK's sysroot, as
 `packages/tooling/package/macos_cross_libs.sh` does for Intel Macs.
 
-The CMake side lives in `packages/tooling/cmake/toolchains/android-ndk-libcxx.cmake`, shared by the engine's presets and the
-`arm64-android-libcxx` and `x64-android-libcxx` triplets:
+The CMake side lives in dw-android's `cmake/toolchains/android-ndk-libcxx.cmake`, shared by its `tools/configure.sh` and
+its `arm64-android-libcxx` and `x64-android-libcxx` triplets:
 
-- `packages/tooling/cmake/find_android_ndk.cmake` finds the NDK: `DWE_ANDROID_NDK`, then `ANDROID_NDK_HOME`, then the newest
+- `cmake/find_android_ndk.cmake` finds the NDK: `DWE_ANDROID_NDK`, then `ANDROID_NDK_HOME`, then the newest
   NDK of the SDK (`ANDROID_HOME`, `ANDROID_SDK_ROOT` or Android Studio's folder on Windows). It stops with a clear
   message before CMake's or vcpkg's compiler detection fails with an unrelated one, and exports `ANDROID_NDK_HOME`,
   which vcpkg's own Android toolchain reads.

@@ -1,21 +1,20 @@
 #!/usr/bin/env bash
-# Adds computers to a published release (release.yml's publish-mac and publish-android,
-# promote.yml): signs their files and writes the release's game-manifest.json and latest.json with
-# them added, in <dist>, checked; packages/tooling/ci/release_join.py upload then sends them, the
+# Adds computers to a published release (release.yml's publish-mac, promote.yml): signs their
+# files and writes the release's game-manifest.json and latest.json with them added, in <dist>,
+# checked; packages/tooling/ci/release_join.py upload then sends them, the
 # game manifest last. A computer the release already names (a re-run after it joined) is left as
 # it is.
 #   mac      the Macs of PLATFORMS from <artifacts>/game-<platform>/, with the launcher's
-#            universal bundle: the release's own when it has one, else <artifacts>/launcher-macos/;
-#   android  the Android game bundle in <artifacts>/android-game/ (dw-launcher's APKs carry it).
+#            universal bundle: the release's own when it has one, else <artifacts>/launcher-macos/.
 #
-# Usage: packages/tooling/ci/join_release.sh mac|android <artifacts> <dist>
+# Usage: packages/tooling/ci/join_release.sh mac <artifacts> <dist>
 # Environment: TAG, GITHUB_REPOSITORY, GH_TOKEN, PLATFORMS (mac), the signing key
 # (TAURI_SIGNING_PRIVATE_KEY, TAURI_SIGNING_PRIVATE_KEY_PASSWORD) and RUNNER_TEMP/key.pub (the
 # release-signer action writes both the signer and the key).
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 tools="$here/.."
-mode="${1:?usage: join_release.sh mac|android <artifacts> <dist>}"
+mode="${1:?usage: join_release.sh mac <artifacts> <dist>}"
 artifacts="${2:?artifacts folder}"
 dist="${3:?dist folder}"
 tag="${TAG:?set TAG}"
@@ -97,20 +96,6 @@ case "$mode" in
       python3 "$tools/package/release_manifest.py" launcher --version "$launcher_version" \
         --merge "$dist/latest.json" "${keys[@]}" >"$work/latest.json"
       mv "$work/latest.json" "$dist/latest.json"
-    fi
-    ;;
-  android)
-    bundles=("$artifacts"/android-game/dwe-android-game-*.tar.xz)
-    ((${#bundles[@]} == 1)) || {
-      echo "join_release: expected one Android game bundle: ${bundles[*]}" >&2
-      exit 1
-    }
-    if grep -qxF "$(basename "${bundles[0]}")" "$released"; then
-      echo "join_release: $tag already has $(basename "${bundles[0]}")"
-    else
-      cp "${bundles[0]}" "$dist/"
-      sign_new "$dist/$(basename "${bundles[0]}")"
-      added+=(android-game)
     fi
     ;;
   *)

@@ -58,8 +58,8 @@ identifican por el árbol: cada artefacto se llama `package-<ordenador>-<árbol>
 el número del pull request, el commit desde el que se compiló y el SHA-256 del paquete
 (`packages/tooling/ci/packages.py`). Se guardan 14 días.
 
-**Cada ordenador se une a la versión cuando está listo.** Linux y Windows publican la versión; los Mac y el paquete
-del juego para Android se le añaden en cuanto se compilan y se comprueban. Un ordenador que falla o tarda nunca frena
+**Cada ordenador se une a la versión cuando está listo.** Linux y Windows publican la versión; los Mac se le añaden en
+cuanto se compilan y se comprueban. Un ordenador que falla o tarda nunca frena
 a los demás: la versión sale sin él, y un lanzador en ese ordenador se queda en la versión más nueva que tiene su
 paquete hasta que se une.
 
@@ -81,16 +81,13 @@ Lo que hace `release.yml`, en orden:
      pública, clave de la beta, enlaces); los archivos salen otra vez con las firmas que ya tenían, así que los
      lanzadores instalados no ven nada nuevo. Si no, `launcher=fetch`: baja la versión `v<versión>` de dw-launcher
      (el AppImage y el `.deb`, el instalador de Windows, el paquete universal de macOS y un APK por ABI de Android).
-   - **Paquete del juego para Android**: solo se compila cuando el juego, dwx o lo que arma el paquete cambió desde
-     la versión más nueva que tiene uno (`packages/tooling/ci/android_game.sh`).
 
    El resumen de la ejecución dice qué camino tomó y qué ordenadores se unen después.
 2. **Compilar** (solo si hace falta): un trabajo `game` por cada paquete de Linux o Windows que el plan no promovió y
    un trabajo `game-mac` por cada Mac (el Intel se compila en un runner Apple silicon y se prueba con Rosetta), en
-   paralelo e independientes. Ninguno firma nada. Cuando el plan lo dice, el trabajo `android` (`android.yml`) compila
-   el motor para el móvil y empaqueta el [paquete del juego para Android](#el-paquete-del-juego-para-android). El lanzador ya no se compila
-   aquí.
-3. **Publicar** Linux y Windows, en cuanto están sus paquetes (nunca espera a los Mac ni a Android). Solo los
+   paralelo e independientes. Ninguno firma nada. El lanzador y el
+   [paquete del juego para Android](#el-paquete-del-juego-para-android) nunca se compilan aquí.
+3. **Publicar** Linux y Windows, en cuanto están sus paquetes (nunca espera a los Mac). Solo los
    trabajos de publicación tienen la clave de firma y el keystore de Android. Comprueba que cada paquete es del árbol
    de `main` y es el archivo que se compiló (`packages/tooling/ci/packages.py verify`); prueba que la clave firma y que
    la clave pública verifica esa firma (`.github/actions/release-signer`); firma los paquetes del juego y los archivos
@@ -102,8 +99,8 @@ Lo que hace `release.yml`, en orden:
    archivos, luego `latest.json` y `game-manifest.json`, y solo entonces la publica como prerelease. Un lanzador nunca
    ve una versión a medio subir (la pasarela no enseña borradores); el borrador de una ejecución cancelada lo borra la
    siguiente. Si falta Linux o Windows, no se publica nada; *Re-run failed jobs* repite solo lo que falló.
-4. **Unir**: `publish-mac` añade los Mac, y `publish-android` el paquete del juego para Android cuando se compiló
-   (`packages/tooling/ci/join_release.sh`), cada uno cuando termina su compilación, de uno en uno. Cada uno
+4. **Unir**: `publish-mac` añade los Mac (`packages/tooling/ci/join_release.sh`), cada uno cuando termina su
+   compilación, de uno en uno. Cada uno
    trae los manifiestos de la versión, firma y añade sus archivos, comprueba otra vez la versión entera
    (`release_manifest.py check --released`) y sube con `packages/tooling/ci/release_join.py`: primero los archivos
    nuevos, luego `latest.json` y `game-manifest.json` al final, así que un lanzador solo ve un ordenador cuando sus
@@ -131,14 +128,16 @@ volver a comprimir cada paquete y no cambiaría lo que el juego lleva compilado 
 
 ### El paquete del juego para Android
 
-`android.yml` mantiene la compilación del motor para Android pero ya no compila el APK. Publica
-`dwe-android-game-<versión>.tar.xz` (y su `.sig`) en la versión de dw-engine, con `jniLibs/<abi>/libdwe-game.so` y
-`jniLibs/<abi>/libdwx.so` para cada ABI, `assets/EXTRACTOR_VERSION` y `assets/packs/*.pak`. La versión de dw-launcher
-lo mete en sus APK ([Android](../../architecture/android.md)).
+El juego para Android se compila en su propio repositorio,
+[dw-android](https://github.com/Indie-Modding-Games/dw-android), que fija este motor y publica
+`dwe-android-game-<versión>.tar.xz` en sus versiones: `jniLibs/<abi>/libdwe-game.so` y `jniLibs/<abi>/libdwx.so`
+para cada ABI, `assets/EXTRACTOR_VERSION`, `assets/packs/*.pak` y el Java del juego (`game-java/`). La versión de
+dw-launcher lo mete en sus APK, y la versión de este repositorio vuelve a firmar esos APK con el keystore de las
+versiones ([Android](../../architecture/android.md)).
 
 Los paquetes del móvil (el paquete `android-aarch64` de `game-manifest.json`) siguen saliendo en cada versión de
 dw-engine, así que los paquetes de un móvil se actualizan con cada versión. El código del juego dentro del APK solo
-cambia cuando dw-launcher publica una versión nueva.
+cambia cuando dw-android y luego dw-launcher publican una versión nueva.
 
 ### Sacar un lanzador nuevo
 
@@ -187,7 +186,7 @@ la promoción corre en las compilaciones completas y cada lunes:
 |---|---|---|
 | Dependencias de vcpkg, por ordenador | `vcpkg.json`, `vendors/vcpkg-ports/`, `packages/tooling/triplets/`, toolchains y la imagen (en macOS, también el LLVM fijado) | 6–8 min por ordenador; se guarda aunque el empaquetado falle. Antes de guardarla, `packages/tooling/ci/prune_vcpkg_cache.sh` borra los paquetes que el build ya no usa, para que no crezca con cada cambio de dependencias, y las descargas de fuentes de más de 20 MB. La de Windows la lee también la comprobación `windows` de los pull requests |
 | Dependencias de vcpkg y xwin de los paquetes de Linux y Windows, de nuevo tras desalojarse | las de sus filas | `release-caches` las guarda en cada fusión cuando falta su clave exacta, en vez de esperar a la siguiente compilación completa; mientras faltaban, cada pull request las compilaba desde las fuentes (6–8 min más, y la comprobación `windows` todas las de Windows). `pr-caches` solo guarda las de la comprobación `linux`. Antes de guardar una caché de vcpkg nueva se borran las copias anteriores de su prefijo (`.github/actions/trim-caches`), para que no convivan dos copias de un ordenador |
-| Dependencias de vcpkg de la comprobación `linux` (`vcpkg-ci-linux-x86_64`) | las mismas | su triplete (`x64-linux-libcxx-release`) no es el del paquete: la guarda `pr-caches` para que cada pull request no compile las 44 dependencias. Las compilaciones de Android también la restauran: sus herramientas del anfitrión (Slang) y el `dwx` del anfitrión son los mismos paquetes, así que las cachés de Android (`vcpkg-android-<abi>`) guardan solo lo que le falta, sin las descargas grandes |
+| Dependencias de vcpkg de la comprobación `linux` (`vcpkg-ci-linux-x86_64`) | las mismas | su triplete (`x64-linux-libcxx-release`) no es el del paquete: la guarda `pr-caches` para que cada pull request no compile las 44 dependencias. |
 | Objetos del juego (ccache), por ordenador | una por ejecución; las anteriores se borran antes de guardarla, y solo guarda los objetos que esa ejecución compiló o reutilizó (los de commits anteriores llenaban el límite y desalojaban las de vcpkg) | 12–20 min de compilación, salvo los archivos que cambiaron. El árbol del paquete (`DWE_BUILD_COMMIT`) lo recibe solo `bug_reporter.cpp`, así que no invalida el resto del juego. Los trabajos `package` de los pull requests parten de ella |
 | Bibliotecas de MSVC y SDK de Windows (xwin) | el Dockerfile de la imagen | ~1 min de descarga |
 | libc++ y MoltenVK de Intel para el paquete de Mac Intel (`macos-cross-x64`) | la versión de LLVM y `packages/tooling/package/macos_cross_libs.sh` | compilar la libc++ de Intel en cada ejecución; la guarda `.github/actions/macos-tools` en `main`, los trabajos `package` solo la leen |
@@ -197,7 +196,7 @@ recientemente, sean cuales sean: las cachés de Android de una fusión, guardada
 comprobación `linux` y el trabajo `linux` de cada pull request se quedó sin tiempo. Por eso cada caché se guarda con
 `.github/actions/save-cache`, y `packages/tooling/ci/cache_budget.py` solo la deja entrar si cabe en 9 GB, borrando antes
 las que importan menos: primero van las de las comprobaciones `linux` y `windows`, luego las de `perf` y de los paquetes
-de Linux y Windows, las propias de los pull requests y al final las de Mac y Android (estas solo
+de Linux y Windows, las propias de los pull requests y al final las de Mac (estas solo
 hasta 7 GB, porque varios trabajos las guardan a la vez). Una caché de los dos primeros grupos que falta reserva su
 espacio hasta que se vuelve a guardar. `cleanup.yml` hace una pasada al día y lista las cachés en su resumen.
 

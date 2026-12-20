@@ -23,7 +23,7 @@ FAILED = {"failure", "cancelled", "timed_out", "startup_failure"}
 # A job that only failed because an unstarted job left it nothing to work on: its job name, and the steps that may
 # fail for that reason.
 BUILT = {"Check that every computer was built"}
-DOWNSTREAM = {"publish": BUILT, "publish-mac": BUILT, "publish-android": BUILT}
+DOWNSTREAM = {"publish": BUILT, "publish-mac": BUILT}
 
 
 def decide(jobs: list[dict], annotations: dict[int, list[str]]) -> tuple[bool, str]:

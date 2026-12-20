@@ -6,9 +6,11 @@ extraído listo para el juego. Nada del juego original va dentro de la app. La d
 [ADR 0027](../adr/0027-android-as-a-target.md). El juego va en el mismo APK, como segunda actividad en su propio
 proceso: esta página termina en el [traspaso](#traspaso-al-juego), y
 [android-bridge.md](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/docs/es/android-bridge.md) en dw-launcher describe la compilación de una sola app, la
-escritura del contenido y el lado del juego. El launcher y su APK viven en dw-launcher; este repositorio compila el
-motor para Android y publica el [paquete del juego](../modules/apps/launcher.md#el-paquete-del-juego-para-android) que
-lleva el APK.
+escritura del contenido y el lado del juego. El launcher y su APK viven en dw-launcher. La actividad Java del juego y la compilación que publica el
+[paquete del juego](../modules/apps/launcher.md#el-paquete-del-juego-para-android) que lleva el APK viven en
+[dw-android](https://github.com/Indie-Modding-Games/dw-android). Este repositorio conserva el código Android del motor
+(`apps/game/src/platform/android` y los caminos de Android de las capas de plataforma y render) y firma los APK en sus
+releases.
 
 ## Qué lleva el APK
 
@@ -16,7 +18,7 @@ lleva el APK.
 |---|---|---|
 | Launcher | `MainActivity`, la actividad de Tauri con la UI web del launcher | [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher) (el mismo crate que en PC, compilado como `libdwe_launcher.so`) |
 | Lector de discos | `libdwx.so`: el programa `dwx` con nombre de biblioteca, uno por ABI | `apps/dwx`, compilado con el NDK |
-| Juego | `DweActivity` (SDL, proceso `:game`) con `libdwe-game.so` y los paquetes del equipo | `apps/game`, preparado por `packages/tooling/stage_android_game.sh` |
+| Juego | `DweActivity` (SDL, proceso `:game`) con `libdwe-game.so` y los paquetes del equipo | `apps/game` y `java/game` de dw-android, preparado por su `tools/stage_game.sh` |
 
 Android solo deja que una app ejecute programas desde su propia carpeta de bibliotecas, así que `dwx` va empaquetado
 como `lib/<abi>/libdwx.so` y el APK mantiene sus bibliotecas extraídas (`useLegacyPackaging`). Android lo instala en
@@ -113,7 +115,7 @@ Ninguna página del launcher escribe `refresh_rate`, `touch_scale` ni `touch_opa
 opciones del propio juego (Tamaño de los botones y Opacidad de los botones en Interfaz, Frecuencia de actualización en
 Gráficos, cada una solo donde aplica), que aplica el cambio al momento y lo guarda en el archivo.
 
-## La activity del juego (`apps/game/android`)
+## La activity del juego (`java/game` de dw-android)
 
 `DweActivity` es la activity de SDL, a la que se le dice qué biblioteca tiene el juego (`dwe-game`; SDL va enlazado
 dentro de forma estática, como en las otras plataformas) y que su punto de entrada es el `main` del propio juego (SDL
@@ -202,34 +204,18 @@ no aplica. Cada texto nuevo está en los nueve idiomas.
 
 ## Compilación
 
-`.github/workflows/android.yml` compila el motor para Android en los runners de GitHub; los contenedores del proyecto no
-tienen el SDK de Android. No tiene disparador propio en `main`: `release.yml` lo llama (`workflow_call`), y
-*Actions → Android → Run workflow* lo corre a mano. Ya no compila el APK: el launcher y su APK viven en
-[dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher), cuya release toma el juego del paquete que publica este flujo.
-
-La CI compila lo que el APK necesita de este repositorio: la biblioteca del motor, el `dwx` del teléfono y los paquetes
-del equipo cocinados. Cada trabajo de compilación ejecuta
-`packages/tooling/android/build_ci.sh <preset>` en la imagen de desarrollo, con su propia caché binaria de vcpkg y su caché del
-compilador (`vcpkg-android-<abi>-`, `ccache-android-<abi>-`; las copias más viejas se borran, así que queda una por
-trabajo):
-
-1. **build** (tres trabajos en paralelo):
-   - `arm64-v8a` y `x86_64` (presets `android-arm64-game`, `android-x64-game`): el NDK y los triplets propios de vcpkg
-     `arm64-android-libcxx` y `x64-android-libcxx` compilan `libdwe-game.so` y el `dwx` del teléfono (targets `game` y
-     `dwx_cli`, con `DWE_PACKAGE`, el manifiesto raíz con SDL3 y el resto de las bibliotecas del juego). Las
-     herramientas del host (slangc para los shaders) salen del triplete `x64-linux-libcxx-release`.
-   - `host` (preset `linux-dwx`): un `dwx` para el runner, `DWE_DWX_ONLY` con el manifiesto `packages/tooling/android/vcpkg.json`,
-     cocina los paquetes del equipo en archivos `.pak` (`packages/tooling/package/cook_team_packs.sh`); no llevan nada leído de un
-     disco, así que los mismos bytes sirven para los dos ABI.
-2. **bundle**: `packages/tooling/stage_android_game.sh <build> <abi>` prepara para cada ABI `libdwe-game.so` y
-   `libdwx.so` sin símbolos en `jniLibs/<abi>`, y los paquetes y `EXTRACTOR_VERSION` en `assets/`. Se empaquetan como
-   `dwe-android-game-<versión>.tar.xz` ([el paquete del juego para Android](../modules/apps/launcher.md#el-paquete-del-juego-para-android));
-   la release de dw-launcher compila los APK alrededor.
+El juego para Android (la biblioteca del motor, el `dwx` del teléfono, los paquetes del equipo cocinados y el Java del
+juego) lo compila [dw-android](https://github.com/Indie-Modding-Games/dw-android), que fija este repositorio como submódulo, lo configura
+con el NDK y publica `dwe-android-game-<versión>.tar.xz`. Su CI también compila el `main` de este repositorio cada
+lunes, así que un cambio aquí que rompe la compilación de Android aparece allí. La compilación de desarrollo
+(`./android.sh`: doctor, build, package, install, run, log) y su CI se describen en `docs/es/android.md` de
+dw-android.
 
 ### En las releases
 
 Cada release (`release.yml`, [Publicar una versión](../modules/apps/launcher.md#publicar-una-versión)) lleva
-`dwe-android-game-<versión>.tar.xz` con su `.sig` y los paquetes del teléfono (`android-aarch64` en `game-manifest.json`).
+los paquetes del teléfono (`android-aarch64` en `game-manifest.json`); el paquete del juego lo publican las releases de
+dw-android.
 Los APK salen de la release `v<versión del launcher>` de dw-launcher: plan reutiliza los APK firmados de la release
 anterior o los baja, y solo el trabajo publish tiene el keystore: firma otra vez con la clave de release los APK
 bajados (`sign_apks.sh`, `apksigner`) y después los firma para la release como los demás archivos. Promoverla a la
@@ -260,40 +246,6 @@ ningún APK nuevo puede actualizar la app instalada: cada jugador tiene que desi
 contenido, las partidas y los paquetes), e instalar la nueva. Si se filtra, cualquiera puede publicar una actualización para
 las apps instaladas: hay que cambiarlo, con el mismo coste de desinstalar.
 
-### La compilación de desarrollo (`packages/tooling/android.sh`)
-
-`packages/tooling/android.sh` es la entrada (comandos `doctor`, `build`, `package`, `install`, `run`, `log` y `all`, el de
-por defecto; `--help` lista las opciones). Sus partes viven en `packages/tooling/android/`, un archivo por tarea:
-
-| Archivo | Tarea |
-|---|---|
-| `lib.sh` | Constantes (paquete, activity, preset, ABI, rutas) y búsqueda de herramientas: SDK, NDK, `llvm-strip`, `dwx` del equipo, CLI de Tauri, el APK más nuevo, el cerrojo de compilación |
-| `doctor.sh` | La comprobación de herramientas: una tabla de filas etiqueta, sonda, necesidad y pista que recorre un solo bucle |
-| `build.sh` | `cmake --build` de `game` y `dwx_cli` |
-| `package.sh` | Prepara las fuentes, el `dwx` del teléfono y el juego, ejecuta `tauri android build` y comprueba el APK |
-| `device.sh` | Elige el teléfono, instala, arranca y lee su registro |
-| `build_ci.sh` | Las compilaciones de la CI en la imagen de desarrollo: el juego y `dwx` de un ABI, o el `dwx` del host que cocina los paquetes |
-
-`packages/tooling/stage_android_game.sh` también carga `lib.sh`. De qué protegen los scripts:
-
-- cmake quiere el NDK en la forma del sistema (`C:\...` en Windows) y el empaquetador en la del shell (`/c/...`);
-  se desactiva la reescritura de rutas de Git Bash (`MSYS_NO_PATHCONV`) para que las rutas reales de Windows lleguen
-  a las herramientas del SDK.
-- Una compilación que falla en silencio dejaría el APK viejo: cada paso falla en voz alta, y el APK tiene que ser más
-  nuevo que la biblioteca del motor, su Java, los packs preparados y las fuentes del launcher.
-- Dos compilaciones a la vez se rompen entre sí: `build/android.lock` deja correr una.
-- Solo instala el paquete de esta app, encima de sí mismo (`adb install -r`): nunca borra datos ni desinstala. Los
-  paquetes antiguos de este trabajo (`com.indiemoddinggames.dwe`, `org.indie_modding_games.dwe_launcher`) no se tocan.
-- Sin dispositivo listado busca la depuración inalámbrica por mDNS, cuyo puerto cambia.
-- El CLI de Tauri es `cargo tauri`, `tauri` en el `PATH`, `DWE_TAURI_CLI=<ruta>` o `~/.dwe-tools/tauri-cli`
-  (`npm install @tauri-apps/cli@2`); la tarea de Rust de Gradle ejecuta `tauri` por nombre, así que un CLI hallado
-  por ruta se pone en el `PATH`. Cargo necesita el destino `aarch64-linux-android`.
-- Entorno: `ANDROID_HOME` / `ANDROID_SDK_ROOT` (o la carpeta de Android Studio), `DWE_ANDROID_NDK` /
-  `ANDROID_NDK_HOME` (si no, el NDK más nuevo del SDK), `VCPKG_ROOT`, `ANDROID_SERIAL`, `DWE_DWX`.
-- El launcher ejecuta su propio `dwx`: el del teléfono, sin símbolos, va a `jniLibs` como `libdwx.so` (una app solo
-  puede ejecutar programas de su carpeta de bibliotecas) y su versión del extractor a `assets/EXTRACTOR_VERSION`. Las
-  fuentes del launcher se copian del pack del juego. Nada de eso está versionado (`gen/android/app/.gitignore`).
-
 ## El NDK y C++26
 
 `dwx` es C++26 compilado con Clang y libc++ 22 en PC ([ADR 0002](../adr/0002-cpp26.md)). El NDK trae su propio
@@ -304,10 +256,10 @@ código, en este orden: un shim pequeño en `core`, como el que el motor tiene p
 con la libc++ antigua de Apple (`core/number_text.hpp`); un NDK más nuevo; o nuestro propio Clang y libc++ compilados
 para Android contra el sysroot del NDK, como hace `packages/tooling/package/macos_cross_libs.sh` para los Mac Intel.
 
-La parte de CMake vive en `packages/tooling/cmake/toolchains/android-ndk-libcxx.cmake`, compartida por los presets del motor
-y los tripletes `arm64-android-libcxx` y `x64-android-libcxx`:
+La parte de CMake vive en `cmake/toolchains/android-ndk-libcxx.cmake` de dw-android, compartida por su
+`tools/configure.sh` y sus tripletes `arm64-android-libcxx` y `x64-android-libcxx`:
 
-- `packages/tooling/cmake/find_android_ndk.cmake` busca el NDK: `DWE_ANDROID_NDK`, luego `ANDROID_NDK_HOME`, luego el NDK más
+- `cmake/find_android_ndk.cmake` busca el NDK: `DWE_ANDROID_NDK`, luego `ANDROID_NDK_HOME`, luego el NDK más
   nuevo del SDK (`ANDROID_HOME`, `ANDROID_SDK_ROOT` o la carpeta de Android Studio en Windows). Se detiene con un
   mensaje claro antes de que la detección de compiladores de CMake o de vcpkg falle con otro que no tiene que ver, y
   exporta `ANDROID_NDK_HOME`, que lee el toolchain de Android del propio vcpkg.
