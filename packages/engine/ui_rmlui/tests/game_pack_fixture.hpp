@@ -4,7 +4,6 @@
 // and one of its documents shown at 1280x720: what the tests of the game's menus share.
 
 #include <ActionMap.hpp>
-#include <FileSystem.hpp>
 #include <InputKeys.hpp>
 #include <InputState.hpp>
 #include <LocalizationCatalog.hpp>
