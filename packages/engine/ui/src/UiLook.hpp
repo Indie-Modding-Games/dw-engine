@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CoreError.hpp>
-#include <SkinCatalog.hpp>
+#include <UiBackendCalls.hpp>
 #include <UiTextFont.hpp>
 
 #include <memory>
@@ -15,7 +15,28 @@ class UpscaleCache;
 
 namespace dwe::ui {
 
-struct UiCore;
+// The setting that names the skin shown (ui.setting("ui_skin")).
+inline constexpr std::string_view UiSkinSetting = "ui_skin";
+
+// The calls UiLook forwards to the backend (Backend::look).
+class LookCalls : public BackendCalls {
+public:
+  virtual void resize(int width, int height) = 0;
+  virtual void setScale(float scale) = 0;
+  [[nodiscard]] virtual float scale() const = 0;
+  [[nodiscard]] virtual float dpRatio() const = 0;
+  virtual void setTextFont(TextFont font) = 0;
+  [[nodiscard]] virtual TextFont textFont() const = 0;
+  [[nodiscard]] virtual bool fontsDraw(std::string_view text) const = 0;
+  [[nodiscard]] virtual std::string_view language() const = 0;
+  virtual void refreshTexts() = 0;
+  [[nodiscard]] virtual std::vector<std::string> offeredSkins() const = 0;
+  virtual core::Result<void> setSkin(std::string_view id) = 0;
+  [[nodiscard]] virtual std::string_view skin() const = 0;
+  [[nodiscard]] virtual std::vector<std::string> checkSkinDocuments() const = 0;
+  virtual void setSmoothPictures(bool smooth) = 0;
+  virtual void setUpscaleCache(std::shared_ptr<const render::UpscaleCache> cache) = 0;
+};
 
 // How the Ui looks: its size and scale, its skin, its fonts and the language of its texts.
 class UiLook {
@@ -49,8 +70,9 @@ public:
   // TextKeyAttribute, the map's name, and whatever the shown documents' on_language handlers write.
   void refreshTexts();
 
-  // The skins the packs offer (ui/skins/<id>/skin.yaml); a mod adds one by adding its folder.
-  [[nodiscard]] const SkinCatalog& skins() const;
+  // The ids of the skins the player picks from (ui/skins/<id>/skin.yaml, a mod adds one by adding
+  // its folder), without the hidden ones.
+  [[nodiscard]] std::vector<std::string> offeredSkins() const;
 
   // Gives every document the look of a skin at once: documents keep their state, focus and scripts,
   // and only a screen whose document the skin replaces loads again. Starts with the packs' default
@@ -71,10 +93,10 @@ public:
   void setUpscaleCache(std::shared_ptr<const render::UpscaleCache> cache);
 
 protected:
-  explicit UiLook(UiCore& core) : core_{core} {}
+  explicit UiLook(LookCalls& calls) : calls_{calls} {}
 
 private:
-  UiCore& core_;
+  LookCalls& calls_;
 };
 
 } // namespace dwe::ui

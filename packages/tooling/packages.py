@@ -63,7 +63,7 @@ UI_READER = re.compile(r"\bDWE_UI_PACKS\b|\bdwe_test_ui_packs\b")
 # translations.
 SCREEN_DATA = re.compile(r"^(?:packages/ui_classic(?:/|$)|packages/content/(?:ui_original/|packs/(?:ui/|"
                          r"[^/]+-translation/|[^/]+/(?:ui|text|localization|font)/)))")
-UI_PACKAGE = "ui"
+UI_PACKAGE = "ui_rmlui"
 # A change here may affect every package: the build, the toolchain, the vendored libraries, the shared tests and the
 # data schemas.
 GLOBAL_INPUTS = ("CMakeLists.txt", "CMakePresets.json", "vcpkg.json", ".devcontainer/", "packages/tooling/cmake/",

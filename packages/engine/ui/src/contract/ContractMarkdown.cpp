@@ -1,8 +1,7 @@
+#include <ContractText.hpp>
 #include <UiContractEntry.hpp>
 
 #include <format>
-
-#include "contract/ContractText.hpp"
 
 namespace dwe::ui {
 namespace {

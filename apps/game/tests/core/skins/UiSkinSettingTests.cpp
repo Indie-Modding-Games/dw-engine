@@ -3,9 +3,11 @@
 #include <FileSystem.hpp>
 #include <InputState.hpp>
 #include <LocalizationCatalog.hpp>
+#include <RmlUiBackend.hpp>
+#include <SkinCatalog.hpp>
 #include <TempFolder.hpp>
 #include <Ui.hpp>
-#include <UiSkin.hpp>
+#include <UiLook.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
@@ -165,7 +167,7 @@ TEST_CASE("a saved legacy skin starts as its current id; the renamed pixel skin 
   CHECK(startUiSkin(std::string{"legacy"}, saved.ui.uiSkin) ==
         std::optional<std::string>{"legacy"});
   Content content{DiscArt::Extracted};
-  CHECK(content.ui->skins().find("legacy") == nullptr);
+  CHECK(ui::RmlUiBackend::of(*content.ui).skins().find("legacy") == nullptr);
   applyStartUiSkin(*content.ui, startUiSkin(std::nullopt, saved.ui.uiSkin));
   CHECK(content.ui->skin() == "original");
   CHECK(content.published() == ui::UiValue{std::string{"original"}});

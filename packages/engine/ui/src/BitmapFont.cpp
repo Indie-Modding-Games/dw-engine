@@ -2,9 +2,8 @@
 #include <CoreYaml.hpp>
 #include <YamlReader.hpp>
 
-#include <RmlUi/Core/StringUtilities.h>
-
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -21,19 +20,88 @@ constexpr std::size_t RgbaBytes = 4;
 constexpr std::size_t FontAlphaByte = 3;
 constexpr std::byte FontOpaque{0xFF};
 
+constexpr unsigned char ContinuationMask = 0xC0U;
+constexpr unsigned char ContinuationBits = 0x80U;
+constexpr unsigned PayloadBits = 6U;
+constexpr unsigned char PayloadMask = 0x3FU;
+
+struct LeadByte {
+  unsigned char mask;
+  unsigned char bits;
+  std::size_t length;
+};
+
+constexpr std::array<LeadByte, 3> LeadBytes{{{.mask = 0xE0U, .bits = 0xC0U, .length = 2},
+                                             {.mask = 0xF0U, .bits = 0xE0U, .length = 3},
+                                             {.mask = 0xF8U, .bits = 0xF0U, .length = 4}}};
+
+bool isContinuation(char byte) {
+  return (static_cast<unsigned char>(byte) & ContinuationMask) == ContinuationBits;
+}
+
+// The UTF-8 character that starts at `at`, U+0000 when its bytes are not one.
+char32_t characterAt(std::string_view text, std::size_t at) {
+  const auto lead = static_cast<unsigned char>(text[at]);
+  if (lead < ContinuationBits) {
+    return lead;
+  }
+  for (const LeadByte& form : LeadBytes) {
+    if ((lead & form.mask) != form.bits) {
+      continue;
+    }
+    if (text.size() - at < form.length) {
+      return 0;
+    }
+    auto code = static_cast<char32_t>(lead & static_cast<unsigned char>(~form.mask));
+    for (std::size_t index = 1; index < form.length; ++index) {
+      const char byte = text[at + index];
+      if (!isContinuation(byte)) {
+        return 0;
+      }
+      code = (code << PayloadBits) | (static_cast<unsigned char>(byte) & PayloadMask);
+    }
+    return code;
+  }
+  return 0;
+}
+
+// The bytes UTF-8 spends on `character`, 0 past the last code point.
+std::size_t bytesOf(char32_t character) {
+  constexpr char32_t OneByte = 0x80;
+  constexpr char32_t TwoBytes = 0x800;
+  constexpr char32_t ThreeBytes = 0x10000;
+  constexpr char32_t LastCodePoint = 0x10FFFF;
+  if (character < OneByte) {
+    return 1;
+  }
+  if (character < TwoBytes) {
+    return 2;
+  }
+  if (character < ThreeBytes) {
+    return 3;
+  }
+  return character <= LastCodePoint ? 4 : 0;
+}
+
+// Where the character after the one at `at` starts.
+std::size_t nextCharacter(std::string_view text, std::size_t at) {
+  ++at;
+  while (at < text.size() && isContinuation(text[at])) {
+    ++at;
+  }
+  return at;
+}
+
 // The one character a meta string holds, or nothing.
 std::optional<char32_t> singleCharacter(std::string_view text) {
   if (text.empty()) {
     return std::nullopt;
   }
-  const char* begin = text.data();
-  const char* end = begin + text.size();
-  const Rml::Character character = Rml::StringUtilities::ToCharacter(begin, end);
-  if (character == Rml::Character::Null ||
-      Rml::StringUtilities::BytesUTF8(character) != text.size()) {
+  const char32_t character = characterAt(text, 0);
+  if (character == 0 || bytesOf(character) != text.size()) {
     return std::nullopt;
   }
-  return static_cast<char32_t>(character);
+  return character;
 }
 
 bool isInk(const assets::Image& atlas, std::size_t x, std::size_t y) {
@@ -85,8 +153,8 @@ void readGlyphs(assets::YamlReader& reader, std::span<const core::YamlNode> entr
 // The characters of a UTF-8 text.
 std::vector<char32_t> charactersOf(std::string_view text) {
   std::vector<char32_t> characters;
-  for (Rml::StringIteratorU8 it{text.data(), text.data(), text.data() + text.size()}; it; ++it) {
-    characters.push_back(static_cast<char32_t>(*it));
+  for (std::size_t at = 0; at < text.size(); at = nextCharacter(text, at)) {
+    characters.push_back(characterAt(text, at));
   }
   return characters;
 }
@@ -183,9 +251,8 @@ std::vector<TextRun> BitmapFont::splitRuns(std::string_view text) const {
   std::vector<TextRun> runs;
   std::size_t runStart = 0;
   bool runBitmap = false;
-  for (Rml::StringIteratorU8 it{text.data(), text.data(), text.data() + text.size()}; it; ++it) {
-    const auto offset = static_cast<std::size_t>(it.offset());
-    const bool bitmap = glyph(static_cast<char32_t>(*it)) != nullptr;
+  for (std::size_t offset = 0; offset < text.size(); offset = nextCharacter(text, offset)) {
+    const bool bitmap = glyph(characterAt(text, offset)) != nullptr;
     if (offset == 0) {
       runBitmap = bitmap;
     } else if (bitmap != runBitmap) {

@@ -1,7 +1,7 @@
 #include <TestSupportUiPacks.hpp>
 #include <UiContract.hpp>
 #include <UiContractEntry.hpp>
-#include <UiSkin.hpp>
+#include <UiLook.hpp>
 
 #include <doctest/doctest.h>
 

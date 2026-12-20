@@ -1,5 +1,9 @@
 # ui
 
+La UI son dos módulos ([la separación del backend](../../architecture/modules.md#ui-backend)): `ui` tiene la fachada
+`Ui`, sus tipos de valores, el contrato, las fuentes de mapa de bits y el renderer, y `ui_rmlui` es el backend de
+RmlUi + Lua detrás de `ui::Backend`, donde viven los documentos, skins, fuentes y scripts que describe esta página.
+
 La UI del juego con RmlUi ([ADR 0009](../../adr/0009-rmlui.md)): documentos RML y estilos RCSS leídos por asset id
 del VFS, con su lógica en Lua (un `ScriptVm` propio, en sandbox). `Ui` abre el menú con la acción `menu`, lo navega con
 las acciones de cualquier dispositivo, envía a la app comandos (`UiCommand`) y muestra el HUD con el minimapa.
@@ -66,7 +70,7 @@ jugador ve se compara con la caja dibujada que lo rodea (fondo opaco, decorador,
 cuadro), con lo que lo recorta y con la ventana, y luego con los bordes de las cajas y los textos de al lado. Lo que
 tapa una caja opaca posterior no cuenta. El margen es un píxel del original (3dp). Lo usan el paso de autotest
 `expect_text_fits` y la clave de ruta `text_fit` ([prueba vertical](../../guides/vertical-slice.md#formato-de-una-ruta));
-sus casos están en `packages/engine/ui/tests/text_fit_tests.cpp` (a 1280x720, 1920x1080, 1366x768 y 1024x768).
+sus casos están en `packages/engine/ui_rmlui/tests/text_fit_tests.cpp` (a 1280x720, 1920x1080, 1366x768 y 1024x768).
 
 `Ui::drawnRects(exceptDocument)` da los rectángulos de lo que el jugador ve en los documentos mostrados menos uno
 (textos, cajas con fondo, borde o decorador, e imágenes), recortados a la ventana; deja fuera lo oculto, lo

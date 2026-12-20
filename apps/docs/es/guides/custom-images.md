@@ -85,6 +85,6 @@ Para probar en el juego sin lanzador: crea una carpeta con el
 `--mods <carpeta>`. El registro dice `map <id>: drawing the player's background images, 2x, ...`.
 
 Los tests: `packages/engine/assets/tests/image_replacement_tests.cpp` (escala, fallos y vuelta a la original),
-`packages/engine/render/tests/scenery_upscale_tests.cpp` (dónde cae cada píxel), `packages/engine/ui/tests/image_replacement_tests.cpp`
+`packages/engine/render/tests/scenery_upscale_tests.cpp` (dónde cae cada píxel), `packages/engine/ui_rmlui/tests/image_replacement_tests.cpp`
 (paletas y tamaño), `apps/dwx/tests/export_images_tests.cpp` y, en el lanzador, `custom_images/tests.rs` (nombres,
 comprobaciones, carga en bloque y por imagen, exportación) y `launch.rs` (`--mods`).

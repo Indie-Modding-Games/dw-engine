@@ -1,5 +1,7 @@
 #pragma once
 
+#include <UiBackendCalls.hpp>
+
 #include <cstddef>
 #include <optional>
 #include <string>
@@ -8,7 +10,7 @@
 
 namespace dwe::ui {
 
-struct UiCore;
+class InspectionCalls;
 
 // The Ui's answers about the documents' elements: their focus, styles, texts, classes and where
 // they are drawn, for the tests, the autotest routes and the notices that must stay clear of the
@@ -101,10 +103,40 @@ public:
                                                    std::string_view elementId) const;
 
 protected:
-  explicit UiInspection(UiCore& core) : core_{core} {}
+  explicit UiInspection(InspectionCalls& calls) : calls_{calls} {}
 
 private:
-  UiCore& core_;
+  InspectionCalls& calls_;
+};
+
+// The calls UiInspection forwards to the backend (Backend::inspection).
+class InspectionCalls : public BackendCalls {
+public:
+  [[nodiscard]] virtual std::string focusedElementId(std::string_view document) const = 0;
+  [[nodiscard]] virtual std::string styleProperty(std::string_view document,
+                                                  std::string_view elementId,
+                                                  std::string_view property) const = 0;
+  [[nodiscard]] virtual std::string elementText(std::string_view document,
+                                                std::string_view elementId) const = 0;
+  [[nodiscard]] virtual bool elementHasClass(std::string_view document, std::string_view elementId,
+                                             std::string_view className) const = 0;
+  [[nodiscard]] virtual std::optional<UiInspection::Point>
+  elementCenter(std::string_view document, std::string_view elementId) const = 0;
+  [[nodiscard]] virtual bool elementShown(std::string_view document,
+                                          std::string_view elementId) const = 0;
+  [[nodiscard]] virtual std::vector<UiInspection::TextOverflow> overflowingTexts() const = 0;
+  [[nodiscard]] virtual std::optional<UiInspection::Rect>
+  elementRect(std::string_view document, std::string_view elementId) const = 0;
+  [[nodiscard]] virtual std::optional<UiInspection::Rect>
+  elementDrawnRect(std::string_view document, std::string_view elementId) const = 0;
+  [[nodiscard]] virtual std::vector<UiInspection::Rect>
+  drawnRects(std::string_view exceptDocument) const = 0;
+  [[nodiscard]] virtual std::vector<UiInspection::Rect>
+  drawnRectsIn(std::string_view document) const = 0;
+  [[nodiscard]] virtual std::vector<UiInspection::Rect>
+  drawnRectsOf(std::string_view document, std::string_view elementId) const = 0;
+  [[nodiscard]] virtual std::vector<UiInspection::Rect>
+  drawnRectsAround(std::string_view document, std::string_view elementId) const = 0;
 };
 
 } // namespace dwe::ui

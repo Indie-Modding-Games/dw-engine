@@ -1,4 +1,4 @@
-#include "contract/ContractText.hpp"
+#include <ContractText.hpp>
 
 #include <algorithm>
 

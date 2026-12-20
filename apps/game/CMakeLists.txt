@@ -482,7 +482,7 @@ dwe_add_app_core(game_core
         src/versus/match/VersusLoopback.cpp
         src/versus/match/VersusScreen.cpp
         src/weather_ambience.cpp
-    DEPS core platform audio video rhi assets localization animation render signs input input_gamepad input_touch script ui debug scene ruleset field partner save content session battle inventory screens story evolution gym fishing tournament curling shop_job carer weather modes randomizer versus coop net ui_contract collections modules routing bird_transport_feature species field_feature field_scene shop_job_feature core_feature)
+    DEPS core platform audio video rhi assets localization animation render signs input input_gamepad input_touch script ui ui_rmlui debug scene ruleset field partner save content session battle inventory screens story evolution gym fishing tournament curling shop_job carer weather modes randomizer versus coop net ui_contract collections modules routing bird_transport_feature species field_feature field_scene shop_job_feature core_feature)
 
 dwe_add_app(game
     LAYER apps
@@ -560,7 +560,7 @@ endif()
 if(BUILD_TESTING)
     file(GLOB_RECURSE game_test_sources CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tests/*.cpp)
     add_executable(dwe_game_tests ${game_test_sources})
-    # lodepng: the UI tests' game pack fixture (packages/engine/ui/tests) draws its stand-in images.
+    # lodepng: the UI tests' game pack fixture (packages/engine/ui_rmlui/tests) draws its stand-in images.
     find_package(lodepng CONFIG REQUIRED)
     # dwe_test_ui_packs: the classic UI's screens, which the screen tests show over the game pack.
     target_link_libraries(dwe_game_tests PRIVATE dwe::game_core dwe_test_main dwe_signal_replay dwe_test_ui_packs
@@ -571,7 +571,9 @@ if(BUILD_TESTING)
                                                       ${PROJECT_SOURCE_DIR}/packages/session/tests
                                                       # The systems' made-up tables, as
                                                       # "packages/game/<system>/tests/fixture.hpp".
-                                                      ${PROJECT_SOURCE_DIR})
+                                                      ${PROJECT_SOURCE_DIR}
+                                                      # The source-tree helpers the UI's game pack fixture uses.
+                                                      ${PROJECT_SOURCE_DIR}/packages/engine/ui/tests)
     target_compile_definitions(dwe_game_tests PRIVATE
         DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/packages/content/packs/game"
         # Every pack and test mod, whose skins the contract test walks.

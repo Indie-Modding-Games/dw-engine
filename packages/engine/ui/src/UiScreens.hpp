@@ -2,6 +2,7 @@
 
 #include <AssetId.hpp>
 #include <CoreError.hpp>
+#include <UiBackendCalls.hpp>
 #include <UiValue.hpp>
 
 #include <span>
@@ -10,7 +11,23 @@
 
 namespace dwe::ui {
 
-struct UiCore;
+// The calls UiScreens forwards to the backend (Backend::screens).
+class ScreenCalls : public BackendCalls {
+public:
+  virtual core::Result<void> loadDocument(std::string_view name,
+                                          const assets::AssetId& document) = 0;
+  virtual void showScreen(std::string_view screen, bool modal, const UiArguments& arguments) = 0;
+  virtual void hideScreen(std::string_view screen) = 0;
+  [[nodiscard]] virtual bool isScreenOpen(std::string_view screen) const = 0;
+  virtual void mapScreen(std::string_view screen, std::string_view document) = 0;
+  virtual void clearScreenMap() = 0;
+  [[nodiscard]] virtual std::string_view screenDocument(std::string_view screen) const = 0;
+  virtual void setMenuDocument(std::string_view name) = 0;
+  virtual void setMenuShut(bool shut) = 0;
+  virtual void reloadChanged() = 0;
+  virtual core::Result<void> callScript(std::string_view document, std::string_view function,
+                                        std::span<const std::string> arguments) = 0;
+};
 
 // The Ui's documents and the screens they show: loading, showing and hiding them, the menu the
 // `menu` action opens, and their scripts.
@@ -58,10 +75,10 @@ public:
                                 std::span<const std::string> arguments = {});
 
 protected:
-  explicit UiScreens(UiCore& core) : core_{core} {}
+  explicit UiScreens(ScreenCalls& calls) : calls_{calls} {}
 
 private:
-  UiCore& core_;
+  ScreenCalls& calls_;
 };
 
 } // namespace dwe::ui

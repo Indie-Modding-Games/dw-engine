@@ -157,7 +157,7 @@ jobs:
           # changes are measured at night.
           perf=false
           perf_paths='^(packages/testing/perf/|packages/engine/(core|platform|render|rhi|assets|scene|animation|video|'
-          perf_paths+='modules|script|ui)/|apps/(game|sim)/|packages/game/battle/|packages/tooling/cmake/|'
+          perf_paths+='modules|script|ui|ui_rmlui)/|apps/(game|sim)/|packages/game/battle/|packages/tooling/cmake/|'
           perf_paths+='packages/tooling/triplets/|CMakePresets\.json$|vcpkg\.json$|vendors/|\.devcontainer/Dockerfile$|'
           perf_paths+='\.github/workflows/ci\.yml$)'
           grep -qE "$perf_paths" <<<"$files" && perf=true
@@ -398,7 +398,7 @@ jobs:
           packages/tooling/dev.sh shell -c "ctest --preset $PRESET ${select[*]@Q} --show-only=json-v1" \
             > build/ci-tests/listing.json
           smoke=()
-          [[ "$UI_TESTS" == smoke ]] && smoke=(--smoke ui)
+          [[ "$UI_TESTS" == smoke ]] && smoke=(--smoke ui_rmlui)
           python3 -B packages/tooling/ci/test_shards.py plan --listing build/ci-tests/listing.json \
             --parts "$TEST_PARTS" --out build/ci-tests --exclude game.chaos "${smoke[@]}"
           python3 -B packages/tooling/ci/test_shards.py check --listing build/ci-tests/listing.json \

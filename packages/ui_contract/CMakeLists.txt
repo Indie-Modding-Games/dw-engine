@@ -23,7 +23,7 @@ dwe_add_module(ui_contract
     SOURCES src/UiContract.cpp ${generated_dir}/UiContractTable.cpp ${generated_dir}/CommandId.hpp
         ${generated_dir}/OptionId.hpp ${generated_dir}/UiContractDescriptors.cpp ${generated_dir}/EntryId.hpp
         ${generated_dir}/dwe_ui_contract.h
-    DEPS ui)
+    DEPS ui ui_rmlui)
 target_include_directories(dwe_ui_contract PUBLIC ${generated_dir})
 
 # The documents' Lua reads the same commands and options from packs/game/ui/api/commands.lua, which is kept in the sources.

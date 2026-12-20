@@ -277,7 +277,7 @@ y nombra la clase de diseño (`touch`) que ponen los menús.
 Un plegable medio abierto se juega como una DS ([input_touch](../modules/engine/input_touch.md#el-formato-ds)). En
 cada fotograma el `DsPanel` del juego (`apps/game/src/ds_panel/`) mide el reparto con el ángulo de la bisagra y pasa
 las mitades a `Ui::setSplit` (`ScreenSplit`: la altura del juego, el borde superior y la altura del panel).
-`SplitLayout` (`packages/engine/ui/src/split_layout/`) coloca entonces cada documento en el siguiente `update()`: los
+`SplitLayout` (`packages/engine/ui_rmlui/src/split_layout/`) coloca entonces cada documento en el siguiente `update()`: los
 menús (los documentos modales) y el inicio del panel (`Ui::setPanelHome`, la rejilla de DigiBuddy) llenan la mitad
 inferior y cualquier otra pantalla la superior, ambas con el ancho de la ventana. Se guarda un `Placement` por
 documento, así que solo un cambio toca sus propiedades; un documento se mueve con `top`, `left`, `width` y `height`
@@ -305,7 +305,7 @@ como `generated:minimap/<n>`.
 
 El HUD la enseña como un **minimapa redondo** (una mejora, encendida por defecto con los dos aspectos): un disco del
 mapa alrededor del jugador, con el norte (−Z) arriba, el nombre del mapa encima y el día y la hora debajo. Lo dibuja el
-decorador `minimap-disc` (`packages/engine/ui/src/minimap_disc.*`), que rellena la caja de `#minimap-frame` con un abanico de
+decorador `minimap-disc` (`packages/engine/ui_rmlui/src/minimap_disc.*`), que rellena la caja de `#minimap-frame` con un abanico de
 triángulos cuyas coordenadas de textura son la ventana del disco sobre la imagen (`minimapDiscView`: centro en el
 jugador, radio `minimapViewRadius`, la mitad del lado mayor del mapa entre 800 y 1800 unidades) y dibuja fuera de esa
 caja el aro: `plain` es un aro con un brillo hacia fuera y una sombra hacia dentro (el aspecto moderno), `original`
@@ -689,7 +689,7 @@ cambia y lo que no:
 
 - Un jugador que ya eligió un aspecto lo conserva: el `ui_skin` guardado en `settings.yaml` manda sobre el de los
   paquetes. Solo quien no ha elegido ninguno (sin `ui_skin` guardado) empieza con el original. Lo prueban
-  `apps/game/tests/core/skins/UiSkinSettingTests.cpp` (los dos casos) y `packages/engine/ui/tests/SkinCatalogTests.cpp`.
+  `apps/game/tests/core/skins/UiSkinSettingTests.cpp` (los dos casos) y `packages/engine/ui_rmlui/tests/SkinCatalogTests.cpp`.
 - El original necesita las imágenes que extrae `dwx extract` desde la versión 2 del extractor (el paquete
   `ui_original` y las imágenes de la base que agranda). Con un contenido extraído antes, o sin él (los tests sin
   disco), el original no se ofrece y el juego empieza con el moderno, el de reserva, con un aviso en el log.

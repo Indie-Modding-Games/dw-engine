@@ -105,7 +105,7 @@ el diseño en el archivo de ajustes. Horizontal y vertical guardan cada una su d
 
 `FlingScroller` es una sola física de desplazamiento con el dedo que comparten las listas de la UI (RmlUi) y la pantalla
 del primer arranque (Dear ImGui). Mueve un `ScrollTarget` (`offset()`, `maxOffset()`, `scrollTo()`) que cada lado
-adapta: `RmlTouchScroll` en `packages/engine/ui/src/touch_scroll/` y `ImGuiTouchScroll::dragWindow` en
+adapta: `RmlTouchScroll` en `packages/engine/ui_rmlui/src/touch_scroll/` y `ImGuiTouchScroll::dragWindow` en
 `apps/game/src/touch/ImGuiTouchScroll.cpp`.
 
 - `press` recuerda dónde cayó el dedo; `move` devuelve `DragStep::Started` en el movimiento que pasa el umbral (a lo
