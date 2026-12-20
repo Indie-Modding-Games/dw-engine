@@ -1,7 +1,7 @@
 # Modo software
 
 Cuando ninguna tarjeta gráfica puede mover el juego, el lanzador lo arranca con lavapipe, el driver Vulkan de Mesa que
-dibuja con el procesador ([lanzador: sin tarjeta gráfica](../modules/apps/launcher.md#requisitos-del-equipo)). El
+dibuja con el procesador ([lanzador: sin tarjeta gráfica](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/docs/es/launcher.md#requisitos-del-equipo)). El
 juego lo nota solo, arranca con un ajuste ligero, adapta la calidad al tiempo de cada fotograma mientras corre y se lo
 dice al jugador una vez por partida. Todo sigue siendo una opción que el jugador puede cambiar.
 

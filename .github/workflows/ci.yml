@@ -1,18 +1,18 @@
 name: CI
 
 # The checks of a pull request to main and of main's merge queue (apps/docs/contributing.md#workflow).
-# main's ruleset requires the job checks, which passes when linux, its linux-test parts, windows,
-# launcher-version and, in the merge queue, the package jobs passed or had nothing to do. Only a
+# main's ruleset requires the job checks, which passes when linux, its linux-test parts, windows
+# and, in the merge queue, the package jobs passed or had nothing to do. Only a
 # pull request's newest commit is checked: a newer push cancels the run of the older one.
 #
 # A draft pull request runs the lint, the builds and the tests of what it changes (linux,
-# linux-test, launcher, mapper); marking it ready for review runs the rest. The merge queue runs
+# linux-test, release-scripts); marking it ready for review runs the rest. The merge queue runs
 # the linux job and its tests again on the pull request squashed onto main, unless a run of the
 # pull request already passed that very tree (main did not move since), and builds there the
 # release's game packages, which release.yml then signs and publishes instead of building them
 # again; the Windows package stands in for the windows job there. Every night (schedule) and by
-# hand everything runs on main: every test, the performance budget and the map editor's and the
-# launcher's checks. Pull requests and the merge queue compile in unity batches (DWE_UNITY); the
+# hand everything runs on main: every test, the performance budget and the release scripts' tests.
+# Pull requests and the merge queue compile in unity batches (DWE_UNITY); the
 # night compiles each source on its own.
 #
 # A pull request that only touches documentation builds nothing: the workflow still runs (a
@@ -28,8 +28,7 @@ name: CI
 #
 # What a release builds is checked on the pull request, so it breaks there and not on main:
 # android-configure configures the Android builds when a CMake file, the presets or the dependencies
-# change, the whole android.yml runs when Android's own inputs change, the launcher's tests run on Windows when it changes, and
-# release-dry-run tries the publish job's checks when they change. perf, the performance budget,
+# change, the whole android.yml runs when Android's own inputs change, and release-dry-run tries the publish job's checks when they change. perf, the performance budget,
 # runs when the pull request touches what it measures or carries the perf label, and every night.
 # A label added after the push counts from the next push (or a close and reopen).
 #
@@ -56,9 +55,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # What the pull request or the merge queue's entry changes: code (anything but the documentation
-  # and the map editor), the launcher, the map editor, the macOS build, whether its merge makes a
-  # release, and which jobs this event runs.
+  # What the pull request or the merge queue's entry changes: code (anything but the documentation),
+  # the release scripts, the macOS build, whether its merge makes a release, and which jobs this
+  # event runs.
   changes:
     name: changes
     runs-on: ubuntu-24.04
@@ -68,14 +67,12 @@ jobs:
       actions: read
     outputs:
       code: ${{ steps.changes.outputs.code }}
-      launcher: ${{ steps.changes.outputs.launcher }}
-      launcher-app: ${{ steps.changes.outputs.launcher-app }}
+      release-tools: ${{ steps.changes.outputs.release-tools }}
       android: ${{ steps.changes.outputs.android }}
       android-cmake: ${{ steps.changes.outputs.android-cmake }}
       macos: ${{ steps.changes.outputs.macos }}
       package-matrix: ${{ steps.changes.outputs.package-matrix }}
       release-scripts: ${{ steps.changes.outputs.release-scripts }}
-      mapper: ${{ steps.changes.outputs.mapper }}
       release: ${{ steps.changes.outputs.release }}
       base: ${{ steps.changes.outputs.base }}
       filters: ${{ steps.changes.outputs.filters }}
@@ -116,26 +113,19 @@ jobs:
             files="$(git ls-files)"
           fi
           code=false
-          launcher=false
-          mapper=false
           release=false
           docs='^(apps/docs/|docs-site/|\.github/ISSUE_TEMPLATE/|\.github/pull_request_template\.md$|LICENSE)|\.md$'
-          # The map editor builds with cargo alone: a change only there builds no C++.
-          mapper_paths='^(apps/mapper/|packages/dwe-(map|pack|story)/|packages/tooling/mapper\.sh$)'
-          grep -vE "$docs" <<<"$files" | grep -qvE "$mapper_paths" && code=true
+          grep -qvE "$docs" <<<"$files" && code=true
           # The feature map is checked with the code (packages/tooling/ci/feature_map.py).
           grep -qx 'apps/docs/features.yaml' <<<"$files" && code=true
-          grep -qE "$mapper_paths" <<<"$files" && mapper=true
-          launcher_paths='^(apps/launcher/|apps/beta-gateway/|apps/versus-signal/|packages/tooling/launcher\.sh$|packages/tooling/ci/|'
-          launcher_paths+='packages/tooling/package/|packages/tooling/release_local\.sh$|\.devcontainer/launcher\.Dockerfile$)'
-          grep -qE "$launcher_paths" <<<"$files" && launcher=true
-          launcher_app=false
-          grep -qE '^(apps/launcher/|packages/tooling/package/third_party_notices\.py$)' <<<"$files" && launcher_app=true
-          # What the APKs are built from beyond the code: android.yml runs in full on these.
+          release_tools=false
+          grep -qE '^(packages/tooling/ci/|packages/tooling/package/|packages/tooling/release_local\.sh$)' <<<"$files" \
+            && release_tools=true
+          # What the Android game bundle is built from beyond the code: android.yml runs in full on these.
           android=false
           android_paths='^(\.github/workflows/android\.yml$|packages/tooling/android/|packages/tooling/android\.sh$|'
-          android_paths+='packages/tooling/stage_android_game\.sh$|apps/launcher/|'
-          android_paths+='packages/tooling/package/(cook_team_packs\.sh|third_party_notices\.py)$|'
+          android_paths+='packages/tooling/stage_android_game\.sh$|'
+          android_paths+='packages/tooling/package/cook_team_packs\.sh$|'
           android_paths+='packages/tooling/cmake/|CMakePresets\.json$|vcpkg\.json$|vendors/vcpkg-ports/|'
           android_paths+='packages/tooling/triplets/|packages/tooling/ci/maven_mirror\.gradle$)'
           grep -qE "$android_paths" <<<"$files" && android=true
@@ -185,7 +175,7 @@ jobs:
           grep -qE "$release_paths" <<<"$files" && release_scripts=true
           # release.yml's paths-ignore, the same list: a merge that touches only these publishes
           # nothing, so it needs no packages.
-          not_released='^(apps/docs/|docs-site/|\.github/|packages/tooling/ci/|packages/testing/|apps/versus-signal/)|\.md$|(^|/)tests/'
+          not_released='^(apps/docs/|docs-site/|\.github/|packages/tooling/ci/|packages/testing/)|\.md$|(^|/)tests/'
           grep -qvE "$not_released" <<<"$files" && release=true
           # The packages the change reaches, as dev.sh's --filter arguments; empty builds and
           # tests everything. This workflow and the scripts that build or split the tests are
@@ -249,9 +239,9 @@ jobs:
           windows="$code"
           [[ "$DRAFT" == true || "$proven" == true ]] && windows=false
           [[ "$EVENT" == merge_group && "$release" == true ]] && windows=false
-          echo "code=$code launcher=$launcher launcher-app=$launcher_app android=$android" \
+          echo "code=$code release-tools=$release_tools android=$android" \
             "android-cmake=$android_cmake macos=$macos" \
-            "release-scripts=$release_scripts mapper=$mapper release=$release base=$base"
+            "release-scripts=$release_scripts release=$release base=$base"
           echo "draft=$DRAFT extras=$extras perf=$perf ui-tests=$ui_tests pr=${pr:-none}"
           echo "tree=$tree proven=$proven windows=$windows"
           echo "package matrix: ${package_matrix:-none}"
@@ -259,14 +249,12 @@ jobs:
           echo "code: $([[ "$build_code" == true ]] && echo "${code_filters:-all}" || echo none)"
           {
             echo "code=$code"
-            echo "launcher=$launcher"
-            echo "launcher-app=$launcher_app"
+            echo "release-tools=$release_tools"
             echo "android=$android"
             echo "android-cmake=$android_cmake"
             echo "macos=$macos"
             echo "package-matrix=$package_matrix"
             echo "release-scripts=$release_scripts"
-            echo "mapper=$mapper"
             echo "release=$release"
             echo "base=$base"
             echo "filters=$filters"
@@ -688,9 +676,9 @@ jobs:
         if: ${{ !cancelled() }}
         run: packages/tooling/android/build_ci.sh android-arm64-game "$RUNNER_TEMP/out/arm64-v8a" --configure-only
 
-  # Not required. The whole Android app as a release builds it (every ABI, the team's packs and the
-  # APKs), when the pull request touches the launcher, the packaging, the CMake tooling, the
-  # dependencies or Android itself. It saves no cache from a pull request.
+  # Not required. The whole Android game bundle as a release builds it (every ABI and the team's
+  # packs), when the pull request touches the packaging, the CMake tooling, the dependencies or
+  # Android itself. It saves no cache from a pull request.
   android:
     name: android
     needs: changes
@@ -786,71 +774,19 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  # Part of the required checks. The launcher's version can ship (packages/tooling/ci/launcher_version.sh): installed
-  # launchers update only to a higher version. Seconds, and run on every pull request: the newest
-  # release may be newer than the pull request's base.
-  launcher-version:
-    name: launcher-version
-    runs-on: ubuntu-24.04
-    env:
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          filter: blob:none
-
-      - name: Check the launcher's version
-        run: packages/tooling/ci/launcher_version.sh
-
-  # The launcher's tests and clippy, the beta gateway's tests and the release scripts' tests, when
-  # one of them changed.
-  launcher:
-    name: launcher
+  # The release scripts' tests, when one of them changed. The launcher itself is tested in the
+  # dw-launcher repository.
+  release-scripts:
+    name: release-scripts
     needs: changes
-    if: needs.changes.outputs.launcher == 'true' && github.event_name != 'merge_group'
+    if: needs.changes.outputs.release-tools == 'true' && github.event_name != 'merge_group'
     runs-on: ubuntu-24.04
-    env:
-      GH_TOKEN: ${{ github.token }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
-      - name: Launcher image
-        run: packages/tooling/ci/image.sh launcher
-
-      - name: Restore the launcher's build cache
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            ${{ runner.temp }}/launcher-cargo
-            ~/.cargo/registry/index
-            ~/.cargo/registry/cache
-            ~/.cargo/git/db
-          key: launcher-linux-${{ hashFiles('apps/launcher/src-tauri/Cargo.lock', '.devcontainer/launcher.Dockerfile') }}
-          restore-keys: launcher-linux-
-
-      - name: Launcher tests and clippy
-        env:
-          DWE_LAUNCHER_CARGO_DIR: ${{ runner.temp }}/launcher-cargo
-        run: packages/tooling/launcher.sh test
-
-      - name: Beta gateway tests
-        working-directory: apps/beta-gateway
-        run: node --test
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-
-      - name: Versus signaling server tests
-        working-directory: apps/versus-signal
-        run: node --test
-
-      - name: Launcher texts in every language
-        run: node apps/launcher/tools/i18n_check.mjs
-
-      - name: Launcher themes' contrast
-        run: node apps/launcher/tools/theme_contrast.mjs
+      - name: The launcher version this repository ships
+        run: grep -qxE '[0-9]+\.[0-9]+\.[0-9]+' packages/tooling/package/launcher-version
 
       - name: Release scripts tests
         working-directory: packages/tooling/ci/tests
@@ -859,35 +795,6 @@ jobs:
             test_release_join test_release_files
           cd ../../package/tests
           python3 -B -m unittest -v test_release_manifest test_third_party_notices
-
-  # Not required. The launcher's tests on Windows itself, as platform-check.yml runs them, when the
-  # launcher changed: the Linux job above does not see what Windows' file system does differently.
-  launcher-windows:
-    name: launcher (windows)
-    needs: changes
-    if: needs.changes.outputs.launcher-app == 'true' && needs.changes.outputs.extras == 'true'
-    runs-on: windows-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up the MSVC environment
-        uses: ilammy/msvc-dev-cmd@v1
-
-      # PowerShell, not bash: Git's bash puts its own coreutils `link` before MSVC's link.exe, which cargo calls.
-      - name: Launcher tests
-        working-directory: apps/launcher/src-tauri
-        shell: pwsh
-        run: |
-          $fonts = '../../../packages/content/packs/game/ui/fonts'
-          New-Item -ItemType Directory -Force ../ui/fonts | Out-Null
-          Copy-Item "$fonts/noto_sans_regular.ttf", "$fonts/noto_sans_bold.ttf", "$fonts/noto_sans_license.txt" ../ui/fonts/
-          New-Item -ItemType Directory -Force notices | Out-Null
-          Copy-Item ../../../LICENSE notices/LICENSE
-          python ../../../packages/tooling/package/third_party_notices.py launcher --manifest-path Cargo.toml `
-            --target x86_64-pc-windows-msvc --extra "Noto Sans (the font)=../ui/fonts/noto_sans_license.txt" `
-            --out notices/THIRD_PARTY_NOTICES.txt
-          cargo test --locked
 
   # Not required. The publish job's checks of release.yml (packages/tooling/ci/publish_checks.py and
   # sign_apks.sh) on throwaway APKs signed with throwaway keys, when they or the release workflows change.
@@ -912,42 +819,11 @@ jobs:
       - name: Sign throwaway APKs as a release signs them
         run: packages/tooling/ci/tests/sign_apks_dry_run.sh
 
-  # Not required. The map editor's format check, tests and clippy (apps/mapper and its crates
-  # packages/dwe-map, dwe-pack and dwe-story), in the launcher's image, when one of them changed. No GPU: the tests are
-  # headless. Nothing on main saves this cache, so the job keeps its own.
-  mapper:
-    name: mapper
-    needs: changes
-    if: needs.changes.outputs.mapper == 'true' && github.event_name != 'merge_group'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 40
-    env:
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Launcher image
-        run: packages/tooling/ci/image.sh launcher
-
-      - name: Map editor's build cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            ${{ runner.temp }}/mapper-cargo
-            build/mapper
-          key: mapper-linux-${{ hashFiles('apps/mapper/Cargo.lock', '.devcontainer/launcher.Dockerfile') }}
-          restore-keys: mapper-linux-
-
-      - name: Map editor tests and clippy
-        env:
-          DWE_MAPPER_CARGO_DIR: ${{ runner.temp }}/mapper-cargo
-        run: packages/tooling/mapper.sh test
-
   # The one required check (main's ruleset): every job below passed or had nothing to do. A job
   # that failed, was cancelled or never ran because one it needs failed fails it.
   checks:
     name: checks
-    needs: [changes, linux, linux-test, windows, launcher-version, package]
+    needs: [changes, linux, linux-test, windows, package]
     if: always()
     runs-on: ubuntu-24.04
     steps:

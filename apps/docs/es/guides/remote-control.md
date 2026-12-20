@@ -78,7 +78,7 @@ Por ejemplo:
 
 El número de `story_set` va en `number` y no en `id`, que es el de la petición.
 
-`story_run` es lo que usa «Reproducir desde aquí» del [mapper](../modules/apps/mapper.md#secuencias): manda un parche
+`story_run` es lo que usa «Reproducir desde aquí» del [mapper](https://github.com/Indie-Modding-Games/dw-mapper/blob/main/docs/es/mapper.md#secuencias): manda un parche
 que coloca a cada uno donde estaría y corre el resto de la sección. Mientras corre, `story_state` dice por qué
 línea va (`lines`), y el mapper la convierte en la orden del parche que la escribió:
 

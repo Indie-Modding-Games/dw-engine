@@ -60,7 +60,7 @@ for example `vulkan: Vulkan 1.4 path (host image copy on; device 1.4.318, loader
 fails), `Device::create` tries the next one in the same call and logs why: 1.4, then 1.3, then 1.2 compatible
 (`nextVulkanAttempt`). A GPU that works keeps its first path, so nothing changes for it. When none works the game
 exits with code 114, which the launcher reads as "this graphics step does not start here"
-([launcher](../apps/launcher.md#computer-requirements)). `--check-system` follows the same chain and prints
+([launcher](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/docs/launcher.md#computer-requirements)). `--check-system` follows the same chain and prints
 `floor=1.2` when only the compatible floor passed.
 
 `chooseVulkanPath` and `nextVulkanAttempt` are pure functions (versions and feature bits in, path out) with their

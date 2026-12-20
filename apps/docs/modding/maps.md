@@ -7,8 +7,10 @@ applies the patch on top when it loads the map, the same as the editor
 
 ## 1. Open the content with your mods
 
+Build the editor from [dw-mapper](https://github.com/Indie-Modding-Games/dw-mapper) (its README has the steps) and open it:
+
 ```sh
-packages/tooling/mapper.sh run --content <content folder> --mods <mods folder>
+dwe-mapper --content <content folder> --mods <mods folder>
 ```
 
 `--mods` is the same folder (or single pack) given to the game. Without it the editor has nowhere to save until you
@@ -74,7 +76,7 @@ the map where the player is. "Game debug layer" shows in the game the cells and 
 Without saving: with "Live preview" the game shows the change as soon as you make it (in memory only; it touches
 neither the pack nor the saved game). "Follow the game" opens the map the game enters, the "Game" layer shows where
 the player and the NPCs are, and with the right button on the map you can take the player to a point or try an exit.
-More in [mapper → Live](../modules/apps/mapper.md#live).
+More in [mapper → Live](https://github.com/Indie-Modding-Games/dw-mapper/blob/main/docs/mapper.md#live).
 
 To check the pack without opening the game:
 

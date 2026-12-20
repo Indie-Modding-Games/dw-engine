@@ -16,8 +16,11 @@ fail() {
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 packs_dir="$root/packages/content/packs"
 localization_dir="$packs_dir/game/localization"
-launcher_check="$root/apps/launcher/tools/i18n_check.mjs"
-launcher_texts="$root/apps/launcher/ui/js/i18n"
+# The launcher's texts, in a dw-launcher checkout (DWE_LAUNCHER_DIR, default beside this one); left
+# out without one.
+launcher_dir="${DWE_LAUNCHER_DIR:-$root/../dw-launcher}/apps/launcher"
+launcher_check="$launcher_dir/tools/i18n_check.mjs"
+launcher_texts="$launcher_dir/ui/js/i18n"
 reference_language="en"
 
 # The translation pack of a language: packages/content/packs/<code>-translation (id
@@ -124,7 +127,8 @@ Usage: packages/tooling/translation.sh [--lang <code>] [--pack <folder>] <comman
                       English's
   coverage [code...]  Every language (or the given ones) side by side: per source, translated of
                       the strings, kept, missing and stale, then the engine's own texts
-                      (localization/<code> keys of English's) and the launcher's
+                      (localization/<code> keys of English's) and the launcher's (with a
+                      dw-launcher checkout, DWE_LAUNCHER_DIR, default beside this one)
 
 Options:
   --lang <code>               Language of the translation (default es): its pack is
@@ -636,8 +640,9 @@ launcher_problems() {
   node "$launcher_check" "$1" 2>/dev/null | awk '/^  [a-z ]+: / { sub(/^  /, ""); print }' || true
 }
 
-# found/total: the launcher's texts of a language (apps/launcher/ui/js/i18n/<code>.js) against
-# English's, as its checker counts them; - without node or without the file.
+# found/total: the launcher's texts of a language (dw-launcher's
+# apps/launcher/ui/js/i18n/<code>.js) against English's, as its checker counts them; - without
+# node or without the file.
 launcher_keys() {
   local counted=""
   if [[ -f "$launcher_texts/$1.js" ]] && command -v node >/dev/null; then
@@ -693,7 +698,7 @@ command_coverage() {
   done
   echo
   echo "The engine's texts (packages/content/packs/game/localization/<code>) and the launcher's"
-  echo "(apps/launcher/ui/js/i18n/<code>.js): keys the language has of English's"
+  echo "(dw-launcher's apps/launcher/ui/js/i18n/<code>.js): keys the language has of English's"
   printf '%-8s %-14s %12s %12s\n' language pack engine launcher
   for code in "${languages[@]}"; do
     folder="$(pack_of "$code")"

@@ -1,14 +1,16 @@
 # Añadir un mapa nuevo
 
 Un paquete de mod puede traer mapas que el juego original no tiene y conectarlos con los demás por sus salidas. El
-editor de mapas (`dwe-mapper`, [módulo](../modules/apps/mapper.md#nuevo-mapa)) los crea en el paquete destino: el
+editor de mapas (`dwe-mapper`, [módulo](https://github.com/Indie-Modding-Games/dw-mapper/blob/main/docs/es/mapper.md#nuevo-mapa)) los crea en el paquete destino: el
 paquete base no se toca. Qué ficheros son y qué pide el juego: [Mapas que añade un
 paquete](../formats/maps.md#mapas-que-añade-un-paquete).
 
 ## 1. Abrir el contenido y elegir el destino
 
+Compila el editor desde [dw-mapper](https://github.com/Indie-Modding-Games/dw-mapper) (su README tiene los pasos) y ábrelo:
+
 ```sh
-packages/tooling/mapper.sh run --content <carpeta de contenido> --mods <carpeta de mods>
+dwe-mapper --content <carpeta de contenido> --mods <carpeta de mods>
 ```
 
 En «Archivo → Destino» elige el paquete de mod donde irá el mapa, o crea uno con «Nuevo paquete de mod…» (igual que

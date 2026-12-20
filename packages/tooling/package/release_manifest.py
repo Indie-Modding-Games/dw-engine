@@ -17,7 +17,7 @@ the package to an existing manifest of the same version (one manifest, several c
 launcher: latest.json for the launcher's own updater (the Tauri updater format), one
 --platform per bundle; the URL is the file's download URL by release and name
 (https://github.com/<repo>/releases/download/<tag>/<name>), which the beta gateway
-(apps/beta-gateway) rewrites to its own address before a launcher sees it. Unlike the API URL
+(dw-launcher's apps/beta-gateway) rewrites to its own address before a launcher sees it. Unlike the API URL
 (.../releases/assets/<id>, still accepted), it stays right when a file is uploaded again.
 --merge adds the bundles to the latest.json of a published release of the same launcher version
 (release.yml adds computers to a release one at a time). The manifest goes to the standard output.

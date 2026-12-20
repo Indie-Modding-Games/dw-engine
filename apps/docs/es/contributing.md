@@ -69,8 +69,8 @@
   ([Preparar el entorno](getting-started/setup.md#comprobar-antes-de-un-pr)); mientras trabajas,
   `packages/tooling/dev.sh test --affected` pasa solo los tests de los paquetes que tocaste y de los que dependen de ellos, y
   `packages/tooling/dev.sh test --filter <paquete>` los de uno ([compilar y probar un paquete](getting-started/setup.md#compilar-y-probar-un-paquete));
-- si cambia el lanzador (`apps/launcher/ui` o `apps/launcher/src-tauri`), sube su versión en `tauri.conf.json`,
-  `Cargo.toml` y `Cargo.lock`;
+- el lanzador que distribuye solo cambia con `packages/tooling/package/launcher-version`
+  ([Sacar un lanzador nuevo](modules/apps/launcher.md#sacar-un-lanzador-nuevo));
 - trae tests del comportamiento que cambia;
 - **actualiza `apps/docs/`** si cambia la arquitectura, una API, un formato o una regla;
 - trae un ADR si toma una decisión de arquitectura (ver [cómo funcionan los ADR](adr/index.md));

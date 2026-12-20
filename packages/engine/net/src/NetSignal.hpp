@@ -27,7 +27,7 @@ std::optional<std::string> normalizedRoomCode(std::string_view typed);
 
 // The signaling protocol's version, in the server's paths.
 inline constexpr std::string_view SignalProtocol = "v1";
-// The most players a room seats, its host included (apps/versus-signal/src/seats.ts).
+// The most players a room seats, its host included (dw-signal's src/seats.ts).
 inline constexpr int MaxRoomSeats = 4;
 
 // What a public room's host tells the directory about it (`/v1/host?public=1&...`): its nickname
@@ -41,7 +41,7 @@ struct PublicHost {
 };
 
 // A nickname as the directory takes it: letters (with the Latin accents), digits, spaces and
-// . _ ' -, at most 16 letters, no spaces at the ends (apps/versus-signal/src/limits.ts). Empty when
+// . _ ' -, at most 16 letters, no spaces at the ends (dw-signal's src/limits.ts). Empty when
 // nothing of it is left: the room is listed without a name.
 std::string directoryName(std::string_view name);
 
@@ -125,7 +125,7 @@ public:
 // Opens a text WebSocket to a URL; the tests give one to an in-process server.
 using SocketOpener = std::function<std::unique_ptr<SignalSocket>(const std::string& url)>;
 
-// The client side of the signaling protocol (apps/versus-signal/README.md): the host gets a
+// The client side of the signaling protocol (dw-signal's README.md): the host gets a
 // room code, the guest joins it, and until both peers are connected the server relays what each
 // sends (the WebRTC offer, answer and candidates, JSON objects here kept as text) to the other.
 class SignalClient {

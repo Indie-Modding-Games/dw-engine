@@ -17,7 +17,7 @@
 
 local VisibleRows = 5
 local MaxCells = 6
--- The signaling server's room code letters (apps/versus-signal: codes.ts ALPHABET), for a gamepad.
+-- The signaling server's room code letters (dw-signal: codes.ts ALPHABET), for a gamepad.
 local Alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
 local SideItems = { "filter", "code", "enter", "create", "quick" }
 local Dialogs = {

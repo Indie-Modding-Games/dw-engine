@@ -45,7 +45,7 @@ def run(run_id: int, *, path: str = packages.CI_WORKFLOW, event: str = "pull_req
 def jobs(*, failed: tuple[str, ...] = (), missing: tuple[str, ...] = (), running: tuple[str, ...] = ()) -> dict:
     """GET /repos/{repo}/actions/runs/{id}/jobs: the package jobs and some others."""
     listed = [{"name": "linux", "status": "completed", "conclusion": "success"},
-              {"name": "mapper", "status": "completed", "conclusion": "failure"}]
+              {"name": "release-scripts", "status": "completed", "conclusion": "failure"}]
     for platform in packages.PLATFORMS:
         if platform in missing:
             continue
@@ -124,7 +124,7 @@ class FindRun(unittest.TestCase):
         self.assertEqual(self.promoted(api), (7, packages.PLATFORMS))
 
     def test_a_failed_job_elsewhere_in_the_run_does_not_matter(self):
-        # jobs() has a failed mapper job: only the package jobs count.
+        # jobs() has a failed release-scripts job: only the package jobs count.
         api = api_with(every_platform(7), {7: run(7)}, {7: jobs()})
         self.assertEqual(self.promoted(api), (7, packages.PLATFORMS))
 

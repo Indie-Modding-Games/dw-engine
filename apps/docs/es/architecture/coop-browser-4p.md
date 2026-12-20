@@ -4,7 +4,7 @@ Estado: **implementado** (2026-11-20, #352; ver [multijugador](multiplayer.md) �
 
 ## Estado actual y motivo del cambio
 
-El Worker `apps/versus-signal` solo empareja un anfitrión y un invitado mediante un código efímero. No enumera salas. `RtcPeerLink` representa un solo par WebRTC, `CoopLink` asigna únicamente el jugador remoto 1, y `CoopBodies::addCoopGuest` agrega un solo actor. Cambiar el número en la UI o aceptar tres sockets en el Worker produciría una sala que el juego no puede simular.
+El Worker de señalización ([dw-signal](https://github.com/Indie-Modding-Games/dw-signal)) solo empareja un anfitrión y un invitado mediante un código efímero. No enumera salas. `RtcPeerLink` representa un solo par WebRTC, `CoopLink` asigna únicamente el jugador remoto 1, y `CoopBodies::addCoopGuest` agrega un solo actor. Cambiar el número en la UI o aceptar tres sockets en el Worker produciría una sala que el juego no puede simular.
 
 ## Contratos que se implementarán
 
@@ -22,13 +22,13 @@ La señalización debe enrutar cada oferta/respuesta/candidato por `peerId`; no 
 
 | Área | Archivos | Cambio |
 |---|---|---|
-| Directorio de salas | `apps/versus-signal/src/worker.ts`, `room.ts`, nuevo `directory.ts`, `wrangler.toml` | DO de directorio; registro/actualización/liberación de salas y asientos; endpoint WebSocket versionado para listar y reservar; limpieza TTL. Migración de binding Durable Object. |
+| Directorio de salas | dw-signal: `src/worker.ts`, `room.ts`, nuevo `directory.ts`, `wrangler.toml` | DO de directorio; registro/actualización/liberación de salas y asientos; endpoint WebSocket versionado para listar y reservar; limpieza TTL. Migración de binding Durable Object. |
 | Señalización cliente | `packages/engine/net/src/NetSignal.hpp`, `rtc_peer_link.hpp`, `src/signal.cpp`, `src/rtc_peer_link.cpp` | DTO/cliente asíncrono de directorio y ruteo de señalización por participante. Mantener el transporte WebRTC y errores de red existentes. |
 | Protocolo coop | `packages/protocol/netplay.yaml` (códec generado), `packages/game/coop/src/CoopLink.cpp` | Protocolo nuevo versionado; `MaxPlayers=4`, asignación explícita de id, identidad/remitente validado por enlace y mensajes de lobby/listo/salida. No aceptar paquetes de un id distinto al asignado. |
 | Runtime/app | `apps/game/src/coop_connection.*`, `coop_screen.*`, `coop_gameplay_bridge.*`, `coop_commands.*`, `game.cpp` | Propiedad de tres enlaces invitados, lista/refresh, mensajes del estado de sala, reserva/salida, handshake individual y fan-out del estado. El anfitrión inicia solo cuando cada participante conectado está listo y tiene perfil válido. |
 | Simulación | `packages/game/field/src/Field.hpp`, `src/field*`; `packages/field_scene/src/`, `play_session.*` | Colección de jugadores indexada por `PlayerId`; alta/baja segura de ids 1..3, comandos independientes, cámara local y compañeros asociados al dueño. Sistemas del mundo siguen ejecutándose una vez por tick. |
 | UI y textos | `packages/content/packs/game/ui/main_menu/{document.rml,logic.lua,structure.rcss}`, `packages/content/packs/game/localization/{es,en}/main_menu.yaml` | Pantalla de búsqueda, actualización, filas de sala, mensaje, plazas ocupadas, estado/errores, crear sala con nombre/mensaje y vista de lobby para anfitrión/invitados. Acciones visibles según rol. |
-| Documentación | `apps/docs/architecture/multiplayer.md`, `apps/versus-signal/README.md`, `apps/docs/modules/services/versus-signal.md` | Reflejar topología, privacidad del directorio, límites, despliegue coordinado y guía manual. |
+| Documentación | `apps/docs/architecture/multiplayer.md`, `README.md` y `docs/signal.md` de dw-signal | Reflejar topología, privacidad del directorio, límites, despliegue coordinado y guía manual. |
 
 ## Orden de implementación
 

@@ -87,7 +87,7 @@ if(BUILD_TESTING)
         add_test(NAME "gate scripts: a follow-up route runs only after its route, in the same job"
             COMMAND ${DWE_BASH} ${gate_tests_dir}/test_follow_up.sh)
         # The decisions of the release workflows (.github/workflows/release.yml and promote.yml).
-        add_test(NAME "release scripts: the versions, the launcher's version and the notes"
+        add_test(NAME "release scripts: the versions and the notes"
             COMMAND ${DWE_PYTHON3} -B -m unittest -v test_release
             WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/packages/tooling/ci/tests)
         add_test(NAME "release scripts: the CI's test parts and its minutes report"
@@ -131,18 +131,6 @@ if(BUILD_TESTING)
                 COMMAND ${DWE_PYTHON3} -B -m unittest -v test_${check}
                 WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/packages/tooling/ci/tests)
         endforeach()
-        # The signaling server's co-op lobby against the transcript the game's client replays, where Node runs
-        # TypeScript (22.18 or later); the launcher job runs the rest of the server's tests.
-        find_program(DWE_NODE node)
-        if(DWE_NODE)
-            execute_process(COMMAND ${DWE_NODE} --version OUTPUT_VARIABLE node_version OUTPUT_STRIP_TRAILING_WHITESPACE)
-            string(REGEX REPLACE "^v" "" node_version "${node_version}")
-            if(node_version VERSION_GREATER_EQUAL 22.18)
-                add_test(NAME "signaling server: the co-op lobby the game's client replays"
-                    COMMAND ${DWE_NODE} --test test/lobby.test.ts
-                    WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/apps/versus-signal)
-            endif()
-        endif()
     endif()
     # The repository's own tests, outside every package: packages/tooling/dev.sh runs them as the package repo.
     get_property(repo_tests DIRECTORY PROPERTY TESTS)

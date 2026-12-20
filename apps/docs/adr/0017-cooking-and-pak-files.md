@@ -87,7 +87,7 @@ needed for them.
   from-scratch installation ends up with `base.pak`, `ui_original/` and `install.yaml`. Installations that already
   existed are converted by the launcher when it opens, without rereading the disc: it cooks in `content.convert/`,
   moves the file to `content/` and only then removes the loose folder, so an interruption always leaves a whole base
-  pack ([launcher](../modules/apps/launcher.md#installs-with-the-loose-base-pack)). `ui_original` (what the
+  pack ([launcher](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/docs/launcher.md#installs-with-the-loose-base-pack)). `ui_original` (what the
   `dwx extract` recipe grows) stays in a folder: it is small and every extraction rewrites it.
   - What used to read loose files from `content/base` now reads either form: the launcher background (a map
     background, which stays PNG inside the `.pak`, read with a minimal reader of the format in Rust) and

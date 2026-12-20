@@ -1,15 +1,14 @@
 #!/usr/bin/env bash
-# The development image (dev) or the launcher's (launcher) for a CI job: pulled from GitHub's
-# container registry when it holds the one built from these .devcontainer files, built otherwise.
-# With --push, an image built here is pushed for the next runs (release.yml, on main; a pull
-# request only pulls). The image gets the local name packages/tooling/dev.sh and
-# packages/tooling/launcher.sh use.
+# The development image for a CI job: pulled from GitHub's container registry when it holds the
+# one built from these .devcontainer files, built otherwise. With --push, an image built here is
+# pushed for the next runs (release.yml, on main; a pull request only pulls). The image gets the
+# local name packages/tooling/dev.sh uses.
 #
-# Usage: packages/tooling/ci/image.sh dev|launcher [--push]
+# Usage: packages/tooling/ci/image.sh dev [--push]
 # Needs GITHUB_REPOSITORY; GH_TOKEN and GITHUB_ACTOR to log in to the registry.
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-kind="${1:?usage: image.sh dev|launcher [--push]}"
+kind="${1:?usage: image.sh dev [--push]}"
 push=false
 [[ "${2:-}" == "--push" ]] && push=true
 case "$kind" in
@@ -18,13 +17,8 @@ case "$kind" in
     local_name="${DWE_IMAGE:-dwe-dev}"
     package="dwe-dev"
     ;;
-  launcher)
-    dockerfile="launcher.Dockerfile"
-    local_name="${DWE_LAUNCHER_IMAGE:-dwe-launcher-dev}"
-    package="dwe-launcher-dev"
-    ;;
   *)
-    echo "image.sh: dev or launcher, not $kind" >&2
+    echo "image.sh: dev, not $kind" >&2
     exit 1
     ;;
 esac

@@ -5,8 +5,6 @@
                             N the commits on HEAD (main only grows, one commit per merged pull
                             request, so every build of main has a higher N)
   newer <a> <b>             succeeds when version a is above version b (semver order)
-  launcher-check            the launcher's version against the newest release's: never lower, and
-                            higher when the launcher changed since that release
   notes                     the release notes in Spanish, from GitHub's generated notes
 
 apps/docs/modules/apps/launcher.md explains the versions and the channels.
@@ -59,17 +57,6 @@ def build_version(cmake_lists: str, count: int) -> str:
     return f"{match.group(1)}-beta.{count}"
 
 
-def launcher_problem(version: str, previous: str, changed: bool, tag: str) -> str | None:
-    """Why the launcher's version cannot ship, or None. Installed launchers update only to a
-    higher version than theirs (tauri's updater compares latest.json's version)."""
-    if version_key(version) < version_key(previous):
-        return f"The launcher is {version}, lower than {previous} in {tag}: no launcher would update"
-    if changed and version == previous:
-        return (f"The launcher changed since {tag} but is still {version}: installed launchers would "
-                "not update. Raise the version in tauri.conf.json, Cargo.toml and Cargo.lock")
-    return None
-
-
 def spanish_notes(kind: str, version: str, commit: str, generated: str, tag: str = "") -> str:
     if kind == "testing":
         header = (f"Versión de prueba **{version}** (commit `{commit[:8]}`). Llega a quien tiene el "
@@ -103,11 +90,6 @@ def main(argv: list[str]) -> int:
     newer = commands.add_parser("newer")
     newer.add_argument("a")
     newer.add_argument("b")
-    launcher = commands.add_parser("launcher-check")
-    launcher.add_argument("--version", required=True)
-    launcher.add_argument("--previous", required=True)
-    launcher.add_argument("--tag", required=True)
-    launcher.add_argument("--changed", choices=["0", "1"], required=True)
     notes = commands.add_parser("notes")
     notes.add_argument("--kind", choices=["testing", "stable"], required=True)
     notes.add_argument("--version", required=True)
@@ -122,14 +104,6 @@ def main(argv: list[str]) -> int:
         return 0
     if args.command == "newer":
         return 0 if is_newer(args.a, args.b) else 1
-    if args.command == "launcher-check":
-        problem = launcher_problem(args.version, args.previous, args.changed == "1", args.tag)
-        if problem:
-            print(problem, file=sys.stderr)
-            return 1
-        state = "changed" if args.changed == "1" else "unchanged"
-        print(f"The launcher is {args.version} ({args.tag} had {args.previous}; {state} since)")
-        return 0
     generated = args.generated.read_text(encoding="utf-8")
     sys.stdout.write(spanish_notes(args.kind, args.version, args.commit, generated, args.tag))
     return 0

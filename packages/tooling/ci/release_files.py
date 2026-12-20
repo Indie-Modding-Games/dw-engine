@@ -2,13 +2,13 @@
 """Fetches the files a release.yml publish job reuses, and deletes the tags of runs that never published.
 
     release_files.py promoted --platforms "P ..." --dir DIR
-    release_files.py launcher --systems "linux windows macos android" --dir DIR
+    release_files.py launcher --systems "linux windows macos android" --dir DIR [--repo R --tag T]
     release_files.py orphan-tags --before TAG [--keep 50] [--delete]
 
 promoted: the game packages of those computers the merge queue built from this tree (PACKAGES_RUN, PROMOTED, TREE),
 into DIR/game-<platform>/, all at once. A computer of PLATFORMS that was not promoted is left to the build.
 launcher: the previous release's (PREVIOUS) launcher files of those systems, with their signatures, into
-DIR/launcher-<system>/.
+DIR/launcher-<system>/; with --repo and --tag, that release's instead (dw-launcher's, unsigned).
 orphan-tags: the beta tags below TAG among the last --keep versions that have no release: plan tags a commit before
 its builds, and a run that never published leaves its tag. Prints them; --delete deletes them.
 Reads GitHub through `gh` (GH_TOKEN, GITHUB_REPOSITORY).
@@ -54,11 +54,10 @@ def promoted(run: Gh, env: dict[str, str], platforms: list[str], folder: Path) -
     return wanted
 
 
-def launcher(run: Gh, env: dict[str, str], systems: list[str], folder: Path) -> None:
+def launcher(run: Gh, repo: str, tag: str, systems: list[str], folder: Path) -> None:
     for system in systems:
         patterns = [arg for pattern in LAUNCHER_FILES[system] for arg in ("-p", pattern)]
-        run(["release", "download", env["PREVIOUS"], "-R", env["GITHUB_REPOSITORY"],
-             "-D", str(folder / f"launcher-{system}"), *patterns])
+        run(["release", "download", tag, "-R", repo, "-D", str(folder / f"launcher-{system}"), *patterns])
 
 
 def orphan_tags(run: Gh, repo: str, before: str, keep: int) -> list[str]:
@@ -90,6 +89,8 @@ def main(argv: list[str], run: Gh = gh, env: dict[str, str] | None = None) -> in
     files = commands.add_parser("launcher")
     files.add_argument("--systems", required=True)
     files.add_argument("--dir", type=Path, required=True)
+    files.add_argument("--repo")
+    files.add_argument("--tag")
     orphans = commands.add_parser("orphan-tags")
     orphans.add_argument("--before", required=True)
     orphans.add_argument("--keep", type=int, default=50)
@@ -105,8 +106,11 @@ def main(argv: list[str], run: Gh = gh, env: dict[str, str] | None = None) -> in
         unknown = [s for s in systems if s not in LAUNCHER_FILES]
         if unknown:
             parser.error(f"unknown systems: {', '.join(unknown)}")
-        launcher(run, env, systems, args.dir)
-        print(f"release_files: {env['PREVIOUS']}'s launcher files of {', '.join(systems)}")
+        if (args.repo is None) != (args.tag is None):
+            parser.error("--repo and --tag go together")
+        repo, tag = (args.repo, args.tag) if args.repo else (env["GITHUB_REPOSITORY"], env["PREVIOUS"])
+        launcher(run, repo, tag, systems, args.dir)
+        print(f"release_files: {repo} {tag}'s launcher files of {', '.join(systems)}")
         return 0
     repo = env["GITHUB_REPOSITORY"]
     tags = orphan_tags(run, repo, args.before, args.keep)

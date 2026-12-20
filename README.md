@@ -63,6 +63,10 @@ packages/tooling/dev.sh run --content /path/to/extracted-content
 [running the game](https://indie-modding-games.github.io/dw-engine/getting-started/play) explain the environment and
 how to extract your disc.
 
+The launcher, the map editor and the versus signaling server live in their own repositories:
+[dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher), [dw-mapper](https://github.com/Indie-Modding-Games/dw-mapper)
+and [dw-signal](https://github.com/Indie-Modding-Games/dw-signal).
+
 ## Documentation
 
 The documentation (in English and Spanish) is at <https://indie-modding-games.github.io/dw-engine/>: architecture,

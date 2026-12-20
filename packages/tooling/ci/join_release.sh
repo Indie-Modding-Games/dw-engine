@@ -6,8 +6,7 @@
 # it is.
 #   mac      the Macs of PLATFORMS from <artifacts>/game-<platform>/, with the launcher's
 #            universal bundle: the release's own when it has one, else <artifacts>/launcher-macos/;
-#   android  the APKs in <artifacts>/launcher-android/ (signed with the release key by
-#            sign_apks.sh) and the phone's packs, taken from the release's Linux package.
+#   android  the Android game bundle in <artifacts>/android-game/ (dw-launcher's APKs carry it).
 #
 # Usage: packages/tooling/ci/join_release.sh mac|android <artifacts> <dist>
 # Environment: TAG, GITHUB_REPOSITORY, GH_TOKEN, PLATFORMS (mac), the signing key
@@ -49,7 +48,7 @@ sign_new() {
   local file
   for file in "$@"; do
     [[ -f "$file" && ! -f "$file.sig" ]] || continue
-    "$tools/launcher.sh" sign "$file"
+    "$tools/package/sign.sh" "$file"
   done
 }
 shopt -s nullglob
@@ -101,17 +100,17 @@ case "$mode" in
     fi
     ;;
   android)
-    if has android-aarch64; then
-      echo "join_release: $tag already has android-aarch64"
+    bundles=("$artifacts"/android-game/dwe-android-game-*.tar.xz)
+    ((${#bundles[@]} == 1)) || {
+      echo "join_release: expected one Android game bundle: ${bundles[*]}" >&2
+      exit 1
+    }
+    if grep -qxF "$(basename "${bundles[0]}")" "$released"; then
+      echo "join_release: $tag already has $(basename "${bundles[0]}")"
     else
-      linux="$(json_get "$manifest" packages linux-x86_64 asset)"
-      gh release download "$tag" -R "$repo" -p "$linux" -D "$artifacts/release-linux" --clobber
-      "$tools/package_release.sh" --platform android-aarch64 \
-        --packs-from "$artifacts/release-linux/$linux" --version "$version" --commit "$commit" \
-        --out "$dist"
-      cp "$artifacts"/launcher-android/*.apk "$dist/"
-      sign_new "$dist"/*.apk
-      added+=(android-aarch64)
+      cp "${bundles[0]}" "$dist/"
+      sign_new "$dist/$(basename "${bundles[0]}")"
+      added+=(android-game)
     fi
     ;;
   *)

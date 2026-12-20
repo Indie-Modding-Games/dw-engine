@@ -21,7 +21,7 @@ tests de `formats` comprueban que la extracción lo da y los de `field`, que el 
 vez.
 
 `SignalReplay.hpp` (target `dwe_signal_replay`) reproduce ante el cliente del juego una transcripción del servidor de
-señalización. `apps/versus-signal/test/lobby.test.ts` graba la transcripción
+señalización. `test/lobby.test.ts` de [dw-signal](https://github.com/Indie-Modding-Games/dw-signal) graba la transcripción
 (`packages/testing/support/signal/lobby-transcript.json`: un lobby co-op de cuatro, la apertura, los mensajes y el cierre
 de cada socket, con el código y el token de la sala como marcadores) desde el código real del servidor y falla cuando el
 servidor ya no dice eso; `DWE_UPDATE_TRANSCRIPT=1` la vuelve a escribir tras un cambio de protocolo a propósito. El lado

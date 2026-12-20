@@ -56,11 +56,11 @@ def built(artifacts: Path, env: dict[str, str], games=GAME_PLATFORMS,
         game = f"promoted from the pull request's CI run [{run}]({server}/{repo}/actions/runs/{run})"
         if len([p for p in promoted if p in games]) < len(games):
             game += f" for {', '.join(promoted)}, the others built in this run"
-    launcher, android = (f"reused from {env.get('PREVIOUS', '')}" if env.get(kind) == "reuse" else "built in this run"
-                         for kind in ("LAUNCHER", "ANDROID"))
+    launcher = (f"reused from {env.get('PREVIOUS', '')}" if env.get("LAUNCHER") == "reuse"
+                else "fetched from dw-launcher")
     title = "## Release " + env.get("TAG", "") + ("" if every else ": " + ", ".join(n for _, n in wanted(games, launchers)))
     summary = [title, "",
-               f"Game packages {game}; launcher {launcher}; Android APKs {android}.", "",
+               f"Game packages {game}; launcher {launcher}.", "",
                "| What | Computer | Files |", "|---|---|---|", *rows, ""]
     if missing:
         summary += [f"**Not published**: {', '.join(missing)} did not build. The other files are kept as this run's "

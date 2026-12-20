@@ -49,7 +49,7 @@ To get started: [Run the game](getting-started/play.md) · [Extensions and files
 | Programming | [Set up the environment](getting-started/setup.md) · [Repository structure](architecture/repository-layout.md) · [Dependency rules](architecture/dependency-rules.md) · [Modules](modules/index.md) · [Original formats and `dwx`](architecture/formats.md) · [Packs and the virtual file system](architecture/vfs.md) · [High definition](architecture/high-definition.md) · [World space](architecture/world-space.md) · [Compatibility with the team's tools](architecture/external-tools.md) · [JSON Schema](architecture/json-schema.md) · [Code conventions](conventions/code.md) · [Render](architecture/render.md) · [Models and animation](architecture/models.md) · [Rulesets](architecture/rulesets.md) · [Game variants](architecture/game-variants.md) · [Saved games](architecture/save.md) · [Controls](architecture/controls.md) |
 | Art and audio | [Asset pipeline](architecture/assets-pipeline.md) · [Audio in the engine](architecture/audio.md) · [High definition](architecture/high-definition.md) · [Team tools](architecture/external-tools.md) · [Packs](architecture/vfs.md) · [Legal policy for assets](legal/assets.md) |
 | Design and script | [Design cycle](conventions/design-cycle.md) · [Training minigames proposal](architecture/training-minigames.md) · [Reference sheets](reference/index.md) ([care](reference/care.md), [evolution](reference/evolution.md), [battle](reference/battle.md)) · [Overview](architecture/overview.md) · [Asset pipeline](architecture/assets-pipeline.md) |
-| Testing the beta and publishing | [Launcher](modules/apps/launcher.md) ([channels](modules/apps/launcher.md#update-channel), [publishing a version](modules/apps/launcher.md#publishing-a-release)) · [Beta gateway](modules/services/beta-gateway.md) · [Beta for Linux](guides/beta-linux.md) · [Beta for Windows and macOS](guides/beta-windows-macos.md) · [Custom images](guides/custom-images.md) |
+| Testing the beta and publishing | [Launcher](modules/apps/launcher.md) ([channels](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/docs/launcher.md#update-channel), [publishing a version](modules/apps/launcher.md#publishing-a-release)) · [Beta gateway](modules/services/beta-gateway.md) · [Beta for Linux](guides/beta-linux.md) · [Beta for Windows and macOS](guides/beta-windows-macos.md) · [Custom images](guides/custom-images.md) |
 | Anyone who wants to propose a big change | [How ADRs work](adr/index.md) |
 
 ## How it is organized
@@ -71,8 +71,8 @@ Also: `conventions/` (team rules: [code](conventions/code.md), [commits](convent
 
 - All documentation lives in `apps/docs/` and makes up this site (VitePress). Each module has its page in
   [`modules/`](modules/index.md); the README next to its code is short and links to it. The tools that are not part of
-  the engine (`apps/studio`, `apps/beta-gateway`, `apps/versus-signal`, `apps/mapper`) keep a longer README with the
-  steps to use or deploy them.
+  the engine live in their own repositories, with their own documentation: [dw-mapper](https://github.com/Indie-Modding-Games/dw-mapper), [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher),
+  [dw-signal](https://github.com/Indie-Modding-Games/dw-signal) and [dw-studio](https://github.com/Indie-Modding-Games/dw-studio) (archived).
 - Markdown, one idea per section and short sentences, in English. `apps/docs/es/` has the Spanish translation, with the same
   file names and headings.
 - Diagrams are written in [Mermaid](https://mermaid.js.org/), as text: the site and GitHub render them and they are reviewed

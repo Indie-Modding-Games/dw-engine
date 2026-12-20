@@ -84,8 +84,7 @@ packages/tooling/dev.sh test --affected                   # solo los tests de es
 
 `--filter` se puede repetir y se junta con `--affected`. `affected` compara con la base de la rama y el árbol de
 trabajo; otra base con `DWE_AFFECTED_BASE=<rama o commit>`. Las dependencias salen de los `CMakeLists.txt`
-(`packages/tooling/packages.py`). El lanzador se compila y se prueba con `packages/tooling/launcher.sh` y la pasarela de la beta con
-`node --test`; los demás paquetes, con su target `pkg_<nombre>` de CMake.
+(`packages/tooling/packages.py`). Los paquetes se compilan y se prueban con su target `pkg_<nombre>` de CMake.
 
 ### Comprobar antes de un PR
 

@@ -327,7 +327,7 @@ protocolo distingue una desconexión temporal de una salida definitiva antes de 
 
 ### 5.4 Señalización, relay y salas
 
-Se usa el Worker de señalización del versus (`apps/versus-signal`) con un tipo de sala nuevo. Las tarjetas de salas
+Se usa el Worker de señalización del versus ([dw-signal](https://github.com/Indie-Modding-Games/dw-signal)) con un tipo de sala nuevo. Las tarjetas de salas
 abiertas (#291 directorio público, #292 estado explícito de sala, #293 pantalla de partidas públicas, #294 perfil
 online local y #295 relay TURN) sirven igual para el cooperativo, así que son **base común**. Desplegar el Worker o
 activar TURN sigue necesitando OK.
@@ -799,7 +799,7 @@ de `packages/game/partner/tests/toilet_tests.cpp`.
 Lo que añaden #352 y #359 (versión 7 del protocolo, tipos `0xA0`–`0xA2`).
 
 **Salas.** Una sala cooperativa sienta al anfitrión y hasta tres invitados. El Worker de señalización mantiene esa sala
-abierta mientras el anfitrión espera (`apps/versus-signal`, "Rooms of up to four"): el anfitrión tiene un enlace
+abierta mientras el anfitrión espera ([dw-signal](https://github.com/Indie-Modding-Games/dw-signal), "Rooms of up to four"): el anfitrión tiene un enlace
 esperando al siguiente invitado, cada invitado se empareja con uno de ellos y la sala nunca pasa las señales de una
 pareja a otra. En el juego, `CoopConnection` tiene un `CoopLink` por invitado, recibe a cada uno con el id libre más
 bajo (1 a 3) y deja que un invitado salga del lobby sin cerrar la sala. Cuando la partida empieza, una sala de tres o
@@ -856,7 +856,7 @@ cooperativo del anfitrión, para probar la cuenta atrás del aliado y Apuntar de
 Tests: `packages/game/coop/tests/sync_watch_tests.cpp`, `apps/game/tests/coop/connection/` (cuatro plazas),
 `apps/game/tests/coop_sync_tests.cpp` (2, 3 y 4 jugadores sin ventana sobre enlaces con pérdidas, convergiendo, y un
 invitado sin instantáneas que diverge solo) y los
-tests de plazas de `apps/versus-signal/test`.
+tests de plazas de [dw-signal](https://github.com/Indie-Modding-Games/dw-signal) (`test/`).
 
 ### 5.10 Unirse y volver a una partida en curso
 
@@ -868,7 +868,7 @@ olvida la sala y la plaza que libera un invitado que se va recibe `no-room`). La
 anfitrión (activa por defecto, `online.set_open_to_join`) decide quién la ocupa: abierta, cualquiera con el código o la
 entrada de la lista; cerrada, solo un invitado que vuelve a su plaza (cualquier otro recibe `RejectReason::Closed`,
 `room_closed` en su pantalla). El Worker de señalización lista esa partida como una a la que unirse mientras tenga plaza
-libre y esté abierta (`apps/versus-signal`, "Games in progress"); la pantalla de salas la muestra con su número de
+libre y esté abierta ([dw-signal](https://github.com/Indie-Modding-Games/dw-signal), "Games in progress"); la pantalla de salas la muestra con su número de
 jugadores y el texto de modo «partida en curso».
 
 **Un jugador tardío** sigue el camino de siempre: `Hello`, `Welcome` con el id libre más bajo, el lobby (`Lobby` dice
@@ -920,7 +920,7 @@ Pruebas: `packages/protocol/tests/codec/CoopCheckTests.cpp` (ida y vuelta de los
 `packages/game/coop/tests/LinkTests.cpp` (admisión por `CoopLink` reales),
 `apps/game/tests/coop/connection/` (entrar de 2 a 3, caer y volver por clave, sin plaza de vuelta sin la clave, recuperar una plaza aún abierta, una partida cerrada,
 la ventana de gracia), `packages/engine/net/tests/signal_tests.cpp` y las pruebas de partidas en curso de
-`apps/versus-signal/test`.
+[dw-signal](https://github.com/Indie-Modding-Games/dw-signal) (`test/`).
 
 ## 6. Decisiones de juego
 

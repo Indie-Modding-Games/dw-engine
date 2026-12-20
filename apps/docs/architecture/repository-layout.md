@@ -1,7 +1,7 @@
 # Repository layout
 
 The repository is a Turborepo-style monorepo with three folders at its root. **`apps/`** holds what runs or is
-deployed (the game, the tools, the launcher, the documentation site), **`packages/`** holds our own libraries and data
+deployed (the game, the tools, the documentation site), **`packages/`** holds our own libraries and data
 (engine, game, the libraries the apps share, the content packs, the shared test support and the build tooling) and
 **`vendors/`** holds third-party code only. The root keeps only the repository's configuration files. Each package is
 self-contained: its `CMakeLists.txt`, its code, its tests and a README that says what it is, what it depends on and how
@@ -14,11 +14,6 @@ dw-engine/
 │  ├─ game/                 dwe-game, the game executable
 │  ├─ dwx/                  extract · validate · cook · pack · export-images · evolution-guide · upscale
 │  ├─ sim/                  dwe-sim: balance simulations without graphics
-│  ├─ launcher/             the desktop launcher (Tauri)
-│  ├─ studio/               DWE Studio, development workbench (Electron)
-│  ├─ studio-vscode/        mockup of DWE Studio as an editor extension (not built)
-│  ├─ beta-gateway/         the beta gateway between the launcher and GitHub (Cloudflare Worker)
-│  ├─ versus-signal/        the online versus signaling server (Cloudflare Worker)
 │  └─ docs/                 this documentation: the VitePress site (dev.sh docs) and each module's page (modules/)
 ├─ packages/                our own libraries and data, grouped by layer
 │  ├─ engine/               engine modules (modules/engine/)
@@ -72,16 +67,16 @@ dw-engine/
 │     ├─ ci/ · hooks/ · style/  the CI's checks and lint, git's hooks, the formatters
 │     ├─ android/           the Android build and its vcpkg manifest
 │     └─ …                  packages.py (the packages and what a change affects), gate.sh, training-check.sh,
-│                           launcher.sh, packaging (package_*.sh, package/) and publishing (release_local.sh)
+│                           packaging (package_*.sh, package/) and publishing (release_local.sh)
 ├─ vendors/                 third-party code only, not our own
 │  ├─ cgltf/                build wrapper for an external library that vcpkg installs without a CMake package
 │  ├─ sdl-android/          SDL's Android Java
 │  └─ vcpkg-ports/          our vcpkg ports, which patch third-party libraries
 ├─ .devcontainer/           development Docker images: Clang, libc++, CMake, vcpkg, Node and VitePress (ADR 0015);
-│                           the launcher's and the Wine one
+│                           and the Wine one
 ├─ .github/
 │  ├─ workflows/            ci.yml (pull request checks), release.yml (test version on every
-│  │                        merge), promote.yml (stable version), signal.yml (signal server deploy),
+│  │                        merge), promote.yml (stable version),
 │  │                        platform-check.yml, docs-pages.yml
 │  ├─ actions/              steps shared by the workflows
 │  ├─ CONTRIBUTING.md       link to apps/docs/contributing.md
@@ -100,6 +95,14 @@ The packages in `packages/` cannot depend on anything in `apps/`, the engine onl
 `packages/game/` only has modules of the game layer. CMake checks this when configuring
 ([dependency rules](dependency-rules.md#folder-rules)). `vendors/` is outside those rules: it has no
 modules, only build wrappers for external libraries that vcpkg installs without a CMake package.
+
+## Moved to their own repositories
+
+- [dw-mapper](https://github.com/Indie-Modding-Games/dw-mapper): the map editor `dwe-mapper` and its MCP server, with the map, pack and story crates.
+- [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher): the launcher and the beta gateway. This repository's releases still ship the launcher
+  ([Publishing a release](../modules/apps/launcher.md#publishing-a-release)).
+- [dw-signal](https://github.com/Indie-Modding-Games/dw-signal): the signaling server for online versus and the co-op rooms.
+- [dw-studio](https://github.com/Indie-Modding-Games/dw-studio): DWE Studio, archived.
 
 ## Shape of a package
 

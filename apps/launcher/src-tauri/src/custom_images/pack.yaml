@@ -1,9 +1,0 @@
-id: custom_images
-version: 1.0.0
-layer: user
-name:
-  en: "Custom images"
-  es: "Imágenes personalizadas"
-description:
-  en: "The images the player loaded in the launcher, made from their own disc."
-  es: "Las imágenes que el jugador cargó en el lanzador, hechas a partir de su propio disco."

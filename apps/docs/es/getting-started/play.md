@@ -82,8 +82,8 @@ packages/tooling/dev.sh run --content build/local-content --size 1280x720
 
 ### Jugar la última versión de main con un comando
 
-Cuando ya tienes el contenido preparado en `build/studio-content` (DWE Studio lo deja ahí con
-`packages/tooling/studio-run.sh`), `packages/tooling/dwe-play` hace todo de una vez:
+Cuando ya tienes el contenido preparado en `build/studio-content` (un paquete base extraído; la carpeta conserva el
+nombre que le dio DWE Studio, ya [archivado](https://github.com/Indie-Modding-Games/dw-studio)), `packages/tooling/dwe-play` hace todo de una vez:
 
 ```bash
 packages/tooling/dwe-play

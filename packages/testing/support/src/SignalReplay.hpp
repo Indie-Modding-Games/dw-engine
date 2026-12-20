@@ -19,7 +19,7 @@
 #include <vector>
 
 // A transcript of the signaling server (packages/testing/support/signal, recorded by
-// apps/versus-signal/test/lobby.test.ts) played back to the game's client: each socket the client
+// dw-signal's test/lobby.test.ts) played back to the game's client: each socket the client
 // opens takes the next socket of the transcript, must open its URL, hears what the server said
 // and must say what the transcript's client said.
 namespace dwe::test_support {

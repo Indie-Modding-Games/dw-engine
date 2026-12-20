@@ -69,11 +69,16 @@ layers and what each one may use are in the [dependency rules](../architecture/d
 | [game](apps/game.md) | `dwe-game`, the game executable |
 | [dwx](apps/dwx.md) | The asset tool: extract, validate, cook and pack |
 | [sim](apps/sim.md) | `dwe-sim`: balance simulations without graphics |
-| [launcher](apps/launcher.md) | The desktop launcher: reads the disc, updates the game and starts it |
-| [studio](apps/studio.md) | DWE Studio, a development workbench: editor, build, run and compare with the original |
-| [mapper](apps/mapper.md) | `dwe-mapper`, the map editor: collisions, exits, characters and story events over the background, and new maps |
-| [beta-gateway](services/beta-gateway.md) | The beta gateway between the launcher and the GitHub releases, with the beta key |
-| [versus-signal](services/versus-signal.md) | The signaling server for online versus: rooms with a code so two games connect over WebRTC |
+| [launcher](apps/launcher.md) | How the releases ship the launcher next to the game (the launcher itself lives in dw-launcher) |
+
+### Moved to their own repositories
+
+| Repository | What it holds |
+|---|---|
+| [dw-mapper](https://github.com/Indie-Modding-Games/dw-mapper) | `dwe-mapper`, the map editor, and its MCP server ([summary](apps/mapper.md)) |
+| [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher) | The launcher and the [beta gateway](services/beta-gateway.md) |
+| [dw-signal](https://github.com/Indie-Modding-Games/dw-signal) | The [signaling server](services/versus-signal.md) for online versus and the co-op rooms |
+| [dw-studio](https://github.com/Indie-Modding-Games/dw-studio) | [DWE Studio](apps/studio.md), archived |
 
 ## Other
 

@@ -33,15 +33,5 @@ __pycache__/
 /*-err.txt
 /*-out.txt
 
-# The launcher's fonts and notices are written at build time (packages/tooling/launcher.sh)
-/apps/launcher/ui/fonts/
-/apps/launcher/src-tauri/notices/
-# Tauri's generated schemas
-/apps/launcher/src-tauri/gen/*
-# The Android Gradle project is kept (apps/docs/architecture/android.md)
-!/apps/launcher/src-tauri/gen/android/
-# Local Cargo build output when building the launcher directly (launcher.sh uses CARGO_TARGET_DIR; packages/tooling/android.sh
-# sends it to build/launcher-android)
-/apps/launcher/src-tauri/target/
 .opencode
 design-proposals

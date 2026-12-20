@@ -42,8 +42,5 @@ if(BUILD_TESTING AND NOT WIN32)
     add_test(NAME "protocol: the generator reads netplay.yaml and writes C++ and TypeScript"
         COMMAND Python3::Interpreter -B -m unittest -v test_netplay
         WORKING_DIRECTORY ${generator_dir}/tests)
-    add_test(NAME "protocol: the signaling server's room list is the one netplay.yaml generates"
-        COMMAND Python3::Interpreter -B ${generator_dir}/netplay.py ts --schema ${schema} --check)
-    dwe_label_tests("protocol: the generator reads netplay.yaml and writes C++ and TypeScript"
-        "protocol: the signaling server's room list is the one netplay.yaml generates")
+    dwe_label_tests("protocol: the generator reads netplay.yaml and writes C++ and TypeScript")
 endif()

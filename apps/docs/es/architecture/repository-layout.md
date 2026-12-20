@@ -1,7 +1,7 @@
 # Estructura del repositorio
 
 El repositorio es un monorepo al estilo de Turborepo con tres carpetas en la raíz. **`apps/`** tiene lo que se
-ejecuta o se despliega (el juego, las herramientas, el lanzador, el sitio de documentación), **`packages/`** tiene las
+ejecuta o se despliega (el juego, las herramientas, el sitio de documentación), **`packages/`** tiene las
 librerías y los datos propios (motor, juego, las librerías que comparten las apps, los paquetes de contenido, el
 soporte de tests compartido y las herramientas de build) y **`vendors/`** tiene solo código de terceros. En la raíz
 quedan solo los archivos de configuración del repositorio. Cada paquete es autocontenido: su `CMakeLists.txt`, su
@@ -14,11 +14,6 @@ dw-engine/
 │  ├─ game/                 dwe-game, el ejecutable del juego
 │  ├─ dwx/                  extract · validate · cook · pack · export-images · evolution-guide · upscale
 │  ├─ sim/                  dwe-sim: simulaciones de balance sin gráficos
-│  ├─ launcher/             el lanzador de escritorio (Tauri)
-│  ├─ studio/               DWE Studio, banco de trabajo de desarrollo (Electron)
-│  ├─ studio-vscode/        maqueta de DWE Studio como extensión de editor (no se compila)
-│  ├─ beta-gateway/         la pasarela de la beta entre el lanzador y GitHub (Cloudflare Worker)
-│  ├─ versus-signal/        el servidor de señalización del versus en línea (Cloudflare Worker)
 │  └─ docs/                 esta documentación: el sitio de VitePress (dev.sh docs) y la página de cada módulo (modules/)
 ├─ packages/                librerías, agrupadas por capa
 │  ├─ engine/               módulos del motor (modules/engine/)
@@ -72,17 +67,17 @@ dw-engine/
 │     ├─ ci/ · hooks/ · style/  los chequeos y el lint del CI, los hooks de git, los formateadores
 │     ├─ android/           el build de Android y su manifiesto de vcpkg
 │     └─ …                  packages.py (los paquetes y lo que afecta un cambio), gate.sh, training-check.sh,
-│                           launcher.sh, el empaquetado (package_*.sh, package/) y la publicación (release_local.sh)
+│                           el empaquetado (package_*.sh, package/) y la publicación (release_local.sh)
 ├─ vendors/                 solo código de terceros, no propio
 │  ├─ cgltf/                envoltorio de build de una librería externa que vcpkg instala sin paquete de CMake
 │  ├─ sdl-android/          el Java de SDL para Android
 │  └─ vcpkg-ports/          nuestros ports de vcpkg, que parchean librerías de terceros
 ├─ .devcontainer/           imágenes Docker de desarrollo: Clang, libc++, CMake, vcpkg, Node y VitePress (ADR 0015);
-│                           la del lanzador y la de Wine
+│                           y la de Wine
 ├─ .github/
 │  ├─ workflows/            ci.yml (comprobaciones de los pull requests), release.yml (versión de prueba en cada
-│  │                        fusión), promote.yml (versión estable), signal.yml (despliegue del signal
-│  │                        server), platform-check.yml, docs-pages.yml
+│  │                        fusión), promote.yml (versión estable),
+│  │                        platform-check.yml, docs-pages.yml
 │  ├─ actions/              pasos compartidos de los flujos
 │  ├─ CONTRIBUTING.md       enlace a apps/docs/contributing.md
 │  └─ pull_request_template.md
@@ -100,6 +95,14 @@ Los paquetes de `packages/` no pueden depender de nada de `apps/`, el motor solo
 tiene módulos de la capa de juego. CMake lo comprueba al configurar ([reglas de dependencias](dependency-rules.md#reglas-de-carpeta)).
 `vendors/` queda fuera de esas reglas: no tiene módulos, solo envoltorios de build para librerías externas
 que instala vcpkg sin un paquete de CMake.
+
+## Movidos a sus propios repositorios
+
+- [dw-mapper](https://github.com/Indie-Modding-Games/dw-mapper): el editor de mapas `dwe-mapper` y su servidor MCP, con los crates de mapas, paquetes e historia.
+- [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher): el lanzador y la pasarela de la beta. Las versiones de este repositorio siguen distribuyendo el
+  lanzador ([Publicar una versión](../modules/apps/launcher.md#publicar-una-versión)).
+- [dw-signal](https://github.com/Indie-Modding-Games/dw-signal): el servidor de señalización del versus en línea y de las salas cooperativas.
+- [dw-studio](https://github.com/Indie-Modding-Games/dw-studio): DWE Studio, archivado.
 
 ## Forma de un paquete
 

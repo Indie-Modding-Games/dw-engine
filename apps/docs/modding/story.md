@@ -151,7 +151,7 @@ return {
 
 ## Edit events with the mapper
 
-The [map editor](../modules/apps/mapper.md#events) writes these patches for you:
+The [map editor](https://github.com/Indie-Modding-Games/dw-mapper/blob/main/docs/mapper.md#events) writes these patches for you:
 
 1. Open the content and the map, choose the mod pack in "File → Target" and turn on the **Events** layer (key 0). The
    "Events" panel lists what the map does on entering, on stepping or pressing on each trigger cell and on talking
@@ -162,7 +162,7 @@ The [map editor](../modules/apps/mapper.md#events) writes these patches for you:
 3. Ctrl+S saves `story/patches/<pack>_<script>.lua` with the changed sections (and the routines they use, as private
    routines) and the text lines in the pack's `text/<language>`. If the pack already had a patch for that script,
    that one is edited.
-4. With the game open and connected ([Live](../modules/apps/mapper.md#live)), "Test" puts the game's story in the
+4. With the game open and connected ([Live](https://github.com/Indie-Modding-Games/dw-mapper/blob/main/docs/mapper.md#live)), "Test" puts the game's story in the
    state the section needs, reloads the map, takes the player to the event and shows what changed.
 
 If the change adds or moves a `story.warp_to`, extract `field/script_warps` again with `dwx script-warps` (the editor
@@ -172,7 +172,7 @@ places, write `field/npc_spawns` too with `--spawns`, so co-op shows them coming
 ## Edit scenes with the timeline
 
 A scene (the player walks, the camera follows, someone talks) is better edited in time than line by line. In the
-section editor, "Timeline" opens the [section as tracks](../modules/apps/mapper.md#sequences): one per character, the
+section editor, "Timeline" opens the [section as tracks](https://github.com/Indie-Modding-Games/dw-mapper/blob/main/docs/mapper.md#sequences): one per character, the
 camera, the texts, the sound, the waits and the rest of the state.
 
 1. Move the cursor along the ruler to see each one on the map where they would be at that frame (20 per second).

@@ -3,10 +3,11 @@
 # Linux and Windows (macOS needs a Mac), with the same scripts and Docker images. The game packages
 # (packages/tooling/package_linux.sh, package_windows.sh), signed with
 # packages/tooling/package_release.sh into one game-manifest.json; the launcher's AppImage, .deb and
-# Windows installer (packages/tooling/launcher.sh bundle, bundle-windows) with the beta gateway and
-# the public key built in, and their updater signatures; and latest.json. Then it checks them all
-# and, with --upload, puts them in a DRAFT prerelease of the repository that someone reviews and
-# publishes by hand (apps/docs/modules/apps/launcher.md).
+# Windows installer of the version packages/tooling/package/launcher-version names, fetched from
+# the dw-launcher repository's release and signed here (packages/tooling/package/sign.sh, which
+# needs a tauri program: DWE_TAURI_CLI or tauri on the PATH); and latest.json. Then it checks them
+# all and, with --upload, puts them in a DRAFT prerelease of the repository that someone reviews
+# and publishes by hand (apps/docs/modules/apps/launcher.md).
 #
 # Usage: packages/tooling/release_local.sh --tag <vX.Y.Z-...> [options]
 #   --tag <tag>          the release's tag and title, for example v0.1.0-beta.1 (required)
@@ -14,11 +15,10 @@
 #   --key <path>         the private signing key (default ~/.dwe-signing/dwe-signing.key)
 #   --pubkey <path>      its public key (default <key>.pub); it must be the repository's
 #                        DWE_SIGNING_PUBKEY variable, which the launchers handed out trust
-#   --gateway <url>      the beta gateway built into the launcher (default: the repository's
-#                        DWE_BETA_GATEWAY variable, read with gh)
-#   --links <json>       the launcher's main screen links, as packages/tooling/launcher.sh takes
-#   them
-#                        (default: the repository's DWE_LAUNCHER_LINKS variable if set, else none)
+#   --gateway <url>      the beta gateway the launcher must have built in (default: the
+#                        repository's DWE_BETA_GATEWAY variable, read with gh)
+#   --links <json>       the launcher's main screen links it must have built in (default: the
+#                        repository's DWE_LAUNCHER_LINKS variable if set, else none)
 #   --out <folder>       where everything goes, inside the repository's build/ (default
 #                        build/release-local/<tag>); the files to upload end in <out>/dist
 #   --upload             also create the draft prerelease on GitHub (on the commit of origin/main,
@@ -28,14 +28,13 @@
 #   --no-build           with --upload: upload what an earlier run left in --out (checked again)
 #   --dry-run-key <dir>  tests only: generate a throwaway key in <dir> (its password stays in
 #                        memory) and build with it, without asking anything; refuses --upload
-# The beta key built into the launcher comes from DWE_LAUNCHER_BETA_KEY in the environment: the
-# gateway's BETA_KEY, the value of the repository's DWE_BETA_KEY secret (which gh cannot read
-# back). It is never printed. --dry-run-key builds with a placeholder when it is unset.
+# The beta key the launcher must have built in comes from DWE_LAUNCHER_BETA_KEY in the environment:
+# the gateway's BETA_KEY, the value of the repository's DWE_BETA_KEY secret (which gh cannot read
+# back). It is never printed. --dry-run-key skips the launcher's values when it is unset.
 # The key's password is asked once, on the terminal, at the start. The key and the password reach
-# the signing containers only through TAURI_SIGNING_PRIVATE_KEY and
-# TAURI_SIGNING_PRIVATE_KEY_PASSWORD (never on a command line, in a file or in the log) and are
-# dropped when the script ends. The log and the timings go to <out>/logs/. DWE_BUILD_SLOTS is left
-# to packages/tooling/launcher.sh.
+# the signer only through TAURI_SIGNING_PRIVATE_KEY and TAURI_SIGNING_PRIVATE_KEY_PASSWORD (never
+# on a command line, in a file or in the log) and are dropped when the script ends. The log and the
+# timings go to <out>/logs/.
 set -euo pipefail
 # Nothing may trace the key: not this shell (bash -x), not its children (SHELLOPTS, BASH_ENV).
 set +x
@@ -44,17 +43,18 @@ unset BASH_ENV ENV
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 repo="Indie-Modding-Games/dw-engine"
+launcher_repo="Indie-Modding-Games/dw-launcher"
 platforms=(linux-x86_64 windows-x86_64)
-# The development and launcher images by their own names, as the workflow builds them, and no disc
-# or extracted content anywhere near a release.
-unset DWE_IMAGE DWE_LAUNCHER_IMAGE DWE_DISC DWE_CONTENT DWE_LAUNCHER_LINKS
+# The development image by its own name, as the workflow builds it, and no disc or extracted
+# content anywhere near a release.
+unset DWE_IMAGE DWE_DISC DWE_CONTENT DWE_LAUNCHER_LINKS
 unset TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD TAURI_SIGNING_PRIVATE_KEY_PATH
 
 tag="" notes_file="" key="" pubkey="" gateway="" links="" out="" upload=0 replace_draft=0 build=1
 dry_run_dir=""
 
 usage() {
-  sed -n '2,34p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+  sed -n '2,30p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
 
 die() {
@@ -240,12 +240,19 @@ if [[ -n "$links" ]]; then
     2>/dev/null || die "the links must be a JSON object: $links"
 fi
 echo "release_local: links ${links:-none}"
+check_values=1
 if [[ -z "${DWE_LAUNCHER_BETA_KEY:-}" && -n "$dry_run_dir" ]]; then
-  DWE_LAUNCHER_BETA_KEY="placeholder-beta-key-for-a-dry-run"
+  check_values=0
+else
+  [[ "${DWE_LAUNCHER_BETA_KEY:-}" =~ ^[^[:space:]]{24,}$ ]] \
+    || die "set DWE_LAUNCHER_BETA_KEY to the beta gateway's BETA_KEY (24 characters or more)"
+  export DWE_LAUNCHER_BETA_KEY
 fi
-[[ "${DWE_LAUNCHER_BETA_KEY:-}" =~ ^[^[:space:]]{24,}$ ]] \
-  || die "set DWE_LAUNCHER_BETA_KEY to the beta gateway's BETA_KEY (24 characters or more)"
-export DWE_LAUNCHER_BETA_KEY
+tauri="${DWE_TAURI_CLI:-tauri}"
+command -v "$tauri" >/dev/null \
+  || die "no tauri program ($tauri): set DWE_TAURI_CLI or npm install -g @tauri-apps/cli@2.12.4"
+export DWE_TAURI_CLI="$tauri"
+launcher_version="$(tr -d '[:space:]' <"$root/packages/tooling/package/launcher-version")"
 avail="$(df -Pk "$out" | awk 'NR == 2 { print int($4 / 1048576) }')"
 ((build == 0 || avail >= 15)) \
   || echo "release_local: WARNING: only ${avail} GB free; a build takes ~10 GB"
@@ -254,17 +261,7 @@ avail="$(df -Pk "$out" | awk 'NR == 2 { print int($4 / 1048576) }')"
 if [[ -n "$dry_run_dir" ]]; then
   step "throwaway key"
   signing_password="throwaway-$(head -c 18 /dev/urandom | base64 | tr -d '/+=')"
-  work="$(mktemp -d "$out/.key-XXXXXX")"
-  # tauri signer runs in the launcher image, which sees only the repository: the key is made there
-  # and moved out.
-  TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$signing_password" \
-    "$root/packages/tooling/launcher.sh" shell \
-    "tauri signer generate --ci -p \"\$TAURI_SIGNING_PRIVATE_KEY_PASSWORD\" \
-    -w '$work/throwaway.key' >/dev/null"
-  mv -f "$work/throwaway.key" "$key"
-  mv -f "$work/throwaway.key.pub" "$pubkey"
-  rm -rf "$work"
-  work=""
+  "$tauri" signer generate --ci -p "$signing_password" -w "$key" --force >/dev/null
   echo "release_local: throwaway key in $dry_run_dir"
 fi
 public_key="$(tr -d '[:space:]' <"$pubkey")"
@@ -295,7 +292,7 @@ if ((build)); then
   # A wrong password or a key that is not the public key's fails here, not after an hour of build.
   work="$(mktemp -d "$out/.probe-XXXXXX")"
   head -c 4096 /dev/urandom >"$work/probe"
-  signed "$root/packages/tooling/launcher.sh" shell "tauri signer sign '$work/probe' >/dev/null" \
+  signed "$root/packages/tooling/package/sign.sh" "$work/probe" \
     || die "the key does not sign (wrong password?)"
   python3 "$root/packages/tooling/package/release_manifest.py" verify --pubkey "$pubkey" \
     "$work/probe" \
@@ -311,7 +308,6 @@ if ((build)); then
 
   step "images"
   "$root/packages/tooling/dev.sh" image
-  "$root/packages/tooling/launcher.sh" image
   "$root/packages/tooling/dev.sh" shell -c 'test -d /opt/xwin/sysroot' </dev/null \
     || die "no Windows libraries: run packages/tooling/dev.sh windows-sdk once" \
       "(it asks for the licence)"
@@ -325,27 +321,20 @@ if ((build)); then
   step "game package windows-x86_64"
   "$root/packages/tooling/package_windows.sh" --out "$out/game/windows-x86_64" </dev/null
 
-  # Old bundles of an earlier build would be picked up with the new ones.
-  launcher_out="$root/build/launcher"
-  linux_bundle="$launcher_out/release/bundle"
-  windows_bundle="$launcher_out/x86_64-pc-windows-msvc/release/bundle"
-  rm -rf "$linux_bundle" "$windows_bundle"
-
-  step "launcher AppImage and .deb"
-  signed "$root/packages/tooling/launcher.sh" bundle </dev/null
-  cp "$linux_bundle"/appimage/*.AppImage "$linux_bundle"/appimage/*.AppImage.sig \
-    "$linux_bundle"/deb/*.deb "$dist/"
-
-  step "launcher Windows installer"
-  signed "$root/packages/tooling/launcher.sh" bundle-windows </dev/null
-  cp "$windows_bundle"/nsis/*-setup.exe "$windows_bundle"/nsis/*-setup.exe.sig "$dist/"
+  step "launcher $launcher_version from $launcher_repo"
+  rm -rf "$out/launcher"
+  gh release download "v$launcher_version" -R "$launcher_repo" -D "$out/launcher/launcher-linux" \
+    -p 'dwe-launcher*.AppImage' -p 'dwe-launcher*.deb'
+  gh release download "v$launcher_version" -R "$launcher_repo" -D "$out/launcher/launcher-windows" \
+    -p 'dwe-launcher*-setup.exe'
+  if ((check_values)); then
+    "$root/packages/tooling/ci/launcher_reuse.sh" --check "$out/launcher"
+  fi
+  cp "$out"/launcher/launcher-*/* "$dist/"
 
   step "signatures and game-manifest.json"
-  # tauri signs only the updater's files; the .deb gets its signature here, so every file a tester
-  # downloads can be checked.
-  for deb in "$dist"/*.deb; do
-    signed "$root/packages/tooling/launcher.sh" shell "tauri signer sign '$deb' >/dev/null" \
-      </dev/null
+  for file in "$dist"/*.AppImage "$dist"/*.deb "$dist"/*-setup.exe; do
+    signed "$root/packages/tooling/package/sign.sh" "$file" </dev/null
   done
   for platform in "${platforms[@]}"; do
     tarball="$(only_one "$out/game/$platform"/dwe-beta-*-"$platform".tar.xz)"
@@ -362,8 +351,7 @@ step "checks of the files"
 appimage="$(only_one "$dist"/*.AppImage)"
 deb="$(only_one "$dist"/*.deb)"
 setup="$(only_one "$dist"/*-setup.exe)"
-version="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["version"])' \
-  "$root/apps/launcher/src-tauri/tauri.conf.json")"
+version="$launcher_version"
 # A launcher installed from the .deb asks first for linux-x86_64-deb and installs a .deb; the
 # AppImage's own key and the plain one name the AppImage. Arguments: the AppImage's, the setup's
 # and the .deb's URLs.
@@ -401,21 +389,10 @@ done
 for deb in "$dist"/*.deb; do
   dpkg-deb -c "$deb" | awk '{ printf "%s%c", $6, 0 }' | policy_forbidden_paths_in >&2 \
     && die "$(basename "$deb") holds disc data"
-  # The program a tester runs has the gateway, the public key and the beta key built in.
-  dpkg-deb --fsys-tarfile "$deb" | tar -x -C "$work" --wildcards '*/bin/*'
-done
-binaries=("$work"/usr/bin/* "$root/build/launcher/x86_64-pc-windows-msvc/release/dwe-launcher.exe")
-for binary in "${binaries[@]}"; do
-  [[ -f "$binary" ]] || die "no launcher program at $binary"
-  grep -q -a -F "$gateway" "$binary" \
-    || die "$(basename "$binary") does not have the gateway $gateway"
-  grep -q -a -F "$public_key" "$binary" || die "$(basename "$binary") does not have the public key"
-  grep -q -a -F -e "$DWE_LAUNCHER_BETA_KEY" "$binary" \
-    || die "$(basename "$binary") does not have the beta key"
 done
 rm -rf "$work"
 work=""
-echo "release_local: no disc data; the launchers have the gateway, the public key and the beta key"
+echo "release_local: no disc data"
 step_done
 
 if ((upload)); then

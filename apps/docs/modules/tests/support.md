@@ -21,7 +21,7 @@ test the rejections of the `content` reader.
 once.
 
 `SignalReplay.hpp` (target `dwe_signal_replay`) plays a transcript of the signaling server back to the game's client.
-`apps/versus-signal/test/lobby.test.ts` records the transcript (`packages/testing/support/signal/lobby-transcript.json`:
+[dw-signal](https://github.com/Indie-Modding-Games/dw-signal)'s `test/lobby.test.ts` records the transcript (`packages/testing/support/signal/lobby-transcript.json`:
 a co-op lobby of four, every socket's opening, messages and closing, with the room's code and token as placeholders)
 from the real server code and fails when the server no longer says it; `DWE_UPDATE_TRANSCRIPT=1` writes it again after a
 deliberate protocol change. The game's side replays it: each socket the client opens takes the transcript's next one and

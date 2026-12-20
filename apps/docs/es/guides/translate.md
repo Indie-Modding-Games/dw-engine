@@ -225,9 +225,8 @@ Sumar un idioma con código `<código>` lleva estas piezas, todas siguiendo las 
    `apps/docs/es/guides/<código>-glossary.md`, apunta las decisiones de términos del idioma como lo hace el
    [glosario del español](spanish-glossary.md): etapas, objetos, HP y MP, qué se hace con los nombres de los Digimon y
    con las técnicas.
-8. **El lanzador**: `apps/launcher/ui/js/i18n/<código>.js` con las claves de `en.js`.
-   `node apps/launcher/tools/i18n_check.mjs <código>` lista las claves que faltan (se muestran en inglés) y falla con
-   ellas, con claves que el inglés no tiene o con `{marcadores}` distintos; CI lo corre para todos los idiomas.
+8. **El lanzador**: sus textos viven en [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher) (`ui/js/i18n/<código>.js` con las claves de `en.js`,
+   comprobados por `tools/i18n_check.mjs <código>` en su CI); añade el idioma allí.
 
 En el primer arranque, la pantalla del disco pregunta el idioma si hay más de uno: los lista desde las carpetas de
 `localization/` que tienen `language.yaml`, así que un idioma nuevo aparece en cuanto trae esa tabla. Con un solo
