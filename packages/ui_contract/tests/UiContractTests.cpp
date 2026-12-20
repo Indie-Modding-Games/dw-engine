@@ -1,4 +1,5 @@
 #include <CommandId.hpp>
+#include <NativeUiContract.hpp>
 #include <OptionId.hpp>
 #include <UiContract.hpp>
 

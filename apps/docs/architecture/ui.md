@@ -247,7 +247,7 @@ controls are the device in use (`touch_input.active()`) and names the layout cla
 A foldable half open plays like a DS ([input_touch](../modules/engine/input_touch.md#the-ds-format)). Each frame the
 game's `DsPanel` (`apps/game/src/ds_panel/`) measures the layout at the hinge's angle and passes the halves to
 `Ui::setSplit` (`ScreenSplit`: the game's height, the panel's top and height). `SplitLayout`
-(`packages/engine/ui/src/split_layout/`) then places each document on the next `update()`: the menus (the modal
+(`packages/engine/ui_rmlui/src/split_layout/`) then places each document on the next `update()`: the menus (the modal
 documents) and the panel's home (`Ui::setPanelHome`, the DigiBuddy grid) fill the lower half, every other screen the
 upper one, both the window's width. A `Placement` is kept per document, so only a change touches its properties; a
 document is moved by its `top`, `left`, `width` and `height` (RmlUi repositions a document when those change, not its
@@ -273,7 +273,7 @@ as `generated:minimap/<n>`.
 
 The HUD shows it as a **round minimap** (an improvement, on by default with both skins): a disc of the
 map around the player, with north (−Z) up, the map name above and the day and time below. It is drawn by the
-`minimap-disc` decorator (`packages/engine/ui/src/minimap_disc.*`), which fills the box of `#minimap-frame` with a fan of
+`minimap-disc` decorator (`packages/engine/ui_rmlui/src/minimap_disc.*`), which fills the box of `#minimap-frame` with a fan of
 triangles whose texture coordinates are the disc's window over the image (`minimapDiscView`: centered on the
 player, radius `minimapViewRadius`, half the map's longer side between 800 and 1800 units) and draws the ring outside that
 box: `plain` is a ring with an outward glow and an inward shadow (the modern skin), `original`
@@ -655,7 +655,7 @@ changes and what does not:
 
 - A player who already chose a skin keeps it: the `ui_skin` stored in `settings.yaml` takes precedence over that of the
   packs. Only someone who has not chosen any (no stored `ui_skin`) starts with the original. This is tested by
-  `apps/game/tests/core/skins/UiSkinSettingTests.cpp` (both cases) and `packages/engine/ui/tests/SkinCatalogTests.cpp`.
+  `apps/game/tests/core/skins/UiSkinSettingTests.cpp` (both cases) and `packages/engine/ui_rmlui/tests/SkinCatalogTests.cpp`.
 - The original needs the images that `dwx extract` extracts since version 2 of the extractor (the
   `ui_original` pack and the base images it enlarges). With content extracted earlier, or without it (the tests without a
   disc), the original is not offered and the game starts with the modern one, the fallback, with a warning in the log.

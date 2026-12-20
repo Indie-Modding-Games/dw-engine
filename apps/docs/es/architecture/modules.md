@@ -140,12 +140,18 @@ prohibida falla antes de compilar nada.
 
 ### El backend de la UI {#ui-backend}
 
-El módulo ui se está separando en una parte neutral y el backend de RmlUi + Lua, para que una UI pueda traer su propio
-backend. `packages/tooling/ci/ui_classify.yaml` le da una clase a cada archivo C++ de `packages/engine/ui/src`: A queda
-neutral, B es el backend, C mezcla los dos y se parte después. La regla `ui-backend` del lint falla cuando un fuente del
-módulo ui incluye RmlUi, sol2, Lua o el módulo script, y su baseline lista solo archivos de clase B y C. Un archivo
-nuevo agrega su línea en `ui_classify.yaml` (los tests del lint revisan que todos la tengan); un archivo neutral que
-necesita el backend lo pide por la fachada de ui.
+La UI son dos módulos, para que una UI pueda traer su propio backend. `ui` es neutral: la fachada `Ui` que tiene la
+app, sus tipos de valores, el contrato, las fuentes de mapa de bits, los glifos, las imágenes y el renderer de la lista
+de dibujo. `ui_rmlui` es el backend de RmlUi + Lua: documentos, skins, fuentes, scripts y addons. Cada faceta de `Ui`
+pasa sus llamadas a su grupo de `ui::Backend` (`UiBackend.hpp`), una interfaz de C++ con la forma de la futura tabla C
+del backend; `RmlUiBackend` la implementa, y `RmlUiBackend::createUi` crea la `Ui` que tiene la app. Solo la app (y el
+contrato, por la API de Lua propia del backend) dependen de `ui_rmlui`; el resto del juego usa `ui`.
+
+La regla `ui-backend` del lint falla cuando un fuente de `ui` incluye RmlUi, sol2, Lua o el módulo script, sin
+baseline. `packages/tooling/ci/ui_classify.yaml` le da una clase a cada archivo C++ de los dos módulos: A neutral, B
+backend, C partido entre los dos. `ui` tiene solo archivos A y C y `ui_rmlui` solo B y C; un archivo nuevo agrega su
+línea ahí (los tests del lint revisan las dos cosas). El código de `ui` que necesita el backend lo pide por
+`ui::Backend`.
 
 ## Límites {#limits}
 

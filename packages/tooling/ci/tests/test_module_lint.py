@@ -189,27 +189,28 @@ class ModuleLintTests(unittest.TestCase):
 
 
 class UiClassifyTests(unittest.TestCase):
-    """ui_classify.yaml against the tree: every file of the ui module's src/ has a class, and the baseline of the
-    ui-backend rule lists only files of class B or C."""
+    """ui_classify.yaml against the tree: every file of the ui module and its backend has a class, ui holds no
+    backend file, the backend no neutral one, and the ui-backend rule has no baseline left."""
 
     def setUp(self):
         data = yaml.safe_load((REPOSITORY / module_lint.UI_CLASSIFY).read_text(encoding="utf-8"))
         self.classes = {entry["path"]: entry["class"] for entry in data["files"]}
 
-    def test_every_source_of_the_ui_module_has_one_class(self):
-        source = REPOSITORY / "packages/engine/ui/src"
-        files = {path.relative_to(source).as_posix() for path in source.rglob("*")
-                 if path.suffix in module_lint.CPP_SUFFIXES}
+    def test_every_source_of_the_ui_modules_has_one_class(self):
+        engine = REPOSITORY / "packages/engine"
+        files = {path.relative_to(engine).as_posix() for module in ("ui", "ui_rmlui")
+                 for path in (engine / module / "src").rglob("*") if path.suffix in module_lint.CPP_SUFFIXES}
         self.assertEqual(set(self.classes), files)
         self.assertLessEqual(set(self.classes.values()), {"A", "B", "C"})
 
-    def test_the_ui_backend_baseline_lists_only_class_b_and_c(self):
+    def test_each_module_holds_only_its_classes(self):
+        misplaced = {path: kind for path, kind in self.classes.items()
+                     if (path.startswith("ui/") and kind == "B") or (path.startswith("ui_rmlui/") and kind == "A")}
+        self.assertEqual(misplaced, {})
+
+    def test_the_ui_backend_rule_has_no_baseline(self):
         baseline = module_lint.read_baseline(module_lint.BASELINE)
-        prefix = "packages/engine/ui/src/"
-        listed = {entry.split("\t")[1].removeprefix(prefix) for entry in baseline if entry.startswith("ui-backend\t")}
-        self.assertTrue(listed)
-        neutral = {file: self.classes.get(file) for file in listed if self.classes.get(file) not in ("B", "C")}
-        self.assertEqual(neutral, {})
+        self.assertEqual({entry for entry in baseline if entry.startswith("ui-backend\t")}, set())
 
 
 if __name__ == "__main__":

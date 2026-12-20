@@ -1,6 +1,7 @@
 #pragma once
 
 #include <AssetsImage.hpp>
+#include <UiBackendCalls.hpp>
 #include <UiMinimap.hpp>
 #include <UiTypes.hpp>
 
@@ -11,7 +12,19 @@
 
 namespace dwe::ui {
 
-struct UiCore;
+// The calls UiHudFeed forwards to the backend (Backend::hudFeed).
+class HudFeedCalls : public BackendCalls {
+public:
+  virtual void setMinimap(const MinimapGrid& grid, std::string_view mapNameKey) = 0;
+  virtual void setMinimapMarkers(const MinimapMarker& player,
+                                 const std::optional<MinimapMarker>& partner,
+                                 std::span<const MinimapMarker> enemies,
+                                 std::span<const MinimapMarker> items) = 0;
+  virtual std::string setGeneratedImage(std::string_view name, assets::Image image) = 0;
+  virtual void setSplit(const ScreenSplit& split) = 0;
+  virtual void setPanelHome(std::string_view name) = 0;
+  virtual void setTouchFan(bool open) = 0;
+};
 
 // What the app feeds the HUD and the screen layout: the minimap and its markers, the images it
 // makes, and the DS format's halves.
@@ -42,10 +55,10 @@ public:
   void setTouchFan(bool open);
 
 protected:
-  explicit UiHudFeed(UiCore& core) : core_{core} {}
+  explicit UiHudFeed(HudFeedCalls& calls) : calls_{calls} {}
 
 private:
-  UiCore& core_;
+  HudFeedCalls& calls_;
 };
 
 } // namespace dwe::ui

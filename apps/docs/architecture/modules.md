@@ -135,12 +135,17 @@ fails before anything compiles.
 
 ### The UI backend {#ui-backend}
 
-The ui module is splitting into a runtime-neutral part and the RmlUi + Lua backend, so that a UI can bring its own
-backend. `packages/tooling/ci/ui_classify.yaml` gives every C++ file of `packages/engine/ui/src` a class: A stays
-neutral, B is the backend, C mixes both and splits later. The lint's `ui-backend` rule fails when a source of the ui
-module includes RmlUi, sol2, Lua or the script module, and its baseline lists only class B and C files. A new file
-gets a line in `ui_classify.yaml` (the lint's tests check that every file has one); a neutral file that needs the
-backend asks for it through the ui facade instead.
+The UI is two modules, so that a UI can bring its own backend. `ui` is runtime-neutral: the `Ui` facade the app
+holds, its value types, the contract, the bitmap fonts, glyphs, images and the draw-list renderer. `ui_rmlui` is the
+RmlUi + Lua backend: documents, skins, fonts, scripts and addons. Each facet of `Ui` forwards to its group of calls of
+`ui::Backend` (`UiBackend.hpp`), a C++ interface with the shape of the backend's future C table; `RmlUiBackend`
+implements it, and `RmlUiBackend::createUi` makes the `Ui` the app holds. Only the app (and the contract, for the
+backend's own Lua API) depends on `ui_rmlui`; the rest of the game uses `ui`.
+
+The lint's `ui-backend` rule fails when a source of `ui` includes RmlUi, sol2, Lua or the script module, with no
+baseline. `packages/tooling/ci/ui_classify.yaml` gives every C++ file of both modules a class: A neutral, B backend,
+C split between the two. `ui` holds only A and C files and `ui_rmlui` only B and C ones; a new file gets a line there
+(the lint's tests check both). Code of `ui` that needs the backend asks for it through `ui::Backend`.
 
 ## Limits
 

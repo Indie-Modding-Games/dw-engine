@@ -1,7 +1,7 @@
 #include "UiSkinSetting.hpp"
 
 #include <CoreLog.hpp>
-#include <UiSkin.hpp>
+#include <UiLook.hpp>
 
 #include <utility>
 

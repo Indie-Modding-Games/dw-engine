@@ -31,7 +31,7 @@ TitleFlow::TitleFlow(const Deps& deps)
                                 ? autotest->asksSkinFirst()
                                 : deps.config.file && asksUiSkin(deps.options.uiSkin,
                                                                  deps.config.settings.ui.uiSkin,
-                                                                 deps.ui.skins().offered().size()));
+                                                                 deps.ui.offeredSkins().size()));
 }
 
 void TitleFlow::startChosen(CoopLink& coop, GameStarts& starts, bool saveFigureLoaded) {

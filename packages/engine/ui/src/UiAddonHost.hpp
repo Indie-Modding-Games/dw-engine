@@ -1,6 +1,7 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <UiBackendCalls.hpp>
 
 #include <cstddef>
 #include <functional>
@@ -11,7 +12,19 @@
 namespace dwe::ui {
 
 struct UiAddon;
-struct UiCore;
+
+// The calls UiAddonHost forwards to the backend (Backend::addons).
+class AddonCalls : public BackendCalls {
+public:
+  virtual core::Result<void> useUiAddon(const UiAddon& addon) = 0;
+  virtual void useDefaultUi() = 0;
+  [[nodiscard]] virtual std::string_view uiAddon() const = 0;
+  [[nodiscard]] virtual std::size_t uiAddonFailures() const = 0;
+  virtual core::Result<void> addUiPlugin(const UiAddon& plugin) = 0;
+  virtual void removeUiPlugins() = 0;
+  [[nodiscard]] virtual std::vector<std::string> uiPlugins() const = 0;
+  virtual void setAddonCommandFilter(std::function<bool(std::string_view)> filter) = 0;
+};
 
 // UI addons and plugins on the Ui (apps/docs/modding/ui-addons.md).
 class UiAddonHost {
@@ -41,10 +54,10 @@ public:
   void setAddonCommandFilter(std::function<bool(std::string_view)> filter);
 
 protected:
-  explicit UiAddonHost(UiCore& core) : core_{core} {}
+  explicit UiAddonHost(AddonCalls& calls) : calls_{calls} {}
 
 private:
-  UiCore& core_;
+  AddonCalls& calls_;
 };
 
 } // namespace dwe::ui

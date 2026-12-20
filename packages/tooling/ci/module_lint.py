@@ -71,8 +71,8 @@ RULES = {
     "app-from-package": Rule("Packages never use apps/. Move the code you need into a package.", "folders"),
     "sdl": Rule("Only {sdl_owner} includes SDL. Use the {sdl_owner} module's API (dwe/{sdl_owner}/...), or add "
                 "what you need there.", "platform"),
-    "ui-backend": Rule("A runtime-neutral file of the ui module (class A in {ui_classify}) does not use {backend}. "
-                       "Put that code in a file of class B or C there, or reach it through the ui facade.",
+    "ui-backend": Rule("The ui module is runtime-neutral ({ui_classify}): it does not use {backend}. Put that "
+                       "code in the backend (ui_rmlui) and reach it through ui::Backend.",
                        "ui-backend"),
     "naming": Rule("C++ files are named in PascalCase after their main type (BattleController.hpp, "
                    "BattleControllerTests.cpp); rename it to {suggestion}.", "names"),

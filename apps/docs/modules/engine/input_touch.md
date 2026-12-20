@@ -101,7 +101,7 @@ layout; a turn of the phone shows the other one.
 
 `FlingScroller` is one finger-scroll physics shared by the UI's lists (RmlUi) and the first start's screen (Dear
 ImGui). It moves a `ScrollTarget` (`offset()`, `maxOffset()`, `scrollTo()`), which each side adapts: `RmlTouchScroll`
-in `packages/engine/ui/src/touch_scroll/` and `ImGuiTouchScroll::dragWindow` in `apps/game/src/touch/ImGuiTouchScroll.cpp`.
+in `packages/engine/ui_rmlui/src/touch_scroll/` and `ImGuiTouchScroll::dragWindow` in `apps/game/src/touch/ImGuiTouchScroll.cpp`.
 
 - `press` remembers where the finger landed; `move` returns `DragStep::Started` on the move that passes the threshold
   (along the scroll axis, and at least as far along as across), `Continued` after it and `None` before it.

@@ -1,10 +1,7 @@
 #pragma once
 
-#include <CoreError.hpp>
 #include <UiAddonHost.hpp>
-#include <UiConstants.hpp>
-#include <UiDesc.hpp>
-#include <UiDocumentNames.hpp>
+#include <UiBackend.hpp>
 #include <UiFrame.hpp>
 #include <UiHudFeed.hpp>
 #include <UiInspection.hpp>
@@ -15,15 +12,12 @@
 
 namespace dwe::ui {
 
-struct UiAddon;
-struct UiCore;
-
-// The game's UI: RmlUi documents (RML and RCSS) with their logic in sandboxed Lua, a menu opened
-// with the `menu` action, and the HUD with the minimap. There may be one Ui at a time, because
-// RmlUi's state is global. Its calls come in facets, one per responsibility: the screens and their
+// The game's UI: its screens, a menu opened with the `menu` action, and the HUD with the minimap,
+// drawn and run by a backend (UiBackend.hpp; the RmlUi + Lua one makes the Ui: ui_rmlui's
+// RmlUiBackend::createUi). Its calls come in facets, one per responsibility: the screens and their
 // documents (UiScreens), the UI addons (UiAddonHost), the look (UiLook), the HUD's feed
 // (UiHudFeed), the frame's exchange with the app (UiFrame) and the questions about the elements
-// (UiInspection).
+// (UiInspection). Each facet forwards to the backend's group of calls of the same name.
 //
 // Per frame the app: passes every platform event to handleEvent (and keeps from the game those it
 // takes); calls tick once per logic tick, before the game's own tick, and skips the game's input
@@ -35,7 +29,7 @@ class Ui : public UiScreens,
            public UiFrame,
            public UiInspection {
 public:
-  static core::Result<std::unique_ptr<Ui>> create(const UiDesc& desc);
+  explicit Ui(std::unique_ptr<Backend> backend);
 
   Ui(const Ui&) = delete;
   Ui& operator=(const Ui&) = delete;
@@ -43,10 +37,11 @@ public:
   Ui& operator=(Ui&&) = delete;
   ~Ui();
 
-private:
-  explicit Ui(std::unique_ptr<UiCore> core);
+  // The backend behind the facets, for the backend's own tests and tools.
+  [[nodiscard]] Backend& backend() const { return *backend_; }
 
-  std::unique_ptr<UiCore> core_;
+private:
+  std::unique_ptr<Backend> backend_;
 };
 
 } // namespace dwe::ui

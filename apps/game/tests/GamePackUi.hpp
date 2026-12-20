@@ -3,6 +3,7 @@
 #include <AssetId.hpp>
 #include <FileSystem.hpp>
 #include <LocalizationCatalog.hpp>
+#include <RmlUiBackend.hpp>
 #include <Ui.hpp>
 #include <VirtualFileSystem.hpp>
 
@@ -58,13 +59,13 @@ inline std::unique_ptr<localization::Catalog> loadTexts(const assets::VirtualFil
 // A windowless 1280x720 UI over the files, with the texts.
 inline std::unique_ptr<ui::Ui> createUi(const assets::VirtualFileSystem* files,
                                         const localization::Catalog* texts) {
-  auto created = ui::Ui::create(ui::UiDesc{.files = files,
-                                           .texts = texts,
-                                           .width = 1280,
-                                           .height = 720,
-                                           .clock = {},
-                                           .scripts = {},
-                                           .cursor = {}});
+  auto created = ui::RmlUiBackend::createUi(ui::UiDesc{.files = files,
+                                                       .texts = texts,
+                                                       .width = 1280,
+                                                       .height = 720,
+                                                       .clock = {},
+                                                       .scripts = {},
+                                                       .cursor = {}});
   REQUIRE_MESSAGE(created.has_value(), created.error().message);
   return std::move(*created);
 }

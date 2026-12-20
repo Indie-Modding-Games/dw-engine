@@ -58,7 +58,7 @@ PACK_READER = re.compile(r"packages/content/(?:packs|ui_original)\b|\bDWE_GAME_P
 # The data a screen shows: the UI packs, every pack's UI, texts, localization and fonts, the translations.
 SCREEN_DATA = re.compile(r"^packages/content/(?:ui_original/|packs/(?:ui/|[^/]+-translation/|[^/]+/(?:ui|text|"
                          r"localization|font)/))")
-UI_PACKAGE = "ui"
+UI_PACKAGE = "ui_rmlui"
 # A change here may affect every package: the build, the toolchain, the vendored libraries, the shared tests and the
 # data schemas.
 GLOBAL_INPUTS = ("CMakeLists.txt", "CMakePresets.json", "vcpkg.json", ".devcontainer/", "packages/tooling/cmake/",

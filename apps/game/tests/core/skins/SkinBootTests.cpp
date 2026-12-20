@@ -7,7 +7,7 @@
 #include <OptionId.hpp>
 #include <TempFolder.hpp>
 #include <Ui.hpp>
-#include <UiSkin.hpp>
+#include <UiLook.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
@@ -118,7 +118,7 @@ struct Boot {
   }
 
   [[nodiscard]] bool asksSkin() const {
-    return asksUiSkin(std::nullopt, settings.ui.uiSkin, content.ui->skins().offered().size());
+    return asksUiSkin(std::nullopt, settings.ui.uiSkin, content.ui->offeredSkins().size());
   }
 
   Content content{DiscArt::Extracted};
@@ -151,7 +151,7 @@ void pickSpanish(Content& content, BootTitle& title) {
     CAPTURE(skin);
     CHECK(content.ui->elementShown(SkinPickerDocument, "skin-" + content.rowOf(skin)));
   }
-  const auto offered = content.ui->skins().offered();
+  const auto offered = content.ui->offeredSkins();
   CHECK(std::ranges::find(offered, "modern") == offered.end());
 }
 
@@ -235,7 +235,7 @@ TEST_CASE("a boot asks the language, then the skin in that language, then Press 
     CHECK(saved.ui.language == std::optional<std::string>{"es"});
     CHECK(saved.ui.uiSkin == std::optional<std::string>{"original"});
     CHECK_FALSE(asksLanguage(std::nullopt, saved.ui.language));
-    CHECK_FALSE(asksUiSkin(std::nullopt, saved.ui.uiSkin, next.ui->skins().offered().size()));
+    CHECK_FALSE(asksUiSkin(std::nullopt, saved.ui.uiSkin, next.ui->offeredSkins().size()));
   }
 }
 

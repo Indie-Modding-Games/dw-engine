@@ -1,6 +1,7 @@
 #include "CoopSessions.hpp"
 
 #include <CoreYaml.hpp>
+#include <RmlUiBackend.hpp>
 #include <SaveFile.hpp>
 #include <SessionSystem.hpp>
 
@@ -31,13 +32,13 @@ CoopSessions::CoopSessions() {
   auto settings = game::save::loadSaveSettings(packs_.files());
   REQUIRE_MESSAGE(settings.has_value(), errorOf(settings));
   saveSettings_ = settings.value_or(game::save::SaveSettings{});
-  auto created = ui::Ui::create(ui::UiDesc{.files = &packs_.files(),
-                                           .texts = nullptr,
-                                           .width = 1280,
-                                           .height = 720,
-                                           .clock = {},
-                                           .scripts = {},
-                                           .cursor = {}});
+  auto created = ui::RmlUiBackend::createUi(ui::UiDesc{.files = &packs_.files(),
+                                                       .texts = nullptr,
+                                                       .width = 1280,
+                                                       .height = 720,
+                                                       .clock = {},
+                                                       .scripts = {},
+                                                       .cursor = {}});
   REQUIRE_MESSAGE(created.has_value(), errorOf(created));
   ui_ = std::move(*created);
   host_.lobby = std::make_unique<CoopScreen>(seats_.hostDesc(), *ui_, host_.events);
