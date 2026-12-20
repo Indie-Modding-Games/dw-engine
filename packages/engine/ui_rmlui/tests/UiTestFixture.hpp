@@ -110,10 +110,12 @@ struct Content : PackFiles {
                                   .fillsGaps = fillsGaps,
                                   .origin = origin};
     };
-    std::vector<assets::PackLocation> locations{location("packs/base", assets::PackOrigin::Engine),
-                                                location("packs/game", assets::PackOrigin::Engine),
-                                                location("packs/tests", assets::PackOrigin::Engine),
-                                                location("packs/mod", assets::PackOrigin::Mod)};
+    std::vector<assets::PackLocation> locations{
+        location("packs/base", assets::PackOrigin::Engine),
+        location("packs/game", assets::PackOrigin::Engine),
+        location(fixture::ClassicUiRoot, assets::PackOrigin::Engine),
+        location("packs/tests", assets::PackOrigin::Engine),
+        location("packs/mod", assets::PackOrigin::Mod)};
     if (hasDevPack) {
       locations.push_back(location("packs/dev", assets::PackOrigin::Engine, true));
     }

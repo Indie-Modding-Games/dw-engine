@@ -102,7 +102,7 @@ vuelve a la portada (`script_interp.c: 516-520`, `main.c: main: 3522-3524`).
 | `AppFlow` | `apps/game` (`app_flow.hpp`, plantilla sobre la partida para poder probarla sin ventana) | La máquina de estados de la app: `Title` → `Playing` → `Title`. Crea y destruye la partida en juego; la anterior se va antes de crear la nueva |
 | `PlaySession` | `apps/game` (`play_session.{hpp,cpp}`) | Todo lo que vive lo que dura una partida: `GameSession`, `FieldFeature`, la batalla, el menú del partner, el HUD y el panel de ajuste. Se construye entero desde una ranura o desde partida nueva y se destruye entero. La VM de scripts es de la app: sus comandos de partida se encolan en `SessionCommands` y, sin partida, se descartan con un aviso |
 | `SaveFlow` | `apps/game` (`save_flow.{hpp,cpp}`) | La **ranura de la partida** (la que se eligió al empezar o al continuar, o ninguna) y los guardados del jugador: dormir, máquina, fin del juego. Publica el resultado para la interfaz |
-| Documentos | `packages/content/packs/game/ui/` | `main_menu` (la portada), `save_slots` (lista de ranuras), `dialog` (sí/no y avisos, común), `sleep_menu`, `pause_menu` (con «Dormir» y «Volver a la portada») |
+| Documentos | `packages/ui_classic/packs/ui_classic/ui/` | `main_menu` (la portada), `save_slots` (lista de ranuras), `dialog` (sí/no y avisos, común), `sleep_menu`, `pause_menu` (con «Dormir» y «Volver a la portada») |
 | Textos | `packages/content/packs/game/localization/{en,es}/` | `save.yaml` (amplía), `main_menu.yaml`, `pause_menu.yaml` |
 | Rutas | `packages/testing/autotest/`, `apps/game/src/autotest/` | Las rutas de guardado ([sección 6](#6-rutas-y-tests)) |
 

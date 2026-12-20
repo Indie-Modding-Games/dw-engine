@@ -111,7 +111,7 @@ documents:              # the documents it shows on top of the interface
   version before 1.0". A range can also be given: `">=0.12 <0.14"`. If the game has a version outside the range, the
   interface is not used and the notice says so.
 - `screens` names, for each screen you change, its document without the `.rml` extension, relative to the folder. The
-  screens you do not name keep the game's document. The list of screens is in `packages/content/packs/game/ui/addon.yaml` and
+  screens you do not name keep the game's document. The list of screens is in `packages/ui_classic/packs/ui_classic/ui/addon.yaml` and
   in the [interface API](ui-api.md).
 - `documents` (plugins only) names its documents the same way. They are always shown, on top of the interface and
   without taking focus from the menu; the document itself decides when to hide its own part (the clock hides when the
@@ -123,7 +123,7 @@ documents:              # the documents it shows on top of the interface
 ### The documents
 
 Each document is an [RmlUi](https://mikke89.github.io/RmlUiDoc/) `.rml` with its `.rcss` style and its Lua code, like
-the game's (`packages/content/packs/game/ui/`). They can link the game's common styles (`ui/common/base.rcss`) with a relative
+the game's (`packages/ui_classic/packs/ui_classic/ui/`). They can link the game's common styles (`ui/common/base.rcss`) with a relative
 path.
 
 The screen's Lua code reads the game with the [interface API](ui-api.md): `ui.setting(...)`, the functions `partner`,
@@ -179,7 +179,7 @@ everything they read and send in the [interface API](ui-api.md):
 | `dialog` | The save dialog: a yes or no question, or a notice, over the saved games |
 | `naming_box` | The box that asks for a name, the player's or the partner's |
 
-The rest of the screens in `packages/content/packs/game/ui/addon.yaml` can also be named in `screens`, but what they read is not
+The rest of the screens in `packages/ui_classic/packs/ui_classic/ui/addon.yaml` can also be named in `screens`, but what they read is not
 in the contract yet and may change between game versions.
 
 ### Battle

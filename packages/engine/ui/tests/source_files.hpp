@@ -1,21 +1,23 @@
 #pragma once
 
-// Folders of the source tree (the team pack, a test mod) that the tests put in memory. The team
-// pack is read from disk once per run; every copy after that shares the bytes read.
+// Folders of the source tree (the team pack, the classic UI, a test mod) that the tests put in
+// memory. The team pack and the UI are read from disk once per run; every copy after that shares
+// the bytes read.
 
 #include <FileSystem.hpp>
+#include <TestPackMount.hpp>
+#include <TestSupportUiPacks.hpp>
 
 #include <doctest/doctest.h>
 
-#include <cstddef>
 #include <filesystem>
 #include <fstream>
 #include <ios>
 #include <iterator>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <utility>
-#include <vector>
 
 namespace dwe::ui::fixture {
 
@@ -25,32 +27,22 @@ inline std::string readFile(const std::filesystem::path& path) {
   return {std::istreambuf_iterator<char>{stream}, std::istreambuf_iterator<char>{}};
 }
 
-inline std::vector<std::byte> readSourceFile(const std::filesystem::path& path) {
-  std::ifstream stream{path, std::ios::binary | std::ios::ate};
-  REQUIRE_MESSAGE(stream.good(), path.string());
-  std::vector<std::byte> bytes(static_cast<std::size_t>(stream.tellg()));
-  stream.seekg(0);
-  stream.read(reinterpret_cast<char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
-  REQUIRE_MESSAGE(stream.gcount() == static_cast<std::streamsize>(bytes.size()), path.string());
-  return bytes;
-}
-
 // Adds every regular file under `folder`, at any depth, to `memory`, under `into`.
 inline void copyFolder(assets::MemoryFileSystem& memory, const std::filesystem::path& folder,
                        const std::filesystem::path& into) {
-  for (const auto& entry : std::filesystem::recursive_directory_iterator{folder}) {
-    if (entry.is_regular_file()) {
-      memory.addFile(into / entry.path().lexically_relative(folder), readSourceFile(entry));
-    }
-  }
+  test_support::copyFolderToMemory(memory, folder, into);
 }
 
-// The team pack of the source tree under packs/game, read from disk once per run. Copy it to change
-// it.
+// Where the classic UI's pack goes in memory, next to packs/game.
+inline constexpr std::string_view ClassicUiRoot = "packs/ui_classic";
+
+// The team pack of the source tree under packs/game and the classic UI's pack under ClassicUiRoot,
+// read from disk once per run. Copy them to change them.
 inline const assets::MemoryFileSystem& teamPack() {
   static const std::unique_ptr<const assets::MemoryFileSystem> files = [] {
     auto memory = std::make_unique<assets::MemoryFileSystem>();
-    copyFolder(*memory, DWE_GAME_PACK, "packs/game");
+    copyFolder(*memory, test_support::gamePack(), "packs/game");
+    copyFolder(*memory, test_support::classicUiPack(), ClassicUiRoot);
     return memory;
   }();
   return *files;

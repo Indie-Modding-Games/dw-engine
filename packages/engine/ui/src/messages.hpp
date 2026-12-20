@@ -70,6 +70,8 @@ inline constexpr std::string_view UiAddonScreensNotMapping =
 inline constexpr std::string_view UiAddonNeedsScreens = "a ui addon must name its screens";
 inline constexpr std::string_view UiAddonNeedsDocuments = "a plugin must name its documents";
 inline constexpr std::string_view UiAddonWrongPart = "a {} addon has no {}";
+inline constexpr std::string_view UiAddonWantsOtherApi =
+    "the addon {} works with the UI API {}, and the game has {}";
 inline constexpr std::string_view UiAddonDocumentOutside =
     "must stay inside the addon's folder: no leading / and no ..";
 inline constexpr std::string_view BadUiApiRange =

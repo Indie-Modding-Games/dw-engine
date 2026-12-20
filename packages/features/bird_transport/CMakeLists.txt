@@ -19,7 +19,8 @@ if(TARGET dwe_bird_transport_feature_tests)
     target_link_libraries(dwe_bird_transport_feature_tests PRIVATE dwe_ui_rmlui)
     target_compile_definitions(dwe_bird_transport_feature_tests
         PRIVATE DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/packages/content/packs/game")
-    # The session's test packs and the UI's game pack screen, with the made-up tables they include as
+    target_link_libraries(dwe_bird_transport_feature_tests PRIVATE dwe_test_ui_packs)
+    # The session's test packs and the classic UI's screen, with the made-up tables they include as
     # "packages/game/<system>/tests/fixture.hpp".
     target_include_directories(dwe_bird_transport_feature_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/tests"
         "${PROJECT_SOURCE_DIR}"

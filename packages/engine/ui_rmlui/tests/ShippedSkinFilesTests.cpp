@@ -1,4 +1,5 @@
 #include <FileSystem.hpp>
+#include <TestSupportUiPacks.hpp>
 
 #include <doctest/doctest.h>
 
@@ -20,7 +21,7 @@ std::vector<std::filesystem::path> shippedSkinFiles() {
   std::vector<std::filesystem::path> found;
   const std::filesystem::path testMods =
       std::filesystem::path{DWE_SKIN_TEST_PACK}.parent_path().parent_path();
-  for (const std::filesystem::path& root : {std::filesystem::path{DWE_GAME_PACK}, testMods}) {
+  for (const std::filesystem::path& root : {test_support::classicUiPack(), testMods}) {
     for (const auto& entry : std::filesystem::recursive_directory_iterator{root}) {
       const std::string path = assets::pathText(entry.path());
       const std::string extension = assets::pathText(entry.path().extension());

@@ -23,9 +23,9 @@ namespace dwe::app {
 class HostBattles;
 class PlaySession;
 
-// The duel document (packages/content/packs/game/ui/coop_duel): the small menu opened by the action
-// key next to another player («Retar a duelo»), a challenge waiting for its answer, the challenge
-// to answer with its countdown, and the host's banner while two guests duel.
+// The duel document (packages/ui_classic/packs/ui_classic/ui/coop_duel): the small menu opened by
+// the action key next to another player («Retar a duelo»), a challenge waiting for its answer, the
+// challenge to answer with its countdown, and the host's banner while two guests duel.
 inline constexpr std::string_view CoopDuelDocument = "coop_duel";
 inline constexpr std::string_view CoopDuelRevisionSetting = "coop_duel.revision";
 

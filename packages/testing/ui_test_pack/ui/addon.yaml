@@ -1,0 +1,8 @@
+# The test UI: one screen, on the UI API the engine has now.
+id: default
+name: Test UI
+version: 1.0.0
+ui_api: "0.54"
+type: ui
+screens:
+  probe: probe/document

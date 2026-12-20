@@ -320,7 +320,7 @@ Los casos que lista el issue:
 | Enrutado y bucle del juego | `apps/game` (`coop_gameplay_bridge`, `coop_training`, `loop/`, `net/`, `play_session`) |
 | El anfitrión retenido por su propio script o pantalla | `packages/session` (`SessionWorldClock.cpp: heldByOwnScript`, `SessionHostClock::runPastHeldPlayer`, `SessionHostClock::liveStood`, `tickHeldPlayer`), `apps/game` (`PlaySession::tickSystems`) |
 | El curso de un invitado dibujado en el campo del anfitrión | `apps/game` (`CoopHostWorld::showHeld`, `presentCoopPlayers`) |
-| La etiqueta | `packages/content/packs/game/ui/coop_hud`, API de UI 0.25.0 |
+| La etiqueta | `packages/ui_classic/packs/ui_classic/ui/coop_hud`, API de UI 0.25.0 |
 
 ## 7. Límites y pendientes
 

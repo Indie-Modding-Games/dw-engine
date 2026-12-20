@@ -87,6 +87,7 @@ struct Content : uitest::PackFiles {
     const std::vector<assets::PackLocation> locations{
         location("packs/base", assets::PackOrigin::Engine),
         location("packs/game", assets::PackOrigin::Engine),
+        location(fixture::ClassicUiRoot, assets::PackOrigin::Engine),
         location("packs/test_contrast", assets::PackOrigin::Mod),
         location("packs/tests", assets::PackOrigin::Engine),
         location("packs/mod", assets::PackOrigin::Mod)};

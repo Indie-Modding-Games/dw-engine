@@ -72,19 +72,20 @@ TEST_CASE("Reset to defaults asks first and puts back only the shown tab's optio
 }
 
 TEST_CASE("an option added to the list appears on its tab without a row of its own") {
-  Screen screen{"pause_menu", "en", [](assets::MemoryFileSystem& memory) {
-                  std::ifstream stream{std::filesystem::path{DWE_GAME_PACK} /
-                                       "ui/common/game_options.lua"};
-                  std::string script{std::istreambuf_iterator<char>{stream},
-                                     std::istreambuf_iterator<char>{}};
-                  script += R"lua(
+  Screen screen{
+      "pause_menu", "en", [](assets::MemoryFileSystem& memory) {
+        std::ifstream stream{test_support::classicUiPack() / "ui/common/game_options.lua"};
+        std::string script{std::istreambuf_iterator<char>{stream},
+                           std::istreambuf_iterator<char>{}};
+        script += R"lua(
 game_options[#game_options + 1] = {
   id = "movement", setting = "movement", label = "pause_menu.movement",
   values = { "keys", "mouse" }, texts = "pause_menu.movement", default = "keys",
 }
 )lua";
-                  memory.addFile("packs/game/ui/common/game_options.lua", script);
-                }};
+        memory.addFile(std::filesystem::path{fixture::ClassicUiRoot} / "ui/common/game_options.lua",
+                       script);
+      }};
   openOnOptions(screen);
   // Without a tab it joins the Game tab, after its rows.
   CHECK_FALSE(screen.ui->elementHasClass(Menu, "movement", "hidden"));
@@ -134,7 +135,8 @@ function probe()
 end
 </script></head><body/></rml>)";
   Screen screen{"option_rules", "en", [&](assets::MemoryFileSystem& memory) {
-                  memory.addFile("packs/game/ui/option_rules/document.rml", std::string{Probe});
+                  memory.addFile("packs/ui_classic/ui/option_rules/document.rml",
+                                 std::string{Probe});
                 }};
   REQUIRE(screen.ui->callScript("option_rules", "probe"));
   const std::vector<UiCommand> commands = screen.ui->takeCommands();

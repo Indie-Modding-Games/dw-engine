@@ -1,8 +1,0 @@
-/* How the free exploration's chooser behaves whatever the skin: the list wraps around, up from the first entry to the
-   last and down from the last to the first. The look is the pause menu's (the skins' pause_menu style). */
-
-#place-1 { nav-up: #stay; }
-#stay { nav-down: #place-1; }
-
-/* Under the title, why the chooser shows up and where to turn it off: a smaller line that wraps inside the panel. */
-#subtitle { display: block; white-space: normal; margin: 0 0 9dp 0; font-size: 0.8em; line-height: 1.25em; opacity: 0.85; }

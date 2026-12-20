@@ -225,7 +225,7 @@ function on_show(document)
 
   // The same document in the game's own pack sends every one of them.
   for (const char* file : {"document.rml", "logic.lua"}) {
-    installed.memory.addFile(std::filesystem::path{"packs/game/ui/dev_probe"} / file,
+    installed.memory.addFile(std::filesystem::path{"packs/ui_classic/ui/dev_probe"} / file,
                              readText(probe / file));
   }
   REQUIRE(installed.files->rescan());

@@ -1,3 +1,4 @@
+#include <TestSupportUiPacks.hpp>
 #include <UiAddon.hpp>
 
 #include <doctest/doctest.h>
@@ -33,12 +34,13 @@ TEST_CASE("a UI addon's manifest names its screens' documents inside its folder"
 }
 
 TEST_CASE("the game's own UI maps every screen it has") {
-  std::ifstream stream{std::filesystem::path{DWE_UI_SOURCE_DIR} /
-                       "../../../content/packs/game/ui/addon.yaml"};
+  std::ifstream stream{test_support::classicUiPack() / "ui" / "addon.yaml"};
   REQUIRE(stream);
   const std::string yaml{std::istreambuf_iterator<char>{stream}, {}};
   const auto addon = parseUiAddon(yaml, "ui");
   REQUIRE_MESSAGE(addon.has_value(), addon.error().message);
+  const auto compatible = checkUiApi(*addon);
+  CHECK_MESSAGE(compatible.has_value(), (compatible ? std::string{} : compatible.error().message));
   CHECK(addon->screens.size() > 64);
   CHECK(addon->screens.at("collections").str() == "ui/collections/document");
 }

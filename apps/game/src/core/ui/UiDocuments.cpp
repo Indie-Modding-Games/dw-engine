@@ -9,6 +9,9 @@ core::Result<void> loadDocuments(ui::Ui& ui, const assets::VirtualFileSystem& fi
   if (!defaultUi) {
     return std::unexpected{defaultUi.error()};
   }
+  if (auto compatible = ui::checkUiApi(*defaultUi); !compatible) {
+    return compatible;
+  }
   for (const auto& [screen, document] : defaultUi->screens) {
     if (auto loaded = ui.loadDocument(screen, document); !loaded) {
       return loaded;

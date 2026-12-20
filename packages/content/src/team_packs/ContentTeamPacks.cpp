@@ -4,6 +4,7 @@
 #include <PlatformAppFolders.hpp>
 #include <PlatformProcess.hpp>
 
+#include <cstdlib>
 #include <format>
 #include <memory>
 #include <string>
@@ -47,6 +48,27 @@ teamPacksCandidates(const std::optional<std::filesystem::path>& executableFolder
   candidates.emplace_back(DWE_TEAM_PACKS);
 #endif
   return candidates;
+}
+
+std::optional<std::filesystem::path> givenUiPacksFolder() {
+#ifdef DWE_PACKAGE
+  return std::nullopt;
+#else
+  const char* folder = std::getenv("DWE_UI_PACKS");
+  return folder != nullptr && *folder != '\0' ? std::optional{std::filesystem::path{folder}}
+                                              : std::nullopt;
+#endif
+}
+
+std::optional<std::filesystem::path> uiPacksFolder() {
+  if (auto given = givenUiPacksFolder()) {
+    return given;
+  }
+#if defined(DWE_UI_PACKS) && !defined(DWE_PACKAGE)
+  return std::filesystem::path{DWE_UI_PACKS};
+#else
+  return std::nullopt;
+#endif
 }
 
 bool hasTeamGamePack(const std::filesystem::path& folder) {

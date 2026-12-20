@@ -3,6 +3,7 @@
 // What the tests of the labels' fit share: the skins and languages they go through, a screen with a
 // language's texts, the texts themselves and the overflows a screen reports.
 
+#include <TestSupportUiPacks.hpp>
 #include <TestSupportUserAssets.hpp>
 #include <Ui.hpp>
 #include <UiMinimap.hpp>
@@ -37,8 +38,8 @@ inline constexpr std::array<std::string_view, 4> Skins{"original", "modern", "pi
 inline constexpr const auto& Languages = testlang::ShippedLanguages;
 
 inline std::filesystem::path translationTexts(std::string_view language) {
-  return std::filesystem::path{DWE_GAME_PACK}.parent_path() /
-         std::format("{}-translation", language) / "text" / language;
+  return test_support::gamePack().parent_path() / std::format("{}-translation", language) / "text" /
+         language;
 }
 
 // With `font`, the original's font from the user's extracted content (DWE_CONTENT), when there is

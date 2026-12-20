@@ -1,3 +1,4 @@
+#include <TestSupportUiPacks.hpp>
 #include <TestSupportUserAssets.hpp>
 #include <Ui.hpp>
 #include <UiMinimap.hpp>
@@ -30,7 +31,7 @@ namespace {
 
 std::vector<std::string> documents() {
   std::vector<std::string> found;
-  const std::filesystem::path ui = std::filesystem::path{DWE_GAME_PACK} / "ui";
+  const std::filesystem::path ui = test_support::classicUiPack() / "ui";
   for (const auto& entry : std::filesystem::directory_iterator{ui}) {
     if (entry.is_directory() && std::filesystem::exists(entry.path() / "document.rml")) {
       found.push_back(entry.path().filename().string());

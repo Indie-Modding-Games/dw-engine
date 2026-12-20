@@ -6,8 +6,8 @@ name:
   en: "Game data"
   es: "Datos del juego"
 description:
-  en: "The engine's data and UI made by the team: field rules, rulesets, menus, minimap and saving. Uses the base pack's IDs."
-  es: "Datos y UI del motor hechos por el equipo: reglas del campo, rulesets, menús, minimapa y guardado. Usa los IDs del paquete base."
+  en: "The engine's data made by the team: field rules, rulesets, saving, the UI API's Lua and the fonts. Uses the base pack's IDs. The screens and skins are the ui_classic pack's."
+  es: "Datos del motor hechos por el equipo: reglas del campo, rulesets, guardado, el Lua de la API de la interfaz y las fuentes. Usa los IDs del paquete base. Las pantallas y los aspectos son del paquete ui_classic."
 dependencies:
   - id: base
     min_version: 0.1.0
@@ -98,16 +98,6 @@ schemas:
     - font/proportional_meta
   ui_font_fallbacks:
     - ui/fonts/fallbacks
-  ui_skin:
-    - ui/skins/*/skin
-  ui_skin_choice:
-    - ui/ui_skin
-  ui_addon:
-    - ui/addon
-  ui_sounds:
-    - ui/ui_sounds
-  world_map_layout:
-    - ui/world_map/layout
   ruleset_new_game:
     - rules/*/new_game
   ruleset_new_game_scene:
@@ -204,5 +194,3 @@ schemas:
     - digimon/*/animations
   species_flame:
     - digimon/*/flame
-  save_figure:
-    - ui/save_indicator/figure

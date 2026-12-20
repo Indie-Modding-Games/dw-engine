@@ -67,6 +67,10 @@ struct UiAddon {
   std::vector<assets::AssetId> documents;
 };
 
+// Whether an addon works with this engine's UI API (CurrentUiApiVersion), as its ui_api says. The
+// game checks the default UI's when it loads it and an addon's when the UI takes it.
+[[nodiscard]] core::Result<void> checkUiApi(const UiAddon& addon);
+
 // A range as text: ">=0.8.0 <1.0.0".
 [[nodiscard]] std::string uiApiRangeText(const UiApiRange& range);
 

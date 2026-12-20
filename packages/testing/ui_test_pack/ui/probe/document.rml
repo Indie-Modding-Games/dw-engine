@@ -1,0 +1,11 @@
+<rml>
+<head>
+	<title>Probe</title>
+	<style>
+		body { width: 100%; height: 100%; font-family: "Noto Sans"; }
+	</style>
+</head>
+<body>
+	<p id="text">probe</p>
+</body>
+</rml>

@@ -1,13 +1,16 @@
 # Editing menus
 
-The menus and the HUD are RmlUi documents in the `game` pack (`packages/content/packs/game/ui/`). They are edited as text and,
-in a development build, the game reloads them by itself when they are saved. Architecture in
+The menus and the HUD are RmlUi documents in the classic UI's pack, `ui_classic`
+(`packages/ui_classic/packs/ui_classic/ui/`), the dw-ui-classic repository pinned as a submodule
+(`git submodule update --init packages/ui_classic`; [where the UI lives](../architecture/ui.md#where-the-ui-lives)).
+A change is committed there and the new pin here. They are edited as text and, in a development build, the game
+reloads them by itself when they are saved. Architecture in
 [ui.md](../architecture/ui.md).
 
 ## Where everything is
 
 ```
-packages/content/packs/game/ui/
+packages/ui_classic/packs/ui_classic/ui/
   common/base.rcss           the common structure, the same in all looks: display, size, navigation
   common/ui_skin_choice.lua  the "Interface style" row of the options
   skins/modern/skin.yaml     the modern look: which sheets it puts on each screen
@@ -16,8 +19,6 @@ packages/content/packs/game/ui/
   skins/original/skin.yaml   the original look (the default one): extends the modern one, its sprite sheets
                              (images from the disc by asset id and palette) and document_classes
   skins/original/<screen>/style.rcss
-  fonts/                     fonts (.ttf/.otf) and their licenses; all are loaded. original_look.yaml
-                             describes the original-look family (see apps/docs/architecture/ui.md)
   pause_menu/document.rml    the pause menu
   pause_menu/structure.rcss  its behavior in all looks: the lists wrap around
   pause_menu/main.lua        its entry points; tabs.lua, options.lua, chart/... hold the rest
@@ -29,6 +30,9 @@ packages/content/packs/game/ui/
   ui_sounds.yaml             which sound each menu prompt plays (move, confirm, cancel): a bank from
                              sound/ and a sound from it (see apps/docs/architecture/audio.md)
 ```
+
+The fonts (`ui/fonts/`, with `original_look.yaml`) and the UI API's Lua (`ui/api/`) stay in the `game` pack
+(`packages/content/packs/game/ui/`).
 
 Each document goes in its own folder because files are read by asset id, which is the path without the extension:
 `menu.rml` and `menu.rcss` in the same folder would clash. A mod can replace any of these files with one with the same
@@ -157,17 +161,17 @@ happening, a new screen gets a sheet in every skin:
 1. In each skin, `ui/skins/<skin>/<screen>/style.rcss`, listed in that skin's `skin.yaml`:
    `screens: {<screen>: {styles: [<screen>/style]}}`. Copy the measures, colors and frames of a similar screen of
    that skin (the original's sheets cite the original game's source for each value).
-2. Run `packages/tooling/dev.sh lint` (or `python3 packages/tooling/ci/skin_coverage.py` alone, under a second).
+2. Run `python3 checks/skin_coverage.py` in the dw-ui-classic checkout (`packages/ui_classic`; under a second).
 
-**The check** (`packages/tooling/ci/skin_coverage.py`, part of `dev.sh lint` and so of the CI's lint step) walks the
-files, without a build. For every screen document and every skin of the `game` pack it asks for a sheet: in the skin's
+**The check** (dw-ui-classic's `checks/skin_coverage.py`, part of that repository's CI) walks the
+files, without a build. For every screen document and every skin of the `ui_classic` pack it asks for a sheet: in the skin's
 own `skin.yaml` (`screens.<screen>.styles`, or a replacement `document`), or in a skin of its `extends:` chain. The
 skins named in `base_skins` (the modern one) do not count for the skins that extend them: their sheets are the layer
 every look builds on, as `ui/<screen>/structure.rcss` is. So the pixel skin may take a screen's sheet from the original
 skin, which it extends, but neither takes it from the modern one. A failure names the screen, the skins without a
 sheet and the path to add.
 
-**The inherit list** (`packages/tooling/ci/skin_coverage.yaml`) holds the pairs where keeping the generic look is
+**The inherit list** (`checks/skin_coverage.yaml`) holds the pairs where keeping the generic look is
 right, each with `screen`, `skin` and `reason` (the development assets notice looks the same in every skin on
 purpose). It is not a place for debt: the screens that had no sheet of their own when the check arrived are all styled
 now, so a new screen gets its sheets instead of an entry (the check warns about entries that are styled now).
@@ -201,8 +205,8 @@ pixel and devvago skins draw with its images.
 
 ### The skin look check
 
-The coverage check asks for a sheet per skin; the skin look check (`packages/tooling/ci/skin_look.py`, also part of
-`dev.sh lint`) asks whether that sheet really gives each element its look. For every element of every screen document
+The coverage check asks for a sheet per skin; the skin look check (`checks/skin_look.py`, also part of
+dw-ui-classic's CI) asks whether that sheet really gives each element its look. For every element of every screen document
 and every skin but the base ones, it takes the rules of the generic layer (the document's own sheets, `ui/common/` and
 `ui/<screen>/structure.rcss`, and the base skins' sheets) that set a colour, a fill (background, decorator, shadow), a
 frame (borders, radius) or a font on the element, and fails on each one the skin's own sheets (its theme and screen
@@ -221,18 +225,18 @@ The model is approximate on purpose and reads the files only (a few seconds, no 
 - the base skins (`base_skins` in `skin_coverage.yaml`, the modern one) are not checked: their sheets and the
   structure sheets are the layer the other looks build on.
 
-**The list** (`packages/tooling/ci/skin_look.yaml`) holds the rules whose generic look is right under some skins, each
+**The list** (`checks/skin_look.yaml`) holds the rules whose generic look is right under some skins, each
 with `sheet` (under `ui/`), `selector` (`"*"` for every rule of the sheet), `skins` and `reason`: a picture that is the
 same in every skin (an icon, a key glyph, the map), a box measured from the original game. Entries whose reason is
 `baseline` are debt from before the check: restyle them in the skin and remove the entry. The check warns about
-entries that reach nothing unstyled now. `python3 packages/tooling/ci/skin_look.py --all` prints the listed findings
+entries that reach nothing unstyled now. `python3 checks/skin_look.py --all` prints the listed findings
 too, to work through the debt.
 
 ## Testing
 
 - `packages/tooling/dev.sh run -- --ui-demo --content <extracted content>` opens the UI demo with the minimap of a map
   (`--map <id>`) and a player who walks around; the `menu` action (Tab, north button) opens the menu. Editing and
-  saving a `.rml`, `.rcss` or `.lua` in `packages/content/packs/game/ui/` reloads it at once.
+  saving a `.rml`, `.rcss` or `.lua` in `packages/ui_classic/packs/ui_classic/ui/` reloads it at once.
 - RML, RCSS and Lua errors appear in the log with the file and line.
 - `dwe_ui_tests` walks through the pause menu with keyboard, controller and mouse; if the ids of its elements are
   changed, its tests have to be updated.

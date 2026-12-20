@@ -1,0 +1,4 @@
+[submodule "ui_classic"]
+	path = packages/ui_classic
+	url = https://github.com/Indie-Modding-Games/dw-ui-classic.git
+	branch = main

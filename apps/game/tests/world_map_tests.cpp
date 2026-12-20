@@ -1,6 +1,7 @@
 #include <FieldScriptWarps.hpp>
 #include <MapDocument.hpp>
 #include <MapTable.hpp>
+#include <TestSupportUiPacks.hpp>
 
 #include <doctest/doctest.h>
 
@@ -186,7 +187,7 @@ TEST_CASE("M opens the island map where the player walks freely and M or cancel 
 }
 
 TEST_CASE("the game pack's island layout reads and places every map name of the original once") {
-  std::ifstream stream{std::filesystem::path{DWE_GAME_PACK} / "ui/world_map/layout.yaml"};
+  std::ifstream stream{dwe::test_support::classicUiPack() / "ui/world_map/layout.yaml"};
   REQUIRE(stream.good());
   const std::string text{std::istreambuf_iterator<char>{stream}, std::istreambuf_iterator<char>{}};
   const auto layout = dwe::app::parseWorldMapLayout(text);

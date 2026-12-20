@@ -55,9 +55,14 @@ SHARED_DATA = (*CONTENT_DATA, NETPLAY_SCHEMA)
 # folder, DWE_GAME_PACK or dwe_test_packs), so a change to them affects those packages and not their dependents.
 PACK_DATA = ("packages/content/packs/", "packages/content/ui_original/")
 PACK_READER = re.compile(r"packages/content/(?:packs|ui_original)\b|\bDWE_GAME_PACK\b|\bdwe_test_packs\b")
-# The data a screen shows: the UI packs, every pack's UI, texts, localization and fonts, the translations.
-SCREEN_DATA = re.compile(r"^packages/content/(?:ui_original/|packs/(?:ui/|[^/]+-translation/|[^/]+/(?:ui|text|"
-                         r"localization|font)/))")
+# The UI's packs (the classic UI, a submodule): data like the packs, read only by the packages whose build file names
+# them (DWE_UI_PACKS, dwe_test_ui_packs), so a UI change affects those packages and not the engine.
+UI_DATA = ("packages/ui_classic",)
+UI_READER = re.compile(r"\bDWE_UI_PACKS\b|\bdwe_test_ui_packs\b")
+# The data a screen shows: the UI's packs, the UI packs, every pack's UI, texts, localization and fonts, the
+# translations.
+SCREEN_DATA = re.compile(r"^(?:packages/ui_classic(?:/|$)|packages/content/(?:ui_original/|packs/(?:ui/|"
+                         r"[^/]+-translation/|[^/]+/(?:ui|text|localization|font)/)))")
 UI_PACKAGE = "ui_rmlui"
 # A change here may affect every package: the build, the toolchain, the vendored libraries, the shared tests and the
 # data schemas.
@@ -84,6 +89,8 @@ class Package:
     layer: str = ""
     # Its tests read the packs (PACK_DATA).
     reads_packs: bool = False
+    # It reads the UI's packs (UI_DATA).
+    reads_ui: bool = False
 
 
 def folders_of(packages: dict[str, Package]) -> dict[str, str]:
@@ -155,6 +162,7 @@ def find_packages(root: Path) -> dict[str, Package]:
         deps |= {owner for owner in (owner_of(ref, by_folder) for ref in references) if owner}
         packages[name].deps = deps - {name}
         packages[name].reads_packs = bool(PACK_READER.search(text))
+        packages[name].reads_ui = bool(UI_READER.search(text))
     packages[REPO] = Package(REPO, ".", False)
     return packages
 
@@ -211,6 +219,7 @@ def inputs_of(packages: dict[str, Package], names: set[str]) -> list[str]:
     one of them reads them."""
     folders = {packages[name].folder for name in names}
     data = {path for name in names if packages[name].reads_packs for path in PACK_DATA}
+    data |= {path for name in names if packages[name].reads_ui for path in UI_DATA}
     return sorted(folders | {path.rstrip("/") for path in (*GLOBAL_INPUTS, *data)})
 
 
@@ -230,6 +239,10 @@ def affected_by(packages: dict[str, Package], changed: list[str], part: str = ""
             if part != "code":
                 readers |= {name for name, package in packages.items() if package.reads_packs}
             continue
+        if path.startswith(UI_DATA):
+            if part != "code":
+                readers |= {name for name, package in packages.items() if package.reads_ui}
+            continue
         owner = owner_of(path, by_folder)
         if part == "code" and is_test_source(path, packages[owner] if owner else None):
             continue
@@ -243,7 +256,7 @@ def ui_tests(packages: dict[str, Package], changed: list[str]) -> str:
     """full when the change can affect what the screens show, else smoke."""
     if any(SCREEN_DATA.match(path) for path in changed):
         return "full"
-    code = [path for path in changed if not path.startswith(PACK_DATA)]
+    code = [path for path in changed if not path.startswith((*PACK_DATA, *UI_DATA))]
     return "full" if UI_PACKAGE in affected_by(packages, code) else "smoke"
 
 

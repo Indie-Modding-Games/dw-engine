@@ -1,3 +1,4 @@
+#include <TestSupportUiPacks.hpp>
 #include <UiContract.hpp>
 #include <UiContractEntry.hpp>
 #include <UiLook.hpp>
@@ -147,13 +148,13 @@ struct ScriptMatch {
   std::string second;
 };
 
-// The scripts an entry of a list names, relative to the pack's ui/ folder: the file itself, or
-// every Lua file under a folder.
+// The scripts an entry of a list names, relative to the classic UI pack's ui/ folder: the file
+// itself, or every Lua file under a folder.
 std::vector<std::string> scriptsOf(std::string_view entry) {
   if (!entry.ends_with('/')) {
     return {std::string{entry}};
   }
-  const std::filesystem::path ui = std::filesystem::path{DWE_GAME_PACK} / "ui";
+  const std::filesystem::path ui = test_support::classicUiPack() / "ui";
   std::vector<std::string> scripts;
   for (const std::filesystem::path& file : filesUnder(ui / entry, ".lua")) {
     scripts.push_back(file.lexically_relative(ui).generic_string());
@@ -164,7 +165,7 @@ std::vector<std::string> scriptsOf(std::string_view entry) {
 
 void appendMatches(std::vector<ScriptMatch>& matches, std::string_view screen,
                    const std::string& file, const std::regex& pattern) {
-  const std::string text = readText(std::filesystem::path{DWE_GAME_PACK} / "ui" / file);
+  const std::string text = readText(test_support::classicUiPack() / "ui" / file);
   for (std::sregex_iterator found{text.begin(), text.end(), pattern};
        found != std::sregex_iterator{}; ++found) {
     matches.push_back(
@@ -244,7 +245,7 @@ TEST_CASE("every setting a screen's scripts read and every name they send is in 
 TEST_CASE("the battle's, the versus' and the story's screens read and ask the game only through "
           "the UI API") {
   const std::regex raw{R"(ui\.(setting|send|report)\s*\()"};
-  const std::filesystem::path ui = std::filesystem::path{DWE_GAME_PACK} / "ui";
+  const std::filesystem::path ui = test_support::classicUiPack() / "ui";
   for (const std::string_view entry : ApiOnlyScripts) {
     for (const std::string& file : scriptsOf(entry)) {
       CHECK_MESSAGE(!std::regex_search(readText(ui / file), raw),

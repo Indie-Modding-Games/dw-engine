@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the nine weather icons of each UI skin (packages/content/packs/game/ui/skins/<skin>/assets/weather/<kind>.png):
+"""Draws the nine weather icons of each UI skin (packages/ui_classic/packs/ui_classic/ui/skins/<skin>/assets/weather/<kind>.png):
 clear, cloudy, light and heavy rain, light and heavy snow, fog, storm and wind, our own art. The shapes are the same for
 every skin; each skin draws them its own way: modern flat and smooth, devvago bold with a dark outline, original as
 flat 16-pixel sprites in the original's text colours with a drop shadow, pixel as 16-pixel sprites with a black rim and
@@ -261,7 +261,7 @@ def write_png(path, pixels):
 
 def main():
     root = Path(sys.argv[1]) if len(sys.argv) > 1 else \
-        Path(__file__).resolve().parents[2] / "content" / "packs" / "game" / "ui" / "skins"
+        Path(__file__).resolve().parents[2] / "ui_classic" / "packs" / "ui_classic" / "ui" / "skins"
     for skin, style in STYLES.items():
         folder = root / skin / "assets" / "weather"
         folder.mkdir(parents=True, exist_ok=True)

@@ -1,5 +1,6 @@
 #include <FileSystem.hpp>
 #include <RmlUiBackend.hpp>
+#include <TestPackMount.hpp>
 #include <Ui.hpp>
 #include <VirtualFileSystem.hpp>
 
@@ -41,15 +42,11 @@ struct Content {
   // Mounts the packs with the test's document: TextFitHead and then `document`.
   const assets::VirtualFileSystem& mount(std::string_view document) {
     memory.addFile("packs/tests/ui/fit/document.rml", std::string{TextFitHead}.append(document));
-    const auto location = [this](std::string_view root) {
-      return assets::PackLocation{
-          .fileSystem = &memory, .root = std::string{root}, .origin = assets::PackOrigin::Engine};
-    };
-    const std::array locations{location("packs/base"), location("packs/game"),
-                               location("packs/tests")};
-    auto mounted = assets::VirtualFileSystem::mount(locations);
-    REQUIRE_MESSAGE(mounted.has_value(), mounted.error().message);
-    files = std::make_unique<assets::VirtualFileSystem>(std::move(*mounted));
+    files = test_support::mountTestPacks(
+        std::array{test_support::enginePack(memory, "packs/base"),
+                   test_support::enginePack(memory, "packs/game"),
+                   test_support::enginePack(memory, std::string{fixture::ClassicUiRoot}),
+                   test_support::enginePack(memory, "packs/tests")});
     return *files;
   }
 };

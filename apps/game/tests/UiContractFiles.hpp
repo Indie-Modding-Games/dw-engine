@@ -1,5 +1,6 @@
 #pragma once
 
+#include <TestSupportUiPacks.hpp>
 #include <UiSkin.hpp>
 
 #include <doctest/doctest.h>
@@ -38,9 +39,10 @@ inline std::vector<std::filesystem::path> filesUnder(const std::filesystem::path
   return files;
 }
 
-// The roots the skin and script walks cover: every pack and every test mod.
-inline std::array<std::filesystem::path, 2> contentRoots() {
-  return {std::filesystem::path{DWE_PACKS_DIR}, std::filesystem::path{DWE_TEST_MODS_DIR}};
+// The roots the skin and script walks cover: every pack, the UI's packs and every test mod.
+inline std::array<std::filesystem::path, 3> contentRoots() {
+  return {std::filesystem::path{DWE_PACKS_DIR}, test_support::uiPacksFolder(),
+          std::filesystem::path{DWE_TEST_MODS_DIR}};
 }
 
 // Every skin folder: a folder with a skin.yaml under some pack's ui/skins/.

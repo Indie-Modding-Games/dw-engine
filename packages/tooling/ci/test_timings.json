@@ -8,8 +8,6 @@
   "architecture checks: feature_map": 0.1,
   "architecture checks: layout_rules": 0.1,
   "architecture checks: module_lint": 0.2,
-  "architecture checks: skin_coverage": 0.1,
-  "architecture checks: skin_look": 0.1,
   "assets": 4.0,
   "assets.disc": 0.1,
   "audio": 1.7,

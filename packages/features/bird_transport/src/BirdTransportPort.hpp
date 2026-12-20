@@ -14,7 +14,7 @@ class StoryScenes;
 
 namespace dwe::features::bird_transport {
 
-// The document the talk shows (packages/content/packs/game/ui/bird_transport).
+// The document the talk shows (packages/ui_classic/packs/ui_classic/ui/bird_transport).
 inline constexpr std::string_view BirdTransportDocument = "bird_transport";
 
 // What the game asks of the bird transport: the story opens it, the frame updates it and the

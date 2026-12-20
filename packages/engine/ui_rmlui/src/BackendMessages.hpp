@@ -28,8 +28,6 @@ inline constexpr std::string_view BitmapFontLoaded =
 inline constexpr std::string_view TextFontChanged = "ui: original look text font: {}";
 
 // Turning a UI addon or a plugin on (addons/UiAddons.cpp).
-inline constexpr std::string_view UiAddonWantsOtherApi =
-    "the addon {} works with the UI API {}, and the game has {}";
 inline constexpr std::string_view UiAddonNotUi = "{} is a plugin, not a whole UI";
 inline constexpr std::string_view UiAddonNotPlugin = "{} is a whole UI, not a plugin";
 inline constexpr std::string_view UiAddonFailed = "the UI addon {} cannot load: {}";

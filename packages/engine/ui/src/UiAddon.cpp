@@ -236,6 +236,15 @@ core::Result<UiAddon> readUiAddon(const assets::VirtualFileSystem& files, std::s
   return parseUiAddon(*text, folder);
 }
 
+core::Result<void> checkUiApi(const UiAddon& addon) {
+  if (!addon.uiApi.contains(CurrentUiApiVersion)) {
+    return core::fail(core::formatMessage(messages::UiAddonWantsOtherApi, addon.id,
+                                          uiApiRangeText(addon.uiApi),
+                                          uiApiVersionText(CurrentUiApiVersion)));
+  }
+  return {};
+}
+
 std::string uiApiRangeText(const UiApiRange& range) {
   return std::format(">={} <{}", uiApiVersionText(range.minimum), uiApiVersionText(range.below));
 }

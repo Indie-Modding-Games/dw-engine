@@ -53,4 +53,6 @@ endif()
 if(BUILD_TESTING)
     target_compile_definitions(dwe_ui_contract_tests
         PRIVATE DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/packages/content/packs/game")
+    # The classic UI's scripts use the command constants too.
+    target_link_libraries(dwe_ui_contract_tests PRIVATE dwe_test_ui_packs)
 endif()

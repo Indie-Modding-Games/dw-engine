@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the modern skin's need icons (packages/content/packs/game/ui/skins/modern/assets/need_icons.png) for the shared
+"""Draws the modern skin's need icons (packages/ui_classic/packs/ui_classic/ui/skins/modern/assets/need_icons.png) for the shared
 need bubble styles (ui/hud/need_bubble.rcss): meal, toilet, tiredness drop, first aid, sickness, the low HP heart and
 MP orb, the scold mark, the evolving arrows and the sleep's three "Z". The skins with the original's pictures use those
 under the same sprite names; these stand in where a skin has none. Our own pixel art in the pixel skin's palette, each
@@ -141,7 +141,7 @@ def paint(pixels, drawing, x0, y0):
 
 def main():
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[3] / (
-        "packages/content/packs/game/ui/skins/modern/assets/need_icons.png")
+        "packages/ui_classic/packs/ui_classic/ui/skins/modern/assets/need_icons.png")
     side = art.CELL * art.SCALE
     width, height = side * 10, side
     pixels = [[0] * (width * 4) for _ in range(height)]

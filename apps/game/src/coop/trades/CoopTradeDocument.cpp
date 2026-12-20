@@ -1,5 +1,5 @@
-// The trade document (packages/content/packs/game/ui/coop_trade): the ask, the bag, both offers
-// and both confirmations, as CoopTrades publishes them.
+// The trade document (packages/ui_classic/packs/ui_classic/ui/coop_trade): the ask, the bag, both
+// offers and both confirmations, as CoopTrades publishes them.
 #include <BagView.hpp>
 #include <InventoryAdapter.hpp>
 #include <NameKeys.hpp>

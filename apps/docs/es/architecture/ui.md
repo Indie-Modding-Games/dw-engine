@@ -63,7 +63,7 @@ Se destruyen al revés: `Ui` (suelta sus texturas en el renderer), `UiRenderer`,
 ### Pantallas e interfaz por defecto
 
 El juego pide **pantallas** (`hud`, `pause_menu`, `partner_menu`...) y la interfaz activa decide qué documento las
-enseña. La interfaz por defecto se describe en `packages/content/packs/game/ui/addon.yaml` (esquema
+enseña. La interfaz por defecto se describe en `packages/ui_classic/packs/ui_classic/ui/addon.yaml` (esquema
 `packages/content/schemas/ui_addon.schema.json`): nombra el documento de cada pantalla, y el juego lo carga con el nombre de la
 pantalla (`ui::readUiAddon` + `loadDocument`). Un test comprueba que cada `ui/<carpeta>/document.rml` del paquete está
 ahí, salvo `ui/dev_assets`, que carga `DevAssetsBanner`.
@@ -74,6 +74,31 @@ siguen con el documento de su nombre, y `clearScreenMap` vuelve a la interfaz po
 `isVisible`, las llamadas que leen o cambian elementos de un documento, la tecla del menú y el `ui.show` de los
 scripts leen el nombre igual: primero como pantalla, luego como documento. Así las ~180 llamadas del juego que ya usan
 el nombre de la pantalla no cambian.
+
+### Dónde vive la interfaz
+
+El motor y las pantallas están separados. El motor (`packages/engine/ui`) tiene el backend de RmlUi, el Lua en sandbox,
+la API Lua/DOM y el contrato; el paquete del juego guarda el Lua de la API de la interfaz (`ui/api/`) y las fuentes
+(`ui/fonts/`). Las pantallas, su Lua y los cuatro aspectos son la interfaz clásica, su propio paquete `ui_classic`, en
+el repositorio `Indie-Modding-Games/dw-ui-classic`. dwe fija ese repositorio como submódulo en `packages/ui_classic`
+(`git submodule update --init packages/ui_classic`).
+
+- **Dónde la encuentra el motor.** `DWE_UI_PACKS` de CMake nombra la carpeta de los paquetes de la interfaz (por
+  defecto la `packs/` del submódulo). Una compilación de desarrollo la monta con los paquetes del equipo del árbol de
+  fuentes (`content::uiPacksFolder`). La variable de entorno `DWE_UI_PACKS` le da a una compilación de desarrollo otra
+  carpeta, como un checkout de dw-ui-classic que se está editando; sus paquetes van sobre cualquier carpeta de
+  contenido y reemplazan a los del mismo nombre. Un paquete instala los paquetes de la interfaz junto a los del equipo
+  (`packs/ui_classic.pak`), y `cook_team_packs.sh` rechaza un paquete sin él.
+- **Qué API necesita.** El `addon.yaml` de la interfaz por defecto declara el rango de la API de la interfaz para el
+  que está escrita (`ui_api`), y el juego lo comprueba al cargarla (`ui::checkUiApi`), como comprueba el de un addon.
+  Una interfaz escrita para otra versión mayor se rechaza antes de cargar ningún documento.
+- **Los tests.** Los tests del propio motor usan la interfaz más pequeña, `packages/testing/ui_test_pack` (una
+  pantalla y su `addon.yaml`). Los tests de pantallas muestran la interfaz clásica desde `DWE_UI_PACKS` y enlazan
+  `dwe_test_ui_packs` (`packages/testing/support/src/TestSupportUiPacks.hpp`); `DWE_UI_PACKS` y `DWE_GAME_PACK` del
+  entorno apuntan un programa de tests compilado aquí a otro checkout, que es como los corre el CI de la interfaz
+  clásica.
+- **Qué recompila un cambio de interfaz.** `packages/tooling/packages.py` trata `packages/ui_classic` como datos: subir
+  el submódulo afecta solo a los paquetes que lo leen (`DWE_UI_PACKS`, `dwe_test_ui_packs`), no al motor.
 
 ### Addons de interfaz
 
@@ -1137,7 +1162,7 @@ Decisiones del responsable de diseño sobre el nombre del mapa (ver la [ficha de
 
 ### El aspecto `original`
 
-`packages/content/packs/game/ui/skins/original/` extiende el moderno y redibuja cada pantalla con la disposición, los colores
+`packages/ui_classic/packs/ui_classic/ui/skins/original/` extiende el moderno y redibuja cada pantalla con la disposición, los colores
 y las proporciones del original, nítida a cualquier resolución: un píxel del original son 3dp (sus 240 líneas sobre
 los 720dp de la UI), así que cada medida es un número entero de píxeles por 3. Las primitivas (marcos, barras,
 degradados, rellenos) son RCSS; los iconos y sprites salen de las imágenes que extrae `dwx extract` y agranda su

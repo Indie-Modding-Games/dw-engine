@@ -44,7 +44,7 @@ float lines(const Screen& screen, std::string_view id) {
 std::unique_ptr<Screen> probeScreen(std::string_view language, std::string_view blocks) {
   const std::string document = probe(language, blocks);
   auto screen = std::make_unique<Screen>("probe", language, [&](assets::MemoryFileSystem& memory) {
-    memory.addFile("packs/game/ui/probe/document.rml", document);
+    memory.addFile("packs/ui_classic/ui/probe/document.rml", document);
   });
   screen->ui->show("probe");
   screen->frames(2);
@@ -107,7 +107,7 @@ TEST_CASE("a fallback chain that names no face or a scale that is not positive i
 
 TEST_CASE("the fonts draw every alphabet of the nine languages, and nothing else is promised") {
   const Screen screen{"probe_fonts", "en", [](assets::MemoryFileSystem& memory) {
-                        memory.addFile("packs/game/ui/probe_fonts/document.rml",
+                        memory.addFile("packs/ui_classic/ui/probe_fonts/document.rml",
                                        "<rml><body></body></rml>");
                       }};
   CHECK(screen.ui->fontsDraw("Ação, Größe, Français, Español"));

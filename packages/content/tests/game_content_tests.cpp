@@ -4,6 +4,7 @@
 #include <DevAssetSources.hpp>
 #include <GameContent.hpp>
 #include <TempFolder.hpp>
+#include <TestSupportUiPacks.hpp>
 #include <TestSupportUserAssets.hpp>
 
 #include <doctest/doctest.h>
@@ -167,7 +168,7 @@ TEST_CASE("GameContent takes a pack id from the earlier of two extracted content
 
 TEST_CASE("the game pack's dev assets banner shows the banner key, in English and Spanish") {
   const std::filesystem::path pack{DWE_GAME_PACK};
-  CHECK(fileText(pack / "ui/dev_assets/document.rml")
+  CHECK(fileText(dwe::test_support::classicUiPack() / "ui/dev_assets/document.rml")
             .contains(std::format("text-key=\"{}\"", dwe::content::DevAssetsBannerKey)));
   // The key is <table>.<entry>: the entry is in the table of each language.
   const std::string_view key = dwe::content::DevAssetsBannerKey;
