@@ -166,9 +166,8 @@ urgent fix follows the same path: a pull request to `main`, its test release, an
 ### CI caches
 
 Each `main` job saves to the Actions cache what the next run can reuse, and
-pull requests read them. A pull request saves only the compiler cache entries it compiled itself, on top of `main`'s
-(`.github/actions/pr-ccache`, `packages/tooling/ci/ccache_delta.sh`): GitHub keeps them in the pull request's scope, where
-`main` and other pull requests never see them, one copy per job, and `cleanup.yml` deletes them when it closes (and once a day, for a fork's). The package ones (vcpkg, ccache and xwin for each computer) are saved by the `game` job, which with
+pull requests read them. Pull requests save none: with the precompiled headers (`DWE_PCH`) ccache caches nothing, so
+`ci.yml`'s `linux`, `windows` and `perf` jobs build clean, in unity batches (`DWE_UNITY`). The package ones (vcpkg, ccache and xwin for each computer) are saved by the `game` job, which with
 promotion runs in the full builds and every Monday:
 
 | Cache | Key | What it saves |
@@ -179,9 +178,6 @@ promotion runs in the full builds and every Monday:
 | Game objects (ccache), per computer | one per run; the earlier ones are deleted before saving it, and it only saves the objects that run built or reused (those from earlier commits filled the limit and evicted the vcpkg ones) | 12–20 min of building, except the files that changed. The package's tree (`DWE_BUILD_COMMIT`) is received only by `bug_reporter.cpp`, so it does not invalidate the rest of the game. The pull requests' `package` jobs start from it |
 | MSVC libraries and Windows SDK (xwin) | the image's Dockerfile | ~1 min of download |
 | libc++ and Intel MoltenVK for the Intel Mac package (`macos-cross-x64`) | the LLVM version and `packages/tooling/package/macos_cross_libs.sh` | building Intel's libc++ on every run; `.github/actions/macos-tools` saves it on `main`, the `package` jobs only read it |
-| Objects of the pull requests' checks (`ccache-ci-linux`, `ccache-ci-windows`) | one per run; the `pr-caches` job saves them, only with the objects that run used. Its size limit (4 GB) leaves room for a whole build: at 1 GB ccache evicted, while building, entries the build still needed | so that `linux` and `windows` build only what the pull request changed |
-| Game objects of a promoted merge (`ccache-release-linux-x86_64`, `-windows-x86_64`) | as the game objects; `release-caches` builds those two packages again when the merge was promoted, as the `game` job does not run | without it the `package` jobs started from the last full build's objects and compiled more of the game with every merge |
-| A pull request's own objects (`ccache-pr-<job>-<number>-`) | one per job; only the entries its build wrote or hit that `main`'s copy lacks | the next push compiles only what changed since the previous one |
 
 **Cache budget.** GitHub keeps 10 GB of caches per repository and past that evicts the least recently used, whatever
 they hold: a merge's Android caches, saved last, once evicted the `linux` check's and every pull request's `linux` job

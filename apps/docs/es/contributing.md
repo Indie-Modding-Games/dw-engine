@@ -23,7 +23,7 @@
   |---|---|
   | Pull request en borrador | `linux`: formato y lint de los archivos cambiados y la compilación debug (avisos como errores) de los paquetes a los que llega el cambio; `linux-test (1..6)`: sus pruebas, en seis partes en seis máquinas; `launcher` y `mapper` cuando cambiaron |
   | Pull request listo para revisión | lo mismo, más `windows` (la compilación cruzada con clang-cl, pruebas compiladas pero no ejecutadas), `launcher-version`, `android-configure` cuando cambian un archivo de CMake, los presets o las dependencias, todo el flujo `android` cuando cambian las entradas de Android, `launcher (windows)` y `release-dry-run` cuando cambian el lanzador o los scripts de publicación, y `perf` cuando el cambio toca lo que mide o lleva la etiqueta `perf` |
-  | Cola de fusión | `linux`, `linux-test`, `windows` y `launcher-version` otra vez sobre el commit aplastado, y `package (<ordenador>)`: los paquetes del juego de la versión para Linux y Windows, y macOS Apple silicon cuando el cambio toca la compilación de macOS. La fusión publica esos mismos archivos |
+  | Cola de fusión | `package (<ordenador>)`: los paquetes del juego de la versión para Linux y Windows, y macOS Apple silicon cuando el cambio toca la compilación de macOS (la fusión publica esos mismos archivos), y `launcher-version`. `linux` y `linux-test` vuelven a correr sobre el commit aplastado solo si ninguna ejecución del pull request pasó ese mismo árbol (main se movió desde entonces); `windows` solo si no se compila el paquete de Windows |
   | Cada noche (y a mano) | todo sobre `main`: todas las pruebas, `perf` y las comprobaciones del lanzador y del editor de mapas |
   | Cada lunes | `platform-check.yml` (clang-tidy, el sitio de documentación, las pruebas en un Windows real) y la compilación completa de `release.yml` sin publicar, Mac Intel incluido |
 
@@ -34,9 +34,9 @@
   `full-ci`. Un cambio solo en los scripts de publicación y empaquetado corre solo sus propias pruebas (el paquete
   `repo` y `launcher`). Los datos de los packs de contenido no son una entrada global: un cambio ahí corre los
   paquetes que leen los packs. Un cambio que no puede alterar lo que muestra una pantalla corre solo la primera
-  porción de las pruebas `ui` (`packages.py ui-tests`). Cada ejecución guarda las entradas de la caché del compilador
-  que compiló, así el siguiente push del mismo pull request compila solo lo que cambió desde entonces; se borran
-  cuando el pull request se cierra.
+  porción de las pruebas `ui` (`packages.py ui-tests`). Los pull requests y la cola de fusión compilan en lotes unity
+  (`DWE_UNITY`), la noche cada fuente por separado; ninguna ejecución guarda caché del compilador, porque con las
+  cabeceras precompiladas ccache no guarda nada.
   El juego para Mac Intel nunca se compila para un pull request ni en la cola de fusión: solo en las compilaciones
   completas (a mano y cada lunes) y cuando una prerelease se promueve a estable
   ([Publicar una versión](modules/apps/launcher.md#publicar-una-versión)). El launcher igual se actualiza en los Mac
