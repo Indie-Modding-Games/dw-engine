@@ -1,6 +1,6 @@
-#include <CoreLog.hpp>
 #include <DpScale.hpp>
 #include <RmlUiBackend.hpp>
+#include <UiHostTypes.hpp>
 
 #include <RmlUi/Core/Core.h>
 
@@ -23,38 +23,38 @@ bool rmlInUse() {
 
 } // namespace
 
-core::Result<std::unique_ptr<RmlUiBackend>> RmlUiBackend::create(const UiDesc& desc) {
-  if (desc.files == nullptr) {
-    return core::fail("the UI needs a file system");
-  }
+Result<std::unique_ptr<RmlUiBackend>> RmlUiBackend::create(const BackendDesc& desc,
+                                                           const script::ScriptLimits& scripts) {
   if (rmlInUse()) {
-    return core::fail("there may be only one UI at a time");
+    return fail("there may be only one UI at a time");
   }
-  auto vm = script::ScriptVm::create(desc.scripts);
+  auto vm = script::ScriptVm::create(scripts);
   if (!vm) {
     return std::unexpected{vm.error()};
   }
   auto core = std::make_unique<UiCore>(desc, std::move(*vm));
   core->desc.scale = validScale(desc.scale).value_or(1.0F);
-  core->rml.scripting =
-      std::make_unique<Scripting>(*core->rml.vm, scriptHostOf(*core), core->rml.trust);
+  core->rml.scripting = std::make_unique<Scripting>(*core->rml.vm, scriptHostOf(*core),
+                                                    core->rml.trust, core->host.log);
   if (auto started = startUi(*core); !started) {
     return std::unexpected{started.error()};
   }
-  core::logInfo("RmlUi {} started", Rml::GetVersion());
+  core->host.log.info("RmlUi {} started", Rml::GetVersion());
   return std::unique_ptr<RmlUiBackend>{new RmlUiBackend{std::move(core)}};
 }
 
-core::Result<std::unique_ptr<Ui>> RmlUiBackend::createUi(const UiDesc& desc) {
-  auto backend = create(desc);
-  if (!backend) {
-    return std::unexpected{backend.error()};
-  }
-  return std::make_unique<Ui>(std::move(*backend));
+BackendCreate RmlUiBackend::entry(script::ScriptLimits scripts) {
+  return [scripts](const BackendDesc& desc) -> Result<std::unique_ptr<Backend>> {
+    auto backend = create(desc, scripts);
+    if (!backend) {
+      return std::unexpected{backend.error()};
+    }
+    return std::unique_ptr<Backend>{std::move(*backend)};
+  };
 }
 
-RmlUiBackend& RmlUiBackend::of(const Ui& ui) {
-  return static_cast<RmlUiBackend&>(ui.backend());
+RmlUiBackend& RmlUiBackend::of(Backend& backend) {
+  return static_cast<RmlUiBackend&>(backend);
 }
 
 RmlUiBackend::RmlUiBackend(std::unique_ptr<UiCore> core)

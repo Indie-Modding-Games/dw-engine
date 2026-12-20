@@ -1,6 +1,6 @@
 #pragma once
 
-#include <UiDesc.hpp>
+#include <UiBackendEntry.hpp>
 
 #include <memory>
 
@@ -27,16 +27,16 @@ struct DocumentLayout {
 // interfaces and factory are global. Documents hold Lua references, and Lua holds pointers into
 // RmlUi: on the way out the documents go first, then Lua, then RmlUi.
 struct UiCore {
-  UiCore(const UiDesc& uiDesc, std::unique_ptr<script::ScriptVm> scripts);
+  UiCore(const BackendDesc& backendDesc, std::unique_ptr<script::ScriptVm> scripts);
   ~UiCore();
   UiCore(const UiCore&) = delete;
   UiCore& operator=(const UiCore&) = delete;
   UiCore(UiCore&&) = delete;
   UiCore& operator=(UiCore&&) = delete;
 
-  UiDesc desc;
+  BackendDesc desc;
+  const UiHost& host;
   RmlRuntime rml;
-  UiTexts texts;
   SkinState look;
   Documents documents;
   CommandQueue queue;
@@ -51,7 +51,7 @@ struct UiCore {
 
 // Starts RmlUi with the UI's interfaces, decorators, fonts, Lua API and texts, and the context the
 // documents live in, at the window's size, in the default skin. The scripting goes in first.
-[[nodiscard]] core::Result<void> startUi(UiCore& ui);
+[[nodiscard]] Result<void> startUi(UiCore& ui);
 // The window's size in pixels: the context's dimensions and its pixels per dp.
 void applySize(UiCore& ui, int width, int height);
 // Shows a screen's document; a modal one takes the navigation.

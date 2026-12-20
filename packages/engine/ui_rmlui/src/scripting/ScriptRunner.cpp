@@ -1,6 +1,7 @@
 #include "scripting/ScriptRunner.hpp"
 
 #include <ScriptLuaStack.hpp>
+#include <UiHostTypes.hpp>
 
 #include <algorithm>
 
@@ -49,15 +50,15 @@ int buildEnvironment(lua_State* state) {
 
 } // namespace
 
-core::Result<sol::protected_function> ScriptRunner::compile(std::string_view source,
-                                                            std::string_view chunkName,
-                                                            const sol::environment& environment) {
+Result<sol::protected_function> ScriptRunner::compile(std::string_view source,
+                                                      std::string_view chunkName,
+                                                      const sol::environment& environment) {
   // Text only: precompiled bytecode is not checked by Lua and could break out of the sandbox.
   const script::ScriptCall scope{*vm_};
   sol::load_result loaded = scope.lua().load(source, std::string{chunkName}, sol::load_mode::text);
   if (!loaded.valid()) {
     const sol::error error = loaded;
-    return core::fail(error.what());
+    return fail(error.what());
   }
   sol::protected_function function = loaded;
   sol::set_environment(environment, function);
@@ -70,7 +71,7 @@ sol::environment ScriptRunner::newEnvironment() {
   lua_pushcfunction(state, buildEnvironment);
   if (lua_pcall(state, 0, 1, 0) != LUA_OK) {
     lua_pop(state, 1);
-    core::logError("ui: no memory left for a document's scripts");
+    log_->error("ui: no memory left for a document's scripts");
     return sol::environment{scope.lua(), sol::create};
   }
   sol::environment environment{state, -1};

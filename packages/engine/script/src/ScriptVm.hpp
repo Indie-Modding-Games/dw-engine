@@ -40,6 +40,15 @@ struct VmState;
 
 inline constexpr std::size_t MebiByte = std::size_t{1024} * 1024;
 
+// A script asset as its caller read it: the pack whose file won, the file's path in that pack and
+// its extension, and its bytes (runScriptSource).
+struct ScriptSource {
+  std::string_view pack;
+  std::string_view file;
+  std::string_view extension;
+  std::span<const std::byte> bytes;
+};
+
 // What a script may use, so a broken or hostile mod cannot hang or exhaust the game. A call that
 // runs out of instructions or time is stopped with an error; one that runs out of memory gets a
 // memory error. The instructions decide where a runaway script stops, the same on every machine;
@@ -170,5 +179,11 @@ private:
   detail::VmState* vm_;
   std::size_t previousOwner_;
 };
+
+// Runs a script asset its caller read and checked itself in a VM (ScriptVm::runAsset without the
+// file system: a UI backend reads the packs through its host). Fails as runAsset does for a file
+// that is not Lua or is too large; reloadChanged() does not run it again.
+core::Result<void> runScriptSource(ScriptVm& vm, const assets::AssetId& id,
+                                   const ScriptSource& source);
 
 } // namespace dwe::script

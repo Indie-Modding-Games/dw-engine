@@ -20,6 +20,7 @@
 #include <string_view>
 #include <vector>
 
+#include "BridgeOverPacks.hpp"
 #include "TestSupportKtx2.hpp"
 #include "game_pack_fixture.hpp"
 #include "rendering/RenderBridge.hpp"
@@ -296,8 +297,8 @@ TEST_CASE("a grey image is a light grey silhouette: its shading kept, its alpha 
         rgba(GreyToneLightest, GreyToneLightest, GreyToneLightest, 255));
 
   // The same image in its natural tone is a separate texture, left as it was.
-  TextureSources sources{*packs.files};
-  RenderBridge bridge{sources, nullptr};
+  BridgeOverPacks over{*packs.files};
+  RenderBridge& bridge = over.bridge;
   Rml::Vector2i size;
   const Rml::TextureHandle natural = bridge.LoadTexture(size, "/texture/sheet.png?palette=1");
   const Rml::TextureHandle silhouette =
@@ -325,8 +326,8 @@ TEST_CASE(
 TEST_CASE(
     "only a texture named with a palette draws sharp; font, skin and user images stay linear") {
   const ReferencePacks packs;
-  TextureSources sources{*packs.files};
-  RenderBridge bridge{sources, nullptr};
+  BridgeOverPacks over{*packs.files};
+  RenderBridge& bridge = over.bridge;
   Rml::Vector2i size;
 
   const Rml::TextureHandle sprite = bridge.LoadTexture(size, "/texture/sheet.png?palette=1");

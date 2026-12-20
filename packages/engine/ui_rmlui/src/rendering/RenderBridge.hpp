@@ -1,7 +1,6 @@
 #pragma once
 
-#include <UiRenderer.hpp>
-#include <UpscaleCache.hpp>
+#include <UiHostGfx.hpp>
 
 #include <RmlUi/Core/RenderInterface.h>
 
@@ -18,7 +17,7 @@ namespace dwe::ui {
 // draws for it; headless (tests, tools), it only answers what layout needs: texture sizes.
 class RenderBridge final : public Rml::RenderInterface {
 public:
-  RenderBridge(TextureSources& sources, UiRenderer* renderer);
+  RenderBridge(TextureSources& sources, HostGfx& gfx, const HostLog& log);
 
   // Forgets the last frame's draws, before RmlUi renders the next one, and swaps in the smoothed
   // pixels of the images whose smoothing finished (LoadTexture).
@@ -43,9 +42,6 @@ public:
   void generateNextSharp() { textures_.generateNextSharp(); }
   // Where the images a source asks to smooth (TextureSources::isSmoothed) keep their upscaled
   // pixels.
-  void setUpscaleCache(std::shared_ptr<const render::UpscaleCache> cache) {
-    textures_.smoother().setCache(std::move(cache));
-  }
 
 private:
   HandleCounter handles_;

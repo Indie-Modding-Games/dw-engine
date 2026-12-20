@@ -1,7 +1,9 @@
 #include <FileSystem.hpp>
 #include <RmlUiBackend.hpp>
+#include <ScriptEngineCode.hpp>
 #include <TestPackMount.hpp>
 #include <Ui.hpp>
+#include <UiDesc.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
@@ -107,7 +109,9 @@ std::unique_ptr<Ui> uiWith(const assets::VirtualFileSystem& files, int width, in
   desc.files = &files;
   desc.width = width;
   desc.height = height;
-  auto ui = RmlUiBackend::createUi(desc);
+  desc.engineCode = {.scripts = &script::checkEngineScript,
+                     .documents = &script::checkEngineDocument};
+  auto ui = ui::createUi(desc, RmlUiBackend::entry());
   REQUIRE_MESSAGE(ui.has_value(), ui.error().message);
   auto id = assets::AssetId::parse("ui/fit/document");
   REQUIRE(id.has_value());

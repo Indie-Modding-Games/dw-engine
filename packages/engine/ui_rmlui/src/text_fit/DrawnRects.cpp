@@ -17,9 +17,9 @@ using text_fit::isAncestor;
 using text_fit::Rect;
 using text_fit::textOf;
 
-std::vector<Ui::Rect> findDrawnRects(Rml::Element& root, float windowWidth, float windowHeight,
-                                     Rml::Element* leftOut) {
-  std::vector<Ui::Rect> found;
+std::vector<UiInspection::Rect> findDrawnRects(Rml::Element& root, float windowWidth,
+                                               float windowHeight, Rml::Element* leftOut) {
+  std::vector<UiInspection::Rect> found;
   if (!root.IsVisible(true)) {
     return found;
   }

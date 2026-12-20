@@ -1,8 +1,6 @@
 #include "document/SkinSwitch.hpp"
 
-#include <AssetsImage.hpp>
-#include <CoreLog.hpp>
-#include <CoreMessage.hpp>
+#include <UiHostTypes.hpp>
 
 #include <RmlUi/Core/RenderManager.h>
 
@@ -20,7 +18,7 @@ namespace {
 // Loads, hidden, every document the current skin lays out with another document than the one it
 // shows. Every document is tried; if any cannot load, the others are unloaded and the errors are
 // joined.
-core::Result<DocumentMap> loadReplacements(UiCore& ui) {
+Result<DocumentMap> loadReplacements(UiCore& ui) {
   DocumentMap fresh;
   std::string errors;
   for (const auto& [name, document] : ui.documents.entries) {
@@ -30,7 +28,7 @@ core::Result<DocumentMap> loadReplacements(UiCore& ui) {
     auto loaded = loadDetached(ui, name, document.screenAsset);
     if (!loaded) {
       errors += (errors.empty() ? "" : "; ") +
-                core::formatMessage(messages::DocumentReloadFailed, name, loaded.error().message);
+                formatMessage(messages::DocumentReloadFailed, name, loaded.error().message);
       continue;
     }
     fresh.emplace(name, std::move(*loaded));
@@ -39,7 +37,7 @@ core::Result<DocumentMap> loadReplacements(UiCore& ui) {
     for (const auto& [name, document] : fresh) {
       ui.rml.context->UnloadDocument(document.element);
     }
-    return core::fail(std::move(errors));
+    return fail(std::move(errors));
   }
   return fresh;
 }
@@ -50,10 +48,10 @@ std::string_view skinIdOf(const Skin* skin) {
   return skin != nullptr ? skin->id : std::string_view{};
 }
 
-core::Result<void> setSkin(UiCore& ui, std::string_view id) {
+Result<void> setSkin(UiCore& ui, std::string_view id) {
   const Skin* skin = ui.look.skins.find(id);
   if (skin == nullptr) {
-    return core::fail(core::formatMessage(messages::UnknownSkin, id));
+    return fail(formatMessage(messages::UnknownSkin, id));
   }
   const Skin* previous = ui.look.styler.skin();
   if (skin == previous) {
@@ -65,8 +63,8 @@ core::Result<void> setSkin(UiCore& ui, std::string_view id) {
   if (!fresh) {
     ui.look.styler.use(previous);
     clearRmlCaches();
-    return core::fail(core::formatMessage(messages::SkinSwitchFailed, id, fresh.error().message,
-                                          skinIdOf(previous)));
+    return fail(
+        formatMessage(messages::SkinSwitchFailed, id, fresh.error().message, skinIdOf(previous)));
   }
   for (auto& [name, document] : ui.documents.entries) {
     if (!fresh->contains(name)) {
@@ -77,7 +75,7 @@ core::Result<void> setSkin(UiCore& ui, std::string_view id) {
     swapIn(ui, name, std::move(document));
   }
   ui.look.warming = ui.look.styler.spriteImages();
-  core::logInfo("{}", core::formatMessage(messages::SkinChanged, id));
+  ui.host.log.info("{}", formatMessage(messages::SkinChanged, id));
   // Before the game loads its documents (the skin set at start) there is nothing to check yet.
   if (!ui.documents.entries.empty()) {
     static_cast<void>(checkSkinDocuments(ui));
@@ -102,30 +100,30 @@ std::vector<std::string> checkSkinDocuments(const UiCore& ui) {
 }
 
 void applyCursor(UiCore& ui) {
-  const UiDesc& desc = ui.desc;
-  if (!desc.cursor) {
+  HostGfx& gfx = ui.host.gfx;
+  if (!gfx.takesCursor()) {
     return;
   }
   const Skin* skin = ui.look.styler.skin();
   const std::optional<SkinCursor> cursor =
       skin != nullptr ? ui.look.skins.cursorOf(*skin) : std::nullopt;
   if (!cursor) {
-    desc.cursor(std::nullopt);
+    gfx.setCursor(std::nullopt);
     return;
   }
-  auto bytes = desc.files->read(cursor->image);
+  auto bytes = ui.host.files.read(cursor->image);
   if (!bytes) {
-    core::logWarning("skin cursor {}: {}", cursor->image.str(), bytes.error().message);
-    desc.cursor(std::nullopt);
+    ui.host.log.warning("skin cursor {}: {}", cursor->image.str(), bytes.error().message);
+    gfx.setCursor(std::nullopt);
     return;
   }
-  auto image = assets::decodePng(std::span<const std::byte>{*bytes});
+  auto image = decodePng(std::span<const std::byte>{*bytes});
   if (!image) {
-    core::logWarning("skin cursor {}: {}", cursor->image.str(), image.error().message);
-    desc.cursor(std::nullopt);
+    ui.host.log.warning("skin cursor {}: {}", cursor->image.str(), image.error().message);
+    gfx.setCursor(std::nullopt);
     return;
   }
-  desc.cursor(UiCursor{.image = std::move(*image), .hotX = cursor->hotX, .hotY = cursor->hotY});
+  gfx.setCursor(UiCursor{.image = std::move(*image), .hotX = cursor->hotX, .hotY = cursor->hotY});
 }
 
 void warmOne(UiCore& ui) {

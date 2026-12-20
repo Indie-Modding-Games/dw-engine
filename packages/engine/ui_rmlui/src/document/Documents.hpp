@@ -1,6 +1,7 @@
 #pragma once
 
-#include <Ui.hpp>
+#include <UiBackend.hpp>
+#include <UiHostLog.hpp>
 #include <UiNavigation.hpp>
 
 #include <cstddef>
@@ -18,6 +19,9 @@ namespace dwe::ui {
 // The documents the UI loaded, the modal ones open in the order they were opened, and the
 // document each screen shows when the active UI is not the default one (Ui::mapScreen).
 struct Documents {
+  explicit Documents(const HostLog& hostLog) : log{&hostLog} {}
+
+  const HostLog* log;
   DocumentMap entries;
   std::vector<std::string> modalStack;
   std::map<std::string, std::string, std::less<>> screens;

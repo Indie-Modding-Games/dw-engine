@@ -1,7 +1,7 @@
 #pragma once
 
-#include <CoreError.hpp>
 #include <UiAddon.hpp>
+#include <UiHostTypes.hpp>
 
 #include <functional>
 #include <string>
@@ -31,11 +31,11 @@ struct UiAddons {
 
 // Shows the addon's documents, named "<addon>.<screen>", in place of the ones the current UI shows
 // those screens with; the screens it leaves go back to the default UI's.
-core::Result<void> useUiAddon(UiCore& ui, const UiAddon& addon);
+Result<void> useUiAddon(UiCore& ui, const UiAddon& addon);
 // Back to the default UI's documents, if an addon is on.
 void useDefaultUi(UiCore& ui);
 // Shows a plugin's documents over whichever UI is on, without the focus.
-core::Result<void> addUiPlugin(UiCore& ui, const UiAddon& addon);
+Result<void> addUiPlugin(UiCore& ui, const UiAddon& addon);
 void removeUiPlugins(UiCore& ui);
 
 } // namespace dwe::ui

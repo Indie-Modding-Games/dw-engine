@@ -346,6 +346,18 @@ core::Result<void> ScriptVm::runAsset(const assets::VirtualFileSystem& files,
   return runWithGlobals(*vm_, script->text, detail::assetChunkName(script->pack, id));
 }
 
+core::Result<void> runScriptSource(ScriptVm& vm, const assets::AssetId& id,
+                                   const ScriptSource& source) {
+  if (auto lua = detail::checkLuaFile(id, source.extension, source.file); !lua) {
+    return lua;
+  }
+  auto text = detail::scriptTextOf(id, source.bytes);
+  if (!text) {
+    return std::unexpected{text.error()};
+  }
+  return vm.runString(*text, detail::assetChunkName(source.pack, id));
+}
+
 ApiRegistry ScriptVm::api() {
   return ApiRegistry{*vm_};
 }

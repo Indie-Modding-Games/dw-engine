@@ -1,7 +1,6 @@
 #include "document/HotReload.hpp"
 
-#include <CoreLog.hpp>
-#include <CoreMessage.hpp>
+#include <UiHostTypes.hpp>
 
 #include <algorithm>
 #include <cstddef>
@@ -26,15 +25,15 @@ constexpr double ReloadInterval = 0.5;
 // catalog was read again.
 bool reloadSkins(UiCore& ui) {
   SkinState& look = ui.look;
-  const std::size_t fingerprint = SkinCatalog::sourceFingerprint(*ui.desc.files);
+  const std::size_t fingerprint = SkinCatalog::sourceFingerprint(ui.host.files);
   if (fingerprint == look.sources) {
     return false;
   }
   look.sources = fingerprint;
   const std::string current{skinIdOf(look.styler.skin())};
-  SkinCatalog fresh = SkinCatalog::load(*ui.desc.files);
+  SkinCatalog fresh = SkinCatalog::load(ui.host);
   if (!current.empty() && fresh.find(current) == nullptr) {
-    core::logError("{}", core::formatMessage(messages::SkinReloadLostSkin, current));
+    ui.host.log.error("{}", formatMessage(messages::SkinReloadLostSkin, current));
     return true;
   }
   look.skins = std::move(fresh);
@@ -43,11 +42,11 @@ bool reloadSkins(UiCore& ui) {
   look.styler.forget();
   for (const std::string& name : ui.documents.names()) {
     if (auto swapped = reloadDocument(ui, name); !swapped) {
-      core::logError("ui: {}", swapped.error().message);
+      ui.host.log.error("ui: {}", swapped.error().message);
     }
   }
   look.warming = look.styler.spriteImages();
-  core::logInfo("{}", core::formatMessage(messages::SkinsReloaded, look.skins.skins().size()));
+  ui.host.log.info("{}", formatMessage(messages::SkinsReloaded, look.skins.skins().size()));
   return true;
 }
 
@@ -93,7 +92,7 @@ void reloadChanged(UiCore& ui) {
   ui.look.styler.forget();
   for (const std::string& name : stale) {
     if (auto swapped = reloadDocument(ui, name); !swapped) {
-      core::logError("ui: {}", swapped.error().message);
+      ui.host.log.error("ui: {}", swapped.error().message);
       acceptFiles(ui, name);
     }
   }

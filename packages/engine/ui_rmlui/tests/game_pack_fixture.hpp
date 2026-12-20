@@ -6,12 +6,12 @@
 #include <ActionMap.hpp>
 #include <InputKeys.hpp>
 #include <InputState.hpp>
-#include <LocalizationCatalog.hpp>
 #include <PlatformEvents.hpp>
 #include <RmlUiBackend.hpp>
+#include <ScriptEngineCode.hpp>
 #include <TestPackMount.hpp>
 #include <Ui.hpp>
-#include <VirtualFileSystem.hpp>
+#include <UiDesc.hpp>
 
 #include <doctest/doctest.h>
 #include <lodepng.h>
@@ -31,6 +31,11 @@
 #include "source_files.hpp"
 
 namespace dwe::ui::fixture {
+
+// The game's rules of which packs provide engine code.
+inline EngineCodeRules engineCode() {
+  return {.scripts = &script::checkEngineScript, .documents = &script::checkEngineDocument};
+}
 
 inline std::vector<std::byte> whitePng(unsigned width, unsigned height) {
   const std::vector<unsigned char> pixels(std::size_t{width} * height * 4, 255);
@@ -147,13 +152,14 @@ struct Screen {
   explicit Screen(std::string_view document, std::string_view language = "en",
                   const std::function<void(assets::MemoryFileSystem&)>& edit = {})
       : content(edit), texts(edit ? catalog(*content.files, language) : packsCatalog(language)) {
-    auto made = RmlUiBackend::createUi({.files = content.files.get(),
-                                        .texts = &texts,
-                                        .width = 1280,
-                                        .height = 720,
-                                        .clock = [this] { return seconds; },
-                                        .scripts = {},
-                                        .cursor = {}});
+    auto made = ui::createUi({.files = content.files.get(),
+                              .texts = &texts,
+                              .width = 1280,
+                              .height = 720,
+                              .clock = [this] { return seconds; },
+                              .cursor = {},
+                              .engineCode = engineCode()},
+                             RmlUiBackend::entry());
     REQUIRE_MESSAGE(made.has_value(), made.error().message);
     ui = std::move(*made);
     auto id = assets::AssetId::parse(std::format("ui/{}/document", document));

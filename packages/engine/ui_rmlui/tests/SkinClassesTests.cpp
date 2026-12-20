@@ -154,9 +154,10 @@ TEST_CASE("sprite sheets fold along extends: the nearest skin's sheet and sprite
   CHECK(warnings.has(
       "the skin sprites_near names the sprite star in the sprite sheets extra and icons; the one in "
       "extra is used"));
-  const Skin* near = RmlUiBackend::of(*ui).skins().find("sprites_near");
+  const Skin* near = RmlUiBackend::of(ui->backend()).skins().find("sprites_near");
   REQUIRE(near != nullptr);
-  const std::vector<SkinSpriteSheet> sheets = RmlUiBackend::of(*ui).skins().spriteSheetsOf(*near);
+  const std::vector<SkinSpriteSheet> sheets =
+      RmlUiBackend::of(ui->backend()).skins().spriteSheetsOf(*near);
   // frames is the near skin's own (corner moved, edge gone with the base's sheet); star is extra's,
   // so icons, left with no sprites, is dropped.
   REQUIRE(sheets.size() == 2);
@@ -167,9 +168,9 @@ TEST_CASE("sprite sheets fold along extends: the nearest skin's sheet and sprite
   REQUIRE(sheets[1].sprites.size() == 1);
   CHECK(sheets[1].sprites[0].x == 16);
 
-  const Skin* base = RmlUiBackend::of(*ui).skins().find("sprites_base");
+  const Skin* base = RmlUiBackend::of(ui->backend()).skins().find("sprites_base");
   REQUIRE(base != nullptr);
-  CHECK(RmlUiBackend::of(*ui).skins().spriteSheetsOf(*base).size() == 2);
+  CHECK(RmlUiBackend::of(ui->backend()).skins().spriteSheetsOf(*base).size() == 2);
   REQUIRE(ui->setSkin("sprites_near"));
 }
 

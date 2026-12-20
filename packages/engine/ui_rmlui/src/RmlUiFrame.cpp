@@ -14,29 +14,29 @@
 
 namespace dwe::ui {
 
-bool RmlUiFrame::handleEvent(const platform::Event& event) {
+bool RmlUiFrame::handleEvent(const UiEvent& event) {
   Rml::Context& context = *core_.rml.context;
-  if (const auto* moved = std::get_if<platform::MouseMoved>(&event)) {
+  if (const auto* moved = std::get_if<PointerMoved>(&event)) {
     return core_.pointer.moved(*moved, context, core_.documents);
   }
-  if (std::holds_alternative<platform::FocusLost>(event)) {
+  if (std::holds_alternative<InputFocusLost>(event)) {
     core_.pointer.focusLost(context);
     return false;
   }
-  if (const auto* button = std::get_if<platform::MouseButtonChanged>(&event)) {
+  if (const auto* button = std::get_if<PointerButtonChanged>(&event)) {
     return core_.pointer.buttonChanged(*button, context, core_.documents, core_.menu.pendingSteps);
   }
-  if (const auto* wheel = std::get_if<platform::MouseWheelMoved>(&event)) {
+  if (const auto* wheel = std::get_if<WheelMoved>(&event)) {
     return core_.pointer.wheel(*wheel, context, core_.documents);
   }
-  if (const auto* resized = std::get_if<platform::WindowResized>(&event)) {
+  if (const auto* resized = std::get_if<ViewResized>(&event)) {
     applySize(core_, resized->width, resized->height);
     core_.pointer.forget();
   }
   return false;
 }
 
-void RmlUiFrame::tick(const input::InputState& input, double seconds) {
+void RmlUiFrame::tick(double seconds) {
   // Defensive cleanup: drop any modal-stack entries whose documents are no longer visible, so a
   // stale modal never keeps capturesInput() true.
   Documents& documents = core_.documents;
@@ -45,7 +45,7 @@ void RmlUiFrame::tick(const input::InputState& input, double seconds) {
     return document == nullptr || !document->element->IsVisible();
   });
   core_.pointer.tick(seconds);
-  core_.menu.tick(input, seconds, *core_.rml.context, documents, core_.queue);
+  core_.menu.tick(core_.host.input, seconds, *core_.rml.context, documents, core_.queue);
 }
 
 void RmlUiFrame::update() {

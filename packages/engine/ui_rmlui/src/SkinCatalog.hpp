@@ -1,9 +1,8 @@
 #pragma once
 
-#include <AssetId.hpp>
-#include <CoreError.hpp>
+#include <UiHost.hpp>
+#include <UiHostTypes.hpp>
 #include <UiSkin.hpp>
-#include <VirtualFileSystem.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -18,14 +17,14 @@ namespace dwe::ui {
 struct SkinLook {
   // Style sheets in the order they apply: the theme and the screen's styles of each skin, the base
   // skin's first.
-  std::vector<assets::AssetId> styles;
+  std::vector<AssetId> styles;
   // The document that replaces the screen's own, if any (the nearest skin that names one).
-  std::optional<assets::AssetId> document;
+  std::optional<AssetId> document;
 };
 
 // The mouse cursor a skin shows, with what it extends folded in (the nearest skin that names one).
 struct SkinCursor {
-  assets::AssetId image;
+  AssetId image;
   std::uint32_t hotX = 0;
   std::uint32_t hotY = 0;
 };
@@ -35,11 +34,11 @@ struct SkinCursor {
 // extends a skin that is not offered is logged and left out.
 class SkinCatalog {
 public:
-  static SkinCatalog load(const assets::VirtualFileSystem& files);
+  static SkinCatalog load(const UiHost& host);
 
   // A fingerprint of what the catalog is read from (every skin.yaml and ui/ui_skin.yaml), so hot
   // reload can tell an edit of one of them.
-  [[nodiscard]] static std::size_t sourceFingerprint(const assets::VirtualFileSystem& files);
+  [[nodiscard]] static std::size_t sourceFingerprint(const HostFiles& files);
 
   // The skins offered, by id.
   [[nodiscard]] const std::vector<Skin>& skins() const { return skins_; }
@@ -84,10 +83,11 @@ public:
 
 private:
   // The skin a choice starts with among those offered (see defaultSkin).
-  [[nodiscard]] std::string startingSkin(const std::optional<SkinChoice>& choice) const;
+  [[nodiscard]] std::string startingSkin(const std::optional<SkinChoice>& choice,
+                                         const HostLog& log) const;
   // The skin and those it extends, the base skin first; an error when one is missing or the chain
   // loops.
-  [[nodiscard]] core::Result<std::vector<const Skin*>> chainOf(const Skin& skin) const;
+  [[nodiscard]] Result<std::vector<const Skin*>> chainOf(const Skin& skin) const;
 
   std::vector<Skin> skins_;
   std::string defaultSkin_;

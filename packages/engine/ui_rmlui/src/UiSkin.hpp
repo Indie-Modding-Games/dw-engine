@@ -1,8 +1,7 @@
 #pragma once
 
-#include <AssetId.hpp>
-#include <CoreError.hpp>
-#include <ImageReference.hpp>
+#include <UiHostTypes.hpp>
+#include <UiImageReference.hpp>
 
 #include <cstdint>
 #include <functional>
@@ -64,10 +63,10 @@ struct SkinSpriteSheet {
 // pause_menu...).
 struct SkinScreen {
   // Style sheets for the screen's document, after the skin's theme, in order (.rcss assets).
-  std::vector<assets::AssetId> styles;
+  std::vector<AssetId> styles;
   // A document (.rml asset) that replaces the screen's own: the same element ids and scripts, laid
   // out another way.
-  std::optional<assets::AssetId> document;
+  std::optional<AssetId> document;
 };
 
 // The classes a skin puts on elements of one document: element id → classes, so a skin marks
@@ -94,7 +93,7 @@ struct Skin {
   // The skin this one adds to: its sheets come first, so this one's rules win.
   std::optional<std::string> extends;
   // Style sheets for every document, before the screen's own styles.
-  std::vector<assets::AssetId> theme;
+  std::vector<AssetId> theme;
   std::map<std::string, SkinScreen, std::less<>> screens;
   std::vector<SkinSpriteSheet> spriteSheets;
   // The classes it puts on elements, by the name of the document (document_classes). The documents'
@@ -106,7 +105,7 @@ struct Skin {
   // The image the app installs as the OS cursor while this skin is on. Empty for skins that let
   // the system arrow show. May be written relative to the skin folder (`cursor: cursor` reads as
   // `ui/skins/<id>/cursor`); `parseSkin` prefixes it like a style sheet.
-  std::optional<assets::AssetId> cursor;
+  std::optional<AssetId> cursor;
   // The click point of the cursor image, in pixels of the image from its top-left corner. The
   // hotspot for the OS cursor; (0, 0) when not given.
   std::uint32_t cursorHotspotX = 0;
@@ -119,7 +118,7 @@ struct Skin {
 };
 
 // Reads a skin.yaml. Checks its shape, not that the assets it names exist (SkinCatalog does).
-core::Result<Skin> parseSkin(std::string_view yaml);
+Result<Skin> parseSkin(std::string_view yaml);
 
 // What ui/ui_skin.yaml names: the skin the game starts with, and the one it starts with instead
 // when that one is not offered (the original look's skin needs images extracted from the disc).
@@ -129,6 +128,6 @@ struct SkinChoice {
 };
 
 // Reads ui/ui_skin.yaml.
-core::Result<SkinChoice> parseSkinChoice(std::string_view yaml);
+Result<SkinChoice> parseSkinChoice(std::string_view yaml);
 
 } // namespace dwe::ui

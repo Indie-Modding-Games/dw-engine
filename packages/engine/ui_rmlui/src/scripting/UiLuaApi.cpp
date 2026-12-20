@@ -28,8 +28,8 @@ void UiLuaApi::sandbox(sol::environment& environment) {
   addons_.apply(*vm_, environment, scripts_.namespaces());
 }
 
-void UiLuaApi::loadApi(const assets::VirtualFileSystem& files) {
-  scripts_.load(*vm_, files);
+void UiLuaApi::loadApi(const UiHost& host) {
+  scripts_.load(*vm_, host);
 }
 
 } // namespace dwe::ui

@@ -6,56 +6,97 @@
 # class C: mixed before the split; each half lives in its module (the note says how it was split).
 # ui holds only A and C files, ui_rmlui only B and C ones; the module lint's ui-backend rule holds all of ui to
 # that, with no baseline. A new file of either module gets its line here.
+#
+# backend_facing: a header of ui the backend may include (the C++ twin of the future C header: the ui::Backend call
+# groups, the host interfaces and the types they carry). The module lint's backend-isolation rule holds ui_rmlui to
+# these, the standard library, its third parties and the script library; a backend-facing header itself includes
+# only other backend-facing ones and the host_values below.
+#
+# host_values: the dwe headers of plain values and helpers without state (errors, message text, the YAML tree and its
+# reader, asset ids, RGBA images, the gamepad face style) that the backend-facing headers may name. Everything with
+# state (files, texts, the renderer, input, the clock, the log) goes through a host interface instead.
+host_values:
+  - packages/engine/core/src/CoreError.hpp
+  - packages/engine/core/src/CoreMessage.hpp
+  - packages/engine/core/src/CoreYaml.hpp
+  - packages/engine/assets/src/YamlReader.hpp
+  - packages/engine/assets/src/AssetId.hpp
+  - packages/engine/assets/src/AssetsImage.hpp
+  - packages/engine/input_gamepad/src/FaceStyle.hpp
 files:
   - {path: ui/src/BitmapFont.cpp, class: A, note: "bitmap font data; its own UTF-8 decoder (M2)"}
-  - {path: ui/src/BitmapFont.hpp, class: A, note: "bitmap font data"}
-  - {path: ui/src/ContractText.hpp, class: A, note: "contract doc/json generators"}
+  - {path: ui/src/BitmapFont.hpp, class: A, backend_facing: true, note: "bitmap font data"}
+  - {path: ui/src/ContractText.hpp, class: A, backend_facing: true, note: "contract doc/json generators"}
   - {path: ui/src/DpScale.cpp, class: A, note: "dp ratio math"}
-  - {path: ui/src/DpScale.hpp, class: A, note: "dp ratio math"}
+  - {path: ui/src/DpScale.hpp, class: A, backend_facing: true, note: "dp ratio math"}
   - {path: ui/src/ImageReference.cpp, class: A, note: "image path -> asset+palette; also used by field_scene/app"}
   - {path: ui/src/ImageReference.hpp, class: A, note: "image path -> asset+palette; also used by field_scene/app"}
-  - {path: ui/src/SplitLayoutConstants.hpp, class: A, note: "DS split numbers"}
-  - {path: ui/src/SplitPlacement.hpp, class: A, note: "DS split numbers"}
+  - {path: ui/src/SplitLayoutConstants.hpp, class: A, backend_facing: true, note: "DS split numbers"}
+  - {path: ui/src/SplitPlacement.hpp, class: A, backend_facing: true, note: "DS split numbers"}
   - {path: ui/src/TouchScrollConstants.hpp, class: A, note: "touch fling numbers"}
   - {path: ui/src/Ui.cpp, class: A, note: "facade: takes a Backend, hands each facet its calls (M2)"}
-  - {path: ui/src/Ui.hpp, class: A, note: "facade, 217 includers"}
+  - {path: ui/src/Ui.hpp, class: A, note: "facade, 217 includers; host side since M3 (the backend reaches the facets' calls through UiBackend.hpp)"}
   - {path: ui/src/UiAddon.cpp, class: C, note: "addon folder description (yaml); loading moved with addons/UiAddons (M2)"}
-  - {path: ui/src/UiAddon.hpp, class: C, note: "addon folder description (yaml); loading moved with addons/UiAddons (M2)"}
+  - {path: ui/src/UiAddon.hpp, class: C, backend_facing: true, note: "addon folder description (yaml); loading moved with addons/UiAddons (M2)"}
   - {path: ui/src/UiAddonHost.cpp, class: A, note: "facade: forwards to Backend::addons (M2)"}
-  - {path: ui/src/UiAddonHost.hpp, class: A, note: "facade: addons"}
-  - {path: ui/src/UiBackend.hpp, class: A, note: "the backend interface: one group of calls per facet (M2)"}
-  - {path: ui/src/UiBackendCalls.hpp, class: A, note: "base of the call groups (M2)"}
-  - {path: ui/src/UiCommand.hpp, class: A, note: "command + cue types"}
+  - {path: ui/src/UiAddonHost.hpp, class: A, backend_facing: true, note: "facade: addons"}
+  - {path: ui/src/UiBackend.hpp, class: A, backend_facing: true, note: "the backend interface: one group of calls per facet (M2)"}
+  - {path: ui/src/UiBackendCalls.hpp, class: A, backend_facing: true, note: "base of the call groups (M2)"}
+  - {path: ui/src/UiBackendEntry.hpp, class: A, backend_facing: true, note: "what a backend starts with (BackendDesc) and ui::createUi (M3)"}
+  - {path: ui/src/UiBackendHost.cpp, class: A, note: "the host side of a backend: builds UiHost from UiDesc (M3)"}
+  - {path: ui/src/UiBackendHost.hpp, class: A, note: "the host side of a backend: builds UiHost from UiDesc (M3)"}
+  - {path: ui/src/UiCommand.hpp, class: A, backend_facing: true, note: "command + cue types"}
   - {path: ui/src/UiContractEntry.cpp, class: A, note: "contract entry types, version"}
-  - {path: ui/src/UiContractEntry.hpp, class: A, note: "contract entry types, version"}
+  - {path: ui/src/UiContractEntry.hpp, class: A, backend_facing: true, note: "contract entry types, version"}
+  - {path: ui/src/UiDesc.hpp, class: A, note: "creation params the app gives; the host turns them into host interfaces (M3)"}
+  - {path: ui/src/UiEvent.hpp, class: A, backend_facing: true, note: "the window events the backend may take (M3)"}
   - {path: ui/src/UiFrame.cpp, class: A, note: "facade: forwards to Backend::frame (M2)"}
-  - {path: ui/src/UiFrame.hpp, class: A, note: "facade: frame exchange"}
+  - {path: ui/src/UiFrame.hpp, class: A, note: "facade: frame exchange; host side since M3 (platform events and input state in)"}
+  - {path: ui/src/UiFrameCalls.hpp, class: A, backend_facing: true, note: "the frame calls of the backend (M3)"}
   - {path: ui/src/UiGlyphArt.cpp, class: A, note: "button glyphs drawn from code"}
-  - {path: ui/src/UiGlyphArt.hpp, class: A, note: "button glyphs drawn from code"}
+  - {path: ui/src/UiGlyphArt.hpp, class: A, backend_facing: true, note: "button glyphs drawn from code"}
+  - {path: ui/src/UiHost.hpp, class: A, backend_facing: true, note: "the host interfaces the backend reaches dwe through (M3)"}
+  - {path: ui/src/UiHostFiles.hpp, class: A, backend_facing: true, note: "host interface: packs, engine code rules, images (M3)"}
+  - {path: ui/src/UiHostGfx.hpp, class: A, backend_facing: true, note: "host interface: textures, geometry, draws, smoothing, cursor (M3)"}
+  - {path: ui/src/UiHostInput.hpp, class: A, backend_facing: true, note: "host interface: actions, device in use, prompts (M3)"}
+  - {path: ui/src/UiHostLog.hpp, class: A, backend_facing: true, note: "host interface: the log (M3)"}
+  - {path: ui/src/UiHostServices.cpp, class: A, note: "host interfaces over VFS, process log and clock (M3)"}
+  - {path: ui/src/UiHostServices.hpp, class: A, note: "host interfaces over VFS, process log and clock (M3)"}
+  - {path: ui/src/UiHostText.hpp, class: A, backend_facing: true, note: "host interface: texts, languages, case (M3)"}
+  - {path: ui/src/UiHostTime.hpp, class: A, backend_facing: true, note: "host interface: the clock (M3)"}
+  - {path: ui/src/UiHostTypes.hpp, class: A, backend_facing: true, note: "the plain values the backend shares with dwe (host_values) (M3)"}
   - {path: ui/src/UiHudFeed.cpp, class: A, note: "facade: forwards to Backend::hudFeed (M2)"}
-  - {path: ui/src/UiHudFeed.hpp, class: A, note: "facade: HUD feed"}
+  - {path: ui/src/UiHudFeed.hpp, class: A, backend_facing: true, note: "facade: HUD feed"}
+  - {path: ui/src/UiImageReference.hpp, class: A, backend_facing: true, note: "image reference values; the loaders stay in ImageReference.hpp (M3)"}
+  - {path: ui/src/UiInputFeed.cpp, class: A, note: "host input over the app's input state (M3)"}
+  - {path: ui/src/UiInputFeed.hpp, class: A, note: "host input over the app's input state (M3)"}
   - {path: ui/src/UiInspection.cpp, class: A, note: "facade: forwards to Backend::inspection (M2)"}
-  - {path: ui/src/UiInspection.hpp, class: A, note: "facade: element queries (tests/autotest + save indicator)"}
+  - {path: ui/src/UiInspection.hpp, class: A, backend_facing: true, note: "facade: element queries (tests/autotest + save indicator)"}
   - {path: ui/src/UiLook.cpp, class: A, note: "facade: forwards to Backend::look (M2)"}
-  - {path: ui/src/UiLook.hpp, class: A, note: "facade: look; holds UiSkinSetting (M2)"}
+  - {path: ui/src/UiLook.hpp, class: A, backend_facing: true, note: "facade: look; holds UiSkinSetting (M2)"}
   - {path: ui/src/UiMinimap.cpp, class: A, note: "minimap grid and markers (game feed)"}
-  - {path: ui/src/UiMinimap.hpp, class: A, note: "minimap grid and markers (game feed)"}
+  - {path: ui/src/UiMinimap.hpp, class: A, backend_facing: true, note: "minimap grid and markers (game feed)"}
   - {path: ui/src/UiNavigation.cpp, class: A, note: "menu navigation steps from input"}
-  - {path: ui/src/UiNavigation.hpp, class: A, note: "menu navigation steps from input"}
+  - {path: ui/src/UiNavigation.hpp, class: A, backend_facing: true, note: "menu navigation steps from the actions (ActionInput since M3)"}
   - {path: ui/src/UiPlainName.cpp, class: A, note: "id/yaml name rule"}
-  - {path: ui/src/UiPlainName.hpp, class: A, note: "id/yaml name rule"}
+  - {path: ui/src/UiPlainName.hpp, class: A, backend_facing: true, note: "id/yaml name rule"}
+  - {path: ui/src/UiPromptGlyph.hpp, class: A, backend_facing: true, note: "prompt glyph value and its markup (M3)"}
   - {path: ui/src/UiPrompts.cpp, class: A, note: "prompt labels per device"}
   - {path: ui/src/UiPrompts.hpp, class: A, note: "prompt labels per device"}
   - {path: ui/src/UiRenderer.cpp, class: C, note: "replays draws with rml.slang over UiVertex (M2)"}
   - {path: ui/src/UiRenderer.hpp, class: C, note: "dwe-side drawer of recorded geometry"}
+  - {path: ui/src/UiRendererGfx.cpp, class: A, note: "host drawing over the UI renderer and the upscaler (M3)"}
+  - {path: ui/src/UiRendererGfx.hpp, class: A, note: "host drawing over the UI renderer and the upscaler (M3)"}
   - {path: ui/src/UiRendererImpl.hpp, class: C, note: "UiGeometry/UiDraw and the neutral UiVertex; the backend asserts Rml::Vertex matches (M2)"}
   - {path: ui/src/UiScreens.cpp, class: A, note: "facade: forwards to Backend::screens (M2)"}
-  - {path: ui/src/UiScreens.hpp, class: A, note: "facade: screens"}
+  - {path: ui/src/UiScreens.hpp, class: A, backend_facing: true, note: "facade: screens"}
   - {path: ui/src/UiTextFont.cpp, class: C, note: "text_font setting and original_look.yaml data; no RmlUi include, kept whole in ui (M2)"}
-  - {path: ui/src/UiTextFont.hpp, class: C, note: "text_font setting and original_look.yaml data; no RmlUi include, kept whole in ui (M2)"}
-  - {path: ui/src/UiTypes.hpp, class: A, note: "screen areas, DS split"}
+  - {path: ui/src/UiTextFont.hpp, class: C, backend_facing: true, note: "text_font setting and original_look.yaml data; no RmlUi include, kept whole in ui (M2)"}
+  - {path: ui/src/UiTouchFling.cpp, class: A, note: "finger drag and fling of menu lists over input_touch (M3)"}
+  - {path: ui/src/UiTouchFling.hpp, class: A, backend_facing: true, note: "finger drag and fling of menu lists (M3)"}
+  - {path: ui/src/UiTypes.hpp, class: A, backend_facing: true, note: "screen areas, DS split"}
   - {path: ui/src/UiValue.cpp, class: A, note: "value variant of the contract"}
-  - {path: ui/src/UiValue.hpp, class: A, note: "value variant of the contract"}
+  - {path: ui/src/UiValue.hpp, class: A, backend_facing: true, note: "value variant of the contract"}
   - {path: ui/src/UiWorldMap.cpp, class: A, note: "island map picture + painter, plain pixels"}
   - {path: ui/src/UiWorldMap.hpp, class: A, note: "island map picture + painter, plain pixels"}
   - {path: ui/src/contract/ContractJson.cpp, class: A, note: "contract doc/json generators"}
@@ -97,7 +138,6 @@ files:
   - {path: ui_rmlui/src/UiConstants.hpp, class: B, note: "RML attribute name"}
   - {path: ui_rmlui/src/UiCore.cpp, class: B, note: "state of the RmlUi runtime"}
   - {path: ui_rmlui/src/UiCore.hpp, class: B, note: "state of the RmlUi runtime"}
-  - {path: ui_rmlui/src/UiDesc.hpp, class: C, note: "creation params: files, renderer*, catalog, ScriptLimits, cursor callback; moved whole to the backend (M2)"}
   - {path: ui_rmlui/src/UiDocumentNames.hpp, class: B, note: "HUD element ids"}
   - {path: ui_rmlui/src/UiSkin.cpp, class: C, note: "skin setting name neutral; skin.yaml sprite sheets/RCSS classic; moved whole to the backend (M2)"}
   - {path: ui_rmlui/src/UiSkin.hpp, class: C, note: "skin setting name neutral; skin.yaml sprite sheets/RCSS classic; moved whole to the backend (M2)"}

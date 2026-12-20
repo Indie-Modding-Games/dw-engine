@@ -1,7 +1,5 @@
-#include <CoreLog.hpp>
-#include <CoreMessage.hpp>
-#include <FileSystem.hpp>
 #include <SkinCatalog.hpp>
+#include <UiHostTypes.hpp>
 
 #include <algorithm>
 #include <cstddef>
@@ -24,7 +22,7 @@ std::string_view textOf(std::span<const std::byte> bytes) {
 }
 
 // The folder name of a skin document's id, ui/skins/<folder>/skin, or nothing for any other id.
-std::optional<std::string_view> skinFolderOf(const assets::AssetId& id) {
+std::optional<std::string_view> skinFolderOf(const AssetId& id) {
   std::string_view text = id.str();
   const std::string suffix = "/" + std::string{SkinDocumentName};
   if (!text.starts_with(SkinsFolder) || !text.ends_with(suffix)) {
@@ -39,24 +37,22 @@ std::optional<std::string_view> skinFolderOf(const assets::AssetId& id) {
 }
 
 // Checks that the packs provide an asset as a file of that type.
-core::Result<void> checkAsset(const assets::VirtualFileSystem& files, const assets::AssetId& id,
-                              std::string_view extension) {
-  const assets::AssetSource* source = files.resolve(id);
-  if (source == nullptr ||
-      (!extension.empty() && assets::pathText(source->file.extension()) != extension)) {
-    return core::fail(core::formatMessage(messages::SkinAssetMissing, id.str()));
+Result<void> checkAsset(const HostFiles& files, const AssetId& id, std::string_view extension) {
+  const std::optional<FileSource> source = files.find(id);
+  if (!source || (!extension.empty() && source->extension != extension)) {
+    return fail(formatMessage(messages::SkinAssetMissing, id.str()));
   }
   return {};
 }
 
-core::Result<void> checkAssets(const assets::VirtualFileSystem& files, const Skin& skin) {
-  for (const assets::AssetId& style : skin.theme) {
+Result<void> checkAssets(const HostFiles& files, const Skin& skin) {
+  for (const AssetId& style : skin.theme) {
     if (auto found = checkAsset(files, style, StyleExtension); !found) {
       return found;
     }
   }
   for (const auto& [name, screen] : skin.screens) {
-    for (const assets::AssetId& style : screen.styles) {
+    for (const AssetId& style : screen.styles) {
       if (auto found = checkAsset(files, style, StyleExtension); !found) {
         return found;
       }
@@ -110,9 +106,8 @@ FoldedSpriteSheets foldSpriteSheets(const Skin& skin, std::span<const Skin* cons
     std::erase_if(sheet.sprites, [&](const SkinSprite& sprite) {
       const auto [owner, added] = owners.try_emplace(sprite.name, sheet.name);
       if (!added) {
-        folded.warnings.push_back(core::formatMessage(messages::DuplicateSprite, skin.id,
-                                                      sprite.name, owner->second, sheet.name,
-                                                      owner->second));
+        folded.warnings.push_back(formatMessage(messages::DuplicateSprite, skin.id, sprite.name,
+                                                owner->second, sheet.name, owner->second));
       }
       return !added;
     });
@@ -123,8 +118,7 @@ FoldedSpriteSheets foldSpriteSheets(const Skin& skin, std::span<const Skin* cons
   return folded;
 }
 
-core::Result<Skin> readSkin(const assets::VirtualFileSystem& files, const assets::AssetId& id,
-                            std::string_view folder) {
+Result<Skin> readSkin(const HostFiles& files, const AssetId& id, std::string_view folder) {
   auto bytes = files.read(id);
   if (!bytes) {
     return std::unexpected{bytes.error()};
@@ -134,7 +128,7 @@ core::Result<Skin> readSkin(const assets::VirtualFileSystem& files, const assets
     return skin;
   }
   if (skin->id != folder) {
-    return core::fail(core::formatMessage(messages::SkinIdNotFolder, skin->id, folder));
+    return fail(formatMessage(messages::SkinIdNotFolder, skin->id, folder));
   }
   if (auto checked = checkAssets(files, *skin); !checked) {
     return std::unexpected{checked.error()};
@@ -142,22 +136,24 @@ core::Result<Skin> readSkin(const assets::VirtualFileSystem& files, const assets
   return skin;
 }
 
-std::optional<SkinChoice> readSkinChoice(const assets::VirtualFileSystem& files) {
-  auto id = assets::AssetId::parse(SkinChoiceAsset);
-  if (!id || files.resolve(*id) == nullptr) {
-    core::logWarning("{}", core::formatMessage(messages::NoSkinChoice, SkinChoiceAsset));
+std::optional<SkinChoice> readSkinChoice(const UiHost& host) {
+  const HostFiles& files = host.files;
+  const HostLog& log = host.log;
+  auto id = AssetId::parse(SkinChoiceAsset);
+  if (!id || !files.find(*id)) {
+    log.warning("{}", formatMessage(messages::NoSkinChoice, SkinChoiceAsset));
     return std::nullopt;
   }
   auto bytes = files.read(*id);
   if (!bytes) {
-    core::logWarning(
-        "{}", core::formatMessage(messages::BadSkinChoice, SkinChoiceAsset, bytes.error().message));
+    log.warning("{}",
+                formatMessage(messages::BadSkinChoice, SkinChoiceAsset, bytes.error().message));
     return std::nullopt;
   }
   auto choice = parseSkinChoice(textOf(*bytes));
   if (!choice) {
-    core::logWarning("{}", core::formatMessage(messages::BadSkinChoice, SkinChoiceAsset,
-                                               choice.error().message));
+    log.warning("{}",
+                formatMessage(messages::BadSkinChoice, SkinChoiceAsset, choice.error().message));
     return std::nullopt;
   }
   return std::move(*choice);
@@ -165,16 +161,16 @@ std::optional<SkinChoice> readSkinChoice(const assets::VirtualFileSystem& files)
 
 } // namespace
 
-std::size_t SkinCatalog::sourceFingerprint(const assets::VirtualFileSystem& files) {
+std::size_t SkinCatalog::sourceFingerprint(const HostFiles& files) {
   std::size_t fingerprint = 0;
-  const auto mix = [&](const assets::AssetId& id) {
+  const auto mix = [&](const AssetId& id) {
     auto bytes = files.read(id);
     const std::size_t hash = bytes ? std::hash<std::string_view>{}(textOf(*bytes))
                                    : std::hash<std::string_view>{}(id.str());
     // boost::hash_combine's mix.
     fingerprint ^= hash + 0x9e3779b97f4a7c15ULL + (fingerprint << 6U) + (fingerprint >> 2U);
   };
-  for (const assets::AssetId& id : files.ids()) {
+  for (const AssetId& id : files.ids()) {
     if (skinFolderOf(id) || id.str() == SkinChoiceAsset) {
       mix(id);
     }
@@ -182,17 +178,18 @@ std::size_t SkinCatalog::sourceFingerprint(const assets::VirtualFileSystem& file
   return fingerprint;
 }
 
-SkinCatalog SkinCatalog::load(const assets::VirtualFileSystem& files) {
+SkinCatalog SkinCatalog::load(const UiHost& host) {
+  const HostFiles& files = host.files;
+  const HostLog& log = host.log;
   SkinCatalog catalog;
-  for (const assets::AssetId& id : files.ids()) {
+  for (const AssetId& id : files.ids()) {
     const std::optional<std::string_view> folder = skinFolderOf(id);
     if (!folder) {
       continue;
     }
     auto skin = readSkin(files, id, *folder);
     if (!skin) {
-      core::logWarning("{}",
-                       core::formatMessage(messages::SkinLeftOut, *folder, skin.error().message));
+      log.warning("{}", formatMessage(messages::SkinLeftOut, *folder, skin.error().message));
       continue;
     }
     catalog.skins_.push_back(std::move(*skin));
@@ -203,24 +200,24 @@ SkinCatalog SkinCatalog::load(const assets::VirtualFileSystem& files) {
   for (const Skin& skin : catalog.skins_) {
     auto chain = catalog.chainOf(skin);
     if (!chain) {
-      core::logWarning("{}",
-                       core::formatMessage(messages::SkinLeftOut, skin.id, chain.error().message));
+      log.warning("{}", formatMessage(messages::SkinLeftOut, skin.id, chain.error().message));
       broken.push_back(skin.id);
       continue;
     }
     for (const std::string& warning : foldSpriteSheets(skin, *chain).warnings) {
-      core::logWarning("{}", warning);
+      log.warning("{}", warning);
     }
   }
   std::erase_if(catalog.skins_, [&](const Skin& skin) {
     return std::ranges::find(broken, skin.id) != broken.end();
   });
 
-  catalog.defaultSkin_ = catalog.startingSkin(readSkinChoice(files));
+  catalog.defaultSkin_ = catalog.startingSkin(readSkinChoice(host), host.log);
   return catalog;
 }
 
-std::string SkinCatalog::startingSkin(const std::optional<SkinChoice>& choice) const {
+std::string SkinCatalog::startingSkin(const std::optional<SkinChoice>& choice,
+                                      const HostLog& log) const {
   if (!choice) {
     return {};
   }
@@ -228,11 +225,11 @@ std::string SkinCatalog::startingSkin(const std::optional<SkinChoice>& choice) c
     return choice->preferred;
   }
   if (choice->fallback && find(*choice->fallback) != nullptr) {
-    core::logInfo("{}", core::formatMessage(messages::DefaultSkinFallback, choice->preferred,
-                                            *choice->fallback));
+    log.info("{}",
+             formatMessage(messages::DefaultSkinFallback, choice->preferred, *choice->fallback));
     return *choice->fallback;
   }
-  core::logWarning("{}", core::formatMessage(messages::DefaultSkinNotOffered, choice->preferred));
+  log.warning("{}", formatMessage(messages::DefaultSkinNotOffered, choice->preferred));
   return {};
 }
 
@@ -252,7 +249,7 @@ std::vector<std::string> SkinCatalog::offered() const {
   return ids;
 }
 
-core::Result<std::vector<const Skin*>> SkinCatalog::chainOf(const Skin& skin) const {
+Result<std::vector<const Skin*>> SkinCatalog::chainOf(const Skin& skin) const {
   std::vector<const Skin*> chain{&skin};
   for (;;) {
     const std::optional<std::string>& extends = chain.front()->extends;
@@ -262,10 +259,10 @@ core::Result<std::vector<const Skin*>> SkinCatalog::chainOf(const Skin& skin) co
     const std::string& extended = *extends;
     const Skin* base = find(extended);
     if (base == nullptr) {
-      return core::fail(core::formatMessage(messages::SkinBaseMissing, extended));
+      return fail(formatMessage(messages::SkinBaseMissing, extended));
     }
     if (std::ranges::find(chain, base) != chain.end()) {
-      return core::fail(core::formatMessage(messages::SkinExtendsLoop, extended));
+      return fail(formatMessage(messages::SkinExtendsLoop, extended));
     }
     chain.insert(chain.begin(), base);
   }

@@ -1,8 +1,7 @@
 #pragma once
 
-#include <DragStep.hpp>
-#include <FlingScroller.hpp>
-#include <TouchScrollConstants.hpp>
+#include <UiHostTime.hpp>
+#include <UiTouchFling.hpp>
 
 #include <RmlUi/Core/Element.h>
 
@@ -16,15 +15,18 @@ namespace dwe::ui {
 // scrolling»).
 class RmlTouchScroll {
 public:
+  explicit RmlTouchScroll(const HostTime& time) : time_(&time) {}
+
   void press(Rml::Context& context, float x, float y);
-  input::touch::DragStep move(float x, float y);
+  TouchDrag move(float x, float y);
   void release();
   void tick(double seconds);
   void stopFling();
   void cancel();
 
 private:
-  input::touch::FlingScroller scroller_{RmlFlingTuning};
+  const HostTime* time_;
+  TouchFling scroller_;
   Rml::ObserverPtr<Rml::Element> target_;
 };
 

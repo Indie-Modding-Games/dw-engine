@@ -1,6 +1,7 @@
 #include "UiCore.hpp"
 
 #include <DpScale.hpp>
+#include <UiHostTypes.hpp>
 
 #include <RmlUi/Core/Core.h>
 
@@ -11,36 +12,33 @@ namespace dwe::ui {
 namespace {
 
 // RmlUi with the UI's interfaces, decorators, fonts, Lua API and texts.
-core::Result<void> startRml(UiCore& ui) {
+Result<void> startRml(UiCore& ui) {
   if (auto started = ui.rml.start(); !started) {
     return started;
   }
   ui.minimap.install();
-  if (auto fonts = ui.rml.fonts.install(*ui.desc.files, ui.rml.render); !fonts) {
+  if (auto fonts = ui.rml.fonts.install(ui.host.files, ui.rml.render); !fonts) {
     return fonts;
   }
   ui.rml.scripting->install();
-  ui.rml.scripting->loadApi(*ui.desc.files);
+  ui.rml.scripting->loadApi(ui.host);
   for (const UiEventSource& source : ui.rml.scripting->eventSources()) {
     ui.settings.addSource(source);
   }
-  if (auto texts = ui.texts.load(ui.desc); !texts) {
-    return texts;
-  }
-  ui.rml.fonts.setLanguage(ui.texts.catalog->language());
+  ui.rml.fonts.setLanguage(ui.host.text.language());
   MinimapDecorator::addMarkerImages(ui.rml.sources);
-  return UiFonts::loadFaces(*ui.desc.files);
+  return UiFonts::loadFaces(ui.host.files);
 }
 
 // The context the documents live in, at the window's size, in the default skin.
-core::Result<void> startContext(UiCore& ui) {
+Result<void> startContext(UiCore& ui) {
   ui.rml.context = Rml::CreateContext(std::string{UiContextName}, {ui.desc.width, ui.desc.height});
   if (ui.rml.context == nullptr) {
-    return core::fail("could not create the UI context");
+    return fail("could not create the UI context");
   }
   applySize(ui, ui.desc.width, ui.desc.height);
-  ui.look.skins = SkinCatalog::load(*ui.desc.files);
-  ui.look.sources = SkinCatalog::sourceFingerprint(*ui.desc.files);
+  ui.look.skins = SkinCatalog::load(ui.host);
+  ui.look.sources = SkinCatalog::sourceFingerprint(ui.host.files);
   ui.look.styler.use(ui.look.skins.find(ui.look.skins.defaultSkin()));
   ui.look.warming = ui.look.styler.spriteImages();
   applyCursor(ui);
@@ -49,8 +47,12 @@ core::Result<void> startContext(UiCore& ui) {
 
 } // namespace
 
-UiCore::UiCore(const UiDesc& uiDesc, std::unique_ptr<script::ScriptVm> scripts)
-    : desc{uiDesc}, rml{uiDesc, std::move(scripts)}, look{*uiDesc.files} {}
+UiCore::UiCore(const BackendDesc& backendDesc, std::unique_ptr<script::ScriptVm> scripts)
+    : desc{backendDesc}, host{*backendDesc.host}, rml{backendDesc, std::move(scripts)},
+      look{*backendDesc.host}, documents{backendDesc.host->log}, pointer{backendDesc.host->time},
+      minimap{backendDesc.host->log} {
+  menu.device = host.input.deviceInUse();
+}
 
 UiCore::~UiCore() {
   if (rml.context != nullptr) {
@@ -68,7 +70,7 @@ void showScreen(UiCore& ui, std::string_view screen, bool modal, const UiArgumen
   ui.documents.show(screen, modal, arguments, ui.menu.navigation);
 }
 
-core::Result<void> startUi(UiCore& ui) {
+Result<void> startUi(UiCore& ui) {
   if (auto started = startRml(ui); !started) {
     return started;
   }

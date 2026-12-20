@@ -1,8 +1,8 @@
 #pragma once
 
-#include <CoreError.hpp>
+#include <UiHost.hpp>
+#include <UiHostTypes.hpp>
 #include <UiTextFont.hpp>
-#include <VirtualFileSystem.hpp>
 
 #include <memory>
 #include <string_view>
@@ -18,11 +18,12 @@ namespace dwe::ui {
 class UiFonts {
 public:
   // Loads every face under ui/fonts/ in the packs; fails when there is none.
-  [[nodiscard]] static core::Result<void> loadFaces(const assets::VirtualFileSystem& files);
+  [[nodiscard]] static Result<void> loadFaces(const HostFiles& files);
   // Without the family's description in the packs there is no such family; without the extracted
   // bitmap font, it draws with the modern font.
-  [[nodiscard]] core::Result<void> install(const assets::VirtualFileSystem& files,
-                                           RenderBridge& render);
+  explicit UiFonts(const HostLog& log) : log_{&log} {}
+
+  [[nodiscard]] Result<void> install(const HostFiles& files, RenderBridge& render);
 
   void setTextFont(TextFont font);
   [[nodiscard]] TextFont textFont() const;
@@ -32,6 +33,7 @@ public:
   bool setLanguage(std::string_view language);
 
 private:
+  const HostLog* log_;
   std::unique_ptr<FontEngine> engine_;
 };
 

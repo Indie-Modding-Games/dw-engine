@@ -14,16 +14,16 @@ namespace dwe::ui {
 namespace {
 
 // RmlUi's mouse button numbers.
-std::optional<int> mouseButtonIndex(platform::MouseButton button) {
+std::optional<int> mouseButtonIndex(PointerButton button) {
   switch (button) {
-  case platform::MouseButton::Left:
+  case PointerButton::Left:
     return 0;
-  case platform::MouseButton::Right:
+  case PointerButton::Right:
     return 1;
-  case platform::MouseButton::Middle:
+  case PointerButton::Middle:
     return 2;
-  case platform::MouseButton::Back:
-  case platform::MouseButton::Forward:
+  case PointerButton::Back:
+  case PointerButton::Forward:
     break;
   }
   return std::nullopt;
@@ -57,17 +57,16 @@ bool PointerInput::typingInTopModal(Documents& documents) {
                              [](const Rml::Element* field) { return field->IsVisible(true); });
 }
 
-bool PointerInput::moved(const platform::MouseMoved& moved, Rml::Context& context,
-                         Documents& documents) {
+bool PointerInput::moved(const PointerMoved& moved, Rml::Context& context, Documents& documents) {
   x_ = moved.x;
   y_ = moved.y;
-  const input::touch::DragStep step = touchScroll_.move(moved.x, moved.y);
-  if (step == input::touch::DragStep::Started) {
+  const TouchDrag step = touchScroll_.move(moved.x, moved.y);
+  if (step == TouchDrag::Started) {
     // The finger left the entry it pressed: no click when it lets go.
     context.ProcessMouseLeave();
     entry_ = {};
   }
-  if (step != input::touch::DragStep::None) {
+  if (step != TouchDrag::None) {
     return true;
   }
   context.ProcessMouseMove(static_cast<int>(moved.x), static_cast<int>(moved.y), 0);
@@ -98,14 +97,14 @@ void PointerInput::focusLost(Rml::Context& context) {
   known_ = false;
 }
 
-void PointerInput::release(platform::MouseButton button, Rml::Context& context) {
+void PointerInput::release(PointerButton button, Rml::Context& context) {
   if (auto index = mouseButtonIndex(button)) {
     rmlButtonsDown_.at(static_cast<std::size_t>(*index)) = false;
     context.ProcessMouseButtonUp(*index, 0);
   }
 }
 
-void PointerInput::press(platform::MouseButton button, Rml::Context& context) {
+void PointerInput::press(PointerButton button, Rml::Context& context) {
   auto index = mouseButtonIndex(button);
   if (!index) {
     return;
@@ -121,10 +120,10 @@ void PointerInput::press(platform::MouseButton button, Rml::Context& context) {
   }
 }
 
-bool PointerInput::buttonChanged(const platform::MouseButtonChanged& button, Rml::Context& context,
+bool PointerInput::buttonChanged(const PointerButtonChanged& button, Rml::Context& context,
                                  const Documents& documents, std::vector<NavCommand>& steps) {
   const auto slot = static_cast<std::size_t>(button.button);
-  if (button.button == platform::MouseButton::Left) {
+  if (button.button == PointerButton::Left) {
     if (button.down) {
       touchScroll_.press(context, x_, y_);
     } else {
@@ -135,7 +134,7 @@ bool PointerInput::buttonChanged(const platform::MouseButtonChanged& button, Rml
     release(button.button, context);
     return std::exchange(capturedButtons_.at(slot), false);
   }
-  if (!documents.modalStack.empty() && button.button == platform::MouseButton::Right) {
+  if (!documents.modalStack.empty() && button.button == PointerButton::Right) {
     steps.push_back(NavCommand::Cancel);
   }
   press(button.button, context);
@@ -143,7 +142,7 @@ bool PointerInput::buttonChanged(const platform::MouseButtonChanged& button, Rml
   return capturedButtons_.at(slot);
 }
 
-bool PointerInput::wheel(const platform::MouseWheelMoved& wheel, Rml::Context& context,
+bool PointerInput::wheel(const WheelMoved& wheel, Rml::Context& context,
                          const Documents& documents) {
   touchScroll_.stopFling();
   // RmlUi scrolls down for positive values; the platform reports turning the wheel away as

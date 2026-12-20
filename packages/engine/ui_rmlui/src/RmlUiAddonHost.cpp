@@ -13,7 +13,7 @@
 
 namespace dwe::ui {
 
-core::Result<void> RmlUiAddonHost::useUiAddon(const UiAddon& addon) {
+Result<void> RmlUiAddonHost::useUiAddon(const UiAddon& addon) {
   return ui::useUiAddon(core_, addon);
 }
 
@@ -34,7 +34,7 @@ std::size_t RmlUiAddonHost::uiAddonFailures() const {
   return core_.rml.scripting->failures(owners);
 }
 
-core::Result<void> RmlUiAddonHost::addUiPlugin(const UiAddon& plugin) {
+Result<void> RmlUiAddonHost::addUiPlugin(const UiAddon& plugin) {
   return ui::addUiPlugin(core_, plugin);
 }
 

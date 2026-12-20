@@ -1,8 +1,8 @@
 #pragma once
 
-#include <CoreError.hpp>
 #include <SkinCatalog.hpp>
-#include <VirtualFileSystem.hpp>
+#include <UiHost.hpp>
+#include <UiHostTypes.hpp>
 
 #include <cstddef>
 #include <string>
@@ -18,7 +18,7 @@ struct UiCore;
 // The skins and the one the documents wear, with what the catalog was read from (for hot reload of
 // skin.yaml) and the skin's sprite sheet images not yet loaded ahead (warmOne).
 struct SkinState {
-  explicit SkinState(const assets::VirtualFileSystem& files) : styler{files, skins} {}
+  explicit SkinState(const UiHost& host) : styler{host, skins} {}
 
   SkinCatalog skins;
   SkinStyler styler;
@@ -34,7 +34,7 @@ struct SkinState {
 // document are loaded first, hidden; if one cannot load, none of them is kept, the UI goes back to
 // the skin it had and the switch fails. Until then no document has changed, so going back cannot
 // fail and nothing is loaded or shown twice.
-core::Result<void> setSkin(UiCore& ui, std::string_view id);
+Result<void> setSkin(UiCore& ui, std::string_view id);
 // Smoothing on or off for the sheets that let it: their images change name (the reference's upscale
 // option), so every document takes the new sprite sheets and RmlUi loads the images again.
 void setSmoothPictures(UiCore& ui, bool smooth);

@@ -47,13 +47,27 @@ TREE = {
     "packages/engine/script/src/ScriptVm.hpp": "#pragma once\n",
     "packages/engine/ui/CMakeLists.txt": "dwe_add_module(ui LAYER services DEPS core script)\n",
     "packages/engine/ui/src/Ui.hpp": "#pragma once\n",
+    "packages/engine/ui/src/UiHostFiles.hpp": "#pragma once\n#include <AssetId.hpp>\n",
+    "packages/engine/ui/src/UiPrompts.hpp": "#pragma once\n",
+    "packages/engine/ui_rmlui/CMakeLists.txt": "dwe_add_module(ui_rmlui LAYER services DEPS core ui script)\n",
+    "packages/engine/assets/CMakeLists.txt": "dwe_add_module(assets LAYER systems DEPS core)\n",
+    "packages/engine/assets/src/AssetId.hpp": "#pragma once\n",
+    "packages/engine/assets/src/VirtualFileSystem.hpp": "#pragma once\n",
+    "packages/tooling/ci/ui_classify.yaml": """host_values: [packages/engine/assets/src/AssetId.hpp]
+files:
+  - {path: ui/src/Ui.hpp, class: A, backend_facing: true}
+  - {path: ui/src/UiHostFiles.hpp, class: A, backend_facing: true}
+  - {path: ui/src/UiPrompts.hpp, class: A}
+""",
     "apps/game/CMakeLists.txt": "dwe_add_app(game LAYER apps SOURCES src/main.cpp DEPS session)\n",
     "apps/game/src/main.cpp": "#include <dwe/session/session.hpp>\n",
 }
 DOC = "apps/docs/architecture/modules.md"
 
 
-class ModuleLintTests(unittest.TestCase):
+class TreeTestCase(unittest.TestCase):
+    """A made-up repository in a temporary folder, and the lint of one file in it."""
+
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory()
         self.root = Path(self.folder.name)
@@ -74,6 +88,8 @@ class ModuleLintTests(unittest.TestCase):
             status = module_lint.lint(self.root, [file], baseline or set())
         return status, output.getvalue()
 
+
+class ModuleLintTests(TreeTestCase):
     def test_a_cross_include_of_a_private_header_fails_with_what_to_do_and_the_doc(self):
         status, output = self.lint("packages/game/battle/src/battle_controller.cpp",
                                    '#include "packages/game/field/src/field_scene.hpp"\n')
@@ -188,9 +204,41 @@ class ModuleLintTests(unittest.TestCase):
         self.assertEqual(status, 0)
 
 
+class BackendIsolationTests(TreeTestCase):
+    def test_the_backend_reaches_dwe_only_through_the_backend_facing_headers_of_ui(self):
+        file = "packages/engine/ui_rmlui/src/RmlUiPanel.cpp"
+        status, output = self.lint(file, "#include <UiPrompts.hpp>\n#include <VirtualFileSystem.hpp>\n")
+        self.assertEqual(status, 1)
+        self.assertEqual(output.count("error: "), 2)
+        self.assertIn("RmlUiPanel.cpp:1 includes packages/engine/ui/src/UiPrompts.hpp", output)
+        self.assertIn("ask ui for it through a host interface", output)
+        self.assertIn(f"See {DOC}#backend-isolation", output)
+        status, output = self.lint(file, "#include <Ui.hpp>\n#include <UiHostFiles.hpp>\n#include <ScriptVm.hpp>\n"
+                                         "#include <RmlUi/Core/Core.h>\n#include <vector>\n")
+        self.assertEqual((status, output), (0, ""))
+
+    def test_the_backend_names_the_host_values_only_through_ui(self):
+        status, output = self.lint("packages/engine/ui_rmlui/src/RmlUiPanel.cpp", "#include <AssetId.hpp>\n")
+        self.assertEqual(status, 1)
+        self.assertIn("includes packages/engine/assets/src/AssetId.hpp", output)
+
+    def test_a_backend_facing_header_includes_only_backend_facing_headers_and_host_values(self):
+        file = "packages/engine/ui/src/UiHostFiles.hpp"
+        status, output = self.lint(file, "#include <AssetId.hpp>\n#include <Ui.hpp>\n#include <VirtualFileSystem.hpp>\n")
+        self.assertEqual(status, 1)
+        self.assertIn("UiHostFiles.hpp:3 includes packages/engine/assets/src/VirtualFileSystem.hpp", output)
+        status, _ = self.lint("packages/engine/ui/src/UiPrompts.hpp", "#include <VirtualFileSystem.hpp>\n")
+        self.assertEqual(status, 0)
+
+    def test_the_backend_tests_may_use_dwe(self):
+        status, _ = self.lint("packages/engine/ui_rmlui/tests/RmlUiPanelTests.cpp", "#include <VirtualFileSystem.hpp>\n")
+        self.assertEqual(status, 0)
+
+
 class UiClassifyTests(unittest.TestCase):
     """ui_classify.yaml against the tree: every file of the ui module and its backend has a class, ui holds no
-    backend file, the backend no neutral one, and the ui-backend rule has no baseline left."""
+    backend file, the backend no neutral one, and neither the ui-backend nor the backend-isolation rule has a
+    baseline left."""
 
     def setUp(self):
         data = yaml.safe_load((REPOSITORY / module_lint.UI_CLASSIFY).read_text(encoding="utf-8"))
@@ -208,9 +256,19 @@ class UiClassifyTests(unittest.TestCase):
                      if (path.startswith("ui/") and kind == "B") or (path.startswith("ui_rmlui/") and kind == "A")}
         self.assertEqual(misplaced, {})
 
-    def test_the_ui_backend_rule_has_no_baseline(self):
+    def test_the_backend_facing_headers_are_headers_of_ui(self):
+        layout = module_lint.load_layout(REPOSITORY)
+        self.assertTrue(layout.backend_facing)
+        for header in layout.backend_facing:
+            self.assertTrue(header.startswith("packages/engine/ui/src/") and header.endswith(".hpp"), header)
+            self.assertIn(header, layout.exported.values(), header)
+        for value in layout.host_values:
+            self.assertTrue((REPOSITORY / value).is_file(), value)
+
+    def test_the_ui_backend_rules_have_no_baseline(self):
         baseline = module_lint.read_baseline(module_lint.BASELINE)
-        self.assertEqual({entry for entry in baseline if entry.startswith("ui-backend\t")}, set())
+        rules = ("ui-backend\t", "backend-isolation\t")
+        self.assertEqual({entry for entry in baseline if entry.startswith(rules)}, set())
 
 
 if __name__ == "__main__":

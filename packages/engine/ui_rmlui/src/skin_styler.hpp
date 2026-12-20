@@ -1,7 +1,8 @@
 #pragma once
 
 #include <SkinCatalog.hpp>
-#include <VirtualFileSystem.hpp>
+#include <UiHost.hpp>
+#include <UiHostTypes.hpp>
 
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/StyleSheetContainer.h>
@@ -20,8 +21,7 @@ namespace dwe::ui {
 // scripts and state: only its style sheet changes, so a switch shows at once.
 class SkinStyler {
 public:
-  SkinStyler(const assets::VirtualFileSystem& files, const SkinCatalog& catalog)
-      : files_{&files}, catalog_{&catalog} {}
+  SkinStyler(const UiHost& host, const SkinCatalog& catalog) : host_{&host}, catalog_{&catalog} {}
 
   // Switches to a skin of the catalog, or to none (nullptr), and forgets the sheets built for the
   // previous one.
@@ -29,8 +29,7 @@ public:
   [[nodiscard]] const Skin* skin() const { return skin_; }
 
   // The document a screen shows: the skin's replacement, or the screen's own.
-  [[nodiscard]] assets::AssetId documentOf(std::string_view screen,
-                                           const assets::AssetId& own) const;
+  [[nodiscard]] AssetId documentOf(std::string_view screen, const AssetId& own) const;
 
   // Styles a document of a screen with the skin's look on top of `own`, the document's own style
   // sheet. Returns the paths of the files the look was read from, so the caller can watch them.
@@ -71,7 +70,7 @@ private:
   // The skin's sprite sheets as one style sheet, or nullptr for none.
   [[nodiscard]] Rml::SharedPtr<Rml::StyleSheetContainer> buildSpriteSheets() const;
 
-  const assets::VirtualFileSystem* files_;
+  const UiHost* host_;
   const SkinCatalog* catalog_;
   const Skin* skin_ = nullptr;
   Rml::SharedPtr<Rml::StyleSheetContainer> spriteSheets_;

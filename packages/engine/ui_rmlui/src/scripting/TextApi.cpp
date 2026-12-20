@@ -1,6 +1,3 @@
-#include <LocalizationCatalog.hpp>
-#include <LocalizationTextCase.hpp>
-
 #include <array>
 #include <span>
 #include <string>
@@ -62,34 +59,31 @@ std::size_t readTextArguments(lua_State* state, int index, LuaTextArguments& arg
   return count;
 }
 
-std::vector<localization::TextArgument> textArgumentsOf(std::span<const LuaTextArgument> read) {
-  std::vector<localization::TextArgument> arguments;
+std::vector<TextArgument> textArgumentsOf(const HostText& texts,
+                                          std::span<const LuaTextArgument> read) {
+  std::vector<TextArgument> arguments;
   arguments.reserve(read.size());
   for (const LuaTextArgument& argument : read) {
     arguments.push_back({.name = argument.name,
-                         .value = argument.isNumber ? localization::numberText(argument.number)
+                         .value = argument.isNumber ? texts.numberText(argument.number)
                                                     : std::string{argument.text}});
   }
   return arguments;
 }
 
-std::string languageOr(const sol::optional<std::string_view>& language) {
-  if (language) {
-    return std::string{*language};
-  }
-  const localization::Catalog* catalog = localization::catalogInUse();
-  return catalog != nullptr ? catalog->language() : std::string{};
+std::string languageOr(const HostText& texts, const sol::optional<std::string_view>& language) {
+  return language ? std::string{*language} : texts.languageInUse();
 }
 
 } // namespace
 
 void bindText(sol::state& state, sol::table& api, const ScriptHost& host) {
   // The case of a text in a language: the one given, else the player's.
-  api["upper"] = [](std::string_view text, sol::optional<std::string_view> language) {
-    return localization::upperCase(text, languageOr(language));
+  api["upper"] = [&host](std::string_view text, sol::optional<std::string_view> language) {
+    return host.texts->upperCase(text, languageOr(*host.texts, language));
   };
-  api["lower"] = [](std::string_view text, sol::optional<std::string_view> language) {
-    return localization::lowerCase(text, languageOr(language));
+  api["lower"] = [&host](std::string_view text, sol::optional<std::string_view> language) {
+    return host.texts->lowerCase(text, languageOr(*host.texts, language));
   };
   // The key is argument 1 and the table of placeholder values, if any, argument 2.
   state[std::string{TextFunction}] = [&host](std::string_view key, sol::this_state lua) {
@@ -97,7 +91,8 @@ void bindText(sol::state& state, sol::table& api, const ScriptHost& host) {
     LuaTextArguments read{};
     const std::size_t count = readTextArguments(lua, 2, read);
     return result(lua, [&] {
-      return host.text(key, textArgumentsOf(std::span<const LuaTextArgument>{read}.first(count)));
+      return host.texts->text(
+          key, textArgumentsOf(*host.texts, std::span<const LuaTextArgument>{read}.first(count)));
     });
   };
 }

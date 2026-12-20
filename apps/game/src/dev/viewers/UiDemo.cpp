@@ -15,6 +15,7 @@
 #include <Renderer.hpp>
 #include <RhiDevice.hpp>
 #include <RmlUiBackend.hpp>
+#include <ScriptEngineCode.hpp>
 #include <Ui.hpp>
 #include <UiLook.hpp>
 #include <UiMinimap.hpp>
@@ -86,18 +87,21 @@ core::Result<std::unique_ptr<ui::Ui>> createDemoUi(platform::Platform& platform,
                                                    ui::UiRenderer& uiRenderer,
                                                    const localization::Catalog& texts,
                                                    platform::PixelSize size) {
-  return ui::RmlUiBackend::createUi({
-      .files = &files,
-      .renderer = &uiRenderer,
-      .texts = &texts,
-      .width = size.width,
-      .height = size.height,
-      .scale = 1.0F,
-      .hotReload = true,
-      .clock = [&platform] { return platform.nowSeconds(); },
-      .scripts = {},
-      .cursor = skinCursor(platform, "ui demo skin cursor"),
-  });
+  return ui::createUi(
+      {
+          .files = &files,
+          .renderer = &uiRenderer,
+          .texts = &texts,
+          .width = size.width,
+          .height = size.height,
+          .scale = 1.0F,
+          .hotReload = true,
+          .clock = [&platform] { return platform.nowSeconds(); },
+          .cursor = skinCursor(platform, "ui demo skin cursor"),
+          .engineCode = {.scripts = &script::checkEngineScript,
+                         .documents = &script::checkEngineDocument},
+      },
+      ui::RmlUiBackend::entry());
 }
 
 core::Result<void> loadDocuments(ui::Ui& ui, const UiDemoOptions& options) {

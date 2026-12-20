@@ -1,7 +1,5 @@
 #include "document/Documents.hpp"
 
-#include <CoreLog.hpp>
-
 #include <RmlUi/Core/ElementDocument.h>
 
 #include <algorithm>
@@ -38,7 +36,7 @@ void Documents::show(std::string_view screen, bool modal, const UiArguments& arg
   const std::string_view name = documentOf(screen);
   Document* document = find(name);
   if (document == nullptr) {
-    core::logWarning("ui: no document named {}", name);
+    log->warning("ui: no document named {}", name);
     return;
   }
   if (document->element->IsVisible()) {

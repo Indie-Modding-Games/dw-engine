@@ -1,9 +1,7 @@
 #include "skin_styler.hpp"
 
-#include <CoreLog.hpp>
-#include <CoreMessage.hpp>
-#include <FileSystem.hpp>
-#include <ImageReference.hpp>
+#include <UiHostTypes.hpp>
+#include <UiImageReference.hpp>
 #include <UiSpriteSheetRcss.hpp>
 
 #include <RmlUi/Core/Element.h>
@@ -24,15 +22,15 @@ namespace dwe::ui {
 namespace {
 
 // The path RmlUi reads an asset by: its id and the extension of the file that provides it.
-std::string pathOf(const assets::VirtualFileSystem& files, const assets::AssetId& id) {
-  const assets::AssetSource* source = files.resolve(id);
-  return source == nullptr ? id.str() : id.str() + assets::pathText(source->file.extension());
+std::string pathOf(const HostFiles& files, const AssetId& id) {
+  const std::optional<FileSource> source = files.find(id);
+  return !source ? id.str() : id.str() + source->extension;
 }
 
 // Takes off the document's elements every class a skin of the catalog puts on them, then puts on
 // the skin's, warning about the ids the document lacks.
-void applyClasses(const SkinCatalog& catalog, const Skin* skin, Rml::ElementDocument& document,
-                  std::string_view screen) {
+void applyClasses(const HostLog& log, const SkinCatalog& catalog, const Skin* skin,
+                  Rml::ElementDocument& document, std::string_view screen) {
   for (const auto& [id, classes] : catalog.declaredClassesOf(screen)) {
     if (Rml::Element* element = document.GetElementById(id)) {
       for (const std::string& name : classes) {
@@ -46,8 +44,7 @@ void applyClasses(const SkinCatalog& catalog, const Skin* skin, Rml::ElementDocu
   for (const auto& [id, classes] : catalog.classesOf(*skin, screen)) {
     Rml::Element* element = document.GetElementById(id);
     if (element == nullptr) {
-      core::logWarning(
-          "{}", core::formatMessage(messages::SkinClassesUnknownElement, skin->id, id, screen));
+      log.warning("{}", formatMessage(messages::SkinClassesUnknownElement, skin->id, id, screen));
       continue;
     }
     for (const std::string& name : classes) {
@@ -87,7 +84,7 @@ void SkinStyler::forget() {
   spriteSheets_ = skin_ != nullptr ? buildSpriteSheets() : nullptr;
 }
 
-assets::AssetId SkinStyler::documentOf(std::string_view screen, const assets::AssetId& own) const {
+AssetId SkinStyler::documentOf(std::string_view screen, const AssetId& own) const {
   if (skin_ == nullptr) {
     return own;
   }
@@ -98,7 +95,7 @@ std::vector<std::string> SkinStyler::style(Rml::ElementDocument& document, std::
                                            const Rml::StyleSheetContainer& own) {
   const ScreenSheet& look = sheetOf(screen);
   document.SetStyleSheetContainer(own.CombineStyleSheetContainer(*look.sheet));
-  applyClasses(*catalog_, skin_, document, screen);
+  applyClasses(host_->log, *catalog_, skin_, document, screen);
   applyLayout(*catalog_, skin_, document, screen);
   return look.paths;
 }
@@ -121,8 +118,8 @@ SkinStyler::unknownClassedDocuments(std::span<const std::string> loaded) const {
   }
   for (std::string& document : catalog_->classedDocumentsOf(*skin_)) {
     if (!std::ranges::contains(loaded, document)) {
-      core::logWarning(
-          "{}", core::formatMessage(messages::SkinClassesUnknownDocument, skin_->id, document));
+      host_->log.warning("{}",
+                         formatMessage(messages::SkinClassesUnknownDocument, skin_->id, document));
       unknown.push_back(std::move(document));
     }
   }
@@ -138,12 +135,12 @@ const SkinStyler::ScreenSheet& SkinStyler::sheetOf(std::string_view screen) {
     if (spriteSheets_ != nullptr) {
       built.sheet->MergeStyleSheetContainer(*spriteSheets_);
     }
-    for (const assets::AssetId& style : catalog_->lookOf(*skin_, screen).styles) {
-      std::string path = pathOf(*files_, style);
+    for (const AssetId& style : catalog_->lookOf(*skin_, screen).styles) {
+      std::string path = pathOf(host_->files, style);
       if (auto sheet = Rml::Factory::InstanceStyleSheetFile(path)) {
         built.sheet->MergeStyleSheetContainer(*sheet);
       } else {
-        core::logWarning("{}", core::formatMessage(messages::SkinStyleUnreadable, path, skin_->id));
+        host_->log.warning("{}", formatMessage(messages::SkinStyleUnreadable, path, skin_->id));
       }
       built.paths.push_back(std::move(path));
     }
@@ -181,18 +178,18 @@ Rml::SharedPtr<Rml::StyleSheetContainer> SkinStyler::buildSpriteSheets() const {
   std::string rcss;
   for (const SkinSpriteSheet& sheet : catalog_->spriteSheetsOf(*skin_)) {
     // Only the size: RmlUi reads the pixels itself when a sprite is drawn.
-    auto size = imageSize(*files_, sheet.image);
+    auto size = host_->files.imageSize(sheet.image);
     if (!size) {
-      core::logWarning("{}", core::formatMessage(messages::SpriteSheetUnusable, sheet.name,
-                                                 skin_->id, size.error().message));
+      host_->log.warning("{}", formatMessage(messages::SpriteSheetUnusable, sheet.name, skin_->id,
+                                             size.error().message));
       continue;
     }
     SkinSpriteSheet drawn = sheet;
     drawn.image = imageOf(sheet);
     auto text = spriteSheetRcss(drawn, size->width, size->height);
     if (!text) {
-      core::logWarning("{}", core::formatMessage(messages::SpriteSheetUnusable, sheet.name,
-                                                 skin_->id, text.error().message));
+      host_->log.warning("{}", formatMessage(messages::SpriteSheetUnusable, sheet.name, skin_->id,
+                                             text.error().message));
       continue;
     }
     rcss += *text;

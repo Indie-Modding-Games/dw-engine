@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <format>
+#include <ranges>
 
 #include "messages.hpp"
 
@@ -50,9 +51,10 @@ core::Result<ScriptAsset> readScriptAsset(const assets::VirtualFileSystem& files
     return std::unexpected{resolved.error()};
   }
   const assets::AssetSource* source = *resolved;
-  if (source->file.extension() != LuaExtension) {
-    return core::fail(
-        core::formatMessage(messages::NotLuaScript, id.str(), assets::pathText(source->file)));
+  if (auto lua = checkLuaFile(id, assets::pathText(source->file.extension()),
+                              assets::pathText(source->file));
+      !lua) {
+    return std::unexpected{lua.error()};
   }
   // The file systems have no size query: the cap applies once the bytes are read, before any copy
   // or compile.
@@ -60,14 +62,12 @@ core::Result<ScriptAsset> readScriptAsset(const assets::VirtualFileSystem& files
   if (!bytes) {
     return std::unexpected{bytes.error()};
   }
-  if (bytes->size() > MaxScriptBytes) {
-    return core::fail(
-        core::formatMessage(messages::ScriptTooLarge, id.str(), bytes->size(), MaxScriptBytes));
+  auto text = scriptTextOf(id, *bytes);
+  if (!text) {
+    return std::unexpected{text.error()};
   }
-  std::string text(bytes->size(), '\0');
-  std::ranges::transform(*bytes, text.begin(), [](std::byte b) { return static_cast<char>(b); });
   const PackPlace place = packPlaceOf(files, *source);
-  return ScriptAsset{.text = std::move(text),
+  return ScriptAsset{.text = std::move(*text),
                      .pack = source->packId,
                      .layer = place.layer,
                      .origin = place.origin};
@@ -82,6 +82,24 @@ core::Result<ScriptAsset> readEngineScriptAsset(const assets::VirtualFileSystem&
                                           assets::layerName(script->layer)));
   }
   return script;
+}
+
+core::Result<void> checkLuaFile(const assets::AssetId& id, std::string_view extension,
+                                std::string_view file) {
+  if (extension != LuaExtension) {
+    return core::fail(core::formatMessage(messages::NotLuaScript, id.str(), file));
+  }
+  return {};
+}
+
+core::Result<std::string> scriptTextOf(const assets::AssetId& id,
+                                       std::span<const std::byte> bytes) {
+  if (bytes.size() > MaxScriptBytes) {
+    return core::fail(
+        core::formatMessage(messages::ScriptTooLarge, id.str(), bytes.size(), MaxScriptBytes));
+  }
+  return bytes | std::views::transform([](std::byte b) { return static_cast<char>(b); }) |
+         std::ranges::to<std::string>();
 }
 
 std::string assetChunkName(std::string_view pack, const assets::AssetId& id) {

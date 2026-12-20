@@ -16,6 +16,7 @@
 #include <string_view>
 #include <vector>
 
+#include "BridgeOverPacks.hpp"
 #include "rendering/RenderBridge.hpp"
 #include "rml_interfaces.hpp"
 
@@ -171,8 +172,8 @@ TEST_CASE("a palette with no player's image is drawn from the game's images, the
 TEST_CASE(
     "RmlUi lays out a player's image at the game image's size; the texture keeps its pixels") {
   const ReplacementPacks packs;
-  TextureSources sources{*packs.files};
-  RenderBridge bridge{sources, nullptr};
+  BridgeOverPacks over{*packs.files};
+  RenderBridge& bridge = over.bridge;
   Rml::Vector2i size;
   const Rml::TextureHandle texture = bridge.LoadTexture(size, "/texture/sheet.png?palette=1");
   REQUIRE(texture != 0);

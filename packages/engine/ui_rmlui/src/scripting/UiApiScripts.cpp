@@ -1,11 +1,12 @@
 #include "scripting/UiApiScripts.hpp"
 
-#include <CoreLog.hpp>
-#include <ScriptEngineCode.hpp>
+#include <ScriptVm.hpp>
+#include <UiHostTypes.hpp>
 
 #include <sol/sol.hpp>
 
 #include <algorithm>
+#include <optional>
 
 #include "scripting/LuaChecks.hpp"
 #include "scripting/LuaPush.hpp"
@@ -31,20 +32,37 @@ std::vector<std::string> globalTables(script::ScriptVm& vm) {
   return names;
 }
 
-std::vector<assets::AssetId> apiScripts(const assets::VirtualFileSystem& files) {
-  std::vector<assets::AssetId> scripts;
-  for (const assets::AssetId& id : files.ids()) {
+// Runs a script of the engine's own packs, as ScriptVm::runAsset does.
+Result<void> runEngineScript(script::ScriptVm& vm, const HostFiles& files, const AssetId& id) {
+  if (auto trusted = files.checkEngineScript(id); !trusted) {
+    return trusted;
+  }
+  const std::optional<FileSource> source = files.find(id);
+  auto bytes = files.read(id);
+  if (!bytes) {
+    return std::unexpected{bytes.error()};
+  }
+  return script::runScriptSource(vm, id,
+                                 script::ScriptSource{.pack = source->pack,
+                                                      .file = source->file,
+                                                      .extension = source->extension,
+                                                      .bytes = *bytes});
+}
+
+std::vector<AssetId> apiScripts(const HostFiles& files) {
+  std::vector<AssetId> scripts;
+  for (const AssetId& id : files.ids()) {
     if (id.str().starts_with(ApiFolder)) {
       scripts.push_back(id);
     }
   }
-  std::ranges::sort(scripts, {}, &assets::AssetId::str);
+  std::ranges::sort(scripts, {}, &AssetId::str);
   return scripts;
 }
 
 } // namespace
 
-void UiApiScripts::load(script::ScriptVm& vm, const assets::VirtualFileSystem& files) {
+void UiApiScripts::load(script::ScriptVm& vm, const UiHost& host) {
   {
     const script::ScriptCall scope{vm};
     scope.lua()["event_source"] = [this](std::string_view setting, std::string_view event,
@@ -59,7 +77,7 @@ void UiApiScripts::load(script::ScriptVm& vm, const assets::VirtualFileSystem& f
     };
   }
   const std::vector<std::string> before = globalTables(vm);
-  runScripts(vm, files);
+  runScripts(vm, host);
   for (std::string& name : globalTables(vm)) {
     if (!std::ranges::contains(before, name) && !std::ranges::contains(namespaces_, name)) {
       namespaces_.push_back(std::move(name));
@@ -69,14 +87,10 @@ void UiApiScripts::load(script::ScriptVm& vm, const assets::VirtualFileSystem& f
   scope.lua()["event_source"] = sol::lua_nil;
 }
 
-void UiApiScripts::runScripts(script::ScriptVm& vm, const assets::VirtualFileSystem& files) {
-  for (const assets::AssetId& id : apiScripts(files)) {
-    if (auto trusted = script::checkEngineScript(files, id); !trusted) {
-      core::logError("ui api {}: {}", id.str(), trusted.error().message);
-      continue;
-    }
-    if (auto ran = vm.runAsset(files, id); !ran) {
-      core::logError("ui api {}: {}", id.str(), ran.error().message);
+void UiApiScripts::runScripts(script::ScriptVm& vm, const UiHost& host) {
+  for (const AssetId& id : apiScripts(host.files)) {
+    if (auto ran = runEngineScript(vm, host.files, id); !ran) {
+      host.log.error("ui api {}: {}", id.str(), ran.error().message);
     }
   }
 }

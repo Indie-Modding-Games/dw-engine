@@ -140,18 +140,47 @@ prohibida falla antes de compilar nada.
 
 ### El backend de la UI {#ui-backend}
 
-La UI son dos módulos, para que una UI pueda traer su propio backend. `ui` es neutral: la fachada `Ui` que tiene la
-app, sus tipos de valores, el contrato, las fuentes de mapa de bits, los glifos, las imágenes y el renderer de la lista
-de dibujo. `ui_rmlui` es el backend de RmlUi + Lua: documentos, skins, fuentes, scripts y addons. Cada faceta de `Ui`
-pasa sus llamadas a su grupo de `ui::Backend` (`UiBackend.hpp`), una interfaz de C++ con la forma de la futura tabla C
-del backend; `RmlUiBackend` la implementa, y `RmlUiBackend::createUi` crea la `Ui` que tiene la app. Solo la app (y el
-contrato, por la API de Lua propia del backend) dependen de `ui_rmlui`; el resto del juego usa `ui`.
+La UI son dos módulos, para que una UI pueda traer su propio backend. `ui` es neutral: la fachada `Ui` que tiene la app,
+sus tipos de valores, el contrato, las fuentes de mapa de bits, los glifos, las imágenes y el renderer de la lista de
+dibujo. `ui_rmlui` es el backend de RmlUi + Lua: documentos, skins, fuentes, scripts y addons. Cada faceta de `Ui` pasa
+sus llamadas a su grupo de `ui::Backend` (`UiBackend.hpp`), una interfaz de C++ con la forma de la futura tabla C del
+backend; `RmlUiBackend` la implementa, y `ui::createUi(desc, RmlUiBackend::entry())` crea la `Ui` que tiene la app. Solo
+la app (y el contrato, por la API de Lua propia del backend) dependen de `ui_rmlui`; el resto del juego usa `ui`.
 
 La regla `ui-backend` del lint falla cuando un fuente de `ui` incluye RmlUi, sol2, Lua o el módulo script, sin
 baseline. `packages/tooling/ci/ui_classify.yaml` le da una clase a cada archivo C++ de los dos módulos: A neutral, B
 backend, C partido entre los dos. `ui` tiene solo archivos A y C y `ui_rmlui` solo B y C; un archivo nuevo agrega su
 línea ahí (los tests del lint revisan las dos cosas). El código de `ui` que necesita el backend lo pide por
 `ui::Backend`.
+
+### Aislamiento del backend {#backend-isolation}
+
+`ui_rmlui` va a salir de dwe a un repositorio propio, así que solo llega a dwe a través de `ui`. La regla
+`backend-isolation` del lint falla cuando un fuente de `ui_rmlui` incluye algo de dwe que no sea uno de los headers de
+`ui` que `ui_classify.yaml` marca `backend_facing`: los grupos de llamadas de `ui::Backend`, las interfaces del host y
+los tipos que llevan, el gemelo en C++ del futuro header C. La biblioteca estándar, las bibliotecas de terceros del
+backend (RmlUi, sol2, Lua, FreeType, SheenBidi, glm) y la biblioteca `script` (el sandbox de Lua, enlazado como
+biblioteca) están permitidas. Un header `backend_facing` solo incluye otros headers `backend_facing` y los
+`host_values` que lista el mismo archivo: valores simples y ayudas sin estado, como `core::Result` o un id de asset.
+Los archivos, los textos, el dibujo, la entrada, el reloj y el log llegan por las interfaces del host. La regla no
+mira los tests del backend y ya no le queda ninguna línea en el baseline; los tests del lint lo mantienen así.
+
+`ui::UiHost` (`UiHost.hpp`) es lo que el backend recibe en `BackendDesc::host`. `UiBackendHost` lo arma con el
+`UiDesc` que la app pasa a `ui::createUi`, es su dueño y vive más que el backend. Cada interfaz es abstracta, con la
+forma de una futura tabla C:
+
+| Interfaz | Header | Lo que recibe el backend | El lado del host |
+|---|---|---|---|
+| `HostFiles` | `UiHostFiles.hpp` | archivos de los packs por id de asset, las reglas de código del motor, imágenes | `PackFiles` sobre el índice de assets |
+| `HostLog` | `UiHostLog.hpp` | el log | `ProcessLog` |
+| `HostTime` | `UiHostTime.hpp` | segundos desde el arranque | `AppClock` |
+| `HostText` | `UiHostText.hpp` | textos por clave con argumentos, los idiomas, mayúsculas y minúsculas, números | `CatalogText` sobre el catálogo de textos |
+| `HostInput` | `UiHostInput.hpp` | las acciones del jugador, el dispositivo en uso, las ayudas de botón de sus controles | `InputFeed`, atado a la entrada del frame |
+| `HostGfx` | `UiHostGfx.hpp` | texturas, geometría, los dibujos del frame, el suavizado de imágenes, el cursor | `RendererGfx` sobre el renderer de la UI |
+
+Los eventos de la plataforma llegan al backend como valores `ui::UiEvent` (`UiEvent.hpp`), que `UiFrame` convierte
+desde los de la plataforma. El arrastre con el dedo y la inercia sobre una lista es `ui::TouchFling`
+(`UiTouchFling.hpp`), una ayuda de `ui` a la que el backend adapta sus listas.
 
 ## Límites {#limits}
 

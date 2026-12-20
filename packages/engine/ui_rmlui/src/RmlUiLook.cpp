@@ -1,4 +1,3 @@
-#include <CoreLog.hpp>
 #include <DpScale.hpp>
 
 #include <RmlUi/Core/Core.h>
@@ -24,7 +23,7 @@ void RmlUiLook::resize(int width, int height) {
 void RmlUiLook::setScale(float scale) {
   const std::optional<float> valid = validScale(scale);
   if (!valid) {
-    core::logWarning("ui: ignored a UI scale that is not a number");
+    core_.host.log.warning("ui: ignored a UI scale that is not a number");
     return;
   }
   core_.desc.scale = *valid;
@@ -55,12 +54,11 @@ bool RmlUiLook::fontsDraw(std::string_view text) const {
 }
 
 std::string_view RmlUiLook::language() const {
-  const localization::Catalog* texts = core_.texts.catalog;
-  return texts != nullptr ? std::string_view{texts->language()} : std::string_view{};
+  return core_.host.text.language();
 }
 
 void RmlUiLook::refreshTexts() {
-  const localization::Catalog& texts = *core_.texts.catalog;
+  const HostText& texts = core_.host.text;
   if (core_.rml.fonts.setLanguage(texts.language())) {
     Rml::ReleaseFontResources();
   }
@@ -76,7 +74,7 @@ std::vector<std::string> RmlUiLook::offeredSkins() const {
   return core_.look.skins.offered();
 }
 
-core::Result<void> RmlUiLook::setSkin(std::string_view id) {
+Result<void> RmlUiLook::setSkin(std::string_view id) {
   if (id != skin()) {
     core_.layout.wholeWords.measureAgain();
   }
@@ -93,10 +91,6 @@ std::vector<std::string> RmlUiLook::checkSkinDocuments() const {
 
 void RmlUiLook::setSmoothPictures(bool smooth) {
   ui::setSmoothPictures(core_, smooth);
-}
-
-void RmlUiLook::setUpscaleCache(std::shared_ptr<const render::UpscaleCache> cache) {
-  core_.rml.render.setUpscaleCache(std::move(cache));
 }
 
 } // namespace dwe::ui

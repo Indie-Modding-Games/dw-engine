@@ -12,6 +12,8 @@
 
 namespace dwe::ui {
 
+class UiBackendHost;
+
 // The game's UI: its screens, a menu opened with the `menu` action, and the HUD with the minimap,
 // drawn and run by a backend (UiBackend.hpp; the RmlUi + Lua one makes the Ui: ui_rmlui's
 // RmlUiBackend::createUi). Its calls come in facets, one per responsibility: the screens and their
@@ -29,7 +31,8 @@ class Ui : public UiScreens,
            public UiFrame,
            public UiInspection {
 public:
-  explicit Ui(std::unique_ptr<Backend> backend);
+  // A backend over its host (createUi), which goes after it.
+  Ui(std::unique_ptr<UiBackendHost> host, std::unique_ptr<Backend> backend);
 
   Ui(const Ui&) = delete;
   Ui& operator=(const Ui&) = delete;
@@ -41,6 +44,7 @@ public:
   [[nodiscard]] Backend& backend() const { return *backend_; }
 
 private:
+  std::unique_ptr<UiBackendHost> host_;
   std::unique_ptr<Backend> backend_;
 };
 

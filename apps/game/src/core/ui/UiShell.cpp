@@ -4,6 +4,8 @@
 #include <CoreLog.hpp>
 #include <Platform.hpp>
 #include <RmlUiBackend.hpp>
+#include <ScriptEngineCode.hpp>
+#include <Ui.hpp>
 #include <UiAddon.hpp>
 #include <UpscaleCache.hpp>
 
@@ -25,20 +27,23 @@ namespace dwe::app {
 std::expected<void, int> UiShell::open(const Start& start) {
   platform::Platform& platform = start.platform;
   const platform::PixelSize size = start.shell.window().pixelSize();
-  auto ui = ui::RmlUiBackend::createUi({
-      .files = &start.shell.content().files(),
-      .renderer = &start.shell.uiRenderer(),
-      .texts = &start.shell.texts(),
-      .width = size.width,
-      .height = size.height,
-      .scale = start.config.display.uiScale,
-      .hotReload = start.options.tuning,
-      .clock = [&platform] { return platform.nowSeconds(); },
-      .scripts = {},
-      // The current skin installs its own mouse cursor as the system pointer (so it stays on top of
-      // every screen); a skin without a cursor returns the arrow to the system.
-      .cursor = skinCursor(platform, "skin cursor"),
-  });
+  auto ui = ui::createUi(
+      {
+          .files = &start.shell.content().files(),
+          .renderer = &start.shell.uiRenderer(),
+          .texts = &start.shell.texts(),
+          .width = size.width,
+          .height = size.height,
+          .scale = start.config.display.uiScale,
+          .hotReload = start.options.tuning,
+          .clock = [&platform] { return platform.nowSeconds(); },
+          // The current skin installs its own mouse cursor as the system pointer (so it stays on
+          // top of every screen); a skin without a cursor returns the arrow to the system.
+          .cursor = skinCursor(platform, "skin cursor"),
+          .engineCode = {.scripts = &script::checkEngineScript,
+                         .documents = &script::checkEngineDocument},
+      },
+      ui::RmlUiBackend::entry());
   if (!ui) {
     core::logError("{}", ui.error().message);
     return std::unexpected{EXIT_FAILURE};

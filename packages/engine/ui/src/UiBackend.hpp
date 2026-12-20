@@ -1,7 +1,7 @@
 #pragma once
 
 #include <UiAddonHost.hpp>
-#include <UiFrame.hpp>
+#include <UiFrameCalls.hpp>
 #include <UiHudFeed.hpp>
 #include <UiInspection.hpp>
 #include <UiLook.hpp>

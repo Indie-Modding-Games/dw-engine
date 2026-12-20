@@ -25,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import layout_rules  # noqa: E402
 import packages as package_map  # noqa: E402
+import yaml  # noqa: E402
 
 DOC = "apps/docs/architecture/modules.md"
 BASELINE = Path(__file__).with_name("module_lint_baseline.txt")
@@ -49,6 +50,8 @@ UI_CLASSIFY = Path("packages/tooling/ci/ui_classify.yaml")
 UI_BACKEND_LIBRARIES = (("RmlUi", re.compile(r"^RmlUi/")), ("sol2", re.compile(r"^sol/")),
                         ("Lua", re.compile(r"^(lua|lualib|lauxlib)\.(h|hpp)$")))
 UI_BACKEND_MODULES = ("script",)
+BACKEND_MODULE = "ui_rmlui"
+BACKEND_LINKED_MODULES = ("script",)
 
 
 @dataclass(frozen=True)
@@ -74,6 +77,10 @@ RULES = {
     "ui-backend": Rule("The ui module is runtime-neutral ({ui_classify}): it does not use {backend}. Put that "
                        "code in the backend (ui_rmlui) and reach it through ui::Backend.",
                        "ui-backend"),
+    "backend-isolation": Rule("The UI backend reaches dwe only through the host interfaces of ui: the headers "
+                              "{ui_classify} marks backend_facing (and the host_values they may name), the "
+                              "standard library, its third parties and the script library. {target} is none of "
+                              "them; ask ui for it through a host interface.", "backend-isolation"),
     "naming": Rule("C++ files are named in PascalCase after their main type (BattleController.hpp, "
                    "BattleControllerTests.cpp); rename it to {suggestion}.", "names"),
 }
@@ -109,6 +116,8 @@ class Layout:
     forbids: dict[str, set[str]]
     instead: dict[str, str]
     sdl_owner: str
+    backend_facing: frozenset[str] = frozenset()
+    host_values: frozenset[str] = frozenset()
 
     def module_of(self, path: str) -> str | None:
         return package_map.owner_of(path, self.by_folder)
@@ -141,8 +150,19 @@ def load_layout(root: Path) -> Layout:
                if name.startswith(forbids_prefix)}
     instead = {name.removeprefix(instead_prefix): values[0] for name, values in settings.items()
                if name.startswith(instead_prefix)}
+    facing, values = ui_facing(root)
     return Layout(root, packages, by_folder, exported, settings["DWE_LAYERS"], forbids, instead,
-                  settings["DWE_SDL_OWNER"][0])
+                  settings["DWE_SDL_OWNER"][0], facing, values)
+
+
+def ui_facing(root: Path) -> tuple[frozenset[str], frozenset[str]]:
+    """The headers of ui the backend may include and the dwe headers those may include, as repository paths."""
+    path = root / UI_CLASSIFY
+    if not path.exists():
+        return frozenset(), frozenset()
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    facing = {f"packages/engine/{entry['path']}" for entry in data.get("files", []) if entry.get("backend_facing")}
+    return frozenset(facing), frozenset(data.get("host_values", []))
 
 
 def is_test(path: str) -> bool:
@@ -226,6 +246,29 @@ def ui_backend_violations(layout: Layout, file: str, text: str) -> list[Violatio
     return list(found.values())
 
 
+def backend_include_allowed(layout: Layout, resolved: str) -> bool:
+    owner = layout.module_of(resolved)
+    return owner in (BACKEND_MODULE, *BACKEND_LINKED_MODULES) or resolved in layout.backend_facing
+
+
+def facing_include_allowed(layout: Layout, resolved: str) -> bool:
+    owner = layout.module_of(resolved)
+    return owner is None or resolved in layout.backend_facing or resolved in layout.host_values
+
+
+def backend_isolation_violations(layout: Layout, file: str, module: str, text: str) -> list[Violation]:
+    """The includes of a backend source, or of a backend-facing header of ui, that reach dwe past the host."""
+    allowed = backend_include_allowed if module == BACKEND_MODULE else facing_include_allowed
+    found = []
+    for match in INCLUDE.finditer(text):
+        resolved = resolve(layout, file, *match.groups())
+        if resolved and not allowed(layout, resolved):
+            context = (("ui_classify", UI_CLASSIFY.as_posix()), ("target", resolved))
+            found.append(Violation("backend-isolation", file, text.count("\n", 0, match.start()) + 1, resolved,
+                                   context))
+    return found
+
+
 def violation(layout: Layout, rule: str, file: str, line: int, shown: str, module: str) -> Violation:
     owner = layout.module_of(shown) or ""
     layer = layout.packages[module].layer
@@ -246,6 +289,8 @@ def violations_of(layout: Layout, file: str) -> list[Violation]:
             found.append(violation(layout, rule, file, text.count("\n", 0, match.start()) + 1, shown, module))
     if module == UI_MODULE and not is_test(file):
         found += ui_backend_violations(layout, file, text)
+    if (module == BACKEND_MODULE and not is_test(file)) or file in layout.backend_facing:
+        found += backend_isolation_violations(layout, file, module, text)
     if not is_pascal_case(file) and file.startswith(STRICT_NAMING_ROOTS):
         found.append(Violation("naming", file, 0, file, (("suggestion", pascal_case_name(file)),)))
     return found

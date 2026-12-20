@@ -1,8 +1,8 @@
 #pragma once
 
-#include <AssetsImage.hpp>
-#include <ImageReference.hpp>
-#include <VirtualFileSystem.hpp>
+#include <UiHost.hpp>
+#include <UiHostTypes.hpp>
+#include <UiImageReference.hpp>
 
 #include <RmlUi/Core/FileInterface.h>
 #include <RmlUi/Core/SystemInterface.h>
@@ -27,8 +27,7 @@ inline constexpr std::string_view GeneratedPrefix = "generated:";
 // `ui/menu/style.rcss` is the asset `ui/menu/style`. Fails for a path that is not inside the packs,
 // and when the file that provides the asset has another extension (`style.rcss` asked for,
 // `style.png` found).
-core::Result<assets::AssetId> assetIdOfPath(const assets::VirtualFileSystem& files,
-                                            std::string_view path);
+Result<AssetId> assetIdOfPath(const HostFiles& files, std::string_view path);
 
 // Joins a path found in a document to the document's own path, as RmlUi asks for it: relative paths
 // start at the document's folder, a leading '/' starts at the packs' root, and `generated:` names
@@ -38,7 +37,7 @@ std::string joinUiPath(std::string_view documentPath, std::string_view path);
 // RmlUi's clock, log and paths.
 class SystemInterface final : public Rml::SystemInterface {
 public:
-  explicit SystemInterface(std::function<double()> clock) : clock_{std::move(clock)} {}
+  explicit SystemInterface(const UiHost& host) : time_{&host.time}, log_{&host.log} {}
 
   double GetElapsedTime() override;
   void JoinPath(Rml::String& translatedPath, const Rml::String& documentPath,
@@ -46,7 +45,8 @@ public:
   bool LogMessage(Rml::Log::Type type, const Rml::String& message) override;
 
 private:
-  std::function<double()> clock_;
+  const HostTime* time_;
+  const HostLog* log_;
 };
 
 // RmlUi's files, read by asset id from the virtual file system. It remembers what each document
@@ -55,8 +55,8 @@ class FileInterface final : public Rml::FileInterface {
 public:
   // Tells trust of every file it reads, so a document that reads a template from a mod loses its
   // own code.
-  FileInterface(const assets::VirtualFileSystem& files, CodeTrust& trust)
-      : files_{&files}, trust_{&trust} {}
+  FileInterface(const UiHost& host, CodeTrust& trust)
+      : files_{&host.files}, log_{&host.log}, trust_{&trust} {}
 
   Rml::FileHandle Open(const Rml::String& path) override;
   void Close(Rml::FileHandle file) override;
@@ -88,7 +88,8 @@ private:
     std::size_t position = 0;
   };
 
-  const assets::VirtualFileSystem* files_;
+  const HostFiles* files_;
+  const HostLog* log_;
   CodeTrust* trust_;
   std::map<Rml::FileHandle, OpenFile> open_;
   Rml::FileHandle nextHandle_ = 1;
@@ -100,16 +101,14 @@ private:
 // any extension, and a palette of an indexed image).
 class TextureSources {
 public:
-  explicit TextureSources(const assets::VirtualFileSystem& files) : files_{&files} {}
+  explicit TextureSources(const HostFiles& files) : files_{&files} {}
 
-  void setGenerated(const std::string& name, assets::Image image) {
-    generated_[name] = std::move(image);
-  }
+  void setGenerated(const std::string& name, Image image) { generated_[name] = std::move(image); }
   void dropGenerated(const std::string& name) { generated_.erase(name); }
 
   // The pixels of a source as RmlUi names it and the size it is drawn at (loadDrawnImage), or an
   // error.
-  [[nodiscard]] core::Result<DrawnImage> load(std::string_view source) const;
+  [[nodiscard]] Result<DrawnImage> load(std::string_view source) const;
 
   // Whether a source is the disc's pixel art (isPixelArt of its reference); a generated image never
   // is.
@@ -118,8 +117,8 @@ public:
   [[nodiscard]] static bool isSmoothed(std::string_view source);
 
 private:
-  const assets::VirtualFileSystem* files_;
-  std::map<std::string, assets::Image, std::less<>> generated_;
+  const HostFiles* files_;
+  std::map<std::string, Image, std::less<>> generated_;
 };
 
 } // namespace dwe::ui

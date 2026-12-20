@@ -1,7 +1,6 @@
 #include "document/DocumentLoader.hpp"
 
-#include <CoreLog.hpp>
-#include <CoreMessage.hpp>
+#include <UiHostTypes.hpp>
 
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/Factory.h>
@@ -31,7 +30,7 @@ struct LoadedFile {
   std::map<std::string, std::size_t> read;
 };
 
-core::Result<LoadedFile> loadFile(UiCore& ui, const std::string& path) {
+Result<LoadedFile> loadFile(UiCore& ui, const std::string& path) {
   RmlRuntime& rml = ui.rml;
   rml.files.startRecording();
   // RmlUi caches templates by path and by name, and a cached one is not read again: a mod's
@@ -41,14 +40,14 @@ core::Result<LoadedFile> loadFile(UiCore& ui, const std::string& path) {
   Rml::Factory::ClearTemplateCache();
   rml.trust.beginLoad(path);
   Rml::ElementDocument* loaded = rml.context->LoadDocument(path);
-  core::Result<void> ownCode = rml.trust.endLoad();
+  Result<void> ownCode = rml.trust.endLoad();
   auto read = rml.files.stopRecording();
   auto* document = dynamic_cast<ScriptedDocument*>(loaded);
   if (document == nullptr) {
     if (loaded != nullptr) {
       rml.context->UnloadDocument(loaded);
     }
-    return core::fail(std::format("could not load the document {}", path));
+    return fail(std::format("could not load the document {}", path));
   }
   // A document that read a mod's template while loading loses its own code, also the handlers
   // made before.
@@ -65,22 +64,21 @@ void clearRmlCaches() {
   Rml::Factory::ClearTemplateCache();
 }
 
-core::Result<Document> loadDetached(UiCore& ui, std::string_view name,
-                                    const assets::AssetId& screenAsset) {
-  const assets::AssetId asset = ui.look.styler.documentOf(name, screenAsset);
-  const assets::AssetSource* source = ui.desc.files->resolve(asset);
-  if (source == nullptr) {
-    return core::fail(std::format("no document {} in the packs", asset.str()));
+Result<Document> loadDetached(UiCore& ui, std::string_view name, const AssetId& screenAsset) {
+  const AssetId asset = ui.look.styler.documentOf(name, screenAsset);
+  const std::optional<FileSource> source = ui.host.files.find(asset);
+  if (!source) {
+    return fail(std::format("no document {} in the packs", asset.str()));
   }
-  const std::string path = asset.str() + source->file.extension().string();
+  const std::string path = asset.str() + source->extension;
   auto loaded = loadFile(ui, path);
   if (!loaded) {
     return std::unexpected{loaded.error()};
   }
   ScriptedDocument* document = loaded->document;
   document->setName(name);
-  applyLanguage(*document, *ui.texts.catalog);
-  ui.minimap.showName(*document, *ui.texts.catalog, ui.layout.wholeWords);
+  applyLanguage(*document, ui.host.text);
+  ui.minimap.showName(*document, ui.host.text, ui.layout.wholeWords);
   Document loadedDocument{.element = document,
                           .asset = asset,
                           .screenAsset = screenAsset,
@@ -102,7 +100,7 @@ void applySkin(UiCore& ui, Document& document) {
   }
 }
 
-core::Result<void> loadDocument(UiCore& ui, std::string_view name, const assets::AssetId& asset) {
+Result<void> loadDocument(UiCore& ui, std::string_view name, const AssetId& asset) {
   auto loaded = loadDetached(ui, name, asset);
   if (!loaded) {
     return std::unexpected{loaded.error()};
@@ -116,11 +114,10 @@ core::Result<void> loadDocument(UiCore& ui, std::string_view name, const assets:
   return {};
 }
 
-core::Result<void> reloadDocument(UiCore& ui, const std::string& name) {
+Result<void> reloadDocument(UiCore& ui, const std::string& name) {
   auto fresh = loadDetached(ui, name, ui.documents.find(name)->screenAsset);
   if (!fresh) {
-    return core::fail(
-        core::formatMessage(messages::DocumentReloadFailed, name, fresh.error().message));
+    return fail(formatMessage(messages::DocumentReloadFailed, name, fresh.error().message));
   }
   swapIn(ui, name, std::move(*fresh));
   return {};
@@ -135,7 +132,7 @@ void swapIn(UiCore& ui, const std::string& name, Document fresh) {
   ui.rml.context->UnloadDocument(old.element);
   old = std::move(fresh);
   ui.markers.markStale();
-  core::logInfo("{}", core::formatMessage(messages::DocumentReloaded, name));
+  ui.host.log.info("{}", formatMessage(messages::DocumentReloaded, name));
   if (!visible) {
     return;
   }

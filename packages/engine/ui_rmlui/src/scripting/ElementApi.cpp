@@ -1,5 +1,5 @@
 #include <UiConstants.hpp>
-#include <UiPrompts.hpp>
+#include <UiPromptGlyph.hpp>
 
 #include <RmlUi/Core/Box.h>
 #include <RmlUi/Core/Context.h>

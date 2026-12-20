@@ -1,3 +1,5 @@
+#include <UiHostTypes.hpp>
+
 #include <format>
 #include <span>
 #include <string>
@@ -11,8 +13,7 @@
 
 namespace dwe::ui {
 
-core::Result<void> RmlUiScreens::loadDocument(std::string_view name,
-                                              const assets::AssetId& document) {
+Result<void> RmlUiScreens::loadDocument(std::string_view name, const AssetId& document) {
   return ui::loadDocument(core_, name, document);
 }
 
@@ -56,11 +57,11 @@ void RmlUiScreens::reloadChanged() {
   ui::reloadChanged(core_);
 }
 
-core::Result<void> RmlUiScreens::callScript(std::string_view document, std::string_view function,
-                                            std::span<const std::string> arguments) {
+Result<void> RmlUiScreens::callScript(std::string_view document, std::string_view function,
+                                      std::span<const std::string> arguments) {
   Document* found = core_.documents.findScreen(document);
   if (found == nullptr) {
-    return core::fail(std::format("no document named {}", document));
+    return fail(std::format("no document named {}", document));
   }
   const LuaCallee callee{
       .function = nullptr, .environment = &found->element->environment(), .name = function};
@@ -69,7 +70,7 @@ core::Result<void> RmlUiScreens::callScript(std::string_view document, std::stri
     return std::unexpected{result.error()};
   }
   if (!result->called) {
-    return core::fail(std::format("{} has no function {}", document, function));
+    return fail(std::format("{} has no function {}", document, function));
   }
   return {};
 }

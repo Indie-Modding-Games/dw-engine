@@ -1,9 +1,8 @@
 #pragma once
 
-#include <CoreError.hpp>
-#include <LocalizationCatalog.hpp>
-#include <Ui.hpp>
-#include <UiDesc.hpp>
+#include <UiBackend.hpp>
+#include <UiHostText.hpp>
+#include <UiHostTypes.hpp>
 
 #include <RmlUi/Core/Element.h>
 
@@ -19,17 +18,9 @@ inline constexpr std::string_view LanguageHandler = "on_language";
 [[nodiscard]] std::string_view trimmed(std::string_view text);
 
 // Gives every element under root with a TextKeyAttribute the text of its key.
-void applyTextKeys(Rml::Element& root, const localization::Catalog& texts);
+void applyTextKeys(Rml::Element& root, const HostText& texts);
 
 // The texts, the lang attribute and the menu art class of a document in the catalog's language.
-void applyLanguage(Rml::Element& document, const localization::Catalog& texts);
-
-// The texts the documents show: the app's catalog, or one read from the packs when it gives none.
-struct UiTexts {
-  const localization::Catalog* catalog = nullptr;
-  std::optional<localization::Catalog> own;
-
-  [[nodiscard]] core::Result<void> load(const UiDesc& desc);
-};
+void applyLanguage(Rml::Element& document, const HostText& texts);
 
 } // namespace dwe::ui

@@ -16,8 +16,6 @@ inline constexpr std::string_view CodeOutsideLoad =
 inline constexpr const char* EventAttributeFromScript =
     "set_attribute cannot set an event attribute (on...): its value would run as Lua";
 
-inline constexpr std::string_view NoTexts = "cannot read the texts of the packs: {}";
-
 // Loading the "original look" font: the asset id and the problem.
 inline constexpr std::string_view OriginalLookMissing =
     "ui: no {} in the packs; there is no original look font";

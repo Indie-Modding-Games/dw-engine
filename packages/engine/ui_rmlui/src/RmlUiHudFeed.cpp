@@ -1,3 +1,5 @@
+#include <UiHostTypes.hpp>
+
 #include <optional>
 #include <span>
 #include <string>
@@ -12,7 +14,7 @@ namespace dwe::ui {
 void RmlUiHudFeed::setMinimap(const MinimapGrid& grid, std::string_view mapNameKey) {
   core_.minimap.show(grid, mapNameKey, core_.rml.sources);
   for (auto& [name, document] : core_.documents.entries) {
-    core_.minimap.showName(*document.element, *core_.texts.catalog, core_.layout.wholeWords);
+    core_.minimap.showName(*document.element, core_.host.text, core_.layout.wholeWords);
   }
   core_.markers.forgetShown();
 }
@@ -24,7 +26,7 @@ void RmlUiHudFeed::setMinimapMarkers(const MinimapMarker& player,
   core_.markers.place(core_.documents.entries, core_.minimap, player, partner, enemies, items);
 }
 
-std::string RmlUiHudFeed::setGeneratedImage(std::string_view name, assets::Image image) {
+std::string RmlUiHudFeed::setGeneratedImage(std::string_view name, Image image) {
   return core_.rml.setGeneratedImage(name, std::move(image));
 }
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <CoreError.hpp>
+#include <UiHostTypes.hpp>
 #include <UiValue.hpp>
 
 #include <sol/sol.hpp>
@@ -34,7 +34,7 @@ void pushArgument(lua_State* state, std::span<const std::string> texts);
 void pushArgument(lua_State* state, const UiArguments& arguments);
 
 // Runs a pushed function and its arguments protected; afterwards the stack is back to `top`.
-core::Result<LuaCallResult> protectedCall(lua_State* state, int top);
+Result<LuaCallResult> protectedCall(lua_State* state, int top);
 
 template <typename... Arguments>
 int trampoline(lua_State* state) {

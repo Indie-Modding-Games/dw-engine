@@ -78,14 +78,17 @@ TEST_CASE("a runtime image the game has not bound loads as an empty one, without
 TEST_CASE("there is one UI at a time, and it needs files") {
   Content content;
   auto& files = content.mount();
-  CHECK_FALSE(RmlUiBackend::createUi(UiDesc{}).has_value());
+  CHECK_FALSE(ui::createUi(UiDesc{}, RmlUiBackend::entry()).has_value());
   auto ui = createUi(files);
   CHECK_FALSE(
-      RmlUiBackend::createUi(UiDesc{.files = &files, .clock = {}, .scripts = {}, .cursor = {}})
+      ui::createUi(
+          UiDesc{.files = &files, .clock = {}, .cursor = {}, .engineCode = fixture::engineCode()},
+          RmlUiBackend::entry())
           .has_value());
   ui.reset();
-  auto again =
-      RmlUiBackend::createUi(UiDesc{.files = &files, .clock = {}, .scripts = {}, .cursor = {}});
+  auto again = ui::createUi(
+      UiDesc{.files = &files, .clock = {}, .cursor = {}, .engineCode = fixture::engineCode()},
+      RmlUiBackend::entry());
   CHECK(again.has_value());
 }
 

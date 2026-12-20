@@ -1,16 +1,8 @@
 #include "rendering/RenderBridge.hpp"
 
 namespace dwe::ui {
-namespace {
-
-UiRenderer::Impl* gpuOf(UiRenderer* renderer) {
-  return renderer == nullptr ? nullptr : &renderer->impl();
-}
-
-} // namespace
-
-RenderBridge::RenderBridge(TextureSources& sources, UiRenderer* renderer)
-    : textures_{sources, gpuOf(renderer), handles_}, draws_{gpuOf(renderer), textures_} {}
+RenderBridge::RenderBridge(TextureSources& sources, HostGfx& gfx, const HostLog& log)
+    : textures_{sources, gfx, handles_, log}, draws_{gfx, textures_, log} {}
 
 void RenderBridge::beginFrame() {
   draws_.beginFrame();

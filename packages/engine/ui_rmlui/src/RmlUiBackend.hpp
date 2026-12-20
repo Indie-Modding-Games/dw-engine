@@ -1,9 +1,9 @@
 #pragma once
 
-#include <CoreError.hpp>
-#include <Ui.hpp>
+#include <ScriptVm.hpp>
 #include <UiBackend.hpp>
-#include <UiDesc.hpp>
+#include <UiBackendEntry.hpp>
+#include <UiHostTypes.hpp>
 
 #include <memory>
 
@@ -18,13 +18,14 @@ struct UiCore;
 // may be one at a time, because RmlUi's state is global.
 class RmlUiBackend final : public Backend {
 public:
-  // Starts RmlUi, the documents' Lua and the context the documents live in; fails without a file
-  // system or while another one runs.
-  static core::Result<std::unique_ptr<RmlUiBackend>> create(const UiDesc& desc);
-  // The Ui over a backend made by create.
-  static core::Result<std::unique_ptr<Ui>> createUi(const UiDesc& desc);
-  // The backend of a Ui that createUi made, for this backend's tests and tools.
-  [[nodiscard]] static RmlUiBackend& of(const Ui& ui);
+  // Starts RmlUi, the documents' Lua (with the budgets scripts gives) and the context the documents
+  // live in; fails while another one runs.
+  static Result<std::unique_ptr<RmlUiBackend>> create(const BackendDesc& desc,
+                                                      const script::ScriptLimits& scripts = {});
+  // What ui::createUi makes this backend with.
+  [[nodiscard]] static BackendCreate entry(script::ScriptLimits scripts = {});
+  // This backend behind a Ui (Ui::backend) that entry made, for its tests and tools.
+  [[nodiscard]] static RmlUiBackend& of(Backend& backend);
 
   ~RmlUiBackend() override;
 

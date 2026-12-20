@@ -1,8 +1,8 @@
 #pragma once
 
 #include <ScriptVm.hpp>
+#include <UiHost.hpp>
 #include <UiValue.hpp>
-#include <VirtualFileSystem.hpp>
 
 #include <sol/sol.hpp>
 
@@ -37,7 +37,7 @@ public:
   void sandbox(sol::environment& environment);
 
   // Runs the UI API's Lua (UiApiScripts::load).
-  void loadApi(const assets::VirtualFileSystem& files);
+  void loadApi(const UiHost& host);
 
   // The event sources the API's Lua declared.
   [[nodiscard]] std::span<const UiEventSource> eventSources() const {
