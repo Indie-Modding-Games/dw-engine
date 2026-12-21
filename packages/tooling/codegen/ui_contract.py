@@ -292,7 +292,7 @@ def write_cpp(contract: Contract, arguments: argparse.Namespace) -> int:
                "OptionId.hpp": cpp_header(contract.entries, OPTION_IDS),
                "UiContractTable.cpp": cpp_table(contract.entries),
                "dwe_ui_contract.h": contract_c.header(described, screens, hash_value),
-               "UiContractDescriptors.cpp": contract_c.desktop_table(described, screens),
+               "UiContractDescriptors.cpp": contract_c.desktop_table(described, screens, contract.sets),
                "dwe_ui_contract_t0.c": contract_c.t0_table(described),
                "EntryId.hpp": contract_c.entry_id_header(described)}
     for name, text in outputs.items():

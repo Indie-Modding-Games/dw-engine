@@ -23,7 +23,12 @@ void sendCommand(lua_State* state, const ScriptHost& host, std::string_view name
     raiseRefusedCommand(state, name);
   }
   checkValue(state, value);
-  if (!host.send(UiCommand{.name = std::string{name}, .value = toUiValue(value)})) {
+  const SendResult sent =
+      host.send(UiCommand{.name = std::string{name}, .value = toUiValue(value)}, asAddon);
+  if (sent == SendResult::Refused) {
+    raiseRefusedCommand(state, name);
+  }
+  if (sent == SendResult::Full) {
     raise(state, "too many commands: the game takes them once per frame");
   }
 }

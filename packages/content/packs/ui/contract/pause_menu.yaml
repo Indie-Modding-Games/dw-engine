@@ -96,6 +96,7 @@ entries:
     summary: "How many tool slots the player page shows (more than four page)."
   - kind: Setting
     name: "player.tool.<n>.<id>"
+    index: [any, tool_field]
     value: Any
     summary: "A tool slot: id, owned, sprite (a skin sprite), icon, icon_rect, gauge (\"3/5\" or empty), gauge_full."
   - kind: Setting

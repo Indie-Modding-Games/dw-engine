@@ -17,10 +17,6 @@ namespace {
 constexpr std::string_view StyleExtension = ".rcss";
 constexpr std::string_view CatalogDocumentExtension = ".rml";
 
-std::string_view textOf(std::span<const std::byte> bytes) {
-  return {reinterpret_cast<const char*>(bytes.data()), bytes.size()};
-}
-
 // The folder name of a skin document's id, ui/skins/<folder>/skin, or nothing for any other id.
 std::optional<std::string_view> skinFolderOf(const AssetId& id) {
   std::string_view text = id.str();
@@ -119,11 +115,11 @@ FoldedSpriteSheets foldSpriteSheets(const Skin& skin, std::span<const Skin* cons
 }
 
 Result<Skin> readSkin(const HostFiles& files, const AssetId& id, std::string_view folder) {
-  auto bytes = files.read(id);
+  auto bytes = files.borrow(id);
   if (!bytes) {
     return std::unexpected{bytes.error()};
   }
-  auto skin = parseSkin(textOf(*bytes));
+  auto skin = parseSkin(bytes->text());
   if (!skin) {
     return skin;
   }
@@ -144,13 +140,13 @@ std::optional<SkinChoice> readSkinChoice(const UiHost& host) {
     log.warning("{}", formatMessage(messages::NoSkinChoice, SkinChoiceAsset));
     return std::nullopt;
   }
-  auto bytes = files.read(*id);
+  auto bytes = files.borrow(*id);
   if (!bytes) {
     log.warning("{}",
                 formatMessage(messages::BadSkinChoice, SkinChoiceAsset, bytes.error().message));
     return std::nullopt;
   }
-  auto choice = parseSkinChoice(textOf(*bytes));
+  auto choice = parseSkinChoice(bytes->text());
   if (!choice) {
     log.warning("{}",
                 formatMessage(messages::BadSkinChoice, SkinChoiceAsset, choice.error().message));
@@ -164,8 +160,8 @@ std::optional<SkinChoice> readSkinChoice(const UiHost& host) {
 std::size_t SkinCatalog::sourceFingerprint(const HostFiles& files) {
   std::size_t fingerprint = 0;
   const auto mix = [&](const AssetId& id) {
-    auto bytes = files.read(id);
-    const std::size_t hash = bytes ? std::hash<std::string_view>{}(textOf(*bytes))
+    auto bytes = files.borrow(id);
+    const std::size_t hash = bytes ? std::hash<std::string_view>{}(bytes->text())
                                    : std::hash<std::string_view>{}(id.str());
     // boost::hash_combine's mix.
     fingerprint ^= hash + 0x9e3779b97f4a7c15ULL + (fingerprint << 6U) + (fingerprint >> 2U);

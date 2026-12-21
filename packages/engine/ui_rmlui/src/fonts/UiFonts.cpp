@@ -19,20 +19,16 @@
 namespace dwe::ui {
 namespace {
 
-std::string_view fontTextOf(std::span<const std::byte> bytes) {
-  return {reinterpret_cast<const char*>(bytes.data()), bytes.size()};
-}
-
 Result<std::vector<FallbackChain>> loadFontFallbacks(const HostFiles& files) {
   auto id = AssetId::parse(FontFallbacksAsset);
   if (!id || !files.find(*id)) {
     return std::vector<FallbackChain>{};
   }
-  auto bytes = files.read(*id);
+  auto bytes = files.borrow(*id);
   if (!bytes) {
     return std::unexpected{bytes.error()};
   }
-  return parseFontFallbacks(fontTextOf(*bytes));
+  return parseFontFallbacks(bytes->text());
 }
 
 Result<BitmapFont> loadBitmapFont(const HostFiles& files, std::string_view atlasName,
@@ -45,19 +41,19 @@ Result<BitmapFont> loadBitmapFont(const HostFiles& files, std::string_view atlas
   if (!metaId) {
     return std::unexpected{metaId.error()};
   }
-  auto png = files.read(*atlasId);
+  auto png = files.borrow(*atlasId);
   if (!png) {
     return std::unexpected{png.error()};
   }
-  auto atlas = decodePng(*png);
+  auto atlas = decodePng(png->bytes());
   if (!atlas) {
     return std::unexpected{atlas.error()};
   }
-  auto meta = files.read(*metaId);
+  auto meta = files.borrow(*metaId);
   if (!meta) {
     return std::unexpected{meta.error()};
   }
-  return BitmapFont::parse(fontTextOf(*meta), std::move(*atlas), baseline);
+  return BitmapFont::parse(meta->text(), std::move(*atlas), baseline);
 }
 
 // The proportional font with the original's glyphs for the characters it lacks, or nothing when the
@@ -82,11 +78,11 @@ std::optional<BitmapFont> loadProportional(const HostFiles& files, const HostLog
 }
 
 Result<OriginalLook> loadOriginalLook(const HostFiles& files, const AssetId& id) {
-  auto bytes = files.read(id);
+  auto bytes = files.borrow(id);
   if (!bytes) {
     return std::unexpected{bytes.error()};
   }
-  return parseOriginalLook(fontTextOf(*bytes));
+  return parseOriginalLook(bytes->text());
 }
 
 } // namespace

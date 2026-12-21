@@ -82,7 +82,25 @@ typedef struct dwe_ui_entry_desc {
 #define DWE_UI_DESC_INDEX_COUNT(desc) ((desc)->index_count)
 #endif
 
-/* The generated table of every entry (dwe_ui_contract_table); host and backend agree on its hash. */
+#if DWE_UI_HAS_NAMES
+/* The identifiers an <id> placeholder takes, its index in a key: a closed list, or an open set the
+ * host fills as the game names them, up to max (count grows; the values already there stay put). */
+typedef struct dwe_ui_id_set {
+  const char* name;
+  uint32_t count;
+  uint32_t max;
+  const char* const* values;
+} dwe_ui_id_set;
+/* The id set of each placeholder of an entry with an <id>: the set's index + 1, 0 for a <n>. */
+typedef struct dwe_ui_entry_sets {
+  uint16_t entry;
+  uint8_t sets[3];
+  uint8_t reserved;
+} dwe_ui_entry_sets;
+#endif
+
+/* The generated table of every entry (dwe_ui_contract_table); host and backend agree on its hash.
+ * The host hands the backend a copy whose open id sets it fills. */
 typedef struct dwe_ui_contract {
   uint32_t size;
   uint32_t hash;
@@ -91,6 +109,11 @@ typedef struct dwe_ui_contract {
 #if DWE_UI_HAS_NAMES
   uint32_t screen_count;
   const char* const* screens;
+  /* ABI 1.1 */
+  uint32_t id_set_count;
+  const dwe_ui_id_set* id_sets;
+  uint32_t entry_sets_count;
+  const dwe_ui_entry_sets* entry_sets; /* sorted by entry */
 #endif
 } dwe_ui_contract;
 

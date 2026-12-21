@@ -244,7 +244,8 @@ constexpr dwe_ui_backend_api Table{
     .hud = &Hud,
     .addons = &Addons,
     .dev = &Dev,
-    .file_ready = nullptr};
+    .file_ready = nullptr,
+    .extension = nullptr};
 
 } // namespace
 

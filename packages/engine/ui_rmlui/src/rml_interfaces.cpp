@@ -9,6 +9,7 @@
 #include <cstring>
 #include <format>
 #include <functional>
+#include <span>
 #include <utility>
 
 #include "code_trust.hpp"
@@ -16,7 +17,7 @@
 namespace dwe::ui {
 namespace {
 
-std::size_t fingerprintOf(const std::vector<std::byte>& bytes) {
+std::size_t fingerprintOf(std::span<const std::byte> bytes) {
   return std::hash<std::string_view>{}(
       std::string_view{reinterpret_cast<const char*>(bytes.data()), bytes.size()});
 }
@@ -139,11 +140,11 @@ std::optional<std::size_t> FileInterface::fingerprint(std::string_view path) con
   if (!id) {
     return std::nullopt;
   }
-  auto bytes = files_->read(*id);
+  auto bytes = files_->borrow(*id);
   if (!bytes) {
     return std::nullopt;
   }
-  return fingerprintOf(*bytes);
+  return fingerprintOf(bytes->bytes());
 }
 
 Rml::FileHandle FileInterface::Open(const Rml::String& path) {

@@ -57,6 +57,20 @@ TEST_CASE("a plugin's manifest lists the documents it adds") {
   CHECK_FALSE(addon->uiApi.contains({.major = 0, .minor = 12, .patch = 0}));
 }
 
+TEST_CASE("a UI addon may name the backend that runs it, inside its folder") {
+  const std::string head = "id: own\nname: Own\nversion: '1'\nui_api: '0.8'\ntype: ui\n"
+                           "screens: {hud: hud/document}\n";
+  const auto backendOf = [&head](const std::string& line) {
+    return parseUiAddon(head + line, "ui/addons/own");
+  };
+  CHECK(backendOf("")->backend.empty());
+  CHECK(backendOf("backend: rmlui\n")->backend == "rmlui");
+  CHECK(backendOf("backend: lib/own_backend.so\n")->backend == "lib/own_backend.so");
+  CHECK_FALSE(backendOf("backend: ../own_backend.so\n").has_value());
+  CHECK_FALSE(backendOf("backend: /usr/lib/own_backend.so\n").has_value());
+  CHECK_FALSE(backendOf("backend: [rmlui]\n").has_value());
+}
+
 TEST_CASE("a bad UI addon manifest is refused with what is wrong") {
   const std::string head = "id: odd\nname: Odd\nversion: '1'\nui_api: '0.8'\n";
   const auto refused = [](const std::string& yaml) {

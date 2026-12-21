@@ -10,7 +10,8 @@ Read [the UI architecture](../../../apps/docs/architecture/ui.md) and [the backe
 
 - `BackendMessages.hpp`: the backend's log messages
 - `NativeUiContract.hpp`: the engine's own Lua API, which every game's contract starts with
-- `RmlUiBackend.hpp`: the backend: its entry for `ui::createUi` (`entry`) and its skins (`of`)
+- `RmlUiBackend.hpp`: the backend: its entry for `ui::createUi` (`entry`), its C table's
+  (`dwe_ui_backend_entry_rmlui`) and its skins (`of`)
 - `RmlUiCalls.hpp`: the groups of backend calls over `UiCore`, one per facet
 - `SkinCatalog.hpp`: the skins the packs offer and the look each gives a screen
 - `UiConstants.hpp`: the attribute a button prompt leaves on its element

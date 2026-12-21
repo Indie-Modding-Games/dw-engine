@@ -26,7 +26,7 @@ static_assert(offsetof(dwe_ui_host, user) == 16);
 static_assert(offsetof(dwe_ui_backend_api, info) == 8);
 static_assert(offsetof(dwe_ui_frame_api, event) == 8);
 static_assert(offsetof(dwe_ui_screen_api, open) == 8);
-static_assert(Abi == 0x10000U);
+static_assert(Abi == 0x10001U);
 
 TEST_CASE("a key packs into one number and back") {
   const dwe_ui_key key{.entry = 1163, .index = {3, 0, 65535}};
@@ -55,7 +55,11 @@ TEST_CASE("a host refuses a backend of another ABI major, missing caps or anothe
                                  .entry_count = 0,
                                  .entries = nullptr,
                                  .screen_count = 0,
-                                 .screens = nullptr};
+                                 .screens = nullptr,
+                                 .id_set_count = 0,
+                                 .id_sets = nullptr,
+                                 .entry_sets_count = 0,
+                                 .entry_sets = nullptr};
   dwe_ui_host host{};
   host.abi = Abi;
   host.caps = DWE_UI_CAP_FILES;

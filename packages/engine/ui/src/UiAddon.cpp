@@ -19,6 +19,7 @@ namespace {
 
 constexpr std::size_t AddonMaxNameLength = 64;
 constexpr std::size_t MaxVersionLength = 32;
+constexpr std::size_t MaxBackendLength = 128;
 constexpr std::size_t MaxDocuments = 128;
 
 // A text shown to the player: one line, not empty, at most `most` bytes.
@@ -143,6 +144,23 @@ void readType(assets::YamlReader& reader, const core::YamlNode& type, UiAddon& a
   }
 }
 
+// The backend a whole UI asks for (Q6): a linked backend's name or a library file in its folder.
+void readBackend(assets::YamlReader& reader, const core::YamlNode* backend, UiAddon& addon) {
+  if (backend == nullptr) {
+    return;
+  }
+  const std::string text = reader.text(*backend);
+  if (!reader.ok()) {
+    return;
+  }
+  if (text.empty() || text.size() > MaxBackendLength || text.starts_with('/') ||
+      text.starts_with('\\') || text.find("..") != std::string::npos) {
+    reader.fail(*backend, messages::UiAddonDocumentOutside);
+    return;
+  }
+  addon.backend = text;
+}
+
 // The manifest and its two optional parts: a whole UI's screens or a plugin's documents.
 struct AddonParts {
   const core::YamlNode& manifest;
@@ -210,12 +228,13 @@ core::Result<UiAddon> parseUiAddon(std::string_view yaml, std::string_view folde
   UiAddon addon;
   addon.folder = folder;
   reader.expectKeys(*tree, messages::UiAddonWhat, {"id", "name", "version", "ui_api", "type"},
-                    {"screens", "documents"});
+                    {"screens", "documents", "backend"});
   addon.id = plainName(reader, reader.field(*tree, "id"), messages::BadUiAddonId);
   addon.name = shownText(reader, reader.field(*tree, "name"), AddonMaxNameLength);
   addon.version = shownText(reader, reader.field(*tree, "version"), MaxVersionLength);
   readUiApi(reader, reader.field(*tree, "ui_api"), addon);
   readType(reader, reader.field(*tree, "type"), addon);
+  readBackend(reader, tree->find("backend"), addon);
   const AddonParts parts{
       .manifest = *tree, .screens = tree->find("screens"), .documents = tree->find("documents")};
   if (reader.ok() && addon.type == UiAddonType::Ui) {
@@ -241,6 +260,33 @@ core::Result<void> checkUiApi(const UiAddon& addon) {
     return core::fail(core::formatMessage(messages::UiAddonWantsOtherApi, addon.id,
                                           uiApiRangeText(addon.uiApi),
                                           uiApiVersionText(CurrentUiApiVersion)));
+  }
+  return {};
+}
+
+core::Result<void> checkBackendUiApi(const dwe_ui_backend_info& backend,
+                                     const dwe_ui_contract* contract) {
+  const std::string_view name = backend.name != nullptr ? backend.name : "?";
+  if ((backend.abi >> 16U) != DWE_UI_ABI_MAJOR) {
+    return core::fail(
+        core::formatMessage(messages::BackendOtherAbi, name, backend.abi >> 16U, DWE_UI_ABI_MAJOR));
+  }
+  const UiApiRange range{.minimum = {.major = backend.ui_api.minimum.major,
+                                     .minor = backend.ui_api.minimum.minor,
+                                     .patch = backend.ui_api.minimum.patch},
+                         .below = {.major = backend.ui_api.below.major,
+                                   .minor = backend.ui_api.below.minor,
+                                   .patch = backend.ui_api.below.patch}};
+  if (!range.contains(CurrentUiApiVersion)) {
+    return core::fail(core::formatMessage(messages::BackendWantsOtherApi, name,
+                                          uiApiRangeText(range),
+                                          uiApiVersionText(CurrentUiApiVersion)));
+  }
+  const std::uint32_t hash = contract != nullptr ? contract->hash : 0U;
+  if (backend.contract_hash != 0U && backend.contract_hash != hash) {
+    return core::fail(core::formatMessage(messages::BackendOtherContract, name,
+                                          std::format("{:08x}", backend.contract_hash),
+                                          std::format("{:08x}", hash)));
   }
   return {};
 }

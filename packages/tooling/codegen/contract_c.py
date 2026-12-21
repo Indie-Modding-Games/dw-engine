@@ -65,6 +65,7 @@ class Described:
     t0_value_kind: str
     bounds: tuple[int, ...]
     tiers: int
+    sets: tuple[int, ...] = ()
 
 
 def fail(why: str) -> None:
@@ -110,6 +111,20 @@ def upper_snake(parts: list[str]) -> str:
     return "_".join(part.upper() for part in parts)
 
 
+def placeholder_sets(entry, sets: dict) -> tuple[int, ...]:
+    """Each placeholder's id set as its index in the sorted sets + 1, 0 for a <n>; an <id> must name its set, or its
+    names would have no key."""
+    order = sorted(sets)
+    placeholders = contract_fields.PLACEHOLDER.findall(entry.name)
+    index = entry.fields.index or (contract_fields.ANY_INDEX,) * len(placeholders)
+    found = []
+    for placeholder, item in zip(placeholders, index):
+        if placeholder == "id" and item not in sets:
+            fail(f"{entry.name}: an <id> placeholder names its id set in index, such as [any, bar_field]")
+        found.append(order.index(item) + 1 if placeholder == "id" else 0)
+    return tuple(found)
+
+
 def describe(ids: dict, entries: list, screens: list[str], sets: dict) -> list[Described]:
     ordered = sorted((ids[(entry.screen, entry.kind, entry.name)], entry) for entry in entries)
     named = symbols(ordered)
@@ -121,7 +136,7 @@ def describe(ids: dict, entries: list, screens: list[str], sets: dict) -> list[D
         desktop, t0 = value_kinds(entry)
         tiers = sum(TIER_BITS[tier] for tier in entry.fields.tiers)
         described.append(Described(entry_id, entry, tuple(named[entry_id]), screens.index(entry.screen), desktop, t0,
-                                   bounds, tiers))
+                                   bounds, tiers, placeholder_sets(entry, sets)))
     return described
 
 
@@ -190,9 +205,29 @@ def desktop_row(d: Described) -> str:
             f"{d.tiers}, {c_string(d.entry.name)}}},\n")
 
 
-def desktop_table(described: list[Described], screens: list[str]) -> str:
+def id_set_tables(sets: dict) -> tuple[str, str]:
+    """The values of each closed id set, and one row per set (sorted by name; an open one has no values yet)."""
+    values, rows = "", ""
+    for number, name in enumerate(sorted(sets)):
+        found = sets[name]
+        if found.closed:
+            listed = "".join(f"    {c_string(value)},\n" for value in found.values)
+            values += f"constexpr const char* Set{number}[]{{\n{listed}}};\n\n"
+        rows += (f"    {{{c_string(name)}, {len(found.values)}, {found.bound}, "
+                 f"{f'Set{number}' if found.closed else 'nullptr'}}},\n")
+    return values, rows
+
+
+def desktop_table(described: list[Described], screens: list[str], sets: dict | None = None) -> str:
+    sets = sets or {}
     rows = "".join(desktop_row(d) for d in described)
     names = "".join(f"    {c_string(screen)},\n" for screen in screens)
+    set_values, set_rows = id_set_tables(sets)
+    with_ids = [d for d in described if any(d.sets)]
+    entry_sets = "".join(f"    {{{d.id}, {{{', '.join(str(s) for s in [*d.sets, 0, 0, 0][:3])}}}, 0}},\n"
+                         for d in with_ids)
+    set_array = f"constexpr dwe_ui_id_set IdSets[]{{\n{set_rows}}};\n\n" if sets else ""
+    entry_array = f"constexpr dwe_ui_entry_sets EntrySets[]{{\n{entry_sets}}};\n\n" if with_ids else ""
     return f"""// {GENERATED}.
 #include "dwe_ui_contract.h"
 
@@ -204,11 +239,12 @@ constexpr dwe_ui_entry_desc Entries[]{{
 constexpr const char* Screens[]{{
 {names}}};
 
-}} // namespace
+{set_values}{set_array}{entry_array}}} // namespace
 
 extern "C" const dwe_ui_contract dwe_ui_contract_table{{
     sizeof(dwe_ui_contract), DWE_UI_CONTRACT_HASH, DWE_UI_CONTRACT_ENTRY_COUNT, Entries,
-    DWE_UI_CONTRACT_SCREEN_COUNT, Screens}};
+    DWE_UI_CONTRACT_SCREEN_COUNT, Screens, {len(sets)}, {"IdSets" if sets else "nullptr"}, {len(with_ids)},
+    {"EntrySets" if with_ids else "nullptr"}}};
 """
 
 

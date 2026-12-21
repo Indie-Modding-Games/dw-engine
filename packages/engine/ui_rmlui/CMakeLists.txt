@@ -74,6 +74,10 @@ dwe_add_module(ui_rmlui
         src/scripting/UiLuaApi.cpp
         src/skin_styler.cpp
         src/split_layout/split_layout.cpp
+        src/table/RmlUiTable.cpp
+        src/table/RmlUiTableCore.cpp
+        src/table/RmlUiTableDocuments.cpp
+        src/table/RmlUiTableInspect.cpp
         src/text_fit/DrawnRects.cpp
         src/text_fit/ElementGeometry.cpp
         src/text_fit/TextOverflows.cpp

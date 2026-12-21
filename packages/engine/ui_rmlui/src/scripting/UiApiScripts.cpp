@@ -38,7 +38,7 @@ Result<void> runEngineScript(script::ScriptVm& vm, const HostFiles& files, const
     return trusted;
   }
   const std::optional<FileSource> source = files.find(id);
-  auto bytes = files.read(id);
+  auto bytes = files.borrow(id);
   if (!bytes) {
     return std::unexpected{bytes.error()};
   }
@@ -46,7 +46,7 @@ Result<void> runEngineScript(script::ScriptVm& vm, const HostFiles& files, const
                                  script::ScriptSource{.pack = source->pack,
                                                       .file = source->file,
                                                       .extension = source->extension,
-                                                      .bytes = *bytes});
+                                                      .bytes = bytes->bytes()});
 }
 
 std::vector<AssetId> apiScripts(const HostFiles& files) {

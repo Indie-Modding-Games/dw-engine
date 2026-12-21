@@ -4,7 +4,9 @@
 
 #include <RmlUi/Core/Core.h>
 
+#include <functional>
 #include <memory>
+#include <string_view>
 #include <utility>
 
 #include "SkinCatalog.hpp"
@@ -62,6 +64,13 @@ RmlUiBackend::RmlUiBackend(std::unique_ptr<UiCore> core)
       addons_{*core_}, inspection_{*core_} {}
 
 RmlUiBackend::~RmlUiBackend() = default;
+
+void RmlUiBackend::routeMessages(MessageSink* sink) {
+  core_->queue.route(sink);
+  core_->addons.commandFilter =
+      sink != nullptr ? std::function<bool(std::string_view)>{[](std::string_view) { return true; }}
+                      : nullptr;
+}
 
 const SkinCatalog& RmlUiBackend::skins() const {
   return core_->look.skins;

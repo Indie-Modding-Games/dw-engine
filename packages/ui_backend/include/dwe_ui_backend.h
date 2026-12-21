@@ -60,7 +60,9 @@ typedef struct dwe_ui_backend dwe_ui_backend;
 struct dwe_ui_dev_api;
 
 /* The backend's calls in groups, as the facets of ui::Backend. Every frame, in this order: events,
- * tick per logic tick, settings_changed, update, draw_list. */
+ * tick per logic tick, update, draw_list. settings_changed comes when the game changed settings: as
+ * soon as it does (dwe, so documents see each change in order) or once before update. A name several
+ * screens have changes under its first screen's entry; the host answers for any of them. */
 typedef struct dwe_ui_frame_api {
   uint32_t size;
   int (*event)(dwe_ui_backend* backend, const dwe_ui_event* event); /* 1 taken */
@@ -134,6 +136,9 @@ typedef struct dwe_ui_backend_api {
   /* DWE_UI_CAP_FILES_ASYNC: a read_async the host finished */
   void (*file_ready)(dwe_ui_backend* backend, uint64_t request, int ok, const uint8_t* data,
                      uint64_t size);
+  /* ABI 1.1: the table of an extension by its name (dwe_ui_documents.h); NULL when the backend has
+   * none of that name. */
+  const void* (*extension)(const char* name, uint32_t length);
 } dwe_ui_backend_api;
 
 typedef struct dwe_ui_dev_api {

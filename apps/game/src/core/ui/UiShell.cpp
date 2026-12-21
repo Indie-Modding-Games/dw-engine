@@ -3,11 +3,12 @@
 #include <Audio.hpp>
 #include <CoreLog.hpp>
 #include <Platform.hpp>
-#include <RmlUiBackend.hpp>
 #include <ScriptEngineCode.hpp>
 #include <Ui.hpp>
 #include <UiAddon.hpp>
 #include <UpscaleCache.hpp>
+
+#include <dwe_ui_contract.h>
 
 #include <cstdlib>
 #include <span>
@@ -16,6 +17,7 @@
 #include "common.hpp"
 #include "core/settings/UserConfig.hpp"
 #include "core/ui/SkinCursor.hpp"
+#include "core/ui/UiBackends.hpp"
 #include "core/ui/UiDocuments.hpp"
 #include "dev_assets_banner.hpp"
 #include "options.hpp"
@@ -42,8 +44,11 @@ std::expected<void, int> UiShell::open(const Start& start) {
           .cursor = skinCursor(platform, "skin cursor"),
           .engineCode = {.scripts = &script::checkEngineScript,
                          .documents = &script::checkEngineDocument},
+          .contract = &dwe_ui_contract_table,
       },
-      ui::RmlUiBackend::entry());
+      ui::chooseBackend(linkedUiBackends(),
+                        startUiBackend(start.shell.content().files(), start.options.safeUi,
+                                       start.config.settings.ui.uiAddon)));
   if (!ui) {
     core::logError("{}", ui.error().message);
     return std::unexpected{EXIT_FAILURE};

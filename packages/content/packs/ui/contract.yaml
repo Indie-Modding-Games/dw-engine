@@ -43,6 +43,9 @@ id_sets:
   - name: software_notice_param
     summary: "The values of the software mode notice's reason."
     values: [gpu, adapter, dedicated, driver, minimum, api]
+  - name: tool_field
+    summary: "The fields of a tool slot of the player page."
+    values: [id, owned, sprite, icon, icon_rect, gauge, gauge_full]
   - name: look_slot
     summary: "The slots of the player character's look."
     values: [body, skin, hairstyle, hair_colour, face, shirt, trousers, shoes, backpack]

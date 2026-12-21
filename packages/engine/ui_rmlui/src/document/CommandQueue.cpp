@@ -12,7 +12,17 @@ bool CommandQueue::send(UiCommand command) {
   return true;
 }
 
+SendResult CommandQueue::send(UiCommand command, bool fromAddon) {
+  if (sink_ != nullptr) {
+    return sink_->command(command, fromAddon);
+  }
+  return send(std::move(command)) ? SendResult::Sent : SendResult::Full;
+}
+
 bool CommandQueue::report(UiCommand command) {
+  if (sink_ != nullptr) {
+    return sink_->report(command);
+  }
   if (!reports_.contains(command.name) && reports_.size() >= MaxReportedNames) {
     return false;
   }
@@ -26,7 +36,9 @@ UiValue CommandQueue::reported(std::string_view name) const {
 }
 
 void CommandQueue::cue(UiCue what) {
-  if (cues_.size() < MaxPendingCommands) {
+  if (sink_ != nullptr) {
+    sink_->cue(what);
+  } else if (cues_.size() < MaxPendingCommands) {
     cues_.push_back(what);
   }
 }

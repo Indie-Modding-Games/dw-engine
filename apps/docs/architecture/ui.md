@@ -91,6 +91,11 @@ screens, their Lua and the four skins are the classic UI, its own pack `ui_class
 - **Which API it needs.** The default UI's `addon.yaml` declares the UI API range it is written for (`ui_api`), and the
   game checks it when it loads the UI (`ui::checkUiApi`), as it checks an addon's. A UI written for another major
   version is refused before any document loads.
+- **Which backend runs it.** The game runs the first backend of `DWE_UI_BACKENDS` (RmlUi) unless the UI's
+  `addon.yaml` names another with `backend:`: a linked backend's name, or a library file next to the `addon.yaml`
+  when the game is built with `DWE_UI_PLUGINS`. A backend that is missing or made for another ABI, UI API or contract
+  is skipped with one line in the log, and the default runs ([linked backends and
+  libraries](modules.md#ui-plugins)).
 - **The tests.** The engine's own tests use the smallest UI, `packages/testing/ui_test_pack` (one screen and its
   `addon.yaml`). The screen tests show the classic UI from `DWE_UI_PACKS` and link `dwe_test_ui_packs`
   (`packages/testing/support/src/TestSupportUiPacks.hpp`); `DWE_UI_PACKS` and `DWE_GAME_PACK` from the environment

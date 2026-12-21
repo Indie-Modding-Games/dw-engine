@@ -24,6 +24,12 @@ if(NOT EXISTS "${DWE_UI_PACKS}/ui_classic/pack.yaml")
         "(git submodule update --init packages/ui_classic)")
 endif()
 
+# The UI backends the game links, the first one its built-in default, and whether it opens the backend library a UI
+# pack's addon.yaml names (`backend: <file>`); without, only linked backends run (apps/docs/architecture/modules.md,
+# "Linked backends and libraries").
+set(DWE_UI_BACKENDS "rmlui" CACHE STRING "The UI backends the game links, its default first (rmlui, recording)")
+option(DWE_UI_PLUGINS "Open the backend library a UI pack names" OFF)
+
 if(BUILD_TESTING)
     find_package(doctest CONFIG REQUIRED)
     add_library(dwe_test_main STATIC packages/testing/main.cpp packages/testing/support/src/TestSupportUserAssets.cpp

@@ -19,4 +19,7 @@ contractScreens(std::span<const UiContractEntry> contract);
 // The name of a kind of entry in the contract's documents ("setting", "command"...).
 [[nodiscard]] std::string_view contractKindName(UiContractKind kind);
 
+// A text as a JSON string, quoted.
+[[nodiscard]] std::string jsonString(std::string_view text);
+
 } // namespace dwe::ui

@@ -111,13 +111,13 @@ void applyCursor(UiCore& ui) {
     gfx.setCursor(std::nullopt);
     return;
   }
-  auto bytes = ui.host.files.read(cursor->image);
+  auto bytes = ui.host.files.borrow(cursor->image);
   if (!bytes) {
     ui.host.log.warning("skin cursor {}: {}", cursor->image.str(), bytes.error().message);
     gfx.setCursor(std::nullopt);
     return;
   }
-  auto image = decodePng(std::span<const std::byte>{*bytes});
+  auto image = decodePng(bytes->bytes());
   if (!image) {
     ui.host.log.warning("skin cursor {}: {}", cursor->image.str(), image.error().message);
     gfx.setCursor(std::nullopt);
