@@ -16,8 +16,9 @@ struct BridgeOverPacks {
               .time = AppClock{{}},
               .texts = nullptr,
               .input = InputFeed{nullptr},
-              .gfx = RendererGfx{nullptr, {}}},
-        tables{hostTables(state)}, host{tables} {}
+              .gfx = RendererGfx{nullptr, {}},
+              .contract = ContractStore{ContractKeys{}}},
+        tables{hostTables(state, nullptr)}, host{tables} {}
 
   HostState state;
   HostTables tables;

@@ -12,8 +12,8 @@ documents' `commands` and `option_ids` tables (`packages/content/packs/game/ui/a
 
 Generated at build time next to it: CommandId.hpp (`CommandId`, `CommandNames`, `commandName()`, `commandIdOf()`),
 OptionId.hpp (`OptionId`, `OptionNames`, `optionName()`, `optionIdOf()`), EntryId.hpp (`EntryId`, the stable id of
-every entry, and `ContractHash`) and dwe_ui_contract.h (the same contract as C data: `dwe_ui_key`, one
-`dwe_ui_entry_desc` per entry in `dwe_ui_contract_table`, the hash and the T0 profile). The ids come from
+every entry, and `ContractHash`) and dwe_ui_contract.h (the same contract as C data: one `dwe_ui_entry_desc` per
+entry in `dwe_ui_contract_table`, the hash and the T0 profile, over the types of ui_backend's `dwe_ui_types.h`). The ids come from
 `packages/content/packs/ui/contract.ids`; see [ids and tiers](../../apps/docs/modding/ui-api.md#ids-and-tiers).
 
 ## Diagram
@@ -28,5 +28,8 @@ graph LR
   CommandId --> CommandRouter
   CommandId -->|the game's tests| page[ui-api.md]
 ```
+
+Its tests also run the contract both ways on two backends: a setting in and the command it sends back out, on
+ui_backend's recording backend (through `ui::tableBackend`) and on RmlUi.
 
 Build and test only this package: `packages/tooling/dev.sh test --filter ui_contract`.

@@ -32,12 +32,13 @@ UiBackendHost::UiBackendHost(const UiDesc& desc, std::optional<localization::Cat
              .time = AppClock{desc.clock},
              .texts = desc.texts != nullptr ? desc.texts : &*ownTexts_,
              .input = InputFeed{desc.texts != nullptr ? desc.texts : &*ownTexts_},
-             .gfx = RendererGfx{desc.renderer, desc.cursor}},
-      tables_{hostTables(state_)}, backend_{.host = &tables_,
-                                            .width = desc.width,
-                                            .height = desc.height,
-                                            .scale = desc.scale,
-                                            .hotReload = desc.hotReload} {}
+             .gfx = RendererGfx{desc.renderer, desc.cursor},
+             .contract = ContractStore{ContractKeys{desc.contract}}},
+      tables_{hostTables(state_, desc.contract)}, backend_{.host = &tables_,
+                                                           .width = desc.width,
+                                                           .height = desc.height,
+                                                           .scale = desc.scale,
+                                                           .hotReload = desc.hotReload} {}
 
 UiBackendHost::~UiBackendHost() {
   state_.gfx.submit({});

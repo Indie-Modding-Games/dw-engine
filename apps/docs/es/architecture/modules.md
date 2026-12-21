@@ -106,7 +106,8 @@ Su lista de Public files son exactamente los headers de la raíz de `src/` (o, a
 Los archivos C++ se nombran en PascalCase según su tipo principal: `BattleController.hpp` y `BattleController.cpp`, y
 sus tests `BattleControllerTests.cpp`. Una responsabilidad por archivo: los tipos e interfaces, las constantes, una
 clase y las funciones libres van cada uno en su archivo. Las carpetas siguen en minúsculas. Rust, Lua, YAML y los
-scripts siguen las convenciones de su lenguaje. El nombre dice qué es el archivo: ninguno se llama `Manager`,
+scripts siguen las convenciones de su lenguaje, y también los headers C (un `.h` con un bloque `extern "C"`, como
+`dwe_ui_backend.h`), cuyo nombre fija la ABI. El nombre dice qué es el archivo: ninguno se llama `Manager`,
 `Helper`, `Util` ni `Misc`, en ningún lenguaje.
 
 Un archivo C++ nuevo o movido que no está en PascalCase hace fallar el lint, y también cualquiera de
@@ -143,8 +144,9 @@ prohibida falla antes de compilar nada.
 La UI son dos módulos, para que una UI pueda traer su propio backend. `ui` es neutral: la fachada `Ui` que tiene la app,
 sus tipos de valores, el contrato, las fuentes de mapa de bits, los glifos, las imágenes y el renderer de la lista de
 dibujo. `ui_rmlui` es el backend de RmlUi + Lua: documentos, skins, fuentes, scripts y addons. Cada faceta de `Ui` pasa
-sus llamadas a su grupo de `ui::Backend` (`UiBackend.hpp`), una interfaz de C++ con la forma de la futura tabla C del
-backend; `RmlUiBackend` la implementa, y `ui::createUi(desc, RmlUiBackend::entry())` crea la `Ui` que tiene la app. Solo
+sus llamadas a su grupo de `ui::Backend` (`UiBackend.hpp`), una interfaz de C++ con la forma de la tabla C del
+backend; `RmlUiBackend` la implementa, y `ui::createUi(desc, RmlUiBackend::entry())` crea la `Ui` que tiene la app. Un
+backend del header C corre detrás de la misma interfaz con `ui::tableBackend` ([el header C](#c-header)). Solo
 la app (y el contrato, por la API de Lua propia del backend) dependen de `ui_rmlui`; el resto del juego usa `ui`.
 
 La regla `ui-backend` del lint falla cuando un fuente de `ui` incluye RmlUi, sol2, Lua o el módulo script, sin
@@ -158,17 +160,18 @@ línea ahí (los tests del lint revisan las dos cosas). El código de `ui` que n
 `ui_rmlui` va a salir de dwe a un repositorio propio, así que solo llega a dwe a través de `ui`. La regla
 `backend-isolation` del lint falla cuando un fuente de `ui_rmlui` incluye algo de dwe que no sea uno de los headers de
 `ui` que `ui_classify.yaml` marca `backend_facing`: los grupos de llamadas de `ui::Backend`, las tablas del host, sus
-vistas y los tipos que llevan, el gemelo en C++ del futuro header C. La biblioteca estándar, las bibliotecas de terceros del
+vistas y los tipos que llevan, el lado C++ del [header C](#c-header), y los headers C que lista bajo `abi`. La biblioteca estándar, las bibliotecas de terceros del
 backend (RmlUi, sol2, Lua, FreeType, SheenBidi, glm) y la biblioteca `script` (el sandbox de Lua, enlazado como
-biblioteca) están permitidas. Un header `backend_facing` solo incluye otros headers `backend_facing` y los
-`host_values` que lista el mismo archivo: valores simples y ayudas sin estado, como `core::Result` o un id de asset.
+biblioteca) están permitidas. Un header `backend_facing` solo incluye otros headers `backend_facing`, los headers
+C y los `host_values` que lista el mismo archivo: valores simples y ayudas sin estado, como `core::Result` o un id de asset.
 Los archivos, los textos, el dibujo, la entrada, el reloj y el log llegan por las tablas del host. La regla no
 mira los tests del backend y ya no le queda ninguna línea en el baseline; los tests del lint lo mantienen así.
 
 ### Tablas del host y lista de dibujo {#host-tables}
 
-Lo que el backend recibe en `BackendDesc::host` es `ui::HostTables` (`UiHostTables.hpp`): tablas de punteros a
-función simples con la forma de las tablas del host del futuro header C `dwe_ui_backend.h`. Cada llamada recibe
+Lo que el backend recibe en `BackendDesc::host` es `ui::HostTables` (`UiHostTables.hpp`), la mitad del host del
+[header C](#c-header): `HostTables` es `dwe_ui_host`, y cada tabla, valor y tipo de dibujo de `UiHostTables.hpp` y
+`UiDrawList.hpp` es un alias de su tipo C, así que el backend recibe las mismas tablas que un backend en C. Cada llamada recibe
 primero el `user` del host y solo valores simples: los textos son trozos (puntero, longitud) válidos durante la
 llamada, las imágenes son bytes RGBA con su tamaño, las texturas y geometrías son handles de 32 bits (0 es ninguno),
 los ids de asset y las referencias de imagen viajan como texto. Lo que el host presta (los bytes de un archivo, una
@@ -189,7 +192,7 @@ valores simples en `Result`, textos y vectores, así que su código se lee como 
 | `HostInput` | `UiHostInput.hpp` | `input` | las acciones del jugador, el dispositivo en uso, las ayudas de botón de sus controles | `InputFeed`, atado a la entrada del frame |
 | `HostGfx` | `UiHostGfx.hpp` | `gfx` | texturas, geometría, el suavizado de imágenes, el cursor | `RendererGfx` sobre el renderer de la UI |
 
-Los dibujos del frame van al revés. El backend tiene su propia lista de dibujo (`UiDrawList.hpp`, con la forma de
+Los dibujos del frame van al revés. El backend tiene su propia lista de dibujo (`UiDrawList.hpp`,
 `dwe_ui_draw_list`): por dibujo un handle de geometría, un handle de textura, la traslación, una transformación afín
 2D o un puntero a una de 4x4, un scissor y flags (scissor, texels nítidos, transformación 4x4). Tras el update del
 backend, `UiFrame::update` le pasa al host un puntero a esa lista (sin copia); `ui` es dueño del pipeline y
@@ -200,6 +203,42 @@ se reemplaza, así que una lista nunca nombra un handle que se volvió a usar.
 Los eventos de la plataforma llegan al backend como valores `ui::UiEvent` (`UiEvent.hpp`), que `UiFrame` convierte
 desde los de la plataforma. El arrastre con el dedo y la inercia sobre una lista es `ui::TouchFling`
 (`UiTouchFling.hpp`), una ayuda de `ui` a la que el backend adapta sus listas.
+
+### El header C {#c-header}
+
+`packages/ui_backend` guarda la ABI C entre el host y un backend de UI: `dwe_ui_backend.h` (ABI 1.0, `DWE_UI_ABI`), que
+incluye la mitad del host `dwe_ui_host.h`, y `dwe_ui_types.h`, las claves, los tipos de valor y de entrada y los
+descriptores del contrato, que el `dwe_ui_contract.h` generado incluye en vez de definirlos. Los tres son C99 simple que
+cualquier módulo, en C o C++, puede incluir; el target `dwe::ui_backend_abi` solo añade su carpeta. El lado del host es
+`dwe_ui_host`: sus caps, su `user`, la tabla del contrato y las tablas del log, del lado del juego del contrato
+(ajustes, comandos, reportes, sonidos), de archivos, texto, entrada y gráficos, más el reloj y `last_error`. El lado del
+backend es `dwe_ui_backend_api`: create, destroy y una subtabla por faceta de `ui::Backend` (frame, screens, look, hud,
+addons). La función de entrada de un backend (`dwe_ui_backend_entry_fn`) la rellena tras comprobar la versión mayor de
+la ABI del host, sus caps y el hash del contrato. Un `dwe_ui_dev_api` opcional reúne la inspección, la recarga y los
+scripts. Los valores cruzan como `dwe_ui_value`: bool, entero, Q16.16, double y trozos UTF-8. El perfil T0
+(`DWE_UI_PROFILE_PS1`) quita los double y los textos. Las claves cruzan como `dwe_ui_key`, un id de entrada y hasta tres
+índices. Cada struct empieza por su `size`, así que una versión menor solo añade al final. `dwe_ui_backend_c99_tests`
+compila el header como C99 en los dos perfiles y comprueba sus tamaños y offsets. El generador falla si los tipos de
+valor y de entrada que nombra no coinciden con `dwe_ui_types.h`.
+
+`DweUiBackend.hpp` es el lado C++, solo cabecera para que un backend fuera de dwe necesite solo esta carpeta: ayudas
+para valores y claves, `OwnedValue` (un valor que guarda su texto), `refusal` (por qué un backend no puede correr en un
+host) y `ui_backend::Instance`, que pide su tabla a una entrada, la comprueba, crea el backend y lo destruye consigo. El
+módulo `ui_backend` añade `RecordingBackend`, un backend que no dibuja nada: lee por la tabla del contrato del host los
+ajustes que el host dice que cambiaron, apunta pantallas, aspectos y eventos, y en el siguiente update manda los
+comandos, reportes y sonidos que un test dejó en cola. Sus scripts `eval` también los ponen en cola por nombre del
+contrato: `command`, `report` y `echo`, que manda un comando con el valor que tenía un ajuste la última vez que lo leyó.
+Su registro se reproduce en otro backend con `replay`. Su entrada estática es `dwe_ui_backend_entry_recording`.
+
+`ui::tableBackend(entry)` (`UiTableBackend.hpp`) es lo que `ui::createUi` recibe para correr un backend del header C:
+`ui::Backend` sobre la tabla que da la entrada, así que las llamadas del juego llegan al backend igual que a RmlUi. Los
+ajustes se quedan en dwe: `UiDesc::contract` le da al host el contrato del juego (el `dwe_ui_contract_table`
+generado), `ContractKeys` convierte sus nombres en claves y al revés (`player.chart.3.level` es la entrada
+`player.chart.<n>.level` con índice 3), y `ContractStore` guarda los valores de los ajustes, le dice al backend qué
+claves cambiaron antes de su update, responde lo que lee por `dwe_ui_host::game` y guarda para las facetas los
+comandos, reportes y sonidos que manda. Un grupo que la tabla deja en NULL (look, hud, addons, dev) no responde nada;
+los documentos por nombre necesitan el grupo dev. Los tests del contrato (`ui_contract_tests`) meten un ajuste y
+esperan el comando de vuelta tanto en el backend de grabación como en RmlUi.
 
 ## Límites {#limits}
 

@@ -24,8 +24,10 @@ Read [the UI architecture](../../../apps/docs/architecture/ui.md) and [the backe
 - `UiBackendHost.hpp`: the host side of a backend: dwe's services behind the host tables
 - `UiCommand.hpp`: what a menu asks the app to do, and its sound cues
 - `UiContractEntry.hpp`: the UI API's contract: its version, functions, settings and commands
-- `UiDesc.hpp`: what the app gives the UI: packs, texts, renderer, size, clock, cursor and engine code rules
-- `UiDrawList.hpp`: the frame's draws the backend keeps and the host replays
+- `UiContractKeys.hpp`: the contract's names and the C header's keys both ways
+- `UiContractStore.hpp`: the game's side of the contract a C table backend reaches: settings in, commands, reports and cues out
+- `UiDesc.hpp`: what the app gives the UI: packs, texts, renderer, size, clock, cursor, engine code rules and the contract
+- `UiDrawList.hpp`: the frame's draws the backend keeps and the host replays (`dwe_ui_draw_list`)
 - `UiEvent.hpp`: the window events a backend may take: pointer, wheel, focus loss and resize
 - `UiFrame.hpp`: the facet of the frame: events and input in, layout, commands, cues and settings out
 - `UiFrameCalls.hpp`: the frame calls a backend answers: window events, ticks, layout, commands, cues and settings
@@ -36,7 +38,7 @@ Read [the UI architecture](../../../apps/docs/architecture/ui.md) and [the backe
 - `UiHostInput.hpp`: view of the input table: the player's actions, the device in use and the button prompts of its controls
 - `UiHostLog.hpp`: view of the log table
 - `UiHostServices.hpp`: the host's services and the state the host tables run on
-- `UiHostTables.hpp`: the host tables: plain function pointers shaped like the C header's
+- `UiHostTables.hpp`: the host tables: aliases of the host half of the C header (`dwe_ui_host`)
 - `UiHostText.hpp`: view of the text table: the texts by key, the languages and their case rules
 - `UiHostTime.hpp`: view of the host's clock
 - `UiHostTypes.hpp`: the plain values the backend shares with dwe: errors, messages, YAML, asset ids, images, the cursor
@@ -55,6 +57,7 @@ Read [the UI architecture](../../../apps/docs/architecture/ui.md) and [the backe
 - `UiRendererGfx.hpp`: the host drawing over the UI renderer, the upscaler's cache and the window's cursor
 - `UiRendererImpl.hpp`: the host's geometry, its texture and geometry handles and the draw list it replays
 - `UiScreens.hpp`: the facet of documents and screens: load, show, hide, map, menu
+- `UiTableBackend.hpp`: `tableBackend`, which runs a backend of the C header (`dwe_ui_backend.h`) behind `createUi`
 - `UiTextFont.hpp`: the original-look text font setting and its fallbacks
 - `UiTouchFling.hpp`: a finger dragging a menu list and its fling
 - `UiTypes.hpp`: screen areas and the DS split

@@ -72,7 +72,8 @@ the build fails while the file is stale, and the CI's lint fails when a change d
 
 The build writes the contract as C data next to `CommandId.hpp`: `dwe_ui_contract.h` with an `EntryId` per entry
 (`EntryId.hpp` for C++), the key type (an entry and up to three placeholder indices), one descriptor per entry (kind,
-value, index bounds, rate, screen, tiers) and a hash of everything a backend relies on. A UI built for another hash
+value, index bounds, rate, screen, tiers) and a hash of everything a backend relies on. The key and descriptor types
+are fixed in `packages/ui_backend/include/dwe_ui_types.h`, which the header includes. A UI built for another hash
 must not start. `ui_contract.py ts` writes the same names, value types and ids for TypeScript in
 `packages/content/schemas/ui_api/ui_api.d.ts`.
 

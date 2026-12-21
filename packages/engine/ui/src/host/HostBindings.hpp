@@ -14,6 +14,8 @@ namespace dwe::ui {
 [[nodiscard]] const HostTextTable& hostTextTable();
 [[nodiscard]] const HostInputTable& hostInputTable();
 [[nodiscard]] const HostGfxTable& hostGfxTable();
+// The game's side of the contract, over the state's ContractStore.
+[[nodiscard]] const HostContractTable& hostContractTable();
 
 // The state behind a call's user.
 inline HostState& hostState(void* user) {

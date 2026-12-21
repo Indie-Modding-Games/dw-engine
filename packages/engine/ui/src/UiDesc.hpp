@@ -6,6 +6,8 @@
 #include <UiHostTypes.hpp>
 #include <VirtualFileSystem.hpp>
 
+#include <dwe_ui_types.h>
+
 #include <functional>
 #include <optional>
 
@@ -49,6 +51,9 @@ struct UiDesc {
   std::function<void(std::optional<UiCursor> cursor)> cursor;
   // Which packs may provide code that runs as the engine. Required.
   EngineCodeRules engineCode;
+  // The game's contract (the generated dwe_ui_contract_table), by which a backend of
+  // dwe_ui_backend.h names settings, commands and screens; none for a backend that does not use it.
+  const dwe_ui_contract* contract = nullptr;
 };
 
 } // namespace dwe::ui

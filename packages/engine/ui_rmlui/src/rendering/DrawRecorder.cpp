@@ -3,14 +3,15 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstring>
+#include <iterator>
 #include <span>
 
 namespace dwe::ui {
 
 static_assert(sizeof(Rml::Vertex) == sizeof(UiVertex));
-static_assert(offsetof(Rml::Vertex, position) == offsetof(UiVertex, position));
-static_assert(offsetof(Rml::Vertex, colour) == offsetof(UiVertex, colour));
-static_assert(offsetof(Rml::Vertex, tex_coord) == offsetof(UiVertex, texCoord));
+static_assert(offsetof(Rml::Vertex, position) == offsetof(UiVertex, x));
+static_assert(offsetof(Rml::Vertex, colour) == offsetof(UiVertex, rgba));
+static_assert(offsetof(Rml::Vertex, tex_coord) == offsetof(UiVertex, u));
 
 DrawRecorder::~DrawRecorder() {
   for (const auto& [handle, geometry] : geometries_) {
@@ -56,15 +57,17 @@ void DrawRecorder::record(Rml::CompiledGeometryHandle geometry, Rml::Vector2f tr
   std::uint32_t flags = frame_.scissorEnabled ? UiDrawScissor : 0U;
   flags |= textures_->drawsSharp(texture) ? UiDrawSharp : 0U;
   flags |= frame_.transform != nullptr ? UiDrawXform4 : 0U;
-  frame_.draws.push_back(UiDrawItem{
+  UiDrawItem& item = frame_.draws.emplace_back(UiDrawItem{
       .geom = found->second,
       .tex = texture == 0 ? UiTextureId{0} : textures_->drawn(texture),
       .translate = {translation.x, translation.y},
-      .affine = IdentityAffine,
-      .scissor = frame_.scissor,
+      .affine = {},
+      .scissor = {},
       .flags = flags,
       .xform4 = frame_.transform,
   });
+  std::ranges::copy(IdentityAffine, std::begin(item.affine));
+  std::ranges::copy(frame_.scissor, std::begin(item.scissor));
 }
 
 void DrawRecorder::release(Rml::CompiledGeometryHandle geometry) {

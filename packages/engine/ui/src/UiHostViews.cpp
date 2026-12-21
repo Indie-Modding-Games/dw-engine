@@ -280,7 +280,8 @@ void HostGfx::setCursor(const std::optional<UiCursor>& cursor) const {
     host_->gfx->cursor(host_->user, nullptr, 0, 0);
     return;
   }
-  const HostImage image{.width = cursor->image.width,
+  const HostImage image{.size = sizeof(HostImage),
+                        .width = cursor->image.width,
                         .height = cursor->image.height,
                         .rgba = bytesOf(cursor->image.pixels),
                         .drawn_width = cursor->image.width,
