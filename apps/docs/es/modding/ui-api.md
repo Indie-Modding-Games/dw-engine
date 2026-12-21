@@ -73,8 +73,9 @@ borra una línea o le cambia el número.
 
 El build escribe el contrato como datos de C junto a `CommandId.hpp`: `dwe_ui_contract.h` con un `EntryId` por entrada
 (`EntryId.hpp` para C++), el tipo de la clave (una entrada y hasta tres índices de sus marcadores), un descriptor por
-entrada (tipo, valor, cotas de los índices, ritmo, pantalla, niveles) y un hash de todo lo que un backend usa. Una
-interfaz hecha para otro hash no debe arrancar. `ui_contract.py ts` escribe los mismos nombres, tipos de valor e ids
+entrada (tipo, valor, cotas de los índices, ritmo, pantalla, niveles) y un hash de todo lo que un backend usa. Los
+tipos de la clave y del descriptor son fijos en `packages/ui_backend/include/dwe_ui_types.h`, que el header incluye.
+Una interfaz hecha para otro hash no debe arrancar. `ui_contract.py ts` escribe los mismos nombres, tipos de valor e ids
 para TypeScript en `packages/content/schemas/ui_api/ui_api.d.ts`.
 
 Una entrada puede decir más que su valor, y todo es opcional:

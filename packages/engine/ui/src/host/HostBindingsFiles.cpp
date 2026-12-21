@@ -103,7 +103,8 @@ int loadImage(void* user, const char* reference, std::uint32_t length, HostImage
   }
   loaded->pixels.pixels.reserve(1);
   const auto* rgba = reinterpret_cast<const std::uint8_t*>(loaded->pixels.pixels.data());
-  *image = {.width = loaded->pixels.width,
+  *image = {.size = sizeof(HostImage),
+            .width = loaded->pixels.width,
             .height = loaded->pixels.height,
             .rgba = rgba,
             .drawn_width = loaded->size.width,

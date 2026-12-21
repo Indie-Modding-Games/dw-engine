@@ -18,13 +18,13 @@ namespace {
 constexpr std::array RmlAttributes{
     rhi::VertexAttribute{.location = 0,
                          .format = rhi::VertexFormat::Float2,
-                         .offset = static_cast<std::uint32_t>(offsetof(UiVertex, position))},
+                         .offset = static_cast<std::uint32_t>(offsetof(UiVertex, x))},
     rhi::VertexAttribute{.location = 1,
                          .format = rhi::VertexFormat::Unorm8x4,
-                         .offset = static_cast<std::uint32_t>(offsetof(UiVertex, colour))},
+                         .offset = static_cast<std::uint32_t>(offsetof(UiVertex, rgba))},
     rhi::VertexAttribute{.location = 2,
                          .format = rhi::VertexFormat::Float2,
-                         .offset = static_cast<std::uint32_t>(offsetof(UiVertex, texCoord))},
+                         .offset = static_cast<std::uint32_t>(offsetof(UiVertex, u))},
 };
 
 // Mirrors Push in rml.slang.

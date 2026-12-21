@@ -9,6 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import contract_c  # noqa: E402
 import contract_yaml  # noqa: E402
 import ui_contract  # noqa: E402
 
@@ -92,6 +93,12 @@ class GeneratorTests(unittest.TestCase):
         self.assertIn('commands = {\n  BirdAction = "bird_action",\n}', lua)
         self.assertIn('option_ids = {\n  BirdSpeed = "bird_speed",\n}', lua)
         self.assertIn(r'"The row, \"quoted\" and caf\303\251."', ui_contract.cpp_table(entries))
+
+    def test_the_c_codes_match_the_shared_types_header(self) -> None:
+        types = (ui_contract.ROOT / ui_contract.TYPES_HEADER).read_text(encoding="utf-8")
+        contract_c.check_shared_types(types)
+        with self.assertRaises(contract_yaml.ContractYamlError):
+            contract_c.check_shared_types(types.replace("DWE_UI_V_STR = 8", "DWE_UI_V_STR = 9"))
 
     def test_the_lua_check_fails_on_a_stale_file(self) -> None:
         with tempfile.TemporaryDirectory() as folder:

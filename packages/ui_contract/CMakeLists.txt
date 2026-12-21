@@ -15,6 +15,7 @@ add_custom_command(
     DEPENDS ${contract_dir}/contract.yaml ${contract_dir}/contract.ids ${contract_files}
         ${generator_dir}/ui_contract.py ${generator_dir}/contract_yaml.py ${generator_dir}/contract_fields.py
         ${generator_dir}/contract_ids.py ${generator_dir}/contract_c.py
+        ${PROJECT_SOURCE_DIR}/packages/ui_backend/include/dwe_ui_types.h
     COMMENT "Generating the UI contract from contract.yaml"
     VERBATIM)
 
@@ -23,7 +24,8 @@ dwe_add_module(ui_contract
     SOURCES src/UiContract.cpp ${generated_dir}/UiContractTable.cpp ${generated_dir}/CommandId.hpp
         ${generated_dir}/OptionId.hpp ${generated_dir}/UiContractDescriptors.cpp ${generated_dir}/EntryId.hpp
         ${generated_dir}/dwe_ui_contract.h
-    DEPS ui ui_rmlui)
+    DEPS ui ui_rmlui
+    PUBLIC_LIBS dwe::ui_backend_abi)
 target_include_directories(dwe_ui_contract PUBLIC ${generated_dir})
 
 # The documents' Lua reads the same commands and options from packs/game/ui/api/commands.lua, which is kept in the sources.
@@ -44,6 +46,7 @@ if(BUILD_TESTING)
         ${generated_dir}/dwe_ui_contract_t0.c)
     set_target_properties(dwe_ui_contract_c99_tests PROPERTIES C_STANDARD 99 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
     target_include_directories(dwe_ui_contract_c99_tests PRIVATE ${generated_dir})
+    target_link_libraries(dwe_ui_contract_c99_tests PRIVATE dwe::ui_backend_abi)
     set_source_files_properties(tests/c99/ContractT0Size.c ${generated_dir}/dwe_ui_contract_t0.c
         PROPERTIES COMPILE_DEFINITIONS DWE_UI_PROFILE_PS1)
     add_dependencies(dwe_ui_contract_c99_tests dwe_ui_contract)
@@ -55,4 +58,6 @@ if(BUILD_TESTING)
         PRIVATE DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/packages/content/packs/game")
     # The classic UI's scripts use the command constants too.
     target_link_libraries(dwe_ui_contract_tests PRIVATE dwe_test_ui_packs)
+    # The same contract round trip on the recording backend and on RmlUi.
+    target_link_libraries(dwe_ui_contract_tests PRIVATE dwe::ui_backend)
 endif()

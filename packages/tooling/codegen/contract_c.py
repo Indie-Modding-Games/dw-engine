@@ -26,18 +26,12 @@ HEADER = string.Template("""/* $generated. */
 #ifndef DWE_UI_CONTRACT_H
 #define DWE_UI_CONTRACT_H
 
+#include "dwe_ui_types.h"
+
 #include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
-#endif
-
-#ifndef DWE_UI_HAS_NAMES
-#if defined(DWE_UI_PROFILE_PS1)
-#define DWE_UI_HAS_NAMES 0
-#else
-#define DWE_UI_HAS_NAMES 1
-#endif
 #endif
 
 #define DWE_UI_CONTRACT_HASH 0x${hash}u
@@ -46,60 +40,6 @@ extern "C" {
 #define DWE_UI_CONTRACT_LAST_ID ${last}u
 #define DWE_UI_CONTRACT_SCREEN_COUNT ${screens}u
 #define DWE_UI_CONTRACT_T0_BUDGET_BYTES ${budget}u
-#define DWE_UI_INDEX_UNBOUNDED 0u
-
-enum {
-  $value_kinds
-};
-enum { $kinds };
-enum { DWE_UI_RATE_FRAME = 0, DWE_UI_RATE_CHANGE = 1, DWE_UI_RATE_DEMAND = 2 };
-enum { DWE_UI_TIER_T0 = 1, DWE_UI_TIER_T1 = 2, DWE_UI_TIER_T2 = 4, DWE_UI_TIER_T3 = 8 };
-
-typedef struct dwe_ui_key {
-  uint16_t entry;
-  uint16_t index[3];
-} dwe_ui_key;
-
-#if defined(DWE_UI_PROFILE_PS1)
-typedef struct dwe_ui_entry_desc {
-  uint16_t entry;
-  uint8_t kind_rate_indices;
-  uint8_t value_kind;
-  uint8_t index_max[3];
-  uint8_t screen;
-} dwe_ui_entry_desc;
-#define DWE_UI_DESC_KIND(desc) ((desc)->kind_rate_indices & 7u)
-#define DWE_UI_DESC_RATE(desc) (((desc)->kind_rate_indices >> 3) & 3u)
-#define DWE_UI_DESC_INDEX_COUNT(desc) (((desc)->kind_rate_indices >> 5) & 3u)
-#else
-typedef struct dwe_ui_entry_desc {
-  uint16_t entry;
-  uint8_t kind;
-  uint8_t value_kind;
-  uint8_t index_count;
-  uint8_t rate;
-  uint16_t index_max[3];
-  uint16_t screen;
-  uint16_t tiers;
-#if DWE_UI_HAS_NAMES
-  const char* name;
-#endif
-} dwe_ui_entry_desc;
-#define DWE_UI_DESC_KIND(desc) ((desc)->kind)
-#define DWE_UI_DESC_RATE(desc) ((desc)->rate)
-#define DWE_UI_DESC_INDEX_COUNT(desc) ((desc)->index_count)
-#endif
-
-typedef struct dwe_ui_contract {
-  uint32_t size;
-  uint32_t hash;
-  uint32_t entry_count;
-  const dwe_ui_entry_desc* entries;
-#if DWE_UI_HAS_NAMES
-  uint32_t screen_count;
-  const char* const* screens;
-#endif
-} dwe_ui_contract;
 
 enum dwe_ui_entry_id {
 ${enumerators}};
@@ -226,9 +166,21 @@ def header(described: list[Described], screens: list[str], hash_value: int) -> s
     return HEADER.substitute(
         generated=GENERATED, hash=f"{hash_value:08X}", count=len(described), t0=len(t0_entries(described)),
         last=max((d.id for d in described), default=0), screens=len(screens), budget=T0_BUDGET_BYTES,
-        value_kinds=",\n  ".join(f"DWE_UI_V_{kind} = {code}" for code, kind in enumerate(VALUE_KINDS)),
-        kinds=", ".join(f"DWE_UI_K_{kind.upper()} = {code}" for code, kind in enumerate(KINDS)),
         enumerators="".join(f"  DWE_UI_ENTRY_{upper_snake(list(d.words))} = {d.id},\n" for d in described))
+
+
+def shared_type_lines() -> list[str]:
+    return ([f"DWE_UI_V_{kind} = {code}" for code, kind in enumerate(VALUE_KINDS)]
+            + [f"DWE_UI_K_{kind.upper()} = {code}" for code, kind in enumerate(KINDS)]
+            + [f"DWE_UI_RATE_{rate.upper()} = {code}" for rate, code in RATE_CODES.items()]
+            + [f"DWE_UI_TIER_{tier} = {bit}" for tier, bit in TIER_BITS.items()])
+
+
+def check_shared_types(types_header: str) -> None:
+    """The fixed codes live in dwe_ui_types.h; the generator's names for them must agree."""
+    missing = [line for line in shared_type_lines() if line not in types_header]
+    if missing:
+        fail(f"dwe_ui_types.h does not define {', '.join(missing)}")
 
 
 def desktop_row(d: Described) -> str:

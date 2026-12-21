@@ -78,8 +78,8 @@ RULES = {
                        "code in the backend (ui_rmlui) and reach it through ui::Backend.",
                        "ui-backend"),
     "backend-isolation": Rule("The UI backend reaches dwe only through the host interfaces of ui: the headers "
-                              "{ui_classify} marks backend_facing (and the host_values they may name), the "
-                              "standard library, its third parties and the script library. {target} is none of "
+                              "{ui_classify} marks backend_facing (and the host_values they may name), the C headers "
+                              "of the interface it lists under abi, the standard library, its third parties and the script library. {target} is none of "
                               "them; ask ui for it through a host interface.", "backend-isolation"),
     "naming": Rule("C++ files are named in PascalCase after their main type (BattleController.hpp, "
                    "BattleControllerTests.cpp); rename it to {suggestion}.", "names"),
@@ -118,6 +118,7 @@ class Layout:
     sdl_owner: str
     backend_facing: frozenset[str] = frozenset()
     host_values: frozenset[str] = frozenset()
+    abi: frozenset[str] = frozenset()
 
     def module_of(self, path: str) -> str | None:
         return package_map.owner_of(path, self.by_folder)
@@ -150,19 +151,20 @@ def load_layout(root: Path) -> Layout:
                if name.startswith(forbids_prefix)}
     instead = {name.removeprefix(instead_prefix): values[0] for name, values in settings.items()
                if name.startswith(instead_prefix)}
-    facing, values = ui_facing(root)
+    facing, values, abi = ui_facing(root)
     return Layout(root, packages, by_folder, exported, settings["DWE_LAYERS"], forbids, instead,
-                  settings["DWE_SDL_OWNER"][0], facing, values)
+                  settings["DWE_SDL_OWNER"][0], facing, values, abi)
 
 
-def ui_facing(root: Path) -> tuple[frozenset[str], frozenset[str]]:
-    """The headers of ui the backend may include and the dwe headers those may include, as repository paths."""
+def ui_facing(root: Path) -> tuple[frozenset[str], frozenset[str], frozenset[str]]:
+    """The headers of ui the backend may include, the dwe headers those may include and the C headers of the
+    backend interface that both may include, as repository paths."""
     path = root / UI_CLASSIFY
     if not path.exists():
-        return frozenset(), frozenset()
+        return frozenset(), frozenset(), frozenset()
     data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     facing = {f"packages/engine/{entry['path']}" for entry in data.get("files", []) if entry.get("backend_facing")}
-    return frozenset(facing), frozenset(data.get("host_values", []))
+    return frozenset(facing), frozenset(data.get("host_values", [])), frozenset(data.get("abi", []))
 
 
 def is_test(path: str) -> bool:
@@ -248,12 +250,14 @@ def ui_backend_violations(layout: Layout, file: str, text: str) -> list[Violatio
 
 def backend_include_allowed(layout: Layout, resolved: str) -> bool:
     owner = layout.module_of(resolved)
-    return owner in (BACKEND_MODULE, *BACKEND_LINKED_MODULES) or resolved in layout.backend_facing
+    return (owner in (BACKEND_MODULE, *BACKEND_LINKED_MODULES) or resolved in layout.backend_facing
+            or resolved in layout.abi)
 
 
 def facing_include_allowed(layout: Layout, resolved: str) -> bool:
     owner = layout.module_of(resolved)
-    return owner is None or resolved in layout.backend_facing or resolved in layout.host_values
+    return (owner is None or resolved in layout.backend_facing or resolved in layout.host_values
+            or resolved in layout.abi)
 
 
 def backend_isolation_violations(layout: Layout, file: str, module: str, text: str) -> list[Violation]:

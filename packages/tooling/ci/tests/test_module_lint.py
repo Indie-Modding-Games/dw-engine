@@ -53,7 +53,10 @@ TREE = {
     "packages/engine/assets/CMakeLists.txt": "dwe_add_module(assets LAYER systems DEPS core)\n",
     "packages/engine/assets/src/AssetId.hpp": "#pragma once\n",
     "packages/engine/assets/src/VirtualFileSystem.hpp": "#pragma once\n",
+    "packages/ui_backend/CMakeLists.txt": "dwe_add_module(ui_backend LAYER services)\n",
+    "packages/ui_backend/include/dwe_ui_backend.h": "#pragma once\n",
     "packages/tooling/ci/ui_classify.yaml": """host_values: [packages/engine/assets/src/AssetId.hpp]
+abi: [packages/ui_backend/include/dwe_ui_backend.h]
 files:
   - {path: ui/src/Ui.hpp, class: A, backend_facing: true}
   - {path: ui/src/UiHostFiles.hpp, class: A, backend_facing: true}
@@ -230,6 +233,12 @@ class BackendIsolationTests(TreeTestCase):
         status, _ = self.lint("packages/engine/ui/src/UiPrompts.hpp", "#include <VirtualFileSystem.hpp>\n")
         self.assertEqual(status, 0)
 
+    def test_the_backend_and_its_facing_headers_may_include_the_c_interface(self):
+        status, output = self.lint("packages/engine/ui_rmlui/src/RmlUiPanel.cpp", "#include <dwe_ui_backend.h>\n")
+        self.assertEqual((status, output), (0, ""))
+        status, output = self.lint("packages/engine/ui/src/UiHostFiles.hpp", "#include <dwe_ui_backend.h>\n")
+        self.assertEqual((status, output), (0, ""))
+
     def test_the_backend_tests_may_use_dwe(self):
         status, _ = self.lint("packages/engine/ui_rmlui/tests/RmlUiPanelTests.cpp", "#include <VirtualFileSystem.hpp>\n")
         self.assertEqual(status, 0)
@@ -262,7 +271,7 @@ class UiClassifyTests(unittest.TestCase):
         for header in layout.backend_facing:
             self.assertTrue(header.startswith("packages/engine/ui/src/") and header.endswith(".hpp"), header)
             self.assertIn(header, layout.exported.values(), header)
-        for value in layout.host_values:
+        for value in layout.host_values | layout.abi:
             self.assertTrue((REPOSITORY / value).is_file(), value)
 
     def test_the_ui_backend_rules_have_no_baseline(self):

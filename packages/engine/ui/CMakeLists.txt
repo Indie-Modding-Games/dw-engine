@@ -13,6 +13,8 @@ dwe_add_module(ui
         src/ImageReference.cpp
         src/Ui.cpp
         src/UiBackendHost.cpp
+        src/UiContractKeys.cpp
+        src/UiContractStore.cpp
         src/UiHostServices.cpp
         src/UiHostViews.cpp
         src/UiInputFeed.cpp
@@ -32,6 +34,7 @@ dwe_add_module(ui
         src/UiPrompts.cpp
         src/UiRenderer.cpp
         src/UiScreens.cpp
+        src/UiTableBackend.cpp
         src/UiTextFont.cpp
         src/UiValue.cpp
         src/UiWorldMap.cpp
@@ -43,6 +46,7 @@ dwe_add_module(ui
         src/glyphs/GlyphComposer.cpp
         src/glyphs/GlyphShapes.cpp
         src/glyphs/ModernGlyphs.cpp
+        src/host/HostBindingsContract.cpp
         src/host/HostBindingsFiles.cpp
         src/host/HostBindingsGfx.cpp
         src/host/HostBindingsRuntime.cpp
@@ -51,7 +55,13 @@ dwe_add_module(ui
         src/minimap/MinimapMarkerImages.cpp
         src/prompts/PromptGlyphs.cpp
         src/prompts/PromptMarkup.cpp
+        src/table/TableFrame.cpp
+        src/table/TableInspection.cpp
+        src/table/TableLook.cpp
+        src/table/TableScreens.cpp
     DEPS core platform input input_gamepad input_touch assets localization render
+    # The host tables and the backend table are the C ABI of packages/ui_backend (dwe_ui_backend.h).
+    PUBLIC_LIBS dwe::ui_backend_abi
     # The image tests write indexed PNGs and KTX2 textures; the glyph tests draw the pack's fonts.
     TEST_LIBS lodepng KTX::ktx Freetype::Freetype)
 

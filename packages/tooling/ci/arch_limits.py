@@ -41,6 +41,7 @@ STRICT_ROOTS = ("packages/features/", "packages/engine/modules/", "packages/engi
 STRICT_LUA_ROOT = "packages/content/packs/"
 STRICT_LUA_CHECKS = ("file", "function")
 GENERATED = re.compile(r"generated|do not edit", re.I)
+C_HEADER = re.compile(r'^\s*extern\s+"C"\s*\{', re.M)
 LOCAL_INCLUDE = re.compile(r'^\s*#\s*include\s*(?:"[^"]+"|<dwe/[^>]+>|<[A-Z]\w*\.hpp>)', re.M)
 PLATFORM = "/platform/"
 DOCTEST_REGISTRY = "DOCTEST_REGISTER_"
@@ -195,6 +196,11 @@ def tree_places(root: Path, texts: dict[str, str]) -> list[Place]:
     return places
 
 
+def is_c_header(file: str, text: str) -> bool:
+    """A C header (a .h that opens an extern "C" block for C++) is named the C way, as its ABI fixes it."""
+    return file.endswith(".h") and bool(C_HEADER.search(text))
+
+
 def is_strict_lua(file: str) -> bool:
     return file.startswith(STRICT_LUA_ROOT) and file.endswith(".lua")
 
@@ -268,9 +274,9 @@ def changed(root: Path, since: str | None) -> int:
     texts = read_code(root, files)
     places = [place for file, text in texts.items() for place in file_places(file, text)]
     places += [place for place in layout_places(root, texts, new_packages | set(filter(is_strict, folders)))]
-    places += [Place("naming", 1, file, file) for file in texts
+    places += [Place("naming", 1, file, file) for file, text in texts.items()
                if (file in fresh or is_strict(file)) and file.endswith(CPP_SUFFIXES)
-               and not module_lint.is_pascal_case(file)]
+               and not module_lint.is_pascal_case(file) and not is_c_header(file, text)]
 
     def strict(file: str) -> bool:
         return file in touched or is_strict(file) or file.rsplit("/", 1)[0] in new_packages

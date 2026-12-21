@@ -149,13 +149,15 @@ const HostInputTable& hostInputTable() {
   return InputTable;
 }
 
-HostTables hostTables(HostState& state) {
+HostTables hostTables(HostState& state, const dwe_ui_contract* contract) {
   return {.size = sizeof(HostTables),
           .abi = HostTablesAbi,
           .caps = (state.gfx.draws() ? std::uint64_t{HostCapGpuDraw} : 0U) |
                   (state.gfx.takesCursor() ? std::uint64_t{HostCapCursor} : 0U),
           .user = &state,
+          .contract = contract,
           .log = &hostLogTable(),
+          .game = &hostContractTable(),
           .files = &hostFilesTable(),
           .text = &hostTextTable(),
           .input = &hostInputTable(),

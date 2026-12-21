@@ -1,6 +1,7 @@
 #pragma once
 
 #include <LocalizationCatalog.hpp>
+#include <UiContractStore.hpp>
 #include <UiDesc.hpp>
 #include <UiHostFiles.hpp>
 #include <UiHostTables.hpp>
@@ -61,6 +62,8 @@ struct HostState {
   const localization::Catalog* texts;
   InputFeed input;
   RendererGfx gfx;
+  // The settings the game published and what the backend sent back, by the contract's keys.
+  ContractStore contract;
   std::string error{};
   FileSource source{};
   std::map<const std::uint8_t*, std::vector<std::byte>> reads{};
@@ -68,7 +71,8 @@ struct HostState {
   PromptGlyph glyph{};
 };
 
-// The host tables over a state, which is their `user`.
-[[nodiscard]] HostTables hostTables(HostState& state);
+// The host tables over a state, which is their `user`, for a game with the given contract (or
+// none).
+[[nodiscard]] HostTables hostTables(HostState& state, const dwe_ui_contract* contract);
 
 } // namespace dwe::ui
