@@ -51,7 +51,7 @@ Result<void> runEngineScript(script::ScriptVm& vm, const HostFiles& files, const
 
 std::vector<AssetId> apiScripts(const HostFiles& files) {
   std::vector<AssetId> scripts;
-  for (const AssetId& id : files.ids()) {
+  for (const AssetId& id : files.ids(ApiFolder)) {
     if (id.str().starts_with(ApiFolder)) {
       scripts.push_back(id);
     }

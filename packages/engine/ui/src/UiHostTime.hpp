@@ -1,19 +1,19 @@
 #pragma once
 
+#include <UiHostTables.hpp>
+
 namespace dwe::ui {
 
-// The clock of the UI's animations and transitions.
+// The clock of the UI's animations and transitions, over the host's now_seconds.
 class HostTime {
 public:
-  HostTime() = default;
-  HostTime(const HostTime&) = delete;
-  HostTime& operator=(const HostTime&) = delete;
-  HostTime(HostTime&&) = delete;
-  HostTime& operator=(HostTime&&) = delete;
-  virtual ~HostTime() = default;
+  explicit HostTime(const HostTables& host) : host_{&host} {}
 
   // Seconds from a monotonic clock.
-  [[nodiscard]] virtual double seconds() const = 0;
+  [[nodiscard]] double seconds() const { return host_->now_seconds(host_->user); }
+
+private:
+  const HostTables* host_;
 };
 
 } // namespace dwe::ui

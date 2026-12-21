@@ -48,9 +48,8 @@ Result<void> startContext(UiCore& ui) {
 } // namespace
 
 UiCore::UiCore(const BackendDesc& backendDesc, std::unique_ptr<script::ScriptVm> scripts)
-    : desc{backendDesc}, host{*backendDesc.host}, rml{backendDesc, std::move(scripts)},
-      look{*backendDesc.host}, documents{backendDesc.host->log}, pointer{backendDesc.host->time},
-      minimap{backendDesc.host->log} {
+    : desc{backendDesc}, host{*backendDesc.host}, rml{host, std::move(scripts)}, look{host},
+      documents{host.log}, pointer{host.time}, minimap{host.log} {
   menu.device = host.input.deviceInUse();
 }
 

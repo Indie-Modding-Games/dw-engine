@@ -1,5 +1,6 @@
 #pragma once
 
+#include <UiHostTables.hpp>
 #include <UiPromptGlyph.hpp>
 
 #include <cstdint>
@@ -32,14 +33,21 @@ public:
   [[nodiscard]] virtual bool wasPressed(std::string_view action) const = 0;
 };
 
-// The player's input as of the last tick the app gave the UI: the actions, the device in use and
-// the button prompts of its controls.
-class HostInput : public ActionInput {
+// The player's input as of the last tick the app gave the UI, over the host's input table: the
+// actions, the device in use and the button prompts of its controls.
+class HostInput final : public ActionInput {
 public:
-  [[nodiscard]] virtual DeviceInUse deviceInUse() const = 0;
+  explicit HostInput(const HostTables& host) : host_{&host} {}
+
+  [[nodiscard]] bool isDown(std::string_view action) const override;
+  [[nodiscard]] bool wasPressed(std::string_view action) const override;
+  [[nodiscard]] DeviceInUse deviceInUse() const;
   // The label and the glyph of the control that triggers an action on the device in use.
-  [[nodiscard]] virtual std::string promptLabel(std::string_view action) const = 0;
-  [[nodiscard]] virtual PromptGlyph promptGlyph(std::string_view action) const = 0;
+  [[nodiscard]] std::string promptLabel(std::string_view action) const;
+  [[nodiscard]] PromptGlyph promptGlyph(std::string_view action) const;
+
+private:
+  const HostTables* host_;
 };
 
 } // namespace dwe::ui

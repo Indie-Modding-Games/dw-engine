@@ -4,7 +4,7 @@
 #include <UiFrameCalls.hpp>
 #include <UiHudFeed.hpp>
 #include <UiInspection.hpp>
-#include <UiLook.hpp>
+#include <UiLookCalls.hpp>
 #include <UiScreens.hpp>
 
 namespace dwe::ui {

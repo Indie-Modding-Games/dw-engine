@@ -229,6 +229,18 @@ TEST_CASE("a catalog words plurals in the language of the text it shows") {
   CHECK(catalog.text("menu.count", std::array{TextArgument{.name = "n", .value = "2"}}) == "2 дня");
 }
 
+TEST_CASE("borrowed arguments fill a text the same as owned ones") {
+  Packs packs;
+  packs.memory.addFile("game/localization/ru/menu.yaml",
+                       "count: \"{n} {n:день|дня|дней} {{x}}\"\n");
+  Catalog catalog = loaded(packs.mount(), "ru");
+  CHECK(catalog.textBorrowed(
+            "menu.count", std::array{TextArgumentView{.name = "n", .value = "5"}}) == "5 дней {x}");
+  CHECK(catalog.textBorrowed("menu.count", {}) ==
+        catalog.text("menu.count", std::span<const TextArgument>{}));
+  CHECK(catalog.textBorrowed("menu.none", {}) == "menu.none");
+}
+
 TEST_CASE("the language changes at run time and an unknown one keeps the current") {
   Packs packs;
   Catalog catalog = loaded(packs.mount(), "en");

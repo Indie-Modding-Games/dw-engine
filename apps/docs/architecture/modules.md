@@ -151,26 +151,44 @@ C split between the two. `ui` holds only A and C files and `ui_rmlui` only B and
 
 `ui_rmlui` is meant to leave dwe for a repository of its own, so it reaches dwe only through `ui`. The lint's
 `backend-isolation` rule fails when a source of `ui_rmlui` includes anything of dwe but the headers of `ui` that
-`ui_classify.yaml` marks `backend_facing`: the `ui::Backend` call groups, the host interfaces and the types they
+`ui_classify.yaml` marks `backend_facing`: the `ui::Backend` call groups, the host tables, their views and the types they
 carry, the C++ twin of the future C header. The standard library, the backend's third parties (RmlUi, sol2, Lua,
 FreeType, SheenBidi, glm) and the `script` library (the Lua sandbox, linked as a library) are fine. A backend-facing
 header itself includes only other backend-facing headers and the `host_values` the same file lists: plain values
 and helpers without state, such as `core::Result` or an asset id. Files, texts, drawing, input, the clock and the log
-come through the host interfaces. The rule ignores the backend's tests and has no baseline entries left; the lint's
+come through the host tables. The rule ignores the backend's tests and has no baseline entries left; the lint's
 tests keep it that way.
 
-`ui::UiHost` (`UiHost.hpp`) is what the backend gets from `BackendDesc::host`. `UiBackendHost` builds it from the
-`UiDesc` the app passes to `ui::createUi`, owns it and outlives the backend. Each interface is abstract, with the
-shape of a future C table:
+### Host tables and the draw list {#host-tables}
 
-| Interface | Header | What the backend gets | The host side |
-|---|---|---|---|
-| `HostFiles` | `UiHostFiles.hpp` | pack files by asset id, the engine code rules, images | `PackFiles` over the asset index |
-| `HostLog` | `UiHostLog.hpp` | the log | `ProcessLog` |
-| `HostTime` | `UiHostTime.hpp` | seconds since start | `AppClock` |
-| `HostText` | `UiHostText.hpp` | texts by key with arguments, the languages, upper and lower case, numbers | `CatalogText` over the text catalog |
-| `HostInput` | `UiHostInput.hpp` | the player's actions, the device in use, the button prompts of its controls | `InputFeed`, bound to the frame's input |
-| `HostGfx` | `UiHostGfx.hpp` | textures, geometry, the frame's draws, image smoothing, the cursor | `RendererGfx` over the UI renderer |
+What the backend gets from `BackendDesc::host` is `ui::HostTables` (`UiHostTables.hpp`): tables of plain function
+pointers with the shape of the host tables of the future C header `dwe_ui_backend.h`. Every call takes the host's
+`user` first and only plain values: strings are (pointer, length) slices valid during the call, images are RGBA bytes
+with their size, textures and geometries are 32-bit handles (0 is none), asset ids and image references travel as
+their text. What the host lends (a file's bytes, a decoded image) stays the host's until the matching release; a call
+that fails returns 0 and leaves its message in `last_error`. `caps` says whether the host draws and whether it shows
+the skin's cursor. `UiBackendHost` builds the tables from the `UiDesc` the app passes to `ui::createUi`, owns them and
+the state they run on (`HostState`), and outlives the backend.
+
+The backend reaches the tables through `ui::UiHost` (`UiHost.hpp`), one C++ view per table that turns the plain values
+back into `Result`, strings and vectors, so its code reads as before:
+
+| View | Header | Table | What the backend gets | The host side |
+|---|---|---|---|---|
+| `HostFiles` | `UiHostFiles.hpp` | `files` | pack files by asset id (and the ids under a prefix), the engine code rules, images | `PackFiles` over the asset index |
+| `HostLog` | `UiHostLog.hpp` | `log` | the log | the process log |
+| `HostTime` | `UiHostTime.hpp` | `now_seconds` | seconds since start | `AppClock` |
+| `HostText` | `UiHostText.hpp` | `text` | texts by key with borrowed arguments, the languages, upper and lower case, numbers | the text catalog |
+| `HostInput` | `UiHostInput.hpp` | `input` | the player's actions, the device in use, the button prompts of its controls | `InputFeed`, bound to the frame's input |
+| `HostGfx` | `UiHostGfx.hpp` | `gfx` | textures, geometry, image smoothing, the cursor | `RendererGfx` over the UI renderer |
+
+The frame's draws go the other way. The backend keeps its own draw list (`UiDrawList.hpp`, shaped like
+`dwe_ui_draw_list`): per draw a geometry handle, a texture handle, the translation, a 2D affine transform or a pointer
+to a 4x4 one, a scissor and flags (scissor, sharp texels, 4x4 transform). After the backend's update, `UiFrame::update`
+hands the host a pointer to that list (no copy); `ui` owns the pipeline and `UiRenderer::draw` replays the list in the
+UI pass. The list stays valid until the backend's next update. The host keeps a released geometry or texture handle,
+and what it names, until the list submitted after the release is replaced too, so a list never names a handle that
+was reused.
 
 Platform events reach the backend as `ui::UiEvent` values (`UiEvent.hpp`), turned from the platform's by `UiFrame`.
 The finger drag and fling over a list is `ui::TouchFling` (`UiTouchFling.hpp`), a helper of `ui` the backend adapts

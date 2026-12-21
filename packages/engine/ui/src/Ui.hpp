@@ -1,7 +1,8 @@
 #pragma once
 
 #include <UiAddonHost.hpp>
-#include <UiBackend.hpp>
+#include <UiBackendEntry.hpp>
+#include <UiDesc.hpp>
 #include <UiFrame.hpp>
 #include <UiHudFeed.hpp>
 #include <UiInspection.hpp>
@@ -47,5 +48,8 @@ private:
   std::unique_ptr<UiBackendHost> host_;
   std::unique_ptr<Backend> backend_;
 };
+
+// The Ui over the backend create makes, with the host built from desc.
+Result<std::unique_ptr<Ui>> createUi(const UiDesc& desc, const BackendCreate& create);
 
 } // namespace dwe::ui

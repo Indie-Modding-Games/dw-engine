@@ -2,74 +2,73 @@
 
 #include <LocalizationCatalog.hpp>
 #include <UiDesc.hpp>
-#include <UiHost.hpp>
+#include <UiHostFiles.hpp>
+#include <UiHostTables.hpp>
+#include <UiHostText.hpp>
+#include <UiInputFeed.hpp>
+#include <UiRendererGfx.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <chrono>
+#include <cstdint>
 #include <functional>
+#include <map>
+#include <string>
 #include <utility>
+#include <vector>
 
 namespace dwe::ui {
 
-// The host interfaces over dwe's services (UiBackendHost holds one of each).
+// The services behind the host tables (UiBackendHost holds one of each).
 
 // The mounted packs, with the game's rules of which packs provide engine code.
-class PackFiles final : public HostFiles {
+class PackFiles {
 public:
   PackFiles(const assets::VirtualFileSystem& files, EngineCodeRules rules)
       : files_{&files}, rules_{rules} {}
 
-  [[nodiscard]] Result<std::vector<std::byte>> read(const AssetId& id) const override;
-  [[nodiscard]] std::optional<FileSource> find(const AssetId& id) const override;
-  [[nodiscard]] std::vector<AssetId> ids() const override;
-  [[nodiscard]] Result<void> checkEngineScript(const AssetId& id) const override;
-  [[nodiscard]] Result<void> checkEngineDocument(const AssetId& id) const override;
-  [[nodiscard]] Result<DrawnImage> loadImage(const ImageReference& reference) const override;
-  [[nodiscard]] Result<ImageSize> imageSize(const ImageReference& reference) const override;
+  [[nodiscard]] Result<std::vector<std::byte>> read(std::string_view id) const;
+  [[nodiscard]] std::optional<FileSource> find(std::string_view id) const;
+  [[nodiscard]] const assets::VirtualFileSystem& files() const { return *files_; }
+  [[nodiscard]] Result<void> checkEngineCode(std::uint32_t kind, std::string_view id) const;
+  [[nodiscard]] Result<DrawnImage> loadImage(std::string_view reference) const;
+  [[nodiscard]] Result<ImageSize> imageSize(std::string_view reference) const;
 
 private:
   const assets::VirtualFileSystem* files_;
   EngineCodeRules rules_;
 };
 
-// The process log.
-class ProcessLog final : public HostLog {
-public:
-  void write(LogLevel level, std::string_view message) const override;
-};
-
 // The app's clock, or a steady clock from the host's start.
-class AppClock final : public HostTime {
+class AppClock {
 public:
   explicit AppClock(std::function<double()> clock)
       : clock_{std::move(clock)}, start_{std::chrono::steady_clock::now()} {}
 
-  [[nodiscard]] double seconds() const override;
+  [[nodiscard]] double seconds() const;
 
 private:
   std::function<double()> clock_;
   std::chrono::steady_clock::time_point start_;
 };
 
-// A catalog of the player's texts.
-class CatalogText final : public HostText {
-public:
-  explicit CatalogText(const localization::Catalog& texts) : texts_{&texts} {}
-
-  [[nodiscard]] std::string text(std::string_view key,
-                                 std::span<const TextArgument> arguments) const override;
-  using HostText::text;
-  [[nodiscard]] std::string_view language() const override;
-  [[nodiscard]] std::vector<std::string> languages() const override;
-  [[nodiscard]] std::string languageInUse() const override;
-  [[nodiscard]] std::string upperCase(std::string_view text,
-                                      std::string_view language) const override;
-  [[nodiscard]] std::string lowerCase(std::string_view text,
-                                      std::string_view language) const override;
-  [[nodiscard]] std::string numberText(double value) const override;
-
-private:
-  const localization::Catalog* texts_;
+// What the host keeps for the backend's calls: the services, and what a call lends the backend
+// until the next one (a file's bytes and an image until their release).
+struct HostState {
+  PackFiles files;
+  AppClock time;
+  // The player's texts; none in tests that read no text.
+  const localization::Catalog* texts;
+  InputFeed input;
+  RendererGfx gfx;
+  std::string error{};
+  FileSource source{};
+  std::map<const std::uint8_t*, std::vector<std::byte>> reads{};
+  std::map<const std::uint8_t*, DrawnImage> images{};
+  PromptGlyph glyph{};
 };
+
+// The host tables over a state, which is their `user`.
+[[nodiscard]] HostTables hostTables(HostState& state);
 
 } // namespace dwe::ui

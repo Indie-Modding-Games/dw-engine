@@ -8,7 +8,7 @@ The game's UI with RmlUi ([ADR 0009](../../adr/0009-rmlui.md)): RML documents an
 from the VFS, with its logic in Lua (a `ScriptVm` of its own, sandboxed). `Ui` opens the menu with the `menu` action, navigates it with
 the actions from any device, sends the app commands (`UiCommand`) and shows the HUD with the minimap.
 The texts come from a `localization::Catalog` (`text-key` in the RML, `t()` in Lua) and `refreshTexts()` switches them to another
-language without reloading. `UiRenderer` draws it in `render`'s UI pass, and `minimapGridOf` + `buildMinimap` produce the minimap from the
+language without reloading. `UiRenderer` replays the backend's draw list in `render`'s UI pass, and `minimapGridOf` + `buildMinimap` produce the minimap from the
 collision of a `MapDocument`. The `FontEngine` puts on top of RmlUi's font engine the `original-look` family, which
 draws with the original's bitmap font (`BitmapFont`, read from the base pack) or with Noto Sans according to the player's
 `text_font` setting. Only the documents of the engine packs (`PackOrigin::Engine`) of the base and

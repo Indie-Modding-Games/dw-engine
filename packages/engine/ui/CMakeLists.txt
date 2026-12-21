@@ -14,6 +14,7 @@ dwe_add_module(ui
         src/Ui.cpp
         src/UiBackendHost.cpp
         src/UiHostServices.cpp
+        src/UiHostViews.cpp
         src/UiInputFeed.cpp
         src/UiRendererGfx.cpp
         src/UiTouchFling.cpp
@@ -42,6 +43,9 @@ dwe_add_module(ui
         src/glyphs/GlyphComposer.cpp
         src/glyphs/GlyphShapes.cpp
         src/glyphs/ModernGlyphs.cpp
+        src/host/HostBindingsFiles.cpp
+        src/host/HostBindingsGfx.cpp
+        src/host/HostBindingsRuntime.cpp
         src/images/ImageFile.cpp
         src/images/ImageReplacement.cpp
         src/minimap/MinimapMarkerImages.cpp

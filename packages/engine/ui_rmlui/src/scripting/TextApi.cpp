@@ -59,14 +59,20 @@ std::size_t readTextArguments(lua_State* state, int index, LuaTextArguments& arg
   return count;
 }
 
+// The placeholders as the host takes them; a number's text is kept in numbers for the call.
 std::vector<TextArgument> textArgumentsOf(const HostText& texts,
-                                          std::span<const LuaTextArgument> read) {
+                                          std::span<const LuaTextArgument> read,
+                                          std::array<std::string, MaxTextArguments>& numbers) {
   std::vector<TextArgument> arguments;
   arguments.reserve(read.size());
-  for (const LuaTextArgument& argument : read) {
-    arguments.push_back({.name = argument.name,
-                         .value = argument.isNumber ? texts.numberText(argument.number)
-                                                    : std::string{argument.text}});
+  for (std::size_t index = 0; index < read.size(); ++index) {
+    const LuaTextArgument& argument = read[index];
+    if (argument.isNumber) {
+      numbers.at(index) = texts.numberText(argument.number);
+    }
+    arguments.push_back(
+        {.name = argument.name,
+         .value = argument.isNumber ? std::string_view{numbers.at(index)} : argument.text});
   }
   return arguments;
 }
@@ -90,9 +96,11 @@ void bindText(sol::state& state, sol::table& api, const ScriptHost& host) {
     checkName(lua, key);
     LuaTextArguments read{};
     const std::size_t count = readTextArguments(lua, 2, read);
+    std::array<std::string, MaxTextArguments> numbers;
     return result(lua, [&] {
       return host.texts->text(
-          key, textArgumentsOf(*host.texts, std::span<const LuaTextArgument>{read}.first(count)));
+          key, textArgumentsOf(*host.texts, std::span<const LuaTextArgument>{read}.first(count),
+                               numbers));
     });
   };
 }

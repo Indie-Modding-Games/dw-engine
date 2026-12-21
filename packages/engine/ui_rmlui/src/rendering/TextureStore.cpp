@@ -12,7 +12,7 @@ namespace dwe::ui {
 static_assert(sizeof(Rml::TextureHandle) >= sizeof(UiTextureId),
               "a texture handle must hold a texture of the host");
 
-TextureStore::TextureStore(TextureSources& sources, HostGfx& gfx, HandleCounter& handles,
+TextureStore::TextureStore(TextureSources& sources, const HostGfx& gfx, HandleCounter& handles,
                            const HostLog& log)
     : sources_{&sources}, gfx_{&gfx}, handles_{&handles}, log_{&log} {}
 

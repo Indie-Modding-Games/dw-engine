@@ -2,7 +2,7 @@
 
 #include <ScriptVm.hpp>
 #include <UiBackend.hpp>
-#include <UiBackendEntry.hpp>
+#include <UiHost.hpp>
 #include <UiHostTypes.hpp>
 
 #include <RmlUi/Core/Context.h>
@@ -30,10 +30,9 @@ inline constexpr std::string_view UiContextName = "dwe";
 // (`decorator: original-box`, which outlives Rml::Shutdown as the font engine does) and the
 // context the documents live in.
 struct RmlRuntime {
-  RmlRuntime(const BackendDesc& desc, std::unique_ptr<script::ScriptVm> scripts)
-      : vm{std::move(scripts)}, system{*desc.host}, trust{*desc.host}, files{*desc.host, trust},
-        sources{desc.host->files}, render{sources, desc.host->gfx, desc.host->log},
-        fonts{desc.host->log} {}
+  RmlRuntime(const UiHost& host, std::unique_ptr<script::ScriptVm> scripts)
+      : vm{std::move(scripts)}, system{host}, trust{host}, files{host, trust}, sources{host.files},
+        render{sources, host.gfx, host.log}, fonts{host.log} {}
 
   // Installs the interfaces, starts RmlUi and registers the original box's decorator.
   [[nodiscard]] Result<void> start();

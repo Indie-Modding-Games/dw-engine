@@ -42,29 +42,32 @@ files:
   - {path: ui/src/UiAddonHost.hpp, class: A, backend_facing: true, note: "facade: addons"}
   - {path: ui/src/UiBackend.hpp, class: A, backend_facing: true, note: "the backend interface: one group of calls per facet (M2)"}
   - {path: ui/src/UiBackendCalls.hpp, class: A, backend_facing: true, note: "base of the call groups (M2)"}
-  - {path: ui/src/UiBackendEntry.hpp, class: A, backend_facing: true, note: "what a backend starts with (BackendDesc) and ui::createUi (M3)"}
-  - {path: ui/src/UiBackendHost.cpp, class: A, note: "the host side of a backend: builds UiHost from UiDesc (M3)"}
-  - {path: ui/src/UiBackendHost.hpp, class: A, note: "the host side of a backend: builds UiHost from UiDesc (M3)"}
+  - {path: ui/src/UiBackendEntry.hpp, class: A, backend_facing: true, note: "what a backend starts with (BackendDesc over the host tables, M4); ui::createUi is in Ui.hpp since M4"}
+  - {path: ui/src/UiBackendHost.cpp, class: A, note: "the host side of a backend: builds the host tables from UiDesc (M3, tables M4)"}
+  - {path: ui/src/UiBackendHost.hpp, class: A, note: "the host side of a backend: builds the host tables from UiDesc (M3, tables M4)"}
   - {path: ui/src/UiCommand.hpp, class: A, backend_facing: true, note: "command + cue types"}
   - {path: ui/src/UiContractEntry.cpp, class: A, note: "contract entry types, version"}
   - {path: ui/src/UiContractEntry.hpp, class: A, backend_facing: true, note: "contract entry types, version"}
   - {path: ui/src/UiDesc.hpp, class: A, note: "creation params the app gives; the host turns them into host interfaces (M3)"}
+  - {path: ui/src/UiDrawList.hpp, class: A, backend_facing: true, note: "the backend-owned draw list the host replays (M4)"}
   - {path: ui/src/UiEvent.hpp, class: A, backend_facing: true, note: "the window events the backend may take (M3)"}
   - {path: ui/src/UiFrame.cpp, class: A, note: "facade: forwards to Backend::frame (M2)"}
   - {path: ui/src/UiFrame.hpp, class: A, note: "facade: frame exchange; host side since M3 (platform events and input state in)"}
   - {path: ui/src/UiFrameCalls.hpp, class: A, backend_facing: true, note: "the frame calls of the backend (M3)"}
   - {path: ui/src/UiGlyphArt.cpp, class: A, note: "button glyphs drawn from code"}
   - {path: ui/src/UiGlyphArt.hpp, class: A, backend_facing: true, note: "button glyphs drawn from code"}
-  - {path: ui/src/UiHost.hpp, class: A, backend_facing: true, note: "the host interfaces the backend reaches dwe through (M3)"}
-  - {path: ui/src/UiHostFiles.hpp, class: A, backend_facing: true, note: "host interface: packs, engine code rules, images (M3)"}
-  - {path: ui/src/UiHostGfx.hpp, class: A, backend_facing: true, note: "host interface: textures, geometry, draws, smoothing, cursor (M3)"}
-  - {path: ui/src/UiHostInput.hpp, class: A, backend_facing: true, note: "host interface: actions, device in use, prompts (M3)"}
-  - {path: ui/src/UiHostLog.hpp, class: A, backend_facing: true, note: "host interface: the log (M3)"}
-  - {path: ui/src/UiHostServices.cpp, class: A, note: "host interfaces over VFS, process log and clock (M3)"}
-  - {path: ui/src/UiHostServices.hpp, class: A, note: "host interfaces over VFS, process log and clock (M3)"}
-  - {path: ui/src/UiHostText.hpp, class: A, backend_facing: true, note: "host interface: texts, languages, case (M3)"}
-  - {path: ui/src/UiHostTime.hpp, class: A, backend_facing: true, note: "host interface: the clock (M3)"}
+  - {path: ui/src/UiHost.hpp, class: A, backend_facing: true, note: "the C++ views over the host tables the backend reaches dwe through (M3, views M4)"}
+  - {path: ui/src/UiHostFiles.hpp, class: A, backend_facing: true, note: "view of the host files table: packs, engine code rules, images (M3, view M4)"}
+  - {path: ui/src/UiHostGfx.hpp, class: A, backend_facing: true, note: "view of the host gfx table: textures, geometry, smoothing, cursor (M3, view M4)"}
+  - {path: ui/src/UiHostInput.hpp, class: A, backend_facing: true, note: "view of the host input table: actions, device in use, prompts (M3, view M4)"}
+  - {path: ui/src/UiHostLog.hpp, class: A, backend_facing: true, note: "view of the host log table (M3, view M4)"}
+  - {path: ui/src/UiHostServices.cpp, class: A, note: "host services over the VFS and the clock (M3)"}
+  - {path: ui/src/UiHostServices.hpp, class: A, note: "host services and the state the host tables run on (M3, state M4)"}
+  - {path: ui/src/UiHostTables.hpp, class: A, backend_facing: true, note: "the host tables: plain function pointers shaped like dwe_ui_backend.h (M4)"}
+  - {path: ui/src/UiHostText.hpp, class: A, backend_facing: true, note: "view of the host text table: texts, languages, case (M3, view M4)"}
+  - {path: ui/src/UiHostTime.hpp, class: A, backend_facing: true, note: "view of the host clock (M3, view M4)"}
   - {path: ui/src/UiHostTypes.hpp, class: A, backend_facing: true, note: "the plain values the backend shares with dwe (host_values) (M3)"}
+  - {path: ui/src/UiHostViews.cpp, class: A, note: "the C++ views over the host tables (M4)"}
   - {path: ui/src/UiHudFeed.cpp, class: A, note: "facade: forwards to Backend::hudFeed (M2)"}
   - {path: ui/src/UiHudFeed.hpp, class: A, backend_facing: true, note: "facade: HUD feed"}
   - {path: ui/src/UiImageReference.hpp, class: A, backend_facing: true, note: "image reference values; the loaders stay in ImageReference.hpp (M3)"}
@@ -73,7 +76,8 @@ files:
   - {path: ui/src/UiInspection.cpp, class: A, note: "facade: forwards to Backend::inspection (M2)"}
   - {path: ui/src/UiInspection.hpp, class: A, backend_facing: true, note: "facade: element queries (tests/autotest + save indicator)"}
   - {path: ui/src/UiLook.cpp, class: A, note: "facade: forwards to Backend::look (M2)"}
-  - {path: ui/src/UiLook.hpp, class: A, backend_facing: true, note: "facade: look; holds UiSkinSetting (M2)"}
+  - {path: ui/src/UiLook.hpp, class: A, note: "facade: look; host side since M4 (reaches RendererGfx for the upscaler's cache)"}
+  - {path: ui/src/UiLookCalls.hpp, class: A, backend_facing: true, note: "the look calls of the backend and UiSkinSetting (M4)"}
   - {path: ui/src/UiMinimap.cpp, class: A, note: "minimap grid and markers (game feed)"}
   - {path: ui/src/UiMinimap.hpp, class: A, backend_facing: true, note: "minimap grid and markers (game feed)"}
   - {path: ui/src/UiNavigation.cpp, class: A, note: "menu navigation steps from input"}
@@ -87,7 +91,7 @@ files:
   - {path: ui/src/UiRenderer.hpp, class: C, note: "dwe-side drawer of recorded geometry"}
   - {path: ui/src/UiRendererGfx.cpp, class: A, note: "host drawing over the UI renderer and the upscaler (M3)"}
   - {path: ui/src/UiRendererGfx.hpp, class: A, note: "host drawing over the UI renderer and the upscaler (M3)"}
-  - {path: ui/src/UiRendererImpl.hpp, class: C, note: "UiGeometry/UiDraw and the neutral UiVertex; the backend asserts Rml::Vertex matches (M2)"}
+  - {path: ui/src/UiRendererImpl.hpp, class: C, note: "UiGeometry, the host handle slots and the submitted draw list (M2, handles M4)"}
   - {path: ui/src/UiScreens.cpp, class: A, note: "facade: forwards to Backend::screens (M2)"}
   - {path: ui/src/UiScreens.hpp, class: A, backend_facing: true, note: "facade: screens"}
   - {path: ui/src/UiTextFont.cpp, class: C, note: "text_font setting and original_look.yaml data; no RmlUi include, kept whole in ui (M2)"}
@@ -113,6 +117,10 @@ files:
   - {path: ui/src/glyphs/GlyphShapes.hpp, class: A, note: "glyph shapes/composition: plain pixels"}
   - {path: ui/src/glyphs/ModernGlyphs.cpp, class: A, note: "glyph shapes/composition: plain pixels"}
   - {path: ui/src/glyphs/ModernGlyphs.hpp, class: A, note: "glyph shapes/composition: plain pixels"}
+  - {path: ui/src/host/HostBindings.hpp, class: A, note: "the static host tables and helpers the bindings share (M4)"}
+  - {path: ui/src/host/HostBindingsFiles.cpp, class: A, note: "host log and files tables over the host state (M4)"}
+  - {path: ui/src/host/HostBindingsGfx.cpp, class: A, note: "host gfx table over the UI renderer (M4)"}
+  - {path: ui/src/host/HostBindingsRuntime.cpp, class: A, note: "host text and input tables, clock and errors (M4)"}
   - {path: ui/src/images/ImageFile.cpp, class: A, note: "image file loading/replacement over the VFS"}
   - {path: ui/src/images/ImageFile.hpp, class: A, note: "image file loading/replacement over the VFS"}
   - {path: ui/src/images/ImageReplacement.cpp, class: A, note: "image file loading/replacement over the VFS"}

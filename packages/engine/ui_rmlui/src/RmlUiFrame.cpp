@@ -66,6 +66,10 @@ void RmlUiFrame::update() {
   core_.rml.context->Render();
 }
 
+UiDrawList RmlUiFrame::drawList() const {
+  return core_.rml.render.drawList();
+}
+
 bool RmlUiFrame::capturesInput() const {
   return !core_.documents.modalStack.empty() || core_.menu.capturedThisTick;
 }

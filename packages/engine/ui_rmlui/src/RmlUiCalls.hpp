@@ -25,6 +25,7 @@ public:
   bool handleEvent(const UiEvent& event) override;
   void tick(double seconds) override;
   void update() override;
+  [[nodiscard]] UiDrawList drawList() const override;
   [[nodiscard]] bool capturesInput() const override;
   [[nodiscard]] bool hasModal() const override;
   void setDirectionsFree(bool free) override;

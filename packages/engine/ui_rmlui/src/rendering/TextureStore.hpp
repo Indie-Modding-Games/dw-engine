@@ -28,7 +28,8 @@ struct HandleCounter {
 // texture is only a handle with its size.
 class TextureStore {
 public:
-  TextureStore(TextureSources& sources, HostGfx& gfx, HandleCounter& handles, const HostLog& log);
+  TextureStore(TextureSources& sources, const HostGfx& gfx, HandleCounter& handles,
+               const HostLog& log);
 
   Rml::TextureHandle load(Rml::Vector2i& dimensions, const Rml::String& source);
   Rml::TextureHandle generate(Rml::Span<const Rml::byte> source, Rml::Vector2i dimensions);
@@ -51,7 +52,7 @@ private:
   Rml::TextureHandle loadImage(Rml::Vector2i& dimensions, const Rml::String& source);
 
   TextureSources* sources_;
-  HostGfx* gfx_;
+  const HostGfx* gfx_;
   HandleCounter* handles_;
   const HostLog* log_;
   // The textures of the disc's pixel art (TextureSources::isPixelArt), drawn with sharp texel
