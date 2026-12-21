@@ -35,7 +35,7 @@ struct UiCore {
   UiCore& operator=(UiCore&&) = delete;
 
   BackendDesc desc;
-  const UiHost& host;
+  UiHost host;
   RmlRuntime rml;
   SkinState look;
   Documents documents;

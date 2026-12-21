@@ -100,7 +100,7 @@ std::vector<std::string> checkSkinDocuments(const UiCore& ui) {
 }
 
 void applyCursor(UiCore& ui) {
-  HostGfx& gfx = ui.host.gfx;
+  const HostGfx& gfx = ui.host.gfx;
   if (!gfx.takesCursor()) {
     return;
   }

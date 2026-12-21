@@ -3,9 +3,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstring>
-#include <optional>
 #include <span>
-#include <utility>
 
 namespace dwe::ui {
 
@@ -14,10 +12,21 @@ static_assert(offsetof(Rml::Vertex, position) == offsetof(UiVertex, position));
 static_assert(offsetof(Rml::Vertex, colour) == offsetof(UiVertex, colour));
 static_assert(offsetof(Rml::Vertex, tex_coord) == offsetof(UiVertex, texCoord));
 
-void DrawRecorder::beginFrame() {
-  if (gfx_->draws()) {
-    gfx_->clearDraws();
+DrawRecorder::~DrawRecorder() {
+  for (const auto& [handle, geometry] : geometries_) {
+    gfx_->releaseGeometry(geometry);
   }
+}
+
+void DrawRecorder::beginFrame() {
+  frame_.draws.clear();
+  if (frame_.transform == nullptr) {
+    frame_.transforms.clear();
+    return;
+  }
+  const std::array<float, 16> kept = frame_.transforms.back();
+  frame_.transforms.clear();
+  frame_.transform = frame_.transforms.emplace_back(kept).data();
 }
 
 void DrawRecorder::compile(Rml::CompiledGeometryHandle handle,
@@ -32,7 +41,7 @@ void DrawRecorder::compile(Rml::CompiledGeometryHandle handle,
     log_->warning("ui: no memory for an element's geometry: {}", geometry.error().message);
     return;
   }
-  geometries_.emplace(handle, std::move(*geometry));
+  geometries_.emplace(handle, *geometry);
 }
 
 void DrawRecorder::record(Rml::CompiledGeometryHandle geometry, Rml::Vector2f translation,
@@ -44,29 +53,48 @@ void DrawRecorder::record(Rml::CompiledGeometryHandle geometry, Rml::Vector2f tr
   if (found == geometries_.end()) {
     return;
   }
-  gfx_->record(UiDrawCall{
-      .geometry = found->second,
-      .translation = {translation.x, translation.y},
-      .texture = texture == 0 ? UiTextureId{0} : textures_->drawn(texture),
-      .sharp = textures_->drawsSharp(texture),
-      .scissor = scissorEnabled_ ? std::optional{scissor_} : std::nullopt,
-      .transform = transform_,
+  std::uint32_t flags = frame_.scissorEnabled ? UiDrawScissor : 0U;
+  flags |= textures_->drawsSharp(texture) ? UiDrawSharp : 0U;
+  flags |= frame_.transform != nullptr ? UiDrawXform4 : 0U;
+  frame_.draws.push_back(UiDrawItem{
+      .geom = found->second,
+      .tex = texture == 0 ? UiTextureId{0} : textures_->drawn(texture),
+      .translate = {translation.x, translation.y},
+      .affine = IdentityAffine,
+      .scissor = frame_.scissor,
+      .flags = flags,
+      .xform4 = frame_.transform,
   });
 }
 
+void DrawRecorder::release(Rml::CompiledGeometryHandle geometry) {
+  const auto found = geometries_.find(geometry);
+  if (found == geometries_.end()) {
+    return;
+  }
+  gfx_->releaseGeometry(found->second);
+  geometries_.erase(found);
+}
+
 void DrawRecorder::setScissor(Rml::Rectanglei region) {
-  scissor_ = {.x = region.Left(),
-              .y = region.Top(),
-              .width = static_cast<std::uint32_t>(std::max(region.Width(), 0)),
-              .height = static_cast<std::uint32_t>(std::max(region.Height(), 0))};
+  frame_.scissor = {region.Left(), region.Top(), std::max(region.Width(), 0),
+                    std::max(region.Height(), 0)};
 }
 
 void DrawRecorder::setTransform(const Rml::Matrix4f* transform) {
   if (transform == nullptr) {
-    transform_ = IdentityTransform;
+    frame_.transform = nullptr;
     return;
   }
-  std::memcpy(transform_.data(), transform->data(), sizeof(transform_));
+  std::array<float, 16>& kept = frame_.transforms.emplace_back();
+  std::memcpy(kept.data(), transform->data(), sizeof(kept));
+  frame_.transform = kept.data();
+}
+
+UiDrawList DrawRecorder::drawList() const {
+  return {.size = sizeof(UiDrawList),
+          .count = static_cast<std::uint32_t>(frame_.draws.size()),
+          .draws = frame_.draws.data()};
 }
 
 } // namespace dwe::ui

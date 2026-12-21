@@ -2,6 +2,7 @@
 
 #include <UiBackendCalls.hpp>
 #include <UiCommand.hpp>
+#include <UiDrawList.hpp>
 #include <UiEvent.hpp>
 #include <UiTypes.hpp>
 #include <UiValue.hpp>
@@ -21,6 +22,8 @@ public:
   // The input of the tick is the host's (UiHost::input).
   virtual void tick(double seconds) = 0;
   virtual void update() = 0;
+  // The draws of the last update, owned by the backend until its next one.
+  [[nodiscard]] virtual UiDrawList drawList() const = 0;
   [[nodiscard]] virtual bool capturesInput() const = 0;
   [[nodiscard]] virtual bool hasModal() const = 0;
   virtual void setDirectionsFree(bool free) = 0;

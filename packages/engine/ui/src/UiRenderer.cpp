@@ -1,3 +1,4 @@
+#include <CoreMath.hpp>
 #include <RenderCamera.hpp>
 #include <UiRenderer.hpp>
 #include <UiRendererImpl.hpp>
@@ -7,6 +8,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <span>
 #include <utility>
 
@@ -49,6 +51,23 @@ rhi::Rect clampToTarget(const rhi::Rect& rect, rhi::Extent extent) {
           .height = static_cast<std::uint32_t>(bottom - top)};
 }
 
+// The transform of a draw: its 4x4 one, or its 2D affine one (a b c d e f) as a 4x4 matrix.
+glm::mat4 transformOf(const UiDrawItem& item) {
+  glm::mat4 transform{1.0F};
+  if ((item.flags & UiDrawXform4) != 0 && item.xform4 != nullptr) {
+    std::memcpy(&transform, item.xform4, sizeof(transform));
+    return transform;
+  }
+  const auto& affine = item.affine;
+  transform[0][0] = affine[0];
+  transform[0][1] = affine[1];
+  transform[1][0] = affine[2];
+  transform[1][1] = affine[3];
+  transform[3][0] = affine[4];
+  transform[3][1] = affine[5];
+  return transform;
+}
+
 } // namespace
 
 core::Result<std::unique_ptr<UiRenderer>> UiRenderer::create(render::Renderer& renderer) {
@@ -66,7 +85,11 @@ core::Result<std::unique_ptr<UiRenderer>> UiRenderer::create(render::Renderer& r
   auto impl = std::make_unique<Impl>(Impl{.renderer = &renderer,
                                           .pipeline = std::move(*pipeline),
                                           .draws = {},
-                                          .borrowedTextures = {}});
+                                          .geometries = {},
+                                          .textures = {},
+                                          .borrowedTextures = {},
+                                          .borrowedHandles = {},
+                                          .borrowed = {}});
   return std::unique_ptr<UiRenderer>{new UiRenderer{std::move(impl)}};
 }
 
@@ -75,7 +98,7 @@ UiRenderer::UiRenderer(std::unique_ptr<Impl> impl) : impl_{std::move(impl)} {}
 UiRenderer::~UiRenderer() = default;
 
 std::size_t UiRenderer::drawCount() const {
-  return impl_->draws.size();
+  return impl_->draws.count;
 }
 
 core::Result<void> UiRenderer::bindTexture(std::string source, render::TextureId texture) {
@@ -89,28 +112,40 @@ core::Result<void> UiRenderer::bindTexture(std::string source, render::TextureId
 }
 
 void UiRenderer::draw(render::DrawContext& context) {
-  if (impl_->draws.empty()) {
+  if (impl_->draws.count == 0) {
     return;
   }
   rhi::CommandList& commands = context.commands();
   const rhi::Extent extent = context.extent();
   const glm::mat4 projection = render::pixelProjection(extent);
   const rhi::Rect whole{.x = 0, .y = 0, .width = extent.width, .height = extent.height};
+  const render::TextureId white = impl_->renderer->whiteTexture();
   commands.bindPipeline(impl_->pipeline);
-  for (const UiDraw& draw : impl_->draws) {
-    const UiGeometry& geometry = *draw.geometry;
-    const rhi::Rect scissor = draw.scissor ? clampToTarget(*draw.scissor, extent) : whole;
+  for (const UiDrawItem& item : std::span{impl_->draws.draws, impl_->draws.count}) {
+    const auto* geometry = impl_->geometries.find(item.geom);
+    if (geometry == nullptr || *geometry == nullptr) {
+      continue;
+    }
+    const rhi::Rect scissor =
+        (item.flags & UiDrawScissor) != 0
+            ? clampToTarget({.x = item.scissor[0],
+                             .y = item.scissor[1],
+                             .width = static_cast<std::uint32_t>(item.scissor[2]),
+                             .height = static_cast<std::uint32_t>(item.scissor[3])},
+                            extent)
+            : whole;
     if (scissor.width == 0 || scissor.height == 0) {
       continue;
     }
+    const render::TextureId* texture = impl_->textures.find(item.tex);
     commands.setScissor(scissor);
-    commands.pushConstants(RmlPush{.transform = projection * draw.transform,
-                                   .translation = draw.translation,
-                                   .texture = draw.texture.index,
-                                   .sharp = draw.sharp ? 1U : 0U});
-    commands.bindVertexBuffer(geometry.vertices);
-    commands.bindIndexBuffer(geometry.indices, rhi::IndexType::Uint32);
-    commands.drawIndexed(geometry.indexCount);
+    commands.pushConstants(RmlPush{.transform = projection * transformOf(item),
+                                   .translation = {item.translate[0], item.translate[1]},
+                                   .texture = (texture != nullptr ? *texture : white).index,
+                                   .sharp = (item.flags & UiDrawSharp) != 0 ? 1U : 0U});
+    commands.bindVertexBuffer((*geometry)->vertices);
+    commands.bindIndexBuffer((*geometry)->indices, rhi::IndexType::Uint32);
+    commands.drawIndexed((*geometry)->indexCount);
   }
 }
 

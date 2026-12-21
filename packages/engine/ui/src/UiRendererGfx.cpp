@@ -12,25 +12,8 @@
 namespace dwe::ui {
 namespace {
 
-// Renderer textures are handed to the backend as their generation in the high 32 bits and their
-// index plus one in the low ones, so 0 stays "no texture".
-constexpr unsigned GenerationShift = 32;
-constexpr std::uint64_t IndexMask = 0xFFFF'FFFFU;
 // The version of what smoothImage returns: a change to it upscales every kept image again.
 constexpr std::uint32_t SmoothImageVersion = 1;
-
-UiTextureId idOf(render::TextureId texture) {
-  return (std::uint64_t{texture.generation} << GenerationShift) |
-         (std::uint64_t{texture.index} + 1);
-}
-
-render::TextureId textureOf(UiTextureId id) {
-  if (id == 0) {
-    return {};
-  }
-  return {.index = static_cast<std::uint32_t>((id & IndexMask) - 1),
-          .generation = static_cast<std::uint32_t>(id >> GenerationShift)};
-}
 
 // An image a source asks to smooth, doubled by the texture upscaler the field's models get
 // (render::upscaleRgba: alpha interpolated like a colour, transparent texels taking their opaque
@@ -56,109 +39,117 @@ std::vector<std::byte> smoothImage(std::uint32_t width, std::uint32_t height,
 
 } // namespace
 
-Result<UiTextureId> RendererGfx::createTexture(std::uint32_t width, std::uint32_t height,
+Result<HostTexture> RendererGfx::createTexture(std::uint32_t width, std::uint32_t height,
                                                std::span<const std::byte> pixels) {
   if (renderer_ == nullptr) {
     return fail("ui: no renderer to make a texture with");
   }
-  render::Renderer& renderer = *renderer_->impl().renderer;
+  UiRenderer::Impl& gpu = renderer_->impl();
   const rhi::Extent extent{.width = width, .height = height};
   // Ui::update() runs between frames, so a queued texture can be drawn in the next one. One too big
   // for a frame's upload memory is made at once instead.
-  auto texture = renderer.queueTexture(extent, pixels);
+  auto texture = gpu.renderer->queueTexture(extent, pixels);
   if (!texture) {
-    texture = renderer.createTexture(extent, pixels);
+    texture = gpu.renderer->createTexture(extent, pixels);
   }
   if (!texture) {
     return std::unexpected{texture.error()};
   }
-  return idOf(*texture);
+  return gpu.textures.add(*texture);
 }
 
-void RendererGfx::destroyTexture(UiTextureId texture) {
+void RendererGfx::destroyTexture(HostTexture texture) {
   if (renderer_ == nullptr || texture == 0) {
     return;
   }
-  const UiRenderer::Impl& gpu = renderer_->impl();
-  const bool lent = std::ranges::any_of(gpu.borrowedTextures, [texture](const auto& binding) {
-    return idOf(binding.second) == texture;
-  });
-  if (!lent) {
-    gpu.renderer->destroyTexture(textureOf(texture));
+  UiRenderer::Impl& gpu = renderer_->impl();
+  const render::TextureId* made = gpu.textures.find(texture);
+  if (made == nullptr || gpu.borrowed.contains(texture)) {
+    return;
   }
+  gpu.renderer->destroyTexture(*made);
+  gpu.textures.release(texture);
 }
 
-std::optional<BorrowedTexture> RendererGfx::borrowedTexture(std::string_view source) const {
+std::optional<HostBorrowedTexture> RendererGfx::borrowedTexture(std::string_view source) {
   if (renderer_ == nullptr) {
     return std::nullopt;
   }
-  const UiRenderer::Impl& gpu = renderer_->impl();
-  const auto borrowed = gpu.borrowedTextures.find(source);
-  if (borrowed == gpu.borrowedTextures.end()) {
+  UiRenderer::Impl& gpu = renderer_->impl();
+  const auto lent = gpu.borrowedTextures.find(source);
+  if (lent == gpu.borrowedTextures.end()) {
     return std::nullopt;
   }
-  const auto extent = gpu.renderer->textureExtent(borrowed->second);
+  const auto extent = gpu.renderer->textureExtent(lent->second);
   if (!extent) {
-    return BorrowedTexture{};
+    return HostBorrowedTexture{.texture = 0, .width = 0, .height = 0};
   }
-  return BorrowedTexture{.texture = idOf(borrowed->second),
-                         .width = static_cast<int>(extent->width),
-                         .height = static_cast<int>(extent->height)};
+  auto handle = gpu.borrowedHandles.find(source);
+  if (handle == gpu.borrowedHandles.end()) {
+    const std::uint32_t added = gpu.textures.add(lent->second);
+    gpu.borrowed.insert(added);
+    handle = gpu.borrowedHandles.emplace(lent->first, added).first;
+  }
+  return HostBorrowedTexture{
+      .texture = handle->second, .width = extent->width, .height = extent->height};
 }
 
-Result<std::shared_ptr<const UiGeometry>>
-RendererGfx::compileGeometry(std::span<const std::byte> vertices, std::span<const int> indices) {
+Result<HostGeometry> RendererGfx::compileGeometry(std::span<const std::byte> vertices,
+                                                  std::span<const std::int32_t> indices) {
   if (renderer_ == nullptr) {
     return fail("ui: no renderer to make geometry with");
   }
-  rhi::Device& device = renderer_->impl().renderer->device();
+  UiRenderer::Impl& gpu = renderer_->impl();
+  rhi::Device& device = gpu.renderer->device();
   auto vertexBuffer = rhi::Buffer::createMapped(device, rhi::BufferUsage::Vertex, vertices);
   auto indexBuffer =
       rhi::Buffer::createMapped(device, rhi::BufferUsage::Index, std::as_bytes(indices));
   if (!vertexBuffer || !indexBuffer) {
     return std::unexpected{vertexBuffer ? indexBuffer.error() : vertexBuffer.error()};
   }
-  return std::make_shared<const UiGeometry>(UiGeometry{
+  return gpu.geometries.add(std::make_shared<const UiGeometry>(UiGeometry{
       .vertices = std::move(*vertexBuffer),
       .indices = std::move(*indexBuffer),
       .indexCount = static_cast<std::uint32_t>(indices.size()),
-  });
+  }));
 }
 
-void RendererGfx::clearDraws() {
+void RendererGfx::releaseGeometry(HostGeometry geometry) {
   if (renderer_ != nullptr) {
-    renderer_->impl().draws.clear();
+    renderer_->impl().geometries.release(geometry);
   }
 }
 
-void RendererGfx::record(const UiDrawCall& draw) {
+bool RendererGfx::smooth(std::uint32_t width, std::uint32_t height,
+                         std::span<const std::byte> pixels, std::uint32_t doublings,
+                         std::span<std::byte> out) const {
+  std::shared_ptr<const render::UpscaleCache> cache;
+  {
+    const std::scoped_lock turn{cacheTurn_};
+    cache = cache_;
+  }
+  const std::vector<std::byte> grown =
+      smoothImage(width, height, {pixels.begin(), pixels.end()}, doublings, cache.get());
+  if (grown.size() != out.size()) {
+    return false;
+  }
+  std::ranges::copy(grown, out.begin());
+  return true;
+}
+
+void RendererGfx::submit(UiDrawList draws) {
   if (renderer_ == nullptr) {
     return;
   }
   UiRenderer::Impl& gpu = renderer_->impl();
-  UiDraw recorded{
-      .geometry = draw.geometry,
-      .translation = {draw.translation[0], draw.translation[1]},
-      .texture = draw.texture == 0 ? gpu.renderer->whiteTexture() : textureOf(draw.texture),
-      .sharp = draw.sharp,
-      .scissor = std::nullopt,
-      .transform = glm::mat4{1.0F},
-  };
-  if (draw.scissor) {
-    recorded.scissor = rhi::Rect{.x = draw.scissor->x,
-                                 .y = draw.scissor->y,
-                                 .width = draw.scissor->width,
-                                 .height = draw.scissor->height};
-  }
-  std::memcpy(&recorded.transform, draw.transform.data(), sizeof(recorded.transform));
-  gpu.draws.push_back(std::move(recorded));
+  gpu.draws = draws;
+  gpu.geometries.settle();
+  gpu.textures.settle();
 }
 
-ImageSmoothing RendererGfx::smoothing() const {
-  return [cache = cache_](std::uint32_t width, std::uint32_t height, std::vector<std::byte> pixels,
-                          std::uint32_t doublings) {
-    return smoothImage(width, height, std::move(pixels), doublings, cache.get());
-  };
+void RendererGfx::setUpscaleCache(std::shared_ptr<const render::UpscaleCache> cache) {
+  const std::scoped_lock turn{cacheTurn_};
+  cache_ = std::move(cache);
 }
 
 } // namespace dwe::ui

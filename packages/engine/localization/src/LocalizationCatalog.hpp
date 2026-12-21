@@ -25,6 +25,12 @@ struct TextArgument {
   std::string value;
 };
 
+// A placeholder and its value, both borrowed for the call (Catalog::textBorrowed).
+struct TextArgumentView {
+  std::string_view name;
+  std::string_view value;
+};
+
 // Every text of a language, read from the mounted packs: the engine's own
 // (localization/<language>/*) and the original's (text/<language>/*). A key the language does not
 // have shows in English; a key English does not have either shows as the key itself, so the missing
@@ -49,6 +55,10 @@ public:
   // them with find.
   [[nodiscard]] std::string text(std::string_view key,
                                  std::span<const TextArgument> arguments = {}) const;
+  // The same with arguments that borrow their values, so a caller that holds them as views copies
+  // none.
+  [[nodiscard]] std::string textBorrowed(std::string_view key,
+                                         std::span<const TextArgumentView> arguments) const;
 
   // The text of a key as written in its table, in the language or in English; nothing when neither
   // has it.

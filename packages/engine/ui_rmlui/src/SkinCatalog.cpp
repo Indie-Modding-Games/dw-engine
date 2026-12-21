@@ -170,7 +170,7 @@ std::size_t SkinCatalog::sourceFingerprint(const HostFiles& files) {
     // boost::hash_combine's mix.
     fingerprint ^= hash + 0x9e3779b97f4a7c15ULL + (fingerprint << 6U) + (fingerprint >> 2U);
   };
-  for (const AssetId& id : files.ids()) {
+  for (const AssetId& id : files.ids("ui/")) {
     if (skinFolderOf(id) || id.str() == SkinChoiceAsset) {
       mix(id);
     }
@@ -182,7 +182,7 @@ SkinCatalog SkinCatalog::load(const UiHost& host) {
   const HostFiles& files = host.files;
   const HostLog& log = host.log;
   SkinCatalog catalog;
-  for (const AssetId& id : files.ids()) {
+  for (const AssetId& id : files.ids(SkinsFolder)) {
     const std::optional<std::string_view> folder = skinFolderOf(id);
     if (!folder) {
       continue;

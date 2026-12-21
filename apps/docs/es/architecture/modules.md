@@ -157,26 +157,45 @@ línea ahí (los tests del lint revisan las dos cosas). El código de `ui` que n
 
 `ui_rmlui` va a salir de dwe a un repositorio propio, así que solo llega a dwe a través de `ui`. La regla
 `backend-isolation` del lint falla cuando un fuente de `ui_rmlui` incluye algo de dwe que no sea uno de los headers de
-`ui` que `ui_classify.yaml` marca `backend_facing`: los grupos de llamadas de `ui::Backend`, las interfaces del host y
-los tipos que llevan, el gemelo en C++ del futuro header C. La biblioteca estándar, las bibliotecas de terceros del
+`ui` que `ui_classify.yaml` marca `backend_facing`: los grupos de llamadas de `ui::Backend`, las tablas del host, sus
+vistas y los tipos que llevan, el gemelo en C++ del futuro header C. La biblioteca estándar, las bibliotecas de terceros del
 backend (RmlUi, sol2, Lua, FreeType, SheenBidi, glm) y la biblioteca `script` (el sandbox de Lua, enlazado como
 biblioteca) están permitidas. Un header `backend_facing` solo incluye otros headers `backend_facing` y los
 `host_values` que lista el mismo archivo: valores simples y ayudas sin estado, como `core::Result` o un id de asset.
-Los archivos, los textos, el dibujo, la entrada, el reloj y el log llegan por las interfaces del host. La regla no
+Los archivos, los textos, el dibujo, la entrada, el reloj y el log llegan por las tablas del host. La regla no
 mira los tests del backend y ya no le queda ninguna línea en el baseline; los tests del lint lo mantienen así.
 
-`ui::UiHost` (`UiHost.hpp`) es lo que el backend recibe en `BackendDesc::host`. `UiBackendHost` lo arma con el
-`UiDesc` que la app pasa a `ui::createUi`, es su dueño y vive más que el backend. Cada interfaz es abstracta, con la
-forma de una futura tabla C:
+### Tablas del host y lista de dibujo {#host-tables}
 
-| Interfaz | Header | Lo que recibe el backend | El lado del host |
-|---|---|---|---|
-| `HostFiles` | `UiHostFiles.hpp` | archivos de los packs por id de asset, las reglas de código del motor, imágenes | `PackFiles` sobre el índice de assets |
-| `HostLog` | `UiHostLog.hpp` | el log | `ProcessLog` |
-| `HostTime` | `UiHostTime.hpp` | segundos desde el arranque | `AppClock` |
-| `HostText` | `UiHostText.hpp` | textos por clave con argumentos, los idiomas, mayúsculas y minúsculas, números | `CatalogText` sobre el catálogo de textos |
-| `HostInput` | `UiHostInput.hpp` | las acciones del jugador, el dispositivo en uso, las ayudas de botón de sus controles | `InputFeed`, atado a la entrada del frame |
-| `HostGfx` | `UiHostGfx.hpp` | texturas, geometría, los dibujos del frame, el suavizado de imágenes, el cursor | `RendererGfx` sobre el renderer de la UI |
+Lo que el backend recibe en `BackendDesc::host` es `ui::HostTables` (`UiHostTables.hpp`): tablas de punteros a
+función simples con la forma de las tablas del host del futuro header C `dwe_ui_backend.h`. Cada llamada recibe
+primero el `user` del host y solo valores simples: los textos son trozos (puntero, longitud) válidos durante la
+llamada, las imágenes son bytes RGBA con su tamaño, las texturas y geometrías son handles de 32 bits (0 es ninguno),
+los ids de asset y las referencias de imagen viajan como texto. Lo que el host presta (los bytes de un archivo, una
+imagen decodificada) sigue siendo del host hasta su release; una llamada que falla devuelve 0 y deja su mensaje en
+`last_error`. `caps` dice si el host dibuja y si muestra el cursor del skin. `UiBackendHost` arma las tablas con el
+`UiDesc` que la app pasa a `ui::createUi`, es dueño de ellas y del estado sobre el que corren (`HostState`), y vive
+más que el backend.
+
+El backend llega a las tablas por `ui::UiHost` (`UiHost.hpp`), una vista C++ por tabla que vuelve a convertir los
+valores simples en `Result`, textos y vectores, así que su código se lee como antes:
+
+| Vista | Header | Tabla | Lo que recibe el backend | El lado del host |
+|---|---|---|---|---|
+| `HostFiles` | `UiHostFiles.hpp` | `files` | archivos de los packs por id de asset (y los ids bajo un prefijo), las reglas de código del motor, imágenes | `PackFiles` sobre el índice de assets |
+| `HostLog` | `UiHostLog.hpp` | `log` | el log | el log del proceso |
+| `HostTime` | `UiHostTime.hpp` | `now_seconds` | segundos desde el arranque | `AppClock` |
+| `HostText` | `UiHostText.hpp` | `text` | textos por clave con argumentos prestados, los idiomas, mayúsculas y minúsculas, números | el catálogo de textos |
+| `HostInput` | `UiHostInput.hpp` | `input` | las acciones del jugador, el dispositivo en uso, las ayudas de botón de sus controles | `InputFeed`, atado a la entrada del frame |
+| `HostGfx` | `UiHostGfx.hpp` | `gfx` | texturas, geometría, el suavizado de imágenes, el cursor | `RendererGfx` sobre el renderer de la UI |
+
+Los dibujos del frame van al revés. El backend tiene su propia lista de dibujo (`UiDrawList.hpp`, con la forma de
+`dwe_ui_draw_list`): por dibujo un handle de geometría, un handle de textura, la traslación, una transformación afín
+2D o un puntero a una de 4x4, un scissor y flags (scissor, texels nítidos, transformación 4x4). Tras el update del
+backend, `UiFrame::update` le pasa al host un puntero a esa lista (sin copia); `ui` es dueño del pipeline y
+`UiRenderer::draw` la repite en el pase de UI. La lista sigue válida hasta el siguiente update del backend. El host
+guarda un handle de geometría o de textura liberado, y lo que nombra, hasta que la lista enviada tras liberarlo también
+se reemplaza, así que una lista nunca nombra un handle que se volvió a usar.
 
 Los eventos de la plataforma llegan al backend como valores `ui::UiEvent` (`UiEvent.hpp`), que `UiFrame` convierte
 desde los de la plataforma. El arrastre con el dedo y la inercia sobre una lista es `ui::TouchFling`

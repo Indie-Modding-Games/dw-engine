@@ -188,9 +188,44 @@ std::optional<std::string_view> plainTag(std::string_view tag) {
   return std::nullopt;
 }
 
-const TextArgument* argumentNamed(std::span<const TextArgument> arguments, std::string_view name) {
-  const auto found = std::ranges::find(arguments, name, &TextArgument::name);
+template <typename Argument>
+const Argument* argumentNamed(std::span<const Argument> arguments, std::string_view name) {
+  const auto found = std::ranges::find(arguments, name, &Argument::name);
   return found == arguments.end() ? nullptr : &*found;
+}
+
+template <typename Argument>
+std::string formatWith(std::string_view text, std::span<const Argument> arguments,
+                       std::string_view language) {
+  std::string formatted;
+  formatted.reserve(text.size());
+  std::size_t at = 0;
+  while (at < text.size()) {
+    const char c = text[at];
+    if ((c == Open || c == Close) && at + 1 < text.size() && text[at + 1] == c) {
+      formatted += c;
+      at += 2;
+      continue;
+    }
+    const std::size_t close = c == Open ? text.find(Close, at + 1) : std::string_view::npos;
+    if (close == std::string_view::npos) {
+      formatted += c;
+      ++at;
+      continue;
+    }
+    const std::string_view name = text.substr(at + 1, close - at - 1);
+    const std::optional<assets::PluralPlaceholder> plural = assets::pluralPlaceholderOf(name);
+    const Argument* count = plural ? argumentNamed(arguments, plural->count) : nullptr;
+    if (const Argument* argument = argumentNamed(arguments, name)) {
+      formatted += argument->value;
+    } else if (count != nullptr) {
+      formatted += pluralWord(*plural, count->value, language);
+    } else {
+      formatted += plainTag(name).value_or(text.substr(at, close - at + 1));
+    }
+    at = close + 1;
+  }
+  return formatted;
 }
 
 } // namespace
@@ -259,37 +294,18 @@ std::string Catalog::text(std::string_view key, std::span<const TextArgument> ar
   return found ? formatText(*found, arguments, FallbackLanguage) : std::string{key};
 }
 
+std::string Catalog::textBorrowed(std::string_view key,
+                                  std::span<const TextArgumentView> arguments) const {
+  if (const auto found = chosen_.find(key); found != chosen_.end()) {
+    return formatWith(found->second, arguments, language_);
+  }
+  const std::optional<std::string_view> found = find(key);
+  return found ? formatWith(*found, arguments, FallbackLanguage) : std::string{key};
+}
+
 std::string formatText(std::string_view text, std::span<const TextArgument> arguments,
                        std::string_view language) {
-  std::string formatted;
-  formatted.reserve(text.size());
-  std::size_t at = 0;
-  while (at < text.size()) {
-    const char c = text[at];
-    if ((c == Open || c == Close) && at + 1 < text.size() && text[at + 1] == c) {
-      formatted += c;
-      at += 2;
-      continue;
-    }
-    const std::size_t close = c == Open ? text.find(Close, at + 1) : std::string_view::npos;
-    if (close == std::string_view::npos) {
-      formatted += c;
-      ++at;
-      continue;
-    }
-    const std::string_view name = text.substr(at + 1, close - at - 1);
-    const std::optional<assets::PluralPlaceholder> plural = assets::pluralPlaceholderOf(name);
-    const TextArgument* count = plural ? argumentNamed(arguments, plural->count) : nullptr;
-    if (const TextArgument* argument = argumentNamed(arguments, name)) {
-      formatted += argument->value;
-    } else if (count != nullptr) {
-      formatted += pluralWord(*plural, count->value, language);
-    } else {
-      formatted += plainTag(name).value_or(text.substr(at, close - at + 1));
-    }
-    at = close + 1;
-  }
-  return formatted;
+  return formatWith(text, arguments, language);
 }
 
 std::string numberText(double value) {

@@ -93,7 +93,7 @@ Result<OriginalLook> loadOriginalLook(const HostFiles& files, const AssetId& id)
 
 Result<void> UiFonts::loadFaces(const HostFiles& files) {
   int loaded = 0;
-  for (const AssetId& id : files.ids()) {
+  for (const AssetId& id : files.ids("ui/fonts/")) {
     if (!id.str().starts_with("ui/fonts/")) {
       continue;
     }

@@ -1,7 +1,7 @@
 #include "rendering/RenderBridge.hpp"
 
 namespace dwe::ui {
-RenderBridge::RenderBridge(TextureSources& sources, HostGfx& gfx, const HostLog& log)
+RenderBridge::RenderBridge(TextureSources& sources, const HostGfx& gfx, const HostLog& log)
     : textures_{sources, gfx, handles_, log}, draws_{gfx, textures_, log} {}
 
 void RenderBridge::beginFrame() {

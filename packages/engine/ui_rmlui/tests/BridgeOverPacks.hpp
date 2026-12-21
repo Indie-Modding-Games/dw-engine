@@ -2,8 +2,8 @@
 
 // A render bridge over a pack's files with no renderer behind it, for the image tests.
 
+#include <UiHost.hpp>
 #include <UiHostServices.hpp>
-#include <UiRendererGfx.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include "rendering/RenderBridge.hpp"
@@ -11,13 +11,19 @@
 namespace dwe::ui {
 
 struct BridgeOverPacks {
-  explicit BridgeOverPacks(const assets::VirtualFileSystem& packs) : files{packs, {}} {}
+  explicit BridgeOverPacks(const assets::VirtualFileSystem& packs)
+      : state{.files = PackFiles{packs, {}},
+              .time = AppClock{{}},
+              .texts = nullptr,
+              .input = InputFeed{nullptr},
+              .gfx = RendererGfx{nullptr, {}}},
+        tables{hostTables(state)}, host{tables} {}
 
-  PackFiles files;
-  ProcessLog log;
-  TextureSources sources{files};
-  RendererGfx gfx{nullptr, {}};
-  RenderBridge bridge{sources, gfx, log};
+  HostState state;
+  HostTables tables;
+  UiHost host;
+  TextureSources sources{host.files};
+  RenderBridge bridge{sources, host.gfx, host.log};
 };
 
 } // namespace dwe::ui

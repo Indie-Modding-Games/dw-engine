@@ -15,42 +15,45 @@ Read [the UI architecture](../../../apps/docs/architecture/ui.md) and [the backe
 - `SplitLayoutConstants.hpp`: the documents' flags of the DS split the skins and scripts read
 - `SplitPlacement.hpp`: where the DS split puts a document
 - `TouchScrollConstants.hpp`: the finger drag and fling tuning of scrolled lists
-- `Ui.hpp`: the facade, made of the facets below, over a backend
+- `Ui.hpp`: the facade, made of the facets below, over a backend, and `createUi`, which builds it
 - `UiAddon.hpp`: a UI addon or plugin as its folder describes it
 - `UiAddonHost.hpp`: the facet that turns UI addons and plugins on and off
 - `UiBackend.hpp`: what draws and runs the screens: one group of calls per facet
 - `UiBackendCalls.hpp`: the base of each group of backend calls
-- `UiBackendEntry.hpp`: what a backend starts with (its host and area), and `createUi` over a backend
-- `UiBackendHost.hpp`: the host side of a backend: dwe's services behind the host interfaces
+- `UiBackendEntry.hpp`: what a backend starts with (its host tables and area) and what makes one
+- `UiBackendHost.hpp`: the host side of a backend: dwe's services behind the host tables
 - `UiCommand.hpp`: what a menu asks the app to do, and its sound cues
 - `UiContractEntry.hpp`: the UI API's contract: its version, functions, settings and commands
 - `UiDesc.hpp`: what the app gives the UI: packs, texts, renderer, size, clock, cursor and engine code rules
+- `UiDrawList.hpp`: the frame's draws the backend keeps and the host replays
 - `UiEvent.hpp`: the window events a backend may take: pointer, wheel, focus loss and resize
 - `UiFrame.hpp`: the facet of the frame: events and input in, layout, commands, cues and settings out
 - `UiFrameCalls.hpp`: the frame calls a backend answers: window events, ticks, layout, commands, cues and settings
 - `UiGlyphArt.hpp`: the button prompts' glyphs, drawn from code
-- `UiHost.hpp`: the host interfaces the backend reaches dwe through
-- `UiHostFiles.hpp`: host interface: the packs by asset id, the engine code rules and images
-- `UiHostGfx.hpp`: host interface: textures, geometry, the frame's draws, image smoothing and the cursor
-- `UiHostInput.hpp`: host interface: the player's actions, the device in use and the button prompts of its controls
-- `UiHostLog.hpp`: host interface: the log
-- `UiHostServices.hpp`: the host interfaces over the packs, the process log and the clock
-- `UiHostText.hpp`: host interface: the texts by key, the languages and their case rules
-- `UiHostTime.hpp`: host interface: the clock
+- `UiHost.hpp`: the C++ views over the host tables the backend reaches dwe through
+- `UiHostFiles.hpp`: view of the files table: the packs by asset id, the engine code rules and images
+- `UiHostGfx.hpp`: view of the gfx table: textures, geometry, image smoothing and the cursor
+- `UiHostInput.hpp`: view of the input table: the player's actions, the device in use and the button prompts of its controls
+- `UiHostLog.hpp`: view of the log table
+- `UiHostServices.hpp`: the host's services and the state the host tables run on
+- `UiHostTables.hpp`: the host tables: plain function pointers shaped like the C header's
+- `UiHostText.hpp`: view of the text table: the texts by key, the languages and their case rules
+- `UiHostTime.hpp`: view of the host's clock
 - `UiHostTypes.hpp`: the plain values the backend shares with dwe: errors, messages, YAML, asset ids, images, the cursor
 - `UiHudFeed.hpp`: the facet that feeds the minimap, its markers, generated images and the DS halves
 - `UiImageReference.hpp`: what an image path names, as plain values the backend may use
 - `UiInputFeed.hpp`: the host input over the app's input state
 - `UiInspection.hpp`: the facet that answers about elements: focus, texts, classes, rectangles, overflows
-- `UiLook.hpp`: the facet of size, scale, skin, fonts and language, and the skin setting's name
+- `UiLook.hpp`: the facet of size, scale, skin, fonts and language
+- `UiLookCalls.hpp`: the look calls a backend answers, and the skin setting's name
 - `UiMinimap.hpp`: the minimap's grid, layout and markers
 - `UiNavigation.hpp`: the menu navigation steps every device produces
 - `UiPlainName.hpp`: the plain names addon, skin and screen ids use, and how a YAML node is read as one
 - `UiPromptGlyph.hpp`: the glyph of a button prompt and its markup
 - `UiPrompts.hpp`: the controls of the button prompts and their labels
-- `UiRenderer.hpp`: draws what the backend recorded, in the UI pass
+- `UiRenderer.hpp`: replays the backend's draw list in the UI pass
 - `UiRendererGfx.hpp`: the host drawing over the UI renderer, the upscaler's cache and the window's cursor
-- `UiRendererImpl.hpp`: the recorded geometry and draws the renderer replays
+- `UiRendererImpl.hpp`: the host's geometry, its texture and geometry handles and the draw list it replays
 - `UiScreens.hpp`: the facet of documents and screens: load, show, hide, map, menu
 - `UiTextFont.hpp`: the original-look text font setting and its fallbacks
 - `UiTouchFling.hpp`: a finger dragging a menu list and its fling

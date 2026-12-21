@@ -51,6 +51,7 @@ void UiFrame::tick(const input::InputState& input, double seconds) {
 
 void UiFrame::update() {
   calls_.update();
+  gfx_.submit(calls_.drawList());
 }
 
 bool UiFrame::capturesInput() const {

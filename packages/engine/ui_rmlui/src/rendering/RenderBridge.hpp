@@ -13,11 +13,12 @@
 
 namespace dwe::ui {
 
-// RmlUi's render interface. With a UiRenderer, it creates real textures and records each frame's
-// draws for it; headless (tests, tools), it only answers what layout needs: texture sizes.
+// RmlUi's render interface. When the host draws, it creates real textures and records each
+// frame's draws in the backend's draw list; headless (tests, tools), it only answers what layout
+// needs: texture sizes.
 class RenderBridge final : public Rml::RenderInterface {
 public:
-  RenderBridge(TextureSources& sources, HostGfx& gfx, const HostLog& log);
+  RenderBridge(TextureSources& sources, const HostGfx& gfx, const HostLog& log);
 
   // Forgets the last frame's draws, before RmlUi renders the next one, and swaps in the smoothed
   // pixels of the images whose smoothing finished (LoadTexture).
@@ -40,8 +41,8 @@ public:
     return textures_.drawsSharp(texture);
   }
   void generateNextSharp() { textures_.generateNextSharp(); }
-  // Where the images a source asks to smooth (TextureSources::isSmoothed) keep their upscaled
-  // pixels.
+  // The draws of the frame RmlUi rendered last.
+  [[nodiscard]] UiDrawList drawList() const { return draws_.drawList(); }
 
 private:
   HandleCounter handles_;

@@ -1,11 +1,13 @@
 #pragma once
 
+#include <UiHostTables.hpp>
 #include <UiHostTypes.hpp>
 #include <UiImageReference.hpp>
 
 #include <cstddef>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace dwe::ui {
@@ -19,28 +21,32 @@ struct FileSource {
   std::string extension;
 };
 
-// The packs, read by asset id: documents, styles, scripts, fonts, skins and images.
+// The packs, read by asset id over the host's files table: documents, styles, scripts, fonts,
+// skins and images.
 class HostFiles {
 public:
-  HostFiles() = default;
-  HostFiles(const HostFiles&) = delete;
-  HostFiles& operator=(const HostFiles&) = delete;
-  HostFiles(HostFiles&&) = delete;
-  HostFiles& operator=(HostFiles&&) = delete;
-  virtual ~HostFiles() = default;
+  explicit HostFiles(const HostTables& host) : host_{&host} {}
 
-  [[nodiscard]] virtual Result<std::vector<std::byte>> read(const AssetId& id) const = 0;
+  [[nodiscard]] Result<std::vector<std::byte>> read(const AssetId& id) const;
   // The file that wins an id, or nullopt when no pack has it.
-  [[nodiscard]] virtual std::optional<FileSource> find(const AssetId& id) const = 0;
-  // Every id the packs have.
-  [[nodiscard]] virtual std::vector<AssetId> ids() const = 0;
+  [[nodiscard]] std::optional<FileSource> find(const AssetId& id) const;
+  // Every id the packs have that starts with the prefix, in the packs' order.
+  [[nodiscard]] std::vector<AssetId> ids(std::string_view prefix = {}) const;
   // Whether the Lua script, or the document whose inline Lua, an id names may run as the engine:
   // only the base and remaster layers provide such code. The error names the pack and its layer.
-  [[nodiscard]] virtual Result<void> checkEngineScript(const AssetId& id) const = 0;
-  [[nodiscard]] virtual Result<void> checkEngineDocument(const AssetId& id) const = 0;
+  [[nodiscard]] Result<void> checkEngineScript(const AssetId& id) const;
+  [[nodiscard]] Result<void> checkEngineDocument(const AssetId& id) const;
   // An image decoded as the UI draws it, and its drawn size from the file's header only.
-  [[nodiscard]] virtual Result<DrawnImage> loadImage(const ImageReference& reference) const = 0;
-  [[nodiscard]] virtual Result<ImageSize> imageSize(const ImageReference& reference) const = 0;
+  [[nodiscard]] Result<DrawnImage> loadImage(const ImageReference& reference) const;
+  [[nodiscard]] Result<ImageSize> imageSize(const ImageReference& reference) const;
+
+private:
+  [[nodiscard]] Result<void> checkEngineCode(std::uint32_t kind, const AssetId& id) const;
+
+  const HostTables* host_;
 };
+
+// The message of the host's last failed call, as an error.
+[[nodiscard]] Error hostError(const HostTables& host);
 
 } // namespace dwe::ui

@@ -3,6 +3,8 @@
 #include <InputState.hpp>
 #include <PlatformEvents.hpp>
 #include <UiFrameCalls.hpp>
+#include <UiInputFeed.hpp>
+#include <UiRendererGfx.hpp>
 
 #include <cstddef>
 #include <optional>
@@ -11,8 +13,6 @@
 #include <vector>
 
 namespace dwe::ui {
-
-class InputFeed;
 
 // What passes between the app and the Ui every frame: the platform's events and the input in, the
 // layout and drawing, and the menus' commands, cues, reports, settings and events.
@@ -29,9 +29,9 @@ public:
   // menu is not also the game's.
   void tick(const input::InputState& input, double seconds);
 
-  // Lays out the documents and records their geometry for the renderer. Once per frame, before
-  // drawing. Until the skin's sprite sheet images are all loaded it also loads one ahead of its
-  // first use.
+  // Lays out the documents and hands the backend's draw list to the renderer. Once per frame,
+  // before drawing. Until the skin's sprite sheet images are all loaded it also loads one ahead of
+  // its first use.
   void update();
 
   // True while a modal document is shown: the game must ignore the input's actions.
@@ -74,11 +74,13 @@ public:
   std::size_t fireEvent(std::string_view event, const UiArguments& table);
 
 protected:
-  UiFrame(FrameCalls& calls, InputFeed& input) : calls_{calls}, input_{input} {}
+  UiFrame(FrameCalls& calls, InputFeed& input, RendererGfx& gfx)
+      : calls_{calls}, input_{input}, gfx_{gfx} {}
 
 private:
   FrameCalls& calls_;
   InputFeed& input_;
+  RendererGfx& gfx_;
 };
 
 } // namespace dwe::ui

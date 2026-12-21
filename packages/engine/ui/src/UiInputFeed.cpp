@@ -24,10 +24,16 @@ DeviceInUse InputFeed::deviceInUse() const {
 }
 
 std::string InputFeed::promptLabel(std::string_view action) const {
+  if (texts_ == nullptr) {
+    return {};
+  }
   return ui::promptLabel(actionMap(), device_, family_, action, *texts_);
 }
 
 PromptGlyph InputFeed::promptGlyph(std::string_view action) const {
+  if (texts_ == nullptr) {
+    return {};
+  }
   return ui::promptGlyph(actionMap(), device_, family_, action, *texts_);
 }
 
