@@ -64,6 +64,7 @@ dwe_add_module(ui
         src/prompts/PromptMarkup.cpp
         src/table/DocumentsCalls.cpp
         src/table/TableFrame.cpp
+        src/table/TableInput.cpp
         src/table/TableInspection.cpp
         src/table/TableLook.cpp
         src/table/TableScreens.cpp

@@ -82,6 +82,8 @@ typedef struct dwe_ui_frame_api {
   int (*editing_field)(const dwe_ui_backend* backend, dwe_ui_rect* out);
 } dwe_ui_frame_api;
 
+#define DWE_UI_NO_SCREEN UINT32_MAX
+
 /* Screens, by their index in the contract's screen list. The arguments of `open` have the keys of
  * that screen's ARGUMENT entries. */
 typedef struct dwe_ui_screen_api {
@@ -90,6 +92,7 @@ typedef struct dwe_ui_screen_api {
               uint32_t count);
   void (*close)(dwe_ui_backend* backend, uint32_t screen);
   int (*is_open)(const dwe_ui_backend* backend, uint32_t screen);
+  /* The screen the menu step opens; DWE_UI_NO_SCREEN while it opens none. */
   void (*set_menu_screen)(dwe_ui_backend* backend, uint32_t screen);
   void (*set_menu_shut)(dwe_ui_backend* backend, int shut);
 } dwe_ui_screen_api;

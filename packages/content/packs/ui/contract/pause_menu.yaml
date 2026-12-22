@@ -131,7 +131,7 @@ entries:
     name: "player.chart.<n>.<id>"
     index: [any, chart_cell_field]
     value: Number
-    summary: "The position of a chart cell and the rectangle of its image (index, x, y, u, v)."
+    summary: "The position of a chart cell, and the rectangle and palette of its image (index, x, y, u, v, palette)."
   - kind: Setting
     name: "player.chart.<n>.from.<n>"
     value: Number

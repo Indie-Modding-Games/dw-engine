@@ -37,8 +37,8 @@ id_sets:
     summary: "The fields of a bag slot."
     values: [empty, name, description, description_species, count, dimmed, usable, discardable, item_color, icon, icon_rect, favorite, care]
   - name: chart_cell_field
-    summary: "The position of a chart cell and the rectangle of its image."
-    values: [index, x, y, u, v]
+    summary: "The position of a chart cell, and the rectangle and palette of its image."
+    values: [index, x, y, u, v, palette]
   - name: chart_detail_table
     summary: "The tables of the chart's detail view."
     values: [lines, colors, sprites, insets]

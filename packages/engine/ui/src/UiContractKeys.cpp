@@ -9,7 +9,6 @@
 namespace dwe::ui {
 namespace {
 
-constexpr std::string_view Number = "<n>";
 constexpr std::string_view Identifier = "<id>";
 constexpr int NumberPlace = -1;
 
@@ -82,14 +81,13 @@ void ContractKeys::index(const dwe_ui_contract* contract) {
     std::size_t placeholder = 0;
     bool keyed = true;
     for (const std::string_view part : pattern.parts) {
-      const bool isId = part == Identifier;
-      if (part != Number && !isId) {
+      if (!part.starts_with('<')) {
         pattern.places.push_back(0);
         continue;
       }
-      const int set = isId && placeholder < sets.size() ? sets[placeholder] : 0;
-      keyed = keyed && (!isId || set > 0);
-      pattern.places.push_back(isId ? set : NumberPlace);
+      const int set = placeholder < sets.size() ? sets[placeholder] : 0;
+      keyed = keyed && (set > 0 || part != Identifier);
+      pattern.places.push_back(set > 0 ? set : NumberPlace);
       ++placeholder;
     }
     if (keyed) {

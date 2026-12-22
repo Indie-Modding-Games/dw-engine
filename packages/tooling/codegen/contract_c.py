@@ -118,8 +118,8 @@ def upper_snake(parts: list[str]) -> str:
 
 
 def placeholder_sets(entry, sets: dict) -> tuple[int, ...]:
-    """Each placeholder's id set as its index in the sorted sets + 1, 0 for a <n>; an <id> must name its set, or its
-    names would have no key."""
+    """Each placeholder's id set as its index in the sorted sets + 1, 0 for a number; an <id> must name its set, or
+    its names would have no key."""
     order = sorted(sets)
     placeholders = contract_fields.PLACEHOLDER.findall(entry.name)
     index = entry.fields.index or (contract_fields.ANY_INDEX,) * len(placeholders)
@@ -127,7 +127,7 @@ def placeholder_sets(entry, sets: dict) -> tuple[int, ...]:
     for placeholder, item in zip(placeholders, index):
         if placeholder == "id" and item not in sets:
             fail(f"{entry.name}: an <id> placeholder names its id set in index, such as [any, bar_field]")
-        found.append(order.index(item) + 1 if placeholder == "id" else 0)
+        found.append(order.index(item) + 1 if item in sets else 0)
     return tuple(found)
 
 

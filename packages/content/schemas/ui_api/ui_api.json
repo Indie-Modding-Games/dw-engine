@@ -175,7 +175,7 @@
       {"name": "player.chart.<n>.name", "kind": "setting", "value": "text", "summary": "The name of a chart cell."},
       {"name": "player.chart.<n>.level", "kind": "setting", "value": "number", "summary": "The level of a chart cell."},
       {"name": "player.chart.<n>.source", "kind": "setting", "value": "text", "summary": "The image of a chart cell."},
-      {"name": "player.chart.<n>.<id>", "kind": "setting", "value": "number", "summary": "The position of a chart cell and the rectangle of its image (index, x, y, u, v)."},
+      {"name": "player.chart.<n>.<id>", "kind": "setting", "value": "number", "summary": "The position of a chart cell, and the rectangle and palette of its image (index, x, y, u, v, palette)."},
       {"name": "player.chart.<n>.from.<n>", "kind": "setting", "value": "number", "summary": "A cell a chart cell evolves from; -1 if none."},
       {"name": "player.chart.<n>.to.<n>", "kind": "setting", "value": "number", "summary": "A cell a chart cell evolves into; -1 if none."},
       {"name": "player.chart.detail.<id>.<n>.<n>", "kind": "setting", "value": "number", "summary": "The tables of the detail view (lines, colors, sprites, margins)."},

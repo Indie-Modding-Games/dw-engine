@@ -32,6 +32,17 @@ TEST_CASE("a name with an <id> of a closed set has a key and comes back from it"
   CHECK_FALSE(keys.key(DWE_UI_K_SETTING, "bag.slot.2.not_a_field").has_value());
 }
 
+TEST_CASE("a placeholder of any name takes the ids its index names, or a number") {
+  const ui::ContractKeys keys{&dwe_ui_contract_table};
+  for (const std::string_view name :
+       {"options.locked.battle_system", "tamer_look.part.hairstyle", "software_notice.driver",
+        "poop_care.achievement.2.reward.1.count", "player.chart.3.palette"}) {
+    const std::optional<dwe_ui_key> found = keys.key(DWE_UI_K_SETTING, name);
+    REQUIRE_MESSAGE(found.has_value(), name);
+    CHECK(keys.name(*found) == name);
+  }
+}
+
 TEST_CASE("the host adds an open set's ids as names use them, and a backend reads them") {
   ui::ContractKeys host = ui::ContractKeys::interning(&dwe_ui_contract_table);
   REQUIRE(host.table() != &dwe_ui_contract_table);

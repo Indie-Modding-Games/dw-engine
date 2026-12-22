@@ -384,7 +384,7 @@ Versión de la API de la interfaz: **0.59.0**.
 | `player.chart.<n>.name` | ajuste | texto | El nombre de una casilla de la tabla. |
 | `player.chart.<n>.level` | ajuste | número | El nivel de una casilla de la tabla. |
 | `player.chart.<n>.source` | ajuste | texto | La imagen de una casilla de la tabla. |
-| `player.chart.<n>.<id>` | ajuste | número | La posición de una casilla de la tabla y el rectángulo de su imagen (index, x, y, u, v). |
+| `player.chart.<n>.<id>` | ajuste | número | La posición de una casilla de la tabla, y el rectángulo y la paleta de su imagen (index, x, y, u, v, palette). |
 | `player.chart.<n>.from.<n>` | ajuste | número | Una casilla de la que evoluciona una casilla de la tabla; -1 si ninguna. |
 | `player.chart.<n>.to.<n>` | ajuste | número | Una casilla a la que evoluciona una casilla de la tabla; -1 si ninguna. |
 | `player.chart.detail.<id>.<n>.<n>` | ajuste | número | Las tablas de la vista de detalle (líneas, colores, sprites, márgenes). |

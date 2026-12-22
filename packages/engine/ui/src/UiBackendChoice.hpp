@@ -42,6 +42,9 @@ struct BackendWish {
   // The addon's folder on disk, where a library file is looked for; empty when the addon is not
   // in a folder (an archived pack cannot hold a library).
   std::filesystem::path folder;
+  // The same folder among the game's files, whatever holds the pack; the backend reads its UI
+  // there.
+  std::string assets{};
   // Whether a library file may be opened (the game: DWE_UI_PLUGINS); without, a file is refused.
   bool plugins = false;
 };
