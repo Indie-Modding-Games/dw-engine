@@ -97,7 +97,7 @@ decides this.
 | Source | Cooked | Cooker |
 |---|---|---|
 | PNG | KTX2 with Basis Universal UASTC and zstd supercompression, with all mipmaps, sRGB or linear ([KTX2](../formats/ktx2.md)) | `texture` |
-| PNG that the game reads from its PNG (`assets::PngOnlyImages`: map backgrounds and texture pages, the two title images of the original look, font atlases) | The same PNG: its reader needs the indexes or the exact pixels | `texture` lets it pass |
+| PNG that the game reads from its PNG (`assets::PngOnlyImages`: map backgrounds and texture pages, the techniques' sheets and the ones battles share, the clock panel and the two title images of the original look, font atlases) | The same PNG: its reader needs the indexes or the exact pixels | `texture` lets it pass |
 | Indexed PNG whose sidecar YAML lists more than one palette, or map TIM with CLUT | The same PNG: the palette is chosen at play time | `texture` lets it pass |
 | GLB | The same GLB, with the header checked | `glb` |
 | WAV | Ogg Opus at 48 kHz, with the loop and the note in comments ([Opus](../formats/opus.md)) | `audio` |
@@ -180,7 +180,7 @@ What it checks:
    `dwe-game --check-content`: PNG, KTX2 (transcoded to BC7), glTF, YAML, Ogg Opus (`.opus` and `.ogg`, fully
    decoded), and the headers of WAV, SF2, MIDI and Y4M. So a cooked package is checked the same as an extracted one.
    The assets that the game reads with its own reader also go through that reader: the images that the game reads
-   from its PNG (`assets::PngOnlyImages`) have to be a PNG its reader can read, indexed for the maps and with exact
+   from its PNG (`assets::PngOnlyImages`) have to be a PNG its reader can read, indexed for all but the font, with exact
    pixels for the font, so a cooked package that converted a map background to KTX2 does not pass; each `.glb` goes
    through `parseModel` (skin, weights, joints and the clips' `extras`), each `map/<id>/data` through
    `parseMapDocument` and `data/maps` through `parseMapTable`, which allow neither extra nor missing keys. A failure

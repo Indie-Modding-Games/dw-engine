@@ -18,16 +18,23 @@ function, `assets::pngReadingOf(id, meta)`, shared by `dwx cook`, `dwx validate`
 new type is one more entry in the table, and what an image's `_meta` declares can only exempt an image that the table
 names (today nothing exempts it), never add one. They are the map backgrounds (`map/<id>/background_*`, with no
 sidecar YAML: the time of day chooses their palette and sprites with `clut` −1 use it), the maps' texture pages
-(`map/<id>/texture8/NNN`, `texture4/NNN`), also those of a mod's maps (`map/<package>/<name>/...`), and the atlas of
-the bitmap map font (`font/<name>`, from which the UI reads the exact alpha of each pixel). `dwx validate` and
-`dwe-game --check-content` reject for those IDs any file that is not a PNG their reader can read (indexed, for
-the map ones).
+(`map/<id>/texture8/NNN`, `texture4/NNN`), also those of a mod's maps (`map/<package>/<name>/...`), the techniques'
+sheets (`effect/<move>/texture`) and the sheets battles and scenes share (`texture/etcdat/spot256`, the flashes, and a
+few more), the clock panel and the title pictures of the original look, and the atlas of the bitmap map font
+(`font/<name>`, from which the UI reads the exact alpha of each pixel). `dwx validate` and `dwe-game --check-content`
+reject for those IDs any file that is not a PNG their reader can read (indexed, for all but the font).
+
+The game reads them through `assets::readPalettedImage` or `assets::decodeExactPng`, which ask the
+same rule: an image that the cook would convert fails there also from a loose pack, with a message that names
+`PngOnlyImages`. Until 2026-12-22 each reader decoded the PNG on its own, so the sheets of 26 techniques and the
+flashes of 15 worked in development and were invisible in an installed game. A mod's images (layer `mods` and above) are
+read as they are.
 
 Then, by the sidecar YAML (`<id>_meta.yaml`, the one `dwx extract` writes for each TIM). An **indexed** PNG
 (color type 3) is copied as is, as a PNG, if its sidecar YAML:
 
 - lists **more than one palette** in `palettes`, that is, the CLUT has several rows for the same pixels: the
-  Digimon textures (each model primitive chooses its row), those of the effects and the multi-palette TIMs;
+  creature textures (each model primitive chooses its row) and the multi-palette TIMs;
   or
 - is a **map TIM with a CLUT** (`source` ends in `.MAP` and has `clut_rect`): each map sprite chooses its row
   (`clut` in `data.yaml`; −1 is row 480, which changes with the time of day), so even if the TIM's CLUT has a single

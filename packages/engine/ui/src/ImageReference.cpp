@@ -6,6 +6,7 @@
 #include <FileSystem.hpp>
 #include <ImageReference.hpp>
 #include <IndexedImage.hpp>
+#include <PalettedImage.hpp>
 
 #include <algorithm>
 #include <charconv>
@@ -23,10 +24,6 @@
 
 namespace dwe::ui {
 namespace {
-
-std::string_view imageTextOf(std::span<const std::byte> bytes) {
-  return {reinterpret_cast<const char*>(bytes.data()), bytes.size()};
-}
 
 // The path without the extension of its last part.
 std::string_view withoutExtension(std::string_view path) {
@@ -120,34 +117,29 @@ core::Result<assets::Image> decodeKtx2Image(std::span<const std::byte> bytes) {
 core::Result<assets::Image> applyMetaPalette(const assets::VirtualFileSystem& files,
                                              const ImageReference& reference,
                                              std::span<const std::byte> png) {
-  auto indexed = assets::decodeIndexedPng(png);
-  if (!indexed) {
-    return std::unexpected{indexed.error()};
-  }
-  auto metaId =
+  const auto metaId =
       assets::AssetId::parse(reference.asset.str() + std::string{assets::ImageMetaSuffix});
   if (!metaId) {
     return std::unexpected{metaId.error()};
   }
-  auto meta = files.read(*metaId);
-  if (!meta) {
+  if (files.resolve(*metaId) == nullptr) {
     return core::fail(core::formatMessage(messages::NoImageMeta, reference.asset.str()));
   }
-  auto palettes = assets::parseImagePalettes(imageTextOf(*meta));
-  if (!palettes) {
-    return std::unexpected{palettes.error()};
+  const auto sheet = assets::decodePalettedImage(files, reference.asset, png);
+  if (!sheet) {
+    return std::unexpected{sheet.error()};
   }
   const std::size_t index = reference.palette.value_or(0);
-  if (index >= palettes->size()) {
+  if (index >= sheet->palettes.size()) {
     return core::fail(core::formatMessage(messages::PaletteOutOfRange, reference.asset.str(), index,
-                                          palettes->size()));
+                                          sheet->palettes.size()));
   }
   std::vector<assets::PaletteColor> colors;
-  colors.reserve(palettes->at(index).size());
-  for (const std::uint16_t color : palettes->at(index)) {
+  colors.reserve(sheet->palettes.at(index).size());
+  for (const std::uint16_t color : sheet->palettes.at(index)) {
     colors.push_back(assets::imageColorFromOriginal(color));
   }
-  return assets::applyPalette(*indexed, colors);
+  return assets::applyPalette(sheet->indexed, colors);
 }
 
 } // namespace

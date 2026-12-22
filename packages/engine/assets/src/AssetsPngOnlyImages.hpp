@@ -50,6 +50,19 @@ inline constexpr std::array PngOnlyImages = {
     // skin asks for their only palette, smooths and mirrors them from the original's indices.
     PngOnlyImage{.pattern = "texture/etcna/title2", .reading = PngReading::Indexed},
     PngOnlyImage{.pattern = "texture/etcna/title256", .reading = PngReading::Indexed},
+    // The clock panel of the original look (skin.yaml: ow-std-clock-panel), by its only palette.
+    PngOnlyImage{.pattern = "texture/stddat/time", .reading = PngReading::Indexed},
+    // readPalettedSheet and stpImage: a technique's sheet, whose palette its script picks and
+    // rewrites, and the sheets battles and scenes share. Some have a single palette; the STP bit of
+    // its colours is only in the metadata.
+    PngOnlyImage{.pattern = "effect/*/texture", .reading = PngReading::Indexed},
+    PngOnlyImage{.pattern = "texture/etcdat/spot256", .reading = PngReading::Indexed},
+    PngOnlyImage{.pattern = "texture/etcdat/defeff", .reading = PngReading::Indexed},
+    PngOnlyImage{.pattern = "texture/etcdat/feel_ef", .reading = PngReading::Indexed},
+    PngOnlyImage{.pattern = "texture/etcdat/bi_in", .reading = PngReading::Indexed},
+    PngOnlyImage{.pattern = "texture/etcdat/item", .reading = PngReading::Indexed},
+    PngOnlyImage{.pattern = "texture/etcdat/etctim/002", .reading = PngReading::Indexed},
+    PngOnlyImage{.pattern = "texture/etcdat/etctim/003", .reading = PngReading::Indexed},
     // ui::BitmapFont: the atlas of a bitmap font, whose alpha says which pixels are ink. The
     // original look's font
     // must name an atlas here (ui::parseOriginalLook and ui_text_font.schema.json refuse any
@@ -63,6 +76,13 @@ inline constexpr std::array PngOnlyImages = {
 // image that the id names (today nothing does), never add one. The metadata itself is never such an
 // image.
 std::optional<PngReading> pngReadingOf(const AssetId& id, const core::YamlNode* meta);
+
+// Whether the metadata of an indexed image says that its palette is chosen while the game runs,
+// because the same pixels are drawn with more than one CLUT row: it lists several palettes
+// (creature textures, whose primitives each pick a row; multi-palette TIMs), or the image is a map
+// TIM with a CLUT, whose sprites each pick a row (data.yaml: clut; -1 is row 480, which the time of
+// day rewrites). dwx cook keeps those as PNG too, without an entry above.
+bool paletteChosenAtRuntime(const core::YamlNode& meta);
 
 // Opens the file of an image the game reads from its PNG as the game reads it. Fails when the file
 // is not a PNG, or is not one the reading takes (an indexed one, for Indexed).

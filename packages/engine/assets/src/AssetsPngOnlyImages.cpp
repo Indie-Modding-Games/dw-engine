@@ -31,6 +31,16 @@ std::optional<PngReading> pngReadingOf(const AssetId& id, const core::YamlNode* 
   return kind == PngOnlyImages.end() ? std::nullopt : std::optional{kind->reading};
 }
 
+bool paletteChosenAtRuntime(const core::YamlNode& meta) {
+  if (const core::YamlNode* palettes = meta.find("palettes");
+      palettes != nullptr && palettes->isSequence() && palettes->items().size() > 1) {
+    return true;
+  }
+  const core::YamlNode* source = meta.find("source");
+  return meta.find("clut_rect") != nullptr && source != nullptr && source->isScalar() &&
+         (source->text().ends_with(".MAP") || source->text().ends_with(".map"));
+}
+
 core::Result<void> openPngOnlyImage(PngReading reading, std::string_view extension,
                                     std::span<const std::byte> bytes) {
   if (extension != PngExtension) {

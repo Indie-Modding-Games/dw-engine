@@ -63,6 +63,9 @@ inline constexpr std::string_view PngOnlyImageNotIndexed =
     "the game reads this image's palette indices: {}";
 inline constexpr std::string_view PngOnlyImageUnreadable =
     "the game reads this image's exact pixels: {}";
+inline constexpr std::string_view UndeclaredPngImage =
+    "{}: the game reads it from its PNG, but dwx cook would turn it into a texture: add it to "
+    "PngOnlyImages";
 inline constexpr std::string_view IndexedReadingName = "palette indices";
 inline constexpr std::string_view ExactPixelsReadingName = "exact pixels";
 

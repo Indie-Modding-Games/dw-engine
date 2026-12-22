@@ -80,7 +80,9 @@ imágenes TIM, colisión de arenas, guiones, efectos, modelos) y compara la huel
 El disco sintético no tiene las tablas de un ejecutable conocido, así que los extractores que las necesitan (mapas,
 modelos de Digimon, textos del ejecutable...) no cambian la huella: si cambias uno de ellos, sube la versión igual
 y añade la fila con la huella anterior y `.unseenBySyntheticDisc = true` (la versión 5, los warps de conversación y
-de transporte, es así). El test de la tabla acepta esa huella repetida solo en una fila marcada.
+de transporte, es así). Haz lo mismo cuando solo cambia lo que `dwx cook-pak` escribe del paquete base (la versión 18, las
+hojas de las técnicas que siguen en PNG): los jugadores tienen el paquete cocinado, y esta versión es la que hace que el
+launcher y el juego vuelvan a leer su disco. El test de la tabla acepta esa huella repetida solo en una fila marcada.
 
 ## `dwx upscale` y las recetas incluidas
 

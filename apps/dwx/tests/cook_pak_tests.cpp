@@ -2,6 +2,8 @@
 #include <AssetsPak.hpp>
 #include <FileSystem.hpp>
 #include <ImagePng.hpp>
+#include <MountedPacks.hpp>
+#include <PalettedImage.hpp>
 #include <TempFolder.hpp>
 #include <VirtualFileSystem.hpp>
 
@@ -120,6 +122,34 @@ TEST_CASE("cook-pak cooks a loose pack into an archive the engine reads, keeping
   std::ranges::transform((*pak)->entries(), std::back_inserter(paths),
                          &dwe::assets::PakEntry::path);
   CHECK(paths == std::vector<std::string>{"map/start/background_day.png", "texture/ui/plain.ktx2"});
+}
+
+TEST_CASE(
+    "a technique's sheet with one palette reads the same from the loose pack and the cooked one") {
+  const TempFolder temp;
+  temp.write("content/base/pack.yaml", "id: base\nversion: 1.0.0\nlayer: base\n");
+  temp.write("content/base/effect/water_blit/texture.png", cookIndexedPng());
+  temp.write("content/base/effect/water_blit/texture_meta.yaml",
+             "png: indexed\npalettes:\n- \"0000 7fff\"\n");
+  const std::filesystem::path loose = temp.path() / "content/base";
+  const std::filesystem::path archive = temp.path() / "installed/base.pak";
+  const auto cooked = cookPakArchive(cookers(), loose, archive);
+  REQUIRE_MESSAGE(cooked.has_value(), cooked.error().message);
+
+  const auto id = dwe::assets::AssetId::parse("effect/water_blit/texture");
+  REQUIRE(id.has_value());
+  const dwe::assets::DiskFileSystem disk;
+  for (const std::string_view content : {"content", "installed"}) {
+    CAPTURE(content);
+    const std::array folders{temp.path() / content};
+    const auto mounted = dwe::assets::mountPackFolders(disk, folders);
+    REQUIRE_MESSAGE(mounted.has_value(), mounted.error().message);
+    const auto sheet = dwe::assets::readPalettedImage(mounted->files, *id);
+    REQUIRE_MESSAGE(sheet.has_value(), sheet.error().message);
+    CHECK(sheet->indexed.indices == std::vector<std::uint8_t>(4, 1));
+    REQUIRE(sheet->palettes.size() == 1);
+    CHECK(sheet->palettes.front() == std::vector<std::uint16_t>{0x0000, 0x7FFF});
+  }
 }
 
 TEST_CASE("cook-pak keeps the archive there when it fails, and refuses where it cannot write") {

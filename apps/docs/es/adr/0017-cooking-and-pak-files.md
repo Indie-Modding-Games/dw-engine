@@ -44,7 +44,7 @@ dependencias que hacen falta para ellos.
 - **Paletas que se eligen al jugar, tal cual.** Un PNG indexado se copia también como PNG, con sus índices y su
   paleta, si su YAML lateral muestra que el juego dibuja los mismos píxeles con más de una fila de CLUT:
   - lista **más de una paleta** (`palettes`): las texturas de los Digimon, cuyas primitivas eligen cada una su fila;
-    las de los efectos; los TIM de varias paletas; o
+    los TIM de varias paletas; o
   - es un **TIM de mapa con CLUT** (`source` acaba en `.MAP`): cada sprite del mapa elige su fila (`clut` en
     `data.yaml`); −1 es la fila 480, la de la hora del día, así que el mismo TIM se ve con la paleta de día, de
     atardecer o de noche.
@@ -55,7 +55,11 @@ dependencias que hacen falta para ellos.
   mapa; desde entonces la regla parte del lector de cada tipo de asset. «Decidido por el manager, 2026-10-21»: se
   mantiene que los PNG indexados de una sola paleta cuyo lector lee colores (cartas, texturas sueltas) se cocinen a
   UASTC; una imagen sigue en PNG exactamente cuando su lector lee los índices o los píxeles exactos (`PngOnlyImages`),
-  y todas las demás pueden ser KTX2. **Esta regla es la interpretación del responsable de la integración**, no una
+  y todas las demás pueden ser KTX2.
+  **Corrección (2026-12-22):** las hojas de las técnicas (`effect/<técnica>/texture`) y la compartida de los destellos
+  también se leen por sus índices, y las de una sola paleta se cocinaban: 26 técnicas y 15 destellos eran invisibles en
+  un juego instalado. Ahora están en la lista, y el lector rechaza una imagen que no esté ([KTX2](../formats/ktx2.md)).
+  **Esta regla es la interpretación del responsable de la integración**, no una
   decisión del usuario: el usuario decidió que las texturas cocinadas son UASTC, y qué imagen es una textura y cuál
   guarda una paleta que se elige al jugar lo decidió el responsable a partir de los metadatos. El usuario la puede
   revisar; si el motor llega a dibujar las paletas de otra forma (por ejemplo, componiendo cada variante al cocinar),

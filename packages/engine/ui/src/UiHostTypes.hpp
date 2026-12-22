@@ -15,7 +15,7 @@ namespace dwe::ui {
 // reader, asset ids and RGBA images (ui_classify.yaml host_values). None of them holds state; what
 // does (files, texts, drawing, input, the clock, the log) comes through the host interfaces.
 using assets::AssetId;
-using assets::decodePng;
+using assets::decodeExactPng;
 using assets::Image;
 using assets::YamlReader;
 using core::Error;

@@ -2,11 +2,11 @@
 
 #include <AssetId.hpp>
 #include <AssetsImage.hpp>
-#include <AssetsImagePalettes.hpp>
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
 #include <IndexedImage.hpp>
 #include <MapImages.hpp>
+#include <PalettedImage.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <cstddef>
@@ -40,31 +40,20 @@ constexpr std::size_t PixelBytes = 4;
 // STP at SemiTransparentAlpha so a semi-transparent sprite mixes them (colorFromOriginal).
 core::Result<PalettedSheet> readPalettedSheet(const assets::VirtualFileSystem& files,
                                               std::string_view image, std::int32_t palette) {
-  auto png = assets::AssetId::parse(image);
-  auto meta = assets::AssetId::parse(std::format("{}{}", image, assets::ImageMetaSuffix));
-  if (!png || !meta) {
-    return std::unexpected{!png ? png.error() : meta.error()};
+  const auto id = assets::AssetId::parse(image);
+  if (!id) {
+    return std::unexpected{id.error()};
   }
-  auto pngBytes = files.read(*png);
-  auto metaBytes = files.read(*meta);
-  if (!pngBytes || !metaBytes) {
-    return std::unexpected{!pngBytes ? pngBytes.error() : metaBytes.error()};
+  auto sheet = assets::readPalettedImage(files, *id);
+  if (!sheet) {
+    return std::unexpected{sheet.error()};
   }
-  auto indexed = assets::decodeIndexedPng(*pngBytes);
-  if (!indexed) {
-    return std::unexpected{indexed.error()};
+  if (palette < 0 || std::cmp_greater_equal(palette, sheet->palettes.size())) {
+    return core::fail(std::format("no palette {} of {}", palette, sheet->palettes.size()));
   }
-  std::string metaText{reinterpret_cast<const char*>(metaBytes->data()), metaBytes->size()};
-  auto palettes = assets::parseImagePalettes(metaText);
-  if (!palettes) {
-    return std::unexpected{palettes.error()};
-  }
-  if (palette < 0 || std::cmp_greater_equal(palette, palettes->size())) {
-    return core::fail(std::format("no palette {} of {}", palette, palettes->size()));
-  }
-  return PalettedSheet{.indexed = std::move(*indexed),
-                       .meta = std::move(metaText),
-                       .palette = std::move(palettes->at(static_cast<std::size_t>(palette)))};
+  return PalettedSheet{.indexed = std::move(sheet->indexed),
+                       .meta = std::move(sheet->meta),
+                       .palette = std::move(sheet->palettes.at(static_cast<std::size_t>(palette)))};
 }
 
 // A paletted image of the content with a row of its CLUT (its _meta palettes), its colours with

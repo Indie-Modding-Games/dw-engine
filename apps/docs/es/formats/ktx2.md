@@ -18,16 +18,24 @@ Primero, por el tipo de asset: los IDs de la lista `assets::PngOnlyImages`
 es una entrada más de la tabla, y lo que declare el `_meta` de la imagen solo puede eximir una imagen que la tabla
 nombra (hoy nada la exime), nunca añadirla. Son los fondos de mapa (`map/<id>/background_*`, sin YAML lateral: la hora
 del día elige su paleta y los sprites con `clut` −1 la usan), las páginas de textura de los mapas
-(`map/<id>/texture8/NNN`, `texture4/NNN`), también los de los mapas de un mod (`map/<paquete>/<nombre>/...`), y el atlas
-de la fuente de mapa de bits (`font/<nombre>`, del que la UI lee el alfa exacto de cada píxel). `dwx validate` y
+(`map/<id>/texture8/NNN`, `texture4/NNN`), también los de los mapas de un mod (`map/<paquete>/<nombre>/...`), las hojas
+de las técnicas (`effect/<técnica>/texture`) y las que comparten combates y escenas (`texture/etcdat/spot256`, la de los
+destellos, y unas pocas más), el panel del reloj y las imágenes del título de la apariencia original, y el atlas de la
+fuente de mapa de bits (`font/<nombre>`, del que la UI lee el alfa exacto de cada píxel). `dwx validate` y
 `dwe-game --check-content` rechazan para esos IDs cualquier fichero que no sea un PNG que su lector lea (indexado, para
-los de mapa).
+todos menos la fuente).
+
+El juego las lee con `assets::readPalettedImage` o `assets::decodeExactPng`, que preguntan a la
+misma regla: una imagen que la cocina convertiría falla ahí también desde un paquete suelto, con un mensaje que nombra
+`PngOnlyImages`. Hasta el 2026-12-22 cada lector decodificaba el PNG por su cuenta, así que las hojas de 26
+técnicas y los destellos de 15 funcionaban en desarrollo y eran invisibles en un juego instalado. Las imágenes de un mod (capa
+`mods` y superiores) se leen como están.
 
 Después, por el YAML lateral (`<id>_meta.yaml`, el que escribe `dwx extract` para cada TIM). Un PNG **indexado**
 (tipo de color 3) se copia tal cual, como PNG, si su YAML lateral:
 
 - lista **más de una paleta** en `palettes`, es decir, la CLUT tiene varias filas para los mismos píxeles: las
-  texturas de los Digimon (cada primitiva del modelo elige su fila), las de los efectos y los TIM de varias paletas;
+  texturas de las criaturas (cada primitiva del modelo elige su fila) y los TIM de varias paletas;
   o
 - es un **TIM de mapa con CLUT** (`source` acaba en `.MAP` y tiene `clut_rect`): cada sprite del mapa elige su fila
   (`clut` en `data.yaml`; −1 es la fila 480, que cambia con la hora del día), así que aunque la CLUT del TIM tenga

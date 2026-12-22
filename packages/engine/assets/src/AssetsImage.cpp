@@ -1,10 +1,14 @@
 #include <AssetsImage.hpp>
+#include <AssetsPngOnlyImages.hpp>
+#include <CoreMessage.hpp>
 
 #include <lodepng.h>
 
 #include <algorithm>
 #include <format>
 #include <span>
+
+#include "messages.hpp"
 
 namespace dwe::assets {
 
@@ -47,6 +51,13 @@ core::Result<Image> decodePng(std::span<const std::byte> png) {
   return Image{.width = width,
                .height = height,
                .pixels = std::vector<std::byte>(decoded.begin(), decoded.end())};
+}
+
+core::Result<Image> decodeExactPng(const AssetId& id, std::span<const std::byte> png) {
+  if (pngReadingOf(id, nullptr) != PngReading::ExactPixels) {
+    return core::fail(core::formatMessage(messages::UndeclaredPngImage, id.str()));
+  }
+  return decodePng(png);
 }
 
 core::Result<std::vector<std::byte>> encodePng(const Image& image) {

@@ -31,7 +31,8 @@ struct IndexedImage {
 };
 
 // Decodes a palette PNG of 1, 2, 4 or 8 bits per pixel to one index per byte, with its PLTE and
-// tRNS as the palette. Fails for PNGs without a palette.
+// tRNS as the palette. Fails for PNGs without a palette. Read an image of the packs with
+// readPalettedImage (PalettedImage.hpp), which refuses one the cook would turn into a texture.
 core::Result<IndexedImage> decodeIndexedPng(std::span<const std::byte> png);
 
 // Turns indices into RGBA with a palette; an index past the end of the palette gives transparent
