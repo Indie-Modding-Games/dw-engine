@@ -1273,7 +1273,9 @@ route says `language_first: true`). At startup the game also publishes `title.sk
 asks for the skin box with `title_skin_picker`; only the first time in each run) and, when returning from it, `title.after_skin_picker` (straight to "Press
 Start", without asking the language again). With a save written after the ending it publishes `save.cleared` (the
 New Game+ entry shows and sends `new_game_plus`), and `title.after_ending` right after the ending (the menu starts on
-that entry). The title screen's questions
+that entry). `title.hour` is the hour of the player's computer (0 to 23), for a skin whose first screen changes with the
+time of day: the pixel art and DevVago ones show dawn from 5, day from 8, sunset from 17 and night from 20. The title
+screen's questions
 carry `dialog.at_title`, and the original-look skin draws them with its box over the list.
 
 **Documented improvements** (optional, on purpose): with saved games the cursor starts on CONTINUE GAME

@@ -15,7 +15,7 @@ core::Result<void> writeScreenshot(rhi::CapturedImage captured, const std::files
 core::Result<void> writeCapturedFrame(core::Result<rhi::CapturedImage> captured,
                                       const std::filesystem::path& path);
 
-// The local time now: the names of screenshots and bug reports.
+// The local time now: the names of screenshots and bug reports, and the title's hour.
 [[nodiscard]] std::tm localNow();
 
 } // namespace dwe::app
