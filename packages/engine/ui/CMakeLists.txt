@@ -12,10 +12,16 @@ dwe_add_module(ui
         src/DpScale.cpp
         src/ImageReference.cpp
         src/Ui.cpp
+        src/UiAnswerDesk.cpp
         src/UiBackendChoice.cpp
         src/UiBackendHost.cpp
+        src/UiContractCrossing.cpp
         src/UiContractKeys.cpp
+        src/UiContractLookup.cpp
+        src/UiContractScreens.cpp
+        src/UiContractOutbox.cpp
         src/UiContractStore.cpp
+        src/UiContractTypes.cpp
         src/UiHostServices.cpp
         src/UiHostViews.cpp
         src/UiInputFeed.cpp

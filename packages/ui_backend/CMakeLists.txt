@@ -21,3 +21,13 @@ if(BUILD_TESTING)
     add_test(NAME "ui backend: dwe_ui_backend.h compiles as C99 on the desktop and T0 profiles"
         COMMAND dwe_ui_backend_c99_tests)
 endif()
+# The recording backend as the library a UI pack can name (dwe_ui_plugin_smoke opens it).
+if(BUILD_TESTING)
+    add_library(dwe_ui_recording_plugin MODULE tests/plugin/RecordingPlugin.cpp)
+    target_link_libraries(dwe_ui_recording_plugin PRIVATE dwe::ui_backend)
+    target_compile_definitions(dwe_ui_recording_plugin PRIVATE DWE_UI_BACKEND_BUILD_DLL)
+    set_target_properties(dwe_ui_recording_plugin PROPERTIES PREFIX "" OUTPUT_NAME recording_backend
+        LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/plugin)
+    dwe_apply_options(dwe_ui_recording_plugin)
+    dwe_add_to_package_tests(dwe_ui_recording_plugin)
+endif()

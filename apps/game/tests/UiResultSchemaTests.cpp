@@ -13,6 +13,7 @@
 #include <string_view>
 #include <vector>
 
+#include "ContractValues.hpp"
 #include "GamePackUi.hpp"
 
 namespace dwe::app {
@@ -63,26 +64,11 @@ std::vector<const UiContractEntry*> tableQueries() {
   return found;
 }
 
-// A value for each parameter of a query's signature.
-std::string argumentsFor(std::string_view signature) {
-  const std::string_view parameters = signature.substr(1, signature.find(')') - 1);
-  std::string written;
-  for (const auto parameter : std::views::split(parameters, ',')) {
-    const std::string_view text{parameter.begin(), parameter.end()};
-    if (text.empty()) {
-      continue;
-    }
-    const bool isText = text.contains("string") || text.contains('"');
-    written += std::format("{}{}", written.empty() ? "" : ", ", isText ? "\"1\"" : "1");
-  }
-  return written;
-}
-
 std::string probeDocument() {
   std::string queries = "queries = {\n";
   for (const UiContractEntry* query : tableQueries()) {
     queries += std::format("  [\"{0}\"] = function() return {0}({1}) end,\n", query->name,
-                           argumentsFor(query->signature));
+                           test::writtenArguments(query->signature));
   }
   return std::format("<rml><head><script>\n{}}}\n{}</script></head><body><p id=\"rows\"/></body>"
                      "</rml>",
@@ -212,54 +198,14 @@ void checkQueries(const QueryProbe& probe) {
   }
 }
 
-ui::UiValue valueFor(const UiContractEntry& entry, std::string_view text) {
-  switch (entry.value) {
-  case UiValueKind::Boolean:
-    return true;
-  case UiValueKind::Number:
-    return 2.0;
-  default:
-    return std::string{text};
-  }
-}
-
-// The name with its placeholders filled, each from 0 to 3.
-std::vector<std::string> filledNames(std::string_view name) {
-  std::vector<std::string> names{std::string{name}};
-  while (names.front().contains('<')) {
-    std::vector<std::string> filled;
-    for (const std::string& open : names) {
-      const std::size_t from = open.find('<');
-      const std::size_t length = open.find('>') + 1 - from;
-      for (const char digit : {'0', '1', '2', '3'}) {
-        filled.push_back(std::string{open}.replace(from, length, 1, digit));
-      }
-    }
-    names = std::move(filled);
-  }
-  return names;
-}
-
-// Every setting of the contract set.
-void fillSettings(ui::Ui& ui, std::string_view text) {
-  for (const UiContractEntry& entry : contract::gameUiContract()) {
-    if (entry.kind != UiContractKind::Setting && entry.kind != UiContractKind::Option) {
-      continue;
-    }
-    for (const std::string& name : filledNames(entry.name)) {
-      ui.setSetting(name, valueFor(entry, text));
-    }
-  }
-}
-
 } // namespace
 
 TEST_CASE("every query that gives a table gives the fields its contract entry says") {
   const QueryProbe probe;
   checkQueries(probe);
-  fillSettings(*probe.game.ui, "x");
+  test::fillSettings(*probe.game.ui, "x");
   checkQueries(probe);
-  fillSettings(*probe.game.ui, "1");
+  test::fillSettings(*probe.game.ui, "1");
   checkQueries(probe);
 }
 

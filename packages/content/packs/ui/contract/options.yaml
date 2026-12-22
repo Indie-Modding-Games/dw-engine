@@ -16,8 +16,8 @@ entries:
   - kind: Query
     name: "options.value_of"
     value: Any
-    signature: "(option: table, value: any): any"
-    summary: "The value an option takes for a published value, by its rules as options.list() gives them (min and max, values, or on and off): a number rounded and kept from min to max, one of its values, or true or false; its default for any other value."
+    signature: "(option: table|string, value: any): any"
+    summary: "The value an option (its name, or one of options.list()) takes for a published value, by its rules as options.list() gives them (min and max, values, or on and off): a number rounded and kept from min to max, one of its values, or true or false; its default for any other value."
   - kind: Action
     name: "options.set"
     value: Boolean

@@ -148,11 +148,11 @@ BackendCreate chooseBackend(std::span<const LinkedBackend> linked, const Backend
     }
     const LinkedBackend& fallback = linked.front();
     if (wish.backend.empty() || wish.backend == fallback.name) {
-      return tableBackend(fallback.entry)(desc);
+      return tableBackend(fallback.entry, {}, wish.backend)(desc);
     }
     Result<BackendPlugin> wanted = wishedEntry(linked, wish);
     Result<std::unique_ptr<Backend>> made =
-        wanted ? tableBackend(wanted->entry, wanted->library)(desc)
+        wanted ? tableBackend(wanted->entry, wanted->library, wish.backend)(desc)
                : Result<std::unique_ptr<Backend>>{std::unexpected{wanted.error()}};
     if (made) {
       return made;

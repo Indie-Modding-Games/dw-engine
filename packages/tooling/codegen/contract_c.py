@@ -45,6 +45,10 @@ extern "C" {
 enum dwe_ui_entry_id {
 ${enumerators}};
 
+/* A screen by its index, which the core and screen tables take. */
+enum dwe_ui_screen_id {
+${screen_enumerators}};
+
 extern const dwe_ui_contract dwe_ui_contract_table;
 
 #ifdef __cplusplus
@@ -67,6 +71,7 @@ class Described:
     bounds: tuple[int, ...]
     tiers: int
     sets: tuple[int, ...] = ()
+    value_set: int = 0
 
 
 def fail(why: str) -> None:
@@ -126,6 +131,11 @@ def placeholder_sets(entry, sets: dict) -> tuple[int, ...]:
     return tuple(found)
 
 
+def value_set(entry, sets: dict) -> int:
+    """The id set of an enum value as its index in the sorted sets + 1; 0 when it is no enum."""
+    return sorted(sets).index(entry.fields.id_set) + 1 if entry.fields.id_set else 0
+
+
 def describe(ids: dict, entries: list, screens: list[str], sets: dict) -> list[Described]:
     ordered = sorted((ids[(entry.screen, entry.kind, entry.name)], entry) for entry in entries)
     named = symbols(ordered)
@@ -137,17 +147,18 @@ def describe(ids: dict, entries: list, screens: list[str], sets: dict) -> list[D
         desktop, t0 = value_kinds(entry)
         tiers = sum(TIER_BITS[tier] for tier in entry.fields.tiers)
         described.append(Described(entry_id, entry, tuple(named[entry_id]), screens.index(entry.screen), desktop, t0,
-                                   bounds, tiers, placeholder_sets(entry, sets)))
+                                   bounds, tiers, placeholder_sets(entry, sets), value_set(entry, sets)))
     return described
 
 
-def contract_hash(described: list[Described], retired: list[int], sets: dict) -> int:
-    """FNV-1a of what a backend relies on: ids, names, kinds, values, bounds, tiers and the id sets."""
+def contract_hash(described: list[Described], retired: list[int], sets: dict, screens: list[str]) -> int:
+    """FNV-1a of what a backend relies on: ids, names, kinds, values, bounds, tiers, the id sets and the screens."""
     rows = [f"{d.id}|{d.entry.screen}|{d.entry.kind}|{d.entry.name}|{d.value_kind}|{d.bounds}|{d.tiers}|"
-            f"{d.entry.fields.rate}" for d in described]
+            f"{d.entry.fields.rate}|{d.entry.fields.id_set}" for d in described]
     rows += [f"result|{entry_id}|{result}" for entry_id, result in results_of(described)]
     rows += [f"retired|{entry_id}" for entry_id in retired]
     rows += [f"set|{name}|{','.join(found.values)}|{found.maximum}" for name, found in sorted(sets.items())]
+    rows += [f"screen|{index}|{name}" for index, name in enumerate(screens)]
     value = FNV_OFFSET
     for byte in "\n".join(rows).encode("utf-8"):
         value = ((value ^ byte) * FNV_PRIME) & 0xFFFFFFFF
@@ -155,7 +166,9 @@ def contract_hash(described: list[Described], retired: list[int], sets: dict) ->
 
 
 def results_of(described: list[Described]) -> list[tuple[int, contract_results.Result]]:
-    return [(d.id, d.entry.result) for d in described if d.entry.result]
+    """What each query and action gives as a table, and the table of each event."""
+    results = [(d.id, contract_results.EVENT if d.entry.kind == "Event" else d.entry.result) for d in described]
+    return [(entry_id, result) for entry_id, result in results if result]
 
 
 def t0_entries(described: list[Described]) -> list[Described]:
@@ -187,7 +200,9 @@ def header(described: list[Described], screens: list[str], hash_value: int) -> s
     return HEADER.substitute(
         generated=GENERATED, hash=f"{hash_value:08X}", count=len(described), t0=len(t0_entries(described)),
         last=max((d.id for d in described), default=0), screens=len(screens), budget=T0_BUDGET_BYTES,
-        enumerators="".join(f"  DWE_UI_ENTRY_{upper_snake(list(d.words))} = {d.id},\n" for d in described))
+        enumerators="".join(f"  DWE_UI_ENTRY_{upper_snake(list(d.words))} = {d.id},\n" for d in described),
+        screen_enumerators="".join(f"  DWE_UI_SCREEN_{name.upper()} = {index},\n"
+                                   for index, name in enumerate(screens)))
 
 
 def shared_type_lines() -> list[str]:
@@ -230,8 +245,8 @@ def desktop_table(described: list[Described], screens: list[str], sets: dict | N
     rows = "".join(desktop_row(d) for d in described)
     names = "".join(f"    {c_string(screen)},\n" for screen in screens)
     set_values, set_rows = id_set_tables(sets)
-    with_ids = [d for d in described if any(d.sets)]
-    entry_sets = "".join(f"    {{{d.id}, {{{', '.join(str(s) for s in [*d.sets, 0, 0, 0][:3])}}}, 0}},\n"
+    with_ids = [d for d in described if any(d.sets) or d.value_set]
+    entry_sets = "".join(f"    {{{d.id}, {{{', '.join(str(s) for s in [*d.sets, 0, 0, 0][:3])}}}, {d.value_set}}},\n"
                          for d in with_ids)
     set_array = f"constexpr dwe_ui_id_set IdSets[]{{\n{set_rows}}};\n\n" if sets else ""
     entry_array = f"constexpr dwe_ui_entry_sets EntrySets[]{{\n{entry_sets}}};\n\n" if with_ids else ""

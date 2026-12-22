@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import contract_c  # noqa: E402
 import contract_ids  # noqa: E402
+import contract_results  # noqa: E402
 import contract_yaml  # noqa: E402
 import ui_contract  # noqa: E402
 
@@ -66,6 +67,11 @@ entries:
     name: "bird.speed"
     value: Boolean
     summary: "The same name on another screen."
+"""
+SHOWN = """screens:
+  - name: nest
+    summary: "Where it sleeps."
+    uses: [bird]
 """
 REPOSITORY = Path(__file__).resolve().parents[4]
 
@@ -142,6 +148,41 @@ class IdTests(unittest.TestCase):
         self.assertEqual(contract_ids.lost_since(old, old), [])
 
 
+class ScreenTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.folder = Folder()
+        self.addCleanup(self.folder.temporary.cleanup)
+
+    def show(self, text: str) -> None:
+        self.folder.index.write_text(INDEX + text, encoding="utf-8")
+
+    def test_a_shown_screen_goes_after_the_locked_ones_and_keeps_its_index(self) -> None:
+        self.folder.run("ids")
+        self.show(SHOWN)
+        self.assertEqual(self.folder.run("ids", "--check")[0], 1)
+        self.assertEqual(self.folder.run("ids")[0], 0)
+        self.assertEqual(contract_ids.read_screens(self.folder.lock), ["bird", "nest"])
+        (self.folder.root / "contract" / "perch.yaml").write_text(SECOND, encoding="utf-8")
+        self.show("  - contract/perch.yaml\n" + SHOWN)
+        self.assertEqual(self.folder.run("ids")[0], 0)
+        self.assertEqual(contract_ids.read_screens(self.folder.lock), ["bird", "nest", "perch"])
+        out = self.folder.root / "out"
+        self.assertEqual(self.folder.run("cpp", "--out", str(out))[0], 0)
+        self.assertIn("  DWE_UI_SCREEN_NEST = 1,\n", (out / "dwe_ui_contract.h").read_text(encoding="utf-8"))
+
+    def test_a_lock_from_before_the_screens_had_lines_keeps_their_order(self) -> None:
+        old = "1\tperch\tSetting\ta\n2\tbird\tSetting\ta\n3\tperch\tSetting\tb\n"
+        self.assertEqual(contract_ids.parse_screens(old, "old"), ["perch", "bird"])
+        self.assertEqual(contract_ids.moved_screens(["perch", "bird"], ["perch", "nest", "bird"]), ["screen\t1\tbird"])
+
+    def test_a_shown_screen_that_does_not_read_fails(self) -> None:
+        for wrong in (SHOWN.replace("nest", "bird"), SHOWN.replace("[bird]", "[fish]"),
+                      SHOWN.replace("    uses: [bird]\n", "")):
+            self.show(wrong)
+            with self.subTest(wrong=wrong):
+                self.assertEqual(self.folder.run("ids")[0], 1)
+
+
 class FieldTests(unittest.TestCase):
     def test_typed_fields_and_their_defaults(self) -> None:
         folder = Folder(second=SECOND)
@@ -189,6 +230,14 @@ class ResultTests(unittest.TestCase):
         self.assertIn("in two ways", self.refused("perch?.kind", "perch.kind"))
         self.assertIn("set twice", self.refused("y:real", "x:real"))
         self.assertIn("is a lowercase name", self.refused("seeds*4", "seeds*many"))
+        self.assertIn("at most 3 lists", self.refused("seeds*4.count:int", "seeds*4.pods*2.rows*2.marks*2:int"))
+
+    def test_the_events_share_one_set_of_fields(self) -> None:
+        event = contract_results.EVENT
+        row = contract_results.Result((contract_results.Field("x", "INT"),))
+        heads, placed = contract_results.flattened([(3, event), (5, row), (9, event)])
+        self.assertEqual([first for _, _, first in heads], [0, 3, 0])
+        self.assertEqual([found.name for found, _ in placed], ["version", "name", "value", "x"])
 
 
 class OutputTests(unittest.TestCase):
@@ -244,6 +293,7 @@ class OutputTests(unittest.TestCase):
         text = out.read_text(encoding="utf-8")
         self.assertIn('  "bird.row.<n>.<id>": "label" | "value";\n', text)
         self.assertIn('  "bird/Setting/bird.speed": 1;\n', text)
+        self.assertIn('  "perch": 1;\n', text)
         self.assertEqual(text.count('"bird.speed": '), 1)
         self.assertEqual(self.folder.run("ts", "--out", str(out), "--check")[0], 0)
 

@@ -75,3 +75,17 @@ if(BUILD_TESTING)
         DWE_TEST_BACKEND_PLUGIN="$<TARGET_FILE_NAME:dwe_ui_test_backend_plugin>"
         DWE_TEST_OTHER_CONTRACT_PLUGIN="$<TARGET_FILE_NAME:dwe_ui_test_other_contract_plugin>")
 endif()
+# A program that opens a backend's library as the game does, with no window, content or test framework, so the same
+# check runs on a computer without the sources.
+if(BUILD_TESTING)
+    add_executable(dwe_ui_plugin_smoke tests/plugin/PluginSmoke.cpp)
+    target_link_libraries(dwe_ui_plugin_smoke PRIVATE dwe::ui_contract)
+    target_compile_definitions(dwe_ui_plugin_smoke
+        PRIVATE DWE_PLUGIN_SMOKE_LIBRARY="$<TARGET_FILE_NAME:dwe_ui_recording_plugin>")
+    add_dependencies(dwe_ui_plugin_smoke dwe_ui_recording_plugin)
+    dwe_apply_options(dwe_ui_plugin_smoke)
+    dwe_add_to_package_tests(dwe_ui_plugin_smoke)
+    add_test(NAME "ui contract: the recording backend runs from a shared library"
+        COMMAND dwe_ui_plugin_smoke $<TARGET_FILE:dwe_ui_recording_plugin>)
+    dwe_label_tests("ui contract: the recording backend runs from a shared library")
+endif()

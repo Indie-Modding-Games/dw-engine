@@ -183,4 +183,14 @@ void PlatformShell::close() {
   device_.reset();
 }
 
+UiStage uiStage(PlatformShell& shell) {
+  return {.size = shell.window().pixelSize(),
+          .renderer = &shell.uiRenderer(),
+          .files = shell.content().files(),
+          .texts = shell.texts(),
+          .display = shell.display(),
+          .leftOutUiAddons = shell.content().leftOutUiAddonArchives(),
+          .loadReport = shell.loadReport()};
+}
+
 } // namespace dwe::app

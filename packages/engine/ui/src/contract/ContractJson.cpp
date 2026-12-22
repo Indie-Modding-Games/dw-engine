@@ -108,7 +108,8 @@ std::string jsonString(std::string_view text) {
   return quoted + '"';
 }
 
-std::string contractJson(std::span<const UiContractEntry> contract) {
+std::string contractJson(std::span<const UiContractEntry> contract,
+                         std::span<const UiContractScreen> shown) {
   std::string text =
       std::format("{{\n  \"version\": {},\n  \"screens\": {{", jsonString(contractVersionText()));
   const std::vector<std::string_view> screens = contractScreens(contract);
@@ -117,7 +118,17 @@ std::string contractJson(std::span<const UiContractEntry> contract) {
     text += jsonScreen(contract, screens[screen]);
     text += "\n    ]";
   }
-  return text + "\n  }\n}\n";
+  text += "\n  }";
+  if (!shown.empty()) {
+    text += ",\n  \"screens_without_entries\": {";
+    for (const UiContractScreen& screen : shown) {
+      text += std::format("{}\n    {}: {{\"summary\": {}, \"uses\": {}}}",
+                          &screen == shown.data() ? "" : ",", jsonString(screen.name),
+                          jsonString(screen.summary), jsonString(screen.uses));
+    }
+    text += "\n  }";
+  }
+  return text + "\n}\n";
 }
 
 } // namespace dwe::ui

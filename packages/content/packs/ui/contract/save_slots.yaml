@@ -1,6 +1,10 @@
 # The title's save slots (apps/game: flow/title/TitleScreen.cpp).
 screen: save_slots
 entries:
+  - kind: Argument
+    name: "fresh"
+    value: Boolean
+    summary: "The main menu opened the slots (a new game, continue or erase), so they start over."
   - kind: Command
     name: "choose_slot"
     value: Text

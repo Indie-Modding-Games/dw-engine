@@ -25,6 +25,10 @@ public:
   UiBackendHost& operator=(UiBackendHost&&) = delete;
   ~UiBackendHost();
 
+  // The backend is about to end, and its screens with it: the game answers and takes nothing more
+  // (ContractState::close). The backend's destroy may still call every host table.
+  void close() { state_.contract.close(); }
+
   // What the backend starts with.
   [[nodiscard]] const BackendDesc& backendDesc() const { return backend_; }
   // The input UiFrame::tick hands the backend.

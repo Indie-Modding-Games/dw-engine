@@ -36,6 +36,12 @@ enum class StepKind : std::uint8_t {
   Addon,
 };
 
+// An argument of a screen or a field of an event, with its text kept.
+struct StepField {
+  dwe_ui_key key{};
+  OwnedValue value{};
+};
+
 struct Step {
   StepKind kind = StepKind::Update;
   dwe_ui_key key{};
@@ -44,6 +50,8 @@ struct Step {
   // modal.
   std::uint32_t number = 0;
   std::string text{};
+  // What a screen was opened with, or an event's table.
+  std::vector<StepField> fields{};
 };
 
 // A command, report or cue a test queued, sent to the host on the next update.
@@ -101,7 +109,7 @@ public:
   // What the C table's calls do.
   void settingsChanged(std::span<const dwe_ui_key> keys);
   void update();
-  void openScreen(std::uint32_t screen, bool modal);
+  void openScreen(std::uint32_t screen, bool modal, std::vector<StepField> arguments);
   void closeScreen(std::uint32_t screen);
   [[nodiscard]] bool modal() const { return !recorded_.modal.empty(); }
   void record(Step step) { recorded_.log.push_back(std::move(step)); }

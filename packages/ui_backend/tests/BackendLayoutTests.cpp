@@ -26,7 +26,7 @@ static_assert(offsetof(dwe_ui_host, user) == 16);
 static_assert(offsetof(dwe_ui_backend_api, info) == 8);
 static_assert(offsetof(dwe_ui_frame_api, event) == 8);
 static_assert(offsetof(dwe_ui_screen_api, open) == 8);
-static_assert(Abi == 0x10002U);
+static_assert(Abi == 0x10003U);
 
 TEST_CASE("a key packs into one number and back") {
   const dwe_ui_key key{.entry = 1163, .index = {3, 0, 65535}};

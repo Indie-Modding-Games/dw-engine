@@ -88,10 +88,18 @@ function options.list()
   return list
 end
 
--- The value an option takes for a published value, by the option's rules (its min and max, its
--- values or on and off, as options.list() gives them): a number rounded and kept inside min and
--- max, one of its values, or true or false; its default for any other value.
+-- The value an option (its name, or one of options.list()) takes for a published value, by its
+-- rules (its min and max, its values or on and off, as options.list() gives them): a number rounded
+-- and kept inside min and max, one of its values, or true or false; its default for any other
+-- value. nil for a name the game does not have.
 function options.value_of(option, value)
+  if type(option) == "string" then
+    local named = descriptor(option)
+    if named == nil then
+      return nil
+    end
+    option = listed(named)
+  end
   if option.min ~= nil then
     if type(value) ~= "number" then
       return option.default

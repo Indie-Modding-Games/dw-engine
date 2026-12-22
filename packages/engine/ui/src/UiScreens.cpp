@@ -6,6 +6,10 @@
 
 namespace dwe::ui {
 
+bool UiScreens::takesDocuments() const {
+  return calls_.takesDocuments();
+}
+
 core::Result<void> UiScreens::loadDocument(std::string_view name, const assets::AssetId& document) {
   return calls_.loadDocument(name, document);
 }

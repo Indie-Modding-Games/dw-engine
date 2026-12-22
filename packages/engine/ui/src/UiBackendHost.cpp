@@ -7,6 +7,23 @@
 #include "messages.hpp"
 
 namespace dwe::ui {
+namespace {
+
+ContractScreens hostScreens(const UiDesc& desc) {
+  ContractScreens screens{desc.contract};
+  for (const UiScreenAlias& alias : desc.screenAliases) {
+    screens.addName(alias.screen, alias.contract);
+  }
+  return screens;
+}
+
+// The game's texts, or the host's own without them.
+const localization::Catalog* textsOf(const UiDesc& desc,
+                                     const std::optional<localization::Catalog>& own) {
+  return desc.texts != nullptr ? desc.texts : &*own;
+}
+
+} // namespace
 
 Result<std::unique_ptr<UiBackendHost>> UiBackendHost::create(const UiDesc& desc) {
   if (desc.files == nullptr) {
@@ -28,13 +45,17 @@ Result<std::unique_ptr<UiBackendHost>> UiBackendHost::create(const UiDesc& desc)
 
 UiBackendHost::UiBackendHost(const UiDesc& desc, std::optional<localization::Catalog> ownTexts)
     : ownTexts_{std::move(ownTexts)},
-      state_{.files = PackFiles{*desc.files, desc.engineCode},
-             .time = AppClock{desc.clock},
-             .texts = desc.texts != nullptr ? desc.texts : &*ownTexts_,
-             .input = InputFeed{desc.texts != nullptr ? desc.texts : &*ownTexts_},
-             .gfx = RendererGfx{desc.renderer, desc.cursor},
-             .contract = ContractStore{ContractKeys::interning(desc.contract)}},
-      tables_{hostTables(state_, state_.contract.keys().table())},
+      state_{
+          .files = PackFiles{*desc.files, desc.engineCode},
+          .time = AppClock{desc.clock},
+          .texts = textsOf(desc, ownTexts_),
+          .input = InputFeed{textsOf(desc, ownTexts_)},
+          .gfx = RendererGfx{desc.renderer, desc.cursor},
+          .contract = {.store = ContractStore{ContractKeys::interning(desc.contract)},
+                       .screens = hostScreens(desc),
+                       .crossing = ContractCrossing{textsOf(desc, ownTexts_)},
+                       .answers = AnswerDesk{desc.answers, desc.files, textsOf(desc, ownTexts_)}}},
+      tables_{hostTables(state_, state_.contract.store.keys().table())},
       backend_{.host = &tables_,
                .width = desc.width,
                .height = desc.height,

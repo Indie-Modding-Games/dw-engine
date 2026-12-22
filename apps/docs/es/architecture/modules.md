@@ -207,7 +207,7 @@ desde los de la plataforma. El arrastre con el dedo y la inercia sobre una lista
 
 ### El header C {#c-header}
 
-`packages/ui_backend` guarda la ABI C entre el host y un backend de UI: `dwe_ui_backend.h` (ABI 1.2, `DWE_UI_ABI`), que
+`packages/ui_backend` guarda la ABI C entre el host y un backend de UI: `dwe_ui_backend.h` (ABI 1.3, `DWE_UI_ABI`), que
 incluye la mitad del host `dwe_ui_host.h`, y `dwe_ui_types.h`, las claves, los tipos de valor y de entrada y los
 descriptores del contrato, que el `dwe_ui_contract.h` generado incluye en vez de definirlos. Los tres son C99 simple que
 cualquier módulo, en C o C++, puede incluir; el target `dwe::ui_backend_abi` solo añade su carpeta. El lado del host es
@@ -217,23 +217,30 @@ backend es `dwe_ui_backend_api`: create, destroy y una subtabla por faceta de `u
 addons). La función de entrada de un backend (`dwe_ui_backend_entry_fn`) la rellena tras comprobar la versión mayor de
 la ABI del host, sus caps y el hash del contrato. Un `dwe_ui_dev_api` opcional reúne la inspección, la recarga y los
 scripts. Desde la ABI 1.1 `extension(name)` da las tablas que un backend añade además de las facetas;
-`dwe_ui_documents.h` (`dwe_ui_documents_1`) es la que da RmlUi, las llamadas de `ui::Backend` que hablan de
-documentos, skins, fuentes y addons por nombre, así que toda la superficie de RmlUi cruza el header C. Desde la ABI 1.2 la tabla del
+`dwe_ui_documents.h` (`dwe_ui_documents_1`) es la que da RmlUi, las llamadas de `ui::Backend` que hablan de documentos,
+skins, fuentes y addons por nombre, así que toda la superficie de RmlUi cruza el header C. Desde la ABI 1.2 la tabla del
 contrato también describe los resultados de sus consultas y acciones (`dwe_ui_result`, `dwe_ui_result_field`; ver
-[resultados](../modding/ui-api.md#results)). Los valores cruzan como `dwe_ui_value`: bool, entero, Q16.16, double y trozos UTF-8. El perfil T0
-(`DWE_UI_PROFILE_PS1`) quita los double y los textos. Las claves cruzan como `dwe_ui_key`, un id de entrada y hasta tres
-índices. Cada struct empieza por su `size`, así que una versión menor solo añade al final. `dwe_ui_backend_c99_tests`
+[resultados](../modding/ui-api.md#results)). Los valores cruzan como `dwe_ui_value`: bool, entero, Q16.16, double y
+trozos UTF-8. El perfil T0 (`DWE_UI_PROFILE_PS1`) quita los double y los textos. Las claves cruzan como `dwe_ui_key`, un
+id de entrada y hasta tres índices. Los argumentos con que se abre una pantalla llegan como `dwe_ui_field` con las
+claves de los argumentos de esa pantalla, y la tabla de un evento como campos cuya `key.entry` es el lugar del campo en
+`result_fields`, desde 1. Desde la ABI 1.3 un backend que nombra `DWE_UI_CAP_TYPED_VALUES` en sus `uses_caps` recibe las
+claves de texto, los enums, los assets y los números enteros y de punto fijo como esos tipos: un enum es su lugar en el
+conjunto de ids de la entrada (`dwe_ui_entry_sets::value_set`), y una clave de texto y un asset son ids que da el host
+(`id_of`, `id_text`). Un valor que no cabe en su tipo cruza tal cual, y cualquier otro backend recibe textos y doubles
+como antes. Cada struct empieza por su `size`, así que una versión menor solo añade al final. `dwe_ui_backend_c99_tests`
 compila el header como C99 en los dos perfiles y comprueba sus tamaños y offsets. El generador falla si los tipos de
 valor y de entrada que nombra no coinciden con `dwe_ui_types.h`.
 
 `DweUiBackend.hpp` es el lado C++, solo cabecera para que un backend fuera de dwe necesite solo esta carpeta: ayudas
-para valores y claves, `OwnedValue` (un valor que guarda su texto), `refusal` (por qué un backend no puede correr en un
-host) y `ui_backend::Instance`, que pide su tabla a una entrada, la comprueba, crea el backend y lo destruye consigo. El
-módulo `ui_backend` añade `RecordingBackend`, un backend que no dibuja nada: lee por la tabla del contrato del host los
-ajustes que el host dice que cambiaron, apunta pantallas, aspectos y eventos, y en el siguiente update manda los
-comandos, reportes y sonidos que un test dejó en cola. Sus scripts `eval` también los ponen en cola por nombre del
-contrato: `command`, `report` y `echo`, que manda un comando con el valor que tenía un ajuste la última vez que lo leyó.
-Su registro se reproduce en otro backend con `replay`. Su entrada estática es `dwe_ui_backend_entry_recording`.
+para valores y claves, `OwnedValue` (un valor que guarda su texto), `plainValue` (el texto o el número que un valor con
+tipo representa), `refusal` (por qué un backend no puede correr en un host) y `ui_backend::Instance`, que pide su tabla
+a una entrada, la comprueba, crea el backend y lo destruye consigo. El módulo `ui_backend` añade `RecordingBackend`, un
+backend que no dibuja nada: lee por la tabla del contrato del host los ajustes que el host dice que cambiaron, apunta
+pantallas, aspectos y eventos, y en el siguiente update manda los comandos, reportes y sonidos que un test dejó en cola.
+Sus scripts `eval` también los ponen en cola por nombre del contrato: `command`, `report` y `echo`, que manda un comando
+con el valor que tenía un ajuste la última vez que lo leyó. Su registro se reproduce en otro backend con `replay`. Su
+entrada estática es `dwe_ui_backend_entry_recording`.
 
 `ui::tableBackend(entry)` (`UiTableBackend.hpp`) es lo que `ui::createUi` recibe para correr un backend del header C:
 `ui::Backend` sobre la tabla que da la entrada, así que las llamadas del juego llegan al backend igual que a RmlUi. Los
@@ -252,6 +259,31 @@ da los bytes del host y los devuelve al terminar, y un texto más largo que el b
 vez y se sirve entero en la siguiente llamada. Los tests del contrato (`ui_contract_tests`) meten un ajuste y
 esperan el comando de vuelta tanto en el backend de grabación como en RmlUi.
 
+### Respuestas para un backend {#ui-answers}
+
+`dwe_ui_host::game` también responde las consultas del contrato y lanza sus acciones, así que un backend las tiene sin
+Lua y sin una segunda copia de la lógica. El módulo `ui_answers` corre los `ui/api/*.lua` del pack del juego, los mismos
+scripts que cargan los documentos de la UI clásica, en una VM de scripts del host: su `ui.setting` lee los ajustes del
+host, `ui.send` pone en cola un comando como lo haría el backend, y `text` es el catálogo del juego. `ui` solo conoce la
+interfaz (`UiContractAnswers.hpp`); la app entrega quien la crea en `UiDesc::answers`, y sin ella las dos llamadas
+fallan con un mensaje. La VM arranca la primera vez que un backend pide algo o, en uno sin la extensión de documentos,
+cambia un ajuste, así que la UI clásica nunca la paga.
+
+La `Ui` cierra el contrato antes de destruir el backend: las respuestas acaban y se sueltan las pantallas, así que una
+consulta, una acción, un comando o un reporte mandados desde el `destroy` del backend dan 0 y una línea en el log. Un
+ajuste se sigue leyendo, y también las demás tablas del host.
+
+Una respuesta cruza como filas (`dwe_ui_field`). `key.entry` es el lugar del campo en los `result_fields` del contrato,
+desde 1, o 0 para la respuesta misma, y `key.index` su lugar en cada lista que lo rodea, de fuera hacia dentro, desde 0
+(el generador rechaza más de 3 listas una dentro de otra). Una lista va antes que sus elementos como una fila
+`DWE_UI_V_TABLE` con cuántos son, y un registro como una con 1; un campo que falta no tiene fila, y `nil` ninguna. Una
+consulta con más filas que el sitio de quien llama dice cuántas necesita. Una acción da 1 cuando se pidió al juego, o 0 y
+el motivo. Una tabla donde el contrato dice un valor, o al revés, es un error que nombra el campo.
+
+Los mismos scripts dicen qué ajustes son eventos (`event_source`), y el host los dispara en un backend sin documentos
+cuando el ajuste cambia. Los tests del juego hacen cada consulta y acción por la tabla C, con los ajustes vacíos y
+llenos y con valores simples y con tipo, y comparan cada una con lo que recibe el Lua de los documentos.
+
 ### Backends enlazados y bibliotecas {#ui-plugins}
 
 La lista de CMake `DWE_UI_BACKENDS` (por defecto `rmlui`) nombra los backends que enlaza el juego; el primero es el
@@ -264,6 +296,13 @@ backend de otra versión mayor de la ABI, uno cuyo rango `ui_api` deja fuera la 
 otro contrato (`contract_hash` distinto de 0 o del del juego). Lo que no se puede cumplir nunca para el juego: una
 línea en el log dice por qué y corre el de serie. Los tests del contrato cargan una biblioteca de prueba pequeña en
 Linux y comprueban cada rechazo.
+
+`dwe_ui_plugin_smoke [biblioteca]` abre la biblioteca de un backend como lo hace el juego, por defecto el backend de
+grabación (`recording_backend`) junto al programa, le manda un ajuste y espera el comando que vuelve. No necesita
+ventana, contenido ni fuentes, así que el mismo programa comprueba el camino de los plugins en Windows: compila los dos
+con `PRESET=windows-cross packages/tooling/dev.sh build --target dwe_ui_plugin_smoke`, cópialos a una carpeta y córrelo.
+El programa enlaza todo el motor, así que un PC sin driver de Vulkan también necesita el `vulkan-1.dll` que la
+compilación deja a su lado.
 
 ## Límites {#limits}
 

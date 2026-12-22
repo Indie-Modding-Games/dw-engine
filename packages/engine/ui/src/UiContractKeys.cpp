@@ -1,4 +1,5 @@
 #include <CoreNumberText.hpp>
+#include <DweUiBackend.hpp>
 #include <UiContractKeys.hpp>
 
 #include <format>
@@ -26,14 +27,8 @@ std::vector<std::string_view> partsOf(std::string_view name) {
 
 // The id set of each placeholder of an entry, from the table's entry_sets.
 std::span<const std::uint8_t> setsOf(const dwe_ui_contract& contract, std::uint16_t entry) {
-  const std::span rows{contract.entry_sets, contract.entry_sets == nullptr
-                                                ? std::size_t{0}
-                                                : std::size_t{contract.entry_sets_count}};
-  const auto found = std::ranges::lower_bound(rows, entry, {}, &dwe_ui_entry_sets::entry);
-  if (found == rows.end() || found->entry != entry) {
-    return {};
-  }
-  return found->sets;
+  const dwe_ui_entry_sets* found = ui_backend::entrySetsOf(contract, entry);
+  return found == nullptr ? std::span<const std::uint8_t>{} : std::span{found->sets};
 }
 
 } // namespace
@@ -223,23 +218,6 @@ std::string ContractKeys::name(const dwe_ui_key& key) const {
     written += set.values[index];
   }
   return written;
-}
-
-std::optional<std::uint32_t> ContractKeys::screen(std::string_view name) const {
-  if (contract_ == nullptr) {
-    return std::nullopt;
-  }
-  for (std::uint32_t at = 0; at < contract_->screen_count; ++at) {
-    if (name == contract_->screens[at]) {
-      return at;
-    }
-  }
-  return std::nullopt;
-}
-
-std::string_view ContractKeys::screenName(std::uint32_t screen) const {
-  return contract_ != nullptr && screen < contract_->screen_count ? contract_->screens[screen]
-                                                                  : std::string_view{};
 }
 
 } // namespace dwe::ui

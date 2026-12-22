@@ -49,16 +49,7 @@ void pushOne(lua_State* state, const std::vector<std::string>& texts) {
 }
 
 UiValue toUiValue(const sol::stack_object& value) {
-  switch (value.get_type()) {
-  case sol::type::boolean:
-    return value.as<bool>();
-  case sol::type::number:
-    return value.as<double>();
-  case sol::type::string:
-    return std::string{value.as<std::string_view>()};
-  default:
-    return std::monostate{};
-  }
+  return script::plainValueAt(value.lua_state(), value.stack_index());
 }
 
 } // namespace dwe::ui::scripting

@@ -17,7 +17,7 @@ struct BridgeOverPacks {
               .texts = nullptr,
               .input = InputFeed{nullptr},
               .gfx = RendererGfx{nullptr, {}},
-              .contract = ContractStore{ContractKeys{}}},
+              .contract = {.store = ContractStore{ContractKeys{}}}},
         tables{hostTables(state, nullptr)}, host{tables} {}
 
   HostState state;

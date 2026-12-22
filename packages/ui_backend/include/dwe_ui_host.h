@@ -21,7 +21,7 @@ extern "C" {
  * The ABI is this header: a major breaks layout or meaning, a minor only appends. The contract's
  * own version (ui_api) is a different axis: what the game publishes, not how it is passed. */
 #define DWE_UI_ABI_MAJOR 1
-#define DWE_UI_ABI_MINOR 2
+#define DWE_UI_ABI_MINOR 3
 #define DWE_UI_ABI_PACK(major, minor) (((uint32_t)(major) << 16) | (uint32_t)(minor))
 #define DWE_UI_ABI DWE_UI_ABI_PACK(DWE_UI_ABI_MAJOR, DWE_UI_ABI_MINOR)
 
@@ -49,7 +49,10 @@ typedef struct dwe_ui_api_range {
   dwe_ui_api_version minimum, below;
 } dwe_ui_api_range;
 
-/* ---- values ---------------------------------------------------------------------------------- */
+/* ---- values ----------------------------------------------------------------------------------
+ * A value crosses as its contract kind when it fits it (DWE_UI_CAP_TYPED_VALUES), and as STR or F64
+ * when it does not: a name where a text key goes, a number past the kind's range. An ENUM is its
+ * place in the entry's id set; a TEXTKEY and an ASSET are ids of the host (id_text), 0 for none. */
 typedef struct dwe_ui_value {
   uint8_t kind;   /* DWE_UI_V_* */
   uint8_t flags;  /* reserved: 0 */
@@ -98,7 +101,10 @@ enum {
   DWE_UI_CAP_IMAGE_SMOOTH = 1 << 20,
   DWE_UI_CAP_SOUND_CUES = 1 << 21,
   DWE_UI_CAP_DYNAMIC_LOAD = 1 << 22,
-  DWE_UI_CAP_CURSOR = 1 << 23
+  DWE_UI_CAP_CURSOR = 1 << 23,
+  /* Text keys, enums, assets, whole and fixed point numbers cross as their kinds to a backend that
+   * uses this; to any other, as STR and F64. */
+  DWE_UI_CAP_TYPED_VALUES = 1 << 24
 };
 typedef uint64_t dwe_ui_caps;
 
@@ -216,13 +222,25 @@ typedef struct dwe_ui_host_contract {
   int (*command)(void* user, dwe_ui_key command, const dwe_ui_value* value, int from_addon);
   /* A state the game reads when it needs it; the latest value of a key wins. */
   int (*report)(void* user, dwe_ui_key report, const dwe_ui_value* value);
-  /* The host answers a query or starts an action; NULL until their result schemas exist. */
+  /* A query's answer as rows, 1 when there is one. A row's key.entry is its field's place in the
+   * contract's result_fields, from 1, or 0 for the answer itself, and key.index its place in each
+   * list around it, outermost first, from 0. A list comes first as a TABLE row with its count in
+   * v.u, a record as one with 1; a field that is missing has no row, and nil no row at all. A query
+   * that gives one value is one row with entry 0. `out_rows` is how many rows the answer has: with
+   * more than `max_rows`, ask again with room for them. Texts are valid until the next query.
+   * An action is asked as the backend's own (a community document sends its command instead): 1 when
+   * the game was asked; 0 and the reason, or 0 and NONE when it failed (last_error).
+   * Arguments: BOOL, INT, F64, STR, TEXTKEY or ASSET. */
   int (*query)(void* user, dwe_ui_key query, const dwe_ui_value* args, uint32_t nargs,
                dwe_ui_field* rows, uint32_t max_rows, uint32_t* out_rows);
   int (*action)(void* user, dwe_ui_key action, const dwe_ui_value* args, uint32_t nargs,
                 dwe_ui_value* reason);
   /* A UI sound (DWE_UI_CUE_*). */
   void (*cue)(void* user, uint32_t cue);
+  /* ABI 1.3: the id of a TEXTKEY or an ASSET (`kind`) and back; ids last as long as the host. 0 and
+   * NULL when there is none. */
+  uint32_t (*id_of)(void* user, uint32_t kind, const char* text, uint32_t length);
+  const char* (*id_text)(void* user, uint32_t kind, uint32_t id, uint32_t* length);
 } dwe_ui_host_contract;
 
 /* Where a file of the packs comes from. */

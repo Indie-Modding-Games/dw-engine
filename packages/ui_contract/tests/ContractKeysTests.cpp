@@ -1,24 +1,20 @@
 #include <DweUiBackend.hpp>
-#include <EntryId.hpp>
 #include <UiContractKeys.hpp>
+#include <UiContractScreens.hpp>
 #include <UiContractStore.hpp>
 
 #include <doctest/doctest.h>
 #include <dwe_ui_contract.h>
 
+#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
 #include <string_view>
 
+#include "ContractEntry.hpp"
+
 namespace dwe::contract {
-namespace {
-
-std::uint16_t entryOf(EntryId id) {
-  return static_cast<std::uint16_t>(id);
-}
-
-} // namespace
 
 TEST_CASE("a name with an <id> of a closed set has a key and comes back from it") {
   const ui::ContractKeys keys{&dwe_ui_contract_table};
@@ -65,6 +61,17 @@ TEST_CASE("an option is found as the setting documents read and the command they
   CHECK(keys.key(DWE_UI_K_SETTING, "digital_time")->entry == option->entry);
   CHECK(keys.key(DWE_UI_K_COMMAND, "digital_time")->entry == option->entry);
   CHECK_FALSE(keys.key(DWE_UI_K_REPORT, "digital_time").has_value());
+}
+
+TEST_CASE("a screen is found by its contract name and by the one the game knows it by") {
+  ui::ContractScreens screens{&dwe_ui_contract_table};
+  CHECK(screens.index("panel_home") == std::optional{std::uint32_t{DWE_UI_SCREEN_PANEL_HOME}});
+  CHECK_FALSE(screens.index("home").has_value());
+  screens.addName("home", "panel_home");
+  screens.addName("lost", "no_such_screen");
+  CHECK(screens.index("home") == screens.index("panel_home"));
+  CHECK(screens.name(*screens.index("home")) == "panel_home");
+  CHECK_FALSE(screens.index("lost").has_value());
 }
 
 TEST_CASE("the store answers a setting for the entry of any screen that names it") {

@@ -13,6 +13,8 @@
 #include <optional>
 
 #include "core/content/CatalogInUse.hpp"
+#include "core/ui/UiStage.hpp"
+#include "platform/DisplayState.hpp"
 
 namespace dwe::platform {
 class Platform;
@@ -25,13 +27,6 @@ struct UserConfig;
 
 // A start step that ends the run gives the process's exit code.
 using StartStep = std::expected<void, int>;
-
-// The menu's display settings, published to the UI so its pages show the current state.
-struct DisplayState {
-  bool fullscreen = false;
-  double uiScale = 1.0;
-  bool vsync = true;
-};
 
 // The window, the GPU and what draws on it, and the content they show, opened in that order and
 // closed in the reverse one.
@@ -67,5 +62,8 @@ private:
   std::optional<CatalogInUse> texts_;
   std::unique_ptr<ui::UiRenderer> uiRenderer_;
 };
+
+// What the UI runs over, all of it open until the shell closes.
+[[nodiscard]] UiStage uiStage(PlatformShell& shell);
 
 } // namespace dwe::app

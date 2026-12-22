@@ -34,6 +34,17 @@ std::string_view viewOf(const char* text) {
   return text == nullptr ? std::string_view{} : std::string_view{text};
 }
 
+std::vector<StepField> keptFields(const dwe_ui_field* fields, std::uint32_t count) {
+  std::vector<StepField> kept;
+  if (fields != nullptr) {
+    std::ranges::transform(std::span{fields, count}, std::back_inserter(kept),
+                           [](const dwe_ui_field& field) {
+                             return StepField{.key = field.key, .value = OwnedValue{field.value}};
+                           });
+  }
+  return kept;
+}
+
 int create(const dwe_ui_host* host, const dwe_ui_create* /*config*/, dwe_ui_backend** out,
            char* error, std::uint32_t errorCap) {
   if (host == nullptr || host->game == nullptr) {
@@ -66,10 +77,14 @@ void settingsChanged(dwe_ui_backend* backend, const dwe_ui_key* keys, std::uint3
   self(backend).settingsChanged({keys, count});
 }
 
-std::uint32_t fireEvent(dwe_ui_backend* backend, dwe_ui_key event, const dwe_ui_field* /*fields*/,
+std::uint32_t fireEvent(dwe_ui_backend* backend, dwe_ui_key event, const dwe_ui_field* fields,
                         std::uint32_t count) {
-  self(backend).record(
-      {.kind = StepKind::Event, .key = event, .value = {}, .number = count, .text = {}});
+  self(backend).record({.kind = StepKind::Event,
+                        .key = event,
+                        .value = {},
+                        .number = count,
+                        .text = {},
+                        .fields = keptFields(fields, count)});
   return 0;
 }
 
@@ -82,9 +97,9 @@ int drawList(dwe_ui_backend* /*backend*/, dwe_ui_draw_list* out) {
   return 1;
 }
 
-int screenOpen(dwe_ui_backend* backend, std::uint32_t screen, int modal,
-               const dwe_ui_field* /*args*/, std::uint32_t /*count*/) {
-  self(backend).openScreen(screen, modal != 0);
+int screenOpen(dwe_ui_backend* backend, std::uint32_t screen, int modal, const dwe_ui_field* args,
+               std::uint32_t count) {
+  self(backend).openScreen(screen, modal != 0, keptFields(args, count));
   return 1;
 }
 
@@ -348,7 +363,8 @@ void RecordingBackend::update() {
   record({.kind = StepKind::Update, .key = {}, .value = {}, .number = 0, .text = {}});
 }
 
-void RecordingBackend::openScreen(std::uint32_t screen, bool modal) {
+void RecordingBackend::openScreen(std::uint32_t screen, bool modal,
+                                  std::vector<StepField> arguments) {
   recorded_.open.insert(screen);
   if (modal) {
     recorded_.modal.insert(screen);
@@ -357,7 +373,8 @@ void RecordingBackend::openScreen(std::uint32_t screen, bool modal) {
           .key = {},
           .value = OwnedValue{boolValue(modal)},
           .number = screen,
-          .text = {}});
+          .text = {},
+          .fields = std::move(arguments)});
 }
 
 void RecordingBackend::closeScreen(std::uint32_t screen) {

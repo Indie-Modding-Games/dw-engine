@@ -11,6 +11,7 @@
 #include <fstream>
 #include <iterator>
 #include <ranges>
+#include <regex>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -24,6 +25,16 @@ inline std::string readText(const std::filesystem::path& path) {
   std::ifstream stream{path, std::ios::binary};
   REQUIRE_MESSAGE(stream.good(), path.string());
   return {std::istreambuf_iterator<char>{stream}, std::istreambuf_iterator<char>{}};
+}
+
+// What the pattern's first group holds, for each of its matches.
+inline std::vector<std::string> firstGroups(const std::string& text, const std::regex& pattern) {
+  std::vector<std::string> groups;
+  for (std::sregex_iterator found{text.begin(), text.end(), pattern};
+       found != std::sregex_iterator{}; ++found) {
+    groups.push_back((*found)[1].str());
+  }
+  return groups;
 }
 
 // The files under `root` with an extension, sorted.

@@ -1,4 +1,5 @@
 #include <DweUiBackend.hpp>
+#include <UiContractScreens.hpp>
 
 #include <cmath>
 #include <cstring>
@@ -109,7 +110,7 @@ constexpr dwe_ui_frame_api Frame{
     .editing_field = editingField};
 
 std::string screenOf(const dwe_ui_backend* backend, std::uint32_t screen) {
-  return std::string{self(backend).keys().screenName(screen)};
+  return std::string{ContractScreens{self(backend).keys().table()}.name(screen)};
 }
 
 constexpr dwe_ui_screen_api Screens{

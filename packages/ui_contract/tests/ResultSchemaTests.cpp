@@ -70,13 +70,15 @@ void checkFields(std::span<const dwe_ui_result_field> made,
 
 } // namespace
 
-TEST_CASE("every query and action that gives a table has its result in the C data, by entry") {
+TEST_CASE(
+    "every query and action that gives a table, and every event, has its result in the C data") {
   CHECK(std::ranges::is_sorted(results(), {}, &dwe_ui_result::entry));
   std::size_t found = 0;
   for (const dwe_ui_entry_desc& entry :
        std::span{dwe_ui_contract_table.entries, dwe_ui_contract_table.entry_count}) {
-    const bool gives = (entry.kind == DWE_UI_K_QUERY || entry.kind == DWE_UI_K_ACTION) &&
-                       entry.value_kind == DWE_UI_V_TABLE;
+    const bool gives = entry.kind == DWE_UI_K_EVENT ||
+                       ((entry.kind == DWE_UI_K_QUERY || entry.kind == DWE_UI_K_ACTION) &&
+                        entry.value_kind == DWE_UI_V_TABLE);
     const auto result = std::ranges::lower_bound(results(), entry.entry, {}, &dwe_ui_result::entry);
     const bool listed = result != results().end() && result->entry == entry.entry;
     CAPTURE(entry.name);
@@ -107,7 +109,10 @@ TEST_CASE("the C results are the ones the contract's entries declare") {
     checkFields(fieldsAt(result->first_field, result->field_count), declared.result.fields);
     ++checked;
   }
-  CHECK(checked == results().size());
+  const auto events = std::ranges::count_if(
+      std::span{dwe_ui_contract_table.entries, dwe_ui_contract_table.entry_count},
+      [](const dwe_ui_entry_desc& entry) { return entry.kind == DWE_UI_K_EVENT; });
+  CHECK(checked + static_cast<std::size_t>(events) == results().size());
 }
 
 } // namespace dwe::contract

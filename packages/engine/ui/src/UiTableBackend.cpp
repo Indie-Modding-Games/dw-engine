@@ -31,9 +31,10 @@ const dwe_ui_documents_api* documentsOf(const dwe_ui_backend_api& api) {
 
 } // namespace
 
-BackendCreate tableBackend(dwe_ui_backend_entry_fn entry, std::shared_ptr<void> library) {
-  return [entry, library = std::move(library)](
-             const BackendDesc& desc) -> Result<std::unique_ptr<Backend>> {
+BackendCreate tableBackend(dwe_ui_backend_entry_fn entry, std::shared_ptr<void> library,
+                           std::string choice) {
+  return [entry, library = std::move(library),
+          choice = std::move(choice)](const BackendDesc& desc) -> Result<std::unique_ptr<Backend>> {
     const dwe_ui_host& host = *desc.host;
     auto& state = *static_cast<HostState*>(host.user);
     auto api = ui_backend::Instance::table(entry, host);
@@ -43,19 +44,31 @@ BackendCreate tableBackend(dwe_ui_backend_entry_fn entry, std::shared_ptr<void> 
     if (auto checked = checkBackendUiApi((*api)->info, host.contract); !checked) {
       return std::unexpected{checked.error()};
     }
+    state.contract.crossing.setTyped(((*api)->info.uses_caps & DWE_UI_CAP_TYPED_VALUES) != 0);
     auto instance = ui_backend::Instance::create(**api, host, configOf(desc));
     if (!instance) {
       return std::unexpected{Error{std::move(instance.error())}};
     }
     TableLink link{.library = library,
                    .instance = std::move(*instance),
-                   .store = &state.contract,
+                   .store = &state.contract.store,
+                   .contractScreens = &state.contract.screens,
+                   .crossing = &state.contract.crossing,
+                   .answers = &state.contract.answers,
                    .host = &host,
-                   .docs = documentsOf(**api)};
+                   .docs = documentsOf(**api),
+                   .choice = choice};
+    std::unique_ptr<Backend> backend;
     if (link.docs != nullptr) {
-      return std::make_unique<DocumentsBackend>(std::move(link));
+      backend = std::make_unique<DocumentsBackend>(std::move(link));
+    } else {
+      backend =
+          std::make_unique<TableBackend>(std::move(link), desc.width, desc.height, desc.scale);
     }
-    return std::make_unique<TableBackend>(std::move(link), desc.width, desc.height, desc.scale);
+    state.contract.answers.setScreens([screens = &backend->screens()](std::string_view screen) {
+      return screens->isScreenOpen(screen);
+    });
+    return backend;
   };
 }
 

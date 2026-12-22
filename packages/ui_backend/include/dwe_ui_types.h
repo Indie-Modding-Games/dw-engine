@@ -93,11 +93,12 @@ typedef struct dwe_ui_id_set {
   uint32_t max;
   const char* const* values;
 } dwe_ui_id_set;
-/* The id set of each placeholder of an entry with an <id>: the set's index + 1, 0 for a <n>. */
+/* The id sets of an entry with an <id> or an ENUM value: the index + 1 of each placeholder's, 0 for
+ * a <n>, and of the value's, 0 when it is no enum. */
 typedef struct dwe_ui_entry_sets {
   uint16_t entry;
   uint8_t sets[3];
-  uint8_t reserved;
+  uint8_t value_set; /* ABI 1.3 */
 } dwe_ui_entry_sets;
 /* A field of a result: a value, a record with fields of its own (DWE_UI_V_TABLE) or a list of
  * either, with room for at most that many (0 when it has no stated limit). */
@@ -112,7 +113,8 @@ typedef struct dwe_ui_result_field {
   uint16_t field_count;
   uint16_t reserved2;
 } dwe_ui_result_field;
-/* What a query or an action that gives a TABLE gives: one record, or a list of them. */
+/* What a query or an action that gives a TABLE gives, one record or a list of them, and the table
+ * of an event. */
 typedef struct dwe_ui_result {
   uint16_t entry;
   uint16_t room;

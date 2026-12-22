@@ -1,3 +1,4 @@
+#include <CoreLog.hpp>
 #include <UiAddon.hpp>
 
 #include <array>
@@ -16,26 +17,31 @@ core::Result<void> failed(std::string message) {
 
 } // namespace
 
-core::Result<void> TableScreens::loadDocument(std::string_view name,
-                                              const assets::AssetId& /*document*/) {
-  return failed(std::format("the backend loads its own screens; document {} is not passed", name));
+std::optional<std::uint32_t> TableScreens::known(std::string_view screen) {
+  const std::optional<std::uint32_t> index = link_->contractScreens->index(screen);
+  if (!index && unseen_.emplace(screen).second) {
+    core::logWarning("ui: the contract has no screen {}, so the backend does not show it", screen);
+  }
+  return index;
 }
 
-void TableScreens::showScreen(std::string_view screen, bool modal,
-                              const UiArguments& /*arguments*/) {
-  if (const std::optional<std::uint32_t> index = link_->store->keys().screen(screen)) {
-    std::ignore = link_->screens().open(link_->backend(), *index, modal ? 1 : 0, nullptr, 0);
+void TableScreens::showScreen(std::string_view screen, bool modal, const UiArguments& arguments) {
+  if (const std::optional<std::uint32_t> index = known(screen)) {
+    const std::vector<dwe_ui_field> fields =
+        link_->crossing->argumentFields(link_->store->keys(), *index, arguments);
+    std::ignore = link_->screens().open(link_->backend(), *index, modal ? 1 : 0, fields.data(),
+                                        static_cast<std::uint32_t>(fields.size()));
   }
 }
 
 void TableScreens::hideScreen(std::string_view screen) {
-  if (const std::optional<std::uint32_t> index = link_->store->keys().screen(screen)) {
+  if (const std::optional<std::uint32_t> index = link_->contractScreens->index(screen)) {
     link_->screens().close(link_->backend(), *index);
   }
 }
 
 bool TableScreens::isScreenOpen(std::string_view screen) const {
-  const std::optional<std::uint32_t> index = link_->store->keys().screen(screen);
+  const std::optional<std::uint32_t> index = link_->contractScreens->index(screen);
   return index && link_->screens().is_open(link_->backend(), *index) != 0;
 }
 
@@ -53,7 +59,7 @@ std::string_view TableScreens::screenDocument(std::string_view screen) const {
 }
 
 void TableScreens::setMenuDocument(std::string_view name) {
-  if (const std::optional<std::uint32_t> index = link_->store->keys().screen(name)) {
+  if (const std::optional<std::uint32_t> index = link_->contractScreens->index(name)) {
     link_->screens().set_menu_screen(link_->backend(), *index);
   }
 }
@@ -88,6 +94,10 @@ core::Result<void> TableScreens::callScript(std::string_view document, std::stri
 core::Result<void> TableAddons::useUiAddon(const UiAddon& addon) {
   const dwe_ui_addon_api* addons = link_->api().addons;
   if (addons == nullptr) {
+    if (!addon.backend.empty() && addon.backend == link_->choice) {
+      addon_ = addon.id;
+      return {};
+    }
     return failed(std::format("the backend takes no community UIs; {} is left out", addon.id));
   }
   std::array<char, ErrorBytes> error{};
@@ -111,7 +121,7 @@ core::Result<void> TableAddons::addUiPlugin(const UiAddon& plugin) {
 }
 
 void TableAddons::setAddonCommandFilter(std::function<bool(std::string_view)> filter) {
-  link_->store->setAddonFilter(std::move(filter));
+  link_->store->outbox().setAddonFilter(std::move(filter));
 }
 
 } // namespace dwe::ui

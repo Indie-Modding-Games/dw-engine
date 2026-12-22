@@ -27,6 +27,7 @@ namespace dwe::app {
 namespace {
 
 using ui_contract_files::filesUnder;
+using ui_contract_files::firstGroups;
 using ui_contract_files::readText;
 
 constexpr std::string_view GeneratedStart = "<!-- ui-api:generated -->";
@@ -196,7 +197,8 @@ std::vector<std::filesystem::path> apiScripts() {
 TEST_CASE("the UI API page, its JSON twin and its Lua definitions list the game's UI contract") {
   // DWE_WRITE_API_DOC=1 rewrites them instead of checking them.
   const std::filesystem::path page = std::filesystem::path{DWE_DOCS_DIR} / "modding" / "ui-api.md";
-  const std::string markdown = ui::contractMarkdown(contract::gameUiContract());
+  const std::string markdown =
+      ui::contractMarkdown(contract::gameUiContract(), contract::gameUiScreens());
   std::string text = readText(page);
   const std::size_t start = text.find(GeneratedStart);
   const std::size_t end = text.find(GeneratedEnd);
@@ -207,7 +209,8 @@ TEST_CASE("the UI API page, its JSON twin and its Lua definitions list the game'
 
   const std::filesystem::path json =
       std::filesystem::path{DWE_SCHEMA_DIR} / "ui_api" / "ui_api.json";
-  const std::string generatedJson = ui::contractJson(contract::gameUiContract());
+  const std::string generatedJson =
+      ui::contractJson(contract::gameUiContract(), contract::gameUiScreens());
   const std::filesystem::path stubs =
       std::filesystem::path{DWE_SCHEMA_DIR} / "ui_api" / "ui_api.d.lua";
   const std::string generatedStubs = ui::contractLuaStubs(contract::gameUiContract());
@@ -385,6 +388,30 @@ TEST_CASE("the UI API's adapters read and send only names in the contract") {
                                           file.filename().string(), kind, name));
     }
   }
+}
+
+TEST_CASE("every argument a screen's scripts read is in the contract") {
+  // on_show(document, args): what args is read for.
+  const std::regex read{R"(\bargs\.([A-Za-z_][A-Za-z0-9_]*))"};
+  const std::filesystem::path ui = test_support::classicUiPack() / "ui";
+  const auto contract = contract::gameUiContract();
+  std::size_t checked = 0;
+  for (const auto& folder : std::filesystem::directory_iterator{ui}) {
+    if (!folder.is_directory()) {
+      continue;
+    }
+    const std::string screen = folder.path().filename().string();
+    for (const std::filesystem::path& file : filesUnder(folder.path(), ".lua")) {
+      for (const std::string& argument : firstGroups(readText(file), read)) {
+        CHECK_MESSAGE(
+            ui::findContractEntry(contract, screen, ui::UiContractKind::Argument, argument) !=
+                nullptr,
+            std::format("{} reads args.{}, which contract.yaml lacks", file.string(), argument));
+        ++checked;
+      }
+    }
+  }
+  CHECK(checked > 0);
 }
 
 } // namespace dwe::app

@@ -18,6 +18,7 @@ Read [the UI architecture](../../../apps/docs/architecture/ui.md) and [the backe
 - `Ui.hpp`: the facade, made of the facets below, over a backend, and `createUi`, which builds it
 - `UiAddon.hpp`: a UI addon or plugin as its folder describes it
 - `UiAddonHost.hpp`: the facet that turns UI addons and plugins on and off
+- `UiAnswerDesk.hpp`: the queries, actions and events of a C table backend, by the contract's keys
 - `UiBackend.hpp`: what draws and runs the screens: one group of calls per facet
 - `UiBackendCalls.hpp`: the base of each group of backend calls
 - `UiBackendChoice.hpp`: which backend runs: the linked ones (`DWE_UI_BACKENDS`), a UI pack's `backend:` wish, its
@@ -25,9 +26,16 @@ Read [the UI architecture](../../../apps/docs/architecture/ui.md) and [the backe
 - `UiBackendEntry.hpp`: what a backend starts with (its host tables and area) and what makes one
 - `UiBackendHost.hpp`: the host side of a backend: dwe's services behind the host tables
 - `UiCommand.hpp`: what a menu asks the app to do, and its sound cues
+- `UiContractAnswers.hpp`: what answers the queries and actions (`UiDesc::answers`)
+- `UiContractCrossing.hpp`: values, screen arguments and event fields as the C calls take them
 - `UiContractEntry.hpp`: the UI API's contract: its version, functions, settings and commands
 - `UiContractKeys.hpp`: the contract's names and the C header's keys both ways
+- `UiContractLookup.hpp`: a screen's arguments, a result's fields and an entry's kind in the contract's table
+- `UiContractOutbox.hpp`: the commands, reports and cues a C table backend sent, until the facets take them
+- `UiContractScreens.hpp`: the contract's screens by name and index, and the older names of some
+- `UiContractState.hpp`: the store, the screens, the crossing and the answers one host keeps
 - `UiContractStore.hpp`: the game's side of the contract a C table backend reaches: settings in, commands, reports and cues out
+- `UiContractTypes.hpp`: text keys, enums, assets and whole numbers as their kinds and back
 - `UiContractValue.hpp`: contract values between dwe's `UiValue` and the C header's `dwe_ui_value`
 - `UiDesc.hpp`: what the app gives the UI: packs, texts, renderer, size, clock, cursor, engine code rules and the contract
 - `UiDrawList.hpp`: the frame's draws the backend keeps and the host replays (`dwe_ui_draw_list`)

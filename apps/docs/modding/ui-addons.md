@@ -113,6 +113,8 @@ documents:              # the documents it shows on top of the interface
 - `screens` names, for each screen you change, its document without the `.rml` extension, relative to the folder. The
   screens you do not name keep the game's document. The list of screens is in `packages/ui_classic/packs/ui_classic/ui/addon.yaml` and
   in the [interface API](ui-api.md).
+- `backend` (interfaces only, optional) names the [backend](../architecture/modules.md#ui-plugins) that runs the
+  interface. One whose backend draws its own screens can leave out `screens`.
 - `documents` (plugins only) names its documents the same way. They are always shown, on top of the interface and
   without taking focus from the menu; the document itself decides when to hide its own part (the clock hides when the
   game's time is stopped). Its `.rcss` places it: `position: absolute` wherever you want, with `pointer-events: none`

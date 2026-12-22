@@ -70,6 +70,12 @@ longer has stays in the file marked `retired`, and an id is never given to anoth
 screen counts as a new entry. Run `python3 packages/tooling/codegen/ui_contract.py ids` after changing the contract;
 the build fails while the file is stale, and the CI's lint fails when a change drops a line or renumbers one.
 
+A backend is told which screen to open by its index, which the same file keeps after the entries (`screen`, index,
+name) and `dwe_ui_contract.h` and `ui_api.d.ts` give by name too. A screen whose entries belong to a namespace that
+others use as well (the naming box reads `naming`) has no file of its own: it is in `screens:` of `contract.yaml`, with
+what it shows and what it uses. The game may know a screen by an older name than the contract's
+(`UiDesc::screenAliases`).
+
 `packages/tooling/ci/contract_names.py`, part of the lint, reads the names the game's sources publish and the
 interfaces' scripts read or send, and fails on each one without a row in the contract: without one a setting has no id,
 and a backend other than the documents' never gets it. `contract_names.yaml`, next to it, lists the few names that stay
@@ -119,8 +125,9 @@ limit and `*0-4` a list whose first index is 0, and `?` says it may be missing. 
 list of rows. A result that can be `nil` ends in `?` in its signature.
 
 The Lua definitions (`ui_api.d.lua`) get a class per result, `ui_api.d.ts` an interface, and the C data one
-`dwe_ui_result` with its `dwe_ui_result_field`s. The names and types are in the contract's hash. A test asks the game's
-adapters every query, with the settings empty and full, and compares what comes back.
+`dwe_ui_result` with its `dwe_ui_result_field`s; there every event has one too (`version`, `name`, `value`). The names
+and types are in the contract's hash. A test asks the game's adapters every query, with the settings empty and full, and
+compares what comes back.
 
 ## Versions
 
@@ -130,6 +137,7 @@ between game versions.
 
 | Version | Changes |
 |---|---|
+| 0.59.0 | Every screen the game shows has its own in the contract, with its index in `contract.ids`: also the 12 whose entries are a namespace's (`story_textbox`, `naming_box`, `pause_box`, `panel_home`, `care_hud`, `care_achievements`, `bug_report` and the five online ones). `save_slots` declares its `fresh` argument. `options.value_of` also takes an option's name. A backend of the C header gets screen arguments, event fields, query answers and actions by the contract's keys, and text keys, enums, assets and whole numbers as such when it asks for them ([answers](../architecture/modules.md#ui-answers)) |
 | 0.57.0 | The settings the classic interface already read without a row are in the contract, with an id each: the shops, the trades, the co-op lobby, the save slots and the save machine, the title and the new game, the item keeper, the discard box, the jukebox, the collections' rows, the world map, the training boxes, the curling, the cup registration and its bracket, the fishing, the egg box, the numbers on the field and the developer menu |
 | 0.56.0 | Every query that gives a table says its fields in the contract ([results](#results)), with a class each in the Lua definitions and an interface in TypeScript; `bag.slot()` gives `care`, as the contract already said |
 | 0.55.0 | The player page's tool slots as data: `player.tools()` (id, owned, sprite, icon, icon_rect, gauge, gauge_full) from the settings `player.tool.count` and `player.tool.<n>.<id>`; more than four tools page by four; the poop kit's field hint in `carer.state()` (`hint`, `hint_x`, `hint_y`, `hint_angle`; settings `poop_care.hint*`) and the `scoop` action's glyph for `set_prompt`; the Carer entry of `pause_menu` (class `has-top-row` on the panel in the original's grid) that opens `care_achievements` on its new `carer` section (level, next reward, clean streak and Master Carer medal), with `carer.next_reward()`, `streak` and `streak_next` in `carer.state()` (settings `poop_care.streak*` and `poop_care.next_reward.*`); each achievement's reward in `carer.achievements()` (`reward`; settings `poop_care.achievement.<n>.reward.*`); and `field.panels_shown()`, whether the field's status panels show (setting `hud.shown`) |
@@ -197,7 +205,24 @@ versus, the online rooms, the co-op game's tag and notices and the story boxes (
 ## Reference
 
 <!-- ui-api:generated -->
-UI API version: **0.57.0**.
+UI API version: **0.59.0**.
+
+### Screens without entries of their own
+
+| Screen | What it shows | What it uses |
+|---|---|---|
+| `story_textbox` | The story's text box: what a character says, line by line, and its choices. | `story` |
+| `naming_box` | The box that names the player or the partner, with its grid of letters. | `naming` |
+| `pause_box` | The word that says the game is paused, in the middle of the picture. | — |
+| `panel_home` | The home of the lower half of a folded screen: the date and the menu's entries as touch buttons, while no menu is open there. | `clock`, `pause_menu` |
+| `care_hud` | The carer's level and experience over the field, and what a care task just gave. | `carer`, `field` |
+| `care_achievements` | The carer's achievements and rewards, over the pause menu. | `carer` |
+| `bug_report` | The notice that a problem report was written, for a moment. | — |
+| `online_hub` | The online menu: the player's profile, the rooms and versus. | `online` |
+| `online_profile` | The player's online name, icon and privacy. | `online` |
+| `online_rooms` | The public rooms, with the search, the filters and a new room. | `online` |
+| `online_room` | The room the player is in: its players, its modes and who is ready. | `online`, `options` |
+| `online_status` | What the connection is doing: joining, waiting or why it failed, with its way out. | `online` |
 
 ### `ui`
 
@@ -1056,7 +1081,7 @@ UI API version: **0.57.0**.
 |---|---|---|---|
 | `options.list(): table` | query | table | The game's options in order: name, kind (toggle, list, range), label_key, help_key, help_prompt (the action whose control `{key}` in the help names), tab, default, original, values, texts, min, max. |
 | `options.get(name: string): any` | query | number or text | An option's value now (or its default value); nil if it does not exist. |
-| `options.value_of(option: table, value: any): any` | query | number or text | The value an option takes for a published value, by its rules as options.list() gives them (min and max, values, or on and off): a number rounded and kept from min to max, one of its values, or true or false; its default for any other value. |
+| `options.value_of(option: table|string, value: any): any` | query | number or text | The value an option (its name, or one of options.list()) takes for a published value, by its rules as options.list() gives them (min and max, values, or on and off): a number rounded and kept from min to max, one of its values, or true or false; its default for any other value. |
 | `options.set(name: string, value: any): boolean, string?` | action | yes/no | Asks to give an option a value; checks the type and the values it accepts, and refuses an option the game fixes. |
 | `options.variant(): string?` | query | text | The name key of the game variant (the game mode) of the game being played; nil at the title. |
 | `options.locked(name: string): boolean` | query | yes/no | Whether the game being played fixes the option at one value (Classic Enhanced fixes those that change the rules); set refuses it while the game lasts. |
@@ -1582,6 +1607,7 @@ UI API version: **0.57.0**.
 
 | Name | Kind | Value | What it is |
 |---|---|---|---|
+| `fresh` | argument | yes/no | The main menu opened the slots (a new game, continue or erase), so they start over. |
 | `choose_slot` | command | text | The save entry the player chose, to start, load or erase there. |
 | `play_without_saving` | command | yes/no | Starts the new game without a save slot. |
 | `slots_back` | command | yes/no | Leaves the slots for the main menu. |

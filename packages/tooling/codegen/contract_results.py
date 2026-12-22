@@ -17,6 +17,8 @@ import contract_yaml
 TYPES = {"bool": "BOOL", "int": "INT", "real": "F64", "text": "STR", "key": "TEXTKEY", "asset": "ASSET", "any": "ANY"}
 PART = re.compile(r"^([a-z][a-z0-9_]*)(?:\*(any|0-[0-9]+|[0-9]+))?(\?)?$")
 MOST = 0xFFFF
+# The indexes a dwe_ui_key has: one for each list around a value.
+DEEPEST = 3
 FLAGS = {"OPTIONAL": 1, "LIST": 2, "FROM_ZERO": 4}
 CPP_KINDS = {"BOOL": "Boolean", "INT": "Number", "F64": "Number", "ANY": "Any", "TABLE": "Table"}
 
@@ -48,6 +50,10 @@ class Result:
     @property
     def flags(self) -> int:
         return self.optional * FLAGS["OPTIONAL"] | self.many * FLAGS["LIST"]
+
+
+# The table every event gives, one set of fields for them all.
+EVENT = Result((Field("version", "INT"), Field("name", "STR"), Field("value", "ANY")))
 
 
 def fail(why: str) -> None:
@@ -101,6 +107,11 @@ def record(where: str, rows: list[tuple[list[str], str]], sets: dict) -> tuple[F
     return tuple(fields)
 
 
+def lists_around(fields: tuple[Field, ...]) -> int:
+    """The most lists around a value of these fields."""
+    return max((found.many + lists_around(found.fields) for found in fields), default=0)
+
+
 def read_result(where: str, kind: str, value: str, signature: str, fields: dict, sets: dict) -> Result | None:
     demanded = kind in contract_fields.DEMAND_KINDS and value == "Table"
     if not demanded:
@@ -116,13 +127,16 @@ def read_result(where: str, kind: str, value: str, signature: str, fields: dict,
             fail(f"{where}: {item!r} lacks its type (name:text)")
         rows.append((path.split("."), type_name))
     most = fields.get("max")
-    return Result(record(where, rows, sets), signature.rstrip().endswith("?"), most is not None,
+    found = record(where, rows, sets)
+    if (most is not None) + lists_around(found) > DEEPEST:
+        fail(f"{where}: a value is in at most {DEEPEST} lists, one inside the other")
+    return Result(found, signature.rstrip().endswith("?"), most is not None,
                   room_of(where, most) if most is not None else 0)
 
 
 def flattened(results: list[tuple[int, Result]]) -> tuple[list[tuple[int, Result, int]], list[tuple[Field, int]]]:
     """Every result with where its fields start, and all their fields, each with where its own start; the fields of a
-    record are next to each other."""
+    record are next to each other, and the events share theirs."""
     heads: list[tuple[int, Result, int]] = []
     placed: list[Field] = []
     first: list[int] = []
@@ -133,8 +147,14 @@ def flattened(results: list[tuple[int, Result]]) -> tuple[list[tuple[int, Result
         first.extend([0] * len(fields))
         return start
 
+    event_fields: int | None = None
     for entry_id, result in results:
+        if result is EVENT and event_fields is not None:
+            heads.append((entry_id, result, event_fields))
+            continue
         at = place(result.fields)
+        if result is EVENT:
+            event_fields = at
         heads.append((entry_id, result, at))
         while at < len(placed):
             if placed[at].fields:

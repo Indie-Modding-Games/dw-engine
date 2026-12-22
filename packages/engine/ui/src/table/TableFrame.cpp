@@ -149,15 +149,15 @@ std::optional<ScreenArea> TableFrame::editingField() const {
 }
 
 std::vector<UiCommand> TableFrame::takeCommands() {
-  return link_->store->takeCommands();
+  return link_->store->outbox().takeCommands();
 }
 
 UiValue TableFrame::reported(std::string_view name) const {
-  return link_->store->reported(name);
+  return link_->store->outbox().reported(name);
 }
 
 std::vector<UiCue> TableFrame::takeCues() {
-  return link_->store->takeCues();
+  return link_->store->outbox().takeCues();
 }
 
 // Each change reaches the backend at once, so the documents see the settings change in the
@@ -166,6 +166,13 @@ void TableFrame::setSetting(std::string_view name, UiValue value) {
   switch (link_->store->setSetting(name, value)) {
   case SettingChange::Keyed:
     forwardSettings();
+    // Documents fire the events of their scripts themselves.
+    if (link_->docs == nullptr) {
+      for (const std::string_view event :
+           link_->answers->eventsOf({*link_->store, *link_->crossing}, name, value)) {
+        fireEvent(event, {{"name", std::string{name}}, {"value", value}});
+      }
+    }
     break;
   case SettingChange::Named:
     forwardNamed(name, value);
@@ -202,7 +209,12 @@ std::size_t TableFrame::fireEvent(std::string_view event, const UiArguments& tab
   if (!key) {
     return 0;
   }
-  return link_->frame().fire_event(link_->backend(), *key, nullptr, 0);
+  UiArguments versioned = table;
+  versioned.insert_or_assign("version", UiEventVersion);
+  const std::vector<dwe_ui_field> fields =
+      link_->crossing->eventFields(link_->store->keys(), key->entry, versioned);
+  return link_->frame().fire_event(link_->backend(), *key, fields.data(),
+                                   static_cast<std::uint32_t>(fields.size()));
 }
 
 } // namespace dwe::ui

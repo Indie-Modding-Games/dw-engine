@@ -71,6 +71,12 @@ entrada a otra pantalla cuenta como una entrada nueva. Corre `python3 packages/t
 después de cambiar el contrato; el build falla mientras el archivo esté viejo, y el lint del CI falla cuando un cambio
 borra una línea o le cambia el número.
 
+A un backend se le dice qué pantalla abrir por su índice, que el mismo archivo guarda tras las entradas (`screen`,
+índice, nombre) y que `dwe_ui_contract.h` y `ui_api.d.ts` también dan por nombre. Una pantalla cuyas entradas son de un
+espacio de nombres que otras también usan (la caja del nombre lee `naming`) no tiene archivo propio: está en `screens:`
+de `contract.yaml`, con lo que muestra y lo que usa. El juego puede conocer una pantalla por un nombre más viejo que el
+del contrato (`UiDesc::screenAliases`).
+
 `packages/tooling/ci/contract_names.py`, parte del lint, lee los nombres que publican las fuentes del juego y los que
 leen o envían los scripts de las interfaces, y falla con cada uno que no tiene fila en el contrato: sin ella un ajuste
 no tiene id y un backend que no sea el de los documentos no lo recibe. `contract_names.yaml`, a su lado, lista los
@@ -120,7 +126,7 @@ una lista sin tope declarado y `*0-4` una lista cuyo primer índice es 0, y `?` 
 entrada hace del resultado una lista de filas. Un resultado que puede ser `nil` termina en `?` en su firma.
 
 Las definiciones de Lua (`ui_api.d.lua`) reciben una clase por resultado, `ui_api.d.ts` una interface, y los datos de C
-un `dwe_ui_result` con sus `dwe_ui_result_field`. Los nombres y los tipos entran en el hash del contrato. Un test le
+un `dwe_ui_result` con sus `dwe_ui_result_field`; ahí también cada evento tiene el suyo (`version`, `name`, `value`). Los nombres y los tipos entran en el hash del contrato. Un test le
 hace todas las consultas a los adaptadores del juego, con los ajustes vacíos y llenos, y compara lo que devuelven.
 
 ## Versiones
@@ -131,6 +137,7 @@ puede moverse entre versiones del juego.
 
 | Versión | Cambios |
 |---|---|
+| 0.59.0 | Cada pantalla que muestra el juego tiene la suya en el contrato, con su índice en `contract.ids`: también las 12 cuyas entradas son de un espacio de nombres (`story_textbox`, `naming_box`, `pause_box`, `panel_home`, `care_hud`, `care_achievements`, `bug_report` y las cinco en línea). `save_slots` declara su argumento `fresh`. `options.value_of` también acepta el nombre de una opción. Un backend del header C recibe los argumentos de pantalla, los campos de los eventos, las respuestas de las consultas y las acciones por las claves del contrato, y las claves de texto, los enums, los assets y los números enteros como tales si los pide ([respuestas](../architecture/modules.md#ui-answers)) |
 | 0.57.0 | Los ajustes que la interfaz clásica ya leía sin fila están en el contrato, cada uno con su id: las tiendas, los intercambios, la sala cooperativa, las ranuras y la máquina de guardado, el título y la partida nueva, el guardaobjetos, la caja de descartar, la rocola, las filas de las colecciones, el mapa del mundo, las cajas del entrenamiento, el curling, la inscripción a la copa y su cuadro, la pesca, la caja de huevos, los números del campo y el menú de desarrollo |
 | 0.56.0 | Cada consulta que da una tabla dice sus campos en el contrato ([resultados](#results)), con una clase por cada una en las definiciones de Lua y una interface en TypeScript; `bag.slot()` da `care`, como ya decía el contrato |
 | 0.55.0 | Las casillas de herramientas de la página del jugador como datos: `player.tools()` (id, owned, sprite, icon, icon_rect, gauge, gauge_full) a partir de los ajustes `player.tool.count` y `player.tool.<n>.<id>`; con más de cuatro herramientas se pasan de cuatro en cuatro; la pista de campo del kit de cacas en `carer.state()` (`hint`, `hint_x`, `hint_y`, `hint_angle`; ajustes `poop_care.hint*`) y el glifo de la acción `scoop` para `set_prompt`; la entrada Cuidador de `pause_menu` (clase `has-top-row` del panel en la rejilla del original) que abre `care_achievements` en su nueva sección `carer` (nivel, siguiente premio, racha limpia y medalla de cuidador maestro), con `carer.next_reward()`, `streak` y `streak_next` en `carer.state()` (ajustes `poop_care.streak*` y `poop_care.next_reward.*`); la recompensa de cada logro en `carer.achievements()` (`reward`; ajustes `poop_care.achievement.<n>.reward.*`); y `field.panels_shown()`, si se ven los paneles de estado del campo (ajuste `hud.shown`) |
@@ -199,7 +206,7 @@ guardar y la caja del nombre); el resto de pantallas llega después.
 ## Referencia
 
 <!-- ui-api:generated -->
-Versión de la API de la interfaz: **0.57.0**.
+Versión de la API de la interfaz: **0.59.0**.
 
 ### `ui`
 

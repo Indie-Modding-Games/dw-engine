@@ -11,6 +11,7 @@
     "version": { "description": "The addon's own version, shown next to its name.", "type": "string", "minLength": 1, "maxLength": 32 },
     "ui_api": { "description": "The UI API versions it works with: one version (0.8: that one and the later ones of its major) or bounds (>=0.8 <0.12).", "type": "string", "pattern": "^([0-9]+\\.[0-9]+(\\.[0-9]+)?|(>=[0-9]+\\.[0-9]+(\\.[0-9]+)?)?( ?<[0-9]+\\.[0-9]+(\\.[0-9]+)?)?)$" },
     "type": { "description": "ui: shows screens; plugin: adds documents.", "enum": ["ui", "plugin"] },
+    "backend": { "description": "A whole UI: the backend that runs it, a linked one's name or a library file next to the addon.yaml. Such a UI may leave out screens, as its backend can draw its own.", "type": "string", "minLength": 1 },
     "screens": {
       "description": "A ui addon: the document (an asset id without the extension, relative to the addon's folder) that shows each screen it covers. The rest keep the default UI's.",
       "type": "object",

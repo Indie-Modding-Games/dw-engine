@@ -54,7 +54,7 @@ std::expected<void, int> AppCore::openScreens() {
   movies = std::make_unique<MoviePlayer>(shell.renderer(), *sound, shell.content().files(), options,
                                          tools.autotest.get());
   return ui.create({.platform = *platform,
-                    .shell = shell,
+                    .stage = uiStage(shell),
                     .options = options,
                     .config = config,
                     .sound = *sound,

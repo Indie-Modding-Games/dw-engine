@@ -76,12 +76,13 @@ def interface(kind: str, name: str, what: str, entries: list, sets: dict) -> str
     return f"/** {what} */\nexport interface {name} {{\n{''.join(rows)}}}\n"
 
 
-def declarations(entries: list, ids: dict, hash_value: int, sets: dict) -> str:
+def declarations(entries: list, ids: dict, hash_value: int, sets: dict, screens: list[str]) -> str:
     body = "\n".join(interface(kind, name, what, entries, sets) for kind, name, what in INTERFACES)
     rows = {entry.name: [result_field(field, sets) for field in entry.result.fields] for entry in entries if entry.result}
     results = "\n".join(result_interface(entry, rows) for entry in entries if entry.result)
     id_rows = "".join(f"  {json.dumps(f'{screen}/{kind}/{name}')}: {entry_id};\n"
                       for (screen, kind, name), entry_id in sorted(ids.items(), key=lambda item: item[1]))
+    screen_rows = "".join(f"  {json.dumps(name)}: {index};\n" for index, name in enumerate(screens))
     return f"""// Generated from packages/content/packs/ui/contract.yaml by
 // python3 packages/tooling/codegen/ui_contract.py ts: do not edit it by hand.
 // A name keeps its placeholders: <n> is a whole number, <id> an identifier.
@@ -94,4 +95,8 @@ export type ContractHash = 0x{hash_value:08X};
 /** The stable id of every entry, by screen, kind and name (contract.ids). */
 export interface EntryIds {{
 {id_rows}}}
+
+/** The index of every screen (contract.ids), by which a backend is told what to show. */
+export interface ScreenIds {{
+{screen_rows}}}
 """

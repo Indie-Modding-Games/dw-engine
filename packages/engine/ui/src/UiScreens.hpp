@@ -14,6 +14,7 @@ namespace dwe::ui {
 // The calls UiScreens forwards to the backend (Backend::screens).
 class ScreenCalls : public BackendCalls {
 public:
+  [[nodiscard]] virtual bool takesDocuments() const { return true; }
   virtual core::Result<void> loadDocument(std::string_view name,
                                           const assets::AssetId& document) = 0;
   virtual void showScreen(std::string_view screen, bool modal, const UiArguments& arguments) = 0;
@@ -33,6 +34,9 @@ public:
 // `menu` action opens, and their scripts.
 class UiScreens {
 public:
+  // Whether the backend shows documents the game loads by name; one that draws its own screens does
+  // not, and loading a document does nothing on it.
+  [[nodiscard]] bool takesDocuments() const;
   // Loads a document (an .rml asset) under a name, hidden. Its <script> elements run in its own Lua
   // environment.
   core::Result<void> loadDocument(std::string_view name, const assets::AssetId& document);

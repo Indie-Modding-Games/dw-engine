@@ -96,7 +96,9 @@ el repositorio `Indie-Modding-Games/dw-ui-classic`. dwe fija ese repositorio com
   de la interfaz nombre otro con `backend:`: el nombre de un backend enlazado, o un archivo de biblioteca junto al
   `addon.yaml` si el juego se compila con `DWE_UI_PLUGINS`. Un backend que falta o que está hecho para otra ABI, otra
   API de la interfaz u otro contrato se salta con una línea en el log, y corre el de serie ([backends enlazados y
-  bibliotecas](modules.md#ui-plugins)).
+  bibliotecas](modules.md#ui-plugins)). Un backend sin la extensión de documentos no carga ninguno de los documentos
+  de la interfaz (`UiScreens::takesDocuments`): el juego arranca, corre y se cierra con él, y recibe cada pantalla por
+  su id del contrato.
 - **Los tests.** Los tests del propio motor usan la interfaz más pequeña, `packages/testing/ui_test_pack` (una
   pantalla y su `addon.yaml`). Los tests de pantallas muestran la interfaz clásica desde `DWE_UI_PACKS` y enlazan
   `dwe_test_ui_packs` (`packages/testing/support/src/TestSupportUiPacks.hpp`); `DWE_UI_PACKS` y `DWE_GAME_PACK` del

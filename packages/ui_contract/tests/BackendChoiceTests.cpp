@@ -1,5 +1,6 @@
 #include <RecordingBackend.hpp>
 #include <RmlUiBackend.hpp>
+#include <RunningRecording.hpp>
 #include <StandInBasePacks.hpp>
 #include <Ui.hpp>
 #include <UiBackendChoice.hpp>
@@ -18,35 +19,20 @@
 namespace dwe::contract {
 namespace {
 
-// The recording backend's table with one thing changed in its info.
-template <auto Change>
-int changedRecording(std::uint32_t abi, const dwe_ui_host* host, const dwe_ui_backend_api** out,
-                     char* error, std::uint32_t cap) {
-  if (dwe_ui_backend_entry_recording(abi, host, out, error, cap) != 0) {
-    return 1;
-  }
-  static const dwe_ui_backend_api Changed = [out] {
-    dwe_ui_backend_api changed = **out;
-    Change(changed.info);
-    return changed;
-  }();
-  *out = &Changed;
-  return 0;
-}
-
-constexpr auto OldAbi = [](dwe_ui_backend_info& info) { info.abi = 0x00020000U; };
-constexpr auto OtherContract = [](dwe_ui_backend_info& info) { info.contract_hash = 1U; };
-constexpr auto OtherApi = [](dwe_ui_backend_info& info) {
-  info.ui_api = {.minimum = {.major = 0, .minor = 1, .patch = 0},
-                 .below = {.major = 0, .minor = 2, .patch = 0}};
+constexpr auto OldAbi = [](dwe_ui_backend_api& api) { api.info.abi = 0x00020000U; };
+constexpr auto OtherContract = [](dwe_ui_backend_api& api) { api.info.contract_hash = 1U; };
+constexpr auto OtherApi = [](dwe_ui_backend_api& api) {
+  api.info.ui_api = {.minimum = {.major = 0, .minor = 1, .patch = 0},
+                     .below = {.major = 0, .minor = 2, .patch = 0}};
 };
 
 constexpr std::array Linked{
     ui::LinkedBackend{.name = "recording", .entry = &dwe_ui_backend_entry_recording},
     ui::LinkedBackend{.name = "rmlui", .entry = &dwe_ui_backend_entry_rmlui},
-    ui::LinkedBackend{.name = "old_abi", .entry = &changedRecording<OldAbi>},
-    ui::LinkedBackend{.name = "other_contract", .entry = &changedRecording<OtherContract>},
-    ui::LinkedBackend{.name = "other_api", .entry = &changedRecording<OtherApi>}};
+    ui::LinkedBackend{.name = "old_abi", .entry = &ui_backend::changedRecording<OldAbi>},
+    ui::LinkedBackend{.name = "other_contract",
+                      .entry = &ui_backend::changedRecording<OtherContract>},
+    ui::LinkedBackend{.name = "other_api", .entry = &ui_backend::changedRecording<OtherApi>}};
 
 // The backend a wish makes, and the lines it warned.
 struct Made {

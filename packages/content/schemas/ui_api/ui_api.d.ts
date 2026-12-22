@@ -3,7 +3,7 @@
 // A name keeps its placeholders: <n> is a whole number, <id> an identifier.
 
 /** The hash of the contract the ids belong to; a UI built for another hash must not start. */
-export type ContractHash = 0xFF36F833;
+export type ContractHash = 0x231F6378;
 
 /** The values the game publishes, read by name. */
 export interface Settings {
@@ -2945,6 +2945,8 @@ export interface Reports {
 export interface Arguments {
   /** When coming back from the partner's menu: items or partner, the entry that gets the focus in the original layout. */
   "entry": string;
+  /** The main menu opened the slots (a new game, continue or erase), so they start over. */
+  "fresh": boolean;
   /** The page it opens on: medals or cups. */
   "page": string;
   /** Opened from the arena counter: the cups page enters a pack's cup held today on confirm. */
@@ -3093,7 +3095,7 @@ export interface Queries {
   "options.list": OptionsList[];
   /** An option's value now (or its default value); nil if it does not exist. Lua: (name: string): any */
   "options.get": unknown;
-  /** The value an option takes for a published value, by its rules as options.list() gives them (min and max, values, or on and off): a number rounded and kept from min to max, one of its values, or true or false; its default for any other value. Lua: (option: table, value: any): any */
+  /** The value an option (its name, or one of options.list()) takes for a published value, by its rules as options.list() gives them (min and max, values, or on and off): a number rounded and kept from min to max, one of its values, or true or false; its default for any other value. Lua: (option: table|string, value: any): any */
   "options.value_of": unknown;
   /** The name key of the game variant (the game mode) of the game being played; nil at the title. Lua: (): string? */
   "options.variant": string;
@@ -5600,4 +5602,89 @@ export interface EntryIds {
   "fishing_bait/Setting/fishing_bait_name.<n>": 1646;
   "fishing_bait/Setting/fishing_bait_count.<n>": 1647;
   "fishing_hud/Setting/fishing_hud.tension": 1648;
+  "save_slots/Argument/fresh": 1900;
+}
+
+/** The index of every screen (contract.ids), by which a backend is told what to show. */
+export interface ScreenIds {
+  "hud": 0;
+  "pause_menu": 1;
+  "ui_notice": 2;
+  "screenshot_notice": 3;
+  "stream_notice": 4;
+  "software_notice": 5;
+  "field_item_notice": 6;
+  "award_notice": 7;
+  "fishing_notice": 8;
+  "save_indicator": 9;
+  "evolution_notice": 10;
+  "coop_hud": 11;
+  "coop_battle": 12;
+  "coop_trade": 13;
+  "coop_duel": 14;
+  "money_box": 15;
+  "bird_transport": 16;
+  "lives_box": 17;
+  "partner_menu": 18;
+  "skin_picker": 19;
+  "story": 20;
+  "dialog": 21;
+  "naming": 22;
+  "clock": 23;
+  "field": 24;
+  "partner": 25;
+  "bag": 26;
+  "player": 27;
+  "options": 28;
+  "battle": 29;
+  "tournament_match": 30;
+  "versus": 31;
+  "online": 32;
+  "carer": 33;
+  "weather": 34;
+  "main_menu": 35;
+  "save_slots": 36;
+  "new_game_mode": 37;
+  "new_game_rules": 38;
+  "new_game_randomizer": 39;
+  "sleep_menu": 40;
+  "save_machine": 41;
+  "egg_box": 42;
+  "collections": 43;
+  "destination_choice": 44;
+  "fishing_bait": 45;
+  "world_map": 46;
+  "shop_menu": 47;
+  "shop_haggle": 48;
+  "shop_job_rules": 49;
+  "care_menu": 50;
+  "card_shop": 51;
+  "merit_shop": 52;
+  "item_keeper": 53;
+  "jukebox": 54;
+  "trade_menu": 55;
+  "discard_menu": 56;
+  "tournament_schedule": 57;
+  "ds_settings": 58;
+  "touch_layout_editor": 59;
+  "tamer_look": 60;
+  "dev_menu": 61;
+  "gym_stats": 62;
+  "gym_slots": 63;
+  "tournament_bracket": 64;
+  "curling_hud": 65;
+  "field_numbers": 66;
+  "fishing_hud": 67;
+  "story_textbox": 68;
+  "naming_box": 69;
+  "pause_box": 70;
+  "panel_home": 71;
+  "care_hud": 72;
+  "care_achievements": 73;
+  "bug_report": 74;
+  "online_hub": 75;
+  "online_profile": 76;
+  "online_rooms": 77;
+  "online_room": 78;
+  "online_status": 79;
 }

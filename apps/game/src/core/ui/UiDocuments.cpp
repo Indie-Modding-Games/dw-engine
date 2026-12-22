@@ -5,6 +5,9 @@
 namespace dwe::app {
 
 core::Result<void> loadDocuments(ui::Ui& ui, const assets::VirtualFileSystem& files) {
+  if (!ui.takesDocuments()) {
+    return {};
+  }
   auto defaultUi = ui::readUiAddon(files, ui::DefaultUiFolder);
   if (!defaultUi) {
     return std::unexpected{defaultUi.error()};

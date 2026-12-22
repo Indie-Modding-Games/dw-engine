@@ -14,7 +14,7 @@ depends on `assets`, `core`, `input`, `input_gamepad` and `localization`. Read
 - `ScriptApiVersion.hpp`: the version of the Lua API that scripts see
 - `ScriptCoroutine.hpp`: a pack's script module and the coroutines the engine steps
 - `ScriptEngineCode.hpp`: which packs may run code as the engine
-- `ScriptLuaStack.hpp`: what the Lua bindings share for the stack: pushing API values, copying tables
+- `ScriptLuaStack.hpp`: what the Lua bindings share for the stack: pushing and reading values, copying tables
 - `ScriptVm.hpp`: the virtual machine, its limits and the console's commands
 
 ## Diagram
