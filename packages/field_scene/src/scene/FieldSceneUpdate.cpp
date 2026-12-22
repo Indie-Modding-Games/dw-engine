@@ -4,6 +4,7 @@
 #include <ModelRenderer.hpp>
 #include <ScenePrims.hpp>
 
+#include <glm/geometric.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 
@@ -29,11 +30,30 @@ constexpr render::MapMarker TargetMarker{.feet = glm::vec3{0.0F},
                                          .height = 24.0F,
                                          .color = glm::vec4{1.0F, 0.85F, 0.3F, 1.0F}};
 
+// A script's camera put farther than this from where it pointed cut there: its pans move less in a
+// frame.
+constexpr float CameraCutDistance = 500.0F;
+
+void noteCut(FieldCore& core, const FieldCameraState& camera) {
+  const FieldStage& stage = core.stage;
+  const SceneShot shot{.sceneryHidden = stage.sceneryHidden,
+                       .partnerHidden = stage.partnerHidden,
+                       .othersHidden = stage.othersHidden,
+                       .ownView = stage.view.has_value() || stage.camera.has_value()};
+  const std::optional<glm::vec3> scripted = core.field->stage().camera().scripted();
+  core.frame.cut = shot != core.frame.shot ||
+                   (scripted && camera.cameraFocus &&
+                    glm::distance(*scripted, *camera.cameraFocus) > CameraCutDistance);
+  core.frame.shot = shot;
+  ++core.frame.number;
+}
+
 // The held fighters and the effects are drawn gliding between the battle's frames with smooth
 // motion (battle_glide.hpp); the anchors that hang on them (nodePoint, statusAnchor) follow.
 void beginFrame(FieldCore& core, FieldParts& parts, float alpha) {
   core.frame.drawAhead = static_cast<double>(alpha) * core.frame.tickSeconds;
   core.frame.drawAlpha = alpha;
+  noteCut(core, parts.view.cameraState);
   const double ahead = *core.frame.drawAhead;
   // The status visuals and the hit sparks: between the last frame's and this one's likewise.
   BattleVisualsState& visuals = parts.battle.battleVisualsState;

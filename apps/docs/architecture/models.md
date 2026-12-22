@@ -72,8 +72,8 @@ The functions in `clip_sampling.hpp` are pure and the `AnimationPlayer` uses the
   the feet do not slide. If the field moves at another speed, it plays the clip with
   `speed = field speed / repeatGroundSpeed`.
 - **Fade.** `play(clip, fadeSeconds)` blends from the current pose for that time. The original does not fade; it
-  defaults to 0, and the field does not fade either (player, partner and NPCs switch clips abruptly, like the
-  original). A clip from another model is rejected (`play` returns `false`).
+  defaults to 0, and the field's players do not fade either (player, partner and NPCs switch clips at once, like the
+  original); with smooth motion the drawing does, over them (`ClipFade`, `apps/docs/modules/apps/game.md`, "Smooth motion"). A clip from another model is rejected (`play` returns `false`).
 - **Matrices.** `computeJointMatrices` gives, per bone of the skin, its transform in model space times its inverse
   bind matrix. This is what `render` uploads per instance for GPU skinning. It uses a workspace supplied by the caller
   (the player keeps its own), so playing does not allocate memory every frame.

@@ -13,6 +13,7 @@ public:
   // Starts a fade over `seconds` (none for zero or less) from this pose.
   void begin(float seconds, std::span<const assets::NodeTransform> from);
   void advance(float seconds) { time_ += seconds; }
+  [[nodiscard]] bool running() const { return seconds_ > 0.0F && time_ < seconds_; }
 
   // Samples the clip at `time` into `pose`: blended with the pose the fade started from while it
   // lasts.

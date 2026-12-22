@@ -25,6 +25,7 @@ dwe_add_module(field_scene
         src/actors/ActorAnimation.cpp
         src/actors/ActorFlames.cpp
         src/actors/ActorPoses.cpp
+        src/actors/ClipFade.cpp
         src/actors/ClipSounds.cpp
         src/actors/FieldActors.cpp
         src/actors/FieldCast.cpp

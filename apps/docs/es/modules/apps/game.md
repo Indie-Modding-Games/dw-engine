@@ -1205,6 +1205,18 @@ original el aura del remate y los anillos de la cura (sus tablas cambian a salto
 arena del versus se dibujan igual, con el ajuste del jugador (`VersusScreen::setSmoothMotion`). Apagado, todo se dibuja
 como antes, igual que el original.
 
+El original cambia de clip de golpe (`anim.c: startAnimation`), y el cuerpo salta de una pose a otra. Con el movimiento
+suave, `ClipFade` (`actors/ClipFade.hpp`) dibuja el principio de un clip mezclado desde la pose que hay en pantalla: 2,5
+fotogramas del original (0,125 s) en el campo y entre las posturas del combate, 2 al entrar en una técnica y ninguno al
+recibir un golpe (clips 40 y 41), para que el impacto se vea seco. Vale para el jugador, el compañero, los NPC, los
+luchadores y los cuerpos del cooperativo, de cualquier especie. Solo se funde el dibujo: el reproductor de cada actor cambia
+de golpe como antes, y con él el tiempo del clip, su movimiento de raíz, sus sonidos y la pose que lee la lógica; lo que
+cuelga de un hueso al dibujar (`nodePoint`) sigue la mezclada. Un clip que cambia a mitad de un fundido parte de la pose
+mezclada. Nada se funde a través de un teletransporte, un corte de escena (otros personajes en pantalla, otra vista, o una
+cámara de script puesta a más de 500 unidades), un fotograma en el que el personaje no se dibujó o un modelo nuevo (una
+evolución). El campo ya tuvo una mezcla de 0,1 s, que se quitó porque estaba en el reproductor, para todos y sin forma de
+volver al cambio del original; esta vive en el dibujo y va con el ajuste.
+
 Para capturas entre dos ticks, el canal de control acepta `pause {"alpha": 0.5}`: con la lógica parada, cada imagen se
 dibuja esa fracción de tick después del último (ver `apps/docs/guides/remote-control.md`).
 
@@ -1212,7 +1224,8 @@ dibuja esa fracción de tick después del último (ver `apps/docs/guides/remote-
 |---|---|---|---|---|
 | Luchadores entre fotogramas | Se dibujan en el sitio de cada fotograma (20 por segundo) | `PoseGlide` desliza la posición y el giro durante el fotograma, un fotograma por detrás; saltos de más de 500 unidades de golpe | `BattleGlideTests.cpp` («a fighter glides over the battle's frame…», «a fighter's turn glides the short way…»); capturas | Mejora opcional (`smooth_motion`, encendida por defecto) |
 | Efectos de las técnicas entre fotogramas | Se redibujan en cada fotograma | `blendEffects`: sprites, objetos de modelo y partículas emparejados por técnica, clase y orden | `BattleGlideTests.cpp` («the effects glide between two frames…», «an effect model glides its translation…») | Mejora opcional (`smooth_motion`) |
-| Animaciones de los luchadores entre ticks | El cuerpo cambia de pose en cada fotograma | `ClipTween`: el clip en el tiempo entre los dos últimos ticks, un tick por detrás; un clip nuevo o reiniciado desde su principio; un clip de escena puesto encima sin `follow` (la pose de victoria) se dibuja con el reproductor (`ClipTween::follows`) | `BattleGlideTests.cpp` («a held fighter's clip is drawn between its last two ticks…», «a fighter's new clip…», «a clip played over a held fighter…»); capturas | Mejora opcional (`smooth_motion`) |
+| Animaciones de los luchadores entre ticks | El cuerpo cambia de pose en cada fotograma | `ClipTween`: el clip en el tiempo entre los dos últimos ticks, un tick por detrás; un clip nuevo o reiniciado desde su principio (mezclado por `ClipFade`); un clip de escena puesto encima sin `follow` (la pose de victoria) se dibuja con el reproductor (`ClipTween::follows`) | `BattleGlideTests.cpp` («a held fighter's clip is drawn between its last two ticks…», «a fighter's new clip…», «a clip played over a held fighter…»); capturas | Mejora opcional (`smooth_motion`) |
+| Un clip que empieza (campo y combate) | Cambia de golpe (`anim.c: startAnimation`) | `ClipFade` lo dibuja mezclado desde la pose en pantalla: 0,125 s en el campo y entre posturas, 0,1 s al entrar en una técnica, nada al recibir un golpe; no a través de un teletransporte, un corte o un modelo nuevo | `ClipFadeTests.cpp`; `BattleGlideTests.cpp` («smooth motion changes only the drawing…») | Mejora opcional (`smooth_motion`) |
 | Chispas de los golpes y efectos de estado entre fotogramas | Se redibujan en cada fotograma | Los del fotograma anterior emparejados por ranura y dueño (`sparkBehind`, `cloudBehind`, `betweenFrames`) | `BattleGlideTests.cpp` («the status visuals' counts…», «a hit spark and a cloud…») | Mejora opcional (`smooth_motion`) |
 | La lógica del combate con y sin movimiento suave | | Misma secuencia de ticks: el hash por tick del combate y de lo que lee del dibujo es igual encendido y apagado | `BattleGlideTests.cpp` («smooth motion changes only the drawing…») | Igual |
 | Objeto lanzado en combate | Dibujado en el sitio de cada fotograma de su vuelo | `ItemSprites::setFlyingItem` lo desliza con su propio `PoseGlide`, un fotograma por detrás como los luchadores | `BattleGlideTests.cpp` («smooth motion: a thrown item glides along its flight…») | Mejora opcional (`smooth_motion`) |

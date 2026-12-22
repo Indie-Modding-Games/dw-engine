@@ -9,7 +9,6 @@
 #include <cstdint>
 #include <optional>
 
-#include "actors/ClipFade.hpp"
 #include "actors/FieldCast.hpp"
 
 namespace dwe::app {
@@ -25,7 +24,7 @@ void PlayerSceneClip::setPlayerClip(std::optional<std::uint32_t> clip) {
   actor.heldClip = clip;
   if (clip) {
     ++playerClipStarts_;
-    if (!actor.player->play(*clip, ClipFadeSeconds)) {
+    if (!actor.player->play(*clip)) {
       core::logWarning("{}", core::formatMessage(messages::NoPlayerClip, *clip));
     }
   } else {

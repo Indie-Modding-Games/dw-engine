@@ -17,6 +17,7 @@
 #include <variant>
 #include <vector>
 
+#include "actors/ClipFade.hpp"
 #include "battle/BattleGlide.hpp"
 #include "packages/game/battle/tests/fixture.hpp"
 
@@ -24,6 +25,7 @@ using dwe::app::BattleFrameSeconds;
 using dwe::app::betweenAngles;
 using dwe::app::betweenFrames;
 using dwe::app::blendEffects;
+using dwe::app::ClipFade;
 using dwe::app::ClipTween;
 using dwe::app::cloudBehind;
 using dwe::app::PoseGlide;
@@ -302,6 +304,8 @@ struct GlideFigure {
   std::optional<std::pair<std::int32_t, std::uint32_t>> clip;
   PoseGlide glide;
   ClipTween tween;
+  ClipFade fade;
+  std::uint64_t drawn = 0;
 };
 
 // One tick of a fighter's figure: its glide and clip follow the battle, and what the logic reads
@@ -327,9 +331,16 @@ void holdFigure(GlideFigure& figure, const battle::Fighter& fighter,
 }
 
 // The figure drawn between the ticks; true when its pose differs from the tick's.
-bool drawBetween(GlideFigure& figure, const dwe::assets::ModelData& model, float alpha) {
+bool drawBetween(GlideFigure& figure, const dwe::assets::ModelData& model, double seconds,
+                 float alpha) {
   figure.tween.pose(model, alpha);
   static_cast<void>(figure.glide.drawn(static_cast<double>(alpha) * Tick));
+  figure.fade.follow(model, *figure.player,
+                     {.time = figure.tween.timeAt(alpha), .nodes = figure.tween.nodes()},
+                     {.seconds = seconds,
+                      .ahead = static_cast<double>(alpha) * Tick,
+                      .frame = ++figure.drawn,
+                      .fighter = true});
   return figure.tween.posed() &&
          std::abs(jointZ(figure.tween.nodes()) - jointZ(figure.player->pose())) > 0.01F;
 }
@@ -394,7 +405,7 @@ std::vector<std::uint64_t> battleTicks(bool smooth, int* drawnBetween) {
       if (!smooth) {
         continue;
       }
-      if (drawBetween(figure, model, alpha)) {
+      if (drawBetween(figure, model, due, alpha)) {
         ++*drawnBetween;
       }
       drawSparks(fight.hitParticles(), lastSparks, alpha);

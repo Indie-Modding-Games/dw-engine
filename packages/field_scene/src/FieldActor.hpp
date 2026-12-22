@@ -5,7 +5,6 @@
 #include <CharacterModel.hpp>
 #include <Field.hpp>
 #include <FighterFigure.hpp>
-#include <ModelData.hpp>
 #include <ModelRenderer.hpp>
 #include <SceneComponents.hpp>
 #include <SceneWorld.hpp>
@@ -18,6 +17,7 @@
 #include <memory>
 #include <optional>
 
+#include "actors/ClipFade.hpp"
 #include "battle/BattleGlide.hpp"
 
 namespace dwe::app {
@@ -47,6 +47,8 @@ struct FieldActor {
   // between the ticks.
   PoseGlide fighterGlide{};
   ClipTween clipTween{};
+  // Smooth motion's blend into a clip that starts, over either.
+  ClipFade clipFade{};
   // Whether it showed on screen when the battle took it: a battle does not run the field's
   // ticks that work out isOnScreen, so its fighters keep that value (playClipSounds).
   bool shownWhenHeld = false;

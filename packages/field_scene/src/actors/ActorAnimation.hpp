@@ -32,6 +32,8 @@ public:
   void restOnIdle(FieldActor& actor, double seconds);
 
 private:
+  // Picks the actor's clip and moves its player on.
+  void advanceClip(FieldActor& actor, double seconds);
   // Plays the clip a script picked for the actor; false when it has none.
   bool animateScripted(FieldActor& actor, double seconds);
   // Plays the clip the battle holds the actor in; false when it holds none

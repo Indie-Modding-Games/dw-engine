@@ -42,8 +42,6 @@ namespace dwe::app {
 
 namespace {
 
-// anim.c: startAnimation switches clips at once.
-constexpr float FighterClipFadeSeconds = 0.0F;
 // A stage fighter is drawn as its species with models/partner's animations, as an NPC is
 // (MapNpcActors.cpp), from the species' folder (story_npcs.cpp: speciesModel).
 
@@ -85,7 +83,7 @@ bool FieldFighters::holdFighter(std::optional<std::int32_t> npc, const FighterFi
   }
   // The field's motion picks its clip again once the battle lets go.
   actor->motion.reset();
-  if (actor->player->play(figure.clip, FighterClipFadeSeconds)) {
+  if (actor->player->play(figure.clip)) {
     core::logDebug("[port:battle] startAnimation (anim.c:201): entity {} plays battle clip {:#x}{}",
                    static_cast<std::uint32_t>(actor->entity), figure.clip,
                    figure.frozen ? " on its first frame" : "");

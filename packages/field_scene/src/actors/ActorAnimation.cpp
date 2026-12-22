@@ -21,13 +21,6 @@
 
 namespace dwe::app {
 
-namespace {
-
-// anim.c: startAnimation switches clips at once.
-constexpr float ScriptedClipFadeSeconds = 0.0F;
-
-} // namespace
-
 float ActorAnimation::clipGroundSpeed(scene::Entity entity, std::uint32_t clip) const {
   // A map's NPC walks for the script too (script_interp.c: scriptSetEntityWalking), as the wild
   // one of the forest's first fight leaves; without its speed the script would wait forever.
@@ -53,6 +46,11 @@ bool ActorAnimation::clipPlayedThrough(scene::Entity entity) const {
 }
 
 void ActorAnimation::animate(FieldActor& actor, double seconds) {
+  advanceClip(actor, seconds);
+  fadeActorClip(core_, actor, seconds);
+}
+
+void ActorAnimation::advanceClip(FieldActor& actor, double seconds) {
   const bool partner = &actor == cast_.partnerActor.get();
   const bool followed = partner && std::exchange(partnerFollowLookState_.partnerFollowDrawn, false);
   if (animateFighter(actor)) {
@@ -88,7 +86,7 @@ void ActorAnimation::animate(FieldActor& actor, double seconds) {
                    actor.player->time());
     actor.motion = intent.motion;
     actor.motionClip = clipId;
-    actor.player->play(*clipId, ClipFadeSeconds);
+    actor.player->play(*clipId);
   }
   float speed = intent.speedScale;
   if (const assets::AnimationClip* clip = actor.player->clip();
@@ -126,10 +124,11 @@ void ActorAnimation::restOnIdle(FieldActor& actor, double seconds) {
                    static_cast<std::uint32_t>(actor.entity), idle, *clipId);
     actor.motion = scene::Motion::Idle;
     actor.motionClip = clipId;
-    actor.player->play(*clipId, ClipFadeSeconds);
+    actor.player->play(*clipId);
   }
   actor.player->setSpeed(1.0F);
   static_cast<void>(actor.player->advance(static_cast<float>(seconds)));
+  fadeActorClip(core_, actor, seconds);
 }
 
 bool ActorAnimation::animateScripted(FieldActor& actor, double seconds) {
@@ -146,7 +145,7 @@ bool ActorAnimation::animateScripted(FieldActor& actor, double seconds) {
     actor.scriptedClip = scripted->clip;
     actor.scriptedStarts = scripted->starts;
     actor.motion.reset();
-    actor.player->play(*scripted->clip, ScriptedClipFadeSeconds);
+    actor.player->play(*scripted->clip);
   }
   // The script moves the character at the clip's own ground speed, so the clip plays at its speed.
   // The drawn clip drops its root translation: the field moves the character, by the script's glide
