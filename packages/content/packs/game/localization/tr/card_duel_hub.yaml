@@ -1,0 +1,5 @@
+# The card expansion's first screen (ui/card_duel_hub): a quick duel against the computer, the deck, or quitting.
+subtitle: "Bilgisayarla düello yap ya da desteni incele."
+duel: "Hızlı düello"
+deck: "Deste"
+no_cards: "Kart paketi kurulu değil: oynamak için kart oyununun diskindeki verileri çıkar."

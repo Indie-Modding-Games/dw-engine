@@ -43,6 +43,8 @@ constexpr std::array NativeContract{
     native("ui", "ui.device", TextValue, "(): string",
            "The device in use: keyboard_mouse or gamepad."),
     native("ui", "ui.gamepad_family", TextValue, "(): string", "The family of the gamepad in use."),
+    native("ui", "ui.frames", NumberValue, "(): number",
+           "The frames drawn so far: after a slow one, on_tick runs many times before the next."),
     native("ui", "ui.languages", TableValue, "(): string[]",
            "The languages the player can choose."),
     native(

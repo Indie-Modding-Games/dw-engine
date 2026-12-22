@@ -23,6 +23,7 @@ Ninguna página contiene datos del juego: solo estructuras, nombres de fichero y
 | [`dwx extract`](extract.md) | Paquete base, ids de asset, extractores e informe de cobertura | `apps/dwx` |
 | [Textos y fuente](texts.md) | Juego de caracteres, cadenas de bytes y texto de script a UTF-8 con etiquetas, fuente a atlas PNG y manifiesto de cadenas | `formats/text` |
 | [Scripts de eventos](scripts.md) | `MAPHEAD.SCN`, `DG.SCN`, cabecera, desensamblador, barrido, listado YAML y módulos Lua | `formats/script` |
+| [Disco del juego de cartas](card-duel.md) | Las unidades (`*.DRV`) del juego de cartas, tablas de cartas y mazos, arte de las cartas, tablas del ejecutable y de los overlays, el paquete `duel_base` | `formats/drv`, `formats/duel`, `packages/content/schemas/duel_*.schema.json` |
 | [Árbol de evolución](evolution-tree.md) | Posiciones e iconos de la vista general y geometría del detalle (`dwx ui-chart`, `dwx ui-chart-detail`) | `formats/exe`, `packages/content/schemas/evolution_chart*.schema.json` |
 
 Los formatos propios del motor, los que escribe `dwx` para el estado cocinado:

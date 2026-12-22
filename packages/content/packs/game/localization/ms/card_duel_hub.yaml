@@ -1,0 +1,5 @@
+# The card expansion's first screen (ui/card_duel_hub): a quick duel against the computer, the deck, or quitting.
+subtitle: "Bertarung dengan komputer atau semak dek kamu."
+duel: "Pertarungan pantas"
+deck: "Dek"
+no_cards: "Pek kad tidak dipasang: ekstrak cakera permainan kad untuk bermain."

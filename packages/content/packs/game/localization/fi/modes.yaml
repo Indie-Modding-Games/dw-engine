@@ -4,3 +4,6 @@ classic_description: "Alkuperäinen peli: sen tarina, säännöt ja tasapaino en
 folder_name: "Folder Mode"
 folder_description: "Laajennettu peli: piilotettu sisältö, jokainen laji kumppaniksi, Mega-taso ja kaikki asetukset, säännöt mukaan lukien."
 unknown_name: "Tuntematon versio"
+# The card expansion's mode (modes/cards), started from the launcher's tile: it opens its own screen.
+cards_name: "Korttilaajennus"
+cards_description: "Korttipeli samassa maailmassa."

@@ -20,13 +20,24 @@ std::size_t rgbaBytes(std::uint32_t width, std::uint32_t height) {
   return std::size_t{width} * height * BytesPerRgbaPixel;
 }
 
-HostTexture createTexture(void* user, std::uint32_t width, std::uint32_t height,
-                          const std::uint8_t* rgba) {
-  auto texture = gfxOf(user).createTexture(width, height, bytesOf(rgba, rgbaBytes(width, height)));
+HostTexture makeTexture(void* user, std::uint32_t width, std::uint32_t height,
+                        const std::uint8_t* rgba, bool mipmapped) {
+  auto texture =
+      gfxOf(user).createTexture(width, height, bytesOf(rgba, rgbaBytes(width, height)), mipmapped);
   if (!texture) {
     return static_cast<HostTexture>(hostFailed(*static_cast<HostState*>(user), texture.error()));
   }
   return *texture;
+}
+
+HostTexture createTexture(void* user, std::uint32_t width, std::uint32_t height,
+                          const std::uint8_t* rgba) {
+  return makeTexture(user, width, height, rgba, false);
+}
+
+HostTexture createMipmappedTexture(void* user, std::uint32_t width, std::uint32_t height,
+                                   const std::uint8_t* rgba) {
+  return makeTexture(user, width, height, rgba, true);
 }
 
 void destroyTexture(void* user, HostTexture texture) {
@@ -87,7 +98,8 @@ constexpr HostGfxTable GfxTable{.size = sizeof(HostGfxTable),
                                 .geometry_create = createGeometry,
                                 .geometry_release = releaseGeometry,
                                 .smooth = smooth,
-                                .cursor = cursor};
+                                .cursor = cursor,
+                                .texture_create_mipmapped = createMipmappedTexture};
 
 } // namespace
 

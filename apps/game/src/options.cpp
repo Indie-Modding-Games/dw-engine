@@ -123,6 +123,10 @@ std::optional<bool> readSourceOption(Options& options, std::string_view argument
     options.loadReport = value;
     return !value.empty();
   }
+  if (argument == ModeOption) {
+    options.mode = value;
+    return game::modes::isModeId(value);
+  }
   if (argument == RulesetOption) {
     options.ruleset = value;
     return !value.empty();
@@ -417,6 +421,10 @@ std::optional<Options> parseOptions(std::span<char* const> arguments) {
   }
   if (options.newGame && options.load) {
     core::logError("{}", messages::NewGameOrLoad);
+    return std::nullopt;
+  }
+  if (options.mode && options.load) {
+    core::logError("{}", messages::ModeOrLoad);
     return std::nullopt;
   }
   // The texture churn is a check of the test scene.

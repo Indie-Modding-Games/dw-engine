@@ -4,3 +4,6 @@ classic_description: "Ang orihinal na laro: ang kuwento, patakaran at balanse ni
 folder_name: "Folder Mode"
 folder_description: "Ang pinalawak na laro: nakatagong content, lahat ng species bilang partner, ang Mega na stage at lahat ng opsyon, pati mga patakaran."
 unknown_name: "Hindi kilalang variant"
+# The card expansion's mode (modes/cards), started from the launcher's tile: it opens its own screen.
+cards_name: "Card expansion"
+cards_description: "Ang card game na nasa parehong mundo."

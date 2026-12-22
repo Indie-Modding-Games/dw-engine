@@ -52,6 +52,17 @@ std::unique_ptr<Ui> hookedUi(Content& content, std::string_view script) {
 
 } // namespace
 
+TEST_CASE("a document tells the frames drawn from the ticks between them") {
+  Content content;
+  auto ui = hookedUi(content, "function ask() ui.send(tostring(math.floor(ui.frames()))) end");
+  ui->update();
+  REQUIRE(ui->callScript("hooked", "ask"));
+  ui->update();
+  ui->update();
+  REQUIRE(ui->callScript("hooked", "ask"));
+  CHECK(commandNames(*ui) == std::vector<std::string>{"1", "3"});
+}
+
 TEST_CASE("the UI API's adapters load before any document, only from the engine's own packs") {
   Content content;
   content.add("ui/api/zz_probe.lua", "probe = { answer = function() return 42 end }");

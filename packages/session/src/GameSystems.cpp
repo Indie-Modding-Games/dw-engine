@@ -3,6 +3,7 @@
 #include <BattleRegistry.hpp>
 #include <BirdTransport.hpp>
 #include <CalendarAdapter.hpp>
+#include <CardDuelAdapter.hpp>
 #include <CardShop.hpp>
 #include <CardsAdapter.hpp>
 #include <CityAdapter.hpp>
@@ -340,6 +341,10 @@ void listExtras(GameSystems& game, const assets::VirtualFileSystem& files) {
                                                               .inventory = raising.inventory,
                                                               .keeper = game.services.itemKeeper}));
   game.world.scenes->setup().attachShopJob(game.services.shopJob);
+  game.services.cardDuel =
+      add(game, std::make_unique<CardDuelAdapter>(CardDuelAdapterDesc{
+                    .files = &files, .story = game.world.story, .inventory = raising.inventory}));
+  game.world.scenes->setup().attachCardDuel(game.services.cardDuel);
   raising.tools = add(game, std::make_unique<PlayerToolsAdapter>(PlayerToolsDesc{
                                 .inventory = raising.inventory, .story = game.world.story}));
   auto poopCare = std::make_unique<PoopCareAdapter>(PoopCareDesc{.inventory = raising.inventory,

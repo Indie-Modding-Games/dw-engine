@@ -57,6 +57,7 @@ one the prompts show.
 | `battle_stance_aggressive/hold/distance/defend` | W/A/S/D | — | D-pad ↑/←/→/↓ | A Folder battle's stances, in the cross's directions (Aggressive above, Hold to the left, Distance to the right, Guard below). They order the strip's command directly; while a menu is open they do nothing. |
 | `battle_slot_1/2/3/4` | 1 / 2 / 3 / 4 | — | — | A Folder battle's techniques' slots, in the equipped order (the slot's button names its number). They share keys with `debug_time_*`, whose views are elsewhere. |
 | `battle_target` | G | — | RightShoulder (R1) | A Folder battle's next foe (the strip's Change). G has no other binding; R1's `walk` is the field's alone. |
+| `card_charge` / `card_redraw` / `card_look` / `card_menu` | D / C / V / Esc | — | L1 / R1 / West / Back | The [card duel](../modules/game/card_duel.md#the-duel-screen) only: a card as points, a new hand, a closer look, and close or the duel's menu. They share keys with the field and the battle, which are elsewhere. |
 | `walk` | Left/Right Shift | — | **RightShoulder (R1)** | Hold to walk instead of run. It no longer shares west with `extra`. |
 | `alt` | **E** | — | **North (△)** | The original's ○ button. Lowers the camera while fishing, buy 10 in the card shop, cursor to "Back" in the name box (gamepad). Shares north with `menu`. |
 | `extra` | **Q** | — | West (□) | The original's □ button. Triggers the finisher in battle; clears everything in the name box (gamepad); advances phases in shops. |

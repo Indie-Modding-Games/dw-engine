@@ -9,6 +9,9 @@ Read [modules/formats](https://indie-modding-games.github.io/dw-engine/modules/f
 - `ByteReader.hpp`: bounds-checked little-endian reads at offsets of a buffer
 - `DiscImage.hpp`: a disc image read one sector at a time (with the cue sheet)
 - `DiscSector.hpp`: raw CD sectors, their modes and subheaders
+- `DriveArchive.hpp`: the card game's drive archives (`*.DRV`), a tree of folders and files in one file
+- `DuelCards.hpp`: the card game's card table and preset decks
+- `DuelTables.hpp`: the card lists in the card game's duel overlay
 - `DiscIso9660.hpp`: the files of an ISO9660 volume
 - `DiscBoot.hpp`: the executable that `SYSTEM.CNF` boots
 - `DiscFileTable.hpp`: the file table inside the executable

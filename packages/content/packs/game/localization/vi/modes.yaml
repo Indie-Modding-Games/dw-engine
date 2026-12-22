@@ -4,3 +4,6 @@ classic_description: "Trò chơi gốc: cốt truyện, luật chơi và độ c
 folder_name: "Chế độ Folder"
 folder_description: "Trò chơi mở rộng: nội dung ẩn, mọi loài đều làm bạn đồng hành được, bậc Tối thượng và mọi tùy chọn, kể cả luật chơi."
 unknown_name: "Phiên bản không rõ"
+# The card expansion's mode (modes/cards), started from the launcher's tile: it opens its own screen.
+cards_name: "Bản mở rộng thẻ"
+cards_description: "Trò chơi thẻ diễn ra trong cùng thế giới."

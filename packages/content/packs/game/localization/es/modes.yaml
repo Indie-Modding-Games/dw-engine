@@ -6,3 +6,6 @@ classic_description: "El juego original: su historia, reglas y equilibrio tal co
 folder_name: "Modo Folder"
 folder_description: "El juego ampliado: contenido oculto, todas las especies como compañero, el paso a Mega y todas las opciones, reglas incluidas."
 unknown_name: "Variante desconocida"
+# The card expansion's mode (modes/cards), started from the launcher's tile: it opens its own screen.
+cards_name: "Expansión de cartas"
+cards_description: "El juego de cartas del mismo mundo."

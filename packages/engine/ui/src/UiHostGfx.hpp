@@ -36,9 +36,10 @@ public:
 
   // False without a renderer: nothing is drawn, textures and geometry are not made.
   [[nodiscard]] bool draws() const { return (host_->caps & HostCapGpuDraw) != 0; }
-  // A texture of premultiplied RGBA texels.
+  // A texture of premultiplied RGBA texels, with mip maps when asked and the host can (ABI 1.4).
   [[nodiscard]] Result<UiTextureId> createTexture(std::uint32_t width, std::uint32_t height,
-                                                  std::span<const std::byte> pixels) const;
+                                                  std::span<const std::byte> pixels,
+                                                  bool mipmapped = false) const;
   // Destroys a texture the backend made; a borrowed one stays the game's.
   void destroyTexture(UiTextureId texture) const;
   // The texture lent under a runtime/ name; none when nothing is lent under it, and no texture

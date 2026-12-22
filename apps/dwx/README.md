@@ -5,6 +5,9 @@ The asset tool: it reads the player's disc image, extracts the `base` package, c
 ## Public files
 
 - `CookCache.hpp`: what a cook leaves next to its output so the next cook keeps what did not change
+- `DuelDrive.hpp`: a drive file of the card game's disc with its file system read
+- `DuelExtractors.hpp`: the extractors of the card game's disc into the duel_base pack
+- `DuelYaml.hpp`: the duel_base pack's documents built from what formats reads of the card disc
 - `GlbCooker.hpp`: checks a binary glTF before it goes into a cooked pack
 - `PackStoryModules.hpp`: reads the story script modules out of the mounted packs
 - `ReachWalk.hpp`: the walk through a map's collision that the reach audit runs

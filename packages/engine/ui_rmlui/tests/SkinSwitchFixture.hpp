@@ -51,8 +51,9 @@ inline constexpr std::array<std::string_view, 19> PanelScreens{
 
 // The screens with a look of their own in every skin, loaded with the rest to check they load
 // cleanly.
-inline constexpr std::array<std::string_view, 6> OwnLookScreens{
-    "online_hub", "online_profile", "online_status", "online_rooms", "online_room", "coop_hud"};
+inline constexpr std::array<std::string_view, 8> OwnLookScreens{
+    "online_hub",  "online_profile", "online_status", "online_rooms",
+    "online_room", "coop_hud",       "card_duel",     "card_duel_hub"};
 
 // The screens whose modern sheets the other skins keep off with skin-original (skin.yaml
 // document_classes).

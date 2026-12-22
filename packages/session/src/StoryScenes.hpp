@@ -65,6 +65,9 @@ inline constexpr std::int64_t ArrivalSectionRoutine = 262;
 inline constexpr std::int64_t DirtPileGoneRoutine = 263;
 // Opens the shop section's stall the operand variable names (ShopStall) and waits until it closes.
 inline constexpr std::int64_t StallRoutine = 264;
+// The card dispenser (story/patches/card_duel_219.lua): the operand variable names the mode
+// (CardDuelMode); the duel's answer goes to the card_duel rules' result variable.
+inline constexpr std::int64_t CardDuelRoutine = 265;
 
 // A sound of the story's scenes: the bank slot and the sound in it.
 struct StorySceneSound {
@@ -183,6 +186,7 @@ struct StoryScenesDesc {
 struct StoryScenesContext;
 class TournamentAdapter;
 class ShopJobAdapter;
+class CardDuelAdapter;
 
 // What the app sets on the scenes before play: the new game's chain, the systems made after the
 // scenes and the improvements turned off.
@@ -196,6 +200,8 @@ struct StorySceneSetup {
   // The improved shop job the engine's shop routines play (shop_job_adapter.hpp); it must outlive
   // the scenes.
   void attachShopJob(ShopJobAdapter* adapter) { shopJob = adapter; }
+  // The card duels routine 265 opens; without them it answers that there is no card pack.
+  void attachCardDuel(CardDuelAdapter* adapter) { cardDuel = adapter; }
   // Turns a story improvement on or off (the game options); every one is on until told.
   void setImprovement(StoryImprovement improvement, bool on) {
     if (on) {
@@ -208,6 +214,7 @@ struct StorySceneSetup {
   std::optional<NewGameChain> chainOverride;
   TournamentAdapter* tournament = nullptr;
   ShopJobAdapter* shopJob = nullptr;
+  CardDuelAdapter* cardDuel = nullptr;
   // The story improvements turned off; the others are on.
   std::set<StoryImprovement> improvementsOff;
 };

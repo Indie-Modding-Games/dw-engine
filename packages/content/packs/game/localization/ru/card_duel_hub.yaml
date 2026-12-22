@@ -1,0 +1,5 @@
+# The card expansion's first screen (ui/card_duel_hub): a quick duel against the computer, the deck, or quitting.
+subtitle: "Сразись с компьютером или просмотри свою колоду."
+duel: "Быстрый поединок"
+deck: "Колода"
+no_cards: "Набор карт не установлен: извлеки данные с диска карточной игры, чтобы играть."

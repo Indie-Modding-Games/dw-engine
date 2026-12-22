@@ -4,3 +4,6 @@ classic_description: "Το αρχικό παιχνίδι: η ιστορία, ο�
 folder_name: "Λειτουργία Folder"
 folder_description: "Το διευρυμένο παιχνίδι: κρυφό περιεχόμενο, κάθε είδος ως σύντροφος, το στάδιο Μέγα και κάθε επιλογή, μαζί με τους κανόνες."
 unknown_name: "Άγνωστη εκδοχή"
+# The card expansion's mode (modes/cards), started from the launcher's tile: it opens its own screen.
+cards_name: "Επέκταση καρτών"
+cards_description: "Το παιχνίδι καρτών στον ίδιο κόσμο."

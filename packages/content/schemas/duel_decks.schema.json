@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Card duel decks",
+  "description": "duel/decks.yaml of the card game's pack: the preset decks of the computer's opponents, 30 card ids each, with the computer's style and the stage, prize pack and partner armor of the duel.",
+  "type": "object",
+  "required": [
+    "decks"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "decks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "cards",
+          "cpu_style",
+          "stage",
+          "stage_arg",
+          "prize_pack",
+          "partner_armor"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "cards": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "minItems": 30,
+            "maxItems": 30
+          },
+          "cpu_style": {
+            "type": "object",
+            "required": [
+              "place",
+              "attack",
+              "redraw",
+              "support"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "place": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "attack": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "redraw": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "support": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              }
+            }
+          },
+          "stage": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "stage_arg": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "prize_pack": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "partner_armor": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          }
+        }
+      }
+    }
+  }
+}

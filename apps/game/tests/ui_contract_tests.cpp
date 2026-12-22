@@ -93,6 +93,7 @@ constexpr auto Screens = std::to_array<ScreenScripts>({
                "story_textbox/document.rml"}},
     {.screen = "dialog", .files = {"dialog/logic.lua", "dialog/document.rml"}},
     {.screen = "naming_box", .files = {"naming_box/logic.lua", "naming_box/document.rml"}},
+    {.screen = "card_duel_hub", .files = {"card_duel_hub/logic.lua", "card_duel_hub/document.rml"}},
 });
 
 // The screens that read the game and ask it only through the UI API's namespaces: no ui.setting

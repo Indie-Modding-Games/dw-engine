@@ -115,6 +115,8 @@ public:
   [[nodiscard]] static bool isPixelArt(std::string_view source);
   // Whether a source asks to be drawn smoothed by the texture upscaler (ImageReference::smooth).
   [[nodiscard]] static bool isSmoothed(std::string_view source);
+  // Whether a source asks for mip maps (ImageReference::mipmapped).
+  [[nodiscard]] static bool isMipmapped(std::string_view source);
 
 private:
   const HostFiles* files_;

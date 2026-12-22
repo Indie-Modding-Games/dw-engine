@@ -151,8 +151,8 @@ bool heldScreenOpen(const PlayParts& parts) {
          parts.menus.jukeboxScreen.active() || parts.venues.tradeScreen.active() ||
          parts.core.composition.session().birdTransport().active() ||
          parts.venues.cardShopScreen.active() || parts.venues.meritShopScreen.active() ||
-         parts.venues.scheduleScreen.active() || parts.venues.worldMapScreen.isOpen() ||
-         parts.core.ui.isVisible(CareMenuDocument);
+         parts.story.cardDuel.active() || parts.venues.scheduleScreen.active() ||
+         parts.venues.worldMapScreen.isOpen() || parts.core.ui.isVisible(CareMenuDocument);
 }
 
 float fadeLevel(const PlayParts& parts) {

@@ -15,6 +15,16 @@ them there from the APK) or, in a development build, in the source tree ([Linux 
 development build mounts with them (the dw-ui-classic submodule, or `DWE_UI_PACKS` from the environment); a package
 has the UI's packs among the team's ([Where the UI lives](../../architecture/ui.md#where-the-ui-lives)).
 
+### Card game content
+
+The card duels read the `duel_base` pack, which `dwx extract` writes from the player's own card game disc
+([Card game disc](../../formats/card-duel.md)); the engine ships no card data. `hasDuelPack(content)`
+(`DiscInstall.hpp`) says whether a content folder has it, as `duel_base.pak` (cooked with `dwx cook-pak`) or as the
+extracted `duel_base/pack.yaml`; `DuelPackFolderName` and `DuelPackArchiveName` name them. The game and the launcher use
+this check: without the pack every duel stays locked (`card_duel::loadCardDuelData` then gives nothing). The card disc
+is never installed as the base game: `dwx identify` adds a third word for it and `DiscInstall` fails with
+`InstallProblem::NotTheGame`.
+
 On Android the file picker gives a `content://` address, which dwx cannot open: `stagePickedImage` (`picked_image.hpp`)
 copies it into `disc-import/` in the user data folder (emptied first) and hands dwx an `.iso`, or a CUE sheet written
 next to the copied `.bin` (a raw 2352-byte sector image). An image whose size is whole 2048-byte sectors but not whole

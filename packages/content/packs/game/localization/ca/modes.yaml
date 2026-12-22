@@ -7,3 +7,6 @@ folder_name: "Mode Folder"
 folder_description: "El joc ampliat: contingut ocult, totes les espècies com a company, el pas a Mega i totes les opcions, regles incloses."
 # A saved game's mode that no installed pack has.
 unknown_name: "Variant desconeguda"
+# The card expansion's mode (modes/cards), started from the launcher's tile: it opens its own screen.
+cards_name: "Expansió de cartes"
+cards_description: "El joc de cartes ambientat en el mateix món."

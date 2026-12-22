@@ -1,0 +1,352 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Card duel cards",
+  "description": "duel/cards.yaml of the card game's pack: every card the rules read, by kind (apps/docs/modules/game/card_duel.md). dwx extract writes it from the card game's disc (apps/docs/formats/card-duel.md); names and texts are in text/<language>/duel_cards.yaml.",
+  "type": "object",
+  "required": [
+    "cards"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "cards": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "kind",
+              "reward_rank",
+              "specialty",
+              "level",
+              "evolve_cost",
+              "point_value",
+              "hp",
+              "attacks",
+              "cross_effect",
+              "support"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              },
+              "kind": {
+                "const": "creature"
+              },
+              "reward_rank": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "specialty": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4
+              },
+              "level": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "evolve_cost": {
+                "type": "integer",
+                "minimum": -32768,
+                "maximum": 32767
+              },
+              "point_value": {
+                "type": "integer",
+                "minimum": -32768,
+                "maximum": 32767
+              },
+              "hp": {
+                "type": "integer",
+                "minimum": -32768,
+                "maximum": 32767
+              },
+              "attacks": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": -32768,
+                  "maximum": 32767
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "cross_effect": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 15
+              },
+              "support": {
+                "type": "object",
+                "required": [
+                  "priority",
+                  "conditions",
+                  "actions"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "priority": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3,
+                    "description": "0: never runs; 1 to 3: the order support effects run in, 3 first"
+                  },
+                  "conditions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "operands",
+                        "ops",
+                        "compare"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "operands": {
+                          "type": "array",
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer"
+                            },
+                            "minItems": 2,
+                            "maxItems": 2
+                          },
+                          "minItems": 6,
+                          "maxItems": 6
+                        },
+                        "ops": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255
+                          },
+                          "minItems": 4,
+                          "maxItems": 4
+                        },
+                        "compare": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 255
+                        }
+                      }
+                    },
+                    "maxItems": 2
+                  },
+                  "actions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "kind",
+                        "operands",
+                        "ops"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "kind": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 255
+                        },
+                        "operands": {
+                          "type": "array",
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer"
+                            },
+                            "minItems": 2,
+                            "maxItems": 2
+                          },
+                          "minItems": 3,
+                          "maxItems": 3
+                        },
+                        "ops": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255
+                          },
+                          "minItems": 2,
+                          "maxItems": 2
+                        }
+                      }
+                    },
+                    "maxItems": 3
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "kind",
+              "reward_rank",
+              "support"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              },
+              "kind": {
+                "const": "option"
+              },
+              "reward_rank": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "support": {
+                "type": "object",
+                "required": [
+                  "priority",
+                  "conditions",
+                  "actions"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "priority": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3,
+                    "description": "0: never runs; 1 to 3: the order support effects run in, 3 first"
+                  },
+                  "conditions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "operands",
+                        "ops",
+                        "compare"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "operands": {
+                          "type": "array",
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer"
+                            },
+                            "minItems": 2,
+                            "maxItems": 2
+                          },
+                          "minItems": 6,
+                          "maxItems": 6
+                        },
+                        "ops": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255
+                          },
+                          "minItems": 4,
+                          "maxItems": 4
+                        },
+                        "compare": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 255
+                        }
+                      }
+                    },
+                    "maxItems": 2
+                  },
+                  "actions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "kind",
+                        "operands",
+                        "ops"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "kind": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 255
+                        },
+                        "operands": {
+                          "type": "array",
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer"
+                            },
+                            "minItems": 2,
+                            "maxItems": 2
+                          },
+                          "minItems": 3,
+                          "maxItems": 3
+                        },
+                        "ops": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255
+                          },
+                          "minItems": 2,
+                          "maxItems": 2
+                        }
+                      }
+                    },
+                    "maxItems": 3
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "kind",
+              "reward_rank",
+              "evolve_effect"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              },
+              "kind": {
+                "const": "evolve"
+              },
+              "reward_rank": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "evolve_effect": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 7
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

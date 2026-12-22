@@ -1,0 +1,10 @@
+# The card expansion (apps/docs/modules/game/modes.md#standalone-modes): the launcher's second game, started with
+# --mode cards. It opens its own hub instead of the title screen and is never in the new game's list. Its cards come
+# from the player's card-game disc (content/duel_base): the hub offers a quick duel and the deck.
+id: cards
+name: modes.cards_name
+description: modes.cards_description
+ruleset: original
+rulesets: [original]
+order: 10
+entry: card_duel_hub

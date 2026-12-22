@@ -794,6 +794,9 @@ layout:                             # opcional: opciones de maquetación que lee
   `&upscale=smooth`, así que al cambiar el filtro RmlUi la carga de nuevo. Así se dibujan las dos imágenes de la
   portada del aspecto original; una extracción anterior a la versión 14 trae su copia ×4 de `index_scale`, que se dobla
   una vez y se dibuja filtrada.
+- **Copias pequeñas (`downscale: smooth`).** Una hoja que lo dice, o una imagen nombrada con `?downscale=smooth`,
+  se dibuja con mip maps y queda limpia muy por debajo de su tamaño: los marcos y las ilustraciones del duelo de
+  cartas, una sola imagen desde la ficha de la carta hasta la de arriba de un montón.
 - **Lados en espejo (`mirror_sides: [izquierda, derecha]`).** Una hoja que lo dice dibuja su imagen más ancha: cada
   lado sigue como un espejo de sus columnas del borde (la del borde repetida, así no se ve la costura al filtrarla ni
   al suavizarla; `withMirroredSides`). La referencia lleva `&mirror_left=N&mirror_right=M`; los números son píxeles de
@@ -842,6 +845,7 @@ layout:                             # opcional: opciones de maquetación que lee
   | `list` | `save_slots` | `boxes`, una caja por ranura bajo un encabezado, cinco a la vez; `rows`, una fila por ranura |
   | `bubbles` | `hud` | `rings`, varias necesidades a la vez cada una en un globo redondo; `capsule`, juntas en una píldora |
   | `choice_bar` | `story_textbox` | `wide`, en una caja que no le da ancho la barra de la elección abarca la opción más ancha; `text`, un contorno alrededor de las palabras |
+  | `icons` | cada pantalla cuyo script dibuja las imágenes pequeñas del disco (`common/disc_art.lua`) | `smooth` (sin la opción, lo mismo), nuestros dibujos suaves; `pixel`, nuestro pixel art; `original`, los del disco |
 
   El moderno declara las suyas, y el original (y el pixel, que lo extiende) las del original. `pages: compact`, `pool`,
   `tabs` y `medals` solo las pone el aspecto DevVago; sin ellas cada pantalla hace lo de siempre (`tabs`, `medals` y

@@ -10,8 +10,11 @@ The game's render, on top of `rhi`. See [render.md](../../architecture/render.md
   (`DrawUploadShare`, `textureCopyFits` in `<RenderUploadBudget.hpp>`): the passes upload their
   vertices and matrices after them, and before, a freshly loaded map filled the 16 MiB with its textures and the
   first frame could not upload the map's vertices ("upload ring is out of room"). What does not fit waits for the next
-  frame; a copy larger than what is left without the reserve goes alone, the first of its frame. A write larger than
-  the whole ring is queued as bands of rows (`textureBands`), so a texture of any size goes up over a few frames.
+  frame. The passes' prepare uploads go into the ring before the copies, so the frame's first copy goes in whatever
+  is left when it cannot keep the reserve next to them; before, a copy that only fit an empty frame waited for good
+  and every new texture after it too (glyphs, the minimap, model textures). A write larger than the frame's memory
+  less the reserve is queued as bands of rows of half a frame (`textureBands`, `textureBandRows`), so a texture of
+  any size goes up over a few frames.
   `textureWritePending` says whether a texture still has a copy waiting. `setMultisampling` draws the scene
   pass with 4 samples per pixel (the `antialiasing` setting; [sharpness](../../architecture/render.md#sharpness-edge-smoothing-and-model-textures)).
 - `FrameDesc::textureScenes`: scenes that are drawn into a texture of their own (`sceneTextures().create`) before the window

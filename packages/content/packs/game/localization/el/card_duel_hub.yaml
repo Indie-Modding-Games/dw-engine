@@ -1,0 +1,5 @@
+# The card expansion's first screen (ui/card_duel_hub): a quick duel against the computer, the deck, or quitting.
+subtitle: "Μονομάχησε με τον υπολογιστή ή δες την τράπουλά σου."
+duel: "Γρήγορη μονομαχία"
+deck: "Τράπουλα"
+no_cards: "Το πακέτο καρτών δεν είναι εγκατεστημένο: εξάγαγε τον δίσκο του παιχνιδιού καρτών για να παίξεις."

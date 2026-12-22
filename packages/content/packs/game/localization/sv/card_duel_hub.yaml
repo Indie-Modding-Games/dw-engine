@@ -1,0 +1,5 @@
+# The card expansion's first screen (ui/card_duel_hub): a quick duel against the computer, the deck, or quitting.
+subtitle: "Duellera mot datorn eller titta igenom din kortlek."
+duel: "Snabbduell"
+deck: "Kortlek"
+no_cards: "Kortpaketet är inte installerat: packa upp kortspelets skiva för att spela."

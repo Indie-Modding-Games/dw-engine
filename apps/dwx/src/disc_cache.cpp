@@ -308,6 +308,12 @@ std::vector<std::filesystem::path> oldPartialEntries(const std::filesystem::path
 }
 
 int extractToCache(const std::filesystem::path& image, const std::filesystem::path& cache) {
+  // A cache entry holds the base pack only (BasePackFolder), so the card game's disc is refused.
+  if (const auto identity = identifyDisc(image);
+      identity && identity->game == formats::disc::ReleaseGame::Duel) {
+    std::println(stderr, "dwx: {}", messages::CacheCardDisc);
+    return ExitFailed;
+  }
   const auto key = discCacheKey(image);
   if (!key) {
     std::println(stderr, "dwx: {}", key.error().message);

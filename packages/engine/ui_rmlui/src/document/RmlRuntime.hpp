@@ -7,6 +7,7 @@
 
 #include <RmlUi/Core/Context.h>
 
+#include <cstdint>
 #include <functional>
 #include <map>
 #include <memory>
@@ -49,6 +50,7 @@ struct RmlRuntime {
   UiFonts fonts;
   std::unique_ptr<OriginalBoxInstancer> originalBox;
   Rml::Context* context = nullptr;
+  std::uint64_t framesDrawn = 0;
   // The images the app made: the source each name shows now.
   std::map<std::string, std::string, std::less<>> appImages;
   int appImageGeneration = 0;

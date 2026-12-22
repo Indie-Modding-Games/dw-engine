@@ -1,0 +1,5 @@
+# The card expansion's first screen (ui/card_duel_hub): a quick duel against the computer, the deck, or quitting.
+subtitle: "Affronte l'ordinateur en duel ou consulte ton deck."
+duel: "Duel rapide"
+deck: "Deck"
+no_cards: "Le pack de cartes n'est pas installé : extrais le disque du jeu de cartes pour jouer."

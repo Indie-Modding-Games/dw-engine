@@ -3,6 +3,7 @@
 #include <memory>
 #include <optional>
 
+#include "card_duel/StoryCardDuel.hpp"
 #include "care/feeding/EggBoxScreen.hpp"
 #include "death/death/DeathScene.hpp"
 #include "ending_scene.hpp"
@@ -17,7 +18,7 @@ namespace dwe::app {
 struct PlayCore;
 
 // The story's text and its link to the field, and the partner's life: the sleep, the save machine,
-// the evolution, the death, the ending and the egg box.
+// the evolution, the death, the ending and the egg box; and the card dispenser's duels.
 struct PlayStory {
   explicit PlayStory(PlayCore& core);
 
@@ -31,6 +32,7 @@ struct PlayStory {
   bool deathScript = false;
   EndingScene endingScene;
   EggBoxScreen eggBoxScreen;
+  StoryCardDuel cardDuel;
 };
 
 } // namespace dwe::app

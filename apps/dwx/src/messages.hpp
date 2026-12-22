@@ -8,6 +8,10 @@ namespace dwe::dwx::messages {
 // dwx validate: a translation that differs from the reference language (assets::checkTranslations).
 inline constexpr std::string_view TranslationProblem = "the translation {} {}";
 
+// dwx extract: the card game's disc of a version whose tables are not located yet.
+inline constexpr std::string_view CardDiscVersion =
+    "the card game's {} release is not supported yet; only the US release can be extracted";
+
 // dwx extract: the engine cannot mount the pack just written, or open one of its assets.
 inline constexpr std::string_view EngineCheckFailed = "engine check failed: {}";
 
@@ -15,6 +19,8 @@ inline constexpr std::string_view EngineCheckFailed = "engine check failed: {}";
 inline constexpr std::string_view CacheExtracting =
     "dev cache: extracting {} into {} (extractor version {}); the first time for a disc this takes a few minutes and "
     "about 1.5 GB for the whole game";
+inline constexpr std::string_view CacheCardDisc =
+    "dev cache: it holds the first game's disc only; extract the card game's disc with dwx extract";
 inline constexpr std::string_view CacheWritten = "dev cache: {} written (extractor version {})";
 inline constexpr std::string_view CacheIncompleteEntry =
     "dev cache: {} is not a complete entry (a link, a file or a folder without its record); extracting it again";

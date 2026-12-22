@@ -781,6 +781,9 @@ layout:                             # optional: layout options that scripts read
   `&upscale=smooth`, so when the filter changes RmlUi loads it again. This is how the two images of the
   original-look skin's title screen are drawn; an extraction earlier than version 14 brings its ×4 copy from `index_scale`, which is doubled
   once and drawn filtered.
+- **Small copies (`downscale: smooth`).** A sheet that says so, or an image named with `?downscale=smooth`, is
+  drawn with mip maps, so it stays clean far under its own size: the card duel's frames and illustrations, one
+  picture from the card panel down to a pile's top card.
 - **Mirrored sides (`mirror_sides: [left, right]`).** A sheet that says so draws its image wider: each
   side continues as a mirror of its edge columns (the edge one repeated, so the seam is not seen when filtering or
   smoothing; `withMirroredSides`). The reference carries `&mirror_left=N&mirror_right=M`; the numbers are pixels of
@@ -829,6 +832,7 @@ layout:                             # optional: layout options that scripts read
   | `list` | `save_slots` | `boxes`, a box per slot under a heading, five at a time; `rows`, a row per slot |
   | `bubbles` | `hud` | `rings`, several needs at once each in a round balloon; `capsule`, together in one pill |
   | `choice_bar` | `story_textbox` | `wide`, in a box that gives it no width the choice's bar spans the widest option; `text`, an outline round the words |
+  | `icons` | every screen whose script draws the disc's small pictures (`common/disc_art.lua`) | `smooth` (without the option, the same), our smooth drawings; `pixel`, our pixel art; `original`, the disc's own |
 
   The modern skin declares its own, and the original (and the pixel one, which extends it) those of the original. `pages: compact`, `pool`,
   `tabs` and `medals` are only set by the DevVago skin; without them each screen does what it always did (`tabs`, `medals` and

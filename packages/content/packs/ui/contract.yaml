@@ -117,6 +117,45 @@ id_sets:
   - name: schedule_phase
     summary: "The steps of the cup registration."
     values: [closed, schedule, peek, question, choice]
+  - name: card_duel_view
+    summary: "The views of the card table."
+    values: [closed, duel, deck]
+  - name: card_duel_stage
+    summary: "The parts of a card duel's turn."
+    values: [prepare, evolve, battle, over]
+  - name: card_duel_step
+    summary: "The steps of a card duel's turn."
+    values: [redraw, place, charge, evolve_card, evolve_target, evolve, attack, support, over]
+  - name: card_duel_side
+    summary: "The two sides of a card duel."
+    values: [you, rival]
+  - name: card_duel_result
+    summary: "How a card duel stands."
+    values: [playing, won, lost]
+  - name: card_duel_spot
+    summary: "Where the cursor of a card duel can be."
+    values: [hand, attack, deck, next]
+  - name: card_duel_button
+    summary: "What a card duel's big button does."
+    values: [attack, blocked, skip, next]
+  - name: card_duel_goal
+    summary: "What a card duel asks for before going on."
+    values: [evolve, battle, support, strike]
+  - name: card_duel_ask
+    summary: "The questions of a card duel."
+    values: [leave, end, redraw]
+  - name: card_duel_note
+    summary: "What a card duel's notes tell."
+    values: [rival_redrew, rival_placed, rival_charged, rival_evolved, rival_support, you_evolved, support_failed, strike, knockout, revived, over, stage, rival_turn]
+  - name: card_duel_use
+    summary: "What confirming a card of the hand does."
+    values: [place, evolve_card, evolve, support]
+  - name: card_duel_card_kind
+    summary: "The kinds of cards."
+    values: [creature, option, evolve]
+  - name: card_duel_card_field
+    summary: "The numbers of a card."
+    values: [card, level, specialty, hp, points, cost, cross, effect]
 # The screens and namespaces, in the order the reference page lists them.
 screens:
   - name: story_textbox
@@ -224,3 +263,5 @@ files:
   - contract/touch_layout_editor.yaml
   - contract/tamer_look.yaml
   - contract/dev_menu.yaml
+  - contract/card_duel_hub.yaml
+  - contract/card_duel.yaml

@@ -29,6 +29,7 @@ constexpr std::string_view OptionsKey = "options";
 constexpr std::string_view RandomizerKey = "randomizer";
 constexpr std::string_view BattleKey = "battle";
 constexpr std::string_view BattlesKey = "battles";
+constexpr std::string_view EntryKey = "entry";
 
 bool isBattleSystem(std::string_view name) {
   return name == ClassicBattle || name == FolderBattle;
@@ -40,14 +41,6 @@ std::string battleName(YamlReader& reader, const YamlNode& node) {
     reader.fail(node, core::formatMessage(messages::ModeBadBattle, name));
   }
   return name;
-}
-
-bool isModeId(std::string_view id) {
-  return !id.empty() && id.front() >= 'a' && id.front() <= 'z' &&
-         std::ranges::all_of(id, [](char letter) {
-           return (letter >= 'a' && letter <= 'z') || (letter >= '0' && letter <= '9') ||
-                  letter == '_';
-         });
 }
 
 // A text that must not be empty.
@@ -81,6 +74,14 @@ std::vector<OptionPin> readPins(YamlReader& reader, const YamlNode& node) {
 
 } // namespace
 
+bool isModeId(std::string_view id) {
+  return !id.empty() && id.front() >= 'a' && id.front() <= 'z' &&
+         std::ranges::all_of(id, [](char letter) {
+           return (letter >= 'a' && letter <= 'z') || (letter >= '0' && letter <= '9') ||
+                  letter == '_';
+         });
+}
+
 std::string_view currentModeId(std::string_view saved) {
   return saved.empty() || saved == LegacyStoryMode ? DefaultMode : saved;
 }
@@ -103,7 +104,7 @@ core::Result<GameMode> parseGameMode(std::string_view yaml, std::string_view fol
   YamlReader reader;
   if (!reader.expectKeys(root, messages::ModeText,
                          {IdKey, NameKey, DescriptionKey, RulesetKey, RulesetsKey, OrderKey},
-                         {OptionsKey, RandomizerKey, BattleKey, BattlesKey})) {
+                         {OptionsKey, RandomizerKey, BattleKey, BattlesKey, EntryKey})) {
     return std::unexpected{reader.error(messages::ModeText)};
   }
   GameMode mode;
@@ -152,6 +153,12 @@ core::Result<GameMode> parseGameMode(std::string_view yaml, std::string_view fol
   }
   if (const YamlNode* randomizer = root.find(RandomizerKey); randomizer != nullptr) {
     mode.randomizer = reader.boolean(*randomizer);
+  }
+  if (const YamlNode* entry = root.find(EntryKey); entry != nullptr && reader.ok()) {
+    mode.entry = reader.text(*entry);
+    if (reader.ok() && !isModeId(mode.entry)) {
+      reader.fail(*entry, core::formatMessage(messages::ModeBadEntry, mode.entry));
+    }
   }
   return reader.finish(std::move(mode), messages::ModeText);
 }

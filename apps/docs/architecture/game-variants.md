@@ -303,7 +303,7 @@ code; the rest are the open follow-ups, mapped to the refactors above.
 | 6 | Mode-aware packs (refactor 2) | `pack.yaml` compatibility list and validation at mount; expansions cannot leak into Classic Enhanced | Open |
 | 7 | Announce the variant before joining (refactor 3) | Mode id in the room directory and join request, with protocol tests | Open |
 | 8 | Slot conversion and save diagnostics (refactor 4) | One-way Classic Enhanced → Folder Mode action that copies the save, with an explicit fallback reason in the log | Open |
-| 9 | Scale the mode list and tooling (refactors 5–7) | Pagination, `--mode`, system activation in the manifest, pin support for graphics and interface options | Open |
+| 9 | Scale the mode list and tooling (refactors 5–7) | Pagination, `--mode` (done: it starts a mode, and `entry` lets one start at its own screen), system activation in the manifest, pin support for graphics and interface options | Open |
 | 10 | Mode selector defines the save type (refactor 8) | New-save mode choice replaces `ui/new_game_rules` hidden-content activation; the chosen mode is written to the first save and no later step asks to activate hidden content | Open |
 
 Task 5 unblocks mods that add variants; tasks 6 and 7 are independent of each other; task 8 can ship once the

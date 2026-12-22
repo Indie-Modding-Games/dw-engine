@@ -32,6 +32,10 @@ inline constexpr std::string_view SmoothUpscaleName = "smooth";
 // window is drawn from at least as many texels as it takes pixels and stays sharp.
 inline constexpr std::uint32_t SmoothUpscaleWidth = 2560;
 inline constexpr std::uint32_t SmoothUpscaleMaxDoublings = 3;
+// What follows an image's path, or its other options, to draw it with mip maps, so it stays clean
+// far under its own size (a large illustration on a small card): `ui/x/picture?downscale=smooth`.
+inline constexpr std::string_view DownscaleOption = "downscale";
+inline constexpr std::string_view SmoothDownscaleName = "smooth";
 // What follows an image's path, its palette or its tone, to draw it wider by a mirror image of its
 // own edge columns on either side (withMirroredSides): the picture that fills a window wider than
 // itself carries on past its edges instead of stopping at black:
@@ -106,6 +110,8 @@ struct ImageReference {
   // Drawn smoothed (UpscaleOption): doubled by the texture upscaler up to SmoothUpscaleWidth, and
   // filtered instead of sharp, so its curves and cut-out edges lose their stairs.
   bool smooth = false;
+  // Drawn with mip maps (DownscaleOption).
+  bool mipmapped = false;
   // The columns of the game's own image mirrored past its left and right edges (MirrorLeftOption,
   // MirrorRightOption): the image is drawn that much wider.
   std::uint32_t mirrorLeft = 0;

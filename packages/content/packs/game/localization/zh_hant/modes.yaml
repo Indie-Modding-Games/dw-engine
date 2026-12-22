@@ -7,3 +7,6 @@ folder_name: "資料夾模式"
 folder_description: "擴充版遊戲：隱藏內容、所有種族皆可當夥伴、究極階段以及所有選項，規則也包含在內。"
 # A saved game's mode that no installed pack has.
 unknown_name: "未知版本"
+# The card expansion's mode (modes/cards), started from the launcher's tile: it opens its own screen.
+cards_name: "卡片擴充"
+cards_description: "同一個世界裡的卡片遊戲。"

@@ -77,6 +77,11 @@
     "randomizer": {
       "type": "boolean",
       "description": "Whether a new game of the mode may be a randomized run (apps/docs/modules/game/randomizer.md). Off by default."
+    },
+    "entry": {
+      "description": "Where the mode starts: field (the default: the title screen, then a new game, and the mode is in the new game's list) or the name of a UI screen that --mode opens instead of the title; such a mode is a launcher's other game and never in the list.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
     }
   }
 }

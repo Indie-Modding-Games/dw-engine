@@ -31,7 +31,7 @@ void sendCommand(lua_State* state, const ScriptHost& host, std::string_view name
                  const sol::stack_object& value, bool asAddon);
 
 // What the documents read of the game and the player's choices: ui.setting, ui.prompt, ui.device,
-// ui.gamepad_family, ui.languages, ui.skins, ui.skin_name_key.
+// ui.gamepad_family, ui.frames, ui.languages, ui.skins, ui.skin_name_key.
 void bindSettings(sol::table& api, const ScriptHost& host);
 
 // The text of a key (the global t) and ui.upper, ui.lower.

@@ -1,0 +1,490 @@
+# The card duel (apps/game: card_duel/CardDuelScreen.cpp): a duel against the computer or a deck shown card by card.
+# Side 0 is the player and side 1 the rival. A card is the same eleven fields under every place that shows one.
+screen: card_duel
+tiers: [T1, T2, T3]
+entries:
+  - kind: Setting
+    name: "card_duel.view"
+    value: Text
+    text: enum
+    set: card_duel_view
+    summary: "What shows: closed, the duel or a deck card by card."
+  - kind: Setting
+    name: "card_duel.stage"
+    value: Text
+    text: enum
+    set: card_duel_stage
+    summary: "The part of the turn the table shows: prepare, evolve, battle or over."
+  - kind: Setting
+    name: "card_duel.step"
+    value: Text
+    text: enum
+    set: card_duel_step
+    summary: "The step the rules wait on, finer than the stage."
+  - kind: Setting
+    name: "card_duel.turn"
+    value: Text
+    text: enum
+    set: card_duel_side
+    summary: "Whose turn it is: you or rival."
+  - kind: Setting
+    name: "card_duel.round"
+    value: Number
+    number: int
+    summary: "The turn's number."
+  - kind: Setting
+    name: "card_duel.wins_needed"
+    value: Number
+    number: int
+    summary: "The knockouts that win the duel."
+  - kind: Setting
+    name: "card_duel.result"
+    value: Text
+    text: enum
+    set: card_duel_result
+    summary: "playing, won or lost."
+  - kind: Setting
+    name: "card_duel.table"
+    value: Text
+    text: asset
+    summary: "The picture of the rival's table; empty for the plain one."
+  - kind: Setting
+    name: "card_duel.choosing"
+    value: Number
+    number: int
+    summary: "Whether the player can choose now: no note is up and the duel goes on; 1 or 0."
+  - kind: Setting
+    name: "card_duel.spot"
+    value: Text
+    text: enum
+    set: card_duel_spot
+    summary: "Where the cursor is: the hand, an attack, the deck or the big button (next); empty while the player cannot choose."
+  - kind: Setting
+    name: "card_duel.spot.slot"
+    value: Number
+    number: int
+    summary: "The card or the attack under the cursor, from 0; -1 for none."
+  - kind: Setting
+    name: "card_duel.button"
+    value: Text
+    text: enum
+    set: card_duel_button
+    summary: "What the big button does: attack, skip the support, next, or blocked until a creature is placed; empty while the player cannot choose."
+  - kind: Setting
+    name: "card_duel.goal"
+    value: Text
+    text: enum
+    set: card_duel_goal
+    summary: "What the player still has to do before going on; empty for nothing."
+  - kind: Setting
+    name: "card_duel.can_charge"
+    value: Number
+    number: int
+    summary: "Whether a card of the hand can give its points; 1 or 0."
+  - kind: Setting
+    name: "card_duel.can_redraw"
+    value: Number
+    number: int
+    summary: "Whether the hand can be drawn again; 1 or 0."
+  - kind: Setting
+    name: "card_duel.can_draw_support"
+    value: Number
+    number: int
+    summary: "Whether the deck's first card can be the support; 1 or 0."
+  - kind: Setting
+    name: "card_duel.menu"
+    value: Number
+    number: int
+    summary: "The entry of the table's menu under the cursor, from 0; -1 while it is closed."
+  - kind: Setting
+    name: "card_duel.ask"
+    value: Text
+    text: enum
+    set: card_duel_ask
+    summary: "The question on the table: leave the duel, end the turn or redraw the hand; empty for none."
+  - kind: Setting
+    name: "card_duel.ask.yes"
+    value: Number
+    number: int
+    summary: "Whether that question's cursor is on yes; 1 or 0."
+  - kind: Setting
+    name: "card_duel.notes"
+    value: Number
+    number: int
+    summary: "How many notes on what happened are left to show."
+  - kind: Setting
+    name: "card_duel.note.kind"
+    value: Text
+    text: enum
+    set: card_duel_note
+    summary: "What the note on the table tells; empty for none."
+  - kind: Setting
+    name: "card_duel.note.side"
+    value: Text
+    text: enum
+    set: card_duel_side
+    summary: "Whose the note is; empty for none."
+  - kind: Setting
+    name: "card_duel.note.card"
+    value: Number
+    number: int
+    summary: "The id of the note's card; -1 for none."
+  - kind: Setting
+    name: "card_duel.note.value"
+    value: Number
+    number: int
+    summary: "The number the note tells: points, damage or health."
+  - kind: Setting
+    name: "card_duel.cursor"
+    value: Number
+    number: int
+    summary: "The card under the cursor of the deck shown card by card, from 0."
+  - kind: Setting
+    name: "card_duel.details"
+    value: Number
+    number: int
+    summary: "Whether a card's details are open; 1 or 0."
+  - kind: Setting
+    name: "card_duel.detail.index"
+    value: Number
+    number: int
+    summary: "That card's place among the ones the details go through, from 0."
+  - kind: Setting
+    name: "card_duel.detail.count"
+    value: Number
+    number: int
+    summary: "How many cards the details go through."
+  - kind: Setting
+    name: "card_duel.detail.<id>"
+    value: Number
+    number: int
+    index: [card_duel_card_field]
+    summary: "The card of the details: its id (-1: no card, and none of the fields below), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects."
+  - kind: Setting
+    name: "card_duel.detail.kind"
+    value: Text
+    text: enum
+    set: card_duel_card_kind
+    summary: "The card of the details: creature, option or evolve."
+  - kind: Setting
+    name: "card_duel.detail.picture"
+    value: Text
+    text: asset
+    summary: "The card of the details: its picture; empty when the pack has none."
+  - kind: Setting
+    name: "card_duel.detail.attack.<n>"
+    value: Number
+    number: int
+    index: [2]
+    summary: "The card of the details: the damage of one of its three attacks."
+  - kind: Setting
+    name: "card_duel.hand.<n>.<id>"
+    value: Number
+    number: int
+    index: [3, card_duel_card_field]
+    summary: "A card of the player's hand: its id (-1: no card, and none of the fields below), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects."
+  - kind: Setting
+    name: "card_duel.hand.<n>.kind"
+    value: Text
+    text: enum
+    set: card_duel_card_kind
+    index: [3]
+    summary: "A card of the player's hand: creature, option or evolve."
+  - kind: Setting
+    name: "card_duel.hand.<n>.picture"
+    value: Text
+    text: asset
+    index: [3]
+    summary: "A card of the player's hand: its picture; empty when the pack has none."
+  - kind: Setting
+    name: "card_duel.hand.<n>.attack.<n>"
+    value: Number
+    number: int
+    index: [3, 2]
+    summary: "A card of the player's hand: the damage of one of its three attacks."
+  - kind: Setting
+    name: "card_duel.hand.<n>.use"
+    value: Text
+    text: enum
+    set: card_duel_use
+    index: [3]
+    summary: "What confirming that card does now; empty for nothing."
+  - kind: Setting
+    name: "card_duel.hand.<n>.useful"
+    value: Number
+    number: int
+    index: [3]
+    summary: "Whether playing it now helps; 1 or 0."
+  - kind: Setting
+    name: "card_duel.hand.<n>.charge"
+    value: Number
+    number: int
+    index: [3]
+    summary: "Whether it can give its points now; 1 or 0."
+  - kind: Setting
+    name: "card_duel.hand.<n>.evolvable"
+    value: Number
+    number: int
+    index: [3]
+    summary: "Whether the creature on the field can become it now; 1 or 0."
+  - kind: Setting
+    name: "card_duel.hand.<n>.divisor"
+    value: Number
+    number: int
+    index: [3]
+    summary: "What its numbers are divided by if it is placed now, 1 for none."
+  - kind: Setting
+    name: "card_duel.side.<n>.deck_id"
+    value: Number
+    number: int
+    index: [1]
+    summary: "The id of a side's deck; -1 for one the player made."
+  - kind: Setting
+    name: "card_duel.side.<n>.back"
+    value: Text
+    index: [1]
+    summary: "The back of a side's cards: the name of its picture in the skin."
+  - kind: Setting
+    name: "card_duel.side.<n>.portrait"
+    value: Text
+    text: asset
+    index: [1]
+    summary: "A side's portrait; empty for none."
+  - kind: Setting
+    name: "card_duel.side.<n>.deck"
+    value: Number
+    number: int
+    index: [1]
+    summary: "The cards left in a side's deck."
+  - kind: Setting
+    name: "card_duel.side.<n>.discard"
+    value: Number
+    number: int
+    index: [1]
+    summary: "The cards in a side's discard pile."
+  - kind: Setting
+    name: "card_duel.side.<n>.hand"
+    value: Number
+    number: int
+    index: [1]
+    summary: "The cards in a side's hand."
+  - kind: Setting
+    name: "card_duel.side.<n>.hp"
+    value: Number
+    number: int
+    index: [1]
+    summary: "The health of a side's creature."
+  - kind: Setting
+    name: "card_duel.side.<n>.hp_full"
+    value: Number
+    number: int
+    index: [1]
+    summary: "The most health that creature has had: what it was placed with, or more once raised."
+  - kind: Setting
+    name: "card_duel.side.<n>.hp_lost"
+    value: Number
+    number: int
+    index: [1]
+    summary: "The health it loses in the note on the table."
+  - kind: Setting
+    name: "card_duel.side.<n>.points"
+    value: Number
+    number: int
+    index: [1]
+    summary: "A side's evolution points."
+  - kind: Setting
+    name: "card_duel.side.<n>.wins"
+    value: Number
+    number: int
+    index: [1]
+    summary: "The knockouts a side has."
+  - kind: Setting
+    name: "card_duel.side.<n>.choice"
+    value: Number
+    number: int
+    index: [1]
+    summary: "The attack a side picked, from 0; -1 for none, or hidden until the battle."
+  - kind: Setting
+    name: "card_duel.side.<n>.first"
+    value: Number
+    number: int
+    index: [1]
+    summary: "Whether that side attacks first; 1 or 0."
+  - kind: Setting
+    name: "card_duel.side.<n>.attack.<n>"
+    value: Number
+    number: int
+    index: [1, 2]
+    summary: "The damage of an attack of a side's creature as it stands now."
+  - kind: Setting
+    name: "card_duel.side.<n>.attack.<n>.change"
+    value: Number
+    number: int
+    index: [1, 2]
+    summary: "How that damage compares with the card's: 1 higher, -1 lower, 0 the same."
+  - kind: Setting
+    name: "card_duel.side.<n>.active.<id>"
+    value: Number
+    number: int
+    index: [1, card_duel_card_field]
+    summary: "The creature on a side's field: its id (-1: no card, and none of the fields below), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects."
+  - kind: Setting
+    name: "card_duel.side.<n>.active.kind"
+    value: Text
+    text: enum
+    set: card_duel_card_kind
+    index: [1]
+    summary: "The creature on a side's field: creature, option or evolve."
+  - kind: Setting
+    name: "card_duel.side.<n>.active.picture"
+    value: Text
+    text: asset
+    index: [1]
+    summary: "The creature on a side's field: its picture; empty when the pack has none."
+  - kind: Setting
+    name: "card_duel.side.<n>.active.attack.<n>"
+    value: Number
+    number: int
+    index: [1, 2]
+    summary: "The creature on a side's field: the damage of one of its three attacks."
+  - kind: Setting
+    name: "card_duel.side.<n>.played.<id>"
+    value: Number
+    number: int
+    index: [1, card_duel_card_field]
+    summary: "The card a side has just played: its id (-1: no card, and none of the fields below), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects."
+  - kind: Setting
+    name: "card_duel.side.<n>.played.kind"
+    value: Text
+    text: enum
+    set: card_duel_card_kind
+    index: [1]
+    summary: "The card a side has just played: creature, option or evolve."
+  - kind: Setting
+    name: "card_duel.side.<n>.played.picture"
+    value: Text
+    text: asset
+    index: [1]
+    summary: "The card a side has just played: its picture; empty when the pack has none."
+  - kind: Setting
+    name: "card_duel.side.<n>.played.attack.<n>"
+    value: Number
+    number: int
+    index: [1, 2]
+    summary: "The card a side has just played: the damage of one of its three attacks."
+  - kind: Setting
+    name: "card_duel.side.<n>.discard_top.<id>"
+    value: Number
+    number: int
+    index: [1, card_duel_card_field]
+    summary: "The card on top of a side's discard pile: its id (-1: no card, and none of the fields below), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects."
+  - kind: Setting
+    name: "card_duel.side.<n>.discard_top.kind"
+    value: Text
+    text: enum
+    set: card_duel_card_kind
+    index: [1]
+    summary: "The card on top of a side's discard pile: creature, option or evolve."
+  - kind: Setting
+    name: "card_duel.side.<n>.discard_top.picture"
+    value: Text
+    text: asset
+    index: [1]
+    summary: "The card on top of a side's discard pile: its picture; empty when the pack has none."
+  - kind: Setting
+    name: "card_duel.side.<n>.discard_top.attack.<n>"
+    value: Number
+    number: int
+    index: [1, 2]
+    summary: "The card on top of a side's discard pile: the damage of one of its three attacks."
+  - kind: Setting
+    name: "card_duel.side.<n>.points_card.count"
+    value: Number
+    number: int
+    index: [1]
+    summary: "How many cards a side gave for points."
+  - kind: Setting
+    name: "card_duel.side.<n>.points_card.<n>.<id>"
+    value: Number
+    number: int
+    index: [1, 8, card_duel_card_field]
+    summary: "A card a side gave for points: its id (-1: no card, and none of the fields below), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects."
+  - kind: Setting
+    name: "card_duel.side.<n>.points_card.<n>.kind"
+    value: Text
+    text: enum
+    set: card_duel_card_kind
+    index: [1, 8]
+    summary: "A card a side gave for points: creature, option or evolve."
+  - kind: Setting
+    name: "card_duel.side.<n>.points_card.<n>.picture"
+    value: Text
+    text: asset
+    index: [1, 8]
+    summary: "A card a side gave for points: its picture; empty when the pack has none."
+  - kind: Setting
+    name: "card_duel.side.<n>.points_card.<n>.attack.<n>"
+    value: Number
+    number: int
+    index: [1, 8, 2]
+    summary: "A card a side gave for points: the damage of one of its three attacks."
+  - kind: Setting
+    name: "card_duel.side.<n>.below.count"
+    value: Number
+    number: int
+    index: [1]
+    summary: "How many creatures are under the one on a side's field."
+  - kind: Setting
+    name: "card_duel.side.<n>.below.<n>.<id>"
+    value: Number
+    number: int
+    index: [1, any, card_duel_card_field]
+    summary: "A creature under the one on a side's field, the nearest first: its id (-1: no card, and none of the fields below), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects."
+  - kind: Setting
+    name: "card_duel.side.<n>.below.<n>.kind"
+    value: Text
+    text: enum
+    set: card_duel_card_kind
+    index: [1, any]
+    summary: "A creature under the one on a side's field, the nearest first: creature, option or evolve."
+  - kind: Setting
+    name: "card_duel.side.<n>.below.<n>.picture"
+    value: Text
+    text: asset
+    index: [1, any]
+    summary: "A creature under the one on a side's field, the nearest first: its picture; empty when the pack has none."
+  - kind: Setting
+    name: "card_duel.side.<n>.below.<n>.attack.<n>"
+    value: Number
+    number: int
+    index: [1, any, 2]
+    summary: "A creature under the one on a side's field, the nearest first: the damage of one of its three attacks."
+  - kind: Setting
+    name: "card_duel.deck.<n>.<id>"
+    value: Number
+    number: int
+    index: [29, card_duel_card_field]
+    summary: "A card of the deck shown card by card: its id (-1: no card, and none of the fields below), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects."
+  - kind: Setting
+    name: "card_duel.deck.<n>.kind"
+    value: Text
+    text: enum
+    set: card_duel_card_kind
+    index: [29]
+    summary: "A card of the deck shown card by card: creature, option or evolve."
+  - kind: Setting
+    name: "card_duel.deck.<n>.picture"
+    value: Text
+    text: asset
+    index: [29]
+    summary: "A card of the deck shown card by card: its picture; empty when the pack has none."
+  - kind: Setting
+    name: "card_duel.deck.<n>.attack.<n>"
+    value: Number
+    number: int
+    index: [29, 2]
+    summary: "A card of the deck shown card by card: the damage of one of its three attacks."
+  - kind: Command
+    name: "card_duel_action"
+    value: Text
+    summary: "What the player asks for: up, down, left, right, confirm, cancel, menu, view, next, charge, redraw, deck, yes, no, card:<slot>, attack:<slot>, entry:<n> or look:<zone>:<side>; the game moves the duel."

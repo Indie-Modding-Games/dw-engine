@@ -39,6 +39,12 @@ bool hasBasePack(const std::filesystem::path& content) {
          std::filesystem::is_regular_file(content / BasePackFolderName / "pack.yaml", error);
 }
 
+bool hasDuelPack(const std::filesystem::path& content) {
+  std::error_code error;
+  return std::filesystem::is_regular_file(content / DuelPackArchiveName, error) ||
+         std::filesystem::is_regular_file(content / DuelPackFolderName / "pack.yaml", error);
+}
+
 std::filesystem::path defaultContentFolder(const std::optional<std::filesystem::path>& userData) {
   const std::filesystem::path local{InstalledContentFolderName};
   if (hasBasePack(local) || !userData) {

@@ -2,9 +2,21 @@
 
 #include <utility>
 
+#include "card_duel/CardDuelScreen.hpp"
+
 namespace dwe::app {
 
+GameplayRoutes::GameplayRoutes(ui::Ui* ui)
+    : cardDuel_(ui != nullptr ? std::make_unique<CardDuelScreen>(*ui) : nullptr) {}
+
+GameplayRoutes::~GameplayRoutes() = default;
+
 core::Result<void> GameplayRoutes::addTo(routing::CommandRouter& router) {
+  if (cardDuel_) {
+    if (auto added = router.add(*cardDuel_); !added) {
+      return added;
+    }
+  }
   return router.add(coopLobby_)
       .and_then([&] { return router.add(onlineRooms_); })
       .and_then([&] { return router.add(coopPlay_); })

@@ -49,6 +49,7 @@ struct ImageOptions {
   std::optional<std::size_t> palette;
   ImageTone tone = ImageTone::Natural;
   bool smooth = false;
+  bool mipmapped = false;
   std::uint32_t mirrorLeft = 0;
   std::uint32_t mirrorRight = 0;
 };
@@ -86,6 +87,9 @@ core::Result<ImageOptions> parseImageOptions(std::string_view options) {
     } else if (equals != std::string_view::npos && name == UpscaleOption &&
                value == SmoothUpscaleName) {
       parsed.smooth = true;
+    } else if (equals != std::string_view::npos && name == DownscaleOption &&
+               value == SmoothDownscaleName) {
+      parsed.mipmapped = true;
     } else if (equals != std::string_view::npos &&
                (name == MirrorLeftOption || name == MirrorRightOption)) {
       auto columns = parseMirroredColumns(value);
@@ -165,6 +169,7 @@ core::Result<ImageReference> parseImageReference(std::string_view path) {
                         .palette = options.palette,
                         .tone = options.tone,
                         .smooth = options.smooth,
+                        .mipmapped = options.mipmapped,
                         .mirrorLeft = options.mirrorLeft,
                         .mirrorRight = options.mirrorRight};
 }
@@ -194,6 +199,10 @@ std::string imageReferenceText(const ImageReference& reference) {
   if (reference.smooth) {
     text += text.contains('?') ? "&" : "?";
     text += std::string{UpscaleOption} + "=" + std::string{SmoothUpscaleName};
+  }
+  if (reference.mipmapped) {
+    text += text.contains('?') ? "&" : "?";
+    text += std::string{DownscaleOption} + "=" + std::string{SmoothDownscaleName};
   }
   const auto addMirror = [&text](std::string_view option, std::uint32_t columns) {
     if (columns > 0) {

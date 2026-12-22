@@ -46,7 +46,8 @@ public:
 
 private:
   // A texture for premultiplied RGBA pixels: a renderer texture, or a plain handle when headless.
-  Rml::TextureHandle create(Rml::Vector2i dimensions, std::span<const std::byte> pixels);
+  Rml::TextureHandle create(Rml::Vector2i dimensions, std::span<const std::byte> pixels,
+                            bool mipmapped = false);
   [[nodiscard]] std::optional<Rml::TextureHandle> borrowed(Rml::Vector2i& dimensions,
                                                            const Rml::String& source) const;
   Rml::TextureHandle loadImage(Rml::Vector2i& dimensions, const Rml::String& source);
@@ -59,6 +60,8 @@ private:
   // edges.
   std::set<Rml::TextureHandle> sharp_;
   bool nextGeneratedSharp_ = false;
+  // The textures of the images drawn with mip maps, whose smoothed ones have them too.
+  std::set<Rml::TextureHandle> mipmapped_;
   ImageSmoother smoother_;
   // The smoothed textures, drawn instead of the handles' own.
   std::map<Rml::TextureHandle, UiTextureId> smoothed_;

@@ -4,7 +4,9 @@
 #include <UiNavigation.hpp>
 
 #include <doctest/doctest.h>
+#include <dwe_ui_host.h>
 
+#include <algorithm>
 #include <string_view>
 #include <vector>
 
@@ -78,6 +80,25 @@ TEST_CASE("keys, the stick and the pad's D-pad step: the arrows navigate, the D-
   CHECK(tick(navigation, input).empty());
 }
 
+static_assert(static_cast<int>(NavCommand::BattleTarget) == DWE_UI_NAV_BATTLE_TARGET);
+static_assert(static_cast<int>(NavCommand::CardMenu) == DWE_UI_NAV_CARD_MENU);
+
+TEST_CASE("the card duel's keys and pad buttons") {
+  Navigation navigation;
+  input::InputState input = withGamepad();
+  const auto press = [&](platform::KeyCode key) {
+    input.handle(platform::KeyChanged{.key = key, .down = true, .repeat = false});
+    return tick(navigation, input);
+  };
+  CHECK(std::ranges::contains(press(input::keys::D), NavCommand::CardCharge));
+  CHECK(std::ranges::contains(press(input::keys::C), NavCommand::CardRedraw));
+  CHECK(std::ranges::contains(press(input::keys::V), NavCommand::CardLook));
+  CHECK(std::ranges::contains(press(input::keys::Escape), NavCommand::CardMenu));
+  input.handle(platform::GamepadButtonChanged{
+      .id = NavigationPad, .button = GamepadButton::West, .down = true});
+  CHECK(std::ranges::contains(tick(navigation, input), NavCommand::CardLook));
+}
+
 TEST_CASE("confirm, cancel and menu come from every device") {
   Navigation navigation;
   input::InputState input = withGamepad();
@@ -117,12 +138,14 @@ TEST_CASE("Q and E, and the pad's shoulders, step a page's tabs once per press")
 
   input.handle(platform::GamepadButtonChanged{
       .id = NavigationPad, .button = GamepadButton::LeftShoulder, .down = true});
-  CHECK(tick(navigation, input) == std::vector{NavCommand::TabPrevious});
+  // The pad's shoulders are the card duel's charge and new hand too, and the right one the battle's
+  // next foe: a page with tabs ignores those steps, as they ignore the tab's
+  // (apps/docs/architecture/controls.md).
+  CHECK(tick(navigation, input) == std::vector{NavCommand::TabPrevious, NavCommand::CardCharge});
   input.handle(platform::GamepadButtonChanged{
       .id = NavigationPad, .button = GamepadButton::RightShoulder, .down = true});
-  // The pad's right shoulder is the battle's next-foe key too: a page with tabs ignores that step,
-  // as the battle ignores the tab's (apps/docs/architecture/controls.md).
-  CHECK(tick(navigation, input) == std::vector{NavCommand::TabNext, NavCommand::BattleTarget});
+  CHECK(tick(navigation, input) ==
+        std::vector{NavCommand::TabNext, NavCommand::BattleTarget, NavCommand::CardRedraw});
   CHECK(actionOf(NavCommand::TabPrevious) == "tab_previous");
   CHECK(actionOf(NavCommand::TabNext) == "tab_next");
 }

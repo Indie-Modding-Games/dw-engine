@@ -111,8 +111,9 @@ void readMirrorSides(YamlReader& reader, const YamlNode& node, SkinSpriteSheet& 
 }
 
 std::optional<SkinSpriteSheet> readSpriteSheet(YamlReader& reader, const YamlNode& node) {
-  reader.expectKeys(node, messages::SpriteSheetWhat, {"name", "image", "sprites"},
-                    {"palette", "original_size", "dp_per_pixel", "upscale", "mirror_sides"});
+  reader.expectKeys(
+      node, messages::SpriteSheetWhat, {"name", "image", "sprites"},
+      {"palette", "original_size", "dp_per_pixel", "upscale", "downscale", "mirror_sides"});
   std::string name = styleName(reader, reader.field(node, "name"));
   std::optional<AssetId> image = assetId(reader, reader.field(node, "image"));
   if (!image) {
@@ -133,6 +134,13 @@ std::optional<SkinSpriteSheet> readSpriteSheet(YamlReader& reader, const YamlNod
       reader.fail(*upscale, formatMessage(messages::UnknownSheetUpscale, mode));
     }
     sheet.smooth = reader.ok();
+  }
+  if (const YamlNode* downscale = node.find("downscale")) {
+    const std::string mode = reader.text(*downscale);
+    if (reader.ok() && mode != SmoothDownscaleName) {
+      reader.fail(*downscale, formatMessage(messages::UnknownSheetDownscale, mode));
+    }
+    sheet.image.mipmapped = reader.ok();
   }
   if (const YamlNode* sides = node.find("mirror_sides")) {
     readMirrorSides(reader, *sides, sheet);

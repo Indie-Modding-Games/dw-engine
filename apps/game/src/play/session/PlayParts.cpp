@@ -45,6 +45,7 @@
 #include "play/session/PlayHudMarks.hpp"
 #include "play/session/PlayQueries.hpp"
 #include "play/session/PlaySettings.hpp"
+#include "routes/GameplayRoutes.hpp"
 #include "save/machine/SaveMachine.hpp"
 #include "save_indicator.hpp"
 #include "session_start.hpp"
@@ -150,7 +151,10 @@ PlayStory::PlayStory(PlayCore& core)
                    .species = core.species.table(),
                    .frameSeconds = core.scene->field().rules().transition.frameSeconds,
                    .events = &core.composition.modules().events}),
-      eggBoxScreen(*core.game.session, core.ui, core.files) {}
+      eggBoxScreen(*core.game.session, core.ui, core.files),
+      cardDuel({.screen = core.composition.gameplay().cardDuel(),
+                .adapter = core.game.systems.services.cardDuel,
+                .files = &core.files}) {}
 
 PlayMenus::PlayMenus(PlayCore& core)
     : shopJobRules({.ui = &core.ui,

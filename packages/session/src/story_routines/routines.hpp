@@ -90,6 +90,8 @@ core::Result<void> registerWhiteFadeRoutines(StoryScenesContext& scenes);
 core::Result<void> registerMoodBubbleRoutine(StoryScenesContext& scenes);
 core::Result<void> registerBirdTransportRoutine(StoryScenesContext& scenes);
 core::Result<void> registerBossBuildupRoutine(StoryScenesContext& scenes);
+// The card dispenser's engine routine 265 (routine_card_duel.cpp).
+core::Result<void> registerCardDuelRoutine(StoryScenesContext& scenes);
 // The improved shop job's engine routines 256 to 260 (routine_shop_job.cpp).
 core::Result<void> registerShopJobRoutines(StoryScenesContext& scenes);
 core::Result<void> registerStoryImprovementRoutine(StoryScenesContext& scenes);

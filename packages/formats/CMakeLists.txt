@@ -21,6 +21,9 @@ dwe_add_module(formats
         src/disc/DiscIso9660.cpp
         src/disc/DiscKnownReleases.cpp
         src/disc/DiscSector.cpp
+        src/drv/DriveArchive.cpp
+        src/duel/DuelCards.cpp
+        src/duel/DuelTables.cpp
         src/effect/EfeAnalysis.cpp
         src/effect/EfeDataCollector.cpp
         src/effect/EffectEfeFile.cpp

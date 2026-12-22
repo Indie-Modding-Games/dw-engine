@@ -379,7 +379,8 @@ void PlayPresenter::showStoryTextbox(const assets::DigimonTable* species) {
       parts_.menus.shopScreen.active() || parts_.menus.jukeboxScreen.active() ||
       parts_.venues.scheduleScreen.active() || parts_.venues.tradeScreen.active() ||
       parts_.core.composition.session().birdTransport().active() ||
-      parts_.venues.cardShopScreen.active() || parts_.venues.meritShopScreen.active());
+      parts_.venues.cardShopScreen.active() || parts_.venues.meritShopScreen.active() ||
+      parts_.story.cardDuel.active());
   parts_.story.storyTextbox->putAside(parts_.coop.coopBattleHold);
   parts_.story.storyTextbox->update(*parts_.core.scene, species);
 }

@@ -1,5 +1,10 @@
 #pragma once
 
+#include <ModeCatalog.hpp>
+#include <Ui.hpp>
+
+#include <string_view>
+
 #include "flow/MovieFlow.hpp"
 #include "flow/NewGameFlow.hpp"
 #include "flow/PlayFlow.hpp"
@@ -7,6 +12,9 @@
 #include "loop/FrameClock.hpp"
 
 namespace dwe::app {
+
+// The standalone mode a run started in (--mode), for its entry screen.
+inline constexpr std::string_view EntryModeSetting = "entry.mode";
 
 class Autotest;
 class CoopLink;
@@ -25,12 +33,15 @@ public:
     SessionCommands& commands;
     Autotest* autotest;
     CoopLink& coop;
+    const game::modes::ModeCatalog& modes;
+    ui::Ui& ui;
   };
 
   explicit GameStarts(const Deps& deps) : deps_{deps} {}
 
   // The game starts at the title screen, with no game; --new-game, --load, --start and an autotest
-  // whose route does not ask for the main menu start playing.
+  // whose route does not ask for the main menu start playing. --mode starts a new game in a mode of
+  // the list, or opens a standalone mode's own screen instead of the title.
   [[nodiscard]] core::Result<void> first(const Options& options);
   void start(const PlayStart& start);
   // A new game: its movie, then its first map (main.c: main, MAIN_STATE 0).
@@ -41,6 +52,8 @@ public:
   void afterMovie();
 
 private:
+  [[nodiscard]] core::Result<void> startMode(const Options& options);
+  [[nodiscard]] core::Result<void> playNow(const PlayStart& start);
   void playFinishedGameMovie();
 
   Deps deps_;

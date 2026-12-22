@@ -19,7 +19,11 @@ constexpr std::array Presses{NavCommand::Confirm,
                              NavCommand::BattleSlot1,
                              NavCommand::BattleSlot2,
                              NavCommand::BattleSlot3,
-                             NavCommand::BattleTarget};
+                             NavCommand::BattleTarget,
+                             NavCommand::CardCharge,
+                             NavCommand::CardRedraw,
+                             NavCommand::CardLook,
+                             NavCommand::CardMenu};
 
 } // namespace
 
@@ -59,6 +63,14 @@ std::string_view actionOf(NavCommand command) {
     return "battle_slot_3";
   case NavCommand::BattleTarget:
     return "battle_target";
+  case NavCommand::CardCharge:
+    return "card_charge";
+  case NavCommand::CardRedraw:
+    return "card_redraw";
+  case NavCommand::CardLook:
+    return "card_look";
+  case NavCommand::CardMenu:
+    return "card_menu";
   }
   return "";
 }

@@ -1,0 +1,5 @@
+# The card expansion's first screen (ui/card_duel_hub): a quick duel against the computer, the deck, or quitting.
+subtitle: "與電腦對決，或查看你的牌組。"
+duel: "快速對決"
+deck: "牌組"
+no_cards: "未安裝卡片包：請擷取卡片遊戲的光碟後再玩。"

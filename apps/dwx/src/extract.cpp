@@ -217,9 +217,11 @@ core::Result<VolumeListing> listVolume(formats::disc::DiscImage& image) {
   if (!executable) {
     return std::unexpected{executable.error()};
   }
-  const auto location = executable->release
-                            ? formats::disc::findFileTableLocation(executable->release->version)
-                            : std::nullopt;
+  // Only the first game's executables have the file table this listing checks against.
+  const auto location =
+      executable->release && executable->release->game == formats::disc::ReleaseGame::Base
+          ? formats::disc::findFileTableLocation(executable->release->version)
+          : std::nullopt;
   auto listing = compareWithTable(executable->bytes, location, volume->files);
   if (!listing) {
     return std::unexpected{listing.error()};

@@ -55,3 +55,13 @@ TEST_CASE("the answer to --launcher-flags is the header and one option a line") 
   CHECK(text == expected + "\n");
   CHECK(text.find("\n--species\n") != std::string::npos);
 }
+
+TEST_CASE("--mode names the game mode to start, never beside a saved game") {
+  const std::optional<Options> cards = parse({"--mode", "cards"});
+  REQUIRE(cards);
+  CHECK(cards->mode == "cards");
+  CHECK_FALSE(parse({})->mode);
+  CHECK_FALSE(parse({"--mode", "Cards!"}));
+  CHECK_FALSE(parse({"--mode", "cards", "--load", "slot_01"}));
+  CHECK(parse({"--mode", "classic", "--new-game"}));
+}

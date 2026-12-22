@@ -33,6 +33,9 @@ dwe_add_module(dwx
         src/cook_pak.cpp
         src/disc_cache.cpp
         src/disc_description.cpp
+        src/DuelDrive.cpp
+        src/DuelExtractors.cpp
+        src/DuelYaml.cpp
         src/effect_extractors.cpp
         src/evolution_guide.cpp
         src/extract.cpp
@@ -116,7 +119,8 @@ if(BUILD_TESTING)
         DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/packages/content/packs/game"
         DWE_EXAMPLE_MOD="${PROJECT_SOURCE_DIR}/packages/testing/mods/example_mod"
         DWE_DWX="$<TARGET_FILE:dwx_cli>")
-    # The disc cache tests run the command line as the game does, through platform's process runner.
-    target_link_libraries(dwe_dwx_tests PRIVATE dwe::platform)
+    # The disc cache tests run the command line as the game does, through platform's process runner; the card disc
+    # tests load the extracted pack with the card duel's loader.
+    target_link_libraries(dwe_dwx_tests PRIVATE dwe::platform dwe::card_duel)
     add_dependencies(dwe_dwx_tests dwx_cli)
 endif()

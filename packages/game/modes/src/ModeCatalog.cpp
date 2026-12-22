@@ -79,20 +79,38 @@ ModeCatalog ModeCatalog::load(const assets::VirtualFileSystem& files) {
   for (const GameMode& mode : catalog.modes()) {
     names += names.empty() ? mode.id : ", " + mode.id;
   }
-  core::logInfo("{}", core::formatMessage(messages::ModesFound, catalog.modes().size(), names));
+  for (const GameMode& mode : catalog.standalone()) {
+    names += std::format("{}{} (entry {})", names.empty() ? "" : ", ", mode.id, mode.entry);
+  }
+  core::logInfo("{}",
+                core::formatMessage(messages::ModesFound,
+                                    catalog.modes().size() + catalog.standalone().size(), names));
   return catalog;
 }
 
 ModeCatalog::ModeCatalog(std::vector<GameMode> modes, std::vector<SkippedMode> skipped)
-    : modes_(std::move(modes)), skipped_(std::move(skipped)) {
-  std::ranges::sort(modes_, [](const GameMode& a, const GameMode& b) {
+    : skipped_(std::move(skipped)) {
+  for (GameMode& mode : modes) {
+    (mode.startsInField() ? modes_ : standalone_).push_back(std::move(mode));
+  }
+  const auto listed = [](const GameMode& a, const GameMode& b) {
     return a.order != b.order ? a.order < b.order : a.id < b.id;
-  });
+  };
+  std::ranges::sort(modes_, listed);
+  std::ranges::sort(standalone_, listed);
 }
 
 const GameMode* ModeCatalog::find(std::string_view id) const {
   const auto found = std::ranges::find(modes_, id, &GameMode::id);
   return found == modes_.end() ? nullptr : &*found;
+}
+
+const GameMode* ModeCatalog::findAny(std::string_view id) const {
+  if (const GameMode* listed = find(id)) {
+    return listed;
+  }
+  const auto found = std::ranges::find(standalone_, id, &GameMode::id);
+  return found == standalone_.end() ? nullptr : &*found;
 }
 
 const GameMode* ModeCatalog::defaultMode() const {

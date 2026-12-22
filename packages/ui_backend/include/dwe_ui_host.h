@@ -21,7 +21,7 @@ extern "C" {
  * The ABI is this header: a major breaks layout or meaning, a minor only appends. The contract's
  * own version (ui_api) is a different axis: what the game publishes, not how it is passed. */
 #define DWE_UI_ABI_MAJOR 1
-#define DWE_UI_ABI_MINOR 3
+#define DWE_UI_ABI_MINOR 4
 #define DWE_UI_ABI_PACK(major, minor) (((uint32_t)(major) << 16) | (uint32_t)(minor))
 #define DWE_UI_ABI DWE_UI_ABI_PACK(DWE_UI_ABI_MAJOR, DWE_UI_ABI_MINOR)
 
@@ -127,7 +127,12 @@ enum {
   DWE_UI_NAV_BATTLE_SLOT1,
   DWE_UI_NAV_BATTLE_SLOT2,
   DWE_UI_NAV_BATTLE_SLOT3,
-  DWE_UI_NAV_BATTLE_TARGET
+  DWE_UI_NAV_BATTLE_TARGET,
+  /* ABI 1.4 */
+  DWE_UI_NAV_CARD_CHARGE,
+  DWE_UI_NAV_CARD_REDRAW,
+  DWE_UI_NAV_CARD_LOOK,
+  DWE_UI_NAV_CARD_MENU
 };
 enum { DWE_UI_DEVICE_KEYBOARD_MOUSE, DWE_UI_DEVICE_GAMEPAD, DWE_UI_DEVICE_TOUCH };
 /* Raw input, only when the host has the capability and the backend takes it. */
@@ -353,6 +358,9 @@ typedef struct dwe_ui_host_gfx {
                 uint32_t doublings, uint8_t* out);
   /* The skin's cursor and its click point; NULL shows the system's arrow (DWE_UI_CAP_CURSOR). */
   void (*cursor)(void* user, const dwe_ui_image* image, uint32_t hot_x, uint32_t hot_y);
+  /* ABI 1.4: texture_create with mip maps, for a picture drawn far under its own size. */
+  dwe_ui_tex (*texture_create_mipmapped)(void* user, uint32_t width, uint32_t height,
+                                         const uint8_t* rgba);
 } dwe_ui_host_gfx;
 
 /* The whole host. Tables a host lacks are NULL; the host outlives the backend. */

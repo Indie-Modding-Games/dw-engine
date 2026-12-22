@@ -135,6 +135,12 @@ inline constexpr std::string_view MapNameNotShown = "no map change shows the nam
 
 // The command line (options.cpp).
 inline constexpr std::string_view NewGameOrLoad = "--new-game and --load exclude each other";
+// A loaded game plays the mode its save records.
+inline constexpr std::string_view ModeOrLoad = "--mode and --load exclude each other";
+// --mode names a mode no pack has (the id).
+inline constexpr std::string_view NoSuchMode = "--mode: no pack has the game mode '{}'";
+// A standalone mode opens its entry screen (the mode, the screen).
+inline constexpr std::string_view ModeEntry = "game: mode '{}' starts at its screen '{}'";
 
 // The game session (session_start.cpp, partner_tab.cpp).
 inline constexpr std::string_view SessionFailed = "game: session: {}";

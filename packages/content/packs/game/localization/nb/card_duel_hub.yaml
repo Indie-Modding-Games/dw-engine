@@ -1,0 +1,5 @@
+# The card expansion's first screen (ui/card_duel_hub): a quick duel against the computer, the deck, or quitting.
+subtitle: "Duellér mot datamaskinen, eller se gjennom bunken din."
+duel: "Rask duell"
+deck: "Bunke"
+no_cards: "Kortpakken er ikke installert: pakk ut kortspillets disk for å spille."
