@@ -1,11 +1,25 @@
 #pragma once
 
+#include <cstdint>
 #include <optional>
 
 namespace dwe::app {
 
-struct FieldFrame {
+// Which of the field's characters a scene leaves drawn and whose camera draws them: another one is
+// a cut.
+struct SceneShot {
+  bool sceneryHidden = false;
+  bool partnerHidden = false;
+  bool othersHidden = false;
+  bool ownView = false;
+  bool operator==(const SceneShot&) const = default;
+};
 
+struct FieldFrame {
+  // Counts the updates; `cut` while the one under way shows another scene than the last.
+  std::uint64_t number = 0;
+  bool cut = false;
+  SceneShot shot;
   // While update draws: how far past the last tick it draws (alpha times the tick), for the held
   // fighters' glides; nothing outside it, where the battle's logic reads their frame's places.
   std::optional<double> drawAhead;

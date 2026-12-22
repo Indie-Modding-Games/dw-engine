@@ -1191,6 +1191,17 @@ rings stay as in the original (their tables change in object jumps). The fighter
 arena are drawn the same way, with the player's setting (`VersusScreen::setSmoothMotion`). Off, everything is drawn
 as before, like the original.
 
+The original switches clips at once (`anim.c: startAnimation`), and the body jumps from one pose to another. With smooth
+motion, `ClipFade` (`actors/ClipFade.hpp`) draws the start of a clip blended from the pose on screen: 2.5 of the original's
+frames (0.125 s) on the field and between the battle's stances, 2 into a technique, none into a hit (clips 40 and 41), so
+the blow lands sharp. It does so for the player, the partner, the NPCs, the fighters and the co-op bodies, of any species.
+Only the drawing fades: the player of each actor switches at once as before, and with it the clip's time, its root motion,
+its sounds and the pose the logic reads; what hangs from a bone while drawing (`nodePoint`) follows the blended one. A clip
+changed in the middle of a fade starts from the blended pose. Nothing fades across a teleport, a scene's cut (another set of
+characters on screen, another view, or a script's camera put more than 500 units away), a frame in which the
+character was not drawn, or a new model (an evolution). The field had a 0.1 s blend once, removed because it was inside the
+player, for everyone and with no way back to the original's switch; this one lives in the drawing and goes with the setting.
+
 For captures between two ticks, the control channel accepts `pause {"alpha": 0.5}`: with the logic stopped, each image is
 drawn that fraction of a tick after the last (see `apps/docs/guides/remote-control.md`).
 
@@ -1198,7 +1209,8 @@ drawn that fraction of a tick after the last (see `apps/docs/guides/remote-contr
 |---|---|---|---|---|
 | Fighters between frames | Drawn at each frame's place (20 per second) | `PoseGlide` glides the position and the turn during the frame, one frame behind; jumps of more than 500 units at once | `BattleGlideTests.cpp` ("a fighter glides over the battle's frame…", "a fighter's turn glides the short way…"); captures | Optional improvement (`smooth_motion`, on by default) |
 | Techniques' effects between frames | Redrawn on each frame | `blendEffects`: sprites, model objects and particles paired by technique, class and order | `BattleGlideTests.cpp` ("the effects glide between two frames…", "an effect model glides its translation…") | Optional improvement (`smooth_motion`) |
-| Fighters' animations between ticks | The body changes pose on each frame | `ClipTween`: the clip at the time between the last two ticks, one tick behind; a new or restarted clip from its start; a scene clip put on top without `follow` (the victory pose) is drawn with the player (`ClipTween::follows`) | `BattleGlideTests.cpp` ("a held fighter's clip is drawn between its last two ticks…", "a fighter's new clip…", "a clip played over a held fighter…"); captures | Optional improvement (`smooth_motion`) |
+| Fighters' animations between ticks | The body changes pose on each frame | `ClipTween`: the clip at the time between the last two ticks, one tick behind; a new or restarted clip from its start (blended by `ClipFade`); a scene clip put on top without `follow` (the victory pose) is drawn with the player (`ClipTween::follows`) | `BattleGlideTests.cpp` ("a held fighter's clip is drawn between its last two ticks…", "a fighter's new clip…", "a clip played over a held fighter…"); captures | Optional improvement (`smooth_motion`) |
+| A clip that starts (field and battle) | Switched at once (`anim.c: startAnimation`) | `ClipFade` draws it blended from the pose on screen: 0.125 s on the field and between stances, 0.1 s into a technique, none into a hit; not across a teleport, a cut or a new model | `ClipFadeTests.cpp`; `BattleGlideTests.cpp` ("smooth motion changes only the drawing…") | Optional improvement (`smooth_motion`) |
 | Hit sparks and status effects between frames | Redrawn on each frame | Those of the previous frame paired by slot and owner (`sparkBehind`, `cloudBehind`, `betweenFrames`) | `BattleGlideTests.cpp` ("the status visuals' counts…", "a hit spark and a cloud…") | Optional improvement (`smooth_motion`) |
 | The battle's logic with and without smooth motion | | Same sequence of ticks: the per-tick hash of the battle and of what it reads from the drawing is the same on and off | `BattleGlideTests.cpp` ("smooth motion changes only the drawing…") | Same |
 | Thrown item in battle | Drawn at each frame's place of its flight | `ItemSprites::setFlyingItem` glides it with its own `PoseGlide`, one frame behind like the fighters | `BattleGlideTests.cpp` ("smooth motion: a thrown item glides along its flight…") | Optional improvement (`smooth_motion`) |

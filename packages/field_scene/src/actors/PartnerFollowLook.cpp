@@ -12,7 +12,6 @@
 #include <cstdint>
 #include <optional>
 
-#include "actors/ClipFade.hpp"
 #include "actors/FieldCast.hpp"
 #include "scene/FieldCore.hpp"
 
@@ -48,7 +47,7 @@ bool PartnerFollowLook::animateFollowingPartner(FieldActor& actor, double second
     actor.motion = core_.world.registry().get<scene::AnimationIntent>(actor.entity).motion;
     actor.motionClip = id;
     state_.partnerFollowStarts = clip->starts;
-    actor.player->play(id, ClipFadeSeconds);
+    actor.player->play(id);
     // Back on a picked motion later (a care walk), the look starts over.
     state_.partnerLook = {};
   }

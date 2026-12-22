@@ -97,8 +97,14 @@ std::span<const glm::mat4> ActorPoses::drawnJoints(const FieldActor& actor) cons
   // While update draws a held fighter with smooth motion, its clip between the ticks
   // (battle_glide.hpp: ClipTween); the battle's logic reads the tick's pose. A scene's clip over
   // the fighter (the victory pose) moves the player alone, so the player draws it.
-  if (core_.frame.drawAhead && actor.fighter && core_.field->actors().timing().smoothMotion() &&
-      actor.clipTween.follows(*actor.player)) {
+  const bool smooth = core_.frame.drawAhead && core_.field->actors().timing().smoothMotion();
+  if (smooth && actor.clipFade.draws(*actor.player)) {
+    const animation::SkinPose& body = actor.clipFade.body();
+    return drawsChibi(state_.chibiMode, actor.originalModel, actor.chibiOptOut)
+               ? state_.chibiJoints.of(*actor.model, actor.chibi, body.nodes(), body.joints())
+               : body.joints();
+  }
+  if (smooth && actor.fighter && actor.clipTween.follows(*actor.player)) {
     return drawsChibi(state_.chibiMode, actor.originalModel, actor.chibiOptOut)
                ? state_.chibiJoints.of(*actor.model, actor.chibi, actor.clipTween.nodes(),
                                        actor.clipTween.joints())

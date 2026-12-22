@@ -13,6 +13,7 @@
 #include <optional>
 #include <utility>
 
+#include "actors/ClipFade.hpp"
 #include "actors/FieldCast.hpp"
 #include "actors/PartnerFollowLook.hpp"
 #include "scene/FieldCore.hpp"
@@ -92,6 +93,7 @@ void PartnerSceneClip::animatePartnerClip(double seconds) {
     actor.player->setSpeed(1.0F);
   }
   static_cast<void>(actor.player->advance(static_cast<float>(seconds)));
+  fadeActorClip(core_, actor, seconds);
 }
 
 void PartnerSceneClip::releasePartnerClipOnce() {

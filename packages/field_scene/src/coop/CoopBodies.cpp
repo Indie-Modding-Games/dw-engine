@@ -18,7 +18,6 @@
 #include <string_view>
 #include <utility>
 
-#include "actors/ClipFade.hpp"
 #include "actors/FieldCast.hpp"
 #include "actors/SpeciesModels.hpp"
 #include "actors/SpriteStandIns.hpp"
@@ -174,7 +173,7 @@ bool CoopBodies::playCoopPlayerClip(game::field::PlayerId id, std::optional<std:
   }
   actor.heldClip = clip;
   if (clip) {
-    if (!actor.player->play(*clip, ClipFadeSeconds)) {
+    if (!actor.player->play(*clip)) {
       core::logWarning("{}", core::formatMessage(messages::NoPlayerClip, *clip));
     }
   } else {

@@ -16,7 +16,7 @@ void PoseFade::begin(float seconds, std::span<const assets::NodeTransform> from)
 
 void PoseFade::sample(const assets::ModelData& model, const assets::AnimationClip& clip,
                       double time, std::span<assets::NodeTransform> pose) {
-  if (seconds_ > 0.0F && time_ < seconds_) {
+  if (running()) {
     sampled_.resize(model.nodes.size());
     sampleClip(model, clip, time, sampled_);
     blendPoses(from_, sampled_, time_ / seconds_, pose);
