@@ -2,7 +2,6 @@
 
 #include <AssetId.hpp>
 #include <AssetsImage.hpp>
-#include <AssetsImagePalettes.hpp>
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
 #include <EvolutionEffects.hpp>
@@ -12,6 +11,7 @@
 #include <MapImages.hpp>
 #include <ModelData.hpp>
 #include <ModelRenderer.hpp>
+#include <PalettedImage.hpp>
 #include <RhiBindless.hpp>
 #include <RhiTypes.hpp>
 #include <SceneComponents.hpp>
@@ -50,40 +50,23 @@ namespace {
 
 core::Result<assets::Image> stpImage(const assets::VirtualFileSystem& files, std::string_view asset,
                                      std::size_t palette) {
-  auto id = assets::AssetId::parse(asset);
+  const auto id = assets::AssetId::parse(asset);
   if (!id) {
     return std::unexpected{id.error()};
   }
-  auto png = files.read(*id);
-  if (!png) {
-    return std::unexpected{png.error()};
+  const auto sheet = assets::readPalettedImage(files, *id);
+  if (!sheet) {
+    return std::unexpected{sheet.error()};
   }
-  auto indexed = assets::decodeIndexedPng(*png);
-  if (!indexed) {
-    return std::unexpected{indexed.error()};
-  }
-  auto metaId = assets::AssetId::parse(std::string{asset} + std::string{assets::ImageMetaSuffix});
-  if (!metaId) {
-    return std::unexpected{metaId.error()};
-  }
-  auto meta = files.read(*metaId);
-  if (!meta) {
-    return std::unexpected{meta.error()};
-  }
-  auto palettes = assets::parseImagePalettes(
-      std::string_view{reinterpret_cast<const char*>(meta->data()), meta->size()});
-  if (!palettes) {
-    return std::unexpected{palettes.error()};
-  }
-  if (palette >= palettes->size()) {
-    return core::fail(std::format("{} has {} palettes", asset, palettes->size()));
+  if (palette >= sheet->palettes.size()) {
+    return core::fail(std::format("{} has {} palettes", asset, sheet->palettes.size()));
   }
   // colorFromOriginal keeps the STP bit as alpha 128.
   std::vector<assets::PaletteColor> colors;
-  for (const std::uint16_t color : palettes->at(palette)) {
+  for (const std::uint16_t color : sheet->palettes.at(palette)) {
     colors.push_back(assets::colorFromOriginal(color));
   }
-  return assets::applyPalette(*indexed, colors);
+  return assets::applyPalette(sheet->indexed, colors);
 }
 // No image: the renderer's white texture.
 constexpr std::uint32_t NoImage = 0xFFFFFFFFU;

@@ -260,7 +260,8 @@ TEST_CASE("images the game reads from their PNG pass through whatever their side
   // a font atlas's sidecar describes its glyphs.
   for (const std::string_view id :
        {"map/field/background_day", "map/mod/town/background_night", "map/field/texture8/000",
-        "map/mod/town/texture4/002", "font/main"}) {
+        "map/mod/town/texture4/002", "font/main", "effect/water_blit/texture",
+        "texture/etcdat/spot256", "texture/stddat/time"}) {
     CAPTURE(id);
     for (const YamlNode* sidecar : {static_cast<const YamlNode*>(nullptr), &onePalette}) {
       const auto plan = planTexture(idOf(id), *indexed, sidecar);
@@ -271,6 +272,7 @@ TEST_CASE("images the game reads from their PNG pass through whatever their side
   // Their metadata, and images of other folders, are not such images.
   CHECK_FALSE(planTexture(idOf("map/field/background_day_meta"), *indexed, nullptr)->passThrough);
   CHECK_FALSE(planTexture(idOf("map/field/sky"), *indexed, nullptr)->passThrough);
+  CHECK_FALSE(planTexture(idOf("ui/skins/pixel/cursor"), *indexed, nullptr)->passThrough);
   // A file that is not a PNG still fails.
   CHECK_FALSE(planTexture(idOf("font/main"), std::vector<std::byte>(8), nullptr).has_value());
 }

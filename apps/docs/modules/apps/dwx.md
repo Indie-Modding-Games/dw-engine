@@ -79,7 +79,9 @@ TIM images, arena collision, scripts, effects, models) and compares the fingerpr
 The synthetic disc does not have the tables of a known executable, so the extractors that need them (maps,
 Digimon models, executable texts...) do not change the fingerprint: if you change one of them, bump the version anyway
 and add the row with the previous fingerprint and `.unseenBySyntheticDisc = true` (version 5, the conversation and
-transport warps, is like that). The table test accepts that repeated fingerprint only in a marked row.
+transport warps, is like that). Do the same when only what `dwx cook-pak` writes from the base pack changes (version 18, the
+techniques' sheets that stay PNG): players have the cooked pack, and this version is what makes the launcher and the game
+read their disc again. The table test accepts that repeated fingerprint only in a marked row.
 
 ## `dwx upscale` and the bundled recipes
 

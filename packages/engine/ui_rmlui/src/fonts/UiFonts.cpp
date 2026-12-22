@@ -45,7 +45,7 @@ Result<BitmapFont> loadBitmapFont(const HostFiles& files, std::string_view atlas
   if (!png) {
     return std::unexpected{png.error()};
   }
-  auto atlas = decodePng(png->bytes());
+  auto atlas = decodeExactPng(*atlasId, png->bytes());
   if (!atlas) {
     return std::unexpected{atlas.error()};
   }

@@ -75,6 +75,7 @@ dwe_add_module(assets
         src/MapTexturePage.cpp
         src/MapSpriteSheet.cpp
         src/AssetsPngOnlyImages.cpp
+        src/PalettedImage.cpp
         src/AssetsImageReplacement.cpp
         src/AssetsImagePalettes.cpp
         src/CharacterModel.cpp

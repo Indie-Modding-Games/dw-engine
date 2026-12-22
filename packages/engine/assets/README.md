@@ -58,6 +58,7 @@ layers, plus the readers of the game tables, maps, models, images and sounds.
 - `MoveTable.hpp`: the moves, `data/moves`
 - `NewGameStory.hpp`: the story a new game starts with, `data/new_game_story`
 - `PackManifest.hpp`: a pack's `pack.yaml` and its versions
+- `PalettedImage.hpp`: the images the game reads from their PNG, refusing one the cook would convert
 - `RaiseTable.hpp`: the care parameters of each partner, `data/raise`
 - `ShopTable.hpp`: the shops, `data/shops`
 - `SoundBank.hpp`: a bank of sound effects as dwx describes it

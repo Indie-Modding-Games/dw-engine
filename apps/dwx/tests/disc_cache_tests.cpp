@@ -85,6 +85,10 @@ constexpr std::array Fingerprints{
     FingerprintRow{.version = 16, .fingerprint = "fa22a0864031f82df7d5448f341c457d749b43da"},
     // digimon/<id>/: one folder per species instead of the per-species tables (D10).
     FingerprintRow{.version = 17, .fingerprint = "0d7d66cb1a9480d34ec45dfdae9102a0ed3300dc"},
+    // cook-pak keeps the techniques' one-palette sheets as PNG: the loose output is the same.
+    FingerprintRow{.version = 18,
+                   .fingerprint = "0d7d66cb1a9480d34ec45dfdae9102a0ed3300dc",
+                   .unseenBySyntheticDisc = true},
 };
 
 using dwe::formats::image::test::bytesOf;

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <AssetId.hpp>
 #include <CoreError.hpp>
 
 #include <cstddef>
@@ -36,6 +37,9 @@ core::Result<void> checkPngSide(const PngHeader& header);
 
 // Decodes a PNG of any colour type and bit depth to 8-bit RGBA.
 core::Result<Image> decodePng(std::span<const std::byte> png);
+// The same for the game's own image `id` whose exact pixels matter: fails when PngOnlyImages does
+// not declare it so, since dwx cook would turn it into a lossy texture.
+core::Result<Image> decodeExactPng(const AssetId& id, std::span<const std::byte> png);
 
 // Encodes an image as an 8-bit RGBA PNG, for screenshots and tools. Fails when the pixels do not
 // match the size.

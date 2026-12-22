@@ -1,11 +1,11 @@
 #include "document/SkinSwitch.hpp"
 
 #include <UiHostTypes.hpp>
+#include <UiImageReference.hpp>
 
 #include <RmlUi/Core/RenderManager.h>
 
 #include <map>
-#include <span>
 #include <utility>
 
 #include "BackendMessages.hpp"
@@ -111,19 +111,15 @@ void applyCursor(UiCore& ui) {
     gfx.setCursor(std::nullopt);
     return;
   }
-  auto bytes = ui.host.files.borrow(cursor->image);
-  if (!bytes) {
-    ui.host.log.warning("skin cursor {}: {}", cursor->image.str(), bytes.error().message);
-    gfx.setCursor(std::nullopt);
-    return;
-  }
-  auto image = decodePng(bytes->bytes());
+  auto image =
+      ui.host.files.loadImage(ImageReference{.asset = cursor->image, .palette = std::nullopt});
   if (!image) {
     ui.host.log.warning("skin cursor {}: {}", cursor->image.str(), image.error().message);
     gfx.setCursor(std::nullopt);
     return;
   }
-  gfx.setCursor(UiCursor{.image = std::move(*image), .hotX = cursor->hotX, .hotY = cursor->hotY});
+  gfx.setCursor(
+      UiCursor{.image = std::move(image->pixels), .hotX = cursor->hotX, .hotY = cursor->hotY});
 }
 
 void warmOne(UiCore& ui) {

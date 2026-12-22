@@ -259,20 +259,6 @@ void initializeEncoder() {
   static_cast<void>(warmedUp);
 }
 
-// An image's palette is chosen while the game runs when the same pixels are drawn with more than
-// one CLUT row: the sidecar lists several palettes (creature textures, whose primitives each pick a
-// row; effects; multi-palette TIMs), or the image is a map TIM with a CLUT, whose sprites each pick
-// a row (data.yaml: clut; -1 is row 480, which the time of day rewrites).
-bool paletteChosenAtRuntime(const core::YamlNode& sidecar) {
-  if (const core::YamlNode* palettes = sidecar.find("palettes");
-      palettes != nullptr && palettes->isSequence() && palettes->items().size() > 1) {
-    return true;
-  }
-  const core::YamlNode* source = sidecar.find("source");
-  return sidecar.find("clut_rect") != nullptr && source != nullptr && source->isScalar() &&
-         (source->text().ends_with(".MAP") || source->text().ends_with(".map"));
-}
-
 } // namespace
 
 std::vector<assets::Image> buildMipChain(const assets::Image& image, bool srgb) {
@@ -303,7 +289,7 @@ core::Result<CookOptions> planTexture(const assets::AssetId& id, std::span<const
     return options;
   }
   // Only an indexed PNG keeps a palette to choose; any other is cooked as the colours it shows.
-  options.passThrough = header->indexed && paletteChosenAtRuntime(*sidecar);
+  options.passThrough = header->indexed && assets::paletteChosenAtRuntime(*sidecar);
   if (const core::YamlNode* space = sidecar->find("color_space")) {
     if (space->isScalar() && space->text() == "linear") {
       options.colorSpace = ColorSpace::Linear;

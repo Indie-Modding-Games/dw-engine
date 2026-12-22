@@ -44,7 +44,7 @@ needed for them.
 - **Palettes chosen at play time, as is.** An indexed PNG is also copied as PNG, with its indexes and its palette, if
   its sidecar YAML shows that the game draws the same pixels with more than one CLUT row:
   - it lists **more than one palette** (`palettes`): the Digimon textures, whose primitives each choose their row;
-    those of the effects; the multi-palette TIMs; or
+    the multi-palette TIMs; or
   - it is a **map TIM with a CLUT** (`source` ends in `.MAP`): each map sprite chooses its row (`clut` in
     `data.yaml`); −1 is row 480, the time-of-day one, so the same TIM looks different with the day, dusk or night
     palette.
@@ -55,6 +55,9 @@ needed for them.
   the rule starts from the reader of each asset type. "Decided by the manager, 2026-10-21": it is kept that
   single-palette indexed PNGs whose reader reads colors (cards, loose textures) are cooked to UASTC; an image stays
   PNG exactly when its reader reads the indexes or the exact pixels (`PngOnlyImages`), and all the others can be KTX2.
+  **Correction (2026-12-22):** the techniques' sheets (`effect/<move>/texture`) and the shared flash sheet are read by
+  their indexes too, and those with a single palette were cooked: 26 techniques and 15 flashes were invisible in an
+  installed game. They are in the list now, and the reader refuses an image that is not ([KTX2](../formats/ktx2.md)).
   **This rule is the integration owner's interpretation**, not a user decision: the user decided that cooked textures
   are UASTC, and which image is a texture and which one holds a palette chosen at play time was decided by the owner
   from the metadata. The user can review it; if the engine ends up drawing the palettes in another way (for example,
