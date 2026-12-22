@@ -10,7 +10,7 @@
 # and publishes by hand (apps/docs/modules/apps/launcher.md).
 #
 # Usage: packages/tooling/release_local.sh --tag <vX.Y.Z-...> [options]
-#   --tag <tag>          the release's tag and title, for example v0.1.0-beta.1 (required)
+#   --tag <tag>          the release's tag and title, for example v0.9.0-preview.1 (required)
 #   --notes-file <md>    the release notes (Markdown; the launcher shows them as its news)
 #   --key <path>         the private signing key (default ~/.dwe-signing/dwe-signing.key)
 #   --pubkey <path>      its public key (default <key>.pub); it must be the repository's
@@ -119,7 +119,7 @@ done
 
 # The arguments.
 [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] \
-  || die "--tag must look like v0.1.0-beta.1"
+  || die "--tag must look like v0.9.0-preview.1"
 [[ -z "$notes_file" || -f "$notes_file" ]] || die "no notes file $notes_file"
 ((replace_draft == 0 || upload == 1)) || die "--replace-draft goes with --upload"
 ((build == 1 || upload == 1)) || die "--no-build goes with --upload"

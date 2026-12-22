@@ -9,7 +9,7 @@ promoted: the game packages of those computers the merge queue built from this t
 into DIR/game-<platform>/, all at once. A computer of PLATFORMS that was not promoted is left to the build.
 launcher: the previous release's (PREVIOUS) launcher files of those systems, with their signatures, into
 DIR/launcher-<system>/; with --repo and --tag, that release's instead (dw-launcher's, unsigned).
-orphan-tags: the beta tags below TAG among the last --keep versions that have no release: plan tags a commit before
+orphan-tags: the version tags below TAG among the last --keep versions that have no release: plan tags a commit before
 its builds, and a run that never published leaves its tag. Prints them; --delete deletes them.
 Reads GitHub through `gh` (GH_TOKEN, GITHUB_REPOSITORY).
 """
@@ -32,7 +32,7 @@ LAUNCHER_FILES = {
     "macos": ("dwe-launcher*.dmg*", "dwe-launcher*.app.tar.gz*"),
     "android": ("dwe-launcher_*_android-*.apk*",),
 }
-BETA_TAG = re.compile(r"^v(?P<base>\d+\.\d+\.\d+)-beta\.(?P<n>\d+)$")
+BUILD_TAG = re.compile(r"^v(?P<series>\d+\.\d+\.\d+-(?:beta|preview|release))\.(?P<n>\d+)$")
 
 Gh = Callable[[list[str]], str]
 
@@ -61,22 +61,22 @@ def launcher(run: Gh, repo: str, tag: str, systems: list[str], folder: Path) -> 
 
 
 def orphan_tags(run: Gh, repo: str, before: str, keep: int) -> list[str]:
-    """The beta tags of before's base version, below it and within keep versions of it, without a release."""
-    match = BETA_TAG.match(before)
+    """The tags of before's series, below it and within keep versions of it, without a release."""
+    match = BUILD_TAG.match(before)
     if match is None:
-        sys.exit(f"release_files: {before} is not a beta tag")
+        sys.exit(f"release_files: {before} is not a version tag")
     newest = int(match["n"])
-    refs = run(["api", f"repos/{repo}/git/matching-refs/tags/v{match['base']}-beta.", "--paginate",
+    refs = run(["api", f"repos/{repo}/git/matching-refs/tags/v{match['series']}.", "--paginate",
                 "--jq", ".[].ref"]).split()
     candidates = []
     for ref in refs:
         tag = ref.removeprefix("refs/tags/")
-        found = BETA_TAG.match(tag)
-        if found and found["base"] == match["base"] and newest - keep <= int(found["n"]) < newest:
+        found = BUILD_TAG.match(tag)
+        if found and found["series"] == match["series"] and newest - keep <= int(found["n"]) < newest:
             candidates.append(tag)
     releases = set(run(["release", "list", "-R", repo, "--limit", str(keep + 100), "--json", "tagName",
                         "--jq", ".[].tagName"]).split())
-    return sorted((t for t in candidates if t not in releases), key=lambda t: int(BETA_TAG.match(t)["n"]))
+    return sorted((t for t in candidates if t not in releases), key=lambda t: int(BUILD_TAG.match(t)["n"]))
 
 
 def main(argv: list[str], run: Gh = gh, env: dict[str, str] | None = None) -> int:

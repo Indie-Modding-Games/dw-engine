@@ -37,12 +37,20 @@ class VersionOrder(unittest.TestCase):
 
 class BuildVersion(unittest.TestCase):
     def test_project_version_and_commit_count(self):
-        cmake = 'cmake_minimum_required(VERSION 3.30)\nproject(dwe VERSION 0.1.0 LANGUAGES CXX)\n'
-        self.assertEqual(release.build_version(cmake, 1030), "0.1.0-beta.1030")
+        cmake = "cmake_minimum_required(VERSION 3.30)\nproject(dwe VERSION {} LANGUAGES CXX)\n"
+        self.assertEqual(release.build_version(cmake.format("0.9.0"), 1210), "0.9.0-preview.1210")
+        self.assertEqual(release.build_version(cmake.format("1.0.0"), 1310), "1.0.0-release.1310")
+        self.assertEqual(release.build_version(cmake.format("10.2.1"), 1999), "10.2.1-release.1999")
+
+    def test_each_series_updates_the_one_before(self):
+        series = ["0.1.0-beta.1201", "0.9.0-preview.1202", "1.0.0-release.1310", "1.0.0-release.1311",
+                  "1.0.1-release.1320", "1.1.0-release.1350", "2.0.0-release.1500"]
+        for older, newer in zip(series, series[1:]):
+            self.assertTrue(release.is_newer(newer, older), f"{newer} > {older}")
 
     def test_the_repository_has_a_version(self):
         cmake = (release.ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
-        self.assertRegex(release.build_version(cmake, 1), r"^\d+\.\d+\.\d+-beta\.1$")
+        self.assertRegex(release.build_version(cmake, 1), r"^\d+\.\d+\.\d+-(preview|release)\.1$")
 
     def test_no_project_version(self):
         with self.assertRaises(ValueError):

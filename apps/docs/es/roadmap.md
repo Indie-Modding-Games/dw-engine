@@ -26,8 +26,8 @@ Este documento es el resumen con el estado del día. Los diseños que se acuerda
 - **Cobertura del port:** 1391 de las 1456 funciones del original que hay que portar están portadas y 5 a medias.
   Las 60 que faltan son del versus y la demo del título, de la fase 5 ([cobertura](reference/port-coverage.md)).
 - **Fase 5 empezada.** El versus en línea y en la Arena, los modos de juego y los hooks de mods ya están en `main`.
-- **Beta cerrada por el lanzador.** Cada fusión en `main` que cambia código publica una versión de prueba
-  (`<versión>-beta.<commits en main>`, canal «Pruebas» del lanzador, con la clave de la beta a través de la
+- **Vista previa por el lanzador.** Cada fusión en `main` que cambia código publica una versión de prueba
+  ([cómo se numeran las versiones](modules/apps/launcher.md#las-versiones), canal «Pruebas» del lanzador, con la clave de la beta a través de la
   [pasarela](modules/services/beta-gateway.md)). La primera estable, `v0.1.0-beta.1082`, se promovió el 2026-11-17 (canal «Estable»). Paquetes para Linux,
   Windows y macOS ([lanzador](modules/apps/launcher.md), [beta para Linux](guides/beta-linux.md),
   [beta para Windows y macOS](guides/beta-windows-macos.md)). La primera ronda de testers empezó el 2026-11-06.
@@ -69,7 +69,7 @@ ventana y la ruta `route-loop-keyboard` ([prueba vertical](guides/vertical-slice
 - Todos los sistemas del original que pide la historia: tiendas, torneos, pesca, minijuegos, muerte y renacer,
   películas y final.
 - Entrega por etapas detrás del candado de historia, cada una con sus rutas de autotest.
-- Beta cerrada: lanzador, paquetes por sistema, versiones de prueba y estables.
+- Vista previa: lanzador, paquetes por sistema, versiones de prueba y estables.
 
 **Hecho cuando:** el juego original se juega entero, del título a los créditos, y hay una versión estable publicada.
 

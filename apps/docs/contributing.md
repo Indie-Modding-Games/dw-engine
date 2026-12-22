@@ -68,6 +68,7 @@
   and `packages/tooling/dev.sh test --filter <package>` those of one package ([build and test a package](getting-started/setup.md#build-and-test-one-package));
 - the launcher it ships only changes through `packages/tooling/package/launcher-version`
   ([Shipping a new launcher](modules/apps/launcher.md#shipping-a-new-launcher));
+- it raises the version when what it brings asks for it ([The versions](modules/apps/launcher.md#the-versions));
 - it brings tests for the behavior it changes;
 - it **updates `apps/docs/`** if an architecture, an API, a format or a rule changes;
 - it brings an ADR if it makes an architecture decision (see [how ADRs work](adr/index.md));

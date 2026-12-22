@@ -28,12 +28,30 @@ no cuestan nada.
 
 ### Las versiones
 
-- La versión del juego es `<versión de CMakeLists.txt>-beta.<N>`, con `N` el número de commits de `main`
-  (`packages/tooling/ci/release.py version`). Cada pull request fusionado añade un commit (fusión *squash*), así que
-  cada versión de `main` tiene un `N` mayor que la anterior. La etiqueta es `v<versión>`, por ejemplo
-  `v0.1.0-beta.1031`.
-- La versión de `CMakeLists.txt` (`project(dwe VERSION 0.1.0 ...)`) solo cambia a mano, en un pull request, para
-  empezar otra serie (`0.2.0-beta.<N>` va después de todas las `0.1.0-beta.*`).
+La versión del juego es **Major.Minor.Patch.Commit**: `1.2.3.1450` es Major 1, Minor 2, Patch 3, commit 1450.
+
+| Número | Sube cuando | Entonces |
+|---|---|---|
+| **Major** | Se abre una expansión nueva a los jugadores, o algo de antes deja de servir: las partidas o los mods de la versión anterior no valen tal como están | Minor y Patch vuelven a 0 |
+| **Minor** | Hay algo nuevo que jugar o usar: mapas, especies, un modo, un sistema, una pantalla, una opción, un idioma | Patch vuelve a 0 |
+| **Patch** | Nada nuevo, solo mejora lo que había: errores, equilibrio, velocidad, textos, arte retocado | |
+| **Commit** | Solo, con cada pull request fusionado en `main` | Nunca vuelve a 0 |
+
+- **Se compara con la última versión estable y sube una sola vez.** El primer pull request después de una estable sube el
+  número de lo que trae; los siguientes de ese tipo o menores no lo tocan. Si antes de la próxima estable llega algo mayor,
+  sube ese número y los de su derecha vuelven a 0 (1.0.1 → 1.1.0).
+- **Manda el cambio más grande.** Un mapa nuevo y diez arreglos son un Minor.
+- **La documentación, los tests, la CI y las reorganizaciones de código no suben nada.** Tampoco pasar una versión de
+  prueba a estable: es la misma compilación con el mismo número.
+- **Antes del lanzamiento se queda en 0.9.0** y solo crece Commit. El lanzamiento, con todo lo que está en marcha terminado
+  y probado, es la 1.0.0.
+- **Jugar en línea pide el mismo Major.Minor.Patch** y el mismo contenido en los dos lados; Commit puede ser
+  distinto.
+- Major, Minor y Patch se cambian a mano, en el pull request que lo necesita: `project(dwe VERSION 0.9.0 ...)` en
+  `CMakeLists.txt`. Commit es el número de commits de `main` (`packages/tooling/ci/release.py version`).
+- Las etiquetas, los archivos y los manifiestos la escriben para el versionado semántico, `0.9.0-preview.1210` antes de la
+  1.0.0 y `1.0.0-release.1310` desde ella, con una `v` en la etiqueta. El lanzador muestra `0.9.0.1210`. Las versiones
+  hasta `0.1.0-beta.1201` son de antes de estas reglas.
 - Los programas no llevan dentro el canal: la versión estable es la misma prerelease ya probada, con los mismos
   archivos, firmas y manifiestos. Por eso un jugador del canal «Pruebas» no vuelve a descargar nada cuando esa versión
   pasa a estable, y uno del canal «Estable» recibe exactamente lo que se probó.

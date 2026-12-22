@@ -26,8 +26,8 @@ This document is the summary with the status of the day. The designs that are ag
 - **Port coverage:** 1391 of the 1456 original functions that have to be ported are ported and 5 are half done.
   The 60 that are missing belong to versus and the title demo, of phase 5 ([coverage](reference/port-coverage.md)).
 - **Phase 5 started.** Online versus and in the Arena, the game modes and the mod hooks are already in `main`.
-- **Closed beta through the launcher.** Every merge into `main` that changes code publishes a test version
-  (`<version>-beta.<commits on main>`, "Testing" channel of the launcher, with the beta key going through the
+- **Preview through the launcher.** Every merge into `main` that changes code publishes a test version
+  ([how versions are numbered](modules/apps/launcher.md#the-versions), "Testing" channel of the launcher, with the beta key going through the
   [gateway](modules/services/beta-gateway.md)). The first stable release, `v0.1.0-beta.1082`, was promoted on 2026-11-17 ("Stable" channel). Packages for Linux,
   Windows and macOS ([launcher](modules/apps/launcher.md), [beta for Linux](guides/beta-linux.md),
   [beta for Windows and macOS](guides/beta-windows-macos.md)). The first round of testers started on 2026-11-06.
@@ -69,7 +69,7 @@ route ([vertical slice](guides/vertical-slice.md)).
 - All the original's systems that the story requires: shops, tournaments, fishing, minigames, death and rebirth,
   movies and ending.
 - Delivery by stages behind the story lock, each with its autotest routes.
-- Closed beta: launcher, packages per system, test and stable versions.
+- Preview: launcher, packages per system, test and stable versions.
 
 **Done when:** the original game is played whole, from the title to the credits, and a stable version is published.
 

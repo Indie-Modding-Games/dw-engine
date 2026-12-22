@@ -36,7 +36,8 @@ name: Release
 # whose manifest names its package and has the file (dw-launcher's releases.rs), so a
 # missing or failed computer stays on the newest release that has it, and "Re-run failed jobs" adds
 # it later. The version needs no one (packages/tooling/ci/release.py version):
-# <CMakeLists.txt's version>-beta.<N>, N the commits on main, and the tag is v<version>. plan tags
+# <CMakeLists.txt's version>-preview.<N> below 1.0.0 and -release.<N> from it on, N the commits on
+# main, and the tag is v<version>. plan tags
 # the commit at once, while it is still main's newest: GitHub refuses this workflow's token a new
 # tag on a commit whose workflow files differ from main's, which a re-run after such a change would
 # hit. A newer merge does not cancel an older run: the publish jobs run one at a time (a newer one
@@ -734,7 +735,7 @@ jobs:
         id: publish
         run: |
           gh release list --json tagName,isDraft --jq '.[] | select(.isDraft) | .tagName' | while read -r draft; do
-            [[ "$draft" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]] || continue
+            [[ "$draft" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-(beta|preview|release)\.[0-9]+$ ]] || continue
             echo "Deleting the draft $draft of an unfinished run"
             gh release delete "$draft" --yes
           done
