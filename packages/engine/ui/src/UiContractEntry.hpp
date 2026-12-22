@@ -1,6 +1,8 @@
 #pragma once
 
+#include <array>
 #include <compare>
+#include <cstddef>
 #include <cstdint>
 #include <span>
 #include <string>
@@ -63,6 +65,26 @@ enum class UiValueKind : std::uint8_t {
   Table,
 };
 
+struct UiResultField;
+
+// The fields of a record inside a field. A std::span can't hold the type it's a member of: MSVC's
+// needs the element complete.
+class UiResultFields {
+public:
+  constexpr UiResultFields() = default;
+  template <std::size_t Count>
+  constexpr UiResultFields(const std::array<UiResultField, Count>& fields)
+      : first_{fields.data()}, count_{Count} {}
+
+  [[nodiscard]] constexpr const UiResultField* begin() const { return first_; }
+  [[nodiscard]] constexpr const UiResultField* end() const;
+  [[nodiscard]] constexpr bool empty() const { return count_ == 0; }
+
+private:
+  const UiResultField* first_ = nullptr;
+  std::size_t count_ = 0;
+};
+
 // A field of what a query gives back: a value, a record with fields of its own, or a list of either
 // with room for at most that many (0: no stated limit).
 struct UiResultField {
@@ -76,8 +98,12 @@ struct UiResultField {
   // The list's first index is 0, not Lua's 1.
   bool fromZero = false;
   std::uint16_t room = 0;
-  std::span<const UiResultField> fields{};
+  UiResultFields fields{};
 };
+
+constexpr const UiResultField* UiResultFields::end() const {
+  return first_ + count_;
+}
 
 // What a query that gives a table gives: one record or a list of them; no fields for the others.
 struct UiResult {
