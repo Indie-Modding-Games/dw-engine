@@ -9,9 +9,9 @@
 namespace dwe::ui {
 namespace {
 
-constexpr std::uint32_t ErrorBytes = 512;
+constexpr std::uint32_t DocErrorBytes = 512;
 
-core::Result<void> failedWith(const std::array<char, ErrorBytes>& error) {
+core::Result<void> failedWith(const std::array<char, DocErrorBytes>& error) {
   return std::unexpected{core::Error{std::string{error.data()}}};
 }
 
@@ -49,7 +49,7 @@ std::vector<UiInspection::Rect> rectsFrom(Call&& call) {
   return made;
 }
 
-dwe_ui_marker_f markerOf(const MinimapMarker& marker) {
+dwe_ui_marker_f docMarkerOf(const MinimapMarker& marker) {
   return {.x = marker.x, .z = marker.z, .facing_x = marker.facingX, .facing_z = marker.facingZ};
 }
 
@@ -112,9 +112,9 @@ bool documentsComplete(const dwe_ui_documents_api& docs) {
 
 core::Result<void> DocScreens::loadDocument(std::string_view name,
                                             const assets::AssetId& document) {
-  std::array<char, ErrorBytes> error{};
+  std::array<char, DocErrorBytes> error{};
   if (calls_->load(link_->backend(), sliceOf(name), sliceOf(document.str()), error.data(),
-                   ErrorBytes) == 0) {
+                   DocErrorBytes) == 0) {
     return failedWith(error);
   }
   return {};
@@ -172,10 +172,10 @@ core::Result<void> DocScreens::callScript(std::string_view document, std::string
   for (const std::string& argument : arguments) {
     passed.push_back(sliceOf(argument));
   }
-  std::array<char, ErrorBytes> error{};
+  std::array<char, DocErrorBytes> error{};
   if (calls_->call_script(link_->backend(), sliceOf(document), sliceOf(function), passed.data(),
                           static_cast<std::uint32_t>(passed.size()), error.data(),
-                          ErrorBytes) == 0) {
+                          DocErrorBytes) == 0) {
     return failedWith(error);
   }
   return {};
@@ -226,8 +226,8 @@ std::vector<std::string> DocLook::offeredSkins() const {
 }
 
 core::Result<void> DocLook::setSkin(std::string_view id) {
-  std::array<char, ErrorBytes> error{};
-  if (calls_->set_skin(link_->backend(), sliceOf(id), error.data(), ErrorBytes) == 0) {
+  std::array<char, DocErrorBytes> error{};
+  if (calls_->set_skin(link_->backend(), sliceOf(id), error.data(), DocErrorBytes) == 0) {
     return failedWith(error);
   }
   return {};
@@ -269,7 +269,7 @@ void DocHud::setMinimapMarkers(const MinimapMarker& player,
                                const std::optional<MinimapMarker>& partner,
                                std::span<const MinimapMarker> enemies,
                                std::span<const MinimapMarker> items) {
-  sendMarkers(markerOf, player, partner, enemies, items,
+  sendMarkers(docMarkerOf, player, partner, enemies, items,
               [&](auto... markers) { calls_->markers(link_->backend(), markers...); });
 }
 
@@ -294,8 +294,8 @@ void DocHud::setTouchFan(bool open) {
 
 core::Result<void> DocAddons::useUiAddon(const UiAddon& addon) {
   const AddonDesc desc{addon};
-  std::array<char, ErrorBytes> error{};
-  if (calls_->use(link_->backend(), &desc.desc, error.data(), ErrorBytes) == 0) {
+  std::array<char, DocErrorBytes> error{};
+  if (calls_->use(link_->backend(), &desc.desc, error.data(), DocErrorBytes) == 0) {
     return failedWith(error);
   }
   return {};
@@ -317,8 +317,8 @@ std::size_t DocAddons::uiAddonFailures() const {
 
 core::Result<void> DocAddons::addUiPlugin(const UiAddon& plugin) {
   const AddonDesc desc{plugin};
-  std::array<char, ErrorBytes> error{};
-  if (calls_->add_plugin(link_->backend(), &desc.desc, error.data(), ErrorBytes) == 0) {
+  std::array<char, DocErrorBytes> error{};
+  if (calls_->add_plugin(link_->backend(), &desc.desc, error.data(), DocErrorBytes) == 0) {
     return failedWith(error);
   }
   return {};

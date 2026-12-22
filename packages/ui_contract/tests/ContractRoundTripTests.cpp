@@ -32,12 +32,25 @@ void checkEcho(std::vector<ui::UiCommand> commands) {
   CHECK(*text == Speaker);
 }
 
+std::unique_ptr<ui::Ui> openUi(const test_support::StandInBasePacks& packs,
+                               dwe_ui_backend_entry_fn entry) {
+  auto made = ui::createUi(descOver(packs.files()), ui::tableBackend(entry));
+  REQUIRE_MESSAGE(made.has_value(), made.error().message);
+  return std::move(*made);
+}
+
+void showProbe(ui::Ui& ui) {
+  const auto document = assets::AssetId::parse("ui/probe/document");
+  REQUIRE(document.has_value());
+  REQUIRE(ui.loadDocument("probe", *document));
+  ui.show("probe");
+  ui.update();
+}
+
 TEST_CASE("the recording backend sends back a contract setting as a contract command") {
   const test_support::StandInBasePacks packs{DWE_GAME_PACK};
-  auto made =
-      ui::createUi(descOver(packs.files()), ui::tableBackend(&dwe_ui_backend_entry_recording));
-  REQUIRE_MESSAGE(made.has_value(), made.error().message);
-  ui::Ui& ui = **made;
+  const std::unique_ptr<ui::Ui> made = openUi(packs, &dwe_ui_backend_entry_recording);
+  ui::Ui& ui = *made;
 
   ui.setSetting("bird.speaker", std::string{Speaker});
   ui.update();
@@ -52,16 +65,11 @@ TEST_CASE("the RmlUi backend sends back a contract setting as a contract command
       {{"ui/probe/document.rml",
         "<rml><head><script>function on_show(document) ui.send('bird_action', "
         "ui.setting('bird.speaker')) end</script></head><body/></rml>"}}};
-  auto made = ui::createUi(descOver(packs.files()), ui::tableBackend(&dwe_ui_backend_entry_rmlui));
-  REQUIRE_MESSAGE(made.has_value(), made.error().message);
-  ui::Ui& ui = **made;
+  const std::unique_ptr<ui::Ui> made = openUi(packs, &dwe_ui_backend_entry_rmlui);
+  ui::Ui& ui = *made;
 
   ui.setSetting("bird.speaker", std::string{Speaker});
-  const auto document = assets::AssetId::parse("ui/probe/document");
-  REQUIRE(document.has_value());
-  REQUIRE(ui.loadDocument("probe", *document));
-  ui.show("probe");
-  ui.update();
+  showProbe(ui);
   checkEcho(ui.takeCommands());
 }
 
@@ -73,17 +81,12 @@ TEST_CASE(
         "<rml><head><script>function on_show(document) ui.send('digital_time', "
         "not ui.setting('digital_time')) ui.send('bird_action', ui.setting('probe.unnamed')) "
         "end</script></head><body/></rml>"}}};
-  auto made = ui::createUi(descOver(packs.files()), ui::tableBackend(&dwe_ui_backend_entry_rmlui));
-  REQUIRE_MESSAGE(made.has_value(), made.error().message);
-  ui::Ui& ui = **made;
+  const std::unique_ptr<ui::Ui> made = openUi(packs, &dwe_ui_backend_entry_rmlui);
+  ui::Ui& ui = *made;
 
   ui.setSetting("digital_time", false);
   ui.setSetting("probe.unnamed", std::string{Speaker});
-  const auto document = assets::AssetId::parse("ui/probe/document");
-  REQUIRE(document.has_value());
-  REQUIRE(ui.loadDocument("probe", *document));
-  ui.show("probe");
-  ui.update();
+  showProbe(ui);
   const std::vector<ui::UiCommand> sent = ui.takeCommands();
   REQUIRE(sent.size() == 2);
   CHECK(sent.front().name == "digital_time");
