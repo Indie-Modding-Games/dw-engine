@@ -44,6 +44,8 @@ enum {
   DWE_UI_K_REPORT = 7
 };
 enum { DWE_UI_RATE_FRAME = 0, DWE_UI_RATE_CHANGE = 1, DWE_UI_RATE_DEMAND = 2 };
+/* What a result or one of its fields is: missing at times, a list, a list whose first index is 0. */
+enum { DWE_UI_RESULT_OPTIONAL = 1, DWE_UI_RESULT_LIST = 2, DWE_UI_RESULT_FROM_ZERO = 4 };
 enum { DWE_UI_TIER_T0 = 1, DWE_UI_TIER_T1 = 2, DWE_UI_TIER_T2 = 4, DWE_UI_TIER_T3 = 8 };
 
 /* A contract entry and up to three placeholder indices (<n>, or an <id>'s index in its id set). */
@@ -97,6 +99,28 @@ typedef struct dwe_ui_entry_sets {
   uint8_t sets[3];
   uint8_t reserved;
 } dwe_ui_entry_sets;
+/* A field of a result: a value, a record with fields of its own (DWE_UI_V_TABLE) or a list of
+ * either, with room for at most that many (0 when it has no stated limit). */
+typedef struct dwe_ui_result_field {
+  const char* name;
+  uint8_t value_kind;
+  uint8_t flags; /* DWE_UI_RESULT_* */
+  uint8_t id_set; /* an ENUM's id set: its index + 1 */
+  uint8_t reserved;
+  uint16_t room;
+  uint16_t first_field; /* in result_fields */
+  uint16_t field_count;
+  uint16_t reserved2;
+} dwe_ui_result_field;
+/* What a query or an action that gives a TABLE gives: one record, or a list of them. */
+typedef struct dwe_ui_result {
+  uint16_t entry;
+  uint16_t room;
+  uint16_t first_field;
+  uint16_t field_count;
+  uint8_t flags;
+  uint8_t reserved[3];
+} dwe_ui_result;
 #endif
 
 /* The generated table of every entry (dwe_ui_contract_table); host and backend agree on its hash.
@@ -114,6 +138,11 @@ typedef struct dwe_ui_contract {
   const dwe_ui_id_set* id_sets;
   uint32_t entry_sets_count;
   const dwe_ui_entry_sets* entry_sets; /* sorted by entry */
+  /* ABI 1.2 */
+  uint32_t result_count;
+  const dwe_ui_result* results; /* sorted by entry */
+  uint32_t result_field_count;
+  const dwe_ui_result_field* result_fields;
 #endif
 } dwe_ui_contract;
 

@@ -3,7 +3,7 @@
 // A name keeps its placeholders: <n> is a whole number, <id> an identifier.
 
 /** The hash of the contract the ids belong to; a UI built for another hash must not start. */
-export type ContractHash = 0x33EB3D74;
+export type ContractHash = 0xBB0CB259;
 
 /** The values the game publishes, read by name. */
 export interface Settings {
@@ -2054,53 +2054,53 @@ export interface Queries {
   /** What the box waits for from the player: page (its confirmation), choice (an option) or "" (nothing). Lua: (): string */
   "story.input": string;
   /** The box: open, kind, size (columns, rows), top, opening, origin, prompt, input, page, speaker (name, kind), rows (each with runs: text, color), cursor_row and cursor_columns. Lua: (): table */
-  "story.textbox": Record<string, unknown>;
+  "story.textbox": StoryTextbox;
   /** The visible choice: options (text and row of each) and cursor (from 0); nil without a choice. Lua: (): table? */
-  "story.choice": Record<string, unknown>;
+  "story.choice": StoryChoice | null;
   /** The dialog: text_key, file, question, start_on_yes, at_title and options. Lua: (): table */
-  "dialog.state": Record<string, unknown>;
+  "dialog.state": DialogState;
   /** Its options in order (id, label_key, yes): yes and no in a question, accept in a notice. Lua: (): table */
-  "dialog.options": Record<string, unknown>;
+  "dialog.options": DialogOptions[];
   /** Whether the dialog is shown, waiting for its answer. Lua: (): boolean */
   "dialog.is_open": boolean;
   /** Whether the naming box is shown, waiting for a name. Lua: (): boolean */
   "naming.is_open": boolean;
   /** The box: title_key, length, letters, name, grid (rows, columns), cursor (row, column, button) and page (index, count, name_key). Lua: (): table */
-  "naming.state": Record<string, unknown>;
+  "naming.state": NamingState;
   /** The letter of a grid cell, from 0; " " if it is empty. Lua: (row: integer, column: integer): string */
   "naming.cell": string;
   /** The time: year, day, hour, minute, night, phase (morning, day, late, night) and running (whether the game's time runs). Lua: (): table */
-  "clock.now": Record<string, unknown>;
+  "clock.now": ClockNow;
   /** How dark the map change's fade is, from 0 to 1. Lua: (): number */
   "field.fade": number;
   /** The text key of the map name shown on arrival, or nil. Lua: (): string? */
   "field.map_title": string;
   /** The minimap: shown (the option and the field allow it), covered (a window covers it) and size. Lua: (): table */
-  "field.minimap": Record<string, unknown>;
+  "field.minimap": FieldMinimap;
   /** Whether the field's status panels show (not in battles, events or menus). Lua: (): boolean */
   "field.panels_shown": boolean;
   /** Where the player is in the window: x and y as a percentage. Lua: (): table */
-  "field.player": Record<string, unknown>;
+  "field.player": FieldPlayer;
   /** The shop job's tally while it lasts (tally, goal, better_pay, customer, customers, top, bonus, bonus_icon, bonus_icon_rect, tier, improved), or nil. Lua: (): table? */
-  "field.shop_job": Record<string, unknown>;
+  "field.shop_job": FieldShopJob | null;
   /** The danger marks over the wild monsters that would crush the partner: slot, x and y (percentage); empty with the option off or the field stopped. Lua: (): table */
-  "field.dangers": Record<string, unknown>;
+  "field.dangers": FieldDangers[];
   /** The Meat bubble over the meat farmer: x and y (percentage), icon and icon_rect; nil while no harvest waits, the farmer is off the window, the field is stopped or the option is off. Lua: (): table? */
-  "field.farm_bubble": Record<string, unknown>;
+  "field.farm_bubble": FieldFarmBubble | null;
   /** The bars (meters: id, label_key, value, min, max, two_tone, mood), the HP and MP (pools) and what it thinks of the map (area: liked, disliked or nil). Lua: (): table */
-  "partner.status": Record<string, unknown>;
+  "partner.status": PartnerStatus;
   /** The needs in order: id, label_key, active and urgency (1 the most urgent; 0 if it does not have it). Lua: (): table */
-  "partner.needs": Record<string, unknown>;
+  "partner.needs": PartnerNeeds[];
   /** The alerts in order (low_hp, low_mp, scold): id, label_key, active, icon and icon_rect. Lua: (): table */
-  "partner.alerts": Record<string, unknown>;
+  "partner.alerts": PartnerAlerts[];
   /** The care menu's rows, the most urgent first: need, filter and urgent; and urgent, whether any is. Lua: (): table */
-  "partner.care": Record<string, unknown>;
+  "partner.care": PartnerCare;
   /** The need meters in order (hunger, toilet, tired): id, label_key, value, max, fill (percentage) and active. Lua: (): table */
-  "partner.gauges": Record<string, unknown>;
+  "partner.gauges": PartnerGauges[];
   /** Where its head is in the window: visible, x, y (percentage) and evolving (the evolution bubble's box, or nil). Lua: (): table */
-  "partner.bubble": Record<string, unknown>;
+  "partner.bubble": PartnerBubble;
   /** Care mistakes, battles and hours lived; nil if the player has the status extras off. Lua: (): table? */
-  "partner.extras": Record<string, unknown>;
+  "partner.extras": PartnerExtras | null;
   /** The bag's slots. Lua: (): integer */
   "bag.count": number;
   /** The player's money. Lua: (): integer */
@@ -2108,19 +2108,19 @@ export interface Queries {
   /** A piece of data of a slot, or its default value. Lua: (index: integer, name: string): any */
   "bag.field": unknown;
   /** A slot: empty, name, description, description_species, count, dimmed, usable, discardable, item_color, icon, icon_rect, favorite, care (the kinds of care it answers: food, hp, mp, medicine). Lua: (index: integer): table */
-  "bag.slot": Record<string, unknown>;
+  "bag.slot": BagSlot;
   /** The answer to the last action: key (the message's key) and item; nil before any. Lua: (): table? */
-  "bag.result": Record<string, unknown>;
+  "bag.result": BagResult | null;
   /** The player: name, level, bits, seconds, raised, medals, items, cards. Lua: (): table */
-  "player.profile": Record<string, unknown>;
+  "player.profile": PlayerProfile;
   /** The medals the game publishes (not a fixed number): held and name_key. Lua: (): table */
-  "player.medals": Record<string, unknown>;
+  "player.medals": PlayerMedals[];
   /** The player page's tool slots in order: id, owned, sprite, icon, icon_rect, gauge, gauge_full. Lua: (): table */
-  "player.tools": Record<string, unknown>;
+  "player.tools": PlayerTools[];
   /** The city: recruited, total and prosperity. Lua: (): table */
-  "player.city": Record<string, unknown>;
+  "player.city": PlayerCity;
   /** The game's options in order: name, kind (toggle, list, range), label_key, help_key, help_prompt (the action whose control `{key}` in the help names), tab, default, original, values, texts, min, max. Lua: (): table */
-  "options.list": Record<string, unknown>;
+  "options.list": OptionsList[];
   /** An option's value now (or its default value); nil if it does not exist. Lua: (name: string): any */
   "options.get": unknown;
   /** The value an option takes for a published value, by its rules as options.list() gives them (min and max, values, or on and off): a number rounded and kept from min to max, one of its values, or true or false; its default for any other value. Lua: (option: table, value: any): any */
@@ -2130,87 +2130,87 @@ export interface Queries {
   /** Whether the game being played fixes the option at one value (Classic Enhanced fixes those that change the rules); set refuses it while the game lasts. Lua: (name: string): boolean */
   "options.locked": boolean;
   /** The battle: phase, active, fast, frame_seconds, bag (available, open, item_in_flight), revive_seconds and match_seconds (or nil), cup (a cup battle) and helper (a co-op guest whose partner is not in the fight: no orders, its finisher key cheers). Lua: (): table */
-  "battle.state": Record<string, unknown>;
+  "battle.state": BattleState;
   /** The fighters, the partner first: name_key, status_key, hp, max_hp, mp, max_mp, fainted, hp_bar, id, tag, targeted and queued. Lua: (): table */
-  "battle.fighters": Record<string, unknown>;
+  "battle.fighters": BattleFighters[];
   /** The other players' partners fighting beside this player's in a co-op battle (empty otherwise): name_key, status_key, hp, max_hp, mp, max_mp, fainted and revive_seconds (a fallen ally's countdown, or nil). Lua: (): table */
-  "battle.allies": Record<string, unknown>;
+  "battle.allies": BattleAllies[];
   /** The command strip, the finisher first: command, label_key, icon, available, current, mp_cost, problem_key (folder battle: why the move cannot be ordered now, or ""), area and friendly_fire (folder battle: the technique's area, "" for one target, and whether it hits allies), icon_image (a pack's added specialty's icon, or ""). Lua: (): table */
-  "battle.commands": Record<string, unknown>;
+  "battle.commands": BattleCommands[];
   /** The finisher: progress, goal, ready, charging (the aura), charge (as a percentage) and gauge (the charge gauge's top-left corner over the partner: x, y as percentages, or nil). Lua: (): table */
-  "battle.finisher": Record<string, unknown>;
+  "battle.finisher": BattleFinisher;
   /** The folder battle's order panel: active, move_key, phase, phase_percent, committed, active_target_key, active_tag, queue (move keys), queue_targets (their foes' name keys), queue_tags, target_key, target_tag, stance, bar, bar_max, broken, broken_seconds, stance_delay_seconds and notice (an order that just ended other than done: key, move_key, reason_key, by_key; or nil). Lua: (): table */
-  "battle.folder": Record<string, unknown>;
+  "battle.folder": BattleFolder;
   /** Where the strip and the partner's bars are when entering and leaving: top, bottom, blink, hp_x and mp_x (or nil). Lua: (): table */
-  "battle.strip": Record<string, unknown>;
+  "battle.strip": BattleStrip;
   /** The opening: step, anger (3 marks), flee (8), anger_scale, flash and pieces (the banner's pieces, with key). Lua: (): table */
-  "battle.intro": Record<string, unknown>;
+  "battle.intro": BattleIntro;
   /** The numbers over the fighters: x, y (percentage), dx, dy, value, kind (damage, gain, poison), icon and advantage (2 and 1 an advantage, -1 and -2 a disadvantage, 0 none or with damage_arrows off). Lua: (): table */
-  "battle.numbers": Record<string, unknown>;
+  "battle.numbers": BattleNumbers[];
   /** The enemies' health bars: always and bars (enemy, x, y, left, top, fill, red, green, hp). Lua: (): table */
-  "battle.hp_bars": Record<string, unknown>;
+  "battle.hp_bars": BattleHpBars;
   /** The 1P and COM markers: fighter (0 the partner, 1 the rival), x and y (percentage). Lua: (): table */
-  "battle.markers": Record<string, unknown>;
+  "battle.markers": BattleMarkers[];
   /** The stun signs over the fighters: left, top, width and height (percentage). Lua: (): table */
-  "battle.stun_signs": Record<string, unknown>;
+  "battle.stun_signs": BattleStunSigns[];
   /** The countdown over the fainted partner (x, y, digit, digit_scale, badge_scale, turn, palette), or nil. Lua: (): table? */
-  "battle.death_countdown": Record<string, unknown>;
+  "battle.death_countdown": BattleDeathCountdown | null;
   /** The player's shout (text_key, x, y, node_x, node_y, line, hop, scale), or nil. Lua: (): table? */
-  "battle.shout": Record<string, unknown>;
+  "battle.shout": BattleShout | null;
   /** The end box: outcome_key, lines (parts, name_key, subject_key, amount), stats (value, max, gain), bits, money, count_delay_frames and wait_frames. Lua: (): table */
-  "battle.result": Record<string, unknown>;
+  "battle.result": BattleResult;
   /** What a cup battle shows on top: shown, name, name_y, stats, counted, stat, time_up, time_up_label, box, partner, rival, damage_label, dealt, taken and wipe. Lua: (): table */
-  "battle.match": Record<string, unknown>;
+  "battle.match": BattleMatch;
   /** The view, the cursor, the series' battles and, in a battle: round, clock, side (the player's side), wins, stalled, leave_asked, blink and arena (what the arena shows, or nil without one). Lua: (): table */
-  "versus.state": Record<string, unknown>;
+  "versus.state": VersusState;
   /** The host's setup: series and series_count, arena, arena_row and arenas. Lua: (): table */
-  "versus.setup": Record<string, unknown>;
+  "versus.setup": VersusSetup;
   /** The connection: stage (creating, waiting, connecting) and code (the room code). Lua: (): table */
-  "versus.connection": Record<string, unknown>;
+  "versus.connection": VersusConnection;
   /** The code typed (typed) and whether the last one was not valid (bad). Lua: (): table */
-  "versus.entry": Record<string, unknown>;
+  "versus.entry": VersusEntry;
   /** The saves: player, nickname, partners and usable. Lua: (): table */
-  "versus.saves": Record<string, unknown>;
+  "versus.saves": VersusSaves[];
   /** The partners (name, species_key, stats, picked) and the chosen ones (picks, their names). Lua: (): table */
-  "versus.lineup": Record<string, unknown>;
+  "versus.lineup": VersusLineup;
   /** The two sides, the host first: hp, max_hp, mp, max_mp, segments, finisher_ready, hover, icons (the strip), icon_images (an added specialty's image per icon, or "") and command_key (the command pointed at). Lua: (): table */
-  "versus.fighters": Record<string, unknown>;
+  "versus.fighters": VersusFighters[];
   /** What has happened, the latest last: key, who, what_key and amount. Lua: (): table */
-  "versus.log": Record<string, unknown>;
+  "versus.log": VersusLog[];
   /** The battles played (rounds: won, lost, draw) and the series' winner (winner). Lua: (): table */
-  "versus.results": Record<string, unknown>;
+  "versus.results": VersusResults;
   /** The score screen: round, offset, flash, black, results and sides (wins, losses, faces). Lua: (): table */
-  "versus.score": Record<string, unknown>;
+  "versus.score": VersusScore;
   /** Why it stopped: key (text key) and detail. Lua: (): table */
-  "versus.error": Record<string, unknown>;
+  "versus.error": VersusError;
   /** The screens' state: open, sample, sample_offered, field, filter, code, code_length, quick, notice, notice_key and can_retry. Lua: (): table */
-  "online.state": Record<string, unknown>;
+  "online.state": OnlineState;
   /** The player's online profile: name, named, icon, wins, losses, draft and relay_only. Lua: (): table */
-  "online.profile": Record<string, unknown>;
+  "online.profile": OnlineProfile;
   /** The icons a profile can pick: id and label_key. Lua: (): table */
-  "online.icons": Record<string, unknown>;
+  "online.icons": OnlineIcons[];
   /** The room list: state, error, error_key, total and the rooms matching the filter (id, code, name, message, host_name, state, mode, mode_key, players, capacity, ping, ping_level, full, in_progress, joinable). Lua: (): table */
-  "online.list": Record<string, unknown>;
+  "online.list": OnlineList;
   /** The game modes: id, label_key, description_key, short_key, available and selected. Lua: (): table */
-  "online.modes": Record<string, unknown>;
+  "online.modes": OnlineModes[];
   /** The room the player is in, or nil: code, name, host, listed, phase, phase_key, mode, mode_key, capacity, error, error_key, detail, can_start, can_ready, ready, in_progress, open_to_join, coop_difficulty, coop_difficulty_key, coop_roam, coop_roam_key and members (name, icon, host, ready, local). Lua: (): table? */
-  "online.room": Record<string, unknown>;
+  "online.room": OnlineRoom | null;
   /** The text key of an error code; unknown codes give online.error.unknown. Lua: (code: string?): string */
   "online.error_key": string;
   /** The text key of a notice code. Lua: (code: string?): string */
   "online.notice_key": string;
   /** The score, the level and the bag, or nil while the poop cleanup is off: kit, prompt, prompt_x, prompt_y, hint, hint_x, hint_y, hint_angle, bag, capacity, score, level, level_key, level_from, next, progress, title, popup, popup_revision, streak and streak_next (-1 past the last streak prize). Lua: (): table? */
-  "carer.state": Record<string, unknown>;
+  "carer.state": CarerState | null;
   /** The next level's prize, or nil at the top level: level_key, from, items (name_key and count each), gifts, bits, happiness, bag_size and title. Lua: (): table? */
-  "carer.next_reward": Record<string, unknown>;
+  "carer.next_reward": CarerNextReward | null;
   /** The notice shown now, or nil: key, name_key, thing_key and number. Lua: (): table? */
-  "carer.notice": Record<string, unknown>;
+  "carer.notice": CarerNotice | null;
   /** The achievements in order: id, name_key, description_key, held, partner, progress and goal (nil for one without a counter), and reward (items, gifts, bits and happiness; nil without one). Lua: (): table */
-  "carer.achievements": Record<string, unknown>;
+  "carer.achievements": CarerAchievements[];
   /** The achievements earlier partners kept: species_key, life, id and name_key. Lua: (): table */
-  "carer.legacy": Record<string, unknown>;
+  "carer.legacy": CarerLegacy[];
   /** The field's weather in the battle under way: kind (empty without weather), up and down (the name keys of the specialties it favours and hinders). Lua: (): table */
-  "weather.battle": Record<string, unknown>;
+  "weather.battle": WeatherBattle;
 }
 
 /** The actions of the UI API, by their Lua signature. */
@@ -2311,6 +2311,673 @@ export interface Actions {
   "online.dismiss": boolean;
   /** Switches to the sample rooms and back. Lua: (on: boolean): boolean, string? */
   "online.set_sample": boolean;
+}
+
+/** What story.textbox gives. */
+export interface StoryTextbox {
+  open: boolean;
+  kind: string;
+  size: { columns: number; rows: number; };
+  top: boolean;
+  opening: number;
+  origin?: { x: number; y: number; };
+  prompt: boolean;
+  input: string;
+  page: number;
+  speaker: { name: string; kind: string; };
+  rows: { runs: { text: string; color: number; }[]; }[];
+  cursor_row: number;
+  cursor_columns: number;
+}
+
+/** What story.choice gives. */
+export interface StoryChoice {
+  options: { text: string; row: number; }[];
+  cursor: number;
+}
+
+/** What dialog.state gives. */
+export interface DialogState {
+  text_key: string;
+  file: string;
+  question: boolean;
+  start_on_yes: boolean;
+  at_title: boolean;
+  options: { id: string; label_key: string; yes: boolean; }[];
+}
+
+/** A row of what dialog.options gives. */
+export interface DialogOptions {
+  id: string;
+  label_key: string;
+  yes: boolean;
+}
+
+/** What naming.state gives. */
+export interface NamingState {
+  title_key: string;
+  length: number;
+  letters: string[];
+  name: string;
+  grid: { rows: number; columns: number; };
+  cursor: { row: number; column: number; button?: string; };
+  page: { index: number; count: number; name_key: string; };
+}
+
+/** What clock.now gives. */
+export interface ClockNow {
+  year: number;
+  day: number;
+  hour: number;
+  minute: number;
+  night: boolean;
+  phase: string;
+  running: boolean;
+}
+
+/** What field.minimap gives. */
+export interface FieldMinimap {
+  shown: boolean;
+  covered: boolean;
+  size: string;
+}
+
+/** What field.player gives. */
+export interface FieldPlayer {
+  x: number;
+  y: number;
+}
+
+/** What field.shop_job gives. */
+export interface FieldShopJob {
+  tally: number;
+  goal: number;
+  better_pay: number;
+  customer: number;
+  customers: number;
+  top: number;
+  bonus: number;
+  bonus_icon: string;
+  bonus_icon_rect: string;
+  tier: string;
+  improved: boolean;
+}
+
+/** A row of what field.dangers gives. */
+export interface FieldDangers {
+  slot: number;
+  x: number;
+  y: number;
+}
+
+/** What field.farm_bubble gives. */
+export interface FieldFarmBubble {
+  x: number;
+  y: number;
+  icon: string;
+  icon_rect: string;
+}
+
+/** What partner.status gives. */
+export interface PartnerStatus {
+  meters: { id: string; label_key: string; value: number; min: number; max: number; two_tone: boolean; mood: string; }[];
+  pools: { id: string; label_key: string; value: number; max: number; }[];
+  area?: string;
+}
+
+/** A row of what partner.needs gives. */
+export interface PartnerNeeds {
+  id: string;
+  label_key: string;
+  active: boolean;
+  urgency: number;
+}
+
+/** A row of what partner.alerts gives. */
+export interface PartnerAlerts {
+  id: string;
+  label_key: string;
+  active: boolean;
+  icon: string;
+  icon_rect: string;
+}
+
+/** What partner.care gives. */
+export interface PartnerCare {
+  rows: { need: string; filter: string; urgent: boolean; }[];
+  urgent: boolean;
+}
+
+/** A row of what partner.gauges gives. */
+export interface PartnerGauges {
+  id: string;
+  label_key: string;
+  value: number;
+  max: number;
+  fill: number;
+  active: boolean;
+}
+
+/** What partner.bubble gives. */
+export interface PartnerBubble {
+  visible: boolean;
+  x: number;
+  y: number;
+  evolving?: number;
+}
+
+/** What partner.extras gives. */
+export interface PartnerExtras {
+  care_mistakes: number;
+  battles: number;
+  lifetime_hours: number;
+}
+
+/** What bag.slot gives. */
+export interface BagSlot {
+  empty: boolean;
+  name: string;
+  description: string;
+  description_species: string;
+  count: number;
+  dimmed: boolean;
+  usable: boolean;
+  discardable: boolean;
+  item_color: number;
+  icon: string;
+  icon_rect: string;
+  favorite: boolean;
+  care: string;
+}
+
+/** What bag.result gives. */
+export interface BagResult {
+  key: string;
+  item: string;
+}
+
+/** What player.profile gives. */
+export interface PlayerProfile {
+  name: string;
+  level?: number;
+  bits?: number;
+  seconds?: number;
+  raised?: number;
+  medals?: number;
+  items: number[];
+  cards: number[];
+}
+
+/** A row of what player.medals gives. */
+export interface PlayerMedals {
+  held: boolean;
+  name_key: string;
+}
+
+/** A row of what player.tools gives. */
+export interface PlayerTools {
+  id: string;
+  owned: boolean;
+  sprite: string;
+  icon: string;
+  icon_rect: string;
+  gauge: string;
+  gauge_full: boolean;
+}
+
+/** What player.city gives. */
+export interface PlayerCity {
+  recruited: string;
+  species: string;
+  total: number;
+  prosperity: number;
+}
+
+/** A row of what options.list gives. */
+export interface OptionsList {
+  name: "angemon_event_zone" | "animated_icons" | "antialiasing" | "auto_pause" | "auto_quality" | "autosave" | "battle_bag_filter" | "battle_bits" | "battle_speed" | "battle_start_stance" | "battle_system" | "boosted_techniques" | "bulk_trades" | "canonical_stages" | "care_bubbles" | "care_menu" | "chibi_style" | "choose_egg_after_lives_lost" | "continuous_music" | "coop_difficulty" | "coop_open_to_join" | "coop_roam" | "damage_arrows" | "danger_alert" | "dev_tools" | "difficulty" | "digital_time" | "effects_volume" | "enemy_hp_bars" | "enhanced_lighting" | "evolution_requirements" | "evolution_timer_info" | "extra_toilets" | "farm_bubble" | "fast_tallies" | "favorite_food" | "frame_limit" | "frame_tall_partner" | "free_exploration" | "fullscreen" | "game_speed" | "generous_talk" | "graphics_preset" | "gym_sessions" | "hd_scenery" | "hold_to_cancel_evolution" | "language" | "long_names" | "menu_vitals" | "minimap" | "minimap_enemies" | "minimap_items" | "minimap_size" | "minimap_visible" | "model_characters" | "music_volume" | "name_spacing" | "need_bubble_stack" | "need_bubble_style" | "need_meters" | "optional_partner_name" | "poop_cleanup" | "quick_battle_start" | "random_eligible_evolution" | "rare_items" | "reduce_flashes" | "refresh_rate" | "remember_chart_place" | "render_scale" | "reverb" | "roaming_rare_chance" | "save_notice" | "scenery_quality" | "seasons" | "shadows" | "shop_extras" | "shop_job_bar" | "shop_job_mode" | "skip_evolution" | "smooth_motion" | "sprint" | "status_extras" | "stream_effects" | "text_font" | "texture_filter" | "touch_opacity" | "touch_scale" | "translated_signs" | "ui_addon" | "ui_plugins" | "ui_scale" | "ui_skin" | "vivid_colors" | "vsync" | "walk_as_rookie" | "walk_control" | "weather" | "weather_effects" | "whamon_in_water" | "widescreen_pictures" | "wild_evolution" | "world_map";
+  kind: string;
+  label_key: string;
+  help_key: string;
+  help_prompt?: string;
+  tab: string;
+  default: unknown;
+  original?: unknown;
+  values?: string[];
+  texts?: string;
+  min?: number;
+  max?: number;
+}
+
+/** What battle.state gives. */
+export interface BattleState {
+  phase: string;
+  active: boolean;
+  fast: boolean;
+  frame_seconds: number;
+  bag: { available: boolean; open: boolean; item_in_flight: boolean; };
+  revive_seconds?: number;
+  match_seconds?: number;
+  cup: boolean;
+  helper: boolean;
+}
+
+/** A row of what battle.fighters gives. */
+export interface BattleFighters {
+  name_key: string;
+  status_key: string;
+  hp: number;
+  max_hp: number;
+  mp: number;
+  max_mp: number;
+  fainted: boolean;
+  hp_bar: boolean;
+  id: number;
+  tag: string;
+  targeted: boolean;
+  queued: boolean;
+  revive_seconds?: number;
+}
+
+/** A row of what battle.allies gives. */
+export interface BattleAllies extends BattleFighters {
+  order_key: string;
+  throw_target: boolean;
+}
+
+/** A row of what battle.commands gives. */
+export interface BattleCommands {
+  command: number;
+  label_key: string;
+  icon: string;
+  available: boolean;
+  current: boolean;
+  mp_cost: number;
+  problem_key: string;
+  area: string;
+  friendly_fire: boolean;
+  icon_image: string;
+}
+
+/** What battle.finisher gives. */
+export interface BattleFinisher {
+  progress: number;
+  goal: number;
+  ready: boolean;
+  charging: boolean;
+  charge: number;
+  gauge?: { x: number; y: number; };
+}
+
+/** What battle.folder gives. */
+export interface BattleFolder {
+  active: boolean;
+  move_key: string;
+  phase: string;
+  phase_percent: number;
+  committed: boolean;
+  active_target_key: string;
+  active_tag: string;
+  queue: string[];
+  queue_targets: string[];
+  queue_tags: string[];
+  stance: string;
+  broken_seconds: number;
+  stance_delay_seconds: number;
+  target_tag: string;
+  bar: number;
+  bar_max: number;
+  broken: boolean;
+  target_key: string;
+  notice?: { key: string; move_key: string; reason_key: string; by_key: string; };
+}
+
+/** What battle.strip gives. */
+export interface BattleStrip {
+  top: number;
+  bottom: number;
+  blink: boolean;
+  hp_x?: number;
+  mp_x?: number;
+}
+
+/** What battle.intro gives. */
+export interface BattleIntro {
+  step: string;
+  anger: { shown: boolean; x: number; y: number; }[];
+  flee: { shown: boolean; x: number; y: number; }[];
+  anger_scale: number;
+  flash: number;
+  pieces: { key: string; x: number; y: number; width: number; height: number; texture: number; trail: number; left: number; }[];
+}
+
+/** A row of what battle.numbers gives. */
+export interface BattleNumbers {
+  x: number;
+  y: number;
+  dx: number;
+  dy: number;
+  value: number;
+  kind: string;
+  icon?: string;
+  advantage: number;
+}
+
+/** What battle.hp_bars gives. */
+export interface BattleHpBars {
+  always: boolean;
+  bars: { enemy: number; x: number; y: number; left: number; top: number; fill: number; red: number; green: number; hp: number; }[];
+}
+
+/** A row of what battle.markers gives. */
+export interface BattleMarkers {
+  fighter: number;
+  x: number;
+  y: number;
+}
+
+/** A row of what battle.stun_signs gives. */
+export interface BattleStunSigns {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+/** What battle.death_countdown gives. */
+export interface BattleDeathCountdown {
+  x: number;
+  y: number;
+  digit: number;
+  digit_scale: number;
+  badge_scale: number;
+  turn: number;
+  palette: number;
+}
+
+/** What battle.shout gives. */
+export interface BattleShout {
+  text_key: string;
+  x: number;
+  y: number;
+  node_x: number;
+  node_y: number;
+  line: number;
+  hop: number;
+  scale: number;
+}
+
+/** What battle.result gives. */
+export interface BattleResult {
+  outcome_key: string;
+  lines: { parts: string[]; name_key: string; subject_key: string; amount: number; }[];
+  stats: { value: number; max: number; gain: number; }[];
+  bits: number;
+  money: number;
+  count_delay_frames: number;
+  wait_frames: number;
+}
+
+/** What battle.match gives. */
+export interface BattleMatch {
+  shown: boolean;
+  name: string;
+  name_y: number;
+  stats: boolean;
+  counted: boolean;
+  stat: { label: string; value: number; width: number; }[];
+  time_up: boolean;
+  time_up_label: string;
+  box: boolean;
+  partner: string;
+  rival: string;
+  damage_label: string;
+  dealt: number;
+  taken: number;
+  wipe: number[];
+}
+
+/** What versus.state gives. */
+export interface VersusState {
+  view: string;
+  cursor: number;
+  battles: number;
+  round: number;
+  clock: number;
+  side: number;
+  wins: number[];
+  stalled: boolean;
+  leave_asked: boolean;
+  blink: boolean;
+  arena?: string;
+}
+
+/** What versus.setup gives. */
+export interface VersusSetup {
+  series: number;
+  series_count: number;
+  arena: number;
+  arena_row: number;
+  arenas: number;
+}
+
+/** What versus.connection gives. */
+export interface VersusConnection {
+  stage: string;
+  code: string;
+}
+
+/** What versus.entry gives. */
+export interface VersusEntry {
+  typed: string;
+  bad: boolean;
+}
+
+/** A row of what versus.saves gives. */
+export interface VersusSaves {
+  player: string;
+  nickname: string;
+  partners: number;
+  usable: boolean;
+}
+
+/** What versus.lineup gives. */
+export interface VersusLineup {
+  partners: { name: string; species_key: string; stats: string; picked: boolean; }[];
+  picks: string[];
+}
+
+/** A row of what versus.fighters gives. */
+export interface VersusFighters {
+  hp: number;
+  max_hp: number;
+  mp: number;
+  max_mp: number;
+  segments: number;
+  finisher_ready: boolean;
+  hover: number;
+  icons: string[];
+  icon_images: string[];
+  command_key: string;
+}
+
+/** A row of what versus.log gives. */
+export interface VersusLog {
+  key: string;
+  who: string;
+  what_key: string;
+  amount: number;
+}
+
+/** What versus.results gives. */
+export interface VersusResults {
+  rounds: string[];
+  winner: string;
+}
+
+/** What versus.score gives. */
+export interface VersusScore {
+  round: number;
+  offset: number;
+  flash: boolean;
+  black: number;
+  results: string[];
+  sides: { wins: number; losses: number; faces: number[]; }[];
+}
+
+/** What versus.error gives. */
+export interface VersusError {
+  key: string;
+  detail: string;
+}
+
+/** What online.state gives. */
+export interface OnlineState {
+  open: boolean;
+  sample: boolean;
+  sample_offered: boolean;
+  field: string;
+  filter: string;
+  code: string;
+  code_length: number;
+  quick: string;
+  notice: string;
+  notice_key: string;
+  can_retry: boolean;
+}
+
+/** What online.profile gives. */
+export interface OnlineProfile {
+  name: string;
+  named: boolean;
+  icon: string;
+  wins: number;
+  losses: number;
+  draft: string;
+  relay_only: boolean;
+}
+
+/** A row of what online.icons gives. */
+export interface OnlineIcons {
+  id: string;
+  label_key: string;
+}
+
+/** What online.list gives. */
+export interface OnlineList {
+  state: string;
+  error: string;
+  error_key: string;
+  total: number;
+  rooms: { id: string; code: string; name: string; message: string; host_name: string; state: string; mode: string; mode_key: string; players: number; capacity: number; ping: number; ping_level: number; full: boolean; in_progress: boolean; joinable: boolean; }[];
+}
+
+/** A row of what online.modes gives. */
+export interface OnlineModes {
+  id: string;
+  label_key: string;
+  description_key: string;
+  short_key: string;
+  available: boolean;
+  selected: boolean;
+}
+
+/** What online.room gives. */
+export interface OnlineRoom {
+  code: string;
+  name: string;
+  host: boolean;
+  listed: boolean;
+  phase: string;
+  phase_key: string;
+  mode: string;
+  mode_key: string;
+  capacity: number;
+  error: string;
+  error_key: string;
+  detail: string;
+  can_start: boolean;
+  can_ready: boolean;
+  ready: boolean;
+  in_progress: boolean;
+  open_to_join: boolean;
+  coop_difficulty: string;
+  coop_difficulty_key?: string;
+  coop_roam: string;
+  coop_roam_key?: string;
+  members: { name: string; icon: string; host: boolean; ready: boolean; local: boolean; arriving: boolean; }[];
+}
+
+/** What carer.state gives. */
+export interface CarerState {
+  kit: boolean;
+  prompt: string;
+  prompt_x: number;
+  prompt_y: number;
+  hint: string;
+  hint_x: number;
+  hint_y: number;
+  hint_angle: number;
+  bag: number;
+  capacity: number;
+  score: number;
+  level: number;
+  level_key: string;
+  level_from: number;
+  next: number;
+  progress: number;
+  title: boolean;
+  popup: number;
+  popup_revision: number;
+  streak: number;
+  streak_next: number;
+}
+
+/** What carer.next_reward gives. */
+export interface CarerNextReward {
+  items: { name_key: string; count: number; }[];
+  gifts: number;
+  bits: number;
+  happiness: number;
+  level_key: string;
+  from: number;
+  bag_size: number;
+  title: boolean;
+}
+
+/** What carer.notice gives. */
+export interface CarerNotice {
+  key: string;
+  name_key: string;
+  thing_key: string;
+  number: number;
+}
+
+/** A row of what carer.achievements gives. */
+export interface CarerAchievements {
+  id: string;
+  name_key: string;
+  description_key: string;
+  held: boolean;
+  partner: boolean;
+  progress?: number;
+  goal?: number;
+  reward?: { items: { name_key: string; count: number; }[]; gifts: number; bits: number; happiness: number; };
+}
+
+/** A row of what carer.legacy gives. */
+export interface CarerLegacy {
+  species_key: string;
+  life: number;
+  id: string;
+  name_key: string;
+}
+
+/** What weather.battle gives. */
+export interface WeatherBattle {
+  kind: string;
+  up: string[];
+  down: string[];
 }
 
 /** The stable id of every entry, by screen, kind and name (contract.ids). */

@@ -13,6 +13,7 @@ entries:
   - kind: Query
     name: "field.minimap"
     value: Table
+    fields: [shown:bool, covered:bool, size:text]
     signature: "(): table"
     summary: "The minimap: shown (the option and the field allow it), covered (a window covers it) and size."
   - kind: Query
@@ -23,11 +24,14 @@ entries:
   - kind: Query
     name: "field.player"
     value: Table
+    fields: [x:real, y:real]
     signature: "(): table"
     summary: "Where the player is in the window: x and y as a percentage."
   - kind: Query
     name: "field.shop_job"
     value: Table
+    fields: [tally:int, goal:int, better_pay:int, customer:int, customers:int, top:int, bonus:int, bonus_icon:text,
+      bonus_icon_rect:text, tier:text, improved:bool]
     signature: "(): table?"
     summary: "The shop job's tally while it lasts (tally, goal, better_pay, customer, customers, top, bonus, bonus_icon, bonus_icon_rect, tier, improved), or nil."
   - kind: Event
@@ -45,6 +49,8 @@ entries:
   - kind: Query
     name: "field.dangers"
     value: Table
+    max: 8
+    fields: [slot:int, x:real, y:real]
     signature: "(): table"
     summary: "The danger marks over the wild monsters that would crush the partner: slot, x and y (percentage); empty with the option off or the field stopped."
   - kind: Event
@@ -58,6 +64,7 @@ entries:
   - kind: Query
     name: "field.farm_bubble"
     value: Table
+    fields: [x:real, y:real, icon:text, icon_rect:text]
     signature: "(): table?"
     summary: "The Meat bubble over the meat farmer: x and y (percentage), icon and icon_rect; nil while no harvest waits, the farmer is off the window, the field is stopped or the option is off."
   - kind: Event

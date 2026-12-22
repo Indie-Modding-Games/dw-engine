@@ -91,6 +91,60 @@ std::string_view luaType(UiValueKind value) {
   return "any";
 }
 
+// The type of a result's field: "integer", "string[]" or "{ x: number, y: number }".
+std::string luaFieldType(const UiResultField& field) {
+  std::string type{field.whole ? std::string_view{"integer"} : luaType(field.value)};
+  if (!field.fields.empty()) {
+    type = "{";
+    for (const UiResultField& inner : field.fields) {
+      type += std::format("{} {}{}: {}", type == "{" ? "" : ",", inner.name,
+                          inner.optional ? "?" : "", luaFieldType(inner));
+    }
+    type += " }";
+  }
+  if (field.list) {
+    return field.fromZero ? std::format("table<integer, {}>", type) : type + "[]";
+  }
+  return type;
+}
+
+// The class of a query's rows: BagSlot for bag.slot.
+std::string resultClassName(std::string_view query) {
+  std::string name;
+  bool starts = true;
+  for (const char c : query) {
+    if (c == '.' || c == '_') {
+      starts = true;
+      continue;
+    }
+    name += starts && c >= 'a' && c <= 'z' ? static_cast<char>(c - 'a' + 'A') : c;
+    starts = false;
+  }
+  return name;
+}
+
+std::string resultClassStub(const UiContractEntry& entry) {
+  if (entry.result.fields.empty()) {
+    return {};
+  }
+  std::string text = std::format("\n---@class {}\n", resultClassName(entry.name));
+  for (const UiResultField& field : entry.result.fields) {
+    text += std::format("---@field {}{} {}\n", field.name, field.optional ? "?" : "",
+                        luaFieldType(field));
+  }
+  return text;
+}
+
+// A result of a signature, its table named by the class of the query's rows.
+std::string resultType(const UiContractEntry& entry, std::string_view result) {
+  constexpr std::string_view Table = "table";
+  if (entry.result.fields.empty() || !result.starts_with(Table)) {
+    return std::string{result};
+  }
+  return std::format("{}{}{}", resultClassName(entry.name), entry.result.list ? "[]" : "",
+                     result.substr(Table.size()));
+}
+
 bool isFunctionKind(UiContractKind kind) {
   return kind == UiContractKind::Function || kind == UiContractKind::Query ||
          kind == UiContractKind::Action;
@@ -98,7 +152,7 @@ bool isFunctionKind(UiContractKind kind) {
 
 // The stub of one function: its summary, @param and @return lines and an empty body.
 std::string luaFunctionStub(const UiContractEntry& entry) {
-  std::string text = std::format("\n--- {}\n", entry.summary);
+  std::string text = resultClassStub(entry) + std::format("\n--- {}\n", entry.summary);
   const LuaSignature signature = luaSignature(entry.signature);
   std::string names;
   for (const std::string_view parameter : signature.parameters) {
@@ -111,7 +165,7 @@ std::string luaFunctionStub(const UiContractEntry& entry) {
     names += names.empty() ? std::string{name} : std::format(", {}", name);
   }
   for (const std::string_view result : signature.results) {
-    text += std::format("---@return {}\n", result);
+    text += std::format("---@return {}\n", resultType(entry, result));
   }
   return text + std::format("function {}({}) end\n", entry.name, names);
 }

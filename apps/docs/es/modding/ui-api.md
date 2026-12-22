@@ -88,12 +88,35 @@ Una entrada puede decir más que su valor, y todo es opcional:
 | `text`, `set`, `max` | un Text como `key` de texto, un `enum` de un conjunto cerrado, un `asset`, o un `literal` (el valor por defecto) de hasta `max` bytes |
 | `rate` | `frame`, `change` (el valor por defecto) o `demand` (el de consultas y acciones) |
 | `tiers` | las plataformas que la responden: `T0` (retro, memoria fija), `T1` (móvil y portátil), `T2` (escritorio), `T3` (web) |
+| `fields`, `max` | lo que devuelve una consulta o acción que da un Table (ver [resultados](#results)) |
 
 Los conjuntos de ids están al principio de `contract.yaml` (`id_sets`): listas cerradas de valores, los nombres de un
 tipo (`of: Option`), o conjuntos abiertos que el juego llena al arrancar con lugar para `max` (especies, interfaces).
 Un archivo de pantalla puede fijar los `tiers` de todas sus entradas; si no, cada entrada está en los cuatro, salvo
-consultas y acciones, que esperan en T0 hasta que sus resultados tengan tipos. El build de T0 guarda solo sus entradas,
+consultas y acciones, que esperan en T0 hasta que el juego las responda ahí. El build de T0 guarda solo sus entradas,
 empacadas en 8 bytes cada una y sin nombres: `ui_contract.py size` imprime el tamaño de la tabla en los dos perfiles.
+
+## Resultados {#results}
+
+Toda consulta o acción cuyo valor es `Table` dice qué trae la tabla, para que un editor la complete y una interfaz en
+otro lenguaje la lea sin adivinar:
+
+```yaml
+  - kind: Query
+    name: "partner.techniques"
+    value: Table
+    max: 3
+    fields: [slot:int, name:key, mp:int, target?.x:real, target?.y:real, marks*4:bool]
+```
+
+Un campo es un nombre y un tipo: `bool`, `int`, `real`, `text`, `key` (una clave de texto), `asset`, `any` o un conjunto
+cerrado de ids. Un punto entra en una tabla propia (`target.x`). Tras el nombre, `*4` es una lista de hasta 4, `*any`
+una lista sin tope declarado y `*0-4` una lista cuyo primer índice es 0, y `?` dice que puede faltar. `max` en la
+entrada hace del resultado una lista de filas. Un resultado que puede ser `nil` termina en `?` en su firma.
+
+Las definiciones de Lua (`ui_api.d.lua`) reciben una clase por resultado, `ui_api.d.ts` una interface, y los datos de C
+un `dwe_ui_result` con sus `dwe_ui_result_field`. Los nombres y los tipos entran en el hash del contrato. Un test le
+hace todas las consultas a los adaptadores del juego, con los ajustes vacíos y llenos, y compara lo que devuelven.
 
 ## Versiones
 
@@ -103,6 +126,7 @@ puede moverse entre versiones del juego.
 
 | Versión | Cambios |
 |---|---|
+| 0.56.0 | Cada consulta que da una tabla dice sus campos en el contrato ([resultados](#results)), con una clase por cada una en las definiciones de Lua y una interface en TypeScript; `bag.slot()` da `care`, como ya decía el contrato |
 | 0.55.0 | Las casillas de herramientas de la página del jugador como datos: `player.tools()` (id, owned, sprite, icon, icon_rect, gauge, gauge_full) a partir de los ajustes `player.tool.count` y `player.tool.<n>.<id>`; con más de cuatro herramientas se pasan de cuatro en cuatro; la pista de campo del kit de cacas en `carer.state()` (`hint`, `hint_x`, `hint_y`, `hint_angle`; ajustes `poop_care.hint*`) y el glifo de la acción `scoop` para `set_prompt`; la entrada Cuidador de `pause_menu` (clase `has-top-row` del panel en la rejilla del original) que abre `care_achievements` en su nueva sección `carer` (nivel, siguiente premio, racha limpia y medalla de cuidador maestro), con `carer.next_reward()`, `streak` y `streak_next` en `carer.state()` (ajustes `poop_care.streak*` y `poop_care.next_reward.*`); la recompensa de cada logro en `carer.achievements()` (`reward`; ajustes `poop_care.achievement.<n>.reward.*`); y `field.panels_shown()`, si se ven los paneles de estado del campo (ajuste `hud.shown`) |
 | 0.54.0 | `Element:pixel_ratio()`: los píxeles de la ventana en un dp, para que un script ponga una caja en píxeles enteros (la burbuja de necesidades del HUD no se deforma mientras el compañero anda) |
 | 0.53.0 | El tamaño y la opacidad de los botones táctiles y la frecuencia de actualización de la pantalla: las opciones `touch_scale`, `touch_opacity` y `refresh_rate`, y los ajustes `touch.available` y `refresh_rate.available` que dicen si la ejecución tiene botones táctiles o una frecuencia que pedir |

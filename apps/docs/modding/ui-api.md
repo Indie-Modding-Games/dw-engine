@@ -87,12 +87,35 @@ An entry can say more than its value, and all of it is optional:
 | `text`, `set`, `max` | a Text as a text `key`, an `enum` of a closed id set, an `asset`, or a `literal` (the default) of at most `max` bytes |
 | `rate` | `frame`, `change` (the default) or `demand` (the default of queries and actions) |
 | `tiers` | the platforms that answer it: `T0` (retro, fixed memory), `T1` (mobile and handheld), `T2` (desktop), `T3` (web) |
+| `fields`, `max` | what a query or an action that gives a Table gives back (see [results](#results)) |
 
 The id sets are at the top of `contract.yaml` (`id_sets`): closed lists of values, the names of a kind (`of: Option`),
 or open sets the game fills at start with room for `max` of them (species, interfaces). A screen file may set the
 `tiers` of all its entries; without it every entry is on all four, except queries and actions, which wait on T0 until
-their results are typed. The T0 build keeps only its entries, packed in 8 bytes each and without names:
+the game answers them there. The T0 build keeps only its entries, packed in 8 bytes each and without names:
 `ui_contract.py size` prints the table's size for both profiles.
+
+## Results {#results}
+
+Every query and action whose value is `Table` says what the table holds, so an editor completes it and a UI in another
+language reads it without guessing:
+
+```yaml
+  - kind: Query
+    name: "partner.techniques"
+    value: Table
+    max: 3
+    fields: [slot:int, name:key, mp:int, target?.x:real, target?.y:real, marks*4:bool]
+```
+
+A field is a name and a type: `bool`, `int`, `real`, `text`, `key` (a text key), `asset`, `any`, or a closed id set. A
+dot goes into a table of its own (`target.x`). After a name, `*4` is a list of at most 4, `*any` a list with no stated
+limit and `*0-4` a list whose first index is 0, and `?` says it may be missing. `max` on the entry makes the result a
+list of rows. A result that can be `nil` ends in `?` in its signature.
+
+The Lua definitions (`ui_api.d.lua`) get a class per result, `ui_api.d.ts` an interface, and the C data one
+`dwe_ui_result` with its `dwe_ui_result_field`s. The names and types are in the contract's hash. A test asks the game's
+adapters every query, with the settings empty and full, and compares what comes back.
 
 ## Versions
 
@@ -102,6 +125,7 @@ between game versions.
 
 | Version | Changes |
 |---|---|
+| 0.56.0 | Every query that gives a table says its fields in the contract ([results](#results)), with a class each in the Lua definitions and an interface in TypeScript; `bag.slot()` gives `care`, as the contract already said |
 | 0.55.0 | The player page's tool slots as data: `player.tools()` (id, owned, sprite, icon, icon_rect, gauge, gauge_full) from the settings `player.tool.count` and `player.tool.<n>.<id>`; more than four tools page by four; the poop kit's field hint in `carer.state()` (`hint`, `hint_x`, `hint_y`, `hint_angle`; settings `poop_care.hint*`) and the `scoop` action's glyph for `set_prompt`; the Carer entry of `pause_menu` (class `has-top-row` on the panel in the original's grid) that opens `care_achievements` on its new `carer` section (level, next reward, clean streak and Master Carer medal), with `carer.next_reward()`, `streak` and `streak_next` in `carer.state()` (settings `poop_care.streak*` and `poop_care.next_reward.*`); each achievement's reward in `carer.achievements()` (`reward`; settings `poop_care.achievement.<n>.reward.*`); and `field.panels_shown()`, whether the field's status panels show (setting `hud.shown`) |
 | 0.54.0 | `Element:pixel_ratio()`: the window's pixels in one dp, so a script can put a box on whole pixels (the HUD's need bubble keeps its shape as the partner walks) |
 | 0.53.0 | The touch buttons' size and opacity and the screen's refresh rate: the options `touch_scale`, `touch_opacity` and `refresh_rate`, and the settings `touch.available` and `refresh_rate.available` that tell whether the run has touch buttons or a refresh rate to ask for |
@@ -167,7 +191,7 @@ versus, the online rooms, the co-op game's tag and notices and the story boxes (
 ## Reference
 
 <!-- ui-api:generated -->
-UI API version: **0.55.0**.
+UI API version: **0.56.0**.
 
 ### `ui`
 

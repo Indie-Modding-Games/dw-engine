@@ -72,6 +72,8 @@ entries:
   - kind: Query
     name: "naming.state"
     value: Table
+    fields: [title_key:key, length:int, letters*12:text, name:text, grid.rows:int, grid.columns:int, cursor.row:int,
+      cursor.column:int, cursor.button?:text, page.index:int, page.count:int, page.name_key:key]
     signature: "(): table"
     summary: "The box: title_key, length, letters, name, grid (rows, columns), cursor (row, column, button) and page (index, count, name_key)."
   - kind: Query

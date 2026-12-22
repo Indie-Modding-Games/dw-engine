@@ -31,11 +31,15 @@ entries:
   - kind: Query
     name: "dialog.state"
     value: Table
+    fields: [text_key:key, file:text, question:bool, start_on_yes:bool, at_title:bool, options*2.id:text,
+      options*2.label_key:key, options*2.yes:bool]
     signature: "(): table"
     summary: "The dialog: text_key, file, question, start_on_yes, at_title and options."
   - kind: Query
     name: "dialog.options"
     value: Table
+    max: 2
+    fields: [id:text, label_key:key, yes:bool]
     signature: "(): table"
     summary: "Its options in order (id, label_key, yes): yes and no in a question, accept in a notice."
   - kind: Query

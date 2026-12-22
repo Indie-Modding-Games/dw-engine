@@ -207,7 +207,7 @@ desde los de la plataforma. El arrastre con el dedo y la inercia sobre una lista
 
 ### El header C {#c-header}
 
-`packages/ui_backend` guarda la ABI C entre el host y un backend de UI: `dwe_ui_backend.h` (ABI 1.1, `DWE_UI_ABI`), que
+`packages/ui_backend` guarda la ABI C entre el host y un backend de UI: `dwe_ui_backend.h` (ABI 1.2, `DWE_UI_ABI`), que
 incluye la mitad del host `dwe_ui_host.h`, y `dwe_ui_types.h`, las claves, los tipos de valor y de entrada y los
 descriptores del contrato, que el `dwe_ui_contract.h` generado incluye en vez de definirlos. Los tres son C99 simple que
 cualquier módulo, en C o C++, puede incluir; el target `dwe::ui_backend_abi` solo añade su carpeta. El lado del host es
@@ -218,7 +218,9 @@ addons). La función de entrada de un backend (`dwe_ui_backend_entry_fn`) la rel
 la ABI del host, sus caps y el hash del contrato. Un `dwe_ui_dev_api` opcional reúne la inspección, la recarga y los
 scripts. Desde la ABI 1.1 `extension(name)` da las tablas que un backend añade además de las facetas;
 `dwe_ui_documents.h` (`dwe_ui_documents_1`) es la que da RmlUi, las llamadas de `ui::Backend` que hablan de
-documentos, skins, fuentes y addons por nombre, así que toda la superficie de RmlUi cruza el header C. Los valores cruzan como `dwe_ui_value`: bool, entero, Q16.16, double y trozos UTF-8. El perfil T0
+documentos, skins, fuentes y addons por nombre, así que toda la superficie de RmlUi cruza el header C. Desde la ABI 1.2 la tabla del
+contrato también describe los resultados de sus consultas y acciones (`dwe_ui_result`, `dwe_ui_result_field`; ver
+[resultados](../modding/ui-api.md#results)). Los valores cruzan como `dwe_ui_value`: bool, entero, Q16.16, double y trozos UTF-8. El perfil T0
 (`DWE_UI_PROFILE_PS1`) quita los double y los textos. Las claves cruzan como `dwe_ui_key`, un id de entrada y hasta tres
 índices. Cada struct empieza por su `size`, así que una versión menor solo añade al final. `dwe_ui_backend_c99_tests`
 compila el header como C99 en los dos perfiles y comprueba sus tamaños y offsets. El generador falla si los tipos de

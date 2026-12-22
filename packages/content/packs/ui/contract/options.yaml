@@ -3,6 +3,9 @@ entries:
   - kind: Query
     name: "options.list"
     value: Table
+    max: 87
+    fields: [name:option, kind:text, label_key:key, help_key:key, help_prompt?:text, tab:text, default:any,
+      original?:any, values*5?:text, texts?:text, min?:int, max?:int]
     signature: "(): table"
     summary: "The game's options in order: name, kind (toggle, list, range), label_key, help_key, help_prompt (the action whose control `{key}` in the help names), tab, default, original, values, texts, min, max."
   - kind: Query

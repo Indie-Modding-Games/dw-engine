@@ -10,7 +10,7 @@ from dataclasses import dataclass
 
 import contract_yaml
 
-FIELDS = ("id", "index", "number", "unit", "text", "set", "min", "max", "rate", "tiers")
+FIELDS = ("id", "index", "number", "unit", "text", "set", "min", "max", "rate", "tiers", "fields")
 NUMBERS = ("int", "real", "q16", "q8")
 UNITS = ("count", "px", "dp", "percent", "ratio", "seconds", "minutes", "hours", "ticks", "world")
 TEXTS = ("key", "enum", "asset", "literal")
@@ -158,8 +158,9 @@ def read_tiers(where: str, value: object) -> tuple[str, ...]:
 
 def read_fields(where: str, kind: str, name: str, value: str, fields: dict, sets: dict[str, IdSet],
                 screen_tiers: tuple[str, ...]) -> Fields:
-    if value not in ("Number", "Text") and any(key in fields for key in ("min", "max")):
-        fail(f"{where}: min and max are for a Number or a Text entry")
+    limits = {"min", "max"} & set(fields) - ({"max"} if "fields" in fields else set())
+    if value not in ("Number", "Text") and limits:
+        fail(f"{where}: min and max are for a Number or a Text entry, and max for the rows of a result")
     typed = read_number_fields(where, value, fields) | read_text_fields(where, value, fields, sets)
     return Fields(pinned_id=whole(where, "id", fields["id"], 1) if "id" in fields else None,
                   index=read_index(where, name, fields.get("index"), sets),

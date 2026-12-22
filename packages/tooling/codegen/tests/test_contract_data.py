@@ -54,7 +54,9 @@ entries:
   - kind: Query
     name: "bird.where"
     value: Table
-    signature: "bird.where() -> table"
+    signature: "(): table?"
+    fields: [x:real, y:real, resting:bool,
+      perch?.name:key, perch?.kind:field, seeds*4.count:int, marks*0-3:any]
     summary: "Where it is."
 """
 SECOND = """screen: perch
@@ -162,6 +164,33 @@ class FieldTests(unittest.TestCase):
                 ui_contract.read_whole_contract(folder.index)
 
 
+class ResultTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.folder = Folder()
+        self.addCleanup(self.folder.temporary.cleanup)
+
+    def refused(self, old: str, new: str) -> str:
+        self.folder.write_screen(SCREEN.replace(old, new))
+        code, errors = self.folder.run("ids")
+        self.assertEqual(code, 1)
+        return errors
+
+    def test_a_query_that_gives_a_table_says_its_fields(self) -> None:
+        self.assertIn("says its fields", self.refused("""    fields: [x:real, y:real, resting:bool,
+      perch?.name:key, perch?.kind:field, seeds*4.count:int, marks*0-3:any]
+""", ""))
+        self.assertIn("fields are for", self.refused('    summary: "How fast."',
+                                                     '    fields: [x:real]\n    summary: "How fast."'))
+
+    def test_fields_that_do_not_read_fail(self) -> None:
+        self.assertIn("lacks its type", self.refused("x:real", "x"))
+        self.assertIn("types are", self.refused("x:real", "x:words"))
+        self.assertIn("is a lowercase name", self.refused("x:real", "X:real"))
+        self.assertIn("in two ways", self.refused("perch?.kind", "perch.kind"))
+        self.assertIn("set twice", self.refused("y:real", "x:real"))
+        self.assertIn("is a lowercase name", self.refused("seeds*4", "seeds*many"))
+
+
 class OutputTests(unittest.TestCase):
     def setUp(self) -> None:
         self.folder = Folder(second=SECOND)
@@ -195,6 +224,20 @@ class OutputTests(unittest.TestCase):
         self.folder.write_screen(SCREEN.replace("max: 4", "max: 4\n    rate: frame"))
         self.assertNotEqual(self.generate("third")["dwe_ui_contract.h"], first)
 
+    def test_the_results_are_tables_of_fields_next_to_each_other(self) -> None:
+        descriptors = self.generate("results")["UiContractDescriptors.cpp"]
+        self.assertIn("{4, 0, 0, 6, 1, {0, 0, 0}},", descriptors)
+        self.assertIn('{"x", DWE_UI_V_F64, 0, 0, 0, 0, 0, 0, 0},', descriptors)
+        self.assertIn('{"perch", DWE_UI_V_TABLE, 1, 0, 0, 0, 6, 2, 0},', descriptors)
+        self.assertIn('{"kind", DWE_UI_V_ENUM, 0, 2, 0, 0, 0, 0, 0},', descriptors)
+        self.assertIn('{"seeds", DWE_UI_V_TABLE, 2, 0, 0, 4, 8, 1, 0},', descriptors)
+        self.assertIn('{"marks", DWE_UI_V_ANY, 6, 0, 0, 4, 0, 0, 0},', descriptors)
+
+    def test_the_hash_follows_the_results(self) -> None:
+        first = self.generate("first")["dwe_ui_contract.h"]
+        self.folder.write_screen(SCREEN.replace("resting:bool", "resting:int"))
+        self.assertNotEqual(self.generate("second")["dwe_ui_contract.h"], first)
+
     def test_typescript_declares_values_ids_and_the_hash(self) -> None:
         out = self.folder.root / "ui_api.d.ts"
         self.assertEqual(self.folder.run("ts", "--out", str(out))[0], 0)
@@ -203,6 +246,19 @@ class OutputTests(unittest.TestCase):
         self.assertIn('  "bird/Setting/bird.speed": 1;\n', text)
         self.assertEqual(text.count('"bird.speed": '), 1)
         self.assertEqual(self.folder.run("ts", "--out", str(out), "--check")[0], 0)
+
+    def test_a_result_that_repeats_another_extends_it(self) -> None:
+        shared = "a:int, b:int, c:int, d:int, e:int, f:int, g:int, h:text"
+        flock = SCREEN[SCREEN.index("  - kind: Query"):].replace("bird.where", "bird.flock")
+        start, end = flock.index("    fields:"), flock.index("    summary:")
+        near = "".join(f"{flock[:start]}    fields: [{fields}]\n{flock[end:]}".replace("bird.flock", name)
+                       for name, fields in (("bird.flock", shared), ("bird.leader", shared + ", rank:int")))
+        self.folder.write_screen(SCREEN + near)
+        self.assertEqual(self.folder.run("ids")[0], 0)
+        out = self.folder.root / "ui_api.d.ts"
+        self.assertEqual(self.folder.run("ts", "--out", str(out))[0], 0)
+        self.assertIn("export interface BirdLeader extends BirdFlock {\n  rank: number;\n}\n",
+                      out.read_text(encoding="utf-8"))
 
     def test_the_size_report_counts_both_profiles(self) -> None:
         status, output = self.folder.run("size")

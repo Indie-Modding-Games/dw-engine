@@ -200,7 +200,7 @@ its lists to.
 
 ### The C header {#c-header}
 
-`packages/ui_backend` holds the C ABI between the host and a UI backend: `dwe_ui_backend.h` (ABI 1.1, `DWE_UI_ABI`),
+`packages/ui_backend` holds the C ABI between the host and a UI backend: `dwe_ui_backend.h` (ABI 1.2, `DWE_UI_ABI`),
 which includes the host's half `dwe_ui_host.h`, and `dwe_ui_types.h`, the contract's keys, value and entry kinds and
 descriptors, which the generated `dwe_ui_contract.h` includes instead of defining them. All three are plain C99 that any
 module, in C or C++, may include; the `dwe::ui_backend_abi` target only adds their folder. The host's side is
@@ -211,7 +211,8 @@ A backend's entry function (`dwe_ui_backend_entry_fn`) fills it after checking t
 hash. An optional `dwe_ui_dev_api` holds inspection, reload and scripts. Since ABI 1.1 `extension(name)` hands out
 tables a backend adds beyond the facets; `dwe_ui_documents.h` (`dwe_ui_documents_1`) is the one RmlUi gives, the
 calls of `ui::Backend` that speak of documents, skins, fonts and addons by name, so the whole RmlUi surface crosses
-the C header. Values cross as `dwe_ui_value`: bool, int,
+the C header. Since ABI 1.2 the contract table also describes the results of its queries and actions
+(`dwe_ui_result`, `dwe_ui_result_field`; see [results](../modding/ui-api.md#results)). Values cross as `dwe_ui_value`: bool, int,
 Q16.16, double and UTF-8 slices. The T0 profile (`DWE_UI_PROFILE_PS1`) drops doubles and strings. Keys cross as
 `dwe_ui_key`, an entry id and up to three indices. Every struct starts with its `size`, so a minor version only appends.
 `dwe_ui_backend_c99_tests` compiles the header as C99 on both profiles, with its sizes and offsets checked. The
