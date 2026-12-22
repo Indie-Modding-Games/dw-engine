@@ -58,6 +58,63 @@ id_sets:
   - name: ui_addon
     summary: "The interfaces the packs bring, interned at start."
     max: 64
+  - name: shop_phase
+    summary: "The steps of a shop."
+    values: [closed, talk, choice, list, amount, description]
+  - name: shop_mode
+    summary: "What a shop's list does."
+    values: [buy, sell]
+  - name: card_shop_phase
+    summary: "The steps of the card shop."
+    values: [closed, talk, list, confirm, amount, packs, summary]
+  - name: card_shop_mode
+    summary: "What the card shop's list does."
+    values: [buy, sell, packs]
+  - name: merit_shop_phase
+    summary: "The steps of the merit exchange."
+    values: [closed, greeting, choice, card_list, card_worth, card_choice, item_list, item_choice, card_amount, item_amount]
+  - name: trade_phase
+    summary: "The steps of the item trader."
+    values: [closed, greeting, list, confirm, choice, thanks, bag_full, farewell, amount]
+  - name: coop_view
+    summary: "The pages of the co-op lobby."
+    values: [closed, menu, join_entry, hosting, joining, connected, error]
+  - name: coop_role
+    summary: "Who a player is in a co-op game."
+    values: [host, guest]
+  - name: save_slot_mode
+    summary: "What the save slots are listed for."
+    values: [new, erase, continue]
+  - name: save_slot_kind
+    summary: "The kinds of save slots."
+    values: [slot, autosave]
+  - name: save_slot_state
+    summary: "What a save slot holds: pack is a save whose packs are not installed."
+    values: [empty, damaged, newer, saved, pack]
+  - name: save_machine_view
+    summary: "The views of the save machine."
+    values: [closed, register, slots, confirm_register, no_slot, in_training, devolve, rite, intro, save_question, save_dialog]
+  - name: keeper_phase
+    summary: "The steps of the item keeper."
+    values: [closed, ask, choice, windows, description, farewell]
+  - name: discard_phase
+    summary: "The steps of the box that throws an item away."
+    values: [closed, list, confirm, description]
+  - name: jukebox_phase
+    summary: "The steps of the jukebox."
+    values: [closed, greeting, list, farewell]
+  - name: dev_menu_list
+    summary: "The lists of the developer menu."
+    values: [items, species, maps]
+  - name: gym_stat
+    summary: "The stats a training session raises."
+    values: [hp, mp, offense, defense, speed, brain]
+  - name: bracket_phase
+    summary: "The steps of the cup's bracket."
+    values: [hidden, intro, board, tail]
+  - name: schedule_phase
+    summary: "The steps of the cup registration."
+    values: [closed, schedule, peek, question, choice]
 # The screens and namespaces, in the order the reference page lists them.
 files:
   - contract/hud.yaml
@@ -85,6 +142,7 @@ files:
   - contract/naming.yaml
   - contract/clock.yaml
   - contract/field.yaml
+  - contract/field_numbers.yaml
   - contract/partner.yaml
   - contract/bag.yaml
   - contract/player.yaml
@@ -101,11 +159,14 @@ files:
   - contract/new_game_rules.yaml
   - contract/new_game_randomizer.yaml
   - contract/sleep_menu.yaml
+  - contract/gym_stats.yaml
+  - contract/gym_slots.yaml
   - contract/save_machine.yaml
   - contract/egg_box.yaml
   - contract/collections.yaml
   - contract/destination_choice.yaml
   - contract/fishing_bait.yaml
+  - contract/fishing_hud.yaml
   - contract/world_map.yaml
   - contract/shop_menu.yaml
   - contract/shop_haggle.yaml
@@ -118,6 +179,8 @@ files:
   - contract/trade_menu.yaml
   - contract/discard_menu.yaml
   - contract/tournament_schedule.yaml
+  - contract/tournament_bracket.yaml
+  - contract/curling_hud.yaml
   - contract/ds_settings.yaml
   - contract/touch_layout_editor.yaml
   - contract/tamer_look.yaml

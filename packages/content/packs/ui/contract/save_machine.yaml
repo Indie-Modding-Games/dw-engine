@@ -9,3 +9,94 @@ entries:
     name: "save_machine_cancel"
     value: Boolean
     summary: "Leaves the save machine."
+  - kind: Setting
+    name: "save_machine.revision"
+    value: Number
+    number: int
+    summary: "Goes up each time what is below changes."
+  - kind: Setting
+    name: "save_machine.view"
+    value: Text
+    text: enum
+    set: save_machine_view
+    summary: "The view the machine is on: closed, register, slots, confirm_register, no_slot, in_training, devolve, rite, intro, save_question or save_dialog."
+  - kind: Setting
+    name: "save_machine.chosen_slot"
+    value: Number
+    number: int
+    summary: "The registration slot chosen last, from 0."
+  - kind: Setting
+    name: "save_machine.slots"
+    value: Number
+    number: int
+    summary: "How many registration slots there are."
+  - kind: Setting
+    name: "save_machine.name"
+    value: Text
+    summary: "The partner's own name."
+  - kind: Setting
+    name: "save_machine.species"
+    value: Text
+    text: key
+    summary: "The text key of the partner's species."
+  - kind: Setting
+    name: "save_machine.hp"
+    value: Number
+    number: int
+    summary: "Its HP as it would be registered."
+  - kind: Setting
+    name: "save_machine.mp"
+    value: Number
+    number: int
+    summary: "Its MP."
+  - kind: Setting
+    name: "save_machine.offense"
+    value: Number
+    number: int
+    summary: "Its offense."
+  - kind: Setting
+    name: "save_machine.defense"
+    value: Number
+    number: int
+    summary: "Its defense."
+  - kind: Setting
+    name: "save_machine.technique.<n>.name"
+    value: Text
+    text: key
+    index: [3]
+    summary: "The text key of one of its equipped moves; empty for none."
+  - kind: Setting
+    name: "save_machine.devolve_species"
+    value: Text
+    text: key
+    summary: "The text key of the form the devolve view goes back to; empty for none."
+  - kind: Setting
+    name: "save_machine.slot.<n>.taken"
+    value: Boolean
+    summary: "Whether a registration slot is taken."
+  - kind: Setting
+    name: "save_machine.slot.<n>.name"
+    value: Text
+    summary: "The name of the partner registered in it."
+  - kind: Setting
+    name: "save_machine.slot.<n>.species"
+    value: Text
+    text: key
+    summary: "The text key of that partner's species."
+  - kind: Setting
+    name: "save_machine.dialog_text"
+    value: Text
+    text: key
+    summary: "The text key of the line of the save_dialog and intro views."
+  - kind: Setting
+    name: "save_machine.dialog_file"
+    value: Text
+    summary: "The name of the save the line speaks of."
+  - kind: Setting
+    name: "save_machine.dialog_question"
+    value: Boolean
+    summary: "Whether the line is a yes-or-no question."
+  - kind: Setting
+    name: "save_machine.dialog_start_on_yes"
+    value: Boolean
+    summary: "Whether the cursor starts on yes."

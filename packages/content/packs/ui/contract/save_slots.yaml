@@ -13,3 +13,104 @@ entries:
     name: "slots_back"
     value: Boolean
     summary: "Leaves the slots for the main menu."
+  - kind: Setting
+    name: "save.last_result"
+    value: Text
+    summary: "How the last save in the game ended: saved, not_saved or failed; empty while there is none."
+  - kind: Setting
+    name: "save.slots.revision"
+    value: Number
+    number: int
+    summary: "Goes up each time the list changes."
+  - kind: Setting
+    name: "save.slots.mode"
+    value: Text
+    text: enum
+    set: save_slot_mode
+    summary: "What the slots are listed for: new, erase or continue."
+  - kind: Setting
+    name: "save.slots"
+    value: Number
+    number: int
+    summary: "How many slots the list has."
+  - kind: Setting
+    name: "save.slots.manual"
+    value: Number
+    number: int
+    summary: "How many of the slots are the player's."
+  - kind: Setting
+    name: "save.slots.autosave"
+    value: Number
+    number: int
+    summary: "How many of the slots are old autosaves."
+  - kind: Setting
+    name: "save.slots.newest"
+    value: Number
+    number: int
+    summary: "The slot saved last, from 0; -1 for none."
+  - kind: Setting
+    name: "save.slot.<n>.kind"
+    value: Text
+    text: enum
+    set: save_slot_kind
+    summary: "Whether it is a slot of the player's or an autosave."
+  - kind: Setting
+    name: "save.slot.<n>.number"
+    value: Number
+    number: int
+    summary: "The slot's number among its kind."
+  - kind: Setting
+    name: "save.slot.<n>.state"
+    value: Text
+    text: enum
+    set: save_slot_state
+    summary: "What it holds: empty, damaged, newer (from a newer version), saved or pack (its packs are missing)."
+  - kind: Setting
+    name: "save.slot.<n>.pack"
+    value: Text
+    summary: "The id of the missing pack; empty for none."
+  - kind: Setting
+    name: "save.slot.<n>.nickname"
+    value: Text
+    summary: "The partner's own name."
+  - kind: Setting
+    name: "save.slot.<n>.species"
+    value: Text
+    summary: "The id of the partner's species."
+  - kind: Setting
+    name: "save.slot.<n>.species_key"
+    value: Text
+    text: key
+    summary: "The text key of that species."
+  - kind: Setting
+    name: "save.slot.<n>.map"
+    value: Text
+    summary: "The id of the map it was saved on."
+  - kind: Setting
+    name: "save.slot.<n>.map_key"
+    value: Text
+    text: key
+    summary: "The text key of that map."
+  - kind: Setting
+    name: "save.slot.<n>.mode"
+    value: Text
+    summary: "The id of its game mode."
+  - kind: Setting
+    name: "save.slot.<n>.mode_key"
+    value: Text
+    text: key
+    summary: "The text key of that mode."
+  - kind: Setting
+    name: "save.slot.<n>.randomizer"
+    value: Text
+    summary: "The code of its randomized run; empty for none."
+  - kind: Setting
+    name: "save.slot.<n>.play_seconds"
+    value: Number
+    number: int
+    unit: seconds
+    summary: "How long it was played."
+  - kind: Setting
+    name: "save.slot.<n>.updated"
+    value: Text
+    summary: "The day it was saved, as YYYY-MM-DD."

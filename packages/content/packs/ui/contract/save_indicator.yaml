@@ -16,3 +16,7 @@ entries:
     name: "save_indicator.figure"
     value: Boolean
     summary: "Whether the indicator shows the spinning figure."
+  - kind: Setting
+    name: "save_indicator.shown"
+    value: Boolean
+    summary: "Whether the saving sign shows."

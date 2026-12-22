@@ -1,8 +1,5 @@
-# The collections screen: the medals grid and the cup list (apps/game: collections/CollectionViews.cpp). Each medal's
-# collections.medal.<n>.{name, line.0-2, picture, added, index, hidden, hint, progress, tiers,
-# tint} and each listed cup's
-# collections.cup.<n>.{name, grade, banner, added, won, today, tomorrow, admits, entry, stages, attributes,
-# specialties, species, curling, mode, teams} come with them (apps/docs/modding/collections.md).
+# The collections screen: the medals grid and the cup list (apps/game: collections/CollectionViews.cpp;
+# apps/docs/modding/collections.md).
 screen: collections
 entries:
   - kind: Argument
@@ -49,3 +46,144 @@ entries:
     name: "collections_enter_cup"
     value: Text
     summary: "From the arena counter: enters the cup with this id, or leaves the receptionist's line saying why not."
+  - kind: Setting
+    name: "collections.medal.<n>.name"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "The medal's name, a text key or plain text."
+  - kind: Setting
+    name: "collections.medal.<n>.line.<n>"
+    value: Text
+    index: [any, 3]
+    tiers: [T1, T2, T3]
+    summary: "One of the three lines of its description, a text key or plain text."
+  - kind: Setting
+    name: "collections.medal.<n>.picture"
+    value: Text
+    text: asset
+    tiers: [T1, T2, T3]
+    summary: "Its picture; empty for a base medal, which the game turns in 3D."
+  - kind: Setting
+    name: "collections.medal.<n>.added"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether a pack adds it."
+  - kind: Setting
+    name: "collections.medal.<n>.index"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "The base medal's number, from 0; -1 for an added one."
+  - kind: Setting
+    name: "collections.medal.<n>.hidden"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether it stays secret until it is held."
+  - kind: Setting
+    name: "collections.medal.<n>.hint"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "The hint a secret medal shows, a text key or plain text; empty for none."
+  - kind: Setting
+    name: "collections.medal.<n>.progress"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "How far its conditions are, as kind=done/goal joined by commas."
+  - kind: Setting
+    name: "collections.medal.<n>.tiers"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "How far its tiers are, as id=done/goal joined by commas; empty for none."
+  - kind: Setting
+    name: "collections.medal.<n>.tint"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "The tint of the highest tier reached; empty for none."
+  - kind: Setting
+    name: "collections.cup.<n>.id"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "The cup's id, sent with collections_enter_cup."
+  - kind: Setting
+    name: "collections.cup.<n>.name"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "Its name, a text key or plain text."
+  - kind: Setting
+    name: "collections.cup.<n>.grade"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "Its grade."
+  - kind: Setting
+    name: "collections.cup.<n>.banner"
+    value: Text
+    text: asset
+    tiers: [T1, T2, T3]
+    summary: "Its banner image; empty for none."
+  - kind: Setting
+    name: "collections.cup.<n>.added"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether a pack adds it."
+  - kind: Setting
+    name: "collections.cup.<n>.won"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether the player won it."
+  - kind: Setting
+    name: "collections.cup.<n>.today"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether it is held today."
+  - kind: Setting
+    name: "collections.cup.<n>.tomorrow"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether it is held tomorrow."
+  - kind: Setting
+    name: "collections.cup.<n>.admits"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether the partner may enter it now."
+  - kind: Setting
+    name: "collections.cup.<n>.entry"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether it says who may enter."
+  - kind: Setting
+    name: "collections.cup.<n>.stages"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "The stages it admits, joined by commas; empty for all."
+  - kind: Setting
+    name: "collections.cup.<n>.attributes"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "The attributes it admits, joined by commas; empty for all."
+  - kind: Setting
+    name: "collections.cup.<n>.specialties"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "The specialties it admits, joined by commas; empty for all."
+  - kind: Setting
+    name: "collections.cup.<n>.species"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "How many species it names as admitted; 0 for no limit."
+  - kind: Setting
+    name: "collections.cup.<n>.curling"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether it is played as curling."
+  - kind: Setting
+    name: "collections.cup.<n>.mode"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "The curling match it plays: singles, doubles, free_for_all or empty."
+  - kind: Setting
+    name: "collections.cup.<n>.teams"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "How many teams its curling has; 0 for none."

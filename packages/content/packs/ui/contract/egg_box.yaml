@@ -13,3 +13,88 @@ entries:
     name: "egg_box_closed"
     value: Number
     summary: "The box finished closing on the chosen egg (from 0)."
+  - kind: Setting
+    name: "egg_box_eggs"
+    value: Number
+    number: int
+    summary: "How many eggs the box has, at most 8."
+  - kind: Setting
+    name: "egg_box_egg_1_shell"
+    value: Number
+    number: int
+    summary: "The base egg the first egg looks like, from 0 to 3."
+  - kind: Setting
+    name: "egg_box_egg_1_icon"
+    value: Text
+    text: asset
+    summary: "The first egg's own icon; empty for none."
+  - kind: Setting
+    name: "egg_box_egg_2_shell"
+    value: Number
+    number: int
+    summary: "The base egg the second egg looks like, from 0 to 3."
+  - kind: Setting
+    name: "egg_box_egg_2_icon"
+    value: Text
+    text: asset
+    summary: "The second egg's own icon; empty for none."
+  - kind: Setting
+    name: "egg_box_egg_3_shell"
+    value: Number
+    number: int
+    summary: "The base egg the third egg looks like, from 0 to 3."
+  - kind: Setting
+    name: "egg_box_egg_3_icon"
+    value: Text
+    text: asset
+    summary: "The third egg's own icon; empty for none."
+  - kind: Setting
+    name: "egg_box_egg_4_shell"
+    value: Number
+    number: int
+    summary: "The base egg the fourth egg looks like, from 0 to 3."
+  - kind: Setting
+    name: "egg_box_egg_4_icon"
+    value: Text
+    text: asset
+    summary: "The fourth egg's own icon; empty for none."
+  - kind: Setting
+    name: "egg_box_egg_5_shell"
+    value: Number
+    number: int
+    summary: "The base egg the fifth egg looks like, from 0 to 3."
+  - kind: Setting
+    name: "egg_box_egg_5_icon"
+    value: Text
+    text: asset
+    summary: "The fifth egg's own icon; empty for none."
+  - kind: Setting
+    name: "egg_box_egg_6_shell"
+    value: Number
+    number: int
+    summary: "The base egg the sixth egg looks like, from 0 to 3."
+  - kind: Setting
+    name: "egg_box_egg_6_icon"
+    value: Text
+    text: asset
+    summary: "The sixth egg's own icon; empty for none."
+  - kind: Setting
+    name: "egg_box_egg_7_shell"
+    value: Number
+    number: int
+    summary: "The base egg the seventh egg looks like, from 0 to 3."
+  - kind: Setting
+    name: "egg_box_egg_7_icon"
+    value: Text
+    text: asset
+    summary: "The seventh egg's own icon; empty for none."
+  - kind: Setting
+    name: "egg_box_egg_8_shell"
+    value: Number
+    number: int
+    summary: "The base egg the eighth egg looks like, from 0 to 3."
+  - kind: Setting
+    name: "egg_box_egg_8_icon"
+    value: Text
+    text: asset
+    summary: "The eighth egg's own icon; empty for none."

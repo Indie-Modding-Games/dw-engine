@@ -5,3 +5,61 @@ entries:
     name: "shop_job_rules_close"
     value: None
     summary: "Closes the rules panel."
+  - kind: Setting
+    name: "shop_job_rules.revision"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "Goes up each time what is below changes."
+  - kind: Setting
+    name: "shop_job_rules.improved"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether the job is the improved one, with haggling."
+  - kind: Setting
+    name: "shop_job_rules.customers"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "How many customers the job has."
+  - kind: Setting
+    name: "shop_job_rules.talk_needs"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "The patience the customer must have left to chat."
+  - kind: Setting
+    name: "shop_job_rules.better_pay"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "The profit from which the job pays better."
+  - kind: Setting
+    name: "shop_job_rules.joins"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "The profit from which the shopkeeper joins the city."
+  - kind: Setting
+    name: "shop_job_rules.bonus"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "The profit from which the job gives its bonus item; 0 for no bonus."
+  - kind: Setting
+    name: "shop_job_rules.bonus_item"
+    value: Text
+    text: key
+    tiers: [T1, T2, T3]
+    summary: "The text key of the bonus item; empty for none."
+  - kind: Setting
+    name: "shop_job_rules.bonus_icon"
+    value: Text
+    text: asset
+    tiers: [T1, T2, T3]
+    summary: "The bonus item's icon image."
+  - kind: Setting
+    name: "shop_job_rules.bonus_icon_rect"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "The icon's part of that image."

@@ -3,7 +3,7 @@
 // A name keeps its placeholders: <n> is a whole number, <id> an identifier.
 
 /** The hash of the contract the ids belong to; a UI built for another hash must not start. */
-export type ContractHash = 0xBB0CB259;
+export type ContractHash = 0xFF36F833;
 
 /** The values the game publishes, read by name. */
 export interface Settings {
@@ -323,6 +323,8 @@ export interface Settings {
   "save_indicator.lift": number;
   /** Whether the indicator shows the spinning figure. */
   "save_indicator.figure": boolean;
+  /** Whether the saving sign shows. */
+  "save_indicator.shown": boolean;
   /** Whether the prompt to hold cancel and stop the evolution shows. */
   "evolution_notice.cancel": boolean;
   /** How far the cancel hold has filled, from 0 to 1. */
@@ -331,6 +333,8 @@ export interface Settings {
   "evolution_notice.life": boolean;
   /** The stage of the new form once the evolution scene draws it (1 Fresh to 6 Mega); 0 otherwise. */
   "evolution_notice.stage": number;
+  /** Whether the partner is evolving now. */
+  "evolution.active": boolean;
   /** Whether the other co-op player's name shows over their head (they are in the window and the field runs). */
   "coop_hud.tag.visible": boolean;
   /** Where the point over the other player's head is, in percent of the window's width. */
@@ -587,6 +591,8 @@ export interface Settings {
   "lives_box.lost_full": boolean;
   /** Goes up each time the values above change. */
   "lives_box.revision": number;
+  /** Whether the lives box shows. */
+  "lives_box.shown": boolean;
   /** The page the menu opens on: items or status. */
   "partner_menu.start_page": string;
   /** In the field, the kind of item the bag lists (food, hp, mp, medicine; the care menu's rows); empty for every item. */
@@ -699,6 +705,8 @@ export interface Settings {
   "bag.result_item": string;
   /** Whether this bag is a co-op guest's battle bag, whose tab_previous and tab_next pick the partner its item flies to. */
   "bag.throw_pick": boolean;
+  /** How many need meters the partner has. */
+  "partner.meter.count": number;
   /** Goes up each time the text box below changes. */
   "story_textbox.revision": number;
   /** Whether a text box is open. */
@@ -781,6 +789,12 @@ export interface Settings {
   "naming_box.page": number;
   /** The text key of the shown page's name. */
   "naming_box.page_name": string;
+  /** The numbers drawn last, seven values each: the anchor's x and y in percent of the window, the first digit's offset from it in pixels (x, y), the value, the colour and the icon. */
+  "field.numbers": string;
+  /** Goes up each time those numbers change. */
+  "field.numbers.revision": number;
+  /** The card's own icon; empty for the game's. */
+  "player.card.<n>.icon": string;
   /** The name key of the game variant being played; empty at the title. See options.variant(). */
   "options.variant": string;
   /** Whether the game being played fixes the option. Read it with options.locked(name). */
@@ -1329,6 +1343,28 @@ export interface Settings {
   "online.member.<n>.local": boolean;
   /** Whether the member's seat is taken while its connection is still being set up. */
   "online.member.<n>.arriving": boolean;
+  /** The page the co-op lobby is on: closed, menu, join_entry, hosting, joining, connected or error. */
+  "coop.view": "closed" | "menu" | "join_entry" | "hosting" | "joining" | "connected" | "error";
+  /** The code of the game this player hosts or joins. */
+  "coop.code": string;
+  /** The part of a code typed so far. */
+  "coop.typed": string;
+  /** Why the connection failed, as the id of its message; empty for no failure. */
+  "coop.error": string;
+  /** Who this player is: host or guest. */
+  "coop.role": "host" | "guest";
+  /** Whether the players are connected. */
+  "coop.connected": boolean;
+  /** Whether this player is ready. */
+  "coop.local_ready": boolean;
+  /** Whether the host is ready, or every guest for the host. */
+  "coop.remote_ready": boolean;
+  /** Whether the host can start: every guest is ready. */
+  "coop.can_start": boolean;
+  /** Whether the game has already started. */
+  "coop.in_progress": boolean;
+  /** Whether new players can still join. */
+  "coop.open_to_join": boolean;
   /** Goes up each time the score, the bag or the achievements change. */
   "poop_care.revision": number;
   /** Whether the poop cleanup is on (the poop_cleanup option). */
@@ -1437,6 +1473,254 @@ export interface Settings {
   "poop_care.toast.number": number;
   /** Goes up each time a new notice is shown. */
   "poop_care.toast.revision": number;
+  /** Goes up each time the title's settings change. */
+  "save.revision": number;
+  /** Whether there is a save to continue. */
+  "save.can_continue": boolean;
+  /** Whether a save has finished the story, so a new game plus can start. */
+  "save.cleared": boolean;
+  /** Whether the title starts at its first screen, which waits for a button. */
+  "title.boot": boolean;
+  /** Whether it asks for an interface before that screen. */
+  "title.skin_first": boolean;
+  /** Whether that question was just answered, so the first screen shows at once. */
+  "title.after_skin_picker": boolean;
+  /** Whether it asks for the language before that screen. */
+  "title.language_first": boolean;
+  /** Whether the title comes right after the story's ending. */
+  "title.after_ending": boolean;
+  /** Whether the title opens to go back to the co-op lobby. */
+  "title.resume_coop": boolean;
+  /** How the last save in the game ended: saved, not_saved or failed; empty while there is none. */
+  "save.last_result": string;
+  /** Goes up each time the list changes. */
+  "save.slots.revision": number;
+  /** What the slots are listed for: new, erase or continue. */
+  "save.slots.mode": "new" | "erase" | "continue";
+  /** How many slots the list has. */
+  "save.slots": number;
+  /** How many of the slots are the player's. */
+  "save.slots.manual": number;
+  /** How many of the slots are old autosaves. */
+  "save.slots.autosave": number;
+  /** The slot saved last, from 0; -1 for none. */
+  "save.slots.newest": number;
+  /** Whether it is a slot of the player's or an autosave. */
+  "save.slot.<n>.kind": "slot" | "autosave";
+  /** The slot's number among its kind. */
+  "save.slot.<n>.number": number;
+  /** What it holds: empty, damaged, newer (from a newer version), saved or pack (its packs are missing). */
+  "save.slot.<n>.state": "empty" | "damaged" | "newer" | "saved" | "pack";
+  /** The id of the missing pack; empty for none. */
+  "save.slot.<n>.pack": string;
+  /** The partner's own name. */
+  "save.slot.<n>.nickname": string;
+  /** The id of the partner's species. */
+  "save.slot.<n>.species": string;
+  /** The text key of that species. */
+  "save.slot.<n>.species_key": string;
+  /** The id of the map it was saved on. */
+  "save.slot.<n>.map": string;
+  /** The text key of that map. */
+  "save.slot.<n>.map_key": string;
+  /** The id of its game mode. */
+  "save.slot.<n>.mode": string;
+  /** The text key of that mode. */
+  "save.slot.<n>.mode_key": string;
+  /** The code of its randomized run; empty for none. */
+  "save.slot.<n>.randomizer": string;
+  /** How long it was played. */
+  "save.slot.<n>.play_seconds": number;
+  /** The day it was saved, as YYYY-MM-DD. */
+  "save.slot.<n>.updated": string;
+  /** Goes up each time the list changes. */
+  "new_game_mode.revision": number;
+  /** How many modes there are to choose. */
+  "new_game_mode.count": number;
+  /** The mode's id, sent with new_game_mode. */
+  "new_game_mode.<n>.id": string;
+  /** The text key of its name. */
+  "new_game_mode.<n>.name": string;
+  /** The text key of its description. */
+  "new_game_mode.<n>.description": string;
+  /** Goes up each time what is below changes. */
+  "new_game_rules.revision": number;
+  /** Whether the page offers the sixth stage. */
+  "new_game_rules.mega": boolean;
+  /** Whether the page offers every species as a partner. */
+  "new_game_rules.all": boolean;
+  /** Goes up each time what is below changes. */
+  "new_game_randomizer.revision": number;
+  /** Whether anything of the run is randomized. */
+  "new_game_randomizer.active": boolean;
+  /** Whether the evolutions are. */
+  "new_game_randomizer.evolutions": boolean;
+  /** The chance to learn a move after a battle: original, 25, 50, 75 or 100. */
+  "new_game_randomizer.learn": string;
+  /** Whether the first partner is random. */
+  "new_game_randomizer.starter": boolean;
+  /** Whether the enemies are. */
+  "new_game_randomizer.enemies": boolean;
+  /** Whether the items on the ground are. */
+  "new_game_randomizer.items": boolean;
+  /** Whether the enemies' drops are. */
+  "new_game_randomizer.drops": boolean;
+  /** The run's seed. */
+  "new_game_randomizer.seed": string;
+  /** The code that gives the same run to someone else. */
+  "new_game_randomizer.code": string;
+  /** Whether the seed takes the letters the player types. */
+  "new_game_randomizer.editing": boolean;
+  /** The seed as typed so far. */
+  "new_game_randomizer.draft": string;
+  /** Whether what was pasted is not a seed or a code. */
+  "new_game_randomizer.invalid": boolean;
+  /** Whether the player waits for the co-op game's morning instead of choosing. */
+  "sleep_menu.waiting": boolean;
+  /** How long until that morning; -1 when it is not known. */
+  "sleep_menu.wait_seconds": number;
+  /** Goes up each time what is below changes. */
+  "gym.revision": number;
+  /** What shows: 0 nothing, 1 the outline growing or shrinking, 2 the box. */
+  "gym.box.state": number;
+  /** The outline's left side. */
+  "gym.box.x": number;
+  /** The outline's top side. */
+  "gym.box.y": number;
+  /** The outline's width. */
+  "gym.box.w": number;
+  /** The outline's height. */
+  "gym.box.h": number;
+  /** The text key of a stat's name. */
+  "gym.stat.<n>.label": string;
+  /** The stat as it counts up. */
+  "gym.stat.<n>.value": number;
+  /** What is left to count into it. */
+  "gym.stat.<n>.gain": number;
+  /** Whether the session changed it: 1 yes, 0 no. */
+  "gym.stat.<n>.changed": number;
+  /** The value of a full bar. */
+  "gym.stat.<n>.max": number;
+  /** How many lines the box under it has. */
+  "gym.notice.count": number;
+  /** Whether that box says a move was learned: 1 yes, 0 no. */
+  "gym.notice.move": number;
+  /** The text key of a line. */
+  "gym.notice.<n>.text": string;
+  /** How far down the box it is. */
+  "gym.notice.<n>.row": number;
+  /** Whether it is an order's words: 1 yes, 0 no. */
+  "gym.notice.<n>.order": number;
+  /** Goes up each time a training session ends. */
+  "gym.session.revision": number;
+  /** How many sessions ended since the game started. */
+  "gym.session.count": number;
+  /** The id of the course. */
+  "gym.session.course": string;
+  /** How long the session took. */
+  "gym.session.frames": number;
+  /** How far the partner got from its spot. */
+  "gym.session.max_offset": number;
+  /** How far the partner walked. */
+  "gym.session.path": number;
+  /** What the session gave to a stat. */
+  "gym.session.gain.<id>": number;
+  /** Goes up each time what is below changes. */
+  "gym.slots.revision": number;
+  /** What shows: 0 nothing, 1 the outline growing or shrinking, 2 the machine. */
+  "gym.slots.box.state": number;
+  /** The outline's left side. */
+  "gym.slots.box.x": number;
+  /** The outline's top side. */
+  "gym.slots.box.y": number;
+  /** The outline's width. */
+  "gym.slots.box.w": number;
+  /** The outline's height. */
+  "gym.slots.box.h": number;
+  /** The symbol a reel shows two cells above the line, from 1 to 7. */
+  "gym.slots.<n>.row0": number;
+  /** The symbol above the line. */
+  "gym.slots.<n>.row1": number;
+  /** The symbol on the line. */
+  "gym.slots.<n>.row2": number;
+  /** The symbol below the line. */
+  "gym.slots.<n>.row3": number;
+  /** How far down the reel is drawn. */
+  "gym.slots.<n>.offset": number;
+  /** What the reels multiply the gains by, in tenths; -1 until they stop. */
+  "gym.slots.payout": number;
+  /** Goes up each time what is below changes. */
+  "save_machine.revision": number;
+  /** The view the machine is on: closed, register, slots, confirm_register, no_slot, in_training, devolve, rite, intro, save_question or save_dialog. */
+  "save_machine.view": "closed" | "register" | "slots" | "confirm_register" | "no_slot" | "in_training" | "devolve" | "rite" | "intro" | "save_question" | "save_dialog";
+  /** The registration slot chosen last, from 0. */
+  "save_machine.chosen_slot": number;
+  /** How many registration slots there are. */
+  "save_machine.slots": number;
+  /** The partner's own name. */
+  "save_machine.name": string;
+  /** The text key of the partner's species. */
+  "save_machine.species": string;
+  /** Its HP as it would be registered. */
+  "save_machine.hp": number;
+  /** Its MP. */
+  "save_machine.mp": number;
+  /** Its offense. */
+  "save_machine.offense": number;
+  /** Its defense. */
+  "save_machine.defense": number;
+  /** The text key of one of its equipped moves; empty for none. */
+  "save_machine.technique.<n>.name": string;
+  /** The text key of the form the devolve view goes back to; empty for none. */
+  "save_machine.devolve_species": string;
+  /** Whether a registration slot is taken. */
+  "save_machine.slot.<n>.taken": boolean;
+  /** The name of the partner registered in it. */
+  "save_machine.slot.<n>.name": string;
+  /** The text key of that partner's species. */
+  "save_machine.slot.<n>.species": string;
+  /** The text key of the line of the save_dialog and intro views. */
+  "save_machine.dialog_text": string;
+  /** The name of the save the line speaks of. */
+  "save_machine.dialog_file": string;
+  /** Whether the line is a yes-or-no question. */
+  "save_machine.dialog_question": boolean;
+  /** Whether the cursor starts on yes. */
+  "save_machine.dialog_start_on_yes": boolean;
+  /** How many eggs the box has, at most 8. */
+  "egg_box_eggs": number;
+  /** The base egg the first egg looks like, from 0 to 3. */
+  "egg_box_egg_1_shell": number;
+  /** The first egg's own icon; empty for none. */
+  "egg_box_egg_1_icon": string;
+  /** The base egg the second egg looks like, from 0 to 3. */
+  "egg_box_egg_2_shell": number;
+  /** The second egg's own icon; empty for none. */
+  "egg_box_egg_2_icon": string;
+  /** The base egg the third egg looks like, from 0 to 3. */
+  "egg_box_egg_3_shell": number;
+  /** The third egg's own icon; empty for none. */
+  "egg_box_egg_3_icon": string;
+  /** The base egg the fourth egg looks like, from 0 to 3. */
+  "egg_box_egg_4_shell": number;
+  /** The fourth egg's own icon; empty for none. */
+  "egg_box_egg_4_icon": string;
+  /** The base egg the fifth egg looks like, from 0 to 3. */
+  "egg_box_egg_5_shell": number;
+  /** The fifth egg's own icon; empty for none. */
+  "egg_box_egg_5_icon": string;
+  /** The base egg the sixth egg looks like, from 0 to 3. */
+  "egg_box_egg_6_shell": number;
+  /** The sixth egg's own icon; empty for none. */
+  "egg_box_egg_6_icon": string;
+  /** The base egg the seventh egg looks like, from 0 to 3. */
+  "egg_box_egg_7_shell": number;
+  /** The seventh egg's own icon; empty for none. */
+  "egg_box_egg_7_icon": string;
+  /** The base egg the eighth egg looks like, from 0 to 3. */
+  "egg_box_egg_8_shell": number;
+  /** The eighth egg's own icon; empty for none. */
+  "egg_box_egg_8_icon": string;
   /** How many medals data/medals lists, the packs' ones included. */
   "collections.medals.count": number;
   /** Which medals the player holds, in the table's order: 1 held, 0 not ("1,0,0"). */
@@ -1449,10 +1733,696 @@ export interface Settings {
   "collections.notice": string;
   /** How many times the counter turned a cup down: a new line shows when it grows. */
   "collections.notice_count": number;
+  /** The medal's name, a text key or plain text. */
+  "collections.medal.<n>.name": string;
+  /** One of the three lines of its description, a text key or plain text. */
+  "collections.medal.<n>.line.<n>": string;
+  /** Its picture; empty for a base medal, which the game turns in 3D. */
+  "collections.medal.<n>.picture": string;
+  /** Whether a pack adds it. */
+  "collections.medal.<n>.added": boolean;
+  /** The base medal's number, from 0; -1 for an added one. */
+  "collections.medal.<n>.index": number;
+  /** Whether it stays secret until it is held. */
+  "collections.medal.<n>.hidden": boolean;
+  /** The hint a secret medal shows, a text key or plain text; empty for none. */
+  "collections.medal.<n>.hint": string;
+  /** How far its conditions are, as kind=done/goal joined by commas. */
+  "collections.medal.<n>.progress": string;
+  /** How far its tiers are, as id=done/goal joined by commas; empty for none. */
+  "collections.medal.<n>.tiers": string;
+  /** The tint of the highest tier reached; empty for none. */
+  "collections.medal.<n>.tint": string;
+  /** The cup's id, sent with collections_enter_cup. */
+  "collections.cup.<n>.id": string;
+  /** Its name, a text key or plain text. */
+  "collections.cup.<n>.name": string;
+  /** Its grade. */
+  "collections.cup.<n>.grade": string;
+  /** Its banner image; empty for none. */
+  "collections.cup.<n>.banner": string;
+  /** Whether a pack adds it. */
+  "collections.cup.<n>.added": boolean;
+  /** Whether the player won it. */
+  "collections.cup.<n>.won": boolean;
+  /** Whether it is held today. */
+  "collections.cup.<n>.today": boolean;
+  /** Whether it is held tomorrow. */
+  "collections.cup.<n>.tomorrow": boolean;
+  /** Whether the partner may enter it now. */
+  "collections.cup.<n>.admits": boolean;
+  /** Whether it says who may enter. */
+  "collections.cup.<n>.entry": boolean;
+  /** The stages it admits, joined by commas; empty for all. */
+  "collections.cup.<n>.stages": string;
+  /** The attributes it admits, joined by commas; empty for all. */
+  "collections.cup.<n>.attributes": string;
+  /** The specialties it admits, joined by commas; empty for all. */
+  "collections.cup.<n>.specialties": string;
+  /** How many species it names as admitted; 0 for no limit. */
+  "collections.cup.<n>.species": number;
+  /** Whether it is played as curling. */
+  "collections.cup.<n>.curling": boolean;
+  /** The curling match it plays: singles, doubles, free_for_all or empty. */
+  "collections.cup.<n>.mode": string;
+  /** How many teams its curling has; 0 for none. */
+  "collections.cup.<n>.teams": number;
+  /** How many places there are to choose. */
+  "exploration_places": number;
+  /** The place the story takes now, from 0; -1 for none. */
+  "exploration_story": number;
+  /** The text key of a place's name. */
+  "exploration_place_name.<n>": string;
+  /** The id of its map. */
+  "exploration_place_map.<n>": string;
+  /** How many baits the list has. */
+  "fishing_baits": number;
+  /** The text key of a bait's name. */
+  "fishing_bait_name.<n>": string;
+  /** How many of it the bag holds. */
+  "fishing_bait_count.<n>": number;
+  /** How tight the line is, from 0 (slack) to 1 (about to break). */
+  "fishing_hud.tension": number;
+  /** Goes up each time what is below changes. */
+  "world_map.revision": number;
+  /** How many times the map was opened. */
+  "world_map.opened": number;
+  /** The painted map. */
+  "world_map.image": string;
+  /** The image's width over its height. */
+  "world_map.aspect": number;
+  /** The text key of the place the player is in. */
+  "world_map.here_key": string;
+  /** The text key of the area it belongs to; empty for none. */
+  "world_map.area_key": string;
+  /** Whether the player's marker shows. */
+  "world_map.marker": boolean;
+  /** Where the marker is, across the map. */
+  "world_map.marker_x": number;
+  /** Where the marker is, down the map. */
+  "world_map.marker_y": number;
+  /** How many areas the map has. */
+  "world_map.regions": number;
+  /** The text key of an area's name. */
+  "world_map.region.<n>.name": string;
+  /** Where its name goes, across the map. */
+  "world_map.region.<n>.x": number;
+  /** Where its name goes, down the map. */
+  "world_map.region.<n>.y": number;
+  /** Whether the player has been there. */
+  "world_map.region.<n>.known": boolean;
+  /** Whether the player is there. */
+  "world_map.region.<n>.here": boolean;
+  /** Whether an exit of the player's place leads there. */
+  "world_map.region.<n>.exit": boolean;
+  /** How many exits the player's place has. */
+  "world_map.exits": number;
+  /** The text key of the place an exit leads to. */
+  "world_map.exit.<n>.name": string;
+  /** The text key of that place's area; empty when it is this one or has the same name. */
+  "world_map.exit.<n>.area": string;
+  /** How many players of the co-op game the map shows. */
+  "world_map.players": number;
+  /** The player's id, sent with world_map_go_to. */
+  "world_map.player.<n>.id": number;
+  /** The player's own name; empty when named by a text key. */
+  "world_map.player.<n>.name": string;
+  /** The text key that names a player without a name of their own. */
+  "world_map.player.<n>.name_key": string;
+  /** The number that fills {number} in that text key. */
+  "world_map.player.<n>.number": number;
+  /** Where the player is, across the map. */
+  "world_map.player.<n>.x": number;
+  /** Where the player is, down the map. */
+  "world_map.player.<n>.y": number;
+  /** Whether the player is in a battle. */
+  "world_map.player.<n>.fighting": boolean;
+  /** Whether this player may go to that one now. */
+  "world_map.player.<n>.go": boolean;
+  /** Goes up each time what is below changes. */
+  "shop.revision": number;
+  /** The step the shop is on: closed, talk, choice, list, amount or description. */
+  "shop.phase": "closed" | "talk" | "choice" | "list" | "amount" | "description";
+  /** What the list does: buy or sell. */
+  "shop.mode": "buy" | "sell";
+  /** The text key of the shopkeeper's line. */
+  "shop.line_key": string;
+  /** How many answers the shopkeeper's question has: 3, or 2 in a shop that only buys. */
+  "shop.choice_count": number;
+  /** The text key of the currency's name. */
+  "shop.bits_key": string;
+  /** The money the player has. */
+  "shop.money": number;
+  /** Whether the money box shows. */
+  "shop.bits_shown": boolean;
+  /** The money the partner's discount saved. */
+  "shop.saved": number;
+  /** The row whose description box is up; -1 for none. */
+  "shop.described": number;
+  /** How many rows the list has. */
+  "shop.rows": number;
+  /** The text key of a row's item. */
+  "shop.row.<n>.name": string;
+  /** What one costs, or what the shop gives for it. */
+  "shop.row.<n>.price": number;
+  /** How many of it the bag holds in the sell list; 0 in the buy list. */
+  "shop.row.<n>.count": number;
+  /** How many of it the bag holds. */
+  "shop.row.<n>.owned": number;
+  /** Whether it can be bought or sold now. */
+  "shop.row.<n>.enabled": boolean;
+  /** Whether it is the partner's favourite food. */
+  "shop.row.<n>.favorite": boolean;
+  /** The text key of its description. */
+  "shop.row.<n>.description": string;
+  /** The text key of the name that fills {species} in its description; empty for none. */
+  "shop.row.<n>.description_species": string;
+  /** The text key of the item in the amount box. */
+  "shop.amount.name": string;
+  /** What one of it costs or gives. */
+  "shop.amount.price": number;
+  /** The amount chosen. */
+  "shop.amount.value": number;
+  /** The largest amount. */
+  "shop.amount.max": number;
+  /** How much a big step changes the amount. */
+  "shop.amount.step": number;
+  /** What the amount costs or gives. */
+  "shop.amount.total": number;
+  /** How many of it the bag holds. */
+  "shop.amount.owned": number;
+  /** The money left after the trade. */
+  "shop.amount.money_after": number;
+  /** Goes up each time what is below changes. */
+  "shop_haggle.revision": number;
+  /** Whether a customer is at the counter; the customer's values below come only then. */
+  "shop_haggle.shown": boolean;
+  /** The profit made so far. */
+  "shop_haggle.tally": number;
+  /** The profit of a perfect line. */
+  "shop_haggle.goal": number;
+  /** The profit from which the job pays better. */
+  "shop_haggle.better_pay": number;
+  /** The profit from which the shopkeeper joins the city. */
+  "shop_haggle.joins": number;
+  /** The profit from which the job gives its bonus item. */
+  "shop_haggle.bonus": number;
+  /** The customer at the counter, from 0. */
+  "shop_haggle.customer": number;
+  /** How many customers the job has. */
+  "shop_haggle.customers": number;
+  /** The text key of the customer's species. */
+  "shop_haggle.species": string;
+  /** The image that holds the customer's sprite. */
+  "shop_haggle.species_icon": string;
+  /** The sprite's part of that image. */
+  "shop_haggle.species_icon_rect": string;
+  /** The text key of the customer's character. */
+  "shop_haggle.character": string;
+  /** The character's id, for the skins' classes. */
+  "shop_haggle.character_name": string;
+  /** The text key of the customer's mood. */
+  "shop_haggle.mood": string;
+  /** The mood's id, for the skins' classes. */
+  "shop_haggle.mood_name": string;
+  /** The offers the customer still takes. */
+  "shop_haggle.patience": number;
+  /** The patience the customer came with. */
+  "shop_haggle.patience_max": number;
+  /** Whether the player already chatted with the customer. */
+  "shop_haggle.talked": boolean;
+  /** Whether the player can chat with the customer now. */
+  "shop_haggle.can_talk": boolean;
+  /** The text key of the item the customer wants. */
+  "shop_haggle.item": string;
+  /** The item's icon image. */
+  "shop_haggle.item_icon": string;
+  /** The icon's part of that image. */
+  "shop_haggle.item_icon_rect": string;
+  /** The row of the regular price. */
+  "shop_haggle.regular_level": number;
+  /** The item's regular price. */
+  "shop_haggle.regular_price": number;
+  /** The face the last offer got; -1 before the first. */
+  "shop_haggle.face": number;
+  /** The id of the reaction the last offer got; empty before the first. */
+  "shop_haggle.reaction": string;
+  /** How many prices the item has. */
+  "shop_haggle.rows": number;
+  /** A price, from the dearest. */
+  "shop_haggle.row.<n>.price": number;
+  /** What selling at it adds to the profit. */
+  "shop_haggle.row.<n>.profit": number;
+  /** How likely the customer is to take it. */
+  "shop_haggle.row.<n>.chance": number;
+  /** The id of the likely reaction. */
+  "shop_haggle.row.<n>.reaction": string;
+  /** The likely reaction's face. */
+  "shop_haggle.row.<n>.face": number;
+  /** Whether it was already offered and refused. */
+  "shop_haggle.row.<n>.offered": boolean;
+  /** How many offers this customer got. */
+  "shop_haggle.offers": number;
+  /** The price of an offer. */
+  "shop_haggle.offer.<n>.price": number;
+  /** The id of the reaction it got. */
+  "shop_haggle.offer.<n>.reaction": string;
+  /** That reaction's face. */
+  "shop_haggle.offer.<n>.face": number;
+  /** Goes up each time what is below changes. */
+  "shop_job_rules.revision": number;
+  /** Whether the job is the improved one, with haggling. */
+  "shop_job_rules.improved": boolean;
+  /** How many customers the job has. */
+  "shop_job_rules.customers": number;
+  /** The patience the customer must have left to chat. */
+  "shop_job_rules.talk_needs": number;
+  /** The profit from which the job pays better. */
+  "shop_job_rules.better_pay": number;
+  /** The profit from which the shopkeeper joins the city. */
+  "shop_job_rules.joins": number;
+  /** The profit from which the job gives its bonus item; 0 for no bonus. */
+  "shop_job_rules.bonus": number;
+  /** The text key of the bonus item; empty for none. */
+  "shop_job_rules.bonus_item": string;
+  /** The bonus item's icon image. */
+  "shop_job_rules.bonus_icon": string;
+  /** The icon's part of that image. */
+  "shop_job_rules.bonus_icon_rect": string;
+  /** Goes up each time what is below changes. */
+  "card_shop.revision": number;
+  /** The step the card shop is on: closed, talk, list, confirm, amount, packs (how many packs) or summary (the cards they gave). */
+  "card_shop.phase": "closed" | "talk" | "list" | "confirm" | "amount" | "packs" | "summary";
+  /** What the shop does: buy, sell or packs (several packs at once). */
+  "card_shop.mode": "buy" | "sell" | "packs";
+  /** The text key of the shopkeeper's name. */
+  "card_shop.speaker": string;
+  /** The text key of what the shopkeeper says. */
+  "card_shop.line_key": string;
+  /** The text key of the yes-or-no: the question, then the two answers on one line. */
+  "card_shop.confirm_key": string;
+  /** The answer the cursor is on: 0 yes, 1 no. */
+  "card_shop.choice": number;
+  /** How many rows the list has. */
+  "card_shop.total": number;
+  /** The first row shown. */
+  "card_shop.top": number;
+  /** The row of those shown the cursor is on. */
+  "card_shop.cursor": number;
+  /** The card's name in a shown row, already in the language; empty past the end. */
+  "card_shop.row.<n>.name": string;
+  /** What it costs or gives. */
+  "card_shop.row.<n>.price": number;
+  /** How many the player has. */
+  "card_shop.row.<n>.count": number;
+  /** The card's rarity; -1 for an empty row. */
+  "card_shop.row.<n>.rarity": number;
+  /** How the row is written: new, stuck (it cannot be picked) or empty. */
+  "card_shop.row.<n>.ink": string;
+  /** The card in the amount box, already in the language. */
+  "card_shop.amount.name": string;
+  /** Its rarity. */
+  "card_shop.amount.rarity": number;
+  /** What one gives. */
+  "card_shop.amount.price": number;
+  /** The amount chosen. */
+  "card_shop.amount.value": number;
+  /** What the amount gives. */
+  "card_shop.amount.total": number;
+  /** How many packs are chosen. */
+  "card_shop.packs.value": number;
+  /** The most packs the player can buy. */
+  "card_shop.packs.most": number;
+  /** What a pack costs. */
+  "card_shop.packs.price": number;
+  /** What the packs cost. */
+  "card_shop.packs.total": number;
+  /** How many packs were opened. */
+  "card_shop.packs.opened": number;
+  /** How many cards they gave. */
+  "card_shop.packs.cards": number;
+  /** How many of those cards are new. */
+  "card_shop.packs.new": number;
+  /** Goes up each time what is below changes. */
+  "merit_shop.revision": number;
+  /** The step the exchange is on: closed, greeting, choice, card_list, card_worth, card_choice, item_list, item_choice, card_amount or item_amount. */
+  "merit_shop.phase": "closed" | "greeting" | "choice" | "card_list" | "card_worth" | "card_choice" | "item_list" | "item_choice" | "card_amount" | "item_amount";
+  /** What the list shows: cards, items or empty for no list. */
+  "merit_shop.list": string;
+  /** The text key of the shopkeeper's name; empty while the player chooses. */
+  "merit_shop.speaker": string;
+  /** The player's name while the player chooses; empty otherwise. */
+  "merit_shop.player": string;
+  /** The text key of what is said. */
+  "merit_shop.line_key": string;
+  /** What the picked card is worth, for the line's {shopvar}. */
+  "merit_shop.shopvar": number;
+  /** The answer the cursor is on, from 0. */
+  "merit_shop.choice": number;
+  /** Whether the points box shows. */
+  "merit_shop.points_shown": boolean;
+  /** The text key of the points' name. */
+  "merit_shop.points_key": string;
+  /** The merit points the player has. */
+  "merit_shop.points": number;
+  /** How many rows the list has. */
+  "merit_shop.total": number;
+  /** How many of those rows hold a card or an item. */
+  "merit_shop.held": number;
+  /** The first row shown. */
+  "merit_shop.top": number;
+  /** The row of those shown the cursor is on. */
+  "merit_shop.cursor": number;
+  /** What a shown row holds: a card's name, already in the language, or an item's text key. */
+  "merit_shop.row.<n>.name": string;
+  /** How many copies of the card the player has, or the item's price in points. */
+  "merit_shop.row.<n>.value": number;
+  /** The card's rarity; -1 for none. */
+  "merit_shop.row.<n>.rarity": number;
+  /** Whether it cannot be picked. */
+  "merit_shop.row.<n>.stuck": boolean;
+  /** The item's icon image; empty for none. */
+  "merit_shop.row.<n>.icon": string;
+  /** The icon's part of that image. */
+  "merit_shop.row.<n>.icon_rect": string;
+  /** What the amount box trades, as in the rows. */
+  "merit_shop.amount.name": string;
+  /** The amount chosen. */
+  "merit_shop.amount.value": number;
+  /** The largest amount. */
+  "merit_shop.amount.most": number;
+  /** Goes up each time what is below changes. */
+  "item_keeper.revision": number;
+  /** The step the keeper is on: closed, ask, choice, windows, description or farewell. */
+  "item_keeper.phase": "closed" | "ask" | "choice" | "windows" | "description" | "farewell";
+  /** The text key of the keeper's name; empty for none. */
+  "item_keeper.speaker": string;
+  /** The text key of what the keeper says. */
+  "item_keeper.line_key": string;
+  /** The text key of the yes-or-no's line. */
+  "item_keeper.choices_key": string;
+  /** The answer the cursor is on, from 0. */
+  "item_keeper.choice": number;
+  /** The window the cursor is on: 0 the keeper's, 1 the bag's. */
+  "item_keeper.side": number;
+  /** The text key of the described item's text; empty for none. */
+  "item_keeper.description_key": string;
+  /** The text key of the name that fills {species} in that text; empty for none. */
+  "item_keeper.description_species_key": string;
+  /** How many rows the keeper's window has. */
+  "item_keeper.kept.total": number;
+  /** Its first row shown. */
+  "item_keeper.kept.top": number;
+  /** The row of those shown its cursor is on. */
+  "item_keeper.kept.cursor": number;
+  /** The text key of the item in a shown row of the keeper's window; empty for none. */
+  "item_keeper.kept.<n>.name": string;
+  /** How many of it the keeper holds. */
+  "item_keeper.kept.<n>.count": number;
+  /** Whether it can go to the bag. */
+  "item_keeper.kept.<n>.movable": boolean;
+  /** Its icon image. */
+  "item_keeper.kept.<n>.icon": string;
+  /** The icon's part of that image. */
+  "item_keeper.kept.<n>.icon_rect": string;
+  /** How many rows the bag's window has. */
+  "item_keeper.bag.total": number;
+  /** Its first row shown. */
+  "item_keeper.bag.top": number;
+  /** The row of those shown its cursor is on. */
+  "item_keeper.bag.cursor": number;
+  /** The text key of the item in a shown row of the bag's window; empty for none. */
+  "item_keeper.bag.<n>.name": string;
+  /** How many of it the bag holds. */
+  "item_keeper.bag.<n>.count": number;
+  /** Whether it can go to the keeper. */
+  "item_keeper.bag.<n>.movable": boolean;
+  /** Its icon image. */
+  "item_keeper.bag.<n>.icon": string;
+  /** The icon's part of that image. */
+  "item_keeper.bag.<n>.icon_rect": string;
+  /** Goes up each time what is below changes. */
+  "jukebox.revision": number;
+  /** The step the jukebox is on: closed, greeting, list or farewell. */
+  "jukebox.phase": "closed" | "greeting" | "list" | "farewell";
+  /** The text key of the owner's name; empty for none. */
+  "jukebox.speaker": string;
+  /** The text key of what the owner says. */
+  "jukebox.line_key": string;
+  /** The text key of the song that plays, for the owner's line; empty for none. */
+  "jukebox.chosen_key": string;
+  /** How many songs the list has. */
+  "jukebox.total": number;
+  /** The first row shown. */
+  "jukebox.top": number;
+  /** The row of those shown the cursor is on. */
+  "jukebox.cursor": number;
+  /** The song's number in a shown row; 0 for none. */
+  "jukebox.row.<n>.number": number;
+  /** The text key of its name; empty for none. */
+  "jukebox.row.<n>.name": string;
+  /** Whether it plays now. */
+  "jukebox.row.<n>.playing": boolean;
+  /** Goes up each time what is below changes. */
+  "trade.revision": number;
+  /** The step the trade is on: closed, greeting, list, confirm, choice, thanks, bag_full, farewell or amount. */
+  "trade.phase": "closed" | "greeting" | "list" | "confirm" | "choice" | "thanks" | "bag_full" | "farewell" | "amount";
+  /** The text key of the trader's name; empty while the player chooses. */
+  "trade.speaker": string;
+  /** The player's name while the player chooses; empty otherwise. */
+  "trade.player": string;
+  /** The text key of what the trader says, or of the yes-or-no's lines. */
+  "trade.line_key": string;
+  /** The text key of the item the line names; empty for none. */
+  "trade.offered_key": string;
+  /** The text key of the two columns' titles. */
+  "trade.label_key": string;
+  /** The answer the cursor is on, from 0. */
+  "trade.choice": number;
+  /** How many trades the list has. */
+  "trade.total": number;
+  /** The trade the cursor is on. */
+  "trade.cursor": number;
+  /** The text key of the item the player gives. */
+  "trade.row.<n>.give": string;
+  /** The text key of the item the player gets. */
+  "trade.row.<n>.get": string;
+  /** Whether the player has the item to give. */
+  "trade.row.<n>.owned": boolean;
+  /** Whether the trade was already made. */
+  "trade.row.<n>.traded": boolean;
+  /** The amount chosen. */
+  "trade.amount.value": number;
+  /** The largest amount. */
+  "trade.amount.most": number;
+  /** Goes up each time what is below changes. */
+  "discard.revision": number;
+  /** The step the box is on: closed, list, confirm or description. */
+  "discard.phase": "closed" | "list" | "confirm" | "description";
+  /** How many items the list has. */
+  "discard.total": number;
+  /** The first row shown. */
+  "discard.top": number;
+  /** The row of those shown the cursor is on. */
+  "discard.cursor": number;
+  /** The answer the cursor is on: 0 yes, 1 no. */
+  "discard.choice": number;
+  /** The text key of the yes-or-no: the question, then the two answers on one line. */
+  "discard.confirm_key": string;
+  /** Whether cancel closes the box. */
+  "discard.cancellable": boolean;
+  /** The text key of the described item's text; empty for none. */
+  "discard.description_key": string;
+  /** The text key of the name that fills {species} in that text; empty for none. */
+  "discard.description_species_key": string;
+  /** The text key of the item in a shown row; empty for none. */
+  "discard.row.<n>.name": string;
+  /** How many of it the bag holds. */
+  "discard.row.<n>.count": number;
+  /** Whether it can be thrown away. */
+  "discard.row.<n>.choosable": boolean;
+  /** Its icon image. */
+  "discard.row.<n>.icon": string;
+  /** The icon's part of that image. */
+  "discard.row.<n>.icon_rect": string;
+  /** Goes up each time what is below changes. */
+  "tournament_schedule.revision": number;
+  /** The step the registration is on: closed, schedule, peek, question or choice. */
+  "tournament_schedule.phase": "closed" | "schedule" | "peek" | "question" | "choice";
+  /** The schedule's title, already in the language. */
+  "tournament_schedule.title": string;
+  /** Whether the packs add cups, listed on their own page. */
+  "tournament_schedule.pack_cups": boolean;
+  /** The column the cursor is on. */
+  "tournament_schedule.column": number;
+  /** The row the cursor is on. */
+  "tournament_schedule.row": number;
+  /** The day over a column. */
+  "tournament_schedule.day.<n>": string;
+  /** The grade of the cup in a cell, by column and row; empty for none. */
+  "tournament_schedule.cell.<n>.<n>.grade": string;
+  /** How the cell is: open, closed, overlevel (the partner is too strong) or empty. */
+  "tournament_schedule.cell.<n>.<n>.state": string;
+  /** How many lines the box with the cup's text has. */
+  "tournament_schedule.info.rows": number;
+  /** How many pieces of one colour a line has. */
+  "tournament_schedule.info.<n>.runs": number;
+  /** A piece's text, already in the language. */
+  "tournament_schedule.info.<n>.run.<n>.text": string;
+  /** A piece's colour. */
+  "tournament_schedule.info.<n>.run.<n>.color": number;
+  /** How many lines the box with the question has. */
+  "tournament_schedule.talk.rows": number;
+  /** How many pieces of one colour a line has. */
+  "tournament_schedule.talk.<n>.runs": number;
+  /** A piece's text, already in the language. */
+  "tournament_schedule.talk.<n>.run.<n>.text": string;
+  /** A piece's colour. */
+  "tournament_schedule.talk.<n>.run.<n>.color": number;
+  /** The line of the question the cursor is on; -1 for none. */
+  "tournament_schedule.talk_cursor": number;
+  /** Goes up each time what is below changes. */
+  "tournament_bracket.revision": number;
+  /** The step the bracket is on: hidden, intro, board or tail. */
+  "tournament_bracket.phase": "hidden" | "intro" | "board" | "tail";
+  /** How dark the board is, from 0 to 128. */
+  "tournament_bracket.fade": number;
+  /** How lit the introduction's card is, from 0 to 128. */
+  "tournament_bracket.card": number;
+  /** How dark the introduction's shade is, from 0 to 128. */
+  "tournament_bracket.shade": number;
+  /** Whether the introduction shows. */
+  "tournament_bracket.intro": boolean;
+  /** How black the screen is, from 0 to 1. */
+  "tournament_bracket.blackout": number;
+  /** The board's image. */
+  "tournament_bracket.board": string;
+  /** The card's image; empty for none. */
+  "tournament_bracket.card_src": string;
+  /** The cup's name, already in the language. */
+  "tournament_bracket.cup": string;
+  /** The round's name, already in the language; empty in the introduction. */
+  "tournament_bracket.label": string;
+  /** A fighter's species, already in the language. */
+  "tournament_bracket.slot.<n>.name": string;
+  /** Where its sprite is, across. */
+  "tournament_bracket.slot.<n>.x": number;
+  /** Where its sprite is, down. */
+  "tournament_bracket.slot.<n>.y": number;
+  /** The image that holds the sprite. */
+  "tournament_bracket.slot.<n>.src": string;
+  /** The sprite's part of that image. */
+  "tournament_bracket.slot.<n>.rect": string;
+  /** Whether it is drawn mirrored. */
+  "tournament_bracket.slot.<n>.flip": boolean;
+  /** How many shots fly. */
+  "tournament_bracket.shots": number;
+  /** Where a shot is, across. */
+  "tournament_bracket.shot.<n>.x": number;
+  /** Where a shot is, down. */
+  "tournament_bracket.shot.<n>.y": number;
+  /** The image that holds the shot. */
+  "tournament_bracket.shot.<n>.src": string;
+  /** The shot's part of that image. */
+  "tournament_bracket.shot.<n>.rect": string;
+  /** Whether it is drawn mirrored. */
+  "tournament_bracket.shot.<n>.flip": boolean;
+  /** Whether it is drawn twice as big. */
+  "tournament_bracket.shot.<n>.doubled": boolean;
+  /** How many flashes show. */
+  "tournament_bracket.flashes": number;
+  /** Where a flash is, across. */
+  "tournament_bracket.flash.<n>.x": number;
+  /** Where a flash is, down. */
+  "tournament_bracket.flash.<n>.y": number;
+  /** The image that holds the flash. */
+  "tournament_bracket.flash_src": string;
+  /** The flash's part of that image. */
+  "tournament_bracket.flash_rect": string;
+  /** The tens digit of the player's score. */
+  "curling_hud.score_0_tens": number;
+  /** The units digit of the player's score. */
+  "curling_hud.score_0_units": number;
+  /** The tens digit of the rival's score. */
+  "curling_hud.score_1_tens": number;
+  /** The units digit of the rival's score. */
+  "curling_hud.score_1_units": number;
+  /** Whether the match is against the second rival: 1 yes, 0 no. */
+  "curling_hud.second": number;
+  /** Whether the start sign shows: 1 yes, 0 no. */
+  "curling_hud.ready": number;
+  /** The team whose power gauge shows; -1 for none. */
+  "curling_hud.gauge_team": number;
+  /** How many marks of the gauge are lit. */
+  "curling_hud.chevrons": number;
+  /** The team whose hand points at its stones; -1 for none. */
+  "curling_hud.hand_team": number;
+  /** The stone it points at. */
+  "curling_hud.hand_row": number;
+  /** The opening question's option: 0 play, 1 rules; -1 when it is closed. */
+  "curling_hud.prompt": number;
+  /** The text key of the open page of rules; empty when it is closed. */
+  "curling_hud.hint_name": string;
+  /** The text key of its first line. */
+  "curling_hud.hint_1": string;
+  /** The text key of its second line. */
+  "curling_hud.hint_2": string;
+  /** The text key of its third line. */
+  "curling_hud.hint_3": string;
+  /** Goes up each time the tally below changes. */
+  "curling_recruit.revision": number;
+  /** Whether the tally shows. */
+  "curling_recruit.shown": boolean;
+  /** The player's points. */
+  "curling_recruit.player": number;
+  /** The rival's points. */
+  "curling_recruit.opponent": number;
+  /** The throws the player has left. */
+  "curling_recruit.player_throws": number;
+  /** The throws the rival has left. */
+  "curling_recruit.opponent_throws": number;
+  /** Whether a perfect match is still possible. */
+  "curling_recruit.perfect": boolean;
+  /** Whether the match is one of a cup. */
+  "curling_cup.shown": boolean;
+  /** Whether the table shows, between two matches. */
+  "curling_cup.standings": boolean;
+  /** The cup's name, a text key or plain text. */
+  "curling_cup.name": string;
+  /** The match being played, from 1; between two, how many were played. */
+  "curling_cup.match": number;
+  /** How many matches the cup has. */
+  "curling_cup.matches": number;
+  /** How many teams the table has. */
+  "curling_cup.rows": number;
+  /** A team of the table, from the leader; 0 is the player's. */
+  "curling_cup.row.<n>.team": number;
+  /** The matches it won. */
+  "curling_cup.row.<n>.won": number;
+  /** Its points. */
+  "curling_cup.row.<n>.points": number;
+  /** How the player stands: next, champion or out; empty during a match. */
+  "curling_cup.result": string;
+  /** The rival team of the next match. */
+  "curling_cup.next": number;
   /** The text key of the part the slot wears; empty for the base tamer's. */
   "tamer_look.part.<slot>": string;
   /** How many looks the slot offers, the base tamer's included. */
   "tamer_look.choices.<slot>": number;
+  /** Whether a game is open; over the title only the switches show. */
+  "dev_menu.game": boolean;
+  /** How many entries a list has. */
+  "dev_menu.<id>.count": number;
+  /** An entry's id. */
+  "dev_menu.<id>.<n>.id": string;
+  /** The text key of its name. */
+  "dev_menu.<id>.<n>.name": string;
+  /** The text key that tells the entry from another with its name, with {name} and {number}; empty for the name alone. */
+  "dev_menu.<id>.<n>.form": string;
+  /** The number that fills {number} in that text key. */
+  "dev_menu.<id>.<n>.number": number;
+  /** Whether the banner that says the game runs on stand-in assets shows. */
+  "dev_assets_banner": boolean;
 }
 
 /** The commands a UI sends, with the type of their value. */
@@ -4145,4 +5115,489 @@ export interface EntryIds {
   "carer/Setting/poop_care.next_reward.bag_size": 1161;
   "carer/Setting/poop_care.next_reward.title": 1162;
   "carer/Query/carer.next_reward": 1163;
+  "shop_menu/Setting/shop.revision": 1164;
+  "shop_menu/Setting/shop.phase": 1165;
+  "shop_menu/Setting/shop.mode": 1166;
+  "shop_menu/Setting/shop.line_key": 1167;
+  "shop_menu/Setting/shop.choice_count": 1168;
+  "shop_menu/Setting/shop.bits_key": 1169;
+  "shop_menu/Setting/shop.money": 1170;
+  "shop_menu/Setting/shop.bits_shown": 1171;
+  "shop_menu/Setting/shop.saved": 1172;
+  "shop_menu/Setting/shop.described": 1173;
+  "shop_menu/Setting/shop.rows": 1174;
+  "shop_menu/Setting/shop.row.<n>.name": 1175;
+  "shop_menu/Setting/shop.row.<n>.price": 1176;
+  "shop_menu/Setting/shop.row.<n>.count": 1177;
+  "shop_menu/Setting/shop.row.<n>.owned": 1178;
+  "shop_menu/Setting/shop.row.<n>.enabled": 1179;
+  "shop_menu/Setting/shop.row.<n>.favorite": 1180;
+  "shop_menu/Setting/shop.row.<n>.description": 1181;
+  "shop_menu/Setting/shop.row.<n>.description_species": 1182;
+  "shop_menu/Setting/shop.amount.name": 1183;
+  "shop_menu/Setting/shop.amount.price": 1184;
+  "shop_menu/Setting/shop.amount.value": 1185;
+  "shop_menu/Setting/shop.amount.max": 1186;
+  "shop_menu/Setting/shop.amount.step": 1187;
+  "shop_menu/Setting/shop.amount.total": 1188;
+  "shop_menu/Setting/shop.amount.owned": 1189;
+  "shop_menu/Setting/shop.amount.money_after": 1190;
+  "shop_haggle/Setting/shop_haggle.revision": 1191;
+  "shop_haggle/Setting/shop_haggle.shown": 1192;
+  "shop_haggle/Setting/shop_haggle.tally": 1193;
+  "shop_haggle/Setting/shop_haggle.goal": 1194;
+  "shop_haggle/Setting/shop_haggle.better_pay": 1195;
+  "shop_haggle/Setting/shop_haggle.joins": 1196;
+  "shop_haggle/Setting/shop_haggle.bonus": 1197;
+  "shop_haggle/Setting/shop_haggle.customer": 1198;
+  "shop_haggle/Setting/shop_haggle.customers": 1199;
+  "shop_haggle/Setting/shop_haggle.species": 1200;
+  "shop_haggle/Setting/shop_haggle.species_icon": 1201;
+  "shop_haggle/Setting/shop_haggle.species_icon_rect": 1202;
+  "shop_haggle/Setting/shop_haggle.character": 1203;
+  "shop_haggle/Setting/shop_haggle.character_name": 1204;
+  "shop_haggle/Setting/shop_haggle.mood": 1205;
+  "shop_haggle/Setting/shop_haggle.mood_name": 1206;
+  "shop_haggle/Setting/shop_haggle.patience": 1207;
+  "shop_haggle/Setting/shop_haggle.patience_max": 1208;
+  "shop_haggle/Setting/shop_haggle.talked": 1209;
+  "shop_haggle/Setting/shop_haggle.can_talk": 1210;
+  "shop_haggle/Setting/shop_haggle.item": 1211;
+  "shop_haggle/Setting/shop_haggle.item_icon": 1212;
+  "shop_haggle/Setting/shop_haggle.item_icon_rect": 1213;
+  "shop_haggle/Setting/shop_haggle.regular_level": 1214;
+  "shop_haggle/Setting/shop_haggle.regular_price": 1215;
+  "shop_haggle/Setting/shop_haggle.face": 1216;
+  "shop_haggle/Setting/shop_haggle.reaction": 1217;
+  "shop_haggle/Setting/shop_haggle.rows": 1218;
+  "shop_haggle/Setting/shop_haggle.row.<n>.price": 1219;
+  "shop_haggle/Setting/shop_haggle.row.<n>.profit": 1220;
+  "shop_haggle/Setting/shop_haggle.row.<n>.chance": 1221;
+  "shop_haggle/Setting/shop_haggle.row.<n>.reaction": 1222;
+  "shop_haggle/Setting/shop_haggle.row.<n>.face": 1223;
+  "shop_haggle/Setting/shop_haggle.row.<n>.offered": 1224;
+  "shop_haggle/Setting/shop_haggle.offers": 1225;
+  "shop_haggle/Setting/shop_haggle.offer.<n>.price": 1226;
+  "shop_haggle/Setting/shop_haggle.offer.<n>.reaction": 1227;
+  "shop_haggle/Setting/shop_haggle.offer.<n>.face": 1228;
+  "shop_job_rules/Setting/shop_job_rules.revision": 1229;
+  "shop_job_rules/Setting/shop_job_rules.improved": 1230;
+  "shop_job_rules/Setting/shop_job_rules.customers": 1231;
+  "shop_job_rules/Setting/shop_job_rules.talk_needs": 1232;
+  "shop_job_rules/Setting/shop_job_rules.better_pay": 1233;
+  "shop_job_rules/Setting/shop_job_rules.joins": 1234;
+  "shop_job_rules/Setting/shop_job_rules.bonus": 1235;
+  "shop_job_rules/Setting/shop_job_rules.bonus_item": 1236;
+  "shop_job_rules/Setting/shop_job_rules.bonus_icon": 1237;
+  "shop_job_rules/Setting/shop_job_rules.bonus_icon_rect": 1238;
+  "card_shop/Setting/card_shop.revision": 1239;
+  "card_shop/Setting/card_shop.phase": 1240;
+  "card_shop/Setting/card_shop.mode": 1241;
+  "card_shop/Setting/card_shop.speaker": 1242;
+  "card_shop/Setting/card_shop.line_key": 1243;
+  "card_shop/Setting/card_shop.confirm_key": 1244;
+  "card_shop/Setting/card_shop.choice": 1245;
+  "card_shop/Setting/card_shop.total": 1246;
+  "card_shop/Setting/card_shop.top": 1247;
+  "card_shop/Setting/card_shop.cursor": 1248;
+  "card_shop/Setting/card_shop.row.<n>.name": 1249;
+  "card_shop/Setting/card_shop.row.<n>.price": 1250;
+  "card_shop/Setting/card_shop.row.<n>.count": 1251;
+  "card_shop/Setting/card_shop.row.<n>.rarity": 1252;
+  "card_shop/Setting/card_shop.row.<n>.ink": 1253;
+  "card_shop/Setting/card_shop.amount.name": 1254;
+  "card_shop/Setting/card_shop.amount.rarity": 1255;
+  "card_shop/Setting/card_shop.amount.price": 1256;
+  "card_shop/Setting/card_shop.amount.value": 1257;
+  "card_shop/Setting/card_shop.amount.total": 1258;
+  "card_shop/Setting/card_shop.packs.value": 1259;
+  "card_shop/Setting/card_shop.packs.most": 1260;
+  "card_shop/Setting/card_shop.packs.price": 1261;
+  "card_shop/Setting/card_shop.packs.total": 1262;
+  "card_shop/Setting/card_shop.packs.opened": 1263;
+  "card_shop/Setting/card_shop.packs.cards": 1264;
+  "card_shop/Setting/card_shop.packs.new": 1265;
+  "merit_shop/Setting/merit_shop.revision": 1266;
+  "merit_shop/Setting/merit_shop.phase": 1267;
+  "merit_shop/Setting/merit_shop.list": 1268;
+  "merit_shop/Setting/merit_shop.speaker": 1269;
+  "merit_shop/Setting/merit_shop.player": 1270;
+  "merit_shop/Setting/merit_shop.line_key": 1271;
+  "merit_shop/Setting/merit_shop.shopvar": 1272;
+  "merit_shop/Setting/merit_shop.choice": 1273;
+  "merit_shop/Setting/merit_shop.points_shown": 1274;
+  "merit_shop/Setting/merit_shop.points_key": 1275;
+  "merit_shop/Setting/merit_shop.points": 1276;
+  "merit_shop/Setting/merit_shop.total": 1277;
+  "merit_shop/Setting/merit_shop.held": 1278;
+  "merit_shop/Setting/merit_shop.top": 1279;
+  "merit_shop/Setting/merit_shop.cursor": 1280;
+  "merit_shop/Setting/merit_shop.row.<n>.name": 1281;
+  "merit_shop/Setting/merit_shop.row.<n>.value": 1282;
+  "merit_shop/Setting/merit_shop.row.<n>.rarity": 1283;
+  "merit_shop/Setting/merit_shop.row.<n>.stuck": 1284;
+  "merit_shop/Setting/merit_shop.row.<n>.icon": 1285;
+  "merit_shop/Setting/merit_shop.row.<n>.icon_rect": 1286;
+  "merit_shop/Setting/merit_shop.amount.name": 1287;
+  "merit_shop/Setting/merit_shop.amount.value": 1288;
+  "merit_shop/Setting/merit_shop.amount.most": 1289;
+  "online/Setting/coop.view": 1290;
+  "online/Setting/coop.code": 1291;
+  "online/Setting/coop.typed": 1292;
+  "online/Setting/coop.error": 1293;
+  "online/Setting/coop.role": 1294;
+  "online/Setting/coop.connected": 1295;
+  "online/Setting/coop.local_ready": 1296;
+  "online/Setting/coop.remote_ready": 1297;
+  "online/Setting/coop.can_start": 1298;
+  "online/Setting/coop.in_progress": 1299;
+  "online/Setting/coop.open_to_join": 1300;
+  "trade_menu/Setting/trade.revision": 1301;
+  "trade_menu/Setting/trade.phase": 1302;
+  "trade_menu/Setting/trade.speaker": 1303;
+  "trade_menu/Setting/trade.player": 1304;
+  "trade_menu/Setting/trade.line_key": 1305;
+  "trade_menu/Setting/trade.offered_key": 1306;
+  "trade_menu/Setting/trade.label_key": 1307;
+  "trade_menu/Setting/trade.choice": 1308;
+  "trade_menu/Setting/trade.total": 1309;
+  "trade_menu/Setting/trade.cursor": 1310;
+  "trade_menu/Setting/trade.row.<n>.give": 1311;
+  "trade_menu/Setting/trade.row.<n>.get": 1312;
+  "trade_menu/Setting/trade.row.<n>.owned": 1313;
+  "trade_menu/Setting/trade.row.<n>.traded": 1314;
+  "trade_menu/Setting/trade.amount.value": 1315;
+  "trade_menu/Setting/trade.amount.most": 1316;
+  "main_menu/Setting/save.revision": 1317;
+  "main_menu/Setting/save.can_continue": 1318;
+  "main_menu/Setting/save.cleared": 1319;
+  "main_menu/Setting/title.boot": 1320;
+  "main_menu/Setting/title.skin_first": 1321;
+  "main_menu/Setting/title.after_skin_picker": 1322;
+  "main_menu/Setting/title.language_first": 1323;
+  "main_menu/Setting/title.after_ending": 1324;
+  "main_menu/Setting/title.resume_coop": 1325;
+  "save_slots/Setting/save.last_result": 1326;
+  "save_slots/Setting/save.slots.revision": 1327;
+  "save_slots/Setting/save.slots.mode": 1328;
+  "save_slots/Setting/save.slots": 1329;
+  "save_slots/Setting/save.slots.manual": 1330;
+  "save_slots/Setting/save.slots.autosave": 1331;
+  "save_slots/Setting/save.slots.newest": 1332;
+  "save_slots/Setting/save.slot.<n>.kind": 1333;
+  "save_slots/Setting/save.slot.<n>.number": 1334;
+  "save_slots/Setting/save.slot.<n>.state": 1335;
+  "save_slots/Setting/save.slot.<n>.pack": 1336;
+  "save_slots/Setting/save.slot.<n>.nickname": 1337;
+  "save_slots/Setting/save.slot.<n>.species": 1338;
+  "save_slots/Setting/save.slot.<n>.species_key": 1339;
+  "save_slots/Setting/save.slot.<n>.map": 1340;
+  "save_slots/Setting/save.slot.<n>.map_key": 1341;
+  "save_slots/Setting/save.slot.<n>.mode": 1342;
+  "save_slots/Setting/save.slot.<n>.mode_key": 1343;
+  "save_slots/Setting/save.slot.<n>.randomizer": 1344;
+  "save_slots/Setting/save.slot.<n>.play_seconds": 1345;
+  "save_slots/Setting/save.slot.<n>.updated": 1346;
+  "new_game_mode/Setting/new_game_mode.revision": 1347;
+  "new_game_mode/Setting/new_game_mode.count": 1348;
+  "new_game_mode/Setting/new_game_mode.<n>.id": 1349;
+  "new_game_mode/Setting/new_game_mode.<n>.name": 1350;
+  "new_game_mode/Setting/new_game_mode.<n>.description": 1351;
+  "new_game_rules/Setting/new_game_rules.revision": 1352;
+  "new_game_rules/Setting/new_game_rules.mega": 1353;
+  "new_game_rules/Setting/new_game_rules.all": 1354;
+  "new_game_randomizer/Setting/new_game_randomizer.revision": 1355;
+  "new_game_randomizer/Setting/new_game_randomizer.active": 1356;
+  "new_game_randomizer/Setting/new_game_randomizer.evolutions": 1357;
+  "new_game_randomizer/Setting/new_game_randomizer.learn": 1358;
+  "new_game_randomizer/Setting/new_game_randomizer.starter": 1359;
+  "new_game_randomizer/Setting/new_game_randomizer.enemies": 1360;
+  "new_game_randomizer/Setting/new_game_randomizer.items": 1361;
+  "new_game_randomizer/Setting/new_game_randomizer.drops": 1362;
+  "new_game_randomizer/Setting/new_game_randomizer.seed": 1363;
+  "new_game_randomizer/Setting/new_game_randomizer.code": 1364;
+  "new_game_randomizer/Setting/new_game_randomizer.editing": 1365;
+  "new_game_randomizer/Setting/new_game_randomizer.draft": 1366;
+  "new_game_randomizer/Setting/new_game_randomizer.invalid": 1367;
+  "sleep_menu/Setting/sleep_menu.waiting": 1368;
+  "sleep_menu/Setting/sleep_menu.wait_seconds": 1369;
+  "save_machine/Setting/save_machine.revision": 1370;
+  "save_machine/Setting/save_machine.view": 1371;
+  "save_machine/Setting/save_machine.chosen_slot": 1372;
+  "save_machine/Setting/save_machine.slots": 1373;
+  "save_machine/Setting/save_machine.name": 1374;
+  "save_machine/Setting/save_machine.species": 1375;
+  "save_machine/Setting/save_machine.hp": 1376;
+  "save_machine/Setting/save_machine.mp": 1377;
+  "save_machine/Setting/save_machine.offense": 1378;
+  "save_machine/Setting/save_machine.defense": 1379;
+  "save_machine/Setting/save_machine.technique.<n>.name": 1380;
+  "save_machine/Setting/save_machine.devolve_species": 1381;
+  "save_machine/Setting/save_machine.slot.<n>.taken": 1382;
+  "save_machine/Setting/save_machine.slot.<n>.name": 1383;
+  "save_machine/Setting/save_machine.slot.<n>.species": 1384;
+  "save_machine/Setting/save_machine.dialog_text": 1385;
+  "save_machine/Setting/save_machine.dialog_file": 1386;
+  "save_machine/Setting/save_machine.dialog_question": 1387;
+  "save_machine/Setting/save_machine.dialog_start_on_yes": 1388;
+  "player/Setting/player.card.<n>.icon": 1389;
+  "collections/Setting/collections.medal.<n>.name": 1390;
+  "collections/Setting/collections.medal.<n>.line.<n>": 1391;
+  "collections/Setting/collections.medal.<n>.picture": 1392;
+  "collections/Setting/collections.medal.<n>.added": 1393;
+  "collections/Setting/collections.medal.<n>.index": 1394;
+  "collections/Setting/collections.medal.<n>.hidden": 1395;
+  "collections/Setting/collections.medal.<n>.hint": 1396;
+  "collections/Setting/collections.medal.<n>.progress": 1397;
+  "collections/Setting/collections.medal.<n>.tiers": 1398;
+  "collections/Setting/collections.medal.<n>.tint": 1399;
+  "collections/Setting/collections.cup.<n>.id": 1400;
+  "collections/Setting/collections.cup.<n>.name": 1401;
+  "collections/Setting/collections.cup.<n>.grade": 1402;
+  "collections/Setting/collections.cup.<n>.banner": 1403;
+  "collections/Setting/collections.cup.<n>.added": 1404;
+  "collections/Setting/collections.cup.<n>.won": 1405;
+  "collections/Setting/collections.cup.<n>.today": 1406;
+  "collections/Setting/collections.cup.<n>.tomorrow": 1407;
+  "collections/Setting/collections.cup.<n>.admits": 1408;
+  "collections/Setting/collections.cup.<n>.entry": 1409;
+  "collections/Setting/collections.cup.<n>.stages": 1410;
+  "collections/Setting/collections.cup.<n>.attributes": 1411;
+  "collections/Setting/collections.cup.<n>.specialties": 1412;
+  "collections/Setting/collections.cup.<n>.species": 1413;
+  "collections/Setting/collections.cup.<n>.curling": 1414;
+  "collections/Setting/collections.cup.<n>.mode": 1415;
+  "collections/Setting/collections.cup.<n>.teams": 1416;
+  "item_keeper/Setting/item_keeper.revision": 1417;
+  "item_keeper/Setting/item_keeper.phase": 1418;
+  "item_keeper/Setting/item_keeper.speaker": 1419;
+  "item_keeper/Setting/item_keeper.line_key": 1420;
+  "item_keeper/Setting/item_keeper.choices_key": 1421;
+  "item_keeper/Setting/item_keeper.choice": 1422;
+  "item_keeper/Setting/item_keeper.side": 1423;
+  "item_keeper/Setting/item_keeper.description_key": 1424;
+  "item_keeper/Setting/item_keeper.description_species_key": 1425;
+  "item_keeper/Setting/item_keeper.kept.total": 1426;
+  "item_keeper/Setting/item_keeper.kept.top": 1427;
+  "item_keeper/Setting/item_keeper.kept.cursor": 1428;
+  "item_keeper/Setting/item_keeper.kept.<n>.name": 1429;
+  "item_keeper/Setting/item_keeper.kept.<n>.count": 1430;
+  "item_keeper/Setting/item_keeper.kept.<n>.movable": 1431;
+  "item_keeper/Setting/item_keeper.kept.<n>.icon": 1432;
+  "item_keeper/Setting/item_keeper.kept.<n>.icon_rect": 1433;
+  "item_keeper/Setting/item_keeper.bag.total": 1434;
+  "item_keeper/Setting/item_keeper.bag.top": 1435;
+  "item_keeper/Setting/item_keeper.bag.cursor": 1436;
+  "item_keeper/Setting/item_keeper.bag.<n>.name": 1437;
+  "item_keeper/Setting/item_keeper.bag.<n>.count": 1438;
+  "item_keeper/Setting/item_keeper.bag.<n>.movable": 1439;
+  "item_keeper/Setting/item_keeper.bag.<n>.icon": 1440;
+  "item_keeper/Setting/item_keeper.bag.<n>.icon_rect": 1441;
+  "jukebox/Setting/jukebox.revision": 1442;
+  "jukebox/Setting/jukebox.phase": 1443;
+  "jukebox/Setting/jukebox.speaker": 1444;
+  "jukebox/Setting/jukebox.line_key": 1445;
+  "jukebox/Setting/jukebox.chosen_key": 1446;
+  "jukebox/Setting/jukebox.total": 1447;
+  "jukebox/Setting/jukebox.top": 1448;
+  "jukebox/Setting/jukebox.cursor": 1449;
+  "jukebox/Setting/jukebox.row.<n>.number": 1450;
+  "jukebox/Setting/jukebox.row.<n>.name": 1451;
+  "jukebox/Setting/jukebox.row.<n>.playing": 1452;
+  "discard_menu/Setting/discard.revision": 1453;
+  "discard_menu/Setting/discard.phase": 1454;
+  "discard_menu/Setting/discard.total": 1455;
+  "discard_menu/Setting/discard.top": 1456;
+  "discard_menu/Setting/discard.cursor": 1457;
+  "discard_menu/Setting/discard.choice": 1458;
+  "discard_menu/Setting/discard.confirm_key": 1459;
+  "discard_menu/Setting/discard.cancellable": 1460;
+  "discard_menu/Setting/discard.description_key": 1461;
+  "discard_menu/Setting/discard.description_species_key": 1462;
+  "discard_menu/Setting/discard.row.<n>.name": 1463;
+  "discard_menu/Setting/discard.row.<n>.count": 1464;
+  "discard_menu/Setting/discard.row.<n>.choosable": 1465;
+  "discard_menu/Setting/discard.row.<n>.icon": 1466;
+  "discard_menu/Setting/discard.row.<n>.icon_rect": 1467;
+  "destination_choice/Setting/exploration_places": 1468;
+  "destination_choice/Setting/exploration_story": 1469;
+  "destination_choice/Setting/exploration_place_name.<n>": 1470;
+  "destination_choice/Setting/exploration_place_map.<n>": 1471;
+  "world_map/Setting/world_map.revision": 1472;
+  "world_map/Setting/world_map.opened": 1473;
+  "world_map/Setting/world_map.image": 1474;
+  "world_map/Setting/world_map.aspect": 1475;
+  "world_map/Setting/world_map.here_key": 1476;
+  "world_map/Setting/world_map.area_key": 1477;
+  "world_map/Setting/world_map.marker": 1478;
+  "world_map/Setting/world_map.marker_x": 1479;
+  "world_map/Setting/world_map.marker_y": 1480;
+  "world_map/Setting/world_map.regions": 1481;
+  "world_map/Setting/world_map.region.<n>.name": 1482;
+  "world_map/Setting/world_map.region.<n>.x": 1483;
+  "world_map/Setting/world_map.region.<n>.y": 1484;
+  "world_map/Setting/world_map.region.<n>.known": 1485;
+  "world_map/Setting/world_map.region.<n>.here": 1486;
+  "world_map/Setting/world_map.region.<n>.exit": 1487;
+  "world_map/Setting/world_map.exits": 1488;
+  "world_map/Setting/world_map.exit.<n>.name": 1489;
+  "world_map/Setting/world_map.exit.<n>.area": 1490;
+  "world_map/Setting/world_map.players": 1491;
+  "world_map/Setting/world_map.player.<n>.id": 1492;
+  "world_map/Setting/world_map.player.<n>.name": 1493;
+  "world_map/Setting/world_map.player.<n>.name_key": 1494;
+  "world_map/Setting/world_map.player.<n>.number": 1495;
+  "world_map/Setting/world_map.player.<n>.x": 1496;
+  "world_map/Setting/world_map.player.<n>.y": 1497;
+  "world_map/Setting/world_map.player.<n>.fighting": 1498;
+  "world_map/Setting/world_map.player.<n>.go": 1499;
+  "dev_menu/Setting/dev_menu.game": 1500;
+  "dev_menu/Setting/dev_menu.<id>.count": 1501;
+  "dev_menu/Setting/dev_menu.<id>.<n>.id": 1502;
+  "dev_menu/Setting/dev_menu.<id>.<n>.name": 1503;
+  "dev_menu/Setting/dev_menu.<id>.<n>.form": 1504;
+  "dev_menu/Setting/dev_menu.<id>.<n>.number": 1505;
+  "dev_menu/Setting/dev_assets_banner": 1506;
+  "gym_stats/Setting/gym.revision": 1507;
+  "gym_stats/Setting/gym.box.state": 1508;
+  "gym_stats/Setting/gym.box.x": 1509;
+  "gym_stats/Setting/gym.box.y": 1510;
+  "gym_stats/Setting/gym.box.w": 1511;
+  "gym_stats/Setting/gym.box.h": 1512;
+  "gym_stats/Setting/gym.stat.<n>.label": 1513;
+  "gym_stats/Setting/gym.stat.<n>.value": 1514;
+  "gym_stats/Setting/gym.stat.<n>.gain": 1515;
+  "gym_stats/Setting/gym.stat.<n>.changed": 1516;
+  "gym_stats/Setting/gym.stat.<n>.max": 1517;
+  "gym_stats/Setting/gym.notice.count": 1518;
+  "gym_stats/Setting/gym.notice.move": 1519;
+  "gym_stats/Setting/gym.notice.<n>.text": 1520;
+  "gym_stats/Setting/gym.notice.<n>.row": 1521;
+  "gym_stats/Setting/gym.notice.<n>.order": 1522;
+  "gym_stats/Setting/gym.session.revision": 1523;
+  "gym_stats/Setting/gym.session.count": 1524;
+  "gym_stats/Setting/gym.session.course": 1525;
+  "gym_stats/Setting/gym.session.frames": 1526;
+  "gym_stats/Setting/gym.session.max_offset": 1527;
+  "gym_stats/Setting/gym.session.path": 1528;
+  "gym_stats/Setting/gym.session.gain.<id>": 1529;
+  "gym_slots/Setting/gym.slots.revision": 1530;
+  "gym_slots/Setting/gym.slots.box.state": 1531;
+  "gym_slots/Setting/gym.slots.box.x": 1532;
+  "gym_slots/Setting/gym.slots.box.y": 1533;
+  "gym_slots/Setting/gym.slots.box.w": 1534;
+  "gym_slots/Setting/gym.slots.box.h": 1535;
+  "gym_slots/Setting/gym.slots.<n>.row0": 1536;
+  "gym_slots/Setting/gym.slots.<n>.row1": 1537;
+  "gym_slots/Setting/gym.slots.<n>.row2": 1538;
+  "gym_slots/Setting/gym.slots.<n>.row3": 1539;
+  "gym_slots/Setting/gym.slots.<n>.offset": 1540;
+  "gym_slots/Setting/gym.slots.payout": 1541;
+  "tournament_schedule/Setting/tournament_schedule.revision": 1542;
+  "tournament_schedule/Setting/tournament_schedule.phase": 1543;
+  "tournament_schedule/Setting/tournament_schedule.title": 1544;
+  "tournament_schedule/Setting/tournament_schedule.pack_cups": 1545;
+  "tournament_schedule/Setting/tournament_schedule.column": 1546;
+  "tournament_schedule/Setting/tournament_schedule.row": 1547;
+  "tournament_schedule/Setting/tournament_schedule.day.<n>": 1548;
+  "tournament_schedule/Setting/tournament_schedule.cell.<n>.<n>.grade": 1549;
+  "tournament_schedule/Setting/tournament_schedule.cell.<n>.<n>.state": 1550;
+  "tournament_schedule/Setting/tournament_schedule.info.rows": 1551;
+  "tournament_schedule/Setting/tournament_schedule.info.<n>.runs": 1552;
+  "tournament_schedule/Setting/tournament_schedule.info.<n>.run.<n>.text": 1553;
+  "tournament_schedule/Setting/tournament_schedule.info.<n>.run.<n>.color": 1554;
+  "tournament_schedule/Setting/tournament_schedule.talk.rows": 1555;
+  "tournament_schedule/Setting/tournament_schedule.talk.<n>.runs": 1556;
+  "tournament_schedule/Setting/tournament_schedule.talk.<n>.run.<n>.text": 1557;
+  "tournament_schedule/Setting/tournament_schedule.talk.<n>.run.<n>.color": 1558;
+  "tournament_schedule/Setting/tournament_schedule.talk_cursor": 1559;
+  "tournament_bracket/Setting/tournament_bracket.revision": 1560;
+  "tournament_bracket/Setting/tournament_bracket.phase": 1561;
+  "tournament_bracket/Setting/tournament_bracket.fade": 1562;
+  "tournament_bracket/Setting/tournament_bracket.card": 1563;
+  "tournament_bracket/Setting/tournament_bracket.shade": 1564;
+  "tournament_bracket/Setting/tournament_bracket.intro": 1565;
+  "tournament_bracket/Setting/tournament_bracket.blackout": 1566;
+  "tournament_bracket/Setting/tournament_bracket.board": 1567;
+  "tournament_bracket/Setting/tournament_bracket.card_src": 1568;
+  "tournament_bracket/Setting/tournament_bracket.cup": 1569;
+  "tournament_bracket/Setting/tournament_bracket.label": 1570;
+  "tournament_bracket/Setting/tournament_bracket.slot.<n>.name": 1571;
+  "tournament_bracket/Setting/tournament_bracket.slot.<n>.x": 1572;
+  "tournament_bracket/Setting/tournament_bracket.slot.<n>.y": 1573;
+  "tournament_bracket/Setting/tournament_bracket.slot.<n>.src": 1574;
+  "tournament_bracket/Setting/tournament_bracket.slot.<n>.rect": 1575;
+  "tournament_bracket/Setting/tournament_bracket.slot.<n>.flip": 1576;
+  "tournament_bracket/Setting/tournament_bracket.shots": 1577;
+  "tournament_bracket/Setting/tournament_bracket.shot.<n>.x": 1578;
+  "tournament_bracket/Setting/tournament_bracket.shot.<n>.y": 1579;
+  "tournament_bracket/Setting/tournament_bracket.shot.<n>.src": 1580;
+  "tournament_bracket/Setting/tournament_bracket.shot.<n>.rect": 1581;
+  "tournament_bracket/Setting/tournament_bracket.shot.<n>.flip": 1582;
+  "tournament_bracket/Setting/tournament_bracket.shot.<n>.doubled": 1583;
+  "tournament_bracket/Setting/tournament_bracket.flashes": 1584;
+  "tournament_bracket/Setting/tournament_bracket.flash.<n>.x": 1585;
+  "tournament_bracket/Setting/tournament_bracket.flash.<n>.y": 1586;
+  "tournament_bracket/Setting/tournament_bracket.flash_src": 1587;
+  "tournament_bracket/Setting/tournament_bracket.flash_rect": 1588;
+  "curling_hud/Setting/curling_hud.score_0_tens": 1589;
+  "curling_hud/Setting/curling_hud.score_0_units": 1590;
+  "curling_hud/Setting/curling_hud.score_1_tens": 1591;
+  "curling_hud/Setting/curling_hud.score_1_units": 1592;
+  "curling_hud/Setting/curling_hud.second": 1593;
+  "curling_hud/Setting/curling_hud.ready": 1594;
+  "curling_hud/Setting/curling_hud.gauge_team": 1595;
+  "curling_hud/Setting/curling_hud.chevrons": 1596;
+  "curling_hud/Setting/curling_hud.hand_team": 1597;
+  "curling_hud/Setting/curling_hud.hand_row": 1598;
+  "curling_hud/Setting/curling_hud.prompt": 1599;
+  "curling_hud/Setting/curling_hud.hint_name": 1600;
+  "curling_hud/Setting/curling_hud.hint_1": 1601;
+  "curling_hud/Setting/curling_hud.hint_2": 1602;
+  "curling_hud/Setting/curling_hud.hint_3": 1603;
+  "curling_hud/Setting/curling_recruit.revision": 1604;
+  "curling_hud/Setting/curling_recruit.shown": 1605;
+  "curling_hud/Setting/curling_recruit.player": 1606;
+  "curling_hud/Setting/curling_recruit.opponent": 1607;
+  "curling_hud/Setting/curling_recruit.player_throws": 1608;
+  "curling_hud/Setting/curling_recruit.opponent_throws": 1609;
+  "curling_hud/Setting/curling_recruit.perfect": 1610;
+  "curling_hud/Setting/curling_cup.shown": 1611;
+  "curling_hud/Setting/curling_cup.standings": 1612;
+  "curling_hud/Setting/curling_cup.name": 1613;
+  "curling_hud/Setting/curling_cup.match": 1614;
+  "curling_hud/Setting/curling_cup.matches": 1615;
+  "curling_hud/Setting/curling_cup.rows": 1616;
+  "curling_hud/Setting/curling_cup.row.<n>.team": 1617;
+  "curling_hud/Setting/curling_cup.row.<n>.won": 1618;
+  "curling_hud/Setting/curling_cup.row.<n>.points": 1619;
+  "curling_hud/Setting/curling_cup.result": 1620;
+  "curling_hud/Setting/curling_cup.next": 1621;
+  "save_indicator/Setting/save_indicator.shown": 1622;
+  "evolution_notice/Setting/evolution.active": 1623;
+  "lives_box/Setting/lives_box.shown": 1624;
+  "partner_menu/Setting/partner.meter.count": 1625;
+  "field_numbers/Setting/field.numbers": 1626;
+  "field_numbers/Setting/field.numbers.revision": 1627;
+  "egg_box/Setting/egg_box_eggs": 1628;
+  "egg_box/Setting/egg_box_egg_1_shell": 1629;
+  "egg_box/Setting/egg_box_egg_1_icon": 1630;
+  "egg_box/Setting/egg_box_egg_2_shell": 1631;
+  "egg_box/Setting/egg_box_egg_2_icon": 1632;
+  "egg_box/Setting/egg_box_egg_3_shell": 1633;
+  "egg_box/Setting/egg_box_egg_3_icon": 1634;
+  "egg_box/Setting/egg_box_egg_4_shell": 1635;
+  "egg_box/Setting/egg_box_egg_4_icon": 1636;
+  "egg_box/Setting/egg_box_egg_5_shell": 1637;
+  "egg_box/Setting/egg_box_egg_5_icon": 1638;
+  "egg_box/Setting/egg_box_egg_6_shell": 1639;
+  "egg_box/Setting/egg_box_egg_6_icon": 1640;
+  "egg_box/Setting/egg_box_egg_7_shell": 1641;
+  "egg_box/Setting/egg_box_egg_7_icon": 1642;
+  "egg_box/Setting/egg_box_egg_8_shell": 1643;
+  "egg_box/Setting/egg_box_egg_8_icon": 1644;
+  "fishing_bait/Setting/fishing_baits": 1645;
+  "fishing_bait/Setting/fishing_bait_name.<n>": 1646;
+  "fishing_bait/Setting/fishing_bait_count.<n>": 1647;
+  "fishing_hud/Setting/fishing_hud.tension": 1648;
 }

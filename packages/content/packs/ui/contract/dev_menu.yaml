@@ -23,3 +23,40 @@ entries:
     name: "free_exploration"
     value: Boolean
     summary: "Free exploration: the hidden menu's switch."
+  - kind: Setting
+    name: "dev_menu.game"
+    value: Boolean
+    summary: "Whether a game is open; over the title only the switches show."
+  - kind: Setting
+    name: "dev_menu.<id>.count"
+    value: Number
+    number: int
+    index: [dev_menu_list]
+    summary: "How many entries a list has."
+  - kind: Setting
+    name: "dev_menu.<id>.<n>.id"
+    value: Text
+    index: [dev_menu_list, any]
+    summary: "An entry's id."
+  - kind: Setting
+    name: "dev_menu.<id>.<n>.name"
+    value: Text
+    text: key
+    index: [dev_menu_list, any]
+    summary: "The text key of its name."
+  - kind: Setting
+    name: "dev_menu.<id>.<n>.form"
+    value: Text
+    text: key
+    index: [dev_menu_list, any]
+    summary: "The text key that tells the entry from another with its name, with {name} and {number}; empty for the name alone."
+  - kind: Setting
+    name: "dev_menu.<id>.<n>.number"
+    value: Number
+    number: int
+    index: [dev_menu_list, any]
+    summary: "The number that fills {number} in that text key."
+  - kind: Setting
+    name: "dev_assets_banner"
+    value: Boolean
+    summary: "Whether the banner that says the game runs on stand-in assets shows."

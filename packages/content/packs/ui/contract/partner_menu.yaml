@@ -295,3 +295,8 @@ entries:
     name: "favorite_food"
     value: Boolean
     summary: "The partner's favorite food."
+  - kind: Setting
+    name: "partner.meter.count"
+    value: Number
+    number: int
+    summary: "How many need meters the partner has."

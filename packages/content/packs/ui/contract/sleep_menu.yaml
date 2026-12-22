@@ -13,3 +13,14 @@ entries:
     name: "sleep_wake"
     value: None
     summary: "Wakes the partner while the box waits for the night to pass."
+  - kind: Setting
+    name: "sleep_menu.waiting"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether the player waits for the co-op game's morning instead of choosing."
+  - kind: Setting
+    name: "sleep_menu.wait_seconds"
+    value: Number
+    unit: seconds
+    tiers: [T1, T2, T3]
+    summary: "How long until that morning; -1 when it is not known."

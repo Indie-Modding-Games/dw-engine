@@ -5,3 +5,123 @@ entries:
     name: "merit_shop_action"
     value: Text
     summary: "A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen."
+  - kind: Setting
+    name: "merit_shop.revision"
+    value: Number
+    number: int
+    summary: "Goes up each time what is below changes."
+  - kind: Setting
+    name: "merit_shop.phase"
+    value: Text
+    text: enum
+    set: merit_shop_phase
+    summary: "The step the exchange is on: closed, greeting, choice, card_list, card_worth, card_choice, item_list, item_choice, card_amount or item_amount."
+  - kind: Setting
+    name: "merit_shop.list"
+    value: Text
+    summary: "What the list shows: cards, items or empty for no list."
+  - kind: Setting
+    name: "merit_shop.speaker"
+    value: Text
+    text: key
+    summary: "The text key of the shopkeeper's name; empty while the player chooses."
+  - kind: Setting
+    name: "merit_shop.player"
+    value: Text
+    summary: "The player's name while the player chooses; empty otherwise."
+  - kind: Setting
+    name: "merit_shop.line_key"
+    value: Text
+    text: key
+    summary: "The text key of what is said."
+  - kind: Setting
+    name: "merit_shop.shopvar"
+    value: Number
+    number: int
+    summary: "What the picked card is worth, for the line's {shopvar}."
+  - kind: Setting
+    name: "merit_shop.choice"
+    value: Number
+    number: int
+    summary: "The answer the cursor is on, from 0."
+  - kind: Setting
+    name: "merit_shop.points_shown"
+    value: Boolean
+    summary: "Whether the points box shows."
+  - kind: Setting
+    name: "merit_shop.points_key"
+    value: Text
+    text: key
+    summary: "The text key of the points' name."
+  - kind: Setting
+    name: "merit_shop.points"
+    value: Number
+    number: int
+    summary: "The merit points the player has."
+  - kind: Setting
+    name: "merit_shop.total"
+    value: Number
+    number: int
+    summary: "How many rows the list has."
+  - kind: Setting
+    name: "merit_shop.held"
+    value: Number
+    number: int
+    summary: "How many of those rows hold a card or an item."
+  - kind: Setting
+    name: "merit_shop.top"
+    value: Number
+    number: int
+    summary: "The first row shown."
+  - kind: Setting
+    name: "merit_shop.cursor"
+    value: Number
+    number: int
+    summary: "The row of those shown the cursor is on."
+  - kind: Setting
+    name: "merit_shop.row.<n>.name"
+    value: Text
+    index: [6]
+    summary: "What a shown row holds: a card's name, already in the language, or an item's text key."
+  - kind: Setting
+    name: "merit_shop.row.<n>.value"
+    value: Number
+    number: int
+    index: [6]
+    summary: "How many copies of the card the player has, or the item's price in points."
+  - kind: Setting
+    name: "merit_shop.row.<n>.rarity"
+    value: Number
+    number: int
+    index: [6]
+    summary: "The card's rarity; -1 for none."
+  - kind: Setting
+    name: "merit_shop.row.<n>.stuck"
+    value: Boolean
+    index: [6]
+    summary: "Whether it cannot be picked."
+  - kind: Setting
+    name: "merit_shop.row.<n>.icon"
+    value: Text
+    text: asset
+    index: [6]
+    summary: "The item's icon image; empty for none."
+  - kind: Setting
+    name: "merit_shop.row.<n>.icon_rect"
+    value: Text
+    index: [6]
+    summary: "The icon's part of that image."
+  - kind: Setting
+    name: "merit_shop.amount.name"
+    value: Text
+    summary: "What the amount box trades, as in the rows."
+  - kind: Setting
+    name: "merit_shop.amount.value"
+    value: Number
+    number: int
+    summary: "The amount chosen."
+  - kind: Setting
+    name: "merit_shop.amount.most"
+    value: Number
+    number: int
+    summary: "The largest amount."

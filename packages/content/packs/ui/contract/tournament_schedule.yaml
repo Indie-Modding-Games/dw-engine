@@ -5,3 +5,87 @@ entries:
     name: "tournament_schedule_action"
     value: Text
     summary: "A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen."
+  - kind: Setting
+    name: "tournament_schedule.revision"
+    value: Number
+    number: int
+    summary: "Goes up each time what is below changes."
+  - kind: Setting
+    name: "tournament_schedule.phase"
+    value: Text
+    text: enum
+    set: schedule_phase
+    summary: "The step the registration is on: closed, schedule, peek, question or choice."
+  - kind: Setting
+    name: "tournament_schedule.title"
+    value: Text
+    summary: "The schedule's title, already in the language."
+  - kind: Setting
+    name: "tournament_schedule.pack_cups"
+    value: Boolean
+    summary: "Whether the packs add cups, listed on their own page."
+  - kind: Setting
+    name: "tournament_schedule.column"
+    value: Number
+    number: int
+    summary: "The column the cursor is on."
+  - kind: Setting
+    name: "tournament_schedule.row"
+    value: Number
+    number: int
+    summary: "The row the cursor is on."
+  - kind: Setting
+    name: "tournament_schedule.day.<n>"
+    value: Text
+    summary: "The day over a column."
+  - kind: Setting
+    name: "tournament_schedule.cell.<n>.<n>.grade"
+    value: Text
+    summary: "The grade of the cup in a cell, by column and row; empty for none."
+  - kind: Setting
+    name: "tournament_schedule.cell.<n>.<n>.state"
+    value: Text
+    summary: "How the cell is: open, closed, overlevel (the partner is too strong) or empty."
+  - kind: Setting
+    name: "tournament_schedule.info.rows"
+    value: Number
+    number: int
+    summary: "How many lines the box with the cup's text has."
+  - kind: Setting
+    name: "tournament_schedule.info.<n>.runs"
+    value: Number
+    number: int
+    summary: "How many pieces of one colour a line has."
+  - kind: Setting
+    name: "tournament_schedule.info.<n>.run.<n>.text"
+    value: Text
+    summary: "A piece's text, already in the language."
+  - kind: Setting
+    name: "tournament_schedule.info.<n>.run.<n>.color"
+    value: Number
+    number: int
+    summary: "A piece's colour."
+  - kind: Setting
+    name: "tournament_schedule.talk.rows"
+    value: Number
+    number: int
+    summary: "How many lines the box with the question has."
+  - kind: Setting
+    name: "tournament_schedule.talk.<n>.runs"
+    value: Number
+    number: int
+    summary: "How many pieces of one colour a line has."
+  - kind: Setting
+    name: "tournament_schedule.talk.<n>.run.<n>.text"
+    value: Text
+    summary: "A piece's text, already in the language."
+  - kind: Setting
+    name: "tournament_schedule.talk.<n>.run.<n>.color"
+    value: Number
+    number: int
+    summary: "A piece's colour."
+  - kind: Setting
+    name: "tournament_schedule.talk_cursor"
+    value: Number
+    number: int
+    summary: "The line of the question the cursor is on; -1 for none."

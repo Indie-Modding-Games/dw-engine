@@ -5,3 +5,81 @@ entries:
     name: "discard_action"
     value: Text
     summary: "A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen."
+  - kind: Setting
+    name: "discard.revision"
+    value: Number
+    number: int
+    summary: "Goes up each time what is below changes."
+  - kind: Setting
+    name: "discard.phase"
+    value: Text
+    text: enum
+    set: discard_phase
+    summary: "The step the box is on: closed, list, confirm or description."
+  - kind: Setting
+    name: "discard.total"
+    value: Number
+    number: int
+    summary: "How many items the list has."
+  - kind: Setting
+    name: "discard.top"
+    value: Number
+    number: int
+    summary: "The first row shown."
+  - kind: Setting
+    name: "discard.cursor"
+    value: Number
+    number: int
+    summary: "The row of those shown the cursor is on."
+  - kind: Setting
+    name: "discard.choice"
+    value: Number
+    number: int
+    summary: "The answer the cursor is on: 0 yes, 1 no."
+  - kind: Setting
+    name: "discard.confirm_key"
+    value: Text
+    text: key
+    summary: "The text key of the yes-or-no: the question, then the two answers on one line."
+  - kind: Setting
+    name: "discard.cancellable"
+    value: Boolean
+    summary: "Whether cancel closes the box."
+  - kind: Setting
+    name: "discard.description_key"
+    value: Text
+    text: key
+    summary: "The text key of the described item's text; empty for none."
+  - kind: Setting
+    name: "discard.description_species_key"
+    value: Text
+    text: key
+    summary: "The text key of the name that fills {species} in that text; empty for none."
+  - kind: Setting
+    name: "discard.row.<n>.name"
+    value: Text
+    text: key
+    index: [6]
+    summary: "The text key of the item in a shown row; empty for none."
+  - kind: Setting
+    name: "discard.row.<n>.count"
+    value: Number
+    number: int
+    index: [6]
+    summary: "How many of it the bag holds."
+  - kind: Setting
+    name: "discard.row.<n>.choosable"
+    value: Boolean
+    index: [6]
+    summary: "Whether it can be thrown away."
+  - kind: Setting
+    name: "discard.row.<n>.icon"
+    value: Text
+    text: asset
+    index: [6]
+    summary: "Its icon image."
+  - kind: Setting
+    name: "discard.row.<n>.icon_rect"
+    value: Text
+    index: [6]
+    summary: "The icon's part of that image."

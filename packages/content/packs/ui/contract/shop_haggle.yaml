@@ -13,3 +13,227 @@ entries:
     name: "shop_haggle_dismiss"
     value: None
     summary: "Sends the customer away."
+  - kind: Setting
+    name: "shop_haggle.revision"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "Goes up each time what is below changes."
+  - kind: Setting
+    name: "shop_haggle.shown"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether a customer is at the counter; the customer's values below come only then."
+  - kind: Setting
+    name: "shop_haggle.tally"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "The profit made so far."
+  - kind: Setting
+    name: "shop_haggle.goal"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "The profit of a perfect line."
+  - kind: Setting
+    name: "shop_haggle.better_pay"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "The profit from which the job pays better."
+  - kind: Setting
+    name: "shop_haggle.joins"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "The profit from which the shopkeeper joins the city."
+  - kind: Setting
+    name: "shop_haggle.bonus"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "The profit from which the job gives its bonus item."
+  - kind: Setting
+    name: "shop_haggle.customer"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "The customer at the counter, from 0."
+  - kind: Setting
+    name: "shop_haggle.customers"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "How many customers the job has."
+  - kind: Setting
+    name: "shop_haggle.species"
+    value: Text
+    text: key
+    tiers: [T1, T2, T3]
+    summary: "The text key of the customer's species."
+  - kind: Setting
+    name: "shop_haggle.species_icon"
+    value: Text
+    text: asset
+    tiers: [T1, T2, T3]
+    summary: "The image that holds the customer's sprite."
+  - kind: Setting
+    name: "shop_haggle.species_icon_rect"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "The sprite's part of that image."
+  - kind: Setting
+    name: "shop_haggle.character"
+    value: Text
+    text: key
+    tiers: [T1, T2, T3]
+    summary: "The text key of the customer's character."
+  - kind: Setting
+    name: "shop_haggle.character_name"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "The character's id, for the skins' classes."
+  - kind: Setting
+    name: "shop_haggle.mood"
+    value: Text
+    text: key
+    tiers: [T1, T2, T3]
+    summary: "The text key of the customer's mood."
+  - kind: Setting
+    name: "shop_haggle.mood_name"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "The mood's id, for the skins' classes."
+  - kind: Setting
+    name: "shop_haggle.patience"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "The offers the customer still takes."
+  - kind: Setting
+    name: "shop_haggle.patience_max"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "The patience the customer came with."
+  - kind: Setting
+    name: "shop_haggle.talked"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether the player already chatted with the customer."
+  - kind: Setting
+    name: "shop_haggle.can_talk"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether the player can chat with the customer now."
+  - kind: Setting
+    name: "shop_haggle.item"
+    value: Text
+    text: key
+    tiers: [T1, T2, T3]
+    summary: "The text key of the item the customer wants."
+  - kind: Setting
+    name: "shop_haggle.item_icon"
+    value: Text
+    text: asset
+    tiers: [T1, T2, T3]
+    summary: "The item's icon image."
+  - kind: Setting
+    name: "shop_haggle.item_icon_rect"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "The icon's part of that image."
+  - kind: Setting
+    name: "shop_haggle.regular_level"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "The row of the regular price."
+  - kind: Setting
+    name: "shop_haggle.regular_price"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "The item's regular price."
+  - kind: Setting
+    name: "shop_haggle.face"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "The face the last offer got; -1 before the first."
+  - kind: Setting
+    name: "shop_haggle.reaction"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "The id of the reaction the last offer got; empty before the first."
+  - kind: Setting
+    name: "shop_haggle.rows"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "How many prices the item has."
+  - kind: Setting
+    name: "shop_haggle.row.<n>.price"
+    value: Number
+    number: int
+    index: [9]
+    tiers: [T1, T2, T3]
+    summary: "A price, from the dearest."
+  - kind: Setting
+    name: "shop_haggle.row.<n>.profit"
+    value: Number
+    number: int
+    index: [9]
+    tiers: [T1, T2, T3]
+    summary: "What selling at it adds to the profit."
+  - kind: Setting
+    name: "shop_haggle.row.<n>.chance"
+    value: Number
+    number: int
+    unit: percent
+    index: [9]
+    tiers: [T1, T2, T3]
+    summary: "How likely the customer is to take it."
+  - kind: Setting
+    name: "shop_haggle.row.<n>.reaction"
+    value: Text
+    index: [9]
+    tiers: [T1, T2, T3]
+    summary: "The id of the likely reaction."
+  - kind: Setting
+    name: "shop_haggle.row.<n>.face"
+    value: Number
+    number: int
+    index: [9]
+    tiers: [T1, T2, T3]
+    summary: "The likely reaction's face."
+  - kind: Setting
+    name: "shop_haggle.row.<n>.offered"
+    value: Boolean
+    index: [9]
+    tiers: [T1, T2, T3]
+    summary: "Whether it was already offered and refused."
+  - kind: Setting
+    name: "shop_haggle.offers"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "How many offers this customer got."
+  - kind: Setting
+    name: "shop_haggle.offer.<n>.price"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "The price of an offer."
+  - kind: Setting
+    name: "shop_haggle.offer.<n>.reaction"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "The id of the reaction it got."
+  - kind: Setting
+    name: "shop_haggle.offer.<n>.face"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "That reaction's face."

@@ -5,3 +5,61 @@ entries:
     name: "jukebox_action"
     value: Text
     summary: "A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen."
+  - kind: Setting
+    name: "jukebox.revision"
+    value: Number
+    number: int
+    summary: "Goes up each time what is below changes."
+  - kind: Setting
+    name: "jukebox.phase"
+    value: Text
+    text: enum
+    set: jukebox_phase
+    summary: "The step the jukebox is on: closed, greeting, list or farewell."
+  - kind: Setting
+    name: "jukebox.speaker"
+    value: Text
+    text: key
+    summary: "The text key of the owner's name; empty for none."
+  - kind: Setting
+    name: "jukebox.line_key"
+    value: Text
+    text: key
+    summary: "The text key of what the owner says."
+  - kind: Setting
+    name: "jukebox.chosen_key"
+    value: Text
+    text: key
+    summary: "The text key of the song that plays, for the owner's line; empty for none."
+  - kind: Setting
+    name: "jukebox.total"
+    value: Number
+    number: int
+    summary: "How many songs the list has."
+  - kind: Setting
+    name: "jukebox.top"
+    value: Number
+    number: int
+    summary: "The first row shown."
+  - kind: Setting
+    name: "jukebox.cursor"
+    value: Number
+    number: int
+    summary: "The row of those shown the cursor is on."
+  - kind: Setting
+    name: "jukebox.row.<n>.number"
+    value: Number
+    number: int
+    index: [6]
+    summary: "The song's number in a shown row; 0 for none."
+  - kind: Setting
+    name: "jukebox.row.<n>.name"
+    value: Text
+    text: key
+    index: [6]
+    summary: "The text key of its name; empty for none."
+  - kind: Setting
+    name: "jukebox.row.<n>.playing"
+    value: Boolean
+    index: [6]
+    summary: "Whether it plays now."

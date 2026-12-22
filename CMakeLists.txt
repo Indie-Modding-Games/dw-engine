@@ -145,7 +145,7 @@ if(BUILD_TESTING)
             WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/packages/tooling/tests)
         set_tests_properties("dev scripts: the oracle on the saved captures diverges where it did"
             PROPERTIES SKIP_RETURN_CODE ${DWE_SKIPPED_TEST_EXIT_CODE} LABELS slow)
-        foreach(check IN ITEMS module_lint clone_check feature_map arch_limits layout_rules)
+        foreach(check IN ITEMS module_lint clone_check contract_names feature_map arch_limits layout_rules)
             add_test(NAME "architecture checks: ${check}"
                 COMMAND ${DWE_PYTHON3} -B -m unittest -v test_${check}
                 WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/packages/tooling/ci/tests)

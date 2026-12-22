@@ -5,3 +5,135 @@ entries:
     name: "item_keeper_action"
     value: Text
     summary: "A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen."
+  - kind: Setting
+    name: "item_keeper.revision"
+    value: Number
+    number: int
+    summary: "Goes up each time what is below changes."
+  - kind: Setting
+    name: "item_keeper.phase"
+    value: Text
+    text: enum
+    set: keeper_phase
+    summary: "The step the keeper is on: closed, ask, choice, windows, description or farewell."
+  - kind: Setting
+    name: "item_keeper.speaker"
+    value: Text
+    text: key
+    summary: "The text key of the keeper's name; empty for none."
+  - kind: Setting
+    name: "item_keeper.line_key"
+    value: Text
+    text: key
+    summary: "The text key of what the keeper says."
+  - kind: Setting
+    name: "item_keeper.choices_key"
+    value: Text
+    text: key
+    summary: "The text key of the yes-or-no's line."
+  - kind: Setting
+    name: "item_keeper.choice"
+    value: Number
+    number: int
+    summary: "The answer the cursor is on, from 0."
+  - kind: Setting
+    name: "item_keeper.side"
+    value: Number
+    number: int
+    summary: "The window the cursor is on: 0 the keeper's, 1 the bag's."
+  - kind: Setting
+    name: "item_keeper.description_key"
+    value: Text
+    text: key
+    summary: "The text key of the described item's text; empty for none."
+  - kind: Setting
+    name: "item_keeper.description_species_key"
+    value: Text
+    text: key
+    summary: "The text key of the name that fills {species} in that text; empty for none."
+  - kind: Setting
+    name: "item_keeper.kept.total"
+    value: Number
+    number: int
+    summary: "How many rows the keeper's window has."
+  - kind: Setting
+    name: "item_keeper.kept.top"
+    value: Number
+    number: int
+    summary: "Its first row shown."
+  - kind: Setting
+    name: "item_keeper.kept.cursor"
+    value: Number
+    number: int
+    summary: "The row of those shown its cursor is on."
+  - kind: Setting
+    name: "item_keeper.kept.<n>.name"
+    value: Text
+    text: key
+    index: [5]
+    summary: "The text key of the item in a shown row of the keeper's window; empty for none."
+  - kind: Setting
+    name: "item_keeper.kept.<n>.count"
+    value: Number
+    number: int
+    index: [5]
+    summary: "How many of it the keeper holds."
+  - kind: Setting
+    name: "item_keeper.kept.<n>.movable"
+    value: Boolean
+    index: [5]
+    summary: "Whether it can go to the bag."
+  - kind: Setting
+    name: "item_keeper.kept.<n>.icon"
+    value: Text
+    text: asset
+    index: [5]
+    summary: "Its icon image."
+  - kind: Setting
+    name: "item_keeper.kept.<n>.icon_rect"
+    value: Text
+    index: [5]
+    summary: "The icon's part of that image."
+  - kind: Setting
+    name: "item_keeper.bag.total"
+    value: Number
+    number: int
+    summary: "How many rows the bag's window has."
+  - kind: Setting
+    name: "item_keeper.bag.top"
+    value: Number
+    number: int
+    summary: "Its first row shown."
+  - kind: Setting
+    name: "item_keeper.bag.cursor"
+    value: Number
+    number: int
+    summary: "The row of those shown its cursor is on."
+  - kind: Setting
+    name: "item_keeper.bag.<n>.name"
+    value: Text
+    text: key
+    index: [5]
+    summary: "The text key of the item in a shown row of the bag's window; empty for none."
+  - kind: Setting
+    name: "item_keeper.bag.<n>.count"
+    value: Number
+    number: int
+    index: [5]
+    summary: "How many of it the bag holds."
+  - kind: Setting
+    name: "item_keeper.bag.<n>.movable"
+    value: Boolean
+    index: [5]
+    summary: "Whether it can go to the keeper."
+  - kind: Setting
+    name: "item_keeper.bag.<n>.icon"
+    value: Text
+    text: asset
+    index: [5]
+    summary: "Its icon image."
+  - kind: Setting
+    name: "item_keeper.bag.<n>.icon_rect"
+    value: Text
+    index: [5]
+    summary: "The icon's part of that image."

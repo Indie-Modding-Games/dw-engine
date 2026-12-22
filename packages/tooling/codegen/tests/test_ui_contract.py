@@ -71,10 +71,11 @@ class GeneratorTests(unittest.TestCase):
         self.assertEqual(entries[2].value, "Table")
         self.assertEqual(entries[2].source, "bird.revision")
 
-    def test_rejects_duplicates_and_unknown_kinds(self) -> None:
+    def test_rejects_duplicates_unknown_kinds_and_half_placeholders(self) -> None:
         twice = SCREEN + '  - kind: Command\n    name: "bird_action"\n    summary: "Again."\n'
         unknown = SCREEN.replace("kind: Setting", "kind: Gadget")
-        for screen in (twice, unknown):
+        half = SCREEN.replace("bird.cursor", "bird.row<n>")
+        for screen in (twice, unknown, half):
             with self.subTest(screen=screen[-40:]), tempfile.TemporaryDirectory() as folder:
                 with self.assertRaises(contract_yaml.ContractYamlError):
                     ui_contract.read_contract(write_contract(Path(folder), screen))

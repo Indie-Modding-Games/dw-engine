@@ -5,3 +5,69 @@ entries:
     name: "new_game_randomizer"
     value: Text
     summary: "A step on the page: toggle:<rule>, learn, paste, reseed and the rest of its buttons."
+  - kind: Setting
+    name: "new_game_randomizer.revision"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "Goes up each time what is below changes."
+  - kind: Setting
+    name: "new_game_randomizer.active"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether anything of the run is randomized."
+  - kind: Setting
+    name: "new_game_randomizer.evolutions"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether the evolutions are."
+  - kind: Setting
+    name: "new_game_randomizer.learn"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "The chance to learn a move after a battle: original, 25, 50, 75 or 100."
+  - kind: Setting
+    name: "new_game_randomizer.starter"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether the first partner is random."
+  - kind: Setting
+    name: "new_game_randomizer.enemies"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether the enemies are."
+  - kind: Setting
+    name: "new_game_randomizer.items"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether the items on the ground are."
+  - kind: Setting
+    name: "new_game_randomizer.drops"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether the enemies' drops are."
+  - kind: Setting
+    name: "new_game_randomizer.seed"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "The run's seed."
+  - kind: Setting
+    name: "new_game_randomizer.code"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "The code that gives the same run to someone else."
+  - kind: Setting
+    name: "new_game_randomizer.editing"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether the seed takes the letters the player types."
+  - kind: Setting
+    name: "new_game_randomizer.draft"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "The seed as typed so far."
+  - kind: Setting
+    name: "new_game_randomizer.invalid"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether what was pasted is not a seed or a code."

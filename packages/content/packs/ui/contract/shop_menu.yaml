@@ -33,3 +33,137 @@ entries:
     name: "shop_back"
     value: Boolean
     summary: "Goes back a step: the amount to the list, the list to the talk."
+  - kind: Setting
+    name: "shop.revision"
+    value: Number
+    number: int
+    summary: "Goes up each time what is below changes."
+  - kind: Setting
+    name: "shop.phase"
+    value: Text
+    text: enum
+    set: shop_phase
+    summary: "The step the shop is on: closed, talk, choice, list, amount or description."
+  - kind: Setting
+    name: "shop.mode"
+    value: Text
+    text: enum
+    set: shop_mode
+    summary: "What the list does: buy or sell."
+  - kind: Setting
+    name: "shop.line_key"
+    value: Text
+    text: key
+    summary: "The text key of the shopkeeper's line."
+  - kind: Setting
+    name: "shop.choice_count"
+    value: Number
+    number: int
+    summary: "How many answers the shopkeeper's question has: 3, or 2 in a shop that only buys."
+  - kind: Setting
+    name: "shop.bits_key"
+    value: Text
+    text: key
+    summary: "The text key of the currency's name."
+  - kind: Setting
+    name: "shop.money"
+    value: Number
+    number: int
+    summary: "The money the player has."
+  - kind: Setting
+    name: "shop.bits_shown"
+    value: Boolean
+    summary: "Whether the money box shows."
+  - kind: Setting
+    name: "shop.saved"
+    value: Number
+    number: int
+    summary: "The money the partner's discount saved."
+  - kind: Setting
+    name: "shop.described"
+    value: Number
+    number: int
+    summary: "The row whose description box is up; -1 for none."
+  - kind: Setting
+    name: "shop.rows"
+    value: Number
+    number: int
+    summary: "How many rows the list has."
+  - kind: Setting
+    name: "shop.row.<n>.name"
+    value: Text
+    text: key
+    summary: "The text key of a row's item."
+  - kind: Setting
+    name: "shop.row.<n>.price"
+    value: Number
+    number: int
+    summary: "What one costs, or what the shop gives for it."
+  - kind: Setting
+    name: "shop.row.<n>.count"
+    value: Number
+    number: int
+    summary: "How many of it the bag holds in the sell list; 0 in the buy list."
+  - kind: Setting
+    name: "shop.row.<n>.owned"
+    value: Number
+    number: int
+    summary: "How many of it the bag holds."
+  - kind: Setting
+    name: "shop.row.<n>.enabled"
+    value: Boolean
+    summary: "Whether it can be bought or sold now."
+  - kind: Setting
+    name: "shop.row.<n>.favorite"
+    value: Boolean
+    summary: "Whether it is the partner's favourite food."
+  - kind: Setting
+    name: "shop.row.<n>.description"
+    value: Text
+    text: key
+    summary: "The text key of its description."
+  - kind: Setting
+    name: "shop.row.<n>.description_species"
+    value: Text
+    text: key
+    summary: "The text key of the name that fills {species} in its description; empty for none."
+  - kind: Setting
+    name: "shop.amount.name"
+    value: Text
+    text: key
+    summary: "The text key of the item in the amount box."
+  - kind: Setting
+    name: "shop.amount.price"
+    value: Number
+    number: int
+    summary: "What one of it costs or gives."
+  - kind: Setting
+    name: "shop.amount.value"
+    value: Number
+    number: int
+    summary: "The amount chosen."
+  - kind: Setting
+    name: "shop.amount.max"
+    value: Number
+    number: int
+    summary: "The largest amount."
+  - kind: Setting
+    name: "shop.amount.step"
+    value: Number
+    number: int
+    summary: "How much a big step changes the amount."
+  - kind: Setting
+    name: "shop.amount.total"
+    value: Number
+    number: int
+    summary: "What the amount costs or gives."
+  - kind: Setting
+    name: "shop.amount.owned"
+    value: Number
+    number: int
+    summary: "How many of it the bag holds."
+  - kind: Setting
+    name: "shop.amount.money_after"
+    value: Number
+    number: int
+    summary: "The money left after the trade."

@@ -1,0 +1,157 @@
+# The cup's bracket (apps/game: tournament_bracket_screen.cpp).
+# Positions are pixels of a 320 x 240 screen, from its middle.
+screen: tournament_bracket
+entries:
+  - kind: Setting
+    name: "tournament_bracket.revision"
+    value: Number
+    number: int
+    rate: frame
+    summary: "Goes up each time what is below changes."
+  - kind: Setting
+    name: "tournament_bracket.phase"
+    value: Text
+    text: enum
+    set: bracket_phase
+    summary: "The step the bracket is on: hidden, intro, board or tail."
+  - kind: Setting
+    name: "tournament_bracket.fade"
+    value: Number
+    number: int
+    rate: frame
+    summary: "How dark the board is, from 0 to 128."
+  - kind: Setting
+    name: "tournament_bracket.card"
+    value: Number
+    number: int
+    rate: frame
+    summary: "How lit the introduction's card is, from 0 to 128."
+  - kind: Setting
+    name: "tournament_bracket.shade"
+    value: Number
+    number: int
+    rate: frame
+    summary: "How dark the introduction's shade is, from 0 to 128."
+  - kind: Setting
+    name: "tournament_bracket.intro"
+    value: Boolean
+    summary: "Whether the introduction shows."
+  - kind: Setting
+    name: "tournament_bracket.blackout"
+    value: Number
+    unit: ratio
+    rate: frame
+    summary: "How black the screen is, from 0 to 1."
+  - kind: Setting
+    name: "tournament_bracket.board"
+    value: Text
+    text: asset
+    summary: "The board's image."
+  - kind: Setting
+    name: "tournament_bracket.card_src"
+    value: Text
+    text: asset
+    summary: "The card's image; empty for none."
+  - kind: Setting
+    name: "tournament_bracket.cup"
+    value: Text
+    summary: "The cup's name, already in the language."
+  - kind: Setting
+    name: "tournament_bracket.label"
+    value: Text
+    summary: "The round's name, already in the language; empty in the introduction."
+  - kind: Setting
+    name: "tournament_bracket.slot.<n>.name"
+    value: Text
+    index: [8]
+    summary: "A fighter's species, already in the language."
+  - kind: Setting
+    name: "tournament_bracket.slot.<n>.x"
+    value: Number
+    unit: px
+    index: [8]
+    rate: frame
+    summary: "Where its sprite is, across."
+  - kind: Setting
+    name: "tournament_bracket.slot.<n>.y"
+    value: Number
+    unit: px
+    index: [8]
+    rate: frame
+    summary: "Where its sprite is, down."
+  - kind: Setting
+    name: "tournament_bracket.slot.<n>.src"
+    value: Text
+    text: asset
+    index: [8]
+    summary: "The image that holds the sprite."
+  - kind: Setting
+    name: "tournament_bracket.slot.<n>.rect"
+    value: Text
+    index: [8]
+    summary: "The sprite's part of that image."
+  - kind: Setting
+    name: "tournament_bracket.slot.<n>.flip"
+    value: Boolean
+    index: [8]
+    summary: "Whether it is drawn mirrored."
+  - kind: Setting
+    name: "tournament_bracket.shots"
+    value: Number
+    number: int
+    summary: "How many shots fly."
+  - kind: Setting
+    name: "tournament_bracket.shot.<n>.x"
+    value: Number
+    unit: px
+    rate: frame
+    summary: "Where a shot is, across."
+  - kind: Setting
+    name: "tournament_bracket.shot.<n>.y"
+    value: Number
+    unit: px
+    rate: frame
+    summary: "Where a shot is, down."
+  - kind: Setting
+    name: "tournament_bracket.shot.<n>.src"
+    value: Text
+    text: asset
+    summary: "The image that holds the shot."
+  - kind: Setting
+    name: "tournament_bracket.shot.<n>.rect"
+    value: Text
+    summary: "The shot's part of that image."
+  - kind: Setting
+    name: "tournament_bracket.shot.<n>.flip"
+    value: Boolean
+    summary: "Whether it is drawn mirrored."
+  - kind: Setting
+    name: "tournament_bracket.shot.<n>.doubled"
+    value: Boolean
+    summary: "Whether it is drawn twice as big."
+  - kind: Setting
+    name: "tournament_bracket.flashes"
+    value: Number
+    number: int
+    summary: "How many flashes show."
+  - kind: Setting
+    name: "tournament_bracket.flash.<n>.x"
+    value: Number
+    number: int
+    unit: px
+    summary: "Where a flash is, across."
+  - kind: Setting
+    name: "tournament_bracket.flash.<n>.y"
+    value: Number
+    number: int
+    unit: px
+    summary: "Where a flash is, down."
+  - kind: Setting
+    name: "tournament_bracket.flash_src"
+    value: Text
+    text: asset
+    summary: "The image that holds the flash."
+  - kind: Setting
+    name: "tournament_bracket.flash_rect"
+    value: Text
+    summary: "The flash's part of that image."

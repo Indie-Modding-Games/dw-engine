@@ -9,3 +9,30 @@ entries:
     name: "new_game_mode_back"
     value: Boolean
     summary: "Leaves the mode list."
+  - kind: Setting
+    name: "new_game_mode.revision"
+    value: Number
+    number: int
+    summary: "Goes up each time the list changes."
+  - kind: Setting
+    name: "new_game_mode.count"
+    value: Number
+    number: int
+    summary: "How many modes there are to choose."
+  - kind: Setting
+    name: "new_game_mode.<n>.id"
+    value: Text
+    index: [6]
+    summary: "The mode's id, sent with new_game_mode."
+  - kind: Setting
+    name: "new_game_mode.<n>.name"
+    value: Text
+    text: key
+    index: [6]
+    summary: "The text key of its name."
+  - kind: Setting
+    name: "new_game_mode.<n>.description"
+    value: Text
+    text: key
+    index: [6]
+    summary: "The text key of its description."

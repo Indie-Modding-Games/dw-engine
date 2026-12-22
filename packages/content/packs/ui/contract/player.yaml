@@ -27,3 +27,8 @@ entries:
     fields: [recruited:text, species:text, total:int, prosperity:int]
     signature: "(): table"
     summary: "The city: recruited, total and prosperity."
+  - kind: Setting
+    name: "player.card.<n>.icon"
+    value: Text
+    text: asset
+    summary: "The card's own icon; empty for the game's."
