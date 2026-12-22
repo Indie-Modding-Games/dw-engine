@@ -167,6 +167,8 @@ files:
   - {path: ui/src/table/DocumentsCalls.hpp, class: A, note: "ui::Backend over the documents extension of a C table (M6)"}
   - {path: ui/src/table/TableCalls.hpp, class: A, note: "the call groups over a backend C table (M5)"}
   - {path: ui/src/table/TableFrame.cpp, class: A, note: "frame calls over the C table (M5)"}
+  - {path: ui/src/table/TableInput.cpp, class: A, note: "the input of a backend without documents (M9)"}
+  - {path: ui/src/table/TableInput.hpp, class: A, note: "the input of a backend without documents (M9)"}
   - {path: ui/src/table/TableInspection.cpp, class: A, note: "inspection calls over the C table dev group (M5)"}
   - {path: ui/src/table/TableLook.cpp, class: A, note: "look and HUD calls over the C table (M5)"}
   - {path: ui/src/table/TableScreens.cpp, class: A, note: "screen and addon calls over the C table (M5)"}

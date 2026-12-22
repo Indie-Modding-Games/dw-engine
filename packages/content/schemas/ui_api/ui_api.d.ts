@@ -3,7 +3,7 @@
 // A name keeps its placeholders: <n> is a whole number, <id> an identifier.
 
 /** The hash of the contract the ids belong to; a UI built for another hash must not start. */
-export type ContractHash = 0x231F6378;
+export type ContractHash = 0xC2FE75EA;
 
 /** The values the game publishes, read by name. */
 export interface Settings {
@@ -201,7 +201,7 @@ export interface Settings {
   "player.chart.<n>.level": number;
   /** The image of a chart cell. */
   "player.chart.<n>.source": string;
-  /** The position of a chart cell and the rectangle of its image (index, x, y, u, v). */
+  /** The position of a chart cell, and the rectangle and palette of its image (index, x, y, u, v, palette). */
   "player.chart.<n>.<id>": number;
   /** A cell a chart cell evolves from; -1 if none. */
   "player.chart.<n>.from.<n>": number;

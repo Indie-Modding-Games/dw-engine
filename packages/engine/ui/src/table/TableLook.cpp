@@ -1,3 +1,5 @@
+#include <DpScale.hpp>
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -51,6 +53,10 @@ void TableLook::resize(int width, int height) {
 void TableLook::setScale(float scale) {
   look_.scale = scale;
   push();
+}
+
+float TableLook::dpRatio() const {
+  return dpRatioFor(look_.width, look_.height, look_.scale);
 }
 
 void TableLook::setTextFont(TextFont font) {

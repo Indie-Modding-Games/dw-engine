@@ -59,9 +59,9 @@ std::string_view TableScreens::screenDocument(std::string_view screen) const {
 }
 
 void TableScreens::setMenuDocument(std::string_view name) {
-  if (const std::optional<std::uint32_t> index = link_->contractScreens->index(name)) {
-    link_->screens().set_menu_screen(link_->backend(), *index);
-  }
+  const std::optional<std::uint32_t> index = name.empty() ? std::nullopt : known(name);
+  link_->input.setMenuOpens(index.has_value());
+  link_->screens().set_menu_screen(link_->backend(), index.value_or(DWE_UI_NO_SCREEN));
 }
 
 void TableScreens::setMenuShut(bool shut) {

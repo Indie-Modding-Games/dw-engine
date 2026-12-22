@@ -28,6 +28,8 @@ endif()
 # pack's addon.yaml names (`backend: <file>`); without, only linked backends run (apps/docs/architecture/modules.md,
 # "Linked backends and libraries").
 set(DWE_UI_BACKENDS "rmlui" CACHE STRING "The UI backends the game links, its default first (rmlui, recording)")
+# Backends of other repositories: name=folder, each with a CMakeLists.txt that makes the target ui_backend_<name>.
+set(DWE_UI_BACKEND_DIRS "$ENV{DWE_UI_BACKEND_DIRS}" CACHE STRING "Folders of UI backends to link (name=folder;...)")
 option(DWE_UI_PLUGINS "Open the backend library a UI pack names" OFF)
 
 if(BUILD_TESTING)

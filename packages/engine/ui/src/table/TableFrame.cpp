@@ -10,61 +10,19 @@
 namespace dwe::ui {
 namespace {
 
-std::int32_t pixels(float value) {
-  return static_cast<std::int32_t>(value);
-}
-
-float exact(float value) {
-  return value;
-}
-
-// The pointer half of an event: `convert` makes the C event's numbers, the wheel's steps go to the
-// two members given.
-template <class Event, class Number>
-void setPointer(Event& made, const UiEvent& event, Number (*convert)(float), Number Event::* wheelX,
-                Number Event::* wheelY) {
-  if (const auto* moved = std::get_if<PointerMoved>(&event)) {
-    made.type = DWE_UI_EV_POINTER_MOVE;
-    made.x = convert(moved->x);
-    made.y = convert(moved->y);
-  } else if (const auto* button = std::get_if<PointerButtonChanged>(&event)) {
-    made.type = button->down ? DWE_UI_EV_POINTER_DOWN : DWE_UI_EV_POINTER_UP;
-    made.button = static_cast<std::uint32_t>(button->button);
-  } else if (const auto* wheel = std::get_if<WheelMoved>(&event)) {
-    made.type = DWE_UI_EV_WHEEL;
-    made.*wheelX = convert(wheel->x);
-    made.*wheelY = convert(wheel->y);
-  }
-}
-
-dwe_ui_event eventOf(const UiEvent& event) {
-  dwe_ui_event made{.size = sizeof(dwe_ui_event),
-                    .type = DWE_UI_EV_FOCUS_LOST,
-                    .x = 0,
-                    .y = 0,
-                    .dx = 0,
-                    .dy = 0,
-                    .button = 0,
-                    .finger = 0,
-                    .text = nullptr,
-                    .text_len = 0};
-  setPointer(made, event, &pixels, &dwe_ui_event::dx, &dwe_ui_event::dy);
-  return made;
-}
-
 std::uint32_t deviceOf(const dwe_ui_host& host) {
   return host.input != nullptr ? host.input->device(host.user) : DWE_UI_DEVICE_KEYBOARD_MOUSE;
 }
 
 dwe_ui_doc_event docEventOf(const UiEvent& event) {
+  const PointerPart part = pointerPartOf(event);
   dwe_ui_doc_event made{.size = sizeof(dwe_ui_doc_event),
-                        .type = DWE_UI_EV_FOCUS_LOST,
-                        .x = 0.0F,
-                        .y = 0.0F,
-                        .button = 0,
+                        .type = part.type,
+                        .x = part.x,
+                        .y = part.y,
+                        .button = part.button,
                         .width = 0,
                         .height = 0};
-  setPointer(made, event, &exact, &dwe_ui_doc_event::x, &dwe_ui_doc_event::y);
   if (const auto* resized = std::get_if<ViewResized>(&event)) {
     made.type = DWE_UI_DOC_EV_RESIZE;
     made.width = resized->width;
@@ -87,12 +45,17 @@ bool TableFrame::handleEvent(const UiEvent& event) {
   if (link_->frame().event == nullptr || std::holds_alternative<ViewResized>(event)) {
     return false;
   }
-  const dwe_ui_event made = eventOf(event);
+  const dwe_ui_event made = link_->input.eventOf(event);
   return link_->frame().event(link_->backend(), &made) != 0;
 }
 
 void TableFrame::tick(double seconds) {
-  link_->frame().tick(link_->backend(), nullptr, 0, deviceOf(*link_->host), seconds);
+  // The documents make their own steps from the host's input.
+  const std::vector<std::uint8_t> steps = link_->docs == nullptr
+                                              ? link_->input.stepsOf(*link_->host, seconds)
+                                              : std::vector<std::uint8_t>{};
+  link_->frame().tick(link_->backend(), steps.data(), static_cast<std::uint32_t>(steps.size()),
+                      deviceOf(*link_->host), seconds);
 }
 
 void TableFrame::forwardSettings() {

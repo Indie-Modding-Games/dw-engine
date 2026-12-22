@@ -21,6 +21,8 @@
 #include <utility>
 #include <vector>
 
+#include "table/TableInput.hpp"
+
 namespace dwe::ui {
 
 // What every group of TableBackend's calls reaches: the backend's table, the host's contract store
@@ -37,6 +39,7 @@ struct TableLink {
   const dwe_ui_documents_api* docs = nullptr;
   // What the UI pack named to get this backend; empty for the game's own choice.
   std::string choice{};
+  TableInput input{};
 
   [[nodiscard]] const dwe_ui_backend_api& api() const { return instance.api(); }
   [[nodiscard]] const dwe_ui_frame_api& frame() const { return instance.frame(); }
@@ -108,7 +111,7 @@ public:
   void resize(int width, int height) override;
   void setScale(float scale) override;
   [[nodiscard]] float scale() const override { return look_.scale; }
-  [[nodiscard]] float dpRatio() const override { return look_.scale; }
+  [[nodiscard]] float dpRatio() const override;
   void setTextFont(TextFont font) override;
   [[nodiscard]] TextFont textFont() const override { return font_; }
   [[nodiscard]] bool fontsDraw(std::string_view /*text*/) const override { return true; }

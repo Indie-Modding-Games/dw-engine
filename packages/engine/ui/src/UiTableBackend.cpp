@@ -11,15 +11,15 @@
 namespace dwe::ui {
 namespace {
 
-dwe_ui_create configOf(const BackendDesc& desc) {
-  constexpr std::string_view Folder = "ui";
+dwe_ui_create configOf(const BackendDesc& desc, const BackendPack& pack) {
+  const std::string_view folder = pack.folder.empty() ? DefaultUiFolder : pack.folder;
   return {.size = sizeof(dwe_ui_create),
           .width = desc.width,
           .height = desc.height,
           .scale = desc.scale,
           .flags = desc.hotReload ? std::uint32_t{DWE_UI_CREATE_HOT_RELOAD} : 0U,
-          .pack_folder = Folder.data(),
-          .pack_folder_len = static_cast<std::uint32_t>(Folder.size()),
+          .pack_folder = folder.data(),
+          .pack_folder_len = static_cast<std::uint32_t>(folder.size()),
           .limits = {}};
 }
 
@@ -32,9 +32,9 @@ const dwe_ui_documents_api* documentsOf(const dwe_ui_backend_api& api) {
 } // namespace
 
 BackendCreate tableBackend(dwe_ui_backend_entry_fn entry, std::shared_ptr<void> library,
-                           std::string choice) {
+                           BackendPack pack) {
   return [entry, library = std::move(library),
-          choice = std::move(choice)](const BackendDesc& desc) -> Result<std::unique_ptr<Backend>> {
+          pack = std::move(pack)](const BackendDesc& desc) -> Result<std::unique_ptr<Backend>> {
     const dwe_ui_host& host = *desc.host;
     auto& state = *static_cast<HostState*>(host.user);
     auto api = ui_backend::Instance::table(entry, host);
@@ -45,7 +45,7 @@ BackendCreate tableBackend(dwe_ui_backend_entry_fn entry, std::shared_ptr<void> 
       return std::unexpected{checked.error()};
     }
     state.contract.crossing.setTyped(((*api)->info.uses_caps & DWE_UI_CAP_TYPED_VALUES) != 0);
-    auto instance = ui_backend::Instance::create(**api, host, configOf(desc));
+    auto instance = ui_backend::Instance::create(**api, host, configOf(desc, pack));
     if (!instance) {
       return std::unexpected{Error{std::move(instance.error())}};
     }
@@ -57,7 +57,7 @@ BackendCreate tableBackend(dwe_ui_backend_entry_fn entry, std::shared_ptr<void> 
                    .answers = &state.contract.answers,
                    .host = &host,
                    .docs = documentsOf(**api),
-                   .choice = choice};
+                   .choice = pack.choice};
     std::unique_ptr<Backend> backend;
     if (link.docs != nullptr) {
       backend = std::make_unique<DocumentsBackend>(std::move(link));

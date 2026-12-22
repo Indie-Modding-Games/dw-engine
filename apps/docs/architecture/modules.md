@@ -249,6 +249,12 @@ caller's buffer is formatted once and served whole on the next call. The
 contract tests (`ui_contract_tests`) send a setting in and expect the command out on the recording backend and on
 RmlUi alike.
 
+A backend without the documents extension gets its input ready to use. `tick` brings the menu steps of the player's
+device (`DWE_UI_NAV_*`), with the repeats of a held direction; Start counts as the menu step while the game has no menu
+to open (`DWE_UI_NO_SCREEN` in `set_menu_screen`). Every pointer event says where the pointer is, and the parts of a
+wheel step add up until they make a whole one. `dwe_ui_create::pack_folder` is the asset folder of the `addon.yaml` that
+asked for the backend (`ui/addons/modern`), or `ui` for the game's own choice: the backend reads its own files there.
+
 ### Answers for a backend {#ui-answers}
 
 `dwe_ui_host::game` also answers the contract's queries and starts its actions, so a backend gets them without Lua and
@@ -285,6 +291,11 @@ a pack's library runs native code), only from a pack on disk, only inside the ad
 the game's version, or one built for another contract (`contract_hash` other than 0 or the game's). A wish that cannot
 be met never stops the game: one line in the log says why, and the default runs instead. The contract tests load a
 small test library on Linux and check every refusal.
+
+A backend that lives in another repository joins the build with `DWE_UI_BACKEND_DIRS`, a CMake list and an environment
+variable of `name=folder` pairs: the folder's `CMakeLists.txt` makes the target `ui_backend_<name>` with the entry
+`dwe_ui_backend_entry_<name>`, and the name joins the linked ones after the default. `dev.sh` mounts each folder
+read-only at its own path, so the paths must be absolute.
 
 `dwe_ui_plugin_smoke [library]` opens a backend's library as the game does, by default the recording backend
 (`recording_backend`) next to the program, sends a setting through it and waits for the command that comes back. It

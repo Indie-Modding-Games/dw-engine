@@ -126,7 +126,8 @@ Result<BackendPlugin> openBackendPlugin(const std::filesystem::path& file) {
 }
 
 BackendWish backendWishOf(const assets::VirtualFileSystem& files, const UiAddon& addon) {
-  BackendWish wish{.backend = addon.backend, .folder = {}, .plugins = false};
+  BackendWish wish{
+      .backend = addon.backend, .folder = {}, .assets = addon.folder, .plugins = false};
   const auto manifest = assets::AssetId::parse(addon.folder + "/" + std::string{UiAddonManifest});
   const assets::AssetSource* source = manifest ? files.resolve(*manifest) : nullptr;
   if (source != nullptr &&
@@ -147,12 +148,13 @@ BackendCreate chooseBackend(std::span<const LinkedBackend> linked, const Backend
       return std::unexpected{failure("the game links no UI backend (DWE_UI_BACKENDS is empty)")};
     }
     const LinkedBackend& fallback = linked.front();
+    const BackendPack pack{.choice = wish.backend, .folder = wish.assets};
     if (wish.backend.empty() || wish.backend == fallback.name) {
-      return tableBackend(fallback.entry, {}, wish.backend)(desc);
+      return tableBackend(fallback.entry, {}, pack)(desc);
     }
     Result<BackendPlugin> wanted = wishedEntry(linked, wish);
     Result<std::unique_ptr<Backend>> made =
-        wanted ? tableBackend(wanted->entry, wanted->library, wish.backend)(desc)
+        wanted ? tableBackend(wanted->entry, wanted->library, pack)(desc)
                : Result<std::unique_ptr<Backend>>{std::unexpected{wanted.error()}};
     if (made) {
       return made;

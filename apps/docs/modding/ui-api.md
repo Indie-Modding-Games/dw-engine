@@ -419,7 +419,7 @@ UI API version: **0.59.0**.
 | `player.chart.<n>.name` | setting | text | The name of a chart cell. |
 | `player.chart.<n>.level` | setting | number | The level of a chart cell. |
 | `player.chart.<n>.source` | setting | text | The image of a chart cell. |
-| `player.chart.<n>.<id>` | setting | number | The position of a chart cell and the rectangle of its image (index, x, y, u, v). |
+| `player.chart.<n>.<id>` | setting | number | The position of a chart cell, and the rectangle and palette of its image (index, x, y, u, v, palette). |
 | `player.chart.<n>.from.<n>` | setting | number | A cell a chart cell evolves from; -1 if none. |
 | `player.chart.<n>.to.<n>` | setting | number | A cell a chart cell evolves into; -1 if none. |
 | `player.chart.detail.<id>.<n>.<n>` | setting | number | The tables of the detail view (lines, colors, sprites, margins). |

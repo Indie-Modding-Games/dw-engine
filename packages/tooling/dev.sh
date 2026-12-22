@@ -265,6 +265,21 @@ if [[ -n "${DWE_DECOMP:-}" ]]; then
   disc_flags+=(-v "$DWE_DECOMP:$DWE_DECOMP:ro" -e DWE_DECOMP)
 fi
 
+# UI backends of other repositories (name=folder;..., docs: modules.md#ui-plugins): read-only, at
+# the same path.
+if [[ -n "${DWE_UI_BACKEND_DIRS:-}" ]]; then
+  IFS=';' read -ra ui_backend_dirs <<<"$DWE_UI_BACKEND_DIRS"
+  for entry in "${ui_backend_dirs[@]}"; do
+    folder="${entry#*=}"
+    if [[ "$folder" != /* || ! -d "$folder" ]]; then
+      echo "dev.sh: DWE_UI_BACKEND_DIRS needs name=absolute folder, not $entry" >&2
+      exit 1
+    fi
+    disc_flags+=(-v "$folder:$folder:ro")
+  done
+  disc_flags+=(-e DWE_UI_BACKEND_DIRS)
+fi
+
 # The main checkout, the folder of the repository's shared git folder; the team's _work sits next to
 # it. Without it the team's protected folders are unknown, so this fails instead of protecting less.
 main_checkout_of_repository() {

@@ -259,6 +259,13 @@ da los bytes del host y los devuelve al terminar, y un texto más largo que el b
 vez y se sirve entero en la siguiente llamada. Los tests del contrato (`ui_contract_tests`) meten un ajuste y
 esperan el comando de vuelta tanto en el backend de grabación como en RmlUi.
 
+Un backend sin la extensión de documentos recibe la entrada lista para usar. `tick` trae los pasos de menú del
+dispositivo del jugador (`DWE_UI_NAV_*`), con las repeticiones de una dirección mantenida; Start cuenta como el paso de
+menú mientras el juego no tiene un menú que abrir (`DWE_UI_NO_SCREEN` en `set_menu_screen`). Cada evento del puntero
+dice dónde está, y las partes de un paso de la rueda se suman hasta hacer uno entero. `dwe_ui_create::pack_folder` es la
+carpeta de assets del `addon.yaml` que pidió el backend (`ui/addons/modern`), o `ui` si lo eligió el juego: ahí lee el
+backend sus archivos.
+
 ### Respuestas para un backend {#ui-answers}
 
 `dwe_ui_host::game` también responde las consultas del contrato y lanza sus acciones, así que un backend las tiene sin
@@ -296,6 +303,11 @@ backend de otra versión mayor de la ABI, uno cuyo rango `ui_api` deja fuera la 
 otro contrato (`contract_hash` distinto de 0 o del del juego). Lo que no se puede cumplir nunca para el juego: una
 línea en el log dice por qué y corre el de serie. Los tests del contrato cargan una biblioteca de prueba pequeña en
 Linux y comprueban cada rechazo.
+
+Un backend que vive en otro repositorio entra en la compilación con `DWE_UI_BACKEND_DIRS`, una lista de CMake y variable
+de entorno de pares `nombre=carpeta`: el `CMakeLists.txt` de la carpeta hace el target `ui_backend_<nombre>` con la
+entrada `dwe_ui_backend_entry_<nombre>`, y el nombre se suma a los enlazados después del de serie. `dev.sh` monta cada
+carpeta en su misma ruta y solo para leer, así que las rutas deben ser absolutas.
 
 `dwe_ui_plugin_smoke [biblioteca]` abre la biblioteca de un backend como lo hace el juego, por defecto el backend de
 grabación (`recording_backend`) junto al programa, le manda un ajuste y espera el comando que vuelve. No necesita
