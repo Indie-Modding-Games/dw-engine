@@ -45,8 +45,8 @@ a newer release is out does not publish (a launcher takes the newest release it 
 
 **It is built once, in the merge queue.** Pull requests go into `main` through the merge queue
 ([Workflow](../../contributing.md#workflow)), which squashes each one onto the newest `main` and runs `ci.yml` on that
-commit before merging it. There the `package (<computer>)` jobs build the real game packages, Linux and Windows always
-and Apple silicon macOS when the change touches the macOS build (the same steps as the `game` job of `release.yml`,
+commit before merging it. There the `package (<computer>)` jobs build the real game packages for Linux and Windows,
+never the Macs' (the same steps as the `game` job of `release.yml`,
 `.github/actions/game-package`), unsigned. The commit that lands on `main` has **the same tree**
 (`git rev-parse <commit>^{tree}`) as the one the queue tested, so the packages are identified by the tree: each
 artifact is called `package-<computer>-<tree>` and carries a `source.json` with the tree, the pull request number, the

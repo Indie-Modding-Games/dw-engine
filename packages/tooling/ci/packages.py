@@ -23,9 +23,8 @@
 
 The merge queue tests a pull request squashed onto main and then moves main to that commit: the
 tree, not the commit, says the packages are main's (an older pull request run built from the same
-tree counts too). The queue builds the Apple silicon package only when the pull request touches the
-macOS build and never the Intel Mac one (ci.yml), so a release promotes the computers the queue built
-and builds the others. `plan` reads GitHub's API through
+tree counts too). The queue never builds the Macs' packages (ci.yml), so a release promotes the
+computers the queue built and builds the others. `plan` reads GitHub's API through
 `gh api` (GH_TOKEN).
 """
 

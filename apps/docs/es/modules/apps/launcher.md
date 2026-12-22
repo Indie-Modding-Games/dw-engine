@@ -51,8 +51,7 @@ publicar cuando ya salió una versión más nueva no publica (un lanzador toma l
 **Se compila una vez, en la cola de fusión.** Los pull requests entran en `main` por la cola de fusión
 ([Flujo de trabajo](../../contributing.md#flujo-de-trabajo)), que aplasta cada uno sobre el `main` más nuevo y corre
 `ci.yml` en ese commit antes de fusionarlo. Ahí los trabajos `package (<ordenador>)` compilan los paquetes del juego
-de verdad, Linux y Windows siempre y macOS Apple silicon cuando el cambio toca la compilación de macOS (los mismos
-pasos que el trabajo `game` de `release.yml`, `.github/actions/game-package`), sin firmar. El commit que llega a
+de verdad para Linux y Windows, nunca los de los Mac (los mismos pasos que el trabajo `game` de `release.yml`, `.github/actions/game-package`), sin firmar. El commit que llega a
 `main` tiene **el mismo árbol** (`git rev-parse <commit>^{tree}`) que el que probó la cola, así que los paquetes se
 identifican por el árbol: cada artefacto se llama `package-<ordenador>-<árbol>` y lleva un `source.json` con el árbol,
 el número del pull request, el commit desde el que se compiló y el SHA-256 del paquete
