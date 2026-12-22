@@ -1,7 +1,7 @@
 #pragma once
 
 #include <LocalizationCatalog.hpp>
-#include <UiContractStore.hpp>
+#include <UiContractState.hpp>
 #include <UiDesc.hpp>
 #include <UiHostFiles.hpp>
 #include <UiHostTables.hpp>
@@ -63,8 +63,7 @@ struct HostState {
   const localization::Catalog* texts;
   InputFeed input;
   RendererGfx gfx;
-  // The settings the game published and what the backend sent back, by the contract's keys.
-  ContractStore contract;
+  ContractState contract;
   std::string error{};
   FileSource source{};
   std::map<const std::uint8_t*, std::vector<std::byte>> reads{};

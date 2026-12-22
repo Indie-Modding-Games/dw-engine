@@ -3,6 +3,7 @@
 #include <Audio.hpp>
 #include <CoreLog.hpp>
 #include <Platform.hpp>
+#include <ScriptAnswers.hpp>
 #include <ScriptEngineCode.hpp>
 #include <Ui.hpp>
 #include <UiAddon.hpp>
@@ -16,26 +17,26 @@
 #include "autotest/Autotest.hpp"
 #include "common.hpp"
 #include "core/settings/UserConfig.hpp"
+#include "core/ui/ScreenAliases.hpp"
 #include "core/ui/SkinCursor.hpp"
 #include "core/ui/UiBackends.hpp"
 #include "core/ui/UiDocuments.hpp"
 #include "dev_assets_banner.hpp"
 #include "options.hpp"
-#include "platform/PlatformShell.hpp"
 #include "player_chart.hpp"
 
 namespace dwe::app {
 
 std::expected<void, int> UiShell::open(const Start& start) {
   platform::Platform& platform = start.platform;
-  const platform::PixelSize size = start.shell.window().pixelSize();
+  const UiStage& stage = start.stage;
   auto ui = ui::createUi(
       {
-          .files = &start.shell.content().files(),
-          .renderer = &start.shell.uiRenderer(),
-          .texts = &start.shell.texts(),
-          .width = size.width,
-          .height = size.height,
+          .files = &stage.files,
+          .renderer = stage.renderer,
+          .texts = &stage.texts,
+          .width = stage.size.width,
+          .height = stage.size.height,
           .scale = start.config.display.uiScale,
           .hotReload = start.options.tuning,
           .clock = [&platform] { return platform.nowSeconds(); },
@@ -45,16 +46,17 @@ std::expected<void, int> UiShell::open(const Start& start) {
           .engineCode = {.scripts = &script::checkEngineScript,
                          .documents = &script::checkEngineDocument},
           .contract = &dwe_ui_contract_table,
+          .screenAliases = ScreenAliases,
+          .answers = &ui_answers::scriptAnswers,
       },
-      ui::chooseBackend(linkedUiBackends(),
-                        startUiBackend(start.shell.content().files(), start.options.safeUi,
-                                       start.config.settings.ui.uiAddon)));
+      ui::chooseBackend(start.backends, startUiBackend(stage.files, start.options.safeUi,
+                                                       start.config.settings.ui.uiAddon)));
   if (!ui) {
     core::logError("{}", ui.error().message);
     return std::unexpected{EXIT_FAILURE};
   }
   ui_ = std::move(*ui);
-  start.shell.display().uiScale = ui_->scale();
+  stage.display.uiScale = ui_->scale();
   return {};
 }
 
@@ -62,7 +64,7 @@ std::expected<void, int> UiShell::create(const Start& start) {
   if (auto opened = open(start); !opened) {
     return opened;
   }
-  const assets::VirtualFileSystem& files = start.shell.content().files();
+  const assets::VirtualFileSystem& files = start.stage.files;
   UserConfig& config = start.config;
   // The skin goes on before the documents load, so they are styled once.
   applyStartUiSkin(*ui_, startUiSkin(start.options.uiSkin, config.settings.ui.uiSkin));
@@ -73,14 +75,13 @@ std::expected<void, int> UiShell::create(const Start& start) {
   }
   loadPlayerChart(*ui_, files);
   loadPlayerMedalsAndCards(*ui_, files);
-  addons_.emplace(
-      *ui_, config.settings, config.file,
-      withLeftOutArchives(ui::findUiAddons(files), start.shell.content().leftOutUiAddonArchives()),
-      start.options.safeUi, &start.shell.loadReport());
+  addons_.emplace(*ui_, config.settings, config.file,
+                  withLeftOutArchives(ui::findUiAddons(files), start.stage.leftOutUiAddons),
+                  start.options.safeUi, &start.stage.loadReport);
   addons_->start();
-  language_.emplace(start.shell.texts(), *ui_, config.settings, config.file);
+  language_.emplace(start.stage.texts, *ui_, config.settings, config.file);
   menuSounds_.emplace(start.sound, files);
-  ui_->setSetting(LanguageSetting, start.shell.texts().language());
+  ui_->setSetting(LanguageSetting, start.stage.texts.language());
   // The original look's title screen asks for the language before the "Press Start" screen
   // (title.language_first; an addition, as a remaster's) until the player has chosen one; an
   // autotest only when its route asks.

@@ -1,5 +1,5 @@
 ---@meta
--- The UI API 0.57.0 (apps/docs/modding/ui-api.md) for the Lua language server. The game
+-- The UI API 0.59.0 (apps/docs/modding/ui-api.md) for the Lua language server. The game
 -- tests write it with DWE_WRITE_API_DOC=1: do not edit it by hand.
 
 ui = {}
@@ -665,8 +665,8 @@ function options.list() end
 ---@return any
 function options.get(name) end
 
---- The value an option takes for a published value, by its rules as options.list() gives them (min and max, values, or on and off): a number rounded and kept from min to max, one of its values, or true or false; its default for any other value.
----@param option table
+--- The value an option (its name, or one of options.list()) takes for a published value, by its rules as options.list() gives them (min and max, values, or on and off): a number rounded and kept from min to max, one of its values, or true or false; its default for any other value.
+---@param option table|string
 ---@param value any
 ---@return any
 function options.value_of(option, value) end

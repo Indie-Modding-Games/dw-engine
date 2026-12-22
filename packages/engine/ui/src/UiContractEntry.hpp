@@ -20,7 +20,7 @@ struct UiApiVersion {
 
   friend constexpr auto operator<=>(const UiApiVersion&, const UiApiVersion&) = default;
 };
-inline constexpr UiApiVersion CurrentUiApiVersion{.major = 0, .minor = 57, .patch = 0};
+inline constexpr UiApiVersion CurrentUiApiVersion{.major = 0, .minor = 59, .patch = 0};
 
 // A version as text: "0.9.0".
 [[nodiscard]] std::string uiApiVersionText(UiApiVersion version);
@@ -134,6 +134,14 @@ struct UiContractEntry {
   UiResult result{};
 };
 
+// A screen the game shows whose entries belong to a namespace other screens use too: what it shows
+// and the names of the ones it uses, separated by ", ".
+struct UiContractScreen {
+  std::string_view name;
+  std::string_view summary;
+  std::string_view uses{};
+};
+
 // Whether a name is one an entry's name covers, placeholders and all.
 [[nodiscard]] bool matchesContractName(std::string_view pattern, std::string_view name);
 
@@ -147,11 +155,13 @@ struct UiContractEntry {
 // editor.
 [[nodiscard]] std::string contractLuaStubs(std::span<const UiContractEntry> contract);
 
-// The contract as the generated part of apps/docs/modding/ui-api.md: the version, then one table
-// per screen.
-[[nodiscard]] std::string contractMarkdown(std::span<const UiContractEntry> contract);
+// The contract as the generated part of apps/docs/modding/ui-api.md: the version, the screens
+// without entries of their own, then one table per screen.
+[[nodiscard]] std::string contractMarkdown(std::span<const UiContractEntry> contract,
+                                           std::span<const UiContractScreen> screens = {});
 
 // The contract as packages/content/schemas/ui_api/ui_api.json, for tools and editors.
-[[nodiscard]] std::string contractJson(std::span<const UiContractEntry> contract);
+[[nodiscard]] std::string contractJson(std::span<const UiContractEntry> contract,
+                                       std::span<const UiContractScreen> screens = {});
 
 } // namespace dwe::ui

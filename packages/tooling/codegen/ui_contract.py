@@ -50,9 +50,22 @@ class Entry:
 
 
 @dataclass(frozen=True)
+class Screen:
+    """A screen the game shows whose entries belong to a namespace other screens use too (uses)."""
+    name: str
+    summary: str
+    uses: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class Contract:
     entries: list[Entry]
     sets: dict[str, contract_fields.IdSet]
+    shown: list[Screen]
+
+    @property
+    def screens(self) -> list[str]:
+        return list(dict.fromkeys([*(entry.screen for entry in self.entries), *(screen.name for screen in self.shown)]))
 
 
 def fail(why: str) -> None:
@@ -104,6 +117,21 @@ def check(entries: list[Entry]) -> None:
         commands.add(entry.name)
 
 
+def read_shown(index: Path, listed: object, entries: list[Entry]) -> list[Screen]:
+    known = {entry.screen for entry in entries}
+    shown: dict[str, Screen] = {}
+    for fields in listed or []:
+        if not isinstance(fields, dict) or set(fields) != {"name", "summary", "uses"}:
+            fail(f"{index}: a screen of `screens:` holds its name, summary and uses: {fields}")
+        name, uses = fields["name"], fields["uses"]
+        if not COMMAND_NAME.match(name) or name in known or name in shown:
+            fail(f"{index}: the screen {name} is declared twice or is not lowercase words joined by _")
+        if not isinstance(uses, list) or set(uses) - known:
+            fail(f"{index}: the screen {name} uses {uses}; each must be a screen file's")
+        shown[name] = Screen(name, fields["summary"], tuple(uses))
+    return list(shown.values())
+
+
 def read_whole_contract(index: Path) -> Contract:
     document = contract_yaml.load(index)
     files = document.get("files")
@@ -115,7 +143,7 @@ def read_whole_contract(index: Path) -> Contract:
         {fields.get("name") for fields in declared if fields.get("kind") == kind}))
     entries = [entry for name in files for entry in read_screen(index.parent / name, sets)]
     check(entries)
-    return Contract(entries, sets)
+    return Contract(entries, sets, read_shown(index, document.get("screens"), entries))
 
 
 def read_contract(index: Path) -> list[Entry]:
@@ -215,7 +243,15 @@ def cpp_entry(entry: Entry) -> str:
     return "    {" + ", ".join(parts) + "},\n"
 
 
-def cpp_table(entries: list[Entry]) -> str:
+def cpp_screen(screen: Screen) -> str:
+    uses = ", ".join(screen.uses)
+    return (f"    {{.name = {cpp_string(screen.name)}, .summary = {cpp_string(screen.summary)}, "
+            f".uses = {cpp_string(uses)}}},\n")
+
+
+def cpp_table(contract: Contract) -> str:
+    entries = contract.entries
+    screens = "".join(cpp_screen(screen) for screen in contract.shown)
     rows = "".join(cpp_entry(entry) for entry in entries)
     fields = "".join(contract_results.cpp_fields(entry.name, entry.result) for entry in entries if entry.result)
     return f"""// {GENERATED}.
@@ -232,6 +268,7 @@ namespace {{
 
 using ui::UiContractEntry;
 using ui::UiContractKind;
+using ui::UiContractScreen;
 using ui::UiResultField;
 using ui::UiValueKind;
 
@@ -239,7 +276,14 @@ using ui::UiValueKind;
 constexpr std::array<UiContractEntry, {len(entries)}> GameEntries{{{{
 {rows}}}}};
 
+constexpr std::array<UiContractScreen, {len(contract.shown)}> GameScreens{{{{
+{screens}}}}};
+
 }} // namespace
+
+std::span<const UiContractScreen> gameUiScreens() {{
+  return GameScreens;
+}}
 
 std::span<const UiContractEntry> gameUiContract() {{
   static const std::vector<UiContractEntry> whole = [] {{
@@ -282,10 +326,18 @@ def write_if_changed(path: Path, text: str) -> None:
 def described_contract(contract: Contract, lock_path: Path) -> tuple[list[contract_c.Described], int]:
     lock = contract_ids.read(lock_path)
     ids = contract_ids.ids_of(lock, contract.entries, pins_of(contract.entries))
-    screens = list(dict.fromkeys(line.screen for line in lock))
+    screens = locked_screens(contract, lock_path)
     described = contract_c.describe(ids, contract.entries, screens, contract.sets)
     retired = [line.id for line in lock if line.retired]
-    return described, contract_c.contract_hash(described, retired, contract.sets)
+    return described, contract_c.contract_hash(described, retired, contract.sets, screens)
+
+
+def locked_screens(contract: Contract, lock_path: Path) -> list[str]:
+    locked = contract_ids.read_screens(lock_path)
+    if contract_ids.updated_screens(locked, contract.screens) != locked:
+        fail("contract.ids lacks a screen of the contract; run "
+             "python3 packages/tooling/codegen/ui_contract.py ids")
+    return locked
 
 
 def pins_of(entries: list[Entry]) -> dict[contract_ids.Key, int]:
@@ -296,10 +348,10 @@ def pins_of(entries: list[Entry]) -> dict[contract_ids.Key, int]:
 def write_cpp(contract: Contract, arguments: argparse.Namespace) -> int:
     contract_c.check_shared_types((ROOT / TYPES_HEADER).read_text(encoding="utf-8"))
     described, hash_value = described_contract(contract, arguments.ids)
-    screens = list(dict.fromkeys(line.screen for line in contract_ids.read(arguments.ids)))
+    screens = contract_ids.read_screens(arguments.ids)
     outputs = {"CommandId.hpp": cpp_header(contract.entries, COMMAND_IDS),
                "OptionId.hpp": cpp_header(contract.entries, OPTION_IDS),
-               "UiContractTable.cpp": cpp_table(contract.entries),
+               "UiContractTable.cpp": cpp_table(contract),
                "dwe_ui_contract.h": contract_c.header(described, screens, hash_value),
                "UiContractDescriptors.cpp": contract_c.desktop_table(described, screens, contract.sets),
                "dwe_ui_contract_t0.c": contract_c.t0_table(described),
@@ -312,12 +364,15 @@ def write_cpp(contract: Contract, arguments: argparse.Namespace) -> int:
 def run_ids(contract: Contract, arguments: argparse.Namespace) -> int:
     lock = contract_ids.read(arguments.ids)
     if not arguments.check:
-        write_if_changed(arguments.ids, contract_ids.text_of(contract_ids.updated(lock, contract.entries,
-                                                                                  pins_of(contract.entries))))
+        screens = contract_ids.updated_screens(contract_ids.read_screens(arguments.ids), contract.screens)
+        lines = contract_ids.updated(lock, contract.entries, pins_of(contract.entries))
+        write_if_changed(arguments.ids, contract_ids.text_of(lines, screens))
         return 0
     contract_ids.ids_of(lock, contract.entries, pins_of(contract.entries))
-    lost = contract_ids.lost_since(contract_ids.read_at(ROOT, arguments.since, arguments.ids), lock) \
-        if arguments.since else []
+    screens = locked_screens(contract, arguments.ids)
+    old = contract_ids.text_at(ROOT, arguments.since, arguments.ids) if arguments.since else ""
+    lost = [*contract_ids.lost_since(contract_ids.parse(old, "contract.ids"), lock),
+            *contract_ids.moved_screens(contract_ids.parse_screens(old, "contract.ids"), screens)]
     for line in lost:
         print(f"ui_contract: contract.ids dropped or renumbered a line of {arguments.since}: {line}",
               file=sys.stderr)
@@ -348,7 +403,8 @@ def run(arguments: argparse.Namespace) -> int:
     if arguments.target == "ts":
         described, hash_value = described_contract(contract, arguments.ids)
         ids = {contract_ids.entry_key(d.entry): d.id for d in described}
-        text = contract_ts.declarations(contract.entries, ids, hash_value, contract.sets)
+        text = contract_ts.declarations(contract.entries, ids, hash_value, contract.sets,
+                                        contract_ids.read_screens(arguments.ids))
         return check_or_write(arguments.out or ROOT / TS_FILE, text, arguments.check, "ts")
     lua = lua_constants(contract.entries)
     return check_or_write(arguments.out or ROOT / LUA_FILE, lua, arguments.check, "lua")

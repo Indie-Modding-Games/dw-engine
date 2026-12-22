@@ -483,7 +483,7 @@ dwe_add_app_core(game_core
         src/versus/match/VersusLoopback.cpp
         src/versus/match/VersusScreen.cpp
         src/weather_ambience.cpp
-    DEPS core platform audio video rhi assets localization animation render signs input input_gamepad input_touch script ui ui_rmlui debug scene ruleset field partner save content session battle inventory screens story evolution gym fishing tournament curling shop_job carer weather modes randomizer versus coop net ui_contract collections modules routing bird_transport_feature species field_feature field_scene shop_job_feature core_feature)
+    DEPS core platform audio video rhi assets localization animation render signs input input_gamepad input_touch script ui ui_rmlui ui_answers debug scene ruleset field partner save content session battle inventory screens story evolution gym fishing tournament curling shop_job carer weather modes randomizer versus coop net ui_contract collections modules routing bird_transport_feature species field_feature field_scene shop_job_feature core_feature)
 
 # The linked UI backends (DWE_UI_BACKENDS) as a table of their static entries (core/ui/UiBackends.hpp).
 set(ui_backend_rmlui dwe::ui_rmlui)
@@ -604,8 +604,9 @@ if(BUILD_TESTING)
     # lodepng: the UI tests' game pack fixture (packages/engine/ui_rmlui/tests) draws its stand-in images.
     find_package(lodepng CONFIG REQUIRED)
     # dwe_test_ui_packs: the classic UI's screens, which the screen tests show over the game pack.
+    # dwe::ui_backend: the recording backend, which the UI shell's test runs on.
     target_link_libraries(dwe_game_tests PRIVATE dwe::game_core dwe_test_main dwe_signal_replay dwe_test_ui_packs
-        lodepng)
+        dwe::ui_backend lodepng)
     # The session's test packs and made-up species (session_fixture.hpp), for the save debug command.
     # The tests' shared fixtures (pause_menu_ui.hpp...) for the tests in subfolders.
     target_include_directories(dwe_game_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests

@@ -12,6 +12,8 @@
 # (per placeholder: the highest <n>, an id set below or any), number (int, real, q16 or q8) and unit, text (key, enum
 # with its set, asset or literal), min and max, rate (frame, change or demand) and tiers (T0 to T3; a screen file's
 # tiers are its entries' default). Each entry's numeric id lives in contract.ids, which only grows.
+# A screen the game shows whose entries belong to a namespace other screens use too is in screens, with the ones it
+# uses, instead of having a file of its own.
 format: 1
 # The identifiers an <id> placeholder or an enum text takes: closed lists (values, or the names of a kind with of) and
 # open sets the game interns at start, with room for max of them.
@@ -116,6 +118,43 @@ id_sets:
     summary: "The steps of the cup registration."
     values: [closed, schedule, peek, question, choice]
 # The screens and namespaces, in the order the reference page lists them.
+screens:
+  - name: story_textbox
+    summary: "The story's text box: what a character says, line by line, and its choices."
+    uses: [story]
+  - name: naming_box
+    summary: "The box that names the player or the partner, with its grid of letters."
+    uses: [naming]
+  - name: pause_box
+    summary: "The word that says the game is paused, in the middle of the picture."
+    uses: []
+  - name: panel_home
+    summary: "The home of the lower half of a folded screen: the date and the menu's entries as touch buttons, while no menu is open there."
+    uses: [clock, pause_menu]
+  - name: care_hud
+    summary: "The carer's level and experience over the field, and what a care task just gave."
+    uses: [carer, field]
+  - name: care_achievements
+    summary: "The carer's achievements and rewards, over the pause menu."
+    uses: [carer]
+  - name: bug_report
+    summary: "The notice that a problem report was written, for a moment."
+    uses: []
+  - name: online_hub
+    summary: "The online menu: the player's profile, the rooms and versus."
+    uses: [online]
+  - name: online_profile
+    summary: "The player's online name, icon and privacy."
+    uses: [online]
+  - name: online_rooms
+    summary: "The public rooms, with the search, the filters and a new room."
+    uses: [online]
+  - name: online_room
+    summary: "The room the player is in: its players, its modes and who is ready."
+    uses: [online, options]
+  - name: online_status
+    summary: "What the connection is doing: joining, waiting or why it failed, with its way out."
+    uses: [online]
 files:
   - contract/hud.yaml
   - contract/pause_menu.yaml

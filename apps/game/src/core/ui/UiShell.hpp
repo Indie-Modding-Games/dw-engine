@@ -2,13 +2,17 @@
 
 #include <MapChangeView.hpp>
 #include <Ui.hpp>
+#include <UiBackendChoice.hpp>
 
 #include <expected>
 #include <memory>
 #include <optional>
+#include <span>
 
 #include "core/skins/UiAddonSetting.hpp"
 #include "core/skins/UiSkinSetting.hpp"
+#include "core/ui/UiBackends.hpp"
+#include "core/ui/UiStage.hpp"
 #include "game_audio.hpp"
 #include "language.hpp"
 #include "text_font_setting.hpp"
@@ -24,7 +28,6 @@ class Audio;
 namespace dwe::app {
 
 class Autotest;
-class PlatformShell;
 struct Options;
 struct UserConfig;
 
@@ -34,11 +37,13 @@ class UiShell {
 public:
   struct Start {
     platform::Platform& platform;
-    PlatformShell& shell;
+    UiStage stage;
     const Options& options;
     UserConfig& config;
     audio::Audio& sound;
     const Autotest* autotest = nullptr;
+    // The first one is the built-in default.
+    std::span<const ui::LinkedBackend> backends = linkedUiBackends();
   };
 
   // Creates the UI with the skin and the documents, its addons and its language.

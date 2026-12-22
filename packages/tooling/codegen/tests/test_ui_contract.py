@@ -93,7 +93,7 @@ class GeneratorTests(unittest.TestCase):
         lua = ui_contract.lua_constants(entries)
         self.assertIn('commands = {\n  BirdAction = "bird_action",\n}', lua)
         self.assertIn('option_ids = {\n  BirdSpeed = "bird_speed",\n}', lua)
-        self.assertIn(r'"The row, \"quoted\" and caf\303\251."', ui_contract.cpp_table(entries))
+        self.assertIn(r'"The row, \"quoted\" and caf\303\251."', ui_contract.cpp_table(ui_contract.Contract(entries, {}, [])))
 
     def test_the_c_codes_match_the_shared_types_header(self) -> None:
         types = (ui_contract.ROOT / ui_contract.TYPES_HEADER).read_text(encoding="utf-8")

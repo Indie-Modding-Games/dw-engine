@@ -200,7 +200,7 @@ its lists to.
 
 ### The C header {#c-header}
 
-`packages/ui_backend` holds the C ABI between the host and a UI backend: `dwe_ui_backend.h` (ABI 1.2, `DWE_UI_ABI`),
+`packages/ui_backend` holds the C ABI between the host and a UI backend: `dwe_ui_backend.h` (ABI 1.3, `DWE_UI_ABI`),
 which includes the host's half `dwe_ui_host.h`, and `dwe_ui_types.h`, the contract's keys, value and entry kinds and
 descriptors, which the generated `dwe_ui_contract.h` includes instead of defining them. All three are plain C99 that any
 module, in C or C++, may include; the `dwe::ui_backend_abi` target only adds their folder. The host's side is
@@ -209,23 +209,28 @@ module, in C or C++, may include; the `dwe::ui_backend_abi` target only adds the
 `dwe_ui_backend_api`: create, destroy and one sub-table per facet of `ui::Backend` (frame, screens, look, hud, addons).
 A backend's entry function (`dwe_ui_backend_entry_fn`) fills it after checking the host's ABI major, caps and contract
 hash. An optional `dwe_ui_dev_api` holds inspection, reload and scripts. Since ABI 1.1 `extension(name)` hands out
-tables a backend adds beyond the facets; `dwe_ui_documents.h` (`dwe_ui_documents_1`) is the one RmlUi gives, the
-calls of `ui::Backend` that speak of documents, skins, fonts and addons by name, so the whole RmlUi surface crosses
-the C header. Since ABI 1.2 the contract table also describes the results of its queries and actions
-(`dwe_ui_result`, `dwe_ui_result_field`; see [results](../modding/ui-api.md#results)). Values cross as `dwe_ui_value`: bool, int,
-Q16.16, double and UTF-8 slices. The T0 profile (`DWE_UI_PROFILE_PS1`) drops doubles and strings. Keys cross as
-`dwe_ui_key`, an entry id and up to three indices. Every struct starts with its `size`, so a minor version only appends.
-`dwe_ui_backend_c99_tests` compiles the header as C99 on both profiles, with its sizes and offsets checked. The
+tables a backend adds beyond the facets; `dwe_ui_documents.h` (`dwe_ui_documents_1`) is the one RmlUi gives, the calls
+of `ui::Backend` that speak of documents, skins, fonts and addons by name, so the whole RmlUi surface crosses the C
+header. Since ABI 1.2 the contract table also describes the results of its queries and actions (`dwe_ui_result`,
+`dwe_ui_result_field`; see [results](../modding/ui-api.md#results)). Values cross as `dwe_ui_value`: bool, int, Q16.16,
+double and UTF-8 slices. The T0 profile (`DWE_UI_PROFILE_PS1`) drops doubles and strings. Keys cross as `dwe_ui_key`, an
+entry id and up to three indices. The arguments a screen opens with come as `dwe_ui_field`s keyed by that screen's
+argument entries, and an event's table as fields whose `key.entry` is the field's place in `result_fields`, from 1.
+Since ABI 1.3 a backend that names `DWE_UI_CAP_TYPED_VALUES` in its `uses_caps` gets text keys, enums, assets, whole and
+fixed point numbers as those kinds: an enum is its place in the entry's id set (`dwe_ui_entry_sets::value_set`), and a
+text key and an asset are ids the host gives (`id_of`, `id_text`). A value that does not fit its kind crosses as it is,
+and any other backend gets texts and doubles as before. Every struct starts with its `size`, so a minor version only
+appends. `dwe_ui_backend_c99_tests` compiles the header as C99 on both profiles, with its sizes and offsets checked. The
 generator fails when the value and entry kinds it names differ from `dwe_ui_types.h`.
 
 `DweUiBackend.hpp` is the C++ side, header-only so a backend outside dwe needs only this folder: helpers for values and
-keys, `OwnedValue` (a value that keeps its text), `refusal` (why a backend may not run on a host) and
-`ui_backend::Instance`, which asks an entry for its table, checks it and creates the backend, and destroys it with
-itself. The `ui_backend` module adds `RecordingBackend`, a backend that draws nothing: it pulls the settings the host
-says changed through the host's contract table, records screens, looks and events, and sends the commands, reports and
-cues a test queued on the next update. Its `eval` scripts queue them by contract name too: `command`, `report`, and
-`echo`, which sends a command with the value a setting had when last pulled. Its log replays on another backend with
-`replay`. Its static entry is `dwe_ui_backend_entry_recording`.
+keys, `OwnedValue` (a value that keeps its text), `plainValue` (the text or the number a typed value stands for),
+`refusal` (why a backend may not run on a host) and `ui_backend::Instance`, which asks an entry for its table, checks it
+and creates the backend, and destroys it with itself. The `ui_backend` module adds `RecordingBackend`, a backend that
+draws nothing: it pulls the settings the host says changed through the host's contract table, records screens, looks and
+events, and sends the commands, reports and cues a test queued on the next update. Its `eval` scripts queue them by
+contract name too: `command`, `report`, and `echo`, which sends a command with the value a setting had when last pulled.
+Its log replays on another backend with `replay`. Its static entry is `dwe_ui_backend_entry_recording`.
 
 `ui::tableBackend(entry)` (`UiTableBackend.hpp`) is what `ui::createUi` takes to run a backend of the C header:
 `ui::Backend` over the table the entry hands out, so the game's calls reach the backend as they reach RmlUi. The
@@ -244,6 +249,31 @@ caller's buffer is formatted once and served whole on the next call. The
 contract tests (`ui_contract_tests`) send a setting in and expect the command out on the recording backend and on
 RmlUi alike.
 
+### Answers for a backend {#ui-answers}
+
+`dwe_ui_host::game` also answers the contract's queries and starts its actions, so a backend gets them without Lua and
+without a second copy of the logic. The `ui_answers` module runs the game pack's `ui/api/*.lua`, the same scripts the
+classic UI's documents load, in a script VM of the host's: their `ui.setting` reads the host's settings, `ui.send`
+queues a command as the backend's own would, and `text` is the game's catalog. `ui` only knows the interface
+(`UiContractAnswers.hpp`); the app hands the maker in `UiDesc::answers`, and without one both calls fail with a message.
+The VM starts the first time a backend asks for something or, for one without the documents extension, a setting
+changes, so the classic UI never pays for it.
+
+The `Ui` closes the contract before it destroys the backend: the answers end and the screens are let go, so a query, an
+action, a command or a report sent from the backend's `destroy` gives 0 and one line in the log. A setting still reads,
+and so do the other host tables.
+
+An answer crosses as rows (`dwe_ui_field`). `key.entry` is the field's place in the contract's `result_fields`, from 1,
+or 0 for the answer itself, and `key.index` its place in each list around it, outermost first, from 0 (the generator
+refuses more than 3 lists one inside the other). A list comes before its items as a `DWE_UI_V_TABLE` row with their
+count, and a record as one with 1; a missing field has no row, and `nil` no rows at all. A query with more rows than the
+caller has room for says how many it needs. An action gives 1 when the game was asked, or 0 and the reason. A table where
+the contract says a value, or the other way round, is an error that names the field.
+
+The same scripts say which settings are events (`event_source`), and the host fires those at a backend without
+documents when the setting changes. The game's tests ask every query and action through the C table, with the settings
+empty and full and with plain and typed values, and compare each with what the documents' Lua gets.
+
 ### Linked backends and libraries {#ui-plugins}
 
 The CMake list `DWE_UI_BACKENDS` (default `rmlui`) names the backends the game links; the first is the built-in
@@ -255,6 +285,13 @@ a pack's library runs native code), only from a pack on disk, only inside the ad
 the game's version, or one built for another contract (`contract_hash` other than 0 or the game's). A wish that cannot
 be met never stops the game: one line in the log says why, and the default runs instead. The contract tests load a
 small test library on Linux and check every refusal.
+
+`dwe_ui_plugin_smoke [library]` opens a backend's library as the game does, by default the recording backend
+(`recording_backend`) next to the program, sends a setting through it and waits for the command that comes back. It
+needs no window, content or sources, so the same program checks the plugin path on Windows: build both with
+`PRESET=windows-cross packages/tooling/dev.sh build --target dwe_ui_plugin_smoke`, copy them to one folder and run it.
+The program links the whole engine, so a PC without a Vulkan driver also needs the `vulkan-1.dll` the build leaves next
+to it.
 
 ## Limits
 

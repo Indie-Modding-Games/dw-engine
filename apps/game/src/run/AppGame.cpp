@@ -126,7 +126,7 @@ std::expected<void, int> publish(AppGame& game, AppCore& core) {
   game.routes.touchOptions->publish();
   ui.setSetting(SaveIndicatorFigureSetting, core.figures.saveFigureLoaded());
   return core.ui.finish({.platform = *core.platform,
-                         .shell = core.shell,
+                         .stage = uiStage(core.shell),
                          .options = core.options,
                          .config = core.config,
                          .sound = *core.sound,

@@ -36,9 +36,6 @@ public:
   [[nodiscard]] std::string name(const dwe_ui_key& key) const;
   // The key every screen's entry of this name shares: the first screen's, the one key() gives.
   [[nodiscard]] dwe_ui_key shared(dwe_ui_key key) const;
-  // A screen's index in the contract's screen list.
-  [[nodiscard]] std::optional<std::uint32_t> screen(std::string_view name) const;
-  [[nodiscard]] std::string_view screenName(std::uint32_t screen) const;
 
 private:
   struct Pattern {

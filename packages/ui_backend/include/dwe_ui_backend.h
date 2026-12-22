@@ -62,7 +62,9 @@ struct dwe_ui_dev_api;
 /* The backend's calls in groups, as the facets of ui::Backend. Every frame, in this order: events,
  * tick per logic tick, update, draw_list. settings_changed comes when the game changed settings: as
  * soon as it does (dwe, so documents see each change in order) or once before update. A name several
- * screens have changes under its first screen's entry; the host answers for any of them. */
+ * screens have changes under its first screen's entry; the host answers for any of them. An event's
+ * fields are those of its result in the contract: a field's key.entry is its place in
+ * result_fields, from 1. */
 typedef struct dwe_ui_frame_api {
   uint32_t size;
   int (*event)(dwe_ui_backend* backend, const dwe_ui_event* event); /* 1 taken */
@@ -80,7 +82,8 @@ typedef struct dwe_ui_frame_api {
   int (*editing_field)(const dwe_ui_backend* backend, dwe_ui_rect* out);
 } dwe_ui_frame_api;
 
-/* Screens, by their index in the contract's screen list. */
+/* Screens, by their index in the contract's screen list. The arguments of `open` have the keys of
+ * that screen's ARGUMENT entries. */
 typedef struct dwe_ui_screen_api {
   uint32_t size;
   int (*open)(dwe_ui_backend* backend, uint32_t screen, int modal, const dwe_ui_field* args,
@@ -102,6 +105,7 @@ typedef struct dwe_ui_look_api {
 /* The typed feeds of the HUD. */
 typedef struct dwe_ui_hud_api {
   uint32_t size;
+  /* The field's grid and the TEXTKEY of its map's name (id_text), 0 for none. */
   void (*minimap)(dwe_ui_backend* backend, const dwe_ui_minimap_grid* grid,
                   uint32_t map_name_key);
   void (*markers)(dwe_ui_backend* backend, const dwe_ui_marker* player,
@@ -125,6 +129,8 @@ typedef struct dwe_ui_backend_api {
   dwe_ui_backend_info info;
   int (*create)(const dwe_ui_host* host, const dwe_ui_create* config, dwe_ui_backend** out,
                 char* error, uint32_t error_cap);
+  /* The host's tables still answer in here and settings read as before, but the game takes nothing
+   * more: query, action, command and report give 0. */
   void (*destroy)(dwe_ui_backend* backend);
   const dwe_ui_frame_api* frame;
   const dwe_ui_screen_api* screens;

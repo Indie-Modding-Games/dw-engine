@@ -109,7 +109,7 @@ void TableLook::push() {
   }
 }
 
-void TableHud::setMinimap(const MinimapGrid& grid, std::string_view /*mapNameKey*/) {
+void TableHud::setMinimap(const MinimapGrid& grid, std::string_view mapNameKey) {
   std::vector<std::uint8_t> cells(grid.cells.size());
   std::ranges::transform(grid.cells, cells.begin(),
                          [](MinimapCell cell) { return static_cast<std::uint8_t>(cell); });
@@ -121,7 +121,8 @@ void TableHud::setMinimap(const MinimapGrid& grid, std::string_view /*mapNameKey
                                  .origin_x_q16 = q16(grid.originX),
                                  .origin_z_q16 = q16(grid.originZ)};
   if (const dwe_ui_hud_api* hud = link_->api().hud; hud != nullptr) {
-    hud->minimap(link_->backend(), &made, 0);
+    hud->minimap(link_->backend(), &made,
+                 link_->crossing->types().id(DWE_UI_V_TEXTKEY, mapNameKey).value_or(0));
   }
 }
 
@@ -152,7 +153,7 @@ void TableHud::setSplit(const ScreenSplit& split) {
 }
 
 void TableHud::setPanelHome(std::string_view name) {
-  home_ = link_->store->keys().screen(name).value_or(0);
+  home_ = link_->contractScreens->index(name).value_or(0);
   pushSplit();
 }
 

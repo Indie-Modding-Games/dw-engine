@@ -14,7 +14,7 @@ DWE_UI_CHECK(draw_scissor, offsetof(dwe_ui_draw, scissor) == 40);
 DWE_UI_CHECK(draw_xform4, offsetof(dwe_ui_draw, xform4) == 64);
 DWE_UI_CHECK(draw_list_draws, offsetof(dwe_ui_draw_list, draws) == 8);
 DWE_UI_CHECK(host_user, offsetof(dwe_ui_host, user) == 16);
-DWE_UI_CHECK(abi_one, DWE_UI_ABI == 0x10002u);
+DWE_UI_CHECK(abi_one, DWE_UI_ABI == 0x10003u);
 DWE_UI_CHECK(slice_bytes, sizeof(dwe_ui_slice) == 2 * sizeof(void*));
 DWE_UI_CHECK(result_bytes, sizeof(dwe_ui_result) == 12);
 DWE_UI_CHECK(result_field_bytes, sizeof(dwe_ui_result_field) == 12 + sizeof(void*) + (sizeof(void*) == 8 ? 4 : 0));

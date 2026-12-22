@@ -1,7 +1,10 @@
 #pragma once
 
 #include <DweUiBackend.hpp>
+#include <UiAnswerDesk.hpp>
 #include <UiBackend.hpp>
+#include <UiContractCrossing.hpp>
+#include <UiContractScreens.hpp>
 #include <UiContractStore.hpp>
 
 #include <dwe_ui_documents.h>
@@ -27,8 +30,13 @@ struct TableLink {
   std::shared_ptr<void> library;
   ui_backend::Instance instance;
   ContractStore* store;
+  const ContractScreens* contractScreens;
+  ContractCrossing* crossing;
+  AnswerDesk* answers;
   const dwe_ui_host* host;
   const dwe_ui_documents_api* docs = nullptr;
+  // What the UI pack named to get this backend; empty for the game's own choice.
+  std::string choice{};
 
   [[nodiscard]] const dwe_ui_backend_api& api() const { return instance.api(); }
   [[nodiscard]] const dwe_ui_frame_api& frame() const { return instance.frame(); }
@@ -68,7 +76,11 @@ private:
 class TableScreens final : public ScreenCalls {
 public:
   explicit TableScreens(TableLink& link) : link_{&link} {}
-  core::Result<void> loadDocument(std::string_view name, const assets::AssetId& document) override;
+  [[nodiscard]] bool takesDocuments() const override { return false; }
+  core::Result<void> loadDocument(std::string_view /*name*/,
+                                  const assets::AssetId& /*document*/) override {
+    return {};
+  }
   void showScreen(std::string_view screen, bool modal, const UiArguments& arguments) override;
   void hideScreen(std::string_view screen) override;
   [[nodiscard]] bool isScreenOpen(std::string_view screen) const override;
@@ -82,8 +94,12 @@ public:
                                 std::span<const std::string> arguments) override;
 
 private:
+  // The screen's index; warns once about one the contract does not name.
+  [[nodiscard]] std::optional<std::uint32_t> known(std::string_view screen);
+
   TableLink* link_;
   std::map<std::string, std::string, std::less<>> documents_;
+  std::set<std::string, std::less<>> unseen_;
 };
 
 class TableLook final : public LookCalls {

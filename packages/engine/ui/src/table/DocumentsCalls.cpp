@@ -335,7 +335,7 @@ std::vector<std::string> DocAddons::uiPlugins() const {
 }
 
 void DocAddons::setAddonCommandFilter(std::function<bool(std::string_view)> filter) {
-  link_->store->setAddonFilter(std::move(filter));
+  link_->store->outbox().setAddonFilter(std::move(filter));
 }
 
 std::string DocInspection::focusedElementId(std::string_view document) const {

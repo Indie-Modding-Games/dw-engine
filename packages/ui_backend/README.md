@@ -6,7 +6,7 @@ C++ wrapper and a recording backend for tests. See [the C header](../../apps/doc
 
 ## Public files
 
-- `dwe_ui_backend.h`: ABI 1.2, the one header a backend includes: the backend's table, grouped like `ui::Backend`, its
+- `dwe_ui_backend.h`: ABI 1.3, the one header a backend includes: the backend's table, grouped like `ui::Backend`, its
   extensions and its entry.
 - `dwe_ui_documents.h`: the documents extension (`dwe_ui_documents_1`): the calls that name documents, skins, fonts and
   addons, so a backend like RmlUi can carry all of `ui::Backend`.
@@ -16,6 +16,8 @@ C++ wrapper and a recording backend for tests. See [the C header](../../apps/doc
 - `RecordingBackend.hpp`: a backend that draws nothing and records: it pulls the settings the host says changed, sends
   the commands, reports and cues a test queued (or its `eval` scripts named) on the next update, and `replay` runs its
   scenario on another backend.
+- `RunningRecording.hpp`: the recording backend for a test that owns only the `Ui`: an entry to link that keeps the
+  instance the game made in reach, and `changedRecording`, an entry with its table changed.
 - `dwe_ui_types.h`: the contract's value and entry kinds, `dwe_ui_key`, `dwe_ui_entry_desc`, the id sets and
   `dwe_ui_contract`.
 

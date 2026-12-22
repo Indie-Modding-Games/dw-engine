@@ -13,6 +13,9 @@ namespace dwe::contract {
 // (CommandId.hpp). apps/docs/modding/ui-api.md is generated from it and checked by a test.
 [[nodiscard]] std::span<const ui::UiContractEntry> gameUiContract();
 
+// The screens the game shows that have no entries of their own (`screens:` of contract.yaml).
+[[nodiscard]] std::span<const ui::UiContractScreen> gameUiScreens();
+
 // Whether an entry of a kind on any screen or namespace declares the name.
 [[nodiscard]] bool declaresName(ui::UiContractKind kind, std::string_view name);
 

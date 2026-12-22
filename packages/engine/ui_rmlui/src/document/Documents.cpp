@@ -70,7 +70,7 @@ bool Documents::isVisible(std::string_view screen) const {
 }
 
 std::size_t Documents::fireEvent(std::string_view event, UiArguments table) {
-  table.insert_or_assign("version", 1.0);
+  table.insert_or_assign("version", UiEventVersion);
   std::size_t ran = 0;
   for (auto& [name, document] : entries) {
     ran += document.element->fireHook(event, table);

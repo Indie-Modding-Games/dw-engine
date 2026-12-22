@@ -2,6 +2,7 @@
 #include <UiContractEntry.hpp>
 
 #include <format>
+#include <ranges>
 
 namespace dwe::ui {
 namespace {
@@ -54,10 +55,34 @@ std::string markdownRow(const UiContractEntry& entry) {
                      contractKindName(entry.kind), valueWord(entry.value), summary);
 }
 
+// The namespaces a screen uses, each as code.
+std::string usedNames(std::string_view uses) {
+  std::string text;
+  for (const auto name : std::views::split(uses, std::string_view{", "})) {
+    text += std::format("{}`{}`", text.empty() ? "" : ", ", std::string_view{name});
+  }
+  return text.empty() ? "—" : text;
+}
+
+std::string markdownScreens(std::span<const UiContractScreen> screens) {
+  if (screens.empty()) {
+    return {};
+  }
+  std::string text = "\n### Screens without entries of their own\n\n"
+                     "| Screen | What it shows | What it uses |\n|---|---|---|\n";
+  for (const UiContractScreen& screen : screens) {
+    text += std::format("| `{}` | {} | {} |\n", screen.name, markdownText(screen.summary),
+                        usedNames(screen.uses));
+  }
+  return text;
+}
+
 } // namespace
 
-std::string contractMarkdown(std::span<const UiContractEntry> contract) {
+std::string contractMarkdown(std::span<const UiContractEntry> contract,
+                             std::span<const UiContractScreen> screens) {
   std::string text = std::format("\nUI API version: **{}**.\n", contractVersionText());
+  text += markdownScreens(screens);
   for (const std::string_view screen : contractScreens(contract)) {
     text += std::format("\n### `{}`\n\n| Name | Kind | Value | What it is |\n|---|---|---|---|\n",
                         screen);

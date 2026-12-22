@@ -6,11 +6,13 @@
 
 #include <dwe_ui_backend.h>
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
 #include <expected>
+#include <span>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -124,6 +126,55 @@ private:
   dwe_ui_value value_ = noValue();
   std::string text_;
 };
+
+// The id sets of an entry; nullptr when it has none.
+[[nodiscard]] inline const dwe_ui_entry_sets* entrySetsOf(const dwe_ui_contract& contract,
+                                                          std::uint16_t entry) {
+  if (contract.size < offsetof(dwe_ui_contract, entry_sets) + sizeof(contract.entry_sets) ||
+      contract.entry_sets == nullptr) {
+    return nullptr;
+  }
+  const std::span rows{contract.entry_sets, contract.entry_sets_count};
+  const auto found = std::ranges::lower_bound(rows, entry, {}, &dwe_ui_entry_sets::entry);
+  return found != rows.end() && found->entry == entry ? &*found : nullptr;
+}
+
+// The id set of an entry's enum value; nullptr when it is no enum.
+[[nodiscard]] inline const dwe_ui_id_set* valueSetOf(const dwe_ui_contract& contract,
+                                                     std::uint16_t entry) {
+  const dwe_ui_entry_sets* sets = entrySetsOf(contract, entry);
+  return sets != nullptr && sets->value_set != 0 ? &contract.id_sets[sets->value_set - 1] : nullptr;
+}
+
+// A value of a kind as the STR or F64 it stands for, for a backend that takes typed values where it
+// wants the text or the number; `set` is an enum's (valueSetOf). The text is the host's.
+[[nodiscard]] inline dwe_ui_value plainValue(const dwe_ui_host& host, const dwe_ui_id_set* set,
+                                             const dwe_ui_value& value) {
+  switch (value.kind) {
+  case DWE_UI_V_INT:
+    return numberValue(value.v.i);
+  case DWE_UI_V_FIXED:
+    return numberValue(value.v.i / 65536.0);
+  case DWE_UI_V_ENUM:
+    return set != nullptr && value.v.u < set->count ? textValue(set->values[value.v.u]) : noValue();
+  case DWE_UI_V_TEXTKEY:
+  case DWE_UI_V_ASSET: {
+    if (value.v.u == 0) {
+      return textValue("");
+    }
+    if (host.game == nullptr ||
+        host.game->size < offsetof(dwe_ui_host_contract, id_text) + sizeof(host.game->id_text) ||
+        host.game->id_text == nullptr) {
+      return noValue();
+    }
+    std::uint32_t length = 0;
+    const char* text = host.game->id_text(host.user, value.kind, value.v.u, &length);
+    return text != nullptr ? textValue({text, length}) : noValue();
+  }
+  default:
+    return value;
+  }
+}
 
 // Writes a message into a caller's error buffer, cut to fit, always ended.
 inline void writeError(std::string_view message, char* out, std::uint32_t capacity) {

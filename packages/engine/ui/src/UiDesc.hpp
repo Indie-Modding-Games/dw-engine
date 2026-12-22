@@ -3,6 +3,7 @@
 #include <AssetId.hpp>
 #include <CoreError.hpp>
 #include <LocalizationCatalog.hpp>
+#include <UiContractAnswers.hpp>
 #include <UiHostTypes.hpp>
 #include <VirtualFileSystem.hpp>
 
@@ -10,6 +11,8 @@
 
 #include <functional>
 #include <optional>
+#include <span>
+#include <string_view>
 
 namespace dwe::ui {
 
@@ -25,6 +28,12 @@ using EngineCodeRule = core::Result<void> (*)(const assets::VirtualFileSystem& f
 struct EngineCodeRules {
   EngineCodeRule scripts = nullptr;
   EngineCodeRule documents = nullptr;
+};
+
+// A screen by the name the game and its documents use, and by its name in the contract.
+struct UiScreenAlias {
+  std::string_view screen;
+  std::string_view contract;
 };
 
 // What the app gives the UI: the services the host offers its backend, and the area it covers.
@@ -54,6 +63,11 @@ struct UiDesc {
   // The game's contract (the generated dwe_ui_contract_table), by which a backend of
   // dwe_ui_backend.h names settings, commands and screens; none for a backend that does not use it.
   const dwe_ui_contract* contract = nullptr;
+  // The screens the contract gives another name than the game's documents do. Must outlive the UI.
+  std::span<const UiScreenAlias> screenAliases{};
+  // What answers a contract backend's queries and actions and fires its events
+  // (ui_answers::scriptAnswers); none for a UI whose backend asks for none.
+  AnswersMaker answers = nullptr;
 };
 
 } // namespace dwe::ui

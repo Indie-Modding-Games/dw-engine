@@ -5,7 +5,6 @@
 #include <Ui.hpp>
 #include <UiCommand.hpp>
 #include <UiDesc.hpp>
-#include <UiTableBackend.hpp>
 
 #include <doctest/doctest.h>
 
@@ -15,7 +14,7 @@
 #include <variant>
 #include <vector>
 
-#include "ContractDesc.hpp"
+#include "OpenTestUi.hpp"
 
 namespace dwe::contract {
 namespace {
@@ -30,13 +29,6 @@ void checkEcho(std::vector<ui::UiCommand> commands) {
   const auto* text = std::get_if<std::string>(&commands.front().value);
   REQUIRE(text != nullptr);
   CHECK(*text == Speaker);
-}
-
-std::unique_ptr<ui::Ui> openUi(const test_support::StandInBasePacks& packs,
-                               dwe_ui_backend_entry_fn entry) {
-  auto made = ui::createUi(descOver(packs.files()), ui::tableBackend(entry));
-  REQUIRE_MESSAGE(made.has_value(), made.error().message);
-  return std::move(*made);
 }
 
 void showProbe(ui::Ui& ui) {

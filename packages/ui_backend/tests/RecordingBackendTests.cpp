@@ -20,29 +20,30 @@ struct ScriptedHost {
   dwe_ui_host host{};
 
   ScriptedHost() {
-    game = {
-        .size = sizeof(dwe_ui_host_contract),
-        .setting =
-            [](void* user, dwe_ui_key key, dwe_ui_value* out) {
-              const auto& self = *static_cast<ScriptedHost*>(user);
-              const auto found = self.settings.find(keyBits(key));
-              if (found == self.settings.end()) {
-                return 0;
-              }
-              *out = found->second.get();
-              return 1;
-            },
-        .command =
-            [](void* user, dwe_ui_key key, const dwe_ui_value* value, int /*addon*/) {
-              static_cast<ScriptedHost*>(user)->commands.emplace_back(key, OwnedValue{*value});
-              return 1;
-            },
-        .report = [](void* /*user*/, dwe_ui_key /*key*/,
-                     const dwe_ui_value* /*value*/) { return 1; },
-        .query = nullptr,
-        .action = nullptr,
-        .cue = [](void* user,
-                  std::uint32_t cue) { static_cast<ScriptedHost*>(user)->cues.push_back(cue); }};
+    game = {.size = sizeof(dwe_ui_host_contract),
+            .setting =
+                [](void* user, dwe_ui_key key, dwe_ui_value* out) {
+                  const auto& self = *static_cast<ScriptedHost*>(user);
+                  const auto found = self.settings.find(keyBits(key));
+                  if (found == self.settings.end()) {
+                    return 0;
+                  }
+                  *out = found->second.get();
+                  return 1;
+                },
+            .command =
+                [](void* user, dwe_ui_key key, const dwe_ui_value* value, int /*addon*/) {
+                  static_cast<ScriptedHost*>(user)->commands.emplace_back(key, OwnedValue{*value});
+                  return 1;
+                },
+            .report = [](void* /*user*/, dwe_ui_key /*key*/,
+                         const dwe_ui_value* /*value*/) { return 1; },
+            .query = nullptr,
+            .action = nullptr,
+            .cue = [](void* user,
+                      std::uint32_t cue) { static_cast<ScriptedHost*>(user)->cues.push_back(cue); },
+            .id_of = nullptr,
+            .id_text = nullptr};
     host.size = sizeof(dwe_ui_host);
     host.abi = Abi;
     host.user = this;

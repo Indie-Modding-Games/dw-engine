@@ -95,7 +95,8 @@ screens, their Lua and the four skins are the classic UI, its own pack `ui_class
   `addon.yaml` names another with `backend:`: a linked backend's name, or a library file next to the `addon.yaml`
   when the game is built with `DWE_UI_PLUGINS`. A backend that is missing or made for another ABI, UI API or contract
   is skipped with one line in the log, and the default runs ([linked backends and
-  libraries](modules.md#ui-plugins)).
+  libraries](modules.md#ui-plugins)). A backend without the documents extension loads none of the UI's documents
+  (`UiScreens::takesDocuments`): the game starts, runs and closes on it, and it gets every screen by its contract id.
 - **The tests.** The engine's own tests use the smallest UI, `packages/testing/ui_test_pack` (one screen and its
   `addon.yaml`). The screen tests show the classic UI from `DWE_UI_PACKS` and link `dwe_test_ui_packs`
   (`packages/testing/support/src/TestSupportUiPacks.hpp`); `DWE_UI_PACKS` and `DWE_GAME_PACK` from the environment

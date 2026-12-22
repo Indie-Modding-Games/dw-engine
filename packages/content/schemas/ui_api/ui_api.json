@@ -1,5 +1,5 @@
 {
-  "version": "0.57.0",
+  "version": "0.59.0",
   "screens": {
     "ui": [
       {"name": "ui.setting", "kind": "function", "value": "any", "summary": "The value of a setting the game publishes; nil if it does not publish it.", "signature": "(name: string): any"},
@@ -753,7 +753,7 @@
     "options": [
       {"name": "options.list", "kind": "query", "value": "table", "summary": "The game's options in order: name, kind (toggle, list, range), label_key, help_key, help_prompt (the action whose control `{key}` in the help names), tab, default, original, values, texts, min, max.", "signature": "(): table", "result": {"fields": [{"name": "name", "value": "text"}, {"name": "kind", "value": "text"}, {"name": "label_key", "value": "text"}, {"name": "help_key", "value": "text"}, {"name": "help_prompt", "value": "text", "optional": true}, {"name": "tab", "value": "text"}, {"name": "default", "value": "any"}, {"name": "original", "value": "any", "optional": true}, {"name": "values", "value": "text", "list": true, "max": 5, "optional": true}, {"name": "texts", "value": "text", "optional": true}, {"name": "min", "value": "integer", "optional": true}, {"name": "max", "value": "integer", "optional": true}], "list": true, "max": 87}},
       {"name": "options.get", "kind": "query", "value": "any", "summary": "An option's value now (or its default value); nil if it does not exist.", "signature": "(name: string): any"},
-      {"name": "options.value_of", "kind": "query", "value": "any", "summary": "The value an option takes for a published value, by its rules as options.list() gives them (min and max, values, or on and off): a number rounded and kept from min to max, one of its values, or true or false; its default for any other value.", "signature": "(option: table, value: any): any"},
+      {"name": "options.value_of", "kind": "query", "value": "any", "summary": "The value an option (its name, or one of options.list()) takes for a published value, by its rules as options.list() gives them (min and max, values, or on and off): a number rounded and kept from min to max, one of its values, or true or false; its default for any other value.", "signature": "(option: table|string, value: any): any"},
       {"name": "options.set", "kind": "action", "value": "boolean", "summary": "Asks to give an option a value; checks the type and the values it accepts, and refuses an option the game fixes.", "signature": "(name: string, value: any): boolean, string?"},
       {"name": "options.variant", "kind": "query", "value": "text", "summary": "The name key of the game variant (the game mode) of the game being played; nil at the title.", "signature": "(): string?"},
       {"name": "options.locked", "kind": "query", "value": "boolean", "summary": "Whether the game being played fixes the option at one value (Classic Enhanced fixes those that change the rules); set refuses it while the game lasts.", "signature": "(name: string): boolean"},
@@ -1255,6 +1255,7 @@
       {"name": "title.resume_coop", "kind": "setting", "value": "boolean", "summary": "Whether the title opens to go back to the co-op lobby."}
     ],
     "save_slots": [
+      {"name": "fresh", "kind": "argument", "value": "boolean", "summary": "The main menu opened the slots (a new game, continue or erase), so they start over."},
       {"name": "choose_slot", "kind": "command", "value": "text", "summary": "The save entry the player chose, to start, load or erase there."},
       {"name": "play_without_saving", "kind": "command", "value": "boolean", "summary": "Starts the new game without a save slot."},
       {"name": "slots_back", "kind": "command", "value": "boolean", "summary": "Leaves the slots for the main menu."},
@@ -1844,5 +1845,19 @@
       {"name": "dev_menu.<id>.<n>.number", "kind": "setting", "value": "number", "summary": "The number that fills {number} in that text key."},
       {"name": "dev_assets_banner", "kind": "setting", "value": "boolean", "summary": "Whether the banner that says the game runs on stand-in assets shows."}
     ]
+  },
+  "screens_without_entries": {
+    "story_textbox": {"summary": "The story's text box: what a character says, line by line, and its choices.", "uses": "story"},
+    "naming_box": {"summary": "The box that names the player or the partner, with its grid of letters.", "uses": "naming"},
+    "pause_box": {"summary": "The word that says the game is paused, in the middle of the picture.", "uses": ""},
+    "panel_home": {"summary": "The home of the lower half of a folded screen: the date and the menu's entries as touch buttons, while no menu is open there.", "uses": "clock, pause_menu"},
+    "care_hud": {"summary": "The carer's level and experience over the field, and what a care task just gave.", "uses": "carer, field"},
+    "care_achievements": {"summary": "The carer's achievements and rewards, over the pause menu.", "uses": "carer"},
+    "bug_report": {"summary": "The notice that a problem report was written, for a moment.", "uses": ""},
+    "online_hub": {"summary": "The online menu: the player's profile, the rooms and versus.", "uses": "online"},
+    "online_profile": {"summary": "The player's online name, icon and privacy.", "uses": "online"},
+    "online_rooms": {"summary": "The public rooms, with the search, the filters and a new room.", "uses": "online"},
+    "online_room": {"summary": "The room the player is in: its players, its modes and who is ready.", "uses": "online, options"},
+    "online_status": {"summary": "What the connection is doing: joining, waiting or why it failed, with its way out.", "uses": "online"}
   }
 }

@@ -176,7 +176,10 @@ void readUiScreens(assets::YamlReader& reader, const AddonParts& parts, UiAddon&
     return;
   }
   if (parts.screens == nullptr) {
-    reader.fail(parts.manifest, messages::UiAddonNeedsScreens);
+    // A backend may draw screens of its own.
+    if (addon.backend.empty()) {
+      reader.fail(parts.manifest, messages::UiAddonNeedsScreens);
+    }
     return;
   }
   const core::YamlNode& screens = *parts.screens;

@@ -56,12 +56,26 @@ files:
   - {path: ui/src/UiBackendHost.cpp, class: A, note: "the host side of a backend: builds the host tables from UiDesc (M3, tables M4)"}
   - {path: ui/src/UiBackendHost.hpp, class: A, note: "the host side of a backend: builds the host tables from UiDesc (M3, tables M4)"}
   - {path: ui/src/UiCommand.hpp, class: A, backend_facing: true, note: "command + cue types"}
+  - {path: ui/src/UiAnswerDesk.cpp, class: A, note: "a C table backend's queries, actions and events (M9)"}
+  - {path: ui/src/UiAnswerDesk.hpp, class: A, note: "a C table backend's queries, actions and events (M9)"}
+  - {path: ui/src/UiContractAnswers.hpp, class: A, note: "what answers queries and actions (M9)"}
   - {path: ui/src/UiContractEntry.cpp, class: A, note: "contract entry types, version"}
   - {path: ui/src/UiContractEntry.hpp, class: A, backend_facing: true, note: "contract entry types, version"}
+  - {path: ui/src/UiContractCrossing.cpp, class: A, note: "the game's named values as a C table backend takes them"}
+  - {path: ui/src/UiContractCrossing.hpp, class: A, note: "the game's named values as a C table backend takes them"}
+  - {path: ui/src/UiContractLookup.cpp, class: A, note: "arguments and result fields of the contract's table by name"}
+  - {path: ui/src/UiContractLookup.hpp, class: A, backend_facing: true, note: "arguments and result fields of the contract's table by name"}
   - {path: ui/src/UiContractKeys.cpp, class: A, note: "contract names to C keys and back for a C table backend (M5)"}
   - {path: ui/src/UiContractKeys.hpp, class: A, backend_facing: true, note: "contract names to C keys and back for a C table backend (M5)"}
-  - {path: ui/src/UiContractStore.cpp, class: A, note: "the settings a C table backend pulls and the commands it pushes (M5)"}
-  - {path: ui/src/UiContractStore.hpp, class: A, note: "the settings a C table backend pulls and the commands it pushes (M5)"}
+  - {path: ui/src/UiContractScreens.cpp, class: A, note: "the contract's screens by name and index, with the game's other names"}
+  - {path: ui/src/UiContractScreens.hpp, class: A, backend_facing: true, note: "the contract's screens by name and index, with the game's other names"}
+  - {path: ui/src/UiContractState.hpp, class: A, note: "the contract's settings, screens and crossing the host keeps together"}
+  - {path: ui/src/UiContractOutbox.cpp, class: A, note: "the commands, reports and cues a C table backend sends (M9)"}
+  - {path: ui/src/UiContractOutbox.hpp, class: A, note: "the commands, reports and cues a C table backend sends (M9)"}
+  - {path: ui/src/UiContractStore.cpp, class: A, note: "the settings a C table backend pulls and its calls by key (M5)"}
+  - {path: ui/src/UiContractStore.hpp, class: A, note: "the settings a C table backend pulls and its calls by key (M5)"}
+  - {path: ui/src/UiContractTypes.cpp, class: A, note: "contract values as their kinds and back (M9)"}
+  - {path: ui/src/UiContractTypes.hpp, class: A, note: "contract values as their kinds and back (M9)"}
   - {path: ui/src/UiContractValue.hpp, class: A, backend_facing: true, note: "UiValue to C value and back (M6)"}
   - {path: ui/src/UiDesc.hpp, class: A, note: "creation params the app gives; the host turns them into host interfaces (M3)"}
   - {path: ui/src/UiDrawList.hpp, class: A, backend_facing: true, note: "the backend-owned draw list the host replays, dwe_ui_draw_list (M4, M5)"}

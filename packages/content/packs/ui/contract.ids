@@ -1,5 +1,6 @@
 # The UI contract's entry ids, written by python3 packages/tooling/codegen/ui_contract.py ids, never by hand:
 # id, screen, kind, name and, for an entry the contract no longer has, retired. Ids only grow and are never reused.
+# After them, the screens with their indices, which only grow too.
 1	hud	Setting	hud.revision
 2	hud	Setting	hud.shown
 3	hud	Setting	hud.clock.year
@@ -1648,3 +1649,84 @@
 1646	fishing_bait	Setting	fishing_bait_name.<n>
 1647	fishing_bait	Setting	fishing_bait_count.<n>
 1648	fishing_hud	Setting	fishing_hud.tension
+1900	save_slots	Argument	fresh
+screen	0	hud
+screen	1	pause_menu
+screen	2	ui_notice
+screen	3	screenshot_notice
+screen	4	stream_notice
+screen	5	software_notice
+screen	6	field_item_notice
+screen	7	award_notice
+screen	8	fishing_notice
+screen	9	save_indicator
+screen	10	evolution_notice
+screen	11	coop_hud
+screen	12	coop_battle
+screen	13	coop_trade
+screen	14	coop_duel
+screen	15	money_box
+screen	16	bird_transport
+screen	17	lives_box
+screen	18	partner_menu
+screen	19	skin_picker
+screen	20	story
+screen	21	dialog
+screen	22	naming
+screen	23	clock
+screen	24	field
+screen	25	partner
+screen	26	bag
+screen	27	player
+screen	28	options
+screen	29	battle
+screen	30	tournament_match
+screen	31	versus
+screen	32	online
+screen	33	carer
+screen	34	weather
+screen	35	main_menu
+screen	36	save_slots
+screen	37	new_game_mode
+screen	38	new_game_rules
+screen	39	new_game_randomizer
+screen	40	sleep_menu
+screen	41	save_machine
+screen	42	egg_box
+screen	43	collections
+screen	44	destination_choice
+screen	45	fishing_bait
+screen	46	world_map
+screen	47	shop_menu
+screen	48	shop_haggle
+screen	49	shop_job_rules
+screen	50	care_menu
+screen	51	card_shop
+screen	52	merit_shop
+screen	53	item_keeper
+screen	54	jukebox
+screen	55	trade_menu
+screen	56	discard_menu
+screen	57	tournament_schedule
+screen	58	ds_settings
+screen	59	touch_layout_editor
+screen	60	tamer_look
+screen	61	dev_menu
+screen	62	gym_stats
+screen	63	gym_slots
+screen	64	tournament_bracket
+screen	65	curling_hud
+screen	66	field_numbers
+screen	67	fishing_hud
+screen	68	story_textbox
+screen	69	naming_box
+screen	70	pause_box
+screen	71	panel_home
+screen	72	care_hud
+screen	73	care_achievements
+screen	74	bug_report
+screen	75	online_hub
+screen	76	online_profile
+screen	77	online_rooms
+screen	78	online_room
+screen	79	online_status
