@@ -13,10 +13,9 @@ name: Release
 #   - promotion (2-4 min): the merge queue already built the game packages (ci.yml's package jobs)
 #     from the tree main now has, since main moves to the very commit the queue tested. plan finds
 #     them (packages/tooling/ci/packages.py) and the publish jobs sign them and publish them as they
-#     are. The queue builds Linux and Windows, and Apple silicon only when the pull request touches
-#     the macOS build;
-#   - build, for the computers without such a package (Apple silicon usually, a merge made without
-#     the queue, a failed or expired package): the game and game-mac jobs build only those here, as
+#     are. The queue builds Linux and Windows, never the Macs;
+#   - build, for the computers without such a package (Apple silicon, a merge made without the
+#     queue, a failed or expired package): the game and game-mac jobs build only those here, as
 #     the package jobs do (~10-12 min for Linux and Windows). A run by hand with "full build" and
 #     the Monday one build every computer, the Intel Mac too.
 # The Intel Mac package is built only by those full builds and when promote.yml makes a release

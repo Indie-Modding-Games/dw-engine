@@ -133,7 +133,7 @@ class FindRun(unittest.TestCase):
         self.assertIsNone(self.find(api))
 
     def test_a_pull_request_without_macos_packages_promotes_the_others(self):
-        # A pull request that does not touch the macOS build has no darwin package jobs at all.
+        # The merge queue has no darwin package jobs.
         api = api_with(only(7, LINUX_RUNNER), {7: run(7)}, {7: jobs(missing=MACOS)})
         found = self.find(api)
         self.assertEqual((found.run, found.platforms, found.pending), (7, LINUX_RUNNER, ()))

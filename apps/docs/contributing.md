@@ -23,7 +23,7 @@
   |---|---|
   | Draft pull request | `linux`: format and lint of the changed files and the debug build (warnings as errors) of the packages the change reaches; `linux-test (1..6)`: their tests, in six parts on six machines; `launcher` and `mapper` when those changed |
   | Pull request ready for review | the same, plus `windows` (the build cross-compiled with clang-cl, tests built but not run), `launcher-version`, `launcher (windows)` and `release-dry-run` when the launcher or the release scripts change, and `perf` when the change touches what it measures or carries the `perf` label |
-  | Merge queue | `package (<computer>)`: the release's game packages for Linux and Windows, and Apple silicon macOS when the change touches the macOS build (the merge publishes those same files), and `launcher-version`. `linux` and `linux-test` run again on the squashed commit only when no run of the pull request passed that very tree (main moved since); `windows` only when no Windows package is built |
+  | Merge queue | `package (<computer>)`: the release's game packages for Linux and Windows (the merge publishes those same files); macOS never holds a merge, and `platform-check.yml` checks it by hand, and `launcher-version`. `linux` and `linux-test` run again on the squashed commit only when no run of the pull request passed that very tree (main moved since); `windows` only when no Windows package is built |
   | Every night (and by hand) | everything on `main`: every test, `perf`, and the launcher's and map editor's checks |
   | Every Monday | `platform-check.yml` (clang-tidy, the documentation site, the tests on a real Windows) and `release.yml`'s full build without publishing, the Intel Mac included |
 

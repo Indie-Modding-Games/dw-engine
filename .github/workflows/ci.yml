@@ -56,8 +56,7 @@ concurrency:
 
 jobs:
   # What the pull request or the merge queue's entry changes: code (anything but the documentation),
-  # the release scripts, the macOS build, whether its merge makes a release, and which jobs this
-  # event runs.
+  # the release scripts, whether its merge makes a release, and which jobs this event runs.
   changes:
     name: changes
     runs-on: ubuntu-24.04
@@ -68,7 +67,6 @@ jobs:
     outputs:
       code: ${{ steps.changes.outputs.code }}
       release-tools: ${{ steps.changes.outputs.release-tools }}
-      macos: ${{ steps.changes.outputs.macos }}
       package-matrix: ${{ steps.changes.outputs.package-matrix }}
       release-scripts: ${{ steps.changes.outputs.release-scripts }}
       release: ${{ steps.changes.outputs.release }}
@@ -119,21 +117,6 @@ jobs:
           release_tools=false
           grep -qE '^(packages/tooling/ci/|packages/tooling/package/|packages/tooling/release_local\.sh$)' <<<"$files" \
             && release_tools=true
-          # What only the macOS packages exercise: their tools and packaging, the toolchains and
-          # dependencies, and the sources and CMake files with a macOS-only branch.
-          macos=false
-          macos_paths='^(\.github/actions/(macos-tools|game-package)/|packages/tooling/package_macos\.sh$|'
-          macos_paths+='packages/tooling/package/(cook_team_packs\.sh|macos_cross_libs\.sh|pak_manifest\.sh|'
-          macos_paths+='third_party_notices\.py|README-macos\.md)$|packages/tooling/package_release\.sh$|packages/tooling/cmake/|'
-          macos_paths+='CMakePresets\.json$|vcpkg\.json$|vendors/vcpkg-ports/|packages/tooling/triplets/|'
-          macos_paths+='apps/game/CMakeLists\.txt$)'
-          grep -qE "$macos_paths" <<<"$files" && macos=true
-          mapfile -t sources < <(grep -E '\.(c|cc|cpp|cxx|h|hh|hpp|m|mm)$|(^|/)CMakeLists\.txt$|\.cmake$' <<<"$files")
-          if [[ "$macos" == false && ${#sources[@]} -gt 0 ]] \
-            && git grep -qE '__APPLE__|__MACH__|TARGET_OS_|(^|[^A-Za-z0-9_])APPLE([^A-Za-z0-9_]|$)' -- "${sources[@]}"; then
-            macos=true
-          fi
-          [[ "$FULL_LABEL" == true ]] && macos=true
           # What the performance budget measures (packages/testing/perf): the start to the main menu
           # (the platform layer, the renderer, the assets, scripts, modules and UI it loads), the
           # simulator's battle frame and the memory of many species, and how they are built. Other
@@ -188,14 +171,12 @@ jobs:
             fi
           fi
           # The package jobs' matrix, in the merge queue only (packages/tooling/ci/packages.py has
-          # each computer's runner): Linux and Windows when the merge makes a release, Apple
-          # silicon when the macOS build changed, even if the merge publishes nothing (a change to
-          # its own actions); empty: none. The Intel Mac package is built by the weekly and the
-          # full builds and on promotion to stable, never for a pull request.
+          # each computer's runner): Linux and Windows when the merge makes a release; empty: none.
+          # Never macOS, whose runners GitHub can be short of: a release adds the Apple silicon
+          # package later, and platform-check.yml checks macOS by hand.
           platforms=()
-          if [[ "$EVENT" == merge_group ]]; then
-            [[ "$release" == true ]] && platforms+=(--platform linux-x86_64 --platform windows-x86_64)
-            [[ "$macos" == true ]] && platforms+=(--platform darwin-aarch64)
+          if [[ "$EVENT" == merge_group && "$release" == true ]]; then
+            platforms+=(--platform linux-x86_64 --platform windows-x86_64)
           fi
           package_matrix=""
           if [[ ${#platforms[@]} -gt 0 ]]; then
@@ -222,7 +203,7 @@ jobs:
           windows="$code"
           [[ "$DRAFT" == true || "$proven" == true ]] && windows=false
           [[ "$EVENT" == merge_group && "$release" == true ]] && windows=false
-          echo "code=$code release-tools=$release_tools macos=$macos" \
+          echo "code=$code release-tools=$release_tools" \
             "release-scripts=$release_scripts release=$release base=$base"
           echo "draft=$DRAFT extras=$extras perf=$perf ui-tests=$ui_tests pr=${pr:-none}"
           echo "tree=$tree proven=$proven windows=$windows"
@@ -232,7 +213,6 @@ jobs:
           {
             echo "code=$code"
             echo "release-tools=$release_tools"
-            echo "macos=$macos"
             echo "package-matrix=$package_matrix"
             echo "release-scripts=$release_scripts"
             echo "release=$release"
@@ -606,15 +586,14 @@ jobs:
   # queue's commit: main moves to that very commit, so release.yml finds these files by its tree
   # and publishes them instead of building them again. Unsigned: only release.yml's publish job
   # holds the key. main's caches are only read here. Linux and Windows when the merge makes a
-  # release, Apple silicon when changes says macos (its package-matrix); release.yml builds the
-  # others.
+  # release (changes' package-matrix); release.yml builds the Macs.
   package:
     name: package (${{ matrix.platform }})
     needs: changes
     if: needs.changes.outputs.package-matrix != '' && github.event_name == 'merge_group'
     strategy:
       fail-fast: false
-      # The computers, their runners and the macOS timeouts: packages/tooling/ci/packages.py's JOBS.
+      # The computers, their runners and their timeouts: packages/tooling/ci/packages.py's JOBS.
       matrix: ${{ fromJSON(needs.changes.outputs.package-matrix) }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: ${{ matrix.timeout || 90 }}
