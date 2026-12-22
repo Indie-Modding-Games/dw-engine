@@ -1,0 +1,18 @@
+# The names contract_names.py finds in the sources that stay out of the UI contract, each with its reason. `*` is any
+# text; a line nothing uses any more fails the check.
+- name: battle.ally.*.id
+  reason: BattleViewSettings.cpp writes it for the fighters only
+- name: battle.ally.*.tag
+  reason: BattleViewSettings.cpp writes it for the fighters only
+- name: battle.ally.*.targeted
+  reason: BattleViewSettings.cpp writes it for the fighters only
+- name: battle.ally.*.queued
+  reason: BattleViewSettings.cpp writes it for the fighters only
+- name: battle.fighter.*.order
+  reason: BattleViewSettings.cpp writes it for the allies only
+- name: battle.fighter.*.revive_seconds
+  reason: BattleViewSettings.cpp writes it for the allies only
+- name: battle.fighter.*.throw_target
+  reason: BattleViewSettings.cpp writes it for the allies only
+- name: dev_menu.main.*
+  reason: the developer menu's first page is no list, so its count reads as none

@@ -5,3 +5,142 @@ entries:
     name: "card_shop_action"
     value: Text
     summary: "A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen."
+  - kind: Setting
+    name: "card_shop.revision"
+    value: Number
+    number: int
+    summary: "Goes up each time what is below changes."
+  - kind: Setting
+    name: "card_shop.phase"
+    value: Text
+    text: enum
+    set: card_shop_phase
+    summary: "The step the card shop is on: closed, talk, list, confirm, amount, packs (how many packs) or summary (the cards they gave)."
+  - kind: Setting
+    name: "card_shop.mode"
+    value: Text
+    text: enum
+    set: card_shop_mode
+    summary: "What the shop does: buy, sell or packs (several packs at once)."
+  - kind: Setting
+    name: "card_shop.speaker"
+    value: Text
+    text: key
+    summary: "The text key of the shopkeeper's name."
+  - kind: Setting
+    name: "card_shop.line_key"
+    value: Text
+    text: key
+    summary: "The text key of what the shopkeeper says."
+  - kind: Setting
+    name: "card_shop.confirm_key"
+    value: Text
+    text: key
+    summary: "The text key of the yes-or-no: the question, then the two answers on one line."
+  - kind: Setting
+    name: "card_shop.choice"
+    value: Number
+    number: int
+    summary: "The answer the cursor is on: 0 yes, 1 no."
+  - kind: Setting
+    name: "card_shop.total"
+    value: Number
+    number: int
+    summary: "How many rows the list has."
+  - kind: Setting
+    name: "card_shop.top"
+    value: Number
+    number: int
+    summary: "The first row shown."
+  - kind: Setting
+    name: "card_shop.cursor"
+    value: Number
+    number: int
+    summary: "The row of those shown the cursor is on."
+  - kind: Setting
+    name: "card_shop.row.<n>.name"
+    value: Text
+    index: [6]
+    summary: "The card's name in a shown row, already in the language; empty past the end."
+  - kind: Setting
+    name: "card_shop.row.<n>.price"
+    value: Number
+    number: int
+    index: [6]
+    summary: "What it costs or gives."
+  - kind: Setting
+    name: "card_shop.row.<n>.count"
+    value: Number
+    number: int
+    index: [6]
+    summary: "How many the player has."
+  - kind: Setting
+    name: "card_shop.row.<n>.rarity"
+    value: Number
+    number: int
+    index: [6]
+    summary: "The card's rarity; -1 for an empty row."
+  - kind: Setting
+    name: "card_shop.row.<n>.ink"
+    value: Text
+    index: [6]
+    summary: "How the row is written: new, stuck (it cannot be picked) or empty."
+  - kind: Setting
+    name: "card_shop.amount.name"
+    value: Text
+    summary: "The card in the amount box, already in the language."
+  - kind: Setting
+    name: "card_shop.amount.rarity"
+    value: Number
+    number: int
+    summary: "Its rarity."
+  - kind: Setting
+    name: "card_shop.amount.price"
+    value: Number
+    number: int
+    summary: "What one gives."
+  - kind: Setting
+    name: "card_shop.amount.value"
+    value: Number
+    number: int
+    summary: "The amount chosen."
+  - kind: Setting
+    name: "card_shop.amount.total"
+    value: Number
+    number: int
+    summary: "What the amount gives."
+  - kind: Setting
+    name: "card_shop.packs.value"
+    value: Number
+    number: int
+    summary: "How many packs are chosen."
+  - kind: Setting
+    name: "card_shop.packs.most"
+    value: Number
+    number: int
+    summary: "The most packs the player can buy."
+  - kind: Setting
+    name: "card_shop.packs.price"
+    value: Number
+    number: int
+    summary: "What a pack costs."
+  - kind: Setting
+    name: "card_shop.packs.total"
+    value: Number
+    number: int
+    summary: "What the packs cost."
+  - kind: Setting
+    name: "card_shop.packs.opened"
+    value: Number
+    number: int
+    summary: "How many packs were opened."
+  - kind: Setting
+    name: "card_shop.packs.cards"
+    value: Number
+    number: int
+    summary: "How many cards they gave."
+  - kind: Setting
+    name: "card_shop.packs.new"
+    value: Number
+    number: int
+    summary: "How many of those cards are new."

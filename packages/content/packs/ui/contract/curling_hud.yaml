@@ -1,0 +1,181 @@
+# The curling match, its cup's table and the recruit's tally (apps/game: curling/match/CurlingHud.cpp, curling/cup/CurlingCupRunner.cpp).
+screen: curling_hud
+entries:
+  - kind: Setting
+    name: "curling_hud.score_0_tens"
+    value: Number
+    number: int
+    summary: "The tens digit of the player's score."
+  - kind: Setting
+    name: "curling_hud.score_0_units"
+    value: Number
+    number: int
+    summary: "The units digit of the player's score."
+  - kind: Setting
+    name: "curling_hud.score_1_tens"
+    value: Number
+    number: int
+    summary: "The tens digit of the rival's score."
+  - kind: Setting
+    name: "curling_hud.score_1_units"
+    value: Number
+    number: int
+    summary: "The units digit of the rival's score."
+  - kind: Setting
+    name: "curling_hud.second"
+    value: Number
+    number: int
+    summary: "Whether the match is against the second rival: 1 yes, 0 no."
+  - kind: Setting
+    name: "curling_hud.ready"
+    value: Number
+    number: int
+    summary: "Whether the start sign shows: 1 yes, 0 no."
+  - kind: Setting
+    name: "curling_hud.gauge_team"
+    value: Number
+    number: int
+    summary: "The team whose power gauge shows; -1 for none."
+  - kind: Setting
+    name: "curling_hud.chevrons"
+    value: Number
+    number: int
+    rate: frame
+    summary: "How many marks of the gauge are lit."
+  - kind: Setting
+    name: "curling_hud.hand_team"
+    value: Number
+    number: int
+    summary: "The team whose hand points at its stones; -1 for none."
+  - kind: Setting
+    name: "curling_hud.hand_row"
+    value: Number
+    number: int
+    summary: "The stone it points at."
+  - kind: Setting
+    name: "curling_hud.prompt"
+    value: Number
+    number: int
+    summary: "The opening question's option: 0 play, 1 rules; -1 when it is closed."
+  - kind: Setting
+    name: "curling_hud.hint_name"
+    value: Text
+    text: key
+    summary: "The text key of the open page of rules; empty when it is closed."
+  - kind: Setting
+    name: "curling_hud.hint_1"
+    value: Text
+    text: key
+    summary: "The text key of its first line."
+  - kind: Setting
+    name: "curling_hud.hint_2"
+    value: Text
+    text: key
+    summary: "The text key of its second line."
+  - kind: Setting
+    name: "curling_hud.hint_3"
+    value: Text
+    text: key
+    summary: "The text key of its third line."
+  - kind: Setting
+    name: "curling_recruit.revision"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "Goes up each time the tally below changes."
+  - kind: Setting
+    name: "curling_recruit.shown"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether the tally shows."
+  - kind: Setting
+    name: "curling_recruit.player"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "The player's points."
+  - kind: Setting
+    name: "curling_recruit.opponent"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "The rival's points."
+  - kind: Setting
+    name: "curling_recruit.player_throws"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "The throws the player has left."
+  - kind: Setting
+    name: "curling_recruit.opponent_throws"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "The throws the rival has left."
+  - kind: Setting
+    name: "curling_recruit.perfect"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether a perfect match is still possible."
+  - kind: Setting
+    name: "curling_cup.shown"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether the match is one of a cup."
+  - kind: Setting
+    name: "curling_cup.standings"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether the table shows, between two matches."
+  - kind: Setting
+    name: "curling_cup.name"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "The cup's name, a text key or plain text."
+  - kind: Setting
+    name: "curling_cup.match"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "The match being played, from 1; between two, how many were played."
+  - kind: Setting
+    name: "curling_cup.matches"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "How many matches the cup has."
+  - kind: Setting
+    name: "curling_cup.rows"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "How many teams the table has."
+  - kind: Setting
+    name: "curling_cup.row.<n>.team"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "A team of the table, from the leader; 0 is the player's."
+  - kind: Setting
+    name: "curling_cup.row.<n>.won"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "The matches it won."
+  - kind: Setting
+    name: "curling_cup.row.<n>.points"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "Its points."
+  - kind: Setting
+    name: "curling_cup.result"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "How the player stands: next, champion or out; empty during a match."
+  - kind: Setting
+    name: "curling_cup.next"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "The rival team of the next match."

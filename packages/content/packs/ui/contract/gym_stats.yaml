@@ -1,0 +1,145 @@
+# The stats box after a training course (apps/game: gym/training/GymBoxes.cpp).
+# Positions are pixels of a 320 x 240 screen, from its middle.
+screen: gym_stats
+entries:
+  - kind: Setting
+    name: "gym.revision"
+    value: Number
+    number: int
+    summary: "Goes up each time what is below changes."
+  - kind: Setting
+    name: "gym.box.state"
+    value: Number
+    number: int
+    summary: "What shows: 0 nothing, 1 the outline growing or shrinking, 2 the box."
+  - kind: Setting
+    name: "gym.box.x"
+    value: Number
+    number: int
+    unit: px
+    rate: frame
+    summary: "The outline's left side."
+  - kind: Setting
+    name: "gym.box.y"
+    value: Number
+    number: int
+    unit: px
+    rate: frame
+    summary: "The outline's top side."
+  - kind: Setting
+    name: "gym.box.w"
+    value: Number
+    number: int
+    unit: px
+    rate: frame
+    summary: "The outline's width."
+  - kind: Setting
+    name: "gym.box.h"
+    value: Number
+    number: int
+    unit: px
+    rate: frame
+    summary: "The outline's height."
+  - kind: Setting
+    name: "gym.stat.<n>.label"
+    value: Text
+    text: key
+    index: [6]
+    summary: "The text key of a stat's name."
+  - kind: Setting
+    name: "gym.stat.<n>.value"
+    value: Number
+    number: int
+    index: [6]
+    rate: frame
+    summary: "The stat as it counts up."
+  - kind: Setting
+    name: "gym.stat.<n>.gain"
+    value: Number
+    number: int
+    index: [6]
+    rate: frame
+    summary: "What is left to count into it."
+  - kind: Setting
+    name: "gym.stat.<n>.changed"
+    value: Number
+    number: int
+    index: [6]
+    summary: "Whether the session changed it: 1 yes, 0 no."
+  - kind: Setting
+    name: "gym.stat.<n>.max"
+    value: Number
+    number: int
+    index: [6]
+    summary: "The value of a full bar."
+  - kind: Setting
+    name: "gym.notice.count"
+    value: Number
+    number: int
+    summary: "How many lines the box under it has."
+  - kind: Setting
+    name: "gym.notice.move"
+    value: Number
+    number: int
+    summary: "Whether that box says a move was learned: 1 yes, 0 no."
+  - kind: Setting
+    name: "gym.notice.<n>.text"
+    value: Text
+    text: key
+    summary: "The text key of a line."
+  - kind: Setting
+    name: "gym.notice.<n>.row"
+    value: Number
+    number: int
+    unit: px
+    summary: "How far down the box it is."
+  - kind: Setting
+    name: "gym.notice.<n>.order"
+    value: Number
+    number: int
+    summary: "Whether it is an order's words: 1 yes, 0 no."
+  - kind: Setting
+    name: "gym.session.revision"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "Goes up each time a training session ends."
+  - kind: Setting
+    name: "gym.session.count"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "How many sessions ended since the game started."
+  - kind: Setting
+    name: "gym.session.course"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "The id of the course."
+  - kind: Setting
+    name: "gym.session.frames"
+    value: Number
+    number: int
+    unit: ticks
+    tiers: [T1, T2, T3]
+    summary: "How long the session took."
+  - kind: Setting
+    name: "gym.session.max_offset"
+    value: Number
+    number: int
+    unit: world
+    tiers: [T1, T2, T3]
+    summary: "How far the partner got from its spot."
+  - kind: Setting
+    name: "gym.session.path"
+    value: Number
+    number: int
+    unit: world
+    tiers: [T1, T2, T3]
+    summary: "How far the partner walked."
+  - kind: Setting
+    name: "gym.session.gain.<id>"
+    value: Number
+    number: int
+    index: [gym_stat]
+    tiers: [T1, T2, T3]
+    summary: "What the session gave to a stat."

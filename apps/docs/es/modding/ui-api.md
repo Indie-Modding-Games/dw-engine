@@ -71,6 +71,11 @@ entrada a otra pantalla cuenta como una entrada nueva. Corre `python3 packages/t
 después de cambiar el contrato; el build falla mientras el archivo esté viejo, y el lint del CI falla cuando un cambio
 borra una línea o le cambia el número.
 
+`packages/tooling/ci/contract_names.py`, parte del lint, lee los nombres que publican las fuentes del juego y los que
+leen o envían los scripts de las interfaces, y falla con cada uno que no tiene fila en el contrato: sin ella un ajuste
+no tiene id y un backend que no sea el de los documentos no lo recibe. `contract_names.yaml`, a su lado, lista los
+pocos nombres que quedan fuera, cada uno con su razón. Un marcador es una parte entera entre puntos.
+
 El build escribe el contrato como datos de C junto a `CommandId.hpp`: `dwe_ui_contract.h` con un `EntryId` por entrada
 (`EntryId.hpp` para C++), el tipo de la clave (una entrada y hasta tres índices de sus marcadores), un descriptor por
 entrada (tipo, valor, cotas de los índices, ritmo, pantalla, niveles) y un hash de todo lo que un backend usa. Los
@@ -126,6 +131,7 @@ puede moverse entre versiones del juego.
 
 | Versión | Cambios |
 |---|---|
+| 0.57.0 | Los ajustes que la interfaz clásica ya leía sin fila están en el contrato, cada uno con su id: las tiendas, los intercambios, la sala cooperativa, las ranuras y la máquina de guardado, el título y la partida nueva, el guardaobjetos, la caja de descartar, la rocola, las filas de las colecciones, el mapa del mundo, las cajas del entrenamiento, el curling, la inscripción a la copa y su cuadro, la pesca, la caja de huevos, los números del campo y el menú de desarrollo |
 | 0.56.0 | Cada consulta que da una tabla dice sus campos en el contrato ([resultados](#results)), con una clase por cada una en las definiciones de Lua y una interface en TypeScript; `bag.slot()` da `care`, como ya decía el contrato |
 | 0.55.0 | Las casillas de herramientas de la página del jugador como datos: `player.tools()` (id, owned, sprite, icon, icon_rect, gauge, gauge_full) a partir de los ajustes `player.tool.count` y `player.tool.<n>.<id>`; con más de cuatro herramientas se pasan de cuatro en cuatro; la pista de campo del kit de cacas en `carer.state()` (`hint`, `hint_x`, `hint_y`, `hint_angle`; ajustes `poop_care.hint*`) y el glifo de la acción `scoop` para `set_prompt`; la entrada Cuidador de `pause_menu` (clase `has-top-row` del panel en la rejilla del original) que abre `care_achievements` en su nueva sección `carer` (nivel, siguiente premio, racha limpia y medalla de cuidador maestro), con `carer.next_reward()`, `streak` y `streak_next` en `carer.state()` (ajustes `poop_care.streak*` y `poop_care.next_reward.*`); la recompensa de cada logro en `carer.achievements()` (`reward`; ajustes `poop_care.achievement.<n>.reward.*`); y `field.panels_shown()`, si se ven los paneles de estado del campo (ajuste `hud.shown`) |
 | 0.54.0 | `Element:pixel_ratio()`: los píxeles de la ventana en un dp, para que un script ponga una caja en píxeles enteros (la burbuja de necesidades del HUD no se deforma mientras el compañero anda) |
@@ -193,7 +199,7 @@ guardar y la caja del nombre); el resto de pantallas llega después.
 ## Referencia
 
 <!-- ui-api:generated -->
-Versión de la API de la interfaz: **0.55.0**.
+Versión de la API de la interfaz: **0.57.0**.
 
 ### `ui`
 

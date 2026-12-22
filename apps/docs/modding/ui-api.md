@@ -70,6 +70,11 @@ longer has stays in the file marked `retired`, and an id is never given to anoth
 screen counts as a new entry. Run `python3 packages/tooling/codegen/ui_contract.py ids` after changing the contract;
 the build fails while the file is stale, and the CI's lint fails when a change drops a line or renumbers one.
 
+`packages/tooling/ci/contract_names.py`, part of the lint, reads the names the game's sources publish and the
+interfaces' scripts read or send, and fails on each one without a row in the contract: without one a setting has no id,
+and a backend other than the documents' never gets it. `contract_names.yaml`, next to it, lists the few names that stay
+out, each with its reason. A placeholder is a whole part between dots.
+
 The build writes the contract as C data next to `CommandId.hpp`: `dwe_ui_contract.h` with an `EntryId` per entry
 (`EntryId.hpp` for C++), the key type (an entry and up to three placeholder indices), one descriptor per entry (kind,
 value, index bounds, rate, screen, tiers) and a hash of everything a backend relies on. The key and descriptor types
@@ -125,6 +130,7 @@ between game versions.
 
 | Version | Changes |
 |---|---|
+| 0.57.0 | The settings the classic interface already read without a row are in the contract, with an id each: the shops, the trades, the co-op lobby, the save slots and the save machine, the title and the new game, the item keeper, the discard box, the jukebox, the collections' rows, the world map, the training boxes, the curling, the cup registration and its bracket, the fishing, the egg box, the numbers on the field and the developer menu |
 | 0.56.0 | Every query that gives a table says its fields in the contract ([results](#results)), with a class each in the Lua definitions and an interface in TypeScript; `bag.slot()` gives `care`, as the contract already said |
 | 0.55.0 | The player page's tool slots as data: `player.tools()` (id, owned, sprite, icon, icon_rect, gauge, gauge_full) from the settings `player.tool.count` and `player.tool.<n>.<id>`; more than four tools page by four; the poop kit's field hint in `carer.state()` (`hint`, `hint_x`, `hint_y`, `hint_angle`; settings `poop_care.hint*`) and the `scoop` action's glyph for `set_prompt`; the Carer entry of `pause_menu` (class `has-top-row` on the panel in the original's grid) that opens `care_achievements` on its new `carer` section (level, next reward, clean streak and Master Carer medal), with `carer.next_reward()`, `streak` and `streak_next` in `carer.state()` (settings `poop_care.streak*` and `poop_care.next_reward.*`); each achievement's reward in `carer.achievements()` (`reward`; settings `poop_care.achievement.<n>.reward.*`); and `field.panels_shown()`, whether the field's status panels show (setting `hud.shown`) |
 | 0.54.0 | `Element:pixel_ratio()`: the window's pixels in one dp, so a script can put a box on whole pixels (the HUD's need bubble keeps its shape as the partner walks) |
@@ -191,7 +197,7 @@ versus, the online rooms, the co-op game's tag and notices and the story boxes (
 ## Reference
 
 <!-- ui-api:generated -->
-UI API version: **0.56.0**.
+UI API version: **0.57.0**.
 
 ### `ui`
 
@@ -607,6 +613,7 @@ UI API version: **0.56.0**.
 | `save_indicator.opacity` | setting | number | How visible the indicator is, from 0 to 1. |
 | `save_indicator.lift` | setting | number | How far the indicator has risen on appearing, from 0 to 1. |
 | `save_indicator.figure` | setting | yes/no | Whether the indicator shows the spinning figure. |
+| `save_indicator.shown` | setting | yes/no | Whether the saving sign shows. |
 
 ### `evolution_notice`
 
@@ -616,6 +623,7 @@ UI API version: **0.56.0**.
 | `evolution_notice.fill` | setting | number | How far the cancel hold has filled, from 0 to 1. |
 | `evolution_notice.life` | setting | yes/no | Whether the once-a-day warning that the partner has little life left shows. |
 | `evolution_notice.stage` | setting | number | The stage of the new form once the evolution scene draws it (1 Fresh to 6 Mega); 0 otherwise. |
+| `evolution.active` | setting | yes/no | Whether the partner is evolving now. |
 
 ### `coop_hud`
 
@@ -794,6 +802,7 @@ UI API version: **0.56.0**.
 | `lives_box.lost_full` | setting | yes/no | Whether the life being lost is still drawn full (it blinks as it is lost). |
 | `lives_box.revision` | setting | number | Goes up each time the values above change. |
 | `screen_fade` | setting | number | How dark the screen fade is, from 0 to 1. |
+| `lives_box.shown` | setting | yes/no | Whether the lives box shows. |
 
 ### `partner_menu`
 
@@ -870,6 +879,7 @@ UI API version: **0.56.0**.
 | `evolution_timer_info` | option | yes/no | The hours left to the evolution check and the short-life mark. |
 | `battle_bag_filter` | option | yes/no | In a battle, the bag lists only the items a battle can use. |
 | `favorite_food` | option | yes/no | The partner's favorite food. |
+| `partner.meter.count` | setting | number | How many need meters the partner has. |
 
 ### `skin_picker`
 
@@ -990,6 +1000,13 @@ UI API version: **0.56.0**.
 | `field.farm_bubble(): table?` | query | table | The Meat bubble over the meat farmer: x and y (percentage), icon and icon_rect; nil while no harvest waits, the farmer is off the window, the field is stopped or the option is off. |
 | `field.farm` | event | table | The farm bubble changed. Comes from `hud.farm.revision`. |
 
+### `field_numbers`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `field.numbers` | setting | text | The numbers drawn last, seven values each: the anchor's x and y in percent of the window, the first digit's offset from it in pixels (x, y), the value, the colour and the icon. |
+| `field.numbers.revision` | setting | number | Goes up each time those numbers change. |
+
 ### `partner`
 
 | Name | Kind | Value | What it is |
@@ -1031,6 +1048,7 @@ UI API version: **0.56.0**.
 | `player.medals(): table` | query | table | The medals the game publishes (not a fixed number): held and name_key. |
 | `player.tools(): table` | query | table | The player page's tool slots in order: id, owned, sprite, icon, icon_rect, gauge, gauge_full. |
 | `player.city(): table` | query | table | The city: recruited, total and prosperity. |
+| `player.card.<n>.icon` | setting | text | The card's own icon; empty for the game's. |
 
 ### `options`
 
@@ -1454,6 +1472,17 @@ UI API version: **0.56.0**.
 | `coop_open` | command | — | The co-op lobby's: opens it on a fresh page, not hosting yet. |
 | `coop_connect` | command | — | The co-op lobby's: joins the room whose code the join page holds. |
 | `coop_close` | command | — | The co-op lobby's: leaves it; a connected peer stays for the save step. |
+| `coop.view` | setting | text | The page the co-op lobby is on: closed, menu, join_entry, hosting, joining, connected or error. |
+| `coop.code` | setting | text | The code of the game this player hosts or joins. |
+| `coop.typed` | setting | text | The part of a code typed so far. |
+| `coop.error` | setting | text | Why the connection failed, as the id of its message; empty for no failure. |
+| `coop.role` | setting | text | Who this player is: host or guest. |
+| `coop.connected` | setting | yes/no | Whether the players are connected. |
+| `coop.local_ready` | setting | yes/no | Whether this player is ready. |
+| `coop.remote_ready` | setting | yes/no | Whether the host is ready, or every guest for the host. |
+| `coop.can_start` | setting | yes/no | Whether the host can start: every guest is ready. |
+| `coop.in_progress` | setting | yes/no | Whether the game has already started. |
+| `coop.open_to_join` | setting | yes/no | Whether new players can still join. |
 
 ### `carer`
 
@@ -1539,6 +1568,15 @@ UI API version: **0.56.0**.
 | `versus` | command | — | Opens online versus (from the main menu or the online hub). |
 | `title_options` | command | — | Opens the options over the title. |
 | `title_skin_picker` | command | — | Asks for the skin picker over the title once the language box closes. |
+| `save.revision` | setting | number | Goes up each time the title's settings change. |
+| `save.can_continue` | setting | yes/no | Whether there is a save to continue. |
+| `save.cleared` | setting | yes/no | Whether a save has finished the story, so a new game plus can start. |
+| `title.boot` | setting | yes/no | Whether the title starts at its first screen, which waits for a button. |
+| `title.skin_first` | setting | yes/no | Whether it asks for an interface before that screen. |
+| `title.after_skin_picker` | setting | yes/no | Whether that question was just answered, so the first screen shows at once. |
+| `title.language_first` | setting | yes/no | Whether it asks for the language before that screen. |
+| `title.after_ending` | setting | yes/no | Whether the title comes right after the story's ending. |
+| `title.resume_coop` | setting | yes/no | Whether the title opens to go back to the co-op lobby. |
 
 ### `save_slots`
 
@@ -1547,6 +1585,27 @@ UI API version: **0.56.0**.
 | `choose_slot` | command | text | The save entry the player chose, to start, load or erase there. |
 | `play_without_saving` | command | yes/no | Starts the new game without a save slot. |
 | `slots_back` | command | yes/no | Leaves the slots for the main menu. |
+| `save.last_result` | setting | text | How the last save in the game ended: saved, not_saved or failed; empty while there is none. |
+| `save.slots.revision` | setting | number | Goes up each time the list changes. |
+| `save.slots.mode` | setting | text | What the slots are listed for: new, erase or continue. |
+| `save.slots` | setting | number | How many slots the list has. |
+| `save.slots.manual` | setting | number | How many of the slots are the player's. |
+| `save.slots.autosave` | setting | number | How many of the slots are old autosaves. |
+| `save.slots.newest` | setting | number | The slot saved last, from 0; -1 for none. |
+| `save.slot.<n>.kind` | setting | text | Whether it is a slot of the player's or an autosave. |
+| `save.slot.<n>.number` | setting | number | The slot's number among its kind. |
+| `save.slot.<n>.state` | setting | text | What it holds: empty, damaged, newer (from a newer version), saved or pack (its packs are missing). |
+| `save.slot.<n>.pack` | setting | text | The id of the missing pack; empty for none. |
+| `save.slot.<n>.nickname` | setting | text | The partner's own name. |
+| `save.slot.<n>.species` | setting | text | The id of the partner's species. |
+| `save.slot.<n>.species_key` | setting | text | The text key of that species. |
+| `save.slot.<n>.map` | setting | text | The id of the map it was saved on. |
+| `save.slot.<n>.map_key` | setting | text | The text key of that map. |
+| `save.slot.<n>.mode` | setting | text | The id of its game mode. |
+| `save.slot.<n>.mode_key` | setting | text | The text key of that mode. |
+| `save.slot.<n>.randomizer` | setting | text | The code of its randomized run; empty for none. |
+| `save.slot.<n>.play_seconds` | setting | number | How long it was played. |
+| `save.slot.<n>.updated` | setting | text | The day it was saved, as YYYY-MM-DD. |
 
 ### `new_game_mode`
 
@@ -1554,6 +1613,11 @@ UI API version: **0.56.0**.
 |---|---|---|---|
 | `new_game_mode` | command | text | The id of the game mode the player chose. |
 | `new_game_mode_back` | command | yes/no | Leaves the mode list. |
+| `new_game_mode.revision` | setting | number | Goes up each time the list changes. |
+| `new_game_mode.count` | setting | number | How many modes there are to choose. |
+| `new_game_mode.<n>.id` | setting | text | The mode's id, sent with new_game_mode. |
+| `new_game_mode.<n>.name` | setting | text | The text key of its name. |
+| `new_game_mode.<n>.description` | setting | text | The text key of its description. |
 
 ### `new_game_rules`
 
@@ -1561,12 +1625,28 @@ UI API version: **0.56.0**.
 |---|---|---|---|
 | `new_game_rules` | command | table | Starts with the ruleset the page built. |
 | `new_game_rules_back` | command | yes/no | Leaves the ruleset page. |
+| `new_game_rules.revision` | setting | number | Goes up each time what is below changes. |
+| `new_game_rules.mega` | setting | yes/no | Whether the page offers the sixth stage. |
+| `new_game_rules.all` | setting | yes/no | Whether the page offers every species as a partner. |
 
 ### `new_game_randomizer`
 
 | Name | Kind | Value | What it is |
 |---|---|---|---|
 | `new_game_randomizer` | command | text | A step on the page: toggle:&lt;rule&gt;, learn, paste, reseed and the rest of its buttons. |
+| `new_game_randomizer.revision` | setting | number | Goes up each time what is below changes. |
+| `new_game_randomizer.active` | setting | yes/no | Whether anything of the run is randomized. |
+| `new_game_randomizer.evolutions` | setting | yes/no | Whether the evolutions are. |
+| `new_game_randomizer.learn` | setting | text | The chance to learn a move after a battle: original, 25, 50, 75 or 100. |
+| `new_game_randomizer.starter` | setting | yes/no | Whether the first partner is random. |
+| `new_game_randomizer.enemies` | setting | yes/no | Whether the enemies are. |
+| `new_game_randomizer.items` | setting | yes/no | Whether the items on the ground are. |
+| `new_game_randomizer.drops` | setting | yes/no | Whether the enemies' drops are. |
+| `new_game_randomizer.seed` | setting | text | The run's seed. |
+| `new_game_randomizer.code` | setting | text | The code that gives the same run to someone else. |
+| `new_game_randomizer.editing` | setting | yes/no | Whether the seed takes the letters the player types. |
+| `new_game_randomizer.draft` | setting | text | The seed as typed so far. |
+| `new_game_randomizer.invalid` | setting | yes/no | Whether what was pasted is not a seed or a code. |
 
 ### `sleep_menu`
 
@@ -1575,6 +1655,53 @@ UI API version: **0.56.0**.
 | `sleep_only` | command | — | Sleeps without saving. |
 | `sleep_and_save` | command | — | Saves, then sleeps. |
 | `sleep_wake` | command | — | Wakes the partner while the box waits for the night to pass. |
+| `sleep_menu.waiting` | setting | yes/no | Whether the player waits for the co-op game's morning instead of choosing. |
+| `sleep_menu.wait_seconds` | setting | number | How long until that morning; -1 when it is not known. |
+
+### `gym_stats`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `gym.revision` | setting | number | Goes up each time what is below changes. |
+| `gym.box.state` | setting | number | What shows: 0 nothing, 1 the outline growing or shrinking, 2 the box. |
+| `gym.box.x` | setting | number | The outline's left side. |
+| `gym.box.y` | setting | number | The outline's top side. |
+| `gym.box.w` | setting | number | The outline's width. |
+| `gym.box.h` | setting | number | The outline's height. |
+| `gym.stat.<n>.label` | setting | text | The text key of a stat's name. |
+| `gym.stat.<n>.value` | setting | number | The stat as it counts up. |
+| `gym.stat.<n>.gain` | setting | number | What is left to count into it. |
+| `gym.stat.<n>.changed` | setting | number | Whether the session changed it: 1 yes, 0 no. |
+| `gym.stat.<n>.max` | setting | number | The value of a full bar. |
+| `gym.notice.count` | setting | number | How many lines the box under it has. |
+| `gym.notice.move` | setting | number | Whether that box says a move was learned: 1 yes, 0 no. |
+| `gym.notice.<n>.text` | setting | text | The text key of a line. |
+| `gym.notice.<n>.row` | setting | number | How far down the box it is. |
+| `gym.notice.<n>.order` | setting | number | Whether it is an order's words: 1 yes, 0 no. |
+| `gym.session.revision` | setting | number | Goes up each time a training session ends. |
+| `gym.session.count` | setting | number | How many sessions ended since the game started. |
+| `gym.session.course` | setting | text | The id of the course. |
+| `gym.session.frames` | setting | number | How long the session took. |
+| `gym.session.max_offset` | setting | number | How far the partner got from its spot. |
+| `gym.session.path` | setting | number | How far the partner walked. |
+| `gym.session.gain.<id>` | setting | number | What the session gave to a stat. |
+
+### `gym_slots`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `gym.slots.revision` | setting | number | Goes up each time what is below changes. |
+| `gym.slots.box.state` | setting | number | What shows: 0 nothing, 1 the outline growing or shrinking, 2 the machine. |
+| `gym.slots.box.x` | setting | number | The outline's left side. |
+| `gym.slots.box.y` | setting | number | The outline's top side. |
+| `gym.slots.box.w` | setting | number | The outline's width. |
+| `gym.slots.box.h` | setting | number | The outline's height. |
+| `gym.slots.<n>.row0` | setting | number | The symbol a reel shows two cells above the line, from 1 to 7. |
+| `gym.slots.<n>.row1` | setting | number | The symbol above the line. |
+| `gym.slots.<n>.row2` | setting | number | The symbol on the line. |
+| `gym.slots.<n>.row3` | setting | number | The symbol below the line. |
+| `gym.slots.<n>.offset` | setting | number | How far down the reel is drawn. |
+| `gym.slots.payout` | setting | number | What the reels multiply the gains by, in tenths; -1 until they stop. |
 
 ### `save_machine`
 
@@ -1582,6 +1709,25 @@ UI API version: **0.56.0**.
 |---|---|---|---|
 | `save_machine_choose` | command | number | The row the player confirmed: a save slot, or an answer of the question. |
 | `save_machine_cancel` | command | yes/no | Leaves the save machine. |
+| `save_machine.revision` | setting | number | Goes up each time what is below changes. |
+| `save_machine.view` | setting | text | The view the machine is on: closed, register, slots, confirm_register, no_slot, in_training, devolve, rite, intro, save_question or save_dialog. |
+| `save_machine.chosen_slot` | setting | number | The registration slot chosen last, from 0. |
+| `save_machine.slots` | setting | number | How many registration slots there are. |
+| `save_machine.name` | setting | text | The partner's own name. |
+| `save_machine.species` | setting | text | The text key of the partner's species. |
+| `save_machine.hp` | setting | number | Its HP as it would be registered. |
+| `save_machine.mp` | setting | number | Its MP. |
+| `save_machine.offense` | setting | number | Its offense. |
+| `save_machine.defense` | setting | number | Its defense. |
+| `save_machine.technique.<n>.name` | setting | text | The text key of one of its equipped moves; empty for none. |
+| `save_machine.devolve_species` | setting | text | The text key of the form the devolve view goes back to; empty for none. |
+| `save_machine.slot.<n>.taken` | setting | yes/no | Whether a registration slot is taken. |
+| `save_machine.slot.<n>.name` | setting | text | The name of the partner registered in it. |
+| `save_machine.slot.<n>.species` | setting | text | The text key of that partner's species. |
+| `save_machine.dialog_text` | setting | text | The text key of the line of the save_dialog and intro views. |
+| `save_machine.dialog_file` | setting | text | The name of the save the line speaks of. |
+| `save_machine.dialog_question` | setting | yes/no | Whether the line is a yes-or-no question. |
+| `save_machine.dialog_start_on_yes` | setting | yes/no | Whether the cursor starts on yes. |
 
 ### `egg_box`
 
@@ -1590,6 +1736,23 @@ UI API version: **0.56.0**.
 | `egg_box_move` | command | number | The egg the cursor moved to (from 0). |
 | `egg_box_choose` | command | number | The egg the player chose (from 0). |
 | `egg_box_closed` | command | number | The box finished closing on the chosen egg (from 0). |
+| `egg_box_eggs` | setting | number | How many eggs the box has, at most 8. |
+| `egg_box_egg_1_shell` | setting | number | The base egg the first egg looks like, from 0 to 3. |
+| `egg_box_egg_1_icon` | setting | text | The first egg's own icon; empty for none. |
+| `egg_box_egg_2_shell` | setting | number | The base egg the second egg looks like, from 0 to 3. |
+| `egg_box_egg_2_icon` | setting | text | The second egg's own icon; empty for none. |
+| `egg_box_egg_3_shell` | setting | number | The base egg the third egg looks like, from 0 to 3. |
+| `egg_box_egg_3_icon` | setting | text | The third egg's own icon; empty for none. |
+| `egg_box_egg_4_shell` | setting | number | The base egg the fourth egg looks like, from 0 to 3. |
+| `egg_box_egg_4_icon` | setting | text | The fourth egg's own icon; empty for none. |
+| `egg_box_egg_5_shell` | setting | number | The base egg the fifth egg looks like, from 0 to 3. |
+| `egg_box_egg_5_icon` | setting | text | The fifth egg's own icon; empty for none. |
+| `egg_box_egg_6_shell` | setting | number | The base egg the sixth egg looks like, from 0 to 3. |
+| `egg_box_egg_6_icon` | setting | text | The sixth egg's own icon; empty for none. |
+| `egg_box_egg_7_shell` | setting | number | The base egg the seventh egg looks like, from 0 to 3. |
+| `egg_box_egg_7_icon` | setting | text | The seventh egg's own icon; empty for none. |
+| `egg_box_egg_8_shell` | setting | number | The base egg the eighth egg looks like, from 0 to 3. |
+| `egg_box_egg_8_icon` | setting | text | The eighth egg's own icon; empty for none. |
 
 ### `collections`
 
@@ -1606,6 +1769,33 @@ UI API version: **0.56.0**.
 | `collections.notice` | setting | text | The text key of the receptionist's line when the counter turns a cup down; empty for none. |
 | `collections.notice_count` | setting | number | How many times the counter turned a cup down: a new line shows when it grows. |
 | `collections_enter_cup` | command | text | From the arena counter: enters the cup with this id, or leaves the receptionist's line saying why not. |
+| `collections.medal.<n>.name` | setting | text | The medal's name, a text key or plain text. |
+| `collections.medal.<n>.line.<n>` | setting | text | One of the three lines of its description, a text key or plain text. |
+| `collections.medal.<n>.picture` | setting | text | Its picture; empty for a base medal, which the game turns in 3D. |
+| `collections.medal.<n>.added` | setting | yes/no | Whether a pack adds it. |
+| `collections.medal.<n>.index` | setting | number | The base medal's number, from 0; -1 for an added one. |
+| `collections.medal.<n>.hidden` | setting | yes/no | Whether it stays secret until it is held. |
+| `collections.medal.<n>.hint` | setting | text | The hint a secret medal shows, a text key or plain text; empty for none. |
+| `collections.medal.<n>.progress` | setting | text | How far its conditions are, as kind=done/goal joined by commas. |
+| `collections.medal.<n>.tiers` | setting | text | How far its tiers are, as id=done/goal joined by commas; empty for none. |
+| `collections.medal.<n>.tint` | setting | text | The tint of the highest tier reached; empty for none. |
+| `collections.cup.<n>.id` | setting | text | The cup's id, sent with collections_enter_cup. |
+| `collections.cup.<n>.name` | setting | text | Its name, a text key or plain text. |
+| `collections.cup.<n>.grade` | setting | text | Its grade. |
+| `collections.cup.<n>.banner` | setting | text | Its banner image; empty for none. |
+| `collections.cup.<n>.added` | setting | yes/no | Whether a pack adds it. |
+| `collections.cup.<n>.won` | setting | yes/no | Whether the player won it. |
+| `collections.cup.<n>.today` | setting | yes/no | Whether it is held today. |
+| `collections.cup.<n>.tomorrow` | setting | yes/no | Whether it is held tomorrow. |
+| `collections.cup.<n>.admits` | setting | yes/no | Whether the partner may enter it now. |
+| `collections.cup.<n>.entry` | setting | yes/no | Whether it says who may enter. |
+| `collections.cup.<n>.stages` | setting | text | The stages it admits, joined by commas; empty for all. |
+| `collections.cup.<n>.attributes` | setting | text | The attributes it admits, joined by commas; empty for all. |
+| `collections.cup.<n>.specialties` | setting | text | The specialties it admits, joined by commas; empty for all. |
+| `collections.cup.<n>.species` | setting | number | How many species it names as admitted; 0 for no limit. |
+| `collections.cup.<n>.curling` | setting | yes/no | Whether it is played as curling. |
+| `collections.cup.<n>.mode` | setting | text | The curling match it plays: singles, doubles, free_for_all or empty. |
+| `collections.cup.<n>.teams` | setting | number | How many teams its curling has; 0 for none. |
 
 ### `destination_choice`
 
@@ -1613,6 +1803,10 @@ UI API version: **0.56.0**.
 |---|---|---|---|
 | `choose_destination` | command | number or text | The place the player chose to go to. |
 | `stay_here` | command | yes/no | Closes the list and stays. |
+| `exploration_places` | setting | number | How many places there are to choose. |
+| `exploration_story` | setting | number | The place the story takes now, from 0; -1 for none. |
+| `exploration_place_name.<n>` | setting | text | The text key of a place's name. |
+| `exploration_place_map.<n>` | setting | text | The id of its map. |
 
 ### `fishing_bait`
 
@@ -1620,6 +1814,15 @@ UI API version: **0.56.0**.
 |---|---|---|---|
 | `choose_bait` | command | number or text | The bait the player chose. |
 | `no_bait` | command | yes/no | Fishes without bait. |
+| `fishing_baits` | setting | number | How many baits the list has. |
+| `fishing_bait_name.<n>` | setting | text | The text key of a bait's name. |
+| `fishing_bait_count.<n>` | setting | number | How many of it the bag holds. |
+
+### `fishing_hud`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `fishing_hud.tension` | setting | number | How tight the line is, from 0 (slack) to 1 (about to break). |
 
 ### `world_map`
 
@@ -1627,6 +1830,34 @@ UI API version: **0.56.0**.
 |---|---|---|---|
 | `world_map_go_to` | command | number | The id of the place the player goes to. |
 | `world_map_action` | command | text | A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen. |
+| `world_map.revision` | setting | number | Goes up each time what is below changes. |
+| `world_map.opened` | setting | number | How many times the map was opened. |
+| `world_map.image` | setting | text | The painted map. |
+| `world_map.aspect` | setting | number | The image's width over its height. |
+| `world_map.here_key` | setting | text | The text key of the place the player is in. |
+| `world_map.area_key` | setting | text | The text key of the area it belongs to; empty for none. |
+| `world_map.marker` | setting | yes/no | Whether the player's marker shows. |
+| `world_map.marker_x` | setting | number | Where the marker is, across the map. |
+| `world_map.marker_y` | setting | number | Where the marker is, down the map. |
+| `world_map.regions` | setting | number | How many areas the map has. |
+| `world_map.region.<n>.name` | setting | text | The text key of an area's name. |
+| `world_map.region.<n>.x` | setting | number | Where its name goes, across the map. |
+| `world_map.region.<n>.y` | setting | number | Where its name goes, down the map. |
+| `world_map.region.<n>.known` | setting | yes/no | Whether the player has been there. |
+| `world_map.region.<n>.here` | setting | yes/no | Whether the player is there. |
+| `world_map.region.<n>.exit` | setting | yes/no | Whether an exit of the player's place leads there. |
+| `world_map.exits` | setting | number | How many exits the player's place has. |
+| `world_map.exit.<n>.name` | setting | text | The text key of the place an exit leads to. |
+| `world_map.exit.<n>.area` | setting | text | The text key of that place's area; empty when it is this one or has the same name. |
+| `world_map.players` | setting | number | How many players of the co-op game the map shows. |
+| `world_map.player.<n>.id` | setting | number | The player's id, sent with world_map_go_to. |
+| `world_map.player.<n>.name` | setting | text | The player's own name; empty when named by a text key. |
+| `world_map.player.<n>.name_key` | setting | text | The text key that names a player without a name of their own. |
+| `world_map.player.<n>.number` | setting | number | The number that fills {number} in that text key. |
+| `world_map.player.<n>.x` | setting | number | Where the player is, across the map. |
+| `world_map.player.<n>.y` | setting | number | Where the player is, down the map. |
+| `world_map.player.<n>.fighting` | setting | yes/no | Whether the player is in a battle. |
+| `world_map.player.<n>.go` | setting | yes/no | Whether this player may go to that one now. |
 
 ### `shop_menu`
 
@@ -1640,6 +1871,33 @@ UI API version: **0.56.0**.
 | `shop_amount_max` | command | yes/no | Sets the largest amount. |
 | `shop_confirm` | command | yes/no | Buys or sells the amount. |
 | `shop_back` | command | yes/no | Goes back a step: the amount to the list, the list to the talk. |
+| `shop.revision` | setting | number | Goes up each time what is below changes. |
+| `shop.phase` | setting | text | The step the shop is on: closed, talk, choice, list, amount or description. |
+| `shop.mode` | setting | text | What the list does: buy or sell. |
+| `shop.line_key` | setting | text | The text key of the shopkeeper's line. |
+| `shop.choice_count` | setting | number | How many answers the shopkeeper's question has: 3, or 2 in a shop that only buys. |
+| `shop.bits_key` | setting | text | The text key of the currency's name. |
+| `shop.money` | setting | number | The money the player has. |
+| `shop.bits_shown` | setting | yes/no | Whether the money box shows. |
+| `shop.saved` | setting | number | The money the partner's discount saved. |
+| `shop.described` | setting | number | The row whose description box is up; -1 for none. |
+| `shop.rows` | setting | number | How many rows the list has. |
+| `shop.row.<n>.name` | setting | text | The text key of a row's item. |
+| `shop.row.<n>.price` | setting | number | What one costs, or what the shop gives for it. |
+| `shop.row.<n>.count` | setting | number | How many of it the bag holds in the sell list; 0 in the buy list. |
+| `shop.row.<n>.owned` | setting | number | How many of it the bag holds. |
+| `shop.row.<n>.enabled` | setting | yes/no | Whether it can be bought or sold now. |
+| `shop.row.<n>.favorite` | setting | yes/no | Whether it is the partner's favourite food. |
+| `shop.row.<n>.description` | setting | text | The text key of its description. |
+| `shop.row.<n>.description_species` | setting | text | The text key of the name that fills {species} in its description; empty for none. |
+| `shop.amount.name` | setting | text | The text key of the item in the amount box. |
+| `shop.amount.price` | setting | number | What one of it costs or gives. |
+| `shop.amount.value` | setting | number | The amount chosen. |
+| `shop.amount.max` | setting | number | The largest amount. |
+| `shop.amount.step` | setting | number | How much a big step changes the amount. |
+| `shop.amount.total` | setting | number | What the amount costs or gives. |
+| `shop.amount.owned` | setting | number | How many of it the bag holds. |
+| `shop.amount.money_after` | setting | number | The money left after the trade. |
 
 ### `shop_haggle`
 
@@ -1648,12 +1906,60 @@ UI API version: **0.56.0**.
 | `shop_haggle_offer` | command | number | The price level the player offers. |
 | `shop_haggle_talk` | command | — | Talks the customer round. |
 | `shop_haggle_dismiss` | command | — | Sends the customer away. |
+| `shop_haggle.revision` | setting | number | Goes up each time what is below changes. |
+| `shop_haggle.shown` | setting | yes/no | Whether a customer is at the counter; the customer's values below come only then. |
+| `shop_haggle.tally` | setting | number | The profit made so far. |
+| `shop_haggle.goal` | setting | number | The profit of a perfect line. |
+| `shop_haggle.better_pay` | setting | number | The profit from which the job pays better. |
+| `shop_haggle.joins` | setting | number | The profit from which the shopkeeper joins the city. |
+| `shop_haggle.bonus` | setting | number | The profit from which the job gives its bonus item. |
+| `shop_haggle.customer` | setting | number | The customer at the counter, from 0. |
+| `shop_haggle.customers` | setting | number | How many customers the job has. |
+| `shop_haggle.species` | setting | text | The text key of the customer's species. |
+| `shop_haggle.species_icon` | setting | text | The image that holds the customer's sprite. |
+| `shop_haggle.species_icon_rect` | setting | text | The sprite's part of that image. |
+| `shop_haggle.character` | setting | text | The text key of the customer's character. |
+| `shop_haggle.character_name` | setting | text | The character's id, for the skins' classes. |
+| `shop_haggle.mood` | setting | text | The text key of the customer's mood. |
+| `shop_haggle.mood_name` | setting | text | The mood's id, for the skins' classes. |
+| `shop_haggle.patience` | setting | number | The offers the customer still takes. |
+| `shop_haggle.patience_max` | setting | number | The patience the customer came with. |
+| `shop_haggle.talked` | setting | yes/no | Whether the player already chatted with the customer. |
+| `shop_haggle.can_talk` | setting | yes/no | Whether the player can chat with the customer now. |
+| `shop_haggle.item` | setting | text | The text key of the item the customer wants. |
+| `shop_haggle.item_icon` | setting | text | The item's icon image. |
+| `shop_haggle.item_icon_rect` | setting | text | The icon's part of that image. |
+| `shop_haggle.regular_level` | setting | number | The row of the regular price. |
+| `shop_haggle.regular_price` | setting | number | The item's regular price. |
+| `shop_haggle.face` | setting | number | The face the last offer got; -1 before the first. |
+| `shop_haggle.reaction` | setting | text | The id of the reaction the last offer got; empty before the first. |
+| `shop_haggle.rows` | setting | number | How many prices the item has. |
+| `shop_haggle.row.<n>.price` | setting | number | A price, from the dearest. |
+| `shop_haggle.row.<n>.profit` | setting | number | What selling at it adds to the profit. |
+| `shop_haggle.row.<n>.chance` | setting | number | How likely the customer is to take it. |
+| `shop_haggle.row.<n>.reaction` | setting | text | The id of the likely reaction. |
+| `shop_haggle.row.<n>.face` | setting | number | The likely reaction's face. |
+| `shop_haggle.row.<n>.offered` | setting | yes/no | Whether it was already offered and refused. |
+| `shop_haggle.offers` | setting | number | How many offers this customer got. |
+| `shop_haggle.offer.<n>.price` | setting | number | The price of an offer. |
+| `shop_haggle.offer.<n>.reaction` | setting | text | The id of the reaction it got. |
+| `shop_haggle.offer.<n>.face` | setting | number | That reaction's face. |
 
 ### `shop_job_rules`
 
 | Name | Kind | Value | What it is |
 |---|---|---|---|
 | `shop_job_rules_close` | command | — | Closes the rules panel. |
+| `shop_job_rules.revision` | setting | number | Goes up each time what is below changes. |
+| `shop_job_rules.improved` | setting | yes/no | Whether the job is the improved one, with haggling. |
+| `shop_job_rules.customers` | setting | number | How many customers the job has. |
+| `shop_job_rules.talk_needs` | setting | number | The patience the customer must have left to chat. |
+| `shop_job_rules.better_pay` | setting | number | The profit from which the job pays better. |
+| `shop_job_rules.joins` | setting | number | The profit from which the shopkeeper joins the city. |
+| `shop_job_rules.bonus` | setting | number | The profit from which the job gives its bonus item; 0 for no bonus. |
+| `shop_job_rules.bonus_item` | setting | text | The text key of the bonus item; empty for none. |
+| `shop_job_rules.bonus_icon` | setting | text | The bonus item's icon image. |
+| `shop_job_rules.bonus_icon_rect` | setting | text | The icon's part of that image. |
 
 ### `care_menu`
 
@@ -1666,42 +1972,250 @@ UI API version: **0.56.0**.
 | Name | Kind | Value | What it is |
 |---|---|---|---|
 | `card_shop_action` | command | text | A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen. |
+| `card_shop.revision` | setting | number | Goes up each time what is below changes. |
+| `card_shop.phase` | setting | text | The step the card shop is on: closed, talk, list, confirm, amount, packs (how many packs) or summary (the cards they gave). |
+| `card_shop.mode` | setting | text | What the shop does: buy, sell or packs (several packs at once). |
+| `card_shop.speaker` | setting | text | The text key of the shopkeeper's name. |
+| `card_shop.line_key` | setting | text | The text key of what the shopkeeper says. |
+| `card_shop.confirm_key` | setting | text | The text key of the yes-or-no: the question, then the two answers on one line. |
+| `card_shop.choice` | setting | number | The answer the cursor is on: 0 yes, 1 no. |
+| `card_shop.total` | setting | number | How many rows the list has. |
+| `card_shop.top` | setting | number | The first row shown. |
+| `card_shop.cursor` | setting | number | The row of those shown the cursor is on. |
+| `card_shop.row.<n>.name` | setting | text | The card's name in a shown row, already in the language; empty past the end. |
+| `card_shop.row.<n>.price` | setting | number | What it costs or gives. |
+| `card_shop.row.<n>.count` | setting | number | How many the player has. |
+| `card_shop.row.<n>.rarity` | setting | number | The card's rarity; -1 for an empty row. |
+| `card_shop.row.<n>.ink` | setting | text | How the row is written: new, stuck (it cannot be picked) or empty. |
+| `card_shop.amount.name` | setting | text | The card in the amount box, already in the language. |
+| `card_shop.amount.rarity` | setting | number | Its rarity. |
+| `card_shop.amount.price` | setting | number | What one gives. |
+| `card_shop.amount.value` | setting | number | The amount chosen. |
+| `card_shop.amount.total` | setting | number | What the amount gives. |
+| `card_shop.packs.value` | setting | number | How many packs are chosen. |
+| `card_shop.packs.most` | setting | number | The most packs the player can buy. |
+| `card_shop.packs.price` | setting | number | What a pack costs. |
+| `card_shop.packs.total` | setting | number | What the packs cost. |
+| `card_shop.packs.opened` | setting | number | How many packs were opened. |
+| `card_shop.packs.cards` | setting | number | How many cards they gave. |
+| `card_shop.packs.new` | setting | number | How many of those cards are new. |
 
 ### `merit_shop`
 
 | Name | Kind | Value | What it is |
 |---|---|---|---|
 | `merit_shop_action` | command | text | A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen. |
+| `merit_shop.revision` | setting | number | Goes up each time what is below changes. |
+| `merit_shop.phase` | setting | text | The step the exchange is on: closed, greeting, choice, card_list, card_worth, card_choice, item_list, item_choice, card_amount or item_amount. |
+| `merit_shop.list` | setting | text | What the list shows: cards, items or empty for no list. |
+| `merit_shop.speaker` | setting | text | The text key of the shopkeeper's name; empty while the player chooses. |
+| `merit_shop.player` | setting | text | The player's name while the player chooses; empty otherwise. |
+| `merit_shop.line_key` | setting | text | The text key of what is said. |
+| `merit_shop.shopvar` | setting | number | What the picked card is worth, for the line's {shopvar}. |
+| `merit_shop.choice` | setting | number | The answer the cursor is on, from 0. |
+| `merit_shop.points_shown` | setting | yes/no | Whether the points box shows. |
+| `merit_shop.points_key` | setting | text | The text key of the points' name. |
+| `merit_shop.points` | setting | number | The merit points the player has. |
+| `merit_shop.total` | setting | number | How many rows the list has. |
+| `merit_shop.held` | setting | number | How many of those rows hold a card or an item. |
+| `merit_shop.top` | setting | number | The first row shown. |
+| `merit_shop.cursor` | setting | number | The row of those shown the cursor is on. |
+| `merit_shop.row.<n>.name` | setting | text | What a shown row holds: a card's name, already in the language, or an item's text key. |
+| `merit_shop.row.<n>.value` | setting | number | How many copies of the card the player has, or the item's price in points. |
+| `merit_shop.row.<n>.rarity` | setting | number | The card's rarity; -1 for none. |
+| `merit_shop.row.<n>.stuck` | setting | yes/no | Whether it cannot be picked. |
+| `merit_shop.row.<n>.icon` | setting | text | The item's icon image; empty for none. |
+| `merit_shop.row.<n>.icon_rect` | setting | text | The icon's part of that image. |
+| `merit_shop.amount.name` | setting | text | What the amount box trades, as in the rows. |
+| `merit_shop.amount.value` | setting | number | The amount chosen. |
+| `merit_shop.amount.most` | setting | number | The largest amount. |
 
 ### `item_keeper`
 
 | Name | Kind | Value | What it is |
 |---|---|---|---|
 | `item_keeper_action` | command | text | A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen. |
+| `item_keeper.revision` | setting | number | Goes up each time what is below changes. |
+| `item_keeper.phase` | setting | text | The step the keeper is on: closed, ask, choice, windows, description or farewell. |
+| `item_keeper.speaker` | setting | text | The text key of the keeper's name; empty for none. |
+| `item_keeper.line_key` | setting | text | The text key of what the keeper says. |
+| `item_keeper.choices_key` | setting | text | The text key of the yes-or-no's line. |
+| `item_keeper.choice` | setting | number | The answer the cursor is on, from 0. |
+| `item_keeper.side` | setting | number | The window the cursor is on: 0 the keeper's, 1 the bag's. |
+| `item_keeper.description_key` | setting | text | The text key of the described item's text; empty for none. |
+| `item_keeper.description_species_key` | setting | text | The text key of the name that fills {species} in that text; empty for none. |
+| `item_keeper.kept.total` | setting | number | How many rows the keeper's window has. |
+| `item_keeper.kept.top` | setting | number | Its first row shown. |
+| `item_keeper.kept.cursor` | setting | number | The row of those shown its cursor is on. |
+| `item_keeper.kept.<n>.name` | setting | text | The text key of the item in a shown row of the keeper's window; empty for none. |
+| `item_keeper.kept.<n>.count` | setting | number | How many of it the keeper holds. |
+| `item_keeper.kept.<n>.movable` | setting | yes/no | Whether it can go to the bag. |
+| `item_keeper.kept.<n>.icon` | setting | text | Its icon image. |
+| `item_keeper.kept.<n>.icon_rect` | setting | text | The icon's part of that image. |
+| `item_keeper.bag.total` | setting | number | How many rows the bag's window has. |
+| `item_keeper.bag.top` | setting | number | Its first row shown. |
+| `item_keeper.bag.cursor` | setting | number | The row of those shown its cursor is on. |
+| `item_keeper.bag.<n>.name` | setting | text | The text key of the item in a shown row of the bag's window; empty for none. |
+| `item_keeper.bag.<n>.count` | setting | number | How many of it the bag holds. |
+| `item_keeper.bag.<n>.movable` | setting | yes/no | Whether it can go to the keeper. |
+| `item_keeper.bag.<n>.icon` | setting | text | Its icon image. |
+| `item_keeper.bag.<n>.icon_rect` | setting | text | The icon's part of that image. |
 
 ### `jukebox`
 
 | Name | Kind | Value | What it is |
 |---|---|---|---|
 | `jukebox_action` | command | text | A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen. |
+| `jukebox.revision` | setting | number | Goes up each time what is below changes. |
+| `jukebox.phase` | setting | text | The step the jukebox is on: closed, greeting, list or farewell. |
+| `jukebox.speaker` | setting | text | The text key of the owner's name; empty for none. |
+| `jukebox.line_key` | setting | text | The text key of what the owner says. |
+| `jukebox.chosen_key` | setting | text | The text key of the song that plays, for the owner's line; empty for none. |
+| `jukebox.total` | setting | number | How many songs the list has. |
+| `jukebox.top` | setting | number | The first row shown. |
+| `jukebox.cursor` | setting | number | The row of those shown the cursor is on. |
+| `jukebox.row.<n>.number` | setting | number | The song's number in a shown row; 0 for none. |
+| `jukebox.row.<n>.name` | setting | text | The text key of its name; empty for none. |
+| `jukebox.row.<n>.playing` | setting | yes/no | Whether it plays now. |
 
 ### `trade_menu`
 
 | Name | Kind | Value | What it is |
 |---|---|---|---|
 | `trade_action` | command | text | A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen. |
+| `trade.revision` | setting | number | Goes up each time what is below changes. |
+| `trade.phase` | setting | text | The step the trade is on: closed, greeting, list, confirm, choice, thanks, bag_full, farewell or amount. |
+| `trade.speaker` | setting | text | The text key of the trader's name; empty while the player chooses. |
+| `trade.player` | setting | text | The player's name while the player chooses; empty otherwise. |
+| `trade.line_key` | setting | text | The text key of what the trader says, or of the yes-or-no's lines. |
+| `trade.offered_key` | setting | text | The text key of the item the line names; empty for none. |
+| `trade.label_key` | setting | text | The text key of the two columns' titles. |
+| `trade.choice` | setting | number | The answer the cursor is on, from 0. |
+| `trade.total` | setting | number | How many trades the list has. |
+| `trade.cursor` | setting | number | The trade the cursor is on. |
+| `trade.row.<n>.give` | setting | text | The text key of the item the player gives. |
+| `trade.row.<n>.get` | setting | text | The text key of the item the player gets. |
+| `trade.row.<n>.owned` | setting | yes/no | Whether the player has the item to give. |
+| `trade.row.<n>.traded` | setting | yes/no | Whether the trade was already made. |
+| `trade.amount.value` | setting | number | The amount chosen. |
+| `trade.amount.most` | setting | number | The largest amount. |
 
 ### `discard_menu`
 
 | Name | Kind | Value | What it is |
 |---|---|---|---|
 | `discard_action` | command | text | A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen. |
+| `discard.revision` | setting | number | Goes up each time what is below changes. |
+| `discard.phase` | setting | text | The step the box is on: closed, list, confirm or description. |
+| `discard.total` | setting | number | How many items the list has. |
+| `discard.top` | setting | number | The first row shown. |
+| `discard.cursor` | setting | number | The row of those shown the cursor is on. |
+| `discard.choice` | setting | number | The answer the cursor is on: 0 yes, 1 no. |
+| `discard.confirm_key` | setting | text | The text key of the yes-or-no: the question, then the two answers on one line. |
+| `discard.cancellable` | setting | yes/no | Whether cancel closes the box. |
+| `discard.description_key` | setting | text | The text key of the described item's text; empty for none. |
+| `discard.description_species_key` | setting | text | The text key of the name that fills {species} in that text; empty for none. |
+| `discard.row.<n>.name` | setting | text | The text key of the item in a shown row; empty for none. |
+| `discard.row.<n>.count` | setting | number | How many of it the bag holds. |
+| `discard.row.<n>.choosable` | setting | yes/no | Whether it can be thrown away. |
+| `discard.row.<n>.icon` | setting | text | Its icon image. |
+| `discard.row.<n>.icon_rect` | setting | text | The icon's part of that image. |
 
 ### `tournament_schedule`
 
 | Name | Kind | Value | What it is |
 |---|---|---|---|
 | `tournament_schedule_action` | command | text | A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen. |
+| `tournament_schedule.revision` | setting | number | Goes up each time what is below changes. |
+| `tournament_schedule.phase` | setting | text | The step the registration is on: closed, schedule, peek, question or choice. |
+| `tournament_schedule.title` | setting | text | The schedule's title, already in the language. |
+| `tournament_schedule.pack_cups` | setting | yes/no | Whether the packs add cups, listed on their own page. |
+| `tournament_schedule.column` | setting | number | The column the cursor is on. |
+| `tournament_schedule.row` | setting | number | The row the cursor is on. |
+| `tournament_schedule.day.<n>` | setting | text | The day over a column. |
+| `tournament_schedule.cell.<n>.<n>.grade` | setting | text | The grade of the cup in a cell, by column and row; empty for none. |
+| `tournament_schedule.cell.<n>.<n>.state` | setting | text | How the cell is: open, closed, overlevel (the partner is too strong) or empty. |
+| `tournament_schedule.info.rows` | setting | number | How many lines the box with the cup's text has. |
+| `tournament_schedule.info.<n>.runs` | setting | number | How many pieces of one colour a line has. |
+| `tournament_schedule.info.<n>.run.<n>.text` | setting | text | A piece's text, already in the language. |
+| `tournament_schedule.info.<n>.run.<n>.color` | setting | number | A piece's colour. |
+| `tournament_schedule.talk.rows` | setting | number | How many lines the box with the question has. |
+| `tournament_schedule.talk.<n>.runs` | setting | number | How many pieces of one colour a line has. |
+| `tournament_schedule.talk.<n>.run.<n>.text` | setting | text | A piece's text, already in the language. |
+| `tournament_schedule.talk.<n>.run.<n>.color` | setting | number | A piece's colour. |
+| `tournament_schedule.talk_cursor` | setting | number | The line of the question the cursor is on; -1 for none. |
+
+### `tournament_bracket`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `tournament_bracket.revision` | setting | number | Goes up each time what is below changes. |
+| `tournament_bracket.phase` | setting | text | The step the bracket is on: hidden, intro, board or tail. |
+| `tournament_bracket.fade` | setting | number | How dark the board is, from 0 to 128. |
+| `tournament_bracket.card` | setting | number | How lit the introduction's card is, from 0 to 128. |
+| `tournament_bracket.shade` | setting | number | How dark the introduction's shade is, from 0 to 128. |
+| `tournament_bracket.intro` | setting | yes/no | Whether the introduction shows. |
+| `tournament_bracket.blackout` | setting | number | How black the screen is, from 0 to 1. |
+| `tournament_bracket.board` | setting | text | The board's image. |
+| `tournament_bracket.card_src` | setting | text | The card's image; empty for none. |
+| `tournament_bracket.cup` | setting | text | The cup's name, already in the language. |
+| `tournament_bracket.label` | setting | text | The round's name, already in the language; empty in the introduction. |
+| `tournament_bracket.slot.<n>.name` | setting | text | A fighter's species, already in the language. |
+| `tournament_bracket.slot.<n>.x` | setting | number | Where its sprite is, across. |
+| `tournament_bracket.slot.<n>.y` | setting | number | Where its sprite is, down. |
+| `tournament_bracket.slot.<n>.src` | setting | text | The image that holds the sprite. |
+| `tournament_bracket.slot.<n>.rect` | setting | text | The sprite's part of that image. |
+| `tournament_bracket.slot.<n>.flip` | setting | yes/no | Whether it is drawn mirrored. |
+| `tournament_bracket.shots` | setting | number | How many shots fly. |
+| `tournament_bracket.shot.<n>.x` | setting | number | Where a shot is, across. |
+| `tournament_bracket.shot.<n>.y` | setting | number | Where a shot is, down. |
+| `tournament_bracket.shot.<n>.src` | setting | text | The image that holds the shot. |
+| `tournament_bracket.shot.<n>.rect` | setting | text | The shot's part of that image. |
+| `tournament_bracket.shot.<n>.flip` | setting | yes/no | Whether it is drawn mirrored. |
+| `tournament_bracket.shot.<n>.doubled` | setting | yes/no | Whether it is drawn twice as big. |
+| `tournament_bracket.flashes` | setting | number | How many flashes show. |
+| `tournament_bracket.flash.<n>.x` | setting | number | Where a flash is, across. |
+| `tournament_bracket.flash.<n>.y` | setting | number | Where a flash is, down. |
+| `tournament_bracket.flash_src` | setting | text | The image that holds the flash. |
+| `tournament_bracket.flash_rect` | setting | text | The flash's part of that image. |
+
+### `curling_hud`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `curling_hud.score_0_tens` | setting | number | The tens digit of the player's score. |
+| `curling_hud.score_0_units` | setting | number | The units digit of the player's score. |
+| `curling_hud.score_1_tens` | setting | number | The tens digit of the rival's score. |
+| `curling_hud.score_1_units` | setting | number | The units digit of the rival's score. |
+| `curling_hud.second` | setting | number | Whether the match is against the second rival: 1 yes, 0 no. |
+| `curling_hud.ready` | setting | number | Whether the start sign shows: 1 yes, 0 no. |
+| `curling_hud.gauge_team` | setting | number | The team whose power gauge shows; -1 for none. |
+| `curling_hud.chevrons` | setting | number | How many marks of the gauge are lit. |
+| `curling_hud.hand_team` | setting | number | The team whose hand points at its stones; -1 for none. |
+| `curling_hud.hand_row` | setting | number | The stone it points at. |
+| `curling_hud.prompt` | setting | number | The opening question's option: 0 play, 1 rules; -1 when it is closed. |
+| `curling_hud.hint_name` | setting | text | The text key of the open page of rules; empty when it is closed. |
+| `curling_hud.hint_1` | setting | text | The text key of its first line. |
+| `curling_hud.hint_2` | setting | text | The text key of its second line. |
+| `curling_hud.hint_3` | setting | text | The text key of its third line. |
+| `curling_recruit.revision` | setting | number | Goes up each time the tally below changes. |
+| `curling_recruit.shown` | setting | yes/no | Whether the tally shows. |
+| `curling_recruit.player` | setting | number | The player's points. |
+| `curling_recruit.opponent` | setting | number | The rival's points. |
+| `curling_recruit.player_throws` | setting | number | The throws the player has left. |
+| `curling_recruit.opponent_throws` | setting | number | The throws the rival has left. |
+| `curling_recruit.perfect` | setting | yes/no | Whether a perfect match is still possible. |
+| `curling_cup.shown` | setting | yes/no | Whether the match is one of a cup. |
+| `curling_cup.standings` | setting | yes/no | Whether the table shows, between two matches. |
+| `curling_cup.name` | setting | text | The cup's name, a text key or plain text. |
+| `curling_cup.match` | setting | number | The match being played, from 1; between two, how many were played. |
+| `curling_cup.matches` | setting | number | How many matches the cup has. |
+| `curling_cup.rows` | setting | number | How many teams the table has. |
+| `curling_cup.row.<n>.team` | setting | number | A team of the table, from the leader; 0 is the player's. |
+| `curling_cup.row.<n>.won` | setting | number | The matches it won. |
+| `curling_cup.row.<n>.points` | setting | number | Its points. |
+| `curling_cup.result` | setting | text | How the player stands: next, champion or out; empty during a match. |
+| `curling_cup.next` | setting | number | The rival team of the next match. |
 
 ### `ds_settings`
 
@@ -1739,5 +2253,12 @@ UI API version: **0.56.0**.
 | `dev_menu_close` | command | yes/no | Closes the developer menu. |
 | `dev_tools` | option | yes/no | The developer tools: the hidden menu's switch. |
 | `free_exploration` | option | yes/no | Free exploration: the hidden menu's switch. |
+| `dev_menu.game` | setting | yes/no | Whether a game is open; over the title only the switches show. |
+| `dev_menu.<id>.count` | setting | number | How many entries a list has. |
+| `dev_menu.<id>.<n>.id` | setting | text | An entry's id. |
+| `dev_menu.<id>.<n>.name` | setting | text | The text key of its name. |
+| `dev_menu.<id>.<n>.form` | setting | text | The text key that tells the entry from another with its name, with {name} and {number}; empty for the name alone. |
+| `dev_menu.<id>.<n>.number` | setting | number | The number that fills {number} in that text key. |
+| `dev_assets_banner` | setting | yes/no | Whether the banner that says the game runs on stand-in assets shows. |
 
 <!-- /ui-api:generated -->

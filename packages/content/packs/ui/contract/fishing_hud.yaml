@@ -1,0 +1,9 @@
+# The fishing's tension gauge (apps/game: fishing/fishing/FishingController.cpp).
+screen: fishing_hud
+entries:
+  - kind: Setting
+    name: "fishing_hud.tension"
+    value: Number
+    unit: ratio
+    rate: frame
+    summary: "How tight the line is, from 0 (slack) to 1 (about to break)."

@@ -9,3 +9,16 @@ entries:
     name: "new_game_rules_back"
     value: Boolean
     summary: "Leaves the ruleset page."
+  - kind: Setting
+    name: "new_game_rules.revision"
+    value: Number
+    number: int
+    summary: "Goes up each time what is below changes."
+  - kind: Setting
+    name: "new_game_rules.mega"
+    value: Boolean
+    summary: "Whether the page offers the sixth stage."
+  - kind: Setting
+    name: "new_game_rules.all"
+    value: Boolean
+    summary: "Whether the page offers every species as a partner."

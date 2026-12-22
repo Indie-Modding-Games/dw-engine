@@ -9,3 +9,164 @@ entries:
     name: "world_map_action"
     value: Text
     summary: "A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen."
+  - kind: Setting
+    name: "world_map.revision"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "Goes up each time what is below changes."
+  - kind: Setting
+    name: "world_map.opened"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "How many times the map was opened."
+  - kind: Setting
+    name: "world_map.image"
+    value: Text
+    text: asset
+    tiers: [T1, T2, T3]
+    summary: "The painted map."
+  - kind: Setting
+    name: "world_map.aspect"
+    value: Number
+    unit: ratio
+    tiers: [T1, T2, T3]
+    summary: "The image's width over its height."
+  - kind: Setting
+    name: "world_map.here_key"
+    value: Text
+    text: key
+    tiers: [T1, T2, T3]
+    summary: "The text key of the place the player is in."
+  - kind: Setting
+    name: "world_map.area_key"
+    value: Text
+    text: key
+    tiers: [T1, T2, T3]
+    summary: "The text key of the area it belongs to; empty for none."
+  - kind: Setting
+    name: "world_map.marker"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether the player's marker shows."
+  - kind: Setting
+    name: "world_map.marker_x"
+    value: Number
+    unit: percent
+    tiers: [T1, T2, T3]
+    summary: "Where the marker is, across the map."
+  - kind: Setting
+    name: "world_map.marker_y"
+    value: Number
+    unit: percent
+    tiers: [T1, T2, T3]
+    summary: "Where the marker is, down the map."
+  - kind: Setting
+    name: "world_map.regions"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "How many areas the map has."
+  - kind: Setting
+    name: "world_map.region.<n>.name"
+    value: Text
+    text: key
+    tiers: [T1, T2, T3]
+    summary: "The text key of an area's name."
+  - kind: Setting
+    name: "world_map.region.<n>.x"
+    value: Number
+    unit: percent
+    tiers: [T1, T2, T3]
+    summary: "Where its name goes, across the map."
+  - kind: Setting
+    name: "world_map.region.<n>.y"
+    value: Number
+    unit: percent
+    tiers: [T1, T2, T3]
+    summary: "Where its name goes, down the map."
+  - kind: Setting
+    name: "world_map.region.<n>.known"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether the player has been there."
+  - kind: Setting
+    name: "world_map.region.<n>.here"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether the player is there."
+  - kind: Setting
+    name: "world_map.region.<n>.exit"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether an exit of the player's place leads there."
+  - kind: Setting
+    name: "world_map.exits"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "How many exits the player's place has."
+  - kind: Setting
+    name: "world_map.exit.<n>.name"
+    value: Text
+    text: key
+    tiers: [T1, T2, T3]
+    summary: "The text key of the place an exit leads to."
+  - kind: Setting
+    name: "world_map.exit.<n>.area"
+    value: Text
+    text: key
+    tiers: [T1, T2, T3]
+    summary: "The text key of that place's area; empty when it is this one or has the same name."
+  - kind: Setting
+    name: "world_map.players"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "How many players of the co-op game the map shows."
+  - kind: Setting
+    name: "world_map.player.<n>.id"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "The player's id, sent with world_map_go_to."
+  - kind: Setting
+    name: "world_map.player.<n>.name"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "The player's own name; empty when named by a text key."
+  - kind: Setting
+    name: "world_map.player.<n>.name_key"
+    value: Text
+    text: key
+    tiers: [T1, T2, T3]
+    summary: "The text key that names a player without a name of their own."
+  - kind: Setting
+    name: "world_map.player.<n>.number"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "The number that fills {number} in that text key."
+  - kind: Setting
+    name: "world_map.player.<n>.x"
+    value: Number
+    unit: percent
+    tiers: [T1, T2, T3]
+    summary: "Where the player is, across the map."
+  - kind: Setting
+    name: "world_map.player.<n>.y"
+    value: Number
+    unit: percent
+    tiers: [T1, T2, T3]
+    summary: "Where the player is, down the map."
+  - kind: Setting
+    name: "world_map.player.<n>.fighting"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether the player is in a battle."
+  - kind: Setting
+    name: "world_map.player.<n>.go"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether this player may go to that one now."

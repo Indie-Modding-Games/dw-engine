@@ -9,3 +9,26 @@ entries:
     name: "stay_here"
     value: Boolean
     summary: "Closes the list and stays."
+  - kind: Setting
+    name: "exploration_places"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "How many places there are to choose."
+  - kind: Setting
+    name: "exploration_story"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "The place the story takes now, from 0; -1 for none."
+  - kind: Setting
+    name: "exploration_place_name.<n>"
+    value: Text
+    text: key
+    tiers: [T1, T2, T3]
+    summary: "The text key of a place's name."
+  - kind: Setting
+    name: "exploration_place_map.<n>"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "The id of its map."

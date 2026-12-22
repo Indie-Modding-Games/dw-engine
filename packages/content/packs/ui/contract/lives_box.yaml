@@ -36,3 +36,7 @@ entries:
     name: "screen_fade"
     value: Number
     summary: "How dark the screen fade is, from 0 to 1."
+  - kind: Setting
+    name: "lives_box.shown"
+    value: Boolean
+    summary: "Whether the lives box shows."

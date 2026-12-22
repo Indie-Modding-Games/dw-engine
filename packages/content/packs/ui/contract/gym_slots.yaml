@@ -1,0 +1,83 @@
+# The training roulette (apps/game: gym/training/GymBoxes.cpp).
+# Positions are pixels of a 320 x 240 screen, from its middle.
+screen: gym_slots
+entries:
+  - kind: Setting
+    name: "gym.slots.revision"
+    value: Number
+    number: int
+    summary: "Goes up each time what is below changes."
+  - kind: Setting
+    name: "gym.slots.box.state"
+    value: Number
+    number: int
+    summary: "What shows: 0 nothing, 1 the outline growing or shrinking, 2 the machine."
+  - kind: Setting
+    name: "gym.slots.box.x"
+    value: Number
+    number: int
+    unit: px
+    rate: frame
+    summary: "The outline's left side."
+  - kind: Setting
+    name: "gym.slots.box.y"
+    value: Number
+    number: int
+    unit: px
+    rate: frame
+    summary: "The outline's top side."
+  - kind: Setting
+    name: "gym.slots.box.w"
+    value: Number
+    number: int
+    unit: px
+    rate: frame
+    summary: "The outline's width."
+  - kind: Setting
+    name: "gym.slots.box.h"
+    value: Number
+    number: int
+    unit: px
+    rate: frame
+    summary: "The outline's height."
+  - kind: Setting
+    name: "gym.slots.<n>.row0"
+    value: Number
+    number: int
+    index: [3]
+    rate: frame
+    summary: "The symbol a reel shows two cells above the line, from 1 to 7."
+  - kind: Setting
+    name: "gym.slots.<n>.row1"
+    value: Number
+    number: int
+    index: [3]
+    rate: frame
+    summary: "The symbol above the line."
+  - kind: Setting
+    name: "gym.slots.<n>.row2"
+    value: Number
+    number: int
+    index: [3]
+    rate: frame
+    summary: "The symbol on the line."
+  - kind: Setting
+    name: "gym.slots.<n>.row3"
+    value: Number
+    number: int
+    index: [3]
+    rate: frame
+    summary: "The symbol below the line."
+  - kind: Setting
+    name: "gym.slots.<n>.offset"
+    value: Number
+    number: int
+    unit: px
+    index: [3]
+    rate: frame
+    summary: "How far down the reel is drawn."
+  - kind: Setting
+    name: "gym.slots.payout"
+    value: Number
+    number: int
+    summary: "What the reels multiply the gains by, in tenths; -1 until they stop."

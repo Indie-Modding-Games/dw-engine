@@ -16,3 +16,7 @@ entries:
     name: "evolution_notice.stage"
     value: Number
     summary: "The stage of the new form once the evolution scene draws it (1 Fresh to 6 Mega); 0 otherwise."
+  - kind: Setting
+    name: "evolution.active"
+    value: Boolean
+    summary: "Whether the partner is evolving now."

@@ -69,7 +69,7 @@ screens::ScreenSettings itemKeeperSettings(const session::ItemKeeper& keeper,
       {.name = "item_keeper.side", .value = visit.side == KeeperSide::Kept ? 0.0 : 1.0},
       {.name = "item_keeper.description_key",
        .value = visit.described ? names.itemDescription(*visit.described) : std::string{}},
-      {.name = "item_keeper.description_specieskey",
+      {.name = "item_keeper.description_species_key",
        .value = visit.described ? names.itemDescriptionSpecies(*visit.described) : std::string{}},
   };
   const auto addList = [&](std::string_view list, const KeeperListView& view,

@@ -1,0 +1,14 @@
+# The numbers over the partner on the field (packages/screens: DamageNumbers.hpp).
+screen: field_numbers
+entries:
+  - kind: Setting
+    name: "field.numbers"
+    value: Text
+    rate: frame
+    summary: "The numbers drawn last, seven values each: the anchor's x and y in percent of the window, the first digit's offset from it in pixels (x, y), the value, the colour and the icon."
+  - kind: Setting
+    name: "field.numbers.revision"
+    value: Number
+    number: int
+    rate: frame
+    summary: "Goes up each time those numbers change."

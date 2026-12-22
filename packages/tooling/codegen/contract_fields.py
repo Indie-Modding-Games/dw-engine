@@ -100,6 +100,8 @@ def read_id_sets(where: str, items: object, names_of_kind) -> dict[str, IdSet]:
 
 def read_index(where: str, name: str, value: object, sets: dict[str, IdSet]) -> tuple[str, ...]:
     placeholders = PLACEHOLDER.findall(name)
+    if any(PLACEHOLDER.search(part) and not PLACEHOLDER.fullmatch(part) for part in name.split(".")):
+        fail(f"{where}: a placeholder of {name} is a whole part between dots")
     if value is None:
         return ()
     index = word_list(where, "index", value)

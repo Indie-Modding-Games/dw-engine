@@ -34,3 +34,40 @@ entries:
     name: "title_skin_picker"
     value: None
     summary: "Asks for the skin picker over the title once the language box closes."
+  - kind: Setting
+    name: "save.revision"
+    value: Number
+    number: int
+    summary: "Goes up each time the title's settings change."
+  - kind: Setting
+    name: "save.can_continue"
+    value: Boolean
+    summary: "Whether there is a save to continue."
+  - kind: Setting
+    name: "save.cleared"
+    value: Boolean
+    summary: "Whether a save has finished the story, so a new game plus can start."
+  - kind: Setting
+    name: "title.boot"
+    value: Boolean
+    summary: "Whether the title starts at its first screen, which waits for a button."
+  - kind: Setting
+    name: "title.skin_first"
+    value: Boolean
+    summary: "Whether it asks for an interface before that screen."
+  - kind: Setting
+    name: "title.after_skin_picker"
+    value: Boolean
+    summary: "Whether that question was just answered, so the first screen shows at once."
+  - kind: Setting
+    name: "title.language_first"
+    value: Boolean
+    summary: "Whether it asks for the language before that screen."
+  - kind: Setting
+    name: "title.after_ending"
+    value: Boolean
+    summary: "Whether the title comes right after the story's ending."
+  - kind: Setting
+    name: "title.resume_coop"
+    value: Boolean
+    summary: "Whether the title opens to go back to the co-op lobby."

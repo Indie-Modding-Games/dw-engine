@@ -9,3 +9,18 @@ entries:
     name: "no_bait"
     value: Boolean
     summary: "Fishes without bait."
+  - kind: Setting
+    name: "fishing_baits"
+    value: Number
+    number: int
+    summary: "How many baits the list has."
+  - kind: Setting
+    name: "fishing_bait_name.<n>"
+    value: Text
+    text: key
+    summary: "The text key of a bait's name."
+  - kind: Setting
+    name: "fishing_bait_count.<n>"
+    value: Number
+    number: int
+    summary: "How many of it the bag holds."

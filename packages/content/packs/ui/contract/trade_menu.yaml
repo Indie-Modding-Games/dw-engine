@@ -5,3 +5,81 @@ entries:
     name: "trade_action"
     value: Text
     summary: "A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen."
+  - kind: Setting
+    name: "trade.revision"
+    value: Number
+    number: int
+    summary: "Goes up each time what is below changes."
+  - kind: Setting
+    name: "trade.phase"
+    value: Text
+    text: enum
+    set: trade_phase
+    summary: "The step the trade is on: closed, greeting, list, confirm, choice, thanks, bag_full, farewell or amount."
+  - kind: Setting
+    name: "trade.speaker"
+    value: Text
+    text: key
+    summary: "The text key of the trader's name; empty while the player chooses."
+  - kind: Setting
+    name: "trade.player"
+    value: Text
+    summary: "The player's name while the player chooses; empty otherwise."
+  - kind: Setting
+    name: "trade.line_key"
+    value: Text
+    text: key
+    summary: "The text key of what the trader says, or of the yes-or-no's lines."
+  - kind: Setting
+    name: "trade.offered_key"
+    value: Text
+    text: key
+    summary: "The text key of the item the line names; empty for none."
+  - kind: Setting
+    name: "trade.label_key"
+    value: Text
+    text: key
+    summary: "The text key of the two columns' titles."
+  - kind: Setting
+    name: "trade.choice"
+    value: Number
+    number: int
+    summary: "The answer the cursor is on, from 0."
+  - kind: Setting
+    name: "trade.total"
+    value: Number
+    number: int
+    summary: "How many trades the list has."
+  - kind: Setting
+    name: "trade.cursor"
+    value: Number
+    number: int
+    summary: "The trade the cursor is on."
+  - kind: Setting
+    name: "trade.row.<n>.give"
+    value: Text
+    text: key
+    summary: "The text key of the item the player gives."
+  - kind: Setting
+    name: "trade.row.<n>.get"
+    value: Text
+    text: key
+    summary: "The text key of the item the player gets."
+  - kind: Setting
+    name: "trade.row.<n>.owned"
+    value: Boolean
+    summary: "Whether the player has the item to give."
+  - kind: Setting
+    name: "trade.row.<n>.traded"
+    value: Boolean
+    summary: "Whether the trade was already made."
+  - kind: Setting
+    name: "trade.amount.value"
+    value: Number
+    number: int
+    summary: "The amount chosen."
+  - kind: Setting
+    name: "trade.amount.most"
+    value: Number
+    number: int
+    summary: "The largest amount."

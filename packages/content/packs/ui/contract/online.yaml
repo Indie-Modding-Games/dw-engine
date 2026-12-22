@@ -539,3 +539,51 @@ entries:
     name: "coop_close"
     value: None
     summary: "The co-op lobby's: leaves it; a connected peer stays for the save step."
+  - kind: Setting
+    name: "coop.view"
+    value: Text
+    text: enum
+    set: coop_view
+    summary: "The page the co-op lobby is on: closed, menu, join_entry, hosting, joining, connected or error."
+  - kind: Setting
+    name: "coop.code"
+    value: Text
+    summary: "The code of the game this player hosts or joins."
+  - kind: Setting
+    name: "coop.typed"
+    value: Text
+    summary: "The part of a code typed so far."
+  - kind: Setting
+    name: "coop.error"
+    value: Text
+    summary: "Why the connection failed, as the id of its message; empty for no failure."
+  - kind: Setting
+    name: "coop.role"
+    value: Text
+    text: enum
+    set: coop_role
+    summary: "Who this player is: host or guest."
+  - kind: Setting
+    name: "coop.connected"
+    value: Boolean
+    summary: "Whether the players are connected."
+  - kind: Setting
+    name: "coop.local_ready"
+    value: Boolean
+    summary: "Whether this player is ready."
+  - kind: Setting
+    name: "coop.remote_ready"
+    value: Boolean
+    summary: "Whether the host is ready, or every guest for the host."
+  - kind: Setting
+    name: "coop.can_start"
+    value: Boolean
+    summary: "Whether the host can start: every guest is ready."
+  - kind: Setting
+    name: "coop.in_progress"
+    value: Boolean
+    summary: "Whether the game has already started."
+  - kind: Setting
+    name: "coop.open_to_join"
+    value: Boolean
+    summary: "Whether new players can still join."
