@@ -200,7 +200,7 @@ its lists to.
 
 ### The C header {#c-header}
 
-`packages/ui_backend` holds the C ABI between the host and a UI backend: `dwe_ui_backend.h` (ABI 1.3, `DWE_UI_ABI`),
+`packages/ui_backend` holds the C ABI between the host and a UI backend: `dwe_ui_backend.h` (ABI 1.4, `DWE_UI_ABI`),
 which includes the host's half `dwe_ui_host.h`, and `dwe_ui_types.h`, the contract's keys, value and entry kinds and
 descriptors, which the generated `dwe_ui_contract.h` includes instead of defining them. All three are plain C99 that any
 module, in C or C++, may include; the `dwe::ui_backend_abi` target only adds their folder. The host's side is
@@ -219,7 +219,8 @@ argument entries, and an event's table as fields whose `key.entry` is the field'
 Since ABI 1.3 a backend that names `DWE_UI_CAP_TYPED_VALUES` in its `uses_caps` gets text keys, enums, assets, whole and
 fixed point numbers as those kinds: an enum is its place in the entry's id set (`dwe_ui_entry_sets::value_set`), and a
 text key and an asset are ids the host gives (`id_of`, `id_text`). A value that does not fit its kind crosses as it is,
-and any other backend gets texts and doubles as before. Every struct starts with its `size`, so a minor version only
+and any other backend gets texts and doubles as before. ABI 1.4 adds `texture_create_mipmapped` to the gfx table; a host
+whose table ends before it gives `texture_create` instead. Every struct starts with its `size`, so a minor version only
 appends. `dwe_ui_backend_c99_tests` compiles the header as C99 on both profiles, with its sizes and offsets checked. The
 generator fails when the value and entry kinds it names differ from `dwe_ui_types.h`.
 

@@ -4,3 +4,6 @@ classic_description: "Originalspillet: historien, reglene og balansen slik de va
 folder_name: "Folder Mode"
 folder_description: "Det utvidede spillet: skjult innhold, alle arter som partner, Mega-steget og alle valg, regler inkludert."
 unknown_name: "Ukjent variant"
+# The card expansion's mode (modes/cards), started from the launcher's tile: it opens its own screen.
+cards_name: "Kortutvidelse"
+cards_description: "Kortspillet i den samme verdenen."

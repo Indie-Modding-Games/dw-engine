@@ -22,6 +22,7 @@ constexpr KeyCode Q = 20;
 constexpr KeyCode R = 21;
 constexpr KeyCode S = 22;
 constexpr KeyCode T = 23;
+constexpr KeyCode V = 25;
 constexpr KeyCode W = 26;
 constexpr KeyCode X = 27;
 constexpr KeyCode Digit1 = 30;

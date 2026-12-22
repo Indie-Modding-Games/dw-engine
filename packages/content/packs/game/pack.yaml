@@ -136,6 +136,8 @@ schemas:
     - rules/*/curling
   ruleset_shop_job:
     - rules/*/shop_job
+  ruleset_card_duel:
+    - rules/*/card_duel
   ruleset_poop_care:
     - rules/*/poop_care
   ruleset_player_tools:

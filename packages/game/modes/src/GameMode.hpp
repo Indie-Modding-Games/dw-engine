@@ -20,7 +20,15 @@ inline constexpr std::string_view ClassicBattle = "classic";
 inline constexpr std::string_view FolderBattle = "folder";
 inline constexpr std::string_view DefaultBattle = ClassicBattle;
 
+// Where a mode starts: the field, after the title screen and a new game's questions, as every mode
+// in the new game's list; any other entry is a screen (a UI document of that name) that a launcher
+// starts with --mode, never listed.
+inline constexpr std::string_view FieldEntry = "field";
+
 [[nodiscard]] std::string_view currentModeId(std::string_view saved);
+
+// A mode id, or an entry's name: a-z, 0-9 and '_', from a letter.
+[[nodiscard]] bool isModeId(std::string_view id);
 
 struct OptionPin {
   std::string option;
@@ -48,6 +56,9 @@ struct GameMode {
   std::vector<OptionPin> options;
   // Whether a new game of the mode may be a randomized run (apps/docs/modules/game/randomizer.md).
   bool randomizer = false;
+  std::string entry{FieldEntry};
+
+  [[nodiscard]] bool startsInField() const { return entry == FieldEntry; }
 
   friend bool operator==(const GameMode&, const GameMode&) = default;
 };

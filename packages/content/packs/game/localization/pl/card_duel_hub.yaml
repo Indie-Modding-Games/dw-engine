@@ -1,0 +1,5 @@
+# The card expansion's first screen (ui/card_duel_hub): a quick duel against the computer, the deck, or quitting.
+subtitle: "Zagraj pojedynek z komputerem lub przejrzyj swoją talię."
+duel: "Szybki pojedynek"
+deck: "Talia"
+no_cards: "Pakiet kart nie jest zainstalowany: wypakuj płytę gry karcianej, aby grać."

@@ -12,11 +12,15 @@
 namespace dwe::test_support {
 
 inline constexpr std::string_view DiscVariable = "DWE_DISC";
+inline constexpr std::string_view CardDiscVariable = "DWE_CARD_DISC";
 inline constexpr std::string_view ContentVariable = "DWE_CONTENT";
 inline constexpr std::string_view DecompVariable = "DWE_DECOMP";
 
 // The user's disc image (DWE_DISC), when there is one.
 [[nodiscard]] std::optional<std::filesystem::path> userDisc();
+
+// The user's card game disc image (DWE_CARD_DISC), when there is one.
+[[nodiscard]] std::optional<std::filesystem::path> userCardDisc();
 
 // A content folder extracted from the user's disc with dwx (DWE_CONTENT), when there is one.
 [[nodiscard]] std::optional<std::filesystem::path> userContent();

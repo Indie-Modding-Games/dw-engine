@@ -12,6 +12,7 @@
 #include <string_view>
 #include <vector>
 
+#include "asset_names.hpp"
 #include "extractor.hpp"
 
 namespace dwe::dwx {
@@ -75,17 +76,35 @@ CoverageSummary summarize(const ExtractionRun& run);
 // same text.
 core::Result<std::string> coverageYaml(const ExtractionRun& run, const DiscInfo& info);
 
+// A pack dwx extract writes: the first game's base pack or the card game's.
+struct PackSpec {
+  std::string_view id;
+  std::string_view name;
+  std::string_view description;
+  // The schema of every YAML document it writes, in the order its manifest lists them.
+  const std::vector<names::DocumentSchema>* schemas = nullptr;
+};
+
+// The pack of the first game's disc: base.
+const PackSpec& basePackSpec();
+
+// The pack of the card game's disc: duel_base (packages/content/src/DiscInstall.hpp).
+const PackSpec& duelPackSpec();
+
 // Whether dwx extract wrote the base pack in folder: it leaves a marker there.
 [[nodiscard]] bool writtenByExtract(const std::filesystem::path& folder);
 
 // Makes the output folder ready: creates it, or empties it if a previous extraction wrote it. A
-// folder with other files is refused unless force is set, and then nothing in it is deleted.
-core::Result<void> prepareOutputFolder(const std::filesystem::path& folder, bool force);
+// folder with other files is refused unless force is set, and then nothing in it is deleted. A
+// folder whose pack.yaml names another pack is refused even with force, so one disc never
+// overwrites the other's pack.
+core::Result<void> prepareOutputFolder(const std::filesystem::path& folder, bool force,
+                                       const PackSpec& pack = basePackSpec());
 
 // Writes the base pack into a prepared folder: its manifest, every output, the coverage report and
 // the marker that lets the next extraction replace it.
 core::Result<void> writeBasePack(const std::filesystem::path& folder, const ExtractionRun& run,
-                                 const DiscInfo& info);
+                                 const DiscInfo& info, const PackSpec& pack = basePackSpec());
 
 // Mounts the written pack with the engine's virtual file system, checks that every output resolves
 // to its file and opens every asset with the engine's readers (assets::checkContent). Returns how
@@ -93,6 +112,7 @@ core::Result<void> writeBasePack(const std::filesystem::path& folder, const Extr
 // others but opened when read again alone.
 core::Result<std::size_t> checkBasePack(const std::filesystem::path& folder,
                                         const ExtractionRun& run,
-                                        std::vector<std::string>* warnings = nullptr);
+                                        std::vector<std::string>* warnings = nullptr,
+                                        const PackSpec& pack = basePackSpec());
 
 } // namespace dwe::dwx

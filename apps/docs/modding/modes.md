@@ -21,7 +21,7 @@ options:                          # optional: options its games fix at one value
   difficulty: normal
 ```
 
-All keys but `options` are required and no others are accepted. The schema is `packages/content/schemas/mode.schema.json`; the `game` pack
+All keys but `options`, `randomizer`, `battle`, `battles` and `entry` are required and no others are accepted. The schema is `packages/content/schemas/mode.schema.json`; the `game` pack
 already declares it for `modes/*/mode`, so `dwx validate` also checks those of mods.
 
 - **Ruleset.** Each ruleset in `rulesets` must exist in the mounted packs; if not, the mode is left out with the
@@ -37,6 +37,10 @@ already declares it for `modes/*/mode`, so `dwx validate` also checks those of m
   the reason in the log ([fixed options](../architecture/game-variants.md#fixed-options-while-playing)).
 - **Replace.** A pack on top with the same folder (`modes/folder/mode.yaml`) replaces the mode, like any asset; so a
   mod can, for example, admit its own ruleset in Folder Mode.
+- **Own first screen.** `entry: <screen>` makes a mode start at one of the UI's screens instead of the field: the game
+  started with `--mode <id>` shows that screen, with the mode's id in the UI setting `entry.mode`, and the mode is not
+  in the new game's list. Without `entry` (or with `entry: field`) the mode is a story game as above
+  ([modes that start outside the field](../modules/game/modes.md#modes-that-start-outside-the-field)).
 - **Saving.** The saved game stores the mode id; a game from before the variants (mode `original`, or none) loads as
   `folder`.
 

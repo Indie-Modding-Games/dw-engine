@@ -201,6 +201,13 @@ TEST_CASE(
   REQUIRE(alone.has_value());
   CHECK(imageReferenceText(*alone) == "/ui/x/picture?upscale=smooth");
 
+  auto small = parseImageReference("ui/x/picture?downscale=smooth&palette=0");
+  REQUIRE(small.has_value());
+  CHECK(small->mipmapped);
+  CHECK_FALSE(small->smooth);
+  CHECK(imageReferenceText(*small) == "/ui/x/picture?palette=0&downscale=smooth");
+  CHECK_FALSE(parseImageReference("ui/x/picture?downscale=sharp").has_value());
+
   CHECK_FALSE(parseImageReference("ui/x/picture?palette=0")->smooth);
   CHECK(isPixelArt(*parseImageReference("ui/x/picture?palette=0")));
   CHECK_FALSE(parseImageReference("ui/x/picture?upscale=sharp").has_value());

@@ -1,8 +1,10 @@
 #include "run/AppGame.hpp"
 
 #include <CoreLog.hpp>
+#include <Ruleset.hpp>
 
 #include "battle/PlayBattleOrders.hpp"
+#include "card_duel/CardDuelHub.hpp"
 #include "commands/ToolCommands.hpp"
 #include "core/settings/DisplayApply.hpp"
 #include "core/settings/SettingsApply.hpp"
@@ -110,7 +112,9 @@ void buildFlows(AppGame& game, AppCore& core) {
                                                               .clock = game.clock,
                                                               .commands = game.input.commands(),
                                                               .autotest = core.tools.autotest.get(),
-                                                              .coop = *game.coop});
+                                                              .coop = *game.coop,
+                                                              .modes = game.modes,
+                                                              .ui = core.ui.ui()});
 }
 
 std::expected<void, int> publish(AppGame& game, AppCore& core) {
@@ -158,6 +162,9 @@ core::Result<void> addAppRoutes(AppGame& game) {
     return added;
   }
   if (auto added = game.routes.tools->addRoutes(game.composition->router()); !added) {
+    return added;
+  }
+  if (auto added = game.composition->router().add(*game.routes.cardHub); !added) {
     return added;
   }
   return game.composition->router().add(*game.display);
@@ -235,6 +242,13 @@ std::expected<std::unique_ptr<AppGame>, int> AppGame::create(AppCore& core) {
   });
   game->routes.touchOptions = std::make_unique<TouchOptions>(
       TouchOptions::Deps{.ui = core.ui.ui(), .hud = core.touch->hud, .config = core.config});
+  game->routes.cardHub = std::make_unique<CardDuelHub>(
+      CardDuelHubDeps{.ui = core.ui.ui(),
+                      .files = core.shell.content().files(),
+                      .screen = *game->composition->gameplay().cardDuel(),
+                      .ruleset = std::string{ruleset::OriginalRuleset},
+                      .seed = core.options.seed});
+  game->routes.cardHub->publish();
   if (auto added = addAppRoutes(*game).and_then([&] { return addOptionRoutes(*game, core); });
       !added) {
     core::logError("game: the app's routes: {}", added.error().message);

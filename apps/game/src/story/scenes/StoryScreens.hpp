@@ -12,6 +12,7 @@ namespace dwe::app {
 
 class BossArrivalScene;
 class CardShopScreen;
+class StoryCardDuel;
 class CurlingScreen;
 class DeathScene;
 class DiscardScreen;
@@ -38,6 +39,16 @@ struct StoryPartnerScreens {
   EndingScene* ending = nullptr;
 };
 
+// The counters the story opens: the card shop's menus (CardBuy and CardSell, call_routine 14), the
+// merit exchange (call_routine 1), the money box (MoneyBox and its CloseTextBox, call_routines 15
+// and 16) and the card dispenser's duels (CardDuel, engine routine 265).
+struct StoryCounterScreens {
+  CardShopScreen* cardShop = nullptr;
+  MeritShopScreen* meritShop = nullptr;
+  MoneyBoxScreen* moneyBox = nullptr;
+  StoryCardDuel* cardDuel = nullptr;
+};
+
 // The screens the story's call_routines open (StorySceneGlue::attach); null ones close at once.
 struct StoryScreens {
   // The shop (Shop), the item keeper (ItemKeeper) and the gym (GymLibrary and GymCourse).
@@ -61,11 +72,7 @@ struct StoryScreens {
   JukeboxScreen* jukebox = nullptr;
   TournamentScheduleScreen* schedule = nullptr;
   TradeScreen* trade = nullptr;
-  // The card shop's menus (CardBuy and CardSell, call_routine 14), the merit exchange
-  // (call_routine 1) and the money box (MoneyBox and its CloseTextBox, call_routines 15 and 16).
-  CardShopScreen* cardShop = nullptr;
-  MeritShopScreen* meritShop = nullptr;
-  MoneyBoxScreen* moneyBox = nullptr;
+  StoryCounterScreens counters;
   // The save machine the story's SaveMenu screen opens (call_routine 48).
   SaveMachine* saveMachine = nullptr;
   StoryPartnerScreens partners;

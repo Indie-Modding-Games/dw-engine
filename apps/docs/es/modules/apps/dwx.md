@@ -15,6 +15,18 @@ del informe escribe en la salida de error una línea `progress <porcentaje> <pas
 `extract` del 2 al 80 por archivos leídos, `write`, `check`, `upscale`, `done`). Los dos los prueba
 `tests/identify_tests.cpp`.
 
+## El disco del juego de cartas
+
+`dwx identify` también reconoce el disco del juego de cartas y añade una tercera palabra, `supported us duel` (0) u
+`other-version eu duel` / `other-version jp duel` (3); la salida del primer juego no cambia. `dwx extract` elige los
+extractores según el juego (`duelExtractors()` en `src/DuelExtractors.cpp`) y escribe el paquete `duel_base`
+(`duelPackSpec()`, por defecto `content/duel_base`) en lugar de `base`. Una carpeta cuyo `pack.yaml` nombra otro paquete
+se rechaza incluso con `--force`, las recetas de escalado incluidas solo se ejecutan para `base` y `dwx extract --cache`
+rechaza el disco de cartas (una entrada de la caché solo guarda el paquete base). Solo se extrae la versión US; la
+estructura y el paquete están en [Disco del juego de cartas](../../formats/card-duel.md).
+`tests/DuelExtractorsTests.cpp` construye las unidades en memoria, comprueba el paquete con `dwx validate` y lo carga
+con el cargador del duelo de cartas; con `DWE_CARD_DISC` extrae el disco real.
+
 ## Cocinar y empaquetar con avance (`dwx cook --progress`, `dwx pack --progress`)
 
 Con `--progress` al final, `dwx cook` y `dwx pack` escriben en la salida de error una línea

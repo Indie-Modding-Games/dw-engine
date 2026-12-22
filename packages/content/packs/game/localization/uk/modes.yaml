@@ -4,3 +4,6 @@ classic_description: "Оригінальна гра: її історія, пра
 folder_name: "Режим Folder"
 folder_description: "Розширена гра: прихований вміст, кожен вид як напарник, крок до Мега і всі опції, правила теж."
 unknown_name: "Невідомий варіант"
+# The card expansion's mode (modes/cards), started from the launcher's tile: it opens its own screen.
+cards_name: "Карткове розширення"
+cards_description: "Карткова гра в тому самому світі."

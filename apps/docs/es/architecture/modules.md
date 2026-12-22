@@ -207,7 +207,7 @@ desde los de la plataforma. El arrastre con el dedo y la inercia sobre una lista
 
 ### El header C {#c-header}
 
-`packages/ui_backend` guarda la ABI C entre el host y un backend de UI: `dwe_ui_backend.h` (ABI 1.3, `DWE_UI_ABI`), que
+`packages/ui_backend` guarda la ABI C entre el host y un backend de UI: `dwe_ui_backend.h` (ABI 1.4, `DWE_UI_ABI`), que
 incluye la mitad del host `dwe_ui_host.h`, y `dwe_ui_types.h`, las claves, los tipos de valor y de entrada y los
 descriptores del contrato, que el `dwe_ui_contract.h` generado incluye en vez de definirlos. Los tres son C99 simple que
 cualquier módulo, en C o C++, puede incluir; el target `dwe::ui_backend_abi` solo añade su carpeta. El lado del host es
@@ -228,9 +228,10 @@ claves de los argumentos de esa pantalla, y la tabla de un evento como campos cu
 claves de texto, los enums, los assets y los números enteros y de punto fijo como esos tipos: un enum es su lugar en el
 conjunto de ids de la entrada (`dwe_ui_entry_sets::value_set`), y una clave de texto y un asset son ids que da el host
 (`id_of`, `id_text`). Un valor que no cabe en su tipo cruza tal cual, y cualquier otro backend recibe textos y doubles
-como antes. Cada struct empieza por su `size`, así que una versión menor solo añade al final. `dwe_ui_backend_c99_tests`
-compila el header como C99 en los dos perfiles y comprueba sus tamaños y offsets. El generador falla si los tipos de
-valor y de entrada que nombra no coinciden con `dwe_ui_types.h`.
+como antes. La ABI 1.4 añade `texture_create_mipmapped` a la tabla de gráficos; con un host cuya tabla acaba antes se
+usa `texture_create`. Cada struct empieza por su `size`, así que una versión menor solo añade al final.
+`dwe_ui_backend_c99_tests` compila el header como C99 en los dos perfiles y comprueba sus tamaños y offsets. El
+generador falla si los tipos de valor y de entrada que nombra no coinciden con `dwe_ui_types.h`.
 
 `DweUiBackend.hpp` es el lado C++, solo cabecera para que un backend fuera de dwe necesite solo esta carpeta: ayudas
 para valores y claves, `OwnedValue` (un valor que guarda su texto), `plainValue` (el texto o el número que un valor con

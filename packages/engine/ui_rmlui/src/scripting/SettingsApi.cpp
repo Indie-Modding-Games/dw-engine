@@ -28,6 +28,9 @@ void bindSettings(sol::table& api, const ScriptHost& host) {
   api["gamepad_family"] = [&host](sol::this_state lua) {
     return result(lua, [&] { return host.gamepadFamily(); });
   };
+  api["frames"] = [&host](sol::this_state lua) {
+    return result(lua, [&] { return host.framesDrawn(); });
+  };
 }
 
 void bindLayout(sol::environment& environment, const ScriptHost& host, const std::string& screen) {

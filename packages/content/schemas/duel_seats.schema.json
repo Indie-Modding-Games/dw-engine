@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Card duel seats",
+  "description": "duel/seats.yaml of the card game's pack: the table's theme (duel/table/<theme>), the back of the cards and the portrait (duel/portrait/<name>, or the face of a card, duel/face/<number>) of the player, of a rival, and of the rivals with a preset deck of their own.",
+  "type": "object",
+  "required": [
+    "player",
+    "rival"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "player": {
+      "$ref": "#/$defs/seat"
+    },
+    "rival": {
+      "$ref": "#/$defs/seat"
+    },
+    "decks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "theme": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "back": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "portrait": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "face": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "seat": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "theme": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "back": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "portrait": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "face": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        }
+      }
+    }
+  }
+}

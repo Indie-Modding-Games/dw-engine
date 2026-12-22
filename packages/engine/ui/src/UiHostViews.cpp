@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cstddef>
 #include <cstring>
 #include <utility>
 
@@ -246,9 +247,13 @@ PromptGlyph HostInput::promptGlyph(std::string_view action) const {
 }
 
 Result<UiTextureId> HostGfx::createTexture(std::uint32_t width, std::uint32_t height,
-                                           std::span<const std::byte> pixels) const {
-  const HostTexture texture =
-      host_->gfx->texture_create(host_->user, width, height, bytesOf(pixels));
+                                           std::span<const std::byte> pixels,
+                                           bool mipmapped) const {
+  const HostGfxTable& gfx = *host_->gfx;
+  const bool canMipmap =
+      gfx.size > offsetof(HostGfxTable, texture_create_mipmapped) && gfx.texture_create_mipmapped;
+  const auto create = mipmapped && canMipmap ? gfx.texture_create_mipmapped : gfx.texture_create;
+  const HostTexture texture = create(host_->user, width, height, bytesOf(pixels));
   if (texture == 0) {
     return std::unexpected{hostError(*host_)};
   }

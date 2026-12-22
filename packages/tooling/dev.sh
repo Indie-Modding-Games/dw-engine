@@ -157,6 +157,8 @@ Environment:
   DWE_LOG_DIR         Folder for the logs of the checks (default build/logs)
   DWE_DISC            Path to the user's disc image (.bin or .cue); its folder is mounted read-only
                       in the container at the same path, so the tools and the disc tests can read it
+  DWE_CARD_DISC       Path to the user's card game disc image (.bin or .cue), mounted as
+                      DWE_DISC is, for the tests that extract it
   DWE_CONTENT         Path to a content folder extracted with dwx (packs such as base/); it is
                       mounted read-only in the container at the same path, so the tests that need
                       real content can read it
@@ -241,6 +243,17 @@ if [[ -n "${DWE_DISC:-}" ]]; then
   disc_flags=(-v "$(dirname "$DWE_DISC"):$(dirname "$DWE_DISC"):ro" -e DWE_DISC)
 fi
 
+# The card game's disc image, the same way.
+if [[ -n "${DWE_CARD_DISC:-}" ]]; then
+  if [[ ! -f "$DWE_CARD_DISC" ]]; then
+    echo "dev.sh: DWE_CARD_DISC is not a file: $DWE_CARD_DISC" >&2
+    exit 1
+  fi
+  DWE_CARD_DISC="$(cd "$(dirname "$DWE_CARD_DISC")" && pwd)/$(basename "$DWE_CARD_DISC")"
+  export DWE_CARD_DISC
+  disc_flags+=(-v "$(dirname "$DWE_CARD_DISC"):$(dirname "$DWE_CARD_DISC"):ro" -e DWE_CARD_DISC)
+fi
+
 # Content extracted from the user's disc, for the tests that need real data: read-only, at the same
 # path.
 if [[ -n "${DWE_CONTENT:-}" ]]; then
@@ -307,6 +320,7 @@ protected_folders() {
     "$work/mouse-route" "$work/validate-runtime" "$work/viz")
   [[ -n "${DWE_CONTENT:-}" ]] && folders+=("$DWE_CONTENT")
   [[ -n "${DWE_DISC:-}" ]] && folders+=("$(dirname "$DWE_DISC")")
+  [[ -n "${DWE_CARD_DISC:-}" ]] && folders+=("$(dirname "$DWE_CARD_DISC")")
   [[ -n "${DWE_DECOMP:-}" ]] && folders+=("$DWE_DECOMP")
   local folder
   for folder in "${folders[@]}"; do

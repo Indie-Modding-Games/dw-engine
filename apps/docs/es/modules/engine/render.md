@@ -10,9 +10,11 @@ El render del juego, encima de `rhi`. Ver [render.md](../../architecture/render.
   subidas del frame (`DrawUploadShare`, `textureCopyFits` en `<RenderUploadBudget.hpp>`): los pases suben sus
   vértices y matrices después de ellas, y antes un mapa recién cargado llenaba los 16 MiB con sus texturas y el
   primer frame no podía subir los vértices del mapa («upload ring is out of room»). Lo que no cabe espera al frame
-  siguiente; una copia mayor que lo que queda sin la reserva va sola, la primera de su frame. Una escritura mayor que
-  el anillo entero se pone en cola en bandas de filas (`textureBands`), así una textura de cualquier tamaño sube en pocos
-  frames.
+  siguiente. Las subidas de preparación de los pases entran al anillo antes que las copias, así que la primera copia
+  del frame va en lo que quede cuando no puede guardar la reserva junto a ellas; antes, una copia que solo cabía en un
+  frame vacío esperaba para siempre, y con ella toda textura nueva (glifos, el minimapa, texturas de modelos). Una
+  escritura mayor que la memoria del frame menos la reserva se pone en cola en bandas de filas de medio frame
+  (`textureBands`, `textureBandRows`), así una textura de cualquier tamaño sube en pocos frames.
   `textureWritePending` dice si una textura aún tiene una copia esperando. `setMultisampling` dibuja el pase de
   escena con 4 muestras por píxel (el ajuste `antialiasing`; [nitidez](../../architecture/render.md#nitidez-suavizado-de-bordes-y-texturas-de-modelos)).
 - `FrameDesc::textureScenes`: escenas que se dibujan en una textura propia (`sceneTextures().create`) antes de los pases

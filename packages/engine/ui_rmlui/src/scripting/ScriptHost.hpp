@@ -42,6 +42,7 @@ struct ScriptHost {
   std::function<std::optional<std::string>(std::string_view, std::string_view)> layout;
   std::function<std::string()> device;
   std::function<std::string()> gamepadFamily;
+  std::function<double()> framesDrawn;
   // Shows a document; a modal one takes the navigation, as the menu document does when the game
   // opens it.
   std::function<void(std::string_view, bool, const UiArguments&)> show;

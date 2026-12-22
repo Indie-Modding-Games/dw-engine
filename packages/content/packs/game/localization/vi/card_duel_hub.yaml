@@ -1,0 +1,5 @@
+# The card expansion's first screen (ui/card_duel_hub): a quick duel against the computer, the deck, or quitting.
+subtitle: "Đấu với máy hoặc xem bộ bài của bạn."
+duel: "Đấu nhanh"
+deck: "Bộ bài"
+no_cards: "Gói thẻ chưa được cài đặt: hãy trích xuất đĩa trò chơi thẻ để chơi."

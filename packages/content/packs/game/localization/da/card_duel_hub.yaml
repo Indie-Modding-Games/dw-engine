@@ -1,0 +1,5 @@
+# The card expansion's first screen (ui/card_duel_hub): a quick duel against the computer, the deck, or quitting.
+subtitle: "Duellér mod computeren, eller se din bunke igennem."
+duel: "Hurtig duel"
+deck: "Bunke"
+no_cards: "Kortpakken er ikke installeret: udpak kortspillets disk for at spille."

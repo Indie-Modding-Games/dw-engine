@@ -28,6 +28,11 @@ inline constexpr std::string_view BasePackFolderName = "base";
 // The base pack's archive in a content folder, as an install leaves it: dwx cook-pak cooks the
 // extracted folder into it (ADR 0017). A folder of the same name hides it (assets::findPacks).
 inline constexpr std::string_view BasePackArchiveName = "base.pak";
+// The card game's pack in a content folder: the folder dwx extract writes from the card game's
+// disc, or its archive cooked with dwx cook-pak
+// (apps/docs/modules/apps/content.md#card-game-content).
+inline constexpr std::string_view DuelPackFolderName = "duel_base";
+inline constexpr std::string_view DuelPackArchiveName = "duel_base.pak";
 // The record an install leaves in the installed content folder (InstallRecord).
 inline constexpr std::string_view InstallRecordFileName = "install.yaml";
 
@@ -52,6 +57,10 @@ core::Result<void> writeInstallRecord(const std::filesystem::path& content,
 // Whether a content folder has the base pack: the archive an install leaves (base.pak) or the
 // folder that dwx extract writes (base/pack.yaml).
 [[nodiscard]] bool hasBasePack(const std::filesystem::path& content);
+
+// Whether a content folder has the card game's pack (duel_base.pak or duel_base/pack.yaml). Without
+// it the card duels stay locked: the engine ships no card data.
+[[nodiscard]] bool hasDuelPack(const std::filesystem::path& content);
 
 // The content folder the game mounts when --content is not given: a ./content with a base pack, as
 // dwx extract writes it by default (development), else the installed one in the user's data

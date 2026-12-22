@@ -2,8 +2,8 @@
 
 Los modos de juego (`dwe::game::modes`, capa `game`): qué partidas puede empezar el jugador. Un modo junta una forma de
 jugar con los rulesets que admite y, opcionalmente, las opciones que fijan sus partidas; el juego trae dos, las
-[variantes de juego](../../architecture/game-variants.md) **Clásico Mejorado** y **Modo Folder**, y un mod añade los
-suyos con un manifiesto. Depende de `core` y `assets`; no dibuja nada.
+[variantes de juego](../../architecture/game-variants.md) **Clásico Mejorado** y **Modo Folder**, más el modo de la expansión
+de cartas ([abajo](#modos-que-empiezan-fuera-del-campo)), y un mod añade los suyos con un manifiesto. Depende de `core` y `assets`; no dibuja nada.
 
 El original no tiene modos: su partida nueva es siempre la misma historia. Los modos existen para que el jugador elija
 las reglas del original o el juego ampliado, y para que un mod pueda traer, por ejemplo, una arena de combates sin la
@@ -24,12 +24,13 @@ rulesets: [original]                  # los que admite; incluye ruleset
 battle: classic                       # opcional: classic (por defecto) o folder, el combate de una partida nueva
 battles: [classic]                    # opcional: los sistemas de combate a los que puede cambiar; incluye battle
 order: 0                              # posición en la lista (luego el id)
+entry: field                          # opcional: field (por defecto) o la pantalla de UI donde empieza el modo
 options:                              # opcional: nombre de opción -> el valor que fijan sus partidas
   difficulty: normal
   rare_items: false
 ```
 
-Todas las claves menos `options`, `randomizer`, `battle` y `battles` son obligatorias y no admite otras.
+Todas las claves menos `options`, `randomizer`, `battle`, `battles` y `entry` son obligatorias y no admite otras.
 `randomizer: true` deja que las partidas nuevas del modo sean [partidas aleatorizadas](randomizer.md)
 (`GameMode::randomizer`, apagado por defecto); el juego lo enciende solo en el Modo Folder. El sistema de combate
 (`classic` o `folder`, [Sistemas de combate](../../architecture/folder-battle.md)) se guarda con la partida en su sección
@@ -57,16 +58,29 @@ const dwe::game::modes::GameMode* mode = catalog.defaultMode();   // folder, o e
   prueba que no preguntan reglas tampoco preguntan modo: juegan el Modo Folder (`DefaultMode`) con el `--ruleset` de la
   línea de órdenes. Tras el modo y sus reglas, un modo con `randomizer: true` muestra la
   [configuración del aleatorizador](randomizer.md) (`ui/new_game_randomizer`).
+- **Línea de órdenes**: `--mode <id>` arranca ese modo directamente, sin pasar por la pantalla de título
+  (`StartOptions::mode`, `GameStarts::startMode`); no va junto a `--load`, y un modo que ningún paquete tiene hace fallar
+  el arranque. El launcher solo lo pasa a un juego que lo lista en `--launcher-flags`. Un modo de campo empieza una
+  partida nueva con su ruleset (o el `--ruleset` dado) y su sistema de combate.
 - **Guardado**: la sesión guarda el modo en la sección `mode` (`id`) y en el resumen de la cabecera (formato 4); una
   partida guardada antes de los modos no la tiene, y una guardada antes de las variantes tiene `original`: ambas se
   cargan como `folder` (`currentModeId`, `session::ModeSave`). `SessionRuleBook::mode()` lo devuelve.
+
+## Modos que empiezan fuera del campo
+
+Un modo con `entry` puesto al id de una pantalla (`ui/<pantalla>`, registrada en el addon de UI) no empieza una partida
+de la historia: `--mode` muestra esa pantalla, modal, y publica el id del modo en el ajuste de UI `entry.mode`. Estos
+modos quedan fuera de la lista de partida nueva: `ModeCatalog::modes()` tiene solo los de campo, `standalone()` los
+demás y `findAny(id)` busca en ambos. El juego trae uno, `cards` (la expansión de cartas, orden 10,
+`entry: card_duel_hub`), que arranca la tarjeta de cartas del launcher ([Juegos](../apps/launcher.md#qué-ve-el-jugador)); su
+pantalla ofrece un duelo rápido contra la computadora, el mazo inicial y salir ([card_duel](card_duel.md#dónde-empiezan-los-duelos)). Como todo modo,
+sigue necesitando montado el contenido del juego base.
 
 ## Pendiente
 
 - Un modo todavía no elige qué sistemas corren (una arena sin campo, por ejemplo): la sesión monta siempre los de la
   historia. Espera al diseño del modo arena (#118).
 - La lista muestra los seis primeros modos; no pagina.
-- No hay opción de línea de órdenes para elegir modo (`--mode`).
 - El `ui/new_game_rules` heredado todavía pide activar contenido oculto después de elegir el modo; la tarea 10 lo integra
   en el selector de modo de la partida nueva.
 - El resto del trabajo está en el [plan de tareas de variantes](../../architecture/game-variants.md#plan-de-tareas).

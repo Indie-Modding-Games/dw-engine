@@ -29,9 +29,14 @@ public:
   // A catalog of these modes, sorted (tests, tools).
   explicit ModeCatalog(std::vector<GameMode> modes, std::vector<SkippedMode> skipped = {});
 
+  // The modes a new game chooses from: the ones that start in the field.
   [[nodiscard]] std::span<const GameMode> modes() const { return modes_; }
+  // The modes with their own entry screen, which only --mode starts (a launcher's other game).
+  [[nodiscard]] std::span<const GameMode> standalone() const { return standalone_; }
   [[nodiscard]] std::span<const SkippedMode> skipped() const { return skipped_; }
   [[nodiscard]] const GameMode* find(std::string_view id) const;
+  // Either kind, for --mode.
+  [[nodiscard]] const GameMode* findAny(std::string_view id) const;
 
   [[nodiscard]] const GameMode* defaultMode() const;
 
@@ -40,6 +45,7 @@ public:
 
 private:
   std::vector<GameMode> modes_;
+  std::vector<GameMode> standalone_;
   std::vector<SkippedMode> skipped_;
 };
 

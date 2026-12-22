@@ -1,6 +1,8 @@
 #include <CoreMessage.hpp>
 #include <DiscImage.hpp>
 #include <DiscIso9660.hpp>
+#include <DiscKnownReleases.hpp>
+#include <DuelTables.hpp>
 #include <ExecutableLayout.hpp>
 
 #include <cstddef>
@@ -8,6 +10,7 @@
 #include <print>
 #include <string>
 
+#include "DuelExtractors.hpp"
 #include "base_pack.hpp"
 #include "disc_description.hpp"
 #include "dwx.hpp"
@@ -49,9 +52,12 @@ std::string_view discKindName(DiscKind kind) {
 
 } // namespace
 
-DiscKind discKind(std::string_view version) {
+DiscKind discKind(std::string_view version, formats::disc::ReleaseGame game) {
   if (version.empty()) {
     return DiscKind::Unknown;
+  }
+  if (game == formats::disc::ReleaseGame::Duel) {
+    return formats::duel::findDuelLayout(version) ? DiscKind::Supported : DiscKind::OtherVersion;
   }
   // Every known release has a layout, but only those whose tables are located can be extracted.
   const auto layout = formats::exe::findExecutableLayout(version);
@@ -68,8 +74,9 @@ core::Result<DiscIdentity> identifyDisc(const std::filesystem::path& path) {
     return std::unexpected{volume.error()};
   }
   const DiscDescription description = describeDisc(*image, *volume);
-  return DiscIdentity{.kind = discKind(description.info.version),
-                      .version = description.info.version};
+  return DiscIdentity{.kind = discKind(description.info.version, description.info.game),
+                      .version = description.info.version,
+                      .game = description.info.game};
 }
 
 int identify(const std::filesystem::path& path) {
@@ -78,8 +85,13 @@ int identify(const std::filesystem::path& path) {
     std::println(stderr, "dwx: {}", identity.error().message);
     return ExitFailed;
   }
-  std::println("{} {}", discKindName(identity->kind),
-               identity->version.empty() ? "-" : identity->version);
+  if (identity->game == formats::disc::ReleaseGame::Duel) {
+    std::println("{} {} {}", discKindName(identity->kind), identity->version,
+                 formats::disc::releaseGameName(identity->game));
+  } else {
+    std::println("{} {}", discKindName(identity->kind),
+                 identity->version.empty() ? "-" : identity->version);
+  }
   switch (identity->kind) {
   case DiscKind::Supported:
     return ExitOk;
@@ -90,6 +102,22 @@ int identify(const std::filesystem::path& path) {
   }
   return ExitUnknown;
 }
+
+namespace {
+
+void printSummary(std::FILE* report, const PackSpec& pack, const std::filesystem::path& folder,
+                  const ExtractionRun& run) {
+  const CoverageSummary summary = summarize(run);
+  std::println(report, "{} pack: {}", pack.name, folder.string());
+  std::println(report, "Files: {} total, {} extracted, {} partial, {} pending", summary.files,
+               summary.extracted, summary.partial, summary.pending);
+  std::println(report, "Bytes covered: {} of {} ({:.1f} %)", summary.bytesCovered, summary.bytes,
+               percent(summary.bytesCovered, summary.bytes));
+  std::println(report, "Outputs: {} ({} repeat another output byte for byte)", summary.outputs,
+               summary.duplicates);
+}
+
+} // namespace
 
 core::Result<void> extractBasePack(const std::filesystem::path& path,
                                    const std::filesystem::path& out, bool force, std::FILE* report,
@@ -108,9 +136,16 @@ core::Result<void> extractBasePack(const std::filesystem::path& path,
     std::println(stderr, "dwx: warning: {}", warning);
   }
   const DiscInfo& info = description.info;
-  std::println(report, "Disc: {}, {} files, executable {} ({})", info.volumeId,
+  const bool duel = info.game == formats::disc::ReleaseGame::Duel;
+  std::println(report, "Disc: {}, {} files, executable {} ({}{})", info.volumeId,
                volume->files.size(), info.executablePath,
-               info.version.empty() ? "unknown version" : info.version);
+               info.version.empty() ? "unknown version" : info.version, duel ? ", card game" : "");
+  if (duel && discKind(info.version, info.game) != DiscKind::Supported) {
+    return core::fail(core::formatMessage(messages::CardDiscVersion, info.version));
+  }
+  const PackSpec& pack = duel ? duelPackSpec() : basePackSpec();
+  const std::filesystem::path folder =
+      !out.empty() ? out : std::filesystem::path{duel ? DefaultDuelOutFolder : DefaultOutFolder};
 
   if (description.tables) {
     std::println(report, "Tables: {} Digimon, {} maps; assets take their names",
@@ -119,8 +154,9 @@ core::Result<void> extractBasePack(const std::filesystem::path& path,
 
   const Disc disc{*image, *volume, info, description.tables ? &*description.tables : nullptr};
   tell(progress, ExtractStart, ExtractStep::Extract);
-  const auto run =
-      runExtractors(disc, extractors(), [&progress](std::size_t done, std::size_t total) {
+  const auto run = runExtractors(
+      disc, duel ? duelExtractors() : extractors(),
+      [&progress](std::size_t done, std::size_t total) {
         tell(progress, ExtractStart + static_cast<int>((WriteStart - ExtractStart) * done / total),
              ExtractStep::Extract);
       });
@@ -128,25 +164,18 @@ core::Result<void> extractBasePack(const std::filesystem::path& path,
     return std::unexpected{run.error()};
   }
   tell(progress, WriteStart, ExtractStep::Write);
-  if (auto prepared = prepareOutputFolder(out, force); !prepared) {
+  if (auto prepared = prepareOutputFolder(folder, force, pack); !prepared) {
     return prepared;
   }
-  if (auto written = writeBasePack(out, *run, info); !written) {
+  if (auto written = writeBasePack(folder, *run, info, pack); !written) {
     return written;
   }
 
-  const CoverageSummary summary = summarize(*run);
-  std::println(report, "Base pack: {}", out.string());
-  std::println(report, "Files: {} total, {} extracted, {} partial, {} pending", summary.files,
-               summary.extracted, summary.partial, summary.pending);
-  std::println(report, "Bytes covered: {} of {} ({:.1f} %)", summary.bytesCovered, summary.bytes,
-               percent(summary.bytesCovered, summary.bytes));
-  std::println(report, "Outputs: {} ({} repeat another output byte for byte)", summary.outputs,
-               summary.duplicates);
+  printSummary(report, pack, folder, *run);
 
   tell(progress, ExtractCheckStart, ExtractStep::Check);
   std::vector<std::string> checkWarnings;
-  const auto assets = checkBasePack(out, *run, &checkWarnings);
+  const auto assets = checkBasePack(folder, *run, &checkWarnings, pack);
   for (const auto& warning : checkWarnings) {
     std::println(stderr, "dwx: warning: {}", warning);
   }
@@ -158,8 +187,11 @@ core::Result<void> extractBasePack(const std::filesystem::path& path,
       "Engine check: the pack mounts with {} assets, every output resolves and every asset opens",
       *assets);
   tell(progress, UpscaleStart, ExtractStep::Upscale);
-  if (auto upscaled = runBundledRecipes(out, report); !upscaled) {
-    return upscaled;
+  // The bundled recipes upscale the first game's images only.
+  if (!duel) {
+    if (auto upscaled = runBundledRecipes(folder, report); !upscaled) {
+      return upscaled;
+    }
   }
   tell(progress, Finished, ExtractStep::Done);
   return {};

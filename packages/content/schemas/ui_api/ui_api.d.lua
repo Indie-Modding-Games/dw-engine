@@ -1,5 +1,5 @@
 ---@meta
--- The UI API 0.60.0 (apps/docs/modding/ui-api.md) for the Lua language server. The game
+-- The UI API 0.61.0 (apps/docs/modding/ui-api.md) for the Lua language server. The game
 -- tests write it with DWE_WRITE_API_DOC=1: do not edit it by hand.
 
 ui = {}
@@ -51,6 +51,10 @@ function ui.device() end
 --- The family of the gamepad in use.
 ---@return string
 function ui.gamepad_family() end
+
+--- The frames drawn so far: after a slow one, on_tick runs many times before the next.
+---@return number
+function ui.frames() end
 
 --- The languages the player can choose.
 ---@return string[]

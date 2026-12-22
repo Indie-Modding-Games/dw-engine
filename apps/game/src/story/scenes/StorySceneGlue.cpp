@@ -10,6 +10,7 @@
 #include <utility>
 
 #include "StoryBirdTransport.hpp"
+#include "card_duel/StoryCardDuel.hpp"
 #include "care/feeding/EggBoxScreen.hpp"
 #include "coop/trades/TradeScreen.hpp"
 #include "inventory/bag/DiscardScreen.hpp"
@@ -92,11 +93,14 @@ void StorySceneGlue::updateScreens(session::StoryScenes& scenes) {
   if (menus_.bird != nullptr) {
     menus_.bird->update(scenes);
   }
-  if (screens_.cardShop != nullptr) {
-    screens_.cardShop->update(scenes);
+  if (screens_.counters.cardDuel != nullptr) {
+    screens_.counters.cardDuel->update(scenes);
   }
-  if (screens_.meritShop != nullptr) {
-    screens_.meritShop->update(scenes);
+  if (screens_.counters.cardShop != nullptr) {
+    screens_.counters.cardShop->update(scenes);
+  }
+  if (screens_.counters.meritShop != nullptr) {
+    screens_.counters.meritShop->update(scenes);
   }
 }
 
@@ -136,9 +140,13 @@ bool StorySceneGlue::takeScreen(const session::StoryScreenRequest& screen,
          (screens_.schedule != nullptr && screens_.schedule->take(screen, scene)) ||
          (screens_.trade != nullptr && screens_.trade->take(screen, scene.queries())) ||
          (menus_.bird != nullptr && openBirdTransport(*menus_.bird, screen, scene.queries())) ||
-         (screens_.cardShop != nullptr && screens_.cardShop->take(screen, scene.queries())) ||
-         (screens_.meritShop != nullptr && screens_.meritShop->take(screen, scene.queries())) ||
-         (screens_.moneyBox != nullptr && screens_.moneyBox->take(screen, scene)) ||
+         (screens_.counters.cardShop != nullptr &&
+          screens_.counters.cardShop->take(screen, scene.queries())) ||
+         (screens_.counters.cardDuel != nullptr && screens_.counters.cardDuel->take(screen)) ||
+         (screens_.counters.meritShop != nullptr &&
+          screens_.counters.meritShop->take(screen, scene.queries())) ||
+         (screens_.counters.moneyBox != nullptr &&
+          screens_.counters.moneyBox->take(screen, scene)) ||
          takeSaveMachine(screen);
 }
 

@@ -7,3 +7,6 @@ folder_name: "Modalità Folder"
 folder_description: "Il gioco ampliato: contenuti nascosti, ogni specie come partner, il passo Mega e ogni opzione, regole comprese."
 # A saved game's mode that no installed pack has.
 unknown_name: "Variante sconosciuta"
+# The card expansion's mode (modes/cards), started from the launcher's tile: it opens its own screen.
+cards_name: "Espansione di carte"
+cards_description: "Il gioco di carte ambientato nello stesso mondo."

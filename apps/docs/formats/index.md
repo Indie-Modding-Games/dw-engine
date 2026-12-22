@@ -23,6 +23,7 @@ No page contains game data: only structures, file names and references to the de
 | [`dwx extract`](extract.md) | Base package, asset ids, extractors and coverage report | `apps/dwx` |
 | [Texts and font](texts.md) | Character set, byte strings and script text to UTF-8 with tags, font to PNG atlas and string manifest | `formats/text` |
 | [Event scripts](scripts.md) | `MAPHEAD.SCN`, `DG.SCN`, header, disassembler, sweep, YAML listing and Lua modules | `formats/script` |
+| [Card game disc](card-duel.md) | The card game's drives (`*.DRV`), card and deck tables, card art, executable and overlay tables, the `duel_base` pack | `formats/drv`, `formats/duel`, `packages/content/schemas/duel_*.schema.json` |
 | [Evolution tree](evolution-tree.md) | Overview positions and icons and detail geometry (`dwx ui-chart`, `dwx ui-chart-detail`) | `formats/exe`, `packages/content/schemas/evolution_chart*.schema.json` |
 
 The engine's own formats, the ones `dwx` writes for the cooked state:

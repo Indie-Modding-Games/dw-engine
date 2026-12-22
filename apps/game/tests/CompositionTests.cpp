@@ -23,6 +23,7 @@
 #include "Composition.hpp"
 #include "SessionLifecycle.hpp"
 #include "adapter_fixture.hpp"
+#include "card_duel/CardDuelHub.hpp"
 #include "care/feeding/EggBoxScreen.hpp"
 #include "care/feeding/FeedScene.hpp"
 #include "care/field/FieldPoop.hpp"
@@ -227,6 +228,7 @@ TEST_CASE("every command of the UI contract has one handler: a route or the chai
   markRoutes<std::type_identity<TouchLayoutController>>(routes);
   markRoutes<std::type_identity<TamerLookController>>(routes);
   markRoutes<std::type_identity<DevMenuScreen>>(routes);
+  markRoutes<std::type_identity<CardDuelHub>>(routes);
   for (std::size_t command = 0; command < routes.size(); ++command) {
     const std::string_view name = contract::CommandNames.at(command);
     const std::size_t handlers = routes.at(command).size() + std::size_t{chained(name)};

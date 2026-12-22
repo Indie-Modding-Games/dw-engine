@@ -59,6 +59,7 @@ class WeatherSeed;
 class WeatherCare;
 class WorldWeather;
 class ShopJobAdapter;
+class CardDuelAdapter;
 
 // The tables the game systems read. Loaded once, they are shared by many sessions (dwe-sim's runs);
 // a table left empty is read by its adapter from the packs.
@@ -145,15 +146,17 @@ struct ServiceSystems {
   MeritShop* meritShop = nullptr;
   // The canyon shop's improved job (an engine improvement, the option shop_job.mode).
   ShopJobAdapter* shopJob = nullptr;
+  // The card dispenser's duels (engine routine 265), locked without the card pack.
+  CardDuelAdapter* cardDuel = nullptr;
 };
 
 // The game's systems as adapters for SessionDesc::systems, in the order they tick (evolution,
 // inventory, battle, the story's game orders, story scenes, story, mod scripts, gym, shop, item
 // keeper, discard menu, jukebox, item trader, bird transport, calendar, field items, cards, card
 // shop, merit exchange, fishing, tournament, curling, poop piles, city, medals, battle registry,
-// map visits, weather seed, shop job, poop care), and the adapters by type for the commands of the
-// game and its menus. The session owns the adapters once given them: the typed pointers are valid
-// while it lives.
+// map visits, weather seed, shop job, card duels, poop care), and the adapters by type for the
+// commands of the game and its menus. The session owns the adapters once given them: the typed
+// pointers are valid while it lives.
 struct GameSystems {
   // MAPHEAD's line tables the shops, services, tournaments and story share; the game reads them as
   // it loads (#221).

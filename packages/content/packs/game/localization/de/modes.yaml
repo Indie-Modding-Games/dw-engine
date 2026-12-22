@@ -6,3 +6,6 @@ classic_description: "Das Originalspiel: Geschichte, Regeln und Balance wie dama
 folder_name: "Folder-Modus"
 folder_description: "Das erweiterte Spiel: versteckte Inhalte, jede Art als Partner, der Schritt zu Mega und alle Optionen, Regeln inklusive."
 unknown_name: "Unbekannte Variante"
+# The card expansion's mode (modes/cards), started from the launcher's tile: it opens its own screen.
+cards_name: "Karten-Erweiterung"
+cards_description: "Das Kartenspiel in derselben Welt."

@@ -1,0 +1,50 @@
+#pragma once
+
+#include <CardDuelCards.hpp>
+#include <CardDuelMatch.hpp>
+#include <CommandId.hpp>
+#include <CoreError.hpp>
+#include <Ui.hpp>
+
+#include <optional>
+#include <string_view>
+
+#include "CardDuelLook.hpp"
+#include "CardDuelTable.hpp"
+#include "core/ui/ActionMenuRoutes.hpp"
+
+namespace dwe::app {
+
+inline constexpr std::string_view CardDuelDocument = "card_duel";
+
+// The card duel's screen for the whole run (Composition::cardDuel): the card mode's hub and the
+// card dispenser of the island both open it. It shows a duel against the computer or a deck on the
+// card_duel document, every button of which comes back as card_duel_action; once it closes the
+// opener takes the duel's result.
+class CardDuelScreen
+    : public ActionMenuRoutes<CardDuelScreen, contract::CommandId::CardDuelAction> {
+public:
+  explicit CardDuelScreen(ui::Ui& ui) : ui_{ui} {}
+
+  // The data must outlive the screen's view.
+  core::Result<void> startDuel(const game::card_duel::CardDuelData& data,
+                               const game::card_duel::MatchSetup& setup, CardDuelLook look);
+  void showDeck(const game::card_duel::CardDuelData& data, const CardDuelCards& deck,
+                CardDuelLook look);
+  [[nodiscard]] bool active() const { return table_.view() != CardDuelView::Closed; }
+  void act(std::string_view action);
+  // The result of the duel that closed since the last call (a deck shown gives none).
+  [[nodiscard]] std::optional<game::card_duel::MatchResult> takeFinished();
+  [[nodiscard]] const CardDuelTable& table() const { return table_; }
+
+private:
+  void open();
+  void publish();
+
+  ui::Ui& ui_;
+  CardDuelTable table_;
+  CardDuelLook look_;
+  std::optional<game::card_duel::MatchResult> finished_;
+};
+
+} // namespace dwe::app

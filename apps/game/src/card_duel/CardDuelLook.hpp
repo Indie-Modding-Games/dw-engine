@@ -1,0 +1,43 @@
+#pragma once
+
+#include <CardDuelCards.hpp>
+#include <CardDuelMatch.hpp>
+
+#include <array>
+#include <set>
+#include <string>
+
+namespace dwe::assets {
+class VirtualFileSystem;
+}
+
+namespace dwe::app {
+
+// A duellist's place at the table: the name of its cards' back and its portrait, empty without one.
+struct CardDuelSeatLook {
+  std::string back;
+  std::string portrait;
+};
+
+// Where the card pack's pictures are, or empty for the ones it lacks: the cards then show a plain
+// frame, the table its own and the duellists no portrait.
+struct CardDuelLook {
+  // The small pictures' folder; a card's is its three-digit number.
+  std::string art;
+  // The cards that have an illustration of their own.
+  std::set<game::card_duel::CardId> illustrated;
+  std::string table;
+  std::array<CardDuelSeatLook, 2> seats;
+
+  // A card's picture, the illustration before the small one; empty for none.
+  [[nodiscard]] std::string pictureOf(game::card_duel::CardId card) const;
+};
+
+// The look of a deck shown card by card, and of a duel with its two seats (0 the player).
+[[nodiscard]] CardDuelLook cardDuelLook(const assets::VirtualFileSystem& files,
+                                        const game::card_duel::CardDuelData& data);
+[[nodiscard]] CardDuelLook cardDuelLook(const assets::VirtualFileSystem& files,
+                                        const game::card_duel::CardDuelData& data,
+                                        const game::card_duel::MatchSetup& setup);
+
+} // namespace dwe::app

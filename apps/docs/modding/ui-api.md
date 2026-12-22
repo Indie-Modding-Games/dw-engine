@@ -137,6 +137,7 @@ between game versions.
 
 | Version | Changes |
 |---|---|
+| 0.61.0 | `ui.frames()`: the frames drawn so far, so a timed page counts only the time it was on screen; the card table (`card_duel.*`) with a row and an id for each setting |
 | 0.60.0 | `title.hour`: the hour of the player's computer as the title shows (0 to 23), for a first screen that follows the time of day |
 | 0.59.0 | Every screen the game shows has its own in the contract, with its index in `contract.ids`: also the 12 whose entries are a namespace's (`story_textbox`, `naming_box`, `pause_box`, `panel_home`, `care_hud`, `care_achievements`, `bug_report` and the five online ones). `save_slots` declares its `fresh` argument. `options.value_of` also takes an option's name. A backend of the C header gets screen arguments, event fields, query answers and actions by the contract's keys, and text keys, enums, assets and whole numbers as such when it asks for them ([answers](../architecture/modules.md#ui-answers)) |
 | 0.57.0 | The settings the classic interface already read without a row are in the contract, with an id each: the shops, the trades, the co-op lobby, the save slots and the save machine, the title and the new game, the item keeper, the discard box, the jukebox, the collections' rows, the world map, the training boxes, the curling, the cup registration and its bracket, the fishing, the egg box, the numbers on the field and the developer menu |
@@ -206,7 +207,7 @@ versus, the online rooms, the co-op game's tag and notices and the story boxes (
 ## Reference
 
 <!-- ui-api:generated -->
-UI API version: **0.60.0**.
+UI API version: **0.61.0**.
 
 ### Screens without entries of their own
 
@@ -239,6 +240,7 @@ UI API version: **0.60.0**.
 | `ui.prompt(action: string): string` | function | text | The name of the control that performs an action on the device in use. |
 | `ui.device(): string` | function | text | The device in use: keyboard_mouse or gamepad. |
 | `ui.gamepad_family(): string` | function | text | The family of the gamepad in use. |
+| `ui.frames(): number` | function | number | The frames drawn so far: after a slow one, on_tick runs many times before the next. |
 | `ui.languages(): string[]` | function | table | The languages the player can choose. |
 | `ui.upper(text: string, language?: string): string` | function | text | The text in capitals, accented, Vietnamese, Greek and Cyrillic letters too (`string.upper` only knows ASCII), as the language writes them (Turkish İ, Greek without accents): the one given, else the player's. |
 | `ui.lower(text: string, language?: string): string` | function | text | The text in small letters, in the same alphabets and languages. |
@@ -2288,5 +2290,101 @@ UI API version: **0.60.0**.
 | `dev_menu.<id>.<n>.form` | setting | text | The text key that tells the entry from another with its name, with {name} and {number}; empty for the name alone. |
 | `dev_menu.<id>.<n>.number` | setting | number | The number that fills {number} in that text key. |
 | `dev_assets_banner` | setting | yes/no | Whether the banner that says the game runs on stand-in assets shows. |
+
+### `card_duel_hub`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `entry.mode` | setting | text | The id of the mode the game started in (--mode), whose entry screen this is. |
+| `card_duel_hub.cards` | setting | yes/no | Whether the card pack is installed, so the duels and the deck can open. |
+| `card_duel_hub_action` | command | text | A button of the hub: duel (a quick duel against the computer), deck (the deck card by card) or quit. |
+
+### `card_duel`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `card_duel.view` | setting | text | What shows: closed, the duel or a deck card by card. |
+| `card_duel.stage` | setting | text | The part of the turn the table shows: prepare, evolve, battle or over. |
+| `card_duel.step` | setting | text | The step the rules wait on, finer than the stage. |
+| `card_duel.turn` | setting | text | Whose turn it is: you or rival. |
+| `card_duel.round` | setting | number | The turn's number. |
+| `card_duel.wins_needed` | setting | number | The knockouts that win the duel. |
+| `card_duel.result` | setting | text | playing, won or lost. |
+| `card_duel.table` | setting | text | The picture of the rival's table; empty for the plain one. |
+| `card_duel.choosing` | setting | number | Whether the player can choose now: no note is up and the duel goes on; 1 or 0. |
+| `card_duel.spot` | setting | text | Where the cursor is: the hand, an attack, the deck or the big button (next); empty while the player cannot choose. |
+| `card_duel.spot.slot` | setting | number | The card or the attack under the cursor, from 0; -1 for none. |
+| `card_duel.button` | setting | text | What the big button does: attack, skip the support, next, or blocked until a creature is placed; empty while the player cannot choose. |
+| `card_duel.goal` | setting | text | What the player still has to do before going on; empty for nothing. |
+| `card_duel.can_charge` | setting | number | Whether a card of the hand can give its points; 1 or 0. |
+| `card_duel.can_redraw` | setting | number | Whether the hand can be drawn again; 1 or 0. |
+| `card_duel.can_draw_support` | setting | number | Whether the deck's first card can be the support; 1 or 0. |
+| `card_duel.menu` | setting | number | The entry of the table's menu under the cursor, from 0; -1 while it is closed. |
+| `card_duel.ask` | setting | text | The question on the table: leave the duel, end the turn or redraw the hand; empty for none. |
+| `card_duel.ask.yes` | setting | number | Whether that question's cursor is on yes; 1 or 0. |
+| `card_duel.notes` | setting | number | How many notes on what happened are left to show. |
+| `card_duel.note.kind` | setting | text | What the note on the table tells; empty for none. |
+| `card_duel.note.side` | setting | text | Whose the note is; empty for none. |
+| `card_duel.note.card` | setting | number | The id of the note's card; -1 for none. |
+| `card_duel.note.value` | setting | number | The number the note tells: points, damage or health. |
+| `card_duel.cursor` | setting | number | The card under the cursor of the deck shown card by card, from 0. |
+| `card_duel.details` | setting | number | Whether a card's details are open; 1 or 0. |
+| `card_duel.detail.index` | setting | number | That card's place among the ones the details go through, from 0. |
+| `card_duel.detail.count` | setting | number | How many cards the details go through. |
+| `card_duel.detail.<id>` | setting | number | The card of the details: its id (-1: no card, and none of the fields below), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects. |
+| `card_duel.detail.kind` | setting | text | The card of the details: creature, option or evolve. |
+| `card_duel.detail.picture` | setting | text | The card of the details: its picture; empty when the pack has none. |
+| `card_duel.detail.attack.<n>` | setting | number | The card of the details: the damage of one of its three attacks. |
+| `card_duel.hand.<n>.<id>` | setting | number | A card of the player's hand: its id (-1: no card, and none of the fields below), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects. |
+| `card_duel.hand.<n>.kind` | setting | text | A card of the player's hand: creature, option or evolve. |
+| `card_duel.hand.<n>.picture` | setting | text | A card of the player's hand: its picture; empty when the pack has none. |
+| `card_duel.hand.<n>.attack.<n>` | setting | number | A card of the player's hand: the damage of one of its three attacks. |
+| `card_duel.hand.<n>.use` | setting | text | What confirming that card does now; empty for nothing. |
+| `card_duel.hand.<n>.useful` | setting | number | Whether playing it now helps; 1 or 0. |
+| `card_duel.hand.<n>.charge` | setting | number | Whether it can give its points now; 1 or 0. |
+| `card_duel.hand.<n>.evolvable` | setting | number | Whether the creature on the field can become it now; 1 or 0. |
+| `card_duel.hand.<n>.divisor` | setting | number | What its numbers are divided by if it is placed now, 1 for none. |
+| `card_duel.side.<n>.deck_id` | setting | number | The id of a side's deck; -1 for one the player made. |
+| `card_duel.side.<n>.back` | setting | text | The back of a side's cards: the name of its picture in the skin. |
+| `card_duel.side.<n>.portrait` | setting | text | A side's portrait; empty for none. |
+| `card_duel.side.<n>.deck` | setting | number | The cards left in a side's deck. |
+| `card_duel.side.<n>.discard` | setting | number | The cards in a side's discard pile. |
+| `card_duel.side.<n>.hand` | setting | number | The cards in a side's hand. |
+| `card_duel.side.<n>.hp` | setting | number | The health of a side's creature. |
+| `card_duel.side.<n>.hp_full` | setting | number | The most health that creature has had: what it was placed with, or more once raised. |
+| `card_duel.side.<n>.hp_lost` | setting | number | The health it loses in the note on the table. |
+| `card_duel.side.<n>.points` | setting | number | A side's evolution points. |
+| `card_duel.side.<n>.wins` | setting | number | The knockouts a side has. |
+| `card_duel.side.<n>.choice` | setting | number | The attack a side picked, from 0; -1 for none, or hidden until the battle. |
+| `card_duel.side.<n>.first` | setting | number | Whether that side attacks first; 1 or 0. |
+| `card_duel.side.<n>.attack.<n>` | setting | number | The damage of an attack of a side's creature as it stands now. |
+| `card_duel.side.<n>.attack.<n>.change` | setting | number | How that damage compares with the card's: 1 higher, -1 lower, 0 the same. |
+| `card_duel.side.<n>.active.<id>` | setting | number | The creature on a side's field: its id (-1: no card, and none of the fields below), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects. |
+| `card_duel.side.<n>.active.kind` | setting | text | The creature on a side's field: creature, option or evolve. |
+| `card_duel.side.<n>.active.picture` | setting | text | The creature on a side's field: its picture; empty when the pack has none. |
+| `card_duel.side.<n>.active.attack.<n>` | setting | number | The creature on a side's field: the damage of one of its three attacks. |
+| `card_duel.side.<n>.played.<id>` | setting | number | The card a side has just played: its id (-1: no card, and none of the fields below), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects. |
+| `card_duel.side.<n>.played.kind` | setting | text | The card a side has just played: creature, option or evolve. |
+| `card_duel.side.<n>.played.picture` | setting | text | The card a side has just played: its picture; empty when the pack has none. |
+| `card_duel.side.<n>.played.attack.<n>` | setting | number | The card a side has just played: the damage of one of its three attacks. |
+| `card_duel.side.<n>.discard_top.<id>` | setting | number | The card on top of a side's discard pile: its id (-1: no card, and none of the fields below), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects. |
+| `card_duel.side.<n>.discard_top.kind` | setting | text | The card on top of a side's discard pile: creature, option or evolve. |
+| `card_duel.side.<n>.discard_top.picture` | setting | text | The card on top of a side's discard pile: its picture; empty when the pack has none. |
+| `card_duel.side.<n>.discard_top.attack.<n>` | setting | number | The card on top of a side's discard pile: the damage of one of its three attacks. |
+| `card_duel.side.<n>.points_card.count` | setting | number | How many cards a side gave for points. |
+| `card_duel.side.<n>.points_card.<n>.<id>` | setting | number | A card a side gave for points: its id (-1: no card, and none of the fields below), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects. |
+| `card_duel.side.<n>.points_card.<n>.kind` | setting | text | A card a side gave for points: creature, option or evolve. |
+| `card_duel.side.<n>.points_card.<n>.picture` | setting | text | A card a side gave for points: its picture; empty when the pack has none. |
+| `card_duel.side.<n>.points_card.<n>.attack.<n>` | setting | number | A card a side gave for points: the damage of one of its three attacks. |
+| `card_duel.side.<n>.below.count` | setting | number | How many creatures are under the one on a side's field. |
+| `card_duel.side.<n>.below.<n>.<id>` | setting | number | A creature under the one on a side's field, the nearest first: its id (-1: no card, and none of the fields below), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects. |
+| `card_duel.side.<n>.below.<n>.kind` | setting | text | A creature under the one on a side's field, the nearest first: creature, option or evolve. |
+| `card_duel.side.<n>.below.<n>.picture` | setting | text | A creature under the one on a side's field, the nearest first: its picture; empty when the pack has none. |
+| `card_duel.side.<n>.below.<n>.attack.<n>` | setting | number | A creature under the one on a side's field, the nearest first: the damage of one of its three attacks. |
+| `card_duel.deck.<n>.<id>` | setting | number | A card of the deck shown card by card: its id (-1: no card, and none of the fields below), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects. |
+| `card_duel.deck.<n>.kind` | setting | text | A card of the deck shown card by card: creature, option or evolve. |
+| `card_duel.deck.<n>.picture` | setting | text | A card of the deck shown card by card: its picture; empty when the pack has none. |
+| `card_duel.deck.<n>.attack.<n>` | setting | number | A card of the deck shown card by card: the damage of one of its three attacks. |
+| `card_duel_action` | command | text | What the player asks for: up, down, left, right, confirm, cancel, menu, view, next, charge, redraw, deck, yes, no, card:&lt;slot&gt;, attack:&lt;slot&gt;, entry:&lt;n&gt; or look:&lt;zone&gt;:&lt;side&gt;; the game moves the duel. |
 
 <!-- /ui-api:generated -->

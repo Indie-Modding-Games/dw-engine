@@ -1,0 +1,5 @@
+# The card expansion's first screen (ui/card_duel_hub): a quick duel against the computer, the deck, or quitting.
+subtitle: "Kaksintaistele tietokonetta vastaan tai selaa pakkaasi."
+duel: "Pikakaksintaistelu"
+deck: "Pakka"
+no_cards: "Korttipakettia ei ole asennettu: pura korttipelin levy pelataksesi."

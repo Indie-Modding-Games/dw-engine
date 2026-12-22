@@ -3,6 +3,7 @@
 #include <AssetsPak.hpp>
 #include <CoreError.hpp>
 #include <CoreSha1.hpp>
+#include <DiscKnownReleases.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -61,20 +62,24 @@ struct DiscIdentity {
   DiscKind kind = DiscKind::Unknown;
   // The release's version ("us", "eu"...), empty when unknown.
   std::string version;
+  // The first game or the card game.
+  formats::disc::ReleaseGame game = formats::disc::ReleaseGame::Base;
 };
 
 // What a release is for dwx extract: supported when the tables of its executable are located (the
-// US release today), another region's when it is a known release whose tables are not, unknown for
-// no known release (an empty version).
-[[nodiscard]] DiscKind discKind(std::string_view version);
+// US release today, of either game), another region's when it is a known release whose tables are
+// not, unknown for no known release (an empty version).
+[[nodiscard]] DiscKind discKind(std::string_view version,
+                                formats::disc::ReleaseGame game = formats::disc::ReleaseGame::Base);
 
 // Reads the image's volume and boot executable and says which release it is. Fails when the image
 // cannot be read (a missing file, a CUE sheet whose BIN is missing, something that is not a disc
 // image).
 core::Result<DiscIdentity> identifyDisc(const std::filesystem::path& path);
 
-// dwx identify: prints "<kind> <version>" (supported us, other-version eu, unknown -) and exits
-// with ExitOk, ExitUnsupported or ExitUnknown, or ExitFailed when the image cannot be read.
+// dwx identify: prints "<kind> <version>" (supported us, other-version eu, unknown -), with a third
+// word "duel" for the card game's disc (supported us duel), and exits with ExitOk, ExitUnsupported
+// or ExitUnknown, or ExitFailed when the image cannot be read.
 int identify(const std::filesystem::path& path);
 
 // How far an extraction is: a percent from 0 to 100 and the step it is in (ExtractStep).
@@ -90,9 +95,14 @@ inline constexpr std::string_view Upscale = "upscale";
 inline constexpr std::string_view Done = "done";
 } // namespace ExtractStep
 
+// Where dwx extract writes the pack of each game's disc when no --out is given.
+inline constexpr std::string_view DefaultOutFolder = "content/base";
+inline constexpr std::string_view DefaultDuelOutFolder = "content/duel_base";
+
 // Writes the base pack and its coverage report from a disc image into a folder, then checks that
-// the engine mounts it. The report goes to report and warnings to the standard error; progress,
-// when given, is told each step and percent.
+// the engine mounts it. The card game's disc gives the duel_base pack instead (duelPackSpec); an
+// empty out is the default folder of the disc's pack. The report goes to report and warnings to
+// the standard error; progress, when given, is told each step and percent.
 core::Result<void> extractBasePack(const std::filesystem::path& path,
                                    const std::filesystem::path& out, bool force, std::FILE* report,
                                    const ExtractProgress& progress = {});

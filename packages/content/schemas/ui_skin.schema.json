@@ -25,6 +25,7 @@
     "listLayout": { "description": "How the save slots are listed: a box per slot under a heading (boxes), or as rows (rows).", "enum": ["boxes", "rows"] },
     "bubblesLayout": { "description": "How the HUD shows several needs at once: each in a round balloon (rings), or together in one pill (capsule).", "enum": ["rings", "capsule"] },
     "choiceBarLayout": { "description": "How a story choice is marked in a box that gives it no width: a grey bar across the box (wide), or an outline round the words (text).", "enum": ["wide", "text"] },
+    "iconsLayout": { "description": "Which drawings stand in for the disc's small pictures the screen's script puts: smooth ones (smooth), pixel art (pixel), or none, the disc's own (original).", "enum": ["smooth", "pixel", "original"] },
     "styleName": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$" },
     "assetId": { "description": "An asset id: the path without its extension.", "type": "string", "pattern": "^[a-z0-9_]+(/[a-z0-9_]+)*$" },
     "pixels": { "type": "integer", "minimum": 0 }
@@ -74,8 +75,8 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "pause_menu": { "type": "object", "additionalProperties": false, "properties": { "menu": { "$ref": "#/$defs/menuLayout" }, "box": { "$ref": "#/$defs/boxLayout" }, "tabs": { "$ref": "#/$defs/tabsLayout" }, "medals": { "$ref": "#/$defs/medalsLayout" }, "vitals": { "$ref": "#/$defs/vitalsLayout" }, "font": { "$ref": "#/$defs/fontLayout" } } },
-        "partner_menu": { "type": "object", "additionalProperties": false, "properties": { "menu": { "$ref": "#/$defs/menuLayout" }, "box": { "$ref": "#/$defs/boxLayout" }, "pages": { "$ref": "#/$defs/pagesLayout" }, "pool": { "$ref": "#/$defs/poolLayout" }, "values": { "$ref": "#/$defs/valuesLayout" } } },
+        "pause_menu": { "type": "object", "additionalProperties": false, "properties": { "menu": { "$ref": "#/$defs/menuLayout" }, "box": { "$ref": "#/$defs/boxLayout" }, "tabs": { "$ref": "#/$defs/tabsLayout" }, "medals": { "$ref": "#/$defs/medalsLayout" }, "vitals": { "$ref": "#/$defs/vitalsLayout" }, "font": { "$ref": "#/$defs/fontLayout" }, "icons": { "$ref": "#/$defs/iconsLayout" } } },
+        "partner_menu": { "type": "object", "additionalProperties": false, "properties": { "menu": { "$ref": "#/$defs/menuLayout" }, "box": { "$ref": "#/$defs/boxLayout" }, "pages": { "$ref": "#/$defs/pagesLayout" }, "pool": { "$ref": "#/$defs/poolLayout" }, "values": { "$ref": "#/$defs/valuesLayout" }, "icons": { "$ref": "#/$defs/iconsLayout" } } },
         "battle": { "type": "object", "additionalProperties": false, "properties": { "menu": { "$ref": "#/$defs/menuLayout" }, "strip": { "$ref": "#/$defs/stripLayout" }, "hp_bar": { "$ref": "#/$defs/hpBarLayout" }, "end_skip": { "$ref": "#/$defs/endSkipLayout" } } },
         "main_menu": { "type": "object", "additionalProperties": false, "properties": { "menu": { "$ref": "#/$defs/menuLayout" }, "picture": { "$ref": "#/$defs/pictureLayout" } } },
         "save_slots": { "type": "object", "additionalProperties": false, "properties": { "menu": { "$ref": "#/$defs/menuLayout" }, "picture": { "$ref": "#/$defs/pictureLayout" }, "list": { "$ref": "#/$defs/listLayout" } } },
@@ -83,10 +84,26 @@
         "new_game_mode": { "type": "object", "additionalProperties": false, "properties": { "picture": { "$ref": "#/$defs/pictureLayout" } } },
         "new_game_randomizer": { "type": "object", "additionalProperties": false, "properties": { "picture": { "$ref": "#/$defs/pictureLayout" } } },
         "story_textbox": { "type": "object", "additionalProperties": false, "properties": { "choice_bar": { "$ref": "#/$defs/choiceBarLayout" } } },
-        "egg_box": { "type": "object", "additionalProperties": false, "properties": { "box": { "$ref": "#/$defs/boxLayout" } } },
+        "egg_box": { "type": "object", "additionalProperties": false, "properties": { "box": { "$ref": "#/$defs/boxLayout" }, "icons": { "$ref": "#/$defs/iconsLayout" } } },
         "field_item_notice": { "type": "object", "additionalProperties": false, "properties": { "box": { "$ref": "#/$defs/boxLayout" } } },
-        "hud": { "type": "object", "additionalProperties": false, "properties": { "bars": { "$ref": "#/$defs/barsLayout" }, "bubbles": { "$ref": "#/$defs/bubblesLayout" } } },
-        "save_machine": { "type": "object", "additionalProperties": false, "properties": { "heading": { "$ref": "#/$defs/headingLayout" } } }
+        "hud": { "type": "object", "additionalProperties": false, "properties": { "bars": { "$ref": "#/$defs/barsLayout" }, "bubbles": { "$ref": "#/$defs/bubblesLayout" }, "icons": { "$ref": "#/$defs/iconsLayout" } } },
+        "save_machine": { "type": "object", "additionalProperties": false, "properties": { "heading": { "$ref": "#/$defs/headingLayout" } } },
+        "bird_transport": { "type": "object", "additionalProperties": false, "properties": { "icons": { "$ref": "#/$defs/iconsLayout" } } },
+        "card_shop": { "type": "object", "additionalProperties": false, "properties": { "icons": { "$ref": "#/$defs/iconsLayout" } } },
+        "care_achievements": { "type": "object", "additionalProperties": false, "properties": { "icons": { "$ref": "#/$defs/iconsLayout" } } },
+        "collections": { "type": "object", "additionalProperties": false, "properties": { "icons": { "$ref": "#/$defs/iconsLayout" } } },
+        "coop_trade": { "type": "object", "additionalProperties": false, "properties": { "icons": { "$ref": "#/$defs/iconsLayout" } } },
+        "curling_hud": { "type": "object", "additionalProperties": false, "properties": { "icons": { "$ref": "#/$defs/iconsLayout" } } },
+        "discard_menu": { "type": "object", "additionalProperties": false, "properties": { "icons": { "$ref": "#/$defs/iconsLayout" } } },
+        "gym_slots": { "type": "object", "additionalProperties": false, "properties": { "icons": { "$ref": "#/$defs/iconsLayout" } } },
+        "item_keeper": { "type": "object", "additionalProperties": false, "properties": { "icons": { "$ref": "#/$defs/iconsLayout" } } },
+        "jukebox": { "type": "object", "additionalProperties": false, "properties": { "icons": { "$ref": "#/$defs/iconsLayout" } } },
+        "lives_box": { "type": "object", "additionalProperties": false, "properties": { "icons": { "$ref": "#/$defs/iconsLayout" } } },
+        "merit_shop": { "type": "object", "additionalProperties": false, "properties": { "icons": { "$ref": "#/$defs/iconsLayout" } } },
+        "money_box": { "type": "object", "additionalProperties": false, "properties": { "icons": { "$ref": "#/$defs/iconsLayout" } } },
+        "shop_haggle": { "type": "object", "additionalProperties": false, "properties": { "icons": { "$ref": "#/$defs/iconsLayout" } } },
+        "shop_job_rules": { "type": "object", "additionalProperties": false, "properties": { "icons": { "$ref": "#/$defs/iconsLayout" } } },
+        "trade_menu": { "type": "object", "additionalProperties": false, "properties": { "icons": { "$ref": "#/$defs/iconsLayout" } } }
       }
     },
     "sprite_sheets": {
@@ -103,6 +120,7 @@
           "original_size": { "description": "The image's size in original pixels, [width, height]; a larger image is an upscaled copy and the sprites grow with it.", "type": "array", "items": { "type": "integer", "minimum": 1 }, "minItems": 2, "maxItems": 2 },
           "dp_per_pixel": { "description": "How many dp an original pixel covers (3 draws the original's 240 lines over the UI's 720 dp).", "type": "number", "minimum": 0.0625, "maximum": 16 },
           "upscale": { "description": "smooth: drawn smoothed by the texture upscaler when the player's texture filter is the upscaler (a picture whose curves and cut-out edges show stairs as pixel art).", "enum": ["smooth"] },
+          "downscale": { "description": "smooth: drawn with mip maps, so its sprites stay clean far under their own size.", "enum": ["smooth"] },
           "mirror_sides": { "description": "[left, right]: columns of the game's own image mirrored past its left and right edges (the image reference's mirror_left and mirror_right), so a picture that fills a wider window carries on past its edges; original_size counts them.", "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 1024 }, "minItems": 2, "maxItems": 2 },
           "sprites": {
             "description": "Each sprite's rectangle in original pixels: [x, y, width, height].",

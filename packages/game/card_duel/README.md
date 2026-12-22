@@ -1,0 +1,48 @@
+# card_duel
+
+The card duel's rules as a deterministic simulation with no screen: the cards, decks and computer lists of the card
+pack, the turn machine, the battle, evolving, points, the effect language of the support cards and the computer
+duellist. The pack comes
+from the player's own card-game disc; without it the duels stay locked. Read
+[modules/game/card_duel](../../../apps/docs/modules/game/card_duel.md).
+
+## Public files
+
+- `CardDuel.hpp`: the duel: start from a seed and two decks, legal moves, apply a move, replay
+- `CardDuelAi.hpp`: the computer duellist: the original's decisions by each deck's styles, with a skill layer
+- `CardDuelCards.hpp`: cards (creature, option, evolve), effect scripts, decks and the computer's card lists
+- `CardDuelEffects.hpp`: the support cards' effect language, the cross effects and the battle
+- `CardDuelEvents.hpp`: what a move made happen, for the screen to play back
+- `CardDuelMatch.hpp`: a duel against the computer: the player's moves, the computer's replies, beats to play back
+- `CardDuelRules.hpp`: the in-game duels' rules section (`rules/<id>/card_duel.yaml`)
+- `CardDuelLoader.hpp`: reads the pack's `duel/cards.yaml`, `duel/decks.yaml` and `duel/ai.yaml`
+- `CardDuelSeats.hpp`: who sits at the table (`duel/seats.yaml`): each rival's table, card back and portrait
+- `CardDuelState.hpp`: the duel's state: zones, the active creatures' registers, the rules as data
+
+## Diagram
+
+```mermaid
+graph LR
+  Pack[card pack duel/] -->|loadCardDuelData| Data[CardDuelData]
+  Data --> Duel
+  Setup[DuelSetup: seed, decks] --> Duel
+  Moves[Move] -->|apply| Duel
+  Duel -->|DuelEvents| Screen[duel screen]
+  Duel --> State[DuelState]
+  State -->|decide| Ai[DuelAi]
+  Ai -->|Move| Duel
+```
+
+## Package
+
+- Folder: `packages/game/card_duel`; CMake targets: `dwe::card_duel` (`game` layer).
+- Depends on: `assets`, `core`, `ruleset`.
+- Documentation: [modules/game/card_duel](https://indie-modding-games.github.io/dw-engine/modules/game/card_duel).
+
+Build and test only this package:
+
+```sh
+packages/tooling/dev.sh build --filter card_duel
+packages/tooling/dev.sh test --filter card_duel       # its tests (ctest label card_duel)
+packages/tooling/dev.sh test --filter ...card_duel    # and those of everything that depends on it
+```

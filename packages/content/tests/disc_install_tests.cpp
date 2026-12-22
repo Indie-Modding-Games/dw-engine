@@ -35,6 +35,23 @@ TEST_CASE("a content folder has a base pack when base/pack.yaml is there") {
   CHECK(hasBasePack(temp.path()));
 }
 
+TEST_CASE("a content folder has the card game's pack when duel_base is there, and only then") {
+  const TempFolder temp;
+  CHECK_FALSE(hasDuelPack(temp.path()));
+  std::filesystem::create_directories(temp.path() / "base");
+  std::ofstream{temp.path() / "base/pack.yaml"} << "id: base\n";
+  CHECK_FALSE(hasDuelPack(temp.path()));
+  std::filesystem::create_directories(temp.path() / "duel_base");
+  CHECK_FALSE(hasDuelPack(temp.path()));
+  std::ofstream{temp.path() / "duel_base/pack.yaml"} << "id: duel_base\n";
+  CHECK(hasDuelPack(temp.path()));
+
+  const TempFolder cooked;
+  std::ofstream{cooked.path() / "duel_base.pak"} << "x";
+  CHECK(hasDuelPack(cooked.path()));
+  CHECK_FALSE(hasBasePack(cooked.path()));
+}
+
 TEST_CASE("a content folder has a base pack when base.pak is there") {
   const TempFolder temp;
   std::ofstream{temp.path() / "base.pak"} << "x";
@@ -278,17 +295,32 @@ void runToEnd(DiscInstall& install) {
   }
 }
 
+// The install of a disc that dwx identifies with this line and exit code, run to its end.
+DiscInstall identifiedInstall(const TempFolder& temp, std::string_view identifyLine,
+                              int identifyCode) {
+  std::ofstream{temp.path() / "disc.iso"} << "x";
+  DiscInstall install = DiscInstall::start(temp.path() / "disc.iso", temp.path() / "data",
+                                           fakeDwx(temp.path(), identifyLine, identifyCode));
+  runToEnd(install);
+  return install;
+}
+
 } // namespace
 
 TEST_CASE("another region's disc is named by its release and installs nothing") {
   const TempFolder temp;
-  std::ofstream{temp.path() / "disc.iso"} << "x";
-  DiscInstall install = DiscInstall::start(temp.path() / "disc.iso", temp.path() / "data",
-                                           fakeDwx(temp.path(), "other-version eu", 3));
-  runToEnd(install);
+  const DiscInstall install = identifiedInstall(temp, "other-version eu", 3);
   CHECK(install.stage() == DiscInstall::Stage::Failed);
   CHECK(install.problem() == InstallProblem::OtherRegion);
   CHECK(install.detail() == "eu");
+  CHECK_FALSE(std::filesystem::exists(temp.path() / "data/content"));
+}
+
+TEST_CASE("the card game's disc is not the game and installs nothing") {
+  const TempFolder temp;
+  const DiscInstall install = identifiedInstall(temp, "supported us duel", 0);
+  CHECK(install.stage() == DiscInstall::Stage::Failed);
+  CHECK(install.problem() == InstallProblem::NotTheGame);
   CHECK_FALSE(std::filesystem::exists(temp.path() / "data/content"));
 }
 

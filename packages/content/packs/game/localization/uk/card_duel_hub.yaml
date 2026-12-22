@@ -1,0 +1,5 @@
+# The card expansion's first screen (ui/card_duel_hub): a quick duel against the computer, the deck, or quitting.
+subtitle: "Зійдися з комп'ютером у двобої або переглянь свою колоду."
+duel: "Швидкий двобій"
+deck: "Колода"
+no_cards: "Набір карток не встановлено: розпакуй диск карткової гри, щоб грати."

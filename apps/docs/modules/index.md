@@ -47,6 +47,7 @@ layers and what each one may use are in the [dependency rules](../architecture/d
 | [tournament](game/tournament.md) | The arena tournaments: opponents, bracket, generated opponents and wins |
 | [curling](game/curling.md) | The stones-on-ice game: sliding, collisions, points and the opponent |
 | [shop_job](game/shop_job.md) | The improved canyon shop job (option): the customer line, the haggling and the pay |
+| [card_duel](game/card_duel.md) | The card duel's rules: turns, battle, evolving, points, the effect language and the computer opponent |
 | [versus](game/versus.md) | Online versus: identity, series, lineups and results between two machines in lockstep |
 | [story](game/story.md) | The story state and the event script runtime |
 | [save](game/save.md) | Versioned saved games, slots and autosave |

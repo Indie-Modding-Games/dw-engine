@@ -3,7 +3,7 @@
 // A name keeps its placeholders: <n> is a whole number, <id> an identifier.
 
 /** The hash of the contract the ids belong to; a UI built for another hash must not start. */
-export type ContractHash = 0x8CC74A60;
+export type ContractHash = 0xC2B3C709;
 
 /** The values the game publishes, read by name. */
 export interface Settings {
@@ -2425,6 +2425,174 @@ export interface Settings {
   "dev_menu.<id>.<n>.number": number;
   /** Whether the banner that says the game runs on stand-in assets shows. */
   "dev_assets_banner": boolean;
+  /** The id of the mode the game started in (--mode), whose entry screen this is. */
+  "entry.mode": string;
+  /** Whether the card pack is installed, so the duels and the deck can open. */
+  "card_duel_hub.cards": boolean;
+  /** What shows: closed, the duel or a deck card by card. */
+  "card_duel.view": "closed" | "duel" | "deck";
+  /** The part of the turn the table shows: prepare, evolve, battle or over. */
+  "card_duel.stage": "prepare" | "evolve" | "battle" | "over";
+  /** The step the rules wait on, finer than the stage. */
+  "card_duel.step": "redraw" | "place" | "charge" | "evolve_card" | "evolve_target" | "evolve" | "attack" | "support" | "over";
+  /** Whose turn it is: you or rival. */
+  "card_duel.turn": "you" | "rival";
+  /** The turn's number. */
+  "card_duel.round": number;
+  /** The knockouts that win the duel. */
+  "card_duel.wins_needed": number;
+  /** playing, won or lost. */
+  "card_duel.result": "playing" | "won" | "lost";
+  /** The picture of the rival's table; empty for the plain one. */
+  "card_duel.table": string;
+  /** Whether the player can choose now: no note is up and the duel goes on; 1 or 0. */
+  "card_duel.choosing": number;
+  /** Where the cursor is: the hand, an attack, the deck or the big button (next); empty while the player cannot choose. */
+  "card_duel.spot": "hand" | "attack" | "deck" | "next";
+  /** The card or the attack under the cursor, from 0; -1 for none. */
+  "card_duel.spot.slot": number;
+  /** What the big button does: attack, skip the support, next, or blocked until a creature is placed; empty while the player cannot choose. */
+  "card_duel.button": "attack" | "blocked" | "skip" | "next";
+  /** What the player still has to do before going on; empty for nothing. */
+  "card_duel.goal": "evolve" | "battle" | "support" | "strike";
+  /** Whether a card of the hand can give its points; 1 or 0. */
+  "card_duel.can_charge": number;
+  /** Whether the hand can be drawn again; 1 or 0. */
+  "card_duel.can_redraw": number;
+  /** Whether the deck's first card can be the support; 1 or 0. */
+  "card_duel.can_draw_support": number;
+  /** The entry of the table's menu under the cursor, from 0; -1 while it is closed. */
+  "card_duel.menu": number;
+  /** The question on the table: leave the duel, end the turn or redraw the hand; empty for none. */
+  "card_duel.ask": "leave" | "end" | "redraw";
+  /** Whether that question's cursor is on yes; 1 or 0. */
+  "card_duel.ask.yes": number;
+  /** How many notes on what happened are left to show. */
+  "card_duel.notes": number;
+  /** What the note on the table tells; empty for none. */
+  "card_duel.note.kind": "rival_redrew" | "rival_placed" | "rival_charged" | "rival_evolved" | "rival_support" | "you_evolved" | "support_failed" | "strike" | "knockout" | "revived" | "over" | "stage" | "rival_turn";
+  /** Whose the note is; empty for none. */
+  "card_duel.note.side": "you" | "rival";
+  /** The id of the note's card; -1 for none. */
+  "card_duel.note.card": number;
+  /** The number the note tells: points, damage or health. */
+  "card_duel.note.value": number;
+  /** The card under the cursor of the deck shown card by card, from 0. */
+  "card_duel.cursor": number;
+  /** Whether a card's details are open; 1 or 0. */
+  "card_duel.details": number;
+  /** That card's place among the ones the details go through, from 0. */
+  "card_duel.detail.index": number;
+  /** How many cards the details go through. */
+  "card_duel.detail.count": number;
+  /** The card of the details: its id (-1: no card, and none of the fields below), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects. */
+  "card_duel.detail.<id>": number;
+  /** The card of the details: creature, option or evolve. */
+  "card_duel.detail.kind": "creature" | "option" | "evolve";
+  /** The card of the details: its picture; empty when the pack has none. */
+  "card_duel.detail.picture": string;
+  /** The card of the details: the damage of one of its three attacks. */
+  "card_duel.detail.attack.<n>": number;
+  /** A card of the player's hand: its id (-1: no card, and none of the fields below), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects. */
+  "card_duel.hand.<n>.<id>": number;
+  /** A card of the player's hand: creature, option or evolve. */
+  "card_duel.hand.<n>.kind": "creature" | "option" | "evolve";
+  /** A card of the player's hand: its picture; empty when the pack has none. */
+  "card_duel.hand.<n>.picture": string;
+  /** A card of the player's hand: the damage of one of its three attacks. */
+  "card_duel.hand.<n>.attack.<n>": number;
+  /** What confirming that card does now; empty for nothing. */
+  "card_duel.hand.<n>.use": "place" | "evolve_card" | "evolve" | "support";
+  /** Whether playing it now helps; 1 or 0. */
+  "card_duel.hand.<n>.useful": number;
+  /** Whether it can give its points now; 1 or 0. */
+  "card_duel.hand.<n>.charge": number;
+  /** Whether the creature on the field can become it now; 1 or 0. */
+  "card_duel.hand.<n>.evolvable": number;
+  /** What its numbers are divided by if it is placed now, 1 for none. */
+  "card_duel.hand.<n>.divisor": number;
+  /** The id of a side's deck; -1 for one the player made. */
+  "card_duel.side.<n>.deck_id": number;
+  /** The back of a side's cards: the name of its picture in the skin. */
+  "card_duel.side.<n>.back": string;
+  /** A side's portrait; empty for none. */
+  "card_duel.side.<n>.portrait": string;
+  /** The cards left in a side's deck. */
+  "card_duel.side.<n>.deck": number;
+  /** The cards in a side's discard pile. */
+  "card_duel.side.<n>.discard": number;
+  /** The cards in a side's hand. */
+  "card_duel.side.<n>.hand": number;
+  /** The health of a side's creature. */
+  "card_duel.side.<n>.hp": number;
+  /** The most health that creature has had: what it was placed with, or more once raised. */
+  "card_duel.side.<n>.hp_full": number;
+  /** The health it loses in the note on the table. */
+  "card_duel.side.<n>.hp_lost": number;
+  /** A side's evolution points. */
+  "card_duel.side.<n>.points": number;
+  /** The knockouts a side has. */
+  "card_duel.side.<n>.wins": number;
+  /** The attack a side picked, from 0; -1 for none, or hidden until the battle. */
+  "card_duel.side.<n>.choice": number;
+  /** Whether that side attacks first; 1 or 0. */
+  "card_duel.side.<n>.first": number;
+  /** The damage of an attack of a side's creature as it stands now. */
+  "card_duel.side.<n>.attack.<n>": number;
+  /** How that damage compares with the card's: 1 higher, -1 lower, 0 the same. */
+  "card_duel.side.<n>.attack.<n>.change": number;
+  /** The creature on a side's field: its id (-1: no card, and none of the fields below), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects. */
+  "card_duel.side.<n>.active.<id>": number;
+  /** The creature on a side's field: creature, option or evolve. */
+  "card_duel.side.<n>.active.kind": "creature" | "option" | "evolve";
+  /** The creature on a side's field: its picture; empty when the pack has none. */
+  "card_duel.side.<n>.active.picture": string;
+  /** The creature on a side's field: the damage of one of its three attacks. */
+  "card_duel.side.<n>.active.attack.<n>": number;
+  /** The card a side has just played: its id (-1: no card, and none of the fields below), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects. */
+  "card_duel.side.<n>.played.<id>": number;
+  /** The card a side has just played: creature, option or evolve. */
+  "card_duel.side.<n>.played.kind": "creature" | "option" | "evolve";
+  /** The card a side has just played: its picture; empty when the pack has none. */
+  "card_duel.side.<n>.played.picture": string;
+  /** The card a side has just played: the damage of one of its three attacks. */
+  "card_duel.side.<n>.played.attack.<n>": number;
+  /** The card on top of a side's discard pile: its id (-1: no card, and none of the fields below), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects. */
+  "card_duel.side.<n>.discard_top.<id>": number;
+  /** The card on top of a side's discard pile: creature, option or evolve. */
+  "card_duel.side.<n>.discard_top.kind": "creature" | "option" | "evolve";
+  /** The card on top of a side's discard pile: its picture; empty when the pack has none. */
+  "card_duel.side.<n>.discard_top.picture": string;
+  /** The card on top of a side's discard pile: the damage of one of its three attacks. */
+  "card_duel.side.<n>.discard_top.attack.<n>": number;
+  /** How many cards a side gave for points. */
+  "card_duel.side.<n>.points_card.count": number;
+  /** A card a side gave for points: its id (-1: no card, and none of the fields below), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects. */
+  "card_duel.side.<n>.points_card.<n>.<id>": number;
+  /** A card a side gave for points: creature, option or evolve. */
+  "card_duel.side.<n>.points_card.<n>.kind": "creature" | "option" | "evolve";
+  /** A card a side gave for points: its picture; empty when the pack has none. */
+  "card_duel.side.<n>.points_card.<n>.picture": string;
+  /** A card a side gave for points: the damage of one of its three attacks. */
+  "card_duel.side.<n>.points_card.<n>.attack.<n>": number;
+  /** How many creatures are under the one on a side's field. */
+  "card_duel.side.<n>.below.count": number;
+  /** A creature under the one on a side's field, the nearest first: its id (-1: no card, and none of the fields below), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects. */
+  "card_duel.side.<n>.below.<n>.<id>": number;
+  /** A creature under the one on a side's field, the nearest first: creature, option or evolve. */
+  "card_duel.side.<n>.below.<n>.kind": "creature" | "option" | "evolve";
+  /** A creature under the one on a side's field, the nearest first: its picture; empty when the pack has none. */
+  "card_duel.side.<n>.below.<n>.picture": string;
+  /** A creature under the one on a side's field, the nearest first: the damage of one of its three attacks. */
+  "card_duel.side.<n>.below.<n>.attack.<n>": number;
+  /** A card of the deck shown card by card: its id (-1: no card, and none of the fields below), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects. */
+  "card_duel.deck.<n>.<id>": number;
+  /** A card of the deck shown card by card: creature, option or evolve. */
+  "card_duel.deck.<n>.kind": "creature" | "option" | "evolve";
+  /** A card of the deck shown card by card: its picture; empty when the pack has none. */
+  "card_duel.deck.<n>.picture": string;
+  /** A card of the deck shown card by card: the damage of one of its three attacks. */
+  "card_duel.deck.<n>.attack.<n>": number;
 }
 
 /** The commands a UI sends, with the type of their value. */
@@ -2719,6 +2887,10 @@ export interface Commands {
   "dev_menu_run": string;
   /** Closes the developer menu. */
   "dev_menu_close": boolean;
+  /** A button of the hub: duel (a quick duel against the computer), deck (the deck card by card) or quit. */
+  "card_duel_hub_action": string;
+  /** What the player asks for: up, down, left, right, confirm, cancel, menu, view, next, charge, redraw, deck, yes, no, card:<slot>, attack:<slot>, entry:<n> or look:<zone>:<side>; the game moves the duel. */
+  "card_duel_action": string;
 }
 
 /** The options a UI changes by sending its name. */
@@ -5604,6 +5776,92 @@ export interface EntryIds {
   "fishing_bait/Setting/fishing_bait_name.<n>": 1646;
   "fishing_bait/Setting/fishing_bait_count.<n>": 1647;
   "fishing_hud/Setting/fishing_hud.tension": 1648;
+  "card_duel_hub/Setting/entry.mode": 1654;
+  "card_duel_hub/Setting/card_duel_hub.cards": 1655;
+  "card_duel_hub/Command/card_duel_hub_action": 1656;
+  "card_duel/Setting/card_duel.view": 1657;
+  "card_duel/Setting/card_duel.stage": 1658;
+  "card_duel/Setting/card_duel.step": 1659;
+  "card_duel/Setting/card_duel.turn": 1660;
+  "card_duel/Setting/card_duel.round": 1661;
+  "card_duel/Setting/card_duel.wins_needed": 1662;
+  "card_duel/Setting/card_duel.result": 1663;
+  "card_duel/Setting/card_duel.table": 1664;
+  "card_duel/Setting/card_duel.choosing": 1665;
+  "card_duel/Setting/card_duel.spot": 1666;
+  "card_duel/Setting/card_duel.spot.slot": 1667;
+  "card_duel/Setting/card_duel.button": 1668;
+  "card_duel/Setting/card_duel.goal": 1669;
+  "card_duel/Setting/card_duel.can_charge": 1670;
+  "card_duel/Setting/card_duel.can_redraw": 1671;
+  "card_duel/Setting/card_duel.can_draw_support": 1672;
+  "card_duel/Setting/card_duel.menu": 1673;
+  "card_duel/Setting/card_duel.ask": 1674;
+  "card_duel/Setting/card_duel.ask.yes": 1675;
+  "card_duel/Setting/card_duel.notes": 1676;
+  "card_duel/Setting/card_duel.note.kind": 1677;
+  "card_duel/Setting/card_duel.note.side": 1678;
+  "card_duel/Setting/card_duel.note.card": 1679;
+  "card_duel/Setting/card_duel.note.value": 1680;
+  "card_duel/Setting/card_duel.cursor": 1681;
+  "card_duel/Setting/card_duel.details": 1682;
+  "card_duel/Setting/card_duel.detail.index": 1683;
+  "card_duel/Setting/card_duel.detail.count": 1684;
+  "card_duel/Setting/card_duel.detail.<id>": 1685;
+  "card_duel/Setting/card_duel.detail.kind": 1686;
+  "card_duel/Setting/card_duel.detail.picture": 1687;
+  "card_duel/Setting/card_duel.detail.attack.<n>": 1688;
+  "card_duel/Setting/card_duel.hand.<n>.<id>": 1689;
+  "card_duel/Setting/card_duel.hand.<n>.kind": 1690;
+  "card_duel/Setting/card_duel.hand.<n>.picture": 1691;
+  "card_duel/Setting/card_duel.hand.<n>.attack.<n>": 1692;
+  "card_duel/Setting/card_duel.hand.<n>.use": 1693;
+  "card_duel/Setting/card_duel.hand.<n>.useful": 1694;
+  "card_duel/Setting/card_duel.hand.<n>.charge": 1695;
+  "card_duel/Setting/card_duel.hand.<n>.evolvable": 1696;
+  "card_duel/Setting/card_duel.hand.<n>.divisor": 1697;
+  "card_duel/Setting/card_duel.side.<n>.deck_id": 1698;
+  "card_duel/Setting/card_duel.side.<n>.back": 1699;
+  "card_duel/Setting/card_duel.side.<n>.portrait": 1700;
+  "card_duel/Setting/card_duel.side.<n>.deck": 1701;
+  "card_duel/Setting/card_duel.side.<n>.discard": 1702;
+  "card_duel/Setting/card_duel.side.<n>.hand": 1703;
+  "card_duel/Setting/card_duel.side.<n>.hp": 1704;
+  "card_duel/Setting/card_duel.side.<n>.hp_full": 1705;
+  "card_duel/Setting/card_duel.side.<n>.hp_lost": 1706;
+  "card_duel/Setting/card_duel.side.<n>.points": 1707;
+  "card_duel/Setting/card_duel.side.<n>.wins": 1708;
+  "card_duel/Setting/card_duel.side.<n>.choice": 1709;
+  "card_duel/Setting/card_duel.side.<n>.first": 1710;
+  "card_duel/Setting/card_duel.side.<n>.attack.<n>": 1711;
+  "card_duel/Setting/card_duel.side.<n>.attack.<n>.change": 1712;
+  "card_duel/Setting/card_duel.side.<n>.active.<id>": 1713;
+  "card_duel/Setting/card_duel.side.<n>.active.kind": 1714;
+  "card_duel/Setting/card_duel.side.<n>.active.picture": 1715;
+  "card_duel/Setting/card_duel.side.<n>.active.attack.<n>": 1716;
+  "card_duel/Setting/card_duel.side.<n>.played.<id>": 1717;
+  "card_duel/Setting/card_duel.side.<n>.played.kind": 1718;
+  "card_duel/Setting/card_duel.side.<n>.played.picture": 1719;
+  "card_duel/Setting/card_duel.side.<n>.played.attack.<n>": 1720;
+  "card_duel/Setting/card_duel.side.<n>.discard_top.<id>": 1721;
+  "card_duel/Setting/card_duel.side.<n>.discard_top.kind": 1722;
+  "card_duel/Setting/card_duel.side.<n>.discard_top.picture": 1723;
+  "card_duel/Setting/card_duel.side.<n>.discard_top.attack.<n>": 1724;
+  "card_duel/Setting/card_duel.side.<n>.points_card.count": 1725;
+  "card_duel/Setting/card_duel.side.<n>.points_card.<n>.<id>": 1726;
+  "card_duel/Setting/card_duel.side.<n>.points_card.<n>.kind": 1727;
+  "card_duel/Setting/card_duel.side.<n>.points_card.<n>.picture": 1728;
+  "card_duel/Setting/card_duel.side.<n>.points_card.<n>.attack.<n>": 1729;
+  "card_duel/Setting/card_duel.side.<n>.below.count": 1730;
+  "card_duel/Setting/card_duel.side.<n>.below.<n>.<id>": 1731;
+  "card_duel/Setting/card_duel.side.<n>.below.<n>.kind": 1732;
+  "card_duel/Setting/card_duel.side.<n>.below.<n>.picture": 1733;
+  "card_duel/Setting/card_duel.side.<n>.below.<n>.attack.<n>": 1734;
+  "card_duel/Setting/card_duel.deck.<n>.<id>": 1735;
+  "card_duel/Setting/card_duel.deck.<n>.kind": 1736;
+  "card_duel/Setting/card_duel.deck.<n>.picture": 1737;
+  "card_duel/Setting/card_duel.deck.<n>.attack.<n>": 1738;
+  "card_duel/Command/card_duel_action": 1739;
   "save_slots/Argument/fresh": 1900;
   "main_menu/Setting/title.hour": 1901;
 }
@@ -5690,4 +5948,6 @@ export interface ScreenIds {
   "online_rooms": 77;
   "online_room": 78;
   "online_status": 79;
+  "card_duel_hub": 80;
+  "card_duel": 81;
 }

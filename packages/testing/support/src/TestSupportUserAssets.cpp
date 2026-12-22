@@ -23,6 +23,10 @@ std::optional<std::filesystem::path> userDisc() {
   return pathFromVariable(DiscVariable);
 }
 
+std::optional<std::filesystem::path> userCardDisc() {
+  return pathFromVariable(CardDiscVariable);
+}
+
 std::optional<std::filesystem::path> userContent() {
   return pathFromVariable(ContentVariable);
 }

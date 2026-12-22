@@ -25,6 +25,8 @@ inline constexpr std::string_view ModeBadBattle = "'{}' is no battle system (cla
 inline constexpr std::string_view ModeBattleTwice = "the battle system '{}' is listed twice";
 inline constexpr std::string_view ModeBattleNotListed =
     "the mode's battle system '{}' is not one of its battles";
+inline constexpr std::string_view ModeBadEntry =
+    "'{}' is not an entry: field, or a screen's name (a-z, 0-9 and '_', starting with a letter)";
 // A mode names a ruleset no pack has (the mode, the ruleset).
 inline constexpr std::string_view ModeNoRuleset = "mode '{}': no pack has the ruleset '{}'";
 // A mode left out of the catalog (the mode, the reason).

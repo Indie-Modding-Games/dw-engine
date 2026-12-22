@@ -1,0 +1,5 @@
+# The card expansion's first screen (ui/card_duel_hub): a quick duel against the computer, the deck, or quitting.
+subtitle: "Odigraj dvoboj protiv računara ili pregledaj svoj špil."
+duel: "Brzi dvoboj"
+deck: "Špil"
+no_cards: "Paket karata nije instaliran: raspakuj disk igre sa kartama da bi igrao."

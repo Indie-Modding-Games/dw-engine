@@ -7,3 +7,6 @@ folder_name: "Klasör Modu"
 folder_description: "Genişletilmiş oyun: gizli içerik, partner olarak her tür, Mega evresi ve kurallar dahil her seçenek."
 # A saved game's mode that no installed pack has.
 unknown_name: "Bilinmeyen varyant"
+# The card expansion's mode (modes/cards), started from the launcher's tile: it opens its own screen.
+cards_name: "Kart genişlemesi"
+cards_description: "Aynı dünyada geçen kart oyunu."

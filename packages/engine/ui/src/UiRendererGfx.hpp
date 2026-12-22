@@ -26,7 +26,8 @@ public:
 
   [[nodiscard]] bool draws() const { return renderer_ != nullptr; }
   [[nodiscard]] Result<HostTexture> createTexture(std::uint32_t width, std::uint32_t height,
-                                                  std::span<const std::byte> pixels);
+                                                  std::span<const std::byte> pixels,
+                                                  bool mipmapped = false);
   void destroyTexture(HostTexture texture);
   [[nodiscard]] std::optional<HostBorrowedTexture> borrowedTexture(std::string_view source);
   [[nodiscard]] Result<HostGeometry> compileGeometry(std::span<const std::byte> vertices,

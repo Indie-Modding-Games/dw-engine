@@ -5,12 +5,14 @@
 #include <CoreSha1.hpp>
 #include <CoreYaml.hpp>
 #include <FileSystem.hpp>
+#include <PackManifest.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <algorithm>
 #include <array>
 #include <format>
 #include <fstream>
+#include <iterator>
 #include <map>
 #include <mutex>
 #include <optional>
@@ -34,7 +36,6 @@ using yaml::number;
 using yaml::quoted;
 using yaml::quotedList;
 
-constexpr std::string_view PackId = "base";
 constexpr std::string_view PackVersion = "0.1.0";
 constexpr std::string_view BaseManifestFile = "pack.yaml";
 // The tool's own files go in its folder of the pack, so their ids cannot clash with an asset's.
@@ -96,15 +97,29 @@ core::Result<void> writeOutput(const std::filesystem::path& file, const OutputFi
   return {};
 }
 
-core::Result<std::string> manifestYaml() {
+// The id of the pack whose manifest is in folder when it is not pack's, or nothing.
+std::string otherPackId(const std::filesystem::path& folder, const PackSpec& pack) {
+  std::ifstream file{folder / BaseManifestFile, std::ios::binary};
+  if (!file) {
+    return {};
+  }
+  const std::string text{std::istreambuf_iterator<char>{file}, std::istreambuf_iterator<char>{}};
+  const auto manifest = assets::parsePackManifest(text);
+  if (!manifest || manifest->id == pack.id) {
+    return {};
+  }
+  return manifest->id;
+}
+
+core::Result<std::string> manifestYaml(const PackSpec& pack) {
   YamlNode manifest = YamlNode::mapping();
-  manifest.set("id", YamlNode::scalar(std::string{PackId}));
+  manifest.set("id", YamlNode::scalar(std::string{pack.id}));
   manifest.set("version", YamlNode::scalar(std::string{PackVersion}));
   manifest.set("layer", YamlNode::scalar("base"));
-  manifest.set("name", quoted("Base"));
-  manifest.set("description", quoted("Extracted from the user's disc by dwx extract"));
+  manifest.set("name", quoted(std::string{pack.name}));
+  manifest.set("description", quoted(std::string{pack.description}));
   YamlNode schemas = YamlNode::mapping();
-  for (const auto& rule : names::documentSchemas()) {
+  for (const auto& rule : *pack.schemas) {
     YamlNode ids = YamlNode::sequence();
     for (const std::string_view id : rule.ids) {
       ids.append(quoted(std::string{id}));
@@ -333,12 +348,30 @@ core::Result<ExtractionRun> runExtractors(const Disc& disc, std::span<const Extr
   return run;
 }
 
+const PackSpec& basePackSpec() {
+  static const PackSpec spec{.id = "base",
+                             .name = "Base",
+                             .description = "Extracted from the user's disc by dwx extract",
+                             .schemas = &names::documentSchemas()};
+  return spec;
+}
+
+const PackSpec& duelPackSpec() {
+  static const PackSpec spec{.id = "duel_base",
+                             .name = "Card duel",
+                             .description =
+                                 "Extracted from the user's card game disc by dwx extract",
+                             .schemas = &names::duelDocumentSchemas()};
+  return spec;
+}
+
 bool writtenByExtract(const std::filesystem::path& folder) {
   std::error_code error;
   return std::filesystem::is_regular_file(folder / MarkerFile, error);
 }
 
-core::Result<void> prepareOutputFolder(const std::filesystem::path& folder, bool force) {
+core::Result<void> prepareOutputFolder(const std::filesystem::path& folder, bool force,
+                                       const PackSpec& pack) {
   std::error_code error;
   if (!std::filesystem::exists(folder, error)) {
     std::filesystem::create_directories(folder, error);
@@ -352,6 +385,10 @@ core::Result<void> prepareOutputFolder(const std::filesystem::path& folder, bool
   }
   if (std::filesystem::is_empty(folder, error)) {
     return {};
+  }
+  if (auto other = otherPackId(folder, pack); !other.empty()) {
+    return core::fail(std::format("{} holds the pack '{}', not '{}'; choose another folder",
+                                  folder.string(), other, pack.id));
   }
   if (!writtenByExtract(folder)) {
     if (force) {
@@ -382,8 +419,8 @@ core::Result<void> prepareOutputFolder(const std::filesystem::path& folder, bool
 }
 
 core::Result<void> writeBasePack(const std::filesystem::path& folder, const ExtractionRun& run,
-                                 const DiscInfo& info) {
-  const auto manifest = manifestYaml();
+                                 const DiscInfo& info, const PackSpec& pack) {
+  const auto manifest = manifestYaml(pack);
   if (!manifest) {
     return std::unexpected{manifest.error()};
   }
@@ -408,7 +445,7 @@ core::Result<void> writeBasePack(const std::filesystem::path& folder, const Extr
 
 core::Result<std::size_t> checkBasePack(const std::filesystem::path& folder,
                                         const ExtractionRun& run,
-                                        std::vector<std::string>* warnings) {
+                                        std::vector<std::string>* warnings, const PackSpec& pack) {
   const assets::DiskFileSystem disk;
   const std::array roots = {folder};
   auto vfs = assets::VirtualFileSystem::mount(disk, roots, assets::PackOrigin::Engine);
@@ -420,7 +457,7 @@ core::Result<std::size_t> checkBasePack(const std::filesystem::path& folder,
     if (source == nullptr) {
       return core::fail(std::format("the asset '{}' does not resolve", output.id.str()));
     }
-    if (source->packId != PackId || source->file != folder / outputPath(output)) {
+    if (source->packId != pack.id || source->file != folder / outputPath(output)) {
       return core::fail(
           std::format("the asset '{}' resolves to {}", output.id.str(), source->file.string()));
     }

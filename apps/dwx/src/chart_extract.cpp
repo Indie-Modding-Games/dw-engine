@@ -23,7 +23,8 @@ int extractChartDocument(const std::filesystem::path& executable,
     return ExitFailed;
   }
   const auto release = formats::disc::findKnownRelease(*digest);
-  if (!release || release->file != formats::disc::ReleaseFile::Executable) {
+  if (!release || release->file != formats::disc::ReleaseFile::Executable ||
+      release->game != formats::disc::ReleaseGame::Base) {
     std::println(stderr, "UI chart extraction requires a recognised original executable");
     return ExitUnknown;
   }

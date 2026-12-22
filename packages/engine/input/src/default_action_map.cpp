@@ -115,6 +115,19 @@ void bindBattleKeys(ActionMap& map) {
   map.bind(actions::BattleTarget, GamepadButtonBinding{GamepadButton::RightShoulder});
 }
 
+// The card duel's table (apps/docs/architecture/controls.md), a screen of its own: its letters and
+// the pad's free buttons mean nothing else there.
+void bindCardDuelKeys(ActionMap& map) {
+  map.bind(actions::CardCharge, KeyBinding{keys::D});
+  map.bind(actions::CardCharge, GamepadButtonBinding{GamepadButton::LeftShoulder});
+  map.bind(actions::CardRedraw, KeyBinding{keys::C});
+  map.bind(actions::CardRedraw, GamepadButtonBinding{GamepadButton::RightShoulder});
+  map.bind(actions::CardLook, KeyBinding{keys::V});
+  map.bind(actions::CardLook, GamepadButtonBinding{GamepadButton::West});
+  map.bind(actions::CardMenu, KeyBinding{keys::Escape});
+  map.bind(actions::CardMenu, GamepadButtonBinding{GamepadButton::Back});
+}
+
 void bindFaceButtons(ActionMap& map) {
   // Held while moving: walk instead of running. Running is the default, as in the original, where
   // R1 walked. Only the shoulder (and Shift on the keyboard): the west button belongs to `extra`
@@ -220,6 +233,7 @@ ActionMap defaultActionMap() {
   bindMovement(map);
   bindNavDirections(map);
   bindBattleKeys(map);
+  bindCardDuelKeys(map);
   bindFaceButtons(map);
   bindImprovements(map);
   bindDebugKeys(map);

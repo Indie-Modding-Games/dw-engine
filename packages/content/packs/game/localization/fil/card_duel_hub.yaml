@@ -1,0 +1,5 @@
+# The card expansion's first screen (ui/card_duel_hub): a quick duel against the computer, the deck, or quitting.
+subtitle: "Makipag-duel sa computer o tingnan ang iyong deck."
+duel: "Mabilis na duel"
+deck: "Deck"
+no_cards: "Hindi naka-install ang card pack: i-extract ang disc ng card game para makapaglaro."

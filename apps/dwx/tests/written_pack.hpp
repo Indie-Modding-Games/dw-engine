@@ -22,12 +22,13 @@ namespace dwe::dwx::testing {
 // reference or a contract. Returns a line
 // "<file in the pack>: <message>" per problem. This is how CI checks, without the disc, that the
 // engine loads what dwx extract writes.
-inline std::string problemsOfWrittenPack(const ExtractionRun& run, const DiscInfo& info) {
+inline std::string problemsOfWrittenPack(const ExtractionRun& run, const DiscInfo& info,
+                                         const PackSpec& pack = basePackSpec()) {
   const test_support::TempFolder temp;
-  const std::filesystem::path folder = temp.path() / "base";
-  REQUIRE(prepareOutputFolder(folder, false).has_value());
-  REQUIRE(writeBasePack(folder, run, info).has_value());
-  REQUIRE(checkBasePack(folder, run).has_value());
+  const std::filesystem::path folder = temp.path() / std::string{pack.id};
+  REQUIRE(prepareOutputFolder(folder, false, pack).has_value());
+  REQUIRE(writeBasePack(folder, run, info, pack).has_value());
+  REQUIRE(checkBasePack(folder, run, nullptr, pack).has_value());
   const auto report = validatePacks(assets::DiskFileSystem{}, folder, DWE_SCHEMA_DIR, {},
                                     assets::PackOrigin::Engine);
   REQUIRE(report.has_value());

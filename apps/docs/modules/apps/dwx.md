@@ -14,6 +14,17 @@ tables are not localized (3; today `eu`, `jp` and `jp_rev1`, which are recognize
 report writes to the error output a `progress <percentage> <step>` line for each change (`read`,
 `extract` from 2 to 80 by files read, `write`, `check`, `upscale`, `done`). `tests/identify_tests.cpp` tests both.
 
+## The card game's disc
+
+`dwx identify` also knows the card game's disc and adds a third word, `supported us duel` (0) or `other-version eu
+duel` / `other-version jp duel` (3); the first game's output is unchanged. `dwx extract` picks the extractors by the
+game (`duelExtractors()` in `src/DuelExtractors.cpp`) and writes the `duel_base` pack (`duelPackSpec()`, default
+`content/duel_base`) instead of `base`. A folder whose `pack.yaml` names another pack is refused even with `--force`,
+the bundled upscale recipes run for `base` only and `dwx extract --cache` refuses the card disc (a cache entry holds the
+base pack only). Only the US release is extracted; the layout and the pack are described in
+[Card game disc](../../formats/card-duel.md). `tests/DuelExtractorsTests.cpp` builds the drives in memory, checks the
+pack with `dwx validate` and loads it with the card duel's loader; with `DWE_CARD_DISC` set it extracts the real disc.
+
 ## Cooking and packing with progress (`dwx cook --progress`, `dwx pack --progress`)
 
 With `--progress` at the end, `dwx cook` and `dwx pack` write to the error output a

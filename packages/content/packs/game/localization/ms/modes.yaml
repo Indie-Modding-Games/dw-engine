@@ -4,3 +4,6 @@ classic_description: "Permainan asal: cerita, peraturan dan imbangannya seperti 
 folder_name: "Mod Folder"
 folder_description: "Permainan diperluas: kandungan tersembunyi, semua spesies sebagai rakan, langkah Mega dan semua pilihan, termasuk peraturan."
 unknown_name: "Varian tidak diketahui"
+# The card expansion's mode (modes/cards), started from the launcher's tile: it opens its own screen.
+cards_name: "Pengembangan kad"
+cards_description: "Permainan kad yang berlatar di dunia yang sama."

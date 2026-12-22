@@ -232,6 +232,14 @@ bool TextureSources::isSmoothed(std::string_view source) {
   return reference && reference->smooth;
 }
 
+bool TextureSources::isMipmapped(std::string_view source) {
+  if (source.starts_with(GeneratedPrefix) || source.starts_with(GlyphPrefix)) {
+    return false;
+  }
+  const auto reference = parseImageReference(source);
+  return reference && reference->mipmapped;
+}
+
 Result<DrawnImage> TextureSources::load(std::string_view source) const {
   const auto drawnAsItIs = [](Image image) {
     const ImageSize size{.width = image.width, .height = image.height};

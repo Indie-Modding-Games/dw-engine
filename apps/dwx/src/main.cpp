@@ -24,7 +24,6 @@ namespace dwe::dwx {
 
 namespace {
 
-constexpr std::string_view DefaultOutFolder = "content/base";
 constexpr std::string_view DefaultLanguage = "en";
 
 // What dwx prints when the command line is not one it knows.
@@ -36,14 +35,16 @@ constexpr std::string_view UsageText = R"(Usage:
   dwx identify <image.cue|image.bin|image.iso>
       Says whether dwx extract supports the disc: prints "supported <version>" (exit 0),
       "other-version <version>" for another region's release (exit 3) or "unknown -" (exit 1).
+      The card game's disc adds a third word: "supported us duel", "other-version jp duel".
   dwx extract --list [--verify-image] <image.cue|image.bin|image.iso>
       Lists every file of the disc (by sector) with its size and SHA-1, identifies the
       version by its executable and checks the executable's file table against the disc.
       --verify-image also hashes the whole image file (slow).
   dwx extract [--out <folder>] [--force] [--progress] <image.cue|image.bin|image.iso>
       Writes the base pack (default content/base) and its coverage report, then checks that
-      the engine mounts it and opens every asset. A folder that dwx did not write is refused
-      unless --force, which writes into it without deleting anything.
+      the engine mounts it and opens every asset. The card game's disc gives the duel_base
+      pack instead (default content/duel_base); a folder holding another pack is refused. A folder that dwx did not
+      write is refused unless --force, which writes into it without deleting anything.
       --progress prints "progress <percent> <step>" lines on the standard error as it goes.
   dwx extract --cache <folder> <image.cue|image.bin|image.iso>
       Prints the content folder of the disc in a dev cache, extracting it there first when it is
@@ -263,8 +264,8 @@ std::optional<int> runExtract(std::span<char*> arguments) {
     return extractToCache(image, *options.cache);
   }
   return options.list ? listDisc(image, options.verifyImage)
-                      : extractDisc(image, options.out.value_or(DefaultOutFolder), options.force,
-                                    options.progress);
+                      : extractDisc(image, options.out.value_or(std::filesystem::path{}),
+                                    options.force, options.progress);
 }
 
 bool isOutOption(std::string_view option) {

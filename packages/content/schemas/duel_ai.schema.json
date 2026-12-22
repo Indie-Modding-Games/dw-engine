@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Card duel computer lists",
+  "description": "duel/ai.yaml of the card game's pack: the card ids the computer looks for when it chooses a support card.",
+  "type": "object",
+  "required": [
+    "voiding_cards",
+    "pile_effect_cards",
+    "revive_cards",
+    "recovery_cards"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "voiding_cards": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 65535
+      }
+    },
+    "pile_effect_cards": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 65535
+      }
+    },
+    "revive_cards": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 65535
+      }
+    },
+    "recovery_cards": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 65535
+      }
+    },
+    "pile_effect_min_discard": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "description": "[card, count]: the computer plays that pile-effect card only with at least count cards in its discard pile"
+    }
+  }
+}

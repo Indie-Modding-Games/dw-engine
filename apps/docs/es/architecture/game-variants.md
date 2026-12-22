@@ -316,7 +316,7 @@ código actual; el resto son los pendientes, enlazados con las refactorizaciones
 | 6 | Packs conscientes del modo (refactorización 2) | Lista de compatibilidad en `pack.yaml` y validación al montar; las expansiones no se filtran al Clásico Mejorado | Pendiente |
 | 7 | Anunciar la variante antes de unirse (refactorización 3) | Id del modo en el directorio de salas y en la petición de unión, con pruebas del protocolo | Pendiente |
 | 8 | Conversión de ranuras y diagnóstico de partidas (refactorización 4) | Acción Clásico Mejorado → Modo Folder que copia la partida, con el motivo de la vuelta atrás en el log | Pendiente |
-| 9 | Escalar la lista y las herramientas (refactorizaciones 5–7) | Paginación, `--mode`, activación de sistemas en el manifiesto, fijaciones de opciones de gráficos e interfaz | Pendiente |
+| 9 | Escalar la lista y las herramientas (refactorizaciones 5–7) | Paginación, `--mode` (hecho: arranca un modo, y `entry` deja que uno empiece en su propia pantalla), activación de sistemas en el manifiesto, fijaciones de opciones de gráficos e interfaz | Pendiente |
 | 10 | El selector de modo define el tipo de guardado (refactorización 8) | La elección de modo de la partida nueva reemplaza la activación de contenido oculto de `ui/new_game_rules`; el modo elegido se escribe en el primer guardado y ningún paso posterior vuelve a pedir contenido oculto | Pendiente |
 
 La tarea 5 desbloquea a los mods que añaden variantes; las tareas 6 y 7 son independientes entre sí; la tarea 8 puede

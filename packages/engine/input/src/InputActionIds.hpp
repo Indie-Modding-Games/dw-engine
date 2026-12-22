@@ -55,5 +55,11 @@ inline constexpr std::string_view BattleSlot2 = "battle_slot_2";
 inline constexpr std::string_view BattleSlot3 = "battle_slot_3";
 inline constexpr std::string_view BattleSlot4 = "battle_slot_4";
 inline constexpr std::string_view BattleTarget = "battle_target";
+// The card duel's table: a card of the hand as points, a new hand, a closer look at a card and the
+// duel's menu, which goes back from anything open.
+inline constexpr std::string_view CardCharge = "card_charge";
+inline constexpr std::string_view CardRedraw = "card_redraw";
+inline constexpr std::string_view CardLook = "card_look";
+inline constexpr std::string_view CardMenu = "card_menu";
 
 } // namespace dwe::input::actions

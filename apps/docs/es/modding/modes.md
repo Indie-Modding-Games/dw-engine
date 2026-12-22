@@ -22,7 +22,7 @@ options:                          # opcional: opciones que sus partidas fijan en
   difficulty: normal
 ```
 
-Todas las claves menos `options` son obligatorias y no se admiten otras. El esquema es `packages/content/schemas/mode.schema.json`; el
+Todas las claves menos `options`, `randomizer`, `battle`, `battles` y `entry` son obligatorias y no se admiten otras. El esquema es `packages/content/schemas/mode.schema.json`; el
 paquete `game` ya lo declara para `modes/*/mode`, así que `dwx validate` comprueba también los de los mods.
 
 - **Ruleset.** Cada ruleset de `rulesets` tiene que existir en los paquetes montados; si no, el modo se deja fuera con
@@ -39,6 +39,10 @@ paquete `game` ya lo declara para `modes/*/mode`, así que `dwx validate` compru
   ([opciones fijas](../architecture/game-variants.md#opciones-fijas-mientras-se-juega)).
 - **Sustituir.** Un paquete de encima con la misma carpeta (`modes/folder/mode.yaml`) sustituye el modo, como
   cualquier asset; así un mod puede, por ejemplo, admitir su propio ruleset en el Modo Folder.
+- **Pantalla propia.** `entry: <pantalla>` hace que un modo empiece en una de las pantallas de la UI en vez de en el
+  campo: el juego arrancado con `--mode <id>` muestra esa pantalla, con el id del modo en el ajuste de UI `entry.mode`, y
+  el modo no sale en la lista de partida nueva. Sin `entry` (o con `entry: field`) el modo es una partida de la historia
+  como arriba ([modos que empiezan fuera del campo](../modules/game/modes.md#modos-que-empiezan-fuera-del-campo)).
 - **Guardar.** La partida guarda el id del modo; una partida de antes de las variantes (modo `original`, o ninguno) se
   carga como `folder`.
 

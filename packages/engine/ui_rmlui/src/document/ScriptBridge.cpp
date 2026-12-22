@@ -42,6 +42,7 @@ void bindLook(ScriptHost& host, UiCore& ui) {
     return ui.menu.device.device == UiDevice::Gamepad ? "gamepad" : "keyboard_mouse";
   };
   host.gamepadFamily = [&ui]() { return std::string{ui.menu.device.family}; };
+  host.framesDrawn = [&ui]() { return static_cast<double>(ui.rml.framesDrawn); };
 }
 
 // The documents a script shows and hides.

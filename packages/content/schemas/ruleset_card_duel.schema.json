@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ruleset: card_duel",
+  "description": "rules/<id>/card_duel.yaml: the card duels inside the game (packages/game/card_duel): the card dispenser's practice duel and training levels, as numbers of the card pack's decks.",
+  "type": "object",
+  "required": ["story", "starter_deck", "practice", "training"],
+  "additionalProperties": false,
+  "properties": {
+    "story": {
+      "description": "The story variable routine 265 writes its answer to.",
+      "type": "object",
+      "required": ["result_variable"],
+      "additionalProperties": false,
+      "properties": {
+        "result_variable": {"type": "integer", "minimum": 0, "maximum": 255}
+      }
+    },
+    "starter_deck": {
+      "description": "The deck the dispenser lends for a save's first duel.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "practice": {
+      "description": "The practice duel's opponent deck and skill tier (0 to 2).",
+      "type": "object",
+      "required": ["deck", "skill"],
+      "additionalProperties": false,
+      "properties": {
+        "deck": {"type": "integer", "minimum": 0},
+        "skill": {"type": "integer", "minimum": 0, "maximum": 2}
+      }
+    },
+    "training": {
+      "description": "The three training levels, easy to hard: the decks the opponent is drawn from, its skill tier and the bits a win pays.",
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["first_deck", "last_deck", "skill", "bits"],
+        "additionalProperties": false,
+        "properties": {
+          "first_deck": {"type": "integer", "minimum": 0},
+          "last_deck": {"type": "integer", "minimum": 0},
+          "skill": {"type": "integer", "minimum": 0, "maximum": 2},
+          "bits": {"type": "integer", "minimum": 0}
+        }
+      }
+    }
+  }
+}

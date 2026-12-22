@@ -33,7 +33,7 @@ inline constexpr std::string_view Usage =
     "<language>] "
     "[--text-font modern|original|classic] [--ui-skin <id>] [--safe-ui] [--graphics <option>=<value>[,...]] "
     "[--compatible] [--vulkan13] [--low-performance] [--software-mode auto|on|off] "
-    "[--new-game | --load <slot>] "
+    "[--new-game | --load <slot>] [--mode <id>] "
     "[--new-game-chain original|seeded] [--clock-speed <x>] "
     "[--seed <n>] [--original-rolls <state>] [--autotest <route.yaml> [--shots <folder>] [--skip-steps <kind>[,<kind>...]]] [--trace <file>] "
     "[--control <socket|tcp:port> [--control-paused]] | "
@@ -42,6 +42,7 @@ inline constexpr std::string_view Usage =
     "[--virtual-gamepad <file>] | --model-viewer [character or species model id...] [--viewer-yaw <degrees>] [--viewer-frame <units>]";
 
 inline constexpr std::string_view RulesetOption = "--ruleset";
+inline constexpr std::string_view ModeOption = "--mode";
 inline constexpr std::string_view BattleOption = "--battle";
 inline constexpr std::string_view StoryStageOption = "--story-stage";
 inline constexpr std::string_view NewGameChainOption = "--new-game-chain";
@@ -74,9 +75,9 @@ inline constexpr std::string_view LauncherFlagsOption = "--launcher-flags";
 // The options a launcher may pass. --launcher-flags prints them after LauncherFlagsHeader, so a
 // launcher passes a newer one only to a game that takes it (an older game refuses the question).
 inline constexpr std::string_view LauncherFlagsHeader = "dwe-launcher-flags 1";
-inline constexpr std::array LauncherFlags{ContentOption,    SavesOption,    ReportsOption,
-                                          ModsOption,       SpeciesOption,  LoadReportOption,
-                                          CompatibleOption, Vulkan13Option, LowPerformanceOption};
+inline constexpr std::array LauncherFlags{
+    ContentOption,    SavesOption,      ReportsOption,  ModsOption,           SpeciesOption,
+    LoadReportOption, CompatibleOption, Vulkan13Option, LowPerformanceOption, ModeOption};
 
 // The answer to --launcher-flags: the header and one flag a line.
 std::string launcherFlagsText();

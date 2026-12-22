@@ -19,7 +19,8 @@ TextureStore::TextureStore(TextureSources& sources, const HostGfx& gfx, HandleCo
 void TextureStore::finishSmoothings() {
   smoother_.finish([this](Rml::TextureHandle texture, const Smoothing& job) {
     const Rml::Vector2i texels{static_cast<int>(job.width), static_cast<int>(job.height)};
-    if (const Rml::TextureHandle smooth = create(texels, job.pixels); smooth != 0) {
+    if (const Rml::TextureHandle smooth = create(texels, job.pixels, mipmapped_.contains(texture));
+        smooth != 0) {
       smoothed_.insert_or_assign(texture, static_cast<UiTextureId>(smooth));
       log_->debug("ui: smoothed an image to {}x{} in {:.0f} ms", job.width, job.height,
                   job.milliseconds);
@@ -32,13 +33,13 @@ UiTextureId TextureStore::drawn(Rml::TextureHandle texture) const {
   return smooth != smoothed_.end() ? smooth->second : static_cast<UiTextureId>(texture);
 }
 
-Rml::TextureHandle TextureStore::create(Rml::Vector2i dimensions,
-                                        std::span<const std::byte> pixels) {
+Rml::TextureHandle TextureStore::create(Rml::Vector2i dimensions, std::span<const std::byte> pixels,
+                                        bool mipmapped) {
   if (!gfx_->draws()) {
     return handles_->take();
   }
   auto texture = gfx_->createTexture(static_cast<std::uint32_t>(dimensions.x),
-                                     static_cast<std::uint32_t>(dimensions.y), pixels);
+                                     static_cast<std::uint32_t>(dimensions.y), pixels, mipmapped);
   if (!texture) {
     log_->warning("ui: {}", texture.error().message);
     return 0;
@@ -100,7 +101,11 @@ Rml::TextureHandle TextureStore::loadImage(Rml::Vector2i& dimensions, const Rml:
       doublings > 0 && gfx_->draws() ? pixels : std::vector<std::byte>{};
   const Rml::Vector2i texels{static_cast<int>(width), static_cast<int>(height)};
   premultiplyAlpha(pixels);
-  const Rml::TextureHandle texture = create(texels, pixels);
+  const bool mipmapped = TextureSources::isMipmapped(source);
+  const Rml::TextureHandle texture = create(texels, pixels, mipmapped);
+  if (texture != 0 && mipmapped) {
+    mipmapped_.insert(texture);
+  }
   if (texture != 0 && TextureSources::isPixelArt(source)) {
     sharp_.insert(texture);
   }
@@ -123,6 +128,7 @@ Rml::TextureHandle TextureStore::generate(Rml::Span<const Rml::byte> source,
 
 void TextureStore::release(Rml::TextureHandle texture) {
   sharp_.erase(texture);
+  mipmapped_.erase(texture);
   smoother_.abandon(texture);
   if (!gfx_->draws() || texture == 0) {
     return;

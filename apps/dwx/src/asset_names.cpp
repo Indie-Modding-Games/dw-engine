@@ -225,4 +225,16 @@ const std::vector<DocumentSchema>& documentSchemas() {
   return schemas;
 }
 
+const std::vector<DocumentSchema>& duelDocumentSchemas() {
+  static const std::vector<DocumentSchema> schemas{
+      {.schema = "duel_cards", .ids = {"duel/cards"}},
+      {.schema = "duel_decks", .ids = {"duel/decks"}},
+      {.schema = "duel_ai", .ids = {"duel/ai"}},
+      {.schema = "image", .ids = {"duel/art/*/*_meta"}},
+      {.schema = "text", .ids = {"text/*/*"}},
+      {.schema = "coverage", .ids = {"dwx/coverage"}},
+  };
+  return schemas;
+}
+
 } // namespace dwe::dwx::names

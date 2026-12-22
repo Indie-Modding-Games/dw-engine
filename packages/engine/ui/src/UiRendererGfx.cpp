@@ -40,7 +40,7 @@ std::vector<std::byte> smoothImage(std::uint32_t width, std::uint32_t height,
 } // namespace
 
 Result<HostTexture> RendererGfx::createTexture(std::uint32_t width, std::uint32_t height,
-                                               std::span<const std::byte> pixels) {
+                                               std::span<const std::byte> pixels, bool mipmapped) {
   if (renderer_ == nullptr) {
     return fail("ui: no renderer to make a texture with");
   }
@@ -48,9 +48,9 @@ Result<HostTexture> RendererGfx::createTexture(std::uint32_t width, std::uint32_
   const rhi::Extent extent{.width = width, .height = height};
   // Ui::update() runs between frames, so a queued texture can be drawn in the next one. One too big
   // for a frame's upload memory is made at once instead.
-  auto texture = gpu.renderer->queueTexture(extent, pixels);
+  auto texture = gpu.renderer->queueTexture(extent, pixels, mipmapped);
   if (!texture) {
-    texture = gpu.renderer->createTexture(extent, pixels);
+    texture = gpu.renderer->createTexture(extent, pixels, mipmapped);
   }
   if (!texture) {
     return std::unexpected{texture.error()};

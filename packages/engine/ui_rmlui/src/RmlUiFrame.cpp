@@ -64,6 +64,7 @@ void RmlUiFrame::update() {
   }
   core_.rml.render.beginFrame();
   core_.rml.context->Render();
+  ++core_.rml.framesDrawn;
 }
 
 UiDrawList RmlUiFrame::drawList() const {

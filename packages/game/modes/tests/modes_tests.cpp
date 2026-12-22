@@ -90,6 +90,19 @@ TEST_CASE("a mode manifest may offer randomized runs") {
   CHECK_FALSE(plain->randomizer);
 }
 
+TEST_CASE("a mode manifest may start at its own screen instead of the field") {
+  const auto plain = parseGameMode(ArenaMode, "arena");
+  REQUIRE(plain.has_value());
+  CHECK(plain->entry == dwe::game::modes::FieldEntry);
+  CHECK(plain->startsInField());
+  const auto hub = parseGameMode(std::string{ArenaMode} + "entry: arena_hub\n", "arena");
+  REQUIRE_MESSAGE(hub.has_value(), errorOf(hub));
+  CHECK(hub->entry == "arena_hub");
+  CHECK_FALSE(hub->startsInField());
+  CHECK(errorOf(parseGameMode(std::string{ArenaMode} + "entry: Hub!\n", "arena"))
+            .contains("is not an entry"));
+}
+
 TEST_CASE("a mode manifest with a wrong id, a missing key or a ruleset it does not list fails") {
   CHECK(errorOf(parseGameMode(ArenaMode, "other")).contains("must be its folder's, 'other'"));
   std::string missing{ArenaMode};
@@ -182,6 +195,14 @@ TEST_CASE("the game pack ships the two variants, Classic Enhanced first, and Fol
   CHECK(folder->randomizer);
   CHECK(folder->battle == "folder");
   CHECK(folder->battles == std::vector<std::string>{"folder", "classic"});
+  // The card expansion starts at its own hub, from the launcher's second tile, never from the list.
+  REQUIRE(catalog.standalone().size() == 1);
+  const GameMode& cards = catalog.standalone()[0];
+  CHECK(cards.id == "cards");
+  CHECK(cards.entry == "card_duel_hub");
+  CHECK(catalog.find("cards") == nullptr);
+  CHECK(catalog.findAny("cards") == &cards);
+  CHECK(catalog.findAny(FolderMode) == folder);
 }
 
 TEST_CASE("a Folder Mode save takes progress from a Classic Enhanced world, not the other way") {

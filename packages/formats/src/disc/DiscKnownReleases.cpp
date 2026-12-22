@@ -28,6 +28,22 @@ constexpr std::array KnownReleases = {
                  .version = "jp_rev1",
                  .file = ReleaseFile::Executable,
                  .description = "JP release, revision 1, SLPS_017.97"},
+    // The card game: the `sha1` of config/<version>/main.yaml in its decomp.
+    KnownRelease{.sha1 = "fa4e03b5e0671dce399a35f2747080ced492d2c3",
+                 .version = "us",
+                 .file = ReleaseFile::Executable,
+                 .description = "card game, US release, SLUS_013.28",
+                 .game = ReleaseGame::Duel},
+    KnownRelease{.sha1 = "050ae623135d5c233c255c9e76956eaeabd2fa6e",
+                 .version = "eu",
+                 .file = ReleaseFile::Executable,
+                 .description = "card game, EU release, SLES_039.00",
+                 .game = ReleaseGame::Duel},
+    KnownRelease{.sha1 = "447c5256757685728bfbecaf3b3b2e7c0164b6cc",
+                 .version = "jp",
+                 .file = ReleaseFile::Executable,
+                 .description = "card game, JP release, SLPS_025.06",
+                 .game = ReleaseGame::Duel},
 };
 
 } // namespace
@@ -54,6 +70,16 @@ std::string_view releaseFileName(ReleaseFile file) {
     return "executable";
   }
   return "unknown";
+}
+
+std::string_view releaseGameName(ReleaseGame game) {
+  switch (game) {
+  case ReleaseGame::Base:
+    return "base";
+  case ReleaseGame::Duel:
+    return "duel";
+  }
+  return "base";
 }
 
 } // namespace dwe::formats::disc

@@ -16,6 +16,16 @@ de la interfaz que un build de desarrollo monta con ellos (el submódulo dw-ui-c
 un paquete trae los paquetes de la interfaz entre los del equipo
 ([Dónde vive la interfaz](../../architecture/ui.md#dónde-vive-la-interfaz)).
 
+### Contenido del juego de cartas
+
+Los duelos de cartas leen el paquete `duel_base`, que `dwx extract` escribe desde el disco propio del juego de cartas del
+jugador ([Disco del juego de cartas](../../formats/card-duel.md)); el motor no trae datos de cartas.
+`hasDuelPack(content)` (`DiscInstall.hpp`) dice si una carpeta de contenido lo tiene, como `duel_base.pak` (cocinado con
+`dwx cook-pak`) o como el `duel_base/pack.yaml` extraído; `DuelPackFolderName` y `DuelPackArchiveName` los nombran. El
+juego y el launcher usan esta comprobación: sin el paquete todos los duelos siguen bloqueados
+(`card_duel::loadCardDuelData` no da nada). El disco de cartas nunca se instala como juego base: `dwx identify` le añade
+una tercera palabra y `DiscInstall` falla con `InstallProblem::NotTheGame`.
+
 En Android el selector de archivos da una dirección `content://`, que dwx no puede abrir: `stagePickedImage`
 (`picked_image.hpp`) la copia a `disc-import/` en la carpeta de datos del usuario (vaciada antes) y le da a dwx un
 `.iso`, o una hoja CUE escrita junto al `.bin` copiado (una imagen de sectores crudos de 2352 bytes). Una imagen cuyo

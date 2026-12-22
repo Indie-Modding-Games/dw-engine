@@ -29,6 +29,10 @@ struct StartOptions {
   // <slot>, as slot_01 or autosave_01).
   bool newGame = false;
   std::optional<game::save::SlotId> load;
+  // The game mode to start (--mode <id>, packages/game/modes): a mode of the new game's list starts
+  // a new game in it; a standalone one (the launcher's card expansion) opens its own entry screen
+  // instead of the title.
+  std::optional<std::string> mode;
   // How a new game's story starts (--new-game-chain original|seeded, or an autotest route's
   // new_game) instead of the ruleset's story_scenes chain: seeded skips the opening.
   std::optional<session::NewGameChain> newGameChain;

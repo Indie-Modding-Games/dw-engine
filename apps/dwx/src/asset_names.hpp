@@ -132,4 +132,7 @@ struct DocumentSchema {
 // them.
 const std::vector<DocumentSchema>& documentSchemas();
 
+// The schemas of the card game's pack (packages/content/schemas/duel_*.schema.json).
+const std::vector<DocumentSchema>& duelDocumentSchemas();
+
 } // namespace dwe::dwx::names

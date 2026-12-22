@@ -17,8 +17,9 @@ std::unique_ptr<Composition> Composition::create(const CompositionDeps& deps) {
     return nullptr;
   }
   // The co-op, online, versus and battle routes, each on its null port until the run binds the part
-  // behind it: a run without co-op or versus routes their commands to nothing.
-  composition->gameplay_ = std::make_unique<GameplayRoutes>();
+  // behind it: a run without co-op or versus routes their commands to nothing. The card duel's
+  // screen is there too.
+  composition->gameplay_ = std::make_unique<GameplayRoutes>(&deps.ui);
   composition->battleBag_ =
       modules::OptionalPort<BattleBagPort>{composition->gameplay_->battleBag()};
   if (auto added = composition->gameplay_->addTo(composition->router_); !added) {

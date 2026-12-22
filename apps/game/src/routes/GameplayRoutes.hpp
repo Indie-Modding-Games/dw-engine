@@ -14,7 +14,13 @@
 #include "routes/CommandPort.hpp"
 #include "routes/ForwardingController.hpp"
 
+namespace dwe::ui {
+class Ui;
+} // namespace dwe::ui
+
 namespace dwe::app {
+
+class CardDuelScreen;
 
 struct CoopLobbyRoutes {
   static constexpr std::string_view Name = "coop_lobby";
@@ -64,12 +70,23 @@ public:
     CommandPort* versus = nullptr;
   };
 
+  // With the UI, also the card duel's screen, which the card mode's hub and the card dispenser
+  // share for the whole run.
+  explicit GameplayRoutes(ui::Ui* ui = nullptr);
+  ~GameplayRoutes();
+  GameplayRoutes(const GameplayRoutes&) = delete;
+  GameplayRoutes& operator=(const GameplayRoutes&) = delete;
+  GameplayRoutes(GameplayRoutes&&) = delete;
+  GameplayRoutes& operator=(GameplayRoutes&&) = delete;
+
   [[nodiscard]] core::Result<void> addTo(routing::CommandRouter& router);
   void bind(const Ports& ports);
   // Keeps the play's battle orders and binds the battle's routes and the bag use to them and to the
   // watched co-op battle (nullptr unbinds).
   void bindBattle(std::unique_ptr<BattleOrderPort> own, CommandPort* watched);
   [[nodiscard]] BattleBagPort& battleBag() { return battle_; }
+  // nullptr without the UI.
+  [[nodiscard]] CardDuelScreen* cardDuel() { return cardDuel_.get(); }
 
 private:
   CoopLobbyController coopLobby_;
@@ -78,6 +95,7 @@ private:
   VersusController versus_;
   BattleController battle_;
   std::unique_ptr<BattleOrderPort> ownedBattle_;
+  std::unique_ptr<CardDuelScreen> cardDuel_;
 };
 
 } // namespace dwe::app

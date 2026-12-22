@@ -4,6 +4,7 @@
 #include <CoreError.hpp>
 #include <CoreYaml.hpp>
 #include <DiscIso9660.hpp>
+#include <DiscKnownReleases.hpp>
 #include <DiscSector.hpp>
 
 #include <algorithm>
@@ -66,6 +67,8 @@ struct DiscInfo {
   std::string executableSha1;
   std::string
       version; // the decomp's version id ("us", "eu"...), empty when the executable is not known
+  // Which game the executable is: the first one, or the card game.
+  formats::disc::ReleaseGame game = formats::disc::ReleaseGame::Base;
 };
 
 // The disc, as the extractors see it. It refers to objects that must outlive it.

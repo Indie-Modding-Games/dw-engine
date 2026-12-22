@@ -121,7 +121,8 @@ void InstallPipeline::update() {
 }
 
 void InstallPipeline::finishIdentify(int exitCode) {
-  // "supported us", "other-version eu", "unknown -".
+  // "supported us", "other-version eu", "unknown -"; the card game's disc adds a third word,
+  // "supported us duel", and is never installed as the base game.
   std::string said;
   for (const std::string& line : dwx_.output()) {
     if (line.starts_with("supported ") || line.starts_with("other-version ") ||
@@ -131,6 +132,11 @@ void InstallPipeline::finishIdentify(int exitCode) {
   }
   if (const auto space = said.find(' '); space != std::string::npos) {
     status_.version = said.substr(space + 1);
+  }
+  if (const auto space = status_.version.find(' '); space != std::string::npos) {
+    status_.version.resize(space);
+    fail(InstallProblem::NotTheGame, {});
+    return;
   }
   switch (exitCode) {
   case IdentifySupported:

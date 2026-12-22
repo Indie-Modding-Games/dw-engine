@@ -43,6 +43,7 @@ enum class StoryScreen : std::uint8_t {
   CardPacks,          // routine 14's pack with the bulk purchase on: how many packs, then the cards
   ShopHaggle,         // engine routine 259: the improved shop job's counter, one turn (shop_job)
   Stall,              // engine routine 264: a stall of the shop section, waited for
+  CardDuel, // engine routine 265: the card dispenser's duel or deck (card_duel), waited for
 };
 
 // A screen a routine asks the app for. `waits`: the script waits until the app closes it.

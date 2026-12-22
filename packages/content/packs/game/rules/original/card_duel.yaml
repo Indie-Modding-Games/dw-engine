@@ -1,0 +1,16 @@
+# The card duels inside the game (packages/game/card_duel, apps/docs/modules/game/card_duel.md#duels-in-the-game):
+# the card dispenser's practice duel and its three training levels. Decks are numbers of the card pack's decks
+# (duel/decks.yaml, from the player's card-game disc); without that pack the dispenser says the duels need it.
+
+# Routine 265 writes its answer here: 0 no card pack, 1 won, 2 lost, 3 left, 4 the deck was shown.
+story: {result_variable: 254}
+# The deck the dispenser lends for a save's first duel; its 30 cards join the save's collection.
+starter_deck: 142
+# The practice duel: a gentle opponent (skill 0 plays random legal moves) and no prize.
+practice: {deck: 143, skill: 0}
+# The training levels, easy to hard: the opponent is a deck drawn from the range, played at the skill tier (0 random,
+# 1 errs one time in four, 2 plays every decision by its deck's styles); a win pays the bits.
+training:
+  - {first_deck: 0, last_deck: 47, skill: 0, bits: 50}
+  - {first_deck: 48, last_deck: 95, skill: 1, bits: 100}
+  - {first_deck: 96, last_deck: 141, skill: 2, bits: 200}

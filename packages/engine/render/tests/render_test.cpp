@@ -134,7 +134,35 @@ TEST_CASE("a texture copy larger than the reserve leaves goes alone, first in a 
   CHECK_FALSE(render::textureCopyFits(1 * MiB, 14 * MiB, PerFrame, Reserve, false));
   CHECK_FALSE(render::textureCopyFits(3 * MiB, 14 * MiB, PerFrame, Reserve, true));
   CHECK(render::textureCopyFits(0, 12 * MiB, PerFrame, Reserve, true));
-  CHECK_FALSE(render::textureCopyFits(1, 12 * MiB, PerFrame, Reserve, true));
+  CHECK(render::textureCopyFits(1, 12 * MiB, PerFrame, Reserve, true));
+  CHECK_FALSE(render::textureCopyFits(1, 12 * MiB, PerFrame, Reserve, false));
+}
+
+TEST_CASE("a copy that only fits an empty frame still goes after the passes' own uploads") {
+  constexpr std::size_t MiB = std::size_t{1} << 20U;
+  constexpr std::size_t PerFrame = 16 * MiB;
+  constexpr std::size_t Reserve = PerFrame / render::DrawUploadShare;
+  // An added map's upscaled scenery once queued a 3568 x 881 band (12 MiB less 9 KB) behind which
+  // every later texture waited for good: the passes' prepare had already taken 9392 bytes.
+  constexpr std::size_t Prepared = 9392;
+  const std::vector<std::size_t> queued{(std::size_t{3568} * 4 * 881) + render::PixelAlignment,
+                                        64 * 1024, 4 * 1024};
+  std::size_t next = 0;
+  int frames = 0;
+  while (next < queued.size() && frames < 8) {
+    ++frames;
+    std::size_t used = Prepared;
+    bool first = true;
+    while (next < queued.size() &&
+           render::textureCopyFits(used, queued[next], PerFrame, Reserve, first)) {
+      used += queued[next];
+      first = false;
+      ++next;
+    }
+    CHECK(used <= PerFrame);
+  }
+  CHECK(next == queued.size());
+  CHECK(frames == 2);
 }
 
 TEST_CASE("a texture write larger than a frame's upload memory goes in bands over a few frames") {
@@ -142,7 +170,9 @@ TEST_CASE("a texture write larger than a frame's upload memory goes in bands ove
   constexpr std::size_t PerFrame = 16 * MiB;
   constexpr std::size_t Reserve = PerFrame / render::DrawUploadShare;
   constexpr std::size_t Alignment = render::PixelAlignment;
-  // A 4096 x 4096 RGBA texture: 64 MiB, four frames' worth. As one copy it never fits.
+  // A 4096 x 4096 RGBA texture: 64 MiB, four frames' worth. As one copy it never fits. Each frame
+  // the passes' prepare uploads first (64 KiB).
+  constexpr std::size_t Prepared = 64 * 1024;
   constexpr std::uint32_t Side = 4096;
   constexpr std::size_t RowBytes = std::size_t{Side} * 4;
   CHECK_FALSE(render::textureCopyFits(0, (RowBytes * Side) + Alignment, PerFrame, Reserve, true));
@@ -152,7 +182,7 @@ TEST_CASE("a texture write larger than a frame's upload memory goes in bands ove
   for (const dwe::rhi::Rect& band : bands) {
     CHECK(band.y == static_cast<std::int32_t>(covered));
     CHECK(band.width == Side);
-    CHECK((band.height * RowBytes) + Alignment + Reserve <= PerFrame);
+    CHECK((band.height * RowBytes) + Alignment + Reserve + Reserve <= PerFrame);
     covered += band.height;
   }
   CHECK(covered == Side);
@@ -161,7 +191,7 @@ TEST_CASE("a texture write larger than a frame's upload memory goes in bands ove
   int frames = 0;
   while (next < bands.size() && frames < 64) {
     ++frames;
-    std::size_t used = 0;
+    std::size_t used = Prepared;
     bool first = true;
     while (next < bands.size()) {
       const std::size_t bytes = (bands[next].height * RowBytes) + Alignment;
@@ -176,14 +206,14 @@ TEST_CASE("a texture write larger than a frame's upload memory goes in bands ove
     CHECK(used + Reserve <= PerFrame);
   }
   CHECK(next == bands.size());
-  CHECK(frames == 6);
+  CHECK(frames == 8);
 }
 
 TEST_CASE("texture bands are one row at least and the whole write when it fits a frame") {
   constexpr std::size_t PerFrame = std::size_t{16} << 20U;
   CHECK(render::textureBandRows(PerFrame, 3, PerFrame) == 1);
   CHECK(render::textureBandRows(2048 * 4, 1024, PerFrame) == 1024);
-  CHECK(render::textureBandRows(2048 * 4, 2048, PerFrame) == 1535);
+  CHECK(render::textureBandRows(2048 * 4, 2048, PerFrame) == 1023);
   CHECK(render::textureBandRows(1024, 3, PerFrame) == 3);
   CHECK(render::textureBandRows(0, 3, PerFrame) == 3);
   const dwe::rhi::Rect region{.x = 2, .y = 5, .width = 256, .height = 128};

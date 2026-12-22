@@ -49,6 +49,7 @@ dwe_add_module(session
         src/SessionVersusSeries.cpp
         src/CurlingAdapter.cpp
         src/ShopJobAdapter.cpp
+        src/CardDuelAdapter.cpp
         src/MapHeadLineKeys.cpp
         src/PoopAdapter.cpp
         src/PlayerToolsAdapter.cpp
@@ -192,6 +193,7 @@ dwe_add_module(session
         src/story_routines/routine_shop_overlay.cpp
         src/story_routines/routine_shop_tally.cpp
         src/story_routines/routine_shop_job.cpp
+        src/story_routines/CardDuelRoutine.cpp
         src/story_routines/routine_smoke_effect.cpp
         src/story_routines/routine_start_ending.cpp
         src/story_routines/routine_story_improvement.cpp
@@ -202,7 +204,7 @@ dwe_add_module(session
         src/story_routines/routine_trade_shop.cpp
         src/story_routines/routine_variable_at_start.cpp
         src/story_routines/screen_routines.cpp
-    DEPS core assets audio scene ruleset field partner save evolution inventory battle story gym script fishing tournament curling shop_job carer weather modes randomizer versus net species collections
+    DEPS core assets audio scene ruleset field partner save evolution inventory battle story gym script fishing tournament curling shop_job card_duel carer weather modes randomizer versus net species collections
     # The story tests check the API against the Lua emitter and run its listings' reference.
     TEST_LIBS dwe::formats ${LUA_LIBRARIES})
 

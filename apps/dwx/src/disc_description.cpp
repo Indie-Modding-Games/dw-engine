@@ -34,6 +34,11 @@ DiscDescription describeDisc(formats::disc::SectorSource& source,
   info.executableSha1 = core::toHex(digest);
   if (const auto release = formats::disc::findKnownRelease(digest)) {
     info.version = release->version;
+    info.game = release->game;
+  }
+  if (info.game == formats::disc::ReleaseGame::Duel) {
+    // The card game's tables are read by its own extractors (DuelExtractors.cpp).
+    return description;
   }
   const auto layout = formats::exe::findExecutableLayout(info.version);
   if (!layout) {

@@ -361,6 +361,21 @@ dwe_add_app_core(game_core
         src/gym/training/GymPorts.cpp
         src/gym/training/GymRewards.cpp
         src/gym/training/GymScreen.cpp
+        src/card_duel/CardDuelNotes.cpp
+        src/card_duel/CardDuelChoices.cpp
+        src/card_duel/CardDuelCommand.cpp
+        src/card_duel/CardDuelPanel.cpp
+        src/card_duel/CardDuelQuestion.cpp
+        src/card_duel/CardDuelPlan.cpp
+        src/card_duel/CardDuelPlay.cpp
+        src/card_duel/CardDuelSight.cpp
+        src/card_duel/CardDuelLook.cpp
+        src/card_duel/CardDuelBoardSettings.cpp
+        src/card_duel/CardDuelTable.cpp
+        src/card_duel/CardDuelPresenter.cpp
+        src/card_duel/CardDuelScreen.cpp
+        src/card_duel/CardDuelHub.cpp
+        src/card_duel/StoryCardDuel.cpp
         src/shop/shops/CardShopScreen.cpp
         src/shop/shops/CardShopPresenter.cpp
         src/shop/shops/MeritShopPresenter.cpp
@@ -483,7 +498,7 @@ dwe_add_app_core(game_core
         src/versus/match/VersusLoopback.cpp
         src/versus/match/VersusScreen.cpp
         src/weather_ambience.cpp
-    DEPS core platform audio video rhi assets localization animation render signs input input_gamepad input_touch script ui ui_rmlui ui_answers debug scene ruleset field partner save content session battle inventory screens story evolution gym fishing tournament curling shop_job carer weather modes randomizer versus coop net ui_contract collections modules routing bird_transport_feature species field_feature field_scene shop_job_feature core_feature)
+    DEPS core platform audio video rhi assets localization animation render signs input input_gamepad input_touch script ui ui_rmlui ui_answers debug scene ruleset field partner save content session battle inventory screens story evolution gym fishing tournament curling shop_job carer weather modes randomizer versus coop net ui_contract collections modules routing bird_transport_feature species field_feature field_scene shop_job_feature core_feature card_duel)
 
 # The linked UI backends (DWE_UI_BACKENDS) as a table of their static entries (core/ui/UiBackends.hpp).
 set(ui_backend_rmlui dwe::ui_rmlui)

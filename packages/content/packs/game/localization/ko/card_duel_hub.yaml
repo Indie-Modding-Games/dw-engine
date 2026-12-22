@@ -1,0 +1,5 @@
+# The card expansion's first screen (ui/card_duel_hub): a quick duel against the computer, the deck, or quitting.
+subtitle: "컴퓨터와 대결하거나 내 덱을 살펴보세요."
+duel: "빠른 대결"
+deck: "덱"
+no_cards: "카드 팩이 설치되지 않았어요: 플레이하려면 카드 게임 디스크를 추출하세요."
