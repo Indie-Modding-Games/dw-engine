@@ -1,5 +1,6 @@
-/* dwe_ui_backend.h as plain C99 on the desktop profile: the layouts the host and every backend share. */
+/* dwe_ui_backend.h and dwe_ui_documents.h as plain C99 on the desktop profile: the layouts the host and every backend share. */
 #include "dwe_ui_backend.h"
+#include "dwe_ui_documents.h"
 
 #define DWE_UI_CHECK(name, holds) typedef char dwe_ui_check_##name[(holds) ? 1 : -1]
 
@@ -13,7 +14,9 @@ DWE_UI_CHECK(draw_scissor, offsetof(dwe_ui_draw, scissor) == 40);
 DWE_UI_CHECK(draw_xform4, offsetof(dwe_ui_draw, xform4) == 64);
 DWE_UI_CHECK(draw_list_draws, offsetof(dwe_ui_draw_list, draws) == 8);
 DWE_UI_CHECK(host_user, offsetof(dwe_ui_host, user) == 16);
-DWE_UI_CHECK(abi_one, DWE_UI_ABI == 0x10000u);
+DWE_UI_CHECK(abi_one, DWE_UI_ABI == 0x10001u);
+DWE_UI_CHECK(slice_bytes, sizeof(dwe_ui_slice) == 2 * sizeof(void*));
+DWE_UI_CHECK(rect_f_bytes, sizeof(dwe_ui_rect_f) == 16);
 
 unsigned dwe_ui_backend_c99_desktop(void);
 

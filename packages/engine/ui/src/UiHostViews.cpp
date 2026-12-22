@@ -45,18 +45,40 @@ Error hostError(const HostTables& host) {
   return Error{std::string{viewOf(message, length)}};
 }
 
-Result<std::vector<std::byte>> HostFiles::read(const AssetId& id) const {
+HostBytes& HostBytes::operator=(HostBytes&& other) noexcept {
+  if (this != &other) {
+    if (data_ != nullptr) {
+      host_->files->release(host_->user, data_);
+    }
+    host_ = other.host_;
+    data_ = std::exchange(other.data_, nullptr);
+    size_ = other.size_;
+  }
+  return *this;
+}
+
+HostBytes::~HostBytes() {
+  if (data_ != nullptr) {
+    host_->files->release(host_->user, data_);
+  }
+}
+
+Result<HostBytes> HostFiles::borrow(const AssetId& id) const {
   const std::uint8_t* data = nullptr;
   std::uint64_t bytes = 0;
   if (host_->files->read(host_->user, id.str().data(), lengthOf(id.str()), &data, &bytes) == 0) {
     return std::unexpected{hostError(*host_)};
   }
-  std::vector<std::byte> copy(bytes);
-  if (bytes > 0) {
-    std::memcpy(copy.data(), data, bytes);
+  return HostBytes{*host_, data, bytes};
+}
+
+Result<std::vector<std::byte>> HostFiles::read(const AssetId& id) const {
+  auto lent = borrow(id);
+  if (!lent) {
+    return std::unexpected{lent.error()};
   }
-  host_->files->release(host_->user, data);
-  return copy;
+  const std::span<const std::byte> bytes = lent->bytes();
+  return std::vector<std::byte>(bytes.begin(), bytes.end());
 }
 
 std::optional<FileSource> HostFiles::find(const AssetId& id) const {

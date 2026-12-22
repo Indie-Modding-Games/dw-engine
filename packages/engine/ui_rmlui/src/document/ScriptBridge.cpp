@@ -14,7 +14,9 @@ namespace {
 
 // The commands and reports the documents send and the settings they read.
 void bindMessages(ScriptHost& host, UiCore& ui) {
-  host.send = [&ui](UiCommand command) { return ui.queue.send(std::move(command)); };
+  host.send = [&ui](UiCommand command, bool fromAddon) {
+    return ui.queue.send(std::move(command), fromAddon);
+  };
   host.addonCommand = [&ui](std::string_view name) {
     return ui.addons.commandFilter && ui.addons.commandFilter(name);
   };

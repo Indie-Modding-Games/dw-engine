@@ -20,12 +20,15 @@ Read [the UI architecture](../../../apps/docs/architecture/ui.md) and [the backe
 - `UiAddonHost.hpp`: the facet that turns UI addons and plugins on and off
 - `UiBackend.hpp`: what draws and runs the screens: one group of calls per facet
 - `UiBackendCalls.hpp`: the base of each group of backend calls
+- `UiBackendChoice.hpp`: which backend runs: the linked ones (`DWE_UI_BACKENDS`), a UI pack's `backend:` wish, its
+  library when allowed (`DWE_UI_PLUGINS`) and the one-line fallback to the default
 - `UiBackendEntry.hpp`: what a backend starts with (its host tables and area) and what makes one
 - `UiBackendHost.hpp`: the host side of a backend: dwe's services behind the host tables
 - `UiCommand.hpp`: what a menu asks the app to do, and its sound cues
 - `UiContractEntry.hpp`: the UI API's contract: its version, functions, settings and commands
 - `UiContractKeys.hpp`: the contract's names and the C header's keys both ways
 - `UiContractStore.hpp`: the game's side of the contract a C table backend reaches: settings in, commands, reports and cues out
+- `UiContractValue.hpp`: contract values between dwe's `UiValue` and the C header's `dwe_ui_value`
 - `UiDesc.hpp`: what the app gives the UI: packs, texts, renderer, size, clock, cursor, engine code rules and the contract
 - `UiDrawList.hpp`: the frame's draws the backend keeps and the host replays (`dwe_ui_draw_list`)
 - `UiEvent.hpp`: the window events a backend may take: pointer, wheel, focus loss and resize
@@ -33,7 +36,8 @@ Read [the UI architecture](../../../apps/docs/architecture/ui.md) and [the backe
 - `UiFrameCalls.hpp`: the frame calls a backend answers: window events, ticks, layout, commands, cues and settings
 - `UiGlyphArt.hpp`: the button prompts' glyphs, drawn from code
 - `UiHost.hpp`: the C++ views over the host tables the backend reaches dwe through
-- `UiHostFiles.hpp`: view of the files table: the packs by asset id, the engine code rules and images
+- `UiHostFiles.hpp`: view of the files table: the packs by asset id (borrowed, `HostBytes`), the engine code rules and
+  images
 - `UiHostGfx.hpp`: view of the gfx table: textures, geometry, image smoothing and the cursor
 - `UiHostInput.hpp`: view of the input table: the player's actions, the device in use and the button prompts of its controls
 - `UiHostLog.hpp`: view of the log table
@@ -57,7 +61,8 @@ Read [the UI architecture](../../../apps/docs/architecture/ui.md) and [the backe
 - `UiRendererGfx.hpp`: the host drawing over the UI renderer, the upscaler's cache and the window's cursor
 - `UiRendererImpl.hpp`: the host's geometry, its texture and geometry handles and the draw list it replays
 - `UiScreens.hpp`: the facet of documents and screens: load, show, hide, map, menu
-- `UiTableBackend.hpp`: `tableBackend`, which runs a backend of the C header (`dwe_ui_backend.h`) behind `createUi`
+- `UiTableBackend.hpp`: `tableBackend`, which runs a backend of the C header (`dwe_ui_backend.h`) behind `createUi`,
+  with the documents extension when the backend gives it
 - `UiTextFont.hpp`: the original-look text font setting and its fallbacks
 - `UiTouchFling.hpp`: a finger dragging a menu list and its fling
 - `UiTypes.hpp`: screen areas and the DS split

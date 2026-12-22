@@ -92,6 +92,11 @@ el repositorio `Indie-Modding-Games/dw-ui-classic`. dwe fija ese repositorio com
 - **Qué API necesita.** El `addon.yaml` de la interfaz por defecto declara el rango de la API de la interfaz para el
   que está escrita (`ui_api`), y el juego lo comprueba al cargarla (`ui::checkUiApi`), como comprueba el de un addon.
   Una interfaz escrita para otra versión mayor se rechaza antes de cargar ningún documento.
+- **Qué backend la corre.** El juego corre el primer backend de `DWE_UI_BACKENDS` (RmlUi) salvo que el `addon.yaml`
+  de la interfaz nombre otro con `backend:`: el nombre de un backend enlazado, o un archivo de biblioteca junto al
+  `addon.yaml` si el juego se compila con `DWE_UI_PLUGINS`. Un backend que falta o que está hecho para otra ABI, otra
+  API de la interfaz u otro contrato se salta con una línea en el log, y corre el de serie ([backends enlazados y
+  bibliotecas](modules.md#ui-plugins)).
 - **Los tests.** Los tests del propio motor usan la interfaz más pequeña, `packages/testing/ui_test_pack` (una
   pantalla y su `addon.yaml`). Los tests de pantallas muestran la interfaz clásica desde `DWE_UI_PACKS` y enlazan
   `dwe_test_ui_packs` (`packages/testing/support/src/TestSupportUiPacks.hpp`); `DWE_UI_PACKS` y `DWE_GAME_PACK` del

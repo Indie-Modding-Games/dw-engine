@@ -14,6 +14,7 @@
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -69,6 +70,14 @@ struct HostState {
   std::map<const std::uint8_t*, std::vector<std::byte>> reads{};
   std::map<const std::uint8_t*, DrawnImage> images{};
   PromptGlyph glyph{};
+  // A text longer than the caller's buffer, kept for the caller's second call with room for it
+  // (by the request's key and arguments), so it is filled once.
+  struct LongText {
+    std::string key;
+    std::vector<std::string> arguments;
+    std::string text;
+  };
+  std::optional<LongText> longText{};
 };
 
 // The host tables over a state, which is their `user`, for a game with the given contract (or

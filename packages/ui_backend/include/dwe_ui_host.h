@@ -21,7 +21,7 @@ extern "C" {
  * The ABI is this header: a major breaks layout or meaning, a minor only appends. The contract's
  * own version (ui_api) is a different axis: what the game publishes, not how it is passed. */
 #define DWE_UI_ABI_MAJOR 1
-#define DWE_UI_ABI_MINOR 0
+#define DWE_UI_ABI_MINOR 1
 #define DWE_UI_ABI_PACK(major, minor) (((uint32_t)(major) << 16) | (uint32_t)(minor))
 #define DWE_UI_ABI DWE_UI_ABI_PACK(DWE_UI_ABI_MAJOR, DWE_UI_ABI_MINOR)
 

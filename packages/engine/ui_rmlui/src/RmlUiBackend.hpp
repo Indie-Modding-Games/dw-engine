@@ -5,12 +5,16 @@
 #include <UiBackendEntry.hpp>
 #include <UiHostTypes.hpp>
 
+#include <dwe_ui_backend.h>
+
+#include <cstdint>
 #include <memory>
 
 #include "RmlUiCalls.hpp"
 
 namespace dwe::ui {
 
+class MessageSink;
 class SkinCatalog;
 struct UiCore;
 
@@ -38,6 +42,9 @@ public:
 
   // Every skin the packs offer, hidden ones included (ui/skins/<id>/skin.yaml).
   [[nodiscard]] const SkinCatalog& skins() const;
+  // Sends what the documents send (commands, reports, cues) to a sink instead of the queues the
+  // facets take, and leaves to the sink which addon commands go; nullptr turns that off.
+  void routeMessages(MessageSink* sink);
 
 private:
   explicit RmlUiBackend(std::unique_ptr<UiCore> core);
@@ -52,3 +59,8 @@ private:
 };
 
 } // namespace dwe::ui
+
+// The static entry of dwe_ui_backend.h for this backend: hands out its C table.
+extern "C" int dwe_ui_backend_entry_rmlui(std::uint32_t host_abi, const dwe_ui_host* host,
+                                          const dwe_ui_backend_api** out, char* error,
+                                          std::uint32_t error_cap);

@@ -12,6 +12,7 @@ dwe_add_module(ui
         src/DpScale.cpp
         src/ImageReference.cpp
         src/Ui.cpp
+        src/UiBackendChoice.cpp
         src/UiBackendHost.cpp
         src/UiContractKeys.cpp
         src/UiContractStore.cpp
@@ -55,6 +56,7 @@ dwe_add_module(ui
         src/minimap/MinimapMarkerImages.cpp
         src/prompts/PromptGlyphs.cpp
         src/prompts/PromptMarkup.cpp
+        src/table/DocumentsCalls.cpp
         src/table/TableFrame.cpp
         src/table/TableInspection.cpp
         src/table/TableLook.cpp
@@ -66,6 +68,8 @@ dwe_add_module(ui
     TEST_LIBS lodepng KTX::ktx Freetype::Freetype)
 
 dwe_add_shaders(dwe_ui FILES shaders/rml.slang)
+# A UI pack's backend library is opened with dlopen (UiBackendChoice.cpp).
+target_link_libraries(dwe_ui PRIVATE ${CMAKE_DL_LIBS})
 
 if(TARGET dwe_ui_tests)
     # The tests load the team pack's UI API and fonts and the classic UI's real menus (DWE_UI_PACKS); a test program

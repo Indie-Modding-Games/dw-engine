@@ -8,7 +8,11 @@ namespace {
 using ui_backend::keyBits;
 using ui_backend::OwnedValue;
 
-constexpr std::size_t MostCues = 64;
+// As many as the documents' own queues hold (ui_rmlui CommandQueue), so a backend behind the table
+// keeps what it kept in front of it.
+constexpr std::size_t MostCommands = 256;
+constexpr std::size_t MostReportNames = 64;
+constexpr std::size_t MostCues = 256;
 
 } // namespace
 
@@ -46,24 +50,41 @@ UiValue uiValueOf(const dwe_ui_value& value) {
   }
 }
 
-bool ContractStore::setSetting(std::string_view name, const UiValue& value) {
-  const std::optional<dwe_ui_key> key = keys_.key(DWE_UI_K_SETTING, name);
-  if (!key) {
-    return false;
+ContractStore::Named& ContractStore::named(std::string_view name) {
+  if (const auto found = named_.find(name); found != named_.end()) {
+    return found->second;
+  }
+  return named_.emplace(std::string{name}, Named{.key = keys_.internedKey(DWE_UI_K_SETTING, name)})
+      .first->second;
+}
+
+SettingChange ContractStore::setSetting(std::string_view name, const UiValue& value) {
+  Named& known = named(name);
+  if (!known.key) {
+    if (known.value == value) {
+      return SettingChange::None;
+    }
+    known.value = value;
+    return SettingChange::Named;
   }
   OwnedValue next{cValueOf(value)};
-  auto [at, added] = settings_.try_emplace(keyBits(*key), next);
-  if (added || !(at->second == next)) {
-    at->second = std::move(next);
-    changed_.push_back(*key);
+  auto [at, added] = settings_.try_emplace(keyBits(*known.key), next);
+  if (!added && at->second == next) {
+    return SettingChange::None;
   }
-  return true;
+  at->second = std::move(next);
+  changed_.push_back(*known.key);
+  return SettingChange::Keyed;
 }
 
 UiValue ContractStore::setting(std::string_view name) const {
-  const std::optional<dwe_ui_key> key = keys_.key(DWE_UI_K_SETTING, name);
+  const auto known = named_.find(name);
+  if (known == named_.end()) {
+    return {};
+  }
+  const std::optional<dwe_ui_key>& key = known->second.key;
   if (!key) {
-    return std::monostate{};
+    return known->second.value;
   }
   const auto found = settings_.find(keyBits(*key));
   return found == settings_.end() ? UiValue{} : uiValueOf(found->second.get());
@@ -91,7 +112,7 @@ void ContractStore::setAddonFilter(std::function<bool(std::string_view)> filter)
 }
 
 bool ContractStore::answer(const dwe_ui_key& key, dwe_ui_value& out) const {
-  const auto found = settings_.find(keyBits(key));
+  const auto found = settings_.find(keyBits(keys_.shared(key)));
   if (found == settings_.end()) {
     return false;
   }
@@ -101,7 +122,8 @@ bool ContractStore::answer(const dwe_ui_key& key, dwe_ui_value& out) const {
 
 bool ContractStore::command(const dwe_ui_key& key, const dwe_ui_value& value, bool fromAddon) {
   std::string name = keys_.name(key);
-  if (name.empty() || (fromAddon && addonFilter_ && !addonFilter_(name))) {
+  if (name.empty() || outbox_.commands.size() >= MostCommands ||
+      (fromAddon && !(addonFilter_ && addonFilter_(name)))) {
     return false;
   }
   outbox_.commands.push_back({.name = std::move(name), .value = uiValueOf(value)});
@@ -110,7 +132,8 @@ bool ContractStore::command(const dwe_ui_key& key, const dwe_ui_value& value, bo
 
 bool ContractStore::report(const dwe_ui_key& key, const dwe_ui_value& value) {
   std::string name = keys_.name(key);
-  if (name.empty()) {
+  if (name.empty() ||
+      (!outbox_.reports.contains(name) && outbox_.reports.size() >= MostReportNames)) {
     return false;
   }
   outbox_.reports.insert_or_assign(std::move(name), uiValueOf(value));

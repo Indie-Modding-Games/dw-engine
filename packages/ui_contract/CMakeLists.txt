@@ -60,4 +60,18 @@ if(BUILD_TESTING)
     target_link_libraries(dwe_ui_contract_tests PRIVATE dwe_test_ui_packs)
     # The same contract round trip on the recording backend and on RmlUi.
     target_link_libraries(dwe_ui_contract_tests PRIVATE dwe::ui_backend)
+    # A backend as a shared library in C, and the same built for another contract, that the backend choice opens.
+    set(plugin_dir ${CMAKE_CURRENT_BINARY_DIR}/backend_plugins)
+    foreach(plugin IN ITEMS backend_plugin other_contract_plugin)
+        add_library(dwe_ui_test_${plugin} MODULE tests/plugin/TestBackendPlugin.c)
+        target_link_libraries(dwe_ui_test_${plugin} PRIVATE dwe::ui_backend_abi)
+        set_target_properties(dwe_ui_test_${plugin} PROPERTIES C_STANDARD 99 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
+            PREFIX "" C_VISIBILITY_PRESET hidden LIBRARY_OUTPUT_DIRECTORY ${plugin_dir})
+        target_compile_definitions(dwe_ui_test_${plugin} PRIVATE DWE_UI_BACKEND_BUILD_DLL)
+        add_dependencies(dwe_ui_contract_tests dwe_ui_test_${plugin})
+    endforeach()
+    target_compile_definitions(dwe_ui_test_other_contract_plugin PRIVATE DWE_TEST_PLUGIN_HASH=1u)
+    target_compile_definitions(dwe_ui_contract_tests PRIVATE DWE_TEST_BACKEND_PLUGIN_DIR="${plugin_dir}"
+        DWE_TEST_BACKEND_PLUGIN="$<TARGET_FILE_NAME:dwe_ui_test_backend_plugin>"
+        DWE_TEST_OTHER_CONTRACT_PLUGIN="$<TARGET_FILE_NAME:dwe_ui_test_other_contract_plugin>")
 endif()

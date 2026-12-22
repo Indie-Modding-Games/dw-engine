@@ -4,17 +4,31 @@
 #include <UiBackend.hpp>
 #include <UiContractStore.hpp>
 
+#include <dwe_ui_documents.h>
+
+#include <algorithm>
+#include <iterator>
 #include <map>
+#include <memory>
+#include <optional>
+#include <set>
+#include <span>
 #include <string>
+#include <type_traits>
+#include <utility>
+#include <vector>
 
 namespace dwe::ui {
 
-// What every group of TableBackend's calls reaches: the backend's table and the host's contract
-// store.
+// What every group of TableBackend's calls reaches: the backend's table, the host's contract store
+// and the backend's documents extension when it has one. A backend from a library keeps the library
+// open until the instance is gone.
 struct TableLink {
+  std::shared_ptr<void> library;
   ui_backend::Instance instance;
   ContractStore* store;
   const dwe_ui_host* host;
+  const dwe_ui_documents_api* docs = nullptr;
 
   [[nodiscard]] const dwe_ui_backend_api& api() const { return instance.api(); }
   [[nodiscard]] const dwe_ui_frame_api& frame() const { return instance.frame(); }
@@ -42,7 +56,13 @@ public:
   std::size_t fireEvent(std::string_view event, const UiArguments& table) override;
 
 private:
+  // Hands the backend the settings that changed since it last heard.
+  void forwardSettings();
+  // Hands a backend of documents a setting the contract does not name; warns once without one.
+  void forwardNamed(std::string_view name, const UiValue& value);
+
   TableLink* link_;
+  std::set<std::string, std::less<>> unseen_;
 };
 
 class TableScreens final : public ScreenCalls {
@@ -193,11 +213,12 @@ struct TableFacets {
   TableInspection inspection;
 };
 
-// ui::Backend over a backend's C table.
-class TableBackend final : public Backend {
+// ui::Backend over a backend's C table: the groups of calls that Facets holds.
+template <class Facets>
+class FacetsBackend final : public Backend {
 public:
-  TableBackend(TableLink link, int width, int height, float scale)
-      : facets_{std::move(link), width, height, scale} {}
+  template <class... Args>
+  explicit FacetsBackend(TableLink link, Args... args) : facets_{std::move(link), args...} {}
 
   [[nodiscard]] FrameCalls& frame() override { return facets_.frame; }
   [[nodiscard]] ScreenCalls& screens() override { return facets_.screens; }
@@ -205,9 +226,44 @@ public:
   [[nodiscard]] HudFeedCalls& hudFeed() override { return facets_.hud; }
   [[nodiscard]] AddonCalls& addons() override { return facets_.addons; }
   [[nodiscard]] InspectionCalls& inspection() override { return facets_.inspection; }
+  [[nodiscard]] const TableLink& link() const { return facets_.link; }
 
 private:
-  TableFacets facets_;
+  Facets facets_;
 };
+
+using TableBackend = FacetsBackend<TableFacets>;
+
+// The markers a HUD feed is given, each made by `markerOf`, handed to `send` as the C calls take
+// them.
+template <class MarkerOf, class Send>
+void sendMarkers(MarkerOf markerOf, const MinimapMarker& player,
+                 const std::optional<MinimapMarker>& partner,
+                 std::span<const MinimapMarker> enemies, std::span<const MinimapMarker> items,
+                 Send send) {
+  const auto listOf = [&](std::span<const MinimapMarker> markers) {
+    std::vector<std::invoke_result_t<MarkerOf, const MinimapMarker&>> made;
+    made.reserve(markers.size());
+    std::ranges::transform(markers, std::back_inserter(made), markerOf);
+    return made;
+  };
+  const auto playerMarker = markerOf(player);
+  const auto partnerMarker = partner.transform(markerOf);
+  const auto enemyMarkers = listOf(enemies);
+  const auto itemMarkers = listOf(items);
+  send(&playerMarker, partnerMarker ? &*partnerMarker : nullptr, enemyMarkers.data(),
+       static_cast<std::uint32_t>(enemyMarkers.size()), itemMarkers.data(),
+       static_cast<std::uint32_t>(itemMarkers.size()));
+}
+
+// An image as the C calls take it, borrowing its pixels.
+[[nodiscard]] inline dwe_ui_image imageOf(const assets::Image& image) {
+  return {.size = sizeof(dwe_ui_image),
+          .width = image.width,
+          .height = image.height,
+          .rgba = reinterpret_cast<const std::uint8_t*>(image.pixels.data()),
+          .drawn_width = image.width,
+          .drawn_height = image.height};
+}
 
 } // namespace dwe::ui

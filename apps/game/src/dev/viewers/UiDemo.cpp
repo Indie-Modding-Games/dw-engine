@@ -14,12 +14,13 @@
 #include <RaiseTable.hpp>
 #include <Renderer.hpp>
 #include <RhiDevice.hpp>
-#include <RmlUiBackend.hpp>
 #include <ScriptEngineCode.hpp>
 #include <Ui.hpp>
 #include <UiLook.hpp>
 #include <UiMinimap.hpp>
 #include <UiRenderer.hpp>
+
+#include <dwe_ui_contract.h>
 
 #include <array>
 #include <chrono>
@@ -42,6 +43,7 @@
 #include "UiDemoOptions.hpp"
 #include "common.hpp"
 #include "core/ui/SkinCursor.hpp"
+#include "core/ui/UiBackends.hpp"
 #include "medal_sheet.hpp"
 #include "menu_portraits.hpp"
 #include "partner_portrait.hpp"
@@ -100,8 +102,9 @@ core::Result<std::unique_ptr<ui::Ui>> createDemoUi(platform::Platform& platform,
           .cursor = skinCursor(platform, "ui demo skin cursor"),
           .engineCode = {.scripts = &script::checkEngineScript,
                          .documents = &script::checkEngineDocument},
+          .contract = &dwe_ui_contract_table,
       },
-      ui::RmlUiBackend::entry());
+      ui::chooseBackend(app::linkedUiBackends(), {}));
 }
 
 core::Result<void> loadDocuments(ui::Ui& ui, const UiDemoOptions& options) {

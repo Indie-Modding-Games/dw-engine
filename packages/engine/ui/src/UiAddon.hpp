@@ -4,6 +4,8 @@
 #include <CoreError.hpp>
 #include <UiContractEntry.hpp>
 
+#include <dwe_ui_backend.h>
+
 #include <cstdint>
 #include <functional>
 #include <map>
@@ -65,11 +67,18 @@ struct UiAddon {
   UiAddonType type = UiAddonType::Ui;
   std::map<std::string, assets::AssetId, std::less<>> screens;
   std::vector<assets::AssetId> documents;
+  // The backend a whole UI runs on (`backend:`): a linked backend's name or a library file in its
+  // folder; empty for the default.
+  std::string backend;
 };
 
 // Whether an addon works with this engine's UI API (CurrentUiApiVersion), as its ui_api says. The
 // game checks the default UI's when it loads it and an addon's when the UI takes it.
 [[nodiscard]] core::Result<void> checkUiApi(const UiAddon& addon);
+// The same for a backend: its ABI major is the host's, its ui_api range holds the game's version
+// and its contract hash is 0 or the game's contract's.
+[[nodiscard]] core::Result<void> checkBackendUiApi(const dwe_ui_backend_info& backend,
+                                                   const dwe_ui_contract* contract);
 
 // A range as text: ">=0.8.0 <1.0.0".
 [[nodiscard]] std::string uiApiRangeText(const UiApiRange& range);

@@ -5,6 +5,7 @@
 #include <UiPromptGlyph.hpp>
 #include <UiValue.hpp>
 
+#include <cstdint>
 #include <functional>
 #include <optional>
 #include <span>
@@ -14,10 +15,14 @@
 
 namespace dwe::ui {
 
+// What a command a document sends came to.
+enum class SendResult : std::uint8_t { Sent, Full, Refused };
+
 // What the Lua API asks of the UI.
 struct ScriptHost {
-  // Queues a command for the app; false when the queue is full.
-  std::function<bool(UiCommand)> send;
+  // Queues a command for the app (true: an addon's document sends it): full when the queue is, or
+  // refused by the host the backend runs behind.
+  std::function<SendResult(UiCommand, bool)> send;
   // Whether an addon's document may send a command (Ui::setAddonCommandFilter).
   std::function<bool(std::string_view)> addonCommand;
   // Keeps the latest value a document reports for the game to read when it draws; false when the

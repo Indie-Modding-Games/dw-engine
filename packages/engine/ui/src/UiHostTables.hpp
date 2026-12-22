@@ -36,6 +36,10 @@ inline constexpr std::uint32_t HostCodeScript = DWE_UI_CODE_SCRIPT;
 inline constexpr std::uint32_t HostCodeDocument = DWE_UI_CODE_DOCUMENT;
 inline constexpr std::uint32_t HostDeviceKeyboardMouse = DWE_UI_DEVICE_KEYBOARD_MOUSE;
 inline constexpr std::uint32_t HostDeviceGamepad = DWE_UI_DEVICE_GAMEPAD;
+// What dwe always gives a backend.
+inline constexpr std::uint64_t HostCapsAlways = DWE_UI_CAP_HEAP | DWE_UI_CAP_FLOAT |
+                                                DWE_UI_CAP_STRINGS | DWE_UI_CAP_FILES |
+                                                DWE_UI_CAP_IMAGE_SMOOTH;
 // The host draws: textures and geometry are made and the draw list is replayed.
 inline constexpr std::uint64_t HostCapGpuDraw = DWE_UI_CAP_GPU_DRAW;
 // The host shows the cursor a skin picks.

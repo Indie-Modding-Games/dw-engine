@@ -145,8 +145,9 @@ La UI son dos módulos, para que una UI pueda traer su propio backend. `ui` es n
 sus tipos de valores, el contrato, las fuentes de mapa de bits, los glifos, las imágenes y el renderer de la lista de
 dibujo. `ui_rmlui` es el backend de RmlUi + Lua: documentos, skins, fuentes, scripts y addons. Cada faceta de `Ui` pasa
 sus llamadas a su grupo de `ui::Backend` (`UiBackend.hpp`), una interfaz de C++ con la forma de la tabla C del
-backend; `RmlUiBackend` la implementa, y `ui::createUi(desc, RmlUiBackend::entry())` crea la `Ui` que tiene la app. Un
-backend del header C corre detrás de la misma interfaz con `ui::tableBackend` ([el header C](#c-header)). Solo
+backend; `RmlUiBackend` la implementa. El juego crea su `Ui` con `ui::createUi(desc, ui::chooseBackend(...))`, que corre
+RmlUi por su tabla C como cualquier backend del header C ([el header C](#c-header), [backends enlazados y
+bibliotecas](#ui-plugins)); `RmlUiBackend::entry()` lo sigue creando directo, para los tests. Solo
 la app (y el contrato, por la API de Lua propia del backend) dependen de `ui_rmlui`; el resto del juego usa `ui`.
 
 La regla `ui-backend` del lint falla cuando un fuente de `ui` incluye RmlUi, sol2, Lua o el módulo script, sin
@@ -206,7 +207,7 @@ desde los de la plataforma. El arrastre con el dedo y la inercia sobre una lista
 
 ### El header C {#c-header}
 
-`packages/ui_backend` guarda la ABI C entre el host y un backend de UI: `dwe_ui_backend.h` (ABI 1.0, `DWE_UI_ABI`), que
+`packages/ui_backend` guarda la ABI C entre el host y un backend de UI: `dwe_ui_backend.h` (ABI 1.1, `DWE_UI_ABI`), que
 incluye la mitad del host `dwe_ui_host.h`, y `dwe_ui_types.h`, las claves, los tipos de valor y de entrada y los
 descriptores del contrato, que el `dwe_ui_contract.h` generado incluye en vez de definirlos. Los tres son C99 simple que
 cualquier módulo, en C o C++, puede incluir; el target `dwe::ui_backend_abi` solo añade su carpeta. El lado del host es
@@ -215,7 +216,9 @@ cualquier módulo, en C o C++, puede incluir; el target `dwe::ui_backend_abi` so
 backend es `dwe_ui_backend_api`: create, destroy y una subtabla por faceta de `ui::Backend` (frame, screens, look, hud,
 addons). La función de entrada de un backend (`dwe_ui_backend_entry_fn`) la rellena tras comprobar la versión mayor de
 la ABI del host, sus caps y el hash del contrato. Un `dwe_ui_dev_api` opcional reúne la inspección, la recarga y los
-scripts. Los valores cruzan como `dwe_ui_value`: bool, entero, Q16.16, double y trozos UTF-8. El perfil T0
+scripts. Desde la ABI 1.1 `extension(name)` da las tablas que un backend añade además de las facetas;
+`dwe_ui_documents.h` (`dwe_ui_documents_1`) es la que da RmlUi, las llamadas de `ui::Backend` que hablan de
+documentos, skins, fuentes y addons por nombre, así que toda la superficie de RmlUi cruza el header C. Los valores cruzan como `dwe_ui_value`: bool, entero, Q16.16, double y trozos UTF-8. El perfil T0
 (`DWE_UI_PROFILE_PS1`) quita los double y los textos. Las claves cruzan como `dwe_ui_key`, un id de entrada y hasta tres
 índices. Cada struct empieza por su `size`, así que una versión menor solo añade al final. `dwe_ui_backend_c99_tests`
 compila el header como C99 en los dos perfiles y comprueba sus tamaños y offsets. El generador falla si los tipos de
@@ -234,11 +237,31 @@ Su registro se reproduce en otro backend con `replay`. Su entrada estática es `
 `ui::Backend` sobre la tabla que da la entrada, así que las llamadas del juego llegan al backend igual que a RmlUi. Los
 ajustes se quedan en dwe: `UiDesc::contract` le da al host el contrato del juego (el `dwe_ui_contract_table`
 generado), `ContractKeys` convierte sus nombres en claves y al revés (`player.chart.3.level` es la entrada
-`player.chart.<n>.level` con índice 3), y `ContractStore` guarda los valores de los ajustes, le dice al backend qué
+`player.chart.<n>.level` con índice 3; un índice también puede ser uno de los nombres de un conjunto de ids,
+`player.tool.2.icon`, de una lista que da el contrato o, para las especies y las interfaces, una que el host llena a
+medida que las encuentra), y `ContractStore` guarda los valores de los ajustes, le dice al backend qué
 claves cambiaron antes de su update, responde lo que lee por `dwe_ui_host::game` y guarda para las facetas los
-comandos, reportes y sonidos que manda. Un grupo que la tabla deja en NULL (look, hud, addons, dev) no responde nada;
-los documentos por nombre necesitan el grupo dev. Los tests del contrato (`ui_contract_tests`) meten un ajuste y
+comandos, reportes y sonidos que manda. Una opción es un ajuste y un comando con un mismo nombre, y un
+nombre que tienen varias pantallas usa la entrada de la primera. Un ajuste que el contrato no nombra no tiene clave: un
+backend con la extensión de documentos lo recibe por nombre (`set_setting`), así que los ajustes propios de la UI
+clásica siguen llegando a sus documentos; cualquier otro no lo ve, y el host lo dice una vez en el log. Un grupo que la tabla deja en NULL (look, hud, addons, dev) no responde nada; los documentos
+por nombre necesitan el grupo dev o la extensión de documentos. Los archivos cruzan prestados: `HostFiles::borrow`
+da los bytes del host y los devuelve al terminar, y un texto más largo que el búfer de quien llama se formatea una
+vez y se sirve entero en la siguiente llamada. Los tests del contrato (`ui_contract_tests`) meten un ajuste y
 esperan el comando de vuelta tanto en el backend de grabación como en RmlUi.
+
+### Backends enlazados y bibliotecas {#ui-plugins}
+
+La lista de CMake `DWE_UI_BACKENDS` (por defecto `rmlui`) nombra los backends que enlaza el juego; el primero es el
+de serie. CMake escribe sus entradas estáticas en una tabla que el juego le pasa a `ui::chooseBackend`
+(`UiBackendChoice.hpp`) con lo que pide el pack de UI: la clave `backend:` de su `addon.yaml`, o el nombre de un
+backend enlazado o un archivo de biblioteca junto al `addon.yaml`. Una biblioteca solo se abre si el juego se compila
+con `DWE_UI_PLUGINS` (apagado por defecto, porque la biblioteca de un pack corre código nativo), solo desde un pack en
+disco, solo dentro de la carpeta del addon, y debe exportar `dwe_ui_backend_entry`. `checkBackendUiApi` rechaza un
+backend de otra versión mayor de la ABI, uno cuyo rango `ui_api` deja fuera la versión del juego, o uno hecho para
+otro contrato (`contract_hash` distinto de 0 o del del juego). Lo que no se puede cumplir nunca para el juego: una
+línea en el log dice por qué y corre el de serie. Los tests del contrato cargan una biblioteca de prueba pequeña en
+Linux y comprueban cada rechazo.
 
 ## Límites {#limits}
 

@@ -7,6 +7,7 @@
 #include <dwe_ui_backend.h>
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <cstring>
 #include <expected>
@@ -150,6 +151,16 @@ inline void writeError(std::string_view message, char* out, std::uint32_t capaci
   return {};
 }
 
+// The table of an extension by its name (ABI 1.1); none from a backend built before extensions or
+// without one of that name.
+[[nodiscard]] inline const void* extensionOf(const dwe_ui_backend_api& api, std::string_view name) {
+  if (api.size < offsetof(dwe_ui_backend_api, extension) + sizeof(api.extension) ||
+      api.extension == nullptr) {
+    return nullptr;
+  }
+  return api.extension(name.data(), static_cast<std::uint32_t>(name.size()));
+}
+
 // A backend made on a host through its entry point, destroyed with this object.
 class Instance {
 public:
@@ -168,9 +179,9 @@ public:
   }
   ~Instance() { reset(); }
 
-  // Asks the entry for its table, checks it against the host and creates the backend.
-  [[nodiscard]] static std::expected<Instance, std::string>
-  create(dwe_ui_backend_entry_fn entry, const dwe_ui_host& host, const dwe_ui_create& config) {
+  // Asks the entry for its table and checks it against the host.
+  [[nodiscard]] static std::expected<const dwe_ui_backend_api*, std::string>
+  table(dwe_ui_backend_entry_fn entry, const dwe_ui_host& host) {
     std::array<char, ErrorBytes> error{};
     const dwe_ui_backend_api* api = nullptr;
     if (entry(Abi, &host, &api, error.data(), ErrorBytes) != 0 || api == nullptr) {
@@ -182,6 +193,24 @@ public:
     if (api->frame == nullptr || api->screens == nullptr) {
       return std::unexpected{std::string{"the backend's table has no frame or screen calls"}};
     }
+    return api;
+  }
+
+  // Asks the entry for its table, checks it against the host and creates the backend.
+  [[nodiscard]] static std::expected<Instance, std::string>
+  create(dwe_ui_backend_entry_fn entry, const dwe_ui_host& host, const dwe_ui_create& config) {
+    auto api = table(entry, host);
+    if (!api) {
+      return std::unexpected{std::move(api.error())};
+    }
+    return create(**api, host, config);
+  }
+
+  // Creates the backend of a table already checked (table).
+  [[nodiscard]] static std::expected<Instance, std::string>
+  create(const dwe_ui_backend_api& checked, const dwe_ui_host& host, const dwe_ui_create& config) {
+    std::array<char, ErrorBytes> error{};
+    const dwe_ui_backend_api* api = &checked;
     dwe_ui_backend* backend = nullptr;
     if (api->create(&host, &config, &backend, error.data(), ErrorBytes) == 0 ||
         backend == nullptr) {

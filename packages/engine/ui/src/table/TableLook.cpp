@@ -27,13 +27,6 @@ dwe_ui_marker markerOf(const MinimapMarker& marker) {
           .facing_z_q16 = q16(marker.facingZ)};
 }
 
-std::vector<dwe_ui_marker> markersOf(std::span<const MinimapMarker> markers) {
-  std::vector<dwe_ui_marker> made;
-  made.reserve(markers.size());
-  std::ranges::transform(markers, std::back_inserter(made), markerOf);
-  return made;
-}
-
 } // namespace
 
 TableLook::TableLook(TableLink& link, int width, int height, float scale)
@@ -136,27 +129,16 @@ void TableHud::setMinimapMarkers(const MinimapMarker& player,
                                  const std::optional<MinimapMarker>& partner,
                                  std::span<const MinimapMarker> enemies,
                                  std::span<const MinimapMarker> items) {
-  const dwe_ui_marker playerMarker = markerOf(player);
-  const std::optional<dwe_ui_marker> partnerMarker =
-      partner ? std::optional{markerOf(*partner)} : std::nullopt;
-  const std::vector<dwe_ui_marker> enemyMarkers = markersOf(enemies);
-  const std::vector<dwe_ui_marker> itemMarkers = markersOf(items);
   const dwe_ui_hud_api* hud = link_->api().hud;
   if (hud == nullptr) {
     return;
   }
-  hud->markers(link_->backend(), &playerMarker, partnerMarker ? &*partnerMarker : nullptr,
-               enemyMarkers.data(), static_cast<std::uint32_t>(enemyMarkers.size()),
-               itemMarkers.data(), static_cast<std::uint32_t>(itemMarkers.size()));
+  sendMarkers(markerOf, player, partner, enemies, items,
+              [&](auto... markers) { hud->markers(link_->backend(), markers...); });
 }
 
 std::string TableHud::setGeneratedImage(std::string_view name, assets::Image image) {
-  const dwe_ui_image made{.size = sizeof(dwe_ui_image),
-                          .width = image.width,
-                          .height = image.height,
-                          .rgba = reinterpret_cast<const std::uint8_t*>(image.pixels.data()),
-                          .drawn_width = image.width,
-                          .drawn_height = image.height};
+  const dwe_ui_image made = imageOf(image);
   if (const dwe_ui_hud_api* hud = link_->api().hud; hud != nullptr) {
     std::ignore = hud->set_image(link_->backend(), name.data(),
                                  static_cast<std::uint32_t>(name.size()), &made);

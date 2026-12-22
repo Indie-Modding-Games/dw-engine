@@ -8,10 +8,11 @@
 #include <TestPackMount.hpp>
 #include <TestSupportUiPacks.hpp>
 #include <Ui.hpp>
-#include <UiDesc.hpp>
+#include <UiTableBackend.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
+#include <dwe_ui_contract.h>
 
 #include <filesystem>
 #include <fstream>
@@ -67,8 +68,9 @@ inline std::unique_ptr<ui::Ui> createUi(const assets::VirtualFileSystem* files,
                                          .clock = {},
                                          .cursor = {},
                                          .engineCode = {.scripts = &script::checkEngineScript,
-                                                        .documents = &script::checkEngineDocument}},
-                              ui::RmlUiBackend::entry());
+                                                        .documents = &script::checkEngineDocument},
+                                         .contract = &dwe_ui_contract_table},
+                              ui::tableBackend(&dwe_ui_backend_entry_rmlui));
   REQUIRE_MESSAGE(created.has_value(), created.error().message);
   return std::move(*created);
 }

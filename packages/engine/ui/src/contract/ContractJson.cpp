@@ -25,21 +25,6 @@ std::string_view valueKey(UiValueKind value) {
   return "";
 }
 
-std::string jsonString(std::string_view text) {
-  std::string quoted = "\"";
-  for (const char c : text) {
-    if (c == '"' || c == '\\') {
-      quoted += '\\';
-      quoted += c;
-    } else if (static_cast<unsigned char>(c) < 0x20) {
-      quoted += std::format("\\u{:04x}", static_cast<unsigned>(c));
-    } else {
-      quoted += c;
-    }
-  }
-  return quoted + '"';
-}
-
 std::string jsonEntry(const UiContractEntry& entry, bool first) {
   std::string extra;
   if (!entry.signature.empty()) {
@@ -67,6 +52,21 @@ std::string jsonScreen(std::span<const UiContractEntry> contract, std::string_vi
 }
 
 } // namespace
+
+std::string jsonString(std::string_view text) {
+  std::string quoted = "\"";
+  for (const char c : text) {
+    if (c == '"' || c == '\\') {
+      quoted += '\\';
+      quoted += c;
+    } else if (static_cast<unsigned char>(c) < 0x20) {
+      quoted += std::format("\\u{:04x}", static_cast<unsigned>(c));
+    } else {
+      quoted += c;
+    }
+  }
+  return quoted + '"';
+}
 
 std::string contractJson(std::span<const UiContractEntry> contract) {
   std::string text =

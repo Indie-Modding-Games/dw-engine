@@ -153,7 +153,11 @@ TEST_CASE("its scripts queue commands by contract name, echoing a setting it pul
                                  .entry_count = Entries.size(),
                                  .entries = Entries.data(),
                                  .screen_count = 0,
-                                 .screens = nullptr};
+                                 .screens = nullptr,
+                                 .id_set_count = 0,
+                                 .id_sets = nullptr,
+                                 .entry_sets_count = 0,
+                                 .entry_sets = nullptr};
   ScriptedHost scripted;
   scripted.host.contract = &contract;
   const Instance backend = recordingOn(scripted);

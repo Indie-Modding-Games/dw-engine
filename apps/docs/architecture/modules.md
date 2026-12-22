@@ -140,8 +140,9 @@ The UI is two modules, so that a UI can bring its own backend. `ui` is runtime-n
 its value types, the contract, the bitmap fonts, glyphs, images and the draw-list renderer. `ui_rmlui` is the RmlUi +
 Lua backend: documents, skins, fonts, scripts and addons. Each facet of `Ui` forwards to its group of calls of
 `ui::Backend` (`UiBackend.hpp`), a C++ interface with the shape of the backend's C table; `RmlUiBackend`
-implements it, and `ui::createUi(desc, RmlUiBackend::entry())` makes the `Ui` the app holds. A backend of the C header
-runs behind the same interface through `ui::tableBackend` ([the C header](#c-header)). Only the app (and the
+implements it. The game makes its `Ui` with `ui::createUi(desc, ui::chooseBackend(...))`, which runs RmlUi through its
+C table like any backend of the C header ([the C header](#c-header), [linked backends and libraries](#ui-plugins));
+`RmlUiBackend::entry()` still makes it directly, for tests. Only the app (and the
 contract, for the backend's own Lua API) depends on `ui_rmlui`; the rest of the game uses `ui`.
 
 The lint's `ui-backend` rule fails when a source of `ui` includes RmlUi, sol2, Lua or the script module, with no
@@ -199,7 +200,7 @@ its lists to.
 
 ### The C header {#c-header}
 
-`packages/ui_backend` holds the C ABI between the host and a UI backend: `dwe_ui_backend.h` (ABI 1.0, `DWE_UI_ABI`),
+`packages/ui_backend` holds the C ABI between the host and a UI backend: `dwe_ui_backend.h` (ABI 1.1, `DWE_UI_ABI`),
 which includes the host's half `dwe_ui_host.h`, and `dwe_ui_types.h`, the contract's keys, value and entry kinds and
 descriptors, which the generated `dwe_ui_contract.h` includes instead of defining them. All three are plain C99 that any
 module, in C or C++, may include; the `dwe::ui_backend_abi` target only adds their folder. The host's side is
@@ -207,7 +208,10 @@ module, in C or C++, may include; the `dwe::ui_backend_abi` target only adds the
 (settings, commands, reports, cues), files, text, input and gfx, plus the clock and `last_error`. The backend's side is
 `dwe_ui_backend_api`: create, destroy and one sub-table per facet of `ui::Backend` (frame, screens, look, hud, addons).
 A backend's entry function (`dwe_ui_backend_entry_fn`) fills it after checking the host's ABI major, caps and contract
-hash. An optional `dwe_ui_dev_api` holds inspection, reload and scripts. Values cross as `dwe_ui_value`: bool, int,
+hash. An optional `dwe_ui_dev_api` holds inspection, reload and scripts. Since ABI 1.1 `extension(name)` hands out
+tables a backend adds beyond the facets; `dwe_ui_documents.h` (`dwe_ui_documents_1`) is the one RmlUi gives, the
+calls of `ui::Backend` that speak of documents, skins, fonts and addons by name, so the whole RmlUi surface crosses
+the C header. Values cross as `dwe_ui_value`: bool, int,
 Q16.16, double and UTF-8 slices. The T0 profile (`DWE_UI_PROFILE_PS1`) drops doubles and strings. Keys cross as
 `dwe_ui_key`, an entry id and up to three indices. Every struct starts with its `size`, so a minor version only appends.
 `dwe_ui_backend_c99_tests` compiles the header as C99 on both profiles, with its sizes and offsets checked. The
@@ -226,11 +230,30 @@ cues a test queued on the next update. Its `eval` scripts queue them by contract
 `ui::Backend` over the table the entry hands out, so the game's calls reach the backend as they reach RmlUi. The
 settings stay in dwe: `UiDesc::contract` gives the host the game's contract (the generated `dwe_ui_contract_table`),
 `ContractKeys` turns its names into keys and back (`player.chart.3.level` is the entry `player.chart.<n>.level` with
-index 3), and `ContractStore` keeps the settings' values, tells the backend which keys changed before its update,
-answers its pulls through `dwe_ui_host::game` and keeps the commands, reports and cues it sends for the facets. A
-group the table leaves NULL (look, hud, addons, dev) answers nothing; documents by name need the dev group. The
+index 3; an index can also be one of the names of an id set, `player.tool.2.icon`, from a list the contract gives or,
+for the species and interfaces, one the host fills as it meets them), and `ContractStore` keeps the settings' values, tells the backend which keys changed before its update,
+answers its pulls through `dwe_ui_host::game` and keeps the commands, reports and cues it sends for the facets. An
+option is a setting and a command under one name, and a name that several screens have uses its first screen's entry. A
+setting the contract does not name has no key: a backend with the documents extension gets it by name (`set_setting`),
+so the classic UI's own settings still reach its documents; any other does not see it, and the host says so once in the
+log. A group the table leaves NULL
+(look, hud, addons, dev) answers nothing; documents by name need the dev group or the documents extension. Files cross
+borrowed: `HostFiles::borrow` hands the host's bytes and gives them back when done, and a text longer than the
+caller's buffer is formatted once and served whole on the next call. The
 contract tests (`ui_contract_tests`) send a setting in and expect the command out on the recording backend and on
 RmlUi alike.
+
+### Linked backends and libraries {#ui-plugins}
+
+The CMake list `DWE_UI_BACKENDS` (default `rmlui`) names the backends the game links; the first is the built-in
+default. CMake writes their static entries into a table the game hands to `ui::chooseBackend` (`UiBackendChoice.hpp`)
+with the wish of the UI pack: the `backend:` key of its `addon.yaml`, either a linked backend's name or a library file
+next to the `addon.yaml`. A library is opened only when the game is built with `DWE_UI_PLUGINS` (off by default, since
+a pack's library runs native code), only from a pack on disk, only inside the addon's folder, and must export
+`dwe_ui_backend_entry`. `checkBackendUiApi` refuses a backend of another ABI major, one whose `ui_api` range leaves out
+the game's version, or one built for another contract (`contract_hash` other than 0 or the game's). A wish that cannot
+be met never stops the game: one line in the log says why, and the default runs instead. The contract tests load a
+small test library on Linux and check every refusal.
 
 ## Limits
 

@@ -10,10 +10,38 @@
 namespace dwe::ui {
 namespace {
 
+constexpr std::size_t MostArguments = 32;
+
+using TextArguments = std::span<const localization::TextArgumentView>;
+
+// Whether a request is the one whose long text the state keeps.
+bool sameRequest(const HostState::LongText& kept, std::string_view key, TextArguments arguments) {
+  if (kept.key != key || kept.arguments.size() != 2 * arguments.size()) {
+    return false;
+  }
+  for (std::size_t index = 0; index < arguments.size(); ++index) {
+    if (kept.arguments[2 * index] != arguments[index].name ||
+        kept.arguments[(2 * index) + 1] != arguments[index].value) {
+      return false;
+    }
+  }
+  return true;
+}
+
+void keepLongText(HostState& state, std::string_view key, TextArguments arguments,
+                  std::string text) {
+  HostState::LongText& kept = state.longText.emplace();
+  kept.key = key;
+  for (const localization::TextArgumentView& argument : arguments) {
+    kept.arguments.emplace_back(argument.name);
+    kept.arguments.emplace_back(argument.value);
+  }
+  kept.text = std::move(text);
+}
+
 std::uint32_t text(void* user, const char* key, std::uint32_t length,
                    const HostTextArgument* arguments, std::uint32_t count, char* out,
                    std::uint32_t capacity) {
-  constexpr std::size_t MostArguments = 32;
   std::array<localization::TextArgumentView, MostArguments> borrowed{};
   const std::size_t used = std::min<std::size_t>(count, MostArguments);
   for (std::size_t index = 0; index < used; ++index) {
@@ -21,13 +49,22 @@ std::uint32_t text(void* user, const char* key, std::uint32_t length,
     borrowed.at(index) = {.name = hostView(argument.name, argument.name_length),
                           .value = hostView(argument.value, argument.value_length)};
   }
-  const localization::Catalog* texts = hostState(user).texts;
-  if (texts == nullptr) {
+  HostState& state = hostState(user);
+  if (state.texts == nullptr) {
     return hostWritten(hostView(key, length), out, capacity);
   }
-  const std::string filled =
-      texts->textBorrowed(hostView(key, length), std::span{borrowed.data(), used});
-  return hostWritten(filled, out, capacity);
+  const TextArguments passed{borrowed.data(), used};
+  if (state.longText && sameRequest(*state.longText, hostView(key, length), passed)) {
+    const std::string kept = std::move(state.longText->text);
+    state.longText.reset();
+    return hostWritten(kept, out, capacity);
+  }
+  std::string filled = state.texts->textBorrowed(hostView(key, length), passed);
+  const std::uint32_t written = hostWritten(filled, out, capacity);
+  if (filled.size() > capacity) {
+    keepLongText(state, hostView(key, length), passed, std::move(filled));
+  }
+  return written;
 }
 
 const char* language(void* user, std::uint32_t* length) {
@@ -152,7 +189,7 @@ const HostInputTable& hostInputTable() {
 HostTables hostTables(HostState& state, const dwe_ui_contract* contract) {
   return {.size = sizeof(HostTables),
           .abi = HostTablesAbi,
-          .caps = (state.gfx.draws() ? std::uint64_t{HostCapGpuDraw} : 0U) |
+          .caps = HostCapsAlways | (state.gfx.draws() ? std::uint64_t{HostCapGpuDraw} : 0U) |
                   (state.gfx.takesCursor() ? std::uint64_t{HostCapCursor} : 0U),
           .user = &state,
           .contract = contract,

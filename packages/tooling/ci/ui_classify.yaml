@@ -23,12 +23,14 @@ host_values:
   - packages/engine/assets/src/AssetId.hpp
   - packages/engine/assets/src/AssetsImage.hpp
   - packages/engine/input_gamepad/src/FaceStyle.hpp
-# abi: the C headers of the backend interface (packages/ui_backend/include), which the backend and the backend-facing
-# headers may include as well.
+# abi: the headers of the backend interface (packages/ui_backend/include), which the backend and the backend-facing
+# headers may include as well: the C ones and the header-only C++ side a backend outside dwe would use too.
 abi:
   - packages/ui_backend/include/dwe_ui_types.h
   - packages/ui_backend/include/dwe_ui_host.h
   - packages/ui_backend/include/dwe_ui_backend.h
+  - packages/ui_backend/include/dwe_ui_documents.h
+  - packages/ui_backend/include/DweUiBackend.hpp
 files:
   - {path: ui/src/BitmapFont.cpp, class: A, note: "bitmap font data; its own UTF-8 decoder (M2)"}
   - {path: ui/src/BitmapFont.hpp, class: A, backend_facing: true, note: "bitmap font data"}
@@ -48,6 +50,8 @@ files:
   - {path: ui/src/UiAddonHost.hpp, class: A, backend_facing: true, note: "facade: addons"}
   - {path: ui/src/UiBackend.hpp, class: A, backend_facing: true, note: "the backend interface: one group of calls per facet (M2)"}
   - {path: ui/src/UiBackendCalls.hpp, class: A, backend_facing: true, note: "base of the call groups (M2)"}
+  - {path: ui/src/UiBackendChoice.cpp, class: A, note: "which backend runs: linked by name, a pack's library, the default when refused (M6)"}
+  - {path: ui/src/UiBackendChoice.hpp, class: A, note: "which backend runs: linked by name, a pack's library, the default when refused (M6)"}
   - {path: ui/src/UiBackendEntry.hpp, class: A, backend_facing: true, note: "what a backend starts with (BackendDesc over the host tables, M4); ui::createUi is in Ui.hpp since M4"}
   - {path: ui/src/UiBackendHost.cpp, class: A, note: "the host side of a backend: builds the host tables from UiDesc (M3, tables M4)"}
   - {path: ui/src/UiBackendHost.hpp, class: A, note: "the host side of a backend: builds the host tables from UiDesc (M3, tables M4)"}
@@ -55,9 +59,10 @@ files:
   - {path: ui/src/UiContractEntry.cpp, class: A, note: "contract entry types, version"}
   - {path: ui/src/UiContractEntry.hpp, class: A, backend_facing: true, note: "contract entry types, version"}
   - {path: ui/src/UiContractKeys.cpp, class: A, note: "contract names to C keys and back for a C table backend (M5)"}
-  - {path: ui/src/UiContractKeys.hpp, class: A, note: "contract names to C keys and back for a C table backend (M5)"}
+  - {path: ui/src/UiContractKeys.hpp, class: A, backend_facing: true, note: "contract names to C keys and back for a C table backend (M5)"}
   - {path: ui/src/UiContractStore.cpp, class: A, note: "the settings a C table backend pulls and the commands it pushes (M5)"}
   - {path: ui/src/UiContractStore.hpp, class: A, note: "the settings a C table backend pulls and the commands it pushes (M5)"}
+  - {path: ui/src/UiContractValue.hpp, class: A, backend_facing: true, note: "UiValue to C value and back (M6)"}
   - {path: ui/src/UiDesc.hpp, class: A, note: "creation params the app gives; the host turns them into host interfaces (M3)"}
   - {path: ui/src/UiDrawList.hpp, class: A, backend_facing: true, note: "the backend-owned draw list the host replays, dwe_ui_draw_list (M4, M5)"}
   - {path: ui/src/UiEvent.hpp, class: A, backend_facing: true, note: "the window events the backend may take (M3)"}
@@ -144,6 +149,8 @@ files:
   - {path: ui/src/prompts/ControlNames.hpp, class: A, note: "prompt glyph choice"}
   - {path: ui/src/prompts/PromptGlyphs.cpp, class: A, note: "prompt glyph choice"}
   - {path: ui/src/prompts/PromptMarkup.cpp, class: A, note: "prompt glyphs as markup text; implements UiPrompts.hpp, no RmlUi include (B in appendix A, kept in ui in M2)"}
+  - {path: ui/src/table/DocumentsCalls.cpp, class: A, note: "ui::Backend over the documents extension of a C table (M6)"}
+  - {path: ui/src/table/DocumentsCalls.hpp, class: A, note: "ui::Backend over the documents extension of a C table (M6)"}
   - {path: ui/src/table/TableCalls.hpp, class: A, note: "the call groups over a backend C table (M5)"}
   - {path: ui/src/table/TableFrame.cpp, class: A, note: "frame calls over the C table (M5)"}
   - {path: ui/src/table/TableInspection.cpp, class: A, note: "inspection calls over the C table dev group (M5)"}
@@ -270,6 +277,11 @@ files:
   - {path: ui_rmlui/src/skin_styler.hpp, class: B, note: "skin RCSS per document"}
   - {path: ui_rmlui/src/split_layout/split_layout.cpp, class: B, note: "RmlUi element placement"}
   - {path: ui_rmlui/src/split_layout/split_layout.hpp, class: B, note: "RmlUi element placement"}
+  - {path: ui_rmlui/src/table/RmlUiTable.cpp, class: B, note: "the RmlUi backend behind its C table: the instance (M6)"}
+  - {path: ui_rmlui/src/table/RmlUiTable.hpp, class: B, note: "the RmlUi backend behind its C table: the instance (M6)"}
+  - {path: ui_rmlui/src/table/RmlUiTableCore.cpp, class: B, note: "the core groups of the RmlUi C table and its static entry (M6)"}
+  - {path: ui_rmlui/src/table/RmlUiTableDocuments.cpp, class: B, note: "the documents extension of the RmlUi C table (M6)"}
+  - {path: ui_rmlui/src/table/RmlUiTableInspect.cpp, class: B, note: "addons, element queries and dev calls of the RmlUi C table (M6)"}
   - {path: ui_rmlui/src/text_fit.hpp, class: B, note: "RmlUi element geometry"}
   - {path: ui_rmlui/src/text_fit/DrawnRects.cpp, class: B, note: "RmlUi element geometry"}
   - {path: ui_rmlui/src/text_fit/ElementGeometry.cpp, class: B, note: "RmlUi element geometry"}

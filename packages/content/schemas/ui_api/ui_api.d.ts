@@ -3,7 +3,7 @@
 // A name keeps its placeholders: <n> is a whole number, <id> an identifier.
 
 /** The hash of the contract the ids belong to; a UI built for another hash must not start. */
-export type ContractHash = 0x1CDDAB5E;
+export type ContractHash = 0x33EB3D74;
 
 /** The values the game publishes, read by name. */
 export interface Settings {

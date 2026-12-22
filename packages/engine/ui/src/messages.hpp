@@ -78,6 +78,12 @@ inline constexpr std::string_view UiAddonNeedsDocuments = "a plugin must name it
 inline constexpr std::string_view UiAddonWrongPart = "a {} addon has no {}";
 inline constexpr std::string_view UiAddonWantsOtherApi =
     "the addon {} works with the UI API {}, and the game has {}";
+inline constexpr std::string_view BackendOtherAbi =
+    "the backend {} is built for the ABI {}, and the game has {}";
+inline constexpr std::string_view BackendWantsOtherApi =
+    "the backend {} works with the UI API {}, and the game has {}";
+inline constexpr std::string_view BackendOtherContract =
+    "the backend {} is built for the contract {}, and the game has {}";
 inline constexpr std::string_view UiAddonDocumentOutside =
     "must stay inside the addon's folder: no leading / and no ..";
 inline constexpr std::string_view BadUiApiRange =
