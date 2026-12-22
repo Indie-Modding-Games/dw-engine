@@ -68,6 +68,11 @@ entries:
     value: Boolean
     summary: "Whether the title comes right after the story's ending."
   - kind: Setting
+    name: "title.hour"
+    value: Number
+    number: int
+    summary: "The hour of the player's computer as the title shows, 0 to 23."
+  - kind: Setting
     name: "title.resume_coop"
     value: Boolean
     summary: "Whether the title opens to go back to the co-op lobby."

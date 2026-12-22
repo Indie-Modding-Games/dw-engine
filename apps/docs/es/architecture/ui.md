@@ -1289,7 +1289,9 @@ dice `language_first: true`). Al arrancar el juego publica también `title.skin_
 pide la caja del aspecto con `title_skin_picker`; solo la primera vez en cada ejecución) y, al volver de ella, `title.after_skin_picker` (directo a «Press
 Start», sin volver a preguntar el idioma). Con un guardado escrito tras el final publica `save.cleared` (aparece la
 entrada Nueva partida+, que envía `new_game_plus`), y `title.after_ending` justo después del final (el menú empieza en
-esa entrada). Las preguntas
+esa entrada). `title.hour` es la hora del ordenador del jugador (0 a 23), para un aspecto cuya primera pantalla cambia
+con el momento del día: los de pixel art y DevVago muestran el amanecer desde las 5, el día desde las 8, el atardecer
+desde las 17 y la noche desde las 20. Las preguntas
 de la portada llevan `dialog.at_title`, y el aspecto original las dibuja con su cuadro sobre la lista.
 
 **Mejoras documentadas** (opcionales, a propósito): con partidas guardadas el cursor empieza en CONTINUAR PARTIDA

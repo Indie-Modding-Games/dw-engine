@@ -1650,6 +1650,7 @@
 1647	fishing_bait	Setting	fishing_bait_count.<n>
 1648	fishing_hud	Setting	fishing_hud.tension
 1900	save_slots	Argument	fresh
+1901	main_menu	Setting	title.hour
 screen	0	hud
 screen	1	pause_menu
 screen	2	ui_notice

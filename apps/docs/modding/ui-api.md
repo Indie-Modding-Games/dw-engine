@@ -137,6 +137,7 @@ between game versions.
 
 | Version | Changes |
 |---|---|
+| 0.60.0 | `title.hour`: the hour of the player's computer as the title shows (0 to 23), for a first screen that follows the time of day |
 | 0.59.0 | Every screen the game shows has its own in the contract, with its index in `contract.ids`: also the 12 whose entries are a namespace's (`story_textbox`, `naming_box`, `pause_box`, `panel_home`, `care_hud`, `care_achievements`, `bug_report` and the five online ones). `save_slots` declares its `fresh` argument. `options.value_of` also takes an option's name. A backend of the C header gets screen arguments, event fields, query answers and actions by the contract's keys, and text keys, enums, assets and whole numbers as such when it asks for them ([answers](../architecture/modules.md#ui-answers)) |
 | 0.57.0 | The settings the classic interface already read without a row are in the contract, with an id each: the shops, the trades, the co-op lobby, the save slots and the save machine, the title and the new game, the item keeper, the discard box, the jukebox, the collections' rows, the world map, the training boxes, the curling, the cup registration and its bracket, the fishing, the egg box, the numbers on the field and the developer menu |
 | 0.56.0 | Every query that gives a table says its fields in the contract ([results](#results)), with a class each in the Lua definitions and an interface in TypeScript; `bag.slot()` gives `care`, as the contract already said |
@@ -205,7 +206,7 @@ versus, the online rooms, the co-op game's tag and notices and the story boxes (
 ## Reference
 
 <!-- ui-api:generated -->
-UI API version: **0.59.0**.
+UI API version: **0.60.0**.
 
 ### Screens without entries of their own
 
@@ -1601,6 +1602,7 @@ UI API version: **0.59.0**.
 | `title.after_skin_picker` | setting | yes/no | Whether that question was just answered, so the first screen shows at once. |
 | `title.language_first` | setting | yes/no | Whether it asks for the language before that screen. |
 | `title.after_ending` | setting | yes/no | Whether the title comes right after the story's ending. |
+| `title.hour` | setting | number | The hour of the player's computer as the title shows, 0 to 23. |
 | `title.resume_coop` | setting | yes/no | Whether the title opens to go back to the co-op lobby. |
 
 ### `save_slots`

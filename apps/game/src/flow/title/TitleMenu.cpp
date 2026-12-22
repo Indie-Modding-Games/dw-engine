@@ -12,6 +12,7 @@
 #include "flow/title/TitleOptions.hpp"
 #include "flow/title/TitleSlots.hpp"
 #include "new_game_randomizer.hpp"
+#include "screenshot.hpp"
 
 namespace dwe::app {
 
@@ -27,6 +28,7 @@ void TitleMenu::show(bool boot, bool afterSkinPicker) {
   settings.push_back({.name = "title.skin_first", .value = boot && skinPicker_.asks()});
   settings.push_back({.name = "title.after_skin_picker", .value = boot && afterSkinPicker});
   settings.push_back({.name = "title.after_ending", .value = std::exchange(offersPlus_, false)});
+  settings.push_back({.name = "title.hour", .value = static_cast<double>(localNow().tm_hour)});
   screens::publish(*ui_, settings, "save.revision");
   ui_->show(MainMenuDocument, true);
 }

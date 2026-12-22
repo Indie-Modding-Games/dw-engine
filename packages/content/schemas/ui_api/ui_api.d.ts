@@ -3,7 +3,7 @@
 // A name keeps its placeholders: <n> is a whole number, <id> an identifier.
 
 /** The hash of the contract the ids belong to; a UI built for another hash must not start. */
-export type ContractHash = 0xC2FE75EA;
+export type ContractHash = 0x8CC74A60;
 
 /** The values the game publishes, read by name. */
 export interface Settings {
@@ -1489,6 +1489,8 @@ export interface Settings {
   "title.language_first": boolean;
   /** Whether the title comes right after the story's ending. */
   "title.after_ending": boolean;
+  /** The hour of the player's computer as the title shows, 0 to 23. */
+  "title.hour": number;
   /** Whether the title opens to go back to the co-op lobby. */
   "title.resume_coop": boolean;
   /** How the last save in the game ended: saved, not_saved or failed; empty while there is none. */
@@ -5603,6 +5605,7 @@ export interface EntryIds {
   "fishing_bait/Setting/fishing_bait_count.<n>": 1647;
   "fishing_hud/Setting/fishing_hud.tension": 1648;
   "save_slots/Argument/fresh": 1900;
+  "main_menu/Setting/title.hour": 1901;
 }
 
 /** The index of every screen (contract.ids), by which a backend is told what to show. */

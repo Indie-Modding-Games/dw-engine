@@ -137,6 +137,7 @@ puede moverse entre versiones del juego.
 
 | Versión | Cambios |
 |---|---|
+| 0.60.0 | `title.hour`: la hora del ordenador del jugador al mostrarse la portada (0 a 23), para una primera pantalla que sigue el momento del día |
 | 0.59.0 | Cada pantalla que muestra el juego tiene la suya en el contrato, con su índice en `contract.ids`: también las 12 cuyas entradas son de un espacio de nombres (`story_textbox`, `naming_box`, `pause_box`, `panel_home`, `care_hud`, `care_achievements`, `bug_report` y las cinco en línea). `save_slots` declara su argumento `fresh`. `options.value_of` también acepta el nombre de una opción. Un backend del header C recibe los argumentos de pantalla, los campos de los eventos, las respuestas de las consultas y las acciones por las claves del contrato, y las claves de texto, los enums, los assets y los números enteros como tales si los pide ([respuestas](../architecture/modules.md#ui-answers)) |
 | 0.57.0 | Los ajustes que la interfaz clásica ya leía sin fila están en el contrato, cada uno con su id: las tiendas, los intercambios, la sala cooperativa, las ranuras y la máquina de guardado, el título y la partida nueva, el guardaobjetos, la caja de descartar, la rocola, las filas de las colecciones, el mapa del mundo, las cajas del entrenamiento, el curling, la inscripción a la copa y su cuadro, la pesca, la caja de huevos, los números del campo y el menú de desarrollo |
 | 0.56.0 | Cada consulta que da una tabla dice sus campos en el contrato ([resultados](#results)), con una clase por cada una en las definiciones de Lua y una interface en TypeScript; `bag.slot()` da `care`, como ya decía el contrato |
@@ -206,7 +207,7 @@ guardar y la caja del nombre); el resto de pantallas llega después.
 ## Referencia
 
 <!-- ui-api:generated -->
-Versión de la API de la interfaz: **0.59.0**.
+Versión de la API de la interfaz: **0.60.0**.
 
 ### `ui`
 

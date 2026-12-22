@@ -1,5 +1,5 @@
 {
-  "version": "0.59.0",
+  "version": "0.60.0",
   "screens": {
     "ui": [
       {"name": "ui.setting", "kind": "function", "value": "any", "summary": "The value of a setting the game publishes; nil if it does not publish it.", "signature": "(name: string): any"},
@@ -1252,6 +1252,7 @@
       {"name": "title.after_skin_picker", "kind": "setting", "value": "boolean", "summary": "Whether that question was just answered, so the first screen shows at once."},
       {"name": "title.language_first", "kind": "setting", "value": "boolean", "summary": "Whether it asks for the language before that screen."},
       {"name": "title.after_ending", "kind": "setting", "value": "boolean", "summary": "Whether the title comes right after the story's ending."},
+      {"name": "title.hour", "kind": "setting", "value": "number", "summary": "The hour of the player's computer as the title shows, 0 to 23."},
       {"name": "title.resume_coop", "kind": "setting", "value": "boolean", "summary": "Whether the title opens to go back to the co-op lobby."}
     ],
     "save_slots": [
