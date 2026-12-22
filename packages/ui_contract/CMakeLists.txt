@@ -14,7 +14,7 @@ add_custom_command(
         --contract ${contract_dir}/contract.yaml --out ${generated_dir}
     DEPENDS ${contract_dir}/contract.yaml ${contract_dir}/contract.ids ${contract_files}
         ${generator_dir}/ui_contract.py ${generator_dir}/contract_yaml.py ${generator_dir}/contract_fields.py
-        ${generator_dir}/contract_ids.py ${generator_dir}/contract_c.py
+        ${generator_dir}/contract_ids.py ${generator_dir}/contract_c.py ${generator_dir}/contract_results.py
         ${PROJECT_SOURCE_DIR}/packages/ui_backend/include/dwe_ui_types.h
     COMMENT "Generating the UI contract from contract.yaml"
     VERBATIM)

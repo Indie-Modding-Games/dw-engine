@@ -3,20 +3,27 @@ entries:
   - kind: Query
     name: "player.profile"
     value: Table
+    fields: [name:text, level?:real, bits?:real, seconds?:real, raised?:real, medals?:real, items*0-3:int,
+      cards*0-65:int]
     signature: "(): table"
     summary: "The player: name, level, bits, seconds, raised, medals, items, cards."
   - kind: Query
     name: "player.medals"
     value: Table
+    max: 15
+    fields: [held:bool, name_key:key]
     signature: "(): table"
     summary: "The medals the game publishes (not a fixed number): held and name_key."
   - kind: Query
     name: "player.tools"
     value: Table
+    max: any
+    fields: [id:text, owned:bool, sprite:text, icon:text, icon_rect:text, gauge:text, gauge_full:bool]
     signature: "(): table"
     summary: "The player page's tool slots in order: id, owned, sprite, icon, icon_rect, gauge, gauge_full."
   - kind: Query
     name: "player.city"
     value: Table
+    fields: [recruited:text, species:text, total:int, prosperity:int]
     signature: "(): table"
     summary: "The city: recruited, total and prosperity."

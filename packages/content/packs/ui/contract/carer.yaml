@@ -221,26 +221,38 @@ entries:
   - kind: Query
     name: "carer.state"
     value: Table
+    fields: [kit:bool, prompt:text, prompt_x:real, prompt_y:real, hint:text, hint_x:real, hint_y:real,
+      hint_angle:int, bag:int, capacity:int, score:int, level:int, level_key:key, level_from:int, next:int,
+      progress:int, title:bool, popup:int, popup_revision:int, streak:int, streak_next:int]
     signature: "(): table?"
     summary: "The score, the level and the bag, or nil while the poop cleanup is off: kit, prompt, prompt_x, prompt_y, hint, hint_x, hint_y, hint_angle, bag, capacity, score, level, level_key, level_from, next, progress, title, popup, popup_revision, streak and streak_next (-1 past the last streak prize)."
   - kind: Query
     name: "carer.next_reward"
     value: Table
+    fields: [items*any.name_key:key, items*any.count:int, gifts:int, bits:int, happiness:int, level_key:key,
+      from:int, bag_size:int, title:bool]
     signature: "(): table?"
     summary: "The next level's prize, or nil at the top level: level_key, from, items (name_key and count each), gifts, bits, happiness, bag_size and title."
   - kind: Query
     name: "carer.notice"
     value: Table
+    fields: [key:key, name_key:key, thing_key:key, number:int]
     signature: "(): table?"
     summary: "The notice shown now, or nil: key, name_key, thing_key and number."
   - kind: Query
     name: "carer.achievements"
     value: Table
+    max: 10
+    fields: [id:text, name_key:key, description_key:key, held:bool, partner:bool, progress?:int, goal?:int,
+      reward?.items*any.name_key:key, reward?.items*any.count:int, reward?.gifts:int, reward?.bits:int,
+      reward?.happiness:int]
     signature: "(): table"
     summary: "The achievements in order: id, name_key, description_key, held, partner, progress and goal (nil for one without a counter), and reward (items, gifts, bits and happiness; nil without one)."
   - kind: Query
     name: "carer.legacy"
     value: Table
+    max: any
+    fields: [species_key:key, life:int, id:text, name_key:key]
     signature: "(): table"
     summary: "The achievements earlier partners kept: species_key, life, id and name_key."
   - kind: Event

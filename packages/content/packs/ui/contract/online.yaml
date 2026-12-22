@@ -355,31 +355,47 @@ entries:
   - kind: Query
     name: "online.state"
     value: Table
+    fields: [open:bool, sample:bool, sample_offered:bool, field:text, filter:text, code:text, code_length:int,
+      quick:text, notice:text, notice_key:key, can_retry:bool]
     signature: "(): table"
     summary: "The screens' state: open, sample, sample_offered, field, filter, code, code_length, quick, notice, notice_key and can_retry."
   - kind: Query
     name: "online.profile"
     value: Table
+    fields: [name:text, named:bool, icon:text, wins:int, losses:int, draft:text, relay_only:bool]
     signature: "(): table"
     summary: "The player's online profile: name, named, icon, wins, losses, draft and relay_only."
   - kind: Query
     name: "online.icons"
     value: Table
+    max: 6
+    fields: [id:text, label_key:key]
     signature: "(): table"
     summary: "The icons a profile can pick: id and label_key."
   - kind: Query
     name: "online.list"
     value: Table
+    fields: [state:text, error:text, error_key:key, total:int, rooms*any.id:text, rooms*any.code:text,
+      rooms*any.name:text, rooms*any.message:text, rooms*any.host_name:text, rooms*any.state:text,
+      rooms*any.mode:text, rooms*any.mode_key:key, rooms*any.players:int, rooms*any.capacity:int, rooms*any.ping:real,
+      rooms*any.ping_level:int, rooms*any.full:bool, rooms*any.in_progress:bool, rooms*any.joinable:bool]
     signature: "(): table"
     summary: "The room list: state, error, error_key, total and the rooms matching the filter (id, code, name, message, host_name, state, mode, mode_key, players, capacity, ping, ping_level, full, in_progress, joinable)."
   - kind: Query
     name: "online.modes"
     value: Table
+    max: 4
+    fields: [id:text, label_key:key, description_key:key, short_key:key, available:bool, selected:bool]
     signature: "(): table"
     summary: "The game modes: id, label_key, description_key, short_key, available and selected."
   - kind: Query
     name: "online.room"
     value: Table
+    fields: [code:text, name:text, host:bool, listed:bool, phase:text, phase_key:key, mode:text, mode_key:key,
+      capacity:int, error:text, error_key:key, detail:text, can_start:bool, can_ready:bool, ready:bool,
+      in_progress:bool, open_to_join:bool, coop_difficulty:text, coop_difficulty_key?:key, coop_roam:text,
+      coop_roam_key?:key, members*4.name:text, members*4.icon:text, members*4.host:bool, members*4.ready:bool,
+      members*4.local:bool, members*4.arriving:bool]
     signature: "(): table?"
     summary: "The room the player is in, or nil: code, name, host, listed, phase, phase_key, mode, mode_key, capacity, error, error_key, detail, can_start, can_ready, ready, in_progress, open_to_join, coop_difficulty, coop_difficulty_key, coop_roam, coop_roam_key and members (name, icon, host, ready, local)."
   - kind: Query

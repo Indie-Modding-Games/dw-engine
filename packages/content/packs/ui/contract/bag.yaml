@@ -18,11 +18,14 @@ entries:
   - kind: Query
     name: "bag.slot"
     value: Table
+    fields: [empty:bool, name:text, description:text, description_species:text, count:int, dimmed:bool, usable:bool,
+      discardable:bool, item_color:int, icon:text, icon_rect:text, favorite:bool, care:text]
     signature: "(index: integer): table"
     summary: "A slot: empty, name, description, description_species, count, dimmed, usable, discardable, item_color, icon, icon_rect, favorite, care (the kinds of care it answers: food, hp, mp, medicine)."
   - kind: Query
     name: "bag.result"
     value: Table
+    fields: [key:key, item:text]
     signature: "(): table?"
     summary: "The answer to the last action: key (the message's key) and item; nil before any."
   - kind: Action

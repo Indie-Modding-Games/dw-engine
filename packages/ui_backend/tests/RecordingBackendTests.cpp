@@ -148,16 +148,11 @@ TEST_CASE("its scripts queue commands by contract name, echoing a setting it pul
        .tiers = DWE_UI_TIER_T1,
        .name = "bird_action"},
   }};
-  const dwe_ui_contract contract{.size = sizeof(dwe_ui_contract),
-                                 .hash = 1,
-                                 .entry_count = Entries.size(),
-                                 .entries = Entries.data(),
-                                 .screen_count = 0,
-                                 .screens = nullptr,
-                                 .id_set_count = 0,
-                                 .id_sets = nullptr,
-                                 .entry_sets_count = 0,
-                                 .entry_sets = nullptr};
+  dwe_ui_contract contract{};
+  contract.size = sizeof(contract);
+  contract.hash = 1;
+  contract.entry_count = Entries.size();
+  contract.entries = Entries.data();
   ScriptedHost scripted;
   scripted.host.contract = &contract;
   const Instance backend = recordingOn(scripted);

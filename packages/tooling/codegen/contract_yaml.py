@@ -4,7 +4,7 @@ standard library alone so every build host can generate the contract.
 A file holds top-level `key: value` lines and `key:` lines followed by a list. A list item is a scalar
 (`- contract/hud.yaml`) or a mapping (`- kind: Setting` and more `key: value` lines indented under it). A value is
 a plain word, a double-quoted string with JSON's escapes or a flow list of those (`[8, need]`, read as a list of
-strings). Lines starting with `#` are comments.
+strings), which may go on over the next lines until its `]`. Lines starting with `#` are comments.
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 KEY_VALUE = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*):(?: (.*))?$")
+OPEN_LIST = re.compile(r"^ *(?:- )?[A-Za-z_][A-Za-z0-9_]*: \[")
 FLOW_ITEM = re.compile(r'\s*("(?:[^"\\]|\\.)*"|[^,\[\]"]+?)\s*(,|$)')
 
 
@@ -111,10 +112,24 @@ class Reader:
             self.item_field(number, stripped)
 
 
+def joined(text: str) -> list[tuple[int, str]]:
+    """The lines with their numbers, each flow list that goes on over several joined into its first."""
+    lines: list[tuple[int, str]] = []
+    is_open = False
+    for number, line in enumerate(text.splitlines(), start=1):
+        line = line.rstrip()
+        if is_open:
+            lines[-1] = (lines[-1][0], f"{lines[-1][1]} {line.strip()}")
+        else:
+            lines.append((number, line))
+        is_open = OPEN_LIST.search(lines[-1][1]) is not None and not lines[-1][1].endswith("]")
+    return lines
+
+
 def parse(text: str, path: Path) -> dict:
     reader = Reader(path)
-    for number, line in enumerate(text.splitlines(), start=1):
-        reader.line(number, line.rstrip())
+    for number, line in joined(text):
+        reader.line(number, line)
     return reader.document
 
 

@@ -6,6 +6,7 @@ entries:
   - kind: Query
     name: "clock.now"
     value: Table
+    fields: [year:int, day:int, hour:int, minute:int, night:bool, phase:text, running:bool]
     signature: "(): table"
     summary: "The time: year, day, hour, minute, night, phase (morning, day, late, night) and running (whether the game's time runs)."
   - kind: Event

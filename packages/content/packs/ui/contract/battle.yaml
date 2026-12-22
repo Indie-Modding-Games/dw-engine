@@ -550,81 +550,118 @@ entries:
   - kind: Query
     name: "battle.state"
     value: Table
+    fields: [phase:text, active:bool, fast:bool, frame_seconds:real, bag.available:bool, bag.open:bool,
+      bag.item_in_flight:bool, revive_seconds?:int, match_seconds?:int, cup:bool, helper:bool]
     signature: "(): table"
     summary: "The battle: phase, active, fast, frame_seconds, bag (available, open, item_in_flight), revive_seconds and match_seconds (or nil), cup (a cup battle) and helper (a co-op guest whose partner is not in the fight: no orders, its finisher key cheers)."
   - kind: Query
     name: "battle.fighters"
     value: Table
+    max: any
+    fields: [name_key:key, status_key:key, hp:int, max_hp:int, mp:int, max_mp:int, fainted:bool, hp_bar:bool,
+      id:int, tag:text, targeted:bool, queued:bool, revive_seconds?:int]
     signature: "(): table"
     summary: "The fighters, the partner first: name_key, status_key, hp, max_hp, mp, max_mp, fainted, hp_bar, id, tag, targeted and queued."
   - kind: Query
     name: "battle.allies"
     value: Table
+    max: 3
+    fields: [name_key:key, status_key:key, hp:int, max_hp:int, mp:int, max_mp:int, fainted:bool, hp_bar:bool,
+      id:int, tag:text, targeted:bool, queued:bool, revive_seconds?:int, order_key:key, throw_target:bool]
     signature: "(): table"
     summary: "The other players' partners fighting beside this player's in a co-op battle (empty otherwise): name_key, status_key, hp, max_hp, mp, max_mp, fainted and revive_seconds (a fallen ally's countdown, or nil)."
   - kind: Query
     name: "battle.commands"
     value: Table
+    max: 13
+    fields: [command:int, label_key:key, icon:text, available:bool, current:bool, mp_cost:int, problem_key:key,
+      area:text, friendly_fire:bool, icon_image:text]
     signature: "(): table"
     summary: "The command strip, the finisher first: command, label_key, icon, available, current, mp_cost, problem_key (folder battle: why the move cannot be ordered now, or \"\"), area and friendly_fire (folder battle: the technique's area, \"\" for one target, and whether it hits allies), icon_image (a pack's added specialty's icon, or \"\")."
   - kind: Query
     name: "battle.finisher"
     value: Table
+    fields: [progress:int, goal:int, ready:bool, charging:bool, charge:int, gauge?.x:real, gauge?.y:real]
     signature: "(): table"
     summary: "The finisher: progress, goal, ready, charging (the aura), charge (as a percentage) and gauge (the charge gauge's top-left corner over the partner: x, y as percentages, or nil)."
   - kind: Query
     name: "battle.folder"
     value: Table
+    fields: [active:bool, move_key:key, phase:text, phase_percent:int, committed:bool, active_target_key:key,
+      active_tag:text, queue*2:text, queue_targets*2:text, queue_tags*2:text, stance:text, broken_seconds:int,
+      stance_delay_seconds:int, target_tag:text, bar:int, bar_max:int, broken:bool, target_key:key, notice?.key:key,
+      notice?.move_key:key, notice?.reason_key:key, notice?.by_key:key]
     signature: "(): table"
     summary: "The folder battle's order panel: active, move_key, phase, phase_percent, committed, active_target_key, active_tag, queue (move keys), queue_targets (their foes' name keys), queue_tags, target_key, target_tag, stance, bar, bar_max, broken, broken_seconds, stance_delay_seconds and notice (an order that just ended other than done: key, move_key, reason_key, by_key; or nil)."
   - kind: Query
     name: "battle.strip"
     value: Table
+    fields: [top:int, bottom:int, blink:bool, hp_x?:real, mp_x?:real]
     signature: "(): table"
     summary: "Where the strip and the partner's bars are when entering and leaving: top, bottom, blink, hp_x and mp_x (or nil)."
   - kind: Query
     name: "battle.intro"
     value: Table
+    fields: [step:text, anger*3.shown:bool, anger*3.x:real, anger*3.y:real, flee*8.shown:bool, flee*8.x:real,
+      flee*8.y:real, anger_scale:int, flash:int, pieces*155.key:key, pieces*155.x:real, pieces*155.y:real,
+      pieces*155.width:real, pieces*155.height:real, pieces*155.texture:real, pieces*155.trail:real,
+      pieces*155.left:real]
     signature: "(): table"
     summary: "The opening: step, anger (3 marks), flee (8), anger_scale, flash and pieces (the banner's pieces, with key)."
   - kind: Query
     name: "battle.numbers"
     value: Table
+    max: any
+    fields: [x:real, y:real, dx:real, dy:real, value:int, kind:text, icon?:text, advantage:int]
     signature: "(): table"
     summary: "The numbers over the fighters: x, y (percentage), dx, dy, value, kind (damage, gain, poison), icon and advantage (2 and 1 an advantage, -1 and -2 a disadvantage, 0 none or with damage_arrows off)."
   - kind: Query
     name: "battle.hp_bars"
     value: Table
+    fields: [always:bool, bars*any.enemy:int, bars*any.x:real, bars*any.y:real, bars*any.left:real,
+      bars*any.top:real, bars*any.fill:real, bars*any.red:real, bars*any.green:real, bars*any.hp:real]
     signature: "(): table"
     summary: "The enemies' health bars: always and bars (enemy, x, y, left, top, fill, red, green, hp)."
   - kind: Query
     name: "battle.markers"
     value: Table
+    max: 2
+    fields: [fighter:int, x:real, y:real]
     signature: "(): table"
     summary: "The 1P and COM markers: fighter (0 the partner, 1 the rival), x and y (percentage)."
   - kind: Query
     name: "battle.stun_signs"
     value: Table
+    max: any
+    fields: [left:real, top:real, width:real, height:real]
     signature: "(): table"
     summary: "The stun signs over the fighters: left, top, width and height (percentage)."
   - kind: Query
     name: "battle.death_countdown"
     value: Table
+    fields: [x:real, y:real, digit:real, digit_scale:real, badge_scale:real, turn:real, palette:real]
     signature: "(): table?"
     summary: "The countdown over the fainted partner (x, y, digit, digit_scale, badge_scale, turn, palette), or nil."
   - kind: Query
     name: "battle.shout"
     value: Table
+    fields: [text_key:key, x:real, y:real, node_x:int, node_y:int, line:int, hop:int, scale:real]
     signature: "(): table?"
     summary: "The player's shout (text_key, x, y, node_x, node_y, line, hop, scale), or nil."
   - kind: Query
     name: "battle.result"
     value: Table
+    fields: [outcome_key:key, lines*any.parts*any:text, lines*any.name_key:key, lines*any.subject_key:key,
+      lines*any.amount:int, stats*6.value:int, stats*6.max:int, stats*6.gain:int, bits:int, money:int,
+      count_delay_frames:int, wait_frames:int]
     signature: "(): table"
     summary: "The end box: outcome_key, lines (parts, name_key, subject_key, amount), stats (value, max, gain), bits, money, count_delay_frames and wait_frames."
   - kind: Query
     name: "battle.match"
     value: Table
+    fields: [shown:bool, name:text, name_y:real, stats:bool, counted:bool, stat*6.label:text, stat*6.value:real,
+      stat*6.width:real, time_up:bool, time_up_label:text, box:bool, partner:text, rival:text, damage_label:text,
+      dealt:real, taken:real, wipe*32:int]
     signature: "(): table"
     summary: "What a cup battle shows on top: shown, name, name_y, stats, counted, stat, time_up, time_up_label, box, partner, rival, damage_label, dealt, taken and wipe."
   - kind: Action

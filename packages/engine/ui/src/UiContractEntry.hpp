@@ -18,7 +18,7 @@ struct UiApiVersion {
 
   friend constexpr auto operator<=>(const UiApiVersion&, const UiApiVersion&) = default;
 };
-inline constexpr UiApiVersion CurrentUiApiVersion{.major = 0, .minor = 55, .patch = 0};
+inline constexpr UiApiVersion CurrentUiApiVersion{.major = 0, .minor = 56, .patch = 0};
 
 // A version as text: "0.9.0".
 [[nodiscard]] std::string uiApiVersionText(UiApiVersion version);
@@ -63,6 +63,30 @@ enum class UiValueKind : std::uint8_t {
   Table,
 };
 
+// A field of what a query gives back: a value, a record with fields of its own, or a list of either
+// with room for at most that many (0: no stated limit).
+struct UiResultField {
+  std::string_view name;
+  UiValueKind value = UiValueKind::Any;
+  // A number without a fraction.
+  bool whole = false;
+  // It may be missing.
+  bool optional = false;
+  bool list = false;
+  // The list's first index is 0, not Lua's 1.
+  bool fromZero = false;
+  std::uint16_t room = 0;
+  std::span<const UiResultField> fields{};
+};
+
+// What a query that gives a table gives: one record or a list of them; no fields for the others.
+struct UiResult {
+  std::span<const UiResultField> fields{};
+  bool optional = false;
+  bool list = false;
+  std::uint16_t room = 0;
+};
+
 // One setting, command or option a screen's documents use. A name may hold placeholders for the
 // parts published one by one: <n> stands for a whole number from 0, <id> for an identifier
 // (letters, digits, underscores), so `player.chart.<n>.level` covers player.chart.0.level...
@@ -80,6 +104,8 @@ struct UiContractEntry {
   std::string_view signature{};
   // An event's settings, separated by spaces, or "@options" for every option of the contract.
   std::string_view source{};
+  // What a query gives back when its value is a Table.
+  UiResult result{};
 };
 
 // Whether a name is one an entry's name covers, placeholders and all.

@@ -112,11 +112,15 @@ entries:
   - kind: Query
     name: "story.textbox"
     value: Table
+    fields: [open:bool, kind:text, size.columns:int, size.rows:int, top:bool, opening:real, origin?.x:real,
+      origin?.y:real, prompt:bool, input:text, page:int, speaker.name:text, speaker.kind:text,
+      rows*any.runs*any.text:text, rows*any.runs*any.color:int, cursor_row:int, cursor_columns:int]
     signature: "(): table"
     summary: "The box: open, kind, size (columns, rows), top, opening, origin, prompt, input, page, speaker (name, kind), rows (each with runs: text, color), cursor_row and cursor_columns."
   - kind: Query
     name: "story.choice"
     value: Table
+    fields: [options*any.text:text, options*any.row:int, cursor:int]
     signature: "(): table?"
     summary: "The visible choice: options (text and row of each) and cursor (from 0); nil without a choice."
   - kind: Action

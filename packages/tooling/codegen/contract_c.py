@@ -10,6 +10,7 @@ import string
 from dataclasses import dataclass
 
 import contract_fields
+import contract_results
 import contract_yaml
 
 KINDS = ("Setting", "Command", "Option", "Argument", "Query", "Action", "Event", "Report")
@@ -144,12 +145,17 @@ def contract_hash(described: list[Described], retired: list[int], sets: dict) ->
     """FNV-1a of what a backend relies on: ids, names, kinds, values, bounds, tiers and the id sets."""
     rows = [f"{d.id}|{d.entry.screen}|{d.entry.kind}|{d.entry.name}|{d.value_kind}|{d.bounds}|{d.tiers}|"
             f"{d.entry.fields.rate}" for d in described]
+    rows += [f"result|{entry_id}|{result}" for entry_id, result in results_of(described)]
     rows += [f"retired|{entry_id}" for entry_id in retired]
     rows += [f"set|{name}|{','.join(found.values)}|{found.maximum}" for name, found in sorted(sets.items())]
     value = FNV_OFFSET
     for byte in "\n".join(rows).encode("utf-8"):
         value = ((value ^ byte) * FNV_PRIME) & 0xFFFFFFFF
     return value
+
+
+def results_of(described: list[Described]) -> list[tuple[int, contract_results.Result]]:
+    return [(d.id, d.entry.result) for d in described if d.entry.result]
 
 
 def t0_entries(described: list[Described]) -> list[Described]:
@@ -188,7 +194,8 @@ def shared_type_lines() -> list[str]:
     return ([f"DWE_UI_V_{kind} = {code}" for code, kind in enumerate(VALUE_KINDS)]
             + [f"DWE_UI_K_{kind.upper()} = {code}" for code, kind in enumerate(KINDS)]
             + [f"DWE_UI_RATE_{rate.upper()} = {code}" for rate, code in RATE_CODES.items()]
-            + [f"DWE_UI_TIER_{tier} = {bit}" for tier, bit in TIER_BITS.items()])
+            + [f"DWE_UI_TIER_{tier} = {bit}" for tier, bit in TIER_BITS.items()]
+            + [f"DWE_UI_RESULT_{flag} = {bit}" for flag, bit in contract_results.FLAGS.items()])
 
 
 def check_shared_types(types_header: str) -> None:
@@ -228,6 +235,7 @@ def desktop_table(described: list[Described], screens: list[str], sets: dict | N
                          for d in with_ids)
     set_array = f"constexpr dwe_ui_id_set IdSets[]{{\n{set_rows}}};\n\n" if sets else ""
     entry_array = f"constexpr dwe_ui_entry_sets EntrySets[]{{\n{entry_sets}}};\n\n" if with_ids else ""
+    results = contract_results.c_tables(results_of(described), sorted(sets))
     return f"""// {GENERATED}.
 #include "dwe_ui_contract.h"
 
@@ -239,12 +247,12 @@ constexpr dwe_ui_entry_desc Entries[]{{
 constexpr const char* Screens[]{{
 {names}}};
 
-{set_values}{set_array}{entry_array}}} // namespace
+{set_values}{set_array}{entry_array}{results.arrays}}} // namespace
 
 extern "C" const dwe_ui_contract dwe_ui_contract_table{{
     sizeof(dwe_ui_contract), DWE_UI_CONTRACT_HASH, DWE_UI_CONTRACT_ENTRY_COUNT, Entries,
     DWE_UI_CONTRACT_SCREEN_COUNT, Screens, {len(sets)}, {"IdSets" if sets else "nullptr"}, {len(with_ids)},
-    {"EntrySets" if with_ids else "nullptr"}}};
+    {"EntrySets" if with_ids else "nullptr"}, {results.members}}};
 """
 
 

@@ -25,6 +25,42 @@ std::string_view valueKey(UiValueKind value) {
   return "";
 }
 
+std::string jsonFields(std::span<const UiResultField> fields);
+
+// What a result and a field share: a list, its most items and whether it may be missing.
+template <class Shape>
+std::string jsonShape(const Shape& shape) {
+  std::string text;
+  if (shape.list) {
+    text += ", \"list\": true";
+  }
+  if (shape.room != 0) {
+    text += std::format(", \"max\": {}", shape.room);
+  }
+  if (shape.optional) {
+    text += ", \"optional\": true";
+  }
+  return text;
+}
+
+std::string jsonField(const UiResultField& field) {
+  return std::format("{{\"name\": {}, \"value\": {}{}{}{}{}}}", jsonString(field.name),
+                     jsonString(field.whole ? "integer" : valueKey(field.value)), jsonShape(field),
+                     field.fromZero ? ", \"first\": 0" : "", field.fields.empty() ? "" : ", ",
+                     jsonFields(field.fields));
+}
+
+std::string jsonFields(std::span<const UiResultField> fields) {
+  if (fields.empty()) {
+    return {};
+  }
+  std::string text = "\"fields\": [";
+  for (std::size_t at = 0; at < fields.size(); ++at) {
+    text += (at == 0 ? "" : ", ") + jsonField(fields[at]);
+  }
+  return text + "]";
+}
+
 std::string jsonEntry(const UiContractEntry& entry, bool first) {
   std::string extra;
   if (!entry.signature.empty()) {
@@ -32,6 +68,10 @@ std::string jsonEntry(const UiContractEntry& entry, bool first) {
   }
   if (!entry.source.empty()) {
     extra += std::format(", \"source\": {}", jsonString(entry.source));
+  }
+  if (!entry.result.fields.empty()) {
+    extra += std::format(", \"result\": {{{}{}}}", jsonFields(entry.result.fields),
+                         jsonShape(entry.result));
   }
   return std::format("{}\n      {{\"name\": {}, \"kind\": {}, \"value\": {}, \"summary\": {}{}}}",
                      first ? "" : ",", jsonString(entry.name),

@@ -19,6 +19,7 @@ from pathlib import Path
 import contract_c
 import contract_fields
 import contract_ids
+import contract_results
 import contract_ts
 import contract_yaml
 
@@ -45,6 +46,7 @@ class Entry:
     signature: str = ""
     source: str = ""
     fields: contract_fields.Fields = contract_fields.Fields()
+    result: contract_results.Result | None = None
 
 
 @dataclass(frozen=True)
@@ -69,10 +71,12 @@ def read_entry(path: Path, screen: str, fields: object, sets: dict | None = None
     value = fields.get("value", "Table" if kind == "Event" else "None")
     if kind not in KINDS or value not in VALUES:
         fail(f"{path}: {fields['name']} has kind {kind} and value {value}; kinds are {KINDS}, values {VALUES}")
-    typed = contract_fields.read_fields(f"{path}: {fields['name']}", kind, fields["name"], value, fields,
-                                        sets or {}, screen_tiers)
-    return Entry(screen, kind, fields["name"], value, fields["summary"], fields.get("signature", ""),
-                 fields.get("source", ""), typed)
+    where = f"{path}: {fields['name']}"
+    signature = fields.get("signature", "")
+    typed = contract_fields.read_fields(where, kind, fields["name"], value, fields, sets or {}, screen_tiers)
+    result = contract_results.read_result(where, kind, value, signature, fields, sets or {})
+    return Entry(screen, kind, fields["name"], value, fields["summary"], signature, fields.get("source", ""), typed,
+                 result)
 
 
 def read_screen(path: Path, sets: dict | None = None) -> list[Entry]:
@@ -206,11 +210,14 @@ def cpp_entry(entry: Entry) -> str:
         parts.append(f".signature = {cpp_string(entry.signature)}")
     if entry.source:
         parts.append(f".source = {cpp_string(entry.source)}")
+    if entry.result:
+        parts.append(f".result = {contract_results.cpp_result(entry.name, entry.result)}")
     return "    {" + ", ".join(parts) + "},\n"
 
 
 def cpp_table(entries: list[Entry]) -> str:
     rows = "".join(cpp_entry(entry) for entry in entries)
+    fields = "".join(contract_results.cpp_fields(entry.name, entry.result) for entry in entries if entry.result)
     return f"""// {GENERATED}.
 #include "UiContract.hpp"
 
@@ -225,8 +232,10 @@ namespace {{
 
 using ui::UiContractEntry;
 using ui::UiContractKind;
+using ui::UiResultField;
 using ui::UiValueKind;
 
+{fields}
 constexpr std::array<UiContractEntry, {len(entries)}> GameEntries{{{{
 {rows}}}}};
 

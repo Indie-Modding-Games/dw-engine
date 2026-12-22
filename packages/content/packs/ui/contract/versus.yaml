@@ -262,56 +262,74 @@ entries:
   - kind: Query
     name: "versus.state"
     value: Table
+    fields: [view:text, cursor:int, battles:int, round:int, clock:int, side:int, wins*2:int, stalled:bool,
+      leave_asked:bool, blink:bool, arena?:text]
     signature: "(): table"
     summary: "The view, the cursor, the series' battles and, in a battle: round, clock, side (the player's side), wins, stalled, leave_asked, blink and arena (what the arena shows, or nil without one)."
   - kind: Query
     name: "versus.setup"
     value: Table
+    fields: [series:int, series_count:int, arena:int, arena_row:int, arenas:int]
     signature: "(): table"
     summary: "The host's setup: series and series_count, arena, arena_row and arenas."
   - kind: Query
     name: "versus.connection"
     value: Table
+    fields: [stage:text, code:text]
     signature: "(): table"
     summary: "The connection: stage (creating, waiting, connecting) and code (the room code)."
   - kind: Query
     name: "versus.entry"
     value: Table
+    fields: [typed:text, bad:bool]
     signature: "(): table"
     summary: "The code typed (typed) and whether the last one was not valid (bad)."
   - kind: Query
     name: "versus.saves"
     value: Table
+    max: any
+    fields: [player:text, nickname:text, partners:int, usable:bool]
     signature: "(): table"
     summary: "The saves: player, nickname, partners and usable."
   - kind: Query
     name: "versus.lineup"
     value: Table
+    fields: [partners*any.name:text, partners*any.species_key:key, partners*any.stats:text,
+      partners*any.picked:bool, picks*any:text]
     signature: "(): table"
     summary: "The partners (name, species_key, stats, picked) and the chosen ones (picks, their names)."
   - kind: Query
     name: "versus.fighters"
     value: Table
+    max: 2
+    fields: [hp:int, max_hp:int, mp:int, max_mp:int, segments:int, finisher_ready:bool, hover:int, icons*any:text,
+      icon_images*any:text, command_key:key]
     signature: "(): table"
     summary: "The two sides, the host first: hp, max_hp, mp, max_mp, segments, finisher_ready, hover, icons (the strip), icon_images (an added specialty's image per icon, or \"\") and command_key (the command pointed at)."
   - kind: Query
     name: "versus.log"
     value: Table
+    max: 4
+    fields: [key:key, who:text, what_key:key, amount:int]
     signature: "(): table"
     summary: "What has happened, the latest last: key, who, what_key and amount."
   - kind: Query
     name: "versus.results"
     value: Table
+    fields: [rounds*any:text, winner:text]
     signature: "(): table"
     summary: "The battles played (rounds: won, lost, draw) and the series' winner (winner)."
   - kind: Query
     name: "versus.score"
     value: Table
+    fields: [round:int, offset:int, flash:bool, black:real, results*any:text, sides*2.wins:int, sides*2.losses:int,
+      sides*2.faces*any:int]
     signature: "(): table"
     summary: "The score screen: round, offset, flash, black, results and sides (wins, losses, faces)."
   - kind: Query
     name: "versus.error"
     value: Table
+    fields: [key:key, detail:text]
     signature: "(): table"
     summary: "Why it stopped: key (text key) and detail."
   - kind: Action

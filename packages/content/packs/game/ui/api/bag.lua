@@ -37,6 +37,7 @@ local fields = {
   icon = "",
   icon_rect = "",
   favorite = false,
+  care = "",
 }
 
 -- One field of a slot (from 0) as published, or its fallback.

@@ -26,7 +26,7 @@ static_assert(offsetof(dwe_ui_host, user) == 16);
 static_assert(offsetof(dwe_ui_backend_api, info) == 8);
 static_assert(offsetof(dwe_ui_frame_api, event) == 8);
 static_assert(offsetof(dwe_ui_screen_api, open) == 8);
-static_assert(Abi == 0x10001U);
+static_assert(Abi == 0x10002U);
 
 TEST_CASE("a key packs into one number and back") {
   const dwe_ui_key key{.entry = 1163, .index = {3, 0, 65535}};
@@ -50,16 +50,9 @@ TEST_CASE("an owned value keeps its text after the view it came from is gone") {
 }
 
 TEST_CASE("a host refuses a backend of another ABI major, missing caps or another contract") {
-  const dwe_ui_contract contract{.size = sizeof(dwe_ui_contract),
-                                 .hash = 7,
-                                 .entry_count = 0,
-                                 .entries = nullptr,
-                                 .screen_count = 0,
-                                 .screens = nullptr,
-                                 .id_set_count = 0,
-                                 .id_sets = nullptr,
-                                 .entry_sets_count = 0,
-                                 .entry_sets = nullptr};
+  dwe_ui_contract contract{};
+  contract.size = sizeof(contract);
+  contract.hash = 7;
   dwe_ui_host host{};
   host.abi = Abi;
   host.caps = DWE_UI_CAP_FILES;
