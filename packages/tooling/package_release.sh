@@ -17,7 +17,7 @@
 #   --packs-from         android-aarch64 only: the desktop package (dwe-beta-*.tar.xz) whose cooked
 #   packs
 #                        the package takes; its commit and extractor version are the package's too
-#   --version            the release's version (default <CMake version>-beta.<commits on HEAD>)
+#   --version            the release's version (default what ci/release.py version says)
 #   --commit             the commit game-manifest.json names (default the package's VERSION): CI
 #                        builds from a tree and names main's commit only when it publishes
 #   --extractor-version  for a tarball without an EXTRACTOR_VERSION file (older packages)
@@ -144,9 +144,7 @@ if [[ "$platform" != "$packs_only_platform" ]]; then
   done
 fi
 if [[ -z "$version" ]]; then
-  pattern='s/^project(dwe VERSION \([0-9.]*\).*/\1/p'
-  cmake_version="$(sed -n "$pattern" "$root/CMakeLists.txt" | sed -n 1p)"
-  version="${cmake_version:-0.0.0}-beta.$(git -C "$root" rev-list --count HEAD)"
+  version="$(python3 "$root/packages/tooling/ci/release.py" version)"
 fi
 
 package="$out/dwe-game-$version-$platform.tar.xz"

@@ -13,7 +13,7 @@
 
 dwe is a native C++26 reimplementation of the game, built for PC and modding. It keeps the original game's look and
 behavior on a new engine, with editable content packs and Lua scripting. The whole original story is playable from the
-title screen to the credits; the project is in closed beta. `dwe` is a working name.
+title screen to the credits; the project is in preview, on its way to 1.0.0. `dwe` is a working name.
 
 No original assets, code or data are distributed. Each player supplies their own disc, and the `dwx` tool converts
 it locally. See the [asset policy](https://indie-modding-games.github.io/dw-engine/legal/assets). This is an

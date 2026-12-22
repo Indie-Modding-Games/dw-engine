@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """The release workflows' decisions (.github/workflows/release.yml and promote.yml).
 
-  version [--count N]       the version of a build of HEAD: <CMakeLists.txt's version>-beta.<N>,
-                            N the commits on HEAD (main only grows, one commit per merged pull
-                            request, so every build of main has a higher N)
+  version [--count N]       the version of a build of HEAD: <CMakeLists.txt's version>-preview.<N>
+                            below 1.0.0 and -release.<N> from it on, N the commits on HEAD (main
+                            only grows, one commit per merged pull request, so every build of main
+                            has a higher N)
   newer <a> <b>             succeeds when version a is above version b (semver order)
   notes                     the release notes in Spanish, from GitHub's generated notes
 
@@ -54,7 +55,8 @@ def build_version(cmake_lists: str, count: int) -> str:
     match = PROJECT_VERSION.search(cmake_lists)
     if not match:
         raise ValueError("CMakeLists.txt has no project(dwe VERSION x.y.z)")
-    return f"{match.group(1)}-beta.{count}"
+    stage = "preview" if match.group(1).startswith("0.") else "release"
+    return f"{match.group(1)}-{stage}.{count}"
 
 
 def spanish_notes(kind: str, version: str, commit: str, generated: str, tag: str = "") -> str:

@@ -57,6 +57,12 @@ class Files(unittest.TestCase):
         self.assertEqual(release_files.orphan_tags(gh, "o/r", "v0.1.0-beta.10", keep=5),
                          ["v0.1.0-beta.7", "v0.1.0-beta.9"])
 
+    def test_orphan_tags_stay_in_their_series(self):
+        refs = "refs/tags/v1.0.0-release.8\nrefs/tags/v1.0.0-preview.9\nrefs/tags/v1.0.0-release.10\n"
+        gh = Recorder({"api repos/o/r/git/matching-refs": refs, "release list": ""})
+        self.assertEqual(release_files.orphan_tags(gh, "o/r", "v1.0.0-release.10", keep=5), ["v1.0.0-release.8"])
+        self.assertIn("repos/o/r/git/matching-refs/tags/v1.0.0-release.", gh.calls[0])
+
     def test_the_command_deletes_them_only_when_asked(self):
         gh = Recorder({"api repos/o/r/git/matching-refs": "refs/tags/v0.1.0-beta.9\n", "release list": ""})
         release_files.main(["orphan-tags", "--before", "v0.1.0-beta.10"], gh, ENV)

@@ -24,11 +24,30 @@ The repository is public, so the Actions minutes (macOS ones too) cost nothing.
 
 ### The versions
 
-- The game's version is `<CMakeLists.txt version>-beta.<N>`, with `N` the number of commits on `main`
-  (`packages/tooling/ci/release.py version`). Each merged pull request adds one commit (*squash* merge), so each
-  version from `main` has a greater `N` than the previous one. The tag is `v<version>`, for example `v0.1.0-beta.1031`.
-- The `CMakeLists.txt` version (`project(dwe VERSION 0.1.0 ...)`) only changes by hand, in a pull request, to
-  start another series (`0.2.0-beta.<N>` comes after all the `0.1.0-beta.*`).
+The game's version is **Major.Minor.Patch.Commit**: `1.2.3.1450` is Major 1, Minor 2, Patch 3, commit 1450.
+
+| Number | Goes up when | Then |
+|---|---|---|
+| **Major** | A new expansion opens to players, or something old stops working: saves or mods of the previous version cannot be used as they are | Minor and Patch go back to 0 |
+| **Minor** | There is something new to play or use: maps, species, a mode, a system, a screen, an option, a language | Patch goes back to 0 |
+| **Patch** | Nothing new, only what was there made better: bugs, balance, speed, texts, retouched art | |
+| **Commit** | Alone, with each pull request merged into `main` | Never goes back to 0 |
+
+- **It is compared with the last stable version, and goes up once.** The first pull request after a stable version raises
+  the number of what it brings; the next ones of that kind or smaller leave it alone. If something bigger arrives before
+  the next stable version, that number goes up instead and the ones to its right go back to 0 (1.0.1 → 1.1.0).
+- **The biggest change decides.** A new map and ten fixes are a Minor.
+- **Documentation, tests, CI and refactors raise nothing.** Neither does promoting a test version to stable: it is the
+  same build with the same number.
+- **Before the launch it stays at 0.9.0** and only Commit grows. The launch, with everything in progress finished and
+  tried, is 1.0.0.
+- **Online play needs the same Major.Minor.Patch** and the same content on both
+  sides; Commit may differ.
+- Major, Minor and Patch are changed by hand, in the pull request that needs it: `project(dwe VERSION 0.9.0 ...)` in
+  `CMakeLists.txt`. Commit is the number of commits on `main` (`packages/tooling/ci/release.py version`).
+- Tags, files and manifests spell it for semantic versioning, `0.9.0-preview.1210` before 1.0.0 and
+  `1.0.0-release.1310` from it on, with a `v` in the tag. The launcher shows `0.9.0.1210`. Versions up to
+  `0.1.0-beta.1201` are from before these rules.
 - The programs do not carry the channel inside: the stable version is the same prerelease already tried, with the same
   files, signatures and manifests. That is why a player on the "Testing" channel does not download anything again when
   that version becomes stable, and one on the "Stable" channel receives exactly what was tried.

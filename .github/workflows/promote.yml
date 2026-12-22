@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Tag of the tested prerelease (for example v0.1.0-beta.1031)
+        description: Tag of the tested prerelease (for example v0.9.0-preview.1210)
         required: true
 
 permissions:
@@ -45,8 +45,8 @@ jobs:
       - name: Check the release
         id: release
         run: |
-          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]] || {
-            echo "Expected the tag of a prerelease, like v0.1.0-beta.1031, not $TAG" >&2
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-(beta|preview|release)\.[0-9]+$ ]] || {
+            echo "Expected the tag of a prerelease, like v0.9.0-preview.1210, not $TAG" >&2
             exit 1
           }
           info="$(gh release view "$TAG" --json isDraft,isPrerelease --jq '"\(.isDraft) \(.isPrerelease)"')" || {

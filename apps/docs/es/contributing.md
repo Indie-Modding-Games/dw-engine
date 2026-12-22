@@ -71,6 +71,7 @@
   `packages/tooling/dev.sh test --filter <paquete>` los de uno ([compilar y probar un paquete](getting-started/setup.md#compilar-y-probar-un-paquete));
 - el lanzador que distribuye solo cambia con `packages/tooling/package/launcher-version`
   ([Sacar un lanzador nuevo](modules/apps/launcher.md#sacar-un-lanzador-nuevo));
+- sube la versión cuando lo que trae lo pide ([Las versiones](modules/apps/launcher.md#las-versiones));
 - trae tests del comportamiento que cambia;
 - **actualiza `apps/docs/`** si cambia la arquitectura, una API, un formato o una regla;
 - trae un ADR si toma una decisión de arquitectura (ver [cómo funcionan los ADR](adr/index.md));
