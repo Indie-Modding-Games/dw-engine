@@ -5,8 +5,10 @@
 
 #include <doctest/doctest.h>
 
+#include <cstdint>
 #include <filesystem>
 #include <format>
+#include <initializer_list>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -29,7 +31,9 @@ inline std::string gamePackFile(std::string_view path) {
 // VFS points into it.
 class PatchPacks {
 public:
-  PatchPacks(std::string_view script, std::string_view standIn, std::string_view patch) {
+  // `mod` is the text of a mod's story patch over them; none without it.
+  PatchPacks(std::string_view script, std::string_view standIn, std::string_view patch,
+             std::string_view mod = {}) {
     memory_.addFile("base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\n");
     memory_.addFile(std::format("base/story/{}", script), std::string{standIn});
     memory_.addFile("game/pack.yaml", "id: game\nversion: 0.1.0\nlayer: base\npriority: 1\n");
@@ -40,6 +44,11 @@ public:
                                                     .root = std::string{root},
                                                     .fillsGaps = false,
                                                     .origin = dwe::assets::PackOrigin::Engine});
+    }
+    if (!mod.empty()) {
+      memory_.addFile("mod/pack.yaml", "id: mod\nversion: 1.0.0\nlayer: mods\napi: \"1.x\"\n");
+      memory_.addFile("mod/story/patches/mod.lua", std::string{mod});
+      locations.push_back({.fileSystem = &memory_, .root = "mod"});
     }
     auto vfs = dwe::assets::VirtualFileSystem::mount(locations);
     REQUIRE_MESSAGE(vfs.has_value(), story_play::errorText(vfs));
@@ -57,5 +66,17 @@ private:
   dwe::assets::MemoryFileSystem memory_;
   std::unique_ptr<dwe::assets::VirtualFileSystem> files_;
 };
+
+// Records `calls` in place of the engine's, and answers every menu with `choice`.
+inline void publishTalk(story_play::StoryPlay& play, std::initializer_list<std::string_view> calls,
+                        std::int64_t choice) {
+  for (const std::string_view call : calls) {
+    REQUIRE(play.vm().api().publish(dwe::session::StoryNamespace, call,
+                                    story_play::recordedCall(play.recorder(), std::string{call})));
+  }
+  REQUIRE(
+      play.vm().api().publish(dwe::session::StoryNamespace, "set_selection",
+                              story_play::recordedCall(play.recorder(), "set_selection", choice)));
+}
 
 } // namespace story_patch

@@ -209,7 +209,7 @@ private:
       at_ += 2;
       return {};
     }
-    if (std::string_view{"(){}[]=<>,.;-"}.contains(c)) {
+    if (std::string_view{"(){}[]=<>,.;-+"}.contains(c)) {
       push(TokenKind::Symbol, std::string(1, c));
       ++at_;
       return {};

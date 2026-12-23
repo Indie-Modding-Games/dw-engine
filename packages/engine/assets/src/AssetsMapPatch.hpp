@@ -53,6 +53,7 @@ core::Result<void> checkMapPatch(std::string_view yaml);
 // The sections a patch has: what parts of the map's data it changes.
 struct MapPatchSections {
   bool camera = false;
+  bool regions = false;
   bool lights = false;
   bool warps = false;
   bool npcs = false;
@@ -62,7 +63,7 @@ struct MapPatchSections {
   // Whether the patch changes nothing but the collision (an empty patch too): such a change takes
   // effect without entering the map again.
   [[nodiscard]] bool onlyCollision() const {
-    return !camera && !lights && !warps && !npcs && !objects;
+    return !camera && !regions && !lights && !warps && !npcs && !objects;
   }
 };
 

@@ -7,6 +7,9 @@
 
 #include <algorithm>
 #include <format>
+#include <ranges>
+#include <set>
+#include <string_view>
 #include <utility>
 
 namespace dwe::session {
@@ -64,6 +67,42 @@ std::vector<SavedPack> savedPacksOf(const game::save::SaveFile& file) {
     return {};
   }
   return parseSavedPacks(section->second.state).value_or(std::vector<SavedPack>{});
+}
+
+std::vector<std::string> packsUnknownTo(const game::save::SaveFile& file,
+                                        const assets::VirtualFileSystem& files) {
+  const std::vector<SavedPack> saved = savedPacksOf(file);
+  const auto packs = files.packs() | std::views::transform(&assets::MountedPack::manifest);
+
+  // A pack may stand below one it needs (priorities), so both sets grow until nothing is added.
+  std::set<std::string_view> played;
+  const auto play = [&](const assets::PackManifest& pack) {
+    if (!played.contains(pack.id) && !std::ranges::contains(saved, pack.id, &SavedPack::id)) {
+      return false;
+    }
+    const std::size_t before = played.size();
+    played.insert(pack.id);
+    for (const assets::PackDependency& needed : pack.dependencies) {
+      played.insert(needed.id);
+    }
+    return played.size() > before;
+  };
+  while (std::ranges::count_if(packs, play) > 0) {
+  }
+  std::set<std::string_view> unknown;
+  const auto leave = [&](const assets::PackManifest& pack) {
+    const bool leaves =
+        (pack.expansion && !played.contains(pack.id)) ||
+        std::ranges::any_of(pack.dependencies, [&unknown](const assets::PackDependency& needed) {
+          return unknown.contains(needed.id);
+        });
+    return leaves && unknown.insert(pack.id).second;
+  };
+  while (std::ranges::count_if(packs, leave) > 0) {
+  }
+  return packs | std::views::transform(&assets::PackManifest::id) |
+         std::views::filter([&unknown](const std::string& id) { return unknown.contains(id); }) |
+         std::ranges::to<std::vector<std::string>>();
 }
 
 bool dropPlaceOffMountedMaps(std::optional<FieldPlace>& place,

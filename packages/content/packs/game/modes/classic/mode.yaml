@@ -25,6 +25,12 @@ options:
   choose_egg_after_lives_lost: false
   # The boosted techniques change the original's battle balance.
   boosted_techniques: false
+  # The card shops sell the original's cards and nothing else.
+  card_shop: false
+  # A won battle gives the original's bits.
+  battle_bits: x1
+  # The shops and the merit exchange keep the original's prices, with the trades that can be repeated for a profit.
+  fair_trades: false
   # The roaming rares appear at the original's chance.
   roaming_rare_chance: original
   # The skin's own need bubble, as the original draws it.

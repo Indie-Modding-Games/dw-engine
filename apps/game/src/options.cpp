@@ -358,6 +358,8 @@ bool readFlag(Options& options, std::string_view argument) {
     options.checkSystem = true;
   } else if (argument == TuningOption) {
     options.tuning = true;
+  } else if (argument == SavePacksOption) {
+    options.savePacks = true;
   } else if (argument == SafeUiOption) {
     options.safeUi = true;
   } else if (argument == CompatibleOption) {

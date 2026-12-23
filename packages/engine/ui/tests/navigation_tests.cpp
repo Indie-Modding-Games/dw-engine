@@ -48,6 +48,13 @@ input::InputState withGamepad() {
   return input;
 }
 
+auto keyPresser(Navigation& navigation, input::InputState& input) {
+  return [&](platform::KeyCode key) {
+    input.handle(platform::KeyChanged{.key = key, .down = true, .repeat = false});
+    return tick(navigation, input);
+  };
+}
+
 } // namespace
 
 TEST_CASE("keys, the stick and the pad's D-pad step: the arrows navigate, the D-pad picks a "
@@ -82,14 +89,12 @@ TEST_CASE("keys, the stick and the pad's D-pad step: the arrows navigate, the D-
 
 static_assert(static_cast<int>(NavCommand::BattleTarget) == DWE_UI_NAV_BATTLE_TARGET);
 static_assert(static_cast<int>(NavCommand::CardMenu) == DWE_UI_NAV_CARD_MENU);
+static_assert(static_cast<int>(NavCommand::MapBack) == DWE_UI_NAV_MAP_BACK);
 
 TEST_CASE("the card duel's keys and pad buttons") {
   Navigation navigation;
   input::InputState input = withGamepad();
-  const auto press = [&](platform::KeyCode key) {
-    input.handle(platform::KeyChanged{.key = key, .down = true, .repeat = false});
-    return tick(navigation, input);
-  };
+  const auto press = keyPresser(navigation, input);
   CHECK(std::ranges::contains(press(input::keys::D), NavCommand::CardCharge));
   CHECK(std::ranges::contains(press(input::keys::C), NavCommand::CardRedraw));
   CHECK(std::ranges::contains(press(input::keys::V), NavCommand::CardLook));
@@ -97,6 +102,23 @@ TEST_CASE("the card duel's keys and pad buttons") {
   input.handle(platform::GamepadButtonChanged{
       .id = NavigationPad, .button = GamepadButton::West, .down = true});
   CHECK(std::ranges::contains(tick(navigation, input), NavCommand::CardLook));
+}
+
+TEST_CASE("the world map's keys and pad buttons") {
+  Navigation navigation;
+  input::InputState input = withGamepad();
+  const auto press = keyPresser(navigation, input);
+  CHECK(std::ranges::contains(press(input::keys::Equals), NavCommand::MapZoomIn));
+  CHECK(std::ranges::contains(press(input::keys::PageDown), NavCommand::MapZoomOut));
+  CHECK(std::ranges::contains(press(input::keys::H), NavCommand::MapHome));
+  CHECK(std::ranges::contains(press(input::keys::G), NavCommand::MapGoal));
+  CHECK(std::ranges::contains(press(input::keys::B), NavCommand::MapSearch));
+  CHECK(std::ranges::contains(press(input::keys::L), NavCommand::MapLegend));
+  CHECK(std::ranges::contains(press(input::keys::Escape), NavCommand::MapBack));
+  CHECK(press(input::keys::SystemBack) == std::vector{NavCommand::MapBack});
+  input.handle(platform::GamepadAxisMoved{
+      .id = NavigationPad, .axis = GamepadAxis::RightTrigger, .value = 1.0F});
+  CHECK(std::ranges::contains(tick(navigation, input), NavCommand::MapZoomIn));
 }
 
 TEST_CASE("confirm, cancel and menu come from every device") {
@@ -109,7 +131,7 @@ TEST_CASE("confirm, cancel and menu come from every device") {
   input.handle(platform::KeyChanged{.key = input::keys::LeftCtrl, .down = true, .repeat = false});
   CHECK(tick(navigation, input) == std::vector{NavCommand::Cancel});
   input.handle(platform::KeyChanged{.key = input::keys::Tab, .down = true, .repeat = false});
-  CHECK(tick(navigation, input) == std::vector{NavCommand::Menu});
+  CHECK(tick(navigation, input) == std::vector{NavCommand::Menu, NavCommand::MapFriend});
 
   input.handle(platform::GamepadButtonChanged{
       .id = NavigationPad, .button = GamepadButton::South, .down = true});
@@ -119,7 +141,7 @@ TEST_CASE("confirm, cancel and menu come from every device") {
   CHECK(tick(navigation, input) == std::vector{NavCommand::Cancel});
   input.handle(platform::GamepadButtonChanged{
       .id = NavigationPad, .button = GamepadButton::North, .down = true});
-  CHECK(tick(navigation, input) == std::vector{NavCommand::Menu});
+  CHECK(tick(navigation, input) == std::vector{NavCommand::Menu, NavCommand::MapGoal});
   // Held buttons do not repeat.
   CHECK(tick(navigation, input).empty());
 }
@@ -144,8 +166,8 @@ TEST_CASE("Q and E, and the pad's shoulders, step a page's tabs once per press")
   CHECK(tick(navigation, input) == std::vector{NavCommand::TabPrevious, NavCommand::CardCharge});
   input.handle(platform::GamepadButtonChanged{
       .id = NavigationPad, .button = GamepadButton::RightShoulder, .down = true});
-  CHECK(tick(navigation, input) ==
-        std::vector{NavCommand::TabNext, NavCommand::BattleTarget, NavCommand::CardRedraw});
+  CHECK(tick(navigation, input) == std::vector{NavCommand::TabNext, NavCommand::BattleTarget,
+                                               NavCommand::CardRedraw, NavCommand::MapFriend});
   CHECK(actionOf(NavCommand::TabPrevious) == "tab_previous");
   CHECK(actionOf(NavCommand::TabNext) == "tab_next");
 }

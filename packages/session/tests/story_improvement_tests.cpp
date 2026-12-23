@@ -193,6 +193,10 @@ TEST_CASE("routine 261 tells a story patch whether a story improvement is on") {
   scenes.setup.improvementsOff.insert(StoryImprovement::WhamonInWater);
   CHECK(ask(Whamon) == 0);
   CHECK(ask(Zone) == 1);
+  constexpr auto Additions = static_cast<std::int32_t>(StoryImprovement::Additions);
+  CHECK(ask(Additions) == 1);
+  scenes.setup.setImprovement(StoryImprovement::Additions, false);
+  CHECK(ask(Additions) == 0);
   // An improvement the engine does not know is off.
   CHECK(ask(0) == 0);
   CHECK(ask(99) == 0);

@@ -251,3 +251,22 @@ TEST_CASE("the developer switches a player turned on go off once, when they leav
   CHECK_FALSE(untouched.app.freeExploration.has_value());
   CHECK_FALSE(untouched.app.devTools.has_value());
 }
+
+TEST_CASE("only one who played before the two styles is told of them, and once") {
+  dwe::app::UserSettings fresh;
+  dwe::app::markStylesTold(fresh);
+  CHECK(fresh.app.stylesTold == true);
+
+  auto played = dwe::app::parseUserSettings("dev_options_moved: true\n");
+  REQUIRE(played.has_value());
+  dwe::app::markStylesTold(*played);
+  CHECK(played->app.stylesTold == false);
+
+  played->app.stylesTold = true;
+  const auto text = dwe::app::formatUserSettings(*played);
+  REQUIRE(text.has_value());
+  auto told = dwe::app::parseUserSettings(*text);
+  REQUIRE(told.has_value());
+  dwe::app::markStylesTold(*told);
+  CHECK(told->app.stylesTold == true);
+}

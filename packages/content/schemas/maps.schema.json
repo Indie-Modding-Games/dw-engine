@@ -27,7 +27,8 @@
           "loading_name": { "description": "Index into map_names.", "type": "integer" },
           "concave": { "description": "Battles here leave out the NPCs with a wall on the straight line from the player or the partner, as on the original's concave screens (battle.yaml: joining.concave_maps).", "type": "boolean" },
           "mist": { "description": "The field draws the mist here as on the original's mist screens; the map's art needs the mist layer.", "type": "boolean" },
-          "arena": { "description": "The tournament arena (tournament.yaml: arena.arenas, from 0) a cup on this map is fought in.", "type": "integer", "minimum": 0 }
+          "arena": { "description": "The tournament arena (tournament.yaml: arena.arenas, from 0) a cup on this map is fought in.", "type": "integer", "minimum": 0 },
+          "climate": { "description": "The weather area the map belongs to (field/weather.yaml: the id of one of its areas), whatever that file's lists say. A map with a fixed time of day has no weather all the same.", "type": "string", "pattern": "^[a-z0-9_]+$" }
         }
       }
     },

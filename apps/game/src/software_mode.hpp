@@ -22,6 +22,8 @@ inline constexpr double SoftwareNoticeSeconds = 12.0;
 // (apps/docs/architecture/graphics-diagnosis.md).
 inline constexpr std::string_view GraphicsReasonVariable = "DWE_GRAPHICS_REASON";
 inline constexpr std::string_view NoticeKindSetting = "software_notice.kind";
+// The kind that tells of the two styles instead (StyleNotice.hpp).
+inline constexpr std::string_view StylesNoticeKind = "styles";
 inline constexpr std::string_view NoticeReasonSetting = "software_notice.reason";
 inline constexpr std::array<std::string_view, 6> NoticeParams{"gpu",    "adapter", "dedicated",
                                                               "driver", "minimum", "api"};

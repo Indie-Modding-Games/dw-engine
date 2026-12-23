@@ -90,6 +90,8 @@ schemas:
     - rules/*/training
   ruleset_inventory:
     - rules/*/inventory
+  world_chart:
+    - world_map/chart
   localization:
     - localization/*/*
   ui_text_font:
@@ -138,6 +140,8 @@ schemas:
     - rules/*/shop_job
   ruleset_card_duel:
     - rules/*/card_duel
+  ruleset_card_market:
+    - rules/*/card_market
   ruleset_poop_care:
     - rules/*/poop_care
   ruleset_player_tools:

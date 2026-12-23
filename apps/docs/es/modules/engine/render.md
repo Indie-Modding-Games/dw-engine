@@ -15,6 +15,7 @@ El render del juego, encima de `rhi`. Ver [render.md](../../architecture/render.
   frame vacío esperaba para siempre, y con ella toda textura nueva (glifos, el minimapa, texturas de modelos). Una
   escritura mayor que la memoria del frame menos la reserva se pone en cola en bandas de filas de medio frame
   (`textureBands`, `textureBandRows`), así una textura de cualquier tamaño sube en pocos frames.
+  `createPackedTexture` (`<PackedTexture.hpp>`) recibe niveles hechos de antemano, como los BC7, y los copia al momento.
   `textureWritePending` dice si una textura aún tiene una copia esperando. `setMultisampling` dibuja el pase de
   escena con 4 muestras por píxel (el ajuste `antialiasing`; [nitidez](../../architecture/render.md#nitidez-suavizado-de-bordes-y-texturas-de-modelos)).
 - `FrameDesc::textureScenes`: escenas que se dibujan en una textura propia (`sceneTextures().create`) antes de los pases

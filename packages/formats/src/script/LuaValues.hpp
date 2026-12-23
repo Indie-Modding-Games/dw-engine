@@ -3,6 +3,7 @@
 #include <ScriptDisassembly.hpp>
 #include <ScriptListing.hpp>
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <map>
@@ -20,6 +21,8 @@ namespace dwe::formats::script::lua {
 inline constexpr std::string_view RoutinesTable = "routines";
 inline constexpr std::string_view StoryTable = "story";
 inline constexpr std::string_view EndedName = "ENDED";
+// The names of story's that the modules give locals of (lua_emitter.hpp).
+inline constexpr std::array<std::string_view, 3> StoryConstants = {EndedName, "PLAYER", "PARTNER"};
 inline constexpr std::string_view CancelClosesChoiceName = "cancel_closes_choice";
 inline constexpr std::string_view RoutinePrefix = "at_";
 

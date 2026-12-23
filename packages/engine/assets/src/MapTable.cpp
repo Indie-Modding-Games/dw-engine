@@ -29,7 +29,7 @@ MapEntry readEntry(YamlReader& reader, const YamlNode& node) {
                          {"id", EntryIndexKey, "filename", "images_8bpp", "images_4bpp", "flags",
                           "sound_id", "fixed_time_of_day", "has_npcs", "doors", "toilet",
                           "loading_name"},
-                         {"concave", "mist", "arena"})) {
+                         {"concave", "mist", "arena", "climate"})) {
     return {};
   }
   const auto integer = integerFields(reader, node);
@@ -37,6 +37,7 @@ MapEntry readEntry(YamlReader& reader, const YamlNode& node) {
   if (arena && *arena < 0) {
     reader.fail(reader.field(node, "arena"), "an arena counts from 0");
   }
+  const YamlNode* climate = node.find("climate");
   return {.id = reader.text(reader.field(node, "id")),
           .index = integer(EntryIndexKey),
           .filename = reader.text(reader.field(node, "filename")),
@@ -51,7 +52,8 @@ MapEntry readEntry(YamlReader& reader, const YamlNode& node) {
           .loadingName = integer("loading_name"),
           .concave = optionalFlag(reader, node, "concave"),
           .mist = optionalFlag(reader, node, "mist"),
-          .arena = arena};
+          .arena = arena,
+          .climate = climate != nullptr ? reader.text(*climate) : std::string{}};
 }
 
 MapDoorSet readDoorSet(YamlReader& reader, const YamlNode& node) {

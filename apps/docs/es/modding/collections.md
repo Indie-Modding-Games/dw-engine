@@ -57,7 +57,7 @@ hecha antes del paquete carga bien. Las medallas base mantienen las condiciones 
 |---|---|---|
 | `moves_learned`, `species_raised`, `cards_held` | `first`, `end`, `at_least` | `at_least` de los números en [first, end) están aprendidos, criados o en posesión; todos sin `at_least`; `end` por defecto es la cuenta del ruleset |
 | `stats` | `at_least` o `exactly`: `{hp, mp, offense, defense, speed, brain}` | cada estadística dada pasa la prueba |
-| `money`, `year`, `fish_caught`, `cups_won_count`, `tamer_level`, `medals_held`, `carer_level` | `at_least` o `exactly` | el número pasa la prueba (`carer_level`: el nivel de cuidador, 1 el primero, 0 con la limpieza de cacas apagada) |
+| `money`, `year`, `fish_caught`, `cups_won_count`, `tamer_level`, `medals_held`, `carer_level`, `duel_cards` | `at_least` o `exactly` | el número pasa la prueba (`carer_level`: el nivel de cuidador, 1 el primero, 0 con la limpieza de cacas apagada; `duel_cards`: las cartas de duelo distintas, 0 sin los sobres de cartas) |
 | `story_variable` | `variable`, `at_least` o `exactly` | la variable de historia pasa la prueba |
 | `story_trigger` | `trigger` | el disparador de historia está activo |
 | `cups_won` | `cups` | se ganaron todas las copas de la lista |

@@ -19,6 +19,7 @@
 #include <vector>
 
 #include "StoryAppSide.hpp"
+#include "StoryMapCast.hpp"
 #include "session_fixture.hpp"
 
 // A new game with the story and its scenes, played frame by frame with the app's side
@@ -41,6 +42,7 @@ public:
         dwe::session::StoryAdapterDesc{.files = &files});
     adapter->setStoryStage(std::string{stage});
     story_ = adapter.get();
+    cast_ = std::make_unique<StoryMapCast>(files, *story_);
     auto scenes =
         std::make_unique<dwe::session::StoryScenes>(dwe::session::StoryScenesDesc{.story = story_});
     scenes_ = scenes.get();
@@ -51,6 +53,20 @@ public:
     story_->field().setMapChangeTarget(app_.mapChangeTarget());
     // The game's first frame: the scenes see the new game's residents before any event.
     runFor(1);
+    app_.clearLog();
+  }
+
+  // Enters a map of the original with the characters its head puts there, as before an event of
+  // it; again until `character` is there, since some come on a few visits of a hundred.
+  void enterMap(std::int32_t map, std::optional<std::int32_t> character = std::nullopt) {
+    constexpr int Visits = 1000;
+    int visit = 0;
+    do {
+      cast_->enter(map);
+      story_->field().mapEntered(map);
+      run();
+    } while (character && !cast_->present(*character) && ++visit < Visits);
+    REQUIRE_MESSAGE(visit < Visits, "a character that never comes to map ", map);
     app_.clearLog();
   }
 
@@ -114,9 +130,13 @@ private:
 
   void tick() {
     session_->tick(dwe::session::testing::Tick);
+    if (const auto map = app_.entering(); map) {
+      cast_->follow(*map);
+    }
     app_.answer(*story_, *scenes_, *session_);
   }
 
+  std::unique_ptr<StoryMapCast> cast_;
   dwe::game::save::MemorySaveStorage storage_;
   std::unique_ptr<dwe::session::GameSession> session_;
   dwe::session::StoryAdapter* story_ = nullptr;

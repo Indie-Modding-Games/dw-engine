@@ -59,6 +59,9 @@ Everything the engine does is shared; the variants only differ in the rules a ga
 | Extra toilets | Fixed off | The player's option |
 | Choose the egg after losing every life | Fixed off | The player's option |
 | Boosted techniques ([battle](../modules/game/battle.md#boosted-techniques)) | Fixed off | The player's option |
+| Card packs ([card shops](../modules/game/card_market.md#the-menu)) | Fixed off | The player's option, with the card game's pack |
+| Bits of a won battle ([battle](../modules/game/battle.md)) | Fixed at x1, the original's | The player's option, x3 by default |
+| Trades repeated for a profit ([inventory](../modules/game/inventory.md)) | The original's sell and merit prices, which leave them open | Closed: the ruleset's `fair_trades` prices |
 | Wild evolution ([battle](../modules/game/battle.md#ruleset-extras)) | Inert (the `original` rules have no block) | The player's option, with rules that allow it |
 | Online co-op | Yes (the host's variant rules the shared world) | Yes |
 | Online versus | The same for both: it is not a story game | The same |
@@ -147,8 +150,60 @@ Classic Enhanced" and a help line that says where it can be changed. At the titl
 A mode may only fix the options a game applies from its own settings: the difficulty, the rare items, free
 exploration, the extra toilets, the egg after losing every life, the four "fair" quirks, the generous talk range, the
 quick battle start, skipping evolutions, a cancel that closes a choice, Angemon's and Whamon's story fixes, the shop
-job's mode, the co-op difficulty, the boosted techniques and the need bubble's style (`FixableOptions`). A pin on another option, or with a value the setting cannot
+job's mode, the co-op difficulty, the boosted techniques, the card packs, the poop cleanup, the weather effects, the
+bits from battles, the fair trades (`fair_trades`, with no row in the options) and the need bubble's style (`FixableOptions`). A pin on another option, or with a value the setting cannot
 take, is left out with its reason in the log, and the others stay.
+
+## Classic or Retail
+
+Where the game has the original's version of something and a renewed one, the player picks each one's side. The rows
+are the style group at the top of the Game tab of the options page (`ui/api/option_list/game_style.lua`):
+
+| Row | Setting | Classic | Retail | Default |
+|---|---|---|---|---|
+| Island maps | `map_art` | the original's backgrounds | those of the `map_art` packs, map by map | Classic, until every map has new art |
+| Item icons | `item_art` | the original's | the renewed ones, in the skins that have them | Retail |
+| Weather effects | `weather_effects` | off | on | on |
+| Card packs | `card_shop` | off | on | on |
+| Boosted techniques | `boosted_techniques` | off | on | on |
+| Poop cleanup | `poop_cleanup` | off | on | on |
+| Shop job | `shop_job_mode` | original | improved | improved |
+| Battle bits | `battle_bits` | x1 | x3 | x3 |
+| Roaming rares | `roaming_rare_chance` | 3% | 10% | 10% |
+
+- **Style**, the row above them, puts the whole group on one side. It is worked out from the rows each time
+  (`options.style`), as the graphics preset is, and never saved: when they do not all match it says Custom.
+- A row is there only when it has something to switch: no `map_art` pack, no row for the maps; no card game, no row for
+  the packs; a skin that already draws the original's icons, no row for the icons.
+- Beside the list, a small picture per side shows the row's two versions; the map is never loaded for it. A row with
+  nothing to show has its help there.
+- Classic Enhanced locks no more rows than those of its `mode.yaml`. In its games they are at the original's value,
+  and the rest of the group stays the player's.
+- What an expansion adds to the original's maps (a way in, a character) stays closed while the rows that change the
+  rules are all on the classic side ([additions](../modding/story.md#additions-to-the-original-s-maps)).
+- The player's other choices never move: a settings file from before the styles keeps every value it had, and its owner
+  is told once, over the title, that the styles exist (`styles_told`, `StyleNotice`).
+
+### An art style as a pack
+
+A pack with `style: map_art` in its `pack.yaml` has the new backgrounds of the maps it covers, under the same ids as
+the base's (`map/<id>/background_day.png` and its dusk and night), at any whole-number scale. The packs' index keeps
+its files apart: nothing else sees them, and they never replace the base's images.
+
+- A map is renewed whole or not at all: with a time of day missing, or the times at different scales, the map keeps
+  the original's look and the log says why. A map no pack covers is the original's.
+- An image of a normal pack or of the player ([custom images](../guides/custom-images.md)) goes over both styles.
+- The choice is read as a map is entered: the one on screen keeps its look until the player leaves it.
+- The scaled pictures the game keeps on disk are named by their content, so each style has its own.
+- `dwx validate` checks that such a pack has only backgrounds, that each map has every time of day the base has, and
+  that they are the base's size times one whole number: a collision, an exit or an event in it is an error.
+
+### In co-op
+
+What only looks different (the maps, the item icons) is each player's own. The rows that change the game follow the
+host: the lobby carries their values (`Lobby.options`, since version 26 of the protocol) and the guest's options page
+shows them fixed, with the tag "The host decides" (`options.follows_host`). A change the host makes while a guest is
+already playing reaches that guest the next time it joins.
 
 ## Saves
 

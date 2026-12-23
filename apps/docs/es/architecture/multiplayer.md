@@ -423,7 +423,7 @@ El cooperativo nunca cambia ni rompe las partidas guardadas de un jugador de nin
   cualquier otro.
 - **La partida del invitado no guarda nada del mundo del anfitrión.** Su partida es una copia del mundo del anfitrión
   en memoria con las secciones **propias** del invitado: su compañero, las técnicas del compañero, las especies que
-  crió y su bolsa con sus bits (`CoopGuestOwnSections`, `hostWorldWithGuestPartner`). No tiene almacenamiento de
+  crió, su bolsa con sus bits y sus cartas de duelo y sobres (`CoopGuestOwnSections`, `hostWorldWithGuestPartner`). No tiene almacenamiento de
   guardado (ni autoguardado, ni guardado rápido, ni máquina de guardado) y la copia no nombra ninguna ranura, así que
   nada puede tomar como propia una ranura del disco del invitado. El guardar y el salir del menú de pausa dicen qué
   pasa, y un aviso lo dice al empezar la partida (`online.coop.guest_not_saved`, `save.coop_guest`,
@@ -454,7 +454,8 @@ El cooperativo nunca cambia ni rompe las partidas guardadas de un jugador de nin
 | El compañero: stats, PV y PM, edad, vida, vidas, cuidados (hambre, baño, sueño, ánimo, enfermedad), evolución, sus contadores | La historia, los triggers y variables, las medallas y los objetos clave de la página del jugador (triggers de historia) |
 | Las técnicas que conoce y lleva equipadas | El mapa, el lugar donde está, el reloj y el clima |
 | Las especies que crió (la sección de evolución) | La bolsa y los bits del anfitrión: el invitado nunca los tuvo, su partida jugó con los suyos |
-| Su bolsa y sus bits, como los dejó su partida: lo que compró con sus bits, recogió (un reclamo concedido), recibió en un intercambio o usó | El historial del domador, las cartas, el stock de las tiendas y todo lo demás del mundo del anfitrión |
+| Su bolsa y sus bits, como los dejó su partida: lo que compró con sus bits, recogió (un reclamo concedido), recibió en un intercambio o usó | El historial del domador, las cartas del libro, el stock de las tiendas y todo lo demás del mundo del anfitrión |
+| Sus cartas de duelo, sus mazos y sus sobres: lo que compró con sus bits, su suerte y cuántos sobres le quedan en cada tienda (cada jugador tiene sus propios estantes) | |
 
 El invitado jugó con su propia bolsa y sus bits desde el principio, así que llevarlos a casa es llevarse la bolsa con la
 que sale; el dinero del anfitrión nunca está en ella. Los bits que da una batalla en el anfitrión van al mundo del

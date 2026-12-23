@@ -31,6 +31,13 @@ struct GameStart {
 std::unique_ptr<game::save::DiskSaveStorage> saveStorageFor(const Options& options,
                                                             bool keepsSaves);
 
+// The packs a save plays with (--save-packs), without the mods it was written without; nothing when
+// that is every mounted pack, or without a save.
+std::shared_ptr<const assets::VirtualFileSystem> saveContent(const assets::VirtualFileSystem& files,
+                                                             const Options& options,
+                                                             bool keepsSaves,
+                                                             const PlayStart& play);
+
 // Starts the game `play` asks for with the command line's --clock-speed, --ruleset and --seed on
 // the packs, which must outlive it, as must `sound` (nullptr: a silent game).
 core::Result<GameStart> startGame(const assets::VirtualFileSystem& files, const Options& options,

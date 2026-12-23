@@ -17,9 +17,11 @@ std::vector<MeritOffer> meritOffers(const Inventory& inventory, const assets::It
   offers.reserve(priced.size());
   for (const assets::ItemEntry* item : priced) {
     const assets::ItemHandle handle = items.handleOf(*item);
+    const std::int32_t price =
+        tradePrice(inventory.rules().fairTrades.merit, item->id).value_or(item->meritValue);
     // The merit first, then a free slot or a stack of the item that is not full.
-    const bool buyable = item->meritValue <= merit && inventory.hasRoomFor(handle);
-    offers.push_back({.item = handle, .price = item->meritValue, .buyable = buyable});
+    const bool buyable = price <= merit && inventory.hasRoomFor(handle);
+    offers.push_back({.item = handle, .price = price, .buyable = buyable});
   }
   return offers;
 }

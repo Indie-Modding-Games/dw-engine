@@ -2,6 +2,7 @@ dwe_add_module(inventory
     LAYER game
     TEST_SHARDS 2
     SOURCES
+        src/FairTrades.cpp
         src/InventoryRules.cpp
         src/InventoryStacking.cpp
         src/Inventory.cpp

@@ -1,4 +1,5 @@
 #include <BattleAdapter.hpp>
+#include <BirdTransport.hpp>
 #include <CoreYaml.hpp>
 #include <DigimonTable.hpp>
 #include <EvolutionAdapter.hpp>
@@ -102,6 +103,14 @@ bool fieldKeyOpens(const PlayParts& parts, bool canOpen) {
          playing::walksByPointer(parts);
 }
 
+// Whether the bird's place in the city has a flight for the player (BirdTransport).
+bool birdFlies(const PlayParts& parts) {
+  const session::BirdTransport* bird = parts.core.game.systems.services.birdTransport;
+  const session::StoryAdapter* story = parts.core.game.systems.world.story;
+  return bird != nullptr && bird->available() && story != nullptr &&
+         !session::birdRows(bird->rules(), story->state(), bird->money()).empty();
+}
+
 bool optionOn(const ui::Ui& ui, std::string_view option) {
   const ui::UiValue value = ui.setting(option);
   return !std::holds_alternative<bool>(value) || std::get<bool>(value);
@@ -112,6 +121,12 @@ bool optionOn(const ui::Ui& ui, std::string_view option) {
 void PlayInputs::type(std::string_view text, bool enter) {
   if (parts_.scenes.namingBox != nullptr) {
     parts_.scenes.namingBox->type(text, enter);
+  }
+  if (WorldMapTour* tour = parts_.venues.worldMapScreen.stage().tour()) {
+    tour->search().write(text);
+    if (enter) {
+      tour->find(tour->search().picked());
+    }
   }
 }
 
@@ -179,7 +194,11 @@ void PlayInputs::toggleDevMenu() {
 void PlayInputs::openWorldMap() {
   static const std::set<std::string, std::less<>> None;
   const session::MapVisits* visits = parts_.core.game.systems.world.mapVisits;
-  parts_.venues.worldMapScreen.open(*parts_.core.scene, visits != nullptr ? visits->maps() : None);
+  parts_.venues.worldMapScreen.open(*parts_.core.scene,
+                                    {.visited = visits != nullptr ? visits->maps() : None,
+                                     .partner = parts_.core.game.session->partner().state().species,
+                                     .birdFlies = birdFlies(parts_),
+                                     .plays = [](std::string_view) { return true; }});
 }
 
 void PlayInputs::pressWorldMap(const input::InputState& input, bool canOpen) {
@@ -224,6 +243,7 @@ void PlayInputs::pressItemKeeper(const input::InputState& input) {
   parts_.venues.tradeScreen.press(input);
   parts_.core.composition.session().birdTransport().press(input);
   parts_.venues.cardShopScreen.press(input);
+  parts_.venues.cardMarketScreen.press(input);
   parts_.venues.meritShopScreen.press(input);
   parts_.field.fieldItemsScreen.press(input);
   if (input.wasPressed("settings")) {
@@ -243,6 +263,7 @@ void PlayInputs::leaveWithEscape() {
   leave(parts_.menus.jukeboxScreen);
   leave(parts_.venues.tradeScreen);
   leave(parts_.venues.cardShopScreen);
+  leave(parts_.venues.cardMarketScreen);
   leave(parts_.venues.meritShopScreen);
 }
 

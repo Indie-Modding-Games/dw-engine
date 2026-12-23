@@ -33,6 +33,9 @@ public:
   core::Result<void> applyRules(const ruleset::Section& section, const ItemUseRules& itemUse);
   // A new game's bag, with the ruleset's new-game items (bag.new_game_items).
   core::Result<void> startNewGame();
+  // Whether the shops and the merit exchange use the ruleset's fair_trades; the original's prices
+  // when off.
+  core::Result<void> setFairTrades(bool on);
 
   // Whether the bag and its effects exist: the rules were read.
   [[nodiscard]] bool ready() const { return inventory_ && effects_; }
@@ -53,6 +56,7 @@ private:
   std::optional<ruleset::Section> section_;
   std::optional<game::inventory::Inventory> inventory_;
   std::optional<game::inventory::ItemEffects> effects_;
+  bool fairTrades_ = true;
 };
 
 } // namespace dwe::session

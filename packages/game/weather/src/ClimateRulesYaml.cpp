@@ -1,5 +1,7 @@
 #include <AssetsReadById.hpp>
+#include <CoreLog.hpp>
 #include <CoreYaml.hpp>
+#include <MapTable.hpp>
 #include <WeatherClimate.hpp>
 #include <WeatherYaml.hpp>
 #include <YamlReader.hpp>
@@ -335,7 +337,23 @@ core::Result<ClimateRules> loadClimateRules(const assets::VirtualFileSystem& fil
   if (!text) {
     return std::unexpected{text.error()};
   }
-  return parseClimateRules(*text);
+  auto rules = parseClimateRules(*text);
+  const auto maps = assets::loadMapTable(files);
+  if (!rules || !maps) {
+    return rules;
+  }
+  for (const assets::MapEntry& map : maps->maps) {
+    if (map.climate.empty()) {
+      continue;
+    }
+    if (rules->areaNamed(map.climate) == nullptr) {
+      core::logWarning("field weather: map '{}' names the area '{}', which no area has", map.id,
+                       map.climate);
+      continue;
+    }
+    rules->mapAreas.emplace(map.id, map.climate);
+  }
+  return rules;
 }
 
 } // namespace dwe::game::weather

@@ -33,6 +33,7 @@ id: voyage
 version: 1.0.0
 layer: mods
 api: "1.x"
+expansion: true
 name: { en: "Voyage", es: "Viaje" }
 description: { en: "New maps to visit.", es: "Mapas nuevos para visitar." }
 credits: "Made by the voyage team"
@@ -44,7 +45,8 @@ dependencies:
 
 `id`, `version` and `layer: mods` are required. The launcher shows `name` and `description` in its language (else
 English), the version, `credits` and the first line of the `license` file. `api` is required as soon as the pack
-brings Lua scripts, as in every mod.
+brings Lua scripts, as in every mod. `expansion: true` marks the pack as one that adds to the adventure
+([saved games](#saved-games)).
 
 ## Species inside
 
@@ -80,7 +82,28 @@ Without the file, none is on. "Play" adds one `--mods <data>/expansions/<id>` pe
 The order decides which expansion's species load first; the stack itself follows each pack's `layer` and `priority`
 ([packs and ids](packs.md)).
 
+## On the world map
+
+`world_map/chart.yaml` puts the expansion's places on the world map (M): its areas, places, roads and maps, a picture
+over the island's ground, or a land across the sea. The map joins it with the game's own and shows it only while the
+expansion plays; the island's file never changes ([the chart file](../modules/game/world_chart.md#a-pack-adds-to-the-map)).
+The names go in `localization/<lang>/`.
+
+```yaml
+zones:
+  - {id: voyage_cove, name: voyage_map.cove, about: voyage_map.cove_about, main: cove_pier, at: [20, 88]}
+places:
+  - {id: cove_pier, zone: voyage_cove, at: [20, 88], name: voyage_map.pier, services: [boat, save]}
+maps:
+  "voyage:pier": {place: cove_pier, at: [20, 88]}
+```
+
 ## Saved games
 
 A game saved on a map that an expansion adds does not load without that expansion: turn it on again (or install it
 again) to load that save ([add a new map](new-maps.md#4-check-it-and-play-it)). Removing an expansion asks first.
+
+With `--save-packs` (off by default) a loaded game sees only the expansions it was saved with: the ones it does not
+list leave, with every pack that depends on them, and nothing of theirs reaches it. An expansion that a pack of the
+save needs stays. Packs without `expansion: true` are never left out, so new species and looks show in every saved
+game.

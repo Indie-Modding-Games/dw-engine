@@ -53,6 +53,8 @@ private:
   struct SceneDrawers {
     std::span<render::Drawer* const> scene;
     render::Drawer* post = nullptr;
+    // Drawn at the window's own size whatever the field's.
+    bool full = false;
   };
 
   void filterTextures();

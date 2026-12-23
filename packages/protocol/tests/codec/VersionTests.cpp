@@ -134,9 +134,9 @@ net::Bytes lobbyBefore(std::size_t version) {
 
 } // namespace
 
-TEST_CASE("the co-op messages are byte for byte what protocol 25 wrote, and read back") {
+TEST_CASE("the co-op messages are byte for byte what protocol 26 wrote, and read back") {
   checkRelease<coop::MessageTraits>(
-      "coop-v25.txt", coop::samples::sampleMessages(),
+      "coop-v26.txt", coop::samples::sampleMessages(),
       [](const auto& m) { return coop::encode(m); }, [](auto bytes) { return coop::decode(bytes); },
       [](const coop::Message& message) { return message; }, true);
 }
@@ -184,7 +184,7 @@ TEST_CASE("an older peer's handshake reads with the defaults of what it leaves o
 }
 
 TEST_CASE(
-    "an older host's lobby reads without the game state, difficulty or roam it did not send") {
+    "an older host's lobby reads without the game state, difficulty, roam or options it did not send") {
   const auto first = decodedAs<coop::Lobby>(lobbyBefore(9));
   CHECK_FALSE(first.playing);
   CHECK(first.open);
@@ -196,4 +196,5 @@ TEST_CASE(
   const auto hard = decodedAs<coop::Lobby>(lobbyBefore(12));
   CHECK(hard.difficulty == coop::CoopDifficulty::Hard);
   CHECK(hard.roam == coop::Lobby{}.roam);
+  CHECK(hard.options.empty());
 }

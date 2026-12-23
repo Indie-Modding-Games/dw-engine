@@ -27,7 +27,7 @@ struct Options : ContentOptions,
 
 inline constexpr std::string_view Usage =
     "dwe-game [--content <folder>] [--mods <folder>]... [--species <folder>] [--load-report <file>] [--dev-assets] [--ruleset <id>] [--battle classic|folder] [--story-stage <id>|all] "
-    "[--saves <folder>] [--reports <folder>] [--versus-server <url>] [--size "
+    "[--saves <folder>] [--save-packs] [--reports <folder>] [--versus-server <url>] [--size "
     "<width>x<height>] "
     "[--fullscreen] [--no-vsync] [--tuning] [--explore] [--chibi] [--start <map>[,<exit>]] [--time day|dusk|night] [--weather <kind>] [--season <season>] [--lang "
     "<language>] "
@@ -66,6 +66,7 @@ inline constexpr std::string_view OriginalRollsOption = "--original-rolls";
 
 inline constexpr std::string_view ContentOption = "--content";
 inline constexpr std::string_view SavesOption = "--saves";
+inline constexpr std::string_view SavePacksOption = "--save-packs";
 inline constexpr std::string_view ReportsOption = "--reports";
 inline constexpr std::string_view ModsOption = "--mods";
 inline constexpr std::string_view SpeciesOption = "--species";

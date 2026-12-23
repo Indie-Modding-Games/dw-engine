@@ -66,6 +66,17 @@ std::string ParseCursor::name() {
   return next().text;
 }
 
+std::vector<std::string> ParseCursor::parameters() {
+  std::vector<std::string> names;
+  while (!failed() && !is(")")) {
+    names.push_back(name());
+    if (!accept(",")) {
+      break;
+    }
+  }
+  return names;
+}
+
 std::string ParseCursor::show(const Token& token) {
   switch (token.kind) {
   case TokenKind::Number:
@@ -194,6 +205,7 @@ void Parser::functionStatement(LuaStatement& result) {
     result.name += "." + cursor_.name();
   }
   cursor_.expect("(");
+  result.parameters = cursor_.parameters();
   cursor_.expect(")");
   result.body = block();
   cursor_.expect("end");

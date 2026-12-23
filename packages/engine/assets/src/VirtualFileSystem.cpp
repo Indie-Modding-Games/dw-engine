@@ -4,6 +4,9 @@
 #include <algorithm>
 #include <cstdint>
 #include <format>
+#include <iterator>
+#include <ranges>
+#include <set>
 #include <string_view>
 #include <tuple>
 #include <utility>
@@ -170,6 +173,15 @@ std::vector<MountedPack> stack(std::vector<MountedPack> packs) {
   return stacked;
 }
 
+// The file that provides an asset, or an error naming the asset when no pack has it.
+core::Result<const AssetSource*> winnerOf(const VirtualFileSystem& files, const AssetId& id) {
+  const AssetSource* source = files.resolve(id);
+  if (source == nullptr) {
+    return core::fail(core::formatMessage(messages::NoPackHasAsset, id.str()));
+  }
+  return source;
+}
+
 } // namespace
 
 core::Result<VirtualFileSystem>
@@ -220,12 +232,43 @@ core::Result<VirtualFileSystem> VirtualFileSystem::mount(std::span<const PackLoc
   return vfs;
 }
 
+VirtualFileSystem VirtualFileSystem::without(std::span<const std::string> packIds) const {
+  std::set<std::string_view> off{packIds.begin(), packIds.end()};
+  const auto leavesToo = [&off](const MountedPack& pack) {
+    return !off.contains(pack.manifest.id) &&
+           std::ranges::any_of(pack.manifest.dependencies, [&off](const PackDependency& needed) {
+             return off.contains(needed.id);
+           });
+  };
+  for (auto next = std::ranges::find_if(packs_, leavesToo); next != packs_.end();
+       next = std::ranges::find_if(packs_, leavesToo)) {
+    off.insert(next->manifest.id);
+  }
+  VirtualFileSystem kept{packs_ | std::views::filter([&off](const MountedPack& pack) {
+                           return !off.contains(pack.manifest.id);
+                         }) |
+                         std::ranges::to<std::vector>()};
+  const auto copyKept = [&off](const auto& from, auto& to) {
+    for (const auto& [id, sources] : from) {
+      auto left = sources | std::views::filter([&off](const AssetSource& source) {
+                    return !off.contains(source.packId);
+                  }) |
+                  std::ranges::to<std::vector>();
+      if (!left.empty()) {
+        to.emplace_hint(to.end(), id, std::move(left));
+      }
+    }
+  };
+  copyKept(assets_, kept.assets_);
+  copyKept(styled_, kept.styled_);
+  return kept;
+}
+
 core::Result<void> VirtualFileSystem::rescan() {
-  std::map<AssetId, std::vector<AssetSource>> before = std::move(assets_);
-  assets_.clear();
+  auto before = std::pair{std::exchange(assets_, {}), std::exchange(styled_, {})};
   for (const MountedPack& pack : packs_) {
     if (auto indexed = indexPack(pack); !indexed) {
-      assets_ = std::move(before);
+      std::tie(assets_, styled_) = std::move(before);
       return std::unexpected{indexed.error()};
     }
   }
@@ -238,7 +281,9 @@ core::Result<void> VirtualFileSystem::indexPack(const MountedPack& pack) {
     return core::fail(std::format("pack '{}': {}", pack.manifest.id, files.error().message));
   }
   for (PackFile& file : *files) {
-    assets_[std::move(file.id)].push_back(
+    const bool styled =
+        !pack.manifest.style.empty() && !file.id.str().starts_with(StylePreviewPrefix);
+    (styled ? styled_ : assets_)[std::move(file.id)].push_back(
         AssetSource{.packId = pack.manifest.id, .file = pack.root / file.path});
   }
   return {};
@@ -249,26 +294,29 @@ const AssetSource* VirtualFileSystem::resolve(const AssetId& id) const {
   return found == assets_.end() ? nullptr : &found->second.back();
 }
 
-core::Result<const AssetSource*> VirtualFileSystem::winner(const AssetId& id) const {
-  const AssetSource* source = resolve(id);
-  if (source == nullptr) {
-    return core::fail(core::formatMessage(messages::NoPackHasAsset, id.str()));
+const AssetSource* VirtualFileSystem::styled(const AssetId& id, std::string_view style) const {
+  const auto found = styled_.find(id);
+  if (found == styled_.end()) {
+    return nullptr;
   }
-  return source;
+  const auto last = std::ranges::find_last_if(found->second, [&](const AssetSource& source) {
+    return packOf(source).manifest.style == style;
+  });
+  return last.empty() ? nullptr : &last.front();
 }
 
 core::Result<std::vector<std::byte>> VirtualFileSystem::read(const AssetId& id) const {
-  return winner(id).and_then([this](const AssetSource* source) { return read(*source); });
+  return winnerOf(*this, id).and_then([this](const AssetSource* source) { return read(*source); });
 }
 
 core::Result<std::unique_ptr<FileReader>> VirtualFileSystem::open(const AssetId& id) const {
-  return winner(id).and_then([this](const AssetSource* source) {
+  return winnerOf(*this, id).and_then([this](const AssetSource* source) {
     return packOf(*source).fileSystem->openFile(source->file);
   });
 }
 
 core::Result<std::uint64_t> VirtualFileSystem::size(const AssetId& id) const {
-  return winner(id).and_then([this](const AssetSource* source) {
+  return winnerOf(*this, id).and_then([this](const AssetSource* source) {
     return packOf(*source).fileSystem->fileSize(source->file);
   });
 }

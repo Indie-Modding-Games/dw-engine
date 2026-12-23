@@ -146,15 +146,16 @@ assets::EvolutionStatsGainEntry readStats(YamlReader& reader, const YamlNode& no
 }
 
 RaisePatch readRaise(YamlReader& reader, const YamlNode& node) {
-  reader.expectKeys(
-      node, RaiseKey, {CopyKey},
-      {"favorite_food", "default_weight", "energy_cap", "energy_usage", "hunger_times"});
+  reader.expectKeys(node, RaiseKey, {CopyKey},
+                    {"favorite_food", "default_weight", "energy_cap", "energy_threshold",
+                     "energy_usage", "hunger_times"});
   RaisePatch patch{.copy = reader.text(reader.field(node, CopyKey))};
   if (const YamlNode* food = node.find("favorite_food")) {
     patch.favoriteFood = reader.text(*food);
   }
   patch.defaultWeight = reader.optionalInteger<std::int32_t>(node, "default_weight");
   patch.energyCap = reader.optionalInteger<std::int32_t>(node, "energy_cap");
+  patch.energyThreshold = reader.optionalInteger<std::int32_t>(node, "energy_threshold");
   patch.energyUsage = reader.optionalInteger<std::int32_t>(node, "energy_usage");
   if (const YamlNode* hunger = node.find("hunger_times")) {
     std::array<std::int32_t, 8> times{};

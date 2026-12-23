@@ -15,6 +15,7 @@ The game's render, on top of `rhi`. See [render.md](../../architecture/render.md
   and every new texture after it too (glyphs, the minimap, model textures). A write larger than the frame's memory
   less the reserve is queued as bands of rows of half a frame (`textureBands`, `textureBandRows`), so a texture of
   any size goes up over a few frames.
+  `createPackedTexture` (`<PackedTexture.hpp>`) takes levels made ahead, such as BC7 ones; it copies them at once.
   `textureWritePending` says whether a texture still has a copy waiting. `setMultisampling` draws the scene
   pass with 4 samples per pixel (the `antialiasing` setting; [sharpness](../../architecture/render.md#sharpness-edge-smoothing-and-model-textures)).
 - `FrameDesc::textureScenes`: scenes that are drawn into a texture of their own (`sceneTextures().create`) before the window

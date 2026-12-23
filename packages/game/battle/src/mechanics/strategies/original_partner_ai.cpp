@@ -19,6 +19,10 @@ constexpr std::int32_t UnrankedHigh = -1;
 constexpr std::int32_t UnrankedLowMp = 10000;
 constexpr std::int32_t UnrankedCheapest = 1000;
 
+// The original's technique slots (BattleCombatant.hpp): the fourth is an addition, so while it is
+// empty it is no reason to wait.
+constexpr std::size_t OriginalTechniqueSlots = 3;
+
 using SlotValues = std::array<std::int32_t, TechniqueSlots>;
 
 // The values sorted with the slots they belong to, and the rank of each place: equal neighbours
@@ -185,7 +189,9 @@ private:
     const PartnerAiRules& rules = view.rules->partnerAi;
     std::array<std::int32_t, TechniqueSlots> weights{};
     Ranking ranking = unsortedRanking();
-    const auto empty = [&](std::size_t slot) { return emptySlot(self, slot); };
+    const auto empty = [&](std::size_t slot) {
+      return slot < OriginalTechniqueSlots && emptySlot(self, slot);
+    };
     switch (self.chargeMode) {
     case ChargeMode::Aggressive:
       for (std::size_t slot = 0; slot < TechniqueSlots; ++slot) {

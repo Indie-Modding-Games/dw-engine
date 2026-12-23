@@ -78,12 +78,13 @@ std::int32_t CardsAdapter::packDraws() const {
   return collection != nullptr ? collection->rules().pack.draws : 0;
 }
 
-std::optional<PackCard> CardsAdapter::drawPackCard(ruleset::Random& random) {
+std::optional<PackCard> CardsAdapter::drawPackCard(ruleset::Random& random, bool missing) {
   game::inventory::CardCollection* collection = cards_.collection();
   if (collection == nullptr) {
     return std::nullopt;
   }
-  const std::optional<game::inventory::DrawnCard> drawn = collection->drawPackCard(random);
+  const std::optional<game::inventory::DrawnCard> drawn =
+      missing ? collection->drawMissingCard(random) : collection->drawPackCard(random);
   if (!drawn) {
     return std::nullopt;
   }

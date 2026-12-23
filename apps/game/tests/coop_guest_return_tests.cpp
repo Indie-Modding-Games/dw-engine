@@ -278,6 +278,36 @@ TEST_CASE("a guest plays the host's world with its own bag, moves and raised spe
   CHECK_FALSE(game->sections.contains(std::string{app::CoopReturnSection}));
 }
 
+TEST_CASE("a co-op guest opens packs with its own cards and shelves, and takes them home") {
+  SaveFile home = guestHomeSave();
+  SaveFile host = playedSave();
+  host.sections.emplace("card_duel", SavedSection{.state = scalar("host_deck")});
+  host.sections.emplace("card_market", SavedSection{.state = scalar("host_shelves")});
+  const auto worldFor = [&host](const SaveFile& guest) {
+    const auto text = app::hostWorldWithGuestPartner(textOf(host), textOf(guest));
+    REQUIRE_MESSAGE(text.has_value(), text.error().message);
+    const auto world = game::save::parseSaveFile(*text);
+    REQUIRE(world.has_value());
+    return *world;
+  };
+  // A save from before the cards does not start with the host's.
+  CHECK_FALSE(worldFor(home).sections.contains("card_duel"));
+  CHECK_FALSE(worldFor(home).sections.contains("card_market"));
+
+  home.sections.emplace("card_duel", SavedSection{.state = scalar("guest_deck")});
+  home.sections.emplace("card_market", SavedSection{.state = scalar("guest_shelves")});
+  SaveFile played = worldFor(home);
+  CHECK(played.sections.at("card_duel").state == scalar("guest_deck"));
+  CHECK(played.sections.at("card_market").state == scalar("guest_shelves"));
+
+  played.sections.insert_or_assign("card_market", SavedSection{.state = scalar("bought_five")});
+  CHECK(app::coopReturnChange(home, played) != app::CoopReturnChange::None);
+  const auto returned = app::coopGuestReturn(home, home, played, "Leo", Later);
+  REQUIRE_MESSAGE(returned.has_value(), returned.error().message);
+  CHECK(returned->sections.at("card_market").state == scalar("bought_five"));
+  CHECK(returned->sections.at("card_duel").state == scalar("guest_deck"));
+}
+
 TEST_CASE("a co-op return's note reads back, and a foreign one is not taken for it") {
   const app::CoopReturnNote note{.host = "Leo \"the host\"", .species = "greymon"};
   CHECK(app::coopReturnNoteOf(app::coopReturnSection(note)) == note);

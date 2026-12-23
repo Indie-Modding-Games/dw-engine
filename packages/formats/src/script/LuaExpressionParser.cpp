@@ -30,15 +30,23 @@ LuaExpression ExpressionParser::andExpression() {
 }
 
 LuaExpression ExpressionParser::comparison() {
-  LuaExpression lhs = unary();
+  LuaExpression lhs = sum();
   for (const std::string_view op : {"==", "~=", ">=", "<=", ">", "<"}) {
     if (!cursor_->failed() && cursor_->accept(op)) {
-      LuaExpression result = binary(LuaExpression::Kind::Compare, std::move(lhs), unary());
+      LuaExpression result = binary(LuaExpression::Kind::Compare, std::move(lhs), sum());
       result.text = std::string{op};
       return result;
     }
   }
   return lhs;
+}
+
+LuaExpression ExpressionParser::sum() {
+  LuaExpression result = unary();
+  while (!cursor_->failed() && cursor_->accept("+")) {
+    result = binary(LuaExpression::Kind::Add, std::move(result), unary());
+  }
+  return result;
 }
 
 LuaExpression ExpressionParser::unary() {

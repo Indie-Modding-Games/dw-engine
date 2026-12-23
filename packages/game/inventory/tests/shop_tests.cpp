@@ -136,6 +136,19 @@ TEST_CASE(
   CHECK(inventory.money() == 999999);
 }
 
+TEST_CASE("a corrected item sells for its own price, and costs what it always did") {
+  const auto& items = fixtureItems();
+  Inventory inventory = originalInventory();
+  inventory.add(handleOf("omnipotent"), 2);
+  CHECK(sellPrice(inventory, items.at(handleOf("omnipotent"))) == 450);
+  CHECK(buyPrice(inventory, items.at(handleOf("omnipotent")), Adult) ==
+        items.at(handleOf("omnipotent")).value);
+  const auto received = sell(inventory, items, handleOf("omnipotent"), 2);
+  REQUIRE_MESSAGE(received.has_value(), errorOf(received));
+  CHECK(*received == 900);
+  CHECK(sellPrice(inventory, items.at(handleOf(Steak))) == 60);
+}
+
 TEST_CASE("buying a key item says so, for the session's autosave") {
   const auto& items = fixtureItems();
   Inventory inventory = originalInventory();

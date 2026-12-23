@@ -35,17 +35,18 @@ std::size_t MapSceneData::backgroundVariant(TimeOfDay time, bool fixedTimeOfDay)
 
 core::Result<MapSceneData> loadMapSceneData(const assets::VirtualFileSystem& vfs,
                                             std::string_view mapId) {
-  return loadMapSceneData(vfs, mapId, {});
+  return loadMapSceneData(vfs, mapId, {}, assets::MapArt::Classic);
 }
 
 core::Result<MapSceneData> loadMapSceneData(const assets::VirtualFileSystem& vfs,
                                             std::string_view mapId,
-                                            std::span<const assets::MapPatchText> extra) {
+                                            std::span<const assets::MapPatchText> extra,
+                                            assets::MapArt art) {
   auto document = assets::loadMapDocument(vfs, mapId, extra);
   if (!document) {
     return std::unexpected{document.error()};
   }
-  auto images = assets::loadMapImages(vfs, *document);
+  auto images = assets::loadMapImages(vfs, *document, art);
   if (!images) {
     return std::unexpected{images.error()};
   }

@@ -1,0 +1,598 @@
+# The shop of card packs (apps/game: card_market/CardMarketScreen.cpp). Rarities count up: 0 C, 1 R, 2 S, 3 SS.
+screen: card_market
+tiers: [T1, T2, T3]
+entries:
+  - kind: Command
+    name: "card_market_action"
+    value: Text
+    summary: "What the player asks for: up, down, left, right, confirm, cancel, menu, view, all, tab_previous, tab_next, tab:<n>, pack:<n>, amount:<n>, set:<n>, card:<n>, bits or points; the game moves the shop."
+  - kind: Setting
+    name: "card_market.revision"
+    value: Number
+    number: int
+    summary: "Goes up each time what is below changes."
+  - kind: Setting
+    name: "card_market.view"
+    value: Text
+    text: enum
+    set: card_market_view
+    summary: "What is on screen: closed, buy (the rack), pack (what a pack holds), odds (its odds in full), opening, opened (one pack's cards), haul (several packs' cards), sell, album, card (one card up close) or complete (the whole collection)."
+  - kind: Setting
+    name: "card_market.shop"
+    value: Number
+    number: int
+    min: 0
+    summary: "The shop's number in the rules."
+  - kind: Setting
+    name: "card_market.exchange"
+    value: Boolean
+    summary: "The shop gives chosen cards for points and has no rack."
+  - kind: Setting
+    name: "card_market.money"
+    value: Number
+    number: int
+    min: 0
+    summary: "The player's bits."
+  - kind: Setting
+    name: "card_market.points"
+    value: Number
+    number: int
+    min: 0
+    summary: "The points from spare copies."
+  - kind: Setting
+    name: "card_market.note"
+    value: Text
+    text: enum
+    set: card_market_note
+    summary: "What the shop answers: empty, no_money (an order that cannot be paid), empty_spares (nothing marked to hand in), won_only (a pack that is not sold), no_stock (more packs than the shop has left), no_points (a card that cannot be paid) or exchanged (the card is the player's)."
+  - kind: Setting
+    name: "card_market.place"
+    value: Text
+    text: key
+    summary: "The name of the map the shop is in; empty when it has none."
+  - kind: Setting
+    name: "card_market.keep"
+    value: Number
+    number: int
+    min: 0
+    summary: "How many copies of a card a deck may use; the ones past them are spares."
+  - kind: Setting
+    name: "card_market.art"
+    value: Text
+    text: asset
+    summary: "The folder of the packs' pictures, <pack>_<front|hero|body|strip>; empty when no pack of content has them."
+  - kind: Setting
+    name: "card_market.pack.count"
+    value: Number
+    number: int
+    min: 0
+    summary: "How many packs the shop shows."
+  - kind: Setting
+    name: "card_market.pack.cursor"
+    value: Number
+    number: int
+    min: 0
+    summary: "The chosen pack."
+  - kind: Setting
+    name: "card_market.pack.<n>.id"
+    value: Text
+    index: [7]
+    summary: "A pack's id: its name is card_market.pack.<id>."
+  - kind: Setting
+    name: "card_market.pack.<n>.price"
+    value: Number
+    number: int
+    index: [7]
+    summary: "What one costs here; 0 for a pack that is only won."
+  - kind: Setting
+    name: "card_market.pack.<n>.owned"
+    value: Number
+    number: int
+    index: [7]
+    summary: "How many different cards of it the player has."
+  - kind: Setting
+    name: "card_market.pack.<n>.total"
+    value: Number
+    number: int
+    index: [7]
+    summary: "How many different cards it can give."
+  - kind: Setting
+    name: "card_market.pack.<n>.free"
+    value: Number
+    number: int
+    index: [7]
+    summary: "How many of it the player has won and not opened."
+  - kind: Setting
+    name: "card_market.amount.cursor"
+    value: Number
+    number: int
+    min: 0
+    max: 2
+    summary: "The chosen amount: 0 one, 1 five, 2 a box."
+  - kind: Setting
+    name: "card_market.amount.<n>.packs"
+    value: Number
+    number: int
+    index: [2]
+    summary: "How many packs an amount is; 0 when the chosen pack is not sold that way."
+  - kind: Setting
+    name: "card_market.amount.<n>.price"
+    value: Number
+    number: int
+    index: [2]
+    summary: "What it costs."
+  - kind: Setting
+    name: "card_market.amount.<n>.enough"
+    value: Boolean
+    index: [2]
+    summary: "Whether the player can pay it."
+  - kind: Setting
+    name: "card_market.amount.<n>.in_stock"
+    value: Boolean
+    index: [2]
+    summary: "Whether the shop has that many packs left."
+  - kind: Setting
+    name: "card_market.shelf.size"
+    value: Number
+    number: int
+    min: 0
+    summary: "The most packs the shop keeps, all kinds together; 0 when it never runs out."
+  - kind: Setting
+    name: "card_market.shelf.left"
+    value: Number
+    number: int
+    min: 0
+    summary: "How many of them it has left today."
+  - kind: Setting
+    name: "card_market.shelf.per_day"
+    value: Number
+    number: int
+    min: 0
+    summary: "How many more come each day of the game."
+  - kind: Setting
+    name: "card_market.shelf.full_in"
+    value: Number
+    number: int
+    min: 0
+    summary: "The days until the shelf is full; 0 while it is."
+  - kind: Setting
+    name: "card_market.size"
+    value: Number
+    number: int
+    summary: "How many cards the chosen pack gives."
+  - kind: Setting
+    name: "card_market.always_new"
+    value: Number
+    number: int
+    summary: "How many of them are always ones the player never had (the original's pack); 0 for the others."
+  - kind: Setting
+    name: "card_market.duel_wins"
+    value: Number
+    number: int
+    min: 0
+    summary: "The duels to win at the hardest level for each of the chosen pack; 0 when duels give none."
+  - kind: Setting
+    name: "card_market.duels_won"
+    value: Number
+    number: int
+    min: 0
+    summary: "The ones won since the last pack they gave."
+  - kind: Setting
+    name: "card_market.slot.count"
+    value: Number
+    number: int
+    summary: "How many groups of plain cards the pack has before the last one."
+  - kind: Setting
+    name: "card_market.slot.<n>.count"
+    value: Number
+    number: int
+    index: [3]
+    summary: "How many cards a group has."
+  - kind: Setting
+    name: "card_market.slot.<n>.chance.<n>"
+    value: Number
+    number: int
+    index: [3, 3]
+    summary: "The chance of a rarity in a group's cards, in percent."
+  - kind: Setting
+    name: "card_market.last.<n>"
+    value: Number
+    number: int
+    index: [3]
+    summary: "The chance of a rarity for the pack's last card now, in percent."
+  - kind: Setting
+    name: "card_market.long.pack.<n>"
+    value: Number
+    number: int
+    index: [3]
+    summary: "Over many packs, how often a rarity is the best card of one, in tenths of a percent."
+  - kind: Setting
+    name: "card_market.long.card.<n>"
+    value: Number
+    number: int
+    index: [3]
+    summary: "Over many packs, how often a card is of a rarity, in tenths of a percent."
+  - kind: Setting
+    name: "card_market.shiny_one_in"
+    value: Number
+    number: int
+    summary: "One card in this many is shiny."
+  - kind: Setting
+    name: "card_market.luck.opened"
+    value: Number
+    number: int
+    summary: "How many packs of the chosen set the player has opened."
+  - kind: Setting
+    name: "card_market.luck.since_s"
+    value: Number
+    number: int
+    summary: "How many since the last S or better."
+  - kind: Setting
+    name: "card_market.luck.s_within"
+    value: Number
+    number: int
+    summary: "A new S comes within this many packs; 0 without that rule."
+  - kind: Setting
+    name: "card_market.luck.since_ss"
+    value: Number
+    number: int
+    summary: "How many since the last SS."
+  - kind: Setting
+    name: "card_market.luck.ss_from"
+    value: Number
+    number: int
+    summary: "The pack without an SS from which its chance rises."
+  - kind: Setting
+    name: "card_market.luck.ss_step"
+    value: Number
+    number: int
+    summary: "How much it rises with each one, in percent."
+  - kind: Setting
+    name: "card_market.luck.ss_base"
+    value: Number
+    number: int
+    summary: "The chance of an SS before that, in percent."
+  - kind: Setting
+    name: "card_market.luck.ss_at"
+    value: Number
+    number: int
+    summary: "The pack that has an SS for sure."
+  - kind: Setting
+    name: "card_market.luck.featured_sure"
+    value: Boolean
+    summary: "Whether the next SS is the featured card for sure."
+  - kind: Setting
+    name: "card_market.luck.last.count"
+    value: Number
+    number: int
+    summary: "How many of the last packs are remembered."
+  - kind: Setting
+    name: "card_market.luck.last.<n>"
+    value: Number
+    number: int
+    index: [9]
+    summary: "The best rarity of one of the last packs, the oldest first."
+  - kind: Setting
+    name: "card_market.rarity.<n>.owned"
+    value: Number
+    number: int
+    index: [3]
+    summary: "How many different cards of a rarity of the shown set the player has."
+  - kind: Setting
+    name: "card_market.rarity.<n>.total"
+    value: Number
+    number: int
+    index: [3]
+    summary: "How many it has."
+  - kind: Setting
+    name: "card_market.card.count"
+    value: Number
+    number: int
+    summary: "How many cards are shown: the featured one (buy, pack), those a purchase gave, the spares, a set's or the one up close."
+  - kind: Setting
+    name: "card_market.card.cursor"
+    value: Number
+    number: int
+    summary: "The chosen one."
+  - kind: Setting
+    name: "card_market.card.<n>.<id>"
+    value: Number
+    number: int
+    index: [63, card_duel_card_field]
+    summary: "A shown card's id (-1: no card, or one of the original's), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects."
+  - kind: Setting
+    name: "card_market.card.<n>.kind"
+    value: Text
+    text: enum
+    set: card_market_card_kind
+    index: [63]
+    summary: "Creature, option, evolve or classic (one of the original's cards, whose picture is the whole card)."
+  - kind: Setting
+    name: "card_market.card.<n>.picture"
+    value: Text
+    text: asset
+    index: [63]
+    summary: "Its picture; empty when the pack has none."
+  - kind: Setting
+    name: "card_market.card.<n>.name"
+    value: Text
+    index: [63]
+    summary: "The name of one of the original's cards; empty for the others."
+  - kind: Setting
+    name: "card_market.card.<n>.attack.<n>"
+    value: Number
+    number: int
+    index: [63, 2]
+    summary: "The damage of one of its three attacks."
+  - kind: Setting
+    name: "card_market.card.<n>.rarity"
+    value: Number
+    number: int
+    index: [63]
+    summary: "Its rarity."
+  - kind: Setting
+    name: "card_market.card.<n>.copies"
+    value: Number
+    number: int
+    index: [63]
+    summary: "How many copies the player has."
+  - kind: Setting
+    name: "card_market.card.<n>.count"
+    value: Number
+    number: int
+    index: [63]
+    summary: "How many of them are new here (haul) or can be handed in (sell)."
+  - kind: Setting
+    name: "card_market.card.<n>.worth"
+    value: Number
+    number: int
+    index: [63]
+    summary: "What those are worth in bits (sell)."
+  - kind: Setting
+    name: "card_market.card.<n>.new"
+    value: Boolean
+    index: [63]
+    summary: "Whether the player had none before."
+  - kind: Setting
+    name: "card_market.card.<n>.shiny"
+    value: Boolean
+    index: [63]
+    summary: "Whether it has the shiny finish."
+  - kind: Setting
+    name: "card_market.card.<n>.featured"
+    value: Boolean
+    index: [63]
+    summary: "Whether it came as the featured card."
+  - kind: Setting
+    name: "card_market.card.<n>.marked"
+    value: Boolean
+    index: [63]
+    summary: "Whether its spares are marked to hand in, or the card is face up (opening)."
+  - kind: Setting
+    name: "card_market.look.set"
+    value: Text
+    summary: "The set of the card up close; empty for one of the original's cards."
+  - kind: Setting
+    name: "card_market.look.points"
+    value: Number
+    number: int
+    min: 0
+    summary: "The points it costs in this shop; 0 where it cannot be chosen."
+  - kind: Setting
+    name: "card_market.look.place"
+    value: Number
+    number: int
+    summary: "Its place in that set as the album lists it, 1 the first."
+  - kind: Setting
+    name: "card_market.look.total"
+    value: Number
+    number: int
+    summary: "How many cards that set has."
+  - kind: Setting
+    name: "card_market.open.stage"
+    value: Text
+    text: enum
+    set: card_market_stage
+    summary: "The step of the opening: sealed, torn, backs (the cards face down) or shown (the SS on its own)."
+  - kind: Setting
+    name: "card_market.open.tear"
+    value: Number
+    number: int
+    min: 0
+    max: 100
+    summary: "How far the pack is torn, in percent."
+  - kind: Setting
+    name: "card_market.open.light"
+    value: Number
+    number: int
+    min: 0
+    max: 3
+    summary: "The light of the pack: 0 two rares, 1 three or more, 2 an S, 3 an SS."
+  - kind: Setting
+    name: "card_market.open.pack"
+    value: Number
+    number: int
+    summary: "The pack being opened, from 1; one past the order's packs for the box's own card."
+  - kind: Setting
+    name: "card_market.open.packs"
+    value: Number
+    number: int
+    summary: "How many packs the order has, without the box's own card."
+  - kind: Setting
+    name: "card_market.result.packs"
+    value: Number
+    number: int
+    summary: "How many packs the purchase opened."
+  - kind: Setting
+    name: "card_market.result.box"
+    value: Boolean
+    summary: "Whether it was a box, whose last card is the box's own."
+  - kind: Setting
+    name: "card_market.result.cards"
+    value: Number
+    number: int
+    summary: "How many cards it gave."
+  - kind: Setting
+    name: "card_market.result.new"
+    value: Number
+    number: int
+    summary: "How many were new."
+  - kind: Setting
+    name: "card_market.result.before"
+    value: Number
+    number: int
+    summary: "How many different cards of the pack the player had."
+  - kind: Setting
+    name: "card_market.result.after"
+    value: Number
+    number: int
+    summary: "How many the player has."
+  - kind: Setting
+    name: "card_market.result.total"
+    value: Number
+    number: int
+    summary: "How many there are."
+  - kind: Setting
+    name: "card_market.result.spares"
+    value: Number
+    number: int
+    summary: "How many of the cards are past a deck's four copies."
+  - kind: Setting
+    name: "card_market.result.spare_bits"
+    value: Number
+    number: int
+    summary: "What those are worth in bits."
+  - kind: Setting
+    name: "card_market.result.spare_points"
+    value: Number
+    number: int
+    summary: "What those are worth in points."
+  - kind: Setting
+    name: "card_market.result.step"
+    value: Text
+    summary: "The id of the collection's step the purchase reached; empty for none."
+  - kind: Setting
+    name: "card_market.sell.marked"
+    value: Number
+    number: int
+    summary: "How many copies are marked."
+  - kind: Setting
+    name: "card_market.sell.bits"
+    value: Number
+    number: int
+    summary: "What they are worth in bits."
+  - kind: Setting
+    name: "card_market.sell.points"
+    value: Number
+    number: int
+    summary: "What they are worth in points; the original's cards are worth none."
+  - kind: Setting
+    name: "card_market.sell.focus"
+    value: Text
+    text: enum
+    set: card_market_focus
+    summary: "Where the cursor is: cards, bits or points."
+  - kind: Setting
+    name: "card_market.sell.top"
+    value: Number
+    number: int
+    summary: "The first card shown."
+  - kind: Setting
+    name: "card_market.sell.total"
+    value: Number
+    number: int
+    summary: "How many cards have spare copies."
+  - kind: Setting
+    name: "card_market.sell.rarity.<n>.count"
+    value: Number
+    number: int
+    index: [3]
+    summary: "How many copies of a rarity are marked."
+  - kind: Setting
+    name: "card_market.sell.rarity.<n>.bits"
+    value: Number
+    number: int
+    index: [3]
+    summary: "What those are worth in bits."
+  - kind: Setting
+    name: "card_market.album.set"
+    value: Number
+    number: int
+    summary: "The set shown."
+  - kind: Setting
+    name: "card_market.album.missing"
+    value: Boolean
+    summary: "Whether only the missing cards are shown."
+  - kind: Setting
+    name: "card_market.album.owned"
+    value: Number
+    number: int
+    summary: "How many different duel cards the player has."
+  - kind: Setting
+    name: "card_market.album.total"
+    value: Number
+    number: int
+    summary: "How many there are."
+  - kind: Setting
+    name: "card_market.album.steps_done"
+    value: Number
+    number: int
+    summary: "How many steps of the collection are done."
+  - kind: Setting
+    name: "card_market.album.steps"
+    value: Number
+    number: int
+    summary: "How many there are."
+  - kind: Setting
+    name: "card_market.album.choices"
+    value: Number
+    number: int
+    summary: "How many shiny cards the player may still choose."
+  - kind: Setting
+    name: "card_market.album.set.count"
+    value: Number
+    number: int
+    summary: "How many sets there are."
+  - kind: Setting
+    name: "card_market.album.set.<n>.id"
+    value: Text
+    index: [7]
+    summary: "A set's id: its name is card_market.pack.<id>."
+  - kind: Setting
+    name: "card_market.album.set.<n>.back"
+    value: Text
+    index: [7]
+    summary: "The card back a whole set gives."
+  - kind: Setting
+    name: "card_market.album.set.<n>.owned"
+    value: Number
+    number: int
+    index: [7]
+    summary: "How many of its cards the player has."
+  - kind: Setting
+    name: "card_market.album.set.<n>.total"
+    value: Number
+    number: int
+    index: [7]
+    summary: "How many it has."
+  - kind: Setting
+    name: "card_market.album.step.count"
+    value: Number
+    number: int
+    summary: "How many steps count cards of the whole collection."
+  - kind: Setting
+    name: "card_market.album.step.<n>.id"
+    value: Text
+    index: [5]
+    summary: "Such a step's id: its prize's text is card_market.prize.<id>."
+  - kind: Setting
+    name: "card_market.album.step.<n>.cards"
+    value: Number
+    number: int
+    index: [5]
+    summary: "How many different cards it takes."
+  - kind: Setting
+    name: "card_market.album.step.<n>.done"
+    value: Boolean
+    index: [5]
+    summary: "Whether the player has reached it."

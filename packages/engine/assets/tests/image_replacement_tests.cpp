@@ -18,6 +18,7 @@
 #include "AssetsTestValues.hpp"
 
 using dwe::assets::Image;
+using dwe::assets::MapArt;
 using dwe::assets::MapImages;
 using dwe::assets::MemoryFileSystem;
 
@@ -76,16 +77,27 @@ void addBase(MemoryFileSystem& memory) {
   memory.addFile("base/map/m/texture8/000_meta.yaml", ReplacementPageMeta);
 }
 
-dwe::core::Result<MapImages> loadWithPlayerPack(MemoryFileSystem& memory) {
-  memory.addFile("mine/pack.yaml", "id: custom_images\nversion: 1.0.0\nlayer: user\n");
-  const std::vector<std::filesystem::path> roots{"base", "mine"};
+void addArtPack(MemoryFileSystem& memory) {
+  memory.addFile("art/pack.yaml", "id: maps_art\nversion: 1.0.0\nlayer: mods\nstyle: map_art\n");
+  memory.addFile("art/map/m/background_day.png", rgbaPng(512, 256, 150));
+  memory.addFile("art/style/map_art/retail.png", rgbaPng(16, 8, 150));
+}
+
+dwe::core::Result<MapImages> loadStacked(const MemoryFileSystem& memory,
+                                         const std::vector<std::filesystem::path>& roots,
+                                         MapArt art) {
   auto vfs = dwe::assets::VirtualFileSystem::mount(memory, roots);
   REQUIRE_MESSAGE(vfs.has_value(), errorOf(vfs));
   dwe::assets::MapDocument document;
   document.id = "m";
   document.tiles = {.width = 2, .height = 1, .cells = {0, 1}};
   document.assets = dwe::assets::findMapAssets(*vfs, "m");
-  return dwe::assets::loadMapImages(*vfs, document);
+  return dwe::assets::loadMapImages(*vfs, document, art);
+}
+
+dwe::core::Result<MapImages> loadWithPlayerPack(MemoryFileSystem& memory) {
+  memory.addFile("mine/pack.yaml", "id: custom_images\nversion: 1.0.0\nlayer: user\n");
+  return loadStacked(memory, {"base", "mine"}, MapArt::Classic);
 }
 
 std::uint8_t channelAt(const Image& image, std::uint32_t x, std::uint32_t y, std::size_t channel) {
@@ -192,4 +204,63 @@ TEST_CASE("a player's image of a texture page never breaks the map") {
   REQUIRE_MESSAGE(images.has_value(), errorOf(images));
   CHECK_FALSE(images->replacement.has_value());
   CHECK(images->pages.size() == 1);
+}
+
+TEST_CASE("a map art pack draws a map again only in its style and with every background") {
+  MemoryFileSystem memory;
+  addBase(memory);
+  addArtPack(memory);
+  const auto half = loadStacked(memory, {"base", "art"}, MapArt::Retail);
+  REQUIRE_MESSAGE(half.has_value(), errorOf(half));
+  CHECK_FALSE(half->replacement.has_value());
+
+  memory.addFile("art/map/m/background_night.png", rgbaPng(512, 256, 60));
+  const auto renewed = loadStacked(memory, {"base", "art"}, MapArt::Retail);
+  REQUIRE_MESSAGE(renewed.has_value(), errorOf(renewed));
+  REQUIRE(renewed->replacement.has_value());
+  CHECK(channelAt(renewed->replacement->variants[0], 5, 5, 1) == 150);
+  CHECK(channelAt(renewed->replacement->variants[1], 5, 5, 1) == 60);
+  const auto classic = loadStacked(memory, {"base", "art"}, MapArt::Classic);
+  REQUIRE_MESSAGE(classic.has_value(), errorOf(classic));
+  CHECK_FALSE(classic->replacement.has_value());
+  CHECK(classic->background.width == 256);
+
+  memory.addFile("art/map/m/background_night.png", rgbaPng(1024, 512, 60));
+  const auto uneven = loadStacked(memory, {"base", "art"}, MapArt::Retail);
+  REQUIRE_MESSAGE(uneven.has_value(), errorOf(uneven));
+  CHECK_FALSE(uneven->replacement.has_value());
+}
+
+TEST_CASE("the player's own background wins over a map art pack's") {
+  MemoryFileSystem memory;
+  addBase(memory);
+  addArtPack(memory);
+  memory.addFile("art/map/m/background_night.png", rgbaPng(512, 256, 60));
+  memory.addFile("mine/pack.yaml", "id: custom_images\nversion: 1.0.0\nlayer: user\n");
+  memory.addFile("mine/map/m/background_day.png", rgbaPng(512, 256, 200));
+  const auto images = loadStacked(memory, {"base", "art", "mine"}, MapArt::Retail);
+  REQUIRE_MESSAGE(images.has_value(), errorOf(images));
+  REQUIRE(images->replacement.has_value());
+  CHECK(channelAt(images->replacement->variants[0], 5, 5, 1) == 200);
+}
+
+TEST_CASE("a style pack overrides no asset; only its previews are assets") {
+  MemoryFileSystem memory;
+  addBase(memory);
+  addArtPack(memory);
+  const auto vfs = dwe::assets::VirtualFileSystem::mount(
+      memory, std::vector<std::filesystem::path>{"base", "art"});
+  REQUIRE_MESSAGE(vfs.has_value(), errorOf(vfs));
+  const auto day = dwe::assets::AssetId::parse("map/m/background_day");
+  const auto preview = dwe::assets::AssetId::parse("style/map_art/retail");
+  REQUIRE(day.has_value());
+  REQUIRE(preview.has_value());
+  CHECK(vfs->resolve(*day)->packId == "base");
+  REQUIRE(vfs->styled(*day, dwe::assets::MapArtStyle) != nullptr);
+  CHECK(vfs->styled(*day, dwe::assets::MapArtStyle)->packId == "maps_art");
+  CHECK(vfs->styled(*day, "clip_art") == nullptr);
+  CHECK(vfs->without({}).styled(*day, dwe::assets::MapArtStyle) != nullptr);
+  CHECK(vfs->without(std::vector<std::string>{"maps_art"}).styled(*day, dwe::assets::MapArtStyle) ==
+        nullptr);
+  CHECK(vfs->resolve(*preview) != nullptr);
 }

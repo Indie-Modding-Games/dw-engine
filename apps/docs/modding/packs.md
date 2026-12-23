@@ -17,6 +17,8 @@ license: license.txt       # optional: the pack's file with its license; the lau
 dependencies:
   - id: game
     min_version: 0.1.0
+style: map_art             # optional: the pack is a renewed look (see below)
+expansion: true            # optional: a pack that adds to the adventure (see below)
 schemas:                   # which schema each new YAML in the pack follows (see below)
   mode: [modes/*/mode]
 ```
@@ -29,8 +31,14 @@ schemas:                   # which schema each new YAML in the pack follows (see
   change) is still mounted, with a warning in the log. The current version is in the [Lua API](lua-api.md).
 - **`dependencies`.** Each one must be mounted, with its minimum version, in the same layer or a lower one. Almost
   every mod depends on `game` (the game's rules, menus and texts) and, if it touches extracted content, on `base`.
+- **`expansion`.** `true` for a pack that adds to the adventure: story, maps, rules. Only those, and the packs that
+  depend on them, can be left out of a saved game that was played without them
+  ([expansions](expansions.md#saved-games)). Leave it out in a species, a look or a translation.
 - **`species/`.** A folder at the pack's root is no asset: each `species/<author>.<name>/` in it is a species folder
   that the game loads while the pack is mounted ([expansions](expansions.md#species-inside)).
+- **`style`.** The pack holds the renewed look the player's option of that name turns on, never what replaces the
+  game's: `map_art`, the backgrounds of whole maps and, in `style/map_art/classic.png` and `retail.png`, the two
+  pictures the options page shows ([an art style as a pack](../architecture/game-variants.md#an-art-style-as-a-pack)).
 - **`schemas`.** The rules of all packs apply to all: a YAML that replaces one of the game's already has its schema.
   Only the new document types need to be declared.
 

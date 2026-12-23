@@ -1945,40 +1945,66 @@ fuera de la vista del disco no se pinta. Cómo se dibuja: [ui.md](../../architec
 |---|---|---|---|---|
 | Objetos en el minimapa | No existe | Un rombo verde claro con borde oscuro por cada objeto tirado en el suelo, donde está, bajo los puntos de los enemigos y la flecha del jugador; con los dos aspectos. Se va al recogerlo. Apagado, ninguno | `minimap_items_tests.cpp` (los dibujados, huecos vacíos fuera, apagado); `HudMinimapTests.cpp` («the minimap marks the items on the ground in view, under the enemies' dots»); `minimap_tests.cpp` (el rombo); `OptionsToggleRowsTests.cpp` («the options page turns the items on the minimap on and off…»); `UserSettingsTests` | Mejora (opción) |
 
-## Mapa de la isla
+## Mapa del mundo
 
-Mejora opcional, encendida por defecto (no cambia ninguna regla; el original no tiene mapa de la isla): la tecla M
-(L1 en el mando, la acción `world_map` de `defaultActionMap`) abre a pantalla completa un mapa de toda la isla, donde
-el jugador anda libre (sin menú, guion, fundido ni ventana abierta, como el menú de pausa). M o Ctrl (cancelar) lo
-cierran. Mientras está abierto el juego se para (`PlaySession::paused`). El ajuste `world_map` (fila «Mapa de la
-isla», «Island map» en inglés, de las opciones; guardado en los ajustes del usuario) apaga la tecla; apagado, M sigue
-cerrando un mapa abierto.
+Mejora opcional, encendida por defecto (no cambia ninguna regla; el original no tiene mapa): la tecla M (L1 en el mando,
+la acción `world_map`) abre un mapa ilustrado a pantalla completa donde el jugador anda libre (sin menú, guion, fundido
+ni ventana abierta, como el menú de pausa). M lo cierra; Esc o Ctrl (cancelar) dan un paso atrás cada vez y al final lo
+cierran. Mientras está abierto el juego se para (`PlaySession::paused`). El ajuste `world_map` (fila «Mapa de la isla»
+de las opciones; guardado en los ajustes del usuario) apaga la tecla; apagado, M sigue cerrando un mapa abierto. Enseña
+a dónde ir y por dónde; no mueve a nadie, salvo el «Ir con» que ya tenía la partida cooperativa.
 
-- **El dibujo**: el original no trae ninguna imagen de la isla, así que el motor la pinta al abrirla
-  (`ui::paintWorldMap`, `UiWorldMap.hpp`) desde `ui/world_map/layout.yaml` del paquete del juego (esquema
-  `world_map_layout`): cada zona con su centro, su radio y su color en un lienzo de 1000 × 640, y los caminos entre
-  zonas. La tierra es la unión suave de las zonas con una costa ondulada y entintada; cada punto de tierra es de la zona
-  más cercana (bordes punteados), con bajíos, ondas en el mar y caminos a trazos. Las zonas sin visitar se pintan
-  desvaídas hacia el color del pergamino. La imagen se registra como `generated:world_map/<n>` (`Ui::setGeneratedImage`)
-  y solo se repinta si cambian las zonas conocidas.
-- **Las zonas**: una zona agrupa los nombres que el original enseña al entrar en un mapa (`MapEntry::loadingName`, el
-  texto `main.map_names.<n>`), así que sus nombres salen traducidos y siguen al cambio de idioma. Su lugar en el lienzo
-  es de dwe, a mano, coherente con las salidas entre mapas.
-- **Dónde está el jugador**: la zona de su mapa, con un marcador que late sobre su nombre, y arriba «Estás en: lugar
-  (zona)».
-- **A dónde puede ir**: los lugares a los que llevan las salidas de su mapa: los saltos a pie cuya celda de disparo
-  (110 + salida) tiene el mapa (`checkMapInteraction`) y los cambios de mapa de sus guiones al pisar o
-  confirmar (`field/script_warps`), sin repetir y sin su propio lugar. Salen en una línea bajo el mapa y sus zonas
-  resaltadas.
-- **Visitado**: la sección de partida `map_visits` (`session::MapVisits`) guarda los mapas que ha pisado el jugador. Una
-  partida anterior sin la sección carga sin visitas: solo se conoce la zona donde está.
-- **Pieles**: la moderna, con su marco y sus colores; la original, con su caja (`.original-box`) y su fuente a 22dp en
-  el título, el lugar, las salidas y la leyenda. Los nombres de las zonas usan la fuente moderna pequeña en las dos
-  pieles, porque la del original a 22dp taparía la isla.
+Lo que sabe el mapa, sus archivos y sus reglas están en [world_chart](../game/world_chart.md). La pantalla tiene dos
+capas:
+
+- **La escena** (`WorldMapScene`, `apps/game/src/world_map/`, la dibuja el motor debajo de la interfaz): el mar, el
+  dibujo de la isla en niveles de losetas, de las que solo se cargan las visibles, la bruma sobre las zonas que nadie ha
+  pisado, que esconde los caminos que entran en ella, los caminos con un trazo por tipo (sendero, túnel, ascensor o
+  puerta, barco, ave), la ruta y los anillos del lugar elegido y de sus salidas directas.
+- **El documento** (`world_map`, en el paquete de la interfaz): los nombres, las insignias de lo que tiene cada lugar, el
+  marcador con el retrato del compañero, los de los amigos, la bandera del destino y los paneles. Cada piel le da su
+  aspecto y dice a la escena sus colores y lo que miden sus nombres (`world_map.look`, `world_map.names`), así que los
+  nombres no tapan un punto ni se pisan con ninguna fuente ni idioma.
+
+Lo que ofrece:
+
+- **Niveles**: mundo (solo con una expansión que añada otra tierra), isla y zona. La rueda, + y − o un pellizco acercan
+  hacia el puntero; al soltar un arrastre el mapa conserva algo de velocidad.
+- **Teclas**: las flechas pasan de lugar en lugar en esa dirección, F o Espacio elige, H vuelve al jugador, G marca el
+  destino, V filtra, B busca, L enseña la leyenda y Tab pasa por los amigos
+  ([controles](../../architecture/controls.md)).
+- **Dónde está el jugador**: un marcador con el compañero; su placa «Estás aquí» se encoge a una etiqueta a los pocos
+  segundos. La placa va al lado del marcador que tapa menos puntos, nunca debajo de un panel, y los nombres le dejan sitio.
+- **Sin visitar**: bruma y «???»; un lugar al que lleva una salida de otro visitado enseña su punto sin su nombre.
+- **Ficha**: de una zona (cuántos lugares van visitados, qué tienen) o de un lugar (qué tiene, a dónde lleva cada salida
+  y por qué medio).
+- **Destino**: la ruta por caminos visitados, paso a paso; sigue ahí al cerrar el mapa, hasta llegar o quitarlo. Si no
+  hay camino conocido, el mapa lo dice.
+- **Filtros y búsqueda**: por lo que tiene un lugar (baño, tienda, guardar...), solo lo visitado, y por nombre; lo que
+  no se ha visitado no sale en ninguno.
+- **Cooperativo**: cada amigo en el mapa donde está, con el retrato de su compañero.
+- **Teléfono**: botones del tamaño de un dedo, uno arriba a la derecha para cerrar el mapa, y sin los controles
+  táctiles encima ([controles](../../architecture/controls.md)). En vertical, el mapa se abre en la isla alrededor del
+  jugador, y la ficha, los filtros y la leyenda se turnan abajo. El botón atrás de Android vuelve un paso cada vez, como
+  Esc.
+
+**Visitado** sale de la sección de partida `map_visits` (`session::MapVisits`), los mapas que ha pisado el jugador. Una
+partida anterior sin la sección carga sin visitas: solo se conoce donde está.
+
+La isla pintada de antes (`ui::paintWorldMap` desde `ui/world_map/layout.yaml`) se sigue publicando con sus zonas, su
+marcador y sus salidas (`world_map.image`, `region.<n>`, `exit.<n>`), para las interfaces que la dibujan. Se pinta
+en un hilo propio (`WorldMapPainting`), así que la imagen llega unos fotogramas después de abrir.
+
+**Ningún fotograma espera al mapa.** Desde el primer fotograma de la partida, con el mapa cerrado,
+`WorldMapStage::update` lo prepara: los mapas de los packs se leen y el pipeline se construye en hilos propios, y
+`WorldMapArt` lee y descodifica en otro las imágenes con las que se abre y sube una a la tarjeta gráfica por fotograma.
+Se quedan en memoria; los detalles que se ven de cerca se piden igual y se sueltan cuando dejan de dibujarse o se cierra
+el mapa. La niebla se calcula en un hilo al abrirlo; hasta que está lista, uno o dos fotogramas, solo se dibuja el mar,
+para que no se vea ningún lugar oculto.
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Mapa de la isla (M) | No existe | `WorldMapScreen` (`world_map_screen.hpp`) publica `world_map.*` y sube `world_map.revision`; el documento `world_map` lo dibuja. La lógica pura (zonas, conocidas, marcador, salidas, tecla) está en `world_map.hpp` | `world_map_tests.cpp` de `apps/game` («a map lies in the area…», «the player knows the areas…», «the marker stands on the centre…», «the exits are the walk warps…», «M opens the island map…», «the game pack's island layout…»); `world_map_tests.cpp` de `packages/engine/ui` (el pintor); `map_visits_tests.cpp` (partida nueva y antigua); `OptionsTabsTests`; capturas en las dos pieles y dos lugares con `text_fit` | Mejora (opción) |
+| Mapa del mundo (M) | No existe | `WorldMapStage` lleva un mapa abierto: `WorldMapTour` (herramientas, ficha, filtros, búsqueda), `WorldMapPointer` (ratón y táctil), `WorldMapShow` (publica `world_map.*` y dibuja la escena). `WorldMapScreen` (`world_map_screen.hpp`) lo abre y lo cierra y publica la isla pintada | `apps/game/tests/world_map/` (herramientas, ficha, marcas, de abrir a cerrar), `world_map_tests.cpp` (teclas, isla pintada), las pruebas de `world_chart`, `navigation_tests.cpp` (las teclas del mapa), `map_visits_tests.cpp` (partida nueva y antigua), `OptionsTabsTests` | Mejora (opción) |
 
 ## Escenarios en alta definición
 
@@ -2140,6 +2166,13 @@ título, ver [Desde el título](#desde-el-título)) y, debajo, las opciones prop
 | Directamente, también desde la pausa de Start (la cierra) | Esc (o F10) | Select (Back) |
 | Desde el menú (aspecto moderno) | Tab, «Opciones» | Botón norte, «Opciones» |
 | Desde el menú (aspecto original) | Tab, «Jugador», Tab, «Opciones» | Botón norte, «Jugador», botón norte, «Opciones» |
+
+La pestaña Juego empieza con el grupo de estilo: **Estilo** y las filas que pone en el lado Clásico o en el Retail, con
+una imagen de los dos junto a la lista ([Clásico o Retail](../../architecture/game-variants.md#clasico-o-retail)). En
+una ventana de 1200x700 o más todas las pestañas tienen la lista a la izquierda y el texto de la fila a la derecha; en
+una más pequeña el texto va bajo la lista. Las filas viven en `ui/api/option_list/game_style.lua`, lo guardado de los
+mapas y los iconos en `core/settings/StyleOptions.hpp`, y lo que está instalado en
+`core/settings/OptionContents.cpp`.
 
 `settings` (`defaultActionMap`) abre el menú de pausa en su página de opciones (`pause_menu.start_page`, que lee su
 `on_show`); Atrás desde ahí vuelve al juego, y con el menú abierto lo cierra. En teclado es `Esc` (o `F10`) — la tecla
@@ -2624,7 +2657,7 @@ opciones, guardado en los ajustes del usuario): x1, x2, x3 o x5, **x3** si no se
 antiguos). x1 paga los bits del original. Los bits de un combate ganado son los bits de los enemigos × el
 `won_bits.percent` del ruleset / 100 × el multiplicador ([combate](../game/battle.md), «Bits de combate»); el tope
 de dinero de la bolsa sigue aplicando. `BattleRewardOptions` guarda el ajuste y `BattleFighters::setBitsMultiplier`
-lo pasa a cada combate. Pruebas: `BattleRewardOptionsTests.cpp`, `ExtrasTests.cpp` ("the battle bits option…").
+lo pasa a cada combate. Classic Enhanced lo fija en x1. Pruebas: `BattleRewardOptionsTests.cpp`, `ExtrasTests.cpp` ("the battle bits option…").
 
 ## Capturas de pantalla
 

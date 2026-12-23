@@ -31,6 +31,12 @@ void bindSettings(sol::table& api, const ScriptHost& host) {
   api["frames"] = [&host](sol::this_state lua) {
     return result(lua, [&] { return host.framesDrawn(); });
   };
+  // The API's own files belong to no document, so they name the screen.
+  api["layout"] = [&host](std::string_view option, std::string_view screen, sol::this_state lua) {
+    checkName(lua, option);
+    checkName(lua, screen);
+    return result(lua, [&] { return host.layout(screen, option); });
+  };
 }
 
 void bindLayout(sol::environment& environment, const ScriptHost& host, const std::string& screen) {

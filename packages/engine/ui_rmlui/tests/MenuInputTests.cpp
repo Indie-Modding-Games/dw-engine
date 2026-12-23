@@ -135,7 +135,7 @@ TEST_CASE("the pause menu works with a gamepad alone, and the prompts follow it"
   pressStick(0.0F, 1.0F);
   CHECK(ui->focusedElementId("pause_menu") == "open-options");
   press(*ui, input, GamepadButton::South);
-  CHECK(ui->focusedElementId("pause_menu") == "walk-control");
+  CHECK(ui->focusedElementId("pause_menu") == "style");
   // The shoulders switch the options' tabs: the Interface tab is the last, before the first.
   press(*ui, input, GamepadButton::LeftShoulder);
   CHECK(ui->elementHasClass("pause_menu", "tab-interface", "selected"));

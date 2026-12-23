@@ -11,8 +11,11 @@ bool StoryShopScreen::take(const session::StoryScreenRequest& request,
     return false;
   }
   waiting_ = request.waits;
-  StoryShopKeeper keeper{
-      .screen = request.screen, .scriptId = request.first, .species = {}, .mapId = field.map().id};
+  StoryShopKeeper keeper{.screen = request.screen,
+                         .scriptId = request.first,
+                         .second = request.second,
+                         .species = {},
+                         .mapId = field.map().id};
   for (const auto& npc : field.map().npcs) {
     if (npc.scriptId == request.first && npc.digimon) {
       keeper.species = *npc.digimon;

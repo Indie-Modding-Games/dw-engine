@@ -213,18 +213,6 @@ option_list.game = {
     help = "pause_menu.help.auto_pause",
     original = false,
   },
-  -- Battle bits: a won battle's bits, after the ruleset's won_bits, times x1, x2, x3 or x5 (x3 by
-  -- default; x1 is the original's amount).
-  {
-    name = "battle_bits",
-    label = "pause_menu.battle_bits",
-    values = { "x1", "x2", "x3", "x5" },
-    texts = "pause_menu.battle_bits",
-    default = "x3",
-    tab = "game",
-    help = "pause_menu.help.battle_bits",
-    original = "x1",
-  },
   -- Enemy life bars: a bar over every enemy still standing for the whole fight, cups too (off by
   -- default: the original's, a wild enemy's a while after it is hit and none in a cup).
   {
@@ -291,18 +279,6 @@ option_list.game = {
     tab = "game",
     help = "pause_menu.help.battle_start_stance",
     original = "aggressive",
-  },
-  -- The canyon shop's job: improved (the default) plays a fair line of customers and a haggle
-  -- screen with the odds in sight; original plays the original's price menus.
-  {
-    name = "shop_job_mode",
-    label = "pause_menu.shop_job_mode",
-    values = { "improved", "original" },
-    texts = "pause_menu.shop_job_mode",
-    default = "improved",
-    tab = "game",
-    help = "pause_menu.help.shop_job_mode",
-    original = "original",
   },
   -- Skip evolutions: confirm or cancel ends an evolution's scene at once, with the same result
   -- (off by default: the original's scene plays to the end).
@@ -386,18 +362,6 @@ option_list.game = {
     help = "pause_menu.help.evolution_timer_info",
     original = false,
   },
-  -- Roaming rares' chance: how often a map entry places a roaming rare, the same single roll (10%
-  -- by default; original, the original's 3%).
-  {
-    name = "roaming_rare_chance",
-    label = "pause_menu.roaming_rare_chance",
-    values = { "original", "percent_5", "percent_10", "percent_25", "percent_50" },
-    texts = "pause_menu.roaming_rare_chance",
-    default = "percent_10",
-    tab = "game",
-    help = "pause_menu.help.roaming_rare_chance",
-    original = "original",
-  },
   -- Choose the egg after losing all lives: the egg box opens then too, as after a natural death
   -- (off by default: the original draws the egg at random).
   {
@@ -428,16 +392,6 @@ option_list.game = {
     help = "pause_menu.help.extra_toilets",
     original = false,
   },
-  -- Poop cleanup: the bag and scoop, the bins of field/trash_bins and the carer score with its
-  -- prizes and achievements (on by default; off, as the original, nobody picks up the poop).
-  {
-    name = "poop_cleanup",
-    label = "pause_menu.poop_cleanup",
-    default = true,
-    tab = "game",
-    help = "pause_menu.help.poop_cleanup",
-    original = false,
-  },
   -- Angemon's event zone: once Angemon's light is freed, his event also starts on the Ice
   -- Sanctuary ground floor's corridor, whatever way the player came in (on by default; off, as
   -- the original, only the stairs up from the trapdoor passage start it).
@@ -458,27 +412,6 @@ option_list.game = {
     default = true,
     tab = "game",
     help = "pause_menu.help.whamon_in_water",
-    original = false,
-  },
-  -- Boosted techniques: each species has one technique it is better at; once the partner knows it,
-  -- it hits 25% harder and costs 25% less MP (on by default; off, as the original, every technique
-  -- is the table's).
-  {
-    name = "boosted_techniques",
-    label = "pause_menu.boosted_techniques",
-    default = true,
-    tab = "game",
-    help = "pause_menu.help.boosted_techniques",
-    original = false,
-  },
-  -- Weather effects: the field's weather changes battles, care, fishing, crops and spawns (on by
-  -- default; off, the weather is only a look, as the original has none).
-  {
-    name = "weather_effects",
-    label = "pause_menu.weather_effects",
-    default = true,
-    tab = "game",
-    help = "pause_menu.help.weather_effects",
     original = false,
   },
   -- Wild evolution: with a pack whose rules allow it, a weaker wild enemy may evolve once in the

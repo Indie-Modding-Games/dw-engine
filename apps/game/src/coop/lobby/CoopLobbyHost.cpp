@@ -8,8 +8,10 @@
 #include <algorithm>
 #include <span>
 #include <string>
+#include <utility>
 
 #include "coop/lobby/CoopGuestProfile.hpp"
+#include "mode_options.hpp"
 
 namespace dwe::app {
 namespace {
@@ -38,6 +40,9 @@ game::coop::Lobby lobbyMessage(const CoopLobbyState& s) {
   lobby.open = s.connection.seating().openToNewPlayers();
   lobby.difficulty = s.choices.difficulty;
   lobby.roam = s.choices.roam;
+  for (game::modes::OptionPin& option : hostedOptions(*s.ui)) {
+    lobby.options.push_back({.name = std::move(option.option), .value = std::move(option.value)});
+  }
   return lobby;
 }
 

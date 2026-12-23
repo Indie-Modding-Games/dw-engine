@@ -51,6 +51,10 @@ struct UiSettings {
   // The need bubble's style (need_bubble_style: classic, tidy_pill, balloon_chips, thought_cloud;
   // NeedBubbleOptions.hpp); balloon_chips when not chosen yet.
   std::optional<std::string> needBubbleStyle = std::nullopt;
+  // The drawings of the maps and of the item icons (map_art, item_art: classic, retail;
+  // StyleOptions.hpp); the original's maps and the renewed icons when not chosen yet.
+  std::optional<std::string> mapArt = std::nullopt;
+  std::optional<std::string> itemArt = std::nullopt;
 };
 
 // What the field's HUD and the menus show beyond the original: the minimap and its marks, the need
@@ -250,6 +254,13 @@ struct RuleSettings {
   // Weather effects (weather_effects: true, false; session::WorldWeather::setEffects): the field's
   // weather changes battles, care, fishing, crops and spawns; on when not chosen yet.
   std::optional<bool> weatherEffects = std::nullopt;
+  // Card packs (card_shop: true, false; session::CardMarket::setEnabled): with the card pack, the
+  // card shops sell packs of duel cards; on when not chosen yet.
+  std::optional<bool> cardShop = std::nullopt;
+  // Fair trades (fair_trades: true, false; session::InventoryAdapter::setFairTrades): the prices
+  // that close the trades repeated for a profit; no row in the options, and on when not in the
+  // file.
+  std::optional<bool> fairTrades = std::nullopt;
   // Wild evolution (wild_evolution: true, false; session::BattleFighters::setWildEvolution): a
   // ruleset's wild_evolution may make a weaker wild enemy evolve mid-fight; off when not chosen.
   std::optional<bool> wildEvolution = std::nullopt;
@@ -347,6 +358,9 @@ struct AppSettings {
   // Whether the developer switches left the player's menus already (dev_options_moved: true;
   // migrateDevOptions): the hidden developer menu holds them since.
   std::optional<bool> devOptionsMoved = std::nullopt;
+  // Whether the player knows of the two styles (styles_told: true, false; StyleNotice.hpp): false
+  // only for one who played before them and was not told yet.
+  std::optional<bool> stylesTold = std::nullopt;
   // The launcher's own choices, kept so a save of the file does not lose them.
   std::optional<bool> launcherAutoStart = std::nullopt;
   std::optional<bool> launcherDownloadOnNotice = std::nullopt;
@@ -426,6 +440,11 @@ std::optional<std::filesystem::path> userSettingsFile();
 // Reads the settings from a file: the defaults when it does not exist, and (logged) when it cannot
 // be read.
 UserSettings loadUserSettings(const std::filesystem::path& file);
+
+// Only one who played before the two styles is told of them (StyleNotice.hpp). Every game since the
+// hidden developer menu writes devOptionsMoved, so a file without it is new or the launcher's. Goes
+// before migrateDevOptions, which writes it.
+void markStylesTold(UserSettings& settings);
 
 // Once per settings file, the developer switches a player turned on from the old options page
 // (free exploration, the developer tools) go off, as they now live in the hidden developer menu.

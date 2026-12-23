@@ -7,6 +7,7 @@
 #include "card_duel/CardDuelHub.hpp"
 #include "commands/ToolCommands.hpp"
 #include "core/settings/DisplayApply.hpp"
+#include "core/settings/OptionContents.hpp"
 #include "core/settings/SettingsApply.hpp"
 #include "flow/GameStarts.hpp"
 #include "flow/MovieFlow.hpp"
@@ -218,6 +219,7 @@ std::expected<std::unique_ptr<AppGame>, int> AppGame::create(AppCore& core) {
                                                                        .mouse = game->mouse,
                                                                        .sound = *core.sound},
                                                    core.graphicsStart->options());
+  publishOptionContents(core.ui.ui(), core.shell.content().files());
   game->display = std::make_unique<DisplayApply>(core.config, core.shell, core.ui);
   buildFlows(*game, core);
   game->routes.title = std::make_unique<TitleController>(TitleController::Deps{

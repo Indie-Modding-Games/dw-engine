@@ -9,6 +9,7 @@
 #include <optional>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 namespace dwe::session {
 
@@ -44,14 +45,14 @@ public:
 
   // Who else a new day changes (dailyPStatTrigger also rolls the card shop's stock): called with
   // the days once the story ran them. A new game's day is each system's own startNewGame.
-  void setNewDayListener(std::function<void(std::int32_t days)> listener) {
-    newDayListener_ = std::move(listener);
+  void addNewDayListener(std::function<void(std::int32_t days)> listener) {
+    newDayListeners_.push_back(std::move(listener));
   }
 
 private:
   StoryAdapter* story_;
   std::optional<game::story::NewDayRules> rules_;
-  std::function<void(std::int32_t days)> newDayListener_;
+  std::vector<std::function<void(std::int32_t days)>> newDayListeners_;
 };
 
 } // namespace dwe::session

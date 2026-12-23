@@ -338,11 +338,11 @@ Co-op never changes or breaks either player's single-player saves. The rule:
   field, and no save section reads them. A save the host writes during co-op is the same file it would write alone,
   and it loads in single player like any other.
 - **The guest's game saves nothing of the host's world.** Its game is a copy of the host's world in memory with the
-  guest's **own** sections in it: its partner, the partner's moves, the species it raised and its bag with its bits
-  (`CoopGuestOwnSections`, `hostWorldWithGuestPartner`). It has no save storage (no autosave, quick save or save
-  machine) and the copy names no slot, so nothing can take a slot of the guest's disk as its own. The pause menu's
-  save and quit say what happens, and a notice says it as the game starts (`online.coop.guest_not_saved`,
-  `save.coop_guest`, `save.coop_guest_quit_confirm`).
+  guest's **own** sections in it: its partner, the partner's moves, the species it raised, its bag with its bits and
+  its duel cards and packs (`CoopGuestOwnSections`, `hostWorldWithGuestPartner`). It has no save storage (no autosave,
+  quick save or save machine) and the copy names no slot, so nothing can take a slot of the guest's disk as its own.
+  The pause menu's save and quit say what happens, and a notice says it as the game starts
+  (`online.coop.guest_not_saved`, `save.coop_guest`, `save.coop_guest_quit_confirm`).
 - **The guest's player page is its own (#463).** The copy also keeps the guest's tamer name, play time and tamer record
   (the `tamer` section: level, raised count, merit) and its own player-page triggers (medals, the key items, the raised
   species), so the player page and the partner sheet show the guest's, never the host's. Those triggers are local
@@ -367,7 +367,8 @@ Co-op never changes or breaks either player's single-player saves. The rule:
 | The partner: stats, HP and MP, age, lifespan, lives, care (hunger, toilet, sleep, mood, sickness), evolution, its counters | The story, the triggers and variables, the medals and the player page's key items (story triggers) |
 | The moves it knows and has equipped | The map, the place it stands, the clock and the weather |
 | The species it raised (the evolution section) | The host's bag and bits: the guest never had them, its game played with its own |
-| Its bag and its bits, as its game left them: what it bought with its own bits, picked up (a granted claim), got in a trade or used | The tamer's record, the cards, the shops' stock and everything else of the host's world |
+| Its bag and its bits, as its game left them: what it bought with its own bits, picked up (a granted claim), got in a trade or used | The tamer's record, the cards of the card book, the shops' stock and everything else of the host's world |
+| Its duel cards, its decks and its packs: what it bought with its own bits, its luck and how many packs each shop has left for it (each player has shelves of their own) | |
 
 The guest played with its own bag and bits from the start, so bringing them home is the bag it walked out with; the
 host's money is never in it. Bits a battle on the host gives go to the host's world, as before (§6.1).

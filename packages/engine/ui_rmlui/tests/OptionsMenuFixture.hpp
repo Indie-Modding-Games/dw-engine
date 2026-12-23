@@ -35,7 +35,17 @@ struct Tab {
   std::string_view id;
   std::span<const std::string_view> rows;
 };
-inline constexpr std::array<std::string_view, 50> GameRows{"walk-control",
+// The item icons' row (item-art) comes third in the skins that have them drawn twice (tabsIn).
+inline constexpr std::array<std::string_view, 53> GameRows{"style",
+                                                           "map-art",
+                                                           "weather-effects",
+                                                           "card-shop",
+                                                           "boosted-techniques",
+                                                           "poop-cleanup",
+                                                           "shop-job-mode",
+                                                           "battle-bits",
+                                                           "roaming-rare-chance",
+                                                           "walk-control",
                                                            "autosave",
                                                            "world-map",
                                                            "care-menu",
@@ -55,14 +65,12 @@ inline constexpr std::array<std::string_view, 50> GameRows{"walk-control",
                                                            "battle-speed",
                                                            "game-speed",
                                                            "auto-pause",
-                                                           "battle-bits",
                                                            "enemy-hp-bars",
                                                            "gym-sessions",
                                                            "quick-battle-start",
                                                            "difficulty",
                                                            "battle-system",
                                                            "battle-start-stance",
-                                                           "shop-job-mode",
                                                            "skip-evolution",
                                                            "fast-tallies",
                                                            "frame-tall-partner",
@@ -71,15 +79,11 @@ inline constexpr std::array<std::string_view, 50> GameRows{"walk-control",
                                                            "hold-to-cancel-evolution",
                                                            "random-eligible-evolution",
                                                            "evolution-timer-info",
-                                                           "roaming-rare-chance",
                                                            "choose-egg-after-lives-lost",
                                                            "generous-talk",
                                                            "extra-toilets",
-                                                           "poop-cleanup",
                                                            "angemon-event-zone",
                                                            "whamon-in-water",
-                                                           "boosted-techniques",
-                                                           "weather-effects",
                                                            "wild-evolution",
                                                            "coop-difficulty",
                                                            "coop-open-to-join",
@@ -139,10 +143,21 @@ inline constexpr std::array<std::string_view, 21> OriginalInterfaceRows{
     "need-meters",    "danger-alert",      "damage-arrows",
     "shop-job-bar",   "shop-extras",       "remember-chart-place",
     "animated-icons", "favorite-food",     "reduce-flashes"};
+// The game's rows with the item icons' one in its place.
+inline constexpr auto RenewedIconGameRows = [] {
+  constexpr std::size_t Place = 2;
+  std::array<std::string_view, GameRows.size() + 1> rows{};
+  std::ranges::copy(GameRows, rows.begin());
+  std::ranges::copy_backward(GameRows.begin() + Place, GameRows.end(), rows.end());
+  rows.at(Place) = "item-art";
+  return rows;
+}();
 inline std::array<Tab, 4> tabsIn(std::string_view skin) {
   std::array<Tab, 4> tabs = Tabs;
   if (skin == "original") {
     tabs.back().rows = OriginalInterfaceRows;
+  } else {
+    tabs.front().rows = RenewedIconGameRows;
   }
   return tabs;
 }

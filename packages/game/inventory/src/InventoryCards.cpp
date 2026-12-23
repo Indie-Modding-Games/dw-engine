@@ -32,6 +32,17 @@ std::int32_t cardInteger(YamlReader& reader, const YamlNode& parent, std::string
   return reader.integer<std::int32_t>(reader.field(parent, key));
 }
 
+std::int32_t lineFor(const CardLines& lines, const assets::CardEntry& card, std::int32_t copies) {
+  if (copies == 0) {
+    if (lines.newByRarity.empty()) {
+      return 0;
+    }
+    const auto last = static_cast<std::int32_t>(lines.newByRarity.size()) - 1;
+    return lines.newByRarity[static_cast<std::size_t>(std::clamp(card.rarity, 0, last))];
+  }
+  return copies < lines.fewCopies ? lines.again : lines.many;
+}
+
 } // namespace
 
 core::Result<CardRules> parseCardRules(const ruleset::Section& section) {
@@ -70,6 +81,13 @@ void CardCollection::restore(CardState state) {
   if (state_.copies.size() > table_.cards.size()) {
     state_.copies.resize(table_.cards.size());
   }
+  std::erase_if(state_.obtained,
+                [this](std::int32_t card) { return table_.find(card) == nullptr; });
+  for (std::size_t card = 0; card < state_.copies.size(); ++card) {
+    if (state_.copies[card] > 0) {
+      state_.obtained.insert(static_cast<std::int32_t>(card));
+    }
+  }
 }
 
 std::int32_t CardCollection::copies(std::int32_t card) const {
@@ -96,19 +114,17 @@ std::int32_t CardCollection::rollRarity(ruleset::Random& random) const {
   return static_cast<std::int32_t>(bound - rules_.pack.rarityBelow.begin());
 }
 
-std::int32_t CardCollection::lineFor(const assets::CardEntry& card, std::int32_t copies) const {
-  const CardLines& lines = rules_.lines;
-  if (copies == 0) {
-    if (lines.newByRarity.empty()) {
-      return 0;
-    }
-    const auto last = static_cast<std::int32_t>(lines.newByRarity.size()) - 1;
-    return lines.newByRarity[static_cast<std::size_t>(std::clamp(card.rarity, 0, last))];
-  }
-  return copies < lines.fewCopies ? lines.again : lines.many;
+std::int32_t rarityShare(const CardRules& rules, std::int32_t rarity) {
+  const std::vector<std::int32_t>& bounds = rules.pack.rarityBelow;
+  const auto bound = [&bounds, &rules](std::int32_t index) {
+    return index < 0                             ? 0
+           : std::cmp_less(index, bounds.size()) ? bounds[static_cast<std::size_t>(index)]
+                                                 : rules.pack.rarityRoll;
+  };
+  return std::cmp_greater(rarity, bounds.size()) ? 0 : bound(rarity) - bound(rarity - 1);
 }
 
-std::optional<DrawnCard> CardCollection::drawPackCard(ruleset::Random& random) {
+const assets::CardEntry* CardCollection::rollCard(ruleset::Random& random) const {
   const std::int32_t rarity = rollRarity(random);
   std::vector<const assets::CardEntry*> candidates;
   for (const assets::CardEntry& card : table_.cards) {
@@ -118,22 +134,50 @@ std::optional<DrawnCard> CardCollection::drawPackCard(ruleset::Random& random) {
   }
   if (candidates.empty()) {
     core::logDebug("[port:cards] rollCard (script_menu.c:1414): no card of rarity {}", rarity);
-    return std::nullopt;
+    return nullptr;
   }
-  const assets::CardEntry& card = *candidates[static_cast<std::size_t>(
+  return candidates[static_cast<std::size_t>(
       random.below(static_cast<std::int32_t>(candidates.size())))];
+}
+
+DrawnCard CardCollection::take(const assets::CardEntry& card) {
   const std::int32_t before = copies(card.index);
+  const bool isNew = !state_.obtained.contains(card.index);
   if (before < rules_.maxCopies) {
-    if (std::cmp_greater_equal(card.index, state_.copies.size())) {
-      state_.copies.resize(static_cast<std::size_t>(card.index) + 1, 0);
-    }
-    state_.copies[static_cast<std::size_t>(card.index)] = before + 1;
+    setCopies(card.index, before + 1);
   }
-  const DrawnCard drawn{.card = card.index, .copiesBefore = before, .line = lineFor(card, before)};
+  const DrawnCard drawn{.card = card.index,
+                        .copiesBefore = before,
+                        .line = lineFor(rules_.lines, card, before),
+                        .isNew = isNew};
   core::logDebug("[port:cards] rollCard / showCardTextbox (script_menu.c:1414, 1327): rarity {} "
                  "card {} ('{}'), {} copies before, line {}",
-                 rarity, card.index, card.digimon, before, drawn.line);
+                 card.rarity, card.index, card.digimon, before, drawn.line);
   return drawn;
+}
+
+std::optional<DrawnCard> CardCollection::drawPackCard(ruleset::Random& random) {
+  const assets::CardEntry* card = rollCard(random);
+  if (card == nullptr) {
+    return std::nullopt;
+  }
+  return take(*card);
+}
+
+std::optional<DrawnCard> CardCollection::drawMissingCard(ruleset::Random& random) {
+  const auto missing = [this](const assets::CardEntry& card) {
+    return !state_.obtained.contains(card.index);
+  };
+  if (std::ranges::none_of(table_.cards, [this, missing](const assets::CardEntry& card) {
+        return missing(card) && rarityShare(rules_, card.rarity) > 0;
+      })) {
+    return drawPackCard(random);
+  }
+  const assets::CardEntry* card = rollCard(random);
+  while (card == nullptr || !missing(*card)) {
+    card = rollCard(random);
+  }
+  return take(*card);
 }
 
 void CardCollection::setCopies(std::int32_t card, std::int32_t copies) {
@@ -141,6 +185,9 @@ void CardCollection::setCopies(std::int32_t card, std::int32_t copies) {
     state_.copies.resize(static_cast<std::size_t>(card) + 1, 0);
   }
   state_.copies[static_cast<std::size_t>(card)] = copies;
+  if (copies > 0) {
+    state_.obtained.insert(card);
+  }
 }
 
 bool CardCollection::giveCopy(std::int32_t card) {

@@ -88,6 +88,10 @@ public:
   // Every file that provides an asset, from the bottom of the stack up: the last one wins.
   [[nodiscard]] std::span<const AssetSource> sources(const AssetId& id) const;
 
+  // The file an art style has for an asset (PackManifest::style), or nullptr. No other function
+  // gives it: a style never overrides the asset itself.
+  [[nodiscard]] const AssetSource* styled(const AssetId& id, std::string_view style) const;
+
   // The pack a source of sources() belongs to.
   [[nodiscard]] const MountedPack& packOf(const AssetSource& source) const;
   // Reads one source of an asset, winning or not: the files under a player's image replace only
@@ -96,6 +100,11 @@ public:
 
   // The ids that more than one pack provides, sorted. For debugging overrides.
   [[nodiscard]] std::vector<AssetId> overriddenIds() const;
+
+  // The same stack without these packs and without the ones that depend on them, what one saved
+  // game plays with. It lists no folder again, so it costs a copy of the index; ids of packs that
+  // are not mounted change nothing. The file systems must outlive it too.
+  [[nodiscard]] VirtualFileSystem without(std::span<const std::string> packIds) const;
 
   // Lists the files of the mounted packs again, so files added to or removed from a pack's folder
   // since the mount are seen (a map editor writing a new document while the game runs). The packs
@@ -107,11 +116,10 @@ private:
   explicit VirtualFileSystem(std::vector<MountedPack> packs) : packs_(std::move(packs)) {}
 
   core::Result<void> indexPack(const MountedPack& pack);
-  // The file that provides an asset, or an error naming the asset when no pack has it.
-  [[nodiscard]] core::Result<const AssetSource*> winner(const AssetId& id) const;
 
   std::vector<MountedPack> packs_;
   std::map<AssetId, std::vector<AssetSource>> assets_;
+  std::map<AssetId, std::vector<AssetSource>> styled_;
 };
 
 // The folder at a pack's root that holds species folders (species/<author>.<name>/), which the

@@ -8,7 +8,9 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <iterator>
 #include <optional>
+#include <set>
 #include <utility>
 #include <vector>
 
@@ -124,9 +126,11 @@ TEST_CASE("the sell list has one row per listed card, empty for the ones not hel
   CHECK_FALSE(rows[2].has_value());
 }
 
-TEST_CASE("a pack draws the cards the original drew from the same generator state") {
-  // A table shaped as the original's: 66 cards in number order, grouped by rarity as CARD_DATA
-  // (the first and the last of rarity 5, which no roll gives).
+namespace {
+
+// A table shaped as the original's: 66 cards in number order, grouped by rarity as CARD_DATA (the
+// first and the last of rarity 5, which no roll gives), and the original's roll.
+CardCollection originalLikeCards() {
   constexpr std::array<std::pair<std::int32_t, std::int32_t>, 7> Groups{
       {{5, 1}, {0, 5}, {1, 20}, {2, 25}, {3, 10}, {4, 4}, {5, 1}}};
   CardTable table{.prices = {}, .cards = {}};
@@ -136,13 +140,43 @@ TEST_CASE("a pack draws the cards the original drew from the same generator stat
       table.cards.push_back(testCard(index++, rarity));
     }
   }
-  CardCollection cards{
+  return CardCollection{
       CardRules{.maxCopies = 9,
                 .firstListed = 1,
                 .lastListed = 64,
                 .pack = {.draws = 3, .rarityRoll = 100, .rarityBelow = {1, 5, 20, 50}},
                 .lines = {}},
       std::move(table)};
+}
+
+constexpr std::int32_t FromPacks = 64;
+
+std::int32_t differentCards(const CardCollection& cards) {
+  return static_cast<std::int32_t>(cards.heldCards().size());
+}
+
+// Packs of three until every card a pack can give is there; the last card is one missing or not.
+std::int32_t packsToAll(std::uint64_t seed) {
+  CardCollection cards = originalLikeCards();
+  Random random{seed};
+  std::int32_t packs = 0;
+  while (differentCards(cards) < FromPacks) {
+    const std::int32_t before = differentCards(cards);
+    static_cast<void>(cards.drawPackCard(random));
+    static_cast<void>(cards.drawPackCard(random));
+    const auto last = cards.drawMissingCard(random);
+    REQUIRE(last.has_value());
+    CHECK((last->copiesBefore == 0 || differentCards(cards) == FromPacks));
+    CHECK((differentCards(cards) > before));
+    ++packs;
+  }
+  return packs;
+}
+
+} // namespace
+
+TEST_CASE("a pack draws the cards the original drew from the same generator state") {
+  CardCollection cards = originalLikeCards();
   // Measured on the original (rollCard's entry, libc rand state at 0x80009010; 2026-10-30): the
   // first draw of a pack came from 0xCF0A481B and gave card 0x3D, the second from 0x0589E791 and
   // gave card 0x40.
@@ -154,4 +188,80 @@ TEST_CASE("a pack draws the cards the original drew from the same generator stat
   const auto drawnSecond = cards.drawPackCard(second);
   REQUIRE(drawnSecond.has_value());
   CHECK(drawnSecond->card == 0x40);
+}
+
+TEST_CASE("the original's draw rolls a rarity and then a card, and nothing else") {
+  CardCollection cards = originalLikeCards();
+  Random random{20261222};
+  Random reference{20261222};
+  constexpr std::array<std::int32_t, 4> Bounds{1, 5, 20, 50};
+  for (std::int32_t draw = 0; draw < 2000; ++draw) {
+    const std::int32_t roll = reference.below(100);
+    const auto rarity = static_cast<std::int32_t>(
+        std::ranges::count_if(Bounds, [roll](std::int32_t bound) { return roll >= bound; }));
+    std::vector<std::int32_t> candidates;
+    for (const auto& card : cards.table().cards) {
+      if (card.rarity == rarity) {
+        candidates.push_back(card.index);
+      }
+    }
+    const auto expected = candidates.at(
+        static_cast<std::size_t>(reference.below(static_cast<std::int32_t>(candidates.size()))));
+    const auto drawn = cards.drawPackCard(random);
+    REQUIRE(drawn.has_value());
+    CHECK(drawn->card == expected);
+    CHECK(random.state() == reference.state());
+  }
+}
+
+TEST_CASE("with one card always new the 64 cards of the packs take about 48 packs") {
+  constexpr std::int32_t Runs = 200;
+  std::int32_t packs = 0;
+  for (std::int32_t run = 0; run < Runs; ++run) {
+    packs += packsToAll(static_cast<std::uint64_t>(run));
+  }
+  CHECK(static_cast<double>(packs) / Runs == doctest::Approx(48).epsilon(0.03));
+}
+
+TEST_CASE("a card whose last copy was handed in is not a new one again") {
+  for (std::uint64_t seed = 0; seed < 50; ++seed) {
+    CardCollection cards = originalLikeCards();
+    Random random{seed};
+    const auto first = cards.drawMissingCard(random);
+    REQUIRE(first.has_value());
+    CHECK(first->isNew);
+    REQUIRE(cards.takeCopy(first->card));
+    CHECK(cards.state().obtained.contains(first->card));
+    while (std::ssize(cards.state().obtained) < FromPacks) {
+      const auto next = cards.drawMissingCard(random);
+      REQUIRE(next.has_value());
+      CHECK(next->isNew);
+      CHECK(next->card != first->card);
+    }
+    const auto plain = cards.drawMissingCard(random);
+    REQUIRE(plain.has_value());
+    CHECK_FALSE(plain->isNew);
+  }
+}
+
+TEST_CASE("the cards a state holds count as obtained, and ones past the table are dropped") {
+  CardCollection cards = originalLikeCards();
+  cards.restore({.copies = {0, 2, 0, 1}, .obtained = {2, 9999}});
+  CHECK(cards.state().obtained == std::set<std::int32_t>{1, 2, 3});
+}
+
+TEST_CASE("once no card of the packs is missing the last card is a plain draw") {
+  CardCollection cards = originalLikeCards();
+  for (std::int32_t card = 1; card <= FromPacks; ++card) {
+    CHECK(cards.giveCopy(card));
+  }
+  Random random{7};
+  Random reference{7};
+  CardCollection other = originalLikeCards();
+  const auto missing = cards.drawMissingCard(random);
+  const auto plain = other.drawPackCard(reference);
+  REQUIRE(missing.has_value());
+  REQUIRE(plain.has_value());
+  CHECK(missing->card == plain->card);
+  CHECK(random.state() == reference.state());
 }

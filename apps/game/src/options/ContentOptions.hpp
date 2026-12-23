@@ -40,6 +40,8 @@ struct ContentOptions {
   std::string storyStage;
   // The folder of the save files (--saves); the user's data folder when not given.
   std::optional<std::filesystem::path> saves;
+  // A loaded game sees only the mods its save was written with (--save-packs).
+  bool savePacks = false;
   // Where the bug reports (F12) go (--reports); `reports` in the user's data folder when not given.
   std::optional<std::filesystem::path> reports;
 };

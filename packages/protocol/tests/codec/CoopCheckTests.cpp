@@ -47,6 +47,7 @@ TEST_CASE("the lobby of up to four seats round-trips, older lobbies read with de
                                       .difficulty = CoopDifficulty::Hard}});
     bytes.pop_back();
     bytes.pop_back();
+    bytes.pop_back();
     const auto older = decode(bytes);
     REQUIRE(older);
     REQUIRE(older->has_value());
@@ -61,6 +62,11 @@ TEST_CASE("the lobby of up to four seats round-trips, older lobbies read with de
                   .open = true,
                   .difficulty = CoopDifficulty::Standard,
                   .roam = CoopRoam::Free});
+  roundTrip(Lobby{.capacity = 2,
+                  .seats = {seat(HostPlayerId, "Mika")},
+                  .playing = false,
+                  .open = true,
+                  .options = {{.name = "battle_bits", .value = "x3"}}});
   {
     auto bytes = encode(Message{Lobby{.capacity = 2,
                                       .seats = {seat(HostPlayerId, "Mika")},
@@ -68,7 +74,7 @@ TEST_CASE("the lobby of up to four seats round-trips, older lobbies read with de
                                       .open = true,
                                       .difficulty = CoopDifficulty::Hard,
                                       .roam = CoopRoam::Free}});
-    bytes.back() = 2;
+    bytes.at(bytes.size() - 2) = 2;
     CHECK_FALSE(decode(bytes));
   }
 }

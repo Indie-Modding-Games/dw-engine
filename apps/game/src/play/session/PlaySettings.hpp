@@ -87,6 +87,13 @@ inline constexpr std::string_view BoostedTechniquesSetting = "boosted_techniques
 // Weather effects (an engine improvement, on unless turned off; session::WorldWeather::setEffects):
 // the field's weather changes some rules (apps/docs/modules/game/weather.md, «Weather effects»).
 inline constexpr std::string_view WeatherEffectsSetting = "weather_effects";
+// Card packs (an engine addition, on unless turned off; session::CardMarket::setEnabled): with the
+// card pack, the card shops sell packs of duel cards; off, they are the original's.
+inline constexpr std::string_view CardShopSetting = "card_shop";
+// Fair trades (an engine fix, on unless a mode pins it off;
+// session::InventoryAdapter::setFairTrades): the shops' and the exchange's prices that close the
+// trades repeated for a profit.
+inline constexpr std::string_view FairTradesSetting = "fair_trades";
 // Wild evolution (an engine addition, off by default; session::BattleFighters::setWildEvolution):
 // with a ruleset whose battle_extras has wild_evolution, a weaker wild enemy may evolve mid-fight.
 inline constexpr std::string_view WildEvolutionSetting = "wild_evolution";

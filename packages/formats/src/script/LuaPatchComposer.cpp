@@ -186,7 +186,8 @@ public:
                                                        routine.name)));
       }
       for (const LuaPatchRoutine& routine : patch.routines) {
-        addFunction(names.at(routine.name), renamed(routine.body, names), patch.name, routine.line);
+        addFunction(names.at(routine.name), renamed(routine.body, names), patch.name, routine.line,
+                    routine.parameters);
       }
     }
   }
@@ -237,11 +238,15 @@ private:
   }
 
   void addFunction(std::string_view routine, std::string_view body, const std::string& patch,
-                   std::size_t patchLine) {
+                   std::size_t patchLine, std::span<const std::string> parameters = {}) {
+    std::string list;
+    for (const std::string& parameter : parameters) {
+      list += (list.empty() ? "" : ", ") + parameter;
+    }
     const std::size_t first = newlines(result_.code) + 1;
     result_.patchLines.push_back(
         {.first = first, .last = first + newlines(body), .patch = patch, .patchLine = patchLine});
-    result_.code += std::format("function {}.{}(){} end\n", RoutinesTable, routine, body);
+    result_.code += std::format("function {}.{}({}){} end\n", RoutinesTable, routine, list, body);
   }
 
   ComposedLuaModule result_;

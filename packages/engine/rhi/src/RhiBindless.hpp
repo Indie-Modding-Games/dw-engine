@@ -52,9 +52,9 @@ public:
   BindlessTable& operator=(BindlessTable&&) = delete;
   ~BindlessTable();
 
-  // Registers a sampled image. The image must stay alive until remove(), and remove() must come
-  // before the image is dropped.
-  core::Result<TextureId> add(const Image& image);
+  // Registers the view of a sampled image, an Image's or a Texture's. The image must stay alive
+  // until remove(), and remove() must come before the image is dropped.
+  core::Result<TextureId> add(VkImageView view);
 
   // Unregisters a texture. Its index is reused only once the frames in flight, which may still
   // sample it, finish. Returns false, and changes nothing, when the id names no registered texture

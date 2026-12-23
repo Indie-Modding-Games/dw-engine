@@ -48,7 +48,7 @@ using CardDuelDeck = std::array<game::card_duel::CardId, game::card_duel::DeckSi
 // The save's cards, deck and duel record: the card_duel save section. Each save has its own.
 class CardDuelRecord final : public game::save::SectionSerializer {
 public:
-  static constexpr std::uint8_t MaxCopies = 6;
+  static constexpr std::uint8_t MaxCopies = 99;
 
   [[nodiscard]] core::Result<core::YamlNode> write() const override;
   core::Result<void> read(const core::YamlNode& state) override;
@@ -58,6 +58,8 @@ public:
   void clear();
   // Adds one copy of a card, up to MaxCopies; false when the save already holds that many.
   bool addCard(game::card_duel::CardId card);
+  // Takes up to `count` copies of a card; the last one leaves the collection.
+  void removeCards(game::card_duel::CardId card, std::uint8_t count);
   [[nodiscard]] const std::map<game::card_duel::CardId, std::uint8_t>& collection() const {
     return collection_;
   }

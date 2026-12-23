@@ -59,12 +59,12 @@ BindlessTable::BindlessTable(Device& device) : device_(&device) {}
 
 BindlessTable::~BindlessTable() = default;
 
-core::Result<TextureId> BindlessTable::add(const Image& image) {
+core::Result<TextureId> BindlessTable::add(VkImageView view) {
   const auto slot = slots_->acquire();
   if (!slot) {
     return core::fail(std::format("the bindless table is full ({} textures)", slots_->capacity()));
   }
-  descriptors_->write(*slot, image.view());
+  descriptors_->write(*slot, view);
   Registration& registration = registrations_[*slot];
   registration.live = true;
   return TextureId{.index = *slot, .generation = registration.generation};

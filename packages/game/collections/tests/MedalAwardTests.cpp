@@ -77,6 +77,10 @@ TEST_CASE("number awards compare at least or exactly") {
   facts.numbers[AwardKind::CarerLevel] = 5;
   CHECK(awardHolds(conditions("- { kind: carer_level, at_least: 5 }"), facts));
   CHECK(awardKindName(AwardKind::CarerLevel) == "carer_level");
+  facts.numbers[AwardKind::DuelCards] = 300;
+  CHECK_FALSE(awardHolds(conditions("- { kind: duel_cards, at_least: 301 }"), facts));
+  facts.numbers[AwardKind::DuelCards] = 301;
+  CHECK(awardHolds(conditions("- { kind: duel_cards, at_least: 301 }"), facts));
 }
 
 TEST_CASE("the stats award checks only the stats it names") {

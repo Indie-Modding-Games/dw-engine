@@ -60,6 +60,22 @@ TEST_CASE("a confused fighter picks one of its usable moves at random") {
   CHECK(*bench.fighter(1).queuedMove == Bench::move(roll == 0 ? "punch" : "shot"));
 }
 
+TEST_CASE("a partner with the original's three techniques never waits for the empty fourth") {
+  Bench bench{duel(evenStats(1000, 100), evenStats(500, 100), {"punch", "shot", "poison_bite"})};
+  const BattleContext context = bench.context();
+  bench.fighter(PartnerId).target = 1;
+  for (const ChargeMode mode : {ChargeMode::Aggressive, ChargeMode::Normal, ChargeMode::Cautious}) {
+    bench.fighter(PartnerId).chargeMode = mode;
+    for (std::int32_t choice = 0; choice < 200; ++choice) {
+      const BattleView view = context.view();
+      const MoveDecision decision = bench.strategies.partnerAi->chooseMove(
+          view, MoveStyle::YourCall, usableSlots(view, PartnerId));
+      REQUIRE(decision.slot.has_value());
+      REQUIRE(*decision.slot < 3);
+    }
+  }
+}
+
 TEST_CASE("the longest reach counts every equipped move, the finisher's too") {
   Bench bench{duel(evenStats(1000, 100), evenStats(500, 100), {"punch"},
                    {"punch", "", "", "", "big_finish"})};

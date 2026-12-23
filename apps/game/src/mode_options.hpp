@@ -4,6 +4,7 @@
 #include <UiFrame.hpp>
 
 #include <array>
+#include <span>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -15,8 +16,9 @@ namespace dwe::app {
 
 inline constexpr std::string_view OptionsVariantSetting = "options.variant";
 inline constexpr std::string_view OptionsLockedPrefix = "options.locked.";
+inline constexpr std::string_view OptionsHostPrefix = "options.host.";
 
-inline constexpr std::array<std::string_view, 17> FixableOptions{
+inline constexpr std::array<std::string_view, 21> FixableOptions{
     "difficulty",          "rare_items",
     "free_exploration",    "extra_toilets",
     "poop_cleanup",        "choose_egg_after_lives_lost",
@@ -25,9 +27,18 @@ inline constexpr std::array<std::string_view, 17> FixableOptions{
     "whamon_in_water",     "shop_job_mode",
     "coop_difficulty",     "boosted_techniques",
     "roaming_rare_chance", "random_eligible_evolution",
-    "need_bubble_style"};
+    "need_bubble_style",   "card_shop",
+    "weather_effects",     "battle_bits",
+    "fair_trades"};
+
+// The options that change the game: a co-op guest plays them as its host does.
+inline constexpr std::array<std::string_view, 8> HostedOptions{
+    "weather_effects", "card_shop",   "boosted_techniques",  "poop_cleanup",
+    "shop_job_mode",   "battle_bits", "roaming_rare_chance", "fair_trades"};
 
 [[nodiscard]] ui::UiValue pinnedUiValue(std::string_view text);
+// HostedOptions as this game plays them, from what it published, to send to its guests.
+[[nodiscard]] std::vector<game::modes::OptionPin> hostedOptions(const ui::UiFrame& ui);
 
 class ModeOptions {
 public:
@@ -47,8 +58,14 @@ public:
 
   // `option` takes `own`'s pin instead of this mode's: none when `own` leaves it free.
   void follow(std::string_view option, const game::modes::GameMode* own);
+  // The co-op host's values, over this mode's: only HostedOptions, each with a value it takes.
+  void followHost(std::span<const game::modes::OptionPin> host);
 
 private:
+  void unpin(std::string_view option);
+  void pin(const game::modes::OptionPin& pin);
+  void publish(const game::modes::OptionPin& pin);
+
   std::vector<game::modes::OptionPin> pins_;
   ui::UiFrame* ui_ = nullptr;
   std::vector<std::pair<std::string, ui::UiValue>> before_;

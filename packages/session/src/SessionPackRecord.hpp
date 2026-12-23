@@ -42,6 +42,12 @@ private:
 // The packs a save file was written with; none for a save from before the section.
 std::vector<SavedPack> savedPacksOf(const game::save::SaveFile& file);
 
+// The expansions mounted now (`expansion: true` in their pack.yaml) that a save was written without
+// and that no pack of the save needs, and the packs that depend on them: what its game must not
+// see. Every other pack stays, whether the save lists it or not.
+std::vector<std::string> packsUnknownTo(const game::save::SaveFile& file,
+                                        const assets::VirtualFileSystem& files);
+
 // A loaded place on an added map (`<pack>:<name>`) whose pack is not mounted, or whose pack no
 // longer has it, is dropped, so the field starts at its start map. Whether it was.
 bool dropPlaceOffMountedMaps(std::optional<FieldPlace>& place,

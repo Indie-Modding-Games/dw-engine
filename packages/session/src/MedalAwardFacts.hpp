@@ -9,6 +9,7 @@
 namespace dwe::session {
 
 class BattleAdapter;
+class CardMarket;
 class CardsAdapter;
 class GameSession;
 class InventoryAdapter;
@@ -24,6 +25,8 @@ struct MedalAwardSources {
   const TournamentAdapter* tournament = nullptr;
   // The carer level (1 for the first) while the poop cleanup is on.
   const PoopCareAdapter* carer = nullptr;
+  // The different duel cards of the collection, for a player with the card pack.
+  const CardMarket* cardMarket = nullptr;
 };
 
 // What a pack medal's award conditions read, from the session's systems. Without an `end`, a

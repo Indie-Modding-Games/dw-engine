@@ -75,6 +75,7 @@ bool TouchControls::stickShown() const {
 bool TouchControls::active(const Control& control) const {
   return controlVisible(control, {.careShown = scene_.careShown,
                                   .battle = scene_.battle,
+                                  .ownButtons = scene_.ownButtons,
                                   .inPanel = layout_.inPanel(),
                                   .panelMenu = layout_.panel().menu,
                                   .fanOpen = presses_.fan().open(),

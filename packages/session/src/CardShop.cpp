@@ -203,11 +203,12 @@ std::int32_t CardPacks::packDraws() const {
   return cards != nullptr ? cards->packDraws() : 0;
 }
 
-std::optional<PackCard> CardPacks::drawPackCard() {
+std::optional<PackCard> CardPacks::drawPackCard(std::int32_t draw) {
   if (shop_->desc_.cards == nullptr || shop_->session_ == nullptr) {
     return std::nullopt;
   }
-  return shop_->desc_.cards->drawPackCard(shop_->session_->random());
+  const bool missing = alwaysNew_ && draw >= packDraws() - alwaysNew_();
+  return shop_->desc_.cards->drawPackCard(shop_->session_->random(), missing);
 }
 
 bool CardPacks::bulkPacks() const {
@@ -232,7 +233,7 @@ std::vector<PackCard> CardPacks::openPacks(std::int32_t packs) {
     }
     // rollCardPack: the pack's draws, one after the other (a draw with no card gives none).
     for (std::int32_t draw = 0; draw < packDraws(); ++draw) {
-      if (std::optional<PackCard> card = drawPackCard()) {
+      if (std::optional<PackCard> card = drawPackCard(draw)) {
         drawn.push_back(*card);
       }
     }

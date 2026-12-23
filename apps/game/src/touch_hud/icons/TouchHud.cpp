@@ -55,6 +55,12 @@ TouchActionScene sceneOf(const ui::UiFrame& ui, const PlaySession* play) {
   return scene;
 }
 
+// world_map.fingers: the document's own buttons, its close one too.
+bool screenHasOwnButtons(const TouchFrame& frame) {
+  return frame.play != nullptr && frame.play->mapOpen() &&
+         frame.ui.reported("world_map.fingers") == ui::UiValue{std::string{"own"}};
+}
+
 std::optional<ui::UiCommand> uiCommandOf(std::string_view fanCommand) {
   const auto route = std::ranges::find(FanCommandRoutes, fanCommand, &FanCommandRoute::fanCommand);
   if (route == FanCommandRoutes.end()) {
@@ -128,6 +134,7 @@ void feedScene(TouchControls& controls, const TouchFrame& frame) {
                                   !scene.menuOpen && action != TouchAction::Fish,
                      .battle = scene.battle,
                      .menuOpen = scene.menuOpen,
+                     .ownButtons = screenHasOwnButtons(frame),
                      .menuActions = input::touch::menuActionButtons(frame.input.actionMap(),
                                                                     frame.ui.promptActions())});
 }

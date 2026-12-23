@@ -129,6 +129,7 @@ void CoopRooms::followHost(PlaySession& play) {
   const game::modes::GameMode* ownMode = deps_.modes.find(lobby.guest().ownVariant());
   const game::modes::GameMode* hostMode = deps_.modes.find(lobby.guest().hostVariant());
   play.followOwnVariant(ownMode);
+  play.followHostOptions(lobby.guest().hostOptions());
   const bool goesHome = !otherVariant || (ownMode != nullptr && hostMode != nullptr &&
                                           game::modes::takesProgressFrom(*ownMode, *hostMode));
   ctx_->state.fieldNotice =

@@ -62,6 +62,7 @@ struct RaisePatch {
   std::optional<std::string> favoriteFood = {};
   std::optional<std::int32_t> defaultWeight = {};
   std::optional<std::int32_t> energyCap = {};
+  std::optional<std::int32_t> energyThreshold = {};
   std::optional<std::int32_t> energyUsage = {};
   std::optional<std::array<std::int32_t, 8>> hungerTimes = {};
 };

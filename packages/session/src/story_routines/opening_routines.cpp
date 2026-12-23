@@ -8,7 +8,7 @@ namespace dwe::session {
 core::Result<void> registerOpeningRoutines(StoryScenesContext& scenes) {
   using Register = core::Result<void> (*)(StoryScenesContext&);
   // One line per routine file.
-  constexpr std::array<Register, 42> Routines{
+  constexpr std::array<Register, 43> Routines{
       &registerDiscardItemRoutine,
       &registerMeritShopRoutine,
       &registerTradeShopRoutine,
@@ -49,6 +49,7 @@ core::Result<void> registerOpeningRoutines(StoryScenesContext& scenes) {
       &registerBossBuildupRoutine,
       &registerShopJobRoutines,
       &registerCardDuelRoutine,
+      &registerCardMarketRoutine,
       &registerStoryImprovementRoutine,
       &registerArrivalSectionRoutine,
   };

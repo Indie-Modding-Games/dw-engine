@@ -225,11 +225,11 @@ void takeClasses(Image& image, const IndexedImage& background,
   }
 }
 
-// The player's images of the backgrounds (one optional source per variant), or none when no
-// variant has a usable one.
+// The images that replace the backgrounds (one optional source per variant), or none when no
+// variant has a usable one, or one is missing and they only go `whole`.
 std::optional<MapBackgroundReplacement>
 readReplacements(const VirtualFileSystem& vfs, const MapDocument& document, const MapImages& images,
-                 std::span<const AssetSource* const> sources) {
+                 std::span<const AssetSource* const> sources, bool whole) {
   std::uint32_t scale = 0;
   std::vector<std::optional<Image>> found;
   for (const AssetSource* source : sources) {
@@ -237,7 +237,9 @@ readReplacements(const VirtualFileSystem& vfs, const MapDocument& document, cons
                         ? std::nullopt
                         : readReplacement(vfs, document, *source, images.background, scale));
   }
-  if (scale == 0) {
+  const bool missing =
+      std::ranges::any_of(found, [](const std::optional<Image>& image) { return !image; });
+  if (scale == 0 || (whole && missing)) {
     return std::nullopt;
   }
   MapBackgroundReplacement replacement{.scale = scale, .variants = {}};
@@ -257,9 +259,24 @@ readReplacements(const VirtualFileSystem& vfs, const MapDocument& document, cons
   return replacement;
 }
 
+// The renewed background of every variant, empty when the style lacks one.
+std::vector<const AssetSource*> renewedSources(const VirtualFileSystem& vfs,
+                                               std::span<const MapBackground> backgrounds) {
+  std::vector<const AssetSource*> sources;
+  for (const MapBackground& background : backgrounds) {
+    const AssetSource* source = vfs.styled(background.id, MapArtStyle);
+    if (source == nullptr) {
+      return {};
+    }
+    sources.push_back(source);
+  }
+  return sources;
+}
+
 } // namespace
 
-core::Result<MapImages> loadMapImages(const VirtualFileSystem& vfs, const MapDocument& document) {
+core::Result<MapImages> loadMapImages(const VirtualFileSystem& vfs, const MapDocument& document,
+                                      MapArt art) {
   const MapAssetIds& ids = document.assets;
   if (ids.backgrounds.empty()) {
     return core::fail(std::format("map {} has no background", document.id));
@@ -332,7 +349,10 @@ core::Result<MapImages> loadMapImages(const VirtualFileSystem& vfs, const MapDoc
   images.sprites = buildMapSpriteSheet(sprites, images.pages, images.backgroundPalettes);
   if (std::ranges::any_of(replacements,
                           [](const AssetSource* source) { return source != nullptr; })) {
-    images.replacement = readReplacements(vfs, document, images, replacements);
+    images.replacement = readReplacements(vfs, document, images, replacements, false);
+  } else if (art == MapArt::Retail) {
+    images.replacement =
+        readReplacements(vfs, document, images, renewedSources(vfs, ids.backgrounds), true);
   }
   return images;
 }

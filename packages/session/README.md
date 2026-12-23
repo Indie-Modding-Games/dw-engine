@@ -17,6 +17,8 @@ played and saved.
 - `BirdTransport.hpp`: the bird transport the story opens.
 - `CalendarAdapter.hpp`: the calendar's days and what each new day runs.
 - `CardDuelAdapter.hpp`: card duels in a save: routine 265 for the card dispenser, the played duels (save section `card_duel`) and the rewards.
+- `CardMarket.hpp`: the card shops by packs: the open shop, orders, spare copies and the collection's steps.
+- `CardMarketRecord.hpp`: what a save keeps of the packs (save section `card_market`).
 - `CardShop.hpp`: the card shop the story opens (CALL_ROUTINE 14).
 - `CardsAdapter.hpp`: the player's cards: the `cards` rules, data/cards and the `cards` save section.
 - `CityAdapter.hpp`: the city's prosperity, rebuilt from the recruit triggers.

@@ -185,7 +185,10 @@ What it checks:
    through `parseModel` (skin, weights, joints and the clips' `extras`), each `map/<id>/data` through
    `parseMapDocument` and `data/maps` through `parseMapTable`, which allow neither extra nor missing keys. A failure
    is reported with the asset ID and the reason.
-8. **Species folders:** a package folder that brings `species/<id>/` folders has each one read the way the game reads
+8. **Rulesets:** each ruleset of the stack is loaded with its sections, and the species, raising, evolution, move and item
+   tables are read with its patches, so a patch of an entry the table does not have is a problem here and not only when
+   the game leaves the package out. It needs the base's tables: without them (`--with <content>/base`) it is skipped.
+9. **Species folders:** a package folder that brings `species/<id>/` folders has each one read the way the game reads
    the launcher's species folders (`species::SpeciesPacks`, [installing](../modding/species.md#installing)): its
    `species.yaml` and texts, its files, its contract's skeleton and the species it `requires` among those of the same
    `species/` folder. Each one the game would leave out is a problem, with the reason; the summary counts the folders.

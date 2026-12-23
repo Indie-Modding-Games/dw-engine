@@ -70,7 +70,9 @@
 namespace dwe::app::playing {
 
 bool takesText(const PlayParts& parts) {
-  return parts.scenes.namingBox != nullptr && parts.scenes.namingBox->isOpen();
+  const WorldMapTour* tour = parts.venues.worldMapScreen.stage().tour();
+  return (parts.scenes.namingBox != nullptr && parts.scenes.namingBox->isOpen()) ||
+         (tour != nullptr && tour->panels().search.isOpen());
 }
 
 bool walksByPointer(const PlayParts& parts) {
@@ -150,9 +152,10 @@ bool heldScreenOpen(const PlayParts& parts) {
          parts.menus.itemKeeperScreen.active() || parts.menus.discardScreen.active() ||
          parts.menus.jukeboxScreen.active() || parts.venues.tradeScreen.active() ||
          parts.core.composition.session().birdTransport().active() ||
-         parts.venues.cardShopScreen.active() || parts.venues.meritShopScreen.active() ||
-         parts.story.cardDuel.active() || parts.venues.scheduleScreen.active() ||
-         parts.venues.worldMapScreen.isOpen() || parts.core.ui.isVisible(CareMenuDocument);
+         parts.venues.cardShopScreen.active() || parts.venues.cardMarketScreen.active() ||
+         parts.venues.meritShopScreen.active() || parts.story.cardDuel.active() ||
+         parts.venues.scheduleScreen.active() || parts.venues.worldMapScreen.isOpen() ||
+         parts.core.ui.isVisible(CareMenuDocument);
 }
 
 float fadeLevel(const PlayParts& parts) {

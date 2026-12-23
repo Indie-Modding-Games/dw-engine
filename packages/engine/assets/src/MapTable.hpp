@@ -52,6 +52,8 @@ struct MapEntry {
   bool mist = false;
   // The tournament arena a cup on this map is fought in.
   std::optional<std::int32_t> arena;
+  // The weather area the map belongs to (field/weather: areas); empty when only that file says.
+  std::string climate;
 
   // Whether the entry has a map file.
   [[nodiscard]] bool hasFile() const { return !filename.empty(); }

@@ -62,7 +62,7 @@ core::Result<render::MapSceneData> loadScene(FieldCore& core, const std::string&
   if (core.shown.preview) {
     extra = std::span{&core.shown.preview->patch, 1};
   }
-  auto scene = render::loadMapSceneData(*core.files, mapId, extra);
+  auto scene = render::loadMapSceneData(*core.files, mapId, extra, core.shown.art);
   if (!scene) {
     return core::fail(std::format("map {}: {}", mapId, scene.error().message));
   }
@@ -104,6 +104,10 @@ void logEntry(const FieldCore& core, const render::MapSceneData& scene,
 }
 
 } // namespace
+
+void MapEntry::setArt(assets::MapArt art) {
+  core_.shown.art = art;
+}
 
 core::Result<void> MapEntry::enterOriginalMap(std::int32_t index, std::int32_t exit) {
   const assets::MapEntry* entry =

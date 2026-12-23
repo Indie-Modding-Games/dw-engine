@@ -1,10 +1,19 @@
 #include "validation/ManifestChecks.hpp"
 
+#include <AssetsImage.hpp>
+#include <AssetsImageReplacement.hpp>
 #include <AssetsLuaApi.hpp>
 #include <CoreYaml.hpp>
+#include <MapDocument.hpp>
+#include <MapImages.hpp>
 #include <PackManifest.hpp>
 
+#include <algorithm>
+#include <array>
+#include <cstdint>
 #include <format>
+#include <optional>
+#include <set>
 #include <string_view>
 
 #include "validate.hpp"
@@ -66,6 +75,92 @@ void checkManifestDocument(const assets::MountedPack& pack, const std::string& m
   }
 }
 
+// What a map art pack may hold besides the maps' backgrounds.
+constexpr std::array<std::string_view, 4> StyleTexts{ManifestFile, "LICENSE", "LICENSE.md",
+                                                     "README.md"};
+constexpr std::string_view MapFolder = "map/";
+constexpr std::string_view BackgroundPrefix = "background_";
+
+// The map whose background a file of a map art pack is, or nothing for any other file.
+std::optional<std::string> mapOfBackground(std::string_view file) {
+  const std::size_t name = file.rfind('/') + 1;
+  if (!file.starts_with(MapFolder) || !file.ends_with(".png") ||
+      !file.substr(name).starts_with(BackgroundPrefix)) {
+    return std::nullopt;
+  }
+  return std::string{file.substr(MapFolder.size(), name - 1 - MapFolder.size())};
+}
+
+// How many times larger than the map a renewed background is; nothing, with its problem told, for
+// one the game would not draw.
+std::optional<std::uint32_t> backgroundScale(const assets::VirtualFileSystem& stack,
+                                             const assets::AssetSource& source,
+                                             const assets::MapDocument& map, ValidationLog& log) {
+  const std::string file = assets::pathText(source.file);
+  const auto bytes = stack.read(source);
+  const auto image = bytes ? assets::decodePng(*bytes) : std::unexpected{bytes.error()};
+  if (!image) {
+    log.add(file, 0, 0, std::format("cannot be read: {}", image.error().message));
+    return std::nullopt;
+  }
+  const auto width = static_cast<std::uint32_t>(map.tiles.width * assets::MapTileSize);
+  const auto height = static_cast<std::uint32_t>(map.tiles.height * assets::MapTileSize);
+  const auto scale = assets::replacementScale(width, height, image->width, image->height);
+  if (!scale) {
+    log.add(file, 0, 0,
+            std::format(
+                "{}x{} pixels, but map {} is {}x{} (or a whole number of times it, up to {})",
+                image->width, image->height, map.id, width, height, assets::MaxReplacementScale));
+  }
+  return scale;
+}
+
+// A renewed map is every one of its backgrounds, at one scale.
+void checkRenewedMap(const assets::VirtualFileSystem& stack, const std::string& id,
+                     const std::string& manifest, ValidationLog& log) {
+  const auto map = assets::loadMapDocument(stack, id);
+  if (!map) {
+    log.add(manifest, 0, 0, std::format("map {}: {}", id, map.error().message));
+    return;
+  }
+  std::set<std::uint32_t> scales;
+  for (const assets::MapBackground& background : map->assets.backgrounds) {
+    const assets::AssetSource* source = stack.styled(background.id, assets::MapArtStyle);
+    if (source == nullptr) {
+      log.add(manifest, 0, 0,
+              std::format("map {} has no renewed {}: the game keeps the original of every one", id,
+                          background.id.str()));
+    } else if (const auto scale = backgroundScale(stack, *source, *map, log)) {
+      scales.insert(*scale);
+    }
+  }
+  if (scales.size() > 1) {
+    log.add(manifest, 0, 0, std::format("map {}: its backgrounds have different scales", id));
+  }
+}
+
+// A map art pack is only pictures: collision, exits and events stay the game's.
+void checkStylePack(const assets::VirtualFileSystem& stack, const assets::MountedPack& pack,
+                    const std::string& manifest, ValidationLog& log) {
+  const auto files = pack.fileSystem->listFiles(pack.root);
+  if (pack.manifest.style != assets::MapArtStyle || !files) {
+    return;
+  }
+  std::set<std::string> maps;
+  for (const std::string& file : *files) {
+    if (auto map = mapOfBackground(file)) {
+      maps.insert(std::move(*map));
+    } else if (!file.starts_with(assets::StylePreviewPrefix) &&
+               !std::ranges::contains(StyleTexts, std::string_view{file})) {
+      log.add(assets::pathText(pack.root / file), 0, 0,
+              "a map art pack holds only the maps' backgrounds and its previews");
+    }
+  }
+  for (const std::string& map : maps) {
+    checkRenewedMap(stack, map, manifest, log);
+  }
+}
+
 } // namespace
 
 std::vector<PackSchemaRule> checkManifests(const assets::VirtualFileSystem& stack,
@@ -77,6 +172,7 @@ std::vector<PackSchemaRule> checkManifests(const assets::VirtualFileSystem& stac
     checkPackRights(pack, scripted, manifest, log);
     appendRules(pack, manifest, rules);
     checkManifestDocument(pack, manifest, schemas, log);
+    checkStylePack(stack, pack, manifest, log);
   }
   return rules;
 }

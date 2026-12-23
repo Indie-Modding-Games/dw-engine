@@ -58,14 +58,15 @@
 #include "tournament/bracket/TournamentScheduleScreen.hpp"
 #include "tournament/medals/AwardScreen.hpp"
 #include "tournament_bracket_screen.hpp"
+#include "weather_ambience.hpp"
 #include "world_map_screen.hpp"
 
 namespace dwe::app {
 
 PlayCore::PlayCore(const PlayContext& services, GameStart started,
                    std::unique_ptr<FieldFeature> field)
-    : options(*services.options), files(*services.files), device(*services.device),
-      ui(*services.ui), sound(services.sound), debugUi(*services.debugUi),
+    : options(*services.options), saveFiles(services.saveFiles), files(*services.files),
+      device(*services.device), ui(*services.ui), sound(services.sound), debugUi(*services.debugUi),
       userSettings(*services.userSettings), settingsFile(services.settingsFile),
       modes(services.modes), returnsToLauncher(services.returnsToLauncher),
       game(std::move(started)), scene(std::move(field)), species(files, *game.session),
@@ -198,6 +199,8 @@ PlayMenus::PlayMenus(PlayCore& core)
                        .tournament = core.game.systems.raising.tournament,
                        .species = core.species.table()}) {}
 
+PlayVenues::~PlayVenues() = default;
+
 PlayVenues::PlayVenues(PlayCore& core)
     : scheduleScreen({.tournament = core.game.systems.raising.tournament,
                       .session = core.game.session.get(),
@@ -220,6 +223,11 @@ PlayVenues::PlayVenues(PlayCore& core)
                   .settingsFile = core.settingsFile}),
       worldMapScreen({.ui = &core.ui, .files = &core.files}),
       cardShopScreen({.shop = core.game.systems.services.cardShop, .ui = &core.ui}),
+      cardMarketScreen({.market = core.game.systems.services.cardMarket,
+                        .originals = core.game.systems.services.cardShop,
+                        .duels = core.game.systems.services.cardDuel,
+                        .files = &core.files,
+                        .ui = &core.ui}),
       meritShopScreen({.shop = core.game.systems.services.meritShop,
                        .session = core.game.session.get(),
                        .ui = &core.ui}),

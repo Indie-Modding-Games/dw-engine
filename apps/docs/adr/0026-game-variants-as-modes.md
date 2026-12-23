@@ -32,6 +32,9 @@ behavior is described in [Game variants](../architecture/game-variants.md).
 - Only the options a game applies from its own settings can be fixed (`FixableOptions`); fixing graphics or interface
   options would need more work. The need bubble's style is the one interface option a mode can fix, since the game
   publishes it from its own settings too (the classic mode keeps `classic`).
+- The original's look or the renewed one is not a variant but the player's option, row by row, in every mode
+  ([Classic or Retail](../architecture/game-variants.md#classic-or-retail)): the style above the rows is worked out from
+  them and fixes nothing, and new art comes as a pack of its own that leaves the original's in place.
 
 ## Alternatives rejected
 

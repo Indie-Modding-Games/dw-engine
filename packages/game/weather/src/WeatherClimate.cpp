@@ -137,6 +137,9 @@ const ClimateArea* ClimateRules::areaOf(std::string_view mapId, bool fixedTimeOf
   if (fixedTimeOfDay || mapId.empty()) {
     return nullptr;
   }
+  if (const auto own = mapAreas.find(mapId); own != mapAreas.end()) {
+    return areaNamed(own->second);
+  }
   if (std::ranges::any_of(noWeather,
                           [&](const std::string& pattern) { return mapMatches(pattern, mapId); })) {
     return nullptr;

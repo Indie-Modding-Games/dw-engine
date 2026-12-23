@@ -27,6 +27,9 @@ constexpr std::string_view DataLeaf = "data";
 // The sections of a patch, named as the parts of the data they change.
 constexpr std::string_view CameraKey = "camera";
 constexpr std::string_view LightsKey = "lights";
+constexpr std::string_view RegionsKey = "regions";
+constexpr std::string_view RegionAKey = "a";
+constexpr std::string_view RegionBKey = "b";
 constexpr std::string_view WarpsKey = "warps";
 constexpr std::string_view NpcsKey = "npcs";
 // Whole NPC records a patch puts after the data's (the data's `npcs` keys).
@@ -70,6 +73,7 @@ struct CellChange {
 // A patch as read, pointing into its tree.
 struct MapPatch {
   const YamlNode* camera = nullptr;
+  const YamlNode* regions = nullptr;
   std::vector<EntryChange> lights;
   std::vector<EntryChange> warps;
   std::vector<EntryChange> npcs;
@@ -147,15 +151,20 @@ std::vector<CellChange> readCells(YamlReader& reader, const YamlNode& node) {
 
 MapPatch readPatch(YamlReader& reader, const YamlNode& root) {
   MapPatch patch;
-  if (!reader.expectKeys(
-          root, "a map patch", {},
-          {CameraKey, LightsKey, WarpsKey, NpcsKey, NpcsAddKey, ObjectsKey, CollisionKey})) {
+  if (!reader.expectKeys(root, "a map patch", {},
+                         {CameraKey, RegionsKey, LightsKey, WarpsKey, NpcsKey, NpcsAddKey,
+                          ObjectsKey, CollisionKey})) {
     return patch;
   }
   if (const YamlNode* camera = root.find(CameraKey);
       camera != nullptr && reader.expectKeys(*camera, "the camera of a patch", {},
                                              {ViewpointKey, ReferenceKey, ProjectionKey})) {
     patch.camera = camera;
+  }
+  if (const YamlNode* regions = root.find(RegionsKey);
+      regions != nullptr &&
+      reader.expectKeys(*regions, "the regions of a patch", {}, {RegionAKey, RegionBKey})) {
+    patch.regions = regions;
   }
   patch.lights = readChanges(reader, root, LightsKey, PatchIndexKey);
   patch.warps = readChanges(reader, root, WarpsKey, ExitKey);
@@ -267,6 +276,11 @@ void applyPatch(YamlReader& reader, const MapPatch& patch, YamlNode& data) {
       data.set(std::string{CameraKey}, withFields(*camera, *patch.camera, {}));
     }
   }
+  if (patch.regions != nullptr) {
+    if (const YamlNode* regions = data.find(RegionsKey)) {
+      data.set(std::string{RegionsKey}, withFields(*regions, *patch.regions, {}));
+    }
+  }
   applyChanges(reader, data, LightsKey, patch.lights, PatchIndexKey);
   applyChanges(reader, data, WarpsKey, patch.warps, ExitKey);
   applyChanges(reader, data, NpcsKey, patch.npcs, PatchIndexKey);
@@ -355,6 +369,7 @@ core::Result<MapPatchSections> mapPatchSections(std::string_view yaml) {
     return tree->isMapping() && tree->find(key) != nullptr;
   };
   return MapPatchSections{.camera = has(CameraKey),
+                          .regions = has(RegionsKey),
                           .lights = has(LightsKey),
                           .warps = has(WarpsKey),
                           .npcs = has(NpcsKey) || has(NpcsAddKey),

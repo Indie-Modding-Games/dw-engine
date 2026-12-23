@@ -60,6 +60,7 @@ class WeatherCare;
 class WorldWeather;
 class ShopJobAdapter;
 class CardDuelAdapter;
+class CardMarket;
 
 // The tables the game systems read. Loaded once, they are shared by many sessions (dwe-sim's runs);
 // a table left empty is read by its adapter from the packs.
@@ -148,13 +149,16 @@ struct ServiceSystems {
   ShopJobAdapter* shopJob = nullptr;
   // The card dispenser's duels (engine routine 265), locked without the card pack.
   CardDuelAdapter* cardDuel = nullptr;
+  // The shops of card packs (engine routine 267), closed without the card pack.
+  CardMarket* cardMarket = nullptr;
 };
 
 // The game's systems as adapters for SessionDesc::systems, in the order they tick (evolution,
 // inventory, battle, the story's game orders, story scenes, story, mod scripts, gym, shop, item
 // keeper, discard menu, jukebox, item trader, bird transport, calendar, field items, cards, card
 // shop, merit exchange, fishing, tournament, curling, poop piles, city, medals, battle registry,
-// map visits, weather seed, shop job, card duels, poop care), and the adapters by type for the
+// map visits, weather seed, shop job, card duels, card packs, poop
+// care), and the adapters by type for the
 // commands of the game and its menus. The session owns the adapters once given them: the typed
 // pointers are valid while it lives.
 struct GameSystems {

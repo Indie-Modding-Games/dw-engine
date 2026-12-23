@@ -3,7 +3,7 @@
 // A name keeps its placeholders: <n> is a whole number, <id> an identifier.
 
 /** The hash of the contract the ids belong to; a UI built for another hash must not start. */
-export type ContractHash = 0xC2B3C709;
+export type ContractHash = 0xC7B12417;
 
 /** The values the game publishes, read by name. */
 export interface Settings {
@@ -289,7 +289,7 @@ export interface Settings {
   "stream.fired": string;
   /** Whether the game draws without a graphics card (software mode); the notice shows once a run. */
   "software_mode": boolean;
-  /** software (no graphics card) or compatible (the card in the Vulkan 1.2 mode). */
+  /** software (no graphics card) or compatible (the card in the Vulkan 1.2 mode); styles for the one notice of the two styles (options.style). */
   "software_notice.kind": string;
   /** Why, as a reason code of apps/docs/architecture/graphics-diagnosis.md; empty if unknown. */
   "software_notice.reason": string;
@@ -799,6 +799,10 @@ export interface Settings {
   "options.variant": string;
   /** Whether the game being played fixes the option. Read it with options.locked(name). */
   "options.locked.<name>": boolean;
+  /** Whether the option is fixed at the co-op host's value. Read it with options.follows_host(name). */
+  "options.host.<name>": boolean;
+  /** Whether the content an option switches is installed; unset for the options that need none. Read it with options.available(name). */
+  "options.available.<name>": boolean;
   /** Goes up each time the fighters, the command strip, the finisher or the bag change. */
   "battle.revision": number;
   /** The phase: intro (the opening), fight, victory (the poses), end (the end box) or closing (the strip goes up). */
@@ -1861,6 +1865,182 @@ export interface Settings {
   "world_map.player.<n>.fighting": boolean;
   /** Whether this player may go to that one now. */
   "world_map.player.<n>.go": boolean;
+  /** What the map shows: the lands, the zones of one or the places of a zone. */
+  "world_map.level": "world" | "island" | "zone";
+  /** Whether there is more than one land to see. */
+  "world_map.world": boolean;
+  /** The text key of the land the player is on. */
+  "world_map.land_key": string;
+  /** The text key of the zone in view; empty when the player has not been there. */
+  "world_map.zone_key": string;
+  /** Goes up each time the names or the marks over the map change; world_map.pan_x and pan_y move them all. */
+  "world_map.view_revision": number;
+  /** How far down the document the map starts; under zero with the menus in a panel of their own. */
+  "world_map.top": number;
+  /** Where the corner of the chart is, across the screen: the names and marks go from there. */
+  "world_map.pan_x": number;
+  /** Where the corner of the chart is, down the screen. */
+  "world_map.pan_y": number;
+  /** How many names the map shows. */
+  "world_map.labels": number;
+  /** The text key of a name. */
+  "world_map.label.<n>.name": string;
+  /** Whether it names a zone. */
+  "world_map.label.<n>.zone": boolean;
+  /** Where its middle is, across from the chart's corner. */
+  "world_map.label.<n>.x": number;
+  /** Where its middle is, down from the chart's corner. */
+  "world_map.label.<n>.y": number;
+  /** How tall its letters are. */
+  "world_map.label.<n>.size": number;
+  /** Whether what the player looks for leaves it out. */
+  "world_map.label.<n>.dim": boolean;
+  /** How many services the map marks over its points. */
+  "world_map.badges": number;
+  /** The service a badge stands for. */
+  "world_map.badge.<n>.service": "toilet" | "shop" | "save" | "bird" | "arena" | "restaurant" | "cards" | "training" | "boat" | "drinks" | "fishing" | "play" | "visited";
+  /** Where its middle is, across from the chart's corner. */
+  "world_map.badge.<n>.x": number;
+  /** Where its middle is, down from the chart's corner. */
+  "world_map.badge.<n>.y": number;
+  /** Whether it is one the player looks for. */
+  "world_map.badge.<n>.found": boolean;
+  /** The species of the player's partner, whose portrait marks where the player is; empty for none. */
+  "world_map.partner": string;
+  /** The text key of where the player is, as the level names it. */
+  "world_map.me_key": string;
+  /** Whether the player's plate says it whole; it shrinks to the name after a while. */
+  "world_map.me_full": boolean;
+  /** Whether the player's plate shows: not while the pointed point's takes its place or no side of the mark is free. */
+  "world_map.me_plate": boolean;
+  /** Where the player's plate goes, across from the chart's corner: its top left corner, on the free side of the mark. */
+  "world_map.me_plate_x": number;
+  /** Where the player's plate goes, down from the chart's corner: its top left corner, on the free side of the mark. */
+  "world_map.me_plate_y": number;
+  /** Where the player is, across from the chart's corner. */
+  "world_map.me_x": number;
+  /** Where the player is, down from the chart's corner. */
+  "world_map.me_y": number;
+  /** Whether the player has set a goal. */
+  "world_map.goal": boolean;
+  /** Where the goal is, across from the chart's corner. */
+  "world_map.goal_x": number;
+  /** Where the goal is, down from the chart's corner. */
+  "world_map.goal_y": number;
+  /** Whether a plate tells of the pointed point: not when its card is open or there is no room. */
+  "world_map.plate": boolean;
+  /** Where it goes, across from the chart's corner: its top left corner, clear of the panels. */
+  "world_map.plate_x": number;
+  /** Where it goes, down from the chart's corner: its top left corner, clear of the panels. */
+  "world_map.plate_y": number;
+  /** The text key of the pointed point's name; empty when it is not known. */
+  "world_map.plate_key": string;
+  /** What is told under the name. */
+  "world_map.plate_note": "land" | "visited" | "all_visited" | "some" | "plain" | "next" | "unknown" | "unvisited" | "below" | "inside";
+  /** How many of its places, or of its zones, the player has been to. */
+  "world_map.plate_done": number;
+  /** How many it has. */
+  "world_map.plate_total": number;
+  /** The services the player knows there, with commas between. */
+  "world_map.plate_services": string;
+  /** The text key of the place it lies under or inside, or of its zone; empty for none. */
+  "world_map.plate_of": string;
+  /** What the open card tells of. */
+  "world_map.card": "none" | "land" | "zone" | "place";
+  /** The text key of the card's name; empty when it is not known. */
+  "world_map.card_key": string;
+  /** What is told under the name. */
+  "world_map.card_note": "land" | "visited" | "all_visited" | "some" | "plain" | "next" | "unknown" | "unvisited" | "below" | "inside";
+  /** How many of its places, or of its zones, the player has been to. */
+  "world_map.card_done": number;
+  /** How many it has. */
+  "world_map.card_total": number;
+  /** The services the player knows there, with commas between. */
+  "world_map.card_services": string;
+  /** The text key of the place it lies under or inside, or of its zone; empty for none. */
+  "world_map.card_of": string;
+  /** The text key of the card's description; empty for none. */
+  "world_map.card_about": string;
+  /** How many maps the card's place has. */
+  "world_map.card_maps": number;
+  /** What the card's goal button does. */
+  "world_map.card_goal": "none" | "set" | "clear";
+  /** Whether the card has a button to go in. */
+  "world_map.card_enter": boolean;
+  /** The row of the player of the co-op game who is there; -1 for none. */
+  "world_map.card_player": number;
+  /** Whether the bird flies to the card's place. */
+  "world_map.card_bird": boolean;
+  /** How many exits the card's place has. */
+  "world_map.ways": number;
+  /** The text key of where an exit leads; empty when it is not known. */
+  "world_map.way.<n>.name": string;
+  /** How the exit goes. */
+  "world_map.way.<n>.kind": "walk" | "maze" | "mine" | "tunnel" | "boat" | "bird" | "lift" | "fall" | "inside";
+  /** The side it leaves by. */
+  "world_map.way.<n>.side": "east" | "southeast" | "south" | "southwest" | "west" | "northwest" | "north" | "northeast";
+  /** Whether there is a way to the goal. */
+  "world_map.route": boolean;
+  /** The text key of the goal's name; empty when it is not known. */
+  "world_map.route_key": string;
+  /** How many screens away the goal is. */
+  "world_map.route_steps": number;
+  /** The ways the route takes other than on foot, with commas between. */
+  "world_map.route_kinds": string;
+  /** Whether the filters are open. */
+  "world_map.filters_open": boolean;
+  /** How many filters there are. */
+  "world_map.filters": number;
+  /** What a filter looks for. */
+  "world_map.filter.<n>.id": "toilet" | "shop" | "save" | "bird" | "arena" | "restaurant" | "cards" | "training" | "boat" | "drinks" | "fishing" | "play" | "visited";
+  /** How many of the places the player knows have it. */
+  "world_map.filter.<n>.count": number;
+  /** Whether it is on. */
+  "world_map.filter.<n>.on": boolean;
+  /** Whether the keys are on it. */
+  "world_map.filter.<n>.focus": boolean;
+  /** Whether the search is open. */
+  "world_map.search_open": boolean;
+  /** What the player wrote in the search. */
+  "world_map.search_text": string;
+  /** How many places the search found. */
+  "world_map.results": number;
+  /** The text key of a place it found. */
+  "world_map.result.<n>.name": string;
+  /** The text key of its zone; empty when it is a zone. */
+  "world_map.result.<n>.zone": string;
+  /** Whether the keys are on it. */
+  "world_map.result.<n>.focus": boolean;
+  /** How many letters are shown to write with the pad: those that may come next. */
+  "world_map.letters": number;
+  /** One of the letters; it may be a space. */
+  "world_map.letter.<n>.text": string;
+  /** Whether the pad is on it. */
+  "world_map.letter.<n>.focus": boolean;
+  /** Whether the legend is open. */
+  "world_map.legend_open": boolean;
+  /** Whether some place lies below another one, for the legend. */
+  "world_map.below": boolean;
+  /** The text key of a line to show for a moment. */
+  "world_map.notice": string;
+  /** How many of those there have been. */
+  "world_map.notices": number;
+  /** How many names the document measures (world_map.names). */
+  "world_map.names": number;
+  /** The id of a zone, a place or a service. */
+  "world_map.name.<n>.id": string;
+  /** The text key of its name. */
+  "world_map.name.<n>.key": string;
+  /** The species of the player's partner; empty when it is not known. */
+  "world_map.player.<n>.partner": string;
+  /** Whether the map shows where the player is at this level. */
+  "world_map.player.<n>.shown": boolean;
+  /** Whether confirm goes to that player. */
+  "world_map.player.<n>.picked": boolean;
+  /** Where the player is, across from the chart's corner. */
+  "world_map.player.<n>.left": number;
+  /** Where the player is, down from the chart's corner. */
+  "world_map.player.<n>.top": number;
   /** Goes up each time what is below changes. */
   "shop.revision": number;
   /** The step the shop is on: closed, talk, choice, list, amount or description. */
@@ -2593,6 +2773,224 @@ export interface Settings {
   "card_duel.deck.<n>.picture": string;
   /** A card of the deck shown card by card: the damage of one of its three attacks. */
   "card_duel.deck.<n>.attack.<n>": number;
+  /** Goes up each time what is below changes. */
+  "card_market.revision": number;
+  /** What is on screen: closed, buy (the rack), pack (what a pack holds), odds (its odds in full), opening, opened (one pack's cards), haul (several packs' cards), sell, album, card (one card up close) or complete (the whole collection). */
+  "card_market.view": "closed" | "buy" | "pack" | "odds" | "opening" | "opened" | "haul" | "sell" | "album" | "card" | "complete";
+  /** The shop's number in the rules. */
+  "card_market.shop": number;
+  /** The shop gives chosen cards for points and has no rack. */
+  "card_market.exchange": boolean;
+  /** The player's bits. */
+  "card_market.money": number;
+  /** The points from spare copies. */
+  "card_market.points": number;
+  /** What the shop answers: empty, no_money (an order that cannot be paid), empty_spares (nothing marked to hand in), won_only (a pack that is not sold), no_stock (more packs than the shop has left), no_points (a card that cannot be paid) or exchanged (the card is the player's). */
+  "card_market.note": "no_money" | "empty_spares" | "won_only" | "no_stock" | "no_points" | "exchanged";
+  /** The name of the map the shop is in; empty when it has none. */
+  "card_market.place": string;
+  /** How many copies of a card a deck may use; the ones past them are spares. */
+  "card_market.keep": number;
+  /** The folder of the packs' pictures, <pack>_<front|hero|body|strip>; empty when no pack of content has them. */
+  "card_market.art": string;
+  /** How many packs the shop shows. */
+  "card_market.pack.count": number;
+  /** The chosen pack. */
+  "card_market.pack.cursor": number;
+  /** A pack's id: its name is card_market.pack.<id>. */
+  "card_market.pack.<n>.id": string;
+  /** What one costs here; 0 for a pack that is only won. */
+  "card_market.pack.<n>.price": number;
+  /** How many different cards of it the player has. */
+  "card_market.pack.<n>.owned": number;
+  /** How many different cards it can give. */
+  "card_market.pack.<n>.total": number;
+  /** How many of it the player has won and not opened. */
+  "card_market.pack.<n>.free": number;
+  /** The chosen amount: 0 one, 1 five, 2 a box. */
+  "card_market.amount.cursor": number;
+  /** How many packs an amount is; 0 when the chosen pack is not sold that way. */
+  "card_market.amount.<n>.packs": number;
+  /** What it costs. */
+  "card_market.amount.<n>.price": number;
+  /** Whether the player can pay it. */
+  "card_market.amount.<n>.enough": boolean;
+  /** Whether the shop has that many packs left. */
+  "card_market.amount.<n>.in_stock": boolean;
+  /** The most packs the shop keeps, all kinds together; 0 when it never runs out. */
+  "card_market.shelf.size": number;
+  /** How many of them it has left today. */
+  "card_market.shelf.left": number;
+  /** How many more come each day of the game. */
+  "card_market.shelf.per_day": number;
+  /** The days until the shelf is full; 0 while it is. */
+  "card_market.shelf.full_in": number;
+  /** How many cards the chosen pack gives. */
+  "card_market.size": number;
+  /** How many of them are always ones the player never had (the original's pack); 0 for the others. */
+  "card_market.always_new": number;
+  /** The duels to win at the hardest level for each of the chosen pack; 0 when duels give none. */
+  "card_market.duel_wins": number;
+  /** The ones won since the last pack they gave. */
+  "card_market.duels_won": number;
+  /** How many groups of plain cards the pack has before the last one. */
+  "card_market.slot.count": number;
+  /** How many cards a group has. */
+  "card_market.slot.<n>.count": number;
+  /** The chance of a rarity in a group's cards, in percent. */
+  "card_market.slot.<n>.chance.<n>": number;
+  /** The chance of a rarity for the pack's last card now, in percent. */
+  "card_market.last.<n>": number;
+  /** Over many packs, how often a rarity is the best card of one, in tenths of a percent. */
+  "card_market.long.pack.<n>": number;
+  /** Over many packs, how often a card is of a rarity, in tenths of a percent. */
+  "card_market.long.card.<n>": number;
+  /** One card in this many is shiny. */
+  "card_market.shiny_one_in": number;
+  /** How many packs of the chosen set the player has opened. */
+  "card_market.luck.opened": number;
+  /** How many since the last S or better. */
+  "card_market.luck.since_s": number;
+  /** A new S comes within this many packs; 0 without that rule. */
+  "card_market.luck.s_within": number;
+  /** How many since the last SS. */
+  "card_market.luck.since_ss": number;
+  /** The pack without an SS from which its chance rises. */
+  "card_market.luck.ss_from": number;
+  /** How much it rises with each one, in percent. */
+  "card_market.luck.ss_step": number;
+  /** The chance of an SS before that, in percent. */
+  "card_market.luck.ss_base": number;
+  /** The pack that has an SS for sure. */
+  "card_market.luck.ss_at": number;
+  /** Whether the next SS is the featured card for sure. */
+  "card_market.luck.featured_sure": boolean;
+  /** How many of the last packs are remembered. */
+  "card_market.luck.last.count": number;
+  /** The best rarity of one of the last packs, the oldest first. */
+  "card_market.luck.last.<n>": number;
+  /** How many different cards of a rarity of the shown set the player has. */
+  "card_market.rarity.<n>.owned": number;
+  /** How many it has. */
+  "card_market.rarity.<n>.total": number;
+  /** How many cards are shown: the featured one (buy, pack), those a purchase gave, the spares, a set's or the one up close. */
+  "card_market.card.count": number;
+  /** The chosen one. */
+  "card_market.card.cursor": number;
+  /** A shown card's id (-1: no card, or one of the original's), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects. */
+  "card_market.card.<n>.<id>": number;
+  /** Creature, option, evolve or classic (one of the original's cards, whose picture is the whole card). */
+  "card_market.card.<n>.kind": "creature" | "option" | "evolve" | "classic";
+  /** Its picture; empty when the pack has none. */
+  "card_market.card.<n>.picture": string;
+  /** The name of one of the original's cards; empty for the others. */
+  "card_market.card.<n>.name": string;
+  /** The damage of one of its three attacks. */
+  "card_market.card.<n>.attack.<n>": number;
+  /** Its rarity. */
+  "card_market.card.<n>.rarity": number;
+  /** How many copies the player has. */
+  "card_market.card.<n>.copies": number;
+  /** How many of them are new here (haul) or can be handed in (sell). */
+  "card_market.card.<n>.count": number;
+  /** What those are worth in bits (sell). */
+  "card_market.card.<n>.worth": number;
+  /** Whether the player had none before. */
+  "card_market.card.<n>.new": boolean;
+  /** Whether it has the shiny finish. */
+  "card_market.card.<n>.shiny": boolean;
+  /** Whether it came as the featured card. */
+  "card_market.card.<n>.featured": boolean;
+  /** Whether its spares are marked to hand in, or the card is face up (opening). */
+  "card_market.card.<n>.marked": boolean;
+  /** The set of the card up close; empty for one of the original's cards. */
+  "card_market.look.set": string;
+  /** The points it costs in this shop; 0 where it cannot be chosen. */
+  "card_market.look.points": number;
+  /** Its place in that set as the album lists it, 1 the first. */
+  "card_market.look.place": number;
+  /** How many cards that set has. */
+  "card_market.look.total": number;
+  /** The step of the opening: sealed, torn, backs (the cards face down) or shown (the SS on its own). */
+  "card_market.open.stage": "sealed" | "torn" | "backs" | "shown";
+  /** How far the pack is torn, in percent. */
+  "card_market.open.tear": number;
+  /** The light of the pack: 0 two rares, 1 three or more, 2 an S, 3 an SS. */
+  "card_market.open.light": number;
+  /** The pack being opened, from 1; one past the order's packs for the box's own card. */
+  "card_market.open.pack": number;
+  /** How many packs the order has, without the box's own card. */
+  "card_market.open.packs": number;
+  /** How many packs the purchase opened. */
+  "card_market.result.packs": number;
+  /** Whether it was a box, whose last card is the box's own. */
+  "card_market.result.box": boolean;
+  /** How many cards it gave. */
+  "card_market.result.cards": number;
+  /** How many were new. */
+  "card_market.result.new": number;
+  /** How many different cards of the pack the player had. */
+  "card_market.result.before": number;
+  /** How many the player has. */
+  "card_market.result.after": number;
+  /** How many there are. */
+  "card_market.result.total": number;
+  /** How many of the cards are past a deck's four copies. */
+  "card_market.result.spares": number;
+  /** What those are worth in bits. */
+  "card_market.result.spare_bits": number;
+  /** What those are worth in points. */
+  "card_market.result.spare_points": number;
+  /** The id of the collection's step the purchase reached; empty for none. */
+  "card_market.result.step": string;
+  /** How many copies are marked. */
+  "card_market.sell.marked": number;
+  /** What they are worth in bits. */
+  "card_market.sell.bits": number;
+  /** What they are worth in points; the original's cards are worth none. */
+  "card_market.sell.points": number;
+  /** Where the cursor is: cards, bits or points. */
+  "card_market.sell.focus": "cards" | "bits" | "points";
+  /** The first card shown. */
+  "card_market.sell.top": number;
+  /** How many cards have spare copies. */
+  "card_market.sell.total": number;
+  /** How many copies of a rarity are marked. */
+  "card_market.sell.rarity.<n>.count": number;
+  /** What those are worth in bits. */
+  "card_market.sell.rarity.<n>.bits": number;
+  /** The set shown. */
+  "card_market.album.set": number;
+  /** Whether only the missing cards are shown. */
+  "card_market.album.missing": boolean;
+  /** How many different duel cards the player has. */
+  "card_market.album.owned": number;
+  /** How many there are. */
+  "card_market.album.total": number;
+  /** How many steps of the collection are done. */
+  "card_market.album.steps_done": number;
+  /** How many there are. */
+  "card_market.album.steps": number;
+  /** How many shiny cards the player may still choose. */
+  "card_market.album.choices": number;
+  /** How many sets there are. */
+  "card_market.album.set.count": number;
+  /** A set's id: its name is card_market.pack.<id>. */
+  "card_market.album.set.<n>.id": string;
+  /** The card back a whole set gives. */
+  "card_market.album.set.<n>.back": string;
+  /** How many of its cards the player has. */
+  "card_market.album.set.<n>.owned": number;
+  /** How many it has. */
+  "card_market.album.set.<n>.total": number;
+  /** How many steps count cards of the whole collection. */
+  "card_market.album.step.count": number;
+  /** Such a step's id: its prize's text is card_market.prize.<id>. */
+  "card_market.album.step.<n>.id": string;
+  /** How many different cards it takes. */
+  "card_market.album.step.<n>.cards": number;
+  /** Whether the player has reached it. */
+  "card_market.album.step.<n>.done": boolean;
 }
 
 /** The commands a UI sends, with the type of their value. */
@@ -2821,8 +3219,22 @@ export interface Commands {
   "no_bait": boolean;
   /** The id of the place the player goes to. */
   "world_map_go_to": number;
-  /** A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen. */
+  /** A button the player pressed: up, down, left, right, confirm, cancel (a step back, closing the map at the last one) or menu (closes it); the game moves the screen. */
   "world_map_action": string;
+  /** A tool of the map: zoom_in, zoom_out, home, filters, search, legend, goal, friend, enter, close_card or clear_goal. */
+  "world_map_tool": string;
+  /** Goes to a level of the map: 0 the world, 1 the island, 2 a zone. */
+  "world_map_level": number;
+  /** Switches a row of the filters on or off. */
+  "world_map_filter": number;
+  /** Shows the way to an exit of the card's place, by its row. */
+  "world_map_way": number;
+  /** Goes to a place the search found, by its row. */
+  "world_map_result": number;
+  /** Writes a letter in the search; an empty text takes the last one back. */
+  "world_map_write": string;
+  /** Goes to where a player of the co-op game is on the map, by their row. */
+  "world_map_player": number;
   /** Goes on with the shopkeeper's talk. */
   "shop_next": boolean;
   /** The answer the player chose on the shopkeeper's question (from 0). */
@@ -2891,6 +3303,8 @@ export interface Commands {
   "card_duel_hub_action": string;
   /** What the player asks for: up, down, left, right, confirm, cancel, menu, view, next, charge, redraw, deck, yes, no, card:<slot>, attack:<slot>, entry:<n> or look:<zone>:<side>; the game moves the duel. */
   "card_duel_action": string;
+  /** What the player asks for: up, down, left, right, confirm, cancel, menu, view, all, tab_previous, tab_next, tab:<n>, pack:<n>, amount:<n>, set:<n>, card:<n>, bits or points; the game moves the shop. */
+  "card_market_action": string;
 }
 
 /** The options a UI changes by sending its name. */
@@ -3025,6 +3439,14 @@ export interface Options {
   "boosted_techniques": boolean;
   /** Weather effects: the field's weather changes battles, care, fishing, crops and spawns. */
   "weather_effects": boolean;
+  /** The maps' drawings: classic (the original's) or retail (the renewed ones of the map_art packs). */
+  "map_art": string;
+  /** The bag's item icons: classic (the original's) or retail (the renewed ones, where the skin has them). */
+  "item_art": string;
+  /** Card packs: with the card pack, the card shops sell packs of duel cards. */
+  "card_shop": boolean;
+  /** The shops' and the merit exchange's prices that close the trades repeated for a profit; it has no row. */
+  "fair_trades": boolean;
   /** Wild evolution: with a pack that allows it, a weaker wild enemy may evolve mid-fight. */
   "wild_evolution": boolean;
   /** Automatic quality: the game adjusts the graphics to the frame time. */
@@ -3113,6 +3535,14 @@ export interface Reports {
   "collections.medal": number;
   /** The filter the screen asks for; the game lists the cups again for it. */
   "collections.cup_filter": string;
+  /** The names the game asks for, a line each: its id, how wide it is in letters' sizes and its text, with tabs between. */
+  "world_map.names": string;
+  /** The skin's colours for what the game draws of the map: accent, ring, road, road_edge and sea as rrggbbaa, then saturation, contrast and the size of the names, with spaces between. */
+  "world_map.look": string;
+  /** The ids of the panels over the map, with spaces between: the pointer is theirs over them. */
+  "world_map.panels": string;
+  /** `own` when the document has every button a finger needs, the close one too: the touch controls hide over it. */
+  "world_map.fingers": string;
 }
 
 /** The arguments a screen is shown with. */
@@ -3265,7 +3695,7 @@ export interface Queries {
   "player.tools": PlayerTools[];
   /** The city: recruited, total and prosperity. Lua: (): table */
   "player.city": PlayerCity;
-  /** The game's options in order: name, kind (toggle, list, range), label_key, help_key, help_prompt (the action whose control `{key}` in the help names), tab, default, original, values, texts, min, max. Lua: (): table */
+  /** The game's options in order: name, kind (toggle, list, range), label_key, help_key, help_prompt (the action whose control `{key}` in the help names), tab, default, original, values, texts, min, max, and classic and retail (what each style gives an option of the style group). Lua: (): table */
   "options.list": OptionsList[];
   /** An option's value now (or its default value); nil if it does not exist. Lua: (name: string): any */
   "options.get": unknown;
@@ -3275,6 +3705,12 @@ export interface Queries {
   "options.variant": string;
   /** Whether the game being played fixes the option at one value (Classic Enhanced fixes those that change the rules); set refuses it while the game lasts. Lua: (name: string): boolean */
   "options.locked": boolean;
+  /** Whether the option is fixed at the co-op host's value: the ones that change the game, while a guest plays in the host's world. Lua: (name: string): boolean */
+  "options.follows_host": boolean;
+  /** Whether the content the option switches is installed: false for card packs without the card game, for one. The page leaves its row out. Lua: (name: string): boolean */
+  "options.available": boolean;
+  /** The style the options of the style group add up to: classic or retail when every one that is installed and free is on that side, custom otherwise. It is worked out each time, never saved. Lua: (): string */
+  "options.style": string;
   /** The battle: phase, active, fast, frame_seconds, bag (available, open, item_in_flight), revive_seconds and match_seconds (or nil), cup (a cup battle) and helper (a co-op guest whose partner is not in the fight: no orders, its finisher key cheers). Lua: (): table */
   "battle.state": BattleState;
   /** The fighters, the partner first: name_key, status_key, hp, max_hp, mp, max_mp, fainted, hp_bar, id, tag, targeted and queued. Lua: (): table */
@@ -3393,6 +3829,8 @@ export interface Actions {
   "bag.sort": boolean;
   /** Asks to give an option a value; checks the type and the values it accepts, and refuses an option the game fixes. Lua: (name: string, value: any): boolean, string? */
   "options.set": boolean;
+  /** Asks to put every option of the style group on one side, classic or retail; those the game fixes stay as they are. Lua: (style: string): boolean, string? */
+  "options.set_style": boolean;
   /** Asks the partner to follow a command of the strip (its command); only in the fight phase, or a stance in a Folder battle's opening. Lua: (command: integer): boolean, string? */
   "battle.command": boolean;
   /** A press of the finisher's charge; only in the fight phase. Lua: (): boolean, string? */
@@ -3681,7 +4119,7 @@ export interface PlayerCity {
 
 /** A row of what options.list gives. */
 export interface OptionsList {
-  name: "angemon_event_zone" | "animated_icons" | "antialiasing" | "auto_pause" | "auto_quality" | "autosave" | "battle_bag_filter" | "battle_bits" | "battle_speed" | "battle_start_stance" | "battle_system" | "boosted_techniques" | "bulk_trades" | "canonical_stages" | "care_bubbles" | "care_menu" | "chibi_style" | "choose_egg_after_lives_lost" | "continuous_music" | "coop_difficulty" | "coop_open_to_join" | "coop_roam" | "damage_arrows" | "danger_alert" | "dev_tools" | "difficulty" | "digital_time" | "effects_volume" | "enemy_hp_bars" | "enhanced_lighting" | "evolution_requirements" | "evolution_timer_info" | "extra_toilets" | "farm_bubble" | "fast_tallies" | "favorite_food" | "frame_limit" | "frame_tall_partner" | "free_exploration" | "fullscreen" | "game_speed" | "generous_talk" | "graphics_preset" | "gym_sessions" | "hd_scenery" | "hold_to_cancel_evolution" | "language" | "long_names" | "menu_vitals" | "minimap" | "minimap_enemies" | "minimap_items" | "minimap_size" | "minimap_visible" | "model_characters" | "music_volume" | "name_spacing" | "need_bubble_stack" | "need_bubble_style" | "need_meters" | "optional_partner_name" | "poop_cleanup" | "quick_battle_start" | "random_eligible_evolution" | "rare_items" | "reduce_flashes" | "refresh_rate" | "remember_chart_place" | "render_scale" | "reverb" | "roaming_rare_chance" | "save_notice" | "scenery_quality" | "seasons" | "shadows" | "shop_extras" | "shop_job_bar" | "shop_job_mode" | "skip_evolution" | "smooth_motion" | "sprint" | "status_extras" | "stream_effects" | "text_font" | "texture_filter" | "touch_opacity" | "touch_scale" | "translated_signs" | "ui_addon" | "ui_plugins" | "ui_scale" | "ui_skin" | "vivid_colors" | "vsync" | "walk_as_rookie" | "walk_control" | "weather" | "weather_effects" | "whamon_in_water" | "widescreen_pictures" | "wild_evolution" | "world_map";
+  name: "angemon_event_zone" | "animated_icons" | "antialiasing" | "auto_pause" | "auto_quality" | "autosave" | "battle_bag_filter" | "battle_bits" | "battle_speed" | "battle_start_stance" | "battle_system" | "boosted_techniques" | "bulk_trades" | "canonical_stages" | "card_shop" | "care_bubbles" | "care_menu" | "chibi_style" | "choose_egg_after_lives_lost" | "continuous_music" | "coop_difficulty" | "coop_open_to_join" | "coop_roam" | "damage_arrows" | "danger_alert" | "dev_tools" | "difficulty" | "digital_time" | "effects_volume" | "enemy_hp_bars" | "enhanced_lighting" | "evolution_requirements" | "evolution_timer_info" | "extra_toilets" | "fair_trades" | "farm_bubble" | "fast_tallies" | "favorite_food" | "frame_limit" | "frame_tall_partner" | "free_exploration" | "fullscreen" | "game_speed" | "generous_talk" | "graphics_preset" | "gym_sessions" | "hd_scenery" | "hold_to_cancel_evolution" | "item_art" | "language" | "long_names" | "map_art" | "menu_vitals" | "minimap" | "minimap_enemies" | "minimap_items" | "minimap_size" | "minimap_visible" | "model_characters" | "music_volume" | "name_spacing" | "need_bubble_stack" | "need_bubble_style" | "need_meters" | "optional_partner_name" | "poop_cleanup" | "quick_battle_start" | "random_eligible_evolution" | "rare_items" | "reduce_flashes" | "refresh_rate" | "remember_chart_place" | "render_scale" | "reverb" | "roaming_rare_chance" | "save_notice" | "scenery_quality" | "seasons" | "shadows" | "shop_extras" | "shop_job_bar" | "shop_job_mode" | "skip_evolution" | "smooth_motion" | "sprint" | "status_extras" | "stream_effects" | "text_font" | "texture_filter" | "touch_opacity" | "touch_scale" | "translated_signs" | "ui_addon" | "ui_plugins" | "ui_scale" | "ui_skin" | "vivid_colors" | "vsync" | "walk_as_rookie" | "walk_control" | "weather" | "weather_effects" | "whamon_in_water" | "widescreen_pictures" | "wild_evolution" | "world_map";
   kind: string;
   label_key: string;
   help_key: string;
@@ -3693,6 +4131,8 @@ export interface OptionsList {
   texts?: string;
   min?: number;
   max?: number;
+  classic?: unknown;
+  retail?: unknown;
 }
 
 /** What battle.state gives. */
@@ -5864,6 +6304,225 @@ export interface EntryIds {
   "card_duel/Command/card_duel_action": 1739;
   "save_slots/Argument/fresh": 1900;
   "main_menu/Setting/title.hour": 1901;
+  "card_market/Command/card_market_action": 1902;
+  "card_market/Setting/card_market.revision": 1903;
+  "card_market/Setting/card_market.view": 1904;
+  "card_market/Setting/card_market.shop": 1905;
+  "card_market/Setting/card_market.money": 1906;
+  "card_market/Setting/card_market.points": 1907;
+  "card_market/Setting/card_market.note": 1908;
+  "card_market/Setting/card_market.art": 1909;
+  "card_market/Setting/card_market.pack.count": 1910;
+  "card_market/Setting/card_market.pack.cursor": 1911;
+  "card_market/Setting/card_market.pack.<n>.id": 1912;
+  "card_market/Setting/card_market.pack.<n>.price": 1913;
+  "card_market/Setting/card_market.pack.<n>.owned": 1914;
+  "card_market/Setting/card_market.pack.<n>.total": 1915;
+  "card_market/Setting/card_market.pack.<n>.free": 1916;
+  "card_market/Setting/card_market.amount.cursor": 1917;
+  "card_market/Setting/card_market.amount.<n>.packs": 1918;
+  "card_market/Setting/card_market.amount.<n>.price": 1919;
+  "card_market/Setting/card_market.amount.<n>.enough": 1920;
+  "card_market/Setting/card_market.size": 1921;
+  "card_market/Setting/card_market.always_new": 1922;
+  "card_market/Setting/card_market.slot.count": 1923;
+  "card_market/Setting/card_market.slot.<n>.count": 1924;
+  "card_market/Setting/card_market.slot.<n>.chance.<n>": 1925;
+  "card_market/Setting/card_market.last.<n>": 1926;
+  "card_market/Setting/card_market.long.pack.<n>": 1927;
+  "card_market/Setting/card_market.long.card.<n>": 1928;
+  "card_market/Setting/card_market.shiny_one_in": 1929;
+  "card_market/Setting/card_market.luck.opened": 1930;
+  "card_market/Setting/card_market.luck.since_s": 1931;
+  "card_market/Setting/card_market.luck.s_within": 1932;
+  "card_market/Setting/card_market.luck.since_ss": 1933;
+  "card_market/Setting/card_market.luck.ss_from": 1934;
+  "card_market/Setting/card_market.luck.ss_step": 1935;
+  "card_market/Setting/card_market.luck.ss_base": 1936;
+  "card_market/Setting/card_market.luck.ss_at": 1937;
+  "card_market/Setting/card_market.luck.featured_sure": 1938;
+  "card_market/Setting/card_market.luck.last.count": 1939;
+  "card_market/Setting/card_market.luck.last.<n>": 1940;
+  "card_market/Setting/card_market.rarity.<n>.owned": 1941;
+  "card_market/Setting/card_market.rarity.<n>.total": 1942;
+  "card_market/Setting/card_market.card.count": 1943;
+  "card_market/Setting/card_market.card.cursor": 1944;
+  "card_market/Setting/card_market.card.<n>.<id>": 1945;
+  "card_market/Setting/card_market.card.<n>.kind": 1946;
+  "card_market/Setting/card_market.card.<n>.picture": 1947;
+  "card_market/Setting/card_market.card.<n>.name": 1948;
+  "card_market/Setting/card_market.card.<n>.attack.<n>": 1949;
+  "card_market/Setting/card_market.card.<n>.rarity": 1950;
+  "card_market/Setting/card_market.card.<n>.copies": 1951;
+  "card_market/Setting/card_market.card.<n>.count": 1952;
+  "card_market/Setting/card_market.card.<n>.worth": 1953;
+  "card_market/Setting/card_market.card.<n>.new": 1954;
+  "card_market/Setting/card_market.card.<n>.shiny": 1955;
+  "card_market/Setting/card_market.card.<n>.featured": 1956;
+  "card_market/Setting/card_market.card.<n>.marked": 1957;
+  "card_market/Setting/card_market.open.stage": 1958;
+  "card_market/Setting/card_market.open.tear": 1959;
+  "card_market/Setting/card_market.open.light": 1960;
+  "card_market/Setting/card_market.open.pack": 1961;
+  "card_market/Setting/card_market.open.packs": 1962;
+  "card_market/Setting/card_market.result.packs": 1963;
+  "card_market/Setting/card_market.result.box": 1964;
+  "card_market/Setting/card_market.result.cards": 1965;
+  "card_market/Setting/card_market.result.new": 1966;
+  "card_market/Setting/card_market.result.before": 1967;
+  "card_market/Setting/card_market.result.after": 1968;
+  "card_market/Setting/card_market.result.total": 1969;
+  "card_market/Setting/card_market.result.spares": 1970;
+  "card_market/Setting/card_market.result.spare_bits": 1971;
+  "card_market/Setting/card_market.result.spare_points": 1972;
+  "card_market/Setting/card_market.result.step": 1973;
+  "card_market/Setting/card_market.sell.marked": 1974;
+  "card_market/Setting/card_market.sell.bits": 1975;
+  "card_market/Setting/card_market.sell.points": 1976;
+  "card_market/Setting/card_market.sell.focus": 1977;
+  "card_market/Setting/card_market.sell.top": 1978;
+  "card_market/Setting/card_market.sell.total": 1979;
+  "card_market/Setting/card_market.sell.rarity.<n>.count": 1980;
+  "card_market/Setting/card_market.sell.rarity.<n>.bits": 1981;
+  "card_market/Setting/card_market.album.set": 1982;
+  "card_market/Setting/card_market.album.missing": 1983;
+  "card_market/Setting/card_market.album.owned": 1984;
+  "card_market/Setting/card_market.album.total": 1985;
+  "card_market/Setting/card_market.album.steps_done": 1986;
+  "card_market/Setting/card_market.album.steps": 1987;
+  "card_market/Setting/card_market.album.choices": 1988;
+  "card_market/Setting/card_market.album.set.count": 1989;
+  "card_market/Setting/card_market.album.set.<n>.id": 1990;
+  "card_market/Setting/card_market.album.set.<n>.back": 1991;
+  "card_market/Setting/card_market.album.set.<n>.owned": 1992;
+  "card_market/Setting/card_market.album.set.<n>.total": 1993;
+  "card_market/Setting/card_market.album.step.count": 1994;
+  "card_market/Setting/card_market.album.step.<n>.id": 1995;
+  "card_market/Setting/card_market.album.step.<n>.cards": 1996;
+  "card_market/Setting/card_market.album.step.<n>.done": 1997;
+  "card_market/Setting/card_market.place": 1998;
+  "card_market/Setting/card_market.keep": 1999;
+  "pause_menu/Option/card_shop": 2000;
+  "options/Query/options.available": 2001;
+  "options/Setting/options.available.<name>": 2002;
+  "pause_menu/Option/map_art": 2003;
+  "pause_menu/Option/item_art": 2004;
+  "options/Query/options.style": 2005;
+  "options/Action/options.set_style": 2006;
+  "options/Query/options.follows_host": 2007;
+  "options/Setting/options.host.<name>": 2008;
+  "card_market/Setting/card_market.look.set": 2009;
+  "card_market/Setting/card_market.look.place": 2010;
+  "card_market/Setting/card_market.look.total": 2011;
+  "card_market/Setting/card_market.amount.<n>.in_stock": 2012;
+  "card_market/Setting/card_market.shelf.size": 2013;
+  "card_market/Setting/card_market.shelf.left": 2014;
+  "card_market/Setting/card_market.shelf.per_day": 2015;
+  "card_market/Setting/card_market.shelf.full_in": 2016;
+  "pause_menu/Option/fair_trades": 2017;
+  "card_market/Setting/card_market.exchange": 2018;
+  "card_market/Setting/card_market.look.points": 2019;
+  "card_market/Setting/card_market.duel_wins": 2020;
+  "card_market/Setting/card_market.duels_won": 2021;
+  "world_map/Command/world_map_tool": 2022;
+  "world_map/Command/world_map_level": 2023;
+  "world_map/Command/world_map_filter": 2024;
+  "world_map/Command/world_map_way": 2025;
+  "world_map/Command/world_map_result": 2026;
+  "world_map/Command/world_map_write": 2027;
+  "world_map/Command/world_map_player": 2028;
+  "world_map/Setting/world_map.level": 2029;
+  "world_map/Setting/world_map.world": 2030;
+  "world_map/Setting/world_map.land_key": 2031;
+  "world_map/Setting/world_map.zone_key": 2032;
+  "world_map/Setting/world_map.view_revision": 2033;
+  "world_map/Setting/world_map.top": 2034;
+  "world_map/Setting/world_map.pan_x": 2035;
+  "world_map/Setting/world_map.pan_y": 2036;
+  "world_map/Setting/world_map.labels": 2037;
+  "world_map/Setting/world_map.label.<n>.name": 2038;
+  "world_map/Setting/world_map.label.<n>.zone": 2039;
+  "world_map/Setting/world_map.label.<n>.x": 2040;
+  "world_map/Setting/world_map.label.<n>.y": 2041;
+  "world_map/Setting/world_map.label.<n>.size": 2042;
+  "world_map/Setting/world_map.label.<n>.dim": 2043;
+  "world_map/Setting/world_map.badges": 2044;
+  "world_map/Setting/world_map.badge.<n>.service": 2045;
+  "world_map/Setting/world_map.badge.<n>.x": 2046;
+  "world_map/Setting/world_map.badge.<n>.y": 2047;
+  "world_map/Setting/world_map.badge.<n>.found": 2048;
+  "world_map/Setting/world_map.partner": 2049;
+  "world_map/Setting/world_map.me_key": 2050;
+  "world_map/Setting/world_map.me_full": 2051;
+  "world_map/Setting/world_map.me_plate": 2052;
+  "world_map/Setting/world_map.me_plate_x": 2053;
+  "world_map/Setting/world_map.me_plate_y": 2054;
+  "world_map/Setting/world_map.me_x": 2055;
+  "world_map/Setting/world_map.me_y": 2056;
+  "world_map/Setting/world_map.goal": 2057;
+  "world_map/Setting/world_map.goal_x": 2058;
+  "world_map/Setting/world_map.goal_y": 2059;
+  "world_map/Setting/world_map.plate": 2060;
+  "world_map/Setting/world_map.plate_x": 2061;
+  "world_map/Setting/world_map.plate_y": 2062;
+  "world_map/Setting/world_map.plate_key": 2063;
+  "world_map/Setting/world_map.plate_note": 2064;
+  "world_map/Setting/world_map.plate_done": 2065;
+  "world_map/Setting/world_map.plate_total": 2066;
+  "world_map/Setting/world_map.plate_services": 2067;
+  "world_map/Setting/world_map.plate_of": 2068;
+  "world_map/Setting/world_map.card": 2069;
+  "world_map/Setting/world_map.card_key": 2070;
+  "world_map/Setting/world_map.card_note": 2071;
+  "world_map/Setting/world_map.card_done": 2072;
+  "world_map/Setting/world_map.card_total": 2073;
+  "world_map/Setting/world_map.card_services": 2074;
+  "world_map/Setting/world_map.card_of": 2075;
+  "world_map/Setting/world_map.card_about": 2076;
+  "world_map/Setting/world_map.card_maps": 2077;
+  "world_map/Setting/world_map.card_goal": 2078;
+  "world_map/Setting/world_map.card_enter": 2079;
+  "world_map/Setting/world_map.card_player": 2080;
+  "world_map/Setting/world_map.card_bird": 2081;
+  "world_map/Setting/world_map.ways": 2082;
+  "world_map/Setting/world_map.way.<n>.name": 2083;
+  "world_map/Setting/world_map.way.<n>.kind": 2084;
+  "world_map/Setting/world_map.way.<n>.side": 2085;
+  "world_map/Setting/world_map.route": 2086;
+  "world_map/Setting/world_map.route_key": 2087;
+  "world_map/Setting/world_map.route_steps": 2088;
+  "world_map/Setting/world_map.route_kinds": 2089;
+  "world_map/Setting/world_map.filters_open": 2090;
+  "world_map/Setting/world_map.filters": 2091;
+  "world_map/Setting/world_map.filter.<n>.id": 2092;
+  "world_map/Setting/world_map.filter.<n>.count": 2093;
+  "world_map/Setting/world_map.filter.<n>.on": 2094;
+  "world_map/Setting/world_map.filter.<n>.focus": 2095;
+  "world_map/Setting/world_map.search_open": 2096;
+  "world_map/Setting/world_map.search_text": 2097;
+  "world_map/Setting/world_map.results": 2098;
+  "world_map/Setting/world_map.result.<n>.name": 2099;
+  "world_map/Setting/world_map.result.<n>.zone": 2100;
+  "world_map/Setting/world_map.result.<n>.focus": 2101;
+  "world_map/Setting/world_map.letters": 2102;
+  "world_map/Setting/world_map.letter.<n>.text": 2103;
+  "world_map/Setting/world_map.letter.<n>.focus": 2104;
+  "world_map/Setting/world_map.legend_open": 2105;
+  "world_map/Setting/world_map.below": 2106;
+  "world_map/Setting/world_map.notice": 2107;
+  "world_map/Setting/world_map.notices": 2108;
+  "world_map/Setting/world_map.names": 2109;
+  "world_map/Setting/world_map.name.<n>.id": 2110;
+  "world_map/Setting/world_map.name.<n>.key": 2111;
+  "world_map/Setting/world_map.player.<n>.partner": 2112;
+  "world_map/Setting/world_map.player.<n>.shown": 2113;
+  "world_map/Setting/world_map.player.<n>.picked": 2114;
+  "world_map/Setting/world_map.player.<n>.left": 2115;
+  "world_map/Setting/world_map.player.<n>.top": 2116;
+  "world_map/Report/world_map.names": 2117;
+  "world_map/Report/world_map.look": 2118;
+  "world_map/Report/world_map.panels": 2119;
+  "world_map/Report/world_map.fingers": 2120;
 }
 
 /** The index of every screen (contract.ids), by which a backend is told what to show. */
@@ -5950,4 +6609,5 @@ export interface ScreenIds {
   "online_status": 79;
   "card_duel_hub": 80;
   "card_duel": 81;
+  "card_market": 82;
 }

@@ -8,6 +8,7 @@ Read [modules/engine/render](https://indie-modding-games.github.io/dw-engine/mod
 
 - `Renderer.hpp`: the render foundation; textures, pipelines and each frame's passes
 - `RenderDrawer.hpp`: the drawer interface and the contexts of its prepare and draw
+- `PackedTexture.hpp`: a texture from levels packed ahead of time
 - `SceneTextures.hpp`: textures scenes are drawn into before the window's passes
 - `RenderCamera.hpp`: a perspective camera and full-target viewports
 - `RenderScreenTarget.hpp`: the size a screen-shaped target or a scaled scene is drawn at

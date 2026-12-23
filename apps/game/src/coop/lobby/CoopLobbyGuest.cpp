@@ -8,6 +8,7 @@
 #include <string>
 #include <utility>
 #include <variant>
+#include <vector>
 
 #include "coop/lobby/CoopGuestProfile.hpp"
 #include "coop/lobby/CoopLobbyEvents.hpp"
@@ -157,6 +158,16 @@ core::Result<void> sendGuestSave(CoopLobbyState& s, std::string_view saveText) {
                             .slot = brought ? brought->slot : std::nullopt,
                             .backup = brought && brought->backup};
   return {};
+}
+
+std::vector<game::modes::OptionPin> CoopLobbyGuest::hostOptions() const {
+  std::vector<game::modes::OptionPin> options;
+  if (s_->guest.lobby) {
+    for (const game::coop::HostOption& option : s_->guest.lobby->options) {
+      options.push_back({.option = option.name, .value = option.value});
+    }
+  }
+  return options;
 }
 
 std::string_view CoopLobbyGuest::remotePartnerSpecies() const {

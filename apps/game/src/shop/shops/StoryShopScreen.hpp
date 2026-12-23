@@ -17,6 +17,8 @@ namespace dwe::app {
 struct StoryShopKeeper {
   session::StoryScreen screen = session::StoryScreen::DiscardItem;
   std::int64_t scriptId = 0;
+  // The request's second operand: the tab a shop of card packs opens on.
+  std::int64_t second = 0;
   // The NPC's species; empty when no NPC of the map has that script id.
   std::string species;
   std::string mapId;

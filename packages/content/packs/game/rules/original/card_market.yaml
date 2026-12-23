@@ -1,0 +1,122 @@
+# The packs of duel cards (packages/game/card_market, apps/docs/modules/game/card_market.md): what each pack
+# holds, its odds and its luck, who sells it, what a spare copy is worth and the collection's prizes. Cards are numbers
+# of the card pack (duel/cards.yaml, from the player's card-game disc); without that pack nothing here is used.
+
+# Every card is in one set, by rarity. The cards of a set with `exchange: false` cannot be chosen for points.
+sets:
+  - id: fire
+    cards:
+      c: [20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 226, 227, 230, 233, 239,
+           245, 248, 258, 264, 267, 268, 269]
+      r: [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 202, 206, 216, 294]
+      s: [3, 4, 5, 6, 7, 8, 194, 198]
+      ss: [0, 1, 2]
+  - id: ice
+    cards:
+      c: [54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 221, 235, 236, 241, 246,
+           259, 265, 266, 270, 271, 272]
+      r: [43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 203, 207, 217, 254]
+      s: [37, 38, 39, 40, 41, 42, 196, 197]
+      ss: [34, 35, 36]
+  - id: nature
+    cards:
+      c: [89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 237, 238, 242, 243, 244,
+           250, 257, 260, 262, 295, 297, 299]
+      r: [78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 204, 208, 211, 218]
+      s: [72, 73, 74, 75, 76, 77, 193, 253]
+      ss: [69, 70, 71]
+  - id: darkness
+    cards:
+      c: [123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 214,
+           215, 251, 255, 256, 261, 263, 296, 298, 300]
+      r: [112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 201, 205, 209, 219]
+      s: [104, 107, 108, 109, 110, 111, 192, 199]
+      ss: [103, 105, 106]
+  - id: rare
+    cards:
+      c: [159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 222, 223, 224, 225,
+           228, 229, 231, 232, 234, 240, 247, 249, 252]
+      r: [148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 210, 212, 213, 220]
+      s: [142, 143, 144, 145, 146, 147, 191, 195]
+      ss: [139, 140, 141]
+  - id: story
+    exchange: true
+    cards:
+      c: [175, 182, 183, 184, 187, 190, 200, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282,
+           283, 284, 290, 291]
+      r: [172, 174, 176, 177, 178, 179, 180, 181, 185, 186, 188, 189, 285, 287, 289]
+      s: [173, 286, 288, 292, 293]
+      ss: []
+
+# How a pack rolls, in percent: its plain cards, then the last one, an SS, an S or else an R creature. Pity counts the
+# packs of a set and is saved: an S or better within `s_within` packs; from pack `ss_rises_from` without an SS each one
+# adds `ss_step`, and pack `ss_sure_at` has it. `featured` of the SS are the featured card; after another one, the next.
+rolls:
+  - id: standard
+    slots:
+      - {count: 1, creature: true, odds: {c: 94, r: 6}}
+      - {count: 2, odds: {c: 94, r: 6}}
+      - {count: 1, odds: {r: 100}}
+    last: {s: 18, ss: 3}
+    pity: {s_within: 5, ss_rises_from: 20, ss_step: 9, ss_sure_at: 30, featured: 50}
+    shiny_one_in: 50
+  - id: champion
+    slots:
+      - {count: 2, odds: {c: 60, r: 40}}
+      - {count: 2, odds: {r: 100}}
+    last: {s: 85, ss: 15}
+    shiny_one_in: 50
+
+# A box adds a shiny S of the set. `original` is the pack of the game's own cards, rolled as rules/<id>/cards.yaml
+# says, with its last `always_new` cards ones the player never had. A pack without a price is only won:
+# with `duel_wins` one comes every so many duels won at the hardest training level.
+packs:
+  - {id: fire, sets: [fire], roll: standard, price: 300, box: {packs: 10, price: 2700}}
+  - {id: ice, sets: [ice], roll: standard, price: 300, box: {packs: 10, price: 2700}}
+  - {id: nature, sets: [nature], roll: standard, price: 300, box: {packs: 10, price: 2700}}
+  - {id: darkness, sets: [darkness], roll: standard, price: 300, box: {packs: 10, price: 2700}}
+  - {id: rare, sets: [rare], roll: standard, price: 300, box: {packs: 10, price: 2700}}
+  - {id: champion, sets: [fire, ice, nature, darkness, rare], roll: champion, duel_wins: 10}
+  - {id: classic, original: true, always_new: 1, price: 500}
+
+# The shops by the number the story opens them with (routine 267); `map` finds a shop for a script that knows none.
+# With `exchange` a shop gives chosen cards for points; it only shows the packs it lists, and sells none.
+shops:
+  - id: 0
+    map: gias06b
+    packs:
+      [{pack: fire}, {pack: ice}, {pack: nature}, {pack: darkness}, {pack: rare}, {pack: champion}, {pack: classic}]
+  - {id: 1, map: room06, packs: [{pack: nature}, {pack: classic}]}
+  - {id: 2, map: room07, packs: [{pack: darkness, price: 270, box: {packs: 10, price: 2430}}]}
+  - {id: 3, map: gcan11, packs: [{pack: fire, price: 270, box: {packs: 10, price: 2430}}]}
+  - {id: 4, map: frzl14, packs: [{pack: ice, price: 270, box: {packs: 10, price: 2430}}]}
+  - {id: 5, map: omoc02, packs: [{pack: rare, price: 270, box: {packs: 10, price: 2430}}]}
+  - {id: 6, map: gkyo02, exchange: true, packs: [{pack: champion}]}
+
+# Each shop keeps up to `size` packs, all kinds together, and gets `per_day` more each day of the game; it starts full.
+# The packs won do not count, and in co-op every player has shelves of their own.
+shelf: {size: 10, per_day: 2}
+
+# A deck uses up to `keep` equal cards; the copies past them can be sold for bits or handed in for points.
+spares:
+  keep: 4
+  bits: {c: 5, r: 20, s: 80, ss: 250}
+  points: {c: 1, r: 4, s: 20, ss: 80}
+# The points a chosen card costs.
+exchange: {c: 8, r: 25, s: 90, ss: 300}
+# How many of the last packs the menu remembers, by their best card.
+history: 10
+
+# The collection's steps: a whole set or a number of different cards, and what each gives: a card back, a duel table,
+# free packs (`another` is the pack of the set with the most cards missing) or a shiny card to choose.
+album:
+  - {id: fire, set: fire, back: flame, packs: {pack: another, count: 5}}
+  - {id: ice, set: ice, back: snowflake, packs: {pack: another, count: 5}}
+  - {id: nature, set: nature, back: leaf, packs: {pack: another, count: 5}}
+  - {id: darkness, set: darkness, back: moon, packs: {pack: another, count: 5}}
+  - {id: rare, set: rare, back: sun, packs: {pack: another, count: 5}}
+  - {id: story, set: story, back: book, packs: {pack: champion, count: 1}}
+  - {id: quarter, cards: 76, packs: {pack: champion, count: 1}}
+  - {id: half, cards: 151, table: torre}
+  - {id: most, cards: 226, shiny: s}
+  - {id: all, cards: 301, back: legend, table: leyenda}

@@ -1,6 +1,7 @@
 #include <CommandList.hpp>
 #include <CoreLog.hpp>
 #include <FrameCapture.hpp>
+#include <PackedTexture.hpp>
 #include <RenderCamera.hpp>
 #include <Renderer.hpp>
 
@@ -128,6 +129,14 @@ core::Result<TextureId> Renderer::createTexture(rhi::Extent extent,
   return parts_->textures.add(std::move(*image));
 }
 
+core::Result<TextureId> createPackedTexture(Renderer& renderer, const rhi::TextureDesc& desc) {
+  auto texture = rhi::Texture::create(renderer.parts_->device, desc);
+  if (!texture) {
+    return std::unexpected{texture.error()};
+  }
+  return renderer.parts_->textures.add(std::move(*texture));
+}
+
 core::Result<void> Renderer::updateTexture(TextureId texture, const rhi::Rect& region,
                                            std::span<const std::byte> pixels) {
   return parts_->textures.write(texture, region, pixels);
@@ -177,6 +186,10 @@ core::Result<void> Renderer::queueTextureUpdate(TextureId texture, const rhi::Re
 }
 
 void Renderer::destroyTexture(TextureId texture) {
+  if (parts_->textures.holdsPacked(texture)) {
+    parts_->textures.remove(texture);
+    return;
+  }
   if (parts_->textures.find(texture) == nullptr) {
     core::logWarning("cannot destroy texture {} (generation {}): there is no such texture",
                      texture.index, texture.generation);

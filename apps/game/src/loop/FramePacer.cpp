@@ -16,11 +16,14 @@
 namespace dwe::app {
 
 FramePacer::FramePacer(const Deps& deps, const FrameState& state)
-    : deps_{deps}, state_{state}, frameRateCap_{deps.config.settings} {}
+    : deps_{deps}, state_{state}, frameRateCap_{deps.config.settings},
+      styleNotice_{deps.config, deps.ui} {}
 
 void FramePacer::afterDraw(bool drawn, bool showingMovie) {
   keepPipelines();
-  deps_.graphicsStart.tickNotice(state_.frameSeconds, showingMovie, deps_.ui);
+  const bool graphicsNotice =
+      deps_.graphicsStart.tickNotice(state_.frameSeconds, showingMovie, deps_.ui);
+  styleNotice_.tick(state_.frameSeconds, showingMovie || graphicsNotice);
   tune(drawn, showingMovie);
   deps_.title.tickLoad(state_.frameSeconds, deps_.starts);
   wait(drawn);

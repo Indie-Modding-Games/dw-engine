@@ -53,6 +53,7 @@ UserSettings everythingOn() {
   settings.tweaks.poopCleanup = true;
   settings.rules.chooseEggAfterLivesLost = true;
   settings.rules.boostedTechniques = true;
+  settings.rules.cardShop = true;
   settings.tweaks.skipEvolution = true;
   settings.tweaks.battleSpeed = "fast";
   settings.graphics.smoothMotion = false;
@@ -68,7 +69,7 @@ TEST_CASE("Classic Enhanced fixes the options that change the rules, and keeps t
   const GameMode* classic = modes.find(dwe::game::modes::ClassicMode);
   REQUIRE(classic != nullptr);
   ModeOptions fixed{classic, nullptr};
-  CHECK(fixed.pins().size() == 9);
+  CHECK(fixed.pins().size() == 12);
   const UserSettings player = everythingOn();
   const UserSettings played = fixed.over(player);
   CHECK(played.rules.difficulty == "normal");
@@ -78,6 +79,9 @@ TEST_CASE("Classic Enhanced fixes the options that change the rules, and keeps t
   CHECK(played.tweaks.poopCleanup == false);
   CHECK(played.rules.chooseEggAfterLivesLost == false);
   CHECK(played.rules.boostedTechniques == false);
+  CHECK(played.rules.cardShop == false);
+  CHECK(played.rules.battleBits == "x1");
+  CHECK(played.rules.fairTrades == false);
   CHECK(played.rules.roamingRareChance == "original");
   CHECK(played.ui.needBubbleStyle == "classic");
   CHECK(played.tweaks.skipEvolution == true);
@@ -110,7 +114,7 @@ TEST_CASE("a co-op guest's egg choice follows its own variant, not the host's (#
   CHECK_FALSE(hostClassic.fixes("choose_egg_after_lives_lost"));
   CHECK(hostClassic.over(everythingOn()).rules.chooseEggAfterLivesLost == true);
   CHECK(hostClassic.over(everythingOn()).rules.rareItems == false);
-  CHECK(hostClassic.pins().size() == 8);
+  CHECK(hostClassic.pins().size() == 11);
 
   ModeOptions hostFolder{folder, nullptr};
   hostFolder.follow(dwe::app::ChooseEggAfterLivesLostSetting, classic);
@@ -121,7 +125,26 @@ TEST_CASE("a co-op guest's egg choice follows its own variant, not the host's (#
 
   ModeOptions same{classic, nullptr};
   same.follow(dwe::app::ChooseEggAfterLivesLostSetting, classic);
-  CHECK(same.pins().size() == 9);
+  CHECK(same.pins().size() == 12);
+}
+
+TEST_CASE("a co-op guest plays the options that change the game as the host does") {
+  const ModeCatalog modes = shippedModes();
+  ModeOptions guest{modes.find(dwe::game::modes::ClassicMode), nullptr};
+  const std::vector<dwe::game::modes::OptionPin> host{
+      {.option = "boosted_techniques", .value = "true"},
+      {.option = "battle_bits", .value = "x5"},
+      {.option = "weather_effects", .value = "never"},
+      {.option = "map_art", .value = "retail"},
+      {.option = "difficulty", .value = "easy"}};
+  guest.followHost(host);
+  const UserSettings played = guest.over(everythingOn());
+  CHECK(played.rules.boostedTechniques == true);
+  CHECK(played.rules.battleBits == "x5");
+  CHECK(guest.fixes("battle_bits"));
+  CHECK_FALSE(guest.fixes("weather_effects"));
+  CHECK_FALSE(guest.fixes("map_art"));
+  CHECK(played.rules.difficulty == "normal");
 }
 
 TEST_CASE("a change of a fixed option is refused; any other goes through") {

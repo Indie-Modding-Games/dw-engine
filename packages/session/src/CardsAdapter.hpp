@@ -46,8 +46,9 @@ public:
   [[nodiscard]] std::int32_t packDraws() const;
 
   // Draws one card of a pack (rollCard, showCardTextbox): the copy goes to the collection and the
-  // story's variable 249 holds the card's Digimon, which the pack's line names.
-  std::optional<PackCard> drawPackCard(ruleset::Random& random);
+  // story's variable 249 holds the card's Digimon, which the pack's line names. `missing` draws one
+  // the player never had (CardCollection::drawMissingCard).
+  std::optional<PackCard> drawPackCard(ruleset::Random& random, bool missing = false);
 
   // A copy of a card a script gives or takes (script_interp.c:1143, 1151: give_card, take_card).
   // Without cards nothing changes; a card the table does not have is an error.

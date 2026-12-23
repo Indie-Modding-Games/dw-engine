@@ -84,8 +84,22 @@ void PlayController::askToTitle() {
 }
 
 void PlayController::worldMapAction(const ui::UiValue& action) {
-  if (const auto* name = std::get_if<std::string>(&action); name != nullptr && *name == "cancel") {
-    parts_.venues.worldMapScreen.close();
+  WorldMapScreen& map = parts_.venues.worldMapScreen;
+  const auto* name = std::get_if<std::string>(&action);
+  if (name == nullptr || !map.isOpen()) {
+    return;
+  }
+  switch (map.stage().press(*name)) {
+  case WorldMapAnswer::Stay:
+    return;
+  case WorldMapAnswer::Leave:
+    map.close();
+    return;
+  case WorldMapAnswer::GoToFriend: {
+    const WorldMapFriends& friends = map.stage().friends();
+    goToPlayer(static_cast<double>(friends.players()[*friends.picked()].id));
+    return;
+  }
   }
 }
 

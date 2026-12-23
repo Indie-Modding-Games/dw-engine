@@ -121,8 +121,10 @@ return {
   que el juego antes de sacar los cambios de mapa, así que un `story.warp_to` de un parche llega a
   `field/script_warps`. El recorrido solo sigue lo que sabe leer: `original()` como en una subrutina
   (`return original()`, o `if original() == ENDED then return ENDED end` y seguir), no guardado en una variable
-  (`local r = original()`). Arriba se pueden nombrar números (`local Whamon <const> = 5`); otros locales y funciones
-  propias del parche no (escribe la prueba en línea, con `if` anidados). Un parche así corre bien en el juego, pero
+  (`local r = original()`). Arriba se pueden nombrar números (`local Whamon <const> = 5`) y compartir código con
+  `local function say(key) ... end`, si cada llamada da valores que se conocen antes: números, textos, sumas de ellos
+  o la opción de una elección. La opción puede probarse en varios `if`, y una
+  prueba puede agrupar otras: `(a and b) or (c and d)`. Otros locales no (escribe la prueba en línea). Un parche así corre bien en el juego, pero
   `dwx script-warps` falla y nombra el fichero del parche y su línea. El mapa de un `story.warp_to` puede ser un
   número o el id de un mapa (`story.warp_to("my_mod:cave", 1, 0xFF)`): el id toma el número que le da la tabla de
   mapas, y uno que ningún pack tiene falla.
@@ -237,6 +239,21 @@ de la granja de carne (`story/patches/meat_farm_207.lua`): con la opción `bulk_
 dada la carne del día, «Comprar» abre el puesto 1 (las verduras) o el 0 (la Carne Gigante) en vez de vender de una en
 una; apagada, la granja es la del original. La rutina 261 responde 1 a la mejora 3 (cambios en lote) mientras la opción
 está encendida.
+
+## Añadidos a los mapas del original
+
+Una entrada, un personaje o un evento que un pack pone en un mapa del original pregunta antes si los añadidos están
+encendidos. La rutina 261 responde 1 a la mejora 5, y 0 mientras las opciones que cambian las reglas del original
+(sobres de cartas, técnicas potenciadas, recoger cacas, bits de combate y raros errantes) están todas en su lado
+clásico, como las dejan el [estilo Clásico](../architecture/game-variants.md#clásico-o-retail) y Clásico Mejorado:
+
+```lua
+story.set_var(254, 5) -- var, value
+story.call_routine(261)
+if story.var(254) == 1 then
+  -- la entrada
+end
+```
 
 ## Entrevista de la partida nueva
 

@@ -30,6 +30,8 @@ public:
   void expect(std::string_view text);
   // A name that is no keyword.
   std::string name();
+  // The names up to a closing parenthesis, which stays.
+  std::vector<std::string> parameters();
 
   // A token as an error message names it.
   [[nodiscard]] static std::string show(const Token& token);
@@ -45,7 +47,7 @@ private:
   std::optional<std::string> error_;
 };
 
-// The expressions: or, and, comparisons, not and minus, and the primaries under them.
+// The expressions: or, and, comparisons, sums, not and minus, and the primaries under them.
 class ExpressionParser {
 public:
   explicit ExpressionParser(ParseCursor& cursor) : cursor_(&cursor) {}
@@ -58,6 +60,7 @@ private:
   LuaExpression orExpression();
   LuaExpression andExpression();
   LuaExpression comparison();
+  LuaExpression sum();
   LuaExpression unary();
   std::optional<LuaExpression> literal(LuaExpression& result);
   LuaExpression reference(LuaExpression result);

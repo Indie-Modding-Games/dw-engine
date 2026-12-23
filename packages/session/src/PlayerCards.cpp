@@ -2,6 +2,7 @@
 #include <PlayerCards.hpp>
 #include <YamlReader.hpp>
 
+#include <algorithm>
 #include <string>
 #include <utility>
 
@@ -14,29 +15,44 @@ namespace {
 using core::YamlNode;
 using game::inventory::CardState;
 
+template <typename Numbers>
+YamlNode sequenceOf(const Numbers& numbers) {
+  YamlNode sequence = YamlNode::sequence();
+  for (const std::int32_t number : numbers) {
+    sequence.append(YamlNode::scalar(std::to_string(number)));
+  }
+  return sequence;
+}
+
 } // namespace
 
 core::Result<YamlNode> PlayerCards::write() const {
-  YamlNode copies = YamlNode::sequence();
-  if (collection_) {
-    for (const std::int32_t count : collection_->state().copies) {
-      copies.append(YamlNode::scalar(std::to_string(count)));
-    }
-  }
+  const CardState state = collection_ ? collection_->state() : CardState{};
   YamlNode root = YamlNode::mapping();
-  root.set(std::string{cards_messages::CopiesKey}, std::move(copies));
+  root.set(std::string{cards_messages::CopiesKey}, sequenceOf(state.copies));
+  // The copies say it all until a last copy is given away.
+  if (std::ranges::any_of(state.obtained,
+                          [this](std::int32_t card) { return collection_->copies(card) == 0; })) {
+    root.set(std::string{cards_messages::ObtainedKey}, sequenceOf(state.obtained));
+  }
   return root;
 }
 
 core::Result<void> PlayerCards::read(const YamlNode& state) {
   assets::YamlReader reader;
-  if (!reader.expectKeys(state, cards_messages::SaveText, {cards_messages::CopiesKey})) {
+  if (!reader.expectKeys(state, cards_messages::SaveText, {cards_messages::CopiesKey},
+                         {cards_messages::ObtainedKey})) {
     return std::unexpected{reader.error(cards_messages::SaveName)};
   }
   CardState cards;
   for (const YamlNode& count :
        reader.sequence(reader.field(state, cards_messages::CopiesKey), cards_messages::CopiesKey)) {
     cards.copies.push_back(reader.integer<std::int32_t>(count));
+  }
+  if (const YamlNode* obtained = state.find(cards_messages::ObtainedKey)) {
+    for (const YamlNode& card : reader.sequence(*obtained, cards_messages::ObtainedKey)) {
+      cards.obtained.insert(reader.integer<std::int32_t>(card));
+    }
   }
   auto read = reader.finish(std::move(cards), cards_messages::SaveName);
   if (!read) {

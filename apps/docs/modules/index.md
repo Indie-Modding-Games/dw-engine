@@ -48,6 +48,8 @@ layers and what each one may use are in the [dependency rules](../architecture/d
 | [curling](game/curling.md) | The stones-on-ice game: sliding, collisions, points and the opponent |
 | [shop_job](game/shop_job.md) | The improved canyon shop job (option): the customer line, the haggling and the pay |
 | [card_duel](game/card_duel.md) | The card duel's rules: turns, battle, evolving, points, the effect language and the computer opponent |
+| [card_market](game/card_market.md) | The card shops by packs: what they hold, the roll and its luck, the shops, spares and the collection |
+| [world_chart](game/world_chart.md) | The world map without its screen: places, roads, what is known, the camera, names and routes |
 | [versus](game/versus.md) | Online versus: identity, series, lineups and results between two machines in lockstep |
 | [story](game/story.md) | The story state and the event script runtime |
 | [save](game/save.md) | Versioned saved games, slots and autosave |

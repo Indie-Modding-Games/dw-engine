@@ -4,6 +4,7 @@
 #include <optional>
 #include <string_view>
 
+#include "card_market/CardMarketScreen.hpp"
 #include "coop/trades/BulkTrades.hpp"
 #include "coop/trades/TradeScreen.hpp"
 #include "money_box_screen.hpp"
@@ -12,17 +13,20 @@
 #include "tournament/bracket/TournamentScheduleScreen.hpp"
 #include "tournament_bracket_screen.hpp"
 #include "tournament_match_screen.hpp"
-#include "weather_ambience.hpp"
 #include "world_map_screen.hpp"
 
 namespace dwe::app {
 
 struct PlayCore;
+class WeatherAmbience;
 
 // The island's places to go: the tournaments, the trades, the card and merit shops, the money box,
 // the world map and the weather's sound.
 struct PlayVenues {
   explicit PlayVenues(PlayCore& core);
+  PlayVenues(const PlayVenues&) = delete;
+  PlayVenues& operator=(const PlayVenues&) = delete;
+  ~PlayVenues();
 
   TournamentScheduleScreen scheduleScreen;
   TournamentBracketScreen bracketScreen;
@@ -35,6 +39,7 @@ struct PlayVenues {
   // The season last published to the menus (SeasonNameSetting).
   std::optional<std::string_view> seasonShown;
   CardShopScreen cardShopScreen;
+  CardMarketScreen cardMarketScreen;
   MeritShopScreen meritShopScreen;
   MoneyBoxScreen moneyBoxScreen;
 };

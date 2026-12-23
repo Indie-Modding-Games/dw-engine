@@ -7,9 +7,11 @@
 #include <charconv>
 #include <cstdint>
 #include <optional>
+#include <span>
 #include <string>
 #include <system_error>
 #include <utility>
+#include <variant>
 
 #include "core/ui/Messages.hpp"
 
@@ -55,6 +57,19 @@ ui::UiValue pinnedUiValue(std::string_view text) {
   return std::string{text};
 }
 
+std::vector<game::modes::OptionPin> hostedOptions(const ui::UiFrame& ui) {
+  std::vector<game::modes::OptionPin> hosted;
+  for (const std::string_view option : HostedOptions) {
+    const ui::UiValue value = ui.setting(option);
+    if (const bool* on = std::get_if<bool>(&value)) {
+      hosted.push_back({.option = std::string{option}, .value = *on ? "true" : "false"});
+    } else if (const auto* name = std::get_if<std::string>(&value)) {
+      hosted.push_back({.option = std::string{option}, .value = *name});
+    }
+  }
+  return hosted;
+}
+
 ModeOptions::ModeOptions(const game::modes::GameMode* mode, ui::UiFrame* ui) : ui_(ui) {
   if (mode != nullptr) {
     for (const game::modes::OptionPin& pin : mode->options) {
@@ -83,9 +98,7 @@ ModeOptions::ModeOptions(const game::modes::GameMode* mode, ui::UiFrame* ui) : u
   }
   ui_->setSetting(OptionsVariantSetting, mode != nullptr ? mode->nameKey : std::string{});
   for (const game::modes::OptionPin& pin : pins_) {
-    before_.emplace_back(pin.option, ui_->setting(pin.option));
-    ui_->setSetting(pin.option, pinnedUiValue(pin.value));
-    ui_->setSetting(std::string{OptionsLockedPrefix} + pin.option, true);
+    publish(pin);
   }
 }
 
@@ -97,6 +110,7 @@ ModeOptions::~ModeOptions() {
   for (auto& [option, value] : before_) {
     ui_->setSetting(option, std::move(value));
     ui_->setSetting(std::string{OptionsLockedPrefix} + option, false);
+    ui_->setSetting(std::string{OptionsHostPrefix} + option, false);
   }
 }
 
@@ -140,25 +154,50 @@ void ModeOptions::follow(std::string_view option, const game::modes::GameMode* o
   if (current != pins_.end() && next == *current) {
     return;
   }
-  if (current != pins_.end()) {
-    pins_.erase(current);
-    const auto saved =
-        std::ranges::find(before_, option, &std::pair<std::string, ui::UiValue>::first);
-    if (ui_ != nullptr && saved != before_.end()) {
-      ui_->setSetting(saved->first, std::move(saved->second));
-      ui_->setSetting(std::string{OptionsLockedPrefix} + saved->first, false);
-      before_.erase(saved);
+  unpin(option);
+  if (next && std::ranges::contains(FixableOptions, std::string_view{next->option})) {
+    pin(*next);
+  }
+}
+
+void ModeOptions::followHost(std::span<const game::modes::OptionPin> host) {
+  for (const game::modes::OptionPin& option : host) {
+    if (!std::ranges::contains(HostedOptions, std::string_view{option.option}) ||
+        !withPins({}, {option})) {
+      continue;
+    }
+    unpin(option.option);
+    pin(option);
+    if (ui_ != nullptr) {
+      ui_->setSetting(std::string{OptionsHostPrefix} + option.option, true);
     }
   }
-  if (!next || !std::ranges::contains(FixableOptions, std::string_view{next->option})) {
+}
+
+void ModeOptions::unpin(std::string_view option) {
+  std::erase_if(pins_, [&](const game::modes::OptionPin& pin) { return pin.option == option; });
+  const auto saved =
+      std::ranges::find(before_, option, &std::pair<std::string, ui::UiValue>::first);
+  if (ui_ == nullptr || saved == before_.end()) {
     return;
   }
-  pins_.push_back(*next);
-  if (ui_ != nullptr) {
-    before_.emplace_back(next->option, ui_->setting(next->option));
-    ui_->setSetting(next->option, pinnedUiValue(next->value));
-    ui_->setSetting(std::string{OptionsLockedPrefix} + next->option, true);
+  ui_->setSetting(saved->first, std::move(saved->second));
+  ui_->setSetting(std::string{OptionsLockedPrefix} + saved->first, false);
+  before_.erase(saved);
+}
+
+void ModeOptions::pin(const game::modes::OptionPin& pin) {
+  pins_.push_back(pin);
+  publish(pin);
+}
+
+void ModeOptions::publish(const game::modes::OptionPin& pin) {
+  if (ui_ == nullptr) {
+    return;
   }
+  before_.emplace_back(pin.option, ui_->setting(pin.option));
+  ui_->setSetting(pin.option, pinnedUiValue(pin.value));
+  ui_->setSetting(std::string{OptionsLockedPrefix} + pin.option, true);
 }
 
 } // namespace dwe::app

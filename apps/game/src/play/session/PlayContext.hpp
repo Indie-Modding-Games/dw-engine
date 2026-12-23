@@ -33,6 +33,9 @@ struct PlayContext {
   // False for an autotest, which writes no save unless --saves names a folder.
   bool keepsSaves = true;
   const assets::VirtualFileSystem* files = nullptr;
+  // What one save plays with, when that is not every mounted pack: `files` then points into it, and
+  // the game keeps it.
+  std::shared_ptr<const assets::VirtualFileSystem> saveFiles = nullptr;
   rhi::Device* device = nullptr;
   render::Renderer* renderer = nullptr;
   ui::Ui* ui = nullptr;

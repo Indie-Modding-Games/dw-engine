@@ -2,6 +2,7 @@
 
 #include <AssetsMapPatch.hpp>
 #include <FieldQueries.hpp>
+#include <MapImages.hpp>
 
 #include <cstdint>
 #include <optional>
@@ -25,7 +26,8 @@ struct MapPreview {
 };
 
 struct MapShown {
-
+  // The style of the backgrounds of the maps entered from now on; the one shown keeps its own.
+  assets::MapArt art = assets::MapArt::Classic;
   std::optional<MapPreview> preview;
   std::string mapNameKey;
   std::uint32_t mapSerial = 0;

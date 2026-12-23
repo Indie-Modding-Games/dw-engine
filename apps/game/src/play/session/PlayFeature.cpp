@@ -43,6 +43,7 @@
 #include "chart_requirements.hpp"
 #include "coop/trades/BulkTrades.hpp"
 #include "coop/world/CoopContacts.hpp"
+#include "core/settings/StyleOptions.hpp"
 #include "core/settings/UserSettings.hpp"
 #include "core/ui/Messages.hpp"
 #include "core/ui/ScreenRoutes.hpp"
@@ -144,6 +145,7 @@ void wireStory(PlayParts& parts) {
                    .schedule = &parts.venues.scheduleScreen,
                    .trade = &parts.venues.tradeScreen,
                    .counters = {.cardShop = &parts.venues.cardShopScreen,
+                                .cardMarket = &parts.venues.cardMarketScreen,
                                 .meritShop = &parts.venues.meritShopScreen,
                                 .moneyBox = &parts.venues.moneyBoxScreen,
                                 .cardDuel = &parts.story.cardDuel},
@@ -180,7 +182,7 @@ void addRoutes(PlayParts& parts, PlayController& controller, PlaySettingRoutes& 
           parts.story.eggBoxScreen, parts.menus.discardScreen, parts.field.fieldItemsScreen,
           parts.story.saveMachine, parts.story.sleepScreen, parts.venues.scheduleScreen,
           parts.scenes.freeExploration, parts.field.praiseScold, parts.scenes.feedScene,
-          parts.scenes.fieldPoop, parts.scenes.fieldToilet);
+          parts.scenes.fieldPoop, parts.scenes.fieldToilet, parts.venues.worldMapScreen.commands());
       !added) {
     core::logError("game: the play's routes: {}", added.error().message);
   }
@@ -188,7 +190,8 @@ void addRoutes(PlayParts& parts, PlayController& controller, PlaySettingRoutes& 
           parts.core.composition.session(), parts.menus.devMenu, parts.menus.shopJobRules,
           parts.menus.shopHaggleScreen, parts.menus.shopScreen, parts.menus.itemKeeperScreen,
           parts.menus.jukeboxScreen, parts.venues.tradeScreen, parts.venues.cardShopScreen,
-          parts.venues.meritShopScreen, parts.field.awardScreen, parts.field.fishingScreen);
+          parts.venues.cardMarketScreen, parts.venues.meritShopScreen, parts.field.awardScreen,
+          parts.field.fishingScreen);
       !added) {
     core::logError("game: the play's screen routes: {}", added.error().message);
   }
@@ -209,6 +212,7 @@ void wireScreens(PlayParts& parts) {
   parts.scenes.storyProps.setBossArrival(&parts.scenes.bossArrival);
   parts.scenes.bossArrival.setSound(session.audio().sound());
   parts.venues.cardShopScreen.setSpecies(parts.core.species.table());
+  parts.venues.cardMarketScreen.setSpecies(parts.core.species.table());
   parts.venues.meritShopScreen.setSpecies(parts.core.species.table());
   if (parts.core.game.systems.raising.cards != nullptr) {
     parts.core.game.systems.raising.cards->setDigimon(parts.core.species.table());
@@ -249,11 +253,33 @@ void wireScreens(PlayParts& parts) {
   }
 }
 
+assets::MapArt mapArtOf(const PlayContext& context) {
+  return context.userSettings != nullptr ? app::mapArtOf(context.userSettings->ui.mapArt)
+                                         : assets::MapArt::Classic;
+}
+
+PlayContext withSaveContent(PlayContext context, const PlayStart& start) {
+  if (auto own = saveContent(*context.files, *context.options, context.keepsSaves, start)) {
+    context.files = own.get();
+    context.saveFiles = std::move(own);
+  }
+  return context;
+}
+
+// A new game on the original chain starts where the story's opening runs (story_scenes).
+std::optional<session::NewGameStart> newGameStartOf(const GameStart& game, const Options& options,
+                                                    const PlayStart& start) {
+  return !start.load && !options.startMap && game.systems.world.scenes != nullptr
+             ? game.systems.world.scenes->newGameStart()
+             : std::nullopt;
+}
+
 } // namespace
 
-core::Result<std::unique_ptr<PlaySession>> PlaySession::create(const PlayContext& context,
+core::Result<std::unique_ptr<PlaySession>> PlaySession::create(const PlayContext& services,
                                                                const PlayStart& start) {
-  const Options& options = *context.options;
+  const Options& options = *services.options;
+  const PlayContext context = withSaveContent(services, start);
   auto game = startGame(*context.files, options, context.keepsSaves, start, context.sound);
   if (!game) {
     return std::unexpected{game.error()};
@@ -271,11 +297,7 @@ core::Result<std::unique_ptr<PlaySession>> PlaySession::create(const PlayContext
   // A loaded game starts where it was saved, unless --start says otherwise.
   const std::optional<session::FieldPlace> savedPlace =
       options.startMap ? std::nullopt : session.field().savedPlace();
-  // A new game on the original chain starts where the story's opening runs (story_scenes).
-  const std::optional<session::NewGameStart> newGameStart =
-      !start.load && !options.startMap && game->systems.world.scenes != nullptr
-          ? game->systems.world.scenes->newGameStart()
-          : std::nullopt;
+  const auto newGameStart = newGameStartOf(*game, options, start);
   auto scene = FieldFeature::create(
       *context.renderer, *context.files,
       {.startMap = savedPlace ? std::optional{savedPlace->map} : options.startMap,
@@ -291,6 +313,7 @@ core::Result<std::unique_ptr<PlaySession>> PlaySession::create(const PlayContext
                                          *game->systems.world.story),
        .writeTrigger = session::fieldTriggerWriter(*game->systems.world.story),
        .explore = false,
+       .mapArt = mapArtOf(context),
        .upscaleCache = context.upscaleCache});
   if (!scene) {
     return std::unexpected{scene.error()};
@@ -335,8 +358,9 @@ core::Result<std::unique_ptr<PlaySession>> PlaySession::create(const PlayContext
 PlaySession::PlaySession(Key /*key*/, std::unique_ptr<PlayParts> parts)
     : PlayView(*parts), PlayHolds(*parts), PlayReports(*parts), PlayInputs(*parts),
       PlayControls(*parts), PlayModes(*parts), PlayCoopWorld(*parts), PlayCoopPresence(*parts),
-      PlayCoopBattles(*parts), PlayCoopItems(*parts), owned_(std::move(parts)), tick_(*owned_),
-      presenter_(*owned_), controller_(*owned_), settingRoutes_(*owned_) {
+      PlayCoopBattles(*parts), PlayCoopItems(*parts), PlayWorldMap(*parts),
+      owned_(std::move(parts)), tick_(*owned_), presenter_(*owned_), controller_(*owned_),
+      settingRoutes_(*owned_) {
   wireStory(*owned_);
   addRoutes(*owned_, controller_, settingRoutes_);
   wireScreens(*owned_);

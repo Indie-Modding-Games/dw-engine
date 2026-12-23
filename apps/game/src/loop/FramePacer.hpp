@@ -2,6 +2,7 @@
 
 #include <Platform.hpp>
 
+#include "core/settings/StyleNotice.hpp"
 #include "flow/PlayFlow.hpp"
 #include "frame_rate_cap.hpp"
 #include "loop/FrameState.hpp"
@@ -46,6 +47,7 @@ private:
   Deps deps_;
   const FrameState& state_;
   FrameRateCap frameRateCap_;
+  StyleNotice styleNotice_;
   FrameLimiter frameLimiter_;
   double limiterWaited_ = 0.0;
   // Seconds of play before the pipeline cache is kept (the first scenes' pipelines are built).

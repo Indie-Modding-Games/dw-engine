@@ -181,6 +181,9 @@ TEST_CASE("the game pack ships the two variants, Classic Enhanced first, and Fol
                                {.option = "poop_cleanup", .value = "false"},
                                {.option = "choose_egg_after_lives_lost", .value = "false"},
                                {.option = "boosted_techniques", .value = "false"},
+                               {.option = "card_shop", .value = "false"},
+                               {.option = "battle_bits", .value = "x1"},
+                               {.option = "fair_trades", .value = "false"},
                                {.option = "roaming_rare_chance", .value = "original"},
                                {.option = "need_bubble_style", .value = "classic"}});
   CHECK_FALSE(classic.randomizer);

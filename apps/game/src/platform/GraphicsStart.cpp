@@ -114,14 +114,15 @@ void GraphicsStart::publish(ui::Ui& ui, GraphicsChanger& graphics) const {
   }
 }
 
-void GraphicsStart::tickNotice(double frameSeconds, bool showingMovie, ui::UiScreens& ui) {
+bool GraphicsStart::tickNotice(double frameSeconds, bool showingMovie, ui::UiScreens& ui) {
   if (noticeSeconds_ <= 0.0 || showingMovie) {
-    return;
+    return noticeSeconds_ > 0.0;
   }
   noticeSeconds_ -= std::clamp(frameSeconds, 0.0, MaxFrameSeconds);
   if (noticeSeconds_ <= 0.0) {
     ui.hide(SoftwareNoticeDocument);
   }
+  return noticeSeconds_ > 0.0;
 }
 
 } // namespace dwe::app

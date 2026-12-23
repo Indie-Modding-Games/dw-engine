@@ -319,6 +319,26 @@ return {
       if story.trigger(247) then
         return original()
       end
+      -- With the card pack the owner also sells card packs, an engine addition (game/card_market;
+      -- apps/docs/modules/game/card_market.md), asked after the first talk.
+      if story.trigger(136) then
+        story.set_var(254, 4) -- var, StoryImprovement::CardMarket
+        story.call_routine(261)
+        if story.var(254) == 1 then
+          story.entity_look_at_entity(PLAYER, 5) -- entity, target_entity
+          story.set_dialog_owner(5)
+          story.show_textbox("card_market.story.ask")
+          story.set_dialog_owner(PLAYER)
+          local choice <const> = story.set_selection("card_market.story.job_menu", 3)
+          if choice == 1 then
+            story.set_var(254, 3) -- var, shop
+            story.call_routine(267)
+          end
+          if choice ~= 0 then
+            return ENDED -- end_section
+          end
+        end
+      end
       story.call_routine(256)
       if story.var(110) == 0 then
         return original()

@@ -107,6 +107,13 @@ bool migrateDevOptions(UserSettings& settings) {
   return true;
 }
 
+void markStylesTold(UserSettings& settings) {
+  AppSettings& app = settings.app;
+  if (!app.stylesTold) {
+    app.stylesTold = !app.devOptionsMoved.value_or(false);
+  }
+}
+
 std::optional<std::filesystem::path> userSettingsFile() {
   auto folder = platform::userDataFolder(UserDataOrganization, UserDataApplication);
   if (!folder) {

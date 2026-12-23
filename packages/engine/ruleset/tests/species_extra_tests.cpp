@@ -36,7 +36,7 @@ constexpr std::string_view Extra = R"(species:
     evolves_from: [rookie_a, rookie_b]
     evolves_to: [ultimate_a]
     stats_gains: { hp: 6000, mp: 7000, offense: 600, defense: 500, speed: 700, brains: 700 }
-    raise: { copy: rookie_a, favorite_food: meat, default_weight: 70 }
+    raise: { copy: rookie_a, favorite_food: meat, default_weight: 70, energy_threshold: 40 }
     moves: [claw]
     partner_type: 3
     partner_moves: { cannon: { power: 240, iframes: 1 } }
@@ -345,6 +345,7 @@ TEST_CASE("the patches add requirement, stat, raise rows and moves in empty slot
   source.index = 3;
   source.favoriteFood = "apple";
   source.defaultWeight = 10;
+  source.energyThreshold = 12;
   raise.raise.push_back(source);
   REQUIRE(applySpeciesExtra(extra, raise).has_value());
   const assets::RaiseRow* row = raise.find("newmon");
@@ -364,6 +365,12 @@ TEST_CASE("the patches add requirement, stat, raise rows and moves in empty slot
   CHECK(digimon.digimon.back().moves.at(0) == std::optional<std::string>{"punch"});
   CHECK(digimon.digimon.back().moves.at(1) == std::optional<std::string>{"claw"});
   CHECK(digimon.digimon.back().moves.at(3) == std::optional<std::string>{"bite"});
+
+  CHECK(row->energyThreshold == 12);
+  extra.species["newmon"].raise->energyThreshold = 40;
+  REQUIRE(applySpeciesExtra(extra, raise).has_value());
+  CHECK(raise.find("newmon")->energyThreshold == 40);
+  CHECK(raise.find("rookie_a")->energyThreshold == 12);
 
   SpeciesExtra missing;
   missing.species["newmon"] = SpeciesPatch{.raise = RaisePatch{.copy = "nobody"}};

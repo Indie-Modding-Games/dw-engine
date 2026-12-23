@@ -94,6 +94,34 @@ TEST_CASE("buying a key item asks for the key item autosave; a baby buys at the 
   CHECK(discounted->saved > 0);
 }
 
+TEST_CASE("without fair trades the shops pay the original's half, in this game and in a new one") {
+  const TestPacks packs;
+  InventoryRigAdapters adapters;
+  auto session = sessionWithItems(packs, adapters);
+  REQUIRE(session->rules()
+              .store()
+              .setValue("inventory", "fair_trades.sell", "[{item: tonic, price: 7}]")
+              .has_value());
+  session->tick(dwe::session::testing::Tick);
+  const auto tonic = [&adapters] {
+    return dwe::game::inventory::sellPrice(
+        adapters.inventory->inventory(),
+        adapters.inventory->items().at(items::handleOf(items::Tonic)));
+  };
+  const std::int32_t half = adapters.inventory->items().at(items::handleOf(items::Tonic)).value /
+                            adapters.inventory->inventory().rules().shop.sellDivisor;
+  REQUIRE(half != 7);
+  CHECK(tonic() == 7);
+  adapters.inventory->inventory().add(items::handleOf(items::Bun), 2);
+  REQUIRE(adapters.inventory->setFairTrades(false).has_value());
+  CHECK(tonic() == half);
+  CHECK(adapters.inventory->inventory().countOf(items::handleOf(items::Bun)) == 2);
+  REQUIRE(session->startNewGame().has_value());
+  CHECK(tonic() == half);
+  REQUIRE(adapters.inventory->setFairTrades(true).has_value());
+  CHECK(tonic() == 7);
+}
+
 TEST_CASE(
     "a defeat takes stacks with the session's random numbers: the same seed loses the same ones") {
   const TestPacks packs;

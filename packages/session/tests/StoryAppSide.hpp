@@ -54,8 +54,8 @@ public:
     };
   }
 
-  // Whether a map change waits for its map to be entered.
-  [[nodiscard]] bool entering() const { return entering_.has_value(); }
+  // The map a map change waits to enter.
+  [[nodiscard]] std::optional<std::int32_t> entering() const { return entering_; }
 
   // One frame of the app, after the session's tick.
   void answer(dwe::session::StoryAdapter& story, dwe::session::StoryScenes& scenes,

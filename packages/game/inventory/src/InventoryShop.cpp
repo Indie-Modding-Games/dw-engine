@@ -73,7 +73,8 @@ std::int32_t buyPrice(const Inventory& inventory, const assets::ItemEntry& item,
 }
 
 std::int32_t sellPrice(const Inventory& inventory, const assets::ItemEntry& item) {
-  return item.value / inventory.rules().shop.sellDivisor;
+  const InventoryRules& rules = inventory.rules();
+  return tradePrice(rules.fairTrades.sell, item.id).value_or(item.value / rules.shop.sellDivisor);
 }
 
 std::int32_t maxPurchase(const Inventory& inventory, const assets::ItemTable& items,

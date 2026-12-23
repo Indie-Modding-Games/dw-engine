@@ -74,14 +74,15 @@ struct WorldMapLayout {
                                                               std::optional<std::size_t> here);
 
 // Another player of a co-op game in free roam (#450): how it is named, the map it stands on,
-// whether it fights, its id in the session and whether this player may go to it now («Go to»,
-// coopTravelOpen).
+// whether it fights, its id in the session, whether this player may go to it now («Go to»,
+// coopTravelOpen) and its partner's species.
 struct WorldMapPlayer {
   CoopPeerLabel label;
   std::string mapId;
   bool fighting = false;
   std::int32_t id = 0;
   bool canGo = false;
+  std::string partner{};
 
   friend bool operator==(const WorldMapPlayer&, const WorldMapPlayer&) = default;
 };

@@ -77,6 +77,8 @@ public:
                                               std::int32_t amount,
                                               const game::inventory::StockTriggers& triggers,
                                               ShopPricing pricing = ShopPricing::BabyDiscount);
+  // The fair_trades option: off, the shops pay and the exchange asks what the original's do.
+  core::Result<void> setFairTrades(bool on) { return parts().bag.setFairTrades(on); }
   // A lost battle takes stacks away at random (script_common.c: handleItemLoss), with the session's
   // random numbers.
   std::vector<game::inventory::Stack> loseOnDefeat(GameSession& session);

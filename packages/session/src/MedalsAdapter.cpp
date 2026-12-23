@@ -164,7 +164,8 @@ MedalAwardSources sourcesOf(const MedalsAdapterDesc& desc) {
           .inventory = desc.inventory,
           .cards = desc.cards,
           .tournament = desc.tournament,
-          .carer = desc.carer};
+          .carer = desc.carer,
+          .cardMarket = desc.cardMarket};
 }
 
 } // namespace

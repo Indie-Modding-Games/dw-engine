@@ -59,6 +59,26 @@ TEST_CASE("a menu action button shows only while the menu declares it") {
   CHECK(shownMenuActions(controls) == 0);
 }
 
+TEST_CASE("the controls step aside for a screen with buttons of its own, but not in their panel") {
+  for (const Window& window : Windows) {
+    TouchControls controls = laid(window, {.name = "map",
+                                           .care = false,
+                                           .action = TouchAction::Accept,
+                                           .battle = false,
+                                           .fan = false,
+                                           .menuActions = {GamepadButton::West}});
+    changeScene(controls, [](TouchScene& scene) { scene.menuOpen = scene.ownButtons = true; });
+    const auto shown =
+        std::ranges::count_if(controls.frame().controls(),
+                              [&](const Control& control) { return controls.active(control); });
+    CHECK((shown > 0) == window.ds);
+    std::vector<platform::Event> out;
+    controls.handle(
+        finger(FingerPhase::Down, {window.width - 40.0F, window.height - 40.0F}, window), out);
+    CHECK((window.ds || !controls.holdsFinger()));
+  }
+}
+
 TEST_CASE("a menu action button sends the button of the pad the menu declares") {
   const Window& window = Windows[2];
   TouchControls controls;

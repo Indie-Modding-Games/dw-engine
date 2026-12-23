@@ -201,7 +201,7 @@ The session's `CardDuelAdapter` (`packages/session`) runs the card dispenser's d
 |---|---|
 | Rules (`rules/<id>/card_duel.yaml`) | The answer variable, the starter deck the dispenser lends, the practice opponent and its skill, and per training level a range of decks, a skill tier (0 random, 1 errs one time in four, 2 by the deck's styles) and the bits a win pays |
 | Card pack | Read once from the mounted packs (`loadCardDuelData`); without it every duel stays locked |
-| Save section `card_duel` | Per save: the collection (copies per card, at most 6), the deck (30 cards), duels and wins, whether the practice was won and the training wins per level. A save from before the duels reads as no cards |
+| Save section `card_duel` | Per save: the collection (copies per card, at most 99), the deck (30 cards), duels and wins, whether the practice was won and the training wins per level. A save from before the duels reads as no cards |
 | Routine 265 | The engine's own: the operand variable names the mode (0 practice, 1 to 3 training, 4 show the deck). With the card pack it opens the `CardDuel` screen and the script waits; without it the answer is 0 at once |
 | Answer | Written to the rules' result variable: 0 no card pack, 1 won, 2 lost, 3 left, 4 the deck was shown |
 

@@ -23,56 +23,56 @@ constexpr std::array Presses{NavCommand::Confirm,
                              NavCommand::CardCharge,
                              NavCommand::CardRedraw,
                              NavCommand::CardLook,
-                             NavCommand::CardMenu};
+                             NavCommand::CardMenu,
+                             NavCommand::MapZoomIn,
+                             NavCommand::MapZoomOut,
+                             NavCommand::MapHome,
+                             NavCommand::MapGoal,
+                             NavCommand::MapFilters,
+                             NavCommand::MapSearch,
+                             NavCommand::MapLegend,
+                             NavCommand::MapFriend,
+                             NavCommand::MapBack};
+
+// The action of each step, in the order of NavCommand.
+constexpr std::array<std::string_view, 30> Actions{
+    "nav_up",
+    "nav_down",
+    "nav_left",
+    "nav_right",
+    "confirm",
+    "cancel",
+    "menu",
+    "tab_previous",
+    "tab_next",
+    "battle_stance_aggressive",
+    "battle_stance_hold",
+    "battle_stance_distance",
+    "battle_stance_defend",
+    "battle_slot_1",
+    "battle_slot_2",
+    "battle_slot_3",
+    "battle_target",
+    "card_charge",
+    "card_redraw",
+    "card_look",
+    "card_menu",
+    "map_zoom_in",
+    "map_zoom_out",
+    "map_home",
+    "map_goal",
+    "map_filters",
+    "map_search",
+    "map_legend",
+    "map_friend",
+    "map_back",
+};
+static_assert(static_cast<std::size_t>(NavCommand::MapBack) + 1 == Actions.size());
 
 } // namespace
 
 std::string_view actionOf(NavCommand command) {
-  switch (command) {
-  case NavCommand::Up:
-    return "nav_up";
-  case NavCommand::Down:
-    return "nav_down";
-  case NavCommand::Left:
-    return "nav_left";
-  case NavCommand::Right:
-    return "nav_right";
-  case NavCommand::Confirm:
-    return "confirm";
-  case NavCommand::Cancel:
-    return "cancel";
-  case NavCommand::Menu:
-    return "menu";
-  case NavCommand::TabPrevious:
-    return "tab_previous";
-  case NavCommand::TabNext:
-    return "tab_next";
-  case NavCommand::BattleStanceAggressive:
-    return "battle_stance_aggressive";
-  case NavCommand::BattleStanceHold:
-    return "battle_stance_hold";
-  case NavCommand::BattleStanceDistance:
-    return "battle_stance_distance";
-  case NavCommand::BattleStanceDefend:
-    return "battle_stance_defend";
-  case NavCommand::BattleSlot1:
-    return "battle_slot_1";
-  case NavCommand::BattleSlot2:
-    return "battle_slot_2";
-  case NavCommand::BattleSlot3:
-    return "battle_slot_3";
-  case NavCommand::BattleTarget:
-    return "battle_target";
-  case NavCommand::CardCharge:
-    return "card_charge";
-  case NavCommand::CardRedraw:
-    return "card_redraw";
-  case NavCommand::CardLook:
-    return "card_look";
-  case NavCommand::CardMenu:
-    return "card_menu";
-  }
-  return "";
+  return Actions.at(static_cast<std::size_t>(command));
 }
 
 void Navigation::tick(const ActionInput& input, double seconds, std::vector<NavCommand>& steps) {

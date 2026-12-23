@@ -134,6 +134,6 @@ inline constexpr std::string_view ReplacementOtherScale =
 inline constexpr std::string_view ReplacementOfPage =
     "map {}: the image '{}' of pack '{}' is not used: only a map's backgrounds can be replaced";
 inline constexpr std::string_view ReplacementUsed =
-    "map {}: drawing the player's background images, {}x, {} of {} variants";
+    "map {}: drawing its replaced background images, {}x, {} of {} variants";
 
 } // namespace dwe::assets::messages

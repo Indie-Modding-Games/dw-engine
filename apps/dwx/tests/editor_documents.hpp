@@ -142,6 +142,7 @@ inline assets::PackManifest toolPackManifest() {
           .license = {},
           .dependencies = {{.id = std::string{BasePackId}, .minVersion = BasePackVersion}},
           .schemas = {},
+          .style = {},
           .api = {}};
 }
 

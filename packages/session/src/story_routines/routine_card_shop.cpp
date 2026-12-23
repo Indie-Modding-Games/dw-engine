@@ -1,3 +1,4 @@
+#include <CardMarket.hpp>
 #include <CardShop.hpp>
 #include <CoreLog.hpp>
 #include <StoryAdapter.hpp>
@@ -36,8 +37,7 @@ protected:
       shop_->close();
       return game::story::TaskDone{};
     }
-    ++drawn_;
-    const std::optional<PackCard> card = shop_->packs().drawPackCard();
+    const std::optional<PackCard> card = shop_->packs().drawPackCard(drawn_++);
     if (!card) {
       return game::story::TaskRunning{};
     }
@@ -56,6 +56,16 @@ private:
   bool waiting_ = false;
 };
 
+// The shops of packs sell and buy instead of the original's lists.
+core::Result<game::story::RoutineStart>
+openCardMarket(StoryScenesContext& scenes, game::story::RoutineNumber routine, CardMarketTab tab) {
+  return scenes.requests.openScreen({.screen = StoryScreen::CardMarket,
+                                     .routine = routine,
+                                     .first = UnnamedCardMarket,
+                                     .second = static_cast<std::int64_t>(tab),
+                                     .waits = true});
+}
+
 } // namespace
 
 // Routine 14: the card shop (script_interp.c:436). While the selling trigger is set it opens the
@@ -65,6 +75,13 @@ core::Result<void> registerCardShopRoutine(StoryScenesContext& scenes) {
   return scenes.routines.registerRoutine(
       CardShopRoutineNumber,
       [&scenes](game::story::RoutineNumber routine) -> core::Result<game::story::RoutineStart> {
+        const bool packs = scenes.setup.cardMarket != nullptr && scenes.setup.cardMarket->active();
+        if (packs && scenes.trigger(scenes.rules.sellingTrigger)) {
+          return openCardMarket(scenes, routine, CardMarketTab::Sell);
+        }
+        if (packs && scenes.trigger(scenes.rules.buyingCardsTrigger)) {
+          return openCardMarket(scenes, routine, CardMarketTab::Buy);
+        }
         if (scenes.trigger(scenes.rules.sellingTrigger)) {
           return scenes.requests.openScreen({.screen = StoryScreen::CardSell,
                                              .routine = routine,

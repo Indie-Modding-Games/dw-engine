@@ -59,13 +59,7 @@ Played talkToFarmer(const PatchPacks& packs, const Farm& farm) {
   REQUIRE(play.state().setTrigger(farm.farmer, true));
   REQUIRE(play.state().setTrigger(VegiemonMet, true));
   REQUIRE(play.state().setTrigger(PalmonMet, true));
-  for (const std::string_view talk : {"set_dialog_owner", "show_textbox"}) {
-    REQUIRE(play.vm().api().publish(dwe::session::StoryNamespace, talk,
-                                    story_play::recordedCall(play.recorder(), std::string{talk})));
-  }
-  REQUIRE(play.vm().api().publish(
-      dwe::session::StoryNamespace, "set_selection",
-      story_play::recordedCall(play.recorder(), "set_selection", std::int64_t{0})));
+  story_patch::publishTalk(play, {"set_dialog_owner", "show_textbox"}, 0);
   REQUIRE(play.vm().api().publish(
       dwe::session::StoryNamespace, dwe::session::story_api::CallRoutine,
       [&play, farm](const dwe::script::ApiCall& call) -> dwe::core::Result<dwe::script::ApiValue> {

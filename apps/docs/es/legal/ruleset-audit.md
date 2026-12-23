@@ -295,6 +295,8 @@ son (b) y no están aquí: son `data/fishing`, que `dwx` extrae del overlay FISH
 | `shop.sell_divisor` | 2 | a | Divisor de una fórmula. |
 | `shop.baby_discount_percent` | 90 | a | Porcentaje o probabilidad. |
 | `shop.max_amount` | 99 | a | Tope. |
+| `fair_trades.sell` | 5 precios de 450 | a | Una corrección de dwe: los números son nuestros, no del original. |
+| `fair_trades.merit` | 75 y 250 | a | Lo mismo: números nuestros. |
 | `effects.stat_limit` | 999 | a | Tope. |
 | `effects.hp_mp_limit` | 9999 | a | Tope. |
 | `effects.conscious_only` | [hp_healing, mp_healing, double_floppy, status, battle_disk] | a | Por manejador (categoría de código), no por objeto. |

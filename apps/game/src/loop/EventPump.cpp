@@ -20,6 +20,7 @@
 #include "platform/PlatformShell.hpp"
 #include "platform/TouchControls.hpp"
 #include "play/session/PlaySession.hpp"
+#include "touch/finger_events.hpp"
 #include "walk_control.hpp"
 
 namespace dwe::app {
@@ -102,6 +103,11 @@ void EventPump::poll() {
       deps_.shell.debugUi().handleRawEvent(raw);
     }
     deps_.touch.hud.handleRaw(raw, events_);
+    if (PlaySession* play = deps_.flow.playing()) {
+      if (const auto finger = touch::fingerEventOf(raw)) {
+        play->mapTouch(*finger, {windowPixels.width, windowPixels.height});
+      }
+    }
     if (deps_.touch.hud.visible()) {
       textInputFocus_.noteTouch(raw);
     }
@@ -149,6 +155,9 @@ EventPump::Typed EventPump::handleEvents() {
     }
     const auto* button = std::get_if<platform::MouseButtonChanged>(&event);
     if (button != nullptr && button->down && deps_.shell.debugUi().capturesMouse()) {
+      continue;
+    }
+    if (PlaySession* play = deps_.flow.playing(); play != nullptr && play->mapEvent(event)) {
       continue;
     }
     if (deps_.ui.handleEvent(event)) {

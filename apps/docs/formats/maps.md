@@ -257,6 +257,7 @@ Some things the original decides with lists of maps in its executable, which an 
 | `concave` | `false` | An NPC with a wall on the straight line from the player or from the partner does not join a battle ([battle](../modules/game/battle.md)) | `isScreenConcave` (`joining.concave_maps` of the ruleset) |
 | `mist` | `false` | The map is drawn with the mist, which trigger `0x94` clears, like the misty screens | `renderMist` screens |
 | `arena` | none | The tournament arena (from 0, in the order of `arena.arenas` of the ruleset) a cup on this map is fought in; one out of range is ignored | `second_arena_map` of the ruleset |
+| `climate` | none | The weather area the map belongs to, by the id of an area of `field/weather.yaml` ([weather](../modules/game/weather.md#rules-per-area)) | none |
 
 ```yaml
 - {id: "example_mod:swamp", filename: "", images_8bpp: 0, images_4bpp: 0, flags: 128, sound_id: 4,
@@ -275,6 +276,7 @@ A package does not have to copy the whole `map/<id>/data` to change an exit or m
 
 ```yaml
 camera: {projection: 1900}       # the camera fields that change
+regions: {a: [1, 9, -1, -1]}    # the lists of regions that change, each one whole
 lights:
   - {index: 1, color: {r: 200, g: 180, b: 160}}
 warps:                           # by exit number (its `exit`)

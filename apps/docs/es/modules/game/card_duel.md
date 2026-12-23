@@ -201,7 +201,7 @@ El `CardDuelAdapter` de la sesión (`packages/session`) lleva los duelos del dis
 |---|---|
 | Reglas (`rules/<id>/card_duel.yaml`) | La variable de respuesta, el mazo inicial que presta el dispensador, el rival de práctica y su nivel, y por nivel de entrenamiento un rango de mazos, un nivel de habilidad (0 al azar, 1 se equivoca una vez de cada cuatro, 2 según los estilos del mazo) y los bits que paga una victoria |
 | Paquete de cartas | Se lee una vez de los paquetes montados (`loadCardDuelData`); sin él todos los duelos siguen bloqueados |
-| Sección de guardado `card_duel` | Por partida: la colección (copias por carta, 6 como máximo), el mazo (30 cartas), duelos y victorias, si se ganó la práctica y las victorias de entrenamiento por nivel. Una partida de antes de los duelos se lee sin cartas |
+| Sección de guardado `card_duel` | Por partida: la colección (copias por carta, 99 como máximo), el mazo (30 cartas), duelos y victorias, si se ganó la práctica y las victorias de entrenamiento por nivel. Una partida de antes de los duelos se lee sin cartas |
 | Rutina 265 | Propia del motor: la variable de operando dice el modo (0 práctica, 1 a 3 entrenamiento, 4 ver el mazo). Con el paquete de cartas abre la pantalla `CardDuel` y el guion espera; sin él responde 0 enseguida |
 | Respuesta | Se escribe en la variable de resultado de las reglas: 0 sin paquete de cartas, 1 ganó, 2 perdió, 3 se fue, 4 se mostró el mazo |
 

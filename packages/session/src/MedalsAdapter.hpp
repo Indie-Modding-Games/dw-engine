@@ -62,6 +62,8 @@ struct MedalsAdapterDesc {
   const TournamentAdapter* tournament = nullptr;
   // The poop cleanup, for the medals of the carer level; attached once it exists.
   const PoopCareAdapter* carer = nullptr;
+  // The shops of card packs, for the medal of the duel cards; attached once they exist.
+  const CardMarket* cardMarket = nullptr;
   MedalOptions options{};
 };
 
@@ -97,7 +99,11 @@ public:
   // The next tier notice due, oldest first.
   [[nodiscard]] std::optional<TierNotice> takeTierNotice() { return table_.takeTierNotice(); }
   void setOptions(MedalOptions options) { desc_.options = std::move(options); }
-  void attachCarer(const PoopCareAdapter* carer) { desc_.carer = carer; }
+  // The systems made after this one.
+  void attach(const PoopCareAdapter* carer, const CardMarket* market) {
+    desc_.carer = carer;
+    desc_.cardMarket = market;
+  }
 
 private:
   MedalsAdapterDesc desc_;
