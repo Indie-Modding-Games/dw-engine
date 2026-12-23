@@ -8,6 +8,7 @@
 #include <functional>
 #include <map>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -50,7 +51,6 @@ public:
   core::Result<void> read();
 
 private:
-  void expect(std::string_view text);
   void readTop();
   void readTable();
   void checkReferences();
@@ -68,6 +68,8 @@ private:
   LuaPatch* patch_;
   bool routinesTable_ = false;
   NamedNumbers constants_;
+  // The names of the patch's local functions, from where each starts.
+  std::set<std::string, std::less<>> helpers_;
   // Each routines.<name> the bodies use, and its line.
   std::vector<std::pair<std::string, std::size_t>> references_;
 };

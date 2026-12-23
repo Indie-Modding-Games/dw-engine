@@ -57,6 +57,17 @@ TEST_CASE("the merit list is every item with a merit price, in number order") {
   CHECK(offers[2].buyable);
 }
 
+TEST_CASE("a corrected item asks its own merit; only the original's merit puts it in the list") {
+  const ItemTable items{std::vector<ItemEntry>{{.id = "sup_recovery", .index = 3, .meritValue = 20},
+                                               {.id = "sup_restore", .index = 7}}};
+  const std::vector<MeritOffer> offers = meritOffers(originalInventory(), items, 74);
+  REQUIRE(offers.size() == 1);
+  CHECK(offers[0].item == handle(items, "sup_recovery"));
+  CHECK(offers[0].price == 75);
+  CHECK_FALSE(offers[0].buyable);
+  CHECK(meritOffers(originalInventory(), items, 75)[0].buyable);
+}
+
 TEST_CASE("with a full bag only an item with a stack below the most can be taken") {
   const ItemTable items = meritItems();
   Inventory inventory = originalInventory();

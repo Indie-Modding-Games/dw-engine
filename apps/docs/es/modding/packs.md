@@ -18,6 +18,8 @@ license: license.txt       # opcional: el archivo del paquete con su licencia; e
 dependencies:
   - id: game
     min_version: 0.1.0
+style: map_art             # opcional: el pack es un aspecto renovado (ver abajo)
+expansion: true            # opcional: un paquete que añade a la aventura (ver abajo)
 schemas:                   # qué esquema sigue cada YAML nuevo del paquete (ver abajo)
   mode: [modes/*/mode]
 ```
@@ -30,8 +32,15 @@ schemas:                   # qué esquema sigue cada YAML nuevo del paquete (ver
   [API de Lua](lua-api.md).
 - **`dependencies`.** Cada una tiene que estar montada, con su versión mínima, en la misma capa o una más baja. Casi
   todo mod depende de `game` (las reglas, los menús y los textos del juego) y, si toca contenido extraído, de `base`.
+- **`expansion`.** `true` en un paquete que añade a la aventura: historia, mapas, reglas. Solo esos, y los paquetes que
+  dependen de ellos, pueden quedar fuera de una partida guardada que se jugó sin ellos
+  ([expansiones](expansions.md#partidas-guardadas)). No se pone en una especie, un aspecto o una traducción.
 - **`species/`.** Una carpeta en la raíz del paquete no es un recurso: cada `species/<autor>.<nombre>/` dentro es una
   carpeta de especie que el juego carga mientras el paquete está montado ([expansiones](expansions.md#especies-dentro)).
+- **`style`.** El pack trae el aspecto renovado que enciende la opción del jugador con ese nombre, nunca algo que
+  reemplace lo del juego: `map_art`, los fondos de mapas enteros y, en `style/map_art/classic.png` y `retail.png`, las
+  dos imágenes que enseña la página de opciones ([un estilo de arte como
+  pack](../architecture/game-variants.md#un-estilo-de-arte-como-pack)).
 - **`schemas`.** Las reglas de todos los paquetes valen para todos: un YAML que sustituye uno del juego ya tiene su
   esquema. Solo hace falta declarar los tipos de documento nuevos.
 

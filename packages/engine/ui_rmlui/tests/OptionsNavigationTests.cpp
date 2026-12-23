@@ -105,7 +105,7 @@ TEST_CASE("over the title the options page keeps its tabs and rows, without the 
     openAtTitle(screen);
     REQUIRE(screen.ui->isVisible(Menu));
     CHECK(screen.ui->elementShown(Menu, "menu-tabs"));
-    CHECK(screen.ui->focusedElementId(Menu) == "walk-control");
+    CHECK(screen.ui->focusedElementId(Menu) == "style");
     // No game to save or leave: only quit stays, and it closes the game.
     CHECK_FALSE(screen.ui->elementShown(Menu, "options-save"));
     CHECK_FALSE(screen.ui->elementShown(Menu, "options-to-title"));

@@ -94,6 +94,23 @@ TEST_CASE("map patches apply bottom to top, each over the one below") {
   CHECK(map->patches == std::vector<std::string>{"mod_a", "mod_b"});
 }
 
+TEST_CASE("a map patch replaces a list of regions and leaves the other") {
+  const auto plain = dwe::assets::patchMapDocument(fixtureMap(), {});
+  REQUIRE_MESSAGE(plain.has_value(), errorOf(plain));
+  const std::array patches{patchOf("regions: {a: [1, 9, -1, -1]}\n", "mod_a"),
+                           patchOf(std::string{ExitZeroToRoom}, "mod_b")};
+  const auto map = dwe::assets::patchMapDocument(fixtureMap(), patches);
+  REQUIRE_MESSAGE(map.has_value(), errorOf(map));
+  CHECK(map->regions.a == std::array<std::int32_t, 4>{1, 9, -1, -1});
+  CHECK(map->regions.b == plain->regions.b);
+  CHECK(map->warp(0)->targetExit == 5);
+  CHECK_FALSE(dwe::assets::mapPatchSections("regions: {b: [0, 0, 0, 0]}\n")->onlyCollision());
+  CHECK_FALSE(dwe::assets::checkMapPatch("regions: {c: [1]}\n").has_value());
+  CHECK_FALSE(
+      dwe::assets::patchMapDocument(fixtureMap(), std::array{patchOf("regions: {a: [1]}\n")})
+          .has_value());
+}
+
 TEST_CASE("a map patch sets rectangles of collision cells, after a whole grid") {
   const std::string grid = "collision:\n  grid:\n    width: 100\n    height: 100\n"
                            "    encoding: legend\n    legend:\n    - {cell: \".\", value: 0}\n"

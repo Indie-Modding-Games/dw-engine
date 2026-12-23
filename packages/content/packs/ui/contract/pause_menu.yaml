@@ -542,6 +542,22 @@ entries:
     value: Boolean
     summary: "Weather effects: the field's weather changes battles, care, fishing, crops and spawns."
   - kind: Option
+    name: "map_art"
+    value: Text
+    summary: "The maps' drawings: classic (the original's) or retail (the renewed ones of the map_art packs)."
+  - kind: Option
+    name: "item_art"
+    value: Text
+    summary: "The bag's item icons: classic (the original's) or retail (the renewed ones, where the skin has them)."
+  - kind: Option
+    name: "card_shop"
+    value: Boolean
+    summary: "Card packs: with the card pack, the card shops sell packs of duel cards."
+  - kind: Option
+    name: "fair_trades"
+    value: Boolean
+    summary: "The shops' and the merit exchange's prices that close the trades repeated for a profit; it has no row."
+  - kind: Option
     name: "wild_evolution"
     value: Boolean
     summary: "Wild evolution: with a pack that allows it, a weaker wild enemy may evolve mid-fight."

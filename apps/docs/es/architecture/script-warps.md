@@ -220,12 +220,16 @@ dwx script-warps <carpeta de contenido> [--with <carpeta>]... [--rules <id>] [-o
   (`and`, `or`, `not`, las lecturas que escribe el emisor y los `story.recruited("id")` y
   `story.partner_species() == "id"` o `~= "id"` de un paquete, que ningún disparador que conozca el recorrido
   responde, así que se recorren las dos ramas y la guarda guarda la prueba, `recruited` o `partner_species` con su
-  `species`; una cadena como `(a or b) and c`, no
-  `(a and b) or (c and d)`, que el `IF` del original no puede decir); `while true do` un bucle; las elecciones
+  `species`; una cadena como `(a or b) and c` es un `IF`, y los grupos como
+  `(a and b) or (c and d)`, que el `IF` del original no puede decir, pasan a varios anidados con las dos ramas
+  recorridas); `while true do` un bucle; las elecciones
   (`set_selection`), los `switch` de variable y las máquinas de estados como las escribe el emisor;
   `if routines.<f>() == ENDED then return ENDED end` una subrutina; `return routines.<f>()` un salto a código
-  compartido; y `return`, `return ENDED` y `return story.<nombre>(...)` los finales. Lo demás (un `for`, una
-  función propia, una variable local que no sea la de una elección o un `switch`...) es un error con su línea:
+  compartido; y `return`, `return ENDED` y `return story.<nombre>(...)` los finales. Una función con
+  parámetros se escribe una vez por cada juego de valores que le dan sus llamadas (`CallWriter`): números, textos,
+  `PLAYER`, sumas de ellos y la opción de una elección, que da una rama a cada opción cuando el `if` la prueba de otra
+  forma (`level >= 1`) o varios `if` seguidos la prueban. Lo demás (un `for`, un valor que solo se conoce al correr el script, una variable local que no
+  sea la de una elección o un `switch`...) es un error con su línea:
   el recorrido no puede seguir código que no conoce, y adivinar daría cambios de mapa que no existen.
 - **Estricto.** Si un módulo no se lee, no escribe nada y nombra cada módulo con su línea: dejarlo fuera quitaría sus
   cambios de mapa sin avisar.
@@ -255,8 +259,9 @@ dwx script-warps <carpeta de contenido> [--with <carpeta>]... [--rules <id>] [-o
   renombran; un `routines.<nombre>` que el parche no define es un error con su línea. Un script que solo dan
   parches se lee igual, sin módulo. El lector solo sigue `original()` como subrutina (`return original()` o
   `if original() == ENDED then return ENDED end`); un `local Nombre <const> = 5` de arriba es un número con nombre,
-  que el código del parche recibe como el número. Otro uso (`local r = original()`, `original` en una condición, un
-  local de arriba que no sea un nombre de `story` ni un número con nombre, una función propia del parche) es un
+  que el código del parche recibe como el número, y una `local function nombre(a, b)` de arriba es una rutina privada más,
+  que se llama solo por su nombre. Otro uso (`local r = original()`, `original` en una condición, un
+  local de arriba que no sea un nombre de `story` ni un número con nombre) es un
   **error con el fichero del parche y su línea**
   (`mi_mod:story/patches/x.lua:4: ...`) y no se escribe nada: dejar el parche fuera daría los cambios de mapa de la
   sección que el juego ya no corre. Las líneas del parche no tienen offset, así que los registros de un módulo

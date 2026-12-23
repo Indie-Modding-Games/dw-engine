@@ -99,6 +99,15 @@ void CoopPresent::showTags(PlaySession* play) {
   ctx_.hud.showTags(coopTags);
 }
 
+namespace {
+
+std::string partnerOf(const game::coop::Roster& roster, game::coop::PlayerId id) {
+  const auto entry = std::ranges::find(roster.players, id, &game::coop::RosterEntry::id);
+  return entry != roster.players.end() ? entry->partnerSpecies : std::string{};
+}
+
+} // namespace
+
 void CoopPresent::showAway(PlaySession* play) {
   std::vector<CoopAwayView> coopAway;
   std::vector<WorldMapPlayer> coopOnMap;
@@ -139,7 +148,8 @@ void CoopPresent::showAway(PlaySession* play) {
            .mapId = where.mapId,
            .fighting = where.fighting,
            .id = where.id,
-           .canGo = selfFree && coopTravelOpen(coopGroupMapOf, *coopRoster, where.id, selfMap)});
+           .canGo = selfFree && coopTravelOpen(coopGroupMapOf, *coopRoster, where.id, selfMap),
+           .partner = partnerOf(*coopRoster, where.id)});
     }
     // «Go to» (#450): the host goes there itself; a guest asks the host, which moves it.
     if (const auto goTo = play->takeCoopGoTo(); goTo && coopRoster) {

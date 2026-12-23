@@ -113,7 +113,8 @@ técnicas equipadas (la cuarta ranura es el remate):
   tiempo.
 - Técnicas de área, con inteligencia ≥ 200 y al menos dos enemigos vivos: + 10 o 15 por enemigo según el modo.
 - En modo prudente con menos del 31 % de HP pesa el alcance de la técnica.
-- Una ranura vacía pesa 5; si sale, el partner carga 80 fotogramas en lugar de atacar.
+- Una ranura vacía pesa 5; si sale, el partner carga 80 fotogramas en lugar de atacar. La cuarta
+  ranura de técnica que añade dwe no pesa nada mientras está vacía.
 
 **IA enemiga** (`BTL_selectEnemyMove`, `BTL_tickEnemyAI`) **(comprobado)**: cada enemigo tiene una prioridad por
 técnica en sus datos de mapa, con extras para técnicas de área y de apoyo, y lanza su remate en cuanto tiene la

@@ -17,14 +17,21 @@ TEST_CASE("a medal of a game option leaves the grid while the option is off") {
   REQUIRE_MESSAGE(table.has_value(), table.error().message);
   REQUIRE(table->has_value());
   const auto& medals = (*table)->medals;
-  REQUIRE(medals.size() == 1);
+  REQUIRE(medals.size() == 2);
   CHECK(medals.front().id == "game:master_carer");
   CHECK(medals.front().option == "poop_cleanup");
 
-  CHECK(offeredMedals(**table, *screen.ui) == std::vector<std::size_t>{0});
+  CHECK(medals.back().id == "game:card_collector");
+  CHECK(medals.back().option == "card_shop");
+
+  CHECK(offeredMedals(**table, *screen.ui) == std::vector<std::size_t>{0, 1});
   screen.ui->setSetting("poop_cleanup", false);
-  CHECK(offeredMedals(**table, *screen.ui).empty());
+  CHECK(offeredMedals(**table, *screen.ui) == std::vector<std::size_t>{1});
   screen.ui->setSetting("poop_cleanup", true);
+  screen.ui->setSetting("card_shop", false);
+  CHECK(offeredMedals(**table, *screen.ui) == std::vector<std::size_t>{0});
+  screen.ui->setSetting("card_shop", true);
+  screen.ui->setSetting("options.available.card_shop", false);
   CHECK(offeredMedals(**table, *screen.ui) == std::vector<std::size_t>{0});
 }
 

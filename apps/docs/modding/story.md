@@ -119,8 +119,10 @@ return {
   as the game before extracting the map changes, so a patch's `story.warp_to` reaches `field/script_warps`. The walk
   only follows what it can read: `original()` as in a subroutine (`return original()`, or
   `if original() == ENDED then return ENDED end` and carry on), not stored in a variable (`local r = original()`).
-  Numbers can be named at the top (`local Whamon <const> = 5`); other locals and functions of the patch's own cannot
-  (write a test inline as nested `if`s). A patch like that runs fine in the game, but `dwx script-warps` fails and
+  Numbers can be named at the top (`local Whamon <const> = 5`), and code shared as `local function say(key) ... end`, as
+  long as each call gives values known beforehand: numbers, texts, sums of them or the option of a choice. The option can be
+  tested by several `if`s, and a test can group others: `(a and b) or (c and d)`. Other locals cannot (write the test
+  inline). A patch like that runs fine in the game, but `dwx script-warps` fails and
   names the patch's file and its line. The map of a `story.warp_to` can be a number or a map's id
   (`story.warp_to("my_mod:cave", 1, 0xFF)`): the id takes the number the map table gives it, and one no pack has fails.
 - A patch does not see the module's `routines`: it runs in its own environment. If a section needs shared code from the
@@ -232,6 +234,21 @@ A number the list does not have closes at once (the log says so). The game's own
 (`story/patches/meat_farm_207.lua`): with the `bulk_trades` option on (the default), once today's meat is given,
 "Buy" opens stall 1 (the vegetables) or stall 0 (the Giant Meat) instead of selling one at a time; off, the farm is
 the original's. Routine 261 answers 1 for improvement 3 (bulk trades) while the option is on.
+
+## Additions to the original's maps
+
+A way in, a character or an event that a pack puts on one of the original's maps asks first whether additions are on.
+Routine 261 answers 1 for improvement 5, and 0 while the options that change the original's rules (card packs, boosted
+techniques, poop cleanup, battle bits and roaming rares) are all on their classic side, as the
+[Classic style](../architecture/game-variants.md#classic-or-retail) and Classic Enhanced leave them:
+
+```lua
+story.set_var(254, 5) -- var, value
+story.call_routine(261)
+if story.var(254) == 1 then
+  -- the way in
+end
+```
 
 ## New game interview
 

@@ -39,6 +39,8 @@ constexpr auto Fields = std::to_array<UserSettingField>({
     {"continuous_music", &SoundSettings::continuousMusic},
     {"need_bubble_stack", &HudSettings::needBubbleStack},
     {"need_bubble_style", &UiSettings::needBubbleStyle},
+    {"map_art", &UiSettings::mapArt},
+    {"item_art", &UiSettings::itemArt},
     {"need_meters", &HudSettings::needMeters},
     {"danger_alert", &HudSettings::dangerAlert},
     {"damage_arrows", &QualityOfLifeSettings::damageArrows},
@@ -97,6 +99,8 @@ constexpr auto Fields = std::to_array<UserSettingField>({
     {"whamon_in_water", &TweakSettings::whamonInWater},
     {"boosted_techniques", &RuleSettings::boostedTechniques},
     {"weather_effects", &RuleSettings::weatherEffects},
+    {"card_shop", &RuleSettings::cardShop},
+    {"fair_trades", &RuleSettings::fairTrades},
     {"wild_evolution", &RuleSettings::wildEvolution},
     {"coop_open_to_join", &OnlineSettings::coopOpenToJoin},
     {"difficulty", &RuleSettings::difficulty},
@@ -119,6 +123,7 @@ constexpr auto Fields = std::to_array<UserSettingField>({
     {"widescreen_pictures", &GraphicsSettings::widescreenPictures},
     {"dev_tools", &AppSettings::devTools},
     {"dev_options_moved", &AppSettings::devOptionsMoved},
+    {"styles_told", &AppSettings::stylesTold},
 });
 
 } // namespace

@@ -8,14 +8,19 @@
 #include <NewGamePlus.hpp>
 #include <SaveSettings.hpp>
 #include <SaveSlots.hpp>
+#include <SessionPackRecord.hpp>
 #include <StoryAdapter.hpp>
 #include <StoryScenes.hpp>
 
 #include <chrono>
 #include <cstdint>
 #include <format>
+#include <optional>
+#include <ranges>
 #include <string>
+#include <string_view>
 #include <utility>
+#include <vector>
 
 #include "core/ui/Messages.hpp"
 #include "saves.hpp"
@@ -65,27 +70,36 @@ core::Result<void> begin(session::GameSession& session, const session::GameSyste
   return {};
 }
 
+// The save a game starts from: a co-op guest's, from the host, or the one in its slot. Nothing for
+// a new game and for a save that does not read.
+std::optional<game::save::SaveFile> savedGame(const assets::VirtualFileSystem& files,
+                                              const PlayStart& play,
+                                              game::save::SaveStorage* storage) {
+  const auto kept = [](auto file) {
+    return file ? std::optional{std::move(*file)} : std::optional<game::save::SaveFile>{};
+  };
+  if (play.networkSaveText) {
+    return kept(game::save::parseSaveFile(*play.networkSaveText));
+  }
+  if (!play.load || storage == nullptr) {
+    return std::nullopt;
+  }
+  const auto settings = game::save::loadSaveSettings(files);
+  if (!settings) {
+    return std::nullopt;
+  }
+  const game::save::SaveSlots slots{*storage, *settings};
+  return kept(play.backup ? slots.loadBackup(*play.load) : slots.load(*play.load));
+}
+
 // The ruleset a game plays with: a loaded game's is the one its save records, so the systems that
 // build their tables once (the partner's species, the evolution's tables) build them for it; a new
 // game's is the one the new game's rules screen chose, else the command line's.
 std::string rulesetFor(const assets::VirtualFileSystem& files, const Options& options,
                        const PlayStart& play, game::save::SaveStorage* storage) {
-  if (play.networkSaveText) {
-    if (auto file = game::save::parseSaveFile(*play.networkSaveText);
-        file && !file->header.rulesetId.empty()) {
-      return file->header.rulesetId;
-    }
-    return options.ruleset;
-  }
-  if (play.load && storage != nullptr) {
-    if (auto settings = game::save::loadSaveSettings(files)) {
-      const game::save::SaveSlots slots{*storage, *settings};
-      auto file = play.backup ? slots.loadBackup(*play.load) : slots.load(*play.load);
-      if (file && !file->header.rulesetId.empty()) {
-        return file->header.rulesetId;
-      }
-    }
-    return options.ruleset;
+  if (play.networkSaveText || (play.load && storage != nullptr)) {
+    const auto file = savedGame(files, play, storage);
+    return file && !file->header.rulesetId.empty() ? file->header.rulesetId : options.ruleset;
   }
   return play.rulesetId.value_or(options.ruleset);
 }
@@ -150,6 +164,32 @@ std::unique_ptr<game::save::DiskSaveStorage> saveStorageFor(const Options& optio
     return nullptr;
   }
   return std::make_unique<game::save::DiskSaveStorage>(std::move(*folder));
+}
+
+std::shared_ptr<const assets::VirtualFileSystem> saveContent(const assets::VirtualFileSystem& files,
+                                                             const Options& options,
+                                                             bool keepsSaves,
+                                                             const PlayStart& play) {
+  if (!options.savePacks) {
+    return nullptr;
+  }
+  const auto storage = saveStorageFor(options, keepsSaves);
+  const auto file = savedGame(files, play, storage.get());
+  if (!file) {
+    return nullptr;
+  }
+  const std::vector<std::string> off = session::packsUnknownTo(*file, files);
+  if (off.empty()) {
+    return nullptr;
+  }
+  const auto from = std::chrono::steady_clock::now();
+  auto own = std::make_shared<const assets::VirtualFileSystem>(files.without(off));
+  const std::chrono::duration<double, std::milli> took = std::chrono::steady_clock::now() - from;
+  core::logInfo("game: the save plays without {} ({:.1f} ms)",
+                off | std::views::join_with(std::string_view{", "}) |
+                    std::ranges::to<std::string>(),
+                took.count());
+  return own;
 }
 
 core::Result<GameStart> startGame(const assets::VirtualFileSystem& files, const Options& options,

@@ -204,7 +204,7 @@ TEST_CASE("a save from before the card duels reads as no cards") {
   record.addCard(3);
   REQUIRE(record.readMissing());
   CHECK(record.collection().empty());
-  for (int copy = 0; copy < 8; ++copy) {
+  for (int copy = 0; copy <= session::CardDuelRecord::MaxCopies; ++copy) {
     record.addCard(5);
   }
   CHECK(record.collection().at(5) == session::CardDuelRecord::MaxCopies);

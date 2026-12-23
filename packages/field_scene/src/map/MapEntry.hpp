@@ -2,6 +2,7 @@
 
 #include <CoreError.hpp>
 #include <MapDocument.hpp>
+#include <MapImages.hpp>
 
 #include <cstdint>
 #include <optional>
@@ -37,6 +38,8 @@ public:
         speciesModelsState_(speciesModelsState), fieldGraphicsState_(fieldGraphicsState),
         fieldFxState_(fieldFxState), storyOverlayState_(storyOverlayState),
         fieldCameraState_(fieldCameraState) {}
+  // The backgrounds the maps entered from now on are drawn with; the one shown keeps its own.
+  void setArt(assets::MapArt art);
   // Enters the original's map with this index at this exit, keeping the partner (a scene's map
   // change: map.c: changeToDeathMap).
   core::Result<void> enterOriginalMap(std::int32_t index, std::int32_t exit);

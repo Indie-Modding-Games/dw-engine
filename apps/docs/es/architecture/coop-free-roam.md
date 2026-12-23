@@ -205,11 +205,12 @@ combate.
   (`online.coop.entered_zone`), como mucho una vez cada 10 segundos por jugador; un jugador que llega a este mapa dice
   «{name} está aquí» (`online.coop.came_here`).
 - **Mapas de grupo.** El camino rechazado dice `online.coop.group_map`.
-- **Mapa de la isla (F2).** En exploración libre la pantalla del mapa del mundo (M) marca la zona de cada otro jugador
-  con un punto y su nombre, en rojo y con «en combate» (`world_map.fighting`) mientras ese jugador combate.
-- **«Ir con {name}» (F5).** En el mismo mapa de la isla, las flechas eligen un jugador con el que este puede ir ahora
-  (un aro alrededor de su punto y «{confirmar} Ir con {name}» debajo, `world_map.go_to`) y confirmar, o un clic en el
-  marcador, lleva allí: un cambio de mapa al mapa de ese jugador, a su lado, solo desde el campo libre y a un mapa de grupo
+- **Mapa de la isla (F2).** En exploración libre la pantalla del mapa del mundo (M) marca dónde está cada otro jugador
+  con el retrato de su compañero y su nombre, en rojo y con «en combate» (`world_map.fighting`) mientras ese jugador
+  combate, y los lista en una esquina.
+- **«Ir con {name}» (F5).** En el mismo mapa de la isla, la tecla de compañeros (o un clic en un marcador o en la lista) elige los
+  jugadores por turno; con uno al que este puede ir ahora sale «{confirmar} Ir con {name}» (`world_map.go_to`) y confirmar
+  lleva allí: un cambio de mapa al mapa de ese jugador, a su lado, solo desde el campo libre y a un mapa de grupo
   solo con el anfitrión allí. Uno rechazado dice `online.coop.go_to_closed` (§14).
 
 ## 9. Fases
@@ -287,8 +288,8 @@ reinicio sigue recolocando), `packages/session/tests/StoryAdapterRulesTests.cpp`
 - **Reloj.** El cambio de mapa del propio anfitrión ya no detiene el reloj compartido en exploración libre
   (`SessionWorldClock::setRoamsFree`, `heldByOwnMapChange`): solo lo hacen sus scripts, como los de un invitado.
 - **Mapa de la isla.** `WorldMapPlayer`, `worldMapPlayerMarks` (`apps/game/src/world_map.hpp`) y
-  `WorldMapScreen::setPlayers` publican `world_map.players` y `world_map.player.<i>.*`; el documento dibuja hasta tres
-  puntos con nombre, repartidos alrededor del centro de una zona cuando hay varios. `RosterEntry.fighting` (del
+  `WorldMapScreen::setPlayers` publican `world_map.players` y `world_map.player.<i>.*`; `WorldMapFriends` coloca hasta
+  tres, uno al lado de otro cuando están juntos, y el documento dibuja sus marcadores y la lista. `RosterEntry.fighting` (del
   `PlayerState.fighting` de un invitado, de la pantalla de combate del anfitrión y de los luchadores de los combates
   compartidos) pone el punto en rojo.
 - **Entrar tarde, salir, volver.** Un invitado que entra recibe la lista y la sincronización de la historia como antes,

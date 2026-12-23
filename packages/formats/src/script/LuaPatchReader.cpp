@@ -60,21 +60,14 @@ core::Result<void> PatchReader::read() {
   return {};
 }
 
-// Takes `text`, or fails with the token that is there.
-void PatchReader::expect(std::string_view text) {
-  if (!cursor_.accept(text)) {
-    cursor_.failAt(cursor_.peek(), std::format("'{}' where '{}' goes", cursor_.peek().text, text));
-  }
-}
-
 void PatchReader::readTop() {
   while (!cursor_.failed()) {
     if (cursor_.is("local") && cursor_.is(RoutinesTable, 1)) {
       routinesLocal();
+    } else if (cursor_.is("function") || (cursor_.is("local") && cursor_.is("function", 1))) {
+      privateRoutine();
     } else if (cursor_.accept("local")) {
       topLocal();
-    } else if (cursor_.is("function")) {
-      privateRoutine();
     } else {
       break;
     }
@@ -84,14 +77,14 @@ void PatchReader::readTop() {
 // return { script = <id>, sections = { ... }, rewrites = { ... } }, the end of the patch.
 void PatchReader::readTable() {
   const Token& returned = cursor_.peek();
-  expect("return");
-  expect("{");
+  cursor_.expect("return");
+  cursor_.expect("{");
   bool script = false;
   bool sections = false;
   while (!cursor_.failed() && !cursor_.is("}")) {
     const Token& key = cursor_.peek();
     if (cursor_.accept("script")) {
-      expect("=");
+      cursor_.expect("=");
       script = true;
       const Token& value = cursor_.next();
       if (value.kind != TokenKind::Number || !std::in_range<std::uint16_t>(value.number)) {
@@ -99,11 +92,11 @@ void PatchReader::readTable() {
       }
       patch_->script = static_cast<std::uint16_t>(value.number);
     } else if (cursor_.accept("sections")) {
-      expect("=");
+      cursor_.expect("=");
       sections = true;
       readSections(patch_->sections, false);
     } else if (cursor_.accept("rewrites")) {
-      expect("=");
+      cursor_.expect("=");
       sections = true;
       readSections(patch_->rewrites, true);
     } else {
@@ -115,7 +108,7 @@ void PatchReader::readTable() {
       break;
     }
   }
-  expect("}");
+  cursor_.expect("}");
   cursor_.accept(";");
   if (!cursor_.failed() && cursor_.peek().kind != TokenKind::End) {
     cursor_.failAt(cursor_.peek(), "code after the patch's table");
@@ -144,9 +137,9 @@ void PatchReader::topLocal() {
   if (cursor_.accept("<")) {
     constant = cursor_.is("const");
     cursor_.next();
-    expect(">");
+    cursor_.expect(">");
   }
-  expect("=");
+  cursor_.expect("=");
   const bool negative = cursor_.is("-") && cursor_.peek(1).kind == TokenKind::Number;
   if (constant && local.kind == TokenKind::Name && local.text != StoryTable &&
       (cursor_.peek().kind == TokenKind::Number || negative)) {
@@ -177,32 +170,38 @@ void PatchReader::routinesLocal() {
   if (routinesTable_) {
     cursor_.failAt(local, std::format("local {} twice at the top of the patch", RoutinesTable));
   }
-  expect("=");
-  expect("{");
-  expect("}");
+  cursor_.expect("=");
+  cursor_.expect("{");
+  cursor_.expect("}");
   routinesTable_ = true;
 }
 
-// function routines.<name>() ... end: a routine of the patch's own.
+// function routines.<name>() ... end: a routine of the patch's own. Or local function
+// <name>(<parameters>) ... end, one that the patch's code calls by its name alone.
 void PatchReader::privateRoutine() {
+  const bool local = cursor_.accept("local");
   const Token& open = cursor_.next();
-  if (!routinesTable_) {
+  if (!local && !routinesTable_) {
     cursor_.failAt(open, std::format("a function at the top of a patch before local {} = {{}}",
                                      RoutinesTable));
     return;
   }
-  expect(RoutinesTable);
-  expect(".");
-  const Token& name = cursor_.next();
-  if (name.kind != TokenKind::Name) {
-    cursor_.failAt(name, "a routine whose name is not a name");
+  if (!local) {
+    cursor_.expect(RoutinesTable);
+    cursor_.expect(".");
   }
-  expect("(");
+  const Token& name = cursor_.peek();
+  cursor_.name();
+  if (local) {
+    helpers_.insert(name.text);
+  }
+  cursor_.expect("(");
+  std::vector<std::string> parameters = local ? cursor_.parameters() : std::vector<std::string>{};
   const Token& close = cursor_.peek();
-  if (!cursor_.is(")")) {
-    cursor_.failAt(close, "a routine of the patch with parameters: the walk cannot follow them");
+  if (!local && !cursor_.is(")")) {
+    cursor_.failAt(close, "a routine of the patch with parameters: write it as a local function");
   }
-  expect(")");
+  cursor_.expect(")");
   if (cursor_.failed()) {
     return;
   }
@@ -215,19 +214,21 @@ void PatchReader::privateRoutine() {
   if (!pieces) {
     return;
   }
-  patch_->routines.push_back(
-      {.name = name.text, .body = std::move(pieces->front()), .line = close.line});
+  patch_->routines.push_back({.name = name.text,
+                              .parameters = std::move(parameters),
+                              .body = std::move(pieces->front()),
+                              .line = close.line});
 }
 
 void PatchReader::readSections(std::vector<LuaPatchSection>& into, bool rewrites) {
-  expect("{");
+  cursor_.expect("{");
   while (!cursor_.failed() && !cursor_.is("}")) {
     readSection(into, rewrites);
     if (!cursor_.accept(",") && !cursor_.accept(";")) {
       break;
     }
   }
-  expect("}");
+  cursor_.expect("}");
 }
 
 } // namespace dwe::formats::script::lua

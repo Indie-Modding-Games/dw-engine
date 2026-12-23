@@ -72,6 +72,8 @@ inline constexpr auto GameToggles = std::to_array<GameToggle>({
     {contract::OptionId::WhamonInWater, &TweakSettings::whamonInWater, true},
     {contract::OptionId::BoostedTechniques, &RuleSettings::boostedTechniques, true},
     {contract::OptionId::WeatherEffects, &RuleSettings::weatherEffects, true},
+    {contract::OptionId::CardShop, &RuleSettings::cardShop, true},
+    {contract::OptionId::FairTrades, &RuleSettings::fairTrades, true},
     {contract::OptionId::WildEvolution, &RuleSettings::wildEvolution, false},
     // Graphics tab.
     {contract::OptionId::SmoothMotion, &GraphicsSettings::smoothMotion, true},

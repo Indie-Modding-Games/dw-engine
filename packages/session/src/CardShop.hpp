@@ -9,6 +9,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -138,7 +139,12 @@ public:
   // rollCardPack: how many cards a pack gives, and one of them (the copy goes to the player and
   // variable 249 names its Digimon for the line).
   [[nodiscard]] std::int32_t packDraws() const;
-  std::optional<PackCard> drawPackCard();
+  // `draw` counts the pack's cards from 0.
+  std::optional<PackCard> drawPackCard(std::int32_t draw = 0);
+
+  // Whether the last card of a pack is one the player never had: asked at each draw, for the shops
+  // of card packs (CardMarket). Never by default, as in the original.
+  void setAlwaysNew(std::function<std::int32_t()> cards) { alwaysNew_ = std::move(cards); }
 
   // The bulk purchase (an engine improvement, the bulk_trades option): whether routine 14 lets the
   // player open more packs at once.
@@ -154,6 +160,7 @@ public:
 private:
   CardShop* shop_ = nullptr;
   bool bulkPacks_ = false;
+  std::function<std::int32_t()> alwaysNew_;
 };
 
 // What the keeper says and the shop's sounds.

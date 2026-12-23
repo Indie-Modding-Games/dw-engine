@@ -1,10 +1,18 @@
+#include <CalendarAdapter.hpp>
+#include <CardMarket.hpp>
 #include <CardsAdapter.hpp>
+#include <CoreYaml.hpp>
 #include <GameSession.hpp>
 #include <GameSystems.hpp>
 #include <GymAdapter.hpp>
+#include <StoryAdapter.hpp>
 
 #include <doctest/doctest.h>
 
+#include <algorithm>
+#include <array>
+#include <cstdint>
+#include <map>
 #include <memory>
 #include <optional>
 #include <string_view>
@@ -48,6 +56,32 @@ TEST_CASE("the game's systems read the cards from the packs when they are given 
   REQUIRE_MESSAGE(given.has_value(), errorOf(given));
   CHECK(cards.copies(1) == 1);
   CHECK(cards.copies(0) == 0);
+}
+
+TEST_CASE("a new day of the calendar brings packs to the card shops") {
+  const TestPacks packs;
+  dwe::session::GameSystems systems = dwe::session::createGameSystems(packs.files());
+  dwe::session::CardMarket& market = *systems.services.cardMarket;
+  dwe::session::CalendarAdapter& calendar = *systems.world.calendar;
+  const std::array<const dwe::session::SessionSystem*, 3> needed{systems.world.story, &calendar,
+                                                                 &market};
+  std::vector<std::unique_ptr<dwe::session::SessionSystem>> playing;
+  for (auto& system : systems.systems) {
+    if (std::ranges::contains(needed, system.get())) {
+      playing.push_back(std::move(system));
+    }
+  }
+  const auto session = newGameWith(packs, std::move(playing));
+  auto file = session->saves().saveFile();
+  REQUIRE_MESSAGE(file.has_value(), errorOf(file));
+  auto shelves = dwe::core::parseYaml("[[0, 3], [1, 9]]");
+  REQUIRE(shelves.has_value());
+  file->sections.at("card_market").state.set("shelves", *shelves);
+  const auto loaded = session->saves().loadFile(*file);
+  REQUIRE_MESSAGE(loaded.has_value(), errorOf(loaded));
+  calendar.startNewDays(1);
+  const auto& left = market.collection().state().shelves;
+  CHECK(left == std::map<std::int32_t, std::int32_t>{{0, 5}});
 }
 
 TEST_CASE("the game pack's gym rules read, and the second battlefield holds every punch") {

@@ -11,7 +11,8 @@
 // The merit exchange (shop/script_menu.c: openMeritShop, shopFillMeritItemList,
 // createMeritCardTradeDialogue; script_common.c: readSelectedItemMerit): cards traded for merit
 // points and items bought with them. The merit of a card is data/cards' merit_value, the price of
-// an item data/items' merit_value; an item without one is not in the exchange.
+// an item data/items' merit_value or its fair_trades price; an item without the first is not in the
+// exchange.
 namespace dwe::game::inventory {
 
 // A row of the exchange's item list: the item, its price in merit points and whether the player

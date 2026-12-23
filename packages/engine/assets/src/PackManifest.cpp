@@ -181,6 +181,17 @@ core::Result<std::vector<SchemaRule>> readSchemaRules(const YamlNode& node) {
   return rules;
 }
 
+core::Result<bool> readFlag(const YamlNode& value, std::string_view key) {
+  auto text = readText(value, key);
+  if (!text) {
+    return std::unexpected{text.error()};
+  }
+  if (*text != "true" && *text != "false") {
+    return core::failAt(value, std::format("{} '{}' is not true or false", key, *text));
+  }
+  return *text == "true";
+}
+
 // The keys a manifest must have, as they are read, and where its dependencies are.
 struct ManifestKeys {
   bool id = false;
@@ -268,6 +279,21 @@ core::Result<void> readManifestEntry(const core::YamlEntry& entry, PackManifest&
       return std::unexpected{requirement.error()};
     }
     manifest.api = *requirement;
+  } else if (entry.key == "style") {
+    auto style = readText(value, entry.key);
+    if (!style) {
+      return std::unexpected{style.error()};
+    }
+    if (*style != MapArtStyle) {
+      return core::failAt(value, std::format("unknown style '{}': use {}", *style, MapArtStyle));
+    }
+    manifest.style = std::move(*style);
+  } else if (entry.key == "expansion") {
+    auto expansion = readFlag(value, entry.key);
+    if (!expansion) {
+      return std::unexpected{expansion.error()};
+    }
+    manifest.expansion = *expansion;
   } else if (entry.key == "dependencies") {
     seen.dependencies = &value;
   } else if (entry.key == "schemas") {

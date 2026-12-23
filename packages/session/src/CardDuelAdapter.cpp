@@ -165,6 +165,18 @@ bool CardDuelRecord::addCard(duel::CardId card) {
   return true;
 }
 
+void CardDuelRecord::removeCards(duel::CardId card, std::uint8_t count) {
+  const auto held = collection_.find(card);
+  if (held == collection_.end()) {
+    return;
+  }
+  if (held->second <= count) {
+    collection_.erase(held);
+    return;
+  }
+  held->second = static_cast<std::uint8_t>(held->second - count);
+}
+
 CardDuelAdapter::CardDuelAdapter(CardDuelAdapterDesc desc)
     : SectionSystem({.section = duel::CardDuelSectionName, .read = &duel::parseCardDuelRules}),
       desc_{desc} {}

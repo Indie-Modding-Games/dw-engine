@@ -9,7 +9,7 @@ SettingsApply::SettingsApply(const Deps& deps, const GraphicsOptions& startGraph
       sound_{{.config = deps.config, .ui = deps.ui, .flow = deps.flow}, deps.sound},
       rules_{{.config = deps.config, .ui = deps.ui, .flow = deps.flow}},
       rewards_{{.config = deps.config, .ui = deps.ui, .flow = deps.flow}},
-      needBubble_{{.config = deps.config, .ui = deps.ui, .flow = deps.flow}},
+      drawn_{{.config = deps.config, .ui = deps.ui, .flow = deps.flow}},
       coop_{{.config = deps.config, .ui = deps.ui, .flow = deps.flow}, deps.lobby},
       uiToggles_{deps.ui, deps.config}, titleToggles_{deps.ui, deps.config} {}
 
@@ -18,7 +18,7 @@ void SettingsApply::publish(std::optional<bool> routeWalksWithMouse) {
   sound_.publish();
   rules_.publish();
   rewards_.publish();
-  needBubble_.publish();
+  drawn_.publish();
   coop_.publish();
 }
 
@@ -36,7 +36,10 @@ core::Result<void> SettingsApply::addRoutes(routing::CommandRouter& options,
   if (auto added = options.add(rewards_); !added) {
     return added;
   }
-  if (auto added = options.add(needBubble_); !added) {
+  if (auto added = options.add(drawn_.needBubble); !added) {
+    return added;
+  }
+  if (auto added = options.add(drawn_.styles); !added) {
     return added;
   }
   if (auto added = options.add(coop_); !added) {

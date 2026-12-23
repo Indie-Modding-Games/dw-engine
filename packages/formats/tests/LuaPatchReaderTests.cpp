@@ -29,6 +29,7 @@ using lua_reader::errorOf;
 using lua_reader::HandMapHead;
 using lua_reader::lookupOf;
 using lua_reader::read;
+using lua_reader::StepModule7;
 using lua_reader::warpsYaml;
 
 // The module has its own at_0100 and a routine named as patch 1's copy would be.
@@ -186,15 +187,6 @@ return { script = 1, sections = {
 }
 
 TEST_CASE("a rewrite takes the module's section and a wrapping patch's original() runs it") {
-  constexpr std::string_view Module = R"lua(local story <const> = story
-local routines = {}
-
-function routines.step()
-  return story.warp_to(7, 2, 255)
-end
-
-return { script = 1, sections = { [51] = routines.step } }
-)lua";
   // The rewrite comes later in the stack, the wrapper still goes over it.
   const auto wrapper = script::readLuaPatch(R"lua(return { script = 1, sections = {
   [51] = function(original)
@@ -214,7 +206,7 @@ return { script = 1, sections = { [51] = routines.step } }
   CHECK(rewrite->sections.empty());
   REQUIRE(rewrite->rewrites.size() == 1);
   const std::vector<script::LuaPatch> patches{*wrapper, *rewrite};
-  const auto composed = script::composeLuaPatches(Module, 1, patches);
+  const auto composed = script::composeLuaPatches(StepModule7, 1, patches);
   REQUIRE_MESSAGE(composed.has_value(), errorOf(composed));
   CHECK(composed->code.contains("function routines.patch_0033() return story.warp_to(9, 0, 255)"));
   CHECK(composed->code.contains("return routines.patch_0033()"));

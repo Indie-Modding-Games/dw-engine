@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ruleset: card_market",
+  "description": "rules/<id>/card_market.yaml: the packs of duel cards (packages/game/card_market): the sets, how each pack rolls and its luck, the shops, the spare copies and the collection's steps. Cards are numbers of the card pack's duel/cards.yaml.",
+  "type": "object",
+  "required": ["sets", "rolls", "packs", "shops", "spares", "exchange", "history", "album"],
+  "additionalProperties": false,
+  "properties": {
+    "sets": {
+      "description": "The sets of cards; a card is in one place only.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "cards"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "exchange": {"description": "Whether its cards can be chosen for points; they can without it.", "type": "boolean"},
+          "cards": {
+            "type": "object",
+            "required": ["c", "r", "s", "ss"],
+            "additionalProperties": false,
+            "properties": {
+              "c": {"$ref": "#/$defs/cards"},
+              "r": {"$ref": "#/$defs/cards"},
+              "s": {"$ref": "#/$defs/cards"},
+              "ss": {"$ref": "#/$defs/cards"}
+            }
+          }
+        }
+      }
+    },
+    "rolls": {
+      "description": "How a pack rolls: its plain cards by slot, then the last card, an SS, an S or else an R creature.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "slots", "last", "shiny_one_in"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "slots": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["count", "odds"],
+              "additionalProperties": false,
+              "properties": {
+                "count": {"type": "integer", "minimum": 1},
+                "creature": {"description": "Only creatures come out.", "type": "boolean"},
+                "odds": {"description": "Percent by rarity; they add up to 100.", "$ref": "#/$defs/per_rarity"}
+              }
+            }
+          },
+          "last": {
+            "description": "The last card's percent of S and of SS.",
+            "type": "object",
+            "required": ["s", "ss"],
+            "additionalProperties": false,
+            "properties": {
+              "s": {"$ref": "#/$defs/percent"},
+              "ss": {"$ref": "#/$defs/percent"}
+            }
+          },
+          "pity": {
+            "description": "How luck helps, counted per set and saved.",
+            "type": "object",
+            "required": ["s_within", "ss_rises_from", "ss_step", "ss_sure_at", "featured"],
+            "additionalProperties": false,
+            "properties": {
+              "s_within": {"description": "An S or better comes within this many packs.", "type": "integer", "minimum": 1},
+              "ss_rises_from": {"description": "The pack without an SS from which its odds rise.", "type": "integer", "minimum": 1},
+              "ss_step": {"description": "The percent each of those packs adds.", "$ref": "#/$defs/percent"},
+              "ss_sure_at": {"description": "The pack that has an SS for sure.", "type": "integer", "minimum": 1},
+              "featured": {"description": "The percent of the SS that are the featured card; after another SS the next is.", "$ref": "#/$defs/percent"}
+            }
+          },
+          "shiny_one_in": {"description": "One card in this many is shiny; 0 for none.", "type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "packs": {
+      "description": "The packs. One without a price is only won.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "original": {"description": "The pack of the game's own cards, rolled as rules/<id>/cards.yaml says.", "type": "boolean"},
+          "always_new": {"description": "How many of the original pack's cards are ones the player lacks, while there are any.", "type": "integer", "minimum": 0},
+          "sets": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/id"}},
+          "roll": {"$ref": "#/$defs/id"},
+          "duel_wins": {"description": "One is won every this many duels won at the hardest training level.", "type": "integer", "minimum": 1},
+          "price": {"type": "integer", "minimum": 1},
+          "box": {"$ref": "#/$defs/box"}
+        }
+      }
+    },
+    "shops": {
+      "description": "What each shop sells, at the pack's price unless it has its own.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "packs"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"description": "The number routine 267 opens the shop with.", "type": "integer", "minimum": 0, "maximum": 255},
+          "map": {"description": "The map a script that knows no number opens the shop from.", "type": "string"},
+          "exchange": {"description": "It gives chosen cards for points instead of selling packs.", "type": "boolean"},
+          "packs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["pack"],
+              "additionalProperties": false,
+              "properties": {
+                "pack": {"$ref": "#/$defs/id"},
+                "price": {"type": "integer", "minimum": 1},
+                "box": {"$ref": "#/$defs/box"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "shelf": {
+      "description": "The packs a shop has at most, all kinds together, and how many more come each day; every player has their own. Without it the shops never run out.",
+      "type": "object",
+      "required": ["size", "per_day"],
+      "additionalProperties": false,
+      "properties": {
+        "size": {"description": "At least the packs of the largest box.", "type": "integer", "minimum": 1},
+        "per_day": {"type": "integer", "minimum": 1}
+      }
+    },
+    "spares": {
+      "description": "The copies past the ones a deck can use, and what one is worth.",
+      "type": "object",
+      "required": ["keep", "bits", "points"],
+      "additionalProperties": false,
+      "properties": {
+        "keep": {"type": "integer", "minimum": 1},
+        "bits": {"$ref": "#/$defs/per_rarity"},
+        "points": {"$ref": "#/$defs/per_rarity"}
+      }
+    },
+    "exchange": {"description": "The points a chosen card costs.", "$ref": "#/$defs/per_rarity"},
+    "history": {"description": "How many of the last packs the menu remembers.", "type": "integer", "minimum": 1},
+    "album": {
+      "description": "The collection's steps: a whole set or a number of different cards, and what each gives.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "set": {"$ref": "#/$defs/id"},
+          "cards": {"type": "integer", "minimum": 1},
+          "back": {"description": "A card back.", "$ref": "#/$defs/id"},
+          "table": {"description": "A duel table (duel/table/<name>).", "$ref": "#/$defs/id"},
+          "packs": {
+            "description": "Free packs: a pack, or `another` for the set with the most cards missing.",
+            "type": "object",
+            "required": ["pack", "count"],
+            "additionalProperties": false,
+            "properties": {
+              "pack": {"$ref": "#/$defs/id"},
+              "count": {"type": "integer", "minimum": 1}
+            }
+          },
+          "shiny": {"description": "A shiny card of this rarity, to choose.", "enum": ["c", "r", "s", "ss"]}
+        },
+        "oneOf": [{"required": ["set"]}, {"required": ["cards"]}]
+      }
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+    "percent": {"type": "integer", "minimum": 0, "maximum": 100},
+    "cards": {"type": "array", "uniqueItems": true, "items": {"type": "integer", "minimum": 0, "maximum": 65535}},
+    "per_rarity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "c": {"type": "integer", "minimum": 0},
+        "r": {"type": "integer", "minimum": 0},
+        "s": {"type": "integer", "minimum": 0},
+        "ss": {"type": "integer", "minimum": 0}
+      }
+    },
+    "box": {
+      "description": "Packs sold together, with a shiny S of the set on top.",
+      "type": "object",
+      "required": ["packs", "price"],
+      "additionalProperties": false,
+      "properties": {
+        "packs": {"type": "integer", "minimum": 1},
+        "price": {"type": "integer", "minimum": 1}
+      }
+    }
+  }
+}

@@ -33,7 +33,7 @@ end
 
 return {
   script = 9,
-  sections = {
+  rewrites = {
     [0x0051] = function()
       story.set_dialog_owner(255)
       story.show_textbox("story_009.text.004c")

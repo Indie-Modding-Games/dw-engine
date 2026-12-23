@@ -33,6 +33,7 @@ id: voyage
 version: 1.0.0
 layer: mods
 api: "1.x"
+expansion: true
 name: { en: "Voyage", es: "Viaje" }
 description: { en: "New maps to visit.", es: "Mapas nuevos para visitar." }
 credits: "Hecho por el equipo de voyage"
@@ -44,7 +45,8 @@ dependencies:
 
 `id`, `version` y `layer: mods` son obligatorios. El launcher muestra `name` y `description` en su idioma (si no, en
 inglés), la versión, `credits` y la primera línea del archivo de `license`. `api` es obligatorio en cuanto el paquete
-trae scripts Lua, como en todo mod.
+trae scripts Lua, como en todo mod. `expansion: true` marca el paquete como uno que añade a la aventura
+([partidas guardadas](#partidas-guardadas)).
 
 ## Especies dentro
 
@@ -81,8 +83,29 @@ Sin el archivo no hay ninguna activada. "Jugar" añade un `--mods <data>/expansi
 en este orden. El orden decide de qué expansión se cargan antes las especies; la pila en sí sigue la `layer` y la
 `priority` de cada paquete ([paquetes e ids](packs.md)).
 
+## En el mapa del mundo
+
+`world_map/chart.yaml` pone los sitios de la expansión en el mapa del mundo (M): sus zonas, sitios, caminos y mapas, una
+imagen sobre el suelo de la isla o una tierra al otro lado del mar. El mapa lo une al del juego y lo enseña solo mientras
+la expansión se juega; el archivo de la isla no cambia
+([el archivo del mapa](../modules/game/world_chart.md#un-paquete-añade-al-mapa)). Los nombres van en `localization/<lang>/`.
+
+```yaml
+zones:
+  - {id: voyage_cove, name: voyage_map.cove, about: voyage_map.cove_about, main: cove_pier, at: [20, 88]}
+places:
+  - {id: cove_pier, zone: voyage_cove, at: [20, 88], name: voyage_map.pier, services: [boat, save]}
+maps:
+  "voyage:pier": {place: cove_pier, at: [20, 88]}
+```
+
 ## Partidas guardadas
 
 Una partida guardada en un mapa que añade una expansión no carga sin esa expansión: actívala de nuevo (o vuelve a
 instalarla) para cargar esa partida ([añadir un mapa nuevo](new-maps.md#4-comprobarlo-y-jugarlo)). Quitar una
 expansión pregunta antes.
+
+Con `--save-packs` (apagado por defecto) una partida cargada solo ve las expansiones con las que se guardó: las que no
+lista salen, con todos los paquetes que dependen de ellas, y nada suyo le llega. Se queda la expansión que necesita un
+paquete de la partida. Los paquetes sin `expansion: true` nunca se quedan fuera, así que las especies y los aspectos
+nuevos salen en todas las partidas.

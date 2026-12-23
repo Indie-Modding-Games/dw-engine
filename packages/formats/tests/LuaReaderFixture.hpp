@@ -97,6 +97,17 @@ end
 return { script = 0, sections = { [0x0005] = routines.room } }
 )lua";
 
+// A module whose section 51 leads to room 7.
+inline constexpr std::string_view StepModule7 = R"lua(local story <const> = story
+local routines = {}
+
+function routines.step()
+  return story.warp_to(7, 2, 255)
+end
+
+return { script = 1, sections = { [51] = routines.step } }
+)lua";
+
 inline script::LuaListing read(std::string_view code, const script::LuaLineMap* lines = nullptr) {
   auto module = script::readLuaModule(code, lines);
   REQUIRE_MESSAGE(module.has_value(), errorOf(module));

@@ -218,12 +218,16 @@ dwx script-warps <content folder> [--with <folder>]... [--rules <id>] [-o <file>
   `story.<name>(...)` is the command of that name; an `if` is an `IF` with its condition read from left to right
   (`and`, `or`, `not`, the reads that the emitter writes and a pack's `story.recruited("id")` and
   `story.partner_species() == "id"` or `~= "id"`, which no trigger the walk knows answers, so both branches are
-  walked and the guard keeps the test, `recruited` or `partner_species` with its `species`; a chain like `(a or b) and c`, not
-  `(a and b) or (c and d)`, which the original's `IF` cannot express); `while true do` a loop; the choices
+  walked and the guard keeps the test, `recruited` or `partner_species` with its `species`; a chain like `(a or b) and c` is
+  one `IF`, and groups like `(a and b) or (c and d)`, which the original's `IF` cannot express, become nested ones
+  with both branches walked); `while true do` a loop; the choices
   (`set_selection`), the variable `switch` statements and the state machines as the emitter writes them;
   `if routines.<f>() == ENDED then return ENDED end` a subroutine; `return routines.<f>()` a jump to shared
-  code; and `return`, `return ENDED` and `return story.<name>(...)` the endings. Anything else (a `for`, a function of its
-  own, a local variable that is not that of a choice or a `switch`...) is an error with its line:
+  code; and `return`, `return ENDED` and `return story.<name>(...)` the endings. A function with
+  parameters is written out once for each set of values its calls give it (`CallWriter`): numbers, texts, `PLAYER`,
+  sums of them and the option of a choice, which gives an arm to each option when the `if` tests it in another way
+  (`level >= 1`) or several `if`s test it one after another. Anything else (a `for`, a value only known as the script runs, a local variable that is not that
+  of a choice or a `switch`...) is an error with its line:
   the walk cannot follow code it does not know, and guessing would give map changes that do not exist.
 - **Strict.** If a module is not read, it writes nothing and names each module with its line: leaving it out would remove its
   map changes without warning.
@@ -253,8 +257,9 @@ dwx script-warps <content folder> [--with <folder>]... [--rules <id>] [-o <file>
   renamed; a `routines.<name>` that the patch does not define is an error with its line. A script that is only given by
   patches is read the same, without a module. The reader only follows `original()` as a subroutine (`return original()` or
   `if original() == ENDED then return ENDED end`); a top-level `local Name <const> = 5` is a named number, which the
-  patch's code gets as the number. Any other use (`local r = original()`, `original` in a condition, a top-level local
-  that is neither a `story` name nor a named number, a function of the patch's own) is an **error with the patch's
+  patch's code gets as the number, and a top-level `local function name(a, b)` is one more private routine, called by its
+  name alone. Any other use (`local r = original()`, `original` in a condition, a top-level local
+  that is neither a `story` name nor a named number) is an **error with the patch's
   file and its line**
   (`my_mod:story/patches/x.lua:4: ...`) and nothing is written: leaving the patch out would give the map changes of the
   section that the game no longer runs. The patch's lines have no offset, so the records of a patched module

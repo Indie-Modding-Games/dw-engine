@@ -187,9 +187,14 @@ TEST_CASE("Lua the reader cannot follow is an error that names its line") {
   const auto errorFor = [&](std::string_view body) {
     return readError(std::string{Head} + std::string{body} + std::string{Tail});
   };
-  CHECK(errorFor("if (story.trigger(1) and story.trigger(2)) or (story.trigger(3) and "
-                 "story.trigger(4)) then return end")
-            .starts_with("line 3: a condition that is not one chain"));
+  const std::string group = "((story.trigger(1) and story.trigger(2)) or (story.trigger(3) and "
+                            "story.trigger(4)))";
+  std::string groups = group;
+  for (int added = 0; added < 14; ++added) {
+    groups += " and " + group;
+  }
+  CHECK(errorFor("if " + groups + " then return end")
+            .starts_with("line 3: a condition with too many groups of tests"));
   CHECK(errorFor("story.not_an_op(1)").contains("story.not_an_op is not a function"));
   CHECK(errorFor("story.warp_to(1, 2)").contains("takes 3 operands, not 2"));
   CHECK(errorFor("while story.trigger(1) do end").contains("while true do"));

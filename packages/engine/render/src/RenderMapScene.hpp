@@ -64,9 +64,11 @@ struct MapSceneData {
 // assets::loadMapImages).
 core::Result<MapSceneData> loadMapSceneData(const assets::VirtualFileSystem& vfs,
                                             std::string_view mapId);
-// The same with more patches applied last (assets::loadMapDocument's `extra`).
+// The same with more patches applied last (assets::loadMapDocument's `extra`) and with the
+// backgrounds of an art.
 core::Result<MapSceneData> loadMapSceneData(const assets::VirtualFileSystem& vfs,
                                             std::string_view mapId,
-                                            std::span<const assets::MapPatchText> extra);
+                                            std::span<const assets::MapPatchText> extra,
+                                            assets::MapArt art);
 
 } // namespace dwe::render

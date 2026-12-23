@@ -47,7 +47,8 @@ bool FramePresenter::present(bool loading) {
       .post = drawers.post,
       .region = deps_.touch.dsPanel.gameRegion(),
       .screen = deps_.touch.hud.screenLayers(deps_.shell.uiRenderer(), showingMovie),
-      .sceneScale = showingMovie ? 1.0F : static_cast<float>(graphics.renderScale) / 100.0F,
+      .sceneScale =
+          showingMovie || drawers.full ? 1.0F : static_cast<float>(graphics.renderScale) / 100.0F,
   });
 }
 
@@ -73,6 +74,9 @@ FramePresenter::SceneDrawers FramePresenter::sceneDrawers(bool showingMovie) {
     return {.scene = movieDrawers_, .post = movie.picture().postDrawer()};
   }
   if (PlaySession* play = deps_.flow.playing()) {
+    if (const auto map = play->mapDrawers(); !map.empty()) {
+      return {.scene = map, .full = true};
+    }
     FieldFeature& field = play->scene();
     field.parts().look.graphics.setGraphics(graphics);
     return {.scene = field.parts().view.drawers.drawers(),

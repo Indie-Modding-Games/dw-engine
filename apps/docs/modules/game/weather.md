@@ -20,6 +20,9 @@ The rules are pack data: `field/weather.yaml` (schema `field_weather.schema.json
 - `fade_seconds` (8): real seconds a change takes to fade in.
 - `no_weather`: maps without weather (patterns ending in `*`; a pack's maps go with their prefix, `pack:map01`). In addition, no map with a fixed time (interiors, caves,
   buildings, the tournament arena) has weather, whether or not an area lists it.
+- A map can also name its area in its own `data/maps.yaml` entry (`climate: <area id>`), over the lists here: a pack
+  gives weather to its maps without replacing this file. A name no area has is a warning and leaves the map without
+  weather.
 - `areas`: areas with their maps and weights (`clear`, `cloudy`, `light_rain`, `heavy_rain`, `light_snow`, `heavy_snow`,
   `fog`, `storm`, `wind`; a missing one never comes up), their neighbors (`neighbours`, see Fronts) and what their wind
   carries (`wind`: `leaves`, the default, or `dust` in the dry areas). All the maps of an area share weather, so it does

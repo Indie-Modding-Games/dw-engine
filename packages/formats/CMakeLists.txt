@@ -85,6 +85,8 @@ dwe_add_module(formats
         src/script/LuaEmitStatements.cpp
         src/script/LuaEmitText.cpp
         src/script/ScriptLuaReader.cpp
+        src/script/LuaCallWriter.cpp
+        src/script/LuaConditionSplitter.cpp
         src/script/LuaConditions.cpp
         src/script/LuaExpressionParser.cpp
         src/script/LuaFlowLifter.cpp

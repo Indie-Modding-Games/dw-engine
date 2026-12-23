@@ -1,3 +1,4 @@
+#include <CardMarket.hpp>
 #include <CoreLog.hpp>
 #include <SectionHost.hpp>
 #include <StoryRunner.hpp>
@@ -16,7 +17,14 @@ constexpr std::int64_t Off = 0;
 
 bool known(std::int64_t number) {
   return number >= static_cast<std::int64_t>(StoryImprovement::AngemonZone) &&
-         number <= static_cast<std::int64_t>(StoryImprovement::BulkTrades);
+         number <= static_cast<std::int64_t>(StoryImprovement::Additions);
+}
+
+bool isOn(const StorySceneSetup& setup, StoryImprovement improvement) {
+  if (improvement == StoryImprovement::CardMarket) {
+    return setup.cardMarket != nullptr && setup.cardMarket->active();
+  }
+  return !setup.improvementsOff.contains(improvement);
 }
 
 } // namespace
@@ -30,8 +38,7 @@ core::Result<void> registerStoryImprovementRoutine(StoryScenesContext& scenes) {
       StoryImprovementRoutine,
       [&scenes](game::story::RoutineNumber /*routine*/) -> core::Result<game::story::RoutineStart> {
         const std::int64_t number = scenes.operand();
-        const bool on = known(number) && !scenes.setup.improvementsOff.contains(
-                                             static_cast<StoryImprovement>(number));
+        const bool on = known(number) && isOn(scenes.setup, static_cast<StoryImprovement>(number));
         core::logDebug("[mod:story] routine {}: story improvement {} is {}",
                        StoryImprovementRoutine, number, on ? "on" : "off");
         if (auto written = scenes.state().setVariable(scenes.rules.operandVariable, on ? On : Off);

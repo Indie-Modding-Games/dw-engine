@@ -19,3 +19,8 @@ public static const uint SamplerLinearRepeat = 3;
 public float4 sampleTexture(uint texture, uint sampler, float2 uv) {
     return gTextures[NonUniformResourceIndex(texture)].Sample(gSamplers[NonUniformResourceIndex(sampler)], uv);
 }
+
+// The same from half a level finer, for pictures that must stay crisp when they are drawn a little smaller.
+public float4 sampleSharp(uint texture, uint sampler, float2 uv) {
+    return gTextures[NonUniformResourceIndex(texture)].SampleBias(gSamplers[NonUniformResourceIndex(sampler)], uv, -0.5);
+}

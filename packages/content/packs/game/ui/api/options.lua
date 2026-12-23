@@ -15,7 +15,10 @@
 --   help     the text key of the one or two lines that tell what the option does
 --   help_prompt  (optional) the action whose control {key} in that help names
 --   original the value that behaves as the original game; without it the option has no
---            counterpart in the original and is always an improvement.
+--            counterpart in the original and is always an improvement
+--   styles   (the style group only) { classic = value, retail = value }: what each style gives it.
+--   applies  (optional) whether the look in use can show it: an option that changes nothing there
+--            counts as not available.
 --
 -- Every function returns fresh tables; changing them changes nothing in the game.
 
@@ -75,11 +78,13 @@ local function listed(option)
     texts = option.texts,
     min = option.range and option.range[1] or nil,
     max = option.range and option.range[2] or nil,
+    classic = option.styles and option.styles.classic,
+    retail = option.styles and option.styles.retail,
   }
 end
 
 -- Every option, in the page's order: {name, kind, label_key, help_key, help_prompt, tab, default,
--- original, values, texts, min, max}.
+-- original, values, texts, min, max, classic, retail}.
 function options.list()
   local list = {}
   for index, option in ipairs(descriptors) do
@@ -138,8 +143,23 @@ function options.variant()
   return key
 end
 
+-- Whether the option changes something now: its content is installed and the look in use shows it.
+-- Its row stays away while it does not.
+function options.available(name)
+  local option = descriptor(name)
+  if option ~= nil and option.applies ~= nil and not option.applies() then
+    return false
+  end
+  return ui.setting("options.available." .. tostring(name)) ~= false
+end
+
 function options.locked(name)
   return ui.setting("options.locked." .. tostring(name)) == true
+end
+
+-- Whether a guest in the co-op host's world has the option fixed at the host's value.
+function options.follows_host(name)
+  return options.locked(name) and ui.setting("options.host." .. tostring(name)) == true
 end
 
 -- Asks the game to give an option a value. Returns true when the request is queued, or false and
@@ -192,4 +212,38 @@ for _, option in ipairs(descriptors) do
 end
 for _, name in ipairs(page_options) do
   event_source(name, "options.changed")
+end
+
+-- The options a style changes now: those with both sides, their content installed and free in this
+-- game.
+local function in_style(option)
+  return option.styles ~= nil and options.available(option.name) and not options.locked(option.name)
+end
+
+-- The style the options add up to: "classic" or "retail" when every one of the group is on that
+-- side, "custom" otherwise.
+function options.style()
+  for _, style in ipairs({ "classic", "retail" }) do
+    local whole = true
+    for _, option in ipairs(descriptors) do
+      whole = whole and (not in_style(option) or options.get(option.name) == option.styles[style])
+    end
+    if whole then
+      return style
+    end
+  end
+  return "custom"
+end
+
+-- Asks the game to put every option of the group on a style's side. Returns true, or false and why.
+function options.set_style(style)
+  if style ~= "classic" and style ~= "retail" then
+    return false, "no style " .. tostring(style)
+  end
+  for _, option in ipairs(descriptors) do
+    if in_style(option) and options.get(option.name) ~= option.styles[style] then
+      options.set(option.name, option.styles[style])
+    end
+  end
+  return true
 end

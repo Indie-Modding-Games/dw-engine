@@ -1,6 +1,7 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <FairTrades.hpp>
 #include <ItemEffectTable.hpp>
 #include <ItemTable.hpp>
 #include <Ruleset.hpp>
@@ -145,6 +146,7 @@ struct InventoryRules {
   UseRules use{};
   std::int32_t defeatLostPercent = 0;
   ShopRules shop{};
+  FairTrades fairTrades{};
   EffectRules effects{};
 };
 

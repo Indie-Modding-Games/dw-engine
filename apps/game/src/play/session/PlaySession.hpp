@@ -6,6 +6,7 @@
 #include "play/session/PlayController.hpp"
 #include "play/session/PlayCoopApi.hpp"
 #include "play/session/PlayInputApi.hpp"
+#include "play/session/PlayMapApi.hpp"
 #include "play/session/PlayPresenter.hpp"
 #include "play/session/PlaySettingRoutes.hpp"
 #include "play/session/PlaySettings.hpp"
@@ -32,14 +33,15 @@ class PlaySession final : public PlayView,
                           public PlayCoopWorld,
                           public PlayCoopPresence,
                           public PlayCoopBattles,
-                          public PlayCoopItems {
+                          public PlayCoopItems,
+                          public PlayWorldMap {
   // Only create builds a game, which needs make_unique to reach the constructor.
   struct Key {
     explicit Key() = default;
   };
 
 public:
-  static core::Result<std::unique_ptr<PlaySession>> create(const PlayContext& context,
+  static core::Result<std::unique_ptr<PlaySession>> create(const PlayContext& services,
                                                            const PlayStart& start);
 
   PlaySession(const PlaySession&) = delete;

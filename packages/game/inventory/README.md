@@ -4,6 +4,7 @@ The inventory: the player's bag, their money, item use and trading.
 
 ## Public files
 
+- `FairTrades.hpp`: the prices dwe corrects so that no trade can be repeated for a profit
 - `Inventory.hpp`: the bag and the money: adding and taking items and money
 - `InventoryBagMenu.hpp`: the bag menu's commands: moving, discarding and sorting
 - `InventoryDefeatLoss.hpp`: the items a defeat loses

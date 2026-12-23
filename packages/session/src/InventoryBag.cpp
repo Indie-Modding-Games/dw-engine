@@ -20,13 +20,16 @@ namespace {
 using messages::formatMessage;
 
 core::Result<game::inventory::Inventory>
-freshInventory(const std::optional<ruleset::Section>& section) {
+freshInventory(const std::optional<ruleset::Section>& section, bool fairTrades) {
   if (!section) {
     return core::fail(std::string{messages::InventoryNotRead});
   }
   auto rules = game::inventory::parseInventoryRules(*section);
   if (!rules) {
     return std::unexpected{rules.error()};
+  }
+  if (!fairTrades) {
+    rules->fairTrades = {};
   }
   auto stacking = game::inventory::stackingRules().create(*section, game::inventory::StackingPath);
   if (!stacking) {
@@ -66,7 +69,7 @@ core::Result<void> InventoryBag::read(const core::YamlNode& state) {
 core::Result<void> InventoryBag::applyRules(const ruleset::Section& section,
                                             const ItemUseRules& itemUse) {
   section_ = section;
-  auto fresh = freshInventory(section_);
+  auto fresh = freshInventory(section_, fairTrades_);
   if (!fresh) {
     return std::unexpected{fresh.error()};
   }
@@ -98,7 +101,7 @@ core::Result<void> InventoryBag::startNewGame() {
   if (!section_) {
     return core::fail(std::string{messages::InventoryNotRead});
   }
-  auto fresh = freshInventory(section_);
+  auto fresh = freshInventory(section_, fairTrades_);
   if (!fresh) {
     return std::unexpected{fresh.error()};
   }
@@ -111,6 +114,26 @@ core::Result<void> InventoryBag::startNewGame() {
     fresh->add(*handle, item.count);
   }
   inventory_.emplace(std::move(*fresh));
+  return {};
+}
+
+core::Result<void> InventoryBag::setFairTrades(bool on) {
+  if (on == fairTrades_) {
+    return {};
+  }
+  fairTrades_ = on;
+  if (!inventory_) {
+    return {};
+  }
+  auto fresh = freshInventory(section_, fairTrades_);
+  if (!fresh) {
+    return std::unexpected{fresh.error()};
+  }
+  auto stacking = game::inventory::stackingRules().create(*section_, game::inventory::StackingPath);
+  if (!stacking) {
+    return std::unexpected{stacking.error()};
+  }
+  inventory_->setRules(fresh->rules(), std::move(*stacking));
   return {};
 }
 

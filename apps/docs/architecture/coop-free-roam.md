@@ -192,10 +192,11 @@ datagram), only while that battle runs.
   (`online.coop.entered_zone`), at most once every 10 seconds per player; a player that comes to this map says
   «{name} is here» (`online.coop.came_here`).
 - **Group maps.** The refused way says `online.coop.group_map`.
-- **Island map (F2).** In free roam the world map screen (M) marks every other player's area with a dot and its name,
-  red with «fighting» (`world_map.fighting`) while that player fights.
-- **«Go to {name}» (F5).** On the same island map, the arrows pick a player this one may go to now (a ring round its
-  dot and «{confirm} Go to {name}» under it, `world_map.go_to`) and confirm, or a click on the marker, travels there:
+- **Island map (F2).** In free roam the world map screen (M) marks where every other player is with their
+  partner's portrait and their name, in red with «fighting» (`world_map.fighting`) while that player fights, and lists
+  them in a corner.
+- **«Go to {name}» (F5).** On the same island map, the companion key (or a click on a marker or on the list) picks the players in
+  turn; with one this player may go to now, «{confirm} Go to {name}» shows (`world_map.go_to`) and confirm travels there:
   a map change to that player's map, beside it, only from a free field and into a group map only with the host there.
   A refused one says `online.coop.go_to_closed` (§14).
 
@@ -267,8 +268,8 @@ relocation on the host's map change in free roam, a reset still relocates), `pac
 - **Clock.** The host's own map change no longer stands the shared clock in free roam
   (`SessionWorldClock::setRoamsFree`, `heldByOwnMapChange`): only its scripts do, as a guest's do.
 - **Island map.** `WorldMapPlayer`, `worldMapPlayerMarks` (`apps/game/src/world_map.hpp`) and
-  `WorldMapScreen::setPlayers` publish `world_map.players` and `world_map.player.<i>.*`; the document draws up to three
-  dots with names, spread around an area's centre when several stand there. `RosterEntry.fighting` (from a guest's
+  `WorldMapScreen::setPlayers` publish `world_map.players` and `world_map.player.<i>.*`; `WorldMapFriends` places up to
+  three of them, side by side when they stand together, and the document draws their markers and the list. `RosterEntry.fighting` (from a guest's
   `PlayerState.fighting`, the host's battle screen and the shared battles' fighters) turns a dot red.
 - **Late join, leave, come back.** A joining guest gets the roster and the story sync as before, then the edits of the
   map it reports. A guest that leaves is dropped from the relay and the edit bookkeeping; the others on its map get

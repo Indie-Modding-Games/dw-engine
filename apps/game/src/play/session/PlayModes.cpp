@@ -42,6 +42,11 @@ void PlayModes::followOwnVariant(const game::modes::GameMode* own) {
   playing::applyPlayOptions(parts_);
 }
 
+void PlayModes::followHostOptions(std::span<const game::modes::OptionPin> host) {
+  parts_.core.modeOptions.followHost(host);
+  playing::applyPlayOptions(parts_);
+}
+
 void PlayModes::setAutosaveEnabled(bool on) {
   parts_.core.game.session->autosave().setAutosaveEnabled(on);
 }

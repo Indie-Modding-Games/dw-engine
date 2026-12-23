@@ -156,6 +156,42 @@ id_sets:
   - name: card_duel_card_field
     summary: "The numbers of a card."
     values: [card, level, specialty, hp, points, cost, cross, effect]
+  - name: card_market_view
+    summary: "The views of the shop of card packs."
+    values: [closed, buy, pack, odds, opening, opened, haul, sell, album, card, complete]
+  - name: card_market_note
+    summary: "What the shop of card packs answers."
+    values: [no_money, empty_spares, won_only, no_stock, no_points, exchanged]
+  - name: card_market_stage
+    summary: "The steps of opening a card pack."
+    values: [sealed, torn, backs, shown]
+  - name: card_market_focus
+    summary: "Where the cursor of the spare cards is."
+    values: [cards, bits, points]
+  - name: card_market_card_kind
+    summary: "The kinds of the cards in the shop of card packs."
+    values: [creature, option, evolve, classic]
+  - name: world_map_level
+    summary: "What the world map shows."
+    values: [world, island, zone]
+  - name: world_map_note
+    summary: "What the world map tells of a point under its name."
+    values: [land, visited, all_visited, some, plain, next, unknown, unvisited, below, inside]
+  - name: world_map_service
+    summary: "What the world map marks and looks for."
+    values: [toilet, shop, save, bird, arena, restaurant, cards, training, boat, drinks, fishing, play, visited]
+  - name: world_map_card
+    summary: "What the world map's card tells of."
+    values: [none, land, zone, place]
+  - name: world_map_goal
+    summary: "What the goal button of the world map's card does."
+    values: [none, set, clear]
+  - name: world_map_way
+    summary: "How a road of the world map goes."
+    values: [walk, maze, mine, tunnel, boat, bird, lift, fall, inside]
+  - name: world_map_side
+    summary: "The sides of the world map."
+    values: [east, southeast, south, southwest, west, northwest, north, northeast]
 # The screens and namespaces, in the order the reference page lists them.
 screens:
   - name: story_textbox
@@ -265,3 +301,4 @@ files:
   - contract/dev_menu.yaml
   - contract/card_duel_hub.yaml
   - contract/card_duel.yaml
+  - contract/card_market.yaml

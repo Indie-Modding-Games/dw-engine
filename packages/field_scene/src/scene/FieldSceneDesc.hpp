@@ -4,6 +4,7 @@
 #include <FieldScriptWarps.hpp>
 #include <GameClock.hpp>
 #include <MapDocument.hpp>
+#include <MapImages.hpp>
 #include <RenderMapScene.hpp>
 #include <UpscaleCache.hpp>
 
@@ -37,6 +38,8 @@ struct FieldSceneDesc {
   game::field::TriggerWriter writeTrigger = nullptr;
   // Start with free exploration on (game::field::ScriptWarpSetup::explore).
   bool explore = false;
+  // The art the start map is drawn with (MapEntry::setArt).
+  assets::MapArt mapArt = assets::MapArt::Classic;
   // Where HD scenery's upscaler keeps what it made (render::UpscaleCache); nothing keeps nothing.
   std::shared_ptr<const render::UpscaleCache> upscaleCache = nullptr;
 };

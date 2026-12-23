@@ -2,8 +2,10 @@
 #include <UiPromptGlyph.hpp>
 
 #include <RmlUi/Core/Box.h>
+#include <RmlUi/Core/ComputedValues.h>
 #include <RmlUi/Core/Context.h>
 #include <RmlUi/Core/ElementDocument.h>
+#include <RmlUi/Core/ElementUtilities.h>
 #include <RmlUi/Core/StringUtilities.h>
 
 #include <optional>
@@ -180,6 +182,18 @@ double pixelRatio(const LuaElement& self) {
   return context != nullptr ? static_cast<double>(context->GetDensityIndependentPixelRatio()) : 1.0;
 }
 
+// How wide a text would be in the element's font, in letters' sizes (em), to find room for it
+// before it is written.
+double textWidth(const LuaElement& self, std::string_view text, sol::this_state lua) {
+  checkText(lua, text);
+  if (!self.element) {
+    return 0.0;
+  }
+  const float size = self.element->GetComputedValues().font_size();
+  const int width = Rml::ElementUtilities::GetStringWidth(self.element.get(), Rml::String{text});
+  return size > 0.0F ? static_cast<double>(width) / static_cast<double>(size) : 0.0;
+}
+
 void focus(const LuaElement& self) {
   if (self.element) {
     self.element->Focus(true);
@@ -233,6 +247,7 @@ void bindElementType(sol::state& state, const ScriptHost& host) {
       "remove_property", &removeProperty,
       "rect", &rect,
       "pixel_ratio", &pixelRatio,
+      "text_width", &textWidth,
       "focus", &focus,
       "has_focus", &hasFocus,
       "click", &click,

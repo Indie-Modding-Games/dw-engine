@@ -18,6 +18,7 @@ struct PlayCore {
   PlayCore(const PlayContext& services, GameStart started, std::unique_ptr<FieldFeature> field);
 
   const Options& options;
+  std::shared_ptr<const assets::VirtualFileSystem> saveFiles;
   const assets::VirtualFileSystem& files;
   rhi::Device& device;
   ui::Ui& ui;

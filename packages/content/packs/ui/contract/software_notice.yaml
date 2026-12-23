@@ -7,7 +7,7 @@ entries:
   - kind: Setting
     name: "software_notice.kind"
     value: Text
-    summary: "software (no graphics card) or compatible (the card in the Vulkan 1.2 mode)."
+    summary: "software (no graphics card) or compatible (the card in the Vulkan 1.2 mode); styles for the one notice of the two styles (options.style)."
   - kind: Setting
     name: "software_notice.reason"
     value: Text

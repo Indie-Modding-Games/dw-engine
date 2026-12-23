@@ -258,6 +258,7 @@ cualquier otro:
 | `concave` | `false` | Un NPC con pared en la línea recta desde el jugador o desde el partner no se une a un combate ([combate](../modules/game/battle.md)) | `isScreenConcave` (`joining.concave_maps` del ruleset) |
 | `mist` | `false` | El mapa se dibuja con la niebla, que el disparador `0x94` despeja, como las pantallas con niebla | pantallas de `renderMist` |
 | `arena` | ninguna | La arena del torneo (desde 0, en el orden de `arena.arenas` del ruleset) en la que se lucha una copa en este mapa; una fuera de rango se ignora | `second_arena_map` del ruleset |
+| `climate` | ninguna | La zona de clima del mapa, por el id de una zona de `field/weather.yaml` ([clima](../modules/game/weather.md#reglas-por-zona)) | ninguna |
 
 ```yaml
 - {id: "example_mod:swamp", filename: "", images_8bpp: 0, images_4bpp: 0, flags: 128, sound_id: 4,
@@ -276,6 +277,7 @@ Un paquete no tiene que copiar el `map/<id>/data` entero para cambiar una salida
 
 ```yaml
 camera: {projection: 1900}       # los campos de la cámara que cambia
+regions: {a: [1, 9, -1, -1]}    # las listas de regiones que cambian, cada una entera
 lights:
   - {index: 1, color: {r: 200, g: 180, b: 160}}
 warps:                           # por número de salida (su `exit`)

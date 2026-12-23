@@ -82,7 +82,7 @@ KTX2, y la exportación las decodifica a PNG en color (la paleta ya va aplicada,
 
 Para probar en el juego sin lanzador: crea una carpeta con el
 [`pack.yaml`](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/apps/launcher/src-tauri/src/custom_images/pack.yaml) del lanzador y las imágenes con los nombres de arriba, y arranca el juego con
-`--mods <carpeta>`. El registro dice `map <id>: drawing the player's background images, 2x, ...`.
+`--mods <carpeta>`. El registro dice `map <id>: drawing its replaced background images, 2x, ...`.
 
 Los tests: `packages/engine/assets/tests/image_replacement_tests.cpp` (escala, fallos y vuelta a la original),
 `packages/engine/render/tests/scenery_upscale_tests.cpp` (dónde cae cada píxel), `packages/engine/ui_rmlui/tests/image_replacement_tests.cpp`

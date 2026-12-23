@@ -11,6 +11,7 @@
 namespace dwe::app {
 
 class BossArrivalScene;
+class CardMarketScreen;
 class CardShopScreen;
 class StoryCardDuel;
 class CurlingScreen;
@@ -40,10 +41,12 @@ struct StoryPartnerScreens {
 };
 
 // The counters the story opens: the card shop's menus (CardBuy and CardSell, call_routine 14), the
+// shop of card packs (CardMarket, engine routine 267), the
 // merit exchange (call_routine 1), the money box (MoneyBox and its CloseTextBox, call_routines 15
 // and 16) and the card dispenser's duels (CardDuel, engine routine 265).
 struct StoryCounterScreens {
   CardShopScreen* cardShop = nullptr;
+  CardMarketScreen* cardMarket = nullptr;
   MeritShopScreen* meritShop = nullptr;
   MoneyBoxScreen* moneyBox = nullptr;
   StoryCardDuel* cardDuel = nullptr;

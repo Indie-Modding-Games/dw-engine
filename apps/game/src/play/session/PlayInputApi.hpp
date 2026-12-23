@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 
@@ -115,6 +116,8 @@ public:
   // A co-op guest's own partner (#451): the egg choice after the last life follows the guest's
   // variant, as in its own game, not the host's.
   void followOwnVariant(const game::modes::GameMode* own);
+  // A co-op guest plays the options that change the game as its host does.
+  void followHostOptions(std::span<const game::modes::OptionPin> host);
   void changeBattleSystem(std::string_view name);
   // Whether the session autosaves (the autosave option, GameRuleOptions).
   void setAutosaveEnabled(bool on);

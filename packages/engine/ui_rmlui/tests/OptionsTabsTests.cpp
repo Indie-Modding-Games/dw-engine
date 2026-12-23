@@ -35,7 +35,7 @@ TEST_CASE("the options key's start page opens the pause menu on its options, and
     CHECK(screen.ui->elementHasClass(Menu, "page-main", "hidden"));
     // On its first tab, its first row: confirming at once changes no option.
     CHECK(screen.ui->elementHasClass(Menu, "tab-game", "selected"));
-    CHECK(screen.ui->focusedElementId(Menu) == "walk-control");
+    CHECK(screen.ui->focusedElementId(Menu) == "style");
     CHECK(screen.ui->elementShown(Menu, "menu-tabs"));
     std::ignore = screen.ui->takeCommands();
     for (const platform::KeyCode confirm : {input::keys::Return, input::keys::Space}) {
@@ -210,7 +210,7 @@ TEST_CASE("a list scrolled down starts the next tab and the next opening at its 
   screen.ui->hide(Menu);
   screen.frames(2);
   openOnOptions(screen);
-  firstRowShown("walk-control");
+  firstRowShown("style");
 }
 
 } // namespace dwe::ui::optionstest

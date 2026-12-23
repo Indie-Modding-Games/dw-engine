@@ -69,7 +69,9 @@ core::Result<LuaListing> readLuaModule(std::string_view code, const LuaLineMap* 
 // locals that only name story's own (`local story <const> = story`, `local ENDED <const> =
 // story.ENDED`) or a number (`local Whamon <const> = 5`, which the patch's code gets as the number)
 // and, once, `local routines = {}`, after which go the patch's private routines
-// (`function routines.<name>() ... end`, no parameters, the body of a module's routine); then
+// (`function routines.<name>() ... end`, no parameters, the body of a module's routine); its local
+// functions (`local function <name>(a, b) ... end`), whose parameters take values known before the
+// script runs: numbers, texts and the options of a choice; then
 // `return { script = <id>, sections = { [<id>] = function(original) ... end } }`. In a section,
 // `original()` is called as a routine is (`return original()`, `if original() == ENDED then return
 // ENDED end`) and nothing else of `original`; a private routine has no `original`. In both,
@@ -82,9 +84,11 @@ struct LuaPatchSection {
   std::size_t line = 0; // the patch's line where the body starts
 };
 
-// A patch's private routine: `function routines.<name>() <body> end`.
+// A patch's private routine: `function routines.<name>() <body> end`, or `local function
+// <name>(<parameters>) <body> end`, whose calls the patch's code gets as routines.<name>(...).
 struct LuaPatchRoutine {
   std::string name;
+  std::vector<std::string> parameters;
   std::string body;
   std::size_t line = 0; // the patch's line where the body starts
 };

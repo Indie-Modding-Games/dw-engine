@@ -21,6 +21,9 @@ del `pack.yaml`), que lee `loadClimateRules`.
 - `fade_seconds` (8): segundos reales que tarda en fundirse un cambio.
 - `no_weather`: mapas sin clima (patrones con `*` al final; los mapas de un pack van con su prefijo, `pack:map01`). Además, ningún mapa con hora fija (interiores, cuevas,
   edificios, la arena del torneo) tiene clima, lo liste o no una zona.
+- Un mapa también puede nombrar su zona en su propia entrada de `data/maps.yaml` (`climate: <id de la zona>`), por
+  encima de las listas de aquí: un paquete da clima a sus mapas sin sustituir este fichero. Un nombre que ninguna zona
+  tiene es un aviso y deja el mapa sin clima.
 - `areas`: zonas con sus mapas y pesos (`clear`, `cloudy`, `light_rain`, `heavy_rain`, `light_snow`, `heavy_snow`,
   `fog`, `storm`, `wind`; el que falta no sale nunca), sus vecinas (`neighbours`, ver Frentes) y qué lleva su viento
   (`wind`: `leaves`, hojas, por defecto, o `dust`, polvo, en las zonas secas). Todos los mapas de una zona comparten clima, así que no cambia al pasar de un mapa a

@@ -156,6 +156,9 @@ core::Result<void> applySpeciesExtra(const SpeciesExtra& extra, assets::RaiseTab
     if (patch.raise->energyCap) {
       row.energyCap = *patch.raise->energyCap;
     }
+    if (patch.raise->energyThreshold) {
+      row.energyThreshold = *patch.raise->energyThreshold;
+    }
     if (patch.raise->energyUsage) {
       row.energyUsage = *patch.raise->energyUsage;
     }

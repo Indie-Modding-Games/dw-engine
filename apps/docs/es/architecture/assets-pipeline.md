@@ -182,7 +182,11 @@ Qué comprueba:
    la fuente, así que un paquete cocinado que convirtió un fondo de mapa a KTX2 no pasa; cada `.glb` por `parseModel`
    (piel, pesos, articulaciones y `extras` de los clips), cada `map/<id>/data` por `parseMapDocument` y `data/maps` por
    `parseMapTable`, que no admiten claves de más ni de menos. Un fallo se informa con el ID del asset y el motivo.
-8. **Carpetas de especies:** una carpeta de paquete que trae carpetas `species/<id>/` las lee una a una como el juego
+8. **Rulesets:** cada ruleset de la pila se carga con sus secciones, y las tablas de especies, crianza, evolución,
+   movimientos y objetos se leen con sus parches, así que un parche de una entrada que la tabla no tiene es un problema
+   aquí y no solo cuando el juego deja el paquete fuera. Necesita las tablas de la base: sin ellas
+   (`--with <contenido>/base`) se salta.
+9. **Carpetas de especies:** una carpeta de paquete que trae carpetas `species/<id>/` las lee una a una como el juego
    lee las carpetas de especies del launcher (`species::SpeciesPacks`, [instalar](../modding/species.md#instalar)): su
    `species.yaml` y sus textos, sus ficheros, el esqueleto de su contrato y las especies que `requires` entre las de la
    misma carpeta `species/`. Cada una que el juego dejaría fuera es un problema, con el motivo; el resumen cuenta las

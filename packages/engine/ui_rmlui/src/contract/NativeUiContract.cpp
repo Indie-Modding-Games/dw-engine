@@ -107,6 +107,8 @@ constexpr std::array NativeContract{
            "Its box in dp from the window's corner: left, top, width and height."),
     native("Element", "Element:pixel_ratio", NumberValue, "(): number",
            "The window's pixels in one dp, to put a box on whole pixels."),
+    native("Element", "Element:text_width", NumberValue, "(text: string): number",
+           "How wide a text would be in its font, in letters' sizes (em)."),
     native("Element", "Element:focus", NoValue, "()", "Gives it the focus."),
     native("Element", "Element:has_focus", BooleanValue, "(): boolean",
            "Whether it has the focus."),

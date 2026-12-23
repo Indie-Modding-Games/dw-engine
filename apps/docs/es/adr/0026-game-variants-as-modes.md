@@ -37,6 +37,9 @@ describe en [Variantes de juego](../architecture/game-variants.md).
   opciones de gráficos o de interfaz necesitaría más trabajo. El estilo del globo de necesidades es la única opción de
   interfaz que un modo puede fijar, porque la partida también lo publica desde su propia configuración (el modo clásico
   deja `classic`).
+- El aspecto del original o el renovado no es una variante sino una opción del jugador, fila a fila, en todos los modos
+  ([Clásico o Retail](../architecture/game-variants.md#clasico-o-retail)): el estilo que está sobre las filas se calcula de
+  ellas y no fija nada, y el arte nuevo llega en su propio pack, que deja el del original en su sitio.
 
 ## Alternativas descartadas
 

@@ -8,6 +8,7 @@ UserConfig UserConfig::read(const Options& options, bool kept) {
   UserConfig config;
   config.file = kept ? userSettingsFile() : std::nullopt;
   config.settings = config.file ? loadUserSettings(*config.file) : UserSettings{};
+  markStylesTold(config.settings);
   if (std::error_code missing; config.file && std::filesystem::exists(*config.file, missing) &&
                                migrateDevOptions(config.settings)) {
     config.save();

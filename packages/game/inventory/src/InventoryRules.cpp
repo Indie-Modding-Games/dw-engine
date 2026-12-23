@@ -424,7 +424,8 @@ core::Result<InventoryRules> parseInventoryRules(const ruleset::Section& section
   YamlReader reader;
   const YamlNode& root = section.node;
   if (!reader.expectKeys(root, "the inventory section",
-                         {"bag", "money", "sort", "use", "defeat", "shop", "effects"})) {
+                         {"bag", "money", "sort", "use", "defeat", "shop", "effects"},
+                         {"fair_trades"})) {
     return std::unexpected{reader.error(section.file)};
   }
   InventoryRules rules{.bag = readBag(reader, reader.field(root, "bag")),
@@ -433,6 +434,7 @@ core::Result<InventoryRules> parseInventoryRules(const ruleset::Section& section
                        .use = readUse(reader, reader.field(root, "use")),
                        .defeatLostPercent = 0,
                        .shop = readShop(reader, reader.field(root, "shop")),
+                       .fairTrades = readFairTrades(reader, root.find("fair_trades")),
                        .effects = readEffects(reader, reader.field(root, "effects"))};
   const YamlNode& money = reader.field(root, "money");
   if (reader.expectKeys(money, "money", {"max"})) {

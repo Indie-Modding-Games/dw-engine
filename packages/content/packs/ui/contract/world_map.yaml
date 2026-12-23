@@ -8,7 +8,7 @@ entries:
   - kind: Command
     name: "world_map_action"
     value: Text
-    summary: "A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen."
+    summary: "A button the player pressed: up, down, left, right, confirm, cancel (a step back, closing the map at the last one) or menu (closes it); the game moves the screen."
   - kind: Setting
     name: "world_map.revision"
     value: Number
@@ -170,3 +170,579 @@ entries:
     value: Boolean
     tiers: [T1, T2, T3]
     summary: "Whether this player may go to that one now."
+  - kind: Command
+    name: "world_map_tool"
+    value: Text
+    summary: "A tool of the map: zoom_in, zoom_out, home, filters, search, legend, goal, friend, enter, close_card or clear_goal."
+  - kind: Command
+    name: "world_map_level"
+    value: Number
+    number: int
+    summary: "Goes to a level of the map: 0 the world, 1 the island, 2 a zone."
+  - kind: Command
+    name: "world_map_filter"
+    value: Number
+    number: int
+    summary: "Switches a row of the filters on or off."
+  - kind: Command
+    name: "world_map_way"
+    value: Number
+    number: int
+    summary: "Shows the way to an exit of the card's place, by its row."
+  - kind: Command
+    name: "world_map_result"
+    value: Number
+    number: int
+    summary: "Goes to a place the search found, by its row."
+  - kind: Command
+    name: "world_map_write"
+    value: Text
+    summary: "Writes a letter in the search; an empty text takes the last one back."
+  - kind: Command
+    name: "world_map_player"
+    value: Number
+    number: int
+    summary: "Goes to where a player of the co-op game is on the map, by their row."
+  - kind: Setting
+    name: "world_map.level"
+    value: Text
+    text: enum
+    set: world_map_level
+    tiers: [T1, T2, T3]
+    summary: "What the map shows: the lands, the zones of one or the places of a zone."
+  - kind: Setting
+    name: "world_map.world"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether there is more than one land to see."
+  - kind: Setting
+    name: "world_map.land_key"
+    value: Text
+    text: key
+    tiers: [T1, T2, T3]
+    summary: "The text key of the land the player is on."
+  - kind: Setting
+    name: "world_map.zone_key"
+    value: Text
+    text: key
+    tiers: [T1, T2, T3]
+    summary: "The text key of the zone in view; empty when the player has not been there."
+  - kind: Setting
+    name: "world_map.view_revision"
+    value: Number
+    number: int
+    rate: frame
+    tiers: [T1, T2, T3]
+    summary: "Goes up each time the names or the marks over the map change; world_map.pan_x and pan_y move them all."
+  - kind: Setting
+    name: "world_map.top"
+    value: Number
+    unit: px
+    rate: frame
+    tiers: [T1, T2, T3]
+    summary: "How far down the document the map starts; under zero with the menus in a panel of their own."
+  - kind: Setting
+    name: "world_map.pan_x"
+    value: Number
+    unit: px
+    rate: frame
+    tiers: [T1, T2, T3]
+    summary: "Where the corner of the chart is, across the screen: the names and marks go from there."
+  - kind: Setting
+    name: "world_map.pan_y"
+    value: Number
+    unit: px
+    rate: frame
+    tiers: [T1, T2, T3]
+    summary: "Where the corner of the chart is, down the screen."
+  - kind: Setting
+    name: "world_map.labels"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "How many names the map shows."
+  - kind: Setting
+    name: "world_map.label.<n>.name"
+    value: Text
+    text: key
+    tiers: [T1, T2, T3]
+    summary: "The text key of a name."
+  - kind: Setting
+    name: "world_map.label.<n>.zone"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether it names a zone."
+  - kind: Setting
+    name: "world_map.label.<n>.x"
+    value: Number
+    unit: px
+    rate: frame
+    tiers: [T1, T2, T3]
+    summary: "Where its middle is, across from the chart's corner."
+  - kind: Setting
+    name: "world_map.label.<n>.y"
+    value: Number
+    unit: px
+    rate: frame
+    tiers: [T1, T2, T3]
+    summary: "Where its middle is, down from the chart's corner."
+  - kind: Setting
+    name: "world_map.label.<n>.size"
+    value: Number
+    unit: px
+    rate: frame
+    tiers: [T1, T2, T3]
+    summary: "How tall its letters are."
+  - kind: Setting
+    name: "world_map.label.<n>.dim"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether what the player looks for leaves it out."
+  - kind: Setting
+    name: "world_map.badges"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "How many services the map marks over its points."
+  - kind: Setting
+    name: "world_map.badge.<n>.service"
+    value: Text
+    text: enum
+    set: world_map_service
+    tiers: [T1, T2, T3]
+    summary: "The service a badge stands for."
+  - kind: Setting
+    name: "world_map.badge.<n>.x"
+    value: Number
+    unit: px
+    rate: frame
+    tiers: [T1, T2, T3]
+    summary: "Where its middle is, across from the chart's corner."
+  - kind: Setting
+    name: "world_map.badge.<n>.y"
+    value: Number
+    unit: px
+    rate: frame
+    tiers: [T1, T2, T3]
+    summary: "Where its middle is, down from the chart's corner."
+  - kind: Setting
+    name: "world_map.badge.<n>.found"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether it is one the player looks for."
+  - kind: Setting
+    name: "world_map.partner"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "The species of the player's partner, whose portrait marks where the player is; empty for none."
+  - kind: Setting
+    name: "world_map.me_key"
+    value: Text
+    text: key
+    tiers: [T1, T2, T3]
+    summary: "The text key of where the player is, as the level names it."
+  - kind: Setting
+    name: "world_map.me_full"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether the player's plate says it whole; it shrinks to the name after a while."
+  - kind: Setting
+    name: "world_map.me_plate"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether the player's plate shows: not while the pointed point's takes its place or no side of the mark is free."
+  - kind: Setting
+    name: "world_map.me_plate_x"
+    value: Number
+    unit: px
+    rate: frame
+    tiers: [T1, T2, T3]
+    summary: "Where the player's plate goes, across from the chart's corner: its top left corner, on the free side of the mark."
+  - kind: Setting
+    name: "world_map.me_plate_y"
+    value: Number
+    unit: px
+    rate: frame
+    tiers: [T1, T2, T3]
+    summary: "Where the player's plate goes, down from the chart's corner: its top left corner, on the free side of the mark."
+  - kind: Setting
+    name: "world_map.me_x"
+    value: Number
+    unit: px
+    rate: frame
+    tiers: [T1, T2, T3]
+    summary: "Where the player is, across from the chart's corner."
+  - kind: Setting
+    name: "world_map.me_y"
+    value: Number
+    unit: px
+    rate: frame
+    tiers: [T1, T2, T3]
+    summary: "Where the player is, down from the chart's corner."
+  - kind: Setting
+    name: "world_map.goal"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether the player has set a goal."
+  - kind: Setting
+    name: "world_map.goal_x"
+    value: Number
+    unit: px
+    rate: frame
+    tiers: [T1, T2, T3]
+    summary: "Where the goal is, across from the chart's corner."
+  - kind: Setting
+    name: "world_map.goal_y"
+    value: Number
+    unit: px
+    rate: frame
+    tiers: [T1, T2, T3]
+    summary: "Where the goal is, down from the chart's corner."
+  - kind: Setting
+    name: "world_map.plate"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether a plate tells of the pointed point: not when its card is open or there is no room."
+  - kind: Setting
+    name: "world_map.plate_x"
+    value: Number
+    unit: px
+    rate: frame
+    tiers: [T1, T2, T3]
+    summary: "Where it goes, across from the chart's corner: its top left corner, clear of the panels."
+  - kind: Setting
+    name: "world_map.plate_y"
+    value: Number
+    unit: px
+    rate: frame
+    tiers: [T1, T2, T3]
+    summary: "Where it goes, down from the chart's corner: its top left corner, clear of the panels."
+  - kind: Setting
+    name: "world_map.plate_key"
+    value: Text
+    text: key
+    tiers: [T1, T2, T3]
+    summary: "The text key of the pointed point's name; empty when it is not known."
+  - kind: Setting
+    name: "world_map.plate_note"
+    value: Text
+    text: enum
+    set: world_map_note
+    tiers: [T1, T2, T3]
+    summary: "What is told under the name."
+  - kind: Setting
+    name: "world_map.plate_done"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "How many of its places, or of its zones, the player has been to."
+  - kind: Setting
+    name: "world_map.plate_total"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "How many it has."
+  - kind: Setting
+    name: "world_map.plate_services"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "The services the player knows there, with commas between."
+  - kind: Setting
+    name: "world_map.plate_of"
+    value: Text
+    text: key
+    tiers: [T1, T2, T3]
+    summary: "The text key of the place it lies under or inside, or of its zone; empty for none."
+  - kind: Setting
+    name: "world_map.card"
+    value: Text
+    text: enum
+    set: world_map_card
+    tiers: [T1, T2, T3]
+    summary: "What the open card tells of."
+  - kind: Setting
+    name: "world_map.card_key"
+    value: Text
+    text: key
+    tiers: [T1, T2, T3]
+    summary: "The text key of the card's name; empty when it is not known."
+  - kind: Setting
+    name: "world_map.card_note"
+    value: Text
+    text: enum
+    set: world_map_note
+    tiers: [T1, T2, T3]
+    summary: "What is told under the name."
+  - kind: Setting
+    name: "world_map.card_done"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "How many of its places, or of its zones, the player has been to."
+  - kind: Setting
+    name: "world_map.card_total"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "How many it has."
+  - kind: Setting
+    name: "world_map.card_services"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "The services the player knows there, with commas between."
+  - kind: Setting
+    name: "world_map.card_of"
+    value: Text
+    text: key
+    tiers: [T1, T2, T3]
+    summary: "The text key of the place it lies under or inside, or of its zone; empty for none."
+  - kind: Setting
+    name: "world_map.card_about"
+    value: Text
+    text: key
+    tiers: [T1, T2, T3]
+    summary: "The text key of the card's description; empty for none."
+  - kind: Setting
+    name: "world_map.card_maps"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "How many maps the card's place has."
+  - kind: Setting
+    name: "world_map.card_goal"
+    value: Text
+    text: enum
+    set: world_map_goal
+    tiers: [T1, T2, T3]
+    summary: "What the card's goal button does."
+  - kind: Setting
+    name: "world_map.card_enter"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether the card has a button to go in."
+  - kind: Setting
+    name: "world_map.card_player"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "The row of the player of the co-op game who is there; -1 for none."
+  - kind: Setting
+    name: "world_map.card_bird"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether the bird flies to the card's place."
+  - kind: Setting
+    name: "world_map.ways"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "How many exits the card's place has."
+  - kind: Setting
+    name: "world_map.way.<n>.name"
+    value: Text
+    text: key
+    tiers: [T1, T2, T3]
+    summary: "The text key of where an exit leads; empty when it is not known."
+  - kind: Setting
+    name: "world_map.way.<n>.kind"
+    value: Text
+    text: enum
+    set: world_map_way
+    tiers: [T1, T2, T3]
+    summary: "How the exit goes."
+  - kind: Setting
+    name: "world_map.way.<n>.side"
+    value: Text
+    text: enum
+    set: world_map_side
+    tiers: [T1, T2, T3]
+    summary: "The side it leaves by."
+  - kind: Setting
+    name: "world_map.route"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether there is a way to the goal."
+  - kind: Setting
+    name: "world_map.route_key"
+    value: Text
+    text: key
+    tiers: [T1, T2, T3]
+    summary: "The text key of the goal's name; empty when it is not known."
+  - kind: Setting
+    name: "world_map.route_steps"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "How many screens away the goal is."
+  - kind: Setting
+    name: "world_map.route_kinds"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "The ways the route takes other than on foot, with commas between."
+  - kind: Setting
+    name: "world_map.filters_open"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether the filters are open."
+  - kind: Setting
+    name: "world_map.filters"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "How many filters there are."
+  - kind: Setting
+    name: "world_map.filter.<n>.id"
+    value: Text
+    text: enum
+    set: world_map_service
+    tiers: [T1, T2, T3]
+    summary: "What a filter looks for."
+  - kind: Setting
+    name: "world_map.filter.<n>.count"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "How many of the places the player knows have it."
+  - kind: Setting
+    name: "world_map.filter.<n>.on"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether it is on."
+  - kind: Setting
+    name: "world_map.filter.<n>.focus"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether the keys are on it."
+  - kind: Setting
+    name: "world_map.search_open"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether the search is open."
+  - kind: Setting
+    name: "world_map.search_text"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "What the player wrote in the search."
+  - kind: Setting
+    name: "world_map.results"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "How many places the search found."
+  - kind: Setting
+    name: "world_map.result.<n>.name"
+    value: Text
+    text: key
+    tiers: [T1, T2, T3]
+    summary: "The text key of a place it found."
+  - kind: Setting
+    name: "world_map.result.<n>.zone"
+    value: Text
+    text: key
+    tiers: [T1, T2, T3]
+    summary: "The text key of its zone; empty when it is a zone."
+  - kind: Setting
+    name: "world_map.result.<n>.focus"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether the keys are on it."
+  - kind: Setting
+    name: "world_map.letters"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "How many letters are shown to write with the pad: those that may come next."
+  - kind: Setting
+    name: "world_map.letter.<n>.text"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "One of the letters; it may be a space."
+  - kind: Setting
+    name: "world_map.letter.<n>.focus"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether the pad is on it."
+  - kind: Setting
+    name: "world_map.legend_open"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether the legend is open."
+  - kind: Setting
+    name: "world_map.below"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether some place lies below another one, for the legend."
+  - kind: Setting
+    name: "world_map.notice"
+    value: Text
+    text: key
+    tiers: [T1, T2, T3]
+    summary: "The text key of a line to show for a moment."
+  - kind: Setting
+    name: "world_map.notices"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "How many of those there have been."
+  - kind: Setting
+    name: "world_map.names"
+    value: Number
+    number: int
+    tiers: [T1, T2, T3]
+    summary: "How many names the document measures (world_map.names)."
+  - kind: Setting
+    name: "world_map.name.<n>.id"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "The id of a zone, a place or a service."
+  - kind: Setting
+    name: "world_map.name.<n>.key"
+    value: Text
+    text: key
+    tiers: [T1, T2, T3]
+    summary: "The text key of its name."
+  - kind: Setting
+    name: "world_map.player.<n>.partner"
+    value: Text
+    tiers: [T1, T2, T3]
+    summary: "The species of the player's partner; empty when it is not known."
+  - kind: Setting
+    name: "world_map.player.<n>.shown"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether the map shows where the player is at this level."
+  - kind: Setting
+    name: "world_map.player.<n>.picked"
+    value: Boolean
+    tiers: [T1, T2, T3]
+    summary: "Whether confirm goes to that player."
+  - kind: Setting
+    name: "world_map.player.<n>.left"
+    value: Number
+    unit: px
+    rate: frame
+    tiers: [T1, T2, T3]
+    summary: "Where the player is, across from the chart's corner."
+  - kind: Setting
+    name: "world_map.player.<n>.top"
+    value: Number
+    unit: px
+    rate: frame
+    tiers: [T1, T2, T3]
+    summary: "Where the player is, down from the chart's corner."
+  - kind: Report
+    name: "world_map.names"
+    value: Text
+    summary: "The names the game asks for, a line each: its id, how wide it is in letters' sizes and its text, with tabs between."
+  - kind: Report
+    name: "world_map.look"
+    value: Text
+    summary: "The skin's colours for what the game draws of the map: accent, ring, road, road_edge and sea as rrggbbaa, then saturation, contrast and the size of the names, with spaces between."
+  - kind: Report
+    name: "world_map.panels"
+    value: Text
+    summary: "The ids of the panels over the map, with spaces between: the pointer is theirs over them."
+  - kind: Report
+    name: "world_map.fingers"
+    value: Text
+    summary: "`own` when the document has every button a finger needs, the close one too: the touch controls hide over it."

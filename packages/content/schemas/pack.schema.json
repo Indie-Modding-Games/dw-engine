@@ -32,6 +32,15 @@
       "type": "string",
       "pattern": "^(0|[1-9][0-9]*)\\.(x|0|[1-9][0-9]*)$"
     },
+    "style": {
+      "description": "The art style the pack brings: its images are drawn in place of the game's, under the same ids, only while the player's option of that name is on Retail. map_art has the backgrounds of whole maps (every time of day the map has) and its pictures for the options screen in style/map_art/.",
+      "enum": ["map_art"]
+    },
+    "expansion": {
+      "description": "Whether the pack adds to the adventure (story, maps, rules). A saved game can then be played without the expansions it was not written with; a pack that does not say so is there for every saved game.",
+      "type": "boolean",
+      "default": false
+    },
     "dependencies": {
       "description": "Packs that must be mounted too, at least at the given version, in the same layer or a lower one.",
       "type": "array",

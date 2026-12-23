@@ -46,6 +46,9 @@ static_assert(VisibilityByKind.size() == std::to_underlying(ControlKind::FanItem
 } // namespace
 
 bool controlVisible(const Control& control, const ControlScene& scene) {
+  if (scene.ownButtons && !scene.inPanel) {
+    return false;
+  }
   return VisibilityByKind.at(std::to_underlying(control.kind))(control, scene);
 }
 

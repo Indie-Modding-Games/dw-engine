@@ -185,6 +185,10 @@ struct MapBackgroundReplacement {
   std::vector<Image> variants;
 };
 
+// Which backgrounds a map is drawn with: the game's own, or those of the packs of the map_art style
+// where they have the map.
+enum class MapArt : std::uint8_t { Classic, Retail };
+
 // Everything a map draws, read from its extracted files.
 struct MapImages {
   // The background's palette indices, the same for every variant: MapTileSize pixels per tile of
@@ -197,7 +201,8 @@ struct MapImages {
   // after every entry is uploaded.
   std::vector<MapTexturePage> pages;
   MapSpriteSheet sprites;
-  // When a pack of Layer::User has an image of a background variant that fits it.
+  // When a pack of Layer::User has an image of a background variant that fits it, or else when the
+  // renewed art is chosen and has the whole map.
   std::optional<MapBackgroundReplacement> replacement;
 };
 
@@ -208,6 +213,10 @@ struct MapImages {
 // warning in the log, the game's image drawn instead. Fails when a background is not the size of
 // the document's tiles, the variants differ in size or pixels, or a texture entry does not fit in
 // the map's part of VRAM (MapVramLayout::FirstPageX to the right edge, rows 0 to MapPageTexels).
-core::Result<MapImages> loadMapImages(const VirtualFileSystem& vfs, const MapDocument& document);
+//
+// The renewed art goes through the same replacement, under the player's images, and only whole: a
+// map it lacks a variant of, or has one that does not fit, is drawn with the game's.
+core::Result<MapImages> loadMapImages(const VirtualFileSystem& vfs, const MapDocument& document,
+                                      MapArt art = MapArt::Classic);
 
 } // namespace dwe::assets

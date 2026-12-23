@@ -13,8 +13,8 @@ namespace dwe::ui {
 // each. TabPrevious and TabNext switch the tabs of a page that has them (the options' Q and E, the
 // pad's shoulders); a page without tabs ignores them. The battle's quick steps (the Folder stance
 // commands, the techniques' slots and the next foe) reach only the battle screen's own handler, and
-// the card duel's (charge, new hand, look at a card, its menu) only its table's: the other
-// documents ignore them (apps/docs/architecture/controls.md).
+// the card duel's (charge, new hand, look at a card, its menu) only its table's, and the world
+// map's tools only its own: the other documents ignore them (apps/docs/architecture/controls.md).
 enum class NavCommand : std::uint8_t {
   Up,
   Down,
@@ -36,7 +36,16 @@ enum class NavCommand : std::uint8_t {
   CardCharge,
   CardRedraw,
   CardLook,
-  CardMenu
+  CardMenu,
+  MapZoomIn,
+  MapZoomOut,
+  MapHome,
+  MapGoal,
+  MapFilters,
+  MapSearch,
+  MapLegend,
+  MapFriend,
+  MapBack
 };
 
 // The action of each step: the menus use the same actions as the game, so rebinding them rebinds

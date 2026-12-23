@@ -31,7 +31,7 @@ protocols:
       Co-op play between a host and up to three guests (apps/docs/architecture/multiplayer.md). Kinds below 0x60
       belong to versus (0x10-0x14) and the lockstep (0x40, 0x41); a kind in this range that names no message is
       another version's and is ignored.
-    version: 25
+    version: 26
     history: >
       3: co-op battles (#363). 4: the owner's player states, the host's corrections and the roster (#353, #354,
       #355). 5: the shared world's interactions (#357). 6: both partners fight together (#351, #361). 7: rooms of up
@@ -44,6 +44,7 @@ protocols:
       scoops (#461), the Folder starting stance (#406). 18: free roam's map leads (#450). 20: the lobby's free roam.
       21: teleport counts in the entity and player states (#439). 22: the species catalog's hash in the hello.
       23: a fighter's equipped moves carry the fourth technique's place. 24: the plate's stance delay's seconds. 25: a player's name told after the hello (#499).
+      26: the host's game options in the lobby.
 
     constants:
       - TeleportWrap: std::uint8_t 32
@@ -68,6 +69,8 @@ protocols:
       - MaxProfileBytes: std::size_t MaxProfileChunkBytes*MaxProfileChunks
       - MaxRosterText: std::size_t 64
         doc: A roster name or partner species longer than this is damaged.
+      - MaxHostOptions: std::size_t 32
+        doc: The options of the game a lobby may name.
       - MaxBattleEnemies: std::size_t 3
         doc: >
           A battle's fighters and figures are few: the partner, up to three enemies and the other players' partners,
@@ -1154,6 +1157,12 @@ protocols:
           name: text len=MaxRosterText
           state: SeatState
 
+      - struct: HostOption
+        doc: One of the game's options as the host plays it (its name in the UI API, its value as text).
+        fields:
+          name: text len=MaxRosterText
+          value: text len=MaxRosterText
+
       - struct: Lobby
         samples:
           seats: std::vector<LobbySeat>{LobbySeat{.id = HostPlayerId, .name = "host", .state = SeatState::Ready}}
@@ -1169,12 +1178,14 @@ protocols:
           open: bool init=true since=10
           difficulty: CoopDifficulty init=CoopDifficulty::Standard since=12
           roam: CoopRoam since=20
+          options: list<HostOption> items=MaxHostOptions unique=name since=26
         notes:
           capacity: How many players the room seats, host included (2 to MaxPlayers).
           seats: The host first, then the guests by id.
           playing: >
             The game is under way (#356): a guest that picks its save joins it at once. `open`: the host takes new
             players while it plays (a returning one gets in either way).
+          options: The options that change the game, which a guest plays with while it is in the host's world.
 
       - struct: SyncWatch
         kind: "0xA1"

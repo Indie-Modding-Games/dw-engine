@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "MedalGridSettings.hpp"
+#include "core/settings/OptionContents.hpp"
 
 namespace dwe::app {
 
@@ -60,15 +61,21 @@ void publishGoals(ui::Ui& ui, std::size_t at, const session::MedalGoals& goals) 
   ui.setSetting(medalKey(at, "tint"), goals.tint);
 }
 
+// Whether an on/off setting is on, or not there.
+bool isOn(const ui::Ui& ui, std::string_view name) {
+  const ui::UiValue value = ui.setting(name);
+  const bool* on = std::get_if<bool>(&value);
+  return on == nullptr || *on;
+}
+
 } // namespace
 
 std::vector<std::size_t> offeredMedals(const assets::MedalTable& table, const ui::Ui& ui) {
   std::vector<std::size_t> offered;
   for (std::size_t at = 0; at < table.medals.size(); ++at) {
     const std::string& option = table.medals[at].option;
-    const ui::UiValue value = option.empty() ? ui::UiValue{} : ui.setting(option);
-    const bool* on = std::get_if<bool>(&value);
-    if (on == nullptr || *on) {
+    if (option.empty() ||
+        (isOn(ui, option) && isOn(ui, std::string{OptionsAvailablePrefix} + option))) {
       offered.push_back(at);
     }
   }

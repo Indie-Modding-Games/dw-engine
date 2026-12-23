@@ -48,6 +48,8 @@ capas y lo que puede usar cada una están en las [reglas de dependencias](../arc
 | [curling](game/curling.md) | El juego de las piedras sobre el hielo: deslizamiento, choques, puntos y el rival |
 | [shop_job](game/shop_job.md) | El trabajo en la tienda del cañón mejorado (opción): la fila de clientes, el regateo y las pagas |
 | [card_duel](game/card_duel.md) | Las reglas del duelo de cartas: turnos, batalla, evolución, puntos, el lenguaje de efectos y el rival de la computadora |
+| [card_market](game/card_market.md) | Las tiendas de cartas por sobres: qué traen, la tirada y su suerte, las tiendas, las copias de más y la colección |
+| [world_chart](game/world_chart.md) | El mapa del mundo sin su pantalla: lugares, caminos, lo conocido, la cámara, los nombres y las rutas |
 | [versus](game/versus.md) | El versus en línea: identidad, serie, alineaciones y resultados entre dos máquinas en lockstep |
 | [story](game/story.md) | El estado de la historia y el runtime de los scripts de eventos |
 | [save](game/save.md) | Partidas guardadas versionadas, ranuras y autoguardado |

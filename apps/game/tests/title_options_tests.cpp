@@ -32,8 +32,8 @@
 namespace dwe::app {
 namespace {
 
-// The developer menu's switch: no tab of the page shows it.
-constexpr contract::OptionId DeveloperSwitch = contract::OptionId::FreeExploration;
+// No tab of the page shows them: the developer menu's switch, and the prices Classic Enhanced sets.
+constexpr std::array Rowless{contract::OptionId::FreeExploration, contract::OptionId::FairTrades};
 
 // The page's row of a setting: its name with dashes.
 std::string rowOf(contract::OptionId option) {
@@ -105,7 +105,7 @@ TEST_CASE("every game option's row on the title's options page changes and saves
     title.menu.ui->update();
     for (const GameToggle& toggle : GameToggles) {
       const std::string row = rowOf(toggle.option);
-      if (toggle.option == DeveloperSwitch) {
+      if (std::ranges::contains(Rowless, toggle.option)) {
         CHECK_FALSE(title.menu.ui->elementShown("pause_menu", row));
       }
       if (!title.menu.ui->elementShown("pause_menu", row)) {
@@ -126,11 +126,11 @@ TEST_CASE("every game option's row on the title's options page changes and saves
       changed.push_back(toggle.option);
     }
   }
-  // Each one but the developer switch is on one of the tabs, and each one is saved flipped.
-  CHECK(changed.size() == GameToggles.size() - 1);
+  // Each one with a row is on one of the tabs, and each one is saved flipped.
+  CHECK(changed.size() == GameToggles.size() - Rowless.size());
   const UserSettings saved = loadUserSettings(title.file);
   for (const GameToggle& toggle : GameToggles) {
-    if (toggle.option == DeveloperSwitch) {
+    if (std::ranges::contains(Rowless, toggle.option)) {
       continue;
     }
     CAPTURE(contract::optionName(toggle.option));

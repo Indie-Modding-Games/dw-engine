@@ -128,8 +128,8 @@ void CalendarAdapter::startNewDays(std::int32_t days) {
       return;
     }
   }
-  if (newDayListener_) {
-    newDayListener_(days);
+  for (const auto& listener : newDayListeners_) {
+    listener(days);
   }
 }
 

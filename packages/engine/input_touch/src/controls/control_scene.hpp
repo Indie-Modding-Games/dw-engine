@@ -10,6 +10,7 @@ namespace dwe::input::touch {
 struct ControlScene {
   bool careShown;
   bool battle;
+  bool ownButtons;
   bool inPanel;
   bool panelMenu;
   bool fanOpen;

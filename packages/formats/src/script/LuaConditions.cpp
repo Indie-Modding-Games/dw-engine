@@ -22,7 +22,7 @@ constexpr std::array<std::string_view, 6> CompareOperators = {"==", "~=", ">=", 
 // The comparison that holds when one does not: eq/ne, ge/lt, le/gt.
 constexpr std::array<std::size_t, 6> NegatedCompare = {1, 0, 5, 4, 3, 2};
 
-bool isTest(const LuaExpression& expression) {
+bool isSingle(const LuaExpression& expression) {
   const LuaExpression& inner = unwrap(expression);
   return inner.kind != LuaExpression::Kind::And && inner.kind != LuaExpression::Kind::Or;
 }
@@ -188,10 +188,10 @@ void StoryCalls::flatten(const LuaExpression& expression, Combine combine,
   const Combine joined = inner.kind == LuaExpression::Kind::And ? Combine::And : Combine::Or;
   const LuaExpression& lhs = inner.operands[0];
   const LuaExpression& rhs = inner.operands[1];
-  if (isTest(rhs)) {
+  if (isSingle(rhs)) {
     flatten(lhs, combine, entries);
     flatten(rhs, joined, entries);
-  } else if (isTest(lhs)) {
+  } else if (isSingle(lhs)) {
     flatten(rhs, combine, entries);
     flatten(lhs, joined, entries);
   } else {

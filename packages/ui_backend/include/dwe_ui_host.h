@@ -21,7 +21,7 @@ extern "C" {
  * The ABI is this header: a major breaks layout or meaning, a minor only appends. The contract's
  * own version (ui_api) is a different axis: what the game publishes, not how it is passed. */
 #define DWE_UI_ABI_MAJOR 1
-#define DWE_UI_ABI_MINOR 4
+#define DWE_UI_ABI_MINOR 5
 #define DWE_UI_ABI_PACK(major, minor) (((uint32_t)(major) << 16) | (uint32_t)(minor))
 #define DWE_UI_ABI DWE_UI_ABI_PACK(DWE_UI_ABI_MAJOR, DWE_UI_ABI_MINOR)
 
@@ -132,7 +132,17 @@ enum {
   DWE_UI_NAV_CARD_CHARGE,
   DWE_UI_NAV_CARD_REDRAW,
   DWE_UI_NAV_CARD_LOOK,
-  DWE_UI_NAV_CARD_MENU
+  DWE_UI_NAV_CARD_MENU,
+  /* ABI 1.5 */
+  DWE_UI_NAV_MAP_ZOOM_IN,
+  DWE_UI_NAV_MAP_ZOOM_OUT,
+  DWE_UI_NAV_MAP_HOME,
+  DWE_UI_NAV_MAP_GOAL,
+  DWE_UI_NAV_MAP_FILTERS,
+  DWE_UI_NAV_MAP_SEARCH,
+  DWE_UI_NAV_MAP_LEGEND,
+  DWE_UI_NAV_MAP_FRIEND,
+  DWE_UI_NAV_MAP_BACK
 };
 enum { DWE_UI_DEVICE_KEYBOARD_MOUSE, DWE_UI_DEVICE_GAMEPAD, DWE_UI_DEVICE_TOUCH };
 /* Raw input, only when the host has the capability and the backend takes it. */

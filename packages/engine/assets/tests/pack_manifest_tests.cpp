@@ -133,13 +133,32 @@ TEST_CASE("a manifest may declare the Lua API of its scripts") {
         "line 4, column 6: api '1.2.0' is not MAJOR.x or MAJOR.MINOR, such as 1.x or 1.2");
 }
 
+TEST_CASE("a manifest may say that its pack is an expansion") {
+  const auto manifest =
+      parsePackManifest("id: far\nversion: 1.0.0\nlayer: mods\nexpansion: true\n");
+  REQUIRE_MESSAGE(manifest.has_value(), manifest.error().message);
+  CHECK(manifest->expansion);
+  CHECK(errorOf("id: far\nversion: 1.0.0\nlayer: mods\nexpansion: yes\n") ==
+        "line 4, column 12: expansion 'yes' is not true or false");
+}
+
 TEST_CASE("a minimal manifest gets the defaults") {
   const auto manifest = parsePackManifest("id: base\nversion: 0.1.0\nlayer: base\n");
   REQUIRE(manifest.has_value());
   CHECK(manifest->priority == 0);
   CHECK(manifest->name.empty());
   CHECK(manifest->dependencies.empty());
+  CHECK_FALSE(manifest->expansion);
   CHECK_FALSE(manifest->api.has_value());
+}
+
+TEST_CASE("a manifest may name the art style its files are drawn for") {
+  const std::string pack = "id: art\nversion: 1.0.0\nlayer: mods\n";
+  const auto manifest = parsePackManifest(pack + "style: map_art\n");
+  REQUIRE(manifest.has_value());
+  CHECK(manifest->style == dwe::assets::MapArtStyle);
+  CHECK(parsePackManifest(pack)->style.empty());
+  CHECK(errorOf(pack + "style: sepia\n").contains("sepia"));
 }
 
 TEST_CASE("manifest errors say what is wrong and where") {

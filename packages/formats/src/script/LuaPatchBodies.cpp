@@ -1,5 +1,4 @@
 #include <algorithm>
-#include <array>
 #include <format>
 #include <utility>
 
@@ -11,10 +10,6 @@ namespace dwe::formats::script::lua {
 
 namespace {
 
-// The names of story's that the modules give locals of (lua_emitter.hpp), so a patch's
-// `story.ENDED` reads as the module's `ENDED`.
-constexpr std::array<std::string_view, 3> StoryConstants = {"ENDED", "PLAYER", "PARTNER"};
-
 bool opensBlock(std::string_view word) {
   return word == "function" || word == "do" || word == "if" || word == "repeat";
 }
@@ -24,18 +19,18 @@ bool opensBlock(std::string_view word) {
 // [<id>] = function(original) ... end
 void PatchReader::readSection(std::vector<LuaPatchSection>& into, bool rewrites) {
   const Token& open = cursor_.peek();
-  expect("[");
+  cursor_.expect("[");
   const Token& id = cursor_.next();
   if (id.kind != TokenKind::Number || !std::in_range<std::uint16_t>(id.number)) {
     cursor_.failAt(id, "a section that is not a number from 0 to 65535");
   }
-  expect("]");
-  expect("=");
+  cursor_.expect("]");
+  cursor_.expect("=");
   if (!cursor_.accept("function")) {
     cursor_.failAt(cursor_.peek(), "a section that is not [<id>] = function(original) ... end");
     return;
   }
-  expect("(");
+  cursor_.expect("(");
   std::string original;
   if (cursor_.peek().kind == TokenKind::Name && !cursor_.is(")")) {
     if (rewrites) {
@@ -45,7 +40,7 @@ void PatchReader::readSection(std::vector<LuaPatchSection>& into, bool rewrites)
     original = cursor_.next().text;
   }
   const Token& close = cursor_.peek();
-  expect(")");
+  cursor_.expect(")");
   if (cursor_.failed()) {
     return;
   }
@@ -64,8 +59,8 @@ void PatchReader::readSection(std::vector<LuaPatchSection>& into, bool rewrites)
 }
 
 // A function's body, from `copied` to its own `end` (consumed): cut where it calls `original`
-// (none: a name it does not have), with story's constants as the module's locals, and its
-// routines.<name> noted for read() to check.
+// (none: a name it does not have), with story's constants as the module's locals, the patch's
+// local functions as private routines, and its routines.<name> noted for read() to check.
 std::optional<std::vector<std::string>> PatchReader::body(const Token& open,
                                                           std::string_view original,
                                                           std::size_t copied,
@@ -125,6 +120,12 @@ PatchBodyStep PatchReader::bodyName(const Token& token, std::string_view origina
     cut.copied = cursor_.peek(2).end;
     cursor_.skip(3);
     return PatchBodyStep::Skipped;
+  }
+  if (cursor_.is("(", 1) && cursor_.previous().text != "." && helpers_.contains(token.text)) {
+    cut.piece += code_.substr(cut.copied, token.begin - cut.copied);
+    cut.piece += std::format("{}.", RoutinesTable);
+    cut.copied = token.begin;
+    return PatchBodyStep::Next;
   }
   if (token.text == RoutinesTable && cursor_.is(".", 1) &&
       cursor_.peek(2).kind == TokenKind::Name) {

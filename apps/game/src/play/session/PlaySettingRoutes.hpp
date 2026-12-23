@@ -51,6 +51,8 @@ public:
         on<OptionId::WhamonInWater>(&S::playOption<OptionId::WhamonInWater>),
         on<OptionId::BoostedTechniques>(&S::playOption<OptionId::BoostedTechniques>),
         on<OptionId::WeatherEffects>(&S::playOption<OptionId::WeatherEffects>),
+        on<OptionId::CardShop>(&S::playOption<OptionId::CardShop>),
+        on<OptionId::FairTrades>(&S::playOption<OptionId::FairTrades>),
         on<OptionId::WildEvolution>(&S::playOption<OptionId::WildEvolution>),
         on<OptionId::EnemyHpBars>(&S::enemyHpBars),
         on<OptionId::NeedBubbleStack>(

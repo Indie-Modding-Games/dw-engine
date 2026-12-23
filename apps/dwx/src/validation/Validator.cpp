@@ -16,6 +16,7 @@
 #include "messages.hpp"
 #include "validation/AssetReference.hpp"
 #include "validation/ManifestChecks.hpp"
+#include "validation/RulesetChecks.hpp"
 
 namespace dwe::dwx::validation {
 
@@ -82,6 +83,7 @@ void Validator::checkLoading() {
   for (assets::SourcesLockProblem& problem : assets::checkSourcesLocks(*stack_)) {
     log_.add(std::move(problem.file), 0, 0, std::move(problem.message));
   }
+  checkRulesets(*stack_, log_);
 }
 
 void Validator::checkReach() {

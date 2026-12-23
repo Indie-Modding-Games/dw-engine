@@ -6,7 +6,7 @@
 namespace dwe::render {
 
 core::Result<rhi::TextureId> TextureStore::add(rhi::Image image) {
-  auto texture = bindless_->add(image);
+  auto texture = bindless_->add(image.view());
   if (!texture) {
     return std::unexpected{texture.error()};
   }
@@ -17,6 +17,18 @@ core::Result<rhi::TextureId> TextureStore::add(rhi::Image image) {
   return *texture;
 }
 
+core::Result<rhi::TextureId> TextureStore::add(rhi::Texture packed) {
+  const auto texture = bindless_->add(packed.view());
+  if (texture) {
+    packed_.insert_or_assign(texture->index, std::move(packed));
+  }
+  return texture;
+}
+
+bool TextureStore::holdsPacked(rhi::TextureId texture) const {
+  return bindless_->contains(texture) && packed_.contains(texture.index);
+}
+
 void TextureStore::replace(rhi::TextureId texture, rhi::Image image) {
   bindless_->replace(texture, image);
   textures_[texture.index] = std::move(image);
@@ -24,7 +36,9 @@ void TextureStore::replace(rhi::TextureId texture, rhi::Image image) {
 
 void TextureStore::remove(rhi::TextureId texture) {
   bindless_->remove(texture);
-  textures_[texture.index].reset();
+  if (packed_.erase(texture.index) == 0) {
+    textures_[texture.index].reset();
+  }
 }
 
 core::Result<void> TextureStore::write(rhi::TextureId texture, const rhi::Rect& region,

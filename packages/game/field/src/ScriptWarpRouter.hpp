@@ -27,6 +27,8 @@ public:
   void refresh();
   // The scripts' map changes read again (Field::reloadData).
   void reload(std::vector<ScriptWarp> warps);
+  // The scripts' map changes of every map.
+  [[nodiscard]] std::span<const ScriptWarp> all() const { return warps_; }
   // The step cells of the current map that warp: those whose script changes the map now. The
   // minimap paints them as exits.
   [[nodiscard]] std::span<const std::int32_t> stepExits() const { return stepExits_; }

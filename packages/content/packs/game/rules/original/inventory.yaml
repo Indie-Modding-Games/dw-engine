@@ -55,6 +55,20 @@ shop:
   baby_discount_percent: 90
   # script_common.c: createItemMenuAmountBox: no more than 99 can be bought at once.
   max_amount: 99
+# Prices dwe corrects because the original's could be repeated for a profit (apps/docs/modules/game/inventory.md).
+fair_trades:
+  # A shop pays this instead of half the value: the trader (item_trader.yaml) gives these for things that cost less.
+  sell:
+    - {item: omnipotent, price: 450}
+    - {item: medicine, price: 450}
+    - {item: s_off_disk, price: 450}
+    - {item: s_def_disk, price: 450}
+    - {item: s_speed_disk, price: 450}
+  # The merit exchange asks this instead of the item's merit: the original's packs gave that merit for fewer bits
+  # than the item sells for.
+  merit:
+    - {item: sup_recovery, price: 75}
+    - {item: sup_restore, price: 250}
 effects:
   # item.c: handleChips and handleFood: addWithLimit(..., 999) for the attributes and 9999 for max HP and MP.
   stat_limit: 999

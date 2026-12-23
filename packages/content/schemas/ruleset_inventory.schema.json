@@ -208,6 +208,25 @@
         }
       }
     },
+    "fair_trades": {
+      "type": "object",
+      "description": "Prices dwe corrects so that no trade can be repeated for a profit.",
+      "required": [
+        "sell",
+        "merit"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sell": {
+          "$ref": "#/$defs/trade_prices",
+          "description": "What a shop pays for one of the item, instead of its value / sell_divisor."
+        },
+        "merit": {
+          "$ref": "#/$defs/trade_prices",
+          "description": "What the merit exchange asks for one of the item, instead of its merit_value."
+        }
+      }
+    },
     "effects": {
       "type": "object",
       "required": [
@@ -594,6 +613,31 @@
                 "entryReference": "data/items"
               }
             }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "trade_prices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "item",
+          "price"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "item": {
+            "description": "The item's id in data/items.",
+            "type": "string",
+            "pattern": "^([a-z0-9_]{1,64}:)?[a-z0-9_]+$",
+            "entryReference": "data/items"
+          },
+          "price": {
+            "type": "integer",
+            "minimum": 1
           }
         }
       }

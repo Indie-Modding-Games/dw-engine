@@ -1,5 +1,5 @@
 ---@meta
--- The UI API 0.61.0 (apps/docs/modding/ui-api.md) for the Lua language server. The game
+-- The UI API 0.64.0 (apps/docs/modding/ui-api.md) for the Lua language server. The game
 -- tests write it with DWE_WRITE_API_DOC=1: do not edit it by hand.
 
 ui = {}
@@ -211,6 +211,11 @@ function Element:rect() end
 --- The window's pixels in one dp, to put a box on whole pixels.
 ---@return number
 function Element:pixel_ratio() end
+
+--- How wide a text would be in its font, in letters' sizes (em).
+---@param text string
+---@return number
+function Element:text_width(text) end
 
 --- Gives it the focus.
 function Element:focus() end
@@ -659,8 +664,10 @@ options = {}
 ---@field texts? string
 ---@field min? integer
 ---@field max? integer
+---@field classic? any
+---@field retail? any
 
---- The game's options in order: name, kind (toggle, list, range), label_key, help_key, help_prompt (the action whose control `{key}` in the help names), tab, default, original, values, texts, min, max.
+--- The game's options in order: name, kind (toggle, list, range), label_key, help_key, help_prompt (the action whose control `{key}` in the help names), tab, default, original, values, texts, min, max, and classic and retail (what each style gives an option of the style group).
 ---@return OptionsList[]
 function options.list() end
 
@@ -690,6 +697,26 @@ function options.variant() end
 ---@param name string
 ---@return boolean
 function options.locked(name) end
+
+--- Whether the option is fixed at the co-op host's value: the ones that change the game, while a guest plays in the host's world.
+---@param name string
+---@return boolean
+function options.follows_host(name) end
+
+--- Whether the content the option switches is installed: false for card packs without the card game, for one. The page leaves its row out.
+---@param name string
+---@return boolean
+function options.available(name) end
+
+--- The style the options of the style group add up to: classic or retail when every one that is installed and free is on that side, custom otherwise. It is worked out each time, never saved.
+---@return string
+function options.style() end
+
+--- Asks to put every option of the style group on one side, classic or retail; those the game fixes stay as they are.
+---@param style string
+---@return boolean
+---@return string?
+function options.set_style(style) end
 
 battle = {}
 

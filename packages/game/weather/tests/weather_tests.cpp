@@ -1,3 +1,6 @@
+#include <FileSystem.hpp>
+#include <TestPackMount.hpp>
+#include <VirtualFileSystem.hpp>
 #include <WeatherClimate.hpp>
 #include <WeatherLook.hpp>
 
@@ -6,10 +9,13 @@
 #include <algorithm>
 #include <array>
 #include <filesystem>
+#include <format>
 #include <fstream>
 #include <map>
+#include <span>
 #include <sstream>
 #include <string>
+#include <string_view>
 
 #include "ClimatePack.hpp"
 
@@ -55,6 +61,44 @@ TEST_CASE("the pack's climate puts every outdoor area in a zone and no interior 
   CHECK(rules.areaOf("fact06", true) == nullptr);
   // A map no area lists.
   CHECK(rules.areaOf("xyz01", false) == nullptr);
+}
+
+TEST_CASE("a map may name its weather area; the others keep the areas' lists") {
+  constexpr std::string_view Map =
+      "- {{id: {}, filename: \"\", images_8bpp: 0, images_4bpp: 0, flags: 0, sound_id: 0, "
+      "fixed_time_of_day: false, has_npcs: false, doors: null, toilet: null, loading_name: 0{}}}\n";
+  dwe::assets::MemoryFileSystem memory;
+  const dwe::assets::DiskFileSystem disk;
+  memory.addFile("base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\n");
+  memory.addFile("base/data/maps.yaml", "maps:\n" + std::format(Map, "twna01", ", index: 0") +
+                                            "doors: []\ntoilets: []\n" +
+                                            "map_names: [\"\"]\nlight_updates: []\n");
+  memory.addFile("far/pack.yaml", "id: far\nversion: 1.0.0\nlayer: mods\napi: \"1.x\"\n");
+  memory.addFile("far/data/maps.yaml",
+                 "maps:\n" + std::format(Map, "\"far:meadow\"", ", climate: gear_savanna") +
+                     std::format(Map, "\"far:cave\"", "") +
+                     std::format(Map, "\"far:moon\"", ", climate: no_such_area"));
+  const std::array packs{dwe::test_support::enginePack(memory, "base"),
+                         dwe::test_support::enginePack(disk, DWE_GAME_PACK),
+                         dwe::assets::PackLocation{.fileSystem = &memory, .root = "far"}};
+
+  const auto alone = dwe::assets::VirtualFileSystem::mount(std::span{packs}.first(2));
+  REQUIRE_MESSAGE(alone.has_value(), alone.error().message);
+  const auto plain = dwe::game::weather::loadClimateRules(*alone);
+  REQUIRE(plain.has_value());
+  CHECK(plain->mapAreas.empty());
+
+  const auto files = dwe::assets::VirtualFileSystem::mount(packs);
+  REQUIRE_MESSAGE(files.has_value(), files.error().message);
+  const auto rules = dwe::game::weather::loadClimateRules(*files);
+  REQUIRE(rules.has_value());
+  REQUIRE(rules->areaOf("far:meadow", false) != nullptr);
+  CHECK(rules->areaOf("far:meadow", false)->id == "gear_savanna");
+  CHECK(rules->areaOf("far:meadow", true) == nullptr);
+  CHECK(rules->areaOf("far:cave", false) == nullptr);
+  CHECK(rules->areaOf("far:moon", false) == nullptr);
+  REQUIRE(rules->areaOf("twna01", false) != nullptr);
+  CHECK(rules->areaOf("twna01", false)->id == plain->areaOf("twna01", false)->id);
 }
 
 TEST_CASE("the frozen areas snow and never rain; the forests rain") {

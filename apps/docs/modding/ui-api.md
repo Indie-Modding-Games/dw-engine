@@ -137,6 +137,9 @@ between game versions.
 
 | Version | Changes |
 |---|---|
+| 0.64.0 | The world map: the settings of the new screen (`world_map.level`, `label.<n>`, `badge.<n>`, `plate`, `card`, `way.<n>`, `route`, `filter.<n>`, `search_*`...), six commands (`world_map_tool`, `world_map_level`, `world_map_filter`, `world_map_way`, `world_map_result`, `world_map_player`) and three reports with which a skin tells the game its colours, its names' widths and where its panels are ([how it works](../modules/apps/game.md#world-map)). All that the map published before stays. `Element:text_width` measures a text in its font |
+| 0.63.0 | Classic or Retail: `options.style()` and `options.set_style(style)` over the style group, whose options have a `classic` and a `retail` value in `options.list()`; `options.follows_host(name)`: whether the co-op host sets the option (`options.host.<name>`); the options `map_art` and `item_art`; the `styles` notice of `software_notice` |
+| 0.62.0 | The shop of card packs (`card_market.*`) with a row and an id for each setting, and its command `card_market_action`; the option `card_shop`; `options.available(name)`: whether the content an option switches is installed (`options.available.<name>`) |
 | 0.61.0 | `ui.frames()`: the frames drawn so far, so a timed page counts only the time it was on screen; the card table (`card_duel.*`) with a row and an id for each setting |
 | 0.60.0 | `title.hour`: the hour of the player's computer as the title shows (0 to 23), for a first screen that follows the time of day |
 | 0.59.0 | Every screen the game shows has its own in the contract, with its index in `contract.ids`: also the 12 whose entries are a namespace's (`story_textbox`, `naming_box`, `pause_box`, `panel_home`, `care_hud`, `care_achievements`, `bug_report` and the five online ones). `save_slots` declares its `fresh` argument. `options.value_of` also takes an option's name. A backend of the C header gets screen arguments, event fields, query answers and actions by the contract's keys, and text keys, enums, assets and whole numbers as such when it asks for them ([answers](../architecture/modules.md#ui-answers)) |
@@ -207,7 +210,7 @@ versus, the online rooms, the co-op game's tag and notices and the story boxes (
 ## Reference
 
 <!-- ui-api:generated -->
-UI API version: **0.61.0**.
+UI API version: **0.64.0**.
 
 ### Screens without entries of their own
 
@@ -288,6 +291,7 @@ UI API version: **0.61.0**.
 | `Element:remove_property(name: string)` | function | — | Removes a property that set_property set. |
 | `Element:rect(): number, number, number, number` | function | number | Its box in dp from the window's corner: left, top, width and height. |
 | `Element:pixel_ratio(): number` | function | number | The window's pixels in one dp, to put a box on whole pixels. |
+| `Element:text_width(text: string): number` | function | number | How wide a text would be in its font, in letters' sizes (em). |
 | `Element:focus()` | function | — | Gives it the focus. |
 | `Element:has_focus(): boolean` | function | yes/no | Whether it has the focus. |
 | `Element:click()` | function | — | Presses it. |
@@ -524,6 +528,10 @@ UI API version: **0.61.0**.
 | `whamon_in_water` | option | yes/no | Whamon in the water. |
 | `boosted_techniques` | option | yes/no | Boosted techniques. |
 | `weather_effects` | option | yes/no | Weather effects: the field's weather changes battles, care, fishing, crops and spawns. |
+| `map_art` | option | text | The maps' drawings: classic (the original's) or retail (the renewed ones of the map_art packs). |
+| `item_art` | option | text | The bag's item icons: classic (the original's) or retail (the renewed ones, where the skin has them). |
+| `card_shop` | option | yes/no | Card packs: with the card pack, the card shops sell packs of duel cards. |
+| `fair_trades` | option | yes/no | The shops' and the merit exchange's prices that close the trades repeated for a profit; it has no row. |
 | `wild_evolution` | option | yes/no | Wild evolution: with a pack that allows it, a weaker wild enemy may evolve mid-fight. |
 | `auto_quality` | option | yes/no | Automatic quality: the game adjusts the graphics to the frame time. |
 | `graphics_preset` | option | text | Graphics preset: performance, balanced or quality (the default look); custom when the options match none. |
@@ -598,7 +606,7 @@ UI API version: **0.61.0**.
 | Name | Kind | Value | What it is |
 |---|---|---|---|
 | `software_mode` | setting | yes/no | Whether the game draws without a graphics card (software mode); the notice shows once a run. |
-| `software_notice.kind` | setting | text | software (no graphics card) or compatible (the card in the Vulkan 1.2 mode). |
+| `software_notice.kind` | setting | text | software (no graphics card) or compatible (the card in the Vulkan 1.2 mode); styles for the one notice of the two styles (options.style). |
 | `software_notice.reason` | setting | text | Why, as a reason code of apps/docs/architecture/graphics-diagnosis.md; empty if unknown. |
 | `software_notice.<value>` | setting | text | The reason's values: gpu, adapter, dedicated, driver, minimum and api. |
 
@@ -1082,14 +1090,20 @@ UI API version: **0.61.0**.
 
 | Name | Kind | Value | What it is |
 |---|---|---|---|
-| `options.list(): table` | query | table | The game's options in order: name, kind (toggle, list, range), label_key, help_key, help_prompt (the action whose control `{key}` in the help names), tab, default, original, values, texts, min, max. |
+| `options.list(): table` | query | table | The game's options in order: name, kind (toggle, list, range), label_key, help_key, help_prompt (the action whose control `{key}` in the help names), tab, default, original, values, texts, min, max, and classic and retail (what each style gives an option of the style group). |
 | `options.get(name: string): any` | query | number or text | An option's value now (or its default value); nil if it does not exist. |
 | `options.value_of(option: table|string, value: any): any` | query | number or text | The value an option (its name, or one of options.list()) takes for a published value, by its rules as options.list() gives them (min and max, values, or on and off): a number rounded and kept from min to max, one of its values, or true or false; its default for any other value. |
 | `options.set(name: string, value: any): boolean, string?` | action | yes/no | Asks to give an option a value; checks the type and the values it accepts, and refuses an option the game fixes. |
 | `options.variant(): string?` | query | text | The name key of the game variant (the game mode) of the game being played; nil at the title. |
 | `options.locked(name: string): boolean` | query | yes/no | Whether the game being played fixes the option at one value (Classic Enhanced fixes those that change the rules); set refuses it while the game lasts. |
+| `options.follows_host(name: string): boolean` | query | yes/no | Whether the option is fixed at the co-op host's value: the ones that change the game, while a guest plays in the host's world. |
+| `options.available(name: string): boolean` | query | yes/no | Whether the content the option switches is installed: false for card packs without the card game, for one. The page leaves its row out. |
+| `options.style(): string` | query | text | The style the options of the style group add up to: classic or retail when every one that is installed and free is on that side, custom otherwise. It is worked out each time, never saved. |
+| `options.set_style(style: string): boolean, string?` | action | yes/no | Asks to put every option of the style group on one side, classic or retail; those the game fixes stay as they are. |
 | `options.variant` | setting | text | The name key of the game variant being played; empty at the title. See options.variant(). |
 | `options.locked.<name>` | setting | yes/no | Whether the game being played fixes the option. Read it with options.locked(name). |
+| `options.host.<name>` | setting | yes/no | Whether the option is fixed at the co-op host's value. Read it with options.follows_host(name). |
+| `options.available.<name>` | setting | yes/no | Whether the content an option switches is installed; unset for the options that need none. Read it with options.available(name). |
 | `options.changed` | event | table | An option changed; name says which and value its value. Comes from `@options`. |
 
 ### `battle`
@@ -1859,7 +1873,7 @@ UI API version: **0.61.0**.
 | Name | Kind | Value | What it is |
 |---|---|---|---|
 | `world_map_go_to` | command | number | The id of the place the player goes to. |
-| `world_map_action` | command | text | A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen. |
+| `world_map_action` | command | text | A button the player pressed: up, down, left, right, confirm, cancel (a step back, closing the map at the last one) or menu (closes it); the game moves the screen. |
 | `world_map.revision` | setting | number | Goes up each time what is below changes. |
 | `world_map.opened` | setting | number | How many times the map was opened. |
 | `world_map.image` | setting | text | The painted map. |
@@ -1888,6 +1902,105 @@ UI API version: **0.61.0**.
 | `world_map.player.<n>.y` | setting | number | Where the player is, down the map. |
 | `world_map.player.<n>.fighting` | setting | yes/no | Whether the player is in a battle. |
 | `world_map.player.<n>.go` | setting | yes/no | Whether this player may go to that one now. |
+| `world_map_tool` | command | text | A tool of the map: zoom_in, zoom_out, home, filters, search, legend, goal, friend, enter, close_card or clear_goal. |
+| `world_map_level` | command | number | Goes to a level of the map: 0 the world, 1 the island, 2 a zone. |
+| `world_map_filter` | command | number | Switches a row of the filters on or off. |
+| `world_map_way` | command | number | Shows the way to an exit of the card's place, by its row. |
+| `world_map_result` | command | number | Goes to a place the search found, by its row. |
+| `world_map_write` | command | text | Writes a letter in the search; an empty text takes the last one back. |
+| `world_map_player` | command | number | Goes to where a player of the co-op game is on the map, by their row. |
+| `world_map.level` | setting | text | What the map shows: the lands, the zones of one or the places of a zone. |
+| `world_map.world` | setting | yes/no | Whether there is more than one land to see. |
+| `world_map.land_key` | setting | text | The text key of the land the player is on. |
+| `world_map.zone_key` | setting | text | The text key of the zone in view; empty when the player has not been there. |
+| `world_map.view_revision` | setting | number | Goes up each time the names or the marks over the map change; world_map.pan_x and pan_y move them all. |
+| `world_map.top` | setting | number | How far down the document the map starts; under zero with the menus in a panel of their own. |
+| `world_map.pan_x` | setting | number | Where the corner of the chart is, across the screen: the names and marks go from there. |
+| `world_map.pan_y` | setting | number | Where the corner of the chart is, down the screen. |
+| `world_map.labels` | setting | number | How many names the map shows. |
+| `world_map.label.<n>.name` | setting | text | The text key of a name. |
+| `world_map.label.<n>.zone` | setting | yes/no | Whether it names a zone. |
+| `world_map.label.<n>.x` | setting | number | Where its middle is, across from the chart's corner. |
+| `world_map.label.<n>.y` | setting | number | Where its middle is, down from the chart's corner. |
+| `world_map.label.<n>.size` | setting | number | How tall its letters are. |
+| `world_map.label.<n>.dim` | setting | yes/no | Whether what the player looks for leaves it out. |
+| `world_map.badges` | setting | number | How many services the map marks over its points. |
+| `world_map.badge.<n>.service` | setting | text | The service a badge stands for. |
+| `world_map.badge.<n>.x` | setting | number | Where its middle is, across from the chart's corner. |
+| `world_map.badge.<n>.y` | setting | number | Where its middle is, down from the chart's corner. |
+| `world_map.badge.<n>.found` | setting | yes/no | Whether it is one the player looks for. |
+| `world_map.partner` | setting | text | The species of the player's partner, whose portrait marks where the player is; empty for none. |
+| `world_map.me_key` | setting | text | The text key of where the player is, as the level names it. |
+| `world_map.me_full` | setting | yes/no | Whether the player's plate says it whole; it shrinks to the name after a while. |
+| `world_map.me_plate` | setting | yes/no | Whether the player's plate shows: not while the pointed point's takes its place or no side of the mark is free. |
+| `world_map.me_plate_x` | setting | number | Where the player's plate goes, across from the chart's corner: its top left corner, on the free side of the mark. |
+| `world_map.me_plate_y` | setting | number | Where the player's plate goes, down from the chart's corner: its top left corner, on the free side of the mark. |
+| `world_map.me_x` | setting | number | Where the player is, across from the chart's corner. |
+| `world_map.me_y` | setting | number | Where the player is, down from the chart's corner. |
+| `world_map.goal` | setting | yes/no | Whether the player has set a goal. |
+| `world_map.goal_x` | setting | number | Where the goal is, across from the chart's corner. |
+| `world_map.goal_y` | setting | number | Where the goal is, down from the chart's corner. |
+| `world_map.plate` | setting | yes/no | Whether a plate tells of the pointed point: not when its card is open or there is no room. |
+| `world_map.plate_x` | setting | number | Where it goes, across from the chart's corner: its top left corner, clear of the panels. |
+| `world_map.plate_y` | setting | number | Where it goes, down from the chart's corner: its top left corner, clear of the panels. |
+| `world_map.plate_key` | setting | text | The text key of the pointed point's name; empty when it is not known. |
+| `world_map.plate_note` | setting | text | What is told under the name. |
+| `world_map.plate_done` | setting | number | How many of its places, or of its zones, the player has been to. |
+| `world_map.plate_total` | setting | number | How many it has. |
+| `world_map.plate_services` | setting | text | The services the player knows there, with commas between. |
+| `world_map.plate_of` | setting | text | The text key of the place it lies under or inside, or of its zone; empty for none. |
+| `world_map.card` | setting | text | What the open card tells of. |
+| `world_map.card_key` | setting | text | The text key of the card's name; empty when it is not known. |
+| `world_map.card_note` | setting | text | What is told under the name. |
+| `world_map.card_done` | setting | number | How many of its places, or of its zones, the player has been to. |
+| `world_map.card_total` | setting | number | How many it has. |
+| `world_map.card_services` | setting | text | The services the player knows there, with commas between. |
+| `world_map.card_of` | setting | text | The text key of the place it lies under or inside, or of its zone; empty for none. |
+| `world_map.card_about` | setting | text | The text key of the card's description; empty for none. |
+| `world_map.card_maps` | setting | number | How many maps the card's place has. |
+| `world_map.card_goal` | setting | text | What the card's goal button does. |
+| `world_map.card_enter` | setting | yes/no | Whether the card has a button to go in. |
+| `world_map.card_player` | setting | number | The row of the player of the co-op game who is there; -1 for none. |
+| `world_map.card_bird` | setting | yes/no | Whether the bird flies to the card's place. |
+| `world_map.ways` | setting | number | How many exits the card's place has. |
+| `world_map.way.<n>.name` | setting | text | The text key of where an exit leads; empty when it is not known. |
+| `world_map.way.<n>.kind` | setting | text | How the exit goes. |
+| `world_map.way.<n>.side` | setting | text | The side it leaves by. |
+| `world_map.route` | setting | yes/no | Whether there is a way to the goal. |
+| `world_map.route_key` | setting | text | The text key of the goal's name; empty when it is not known. |
+| `world_map.route_steps` | setting | number | How many screens away the goal is. |
+| `world_map.route_kinds` | setting | text | The ways the route takes other than on foot, with commas between. |
+| `world_map.filters_open` | setting | yes/no | Whether the filters are open. |
+| `world_map.filters` | setting | number | How many filters there are. |
+| `world_map.filter.<n>.id` | setting | text | What a filter looks for. |
+| `world_map.filter.<n>.count` | setting | number | How many of the places the player knows have it. |
+| `world_map.filter.<n>.on` | setting | yes/no | Whether it is on. |
+| `world_map.filter.<n>.focus` | setting | yes/no | Whether the keys are on it. |
+| `world_map.search_open` | setting | yes/no | Whether the search is open. |
+| `world_map.search_text` | setting | text | What the player wrote in the search. |
+| `world_map.results` | setting | number | How many places the search found. |
+| `world_map.result.<n>.name` | setting | text | The text key of a place it found. |
+| `world_map.result.<n>.zone` | setting | text | The text key of its zone; empty when it is a zone. |
+| `world_map.result.<n>.focus` | setting | yes/no | Whether the keys are on it. |
+| `world_map.letters` | setting | number | How many letters are shown to write with the pad: those that may come next. |
+| `world_map.letter.<n>.text` | setting | text | One of the letters; it may be a space. |
+| `world_map.letter.<n>.focus` | setting | yes/no | Whether the pad is on it. |
+| `world_map.legend_open` | setting | yes/no | Whether the legend is open. |
+| `world_map.below` | setting | yes/no | Whether some place lies below another one, for the legend. |
+| `world_map.notice` | setting | text | The text key of a line to show for a moment. |
+| `world_map.notices` | setting | number | How many of those there have been. |
+| `world_map.names` | setting | number | How many names the document measures (world_map.names). |
+| `world_map.name.<n>.id` | setting | text | The id of a zone, a place or a service. |
+| `world_map.name.<n>.key` | setting | text | The text key of its name. |
+| `world_map.player.<n>.partner` | setting | text | The species of the player's partner; empty when it is not known. |
+| `world_map.player.<n>.shown` | setting | yes/no | Whether the map shows where the player is at this level. |
+| `world_map.player.<n>.picked` | setting | yes/no | Whether confirm goes to that player. |
+| `world_map.player.<n>.left` | setting | number | Where the player is, across from the chart's corner. |
+| `world_map.player.<n>.top` | setting | number | Where the player is, down from the chart's corner. |
+| `world_map.names` | report | text | The names the game asks for, a line each: its id, how wide it is in letters' sizes and its text, with tabs between. |
+| `world_map.look` | report | text | The skin's colours for what the game draws of the map: accent, ring, road, road_edge and sea as rrggbbaa, then saturation, contrast and the size of the names, with spaces between. |
+| `world_map.panels` | report | text | The ids of the panels over the map, with spaces between: the pointer is theirs over them. |
+| `world_map.fingers` | report | text | `own` when the document has every button a finger needs, the close one too: the touch controls hide over it. |
 
 ### `shop_menu`
 
@@ -2386,5 +2499,120 @@ UI API version: **0.61.0**.
 | `card_duel.deck.<n>.picture` | setting | text | A card of the deck shown card by card: its picture; empty when the pack has none. |
 | `card_duel.deck.<n>.attack.<n>` | setting | number | A card of the deck shown card by card: the damage of one of its three attacks. |
 | `card_duel_action` | command | text | What the player asks for: up, down, left, right, confirm, cancel, menu, view, next, charge, redraw, deck, yes, no, card:&lt;slot&gt;, attack:&lt;slot&gt;, entry:&lt;n&gt; or look:&lt;zone&gt;:&lt;side&gt;; the game moves the duel. |
+
+### `card_market`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `card_market_action` | command | text | What the player asks for: up, down, left, right, confirm, cancel, menu, view, all, tab_previous, tab_next, tab:&lt;n&gt;, pack:&lt;n&gt;, amount:&lt;n&gt;, set:&lt;n&gt;, card:&lt;n&gt;, bits or points; the game moves the shop. |
+| `card_market.revision` | setting | number | Goes up each time what is below changes. |
+| `card_market.view` | setting | text | What is on screen: closed, buy (the rack), pack (what a pack holds), odds (its odds in full), opening, opened (one pack's cards), haul (several packs' cards), sell, album, card (one card up close) or complete (the whole collection). |
+| `card_market.shop` | setting | number | The shop's number in the rules. |
+| `card_market.exchange` | setting | yes/no | The shop gives chosen cards for points and has no rack. |
+| `card_market.money` | setting | number | The player's bits. |
+| `card_market.points` | setting | number | The points from spare copies. |
+| `card_market.note` | setting | text | What the shop answers: empty, no_money (an order that cannot be paid), empty_spares (nothing marked to hand in), won_only (a pack that is not sold), no_stock (more packs than the shop has left), no_points (a card that cannot be paid) or exchanged (the card is the player's). |
+| `card_market.place` | setting | text | The name of the map the shop is in; empty when it has none. |
+| `card_market.keep` | setting | number | How many copies of a card a deck may use; the ones past them are spares. |
+| `card_market.art` | setting | text | The folder of the packs' pictures, &lt;pack&gt;_&lt;front|hero|body|strip&gt;; empty when no pack of content has them. |
+| `card_market.pack.count` | setting | number | How many packs the shop shows. |
+| `card_market.pack.cursor` | setting | number | The chosen pack. |
+| `card_market.pack.<n>.id` | setting | text | A pack's id: its name is card_market.pack.&lt;id&gt;. |
+| `card_market.pack.<n>.price` | setting | number | What one costs here; 0 for a pack that is only won. |
+| `card_market.pack.<n>.owned` | setting | number | How many different cards of it the player has. |
+| `card_market.pack.<n>.total` | setting | number | How many different cards it can give. |
+| `card_market.pack.<n>.free` | setting | number | How many of it the player has won and not opened. |
+| `card_market.amount.cursor` | setting | number | The chosen amount: 0 one, 1 five, 2 a box. |
+| `card_market.amount.<n>.packs` | setting | number | How many packs an amount is; 0 when the chosen pack is not sold that way. |
+| `card_market.amount.<n>.price` | setting | number | What it costs. |
+| `card_market.amount.<n>.enough` | setting | yes/no | Whether the player can pay it. |
+| `card_market.amount.<n>.in_stock` | setting | yes/no | Whether the shop has that many packs left. |
+| `card_market.shelf.size` | setting | number | The most packs the shop keeps, all kinds together; 0 when it never runs out. |
+| `card_market.shelf.left` | setting | number | How many of them it has left today. |
+| `card_market.shelf.per_day` | setting | number | How many more come each day of the game. |
+| `card_market.shelf.full_in` | setting | number | The days until the shelf is full; 0 while it is. |
+| `card_market.size` | setting | number | How many cards the chosen pack gives. |
+| `card_market.always_new` | setting | number | How many of them are always ones the player never had (the original's pack); 0 for the others. |
+| `card_market.duel_wins` | setting | number | The duels to win at the hardest level for each of the chosen pack; 0 when duels give none. |
+| `card_market.duels_won` | setting | number | The ones won since the last pack they gave. |
+| `card_market.slot.count` | setting | number | How many groups of plain cards the pack has before the last one. |
+| `card_market.slot.<n>.count` | setting | number | How many cards a group has. |
+| `card_market.slot.<n>.chance.<n>` | setting | number | The chance of a rarity in a group's cards, in percent. |
+| `card_market.last.<n>` | setting | number | The chance of a rarity for the pack's last card now, in percent. |
+| `card_market.long.pack.<n>` | setting | number | Over many packs, how often a rarity is the best card of one, in tenths of a percent. |
+| `card_market.long.card.<n>` | setting | number | Over many packs, how often a card is of a rarity, in tenths of a percent. |
+| `card_market.shiny_one_in` | setting | number | One card in this many is shiny. |
+| `card_market.luck.opened` | setting | number | How many packs of the chosen set the player has opened. |
+| `card_market.luck.since_s` | setting | number | How many since the last S or better. |
+| `card_market.luck.s_within` | setting | number | A new S comes within this many packs; 0 without that rule. |
+| `card_market.luck.since_ss` | setting | number | How many since the last SS. |
+| `card_market.luck.ss_from` | setting | number | The pack without an SS from which its chance rises. |
+| `card_market.luck.ss_step` | setting | number | How much it rises with each one, in percent. |
+| `card_market.luck.ss_base` | setting | number | The chance of an SS before that, in percent. |
+| `card_market.luck.ss_at` | setting | number | The pack that has an SS for sure. |
+| `card_market.luck.featured_sure` | setting | yes/no | Whether the next SS is the featured card for sure. |
+| `card_market.luck.last.count` | setting | number | How many of the last packs are remembered. |
+| `card_market.luck.last.<n>` | setting | number | The best rarity of one of the last packs, the oldest first. |
+| `card_market.rarity.<n>.owned` | setting | number | How many different cards of a rarity of the shown set the player has. |
+| `card_market.rarity.<n>.total` | setting | number | How many it has. |
+| `card_market.card.count` | setting | number | How many cards are shown: the featured one (buy, pack), those a purchase gave, the spares, a set's or the one up close. |
+| `card_market.card.cursor` | setting | number | The chosen one. |
+| `card_market.card.<n>.<id>` | setting | number | A shown card's id (-1: no card, or one of the original's), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects. |
+| `card_market.card.<n>.kind` | setting | text | Creature, option, evolve or classic (one of the original's cards, whose picture is the whole card). |
+| `card_market.card.<n>.picture` | setting | text | Its picture; empty when the pack has none. |
+| `card_market.card.<n>.name` | setting | text | The name of one of the original's cards; empty for the others. |
+| `card_market.card.<n>.attack.<n>` | setting | number | The damage of one of its three attacks. |
+| `card_market.card.<n>.rarity` | setting | number | Its rarity. |
+| `card_market.card.<n>.copies` | setting | number | How many copies the player has. |
+| `card_market.card.<n>.count` | setting | number | How many of them are new here (haul) or can be handed in (sell). |
+| `card_market.card.<n>.worth` | setting | number | What those are worth in bits (sell). |
+| `card_market.card.<n>.new` | setting | yes/no | Whether the player had none before. |
+| `card_market.card.<n>.shiny` | setting | yes/no | Whether it has the shiny finish. |
+| `card_market.card.<n>.featured` | setting | yes/no | Whether it came as the featured card. |
+| `card_market.card.<n>.marked` | setting | yes/no | Whether its spares are marked to hand in, or the card is face up (opening). |
+| `card_market.look.set` | setting | text | The set of the card up close; empty for one of the original's cards. |
+| `card_market.look.points` | setting | number | The points it costs in this shop; 0 where it cannot be chosen. |
+| `card_market.look.place` | setting | number | Its place in that set as the album lists it, 1 the first. |
+| `card_market.look.total` | setting | number | How many cards that set has. |
+| `card_market.open.stage` | setting | text | The step of the opening: sealed, torn, backs (the cards face down) or shown (the SS on its own). |
+| `card_market.open.tear` | setting | number | How far the pack is torn, in percent. |
+| `card_market.open.light` | setting | number | The light of the pack: 0 two rares, 1 three or more, 2 an S, 3 an SS. |
+| `card_market.open.pack` | setting | number | The pack being opened, from 1; one past the order's packs for the box's own card. |
+| `card_market.open.packs` | setting | number | How many packs the order has, without the box's own card. |
+| `card_market.result.packs` | setting | number | How many packs the purchase opened. |
+| `card_market.result.box` | setting | yes/no | Whether it was a box, whose last card is the box's own. |
+| `card_market.result.cards` | setting | number | How many cards it gave. |
+| `card_market.result.new` | setting | number | How many were new. |
+| `card_market.result.before` | setting | number | How many different cards of the pack the player had. |
+| `card_market.result.after` | setting | number | How many the player has. |
+| `card_market.result.total` | setting | number | How many there are. |
+| `card_market.result.spares` | setting | number | How many of the cards are past a deck's four copies. |
+| `card_market.result.spare_bits` | setting | number | What those are worth in bits. |
+| `card_market.result.spare_points` | setting | number | What those are worth in points. |
+| `card_market.result.step` | setting | text | The id of the collection's step the purchase reached; empty for none. |
+| `card_market.sell.marked` | setting | number | How many copies are marked. |
+| `card_market.sell.bits` | setting | number | What they are worth in bits. |
+| `card_market.sell.points` | setting | number | What they are worth in points; the original's cards are worth none. |
+| `card_market.sell.focus` | setting | text | Where the cursor is: cards, bits or points. |
+| `card_market.sell.top` | setting | number | The first card shown. |
+| `card_market.sell.total` | setting | number | How many cards have spare copies. |
+| `card_market.sell.rarity.<n>.count` | setting | number | How many copies of a rarity are marked. |
+| `card_market.sell.rarity.<n>.bits` | setting | number | What those are worth in bits. |
+| `card_market.album.set` | setting | number | The set shown. |
+| `card_market.album.missing` | setting | yes/no | Whether only the missing cards are shown. |
+| `card_market.album.owned` | setting | number | How many different duel cards the player has. |
+| `card_market.album.total` | setting | number | How many there are. |
+| `card_market.album.steps_done` | setting | number | How many steps of the collection are done. |
+| `card_market.album.steps` | setting | number | How many there are. |
+| `card_market.album.choices` | setting | number | How many shiny cards the player may still choose. |
+| `card_market.album.set.count` | setting | number | How many sets there are. |
+| `card_market.album.set.<n>.id` | setting | text | A set's id: its name is card_market.pack.&lt;id&gt;. |
+| `card_market.album.set.<n>.back` | setting | text | The card back a whole set gives. |
+| `card_market.album.set.<n>.owned` | setting | number | How many of its cards the player has. |
+| `card_market.album.set.<n>.total` | setting | number | How many it has. |
+| `card_market.album.step.count` | setting | number | How many steps count cards of the whole collection. |
+| `card_market.album.step.<n>.id` | setting | text | Such a step's id: its prize's text is card_market.prize.&lt;id&gt;. |
+| `card_market.album.step.<n>.cards` | setting | number | How many different cards it takes. |
+| `card_market.album.step.<n>.done` | setting | yes/no | Whether the player has reached it. |
 
 <!-- /ui-api:generated -->

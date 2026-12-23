@@ -1,6 +1,7 @@
 #include <AssetsPak.hpp>
 #include <FileSystem.hpp>
 #include <PackManifest.hpp>
+#include <StandInBasePacks.hpp>
 #include <TempFolder.hpp>
 
 #include <doctest/doctest.h>
@@ -9,6 +10,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <format>
 #include <set>
 #include <string>
 #include <string_view>
@@ -287,4 +289,40 @@ dependencies:
   REQUIRE_MESSAGE(asEngine.has_value(), errorOf(asEngine));
   CHECK_FALSE(textOf(*asEngine).contains(layerProblem));
   CHECK_FALSE(textOf(*asEngine).contains(namespaceProblem));
+}
+
+TEST_CASE("dwx validate reads the rulesets with the tables they patch") {
+  const TempFolder content;
+  content.write("base/pack.yaml", dwe::test_support::StandInBaseManifest);
+  for (const std::string_view role : dwe::test_support::OriginalTableRoles) {
+    content.write(std::format("base/data/{}.yaml", role), std::format("{}: []\n", role));
+  }
+  content.write("base/data/evolution.yaml", "requirements: []\nstats_gains: []\npaths: []\n");
+  content.write("base/data/moves.yaml",
+                "moves:\n- {id: spark, index: 0, name: Spark, distance: 0, power: 10, mp_cost: 1, "
+                "iframes: 1, range: 1, special: 0, status: 0, accuracy: 50, status_chance: 0, "
+                "unknown_0d: 0, unknown_0e: 0, unknown_0f: 0}\n");
+  const auto rulesetProblems = [&](std::string_view move) {
+    content.write("mod/pack.yaml", "id: far\nversion: 1.0.0\nlayer: mods\napi: \"1.x\"\n");
+    content.write("mod/rules/far/ruleset.yaml",
+                  "id: far\nname: Far\nversion: 1.0.0\nextends: original\nsections: []\n"
+                  "table_patches: [moves]\n");
+    content.write("mod/rules/far/table_patches/moves.yaml",
+                  std::format("moves:\n- {{id: {}, power: 99}}\n", move));
+    const std::array<std::filesystem::path, 2> with{content.path() / "base", DWE_GAME_PACK};
+    const auto report =
+        validatePacks(dwe::assets::DiskFileSystem{}, content.path() / "mod", DWE_SCHEMA_DIR, with);
+    REQUIRE_MESSAGE(report.has_value(), errorOf(report));
+    std::vector<std::string> found;
+    for (const ValidationProblem& problem : report->problems) {
+      if (problem.message.starts_with("the game cannot play ruleset far:")) {
+        found.push_back(problem.message);
+      }
+    }
+    return found;
+  };
+  CHECK(rulesetProblems("spark").empty());
+  const auto unknown = rulesetProblems("no_such_move");
+  REQUIRE(unknown.size() == 1);
+  CHECK(unknown.front().contains("no_such_move"));
 }

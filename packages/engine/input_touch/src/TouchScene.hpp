@@ -13,6 +13,9 @@ struct TouchScene {
   bool careShown = false;
   bool battle = false;
   bool menuOpen = false;
+  // The screen on top has buttons of its own for fingers, the way back too: the controls over the
+  // game step aside.
+  bool ownButtons = false;
   // The pad buttons of the menu on screen; the controls keep the first MaxMenuActions.
   std::vector<platform::GamepadButton> menuActions;
 };

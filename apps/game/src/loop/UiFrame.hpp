@@ -1,6 +1,7 @@
 #pragma once
 
 #include <CoreLog.hpp>
+#include <InputState.hpp>
 #include <Platform.hpp>
 
 #include <memory>
@@ -44,6 +45,7 @@ public:
     script::ScriptVm& scripts;
     const assets::VirtualFileSystem& files;
     const CoopLink& coop;
+    const input::InputState& input;
   };
 
   UiFrame(const Deps& deps, FrameState& state);
@@ -51,6 +53,7 @@ public:
   void update();
 
 private:
+  void updateWorldMap();
   void report();
   void screenshot();
 

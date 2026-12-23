@@ -4,7 +4,9 @@
 #include <format>
 #include <string>
 #include <utility>
+#include <vector>
 
+#include "LuaCallWriter.hpp"
 #include "LuaLexer.hpp"
 #include "LuaLifter.hpp"
 #include "LuaParser.hpp"
@@ -66,6 +68,11 @@ core::Result<LuaListing> readLuaModule(std::string_view code, const LuaLineMap* 
   if (!chunk) {
     return std::unexpected{chunk.error()};
   }
+  lua::LiftErrors errors;
+  lua::CallWriter{errors}.write(*chunk);
+  if (errors.failed()) {
+    return core::fail(*errors.error);
+  }
   if (lines == nullptr) {
     return lua::Lifter{*chunk, nullptr, numbers}.lift();
   }
@@ -94,13 +101,20 @@ core::Result<LuaPatch> readLuaPatch(std::string_view code, std::string name) {
     return std::unexpected{read.error()};
   }
   // The module has none of the patch's named numbers: its code gets the numbers themselves.
-  for (LuaPatchSection& section : patch.sections) {
-    for (std::string& piece : section.pieces) {
-      piece = lua::withConstants(piece, reader.constants());
+  for (std::vector<LuaPatchSection>* tier : {&patch.sections, &patch.rewrites}) {
+    for (LuaPatchSection& section : *tier) {
+      for (std::string& piece : section.pieces) {
+        piece = lua::withConstants(piece, reader.constants());
+      }
     }
   }
   for (LuaPatchRoutine& routine : patch.routines) {
-    routine.body = lua::withConstants(routine.body, reader.constants());
+    // A parameter hides the number of its name.
+    lua::NamedNumbers seen = reader.constants();
+    for (const std::string& parameter : routine.parameters) {
+      seen.erase(parameter);
+    }
+    routine.body = lua::withConstants(routine.body, seen);
   }
   return patch;
 }

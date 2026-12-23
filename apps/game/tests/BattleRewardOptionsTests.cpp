@@ -6,6 +6,7 @@
 #include <string>
 
 #include "core/settings/BattleRewardOptions.hpp"
+#include "core/settings/StyleOptions.hpp"
 #include "core/settings/UserSettings.hpp"
 
 namespace dwe::app {
@@ -32,6 +33,19 @@ TEST_CASE("settings saved before the battle bits option play at x3, a chosen one
   const auto read = parseUserSettings(*text);
   REQUIRE(read.has_value());
   CHECK(battleBitsMultiplier(read->rules.battleBits) == 1);
+}
+
+TEST_CASE("what an expansion adds stays closed only while every rule is on its classic side") {
+  UserSettings settings;
+  CHECK_FALSE(keepsOriginalContent(settings));
+  settings.rules.cardShop = false;
+  settings.rules.boostedTechniques = false;
+  settings.tweaks.poopCleanup = false;
+  settings.rules.battleBits = "x1";
+  settings.rules.roamingRareChance = "original";
+  CHECK(keepsOriginalContent(settings));
+  settings.rules.battleBits = "x3";
+  CHECK_FALSE(keepsOriginalContent(settings));
 }
 
 } // namespace

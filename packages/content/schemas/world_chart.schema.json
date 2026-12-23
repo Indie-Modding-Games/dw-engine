@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "World map",
+  "description": "world_map/chart.yaml of any pack that adds to the world map the M key opens (apps/docs/modules/game/world_chart.md). The game's own chart holds the island; an expansion's holds only what it adds, and an entry with the id of one below replaces it. Positions are in chart units: the island's top left corner is [0, 0] and it measures 160 x 100.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "lands": {
+      "description": "What the world level shows: the island and the lands over the sea.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "at", "box"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "$ref": "#/$defs/text" },
+          "about": { "$ref": "#/$defs/text" },
+          "at": { "$ref": "#/$defs/point" },
+          "box": { "$ref": "#/$defs/box" },
+          "seaway": { "description": "The way there over the sea.", "$ref": "#/$defs/path" }
+        }
+      }
+    },
+    "pictures": {
+      "description": "The pictures under the roads, lowest first.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["image", "box"],
+        "additionalProperties": false,
+        "properties": {
+          "image": { "description": "The asset of the whole picture; its tiles are <image>_<column>_<row>.", "type": "string", "pattern": "^[a-z0-9_]+(/[a-z0-9_]+)*$" },
+          "box": { "$ref": "#/$defs/box" },
+          "tiles": {
+            "description": "The same picture in detail, in pieces; only those on screen are loaded.",
+            "type": "object",
+            "required": ["columns", "rows", "from_scale"],
+            "additionalProperties": false,
+            "properties": {
+              "columns": { "type": "integer", "minimum": 1, "maximum": 16 },
+              "rows": { "type": "integer", "minimum": 1, "maximum": 16 },
+              "from_scale": { "description": "Screen pixels per unit from which they are loaded.", "type": "number", "exclusiveMinimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "zones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "main", "at"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "description": "A slot of main.map_names, or a text's key.", "oneOf": [{ "type": "integer", "minimum": 0, "maximum": 255 }, { "$ref": "#/$defs/text" }] },
+          "about": { "$ref": "#/$defs/text" },
+          "main": { "description": "The place that stands for the zone.", "$ref": "#/$defs/id" },
+          "at": { "description": "Where its mark goes.", "$ref": "#/$defs/point" },
+          "outlines": { "type": "array", "items": { "type": "array", "minItems": 3, "maxItems": 4096, "items": { "$ref": "#/$defs/point" } } }
+        }
+      }
+    },
+    "places": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "zone", "at", "name"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "zone": { "$ref": "#/$defs/id" },
+          "at": { "$ref": "#/$defs/point" },
+          "name": { "$ref": "#/$defs/text" },
+          "services": { "type": "array", "uniqueItems": true, "items": { "enum": ["toilet", "shop", "save", "bird", "arena", "restaurant", "cards", "training", "boat", "drinks", "fishing", "play"] } },
+          "below": { "description": "The place it lies under.", "$ref": "#/$defs/id" },
+          "inside": { "description": "The place it is inside of.", "$ref": "#/$defs/id" }
+        }
+      }
+    },
+    "roads": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from", "to", "kind", "path"],
+        "additionalProperties": false,
+        "properties": {
+          "from": { "$ref": "#/$defs/id" },
+          "to": { "$ref": "#/$defs/id" },
+          "kind": { "description": "fall goes one way only, from the first place to the second.", "enum": ["walk", "maze", "mine", "tunnel", "boat", "bird", "lift", "fall", "inside"] },
+          "path": { "$ref": "#/$defs/path" }
+        }
+      }
+    },
+    "maps": {
+      "description": "Where each map of the game sits, by its id.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["place", "at"],
+        "additionalProperties": false,
+        "properties": { "place": { "$ref": "#/$defs/id" }, "at": { "$ref": "#/$defs/point" } }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9_]{1,64}$" },
+    "text": { "description": "The key of a text of localization/<language>/.", "type": "string", "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)+$" },
+    "point": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" } },
+    "path": { "type": "array", "minItems": 2, "maxItems": 4096, "items": { "$ref": "#/$defs/point" } },
+    "box": { "description": "[x, y, width, height]", "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "number" } }
+  }
+}

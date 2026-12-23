@@ -79,12 +79,12 @@ bool difficultyHolds(const AwardCondition& condition, const AwardFacts& facts) {
   return facts.difficulty() == condition.difficulty;
 }
 
-constexpr std::array<Check, 16> Checks{
+constexpr std::array<Check, 17> Checks{
     rangeHolds,  rangeHolds,   rangeHolds,      statsHold,   numberHolds,   numberHolds,
     numberHolds, numberHolds,  numberHolds,     numberHolds, variableHolds, triggerHolds,
-    cupsHold,    clearedHolds, difficultyHolds, numberHolds,
+    cupsHold,    clearedHolds, difficultyHolds, numberHolds, numberHolds,
 };
-static_assert(Checks.size() == static_cast<std::size_t>(AwardKind::CarerLevel) + 1);
+static_assert(Checks.size() == static_cast<std::size_t>(AwardKind::DuelCards) + 1);
 
 AwardProgress testProgress(const NumberTest& test, std::int64_t actual) {
   if (test.comparison == Comparison::Exactly || test.value <= 0) {
@@ -117,6 +117,7 @@ std::optional<std::int64_t> numberOf(const AwardCondition& condition, const Awar
   case AwardKind::TamerLevel:
   case AwardKind::MedalsHeld:
   case AwardKind::CarerLevel:
+  case AwardKind::DuelCards:
     return facts.number(condition.kind);
   case AwardKind::MovesLearned:
   case AwardKind::SpeciesRaised:

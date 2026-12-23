@@ -109,7 +109,8 @@ techniques (the fourth slot is the finisher):
 - Support techniques: + a priority counter that starts from Brains (Brains / 10 + 5) and drops over time.
 - Area techniques, with Brains ≥ 200 and at least two enemies alive: + 10 or 15 per enemy depending on the mode.
 - In cautious mode with less than 31% HP, the technique's range weighs in.
-- An empty slot weighs 5; if it comes up, the partner charges for 80 frames instead of attacking.
+- An empty slot weighs 5; if it comes up, the partner charges for 80 frames instead of attacking. The
+  fourth technique slot dwe adds weighs nothing while it is empty.
 
 **Enemy AI** (`BTL_selectEnemyMove`, `BTL_tickEnemyAI`) **(verified)**: each enemy has a priority per technique in its
 map data, with extras for area and support techniques, and it launches its finisher as soon as its bar is full. Its

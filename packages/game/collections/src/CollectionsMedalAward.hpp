@@ -32,6 +32,7 @@ enum class AwardKind : std::uint8_t {
   GameCleared,
   Difficulty,
   CarerLevel,
+  DuelCards,
 };
 
 enum class Comparison : std::uint8_t { AtLeast, Exactly };

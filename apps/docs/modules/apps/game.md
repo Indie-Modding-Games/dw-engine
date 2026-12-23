@@ -1917,39 +1917,64 @@ outside the disc's view is not painted. How it is drawn: [ui.md](../../architect
 |---|---|---|---|---|
 | Items on the minimap | Does not exist | A light green diamond with a dark border for each item lying on the ground, where it is, under the enemies' dots and the player's arrow; with both skins. It goes away on picking it up. Off, none | `minimap_items_tests.cpp` (those drawn, empty slots out, off); `HudMinimapTests.cpp` ("the minimap marks the items on the ground in view, under the enemies' dots"); `minimap_tests.cpp` (the diamond); `OptionsToggleRowsTests.cpp` ("the options page turns the items on the minimap on and off…"); `UserSettingsTests` | Improvement (option) |
 
-## Island map
+## World map
 
-An optional improvement, on by default (it changes no rule; the original has no island map): the M key
-(L1 on the gamepad, the `world_map` action of `defaultActionMap`) opens a full-screen map of the whole island, where
-the player walks free (no menu, script, fade or open window, like the pause menu). M or Ctrl (cancel) close it. While it is open the game stops (`PlaySession::paused`). The `world_map` setting (row "Island
-map" of the options; saved in the user's settings) turns the key off; off, M still
-closes an open map.
+An optional improvement, on by default (it changes no rule; the original has no map): the M key (L1 on the gamepad, the
+`world_map` action) opens a full-screen illustrated map where the player walks free (no menu, script, fade or open
+window, like the pause menu). M closes it; Esc or Ctrl (cancel) go back one step at a time and close it at the end.
+While it is open the game stops (`PlaySession::paused`). The `world_map` setting (row "Island map" of the options; saved
+in the user's settings) turns the key off; off, M still closes an open map. It shows where to go and by which way; it
+moves nobody, save the existing "Go with" of the co-op game.
 
-- **The drawing**: the original brings no image of the island, so the engine paints it on opening
-  (`ui::paintWorldMap`, `UiWorldMap.hpp`) from `ui/world_map/layout.yaml` of the game pack (schema
-  `world_map_layout`): each area with its center, its radius and its color on a 1000 × 640 canvas, and the paths between
-  areas. The land is the smooth union of the areas with a wavy, inked coast; each land point belongs to the nearest
-  area (dotted borders), with shallows, waves in the sea and dashed paths. Unvisited areas are painted
-  faded toward the parchment color. The image is registered as `generated:world_map/<n>` (`Ui::setGeneratedImage`)
-  and only repainted if the known areas change.
-- **The areas**: an area groups the names the original shows on entering a map (`MapEntry::loadingName`, the
-  text `main.map_names.<n>`), so their names come out translated and follow a language change. Their place on the canvas
-  is dwe's, by hand, consistent with the exits between maps.
-- **Where the player is**: the area of their map, with a marker that pulses over its name, and above "You are in: place
-  (area)".
-- **Where it can go**: the places the exits of its map lead to: the walk jumps whose trigger cell
-  (110 + exit) the map has (`checkMapInteraction`) and the map changes of its scripts on stepping or
-  confirming (`field/script_warps`), without repeats and without its own place. They appear on a line under the map and their areas
-  highlighted.
-- **Visited**: the save section `map_visits` (`session::MapVisits`) keeps the maps the player has stepped on. An
-  earlier save without the section loads with no visits: only the area where it is is known.
-- **Skins**: the modern one, with its frame and its colors; the original, with its box (`.original-box`) and its font at 22dp in
-  the title, the place, the exits and the legend. The area names use the small modern font in both
-  skins, because the original's at 22dp would cover the island.
+What the map knows, its files and its rules are in [world_chart](../game/world_chart.md). The screen has two layers:
+
+- **The scene** (`WorldMapScene`, `apps/game/src/world_map/`, drawn by the engine under the interface): the sea, the
+  island's picture in levels of tiles, of which only the visible ones are loaded, the mist over the zones nobody has
+  visited, which hides the roads that go into it, the roads with a stroke per kind (path, tunnel, lift or door, boat,
+  bird), the route and the rings of the chosen place and its direct exits.
+- **The document** (`world_map`, in the interface's pack): the names, the badges of what each place has, the marker with
+  the partner's portrait, the friends' markers, the goal's flag, and the panels. Each skin gives it its own look and
+  tells the scene its colours and how wide its names are (`world_map.look`, `world_map.names`), so names never cover a
+  point nor each other in any font or language.
+
+What it offers:
+
+- **Levels**: world (only with an expansion that adds another land), island and zone. The wheel, + and − or a pinch zoom
+  towards the pointer; dragging keeps some speed on letting go.
+- **Keys**: the arrows step from place to place in that direction, F or Space chooses, H goes back to the player, G
+  sets the goal, V filters, B searches, L shows the legend and Tab goes over the friends
+  ([controls](../../architecture/controls.md)).
+- **Where the player is**: a marker with the partner; its "You are here" plate becomes a small tag after a few seconds.
+  The plate goes on the side of the marker that covers the fewest points, never under a panel, and the names leave it room.
+- **Not visited yet**: mist and "???"; a place an exit of a visited one leads to shows its point without its name.
+- **Card**: of a zone (how many places are visited, what they have) or of a place (what it has, where each exit leads and
+  by which way).
+- **Goal**: the route over visited roads, step by step; it stays after closing the map, until the player arrives or
+  clears it. When there is no known way the map says so.
+- **Filters and search**: by what a place has (toilet, shop, save...), only the visited, and by name; nothing not
+  visited comes out in either.
+- **Co-op**: each friend on the map they are in, with their partner's portrait.
+- **Phone**: buttons the size of a finger, one at the top right to close the map, and no touch controls over it
+  ([controls](../../architecture/controls.md#touch-controls-android)). Upright, the map opens on the island around the
+  player, and the card, the filters and the legend take turns at the bottom. Android's back button goes back one step at
+  a time, like Esc.
+
+**Visited** comes from the save section `map_visits` (`session::MapVisits`), the maps the player has stepped on. An
+earlier save without the section loads with no visits: only where the player is is known.
+
+The painted island of before (`ui::paintWorldMap` from `ui/world_map/layout.yaml`) is still published with its areas,
+marker and exits (`world_map.image`, `region.<n>`, `exit.<n>`), for the interfaces that draw it. It is painted on a thread
+of its own (`WorldMapPainting`), so the image comes some frames after the opening.
+
+**No frame waits for the map.** From the first frame of play, with the map closed, `WorldMapStage::update` gets it ready:
+the packs' charts are read and the pipeline is built on threads of their own, and `WorldMapArt` reads and decodes the
+pictures it opens with on another and puts one on the GPU each frame. They stay in memory; the tiles seen from close are
+asked for in the same way and are let go when they stop being drawn or the map closes. The mist is worked out on a
+thread when the map opens; until it is ready, a frame or two, only the sea is drawn, so no hidden place shows.
 
 | What | Original | dwe | Test | Status |
 |---|---|---|---|---|
-| Island map (M) | Does not exist | `WorldMapScreen` (`world_map_screen.hpp`) publishes `world_map.*` and raises `world_map.revision`; the `world_map` document draws it. The pure logic (areas, known, marker, exits, key) is in `world_map.hpp` | `world_map_tests.cpp` of `apps/game` ("a map lies in the area…", "the player knows the areas…", "the marker stands on the centre…", "the exits are the walk warps…", "M opens the island map…", "the game pack's island layout…"); `world_map_tests.cpp` of `packages/engine/ui` (the painter); `map_visits_tests.cpp` (new and old save); `OptionsTabsTests`; captures in both skins and two places with `text_fit` | Improvement (option) |
+| World map (M) | Does not exist | `WorldMapStage` runs an open map: `WorldMapTour` (tools, card, filters, search), `WorldMapPointer` (mouse and touch), `WorldMapShow` (publishes `world_map.*` and draws the scene). `WorldMapScreen` (`world_map_screen.hpp`) opens and closes it and publishes the painted island | `apps/game/tests/world_map/` (tools, card, marks, open to close), `world_map_tests.cpp` (keys, painted island), the tests of `world_chart`, `navigation_tests.cpp` (the map's keys), `map_visits_tests.cpp` (new and old save), `OptionsTabsTests` | Improvement (option) |
 
 ## HD scenery
 
@@ -2111,6 +2136,12 @@ title, see [From the title](#from-the-title)) and, below, the engine's own optio
 | Directly, also from the Start pause (it closes it) | Esc (or F10) | Select (Back) |
 | From the menu (modern skin) | Tab, "Options" | North button, "Options" |
 | From the menu (original skin) | Tab, "Player", Tab, "Options" | North button, "Player", north button, "Options" |
+
+The Game tab starts with the style group: **Style** and the rows it puts on the Classic or the Retail side, with a
+picture of both beside the list ([Classic or Retail](../../architecture/game-variants.md#classic-or-retail)). In a
+window of 1200x700 or more every tab has the list on the left and the focused row's text on the right; in a smaller
+one the text goes under the list. The rows live in `ui/api/option_list/game_style.lua`, the saved choices of the maps
+and icons in `core/settings/StyleOptions.hpp`, and what is installed in `core/settings/OptionContents.cpp`.
 
 `settings` (`defaultActionMap`) opens the pause menu on its options page (`pause_menu.start_page`, which its
 `on_show` reads); Back from there returns to the game, and with the menu open it closes it. On the keyboard it is `Esc` (or `F10`) — the
@@ -2584,7 +2615,7 @@ An improvement on by default: the `battle_bits` setting (row "Battle bits" of th
 user's settings): x1, x2, x3 or x5, **x3** when not chosen (older settings too). x1 pays the original's bits. A won
 battle's bits are the enemies' bits × the ruleset's `won_bits.percent` / 100 × the multiplier
 ([battle](../game/battle.md), «Battle bits»); the bag's money cap still applies. `BattleRewardOptions` keeps the
-setting and `BattleFighters::setBitsMultiplier` hands it to each battle. Tests: `BattleRewardOptionsTests.cpp`,
+setting and `BattleFighters::setBitsMultiplier` hands it to each battle. Classic Enhanced fixes it at x1. Tests: `BattleRewardOptionsTests.cpp`,
 `ExtrasTests.cpp` ("the battle bits option…").
 
 ## Screenshots

@@ -61,5 +61,19 @@ inline constexpr std::string_view CardCharge = "card_charge";
 inline constexpr std::string_view CardRedraw = "card_redraw";
 inline constexpr std::string_view CardLook = "card_look";
 inline constexpr std::string_view CardMenu = "card_menu";
+// The world map's tools, and its panning with the right stick.
+inline constexpr std::string_view MapZoomIn = "map_zoom_in";
+inline constexpr std::string_view MapZoomOut = "map_zoom_out";
+inline constexpr std::string_view MapHome = "map_home";
+inline constexpr std::string_view MapGoal = "map_goal";
+inline constexpr std::string_view MapFilters = "map_filters";
+inline constexpr std::string_view MapSearch = "map_search";
+inline constexpr std::string_view MapLegend = "map_legend";
+inline constexpr std::string_view MapFriend = "map_friend";
+inline constexpr std::string_view MapBack = "map_back";
+inline constexpr std::string_view MapPanLeft = "map_pan_left";
+inline constexpr std::string_view MapPanRight = "map_pan_right";
+inline constexpr std::string_view MapPanUp = "map_pan_up";
+inline constexpr std::string_view MapPanDown = "map_pan_down";
 
 } // namespace dwe::input::actions

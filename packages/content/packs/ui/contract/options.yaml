@@ -3,11 +3,11 @@ entries:
   - kind: Query
     name: "options.list"
     value: Table
-    max: 87
+    max: 90
     fields: [name:option, kind:text, label_key:key, help_key:key, help_prompt?:text, tab:text, default:any,
-      original?:any, values*5?:text, texts?:text, min?:int, max?:int]
+      original?:any, values*5?:text, texts?:text, min?:int, max?:int, classic?:any, retail?:any]
     signature: "(): table"
-    summary: "The game's options in order: name, kind (toggle, list, range), label_key, help_key, help_prompt (the action whose control `{key}` in the help names), tab, default, original, values, texts, min, max."
+    summary: "The game's options in order: name, kind (toggle, list, range), label_key, help_key, help_prompt (the action whose control `{key}` in the help names), tab, default, original, values, texts, min, max, and classic and retail (what each style gives an option of the style group)."
   - kind: Query
     name: "options.get"
     value: Any
@@ -33,6 +33,26 @@ entries:
     value: Boolean
     signature: "(name: string): boolean"
     summary: "Whether the game being played fixes the option at one value (Classic Enhanced fixes those that change the rules); set refuses it while the game lasts."
+  - kind: Query
+    name: "options.follows_host"
+    value: Boolean
+    signature: "(name: string): boolean"
+    summary: "Whether the option is fixed at the co-op host's value: the ones that change the game, while a guest plays in the host's world."
+  - kind: Query
+    name: "options.available"
+    value: Boolean
+    signature: "(name: string): boolean"
+    summary: "Whether the content the option switches is installed: false for card packs without the card game, for one. The page leaves its row out."
+  - kind: Query
+    name: "options.style"
+    value: Text
+    signature: "(): string"
+    summary: "The style the options of the style group add up to: classic or retail when every one that is installed and free is on that side, custom otherwise. It is worked out each time, never saved."
+  - kind: Action
+    name: "options.set_style"
+    value: Boolean
+    signature: "(style: string): boolean, string?"
+    summary: "Asks to put every option of the style group on one side, classic or retail; those the game fixes stay as they are."
   - kind: Setting
     name: "options.variant"
     value: Text
@@ -42,6 +62,16 @@ entries:
     index: [option]
     value: Boolean
     summary: "Whether the game being played fixes the option. Read it with options.locked(name)."
+  - kind: Setting
+    name: "options.host.<name>"
+    index: [option]
+    value: Boolean
+    summary: "Whether the option is fixed at the co-op host's value. Read it with options.follows_host(name)."
+  - kind: Setting
+    name: "options.available.<name>"
+    index: [option]
+    value: Boolean
+    summary: "Whether the content an option switches is installed; unset for the options that need none. Read it with options.available(name)."
   - kind: Event
     name: "options.changed"
     source: "@options"

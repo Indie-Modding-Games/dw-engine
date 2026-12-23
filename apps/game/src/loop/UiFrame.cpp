@@ -1,5 +1,8 @@
 #include "loop/UiFrame.hpp"
 
+#include <InputActionIds.hpp>
+#include <InputState.hpp>
+
 #include <utility>
 
 #include "core/console/ConsoleCommands.hpp"
@@ -45,9 +48,29 @@ void UiFrame::update() {
   }
   TouchControls& touch = deps_.touch;
   touch.dsPanel.apply(ui, touch.hud.controls(), touch.hud.visible(), deps_.flow.playing());
+  updateWorldMap();
   ui.update();
   // The skin's mouse cursor stays on top after RmlUi's hover and cursor pass.
   deps_.platform.cursor().reapply();
+}
+
+void UiFrame::updateWorldMap() {
+  PlaySession* play = deps_.flow.playing();
+  if (play == nullptr) {
+    return;
+  }
+  const DsPanel& panel = deps_.touch.dsPanel;
+  const platform::PixelSize window = deps_.shell.window().pixelSize();
+  const auto region = panel.gameRegion();
+  const input::Vector2 push =
+      deps_.input.vector(input::actions::MapPanLeft, input::actions::MapPanRight,
+                         input::actions::MapPanUp, input::actions::MapPanDown);
+  play->updateMap({.renderer = deps_.shell.renderer(),
+                   .screen = region ? glm::vec2{region->width, region->height}
+                                    : glm::vec2{window.width, window.height},
+                   .top = region ? -static_cast<float>(panel.layout().panelTop) : 0.0F,
+                   .push = {push.x, push.y},
+                   .seconds = static_cast<float>(state_.frameSeconds)});
 }
 
 void UiFrame::report() {

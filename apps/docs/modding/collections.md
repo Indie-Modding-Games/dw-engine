@@ -55,7 +55,7 @@ medals keep the ruleset's conditions (`rules/<id>/medals.yaml`) and their story 
 |---|---|---|
 | `moves_learned`, `species_raised`, `cards_held` | `first`, `end`, `at_least` | `at_least` of the numbers in [first, end) are learned, raised or held; all of them without `at_least`; `end` defaults to the ruleset's count |
 | `stats` | `at_least` or `exactly`: `{hp, mp, offense, defense, speed, brain}` | each stat given passes the test |
-| `money`, `year`, `fish_caught`, `cups_won_count`, `tamer_level`, `medals_held`, `carer_level` | `at_least` or `exactly` | the number passes the test (`carer_level`: the carer level, 1 for the first, 0 while the poop cleanup is off) |
+| `money`, `year`, `fish_caught`, `cups_won_count`, `tamer_level`, `medals_held`, `carer_level`, `duel_cards` | `at_least` or `exactly` | the number passes the test (`carer_level`: the carer level, 1 for the first, 0 while the poop cleanup is off; `duel_cards`: the different duel cards, 0 without the card packs) |
 | `story_variable` | `variable`, `at_least` or `exactly` | the story variable passes the test |
 | `story_trigger` | `trigger` | the story trigger is set |
 | `cups_won` | `cups` | every cup listed has been won |

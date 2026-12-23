@@ -92,6 +92,13 @@ struct SchemaRule {
   std::vector<std::string> ids;
 };
 
+// The art styles a pack can bring (PackManifest::style): map_art, the maps' renewed backgrounds.
+inline constexpr std::string_view MapArtStyle = "map_art";
+
+// Where a style's pack keeps the pictures the options show of it (style/map_art/retail.png), read
+// as any other asset.
+inline constexpr std::string_view StylePreviewPrefix = "style/";
+
 // The manifest of a pack, read from `pack.yaml` at its root.
 struct PackManifest {
   std::string id;
@@ -107,6 +114,12 @@ struct PackManifest {
   std::string license;
   std::vector<PackDependency> dependencies;
   std::vector<SchemaRule> schemas;
+  // The art style the pack's files are drawn in place of the game's with, when the player chooses
+  // it (VirtualFileSystem::styled); empty for any other pack.
+  std::string style;
+  // Whether the pack adds to the adventure, so each saved game keeps to the ones it was played
+  // with.
+  bool expansion = false;
   // The Lua API the pack's scripts need, when it declares one.
   std::optional<ApiRequirement> api;
 };

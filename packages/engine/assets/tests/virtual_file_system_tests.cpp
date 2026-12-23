@@ -100,6 +100,35 @@ TEST_CASE("unknown assets are reported") {
   CHECK(vfs.read(idOf("map/x")).error().message == "no pack has the asset 'map/x'");
 }
 
+TEST_CASE("a stack without a pack drops its files and the packs that need it, and stays apart") {
+  MemoryFileSystem memory;
+  vfsAddPack(memory, "base", "base");
+  memory.addFile("packs/base/data/items.yaml", "base items");
+  vfsAddPack(memory, "far", "mods");
+  memory.addFile("packs/far/data/items.yaml", "far items");
+  memory.addFile("packs/far/map/far/isle/data.yaml", "isle");
+  vfsAddPack(memory, "far_extra", "mods", 5, "dependencies:\n- {id: far, min_version: 1.0.0}\n");
+  memory.addFile("packs/far_extra/data/items.yaml", "extra items");
+  vfsAddPack(memory, "near", "mods", 1);
+  memory.addFile("packs/near/data/items.yaml", "near items");
+  VirtualFileSystem vfs =
+      mountedPacks(memory, {"packs/base", "packs/far", "packs/far_extra", "packs/near"});
+
+  const VirtualFileSystem kept = vfs.without(std::vector<std::string>{"far", "unknown"});
+  CHECK(packOrder(kept) == std::vector<std::string>{"base", "near"});
+  CHECK(textsOf(kept.ids()) == std::vector<std::string>{"data/items"});
+  CHECK(textOf(*kept.read(idOf("data/items"))) == "near items");
+  CHECK(kept.sources(idOf("data/items")).size() == 2);
+
+  CHECK(packOrder(vfs) == std::vector<std::string>{"base", "far", "near", "far_extra"});
+  CHECK(textOf(*vfs.read(idOf("data/items"))) == "extra items");
+  CHECK(vfs.resolve(idOf("map/far/isle/data")) != nullptr);
+
+  vfs = vfs.without({});
+  CHECK(packOrder(vfs).size() == 4);
+  CHECK(textOf(*kept.read(idOf("data/items"))) == "near items");
+}
+
 TEST_CASE("a rescan sees the files added to and removed from the mounted packs") {
   MemoryFileSystem memory;
   vfsAddPack(memory, "base", "base");

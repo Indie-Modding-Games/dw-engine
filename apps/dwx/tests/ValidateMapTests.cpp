@@ -1,14 +1,18 @@
 #include <FileSystem.hpp>
+#include <ImagePng.hpp>
 
 #include <doctest/doctest.h>
 
 #include <algorithm>
 #include <array>
+#include <cstddef>
+#include <cstdint>
 #include <filesystem>
 #include <format>
 #include <ranges>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "ValidationFixtures.hpp"
 #include "map_documents.hpp"
@@ -16,6 +20,22 @@
 
 using namespace dwe::dwx;
 using namespace dwe::dwx::testing;
+
+namespace {
+
+// A picture `scale` times the size of the fixture's map (3 x 2 tiles), `wider` pixels wider.
+void addTownPng(MemoryFileSystem& files, const std::filesystem::path& file, std::uint32_t scale,
+                std::uint32_t wider = 0) {
+  const std::uint32_t width = (384 * scale) + wider;
+  const std::uint32_t height = 256 * scale;
+  const std::vector<std::uint8_t> indices(std::size_t{width} * height, 1);
+  const std::array<dwe::formats::image::Rgba8, 2> palette{{{}, {.r = 200, .a = 255}}};
+  const auto png = dwe::formats::image::encodePngIndexed(width, height, indices, palette);
+  REQUIRE(png.has_value());
+  files.addFile(file, *png);
+}
+
+} // namespace
 
 TEST_CASE("dwx validate reports a map of the evolution rules that is no map of data/maps") {
   // The game pack's evolution section, whose special rule asks for mayo02, over a base whose maps
@@ -158,4 +178,36 @@ schemas:
   CHECK_MESSAGE(missing.contains("no 'warps' with 'exit' 12"), missing);
   // Against its schema.
   CHECK(withPatch("warps: 3\n").contains("patch.yaml:1:"));
+}
+
+TEST_CASE(
+    "dwx validate wants a map art pack to be whole maps of the right size and only pictures") {
+  MemoryFileSystem files;
+  addSchemas(files);
+  addBasePack(files);
+  addTownPng(files, "content/base/map/town/background_day.png", 1);
+  addTownPng(files, "content/base/map/town/background_night.png", 1);
+  files.addFile("packs/art/pack.yaml", R"(id: art
+version: 1.0.0
+layer: mods
+api: "1.x"
+name: Art
+style: map_art
+dependencies:
+  - id: base
+    min_version: 1.0.0
+)");
+  const auto problems = [&] { return textOf(validateOverBase(files, "packs/art")); };
+  addTownPng(files, "packs/art/map/town/background_day.png", 2);
+  CHECK(problems().contains("map town has no renewed map/town/background_night"));
+  addTownPng(files, "packs/art/map/town/background_night.png", 2);
+  addTownPng(files, "packs/art/style/map_art/retail.png", 1);
+  CHECK_MESSAGE(problems().empty(), problems());
+  addTownPng(files, "packs/art/map/town/background_night.png", 4);
+  CHECK(problems().contains("map town: its backgrounds have different scales"));
+  addTownPng(files, "packs/art/map/town/background_night.png", 2, 8);
+  CHECK(problems().contains("but map town is"));
+  files.addFile("packs/art/map/town/data.yaml", dwe::assets::testing::fixtureMap());
+  CHECK(problems().contains(
+      "packs/art/map/town/data.yaml: a map art pack holds only the maps' backgrounds"));
 }

@@ -295,6 +295,8 @@ The fishing tables (the fish classes, `FISH_BITE_CHANCE`, `FISH_BAIT_CHANCES`, t
 | `shop.sell_divisor` | 2 | a | Divisor of a formula. |
 | `shop.baby_discount_percent` | 90 | a | Percentage or probability. |
 | `shop.max_amount` | 99 | a | Cap. |
+| `fair_trades.sell` | 5 prices of 450 | a | A dwe correction: the numbers are ours, not the original's. |
+| `fair_trades.merit` | 75 and 250 | a | The same: our own numbers. |
 | `effects.stat_limit` | 999 | a | Cap. |
 | `effects.hp_mp_limit` | 9999 | a | Cap. |
 | `effects.conscious_only` | [hp_healing, mp_healing, double_floppy, status, battle_disk] | a | By handler (code category), not by item. |

@@ -61,6 +61,9 @@ Todo lo que hace el motor es compartido; las variantes solo difieren en las regl
 | Baños extra | Fijos desactivados | La opción del jugador |
 | Elegir el huevo tras perder todas las vidas | Fijo desactivado | La opción del jugador |
 | Técnicas potenciadas ([combate](../modules/game/battle.md#tecnicas-potenciadas)) | Fijo desactivado | La opción del jugador |
+| Sobres de cartas ([tiendas de cartas](../modules/game/card_market.md#el-menu)) | Fijo desactivado | La opción del jugador, con el paquete del juego de cartas |
+| Bits de un combate ganado ([combate](../modules/game/battle.md)) | Fijo en x1, los del original | La opción del jugador, x3 por defecto |
+| Tratos que se repiten con ganancia ([inventario](../modules/game/inventory.md)) | Los precios de venta y de méritos del original, que los dejan abiertos | Cerrados: los precios `fair_trades` del ruleset |
 | Evolución salvaje ([combate](../modules/game/battle.md#extras-del-ruleset)) | Inerte (las reglas `original` no tienen el bloque) | La opción del jugador, con reglas que la permitan |
 | Cooperativo en línea | Sí (la variante del host rige el mundo compartido) | Sí |
 | Versus en línea | Igual en ambas: no es una partida de historia | Igual |
@@ -154,8 +157,61 @@ Un modo solo puede fijar las opciones que una partida aplica desde su propia con
 raros, la exploración libre, los baños extra, el huevo tras perder todas las vidas, los cuatro caprichos "justos", el
 rango de conversación generoso, el inicio rápido de combate, saltar evoluciones, un cancelar que cierra una elección,
 los arreglos de la historia de Angemon y Whamon, el modo del trabajo en la tienda, la dificultad del cooperativo y
-las técnicas potenciadas y el estilo del globo de necesidades (`FixableOptions`). Un valor fijo sobre otra opción, o con un valor que la opción no admite, se deja fuera con su motivo
+las técnicas potenciadas, los sobres de cartas, la limpieza de cacas, los efectos del clima, los bits de los combates,
+los tratos justos (`fair_trades`, sin fila en las opciones) y el estilo del globo de necesidades (`FixableOptions`). Un valor fijo sobre otra opción, o con un valor que la opción no admite, se deja fuera con su motivo
 en el log, y los demás se mantienen.
+
+## Clásico o Retail
+
+Donde el juego tiene la versión del original y una renovada, el jugador elige el lado de cada una. Las filas son el
+grupo de estilo, arriba en la pestaña Juego de la página de opciones (`ui/api/option_list/game_style.lua`):
+
+| Fila | Ajuste | Clásico | Retail | Por defecto |
+|---|---|---|---|---|
+| Mapas de la isla | `map_art` | los fondos del original | los de los packs `map_art`, mapa a mapa | Clásico, hasta que todos los mapas tengan arte nuevo |
+| Iconos de objetos | `item_art` | los del original | los renovados, en los skins que los tienen | Retail |
+| Efectos del clima | `weather_effects` | no | sí | sí |
+| Sobres de cartas | `card_shop` | no | sí | sí |
+| Técnicas potenciadas | `boosted_techniques` | no | sí | sí |
+| Recoger cacas | `poop_cleanup` | no | sí | sí |
+| Trabajo en la tienda | `shop_job_mode` | original | mejorado | mejorado |
+| Bits de combate | `battle_bits` | x1 | x3 | x3 |
+| Raros errantes | `roaming_rare_chance` | 3 % | 10 % | 10 % |
+
+- **Estilo**, la fila de encima, pone todo el grupo en un lado. Se calcula de las filas cada vez (`options.style`),
+  como el preajuste de gráficos, y nunca se guarda: cuando no coinciden todas dice A mi gusto.
+- Una fila está solo cuando tiene algo que cambiar: sin un pack `map_art` no hay fila de mapas; sin el juego de cartas
+  no hay fila de sobres; en un skin que ya dibuja los iconos del original no hay fila de iconos.
+- Al lado de la lista, una imagen pequeña por lado enseña las dos versiones de la fila; nunca se carga el mapa para
+  eso. Una fila sin nada que enseñar tiene ahí su ayuda.
+- Clásico Mejorado no bloquea más filas que las de su `mode.yaml`. En sus partidas están en el valor del original, y el
+  resto del grupo sigue siendo del jugador.
+- Lo que una expansión añade a los mapas del original (una entrada, un personaje) sigue cerrado mientras las filas que
+  cambian las reglas están todas en el lado clásico ([añadidos](../modding/story.md#añadidos-a-los-mapas-del-original)).
+- Lo que el jugador ya eligió no se mueve: un archivo de configuración de antes de los estilos conserva cada valor, y
+  a su dueño se le dice una sola vez, sobre el título, que los estilos existen (`styles_told`, `StyleNotice`).
+
+### Un estilo de arte como pack
+
+Un pack con `style: map_art` en su `pack.yaml` trae los fondos nuevos de los mapas que cubre, con los mismos ids que
+los de la base (`map/<id>/background_day.png` y sus versiones de atardecer y noche), a cualquier escala entera. El
+índice de los packs guarda sus archivos aparte: nada más los ve, y nunca reemplazan las imágenes de la base.
+
+- Un mapa se renueva entero o no se renueva: si falta un momento del día, o están a escalas distintas, el mapa conserva
+  el aspecto del original y el log dice por qué. Un mapa que ningún pack cubre es el del original.
+- Una imagen de un pack normal o del jugador ([imágenes propias](../guides/custom-images.md)) va por encima de los dos
+  estilos.
+- La elección se lee al entrar en un mapa: el que está en pantalla conserva su aspecto hasta que el jugador sale.
+- Las imágenes escaladas que el juego guarda en disco se nombran por su contenido, así que cada estilo tiene las suyas.
+- `dwx validate` comprueba que un pack así solo tenga fondos, que cada mapa tenga todos los momentos del día que tiene
+  la base y que midan lo de la base por un mismo número entero: una colisión, una salida o un evento es un error.
+
+### En cooperativo
+
+Lo que solo cambia el aspecto (los mapas, los iconos) es de cada jugador. Las filas que cambian el juego siguen al
+host: la sala lleva sus valores (`Lobby.options`, desde la versión 26 del protocolo) y la página de opciones del
+invitado las muestra fijas, con la etiqueta «Lo decide el anfitrión» (`options.follows_host`). Un cambio que haga el
+host con un invitado ya jugando le llega a ese invitado la próxima vez que entre.
 
 ## Partidas guardadas
 

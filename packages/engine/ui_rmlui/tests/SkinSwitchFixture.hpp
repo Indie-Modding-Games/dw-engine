@@ -51,19 +51,18 @@ inline constexpr std::array<std::string_view, 19> PanelScreens{
 
 // The screens with a look of their own in every skin, loaded with the rest to check they load
 // cleanly.
-inline constexpr std::array<std::string_view, 8> OwnLookScreens{
-    "online_hub",  "online_profile", "online_status", "online_rooms",
-    "online_room", "coop_hud",       "card_duel",     "card_duel_hub"};
+inline constexpr std::array<std::string_view, 10> OwnLookScreens{
+    "online_hub", "online_profile", "online_status", "online_rooms", "online_room",
+    "coop_hud",   "card_duel",      "card_duel_hub", "card_market",  "world_map"};
 
 // The screens whose modern sheets the other skins keep off with skin-original (skin.yaml
 // document_classes).
-inline constexpr std::array<std::string_view, 21> ScopedScreens{
-    "award_notice",   "field_item_notice",  "lives_box",        "curling_hud",
-    "bug_report",     "fishing_hud",        "money_box",        "pause_box",
-    "save_indicator", "tournament_bracket", "tournament_match", "tournament_schedule",
-    "world_map",      "care_achievements",  "discard_menu",     "card_shop",
-    "item_keeper",    "merit_shop",         "bird_transport",   "jukebox",
-    "trade_menu"};
+inline constexpr std::array<std::string_view, 20> ScopedScreens{
+    "award_notice",      "field_item_notice",  "lives_box",        "curling_hud",
+    "bug_report",        "fishing_hud",        "money_box",        "pause_box",
+    "save_indicator",    "tournament_bracket", "tournament_match", "tournament_schedule",
+    "care_achievements", "discard_menu",       "card_shop",        "item_keeper",
+    "merit_shop",        "bird_transport",     "jukebox",          "trade_menu"};
 
 // The game pack and the test skin's mod pack from the source tree, a stand-in for the base pack, a
 // pack for the tests' own files and an empty mod pack, all in memory. Base, game and tests are the

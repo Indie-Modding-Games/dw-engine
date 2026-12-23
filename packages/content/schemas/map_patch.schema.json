@@ -15,6 +15,15 @@
         "projection": { "type": "integer" }
       }
     },
+    "regions": {
+      "description": "The lists of regions it replaces, each one whole (compared with the partner's favored region).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "a": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "integer" } },
+        "b": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "integer" } }
+      }
+    },
     "lights": {
       "description": "Lights by place (0-2).",
       "type": "array",

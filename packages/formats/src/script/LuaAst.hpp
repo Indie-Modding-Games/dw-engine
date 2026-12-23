@@ -27,6 +27,7 @@ struct LuaExpression {
     Call,  // [object.]name(operands)
     Not,
     Negate,
+    Add,
     And,
     Or,
     Compare, // operands[0] text operands[1]
@@ -65,7 +66,8 @@ struct LuaStatement {
   // Call: the call; While: the condition; Return: the value; Local, Assign: the value.
   std::optional<LuaExpression> value;
   std::string name; // Local and Assign: the variable; Function: its name, "routines.at_0040"
-  std::vector<LuaClause> clauses; // If: the if and every elseif
+  std::vector<std::string> parameters; // Function
+  std::vector<LuaClause> clauses;      // If: the if and every elseif
   bool hasElse = false;
   LuaBlock otherwise; // If: the else
   LuaBlock body;      // While, Do, Function

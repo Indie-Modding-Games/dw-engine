@@ -4,6 +4,7 @@
 #include <BirdTransport.hpp>
 #include <CalendarAdapter.hpp>
 #include <CardDuelAdapter.hpp>
+#include <CardMarket.hpp>
 #include <CardShop.hpp>
 #include <CardsAdapter.hpp>
 #include <CityAdapter.hpp>
@@ -218,7 +219,7 @@ void makeServices(WiredAdapters& made, const assets::VirtualFileSystem& files) {
   // cards started.
   made.cardShop = std::make_unique<CardShop>(CardShopDesc{
       .files = &files, .lineCache = made.lines, .cards = made.cards.get(), .inventory = inventory});
-  made.calendar->setNewDayListener(
+  made.calendar->addNewDayListener(
       [shop = made.cardShop.get()](std::int32_t days) { shop->startNewDays(days); });
   made.meritShop = std::make_unique<MeritShop>(MeritShopDesc{.files = &files,
                                                              .lineCache = made.lines,
@@ -345,6 +346,18 @@ void listExtras(GameSystems& game, const assets::VirtualFileSystem& files) {
       add(game, std::make_unique<CardDuelAdapter>(CardDuelAdapterDesc{
                     .files = &files, .story = game.world.story, .inventory = raising.inventory}));
   game.world.scenes->setup().attachCardDuel(game.services.cardDuel);
+  game.services.cardMarket =
+      add(game, std::make_unique<CardMarket>(CardMarketDesc{.duels = game.services.cardDuel,
+                                                            .cards = raising.cards,
+                                                            .inventory = raising.inventory}));
+  game.world.scenes->setup().attachCardMarket(game.services.cardMarket);
+  game.world.calendar->addNewDayListener([market = game.services.cardMarket](std::int32_t days) {
+    market->shelves().startNewDays(days);
+  });
+  if (game.services.cardShop != nullptr) {
+    game.services.cardShop->packs().setAlwaysNew(
+        [market = game.services.cardMarket] { return market->alwaysNewOriginals(); });
+  }
   raising.tools = add(game, std::make_unique<PlayerToolsAdapter>(PlayerToolsDesc{
                                 .inventory = raising.inventory, .story = game.world.story}));
   auto poopCare = std::make_unique<PoopCareAdapter>(PoopCareDesc{.inventory = raising.inventory,
@@ -362,7 +375,7 @@ void listExtras(GameSystems& game, const assets::VirtualFileSystem& files) {
   }
   raising.poopCare = add(game, std::move(poopCare));
   if (game.world.medals != nullptr) {
-    game.world.medals->attachCarer(raising.poopCare);
+    game.world.medals->attach(raising.poopCare, game.services.cardMarket);
   }
   raising.partnerRewind =
       add(game, std::make_unique<PartnerRewind>(raising.evolution, raising.inventory));

@@ -24,6 +24,7 @@
 #include "SessionLifecycle.hpp"
 #include "adapter_fixture.hpp"
 #include "card_duel/CardDuelHub.hpp"
+#include "card_market/CardMarketScreen.hpp"
 #include "care/feeding/EggBoxScreen.hpp"
 #include "care/feeding/FeedScene.hpp"
 #include "care/field/FieldPoop.hpp"
@@ -33,6 +34,7 @@
 #include "core/settings/DisplayApply.hpp"
 #include "core/settings/NeedBubbleOptions.hpp"
 #include "core/settings/SettingsApply.hpp"
+#include "core/settings/StyleOptions.hpp"
 #include "core/settings/UserConfig.hpp"
 #include "core/skins/UiAddonSetting.hpp"
 #include "core/ui/ScreenRoutes.hpp"
@@ -78,8 +80,9 @@ using RunOptionTypes =
     std::tuple<std::type_identity<SceneOptions>, std::type_identity<SoundOptions>,
                std::type_identity<GameRuleOptions>, std::type_identity<BattleRewardOptions>,
                std::type_identity<CoopOptions>, std::type_identity<NeedBubbleOptions>,
-               std::type_identity<UiToggleOptions>, std::type_identity<DisplayOptions>,
-               std::type_identity<UiAddonChanger>, std::type_identity<TouchOptions>>;
+               std::type_identity<StyleOptions>, std::type_identity<UiToggleOptions>,
+               std::type_identity<DisplayOptions>, std::type_identity<UiAddonChanger>,
+               std::type_identity<TouchOptions>>;
 
 class CountedFeature final : public modules::FeatureLifecycle {
 public:
@@ -150,6 +153,7 @@ struct SessionScreens {
   JukeboxScreen jukebox{{}};
   TradeScreen trade{{}};
   CardShopScreen cardShop{{}};
+  CardMarketScreen cardMarket{{}};
   MeritShopScreen meritShop{{}};
   AwardScreen award;
   FishingScreen fishing;
@@ -161,7 +165,7 @@ struct SessionScreens {
 
   core::Result<void> addRoutes(routing::CommandRouter& router) {
     return addScreenRoutes(router, shopJobRules, shopHaggle, shop, itemKeeper, jukebox, trade,
-                           cardShop, meritShop, award, fishing);
+                           cardShop, cardMarket, meritShop, award, fishing);
   }
 };
 

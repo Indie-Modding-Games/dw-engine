@@ -173,7 +173,7 @@ inline Combatant speciesFighter(const Species& species, const MoveCatalog& moves
       }
     }
   }
-  combatant.movePriorities = {10, 10, 10, 0, 10};
+  combatant.movePriorities = {10, 10, 10, 0, 0};
   combatant.position = at;
   return combatant;
 }

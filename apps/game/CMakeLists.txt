@@ -192,8 +192,11 @@ dwe_add_app_core(game_core
         src/core/settings/DisplayOptions.cpp
         src/core/settings/BattleRewardOptions.cpp
         src/core/settings/NeedBubbleOptions.cpp
+        src/core/settings/StyleNotice.cpp
+        src/core/settings/StyleOptions.cpp
         src/core/settings/CoopOptions.cpp
         src/core/settings/GameRuleOptions.cpp
+        src/core/settings/OptionContents.cpp
         src/core/settings/SceneOptions.cpp
         src/core/settings/ChibiModeChanger.cpp
         src/core/settings/SettingsApply.cpp
@@ -376,6 +379,12 @@ dwe_add_app_core(game_core
         src/card_duel/CardDuelScreen.cpp
         src/card_duel/CardDuelHub.cpp
         src/card_duel/StoryCardDuel.cpp
+        src/card_market/CardPackOpening.cpp
+        src/card_market/CardSpares.cpp
+        src/card_market/MarketCards.cpp
+        src/card_market/CardMarketMenu.cpp
+        src/card_market/CardMarketSettings.cpp
+        src/card_market/CardMarketScreen.cpp
         src/shop/shops/CardShopScreen.cpp
         src/shop/shops/CardShopPresenter.cpp
         src/shop/shops/MeritShopPresenter.cpp
@@ -396,6 +405,34 @@ dwe_add_app_core(game_core
         src/StoryBirdTransport.cpp
         src/world_map.cpp
         src/world_map_screen.cpp
+        src/world_map/WorldMapArt.cpp
+        src/world_map/WorldMapAtlas.cpp
+        src/world_map/WorldMapCanvas.cpp
+        src/world_map/WorldMapCard.cpp
+        src/world_map/WorldMapCommands.cpp
+        src/world_map/WorldMapDrawer.cpp
+        src/world_map/WorldMapFriends.cpp
+        src/world_map/WorldMapGround.cpp
+        src/world_map/WorldMapInk.cpp
+        src/world_map/WorldMapLabels.cpp
+        src/world_map/WorldMapLetters.cpp
+        src/world_map/WorldMapMarks.cpp
+        src/world_map/WorldMapMist.cpp
+        src/world_map/WorldMapNames.cpp
+        src/world_map/WorldMapPainting.cpp
+        src/world_map/WorldMapPanels.cpp
+        src/world_map/WorldMapPlate.cpp
+        src/world_map/WorldMapPlates.cpp
+        src/world_map/WorldMapPointer.cpp
+        src/world_map/WorldMapPoints.cpp
+        src/world_map/WorldMapRoads.cpp
+        src/world_map/WorldMapSearch.cpp
+        src/world_map/WorldMapShow.cpp
+        src/world_map/WorldMapSkin.cpp
+        src/world_map/WorldMapSpots.cpp
+        src/world_map/WorldMapStage.cpp
+        src/world_map/WorldMapTold.cpp
+        src/world_map/WorldMapTour.cpp
         src/inventory/field_items/ItemKeeperPresenter.cpp
         src/inventory/field_items/ItemKeeperScreen.cpp
         src/inventory/field_items/KeeperListView.cpp
@@ -498,7 +535,7 @@ dwe_add_app_core(game_core
         src/versus/match/VersusLoopback.cpp
         src/versus/match/VersusScreen.cpp
         src/weather_ambience.cpp
-    DEPS core platform audio video rhi assets localization animation render signs input input_gamepad input_touch script ui ui_rmlui ui_answers debug scene ruleset field partner save content session battle inventory screens story evolution gym fishing tournament curling shop_job carer weather modes randomizer versus coop net ui_contract collections modules routing bird_transport_feature species field_feature field_scene shop_job_feature core_feature card_duel)
+    DEPS core platform audio video rhi assets localization animation render signs input input_gamepad input_touch script ui ui_rmlui ui_answers debug scene ruleset field partner save content session battle inventory screens story evolution gym fishing tournament curling shop_job carer weather modes randomizer versus coop net ui_contract collections modules routing bird_transport_feature species field_feature field_scene shop_job_feature core_feature card_duel card_market world_chart)
 
 # The linked UI backends (DWE_UI_BACKENDS) as a table of their static entries (core/ui/UiBackends.hpp).
 set(ui_backend_rmlui dwe::ui_rmlui)
@@ -558,7 +595,7 @@ dwe_add_app(game
     ANDROID_ACTIVITY)
 
 dwe_add_shaders(dwe_game_core FILES shaders/test_scene.slang
-                 shaders/movie_upscale.slang shaders/movie_sharpen.slang)
+                 shaders/movie_upscale.slang shaders/movie_sharpen.slang shaders/world_map.slang)
 
 # The first start's screen asks for the player's disc before the game's UI has any content to draw with, so it uses
 # Dear ImGui on the game's window and device (first_run/imgui_session.hpp).

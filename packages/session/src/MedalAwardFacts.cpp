@@ -1,4 +1,6 @@
 #include <BattleAdapter.hpp>
+#include <CardMarket.hpp>
+#include <CardMarketAlbum.hpp>
 #include <CardsAdapter.hpp>
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
@@ -72,6 +74,12 @@ std::int64_t MedalAwardFacts::number(AwardKind kind) const {
     return medalsHeld_ ? medalsHeld_() : 0;
   case AwardKind::CarerLevel:
     return carerLevel();
+  case AwardKind::DuelCards:
+    return sources_.cardMarket != nullptr && sources_.cardMarket->active()
+               ? game::card_market::albumProgress(sources_.cardMarket->rules(),
+                                                  sources_.cardMarket->collection().owned())
+                     .owned
+               : 0;
   default:
     return 0;
   }

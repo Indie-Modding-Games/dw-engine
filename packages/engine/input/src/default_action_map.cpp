@@ -128,6 +128,42 @@ void bindCardDuelKeys(ActionMap& map) {
   map.bind(actions::CardMenu, GamepadButtonBinding{GamepadButton::Back});
 }
 
+// The world map's tools (apps/docs/architecture/controls.md), which only its screen takes. Plus and
+// minus are where the US, Spanish and German keyboards have them, and on the number pad.
+void bindWorldMapKeys(ActionMap& map) {
+  for (const auto key : {keys::Equals, keys::RightBracket, keys::KeypadPlus, keys::PageUp}) {
+    map.bind(actions::MapZoomIn, KeyBinding{key});
+  }
+  for (const auto key : {keys::Minus, keys::Slash, keys::KeypadMinus, keys::PageDown}) {
+    map.bind(actions::MapZoomOut, KeyBinding{key});
+  }
+  map.bind(actions::MapZoomIn,
+           GamepadAxisBinding{.axis = GamepadAxis::RightTrigger, .direction = 1.0F});
+  map.bind(actions::MapZoomOut,
+           GamepadAxisBinding{.axis = GamepadAxis::LeftTrigger, .direction = 1.0F});
+  map.bind(actions::MapHome, KeyBinding{keys::H});
+  map.bind(actions::MapHome, GamepadButtonBinding{GamepadButton::LeftStick});
+  map.bind(actions::MapGoal, KeyBinding{keys::G});
+  map.bind(actions::MapGoal, GamepadButtonBinding{GamepadButton::North});
+  map.bind(actions::MapFilters, KeyBinding{keys::V});
+  map.bind(actions::MapFilters, GamepadButtonBinding{GamepadButton::West});
+  map.bind(actions::MapSearch, KeyBinding{keys::B});
+  map.bind(actions::MapSearch, GamepadButtonBinding{GamepadButton::RightStick});
+  map.bind(actions::MapLegend, KeyBinding{keys::L});
+  map.bind(actions::MapLegend, GamepadButtonBinding{GamepadButton::Back});
+  map.bind(actions::MapFriend, KeyBinding{keys::Tab});
+  map.bind(actions::MapFriend, GamepadButtonBinding{GamepadButton::RightShoulder});
+  map.bind(actions::MapBack, KeyBinding{keys::Escape});
+  map.bind(actions::MapBack, KeyBinding{keys::SystemBack});
+
+  map.bind(actions::MapPanLeft,
+           GamepadAxisBinding{.axis = GamepadAxis::RightX, .direction = -1.0F});
+  map.bind(actions::MapPanRight,
+           GamepadAxisBinding{.axis = GamepadAxis::RightX, .direction = 1.0F});
+  map.bind(actions::MapPanUp, GamepadAxisBinding{.axis = GamepadAxis::RightY, .direction = -1.0F});
+  map.bind(actions::MapPanDown, GamepadAxisBinding{.axis = GamepadAxis::RightY, .direction = 1.0F});
+}
+
 void bindFaceButtons(ActionMap& map) {
   // Held while moving: walk instead of running. Running is the default, as in the original, where
   // R1 walked. Only the shoulder (and Shift on the keyboard): the west button belongs to `extra`
@@ -234,6 +270,7 @@ ActionMap defaultActionMap() {
   bindNavDirections(map);
   bindBattleKeys(map);
   bindCardDuelKeys(map);
+  bindWorldMapKeys(map);
   bindFaceButtons(map);
   bindImprovements(map);
   bindDebugKeys(map);

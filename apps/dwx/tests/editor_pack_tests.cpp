@@ -59,6 +59,7 @@ dwe::assets::PackManifest basePackManifest() {
                       {.schema = "map", .ids = {"map/*/data"}},
                       {.schema = "model_contract", .ids = {"digimon/*/contract"}},
                       {.schema = "script", .ids = {std::string{MapHeadScript}, "script/*/*"}}},
+          .style = {},
           .api = {}};
 }
 

@@ -2,6 +2,7 @@
 
 #include <BattleAdapter.hpp>
 #include <BattleView.hpp>
+#include <CardMarket.hpp>
 #include <CardsAdapter.hpp>
 #include <EvolutionAdapter.hpp>
 #include <FieldFeature.hpp>
@@ -38,6 +39,7 @@
 #include "coop/world/CoopContacts.hpp"
 #include "core/settings/BattleRewardOptions.hpp"
 #include "core/settings/NeedBubbleOptions.hpp"
+#include "core/settings/StyleOptions.hpp"
 #include "core/settings/UserSettings.hpp"
 #include "curling/match/CurlingScreen.hpp"
 #include "evolution_notice.hpp"
@@ -106,6 +108,8 @@ constexpr std::array PlayOptions{
                .fallback = true},
     PlayOption{
         .setting = WeatherEffectsSetting, .saved = &RuleSettings::weatherEffects, .fallback = true},
+    PlayOption{.setting = CardShopSetting, .saved = &RuleSettings::cardShop, .fallback = true},
+    PlayOption{.setting = FairTradesSetting, .saved = &RuleSettings::fairTrades, .fallback = true},
     PlayOption{.setting = WildEvolutionSetting, .saved = &RuleSettings::wildEvolution},
     PlayOption{.setting = ReduceFlashesSetting, .saved = &UiSettings::reduceFlashes}};
 
@@ -125,6 +129,25 @@ RuleChoices ruleChoicesOf(const UserSettings& settings) {
           .chooseEggAfterLivesLost = settings.rules.chooseEggAfterLivesLost.value_or(false),
           .randomEligibleEvolution = settings.rules.randomEligibleEvolution.value_or(false),
           .fastTallies = settings.tweaks.fastTallies.value_or(false)};
+}
+
+void applyShopJob(PlayParts& parts, const UserSettings& settings) {
+  const bool improved =
+      settings.rules.shopJobMode.value_or(std::string{ShopJobImproved}) != ShopJobOriginal;
+  parts.core.ui.setSetting(ShopJobModeSetting,
+                           std::string{improved ? ShopJobImproved : ShopJobOriginal});
+  if (parts.core.game.systems.services.shopJob != nullptr) {
+    parts.core.game.systems.services.shopJob->setImproved(improved);
+  }
+}
+
+void applyFairTrades(PlayParts& parts, bool on) {
+  if (session::InventoryAdapter* inventory = parts.core.game.systems.raising.inventory;
+      inventory != nullptr) {
+    if (auto set = inventory->setFairTrades(on); !set) {
+      core::logWarning("{}", set.error().message);
+    }
+  }
 }
 
 // Publishes the on/off play options; the medals take those switched off.
@@ -166,20 +189,16 @@ void applyPlayOptions(PlayParts& parts) {
     medalOptions.difficulty = rules.difficulty;
     parts.core.game.systems.world.medals->setOptions(std::move(medalOptions));
   }
-  const bool shopJobImproved =
-      settings.rules.shopJobMode.value_or(std::string{ShopJobImproved}) != ShopJobOriginal;
-  parts.core.ui.setSetting(ShopJobModeSetting,
-                           std::string{shopJobImproved ? ShopJobImproved : ShopJobOriginal});
+  applyShopJob(parts, settings);
   parts.core.ui.setSetting(NeedBubbleStyleSetting,
                            std::string{needBubbleStyleName(settings.ui.needBubbleStyle)});
-  if (parts.core.game.systems.services.shopJob != nullptr) {
-    parts.core.game.systems.services.shopJob->setImproved(shopJobImproved);
-  }
   if (parts.core.game.systems.world.scenes != nullptr) {
     parts.core.game.systems.world.scenes->setup().setImprovement(
         session::StoryImprovement::AngemonZone, settings.tweaks.angemonEventZone.value_or(true));
     parts.core.game.systems.world.scenes->setup().setImprovement(
         session::StoryImprovement::WhamonInWater, settings.tweaks.whamonInWater.value_or(true));
+    parts.core.game.systems.world.scenes->setup().setImprovement(
+        session::StoryImprovement::Additions, !keepsOriginalContent(settings));
   }
   parts.scenes.battleScreen.options().setQuickStart(
       settings.tweaks.quickBattleStart.value_or(false));
@@ -197,6 +216,10 @@ void applyPlayOptions(PlayParts& parts) {
   if (parts.core.game.systems.world.climate != nullptr) {
     parts.core.game.systems.world.climate->setEffects(settings.rules.weatherEffects.value_or(true));
   }
+  if (parts.core.game.systems.services.cardMarket != nullptr) {
+    parts.core.game.systems.services.cardMarket->setEnabled(settings.rules.cardShop.value_or(true));
+  }
+  applyFairTrades(parts, settings.rules.fairTrades.value_or(true));
   parts.rules.skipEvolution = settings.tweaks.skipEvolution.value_or(false);
   parts.rules.holdToCancelEvolution = settings.tweaks.holdToCancelEvolution.value_or(true);
   parts.rules.evolutionTimerInfo = settings.hud.evolutionTimerInfo.value_or(true);
@@ -211,6 +234,7 @@ void applyPlayOptions(PlayParts& parts) {
       settings.tweaks.frameTallPartner.value_or(false));
   parts.field.walkAsRookie.setOn(settings.tweaks.walkAsRookie.value_or(false));
   applyReduceFlashes(parts, settings.ui.reduceFlashes.value_or(false));
+  parts.core.scene->parts().maps.mapEntry.setArt(mapArtOf(settings.ui.mapArt));
   parts.core.scene->parts().maps.props.showExtraToilets();
   if (parts.core.game.systems.raising.poopCare != nullptr) {
     const bool wasOn = parts.core.game.systems.raising.poopCare->active();

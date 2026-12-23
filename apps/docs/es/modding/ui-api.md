@@ -137,6 +137,9 @@ puede moverse entre versiones del juego.
 
 | Versión | Cambios |
 |---|---|
+| 0.64.0 | El mapa del mundo: los ajustes de la pantalla nueva (`world_map.level`, `label.<n>`, `badge.<n>`, `plate`, `card`, `way.<n>`, `route`, `filter.<n>`, `search_*`...), seis comandos (`world_map_tool`, `world_map_level`, `world_map_filter`, `world_map_way`, `world_map_result`, `world_map_player`) y tres informes con los que una piel dice al juego sus colores, lo que miden sus nombres y dónde están sus paneles ([cómo funciona](../modules/apps/game.md#mapa-del-mundo)). Sigue todo lo que el mapa publicaba antes. `Element:text_width` mide un texto en su fuente |
+| 0.63.0 | Clásico o Retail: `options.style()` y `options.set_style(style)` sobre el grupo de estilo, cuyas opciones tienen un valor `classic` y otro `retail` en `options.list()`; `options.follows_host(name)`: si la opción la pone el anfitrión del cooperativo (`options.host.<name>`); las opciones `map_art` e `item_art`; el aviso `styles` de `software_notice` |
+| 0.62.0 | La tienda de sobres de cartas (`card_market.*`), con una fila y un id por ajuste, y su orden `card_market_action`; la opción `card_shop`; `options.available(name)`: si está instalado el contenido que cambia una opción (`options.available.<name>`) |
 | 0.61.0 | `ui.frames()`: los fotogramas dibujados hasta ahora, para que una página con tiempo cuente solo lo que estuvo en pantalla; la mesa de cartas (`card_duel.*`), con una fila y un id por ajuste |
 | 0.60.0 | `title.hour`: la hora del ordenador del jugador al mostrarse la portada (0 a 23), para una primera pantalla que sigue el momento del día |
 | 0.59.0 | Cada pantalla que muestra el juego tiene la suya en el contrato, con su índice en `contract.ids`: también las 12 cuyas entradas son de un espacio de nombres (`story_textbox`, `naming_box`, `pause_box`, `panel_home`, `care_hud`, `care_achievements`, `bug_report` y las cinco en línea). `save_slots` declara su argumento `fresh`. `options.value_of` también acepta el nombre de una opción. Un backend del header C recibe los argumentos de pantalla, los campos de los eventos, las respuestas de las consultas y las acciones por las claves del contrato, y las claves de texto, los enums, los assets y los números enteros como tales si los pide ([respuestas](../architecture/modules.md#ui-answers)) |
@@ -208,7 +211,7 @@ guardar y la caja del nombre); el resto de pantallas llega después.
 ## Referencia
 
 <!-- ui-api:generated -->
-Versión de la API de la interfaz: **0.61.0**.
+Versión de la API de la interfaz: **0.64.0**.
 
 ### `ui`
 
@@ -272,6 +275,7 @@ Versión de la API de la interfaz: **0.61.0**.
 | `Element:remove_property(name: string)` | función | — | Quita una propiedad que puso set_property. |
 | `Element:rect(): number, number, number, number` | función | número | Su caja en dp desde la esquina de la ventana: izquierda, arriba, ancho y alto. |
 | `Element:pixel_ratio(): number` | función | número | Los píxeles de la ventana en un dp, para poner una caja en píxeles enteros. |
+| `Element:text_width(text: string): number` | función | número | Lo que mediría un texto en su fuente, en tamaños de letra (em). |
 | `Element:focus()` | función | — | Le da el foco. |
 | `Element:has_focus(): boolean` | función | sí/no | Si tiene el foco. |
 | `Element:click()` | función | — | Lo pulsa. |
@@ -528,7 +532,7 @@ Versión de la API de la interfaz: **0.61.0**.
 | Nombre | Tipo | Valor | Qué es |
 |---|---|---|---|
 | `software_mode` | ajuste | sí/no | Si el juego dibuja sin tarjeta gráfica (modo software); el aviso sale una vez por partida. |
-| `software_notice.kind` | ajuste | texto | software (sin tarjeta gráfica) o compatible (la tarjeta en el modo Vulkan 1.2). |
+| `software_notice.kind` | ajuste | texto | software (sin tarjeta gráfica) o compatible (la tarjeta en el modo Vulkan 1.2); styles para el único aviso de los dos estilos (options.style). |
 | `software_notice.reason` | ajuste | texto | Por qué, como código de razón de apps/docs/architecture/graphics-diagnosis.md; vacío si se desconoce. |
 | `software_notice.<value>` | ajuste | texto | Los valores de la razón: gpu, adapter, dedicated, driver, minimum y api. |
 
@@ -990,8 +994,14 @@ Versión de la API de la interfaz: **0.61.0**.
 | `options.set(name: string, value: any): boolean, string?` | acción | sí/no | Pide dar un valor a una opción; comprueba el tipo y los valores que admite, y rechaza una opción que el juego fija. |
 | `options.variant(): string?` | consulta | texto | La clave del nombre de la variante de juego (el modo de juego) de la partida en juego; nil en el título. |
 | `options.locked(name: string): boolean` | consulta | sí/no | Si la partida en juego fija la opción en un valor (Clásico Mejorado fija las que cambian las reglas); set la rechaza mientras dura la partida. |
+| `options.available(name: string): boolean` | consulta | sí/no | Si está instalado el contenido que cambia la opción: falso para los sobres de cartas sin el juego de cartas, por ejemplo. La página deja fuera su fila. |
+| `options.follows_host(name: string): boolean` | consulta | sí/no | Si la opción está fija en el valor del anfitrión del cooperativo: las que cambian el juego, mientras un invitado juega en su mundo. |
+| `options.style(): string` | consulta | texto | El estilo que suman las opciones del grupo: classic o retail cuando todas las instaladas y libres están en ese lado, custom si no. Se calcula cada vez y nunca se guarda. |
+| `options.set_style(style: string): boolean, string?` | acción | sí/no | Pide poner todas las opciones del grupo de estilo en un lado, classic o retail; las que fija la partida se quedan como están. |
 | `options.variant` | ajuste | texto | La clave del nombre de la variante de juego en juego; vacía en el título. Ver options.variant(). |
 | `options.locked.<name>` | ajuste | sí/no | Si la partida en juego fija la opción. Se lee con options.locked(name). |
+| `options.available.<name>` | ajuste | sí/no | Si está instalado el contenido que cambia una opción; sin poner en las que no necesitan ninguno. Se lee con options.available(name). |
+| `options.host.<name>` | ajuste | sí/no | Si la opción está fija en el valor del anfitrión del cooperativo. Se lee con options.follows_host(name). |
 | `options.changed` | evento | tabla | Cambió una opción; name dice cuál y value su valor. Sale de `@options`. |
 
 ### `battle`
@@ -1546,6 +1556,12 @@ Versión de la API de la interfaz: **0.61.0**.
 | Nombre | Tipo | Valor | Qué es |
 |---|---|---|---|
 | `world_map_go_to` | comando | número | El id del lugar al que va el jugador. |
+| `world_map_tool` | comando | texto | Una herramienta del mapa: zoom_in, zoom_out, home, filters, search, legend, goal, friend, enter, close_card o clear_goal. |
+| `world_map_level` | comando | número | Acerca o aleja hasta un nivel: 0 el mundo, 1 la tierra, 2 la zona. |
+| `world_map_filter` | comando | número | Pone o quita un filtro de la lista (desde 0). |
+| `world_map_way` | comando | número | Enseña el camino a una de las salidas de la ficha (desde 0). |
+| `world_map_result` | comando | número | Va a un resultado de la búsqueda (desde 0). |
+| `world_map_player` | comando | número | Señala a otro jugador de la partida cooperativa, por su fila (desde 0). |
 | `world_map_action` | comando | texto | Un botón que pulsó el jugador: up, down, left, right, confirm, cancel o menu; el juego mueve la pantalla. |
 
 ### `shop_menu`

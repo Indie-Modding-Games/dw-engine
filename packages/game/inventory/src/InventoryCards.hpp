@@ -7,6 +7,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <set>
 #include <string_view>
 #include <vector>
 
@@ -49,9 +50,11 @@ struct CardRules {
 // Reads the `cards` section; errors name the line.
 core::Result<CardRules> parseCardRules(const ruleset::Section& section);
 
-// What a save keeps of the cards: the copies of each card by number.
+// What a save keeps of the cards: the copies of each card by number, and the cards the player has
+// had at some time, held or not.
 struct CardState {
   std::vector<std::int32_t> copies;
+  std::set<std::int32_t> obtained;
 
   friend bool operator==(const CardState&, const CardState&) = default;
 };
@@ -67,7 +70,12 @@ struct DrawnCard {
   std::int32_t card = 0;
   std::int32_t copiesBefore = 0;
   std::int32_t line = 0;
+  // The player never had it before.
+  bool isNew = false;
 };
+
+// How many of the rarity roll's numbers give a rarity.
+[[nodiscard]] std::int32_t rarityShare(const CardRules& rules, std::int32_t rarity);
 
 // The player's cards, on one card table.
 class CardCollection {
@@ -81,7 +89,8 @@ public:
   // Takes the rules of a reloaded or tuned ruleset; the copies stay.
   void setRules(CardRules rules) { rules_ = std::move(rules); }
 
-  // Replaces the state, as a save holds it; a card past the table is dropped.
+  // Replaces the state, as a save holds it; a card past the table is dropped, and a card held
+  // counts as obtained.
   void restore(CardState state);
 
   [[nodiscard]] std::int32_t copies(std::int32_t card) const;
@@ -92,6 +101,9 @@ public:
   // A pack's card (rollCard, showCardTextbox): its copy is added below maxCopies. Nothing when the
   // table has no card of the rolled rarity.
   std::optional<DrawnCard> drawPackCard(ruleset::Random& random);
+  // The same draw, repeated until it gives a card the player never had, so the rare ones stay rare
+  // among those left; the plain draw once every card a pack can give was obtained.
+  std::optional<DrawnCard> drawMissingCard(ruleset::Random& random);
 
   // A copy a script gives (script_interp.c:1143: give_card): one more, up to maxCopies. False for a
   // card the table does not have.
@@ -105,7 +117,8 @@ public:
 
 private:
   [[nodiscard]] std::int32_t rollRarity(ruleset::Random& random) const;
-  [[nodiscard]] std::int32_t lineFor(const assets::CardEntry& card, std::int32_t copies) const;
+  [[nodiscard]] const assets::CardEntry* rollCard(ruleset::Random& random) const;
+  DrawnCard take(const assets::CardEntry& card);
   void setCopies(std::int32_t card, std::int32_t copies);
 
   CardRules rules_;

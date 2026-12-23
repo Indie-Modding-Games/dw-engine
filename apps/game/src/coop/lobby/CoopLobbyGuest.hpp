@@ -1,12 +1,14 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <GameMode.hpp>
 #include <SaveSlots.hpp>
 
 #include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 #include "coop/lobby/CoopGuestReturn.hpp"
 #include "coop/lobby/CoopLobbyState.hpp"
@@ -27,6 +29,8 @@ public:
   }
   [[nodiscard]] const std::string& hostVariant() const { return s_->guest.hostVariant; }
   [[nodiscard]] const std::string& ownVariant() const { return s_->guest.ownVariant; }
+  // The options of the game as the host plays them (Lobby::options), none before its lobby.
+  [[nodiscard]] std::vector<game::modes::OptionPin> hostOptions() const;
   [[nodiscard]] bool selectingGuestProfile() const { return s_->selectingGuestProfile; }
   [[nodiscard]] core::Result<void> provideGuestSave(std::string_view saveText,
                                                     game::save::SlotId slot, bool backup);

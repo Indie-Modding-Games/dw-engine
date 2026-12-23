@@ -20,7 +20,7 @@ pause menu directly on its options page, also from the Start pause, and closes i
 `Backspace`, the right click and the gamepad's East as it was): see [Controls](../../architecture/controls.md).
 
 Other default map actions: `pause` (P, Start on the gamepad), `world_map` (M or the top left button
-L1: opens the [island map](../apps/game.md#island-map)), `tab_previous` and `tab_next` (Q and E, L1 and R1) to switch
+L1: opens the [world map](../apps/game.md#world-map)), `tab_previous` and `tab_next` (Q and E, L1 and R1) to switch
 tabs in the menus, `battle_speed` (R or the right trigger: switches a fight between the original's speed and double, with the [quick battles option](../apps/game.md#in-game-options)), `help` (H or the left trigger: the rules of the [shop job](../../reference/shop-job.md)) and `debug_console` (`º` or F1) for the [development console](debug.md).
 
 ## Walking on a touch screen

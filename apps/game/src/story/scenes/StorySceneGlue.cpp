@@ -11,6 +11,7 @@
 
 #include "StoryBirdTransport.hpp"
 #include "card_duel/StoryCardDuel.hpp"
+#include "card_market/CardMarketScreen.hpp"
 #include "care/feeding/EggBoxScreen.hpp"
 #include "coop/trades/TradeScreen.hpp"
 #include "inventory/bag/DiscardScreen.hpp"
@@ -99,6 +100,9 @@ void StorySceneGlue::updateScreens(session::StoryScenes& scenes) {
   if (screens_.counters.cardShop != nullptr) {
     screens_.counters.cardShop->update(scenes);
   }
+  if (screens_.counters.cardMarket != nullptr) {
+    screens_.counters.cardMarket->update(scenes);
+  }
   if (screens_.counters.meritShop != nullptr) {
     screens_.counters.meritShop->update(scenes);
   }
@@ -142,6 +146,8 @@ bool StorySceneGlue::takeScreen(const session::StoryScreenRequest& screen,
          (menus_.bird != nullptr && openBirdTransport(*menus_.bird, screen, scene.queries())) ||
          (screens_.counters.cardShop != nullptr &&
           screens_.counters.cardShop->take(screen, scene.queries())) ||
+         (screens_.counters.cardMarket != nullptr &&
+          screens_.counters.cardMarket->take(screen, scene.queries())) ||
          (screens_.counters.cardDuel != nullptr && screens_.counters.cardDuel->take(screen)) ||
          (screens_.counters.meritShop != nullptr &&
           screens_.counters.meritShop->take(screen, scene.queries())) ||

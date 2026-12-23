@@ -1,6 +1,8 @@
 #include "coop/lobby/CoopGuestProfile.hpp"
 
 #include <BattleAdapter.hpp>
+#include <CardDuelAdapter.hpp>
+#include <CardMarketRecord.hpp>
 #include <CoopProtocol.hpp>
 #include <EvolutionAdapter.hpp>
 #include <GameMode.hpp>
@@ -27,6 +29,12 @@ static_assert(CoopGuestOwnSections[0] == ProfilePartnerSection);
 static_assert(CoopGuestOwnSections[1] == session::MovesSaveName);
 static_assert(CoopGuestOwnSections[2] == session::EvolutionSaveName);
 static_assert(CoopGuestOwnSections[3] == session::InventorySaveName);
+static_assert(CoopGuestOwnSections[4] == session::CardDuelAdapter::SaveName);
+static_assert(CoopGuestOwnSections[5] == session::CardMarketRecord::SaveName);
+
+bool isCardSection(std::string_view name) {
+  return name == session::CardDuelAdapter::SaveName || name == session::CardMarketRecord::SaveName;
+}
 
 struct TriggerRange {
   std::int32_t first;
@@ -144,6 +152,9 @@ core::Result<std::string> hostWorldWithGuestPartner(std::string_view hostSaveTex
       }
       if (const auto own = parsedGuest->sections.find(name); own != parsedGuest->sections.end()) {
         host->sections.insert_or_assign(std::string{name}, own->second);
+      } else if (isCardSection(name)) {
+        // A save from before the cards starts with none, never with the host's.
+        host->sections.erase(std::string{name});
       }
     }
   }

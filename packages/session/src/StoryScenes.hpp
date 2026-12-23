@@ -52,6 +52,12 @@ enum class StoryImprovement : std::uint8_t {
   // The farm's stalls sell in any amount through the shop's amount box (story/patches/
   // meat_farm_207.lua; option bulk_trades, on by default).
   BulkTrades = 3,
+  // The keepers of the card shops open the menu of packs (story/patches/card_market_*.lua): on with
+  // the option card_shop and the card pack (CardMarket::active), whatever setImprovement says.
+  CardMarket = 4,
+  // The places and events an expansion adds to the original's maps: off while the options that
+  // change the original's rules are all on their classic side (apps/game: keepsOriginalContent).
+  Additions = 5,
 };
 
 // The engine's routine a story patch calls with an improvement's number in the operand variable
@@ -68,6 +74,14 @@ inline constexpr std::int64_t StallRoutine = 264;
 // The card dispenser (story/patches/card_duel_219.lua): the operand variable names the mode
 // (CardDuelMode); the duel's answer goes to the card_duel rules' result variable.
 inline constexpr std::int64_t CardDuelRoutine = 265;
+// Opens the shop of card packs whose number the operand variable holds
+// (rules/<id>/card_market.yaml) and waits until it closes; goes on at once while the shops sell no
+// packs.
+inline constexpr std::int64_t CardMarketRoutine = 267;
+// The shop of a script that names none: the app opens the one on the map, or the first.
+inline constexpr std::int64_t UnnamedCardMarket = -1;
+// Where the menu opens.
+enum class CardMarketTab : std::uint8_t { Buy, Sell, Album };
 
 // A sound of the story's scenes: the bank slot and the sound in it.
 struct StorySceneSound {
@@ -187,6 +201,7 @@ struct StoryScenesContext;
 class TournamentAdapter;
 class ShopJobAdapter;
 class CardDuelAdapter;
+class CardMarket;
 
 // What the app sets on the scenes before play: the new game's chain, the systems made after the
 // scenes and the improvements turned off.
@@ -202,6 +217,8 @@ struct StorySceneSetup {
   void attachShopJob(ShopJobAdapter* adapter) { shopJob = adapter; }
   // The card duels routine 265 opens; without them it answers that there is no card pack.
   void attachCardDuel(CardDuelAdapter* adapter) { cardDuel = adapter; }
+  // The card packs routine 267 sells; without them it goes on.
+  void attachCardMarket(CardMarket* shops) { cardMarket = shops; }
   // Turns a story improvement on or off (the game options); every one is on until told.
   void setImprovement(StoryImprovement improvement, bool on) {
     if (on) {
@@ -215,6 +232,7 @@ struct StorySceneSetup {
   TournamentAdapter* tournament = nullptr;
   ShopJobAdapter* shopJob = nullptr;
   CardDuelAdapter* cardDuel = nullptr;
+  CardMarket* cardMarket = nullptr;
   // The story improvements turned off; the others are on.
   std::set<StoryImprovement> improvementsOff;
 };

@@ -17,6 +17,10 @@
 #include <optional>
 #include <span>
 
+namespace dwe::rhi {
+struct TextureDesc;
+}
+
 namespace dwe::render {
 
 // A texture of the renderer: its index in the bindless table, which shaders take to sample it.
@@ -141,6 +145,9 @@ public:
   void captureNextFrame(std::function<void(core::Result<rhi::CapturedImage>)> done);
 
 private:
+  friend core::Result<TextureId> createPackedTexture(Renderer& renderer,
+                                                     const rhi::TextureDesc& desc);
+
   explicit Renderer(std::unique_ptr<RendererParts> parts);
 
   std::unique_ptr<RendererParts> parts_;

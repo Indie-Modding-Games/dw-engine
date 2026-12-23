@@ -1,7 +1,8 @@
 # The medals the engine adds to the collections (apps/docs/modding/collections.md): the Master Carer medal of the poop
 # cleanup (option poop_cleanup, rules/original/poop_care.yaml), given on reaching the last carer level. While the
 # option is off the medal is left out of the collections altogether (option), so the game stays the
-# original's.
+# original's. The Card Collector medal is the same for the shops of card packs (option card_shop,
+# rules/original/card_market.yaml): its steps are the collection's quarters and it needs the card game's pack.
 medals:
 - id: "game:master_carer"
   name: "poop_care.medal.name"
@@ -13,3 +14,16 @@ medals:
   award:
   - kind: carer_level
     at_least: 5
+- id: "game:card_collector"
+  name: "card_market.medal.name"
+  description: ["card_market.medal.line_1", "card_market.medal.line_2", ""]
+  picture: "ui/medals/card_collector"
+  hint: "card_market.medal.hint"
+  option: card_shop
+  award:
+  - kind: duel_cards
+    at_least: 301
+  tiers:
+  - {id: bronze, at: 76, tint: "#c08040"}
+  - {id: silver, at: 151, tint: "#d0d8e0"}
+  - {id: gold, at: 226, tint: "#f0c040"}

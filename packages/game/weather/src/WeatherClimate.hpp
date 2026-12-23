@@ -5,6 +5,8 @@
 
 #include <array>
 #include <cstdint>
+#include <functional>
+#include <map>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -168,6 +170,8 @@ struct ClimateRules {
   // fixed time of day (interiors, caves) never have it either.
   std::vector<std::string> noWeather;
   std::vector<ClimateArea> areas;
+  // The area each map names for itself in the map table (`climate`), over the lists of the areas.
+  std::map<std::string, std::string, std::less<>> mapAreas;
   // Days each season lasts; 0 when the pack has no seasons.
   std::int32_t seasonDays = 0;
   // Spring, summer, autumn and winter.
@@ -194,7 +198,7 @@ struct ClimateRules {
 [[nodiscard]] bool mapMatches(std::string_view pattern, std::string_view mapId);
 
 [[nodiscard]] core::Result<ClimateRules> parseClimateRules(std::string_view yaml);
-// field/weather of the mounted packs.
+// field/weather of the mounted packs, with the areas their maps name in the map table.
 [[nodiscard]] core::Result<ClimateRules> loadClimateRules(const assets::VirtualFileSystem& files);
 
 // The period a game time falls in: the game hour since year 0 (GameClock::elapsedFrames /

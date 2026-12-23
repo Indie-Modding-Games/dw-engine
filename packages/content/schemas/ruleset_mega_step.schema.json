@@ -223,6 +223,11 @@
               "type": "integer",
               "minimum": 0
             },
+            "energy_threshold": {
+              "description": "The energy below which it is hungry between its hours.",
+              "type": "integer",
+              "minimum": 0
+            },
             "energy_usage": {
               "type": "integer",
               "minimum": 0
