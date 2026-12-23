@@ -25,6 +25,7 @@
 namespace dwe::session::testing {
 
 inline constexpr std::int32_t CardMarketAnswer = 254;
+inline constexpr std::int32_t CardMarketTown = 0;
 inline constexpr std::int32_t ListedCards = 64;
 
 // Sixty-six made-up cards in the shape of the original's table: the first and the last are rarity

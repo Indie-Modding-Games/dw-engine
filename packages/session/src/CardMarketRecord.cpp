@@ -34,7 +34,7 @@ constexpr std::string_view StepsKey = "steps";
 constexpr std::string_view ShinyChoicesKey = "shiny_choices";
 constexpr std::string_view BackKey = "back";
 
-YamlNode number(std::int64_t value) {
+YamlNode numberNode(std::int64_t value) {
   return YamlNode::scalar(std::format("{}", value));
 }
 
@@ -55,8 +55,8 @@ YamlNode pairs(const Counts& counts) {
   YamlNode list = YamlNode::sequence();
   for (const auto& [key, count] : counts) {
     YamlNode pair = YamlNode::sequence();
-    pair.append(number(key));
-    pair.append(number(count));
+    pair.append(numberNode(key));
+    pair.append(numberNode(count));
     list.append(std::move(pair));
   }
   return list;
@@ -65,11 +65,11 @@ YamlNode pairs(const Counts& counts) {
 YamlNode setRow(const std::string& id, const SetRecord& record) {
   YamlNode row = YamlNode::mapping();
   set(row, SetKey, YamlNode::scalar(id));
-  set(row, SinceSKey, number(record.counters.sinceS));
-  set(row, SinceSsKey, number(record.counters.sinceSs));
-  set(row, FeaturedKey, number(record.counters.featured));
+  set(row, SinceSKey, numberNode(record.counters.sinceS));
+  set(row, SinceSsKey, numberNode(record.counters.sinceSs));
+  set(row, FeaturedKey, numberNode(record.counters.featured));
   set(row, FeaturedSureKey, YamlNode::scalar(record.counters.featuredSure ? "true" : "false"));
-  set(row, OpenedKey, number(record.counters.opened));
+  set(row, OpenedKey, numberNode(record.counters.opened));
   set(row, LastKey, rarities(record.last));
   return row;
 }
@@ -150,7 +150,7 @@ YamlNode packRows(const PackCounts& packs) {
   for (const auto& [id, packCount] : packs) {
     YamlNode row = YamlNode::mapping();
     set(row, PackKey, YamlNode::scalar(id));
-    set(row, CountKey, number(packCount));
+    set(row, CountKey, numberNode(packCount));
     rows.append(std::move(row));
   }
   return rows;
@@ -174,7 +174,7 @@ core::Result<YamlNode> CardMarketRecord::write() const {
   set(root, FreePacksKey, packRows(state_.freePacks));
   set(root, DuelPacksKey, packRows(state_.duelPacks));
   set(root, ShelvesKey, pairs(state_.shelves));
-  set(root, PointsKey, number(state_.points));
+  set(root, PointsKey, numberNode(state_.points));
   set(root, StepsKey, std::move(steps));
   set(root, ShinyChoicesKey, rarities(state_.shinyChoices));
   set(root, BackKey, YamlNode::scalar(state_.back));

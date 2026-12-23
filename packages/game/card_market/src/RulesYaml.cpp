@@ -15,8 +15,6 @@ namespace {
 using assets::YamlReader;
 using core::YamlNode;
 
-constexpr std::int32_t Percent = 100;
-
 constexpr std::string_view IdKey = "id";
 constexpr std::string_view SetsKey = "sets";
 constexpr std::string_view SetKey = "set";

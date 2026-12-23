@@ -12,11 +12,11 @@ namespace {
 
 namespace market = dwe::game::card_market;
 using dwe::session::SpareTrade;
+using dwe::session::testing::CardMarketTown;
 using Market = dwe::session::testing::CardMarketRig;
 
-constexpr std::int32_t Town = 0;
 constexpr std::int32_t Exchange = 6;
-constexpr market::CardId Super = 0;
+constexpr market::CardId SuperRare = 0;
 
 } // namespace
 
@@ -26,23 +26,23 @@ TEST_CASE("a card is chosen for the points of the spare ones, where the shop exc
   const auto& collection = shop.market->collection();
   constexpr int Copies = 8;
   for (int copy = 0; copy < Copies; ++copy) {
-    shop.systems.duels->record().addCard(Super);
+    shop.systems.duels->record().addCard(SuperRare);
   }
-  REQUIRE(shop.market->open(Town));
-  CHECK_FALSE(counter.exchangePrice(Super).has_value());
-  REQUIRE(counter.trade({{Super, 4}}, SpareTrade::Points));
+  REQUIRE(shop.market->open(CardMarketTown));
+  CHECK_FALSE(counter.exchangePrice(SuperRare).has_value());
+  REQUIRE(counter.trade({{SuperRare, 4}}, SpareTrade::Points));
   CHECK(collection.state().points == 320);
-  CHECK_FALSE(counter.exchange(Super).has_value());
+  CHECK_FALSE(counter.exchange(SuperRare).has_value());
 
   REQUIRE(shop.market->open(Exchange));
-  CHECK(counter.exchangePrice(Super) == 300);
+  CHECK(counter.exchangePrice(SuperRare) == 300);
   const std::int32_t money = shop.money();
-  REQUIRE(counter.exchange(Super).has_value());
+  REQUIRE(counter.exchange(SuperRare).has_value());
   CHECK(collection.state().points == 20);
-  CHECK(collection.owned().at(Super) == 5);
+  CHECK(collection.owned().at(SuperRare) == 5);
   CHECK(shop.money() == money);
-  CHECK_FALSE(counter.exchange(Super).has_value());
-  CHECK(collection.owned().at(Super) == 5);
+  CHECK_FALSE(counter.exchange(SuperRare).has_value());
+  CHECK(collection.owned().at(SuperRare) == 5);
 }
 
 TEST_CASE("every card has a price in points, the ones no pack holds too") {

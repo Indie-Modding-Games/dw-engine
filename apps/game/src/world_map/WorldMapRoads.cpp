@@ -21,11 +21,6 @@ constexpr glm::vec4 ShownInk{1.0F};
 constexpr float HalfKnown = 0.62F;
 constexpr float RouteSpeed = 30.0F;
 
-glm::vec4 faded(glm::vec4 color, float alpha) {
-  color.a *= alpha;
-  return color;
-}
-
 // How a kind of road is drawn, over the width of the roads: a thicker line of the edge's colour and
 // the line itself.
 struct RoadLine {

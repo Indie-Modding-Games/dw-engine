@@ -39,7 +39,6 @@ using session::testing::ListedCards;
 using session::testing::marketScenes;
 using session::testing::TestPacks;
 
-constexpr std::int32_t Answer = session::testing::CardMarketAnswer;
 constexpr std::int64_t ImprovementOn = 1;
 using Market = session::testing::CardMarketRig;
 
@@ -302,8 +301,9 @@ TEST_CASE("a story patch asks whether the packs are sold with improvement 4") {
   const Market shop;
   constexpr auto Packs = static_cast<std::int64_t>(session::StoryImprovement::CardMarket);
   REQUIRE(marketScenes(shop, Packs)->routines.call(session::StoryImprovementRoutine).has_value());
-  CHECK(shop.systems.story->state().variable(Answer).value_or(-1) == ImprovementOn);
+  CHECK(shop.systems.story->state().variable(session::testing::CardMarketAnswer).value_or(-1) ==
+        ImprovementOn);
   shop.market->setEnabled(false);
   REQUIRE(marketScenes(shop, Packs)->routines.call(session::StoryImprovementRoutine).has_value());
-  CHECK(shop.systems.story->state().variable(Answer).value_or(-1) == 0);
+  CHECK(shop.systems.story->state().variable(session::testing::CardMarketAnswer).value_or(-1) == 0);
 }

@@ -11,9 +11,9 @@
 namespace {
 
 using dwe::session::CardMarketRecord;
+using dwe::session::testing::CardMarketTown;
 using Market = dwe::session::testing::CardMarketRig;
 
-constexpr std::int32_t Town = 0;
 // The cards of the sets that have a pack: the story's come from elsewhere.
 constexpr std::int32_t PackCards = 260;
 
@@ -31,15 +31,15 @@ TEST_CASE("every ten duels won at the hardest level give a pack that is not sold
 
   wins.front() = 40;
   wins.back() = 9;
-  REQUIRE(shop.market->open(Town));
+  REQUIRE(shop.market->open(CardMarketTown));
   CHECK(counter.freePacks(*champion) == 0);
   CHECK(collection.duelWins(pack) == 9);
 
   wins.back() = 23;
-  REQUIRE(shop.market->open(Town));
+  REQUIRE(shop.market->open(CardMarketTown));
   CHECK(counter.freePacks(*champion) == 2);
   CHECK(collection.duelWins(pack) == 3);
-  REQUIRE(shop.market->open(Town));
+  REQUIRE(shop.market->open(CardMarketTown));
   CHECK(counter.freePacks(*champion) == 2);
 
   const auto opened = shop.market->counter().openFree(*champion);

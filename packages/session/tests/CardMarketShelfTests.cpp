@@ -16,18 +16,18 @@ namespace {
 
 namespace session = dwe::session;
 using session::PackAmount;
+using session::testing::CardMarketTown;
 using session::testing::errorOf;
 using session::testing::session_rig::throughText;
 using Market = session::testing::CardMarketRig;
 
-constexpr std::int32_t Town = 0;
 constexpr std::int32_t Villa = 1;
 
 } // namespace
 
 TEST_CASE("a shop starts with ten packs, and an order takes its own from them") {
   const Market shop;
-  const auto fire = shop.offer(Town, 0);
+  const auto fire = shop.offer(CardMarketTown, 0);
   auto& counter = shop.market->counter();
   const auto& shelves = shop.market->shelves();
   CHECK(shelves.left() == 10);
@@ -37,7 +37,7 @@ TEST_CASE("a shop starts with ten packs, and an order takes its own from them") 
   CHECK(shelves.left() == 5);
   CHECK(shelves.fullIn() == 3);
   // The shelf is the shop's, whatever the pack.
-  REQUIRE(counter.buy(shop.offer(Town, 6), PackAmount::One).has_value());
+  REQUIRE(counter.buy(shop.offer(CardMarketTown, 6), PackAmount::One).has_value());
   CHECK(shelves.left() == 4);
   CHECK(counter.inStock(fire, PackAmount::One));
   CHECK_FALSE(counter.inStock(fire, PackAmount::Five));
@@ -54,16 +54,16 @@ TEST_CASE("a shop starts with ten packs, and an order takes its own from them") 
 TEST_CASE("each day brings two packs to every shop, up to ten") {
   const Market shop;
   auto& shelves = shop.market->shelves();
-  REQUIRE(shop.market->counter().buy(shop.offer(Town, 0), PackAmount::Box).has_value());
+  REQUIRE(shop.market->counter().buy(shop.offer(CardMarketTown, 0), PackAmount::Box).has_value());
   REQUIRE(shop.market->counter().buy(shop.offer(Villa, 0), PackAmount::One).has_value());
-  REQUIRE(shop.market->open(Town));
+  REQUIRE(shop.market->open(CardMarketTown));
   CHECK(shelves.left() == 0);
   CHECK(shelves.fullIn() == 5);
   shelves.startNewDays(1);
   CHECK(shelves.left() == 2);
   shelves.startNewDays(3);
   CHECK(shelves.left() == 8);
-  CHECK_FALSE(shop.market->counter().inStock(shop.offer(Town, 0), PackAmount::Box));
+  CHECK_FALSE(shop.market->counter().inStock(shop.offer(CardMarketTown, 0), PackAmount::Box));
   shelves.startNewDays(4);
   CHECK(shelves.left() == 10);
   CHECK(shop.market->collection().state().shelves.empty());
@@ -71,7 +71,7 @@ TEST_CASE("each day brings two packs to every shop, up to ten") {
 
 TEST_CASE("a pack won does not come off the shelf") {
   const Market shop;
-  REQUIRE(shop.market->counter().buy(shop.offer(Town, 0), PackAmount::Box).has_value());
+  REQUIRE(shop.market->counter().buy(shop.offer(CardMarketTown, 0), PackAmount::Box).has_value());
   for (const auto& cards : shop.market->rules().sets.front().cards) {
     for (const auto card : cards) {
       shop.systems.duels->record().addCard(card);
@@ -88,12 +88,13 @@ TEST_CASE("a pack won does not come off the shelf") {
 
 TEST_CASE("the save keeps what each shelf has left, and an older save starts full") {
   const Market saving;
-  REQUIRE(saving.market->counter().buy(saving.offer(Town, 0), PackAmount::Five).has_value());
+  REQUIRE(
+      saving.market->counter().buy(saving.offer(CardMarketTown, 0), PackAmount::Five).has_value());
   auto file = saving.session->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   const Market loading;
   REQUIRE(loading.session->saves().loadFile(throughText(*file)).has_value());
-  REQUIRE(loading.market->open(Town));
+  REQUIRE(loading.market->open(CardMarketTown));
   CHECK(loading.market->shelves().left() == 5);
 
   auto& section = file->sections.at(std::string{session::CardMarketRecord::SaveName}).state;
@@ -107,7 +108,7 @@ TEST_CASE("the save keeps what each shelf has left, and an older save starts ful
   const Market before;
   const auto read = before.session->saves().loadFile(throughText(*file));
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
-  REQUIRE(before.market->open(Town));
+  REQUIRE(before.market->open(CardMarketTown));
   CHECK(before.market->shelves().left() == 10);
   CHECK(before.market->collection().setRecord(0).counters.opened == 5);
 }

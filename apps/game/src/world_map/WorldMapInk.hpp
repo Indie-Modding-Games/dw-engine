@@ -14,6 +14,11 @@ namespace dwe::app {
 
 using game::world_chart::Box;
 
+[[nodiscard]] inline glm::vec4 faded(glm::vec4 color, float alpha) {
+  color.a *= alpha;
+  return color;
+}
+
 // How world_map.slang makes the pixels of a vertex.
 enum class MapInk : std::uint32_t {
   Picture,

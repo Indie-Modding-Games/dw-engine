@@ -26,6 +26,8 @@ enum class Rarity : std::uint8_t { C, R, S, Ss };
 inline constexpr std::size_t Rarities = 4;
 inline constexpr std::array<std::string_view, Rarities> RarityNames{"c", "r", "s", "ss"};
 
+inline constexpr std::int32_t Percent = 100;
+
 // A number for each rarity: percents, prices or counts.
 using PerRarity = std::array<std::int32_t, Rarities>;
 

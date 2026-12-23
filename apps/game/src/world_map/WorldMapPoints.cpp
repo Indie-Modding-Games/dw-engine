@@ -25,11 +25,6 @@ constexpr float GlowRate = 13.4F;
 // Phone screens leave less room for points.
 constexpr float CompactSize = 0.86F;
 
-glm::vec4 faded(glm::vec4 color, float alpha) {
-  color.a *= alpha;
-  return color;
-}
-
 float eased(float& amount, float wanted, float rate, float seconds) {
   amount += (wanted - amount) * (1.0F - std::exp(-rate * seconds));
   return amount;

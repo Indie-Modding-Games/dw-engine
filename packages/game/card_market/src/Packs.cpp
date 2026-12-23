@@ -7,8 +7,6 @@ namespace dwe::game::card_market {
 
 namespace {
 
-constexpr std::int32_t Percent = 100;
-
 Rarity rollRarity(const PerRarity& odds, ruleset::Random& random) {
   std::int32_t roll = random.below(Percent);
   for (std::size_t rarity = 0; rarity < Rarities; ++rarity) {
