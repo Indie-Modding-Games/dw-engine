@@ -65,6 +65,16 @@ inline constexpr std::string_view CardCharge = "card_charge";
 inline constexpr std::string_view CardRedraw = "card_redraw";
 inline constexpr std::string_view CardLook = "card_look";
 inline constexpr std::string_view CardMenu = "card_menu";
+// The deck builder: the cursor's card out of the deck, from the cards to the deck, the filters, the
+// free places filled, another name, the deck's menu, and the pages of the cards.
+inline constexpr std::string_view DeckRemove = "deck_remove";
+inline constexpr std::string_view DeckSide = "deck_side";
+inline constexpr std::string_view DeckFilters = "deck_filters";
+inline constexpr std::string_view DeckComplete = "deck_complete";
+inline constexpr std::string_view DeckRename = "deck_rename";
+inline constexpr std::string_view DeckMenu = "deck_menu";
+inline constexpr std::string_view DeckPagePrevious = "deck_page_previous";
+inline constexpr std::string_view DeckPageNext = "deck_page_next";
 // The world map's tools, and its panning with the right stick.
 inline constexpr std::string_view MapZoomIn = "map_zoom_in";
 inline constexpr std::string_view MapZoomOut = "map_zoom_out";

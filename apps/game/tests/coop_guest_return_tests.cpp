@@ -283,6 +283,7 @@ TEST_CASE("a co-op guest opens packs with its own cards and shelves, and takes t
   SaveFile host = playedSave();
   host.sections.emplace("card_duel", SavedSection{.state = scalar("host_deck")});
   host.sections.emplace("card_market", SavedSection{.state = scalar("host_shelves")});
+  host.sections.emplace("card_decks", SavedSection{.state = scalar("host_decks")});
   const auto worldFor = [&host](const SaveFile& guest) {
     const auto text = app::hostWorldWithGuestPartner(textOf(host), textOf(guest));
     REQUIRE_MESSAGE(text.has_value(), text.error().message);
@@ -293,12 +294,15 @@ TEST_CASE("a co-op guest opens packs with its own cards and shelves, and takes t
   // A save from before the cards does not start with the host's.
   CHECK_FALSE(worldFor(home).sections.contains("card_duel"));
   CHECK_FALSE(worldFor(home).sections.contains("card_market"));
+  CHECK_FALSE(worldFor(home).sections.contains("card_decks"));
 
   home.sections.emplace("card_duel", SavedSection{.state = scalar("guest_deck")});
   home.sections.emplace("card_market", SavedSection{.state = scalar("guest_shelves")});
+  home.sections.emplace("card_decks", SavedSection{.state = scalar("guest_decks")});
   SaveFile played = worldFor(home);
   CHECK(played.sections.at("card_duel").state == scalar("guest_deck"));
   CHECK(played.sections.at("card_market").state == scalar("guest_shelves"));
+  CHECK(played.sections.at("card_decks").state == scalar("guest_decks"));
 
   played.sections.insert_or_assign("card_market", SavedSection{.state = scalar("bought_five")});
   CHECK(app::coopReturnChange(home, played) != app::CoopReturnChange::None);

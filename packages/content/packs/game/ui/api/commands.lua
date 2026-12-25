@@ -17,6 +17,7 @@ commands = {
   BattleEndCounted = "battle_end_counted",
   BattleThrow = "battle_throw",
   BirdAction = "bird_action",
+  CardDeckAction = "card_deck_action",
   CardDuelAction = "card_duel_action",
   CardDuelHubAction = "card_duel_hub_action",
   CardMarketAction = "card_market_action",

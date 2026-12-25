@@ -260,6 +260,32 @@ TEST_CASE("the language changes at run time and an unknown one keeps the current
   CHECK_FALSE(Catalog::load(*packs.files, "fr").has_value());
 }
 
+TEST_CASE("written texts join each language's own and replace a pack's only when asked to") {
+  Packs packs;
+  packs.memory.addFile("base/text/en/cards.yaml", "text.0001: From the pack\ntext.0004: Wrong\n");
+  Catalog catalog = loaded(packs.mount(), "es");
+  catalog.writeTexts([](const dwe::assets::TextTable& texts, std::string_view language) {
+    dwe::assets::TextTable written{{"cards.text.0001", "written"}};
+    if (const auto title = texts.find("menu.title"); title != texts.end()) {
+      written.emplace("cards.text.0002", std::format("{} {}", language, title->second));
+    }
+    if (language == "en") {
+      written.emplace("cards.text.0003", "only in English");
+      return dwe::localization::WrittenTexts{.missing = written,
+                                             .replacing = {{"cards.text.0004", "right"}}};
+    }
+    return dwe::localization::WrittenTexts{.missing = written, .replacing = {}};
+  });
+  CHECK(catalog.text("cards.text.0001") == "written");
+  CHECK(catalog.text("cards.text.0002") == "es Pausa");
+  CHECK(catalog.text("cards.text.0003") == "only in English");
+  CHECK(catalog.text("cards.text.0004") == "right");
+  REQUIRE(catalog.setLanguage("en").has_value());
+  CHECK(catalog.text("cards.text.0001") == "From the pack");
+  CHECK(catalog.text("cards.text.0002") == "en Pause");
+  CHECK(catalog.text("cards.text.0004") == "right");
+}
+
 TEST_CASE("a broken table fails the load") {
   Packs packs;
   packs.memory.addFile("game/localization/es/broken.yaml", "title: \"{open\"\n");

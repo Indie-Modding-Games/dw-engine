@@ -134,6 +134,7 @@ bool compareSupportValues(std::int32_t a, std::uint8_t compare, std::int32_t b) 
   case EffectCompare::NotEqual:
     return a != b;
   case EffectCompare::Equal:
+  case EffectCompare::Unset:
     return a == b;
   }
   return false;

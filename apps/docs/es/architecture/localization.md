@@ -119,6 +119,8 @@ faltan: el español completo no avisa de nada (antes contaba 311). Una clave que
 clave (`menu.nothing`), para que se vea en pantalla. Los mensajes de log para desarrolladores no se traducen: son
 constantes en inglés en el `messages.hpp` de cada módulo.
 
+`Catalog::writeTexts` añade a cada idioma textos que escribe el propio juego, como el efecto de una carta, a partir de las tablas de ese idioma. Respeta el texto que un pack tenga salvo que el juego pida reemplazarlo (`WrittenTexts::replacing`), y se repite al cambiar de idioma.
+
 ## Elegir el idioma
 
 1. `--lang en|es` en la línea de órdenes. Es solo para autotests: no se guarda.

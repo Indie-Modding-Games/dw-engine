@@ -43,7 +43,16 @@ enum class EffectSource : std::uint8_t {
 };
 
 enum class EffectOp : std::uint8_t { Add, Subtract, Multiply, Divide };
-enum class EffectCompare : std::uint8_t { Less, LessEqual, Greater, GreaterEqual, NotEqual, Equal };
+enum class EffectCompare : std::uint8_t {
+  Less,
+  LessEqual,
+  Greater,
+  GreaterEqual,
+  NotEqual,
+  Equal,
+  // Left empty on the disc, where it never holds; here it asks for the same value.
+  Unset = 255,
+};
 
 enum class ActionKind : std::uint8_t {
   SetOwnSpecialty = 0,

@@ -3,7 +3,7 @@
 // A name keeps its placeholders: <n> is a whole number, <id> an identifier.
 
 /** The hash of the contract the ids belong to; a UI built for another hash must not start. */
-export type ContractHash = 0x0FE4CCB6;
+export type ContractHash = 0x9A0DF711;
 
 /** The values the game publishes, read by name. */
 export interface Settings {
@@ -2793,8 +2793,10 @@ export interface Settings {
   "card_market.money": number;
   /** The points from spare copies. */
   "card_market.points": number;
-  /** What the shop answers: empty, no_money (an order that cannot be paid), empty_spares (nothing marked to hand in), won_only (a pack that is not sold), no_stock (more packs than the shop has left), no_points (a card that cannot be paid) or exchanged (the card is the player's). */
-  "card_market.note": "no_money" | "empty_spares" | "won_only" | "no_stock" | "no_points" | "exchanged";
+  /** What the shop answers: empty, no_money (an order that cannot be paid), empty_spares (nothing marked to hand in), won_only (a pack that is not sold), no_stock (more packs than the shop has left), no_points (a card that cannot be paid) exchanged (the card is the player's) or in_deck (the card went into the deck in use). */
+  "card_market.note": "no_money" | "empty_spares" | "won_only" | "no_stock" | "no_points" | "exchanged" | "in_deck";
+  /** Whether the cards of an opened pack can go into the deck in use. */
+  "card_market.deck": boolean;
   /** The name of the map the shop is in; empty when it has none. */
   "card_market.place": string;
   /** How many copies of a card a deck may use; the ones past them are spares. */
@@ -2903,6 +2905,8 @@ export interface Settings {
   "card_market.card.<n>.count": number;
   /** What those are worth in bits (sell). */
   "card_market.card.<n>.worth": number;
+  /** How many copies the deck in use has; -1 when the card is not one a deck may have. */
+  "card_market.card.<n>.in_deck": number;
   /** Whether the player had none before. */
   "card_market.card.<n>.new": boolean;
   /** Whether it has the shiny finish. */
@@ -2999,6 +3003,158 @@ export interface Settings {
   "card_market.album.step.<n>.cards": number;
   /** Whether the player has reached it. */
   "card_market.album.step.<n>.done": boolean;
+  /** Goes up each time what is below changes. */
+  "card_deck.revision": number;
+  /** Whether the builder is open; without it nothing below is written. */
+  "card_deck.open": boolean;
+  /** Where the cursor is: the cards owned, the deck or the filters. */
+  "card_deck.area": "cards" | "deck" | "filters";
+  /** How many decks there are. */
+  "card_deck.deck.count": number;
+  /** How many there can be. */
+  "card_deck.deck.most": number;
+  /** The deck on the table. */
+  "card_deck.deck.cursor": number;
+  /** The deck the duels play. */
+  "card_deck.deck.in_use": number;
+  /** A deck's name; empty for one with no name of its own, which is called by its number. */
+  "card_deck.deck.<n>.name": string;
+  /** How many cards it has. */
+  "card_deck.deck.<n>.cards": number;
+  /** Whether it can duel. */
+  "card_deck.deck.<n>.ready": boolean;
+  /** The chosen filter: 0 to 4 the types, 5 options and evolve cards, 6 the level, 7 the order. */
+  "card_deck.filter.cursor": number;
+  /** Whether a type is asked for. With no type and no support asked for, every card shows. */
+  "card_deck.filter.type.<n>": boolean;
+  /** Whether options and evolve cards are asked for. */
+  "card_deck.filter.support": boolean;
+  /** The level asked for; -1 for all. */
+  "card_deck.filter.level": number;
+  /** What the cards are sorted by. */
+  "card_deck.filter.order": "hp" | "attack" | "level" | "number";
+  /** How many of the cards owned pass the filters. */
+  "card_deck.cards.total": number;
+  /** How many of them come before the first one that shows. */
+  "card_deck.cards.first": number;
+  /** How many show, in rows of five. */
+  "card_deck.cards.shown": number;
+  /** The chosen one among the ones that show. */
+  "card_deck.cards.cursor": number;
+  /** A card owned: its number (-1 for no card, or one the pack lacks), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects. */
+  "card_deck.card.<n>.<id>": number;
+  /** Creature, option or evolve. */
+  "card_deck.card.<n>.kind": "creature" | "option" | "evolve";
+  /** Its picture; empty when the pack has none. */
+  "card_deck.card.<n>.picture": string;
+  /** The damage of one of its three attacks. */
+  "card_deck.card.<n>.attack.<n>": number;
+  /** Its number in the pack, also when the pack lacks it. */
+  "card_deck.card.<n>.id": number;
+  /** How many copies the deck has. */
+  "card_deck.card.<n>.copies": number;
+  /** How many it may have: the copies owned, up to the most of one card. */
+  "card_deck.card.<n>.usable": number;
+  /** How many of the deck's copies the player does not own or the pack lacks. */
+  "card_deck.card.<n>.missing": number;
+  /** Whether there is a card under the cursor. */
+  "card_deck.picked": boolean;
+  /** The card under the cursor: its number (-1 for no card, or one the pack lacks), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects. */
+  "card_deck.picked.<id>": number;
+  /** Creature, option or evolve. */
+  "card_deck.picked.kind": "creature" | "option" | "evolve";
+  /** Its picture; empty when the pack has none. */
+  "card_deck.picked.picture": string;
+  /** The damage of one of its three attacks. */
+  "card_deck.picked.attack.<n>": number;
+  /** Its number in the pack, also when the pack lacks it. */
+  "card_deck.picked.id": number;
+  /** How many copies the deck has. */
+  "card_deck.picked.copies": number;
+  /** How many it may have: the copies owned, up to the most of one card. */
+  "card_deck.picked.usable": number;
+  /** How many of the deck's copies the player does not own or the pack lacks. */
+  "card_deck.picked.missing": number;
+  /** How many cards go well with it. */
+  "card_deck.pair.count": number;
+  /** A card that goes well with it: its number (-1 for no card, or one the pack lacks), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects. */
+  "card_deck.pair.<n>.<id>": number;
+  /** Creature, option or evolve. */
+  "card_deck.pair.<n>.kind": "creature" | "option" | "evolve";
+  /** Its picture; empty when the pack has none. */
+  "card_deck.pair.<n>.picture": string;
+  /** The damage of one of its three attacks. */
+  "card_deck.pair.<n>.attack.<n>": number;
+  /** Its number in the pack, also when the pack lacks it. */
+  "card_deck.pair.<n>.id": number;
+  /** How many copies the deck has. */
+  "card_deck.pair.<n>.copies": number;
+  /** How many it may have: the copies owned, up to the most of one card. */
+  "card_deck.pair.<n>.usable": number;
+  /** How many of the deck's copies the player does not own or the pack lacks. */
+  "card_deck.pair.<n>.missing": number;
+  /** Why: the card under the cursor evolves from it or into it, has its support, or supports it. */
+  "card_deck.pair.<n>.reason": "evolves_from" | "evolves_into" | "support" | "supports";
+  /** How many different cards the deck has. */
+  "card_deck.stack.count": number;
+  /** How many of them, the first ones, are creatures; the rest are options and evolve cards. */
+  "card_deck.stack.creatures": number;
+  /** How many go in a row so that the deck fits whole; creatures and the rest start rows of their own. */
+  "card_deck.stack.columns": number;
+  /** The chosen one. */
+  "card_deck.stack.cursor": number;
+  /** A card of the deck: its number (-1 for no card, or one the pack lacks), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects. */
+  "card_deck.stack.<n>.<id>": number;
+  /** Creature, option or evolve. */
+  "card_deck.stack.<n>.kind": "creature" | "option" | "evolve";
+  /** Its picture; empty when the pack has none. */
+  "card_deck.stack.<n>.picture": string;
+  /** The damage of one of its three attacks. */
+  "card_deck.stack.<n>.attack.<n>": number;
+  /** Its number in the pack, also when the pack lacks it. */
+  "card_deck.stack.<n>.id": number;
+  /** How many copies the deck has. */
+  "card_deck.stack.<n>.copies": number;
+  /** How many it may have: the copies owned, up to the most of one card. */
+  "card_deck.stack.<n>.usable": number;
+  /** How many of the deck's copies the player does not own or the pack lacks. */
+  "card_deck.stack.<n>.missing": number;
+  /** How many cards a deck needs to duel. */
+  "card_deck.size": number;
+  /** How many this one has. */
+  "card_deck.total": number;
+  /** How many of them are creatures. */
+  "card_deck.creatures": number;
+  /** How many are options and evolve cards. */
+  "card_deck.support": number;
+  /** How many are creatures of a level. */
+  "card_deck.level.<n>": number;
+  /** How many are creatures of a type. */
+  "card_deck.type.<n>": number;
+  /** What keeps the deck from a duel; empty when nothing does. */
+  "card_deck.fault": "not_owned" | "too_many_copies" | "too_many" | "too_few" | "no_creature";
+  /** The card it is about, 0 for none. */
+  "card_deck.fault.card": number;
+  /** How many cards are too many or missing, or the copies allowed. */
+  "card_deck.fault.count": number;
+  /** What is open over the builder. */
+  "card_deck.dialog": "none" | "menu" | "name" | "delete";
+  /** The chosen row of it; of the name, 0 is the box and the ready names follow. */
+  "card_deck.dialog.cursor": number;
+  /** The name being typed. */
+  "card_deck.name": string;
+  /** How many rows the deck's menu has. */
+  "card_deck.menu.count": number;
+  /** What a row does. */
+  "card_deck.menu.<n>.id": "use" | "complete" | "rename" | "copy" | "new" | "delete";
+  /** Whether it can do it now. */
+  "card_deck.menu.<n>.enabled": boolean;
+  /** What the last button answered; empty when there is nothing to say. */
+  "card_deck.note": "not_owned" | "too_many_copies" | "deck_full" | "unfinished" | "no_room" | "deck_in_use" | "completed" | "nothing_to_add" | "now_in_use";
+  /** The card it is about, 0 for none. */
+  "card_deck.note.card": number;
+  /** Its number: the copies owned or allowed, the cards added or missing. */
+  "card_deck.note.count": number;
 }
 
 /** The commands a UI sends, with the type of their value. */
@@ -3307,12 +3463,14 @@ export interface Commands {
   "dev_menu_run": string;
   /** Closes the developer menu. */
   "dev_menu_close": boolean;
-  /** A button of the hub: duel (a quick duel against the computer), deck (the deck card by card) or quit. */
+  /** A button of the hub: duel (a quick duel against the computer), deck (the deck builder, or the starter deck card by card) or quit. */
   "card_duel_hub_action": string;
   /** What the player asks for: up, down, left, right, confirm, cancel, menu, view, next, charge, redraw, deck, yes, no, card:<slot>, attack:<slot>, entry:<n> or look:<zone>:<side>; the game moves the duel. */
   "card_duel_action": string;
-  /** What the player asks for: up, down, left, right, confirm, cancel, menu, view, all, tab_previous, tab_next, tab:<n>, pack:<n>, amount:<n>, set:<n>, card:<n>, bits or points; the game moves the shop. */
+  /** What the player asks for: up, down, left, right, confirm, cancel, menu, view, all, tab_previous, tab_next, tab:<n>, pack:<n>, amount:<n>, set:<n>, card:<n>, bits, points or deck (the chosen card of an opened pack into the deck in use); the game moves the shop. */
   "card_market_action": string;
+  /** What the player asks for: up, down, left, right, confirm (the cursor's card in or out, or the row), add, remove, side (cards or deck), filters, complete, rename, menu, new, deck_previous, deck_next, page_previous, page_next, erase (a letter of the name), name:<text> (a ready name) or cancel; clicks: deck:<n>, filter:<n>, card:<n>, stack:<n>, pair:<n>, row:<n>. The game moves the builder. */
+  "card_deck_action": string;
 }
 
 /** The options a UI changes by sending its name. */
@@ -6538,6 +6696,85 @@ export interface EntryIds {
   "hud/Setting/safe_area.top": 2123;
   "hud/Setting/safe_area.right": 2124;
   "hud/Setting/safe_area.bottom": 2125;
+  "card_market/Setting/card_market.deck": 2126;
+  "card_market/Setting/card_market.card.<n>.in_deck": 2127;
+  "card_deck/Command/card_deck_action": 2128;
+  "card_deck/Setting/card_deck.revision": 2129;
+  "card_deck/Setting/card_deck.open": 2130;
+  "card_deck/Setting/card_deck.area": 2131;
+  "card_deck/Setting/card_deck.deck.count": 2132;
+  "card_deck/Setting/card_deck.deck.most": 2133;
+  "card_deck/Setting/card_deck.deck.cursor": 2134;
+  "card_deck/Setting/card_deck.deck.in_use": 2135;
+  "card_deck/Setting/card_deck.deck.<n>.name": 2136;
+  "card_deck/Setting/card_deck.deck.<n>.cards": 2137;
+  "card_deck/Setting/card_deck.deck.<n>.ready": 2138;
+  "card_deck/Setting/card_deck.filter.cursor": 2139;
+  "card_deck/Setting/card_deck.filter.type.<n>": 2140;
+  "card_deck/Setting/card_deck.filter.support": 2141;
+  "card_deck/Setting/card_deck.filter.level": 2142;
+  "card_deck/Setting/card_deck.filter.order": 2143;
+  "card_deck/Setting/card_deck.cards.total": 2144;
+  "card_deck/Setting/card_deck.cards.first": 2145;
+  "card_deck/Setting/card_deck.cards.shown": 2146;
+  "card_deck/Setting/card_deck.cards.cursor": 2147;
+  "card_deck/Setting/card_deck.card.<n>.<id>": 2148;
+  "card_deck/Setting/card_deck.card.<n>.kind": 2149;
+  "card_deck/Setting/card_deck.card.<n>.picture": 2150;
+  "card_deck/Setting/card_deck.card.<n>.attack.<n>": 2151;
+  "card_deck/Setting/card_deck.card.<n>.id": 2152;
+  "card_deck/Setting/card_deck.card.<n>.copies": 2153;
+  "card_deck/Setting/card_deck.card.<n>.usable": 2154;
+  "card_deck/Setting/card_deck.card.<n>.missing": 2155;
+  "card_deck/Setting/card_deck.picked": 2156;
+  "card_deck/Setting/card_deck.picked.<id>": 2157;
+  "card_deck/Setting/card_deck.picked.kind": 2158;
+  "card_deck/Setting/card_deck.picked.picture": 2159;
+  "card_deck/Setting/card_deck.picked.attack.<n>": 2160;
+  "card_deck/Setting/card_deck.picked.id": 2161;
+  "card_deck/Setting/card_deck.picked.copies": 2162;
+  "card_deck/Setting/card_deck.picked.usable": 2163;
+  "card_deck/Setting/card_deck.picked.missing": 2164;
+  "card_deck/Setting/card_deck.pair.count": 2165;
+  "card_deck/Setting/card_deck.pair.<n>.<id>": 2166;
+  "card_deck/Setting/card_deck.pair.<n>.kind": 2167;
+  "card_deck/Setting/card_deck.pair.<n>.picture": 2168;
+  "card_deck/Setting/card_deck.pair.<n>.attack.<n>": 2169;
+  "card_deck/Setting/card_deck.pair.<n>.id": 2170;
+  "card_deck/Setting/card_deck.pair.<n>.copies": 2171;
+  "card_deck/Setting/card_deck.pair.<n>.usable": 2172;
+  "card_deck/Setting/card_deck.pair.<n>.missing": 2173;
+  "card_deck/Setting/card_deck.pair.<n>.reason": 2174;
+  "card_deck/Setting/card_deck.stack.count": 2175;
+  "card_deck/Setting/card_deck.stack.creatures": 2176;
+  "card_deck/Setting/card_deck.stack.columns": 2177;
+  "card_deck/Setting/card_deck.stack.cursor": 2178;
+  "card_deck/Setting/card_deck.stack.<n>.<id>": 2179;
+  "card_deck/Setting/card_deck.stack.<n>.kind": 2180;
+  "card_deck/Setting/card_deck.stack.<n>.picture": 2181;
+  "card_deck/Setting/card_deck.stack.<n>.attack.<n>": 2182;
+  "card_deck/Setting/card_deck.stack.<n>.id": 2183;
+  "card_deck/Setting/card_deck.stack.<n>.copies": 2184;
+  "card_deck/Setting/card_deck.stack.<n>.usable": 2185;
+  "card_deck/Setting/card_deck.stack.<n>.missing": 2186;
+  "card_deck/Setting/card_deck.size": 2187;
+  "card_deck/Setting/card_deck.total": 2188;
+  "card_deck/Setting/card_deck.creatures": 2189;
+  "card_deck/Setting/card_deck.support": 2190;
+  "card_deck/Setting/card_deck.level.<n>": 2191;
+  "card_deck/Setting/card_deck.type.<n>": 2192;
+  "card_deck/Setting/card_deck.fault": 2193;
+  "card_deck/Setting/card_deck.fault.card": 2194;
+  "card_deck/Setting/card_deck.fault.count": 2195;
+  "card_deck/Setting/card_deck.dialog": 2196;
+  "card_deck/Setting/card_deck.dialog.cursor": 2197;
+  "card_deck/Setting/card_deck.name": 2198;
+  "card_deck/Setting/card_deck.menu.count": 2199;
+  "card_deck/Setting/card_deck.menu.<n>.id": 2200;
+  "card_deck/Setting/card_deck.menu.<n>.enabled": 2201;
+  "card_deck/Setting/card_deck.note": 2202;
+  "card_deck/Setting/card_deck.note.card": 2203;
+  "card_deck/Setting/card_deck.note.count": 2204;
 }
 
 /** The index of every screen (contract.ids), by which a backend is told what to show. */
@@ -6625,4 +6862,5 @@ export interface ScreenIds {
   "card_duel_hub": 80;
   "card_duel": 81;
   "card_market": 82;
+  "card_deck": 83;
 }

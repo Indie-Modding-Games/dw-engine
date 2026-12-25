@@ -8,6 +8,7 @@
 
 #include "ScreenshotTaker.hpp"
 #include "battle/screen/BattleStances.hpp"
+#include "card_deck/CardDeckScreen.hpp"
 #include "card_duel/CardDuelScreen.hpp"
 #include "common.hpp"
 #include "debug/MapOverlay.hpp"
@@ -181,12 +182,13 @@ void MenuTick::showPauseBox(bool optionsOpen) {
   pauseDevice_ = deps_.input.devices().lastDevice();
 }
 
-// A Folder battle's stances use the movement keys and the cross, and the card duel's table the
-// keys; the duel's own menu is a menu like any other.
+// A Folder battle's stances use the movement keys and the cross, and the card duel's table and
+// the deck builder the keys; the duel's own menu is a menu like any other.
 ui::MenuDirections MenuTick::menuDirections() const {
   const bool stances = stancesTakeDirections(deps_.ui);
   const bool duel = deps_.cardDuel != nullptr && deps_.cardDuel->table().tableHasKeys();
-  return {.movementKeys = !stances && !duel && !state_.typing, .cross = !stances};
+  const bool deck = deps_.cardDeck != nullptr && deps_.cardDeck->active();
+  return {.movementKeys = !stances && !duel && !deck && !state_.typing, .cross = !stances};
 }
 
 void MenuTick::openMenus(const MenuState& menu) {

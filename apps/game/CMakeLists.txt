@@ -380,11 +380,19 @@ dwe_add_app_core(game_core
         src/card_duel/CardDuelSight.cpp
         src/card_duel/CardDuelLook.cpp
         src/card_duel/CardDuelBoardSettings.cpp
+        src/card_duel/CardEffectTexts.cpp
         src/card_duel/CardDuelTable.cpp
         src/card_duel/CardDuelPresenter.cpp
         src/card_duel/CardDuelScreen.cpp
         src/card_duel/CardDuelHub.cpp
         src/card_duel/StoryCardDuel.cpp
+        src/card_deck/DeckCards.cpp
+        src/card_deck/CardPicker.cpp
+        src/card_deck/DeckEditor.cpp
+        src/card_deck/CardDeckMenu.cpp
+        src/card_deck/CardDeckSettings.cpp
+        src/card_deck/CardDeckScreen.cpp
+        src/card_deck/QuickDecks.cpp
         src/card_market/CardPackOpening.cpp
         src/card_market/CardSpares.cpp
         src/card_market/MarketCards.cpp

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <CardDecks.hpp>
 #include <CardDuelAdapter.hpp>
 #include <CardMarket.hpp>
 #include <CardShop.hpp>
@@ -19,6 +20,8 @@ class VirtualFileSystem;
 
 namespace dwe::app {
 
+class CardDeckScreen;
+
 inline constexpr std::string_view CardMarketDocument = "card_market";
 
 struct CardMarketScreenDesc {
@@ -26,6 +29,9 @@ struct CardMarketScreenDesc {
   session::CardMarket* market = nullptr;
   session::CardShop* originals = nullptr;
   session::CardDuelAdapter* duels = nullptr;
+  // The save's decks and their builder, for the cards of an opened pack; optional.
+  session::DeckDesk* decks = nullptr;
+  CardDeckScreen* builder = nullptr;
   const assets::VirtualFileSystem* files = nullptr;
   ui::Ui* ui = nullptr;
 };
@@ -46,6 +52,9 @@ public:
 private:
   void open(const StoryShopKeeper& keeper) override;
   void publish() const override;
+  // The chosen card of what was opened goes into the deck in use; one that does not fit opens the
+  // builder on it.
+  void putInDeck();
 
   CardMarketScreenDesc desc_;
   CardMarketMenu menu_;

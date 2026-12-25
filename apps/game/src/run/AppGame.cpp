@@ -244,12 +244,16 @@ std::expected<std::unique_ptr<AppGame>, int> AppGame::create(AppCore& core) {
   });
   game->routes.touchOptions = std::make_unique<TouchOptions>(
       TouchOptions::Deps{.ui = core.ui.ui(), .hud = core.touch->hud, .config = core.config});
-  game->routes.cardHub = std::make_unique<CardDuelHub>(
-      CardDuelHubDeps{.ui = core.ui.ui(),
-                      .files = core.shell.content().files(),
-                      .screen = *game->composition->gameplay().cardDuel(),
-                      .ruleset = std::string{ruleset::OriginalRuleset},
-                      .seed = core.options.seed});
+  game->routes.cardHub = std::make_unique<CardDuelHub>(CardDuelHubDeps{
+      .ui = core.ui.ui(),
+      .files = core.shell.content().files(),
+      .screen = *game->composition->gameplay().cardDuel(),
+      .builder = *game->composition->gameplay().cardDeck(),
+      .ruleset = std::string{ruleset::OriginalRuleset},
+      .seed = core.options.seed,
+      .decksFile = core.config.file.transform([](const std::filesystem::path& file) {
+        return file.parent_path() / "card_decks.yaml";
+      })});
   game->routes.cardHub->publish();
   if (auto added = addAppRoutes(*game).and_then([&] { return addOptionRoutes(*game, core); });
       !added) {

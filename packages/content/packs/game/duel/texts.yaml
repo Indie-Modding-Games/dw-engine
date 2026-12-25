@@ -1,0 +1,7 @@
+# The cards, by their id in duel/cards, whose English text in the card pack does not tell what their effect does in the
+# duel, or leaves out a condition, a limit or an amount. The game's own words (localization/<language>/card_effect) take
+# its place; every other card keeps the pack's.
+own_english:
+  [36, 41, 42, 43, 48, 63, 71, 72, 73, 76, 80, 81, 83, 107, 113, 114, 117, 127, 137, 139, 141, 151,
+   152, 155, 157, 168, 174, 180, 189, 190, 191, 192, 196, 205, 212, 214, 225, 262, 290, 294, 295,
+   297, 298, 299, 300]

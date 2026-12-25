@@ -1,3 +1,4 @@
+#include <CardDeckShelf.hpp>
 #include <CardMarket.hpp>
 #include <CardShop.hpp>
 #include <UiContract.hpp>
@@ -16,8 +17,10 @@
 #include <variant>
 #include <vector>
 
+#include "SettingValues.hpp"
 #include "card_market/CardMarketMenu.hpp"
 #include "card_market/CardMarketSettings.hpp"
+#include "card_market/MarketCards.hpp"
 #include "packages/screens/tests/ScreensTestFixture.hpp"
 #include "packages/session/tests/CardMarketRig.hpp"
 
@@ -32,6 +35,7 @@ using dwe::app::MarketNote;
 using dwe::app::MarketView;
 using dwe::app::PackStage;
 using dwe::app::SpareFocus;
+using dwe::app::test::numberOf;
 
 constexpr double Tick = 0.02;
 
@@ -210,21 +214,15 @@ TEST_CASE("all the shop of packs publishes is in its contract, in every view") {
 
 TEST_CASE("the menu tells how many packs are left and when the shelf is full again") {
   OpenShop shop;
-  const auto numberOf = [&shop](std::string_view name) {
-    const auto settings = shop.settings();
-    const auto* value = screens_test::valueNamed(settings, name);
-    REQUIRE(value != nullptr);
-    return std::get<double>(*value);
-  };
-  CHECK(numberOf("card_market.shelf.left") == 10.0);
-  CHECK(numberOf("card_market.shelf.full_in") == 0.0);
+  CHECK(numberOf(shop.settings(), "card_market.shelf.left") == 10.0);
+  CHECK(numberOf(shop.settings(), "card_market.shelf.full_in") == 0.0);
   shop.act({"amount:1", "confirm"});
   REQUIRE(shop.holdThrough());
   shop.act({"cancel"});
-  CHECK(numberOf("card_market.shelf.size") == 10.0);
-  CHECK(numberOf("card_market.shelf.left") == 5.0);
-  CHECK(numberOf("card_market.shelf.per_day") == 2.0);
-  CHECK(numberOf("card_market.shelf.full_in") == 3.0);
+  CHECK(numberOf(shop.settings(), "card_market.shelf.size") == 10.0);
+  CHECK(numberOf(shop.settings(), "card_market.shelf.left") == 5.0);
+  CHECK(numberOf(shop.settings(), "card_market.shelf.per_day") == 2.0);
+  CHECK(numberOf(shop.settings(), "card_market.shelf.full_in") == 3.0);
   const auto settings = shop.settings();
   CHECK(std::get<bool>(*screens_test::valueNamed(settings, "card_market.amount.1.in_stock")));
   CHECK_FALSE(std::get<bool>(*screens_test::valueNamed(settings, "card_market.amount.2.in_stock")));
@@ -272,4 +270,21 @@ TEST_CASE("the exchange opens on the missing cards and gives the one up close fo
   CHECK(shop.rig.copiesOwned() == 5);
   shop.act({"cancel"});
   CHECK(shop.menu.page().view == MarketView::Album);
+}
+
+TEST_CASE("an opened card tells how many copies the deck in use has of it") {
+  OpenShop shop;
+  shop.act({"confirm"});
+  REQUIRE(shop.holdThrough());
+  CHECK(numberOf(shop.settings(), "card_market.card.0.in_deck") == -1.0);
+
+  dwe::game::card_duel::DeckShelf shelf{std::vector<dwe::game::card_duel::NamedDeck>(1), 0};
+  shop.sources.decks = &shelf;
+  CHECK(undeclared(shop.settings()) == "");
+  const auto card = static_cast<dwe::game::card_duel::CardId>(listedCards(shop.menu).front().card);
+  auto& deck = *shelf.cards(shelf.inUse());
+  CHECK(deck.empty());
+  CHECK(numberOf(shop.settings(), "card_market.card.0.in_deck") == 0.0);
+  deck[card] = 2;
+  CHECK(numberOf(shop.settings(), "card_market.card.0.in_deck") == 2.0);
 }

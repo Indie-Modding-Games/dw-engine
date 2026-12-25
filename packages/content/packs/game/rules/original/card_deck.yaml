@@ -1,0 +1,22 @@
+# The player's own decks (packages/game/card_duel: CardDeck.hpp, apps/docs/modules/game/card_duel.md#decks): how many a
+# save keeps, what a deck needs to duel and how the free places fill by themselves. A deck has always 30 cards.
+
+# How many decks a save keeps, and the letters of a name.
+decks: 3
+name_length: 24
+# The copies of a card a deck may have; the player must own them all. As in every deck of the card game's disc.
+max_copies: 4
+# Any creature card can be placed on the field from the hand: with none the duel is lost at once.
+min_creatures: 1
+# How the free places fill: the cards of each kind a whole deck aims for, 30 in all, as the disc's own auto deck shares
+# them out (sub_auto_deck.c: SUB_buildAutoDeck).
+auto:
+  levels: {first: 11, armor: 0, second: 7, third: 4}
+  options: 6
+  evolves: 2
+  # The deck's types, the most used first: two cards of the first for each one of the second.
+  types: [2, 1]
+  # The copies of a card to take before looking for another one.
+  copies: 2
+  # The evolve cards worth having without a plan for them, by effect.
+  evolve_effects: [0, 1, 2, 3, 5]

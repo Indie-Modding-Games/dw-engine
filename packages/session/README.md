@@ -16,6 +16,7 @@ played and saved.
 - `BattleTables.hpp`: the battle's tables and rules as the ruleset gives them.
 - `BirdTransport.hpp`: the bird transport the story opens.
 - `CalendarAdapter.hpp`: the calendar's days and what each new day runs.
+- `CardDecks.hpp`: the decks the player builds and the one in use (save section `card_decks`), and what a screen edits them through.
 - `CardDuelAdapter.hpp`: card duels in a save: routine 265 for the card dispenser, the played duels (save section `card_duel`) and the rewards.
 - `CardMarket.hpp`: the card shops by packs: the open shop, orders, spare copies and the collection's steps.
 - `CardMarketRecord.hpp`: what a save keeps of the packs (save section `card_market`).
