@@ -5,9 +5,12 @@
 #include <MapCamera.hpp>
 #include <MapDocument.hpp>
 #include <MapImages.hpp>
+#include <MapLayerImages.hpp>
+#include <MapWaterShore.hpp>
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string_view>
 
@@ -54,6 +57,14 @@ struct MapSceneData {
   assets::MapDocument document;
   MapCameraDesc camera;
   assets::MapImages images;
+  // The map's finished picture in layers, drawn in place of the images' background.
+  std::optional<assets::MapLayerImages> layers;
+  // Where their water meets the land, if they have any.
+  MapWaterShore shore;
+
+  // Whether the map keeps one light whatever the hour: the map table says so, and its layers bring
+  // no other hour.
+  [[nodiscard]] bool keepsTime(bool fixedTimeOfDay) const;
 
   // The palette variant to show: the time of day's, or the first one for maps with a fixed time of
   // day or without that variant.

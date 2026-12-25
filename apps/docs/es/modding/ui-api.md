@@ -137,6 +137,7 @@ puede moverse entre versiones del juego.
 
 | Versión | Cambios |
 |---|---|
+| 0.67.0 | Las opciones `living_maps` y `camera_depth`: lo que se mueve en los mapas dibujados por capas y su profundidad al mover la cámara |
 | 0.65.0 | La caja de pausa tiene entradas propias: su argumento `options`, si las opciones se pueden abrir desde esta pausa (no en un combate, un guion o una escena). `options.list()` ya no da las 26 opciones que todos tienen puestas; `options.list("developer")` sí, para el menú de desarrollo. La zona segura de un teléfono: `safe_area.left`, `safe_area.top`, `safe_area.right` y `safe_area.bottom`, en píxeles |
 | 0.64.0 | El mapa del mundo: los ajustes de la pantalla nueva (`world_map.level`, `label.<n>`, `badge.<n>`, `plate`, `card`, `way.<n>`, `route`, `filter.<n>`, `search_*`...), seis comandos (`world_map_tool`, `world_map_level`, `world_map_filter`, `world_map_way`, `world_map_result`, `world_map_player`) y tres informes con los que una piel dice al juego sus colores, lo que miden sus nombres y dónde están sus paneles ([cómo funciona](../modules/apps/game.md#mapa-del-mundo)). Sigue todo lo que el mapa publicaba antes. `Element:text_width` mide un texto en su fuente |
 | 0.63.0 | Clásico o Retail: `options.style()` y `options.set_style(style)` sobre el grupo de estilo, cuyas opciones tienen un valor `classic` y otro `retail` en `options.list()`; `options.follows_host(name)`: si la opción la pone el anfitrión del cooperativo (`options.host.<name>`); las opciones `map_art` e `item_art`; el aviso `styles` de `software_notice` |
@@ -212,7 +213,7 @@ guardar y la caja del nombre); el resto de pantallas llega después.
 ## Referencia
 
 <!-- ui-api:generated -->
-Versión de la API de la interfaz: **0.65.0**.
+Versión de la API de la interfaz: **0.67.0**.
 
 ### `ui`
 
@@ -491,6 +492,8 @@ Versión de la API de la interfaz: **0.65.0**.
 | `frame_limit` | opción | texto | Límite de fotogramas: off, 60 o 30. |
 | `smooth_motion` | opción | sí/no | Movimiento suave. |
 | `hd_scenery` | opción | sí/no | Escenarios HD. |
+| `living_maps` | opción | sí/no | Mapas con vida: lo que se mueve en los mapas dibujados por capas. |
+| `camera_depth` | opción | sí/no | Profundidad al mover la cámara, en los mapas dibujados por capas. |
 | `scenery_quality` | opción | texto | Calidad de los escenarios: upscaled o smooth. |
 | `antialiasing` | opción | sí/no | Antialiasing. |
 | `texture_filter` | opción | texto | Filtro de texturas: upscaled, smooth o nearest. |

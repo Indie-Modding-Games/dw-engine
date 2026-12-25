@@ -9,10 +9,21 @@
 
 namespace dwe::render {
 
+namespace {
+
+// Half of what the player is high on most maps, in background pixels.
+constexpr float HalfPlayer = 40.0F;
+
+} // namespace
+
 core::Result<std::unique_ptr<MapRenderer>> MapRenderer::create(Renderer& renderer) {
   auto pipelines = MapPipelines::create(renderer);
   if (!pipelines) {
     return std::unexpected{pipelines.error()};
+  }
+  auto layered = MapLayeredPipelines::create(renderer);
+  if (!layered) {
+    return std::unexpected{layered.error()};
   }
   const std::array<std::byte, 4> blackPixel{std::byte{0}, std::byte{0}, std::byte{0},
                                             std::byte{255}};
@@ -20,8 +31,8 @@ core::Result<std::unique_ptr<MapRenderer>> MapRenderer::create(Renderer& rendere
   if (!black) {
     return std::unexpected{black.error()};
   }
-  return std::unique_ptr<MapRenderer>{
-      new MapRenderer{std::make_unique<MapParts>(renderer, std::move(*pipelines), *black)}};
+  return std::unique_ptr<MapRenderer>{new MapRenderer{
+      std::make_unique<MapParts>(renderer, std::move(*pipelines), std::move(*layered), *black)}};
 }
 
 MapRenderer::MapRenderer(std::unique_ptr<MapParts> parts) : parts_(std::move(parts)) {}
@@ -35,6 +46,7 @@ MapRenderer::~MapRenderer() {
 
 void MapRenderer::releaseMap() {
   parts_->hd.release();
+  parts_->layered.release();
   parts_->content.release();
   parts_->colors.release();
   parts_->view.reset(MapCameraDesc{});
@@ -59,6 +71,15 @@ core::Result<void> MapRenderer::setMap(const MapSceneData& scene, std::size_t va
   if (scene.document.objects) {
     parts.layers = MapDepthLayers{*scene.document.objects, parts.view.mapCamera()};
   }
+  if (scene.layers) {
+    if (auto layered = parts.layered.load(*scene.layers, scene.shore, parts.view.mapCamera());
+        !layered) {
+      core::logWarning("{}", assets::layersNotUsed(scene.document.id, layered.error()));
+      parts.layered.release();
+    } else if (scene.layers->layers.cover) {
+      parts.layers.keepOnly(scene.layers->layers.keeps);
+    }
+  }
   parts.hd.load(images);
   return {};
 }
@@ -79,6 +100,10 @@ void MapRenderer::update(double animationSeconds, double fadeSeconds, glm::vec3 
     return;
   }
   parts_->layers.update(animationSeconds);
+  if (const auto player = parts_->view.mapCamera().projectToBackground(worldFocus)) {
+    parts_->layered.update(animationSeconds, player->pixel - glm::vec2{0.0F, HalfPlayer},
+                           parts_->layers);
+  }
   parts_->colors.advance(fadeSeconds);
 }
 
@@ -88,10 +113,6 @@ bool MapRenderer::hasMap() const {
 
 const MapCamera& MapRenderer::camera() const {
   return parts_->view.camera();
-}
-
-const MapCamera& MapRenderer::mapCamera() const {
-  return parts_->view.mapCamera();
 }
 
 MapView& MapRenderer::view() {
@@ -114,6 +135,10 @@ MapDepthLayers& MapRenderer::layers() {
   return parts_->layers;
 }
 
+MapLiving& MapRenderer::living() {
+  return parts_->living;
+}
+
 Drawer& MapRenderer::backgroundDrawer() {
   return parts_->background;
 }
@@ -124,6 +149,10 @@ Drawer& MapRenderer::groundDrawer() {
 
 Drawer& MapRenderer::layerDrawer() {
   return parts_->foreground;
+}
+
+Drawer& MapRenderer::frontDrawer() {
+  return parts_->front;
 }
 
 } // namespace dwe::render

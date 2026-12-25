@@ -264,6 +264,7 @@ void FieldScene::tick(const game::field::FieldInput& input,
 
 void FieldScene::finishTick() {
   parts_->look.timeOfDayLight.followClock();
+  readAhead(core_);
   if (auto change = core_.field->transition().takeMapChange()) {
     const std::optional<CoopArrival> coop = parts_->coop.coopViews.claimArrival(change->map);
     const std::optional<assets::SpawnPoint> at = coop ? std::optional{coop->at} : std::nullopt;

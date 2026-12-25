@@ -192,11 +192,16 @@ its files apart: nothing else sees them, and they never replace the base's image
 
 - A map is renewed whole or not at all: with a time of day missing, or the times at different scales, the map keeps
   the original's look and the log says why. A map no pack covers is the original's.
+- Instead of the backgrounds, or over them, a map may bring [layers](../formats/map-layers.md): `map/<id>/layers.yaml`
+  and its `layers` folder. They are drawn only with this style, and the original's look keeps its background and its
+  sprites. A map the base gives one light all day follows the clock while its layers bring other hours; the weather and
+  the rules still go by the base.
 - An image of a normal pack or of the player ([custom images](../guides/custom-images.md)) goes over both styles.
 - The choice is read as a map is entered: the one on screen keeps its look until the player leaves it.
 - The scaled pictures the game keeps on disk are named by their content, so each style has its own.
-- `dwx validate` checks that such a pack has only backgrounds, that each map has every time of day the base has, and
-  that they are the base's size times one whole number: a collision, an exit or an event in it is an error.
+- `dwx validate` checks that such a pack has only backgrounds and layers, that each map has every time of day the base
+  has, and that they are the base's size times one whole number: a collision, an exit or an event in it is an error. It
+  also lists the moving and hidden sprites each cover leaves out.
 
 ### In co-op
 

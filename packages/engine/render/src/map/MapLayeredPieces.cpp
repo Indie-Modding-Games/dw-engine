@@ -1,0 +1,134 @@
+#include <map/MapLayeredMotion.hpp>
+#include <map/MapLayeredPieces.hpp>
+
+#include <algorithm>
+#include <cstddef>
+#include <functional>
+#include <optional>
+#include <utility>
+
+namespace dwe::render {
+
+namespace {
+
+float depthOf(const assets::MapPiece& piece, glm::vec2 carried, const MapCamera& camera) {
+  float depth = piece.depth.value_or(MapFarClip);
+  if (piece.foot) {
+    if (const auto floor = camera.groundAt(*piece.foot + carried, 0.0F)) {
+      depth = camera.viewDepth(*floor);
+    }
+  }
+  return std::clamp(depth, MapNearClip, MapFarClip);
+}
+
+} // namespace
+
+void MapLayeredPieces::load(std::span<const assets::MapPiece> pieces,
+                            const MapLayeredTextures& textures, const MapCamera& camera,
+                            float scale) {
+  mapSize_ = camera.desc().backgroundSize;
+  fresh_ = true;
+  for (const assets::MapPiece& piece : pieces) {
+    const glm::vec2 sheet = textures.find(piece.picture[assets::DayHour]).size / scale;
+    pieces_.push_back({.piece = piece,
+                       .depth = depthOf(piece, glm::vec2{0.0F}, camera),
+                       .reach = reachOf(piece) + piece.shy,
+                       .pictures = {textures.find(piece.picture), LayerLit},
+                       .uvScale = 1.0F / sheet,
+                       .uvFrom = piece.from.value_or(piece.position) / sheet});
+  }
+  std::ranges::stable_sort(pieces_, std::greater{}, &Piece::depth);
+}
+
+void MapLayeredPieces::follow(const MapLayerInstances& objects) {
+  for (Piece& piece : pieces_) {
+    const std::optional<std::size_t>& object = piece.piece.object;
+    const std::optional<std::size_t>& unless = piece.piece.unless;
+    piece.shown = (!object || objects.shown(*object)) && (!unless || !objects.shown(*unless));
+    const glm::vec2 carried = object ? objects.moved(*object) : glm::vec2{0.0F};
+    moved_ = moved_ || carried != piece.carried;
+    piece.carried = carried;
+  }
+}
+
+void MapLayeredPieces::sort(const MapCamera& camera) {
+  if (!std::exchange(moved_, false)) {
+    return;
+  }
+  for (Piece& piece : pieces_) {
+    piece.depth = depthOf(piece.piece, piece.carried, camera);
+  }
+  std::ranges::stable_sort(pieces_, std::greater{}, &Piece::depth);
+}
+
+void MapLayeredPieces::update(double seconds, glm::vec2 player, const MapSwitches& switches) {
+  const bool fresh = std::exchange(fresh_, false);
+  for (Piece& piece : pieces_) {
+    const bool on = !piece.piece.trigger || !switches || switches(*piece.piece.trigger);
+    if (fresh) {
+      piece.state.pace = on ? 1.0F : 0.0F;
+    }
+    piece.state.update(piece.piece, seconds, player, on);
+  }
+}
+
+void MapLayeredPieces::addFrame(const Piece& piece, const MapCamera& camera, bool living,
+                                std::int32_t frame, glm::vec2 tint) {
+  const glm::vec2 first = piece.piece.position + piece.carried;
+  const glm::vec2 size = piece.piece.size;
+  const glm::vec2 uvFirst =
+      piece.uvFrom + (glm::vec2{size.x * static_cast<float>(frame), 0.0F} * piece.uvScale);
+  const glm::vec2 gone = living ? piece.state.moved(piece.piece) : glm::vec2{0.0F};
+  const auto vertex = [&](glm::vec2 at) {
+    const glm::vec2 rest = first + (at * size);
+    const glm::vec2 now = living
+                              ? movedPixel(piece.piece, rest - piece.carried, piece.state.seconds) +
+                                    piece.carried + gone
+                              : rest;
+    return LayeredVertex{.position = camera.backgroundToClip(now, piece.depth),
+                         .uv = uvFirst + (at * size * piece.uvScale),
+                         .place = rest / mapSize_,
+                         .pictures = piece.pictures,
+                         .part = {uvFirst, uvFirst + (size * piece.uvScale)},
+                         .tint = tint};
+  };
+  const std::uint32_t strips = living ? stripsOf(piece.piece) : 1;
+  const bool rows = bendsAlongHeight(piece.piece);
+  for (std::uint32_t strip = 0; strip < strips; ++strip) {
+    const float from = static_cast<float>(strip) / static_cast<float>(strips);
+    const float to = static_cast<float>(strip + 1) / static_cast<float>(strips);
+    const glm::vec2 low = rows ? glm::vec2{0.0F, from} : glm::vec2{from, 0.0F};
+    const glm::vec2 high = rows ? glm::vec2{1.0F, to} : glm::vec2{to, 1.0F};
+    quads_.add({vertex(low), vertex({high.x, low.y}), vertex({low.x, high.y}), vertex(high)});
+  }
+}
+
+void MapLayeredPieces::add(const Piece& piece, const MapCamera& camera, float shade, bool living) {
+  const TurnFrame turn = living ? turnFrame(piece.piece, piece.state.seconds) : TurnFrame{};
+  const float seen = living ? 1.0F - piece.state.gone : 1.0F;
+  addFrame(piece, camera, living, turn.frame, {shade, seen});
+  if (turn.nextOpacity > 0.0F) {
+    addFrame(piece, camera, living, turn.next, {shade, turn.nextOpacity * seen});
+  }
+}
+
+void MapLayeredPieces::draw(DrawContext& context, const MapCamera& camera,
+                            const MapLayeredPipelines& pipelines, const LayeredPush& push,
+                            float shade, bool living) {
+  quads_.clear();
+  sort(camera);
+  const glm::vec2 seenFrom = camera.scroll();
+  const glm::vec2 seenTo = seenFrom + camera.visibleSize();
+  for (const Piece& piece : pieces_) {
+    const glm::vec2 corner = piece.piece.position + piece.carried;
+    const glm::vec2 first = corner - piece.reach;
+    const glm::vec2 last = corner + piece.piece.size + piece.reach;
+    if (piece.shown && last.x > seenFrom.x && last.y > seenFrom.y && first.x < seenTo.x &&
+        first.y < seenTo.y) {
+      add(piece, camera, shade, living);
+    }
+  }
+  quads_.draw(context, pipelines.pieces, push);
+}
+
+} // namespace dwe::render

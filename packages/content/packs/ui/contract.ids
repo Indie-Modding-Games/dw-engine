@@ -1961,6 +1961,8 @@
 2123	hud	Setting	safe_area.top
 2124	hud	Setting	safe_area.right
 2125	hud	Setting	safe_area.bottom
+2126	pause_menu	Option	living_maps
+2127	pause_menu	Option	camera_depth
 screen	0	hud
 screen	1	pause_menu
 screen	2	ui_notice

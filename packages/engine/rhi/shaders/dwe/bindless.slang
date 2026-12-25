@@ -20,6 +20,11 @@ public float4 sampleTexture(uint texture, uint sampler, float2 uv) {
     return gTextures[NonUniformResourceIndex(texture)].Sample(gSamplers[NonUniformResourceIndex(sampler)], uv);
 }
 
+// The same from the largest level, whatever the pixels beside it do: after a branch, where Sample is not defined.
+public float4 sampleLargest(uint texture, uint sampler, float2 uv) {
+    return gTextures[NonUniformResourceIndex(texture)].SampleLevel(gSamplers[NonUniformResourceIndex(sampler)], uv, 0.0);
+}
+
 // The same from half a level finer, for pictures that must stay crisp when they are drawn a little smaller.
 public float4 sampleSharp(uint texture, uint sampler, float2 uv) {
     return gTextures[NonUniformResourceIndex(texture)].SampleBias(gSamplers[NonUniformResourceIndex(sampler)], uv, -0.5);

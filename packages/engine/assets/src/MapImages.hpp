@@ -99,6 +99,7 @@ enum class SpriteBlend : std::uint8_t {
   Subtract,   // 2: B - F
   AddQuarter, // 3: B + F / 4
   Opaque,     // 4
+  Darken,     // no mode of the original: B * (1 - F), the shadows on finished pictures
 };
 
 SpriteBlend spriteBlend(std::int32_t transparency);
@@ -183,6 +184,8 @@ struct MapBackgroundReplacement {
   std::uint32_t scale = 1;
   // One per variant of MapImages::backgroundVariants.
   std::vector<Image> variants;
+  // Whether they are the renewed art's, and not the player's.
+  bool renewed = false;
 };
 
 // Which backgrounds a map is drawn with: the game's own, or those of the packs of the map_art style
@@ -204,6 +207,10 @@ struct MapImages {
   // When a pack of Layer::User has an image of a background variant that fits it, or else when the
   // renewed art is chosen and has the whole map.
   std::optional<MapBackgroundReplacement> replacement;
+  // Whether the picture drawn has its own light and colours for each time of day, as the pack it
+  // comes from says (PackManifest::finishedPictures): it is shown as drawn, without the looks made
+  // for the original's small pictures.
+  bool finished = false;
 };
 
 // Reads a map's backgrounds and texture pages (document.assets) and resolves its sprites. The

@@ -90,6 +90,7 @@ core::Result<void> MapPreviewView::show(std::size_t mapIndex, std::optional<glm:
       fixedTime = entry->fixedTimeOfDay;
     }
   }
+  fixedTime = scene->keepsTime(fixedTime);
   const auto loaded = std::chrono::steady_clock::now();
   if (auto set = map_->setMap(*scene, scene->backgroundVariant(desc_.time, fixedTime)); !set) {
     return std::unexpected{set.error()};

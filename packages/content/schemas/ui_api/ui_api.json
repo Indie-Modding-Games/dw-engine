@@ -297,6 +297,8 @@
       {"name": "frame_limit", "kind": "option", "value": "text", "summary": "Frame limit: off, 60 or 30."},
       {"name": "smooth_motion", "kind": "option", "value": "boolean", "summary": "Smooth motion."},
       {"name": "hd_scenery", "kind": "option", "value": "boolean", "summary": "HD scenery."},
+      {"name": "living_maps", "kind": "option", "value": "boolean", "summary": "Living maps: what moves on the maps drawn in layers."},
+      {"name": "camera_depth", "kind": "option", "value": "boolean", "summary": "Depth as the camera moves, on the maps drawn in layers."},
       {"name": "scenery_quality", "kind": "option", "value": "text", "summary": "Scenery quality: upscaled or smooth."},
       {"name": "antialiasing", "kind": "option", "value": "boolean", "summary": "Antialiasing."},
       {"name": "texture_filter", "kind": "option", "value": "text", "summary": "Texture filter: upscaled, smooth or nearest."},

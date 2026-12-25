@@ -47,6 +47,15 @@ MapSprite sprite(std::int32_t texX, std::int32_t clut, glm::ivec3 position = {0,
           .transparency = transparency};
 }
 
+// Two instances of one sprite, the first with this flag.
+dwe::assets::MapObjects twoInstances(std::int32_t flag) {
+  dwe::assets::MapObjects objects;
+  objects.sprites = {sprite(0, -1)};
+  objects.instances = {{.frames = {{.sprite = 0, .time = 1}}, .x = 1, .y = 0, .flag = flag},
+                       {.frames = {{.sprite = 0, .time = 1}}, .x = 2, .y = 0, .flag = 0}};
+  return objects;
+}
+
 using dwe::render::testing::roomCamera;
 
 } // namespace
@@ -121,6 +130,32 @@ TEST_CASE(
                              [](const DepthLayerQuad& quad) { return quad.instance == 0; }));
 }
 
+TEST_CASE("the sprites a new picture leaves out are not drawn, and keep their places") {
+  const MapCamera camera{dwe::render::mapCameraDesc(roomCamera)};
+  MapDepthLayers layers{twoInstances(0), camera};
+  CHECK(layers.quads().size() == 2);
+  layers.keepOnly({1});
+  CHECK(layers.quads().size() == 1);
+  layers.setHidden(1, true);
+  CHECK(layers.quads().empty());
+  CHECK_FALSE(layers.hidden(0));
+  layers.setHidden(1, false);
+  layers.setOrderValue(0, 0x30);
+  CHECK(layers.quads().size() == 1);
+  CHECK(layers.position(0) == glm::vec2{1.0F, 0.0F});
+}
+
+TEST_CASE("a map of one light follows the clock while its layers bring other hours") {
+  dwe::render::MapSceneData scene;
+  CHECK(scene.keepsTime(true));
+  CHECK_FALSE(scene.keepsTime(false));
+  scene.layers.emplace();
+  scene.layers->layers.hours[0].emplace();
+  CHECK(scene.keepsTime(true));
+  scene.layers->layers.hours[2].emplace();
+  CHECK_FALSE(scene.keepsTime(true));
+}
+
 TEST_CASE("a restarted animation shows its first frame for a whole original frame") {
   // Elecmon's sparks on gias02 (object 41, frames of 1): routine 21 restarts them from the
   // script; renderMapOverlays draws frame 0 that frame and only then counts it, so the next
@@ -187,13 +222,7 @@ TEST_CASE("in one ordering-table entry the instance added last is drawn first") 
 
 TEST_CASE("instances start hidden with their hidden flag until shown") {
   const MapCamera camera{dwe::render::mapCameraDesc(roomCamera)};
-  dwe::assets::MapObjects objects;
-  objects.sprites = {sprite(0, -1)};
-  objects.instances = {
-      {.frames = {{.sprite = 0, .time = 1}}, .x = 0, .y = 0, .flag = MapObjectInstance::HiddenFlag},
-      {.frames = {{.sprite = 0, .time = 1}}, .x = 0, .y = 0, .flag = 0},
-  };
-  MapDepthLayers layers{objects, camera};
+  MapDepthLayers layers{twoInstances(MapObjectInstance::HiddenFlag), camera};
   REQUIRE(layers.quads().size() == 1);
   CHECK(layers.quads()[0].instance == 1);
   layers.setHidden(0, false);
@@ -203,15 +232,30 @@ TEST_CASE("instances start hidden with their hidden flag until shown") {
   CHECK(layers.quads().size() == 1);
 }
 
+TEST_CASE(
+    "a sprite is shown while it is not hidden and its frame has a picture, and tells its move") {
+  const MapCamera camera{dwe::render::mapCameraDesc(roomCamera)};
+  dwe::assets::MapObjects objects = twoInstances(0);
+  objects.instances[0].frames.push_back({.sprite = -2, .time = 1});
+  MapDepthLayers layers{objects, camera};
+  CHECK(layers.shown(0));
+  layers.update(1.0 / MapDepthLayers::FramesPerSecond);
+  CHECK_FALSE(layers.shown(0));
+  CHECK(layers.shown(1));
+  layers.setHidden(1, true);
+  CHECK_FALSE(layers.shown(1));
+  CHECK_FALSE(layers.shown(2));
+
+  CHECK(layers.moved(1) == glm::vec2{0.0F});
+  layers.setPosition(1, {12.0F, 5.0F});
+  layers.setOffset(1, {0.0F, -2.0F});
+  CHECK(layers.moved(1) == glm::vec2{10.0F, 3.0F});
+  CHECK(layers.moved(2) == glm::vec2{0.0F});
+}
+
 TEST_CASE("an instance stood in for is not drawn and keeps the hidden flag the scripts set") {
   const MapCamera camera{dwe::render::mapCameraDesc(roomCamera)};
-  dwe::assets::MapObjects objects;
-  objects.sprites = {sprite(0, -1)};
-  objects.instances = {
-      {.frames = {{.sprite = 0, .time = 1}}, .x = 0, .y = 0, .flag = 0},
-      {.frames = {{.sprite = 0, .time = 1}}, .x = 0, .y = 0, .flag = 0},
-  };
-  MapDepthLayers layers{objects, camera};
+  MapDepthLayers layers{twoInstances(0), camera};
   layers.setStoodIn(0, true);
   REQUIRE(layers.quads().size() == 1);
   CHECK(layers.quads()[0].instance == 1);

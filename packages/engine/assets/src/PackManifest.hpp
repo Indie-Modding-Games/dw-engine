@@ -120,6 +120,9 @@ struct PackManifest {
   // Whether the pack adds to the adventure, so each saved game keeps to the ones it was played
   // with.
   bool expansion = false;
+  // Whether the map backgrounds the pack brings are finished pictures (MapImages::finished), unless
+  // a map says otherwise (MapEntry::finishedPicture).
+  bool finishedPictures = false;
   // The Lua API the pack's scripts need, when it declares one.
   std::optional<ApiRequirement> api;
 };

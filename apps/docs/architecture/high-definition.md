@@ -35,6 +35,8 @@ flowchart LR
 |---|---|---|---|
 | `hd_scenery` ("HD scenery") | on, off | on | The field's background and depth layers are filtered at the window's resolution; off, the original's exact pixels |
 | `scenery_quality` ("Scenery quality") | `upscaled`, `smooth` | `upscaled` | With HD scenery on: the background doubled once per map by the engine's scaler and resampled, or only filtered |
+| `living_maps` ("Living maps") | on, off | on | On [maps drawn in layers](../formats/map-layers.md): their pieces, lamps and water move; off, they rest |
+| `camera_depth` ("Depth as the camera moves") | on, off | on | On maps drawn in layers: what is near slides more than what is far; off, the map moves as one piece |
 | `antialiasing` ("Antialiasing") | on, off | on | The scene drawn with 4 samples per pixel: smooth model outlines |
 | `texture_filter` ("Model textures") | `upscaled`, `smooth`, `nearest` | `upscaled` | The models' textures doubled and filtered with mipmaps, only filtered, or the original's texels ("Pixels") |
 

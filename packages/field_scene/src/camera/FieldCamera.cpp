@@ -104,7 +104,7 @@ std::optional<glm::vec2> FieldCamera::followPixel(glm::vec3 player, bool followi
   if (!core_.mapRenderer->hasMap()) {
     return std::nullopt;
   }
-  const render::MapCamera& camera = core_.mapRenderer->mapCamera();
+  const render::MapCamera& camera = core_.mapRenderer->view().mapCamera();
   const std::optional<render::BackgroundPoint> playerPoint = camera.projectToBackground(player);
   if (!playerPoint) {
     return std::nullopt;

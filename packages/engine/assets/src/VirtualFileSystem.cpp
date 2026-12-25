@@ -1,5 +1,7 @@
+#include <AssetsLuaApi.hpp>
 #include <CoreMessage.hpp>
 #include <VirtualFileSystem.hpp>
+#include <YamlReader.hpp>
 
 #include <algorithm>
 #include <cstdint>
@@ -33,6 +35,24 @@ core::Result<MountedPack> readPack(const PackLocation& location) {
                      .owner = location.owner};
 }
 
+// The first API whose engines know data/map_pictures: an older one must leave the pack out for its
+// `api` instead of showing its pictures with the wrong colours.
+constexpr std::uint32_t MapPicturesApiMinor = 9;
+
+core::Result<bool> readFinishedPictures(std::string_view yaml, const PackManifest& manifest) {
+  auto document = readYamlDocument(yaml, "map pictures", "the pack's map pictures", {"finished"});
+  if (!document) {
+    return std::unexpected{document.error()};
+  }
+  auto& [root, reader] = *document;
+  const bool finished = reader.boolean(reader.field(root, "finished"));
+  if (finished && (!manifest.api || manifest.api->minimumMinor.value_or(0) < MapPicturesApiMinor)) {
+    return core::fail(core::formatMessage(messages::MapPicturesWithoutApi, SupportedLuaApi.major,
+                                          MapPicturesApiMinor));
+  }
+  return reader.finish(finished, "map pictures");
+}
+
 } // namespace
 
 core::Result<PackManifest> readPackManifest(const PackLocation& location) {
@@ -45,6 +65,17 @@ core::Result<PackManifest> readPackManifest(const PackLocation& location) {
   auto manifest = parsePackManifest(text);
   if (!manifest) {
     return core::fail(std::format("{}: {}", pathText(manifestPath), manifest.error().message));
+  }
+  // Not a key of pack.yaml, where the engines that do not know it would fail before they read
+  // `api`.
+  const std::filesystem::path picturesPath = location.root / "data" / "map_pictures.yaml";
+  if (const auto pictures = location.fileSystem->readFile(picturesPath)) {
+    const auto finished = readFinishedPictures(
+        {reinterpret_cast<const char*>(pictures->data()), pictures->size()}, *manifest);
+    if (!finished) {
+      return core::fail(std::format("{}: {}", pathText(picturesPath), finished.error().message));
+    }
+    manifest->finishedPictures = *finished;
   }
   return manifest;
 }

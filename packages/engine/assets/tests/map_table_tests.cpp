@@ -3,6 +3,7 @@
 #include <doctest/doctest.h>
 
 #include <cstdint>
+#include <format>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -101,11 +102,12 @@ TEST_CASE("a broken map table is refused") {
 }
 
 TEST_CASE(
-    "a map entry may say it is concave, has mist or names a cup's arena or its weather area") {
+    "a map entry may say it is concave, has mist, is a finished picture or names a cup's arena or "
+    "its weather area") {
   std::string text{FixtureTable};
-  text.replace(
-      text.find("  loading_name: 2\n"), 18,
-      "  loading_name: 2\n  concave: true\n  mist: true\n  arena: 1\n  climate: meadows\n");
+  text.replace(text.find("  loading_name: 2\n"), 18,
+               "  loading_name: 2\n  concave: true\n  mist: true\n  arena: 1\n  climate: meadows\n"
+               "  finished_picture: false\n");
   const auto table = dwe::assets::parseMapTable(text);
   REQUIRE_MESSAGE(table.has_value(), errorOf(table));
   const dwe::assets::MapEntry* marked = table->find("twna01");
@@ -114,14 +116,62 @@ TEST_CASE(
   CHECK(marked->mist);
   CHECK(marked->arena == std::optional<std::int32_t>{1});
   CHECK(marked->climate == "meadows");
+  CHECK(marked->finishedPicture == std::optional{false});
   const dwe::assets::MapEntry* plain = table->find("room08");
   REQUIRE(plain != nullptr);
   CHECK_FALSE(plain->concave);
   CHECK_FALSE(plain->mist);
   CHECK_FALSE(plain->arena.has_value());
   CHECK(plain->climate.empty());
+  CHECK_FALSE(plain->finishedPicture.has_value());
 
   std::string negative{FixtureTable};
   negative.replace(negative.find("  loading_name: 2\n"), 18, "  loading_name: 2\n  arena: -1\n");
   CHECK(errorOf(dwe::assets::parseMapTable(negative)).contains("arena counts from 0"));
+}
+
+TEST_CASE("a map entry may bring its own toilet, before the one it names") {
+  constexpr std::string_view Loading = "  loading_name: 2\n";
+  std::string text{FixtureTable};
+  text.replace(text.find(Loading), Loading.size(),
+               "  loading_name: 2\n  toilet_points: {x1: 100, z1: -200, x2: 100, z2: 300}\n");
+  const auto table = dwe::assets::parseMapTable(text);
+  REQUIRE_MESSAGE(table.has_value(), errorOf(table));
+  const dwe::assets::MapToilet* own = table->toiletOf(*table->find("twna01"), {});
+  REQUIRE(own != nullptr);
+  CHECK(own->x1 == 100);
+  CHECK(own->z2 == 300);
+  CHECK(table->toiletOf(*table->find("room08"), {}) == nullptr);
+
+  const auto plain = dwe::assets::parseMapTable(FixtureTable);
+  REQUIRE_MESSAGE(plain.has_value(), errorOf(plain));
+  const dwe::assets::MapToilet* named = plain->toiletOf(*plain->find("twna01"), {});
+  REQUIRE(named != nullptr);
+  CHECK(named->x2 == -3300);
+
+  std::string half{FixtureTable};
+  half.replace(half.find(Loading), Loading.size(),
+               "  loading_name: 2\n  toilet_points: {x1: 100, z1: -200}\n");
+  CHECK(errorOf(dwe::assets::parseMapTable(half)).contains("'x2'"));
+}
+
+TEST_CASE("a map with several toilets of its own gives the partner the nearest one") {
+  const auto tableWith = [](std::string_view points) {
+    constexpr std::string_view Loading = "  loading_name: 2\n";
+    std::string text{FixtureTable};
+    text.insert(text.find(Loading) + Loading.size(), std::format("  toilet_points: {}\n", points));
+    return dwe::assets::parseMapTable(text);
+  };
+  const auto table = tableWith("[{x1: -900, z1: 100, x2: -900, z2: 300}, "
+                               "{x1: 700, z1: 100, x2: 700, z2: 300}]");
+  REQUIRE_MESSAGE(table.has_value(), errorOf(table));
+  const dwe::assets::MapEntry& map = *table->find("twna01");
+  REQUIRE(map.ownToilets.size() == 2);
+  CHECK(table->toiletOf(map, {-150.0F, 0.0F, -100.0F})->x2 == -900);
+  CHECK(table->toiletOf(map, {-50.0F, 0.0F, -100.0F})->x2 == 700);
+
+  CHECK(errorOf(tableWith("[]")).contains("at least one toilet"));
+  CHECK(errorOf(tableWith("[{x1: 1, z1: 2, x2: 3}]")).contains("'z2'"));
+  CHECK(errorOf(tableWith("[5]")).contains("toilet points"));
+  CHECK_FALSE(tableWith("7").has_value());
 }

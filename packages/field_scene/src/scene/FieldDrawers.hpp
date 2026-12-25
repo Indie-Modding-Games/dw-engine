@@ -40,7 +40,7 @@ private:
 
   FieldCore& core_;
   CameraSync cameraSync_;
-  std::array<render::Drawer*, 8> drawers_{};
+  std::array<render::Drawer*, 9> drawers_{};
   // The drawers while a scene hides the scenery: the models and the scene's primitives only.
   std::array<render::Drawer*, 4> stageDrawers_{};
 };

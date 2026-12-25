@@ -13,6 +13,8 @@
 #include <FieldScriptWarps.hpp>
 #include <LocalizationCatalog.hpp>
 #include <MapDocument.hpp>
+#include <MapLiving.hpp>
+#include <MapRenderer.hpp>
 #include <MapShown.hpp>
 #include <MapTable.hpp>
 #include <ModelRenderer.hpp>
@@ -63,9 +65,21 @@ core::Result<render::MapSceneData> loadScene(FieldCore& core, const std::string&
   if (core.shown.preview) {
     extra = std::span{&core.shown.preview->patch, 1};
   }
-  auto scene = render::loadMapSceneData(*core.files, mapId, extra, core.shown.art);
+  auto read = core.readAhead.take(mapId, core.shown.art);
+  if (!extra.empty()) {
+    read.reset();
+  }
+  if (!read) {
+    core.mapRenderer->living().coming.release();
+  }
+  auto scene =
+      read ? std::move(*read) : render::loadMapSceneData(*core.files, mapId, extra, core.shown.art);
   if (!scene) {
     return core::fail(std::format("map {}: {}", mapId, scene.error().message));
+  }
+  const assets::MapEntry* entry = core.mapTable ? core.mapTable->find(mapId) : nullptr;
+  if (entry != nullptr && entry->finishedPicture && !scene->images.replacement && !scene->layers) {
+    scene->images.finished = *entry->finishedPicture;
   }
   return scene;
 }
@@ -120,6 +134,7 @@ core::Result<void> MapEntry::enterOriginalMap(std::int32_t index, std::int32_t e
 }
 
 core::Result<void> MapEntry::reloadMap(std::optional<std::int32_t> exit) {
+  core_.readAhead.drop();
   const std::string mapId = core_.field->terrain().mapId();
   if (mapId.empty()) {
     return core::fail("no map is shown");
@@ -189,14 +204,21 @@ core::Result<void> MapEntry::enterMap(const std::string& mapId, std::int32_t exi
   const assets::MapEntry* entry = core_.mapTable ? core_.mapTable->find(mapId) : nullptr;
   mapObjectModels_.placeMapObjects(entry, scene->document);
   const bool fixedTime = entry != nullptr && entry->fixedTimeOfDay;
+  // The weather, unlike the light, goes by the map table whatever art is shown.
+  const bool oneLight = scene->keepsTime(fixedTime);
   std::string nameKey = fieldQueriesView_.nameKeyOf(mapId);
-  const render::TimeOfDay time = timeOfDayLight_.enterTime(fixedTime);
-  fieldGraphicsState_.outdoor = !fixedTime && scene->images.backgroundPalettes.size() > 1;
+  const render::TimeOfDay time = timeOfDayLight_.enterTime(oneLight);
+  fieldGraphicsState_.outdoor = !oneLight && scene->images.backgroundPalettes.size() > 1;
   fieldWeather_.enterWeatherArea(mapId, fixedTime);
-  if (auto set = core_.mapRenderer->setMap(*scene, scene->backgroundVariant(time, fixedTime));
+  core_.mapRenderer->scenery().setQuality(
+      sceneryQualityOn(core_.graphics.sceneryQuality, scene->images.finished));
+  if (auto set = core_.mapRenderer->setMap(*scene, scene->backgroundVariant(time, oneLight));
       !set) {
     return core::fail(std::format("map {}: {}", mapId, set.error().message));
   }
+  // The renderer has them now.
+  scene->layers.reset();
+  scene->shore = {};
   spriteStandIns_.standInSpriteCharacters(mapId);
   fieldCameraState_.cameraFocus.reset();
   fieldCameraState_.cameraPixel.reset();

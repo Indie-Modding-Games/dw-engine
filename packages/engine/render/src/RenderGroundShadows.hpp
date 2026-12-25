@@ -38,4 +38,10 @@ MapBillboard roundShadow(const ShadowCaster& caster, const ShadowSpot& spot);
 std::optional<MapBillboard> sunShadow(const ShadowCaster& caster, const SunShadow& sun,
                                       const ShadowSpot& spot);
 
+// A shadow on a finished picture (assets::MapImages::finished): it darkens the floor in proportion.
+// Subtracted, as on the original's bright maps, it turns a dark floor into a black hole.
+// `sunlight`, 0 to 1, is how strong the sun is: without it the shadow is the darker one of the
+// original's nights.
+MapBillboard shadowOnPicture(MapBillboard shadow, float sunlight = 1.0F);
+
 } // namespace dwe::render

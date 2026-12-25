@@ -212,9 +212,13 @@ void FieldWeather::updateWeather(double frameSeconds, bool paused) {
   }
   const game::weather::SeasonLook& season = fieldSeasonsState_.seasonBlend.look();
   const float daylight = daylightOf(timeOfDayLightState_.time);
-  core_.mapRenderer->colors().setGrade(groundGrade(
-      mapGradeOf(season.grade, std::clamp(state_.weatherShown.fog, 0.0F, 1.0F), daylight),
-      state_.ground, daylight));
+  // The weather falls over a finished picture without changing its colours.
+  core_.mapRenderer->colors().setGrade(
+      core_.map.images.finished
+          ? render::MapGrade{}
+          : groundGrade(
+                mapGradeOf(season.grade, std::clamp(state_.weatherShown.fog, 0.0F, 1.0F), daylight),
+                state_.ground, daylight));
   const bool drawn = core_.mapRenderer->hasMap() && !core_.frame.mapLayerHidden &&
                      !core_.stage.sceneryHidden && !core_.stage.camera &&
                      (!state_.weatherShown.clear() || !season.neutral() || !state_.ground.bare());

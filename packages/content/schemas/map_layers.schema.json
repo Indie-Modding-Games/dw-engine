@@ -1,0 +1,678 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Layers of a map",
+  "description": "map/<id>/layers.yaml: the map's finished picture in layers, with what moves over it, its lamps' light and the planes behind and in front of it. The pictures are the .webp or .png files of the map's layers folder, named without folder or extension. Places and lengths are background pixels, 128 to a tile.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "hours": {
+      "description": "The ground at each time of day. A map with only the day's looks the same at every hour. Left out, the ground is the map's own backgrounds, or the renewed ones in a map art pack.",
+      "type": "object",
+      "required": [
+        "day"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "day": {
+          "type": "object",
+          "required": [
+            "picture"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "picture": {
+              "$ref": "#/$defs/name"
+            }
+          }
+        },
+        "dusk": {
+          "$ref": "#/$defs/hour"
+        },
+        "night": {
+          "$ref": "#/$defs/hour"
+        }
+      }
+    },
+    "cover": {
+      "description": "What a character can walk behind: alpha is how much it covers and red its view depth, 0 at near and 255 at far.",
+      "type": "object",
+      "required": [
+        "picture",
+        "near",
+        "far"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "picture": {
+          "$ref": "#/$defs/name"
+        },
+        "near": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "far": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "lights": {
+      "description": "What the lamps that flicker or can be switched add to the ground, in linear light.",
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "picture"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "picture": {
+            "$ref": "#/$defs/name"
+          },
+          "strength": {
+            "description": "How much of the picture the ground has in it at each hour. 1 when left out.",
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 8
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "day": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 8
+                  },
+                  "dusk": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 8
+                  },
+                  "night": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 8
+                  }
+                }
+              }
+            ]
+          },
+          "flicker": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "How far the light strays from its level."
+          },
+          "speed": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 20,
+            "description": "Changes a second."
+          },
+          "on": {
+            "type": "boolean",
+            "description": "Whether it starts lit. True when left out."
+          },
+          "apart": {
+            "type": "boolean",
+            "description": "The hours' pictures were made without it, and it is added whole. False when left out."
+          },
+          "trigger": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Lit while this trigger of the story is set, whatever `on` says."
+          }
+        }
+      }
+    },
+    "keeps": {
+      "description": "The sprites of the map's objects still drawn, by their place in the map's list. A map with a cover draws no other.",
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "pieces": {
+      "description": "The pieces that move over the ground, 64 moving ones at most; still ones do not count.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/piece"
+      }
+    },
+    "far": {
+      "type": "array",
+      "description": "The planes behind the ground, from the farthest, seen where the day's picture is transparent.",
+      "items": {
+        "$ref": "#/$defs/plane"
+      }
+    },
+    "front": {
+      "type": "array",
+      "description": "The planes over the characters, from the farthest.",
+      "items": {
+        "$ref": "#/$defs/plane"
+      }
+    },
+    "points": {
+      "description": "Fireflies, dust and leaves in the air.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "box",
+          "count"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "fireflies",
+              "dust",
+              "leaves"
+            ]
+          },
+          "box": {
+            "$ref": "#/$defs/box"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "hours": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "day",
+                "dusk",
+                "night"
+              ]
+            },
+            "description": "The hours they are out. All when left out."
+          }
+        }
+      }
+    },
+    "water": {
+      "description": "The map's living water. Its lengths are units of half a character, its places background pixels.",
+      "type": "object",
+      "required": [
+        "shore",
+        "kind",
+        "level",
+        "along"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "shore": {
+          "description": "The picture of the shore. Red: how far the shore line is, (units + 6) / 14, more in the water. Green: the climb on land up to 6, the depth in the water up to 3. Blue: how far along the shore, up to `along`. Alpha: where the water is seen.",
+          "$ref": "#/$defs/name"
+        },
+        "kind": {
+          "enum": [
+            "sea",
+            "lake",
+            "river",
+            "still"
+          ]
+        },
+        "level": {
+          "description": "The surface's height over the floor.",
+          "type": "number",
+          "minimum": -20,
+          "maximum": 20
+        },
+        "along": {
+          "description": "Units along the shore where blue is full.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 1000
+        },
+        "seed": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "flow": {
+          "description": "Background pixels a second.",
+          "$ref": "#/$defs/pair"
+        },
+        "glint": {
+          "description": "Where the light of the sun or the moon lies.",
+          "$ref": "#/$defs/pair"
+        },
+        "stands": {
+          "description": "What stands in the water, with rings round it: [x, y, radius in units].",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        },
+        "calm": {
+          "description": "Stretches of shore the waves do not reach: [x0, y0, x1, y1].",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          }
+        },
+        "bed": {
+          "description": "The map without its water; a sea needs it.",
+          "$ref": "#/$defs/names"
+        }
+      }
+    },
+    "flows": {
+      "description": "The painted water that falls or turns, 16 at most. Its places and lengths are background pixels.",
+      "type": "object",
+      "required": [
+        "mask"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "mask": {
+          "description": "A picture of the map's shape. Red: where the water that flows is seen. Green: how light it is there, half of it for as light as its picture.",
+          "$ref": "#/$defs/name"
+        },
+        "falls": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "required": [
+              "picture",
+              "box",
+              "speed"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "picture": {
+                "description": "The water, unrolled: along the picture is down the fall, and its end meets its beginning; down the picture is across the fall.",
+                "$ref": "#/$defs/names"
+              },
+              "box": {
+                "$ref": "#/$defs/box"
+              },
+              "speed": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2000,
+                "description": "Pixels a second."
+              },
+              "length": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 4096,
+                "description": "How many pixels of the fall the picture is long. The height of the box when left out."
+              }
+            }
+          }
+        },
+        "whirls": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "required": [
+              "picture",
+              "centre",
+              "radius",
+              "speed"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "picture": {
+                "description": "The water, unrolled: along the picture is round the whirl, clockwise from its right, and its end meets its beginning; down the picture is from the eye to the rim.",
+                "$ref": "#/$defs/names"
+              },
+              "centre": {
+                "description": "The middle of the rim.",
+                "$ref": "#/$defs/pair"
+              },
+              "radius": {
+                "description": "How far the rim is from there, across and down.",
+                "$ref": "#/$defs/pair"
+              },
+              "eye": {
+                "description": "Where the bottom of the funnel is seen. The centre when left out.",
+                "$ref": "#/$defs/pair"
+              },
+              "speed": {
+                "type": "number",
+                "minimum": -4,
+                "maximum": 4,
+                "description": "Turns a second, clockwise; under 0, the other way."
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "pair": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "box": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 4,
+      "maxItems": 4,
+      "description": "x, y, width and height on the map."
+    },
+    "hour": {
+      "description": "A whole picture as large as the day's, or a small light picture the day's is seen through.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "picture"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "picture": {
+              "$ref": "#/$defs/name"
+            },
+            "relight": {
+              "$ref": "#/$defs/name",
+              "description": "The light of the pieces and planes that have no picture of this hour."
+            },
+            "top": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 6
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "relight"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "relight": {
+              "$ref": "#/$defs/name"
+            },
+            "top": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 6,
+              "description": "The light the picture's white stands for. 1 when left out."
+            }
+          }
+        }
+      ]
+    },
+    "names": {
+      "description": "One picture for every hour, relit as the ground, or a picture per hour.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/name"
+        },
+        {
+          "type": "object",
+          "required": [
+            "day"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "day": {
+              "$ref": "#/$defs/name"
+            },
+            "dusk": {
+              "$ref": "#/$defs/name"
+            },
+            "night": {
+              "$ref": "#/$defs/name"
+            }
+          }
+        }
+      ]
+    },
+    "piece": {
+      "type": "object",
+      "required": [
+        "picture",
+        "box"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "depth"
+          ]
+        },
+        {
+          "required": [
+            "foot"
+          ]
+        }
+      ],
+      "properties": {
+        "picture": {
+          "$ref": "#/$defs/names"
+        },
+        "box": {
+          "$ref": "#/$defs/box"
+        },
+        "from": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Its top left corner in the sheet, in background pixels. Without it the sheet lies over the map."
+        },
+        "depth": {
+          "type": "number",
+          "description": "Its view depth."
+        },
+        "foot": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "The pixel where it touches the floor, which gives its depth."
+        },
+        "move": {
+          "enum": [
+            "still",
+            "swing",
+            "sway",
+            "spin",
+            "bob",
+            "drift",
+            "turn"
+          ]
+        },
+        "pivot": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "What it swings, bends or spins round."
+        },
+        "amount": {
+          "description": "Degrees for swing, pixels for the other moves.",
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "Across and down."
+            }
+          ]
+        },
+        "speed": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20,
+          "description": "Times a second."
+        },
+        "phase": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Where in its move it starts."
+        },
+        "frames": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 64,
+          "description": "The frames of a turn, side by side in the sheet."
+        },
+        "trigger": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Moves only while this trigger of the story is set."
+        },
+        "object": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Shown only while this sprite of the map's objects would be, by its place in the map's list, and moved as it is."
+        },
+        "unless": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Shown only while this sprite of the map's objects would not be."
+        },
+        "shy": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200,
+          "description": "How near the player may come, in pixels, before it goes as far away and out of sight. 0 when left out: never."
+        }
+      }
+    },
+    "plane": {
+      "type": "object",
+      "required": [
+        "picture"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "picture": {
+          "$ref": "#/$defs/names"
+        },
+        "factor": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3,
+          "description": "How much it slides for a pixel of the ground: under 1 is farther, over 1 nearer."
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.25,
+          "maximum": 4,
+          "description": "Picture pixels per background pixel. The day picture's when left out."
+        },
+        "offset": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "How far from the map's centre it hangs."
+        },
+        "drift": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Pixels a second."
+        },
+        "repeat": {
+          "type": "boolean",
+          "description": "Whether it goes on sideways."
+        },
+        "horizon": {
+          "type": "number",
+          "description": "The background row where a flat sheet of clouds meets the distance: the nearer a row is to it, the slower it drifts. Outside the picture; the plane repeats and drifts only sideways."
+        },
+        "opacity": {
+          "description": "Its opacity at each hour.",
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "day": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "dusk": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "night": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          ]
+        },
+        "breathe": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How much of its opacity comes and goes."
+        }
+      }
+    }
+  }
+}

@@ -2179,7 +2179,7 @@ The page is divided into four tabs; each row appears in only one:
 | Tab | Rows |
 |---|---|
 | Game | Style, Island maps, Item icons, Weather effects, Card packs, Boosted techniques, Poop cleanup, Shop job, Battle bits, Roaming rares, Walk with, Autosave, Items on minimap, Evolution requirements, Canonical stages, Status extras, Rare items, Quick battles, Game speed, Auto pause, Enemy life bars, Gym sessions, Battles without wait, Difficulty, Battle system, Starting stance, Skip evolutions, Fast tallies, Frame big partners, Walk as Rookie, Stream effects, Random eligible evolution, Evolution timer info, Choose the egg after losing all lives, Extra toilets, Wild evolution, Co-op difficulty, Open to new players, Co-op exploration |
-| Graphics | Display, Vertical sync, Preset, Automatic quality, Render scale, Frame limit ([software mode](../../architecture/software-mode.md)), Smooth motion, HD scenery, Scenery quality, Antialiasing, Model textures, Enhanced lighting, Vivid colours, Shadows, Weather, Seasons |
+| Graphics | Display, Vertical sync, Preset, Automatic quality, Render scale, Frame limit ([software mode](../../architecture/software-mode.md)), Smooth motion, HD scenery, Living maps, Depth as the camera moves, Scenery quality, Antialiasing, Model textures, Enhanced lighting, Vivid colours, Shadows, Weather, Seasons |
 | Sound | Music volume, Effects volume |
 | Interface | Interface style, Interface scale, Language, ??text-font, Translated signs, Show minimap, Enemies on minimap, Digital time, Need bubble style, Need meters, Danger alert, Damage arrows, Show favourite food, Reduce flashes |
 
@@ -2307,6 +2307,18 @@ the steps sound evenly spread instead of crowding at the top. The `Master` contr
 | Effects volume | Does not exist: same as music | Row "Effects volume", 0–10; `Effects` bus: the game's effects and the menus' sounds | The same | Improvement (option) |
 | Stereo/mono | No option: the game never changes the sound library's mode | Always stereo; no mono row is added | — | Gap (no clear value) |
 | Reverb | The chip's, on at startup and forever (`sound.c`: `initializeMusic`, `STUDIO_B` at 0x7000) on tones with the reverb bit | Same by default ([audio, §7.4](../../architecture/audio.md#74-reverb)); row "Reverb" of the developer menu's [more options](#more-options) to turn it off: the command `reverb` (boolean) goes to `VolumeChanger`, which calls `Audio::setReverb` and saves it (`reverb: false`) | `VolumeSettingTests.cpp` ("the reverb starts on, as the original, and its row turns it off and saves it"); `reverb_tests.cpp`; `UserSettingsTests.cpp` | Same (option to remove it) |
+
+## Living maps
+
+Two options for the [maps drawn in layers](../../formats/map-layers.md), both on by default and saved in `settings.yaml`
+(`living_maps`, `camera_depth`; `MapLayersOptions`): what moves in them, and how their planes slide apart as the camera
+moves. They apply at once and change only the look: where one can walk, the exits and the depth of the characters are the
+same with either off.
+
+| What | Original | dwe | Test | Status |
+|---|---|---|---|---|
+| Living maps | Only the palette and the animated layers move | Row "Living maps": pieces, lamps and water of a map in layers | `MapLayersOptionsTests.cpp`; `MapLayeredMotionTests.cpp` | Improvement (option) |
+| Depth as the camera moves | Does not exist | Row "Depth as the camera moves" | `MapLayersOptionsTests.cpp`; `MapLayeredMotionTests.cpp` | Improvement (option) |
 
 ## Shadows, light and vivid colors
 

@@ -38,11 +38,31 @@ schemas:                   # qué esquema sigue cada YAML nuevo del paquete (ver
 - **`species/`.** Una carpeta en la raíz del paquete no es un recurso: cada `species/<autor>.<nombre>/` dentro es una
   carpeta de especie que el juego carga mientras el paquete está montado ([expansiones](expansions.md#especies-dentro)).
 - **`style`.** El pack trae el aspecto renovado que enciende la opción del jugador con ese nombre, nunca algo que
-  reemplace lo del juego: `map_art`, los fondos de mapas enteros y, en `style/map_art/classic.png` y `retail.png`, las
+  reemplace lo del juego: `map_art`, los fondos o capas de mapas enteros y, en `style/map_art/classic.png` y `retail.png`, las
   dos imágenes que enseña la página de opciones ([un estilo de arte como
   pack](../architecture/game-variants.md#un-estilo-de-arte-como-pack)).
 - **`schemas`.** Las reglas de todos los paquetes valen para todos: un YAML que sustituye uno del juego ya tiene su
   esquema. Solo hace falta declarar los tipos de documento nuevos.
+
+## Imágenes terminadas
+
+Un paquete cuyos fondos de mapa son imágenes terminadas, con su propia luz y sus colores para cada hora del día, lo dice
+una vez en `data/map_pictures.yaml`:
+
+```yaml
+finished: true
+```
+
+- El juego las muestra tal como se dibujaron: los retoques hechos para las imágenes pequeñas del original (colores
+  vivos, el tinte de la hora y las luces puntuales, los colores de la estación y del clima, el reescalado) quedan
+  apagados en esos mapas. Las opciones del jugador no cambian y siguen valiendo en los demás mapas.
+- Lo que no es la imagen se queda: la luz de los personajes a cada hora y sus sombras, la lluvia, la nieve y los
+  pétalos.
+- Ahí las sombras oscurecen el suelo en proporción, y un suelo oscuro conserva su detalle debajo.
+- Un mapa puede decir otra cosa con `finished_picture` en su entrada de [data/maps](../formats/maps.md#entry-flags).
+- Las dos cosas piden `api: "1.9"` o posterior en `pack.yaml`, para que un juego más viejo deje fuera el paquete y diga
+  por qué. El juego rechaza `finished: true` sin eso.
+- Un mapa también puede traer su imagen [en capas](../formats/map-layers.md), con piezas que se mueven, lámparas y planos.
 
 ## Ids de asset
 

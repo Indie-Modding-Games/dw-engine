@@ -48,17 +48,13 @@ core::Result<MapPipelines> MapPipelines::create(Renderer& renderer) {
         },
         Pass::Scene);
   };
-  const rhi::DepthState none{};
-  const rhi::DepthState tested{
-      .test = true, .write = false, .compare = rhi::CompareOp::LessOrEqual};
-  const rhi::DepthState written{
-      .test = true, .write = true, .compare = rhi::CompareOp::LessOrEqual};
-  auto background = make(none, rhi::BlendMode::Opaque, "map background");
-  auto opaque = make(written, rhi::BlendMode::Opaque, "map layers");
-  auto alpha = make(tested, rhi::BlendMode::Alpha, "map layers, average");
-  auto additive = make(tested, rhi::BlendMode::Additive, "map layers, additive");
-  auto subtractive = make(tested, rhi::BlendMode::Subtractive, "map layers, subtractive");
-  for (const auto* pipeline : {&background, &opaque, &alpha, &additive, &subtractive}) {
+  auto background = make({}, rhi::BlendMode::Opaque, "map background");
+  auto opaque = make(MapDepthWritten, rhi::BlendMode::Opaque, "map layers");
+  auto alpha = make(MapDepthTested, rhi::BlendMode::Alpha, "map layers, average");
+  auto additive = make(MapDepthTested, rhi::BlendMode::Additive, "map layers, additive");
+  auto subtractive = make(MapDepthTested, rhi::BlendMode::Subtractive, "map layers, subtractive");
+  auto darken = make(MapDepthTested, rhi::BlendMode::Darken, "map layers, darken");
+  for (const auto* pipeline : {&background, &opaque, &alpha, &additive, &subtractive, &darken}) {
     if (!*pipeline) {
       return std::unexpected{pipeline->error()};
     }
@@ -69,6 +65,7 @@ core::Result<MapPipelines> MapPipelines::create(Renderer& renderer) {
       .alpha = std::move(*alpha),
       .additive = std::move(*additive),
       .subtractive = std::move(*subtractive),
+      .darken = std::move(*darken),
   };
 }
 
@@ -83,6 +80,8 @@ const rhi::GraphicsPipeline& MapPipelines::of(SpriteBlend blend) const {
     return additive;
   case SpriteBlend::Subtract:
     return subtractive;
+  case SpriteBlend::Darken:
+    return darken;
   }
   return opaque;
 }

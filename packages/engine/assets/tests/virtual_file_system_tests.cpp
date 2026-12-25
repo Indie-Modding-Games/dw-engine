@@ -330,3 +330,27 @@ TEST_CASE("a pack that fills gaps stacks under every other pack, whatever its la
   CHECK(vfs->resolve(idOf("data/only_dev"))->packId == "dev");
   CHECK(vfs->packs().front().fillsGaps);
 }
+
+TEST_CASE("a pack with finished pictures asks for the API of the engines that know them") {
+  const auto pack = [](std::string_view api, std::string_view pictures) {
+    MemoryFileSystem memory;
+    memory.addFile("far/pack.yaml", std::format("id: far\nversion: 1.0.0\nlayer: mods\n{}", api));
+    if (!pictures.empty()) {
+      memory.addFile("far/data/map_pictures.yaml", pictures);
+    }
+    return dwe::assets::readPackManifest({.fileSystem = &memory, .root = "far"});
+  };
+  const auto finished = pack("api: \"1.9\"\n", "finished: true\n");
+  REQUIRE_MESSAGE(finished.has_value(), finished.error().message);
+  CHECK(finished->finishedPictures);
+  CHECK_FALSE(pack("", "").value().finishedPictures);
+  CHECK_FALSE(pack("", "finished: false\n").value().finishedPictures);
+  for (const std::string_view api : {"", "api: \"1.x\"\n", "api: \"1.8\"\n"}) {
+    const auto old = pack(api, "finished: true\n");
+    REQUIRE_FALSE(old.has_value());
+    CHECK(old.error().message ==
+          "far/data/map_pictures.yaml: finished pictures need 'api: \"1.9\"' or a later one in "
+          "pack.yaml");
+  }
+  CHECK_FALSE(pack("api: \"1.9\"\n", "finished: maybe\n").has_value());
+}

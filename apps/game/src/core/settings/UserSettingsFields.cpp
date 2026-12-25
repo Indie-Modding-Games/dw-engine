@@ -60,6 +60,8 @@ constexpr auto Fields = std::to_array<UserSettingField>({
     {"weather", &GraphicsSettings::weather},
     {"seasons", &GraphicsSettings::seasons},
     {"hd_scenery", &GraphicsSettings::hdScenery},
+    {"living_maps", &MapSettings::livingMaps},
+    {"camera_depth", &MapSettings::cameraDepth},
     {"music_volume", &SoundSettings::musicVolume},
     {"effects_volume", &SoundSettings::effectsVolume},
     {"reverb", &SoundSettings::reverb},

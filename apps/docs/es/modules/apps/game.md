@@ -2210,7 +2210,7 @@ La página se divide en cuatro pestañas; cada fila sale en una sola:
 | Pestaña | Filas |
 |---|---|
 | Juego | Estilo, Mapas de la isla, Iconos de objetos, Efectos del clima, Sobres de cartas, Técnicas potenciadas, Recoger cacas, Trabajo en la tienda, Bits de combate, Raros errantes, Caminar con, Autoguardado, Objetos en el minimapa, Requisitos de evolución, Etapas canónicas, Extras de la ficha, Objetos raros, Combates rápidos, Velocidad del juego, Pausa automática, Vida de los rivales, Sesiones de gimnasio, Combates sin espera, Dificultad, Sistema de batalla, Postura inicial, Saltar evoluciones, Recuentos rápidos, Encuadrar compañeros grandes, Caminar como Rookie, Efectos de stream, Evolución al azar entre las válidas, Info del tiempo de evolución, Elegir el huevo al perder las vidas, Baños extra, Evolución salvaje, Dificultad cooperativa, Abierto a nuevos jugadores, Exploración en cooperativo |
-| Gráficos | Pantalla, Sincronización vertical, Ajuste gráfico, Calidad automática, Escala de renderizado, Límite de fotogramas ([modo software](../../architecture/software-mode.md)), Movimiento suave, Escenarios en alta definición, Calidad de escenarios, Suavizado de bordes, Texturas de modelos, Luz mejorada, Colores vivos, Sombras, Clima, Estaciones |
+| Gráficos | Pantalla, Sincronización vertical, Ajuste gráfico, Calidad automática, Escala de renderizado, Límite de fotogramas ([modo software](../../architecture/software-mode.md)), Movimiento suave, Escenarios en alta definición, Mapas con vida, Profundidad al mover la cámara, Calidad de escenarios, Suavizado de bordes, Texturas de modelos, Luz mejorada, Colores vivos, Sombras, Clima, Estaciones |
 | Sonido | Volumen de música, Volumen de efectos |
 | Interfaz | Aspecto de la interfaz, Escala de la interfaz, Idioma, ??text-font, Carteles traducidos, Mostrar minimapa, Enemigos en el minimapa, Hora en dígitos, Estilo del globo de necesidades, Medidores de necesidades, Aviso de peligro, Flechas de daño, Mostrar la comida favorita, Reducir destellos |
 
@@ -2340,6 +2340,18 @@ los pasos suenen repartidos en vez de apiñarse arriba. El control `Master` se q
 | Volumen de efectos | No existe: igual que la música | Fila «Volumen de efectos», 0–10; bus `Effects`: los efectos del juego y los sonidos de los menús | Los mismos | Mejora (opción) |
 | Estéreo/mono | No hay opción: el juego no cambia nunca el modo de la biblioteca de sonido | Siempre estéreo; no se añade fila de mono | — | Hueco (sin valor claro) |
 | Reverberación | La del chip, encendida al arrancar y para siempre (`sound.c`: `initializeMusic`, `STUDIO_B` a 0x7000) en los tonos con el bit de reverberación | Igual por defecto ([audio, §7.4](../../architecture/audio.md#74-reverberacion)); fila «Reverberación» de [más opciones](#mas-opciones) del menú de desarrollo para apagarla: la orden `reverb` (booleano) va a `VolumeChanger`, que llama a `Audio::setReverb` y la guarda (`reverb: false`) | `VolumeSettingTests.cpp` («the reverb starts on, as the original, and its row turns it off and saves it»); `reverb_tests.cpp`; `UserSettingsTests.cpp` | Igual (opción para quitarla) |
+
+## Mapas con vida
+
+Dos opciones para los [mapas dibujados por capas](../../formats/map-layers.md), las dos encendidas por defecto y guardadas
+en `settings.yaml` (`living_maps`, `camera_depth`; `MapLayersOptions`): lo que se mueve en ellos, y cómo se separan sus
+planos al mover la cámara. Se aplican al momento y solo cambian el aspecto: por dónde se camina, las salidas y la
+profundidad de los personajes son las mismas con cualquiera apagada.
+
+| Qué | Original | dwe | Prueba | Estado |
+|---|---|---|---|---|
+| Mapas con vida | Solo se mueven la paleta y las capas animadas | Fila «Mapas con vida»: piezas, lámparas y agua de un mapa por capas | `MapLayersOptionsTests.cpp`; `MapLayeredMotionTests.cpp` | Mejora (opción) |
+| Profundidad al mover la cámara | No existe | Fila «Profundidad al mover la cámara» | `MapLayersOptionsTests.cpp`; `MapLayeredMotionTests.cpp` | Mejora (opción) |
 
 ## Sombras, luz y colores vivos
 

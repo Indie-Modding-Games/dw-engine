@@ -35,6 +35,7 @@ dwe_add_module(render
         src/MapHdScenery.cpp
         src/MapPaletteFade.cpp
         src/MapView.cpp
+        src/WaveArrivals.cpp
         src/map/MapBackgroundDrawer.cpp
         src/map/MapBillboardQuads.cpp
         src/map/MapContent.cpp
@@ -44,6 +45,23 @@ dwe_add_module(render
         src/map/MapHdTarget.cpp
         src/map/MapHdUpscale.cpp
         src/map/MapLayerDrawer.cpp
+        src/map/MapLayeredCover.cpp
+        src/map/MapLayeredFlows.cpp
+        src/map/MapLayeredLight.cpp
+        src/map/MapLayeredMotion.cpp
+        src/map/MapLayeredPicture.cpp
+        src/map/MapLayeredPieces.cpp
+        src/map/MapLayeredPipelines.cpp
+        src/map/MapLayeredPlanes.cpp
+        src/map/MapLayeredPoints.cpp
+        src/map/MapLayeredQuads.cpp
+        src/map/MapLayeredScene.cpp
+        src/MapLayeredTextures.cpp
+        src/map/MapLayeredWater.cpp
+        src/MapWaterShore.cpp
+        src/map/WaterNoise.cpp
+        src/map/WaterWaves.cpp
+        src/map/MapPieceState.cpp
         src/map/MapPipelines.cpp
         src/map/MapQuads.cpp
         src/map/MapResolvedColors.cpp
@@ -66,4 +84,5 @@ dwe_add_module(render
     TEST_LIBS dwe::rhi vk-bootstrap::vk-bootstrap dwe::assets)
 
 dwe_add_shaders(dwe_render FILES shaders/quad.slang shaders/map.slang shaders/skinned_model.slang
-    shaders/scene_grade.slang)
+    shaders/scene_grade.slang shaders/map_layers.slang shaders/map_cover.slang shaders/map_water.slang
+    shaders/map_flow.slang)

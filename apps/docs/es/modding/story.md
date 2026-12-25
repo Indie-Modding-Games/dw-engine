@@ -4,7 +4,7 @@ Los scripts de eventos del juego original llegan al motor como módulos Lua que 
 `story/<n>.lua` ([formato](../formats/scripts.md#lua)). Cada orden del script es una llamada a la tabla `story`. Esta
 página dice cómo se llaman esas funciones y las claves de sus textos, que es lo que un mod ve y puede reemplazar.
 
-> Estado: la partida publica `story` en su VM de historia y `LuaApiVersion` es **1.8.0**: un mod la usa desde su
+> Estado: la partida publica `story` en su VM de historia y `LuaApiVersion` es **1.9.0**: un mod la usa desde su
 > script de entrada y sus eventos ([API de Lua](lua-api.md)), y los disparadores y variables caben lo que diga el
 > ruleset ([capacidad](#capacidad)).
 >

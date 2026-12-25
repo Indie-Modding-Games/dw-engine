@@ -31,5 +31,6 @@ The engine's own formats, the ones `dwx` writes for the cooked state:
 | Page | What it covers | Code |
 |---|---|---|
 | [`.pak` file](pak.md) | A package in a single file: header, table of contents, SHA-1 per entry, how it is mounted | `packages/engine/assets` |
+| [Map layers](map-layers.md) | A map's finished picture in layers: hours, what covers the characters, moving pieces, lamps and planes | `packages/engine/assets`, `packages/content/schemas/map_layers.schema.json` |
 | [KTX2 textures](ktx2.md) | The UASTC textures with zstd that `dwx cook` writes, which PNGs are converted, the mipmaps and transcoding on load | `apps/dwx`, `packages/engine/assets` |
 | [Ogg Opus sound](opus.md) | The Ogg Opus that `dwx cook` writes from each WAV, its loop comments and what the reader checks | `apps/dwx`, `packages/engine/assets` |

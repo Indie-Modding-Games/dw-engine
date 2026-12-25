@@ -114,6 +114,8 @@ enum class BlendMode : std::uint8_t {
   Additive,
   // dst - src * srcAlpha: the original's subtractive mode (B - F) with alpha 1.
   Subtractive,
+  // dst * (1 - src): darkens in proportion, so what is dark keeps its detail.
+  Darken,
 };
 
 struct DepthState {

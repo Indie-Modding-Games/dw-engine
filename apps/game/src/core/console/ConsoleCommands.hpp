@@ -33,6 +33,8 @@ private:
 
   std::optional<std::string> textFont_;
   std::optional<bool> hdScenery_;
+  std::optional<bool> livingMaps_;
+  std::optional<bool> cameraDepth_;
   std::vector<GraphicsChange> graphics_;
   std::optional<std::string> battleSpeed_;
   std::optional<std::string> uiAddon_;

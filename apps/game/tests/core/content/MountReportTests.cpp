@@ -1,7 +1,11 @@
 // What the load report computes besides the mount (D11): the essential species of the game's own
-// packs and the mod maps' spawns of species that are not installed.
+// packs, and the spawns of a map whose species is not installed.
 
+#include <AssetId.hpp>
+#include <DigimonTable.hpp>
 #include <FileSystem.hpp>
+#include <LoadReport.hpp>
+#include <MapDocument.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
@@ -72,12 +76,23 @@ TEST_CASE("the essential species are the ones the game's own rules, maps and sto
   CHECK(ids == std::vector<std::string>{"agum", "bota"});
 }
 
-TEST_CASE("a mod map's spawn of a species that is not installed is skipped; the base maps' are not "
-          "checked") {
+TEST_CASE("a map's spawn of a species that is not installed is noted once, when it is entered") {
   const ReportPacks packs;
-  const std::vector<SkippedSpawn> skipped = modSpawnsWithoutSpecies(packs.files());
+  const auto table =
+      assets::loadDigimonTable(packs.files(), *assets::AssetId::parse("data/digimon"));
+  const auto map = assets::loadMapDocument(packs.files(), "twna01");
+  REQUIRE(table);
+  REQUIRE(map);
+  const std::vector<SkippedSpawn> skipped = spawnsWithoutSpecies("twna01", map->npcs, *table);
   REQUIRE(skipped.size() == 1);
   CHECK(skipped.front() == SkippedSpawn{.map = "twna01", .slot = 1, .species = "sample:gone"});
+
+  modules::LoadReport report;
+  reportSkippedSpawns(skipped, report);
+  reportSkippedSpawns(skipped, report);
+  REQUIRE(report.notes().size() == 1);
+  CHECK(report.notes().front().what == "map twna01 slot 1");
+  CHECK(report.notes().front().why == "species sample:gone is not installed");
 }
 
 } // namespace

@@ -28,7 +28,15 @@
           "concave": { "description": "Battles here leave out the NPCs with a wall on the straight line from the player or the partner, as on the original's concave screens (battle.yaml: joining.concave_maps).", "type": "boolean" },
           "mist": { "description": "The field draws the mist here as on the original's mist screens; the map's art needs the mist layer.", "type": "boolean" },
           "arena": { "description": "The tournament arena (tournament.yaml: arena.arenas, from 0) a cup on this map is fought in.", "type": "integer", "minimum": 0 },
-          "climate": { "description": "The weather area the map belongs to (field/weather.yaml: the id of one of its areas), whatever that file's lists say. A map with a fixed time of day has no weather all the same.", "type": "string", "pattern": "^[a-z0-9_]+$" }
+          "climate": { "description": "The weather area the map belongs to (field/weather.yaml: the id of one of its areas), whatever that file's lists say. A map with a fixed time of day has no weather all the same.", "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "finished_picture": { "description": "Whether the map's own background is a finished picture, shown as drawn; without it, its pack says so for all its maps (data/map_pictures).", "type": "boolean" },
+          "toilet_points": {
+            "description": "The map's own toilet or toilets, used before the one toilet names: the partner runs to x1, z1 of the nearest and then to its x2, z2 (the original's axes).",
+            "oneOf": [
+              { "$ref": "#/$defs/toilet_points" },
+              { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/toilet_points" } }
+            ]
+          }
         }
       }
     },
@@ -95,6 +103,12 @@
       "required": ["x", "y", "z"],
       "additionalProperties": false,
       "properties": { "x": { "type": "integer" }, "y": { "type": "integer" }, "z": { "type": "integer" } }
+    },
+    "toilet_points": {
+      "type": "object",
+      "required": ["x1", "z1", "x2", "z2"],
+      "additionalProperties": false,
+      "properties": { "x1": { "type": "integer" }, "z1": { "type": "integer" }, "x2": { "type": "integer" }, "z2": { "type": "integer" } }
     }
   }
 }
