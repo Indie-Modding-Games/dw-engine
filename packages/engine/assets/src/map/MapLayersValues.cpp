@@ -48,6 +48,20 @@ std::optional<std::int32_t> triggerOf(YamlReader& reader, const core::YamlNode& 
   return trigger;
 }
 
+MapTie tieOf(YamlReader& reader, const core::YamlNode& mapping, std::string_view what) {
+  MapTie tie;
+  if (const core::YamlNode* object = optionalField(mapping, ObjectKey)) {
+    tie.object = reader.integer<std::size_t>(*object);
+  }
+  if (const core::YamlNode* unless = optionalField(mapping, UnlessKey)) {
+    tie.unless = reader.integer<std::size_t>(*unless);
+    if (reader.ok() && tie.unless == tie.object) {
+      reader.fail(*unless, std::format("{} cannot show with a sprite and without it", what));
+    }
+  }
+  return tie;
+}
+
 glm::vec2 pair(YamlReader& reader, const YamlNode& node, std::string_view what) {
   const auto items = reader.sequence(node, what, 2);
   return items.size() == 2 ? glm::vec2{reader.number(items[0]), reader.number(items[1])}

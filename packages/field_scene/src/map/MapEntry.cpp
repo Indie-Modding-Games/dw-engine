@@ -80,6 +80,7 @@ core::Result<render::MapSceneData> loadScene(FieldCore& core, const std::string&
   const assets::MapEntry* entry = core.mapTable ? core.mapTable->find(mapId) : nullptr;
   if (entry != nullptr && entry->finishedPicture && !scene->images.replacement && !scene->layers) {
     scene->images.finished = *entry->finishedPicture;
+    scene->lightGround();
   }
   return scene;
 }
@@ -207,7 +208,7 @@ core::Result<void> MapEntry::enterMap(const std::string& mapId, std::int32_t exi
   // The weather, unlike the light, goes by the map table whatever art is shown.
   const bool oneLight = scene->keepsTime(fixedTime);
   std::string nameKey = fieldQueriesView_.nameKeyOf(mapId);
-  const render::TimeOfDay time = timeOfDayLight_.enterTime(oneLight);
+  const render::TimeOfDay time = timeOfDayLight_.enterTime(oneLight, scene->relights());
   fieldGraphicsState_.outdoor = !oneLight && scene->images.backgroundPalettes.size() > 1;
   fieldWeather_.enterWeatherArea(mapId, fixedTime);
   core_.mapRenderer->scenery().setQuality(
@@ -226,7 +227,8 @@ core::Result<void> MapEntry::enterMap(const std::string& mapId, std::int32_t exi
   fieldCameraState_.whole.reset();
   fieldCameraState_.rideLook.reset();
   storyOverlayState_.minigamePrims.clear();
-  timeOfDayLight_.lightMap(scene->document);
+  timeOfDayLight_.lightMap(scene->document, !scene->ground.empty());
+  timeOfDayLight_.followDaylight(fieldGraphicsState_.outdoor);
   const auto done = Clock::now();
   MapChangeTiming timing{.from = core_.map.document.id,
                          .to = mapId,

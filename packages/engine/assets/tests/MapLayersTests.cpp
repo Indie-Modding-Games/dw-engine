@@ -2,9 +2,11 @@
 #include <AssetsImage.hpp>
 #include <FileSystem.hpp>
 #include <MapDocument.hpp>
+#include <MapFallFoot.hpp>
 #include <MapImages.hpp>
 #include <MapLayerImages.hpp>
 #include <MapLayers.hpp>
+#include <MapTie.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
@@ -21,13 +23,16 @@
 #include "map_documents.hpp"
 
 using dwe::assets::AssetId;
+using dwe::assets::fallFoot;
 using dwe::assets::Image;
 using dwe::assets::loadMapLayers;
 using dwe::assets::MapArt;
+using dwe::assets::MapFlow;
 using dwe::assets::MapImages;
 using dwe::assets::mapOfLayers;
 using dwe::assets::MapPieceMove;
 using dwe::assets::MapPointKind;
+using dwe::assets::MapTie;
 using dwe::assets::MapWaterKind;
 using dwe::assets::MemoryFileSystem;
 using dwe::assets::parseMapLayers;
@@ -266,11 +271,31 @@ TEST_CASE("a piece stands for a sprite, or shows without it, and never both of t
   };
   const auto parsed = piece("object: 1, unless: 2");
   REQUIRE(parsed.has_value());
-  CHECK(parsed->pieces[0].object == std::size_t{1});
-  CHECK(parsed->pieces[0].unless == std::size_t{2});
+  CHECK(parsed->pieces[0].tie == MapTie{.object = 1, .unless = 2});
   const auto same = piece("object: 2, unless: 2");
   REQUIRE_FALSE(same.has_value());
   CHECK(same.error().message.contains("with a sprite and without it"));
+}
+
+TEST_CASE("a jet out of the map is told") {
+  LayeredMap map{std::string{OnlyDay} + "pieces: [{picture: day, box: [0, 0, 4, 4], depth: 9, "
+                                        "jets: [{from: [2, 87], top: 69, lands: [5, 2]}]}]\n"};
+  CHECK(says(map.with("day", 768, 512).failure(), "the jet from 2, 87 is not on the map"));
+}
+
+TEST_CASE("a fall goes with a sprite as a piece does") {
+  const auto fall = [](const std::string& keys) {
+    return parseMapLayers(
+        std::string{OnlyDay} +
+        "flows: {mask: seen, falls: [{picture: day, box: [0, 0, 4, 4], speed: 9, " + keys +
+        "}]}\n");
+  };
+  const auto parsed = fall("object: 3");
+  REQUIRE(parsed.has_value());
+  CHECK(parsed->flows->list[0].tie == MapTie{.object = 3});
+  const auto same = fall("object: 2, unless: 2");
+  REQUIRE_FALSE(same.has_value());
+  CHECK(same.error().message.contains("a fall cannot show"));
 }
 
 TEST_CASE("a light is in the hours' pictures unless it is apart") {
@@ -341,13 +366,12 @@ TEST_CASE("the shore of a map's water fits the map") {
 }
 
 TEST_CASE("a layers.yaml says how its falls and whirls go") {
-  const auto layers =
-      parseMapLayers("hours: {day: {picture: day}}\n"
-                     "flows:\n"
-                     "  mask: seen\n"
-                     "  falls: [{picture: fall, box: [8, 9, 60, 120], speed: 90}]\n"
-                     "  whirls: [{picture: pool, centre: [200, 100], radius: [50, 30],"
-                     " eye: [200, 110], speed: -0.1}]\n");
+  const auto layers = parseMapLayers("hours: {day: {picture: day}}\n"
+                                     "flows:\n"
+                                     "  mask: seen\n"
+                                     "  falls: [{picture: fall, box: [8, 9, 60, 120], speed: 90}]\n"
+                                     "  whirls: [{centre: [200, 100], radius: [50, 30],"
+                                     " eye: [200, 110], speed: -0.1}]\n");
   REQUIRE_MESSAGE(layers.has_value(), (layers ? "" : layers.error().message));
   REQUIRE(layers->flows.has_value());
   CHECK(layers->flows->mask == "seen");
@@ -375,31 +399,52 @@ TEST_CASE("falls and whirls that cannot be are told") {
     many += "{picture: fall, box: [0, 0, 9, 9], speed: 1},";
   }
   CHECK(says(failure(many + "]"), "17"));
-  CHECK(says(failure(", whirls: [{picture: a, centre: [9, 9], radius: [0, 9], speed: 1}]"),
-             "over 0"));
-  CHECK(says(failure(", whirls: [{picture: a, centre: [9, 9], radius: [9, 9], eye: [9, 20], "
-                     "speed: 1}]"),
+  CHECK(says(failure(", whirls: [{centre: [9, 9], radius: [0, 9], speed: 0.1}]"), "over 0"));
+  CHECK(says(failure(", whirls: [{centre: [9, 9], radius: [9, 9], eye: [9, 20], "
+                     "speed: 0.1}]"),
              "inside its rim"));
 }
 
 TEST_CASE("the mask of what flows fits the map and shows every fall") {
   constexpr std::string_view Fall =
-      "hours: {{day: {{picture: day}}}}\n"
+      "hours: {{day: {{picture: day}}}}\nwater: {{shore: shore, kind: lake, level: 0, along: 9}}\n"
       "flows: {{mask: seen, falls: [{{picture: fall, box: [{}, 0, 60, 90], speed: 90}}]}}\n";
-  const auto with = [&](int left, std::uint32_t height, std::byte value) {
+  const auto with = [&](int left, std::uint32_t height, std::byte value,
+                        std::byte water = std::byte{255}) {
     return LayeredMap{std::vformat(Fall, std::make_format_args(left))}
         .with("day", 768, 512)
         .with("fall", 90, 60)
         .with("seen", 384, height, value)
+        .with("shore", 384, 256, water)
         .failure();
   };
   CHECK(with(20, 256, std::byte{200}) == "");
   CHECK(says(with(20, 256, std::byte{200}, std::byte{0}), "lands at 50, 90"));
   CHECK(says(with(20, 200, std::byte{200}), "layers/seen"));
-  CHECK(says(with(20, 256, std::byte{0}), "layers/fall"));
-  CHECK(says(with(400, 256, std::byte{200}), "layers/fall"));
+  CHECK(says(with(20, 256, std::byte{0}), "the fall at 20, 0 has nothing"));
+  CHECK(says(with(400, 256, std::byte{200}), "the fall at 400, 0 has nothing"));
   CHECK(says(LayeredMap{std::format(Fall, 20)}.with("day", 768, 512).with("fall", 90, 60).failure(),
              "layers/seen"));
+}
+
+TEST_CASE("the foot of a fall is the line its columns end on") {
+  Image mask{.width = 40, .height = 40, .pixels = std::vector<std::byte>(40 * 40 * 4)};
+  // Ten columns that end one lower each two, and one that something hides from half way.
+  for (std::size_t column = 10; column < 20; ++column) {
+    const std::size_t end = column == 15 ? 12 : 30 + ((column - 10) / 2);
+    for (std::size_t row = 4; row < end; ++row) {
+      mask.pixels[((row * 40) + column) * 4] = std::byte{255};
+    }
+  }
+  const MapFlow fall{.position = {4.0F, 1.0F}, .size = {10.0F, 18.0F}};
+  const auto foot = fallFoot(mask, 2.0F, fall);
+  REQUIRE(foot.has_value());
+  CHECK(foot->left.x == doctest::Approx(5.0F));
+  CHECK(foot->right.x == doctest::Approx(10.0F));
+  CHECK(foot->left.y == doctest::Approx(15.0F).epsilon(0.03));
+  CHECK(foot->right.y == doctest::Approx(17.0F).epsilon(0.03));
+  CHECK_FALSE(fallFoot(Image{.width = 40, .height = 40, .pixels = std::vector<std::byte>(6400)},
+                       2.0F, fall));
 }
 
 TEST_CASE("a piece over a whole picture of an hour needs its own light") {

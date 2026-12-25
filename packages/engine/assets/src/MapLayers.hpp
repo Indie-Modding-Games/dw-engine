@@ -4,6 +4,8 @@
 #include <CoreMath.hpp>
 #include <MapFlows.hpp>
 #include <MapHours.hpp>
+#include <MapJet.hpp>
+#include <MapTie.hpp>
 #include <MapWater.hpp>
 
 #include <cstdint>
@@ -80,12 +82,12 @@ struct MapPiece {
   std::int32_t frames = 1;
   // Moves only while this trigger of the story is set.
   std::optional<std::int32_t> trigger{};
-  // Stands for this sprite of the map's objects: shown while it would be, and moves with it.
-  std::optional<std::size_t> object{};
-  // Shown only while this other one is hidden.
-  std::optional<std::size_t> unless{};
+  // It moves with the sprite it stands for.
+  MapTie tie{};
   // Background pixels: how near the player may come before it goes, and how far it goes. 0, never.
   float shy = 0.0F;
+  // Water that rises from it, right in front of its picture.
+  std::vector<MapJet> jets{};
 
   bool operator==(const MapPiece&) const = default;
 };

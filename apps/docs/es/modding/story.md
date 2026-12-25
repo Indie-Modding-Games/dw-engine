@@ -258,6 +258,10 @@ if story.var(254) == 1 then
 end
 ```
 
+La mejora 6 es la opción Mapas de la isla (`map_art`): 1 mientras los mapas renovados estén puestos. La respuesta cambia
+en cuanto el jugador cambia la opción, así que se pregunta a la entrada y nunca a la salida. En cooperativo decide el
+anfitrión: el invitado recibe la respuesta de la opción del anfitrión al unirse, vea los dibujos que vea.
+
 ## Entrevista de la partida nueva
 
 La apertura hace las preguntas del original, cuya última respuesta elige el primer compañero. Un paquete puede hacer

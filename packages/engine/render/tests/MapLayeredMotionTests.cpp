@@ -2,6 +2,7 @@
 #include <MapLayers.hpp>
 
 #include <doctest/doctest.h>
+#include <map/MapLayeredLight.hpp>
 #include <map/MapLayeredMotion.hpp>
 #include <map/MapLayeredPoints.hpp>
 
@@ -9,6 +10,7 @@
 #include <array>
 #include <cmath>
 #include <cstddef>
+#include <span>
 
 using dwe::assets::MapLampLight;
 using dwe::assets::MapPiece;
@@ -107,6 +109,39 @@ TEST_CASE(
   lamp.apart = true;
   CHECK(lampChange(lamp, 1.0F, 1.3F) == 1.3F);
   CHECK(lampChange(lamp, 0.0F, 1.3F) == 0.0F);
+}
+
+TEST_CASE("a lamp comes in the evening when it is stronger at night than by day") {
+  MapLampLight lamp{.id = {}, .picture = {}};
+  CHECK_FALSE(comesInTheEvening(lamp));
+  lamp.strength = {0.9F, 0.66F, 1.0F};
+  CHECK(comesInTheEvening(lamp));
+  // Out, nothing is left of what the pictures have of it; lit, it has the night's strength.
+  EveningLamp evening = eveningLamp(lamp, 1.0F, 0.66F);
+  CHECK(0.66F + evening.out == doctest::Approx(0.4F * 0.66F));
+  CHECK(0.66F + evening.out + evening.lit == doctest::Approx(1.0F));
+  lamp.apart = true;
+  evening = eveningLamp(lamp, 1.0F, 0.66F);
+  CHECK(evening.out == 0.0F);
+  CHECK(evening.lit == 1.0F);
+}
+
+TEST_CASE("without the light of the moment the evening lights nothing") {
+  LayeredPush push;
+  MapLayeredLight{}.apply(
+      push, dwe::render::MapDayLight{.tint = {0.9F, 1.0F, 1.1F}, .evening = 0.5F}, 1.0);
+  CHECK(push.evening == 0.5F);
+  CHECK(push.tint[0] == 0.9F);
+  MapLayeredLight{}.apply(push, std::span<const double>{}, 1.0);
+  CHECK(push.evening == 0.0F);
+  CHECK(push.tint == LayeredPush{}.tint);
+}
+
+TEST_CASE("a map without lamps keeps none of the map before") {
+  LayeredPush push;
+  push.lampChange.fill(1.0F);
+  MapLayeredLight{}.apply(push, std::span<const double>{}, 1.0);
+  CHECK(std::ranges::all_of(push.lampChange, [](float change) { return change == 0.0F; }));
 }
 
 TEST_CASE("a plane that repeats drifts for ever without a jump") {

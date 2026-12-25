@@ -34,6 +34,8 @@ dwe_add_module(render
         src/MapColors.cpp
         src/MapHdScenery.cpp
         src/MapPaletteFade.cpp
+        src/MapDayLight.cpp
+        src/MapGroundLight.cpp
         src/MapView.cpp
         src/WaveArrivals.cpp
         src/map/MapBackgroundDrawer.cpp
@@ -46,19 +48,25 @@ dwe_add_module(render
         src/map/MapHdUpscale.cpp
         src/map/MapLayerDrawer.cpp
         src/map/MapLayeredCover.cpp
+        src/map/LayeredBox.cpp
+        src/map/MapLayeredFalls.cpp
         src/map/MapLayeredFlows.cpp
         src/map/MapLayeredLight.cpp
+        src/map/CloudShadows.cpp
+        src/map/LampMoments.cpp
         src/map/MapLayeredMotion.cpp
         src/map/MapLayeredPicture.cpp
         src/map/MapLayeredPieces.cpp
         src/map/MapLayeredPipelines.cpp
         src/map/MapLayeredPlanes.cpp
         src/map/MapLayeredPoints.cpp
+        src/map/MapLayeredJets.cpp
         src/map/MapLayeredQuads.cpp
         src/map/MapLayeredScene.cpp
         src/MapLayeredTextures.cpp
         src/map/MapLayeredWater.cpp
         src/MapWaterShore.cpp
+        src/map/WaterEye.cpp
         src/map/WaterNoise.cpp
         src/map/WaterWaves.cpp
         src/map/MapPieceState.cpp
@@ -85,4 +93,4 @@ dwe_add_module(render
 
 dwe_add_shaders(dwe_render FILES shaders/quad.slang shaders/map.slang shaders/skinned_model.slang
     shaders/scene_grade.slang shaders/map_layers.slang shaders/map_cover.slang shaders/map_water.slang
-    shaders/map_flow.slang)
+    shaders/map_flow.slang shaders/map_fall.slang)

@@ -44,40 +44,57 @@ constexpr std::array Styles{
                .spin = 0.35},
 };
 
-// A number from 0 to 1 that is always the same for the same three.
-double chance(std::int32_t index, std::int64_t round, std::uint32_t which) {
-  std::uint64_t mixed = (static_cast<std::uint64_t>(index) << 34U) ^
-                        (static_cast<std::uint64_t>(round) << 3U) ^ which;
-  mixed = (mixed ^ (mixed >> 30U)) * 0xBF58476D1CE4E5B9U;
-  mixed = (mixed ^ (mixed >> 27U)) * 0x94D049BB133111EBU;
-  return static_cast<double>((mixed ^ (mixed >> 31U)) >> 11U) * 0x1.0p-53;
-}
-
 const PointStyle& styleOf(const assets::MapPoints& points) {
   return Styles.at(static_cast<std::size_t>(points.kind));
 }
 
 } // namespace
 
+double chanceOf(std::int64_t index, std::int64_t round, std::uint32_t which) {
+  std::uint64_t mixed = (static_cast<std::uint64_t>(index) << 34U) ^
+                        (static_cast<std::uint64_t>(round) << 5U) ^ which;
+  mixed = (mixed ^ (mixed >> 30U)) * 0xBF58476D1CE4E5B9U;
+  mixed = (mixed ^ (mixed >> 27U)) * 0x94D049BB133111EBU;
+  return static_cast<double>((mixed ^ (mixed >> 31U)) >> 11U) * 0x1.0p-53;
+}
+
+void addPoint(MapLayeredQuads& quads, const MapCamera& camera, const LayeredPoint& point,
+              float depth, LayeredVertex look) {
+  const glm::vec2 along{std::cos(point.angle), std::sin(point.angle)};
+  look.pictures.w |= LayerPoint;
+  look.tint.y *= point.opacity;
+  look.row.y = point.hollow;
+  const auto corner = [&](glm::vec2 at) {
+    const glm::vec2 arm = at * point.half;
+    look.position = camera.backgroundToClip(
+        point.pixel + (along * arm.x) + (glm::vec2{-along.y, along.x} * arm.y), depth);
+    look.uv = at;
+    return look;
+  };
+  quads.add(
+      {corner({-1.0F, -1.0F}), corner({1.0F, -1.0F}), corner({-1.0F, 1.0F}), corner({1.0F, 1.0F})});
+}
+
 LayeredPoint pointAt(const assets::MapPoints& points, std::int32_t index, double seconds) {
   constexpr double PointTurn = 2.0 * std::numbers::pi;
   const PointStyle& style = styleOf(points);
-  const double lives = (seconds / style.life) + chance(index, 0, 0);
+  const double lives = (seconds / style.life) + chanceOf(index, 0, 0);
   const auto round = static_cast<std::int64_t>(std::floor(lives));
   const double age = lives - std::floor(lives);
-  const double turn = (age * 2.0) + chance(index, round, 3);
+  const double turn = (age * 2.0) + chanceOf(index, round, 3);
   const glm::dvec2 start =
-      glm::dvec2{chance(index, round, 1), chance(index, round, 2)} * glm::dvec2{points.size};
+      glm::dvec2{chanceOf(index, round, 1), chanceOf(index, round, 2)} * glm::dvec2{points.size};
   const glm::dvec2 stray =
       glm::dvec2{std::sin(turn * PointTurn), 0.5 * std::sin(turn * 1.7 * PointTurn)} * style.stray;
   const double blink =
       points.kind == assets::MapPointKind::Fireflies
-          ? 0.35 +
-                (0.65 * (0.5 + (0.5 * std::sin((seconds * 0.9 + chance(index, 0, 4)) * PointTurn))))
+          ? 0.35 + (0.65 *
+                    (0.5 + (0.5 * std::sin((seconds * 0.9 + chanceOf(index, 0, 4)) * PointTurn))))
           : 1.0;
   return {.pixel = glm::dvec2{points.position} + start + ((age - 0.5) * style.travel) + stray,
-          .half = style.half * static_cast<float>(0.75 + (0.5 * chance(index, round, 5))),
-          .angle = static_cast<float>((seconds * style.spin + chance(index, round, 6)) * PointTurn),
+          .half = style.half * static_cast<float>(0.75 + (0.5 * chanceOf(index, round, 5))),
+          .angle =
+              static_cast<float>((seconds * style.spin + chanceOf(index, round, 6)) * PointTurn),
           .opacity = static_cast<float>(std::sin(age * std::numbers::pi) * blink)};
 }
 
@@ -96,20 +113,8 @@ void MapLayeredPoints::add(MapLayeredQuads& quads, const MapCamera& camera,
     // What adds its light keeps it at night; a leaf goes dark with the rest.
     const float light = style.color.a > 0.0F ? shade * (1.0F - (NightDark * hours.back())) : shade;
     for (std::int32_t index = 0; index < points.count; ++index) {
-      const LayeredPoint point = pointAt(points, index, seconds);
-      const glm::vec2 along{std::cos(point.angle), std::sin(point.angle)};
-      const auto corner = [&](glm::vec2 at) {
-        const glm::vec2 arm = at * point.half;
-        const glm::vec2 pixel =
-            point.pixel + (along * arm.x) + (glm::vec2{-along.y, along.x} * arm.y);
-        return LayeredVertex{.position = camera.backgroundToClip(pixel, MapNearClip),
-                             .uv = at,
-                             .pictures = {0, 0, 0, LayerPoint},
-                             .part = style.color,
-                             .tint = {light, point.opacity * opacity}};
-      };
-      quads.add({corner({-1.0F, -1.0F}), corner({1.0F, -1.0F}), corner({-1.0F, 1.0F}),
-                 corner({1.0F, 1.0F})});
+      addPoint(quads, camera, pointAt(points, index, seconds), MapNearClip,
+               {.part = style.color, .tint = {light, opacity}});
     }
   }
 }

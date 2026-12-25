@@ -35,8 +35,7 @@ void MapLayeredPlanes::add(MapLayeredQuads& quads, std::size_t index, const Laye
   LayeredVertex vertex{.pictures = {glm::uvec3{pictures}, pictures.w | flags},
                        .part = readPart(plane),
                        .tint = {tint.x, tint.y * opacity}};
-  quads.add(region.clipMin, region.clipMax, [&](glm::vec2 corner) {
-    const glm::vec2 pixel = glm::mix(region.pixelMin, region.pixelMax, corner);
+  quads.add(region, [&](glm::vec2 pixel) {
     vertex.uv = (pixel + slide - from) / size;
     if (plane.horizon) {
       // The rows narrow towards the middle of the picture, and each goes its share of the way.

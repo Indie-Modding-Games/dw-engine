@@ -4,6 +4,7 @@
 #include <CoreError.hpp>
 #include <MapCamera.hpp>
 #include <MapDocument.hpp>
+#include <MapGroundLight.hpp>
 #include <MapImages.hpp>
 #include <MapLayerImages.hpp>
 #include <MapWaterShore.hpp>
@@ -61,10 +62,18 @@ struct MapSceneData {
   std::optional<assets::MapLayerImages> layers;
   // Where their water meets the land, if they have any.
   MapWaterShore shore;
+  // How lit its ground is from place to place, if it is renewed.
+  MapGroundLight ground{};
+
+  // Reads it, once what the map is drawn with is known.
+  void lightGround();
 
   // Whether the map keeps one light whatever the hour: the map table says so, and its layers bring
   // no other hour.
   [[nodiscard]] bool keepsTime(bool fixedTimeOfDay) const;
+
+  // Whether its light can go little by little from hour to hour (MapDayLight): one picture, relit.
+  [[nodiscard]] bool relights() const;
 
   // The palette variant to show: the time of day's, or the first one for maps with a fixed time of
   // day or without that variant.

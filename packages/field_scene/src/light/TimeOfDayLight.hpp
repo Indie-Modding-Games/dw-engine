@@ -1,6 +1,7 @@
 #pragma once
 
 #include <GameClock.hpp>
+#include <MapDayLight.hpp>
 #include <MapDocument.hpp>
 #include <ModelRenderer.hpp>
 #include <RenderMapScene.hpp>
@@ -43,13 +44,36 @@ struct TimeOfDayLightState {
   std::int32_t clockHour = 0;
   bool fixedTime = false;
   bool sharedClock = false;
+  // Whether the map's picture can be lit little by little, and the light it has now if it is.
+  bool relights = false;
+  std::optional<render::MapDayLight> gradual;
   // The map's own lights, and how long until the time of day's change reaches them: the original
   // switches them when the palette fade ends.
   render::ModelLighting mapLighting;
   double lightingDelay = 0.0;
+  // Whether the map's ground has a light for the models.
+  bool grounded = false;
   // The weather's share of the light last applied (FieldWeather::weather()).
   WeatherLight weatherLight;
 };
+
+// How much of the day's light there is for the season and the weather: 1 by day, half at dusk and
+// none at night, little by little where the map's light goes so.
+[[nodiscard]] inline float daylightOf(const TimeOfDayLightState& light) {
+  if (light.gradual) {
+    const auto& [day, dusk, night] = light.gradual->hours;
+    return static_cast<float>(day + (0.5 * dusk));
+  }
+  switch (light.time) {
+  case render::TimeOfDay::Day:
+    return 1.0F;
+  case render::TimeOfDay::Dusk:
+    return 0.5F;
+  case render::TimeOfDay::Night:
+    return 0.0F;
+  }
+  return 1.0F;
+}
 
 class TimeOfDayLight {
 public:
@@ -73,16 +97,26 @@ public:
   // The lights again when the weather shown has changed them enough, unless a time-of-day change
   // is about to switch them.
   void followWeather();
+  // The light of this moment, on a map that relights while its layers live; the rules keep going by
+  // the time of day.
+  void followDaylight(bool outdoor);
   void setSchedule(const render::TimeOfDaySchedule& schedule) { state_.schedule = schedule; }
   // map.c: setupMap shows the palette and the lights of the clock's time of day (updateTimeOfDay):
   // the time of day a map entered starts at.
-  render::TimeOfDay enterTime(bool fixedTime);
+  render::TimeOfDay enterTime(bool fixedTime, bool relights);
   // The map's models' light (map.c: loadMapSetup), put in place at once.
-  void lightMap(const assets::MapDocument& map);
+  // `grounded`: the models take the light of its ground.
+  void lightMap(const assets::MapDocument& map, bool grounded);
+  // The models go over to the light of the ground, and back while they fight or a stage has its
+  // own.
+  void followGround(bool fighting, double seconds);
   // The tint of everything but the partner (FieldStage::sceneryDarkness).
   [[nodiscard]] glm::vec4 sceneryTint() const;
 
 private:
+  // What the hour does to the models' lights.
+  [[nodiscard]] glm::vec3 hourScale() const;
+
   FieldCore& core_;
   FieldWeather& fieldWeather_;
   FieldSeasons& fieldSeasons_;

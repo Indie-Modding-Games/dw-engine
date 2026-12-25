@@ -1,0 +1,61 @@
+#pragma once
+
+#include <CoreMath.hpp>
+#include <MapHours.hpp>
+#include <MapLayers.hpp>
+
+#include <array>
+#include <cstddef>
+#include <functional>
+#include <optional>
+#include <vector>
+
+namespace dwe::assets {
+struct MapImages;
+struct MapLayerImages;
+} // namespace dwe::assets
+
+namespace dwe::render {
+
+struct LayeredPush;
+
+// How lit the ground of a renewed map is from place to place, of how lit it is by day
+// (apps/docs/formats/map-layers.md, «The light on the characters»): an improvement, as the original
+// lights its models the same wherever they stand. It is read from the pictures of the map, in cells
+// wide enough to keep the light and lose the drawing.
+class MapGroundLight {
+public:
+  // None for a map of one light. `layers` are drawn in place of the background where there are.
+  static MapGroundLight of(const assets::MapImages& images,
+                           const std::optional<assets::MapLayerImages>& layers, glm::vec2 mapSize);
+
+  [[nodiscard]] bool empty() const { return columns_ == 0; }
+  // The light at a background pixel as the ground is shown, per channel and linear: 1 by day.
+  [[nodiscard]] glm::vec3 at(glm::vec2 pixel, const LayeredPush& shown) const;
+
+private:
+  // The stored colour of a picture at a place of the map, 0 to 1.
+  using Picture = std::function<glm::vec3(glm::vec2)>;
+  using Cells = std::vector<glm::vec3>;
+
+  [[nodiscard]] Cells cellsOf(const Picture& picture) const;
+  [[nodiscard]] glm::vec3 read(const Cells& cells, glm::vec2 pixel) const;
+  void takeHours(const assets::MapLayerImages& layers);
+  void takeHours(const assets::MapImages& images);
+  void takeLamps(const assets::MapLayerImages& layers);
+
+  std::size_t columns_ = 0;
+  std::size_t rows_ = 0;
+  // How bright most of the ground is by day.
+  float dayLevel_ = 0.0F;
+  // Linear, but the moments, which are no colours; empty hours show the day.
+  assets::PerHour<Cells> hours_;
+  std::array<Cells, assets::MaxLampLights> lamps_;
+  std::array<Cells, assets::MaxLampLights> moments_;
+};
+
+// What a model is multiplied by where the ground has this light: softer than it, never so dark that
+// a face is lost, and never more than by day.
+[[nodiscard]] glm::vec3 modelLight(glm::vec3 ground);
+
+} // namespace dwe::render

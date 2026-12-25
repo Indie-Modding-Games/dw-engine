@@ -8,6 +8,7 @@
 #include <string_view>
 #include <utility>
 
+#include "MapJetsReader.hpp"
 #include "MapLayersValues.hpp"
 
 namespace dwe::assets::layers {
@@ -24,8 +25,6 @@ constexpr std::string_view PivotKey = "pivot";
 constexpr std::string_view PieceAmountKey = "amount";
 constexpr std::string_view FramesKey = "frames";
 constexpr std::string_view ShyKey = "shy";
-constexpr std::string_view ObjectKey = "object";
-constexpr std::string_view UnlessKey = "unless";
 constexpr std::string_view FactorKey = "factor";
 constexpr std::string_view ScaleKey = "scale";
 constexpr std::string_view OffsetKey = "offset";
@@ -123,7 +122,8 @@ MapPiece readPiece(YamlReader& reader, const YamlNode& node) {
   MapPiece piece;
   if (!reader.expectKeys(node, "a piece", {PictureKey, "box"},
                          {FromKey, DepthKey, FootKey, MoveKey, PivotKey, PieceAmountKey, SpeedKey,
-                          PhaseKey, FramesKey, TriggerKey, ObjectKey, UnlessKey, ShyKey})) {
+                          PhaseKey, FramesKey, TriggerKey, ObjectKey, UnlessKey, ShyKey,
+                          JetsKey})) {
     return piece;
   }
   piece.picture = hourNames(reader, node);
@@ -143,16 +143,11 @@ MapPiece readPiece(YamlReader& reader, const YamlNode& node) {
   readMove(reader, node, piece);
   readFrames(reader, node, piece);
   piece.trigger = triggerOf(reader, node);
-  if (const YamlNode* object = optionalField(node, ObjectKey)) {
-    piece.object = reader.integer<std::size_t>(*object);
-  }
-  if (const YamlNode* unless = optionalField(node, UnlessKey)) {
-    piece.unless = reader.integer<std::size_t>(*unless);
-    if (reader.ok() && piece.unless == piece.object) {
-      reader.fail(*unless, "a piece cannot show with a sprite and without it");
-    }
-  }
+  piece.tie = tieOf(reader, node, "a piece");
   piece.shy = numberIn(reader, node, ShyKey, 0.0F, {0.0F, 200.0F});
+  if (const YamlNode* jets = optionalField(node, JetsKey)) {
+    piece.jets = readJets(reader, *jets);
+  }
   return piece;
 }
 
@@ -238,6 +233,13 @@ std::vector<MapPiece> readPieces(YamlReader& reader, const YamlNode& list) {
       pieces, [](const MapPiece& piece) { return piece.move != MapPieceMove::Still; });
   if (reader.ok() && moving > MaxMovingPieces) {
     reader.fail(list, std::format("{} moving pieces, more than {}", moving, MaxMovingPieces));
+  }
+  std::size_t jets = 0;
+  for (const MapPiece& piece : pieces) {
+    jets += piece.jets.size();
+  }
+  if (reader.ok() && jets > MaxMapJets) {
+    reader.fail(list, std::format("{} jets, more than {}", jets, MaxMapJets));
   }
   return pieces;
 }

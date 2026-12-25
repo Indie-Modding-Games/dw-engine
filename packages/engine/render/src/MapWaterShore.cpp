@@ -194,19 +194,29 @@ MapWaterShore MapWaterShore::from(const assets::MapWater& water, const assets::I
   return shore;
 }
 
+namespace {
+
+void addPicture(assets::MapLayerImages& images, std::string_view name, std::uint32_t width,
+                std::uint32_t height, std::vector<std::byte> pixels) {
+  images.pictures.emplace_back(
+      name, assets::Image{.width = width, .height = height, .pixels = std::move(pixels)});
+}
+
+} // namespace
+
+void MapWaterShore::addNoise(assets::MapLayerImages& images) {
+  addPicture(images, Noise, WaterNoiseSize, WaterNoiseSize,
+             {waterNoise().begin(), waterNoise().end()});
+  addPicture(images, Lace, WaterNoiseSize, WaterNoiseSize,
+             {waterLace().begin(), waterLace().end()});
+}
+
 MapWaterShore MapWaterShore::takenFrom(assets::MapLayerImages& images) {
   const assets::MapWater& water = *images.layers.water;
   MapWaterShore shore = from(water, *images.find(water.shore), images.mapSize);
   std::erase_if(images.pictures, [&](const auto& picture) { return picture.first == water.shore; });
-  const auto add = [&](std::string_view name, std::uint32_t width, std::uint32_t height,
-                       std::vector<std::byte> pixels) {
-    images.pictures.emplace_back(
-        name, assets::Image{.width = width, .height = height, .pixels = std::move(pixels)});
-  };
-  add(Distances, shore.width, shore.height, std::exchange(shore.distances, {}));
-  add(Places, shore.width, shore.height, std::exchange(shore.places, {}));
-  add(Noise, WaterNoiseSize, WaterNoiseSize, {waterNoise().begin(), waterNoise().end()});
-  add(Lace, WaterNoiseSize, WaterNoiseSize, {waterLace().begin(), waterLace().end()});
+  addPicture(images, Distances, shore.width, shore.height, std::exchange(shore.distances, {}));
+  addPicture(images, Places, shore.width, shore.height, std::exchange(shore.places, {}));
   return shore;
 }
 

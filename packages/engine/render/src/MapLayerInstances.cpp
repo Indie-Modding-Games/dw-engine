@@ -20,6 +20,10 @@ bool MapLayerInstances::shown(std::size_t instance) const {
   return layer.frame < layer.frames.size() && layer.frames[layer.frame].sprite >= 0;
 }
 
+bool MapLayerInstances::shown(const assets::MapTie& tie) const {
+  return (!tie.object || shown(*tie.object)) && (!tie.unless || !shown(*tie.unless));
+}
+
 void MapLayerInstances::setStoodIn(std::size_t instance, bool stoodIn) {
   if (instance < instances_.size()) {
     instances_[instance].stoodIn = stoodIn;

@@ -33,17 +33,6 @@ namespace dwe::app {
 
 namespace {
 
-float daylightOf(render::TimeOfDay time) {
-  switch (time) {
-  case render::TimeOfDay::Day:
-    return 1.0F;
-  case render::TimeOfDay::Dusk:
-    return 0.5F;
-  case render::TimeOfDay::Night:
-    return 0.0F;
-  }
-  return 1.0F;
-}
 // How much the fog dulls the scenery's colours and lifts it toward its pale haze.
 constexpr float FogDulls = 0.35F;
 constexpr float FogLifts = 0.05F;
@@ -211,7 +200,7 @@ void FieldWeather::updateWeather(double frameSeconds, bool paused) {
     state_.ground = advanceGround(state_.ground, state_.weatherShown, frameSeconds);
   }
   const game::weather::SeasonLook& season = fieldSeasonsState_.seasonBlend.look();
-  const float daylight = daylightOf(timeOfDayLightState_.time);
+  const float daylight = daylightOf(timeOfDayLightState_);
   // The weather falls over a finished picture without changing its colours.
   core_.mapRenderer->colors().setGrade(
       core_.map.images.finished

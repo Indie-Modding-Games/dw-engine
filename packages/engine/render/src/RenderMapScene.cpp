@@ -1,6 +1,8 @@
 #include <CoreLog.hpp>
 #include <RenderMapScene.hpp>
 
+#include <map/LampMoments.hpp>
+
 #include <utility>
 
 namespace dwe::render {
@@ -31,11 +33,20 @@ bool MapSceneData::keepsTime(bool fixedTimeOfDay) const {
   return fixedTimeOfDay && !(layers && assets::hasOtherHours(layers->layers));
 }
 
+bool MapSceneData::relights() const {
+  return layers && assets::relights(layers->layers);
+}
+
 std::size_t MapSceneData::backgroundVariant(TimeOfDay time, bool fixedTimeOfDay) const {
   const auto variant = static_cast<std::size_t>(time);
   // map.c: updateTimeOfDay shows the first palette on maps with the fixed-time flag (0x40 of their
   // MAP_ENTRIES flags).
   return fixedTimeOfDay || variant >= images.backgroundPalettes.size() ? 0 : variant;
+}
+
+void MapSceneData::lightGround() {
+  ground = images.finished ? MapGroundLight::of(images, layers, camera.backgroundSize)
+                           : MapGroundLight{};
 }
 
 namespace {
@@ -60,6 +71,12 @@ void loadLayers(const assets::VirtualFileSystem& vfs, MapSceneData& scene, asset
     scene.layers = std::move(**layers);
     if (scene.layers->layers.water) {
       scene.shore = MapWaterShore::takenFrom(*scene.layers);
+    }
+    if (scene.layers->layers.water || scene.layers->layers.flows || scene.relights()) {
+      MapWaterShore::addNoise(*scene.layers);
+    }
+    if (scene.relights()) {
+      addLampMoments(*scene.layers);
     }
   }
 }
@@ -90,6 +107,7 @@ core::Result<MapSceneData> loadMapSceneData(const assets::VirtualFileSystem& vfs
                      .shore = {}};
   scene.camera = mapCameraDesc(scene.document);
   loadLayers(vfs, scene, art);
+  scene.lightGround();
   return scene;
 }
 

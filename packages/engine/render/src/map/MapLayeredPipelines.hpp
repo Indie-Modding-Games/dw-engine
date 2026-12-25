@@ -16,6 +16,8 @@ struct MapLayeredPipelines {
   rhi::GraphicsPipeline water;
   // map_flow.slang, over both.
   rhi::GraphicsPipeline flows;
+  // map_fall.slang, over them.
+  rhi::GraphicsPipeline falls;
   // The pieces, behind the characters that are nearer.
   rhi::GraphicsPipeline pieces;
   // map_cover.slang: over the characters, and the depth it leaves for what is drawn later.

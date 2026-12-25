@@ -3,7 +3,9 @@
 // through a small light picture, or one whole picture per hour; while the hour changes the finished colours mix. What
 // the lamps add at another level than the pictures' goes on in linear light. Pictures come multiplied by their alpha,
 // so filtering brings no rim in.
+import dwe.bindless;
 import map_picture;
+import water_noise;
 
 struct VertexIn {
     [[vk::location(0)]] float4 position;
@@ -39,8 +41,12 @@ static const uint LayerSolid = 2;
 static const uint LayerLit = 4;
 // It opens round the player.
 static const uint LayerClears = 8;
-// A loose point, without a picture: `part` is its colour, and an alpha of 0 there adds its light.
+// A loose point, without a picture: `part` is its colour, an alpha of 0 there adds its light, and `row.y` is how much of
+// it is empty inside. One the lamps light is a drop of water, with the light of the hour where it is.
 static const uint LayerPoint = 16;
+// The shadows of the clouds: the first picture is the noise of the water, the second the map's ground, and `row` how far
+// the clouds have gone.
+static const uint LayerCloud = 32;
 // How much of a front plane is left right over the player, and from where on it grows back.
 static const float ClearLeast = 0.2;
 static const float ClearFrom = 0.45;
@@ -57,11 +63,36 @@ VertexOut vertexMain(VertexIn input) {
     return output;
 }
 
-// A soft round spot, brighter in the middle; an ellipse when the point is not as high as it is wide.
-float4 pointColour(VertexOut input) {
+// How much of a loose point covers here; an ellipse when it is not as high as it is wide.
+float pointCovers(VertexOut input) {
     const float away = dot(input.uv, input.uv);
-    const float covers = (input.part.a > 0.0 ? smoothstep(1.0, 0.6, away) : pow(saturate(1.0 - away), 2.0)) * input.tint.y;
-    return float4(input.part.rgb * input.tint.x, input.part.a) * covers;
+    const float hollow = input.row.y;
+    if (hollow > 0.0) {
+        const float out = sqrt(away);
+        return saturate((1.0 - out) / 0.3) * saturate((out - hollow) / 0.3);
+    }
+    if ((input.pictures.w & LayerLit) != 0) {
+        return pow(saturate(1.0 - away), 1.5);
+    }
+    return input.part.a > 0.0 ? smoothstep(1.0, 0.6, away) : pow(saturate(1.0 - away), 2.0);
+}
+
+float4 pointColour(VertexOut input) {
+    float3 colour = input.part.rgb;
+    if ((input.pictures.w & LayerLit) != 0) {
+        const float2 place = saturate(input.place);
+        colour = withLamps(hoursLight(colour, place), place);
+    }
+    return float4(colour * input.tint.x, input.part.a) * pointCovers(input) * input.tint.y;
+}
+
+// Soft wide shadows of two sizes, that go at their own pace so that their shapes change. The sky takes none.
+float4 cloudShadow(VertexOut input) {
+    const float2 wide = input.uv + input.row;
+    const float2 narrow = input.uv * 0.8 + input.row * 1.5 + 190.0;
+    const float cloud = noisesAt(input.pictures.x, wide.x, wide.y).x + 0.5 * noisesAt(input.pictures.x, narrow.x, narrow.y).y;
+    const float shade = smoothstep(-0.1, 1.3, cloud) * input.tint.y * sampleLargest(input.pictures.y, SamplerLinearClamp, input.place).a;
+    return float4(float3(0.0, 0.08, 0.2) * shade, shade);
 }
 
 [shader("fragment")]
@@ -69,6 +100,9 @@ float4 fragmentMain(VertexOut input) : SV_Target {
     const uint flags = input.pictures.w;
     if ((flags & LayerPoint) != 0) {
         return pointColour(input);
+    }
+    if ((flags & LayerCloud) != 0) {
+        return cloudShadow(input);
     }
     const bool repeats = (flags & LayerRepeats) != 0;
     const float2 uv = float2(input.uv.x / input.row.x + input.row.y, input.uv.y);

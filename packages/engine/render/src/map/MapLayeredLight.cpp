@@ -1,3 +1,4 @@
+#include <map/LampMoments.hpp>
 #include <map/MapLayeredLight.hpp>
 #include <map/MapLayeredMotion.hpp>
 #include <map/MapLayeredQuads.hpp>
@@ -8,6 +9,7 @@
 #include <cstddef>
 #include <functional>
 #include <numeric>
+#include <utility>
 
 namespace dwe::render {
 
@@ -50,6 +52,7 @@ void MapLayeredLight::load(const assets::MapLayers& layers, const MapLayeredText
   }
   ground_ = glm::uvec4{textures.find(ground), LayerLit};
   lamps_ = layers.lights;
+  pictures_.moments = textures.find(LampMomentsName).id.index;
   for (std::size_t lamp = 0; lamp < lamps_.size(); ++lamp) {
     pictures_.lamps[lamp] = textures.find(lamps_[lamp].picture).id.index;
   }
@@ -70,20 +73,37 @@ void MapLayeredLight::update(double seconds, const MapSwitches& switches) {
   }
 }
 
+float MapLayeredLight::levelOf(std::size_t lamp, std::optional<double> seconds) const {
+  const float burning =
+      seconds ? lampLevel(lamps_[lamp], lamp, std::floor(*seconds * LampSteps) / LampSteps) : 1.0F;
+  const float atStart = lamps_[lamp].on ? 1.0F : 0.0F;
+  return burning * (lamp < lit_.size() ? lit_[lamp] : atStart);
+}
+
 void MapLayeredLight::apply(LayeredPush& push, std::span<const double> hours,
                             std::optional<double> seconds) const {
-  push.light = pictures_.light;
-  push.top = pictures_.top;
-  push.lamps = pictures_.lamps;
+  const LayeredPush before = std::exchange(push, pictures_);
+  push.clearAt = before.clearAt;
+  push.clearScale = before.clearScale;
   push.weight = hourWeights(hours);
   for (std::size_t lamp = 0; lamp < lamps_.size(); ++lamp) {
-    const float burning =
-        seconds ? lampLevel(lamps_[lamp], lamp, std::floor(*seconds * LampSteps) / LampSteps)
-                : 1.0F;
-    const float atStart = lamps_[lamp].on ? 1.0F : 0.0F;
-    const float level = burning * (lamp < lit_.size() ? lit_[lamp] : atStart);
     push.lampChange[lamp] =
-        lampChange(lamps_[lamp], level, mixed(lamps_[lamp].strength, push.weight));
+        lampChange(lamps_[lamp], levelOf(lamp, seconds), mixed(lamps_[lamp].strength, push.weight));
+  }
+}
+
+void MapLayeredLight::apply(LayeredPush& push, const MapDayLight& moment,
+                            std::optional<double> seconds) const {
+  apply(push, moment.hours, seconds);
+  push.tint = {moment.tint.r, moment.tint.g, moment.tint.b};
+  push.evening = moment.evening;
+  for (std::size_t lamp = 0; lamp < lamps_.size(); ++lamp) {
+    if (comesInTheEvening(lamps_[lamp])) {
+      const EveningLamp evening = eveningLamp(lamps_[lamp], levelOf(lamp, seconds),
+                                              mixed(lamps_[lamp].strength, push.weight));
+      push.lampChange[lamp] = evening.out;
+      push.lampEvening[lamp] = evening.lit;
+    }
   }
 }
 

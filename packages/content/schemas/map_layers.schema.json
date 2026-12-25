@@ -324,6 +324,12 @@
                 "minimum": 1,
                 "maximum": 4096,
                 "description": "How many pixels of the fall the picture is long. The height of the box when left out."
+              },
+              "object": {
+                "$ref": "#/$defs/object"
+              },
+              "unless": {
+                "$ref": "#/$defs/unless"
               }
             }
           }
@@ -334,17 +340,12 @@
           "items": {
             "type": "object",
             "required": [
-              "picture",
               "centre",
               "radius",
               "speed"
             ],
             "additionalProperties": false,
             "properties": {
-              "picture": {
-                "description": "The water, unrolled: along the picture is round the whirl, clockwise from its right, and its end meets its beginning; down the picture is from the eye to the rim.",
-                "$ref": "#/$defs/names"
-              },
               "centre": {
                 "description": "The middle of the rim.",
                 "$ref": "#/$defs/pair"
@@ -359,9 +360,15 @@
               },
               "speed": {
                 "type": "number",
-                "minimum": -4,
-                "maximum": 4,
-                "description": "Turns a second, clockwise; under 0, the other way."
+                "minimum": -0.25,
+                "maximum": 0.25,
+                "description": "Turns a second at the rim, clockwise; under 0, the other way. The water near the eye goes about three times as fast."
+              },
+              "object": {
+                "$ref": "#/$defs/object"
+              },
+              "unless": {
+                "$ref": "#/$defs/unless"
               }
             }
           }
@@ -370,6 +377,16 @@
     }
   },
   "$defs": {
+    "object": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Shown only while this sprite of the map's objects would be, by its place in the map's list."
+    },
+    "unless": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Shown only while this sprite of the map's objects would not be."
+    },
     "pair": {
       "type": "array",
       "items": {
@@ -570,22 +587,84 @@
           "description": "Moves only while this trigger of the story is set."
         },
         "object": {
-          "type": "integer",
-          "minimum": 0,
+          "$ref": "#/$defs/object",
           "description": "Shown only while this sprite of the map's objects would be, by its place in the map's list, and moved as it is."
         },
         "unless": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "Shown only while this sprite of the map's objects would not be."
+          "$ref": "#/$defs/unless"
         },
         "shy": {
           "type": "number",
           "minimum": 0,
           "maximum": 200,
           "description": "How near the player may come, in pixels, before it goes as far away and out of sight. 0 when left out: never."
+        },
+        "jets": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/jet"
+          },
+          "description": "Water that rises from it, drawn right in front of its picture. 16 in the whole map at most."
         }
       }
+    },
+    "jet": {
+      "type": "object",
+      "required": [
+        "from",
+        "top",
+        "lands"
+      ],
+      "additionalProperties": false,
+      "dependentRequired": {
+        "lip": [
+          "falls_to"
+        ],
+        "falls_to": [
+          "lip"
+        ]
+      },
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/point",
+          "description": "The nozzle, a pixel of the map."
+        },
+        "top": {
+          "type": "number",
+          "description": "The row its water reaches, above the nozzle."
+        },
+        "lands": {
+          "$ref": "#/$defs/radii",
+          "description": "The radii of the ring where it comes down, round the nozzle or round falls_to."
+        },
+        "lip": {
+          "$ref": "#/$defs/radii",
+          "description": "The radii of a rim it goes over on its way down."
+        },
+        "falls_to": {
+          "$ref": "#/$defs/point",
+          "description": "The middle of the ring it lands on under that rim."
+        }
+      }
+    },
+    "point": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "radii": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "minItems": 2,
+      "maxItems": 2
     },
     "plane": {
       "type": "object",

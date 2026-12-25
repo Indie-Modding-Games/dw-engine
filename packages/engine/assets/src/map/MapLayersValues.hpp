@@ -18,6 +18,8 @@ inline constexpr std::string_view PhaseKey = "phase";
 inline constexpr std::string_view SpeedKey = "speed";
 inline constexpr std::string_view HoursKey = "hours";
 inline constexpr std::string_view TriggerKey = "trigger";
+inline constexpr std::string_view ObjectKey = "object";
+inline constexpr std::string_view UnlessKey = "unless";
 
 // The value at a key a mapping may leave out.
 const core::YamlNode* optionalField(const core::YamlNode& mapping, std::string_view key);
@@ -28,6 +30,9 @@ float numberIn(YamlReader& reader, const core::YamlNode& mapping, std::string_vi
 
 // The number of a trigger of the story, at a key that may be left out.
 std::optional<std::int32_t> triggerOf(YamlReader& reader, const core::YamlNode& mapping);
+
+// The sprites something goes with, at two keys that may be left out; `what` it is, for the error.
+MapTie tieOf(YamlReader& reader, const core::YamlNode& mapping, std::string_view what);
 
 // Two numbers, `[x, y]`.
 glm::vec2 pair(YamlReader& reader, const core::YamlNode& node, std::string_view what);

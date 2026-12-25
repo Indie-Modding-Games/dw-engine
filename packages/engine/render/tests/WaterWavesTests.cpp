@@ -105,6 +105,7 @@ TEST_CASE("the water's own textures take the shore picture's place") {
   images.pictures.emplace_back("day", straightShore());
   images.pictures.emplace_back("shore", straightShore());
   const MapWaterShore shore = MapWaterShore::takenFrom(images);
+  MapWaterShore::addNoise(images);
   CHECK(shore.squares.size() == 12);
   CHECK(images.find("shore") == nullptr);
   CHECK(images.find("day") != nullptr);

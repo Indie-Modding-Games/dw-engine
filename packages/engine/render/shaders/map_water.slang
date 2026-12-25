@@ -4,6 +4,7 @@
 // wet, the foam, the ripples, the rings and the net of light on the bottom. Nothing depends on the frame before.
 import dwe.bindless;
 import map_picture;
+import water_noise;
 
 // Waves that matter to a square, and rings near it.
 static const int Fronts = 4;
@@ -16,7 +17,8 @@ struct VertexIn {
     [[vk::location(1)]] float4 ray;
     // The way up the land, and the eye.
     [[vk::location(2)]] float4 landAndEye;
-    // Day, dusk, night and the noise; the same of the bed and the lace; the two shore pictures and the kind.
+    // Day, dusk, night and the noise; the same of the bed and the lace; the two shore pictures, the kind and
+    // how strong the moon is.
     [[vk::location(3)]] uint4 ground;
     [[vk::location(4)]] uint4 bed;
     [[vk::location(5)]] uint4 shore;
@@ -56,9 +58,6 @@ static const uint WaterSea = 0;
 static const float ShoreLow = -8.0;
 static const float ShoreHigh = 6.0;
 static const float ClimbHigh = 6.0;
-// Deviations the noise is kept with on each side, and its texels.
-static const float NoiseRange = 3.0;
-static const float NoiseSize = 512.0;
 
 [shader("vertex")]
 VertexOut vertexMain(VertexIn input) {
@@ -92,19 +91,6 @@ struct Place {
     float2 at;
     float2 land;
 };
-
-float4 noisesAt(uint texture, float x, float y) {
-    return (sampleLargest(texture, SamplerLinearRepeat, float2(x, y) / NoiseSize) * 2.0 - 1.0) * NoiseRange;
-}
-
-// How far from the nearest wall between the cells of the lace.
-float laceAt(uint texture, float x, float y, int size) {
-    return sampleLargest(texture, SamplerLinearRepeat, float2(x, y) / NoiseSize)[size];
-}
-
-float gauss(float x) {
-    return exp(-x * x);
-}
 
 float sixteen(float2 bytes) {
     return (bytes.x * 65280.0 + bytes.y * 255.0) / 65535.0;
@@ -180,6 +166,21 @@ float ringsAt(VertexOut input, float2 at) {
     return sum;
 }
 
+// The moon on open water: its face, broken by the ripples, and the dashes of its light towards the eye.
+float moonAt(VertexOut input, Place place, float2 ripple) {
+    const float moon = float(input.shore.w) / 65535.0;
+    if (moon <= 0.0) {
+        return 0.0;
+    }
+    const float t = input.now.x;
+    const float2 way = place.at - input.now.zw + float2(0.05, 0.12) * ripple;
+    const float dash = noisesAt(input.ground.w, place.at.x * 34.0 + t * 6.0, place.at.y * 210.0 - t * 15.0).y + 0.5 * ripple.y;
+    const float face = smoothstep(1.2, 0.8, length(way / float2(0.5, 0.5)));
+    const float path = gauss(way.x / 0.6) * gauss(way.y / 2.4);
+    const float shown = face * (0.7 + 0.3 * smoothstep(-0.6, 0.8, dash)) + 0.55 * path * smoothstep(0.3, 1.5, dash);
+    return moon * min(shown, 1.0) * smoothstep(-0.05, -0.35, place.shore);
+}
+
 // How a wave stands at a pixel.
 struct Wave {
     float reach;
@@ -210,6 +211,8 @@ Wave waveAt(float seconds, float reach, float up, float down, float speed, float
 // What the waves leave at a pixel, each the most that any of them does.
 struct Washed {
     float foam;
+    // How full of small bubbles the foam of a beach is.
+    float froth;
     // The water that is on the sand, how wet and how shiny it leaves it, and the line at its highest.
     float film;
     float wet;
@@ -246,6 +249,9 @@ Washed lakeWaves(VertexOut input, Place place) {
     const float s = place.shore;
     const float u = place.along;
     const float sw = place.climb + 0.012 * noisesAt(noise, x * 70.0, y * 90.0).z;
+    // Units in a pixel: seen from far, the foam's threads keep their size on the screen.
+    const float pixel = max(length(ddx(place.at)), length(ddy(place.at)));
+    const float far = max(1.0, 22.0 * pixel);
     Washed washed = {};
     [loop]
     for (int front = 0; front < Fronts; ++front) {
@@ -261,21 +267,26 @@ Washed lakeWaves(VertexOut input, Place place) {
         const float up = 0.55 + 0.7 * f.y;
         const Wave wave = waveAt(seconds, reach, up, 0.95 + 1.2 * f.y, 0.46, 1.6, 0.22, 1.4);
         const float e = wave.front - s;
+        const float end = wave.gone > 0.0 ? wave.back : wave.front;
+        // How much they change in a pixel: no line is thinner than one, or it breaks into dots.
+        const float across = min(length(float2(ddx(e), ddy(e))), 0.3);
+        const float crested = max(0.045, 1.1 * across);
+        const float rimmed = max(0.028, 1.1 * min(length(float2(ddx(sw - end), ddy(sw - end))), 0.3));
         if (seconds < up) {
             const float grow = f.w * (seconds < 0.0 ? smoothstep(-2.2, -0.7, wave.front) * smoothstep(0.12, -0.05, wave.front - reach * 0.8)
                                                     : 1.0 - seconds / up);
             washed.swell += grow * (gauss((e - 0.10) / 0.15) - 0.75 * gauss((e + 0.13) / 0.13));
-            washed.crest = max(washed.crest, grow * gauss((e - 0.02) / 0.045) * smoothstep(-0.9, -0.1, wave.front));
+            washed.crest = max(washed.crest, grow * (0.045 / crested) * gauss((e - 0.02) / crested) * smoothstep(-0.9, -0.1, wave.front));
         }
         if (sw >= reach + 0.05 || s <= -0.35) {
             continue;
         }
         const float2 carried = place.land * wave.front;
-        const float l1 = laceAt(lace, x * 118.0 + sd - carried.x * 70.0, y * 150.0 + sd - carried.y * 90.0, 0);
-        const float l2 = laceAt(lace, x * 95.0 + sd * 2.0, y * 128.0, 1);
+        const float l1 = laceAt(lace, (x * 118.0 - carried.x * 70.0) / far + sd, (y * 150.0 - carried.y * 90.0) / far + sd, 0);
+        const float l2 = laceAt(lace, x * 95.0 / far + sd * 2.0, y * 128.0 / far, 1);
         const float strands = max(1.0 - l1 * 3.2, 0.8 - l2 * 3.2);
         const float broken = smoothstep(-0.32, -0.04, wave.front);
-        const float lead = broken * smoothstep(-0.012, 0.02, e) * (1.0 - smoothstep(0.045, 0.15 + 0.05 * strands, e)) *
+        const float lead = broken * smoothstep(-0.012 - across, 0.02 + across, e) * (1.0 - smoothstep(0.045, 0.10 + across + 0.05 * strands, e)) *
                            exp(-max(seconds - up * 0.8, 0.0) / 0.55);
         const float trail = 0.75 * broken * smoothstep(0.03, 0.1, e) * exp(-max(e, 0.0) / 0.30 - max(seconds, 0.0) / 1.1);
         const float white = max(lead * smoothstep(0.18, 0.62, strands + 0.55 * lead * (0.6 + 0.4 * fine.w)),
@@ -284,10 +295,9 @@ Washed lakeWaves(VertexOut input, Place place) {
         if (seconds >= 0.0) {
             const float here = smoothstep(-0.015, 0.02, wave.front - sw);
             const float drains = wave.gone > 0.0 ? smoothstep(wave.back + 0.05, wave.back - 0.22, sw) : 1.0;
-            const float end = wave.gone > 0.0 ? wave.back : wave.front;
             washed.film = max(washed.film, here * drains);
             washed.wet = max(washed.wet, here * smoothstep(-0.02, 0.05, reach - sw) * exp(-max(seconds - up * 1.8, 0.0) / 5.0));
-            washed.rim = max(washed.rim, wave.gone < 1.1 ? here * gauss((sw - end) / 0.028) : 0.0);
+            washed.rim = max(washed.rim, wave.gone < 1.1 ? here * (0.028 / rimmed) * gauss((sw - end) / rimmed) : 0.0);
         }
     }
     return scaled(washed, place.waves);
@@ -333,6 +343,7 @@ float3 lake(VertexOut input, Place place, float3 still) {
     const float3 sky = input.sky.rgb;
     colour *= 1.0 + inWater * (0.075 * slope + 0.20 * washed.swell + 0.50 * rings - 0.03 * calm);
     colour = colour * (1.0 + 0.85 * net) + inWater * (glint * white * 0.85 + (streak + washed.crest * 0.9) * sky);
+    colour += moonAt(input, place, float2(gx, gy)) * float3(0.42, 0.52, 0.66);
     const float onLand = smoothstep(-0.05, 0.03, s);
     colour *= 1.0 - onLand * max(washed.wet, washed.film) * float3(0.38, 0.43, 0.50);
     colour += washed.film * onLand * sky * (0.30 + 0.5 * max(slope, 0.0));
@@ -348,6 +359,10 @@ Washed seaWaves(VertexOut input, Place place, float gx) {
     const float s = place.shore;
     const float sw = place.climb;
     const float u = place.along;
+    // Bubbles keep their size in the picture, however far the water is.
+    const float2 texel = input.uv / texelOfShore(input);
+    const float2 unitsAcross = float2(ddx(x) / ddx(texel.x), ddy(y) / ddy(texel.y));
+    const float pixel = max(abs(unitsAcross.x), abs(unitsAcross.y));
     Washed washed = {};
     [loop]
     for (int front = 0; front < Fronts; ++front) {
@@ -371,8 +386,11 @@ Washed seaWaves(VertexOut input, Place place, float gx) {
         const float ay = y - place.land.y * carried;
         const float wobble = 0.12 * noisesAt(noise, x * 40.0 + sd, y * 52.0).z;
         const float bubbles = 0.62 - laceAt(lace, ax * 46.0, ay * 60.0 + sd, 2) * 2.4;
-        const float strands = max(max(1.0 - laceAt(lace, ax * 42.0 + sd + 1.8 * gx, ay * 52.0 + sd, 0) * 3.4,
-                                      0.82 - laceAt(lace, ax * 40.0 + sd * 2.0, ay * 50.0, 1) * 3.4), bubbles);
+        const float strands = max(1.0 - laceAt(lace, ax * 42.0 + sd + 1.8 * gx, ay * 52.0 + sd, 0) * 4.4,
+                                  0.7 - laceAt(lace, ax * 40.0 + sd * 2.0, ay * 50.0, 1) * 3.4);
+        const float2 bubble = texel - place.land * carried / unitsAcross;
+        const float froth = 1.0 - saturate(0.8 * laceAt(lace, bubble.x * 3.1 + sd, bubble.y * 4.0, 1) +
+                                           0.7 * laceAt(lace, bubble.x * 1.7, bubble.y * 2.2 + sd, 2));
         const float big = 0.5 + 0.28 * noisesAt(noise, ax * 13.0 + sd, ay * 17.0).y;
         const float broken = smoothstep(-3.1 - 0.5 * fine.y, -1.3, p);
         if (seconds < 0.0) {
@@ -384,16 +402,18 @@ Washed seaWaves(VertexOut input, Place place, float gx) {
             washed.shade = max(washed.shade, 0.30 * broken * smoothstep(-0.26, -0.04, e) * smoothstep(0.10, -0.02, e));
         }
         float white = 0.0;
-        if (e > -0.06) {
-            const float edged = e + wobble * 0.6;
+        if (e > -0.3) {
+            const float edged = e + wobble * 0.8;
             const float age = max(seconds, 0.0);
-            const float lead = broken * smoothstep(-0.02, 0.10, edged) * exp(-max(seconds - up * 0.75, 0.0) / 1.1) *
-                               (1.0 - smoothstep(0.22 + 0.22 * big, 0.75 + 0.6 * big, edged));
-            const float trail = broken * smoothstep(0.0, 0.2, edged) * (0.55 + 0.8 * big) *
-                                exp(-max(edged, 0.0) / (1.5 + 0.75 * age) - age / 2.6);
-            const float dense = max(lead * 1.12, min(trail, 0.82));
-            white = smoothstep(0.95 - dense, 1.30 - dense, strands * 0.92 + 0.08 * big) * min(1.0, dense * 4.0);
-            white = lead > 0.75 ? max(white, smoothstep(0.75, 1.05, lead) * (0.86 + 0.14 * strands)) : white;
+            const float lead = broken * smoothstep(-0.10 - 0.5 * pixel, 0.16 + pixel, edged) *
+                               exp(-max(seconds - up * 0.75, 0.0) / 1.1) *
+                               (1.0 - smoothstep(0.15 + 0.2 * big, 1.1 + 0.9 * big, edged));
+            const float trail = broken * smoothstep(0.0, 0.2, edged) * (0.5 + 0.8 * big) *
+                                exp(-max(edged, 0.0) / (1.7 + 0.4 * age) - age / 2.4 - 1.6 * wave.gone);
+            // Whole where it breaks, then bubbles with water between them, then threads.
+            white = max(smoothstep(0.0, 0.75, 1.5 * lead - (1.0 - froth)),
+                        0.85 * smoothstep(0.95, 1.45, strands + min(1.15 * trail, 0.85)) * min(1.0, 2.2 * trail));
+            washed.froth = max(washed.froth, froth * step(0.02, white));
         }
         if (seconds >= 0.0 && sw < reach + 0.1 && s > -1.5) {
             const float here = smoothstep(-0.03, 0.07, p - sw + wobble * 0.35);
@@ -456,13 +476,13 @@ float3 sea(VertexOut input, Place place, float3 still) {
     const float3 shallow = sand * float3(0.48, 0.76, 0.80) * (1.0 + 0.30 * net);
     float3 water = lerp(open, shallow, clear) * (1.0 + 0.055 * gx + 0.030 * gy + 0.23 * raised + 0.30 * min(washed.swell, 0.0));
     water += glint * float3(0.745, 0.784, 0.745) * sun * 0.8 * (0.35 + 0.65 * smoothstep(-0.5, -3.0, s)) +
-             washed.crest * float3(0.133, 0.204, 0.180) * hour;
+             washed.crest * float3(0.133, 0.204, 0.180) * hour + moonAt(input, place, float2(gx, gy)) * float3(0.52, 0.58, 0.66);
     water = lerp(land * float3(0.82, 0.90, 0.90) + thin, water, body);
     const float3 white = input.white.rgb;
     float3 colour = lerp(filmed, water, inWater);
     colour = lerp(colour, white * 0.965, 0.42 * washed.rim) + 0.157 * washed.rim * hour;
     colour *= 1.0 - washed.shade;
-    colour = lerp(colour, white * (0.95 + 0.04 * gx), min(washed.foam, 1.0) * (0.80 + 0.17 * smoothstep(0.5, 0.95, washed.foam)));
+    colour = lerp(colour, white * (0.85 + 0.2 * washed.froth + 0.03 * gx), 0.97 * min(washed.foam, 1.0));
     // Far up the beach and far out the picture is the finished one.
     return lerp(colour, still, max(smoothstep(-6.0, -7.4, s), smoothstep(4.6, 5.6, s)));
 }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <CoreMath.hpp>
+#include <MapDayLight.hpp>
 #include <MapLayeredTextures.hpp>
 #include <MapLayers.hpp>
 #include <MapSwitches.hpp>
@@ -27,10 +28,15 @@ public:
   // What `hours`, how much of each palette is shown, and the lamps after `seconds` say; at rest
   // without them.
   void apply(LayeredPush& push, std::span<const double> hours, std::optional<double> seconds) const;
+  // The same at a moment of the day.
+  void apply(LayeredPush& push, const MapDayLight& moment, std::optional<double> seconds) const;
 
 private:
+  // How lit it is, of its strength.
+  [[nodiscard]] float levelOf(std::size_t lamp, std::optional<double> seconds) const;
+
   glm::uvec4 ground_{0};
-  // Only its light, its top and its lamps' pictures.
+  // Only its pictures, and the top of each light.
   LayeredPush pictures_;
   std::vector<assets::MapLampLight> lamps_;
   // How lit each is, 0 to 1; none before the first update.

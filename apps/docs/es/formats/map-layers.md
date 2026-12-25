@@ -52,7 +52,17 @@ lo que se mueve y lo que cuelga por delante. Cada una de las otras horas es de u
 Sin `hours`, el suelo son los fondos con los que el mapa se dibuja de todos modos: lo que va encima (lo que tapa, las
 piezas, los planos, el agua) se añade a ellos.
 
-Un mapa con solo `day` se ve igual a todas las horas. Una hora se funde en la siguiente como en cualquier otro mapa.
+Un mapa con solo `day` se ve igual a todas las horas. Con una `picture` entera para alguna hora, una hora se funde en la
+siguiente como en cualquier otro mapa.
+
+Cuando todas las demás horas son `relight`, la luz sigue al reloj poco a poco mientras los mapas con vida estén
+encendidos: la luz del atardecer sube en la hora anterior a su comienzo y está completa una hora después, la de la noche
+también, y el amanecer pasa por la del atardecer, fría al principio y dorada al final. Las noches son algo más claras u
+oscuras según la luna, que tiene un ciclo de 16 días que empieza en luna llena y se ve en el agua abierta más cercana al
+jugador. De día pasan sombras de nubes por el suelo, hacia donde va el primer plano de `far` que se repite y se mueve,
+pero no sobre el suelo transparente ni con el cielo cubierto. Las reglas del juego siguen cambiando a las horas de
+siempre.
+Las sombras pintadas no giran.
 Donde se puede dar un número por hora (`strength`, `opacity`), la hora que no se nombra sigue como la anterior.
 
 ## Lo que tapa
@@ -77,10 +87,23 @@ aparta el nivel, de 0 a 1, y `speed` cuántas veces por segundo. Un mapa lleva c
 cambian por separado van en uno. `on: false` las deja apagadas; con `trigger`, están encendidas mientras ese disparador de
 la historia esté puesto.
 
+Donde la luz sigue al reloj, un grupo que de noche es al menos una décima más fuerte que de día se apaga al amanecer y se
+enciende al atardecer, una lámpara tras otra: el juego encuentra las lámparas en la imagen, manchas pequeñas y claras, y da
+a cada una su momento. Cualquier otro grupo arde todo el día, como un río de lava o un cristal.
+
 Con `apart: true` las imágenes de las horas van sin esas lámparas y el juego las suma enteras, `strength` veces: las líneas
 finas que brillan siguen nítidas sobre una imagen de luz pequeña, y una lámpara apagada no quita nada. Pon `strength` 0 en
 las horas en que está apagada. Arden, quietas, también con la vida del mapa apagada. `dwx validate` avisa de una que nunca
 se puede encender.
+
+### La luz sobre los personajes
+
+En un mapa renovado todos toman la luz del suelo que pisan: el dibujo de la hora en ese punto entre el del día, con las
+lámparas tan encendidas como se ven, leído en celdas de 8 píxeles. Es más azul y oscura lejos de las lámparas, cálida
+cerca de ellas, y nunca tan oscura que se pierda una cara; de día no cambia nada. Pasado el día,
+lo que estaba a la sombra se toma tan claro como la mayor parte del mapa. Un paquete no tiene que escribir nada.
+Un mapa sin capas que tenga un dibujo terminado para cada hora funciona igual. En un combate los modelos conservan la luz
+del original.
 
 ## Piezas
 
@@ -109,6 +132,21 @@ vuelve un rato después de que se vaya: peces, pájaros, cangrejos. Con `object`
 mueva, con lo que tapa. Un edificio que llega al crecer la ciudad, un cofre que desaparece, un ascensor. `unless` es lo
 contrario: la pieza se ve solo mientras ese sprite no está, como el suelo que un edificio deja vacío. Una pieza puede
 llevar las dos, de dos sprites. Ninguna cambia por dónde se camina.
+
+`jets` son los chorros de una fuente, que no tienen imagen: los hace el juego, y no se repiten nunca.
+
+```yaml
+jets:
+- {from: [360, 287], top: 269, lands: [5, 2.5]}
+- {from: [387, 270], top: 254, lip: [11, 6.5], falls_to: [387, 284], lands: [16, 9.5]}
+```
+
+`from` es la boquilla, `top` la fila hasta la que sube el agua y `lands` los radios del anillo donde cae, a lo ancho y a
+lo alto. Un chorro cae alrededor de su boquilla; uno con `lip`, los radios del borde de un tazón, se abre por encima de
+él y cae en un anillo alrededor de `falls_to`. Las ondas y las salpicaduras se quedan ahí. El agua se dibuja justo
+delante de su pieza, con la luz de la hora, y se ve cuando se ve la pieza; su `trigger` la abre y la cierra. Para poner
+algo delante del agua, que sea otra pieza, más cercana. Un mapa tiene 16 como mucho, y ninguno se ve con *Mapas con vida*
+apagado.
 
 ## Planos
 
@@ -165,7 +203,7 @@ del reloj común.
 
 ## Agua que corre
 
-`flows` mueve el agua pintada que no es plana: una cascada que baja, un remolino que gira. Las imágenes de cada hora
+`flows` mueve el agua que no es plana: una cascada que baja, un remolino que gira. Las imágenes de cada hora
 conservan esa agua pintada y quieta; con esto, el juego la dibuja otra vez encima, en movimiento. Un mapa tiene 16 como
 mucho.
 
@@ -175,19 +213,32 @@ flows:
   falls:
   - {picture: fall_1, box: [236, 144, 70, 114], speed: 100}
   whirls:
-  - {picture: whirl_1, centre: [695, 494], radius: [80, 65], eye: [694, 508], speed: 0.125}
+  - {centre: [695, 494], radius: [80, 65], eye: [694, 508], speed: 0.07}
 ```
 
 `mask` es una imagen con la forma del mapa, sin pérdida y con colores exactos: el rojo es dónde se ve el agua, con bordes
-suaves y nada donde algo está delante, y el verde es cuánta luz tiene ahí, 128 si es la de su imagen. Una cascada o un
+suaves y nada donde algo está delante, y el verde es cuánta luz tiene ahí una cascada, 128 si es la de su imagen. Una cascada o un
 remolino sin nada en la máscara es un error.
 
-Cada imagen es solo el agua, desenrollada de modo que su borde derecho sigue en el izquierdo, porque a lo largo es hacia
-donde va el agua. En una cascada eso es hacia abajo, y hacia abajo en la imagen es a lo ancho de la cascada, de izquierda
+La imagen de una cascada es solo su agua, desenrollada de modo que su borde derecho sigue en el izquierdo, porque a lo
+largo es hacia donde va el agua, hacia abajo, y hacia abajo en la imagen es a lo ancho de la cascada, de izquierda
 a derecha; `length` es cuántos píxeles de la cascada cubre, la altura de su `box` si se omite, y `speed` va en píxeles por
-segundo. En un remolino, a lo largo es una vuelta, en el sentido del reloj desde la derecha, y hacia abajo es desde `eye`,
-donde se ve el fondo del embudo, hasta el borde, cuyo centro es `centre` y cuyo tamaño a lo ancho y a lo alto es
-`radius`; `speed` va en vueltas por segundo, y un número menor que 0 lo gira al revés.
+segundo.
+
+Un remolino no tiene imagen. Las imágenes de las horas llevan su agua quieta y lisa, sin espiral pintada, y el juego hace
+con ella el embudo, la espuma y los brillos, así que tienen sus colores, sus sombras y sus lámparas. `centre` es el centro
+del borde, `radius` su tamaño a lo ancho y a lo alto, y `eye` donde se ve el fondo del embudo. `speed` va en vueltas por
+segundo en el borde, 0.25 como mucho, y un número menor que 0 lo gira al revés; cerca del fondo el agua va unas tres
+veces más rápido.
+
+Una cascada no se repite nunca: el juego corta su imagen en trozos tomados de cualquier parte y pone dos capas así una
+sobre otra, cada una a su paso, con ráfagas que llegan cuando quieren. Donde cae, el juego hace lo demás con la imagen de
+orilla de `water`: espuma que hierve y se aleja, anillos, gotas y bruma. Por eso una cascada tiene que acabar en esa agua,
+o salir del mapa: una que cae en suelo seco es un error, y las imágenes de las horas van sin espuma ni anillos pintados.
+
+Una cascada o un remolino lleva `object` y `unless` como una pieza, y se ve solo mientras lo digan: un manantial que
+empieza a correr, un molino que vuelve a girar. Se queda donde está pintado. Las piezas se dibujan encima, así que las
+imágenes de las horas llevan el agua, y una pieza con `unless` y el mismo número la tapa con lo que hay sin ella.
 
 Usan el mismo reloj que el agua, y se quedan quietas, como están pintadas, cuando la vida del mapa está apagada. La
 imagen de luz de una hora tiene que ser suave donde está la máscara, o las líneas pintadas a esa hora se quedan atrás.

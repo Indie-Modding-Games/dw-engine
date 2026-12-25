@@ -1,9 +1,11 @@
 #include <Renderer.hpp>
 #include <dwe/shaders/map_cover.hpp>
+#include <dwe/shaders/map_fall.hpp>
 #include <dwe/shaders/map_flow.hpp>
 #include <dwe/shaders/map_layers.hpp>
 #include <dwe/shaders/map_water.hpp>
 
+#include <map/MapLayeredFalls.hpp>
 #include <map/MapLayeredFlows.hpp>
 #include <map/MapLayeredPipelines.hpp>
 #include <map/MapLayeredQuads.hpp>
@@ -44,12 +46,19 @@ core::Result<MapLayeredPipelines> MapLayeredPipelines::create(Renderer& renderer
        .blend = rhi::BlendMode::PremultipliedAlpha,
        .name = "layered flows"},
       Pass::Scene);
+  auto falls = renderer.createPipeline(
+      {.spirv = shaders::MapFall,
+       .vertex = {.stride = sizeof(FallVertex), .attributes = fallAttributes()},
+       .depth = {},
+       .blend = rhi::BlendMode::PremultipliedAlpha,
+       .name = "layered falls"},
+      Pass::Scene);
   auto pieces = make(shaders::MapLayers, MapDepthTested, rhi::BlendMode::PremultipliedAlpha,
                      "layered pieces");
   auto cover = make(shaders::MapCover, MapDepthTested, rhi::BlendMode::Alpha, "layered cover");
   auto hiding =
       make(shaders::MapCover, MapDepthWritten, rhi::BlendMode::Alpha, "layered cover depth");
-  for (const auto* pipeline : {&base, &over, &water, &flows, &pieces, &cover, &hiding}) {
+  for (const auto* pipeline : {&base, &over, &water, &flows, &falls, &pieces, &cover, &hiding}) {
     if (!*pipeline) {
       return std::unexpected{pipeline->error()};
     }
@@ -58,6 +67,7 @@ core::Result<MapLayeredPipelines> MapLayeredPipelines::create(Renderer& renderer
                              .over = std::move(*over),
                              .water = std::move(*water),
                              .flows = std::move(*flows),
+                             .falls = std::move(*falls),
                              .pieces = std::move(*pieces),
                              .cover = std::move(*cover),
                              .coverDepth = std::move(*hiding)};

@@ -33,6 +33,8 @@ public:
   [[nodiscard]] LayeredTexture find(std::string_view name) const;
   // The index of the picture of each hour: the day's for those without one.
   [[nodiscard]] glm::uvec3 find(const assets::MapHourNames& names) const;
+  // The index of the ground of each hour.
+  [[nodiscard]] glm::uvec3 ground(const assets::MapLayers& layers) const;
 
 private:
   core::Result<void> add(const std::string& name, const assets::Image& image);

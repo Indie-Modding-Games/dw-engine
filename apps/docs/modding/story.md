@@ -253,6 +253,10 @@ if story.var(254) == 1 then
 end
 ```
 
+Improvement 6 is the option Island maps (`map_art`): 1 while the renewed maps are on. The answer changes as soon as the
+player changes the option, so ask it on the way in and never on the way out. In co-op the host decides: a guest gets the
+answer of the host's option when it joined, whichever drawings it sees.
+
 ## New game interview
 
 The opening asks the original's questions, whose last answer picks the first partner. A pack can ask its own instead
