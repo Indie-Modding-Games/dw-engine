@@ -21,6 +21,7 @@ struct DeviceCaps {
   bool graphicsQueue = true;
   bool swapchain = true;
   bool samplerAnisotropy = true;
+  bool shaderInt64 = true;
   bool descriptorIndexing = true;
   bool runtimeDescriptorArray = true;
   bool descriptorBindingPartiallyBound = true;
@@ -64,7 +65,7 @@ struct LayerFacts {
   std::string manifest;
 };
 
-enum class OsKind : std::uint8_t { Windows, Linux, MacOs };
+enum class OsKind : std::uint8_t { Windows, Linux, MacOs, Android };
 
 struct SystemFacts {
   OsKind os = OsKind::Linux;
@@ -86,7 +87,8 @@ struct SystemFacts {
 
 enum class Severity : std::uint8_t { Blocker, Warning, Info };
 
-enum class Fix : std::uint8_t { Driver, Hardware, Settings, Unknown };
+// NoKnownDriver: the maker's drivers seen so far all miss something; a later one might not.
+enum class Fix : std::uint8_t { Driver, Hardware, NoKnownDriver, Settings, Unknown };
 
 struct Reason {
   std::string code;
@@ -123,7 +125,16 @@ struct Diagnosis {
 // -1, 0 or 1, comparing dotted numbers part by part.
 [[nodiscard]] int compareVersions(std::string_view left, std::string_view right);
 
-enum class GpuFamilySupport : std::uint8_t { Unknown, NoVulkan, UpTo12, Full };
+// Insufficient: it has Vulkan, but the chip lacks something the renderer needs. NoKnownDriver: none
+// of its maker's drivers seen so far offers it all.
+enum class GpuFamilySupport : std::uint8_t {
+  Unknown,
+  NoVulkan,
+  UpTo12,
+  Insufficient,
+  NoKnownDriver,
+  Full
+};
 
 // What the GPU's family can reach on this system with its newest driver, from its name.
 [[nodiscard]] GpuFamilySupport familySupport(std::uint32_t vendorId, std::string_view name,

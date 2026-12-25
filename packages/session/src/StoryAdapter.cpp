@@ -76,6 +76,7 @@ core::Result<void> StoryAdapter::wire(const StorySectionRules& story,
   }
   scripts.dialogue()->setSpeakerHold([npcs = &parts_.npcs](std::int64_t speaker) {
     if (game::story::NpcOrders* orders = npcs->npcOrders()) {
+      orders->named(speaker);
       orders->holdOwner(speaker);
     }
   });
@@ -91,7 +92,11 @@ core::Result<void> StoryAdapter::wire(const StorySectionRules& story,
   if (auto started = scripts.startRunner(story, parts_.field.ports()); !started) {
     return started;
   }
-  return parts_.field.publishMotion();
+  return parts_.field.publishMotion([npcs = &parts_.npcs](std::int64_t character) {
+    if (game::story::NpcOrders* orders = npcs->npcOrders()) {
+      orders->named(character);
+    }
+  });
 }
 
 void StoryAdapter::followCapacity(const StorySectionRules& story) {

@@ -18,6 +18,9 @@ it. How it is built inside (sandbox, budgets, function and event registry) is in
 > registers' arithmetic, `partner_species`, the wide twins of the species and warp orders, `spawn_daily_item`), and
 > the story's item orders and reads take an [item's id](story.md#items-by-id) as well as the original's number. A mod
 > written for 1.6 keeps working.
+>
+> **Version 1.8.0 (2026-12-23).** The story's [figure orders](story.md#figures) and its
+> [whole view](story.md#whole-view) arrive. A mod written for 1.7 keeps working.
 
 ## The entry script
 
@@ -87,7 +90,7 @@ This part is written by the test `the Lua API page lists every game event and st
 `DWE_WRITE_API_DOC=1` it rewrites it.
 
 <!-- api-lua:generated -->
-API version: **1.7.0**. Each event's table: version 1.
+API version: **1.8.0**. Each event's table: version 1.
 
 | Event | Table fields, besides `version` |
 |---|---|

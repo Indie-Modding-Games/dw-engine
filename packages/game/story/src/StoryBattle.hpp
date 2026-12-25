@@ -78,6 +78,11 @@ public:
   // The entity a script id names: 0xFD the player, 0xFC the partner, an NPC by its script id;
   // nothing when no entity has it (script_value.c: scriptIdToEntityId).
   [[nodiscard]] virtual std::optional<std::int64_t> entityOf(std::int64_t scriptId) const = 0;
+  // The same for an enemy the story picked: it fights wherever a battle left it, so one that was
+  // sent off the map comes back to it (btl.c: handleBattleStart).
+  [[nodiscard]] virtual std::optional<std::int64_t> fighterOf(std::int64_t scriptId) {
+    return entityOf(scriptId);
+  }
   // The script id of the NPC the player last talked to or was touched by: the enemy of a battle
   // with none predefined (script_interp.c: callScriptSection keeps TALKED_TO_ENTITY, which
   // tamer.c: startBattle hands to btl.c: handleBattleStart); nothing when there is none.
@@ -132,6 +137,9 @@ private:
 
   core::Result<ScriptedBattle> enemies();
   void fightTalkedTo(ScriptedBattle& battle) const;
+  // The rest of the section, which puts its fight's setup back, will not run: the fixed fight's
+  // trigger and the predefined enemies go off here, or the next battle would take them for its own.
+  void dropSetup();
   TaskStep afterBattle(BattleOutcome outcome);
   TaskStep afterFlight(bool counted);
   [[nodiscard]] bool fixedFight() const;

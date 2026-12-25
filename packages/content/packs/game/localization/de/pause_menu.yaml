@@ -102,7 +102,7 @@ shop_job_bar: "Anwerbe-Balken"
 # Space after names: a name a text inserts gets a space when the text runs it into the next word (on by default).
 name_spacing: "Leerzeichen nach Namen"
 # Shop extras: the item's description under the list, how many of each the player has and the money the trade leaves
-# (off by default: the original's shop only shows the description with Pause).
+# (on by default; the original's shop only shows the description with Pause).
 shop_extras: "Laden-Extras"
 remember_chart_place: "Platz in der Tabelle merken"
 animated_icons: "Animierte Symbole"
@@ -322,7 +322,7 @@ roaming_rare_chance.percent_10: "10 %"
 roaming_rare_chance.percent_25: "25 %"
 roaming_rare_chance.percent_50: "50 %"
 choose_egg_after_lives_lost: "Ei wählen nach allen Leben"
-# Generous talk range: talking and reading signs reach a little further (off by default).
+# Generous talk range: talking and reading signs reach a little further (on by default).
 generous_talk: "Größere Sprechweite"
 # Extra toilets: a few more toilet booths where the partner can go (off by default).
 extra_toilets: "Mehr Toiletten"
@@ -367,7 +367,7 @@ help.game_speed: "Das ganze Spiel läuft doppelt oder viermal so schnell, die Ta
 help.auto_pause: "Verliert das Spielfenster den Fokus, pausiert das Spiel wie mit P (Start am Controller). Erneut drücken, um weiterzuspielen."
 help.battle_bits: "Ein gewonnener Kampf bringt so viel Mal die Bits (x1 ist die ursprüngliche Menge)."
 help.enemy_hp_bars: "Ein Lebensbalken über jedem Gegner, den ganzen Kampf lang, auch bei Pokalen. Aus: nur kurz nach einem Treffer."
-help.gym_sessions: "Ein Trainingsgerät trainiert so viele Einheiten am Stück. Es wartet, während du dich um deinen Partner kümmerst; es stoppt, wenn du abbrichst, weggehst oder dein Partner verletzt oder krank wird."
+help.gym_sessions: "Ein Trainingsgerät trainiert so viele Einheiten am Stück. Es fragt, wenn dein Partner etwas braucht; es stoppt, wenn du abbrichst, weggehst oder er müde, verletzt oder krank wird."
 help.quick_battle_start: "Ein Kampf im Gelände beginnt sofort, ohne Vorlauf. Pokale behalten ihren."
 help.shop_job_mode: "Verbessert: eine faire Kundenschlange und ein Feilsch-Bildschirm mit den Chancen jedes Preises. Original: die Preismenüs des Originals."
 help.battle_system: "Klassisch ist der Originalkampf. Folder: Du gibst deinem Partner Befehle und Haltungen, er nutzt nur befohlene Techniken. Gilt ab dem nächsten Kampf."

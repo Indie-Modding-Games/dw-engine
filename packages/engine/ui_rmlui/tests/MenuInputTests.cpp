@@ -263,7 +263,7 @@ TEST_CASE("the main menu opens the options over the title with the keyboard and 
   // hides the menu's box meanwhile.
   press(*ui, input, input::keys::Down);
   CHECK(ui->focusedElementId("main_menu") == "versus");
-  CHECK(ui->elementText("main_menu", "versus") == "Versus en línea");
+  CHECK(ui->elementText("main_menu", "versus") == "Combates 1 contra 1");
   press(*ui, input, input::keys::Down);
   CHECK(ui->focusedElementId("main_menu") == "multiplayer");
   press(*ui, input, input::keys::Down);

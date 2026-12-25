@@ -44,7 +44,8 @@ Una ruta nueva entra sola en el nivel `daily` del gate (todas las `route-*.yaml`
 - Lo que el juego echa a suertes va en pasos `when` o `script_if`, para que la ruta pase con cualquier tirada.
 - Una ruta que nace de un reporte F12 lleva su partida (`load_save:`, relativa a la ruta).
 - Una ruta puede empezar con unos ajustes dados (`settings:`, un settings.yaml relativo a la ruta), que se leen y
-  nunca se escriben; sin él la partida usa los valores por defecto y nunca toca los ajustes del jugador.
+  nunca se escriben; sin él la partida usa los valores por defecto y nunca toca los ajustes del jugador. Esos
+  archivos van en `packages/testing/autotest_settings/`: todo YAML dentro de `autotest/` es una ruta.
 - El código de salida es 0 si todo pasa, 2 si pasa pero se saltaron pasos `walk_to` o `wait`, y 1 si falla.
 
 ## Correr una

@@ -247,6 +247,89 @@ exits toward it. `dwx validate` (and `dwe-game --check-content`) gives as an err
 writes all of this at once ([New map](https://github.com/Indie-Modding-Games/dw-mapper/blob/main/docs/mapper.md#new-map)); the step by step is in
 [Adding a new map](../modding/new-maps.md).
 
+### Figures
+
+The optional key `figures` of a map's data puts solid things with a model of their own on it: a crate, a statue, a
+stone to push. They are not NPCs: they have no species, there is no limit of 8, and the original has none (`dwx` never
+writes the key).
+
+```yaml
+figures:
+  - id: crate_a                      # its name on this map, for the story and the saves
+    model: my_mod:figure/crate       # a static .glb, in world units with the origin at its foot
+    position: {x: 312, y: 0, z: 2183}
+    rotation: 2048                   # optional; 4096 is a full turn
+    radius: 160                      # the circle it blocks
+    section: 128                     # optional; the map script's section that runs on confirming in front of it
+    pace: 20                         # optional; map units a frame of the original (20 a second)
+    stays: true                      # optional; it is where it was left when the map is entered again
+```
+
+- The cells under a figure stop everyone, and follow it while it slides, with the way it still has to go. The story's
+  [figure orders](../modding/story.md#figures) move one only to where it fits; whoever stands on its way is put beside it.
+- **By default a figure goes home every time the map loads**, so leaving and coming back always starts a map again.
+  With `stays` it is where it was left, and the save keeps it (section `figures`), also while the pack is not mounted. If
+  there is a wall or another figure there now, it goes home.
+- In co-op the host says where the figures stand, for everyone ([free roam](../architecture/coop-free-roam.md)).
+
+#### One place, two maps
+
+A place with a map by day and another by night has the same figures on both when the second says whose they are:
+
+```yaml
+figures_of: my_mod:hall_day          # in the data of my_mod:hall_night, in place of `figures`
+```
+
+- They are the same figures: one that `stays` where it was pushed by day is there by night, in the save and in co-op
+  too, also with a player on each map. Their places are kept under the map that declares them.
+- Their sections are the numbers of the script of the map the player is on, so both scripts need them.
+- `dwx validate` wants a map of the same pack that declares `figures` and has no `figures_of` itself. The map that names
+  it has none of its own, not even from a patch (patch the one that declares them). The walls, exits and step cells of
+  both must match wherever a push or a ride can take a figure.
+- In the game, a map whose `figures_of` does not load has no figures, and their places are kept.
+
+#### Pushing a figure
+
+With `push` the player moves the figure by walking against it for half a second, with any device:
+
+```yaml
+    push:
+      steps: [{x: 0, z: 625}, {x: 625, z: 0}]   # how far one push takes it; the one he leans along is taken
+      section: 160                              # optional; the script's section that runs once it has landed
+```
+
+- It moves a whole step or not at all. The way must be free of walls, figures and characters.
+- It never lands on an exit or a step cell, nor where it would leave a player without a way to one.
+- The section runs in the game of the player who pushed, once he is free. If he leaves the map first it does not run, so
+  a puzzle also looks at its figures when the map is entered. Several steps that are all multiples of one length keep the
+  figures on a grid.
+
+#### Riding a figure
+
+With `ride` the player can sit on the figure and move it from there. The story decides when, with
+[`story.ride_figure`](../modding/story.md#figures), usually in the figure's own `section`:
+
+```yaml
+    hop: 250                                  # optional, with or without a ride: it moves in an arc this high
+    ride:
+      seat: {x: 0, y: -348, z: 130}           # from the figure's foot: up and ahead are negative, so this is behind it
+      clip: 12                                # optional; the player's clip up there
+      steps: [{x: 625, z: 1250}, {x: -625, z: 1250}]   # where he can take it, from where it stands
+      mark: my_mod:figure/mark                # drawn on every place it could go to
+      chosen: my_mod:figure/mark_chosen       # and on the one a confirm takes it to
+      section: 161                            # optional; the script's section that runs once it has landed
+```
+
+- The direction keys or the stick choose a place, confirm goes there and cancel gets off, beside the figure. With the
+  mouse walking, a click chooses a place and a second one goes there. The camera looks halfway to the chosen one.
+- It lands where a pushed figure could, but what is on the way does not matter: give it a `hop` to pass over others.
+  The marks are drawn on the ground, so a flat model will do.
+- The day goes on, the partner waits where it stands and the player's menu stays shut until he gets off. One player rides
+  a figure at a time, and nobody else pushes it meanwhile.
+- The ride ends when the map changes, a battle starts or one of the partner's scenes begins (a pile, falling asleep),
+  which finds him on the ground beside the figure. A game saved meanwhile loads with him there too. A script does not end
+  it: call `story.leave_figure()` before a walk.
+
 ### Entry flags
 
 Some things the original decides with lists of maps in its executable, which an added map is never in. Its entry in
@@ -290,9 +373,17 @@ npcs:                            # by position in the list, from 0
     waypoints: []
 npcs_add:                        # whole NPCs, after the data's
   - {type_id: 1, script_id: 16, position: {x: 0, y: 0, z: 0}, ...}   # all the keys of `npcs`
+figures_add:                     # whole figures, after the data's
+  - {id: crate_a, model: my_mod:figure/crate, position: {x: 312, y: 0, z: 2183}, radius: 160}
 objects:
   sprites:   [{index: 0, clut: 3}]
   instances: [{index: 2, flag: 1}]
+  sprites_add:                   # whole sprites, after the data's
+    - {tex_x: 256, tex_y: 0, width: 64, height: 64, position: {x: 450, y: 0, z: -1060}, clut: 20, transparency: 1}
+  instances_add:                 # whole instances; `sprite` 0 is the first of this patch's sprites_add
+    - {frames: [{sprite: 0, time: 12}, {sprite: -2, time: 12}], x: 480, y: 260, flag: 1}
+door_turns:                      # how the story turns a door of the map's set
+  - {index: 0, movement: hinge, amount: 1056}
 collision:
   cells:                         # rectangles of cells with a raw value
     - {column: 40, row: 50, width: 3, height: 2, value: 128}
@@ -308,6 +399,18 @@ collision:
   are applied; the map holds at most 8 in all. Several patches add in stack order. A mod that removes NPCs still
   brings the whole map `data` (the [mapper](https://github.com/Indie-Modding-Games/dw-mapper/blob/main/docs/mapper.md#edit) saves it that way on its own). An added
   NPC appears like the others: when a story section makes it appear with `story.spawn_npc`.
+- **`figures_add`** puts whole [figures](#figures) after the data's; an `id` the map already has is an error.
+- **`sprites_add` and `instances_add`** put whole sprites and instances (all the keys of the data's) after the data's.
+  The frames of an added instance count sprites from the first of the same patch's `sprites_add`, so two packs can add
+  to one map without knowing each other; a sprite the patch does not add is an error. The pixels come from the pack's
+  own `texture8` or `texture4` pages of that map, on a VRAM page no other entry uses. The place of an added instance,
+  the one `story.set_obj_visibility` takes, is after the data's and those of the patches below.
+- **`door_turns`** says how `story.rotate_3d_object` moves a door of the map's set whose model the original never turns
+  (without it, such a door stays still): `index` in the set, `movement` (`hinge` round its own upright axis, `lift`,
+  `slide_x`, `slide_z`) and `amount`, how far a turn toward 1 takes it (4096 is a full turn for a hinge, map units for
+  the rest). It keeps the original's pace. The base's doors need none: each model already has its movement. A turned door
+  is back in its place when the map is entered again, as in the original: a story that leaves it open turns it in the
+  section that runs on entering.
 - **Collision** is given whole in `collision.grid` (with the shape of the data's `collision`) or by rectangles in
   `collision.cells` (column and row of the first cell, `width` and `height` 1 by default, and the raw value: 0 free,
   bit `0x80` blocked, another a trigger). Rectangles are applied after the grid, in order. A patch's grid

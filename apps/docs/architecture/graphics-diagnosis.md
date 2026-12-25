@@ -40,7 +40,7 @@ graphics card" under a named adapter, "integrated card" under "dedicated card un
 | `no-vendor-driver` | An adapter with no Vulkan driver (Linux: `nouveau`, no driver) | driver | Install the driver |
 | `out-of-memory` | `VK_ERROR_OUT_OF_*_MEMORY` at start | settings | Close programs, Performance preset |
 | `device-lost` | `VK_ERROR_DEVICE_LOST` at start or in the first seconds | driver | Update, clean install, no overclock |
-| `vulkan-too-old` | The card reports Vulkan 1.0 or 1.1 | driver or hardware by family | Update the driver, or the card cannot |
+| `vulkan-too-old` | The card reports Vulkan 1.0 or 1.1 | driver, hardware or `no-known-driver` by family | Update the driver, or the card cannot |
 | `missing-features` | Vulkan 1.2 without the compatible path's features | driver or hardware | Same |
 | `instance-failed`, `device-failed` | `VK_ERROR_INCOMPATIBLE_DRIVER`, `VK_ERROR_INITIALIZATION_FAILED` and others | driver | Clean driver install, close overlays |
 | `virtual-machine` | DMI vendor/product or a virtual adapter | settings | 3D acceleration, play on the host |
@@ -74,6 +74,54 @@ legacy driver, whose Vulkan version is not published (unknown: the advice says "
 
 Overlay layers come from their manifests and from other engines' workarounds; drivers' own helper layers (NVIDIA
 Optimus, Mesa device select) are not reported.
+
+## Phones (checked 2026-12-23)
+
+On Android the driver comes with the system, so the only fix a player has is a system update, and the check reads
+nothing but Vulkan. The features every path needs are one list, `packages/engine/rhi/src/RequiredFeatures.hpp`: the
+device selection, the facts and the diagnosis walk it. A Vulkan 1.1 phone never runs the game; a 1.2 one does with
+both extensions of the compatible path, but only about 50 of the 1422 reports with Vulkan 1.2 or newer stop at 1.2.
+
+Each row is a report of vulkan.gpuinfo.org and a case of `rhi/tests/PhoneDevicesTest.cpp`. The Android version may be
+a custom system, and the driver a replaced one.
+
+| GPU | Phone | Android | Vulkan / driver | Runs | Fix | Report |
+|---|---|---|---|---|---|---|
+| Adreno 610 | OPPO CPH2565 | 15 | 1.1 / 512.615.92 | no: Vulkan 1.1 | none known | [54427](https://vulkan.gpuinfo.org/displayreport.php?id=54427) |
+| Adreno 619 | HONOR RBN-NX3 | 14 | 1.1 / 512.530.0 | no: Vulkan 1.1 | none known | [54229](https://vulkan.gpuinfo.org/displayreport.php?id=54229) |
+| Adreno 619 | motorola moto g85 5G | 16 | 1.3 / 512.762.45 | no: `shaderInt64` | none known | [49390](https://vulkan.gpuinfo.org/displayreport.php?id=49390) |
+| Adreno 642L | samsung SM-A528B | 17 | 1.1 / 512.530.0 | no: Vulkan 1.1 | none known | [53290](https://vulkan.gpuinfo.org/displayreport.php?id=53290) |
+| Adreno 650 | OnePlus IN2021 | 13 | 1.1 / 512.502.0 | no: Vulkan 1.1 | none known | [54269](https://vulkan.gpuinfo.org/displayreport.php?id=54269) |
+| Adreno 660 | samsung SM-G998W | 15 | 1.1 / 512.530.0 | no: Vulkan 1.1 | none known | [54496](https://vulkan.gpuinfo.org/displayreport.php?id=54496) |
+| Adreno 725 | Xiaomi 23049PCD8G | 16 | 1.1 / 512.615.95 | no: Vulkan 1.1 | system update | [49420](https://vulkan.gpuinfo.org/displayreport.php?id=49420) |
+| Adreno 725 | Xiaomi 23049PCD8G | 15 | 1.3 / 512.762.36 | yes, 1.3 | – | [43617](https://vulkan.gpuinfo.org/displayreport.php?id=43617) |
+| Adreno 730 | samsung SM-S711W | 16 | 1.1 / 512.615.103 | no: Vulkan 1.1 | system update | [54185](https://vulkan.gpuinfo.org/displayreport.php?id=54185) |
+| Adreno 730 | Xiaomi 22081212C | 17 | 1.3 / 512.762.49 | yes, 1.3 | – | [54222](https://vulkan.gpuinfo.org/displayreport.php?id=54222) |
+| Adreno 740 | OnePlus CPH2585 | 16 | 1.3 / 512.676.1 | no: `shaderInt64` | system update | [54475](https://vulkan.gpuinfo.org/displayreport.php?id=54475) |
+| Adreno 750 | samsung SM-S928B | 17 | 1.3 / 512.762.1 | yes, 1.3 | – | [53683](https://vulkan.gpuinfo.org/displayreport.php?id=53683) |
+| Mali-G52 | vivo V2333 | 16 | 1.1 / 32.1.0 | no: Vulkan 1.1 | none | [53741](https://vulkan.gpuinfo.org/displayreport.php?id=53741) |
+| Mali-G52 | Xiaomi 25078PC3EE | 15 | 1.3 / 49.1.0 | no: descriptor indexing | none | [54243](https://vulkan.gpuinfo.org/displayreport.php?id=54243) |
+| Mali-G57 | motorola moto g77 | 16 | 1.3 / 38.1.0 | no: `shaderInt64` | system update | [54319](https://vulkan.gpuinfo.org/displayreport.php?id=54319) |
+| Mali-G57 | Xiaomi 25040RP0AC | 16 | 1.3 / 54.1.0 | yes, 1.3 | – | [54215](https://vulkan.gpuinfo.org/displayreport.php?id=54215) |
+| Mali-G68 | samsung SM-M176B | 17 | 1.3 / 38.1.0 | no: `shaderInt64` | system update | [54439](https://vulkan.gpuinfo.org/displayreport.php?id=54439) |
+| Mali-G68 | samsung SM-A346M | 17 | 1.3 / 49.1.0 | yes, 1.3 | – | [54109](https://vulkan.gpuinfo.org/displayreport.php?id=54109) |
+| Mali-G76 | samsung SM-G973F | 16 | 1.1 / 38.1.0 | no: Vulkan 1.1 | none known | [47240](https://vulkan.gpuinfo.org/displayreport.php?id=47240) |
+| Mali-G710 | OnePlus OPD2203 | 16 | 1.1 / 32.1.0 | no: Vulkan 1.1 | system update | [52734](https://vulkan.gpuinfo.org/displayreport.php?id=52734) |
+| Mali-G710 | Google Pixel Fold | 17 | 1.4 / 54.3.0 | yes, 1.4 | – | [53966](https://vulkan.gpuinfo.org/displayreport.php?id=53966) |
+| Mali-G715 | Xiaomi 23078PND5G | 16 | 1.3 / 38.1.0 | no: `shaderInt64` | system update | [51862](https://vulkan.gpuinfo.org/displayreport.php?id=51862) |
+| Mali-G715 | Google Pixel 9 | 17 | 1.4 / 54.3.0 | yes, 1.4 | – | [51222](https://vulkan.gpuinfo.org/displayreport.php?id=51222) |
+| Xclipse 530 | samsung SM-A376U1 | 16 | 1.3 / 24.0.533 | yes, 1.3 | – | [50343](https://vulkan.gpuinfo.org/displayreport.php?id=50343) |
+| Xclipse 940 | samsung SM-S921B | 17 | 1.3 / 25.3.3 | yes, 1.3 | – | [53986](https://vulkan.gpuinfo.org/displayreport.php?id=53986) |
+| PowerVR GE8320 | LUNA T10 | 12 | 1.1 / 1.386.1368 | no: Vulkan 1.1 | none | [54463](https://vulkan.gpuinfo.org/displayreport.php?id=54463) |
+| PowerVR GE8322 | Mobicel Spectra_J2 | 15 | 1.3 / 1.598.191 | no: descriptor indexing | none | [54332](https://vulkan.gpuinfo.org/displayreport.php?id=54332) |
+| PowerVR BXM-8-256 | motorola moto g73 5G | 16 | 1.1 / 1.473.1398 | no: Vulkan 1.1 | unknown | [54280](https://vulkan.gpuinfo.org/displayreport.php?id=54280) |
+| PowerVR CXTP-48-1536 | Google Pixel 11 Pro | 17 | 1.4 / 1.677.310 | yes, 1.4 | – | [54199](https://vulkan.gpuinfo.org/displayreport.php?id=54199) |
+
+Families whose drivers seen so far all miss something (fix `no-known-driver`: a later one could change it, so the player
+is not told that nothing ever will): Adreno 2xx to 6xx, Mali-T, Mali-G31, G51, G71, G72 and G76. Families that lack
+descriptor indexing even with a Vulkan 1.3 driver (fix `hardware`): Mali-G52 and PowerVR GE8xxx.
+
+Block compression never decides: the only BC7 texture has an RGBA8 copy.
 
 ## Trying it
 

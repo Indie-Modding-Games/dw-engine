@@ -10,6 +10,8 @@
 #include <map>
 #include <utility>
 
+#include "care/field/BinReach.hpp"
+
 namespace dwe::app {
 
 void CareBins::load(const assets::VirtualFileSystem& files, session::PoopCareAdapter& care) {
@@ -63,7 +65,7 @@ const game::carer::TrashBin* CareBins::nearest(std::string_view mapId, glm::vec3
   const game::carer::TrashBin* found = nullptr;
   float nearest = reach;
   for (const game::carer::TrashBin& bin : bins_) {
-    const float distance = flatDistance(player, binCentre(bin));
+    const float distance = distanceToBin(bin, player);
     if (bin.on(mapId) && distance <= nearest) {
       nearest = distance;
       found = &bin;

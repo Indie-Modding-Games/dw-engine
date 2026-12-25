@@ -25,6 +25,7 @@ void beginTransforms(Field& field) {
     }
   }
   field.npcs().walk().beginTick();
+  field.stage().figures().beginTick();
 }
 
 std::optional<scene::Pose> glidePose(const FrameGlide& glide, const Transform& transform,

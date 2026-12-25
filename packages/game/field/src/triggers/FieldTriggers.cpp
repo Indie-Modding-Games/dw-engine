@@ -114,6 +114,11 @@ void FieldTriggers::checkConfirm() {
       field_->transition().mapChangePending()) {
     return;
   }
+  const CharacterState player = field_->actors().host().state();
+  if (const FigureOnMap* faced = field_->stage().figures().faced(player.position, player.yaw)) {
+    events_.confirm(faced->figure.section);
+    return;
+  }
   const std::int32_t value = talk_.confirmCell();
   if (value == 0) {
     return;

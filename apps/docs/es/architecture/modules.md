@@ -181,6 +181,10 @@ imagen decodificada) sigue siendo del host hasta su release; una llamada que fal
 `UiDesc` que la app pasa a `ui::createUi`, es dueño de ellas y del estado sobre el que corren (`HostState`), y vive
 más que el backend.
 
+Una referencia de imagen es un asset de los packs o `glyph/...`, una tecla o un botón de mando que dibuja el propio
+motor: el backend la arma con el `symbol` de `prompt_glyph` y la carga como cualquier otra imagen (las formas están en
+`UiGlyphArt.hpp`).
+
 El backend llega a las tablas por `ui::UiHost` (`UiHost.hpp`), una vista C++ por tabla que vuelve a convertir los
 valores simples en `Result`, textos y vectores, así que su código se lee como antes:
 
@@ -207,7 +211,7 @@ desde los de la plataforma. El arrastre con el dedo y la inercia sobre una lista
 
 ### El header C {#c-header}
 
-`packages/ui_backend` guarda la ABI C entre el host y un backend de UI: `dwe_ui_backend.h` (ABI 1.5, `DWE_UI_ABI`), que
+`packages/ui_backend` guarda la ABI C entre el host y un backend de UI: `dwe_ui_backend.h` (ABI 1.6, `DWE_UI_ABI`), que
 incluye la mitad del host `dwe_ui_host.h`, y `dwe_ui_types.h`, las claves, los tipos de valor y de entrada y los
 descriptores del contrato, que el `dwe_ui_contract.h` generado incluye en vez de definirlos. Los tres son C99 simple que
 cualquier módulo, en C o C++, puede incluir; el target `dwe::ui_backend_abi` solo añade su carpeta. El lado del host es
@@ -229,7 +233,7 @@ claves de texto, los enums, los assets y los números enteros y de punto fijo co
 conjunto de ids de la entrada (`dwe_ui_entry_sets::value_set`), y una clave de texto y un asset son ids que da el host
 (`id_of`, `id_text`). Un valor que no cabe en su tipo cruza tal cual, y cualquier otro backend recibe textos y doubles
 como antes. La ABI 1.4 añade `texture_create_mipmapped` a la tabla de gráficos; con un host cuya tabla acaba antes se
-usa `texture_create`. La ABI 1.5 añade las acciones del mapa del mundo a las de entrada. Cada struct empieza por su `size`, así que una versión menor solo añade al final.
+usa `texture_create`. La ABI 1.5 añade las acciones del mapa del mundo a las de entrada, y la 1.6 la cuarta casilla de técnica del combate. Cada struct empieza por su `size`, así que una versión menor solo añade al final.
 `dwe_ui_backend_c99_tests` compila el header como C99 en los dos perfiles y comprueba sus tamaños y offsets. El
 generador falla si los tipos de valor y de entrada que nombra no coinciden con `dwe_ui_types.h`.
 

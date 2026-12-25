@@ -134,9 +134,9 @@ net::Bytes lobbyBefore(std::size_t version) {
 
 } // namespace
 
-TEST_CASE("the co-op messages are byte for byte what protocol 26 wrote, and read back") {
+TEST_CASE("the co-op messages are byte for byte what protocol 27 wrote, and read back") {
   checkRelease<coop::MessageTraits>(
-      "coop-v26.txt", coop::samples::sampleMessages(),
+      "coop-v27.txt", coop::samples::sampleMessages(),
       [](const auto& m) { return coop::encode(m); }, [](auto bytes) { return coop::decode(bytes); },
       [](const coop::Message& message) { return message; }, true);
 }

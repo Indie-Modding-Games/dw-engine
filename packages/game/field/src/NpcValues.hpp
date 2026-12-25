@@ -91,12 +91,20 @@ struct NpcPose {
   bool operator==(const NpcPose&) const = default;
 };
 
+// Another player of a co-op game on the map; no enemy notices one still `arriving`.
+struct OtherPlayerSpot {
+  GroundSquare square;
+  bool arriving = false;
+};
+
 struct NpcSurroundings {
   GroundSquare player;
   GroundSquare partner;
-  std::vector<GroundSquare> otherPlayers;
+  std::vector<OtherPlayerSpot> otherPlayers;
   // Whether the player moves freely (TAMER_STATE 0): only then does an NPC's touch count.
   bool playerFree = false;
+  // Whether the map is still fading in: the player may already move, but does not see it yet.
+  bool fadingIn = false;
 };
 
 // The first entity instance an NPC takes: 0 is the player and 1 the partner (overworld.c:

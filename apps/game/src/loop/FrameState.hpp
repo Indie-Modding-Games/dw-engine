@@ -19,6 +19,8 @@ struct FrameState {
   bool focusLost = false;
   // Whether the player asked for a screenshot this frame (screenshot).
   bool screenshotAsked = false;
+  // Whether the player is writing in a text field: the letters are text.
+  bool typing = false;
   double frameSeconds = 0.0;
   int ticks = 0;
   double gameSeconds = 0.0;

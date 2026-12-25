@@ -32,6 +32,11 @@ bool FieldHolds::tick(float seconds, bool wasFollowing) {
   if (script_) {
     field_->actors().host().input().confirm = false;
     tickScripted(seconds);
+    // A care scene the script cut into still gets its walk done: the scene ends and the script,
+    // which may be waiting for what comes after it, goes on.
+    if (care_) {
+      field_->actors().care().tick(seconds);
+    }
     return true;
   }
   if (care_) {
@@ -43,7 +48,7 @@ bool FieldHolds::tick(float seconds, bool wasFollowing) {
     tickItemHold(seconds, wasFollowing);
     return true;
   }
-  return false;
+  return field_->stage().ride().tick(seconds);
 }
 
 void FieldHolds::holdForScript(bool held) {
@@ -72,6 +77,7 @@ void FieldHolds::holdForScript(bool held) {
     // tamer.c and partner.c start their own clips again: a script's clip no longer carries them.
     registry.remove<ClipRootMotion>(bodies_->player);
     registry.remove<ClipRootMotion>(bodies_->partner);
+    field_->stage().ride().sit();
     // The NPCs the script drove stop gliding; one whose script animation is over (setActiveAnim
     // back to 0) is the NPCs' own again, and one still on its animation keeps it, as
     // NPC_ACTIVE_ANIM stays in the original until a script sets it back.
@@ -122,6 +128,10 @@ void FieldHolds::holdForCare(bool held, CareClock clock) {
   }
   care_ = held;
   field_->actors().care().stop();
+  if (held) {
+    // The scene has the two of them on the ground.
+    field_->stage().ride().dismount();
+  }
   if (!held && !script_) {
     // partner.c: setCameraFollowPlayer.
     field_->stage().camera().release();

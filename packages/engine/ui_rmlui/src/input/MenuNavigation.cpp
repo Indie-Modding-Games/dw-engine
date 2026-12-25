@@ -75,7 +75,7 @@ void MenuNavigation::step(NavCommand command, Rml::Context& context, Documents& 
   if (modal->element->callHandler("on_action", std::string{actionName(command)})) {
     // The document moves its own cursor, so a move sounds whenever it takes one.
     if (!pressed && sounds) {
-      queue.cue(UiCue::Move);
+      soundMove(queue);
     }
     return;
   }
@@ -84,7 +84,7 @@ void MenuNavigation::step(NavCommand command, Rml::Context& context, Documents& 
     context.ProcessKeyDown(*key, 0);
     context.ProcessKeyUp(*key, 0);
     if (!pressed && sounds && context.GetFocusElement() != before) {
-      queue.cue(UiCue::Move);
+      soundMove(queue);
     }
   } else if (command == NavCommand::Cancel || command == NavCommand::Menu) {
     documents.hide(modal->element->name());
@@ -92,9 +92,16 @@ void MenuNavigation::step(NavCommand command, Rml::Context& context, Documents& 
   // A tab step that the document does not take does nothing: a page without tabs ignores it.
 }
 
+void MenuNavigation::soundMove(CommandQueue& queue) {
+  if (!std::exchange(movedThisTick, true)) {
+    queue.cue(UiCue::Move);
+  }
+}
+
 void MenuNavigation::tick(const HostInput& input, double seconds, Rml::Context& context,
                           Documents& documents, CommandQueue& queue) {
   capturedThisTick = false;
+  movedThisTick = false;
   if (input.deviceInUse() != device) {
     device = input.deviceInUse();
     documents.forEachVisible(

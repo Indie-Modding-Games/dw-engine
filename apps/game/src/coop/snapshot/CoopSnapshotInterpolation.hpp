@@ -31,6 +31,8 @@ struct PresentedCoopWorld {
   std::vector<PresentedCoopEntity> entities;
   // Snapshot::npcsWhole.
   bool npcsWhole = false;
+  // Who rides the map's figures, as the newest word has it.
+  std::vector<game::coop::FigureSeat> riders;
 };
 
 // The host's snapshots as a guest draws them (#354): every entity on a track of its own

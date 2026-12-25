@@ -35,6 +35,8 @@
 #include <utility>
 #include <vector>
 
+#include "map/MapFiguresOf.hpp"
+
 namespace dwe::assets {
 
 namespace {
@@ -273,6 +275,18 @@ core::Result<void> checkAddedMaps(const VirtualFileSystem& fileSystem, const Ass
   return {};
 }
 
+// A map that shares another's figures, checked at its own data: only the text of the few that have
+// the key is read again with that map.
+core::Result<void> checkSharedFigures(const VirtualFileSystem& fileSystem, const AssetId& id,
+                                      std::span<const std::byte> bytes) {
+  const std::optional<std::string> mapId = mapIdOfAsset(id);
+  const std::string_view text{reinterpret_cast<const char*>(bytes.data()), bytes.size()};
+  if (!mapId || isMapPatchId(id) || !text.contains(FiguresOfKey)) {
+    return {};
+  }
+  return checkFiguresOf(fileSystem, *mapId);
+}
+
 using ComposedTables = std::vector<std::pair<AssetId, const TableKind*>>;
 
 const TableKind* kindOf(const ComposedTables& tables, const AssetId& id) {
@@ -377,6 +391,10 @@ std::vector<ContentProblem> checkContent(const VirtualFileSystem& fileSystem,
     if (auto added = checkAddedMaps(fileSystem, id); !added) {
       return ContentProblem{
           .id = id, .file = pathText(source->file), .message = added.error().message};
+    }
+    if (auto shared = checkSharedFigures(fileSystem, id, *bytes); !shared) {
+      return ContentProblem{
+          .id = id, .file = pathText(source->file), .message = shared.error().message};
     }
     return std::nullopt;
   };

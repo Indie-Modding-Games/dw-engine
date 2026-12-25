@@ -32,10 +32,11 @@ constexpr std::array Presses{NavCommand::Confirm,
                              NavCommand::MapSearch,
                              NavCommand::MapLegend,
                              NavCommand::MapFriend,
-                             NavCommand::MapBack};
+                             NavCommand::MapBack,
+                             NavCommand::BattleSlot4};
 
 // The action of each step, in the order of NavCommand.
-constexpr std::array<std::string_view, 30> Actions{
+constexpr std::array<std::string_view, 31> Actions{
     "nav_up",
     "nav_down",
     "nav_left",
@@ -66,8 +67,9 @@ constexpr std::array<std::string_view, 30> Actions{
     "map_legend",
     "map_friend",
     "map_back",
+    "battle_slot_4",
 };
-static_assert(static_cast<std::size_t>(NavCommand::MapBack) + 1 == Actions.size());
+static_assert(static_cast<std::size_t>(NavCommand::BattleSlot4) + 1 == Actions.size());
 
 } // namespace
 

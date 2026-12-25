@@ -3,10 +3,12 @@
 #include <CoreLog.hpp>
 #include <FieldGrid.hpp>
 
+#include <chrono>
 #include <utility>
 
 #include "coop/snapshot/CoopSnapshot.hpp"
 #include "coop/world/CoopHostWorldState.hpp"
+#include "coop/world/CoopRiders.hpp"
 
 namespace dwe::app {
 
@@ -21,8 +23,8 @@ constexpr float HeldPartnerReach = 2000.0F;
 
 // Where the state says its guest stands, when it is newer than the last and not from before the
 // host moved it.
-void noteWhereabouts(CoopHostRoaming& roaming, coop::PlayerId from,
-                     const coop::PlayerState& state) {
+void noteWhereabouts(CoopHostRoaming& roaming, coop::PlayerId from, const coop::PlayerState& state,
+                     net::Millis now) {
   // Moved by the host to another map: what it reports from the old one says nothing of where.
   const auto moved = roaming.movedEpoch.find(from);
   const bool stale = moved != roaming.movedEpoch.end() && moved->second != state.epoch;
@@ -34,10 +36,14 @@ void noteWhereabouts(CoopHostRoaming& roaming, coop::PlayerId from,
                 static_cast<std::int32_t>(state.sequence - known->second.sequence) <= 0)) {
     return;
   }
+  const bool stayed = known != roaming.whereabouts.end() && known->second.mapId == state.mapId &&
+                      known->second.arrivedAt.has_value();
+  const net::Millis arrivedAt = stayed ? *known->second.arrivedAt : now;
   roaming.whereabouts[from] = {.sequence = state.sequence,
                                .mapId = state.mapId,
                                .away = state.away,
-                               .fighting = state.fighting};
+                               .fighting = state.fighting,
+                               .arrivedAt = arrivedAt};
   if (state.away) {
     roaming.states[from] = state;
   }
@@ -46,7 +52,10 @@ void noteWhereabouts(CoopHostRoaming& roaming, coop::PlayerId from,
 // The authority's verdict on a state, logged once per run of the same verdict.
 coop::StateVerdict judge(CoopHostWorldState& s, coop::PlayerId from, const coop::PlayerState& state,
                          net::Millis now) {
-  const coop::StateVerdict verdict = s.authority.accept(from, state, now);
+  const bool taken =
+      state.riding && coopRiddenByOther(s, from, coopFiguresMapOn(s, state.mapId), *state.riding);
+  const coop::StateVerdict verdict = s.authority.accept(
+      from, state, now, taken ? coop::FigureSeatHeld::ByOther : coop::FigureSeatHeld::No);
   const auto last = s.bodies.verdicts.find(from);
   if (verdict != coop::StateVerdict::Accepted &&
       (last == s.bodies.verdicts.end() || last->second != verdict)) {
@@ -70,8 +79,10 @@ void showHeld(game::field::Field& field, coop::PlayerId id, const CoopOwnerHeld&
   }
   std::optional<game::field::CharacterState> at;
   if (held.partner && partnerPose) {
+    // A rider's waits where he got on, however far the figure goes.
     const auto body = field.actors().guests().player(id);
-    if (body && glm::distance(body->position, partnerPose->position) <= HeldPartnerReach) {
+    if (body && (field.stage().riders().figureUnder(id) ||
+                 glm::distance(body->position, partnerPose->position) <= HeldPartnerReach)) {
       at = partnerPose;
     }
   }
@@ -125,6 +136,7 @@ void placeBody(CoopHostWorldState& s, game::field::Field& field, coop::PlayerId 
     out.push_back({.to = id, .message = std::move(*correction)});
   }
   forgetTracks(s, id);
+  s.roaming.states.erase(id);
   showHeld(field, id, {});
   (void)field.actors().guests().drive(id, std::nullopt);
   s.bodies.placed.insert(id);
@@ -144,6 +156,7 @@ bool correctBody(CoopHostWorldState& s, game::field::Field& field, coop::PlayerI
                    static_cast<float>(correction->z)};
   back.motion = scene::Motion::Idle;
   forgetTracks(s, id);
+  s.roaming.states.erase(id);
   showHeld(field, id, {});
   (void)field.actors().guests().drive(id, back);
   out.push_back({.to = id, .message = std::move(*correction)});
@@ -162,12 +175,33 @@ void driveBody(CoopHostWorldState& s, game::field::Field& field, coop::PlayerId 
            partnerAt(s.bodies, id, mapId, now));
   if (const auto pose = track->second.sample(now)) {
     const game::field::CharacterState driven = fieldStateOf(*pose);
-    // The host's map is the judge of where a body can stand: a pose in a wall is not taken.
-    if (game::field::fitsOnGrid(field.terrain().collision(), driven.position,
+    // The host's map is the judge of where a body can stand: a pose in a wall is not taken, but for
+    // a rider's, whose figure is solid.
+    if (field.stage().riders().figureUnder(id) ||
+        game::field::fitsOnGrid(field.terrain().collision(), driven.position,
                                 field.rules().player.radius)) {
       (void)field.actors().guests().drive(id, driven);
     }
   }
+}
+
+// Whether the guest is still coming in on its own screen: its map's fade, then the grace the field
+// gives every player before an enemy notices it.
+bool stillArriving(const CoopHostWorldState& s, const game::field::Field& field, coop::PlayerId id,
+                   net::Millis now) {
+  const game::field::FieldRules& rules = field.rules();
+  const auto where = s.roaming.whereabouts.find(id);
+  if (!rules.npc.tracking) {
+    return false;
+  }
+  if (where == s.roaming.whereabouts.end() || !where->second.arrivedAt ||
+      where->second.mapId != field.terrain().mapId()) {
+    return true;
+  }
+  const float fade =
+      static_cast<float>(rules.transition.fadeInFrames) * rules.transition.frameSeconds;
+  const std::chrono::duration<float> wait{fade + rules.npc.tracking->arrivalGraceSeconds};
+  return now - *where->second.arrivedAt < wait;
 }
 
 void tickBody(CoopHostWorldState& s, game::field::Field& field, coop::PlayerId id,
@@ -184,6 +218,7 @@ void tickBody(CoopHostWorldState& s, game::field::Field& field, coop::PlayerId i
     }
     return;
   }
+  field.actors().guests().setArriving(id, stillArriving(s, field, id, now));
   if (!s.bodies.placed.contains(id)) {
     placeBody(s, field, id, *body, arrivalExit, out);
     return;
@@ -199,7 +234,7 @@ void receiveGuestState(CoopHostWorldState& s, coop::PlayerId from, const coop::P
                        net::Millis now) {
   if (state.player == from && s.authority.find(from) != nullptr) {
     s.roaming.heardPace[from] = s.roaming.paces;
-    noteWhereabouts(s.roaming, from, state);
+    noteWhereabouts(s.roaming, from, state, now);
     if (state.away) {
       s.authority.heard(from, now);
       return;
@@ -230,6 +265,9 @@ std::optional<coop::PlayerCorrection> moveGuestTo(CoopHostWorldState& s, coop::P
     return std::nullopt;
   }
   CoopGuestWhereabouts& where = s.roaming.whereabouts[id];
+  if (where.mapId != pose.mapId) {
+    where.arrivedAt.reset();
+  }
   where.mapId = pose.mapId;
   where.away = false;
   where.fighting = false;

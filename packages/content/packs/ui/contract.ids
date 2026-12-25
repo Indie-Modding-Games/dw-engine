@@ -1956,6 +1956,11 @@
 2118	world_map	Report	world_map.look
 2119	world_map	Report	world_map.panels
 2120	world_map	Report	world_map.fingers
+2121	pause_box	Argument	options
+2122	hud	Setting	safe_area.left
+2123	hud	Setting	safe_area.top
+2124	hud	Setting	safe_area.right
+2125	hud	Setting	safe_area.bottom
 screen	0	hud
 screen	1	pause_menu
 screen	2	ui_notice

@@ -13,6 +13,9 @@
 #include <string>
 #include <utility>
 
+#include "map/MapDoorTurns.hpp"
+#include "map/MapFigures.hpp"
+#include "map/MapPatchObjects.hpp"
 #include "map_document_reader.hpp"
 
 namespace dwe::assets {
@@ -32,13 +35,13 @@ constexpr std::string_view RegionAKey = "a";
 constexpr std::string_view RegionBKey = "b";
 constexpr std::string_view WarpsKey = "warps";
 constexpr std::string_view NpcsKey = "npcs";
-// Whole NPC records a patch puts after the data's (the data's `npcs` keys).
 constexpr std::string_view NpcsAddKey = "npcs_add";
 // The NPCs a map holds (map.schema.json: npcs, maxItems).
 constexpr std::size_t MostNpcs = 8;
 constexpr std::string_view ObjectsKey = "objects";
-constexpr std::string_view SpritesKey = "sprites";
-constexpr std::string_view InstancesKey = "instances";
+// Whole records a patch puts after the data's sprites and instances.
+constexpr std::string_view SpritesAddKey = "sprites_add";
+constexpr std::string_view InstancesAddKey = "instances_add";
 constexpr std::string_view CollisionKey = "collision";
 // A whole collision grid, and rectangles of cells.
 constexpr std::string_view GridKey = "grid";
@@ -81,8 +84,11 @@ struct MapPatch {
   const YamlNode* objects = nullptr;
   std::vector<EntryChange> sprites;
   std::vector<EntryChange> instances;
+  MapObjectsToAdd objectsToAdd;
   const YamlNode* grid = nullptr;
   std::vector<CellChange> cells;
+  std::vector<MapDoorTurn> doorTurns;
+  const YamlNode* figuresAdd = nullptr;
 };
 
 std::vector<EntryChange> readChanges(YamlReader& reader, const YamlNode& parent,
@@ -149,11 +155,26 @@ std::vector<CellChange> readCells(YamlReader& reader, const YamlNode& node) {
   return cells;
 }
 
+// The list of whole records under a key, each a mapping, or null when the patch has none.
+const YamlNode* readRecords(YamlReader& reader, const YamlNode& parent, std::string_view key) {
+  const YamlNode* added = parent.find(key);
+  if (added == nullptr) {
+    return nullptr;
+  }
+  for (const YamlNode& record : reader.sequence(*added, key)) {
+    if (!record.isMapping()) {
+      reader.fail(record, messages::formatMessage(messages::MapPatchRecordToAdd, key));
+      break;
+    }
+  }
+  return added;
+}
+
 MapPatch readPatch(YamlReader& reader, const YamlNode& root) {
   MapPatch patch;
   if (!reader.expectKeys(root, "a map patch", {},
                          {CameraKey, RegionsKey, LightsKey, WarpsKey, NpcsKey, NpcsAddKey,
-                          ObjectsKey, CollisionKey})) {
+                          ObjectsKey, CollisionKey, DoorTurnsKey, FiguresAddKey})) {
     return patch;
   }
   if (const YamlNode* camera = root.find(CameraKey);
@@ -169,21 +190,16 @@ MapPatch readPatch(YamlReader& reader, const YamlNode& root) {
   patch.lights = readChanges(reader, root, LightsKey, PatchIndexKey);
   patch.warps = readChanges(reader, root, WarpsKey, ExitKey);
   patch.npcs = readChanges(reader, root, NpcsKey, PatchIndexKey);
-  if (const YamlNode* added = root.find(NpcsAddKey)) {
-    for (const YamlNode& npc : reader.sequence(*added, NpcsAddKey)) {
-      if (!npc.isMapping()) {
-        reader.fail(npc, messages::MapPatchNpcToAdd);
-        break;
-      }
-    }
-    patch.npcsAdd = added;
-  }
+  patch.npcsAdd = readRecords(reader, root, NpcsAddKey);
   if (const YamlNode* objects = root.find(ObjectsKey);
       objects != nullptr &&
-      reader.expectKeys(*objects, "the objects of a patch", {}, {SpritesKey, InstancesKey})) {
+      reader.expectKeys(*objects, "the objects of a patch", {},
+                        {SpritesKey, InstancesKey, SpritesAddKey, InstancesAddKey})) {
     patch.objects = objects;
     patch.sprites = readChanges(reader, *objects, SpritesKey, PatchIndexKey);
     patch.instances = readChanges(reader, *objects, InstancesKey, PatchIndexKey);
+    patch.objectsToAdd.sprites = readRecords(reader, *objects, SpritesAddKey);
+    patch.objectsToAdd.instances = readRecords(reader, *objects, InstancesAddKey);
   }
   if (const YamlNode* collision = root.find(CollisionKey);
       collision != nullptr &&
@@ -196,6 +212,8 @@ MapPatch readPatch(YamlReader& reader, const YamlNode& root) {
       patch.cells = readCells(reader, *cells);
     }
   }
+  patch.doorTurns = readDoorTurns(reader, root);
+  patch.figuresAdd = readRecords(reader, root, FiguresAddKey);
   return patch;
 }
 
@@ -256,17 +274,12 @@ void applyChanges(YamlReader& reader, YamlNode& parent, std::string_view section
 
 // Puts the patch's whole NPC records after the data's, which keep their places.
 void addNpcs(YamlReader& reader, YamlNode& data, const YamlNode& added) {
-  const YamlNode* found = data.find(NpcsKey);
-  YamlNode list = found != nullptr && found->isSequence() ? *found : YamlNode::sequence();
-  const std::size_t total = list.items().size() + added.items().size();
+  const std::size_t total = listOf(data, NpcsKey).items().size() + added.items().size();
   if (total > MostNpcs) {
     reader.fail(added, messages::formatMessage(messages::MapPatchTooManyNpcs, total, MostNpcs));
     return;
   }
-  for (const YamlNode& npc : added.items()) {
-    list.append(npc);
-  }
-  data.set(std::string{NpcsKey}, std::move(list));
+  addRecords(data, NpcsKey, added);
 }
 
 // Puts a patch over the tree of a map's data, which the data's reader reads afterwards.
@@ -287,6 +300,9 @@ void applyPatch(YamlReader& reader, const MapPatch& patch, YamlNode& data) {
   if (patch.npcsAdd != nullptr) {
     addNpcs(reader, data, *patch.npcsAdd);
   }
+  if (patch.figuresAdd != nullptr) {
+    addRecords(data, FiguresKey, *patch.figuresAdd);
+  }
   if (patch.objects != nullptr) {
     const YamlNode* objects = data.find(ObjectsKey);
     if (objects == nullptr || !objects->isMapping()) {
@@ -296,6 +312,7 @@ void applyPatch(YamlReader& reader, const MapPatch& patch, YamlNode& data) {
     YamlNode changed = *objects;
     applyChanges(reader, changed, SpritesKey, patch.sprites, PatchIndexKey);
     applyChanges(reader, changed, InstancesKey, patch.instances, PatchIndexKey);
+    addMapObjects(reader, changed, patch.objectsToAdd);
     data.set(std::string{ObjectsKey}, std::move(changed));
   }
   if (patch.grid != nullptr) {
@@ -374,7 +391,9 @@ core::Result<MapPatchSections> mapPatchSections(std::string_view yaml) {
                           .warps = has(WarpsKey),
                           .npcs = has(NpcsKey) || has(NpcsAddKey),
                           .objects = has(ObjectsKey),
-                          .collision = has(CollisionKey)};
+                          .collision = has(CollisionKey),
+                          .doorTurns = has(DoorTurnsKey),
+                          .figures = has(FiguresAddKey)};
 }
 
 core::Result<MapDocument> patchMapDocument(std::string_view data,
@@ -390,6 +409,7 @@ core::Result<MapDocument> patchMapDocument(std::string_view data,
   }
   std::vector<CellChange> cells;
   std::vector<MapExitPatch> patchedExits;
+  std::vector<MapDoorTurn> doorTurns;
   for (const MapPatchText& text : patches) {
     const auto failed = [&](const core::Error& error) {
       return core::fail(
@@ -416,6 +436,7 @@ core::Result<MapDocument> patchMapDocument(std::string_view data,
       cells.clear();
     }
     cells.insert(cells.end(), patch.cells.begin(), patch.cells.end());
+    mergeDoorTurns(doorTurns, patch.doorTurns);
     for (const EntryChange& change : patch.warps) {
       std::erase_if(patchedExits,
                     [&](const MapExitPatch& known) { return known.exit == change.number; });
@@ -428,6 +449,7 @@ core::Result<MapDocument> patchMapDocument(std::string_view data,
   }
   std::ranges::sort(patchedExits, {}, &MapExitPatch::exit);
   document->patchedExits = std::move(patchedExits);
+  document->doorTurns = std::move(doorTurns);
   for (const MapPatchText& text : patches) {
     document->patches.push_back(text.pack);
   }

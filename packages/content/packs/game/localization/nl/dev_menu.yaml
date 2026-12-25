@@ -34,6 +34,9 @@ settings: "Ontwikkelaarsinstellingen"
 dev_tools: "Ontwikkeltools: {value}"
 # Free exploration, a developer switch (apps/docs/architecture/script-warps.md).
 exploration: "Verkenningssnelkoppelingen (dev): {value}"
+# The options that the options page does not list, each with its {name} and its {value}.
+options: "Meer opties"
+option: "{name}: {value}"
 on: "Aan"
 off: "Uit"
 # An evolve entry that shares its {name} with the partner form: a map character's copy and a story

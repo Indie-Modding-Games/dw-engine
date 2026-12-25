@@ -39,6 +39,7 @@
 #include <ShopJobAdapter.hpp>
 #include <SpeciesExtra.hpp>
 #include <StoryAdapter.hpp>
+#include <StoryFigures.hpp>
 #include <StoryGameOrders.hpp>
 #include <StoryPackState.hpp>
 #include <StoryReservations.hpp>
@@ -294,6 +295,7 @@ void listArena(GameSystems& game, const assets::VirtualFileSystem& files,
   game.world.storyOrders->attachPoop(raising.poop);
   // After the story, whose digimon table and new game they read.
   warnStoryClaimOverlaps(files);
+  game.world.figures = add(game, std::make_unique<StoryFigures>());
   auto* packState = add(game, std::make_unique<StoryPackState>());
   game.world.city = add(game, std::make_unique<CityAdapter>(story));
   game.world.city->attachPackState(packState);

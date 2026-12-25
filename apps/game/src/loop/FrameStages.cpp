@@ -1,6 +1,7 @@
 #include "loop/FrameStages.hpp"
 
 #include "core/settings/SettingsApply.hpp"
+#include "platform/TouchControls.hpp"
 #include "run/AppCore.hpp"
 #include "run/AppGame.hpp"
 
@@ -81,7 +82,8 @@ FramePresenter::Deps presenterDeps(AppCore& core, AppGame& game) {
 } // namespace
 
 FrameInput::FrameInput(AppCore& core, AppGame& game, const FrameLoop& loop)
-    : pump{pumpDeps(core, game, loop), loop.state}, timing{{.platform = *core.platform,
+    : phone{game.flow, game.input.scripts(), core.touch->safeArea},
+      pump{pumpDeps(core, game, loop), loop.state}, timing{{.platform = *core.platform,
                                                             .sound = *core.sound,
                                                             .flow = game.flow,
                                                             .coop = *game.coop,

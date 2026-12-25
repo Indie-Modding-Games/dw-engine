@@ -1,6 +1,7 @@
 #include <ActionMap.hpp>
 #include <InputKeys.hpp>
 #include <InputState.hpp>
+#include <UiInputFeed.hpp>
 #include <UiNavigation.hpp>
 
 #include <doctest/doctest.h>
@@ -39,6 +40,41 @@ std::vector<NavCommand> tick(Navigation& navigation, input::InputState& input) {
   navigation.tick(StateActions{input}, Tick, steps);
   input.endTick();
   return steps;
+}
+
+// The same through the feed the backends read, with the controls the screen leaves to the menus.
+class FeedActions final : public ActionInput {
+public:
+  FeedActions(const input::InputState& state, MenuDirections directions) {
+    feed_.bind(state);
+    feed_.setMenuDirections(directions);
+  }
+  [[nodiscard]] bool isDown(std::string_view action) const override { return feed_.isDown(action); }
+  [[nodiscard]] bool wasPressed(std::string_view action) const override {
+    return feed_.wasPressed(action);
+  }
+
+private:
+  InputFeed feed_{nullptr};
+};
+
+bool navigates(const platform::Event& press, NavCommand direction, MenuDirections directions) {
+  input::InputState input{input::defaultActionMap()};
+  input.handle(platform::GamepadConnected{
+      .id = NavigationPad, .family = platform::GamepadFamily::Xbox, .name = "pad"});
+  input.handle(press);
+  Navigation navigation;
+  std::vector<NavCommand> steps;
+  navigation.tick(FeedActions{input, directions}, Tick, steps);
+  return std::ranges::count(steps, direction) == 1;
+}
+
+platform::Event keyDown(platform::KeyCode key) {
+  return platform::KeyChanged{.key = key, .down = true, .repeat = false};
+}
+
+platform::Event buttonDown(GamepadButton button) {
+  return platform::GamepadButtonChanged{.id = NavigationPad, .button = button, .down = true};
 }
 
 input::InputState withGamepad() {
@@ -87,9 +123,61 @@ TEST_CASE("keys, the stick and the pad's D-pad step: the arrows navigate, the D-
   CHECK(tick(navigation, input).empty());
 }
 
+TEST_CASE("the movement keys and the pad's D-pad navigate wherever the arrows do") {
+  struct Direction {
+    NavCommand command;
+    platform::KeyCode letter;
+    platform::KeyCode arrow;
+    GamepadButton cross;
+  };
+  for (const Direction& direction : {
+           Direction{NavCommand::Up, input::keys::W, input::keys::Up, GamepadButton::DpadUp},
+           Direction{NavCommand::Left, input::keys::A, input::keys::Left, GamepadButton::DpadLeft},
+           Direction{NavCommand::Down, input::keys::S, input::keys::Down, GamepadButton::DpadDown},
+           Direction{NavCommand::Right, input::keys::D, input::keys::Right,
+                     GamepadButton::DpadRight},
+       }) {
+    const std::string_view name = actionOf(direction.command);
+    CAPTURE(name);
+    CHECK(navigates(keyDown(direction.letter), direction.command, {}));
+    CHECK(navigates(keyDown(direction.arrow), direction.command, {}));
+    CHECK(navigates(buttonDown(direction.cross), direction.command, {}));
+
+    // A battle's stances take both; a text field only the letters.
+    const MenuDirections battle{.movementKeys = false, .cross = false};
+    CHECK_FALSE(navigates(keyDown(direction.letter), direction.command, battle));
+    CHECK_FALSE(navigates(buttonDown(direction.cross), direction.command, battle));
+    CHECK(navigates(keyDown(direction.arrow), direction.command, battle));
+    const MenuDirections writing{.movementKeys = false};
+    CHECK_FALSE(navigates(keyDown(direction.letter), direction.command, writing));
+    CHECK(navigates(buttonDown(direction.cross), direction.command, writing));
+  }
+}
+
+TEST_CASE("the menus follow the player's own movement keys") {
+  input::ActionMap map = input::defaultActionMap();
+  map.clear("move_up");
+  map.bind("move_up", input::KeyBinding{input::keys::L});
+  input::InputState input{map};
+  input.handle(keyDown(input::keys::L));
+  CHECK(FeedActions{input, {}}.wasPressed("nav_up"));
+  input::InputState letter{map};
+  letter.handle(keyDown(input::keys::W));
+  CHECK_FALSE(FeedActions{letter, {}}.wasPressed("nav_up"));
+}
+
 static_assert(static_cast<int>(NavCommand::BattleTarget) == DWE_UI_NAV_BATTLE_TARGET);
 static_assert(static_cast<int>(NavCommand::CardMenu) == DWE_UI_NAV_CARD_MENU);
 static_assert(static_cast<int>(NavCommand::MapBack) == DWE_UI_NAV_MAP_BACK);
+static_assert(static_cast<int>(NavCommand::BattleSlot4) == DWE_UI_NAV_BATTLE_SLOT4);
+
+TEST_CASE("a battle's four technique slots have their number keys") {
+  Navigation navigation;
+  input::InputState input{input::defaultActionMap()};
+  const auto press = keyPresser(navigation, input);
+  CHECK(press(input::keys::Digit1) == std::vector{NavCommand::BattleSlot1});
+  CHECK(press(input::keys::Digit4) == std::vector{NavCommand::BattleSlot4});
+}
 
 TEST_CASE("the card duel's keys and pad buttons") {
   Navigation navigation;

@@ -1,5 +1,6 @@
 #include <SaveSlots.hpp>
 
+#include <algorithm>
 #include <format>
 #include <utility>
 
@@ -19,6 +20,10 @@ std::string slotBackupName(SlotId slot) {
 
 std::string slotBeforeCoopName(SlotId slot) {
   return std::format("{}{}", slotFileName(slot), BeforeCoopSuffix);
+}
+
+bool isRecoveryPoint(const SaveHeader& header) {
+  return std::ranges::contains(header.autosaveReasons, RecoveryReason);
 }
 
 SaveSlots::SaveSlots(SaveStorage& storage, const SaveSettings& settings)
@@ -104,6 +109,24 @@ core::Result<void> SaveSlots::save(SlotId slot, const SaveFile& file) {
   return storage_->write(slotFileName(slot), *text, keepBackup ? "" : slotBackupName(slot));
 }
 
+core::Result<void> SaveSlots::saveRecovery(SlotId slot, SaveFile file) {
+  if (auto valid = checkSlot(slot); !valid) {
+    return valid;
+  }
+  const SlotInfo current = info(slot);
+  const bool free = current.state == SlotInfo::State::Empty;
+  if (slot.kind != SlotKind::Autosave ||
+      (!free && !(current.header && isRecoveryPoint(*current.header)))) {
+    return core::fail(std::format(messages::NotARecoveryPoint, slotFileName(slot)));
+  }
+  file.header.autosaveReasons = {std::string{RecoveryReason}};
+  const auto text = writeSaveFile(file);
+  if (!text) {
+    return std::unexpected{text.error()};
+  }
+  return storage_->write(slotFileName(slot), *text, "");
+}
+
 namespace {
 
 // Whether an autosave belongs to the playthrough of the manual slot whose file name, without its
@@ -178,6 +201,16 @@ std::optional<SlotId> SaveSlots::firstEmptySlot() const {
   for (std::int32_t index = 1; index <= manualSlots_; ++index) {
     const SlotId slot{.kind = SlotKind::Manual, .index = index};
     if (info(slot).state == SlotInfo::State::Empty) {
+      return slot;
+    }
+  }
+  return std::nullopt;
+}
+
+std::optional<SlotId> SaveSlots::firstFreeAutosave() const {
+  for (std::int32_t index = 1; index <= MaxSlots; ++index) {
+    const SlotId slot{.kind = SlotKind::Autosave, .index = index};
+    if (const auto text = storage_->read(slotFileName(slot)); text && !text->has_value()) {
       return slot;
     }
   }

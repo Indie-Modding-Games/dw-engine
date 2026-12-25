@@ -14,6 +14,7 @@
 #include "net/CoopLink.hpp"
 #include "platform/PlatformShell.hpp"
 #include "platform/TouchControls.hpp"
+#include "play/session/PlaySession.hpp"
 #include "screenshot.hpp"
 
 namespace dwe::app {
@@ -32,13 +33,14 @@ void UiFrame::update() {
   ui::Ui& ui = deps_.ui.ui();
   bugReporter_.update(ui, state_.frameSeconds);
   screenshots_.update(ui, state_.frameSeconds);
+  const PlaySession* const play = deps_.flow.playing();
   streamEffects_.update({.ui = ui,
                          .scripts = deps_.scripts,
                          .files = deps_.files,
                          .enabled = deps_.config.settings.tweaks.streamEffects.value_or(false),
-                         .playing = deps_.flow.playing() != nullptr,
+                         .playing = play != nullptr,
                          .sharedWorld = deps_.coop.sharesWorld(),
-                         .held = state_.tickHeld,
+                         .held = state_.tickHeld || (play != nullptr && play->localMenusOpen()),
                          .seconds = state_.frameSeconds});
   deps_.ui.addons().update(state_.frameSeconds);
   // From the last frame's layout: the minimap hides under any window over it.

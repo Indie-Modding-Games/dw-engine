@@ -151,9 +151,9 @@ notice.bad_code: "代碼是四個字元。"
 notice.not_ready: "訪客尚未準備好。"
 notice.sample_start: "這是範例房間：沒有可以開始的遊戲。"
 notice.name_empty: "名稱不能是空的。"
-# The «Multiplayer» hub (ui/online_hub).
-hub_title: "多人遊戲"
-hub.versus: "線上對戰"
+# The online adventure's hub (ui/online_hub).
+hub_title: "線上冒險"
+hub.versus: "1對1對戰"
 hub.versus_hint: "與其他玩家對戰。"
 hub.rooms: "合作 / 搜尋房間"
 hub.rooms_hint: "建立或加入房間。"

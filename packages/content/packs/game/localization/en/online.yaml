@@ -151,9 +151,9 @@ notice.bad_code: "A code has four characters."
 notice.not_ready: "The guest is not ready yet."
 notice.sample_start: "This is a sample room: there is no game to start."
 notice.name_empty: "The name cannot be empty."
-# The «Multiplayer» hub (ui/online_hub).
-hub_title: "Multiplayer"
-hub.versus: "Online versus"
+# The online adventure's hub (ui/online_hub).
+hub_title: "Online adventure"
+hub.versus: "1-on-1 battles"
 hub.versus_hint: "Fight another player."
 hub.rooms: "Co-op / Search rooms"
 hub.rooms_hint: "Create a room or join one."

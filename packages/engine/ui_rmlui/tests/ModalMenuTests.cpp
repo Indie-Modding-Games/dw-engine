@@ -256,4 +256,25 @@ TEST_CASE("losing the window focus releases the buttons held over the UI, withou
   CHECK(commands[0].value == UiValue{std::string{"first"}});
 }
 
+TEST_CASE("a movement key moves in a menu and sounds once, though it is also a stance") {
+  Content content;
+  content.add("ui/box/document.rml", R"rml(<rml><head><style>
+body { width: 100%; height: 100%; }
+</style><script>
+function on_action(_, action) ui.send("action", action) return true end
+</script></head><body></body></rml>)rml");
+  auto ui = createUi(content.mount());
+  REQUIRE(ui->loadDocument("box", idOf("ui/box/document")));
+  ui->show("box", true);
+  input::InputState input{input::defaultActionMap()};
+  ui->tick(input, 1.0 / 60.0);
+  std::ignore = ui->takeCues();
+  press(*ui, input, input::keys::W);
+  const auto commands = ui->takeCommands();
+  REQUIRE(commands.size() == 2);
+  CHECK(commands[0].value == UiValue{std::string{"up"}});
+  CHECK(commands[1].value == UiValue{std::string{"battle_stance_aggressive"}});
+  CHECK(ui->takeCues() == std::vector<UiCue>{UiCue::Move});
+}
+
 } // namespace dwe::ui::uitest

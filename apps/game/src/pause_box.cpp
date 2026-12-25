@@ -2,8 +2,8 @@
 
 namespace dwe::app {
 
-PauseStep PauseBox::tick(bool pressed, bool allowed) {
-  if (!pressed || (!allowed && !paused_)) {
+PauseStep PauseBox::tick(bool pressed, bool settings, bool allowed) {
+  if (paused_ ? !pressed && !settings : !pressed || !allowed) {
     return {.paused = paused_};
   }
   // handlePause: PAUSE_STATE = (PAUSE_STATE + 1) & 1 on Start's edge.

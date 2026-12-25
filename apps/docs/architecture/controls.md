@@ -47,13 +47,14 @@ one the prompts show.
 | `cancel` | Left/Right Ctrl, Backspace | Right click | East | Go back / close. `Esc` was freed for `settings` (the classic PC pause menu); the prompts show Ctrl. |
 | `menu` | Tab | — | North | Pause menu in the field; **in battle it opens the bag**. |
 | `pause` | P | — | Start | Freezes time; the pause box also opens from battle. The "Pause" media key was removed. |
-| `settings` | Esc, F10 | — | Back | In-game options: they open the pause menu directly on its options page, and close it if it was already there. The prompt under the pause box names the device's key. |
+| `settings` | Esc, F10 | — | Back | In-game options: they open the pause menu directly on its options page, and close it if it was already there. During Start's pause they end it, also where the options are shut (a battle). The prompt under the pause box names the device's keys. |
 | `world_map` | M | — | LeftShoulder | Island map. A dwe improvement; unused in the original. |
 | `care` | C | — | D-pad up | Care menu on the field ([quality of life](../guides/quality-of-life.md#care-menu)). A dwe improvement. |
 | `scoop` | **X** | — | D-pad down | Scoops the poop pile in reach with the poop kit, without opening the care menu ([poop care](../reference/poop-care.md)). Only with the poop cleanup option on and the kit in the bag. A dwe improvement. |
 | `sprint` | Left Alt | — | Right trigger | Held while running: about 40% faster ([quality of life](../guides/quality-of-life.md#sprint)). A dwe improvement. |
-| `move_left/right/up/down` | A/D/W/S or arrows | — | Left stick | The field's movement. The pad's D-pad does not walk: in a Folder battle it picks the stances (`battle_stance_*`), and on the field the left stick walks. UI navigation went to `nav_*`. |
-| `nav_up/down/left/right` | Arrows | — | Left stick | The menus' directions (the pause menu, the dialogs, the battle bar's cursor). The letters do not navigate menus: in a Folder battle W/A/S/D pick the stances, and a keyboard player keeps the arrows. |
+| `move_left/right/up/down` | A/D/W/S or arrows | — | Left stick | The field's movement, and the menus' directions too (`nav_*`). The pad's D-pad does not walk. |
+| `nav_up/down/left/right` | Arrows, and the keys of `move_*` (W/A/S/D) | — | Left stick, D-pad | The menus' directions on every screen. The movement keys follow the player's own binding of `move_*`. Three places keep them for something else: a Folder battle (the stances), the card duel's table (D is the charge) and a text field, where they are letters; the arrows and the stick work there too. The prompts name the arrows. |
+| `cross_up/down/left/right` | — | — | D-pad | The pad's cross as the menus' directions, everywhere but in a Folder battle, where it picks the stances; a Classic one has none, so there it moves the cursor (`stancesTakeDirections`). |
 | `battle_stance_aggressive/hold/distance/defend` | W/A/S/D | — | D-pad ↑/←/→/↓ | A Folder battle's stances, in the cross's directions (Aggressive above, Hold to the left, Distance to the right, Guard below). They order the strip's command directly; while a menu is open they do nothing. |
 | `battle_slot_1/2/3/4` | 1 / 2 / 3 / 4 | — | — | A Folder battle's techniques' slots, in the equipped order (the slot's button names its number). They share keys with `debug_time_*`, whose views are elsewhere. |
 | `battle_target` | G | — | RightShoulder (R1) | A Folder battle's next foe (the strip's Change). G has no other binding; R1's `walk` is the field's alone. |
@@ -154,8 +155,9 @@ Classic PC uses `Esc` for the pause menu; here `Esc` is the `settings` action �
 the Start pause box or from the field opens `pause_menu` directly on its "Options" page, and closes it if it was
 already open on it. So that one press does not trigger two actions at once, `cancel` is on the `Ctrl` pair (left and
 right, like the two `Shift` keys of `walk`); `Backspace`, the right click and the gamepad's East also work. The
-`{prompt:cancel}` prompts draw the "CTRL" keycap on the keyboard, and the pause box hint ("Esc Options") is shown on
-the keyboard too.
+`{prompt:cancel}` prompts draw the "CTRL" keycap on the keyboard, and the pause box hint ("P Continue  Esc Options") is
+shown on the keyboard too. In a battle there are no options to open, so there the hint is "P Continue" and `Esc` also
+ends the pause.
 
 The screens the story opens (item bank, shops, discard list, jukebox, trades) have no options page to open, so there `Esc`,
 `F10` and the pad's Back also leave, like `cancel` (`PlayInputs::leaveWithEscape`).

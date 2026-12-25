@@ -9,10 +9,6 @@
 #include <ModelData.hpp>
 #include <RenderMapLayers.hpp>
 
-#include <glm/gtc/matrix_transform.hpp>
-#include <glm/mat4x4.hpp>
-#include <glm/vec3.hpp>
-
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -49,10 +45,15 @@ void MapObjectModels::blockCells(assets::CollisionCell from, std::int32_t width,
   core_.field->terrain().blockCells(from, width, height);
 }
 
-void MapObjectModels::placeMapObjects(const assets::MapEntry* entry) {
+void MapObjectModels::placeMapObjects(const assets::MapEntry* entry,
+                                      const assets::MapDocument& document) {
   const assets::MapDoorSet* doors =
       entry != nullptr && core_.mapTable ? core_.mapTable->doorsOf(*entry) : nullptr;
-  core_.field->stage().objects().place(doors);
+  core_.field->stage().objects().place({.doors = doors,
+                                        .turns = document.doorTurns,
+                                        .originalMap = entry != nullptr && entry->originalIndex
+                                                           ? std::optional{entry->index}
+                                                           : std::nullopt});
   for (const auto& [model, handle] : mapObjectModels_) {
     core_.models->remove(handle);
   }
@@ -95,12 +96,14 @@ void MapObjectModels::submitMapObjects() {
     if (found == mapObjectModels_.end()) {
       continue;
     }
-    const glm::mat4 world = glm::rotate(glm::translate(glm::mat4{1.0F}, object->position),
-                                        object->yaw, glm::vec3{0.0F, 1.0F, 0.0F});
-    core_.models->submit({.model = found->second,
-                          .world = world,
-                          .joints = {},
-                          .tint = timeOfDayLight_.sceneryTint()});
+    for (const auto& leaf : {object, game::field::MapObjects::otherLeaf(*object)}) {
+      if (leaf) {
+        core_.models->submit({.model = found->second,
+                              .world = leaf->transform(),
+                              .joints = {},
+                              .tint = timeOfDayLight_.sceneryTint()});
+      }
+    }
   }
 }
 

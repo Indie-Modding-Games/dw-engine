@@ -137,6 +137,7 @@ between game versions.
 
 | Version | Changes |
 |---|---|
+| 0.65.0 | The pause box has entries of its own: its argument `options`, whether the options can open from this pause (not in a battle, a script or a scene). `options.list()` no longer gives the 26 options that everyone has on; `options.list("developer")` does, for the developer menu. The safe area of a phone: `safe_area.left`, `safe_area.top`, `safe_area.right` and `safe_area.bottom`, in pixels |
 | 0.64.0 | The world map: the settings of the new screen (`world_map.level`, `label.<n>`, `badge.<n>`, `plate`, `card`, `way.<n>`, `route`, `filter.<n>`, `search_*`...), six commands (`world_map_tool`, `world_map_level`, `world_map_filter`, `world_map_way`, `world_map_result`, `world_map_player`) and three reports with which a skin tells the game its colours, its names' widths and where its panels are ([how it works](../modules/apps/game.md#world-map)). All that the map published before stays. `Element:text_width` measures a text in its font |
 | 0.63.0 | Classic or Retail: `options.style()` and `options.set_style(style)` over the style group, whose options have a `classic` and a `retail` value in `options.list()`; `options.follows_host(name)`: whether the co-op host sets the option (`options.host.<name>`); the options `map_art` and `item_art`; the `styles` notice of `software_notice` |
 | 0.62.0 | The shop of card packs (`card_market.*`) with a row and an id for each setting, and its command `card_market_action`; the option `card_shop`; `options.available(name)`: whether the content an option switches is installed (`options.available.<name>`) |
@@ -210,7 +211,7 @@ versus, the online rooms, the co-op game's tag and notices and the story boxes (
 ## Reference
 
 <!-- ui-api:generated -->
-UI API version: **0.64.0**.
+UI API version: **0.65.0**.
 
 ### Screens without entries of their own
 
@@ -218,12 +219,11 @@ UI API version: **0.64.0**.
 |---|---|---|
 | `story_textbox` | The story's text box: what a character says, line by line, and its choices. | `story` |
 | `naming_box` | The box that names the player or the partner, with its grid of letters. | `naming` |
-| `pause_box` | The word that says the game is paused, in the middle of the picture. | — |
 | `panel_home` | The home of the lower half of a folded screen: the date and the menu's entries as touch buttons, while no menu is open there. | `clock`, `pause_menu` |
 | `care_hud` | The carer's level and experience over the field, and what a care task just gave. | `carer`, `field` |
 | `care_achievements` | The carer's achievements and rewards, over the pause menu. | `carer` |
 | `bug_report` | The notice that a problem report was written, for a moment. | — |
-| `online_hub` | The online menu: the player's profile, the rooms and versus. | `online` |
+| `online_hub` | The online menu: the player's profile and the rooms. | `online` |
 | `online_profile` | The player's online name, icon and privacy. | `online` |
 | `online_rooms` | The public rooms, with the search, the filters and a new room. | `online` |
 | `online_room` | The room the player is in: its players, its modes and who is ready. | `online`, `options` |
@@ -311,6 +311,10 @@ UI API version: **0.64.0**.
 |---|---|---|---|
 | `hud.revision` | setting | number | Goes up each time the field state below changes. |
 | `hud.shown` | setting | yes/no | Whether the field's status panels are shown. |
+| `safe_area.left` | setting | number | How far the screen's cut-out or a system bar reaches into the window from the left, in pixels; 0 on a desktop. |
+| `safe_area.top` | setting | number | The same from the top. |
+| `safe_area.right` | setting | number | The same from the right. |
+| `safe_area.bottom` | setting | number | The same from the bottom. |
 | `hud.clock.year` | setting | number | The year of the game clock. |
 | `hud.clock.day` | setting | number | The day of the year of the game clock. |
 | `hud.clock.hour` | setting | number | The hour of the game clock, from 0 to 23. |
@@ -579,6 +583,12 @@ UI API version: **0.64.0**.
 | `favorite_food` | option | yes/no | The partner's favorite food. |
 | `reduce_flashes` | option | yes/no | Soft, dim lightning and whole-screen technique flashes. |
 | `entry` | argument | text | When coming back from the partner's menu: items or partner, the entry that gets the focus in the original layout. |
+
+### `pause_box`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `options` | argument | yes/no | Whether the options can open from this pause: not in a battle, a script or a scene. |
 
 ### `ui_notice`
 
@@ -1090,7 +1100,7 @@ UI API version: **0.64.0**.
 
 | Name | Kind | Value | What it is |
 |---|---|---|---|
-| `options.list(): table` | query | table | The game's options in order: name, kind (toggle, list, range), label_key, help_key, help_prompt (the action whose control `{key}` in the help names), tab, default, original, values, texts, min, max, and classic and retail (what each style gives an option of the style group). |
+| `options.list(menu: string?): table` | query | table | The options page's options in order, or with `developer` the ones that only the hidden developer menu lists: name, kind (toggle, list, range), label_key, help_key, help_prompt (the action whose control `{key}` in the help names), tab, default, original, values, texts, min, max, and classic and retail (what each style gives an option of the style group). |
 | `options.get(name: string): any` | query | number or text | An option's value now (or its default value); nil if it does not exist. |
 | `options.value_of(option: table|string, value: any): any` | query | number or text | The value an option (its name, or one of options.list()) takes for a published value, by its rules as options.list() gives them (min and max, values, or on and off): a number rounded and kept from min to max, one of its values, or true or false; its default for any other value. |
 | `options.set(name: string, value: any): boolean, string?` | action | yes/no | Asks to give an option a value; checks the type and the values it accepts, and refuses an option the game fixes. |
@@ -1607,7 +1617,7 @@ UI API version: **0.64.0**.
 | `continue` | command | — | Loads the last save. |
 | `new_game_plus` | command | — | Starts a New Game+ keeping the newest cleared save's record: the slots come next. |
 | `erase` | command | — | Opens the save slots to erase one. |
-| `versus` | command | — | Opens online versus (from the main menu or the online hub). |
+| `versus` | command | — | Opens online versus (from the main menu). |
 | `title_options` | command | — | Opens the options over the title. |
 | `title_skin_picker` | command | — | Asks for the skin picker over the title once the language box closes. |
 | `save.revision` | setting | number | Goes up each time the title's settings change. |
@@ -1634,7 +1644,7 @@ UI API version: **0.64.0**.
 | `save.slots.mode` | setting | text | What the slots are listed for: new, erase or continue. |
 | `save.slots` | setting | number | How many slots the list has. |
 | `save.slots.manual` | setting | number | How many of the slots are the player's. |
-| `save.slots.autosave` | setting | number | How many of the slots are old autosaves. |
+| `save.slots.autosave` | setting | number | How many of the slots are recovery points or old autosaves. |
 | `save.slots.newest` | setting | number | The slot saved last, from 0; -1 for none. |
 | `save.slot.<n>.kind` | setting | text | Whether it is a slot of the player's or an autosave. |
 | `save.slot.<n>.number` | setting | number | The slot's number among its kind. |

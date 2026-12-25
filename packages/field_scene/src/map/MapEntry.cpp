@@ -17,6 +17,7 @@
 #include <MapTable.hpp>
 #include <ModelRenderer.hpp>
 #include <RenderMapScene.hpp>
+#include <SavedSpot.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <glm/vec3.hpp>
@@ -177,12 +178,16 @@ core::Result<void> MapEntry::enterMap(const std::string& mapId, std::int32_t exi
   fieldSigns_.enterSigns(mapId, *scene);
   const auto loaded = Clock::now();
   if (at) {
+    if (!core_.field->triggers().exploration().explores()) {
+      at->position = game::field::savedPlayerSpot(scene->document.collision, at->position,
+                                                  core_.field->rules().player.radius);
+    }
     core_.field->enterMapAt(scene->document, *at, partnerAt);
   } else if (auto entered = core_.field->enterMap(scene->document, exit); !entered) {
     return core::fail(std::format("map {}: {}", mapId, entered.error().message));
   }
   const assets::MapEntry* entry = core_.mapTable ? core_.mapTable->find(mapId) : nullptr;
-  mapObjectModels_.placeMapObjects(entry);
+  mapObjectModels_.placeMapObjects(entry, scene->document);
   const bool fixedTime = entry != nullptr && entry->fixedTimeOfDay;
   std::string nameKey = fieldQueriesView_.nameKeyOf(mapId);
   const render::TimeOfDay time = timeOfDayLight_.enterTime(fixedTime);
@@ -196,6 +201,8 @@ core::Result<void> MapEntry::enterMap(const std::string& mapId, std::int32_t exi
   fieldCameraState_.cameraFocus.reset();
   fieldCameraState_.cameraPixel.reset();
   fieldCameraState_.cameraFollow.reset();
+  fieldCameraState_.whole.reset();
+  fieldCameraState_.rideLook.reset();
   storyOverlayState_.minigamePrims.clear();
   timeOfDayLight_.lightMap(scene->document);
   const auto done = Clock::now();

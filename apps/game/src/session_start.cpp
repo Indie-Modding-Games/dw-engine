@@ -125,7 +125,7 @@ void eraseAutosavesWithoutSlot(const assets::VirtualFileSystem& files, const Opt
   game::save::SaveSlots slots{storage, *settings};
   for (const game::save::SlotInfo& info : slots.list()) {
     if (info.slot.kind != game::save::SlotKind::Autosave || !info.header ||
-        !info.header->summary.slot.empty()) {
+        !info.header->summary.slot.empty() || game::save::isRecoveryPoint(*info.header)) {
       continue;
     }
     if (auto erased = slots.erase(info.slot); !erased) {

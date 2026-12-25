@@ -47,9 +47,12 @@ struct TableLink {
   [[nodiscard]] dwe_ui_backend* backend() const { return instance.get(); }
 };
 
+class TableLook;
+
 class TableFrame final : public FrameCalls {
 public:
-  explicit TableFrame(TableLink& link) : link_{&link} {}
+  // `look` hears of a new window size; a backend of documents hears of it as an event instead.
+  explicit TableFrame(TableLink& link, TableLook* look = nullptr) : link_{&link}, look_{look} {}
   bool handleEvent(const UiEvent& event) override;
   void tick(double seconds) override;
   void update() override;
@@ -67,12 +70,11 @@ public:
   std::size_t fireEvent(std::string_view event, const UiArguments& table) override;
 
 private:
-  // Hands the backend the settings that changed since it last heard.
-  void forwardSettings();
   // Hands a backend of documents a setting the contract does not name; warns once without one.
   void forwardNamed(std::string_view name, const UiValue& value);
 
   TableLink* link_;
+  TableLook* look_;
   std::set<std::string, std::less<>> unseen_;
 };
 
@@ -220,8 +222,8 @@ private:
 // The groups of calls over one link, which they all point at, so it does not move.
 struct TableFacets {
   TableFacets(TableLink tableLink, int width, int height, float scale)
-      : link{std::move(tableLink)}, frame{link}, screens{link}, look{link, width, height, scale},
-        hud{link}, addons{link}, inspection{link} {}
+      : link{std::move(tableLink)}, frame{link, &look}, screens{link},
+        look{link, width, height, scale}, hud{link}, addons{link}, inspection{link} {}
 
   TableLink link;
   TableFrame frame;

@@ -70,7 +70,8 @@ política para cualquier resolución, en el [ADR 0020](../../adr/0020-map-camera
   para moverse) y de un píxel del fondo con una profundidad a clip (`backgroundToClip`, para el fondo y las capas de
   profundidad). `mapCameraDesc` convierte la cámara cruda del mapa (doblando punto de vista y referencia, como
   `loadMapSetup`). `setShake` corre la ventana del fondo unos píxeles en x después de sujetarla, para el temblor de
-  pantalla de la historia (`map.c: tickMeramonShake`, que mueve `DRAWING_OFFSET_X`).
+  pantalla de la historia (`map.c: tickMeramonShake`, que mueve `DRAWING_OFFSET_X`). `MapView::setWhole` aleja la ventana hasta que
+  cabe el fondo entero, para la [vista entera](../../modding/story.md#vista-entera) de la historia.
 - Los tests comparan las proyecciones con el cálculo en coma fija del original (rotación 4.12, RTPS, división por
   `SZ` y `cameraX` sujeto a los bordes) en mapas reales: coinciden a un píxel y cuarto en el fondo.
 - `loadMapSceneData` (`<RenderMapScene.hpp>`) lee un mapa por su id a través del VFS: el `MapDocument`, su

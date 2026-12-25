@@ -143,6 +143,10 @@ schemas:
   CHECK(withExit("  target_map: 118\n  target_map_id: null\n").empty());
   CHECK(
       withExit("  target_map: 104\n  target_map_id: \"room08\"\n").contains("name different maps"));
+  // Whose figures it shares, as the engine checks it.
+  files.addFile("packs/my_mod/map/my_mod/meadow/data.yaml",
+                dwe::assets::testing::fixtureMap() + "figures_of: town\n");
+  CHECK(textOf(validateOverBase(files, "packs/my_mod")).contains("a map of another pack"));
 }
 
 TEST_CASE("dwx validate checks a mod's map patch as the game applies it, at the patch's lines") {

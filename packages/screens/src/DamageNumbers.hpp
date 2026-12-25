@@ -44,9 +44,8 @@ enum class NumberIcon : std::uint8_t {
   Speed = 5
 };
 
-// A number as one battle frame draws it: where the fighter's feet showed when the number was added
-// (nothing when they were off the camera), the first digit's top-left corner from there in the
-// original's pixels, the value, its tint and its icon.
+// A number as one battle frame draws it: where its fighter's feet show, the first digit's top-left
+// corner from there in the original's pixels, the value, its tint, its icon and whose it is.
 struct ShownNumber {
   WindowFraction anchor;
   std::int32_t x = 0;
@@ -55,14 +54,16 @@ struct ShownNumber {
   NumberColour colour = NumberColour::Plain;
   NumberIcon icon = NumberIcon::None;
   std::int32_t advantage = 0;
+  std::size_t fighter = 0;
 
   friend bool operator==(const ShownNumber&, const ShownNumber&) = default;
 };
 
 // The numbers that pop out of the fighters in battle (entity_text.c: addEntityText,
 // setCombatTextPosition, renderEntityText, removeEntityText). Each fighter has its own queue of up
-// to 8: a number is fixed on the screen where its fighter's feet were, 8 pixels up, and each one
-// added while the queue is busy sits 4 pixels further right and down. A number bounces up 20 pixels
+// to 8: a number shows at its fighter's feet, 8 pixels up, and goes with them (`follow`; the
+// original does so only in its versus mode), and each one added while the queue is busy sits 4
+// pixels further right and down. A number bounces up 20 pixels
 // and back over 11 frames, then up 10 and down to 4 over its start, stays until its 31st frame and
 // goes; the next one waits until the one before has shown 11 frames. Frame by frame at the battle's
 // rate.
@@ -76,6 +77,9 @@ public:
   void add(std::size_t fighter, std::int32_t value, NumberColour colour,
            std::optional<WindowFraction> feet, NumberIcon icon = NumberIcon::None,
            std::int32_t advantage = 0);
+  // Where `fighter`'s feet show now: its numbers, shown or waiting, go there. Off the camera
+  // (nothing) they stay where they last were.
+  void follow(std::size_t fighter, std::optional<WindowFraction> feet);
   // One battle frame: each queue moves and draws its numbers (renderEntityText).
   void step();
   // Takes every number away (removeEntityText for each fighter); a new DamageNumbers starts with

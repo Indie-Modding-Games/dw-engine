@@ -6,6 +6,7 @@
 #include <array>
 #include <chrono>
 #include <cstdint>
+#include <deque>
 #include <optional>
 #include <span>
 #include <string>
@@ -177,8 +178,13 @@ public:
   void showTags(std::span<const CoopTagView> views);
   void notice(std::string_view textKey, const CoopPeerLabel& peer = {},
               double seconds = NoticeSeconds, std::string_view zoneKey = {});
+  // After the notices already up or waiting, in order; where a player is replaces what waits about
+  // that player's whereabouts.
   void noticeNext(std::string_view textKey, const CoopPeerLabel& peer = {},
                   double seconds = NoticeSeconds, std::string_view zoneKey = {});
+  // While a menu covers the field, the notices that can wait (noticeNext) hide, and come back
+  // whole.
+  void hold(bool held) { held_ = held; }
   // The players on other maps this frame (up to MaxCoopAway; none hides the list).
   void showAway(std::span<const CoopAwayView> views);
   // Counts the notice's time down (real seconds), and shows or hides the document.
@@ -192,6 +198,7 @@ private:
   std::optional<std::array<CoopTagView, MaxCoopTags>> published_;
   std::optional<std::array<CoopAwayView, MaxCoopAway>> awayPublished_;
   bool awayShown_ = false;
+  bool held_ = false;
   double noticeLeft_ = 0.0;
   bool noticePublished_ = false;
   struct Pending {
@@ -200,7 +207,8 @@ private:
     double seconds = NoticeSeconds;
     std::string zoneKey;
   };
-  std::optional<Pending> next_;
+  std::deque<Pending> next_;
+  std::optional<Pending> waitable_;
 };
 
 } // namespace dwe::app

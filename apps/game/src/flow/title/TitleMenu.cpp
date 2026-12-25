@@ -2,6 +2,8 @@
 
 #include <ScreenSettings.hpp>
 
+#include <algorithm>
+#include <array>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -60,6 +62,14 @@ void TitleMenu::hide() {
   for (const std::string_view document : OnlineDocuments) {
     ui_->hide(document);
   }
+}
+
+bool TitleMenu::onTop() const {
+  constexpr std::array Over{SaveSlotsDocument, DialogDocument, NewGameRulesDocument,
+                            NewGameModeDocument, NewGameRandomizerDocument};
+  const auto shown = [this](std::string_view document) { return ui_->isVisible(document); };
+  return shown(MainMenuDocument) && !landing_ && !optionsShown_ &&
+         std::ranges::none_of(Over, shown) && std::ranges::none_of(OnlineDocuments, shown);
 }
 
 void TitleMenu::back() {

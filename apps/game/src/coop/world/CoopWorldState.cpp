@@ -10,6 +10,8 @@
 #include <utility>
 #include <variant>
 
+#include "coop/world/CoopFigures.hpp"
+
 namespace dwe::app {
 
 namespace {
@@ -57,7 +59,8 @@ bool isCoopFact(const coop::WorldEdit& edit) {
 }
 
 bool isCoopMapEdit(const coop::WorldEdit& edit) {
-  return edit.kind == coop::WorldEditKind::MapObject || edit.kind == coop::WorldEditKind::MapBlock;
+  return edit.kind == coop::WorldEditKind::MapObject ||
+         edit.kind == coop::WorldEditKind::MapBlock || isCoopFigureEdit(edit);
 }
 
 bool coopShared(const coop::WorldScope& shared, const coop::WorldEdit& edit) {

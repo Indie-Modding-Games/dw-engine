@@ -70,7 +70,8 @@ policy for any resolution, in [ADR 0020](../../adr/0020-map-camera-and-depth-lay
   to move) and from a background pixel with a depth to clip (`backgroundToClip`, for the background and the depth
   layers). `mapCameraDesc` converts the map's raw camera (doubling viewpoint and reference, like
   `loadMapSetup`). `setShake` moves the background window a few pixels in x after clamping it, for the story's screen
-  shake (`map.c: tickMeramonShake`, which moves `DRAWING_OFFSET_X`).
+  shake (`map.c: tickMeramonShake`, which moves `DRAWING_OFFSET_X`). `MapView::setWhole` backs the window off until
+  the whole background fits, for the story's [whole view](../../modding/story.md#whole-view).
 - The tests compare the projections with the original's fixed-point calculation (4.12 rotation, RTPS, division by
   `SZ` and `cameraX` clamped to the edges) on real maps: they agree to a pixel and a quarter on the background.
 - `loadMapSceneData` (`<RenderMapScene.hpp>`) reads a map by its id through the VFS: the `MapDocument`, its

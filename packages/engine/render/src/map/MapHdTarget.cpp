@@ -31,6 +31,14 @@ void MapHdTarget::release() {
   filled_ = false;
 }
 
+void MapHdTarget::look(glm::ivec2 shift, float scale) {
+  shift_ = shift;
+  if (scale != scale_) {
+    scale_ = scale;
+    invalidate();
+  }
+}
+
 std::vector<glm::ivec4> MapHdTarget::takeRegions(bool colorsPending) {
   const glm::ivec2 size{static_cast<int>(extent_.width), static_cast<int>(extent_.height)};
   std::vector<glm::ivec4> regions = hdUncoveredRegions(size, shift_ - filledShift_, filled_);

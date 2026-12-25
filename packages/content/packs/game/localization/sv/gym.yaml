@@ -4,3 +4,8 @@ stat.2: "Attack"
 stat.3: "Försvar"
 stat.4: "Fart"
 stat.5: "Hjärna"
+# Between two sessions of a batch (the gym_sessions option): the question when the partner needs something (yes trains
+# on), the notice when it cannot train any more, and the line under both. {needs} is what it shows (partner_menu.condition.*).
+batch.ask: "Din partner behöver något. Vill du träna vidare?"
+batch.stopped: "Träningen avbryts: din partner orkar inte mer."
+batch.count: "{needs}. Pass: {done} av {total}"

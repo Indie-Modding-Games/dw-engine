@@ -28,6 +28,10 @@ void pushPeerLabel(screens::ScreenSettings& settings, const std::string& prefix,
   settings.push_back({.name = prefix + "number", .value = static_cast<double>(peer.number)});
 }
 
+bool tellsWhereabouts(std::string_view textKey) {
+  return textKey == CoopCameHereText || textKey == CoopEnteredZoneText;
+}
+
 } // namespace
 
 CoopPeerLabel coopPlayerLabel(std::uint8_t id, std::string_view name) {
@@ -115,15 +119,24 @@ void CoopHud::notice(std::string_view textKey, const CoopPeerLabel& peer, double
   screens::countUp(*ui_, CoopNoticeRevisionSetting);
   noticeLeft_ = seconds;
   noticePublished_ = true;
+  waitable_.reset();
   showDocument();
 }
 
 void CoopHud::noticeNext(std::string_view textKey, const CoopPeerLabel& peer, double seconds,
                          std::string_view zoneKey) {
-  next_ = Pending{.textKey = std::string{textKey},
+  Pending pending{.textKey = std::string{textKey},
                   .peer = peer,
                   .seconds = seconds,
                   .zoneKey = std::string{zoneKey}};
+  const auto stale = std::ranges::find_if(next_, [&](const Pending& waiting) {
+    return tellsWhereabouts(waiting.textKey) && waiting.peer == peer;
+  });
+  if (tellsWhereabouts(textKey) && stale != next_.end()) {
+    *stale = std::move(pending);
+  } else {
+    next_.push_back(std::move(pending));
+  }
 }
 
 void CoopHud::showAway(std::span<const CoopAwayView> views) {
@@ -147,12 +160,18 @@ void CoopHud::showAway(std::span<const CoopAwayView> views) {
 }
 
 void CoopHud::advance(double seconds) {
+  if (noticeLeft_ > 0.0 && held_ && waitable_) {
+    next_.push_front(*std::exchange(waitable_, std::nullopt));
+    noticeLeft_ = 0.0;
+  }
   if (noticeLeft_ > 0.0 && seconds > 0.0) {
     noticeLeft_ -= seconds;
   }
-  if (noticeLeft_ <= 0.0 && next_) {
-    const Pending next = *std::exchange(next_, std::nullopt);
+  if (noticeLeft_ <= 0.0 && !next_.empty() && !held_) {
+    const Pending next = std::move(next_.front());
+    next_.pop_front();
     notice(next.textKey, next.peer, next.seconds, next.zoneKey);
+    waitable_ = next;
     return;
   }
   if (noticeLeft_ <= 0.0 && noticePublished_) {

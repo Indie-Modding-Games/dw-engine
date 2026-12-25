@@ -7,6 +7,8 @@
 #include <utility>
 
 #include "ScreenshotTaker.hpp"
+#include "battle/screen/BattleStances.hpp"
+#include "card_duel/CardDuelScreen.hpp"
 #include "common.hpp"
 #include "debug/MapOverlay.hpp"
 #include "dev/control/RemoteControl.hpp"
@@ -16,6 +18,7 @@
 #include "flow/TitleFlow.hpp"
 #include "game_audio.hpp"
 #include "net/CoopLink.hpp"
+#include "partner/menu/PartnerMenu.hpp"
 #include "play/session/PlaySession.hpp"
 #include "shared_pause.hpp"
 
@@ -33,6 +36,7 @@ void MenuTick::onTick(modules::TickPhase phase) {
     return;
   }
   openMenus(menu);
+  deps_.ui.setMenuDirections(menuDirections());
   deps_.ui.tick(deps_.input, TickSeconds);
   deps_.menuSounds.play(deps_.ui.takeCues());
   // A movie or the opening's questions take the tick whole.
@@ -76,7 +80,7 @@ void MenuTick::devTools() {
     }
   } else if (devMenuAsked && deps_.title.devMenu().isOpen()) {
     deps_.title.devMenu().close();
-  } else if (devMenuAsked && !deps_.ui.hasModal()) {
+  } else if (devMenuAsked && deps_.title.screen().menu().onTop()) {
     deps_.title.devMenu().open(DevMenuLists{.items = {}, .species = {}, .maps = {}, .game = false});
   }
   if (devTools && deps_.input.wasPressed("debug_console")) {
@@ -117,9 +121,8 @@ MenuTick::MenuState MenuTick::menuState() {
     state_.reportAsked = true;
     deps_.menuSounds.play(ui::UiCue::Confirm);
   }
-  const bool settingsAsked =
-      !menuHeld && chord.select &&
-      (deps_.ui.isVisible(MenuDocument) || (!deps_.ui.hasModal() && !menuShut));
+  const bool optionsOpen =
+      !menuHeld && (deps_.ui.isVisible(MenuDocument) || (!deps_.ui.hasModal() && !menuShut));
   // The menu was closed by another path: the next settings press opens it again, not closes it.
   if (!deps_.ui.isVisible(MenuDocument)) {
     state_.optionsDirect = false;
@@ -133,36 +136,57 @@ MenuTick::MenuState MenuTick::menuState() {
   return {.held = menuHeld,
           .shut = menuShut,
           .fadeProtected = fadeProtected,
-          .settingsAsked = settingsAsked,
+          .optionsOpen = optionsOpen,
+          .settingsPressed = !menuHeld && chord.select,
+          .settingsAsked = optionsOpen && chord.select,
           .chordStart = chord.start,
           .coopShared = coopShared};
 }
 
 bool MenuTick::pause(const MenuState& menu) {
   const bool allowed = !menu.held && !menu.fadeProtected;
-  PauseStep step =
-      pauseBox_.tick(menu.chordStart || (menu.settingsAsked && pauseBox_.paused()), allowed);
+  PauseStep step = pauseBox_.tick(menu.chordStart, menu.settingsPressed, allowed);
   if (std::exchange(state_.focusLost, false) &&
       deps_.config.settings.tweaks.autoPause.value_or(false) && !step.closed) {
     const PauseStep lost = pauseBox_.focusLost(allowed);
     step.opened = step.opened || lost.opened;
     step.paused = lost.paused;
   }
-  if (step.opened || step.closed || step.paused) {
-    if (step.opened) {
-      deps_.ui.show(PauseBoxDocument);
-      deps_.menuSounds.play(ui::UiCue::Confirm);
-    } else if (step.closed) {
-      deps_.ui.hide(PauseBoxDocument);
-    }
-    if (step.paused && localScreensHoldWorld({.pauseBox = true}, menu.coopShared)) {
-      return true;
-    }
-    if (step.paused) {
+  if (step.opened) {
+    showPauseBox(menu.optionsOpen);
+    deps_.menuSounds.play(ui::UiCue::Confirm);
+  } else if (step.closed) {
+    deps_.ui.hide(PauseBoxDocument);
+    // Where the options are shut (a fight, a script) the key only ends the pause.
+    if (menu.settingsPressed && !menu.settingsAsked) {
       deps_.input.endTick();
     }
   }
+  if (!step.paused) {
+    return false;
+  }
+  if (!step.opened && pauseDevice_ != deps_.input.devices().lastDevice()) {
+    deps_.ui.hide(PauseBoxDocument);
+    showPauseBox(menu.optionsOpen);
+  }
+  if (localScreensHoldWorld({.pauseBox = true}, menu.coopShared)) {
+    return true;
+  }
+  deps_.input.endTick();
   return false;
+}
+
+void MenuTick::showPauseBox(bool optionsOpen) {
+  deps_.ui.show(PauseBoxDocument, false, {{"options", optionsOpen}});
+  pauseDevice_ = deps_.input.devices().lastDevice();
+}
+
+// A Folder battle's stances use the movement keys and the cross, and the card duel's table the
+// keys; the duel's own menu is a menu like any other.
+ui::MenuDirections MenuTick::menuDirections() const {
+  const bool stances = stancesTakeDirections(deps_.ui);
+  const bool duel = deps_.cardDuel != nullptr && deps_.cardDuel->table().tableHasKeys();
+  return {.movementKeys = !stances && !duel && !state_.typing, .cross = !stances};
 }
 
 void MenuTick::openMenus(const MenuState& menu) {

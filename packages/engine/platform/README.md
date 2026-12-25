@@ -6,6 +6,7 @@ does not see the platform library. Depends on `core` (`base` layer, target `dwe:
 
 ## Public files
 
+- `BackgroundWatch.hpp`: runs a handler when the system sends the app to the background or ends it
 - `Platform.hpp`: `Platform`: events, gamepads, rumble, time and virtual gamepads
 - `PlatformAppFolders.hpp`: the Android app's own folders
 - `PlatformCursor.hpp`: `ColorCursor`, the skin's pointer instead of the system's arrow

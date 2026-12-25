@@ -33,6 +33,9 @@ inline const Window Windows[] = {
     {.name = "inner upright 1840x2208", .width = 1840.0F, .height = 2208.0F, .density = 2.375F},
     {.name = "phone 2400x1080", .width = 2400.0F, .height = 1080.0F, .density = 2.75F},
     {.name = "small 1280x720", .width = 1280.0F, .height = 720.0F, .density = 2.0F},
+    {.name = "small upright 720x1280", .width = 720.0F, .height = 1280.0F, .density = 2.0F},
+    {.name = "narrow cover 2316x904", .width = 2316.0F, .height = 904.0F, .density = 2.625F},
+    {.name = "tablet 2560x1600", .width = 2560.0F, .height = 1600.0F, .density = 2.0F},
     {.name = "ds cover 2092x1080",
      .width = 2092.0F,
      .height = 1080.0F,
@@ -146,9 +149,10 @@ void changeScene(TouchControls& controls, Change change) {
 }
 
 // A layout in a state, the fan opened by touching the hub as a player does.
-inline TouchControls laid(const Window& window, const State& state) {
+inline TouchControls laid(const Window& window, const State& state,
+                          glm::vec4 insets = glm::vec4{0.0F}) {
   TouchControls controls;
-  controls.frame().setArea(areaOf(window));
+  controls.frame().setArea(areaOf(window), insets);
   controls.layout(window.width, window.height);
   controls.setScene({.action = state.action,
                      .careShown = state.care,

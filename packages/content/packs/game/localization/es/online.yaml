@@ -150,9 +150,9 @@ notice.bad_code: "El código debe tener cuatro caracteres."
 notice.not_ready: "El invitado aún no está listo."
 notice.sample_start: "Es una sala de ejemplo: no hay partida que iniciar."
 notice.name_empty: "El nombre no puede quedar vacío."
-# El centro «Multijugador» (ui/online_hub).
-hub_title: "Multijugador"
-hub.versus: "Versus en línea"
+# El centro de la aventura en línea (ui/online_hub).
+hub_title: "Aventura en línea"
+hub.versus: "Combates 1 contra 1"
 hub.versus_hint: "Lucha contra otro jugador."
 hub.rooms: "Cooperativo / Buscar salas"
 hub.rooms_hint: "Crea una sala o entra en otra."

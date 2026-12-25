@@ -32,6 +32,7 @@ option_list.sound = {
     tab = "sound",
     help = "pause_menu.help.continuous_music",
     original = false,
+    developer = true,
   },
   -- Reverb: the sound chip's reverb on the tones that ask for it, as the original sets it at boot
   -- (on by default; off plays every sound dry).
@@ -42,5 +43,6 @@ option_list.sound = {
     tab = "sound",
     help = "pause_menu.help.reverb",
     original = true,
+    developer = true,
   },
 }

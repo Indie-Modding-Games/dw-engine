@@ -19,10 +19,11 @@ void forEachCell(assets::CollisionCell from, std::int32_t width, std::int32_t he
 } // namespace
 
 void FieldTerrain::enter(const assets::MapDocument& map) {
+  solid_.forget();
   mapId_ = map.id;
   collision_ = map.collision;
-  fixMapCollision(collision_, mapId_, collisionFixes_);
-  mapCollision_ = collision_;
+  fixMapCollision(collision_, mapId_, entered_.fixes);
+  entered_.collision = collision_;
   toilets_.placeOnNew();
   regions_ = map.regions;
   warps_ = map.warps;
@@ -30,8 +31,10 @@ void FieldTerrain::enter(const assets::MapDocument& map) {
 
 void FieldTerrain::blockCells(assets::CollisionCell from, std::int32_t width, std::int32_t height) {
   // map_collision.c:190 writes the blocked value over whatever each cell held, triggers included.
-  forEachCell(from, width, height, [&](assets::CollisionCell cell) {
-    collision_.setValue(cell, assets::MapCollision::BlockedBit);
+  solid_.around([&] {
+    forEachCell(from, width, height, [&](assets::CollisionCell cell) {
+      collision_.setValue(cell, assets::MapCollision::BlockedBit);
+    });
   });
   core::logDebug("[port:field] setImpassableRect (map_collision.c:190): {} x {} cells from ({}, "
                  "{}) on {}",
@@ -39,18 +42,22 @@ void FieldTerrain::blockCells(assets::CollisionCell from, std::int32_t width, st
 }
 
 void FieldTerrain::openCells(assets::CollisionCell from, std::int32_t width, std::int32_t height) {
-  forEachCell(from, width, height, [&](assets::CollisionCell cell) {
-    if (assets::MapCollision::contains(cell)) {
-      collision_.setValue(cell, mapCollision_.value(cell));
-    }
+  solid_.around([&] {
+    forEachCell(from, width, height, [&](assets::CollisionCell cell) {
+      if (assets::MapCollision::contains(cell)) {
+        collision_.setValue(cell, entered_.collision.value(cell));
+      }
+    });
   });
 }
 
 void FieldTerrain::setCollision(const assets::MapCollision& collision) {
-  collision_ = collision;
-  applyCollisionFixes(collision_, mapId_, collisionFixes_);
-  mapCollision_ = collision_;
-  toilets_.placeOnNew();
+  solid_.around([&] {
+    collision_ = collision;
+    applyCollisionFixes(collision_, mapId_, entered_.fixes);
+    entered_.collision = collision_;
+    toilets_.placeOnNew();
+  });
   if (replaced_) {
     replaced_();
   }
@@ -58,7 +65,7 @@ void FieldTerrain::setCollision(const assets::MapCollision& collision) {
 }
 
 void FieldTerrain::setCollisionFixes(std::vector<CollisionFix> fixes) {
-  collisionFixes_ = std::move(fixes);
+  entered_.fixes = std::move(fixes);
 }
 
 } // namespace dwe::game::field

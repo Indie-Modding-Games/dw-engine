@@ -85,7 +85,8 @@ struct CoopRoamGame {
             .claim = nullptr,
             .piles = &piles,
             .random = &random,
-            .pileShare = guest ? &pileShare : nullptr};
+            .pileShare = guest ? &pileShare : nullptr,
+            .figuresMap = {}};
   }
 
   [[nodiscard]] std::optional<game::field::NpcPose> npc(std::size_t slot) const {

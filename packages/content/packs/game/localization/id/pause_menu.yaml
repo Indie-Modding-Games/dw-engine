@@ -102,7 +102,7 @@ shop_job_bar: "Bilah rekrut"
 # Space after names: a name a text inserts gets a space when the text runs it into the next word (on by default).
 name_spacing: "Spasi setelah nama"
 # Shop extras: the item's description under the list, how many of each the player has and the money the trade leaves
-# (off by default: the original's shop only shows the description with Pause).
+# (on by default; the original's shop only shows the description with Pause).
 shop_extras: "Toko tambahan"
 remember_chart_place: "Ingat posisi bagan"
 animated_icons: "Ikon animasi"
@@ -324,7 +324,7 @@ roaming_rare_chance.percent_10: "10%"
 roaming_rare_chance.percent_25: "25%"
 roaming_rare_chance.percent_50: "50%"
 choose_egg_after_lives_lost: "Pilih telur setelah semua nyawa habis"
-# Generous talk range: talking and reading signs reach a little further (off by default).
+# Generous talk range: talking and reading signs reach a little further (on by default).
 generous_talk: "Jarak bicara lebar"
 # Extra toilets: a few more toilet booths where the partner can go (off by default).
 extra_toilets: "Toilet tambahan"
@@ -369,7 +369,7 @@ help.game_speed: "Seluruh game berjalan dua atau empat kali lebih cepat, termasu
 help.auto_pause: "Saat jendela game kehilangan fokus, game dijeda seperti P (Start di pad). Tekan lagi untuk lanjut."
 help.battle_bits: "Pertarungan yang dimenangkan memberi bit sebanyak ini kali lipat (x1 adalah jumlah asli)."
 help.enemy_hp_bars: "Bilah nyawa di atas tiap musuh sepanjang pertarungan, juga di turnamen. Mati: hanya sebentar setelah kena."
-help.gym_sessions: "Latihan di gym melatih sebanyak ini sesi berturut-turut. Menunggu saat kamu merawat partner; berhenti jika kamu batal, pergi, atau ia terluka atau sakit."
+help.gym_sessions: "Latihan di gym melatih sebanyak ini sesi berturut-turut. Bertanya jika partner butuh sesuatu; berhenti jika kamu batal, pergi, atau ia lelah, terluka atau sakit."
 help.quick_battle_start: "Pertarungan di lapangan langsung dimulai tanpa pembuka. Turnamen tetap memakainya."
 help.shop_job_mode: "Ditingkatkan: antrean pelanggan yang adil dan layar tawar yang menunjukkan peluang tiap harga. Asli: menu harga aslinya."
 help.battle_system: "Klasik adalah pertarungan asli. Folder: kamu memberi perintah dan sikap ke partner, dan ia hanya memakai teknik yang kamu perintahkan. Berlaku di pertarungan berikutnya."

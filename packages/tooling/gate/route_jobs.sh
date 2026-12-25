@@ -16,10 +16,11 @@ route_dir="packages/testing/autotest"
 # field and the menu; a save and its load.
 smoke_routes=(route-loop-keyboard route-keyboard route-save-load)
 # Routes that check what another one left, run right after it in the same job, so they stay together
-# on one display when the routes run in parallel: the load of the save route's slot, from that run's
-# own saves folder.
-declare -gA follow_up_routes=(["route-save-load"]=route-save-load-check)
-saved_slot="slot_01"
+# on one display when the routes run in parallel: the load of the slot that one saved, from that
+# run's own saves folder.
+declare -gA follow_up_routes=(["route-save-load"]=route-save-load-check
+  ["route-background-save"]=route-background-save-check)
+declare -gA saved_slots=(["route-save-load"]=slot_01 ["route-background-save"]=autosave_01)
 # Routes that play with saves of their own, which the gate runs, like the save route, with an empty
 # saves folder of the job's: they start a new game in a slot and save to it, or go through the
 # slot list to play without saving.
@@ -109,7 +110,7 @@ route_job() {
     --shots "$logs/$lang$suffix/$route")"
   if [[ -n "$follow" ]]; then
     line+="$(follow_up "$lang$suffix/$follow.log" --content "$DWE_CONTENT" --saves "$saves" \
-      --load "$saved_slot" --lang "$lang" --skip-steps fullscreen \
+      --load "${saved_slots[$route]}" --lang "$lang" --skip-steps fullscreen \
       --autotest "$route_dir/$follow.yaml" --shots "$logs/$lang$suffix/$follow")"
   fi
   echo "$line"

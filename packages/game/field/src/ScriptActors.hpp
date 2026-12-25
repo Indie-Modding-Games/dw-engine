@@ -28,6 +28,9 @@ public:
   void animate(scene::Entity entity, std::uint32_t clip);
   // The held character's motion picks its clip again, as before any animate.
   void releaseClip(scene::Entity entity);
+  // The character stands with no clip, glide or root step left on it, still held if it was
+  // (tamer.c: setupTamerOnWarp, partner_impl.c: setupPartnerOnWarp: startAnimation 0).
+  void stand(scene::Entity entity);
   // `clip` carries the character by its root motion from its first frame, one step each frame of
   // the original, along where it faces and with no collision test (anim.c: startAnimation sets
   // animFlag 1, tickAnimation, applyRootMomentum), until it ends or a script glides the character

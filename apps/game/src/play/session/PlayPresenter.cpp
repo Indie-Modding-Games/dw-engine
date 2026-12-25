@@ -32,11 +32,13 @@
 #include <vector>
 
 #include "Composition.hpp"
+#include "FieldClaims.hpp"
 #include "autotest/Autotest.hpp"
 #include "battle/screen/BattleScreen.hpp"
 #include "battle_ground.hpp"
 #include "boss_arrival_scene.hpp"
 #include "care/feeding/FeedScene.hpp"
+#include "care/field/CareToasts.hpp"
 #include "care/field/FieldPoop.hpp"
 #include "care/field/FieldToilet.hpp"
 #include "chart_requirements.hpp"
@@ -141,7 +143,7 @@ void PlayPresenter::update(SessionCommands& commands, Autotest* autotest, FrameS
   parts_.core.ui.setMinimapMarkers(
       markerOf(field.actors().host().state()), markerOf(field.actors().partner().state()),
       playing::minimapEnemyMarkers(parts_), playing::minimapItemMarkers(parts_));
-  const ScreensIdle idle = updateScreens();
+  const ScreensIdle idle = updateScreens(frameSeconds);
   guardFactsChanged = idle.guardFactsChanged || guardFactsChanged;
   showItemEffects();
   guardFactsChanged = followPartnerEvents() || guardFactsChanged;
@@ -187,7 +189,7 @@ std::vector<std::int32_t> PlayPresenter::recruitedResidents() const {
   return residents;
 }
 
-PlayPresenter::ScreensIdle PlayPresenter::updateScreens() {
+PlayPresenter::ScreensIdle PlayPresenter::updateScreens(double frameSeconds) {
   const game::field::Field& field = parts_.core.scene->field();
   parts_.hud.partnerMenu.setBagContext(parts_.scenes.battleScreen.active() ||
                                                parts_.coop.coopBattleHold
@@ -206,15 +208,18 @@ PlayPresenter::ScreensIdle PlayPresenter::updateScreens() {
       !parts_.story.deathScene.active() && !parts_.scenes.feedScene.active() &&
       !parts_.scenes.fieldToilet.active() && !parts_.scenes.fieldPoop.active() &&
       !field.transition().mapChangePending() && field.transition().fadeLevel() == 0.0F;
-  parts_.story.sleepScreen.update(fieldIdle);
+  const bool scriptHolds = field.stage().holds().heldByScript() || playing::storyBusy(parts_);
+  const bool partnerFree =
+      FieldClaims{.scene = !fieldIdle, .script = scriptHolds}.partnerSceneMayStart();
+  parts_.story.sleepScreen.update(partnerFree);
   parts_.menus.gymScreen.update();
-  parts_.field.praiseScold.update(fieldIdle);
-  parts_.scenes.feedScene.update(fieldIdle);
+  parts_.field.praiseScold.update(partnerFree);
+  parts_.scenes.feedScene.update(partnerFree);
   parts_.field.fishingScreen.update(fieldIdle);
   // tamer.c: checkMapInteraction and the partner's normal state wait while an item's notice holds
   // the player.
   const bool playerIdle =
-      fieldIdle && !playing::paused(parts_) && !parts_.field.fieldItemsScreen.active();
+      partnerFree && !playing::paused(parts_) && !parts_.field.fieldItemsScreen.active();
   const bool toiletChanged = playerIdle && parts_.scenes.fieldToilet.checkCell();
   // partner_impl.c: createPoopPile, tickPoopDetection: the piles the partner left, and the one a
   // partner that eats piles finds; not once the toilet cell sent the partner off this frame (state
@@ -222,29 +227,23 @@ PlayPresenter::ScreensIdle PlayPresenter::updateScreens() {
   if (playerIdle && !parts_.scenes.fieldToilet.active()) {
     parts_.scenes.fieldPoop.update();
   }
-  continueGymBatch(playerIdle);
+  continueGymBatch(playerIdle, frameSeconds);
   return {.field = fieldIdle, .guardFactsChanged = toiletChanged};
 }
 
 // Batch training (gym_batch.hpp): the next session of a batch waits until nothing holds the
 // field and the player saw to the partner's needs; a sulking, injured or sick partner ends it.
-void PlayPresenter::continueGymBatch(bool playerIdle) {
-  using game::partner::Condition;
-  const game::field::Field& field = parts_.core.scene->field();
-  const auto& conditions = parts_.core.game.session->care().partnerView().conditions;
+void PlayPresenter::continueGymBatch(bool playerIdle, double frameSeconds) {
   parts_.menus.gymScreen.continueBatch(
       {.fieldIdle = playerIdle && !parts_.scenes.fieldToilet.active() &&
                     !parts_.scenes.fieldPoop.active() && !parts_.field.praiseScold.active() &&
-                    !parts_.story.sleepScreen.active() && !parts_.field.awardScreen.active() &&
-                    !field.stage().holds().heldByScript() &&
-                    !parts_.core.game.systems.world.story->scriptRunning(),
-       .partnerNeedsCare = conditions.has(Condition::Hungry) ||
-                           conditions.has(Condition::NeedsToilet) ||
-                           conditions.has(Condition::Sleepy) || conditions.has(Condition::Tired),
-       .partnerUnfit = conditions.has(Condition::Sulking) || conditions.has(Condition::Injured) ||
-                       conditions.has(Condition::Sick),
+                    !parts_.scenes.feedScene.active() && !parts_.story.sleepScreen.active() &&
+                    !parts_.field.awardScreen.active(),
+       .conditions = parts_.core.game.session->care().partnerView().conditions,
        .map = {},
-       .player = {}});
+       .player = {},
+       .noticeShown = parts_.core.ui.setting(CareToastShownSetting) == ui::UiValue{true},
+       .seconds = frameSeconds});
 }
 
 void PlayPresenter::showItemEffects() {
@@ -396,7 +395,9 @@ void PlayPresenter::advanceField(double frameSeconds, float alpha) {
   parts_.scenes.bossArrival.show();
   parts_.field.fieldItemsScreen.show(*parts_.core.scene);
   if (parts_.field.fieldCare != nullptr) {
-    parts_.field.fieldCare->show(*parts_.core.scene);
+    parts_.field.fieldCare->show(
+        *parts_.core.scene,
+        fieldPromptsShown(playing::localScreens(parts_), parts_.flags.fieldRunning));
   }
   const game::partner::PartnerState& partner = session.partner().state();
   parts_.core.scene->parts().actors.partnerFollowLook.setPartnerMood(partner.conditions,

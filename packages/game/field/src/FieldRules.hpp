@@ -168,6 +168,9 @@ struct NpcTrackingRules {
   std::int32_t chaseWaitFrames = 0;
   std::int32_t followWaitFrames = 0;
   std::vector<NpcTrackingMode> modes;
+  // How long a player who just got control on a map goes unnoticed by the NPCs that go after it and
+  // whose touch runs their section. The original has no such wait.
+  float arrivalGraceSeconds = 0.0F;
 };
 
 // How the map's NPCs move and touch (overworld.c: NPCEntityTickOverworld, map.c:

@@ -71,6 +71,15 @@ control, y después el objetivo, anular la cola, la bolsa y la huida. Las skins 
 tiene MP se ve gris con el coste en rojo antes de pulsarla, y el motivo sale debajo. El nombre de la técnica enfocada
 dice además a qué llega aparte de su objetivo (alrededor de sí, del objetivo, todo el campo) y si daña aliados.
 
+La disposición `cards` (las cuatro skins de fábrica) dibuja la tira como barra de acciones: las posturas en cruz a la
+izquierda, el objetivo y anular la cola al lado, las técnicas numeradas, la bolsa y la huida aparte al final, cada botón
+con su tecla en la esquina. Tres marcas separan el estado en todas las skins: un marco amarillo (en modern, el
+botón entero encendido) es el comando en el que está el jugador, con su nombre, su motivo y su alcance en la placa tras
+la barra, o debajo si no cabe; el botón relleno de azul es la postura
+que mantiene el partner; y la tarjeta iluminada es el enemigo al que apuntan las próximas órdenes. Las ayudas del pie
+nombran las teclas que recorren la barra, dan la orden, cambian de objetivo (mientras haya otro enemigo) y abren la
+bolsa, según las asignaciones del jugador y con los botones del mando cuando se usa uno.
+
 Los enemigos de la misma especie llevan una letra (A, B...) en su tarjeta y sobre ellos en el mundo, y la barra de vida
 de cada enemigo se ve todo el combate; la tarjeta del enemigo al que apuntan las próximas órdenes se ilumina, y la de
 uno al que apunta una orden en espera tiene un borde naranja.

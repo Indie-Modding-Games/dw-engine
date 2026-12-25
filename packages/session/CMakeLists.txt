@@ -78,6 +78,7 @@ dwe_add_module(session
         src/SessionPartnerLead.cpp
         src/SessionProgress.cpp
         src/SessionRuleBook.cpp
+        src/LastSave.cpp
         src/SessionSaves.cpp
         src/SessionWorldClock.cpp
         src/GameSystems.cpp
@@ -158,6 +159,8 @@ dwe_add_module(session
         src/StoryServiceOrders.cpp
         src/StoryPackOrders.cpp
         src/StoryPackState.cpp
+        src/StoryFigures.cpp
+        src/StoryFigureOrders.cpp
         src/StoryReservations.cpp
         src/ResidentChallenges.cpp
         src/SessionStoryProps.cpp

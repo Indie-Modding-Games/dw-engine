@@ -281,7 +281,7 @@ help.canonical_stages: "Trädet namnger stadierna som serien gör och lägger ti
 help.rare_items: "Vissa föremålsplatser kan gömma ett sällsynt utvecklingsföremål. Kräver det dolda innehållet."
 help.battle_speed: "Strider går i dubbel fart, alltid eller växlat med R (höger avtryckare). Samma resultat."
 help.enemy_hp_bars: "En livsmätare över varje fiende under hela striden, även i cuper. Av: bara en stund efter en träff."
-help.gym_sessions: "En gymbana tränar så här många pass i rad. Väntar medan du sköter din partner; stannar om du avbryter, går därifrån eller om den blir skadad eller sjuk."
+help.gym_sessions: "En gymbana tränar så här många pass i rad. Frågar om din partner behöver något; stannar om du avbryter, går därifrån eller om den blir trött, skadad eller sjuk."
 help.quick_battle_start: "En strid ute i världen börjar så fort den utlöses, utan inledning. Cuper behåller sin."
 help.shop_job_mode: "Förbättrat: en rättvis kö av kunder och en prutskärm som visar varje pris chanser. Original: originalets prismenyer."
 help.battle_system: "Klassiskt är originalets strid. Folder: du ger din partner order och hållningar, och den använder bara teknikerna du beordrar. Nästa strid använder det."

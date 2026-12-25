@@ -90,6 +90,11 @@ void CoopViews::moveCoopSelf(const std::string& mapId, std::optional<std::int32_
   if (core_.field->terrain().mapId() == mapId && !core_.field->transition().mapChangePending() &&
       !reload) {
     coopArrival_.reset();
+    // He may have been sitting on a figure the host gave to somebody else.
+    game::field::PlayStage& stage = core_.field->stage();
+    stage.ride().clear();
+    stage.pushes().clear();
+    at.position = stage.figures().besideFigures(at.position);
     core_.field->actors().spacing().placePlayerWithPartner(
         beside ? core_.field->actors().spacing().spotBeside(at) : at);
     return;

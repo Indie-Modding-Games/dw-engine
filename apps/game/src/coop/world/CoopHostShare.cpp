@@ -2,11 +2,16 @@
 // asks and claims judged in the order they came, their poop piles, and the whole story to a guest
 // that joined.
 #include <CoreLog.hpp>
+#include <MapDocument.hpp>
 
+#include <algorithm>
+#include <iterator>
 #include <span>
 #include <utility>
 
+#include "coop/world/CoopFigures.hpp"
 #include "coop/world/CoopHostWorldState.hpp"
+#include "coop/world/CoopRiders.hpp"
 
 namespace dwe::app {
 
@@ -52,6 +57,11 @@ void tellPiles(CoopHostWorldState& s, const CoopWorldView& view, std::string_vie
   }
 }
 
+// What moved of a map's figures since the first player came to it.
+std::vector<coop::WorldEdit> movedOn(const CoopHostWorldState& s, std::string_view figuresMap) {
+  return splitCoopEdits(s.roaming.mapEdits.of(figuresMap)).figures;
+}
+
 // A new load, a script's warp reset included, overtakes what the guest did on the last load.
 bool enterShare(CoopHostWorldState& s, const CoopWorldView& view, CoopWorldShare& share) {
   const bool newMap = view.settled && s.sync.serial != view.mapSerial;
@@ -65,6 +75,10 @@ bool enterShare(CoopHostWorldState& s, const CoopWorldView& view, CoopWorldShare
   if (s.authority.roam() == coop::CoopRoam::Free && view.mapId != roaming.hostMap) {
     // The host came to a map the guests stand on: what they moved there is in its field too.
     share.mapEdits = roaming.mapEdits.of(view.mapId);
+    if (coopFiguresMap(view) != view.mapId) {
+      share.mapEdits.append_range(movedOn(s, coopFiguresMap(view)));
+    }
+    share.arriving = true;
   } else {
     roaming.mapEdits.clear(view.mapId);
   }
@@ -77,13 +91,17 @@ bool enterShare(CoopHostWorldState& s, const CoopWorldView& view, CoopWorldShare
 void shareOwnChanges(CoopHostWorldState& s, CoopWorldView& view, CoopWorldShare& share) {
   std::vector<coop::WorldEdit> own =
       s.sync.facts.changes(*view.story, view.shared, &share.ownFacts);
+  CoopSplitEdits moved;
   if (view.settled) {
-    own.insert(own.end(), view.mapEdits.begin(), view.mapEdits.end());
+    moved = splitCoopEdits(view.mapEdits);
+    own.append_range(moved.others);
     if (s.authority.roam() == coop::CoopRoam::Free) {
-      s.roaming.mapEdits.record(view.mapId, view.mapEdits);
+      s.roaming.mapEdits.record(view.mapId, moved.others);
+      s.roaming.mapEdits.record(coopFiguresMap(view), moved.figures);
     }
   }
   tellChanges(s, view.mapId, own, share);
+  tellChanges(s, coopFiguresMap(view), moved.figures, share);
   tellGround(s, view, share);
   tellPiles(s, view, view.mapId, share);
 }
@@ -103,15 +121,60 @@ void retellOvertaken(CoopHostWorldState& s, const CoopWorldView& view, coop::Pla
   tellChanges(s, view.mapId, world, share);
 }
 
+// Where a map's figures stand, to a guest that has just loaded it: as the host's field has them, or
+// what moved there since the first of its players came.
+void tellFigures(CoopHostWorldState& s, const CoopWorldView& view, coop::PlayerId to,
+                 const std::string& mapId, CoopWorldShare& share) {
+  std::vector<coop::WorldEdit> now;
+  if (view.settled && view.figures != nullptr && mapId == coopFiguresMap(view)) {
+    now = coopFiguresNow(*view.figures);
+  } else {
+    now = movedOn(s, mapId);
+  }
+  for (std::vector<coop::WorldEdit>& batch : coop::worldEditBatches(now)) {
+    share.out.push_back(
+        {.to = to, .message = coop::MapEdits{.mapId = mapId, .edits = std::move(batch)}});
+  }
+}
+
+bool asksForFigures(const coop::WorldAsk& ask) {
+  return ask.edits.size() == 1 && ask.edits.front().kind == coop::WorldEditKind::MapFiguresAsk;
+}
+
+// Whether a guest's edit would change the host's world.
+bool wouldChange(const CoopHostWorldState& s, const CoopWorldView& view, coop::PlayerId from,
+                 const std::string& mapId, const coop::WorldEdit& edit) {
+  if (isCoopFact(edit)) {
+    return CoopStoryBaseline::differs(*view.story, edit);
+  }
+  if (!isCoopFigureEdit(edit)) {
+    return isCoopMapEdit(edit);
+  }
+  if (edit.kind == coop::WorldEditKind::MapFigure && coopRiddenByOther(s, from, mapId, edit.key)) {
+    return false;
+  }
+  return view.figures != nullptr && mapId == coopFiguresMap(view)
+             ? coopFigureMayMove(*view.figures, edit)
+             : coopFigureMayMove(s.roaming.mapEdits.of(mapId), edit);
+}
+
 // One guest's ask: applied here when the ledger takes it, then sent to everyone.
 bool takeWorldAsk(CoopHostWorldState& s, const CoopWorldView& view, coop::PlayerId from,
                   const coop::WorldAsk& ask, CoopWorldShare& share) {
+  if (asksForFigures(ask)) {
+    s.roaming.figuresMaps[ask.edits.front().key] = ask.mapId;
+    tellFigures(s, view, from, ask.mapId, share);
+    return false;
+  }
   game::story::StoryState& story = *view.story;
   const auto changes = [&](const coop::WorldEdit& edit) {
-    return !isCoopFact(edit) || CoopStoryBaseline::differs(story, edit);
+    return wouldChange(s, view, from, ask.mapId, edit);
   };
+  // A guest's ask is of figures or of the rest, never both.
+  const std::string_view here =
+      ask.edits.empty() ? std::string_view{view.mapId} : coopMapOf(view, ask.edits.front());
   coop::WorldLedger::Taken taken =
-      s.ledger.accept(from, ask, view.settled ? std::string_view{view.mapId} : std::string_view{},
+      s.ledger.accept(from, ask, view.settled ? here : std::string_view{},
                       s.authority.find(from) != nullptr, changes);
   if (taken.verdict != coop::AskVerdict::Accepted) {
     core::logDebug("coop: player {}'s world ask {} not taken: {}", from, ask.ask,
@@ -122,12 +185,16 @@ bool takeWorldAsk(CoopHostWorldState& s, const CoopWorldView& view, coop::Player
     for (const coop::WorldEdit& edit : taken.change->edits) {
       if (isCoopFact(edit)) {
         chestsMayChange |= s.sync.facts.apply(story, edit, share.facts);
-      } else if (isCoopMapEdit(edit) && view.settled && taken.change->mapId == view.mapId) {
+      } else if (isCoopMapEdit(edit) && view.settled &&
+                 taken.change->mapId == coopMapOf(view, edit)) {
         share.mapEdits.push_back(edit);
       }
     }
     if (s.authority.roam() == coop::CoopRoam::Free) {
       s.roaming.mapEdits.record(taken.change->mapId, taken.change->edits);
+    }
+    if (taken.change->mapId != coopFiguresMap(view)) {
+      keepCoopFigureEdits(view.figureStore, taken.change->mapId, taken.change->edits);
     }
     core::logInfo("coop: player {} changed the shared world ({} edits, revision {})", from,
                   taken.change->edits.size(), taken.change->revision);
@@ -268,10 +335,16 @@ void shareMapEdits(CoopHostWorldState& s, const CoopWorldView& view, CoopWorldSh
   std::vector<std::string> occupied;
   if (!view.mapId.empty()) {
     occupied.push_back(view.mapId);
+    occupied.push_back(coopFiguresMap(view));
   }
   for (const auto& [id, where] : roaming.whereabouts) {
-    if (!where.mapId.empty()) {
-      occupied.push_back(where.mapId);
+    if (where.mapId.empty()) {
+      continue;
+    }
+    occupied.push_back(where.mapId);
+    if (const auto figures = roaming.figuresMaps.find(assets::figureKeyOf(where.mapId));
+        figures != roaming.figuresMaps.end()) {
+      occupied.push_back(figures->second);
     }
   }
   roaming.mapEdits.keepOnly(occupied);
@@ -323,6 +396,7 @@ CoopWorldShare shareHostWorld(CoopHostWorldState& s, CoopWorldView& view) {
   }
   game::story::StoryState& story = *view.story;
   s.ledger.setScope(view.shared);
+  s.roaming.hostFiguresMap = coopFiguresMap(view);
   if (!s.sync.facts.ready()) {
     s.sync.facts.reset(story);
   }

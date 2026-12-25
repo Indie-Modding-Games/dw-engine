@@ -9,29 +9,14 @@
 namespace dwe::app {
 namespace {
 
-std::string_view batchStopReason(GymBatchStop why) {
-  switch (why) {
-  case GymBatchStop::Cancelled:
-    return "the session was cancelled";
-  case GymBatchStop::MapChanged:
-    return "the map changed";
-  case GymBatchStop::PartnerUnfit:
-    return "the partner is sulking, injured or sick";
-  case GymBatchStop::WalkedAway:
-    return "the player walked away from the machine";
-  case GymBatchStop::None:
-    break;
-  }
-  return "no reason";
-}
-
 using game::gym::CourseRules;
 
 constexpr std::string_view GymChoiceUnknown = "game: gym: no course for choice {} on {}";
 
 } // namespace
 
-GymScreen::GymScreen(const GymScreenDesc& desc) : desc_(desc), course_(desc_), boxes_(desc_) {}
+GymScreen::GymScreen(const GymScreenDesc& desc)
+    : desc_(desc), course_(desc_), batch_(desc_), boxes_(desc_) {}
 
 void GymScreen::loadLibrary() {
   core::logDebug("[port:gym] loadTrainingLibrary (map.c:5457)");
@@ -56,7 +41,7 @@ core::Result<void> GymScreen::startChosen() {
                  course->id);
   auto started = start(course->id);
   if (started) {
-    batch_.begin(course->id, map);
+    batch_.batch().begin(course->id, map);
   }
   return started;
 }
@@ -70,24 +55,15 @@ void GymScreen::continueBatch(GymBatchMoment moment) {
   moment.player = {field.actors().host().state().position.x,
                    field.actors().host().state().position.z};
   moment.fieldIdle = moment.fieldIdle && boxes_.closed();
-  const int left = batch_.left();
-  const bool waited = batch_.waitingForCare();
   const auto course = batch_.next(moment);
-  if (left > 0 && batch_.left() == 0 && !course) {
-    core::logInfo("gym: the batch stops with {} sessions left: {}", left,
-                  batchStopReason(batch_.stopped()));
-  }
-  if (batch_.waitingForCare() != waited) {
-    core::logInfo("gym: the batch {} the partner's needs",
-                  batch_.waitingForCare() ? "waits for" : "goes on after");
-  }
   if (!course) {
     return;
   }
-  core::logInfo("gym: next session of the batch on {}, {} more after it", *course, batch_.left());
+  core::logInfo("gym: next session of the batch on {}, {} more after it", *course,
+                batch_.batch().left());
   if (auto started = start(*course); !started) {
     core::logWarning("{}", started.error().message);
-    batch_.cancel();
+    batch_.batch().cancel();
   }
 }
 
@@ -121,7 +97,7 @@ void GymScreen::tick(double seconds, const game::field::FieldInput& intent) {
   if (course_.run() != nullptr) {
     const GymCourseTick told = course_.tick(seconds, intent);
     if (told.cancelledEarly) {
-      batch_.cancel();
+      batch_.batch().cancel();
     }
     if (told.awarded) {
       boxes_.publishRecord(*course_.run());
@@ -137,7 +113,7 @@ void GymScreen::tick(double seconds, const game::field::FieldInput& intent) {
 
 void GymScreen::follow(GymGateOutcome outcome) {
   if (outcome == GymGateOutcome::Ended) {
-    batch_.cancel();
+    batch_.batch().cancel();
   }
   if (outcome == GymGateOutcome::Ended || outcome == GymGateOutcome::Failed) {
     complete_ = true;

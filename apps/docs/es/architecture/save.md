@@ -172,10 +172,20 @@ autosave:
     sobre la partida de otro juego.
   - Una partida «sin guardar» (sin carpeta de partidas) no autoguarda.
 - **Autoguardados antiguos**: los `autosave_01.yaml`... que dejaron versiones anteriores siguen en la lista mientras
-  estén en el disco (`SaveSlots::slots` los busca por nombre, de 01 a 99), marcados «Autoguardado antiguo N»: se
+  estén en el disco (`SaveSlots::slots` los busca por nombre, de 01 a 99), marcados «Autoguardado N»: se
   cargan y se borran, **nunca se escriben** (`SaveSlots::save` lo rechaza). Al cargar uno, la partida sigue en la
   ranura manual que nombra su resumen (si todavía es suya, como arriba). Borrar una ranura manual borra también sus
   autoguardados antiguos. `autosave_slots` en `save/settings` se lee y se ignora, para que un paquete viejo cargue.
+- **Punto de recuperación**: un teléfono manda la aplicación a segundo plano y puede cerrarla ahí sin avisar. Cuando lo
+  dice (`BackgroundWatch`), el juego escribe la partida en el primer `autosave_NN.yaml` libre
+  (`PlayReports::keepRecoveryPoint`, `SessionSaves::writeRecovery`, `RecoveryPoints`), con `app_background` como motivo.
+  Nunca escribe una ranura manual, ni un autoguardado que no sea un punto de recuperación de la misma partida. En un
+  combate, una escena, un cambio de mapa o una escena de cuidado escribe la última copia del campo libre, que se toma
+  cada 5 segundos de juego, salvo que ya haya en disco un punto posterior. No escribe nada si la última partida guardada tiene el mismo tiempo de juego, sin carpeta de
+  partidas o con la opción «Autoguardado» apagada. «Continuar» lo lista como «Autoguardado N», con el cursor en él si es
+  el más reciente; al cargarlo se sigue en la ranura de la partida, y la siguiente vez que se guarda se borra. Si se
+  carga una partida más antigua y se vuelve a salir, el punto que llegó más lejos se queda, hasta 3 por partida
+  (`MaxRecoveryPoints`); luego se reemplaza el que se escribió hace más tiempo.
 - **Opción del jugador**: «Autoguardado» (Sí/No, `autosave` en los ajustes del usuario, encendida por defecto), en
   Opciones del menú de partida (Tab) y del título, en las dos pieles. Apagada, la sesión no autoguarda nunca
   (`SessionAutosave::setAutosaveEnabled`, que descarta una petición pendiente) y no sale aviso; los guardados del jugador

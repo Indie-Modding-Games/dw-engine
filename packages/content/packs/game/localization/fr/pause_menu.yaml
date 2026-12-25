@@ -304,7 +304,7 @@ help.game_speed: "Tout le jeu va deux ou quatre fois plus vite, heure du jour co
 help.auto_pause: "Quand la fenêtre du jeu perd le focus, le jeu se met en pause comme avec P (Start à la manette). Appuyez de nouveau pour reprendre."
 help.battle_bits: "Un combat gagné rapporte autant de fois les bits (x1 est la quantité d'origine)."
 help.enemy_hp_bars: "Une barre de vie sur chaque ennemi pendant tout le combat, coupes comprises. Non : seulement un moment après un coup."
-help.gym_sessions: "Un parcours du gymnase enchaîne ce nombre de séances. Il attend pendant que tu t'occupes de ton partenaire ; il s'arrête si tu annules, t'éloignes, ou s'il est blessé ou malade."
+help.gym_sessions: "Un parcours du gymnase enchaîne ce nombre de séances. Il te demande si ton partenaire a besoin de quelque chose ; il s'arrête si tu annules, t'éloignes, ou s'il est fatigué, blessé ou malade."
 help.quick_battle_start: "Un combat sur le terrain commence dès qu'il se déclenche, sans l'introduction. Les coupes gardent la leur."
 help.shop_job_mode: "Amélioré : une file de clients équitable et un écran de marchandage qui montre les chances de chaque prix. Original : les menus de prix de l'original."
 help.battle_system: "Classique est le combat d'origine. Folder : tu donnes des ordres et des postures à ton partenaire, qui n'utilise que les techniques ordonnées. S'applique au prochain combat."

@@ -1,0 +1,20 @@
+# A Classic battle with the pad's cross alone: it has no stances, so the cross moves the cursor as in
+# any menu. From Your Call (command-2) a step to the right is Run (command-1), but for the modern
+# skin, whose strip has Run on the left.
+name: battle-cross
+device: gamepad
+gamepad: xbox
+timeout: 200
+steps:
+  - wait: {map: twna01, seconds: 1}
+  - script: battle_system("classic")
+  - script: battle("")
+  - wait: {shown: battle, seconds: 1}
+  - wait: {setting: {battle.phase: fight}, seconds: 0.5, timeout: 30}
+  - screenshot: start
+  - tap: {button: dpad_right}
+  - wait: {seconds: 0.5}
+  - screenshot: run
+  - tap: {button: south}
+  - wait: {setting: {battle.phase: closing}, timeout: 30}
+  - wait: {hidden: battle, timeout: 60}

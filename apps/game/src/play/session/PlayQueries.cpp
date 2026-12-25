@@ -75,12 +75,25 @@ bool takesText(const PlayParts& parts) {
          (tour != nullptr && tour->panels().search.isOpen());
 }
 
-bool walksByPointer(const PlayParts& parts) {
-  const game::field::Field& field = parts.core.scene->field();
+namespace {
+
+// No screen, battle, map change nor talk is over the field.
+bool fieldInFront(const PlayParts& parts) {
   const auto& story = parts.core.game.systems.world.story;
   return parts.flags.fieldWalks && !parts.scenes.battleScreen.active() &&
-         field.actors().timing().playerFree() && !field.transition().mapChangePending() &&
+         !parts.core.scene->field().transition().mapChangePending() &&
          (story == nullptr || !parts.story.storyTextbox || !story->dialogue().view().open);
+}
+
+} // namespace
+
+bool walksByPointer(const PlayParts& parts) {
+  return parts.core.scene->field().actors().timing().playerFree() && fieldInFront(parts);
+}
+
+bool ridesByPointer(const PlayParts& parts) {
+  const game::field::PlayStage& stage = parts.core.scene->field().stage();
+  return stage.ride().riding() && !stage.holds().worldHeld() && fieldInFront(parts);
 }
 
 bool storyBusy(const PlayParts& parts) {
@@ -96,7 +109,8 @@ LocalScreens localScreens(const PlayParts& parts) {
           .mainMenu = ui.isVisible(MainMenuDocument),
           .partnerMenu = ui.isVisible(PartnerMenuDocument) && !parts.flags.panelPlay,
           .pauseBox = ui.isVisible(PauseBoxDocument),
-          .dialog = ui.isVisible(DialogDocument) || ui.isVisible(StoryTextboxDocument)};
+          .question = ui.isVisible(DialogDocument),
+          .dialog = ui.isVisible(StoryTextboxDocument)};
 }
 
 bool localScreensBusy(const PlayParts& parts) {

@@ -31,6 +31,7 @@ dwe_add_app_core(game_core
         src/battle/screen/BattleScreenDuel.cpp
         src/battle/screen/BattleCommands.cpp
         src/battle/screen/BattleFightTick.cpp
+        src/battle/screen/BattleStances.cpp
         src/battle/screen/BattleNumbers.cpp
         src/battle/screen/BattleOpening.cpp
         src/battle/screen/BattleStart.cpp
@@ -107,6 +108,8 @@ dwe_add_app_core(game_core
         src/coop/training/CoopTraining.cpp
         src/coop/events/CoopEvents.cpp
         src/coop/world/CoopWorldState.cpp
+        src/coop/world/CoopFigures.cpp
+        src/coop/world/CoopRiders.cpp
         src/coop/roam/CoopNpcPresence.cpp
         src/coop/roam/CoopNpcMirror.cpp
         src/coop/world/CoopWorldScene.cpp
@@ -179,6 +182,7 @@ dwe_add_app_core(game_core
         src/platform/android/DeviceSensors.cpp
         src/platform/android/Haptics.cpp
         src/platform/DeviceMotion.cpp
+        src/platform/SafeArea.cpp
         src/frame_rate_cap.cpp
         src/text_input_focus.cpp
         src/launcher_hand_off.cpp
@@ -220,6 +224,7 @@ dwe_add_app_core(game_core
         src/loop/FrameTiming.cpp
         src/loop/FrameUpdate.cpp
         src/loop/MenuTick.cpp
+        src/loop/PhoneSignals.cpp
         src/loop/PlayStep.cpp
         src/loop/TickStages.cpp
         src/loop/UiFrame.cpp
@@ -358,6 +363,7 @@ dwe_add_app_core(game_core
         src/save_indicator.cpp
         src/save/machine/SaveMachine.cpp
         src/save/machine/SaveMachineFlow.cpp
+        src/gym/training/GymBatchBox.cpp
         src/gym/training/GymBoxes.cpp
         src/gym/training/GymCoopGate.cpp
         src/gym/training/GymCourse.cpp
@@ -474,6 +480,7 @@ dwe_add_app_core(game_core
         src/tournament/bracket/TournamentScheduleScreen.cpp
         src/tournament/bracket/TournamentScheduleTexts.cpp
         src/field_care.cpp
+        src/care/field/BinReach.cpp
         src/care/field/CareBins.cpp
         src/care/field/CareHint.cpp
         src/care/field/CareHud.cpp

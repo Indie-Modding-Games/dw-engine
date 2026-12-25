@@ -7,11 +7,30 @@ namespace dwe::game::coop {
 namespace {
 
 bool mapEdit(const WorldEdit& edit) {
-  return edit.kind == WorldEditKind::MapObject || edit.kind == WorldEditKind::MapBlock;
+  return edit.kind == WorldEditKind::MapObject || edit.kind == WorldEditKind::MapBlock ||
+         edit.kind == WorldEditKind::MapFigure || edit.kind == WorldEditKind::MapFiguresHome;
 }
 
 bool fact(const WorldEdit& edit) {
   return edit.kind == WorldEditKind::Trigger || edit.kind == WorldEditKind::Variable;
+}
+
+// What a newer change of the same thing overtakes; the rest of the map edits only add up.
+bool overtakable(const WorldEdit& edit) {
+  return fact(edit) || edit.kind == WorldEditKind::MapFigure;
+}
+
+// Whether a newer edit leaves nothing of an older one.
+bool replaces(const WorldEdit& edit, const WorldEdit& old) {
+  switch (edit.kind) {
+  case WorldEditKind::MapObject:
+  case WorldEditKind::MapFigure:
+    return old.kind == edit.kind && old.key == edit.key;
+  case WorldEditKind::MapFiguresHome:
+    return old.kind == edit.kind || old.kind == WorldEditKind::MapFigure;
+  default:
+    return false;
+  }
 }
 
 } // namespace
@@ -121,13 +140,13 @@ WorldLedger::Taken WorldLedger::accept(PlayerId from, const WorldAsk& ask,
 }
 
 void WorldLedger::changed(const WorldEdit& edit, Changed at) {
-  if (fact(edit)) {
+  if (overtakable(edit)) {
     changedAt_[{edit.kind, edit.key}] = at;
   }
 }
 
 bool WorldLedger::overtaken(const WorldEdit& edit, PlayerId from, std::uint32_t seen) const {
-  if (!fact(edit)) {
+  if (!overtakable(edit)) {
     return false;
   }
   const auto found = changedAt_.find({edit.kind, edit.key});
@@ -147,13 +166,10 @@ void MapEditLog::record(std::string_view mapId, std::span<const WorldEdit> edits
       map = maps_.emplace(std::string{mapId}, std::vector<WorldEdit>{}).first;
     }
     std::vector<WorldEdit>& kept = map->second;
-    if (edit.kind == WorldEditKind::MapObject) {
-      std::erase_if(kept, [&](const WorldEdit& old) {
-        return old.kind == WorldEditKind::MapObject && old.key == edit.key;
-      });
-    } else if (std::ranges::contains(kept, edit)) {
+    if (edit.kind == WorldEditKind::MapBlock && std::ranges::contains(kept, edit)) {
       continue;
     }
+    std::erase_if(kept, [&](const WorldEdit& old) { return replaces(edit, old); });
     kept.push_back(edit);
   }
 }

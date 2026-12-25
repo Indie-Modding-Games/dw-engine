@@ -17,8 +17,6 @@ namespace {
 
 using core::YamlNode;
 
-constexpr std::size_t DoorsPerSet = 6;
-
 bool optionalFlag(YamlReader& reader, const YamlNode& node, std::string_view key) {
   const YamlNode* value = node.find(key);
   return value != nullptr && reader.boolean(*value);

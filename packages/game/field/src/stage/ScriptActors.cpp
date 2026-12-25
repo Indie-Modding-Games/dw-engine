@@ -77,6 +77,13 @@ void ScriptActors::releaseClip(scene::Entity entity) {
   moveByClip(entity, std::nullopt);
 }
 
+void ScriptActors::stand(scene::Entity entity) {
+  if (auto* actor = bodies_->world->registry().try_get<ScriptedActor>(entity); actor != nullptr) {
+    *actor = {};
+  }
+  moveByClip(entity, std::nullopt);
+}
+
 void ScriptActors::moveByClip(scene::Entity entity, std::optional<std::uint32_t> clip) {
   entt::registry& registry = bodies_->world->registry();
   if (!clip) {

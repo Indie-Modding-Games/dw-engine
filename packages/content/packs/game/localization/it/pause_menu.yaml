@@ -102,7 +102,7 @@ shop_job_bar: "Barra reclutamento"
 # Space after names: a name a text inserts gets a space when the text runs it into the next word (on by default).
 name_spacing: "Spazio dopo i nomi"
 # Shop extras: the item's description under the list, how many of each the player has and the money the trade leaves
-# (off by default: the original's shop only shows the description with Pause).
+# (on by default; the original's shop only shows the description with Pause).
 shop_extras: "Extra negozio"
 remember_chart_place: "Ricorda posizione tabella"
 animated_icons: "Icone animate"
@@ -324,7 +324,7 @@ roaming_rare_chance.percent_10: "10%"
 roaming_rare_chance.percent_25: "25%"
 roaming_rare_chance.percent_50: "50%"
 choose_egg_after_lives_lost: "Scegli l'uovo dopo aver perso tutte le vite"
-# Generous talk range: talking and reading signs reach a little further (off by default).
+# Generous talk range: talking and reading signs reach a little further (on by default).
 generous_talk: "Dialogo a distanza"
 # Extra toilets: a few more toilet booths where the partner can go (off by default).
 extra_toilets: "Bagni extra"
@@ -369,7 +369,7 @@ help.game_speed: "Tutto il gioco va due o quattro volte più veloce, ora del gio
 help.auto_pause: "Se la finestra del gioco perde il focus, il gioco va in pausa come con P (Start sul pad). Premilo di nuovo per continuare."
 help.battle_bits: "Una battaglia vinta paga questo multiplo dei Bits (x1 è la somma originale)."
 help.enemy_hp_bars: "Una barra vita su ogni nemico per tutto lo scontro, anche nelle coppe. No: solo per un po' dopo un colpo."
-help.gym_sessions: "Un esercizio in palestra allena tante sessioni di fila. Aspetta mentre accudisci il partner; si ferma se annulli, ti allontani o si ferisce o si ammala."
+help.gym_sessions: "Un esercizio in palestra allena tante sessioni di fila. Ti chiede se il partner ha bisogno di qualcosa; si ferma se annulli, ti allontani o si stanca, si ferisce o si ammala."
 help.quick_battle_start: "Uno scontro sul campo inizia appena scatta, senza l'introduzione. Le coppe tengono la loro."
 help.shop_job_mode: "Migliorato: una fila di clienti equa e una schermata di trattativa con le probabilità di ogni prezzo. Originale: i menu dei prezzi dell'originale."
 help.battle_system: "Classico è la battaglia originale. Folder: dai al partner ordini e posture, e usa solo le tecniche che ordini. Vale dalla prossima battaglia."

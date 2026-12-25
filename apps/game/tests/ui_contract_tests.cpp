@@ -128,10 +128,14 @@ void writeText(const std::filesystem::path& path, const std::string& text) {
   REQUIRE(out.good());
 }
 
+// The HUD's contract lists the safe area, which is the window's: any screen may read it.
+constexpr std::string_view SafeArea = "safe_area.";
+
 // Whether a literal name a document reads or sends is in the contract: a setting it reads is a
 // setting or an option, a name it sends a command or an option, a name it reports a report.
-bool declared(std::string_view screen, std::string_view call, std::string_view name) {
+bool declared(std::string_view reader, std::string_view call, std::string_view name) {
   const auto contract = contract::gameUiContract();
+  const std::string_view screen = name.starts_with(SafeArea) ? "hud" : reader;
   if (call == "setting") {
     return ui::findContractEntry(contract, screen, ui::UiContractKind::Setting, name) != nullptr ||
            ui::findContractEntry(contract, screen, ui::UiContractKind::Option, name) != nullptr;

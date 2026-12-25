@@ -1,5 +1,6 @@
 #include <AssetsMapPatch.hpp>
 #include <ContentId.hpp>
+#include <CoreLog.hpp>
 #include <CoreNumberText.hpp>
 #include <MapDocument.hpp>
 #include <VirtualFileSystem.hpp>
@@ -33,6 +34,34 @@ int variantOrder(std::string_view variant) {
     std::from_chars(digits.data(), digits.data() + digits.size(), number);
   }
   return static_cast<int>(Named.size()) + number;
+}
+
+// A map's data with its patches, without what it takes from other maps.
+core::Result<MapDocument> loadOwnDocument(const VirtualFileSystem& vfs, std::string_view mapId,
+                                          std::span<const MapPatchText> extra) {
+  const auto failed = [mapId](const core::Error& error) {
+    return core::fail(std::format("map '{}': {}", mapId, error.message));
+  };
+  auto id = mapDataId(mapId);
+  if (!id) {
+    return failed(id.error());
+  }
+  auto bytes = vfs.read(*id);
+  if (!bytes) {
+    return failed(bytes.error());
+  }
+  const std::string_view text{reinterpret_cast<const char*>(bytes->data()), bytes->size()};
+  auto patches = readMapPatches(vfs, mapId);
+  if (!patches) {
+    return failed(patches.error());
+  }
+  patches->insert(patches->end(), extra.begin(), extra.end());
+  auto document = patches->empty() ? parseMapDocument(text) : patchMapDocument(text, *patches);
+  if (!document) {
+    return failed(document.error());
+  }
+  document->id = std::string{mapId};
+  return document;
 }
 
 } // namespace
@@ -110,6 +139,11 @@ std::string_view mapAssetsOf(const MapDocument& document) {
                                      : std::string_view{document.assetsFrom};
 }
 
+std::string_view figuresMapOf(const MapDocument& document) {
+  return document.figuresOf.empty() ? std::string_view{document.id}
+                                    : std::string_view{document.figuresOf};
+}
+
 MapAssetIds findMapAssets(const VirtualFileSystem& vfs, std::string_view mapId) {
   const std::string prefix = std::format("map/{}/", contentAssetPath(mapId));
   constexpr std::string_view BackgroundPrefix = "background_";
@@ -166,28 +200,18 @@ core::Result<MapDocument> loadMapDocument(const VirtualFileSystem& vfs, std::str
 
 core::Result<MapDocument> loadMapDocument(const VirtualFileSystem& vfs, std::string_view mapId,
                                           std::span<const MapPatchText> extra) {
-  auto id = mapDataId(mapId);
-  if (!id) {
-    return std::unexpected{core::Error{std::format("map '{}': {}", mapId, id.error().message)}};
-  }
-  auto bytes = vfs.read(*id);
-  if (!bytes) {
-    return std::unexpected{core::Error{std::format("map '{}': {}", mapId, bytes.error().message)}};
-  }
-  const std::string_view text{reinterpret_cast<const char*>(bytes->data()), bytes->size()};
-  auto patches = readMapPatches(vfs, mapId);
-  if (!patches) {
-    return std::unexpected{
-        core::Error{std::format("map '{}': {}", mapId, patches.error().message)}};
-  }
-  patches->insert(patches->end(), extra.begin(), extra.end());
-  auto document = patches->empty() ? parseMapDocument(text) : patchMapDocument(text, *patches);
+  auto document = loadOwnDocument(vfs, mapId, extra);
   if (!document) {
-    return std::unexpected{
-        core::Error{std::format("map '{}': {}", mapId, document.error().message)}};
+    return document;
   }
-  document->id = std::string{mapId};
   document->assets = findMapAssets(vfs, mapAssetsOf(*document));
+  if (!document->figuresOf.empty()) {
+    if (auto owner = loadOwnDocument(vfs, document->figuresOf, {})) {
+      document->figures = std::move(owner->figures);
+    } else {
+      core::logWarning("{}", owner.error().message);
+    }
+  }
   return document;
 }
 
@@ -219,6 +243,22 @@ glm::vec3 collisionCellMin(CollisionCell cell) {
 glm::vec3 collisionCellCenter(CollisionCell cell) {
   return collisionCellMin(cell) +
          glm::vec3{CollisionCellSize / 2.0F, 0.0F, CollisionCellSize / 2.0F};
+}
+
+std::vector<CollisionCell> cellsUnder(glm::vec3 centre, float radius) {
+  const CollisionCell middle = collisionCellAt(centre);
+  std::vector<CollisionCell> cells{middle};
+  const auto reach = static_cast<std::int32_t>(std::ceil(radius / CollisionCellSize)) + 1;
+  for (std::int32_t row = middle.row - reach; row <= middle.row + reach; ++row) {
+    for (std::int32_t column = middle.column - reach; column <= middle.column + reach; ++column) {
+      const CollisionCell cell{.column = column, .row = row};
+      const glm::vec3 off = collisionCellCenter(cell) - centre;
+      if (cell != middle && glm::length(glm::vec2{off.x, off.z}) <= radius) {
+        cells.push_back(cell);
+      }
+    }
+  }
+  return cells;
 }
 
 float yawFromOriginal(std::int32_t rotation) {

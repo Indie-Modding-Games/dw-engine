@@ -104,7 +104,7 @@ shop_job_bar: "Barra de reclutamiento"
 # word (on by default).
 name_spacing: "Espacio tras los nombres"
 # Shop extras: the item description under the list, how many you have of each and the money the deal leaves
-# (off by default: the original's shop only shows the description with Pause).
+# (on by default; the original's shop only shows the description with Pause).
 shop_extras: "Extras de la tienda"
 remember_chart_place: "Recordar el sitio de la tabla"
 animated_icons: "Iconos animados"
@@ -327,7 +327,7 @@ roaming_rare_chance.percent_10: "10%"
 roaming_rare_chance.percent_25: "25%"
 roaming_rare_chance.percent_50: "50%"
 choose_egg_after_lives_lost: "Elegir el huevo al perder las vidas"
-# Talk from farther: talking and reading signs reach a little farther (off by default).
+# Talk from farther: talking and reading signs reach a little farther (on by default).
 generous_talk: "Hablar desde más lejos"
 # Extra toilets: a few more toilet stalls where the partner can go (off by default).
 extra_toilets: "Baños extra"
@@ -372,7 +372,7 @@ help.game_speed: "Todo el juego va dos o cuatro veces más rápido, la hora del 
 help.auto_pause: "Cuando la ventana del juego pierde el foco, el juego se pausa como con P (Start en el mando). Púlsalo otra vez para seguir."
 help.battle_bits: "Un combate ganado da esta cantidad de veces los bits (x1 es la cantidad original)."
 help.enemy_hp_bars: "Una barra de vida sobre cada rival todo el combate, también en copas. No: solo un rato tras un golpe."
-help.gym_sessions: "Un curso del gimnasio entrena estas sesiones seguidas. Espera a que atiendas a tu compañero; para si cancelas, te alejas o se hiere o enferma."
+help.gym_sessions: "Un curso del gimnasio entrena estas sesiones seguidas. Te pregunta si tu compañero necesita algo; para si cancelas, te alejas o se cansa, se hiere o enferma."
 help.quick_battle_start: "Un combate en el mapa empieza en cuanto salta, sin la espera previa. Las copas mantienen la suya."
 help.shop_job_mode: "Mejorado: una fila de clientes justa y una pantalla de regateo que enseña las opciones de cada precio. Original: los menús de precios del original."
 help.battle_system: "Clásico es la batalla original. Folder: das a tu compañero órdenes y posturas, y solo usa las técnicas que le ordenas. Se aplica desde la próxima batalla."

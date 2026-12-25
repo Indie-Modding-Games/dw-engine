@@ -11,7 +11,26 @@ timeout: 300
 steps:
   - wait: {map: gias06b, seconds: 1.5, timeout: 90}
   - resize: [1280, 720]
+  # The shop extras off, in the developer menu: the original's list.
+  - press: {key: left_ctrl}
+  - press: {key: left_shift}
+  - tap: {key: f9}
+  - release: {key: left_shift}
+  - release: {key: left_ctrl}
+  - wait: {shown: dev_menu, seconds: 0.5, timeout: 5}
+  - click: {element: dev_menu#entry-1}
+  - wait: {seconds: 0.3}
+  - click: {element: dev_menu#entry-3}
+  - wait: {seconds: 0.3}
+  - tap: {key: right}
+  - tap: {key: right}
+  - wait: {seconds: 0.3}
+  - click: {element: dev_menu#entry-8}
   - expect_setting: {shop_extras: "false"}
+  - tap: {key: backspace}
+  - tap: {key: backspace}
+  - tap: {key: backspace}
+  - wait: {hidden: dev_menu, seconds: 0.3, timeout: 5}
   - script: story_set("money 5000")
   - script: place("player 143 800 0")
   - wait: {seconds: 0.5}
@@ -55,26 +74,26 @@ steps:
   - wait: {seconds: 0.5}
   - tap: {key: return}
   - wait: {hidden: shop_menu, seconds: 1, timeout: 10}
-  # Shop extras on, from the options' Interface tab.
-  - menu: open
-  - wait: {seconds: 0.6}
-  - when:
-      setting: {ui_skin: original}
-      steps:
-        - menu_select: open-player
-        - wait: {seconds: 0.5}
-        - tap: {key: tab}
-        - wait: {seconds: 0.3}
-        - menu_select: player-options
-  - when:
-      setting: {ui_skin: modern}
-      steps:
-        - menu_select: open-options
+  # Shop extras on again.
+  - press: {key: left_ctrl}
+  - press: {key: left_shift}
+  - tap: {key: f9}
+  - release: {key: left_shift}
+  - release: {key: left_ctrl}
+  - wait: {shown: dev_menu, seconds: 0.5, timeout: 5}
+  - click: {element: dev_menu#entry-1}
   - wait: {seconds: 0.3}
-  - menu_select: shop-extras
+  - click: {element: dev_menu#entry-3}
+  - wait: {seconds: 0.3}
+  - tap: {key: right}
+  - tap: {key: right}
+  - wait: {seconds: 0.3}
+  - click: {element: dev_menu#entry-8}
   - expect_setting: {shop_extras: "true"}
-  - menu: close
-  - wait: {menu_open: false}
+  - tap: {key: backspace}
+  - tap: {key: backspace}
+  - tap: {key: backspace}
+  - wait: {hidden: dev_menu, seconds: 0.3, timeout: 5}
   - wait: {seconds: 2}
   # The shop again: the description under the list, then one of the first item bought.
   - repeat: {times: 15, steps: [{when: {hidden: story_textbox, steps: [{tap: {key: return}}]}}, {wait: {seconds: 1}}]}

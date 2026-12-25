@@ -1,5 +1,5 @@
 {
-  "version": "0.64.0",
+  "version": "0.65.0",
   "screens": {
     "ui": [
       {"name": "ui.setting", "kind": "function", "value": "any", "summary": "The value of a setting the game publishes; nil if it does not publish it.", "signature": "(name: string): any"},
@@ -65,6 +65,10 @@
     "hud": [
       {"name": "hud.revision", "kind": "setting", "value": "number", "summary": "Goes up each time the field state below changes."},
       {"name": "hud.shown", "kind": "setting", "value": "boolean", "summary": "Whether the field's status panels are shown."},
+      {"name": "safe_area.left", "kind": "setting", "value": "number", "summary": "How far the screen's cut-out or a system bar reaches into the window from the left, in pixels; 0 on a desktop."},
+      {"name": "safe_area.top", "kind": "setting", "value": "number", "summary": "The same from the top."},
+      {"name": "safe_area.right", "kind": "setting", "value": "number", "summary": "The same from the right."},
+      {"name": "safe_area.bottom", "kind": "setting", "value": "number", "summary": "The same from the bottom."},
       {"name": "hud.clock.year", "kind": "setting", "value": "number", "summary": "The year of the game clock."},
       {"name": "hud.clock.day", "kind": "setting", "value": "number", "summary": "The day of the year of the game clock."},
       {"name": "hud.clock.hour", "kind": "setting", "value": "number", "summary": "The hour of the game clock, from 0 to 23."},
@@ -330,6 +334,9 @@
       {"name": "favorite_food", "kind": "option", "value": "boolean", "summary": "The partner's favorite food."},
       {"name": "reduce_flashes", "kind": "option", "value": "boolean", "summary": "Soft, dim lightning and whole-screen technique flashes."},
       {"name": "entry", "kind": "argument", "value": "text", "summary": "When coming back from the partner's menu: items or partner, the entry that gets the focus in the original layout."}
+    ],
+    "pause_box": [
+      {"name": "options", "kind": "argument", "value": "boolean", "summary": "Whether the options can open from this pause: not in a battle, a script or a scene."}
     ],
     "ui_notice": [
       {"name": "ui_addon.problem", "kind": "setting", "value": "text", "summary": "Why the chosen interface could not be used; empty if it could."}
@@ -757,7 +764,7 @@
       {"name": "player.card.<n>.icon", "kind": "setting", "value": "text", "summary": "The card's own icon; empty for the game's."}
     ],
     "options": [
-      {"name": "options.list", "kind": "query", "value": "table", "summary": "The game's options in order: name, kind (toggle, list, range), label_key, help_key, help_prompt (the action whose control `{key}` in the help names), tab, default, original, values, texts, min, max, and classic and retail (what each style gives an option of the style group).", "signature": "(): table", "result": {"fields": [{"name": "name", "value": "text"}, {"name": "kind", "value": "text"}, {"name": "label_key", "value": "text"}, {"name": "help_key", "value": "text"}, {"name": "help_prompt", "value": "text", "optional": true}, {"name": "tab", "value": "text"}, {"name": "default", "value": "any"}, {"name": "original", "value": "any", "optional": true}, {"name": "values", "value": "text", "list": true, "max": 5, "optional": true}, {"name": "texts", "value": "text", "optional": true}, {"name": "min", "value": "integer", "optional": true}, {"name": "max", "value": "integer", "optional": true}, {"name": "classic", "value": "any", "optional": true}, {"name": "retail", "value": "any", "optional": true}], "list": true, "max": 90}},
+      {"name": "options.list", "kind": "query", "value": "table", "summary": "The options page's options in order, or with `developer` the ones that only the hidden developer menu lists: name, kind (toggle, list, range), label_key, help_key, help_prompt (the action whose control `{key}` in the help names), tab, default, original, values, texts, min, max, and classic and retail (what each style gives an option of the style group).", "signature": "(menu: string?): table", "result": {"fields": [{"name": "name", "value": "text"}, {"name": "kind", "value": "text"}, {"name": "label_key", "value": "text"}, {"name": "help_key", "value": "text"}, {"name": "help_prompt", "value": "text", "optional": true}, {"name": "tab", "value": "text"}, {"name": "default", "value": "any"}, {"name": "original", "value": "any", "optional": true}, {"name": "values", "value": "text", "list": true, "max": 5, "optional": true}, {"name": "texts", "value": "text", "optional": true}, {"name": "min", "value": "integer", "optional": true}, {"name": "max", "value": "integer", "optional": true}, {"name": "classic", "value": "any", "optional": true}, {"name": "retail", "value": "any", "optional": true}], "list": true, "max": 90}},
       {"name": "options.get", "kind": "query", "value": "any", "summary": "An option's value now (or its default value); nil if it does not exist.", "signature": "(name: string): any"},
       {"name": "options.value_of", "kind": "query", "value": "any", "summary": "The value an option (its name, or one of options.list()) takes for a published value, by its rules as options.list() gives them (min and max, values, or on and off): a number rounded and kept from min to max, one of its values, or true or false; its default for any other value.", "signature": "(option: table|string, value: any): any"},
       {"name": "options.set", "kind": "action", "value": "boolean", "summary": "Asks to give an option a value; checks the type and the values it accepts, and refuses an option the game fixes.", "signature": "(name: string, value: any): boolean, string?"},
@@ -1253,7 +1260,7 @@
       {"name": "continue", "kind": "command", "value": "none", "summary": "Loads the last save."},
       {"name": "new_game_plus", "kind": "command", "value": "none", "summary": "Starts a New Game+ keeping the newest cleared save's record: the slots come next."},
       {"name": "erase", "kind": "command", "value": "none", "summary": "Opens the save slots to erase one."},
-      {"name": "versus", "kind": "command", "value": "none", "summary": "Opens online versus (from the main menu or the online hub)."},
+      {"name": "versus", "kind": "command", "value": "none", "summary": "Opens online versus (from the main menu)."},
       {"name": "title_options", "kind": "command", "value": "none", "summary": "Opens the options over the title."},
       {"name": "title_skin_picker", "kind": "command", "value": "none", "summary": "Asks for the skin picker over the title once the language box closes."},
       {"name": "save.revision", "kind": "setting", "value": "number", "summary": "Goes up each time the title's settings change."},
@@ -1277,7 +1284,7 @@
       {"name": "save.slots.mode", "kind": "setting", "value": "text", "summary": "What the slots are listed for: new, erase or continue."},
       {"name": "save.slots", "kind": "setting", "value": "number", "summary": "How many slots the list has."},
       {"name": "save.slots.manual", "kind": "setting", "value": "number", "summary": "How many of the slots are the player's."},
-      {"name": "save.slots.autosave", "kind": "setting", "value": "number", "summary": "How many of the slots are old autosaves."},
+      {"name": "save.slots.autosave", "kind": "setting", "value": "number", "summary": "How many of the slots are recovery points or old autosaves."},
       {"name": "save.slots.newest", "kind": "setting", "value": "number", "summary": "The slot saved last, from 0; -1 for none."},
       {"name": "save.slot.<n>.kind", "kind": "setting", "value": "text", "summary": "Whether it is a slot of the player's or an autosave."},
       {"name": "save.slot.<n>.number", "kind": "setting", "value": "number", "summary": "The slot's number among its kind."},
@@ -2163,12 +2170,11 @@
   "screens_without_entries": {
     "story_textbox": {"summary": "The story's text box: what a character says, line by line, and its choices.", "uses": "story"},
     "naming_box": {"summary": "The box that names the player or the partner, with its grid of letters.", "uses": "naming"},
-    "pause_box": {"summary": "The word that says the game is paused, in the middle of the picture.", "uses": ""},
     "panel_home": {"summary": "The home of the lower half of a folded screen: the date and the menu's entries as touch buttons, while no menu is open there.", "uses": "clock, pause_menu"},
     "care_hud": {"summary": "The carer's level and experience over the field, and what a care task just gave.", "uses": "carer, field"},
     "care_achievements": {"summary": "The carer's achievements and rewards, over the pause menu.", "uses": "carer"},
     "bug_report": {"summary": "The notice that a problem report was written, for a moment.", "uses": ""},
-    "online_hub": {"summary": "The online menu: the player's profile, the rooms and versus.", "uses": "online"},
+    "online_hub": {"summary": "The online menu: the player's profile and the rooms.", "uses": "online"},
     "online_profile": {"summary": "The player's online name, icon and privacy.", "uses": "online"},
     "online_rooms": {"summary": "The public rooms, with the search, the filters and a new room.", "uses": "online"},
     "online_room": {"summary": "The room the player is in: its players, its modes and who is ready.", "uses": "online, options"},

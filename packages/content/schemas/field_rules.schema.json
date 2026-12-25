@@ -94,6 +94,7 @@
             "radius_tenths": { "description": "The radius test's radius: trackingRange * radius_tenths / 10.", "type": "integer", "minimum": 1 },
             "chase_wait_frames": { "description": "Frames a chasing NPC waits where it saw the player.", "type": "integer", "minimum": 0 },
             "follow_wait_frames": { "description": "Frames a following NPC waits back home.", "type": "integer", "minimum": 0 },
+            "arrival_grace_seconds": { "description": "How long a player who just arrived on a map, with control and the map faded in, goes unnoticed by the enemies that chase or follow and fight on touch. Optional, 0 by default as in the original.", "type": "number", "minimum": 0 },
             "modes": {
               "description": "The reaction of the NPCs with each follow mode; a mode not listed does not react.",
               "type": "array",

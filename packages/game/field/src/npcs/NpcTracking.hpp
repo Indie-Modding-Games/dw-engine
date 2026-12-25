@@ -8,6 +8,7 @@
 #include <SceneWorld.hpp>
 
 #include <cstdint>
+#include <optional>
 
 namespace dwe::game::field {
 
@@ -15,9 +16,11 @@ namespace dwe::game::field {
 // chase it or follow it, then go back home.
 class NpcTracking {
 public:
+  // `arriving`: the player is still in his arrival's grace, and no enemy notices him.
   NpcTracking(scene::World& world, const NpcTrackingRules& tracking, float turnSpeed,
-              float frameSeconds)
-      : world_{&world}, tracking_{&tracking}, turnSpeed_{turnSpeed}, frameSeconds_{frameSeconds} {}
+              float frameSeconds, bool arriving)
+      : world_{&world}, tracking_{&tracking}, turnSpeed_{turnSpeed}, frameSeconds_{frameSeconds},
+        arriving_{arriving} {}
 
   // One tick of the reaction of an NPC whose record has one.
   void react(NpcOnMap& npc, const assets::MapNpc& record, const NpcSurroundings& surroundings,
@@ -27,9 +30,10 @@ private:
   [[nodiscard]] bool sees(const NpcOnMap& npc, const assets::MapNpc& record, NpcSpot spot,
                           glm::vec2 player) const;
   // The player the NPC goes after: of those on the map, the nearest it sees, or once it reacts the
-  // nearest of all.
-  [[nodiscard]] glm::vec2 quarry(const NpcOnMap& npc, const assets::MapNpc& record, NpcSpot spot,
-                                 const NpcSurroundings& surroundings) const;
+  // nearest of all. An enemy does not notice one who just arrived. None when it sees nobody.
+  [[nodiscard]] std::optional<glm::vec2> quarry(const NpcOnMap& npc, const assets::MapNpc& record,
+                                                const NpcTrackingMode& mode,
+                                                const NpcSurroundings& surroundings) const;
   void track(NpcOnMap& npc, const assets::MapNpc& record, const NpcTrackingMode& mode,
              glm::vec2 player, float seconds);
   void look(NpcOnMap& npc, const assets::MapNpc& record, glm::vec2 player, float seconds);
@@ -47,6 +51,7 @@ private:
   const NpcTrackingRules* tracking_;
   float turnSpeed_;
   float frameSeconds_;
+  bool arriving_;
 };
 
 } // namespace dwe::game::field

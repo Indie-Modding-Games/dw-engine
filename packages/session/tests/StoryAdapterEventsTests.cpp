@@ -57,6 +57,18 @@ struct EventPacks : TestPacks {
                   {"story/001.lua", EventsModuleScript}} {}
 };
 
+// A map whose section 8 looks at the NPC of script 7.
+constexpr std::string_view LookScript = R"lua(-- dwx lua 3: a module of the tests
+local story <const> = story
+return { script = 1, sections = {
+  [0] = function() return story.ENDED end,
+  [8] = function()
+    story.entity_look_at_entity(story.PLAYER, 7)
+    return story.ENDED
+  end,
+} }
+)lua";
+
 // Plays on, up to 120 ticks, while the story runs a script.
 void settle(dwe::session::GameSession& session, const StoryAdapter& story) {
   for (int tick = 0; tick < 120 && story.scriptRunning(); ++tick) {
@@ -125,6 +137,32 @@ TEST_CASE("co-op: an NPC in another player's event is left be, and this game's e
   settle(*session, *story);
   CHECK_FALSE(story->scriptRunning());
   CHECK_FALSE(story->npcs().eventNpc().has_value());
+}
+
+TEST_CASE("an order that names an NPC a battle sent off brings it back (#576)") {
+  const TestPacks packs{{"data/digimon.yaml", digimonTable},
+                        {"data/new_game_story.yaml", newGameStory},
+                        {"story/000.lua", EventMapHead},
+                        {"story/001.lua", LookScript}};
+  const auto [session, story] = storySession(packs);
+  dwe::scene::World world;
+  dwe::game::field::FieldNpcs npcs{world, {}, 1.0F / 30.0F};
+  dwe::assets::MapNpc record;
+  record.typeId = FirstPartnerNumber;
+  record.digimon = "agum";
+  record.scriptId = 7;
+  npcs.enterMap(std::vector{record});
+  story->npcs().attachNpcs(&npcs);
+  story->field().mapEntered(19);
+  settle(*session, *story);
+  REQUIRE(story->npcs().spawnNpc(FirstPartnerNumber, 0, false));
+  REQUIRE(npcs.absences().takeOffUntilReload(0));
+
+  REQUIRE(story->request({.script = 1, .section = 8}, dwe::game::story::StartTiming::Now) ==
+          dwe::game::story::RequestOutcome::Accepted);
+  settle(*session, *story);
+  CHECK(story->npcs().npcEntity(7).has_value());
+  story->npcs().attachNpcs(nullptr);
 }
 
 TEST_CASE("an NPC's running event can be ended at once, as its own end would (#444)") {

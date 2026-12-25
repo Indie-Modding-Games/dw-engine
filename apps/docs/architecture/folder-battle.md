@@ -71,9 +71,12 @@ in a cross cluster at the left (Aggressive above, Hold to its left, Distance to 
 the queue's clearing beside it, the techniques as numbered slots (one per equipped technique, up to four), the bag with
 its key, and the flee apart at the end, past a gap of its own so no stray press runs from the fight. Each button keeps
 the strip's icon and its command, and where the device names a key it draws it small in the button's corner; the
-pointer clicks them and left and right walk the bar in its own order, and the focused command's name, its reason and
-its reach show in the card under the bar. The finisher is not on the bar: its gauge and its key stand on their own at
-the right.
+pointer clicks them and left and right walk the bar in its own order. Three marks tell the state apart in every skin: a
+yellow frame (in modern, the whole button lit) is the command the player is on, with its name, its reason and its reach
+on the plate after the bar, or under it when there is no room; the filled blue button is the stance the partner holds;
+and the lit card is the foe the next orders aim at. The hints at the foot name the keys that walk the bar, give the order, change the target (while there is another foe) and open the bag,
+from the player's own bindings and with the pad's buttons when a pad is in hand. The finisher is not on the bar: its
+gauge and its key stand on their own at the right.
 
 The Folder panel stands at the screen's top left corner (design-proposals/devvago-needs 28), in two rows: the defense
 and its stance, then the order under way with its phase and the queue's chips at its right. The notice — a replaced or

@@ -89,6 +89,8 @@ struct CoopGuestReplica {
   // The host's map edits that came while this game was loading their map, for once it stands there.
   std::vector<game::coop::WorldEdit> heldEdits;
   std::string heldMap;
+  // The map load whose figures this game asked the host for.
+  std::optional<std::uint32_t> figuresSerial;
 };
 
 // What CoopGuestWorld keeps (CoopGuest*.cpp work on it).

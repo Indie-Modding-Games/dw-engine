@@ -103,6 +103,7 @@ option_list.graphics = {
     tab = "graphics",
     help = "pause_menu.help.model_characters",
     original = false,
+    developer = true,
   },
   -- Widescreen pictures: in a window wider than 4:3 the title's pictures fill its sides with a
   -- blurred copy of themselves and the movies fill its width, their shape kept (on by default; off
@@ -114,6 +115,7 @@ option_list.graphics = {
     tab = "graphics",
     help = "pause_menu.help.widescreen_pictures",
     original = false,
+    developer = true,
   },
   -- Enhanced lighting: the time of day tints the scene (warm morning, orange dusk, blue night) and
   -- the lamps, fires and crystals painted in some maps light what is around them (on by default).
@@ -160,6 +162,7 @@ option_list.graphics = {
     tab = "graphics",
     help = "pause_menu.help.chibi_style",
     original = "off",
+    developer = true,
   },
   -- Weather: rain, storms, snow, fog, wind, clouds and sun on the island's outdoor maps (on by
   -- default; off shows every map as the original, which has no weather). It never changes a rule.

@@ -151,6 +151,20 @@ TEST_CASE(
   CHECK(box.name() == "한ㄱ늘");
 }
 
+TEST_CASE("the letters' cursor moves with the pad's cross") {
+  const NamingUi english{"en"};
+  NamingBox box{*english.ui, rules(), {}};
+  box.open(NameTarget::Tamer, "");
+  const double column = english.number("naming_box.cursor_column");
+  input::InputState pad{input::defaultActionMap()};
+  pad.handle(
+      platform::GamepadConnected{.id = 1, .family = platform::GamepadFamily::Xbox, .name = "pad"});
+  pad.handle(platform::GamepadButtonChanged{
+      .id = 1, .button = platform::GamepadButton::DpadRight, .down = true});
+  box.press(pad);
+  CHECK(english.number("naming_box.cursor_column") == column + 1);
+}
+
 TEST_CASE(
     "an input method's characters are taken where the language types them and the fonts draw them") {
   {

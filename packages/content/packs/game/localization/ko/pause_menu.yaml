@@ -102,7 +102,7 @@ shop_job_bar: "영입 막대"
 # Space after names: a name a text inserts gets a space when the text runs it into the next word (on by default).
 name_spacing: "이름 뒤 띄어쓰기"
 # Shop extras: the item's description under the list, how many of each the player has and the money the trade leaves
-# (off by default: the original's shop only shows the description with Pause).
+# (on by default; the original's shop only shows the description with Pause).
 shop_extras: "상점 추가 정보"
 remember_chart_place: "진화표 위치 기억"
 animated_icons: "움직이는 아이콘"
@@ -322,7 +322,7 @@ roaming_rare_chance.percent_10: "10%"
 roaming_rare_chance.percent_25: "25%"
 roaming_rare_chance.percent_50: "50%"
 choose_egg_after_lives_lost: "목숨을 다 잃으면 알 선택"
-# Generous talk range: talking and reading signs reach a little further (off by default).
+# Generous talk range: talking and reading signs reach a little further (on by default).
 generous_talk: "넓은 대화 범위"
 # Extra toilets: a few more toilet booths where the partner can go (off by default).
 extra_toilets: "화장실 추가"
@@ -367,7 +367,7 @@ help.game_speed: "게임 전체가 2배 또는 4배 빠르게 진행됩니다. �
 help.auto_pause: "게임 창의 포커스가 사라지면 P(패드는 스타트)처럼 일시정지됩니다. 다시 누르면 계속합니다."
 help.battle_bits: "이긴 전투에서 받는 비트가 이 배율이 됩니다 (x1이 원래 양)."
 help.enemy_hp_bars: "배틀 내내 모든 적 위에 체력 막대가 보여요. 대회도요. 끄면 맞은 뒤 잠깐만 보여요."
-help.gym_sessions: "체육관 훈련을 이만큼 연달아 해요. 파트너를 돌보는 동안은 기다리고, 취소하거나 자리를 뜨거나 파트너가 다치거나 병에 걸리면 멈춰요."
+help.gym_sessions: "체육관 훈련을 이만큼 연달아 해요. 파트너에게 필요한 게 있으면 물어보고, 취소하거나 자리를 뜨거나 파트너가 지치거나 다치거나 병에 걸리면 멈춰요."
 help.quick_battle_start: "필드의 배틀이 시작 연출 없이 바로 시작돼요. 대회는 그대로예요."
 help.shop_job_mode: "개선판: 공정한 손님 줄과 가격별 성공 확률이 보이는 흥정 화면. 원작: 원작의 가격 메뉴."
 help.battle_system: "클래식은 원작 배틀입니다. Folder: 파트너에게 명령과 자세를 주고, 명령한 기술만 씁니다. 다음 배틀부터 적용됩니다."

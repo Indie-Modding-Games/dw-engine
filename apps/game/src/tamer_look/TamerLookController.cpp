@@ -63,7 +63,7 @@ void TamerLookController::open() {
     return;
   }
   publishTamerLook(deps_.ui, *book_, *look);
-  deps_.ui.show(TamerLookDocument);
+  deps_.ui.show(TamerLookDocument, true);
 }
 
 void TamerLookController::next(const ui::UiValue& slot) {

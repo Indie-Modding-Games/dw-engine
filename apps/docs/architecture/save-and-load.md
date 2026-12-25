@@ -150,9 +150,12 @@ partner collides with an NPC (`main.c: initializeLoadedMap: 3821-3857`) is not d
   [save.md](save.md#slots-autosave-and-backups)). The "Autosave" option (Yes/No, in the title screen's and the game's
   options) turns it off.
 - **Old autosaves**: the `autosave_NN.yaml` files from earlier versions point to the manual slot of their game
-  (`summary.slot`). They stay in the list while they are on disk ("Old autosave N"), they can be loaded (the game
+  (`summary.slot`). They stay in the list while they are on disk ("Autosave N"), they can be loaded (the game
   stays in that manual slot if it is still its own) and erased, but they are never written. Erasing the manual slot also erases
   its old autosaves and their `.bak` files (`SaveSlots::erase`).
+- **Recovery points**: the same `autosave_NN.yaml` names hold what a phone would lose by closing the game in the
+  background; they are listed, loaded and erased like the old autosaves
+  ([save.md](save.md#slots-autosave-and-backups)).
 - **The list** (`save_slots`, published as `save.slot.<n>.*` settings):
 
 | Column | Where from | Original |
@@ -166,7 +169,7 @@ partner collides with an NPC (`main.c: initializeLoadedMap: 3821-3857`) is not d
 | Play time and save date | `play_seconds`, `updated` | Documented **improvement**, from the header that already exists |
 | Game variant | `summary.mode` (Classic Enhanced or Folder Mode, [game variants](game-variants.md)); empty reads as Folder Mode | New: the original had one way to play |
 
-The old autosaves that remain go below the manual ones ("Old autosave N"), only when continuing and
+The old autosaves and the recovery points go below the manual ones ("Autosave N"), only when continuing and
 when erasing (they are not chosen when starting).
 
 The list remembers its page and the chosen row while a question over it is open, and starts anew when
@@ -213,10 +216,10 @@ asks the same) → transactional load ([3.2](#32-the-app-states)) → `Playing` 
 **Continuing a slot loads the latest of that game**: the slot holds both the player's saves and the
 autosaves, so "Yes" loads with no further questions (`SaveFlow::answer`). The list starts with the cursor on the
 most recently saved game (`save.slots.newest`, in both skins; documented improvement). The old autosaves
-stay in the list as rows of their own ("CONTINUE OLD n"; the box below says "Old autosave n").
+stay in the list as rows of their own ("CONTINUE AUTO n"; the box below says "Autosave n").
 
 With the original look the list is the original's (`main_menu.c: renderSelectCardSlot`): one row per slot,
-"CONTINUE SLOT n" and then, if any remain, "CONTINUE OLD n", the empty ones grayed out and not selectable, eight in
+"CONTINUE SLOT n" and then, if any remain, "CONTINUE AUTO n", the empty ones grayed out and not selectable, eight in
 view with arrows if there are more. The game publishes how many manual ones there are (`save.slots.manual`) and how many old
 autosaves (`save.slots.autosave`). Under the
 list, a box with the summary of the focused row (partner; place, play time and date), which the original does not
@@ -332,7 +335,7 @@ New keys; the texts are ours, not those from the disc.
 | `save.slots.damaged` | Damaged save | `Partida dañada` |
 | `save.slots.newer` | From a newer version | `De una versión más nueva` |
 | `save.slots.pack` | Needs the {pack} pack | `Necesita el paquete {pack}` |
-| `save.slots.autosave` | Old autosave {number} | `Autoguardado antiguo {number}` |
+| `save.slots.autosave` | Autosave {number} | `Autoguardado {number}` |
 | `save.slots.no_save` | Play without saving | `Jugar sin guardar` |
 | `save.slots.no_save_warning` | You won't be able to save this game. Start anyway? | `No podrás guardar esta partida. ¿Empezar igualmente?` |
 | `save.slots.full` | There are no free slots. | `No hay ranuras libres.` |
@@ -413,6 +416,8 @@ second count as the same, so saving one over the other does not ask.
   and saves with the debug command; the gate then runs `route-save-load-check`, which loads that slot from the same saves
   folder and checks the map, the position, the partner, the clock and the bag (`follow_up_routes` in
   `packages/tooling/gate/route_jobs.sh`). Both run in `en` and `es`.
+- `route-background-save` starts a new game in `slot_01`, walks without saving and sends the app to the background with the
+  console command `app_background`; `route-background-save-check` loads `autosave_01` and checks the place and the bag.
 - `route-sleep-save` ([3.6](#36-sleep)): a new game, the clock run on until the partner is sleepy, "Sleep" and "Save and go to sleep".
 - `route-save-actions` ([3.8](#38-save-return-to-the-title-screen-and-quit-the-game)): quick save, back to title and quit.
 

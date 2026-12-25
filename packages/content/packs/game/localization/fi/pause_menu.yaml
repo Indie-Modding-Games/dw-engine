@@ -281,7 +281,7 @@ help.canonical_stages: "Kaavio nimeää tasot kuten sarja ja lisää Mega-ruudun
 help.rare_items: "Jotkin esinepaikat voivat kätkeä harvinaisen kehitysesineen. Vaatii piilotetun sisällön."
 help.battle_speed: "Taistelut käyvät kaksinkertaisella nopeudella, aina tai R:llä (oikea liipaisin). Samat tulokset."
 help.enemy_hp_bars: "HP-palkki jokaisen vihollisen yllä koko taistelun ajan, myös cupeissa. Pois: vain hetken osuman jälkeen."
-help.gym_sessions: "Salin treeni kestää näin monta kertaa putkeen. Odottaa, kun hoidat kumppaniasi; loppuu, jos peruutat, kävelet pois tai se loukkaantuu tai sairastuu."
+help.gym_sessions: "Salin treeni kestää näin monta kertaa putkeen. Kysyy, jos kumppanisi tarvitsee jotain; loppuu, jos peruutat, kävelet pois tai se väsyy, loukkaantuu tai sairastuu."
 help.quick_battle_start: "Taistelu kentällä alkaa heti, ilman alkujaksoa. Cupit pitävät omansa."
 help.shop_job_mode: "Parannettu: reilu asiakasjono ja tinkimisnäkymä, joka näyttää kunkin hinnan todennäköisyydet. Alkuperäinen: alkuperäiset hintavalikot."
 help.battle_system: "Klassinen on alkuperäinen taistelu. Folder: annat kumppanillesi käskyjä ja asentoja, ja se käyttää vain käskemiäsi tekniikoita. Käytössä seuraavasta taistelusta."

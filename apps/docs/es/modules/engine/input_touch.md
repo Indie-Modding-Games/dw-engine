@@ -161,6 +161,15 @@ menú.
 El ángulo de la bisagra, la batería y el contador de sacudidas vienen de Android
 (`apps/game/src/platform/android/DeviceSensors.cpp`, ver [Android](../../architecture/android.md)).
 
+## La zona segura
+
+`frame().setArea(area, insets)`, con lo que entra cada lado (izquierda, arriba, derecha, abajo), coloca los botones y el stick en la parte de la ventana (o del
+panel DS) que no tapan ni un recorte ni una barra del sistema; la medida de un lado se corta a un cuarto de la ventana. El
+stick sigue empezando con un dedo en la propia franja del recorte. El juego pregunta al sistema en cada fotograma
+(`platform::Window::safeInsets`, `SafeArea` en `apps/game/src/platform/`) y da las mismas medidas al
+[HUD](../../architecture/ui.md#la-zona-segura). El comando de consola `safe_area("90 0 0 0")` las inventa, izquierda,
+arriba, derecha y abajo en píxeles, y `safe_area("")` vuelve a las del sistema.
+
 ## Pruebas
 
 `dwe_input_touch_tests`: la física de la inercia (`tests/scroll`), la disposición de los controles contra una tabla de

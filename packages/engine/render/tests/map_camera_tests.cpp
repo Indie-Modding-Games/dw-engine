@@ -326,6 +326,33 @@ TEST_CASE("a background narrower than the window is centred between bars") {
   CHECK(camera.scroll().y == doctest::Approx(0.0F));
 }
 
+TEST_CASE("a camera backed off all the way shows the whole background") {
+  MapCamera camera{mapCameraDesc(town)}; // 768 x 640 pixels
+  camera.setViewport({1920.0F, 1080.0F});
+  const float own = camera.scale();
+  camera.setViewport({1920.0F, 1080.0F}, 1.0F);
+  camera.follow(toWorld({2000, 0, -2000}));
+  CHECK(camera.scale() == doctest::Approx(1080.0F / 640.0F));
+  const auto rect = camera.backgroundRect();
+  CHECK(rect.origin.y == doctest::Approx(0.0F));
+  CHECK(rect.size.x == doctest::Approx(768.0F * 1080.0F / 640.0F));
+  CHECK(rect.size.y == doctest::Approx(1080.0F));
+
+  camera.setViewport({1920.0F, 1080.0F}, 0.5F);
+  CHECK(camera.scale() < own);
+  CHECK(camera.scale() > 1080.0F / 640.0F);
+  camera.setViewport({1920.0F, 1080.0F}, 0.0F);
+  CHECK(camera.scale() == doctest::Approx(own));
+}
+
+TEST_CASE("backing off ends when the side that is short of room fits") {
+  MapCamera camera{mapCameraDesc(smallRoom)}; // 384 x 256 pixels
+  camera.setViewport({320.0F, 1000.0F}, 1.0F);
+  CHECK(camera.scale() == doctest::Approx(320.0F / 384.0F));
+  camera.setViewport({2560.0F, 1080.0F}, 1.0F);
+  CHECK(camera.scale() == doctest::Approx(1080.0F / 256.0F));
+}
+
 TEST_CASE("picking the ground gives back the point under the cursor") {
   for (const auto& raw : {town, roomCamera}) {
     MapCamera camera{mapCameraDesc(raw)};

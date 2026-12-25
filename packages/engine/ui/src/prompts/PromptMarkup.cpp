@@ -93,6 +93,20 @@ std::string_view faceStyleName(FaceStyle style) {
 constexpr std::array PromptClassPrefixes{std::string_view{"glyph"}, std::string_view{"family-"},
                                          std::string_view{"face-"}, std::string_view{"shape-"}};
 
+// The way a direction key or a cross's side points, or nothing for any other control.
+std::string_view arrowOf(const PromptGlyph& glyph) {
+  std::string_view way = glyph.symbol;
+  for (const std::string_view prefix : {std::string_view{"@"}, std::string_view{"dpad_"}}) {
+    if (way.starts_with(prefix)) {
+      way.remove_prefix(prefix.size());
+    }
+  }
+  constexpr std::array Ways{std::string_view{"up"}, std::string_view{"down"},
+                            std::string_view{"left"}, std::string_view{"right"}};
+  return glyph.symbol.starts_with('@') && std::ranges::contains(Ways, way) ? way
+                                                                           : std::string_view{};
+}
+
 // The drawing's path (glyph_art.hpp): a round button for a face button, a cap for anything else.
 std::string classicArtSource(const PromptGlyph& glyph, int frame) {
   const std::string_view base = glyph.kind == GlyphKind::Face ? "button" : "cap";
@@ -162,6 +176,13 @@ private:
 
 std::vector<std::string> promptClasses(const PromptGlyph& glyph) {
   std::vector<std::string> classes{"glyph", std::format("glyph-{}", kindName(glyph.kind))};
+  if (const std::string_view way = arrowOf(glyph); !way.empty()) {
+    classes.emplace_back("glyph-arrow");
+    classes.push_back(std::format("glyph-arrow-{}", way));
+  }
+  if (glyph.control.ends_with("_stick_click")) {
+    classes.emplace_back("glyph-press");
+  }
   if (glyph.kind == GlyphKind::Face) {
     classes.push_back(std::format("family-{}", faceStyleName(glyph.face)));
     classes.push_back(std::format("face-{}", glyph.position));

@@ -23,9 +23,9 @@ namespace {
 // The letters shown at once, around the one the pad is on.
 constexpr std::size_t LettersShown = 28;
 
-class Writer {
+class PanelsWriter {
 public:
-  explicit Writer(const WorldMapScene& scene)
+  explicit PanelsWriter(const WorldMapScene& scene)
       : tour_{scene.tour}, visit_{scene.tour.visit()}, notes_{scene.tour.notes()},
         panels_{scene.tour.panels()}, underCard_{tour_.browser().view().frame.screen().compact &&
                                                  !tour_.browser().selection().chosen.empty()} {}
@@ -146,7 +146,7 @@ ScreenSettings worldMapNamesToMeasure(const Visit& visit) {
 }
 
 ScreenSettings worldMapPanels(const WorldMapScene& scene) {
-  Writer writer{scene};
+  PanelsWriter writer{scene};
   writer.addLevel();
   writer.addRoute();
   writer.addFilters();

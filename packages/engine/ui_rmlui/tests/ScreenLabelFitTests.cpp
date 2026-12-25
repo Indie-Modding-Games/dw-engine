@@ -63,6 +63,20 @@ void publishRandomizer(Ui& ui, const RandomizerState& state) {
   ui.setSetting("new_game_randomizer.revision", (count == nullptr ? 0.0 : *count) + 1.0);
 }
 
+// `check` on the screen of `document` in every language and skin.
+template <typename Check>
+void inEveryLook(std::string_view document, Check check) {
+  for (const std::string_view language : Languages) {
+    CAPTURE(language);
+    const auto screen = screenIn(document, language);
+    for (const std::string_view skin : Skins) {
+      CAPTURE(skin);
+      screen->skin(skin);
+      check(*screen);
+    }
+  }
+}
+
 } // namespace
 
 TEST_CASE(
@@ -176,6 +190,24 @@ TEST_CASE("every screen's labels stay inside their boxes in every skin and langu
 
 TEST_CASE("every screen's labels stay inside their boxes in every skin and language (part 4)") {
   checkEveryScreenFits(3);
+}
+
+TEST_CASE("the partner menu's traits tab shows only with traits in the rules, its label inside, in "
+          "every skin and language") {
+  constexpr std::string_view Document = "partner_menu";
+  inEveryLook(Document, [&](Screen& screen) {
+    Ui& ui = *screen.ui;
+    for (const bool traits : {false, true}) {
+      CAPTURE(traits);
+      ui.setSetting("partner.traits.on", traits);
+      ui.show(Document, true);
+      screen.frames(8);
+      CHECK((ui.styleProperty(Document, "tab-traits", "display") != "none") == traits);
+      CHECK(overflowsOf(ui, Document).empty());
+      ui.hide(Document);
+      screen.frames(1);
+    }
+  });
 }
 
 } // namespace dwe::ui::labelfit

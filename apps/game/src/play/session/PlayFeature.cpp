@@ -15,6 +15,7 @@
 #include <ShopJobAdapter.hpp>
 #include <ShopJobRulesPanel.hpp>
 #include <StoryAdapter.hpp>
+#include <StoryFigures.hpp>
 #include <StoryGameOrders.hpp>
 #include <StoryScenes.hpp>
 #include <Ui.hpp>
@@ -314,6 +315,7 @@ core::Result<std::unique_ptr<PlaySession>> PlaySession::create(const PlayContext
        .writeTrigger = session::fieldTriggerWriter(*game->systems.world.story),
        .explore = false,
        .mapArt = mapArtOf(context),
+       .figures = &game->systems.world.figures->store(),
        .upscaleCache = context.upscaleCache});
   if (!scene) {
     return std::unexpected{scene.error()};

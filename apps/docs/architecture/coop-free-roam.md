@@ -265,6 +265,23 @@ relocation on the host's map change in free roam, a reset still relocates), `pac
   closed rectangle once): a guest that comes to that map gets them (`MapEdits`, in batches), the host's field takes
   them when the host comes to a map the guests stand on, and a map nobody stands on any more is dropped, so it loads
   fresh as in the single game. «Together» keeps no log.
+- **Figures** (protocol 27). A map's [figures](../formats/maps.md#figures) stand where the host says, in «Together» too:
+  a guest's game asks (`WorldEditKind::MapFigure`, `MapFiguresHome`) and moves nothing until the change comes back, so
+  no two games ever have different ones. The host refuses a place its field has no room for, or one asked before seeing
+  the figure's last move. On a map it is not on it only knows that map's live edits: it refuses a point another figure
+  took. A guest that loads a map with figures asks where they stand (`MapFiguresAsk`) and gets them as `MapEdits`; the
+  changes of the maps it is not on go to its own `FigureStore` (`apps/game/src/coop/world/CoopFigures.hpp`). Two maps
+  with [the same figures](../formats/maps.md#one-place-two-maps) share all of this: every figure edit names the map that
+  declares them, apart from the doors' and the story's, and the question carries the number of the map the guest stands
+  on, so the host keeps their live edits while anyone is on either.
+- **Riders** (protocol 27). A player's state says which figure he rides (`PlayerState::riding`, the figure's number on
+  the map that declares it); the host's snapshot lists who rides its map's figures and `MapPlayers` carries the rest. A
+  seat belongs to the first player whose state the host took on it, and to the host when both got on in one tick
+  (`apps/game/src/coop/world/CoopRiders.hpp`). A state on a seat somebody else has is refused
+  (`StateVerdict::SeatTaken`): after three the usual correction puts that player beside the figure, off it and with
+  nothing left to push. The host also refuses anybody else's move of a ridden figure. The seat is free with the rider's
+  first state without it, from another map or from a scene of his own, and when he leaves. Every game draws a rider on
+  its own copy of the figure (`FigureRiders`), so the two never part; a number it does not know seats nobody.
 - **Clock.** The host's own map change no longer stands the shared clock in free roam
   (`SessionWorldClock::setRoamsFree`, `heldByOwnMapChange`): only its scripts do, as a guest's do.
 - **Island map.** `WorldMapPlayer`, `worldMapPlayerMarks` (`apps/game/src/world_map.hpp`) and

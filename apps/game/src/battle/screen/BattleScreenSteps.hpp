@@ -52,7 +52,7 @@ void playSound(const BattleScreenState& s, std::int64_t sound);
 void stepNumbers(BattleScreenState& s, const game::battle::BattleEvents& frame);
 void tickNumbers(BattleScreenState& s, double seconds);
 void publishNumbers(const BattleScreenState& s);
-void publishNumbersBetween(const BattleScreenState& s);
+void publishNumbersBetween(BattleScreenState& s);
 void setEnemyHpBars(BattleScreenState& s, bool always);
 // The enemies' HP bars beside them (battle_main.c: BTL_renderEnemyHPBars); none without a battle.
 void publishHpBars(BattleScreenState& s);

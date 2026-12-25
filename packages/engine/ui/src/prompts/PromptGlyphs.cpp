@@ -134,6 +134,16 @@ std::string padSymbol(GamepadFamily family, std::string_view button, std::string
   return printedSymbol(family, button, symbolText(label));
 }
 
+// A stick reads the same on every pad; a trigger, as its family prints it.
+std::string axisSymbol(GamepadFamily family, std::string_view axis) {
+  const bool left = axis.starts_with("left");
+  if (axis.ends_with("_stick")) {
+    return left ? "LS" : "RS";
+  }
+  const input::gamepad::FamilyInfo& info = input::gamepad::familyInfo(family);
+  return std::string{left ? info.leftTrigger : info.rightTrigger};
+}
+
 } // namespace
 
 FaceStyle faceStyleOf(GamepadFamily family) {
@@ -201,8 +211,7 @@ PromptGlyph promptGlyph(const input::ActionMap& map, input::DeviceKind device, G
   }
   if (button.ends_with("_stick") || button.ends_with("_trigger")) {
     glyph.kind = GlyphKind::Stick;
-    glyph.symbol = std::format("{}{}", button.starts_with("left") ? 'L' : 'R',
-                               button.ends_with("_stick") ? 'S' : 'T');
+    glyph.symbol = axisSymbol(family, button);
     return glyph;
   }
   glyph.kind = GlyphKind::Button;

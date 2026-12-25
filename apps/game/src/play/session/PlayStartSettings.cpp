@@ -96,7 +96,7 @@ void applyStartSettings(PlayParts& parts) {
   // Long names in the naming box, on unless turned off.
   parts.core.ui.setSetting(LongNamesSetting, core.userSettings.ui.longNames.value_or(true));
   parts.core.ui.setSetting(OptionalPartnerNameSetting,
-                           core.userSettings.ui.optionalPartnerName.value_or(false));
+                           core.userSettings.ui.optionalPartnerName.value_or(true));
   // The recruit bars (the shop job's and the stones game's), on unless turned off.
   parts.core.ui.setSetting(RecruitBarSetting, core.userSettings.hud.shopJobBar.value_or(true));
   // A space after the names the texts insert (story_text_rows.hpp), on unless turned off.
@@ -115,7 +115,8 @@ void applyStartSettings(PlayParts& parts) {
   parts.scenes.battleScreen.options().setEnemyHpBars(enemyHpBars);
   parts.core.ui.setSetting(EnemyHpBarsSetting, enemyHpBars);
   // Batch training: one session a course, the original's, unless more were chosen.
-  parts.menus.gymScreen.setSessions(core.userSettings.tweaks.gymSessions.value_or(GymSessionsMin));
+  parts.menus.gymScreen.batch().batch().setSessions(
+      core.userSettings.tweaks.gymSessions.value_or(GymSessionsMin));
   // The play options, all off and the difficulty normal unless chosen.
   playing::applyPlayOptions(parts);
 }

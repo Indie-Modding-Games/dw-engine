@@ -18,6 +18,8 @@ struct CoopPairDesc {
   std::string guestName = "Guest";
   LinkTimeouts timeouts{};
   std::uint32_t seed = 1;
+  Identity hostIdentity = pairIdentity();
+  Identity guestIdentity = pairIdentity();
 };
 
 // A host and one guest in one process, their CoopLinks over a simulated network (LoopbackNetwork)
@@ -26,8 +28,9 @@ class CoopPair {
 public:
   explicit CoopPair(const CoopPairDesc& desc = {})
       : network_{desc.conditions, desc.seed},
-        host_{CoopLink::host(network_.link(0), pairIdentity(), desc.hostName, desc.timeouts)},
-        guest_{CoopLink::guest(network_.link(1), pairIdentity(), desc.guestName, desc.timeouts)} {}
+        host_{CoopLink::host(network_.link(0), desc.hostIdentity, desc.hostName, desc.timeouts)},
+        guest_{
+            CoopLink::guest(network_.link(1), desc.guestIdentity, desc.guestName, desc.timeouts)} {}
 
   [[nodiscard]] CoopLink& host() { return host_; }
   [[nodiscard]] CoopLink& guest() { return guest_; }

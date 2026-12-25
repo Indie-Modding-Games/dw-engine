@@ -105,6 +105,9 @@ void tickFree(Field& field, float seconds, bool wasFree, bool wasFollowing) {
   }
   field.triggers().checkTriggers();
   field.triggers().checkConfirm();
+  field.stage().pushes().tick(
+      frames, stickStep(field.stage().camera(), actors.host().input(), bodies.rules.input.deadZone)
+                  .direction);
   if (frames == 0) {
     actors.partner().following() = wasFollowing;
   }
@@ -124,11 +127,13 @@ void tickNpcs(Field& field, float seconds, bool playerFree) {
       .partner = {.centre = ground(registry.get<Transform>(bodies.partner).position),
                   .half = bodies.rules.partner.mover.radius},
       .otherPlayers = {},
-      .playerFree = playerFree};
+      .playerFree = playerFree,
+      .fadingIn = field.transition().fade().coming()};
   for (const GuestPlayer& player : actors.guests().players()) {
     surroundings.otherPlayers.push_back(
-        {.centre = ground(registry.get<Transform>(player.entity).position),
-         .half = bodies.rules.player.radius});
+        {.square = {.centre = ground(registry.get<Transform>(player.entity).position),
+                    .half = bodies.rules.player.radius},
+         .arriving = player.arriving});
   }
   field.npcs().walk().tick(seconds, field.terrain().collision(), surroundings);
   field.stage().script().applyClipRootMotion(seconds);

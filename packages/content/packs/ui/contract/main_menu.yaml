@@ -25,7 +25,7 @@ entries:
   - kind: Command
     name: "versus"
     value: None
-    summary: "Opens online versus (from the main menu or the online hub)."
+    summary: "Opens online versus (from the main menu)."
   - kind: Command
     name: "title_options"
     value: None

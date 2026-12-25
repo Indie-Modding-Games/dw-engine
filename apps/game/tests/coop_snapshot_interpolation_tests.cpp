@@ -111,3 +111,16 @@ TEST_CASE("a late snapshot fills a track in time but never takes the guest back 
   CHECK(after->mapId == "field/b");
   CHECK(after->entities.front().position.x == 7.0F);
 }
+
+TEST_CASE("who rides is the newest snapshot's word, for a guest that has just come too") {
+  CoopSnapshotInterpolation buffer;
+  const std::vector<dwe::game::coop::FigureSeat> riders{{.player = 2, .figure = 77}};
+  REQUIRE(buffer.push(Snapshot{.mapId = "field/a", .worldTick = 20, .riders = riders}, Millis{0}));
+  const auto mounted = buffer.sample(Millis{1});
+  REQUIRE(mounted);
+  CHECK(mounted->riders == riders);
+  REQUIRE(buffer.push(Snapshot{.mapId = "field/a", .worldTick = 21}, Millis{50}));
+  const auto afoot = buffer.sample(Millis{51});
+  REQUIRE(afoot);
+  CHECK(afoot->riders.empty());
+}

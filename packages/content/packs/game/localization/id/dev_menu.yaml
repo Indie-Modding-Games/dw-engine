@@ -34,6 +34,9 @@ settings: "Pengaturan pengembang"
 dev_tools: "Alat pengembang: {value}"
 # Free exploration, a developer switch (apps/docs/architecture/script-warps.md).
 exploration: "Pintasan eksplorasi (dev): {value}"
+# The options that the options page does not list, each with its {name} and its {value}.
+options: "Opsi lainnya"
+option: "{name}: {value}"
 on: "Aktif"
 off: "Mati"
 # An evolve entry that shares its {name} with the partner form: a map character's copy and a story

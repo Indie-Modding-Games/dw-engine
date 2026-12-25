@@ -206,14 +206,15 @@ recorte de RmlUi (`EnableClipMask`) no están implementadas: solo hacen falta pa
   cuatro botones frontales, con el estilo de la familia: `family-letters` (sus letras, de `prompt.family.*`: unas
   familias tienen la A abajo y otras a la derecha), `family-shapes` (cruz, círculo, cuadrado y triángulo, el mando del
   original, con `shape-cross`…) o `family-positions` para un mando que el juego no conoce (cuatro puntos con el de la
-  posición relleno). Las partes son `.glyph-label` (el nombre), `.glyph-char` (el carácter de la fuente del original
-  para una forma, que dibuja el aspecto clásico), `.glyph-art` (la forma o la posición dibujada por el motor en blanco,
-  la del aspecto moderno, cuya fuente no tiene ○ □ △) y, con `set_prompt(acción, true)`, los tres dibujos
+  posición relleno). Una flecha del teclado y un lado de la cruceta añaden `glyph-arrow` y `glyph-arrow-up` (o `-down`,
+  `-left`, `-right`), para que el aspecto dibuje una flecha en su propia tecla. Las partes son `.glyph-label` (el nombre), `.glyph-char` (el carácter de la fuente del original
+  para una forma, para un aspecto que conserve esa fuente), `.glyph-art` (la forma o la posición dibujada por el motor en blanco,
+  que enseñan todos los aspectos) y, con `set_prompt(acción, true)`, los tres dibujos
   `.glyph-frame` del botón animado del aspecto clásico. Todo el arte es nuestro: `glyph_art.hpp` dibuja por código las
   rutas `/glyph/classic/button|cap/<símbolo>/<dibujo>` (un botón redondo de 16 x 12 o una tecla de 12 de alto al
   estilo del original, con su parte de arriba hundiéndose un píxel por dibujo, y una letra de 3 x 5 propia) y
   `/glyph/modern/<símbolo>` (64 x 64, suavizado: las cuatro formas, las cuatro posiciones y las flechas `@left`,
-  `@right`, `@up` y `@down`), nunca logotipos de fabricantes. Una tecla clásica muestra lo que imprime el aparato del
+  `@right`, `@up` y `@down`, y las marcas `@menu`, `@view` y `@home`), nunca logotipos de fabricantes. Una tecla clásica muestra lo que imprime el aparato del
   jugador: los nombres cortos de un teclado vienen de los textos (`prompt.cap.*`: `STRG` y `ENTF` en alemán, `SUPR` en
   español, o una marca dibujada como `@shift`), y Start, Back y Home de un mando muestran sus propias marcas (`@menu`,
   `@view`, `@home`, `OPTIONS`, `L3`…), iguales en todos los idiomas; un botón del ratón se dibuja (`@mouse_left`). El
@@ -232,6 +233,14 @@ recorte de RmlUi (`EnableClipMask`) no están implementadas: solo hacen falta pa
   con `help_prompt` como `pause_menu.help.world_map`). La pista de la caja de pausa va en su propia fila
   (`#hint-row`), centrada en la caja y tan ancha como lo pidan el idioma y el nombre del botón del mando. Una traducción escribe
   el marcador donde el inglés nombra un botón con palabras (`packages/tooling/translation.sh` no lo cuenta como etiqueta).
+- **Nombre corto de un botón:** `set_prompt` deja en `data-prompt-symbol` lo que lleva impreso (`LS`, `L3`, `ZL`,
+  `@menu`) y añade `glyph-press` cuando el stick se pulsa en vez de inclinarse.
+- **Fila de abajo del mapa:** con un mando, un botón cuyo nombre pasa de dos letras enseña ese nombre corto en la tecla
+  del aspecto, y un stick pulsado que no se llama L3 o R3 lleva una flecha hacia abajo. La fila baja de letra si aun así
+  no cabe (`map_bars.fit`). `MapBarFitTests` la comprueba en cada
+  apariencia, idioma, familia de mando y forma de ventana.
+- **Botones de página:** «anterior», el número y «siguiente» van en una sola línea (`ui/common/page_line.rcss`) en la
+  tienda, el cebo y la elección de destino. `PagedListFitTests` comprueba que las listas con varias páginas caben.
 - **Mando virtual:** `Platform::attachVirtualGamepad` conecta un mando de software que pasa por el mismo camino que uno
   real. Lo usan los tests de `platform` y la demo (`--virtual-gamepad`).
 
@@ -331,6 +340,25 @@ marcadores y lo que muestran: solo los vuelve a buscar cuando se cargan document
 cuando el marcador se ha movido; el decorador rehace el abanico solo cuando la ventana cambia. El cálculo
 (`minimapViewRadius`, `minimapDiscView`, `locateOnDisc`, `minimapHeading`) está en `UiMinimap.hpp`, sin nada del
 HUD, para que otra vista del mapa (un mapa grande) pueda usarlo igual.
+
+### La zona segura
+
+El recorte de la cámara de un teléfono, sus esquinas redondeadas y las barras del sistema tapan parte de la ventana. El juego
+publica cuánto entran por cada lado (`safe_area.left`, `safe_area.top`, `safe_area.right`, `safe_area.bottom`, en píxeles; 0
+en un ordenador), y cualquier interfaz puede leerlo. El backend por defecto ya mueve el HUD: `keepInSafeArea`
+(`packages/engine/ui_rmlui/src/safe_area/`) da a cada pieza que su hoja de estilo ancla a un lado con una longitud
+(`right: 16dp`) la medida de ese lado como margen. Lo que sigue a la imagen se queda: las piezas pasada la mitad de la
+ventana, las puestas con un porcentaje o con un script, y las capas tan grandes como la ventana, cuyas piezas se miran una a
+una: un fondo sigue por debajo del recorte. La medida se suma al margen que dé la hoja; la pieza a la que un script pone ese
+margen no se toca (un 0 no cuenta). La que su hoja saca de la ventana por ese lado no recibe la medida, o asomaría.
+
+Se juega en horizontal (solo gira un plegable a medio abrir, por el formato DS: [Android](android.md)), así que el recorte
+queda a la izquierda o a la derecha. Una pantalla modal se toma por un menú en el centro, al que no llega, y se queda. La
+que tiene piezas en los bordes de la ventana nombra los lados de los que las aparta:
+`<body safe-area="left top right bottom">` en el combate, el versus y el mapa del mundo, `safe-area="bottom"` en la portada
+por su «Press Start». Un script que ajusta su pantalla al tamaño de la ventana pregunta a `screen_fit.room`
+(`ui/common/screen_fit.lua`), que descuenta los recortes laterales. `ScreensSafeAreaTests.cpp` muestra cada pantalla del
+pack en un teléfono ancho girado a un lado y al otro, con cada apariencia, y falla si una dibuja bajo el recorte.
 
 ### Contrato del HUD
 
@@ -457,12 +485,12 @@ está.
 el icono de la felicidad con otra cara: mientras `PLAYTIME_FRAMES % 10 < 5`, 5 de cada 10 frames, dibuja la cara que
 está 11 píxeles a la izquierda en SYSTEM_W si le gusta y 11 a la derecha si no (`partner_impl.c: renderStatusBars`);
 los otros 5 frames, la de siempre. El script pone en `#field-status` la clase `area-liked` o `area-disliked` según
-`hud.partner.area`, y el aspecto original alterna la cara con una animación de 0,5 s: la otra cara la primera mitad
-y la de siempre la segunda.
+`hud.partner.area`, y el aspecto original alterna la cara con una animación de 2 s: la otra cara durante un segundo
+y la de siempre durante el siguiente. Los cuatro cambios por segundo del original se ven como un titileo, por eso van más lentos.
 
-**Diferencia visible conocida: la fase del parpadeo.** La animación empieza cuando se pone la clase (al entrar en la
-zona o al cambiar la cara), no al compás del contador de frames de juego del original (`PLAYTIME_FRAMES`): el ritmo
-es el mismo, pero la fase puede ir desplazada hasta 0,25 s. El contrato no publica ese contador porque publicarlo
+**Diferencia visible conocida: el ritmo del parpadeo.** La animación empieza cuando se pone la clase (al entrar en la
+zona o al cambiar la cara), no al compás del contador de frames de juego del original (`PLAYTIME_FRAMES`), y es
+más lento que el del original. El contrato no publica ese contador porque publicarlo
 obligaría a redibujar el estado del campo 20 veces por segundo (ver la tabla de elecciones del aspecto original).
 
 **La vista compartida.** Todos los aspectos del juego dibujan el estado del campo con el mismo documento
@@ -476,7 +504,7 @@ aspecto lo dibuje a su manera:
 | clase `area-liked` o `area-disliked` en `#field-status` | Pone `area-liked` con `hud.partner.area` a 1, `area-disliked` con 2, y ninguna con 0 | La cara de la felicidad que alterna con otra en una zona que le gusta o le disgusta al compañero (ver arriba); el moderno no la usa |
 | clase `low` en `#field-meter-<i>` | La pone si el valor está por debajo de la mitad de su rango (`(min + max) / 2`) y la quita si no | El icono de la barra: la cara de la felicidad se pone triste por debajo de 0 y el de la disciplina cambia por debajo de 50 (`partner_impl.c: renderStatusBars`); el moderno no la usa |
 | `#field-partner-bubble` | `left` y `top` en píxeles enteros desde `hud.partner.x` y `hud.partner.y`, con la esquina puesta para que el centro de su borde de abajo cuelgue ahí (redibuja con `hud.partner.revision` y en cada tick mientras se ve); la clase `shown` solo con `hud.partner.visible` y alguna necesidad; y una sola clase de necesidad, `hunger`, `sleep`, `toilet`, `tired`, `injured` o `sick`; una clase de necesidad en cada `#field-partner-bubble-icon-<i>` que la enseña (0 a 4, la más urgente primero por `hud.need.<i>.urgency`; con una sola, el 0); con varias necesidades y `need_bubble_stack`, `stack-2` a `stack-5` en vez de la clase de necesidad de la burbuja, metida en la ventana si se saldría por un lado; y `frame-<n>` (1 a 60), el frame del original en que va la burbuja, con `burst` desde el frame 51; `closing` el momento en que se encoge y se desvanece al irse (sin necesidad, el compañero fuera de la ventana), con lo que enseñaba, y `entering` unos ticks cuando vuelve a mitad de ciclo; con `hud.partner.evolving`, la clase `evolving` en la burbuja y en `#field-partner-bubble-icon-0`, ninguna necesidad ni `stack-<n>`, y `frame-<n>` con el cuadro que da la partida | La burbuja del original sobre el compañero (`bubble.c`). Cuelga del centro de su borde de abajo y se abre y se cierra con la misma escala y el mismo fundido suavizados en todos los aspectos (`ui/hud/structure.rcss`), así que el aspecto solo le da tamaño y dibujo; el moderno no la enseña porque ya tiene el panel de necesidades |
-| `#field-need-bubble` | El globo de los estilos compartidos (`need_bubble_style` distinto de `classic`), mostrado en lugar de `#field-partner-bubble` y colocado igual: `shown`, la clase del estilo (`tidy_pill`, `balloon_chips` o `thought_cloud`), `count-<n>` (1 a 5) y las clases de fotograma del globo clásico; sus casillas `#field-need-bubble-slot-<i>` (`small` después de la primera, salvo en `tidy_pill`) llevan `#field-need-bubble-icon-<i>` con la clase de la necesidad o el aviso, la más urgente primero. Solo lo pinta `ui/hud/need_bubble.rcss`, igual en todos los aspectos |
+| `#field-need-bubble` | El globo de los estilos compartidos (`need_bubble_style` distinto de `classic`), mostrado en lugar de `#field-partner-bubble` y colocado igual: `shown`, la clase del estilo (`tidy_pill`, `balloon_chips` o `thought_cloud`), `count-<n>` (1 a 5) y las clases de fotograma del globo clásico; sus casillas `#field-need-bubble-slot-<i>` (`small` después de la primera, salvo en `tidy_pill`) llevan `#field-need-bubble-icon-<i>` con la clase de la necesidad o el aviso, la más urgente primero, y el dibujo en el que va, `step-<n>` para una necesidad y `sway-<n>` para un aviso (`bubble.lua`: `need_steps`, según el fotograma del globo). Lo pinta `ui/hud/need_bubble.rcss`, igual en todos los aspectos; el moderno, con un solo dibujo por necesidad, solo añade cómo se mueve ese |
 | `#field-gauge-<i>` (en `#field-gauges`) | El id de la necesidad como clase (`hunger`, `toilet`, `tired`), `active` mientras el compañero la tiene, y el ancho de `#field-gauge-<i>-fill` desde `hud.gauge.<i>.fill` (en pips con `bars: pips`); `hidden` en `#field-gauges` con `need_meters` apagado | Los medidores de necesidades. `structure.rcss` oculta `#field-gauges`; el aspecto pixel los muestra como cajas finas a la izquierda de las barras con iconos propios (`nb-field-alerts` en su `skin.yaml`, dibujados por `packages/tooling/art/make_field_alerts.py`) |
 | `#field-danger-<n>` (en `#field-dangers`) | `left` y `top` desde `hud.danger.<n>.x` e `.y`, y la clase `shown` con `.visible` (se redibuja con `field.danger`) | Las marcas de peligro. Cuelgan del centro de su borde inferior y su `.icon` flota (`structure.rcss`); el aspecto pixel dibuja el diablo |
 | `#field-clock-minute-hand` | `transform: rotate(minuto × 6deg)` | La aguja de minutos de `clock.c: renderGameClock`, una vuelta por hora |
@@ -517,8 +545,8 @@ burst, gap».
 para la hora y abre el cuadro de los premios con el nombre del compañero y `main.partner_impl_is_sick.0000`
 (`partner_impl.c: tickSicknessMechanics`; ver `award_notice` en el juego).
 
-**Mejora (opción): varias necesidades a la vez.** El ajuste `need_bubble_stack` (fila «Varias necesidades», «Several
-needs» en inglés, de las opciones; encendido por defecto, guardado en los ajustes del usuario; no cambia ninguna regla)
+**Mejora (opción): varias necesidades a la vez.** El ajuste `need_bubble_stack` (fila «Varias necesidades» de
+[más opciones](../modules/apps/game.md#mas-opciones) del menú de desarrollo; encendido por defecto, guardado en los ajustes del usuario; no cambia ninguna regla)
 junta en un solo globo hasta cinco necesidades, una al lado de otra, en una fila, y la más urgente a la izquierda; con
 una sola necesidad la burbuja es la del original, y apagado vuelve el original entero (una cada vez, por su prioridad
 fija, turnándose las dos más altas). Con las seis a la vez la sexta, la menos urgente, espera.
@@ -1241,7 +1269,7 @@ las posiciones dentro de un elemento van en %.
 | Las barras de los enemigos van en columna arriba en el centro | El combate no publica dónde está cada enemigo en la pantalla |
 | Las ganancias del final dicen «+n» en vez de la flecha azul; «Continuar» cierra el tercer cuadro | El original avanza con un botón sin nada en pantalla |
 | El botón del menú del HUD, mientras el campo corre (en combates, escenas y menús se esconde, como los demás paneles del HUD); los avisos de botones de los menús | El juego también se usa con teclado y ratón; el combate no los lleva, como el original |
-| El parpadeo de la cara de la felicidad empieza cuando el compañero entra en una zona que le gusta o le disgusta (o cuando cambia la cara), no al compás del contador de tiempo de juego del original (`PLAYTIME_FRAMES % 10`): el ritmo es el mismo, 5 frames y 5 frames, pero la fase puede ir hasta 0,25 s desplazada | La animación del aspecto (RCSS) empieza al ponerse la clase; el contrato no publica el contador de frames, y publicarlo cada frame obligaría a redibujar el estado del campo 20 veces por segundo |
+| El parpadeo de la cara de la felicidad empieza cuando el compañero entra en una zona que le gusta o le disgusta (o cuando cambia la cara), no al compás del contador de tiempo de juego del original (`PLAYTIME_FRAMES % 10`), y cambia una vez por segundo en lugar de cada 5 frames (0,25 s) | El ritmo del original se ve como un titileo. La animación del aspecto (RCSS) empieza al ponerse la clase; el contrato no publica el contador de frames, y publicarlo cada frame obligaría a redibujar el estado del campo 20 veces por segundo |
 | La burbuja no hace su vaivén de 12 unidades arriba y abajo | El contrato publica dónde se asienta la burbuja y su frame, no el vaivén |
 
 #### El aspecto clásico
@@ -1276,7 +1304,7 @@ sigue con su menú de siempre.
 | «Press Start» | TITLE256 hasta la fila 206 (sin la línea del copyright) sobre negro, y la línea en verde, centrada en la del original, que parpadea 30 de cada 60 frames; tras pulsar alterna cada frame hasta el negro. Fundido desde negro de 40 frames al entrar y a negro al salir. Start, confirmar o un clic siguen | `main.c: runLandingScreen`, `main.c: renderPressStartToContinue`, `fade.c` |
 | Menú | NUEVA PARTIDA, CONTINUAR PARTIDA, BORRAR PARTIDA, MODO BATALLA, OPCIONES en el cuadro de (72, 50) sobre TITLE2. Continuar y borrar en gris sin partidas: el cursor se para en ellas y confirmar no hace nada. El cursor no da la vuelta; el menú recuerda la entrada al volver | `main_menu.c: renderInitialMenu`, `main_menu.c: tickMainMenu`, `main_menu.c: tickMenuInput` |
 | Listas | «CONTINUAR/BORRAR RANURA n» y los autoguardados antiguos que queden, una fila por ranura, en el cuadro de (60, 50) ([save-and-load.md](save-and-load.md#35-continuar)) | `main_menu.c: renderSelectCardSlot` |
-| Modo batalla | Cuadro de título, de mensaje y de Sí/No con «No» enfocado; «No» vuelve al menú y «Sí» abre el versus en línea (una adición: el modo batalla del original son dos jugadores en una consola) | `main_menu.c: renderConfirmVSSlot` |
+| Combates 1 contra 1 (el BATTLE MODE del original) | Cuadro de título, de mensaje y de Sí/No con «No» enfocado; «No» vuelve al menú y «Sí» abre el versus en línea (una adición: el modo batalla del original son dos jugadores en una consola) | `main_menu.c: renderConfirmVSSlot` |
 | Opciones | La misma página de opciones por pestañas que en partida (Juego, Gráficos, Sonido, Interfaz; Q/E, ←/→, descripción de cada fila), sobre la imagen del título y sin el recuadro del menú; su barra solo tiene «Salir del juego». Volver devuelve al menú con el cursor en OPCIONES ([Desde el título](../modules/apps/game.md#desde-el-título)) | Añadido |
 | Idioma | Caja alta en el centro, con el encabezado «LANGUAGE - IDIOMA» pequeño arriba a la izquierda, una fila por idioma de los paquetes con su bandera y su nombre en su idioma y en mayúsculas (`language.native.<código>`), y «START» / «COMENZAR» abajo en el centro. Sale antes de la pantalla de «Press Start» mientras el jugador no ha elegido idioma (ninguno guardado y sin `--lang`; `asksLanguage`), con el cursor en el actual (el del sistema): un confirmar elige y pasa, con fundido, a «Press Start» (al arrancar el juego, antes a la caja del aspecto, abajo). En OPCIONES el idioma es una fila más de la pestaña Interfaz. Elegir cambia todos los textos al momento y se guarda en los ajustes, así que los arranques siguientes y las vueltas a la portada van directos a «Press Start» | Captura 12 (un remaster) |
 | Aspecto | En los arranques del juego hasta que se elige un aspecto, justo después del idioma y antes de «Press Start»: una caja con el título «Interfaz» («Interface» en inglés), en el idioma recién elegido, y una fila por aspecto que ofrecen los paquetes (la lista y el orden de OPCIONES → Interfaz), su nombre y una pista de una línea (`<clave del nombre>.hint` en `ui_skin.yaml`) en ese idioma. Al elegir el idioma, el fundido a negro lleva a esta caja en vez de a «Press Start» (el menú manda `title_skin_picker` y el juego lo esconde mientras tanto); sin caja de idiomas (un aspecto con el menú moderno o una ruta sin `language_first`) sale nada más empezar la portada. Mover el cursor pone el aspecto al momento sin guardarlo (`ui_skin_preview`); confirmar lo guarda como la fila de OPCIONES (`ui_skin`) y sigue a «Press Start» sin volver a preguntar el idioma (`skin_picker_done`). Sin cancelar. Sale una vez por ejecución, con el cursor en el aspecto de los paquetes, mientras no hay ninguno guardado, `--ui-skin` no nombra uno y hay más de uno; una vez elegido, los arranques siguientes se lo saltan y OPCIONES → Interfaz lo cambia; volver luego a la portada en la misma ejecución no lo pregunta otra vez; nunca en una ejecución sin archivo de ajustes (la del canal de control); un autotest solo si su ruta dice `skin_first: true` (`ui/skin_picker`, `TitleMenu::setAsksSkin`, `asksUiSkin`) | Añadido |

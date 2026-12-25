@@ -11,6 +11,8 @@
 #include <optional>
 #include <string>
 
+#include "safe_area/SafeAreaLayout.hpp"
+
 namespace dwe::ui {
 
 class ScriptedDocument;
@@ -28,6 +30,7 @@ struct Document {
   std::map<std::string, std::size_t> documentFiles;
   std::map<std::string, std::size_t> files;
   std::optional<Placement> placement;
+  SafeAreaPlacement safeArea{};
 };
 
 using DocumentMap = std::map<std::string, Document, std::less<>>;

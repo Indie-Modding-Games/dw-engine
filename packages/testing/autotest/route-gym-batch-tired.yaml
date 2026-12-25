@@ -1,0 +1,24 @@
+name: gym-batch-tired
+# The same batch with a partner that is too tired after the first session: it ends and says why, with
+# the sessions run. Start with --new-game --start trai00.
+settings: ../autotest_settings/gym-batch.yaml
+device: keyboard
+timeout: 400
+steps:
+  - wait: {map: trai00, seconds: 2}
+  - script: place("player -506 -2237 2048")
+  - wait: {seconds: 1}
+  - tap: {key: return}
+  - wait: {shown: story_textbox, seconds: 1, timeout: 10}
+  - repeat: {times: 3, steps: [{tap: {key: return}}, {wait: {seconds: 1}}]}
+  - wait: {hidden: story_textbox, timeout: 5}
+  - script: partner_set("tiredness 100")
+  - wait: {shown: dialog, seconds: 0.5, timeout: 240}
+  - expect_setting: {gym.session.count: "1"}
+  - expect_setting: {dialog.text: gym.batch.stopped}
+  - expect_setting: {dialog.question: "false"}
+  - screenshot: stopped
+  - tap: {key: return}
+  - wait: {hidden: dialog, seconds: 1, timeout: 5}
+  - tap: {key: tab}
+  - wait: {shown: pause_menu, seconds: 0.5, timeout: 5}

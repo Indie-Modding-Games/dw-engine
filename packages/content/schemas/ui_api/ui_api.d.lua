@@ -1,5 +1,5 @@
 ---@meta
--- The UI API 0.64.0 (apps/docs/modding/ui-api.md) for the Lua language server. The game
+-- The UI API 0.65.0 (apps/docs/modding/ui-api.md) for the Lua language server. The game
 -- tests write it with DWE_WRITE_API_DOC=1: do not edit it by hand.
 
 ui = {}
@@ -667,9 +667,10 @@ options = {}
 ---@field classic? any
 ---@field retail? any
 
---- The game's options in order: name, kind (toggle, list, range), label_key, help_key, help_prompt (the action whose control `{key}` in the help names), tab, default, original, values, texts, min, max, and classic and retail (what each style gives an option of the style group).
+--- The options page's options in order, or with `developer` the ones that only the hidden developer menu lists: name, kind (toggle, list, range), label_key, help_key, help_prompt (the action whose control `{key}` in the help names), tab, default, original, values, texts, min, max, and classic and retail (what each style gives an option of the style group).
+---@param menu string?
 ---@return OptionsList[]
-function options.list() end
+function options.list(menu) end
 
 --- An option's value now (or its default value); nil if it does not exist.
 ---@param name string

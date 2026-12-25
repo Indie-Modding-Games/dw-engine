@@ -43,6 +43,8 @@ public:
                                        std::string_view partnerSpecies = {},
                                        std::optional<game::field::PlayedClip> playerClip = {},
                                        std::optional<game::field::PlayedClip> partnerClip = {});
+  // None while this scene draws no body for `id`.
+  [[nodiscard]] std::optional<scene::Entity> coopPlayerEntity(game::field::PlayerId id) const;
   // Empty while that player has no partner.
   [[nodiscard]] std::string_view coopPartnerSpecies(game::field::PlayerId id) const;
   // Another co-op player's body as the three above (BattleScreen::startThrow: that player's throw

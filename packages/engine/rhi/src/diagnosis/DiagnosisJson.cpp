@@ -35,6 +35,8 @@ std::string_view fixName(Fix fix) {
     return "driver";
   case Fix::Hardware:
     return "hardware";
+  case Fix::NoKnownDriver:
+    return "no-known-driver";
   case Fix::Settings:
     return "settings";
   case Fix::Unknown:
@@ -51,6 +53,8 @@ std::string_view osName(OsKind os) {
     return "linux";
   case OsKind::MacOs:
     return "macos";
+  case OsKind::Android:
+    return "android";
   }
   return "linux";
 }

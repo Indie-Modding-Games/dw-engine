@@ -64,7 +64,7 @@ public:
   [[nodiscard]] bool worldShared() const { return parts_.coop.worldShared; }
   // A menu, partner page or dialog of this player's is open (localScreensBusy).
   [[nodiscard]] bool localScreensBusy() const { return playing::localScreensBusy(parts_); }
-  // A menu or partner page of this player's covers the field (localMenusOpen).
+  // A menu, partner page or question of this player's covers the field (localMenusOpen).
   [[nodiscard]] bool localMenusOpen() const { return playing::localMenusOpen(parts_); }
 
 private:

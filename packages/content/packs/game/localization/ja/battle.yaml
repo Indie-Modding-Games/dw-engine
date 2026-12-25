@@ -44,6 +44,7 @@ banner_shape: |-
   .##.....##....##.###...##..##..##
 charge: "必殺技をためろ！"
 charge_hint: "連打してください"
+prompt.choose: "選ぶ"
 prompt.command: "指示を出す"
 prompt.bag: "アイテム"
 prompt.cheer: "おうえん"

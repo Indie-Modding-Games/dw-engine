@@ -94,7 +94,8 @@ constexpr std::array PlayOptions{
                .saved = &RuleSettings::chooseEggAfterLivesLost},
     PlayOption{.setting = RandomEligibleEvolutionSetting,
                .saved = &RuleSettings::randomEligibleEvolution},
-    PlayOption{.setting = GenerousTalkSetting, .saved = &TweakSettings::generousTalk},
+    PlayOption{
+        .setting = GenerousTalkSetting, .saved = &TweakSettings::generousTalk, .fallback = true},
     PlayOption{.setting = ExtraToiletsSetting, .saved = &TweakSettings::extraToilets},
     PlayOption{
         .setting = PoopCleanupSetting, .saved = &TweakSettings::poopCleanup, .fallback = true},
@@ -228,7 +229,7 @@ void applyPlayOptions(PlayParts& parts) {
   parts.core.ui.setSetting(CoopDifficultySetting,
                            std::string{coopLevelName(parts.rules.coopLevel)});
   parts.core.scene->field().triggers().talk().setGenerous(
-      settings.tweaks.generousTalk.value_or(false));
+      settings.tweaks.generousTalk.value_or(true));
   parts.core.scene->field().terrain().toilets().setOn(settings.tweaks.extraToilets.value_or(false));
   parts.core.scene->parts().view.camera.setFrameTallPartner(
       settings.tweaks.frameTallPartner.value_or(false));

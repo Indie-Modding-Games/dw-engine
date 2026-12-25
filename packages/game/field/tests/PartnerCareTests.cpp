@@ -17,6 +17,12 @@ glm::vec3 scriptedCamera(const Field& field) {
   return field.stage().camera().scripted().value_or(glm::vec3{});
 }
 
+// A care scene holds the player, with the partner far to the left.
+void holdWithPartnerFar(scene::World& world, Field& field) {
+  placeAt(world, field.actors().partner().entity(), -1000.0F, 0.0F);
+  field.stage().holds().holdForCare(true);
+}
+
 // With the partner put at world (x, 0), a care walk (or run) up to the player ends at once and
 // leaves it there.
 void checkLeftWhereItIs(scene::World& world, Field& field, float x, Motion motion) {
@@ -38,8 +44,7 @@ TEST_CASE_FIXTURE(
     RoomField, "a care scene holds the player and walks the partner to a range, toward or away") {
 
   // From far, it walks up to 360 (a take distance of 10).
-  placeAt(world, field.actors().partner().entity(), -1000.0F, 0.0F);
-  field.stage().holds().holdForCare(true);
+  holdWithPartnerFar(world, field);
   field.actors().care().walkToRange(360.0F);
   field.actors().host().setInput({.stick = {1.0F, 0.0F}, .run = true});
   tickWhileWalking(field, 200);
@@ -62,6 +67,27 @@ TEST_CASE_FIXTURE(
   // Let go, the player's run starts on the next frame and moves on the one after.
   field.stage().holds().holdForCare(false);
   run(field, 0.1F);
+  CHECK(field.actors().host().state().position.x > 0.0F);
+}
+
+TEST_CASE_FIXTURE(RoomField, "a care walk ends while a script holds the field too") {
+  // A pile right as the player talks to a gym's machine: the scene waits for this run, and the
+  // script for the course the scene keeps waiting.
+  holdWithPartnerFar(world, field);
+  field.actors().care().runUp();
+  field.tick(Tick);
+  field.stage().holds().holdForScript(true);
+  tickWhileWalking(field, 200);
+  CHECK_FALSE(field.actors().care().walking());
+  CHECK(partnerDistance(field) <= partnerRunRange(field));
+
+  // The scene over, the script still has the player.
+  field.stage().holds().holdForCare(false);
+  field.actors().host().setInput({.stick = {1.0F, 0.0F}, .run = true});
+  run(field, 0.5F);
+  CHECK(field.actors().host().state().position.x == doctest::Approx(0.0F));
+  field.stage().holds().holdForScript(false);
+  run(field, 0.5F);
   CHECK(field.actors().host().state().position.x > 0.0F);
 }
 
@@ -248,8 +274,7 @@ TEST_CASE_FIXTURE(
     "a pile's scene runs the partner up to the player, and leaves it where it is if near") {
   const float runRange = partnerRunRange(field);
 
-  placeAt(world, field.actors().partner().entity(), -1000.0F, 0.0F);
-  field.stage().holds().holdForCare(true);
+  holdWithPartnerFar(world, field);
   field.actors().care().runUp();
   CHECK(tickWhileWalking(field, 200).ran);
   CHECK_FALSE(field.actors().care().walking());

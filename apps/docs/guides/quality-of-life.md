@@ -1,8 +1,9 @@
 # Quality of life
 
-Small engine improvements that save the player trips through the menus. Each one is an option, on by default, in the
-Game tab of the options (at the title and in a game; saved in the user's settings). None changes a rule of the
-original: they only show what the game already knows, or reach it faster.
+Small engine improvements that save the player trips through the menus. Each one is an option, on by default, that
+the options page leaves out: the developer menu's [more options](../modules/apps/game.md#more-options) turn it off
+(saved in the user's settings). None changes a rule of the original: they only show what the game already knows, or
+reach it faster.
 
 ## Care menu
 

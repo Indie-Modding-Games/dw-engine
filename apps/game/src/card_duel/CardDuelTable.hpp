@@ -38,6 +38,9 @@ public:
   // duel's menu.
   void act(std::string_view action);
 
+  // The duel's own keys act on the table: no menu, question or card panel covers it.
+  [[nodiscard]] bool tableHasKeys() const;
+
   [[nodiscard]] CardDuelView view() const { return view_; }
   [[nodiscard]] const game::card_duel::CardDuelData* data() const { return data_; }
   [[nodiscard]] const CardDuelPlay& play() const { return play_; }

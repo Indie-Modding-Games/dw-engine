@@ -50,6 +50,7 @@ inline constexpr std::string_view AutosaveFailed = "autosave: {}";
 inline constexpr std::string_view Autosaved = "session: autosaved to {}";
 inline constexpr std::string_view AutosaveNoFreeSlot =
     "session: autosave skipped: the playthrough has no slot and every slot holds another game";
+inline constexpr std::string_view RecoveryNotDropped = "session: an old recovery point stays: {}";
 inline constexpr std::string_view AutosaveWaitsForCare =
     "session: the autosave waits for the care scene or the fainted partner's wake to end";
 inline constexpr std::string_view SaveWaitOver =
@@ -230,6 +231,8 @@ inline constexpr std::string_view SoundBankFailed =
 inline constexpr std::string_view SoundNotPlayed = "sound: {} does not play sound {}: {}";
 inline constexpr std::string_view SoundOutOfRange = "no sound has that number";
 inline constexpr std::string_view MusicFontFailed = "music: {} does not load ({}); it stays silent";
+inline constexpr std::string_view MusicNoSource =
+    "music: there is no source {}, they go from {} to {}; nothing plays";
 inline constexpr std::string_view MusicSongFailed = "music: {} track {} does not play: {}";
 inline constexpr std::string_view MusicTableFailed =
     "music: {} does not load ({}); the music modes and battles play no fixed songs";

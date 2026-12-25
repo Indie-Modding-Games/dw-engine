@@ -16,8 +16,9 @@
 namespace dwe::app {
 
 // The order dialog_answer's targets are asked in after the top screen: the sleep's save question,
-// the game's own questions (the lock notice, to title, quit), the title's save dialog.
-enum class DialogAnswerOrder : std::uint8_t { Sleep, Play, Title };
+// the gym's question between two sessions, the game's own questions (the lock notice, to title,
+// quit), the title's save dialog.
+enum class DialogAnswerOrder : std::uint8_t { Sleep, Gym, Play, Title };
 // open_menu: the game's walking gate (it keeps the menu shut or gets it ready), then the display
 // that shows it.
 enum class MenuButtonOrder : std::uint8_t { Play, Display };

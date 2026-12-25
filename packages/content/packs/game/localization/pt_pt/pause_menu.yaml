@@ -281,7 +281,7 @@ help.canonical_stages: "A tabela chama as fases como a série e acrescenta um qu
 help.rare_items: "Alguns pontos de itens podem esconder um item raro de evolução. Requer o conteúdo oculto."
 help.battle_speed: "Os combates correm ao dobro da velocidade, sempre ou ao premir R (gatilho direito). O resultado é o mesmo."
 help.enemy_hp_bars: "Uma barra de vida sobre cada inimigo durante todo o combate, nas taças também. Desligado: só um pouco após um golpe."
-help.gym_sessions: "Um curso do ginásio treina este número de sessões seguidas. Espera enquanto cuidas do parceiro; para se cancelares, te afastares ou ele ficar ferido ou doente."
+help.gym_sessions: "Um curso do ginásio treina este número de sessões seguidas. Pergunta se o parceiro precisar de algo; para se cancelares, te afastares ou ele ficar cansado, ferido ou doente."
 help.quick_battle_start: "Um combate no campo começa assim que é ativado, sem a espera inicial. As taças mantêm a sua."
 help.shop_job_mode: "Melhorado: uma fila justa de clientes e um ecrã de regateio que mostra as hipóteses de cada preço. Original: os menus de preço do original."
 help.battle_system: "Clássico é o combate original. Folder: dás ordens e posturas ao parceiro, e ele só usa as técnicas que ordenares. Aplica-se a partir do próximo combate."

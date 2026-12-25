@@ -102,7 +102,7 @@ shop_job_bar: "Pasek werbunku"
 # Space after names: a name a text inserts gets a space when the text runs it into the next word (on by default).
 name_spacing: "Spacja po imionach"
 # Shop extras: the item's description under the list, how many of each the player has and the money the trade leaves
-# (off by default: the original's shop only shows the description with Pause).
+# (on by default; the original's shop only shows the description with Pause).
 shop_extras: "Dodatki sklepu"
 remember_chart_place: "Zapamiętaj miejsce w tabeli"
 animated_icons: "Animowane ikony"
@@ -324,7 +324,7 @@ roaming_rare_chance.percent_10: "10%"
 roaming_rare_chance.percent_25: "25%"
 roaming_rare_chance.percent_50: "50%"
 choose_egg_after_lives_lost: "Wybór jaja po utracie wszystkich żyć"
-# Generous talk range: talking and reading signs reach a little further (off by default).
+# Generous talk range: talking and reading signs reach a little further (on by default).
 generous_talk: "Większy zasięg rozmowy"
 # Extra toilets: a few more toilet booths where the partner can go (off by default).
 extra_toilets: "Dodatkowe toalety"
@@ -369,7 +369,7 @@ help.game_speed: "Cała gra działa dwa lub cztery razy szybciej, łącznie z po
 help.auto_pause: "Gdy okno gry traci fokus, gra pauzuje jak po P (Start na padzie). Naciśnij go ponownie, by grać dalej."
 help.battle_bits: "Wygrana walka daje tyle razy więcej bitów (x1 to oryginalna ilość)."
 help.enemy_hp_bars: "Pasek życia nad każdym wrogiem przez całą walkę, także w pucharach. Wył.: tylko chwilę po trafieniu."
-help.gym_sessions: "Kurs na siłowni trenuje tyle sesji pod rząd. Czeka, gdy zajmujesz się partnerem; przerywa się, gdy anulujesz, odejdziesz albo partner zostanie ranny lub zachoruje."
+help.gym_sessions: "Kurs na siłowni trenuje tyle sesji pod rząd. Pyta, gdy partner czegoś potrzebuje; przerywa się, gdy anulujesz, odejdziesz albo partner się zmęczy, zostanie ranny lub zachoruje."
 help.quick_battle_start: "Walka w terenie zaczyna się, gdy tylko się wywoła, bez wstępu. Puchary zachowują swój."
 help.shop_job_mode: "Ulepszona: uczciwa kolejka klientów i ekran targowania z szansami każdej ceny. Oryginalna: menu cen z oryginału."
 help.battle_system: "Klasyczny to oryginalna walka. Folder: wydajesz partnerowi rozkazy i postawy, a on używa tylko technik, które każesz. Działa od następnej walki."

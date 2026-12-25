@@ -102,7 +102,7 @@ shop_job_bar: "招募條"
 # Space after names: a name a text inserts gets a space when the text runs it into the next word (on by default).
 name_spacing: "名字後空格"
 # Shop extras: the item's description under the list, how many of each the player has and the money the trade leaves
-# (off by default: the original's shop only shows the description with Pause).
+# (on by default; the original's shop only shows the description with Pause).
 shop_extras: "商店額外功能"
 remember_chart_place: "記住圖表位置"
 animated_icons: "動態圖示"
@@ -324,7 +324,7 @@ roaming_rare_chance.percent_10: "10%"
 roaming_rare_chance.percent_25: "25%"
 roaming_rare_chance.percent_50: "50%"
 choose_egg_after_lives_lost: "失去所有生命後選擇蛋"
-# Generous talk range: talking and reading signs reach a little further (off by default).
+# Generous talk range: talking and reading signs reach a little further (on by default).
 generous_talk: "寬鬆對話距離"
 # Extra toilets: a few more toilet booths where the partner can go (off by default).
 extra_toilets: "額外廁所"
@@ -369,7 +369,7 @@ help.game_speed: "整個遊戲以兩倍或四倍速進行，包括一天的時�
 help.auto_pause: "遊戲視窗失去焦點時，遊戲會像按P（手把的Start）一樣暫停。再按一次繼續。"
 help.battle_bits: "贏得戰鬥時獲得這個倍數的Bits（x1為原版數量）。"
 help.enemy_hp_bars: "整場戰鬥中每個敵人頭上都有生命條，盃賽也是。關閉：只在被擊中後短暫顯示。"
-help.gym_sessions: "健身房課程連續訓練這麼多次。照顧夥伴時會等待；取消、離開或夥伴受傷生病時會停止。"
+help.gym_sessions: "健身房課程連續訓練這麼多次。夥伴有需要時會詢問你；取消、離開或夥伴疲勞、受傷、生病時會停止。"
 help.quick_battle_start: "野外戰鬥一觸發就立刻開始，沒有開場。盃賽保留開場。"
 help.shop_job_mode: "改良：公平的顧客隊伍，以及顯示每個價格機率的議價畫面。原版：原版的價格選單。"
 help.battle_system: "經典是原版戰鬥。Folder：你對夥伴下達指令和姿態，它只使用你指定的招式。下一場戰鬥生效。"

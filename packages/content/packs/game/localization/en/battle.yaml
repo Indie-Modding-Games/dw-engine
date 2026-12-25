@@ -64,6 +64,7 @@ banner_shape: |-
   #####..##....##...##......##...######.######
 charge: "Charge the finisher!"
 charge_hint: "Press repeatedly"
+prompt.choose: "Choose"
 prompt.command: "Give the order"
 prompt.bag: "Items"
 prompt.cheer: "Cheer"

@@ -281,7 +281,7 @@ help.canonical_stages: "Biểu đồ gọi tên các cấp như trong bộ truy�
 help.rare_items: "Một số điểm vật phẩm có thể giấu vật phẩm tiến hóa hiếm. Cần bật nội dung ẩn."
 help.battle_speed: "Trận đấu chạy nhanh gấp đôi, luôn luôn hoặc bật bằng R (cò phải). Kết quả vẫn như cũ."
 help.enemy_hp_bars: "Thanh máu trên mỗi kẻ địch suốt trận đấu, cả trong cúp. Tắt: chỉ hiện một lúc sau khi trúng đòn."
-help.gym_sessions: "Một bài tập ở phòng tập sẽ tập liền chừng này buổi. Tạm chờ khi bạn chăm sóc đồng hành; dừng lại nếu bạn hủy, đi chỗ khác hoặc nó bị thương hay bị ốm."
+help.gym_sessions: "Một bài tập ở phòng tập sẽ tập liền chừng này buổi. Hỏi bạn khi đồng hành cần gì đó; dừng lại nếu bạn hủy, đi chỗ khác hoặc nó mệt, bị thương hay bị ốm."
 help.quick_battle_start: "Trận đấu trên bản đồ bắt đầu ngay khi xảy ra, không có đoạn dạo đầu. Cúp vẫn giữ đoạn của mình."
 help.shop_job_mode: "Cải tiến: dòng khách công bằng và màn hình mặc cả cho thấy khả năng mua ở mỗi mức giá. Nguyên bản: các menu giá của bản gốc."
 help.battle_system: "Cổ điển là kiểu đánh của bản gốc. Folder: bạn ra lệnh và chọn thế đứng cho đồng hành, nó chỉ dùng chiêu bạn ra lệnh. Áp dụng từ trận sau."

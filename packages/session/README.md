@@ -52,6 +52,7 @@ played and saved.
 - `ItemTrader.hpp`: the item trader the story opens.
 - `ItemUseRules.hpp`: the `item_use` section: how the partner takes the items it is given.
 - `ItemsSetAside.hpp`: the stacks of a saved bag whose items no mounted pack has, such as a removed mod's.
+- `LastSave.hpp`: the playthrough as it was last loaded or saved, and the recovery points that go past it.
 - `MapHeadLineKeys.hpp`: the text keys of the MAPHEAD lines a menu of the story shows.
 - `MapVisits.hpp`: the maps the player has stood on, for the island map.
 - `MedalAwardFacts.hpp`: what a pack medal's award conditions read from the session's systems.
@@ -135,6 +136,7 @@ played and saved.
 - `StoryAddedMaps.hpp`: the story of the maps a pack adds, one Lua module per map.
 - `StoryCoopShares.hpp`: which triggers and variables belong to one player rather than to the world co-op players share.
 - `StoryFieldLink.hpp`: where the story meets the field.
+- `StoryFigures.hpp`: where the moved figures of every map stand, kept in the `figures` save section.
 - `StoryGameOrders.hpp`: the story orders that change the game besides the story's own state.
 - `StoryItem.hpp`: an item a story order names: the original's number or an item's id.
 - `StoryLock.hpp`: the story lock: which part of the game is open, stage by stage.

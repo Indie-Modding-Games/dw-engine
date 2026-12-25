@@ -115,6 +115,7 @@ void animateCast(FieldCast& cast, FieldActors& actors, double frameSeconds, doub
 void submitMapCharacters(FieldCore& core, FieldCast& cast, FieldParts& parts,
                          double animationSeconds, float alpha) {
   FieldActors& actors = parts.actors;
+  parts.maps.props.showFigures(alpha);
   if (core.stage.showsNpcs()) {
     actors.mapNpcActors.drawNpcs(animationSeconds, alpha);
     if (!core.frame.mapLayerHidden) {
@@ -211,12 +212,23 @@ std::optional<FramedPartner> framedPartner(const FieldCore& core, const FieldCas
                        .height = parts.actors.clipSounds.boxOf(*cast.partnerActor).height * scale};
 }
 
+glm::vec3 aheadOfRide(const game::field::FigureRide& ride) {
+  const game::field::RideMark* chosen = ride.marks().chosen();
+  return chosen != nullptr && ride.riding() ? (chosen->place - ride.figure()->position) / 2.0F
+                                            : glm::vec3{0.0F};
+}
+
 void pointCamera(FieldCore& core, FieldCast& cast, FieldView& view, float alpha,
                  double frameSeconds, bool sceneryStill, std::optional<FramedPartner> partner) {
-  const scene::Pose player =
-      core.field->actors().timing().drawnPose(cast.playerActor->entity, alpha);
+  scene::Pose player = core.field->actors().timing().drawnPose(cast.playerActor->entity, alpha);
+  const auto& ride = core.field->stage().ride();
+  if (const auto* ridden = ride.figure()) {
+    // The ground under him: the map does not bob with a hop.
+    player.position.y = ridden->position.y;
+  }
   const std::optional<glm::vec3> scripted = core.field->stage().camera().scripted();
   FieldCameraState& camera = view.cameraState;
+  player.position += camera.rideLook.settle(aheadOfRide(ride), frameSeconds);
   const bool following =
       !scripted && !camera.cameraHeld && !core.field->transition().mapChangePending();
   if (scripted) {
@@ -224,6 +236,8 @@ void pointCamera(FieldCore& core, FieldCast& cast, FieldView& view, float alpha,
   } else if (!camera.cameraFocus || following) {
     camera.cameraFocus = player.position;
   }
+  core.mapRenderer->view().setWhole(
+      camera.whole.settle(core.field->stage().camera().whole(), frameSeconds));
   core.mapRenderer->view().setFocusPixel(
       camera.cameraPixel
           ? camera.cameraPixel

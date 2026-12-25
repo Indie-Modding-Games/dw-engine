@@ -34,29 +34,35 @@ std::vector<Control> placedControls(const std::vector<ControlShape>& shapes,
   return placed;
 }
 
+// The part of `area` (x, y, width, height) that no inset of the window covers.
+glm::vec4 clearOf(glm::vec4 insets, glm::vec4 area, glm::vec2 window) {
+  const glm::vec2 most = window * MaxInsetOfWindow;
+  const glm::vec2 before = glm::min(glm::vec2{insets.x, insets.y}, most);
+  const glm::vec2 after = window - glm::min(glm::vec2{insets.z, insets.w}, most);
+  const glm::vec2 start = glm::max(glm::vec2{area.x, area.y}, before);
+  const glm::vec2 end = glm::min(glm::vec2{area.x + area.z, area.y + area.w}, after);
+  return {start, end - start};
+}
+
 } // namespace
 
 std::optional<LayoutFrame> TouchLayout::fit(float windowWidth, float windowHeight) {
-  const bool partial = inPanel();
-  const glm::vec2 origin = partial ? glm::vec2{in_.area.x, in_.area.y} : glm::vec2{0.0F};
-  const float width = partial ? in_.area.z : windowWidth;
-  const float height = partial ? in_.area.w : windowHeight;
-  if (width == laid_.width && height == laid_.height && in_.area == laid_.area &&
-      in_.sizing.scale == laid_.scale && !controls_.empty()) {
+  const glm::vec2 window{windowWidth, windowHeight};
+  const glm::vec4 area =
+      clearOf(in_.insets, inPanel() ? in_.area : glm::vec4{0.0F, 0.0F, window}, window);
+  if (area == laid_.area && in_.sizing.scale == laid_.scale && !controls_.empty()) {
     return std::nullopt;
   }
-  const LayoutFrame frame{.origin = origin,
-                          .width = width,
-                          .height = height,
-                          .unit = layoutUnit(width, height, in_.sizing.scale)};
-  laid_ = {.area = in_.area,
+  const LayoutFrame frame{.origin = {area.x, area.y},
+                          .width = area.z,
+                          .height = area.w,
+                          .unit = layoutUnit(area.z, area.w, in_.sizing.scale)};
+  laid_ = {.area = area,
            .scale = in_.sizing.scale,
-           .width = width,
-           .height = height,
            .unit = frame.unit,
            .reach = frame.unit * ReachUnits,
            .shapes = layoutShapes(frame)};
-  applyTweaks(laid_.shapes, in_.tweaks.forWindow(width, height), frame.unit);
+  applyTweaks(laid_.shapes, in_.tweaks.forWindow(area.z, area.w), frame.unit);
   controls_ = placedControls(laid_.shapes, controls_);
   return frame;
 }
@@ -89,9 +95,10 @@ bool TouchLayout::startsStick(glm::vec2 point, bool menuOpen) const {
   const bool partial = inPanel();
   const float areaBottom = in_.area.y + in_.area.w;
   const bool inArea = !partial || (point.y >= in_.area.y && point.y < areaBottom);
-  const bool inZone = partial ? point.x < laid_.width * PanelStickZoneWidth &&
+  const float fromLeft = point.x - laid_.area.x;
+  const bool inZone = partial ? fromLeft < laid_.area.z * PanelStickZoneWidth &&
                                     point.y >= in_.area.y + (in_.area.w * PanelStickZoneTop)
-                              : point.x < laid_.width * FieldStickZoneWidth;
+                              : fromLeft < laid_.area.z * FieldStickZoneWidth;
   const bool inBand = !(in_.panel.menu || in_.panel.home) ||
                       point.y >= in_.area.y + (in_.area.w * (1.0F - MenuBandFraction));
   return !menuOpen && inArea && inZone && inBand;

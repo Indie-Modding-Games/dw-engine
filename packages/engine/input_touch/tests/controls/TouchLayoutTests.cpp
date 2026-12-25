@@ -53,6 +53,47 @@ TEST_CASE("touch buttons stay inside the window's area (the DS panel's, in the D
       });
 }
 
+TEST_CASE("touch buttons and the stick stay clear of a cut-out on any side") {
+  // Left, top, right, bottom; a camera's cut-out is 24 to 48 dp deep.
+  constexpr float CutOut = 48.0F;
+  const std::vector<glm::vec4> cutOuts{{CutOut, 0.0F, 0.0F, 0.0F},
+                                       {0.0F, CutOut, 0.0F, 0.0F},
+                                       {0.0F, 0.0F, CutOut, 0.0F},
+                                       {0.0F, 0.0F, 0.0F, CutOut},
+                                       {CutOut, CutOut, CutOut, CutOut}};
+  forEachLayout(true, [&](const Window& window, const State& state, const TouchControls& /*bare*/) {
+    for (const glm::vec4& sides : cutOuts) {
+      const glm::vec4 insets = sides * window.density;
+      const TouchControls controls = laid(window, state, insets);
+      const auto buttons = shown(controls);
+      for (const Control* control : buttons) {
+        CAPTURE(describe(*control));
+        CHECK(control->position.x >= insets.x);
+        CHECK(control->position.y >= insets.y);
+        CHECK(control->position.x + control->size.x <= window.width - insets.z);
+        CHECK(control->position.y + control->size.y <= window.height - insets.w);
+      }
+      checkReachApart(buttons, controls.frame().reach());
+      if (controls.stickShown()) {
+        CHECK(controls.stick().center.x - controls.stick().radius >= insets.x);
+        CHECK(controls.stick().center.y + controls.stick().radius <= window.height - insets.w);
+      }
+    }
+  });
+}
+
+TEST_CASE("a cut-out that comes and goes lays the buttons out again") {
+  const Window& phone = Windows[4];
+  TouchControls controls = laid(phone, States[0]);
+  const glm::vec2 before = controlOf(controls, ControlKind::Hub)->position;
+  controls.frame().setArea(areaOf(phone), {0.0F, 0.0F, 120.0F, 0.0F});
+  controls.layout(phone.width, phone.height);
+  CHECK(controlOf(controls, ControlKind::Hub)->position.x < before.x);
+  controls.frame().setArea(areaOf(phone));
+  controls.layout(phone.width, phone.height);
+  CHECK(controlOf(controls, ControlKind::Hub)->position == before);
+}
+
 TEST_CASE("every touch button, with a finger's reach, is at least a 48 dp target") {
   // The DS panel is half a window high: its buttons follow its height, a known smaller size.
   forEachLayout(false,

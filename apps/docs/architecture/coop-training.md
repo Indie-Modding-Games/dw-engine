@@ -469,7 +469,7 @@ before), and a sleeper or a dead partner cannot start a course.
   busy for the jump.
 - **Days.** Age and the day counter stay on the world's midnights. A midnight the partner was ahead of still starts its
   day once (`PartnerActivities::startWorldDay`), and a midnight a guest's own sleep or skip already counted is not counted again.
-- **The HUD** shows a notice when a session ends with a lead: «Your partner lived this hour ahead of the world (+1 h)»
+- **The HUD** shows a notice when a session ends with a lead, once its stats box is gone: «Your partner lived this hour ahead of the world (+1 h)»
   (`online.coop.training_lead`, `online.coop.lead_hours`, `online.coop.lead_minutes`).
 
 ### 10.5 Invariants

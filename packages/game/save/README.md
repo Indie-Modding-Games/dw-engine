@@ -7,6 +7,7 @@ The saved games: the versioned YAML file, each system's sections and their migra
 - `SaveAutosave.hpp`: the save rules of a ruleset: when the game autosaves
 - `SaveFile.hpp`: the save file: its layout version, header and sections
 - `SaveMigration.hpp`: the steps that bring an older save up to the current version
+- `SaveRecovery.hpp`: the recovery points of a playthrough, for a game the system closes in the background
 - `SaveSections.hpp`: how each system puts its state in a save and takes it back
 - `SaveSettings.hpp`: the player's settings file
 - `SaveSlots.hpp`: the slot files, their backups and the autosave slots

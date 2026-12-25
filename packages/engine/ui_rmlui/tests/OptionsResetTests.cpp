@@ -71,6 +71,27 @@ TEST_CASE("Reset to defaults asks first and puts back only the shown tab's optio
   }
 }
 
+TEST_CASE("Reset to defaults also puts back the tab's options that only the developer menu lists") {
+  Screen screen{"pause_menu", "es"};
+  screen.skin("modern");
+  screen.ui->setSetting("generous_talk", false);
+  screen.ui->setSetting("world_map", false);
+  screen.ui->setSetting("care_menu", true);
+  screen.ui->setSetting("shop_extras", false);
+  openOnOptions(screen);
+  CHECK_FALSE(screen.ui->elementShown(Menu, "generous-talk"));
+  CHECK_FALSE(screen.ui->elementShown(Menu, "world-map"));
+  click(screen, "options-reset");
+  std::ignore = screen.ui->takeCommands();
+  click(screen, "reset-yes");
+  const std::vector<UiCommand> commands = screen.ui->takeCommands();
+  CHECK(sent(commands, "generous_talk", UiValue{true}));
+  CHECK(sent(commands, "world_map", UiValue{true}));
+  CHECK_FALSE(sentAny(commands, "care_menu"));
+  // Another tab's.
+  CHECK_FALSE(sentAny(commands, "shop_extras"));
+}
+
 TEST_CASE("an option added to the list appears on its tab without a row of its own") {
   Screen screen{
       "pause_menu", "en", [](assets::MemoryFileSystem& memory) {

@@ -202,7 +202,8 @@ void startShowing(GuestBattleState& s, PlaySession& play, const coop::BattleBegi
 void takeOffBeaten(GuestBattleState& s, PlaySession& play, const coop::BattleEnd& end) {
   for (const std::size_t npc :
        coopBeatenNpcsHere(end, s.battleMap, play.scene().field().terrain().mapId())) {
-    static_cast<void>(play.scene().field().npcs().absences().takeOffUntilReload(npc));
+    static_cast<void>(play.scene().field().npcs().absences().takeOffUntilReload(
+        npc, game::field::NpcAbsence::Beaten));
   }
   play.endEventOfGoneNpc();
   s.battleMap.clear();

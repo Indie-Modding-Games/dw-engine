@@ -214,7 +214,8 @@ NpcTrackingMode readTrackingMode(YamlReader& reader, const YamlNode& node) {
 
 NpcTrackingRules readTracking(YamlReader& reader, const YamlNode& node) {
   if (!reader.expectKeys(node, "npc.tracking",
-                         {"radius_tenths", "chase_wait_frames", "follow_wait_frames", "modes"})) {
+                         {"radius_tenths", "chase_wait_frames", "follow_wait_frames", "modes"},
+                         {"arrival_grace_seconds"})) {
     return {};
   }
   NpcTrackingRules tracking{
@@ -224,6 +225,9 @@ NpcTrackingRules readTracking(YamlReader& reader, const YamlNode& node) {
       .modes = {}};
   for (const YamlNode& mode : reader.sequence(reader.field(node, "modes"), "modes")) {
     tracking.modes.push_back(readTrackingMode(reader, mode));
+  }
+  if (const YamlNode* grace = node.find("arrival_grace_seconds"); grace != nullptr) {
+    tracking.arrivalGraceSeconds = readNonNegative(reader, *grace);
   }
   const bool positive =
       tracking.radiusTenths > 0 && tracking.chaseWaitFrames >= 0 && tracking.followWaitFrames >= 0;

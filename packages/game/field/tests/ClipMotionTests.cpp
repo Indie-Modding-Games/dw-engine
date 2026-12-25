@@ -119,6 +119,48 @@ TEST_CASE("the player and the partner playing a script's clip move by the clip's
   CHECK_FALSE(registry.all_of<ClipRootMotion>(player));
 }
 
+TEST_CASE("a script's clip ends with its map, and one started after the change plays on") {
+  // The curling match leaves the player and the partner on their walk and the script warps them to
+  // Penguinmon's shore still held: tamer.c: setupTamerOnWarp and partner_impl.c: setupPartnerOnWarp
+  // start clip 0, or they would walk through the walls for as long as the talk is read.
+  scene::World world;
+  Field field{world, originalRules()};
+  field.enterMapAt(roomMap("rink"), at(0.0F, 0.0F, 0.0F));
+  constexpr std::int32_t Walk = 2;
+  assets::ClipMotions clips;
+  clips[Walk].steps = {{}, {.forward = 14}};
+  clips[Walk].repeatFrom = 0;
+  field.actors().partner().setClips(assets::ClipMotions{clips});
+  auto& registry = world.registry();
+  const scene::Entity player = field.actors().host().entity();
+  const scene::Entity partner = field.actors().partner().entity();
+  registry.emplace<CharacterClipMotions>(player,
+                                         std::make_shared<const assets::ClipMotions>(clips));
+  const auto positionOf = [&registry](scene::Entity entity) {
+    return registry.get<scene::Transform>(entity).position;
+  };
+  field.stage().holds().holdForScript(true);
+  field.stage().script().animate(player, Walk);
+  field.stage().script().animate(partner, Walk);
+  field.enterMapAt(roomMap("shore"), at(0.0F, 0.0F, 0.0F));
+
+  const glm::vec3 playerHome = positionOf(player);
+  const glm::vec3 partnerHome = positionOf(partner);
+  run(field, 10.0F);
+  CHECK(field.stage().holds().heldByScript());
+  CHECK(groundDistance(positionOf(player), playerHome) < 0.01F);
+  CHECK(groundDistance(positionOf(partner), partnerHome) < 0.01F);
+  CHECK_FALSE(field.stage().script().clipOf(player).has_value());
+  CHECK_FALSE(field.stage().script().clipOf(partner).has_value());
+
+  // What the new map's script starts is its own.
+  field.stage().script().animate(player, Walk);
+  run(field, 1.0F);
+  CHECK(groundDistance(positionOf(player), playerHome) > 100.0F);
+  CHECK(field.stage().script().clipOf(player).has_value());
+  field.stage().holds().holdForScript(false);
+}
+
 TEST_CASE("a clip held in place plays on without carrying its character (animFlag 2)") {
   // anim.c: applyRootMomentum skips the root step while animFlag 2 is set; the gym's courses set
   // it so the partner pushes, punches and runs where it stands. startAnimation resets it.

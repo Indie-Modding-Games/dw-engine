@@ -55,7 +55,7 @@ void MapHdPass::prepare(rhi::Extent extent, const MapCamera& camera) {
   resolve(false);
   upscale_->poll();
   target_->keep(extent);
-  target_->setShift(glm::ivec2{glm::round(camera.scroll() * camera.scale())});
+  target_->look(glm::ivec2{glm::round(camera.scroll() * camera.scale())}, camera.scale());
 }
 
 MapHdSampling MapHdPass::sampling(rhi::Extent extent) const {

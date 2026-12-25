@@ -102,7 +102,7 @@ shop_job_bar: "Recruit bar"
 # Space after names: a name a text inserts gets a space when the text runs it into the next word (on by default).
 name_spacing: "Space after names"
 # Shop extras: the item's description under the list, how many of each the player has and the money the trade leaves
-# (off by default: the original's shop only shows the description with Pause).
+# (on by default; the original's shop only shows the description with Pause).
 shop_extras: "Shop extras"
 remember_chart_place: "Remember the chart's place"
 animated_icons: "Animated icons"
@@ -324,7 +324,7 @@ roaming_rare_chance.percent_10: "10%"
 roaming_rare_chance.percent_25: "25%"
 roaming_rare_chance.percent_50: "50%"
 choose_egg_after_lives_lost: "Choose the egg after losing all lives"
-# Generous talk range: talking and reading signs reach a little further (off by default).
+# Generous talk range: talking and reading signs reach a little further (on by default).
 generous_talk: "Generous talk range"
 # Extra toilets: a few more toilet booths where the partner can go (off by default).
 extra_toilets: "Extra toilets"
@@ -369,7 +369,7 @@ help.game_speed: "The whole game runs two or four times faster, time of day incl
 help.auto_pause: "When the game window loses focus, the game pauses as with P (Start on a pad). Press it again to go on."
 help.battle_bits: "A won battle pays this many times the bits (x1 is the original amount)."
 help.enemy_hp_bars: "A life bar over every enemy for the whole fight, cups too. Off: only a while after a hit."
-help.gym_sessions: "A gym course trains this many sessions in a row. Waits while you tend your partner; stops if you cancel, walk away or it gets hurt or sick."
+help.gym_sessions: "A gym course trains this many sessions in a row. Asks you if your partner needs something; stops if you cancel, walk away or it gets tired, hurt or sick."
 help.quick_battle_start: "A fight in the field starts as soon as it triggers, without the lead-in. Cups keep theirs."
 help.shop_job_mode: "Improved: a fair line of customers and a haggle screen that shows each price's odds. Original: the original's price menus."
 help.battle_system: "Classic is the original battle. Folder: you give your partner orders and stances, and it only uses the techniques you order. The next battle plays it."

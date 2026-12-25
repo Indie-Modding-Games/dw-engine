@@ -8,6 +8,7 @@ tests are `dwe_game_tests`. Documentation: [modules/apps/game](https://indie-mod
 
 - `App.hpp`: the game's run: its core (platform, window, content, UI), the game on it, the loop and the exit code
 - `Composition.hpp`: the hand-written composition root that builds every feature with its ports
+- `FieldClaims.hpp`: what has the field on this frame
 - `GameSpeed.hpp`: game speed: one, two or four logic ticks for each of the clock's
 - `ScreenshotTaker.hpp`: the player's screenshot: F8 or Print Screen saves the next frame as a PNG
 - `SessionFeatures.hpp`: the features and controllers that live as long as one game, and their routes

@@ -85,9 +85,10 @@ core::Result<void> SessionSaves::open() {
 }
 
 void SessionSaves::startPlaythrough() {
-  file_ = {};
-  file_.header.created = descNow(parts_->desc);
+  last_.file = {};
+  last_.file.header.created = descNow(parts_->desc);
   homeSlot_.reset();
+  last_.recovery = {};
 }
 
 core::Result<void> SessionSaves::load(game::save::SlotId slot, bool fromBackup) {
@@ -106,6 +107,7 @@ core::Result<void> SessionSaves::load(game::save::SlotId slot, bool fromBackup) 
   if (slot.kind == game::save::SlotKind::Manual) {
     homeSlot_ = slot;
   }
+  last_.recovery.find(*slots_, last_.file.header.created);
   return {};
 }
 
@@ -119,7 +121,7 @@ core::Result<void> SessionSaves::loadFile(const game::save::SaveFile& file) {
     return read;
   }
   parts_->field->dropUnmountedPlace();
-  file_ = file;
+  last_.file = file;
   homeSlot_ = manualSlotFromName(file.header.summary.slot);
   parts_->progress->restart(
       {.tamer = file.header.summary.tamer, .partner = file.header.summary.nickname},
@@ -137,8 +139,8 @@ core::Result<game::save::SaveFile> SessionSaves::saveFile() const {
   if (!parts_->state->playing) {
     return core::fail(std::string{messages::NoPartner});
   }
-  game::save::SaveFile file = file_;
-  file.header = headerOf(*parts_, homeSlot_, file_.header.created);
+  game::save::SaveFile file = last_.file;
+  file.header = headerOf(*parts_, homeSlot_, last_.file.header.created);
   if (auto written = sections_.write(file); !written) {
     return std::unexpected{written.error()};
   }
@@ -149,12 +151,12 @@ std::optional<game::save::SavedSection> SessionSaves::takeUnreadSection(std::str
   if (sections_.version(name) != 0) {
     return std::nullopt;
   }
-  const auto found = file_.sections.find(name);
-  if (found == file_.sections.end()) {
+  const auto found = last_.file.sections.find(name);
+  if (found == last_.file.sections.end()) {
     return std::nullopt;
   }
   game::save::SavedSection section = std::move(found->second);
-  file_.sections.erase(found);
+  last_.file.sections.erase(found);
   return section;
 }
 
@@ -182,8 +184,7 @@ core::Result<void> SessionSaves::save(game::save::SlotId slot) {
     return core::fail(
         formatMessage(messages::SaveFailed, game::save::slotFileName(slot), saved.error().message));
   }
-  file_ = std::move(*file);
-  ++savesWritten_;
+  last_.keep(*slots_, std::move(*file));
   return {};
 }
 
@@ -201,9 +202,16 @@ SessionSaves::writeAutosave(game::save::SlotId slot,
     homeSlot_ = previousHome;
     return written;
   }
-  file_ = std::move(*file);
-  ++savesWritten_;
+  last_.keep(*slots_, std::move(*file));
   return {};
+}
+
+core::Result<std::optional<game::save::SlotId>>
+SessionSaves::writeRecovery(game::save::SaveFile file) {
+  if (!slots_) {
+    return std::nullopt;
+  }
+  return last_.writeRecovery(*slots_, std::move(file));
 }
 
 } // namespace dwe::session

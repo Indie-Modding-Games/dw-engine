@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <variant>
 
 // The changes the story's orders make to the map the field shows. They last until the field loads a
@@ -25,6 +26,29 @@ struct StoryBlockedRect {
   std::int32_t height = 0;
 };
 
-using StoryMapEdit = std::variant<StoryObjectFlag, StoryBlockedRect>;
+// Sends one of the map's figures (assets::figureKeyOf) to a point in the map's units: sliding when
+// the way there is its own, at once otherwise.
+struct StoryFigureMove {
+  std::int32_t figure = 0;
+  std::int32_t x = 0;
+  std::int32_t z = 0;
+  bool slide = true;
+};
+
+// Sends every figure of the map back home.
+struct StoryFiguresHome {};
+
+// Seats the player on a figure, or with none takes him off the one he rides.
+struct StoryFigureRide {
+  std::optional<std::int32_t> figure;
+};
+
+// Shows the whole map, or goes back to the player.
+struct StoryWholeView {
+  bool on = false;
+};
+
+using StoryMapEdit = std::variant<StoryObjectFlag, StoryBlockedRect, StoryFigureMove,
+                                  StoryFiguresHome, StoryFigureRide, StoryWholeView>;
 
 } // namespace dwe::session

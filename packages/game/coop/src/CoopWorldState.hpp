@@ -93,8 +93,8 @@ private:
   std::uint32_t revision_ = 0;
   std::uint32_t mapLoad_ = 0;
   std::map<PlayerId, std::uint32_t> asks_;
-  // The revision that last changed each fact (trigger or variable) and whose it was, by kind and
-  // number: a player's own changes never overtake its later asks.
+  // The revision that last changed each fact (trigger or variable) or figure and whose it was, by
+  // kind and number: a player's own changes never overtake its later asks.
   std::map<std::pair<WorldEditKind, std::int32_t>, Changed> changedAt_;
 };
 
@@ -103,8 +103,8 @@ private:
 // map's edits go with its last player, as a new load in the original starts from its scripts.
 class MapEditLog {
 public:
-  // Keeps the map edits among `edits`; a door takes its newest flag, a closed rectangle is kept
-  // once.
+  // Keeps the map edits among `edits`; a door takes its newest flag, a figure its newest place, a
+  // closed rectangle is kept once.
   void record(std::string_view mapId, std::span<const WorldEdit> edits);
   [[nodiscard]] std::vector<WorldEdit> of(std::string_view mapId) const;
   void clear(std::string_view mapId);

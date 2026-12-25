@@ -123,6 +123,7 @@ void CoopPeerSync::noticeLoss(const CoopPeer& peer, PlaySession* play) {
 void CoopPeerSync::endLinks(PlaySession* play) {
   if (play != nullptr) {
     play->scene().field().triggers().exits().hold(false);
+    play->scene().field().stage().riders().clear();
     play->setCoopMapGate({});
     play->gameSession().world().setRoamsFree(false);
   }

@@ -67,9 +67,11 @@ struct MapDoor {
   std::int32_t rotation = 0;
 };
 
+inline constexpr std::size_t DoorsPerSet = 6;
+
 struct MapDoorSet {
   std::int32_t index = 0;
-  std::array<MapDoor, 6> doors{};
+  std::array<MapDoor, DoorsPerSet> doors{};
 };
 
 // The toilet's two points on a map, in the original's x and z (TOILET_DATA): the partner runs to

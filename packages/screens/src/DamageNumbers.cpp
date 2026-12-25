@@ -49,10 +49,25 @@ void DamageNumbers::add(std::size_t fighter, std::int32_t value, NumberColour co
   ++queue.added;
 }
 
+void DamageNumbers::follow(std::size_t fighter, std::optional<WindowFraction> feet) {
+  if (fighter >= Fighters || !feet) {
+    return;
+  }
+  for (Entry& entry : queues_.at(fighter).entries) {
+    entry.anchor = feet;
+  }
+  for (ShownNumber& number : shown_) {
+    if (number.fighter == fighter) {
+      number.anchor = *feet;
+    }
+  }
+}
+
 void DamageNumbers::step() {
   shown_.clear();
   moved_.clear();
-  for (Queue& queue : queues_) {
+  for (std::size_t fighter = 0; fighter < queues_.size(); ++fighter) {
+    Queue& queue = queues_.at(fighter);
     for (std::size_t index = 0; index < queue.entries.size(); ++index) {
       Entry& entry = queue.entries[index];
       // The one before it is still rising (one that just went counts as gone).
@@ -71,7 +86,8 @@ void DamageNumbers::step() {
                           .value = entry.value,
                           .colour = entry.colour,
                           .icon = entry.icon,
-                          .advantage = entry.advantage});
+                          .advantage = entry.advantage,
+                          .fighter = fighter});
         moved_.push_back(moved);
       }
       ++entry.frame;

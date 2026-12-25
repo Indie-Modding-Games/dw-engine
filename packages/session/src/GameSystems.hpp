@@ -49,6 +49,7 @@ class MapHeadLineCache;
 class BirdTransport;
 class ModScripts;
 class StoryAdapter;
+class StoryFigures;
 class StoryGameOrders;
 class StoryScenes;
 class TournamentAdapter;
@@ -117,6 +118,8 @@ struct WorldSystems {
   MedalsAdapter* medals = nullptr;
   // What the packs add to the collections that the player holds (their medals and cups won).
   CollectionRecord* collections = nullptr;
+  // Where the maps' moved figures stand.
+  StoryFigures* figures = nullptr;
   // The maps the player has stood on, for the island map.
   MapVisits* mapVisits = nullptr;
   // The playthrough's weather seed (an engine improvement).

@@ -58,6 +58,10 @@ dwe_add_module(assets
         src/MapDocumentReader.cpp
         src/MapCollisionYaml.cpp
         src/AssetsMapPatch.cpp
+        src/map/MapDoorTurns.cpp
+        src/map/MapFigures.cpp
+        src/map/MapFiguresOf.cpp
+        src/map/MapPatchObjects.cpp
         src/MapTable.cpp
         src/AssetsMapWarps.cpp
         src/DigimonTable.cpp

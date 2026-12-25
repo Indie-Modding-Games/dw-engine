@@ -148,6 +148,7 @@ void makeField(FieldCore& core, const game::field::FieldRules& rules,
                                      const auto id = assets::mapDataId(map);
                                      return id && files.resolve(*id) != nullptr;
                                    }});
+  core.field->stage().figures().setStore(desc.figures);
   loadFieldExtrasInto(*core.field, files);
 }
 

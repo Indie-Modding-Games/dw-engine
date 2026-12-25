@@ -8,6 +8,8 @@
 #include <StoryDialogue.hpp>
 #include <StoryScenes.hpp>
 
+#include <doctest/doctest.h>
+
 #include <cstdint>
 #include <optional>
 #include <utility>
@@ -45,6 +47,11 @@ public:
   // Presses confirm on every other frame: a text box goes on and a choice takes its first option.
   void confirmTexts(bool confirm) { confirmTexts_ = confirm; }
 
+  // The option of every choice instead of the first one, from 0.
+  void pickOption(std::int64_t option) { pickedOption_ = option; }
+  // The item the player picks when the story asks for one; none backs out of the menu.
+  void giveItem(std::int32_t item) { givenItem_ = item; }
+
   // Where the story's map changes go (StoryFieldLink::setMapChangeTarget).
   [[nodiscard]] dwe::session::StoryMapChangeTarget mapChangeTarget() {
     return [this](std::int32_t map, std::int32_t exit, bool /*showName*/) {
@@ -61,12 +68,14 @@ public:
   void answer(dwe::session::StoryAdapter& story, dwe::session::StoryScenes& scenes,
               dwe::session::GameSession& session) {
     if (confirmTexts_ && (++frames_ % 2) == 0) {
-      story.dialogue().press({.confirm = true}, false);
+      const bool picks = pickedOption_ && story.dialogue().optionCount() > *pickedOption_;
+      story.dialogue().press({.confirm = !picks, .clicked = picks ? pickedOption_ : std::nullopt},
+                             false);
     }
     if (const auto entered = std::exchange(entering_, std::nullopt)) {
       story.field().mapEntered(*entered);
     }
-    answerScenes(scenes);
+    answerScenes(story, scenes);
     if (auto autosave = session.autosave().takeAutosaved()) {
       log_.autosaves.insert(log_.autosaves.end(), autosave->reasons.begin(),
                             autosave->reasons.end());
@@ -77,13 +86,26 @@ public:
   void clearLog() { log_ = {}; }
 
 private:
-  void answerScenes(dwe::session::StoryScenes& scenes) {
+  // What DiscardMenu writes for a picked item.
+  void pickItem(dwe::session::StoryAdapter& story) const {
+    constexpr std::int32_t PickedItemVariable = 254;
+    constexpr std::int32_t NothingPickedTrigger = 3;
+    if (givenItem_) {
+      REQUIRE(story.state().setVariable(PickedItemVariable, *givenItem_).has_value());
+      REQUIRE(story.state().setTrigger(NothingPickedTrigger, false).has_value());
+    }
+  }
+
+  void answerScenes(dwe::session::StoryAdapter& story, dwe::session::StoryScenes& scenes) {
     if (auto battle = scenes.requests().takeBattleRequest()) {
       log_.battles.push_back(*battle);
       scenes.requests().battleFinished(battleOutcome_);
     }
     if (auto screen = scenes.requests().takeScreenRequest()) {
       log_.screens.push_back(screen->screen);
+      if (screen->screen == StoryScreen::DiscardItem) {
+        pickItem(story);
+      }
       if (screen->waits) {
         scenes.screenClosed();
       }
@@ -97,6 +119,8 @@ private:
 
   BattleOutcome battleOutcome_ = BattleOutcome::Victory;
   bool confirmTexts_ = false;
+  std::optional<std::int64_t> pickedOption_;
+  std::optional<std::int32_t> givenItem_;
   std::uint64_t frames_ = 0;
   std::optional<std::int32_t> entering_;
   AppLog log_;

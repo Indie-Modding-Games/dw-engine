@@ -102,7 +102,7 @@ shop_job_bar: "Katılım çubuğu"
 # Space after names: a name a text inserts gets a space when the text runs it into the next word (on by default).
 name_spacing: "İsimlerden sonra boşluk"
 # Shop extras: the item's description under the list, how many of each the player has and the money the trade leaves
-# (off by default: the original's shop only shows the description with Pause).
+# (on by default; the original's shop only shows the description with Pause).
 shop_extras: "Dükkan ekstraları"
 remember_chart_place: "Tablonun yerini hatırla"
 animated_icons: "Hareketli simgeler"
@@ -324,7 +324,7 @@ roaming_rare_chance.percent_10: "%10"
 roaming_rare_chance.percent_25: "%25"
 roaming_rare_chance.percent_50: "%50"
 choose_egg_after_lives_lost: "Tüm canlar bitince yumurtayı seç"
-# Generous talk range: talking and reading signs reach a little further (off by default).
+# Generous talk range: talking and reading signs reach a little further (on by default).
 generous_talk: "Geniş konuşma mesafesi"
 # Extra toilets: a few more toilet booths where the partner can go (off by default).
 extra_toilets: "Ek tuvaletler"
@@ -369,7 +369,7 @@ help.game_speed: "Tüm oyun, günün saati dahil iki ya da dört kat hızlı aka
 help.auto_pause: "Oyun penceresi odağı kaybedince oyun P ile (kolda Start) olduğu gibi duraklar. Devam etmek için tekrar bas."
 help.battle_bits: "Kazanılan savaş bu kadar kat Bits verir (x1 orijinal miktardır)."
 help.enemy_hp_bars: "Tüm savaş boyunca, kupalarda da, her düşmanın üstünde bir can çubuğu. Kapalı: yalnızca bir vuruştan sonra kısa bir süre."
-help.gym_sessions: "Bir salon parkuru art arda bu kadar seans çalıştırır. Partnerinle ilgilenirken bekler; iptal edersen, uzaklaşırsan ya da partnerin yaralanır veya hastalanırsa durur."
+help.gym_sessions: "Bir salon parkuru art arda bu kadar seans çalıştırır. Partnerinin bir ihtiyacı varsa sorar; iptal edersen, uzaklaşırsan ya da o yorulur, yaralanır veya hastalanırsa durur."
 help.quick_battle_start: "Sahadaki savaş, giriş sahnesi olmadan tetiklendiği anda başlar. Kupalar kendi girişini korur."
 help.shop_job_mode: "Geliştirilmiş: adil bir müşteri sırası ve her fiyatın şansını gösteren bir pazarlık ekranı. Orijinal: orijinaldeki fiyat menüleri."
 help.battle_system: "Klasik, orijinal savaştır. Klasör: partnerine emir ve duruş verirsin; yalnızca emrettiğin teknikleri kullanır. Bir sonraki savaşta geçerli olur."

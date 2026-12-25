@@ -284,6 +284,7 @@ void StreamDirector::update(const Frame& frame) {
     return;
   }
   if (frame.held) {
+    frame.ui.hide(StreamNoticeDocument);
     return;
   }
   std::vector<StreamEvent> events = inbox_->poll();

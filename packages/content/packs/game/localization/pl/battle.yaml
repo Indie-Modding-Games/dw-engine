@@ -64,6 +64,7 @@ banner_shape: |-
   ##...##.##..##.######.##..##.##..##
 charge: "Naładuj cios kończący!"
 charge_hint: "Wciskaj szybko"
+prompt.choose: "Wybierz"
 prompt.command: "Wydaj rozkaz"
 prompt.bag: "Przedmioty"
 prompt.cheer: "Dopinguj"

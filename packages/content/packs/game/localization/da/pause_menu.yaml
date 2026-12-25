@@ -281,7 +281,7 @@ help.canonical_stages: "Oversigten kalder trinnene det samme som serien og tilf�
 help.rare_items: "Nogle genstandssteder kan gemme en sjælden udviklingsgenstand. Kræver det skjulte indhold."
 help.battle_speed: "Kampe kører med dobbelt fart, altid eller slået til med R (højre aftrækker). Samme resultater."
 help.enemy_hp_bars: "En livsbjælke over hver fjende under hele kampen, også i pokaler. Fra: kun et stykke tid efter et slag."
-help.gym_sessions: "En træningsbane træner så mange runder i træk. Venter, mens du passer din partner; stopper, hvis du annullerer, går væk, eller den bliver skadet eller syg."
+help.gym_sessions: "En træningsbane træner så mange runder i træk. Spørger, hvis din partner har brug for noget; stopper, hvis du annullerer, går væk, eller den bliver træt, skadet eller syg."
 help.quick_battle_start: "En kamp ude i verden starter, så snart den udløses, uden optakten. Pokaler beholder deres."
 help.shop_job_mode: "Forbedret: en retfærdig kø af kunder og en prutteskærm, der viser hver pris' chancer. Original: originalens prismenuer."
 help.battle_system: "Klassisk er den originale kamp. Folder: du giver din partner ordrer og holdninger, og den bruger kun de teknikker, du beordrer. Gælder fra næste kamp."

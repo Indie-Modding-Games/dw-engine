@@ -35,6 +35,15 @@ double nowOf(const dwe_ui_host& host) {
   return host.now_seconds != nullptr ? host.now_seconds(host.user) : 0.0;
 }
 
+// Hands the backend the settings that changed since it last heard.
+void forwardSettings(TableLink& link) {
+  const std::vector<dwe_ui_key> changed = link.store->takeChanged();
+  if (!changed.empty()) {
+    link.frame().settings_changed(link.backend(), changed.data(),
+                                  static_cast<std::uint32_t>(changed.size()));
+  }
+}
+
 } // namespace
 
 bool TableFrame::handleEvent(const UiEvent& event) {
@@ -42,7 +51,13 @@ bool TableFrame::handleEvent(const UiEvent& event) {
     const dwe_ui_doc_event made = docEventOf(event);
     return link_->docs->frame->event(link_->backend(), &made) != 0;
   }
-  if (link_->frame().event == nullptr || std::holds_alternative<ViewResized>(event)) {
+  if (const auto* resized = std::get_if<ViewResized>(&event)) {
+    if (look_ != nullptr) {
+      look_->resize(resized->width, resized->height);
+    }
+    return false;
+  }
+  if (link_->frame().event == nullptr) {
     return false;
   }
   const dwe_ui_event made = link_->input.eventOf(event);
@@ -58,16 +73,8 @@ void TableFrame::tick(double seconds) {
                       deviceOf(*link_->host), seconds);
 }
 
-void TableFrame::forwardSettings() {
-  const std::vector<dwe_ui_key> changed = link_->store->takeChanged();
-  if (!changed.empty()) {
-    link_->frame().settings_changed(link_->backend(), changed.data(),
-                                    static_cast<std::uint32_t>(changed.size()));
-  }
-}
-
 void TableFrame::update() {
-  forwardSettings();
+  forwardSettings(*link_);
   link_->frame().update(link_->backend(), nowOf(*link_->host));
 }
 
@@ -128,7 +135,7 @@ std::vector<UiCue> TableFrame::takeCues() {
 void TableFrame::setSetting(std::string_view name, UiValue value) {
   switch (link_->store->setSetting(name, value)) {
   case SettingChange::Keyed:
-    forwardSettings();
+    forwardSettings(*link_);
     // Documents fire the events of their scripts themselves.
     if (link_->docs == nullptr) {
       for (const std::string_view event :

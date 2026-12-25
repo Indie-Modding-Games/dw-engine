@@ -1,5 +1,6 @@
 // The stream effects (apps/docs/modules/apps/game.md, «Stream effects»).
 
+#include <ScriptVm.hpp>
 #include <TempFolder.hpp>
 
 #include <doctest/doctest.h>
@@ -8,9 +9,11 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <variant>
 #include <vector>
 
+#include "GamePackUi.hpp"
 #include "stream/StreamDirector.hpp"
 #include "stream/StreamEffects.hpp"
 #include "stream/StreamInbox.hpp"
@@ -139,6 +142,65 @@ TEST_CASE("the inbox reads only lines added after it opened, and again after it 
   const auto events = inbox.poll();
   REQUIRE(events.size() == 1);
   CHECK(std::holds_alternative<StreamTrigger>(events.front()));
+}
+
+TEST_CASE("a vote and a running effect wait while a menu holds them, and its votes count once") {
+  const test_support::TempFolder folder;
+  const test::GamePackUi game{
+      "en",
+      [](assets::MemoryFileSystem& memory) {
+        memory.addFile("packs/tests/pack.yaml",
+                       "id: tests\nversion: 0.1.0\nlayer: base\npriority: 2\n");
+        memory.addFile("packs/tests/stream/effects.yaml", std::string{Catalog});
+      },
+      "packs/tests"};
+  game.load(StreamNoticeDocument, "ui/stream_notice/document");
+  auto scripts = script::ScriptVm::create();
+  REQUIRE(scripts);
+  std::vector<std::string> speeds;
+  (*scripts)->bindCommand("clock_speed",
+                          [&speeds](std::string_view speed) { speeds.emplace_back(speed); });
+  StreamDirector director{folder.path()};
+  const auto pass = [&](double seconds, bool held) {
+    director.update({.ui = *game.ui,
+                     .scripts = **scripts,
+                     .files = *game.files,
+                     .enabled = true,
+                     .playing = true,
+                     .held = held,
+                     .seconds = seconds});
+  };
+  const auto add = [&folder](std::string_view lines) {
+    std::ofstream{folder.path() / StreamInboxFile, std::ios::app} << lines;
+  };
+  const auto secondsLeft = [&game] { return game.ui->setting(StreamSecondsSetting); };
+  const auto tallies = [&game] { return game.ui->setting(StreamTalliesSetting); };
+
+  pass(0.0, false);
+  add("trigger dee clock\nvote ana 1\n");
+  pass(4.0, false);
+  REQUIRE(speeds == std::vector<std::string>{"4"});
+  REQUIRE(secondsLeft() == ui::UiValue{6.0});
+  CHECK(game.ui->isVisible(StreamNoticeDocument));
+
+  add("vote bo 1\nvote cy 2\n");
+  for (int second = 0; second < 60; ++second) {
+    pass(1.0, true);
+  }
+  CHECK_FALSE(game.ui->isVisible(StreamNoticeDocument));
+  CHECK(speeds.size() == 1);
+
+  pass(0.0, false);
+  CHECK(game.ui->isVisible(StreamNoticeDocument));
+  CHECK(secondsLeft() == ui::UiValue{6.0});
+  CHECK(tallies() == ui::UiValue{std::string{"2|1"}});
+  pass(1.0, false);
+  CHECK(tallies() == ui::UiValue{std::string{"2|1"}});
+  CHECK(secondsLeft() == ui::UiValue{5.0});
+  pass(14.0, false);
+  CHECK(speeds.size() == 1);
+  pass(2.0, false);
+  CHECK(speeds == std::vector<std::string>{"4", "1"});
 }
 
 TEST_CASE("the overlay's state escapes viewer names") {

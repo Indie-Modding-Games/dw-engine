@@ -33,8 +33,8 @@ private:
 
   void enterMap(Autotest* autotest, FrameStats& stats);
   [[nodiscard]] std::vector<std::int32_t> recruitedResidents() const;
-  ScreensIdle updateScreens();
-  void continueGymBatch(bool playerIdle);
+  ScreensIdle updateScreens(double frameSeconds);
+  void continueGymBatch(bool playerIdle, double frameSeconds);
   void showItemEffects();
   bool followPartnerEvents();
   void publishHud(bool fieldIdle, const assets::DigimonTable* species);

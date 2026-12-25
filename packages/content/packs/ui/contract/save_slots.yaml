@@ -46,7 +46,7 @@ entries:
     name: "save.slots.autosave"
     value: Number
     number: int
-    summary: "How many of the slots are old autosaves."
+    summary: "How many of the slots are recovery points or old autosaves."
   - kind: Setting
     name: "save.slots.newest"
     value: Number

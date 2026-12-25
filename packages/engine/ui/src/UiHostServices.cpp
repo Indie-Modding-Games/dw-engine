@@ -1,8 +1,22 @@
 #include <FileSystem.hpp>
 #include <ImageReference.hpp>
+#include <UiGlyphArt.hpp>
 #include <UiHostServices.hpp>
 
 namespace dwe::ui {
+
+namespace {
+
+Result<DrawnImage> loadGlyph(std::string_view reference) {
+  auto pixels = drawGlyph(reference.substr(GlyphPrefix.size()));
+  if (!pixels) {
+    return std::unexpected{pixels.error()};
+  }
+  const ImageSize size{.width = pixels->width, .height = pixels->height};
+  return DrawnImage{.pixels = std::move(*pixels), .size = size};
+}
+
+} // namespace
 
 Result<std::vector<std::byte>> PackFiles::read(std::string_view id) const {
   auto asset = AssetId::parse(id);
@@ -34,6 +48,9 @@ Result<void> PackFiles::checkEngineCode(std::uint32_t kind, std::string_view id)
 }
 
 Result<DrawnImage> PackFiles::loadImage(std::string_view reference) const {
+  if (reference.starts_with(GlyphPrefix)) {
+    return loadGlyph(reference);
+  }
   auto parsed = parseImageReference(reference);
   if (!parsed) {
     return std::unexpected{parsed.error()};
@@ -42,6 +59,9 @@ Result<DrawnImage> PackFiles::loadImage(std::string_view reference) const {
 }
 
 Result<ImageSize> PackFiles::imageSize(std::string_view reference) const {
+  if (reference.starts_with(GlyphPrefix)) {
+    return loadGlyph(reference).transform([](const DrawnImage& glyph) { return glyph.size; });
+  }
   auto parsed = parseImageReference(reference);
   if (!parsed) {
     return std::unexpected{parsed.error()};

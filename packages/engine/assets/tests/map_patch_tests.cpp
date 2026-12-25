@@ -29,23 +29,8 @@ using dwe::assets::testing::fixtureMap;
 namespace {
 
 using dwe::assets::testing::errorOf;
-
-MapPatchText patchOf(std::string text, std::string pack = "mod_a", bool baseRights = false) {
-  return {.pack = std::move(pack),
-          .baseRights = baseRights,
-          .file = "mods/patch.yaml",
-          .text = std::move(text)};
-}
-
-constexpr std::string_view Objects = R"(
-  sprites:
-  - {tex_x: 96, tex_y: 40, width: 16, height: 8, position: {x: 1, y: 2, z: 3}, clut: -1, transparency: 4}
-  instances:
-  - frames:
-    - {sprite: 0, time: 1}
-    x: 392
-    y: 0
-    flag: 1)";
+using dwe::assets::testing::Objects;
+using dwe::assets::testing::patchOf;
 
 constexpr std::string_view ExitZeroToRoom = R"(warps:
 - exit: 0

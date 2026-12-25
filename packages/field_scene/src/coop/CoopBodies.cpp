@@ -154,6 +154,13 @@ core::Result<void> CoopBodies::presentCoopPlayer(
   return {};
 }
 
+std::optional<scene::Entity> CoopBodies::coopPlayerEntity(game::field::PlayerId id) const {
+  const auto found = cast_.coopBodies.find(id);
+  return found != cast_.coopBodies.end() && found->second.player && found->second.shown
+             ? std::optional{found->second.player->entity}
+             : std::nullopt;
+}
+
 std::string_view CoopBodies::coopPartnerSpecies(game::field::PlayerId id) const {
   const CoopPartner* partner = cast_.coopPartnerOf(id);
   return partner != nullptr && partner->actor ? std::string_view{partner->species}

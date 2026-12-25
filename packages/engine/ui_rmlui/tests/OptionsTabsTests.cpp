@@ -100,7 +100,7 @@ TEST_CASE("each tab of the options page lists its rows, and only those, fitting 
           }
         }
         // Every row, the description and the keys fit the box at 1280x720; a tab longer than the
-        // list (the game tab's twelve rows) scrolls to its last row when the focus gets there.
+        // list (the game tab's) scrolls to its last row when the focus gets there.
         checkNoOverflow(*screen.ui);
         focusRow(screen, tab.rows.back());
         const auto last = screen.ui->elementRect(Menu, tab.rows.back());
@@ -118,20 +118,18 @@ TEST_CASE("the options page shows each row's value and sends its setting") {
   Screen screen{"pause_menu", "es"};
   screen.skin("modern");
   screen.ui->setSetting("extra_toilets", false);
-  screen.ui->setSetting("long_names", true);
+  screen.ui->setSetting("status_extras", true);
   openOnOptions(screen);
   CHECK(screen.ui->elementText(Menu, "extra-toilets-label") == "Baños extra");
   CHECK(screen.ui->elementText(Menu, "extra-toilets-value") == "No");
-  CHECK(screen.ui->elementText(Menu, "long-names-value") == "Sí");
+  CHECK(screen.ui->elementText(Menu, "status-extras-value") == "Sí");
   // A switch is a Yes/No pill, lit while on.
   CHECK(screen.ui->elementHasClass(Menu, "extra-toilets", "kind-toggle"));
   CHECK_FALSE(screen.ui->elementHasClass(Menu, "extra-toilets-value", "on"));
-  CHECK(screen.ui->elementHasClass(Menu, "long-names-value", "on"));
+  CHECK(screen.ui->elementHasClass(Menu, "status-extras-value", "on"));
   // A choice has its arrows.
   CHECK(screen.ui->elementHasClass(Menu, "walk-control", "kind-list"));
   showTab(screen, "graphics");
-  // The chibi style has two values: by default the models from outside the original game.
-  CHECK(screen.ui->elementText(Menu, "chibi-style-value") == "Externos");
   // The sharpness options start on their best: the upscaled scenery and textures, antialiasing on.
   CHECK(screen.ui->elementText(Menu, "scenery-quality-label") == "Calidad de escenarios");
   CHECK(screen.ui->elementText(Menu, "scenery-quality-value") == "Ampliada");
@@ -146,11 +144,11 @@ TEST_CASE("the options page shows each row's value and sends its setting") {
   // A row sends its setting; the menu never changes it itself.
   std::ignore = screen.ui->takeCommands();
   adjust(screen, "extra-toilets", 1);
-  adjust(screen, "chibi-style", 1);
+  adjust(screen, "shadows", 1);
   adjust(screen, "text-font", 1);
   const std::vector<UiCommand> commands = screen.ui->takeCommands();
   CHECK(sent(commands, "extra_toilets", UiValue{true}));
-  CHECK(sent(commands, "chibi_style", UiValue{std::string{"off"}}));
+  CHECK(sent(commands, "shadows", UiValue{std::string{"round"}}));
   CHECK(sent(commands, "text_font", UiValue{std::string{"original"}}));
 }
 

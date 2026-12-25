@@ -281,7 +281,7 @@ help.canonical_stages: "Tabela imenuje stepene kao serijal i dodaje polje za Meg
 help.rare_items: "Neka mesta za predmete mogu da kriju redak predmet za evoluciju. Traži skriveni sadržaj."
 help.battle_speed: "Borbe idu dvostruko brže, uvek ili uključene na R (desni okidač). Isti rezultati."
 help.enemy_hp_bars: "Traka života iznad svakog neprijatelja tokom cele borbe, i u kupovima. Isključeno: samo neko vreme posle udarca."
-help.gym_sessions: "Staza u teretani trenira ovoliko treninga zaredom. Čeka dok se brineš o partneru; prestaje ako otkažeš, odeš ili se on povredi ili razboli."
+help.gym_sessions: "Staza u teretani trenira ovoliko treninga zaredom. Pita te ako partneru nešto treba; prestaje ako otkažeš, odeš ili se on umori, povredi ili razboli."
 help.quick_battle_start: "Borba na terenu počinje čim se pokrene, bez uvoda. Kupovi zadržavaju svoj."
 help.shop_job_mode: "Poboljšan: pošten red kupaca i ekran cenkanja koji pokazuje šanse svake cene. Originalni: meniji cena iz originala."
 help.battle_system: "Klasični je originalna borba. Folder: daješ partneru naredbe i stavove, a on koristi samo tehnike koje narediš. Važi od sledeće borbe."

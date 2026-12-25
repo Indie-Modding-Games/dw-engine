@@ -37,8 +37,9 @@ public:
   explicit MapCamera(const MapCameraDesc& desc, glm::vec2 viewport = OriginalScreenSize);
 
   // Sets the viewport size in pixels and keeps the current focus. Sizes below one pixel count as
-  // one.
-  void setViewport(glm::vec2 size);
+  // one. `whole`, from 0 to 1, is how far the window backs off from its own size toward the one
+  // that shows the whole background; a background smaller than the window is whole already.
+  void setViewport(glm::vec2 size, float whole = 0.0F);
 
   // Centres the visible window on a world point, clamped to the background like the original's
   // cameraX/cameraY.
@@ -54,10 +55,10 @@ public:
 
   [[nodiscard]] glm::vec2 viewportSize() const { return viewport_; }
 
-  // Viewport pixels per background pixel: min(width / 320, height / 240).
+  // Viewport pixels per background pixel: min(width / 320, height / 240), less when backed off.
   [[nodiscard]] float scale() const { return scale_; }
 
-  // How many background pixels the viewport shows, at least 320 x 240.
+  // How many background pixels the viewport shows, at least 320 x 240; more when backed off.
   [[nodiscard]] glm::vec2 visibleSize() const { return viewport_ / scale_; }
 
   // The background pixel at the viewport's top-left corner. Negative or past the edge when the

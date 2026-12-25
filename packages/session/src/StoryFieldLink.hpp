@@ -7,6 +7,7 @@
 #include <StoryRunner.hpp>
 
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <span>
@@ -57,8 +58,9 @@ public:
 
   // Builds the map changes, the hold and the moves, and publishes the flow orders.
   core::Result<void> wire();
-  // Publishes the moves' orders, once the runner is there.
-  core::Result<void> publishMotion();
+  // Publishes the moves' orders, once the runner is there; each tells `named` the characters it
+  // names before it runs.
+  core::Result<void> publishMotion(std::function<void(std::int64_t character)> named);
   // The hold on the player, the map changes and the scripted moves (StoryFlowPorts); the state's
   // port comes from the scripts.
   [[nodiscard]] game::story::StoryFlowPorts ports();

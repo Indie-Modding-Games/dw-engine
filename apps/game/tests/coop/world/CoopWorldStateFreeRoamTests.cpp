@@ -14,13 +14,7 @@ TEST_CASE("in free roam a door moved where the host is not reaches the players t
   session.host.setRoam(coop::CoopRoam::Free);
   std::uint32_t sequence = 10;
   const auto standOn = [&](coop::PlayerId id, WorldGame& game, const std::string& map) {
-    session.host.receive(id,
-                         coop::PlayerState{.player = id,
-                                           .sequence = sequence += 3,
-                                           .epoch = 1,
-                                           .mapId = map,
-                                           .motion = coop::Motion::Idle},
-                         Millis{0});
+    hearStanding(session.host, id, sequence += 3, map);
     game.mapId = map;
     ++game.serial;
   };
@@ -75,13 +69,7 @@ struct CaveLead {
   CaveLead() { session.host.setRoam(coop::CoopRoam::Free); }
 
   void standOn(coop::PlayerId id, WorldGame& game, const std::string& map, Millis at = Millis{0}) {
-    session.host.receive(id,
-                         coop::PlayerState{.player = id,
-                                           .sequence = sequence += 3,
-                                           .epoch = 1,
-                                           .mapId = map,
-                                           .motion = coop::Motion::Idle},
-                         at);
+    hearStanding(session.host, id, sequence += 3, map, at);
     if (game.mapId != map) {
       game.mapId = map;
       ++game.serial;

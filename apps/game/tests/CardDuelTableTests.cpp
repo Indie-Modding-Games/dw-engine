@@ -282,14 +282,17 @@ TEST_CASE("cancel opens the duel's menu; leaving asks, and loses the duel") {
   CardDuelTable table;
   REQUIRE(table.start(data, setupOf(data, 5)));
   skipNotes(table);
+  CHECK(table.tableHasKeys());
   table.act("cancel");
   CHECK(table.menu().open);
+  CHECK_FALSE(table.tableHasKeys());
   table.act("cancel");
   CHECK_FALSE(table.menu().open);
   table.act("cancel");
   table.act("up");
   table.act("confirm");
   CHECK(table.play().question().asked == CardDuelAsk::Leave);
+  CHECK_FALSE(table.tableHasKeys());
   table.act("confirm");
   CHECK(table.view() == CardDuelView::Duel);
   table.act("cancel");
@@ -307,6 +310,7 @@ TEST_CASE("the card panel turns through the cards in view and changes nothing") 
   const auto moves = table.play().match()->duel().moves().size();
   table.act("view");
   REQUIRE(table.panel().isOpen());
+  CHECK_FALSE(table.tableHasKeys());
   const std::int32_t first = table.panel().card();
   CHECK(first >= 0);
   for (std::size_t i = 0; i < table.panel().count(); ++i) {

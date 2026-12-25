@@ -151,9 +151,9 @@ notice.bad_code: "Bir kod dört karakterden oluşur."
 notice.not_ready: "Misafir henüz hazır değil."
 notice.sample_start: "Bu bir örnek oda: başlatılacak oyun yok."
 notice.name_empty: "Ad boş olamaz."
-# The «Multiplayer» hub (ui/online_hub).
-hub_title: "Çok oyunculu"
-hub.versus: "Çevrim içi karşılaşma"
+# The online adventure's hub (ui/online_hub).
+hub_title: "Çevrim içi macera"
+hub.versus: "1'e 1 savaşlar"
 hub.versus_hint: "Başka bir oyuncuyla dövüş."
 hub.rooms: "Co-op / Oda ara"
 hub.rooms_hint: "Bir oda kur ya da birine katıl."

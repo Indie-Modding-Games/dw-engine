@@ -108,6 +108,10 @@ public:
   // Whether a click on the ground is a walk order now: the last tick gave the field the player's
   // walk and nothing held him (no script or textbox, care scene, map change or screen).
   [[nodiscard]] bool walksByPointer() const { return playing::walksByPointer(parts_); }
+  // Whether a click on the ground is the player's, walking or riding.
+  [[nodiscard]] bool pointsAtField() const {
+    return playing::walksByPointer(parts_) || playing::ridesByPointer(parts_);
+  }
   // The fishing holds the player (its rod is out or a notice is up).
   [[nodiscard]] bool fishing() const { return parts_.field.fishingScreen.active(); }
   // Whether a training course runs: Cancel (the touch controls' Back) ends its session.
@@ -116,7 +120,9 @@ public:
   // partner).
   void setPanelPlay(bool on) { parts_.flags.panelPlay = on; }
   // Batch training (gym_batch.hpp): the sessions a course the story starts runs in a row.
-  void setGymSessions(int sessions) { parts_.menus.gymScreen.setSessions(sessions); }
+  void setGymSessions(int sessions) {
+    parts_.menus.gymScreen.batch().batch().setSessions(sessions);
+  }
   void setGymGate(GymGate* gate) { parts_.menus.gymScreen.setGate(gate); }
 
 private:
@@ -136,6 +142,10 @@ public:
   // now, else the last snapshot of a free field (`save` says which, and why); nothing when there is
   // neither.
   [[nodiscard]] std::optional<std::string> reportSave(ReportSave& save) const;
+  // The app goes to the background and the system may close it there: writes the game as it is, or
+  // the last snapshot of a free field when it cannot be saved now, as the playthrough's recovery
+  // point. The player's autosave option turns it off.
+  void keepRecoveryPoint() const;
   [[nodiscard]] std::optional<game::save::SaveFile> coopGuestSave() const;
   [[nodiscard]] std::optional<CoopReturnNote> takeCoopReturnNote();
   // The water of the map when it is a fishing map (autotest's fishing.* settings).

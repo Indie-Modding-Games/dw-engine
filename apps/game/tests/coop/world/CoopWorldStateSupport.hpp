@@ -94,7 +94,8 @@ struct WorldGame {
             .settled = true,
             .mapEdits = std::exchange(mapEdits, {}),
             .shared = sharedRule,
-            .claim = &claim};
+            .claim = &claim,
+            .figuresMap = {}};
   }
 
   // The player takes the chest as FieldItemsAdapter::takeChest does: not once it shows taken.
@@ -145,6 +146,23 @@ inline void deliver(const std::vector<CoopOutgoing>& out, coop::PlayerId from,
   }
 }
 
+inline void joinBoth(CoopHostWorld& host) {
+  REQUIRE(host.join("One", "gabumon", Millis{0}) == coop::PlayerId{1});
+  REQUIRE(host.join("Two", "patamon", Millis{0}) == coop::PlayerId{2});
+}
+
+// The host hears that a player stands on a map.
+inline void hearStanding(CoopHostWorld& host, coop::PlayerId id, std::uint32_t sequence,
+                         const std::string& map, Millis at = Millis{0}) {
+  host.receive(id,
+               coop::PlayerState{.player = id,
+                                 .sequence = sequence,
+                                 .epoch = 1,
+                                 .mapId = map,
+                                 .motion = coop::Motion::Idle},
+               at);
+}
+
 // A host and two guests in session, each game agreed with the host (syncs taken).
 struct WorldSession {
   WorldGame hostGame;
@@ -155,8 +173,7 @@ struct WorldSession {
   CoopGuestWorld second{2};
 
   WorldSession() {
-    REQUIRE(host.join("One", "gabumon", Millis{0}) == coop::PlayerId{1});
-    REQUIRE(host.join("Two", "patamon", Millis{0}) == coop::PlayerId{2});
+    joinBoth(host);
     exchange();
   }
 

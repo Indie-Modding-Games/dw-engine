@@ -200,9 +200,6 @@ screens:
   - name: naming_box
     summary: "The box that names the player or the partner, with its grid of letters."
     uses: [naming]
-  - name: pause_box
-    summary: "The word that says the game is paused, in the middle of the picture."
-    uses: []
   - name: panel_home
     summary: "The home of the lower half of a folded screen: the date and the menu's entries as touch buttons, while no menu is open there."
     uses: [clock, pause_menu]
@@ -216,7 +213,7 @@ screens:
     summary: "The notice that a problem report was written, for a moment."
     uses: []
   - name: online_hub
-    summary: "The online menu: the player's profile, the rooms and versus."
+    summary: "The online menu: the player's profile and the rooms."
     uses: [online]
   - name: online_profile
     summary: "The player's online name, icon and privacy."
@@ -233,6 +230,7 @@ screens:
 files:
   - contract/hud.yaml
   - contract/pause_menu.yaml
+  - contract/pause_box.yaml
   - contract/ui_notice.yaml
   - contract/screenshot_notice.yaml
   - contract/stream_notice.yaml

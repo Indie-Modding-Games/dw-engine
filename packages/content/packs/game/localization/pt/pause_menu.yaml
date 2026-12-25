@@ -298,7 +298,7 @@ help.game_speed: "O jogo inteiro roda duas ou quatro vezes mais rápido, inclusi
 help.auto_pause: "Quando a janela do jogo perde o foco, o jogo pausa como com P (Start no controle). Aperte de novo para continuar."
 help.battle_bits: "Uma batalha vencida dá esta quantidade de vezes os bits (x1 é a quantia original)."
 help.enemy_hp_bars: "Uma barra de vida sobre cada inimigo a batalha toda, em copas também. Desligado: só um tempo após um golpe."
-help.gym_sessions: "Um curso do ginásio treina este número de sessões seguidas. Espera enquanto você cuida do parceiro; para se você cancelar, se afastar ou ele se machucar ou ficar doente."
+help.gym_sessions: "Um curso do ginásio treina este número de sessões seguidas. Pergunta se o parceiro precisar de algo; para se você cancelar, se afastar ou ele se cansar, se machucar ou ficar doente."
 help.quick_battle_start: "Uma batalha no mapa começa assim que é ativada, sem a espera inicial. As copas mantêm a sua."
 help.shop_job_mode: "Melhorado: uma fila justa de clientes e uma tela de pechincha que mostra as chances de cada preço. Original: os menus de preço do original."
 help.battle_system: "Clássico é a batalha original. Folder: você dá ordens e posturas ao parceiro, e ele só usa as técnicas ordenadas. Vale a partir da próxima batalha."

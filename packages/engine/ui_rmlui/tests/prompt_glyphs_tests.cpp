@@ -109,6 +109,23 @@ TEST_CASE("the menus' prompts and hints name the device's control as glyphs") {
   CHECK(screen.ui->elementText("pause_box", "hint").contains("glyph-button"));
 }
 
+TEST_CASE(
+    "the pause box always names the key that goes on, and the options' only where they open") {
+  Screen screen{"pause_box"};
+  screen.ui->show("pause_box", false, {{"options", false}});
+  screen.frames();
+  CHECK(screen.ui->elementText("pause_box", "hint-resume").contains(">P<"));
+  CHECK_FALSE(screen.ui->elementText("pause_box", "hint").contains(">Esc<"));
+  touchPad(screen, platform::GamepadFamily::Generic);
+  CHECK(screen.ui->elementText("pause_box", "hint-resume").contains("glyph-button"));
+  CHECK(screen.ui->elementHasClass("pause_box", "hint-options", "hidden"));
+
+  screen.ui->hide("pause_box");
+  screen.ui->show("pause_box", false, {{"options", true}});
+  screen.frames();
+  CHECK_FALSE(screen.ui->elementHasClass("pause_box", "hint-options", "hidden"));
+}
+
 TEST_CASE("the pause box's hint is centred on it and fits with every language, skin and pad") {
   using platform::GamepadFamily;
   constexpr std::array<std::string_view, 4> Skins{"original", "modern", "pixel", "devvago"};

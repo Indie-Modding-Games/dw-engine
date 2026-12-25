@@ -2,6 +2,7 @@
 
 #include <SDL3/SDL.h>
 
+#include <algorithm>
 #include <format>
 #include <string>
 #include <utility>
@@ -60,6 +61,21 @@ std::optional<PixelSize> Window::usableDisplaySize() const {
     return std::nullopt;
   }
   return PixelSize{.width = bounds.w, .height = bounds.h};
+}
+
+SafeInsets Window::safeInsets() const {
+  const PixelSize window = windowSize();
+  SDL_Rect safe;
+  if (window.width <= 0 || window.height <= 0 || !SDL_GetWindowSafeArea(window_, &safe)) {
+    return {};
+  }
+  const PixelSize pixels = pixelSize();
+  const auto across = [&](int units) { return std::max(0, units) * pixels.width / window.width; };
+  const auto down = [&](int units) { return std::max(0, units) * pixels.height / window.height; };
+  return {.left = across(safe.x),
+          .top = down(safe.y),
+          .right = across(window.width - safe.x - safe.w),
+          .bottom = down(window.height - safe.y - safe.h)};
 }
 
 core::Result<void> Window::setFullscreen(bool fullscreen) {

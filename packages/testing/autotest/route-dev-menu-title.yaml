@@ -1,0 +1,35 @@
+# The hidden developer menu over the title (apps/docs/modules/apps/game.md, «Developer tools»): Ctrl+Shift+F9 opens it
+# over the main menu, not over the slot list, and the title answers again once it is shut.
+name: dev-menu-title
+device: keyboard
+timeout: 120
+main_menu: true
+steps:
+  - wait: {shown: main_menu, seconds: 1}
+  - resize: [1280, 720]
+  - press: {key: left_ctrl}
+  - press: {key: left_shift}
+  - tap: {key: f9}
+  - release: {key: left_shift}
+  - release: {key: left_ctrl}
+  - wait: {shown: dev_menu, seconds: 0.5, timeout: 5}
+  - screenshot: open
+  - tap: {key: return}
+  - wait: {seconds: 0.5}
+  - screenshot: settings
+  - tap: {key: backspace}
+  - wait: {seconds: 0.3}
+  - tap: {key: backspace}
+  - wait: {hidden: dev_menu, timeout: 5}
+  # Ctrl is also Back: pressed on the slot list it would leave it before F9, so both keys are held from the title.
+  - press: {key: left_ctrl}
+  - press: {key: left_shift}
+  - menu_select: play
+  - wait: {shown: save_slots, seconds: 0.5}
+  - tap: {key: f9}
+  - wait: {seconds: 0.5}
+  - wait: {shown: save_slots, timeout: 1}
+  - wait: {hidden: dev_menu, timeout: 1}
+  - screenshot: slots
+  - release: {key: left_shift}
+  - release: {key: left_ctrl}

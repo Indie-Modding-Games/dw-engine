@@ -281,7 +281,7 @@ help.canonical_stages: "Treet navngir nivåene slik serien gjør og legger til e
 help.rare_items: "Noen gjenstandssteder kan skjule en sjelden digivolusjonsgjenstand. Krever det skjulte innholdet."
 help.battle_speed: "Kampene går i dobbel fart, alltid eller slått på med R (høyre avtrekker). Samme resultater."
 help.enemy_hp_bars: "En livslinje over hver fiende i hele kampen, også i cuper. Av: bare en stund etter et treff."
-help.gym_sessions: "Et treningskurs trener så mange økter på rad. Venter mens du steller partneren; stopper hvis du avbryter, går bort, eller den blir skadet eller syk."
+help.gym_sessions: "Et treningskurs trener så mange økter på rad. Spør hvis partneren trenger noe; stopper hvis du avbryter, går bort, eller den blir sliten, skadet eller syk."
 help.quick_battle_start: "En kamp i feltet starter så snart den utløses, uten innledning. Cupene beholder sin."
 help.shop_job_mode: "Forbedret: en rettferdig kø av kunder og en prutteskjerm som viser sjansen for hver pris. Original: originalens prismenyer."
 help.battle_system: "Klassisk er originalens kamp. Folder: du gir partneren ordrer og holdninger, og den bruker bare teknikkene du beordrer. Gjelder fra neste kamp."

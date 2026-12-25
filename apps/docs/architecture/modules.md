@@ -174,6 +174,9 @@ that fails returns 0 and leaves its message in `last_error`. `caps` says whether
 the skin's cursor. `UiBackendHost` builds the tables from the `UiDesc` the app passes to `ui::createUi`, owns them and
 the state they run on (`HostState`), and outlives the backend.
 
+An image reference is an asset of the packs or `glyph/...`, a key or pad button the engine draws itself: a backend
+builds it from the `symbol` of `prompt_glyph` and loads it like any other image (the forms are in `UiGlyphArt.hpp`).
+
 The backend reaches the tables through `ui::UiHost` (`UiHost.hpp`), one C++ view per table that turns the plain values
 back into `Result`, strings and vectors, so its code reads as before:
 
@@ -200,7 +203,7 @@ its lists to.
 
 ### The C header {#c-header}
 
-`packages/ui_backend` holds the C ABI between the host and a UI backend: `dwe_ui_backend.h` (ABI 1.5, `DWE_UI_ABI`),
+`packages/ui_backend` holds the C ABI between the host and a UI backend: `dwe_ui_backend.h` (ABI 1.6, `DWE_UI_ABI`),
 which includes the host's half `dwe_ui_host.h`, and `dwe_ui_types.h`, the contract's keys, value and entry kinds and
 descriptors, which the generated `dwe_ui_contract.h` includes instead of defining them. All three are plain C99 that any
 module, in C or C++, may include; the `dwe::ui_backend_abi` target only adds their folder. The host's side is
@@ -220,7 +223,7 @@ Since ABI 1.3 a backend that names `DWE_UI_CAP_TYPED_VALUES` in its `uses_caps` 
 fixed point numbers as those kinds: an enum is its place in the entry's id set (`dwe_ui_entry_sets::value_set`), and a
 text key and an asset are ids the host gives (`id_of`, `id_text`). A value that does not fit its kind crosses as it is,
 and any other backend gets texts and doubles as before. ABI 1.4 adds `texture_create_mipmapped` to the gfx table; a host
-whose table ends before it gives `texture_create` instead. ABI 1.5 adds the world map's actions to the input's. Every struct starts with its `size`, so a minor version only
+whose table ends before it gives `texture_create` instead. ABI 1.5 adds the world map's actions to the input's, and ABI 1.6 the battle's fourth technique slot. Every struct starts with its `size`, so a minor version only
 appends. `dwe_ui_backend_c99_tests` compiles the header as C99 on both profiles, with its sizes and offsets checked. The
 generator fails when the value and entry kinds it names differ from `dwe_ui_types.h`.
 

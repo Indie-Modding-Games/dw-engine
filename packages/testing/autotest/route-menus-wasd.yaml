@@ -1,0 +1,44 @@
+# The movement keys walk the menus where the arrows do (apps/docs/architecture/controls.md, `nav_*`): the pause menu's
+# options with W/A/S/D, and the item keeper's two windows. Needs --content <extracted folder> --start room02 --new-game
+# --seed 1; once per skin.
+name: menus-wasd
+device: keyboard
+timeout: 180
+steps:
+  - wait: {map: room02, partner_within: 400, seconds: 1.5, timeout: 60}
+  - wait: {seconds: 4}
+  - resize: [1280, 720]
+  # The options: down to the first volume of the Sound tab, and it changes both ways.
+  - tap: {key: escape}
+  - wait: {shown: pause_menu, seconds: 0.6, timeout: 5}
+  - tap: {key: e}
+  - tap: {key: e}
+  - wait: {seconds: 0.3}
+  - remember: music_volume
+  - tap: {key: a}
+  - expect_change: {music_volume: down}
+  - remember: music_volume
+  - tap: {key: d}
+  - expect_change: {music_volume: up}
+  - screenshot: options
+  - tap: {key: escape}
+  - wait: {hidden: pause_menu, seconds: 0.5, timeout: 5}
+  # The keeper: D goes to the bag's window, and Enter moves one of the meat.
+  - script: give_item("meat 5")
+  - walk_to: {point: [0, 0], radius: 30, timeout: 120}
+  - tap: {key: return}
+  - wait: {shown: story_textbox, seconds: 0.3, timeout: 10}
+  - wait: {hidden: story_textbox, confirm: true, seconds: 1, timeout: 20}
+  - tap: {key: return}
+  - wait: {shown: item_keeper, confirm: true, seconds: 0.5, timeout: 15}
+  - tap: {key: return}
+  - wait: {seconds: 0.5}
+  - tap: {key: return}
+  - wait: {seconds: 0.5}
+  - expect_setting: {item_keeper.phase: windows}
+  - tap: {key: d}
+  - wait: {seconds: 0.3}
+  - tap: {key: return}
+  - wait: {seconds: 0.3}
+  - expect_setting: {item_keeper.kept.total: "1"}
+  - screenshot: keeper

@@ -47,6 +47,7 @@ banner_shape: |-
   #####....#.......#..#
 charge: "蓄满必杀！"
 charge_hint: "连续按键"
+prompt.choose: "选择"
 prompt.command: "下达指令"
 prompt.bag: "道具"
 prompt.cheer: "加油"

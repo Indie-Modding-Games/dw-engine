@@ -4,6 +4,7 @@
 
 #include "shared_pause.hpp"
 
+using dwe::app::fieldPromptsShown;
 using dwe::app::localMenusOpen;
 using dwe::app::LocalScreens;
 using dwe::app::localScreensBusy;
@@ -33,15 +34,27 @@ TEST_CASE("in a shared world one player's menus and pause stop nothing of it (#4
 TEST_CASE("a player with a menu, a partner page or a dialog open offers no partner to a battle") {
   CHECK(localScreensBusy({.gameMenu = true}));
   CHECK(localScreensBusy({.partnerMenu = true}));
+  CHECK(localScreensBusy({.question = true}));
   CHECK(localScreensBusy({.dialog = true}));
   CHECK_FALSE(localScreensBusy({.pauseBox = true}));
   CHECK_FALSE(localScreensBusy({}));
 }
 
-TEST_CASE("a menu or a partner page hides the other players' tags; a dialog does not") {
+TEST_CASE("a menu, a partner page or a question hides the other players' tags; a talk does not") {
   CHECK(localMenusOpen({.gameMenu = true}));
   CHECK(localMenusOpen({.mainMenu = true}));
   CHECK(localMenusOpen({.partnerMenu = true}));
+  CHECK(localMenusOpen({.question = true}));
   CHECK_FALSE(localMenusOpen({.dialog = true}));
   CHECK_FALSE(localMenusOpen({.pauseBox = true}));
+}
+
+TEST_CASE("the field's prompts hide under any menu, page, dialog or pause, and while it stops") {
+  CHECK(fieldPromptsShown({}, true));
+  CHECK_FALSE(fieldPromptsShown({}, false));
+  CHECK_FALSE(fieldPromptsShown({.gameMenu = true}, true));
+  CHECK_FALSE(fieldPromptsShown({.mainMenu = true}, true));
+  CHECK_FALSE(fieldPromptsShown({.partnerMenu = true}, true));
+  CHECK_FALSE(fieldPromptsShown({.pauseBox = true}, true));
+  CHECK_FALSE(fieldPromptsShown({.dialog = true}, true));
 }

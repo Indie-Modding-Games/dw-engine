@@ -110,6 +110,9 @@ Cada llamada del motor a tu script tiene un presupuesto, para que un mod roto o 
 
 ## Versión de la API
 
+> **AÑADIDO (2026-12-23).** `LuaApiVersion` sube de 1.7.0 a **1.8.0**: llegan las órdenes de figuras de la historia
+> ([API de historia](../../modding/story.md#figuras)).
+>
 > **AÑADIDO (2026-12-12).** `LuaApiVersion` sube de 1.6.0 a **1.7.0**: llegan las órdenes del dialecto extendido de
 > los scripts ([API de historia](../../modding/story.md#dialecto-extendido)).
 >

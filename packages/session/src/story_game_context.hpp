@@ -53,6 +53,7 @@ inline constexpr std::string_view AdvanceToDateAt = "advance_to_date_at";
 inline constexpr std::string_view AddMinutesToDateAt = "add_minutes_to_date_at";
 inline constexpr std::string_view SetObjVisibility = "set_obj_visibility";
 inline constexpr std::string_view SetRectImpassable = "set_rect_impassable";
+inline constexpr std::string_view WholeView = "whole_view";
 inline constexpr std::string_view SpawnItem = "spawn_item";
 inline constexpr std::string_view SpawnChest = "spawn_chest";
 inline constexpr std::string_view SpawnDailyItem = "spawn_daily_item";
@@ -90,6 +91,10 @@ core::Result<void> publishFieldItemOrders(script::ApiRegistry& api, StoryGameCon
 core::Result<void> publishCardOrders(script::ApiRegistry& api, StoryGameContext& context);
 core::Result<void> publishServiceOrders(script::ApiRegistry& api, StoryGameContext& context);
 core::Result<void> publishPackOrders(script::ApiRegistry& api, StoryGameContext& context);
+core::Result<void> publishFigureOrders(script::ApiRegistry& api, StoryGameContext& context);
+
+// Leaves an edit for the field to take; with no field shown there is no map to change.
+void keepMapEdit(StoryGameContext& context, const StoryMapEdit& edit);
 
 // A stat as the scripts read it.
 std::int64_t scriptStatOf(const GameSession& session, ScriptStat stat);

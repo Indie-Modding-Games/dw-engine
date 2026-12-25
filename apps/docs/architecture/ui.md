@@ -200,14 +200,15 @@ masks (`EnableClipMask`) are not implemented: they are only needed to clip trans
   four face buttons, with the family's style: `family-letters` (their letters, from `prompt.family.*`: some
   families have the A at the bottom and others on the right), `family-shapes` (cross, circle, square and triangle, the original's
   gamepad, with `shape-cross`…) or `family-positions` for a gamepad the game does not know (four dots with the one in the
-  position filled). The parts are `.glyph-label` (the name), `.glyph-char` (the character from the original's font
-  for a shape, which the classic skin draws), `.glyph-art` (the shape or position drawn by the engine in white,
-  that of the modern skin, whose font has no ○ □ △) and, with `set_prompt(action, true)`, the three
+  position filled). A direction key and a side of the D-pad add `glyph-arrow` and `glyph-arrow-up` (or `-down`, `-left`,
+  `-right`), for a skin to draw a plain arrow on its own key. The parts are `.glyph-label` (the name), `.glyph-char` (the character from the original's font
+  for a shape, for a skin that keeps that font), `.glyph-art` (the shape or position drawn by the engine in white,
+  which every skin shows) and, with `set_prompt(action, true)`, the three
   `.glyph-frame` drawings of the classic skin's animated button. All the art is ours: `glyph_art.hpp` draws in code the
   routes `/glyph/classic/button|cap/<symbol>/<drawing>` (a round 16 x 12 button or a 12-high key in the
   original's style, with its top part sinking one pixel per drawing, and our own 3 x 5 letter) and
   `/glyph/modern/<symbol>` (64 x 64, smoothed: the four shapes, the four positions and the arrows `@left`,
-  `@right`, `@up` and `@down`), never manufacturers' logos. A classic cap shows what the player's hardware prints:
+  `@right`, `@up` and `@down`, and the marks `@menu`, `@view` and `@home`), never manufacturers' logos. A classic cap shows what the player's hardware prints:
   a keyboard's short names come from the texts (`prompt.cap.*`: `STRG` and `ENTF` in German, `SUPR` in Spanish, or a
   drawn mark such as `@shift`), and a pad's Start, Back and Home show its own marks (`@menu`, `@view`, `@home`,
   `OPTIONS`, `L3`…), the same in every language; a mouse button is drawn (`@mouse_left`). Test `every language draws
@@ -225,6 +226,14 @@ masks (`EnableClipMask`) are not implemented: they are only needed to clip trans
   `help_prompt` such as `pause_menu.help.world_map`) use it. The pause box's hint sits in its own row
   (`#hint-row`), centred on the box, as wide as the language and the pad's name of the button need. A translation writes
   the marker where English names a button with words (`packages/tooling/translation.sh` does not count it as a tag).
+- **A button's short name:** `set_prompt` leaves what is printed on it (`LS`, `L3`, `ZL`, `@menu`) in
+  `data-prompt-symbol` and adds `glyph-press` when the stick is pushed in, not tilted.
+- **The map's bottom row:** with a gamepad, a button whose name is longer than two letters shows that short name on the
+  skin's own key, and a pushed stick that is not called L3 or R3 carries a down arrow. The row's text shrinks if it
+  still does not fit (`map_bars.fit`). `MapBarFitTests` checks it
+  in every skin, language, gamepad family and window shape.
+- **Page buttons:** "previous", the number and "next" sit on one line (`ui/common/page_line.rcss`) in the shop, the
+  bait and the destination choice. `PagedListFitTests` checks that lists with several pages fit.
 - **Virtual gamepad:** `Platform::attachVirtualGamepad` connects a software gamepad that goes through the same path as a
   real one. The `platform` tests and the demo (`--virtual-gamepad`) use it.
 
@@ -287,6 +296,26 @@ menu button, which the panel already has), `data-fan` while the touch fan is ope
 `data-panel` while it is placed in the panel (`screen_fit.lua` draws it as large as the panel holds). While the panel
 is shown with the touch buttons the directions are not the menus' (`Ui::setDirectionsFree`): the stick keeps walking
 the partner under a menu, and `DsPanel` shows the DigiBuddy home when no menu is open.
+
+### The safe area
+
+A phone's camera cut-out, its rounded corners and its system bars cover part of the window. The game publishes how far they
+reach in from each side (`safe_area.left`, `safe_area.top`, `safe_area.right`, `safe_area.bottom`, in pixels; 0 on a
+desktop), and any UI may read them. The default backend already moves the HUD: `keepInSafeArea`
+(`packages/engine/ui_rmlui/src/safe_area/`) gives each piece that its style sheet anchors to a side by a length
+(`right: 16dp`) that side's inset as a margin. What follows the picture stays: the pieces past the middle of the window, the
+ones placed by a percentage or by a script, and the layers as large as the window, whose own pieces are looked at one by
+one: a backdrop goes on under the cut-out. The inset adds to the margin the sheet gives; a piece whose script sets that
+margin is left alone (a 0 is none). One its sheet slides out of the window by that side gets no inset there, or it would
+peek in.
+
+The game is played sideways (only a half-open foldable turns, for the DS format: [Android](android.md)), so the cut-out is
+on the left or on the right. A modal screen is taken for a menu in the middle, that it does not reach, and stays. One with
+pieces at the window's edges names the sides it keeps them off: `<body safe-area="left top right bottom">` in the battle,
+the versus and the world map, `safe-area="bottom"` in the title for its "Press Start". A script that fits its screen to the
+window's size asks `screen_fit.room` (`ui/common/screen_fit.lua`), which leaves the side cut-outs out.
+`ScreensSafeAreaTests.cpp` shows every screen of the pack on a wide phone turned either way, in every skin, and fails for
+one that draws under the cut-out.
 
 ## Minimap
 
@@ -447,12 +476,12 @@ is there.
 the happiness icon with another face: while `PLAYTIME_FRAMES % 10 < 5`, 5 out of every 10 frames, it draws the face that
 is 11 pixels to the left in SYSTEM_W if it likes it and 11 to the right if not (`partner_impl.c: renderStatusBars`);
 the other 5 frames, the usual one. The script puts the class `area-liked` or `area-disliked` on `#field-status` according to
-`hud.partner.area`, and the original-look skin alternates the face with a 0.5 s animation: the other face the first half
-and the usual one the second.
+`hud.partner.area`, and the original-look skin alternates the face with a 2 s animation: the other face for a second
+and the usual one for the next. The original's four swaps a second read as a flicker, so ours are slower.
 
-**Known visible difference: the blink's phase.** The animation starts when the class is set (on entering the
-zone or when the face changes), not on the beat of the original's game frame counter (`PLAYTIME_FRAMES`): the rhythm
-is the same, but the phase may be shifted by up to 0.25 s. The contract does not publish that counter because publishing it
+**Known visible difference: the blink's rhythm.** The animation starts when the class is set (on entering the
+zone or when the face changes), not on the beat of the original's game frame counter (`PLAYTIME_FRAMES`), and it
+is slower than the original's. The contract does not publish that counter because publishing it
 would force redrawing the field status 20 times per second (see the original-look skin's table of choices).
 
 **The shared view.** All the game's skins draw the field status with the same document
@@ -466,7 +495,7 @@ skin to draw its own way:
 | class `area-liked` or `area-disliked` on `#field-status` | Sets `area-liked` with `hud.partner.area` at 1, `area-disliked` with 2, and neither with 0 | The happiness face that alternates with another in a zone the partner likes or dislikes (see above); the modern one does not use it |
 | class `low` on `#field-meter-<i>` | Sets it if the value is below the middle of its range (`(min + max) / 2`) and removes it if not | The bar's icon: the happiness face turns sad below 0 and the discipline one changes below 50 (`partner_impl.c: renderStatusBars`); the modern one does not use it |
 | `#field-partner-bubble` | `left` and `top` in whole pixels from `hud.partner.x` and `hud.partner.y`, its corner placed so the middle of its bottom edge hangs there (redraws with `hud.partner.revision`, and every tick it is shown); the `shown` class only with `hud.partner.visible` and some need; and a single need class, `hunger`, `sleep`, `toilet`, `tired`, `injured` or `sick`; a need class on each `#field-partner-bubble-icon-<i>` that shows it (0 to 4, the most urgent first by `hud.need.<i>.urgency`; with only one, the 0); with several needs and `need_bubble_stack`, `stack-2` to `stack-5` instead of the bubble's need class, moved in to stay inside the window if it would stick out on a side; and `frame-<n>` (1 to 60), the original's frame the bubble is at, with `burst` from frame 51; `closing` for the moment it shrinks and fades once it goes (no need left, the partner off the window), keeping what it showed, and `entering` for a few ticks when it comes back mid-cycle; with `hud.partner.evolving`, the `evolving` class on the bubble and on `#field-partner-bubble-icon-0`, no need nor `stack-<n>`, and `frame-<n>` with the frame the game gives | The original's bubble over the partner (`bubble.c`). It hangs from the center of its bottom edge and opens and closes with the same eased scale and fade in every skin (`ui/hud/structure.rcss`), so the skin only gives it size and drawing; the modern one does not show it because it already has the needs panel |
-| `#field-need-bubble` | The bubble of the shared styles (`need_bubble_style` other than `classic`), shown in place of `#field-partner-bubble` and placed the same way: `shown`, the style class (`tidy_pill`, `balloon_chips` or `thought_cloud`), `count-<n>` (1 to 5) and the classic bubble's frame classes; its slots `#field-need-bubble-slot-<i>` (`small` after the first, except in `tidy_pill`) hold `#field-need-bubble-icon-<i>` with the need or alert class, most urgent first. Styled only by `ui/hud/need_bubble.rcss`, the same in every skin |
+| `#field-need-bubble` | The bubble of the shared styles (`need_bubble_style` other than `classic`), shown in place of `#field-partner-bubble` and placed the same way: `shown`, the style class (`tidy_pill`, `balloon_chips` or `thought_cloud`), `count-<n>` (1 to 5) and the classic bubble's frame classes; its slots `#field-need-bubble-slot-<i>` (`small` after the first, except in `tidy_pill`) hold `#field-need-bubble-icon-<i>` with the need or alert class, most urgent first, and the picture it is on, `step-<n>` for a need and `sway-<n>` for an alert (`bubble.lua`: `need_steps`, from the bubble's frame). Styled by `ui/hud/need_bubble.rcss`, the same in every skin; the modern skin, with one picture for a need, only adds how that one moves |
 | `#field-gauge-<i>` (in `#field-gauges`) | The need's id as a class (`hunger`, `toilet`, `tired`), `active` while the partner has the need, `over` past 60 of `hud.gauge.<i>.fill`, the width of `#field-gauge-<i>-fill` from that fill (in pips with `bars: pips`), and the fill's percent as the text of `#field-gauge-<i>-value`; `hidden` on `#field-gauges` with `need_meters` off | The need meters. `structure.rcss` hides `#field-gauges`; the pixel look shows them as thin boxes left of the bars with its own icons (`nb-field-alerts` in its `skin.yaml`, drawn by `packages/tooling/art/make_field_alerts.py`), and the devvago one draws them as cards with the percent |
 | `#field-meter-<i>` (the status's bars) | The `low` class below the middle of the range (above) and `over` past 60 of the meter's whole share; the widths of the two-tone pair `#field-meter-<i>-fill` and `-high` as always, the whole share's width in `#field-meter-<i>-overall` and its percent as the text of `#field-meter-<i>-percent` | The tube (`div.tube`), the overall fill and the percents sit in the document for a skin that draws the meters as cards: `structure.rcss` hides them all unless a skin shows them (the devvago look does), so no other look changes |
 | `#field-danger-<n>` (in `#field-dangers`) | `left` and `top` from `hud.danger.<n>.x` and `.y`, and the class `shown` with `.visible` (redraws on `field.danger`) | The danger marks. They hang from the middle of their bottom edge and their `.icon` bobs (`structure.rcss`); the pixel look draws the devil |
@@ -509,7 +538,7 @@ stops the time and opens the awards box with the partner's name and `main.partne
 (`partner_impl.c: tickSicknessMechanics`; see `award_notice` in the game).
 
 **Improvement (option): several needs at once.** The `need_bubble_stack` setting (row "Several needs" of the
-options; on by default, stored in the user's settings; it changes no rule)
+developer menu's [more options](../modules/apps/game.md#more-options); on by default, stored in the user's settings; it changes no rule)
 gathers up to five needs in a single balloon, side by side, in a row, with the most urgent on the left; with
 a single need the bubble is the original's, and off the original comes back whole (one at a time, by its
 fixed priority, the two highest taking turns). With all six at once the sixth, the least urgent, waits.
@@ -1225,7 +1254,7 @@ positions inside an element go in %.
 | The enemies' bars go in a column at the top center | Battle does not publish where each enemy is on the screen |
 | The end's gains say "+n" instead of the blue arrow; "Continue" closes the third box | The original advances with a button with nothing on screen |
 | The HUD's menu button, while the field runs (in battles, scenes and menus it is hidden, like the other HUD panels); the menus' button prompts | The game is also used with keyboard and mouse; battle does not carry them, like the original |
-| The happiness face's blink starts when the partner enters a zone it likes or dislikes (or when the face changes), not on the beat of the original's game time counter (`PLAYTIME_FRAMES % 10`): the rhythm is the same, 5 frames and 5 frames, but the phase may be shifted up to 0.25 s | The skin's animation (RCSS) starts when the class is set; the contract does not publish the frame counter, and publishing it every frame would force redrawing the field status 20 times per second |
+| The happiness face's blink starts when the partner enters a zone it likes or dislikes (or when the face changes), not on the beat of the original's game time counter (`PLAYTIME_FRAMES % 10`), and it swaps once a second instead of every 5 frames (0.25 s) | The original's rhythm reads as a flicker. The skin's animation (RCSS) starts when the class is set; the contract does not publish the frame counter, and publishing it every frame would force redrawing the field status 20 times per second |
 | The bubble does not do its 12-unit up-and-down sway | The contract publishes where the bubble sits and its frame, not the sway |
 
 #### The classic look
@@ -1260,7 +1289,7 @@ keeps its usual menu.
 | "Press Start" | TITLE256 down to row 206 (without the copyright line) over black, and the line in green, centered on the original's, which blinks 30 out of 60 frames; after pressing it alternates every frame until black. 40-frame fade from black on entering and to black on leaving. Start, confirm or a click continue | `main.c: runLandingScreen`, `main.c: renderPressStartToContinue`, `fade.c` |
 | Menu | NEW GAME, CONTINUE GAME, DELETE GAME, BATTLE MODE, OPTIONS in the box at (72, 50) over TITLE2. Continue and delete grayed out without games: the cursor stops on them and confirming does nothing. The cursor does not wrap; the menu remembers the entry on return | `main_menu.c: renderInitialMenu`, `main_menu.c: tickMainMenu`, `main_menu.c: tickMenuInput` |
 | Lists | "CONTINUE/DELETE SLOT n" and any old autosaves that remain, one row per slot, in the box at (60, 50) ([save-and-load.md](save-and-load.md#35-continue)) | `main_menu.c: renderSelectCardSlot` |
-| Battle mode | Title box, message box and Yes/No box with "No" focused; "No" returns to the menu and "Yes" opens the online versus (an addition: the original's battle mode is two players on one console) | `main_menu.c: renderConfirmVSSlot` |
+| 1-on-1 battles (the original's BATTLE MODE) | Title box, message box and Yes/No box with "No" focused; "No" returns to the menu and "Yes" opens the online versus (an addition: the original's battle mode is two players on one console) | `main_menu.c: renderConfirmVSSlot` |
 | Options | The same tabbed options page as in game (Game, Graphics, Sound, Interface; Q/E, ←/→, description of each row), over the title image and without the menu's box; its bar only has "Quit game". Back returns to the menu with the cursor on OPTIONS ([From the title](../modules/apps/game.md#from-the-title)) | Added |
 | Language | Tall box in the center, with the small "LANGUAGE - IDIOMA" heading at the top left, one row per pack language with its flag and its name in its language and in uppercase (`language.native.<code>`), and "START" / "COMENZAR" at the bottom center. It appears before the "Press Start" screen until the player has chosen a language (none saved and no `--lang`; `asksLanguage`), with the cursor on the current one (the system's): a confirm chooses and goes on, with a fade, to "Press Start" (when starting the game, first to the skin box, below). In OPTIONS the language is one more row of the Interface tab. Choosing changes all texts on the spot and is saved in the settings, so later startups and returns to the title go straight to "Press Start" | Capture 12 (a remaster) |
 | Skin | At the game's startups until a skin is chosen, right after the language and before "Press Start": a box with the title "Interface" ("Interfaz" in Spanish), in the language just chosen, and one row per skin that the packs offer (the list and order of OPTIONS → Interface), its name and a one-line hint (`<name key>.hint` in `ui_skin.yaml`) in that language. When the language is chosen, the fade to black leads to this box instead of to "Press Start" (the menu sends `title_skin_picker` and the game hides it meanwhile); without a language box (a skin with the modern menu or a route without `language_first`) it appears as soon as the title screen starts. Moving the cursor sets the skin on the spot without saving it (`ui_skin_preview`); confirming saves it like the OPTIONS row (`ui_skin`) and goes on to "Press Start" without asking the language again (`skin_picker_done`). No cancel. It appears once per run, with the cursor on the packs' skin, while none is saved, `--ui-skin` does not name one and there is more than one; once chosen, later startups skip it and OPTIONS → Interface changes it; going back to the title screen later in the same run does not ask again; never in a run without a settings file (the control channel's); an autotest only if its route says `skin_first: true` (`ui/skin_picker`, `TitleMenu::setAsksSkin`, `asksUiSkin`) | Added |

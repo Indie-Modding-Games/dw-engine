@@ -94,8 +94,11 @@ void EventPump::poll() {
   const platform::PixelSize windowPixels = deps_.shell.window().pixelSize();
   deps_.touch.motion.update(deps_.flow.playing());
   deps_.touch.dsPanel.measure(windowPixels);
+  deps_.touch.safeArea.measure(deps_.shell.window());
+  deps_.touch.safeArea.publish(deps_.ui, deps_.touch.dsPanel.open());
   deps_.touch.hud.prepare({.ds = deps_.touch.dsPanel,
                            .window = windowPixels,
+                           .safeInsets = deps_.touch.safeArea.insets(),
                            .nowSeconds = deps_.platform.nowSeconds(),
                            .events = events_});
   deps_.platform.pollEvents(events_, [&](const SDL_Event& raw) {
@@ -175,7 +178,7 @@ EventPump::Typed EventPump::handleEvents() {
     if (!deps_.ui.capturesInput() && deps_.flow.playing() != nullptr) {
       deps_.mouse.handle(event, deps_.flow.playing()->scene(),
                          deps_.settings.walkControl().control() == WalkControl::Mouse &&
-                             deps_.flow.playing()->walksByPointer());
+                             deps_.flow.playing()->pointsAtField());
     }
   }
   return typed;
@@ -189,6 +192,7 @@ void EventPump::type(const Typed& typed) {
   const bool takesText = (interview != nullptr && interview->takesText()) ||
                          (play != nullptr && play->takesText()) || deps_.versus.takesText() ||
                          deps_.coop.rooms().takesText() || (play == nullptr && title.takesText());
+  state_.typing = takesText;
   // With a real gamepad the naming box keeps its own letters' grid
   // (apps/docs/architecture/controls.md).
   const bool gamepadPlay = deps_.touch.hud.available() && !deps_.touch.hud.visible();

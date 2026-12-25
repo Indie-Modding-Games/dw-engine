@@ -20,9 +20,9 @@ inline constexpr float MarginUnits = 0.5F;
 inline constexpr float BigUnits = 1.9F;
 inline constexpr float RoundUnits = 1.2F;
 inline constexpr float BubbleUnits = RoundUnits * 1.2F;
-inline constexpr float FanItemUnits = RoundUnits * 0.85F;
+inline constexpr float FanItemUnits = RoundUnits * 0.87F;
 inline constexpr float PillWidthUnits = 1.4F;
-inline constexpr float PillHeightUnits = 0.9F;
+inline constexpr float PillHeightUnits = 1.04F;
 
 inline constexpr float HubOfWidth = 0.91F;
 inline constexpr float HubOfHeight = 0.7F;
@@ -44,6 +44,8 @@ inline constexpr float StickRestUnits = MarginUnits + 2.0F;
 inline constexpr float StickDeadzone = 0.12F;
 inline constexpr float WalkReach = 0.75F;
 inline constexpr float StickFollowReach = 1.4F;
+// A side's inset past this part of the window is a wrong one, and is cut to it.
+inline constexpr float MaxInsetOfWindow = 0.25F;
 inline constexpr float FieldStickZoneWidth = 0.5F;
 inline constexpr float PanelStickZoneWidth = 0.3F;
 inline constexpr float PanelStickZoneTop = 0.5F;

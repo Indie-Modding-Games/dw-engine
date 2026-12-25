@@ -29,6 +29,9 @@ void Field::tick(float seconds) {
   const bool wasFree = std::exchange(actors_.timing().playerFree(), false);
   const bool wasFollowing = std::exchange(actors_.partner().following(), false);
   bodies_.world->registry().get<scene::AnimationIntent>(bodies_.partner) = {};
+  stage_.figures().tick(seconds);
+  stage_.ride().carry();
+  stage_.riders().carry();
   // The overlap watch looks at the ticks the player moves freely only; a hold starts it over.
   if (held) {
     actors_.spacing().watch().clear();

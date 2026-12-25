@@ -106,6 +106,7 @@ void enterHostMap(CoopHostWorldState& s, std::uint32_t mapSerial, const std::str
   const bool reload = bodies.mapSerial && bodies.mapOfSerial == mapId;
   bodies.mapSerial = mapSerial;
   bodies.mapOfSerial = mapId;
+  s.roaming.hostFiguresMap.clear();
   if (s.authority.roam() == coop::CoopRoam::Together) {
     bodies.placed.clear();
   } else if (reload) {

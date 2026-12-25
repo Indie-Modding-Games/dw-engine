@@ -11,6 +11,8 @@
 
 #include "camera/CameraFollow.hpp"
 #include "camera/PartnerFraming.hpp"
+#include "camera/RideLook.hpp"
+#include "camera/WholeView.hpp"
 #include "scene/FieldCore.hpp"
 
 namespace dwe::app {
@@ -33,6 +35,8 @@ struct FieldCameraState {
   std::optional<glm::vec2> cameraPixel;
   bool frameTallPartner = false;
   PartnerFraming framing;
+  WholeView whole;
+  RideLook rideLook;
 };
 
 // The partner the camera frames: where it stands and its height in world units.

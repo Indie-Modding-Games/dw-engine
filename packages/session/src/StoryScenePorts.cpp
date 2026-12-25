@@ -109,6 +109,14 @@ public:
     return scenes_->desc.story->npcs().npcEntity(static_cast<std::int32_t>(scriptId));
   }
 
+  [[nodiscard]] std::optional<std::int64_t> fighterOf(std::int64_t scriptId) override {
+    if (scriptId == PlayerScriptId || scriptId == PartnerScriptId ||
+        !std::in_range<std::int32_t>(scriptId)) {
+      return entityOf(scriptId);
+    }
+    return scenes_->desc.story->npcs().fighter(static_cast<std::int32_t>(scriptId));
+  }
+
   [[nodiscard]] std::optional<std::int64_t> talkedTo() const override {
     if (const auto talked = scenes_->desc.story->npcs().talkedTo()) {
       return *talked;

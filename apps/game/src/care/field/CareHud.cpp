@@ -35,6 +35,7 @@ void CareHud::show(const session::PoopCareAdapter& care, const CareMarks& marks)
       ui_->hide(CareHudDocument);
     }
   }
+  toasts_.setCovered(ui_->hasModal());
   publish(care, marks);
 }
 

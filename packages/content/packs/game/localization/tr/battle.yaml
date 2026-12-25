@@ -64,6 +64,7 @@ banner_shape: |-
   .####..##..##...##...##..##..##...
 charge: "Bitiriciyi doldur!"
 charge_hint: "Art arda bas"
+prompt.choose: "Seç"
 prompt.command: "Emir ver"
 prompt.bag: "Eşyalar"
 prompt.cheer: "Moral ver"

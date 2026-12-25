@@ -34,6 +34,9 @@ settings: "Geliştirici ayarları"
 dev_tools: "Geliştirici araçları: {value}"
 # Free exploration, a developer switch (apps/docs/architecture/script-warps.md).
 exploration: "Keşif kısayolları (dev): {value}"
+# The options that the options page does not list, each with its {name} and its {value}.
+options: "Diğer seçenekler"
+option: "{name}: {value}"
 on: "Açık"
 off: "Kapalı"
 # An evolve entry that shares its {name} with the partner form: a map character's copy and a story

@@ -4,6 +4,7 @@
 #include <ResidentChallenges.hpp>
 #include <ScriptVm.hpp>
 #include <StoryAdapter.hpp>
+#include <StoryFigures.hpp>
 #include <StoryGameOrders.hpp>
 #include <StoryPackState.hpp>
 
@@ -34,6 +35,8 @@ struct PackStoryRig {
   StoryPackState* packState = nullptr;
   CityAdapter* city = nullptr;
   ResidentChallenges* challenges = nullptr;
+  StoryFigures* figures = nullptr;
+  StoryGameOrders* orders = nullptr;
 };
 
 inline PackStoryRig packStoryRig(const TestPacks& packs) {
@@ -44,6 +47,7 @@ inline PackStoryRig packStoryRig(const TestPacks& packs) {
   city->attachPackState(packState.get());
   auto challenges = std::make_unique<ResidentChallenges>(ResidentChallengesDesc{
       .files = &packs.files(), .story = story.get(), .city = city.get(), .inventory = nullptr});
+  auto figures = std::make_unique<StoryFigures>();
   auto orders = std::make_unique<StoryGameOrders>(
       StoryGameOrdersDesc{.files = &packs.files(), .story = story.get()});
   orders->attachPackState(packState.get(), city.get());
@@ -52,11 +56,14 @@ inline PackStoryRig packStoryRig(const TestPacks& packs) {
   rig.packState = packState.get();
   rig.city = city.get();
   rig.challenges = challenges.get();
+  rig.figures = figures.get();
+  rig.orders = orders.get();
   std::vector<std::unique_ptr<SessionSystem>> systems;
   systems.push_back(std::move(story));
   systems.push_back(std::move(packState));
   systems.push_back(std::move(city));
   systems.push_back(std::move(challenges));
+  systems.push_back(std::move(figures));
   systems.push_back(std::move(orders));
   rig.session = newGameWith(packs, std::move(systems));
   return rig;

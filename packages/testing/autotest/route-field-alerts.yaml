@@ -36,8 +36,8 @@ steps:
   # Q from the first tab wraps round to the last, Interface.
   - tap: {key: q}
   - wait: {seconds: 0.4}
-  # The need meters' row is the eleventh of the tab, the danger alert's the twelfth.
-  - repeat: {times: 10, steps: [{tap: {key: down}}, {wait: {seconds: 0.1}}]}
+  # The need meters' row is the tenth of the tab, the danger alert's the eleventh.
+  - repeat: {times: 9, steps: [{tap: {key: down}}, {wait: {seconds: 0.1}}]}
   - wait: {seconds: 0.3}
   - expect_text_fits: all
   - screenshot: options-need-meters

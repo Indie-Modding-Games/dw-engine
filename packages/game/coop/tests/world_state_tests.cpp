@@ -378,3 +378,38 @@ TEST_CASE("the map edit log keeps each map's live edits once, newest door flag, 
   log.clear("CAVE");
   CHECK(log.empty());
 }
+
+TEST_CASE("the map edit log keeps each figure's newest place, and none once all go home") {
+  const auto figure = [](std::int32_t key, std::int32_t place) {
+    return WorldEdit{.kind = WorldEditKind::MapFigure, .key = key, .value = place};
+  };
+  const WorldEdit home{.kind = WorldEditKind::MapFiguresHome, .key = 0, .value = 0};
+  const WorldEdit door{.kind = WorldEditKind::MapObject, .key = 3, .value = 1};
+  MapEditLog log;
+  // A figure's key is a hash: any number.
+  log.record("ROOM", std::vector{figure(-7, 10), door, figure(8, 20), figure(-7, 30)});
+  CHECK(log.of("ROOM") == std::vector{door, figure(8, 20), figure(-7, 30)});
+  log.record("ROOM", std::vector{home, figure(8, 40)});
+  CHECK(log.of("ROOM") == std::vector{door, home, figure(8, 40)});
+  CHECK(worldRoundTrip(MapEdits{.mapId = "ROOM", .edits = log.of("ROOM")}).edits == log.of("ROOM"));
+}
+
+TEST_CASE("the first of two players to move a figure moves it") {
+  WorldLedger ledger{sharedRule};
+  const auto always = [](const WorldEdit&) { return true; };
+  const auto moveBy = [&](PlayerId from, std::uint32_t ask, std::uint32_t seen, std::int32_t to) {
+    return ledger
+        .accept(from,
+                {.ask = ask,
+                 .seen = seen,
+                 .mapId = "ROOM",
+                 .edits = {{.kind = WorldEditKind::MapFigure, .key = 5, .value = to}}},
+                "ROOM", true, always)
+        .verdict;
+  };
+  CHECK(moveBy(1, 1, 0, 10) == AskVerdict::Accepted);
+  // The second had not seen it move.
+  CHECK(moveBy(2, 1, 0, 20) == AskVerdict::Overtaken);
+  CHECK(moveBy(2, 2, ledger.revision(), 20) == AskVerdict::Accepted);
+  CHECK(moveBy(1, 2, 0, 30) == AskVerdict::Overtaken);
+}

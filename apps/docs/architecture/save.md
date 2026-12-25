@@ -174,10 +174,19 @@ autosave:
     another game's save.
   - An "unsaved" game (without a saves folder) does not autosave.
 - **Old autosaves**: the `autosave_01.yaml`... that earlier versions left stay in the list while they are on disk
-  (`SaveSlots::slots` looks for them by name, from 01 to 99), marked "Old autosave N": they are loaded and deleted,
+  (`SaveSlots::slots` looks for them by name, from 01 to 99), marked "Autosave N": they are loaded and deleted,
   **never written** (`SaveSlots::save` rejects it). When loading one, the game continues in the manual slot that its
   summary names (if it is still its own, as above). Deleting a manual slot also deletes its old autosaves.
   `autosave_slots` in `save/settings` is read and ignored, so an old package loads.
+- **Recovery point**: a phone sends the app to the background and may close it there without a word. When it says so
+  (`BackgroundWatch`), the game writes the playthrough to the first free `autosave_NN.yaml`
+  (`PlayReports::keepRecoveryPoint`, `SessionSaves::writeRecovery`, `RecoveryPoints`), with `app_background` as its
+  reason. It never writes a manual slot, nor an autosave that is not a recovery point of the same playthrough. In a
+  battle, a cutscene, a map change or a care scene it writes the last snapshot of a free field instead, taken every 5
+  seconds of play, unless a later point is already on disk. It writes nothing when the last save has as much play time, without a saves folder or with the
+  "Autosave" option off. "Continue" lists it as "Autosave N", with the cursor on it if it is the newest; loading it goes
+  on in the game's own slot, and the next save erases it. Loading an older save and leaving again keeps the point that
+  went further, up to 3 for each playthrough (`MaxRecoveryPoints`); then the one written longest ago is replaced.
 - **Player option**: "Autosave" (Yes/No, `autosave` in the user's settings, on by default), in Options of the game
   menu (Tab) and of the title, in both skins. When off, the session never autosaves (`SessionAutosave::setAutosaveEnabled`,
   which discards a pending request) and no notice appears; the player's saves do not change. When to autosave is still

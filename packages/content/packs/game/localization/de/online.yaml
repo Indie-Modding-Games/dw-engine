@@ -150,9 +150,9 @@ notice.bad_code: "Ein Code hat vier Zeichen."
 notice.not_ready: "Der Gast ist noch nicht bereit."
 notice.sample_start: "Das ist ein Beispielraum: Es gibt kein Spiel zum Starten."
 notice.name_empty: "Der Name darf nicht leer sein."
-# The «Multiplayer» hub (ui/online_hub).
-hub_title: "Mehrspieler"
-hub.versus: "Online-Versus"
+# The online adventure's hub (ui/online_hub).
+hub_title: "Online-Abenteuer"
+hub.versus: "Kämpfe 1 gegen 1"
 hub.versus_hint: "Kämpfe gegen einen anderen Spieler."
 hub.rooms: "Koop / Räume suchen"
 hub.rooms_hint: "Erstelle einen Raum oder tritt einem bei."

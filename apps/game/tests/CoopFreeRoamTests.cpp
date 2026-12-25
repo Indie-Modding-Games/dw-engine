@@ -129,6 +129,41 @@ TEST_CASE("free roam end to end: the first guest on a host-less map leads it, an
   CHECK_FALSE(room.at(RoamFirst).world().session().leads("cave"));
 }
 
+TEST_CASE("free roam end to end: a guest is arriving through its fade and its grace, and one "
+          "already on the map is not when the host comes (#579)") {
+  FreeRoamRoom room;
+  dwe::game::field::FieldRules rules = room.hostGame().field.rules();
+  rules.npc.tracking.emplace().arrivalGraceSeconds = 0.5F;
+  room.hostGame().field.reloadData(rules, {});
+  // A guest's own fade in, then the grace: a second and a half.
+  constexpr int Arrival = 1500 / static_cast<int>(FreeRoamRoom::Frame.count());
+  const auto arriving = [&room](coop::PlayerId id) {
+    for (const auto& guest : room.hostGame().field.actors().guests().players()) {
+      if (guest.id == id) {
+        return guest.arriving;
+      }
+    }
+    return false;
+  };
+  room.run(Settle);
+  CHECK(arriving(RoamFirst));
+  room.run(Arrival + Settle);
+  CHECK_FALSE(arriving(RoamFirst));
+
+  room.at(RoamSecond).game().enter("cave", roamAt(0.0F, 0.0F));
+  room.run(Arrival + Settle);
+  room.hostEnter("cave");
+  room.run(Settle);
+  CHECK_FALSE(arriving(RoamSecond));
+
+  room.at(RoamFirst).game().enter("cave", roamAt(400.0F, 0.0F));
+  room.run(Settle);
+  CHECK(arriving(RoamFirst));
+  CHECK_FALSE(arriving(RoamSecond));
+  room.run(Arrival);
+  CHECK_FALSE(arriving(RoamFirst));
+}
+
 TEST_CASE("free roam end to end: a group map opens to a guest only with the host there, and "
           "«Go to» takes a guest beside the player it asked for") {
   FreeRoamRoom room;

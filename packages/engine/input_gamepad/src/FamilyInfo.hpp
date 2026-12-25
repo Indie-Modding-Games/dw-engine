@@ -17,6 +17,8 @@ struct FamilyInfo {
   std::string_view label;
   FaceStyle faceStyle;
   char stickClickMark;
+  std::string_view leftTrigger;
+  std::string_view rightTrigger;
   bool usedOnConnect;
   std::span<const ButtonSymbol> buttonSymbols;
 };

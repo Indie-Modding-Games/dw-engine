@@ -26,19 +26,27 @@ namespace dwe::ui::optionstest {
 
 namespace {
 
-// The values of a tab's toggles and lists share one column.
+// The values of a tab's toggles and lists share one column. A number's cell is as wide as its
+// value, whatever column the tab before it had, so its label and its bar keep their room.
 void checkValueColumn(const UiInspection& ui, const Tab& tab) {
   std::optional<float> column;
   for (const std::string_view row : tab.rows) {
     const std::string id{row};
-    if (!ui.elementShown(Menu, id) || (!ui.elementHasClass(Menu, id, "kind-toggle") &&
-                                       !ui.elementHasClass(Menu, id, "kind-list"))) {
+    if (!ui.elementShown(Menu, id)) {
       continue;
     }
     CAPTURE(row);
-    const auto value = ui.elementRect(Menu, id + "-value");
-    REQUIRE(value.has_value());
-    const float centre = (value->left + value->right) / 2.0F;
+    const Ui::Rect value = rectOf(ui, id + "-value");
+    if (ui.elementHasClass(Menu, id, "kind-range")) {
+      const Ui::Rect cell = rectOf(ui, id + "-cell");
+      CHECK(cell.right - cell.left <= value.right - value.left + 2.0F);
+      continue;
+    }
+    if (!ui.elementHasClass(Menu, id, "kind-toggle") &&
+        !ui.elementHasClass(Menu, id, "kind-list")) {
+      continue;
+    }
+    const float centre = (value.left + value.right) / 2.0F;
     if (!column) {
       column = centre;
     }
@@ -46,7 +54,6 @@ void checkValueColumn(const UiInspection& ui, const Tab& tab) {
     CAPTURE(*column);
     CHECK(std::abs(centre - *column) <= 2.0F);
   }
-  CHECK(column.has_value());
 }
 
 } // namespace

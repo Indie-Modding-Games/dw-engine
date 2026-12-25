@@ -102,7 +102,7 @@ shop_job_bar: "Barra de reclutament"
 # Space after names: a name a text inserts gets a space when the text runs it into the next word (on by default).
 name_spacing: "Espai després dels noms"
 # Shop extras: the item's description under the list, how many of each the player has and the money the trade leaves
-# (off by default: the original's shop only shows the description with Pause).
+# (on by default; the original's shop only shows the description with Pause).
 shop_extras: "Extres de la botiga"
 remember_chart_place: "Recordar el lloc de la taula"
 animated_icons: "Icones animades"
@@ -324,7 +324,7 @@ roaming_rare_chance.percent_10: "10%"
 roaming_rare_chance.percent_25: "25%"
 roaming_rare_chance.percent_50: "50%"
 choose_egg_after_lives_lost: "Triar l'ou en perdre totes les vides"
-# Generous talk range: talking and reading signs reach a little further (off by default).
+# Generous talk range: talking and reading signs reach a little further (on by default).
 generous_talk: "Parlar des de més lluny"
 # Extra toilets: a few more toilet booths where the partner can go (off by default).
 extra_toilets: "Lavabos extra"
@@ -369,7 +369,7 @@ help.game_speed: "Tot el joc va dues o quatre vegades més ràpid, l'hora del di
 help.auto_pause: "Quan la finestra del joc perd el focus, el joc es posa en pausa com amb P (Start al comandament). Torna-la a prémer per continuar."
 help.battle_bits: "Un combat guanyat dona aquestes vegades els bits (x1 és la quantitat original)."
 help.enemy_hp_bars: "Una barra de vida sobre cada enemic durant tot el combat, també a les copes. No: només una estona després d'un cop."
-help.gym_sessions: "Un curs del gimnàs entrena aquestes sessions seguides. Espera mentre atens el teu company; s'atura si cancel·les, te'n vas o es fa mal o emmalalteix."
+help.gym_sessions: "Un curs del gimnàs entrena aquestes sessions seguides. Et pregunta si el teu company necessita res; s'atura si cancel·les, te'n vas o es cansa, es fa mal o emmalalteix."
 help.quick_battle_start: "Un combat al camp comença tan bon punt salta, sense l'espera prèvia. Les copes mantenen la seva."
 help.shop_job_mode: "Millorada: una cua de clients justa i una pantalla de regateig que mostra les probabilitats de cada preu. Original: els menús de preus de l'original."
 help.battle_system: "Clàssic és el combat original. Folder: dones ordres i postures al teu company, i només fa servir les tècniques que li ordenes. S'aplica des del combat següent."

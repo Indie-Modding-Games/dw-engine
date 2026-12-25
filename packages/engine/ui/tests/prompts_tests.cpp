@@ -1,48 +1,24 @@
 #include <ActionMap.hpp>
-#include <FileSystem.hpp>
 #include <InputKeys.hpp>
 #include <UiGlyphArt.hpp>
 #include <UiPrompts.hpp>
-#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 
-#include <filesystem>
-#include <memory>
+#include <algorithm>
 #include <string>
+#include <string_view>
 #include <vector>
 
+#include "GameTexts.hpp"
 #include "ShippedLanguages.hpp"
-#include "source_files.hpp"
 
 namespace dwe::ui {
 
+using fixture::GameTexts;
 using input::DeviceKind;
 using platform::GamepadFamily;
 using platform::KeyCode;
-
-namespace {
-
-// The game pack's texts in a language, the ones the player sees.
-struct GameTexts {
-  assets::MemoryFileSystem memory;
-  std::unique_ptr<assets::VirtualFileSystem> files;
-  std::unique_ptr<localization::Catalog> catalog;
-
-  explicit GameTexts(std::string_view language) {
-    fixture::copyFiles(memory, fixture::teamPack(), "packs/game/localization", "game/localization");
-    memory.addFile("game/pack.yaml", "id: game\nversion: 1.0.0\nlayer: base\n");
-    auto mounted =
-        assets::VirtualFileSystem::mount(memory, std::vector<std::filesystem::path>{"game"});
-    REQUIRE_MESSAGE(mounted.has_value(), mounted.error().message);
-    files = std::make_unique<assets::VirtualFileSystem>(std::move(*mounted));
-    auto loaded = localization::Catalog::load(*files, language);
-    REQUIRE_MESSAGE(loaded.has_value(), loaded.error().message);
-    catalog = std::make_unique<localization::Catalog>(std::move(*loaded));
-  }
-};
-
-} // namespace
 
 TEST_CASE("prompts name the control of the device in use, in the game pack's words") {
   const input::ActionMap map = input::defaultActionMap();
@@ -195,6 +171,22 @@ TEST_CASE("a glyph draws the key or button of the device in use, in its family's
   const PromptGlyph moveUp = glyph(DeviceKind::Gamepad, GamepadFamily::Xbox, "move_up");
   CHECK(moveUp.kind == GlyphKind::Stick);
   CHECK(moveUp.symbol == "LS");
+  CHECK_FALSE(std::ranges::contains(promptClasses(moveUp), "glyph-press"));
+
+  // A stick pushed in is not the stick tilted, and each family prints its own triggers.
+  struct PadNames {
+    GamepadFamily family;
+    std::string_view press;
+    std::string_view trigger;
+  };
+  for (const PadNames& pad :
+       {PadNames{GamepadFamily::Xbox, "LS", "LT"}, PadNames{GamepadFamily::PlayStation, "L3", "L2"},
+        PadNames{GamepadFamily::Nintendo, "LS", "ZL"}}) {
+    const PromptGlyph pushed = glyph(DeviceKind::Gamepad, pad.family, "map_home");
+    CHECK(pushed.symbol == pad.press);
+    CHECK(std::ranges::contains(promptClasses(pushed), "glyph-press"));
+    CHECK(glyph(DeviceKind::Gamepad, pad.family, "map_zoom_out").symbol == pad.trigger);
+  }
   CHECK(glyph(DeviceKind::Gamepad, GamepadFamily::Xbox, "debug_console").kind == GlyphKind::None);
 }
 
@@ -306,6 +298,15 @@ TEST_CASE("a glyph's classes and markup let each skin draw it") {
   CHECK(promptClasses(space) == std::vector<std::string>{"glyph", "glyph-key"});
   CHECK(promptClasses(cross) == std::vector<std::string>{"glyph", "glyph-face", "family-shapes",
                                                          "face-south", "shape-cross"});
+  // The side a direction points at, on the arrow keys and on the pad's cross.
+  const PromptGlyph arrow =
+      promptGlyph(map, DeviceKind::KeyboardMouse, GamepadFamily::Xbox, "nav_left", labels);
+  const PromptGlyph side =
+      promptGlyph(map, DeviceKind::Gamepad, GamepadFamily::Xbox, "cross_up", labels);
+  CHECK(promptClasses(arrow) ==
+        std::vector<std::string>{"glyph", "glyph-key", "glyph-arrow", "glyph-arrow-left"});
+  CHECK(promptClasses(side) ==
+        std::vector<std::string>{"glyph", "glyph-button", "glyph-arrow", "glyph-arrow-up"});
   CHECK(isPromptClass("shape-cross"));
   CHECK(isPromptClass("glyph-key"));
   CHECK_FALSE(isPromptClass("key"));

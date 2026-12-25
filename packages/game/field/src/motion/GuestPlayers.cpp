@@ -125,6 +125,12 @@ bool GuestPlayers::drive(PlayerId id, std::optional<CharacterState> state) {
   return true;
 }
 
+void GuestPlayers::setArriving(PlayerId id, bool arriving) {
+  if (auto* player = find(id); player != nullptr) {
+    player->arriving = arriving;
+  }
+}
+
 bool GuestPlayers::drivePartner(PlayerId id, std::optional<CharacterState> state) {
   auto* player = find(id);
   if (player == nullptr || !player->partner) {

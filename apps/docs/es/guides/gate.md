@@ -140,12 +140,14 @@ marca.
   - las 4 del `.pak` cocinado, en las que además comprueba que se cargó la fuente de mapa de bits.
 
 **Rutas que siguen a otra.** Algunas rutas comprueban lo que dejó otra y nunca corren solas: están en
-`follow_up_routes`, al principio de `packages/tooling/gate/route_jobs.sh`. Ahora es una: `route-save-load` guarda con el comando de
+`follow_up_routes`, al principio de `packages/tooling/gate/route_jobs.sh`. Hay dos parejas. `route-save-load` guarda con el comando de
 depuración `save("slot_01")` en una carpeta de partidas nueva dentro de la suya (`<idioma>/route-save-load/saves`), y
 `route-save-load-check` arranca con `--load slot_01` desde esa carpeta y comprueba el mapa, el sitio del jugador, el
 compañero, el reloj y la bolsa. Las dos van en un mismo trabajo, una detrás de otra en la misma pantalla, así que
 siguen juntas cuando las rutas corren en paralelo. Cada una tiene su línea en el resumen; si la primera no pasa, la
-segunda sale como `NOT RUN` y cuenta como fallo. `--routes-extra route-save-load` corre la pareja; la segunda sola
+segunda sale como `NOT RUN` y cuenta como fallo. `route-background-save` y
+`route-background-save-check` hacen lo mismo con el punto de recuperación, `--load autosave_01`
+([save.md](../architecture/save.md#ranuras-autoguardado-y-copias)). `--routes-extra route-save-load` corre la pareja; la segunda sola
 no se puede pedir. Al escribir la lista de trabajos, el gate vacía esa carpeta de partidas, para que un hueco que dejó
 otra ejecución no pueda pasar la comprobación; solo borra una carpeta `saves` dentro de sus propios logs, nunca otra
 (ni `_work/saves-play`). La cabecera de las rutas en el resumen dice `jobs=` (trabajos) y `runs=` (ejecuciones: una

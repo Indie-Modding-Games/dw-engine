@@ -151,9 +151,9 @@ notice.bad_code: "Kode terdiri dari empat karakter."
 notice.not_ready: "Tamu belum siap."
 notice.sample_start: "Ini ruang contoh: tak ada game untuk dimulai."
 notice.name_empty: "Nama tidak boleh kosong."
-# The «Multiplayer» hub (ui/online_hub).
-hub_title: "Multipemain"
-hub.versus: "Versus online"
+# The online adventure's hub (ui/online_hub).
+hub_title: "Petualangan online"
+hub.versus: "Pertarungan 1 lawan 1"
 hub.versus_hint: "Lawan pemain lain."
 hub.rooms: "Co-op / Cari ruang"
 hub.rooms_hint: "Buat ruang atau gabung ke satu."

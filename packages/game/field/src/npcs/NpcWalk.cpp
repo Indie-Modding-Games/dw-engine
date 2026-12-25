@@ -39,6 +39,10 @@ void NpcWalk::tick(float seconds, const assets::MapCollision& collision,
   // move the fighters themselves.
   entt::registry& registry = world_->registry();
   beginTick();
+  if (surroundings.playerFree && !surroundings.fadingIn) {
+    freeSeconds_ += seconds;
+  }
+  const bool arriving = rules_.tracking && freeSeconds_ < rules_.tracking->arrivalGraceSeconds;
   for (NpcOnMap& npc : roster_->all()) {
     // overworld.c:1237: a script's animation leaves the NPC to the script.
     if (npc.scriptedAnimation != 0) {
@@ -60,7 +64,7 @@ void NpcWalk::tick(float seconds, const assets::MapCollision& collision,
                                                              seconds);
     }
     if (rules_.tracking.has_value()) {
-      NpcTracking{*world_, *rules_.tracking, rules_.turnSpeed, frameSeconds_}.react(
+      NpcTracking{*world_, *rules_.tracking, rules_.turnSpeed, frameSeconds_, arriving}.react(
           npc, *roster_->record(npc.slot), surroundings, seconds);
     }
     move(npc, seconds, collision, surroundings);
@@ -103,8 +107,8 @@ NpcBlocker NpcWalk::probe(const NpcOnMap& npc, glm::vec2 step,
   if (leadingEdgeInside(self, step, surroundings.partner)) {
     return NpcBlocker::Partner;
   }
-  if (std::ranges::any_of(surroundings.otherPlayers, [&](const GroundSquare& player) {
-        return leadingEdgeInside(self, step, player);
+  if (std::ranges::any_of(surroundings.otherPlayers, [&](const OtherPlayerSpot& player) {
+        return leadingEdgeInside(self, step, player.square);
       })) {
     return NpcBlocker::Player;
   }

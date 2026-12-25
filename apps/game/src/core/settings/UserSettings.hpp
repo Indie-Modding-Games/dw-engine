@@ -40,7 +40,7 @@ struct UiSettings {
   // letters (flow/options/NamingBox.hpp) instead of the ruleset's six; on when not chosen yet.
   std::optional<bool> longNames = std::nullopt;
   // Optional partner name (optional_partner_name: true, false): the naming box takes no name for
-  // the partner, which then keeps its species' name as it evolves; off when not chosen yet.
+  // the partner, which then keeps its species' name as it evolves; on when not chosen yet.
   std::optional<bool> optionalPartnerName = std::nullopt;
   // Space after names (name_spacing: true, false; story_text_rows.hpp): a name a text inserts gets
   // a space when the original's text runs it into the next word; on when not chosen yet.
@@ -110,15 +110,15 @@ struct HudSettings {
   // not chosen yet.
   std::optional<bool> evolutionTimerInfo = std::nullopt;
   // Shop extras (shop_extras: true, false; the shop document reads it): the focused item's
-  // description under a shop's list, the bag's count of each item and the money a trade leaves; off
+  // description under a shop's list, the bag's count of each item and the money a trade leaves; on
   // when not chosen yet.
   std::optional<bool> shopExtras = std::nullopt;
   // Remember the chart's place (remember_chart_place: true, false; the pause menu reads it): the
-  // chart opens on its last tab, page and cursor, and its requirements card again; off when not
+  // chart opens on its last tab, page and cursor, and its requirements card again; on when not
   // chosen yet.
   std::optional<bool> rememberChartPlace = std::nullopt;
   // Animated icons (animated_icons: true, false; the pause menu reads it): the chart's and the
-  // City's icons show their two idle frames; off when not chosen yet.
+  // City's icons show their two idle frames; on when not chosen yet.
   std::optional<bool> animatedIcons = std::nullopt;
   // Favourite food (favorite_food: true, false; the partner menu and the shop read it): the status
   // page names the partner's favourite food and the item lists mark it; on when not chosen yet.
@@ -305,7 +305,7 @@ struct TweakSettings {
   // holdCancel): holding cancel stops an evolution the hours chose; on when not chosen yet.
   std::optional<bool> holdToCancelEvolution = std::nullopt;
   // Generous talk range (generous_talk: true, false; game::field::Field::setGenerousTalk): a
-  // confirm reaches characters and signs a little further; off when not chosen yet.
+  // confirm reaches characters and signs a little further; on when not chosen yet.
   std::optional<bool> generousTalk = std::nullopt;
   // Extra toilets (extra_toilets: true, false; game::field::ExtraToilet): the toilet booths the
   // game pack lists stand on their maps; off when not chosen yet.

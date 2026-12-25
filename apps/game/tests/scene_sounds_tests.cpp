@@ -8,6 +8,7 @@
 #include <utility>
 #include <vector>
 
+#include "FieldClaims.hpp"
 #include "gym_box_close.hpp"
 #include "scene_sounds.hpp"
 
@@ -94,4 +95,12 @@ TEST_CASE("gym box: the last box closes beside the partner's scenes, the field's
   // No scene: the field's own tick closes it; a running course ticks itself.
   CHECK_FALSE(closesGymBoxBesideScene(false, PartnerSceneHolds{}));
   CHECK_FALSE(closesGymBoxBesideScene(true, PartnerSceneHolds{.evolution = true}));
+}
+
+TEST_CASE("the partner's scenes wait for a script to let the field go") {
+  using dwe::app::FieldClaims;
+  CHECK(FieldClaims{}.partnerSceneMayStart());
+  CHECK_FALSE(FieldClaims{.scene = true}.partnerSceneMayStart());
+  // A pile due on the frame a gym's machine starts its talk.
+  CHECK_FALSE(FieldClaims{.script = true}.partnerSceneMayStart());
 }

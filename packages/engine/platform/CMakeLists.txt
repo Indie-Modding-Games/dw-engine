@@ -9,6 +9,7 @@ dwe_add_module(platform
         src/executable.cpp
         src/PlatformFileCopy.cpp
         src/PlatformLocale.cpp
+        src/BackgroundWatch.cpp
         src/Platform.cpp
         src/PlatformCursor.cpp
         src/process/argument_pointers.cpp

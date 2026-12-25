@@ -36,6 +36,8 @@ public:
   virtual bool spawnNpc(std::int64_t species, std::int64_t slot, bool autotalk) = 0;
   // Takes the NPC with this script id off the map; whether there was one.
   virtual bool unloadNpc(std::int64_t scriptId) = 0;
+  // An NPC a battle sent off the screen while it stood by is back on the map; whether it came.
+  virtual bool bringBack(std::int64_t /*scriptId*/) { return false; }
   // Whether touching the NPC runs its section; whether there was one.
   virtual bool setAutotalk(std::int64_t scriptId, bool autotalk) = 0;
   // Holds the NPC still for the script or lets it go; whether there was one (setMovementEnabled).
@@ -61,6 +63,9 @@ public:
   // set_autotalk: the player and the partner have none.
   core::Result<void> setAutotalk(std::int64_t entity, std::int64_t enabled);
 
+  // An order names a character: an NPC a battle sent off the screen is back before it speaks, moves
+  // or is looked at (NpcPort::bringBack).
+  void named(std::int64_t character);
   // The NPC side of a pause (script_interp.c: scriptPauseGame): an owner below FirstSystemOwner is
   // an NPC's script id, and that NPC is held still (the speaker of a textbox, script_common.c).
   void holdOwner(std::int64_t owner);

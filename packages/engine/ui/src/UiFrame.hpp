@@ -41,6 +41,9 @@ public:
   // command: the game's own shortcuts (the options' Select on a pad) still answer then.
   [[nodiscard]] bool hasModal() const;
 
+  // Which controls move in the menus besides the arrows and the left stick: all, until told.
+  void setMenuDirections(MenuDirections directions);
+
   // The directions walk the partner instead of moving in the menus.
   void setDirectionsFree(bool free);
 

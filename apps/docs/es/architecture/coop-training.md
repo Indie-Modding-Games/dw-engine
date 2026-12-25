@@ -488,7 +488,7 @@ no puede empezar un curso.
 - **Los días.** La edad y el contador de días siguen las medianoches del mundo. Una medianoche que el compañero ya había
   adelantado empieza su día una vez (`PartnerActivities::startWorldDay`), y una medianoche que ya contó el propio sueño o salto de
   un invitado no se cuenta otra vez.
-- **El HUD** muestra un aviso cuando una sesión acaba con ventaja: «Tu compañero vivió esta hora por delante del mundo
+- **El HUD** muestra un aviso cuando una sesión acaba con ventaja, ya cerrada su caja de estadísticas: «Tu compañero vivió esta hora por delante del mundo
   (+1 h)» (`online.coop.training_lead`, `online.coop.lead_hours`, `online.coop.lead_minutes`).
 
 ### 10.5 Invariantes

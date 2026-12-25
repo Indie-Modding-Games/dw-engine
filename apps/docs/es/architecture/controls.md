@@ -47,13 +47,14 @@ que muestran los avisos.
 | `cancel` | Ctrl izq./der., Retroceso | Clic der. | Este | Volver / cerrar. `Esc` se liberó para `settings` (el menú clásico de pausa del PC); los avisos muestran el Ctrl. |
 | `menu` | Tab | — | Norte | Menú de pausa en campo; **en batalla abre la bolsa**. |
 | `pause` | P | — | Start | Congela el tiempo; la caja de pausa se abre también desde batalla. Se quitó la tecla multimedia «Pausa». |
-| `settings` | Esc, F10 | — | Back | Opciones en partida: abren el menú de pausa directo en su página de opciones, y lo cierran si ya estaba ahí. El aviso bajo la caja de pausa nombra la tecla del dispositivo. |
+| `settings` | Esc, F10 | — | Back | Opciones en partida: abren el menú de pausa directo en su página de opciones, y lo cierran si ya estaba ahí. Durante la pausa de Start la terminan, también donde las opciones están cerradas (un combate). El aviso bajo la caja de pausa nombra las teclas del dispositivo. |
 | `world_map` | M | — | LeftShoulder | Mapa de la isla. Mejora de dwe; sin uso en el original. |
 | `care` | C | — | Cruceta arriba | Menú de cuidados en el campo ([calidad de vida](../guides/quality-of-life.md#menu-de-cuidados)). Mejora de dwe. |
 | `scoop` | **X** | — | Cruceta abajo | Recoge la pila de caca al alcance con el kit, sin abrir el menú de cuidados ([cuidado de la caca](../reference/poop-care.md)). Solo con la opción de limpieza activa y el kit en la bolsa. Mejora de dwe. |
 | `sprint` | Alt izquierdo | — | Gatillo derecho | Mantenido mientras corre: un 40% más rápido ([calidad de vida](../guides/quality-of-life.md#esprintar)). Mejora de dwe. |
-| `move_left/right/up/down` | A/D/W/S o flechas | - | Stick izq. | El movimiento del campo. La cruceta del pad no anda: en un combate Folder elige las posturas (`battle_stance_*`), y en el campo el stick izquierdo anda. La navegación de la UI pasó a `nav_*`. |
-| `nav_up/down/left/right` | Flechas | - | Stick izq. | Las direcciones de los menús (la pausa, los diálogos, el cursor de la barra de batalla). Las letras no navegan menús: en un combate Folder W/A/S/D eligen las posturas, y quien use teclado conserva las flechas. |
+| `move_left/right/up/down` | A/D/W/S o flechas | - | Stick izq. | El movimiento del campo, y también las direcciones de los menús (`nav_*`). La cruceta del pad no anda. |
+| `nav_up/down/left/right` | Flechas, y las teclas de `move_*` (W/A/S/D) | - | Stick izq., cruceta | Las direcciones de los menús en todas las pantallas. Las teclas de movimiento siguen la asignación de `move_*` del jugador. Tres sitios las guardan para otra cosa: un combate Folder (las posturas), la mesa del duelo de cartas (D es la carga) y un campo de texto, donde son letras; ahí también valen las flechas y el stick. Los avisos nombran las flechas. |
+| `cross_up/down/left/right` | - | - | Cruceta | La cruz del mando como direcciones de los menús, en todas partes menos en un combate Folder, donde elige las posturas; uno Clásico no las tiene, así que ahí mueve el cursor (`stancesTakeDirections`). |
 | `battle_stance_aggressive/hold/distance/defend` | W/A/S/D | - | Cruceta ↑/←/→/↓ | Las posturas de un combate Folder, en las direcciones de la cruz (Agresiva arriba, Mantener a la izquierda, Distancia a la derecha, Protegerse abajo). Dan la orden de la tira directamente; con un menú abierto no hacen nada. |
 | `battle_slot_1/2/3/4` | 1 / 2 / 3 / 4 | - | - | Las ranuras de las técnicas de un combate Folder, en el orden equipado (el botón de la ranura nombra su número). Comparten teclas con `debug_time_*`, cuyas vistas están en otra parte. |
 | `battle_target` | G | - | **RightShoulder (R1)** | El siguiente enemigo de un combate Folder (el Cambiar de la tira). G no comparte tecla; el `walk` de R1 es del campo. |
@@ -154,8 +155,9 @@ El PC clásico usa `Esc` para el menú de pausa; aquí `Esc` es la acción `sett
 desde la caja de pausa de Start o desde el campo abre el `pause_menu` directo en su página «Opciones», y lo cierra si ya
 estaba abierto en ella. Para que un pulso no dispare dos acciones a la vez, `cancel` va en el par `Ctrl` (izquierdo y
 derecho, como los dos `Shift` del `walk`); también valen `Retroceso`, el clic derecho y el Este del mando. Los avisos
-`{prompt:cancel}` dibujan la cap «CTRL» en teclado, y la pista de la caja de pausa («Esc Opciones») se muestra también en
-teclado.
+`{prompt:cancel}` dibujan la cap «CTRL» en teclado, y la pista de la caja de pausa («P Continuar  Esc Opciones») se
+muestra también en teclado. En un combate no hay opciones que abrir, así que ahí la pista es «P Continuar» y `Esc` también
+termina la pausa.
 
 Las pantallas que abre la historia (banco de objetos, tiendas, lista de descarte, gramola, intercambios) no tienen página de opciones que abrir, así que ahí `Esc`, `F10` y el Back del mando también salen, como `cancel` (`PlayInputs::leaveWithEscape`).
 

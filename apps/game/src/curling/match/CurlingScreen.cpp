@@ -47,14 +47,18 @@ void CurlingScreen::press(const input::InputState& input) {
   if (!running_) {
     return;
   }
-  buttons_.up = input.isDown("move_up");
-  buttons_.down = input.isDown("move_down");
-  buttons_.left = input.isDown("move_left");
-  buttons_.right = input.isDown("move_right");
-  buttons_.upPressed = buttons_.upPressed || input.wasPressed("move_up");
-  buttons_.downPressed = buttons_.downPressed || input.wasPressed("move_down");
-  buttons_.leftPressed = buttons_.leftPressed || input.wasPressed("move_left");
-  buttons_.rightPressed = buttons_.rightPressed || input.wasPressed("move_right");
+  buttons_.up = input.isDown("move_up") || input.isDown("cross_up");
+  buttons_.down = input.isDown("move_down") || input.isDown("cross_down");
+  buttons_.left = input.isDown("move_left") || input.isDown("cross_left");
+  buttons_.right = input.isDown("move_right") || input.isDown("cross_right");
+  buttons_.upPressed =
+      buttons_.upPressed || input.wasPressed("move_up") || input.wasPressed("cross_up");
+  buttons_.downPressed =
+      buttons_.downPressed || input.wasPressed("move_down") || input.wasPressed("cross_down");
+  buttons_.leftPressed =
+      buttons_.leftPressed || input.wasPressed("move_left") || input.wasPressed("cross_left");
+  buttons_.rightPressed =
+      buttons_.rightPressed || input.wasPressed("move_right") || input.wasPressed("cross_right");
   buttons_.confirmPressed = buttons_.confirmPressed || input.wasPressed("confirm");
 }
 

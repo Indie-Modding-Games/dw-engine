@@ -45,7 +45,8 @@ enum class NavCommand : std::uint8_t {
   MapSearch,
   MapLegend,
   MapFriend,
-  MapBack
+  MapBack,
+  BattleSlot4
 };
 
 // The action of each step: the menus use the same actions as the game, so rebinding them rebinds

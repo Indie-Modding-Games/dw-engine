@@ -165,11 +165,13 @@ referencias locales. Una llamada fallida da lo que leen los sensores sin bisagra
 - **Fin del proceso.** Cuando la activity termina se mata su proceso: un proceso en caché arrancaría la siguiente
   partida con los estáticos del motor de esta.
 - **Volumen.** Las teclas de volumen mueven el volumen multimedia, no el del timbre.
-- **Orientación.** Un teléfono, o la pantalla exterior de un plegable, se juega solo en horizontal (en cualquiera de
-  los dos sentidos, nunca en vertical); una tableta o un plegable abierto gira libremente. La regla mira la pantalla
-  entera (lado corto por debajo de 600 dp es pequeña), no la ventana: una ventana con bandas en la pantalla interior
-  de un plegable se bloquearía en horizontal para siempre. SDL pide sus orientaciones en cada cambio de superficie,
-  así que la regla sustituye lo que pida, y un cambio de configuración (plegar o desplegar) la vuelve a aplicar.
+- **Orientación.** El juego se juega solo en horizontal (en cualquiera de los dos sentidos, nunca en vertical), en
+  teléfonos, tabletas y plegables abiertos. Solo gira en una postura: la pantalla interior casi cuadrada de un plegable
+  (lados con una proporción de hasta 1,25) mientras está a medio abrir (bisagra de 30° a 147,5°), porque el formato DS
+  lo necesita. La regla mira la pantalla entera, no la ventana. SDL pide sus orientaciones en cada cambio de superficie,
+  así que la regla sustituye lo que pida; un cambio de configuración, o entrar y salir de esa postura, la vuelve a
+  aplicar. Android 17 ignora la orientación fija en pantallas de 600 dp o más salvo en los juegos: el manifiesto del
+  launcher dice que lo es.
 - **Bisagra.** El ángulo deja al juego reconocer la postura de DS (medio abierto, juego arriba, panel abajo). Es un
   sensor de cambios: tras una pausa se queda el ángulo anterior hasta que la bisagra se mueve.
 - **Sacudida.** Sacudir carga el remate de combate (el machaqueo de L1/R1). Un filtro de paso bajo quita la gravedad

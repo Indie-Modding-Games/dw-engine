@@ -147,6 +147,7 @@ std::optional<coop::PlayerState> CoopGuestWorld::report(const game::field::Field
     return std::nullopt;
   }
   const coop::PlayerPose pose = coopPoseOf(field.terrain().mapId(), field.actors().host().state());
+  const game::field::FigureOnMap* ridden = field.stage().ride().figure();
   // The host draws the partner where this game has it, not on its own drifting follow.
   const coop::PlayerPose at = coopPoseOf(field.terrain().mapId(), field.actors().partner().state());
   const coop::HeldPartner partner{
@@ -171,7 +172,8 @@ std::optional<coop::PlayerState> CoopGuestWorld::report(const game::field::Field
           coopActionOf(field.stage().script().clipOf(field.actors().host().entity()), own.player),
       .teleports = pose.teleports,
       .partner = partner,
-      .fighting = state_.fighting};
+      .fighting = state_.fighting,
+      .riding = ridden != nullptr ? std::optional{ridden->key} : std::nullopt};
 }
 
 std::optional<coop::PartnerForm> CoopGuestWorld::partnerForm(std::string_view species,

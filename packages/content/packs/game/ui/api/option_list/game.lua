@@ -35,6 +35,7 @@ option_list.game = {
     help = "pause_menu.help.world_map",
     help_prompt = "world_map",
     original = false,
+    developer = true,
   },
   -- Care menu: a key lists the partner's needs now, most urgent first, each row tending to it; a
   -- badge shows while one is urgent (on by default; off leaves the key without a use).
@@ -46,6 +47,7 @@ option_list.game = {
     help = "pause_menu.help.care_menu",
     help_prompt = "care",
     original = false,
+    developer = true,
   },
   -- Care bubbles: the partner's bubble also shows low HP, low MP and a scold that would count (on
   -- by default; off keeps the original's needs only).
@@ -56,6 +58,7 @@ option_list.game = {
     tab = "game",
     help = "pause_menu.help.care_bubbles",
     original = false,
+    developer = true,
   },
   -- Sprint: holding a key while running moves the player 40% faster (on by default; off leaves
   -- the original's run).
@@ -67,6 +70,7 @@ option_list.game = {
     help = "pause_menu.help.sprint",
     help_prompt = "sprint",
     original = false,
+    developer = true,
   },
   -- Battle bag filter: in a battle the bag lists only what the battle can use (on by default;
   -- off lists the whole bag, as the original).
@@ -77,6 +81,7 @@ option_list.game = {
     tab = "game",
     help = "pause_menu.help.battle_bag_filter",
     original = false,
+    developer = true,
   },
   -- HP and MP in the menu: the field menu shows the partner's HP and MP under its box (on by
   -- default; off, the original's menu alone).
@@ -87,6 +92,7 @@ option_list.game = {
     tab = "game",
     help = "pause_menu.help.menu_vitals",
     original = false,
+    developer = true,
   },
   -- Farm bubble: Meat over the meat farmer while a harvest waits (on by default; off, the
   -- original's farm, where only talking to him tells).
@@ -97,6 +103,7 @@ option_list.game = {
     tab = "game",
     help = "pause_menu.help.farm_bubble",
     original = false,
+    developer = true,
   },
   -- Items on the minimap: a green diamond for each item lying on the map's ground, where it lies
   -- (on by default; off leaves the minimap without them). It lives in this tab, by the island map,
@@ -117,6 +124,7 @@ option_list.game = {
     tab = "game",
     help = "pause_menu.help.bulk_trades",
     original = false,
+    developer = true,
   },
   -- Long names: the naming box takes names of up to twelve letters (on by default; off keeps the
   -- original's six).
@@ -127,16 +135,18 @@ option_list.game = {
     tab = "game",
     help = "pause_menu.help.long_names",
     original = false,
+    developer = true,
   },
   -- Optional partner name: OK with no name keeps the partner's species name, which follows it as
-  -- it evolves (off by default: the original asks for a name).
+  -- it evolves (on by default; off, the original asks for a name).
   {
     name = "optional_partner_name",
     label = "pause_menu.optional_partner_name",
-    default = false,
+    default = true,
     tab = "game",
     help = "pause_menu.help.optional_partner_name",
     original = false,
+    developer = true,
   },
   -- Evolution requirements: the chart's tree tells what each target asks (on by default; off
   -- leaves the original chart).
@@ -341,6 +351,7 @@ option_list.game = {
     tab = "game",
     help = "pause_menu.help.hold_to_cancel_evolution",
     original = false,
+    developer = true,
   },
   -- Random eligible evolution: when several targets qualify, the natural evolution draws one of
   -- them (off by default: the original keeps the best).
@@ -373,14 +384,16 @@ option_list.game = {
     original = false,
   },
   -- Generous talk range: a confirm reaches characters a little further on every side and further
-  -- ahead, and reads a sign's cell in front of the player (off by default: the original's reach).
+  -- ahead, and reads a sign's cell in front of the player (on by default; off, the original's
+  -- reach).
   {
     name = "generous_talk",
     label = "pause_menu.generous_talk",
-    default = false,
+    default = true,
     tab = "game",
     help = "pause_menu.help.generous_talk",
     original = false,
+    developer = true,
   },
   -- Extra toilets: the toilet booths the game pack lists (field/extra_toilets) stand on their
   -- maps (off by default: only the original's toilets).
@@ -402,6 +415,7 @@ option_list.game = {
     tab = "game",
     help = "pause_menu.help.angemon_event_zone",
     original = false,
+    developer = true,
   },
   -- Whamon in the water: before the Ogremon event, Whamon waits in the water by its confirm spot
   -- at the Secret Beach Cave (on by default; off, as the original, it stays far back out of
@@ -413,6 +427,7 @@ option_list.game = {
     tab = "game",
     help = "pause_menu.help.whamon_in_water",
     original = false,
+    developer = true,
   },
   -- Wild evolution: with a pack whose rules allow it, a weaker wild enemy may evolve once in the
   -- middle of a fight (off by default; the original has none).

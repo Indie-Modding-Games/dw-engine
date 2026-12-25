@@ -158,6 +158,8 @@ TEST_CASE("free roam's relay of a host-less map's players round trips") {
   roundTrip(MapPlayers{.mapId = "drim01", .players = {walker, other}});
   roundTrip(MapPlayers{.mapId = "drim01", .players = {}});
   CHECK_FALSE(decode(encode(Message{MapPlayers{.mapId = "drim01", .players = {walker, walker}}})));
+  other.riding = -1234567;
+  roundTrip(MapPlayers{.mapId = "drim01", .players = {walker, other}});
   CHECK_FALSE(decode(encode(Message{MapPlayers{.mapId = {}, .players = {}}})));
   roundTrip(MapEdits{
       .mapId = "drim01",
@@ -236,4 +238,23 @@ TEST_CASE("a travel ask names a player of the session") {
   roundTrip(TravelAsk{.to = HostPlayerId});
   roundTrip(TravelAsk{.to = 3});
   CHECK_FALSE(decode(encode(Message{TravelAsk{.to = 7}})));
+}
+
+TEST_CASE("the riders of a map round trip in its snapshots, each player once") {
+  const FigureSeat seat{.player = 2, .figure = -1234567};
+  roundTrip(Snapshot{
+      .mapId = "drim01", .worldTick = 9, .riders = {{.player = HostPlayerId, .figure = 5}, seat}});
+  CHECK_FALSE(decode(encode(Message{Snapshot{.mapId = "drim01", .riders = {seat, seat}}})));
+}
+
+TEST_CASE("the figures' edits of a map round trip, with whatever comes after them") {
+  roundTrip(MapEdits{
+      .mapId = "drim01",
+      .edits = {{.kind = WorldEditKind::MapFigure, .key = -1234567, .value = -7654321},
+                {.kind = WorldEditKind::MapBlock, .key = 4, .value = 5, .width = 2, .height = 1},
+                {.kind = WorldEditKind::MapFiguresHome, .key = 0, .value = 0},
+                {.kind = WorldEditKind::MapObject, .key = 3, .value = 1}}});
+  roundTrip(WorldAsk{.ask = 8,
+                     .mapId = "drim01",
+                     .edits = {{.kind = WorldEditKind::MapFiguresAsk, .key = -1234567}}});
 }

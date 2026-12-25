@@ -35,6 +35,7 @@ dwe_add_module(ui_rmlui
         src/document/SkinSwitch.cpp
         src/document/TextKeys.cpp
         src/document/UiSettings.cpp
+        src/safe_area/SafeAreaLayout.cpp
         src/fonts/BidiRuns.cpp
         src/fonts/BitmapFaces.cpp
         src/fonts/FallbackChains.cpp

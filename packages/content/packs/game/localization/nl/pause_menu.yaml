@@ -102,7 +102,7 @@ shop_job_bar: "Werfbalk"
 # Space after names: a name a text inserts gets a space when the text runs it into the next word (on by default).
 name_spacing: "Spatie na namen"
 # Shop extras: the item's description under the list, how many of each the player has and the money the trade leaves
-# (off by default: the original's shop only shows the description with Pause).
+# (on by default; the original's shop only shows the description with Pause).
 shop_extras: "Winkelextra's"
 remember_chart_place: "Plek in schema onthouden"
 animated_icons: "Geanimeerde iconen"
@@ -324,7 +324,7 @@ roaming_rare_chance.percent_10: "10%"
 roaming_rare_chance.percent_25: "25%"
 roaming_rare_chance.percent_50: "50%"
 choose_egg_after_lives_lost: "Ei kiezen na verlies van alle levens"
-# Generous talk range: talking and reading signs reach a little further (off by default).
+# Generous talk range: talking and reading signs reach a little further (on by default).
 generous_talk: "Ruim praatbereik"
 # Extra toilets: a few more toilet booths where the partner can go (off by default).
 extra_toilets: "Extra wc's"
@@ -369,7 +369,7 @@ help.game_speed: "Het hele spel loopt twee of vier keer zo snel, de tijd van de 
 help.auto_pause: "Als het spelvenster de focus verliest, pauzeert het spel zoals met P (Start op een controller). Druk er opnieuw op om verder te gaan."
 help.battle_bits: "Een gewonnen gevecht levert zoveel keer de bits op (x1 is het oorspronkelijke bedrag)."
 help.enemy_hp_bars: "Een levensbalk boven elke vijand het hele gevecht, ook in bekers. Uit: alleen even na een treffer."
-help.gym_sessions: "Een gymparcours traint zoveel sessies achter elkaar. Wacht terwijl je je partner verzorgt; stopt als je annuleert, wegloopt of hij gewond of ziek wordt."
+help.gym_sessions: "Een gymparcours traint zoveel sessies achter elkaar. Vraagt het je als je partner iets nodig heeft; stopt als je annuleert, wegloopt of hij moe, gewond of ziek wordt."
 help.quick_battle_start: "Een gevecht in het veld begint zodra het start, zonder aanloop. Bekers houden die van hen."
 help.shop_job_mode: "Verbeterd: een eerlijke rij klanten en een afdingscherm dat de kansen van elke prijs toont. Origineel: de prijsmenu's van het origineel."
 help.battle_system: "Klassiek is het originele gevecht. Map: je geeft je partner bevelen en houdingen, en hij gebruikt alleen de technieken die jij beveelt. Geldt vanaf het volgende gevecht."

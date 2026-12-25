@@ -3,7 +3,7 @@
 // A name keeps its placeholders: <n> is a whole number, <id> an identifier.
 
 /** The hash of the contract the ids belong to; a UI built for another hash must not start. */
-export type ContractHash = 0xC7B12417;
+export type ContractHash = 0x0FE4CCB6;
 
 /** The values the game publishes, read by name. */
 export interface Settings {
@@ -11,6 +11,14 @@ export interface Settings {
   "hud.revision": number;
   /** Whether the field's status panels are shown. */
   "hud.shown": boolean;
+  /** How far the screen's cut-out or a system bar reaches into the window from the left, in pixels; 0 on a desktop. */
+  "safe_area.left": number;
+  /** The same from the top. */
+  "safe_area.top": number;
+  /** The same from the right. */
+  "safe_area.right": number;
+  /** The same from the bottom. */
+  "safe_area.bottom": number;
   /** The year of the game clock. */
   "hud.clock.year": number;
   /** The day of the year of the game clock. */
@@ -1507,7 +1515,7 @@ export interface Settings {
   "save.slots": number;
   /** How many of the slots are the player's. */
   "save.slots.manual": number;
-  /** How many of the slots are old autosaves. */
+  /** How many of the slots are recovery points or old autosaves. */
   "save.slots.autosave": number;
   /** The slot saved last, from 0; -1 for none. */
   "save.slots.newest": number;
@@ -3169,7 +3177,7 @@ export interface Commands {
   "new_game_plus": null;
   /** Opens the save slots to erase one. */
   "erase": null;
-  /** Opens online versus (from the main menu or the online hub). */
+  /** Opens online versus (from the main menu). */
   "versus": null;
   /** Opens the options over the title. */
   "title_options": null;
@@ -3549,6 +3557,8 @@ export interface Reports {
 export interface Arguments {
   /** When coming back from the partner's menu: items or partner, the entry that gets the focus in the original layout. */
   "entry": string;
+  /** Whether the options can open from this pause: not in a battle, a script or a scene. */
+  "options": boolean;
   /** The main menu opened the slots (a new game, continue or erase), so they start over. */
   "fresh": boolean;
   /** The page it opens on: medals or cups. */
@@ -3695,7 +3705,7 @@ export interface Queries {
   "player.tools": PlayerTools[];
   /** The city: recruited, total and prosperity. Lua: (): table */
   "player.city": PlayerCity;
-  /** The game's options in order: name, kind (toggle, list, range), label_key, help_key, help_prompt (the action whose control `{key}` in the help names), tab, default, original, values, texts, min, max, and classic and retail (what each style gives an option of the style group). Lua: (): table */
+  /** The options page's options in order, or with `developer` the ones that only the hidden developer menu lists: name, kind (toggle, list, range), label_key, help_key, help_prompt (the action whose control `{key}` in the help names), tab, default, original, values, texts, min, max, and classic and retail (what each style gives an option of the style group). Lua: (menu: string?): table */
   "options.list": OptionsList[];
   /** An option's value now (or its default value); nil if it does not exist. Lua: (name: string): any */
   "options.get": unknown;
@@ -6523,6 +6533,11 @@ export interface EntryIds {
   "world_map/Report/world_map.look": 2118;
   "world_map/Report/world_map.panels": 2119;
   "world_map/Report/world_map.fingers": 2120;
+  "pause_box/Argument/options": 2121;
+  "hud/Setting/safe_area.left": 2122;
+  "hud/Setting/safe_area.top": 2123;
+  "hud/Setting/safe_area.right": 2124;
+  "hud/Setting/safe_area.bottom": 2125;
 }
 
 /** The index of every screen (contract.ids), by which a backend is told what to show. */

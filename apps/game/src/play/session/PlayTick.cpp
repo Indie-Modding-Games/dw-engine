@@ -324,8 +324,8 @@ void PlayTick::runField(const game::field::FieldInput& intent, game::field::Fiel
   parts_.coop.coopContacts.run(parts_.core.scene->field(), *parts_.core.game.systems.world.story);
   parts_.story.storyLink->afterFieldTick();
   session.tick(TickSeconds);
-  std::vector<game::coop::WorldEdit> mapEdits =
-      applyStoryMapEdits(*parts_.core.scene, parts_.core.game.systems.world.storyOrders);
+  std::vector<game::coop::WorldEdit> mapEdits = applyStoryMapEdits(
+      *parts_.core.scene, parts_.core.game.systems.world.storyOrders, parts_.coop.coopGuest);
   if (parts_.coop.coopGame) {
     parts_.coop.coopMapEdits.insert(parts_.coop.coopMapEdits.end(), mapEdits.begin(),
                                     mapEdits.end());

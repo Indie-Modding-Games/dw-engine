@@ -247,7 +247,7 @@ An optional improvement, on by default (the Classic mode turns it off). The `poo
 "Recoger cacas" in Spanish, Game tab, saved in the user's settings) turns `session::PoopCareAdapter` on or off; off, it
 draws, holds and says nothing and the game is the original's. `FieldCare` (`field_care.hpp`) runs it on the field: the
 scoop prompt next to a pile (with the kit) and the throw prompt next to a bin (with the bag not empty), the crouch on the
-ruleset's pickup clip, the bins of `field/trash_bins.yaml` drawn with `setProps` (model `props/trash_bin`) and made solid
+ruleset's pickup clip, the bins of `field/trash_bins.yaml` drawn with `setProps` (each with its own model) and made solid
 on each map entry, the recruited File City residents met, and the `poop_care.*` settings of the UI API's `carer`
 namespace (screens `care_hud` and `care_achievements`). A co-op guest's scoop waits for the host's answer
 (`FieldPileShare::scoop`). The rules, the bins' maps and the prizes are in [Poop cleanup](../../reference/poop-care.md);
@@ -265,9 +265,10 @@ player has to go down the trapdoor and up again. Measured in the original (2026-
 322, 323 and 324 set): the icsa05 teleport lands at (0, 0) on icsa01 with the partner at (0, 200), and walking through
 the band starts nothing (trigger 220 stays clear). dwe matches that with the option off.
 
-The `angemon_event_zone` setting (row "Angemon on the ground floor", "Angemon en la planta baja" in Spanish, Game tab,
-saved in the user's settings) reaches `session::StoryScenes::setImprovement(StoryImprovement::AngemonZone)`. The story
-patch `story/patches/angemon_zone_093.lua` of the game pack wraps section 0x34: it asks the engine's routine 261 (the
+The `angemon_event_zone` setting (row "Angemon on the ground floor" of the developer menu's [more
+options](#more-options), saved in the user's settings) reaches
+`session::StoryScenes::setImprovement(StoryImprovement::AngemonZone)`. The story patch
+`story/patches/angemon_zone_093.lua` of the game pack wraps section 0x34: it asks the engine's routine 261 (the
 improvement's number in variable 254, the answer there: 1 on, 0 off) and, on, with 322 set and 220 clear, jumps to
 section 0x05; otherwise it runs the original's section. The event itself is the original's, from wherever the player
 crosses the band. Tests: "routine 261 tells a story patch whether a story improvement is on" and "the Angemon zone
@@ -287,26 +288,26 @@ back to the city?") while it is not on screen. Measured in the original by w112c
 `_work/tmp/w112/sheets/whamon.png`): on the confirm cell with 224 clear, Whamon stays at (752, 4022) and the prompt
 shows with no Whamon in view; dwe does the same with the option off.
 
-The `whamon_in_water` setting (row "Whamon in the water", "Whamon en el agua" in Spanish, Game tab, saved in the user's
-settings) reaches `session::StoryScenes::setImprovement(StoryImprovement::WhamonInWater)`. The story patch
-`story/patches/whamon_water_136.lua` of the game pack wraps section 0xFE: with 224 clear it asks routine 261 for
+The `whamon_in_water` setting (row "Whamon in the water" of the developer menu's [more options](#more-options), saved
+in the user's settings) reaches `session::StoryScenes::setImprovement(StoryImprovement::WhamonInWater)`. The story
+patch `story/patches/whamon_water_136.lua` of the game pack wraps section 0xFE: with 224 clear it asks routine 261 for
 improvement 2 and, on, the engine's routine 262 for the arrival section that runs after the entry
-(`game::story::StoryRunner::arrivalAhead`, answered in variable 254, 0xFF none). On a walk in or a loaded save with the
-option on, it turns Whamon to rotation 3584 (its head to the shore), waits a frame (a slide ordered on the same slot
-would end the turn) and slides it toward (1500, 2800) in 8 frames, waiting for it; it keeps its idle clip. A slide can
-stop up to one step past its point (tamer.c: tickEntityMoveTo; the original's 2-frame slide to (1457, 2916) after 224
-leaves Whamon at (1809, 2363)), so the 8 frames keep that within (93, -152) of it. That spot is off the confirm cell
-(885, 1561), outside the shore's walkable cells and clear of the green machine (objects 29 to 56 around (160, 2200)).
-Then the original's section runs. After 224, on a ride in (0x3C, 0x3D) and with the option off, the section is the
-original's, so the ride's arrival scenes and the spot after the event do not change; talking and the ride (section 0x51)
-are the original's. Tests: "the map's entry section knows the arrival section that runs after it"
+(`game::story::StoryRunner::arrivalAhead`, answered in variable 254, 0xFF none). On a walk in or a loaded save with
+the option on, it turns Whamon to rotation 3584 (its head to the shore), waits a frame (a slide ordered on the same
+slot would end the turn) and slides it toward (1500, 2800) in 8 frames, waiting for it; it keeps its idle clip. A
+slide can stop up to one step past its point (tamer.c: tickEntityMoveTo; the original's 2-frame slide to (1457, 2916)
+after 224 leaves Whamon at (1809, 2363)), so the 8 frames keep that within (93, -152) of it. That spot is off the
+confirm cell (885, 1561), outside the shore's walkable cells and clear of the green machine (objects 29 to 56 around
+(160, 2200)). Then the original's section runs. After 224, on a ride in (0x3C, 0x3D) and with the option off, the
+section is the original's, so the ride's arrival scenes and the spot after the event do not change; talking and the
+ride (section 0x51) are the original's. Tests: "the map's entry section knows the arrival section that runs after it"
 (`story_runner_tests.cpp`), "routine 261 tells a story patch whether a story improvement is on", "routine 262 tells a
 map's entry section the arrival section that runs after it" and "the Whamon patch puts Whamon in the water before the
 Ogremon event" (`story_improvement_tests.cpp`). Checked live (dwe, 2026-11-19, `ogre11,0` with 224 cleared, then
-`warp("ogre10 0")`): routine 262 answers 255, Whamon ends at (1589, 2654) with rotation 3584, in the water by the shore,
-and confirming on (885, 1561) shows "Going back to the city?" with Whamon in view; "I'm going back" warps as before. The
-first ride from frzl16 (175 and 352 set) runs the entry with routine 262 answering 60, the patch does nothing and
-section 0x3C plays as the original's (Whamon at (1465, 2906), rotation 0). Sheet:
+`warp("ogre10 0")`): routine 262 answers 255, Whamon ends at (1589, 2654) with rotation 3584, in the water by the
+shore, and confirming on (885, 1561) shows "Going back to the city?" with Whamon in view; "I'm going back" warps as
+before. The first ride from frzl16 (175 and 352 set) runs the entry with routine 262 answering 60, the patch does
+nothing and section 0x3C plays as the original's (Whamon at (1465, 2906), rotation 0). Sheet:
 `_work/tmp/w112/sheets/whamon-improvement.png`.
 
 ## Boosted techniques
@@ -1249,13 +1250,13 @@ an external model that already falls within them stays as it is. The `chibi_styl
 | `off` ("No") | Nothing |
 | `external` ("External", default) | The models of a pack that is not the engine's and that are not yet chibi |
 
-An old saved setting with `all` ("All") is read as `external`. It is changed in the "Chibi style" row of the
-options (from the title or from the pause menu: Tab, "Options"; gamepad: Select), takes effect at once and is
-saved in the user's settings; `--chibi` on the command line also passes the originals through the detector (to
-debug; all come out "already chibi"). The origin comes from the pack that wins when resolving the model in the virtual
-file system (`isOriginalModel`): a model is from the original if that pack is the engine's and is in the base or remaster layer;
-one from the mods or user layer is external. `ActorPoses::setChibiMode` applies it to the player, the partner, the field's
-NPCs and the battle's fighters, which are the same field actors.
+An old saved setting with `all` ("All") is read as `external`. It is changed in the "Chibi style" row of the developer
+menu's [more options](#more-options), takes effect at once and is saved in the user's settings; `--chibi` on the
+command line also passes the originals through the detector (to debug; all come out "already chibi"). The origin comes
+from the pack that wins when resolving the model in the virtual file system (`isOriginalModel`): a model is from the
+original if that pack is the engine's and is in the base or remaster layer; one from the mods or user layer is
+external. `ActorPoses::setChibiMode` applies it to the player, the partner, the field's NPCs and the battle's
+fighters, which are the same field actors.
 
 Each external model leaves its decision in the log (info level; the originals in debug): shape, whether it is already chibi or is
 changed and with which factors, and each proportion that fell outside its range and how it ends up drawn.
@@ -1280,7 +1281,7 @@ an installed species with `chibi: false` is drawn as it is).
 An optional improvement, on by default (the original does not autosave and says nothing when its save machine writes):
 while the game saves, a small `species_an`, full-body and in profile, goes from side to side, walking or running,
 next to "Saving" (key `save.saving`) in the bottom right corner. The `save_notice` setting
-(row "Save notice" of the pause menu's options, saved in the user's settings) reaches
+(row "Save notice" of the developer menu's [more options](#more-options), saved in the user's settings) reaches
 `SaveIndicator::setEnabled` from `PlaySession`; off, nothing is seen.
 
 - **When.** `SessionSaves::savesWritten` counts each save the session writes: the autosave, the save
@@ -1330,9 +1331,9 @@ there are no separate autosave slots and "Continue" always loads the latest. The
 
 | Where it is changed | Keyboard | Gamepad |
 |---|---|---|
-| In game (modern skin) | Tab, "Options", row "Autosave" (Yes/No, the last) | North button, "Options", "Autosave" |
+| In game (modern skin) | Tab, "Options", row "Autosave" (Yes/No) | North button, "Options", "Autosave" |
 | In game (original skin) | Tab, "Player", Tab, "Options", "Autosave" | North button, "Player", north button, "Options", "Autosave" |
-| On the title | "Autosave" under "Chibi style" (modern); "Options", "AUTOSAVE" (original) | Same |
+| On the title | "Options", "Autosave" | Same |
 
 The row sends the `autosave` command (true or false); `changeAutosave` (`save_indicator.hpp`) publishes the `autosave`
 setting and saves it in the user's settings (`autosave: false`), and `PlaySession` passes it to
@@ -1342,8 +1343,11 @@ notice appears; the player's saves (sleeping, save machine, `save("slot_NN")`) d
 In the title's lists (both skins) only the manual slots appear; "Continue" starts with the cursor on the
 most recent saved game (`save.slots.newest`) and loads it with no further questions (there is no longer a "latest
 autosave" question). The `autosave_NN.yaml` files of earlier versions stay in the list while they are on disk, as
-"Old autosave N" ("CONTINUE OLD N" in the original skin, with "Old autosave N" in the box
+"Autosave N" ("CONTINUE AUTO N" in the original skin, with "Autosave N" in the box
 below): they are loaded and deleted, never written, and on loading them the game continues in the manual slot they name.
+The recovery point of a phone is listed the same way ([save](../../architecture/save.md#slots-autosave-and-backups)): `PhoneSignals`
+(`apps/game/src/loop/`) writes it when `platform::BackgroundWatch` calls, and the console command `app_background` sends the same event on
+a desktop.
 Tests: `the autosave option is published ...` (`save_indicator_tests.cpp`), `the pause menu's autosave row ...`
 (`core/display/GraphicsOptionsTests.cpp`), `over the title the options page keeps its tabs and rows ...`
 (`packages/engine/ui_rmlui/tests/OptionsNavigationTests.cpp`), `continue starts
@@ -1412,12 +1416,12 @@ and shows a moment after it leaves` and `the HUD draws no minimap under a window
 
 ## Bulk trades
 
-An optional improvement, on by default: the `bulk_trades` setting (row "Bulk trades" of the pause menu's options,
-saved in the user's settings) goes from `PlaySession::setBulkTrades` to `TradeScreen::setBulk` and to
-`CardPacks::setBulkPacks` and `MeritShopScreen::setBulk`. On, the item trade, the card shop's packs and the merit
-exchange (cards given and items taken) ask how many at once, and the meat farm sells at a stall in any amount (story
-improvement 3, `StoryImprovement::BulkTrades`; [stalls](../../modding/story.md#stalls)); off, they go one at a time like
-the original. The rules and the equality test are in
+An optional improvement, on by default: the `bulk_trades` setting (row "Bulk trades" of the developer menu's [more
+options](#more-options), saved in the user's settings) goes from `PlaySession::setBulkTrades` to
+`TradeScreen::setBulk` and to `CardPacks::setBulkPacks` and `MeritShopScreen::setBulk`. On, the item trade, the card
+shop's packs and the merit exchange (cards given and items taken) ask how many at once, and the meat farm sells at a
+stall in any amount (story improvement 3, `StoryImprovement::BulkTrades`; [stalls](../../modding/story.md#stalls));
+off, they go one at a time like the original. The rules and the equality test are in
 [screens.md](screens.md#bulk-trades).
 
 ## Evolution requirements
@@ -1495,12 +1499,13 @@ skin and where each value comes from: [screens.md](screens.md#sheet-extras).
 
 ## Long names
 
-An optional improvement, on by default (it changes no rule): the `long_names` setting (row "Long names"
-of the pause menu's options, saved in the user's settings) arrives as a UI setting from `PlaySession` (`LongNamesSetting`). On, the naming box (the interview's and routine 32's)
-admits up to 12 letters (`LongNameLength`, `flow/options/NamingTypes.hpp`); off, the original's 6 (`naming.length` of
-`rules/original/new_game_scene.yaml`, `initializeNamingBuffer`). Twelve is what fits in the original's name
-box (149 pixels, one letter every 12), so the naming box does not change size in any skin. The change
-applies from the next box that opens; a name already given stays as it is.
+An optional improvement, on by default (it changes no rule): the `long_names` setting (row "Long names" of the
+developer menu's [more options](#more-options), saved in the user's settings) arrives as a UI setting from
+`PlaySession` (`LongNamesSetting`). On, the naming box (the interview's and routine 32's) admits up to 12 letters
+(`LongNameLength`, `flow/options/NamingTypes.hpp`); off, the original's 6 (`naming.length` of
+`rules/original/new_game_scene.yaml`, `initializeNamingBuffer`). Twelve is what fits in the original's name box (149
+pixels, one letter every 12), so the naming box does not change size in any skin. The change applies from the next box
+that opens; a name already given stays as it is.
 
 Where a name is drawn and what a long one does:
 
@@ -1518,13 +1523,13 @@ in both skins.
 
 ## Optional partner name
 
-An optional improvement, off by default (it changes no rule): the `optional_partner_name` setting (row
-"Optional partner name" of the options' game tab, saved in the user's settings). On, the naming box (the
-opening's and routine 32's) takes OK with no name when it asks for the partner's: the partner then has no
-name of its own and is called by its species, so its name follows it as it evolves or is reborn (the places
-that draw the name already fall back to the species: `partnerNameOf`, `StoryPageText::partnerName`). In the
-opening, the confirm question shows the species' name. The player's own name still needs at least one letter,
-and with the option off OK with no name is refused as in the original (`tickNamingBox`).
+An optional improvement, on by default (it changes no rule): the `optional_partner_name` setting (row "Optional
+partner name" of the developer menu's [more options](#more-options), saved in the user's settings). On, the naming box
+(the opening's and routine 32's) takes OK with no name when it asks for the partner's: the partner then has no name of
+its own and is called by its species, so its name follows it as it evolves or is reborn (the places that draw the name
+already fall back to the species: `partnerNameOf`, `StoryPageText::partnerName`). In the opening, the confirm question
+shows the species' name. The player's own name still needs at least one letter, and with the option off OK with no
+name is refused as in the original (`tickNamingBox`).
 
 | Where | What |
 |---|---|
@@ -1561,9 +1566,9 @@ language. Tested: `apps/game/tests/naming_box_tests.cpp`, `hangul_input_tests.cp
 
 ## Space after names
 
-An optional improvement, on by default (it changes no rule): the `name_spacing` setting (row "Space after names"
-of the options' Game tab, saved in the user's settings),
-which arrives as a UI setting from `PlaySession` (`NameSpacingSetting`, `story_text_rows.hpp`).
+An optional improvement, on by default (it changes no rule): the `name_spacing` setting (row "Space after names" of
+the developer menu's [more options](#more-options), saved in the user's settings), which arrives as a UI setting from
+`PlaySession` (`NameSpacingSetting`, `story_text_rows.hpp`).
 
 | What | Original | dwe | Test | Status |
 |---|---|---|---|---|
@@ -1584,12 +1589,12 @@ apart: the menu button still goes back as before.
 
 ## Remember the chart's place
 
-An optional improvement, off by default (it changes no rule): the `remember_chart_place` setting (row "Remember
-the chart's place" of the options' interface tab, saved in the user's settings; the pause menu reads it itself).
-On, once the evolution chart was shown in a game, the player page opens again on the tab it was left on, the chart
-on its page and cursor instead of the partner's cell, and the requirements card opens again if it was open when the
-menu closed; reopening the card of the same form puts its cursor back on the target it was on. Off, the original's
-behaviour: the page starts on its first tab and the chart on the partner.
+An optional improvement, on by default (it changes no rule): the `remember_chart_place` setting (row "Remember the
+chart's place" of the developer menu's [more options](#more-options), saved in the user's settings; the pause menu
+reads it itself). On, once the evolution chart was shown in a game, the player page opens again on the tab it was left
+on, the chart on its page and cursor instead of the partner's cell, and the requirements card opens again if it was
+open when the menu closed; reopening the card of the same form puts its cursor back on the target it was on. Off, the
+original's behaviour: the page starts on its first tab and the chart on the partner.
 
 | Where | What |
 |---|---|
@@ -1599,14 +1604,14 @@ behaviour: the page starts on its first tab and the chart on the partner.
 
 ## Animated icons
 
-An optional improvement, off by default (it changes no rule): the `animated_icons` setting (row "Animated icons" of
-the options' interface tab, saved in the user's settings; the pause menu reads it itself). Every species icon of the
-chart and the City is two 16 × 16 frames side by side (the chart sheet's cells and a community species' 32 × 16
-`icon.png`, [formats/evolution-tree.md](../../formats/evolution-tree.md)); the original shows the second one only
-under the chart's cursor, as a flash. On, every raised icon of the chart and every resident of the City shows its two
-frames in turn, half a second each (20 steps a second, ten on each frame), each icon three steps after the one before
-it so they do not move together; the icon under the cursor keeps the original's flash. A missing resident (its grey
-silhouette) stays still. Off, the icons stand still as in the original.
+An optional improvement, on by default (it changes no rule): the `animated_icons` setting (row "Animated icons" of the
+developer menu's [more options](#more-options), saved in the user's settings; the pause menu reads it itself). Every
+species icon of the chart and the City is two 16 × 16 frames side by side (the chart sheet's cells and a community
+species' 32 × 16 `icon.png`, [formats/evolution-tree.md](../../formats/evolution-tree.md)); the original shows the
+second one only under the chart's cursor, as a flash. On, every raised icon of the chart and every resident of the
+City shows its two frames in turn, half a second each (20 steps a second, ten on each frame), each icon three steps
+after the one before it so they do not move together; the icon under the cursor keeps the original's flash. A missing
+resident (its grey silhouette) stays still. Off, the icons stand still as in the original.
 
 | Where | What |
 |---|---|
@@ -1616,15 +1621,15 @@ silhouette) stays still. Off, the icons stand still as in the original.
 
 ## Shop extras
 
-An optional improvement, off by default: the `shop_extras` setting (row "Shop extras" of the options'
-Interface tab, saved in the user's settings). The documents read it as a UI
-setting; `Game` changes it on the title and in game (`UiToggleOptions`, `flow/title/TitleOptions.hpp`). On, the shop
-shows under the list the description of the focused row, how many the player already has of each item on sale
-(`ShopTrade::owned`, the sum of the bag's cells), and in the quantity box how many they have and the money they
-will have left after the purchase or sale (`shop.amount.owned`, `shop.amount.money_after`). The money was already always in
-view. Off, the original's shop. It covers item shops and recycling; the card and
-merit shops do not. They are checked by the route `route-shop-description.yaml` (buys one and the row goes to `x1`) and
-`bag_tests.cpp` ("the total of an item counts every stack…", `Inventory::totalOf`).
+An optional improvement, on by default: the `shop_extras` setting (row "Shop extras" of the developer menu's [more
+options](#more-options), saved in the user's settings). The documents read it as a UI setting; `Game` changes it on
+the title and in game (`UiToggleOptions`, `flow/title/TitleOptions.hpp`). On, the shop shows under the list the
+description of the focused row, how many the player already has of each item on sale (`ShopTrade::owned`, the sum of
+the bag's cells), and in the quantity box how many they have and the money they will have left after the purchase or
+sale (`shop.amount.owned`, `shop.amount.money_after`). The money was already always in view. Off, the original's shop.
+It covers item shops and recycling; the card and merit shops do not. They are checked by the route
+`route-shop-description.yaml` (buys one and the row goes to `x1`) and `bag_tests.cpp` ("the total of an item counts
+every stack…", `Inventory::totalOf`).
 
 The item keeper (the item bank the story opens) reads it too: on, each row of its two lists shows the item's icon
 before its name, as the merit exchange's list does (`itemKeeperSettings` publishes `item_keeper.<list>.<row>.icon` and
@@ -1684,7 +1689,8 @@ area of its texture, so it comes out cut. dwe draws it from where the word is.
 ## Developer tools
 
 The developer menu (`ui/dev_menu`, `DevMenuScreen`) is hidden: only Ctrl+Shift+F9 pressed together opens it
-(`DeveloperMenuChord`; Ctrl+Shift+F10 would open the options too, as F10 is `settings`), over a game or over the title.
+(`DeveloperMenuChord`; Ctrl+Shift+F10 would open the options too, as F10 is `settings`), over a game or over the title's
+main menu (`TitleMenu::onTop`: not over its slot list, questions, options or online screens, nor "Press Start").
 Cancel (Ctrl) closes it, so typing the chord over the open menu shuts it and F9 does not open it again until Ctrl is let go.
 No player menu names it, links to it or hints at it, and it does not depend on the developer tools. Its first entry,
 "Developer settings", holds the developer switches, which left every player menu (pause, options, title options, new
@@ -1697,8 +1703,8 @@ game and randomizer setup):
   `--explore` turns it on for one run.
 
 A settings file that had either switch on from the old options page turns it off once (`migrateDevOptions`, the key
-`dev_options_moved`); turned on again from this menu, it stays. Over the title the menu offers only that page
-(`dev_menu.game` false). Over a game it is a modal menu that also writes console lines:
+`dev_options_moved`); turned on again from this menu, it stays. Over the title the menu offers only
+that page and the options it leads to (`dev_menu.game` false). Over a game it is a modal menu that also writes console lines:
 giving items (1, 10 or 99), setting money, the clock's speed, stats, care
 (happiness, discipline, tiredness, mistakes, sleeping, toilet), making evolve, learning every technique, traveling to an
 already visited map and saving (with the pause menu's `quick_save`). The lists (items, species, maps) come from the player's tables with their name keys
@@ -1752,16 +1758,33 @@ Tests: `dev_tools_tests.cpp` (which lines the menu accepts and how it publishes 
 the learnable set, once, equipped and saved), `BattleAdapterDiscTests.cpp` (the two starting partners on extracted content),
 `dev_menu_tests.cpp` (the Techniques entry in every skin and language), `partner_set_command_tests.cpp`
 and the route `route-dev-menu.yaml` (F2 and F9 alone open nothing, the combo does; money, an item, the tools off from the
-settings page, and the combo still opens the menu). `dev_tools_tests.cpp` also checks that only the three keys
+settings page, and the combo still opens the menu). `route-dev-menu-title.yaml` and `TitleMenuTests.cpp` cover the
+title. `dev_tools_tests.cpp` also checks that only the three keys
 together open it, and `UserSettingsTests.cpp` the one-time migration.
+
+### More options
+
+The options page lists what a player may want to choose. These 26 options are on for everyone (the chibi style, on
+"External"), so the page leaves them out and this menu changes them instead: Island map, Care menu, Care bubbles,
+Sprint, Battle bag filter, HP and MP in the menu, Farm bubble, Bulk trades, Long names, Optional partner name, Hold
+cancel to stop evolving, Generous talk range, Angemon on the ground floor, Whamon in the water, 3D characters,
+Widescreen pictures, Chibi style, Continuous music, Reverb, Save notice, Several needs, Recruit bar, Space after
+names, Shop extras, Remember the chart's place, Animated icons.
+
+They are the descriptors with `developer = true` in `ui/api/option_list/`; `options.list()` leaves them out and
+`options.list("developer")` gives them, so any interface lists the same ones. "More options", on the developer
+settings' page, shows them eight at a time with their value: confirm changes one, left and right turn the page, and
+the last row, "Reset to defaults", puts them all back. Nothing about how they are kept changes: the same key in the
+user's settings, a choice made before they moved still counts, and "Reset to defaults" on the options page also resets
+the ones that belonged to the shown tab.
 
 ## Recruit bars
 
-An optional improvement, on by default (it changes no rule; the original does not show how much the player has left): while
-a job or a game decides whether someone joins the city, a bar shows how much is missing. A single option
-turns them all on or off: the `shop_job_bar` setting (it keeps the key it came in with; row "Recruit bar"
-of the pause menu's options, saved in the user's settings), which arrives as a UI setting
-from `PlaySession` (`RecruitBarSetting`, `recruit_bar.hpp`).
+An optional improvement, on by default (it changes no rule; the original does not show how much the player has left):
+while a job or a game decides whether someone joins the city, a bar shows how much is missing. A single option turns
+them all on or off: the `shop_job_bar` setting (it keeps the key it came in with; row "Recruit bar" of the developer
+menu's [more options](#more-options), saved in the user's settings), which arrives as a UI setting from `PlaySession`
+(`RecruitBarSetting`, `recruit_bar.hpp`).
 
 - **The cannon shop**: while the job lasts (gcan11, script 49 and the customers of scripts 199 to 202), a bar
   at the top center shows what was earned against the tally with which `species_ai` joins the city, with a mark where
@@ -1779,16 +1802,16 @@ from `PlaySession` (`RecruitBarSetting`, `recruit_bar.hpp`).
 
 ## Bubble with several needs
 
-An optional improvement, on by default (it changes no rule): the `need_bubble_stack` setting (row "Several needs"
-of the options; saved in the user's settings) arrives as a UI setting from
-`PlaySession` (`NeedBubbleStackSetting`) and the HUD gathers up to five needs in one bubble, the one that
-hurts first coming first (`hud.need.<i>.urgency`, from `game::partner::needDeadlinesOf`;
+An optional improvement, on by default (it changes no rule): the `need_bubble_stack` setting (row "Several needs" of
+the developer menu's [more options](#more-options); saved in the user's settings) arrives as a UI setting from
+`PlaySession` (`NeedBubbleStackSetting`) and the HUD gathers up to five needs in one bubble, the one that hurts first
+coming first (`hud.need.<i>.urgency`, from `game::partner::needDeadlinesOf`;
 [ui.md](../../architecture/ui.md#field-status)).
 
 | What | Original | dwe | Test | Status |
 |---|---|---|---|---|
 | Bubble with two or more needs | `partner_impl.c: handleConditionBubble`: one at a time, by priority (sleep, tiredness, hunger, toilet, wound, sickness); at 50 frames it switches to the highest of the rest, so the two most urgent alternate and a third does not appear | Up to five in a row of a bubble widened with the original's pieces (54, 76, 98 or 120 pixels, 6 between needs) with its tail over the partner (the pixel look draws its pill with a tail of its own), ordered by the time left until each does lasting damage (toilet, hunger, sleep, wound, sickness; tiredness, with no deadline, last; ties by the original's priority), the most urgent on the left, and tucked into the window near an edge; with only one, the original's; off, the original's whole | `need_deadlines_tests.cpp`; `field_hud_view_tests.cpp`; `ui_tests`: "the need bubble shows several needs side by side ..."; `hud_fit_tests`; `UserSettingsTests`; `OptionsTabsTests`; captures with 1, 3 and 5 needs at 100 % and at 130 % | Improvement (option) |
-| Bubble style | One bubble drawn by each skin's art | Option `need_bubble_style` (Interface tab, `NeedBubbleStyleSetting`, saved in the user's settings): `classic` keeps the bubble above; `tidy_pill`, `balloon_chips` (the default) and `thought_cloud` draw one shared look in every skin (`ui/hud/need_bubble.rcss`, `#field-need-bubble`), the most urgent need first and biggest; the classic mode fixes `classic` ([ui.md](../../architecture/ui.md#field-status)) | `NeedBubbleOptionsTests.cpp`; `UserSettingsTests`; `mode_options_tests`; `OptionsTabsTests`; captures of each style in the four skins with 1, 2 and 4 needs | Improvement (option) |
+| Bubble style | One bubble drawn by each skin's art | Option `need_bubble_style` (Interface tab, `NeedBubbleStyleSetting`, saved in the user's settings): `classic` keeps the bubble above; `tidy_pill`, `balloon_chips` (the default) and `thought_cloud` draw one shared look in every skin (`ui/hud/need_bubble.rcss`, `#field-need-bubble`), the most urgent need first and biggest; each need moves as in the classic bubble, its pictures on the original's frames (`bubble.c: renderConditionBubble`), and an alert with one picture sways (they were still pictures until the testers' report of 2026-12-23); the classic mode fixes `classic` ([ui.md](../../architecture/ui.md#field-status)) | `NeedBubbleOptionsTests.cpp`; `NeedBubbleTests.cpp` ("every need keeps moving in the shared bubble styles, in every skin"); `UserSettingsTests`; `mode_options_tests`; `OptionsTabsTests`; captures of each style in the four skins with 1, 2 and 4 needs | Improvement (option) |
 | Bubble frames: it grows in 10, each need animates by the bubble's counter (the three "Z"s of sleep, the drop that falls for tiredness, the frames of food, toilet, wound and sickness), bursts at 51 and is not seen until 60 | `bubble.c: tickConditionBubble`, `renderConditionBubble` (`CONDITION_ICON_SLEEPY`, `CONDITION_TIRED_FRAME_U`/`_MY`, `CONDITION_HUNGRY_FRAMES`); `partner_impl.c: handleConditionBubble` (`CONDITION_BUBBLE_TIMER`). Measured in DuckStation: 180 vblanks per bubble, 150 on switching need; "Z" on frames 12, 17, 23 and 28 | `ui/hud/presenter.lua` counts the frames and `view.lua` publishes `frame-<n>`; the original skin draws it (`style.rcss`, `skin.yaml`). Before, only the first frame of each need appeared and the "Z" went down | `ui_tests`: "the need bubble plays the original's frames ..." | Same (without the 12-unit sway) |
 
 ## Need meters
@@ -1899,8 +1922,7 @@ Optional improvements, on by default, described in [the quality of life guide](.
 
 An optional improvement, on by default (it changes no rule; the original has no minimap): the setting
 `minimap_items` (`true` or `false`) is changed in the row "Items on minimap" of the
-Game tab of the in-game options, under "Island map" (the Interface tab, next to "Enemies on
-minimap", already fills the page at 1280x720); it applies at once and is
+Game tab of the in-game options; it applies at once and is
 saved in the user's settings (key `minimap_items`). Off, the minimap stays without them.
 
 What an item is: one of those lying on the map's ground that is picked up on walking over it (`item.c:
@@ -1919,12 +1941,12 @@ outside the disc's view is not painted. How it is drawn: [ui.md](../../architect
 
 ## World map
 
-An optional improvement, on by default (it changes no rule; the original has no map): the M key (L1 on the gamepad, the
-`world_map` action) opens a full-screen illustrated map where the player walks free (no menu, script, fade or open
+An optional improvement, on by default (it changes no rule; the original has no map): the M key (L1 on the gamepad,
+the `world_map` action) opens a full-screen illustrated map where the player walks free (no menu, script, fade or open
 window, like the pause menu). M closes it; Esc or Ctrl (cancel) go back one step at a time and close it at the end.
-While it is open the game stops (`PlaySession::paused`). The `world_map` setting (row "Island map" of the options; saved
-in the user's settings) turns the key off; off, M still closes an open map. It shows where to go and by which way; it
-moves nobody, save the existing "Go with" of the co-op game.
+While it is open the game stops (`PlaySession::paused`). The `world_map` setting (row "Island map" of the developer
+menu's [more options](#more-options); saved in the user's settings) turns the key off; off, M still closes an open
+map. It shows where to go and by which way; it moves nobody, save the existing "Go with" of the co-op game.
 
 What the map knows, its files and its rules are in [world_chart](../game/world_chart.md). The screen has two layers:
 
@@ -2019,12 +2041,11 @@ settings) applies at once; off, the original's exact pixels are seen. The why an
 
 ## 3D characters
 
-An optional improvement, on by default (it changes no rule): some maps draw characters as
-prerendered drawings of their depth layers, not as models. With the `model_characters` setting (row "3D
-characters" of the in-game options, "Graphics" tab; saved in the user's settings)
-the field leaves out those drawings and puts in their place the species' model with its rest animation; off, the
-original's drawings are seen. The console and the routes change it for the game with `model_characters("on")` /
-`model_characters("off")`.
+An optional improvement, on by default (it changes no rule): some maps draw characters as prerendered drawings of
+their depth layers, not as models. With the `model_characters` setting (row "3D characters" of the developer menu's
+[more options](#more-options); saved in the user's settings) the field leaves out those drawings and puts in their
+place the species' model with its rest animation; off, the original's drawings are seen. The console and the routes
+change it for the game with `model_characters("on")` / `model_characters("off")`.
 
 - **What the original does**: they are map objects (`overworld.c`: `loadMapObjects`, `calcMapObjectOrder`,
   `renderMapOverlays`, `buildMapOverlayPrim`), not part of the background. A long animation goes in two objects that take turns
@@ -2068,10 +2089,10 @@ original's drawings are seen. The console and the routes change it for the game 
 ## Widescreen pictures
 
 An optional improvement, on by default (it only changes the look): the `widescreen_pictures` setting (row "Widescreen
-pictures" of the "Graphics" tab; saved in the user's settings). dwe has no
-other aspect ratio option: the field and the battles already fill the window, so this option is the one that decides
-how the original's full-screen images, made for a 4:3 screen, look. Off, they look as in it:
-in its 4:3 frame, in the middle, over black.
+pictures" of the developer menu's [more options](#more-options); saved in the user's settings). dwe has no other
+aspect ratio option: the field and the battles already fill the window, so this option is the one that decides how the
+original's full-screen images, made for a 4:3 screen, look. Off, they look as in it: in its 4:3 frame, in the middle,
+over black.
 
 The full-screen images the game shows (the modern skin draws none: its title is a plain
 background):
@@ -2147,8 +2168,9 @@ and icons in `core/settings/StyleOptions.hpp`, and what is installed in `core/se
 `on_show` reads); Back from there returns to the game, and with the menu open it closes it. On the keyboard it is `Esc` (or `F10`) — the
 classic PC pause key, freed from `cancel`, which moved to `Ctrl` — and on the gamepad Select/Back. Where there is no pause
 menu (title, movies, interview, naming box, gym) or with another menu open it does nothing. Under the
-pause box the key of the device in use is read ("Esc Options" on keyboard, "Back Options" on gamepad)
-(`pause_box/logic.lua`).
+pause box the keys of the device in use are read ("P Continue  Esc Options" on keyboard, "Start Continue  Back Options"
+on gamepad) (`pause_box/logic.lua`). Where the options are shut under the pause (a battle, a script, another menu) the
+box names only the key that goes on (its `options` argument), and `settings` ends the pause and does nothing else.
 
 ### Tabs
 
@@ -2156,13 +2178,12 @@ The page is divided into four tabs; each row appears in only one:
 
 | Tab | Rows |
 |---|---|
-| Game | Walk with, Autosave, Island map, Items on minimap, Bulk trades, Long names, Optional partner name, Evolution requirements, Canonical stages, Status extras, Rare items, Quick battles, Game speed, Auto pause, Battle bits, Enemy life bars, Gym sessions, Battles without wait, Difficulty, Skip evolutions, Fast tallies, Frame big partners, Walk as Rookie, Stream effects, Space after names, Free exploration |
-| Graphics | Display, Vertical sync, Automatic quality, Render scale, Frame limit ([software mode](../../architecture/software-mode.md)), Smooth motion, HD scenery, Scenery quality, Antialiasing, Model textures, 3D characters, Widescreen pictures, Enhanced lighting, Vivid colors, Shadows, Chibi style, Weather, Seasons |
-| Sound | Music volume, Effects volume, Continuous music, Reverb |
-| Interface | Interface style, Interface scale, Language, Original-look text, Translated signs, Show minimap, Enemies on minimap, Digital time, Save notice, Several needs, Recruit bar, Shop extras, Remember the chart's place, Animated icons, Reduce flashes, Developer tools |
+| Game | Style, Island maps, Item icons, Weather effects, Card packs, Boosted techniques, Poop cleanup, Shop job, Battle bits, Roaming rares, Walk with, Autosave, Items on minimap, Evolution requirements, Canonical stages, Status extras, Rare items, Quick battles, Game speed, Auto pause, Enemy life bars, Gym sessions, Battles without wait, Difficulty, Battle system, Starting stance, Skip evolutions, Fast tallies, Frame big partners, Walk as Rookie, Stream effects, Random eligible evolution, Evolution timer info, Choose the egg after losing all lives, Extra toilets, Wild evolution, Co-op difficulty, Open to new players, Co-op exploration |
+| Graphics | Display, Vertical sync, Preset, Automatic quality, Render scale, Frame limit ([software mode](../../architecture/software-mode.md)), Smooth motion, HD scenery, Scenery quality, Antialiasing, Model textures, Enhanced lighting, Vivid colours, Shadows, Weather, Seasons |
+| Sound | Music volume, Effects volume |
+| Interface | Interface style, Interface scale, Language, ??text-font, Translated signs, Show minimap, Enemies on minimap, Digital time, Need bubble style, Need meters, Danger alert, Damage arrows, Show favourite food, Reduce flashes |
 
-Free exploration goes last in Game (decided by the coordinator, 2026-11-10): the tab opens with focus on its
-first row, so opening the options with Escape and confirming never turns it on by accident.
+The options that everyone has on are not here: the developer menu lists them ([more options](#more-options)).
 
 | What | Keyboard and mouse | Gamepad |
 |---|---|---|
@@ -2211,8 +2232,7 @@ game at once ("Closes the game.", `pause_menu.help.quit_title`). Back (Ctrl, Bac
 "Back" row) closes the page, sends `title_options_back` and the title returns to its menu with focus on "Options".
 
 All the rows work on the title. Those that only a game in progress applies (the yes/no ones of `game_options.lua` that
-`PlaySettingRoutes` handles: free exploration, island map, long names, smooth motion, translated signs, minimap
-items…) are saved by the game in the user's settings and published again (`TitleToggleOptions`, `publishGameToggles`,
+`PlaySettingRoutes` handles: status extras, smooth motion, translated signs, minimap items…) are saved by the game in the user's settings and published again (`TitleToggleOptions`, `publishGameToggles`,
 on the option router only while no game runs); the next game starts with them. The others (display, scale, skin, language, font, volumes, graphics, minimap)
 have the same handler as in game.
 
@@ -2286,7 +2306,7 @@ the steps sound evenly spread instead of crowding at the top. The `Master` contr
 | Music volume | Does not exist: music always plays at maximum (`sound.c`: `initializeMusic`, `SsSetMVol(127, 127)`) | Row "Music volume", 0–10 (10 by default = the original); `Music` bus, which also carries the movies' sound (`MovieScreen`) | `VolumeSettingTests.cpp` ("the options page's volume rows change the audio at once and save the steps", "the saved volumes reach the audio at start…"); `OptionsToggleRowsTests.cpp` ("the options page steps the music's and the effects' volumes from 0 to 10", original and modern skins); `UserSettingsTests.cpp` | Improvement (option) |
 | Effects volume | Does not exist: same as music | Row "Effects volume", 0–10; `Effects` bus: the game's effects and the menus' sounds | The same | Improvement (option) |
 | Stereo/mono | No option: the game never changes the sound library's mode | Always stereo; no mono row is added | — | Gap (no clear value) |
-| Reverb | The chip's, on at startup and forever (`sound.c`: `initializeMusic`, `STUDIO_B` at 0x7000) on tones with the reverb bit | Same by default ([audio, §7.4](../../architecture/audio.md#74-reverb)); row "Reverb" to turn it off: the command `reverb` (boolean) goes to `VolumeChanger`, which calls `Audio::setReverb` and saves it (`reverb: false`) | `VolumeSettingTests.cpp` ("the reverb starts on, as the original, and its row turns it off and saves it"); `reverb_tests.cpp`; `UserSettingsTests.cpp` | Same (option to remove it) |
+| Reverb | The chip's, on at startup and forever (`sound.c`: `initializeMusic`, `STUDIO_B` at 0x7000) on tones with the reverb bit | Same by default ([audio, §7.4](../../architecture/audio.md#74-reverb)); row "Reverb" of the developer menu's [more options](#more-options) to turn it off: the command `reverb` (boolean) goes to `VolumeChanger`, which calls `Audio::setReverb` and saves it (`reverb: false`) | `VolumeSettingTests.cpp` ("the reverb starts on, as the original, and its row turns it off and saves it"); `reverb_tests.cpp`; `UserSettingsTests.cpp` | Same (option to remove it) |
 
 ## Shadows, light and vivid colors
 
@@ -2607,7 +2627,9 @@ in the user's settings). The original has no window, and dwe goes on behind othe
 ([audio](../../architecture/audio.md)). With the option, when the window loses its focus (`platform::FocusLost`,
 SDL's focus lost) the next tick opens Start's pause box as if P (Start on a pad) were pressed
 (`PauseBox::focusLost`), wherever that pause is allowed (not on the title, over a movie, a naming box or a fade). It
-never ends a pause: coming back, the player presses P again. Test: `pause_box_tests.cpp` ("losing the focus…").
+never ends a pause: coming back, the player presses P or Esc (Start or Select on a pad), which the box names. If the
+player changes device while the game is paused, the box names the new one's. Tests: `pause_box_tests.cpp` ("losing the
+focus…", "the options' key ends a pause…") and `prompt_glyphs_tests.cpp` ("the pause box always names…").
 
 ## Battle bits
 
@@ -2646,14 +2668,14 @@ arrives from `PlaySession` (`EnemyHpBarsSetting`) at `BattleScreen::setEnemyHpBa
 
 An optional improvement, 1 by default (the original's): the `gym_sessions` setting (row "Gym sessions" of the options,
 from 1 to 5, in the Game tab of the pause menu's options and the title's, saved in the user's
-settings) arrives at `GymScreen::setSessions`; the rule is `GymBatch` (`gym_batch.hpp`).
+settings) arrives at `GymBatch::setSessions`; the rule is `GymBatch` (`gym_batch.hpp`), and its box `GymBatchBox`.
 
 | What | Original | dwe | Test | Status |
 |---|---|---|---|---|
 | One session per dialogue | The course machine asks (Normal / Roulette / Quit) and the script sets the course and the roulette (variables 254 and 246) and calls routine 7 (`script_interp.c`), which runs a single session; for another you have to talk again | Same with 1 (`GymScreen::startChosen`) | "at the original's one session a course never starts again" (`gym_batch_tests.cpp`) | Same |
 | Several sessions in a row | — | With 2 to 5, when a session the story started ends, its stats box closes and the field is free (no script, text, menu, battle or partner scene: poop, toilet, eating, praising, sleeping, evolution, death), the same course starts again with the same roulette, until the number is completed (`GymScreen::continueBatch`). Each session is one of the original: same gains, same time, same tiredness and whatever the partner does afterward | "a batch runs its course again each time the field is idle…", "a batch waits while something holds the field" | Improvement (option) |
-| Waiting for the partner | — | If between two sessions the partner shows a need the player can attend to (hunger, toilet, sleep, tiredness), the batch is not cut: it waits for the player to attend to it (feeding it, the poop or the toilet, sleeping, resting or an item) and goes on with the sessions that remain as soon as the need disappears and the field is free, as long as the player stays on the map and near the machine (`GymBatch::waitingForCare`). Tiredness counts as a need because it is what the training itself leaves: the batch waits for it to go down instead of training with it | "a hungry partner pauses a batch, which goes on once it is fed and the field is free", "a batch waiting for the partner stops on another map" | Improvement (option) |
-| Cutting the batch | — | The batch ends if the player cancels a session before the prize (cancelling during the stats count does not cut it), if they change maps, if the partner is sulking, injured or sick (states that are not fixed next to the machine), or if the player walks away from the machine: the first frame after each session marks where they are and going more than 500 units (5 cells, `GymBatchLeash`) away from there cuts the batch; there is room to feed or clean up next to it, not to go to another part of the map | "a cancel, a sulking, injured or sick partner or a walk away stops a batch for good", "each session marks again where the player stands" | Improvement (option) |
+| Asking about the partner | — | If between two sessions the partner shows a need (hungry, the toilet, sleepy), the batch asks in a box, once the field is free: "Your partner needs something. Keep training?", with the needs' names and the sessions run so far under it, starting on No. No (or cancel) ends the batch, so the player sees to the partner; Yes runs the rest, and that need is not asked about again in the batch, though another one is. Nothing starts under the question. While a notice that would cover it is up (the bag and scoop of the first pile), the question waits for it to go, up to 5 seconds (`GymBatchNoticeSeconds`). In co-op the box is only on the screen of the player who started the batch. Before, the batch waited without a word until the need was gone, and as a session costs an hour one nearly always showed after the first: it looked as if the option ran a single session (testers' report of 2026-12-23) | "a need between two sessions is asked about once, and training on finishes the batch", "the question waits for a free field, and seeing to the partner first ends the batch", "the question waits for the notice of the first pile, which comes up once the field is free", "a chain of notices does not hold the question back for ever, nor a stop at all", "a batch that asks stops on another map"; route `route-gym-batch.yaml` | Improvement (option) |
+| Cutting the batch | — | The batch ends if the player cancels a session before the prize (cancelling during the stats count does not cut it), if they change maps or if they walk away from the machine: the first frame after each session marks where they are and going more than 500 units (5 cells, `GymBatchLeash`) away from there cuts the batch. It also ends, and says so in a box with the reason and the sessions run ("Training stops: your partner can't go on. Tired. Sessions: 2 of 5"), if the partner is tired, sulking, injured or sick | "a partner that cannot train ends a batch, which knows how many sessions it ran", "a cancel or a walk away stops a batch for good", "each session marks again where the player stands"; route `route-gym-batch-tired.yaml` | Improvement (option) |
 | Console | — | `gym("<course>")` still runs a single session: only courses the story starts go in a batch | live | Improvement (option) |
 
 ## Battles without wait
@@ -2770,7 +2792,7 @@ other. Test: `WalkAsRookieTests.cpp`.
 An optional extra for streamers, off by default: the `stream_effects` setting (row "Stream effects" of the options'
 Game tab). While it is on and a game is played, the viewers of a stream vote on small effects for the partner, or pay
 for one, and the game shows the vote in a strip at the top left (the `stream_notice` document, with a look in each
-skin). The game opens no network connection and holds no account or key: the streamer's own chat bot (any tool that
+skin; while a menu is open it hides and the vote waits, so none ends unseen). The game opens no network connection and holds no account or key: the streamer's own chat bot (any tool that
 can append a line to a file, logged in with the streamer's own credentials) is the input.
 
 - **Folder.** `stream/` in the game's user data folder (next to `screenshots/`). The game creates `inbox.txt` and
@@ -2799,19 +2821,20 @@ can append a line to a file, logged in with the streamer's own credentials) is t
 Three optional improvements adapted from dw1horizon's evolution changes (MIT, credited in the package's third-party
 notices); the original has none of them.
 
-**Hold to cancel** (`hold_to_cancel_evolution`, row "Hold cancel to stop evolving", on by default). An evolution the
-hours chose (`EvolutionReason::Normal`, the rookie fallback included) is held back by `session::EvolutionAdapter`
-instead of applied: the scene starts with the old form and the evolution is committed when the cancel window closes
-(the camera's close-in and the burst up to `grow.from`, frame 0xCC), or when the scene ends or is skipped. The commit
-routes the partner's events at once (`EvolutionActions::commitHeld`) and the scene takes the `Evolved` that follows as its
-own, so a held evolution plays one scene, never a second one from the new form into itself. Holding cancel
-(Ctrl or Backspace on the keyboard, the pad's East) for 20 scene frames (about 1 s; it drains twice as fast when let go) fades to black over
-16 frames and ends the scene: the partner stays as it was and the hours' check pauses until it sleeps
-(`PartnerEvent::Slept`, a wake-up or a rebirth), so it can evolve after its next sleep. Story, item, praise-time and
-virus evolutions apply at once and cannot be stopped. Every scene starts with the cancel state cleared, so a cancel
-never leaves the next scene stuck. The `evolution_notice` document shows the prompt with the hold's bar. While the
-scene can be stopped, cancel only holds and `skip_evolution` answers to confirm. Off in co-op games. Tests:
-`EvolutionHoldTests.cpp` ("hold to cancel: …").
+**Hold to cancel** (`hold_to_cancel_evolution`, row "Hold cancel to stop evolving" of the developer menu's [more
+options](#more-options), on by default). An evolution the hours chose (`EvolutionReason::Normal`, the rookie fallback
+included) is held back by `session::EvolutionAdapter` instead of applied: the scene starts with the old form and the
+evolution is committed when the cancel window closes (the camera's close-in and the burst up to `grow.from`, frame
+0xCC), or when the scene ends or is skipped. The commit routes the partner's events at once
+(`EvolutionActions::commitHeld`) and the scene takes the `Evolved` that follows as its own, so a held evolution plays
+one scene, never a second one from the new form into itself. Holding cancel (Ctrl or Backspace on the keyboard, the
+pad's East) for 20 scene frames (about 1 s; it drains twice as fast when let go) fades to black over 16 frames and
+ends the scene: the partner stays as it was and the hours' check pauses until it sleeps (`PartnerEvent::Slept`, a
+wake-up or a rebirth), so it can evolve after its next sleep. Story, item, praise-time and virus evolutions apply at
+once and cannot be stopped. Every scene starts with the cancel state cleared, so a cancel never leaves the next scene
+stuck. The `evolution_notice` document shows the prompt with the hold's bar. While the scene can be stopped, cancel
+only holds and `skip_evolution` answers to confirm. Off in co-op games. Tests: `EvolutionHoldTests.cpp` ("hold to
+cancel: …").
 
 **Evolution timer info** (`evolution_timer_info`, row "Evolution timer info", on by default). The partner page shows the
 hours left to its level's check (`partner.evolution.hours_left`, `screens::evolutionHoursLeft`, never below 0: "Due
@@ -2874,14 +2897,14 @@ A tester could not talk to a character while standing next to it. Measured in th
 So, from the side or with your back to an NPC, less than a step away but not touching it, the original does not talk either: the walking
 collision stops the player up to one step before (running, 870 / 20 = 43.5 units).
 
-An optional improvement, off by default: the `generous_talk` setting (row "Generous talk range"
-Game tab, saved in the user's settings) reaches `game::field::Field::setGenerousTalk`. With it,
+An optional improvement, on by default: the `generous_talk` setting (row "Generous talk range" of the developer menu's
+[more options](#more-options), saved in the user's settings) reaches `game::field::Field::setGenerousTalk`. With it,
 on confirming (standing or walking) the player's square grows 45 on all sides (`GenerousTalkAround`: more than the
-43.5 step that the collision can leave, so next to an NPC you talk whichever way you face) and 100 toward where it faces
-instead of 50 (`GenerousTalkAhead`, double the original); and if the player's cell is not a confirm one, it looks at the
-cell 100 units ahead (`GenerousSignAhead`, one cell: the sign in front of them). Tests: "a confirm
-talks to an NPC the player's square reaches, 50 further the way it faces" and "with the generous talk range a confirm
-reads the sign's cell in front of the player" (`NpcTalkTests.cpp`).
+43.5 step that the collision can leave, so next to an NPC you talk whichever way you face) and 100 toward where it
+faces instead of 50 (`GenerousTalkAhead`, double the original); and if the player's cell is not a confirm one, it
+looks at the cell 100 units ahead (`GenerousSignAhead`, one cell: the sign in front of them). Tests: "a confirm talks
+to an NPC the player's square reaches, 50 further the way it faces" and "with the generous talk range a confirm reads
+the sign's cell in front of the player" (`NpcTalkTests.cpp`).
 
 The improvement only reaches what the original does not: first the NPC within the original's reach, then the confirm cell under
 the player, then the one ahead and at the end the NPCs only the wide reach touches (`Field::touchNpcs`,
@@ -2897,8 +2920,8 @@ the improvement, the cell under the player wins as in the original.
 
 ## Online rooms
 
-"Multiplayer" in the title menu opens the **Multiplayer** hub (`ui/online_hub`): Online versus, Co-op (Search rooms),
-Profile and Back, over a card with the player's online name, icon and versus record. Co-op leads to **Search rooms**
+"Online adventure" in the title menu opens the **Online adventure** hub (`ui/online_hub`): Co-op (Search rooms), Profile
+and Back (the battles between two players have their own entry in the title menu), over a card with the player's online name, icon and versus record. Co-op leads to **Search rooms**
 (`ui/online_rooms`), and from there the **Room** lobby (`ui/online_room`). Every one is its own document, read only
 through the UI API's `online` namespace ([UI API](../../modding/ui-api.md)), with a look of its own in each skin; the
 co-op lobby that lived inside the main menu is now these screens.
@@ -3008,8 +3031,8 @@ two players' trade, two guests included. Tests: `packages/game/coop/tests/trade_
 
 ## Online versus
 
-"Online versus" appears in the title menu (with the modern skin it is its own row;
-with the original, "Battle Mode" asks whether to play it). The original's versus was two gamepads on one console; here it is
+The online versus is "1-on-1 battles" in the title menu, a row of its own in every skin (with the original look it
+asks first, saying what it is and that it is online). The original's versus was two gamepads on one console; here it is
 two machines: each player brings the partners they registered in their game's registration machine, and the battle
 runs on both at once in lockstep ([versus](../game/versus.md), [net](../engine/net.md)). The title
 demo does not change: it uses no network.

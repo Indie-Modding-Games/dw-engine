@@ -19,6 +19,9 @@ public:
   NpcWalk(scene::World& world, NpcRoster& roster, NpcTalk& talk, NpcRules rules,
           float frameSeconds);
 
+  // The player enters a map: its enemies do not notice him until he moved freely there for the
+  // rules' arrivalGraceSeconds, counted once the map has faded in.
+  void enterMap() { freeSeconds_ = 0.0F; }
   // Starts a tick of every NPC's transform, so it is drawn between this tick's start and end.
   void beginTick();
   // One tick of every NPC: its waypoint path, its move with the collision of the map and the other
@@ -48,6 +51,7 @@ private:
   NpcTalk* talk_;
   NpcRules rules_;
   float frameSeconds_;
+  float freeSeconds_ = 0.0F;
 };
 
 } // namespace dwe::game::field
