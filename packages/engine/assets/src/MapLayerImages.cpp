@@ -219,8 +219,8 @@ core::Result<void> checkSheets(const MapLayerImages& images) {
   const auto scale = static_cast<float>(images.scale);
   for (const MapPiece& piece : images.layers.pieces) {
     const glm::vec2 from = piece.from.value_or(piece.position);
-    const glm::vec2 end =
-        (from + piece.size * glm::vec2{static_cast<float>(piece.frames), 1.0F}) * scale;
+    const glm::ivec2 cells{piece.columns, (piece.frames + piece.columns - 1) / piece.columns};
+    const glm::vec2 end = (from + piece.size * glm::vec2{cells}) * scale;
     for (const std::string& name : piece.picture) {
       if (name.empty()) {
         continue;

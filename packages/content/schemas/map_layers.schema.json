@@ -564,6 +564,17 @@
           "maximum": 64,
           "description": "The frames of a turn, side by side in the sheet."
         },
+        "columns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64,
+          "description": "How many frames the sheet has in a row; the next ones follow in the row below. All in one row without it."
+        },
+        "faces": {
+          "type": "string",
+          "minLength": 1,
+          "description": "With a turn whose frames are the directions it looks, clockwise: the name a story patch's faces table gives its degrees by. It turns there and stays, and goes round while there is nothing to face."
+        },
         "trigger": {
           "type": "integer",
           "minimum": 0,

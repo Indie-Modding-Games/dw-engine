@@ -61,6 +61,7 @@ dwe_add_module(render
         src/MapWaterShore.cpp
         src/map/WaterNoise.cpp
         src/map/WaterWaves.cpp
+        src/map/MapFacings.cpp
         src/map/MapPieceState.cpp
         src/map/MapPipelines.cpp
         src/map/MapQuads.cpp

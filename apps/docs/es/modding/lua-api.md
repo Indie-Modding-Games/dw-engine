@@ -26,6 +26,9 @@ juego le publica. Cómo está hecho por dentro (sandbox, presupuestos, registro 
 >
 > **Versión 1.9.0 (2026-12-24).** Sin órdenes nuevas: es la versión que pide un paquete cuyos mapas son
 > [imágenes terminadas](packs.md#imágenes-terminadas). Un mod escrito para la 1.8 sigue funcionando.
+>
+> **Versión 1.10.0 (2026-12-25).** Llegan las [piezas que miran a un lugar](story.md#piezas-que-miran-a-un-lugar), con
+> `story.hours` y `story.shows_facing`. Un mod escrito para la 1.9 sigue funcionando.
 
 ## El script de entrada
 
@@ -96,7 +99,7 @@ Esta parte la escribe el test `the Lua API page lists every game event and story
 `DWE_WRITE_API_DOC=1` la reescribe.
 
 <!-- api-lua:generated -->
-Versión de la API: **1.9.0**. Tabla de cada evento: versión 1.
+Versión de la API: **1.10.0**. Tabla de cada evento: versión 1.
 
 | Evento | Campos de la tabla, además de `version` |
 |---|---|

@@ -1,4 +1,3 @@
-#include <map/MapLayeredMotion.hpp>
 #include <map/MapLayeredPieces.hpp>
 
 #include <algorithm>
@@ -19,6 +18,10 @@ float depthOf(const assets::MapPiece& piece, glm::vec2 carried, const MapCamera&
     }
   }
   return std::clamp(depth, MapNearClip, MapFarClip);
+}
+
+bool holds(glm::vec2 from, glm::vec2 to, glm::vec2 point) {
+  return point.x >= from.x && point.y >= from.y && point.x < to.x && point.y < to.y;
 }
 
 } // namespace
@@ -76,8 +79,8 @@ void MapLayeredPieces::addFrame(const Piece& piece, const MapCamera& camera, boo
                                 std::int32_t frame, glm::vec2 tint) {
   const glm::vec2 first = piece.piece.position + piece.carried;
   const glm::vec2 size = piece.piece.size;
-  const glm::vec2 uvFirst =
-      piece.uvFrom + (glm::vec2{size.x * static_cast<float>(frame), 0.0F} * piece.uvScale);
+  const glm::ivec2 cell{frame % piece.piece.columns, frame / piece.piece.columns};
+  const glm::vec2 uvFirst = piece.uvFrom + (size * glm::vec2{cell} * piece.uvScale);
   const glm::vec2 gone = living ? piece.state.moved(piece.piece) : glm::vec2{0.0F};
   const auto vertex = [&](glm::vec2 at) {
     const glm::vec2 rest = first + (at * size);
@@ -103,8 +106,16 @@ void MapLayeredPieces::addFrame(const Piece& piece, const MapCamera& camera, boo
   }
 }
 
-void MapLayeredPieces::add(const Piece& piece, const MapCamera& camera, float shade, bool living) {
-  const TurnFrame turn = living ? turnFrame(piece.piece, piece.state.seconds) : TurnFrame{};
+void MapLayeredPieces::nameFacings(MapFacings& facings) const {
+  for (const Piece& piece : pieces_) {
+    if (!piece.piece.faces.empty()) {
+      facings.show(piece.piece.faces, piece.piece.speed);
+    }
+  }
+}
+
+void MapLayeredPieces::add(const Piece& piece, const MapCamera& camera, const TurnFrame& turn,
+                           float shade, bool living) {
   const float seen = living ? 1.0F - piece.state.gone : 1.0F;
   addFrame(piece, camera, living, turn.frame, {shade, seen});
   if (turn.nextOpacity > 0.0F) {
@@ -114,7 +125,7 @@ void MapLayeredPieces::add(const Piece& piece, const MapCamera& camera, float sh
 
 void MapLayeredPieces::draw(DrawContext& context, const MapCamera& camera,
                             const MapLayeredPipelines& pipelines, const LayeredPush& push,
-                            float shade, bool living) {
+                            MapFacings& facings, float shade, bool living) {
   quads_.clear();
   sort(camera);
   const glm::vec2 seenFrom = camera.scroll();
@@ -125,7 +136,13 @@ void MapLayeredPieces::draw(DrawContext& context, const MapCamera& camera,
     const glm::vec2 last = corner + piece.piece.size + piece.reach;
     if (piece.shown && last.x > seenFrom.x && last.y > seenFrom.y && first.x < seenTo.x &&
         first.y < seenTo.y) {
-      add(piece, camera, shade, living);
+      TurnFrame turn = living ? turnFrame(piece.piece, piece.state.seconds) : TurnFrame{};
+      if (!piece.piece.faces.empty()) {
+        turn = facingFrame(piece.piece, facings.turns(piece.piece.faces));
+        facings.view(piece.piece.faces,
+                     holds(seenFrom, seenTo, corner + (piece.piece.size * 0.5F)));
+      }
+      add(piece, camera, turn, shade, living);
     }
   }
   quads_.draw(context, pipelines.pieces, push);

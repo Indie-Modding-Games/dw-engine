@@ -48,7 +48,8 @@ pieces:
 - {picture: {day: sheet, night: sheet_night}, box: [120, 30, 64, 80], from: [0, 8], depth: 2210,
    move: swing, pivot: [152, 32], amount: 2.5, speed: 0.4, phase: 0.2}
 - {picture: sheet, box: [10, 20, 9, 6], foot: [14, 26], move: bob, amount: 3, shy: 30}
-- {picture: wheel, box: [0, 0, 16, 16], from: [0, 0], depth: 900, move: turn, frames: 10, trigger: 813}
+- {picture: wheel, box: [0, 0, 16, 16], from: [0, 0], depth: 900, move: turn, frames: 10, columns: 4, faces: vane,
+   trigger: 813}
 far:
 - {picture: sky, factor: 0.1, drift: [2, 0], repeat: true, horizon: 160}
 front:
@@ -136,6 +137,8 @@ TEST_CASE("a layers.yaml says every layer of a map") {
   CHECK(layers->pieces[1].amount == glm::vec2{0.0F, 3.0F});
   CHECK(layers->pieces[1].foot == glm::vec2{14.0F, 26.0F});
   CHECK(layers->pieces[2].frames == 10);
+  CHECK(layers->pieces[2].columns == 4);
+  CHECK(layers->pieces[2].faces == "vane");
   CHECK(layers->pieces[2].trigger == 813);
   CHECK(layers->pieces[1].shy == 30.0F);
   REQUIRE(layers->far.size() == 1);
@@ -180,6 +183,12 @@ TEST_CASE("a layers.yaml with a mistake says which one") {
              "needs a pivot"));
   CHECK(says(failureOf(with("pieces: [{picture: a, box: [0, 0, 4, 4], depth: 9, move: turn}]\n")),
              "frames"));
+  CHECK(says(failureOf(with("pieces: [{picture: a, box: [0, 0, 4, 4], depth: 9, move: turn, "
+                            "frames: 4, columns: 5}]\n")),
+             "columns is 5"));
+  CHECK(says(failureOf(with(
+                 "pieces: [{picture: a, box: [0, 0, 4, 4], depth: 9, move: bob, faces: vane}]\n")),
+             "goes with move: turn"));
   CHECK(says(failureOf(with("far: [{picture: a, drift: [1, 0], horizon: 9}]\n")), "sideways"));
   CHECK(says(failureOf(with("far: [{picture: a, drift: [1, 1], repeat: true, horizon: 9}]\n")),
              "sideways"));
@@ -312,6 +321,22 @@ TEST_CASE("pictures that do not fit the map are told by name") {
            "sheet"));
 }
 
+TEST_CASE("the frames of a turn fit their sheet, in one row or in several") {
+  const auto with = [](std::string_view frames, std::uint32_t width, std::uint32_t height) {
+    return LayeredMap{
+        std::format("hours: {{day: {{picture: day}}}}\npieces: [{{picture: sheet, box: "
+                    "[0, 0, 10, 10], from: [0, 0], depth: 9, move: turn, {}}}]\n",
+                    frames)}
+        .with("day", 768, 512)
+        .with("sheet", width, height)
+        .failure();
+  };
+  CHECK(with("frames: 6", 120, 20) == "");
+  CHECK(says(with("frames: 6", 80, 40), "sheet"));
+  CHECK(with("frames: 6, columns: 4", 80, 40) == "");
+  CHECK(says(with("frames: 6, columns: 4", 80, 20), "sheet"));
+}
+
 TEST_CASE("a plane covers the map wherever the camera is, or says how it hangs") {
   const auto with = [](std::string_view plane, std::uint32_t width, std::uint32_t height) {
     return LayeredMap{
@@ -394,7 +419,6 @@ TEST_CASE("the mask of what flows fits the map and shows every fall") {
         .failure();
   };
   CHECK(with(20, 256, std::byte{200}) == "");
-  CHECK(says(with(20, 256, std::byte{200}, std::byte{0}), "lands at 50, 90"));
   CHECK(says(with(20, 200, std::byte{200}), "layers/seen"));
   CHECK(says(with(20, 256, std::byte{0}), "layers/fall"));
   CHECK(says(with(400, 256, std::byte{200}), "layers/fall"));

@@ -87,4 +87,9 @@ private:
   bool running_ = true;
 };
 
+// Whole minutes since year 0, day 0 at midnight.
+[[nodiscard]] inline std::int64_t elapsedMinutes(const GameClock& clock) {
+  return clock.elapsedFrames() / clock.rules().framesPerMinute;
+}
+
 } // namespace dwe::ruleset

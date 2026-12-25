@@ -56,6 +56,9 @@ inline constexpr std::string_view StoryNamespace = "story";
 inline constexpr std::string_view StoryPatchFolder = "story/patches/";
 inline constexpr std::string_view StoryPatchSections = "sections";
 inline constexpr std::string_view StoryPatchRewrites = "rewrites";
+// Its `faces` table gives, by name, functions of the degrees the maps' pieces of that name look
+// (assets::MapPiece::faces).
+inline constexpr std::string_view StoryPatchFaces = "faces";
 
 // Spelled here because the runtime never depends on formats; a session test checks them against
 // the emitter's names (story_api_names.hpp).

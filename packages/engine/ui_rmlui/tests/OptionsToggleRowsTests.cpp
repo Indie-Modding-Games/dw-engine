@@ -266,4 +266,19 @@ TEST_CASE("the options page steps the music's and the effects' volumes from 0 to
   }
 }
 
+TEST_CASE("every skin has the nature volume beside the other two, at seven until chosen") {
+  for (const std::string_view skin : {"original", "modern", "pixel", "devvago"}) {
+    CAPTURE(skin);
+    Screen screen{"pause_menu", "es"};
+    screen.skin(skin);
+    openOnOptions(screen);
+    showTab(screen, "sound");
+    CHECK(screen.ui->elementText(Menu, "nature-volume-label") == "Volumen de naturaleza");
+    CHECK(screen.ui->elementText(Menu, "nature-volume-value") == "7");
+    std::ignore = screen.ui->takeCommands();
+    adjust(screen, "nature-volume", -1);
+    CHECK(sent(screen.ui->takeCommands(), "nature_volume", UiValue{6.0}));
+  }
+}
+
 } // namespace dwe::ui::optionstest

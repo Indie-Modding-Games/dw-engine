@@ -118,7 +118,7 @@ int readValue(lua_State* state) {
 struct KeysRead {
   int module;
   std::span<const ApiValue> path;
-  std::vector<std::int64_t> keys;
+  FunctionKeys keys;
 };
 
 int readFunctionKeys(lua_State* state) {
@@ -129,8 +129,11 @@ int readFunctionKeys(lua_State* state) {
   }
   lua_pushnil(state);
   while (lua_next(state, -2) != 0) {
-    if (lua_isinteger(state, -2) != 0 && lua_type(state, -1) == LUA_TFUNCTION) {
-      read->keys.push_back(lua_tointeger(state, -2));
+    const bool function = lua_type(state, -1) == LUA_TFUNCTION;
+    if (function && lua_isinteger(state, -2) != 0) {
+      read->keys.numbers.push_back(lua_tointeger(state, -2));
+    } else if (function && lua_type(state, -2) == LUA_TSTRING) {
+      read->keys.names.emplace_back(lua_tostring(state, -2));
     }
     lua_pop(state, 1);
   }
@@ -256,16 +259,26 @@ core::Result<ApiValue> ScriptModule::value(std::span<const ApiValue> path) const
   return std::move(read.value);
 }
 
-core::Result<std::vector<std::int64_t>>
-ScriptModule::functionKeys(std::span<const ApiValue> path) const {
+core::Result<FunctionKeys> ScriptModule::functionsAt(std::span<const ApiValue> path) const {
   DWE_ASSERT(reference_ != LUA_NOREF);
   KeysRead read{.module = reference_, .path = path, .keys = {}};
   const detail::CallScope scope{*vm_, vm_->mods[mod_].memoryOwner};
   if (auto done = detail::runProtected(vm_->state(), readFunctionKeys, &read); !done) {
     return std::unexpected{done.error()};
   }
-  std::ranges::sort(read.keys);
+  std::ranges::sort(read.keys.numbers);
+  std::ranges::sort(read.keys.names);
   return std::move(read.keys);
+}
+
+core::Result<std::vector<std::int64_t>>
+ScriptModule::functionKeys(std::span<const ApiValue> path) const {
+  return functionsAt(path).transform([](FunctionKeys keys) { return std::move(keys.numbers); });
+}
+
+core::Result<std::vector<std::string>>
+ScriptModule::functionNames(std::span<const ApiValue> path) const {
+  return functionsAt(path).transform([](FunctionKeys keys) { return std::move(keys.names); });
 }
 
 ScriptCoroutine::ScriptCoroutine(detail::VmState& vm, std::size_t mod, int reference,

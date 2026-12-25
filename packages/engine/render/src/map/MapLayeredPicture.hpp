@@ -33,6 +33,7 @@ public:
                           const MapCamera& camera);
   void release() {
     scene_.release();
+    living_->facings.hide();
     flowed_ = false;
   }
 
@@ -63,7 +64,7 @@ private:
     return living_->look.living ? std::optional{seconds_} : std::nullopt;
   }
 
-  const MapLiving* living_;
+  MapLiving* living_;
   MapLayeredPipelines pipelines_;
   MapLayeredScene scene_;
   MapLayeredQuads quads_;

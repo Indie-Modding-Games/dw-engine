@@ -133,12 +133,13 @@ cuando las necesita, cada pocos milisegundos).
 - **Formato interno:** `float` estéreo a 48 kHz (la frecuencia del Opus cocinado y la que se pide al dispositivo). La
   suma se hace en `float` y la salida se recorta a [−1, 1]. El chip del original también satura (16 bits), así que un
   recorte duro es lo fiel; no se añade compresor.
-- **Buses:** `Music` y `Effects`, más el maestro. La ganancia de una voz es
-  `ganancia de la voz × volumen de su bus × volumen maestro`. Los volúmenes que recibe `audio` son lineales, de 0 a 1
+- **Buses:** `Music`, `Effects` y `Nature` (el [ambiente de los mapas](../modules/game/ambience.md)), más el maestro. La ganancia de una voz es
+  `ganancia de la voz × volumen de su bus × volumen maestro`; la naturaleza sube 6 dB (`NatureLift`). Los volúmenes que recibe `audio` son lineales, de 0 a 1
   (se limitan a ese rango). La curva que va del deslizador de opciones a esa ganancia es la de Q5 (`volumeGain` de
   `apps/game/src/core/settings/VolumeSetting.hpp`: el paso de 0 a 10 al cuadrado).
 - **Panorama:** de −1 (izquierda) a 1 (derecha), por voz. Un clip mono usa potencia constante (Q4: −3 dB por lado
   en el centro, como TinySoundFont); uno estéreo, balance (los dos lados enteros en el centro).
+  El panorama y la ganancia de una voz que suena cambian con `setPan` y `setGain`, en rampas de 10 ms como mucho.
 - **Remuestreo:** cada voz avanza con paso `frecuencia del clip / 48 000 × tono`, con interpolación lineal. Los
   efectos cocinados ya vienen a 48 kHz (paso 1); los WAV del camino de desarrollo van de 2 756 a 44 100 Hz.
 - **Bucles:** una voz con bucle vuelve a `loop.start` al llegar a `loop.start + loop.length` hasta que se la para;

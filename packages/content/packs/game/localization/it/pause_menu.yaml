@@ -79,6 +79,7 @@ autosave: "Autosalvataggio"
 # (the original's level, the default). The music includes the movies' sound.
 music_volume: "Volume musica"
 effects_volume: "Volume effetti"
+nature_volume: "Volume natura"
 # Digital time: the game time as HH:MM in a small box under the field's clock (on by default).
 digital_time: "Ora digitale"
 # Bulk trades: the item trader and the card shop's packs ask how many at once (on by default).
@@ -331,6 +332,7 @@ generous_talk: "Dialogo a distanza"
 # Extra toilets: a few more toilet booths where the partner can go (off by default).
 extra_toilets: "Bagni extra"
 poop_cleanup: "Pulizia cacca"
+island_nature: "Suoni dell'isola"
 angemon_event_zone: "Angemon al pianterreno"
 whamon_in_water: "Whamon in acqua"
 boosted_techniques: "Tecniche potenziate"
@@ -390,6 +392,7 @@ help.choose_egg_after_lives_lost: "Quando il partner perde tutte le vite, scegli
 help.generous_talk: "Parla con i personaggi e leggi i cartelli da un po' più lontano, in qualsiasi direzione guardi. L'originale ti vuole più vicino."
 help.extra_toilets: "Aggiunge qualche bagno in più, come quello vicino al cartello della palestra. Mettiti davanti quando il partner deve andare. L'originale ha solo i suoi bagni."
 help.poop_cleanup: "Raccogli la cacca del partner con Sacchetto e paletta e svuotala nei cestini per punti di accudimento, premi e traguardi. No è l'originale, dove nessuno la raccoglie."
+help.island_nature: "Uccelli, acqua e vento sulle mappe dell'isola. Disattivato è l'originale, senza quei suoni. I luoghi nuovi conservano i loro."
 help.angemon_event_zone: "Una volta liberata la luce di Angemon, il suo evento inizia al pianterreno del Santuario del ghiaccio da qualunque parte torni. L'originale lo avvia solo dalle scale della botola."
 help.whamon_in_water: "Prima dell'evento di Ogremon, Whamon aspetta in acqua vicino alla riva della Grotta spiaggia segreta, dove ci parli. L'originale lo lascia lontano, fuori vista."
 help.boosted_techniques: "Ogni specie ha una tecnica in cui eccelle. Quando il partner la conosce, colpisce il 25% più forte e costa il 25% di MP in meno. L'originale non ha tecniche così."
@@ -428,6 +431,7 @@ help.weather: "Pioggia, temporali, neve, nebbia, vento, nuvole e sole sulle mapp
 help.seasons: "Primavera, estate, autunno e inverno colorano l'esterno ogni pochi giorni."
 help.music_volume: "Volume della musica e dell'audio dei filmati. 10 è il livello originale."
 help.effects_volume: "Volume degli effetti e dei suoni dei menu. 10 è il livello originale."
+help.nature_volume: "Volume degli uccelli, dell'acqua e del vento di ogni luogo. 0 li spegne."
 help.continuous_music: "Se la mappa successiva ha la canzone già in corso, continua invece di ricominciare."
 help.reverb: "L'eco ambientale del chip sonoro su musica ed effetti, come l'originale. No: tutto suona asciutto."
 help.ui_skin: "L'aspetto dei menu e dell'HUD: quello originale, o un altro stile come la pixel art."

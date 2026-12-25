@@ -2,12 +2,14 @@
 
 #include <CoreMath.hpp>
 #include <MapCamera.hpp>
+#include <MapFacings.hpp>
 #include <MapLayerInstances.hpp>
 #include <MapLayeredTextures.hpp>
 #include <MapLayers.hpp>
 #include <MapSwitches.hpp>
 #include <RenderDrawer.hpp>
 
+#include <map/MapLayeredMotion.hpp>
 #include <map/MapLayeredPipelines.hpp>
 #include <map/MapLayeredPush.hpp>
 #include <map/MapLayeredQuads.hpp>
@@ -31,9 +33,11 @@ public:
   void follow(const MapLayerInstances& objects);
   // Moves on; `player` is a background pixel.
   void update(double seconds, glm::vec2 player, const MapSwitches& switches);
+  // Tells which of them face where the story says.
+  void nameFacings(MapFacings& facings) const;
   // At rest, or where the last update left them.
   void draw(DrawContext& context, const MapCamera& camera, const MapLayeredPipelines& pipelines,
-            const LayeredPush& push, float shade, bool living);
+            const LayeredPush& push, MapFacings& facings, float shade, bool living);
 
 private:
   struct Piece {
@@ -53,7 +57,8 @@ private:
 
   // Puts them from far to near again when one that stands on the ground was moved.
   void sort(const MapCamera& camera);
-  void add(const Piece& piece, const MapCamera& camera, float shade, bool living);
+  void add(const Piece& piece, const MapCamera& camera, const TurnFrame& turn, float shade,
+           bool living);
   // Adds the piece showing one frame of its sheet.
   void addFrame(const Piece& piece, const MapCamera& camera, bool living, std::int32_t frame,
                 glm::vec2 tint);

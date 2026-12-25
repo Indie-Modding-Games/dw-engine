@@ -12,8 +12,8 @@ float volumeGain(int step) {
   return share * share;
 }
 
-int volumeStep(std::optional<int> saved) {
-  return std::clamp(saved.value_or(VolumeSteps), 0, VolumeSteps);
+int volumeStep(std::optional<int> saved, int fallback) {
+  return std::clamp(saved.value_or(fallback), 0, VolumeSteps);
 }
 
 VolumeChanger::VolumeChanger(UserSettings& settings,
@@ -33,12 +33,13 @@ void VolumeChanger::changeReverb(const ui::UiValue& value, ui::Ui& ui) {
   publish(ui);
 }
 
-void VolumeChanger::changeStep(std::optional<int>& saved, const ui::UiValue& value, ui::Ui& ui) {
+void VolumeChanger::changeStep(std::optional<int>& saved, const ui::UiValue& value, ui::Ui& ui,
+                               int fallback) {
   if (const double* number = std::get_if<double>(&value);
       number != nullptr && std::isfinite(*number)) {
     const int step =
         static_cast<int>(std::clamp(std::round(*number), 0.0, static_cast<double>(VolumeSteps)));
-    if (step != volumeStep(saved)) {
+    if (step != volumeStep(saved, fallback)) {
       saved = step;
       apply();
       if (settingsFile_) {
@@ -52,12 +53,14 @@ void VolumeChanger::changeStep(std::optional<int>& saved, const ui::UiValue& val
 void VolumeChanger::publish(ui::UiFrame& ui) const {
   ui.setSetting(MusicVolumeSetting, static_cast<double>(musicStep()));
   ui.setSetting(EffectsVolumeSetting, static_cast<double>(effectsStep()));
+  ui.setSetting(NatureVolumeSetting, static_cast<double>(natureStep()));
   ui.setSetting(ReverbSetting, reverb());
 }
 
 void VolumeChanger::apply() {
   audio_->setVolume(audio::VolumeControl::Music, volumeGain(musicStep()));
   audio_->setVolume(audio::VolumeControl::Effects, volumeGain(effectsStep()));
+  audio_->setVolume(audio::VolumeControl::Nature, volumeGain(natureStep()));
   if (audio_->reverb() != reverb()) {
     audio_->setReverb(reverb());
   }

@@ -31,6 +31,8 @@ struct ToolOptions {
   // A line per logic tick of where the characters and the fighters stand (--trace <file>,
   // state_trace.hpp), to compare a run with the original's.
   std::optional<std::filesystem::path> trace;
+  // Writes the game's mix to a WAV file instead of the sound device (--audio-capture <file.wav>).
+  std::optional<std::filesystem::path> audioCapture;
   // Where the debug control channel listens (--control <path> or tcp:<port>, remote_control.hpp,
   // control_socket.hpp), and whether the logic waits paused for it before its first tick
   // (--control-paused).

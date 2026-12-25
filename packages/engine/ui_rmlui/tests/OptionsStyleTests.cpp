@@ -22,6 +22,7 @@ const std::vector<StyleRow>& styleRows() {
   static const std::vector<StyleRow> rows{
       {.setting = "map_art", .classic = std::string{"classic"}, .retail = std::string{"retail"}},
       {.setting = "item_art", .classic = std::string{"classic"}, .retail = std::string{"retail"}},
+      {.setting = "island_nature", .classic = false, .retail = true},
       {.setting = "weather_effects", .classic = false, .retail = true},
       {.setting = "card_shop", .classic = false, .retail = true},
       {.setting = "boosted_techniques", .classic = false, .retail = true},

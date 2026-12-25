@@ -90,6 +90,7 @@ inline constexpr auto GameToggles = std::to_array<GameToggle>({
     {contract::OptionId::ShopJobBar, &HudSettings::shopJobBar, true},
     {contract::OptionId::NameSpacing, &UiSettings::nameSpacing, true},
     {contract::OptionId::ReduceFlashes, &UiSettings::reduceFlashes, false},
+    {contract::OptionId::IslandNature, &UiSettings::islandNature, true},
 });
 
 // The on/off options the UI applies by itself, at the title and in a game alike (the documents

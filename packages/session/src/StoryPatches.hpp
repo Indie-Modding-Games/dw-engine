@@ -47,6 +47,8 @@ public:
   [[nodiscard]] const script::ScriptModule* find(game::story::SectionRef section);
   // The patch whose rewrite takes the place of the module's section, if any.
   [[nodiscard]] const script::ScriptModule* findRewrite(game::story::SectionRef section);
+  // The patch that says where `name` faces: the top one with that function in its `faces`.
+  [[nodiscard]] const script::ScriptModule* findFacing(std::string_view name);
   // The name of the patch that runs a section: the top `sections` patch, else the rewrite.
   [[nodiscard]] std::optional<std::string> nameOf(game::story::SectionRef section);
   [[nodiscard]] std::size_t size() const { return patches_.size(); }
@@ -57,6 +59,8 @@ private:
   struct Patch {
     script::ScriptModule module;
     std::uint16_t script = 0;
+    // What its `faces` says where to look.
+    std::vector<std::string> faces;
   };
   using SectionKey = std::pair<std::uint16_t, std::uint16_t>;
 

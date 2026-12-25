@@ -31,6 +31,7 @@
 #include <vector>
 
 #include "Composition.hpp"
+#include "ambience/NatureAmbience.hpp"
 #include "battle/screen/BattleScreen.hpp"
 #include "battle_ground.hpp"
 #include "boss_arrival_scene.hpp"
@@ -112,7 +113,15 @@ constexpr std::array PlayOptions{
     PlayOption{.setting = CardShopSetting, .saved = &RuleSettings::cardShop, .fallback = true},
     PlayOption{.setting = FairTradesSetting, .saved = &RuleSettings::fairTrades, .fallback = true},
     PlayOption{.setting = WildEvolutionSetting, .saved = &RuleSettings::wildEvolution},
-    PlayOption{.setting = ReduceFlashesSetting, .saved = &UiSettings::reduceFlashes}};
+    PlayOption{.setting = ReduceFlashesSetting, .saved = &UiSettings::reduceFlashes},
+    PlayOption{
+        .setting = IslandNatureSetting, .saved = &UiSettings::islandNature, .fallback = true}};
+
+void applyIslandNature(const PlayParts& parts, bool on) {
+  if (parts.venues.natureAmbience != nullptr) {
+    parts.venues.natureAmbience->setIslandMaps(on);
+  }
+}
 
 // Reduce flashes: the storm's lightning swells softly and the techniques' whole-screen flashes are
 // dimmed.
@@ -235,6 +244,7 @@ void applyPlayOptions(PlayParts& parts) {
       settings.tweaks.frameTallPartner.value_or(false));
   parts.field.walkAsRookie.setOn(settings.tweaks.walkAsRookie.value_or(false));
   applyReduceFlashes(parts, settings.ui.reduceFlashes.value_or(false));
+  applyIslandNature(parts, settings.ui.islandNature.value_or(true));
   parts.core.scene->parts().maps.mapEntry.setArt(mapArtOf(settings.ui.mapArt));
   parts.core.scene->parts().maps.props.showExtraToilets();
   if (parts.core.game.systems.raising.poopCare != nullptr) {

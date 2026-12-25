@@ -12,6 +12,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <vector>
 
 using dwe::assets::Image;
 using dwe::assets::MapWater;
@@ -162,6 +163,32 @@ TEST_CASE("each wave arrives once, by the shore nearest to the player") {
   CHECK(met >= 9);
   waves.update(110.0, 110.0, {0.0F, 0.0F});
   CHECK(waves.arrivals().empty());
+}
+
+TEST_CASE("the waves told ahead are those that arrive") {
+  MapWater sea;
+  sea.kind = MapWaterKind::Sea;
+  sea.seed = 17;
+  WaveArrivals waves;
+  waves.load(sea, {{10.0F, 10.0F}});
+  std::vector<float> told;
+  std::vector<float> met;
+  for (int frame = 0; frame < 60 * 60; ++frame) {
+    const double now = 50.0 + (frame / 60.0);
+    waves.update(now, now + (1.0 / 60.0), {0.0F, 0.0F});
+    CHECK(waves.seconds() == now + (1.0 / 60.0));
+    for (const WaveArrival& wave : waves.between(now + 3.0, now + 3.0 + (1.0 / 60.0))) {
+      told.push_back(wave.strength);
+    }
+    for (const WaveArrival& wave : waves.arrivals()) {
+      if (now > 53.0) {
+        met.push_back(wave.strength);
+      }
+    }
+  }
+  REQUIRE(met.size() >= 9);
+  REQUIRE(told.size() >= met.size());
+  CHECK(std::equal(met.begin(), met.end(), told.begin()));
 }
 
 TEST_CASE("a river has no waves to hear") {

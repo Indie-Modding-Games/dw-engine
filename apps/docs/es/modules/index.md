@@ -43,6 +43,7 @@ capas y lo que puede usar cada una están en las [reglas de dependencias](../arc
 | [inventory](game/inventory.md) | La bolsa, el dinero, el uso de objetos y las tiendas |
 | [fishing](game/fishing.md) | La pesca: la caña, el corcho, el sedal y los peces del agua |
 | [weather](game/weather.md) | El clima del campo y las estaciones (mejoras, opciones «Clima» y «Estaciones»): reglas por zona, semilla propia, fundidos |
+| [ambience](game/ambience.md) | El sonido de naturaleza de los mapas (añadido, opción «Volumen de naturaleza»): fondos por hora, fuentes por distancia y lado, animales |
 | [gym](game/gym.md) | El gimnasio del pueblo: la coreografía de los cursos y la cuenta de las ganancias |
 | [tournament](game/tournament.md) | Los torneos de la arena: rivales, cuadro, rivales generados y victorias |
 | [curling](game/curling.md) | El juego de las piedras sobre el hielo: deslizamiento, choques, puntos y el rival |

@@ -1,0 +1,8 @@
+map: gkyo01
+picture: [896, 512]
+ambience:
+  sources:
+    - sound: sea_far
+      line: [[120, 30], [640, 50]]
+      radius: 480
+      gain: 0.8

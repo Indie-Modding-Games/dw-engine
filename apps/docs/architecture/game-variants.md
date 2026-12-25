@@ -163,6 +163,7 @@ are the style group at the top of the Game tab of the options page (`ui/api/opti
 |---|---|---|---|---|
 | Island maps | `map_art` | the original's backgrounds | those of the `map_art` packs, map by map | Classic, until every map has new art |
 | Item icons | `item_art` | the original's | the renewed ones, in the skins that have them | Retail |
+| Island sounds | `island_nature` | the original's maps without nature sound | with [it](../modules/game/ambience.md) | Retail |
 | Weather effects | `weather_effects` | off | on | on |
 | Card packs | `card_shop` | off | on | on |
 | Boosted techniques | `boosted_techniques` | off | on | on |

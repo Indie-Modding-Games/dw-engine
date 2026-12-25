@@ -3,11 +3,13 @@
 #include <AssetId.hpp>
 #include <CoreLog.hpp>
 #include <GraphicsOptions.hpp>
+#include <MapLiving.hpp>
 #include <MapRenderer.hpp>
 #include <RenderDrawer.hpp>
 #include <RenderSceneLight.hpp>
 #include <SceneGrade.hpp>
 #include <VirtualFileSystem.hpp>
+#include <WaveArrivals.hpp>
 
 #include <cstddef>
 #include <string_view>
@@ -52,6 +54,11 @@ render::MapLightTable loadMapLights(const assets::VirtualFileSystem& files) {
 render::MapHdScenery::Quality sceneryQualityOn(SceneryQuality option, bool finished) {
   return finished || option == SceneryQuality::Smooth ? render::MapHdScenery::Quality::Smooth
                                                       : render::MapHdScenery::Quality::Upscaled;
+}
+
+const render::WaveArrivals* FieldGraphics::waves() const {
+  const render::MapLiving& living = core_.mapRenderer->living();
+  return living.look.living && living.waves.shown() ? &living.waves : nullptr;
 }
 
 void FieldGraphics::setGraphics(const GraphicsOptions& options) {

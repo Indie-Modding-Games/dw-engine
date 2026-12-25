@@ -77,7 +77,12 @@ struct MapPiece {
   // Times a second, and where in its cycle it starts, 0 to 1.
   float speed = 0.0F;
   float phase = 0.0F;
+  // The frames of a Turn, and how many the sheet has in a row.
   std::int32_t frames = 1;
+  std::int32_t columns = 1;
+  // The name the story gives a direction to, for a Turn whose frames are the directions it looks,
+  // clockwise; nothing for one that only goes round.
+  std::string faces{};
   // Moves only while this trigger of the story is set.
   std::optional<std::int32_t> trigger{};
   // Stands for this sprite of the map's objects: shown while it would be, and moves with it.

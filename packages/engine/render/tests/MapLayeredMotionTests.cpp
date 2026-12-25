@@ -90,6 +90,16 @@ TEST_CASE("a turning piece goes through its frames and round to the first") {
   CHECK(turnFrame(wheel, 100.0).nextOpacity == 0.0F);
 }
 
+TEST_CASE("a piece that faces a place shows one direction alone, the nearest") {
+  MapPiece vane = leaf(MapPieceMove::Turn);
+  vane.frames = 8;
+  CHECK(facingFrame(vane, 0.0).frame == 0);
+  CHECK(facingFrame(vane, 0.18).frame == 1);
+  CHECK(facingFrame(vane, 0.19).frame == 2);
+  CHECK(facingFrame(vane, 0.95).frame == 0);
+  CHECK(facingFrame(vane, 0.18).nextOpacity == 0.0F);
+}
+
 TEST_CASE("a lamp that does not flicker keeps the level of its picture") {
   MapLampLight lamp{.id = {}, .picture = {}, .flicker = 0.0F, .speed = 2.0F};
   CHECK(lampLevel(lamp, 0, 12.3) == 1.0F);

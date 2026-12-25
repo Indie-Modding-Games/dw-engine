@@ -33,5 +33,7 @@ options:
   fair_trades: false
   # The roaming rares appear at the original's chance.
   roaming_rare_chance: original
+  # The original's maps have no nature sound.
+  island_nature: false
   # The skin's own need bubble, as the original draws it.
   need_bubble_style: classic

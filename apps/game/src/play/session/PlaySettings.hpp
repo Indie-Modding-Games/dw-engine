@@ -60,6 +60,7 @@ inline constexpr std::string_view FastTalliesSetting = "fast_tallies";
 inline constexpr std::string_view FrameTallPartnerSetting = "frame_tall_partner";
 inline constexpr std::string_view AutoPauseSetting = "auto_pause";
 inline constexpr std::string_view ReduceFlashesSetting = "reduce_flashes";
+inline constexpr std::string_view IslandNatureSetting = "island_nature";
 // Hold to cancel the evolution (an engine improvement, on unless turned off; EvolutionScene::
 // holdCancel): holding cancel stops an evolution the hours chose; never in co-op.
 inline constexpr std::string_view HoldToCancelEvolutionSetting = "hold_to_cancel_evolution";

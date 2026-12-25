@@ -2178,9 +2178,9 @@ The page is divided into four tabs; each row appears in only one:
 
 | Tab | Rows |
 |---|---|
-| Game | Style, Island maps, Item icons, Weather effects, Card packs, Boosted techniques, Poop cleanup, Shop job, Battle bits, Roaming rares, Walk with, Autosave, Items on minimap, Evolution requirements, Canonical stages, Status extras, Rare items, Quick battles, Game speed, Auto pause, Enemy life bars, Gym sessions, Battles without wait, Difficulty, Battle system, Starting stance, Skip evolutions, Fast tallies, Frame big partners, Walk as Rookie, Stream effects, Random eligible evolution, Evolution timer info, Choose the egg after losing all lives, Extra toilets, Wild evolution, Co-op difficulty, Open to new players, Co-op exploration |
+| Game | Style, Island maps, Item icons, Island sounds, Weather effects, Card packs, Boosted techniques, Poop cleanup, Shop job, Battle bits, Roaming rares, Walk with, Autosave, Items on minimap, Evolution requirements, Canonical stages, Status extras, Rare items, Quick battles, Game speed, Auto pause, Enemy life bars, Gym sessions, Battles without wait, Difficulty, Battle system, Starting stance, Skip evolutions, Fast tallies, Frame big partners, Walk as Rookie, Stream effects, Random eligible evolution, Evolution timer info, Choose the egg after losing all lives, Extra toilets, Wild evolution, Co-op difficulty, Open to new players, Co-op exploration |
 | Graphics | Display, Vertical sync, Preset, Automatic quality, Render scale, Frame limit ([software mode](../../architecture/software-mode.md)), Smooth motion, HD scenery, Living maps, Depth as the camera moves, Scenery quality, Antialiasing, Model textures, Enhanced lighting, Vivid colours, Shadows, Weather, Seasons |
-| Sound | Music volume, Effects volume |
+| Sound | Music volume, Effects volume, Nature volume |
 | Interface | Interface style, Interface scale, Language, ??text-font, Translated signs, Show minimap, Enemies on minimap, Digital time, Need bubble style, Need meters, Danger alert, Damage arrows, Show favourite food, Reduce flashes |
 
 The options that everyone has on are not here: the developer menu lists them ([more options](#more-options)).
@@ -2285,18 +2285,19 @@ own. The routes and tests choose a tab with `show_tab(document, "<tab>")` and ch
 An optional improvement (it changes no rule): the original **has no sound option**. Its title menu only
 has "NEW GAME", "CONTINUE GAME", "DELETE GAME" and "BATTLE MODE" (`main_menu.c`: `TITLE_MENU_ITEMS`), and the master
 volume is set once to the maximum on loading the sound (`sound.c`: `initializeMusic`, `SsSetMVol(127, 127)`); the game never calls
-the sound library's stereo/mono functions. dwe adds two rows to the "Sound" tab of the in-game
-options (`ui/common/game_options.lua`), "Music volume" and "Effects volume", from 0 (silence) to 10 (the original's level, the default).
+the sound library's stereo/mono functions. dwe adds three rows to the "Sound" tab of the in-game
+options (`ui/common/game_options.lua`), "Music volume" and "Effects volume", from 0 (silence) to 10 (the original's level, the default), and "Nature volume", the same steps for
+the [ambience of the maps](../game/ambience.md), 7 by default; at 0 none of it is played nor loaded.
 
 | Where it is changed | Keyboard | Gamepad |
 |---|---|---|
-| In game (modern skin) | Tab, "Options", E to "Sound", rows "Music volume" / "Effects volume"; ←/→ lower or raise one step | North button, "Options", R1 to "Sound", the same rows; left/right |
+| In game (modern skin) | Tab, "Options", E to "Sound", rows "Music volume" / "Effects volume" / "Nature volume"; ←/→ lower or raise one step | North button, "Options", R1 to "Sound", the same rows; left/right |
 | In game (original skin) | Tab, "Player", Tab, "Options", E to "Sound", the same rows | North button, "Player", north button, "Options", R1 to "Sound", the same rows |
 
 ← stops at 0 and → at 10 (the row's ‹ › arrows do the same with the mouse); confirm (Space, Enter or a click
-on the row) raises one step and from 10 goes back to 0. The row sends the command `music_volume` / `effects_volume` (a number);
-`VolumeChanger` (`core/settings/VolumeSetting.hpp`) rounds it and limits it to 0–10, applies it at once to the `Music` and
-`Effects` controls of `audio::Audio` (`setVolume`; the mixer does a short ramp, with no jumps), publishes the step and saves it in
+on the row) raises one step and from 10 goes back to 0. The row sends the command `music_volume` / `effects_volume` / `nature_volume` (a number);
+`VolumeChanger` (`core/settings/VolumeSetting.hpp`) rounds it and limits it to 0–10, applies it at once to the `Music`,
+`Effects` and `Nature` controls of `audio::Audio` (`setVolume`; the mixer does a short ramp, with no jumps), publishes the step and saves it in
 the user's settings (`music_volume: 7`). At startup, `Game` applies the saved steps before anything sounds.
 A step's gain is its fraction squared (`volumeGain`: 10 → 1, 5 → 0.25, about −12 dB; 1 → 0.01), so that
 the steps sound evenly spread instead of crowding at the top. The `Master` control stays at 1.

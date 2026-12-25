@@ -658,6 +658,10 @@ entries:
     value: Number
     summary: "Effects volume."
   - kind: Option
+    name: "nature_volume"
+    value: Number
+    summary: "Nature volume."
+  - kind: Option
     name: "continuous_music"
     value: Boolean
     summary: "Continuous music."
@@ -749,6 +753,10 @@ entries:
     name: "reduce_flashes"
     value: Boolean
     summary: "Soft, dim lightning and whole-screen technique flashes."
+  - kind: Option
+    name: "island_nature"
+    value: Boolean
+    summary: "Nature sound on the original's maps."
   # What the menu is shown with (ui.show from another menu).
   - kind: Argument
     name: "entry"

@@ -1,0 +1,10 @@
+map: trop01
+picture: [1024, 384]
+ambience:
+  bed: none
+  animals: []
+  sources:
+    - sound: still_water
+      line: [[0, 245], [330, 300], [620, 335]]
+      radius: 300
+      gain: 0.8

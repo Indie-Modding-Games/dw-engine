@@ -1,0 +1,10 @@
+map: mayo10
+picture: [768, 640]
+ambience:
+  bed: none
+  animals: []
+  sources:
+    - sound: still_water
+      line: [[140, 200], [380, 240], [700, 320]]
+      radius: 340
+      gain: 0.9

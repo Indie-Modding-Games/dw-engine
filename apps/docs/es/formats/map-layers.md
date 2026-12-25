@@ -99,7 +99,9 @@ tiene 64 piezas en movimiento como mucho; las `still` no cuentan.
 | `drift` | va y vuelve | píxeles, `[x, y]` | |
 | `turn` | pasa los fotogramas de la lámina, uno al lado del otro hacia la derecha | | `frames`, de 2 a 64 |
 
-`speed` es veces por segundo y `phase`, de 0 a 1, en qué punto del movimiento empieza.
+`speed` es veces por segundo y `phase`, de 0 a 1, en qué punto del movimiento empieza. Un `turn` de muchos fotogramas, o
+anchos, puede llevarlos en filas, con `columns`, cuántos van en cada una: algunos teléfonos no aceptan imágenes de más de
+4096 píxeles de ancho.
 
 Tres claves hacen que una pieza reaccione. Con `trigger` solo se mueve mientras ese disparador de la historia esté puesto,
 y si no, frena hasta pararse: una válvula en el `story.lua` del mapa pone el disparador, y la rueda gira y sus lámparas se
@@ -109,6 +111,14 @@ vuelve un rato después de que se vaya: peces, pájaros, cangrejos. Con `object`
 mueva, con lo que tapa. Un edificio que llega al crecer la ciudad, un cofre que desaparece, un ascensor. `unless` es lo
 contrario: la pieza se ve solo mientras ese sprite no está, como el suelo que un edificio deja vacío. Una pieza puede
 llevar las dos, de dos sprites. Ninguna cambia por dónde se camina.
+
+Un `turn` cuyos fotogramas son las direcciones a las que algo puede mirar, en el sentido del reloj, puede llevar
+`faces`, un nombre: una veleta, un letrero, un catalejo. Un
+[parche de la historia](../modding/story.md#piezas-que-miran-a-un-lugar) dice a cuántos grados mira ese nombre, contados
+desde el primer fotograma, y la pieza gira hasta ahí por el lado corto en cosa de segundo y medio, se pasa un poco y
+vuelve. Espera a llevar un segundo a la vista, para que se la vea girar. En otro mapa con el mismo nombre, o más tarde
+en el mismo, gira desde donde se la vio por última vez. Mientras no haya nada que mirar da vueltas a su `speed`. Enseña
+una sola dirección cada vez, nunca una mezcla de dos, así que hacen falta 32 fotogramas para que se vea suave.
 
 ## Planos
 

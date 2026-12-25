@@ -6,6 +6,7 @@ layers, plus the readers of the game tables, maps, models, images and sounds.
 ## Public files
 
 - `AssetId.hpp`: the stable name of an asset, such as `digimon/agumon/model`
+- `AssetsAmbience.hpp`: what the maps' nature sound is made of, `field/ambience`
 - `AssetsContentCheck.hpp`: opens an asset's bytes with the engine's reader for its file type
 - `AssetsReadById.hpp`: `readAssetById` and `readDocumentText`, a file of the packs by the text of its id
 - `AssetsExtractorVersion.hpp`: the version of what dwx extract writes from a disc
@@ -13,6 +14,7 @@ layers, plus the readers of the game tables, maps, models, images and sounds.
 - `AssetsImagePalettes.hpp`: the palettes of an extracted image and its metadata document
 - `AssetsImageReplacement.hpp`: the player's own images that replace extracted ones
 - `AssetsLuaApi.hpp`: the version of the Lua API the engine gives scripts
+- `AssetsMapAmbience.hpp`: the sound sources of a map, `map/<id>/ambience`
 - `AssetsMapPatch.hpp`: partial overrides of a map's data
 - `AssetsMapWarps.hpp`: where the warps of a map lead
 - `AssetsMediaHeaders.hpp`: the WAV and other media headers

@@ -100,6 +100,8 @@ public:
   [[nodiscard]] auto& field(this Self& self) {
     return std::forward_like<Self&>(self.parts_.field);
   }
+  // Where the pieces of a map that face by a name look.
+  [[nodiscard]] StoryFacings& facings() { return parts_.facings; }
   // The new game's document, the digimon table and the original species numbers.
   template <class Self>
   [[nodiscard]] auto& newGame(this Self& self) {
