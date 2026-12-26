@@ -5,7 +5,6 @@
 #include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
-#include <lodepng.h>
 
 #include <cstddef>
 #include <cstdint>
@@ -16,6 +15,7 @@
 #include <vector>
 
 #include "AssetsTestValues.hpp"
+#include "PalettePng.hpp"
 
 using dwe::assets::Image;
 using dwe::assets::MapArt;
@@ -26,28 +26,10 @@ namespace {
 
 using dwe::assets::testing::errorOf;
 
-// An 8-bit palette PNG whose pixels are all `index`; palette entry e is red e, opaque. Index 0 is
-// opaque black, which the map loader reads as semi-transparent.
+// Index 0 is opaque black, which the map loader reads as semi-transparent.
 std::vector<std::byte> replacementPalettePng(unsigned width, unsigned height, unsigned char index) {
-  lodepng::State state;
-  for (unsigned entry = 0; entry < 8; ++entry) {
-    const auto value = static_cast<unsigned char>(entry);
-    REQUIRE(lodepng_palette_add(&state.info_png.color, value, 0, 0, 255) == 0);
-    REQUIRE(lodepng_palette_add(&state.info_raw, value, 0, 0, 255) == 0);
-  }
-  state.info_png.color.colortype = LCT_PALETTE;
-  state.info_png.color.bitdepth = 8;
-  state.info_raw.colortype = LCT_PALETTE;
-  state.info_raw.bitdepth = 8;
-  state.encoder.auto_convert = 0;
-  std::vector<unsigned char> png;
-  REQUIRE(lodepng::encode(png, std::vector<unsigned char>(std::size_t{width} * height, index),
-                          width, height, state) == 0);
-  std::vector<std::byte> bytes(png.size());
-  for (std::size_t at = 0; at < png.size(); ++at) {
-    bytes[at] = std::byte{png[at]};
-  }
-  return bytes;
+  return dwe::assets::testing::flatPalettePng(width, height, index,
+                                              dwe::assets::testing::redsByEntry(8));
 }
 
 // An RGBA PNG of one colour, alpha 255, as an image editor saves a redrawn or upscaled image.

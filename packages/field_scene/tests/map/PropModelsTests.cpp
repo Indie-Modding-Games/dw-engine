@@ -8,7 +8,6 @@
 #include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
-#include <lodepng.h>
 
 #include <array>
 #include <cstddef>
@@ -21,6 +20,7 @@
 #include <vector>
 
 #include "map/PropModels.hpp"
+#include "packages/engine/assets/tests/PalettePng.hpp"
 #include "packages/engine/assets/tests/glb_builder.hpp"
 #include "packages/engine/assets/tests/map_documents.hpp"
 
@@ -34,21 +34,8 @@ constexpr std::uint32_t TownHeight = 256;
 
 // The background the game has: one colour by palette.
 std::vector<std::byte> gamePicture() {
-  lodepng::State state;
-  for (const unsigned char red : {std::uint8_t{0}, std::uint8_t{200}}) {
-    REQUIRE(lodepng_palette_add(&state.info_png.color, red, 0, 0, 255) == 0);
-    REQUIRE(lodepng_palette_add(&state.info_raw, red, 0, 0, 255) == 0);
-  }
-  state.info_png.color.colortype = LCT_PALETTE;
-  state.info_png.color.bitdepth = 8;
-  state.info_raw.colortype = LCT_PALETTE;
-  state.info_raw.bitdepth = 8;
-  state.encoder.auto_convert = 0;
-  std::vector<unsigned char> png;
-  const std::vector<unsigned char> pixels(std::size_t{TownWidth} * TownHeight, 1);
-  REQUIRE(lodepng::encode(png, pixels, TownWidth, TownHeight, state) == 0);
-  const auto bytes = std::as_bytes(std::span{png});
-  return {bytes.begin(), bytes.end()};
+  constexpr std::array<assets::testing::PaletteColor, 2> Colors{{{0, 0, 0}, {200, 0, 0}}};
+  return assets::testing::flatPalettePng(TownWidth, TownHeight, 1, Colors);
 }
 
 // A model as high as `height`, to tell one from another by its crown.

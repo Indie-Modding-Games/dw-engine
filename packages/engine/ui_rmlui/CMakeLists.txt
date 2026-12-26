@@ -107,5 +107,5 @@ if(TARGET dwe_ui_rmlui_tests)
     # The contract test reads which Lua functions the scripts bind and which handlers the UI calls.
     target_compile_definitions(dwe_ui_rmlui_tests PRIVATE DWE_UI_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/src")
     # The source-tree and language helpers the ui tests share.
-    target_include_directories(dwe_ui_rmlui_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../ui/tests)
+    target_include_directories(dwe_ui_rmlui_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../ui/tests "${PROJECT_SOURCE_DIR}")
 endif()

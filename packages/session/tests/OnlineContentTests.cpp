@@ -60,10 +60,7 @@ private:
 class Game {
 public:
   explicit Game(const std::filesystem::path& species = {}, int agumHeight = AgumHeight) {
-    memory_.addFile("base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\n");
-    for (const std::string_view role : dwe::session::testing::OriginalTables) {
-      memory_.addFile(std::format("base/data/{}.yaml", role), std::format("{}: []\n", role));
-    }
+    dwe::session::testing::addEmptyBase(memory_);
     std::string agum = digimonYamlRow("agum", 0, 3);
     agum.replace(agum.find("height: 200"), std::string_view{"height: 200"}.size(),
                  std::format("height: {}", agumHeight));

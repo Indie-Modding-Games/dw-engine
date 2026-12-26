@@ -95,10 +95,7 @@ class ExampleModPacks {
 public:
   // With a species folder, its species are installed on top.
   explicit ExampleModPacks(const std::filesystem::path& species = {}) {
-    memory_.addFile("base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\n");
-    for (const std::string_view role : dwe::session::testing::OriginalTables) {
-      memory_.addFile(std::format("base/data/{}.yaml", role), std::format("{}: []\n", role));
-    }
+    dwe::session::testing::addEmptyBase(memory_);
     std::string digimon = "digimon:\n";
     std::string raise = "raise:\n";
     int index = 0;
