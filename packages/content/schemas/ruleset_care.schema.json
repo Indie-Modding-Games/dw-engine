@@ -99,7 +99,10 @@
         "overfed_happiness",
         "overfed_discipline",
         "favorite_energy_percent",
-        "favorite_happiness"
+        "favorite_happiness",
+        "favorite_sickness_percent",
+        "favorite_hp_mp_gain",
+        "favorite_stat_gain"
       ],
       "additionalProperties": false,
       "properties": {
@@ -144,6 +147,18 @@
         },
         "favorite_happiness": {
           "type": "integer"
+        },
+        "favorite_sickness_percent": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "favorite_hp_mp_gain": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "favorite_stat_gain": {
+          "type": "integer",
+          "minimum": 0
         }
       }
     },

@@ -466,7 +466,7 @@ help.name_spacing: "Nama di dalam teks tidak pernah menempel dengan kata berikut
 help.shop_extras: "Di toko: deskripsi item terpilih, berapa yang kamu punya dan sisa uangmu. Di penyimpan item: ikon tiap item."
 help.remember_chart_place: "Bagan evolusi terbuka di tab, halaman dan bentuk yang kamu tinggalkan, dengan kartu syarat jika tadi terbuka."
 help.animated_icons: "Ikon bagan evolusi dan Kota bergerak di antara dua frame-nya."
-help.favorite_food: "Halaman status menunjukkan makanan favorit partnermu, dan daftar item menandainya emas dengan hati."
+help.favorite_food: "Halaman status menunjukkan makanan favorit partnermu, dan daftar item menandainya emas dengan hati. Jika dimakan saat lapar, semua statistik naik sedikit."
 help.reduce_flashes: "Kilat dan kilatan layar penuh teknik menjadi lembut dan redup."
 help.options_reset: "Mengembalikan opsi tab ini ke bawaan. Bertanya dulu."
 help.options_back: "Kembali ke menu."

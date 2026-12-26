@@ -376,7 +376,7 @@ help.name_spacing: "Hindi kailanman didikit sa susunod na salita ang pangalan sa
 help.shop_extras: "Sa tindahan: ang paglalarawan ng piniling item, ilan ang mayroon ka at ang perang matitira sa iyo. Sa Taguan ng Item: ang icon ng bawat item."
 help.remember_chart_place: "Bubuksan ang evolution chart sa tab, page at anyong iniwan mo, pati ang card ng kailangan kung bukas ito."
 help.animated_icons: "Gumagalaw sa pagitan ng dalawang frame ang mga icon ng evolution chart at ng Lungsod."
-help.favorite_food: "Ipinapakita ng status page ang paboritong pagkain ng partner mo, at minamarkahan ito ng ginto at puso sa mga listahan ng item."
+help.favorite_food: "Ipinapakita ng status page ang paboritong pagkain ng partner mo, at minamarkahan ito ng ginto at puso sa mga listahan ng item. Kapag kinain ito habang gutom, tumataas nang kaunti ang lahat ng stats."
 help.options_reset: "Ibinabalik sa default ang mga opsyon ng tab na ito. Magtatanong muna."
 help.options_back: "Balik sa menu."
 help.quick_save: "Ise-save ang laro ngayon sa slot nito."

@@ -376,7 +376,7 @@ help.name_spacing: "Tekstin sisällä oleva nimi ei koskaan sulaudu seuraavaan s
 help.shop_extras: "Kaupoissa: valitun esineen kuvaus, montako sinulla on ja paljonko rahaa jää. Tavaravarastossa: kunkin esineen kuvake."
 help.remember_chart_place: "Kehityskaavio aukeaa välilehdelle, sivulle ja muotoon, johon jäit, vaatimuskortteineen, jos se oli auki."
 help.animated_icons: "Kehityskaavion ja Kaupungin kuvakkeet liikkuvat kahden ruutunsa välillä."
-help.favorite_food: "Tilasivu näyttää kumppanisi lempiruoan, ja esinelistat merkitsevät sen kullalla ja sydämellä."
+help.favorite_food: "Tilasivu näyttää kumppanisi lempiruoan, ja esinelistat merkitsevät sen kullalla ja sydämellä. Jos se syö sitä nälkäisenä, kaikki arvot nousevat hieman."
 help.options_reset: "Palauttaa tämän välilehden asetukset oletuksiin. Kysyy ensin."
 help.options_back: "Takaisin valikkoon."
 help.quick_save: "Tallentaa pelin nyt sen paikkaan."

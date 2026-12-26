@@ -141,6 +141,44 @@ TEST_CASE("care.md hunger: the favourite food gives 40 % more energy and +2 happ
   CHECK(raising.state().mood.happiness == 52);
 }
 
+TEST_CASE(
+    "care.md hunger: the favourite food raises every stat, only while the partner is hungry") {
+  OriginalRuleset original;
+  Raising raising(original.rules());
+  raising.quiet();
+  const StatBlock before = raising.state().stats.base;
+  FoodEffect favorite = meal(1);
+  favorite.item = "meat";
+  raising.partner().hunger().eat(favorite, raising.clock());
+  CHECK(raising.state().stats.base == before);
+  raising.edit([](PartnerState& state) {
+    state.hunger.foodLevel = 0;
+    state.hunger.energy = 0;
+  });
+  raising.playMinutes(10);
+  REQUIRE(raising.state().conditions.has(Condition::Hungry));
+  raising.partner().hunger().eat(meal(1), raising.clock());
+  CHECK(raising.state().stats.base == before);
+  raising.partner().hunger().eat(favorite, raising.clock());
+  for (const Stat stat : AllStats) {
+    CHECK(raising.state().stats.base[stat] ==
+          before[stat] + (stat == Stat::Hp || stat == Stat::Mp ? 10 : 1));
+  }
+}
+
+TEST_CASE("care.md hunger: the favourite food never makes the partner sick") {
+  OriginalRuleset original;
+  Raising raising(original.rules());
+  FoodEffect rotten = meal(1);
+  rotten.sicknessPercent = 100;
+  FoodEffect favorite = rotten;
+  favorite.item = "meat";
+  raising.partner().hunger().eat(favorite, raising.clock());
+  CHECK_FALSE(raising.state().conditions.has(Condition::Sick));
+  raising.partner().hunger().eat(rotten, raising.clock());
+  CHECK(raising.state().conditions.has(Condition::Sick));
+}
+
 TEST_CASE("care.md hunger: a hungry partner cheers when it eats enough or its favourite food") {
   OriginalRuleset original;
   Raising raising(original.rules());

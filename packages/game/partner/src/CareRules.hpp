@@ -1,6 +1,7 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <PartnerState.hpp>
 #include <Ruleset.hpp>
 
 #include <cstdint>
@@ -53,6 +54,10 @@ struct HungerRules {
   MoodChange overfed;
   std::int32_t favoriteEnergyPercent = 0;
   std::int32_t favoriteHappiness = 0;
+  // The share of a food's sickness chance that the species' favourite keeps.
+  std::int32_t favoriteSicknessPercent = 0;
+  // Added to the maximum stats, for good, when a hungry partner eats its favourite.
+  StatBlock favoriteGain;
 };
 
 struct RefusalRules {

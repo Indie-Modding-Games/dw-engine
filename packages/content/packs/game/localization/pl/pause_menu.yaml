@@ -466,7 +466,7 @@ help.name_spacing: "Imię wewnątrz tekstu nigdy nie zlewa się z następnym sł
 help.shop_extras: "W sklepach: opis wybranego przedmiotu, ile go masz i ile pieniędzy ci zostanie. W Przechowalni: ikona każdego przedmiotu."
 help.remember_chart_place: "Tabela ewolucji otwiera się na ostatniej karcie, stronie i formie, z kartą wymagań, jeśli była otwarta."
 help.animated_icons: "Ikony tabeli ewolucji i Miasta przełączają się między dwiema klatkami."
-help.favorite_food: "Strona statusu pokazuje ulubione jedzenie partnera, a listy przedmiotów oznaczają je złotem i serduszkiem."
+help.favorite_food: "Strona statusu pokazuje ulubione jedzenie partnera, a listy przedmiotów oznaczają je złotem i serduszkiem. Zjedzone, gdy partner jest głodny, lekko podnosi wszystkie statystyki."
 help.reduce_flashes: "Błyskawice i pełnoekranowe błyski technik stają się łagodne i przygaszone."
 help.options_reset: "Przywraca domyślne opcje tej karty. Najpierw pyta."
 help.options_back: "Powrót do menu."
