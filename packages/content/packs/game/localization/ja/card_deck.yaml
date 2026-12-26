@@ -2,7 +2,7 @@
 # and the words for kinds, levels, colours and attacks from card_duel.
 title: "デッキを作る"
 # The cards of the collection in sight, and what they are sorted and filtered by.
-range: "{first}～{last}／{total}"
+range: "{first}〜{last}／{total}"
 none: "条件に合うカードがない。"
 number: "デッキ{number}"
 new: "新しいデッキ"
