@@ -20,8 +20,8 @@ inline constexpr std::string_view ItemArtSetting = "item_art";
 inline constexpr std::string_view ClassicStyle = "classic";
 inline constexpr std::string_view RetailStyle = "retail";
 
-// The saved choices as the game takes them: the original's maps and the renewed icons for nothing
-// saved or an unknown value.
+// The saved choices as the game takes them: the renewed maps and icons for nothing saved or an
+// unknown value.
 [[nodiscard]] assets::MapArt mapArtOf(const std::optional<std::string>& saved);
 [[nodiscard]] std::string_view itemArtOf(const std::optional<std::string>& saved);
 

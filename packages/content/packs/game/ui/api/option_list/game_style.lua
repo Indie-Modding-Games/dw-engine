@@ -4,14 +4,14 @@
 
 option_list = option_list or {}
 for position, option in ipairs({
-  -- Island maps: the original's backgrounds (by default until every map has new art) or those of
-  -- the map_art packs, map by map. Without such a pack the row is not there.
+  -- Island maps: the original's backgrounds or those of the map_art packs, map by map (by
+  -- default). Without such a pack the row is not there.
   {
     name = "map_art",
     label = "pause_menu.map_art",
     values = { "classic", "retail" },
     texts = "pause_menu.style",
-    default = "classic",
+    default = "retail",
     tab = "game",
     help = "pause_menu.help.map_art",
     original = "classic",

@@ -52,7 +52,7 @@ struct UiSettings {
   // NeedBubbleOptions.hpp); balloon_chips when not chosen yet.
   std::optional<std::string> needBubbleStyle = std::nullopt;
   // The drawings of the maps and of the item icons (map_art, item_art: classic, retail;
-  // StyleOptions.hpp); the original's maps and the renewed icons when not chosen yet.
+  // StyleOptions.hpp); the renewed ones when not chosen yet.
   std::optional<std::string> mapArt = std::nullopt;
   std::optional<std::string> itemArt = std::nullopt;
   // Island sounds (island_nature: true, false; NatureAmbience::setIslandMaps): the original's maps
