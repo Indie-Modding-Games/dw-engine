@@ -35,6 +35,9 @@ void publishTechniques(Ui& ui) {
   ui.setSetting("partner.technique.choice.0.slot", 0.0);
   ui.setSetting("partner.technique.choice.0.name", std::string{"Spit Fire of a Very Long Name"});
   ui.setSetting("partner.technique.choice.0.power", 66.0);
+  ui.setSetting("partner.technique.choice.0.mp", 12.0);
+  ui.setSetting("partner.technique.choice.0.range", 3.0);
+  ui.setSetting("partner.technique.choice.0.effect", 1.0);
   ui.setSetting("partner.technique.can_finish", true);
 }
 
