@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 
+#include "card_duel/CardEffectTexts.hpp"
 #include "common.hpp"
 #include "content_mount.hpp"
 #include "core/settings/UserConfig.hpp"
@@ -166,6 +167,7 @@ StartStep PlatformShell::open(platform::Platform& platform, Options& options, Us
   if (!texts) {
     return std::unexpected{texts.error()};
   }
+  writeCardEffects(*texts, content_->files());
   texts_.emplace(std::move(*texts));
   auto uiRenderer = ui::UiRenderer::create(*renderer_);
   if (!uiRenderer) {

@@ -120,6 +120,8 @@ the complete Spanish does not warn about anything (it used to count 311). A key 
 out as the key itself (`menu.nothing`), so it shows up on screen. The log messages for developers are not translated:
 they are English constants in each module's `messages.hpp`.
 
+`Catalog::writeTexts` adds texts the game writes itself, such as the effect of a card, to each language from that language's own tables. It keeps a text a pack has unless the game asks to replace it (`WrittenTexts::replacing`), and runs again when the language changes.
+
 ## Choosing the language
 
 1. `--lang en|es` on the command line. It is only for autotests: it is not saved.

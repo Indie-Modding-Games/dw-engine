@@ -9,7 +9,10 @@
 #include <algorithm>
 #include <iterator>
 #include <string>
+#include <vector>
 
+#include "MarketCards.hpp"
+#include "card_deck/CardDeckScreen.hpp"
 #include "common.hpp"
 
 namespace dwe::app {
@@ -36,8 +39,11 @@ void CardMarketScreen::open(const StoryShopKeeper& keeper) {
     core::logWarning("[card_market] no shop {} on map '{}'", keeper.scriptId, keeper.mapId);
     return;
   }
+  const bool builds = desc_.decks != nullptr && desc_.decks->rulebook().has_value();
+  const game::card_duel::DeckShelf* decks = builds ? &desc_.decks->shelf() : nullptr;
   sources_ = {.data = desc_.duels->data(),
               .originals = desc_.originals,
+              .decks = decks,
               .species = species(),
               .look = cardDuelLook(*desc_.files, *desc_.duels->data()),
               .place = {},
@@ -65,13 +71,40 @@ void CardMarketScreen::press(const input::InputState& input) {
 }
 
 void CardMarketScreen::act(std::string_view action) {
-  if (!active()) {
+  // The builder, open over the shop, has the buttons.
+  if (!active() || (desc_.builder != nullptr && desc_.builder->active())) {
+    return;
+  }
+  if (action == "deck") {
+    putInDeck();
     return;
   }
   menu_.act(action);
   if (!active()) {
     desc_.ui->hide(CardMarketDocument);
     desc_.market->close();
+  }
+}
+
+void CardMarketScreen::putInDeck() {
+  const MarketView listed = menu_.page().listed();
+  if (sources_.decks == nullptr || (listed != MarketView::Opened && listed != MarketView::Haul)) {
+    return;
+  }
+  const std::vector<ShownCard> cards = listedCards(menu_);
+  const std::size_t chosen = menu_.page().card;
+  if (chosen >= cards.size() || cards[chosen].original || cards[chosen].card < 0) {
+    return;
+  }
+  const auto card = static_cast<game::card_duel::CardId>(cards[chosen].card);
+  game::card_duel::DeckShelf& shelf = desc_.decks->shelf();
+  game::card_duel::CardCounts& deck = *shelf.cards(shelf.inUse());
+  if (const auto book = desc_.decks->rulebook(); book && book->checkAdd(deck, card).ok()) {
+    ++deck[card];
+    desc_.decks->keep();
+    menu_.tell(MarketNote::InDeck);
+  } else if (desc_.builder != nullptr) {
+    desc_.builder->open(*desc_.decks, *desc_.files, card);
   }
 }
 

@@ -49,6 +49,7 @@ dwe_add_module(session
         src/SessionVersusSeries.cpp
         src/CurlingAdapter.cpp
         src/ShopJobAdapter.cpp
+        src/CardDecks.cpp
         src/CardDuelAdapter.cpp
         src/CardMarket.cpp
         src/CardMarketExchange.cpp

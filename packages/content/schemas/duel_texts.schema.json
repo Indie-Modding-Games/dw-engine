@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Card duel texts",
+  "description": "duel/texts.yaml: the cards whose English text is the game's own.",
+  "type": "object",
+  "required": ["own_english"],
+  "additionalProperties": false,
+  "properties": {
+    "own_english": {
+      "description": "The ids in duel/cards of the cards whose English text in the card pack does not tell what their effect does: the game writes it from the effect itself.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 65535
+      }
+    }
+  }
+}

@@ -7,6 +7,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <span>
 #include <string>
@@ -31,6 +32,15 @@ struct TextArgumentView {
   std::string_view value;
 };
 
+struct WrittenTexts {
+  assets::TextTable missing;   // for the keys no pack has
+  assets::TextTable replacing; // in place of the packs' own
+};
+
+// Writes texts of a language from its own tables (Catalog::writeTexts).
+using TextWriter =
+    std::function<WrittenTexts(const assets::TextTable& own, std::string_view language)>;
+
 // Every text of a language, read from the mounted packs: the engine's own
 // (localization/<language>/*) and the original's (text/<language>/*). A key the language does not
 // have shows in English; a key English does not have either shows as the key itself, so the missing
@@ -43,6 +53,10 @@ public:
 
   // Reads the tables of another language. On failure the catalog keeps the language it had.
   core::Result<void> setLanguage(std::string_view language);
+
+  // Adds what `writer` makes to the chosen language and to English, now and at every change of
+  // language.
+  void writeTexts(TextWriter writer);
 
   // The language the texts are in, such as "en" or "es".
   [[nodiscard]] const std::string& language() const { return language_; }
@@ -74,11 +88,14 @@ public:
 private:
   Catalog(const assets::VirtualFileSystem& files, std::vector<std::string> languages);
 
+  void addWritten();
+
   const assets::VirtualFileSystem* files_;
   std::vector<std::string> languages_;
   std::string language_;
   assets::TextTable chosen_;
   assets::TextTable fallback_;
+  TextWriter writer_;
   std::vector<std::string> warnings_;
   std::uint32_t revision_ = 0;
 };

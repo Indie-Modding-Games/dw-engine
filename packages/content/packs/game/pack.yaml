@@ -76,6 +76,8 @@ schemas:
     - save/settings
   versus_network:
     - versus/network
+  duel_texts:
+    - duel/texts
   ruleset_life:
     - rules/*/life
   ruleset_species_extra:
@@ -148,6 +150,8 @@ schemas:
     - rules/*/curling
   ruleset_shop_job:
     - rules/*/shop_job
+  ruleset_card_deck:
+    - rules/*/card_deck
   ruleset_card_duel:
     - rules/*/card_duel
   ruleset_card_market:

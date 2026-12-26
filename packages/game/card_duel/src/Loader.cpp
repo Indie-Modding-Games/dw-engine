@@ -17,6 +17,7 @@ using core::YamlNode;
 constexpr std::string_view CardsContext = "duel/cards.yaml";
 constexpr std::string_view DecksContext = "duel/decks.yaml";
 constexpr std::string_view AiContext = "duel/ai.yaml";
+constexpr std::string_view TextsContext = "duel/texts.yaml";
 constexpr std::uint8_t CrossEffectCount = 16;
 
 template <std::integral T>
@@ -215,6 +216,15 @@ core::Result<AiCardLists> parseDuelAiLists(std::string_view yaml) {
   return reader.finish(std::move(lists), AiContext);
 }
 
+core::Result<std::vector<CardId>> parseOwnEnglishCards(std::string_view yaml) {
+  auto document = assets::readYamlDocument(yaml, TextsContext, "the duel texts", {"own_english"});
+  if (!document) {
+    return std::unexpected{document.error()};
+  }
+  auto& [root, reader] = *document;
+  return reader.finish(cardList(reader, root, "own_english"), TextsContext);
+}
+
 core::Result<CardDuelData> makeCardDuelData(std::vector<CardDef> cards, std::vector<DeckDef> decks,
                                             AiCardLists ai) {
   CardDuelData data{std::move(cards), std::move(decks), std::move(ai)};
@@ -260,6 +270,18 @@ core::Result<std::optional<CardDuelData>> loadCardDuelData(const assets::Virtual
     return std::unexpected{data.error()};
   }
   return std::optional<CardDuelData>{std::move(*data)};
+}
+
+core::Result<std::vector<CardId>> loadOwnEnglishCards(const assets::VirtualFileSystem& vfs) {
+  auto id = assets::AssetId::parse(TextsAssetId);
+  if (!id) {
+    return std::unexpected{id.error()};
+  }
+  if (vfs.resolve(*id) == nullptr) {
+    return std::vector<CardId>{};
+  }
+  auto text = assets::readDocumentText(vfs, TextsAssetId);
+  return text ? parseOwnEnglishCards(*text) : std::unexpected{text.error()};
 }
 
 } // namespace dwe::game::card_duel

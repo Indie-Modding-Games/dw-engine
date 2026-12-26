@@ -1,0 +1,451 @@
+# The deck builder of the card duels (apps/game: card_deck/CardDeckSettings.cpp). Levels count up from 0, the first one;
+# types are the card pack's five specialties in its order.
+screen: card_deck
+tiers: [T1, T2, T3]
+entries:
+  - kind: Command
+    name: "card_deck_action"
+    value: Text
+    summary: "What the player asks for: up, down, left, right, confirm (the cursor's card in or out, or the row), add, remove, side (cards or deck), filters, complete, rename, menu, new, deck_previous, deck_next, page_previous, page_next, erase (a letter of the name), name:<text> (a ready name) or cancel; clicks: deck:<n>, filter:<n>, card:<n>, stack:<n>, pair:<n>, row:<n>. The game moves the builder."
+  - kind: Setting
+    name: "card_deck.revision"
+    value: Number
+    number: int
+    summary: "Goes up each time what is below changes."
+  - kind: Setting
+    name: "card_deck.open"
+    value: Boolean
+    summary: "Whether the builder is open; without it nothing below is written."
+  - kind: Setting
+    name: "card_deck.area"
+    value: Text
+    text: enum
+    set: card_deck_area
+    summary: "Where the cursor is: the cards owned, the deck or the filters."
+  - kind: Setting
+    name: "card_deck.deck.count"
+    value: Number
+    number: int
+    min: 1
+    summary: "How many decks there are."
+  - kind: Setting
+    name: "card_deck.deck.most"
+    value: Number
+    number: int
+    min: 1
+    summary: "How many there can be."
+  - kind: Setting
+    name: "card_deck.deck.cursor"
+    value: Number
+    number: int
+    min: 0
+    summary: "The deck on the table."
+  - kind: Setting
+    name: "card_deck.deck.in_use"
+    value: Number
+    number: int
+    min: 0
+    summary: "The deck the duels play."
+  - kind: Setting
+    name: "card_deck.deck.<n>.name"
+    value: Text
+    index: [7]
+    summary: "A deck's name; empty for one with no name of its own, which is called by its number."
+  - kind: Setting
+    name: "card_deck.deck.<n>.cards"
+    value: Number
+    number: int
+    index: [7]
+    summary: "How many cards it has."
+  - kind: Setting
+    name: "card_deck.deck.<n>.ready"
+    value: Boolean
+    index: [7]
+    summary: "Whether it can duel."
+  - kind: Setting
+    name: "card_deck.filter.cursor"
+    value: Number
+    number: int
+    min: 0
+    max: 7
+    summary: "The chosen filter: 0 to 4 the types, 5 options and evolve cards, 6 the level, 7 the order."
+  - kind: Setting
+    name: "card_deck.filter.type.<n>"
+    value: Boolean
+    index: [4]
+    summary: "Whether a type is asked for. With no type and no support asked for, every card shows."
+  - kind: Setting
+    name: "card_deck.filter.support"
+    value: Boolean
+    summary: "Whether options and evolve cards are asked for."
+  - kind: Setting
+    name: "card_deck.filter.level"
+    value: Number
+    number: int
+    min: -1
+    max: 3
+    summary: "The level asked for; -1 for all."
+  - kind: Setting
+    name: "card_deck.filter.order"
+    value: Text
+    text: enum
+    set: card_deck_order
+    summary: "What the cards are sorted by."
+  - kind: Setting
+    name: "card_deck.cards.total"
+    value: Number
+    number: int
+    min: 0
+    summary: "How many of the cards owned pass the filters."
+  - kind: Setting
+    name: "card_deck.cards.first"
+    value: Number
+    number: int
+    min: 0
+    summary: "How many of them come before the first one that shows."
+  - kind: Setting
+    name: "card_deck.cards.shown"
+    value: Number
+    number: int
+    min: 0
+    max: 10
+    summary: "How many show, in rows of five."
+  - kind: Setting
+    name: "card_deck.cards.cursor"
+    value: Number
+    number: int
+    min: 0
+    summary: "The chosen one among the ones that show."
+  - kind: Setting
+    name: "card_deck.card.<n>.<id>"
+    value: Number
+    number: int
+    index: [9, card_duel_card_field]
+    summary: "A card owned: its number (-1 for no card, or one the pack lacks), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects."
+  - kind: Setting
+    name: "card_deck.card.<n>.kind"
+    value: Text
+    text: enum
+    set: card_duel_card_kind
+    index: [9]
+    summary: "Creature, option or evolve."
+  - kind: Setting
+    name: "card_deck.card.<n>.picture"
+    value: Text
+    text: asset
+    index: [9]
+    summary: "Its picture; empty when the pack has none."
+  - kind: Setting
+    name: "card_deck.card.<n>.attack.<n>"
+    value: Number
+    number: int
+    index: [9, 2]
+    summary: "The damage of one of its three attacks."
+  - kind: Setting
+    name: "card_deck.card.<n>.id"
+    value: Number
+    number: int
+    index: [9]
+    summary: "Its number in the pack, also when the pack lacks it."
+  - kind: Setting
+    name: "card_deck.card.<n>.copies"
+    value: Number
+    number: int
+    index: [9]
+    summary: "How many copies the deck has."
+  - kind: Setting
+    name: "card_deck.card.<n>.usable"
+    value: Number
+    number: int
+    index: [9]
+    summary: "How many it may have: the copies owned, up to the most of one card."
+  - kind: Setting
+    name: "card_deck.card.<n>.missing"
+    value: Number
+    number: int
+    index: [9]
+    summary: "How many of the deck's copies the player does not own or the pack lacks."
+  - kind: Setting
+    name: "card_deck.picked"
+    value: Boolean
+    summary: "Whether there is a card under the cursor."
+  - kind: Setting
+    name: "card_deck.picked.<id>"
+    value: Number
+    number: int
+    index: [card_duel_card_field]
+    summary: "The card under the cursor: its number (-1 for no card, or one the pack lacks), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects."
+  - kind: Setting
+    name: "card_deck.picked.kind"
+    value: Text
+    text: enum
+    set: card_duel_card_kind
+    summary: "Creature, option or evolve."
+  - kind: Setting
+    name: "card_deck.picked.picture"
+    value: Text
+    text: asset
+    summary: "Its picture; empty when the pack has none."
+  - kind: Setting
+    name: "card_deck.picked.attack.<n>"
+    value: Number
+    number: int
+    index: [2]
+    summary: "The damage of one of its three attacks."
+  - kind: Setting
+    name: "card_deck.picked.id"
+    value: Number
+    number: int
+    summary: "Its number in the pack, also when the pack lacks it."
+  - kind: Setting
+    name: "card_deck.picked.copies"
+    value: Number
+    number: int
+    summary: "How many copies the deck has."
+  - kind: Setting
+    name: "card_deck.picked.usable"
+    value: Number
+    number: int
+    summary: "How many it may have: the copies owned, up to the most of one card."
+  - kind: Setting
+    name: "card_deck.picked.missing"
+    value: Number
+    number: int
+    summary: "How many of the deck's copies the player does not own or the pack lacks."
+  - kind: Setting
+    name: "card_deck.pair.count"
+    value: Number
+    number: int
+    min: 0
+    max: 3
+    summary: "How many cards go well with it."
+  - kind: Setting
+    name: "card_deck.pair.<n>.<id>"
+    value: Number
+    number: int
+    index: [2, card_duel_card_field]
+    summary: "A card that goes well with it: its number (-1 for no card, or one the pack lacks), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects."
+  - kind: Setting
+    name: "card_deck.pair.<n>.kind"
+    value: Text
+    text: enum
+    set: card_duel_card_kind
+    index: [2]
+    summary: "Creature, option or evolve."
+  - kind: Setting
+    name: "card_deck.pair.<n>.picture"
+    value: Text
+    text: asset
+    index: [2]
+    summary: "Its picture; empty when the pack has none."
+  - kind: Setting
+    name: "card_deck.pair.<n>.attack.<n>"
+    value: Number
+    number: int
+    index: [2, 2]
+    summary: "The damage of one of its three attacks."
+  - kind: Setting
+    name: "card_deck.pair.<n>.id"
+    value: Number
+    number: int
+    index: [2]
+    summary: "Its number in the pack, also when the pack lacks it."
+  - kind: Setting
+    name: "card_deck.pair.<n>.copies"
+    value: Number
+    number: int
+    index: [2]
+    summary: "How many copies the deck has."
+  - kind: Setting
+    name: "card_deck.pair.<n>.usable"
+    value: Number
+    number: int
+    index: [2]
+    summary: "How many it may have: the copies owned, up to the most of one card."
+  - kind: Setting
+    name: "card_deck.pair.<n>.missing"
+    value: Number
+    number: int
+    index: [2]
+    summary: "How many of the deck's copies the player does not own or the pack lacks."
+  - kind: Setting
+    name: "card_deck.pair.<n>.reason"
+    value: Text
+    text: enum
+    set: card_deck_reason
+    index: [2]
+    summary: "Why: the card under the cursor evolves from it or into it, has its support, or supports it."
+  - kind: Setting
+    name: "card_deck.stack.count"
+    value: Number
+    number: int
+    min: 0
+    summary: "How many different cards the deck has."
+  - kind: Setting
+    name: "card_deck.stack.creatures"
+    value: Number
+    number: int
+    min: 0
+    summary: "How many of them, the first ones, are creatures; the rest are options and evolve cards."
+  - kind: Setting
+    name: "card_deck.stack.columns"
+    value: Number
+    number: int
+    min: 1
+    summary: "How many go in a row so that the deck fits whole; creatures and the rest start rows of their own."
+  - kind: Setting
+    name: "card_deck.stack.cursor"
+    value: Number
+    number: int
+    min: 0
+    summary: "The chosen one."
+  - kind: Setting
+    name: "card_deck.stack.<n>.<id>"
+    value: Number
+    number: int
+    index: [59, card_duel_card_field]
+    summary: "A card of the deck: its number (-1 for no card, or one the pack lacks), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects."
+  - kind: Setting
+    name: "card_deck.stack.<n>.kind"
+    value: Text
+    text: enum
+    set: card_duel_card_kind
+    index: [59]
+    summary: "Creature, option or evolve."
+  - kind: Setting
+    name: "card_deck.stack.<n>.picture"
+    value: Text
+    text: asset
+    index: [59]
+    summary: "Its picture; empty when the pack has none."
+  - kind: Setting
+    name: "card_deck.stack.<n>.attack.<n>"
+    value: Number
+    number: int
+    index: [59, 2]
+    summary: "The damage of one of its three attacks."
+  - kind: Setting
+    name: "card_deck.stack.<n>.id"
+    value: Number
+    number: int
+    index: [59]
+    summary: "Its number in the pack, also when the pack lacks it."
+  - kind: Setting
+    name: "card_deck.stack.<n>.copies"
+    value: Number
+    number: int
+    index: [59]
+    summary: "How many copies the deck has."
+  - kind: Setting
+    name: "card_deck.stack.<n>.usable"
+    value: Number
+    number: int
+    index: [59]
+    summary: "How many it may have: the copies owned, up to the most of one card."
+  - kind: Setting
+    name: "card_deck.stack.<n>.missing"
+    value: Number
+    number: int
+    index: [59]
+    summary: "How many of the deck's copies the player does not own or the pack lacks."
+  - kind: Setting
+    name: "card_deck.size"
+    value: Number
+    number: int
+    summary: "How many cards a deck needs to duel."
+  - kind: Setting
+    name: "card_deck.total"
+    value: Number
+    number: int
+    min: 0
+    summary: "How many this one has."
+  - kind: Setting
+    name: "card_deck.creatures"
+    value: Number
+    number: int
+    min: 0
+    summary: "How many of them are creatures."
+  - kind: Setting
+    name: "card_deck.support"
+    value: Number
+    number: int
+    min: 0
+    summary: "How many are options and evolve cards."
+  - kind: Setting
+    name: "card_deck.level.<n>"
+    value: Number
+    number: int
+    index: [3]
+    summary: "How many are creatures of a level."
+  - kind: Setting
+    name: "card_deck.type.<n>"
+    value: Number
+    number: int
+    index: [4]
+    summary: "How many are creatures of a type."
+  - kind: Setting
+    name: "card_deck.fault"
+    value: Text
+    text: enum
+    set: card_deck_fault
+    summary: "What keeps the deck from a duel; empty when nothing does."
+  - kind: Setting
+    name: "card_deck.fault.card"
+    value: Number
+    number: int
+    summary: "The card it is about, 0 for none."
+  - kind: Setting
+    name: "card_deck.fault.count"
+    value: Number
+    number: int
+    summary: "How many cards are too many or missing, or the copies allowed."
+  - kind: Setting
+    name: "card_deck.dialog"
+    value: Text
+    text: enum
+    set: card_deck_dialog
+    summary: "What is open over the builder."
+  - kind: Setting
+    name: "card_deck.dialog.cursor"
+    value: Number
+    number: int
+    min: 0
+    summary: "The chosen row of it; of the name, 0 is the box and the ready names follow."
+  - kind: Setting
+    name: "card_deck.name"
+    value: Text
+    summary: "The name being typed."
+  - kind: Setting
+    name: "card_deck.menu.count"
+    value: Number
+    number: int
+    min: 0
+    summary: "How many rows the deck's menu has."
+  - kind: Setting
+    name: "card_deck.menu.<n>.id"
+    value: Text
+    text: enum
+    set: card_deck_row
+    index: [7]
+    summary: "What a row does."
+  - kind: Setting
+    name: "card_deck.menu.<n>.enabled"
+    value: Boolean
+    index: [7]
+    summary: "Whether it can do it now."
+  - kind: Setting
+    name: "card_deck.note"
+    value: Text
+    text: enum
+    set: card_deck_note
+    summary: "What the last button answered; empty when there is nothing to say."
+  - kind: Setting
+    name: "card_deck.note.card"
+    value: Number
+    number: int
+    summary: "The card it is about, 0 for none."
+  - kind: Setting
+    name: "card_deck.note.count"
+    value: Number
+    number: int
+    summary: "Its number: the copies owned or allowed, the cards added or missing."

@@ -219,7 +219,8 @@ TEST_CASE("confirm, cancel and menu come from every device") {
   input.handle(platform::KeyChanged{.key = input::keys::LeftCtrl, .down = true, .repeat = false});
   CHECK(tick(navigation, input) == std::vector{NavCommand::Cancel});
   input.handle(platform::KeyChanged{.key = input::keys::Tab, .down = true, .repeat = false});
-  CHECK(tick(navigation, input) == std::vector{NavCommand::Menu, NavCommand::MapFriend});
+  CHECK(tick(navigation, input) ==
+        std::vector{NavCommand::Menu, NavCommand::MapFriend, NavCommand::DeckSide});
 
   input.handle(platform::GamepadButtonChanged{
       .id = NavigationPad, .button = GamepadButton::South, .down = true});
@@ -229,7 +230,8 @@ TEST_CASE("confirm, cancel and menu come from every device") {
   CHECK(tick(navigation, input) == std::vector{NavCommand::Cancel});
   input.handle(platform::GamepadButtonChanged{
       .id = NavigationPad, .button = GamepadButton::North, .down = true});
-  CHECK(tick(navigation, input) == std::vector{NavCommand::Menu, NavCommand::MapGoal});
+  CHECK(tick(navigation, input) ==
+        std::vector{NavCommand::Menu, NavCommand::MapGoal, NavCommand::DeckSide});
   // Held buttons do not repeat.
   CHECK(tick(navigation, input).empty());
 }

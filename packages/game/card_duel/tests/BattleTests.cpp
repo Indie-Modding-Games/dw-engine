@@ -68,6 +68,23 @@ TEST_CASE("battle: first attack lets the defender strike first; both cancel out"
   CHECK(hpAfter(table, 0) == 0);
 }
 
+TEST_CASE("battle: an effect whose compare the disc left empty asks for that very attack") {
+  const EffectCondition ownTriangle =
+      condition(from(EffectSource::OwnUsedAttack), EffectCompare::Unset, k(1));
+  Table table(
+      {option(FirstOption, script({action(ActionKind::FirstAttack, k(0))}, {ownTriangle}))});
+  creatures(table, Rookie, Pricey);
+  table.played(1, 5, FirstOption);
+  ready(table, 0, 1);
+  resolveBattle(table.run());
+  CHECK(hpAfter(table, 0) == 0);
+  CHECK(hpAfter(table, 1) == 1200);
+
+  ready(table, 0, 2);
+  resolveBattle(table.run());
+  CHECK(hpAfter(table, 1) == 900);
+}
+
 TEST_CASE("battle: a counter turns the foe's attack back and the foe deals nothing") {
   Table table({option(FirstOption, script({action(ActionKind::Counter, k(0))}))});
   creatures(table, Rookie, Second);

@@ -10,6 +10,7 @@
 
 #include <algorithm>
 
+#include "card_deck/CardDeckScreen.hpp"
 #include "common.hpp"
 #include "core/settings/SettingsApply.hpp"
 #include "flow/NewGameFlow.hpp"
@@ -189,7 +190,8 @@ void EventPump::type(const Typed& typed) {
   PlaySession* play = deps_.flow.playing();
   TitleScreen& title = deps_.title;
   // A naming box open takes the keyboard's text as well as its keys.
-  const bool takesText = (interview != nullptr && interview->takesText()) ||
+  const bool deckName = deps_.cardDeck != nullptr && deps_.cardDeck->takesText();
+  const bool takesText = deckName || (interview != nullptr && interview->takesText()) ||
                          (play != nullptr && play->takesText()) || deps_.versus.takesText() ||
                          deps_.coop.rooms().takesText() || (play == nullptr && title.takesText());
   state_.typing = takesText;
@@ -201,7 +203,9 @@ void EventPump::type(const Typed& typed) {
       !switched) {
     core::logDebug("game: {}", switched.error().message);
   }
-  if (interview != nullptr && interview->takesText()) {
+  if (deckName) {
+    deps_.cardDeck->type(typed.text, typed.enter);
+  } else if (interview != nullptr && interview->takesText()) {
     interview->type(typed.text, typed.enter);
   } else if (play != nullptr && play->takesText()) {
     play->type(typed.text, typed.enter);

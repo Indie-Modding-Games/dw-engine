@@ -60,6 +60,7 @@ class WeatherSeed;
 class WeatherCare;
 class WorldWeather;
 class ShopJobAdapter;
+class CardDecks;
 class CardDuelAdapter;
 class CardMarket;
 
@@ -152,6 +153,7 @@ struct ServiceSystems {
   ShopJobAdapter* shopJob = nullptr;
   // The card dispenser's duels (engine routine 265), locked without the card pack.
   CardDuelAdapter* cardDuel = nullptr;
+  CardDecks* cardDecks = nullptr;
   // The shops of card packs (engine routine 267), closed without the card pack.
   CardMarket* cardMarket = nullptr;
 };

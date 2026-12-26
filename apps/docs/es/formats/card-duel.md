@@ -74,7 +74,7 @@ Una condición de apoyo es `s8 active`, `s16 source[6]`, `s16 value[6]`, `s8 com
 `s8 active`, `s8 kind`, `s16 source[3]`, `s16 value[3]`, `s8 ops[2]`. Las ranuras con el byte `active` a 0 guardan
 restos y nunca se ejecutan (`KAW_runSupportEffect` 0x801E9C1C), así que solo se guardan las activas. `compare`, `ops`
 y `kind` se guardan como bytes sin signo: una comparación mayor que 5 nunca es cierta (`KAW_compareSupportValues`), y
-una carta US tiene ahí 0xFF. Los bytes desconocidos se comprueban: uno distinto de cero es un aviso en el informe de
+una carta US tiene ahí 0xFF, que las reglas leen como igual (`apps/docs/es/modules/game/card_duel.md`). Los bytes desconocidos se comprueban: uno distinto de cero es un aviso en el informe de
 cobertura, nunca se pierde en silencio.
 
 ### Textos de las cartas

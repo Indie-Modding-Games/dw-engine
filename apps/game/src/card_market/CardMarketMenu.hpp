@@ -39,7 +39,8 @@ enum class MarketNote : std::uint8_t {
   WonOnly,
   NoStock,
   NoPoints,
-  Exchanged
+  Exchanged,
+  InDeck
 };
 
 // The album's page: a set, its cards or the ones missing, and the chosen one.
@@ -81,6 +82,8 @@ public:
   void act(std::string_view action);
   // Once per engine tick: the opening's course, which the held confirm button hurries.
   void tick(double seconds, bool confirmDown);
+  // What a button that is not the shop's answered.
+  void tell(MarketNote note) { page_.note = note; }
 
   [[nodiscard]] const MarketPage& page() const { return page_; }
   [[nodiscard]] const session::CardMarket& market() const { return *market_; }

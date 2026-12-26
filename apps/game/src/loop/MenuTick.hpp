@@ -22,6 +22,7 @@ class ScreenStack;
 
 namespace dwe::app {
 
+class CardDeckScreen;
 class CardDuelScreen;
 class CoopLink;
 class MapOverlay;
@@ -55,6 +56,7 @@ public:
     MovieFlow& movies;
     NewGameFlow& newGame;
     const CardDuelScreen* cardDuel;
+    const CardDeckScreen* cardDeck;
   };
 
   MenuTick(const Deps& deps, FrameState& state) : deps_{deps}, state_{state} {}

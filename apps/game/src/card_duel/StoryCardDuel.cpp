@@ -6,6 +6,7 @@
 #include <utility>
 
 #include "CardDuelScreen.hpp"
+#include "card_deck/CardDeckScreen.hpp"
 
 namespace dwe::app {
 namespace {
@@ -39,14 +40,7 @@ bool StoryCardDuel::open(CardDuelMode mode) {
   }
   const game::card_duel::CardDuelData& data = *desc_.adapter->data();
   if (mode == CardDuelMode::ShowDeck) {
-    auto deck = desc_.adapter->playerDeck();
-    if (!deck) {
-      core::logWarning("[card_duel] {}", deck.error().message);
-      return false;
-    }
-    desc_.screen->showDeck(
-        data, *deck, desc_.files != nullptr ? cardDuelLook(*desc_.files, data) : CardDuelLook{});
-    return true;
+    return openDecks(data);
   }
   const auto now = std::chrono::steady_clock::now().time_since_epoch().count();
   auto setup = desc_.adapter->setupFor(mode, static_cast<std::uint64_t>(now) ^ ++duels_);
@@ -63,12 +57,29 @@ bool StoryCardDuel::open(CardDuelMode mode) {
   return true;
 }
 
+// A UI with no builder shows the deck the duels play.
+bool StoryCardDuel::openDecks(const game::card_duel::CardDuelData& data) {
+  if (desc_.builder != nullptr && desc_.decks != nullptr && desc_.files != nullptr &&
+      desc_.builder->open(*desc_.decks, *desc_.files)) {
+    return true;
+  }
+  auto deck = desc_.adapter->playerDeck();
+  if (!deck) {
+    core::logWarning("[card_duel] {}", deck.error().message);
+    return false;
+  }
+  desc_.screen->showDeck(
+      data, *deck, desc_.files != nullptr ? cardDuelLook(*desc_.files, data) : CardDuelLook{});
+  return true;
+}
+
 bool StoryCardDuel::active() const {
-  return open_ && desc_.screen != nullptr && desc_.screen->active();
+  return open_ && ((desc_.screen != nullptr && desc_.screen->active()) ||
+                   (desc_.builder != nullptr && desc_.builder->active()));
 }
 
 void StoryCardDuel::act(std::string_view action) {
-  if (active()) {
+  if (active() && desc_.screen->active()) {
     desc_.screen->act(action);
   }
 }

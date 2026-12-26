@@ -5,7 +5,7 @@ entries:
   - kind: Command
     name: "card_market_action"
     value: Text
-    summary: "What the player asks for: up, down, left, right, confirm, cancel, menu, view, all, tab_previous, tab_next, tab:<n>, pack:<n>, amount:<n>, set:<n>, card:<n>, bits or points; the game moves the shop."
+    summary: "What the player asks for: up, down, left, right, confirm, cancel, menu, view, all, tab_previous, tab_next, tab:<n>, pack:<n>, amount:<n>, set:<n>, card:<n>, bits, points or deck (the chosen card of an opened pack into the deck in use); the game moves the shop."
   - kind: Setting
     name: "card_market.revision"
     value: Number
@@ -44,7 +44,11 @@ entries:
     value: Text
     text: enum
     set: card_market_note
-    summary: "What the shop answers: empty, no_money (an order that cannot be paid), empty_spares (nothing marked to hand in), won_only (a pack that is not sold), no_stock (more packs than the shop has left), no_points (a card that cannot be paid) or exchanged (the card is the player's)."
+    summary: "What the shop answers: empty, no_money (an order that cannot be paid), empty_spares (nothing marked to hand in), won_only (a pack that is not sold), no_stock (more packs than the shop has left), no_points (a card that cannot be paid) exchanged (the card is the player's) or in_deck (the card went into the deck in use)."
+  - kind: Setting
+    name: "card_market.deck"
+    value: Boolean
+    summary: "Whether the cards of an opened pack can go into the deck in use."
   - kind: Setting
     name: "card_market.place"
     value: Text
@@ -348,6 +352,12 @@ entries:
     number: int
     index: [63]
     summary: "What those are worth in bits (sell)."
+  - kind: Setting
+    name: "card_market.card.<n>.in_deck"
+    value: Number
+    number: int
+    index: [63]
+    summary: "How many copies the deck in use has; -1 when the card is not one a deck may have."
   - kind: Setting
     name: "card_market.card.<n>.new"
     value: Boolean

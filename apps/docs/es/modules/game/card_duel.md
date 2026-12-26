@@ -4,7 +4,7 @@ Las reglas del duelo de cartas (`dwe::game::card_duel`, capa `game`): las cartas
 
 ## Datos del paquete
 
-`loadCardDuelData(vfs)` lee tres documentos del paquete de cartas y no devuelve nada cuando el paquete no tiene `duel/cards`. Los nombres, los nombres de ataque y los textos de las cartas viven en `text/<idioma>/duel_cards` del paquete (claves `card_name.NNNN`, `card_attack_0.NNNN` a `card_attack_2.NNNN`, `card_text.NNNN`), como el texto de todo paquete base, y las reglas nunca los leen. El byte `compare` de una condición se lee entero: un valor fuera de las seis comparaciones (una carta tiene 255) nunca se cumple, como en el disco.
+`loadCardDuelData(vfs)` lee tres documentos del paquete de cartas y no devuelve nada cuando el paquete no tiene `duel/cards`. Los nombres, los nombres de ataque y los textos de las cartas viven en `text/<idioma>/duel_cards` del paquete (claves `card_name.NNNN`, `card_attack_0.NNNN` a `card_attack_2.NNNN`, `card_text.NNNN`), como el texto de todo paquete base, y las reglas nunca los leen. El byte `compare` de una condición se lee entero.
 
 ### `duel/cards.yaml`
 
@@ -105,6 +105,8 @@ Toda carta de evolución vuelve 0 la penalización. Una carta de evolución con 
 
 Un efecto de apoyo (`KAW_runSupportEffect`) ejecuta sus acciones solo cuando se cumplen todas las condiciones: `(v0 op0 v1 op1 v2) compare (v3 op2 v4 op3 v5)`. El valor de una acción es `(v2 op1 v1) op0 v0`. Operaciones (`KAW_calcSupportValue`): `+` y `*` con tope de 9990, `-` con piso en 0, `/` da 0 si un lado es 0 y si no el cociente redondeado hacia abajo a decenas y al menos 10. Comparaciones (`KAW_compareSupportValues`): `<`, `<=`, `>`, `>=`, `!=`, `==`.
 
+Una carta tiene ese byte sin poner (255), y en el original su condición nunca se cumple: la carta no hace nada aunque su texto diga para qué sirve. Aquí 255 se lee como `==` (`EffectCompare::Unset`) y la carta funciona. Cualquier otro byte fuera de los seis nunca se cumple.
+
 Orígenes de operando (`KAW_getSupportOperand`), propio es el jugador de la carta: 0 constante, 1/2 especialidad, 3/4 PV antes de la batalla, 5 a 10 daño de círculo, triángulo y cruz, 11/12 cada ataque (para las acciones sobre todos los ataques), 13/14 nivel, 15/16 profundidad de evolución (1 con tres criaturas, 0 con dos cuya base no es de primer nivel, si no -1), 17/18 el ataque usado, 19 el tipo de apoyo del rival (0 criatura, 1 opción, -1 ninguno), 20 si el jugador de la carta defiende, 21/22 cartas en la mano, 23/24 cartas de puntos, 25 pila de descarte propia vacía, 26 el registro, 27/28 cartas en el mazo.
 
 Acciones (`KAW_applySupportAction`); los tipos impares hasta 37, el 43 y el 50 apuntan al rival:
@@ -132,6 +134,17 @@ Acciones (`KAW_applySupportAction`); los tipos impares hasta 37, el 43 y el 50 a
 | 51, 52, 53 | comer, contraataque, primer ataque |
 
 La previsión de la computadora juega la batalla en silencio: se aplican las acciones de registro y las marcas, no las acciones de cartas.
+
+### Lo que dice una carta
+
+El pack solo trae los textos de las cartas en el idioma del original. En los demás el juego escribe el efecto de una carta a partir de sus reglas: `sayEffect` (`CardEffectWords.hpp`) convierte el guion en frases, cada una una clave de `localization/<idioma>/card_effect` con sus números, colores, ataques y niveles, y `cardEffectTexts`, en la app, las junta como `duel_cards.card_text.<carta>`, la clave que las pantallas ya leen. Un texto que el pack sí trae gana, menos el inglés de las cartas de `duel/texts.yaml`.
+
+`duel/texts.yaml`, en el pack propio del juego, enumera en `own_english` las cartas cuyo texto en inglés del disco dice otra cosa de lo que hace su efecto, o se deja una condición, un límite o una cantidad. El guion del efecto es igual al del disco, byte por byte, así que lo que está mal es el texto. Las condiciones que solo piden que haya las cartas que una acción se lleva no cuentan. Esas las escribe el juego también en inglés. Un pack por encima puede traer su propia lista.
+
+- Una frase dice una acción entera, así que cada idioma ordena sus palabras a su manera. Lo que les pasa a los dos jugadores, y las cuentas que llevan varias acciones (cambiarse los PV, multiplicar por carta descartada), tienen su propia frase. También las cartas que el rival descarta y el jugador roba, para decir quién roba.
+- La condición va delante. La que solo pide que haya las cartas que una acción se lleva no se dice: cuando la acción se lleva cartas del propio jugador es el precio del efecto y va delante en su lugar. La que mira las cartas del rival se dice cuando el efecto hace algo más que quitárselas, porque sin ellas no pasa nada de lo demás.
+- Una carta de evolución tiene una sola frase, según su regla. La de quitar la armadura dice lo que hace hoy: la carta se va y empieza la batalla, con la misma criatura (ver Pendiente).
+- Si a una carta le falta una frase en el idioma, o tiene una forma sin frase, la carta no tiene texto en ese idioma y sale entera en inglés: nunca dos idiomas en un mismo texto.
 
 ## Batalla
 
@@ -193,6 +206,27 @@ Efectos de cruz (`KAW_applyCrossEffect`, prioridades `CROSS_EFFECT_ICONS`): 1 pr
 
 `Match` (`CardDuelMatch.hpp`) junta un `Duel` y un `DuelAi`: el jugador decide un lado y la computadora juega el otro. `Match::start` baraja y deja jugar a la computadora hasta la primera decisión del jugador; `Match::play` toma una de las jugadas legales del jugador (`Match::moves`, solo las de su lado, también en la fase de ataque, donde el duelo lista las de ambos) y juega las de la computadora hasta la siguiente decisión del jugador. Cada jugada vuelve como un paso (la jugada, sus eventos y el duelo justo después), para que una pantalla los reproduzca en orden. La computadora saca sus propios números aparte de los del duelo, así que la misma semilla y las mismas jugadas repiten el mismo duelo. `concede` lo da por perdido.
 
+## Armar un mazo
+
+`CardDeck.hpp` dice qué puede llevar un mazo propio del jugador. Los números son datos: `parseCardDeckRules` lee `rules/<id>/card_deck.yaml` (esquema `ruleset_card_deck.schema.json`). `DeckRulebook` los une con el paquete de cartas y las cartas que tiene la partida.
+
+- **¿Sirve para un duelo?** `check(deck)` devuelve lo primero que lo impide (`DeckFault`) con la carta y el número que la pantalla necesita para decirlo: copias que la partida no tiene o que el paquete no trae, más de 4 copias de una carta, cartas de más sobre 30, cartas que faltan, ninguna carta de criatura. Cualquier criatura se puede colocar en el campo desde la mano, sea del nivel que sea, así que basta una.
+- **¿Cabe una más?** `checkAdd(deck, card)` rechaza una copia por encima del límite, por encima de las que se tienen o en un mazo lleno.
+- **Sitios marcados.** Un mazo puede nombrar cartas que la partida vendió o que el paquete no trae. Se quedan en el mazo, `missing(deck, card)` las cuenta y le impiden ir a un duelo hasta que se quiten.
+- **Completar los sitios libres.** `complete(deck)` nunca quita una carta, y el mismo mazo con las mismas cartas da siempre el mismo resultado. Añade de una en una a la clase más lejos de su parte (`auto`: los cuatro niveles, opciones y cartas de evolución). Entre las criaturas sigue los tipos del mazo, o los tipos con las cartas más fuertes que se tienen si aún no hay ninguno, y toma la más fuerte. Las opciones que piden otro tipo y las cartas de evolución que necesitan un plan van al final. Si ya no cabe nada, se queda corto.
+- **Va bien con.** `pairs(deck, card)` da hasta 3 cartas de las que se tienen y por qué: de cuál evoluciona una criatura, a cuál evoluciona y opciones que piden su tipo o suben su ataque más fuerte; para una opción o una carta de evolución, las criaturas a las que sirve. Las que ya están en el mazo van primero.
+
+### Los mazos de una partida
+
+`DeckShelf` (`CardDeckShelf.hpp`) guarda hasta 3 mazos con su nombre y cuál está en uso; el que está en uso no se puede borrar. `packages/session: CardDecks` los guarda en la sección `card_decks`:
+
+| Clave | Significado |
+|---|---|
+| `decks` | `name` (vacío si el jugador no le ha puesto nombre) y `cards`, pares de carta y copias |
+| `in_use` | el mazo en uso, desde 0 |
+
+Las cartas con las que se juegan los duelos siguen en `card_duel`, `deck`: `CardDecks::keep` escribe ahí el mazo en uso cuando sirve para un duelo, y deja las que había mientras no sirve. Una partida anterior a la sección tiene un solo mazo, el de sus duelos, en uso. Un juego anterior a la sección la deja de lado y juega los duelos con ese mismo mazo. Las dos secciones son de la partida propia de un invitado del cooperativo.
+
 ## Duelos dentro del juego
 
 El `CardDuelAdapter` de la sesión (`packages/session`) lleva los duelos del dispensador de cartas: la práctica y tres niveles de entrenamiento.
@@ -202,7 +236,7 @@ El `CardDuelAdapter` de la sesión (`packages/session`) lleva los duelos del dis
 | Reglas (`rules/<id>/card_duel.yaml`) | La variable de respuesta, el mazo inicial que presta el dispensador, el rival de práctica y su nivel, y por nivel de entrenamiento un rango de mazos, un nivel de habilidad (0 al azar, 1 se equivoca una vez de cada cuatro, 2 según los estilos del mazo) y los bits que paga una victoria |
 | Paquete de cartas | Se lee una vez de los paquetes montados (`loadCardDuelData`); sin él todos los duelos siguen bloqueados |
 | Sección de guardado `card_duel` | Por partida: la colección (copias por carta, 99 como máximo), el mazo (30 cartas), duelos y victorias, si se ganó la práctica y las victorias de entrenamiento por nivel. Una partida de antes de los duelos se lee sin cartas |
-| Rutina 265 | Propia del motor: la variable de operando dice el modo (0 práctica, 1 a 3 entrenamiento, 4 ver el mazo). Con el paquete de cartas abre la pantalla `CardDuel` y el guion espera; sin él responde 0 enseguida |
+| Rutina 265 | Propia del motor: la variable de operando dice el modo (0 práctica, 1 a 3 entrenamiento, 4 el constructor de mazos). Con el paquete de cartas abre la pantalla `CardDuel` y el guion espera; sin él responde 0 enseguida |
 | Respuesta | Se escribe en la variable de resultado de las reglas: 0 sin paquete de cartas, 1 ganó, 2 perdió, 3 se fue, 4 se mostró el mazo |
 
 El primer duelo o la primera vista del mazo presta el mazo inicial: sus 30 cartas entran en la colección de la partida y pasan a ser su mazo. Una partida cuyo mazo nombra cartas que el paquete no tiene (otra versión del disco) juega con el mazo inicial. Una victoria de entrenamiento paga los bits de su nivel; la práctica no paga nada.
@@ -263,10 +297,26 @@ Los campos propios de una carta son `card` (su id, -1 si no hay), `kind`, `pictu
 
 Las imágenes son del paquete: la ilustración `duel/art/full/NNN`, si no la del disco `duel/art/large/NNN`, si no un marco simple. El mazo del rival elige la mesa, el dorso y el retrato en [`duel/seats`](../../formats/card-duel.md#el-aspecto-de-la-mesa); sin ellos la mesa es la propia del motor y el emblema del dorso ocupa el sitio del retrato.
 
+## El constructor de mazos
+
+`CardDeckScreen` (`apps/game/src/card_deck/`) muestra una mesa de mazos (`session::DeckDesk`) en el documento `card_deck`. `CardDeckMenu` guarda lo que el jugador está mirando y convierte los botones en cambios, `DeckCards` ordena y filtra, y `CardDeckSettings` lo publica todo como `card_deck.*` ([API de la interfaz](../../modding/ui-api.md)). Una interfaz sin ese documento sigue mostrando el mazo carta por carta.
+
+- **Las cartas que tiene**, en dos filas de cinco, cada una con cuántas lleva el mazo de las que puede llevar. Los filtros son los cinco tipos, opciones y cartas de evolución, el nivel y el orden (vida, mejor ataque, nivel, número); sin pedir ningún tipo ni opción se ven todas.
+- **El mazo**, con cada carta entera y sus copias detrás: las criaturas desde la más fuerte y después opciones y cartas de evolución. Las columnas crecen con el número de cartas distintas, para que quepan también treinta. Debajo, las criaturas de cada nivel y tipo y qué falta, en palabras.
+- **La carta elegida**, con sus puntos, ataques y texto, y hasta tres cartas con las que va bien.
+
+Cada cambio se guarda al momento. Un mazo puede quedarse a medias: no se puede poner en uso, y uno en uso que pierde una carta deja a los duelos con su última versión completa. Un clic elige una carta; otro la mete o, en el mazo, la saca. Las teclas están en [los controles](../../architecture/controls.md).
+
+| Se abre desde | Mazos | Cartas |
+|---|---|---|
+| La máquina de cartas, «Mi mazo» | Los de la partida | La colección de la partida |
+| Un sobre recién abierto ([card_market](card_market.md#el-menú)) | Los de la partida | La colección de la partida |
+| La portada del modo cartas | `card_decks.yaml`, junto a los ajustes del jugador | Todas las del paquete, hasta las copias que admite un mazo |
+
 ## Dónde empiezan los duelos
 
-- **Modo cartas** (`--mode cards`): la pantalla `card_duel_hub` ofrece un duelo rápido (el mazo inicial contra un mazo de entrenamiento al azar), el mazo inicial y salir. Sin el paquete de cartas las dos primeras quedan apagadas.
-- **Juego base**: la máquina de cartas de la Tienda de objetos (guion 219, sección 0x33, parcheada por `story/patches/card_duel_219.lua`) pregunta «comprar una carta» o «duelo de cartas». El menú de duelo ofrece práctica, entrenamiento (fácil, normal, difícil) y el mazo de la partida mediante la rutina 265, y dice la respuesta: ganó, perdió, se fue, o que falta el disco del juego de cartas.
+- **Modo cartas** (`--mode cards`): la pantalla `card_duel_hub` ofrece un duelo rápido (el mazo en uso, al principio el inicial, contra un mazo de entrenamiento al azar), el constructor de mazos y salir. Sin el paquete de cartas las dos primeras quedan apagadas.
+- **Juego base**: la máquina de cartas de la Tienda de objetos (guion 219, sección 0x33, parcheada por `story/patches/card_duel_219.lua`) pregunta «comprar una carta» o «duelo de cartas». El menú de duelo ofrece práctica, entrenamiento (fácil, normal, difícil) y los mazos de la partida, en el constructor, mediante la rutina 265, y dice la respuesta: ganó, perdió, se fue, o que falta el disco del juego de cartas.
 
 ## Pendiente
 

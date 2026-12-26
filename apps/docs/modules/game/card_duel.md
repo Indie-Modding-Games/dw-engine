@@ -4,7 +4,7 @@ The card duel's rules (`dwe::game::card_duel`, `game` layer): the cards, decks a
 
 ## Pack data
 
-`loadCardDuelData(vfs)` reads three documents of the card pack and returns nothing when the pack has no `duel/cards`. Names, attack names and card texts live in the pack's `text/<language>/duel_cards` (keys `card_name.NNNN`, `card_attack_0.NNNN` to `card_attack_2.NNNN`, `card_text.NNNN`), like every base pack's text, and are never read by the rules. A condition's `compare` byte reads whole: a value past the six comparisons (one card holds 255) never holds, as on the disc.
+`loadCardDuelData(vfs)` reads three documents of the card pack and returns nothing when the pack has no `duel/cards`. Names, attack names and card texts live in the pack's `text/<language>/duel_cards` (keys `card_name.NNNN`, `card_attack_0.NNNN` to `card_attack_2.NNNN`, `card_text.NNNN`), like every base pack's text, and are never read by the rules. A condition's `compare` byte reads whole.
 
 ### `duel/cards.yaml`
 
@@ -105,6 +105,8 @@ Every evolve card resets the stat penalty. An evolve card none of whose rules ca
 
 A support effect (`KAW_runSupportEffect`) runs its actions only when every condition holds: `(v0 op0 v1 op1 v2) compare (v3 op2 v4 op3 v5)`. An action's value is `(v2 op1 v1) op0 v0`. Operations (`KAW_calcSupportValue`): `+` and `*` cap at 9990, `-` floors at 0, `/` gives 0 when either side is 0, else the quotient rounded down to tens and at least 10. Compares (`KAW_compareSupportValues`): `<`, `<=`, `>`, `>=`, `!=`, `==`.
 
+One card's compare byte was left unset (255), and in the original its condition never holds, so the card does nothing although its text says what it is for. Here 255 is read as `==` (`EffectCompare::Unset`) and the card works. Any other byte past the six never holds.
+
 Operand sources (`KAW_getSupportOperand`), own is the card's player: 0 constant, 1/2 specialty, 3/4 HP before the battle, 5 to 10 circle, triangle and cross damage, 11/12 each attack (for the attack-each actions), 13/14 level, 15/16 evolve depth (1 with three creatures, 0 with two whose bottom is not first level, else -1), 17/18 the attack used, 19 the foe's support kind (0 creature, 1 option, -1 none), 20 whether the card's player defends, 21/22 hand count, 23/24 point cards, 25 own discard pile empty, 26 the register, 27/28 deck count.
 
 Actions (`KAW_applySupportAction`); odd kinds up to 37, 43 and 50 target the foe:
@@ -132,6 +134,17 @@ Actions (`KAW_applySupportAction`); odd kinds up to 37, 43 and 50 target the foe
 | 51, 52, 53 | eat-up, counter, first attack |
 
 The computer's look-ahead runs the battle quietly: the register actions and flags apply, the card actions do not.
+
+### What a card says
+
+The pack only has the card texts in the original's language. In the others the game writes the effect of a card itself, from its rules: `sayEffect` (`CardEffectWords.hpp`) turns the script into phrases, each a key of `localization/<language>/card_effect` with its numbers, colours, attacks and levels, and `cardEffectTexts` in the app puts them together as `duel_cards.card_text.<card>`, the key the screens already read. A text the pack does have wins, except the English of the cards in `duel/texts.yaml`.
+
+`duel/texts.yaml`, in the game's own pack, lists in `own_english` the cards whose English text on the disc says something else than their effect does, or leaves out a condition, a limit or an amount. The effect script is the same as the disc's, byte by byte, so the text is what is wrong. Conditions that only ask for the cards an action takes do not count. Those are written by the game in English too. A pack over it can bring its own list.
+
+- A phrase says a whole action, so each language orders its words its own way. What both players get, and the sums that take several actions (swapping HP, a multiplier per discarded card), have a phrase of their own. So do the cards the rival discards and the player draws, to say who draws.
+- A condition goes in front. One that only asks for the cards an action takes is not said: when the action takes the player's own cards it is the price of the effect and goes in front instead. One on the rival's cards is said when the effect does more than take them, since without them none of it happens.
+- An evolve card has one phrase, by its rule. The one of armor down says what it does today: the card goes and the battle starts, with the same creature (see Not yet).
+- When a card has a phrase the language does not, or a shape no phrase covers, the card has no text in that language and shows whole in English: never two languages in one text.
 
 ## Battle
 
@@ -193,6 +206,27 @@ Cross effects (`KAW_applyCrossEffect`, priorities `CROSS_EFFECT_ICONS`): 1 first
 
 `Match` (`CardDuelMatch.hpp`) puts a `Duel` and a `DuelAi` together: the player decides one side, the computer plays the other. `Match::start` shuffles and lets the computer play up to the player's first decision; `Match::play` takes one of the player's legal moves (`Match::moves`, only that side's, also in the attack phase where the duel lists both) and plays the computer's moves up to the player's next decision. Each move comes back as a beat (the move, its events and the duel right after it), so a screen plays them back in order. The computer draws its own numbers apart from the duel's, so the same seed and moves replay the same match. `concede` ends it lost.
 
+## Building a deck
+
+`CardDeck.hpp` says what a deck of the player's own may hold. The numbers are data: `parseCardDeckRules` reads `rules/<id>/card_deck.yaml` (schema `ruleset_card_deck.schema.json`). `DeckRulebook` joins them with the card pack and the cards a save owns.
+
+- **Can it duel?** `check(deck)` returns the first thing in the way (`DeckFault`) with the card and the number a screen needs to say it: copies the save does not own or the pack does not have, more than 4 copies of a card, cards over 30, cards missing, no creature card. Any creature can be placed on the field from the hand, whatever its level, so one is enough.
+- **Can one more join?** `checkAdd(deck, card)` refuses a copy past the limit, past the ones owned, or in a full deck.
+- **Marked places.** A deck may name cards the save sold or the pack lacks. They stay in the deck, `missing(deck, card)` counts them, and they keep it from a duel until they are taken out.
+- **Filling the free places.** `complete(deck)` never takes a card out, and the same deck and cards always give the same answer. It adds one card at a time to the kind furthest from its share (`auto`: the four levels, options and evolve cards). Among creatures it follows the deck's own types, or the types with the strongest cards owned when the deck has none yet, and takes the strongest. Options that ask for another type, and evolve cards that need a plan, come last. It stops short when nothing else fits.
+- **Goes well with.** `pairs(deck, card)` names up to 3 owned cards and why: what a creature evolves from, what it evolves into and options that ask for its type or raise its strongest attack; for an option or an evolve card, the creatures it works for. Cards already in the deck come first.
+
+### The decks of a save
+
+`DeckShelf` (`CardDeckShelf.hpp`) keeps up to 3 decks with their names and the one in use; the deck in use cannot be deleted. `packages/session: CardDecks` saves them in the section `card_decks`:
+
+| Key | Meaning |
+|---|---|
+| `decks` | `name` (empty while the player has not named it) and `cards`, pairs of card and copies |
+| `in_use` | the deck in use, from 0 |
+
+The cards the duels play stay in `card_duel`, `deck`: `CardDecks::keep` writes the deck in use there when it can duel, and leaves the ones it had while it cannot. A save from before the section has one deck, the one its duels play, in use. A game from before the section leaves it aside and duels with that same deck. Both sections belong to a co-op guest's own save.
+
 ## Duels in the game
 
 The session's `CardDuelAdapter` (`packages/session`) runs the card dispenser's duels: practice and three training levels.
@@ -202,7 +236,7 @@ The session's `CardDuelAdapter` (`packages/session`) runs the card dispenser's d
 | Rules (`rules/<id>/card_duel.yaml`) | The answer variable, the starter deck the dispenser lends, the practice opponent and its skill, and per training level a range of decks, a skill tier (0 random, 1 errs one time in four, 2 by the deck's styles) and the bits a win pays |
 | Card pack | Read once from the mounted packs (`loadCardDuelData`); without it every duel stays locked |
 | Save section `card_duel` | Per save: the collection (copies per card, at most 99), the deck (30 cards), duels and wins, whether the practice was won and the training wins per level. A save from before the duels reads as no cards |
-| Routine 265 | The engine's own: the operand variable names the mode (0 practice, 1 to 3 training, 4 show the deck). With the card pack it opens the `CardDuel` screen and the script waits; without it the answer is 0 at once |
+| Routine 265 | The engine's own: the operand variable names the mode (0 practice, 1 to 3 training, 4 the deck builder). With the card pack it opens the `CardDuel` screen and the script waits; without it the answer is 0 at once |
 | Answer | Written to the rules' result variable: 0 no card pack, 1 won, 2 lost, 3 left, 4 the deck was shown |
 
 The first duel or deck view lends the starter deck: its 30 cards join the save's collection and become the save's deck. A save whose deck names cards the pack lacks (another disc version) plays the starter deck. A training win pays its level's bits; practice pays nothing.
@@ -263,10 +297,26 @@ A card's own fields are `card` (its id, -1 for none), `kind`, `picture`, `level`
 
 Pictures are the pack's: the illustration `duel/art/full/NNN`, else the disc's `duel/art/large/NNN`, else a plain frame. The rival's deck picks the table, the card back and the portrait in [`duel/seats`](../../formats/card-duel.md#the-table-s-look); without them the table is the engine's own and the card back's emblem stands in for the portrait.
 
+## The deck builder
+
+`CardDeckScreen` (`apps/game/src/card_deck/`) shows a desk of decks (`session::DeckDesk`) on the `card_deck` document. `CardDeckMenu` holds what the player looks at and turns buttons into changes, `DeckCards` sorts and filters, and `CardDeckSettings` publishes all of it as `card_deck.*` ([UI API](../../modding/ui-api.md)). An interface without that document keeps the deck shown card by card.
+
+- **The cards owned**, two rows of five, each with how many the deck has of the ones it may have. The filters are the five types, options and evolve cards, the level and the order (health, strongest attack, level, number); with no type and no option asked for, every card shows.
+- **The deck**, every card whole, with its copies behind it: creatures from the strongest, then options and evolve cards. The columns grow with the number of different cards, so that thirty of them still fit. Under it, the creatures of each level and type and what is missing in words.
+- **The chosen card**, with its points, attacks and text, and up to three cards it goes well with.
+
+Every change is kept at once. A deck may stay unfinished: it cannot be put in use, and one in use that loses a card leaves the duels with its last finished version. A click chooses a card; a second click puts it in or, in the deck, takes it out. The keys are in [the controls](../../architecture/controls.md).
+
+| Opened from | Decks | Cards |
+|---|---|---|
+| The card machine, "My deck" | The save's | The save's collection |
+| A pack just opened ([card_market](card_market.md#the-menu)) | The save's | The save's collection |
+| The hub of the card mode | `card_decks.yaml`, next to the player's settings | Every card of the pack, up to the copies a deck may have |
+
 ## Where duels start
 
-- **Card mode** (`--mode cards`): the `card_duel_hub` screen offers a quick duel (the starter deck against a random training deck), the starter deck and quit. Without the card pack the first two stay off.
-- **Base game**: the Item Shop's card machine (script 219, section 0x33, patched by `story/patches/card_duel_219.lua`) asks "buy a card" or "card duel". The duel menu offers practice, training (easy, normal, hard) and the save's deck through routine 265, and says the answer: won, lost, left, or that the card game's disc is missing.
+- **Card mode** (`--mode cards`): the `card_duel_hub` screen offers a quick duel (the deck in use, the starter one at first, against a random training deck), the deck builder and quit. Without the card pack the first two stay off.
+- **Base game**: the Item Shop's card machine (script 219, section 0x33, patched by `story/patches/card_duel_219.lua`) asks "buy a card" or "card duel". The duel menu offers practice, training (easy, normal, hard) and the save's decks, in the builder, through routine 265, and says the answer: won, lost, left, or that the card game's disc is missing.
 
 ## Not yet
 

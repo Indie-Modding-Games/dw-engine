@@ -12,6 +12,7 @@
 #include <variant>
 
 #include "CardDuelScreen.hpp"
+#include "card_deck/CardDeckScreen.hpp"
 
 namespace dwe::app {
 namespace {
@@ -23,17 +24,11 @@ bool hasCards(const assets::VirtualFileSystem& files) {
   return id && files.resolve(*id) != nullptr;
 }
 
-core::Result<duel::CardDuelRules> loadRules(const assets::VirtualFileSystem& files,
-                                            std::string_view rulesetId) {
-  auto rules = ruleset::loadRuleset(files, rulesetId);
-  if (!rules) {
-    return std::unexpected{rules.error()};
-  }
-  auto section = rules->requireSection(duel::CardDuelSectionName);
-  if (!section) {
-    return std::unexpected{section.error()};
-  }
-  return duel::parseCardDuelRules(**section);
+template <class Rules>
+core::Result<Rules> rulesOf(const ruleset::Ruleset& rules, std::string_view name,
+                            core::Result<Rules> (*parse)(const ruleset::Section&)) {
+  return rules.requireSection(name).and_then(
+      [&](const ruleset::Section* section) { return parse(*section); });
 }
 
 } // namespace
@@ -49,16 +44,23 @@ void CardDuelHub::onAction(const ui::UiValue& value) {
 }
 
 void CardDuelHub::act(std::string_view action) {
-  if (deps_.screen.active() || !load()) {
+  if (deps_.screen.active() || deps_.builder.active() || !load()) {
     return;
   }
   if (action == "duel") {
     startDuel();
   } else if (action == "deck") {
-    const duel::DeckDef* deck = data_->deck(rules_->starterDeck);
-    if (deck != nullptr) {
-      deps_.screen.showDeck(*data_, deck->cards, cardDuelLook(deps_.files, *data_));
-    }
+    openDecks();
+  }
+}
+
+// A UI with no builder shows the starter deck, as it did before there was one.
+void CardDuelHub::openDecks() {
+  if (decks_ && deps_.builder.open(*decks_, deps_.files)) {
+    return;
+  }
+  if (const duel::DeckDef* deck = data_->deck(rules_->starterDeck)) {
+    deps_.screen.showDeck(*data_, deck->cards, cardDuelLook(deps_.files, *data_));
   }
 }
 
@@ -72,17 +74,25 @@ bool CardDuelHub::load() {
     core::logWarning("[card_duel] hub: no card pack{}", data ? "" : ": " + data.error().message);
     return false;
   }
-  auto parsed = loadRules(deps_.files, deps_.ruleset);
+  const auto rules = ruleset::loadRuleset(deps_.files, deps_.ruleset);
+  const auto parsed = rules.and_then([](const ruleset::Ruleset& read) {
+    return rulesOf(read, duel::CardDuelSectionName, &duel::parseCardDuelRules);
+  });
   if (!parsed) {
     core::logWarning("[card_duel] hub: {}", parsed.error().message);
     return false;
   }
   data_ = std::move(**data);
   rules_ = *parsed;
+  const duel::DeckDef* starter = data_->deck(rules_->starterDeck);
+  auto deckRules = rulesOf(*rules, duel::CardDeckSectionName, &duel::parseCardDeckRules);
+  if (starter != nullptr && deckRules) {
+    decks_.emplace(*data_, std::move(*deckRules), starter->cards, deps_.decksFile);
+  }
   return true;
 }
 
-// The starter deck against a deck of the training levels, at the middle level's skill.
+// The deck in use against a deck of the training levels, at the middle level's skill.
 void CardDuelHub::startDuel() {
   const auto now = std::chrono::steady_clock::now().time_since_epoch().count();
   const std::uint64_t seed = deps_.seed.value_or(static_cast<std::uint64_t>(now)) + duels_++;
@@ -102,6 +112,10 @@ void CardDuelHub::startDuel() {
   setup.duel.seed = seed;
   setup.duel.sides = {duel::sideOf(*mine), duel::sideOf(*theirs)};
   setup.duel.sides[0].style = {};
+  if (decks_) {
+    setup.duel.sides[0].deck = decks_->playing();
+    setup.duel.sides[0].deckId.reset();
+  }
   setup.human = 0;
   setup.skill = duel::skillTier(rules_->training.at(1).skill);
   core::logInfo("[card_duel] hub: quick duel against deck {}", opponent);
