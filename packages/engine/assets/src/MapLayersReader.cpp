@@ -36,6 +36,7 @@ constexpr std::string_view ApartKey = "apart";
 constexpr std::string_view PiecesKey = "pieces";
 constexpr std::string_view FrontKey = "front";
 constexpr std::string_view PointsKey = "points";
+constexpr std::string_view CurrentKey = "current";
 constexpr float MaxLampStrength = 8.0F;
 
 MapHourPicture readHour(YamlReader& reader, const YamlNode& node, bool day) {
@@ -138,7 +139,7 @@ void readLights(YamlReader& reader, const YamlNode& list, MapLayers& layers) {
 core::Result<MapLayers> parseMapLayers(std::string_view yaml) {
   auto document = readYamlDocument(yaml, LayersContext, LayersContext, {},
                                    {HoursKey, CoverKey, KeepsKey, LayerLightsKey, PiecesKey, FarKey,
-                                    FrontKey, PointsKey, WaterKey, FlowsKey});
+                                    FrontKey, PointsKey, WaterKey, FlowsKey, CurrentKey});
   if (!document) {
     return std::unexpected{document.error()};
   }
@@ -174,6 +175,10 @@ core::Result<MapLayers> parseMapLayers(std::string_view yaml) {
   }
   if (const YamlNode* flows = optionalField(root, FlowsKey)) {
     layers.flows = readFlows(reader, *flows);
+  }
+  if (const YamlNode* current = optionalField(root, CurrentKey);
+      current != nullptr && reader.expectKeys(*current, CurrentKey, {PictureKey})) {
+    layers.current = pictureName(reader, reader.field(*current, PictureKey));
   }
   return reader.finish(std::move(layers), LayersContext);
 }

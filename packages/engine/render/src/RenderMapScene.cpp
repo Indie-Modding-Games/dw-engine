@@ -72,7 +72,8 @@ void loadLayers(const assets::VirtualFileSystem& vfs, MapSceneData& scene, asset
     if (scene.layers->layers.water) {
       scene.shore = MapWaterShore::takenFrom(*scene.layers);
     }
-    if (scene.layers->layers.water || scene.layers->layers.flows || scene.relights()) {
+    if (scene.layers->layers.water || scene.layers->layers.flows ||
+        !scene.layers->layers.current.empty() || scene.relights()) {
       MapWaterShore::addNoise(*scene.layers);
     }
     if (scene.relights()) {

@@ -1,6 +1,7 @@
 #include <WorldChartRoads.hpp>
 
 #include <algorithm>
+#include <cstddef>
 #include <functional>
 #include <queue>
 #include <ranges>
@@ -26,8 +27,8 @@ using Queue = std::priority_queue<Waiting, std::vector<Waiting>, std::greater<>>
 
 float lengthOf(const std::vector<glm::vec2>& path) {
   float length = 0.0F;
-  for (const auto& [a, b] : path | std::views::adjacent<2>) {
-    length += glm::distance(a, b);
+  for (std::size_t next = 1; next < path.size(); ++next) {
+    length += glm::distance(path[next - 1], path[next]);
   }
   return length;
 }

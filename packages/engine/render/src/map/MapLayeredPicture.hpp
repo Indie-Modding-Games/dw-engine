@@ -50,7 +50,7 @@ public:
   // Whether the water lives: it is drawn over the ground every frame, `regions` being all of it.
   [[nodiscard]] bool flowing() const {
     return (scene_.water.loaded() || !scene_.flows.boxes().all().empty() ||
-            !scene_.falls.boxes().all().empty()) &&
+            !scene_.falls.boxes().all().empty() || scene_.current.loaded()) &&
            living_->look.living;
   }
   bool drawWater(DrawContext& context, std::span<const LayeredRegion> regions);

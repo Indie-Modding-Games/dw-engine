@@ -82,7 +82,7 @@ TEST_CASE("a character that walks past a lamp is lit little by little") {
     furthest = std::max(furthest, std::abs(now - before));
     before = now;
   }
-  CHECK(furthest < 0.03F);
+  CHECK(furthest < 0.04F);
 }
 
 TEST_CASE("the shade of the day is no lighter than the rest at night") {
@@ -96,13 +96,14 @@ TEST_CASE("the shade of the day is no lighter than the rest at night") {
         doctest::Approx(light.at({20.0F, 40.0F}, hours(0.0F, 1.0F)).x).epsilon(0.05));
 }
 
-TEST_CASE("a character is never lost in the dark, nor brighter than by day") {
+TEST_CASE("a character is never lost in the dark, nor much brighter than by day") {
   CHECK(render::modelLight(glm::vec3{1.0F}).x == doctest::Approx(1.0F));
-  CHECK(render::modelLight(glm::vec3{0.0F}).x > 0.48F);
+  CHECK(render::modelLight(glm::vec3{0.0F}).x > 0.4F);
   const glm::vec3 moonlight = render::modelLight({0.1F, 0.15F, 0.3F});
   CHECK(moonlight.b > moonlight.r);
   const glm::vec3 lamplight = render::modelLight({3.0F, 2.0F, 1.0F});
-  CHECK(lamplight.r == doctest::Approx(1.0F));
+  CHECK(lamplight.r > 1.0F);
+  CHECK(lamplight.r < 1.1F);
   CHECK(lamplight.b < lamplight.r);
 }
 

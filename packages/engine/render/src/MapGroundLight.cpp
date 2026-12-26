@@ -20,16 +20,20 @@ constexpr float CellSide = 8.0F;
 constexpr std::size_t Reads = 4;
 constexpr int Spreads = 2;
 // How many times darker by day than most of the map a ground may be for the shadow it lies in.
-constexpr float DeepestShadow = 2.0F;
+constexpr float DeepestShadow = 3.5F;
 // What keeps a black ground from having any light at all.
 constexpr float Least = 0.01F;
 // lampsLit in map_picture.slang.
 constexpr float LampRise = 0.05F;
+// A lamp shines on who stands by it more than on the ground, which it only grazes.
+constexpr float LampOnModels = 1.3F;
 
 constexpr glm::vec3 Brightness{0.2126F, 0.7152F, 0.0722F};
-// How much of the ground's hue a model takes, and the light it keeps on a black ground.
-constexpr float Hue = 0.6F;
-constexpr float DarkestModel = 0.22F;
+// How much of the ground's hue a model takes, the light it keeps on a black ground, and the most it
+// takes, by a lamp.
+constexpr float Hue = 0.75F;
+constexpr float DarkestModel = 0.135F;
+constexpr float BrightestModel = 1.12F;
 constexpr float MostHue = 8.0F;
 constexpr float StoredPower = 1.0F / 2.2F;
 
@@ -140,9 +144,19 @@ void MapGroundLight::takeLamps(const assets::MapLayerImages& layers) {
   const auto& lights = layers.layers.lights;
   const assets::Image* moments = layers.find(LampMomentsName);
   for (std::size_t lamp = 0; lamp < lights.size() && lamp < lamps_.size(); ++lamp) {
-    if (const assets::Image* picture = layers.find(lights[lamp].picture)) {
-      lamps_[lamp] = cellsOf([&](glm::vec2 place) { return glm::vec3{texel(*picture, place)}; });
+    const assets::Image* picture = layers.find(lights[lamp].picture);
+    if (picture == nullptr) {
+      continue;
     }
+    lamps_[lamp] = cellsOf([&](glm::vec2 place) { return glm::vec3{texel(*picture, place)}; });
+    for (std::size_t hour = assets::DayHour + 1; hour < hours_.size(); ++hour) {
+      // The pictures of the hours have the lamps in them, unless they are apart.
+      const float inside = lights[lamp].apart ? 0.0F : lights[lamp].strength[hour];
+      const float more = (LampOnModels - 1.0F) * inside;
+      std::ranges::transform(hours_[hour], lamps_[lamp], hours_[hour].begin(),
+                             [&](glm::vec3 lit, glm::vec3 own) { return lit + (more * own); });
+    }
+    std::ranges::for_each(lamps_[lamp], [](glm::vec3& own) { own *= LampOnModels; });
     if (moments != nullptr && !moments->pixels.empty()) {
       const auto channel = static_cast<glm::length_t>(lamp);
       moments_[lamp] = cellsOf(
@@ -228,7 +242,7 @@ glm::vec3 modelLight(glm::vec3 ground) {
   // A ground with hardly any light has no hue to go by.
   light *= std::min(kept / std::max(level, Least), MostHue);
   light += std::max(kept - glm::dot(light, Brightness), 0.0F);
-  light /= std::max({1.0F, light.r, light.g, light.b});
+  light *= std::min(BrightestModel / std::max({light.r, light.g, light.b}), 1.0F);
   return glm::pow(light, glm::vec3{StoredPower});
 }
 

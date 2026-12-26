@@ -427,6 +427,12 @@ TEST_CASE("the mask of what flows fits the map and shows every fall") {
              "layers/seen"));
 }
 
+TEST_CASE("the picture of a current fits the map") {
+  const LayeredMap map = LayeredMap{std::string{OnlyDay} + "current: {picture: way}\n"};
+  CHECK(LayeredMap{map}.with("day", 768, 512).with("way", 384, 256).failure() == "");
+  CHECK(says(LayeredMap{map}.with("day", 768, 512).with("way", 300, 256).failure(), "layers/way"));
+}
+
 TEST_CASE("the foot of a fall is the line its columns end on") {
   Image mask{.width = 40, .height = 40, .pixels = std::vector<std::byte>(40 * 40 * 4)};
   // Ten columns that end one lower each two, and one that something hides from half way.

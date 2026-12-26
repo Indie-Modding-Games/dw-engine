@@ -282,6 +282,20 @@
         }
       }
     },
+    "current": {
+      "description": "The ground that flows with its own painting, as lava does.",
+      "type": "object",
+      "required": [
+        "picture"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "picture": {
+          "description": "A picture of the map's shape. Red and green: how fast it goes to the right and down, 128 for still and 4 more for each background pixel a second. Blue: where it is seen.",
+          "$ref": "#/$defs/name"
+        }
+      }
+    },
     "flows": {
       "description": "The painted water that falls or turns, 16 at most. Its places and lengths are background pixels.",
       "type": "object",

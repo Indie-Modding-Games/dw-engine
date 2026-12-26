@@ -23,6 +23,9 @@ namespace dwe::assets {
 // The highest `top` of a relight, and the constant of its formula.
 inline constexpr float MaxRelightTop = 6.0F;
 inline constexpr float RelightOffset = 0.08F;
+// The value of a current that stays where it is, and how many more or less are a pixel a second.
+inline constexpr float CurrentStill = 128.0F;
+inline constexpr float CurrentSteps = 4.0F;
 
 // The ground at an hour: a whole picture, or the day's seen through a small one,
 // clamp((day + RelightOffset) * top * light^2 - RelightOffset) on the stored values. With both, the
@@ -140,6 +143,9 @@ struct MapLayers {
   std::vector<MapPoints> points;
   std::optional<MapWater> water{};
   std::optional<MapFlows> flows{};
+  // Which way and how fast the painting of the ground is carried, by pixel, or nothing: red and
+  // green are CurrentSteps a pixel a second from CurrentStill, blue how much of it is seen.
+  std::string current{};
 
   bool operator==(const MapLayers&) const = default;
 };

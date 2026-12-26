@@ -57,6 +57,7 @@ std::set<std::string> picturesOf(const MapLayers& layers) {
       names.insert(flow.picture.begin(), flow.picture.end());
     }
   }
+  names.insert(layers.current);
   names.erase("");
   return names;
 }
@@ -66,7 +67,7 @@ std::set<std::string> picturesOf(const MapLayers& layers) {
 bool holdsNumbers(const MapLayers& layers, std::string_view name) {
   return (layers.cover && layers.cover->picture == name) ||
          (layers.water && layers.water->shore == name) ||
-         (layers.flows && layers.flows->mask == name);
+         (layers.flows && layers.flows->mask == name) || layers.current == name;
 }
 
 // Multiplies the colours of a picture by their alpha.

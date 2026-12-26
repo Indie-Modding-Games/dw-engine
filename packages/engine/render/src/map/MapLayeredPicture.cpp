@@ -98,6 +98,7 @@ bool MapLayeredPicture::drawGround(DrawContext& context, std::span<const Layered
 bool MapLayeredPicture::drawWater(DrawContext& context, std::span<const LayeredRegion> regions) {
   // The edges of what flows are soft, and lie over the ground and not over themselves.
   std::vector<LayeredRegion> under;
+  addParts(regions, scene_.current.boxes(), under);
   addParts(regions, scene_.flows.boxes().all(), under);
   addParts(regions, scene_.falls.boxes().all(), under);
   if (!under.empty() && !drawGround(context, under)) {
@@ -108,6 +109,9 @@ bool MapLayeredPicture::drawWater(DrawContext& context, std::span<const LayeredR
                          .hours = shown_,
                          .seconds = seconds_,
                          .moon = living_->shownLight() ? living_->shownLight()->moon : 0.0F};
+  if (!scene_.current.draw(view, pipelines_.current)) {
+    return false;
+  }
   if (scene_.water.loaded() && !scene_.water.draw(view, pipelines_.water)) {
     return false;
   }

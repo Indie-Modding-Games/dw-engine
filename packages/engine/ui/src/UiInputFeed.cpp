@@ -29,7 +29,7 @@ bool any(std::string_view action, MenuDirections directions, const Reads& reads)
   if (reads(action)) {
     return true;
   }
-  const auto* const found = std::ranges::find(MenuSources, action, &DirectionSources::navigation);
+  const auto found = std::ranges::find(MenuSources, action, &DirectionSources::navigation);
   return found != MenuSources.end() && ((directions.movementKeys && reads(found->movement)) ||
                                         (directions.cross && reads(found->cross)));
 }

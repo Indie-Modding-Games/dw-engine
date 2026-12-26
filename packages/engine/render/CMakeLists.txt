@@ -50,6 +50,7 @@ dwe_add_module(render
         src/map/MapLayeredCover.cpp
         src/map/LayeredBox.cpp
         src/map/MapLayeredFalls.cpp
+        src/map/MapLayeredCurrent.cpp
         src/map/MapLayeredFlows.cpp
         src/map/MapLayeredLight.cpp
         src/map/CloudShadows.cpp
@@ -93,4 +94,4 @@ dwe_add_module(render
 
 dwe_add_shaders(dwe_render FILES shaders/quad.slang shaders/map.slang shaders/skinned_model.slang
     shaders/scene_grade.slang shaders/map_layers.slang shaders/map_cover.slang shaders/map_water.slang
-    shaders/map_flow.slang shaders/map_fall.slang)
+    shaders/map_flow.slang shaders/map_fall.slang shaders/map_current.slang)

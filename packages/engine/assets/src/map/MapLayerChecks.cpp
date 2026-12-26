@@ -222,6 +222,24 @@ core::Result<void> checkObjects(const MapLayers& layers, const MapDocument& docu
   return {};
 }
 
+namespace {
+
+core::Result<void> checkCurrent(const MapLayerImages& images) {
+  const std::string& name = images.layers.current;
+  if (name.empty()) {
+    return {};
+  }
+  const Image& current = *images.find(name);
+  if (timesTheMap(current, images.mapSize)) {
+    return {};
+  }
+  return core::fail(core::formatMessage(messages::LayerWrongSize, name, current.width,
+                                        current.height, images.mapSize.x, images.mapSize.y,
+                                        MaxLayerScale));
+}
+
+} // namespace
+
 core::Result<void> checkMapLayerImages(const MapLayerImages& images) {
   const std::string& dayName = images.layers.hours[DayHour]->picture;
   const Image& day = *images.find(dayName);
@@ -260,6 +278,7 @@ core::Result<void> checkMapLayerImages(const MapLayerImages& images) {
       .and_then([&images] { return checkJets(images); })
       .and_then([&images] { return checkPlanes(images); })
       .and_then([&images] { return checkFlows(images); })
+      .and_then([&images] { return checkCurrent(images); })
       .and_then([&images] { return checkFallFeet(images); });
 }
 

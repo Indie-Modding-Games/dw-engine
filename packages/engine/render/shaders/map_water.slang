@@ -363,6 +363,8 @@ Washed seaWaves(VertexOut input, Place place, float gx) {
     const float2 texel = input.uv / texelOfShore(input);
     const float2 unitsAcross = float2(ddx(x) / ddx(texel.x), ddy(y) / ddy(texel.y));
     const float pixel = max(abs(unitsAcross.x), abs(unitsAcross.y));
+    // Where a wave is many pixels deep its bubbles are seen one by one, and no two are alike.
+    const float open = smoothstep(13.0, 19.0, length(place.land / unitsAcross));
     Washed washed = {};
     [loop]
     for (int front = 0; front < Fronts; ++front) {
@@ -388,9 +390,13 @@ Washed seaWaves(VertexOut input, Place place, float gx) {
         const float bubbles = 0.62 - laceAt(lace, ax * 46.0, ay * 60.0 + sd, 2) * 2.4;
         const float strands = max(1.0 - laceAt(lace, ax * 42.0 + sd + 1.8 * gx, ay * 52.0 + sd, 0) * 4.4,
                                   0.7 - laceAt(lace, ax * 40.0 + sd * 2.0, ay * 50.0, 1) * 3.4);
-        const float2 bubble = texel - place.land * carried / unitsAcross;
-        const float froth = 1.0 - saturate(0.8 * laceAt(lace, bubble.x * 3.1 + sd, bubble.y * 4.0, 1) +
-                                           0.7 * laceAt(lace, bubble.x * 1.7, bubble.y * 2.2 + sd, 2));
+        const float2 whole = texel - place.land * carried / unitsAcross;
+        const float4 uneven = noisesAt(noise, whole.x * 0.9 + sd, whole.y * 1.2) * open;
+        const float2 bubble = whole + 1.5 * uneven.xy;
+        const float walls = 0.8 * laceAt(lace, bubble.x * 3.1 + sd, bubble.y * 4.0, 1) +
+                            0.7 * laceAt(lace, bubble.x * 1.7, bubble.y * 2.2 + sd, 2);
+        const float froth = 1.0 - saturate(walls * (1.0 + 0.45 * uneven.w) + 0.16 * uneven.z +
+                                           open * (0.3 * smoothstep(0.1, 1.1, e) - 0.12));
         const float big = 0.5 + 0.28 * noisesAt(noise, ax * 13.0 + sd, ay * 17.0).y;
         const float broken = smoothstep(-3.1 - 0.5 * fine.y, -1.3, p);
         if (seconds < 0.0) {
