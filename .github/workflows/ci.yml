@@ -75,6 +75,9 @@ jobs:
       code-filters: ${{ steps.changes.outputs.code-filters }}
       build-code: ${{ steps.changes.outputs.build-code }}
       ui-tests: ${{ steps.changes.outputs.ui-tests }}
+      windows-filters: ${{ steps.changes.outputs.windows-filters }}
+      windows-code-filters: ${{ steps.changes.outputs.windows-code-filters }}
+      windows-build-code: ${{ steps.changes.outputs.windows-build-code }}
       perf: ${{ steps.changes.outputs.perf }}
       draft: ${{ steps.changes.outputs.draft }}
       extras: ${{ steps.changes.outputs.extras }}
@@ -114,6 +117,22 @@ jobs:
           grep -qvE "$docs" <<<"$files" && code=true
           # The feature map is checked with the code (packages/tooling/ci/feature_map.py).
           grep -qx 'apps/docs/features.yaml' <<<"$files" && code=true
+          # A push repeats only what it can affect: each job looks at the files that changed since it
+          # last passed in this pull request (packages/tooling/ci/since_green.py), or at all of the
+          # pull request's when it never did.
+          since() {
+            if [[ "$EVENT" == pull_request && -n "$base" && "$FULL_LABEL" != true ]] \
+              && python3 packages/tooling/ci/since_green.py changed --repo "$GITHUB_REPOSITORY" \
+                --pr "$PR_NUMBER" --job "$1" > "$RUNNER_TEMP/$1.txt"; then
+              echo "$1: $(grep -c . "$RUNNER_TEMP/$1.txt") files changed since it last passed"
+            else
+              echo "$1: all the changed files"
+              echo "$files" > "$RUNNER_TEMP/$1.txt"
+            fi
+          }
+          since tests
+          since windows
+          since perf
           release_tools=false
           grep -qE '^(packages/tooling/ci/|packages/tooling/package/|packages/tooling/release_local\.sh$)' <<<"$files" \
             && release_tools=true
@@ -126,7 +145,7 @@ jobs:
           perf_paths+='modules|script|ui|ui_rmlui)/|apps/(game|sim)/|packages/game/battle/|packages/tooling/cmake/|'
           perf_paths+='packages/tooling/triplets/|CMakePresets\.json$|vcpkg\.json$|vendors/|\.devcontainer/Dockerfile$|'
           perf_paths+='\.github/workflows/ci\.yml$)'
-          grep -qE "$perf_paths" <<<"$files" && perf=true
+          grep -qE "$perf_paths" "$RUNNER_TEMP/perf.txt" && perf=true
           [[ "$PERF_LABEL" == true || "$EVENT" == schedule || "$EVENT" == workflow_dispatch ]] && perf=true
           # The checks that are not required run on a pull request that is ready for review, at
           # night and by hand; not on a draft nor in the merge queue (the pull request ran them).
@@ -148,27 +167,47 @@ jobs:
           # checked in full; the release scripts only run their own tests (the repo package). The
           # code-filters are the packages whose code (not only their tests) the change reaches:
           # a change only to tests builds no library or program (build-code=false).
-          filters=""
-          code_filters=""
-          build_code=true
-          ui_tests=full
           full_paths='^(\.github/workflows/ci\.yml|\.github/actions/|packages/tooling/dev\.sh|packages/tooling/packages\.py|'
           full_paths+='packages/tooling/ci/(image\.sh|pack_tests\.sh|test_shards\.py|test_timings\.json|fetch_source\.sh)$)'
-          if [[ -n "$base" && "$FULL_LABEL" != true ]] && ! grep -qE "$full_paths" <<<"$files"; then
-            selected="$(python3 packages/tooling/packages.py affected --kinds --base "$base" \
-              | awk -F'\t' '$2 == "cmake" || $2 == "repo" { print $1 }' | sort)"
-            every="$(python3 packages/tooling/packages.py list | awk -F'\t' '$3 == "cmake" { print $1 }' | sort)"
-            if [[ -n "$(comm -13 <(echo "$selected") <(echo "$every") | sed '/^$/d')" ]]; then
-              filters="$(sed '/^$/d; s/^/--filter /' <<<"${selected:-repo}" | tr '\n' ' ')"
+          every="$(python3 packages/tooling/packages.py list | awk -F'\t' '$3 == "cmake" { print $1 }' | sort)"
+          affected() {
+            python3 packages/tooling/packages.py affected --kinds "$@" \
+              | awk -F'\t' '$2 == "cmake" || $2 == "repo" { print $1 }' | sort
+          }
+          # The names as --filter arguments; nothing when they are all the packages.
+          as_filters() {
+            [[ -z "$(comm -13 <(echo "$1") <(echo "$every") | sed '/^$/d')" ]] \
+              || sed '/^$/d; s/^/--filter /' <<<"$1" | tr '\n' ' '
+          }
+          # filters, code_filters and build_code of a job, from the files it has to look at.
+          select_packages() {
+            filters=""
+            code_filters=""
+            build_code=true
+            if [[ -n "$base" && "$FULL_LABEL" != true ]] && ! grep -qE "$full_paths" "$RUNNER_TEMP/$1.txt"; then
+              local selected code_selected
+              selected="$(affected --files "$RUNNER_TEMP/$1.txt" --part "$2")"
+              filters="$(as_filters "${selected:-repo}")"
+              code_selected="$(affected --files "$RUNNER_TEMP/$1.txt" --part code)"
+              if [[ -z "$code_selected" ]]; then
+                build_code=false
+              else
+                code_filters="$(as_filters "$code_selected")"
+              fi
             fi
-            ui_tests="$(python3 packages/tooling/packages.py ui-tests --base "$base")"
-            code_selected="$(python3 packages/tooling/packages.py affected --kinds --part code --base "$base" \
-              | awk -F'\t' '$2 == "cmake" || $2 == "repo" { print $1 }' | sort)"
-            if [[ -z "$code_selected" ]]; then
-              build_code=false
-            elif [[ -n "$(comm -13 <(echo "$code_selected") <(echo "$every") | sed '/^$/d')" ]]; then
-              code_filters="$(sed '/^$/d; s/^/--filter /' <<<"$code_selected" | tr '\n' ' ')"
-            fi
+          }
+          # Windows compiles the tests but does not run them: a change to the packs alone is nothing
+          # to it.
+          select_packages windows compiled
+          windows="$code"
+          [[ "$filters" == "--filter repo " ]] && windows=false
+          windows_filters="$filters"
+          windows_code_filters="$code_filters"
+          windows_build_code="$build_code"
+          select_packages tests tests
+          ui_tests=full
+          if [[ -n "$base" && "$FULL_LABEL" != true ]] && ! grep -qE "$full_paths" "$RUNNER_TEMP/tests.txt"; then
+            ui_tests="$(python3 packages/tooling/packages.py ui-tests --files "$RUNNER_TEMP/tests.txt")"
           fi
           # The package jobs' matrix, in the merge queue only (packages/tooling/ci/packages.py has
           # each computer's runner): Linux and Windows when the merge makes a release; empty: none.
@@ -200,7 +239,6 @@ jobs:
               echo "Tree $tree already passed in run $run_id: only its packages are built"
             fi
           fi
-          windows="$code"
           [[ "$DRAFT" == true || "$proven" == true ]] && windows=false
           [[ "$EVENT" == merge_group && "$release" == true ]] && windows=false
           echo "code=$code release-tools=$release_tools" \
@@ -209,6 +247,7 @@ jobs:
           echo "tree=$tree proven=$proven windows=$windows"
           echo "package matrix: ${package_matrix:-none}"
           echo "packages: ${filters:-all}"
+          echo "packages on Windows: ${windows_filters:-all}"
           echo "code: $([[ "$build_code" == true ]] && echo "${code_filters:-all}" || echo none)"
           {
             echo "code=$code"
@@ -228,6 +267,9 @@ jobs:
             echo "tree=$tree"
             echo "proven=$proven"
             echo "windows=$windows"
+            echo "windows-filters=$windows_filters"
+            echo "windows-code-filters=$windows_code_filters"
+            echo "windows-build-code=$windows_build_code"
           } >> "$GITHUB_OUTPUT"
 
   # Part of the required checks. The format and the lint of the changed files, then the packages the
@@ -503,6 +545,18 @@ jobs:
           path: build/linux-clang-release/packages/testing/perf/perf-*.json
           if-no-files-found: ignore
 
+      - name: List the files of this pass
+        if: github.event_name == 'pull_request'
+        run: python3 packages/tooling/ci/since_green.py save "$RUNNER_TEMP/files.txt"
+
+      - name: Keep the list for the next push
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-green-perf-${{ needs.changes.outputs.pr }}
+          path: ${{ runner.temp }}/files.txt
+          retention-days: 14
+
   # Part of the required checks. The same sources cross-compiled for Windows with clang-cl and the MSVC library, the
   # release's toolchain: built, tests included, but not run (platform-check.yml runs them on
   # Windows).
@@ -518,9 +572,9 @@ jobs:
     env:
       PRESET: windows-cross
       GH_TOKEN: ${{ github.token }}
-      FILTERS: ${{ needs.changes.outputs.filters }}
-      CODE_FILTERS: ${{ needs.changes.outputs.code-filters }}
-      BUILD_CODE: ${{ needs.changes.outputs.build-code }}
+      FILTERS: ${{ needs.changes.outputs.windows-filters }}
+      CODE_FILTERS: ${{ needs.changes.outputs.windows-code-filters }}
+      BUILD_CODE: ${{ needs.changes.outputs.windows-build-code }}
       DWE_CCACHE_SIZE: 4G
       # Unity batches as in the linux job.
       DWE_UNITY: ${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && 'ON' || 'OFF' }}
@@ -580,6 +634,18 @@ jobs:
       - name: Compiler cache statistics
         if: always() && (steps.build.outcome != 'skipped' || steps.build-code.outcome != 'skipped')
         run: packages/tooling/dev.sh shell -c 'ccache --show-stats' || true
+
+      - name: List the files of this pass
+        if: github.event_name == 'pull_request'
+        run: python3 packages/tooling/ci/since_green.py save "$RUNNER_TEMP/files.txt"
+
+      - name: Keep the list for the next push
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-green-windows-${{ needs.changes.outputs.pr }}
+          path: ${{ runner.temp }}/files.txt
+          retention-days: 14
 
   # Part of the required checks in the merge queue. The release's game package of each computer,
   # built by the same steps as release.yml's game job (.github/actions/game-package) from the merge
@@ -684,7 +750,7 @@ jobs:
       - name: Release scripts tests
         working-directory: packages/tooling/ci/tests
         run: |
-          python3 -B -m unittest -v test_release test_packages test_publish_checks test_rerun_unstarted \
+          python3 -B -m unittest -v test_release test_packages test_since_green test_publish_checks test_rerun_unstarted \
             test_release_join test_release_files
           cd ../../package/tests
           python3 -B -m unittest -v test_release_manifest test_third_party_notices
@@ -743,4 +809,24 @@ jobs:
         with:
           name: ci-proven-${{ needs.changes.outputs.tree }}
           path: ${{ runner.temp }}/ci-proven.txt
+          retention-days: 14
+
+      # The tests are spread over several jobs: their list is kept here, once all of them passed.
+      - name: Check out the tested files
+        if: github.event_name == 'pull_request' && needs.linux.result == 'success'
+        uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: packages/tooling/ci
+
+      - name: List the files of this pass
+        if: github.event_name == 'pull_request' && needs.linux.result == 'success'
+        run: python3 packages/tooling/ci/since_green.py save "$RUNNER_TEMP/files.txt"
+
+      - name: Keep the list for the next push
+        if: github.event_name == 'pull_request' && needs.linux.result == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-green-tests-${{ needs.changes.outputs.pr }}
+          path: ${{ runner.temp }}/files.txt
           retention-days: 14
