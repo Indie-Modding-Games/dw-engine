@@ -13,7 +13,7 @@
 
 namespace dwe::app {
 
-// Free exploration (apps/docs/architecture/script-warps.md): a UI setting and the pause menu's
+// Free exploration (docs/architecture/script-warps.md): a UI setting and the pause menu's
 // command with the same name (true or false), off by default.
 inline constexpr std::string_view FreeExplorationSetting = "free_exploration";
 // The chooser's document.

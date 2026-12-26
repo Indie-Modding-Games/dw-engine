@@ -8,7 +8,7 @@
 // The packs the tests that show screens read, for the test targets that link dwe_test_ui_packs.
 // Each folder can come from the environment instead of the build, so a test program built from one
 // checkout runs on another: the classic UI's CI runs dwe's screen tests on its own checkout
-// (apps/docs/architecture/ui.md, "Where the UI lives").
+// (docs/architecture/ui.md, "Where the UI lives").
 namespace dwe::test_support {
 
 inline constexpr std::string_view UiPacksVariable = "DWE_UI_PACKS";

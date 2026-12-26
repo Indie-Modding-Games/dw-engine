@@ -73,7 +73,6 @@ GLOBAL_INPUTS = ("CMakeLists.txt", "CMakePresets.json", "vcpkg.json", ".devconta
                  *(path for path in CONTENT_DATA[:-1] if path not in PACK_DATA), NETPLAY_SCHEMA,
                  "packages/CMakeLists.txt", "packages/engine/CMakeLists.txt", "packages/game/CMakeLists.txt",
                  "apps/CMakeLists.txt")
-DOCUMENTATION = ("apps/docs/",)
 # The test sources: the repository's shared ones and each package's tests/ folder. A change only there rebuilds the test
 # programs, not the packages' code (dev.sh build --part code).
 TESTS_FOLDER = "tests/"
@@ -131,10 +130,6 @@ def package_name(folder: str) -> str:
     return name + FEATURE_SUFFIX if folder.startswith(FEATURES_ROOT) else name
 
 
-def is_documentation(folder: Path, root: Path) -> bool:
-    return f"{folder.relative_to(root).as_posix()}/".startswith(DOCUMENTATION)
-
-
 def add_cmake_package(root: Path, build_file: Path, packages: dict[str, Package], texts: dict[str, str]) -> None:
     """The package a CMakeLists.txt declares, if it declares one, with its build text."""
     text = COMMENT.sub("", build_file.read_text(encoding="utf-8"))
@@ -155,7 +150,7 @@ def find_packages(root: Path) -> dict[str, Package]:
         for build_file in sorted((root / top).glob("**/CMakeLists.txt")):
             add_cmake_package(root, build_file, packages, texts)
         for app in sorted((root / top).iterdir()) if top == "apps" else ():
-            if app.is_dir() and not (app / "CMakeLists.txt").exists() and not is_documentation(app, root):
+            if app.is_dir() and not (app / "CMakeLists.txt").exists():
                 packages[app.name] = Package(app.name, app.relative_to(root).as_posix(), False)
     by_folder = folders_of(packages)
     for name, text in texts.items():
@@ -236,7 +231,7 @@ def affected_by(packages: dict[str, Package], changed: list[str], part: str = ""
     touched: set[str] = set()
     readers: set[str] = set()
     for path in changed:
-        if path.startswith(DOCUMENTATION) or path.endswith(".md"):
+        if path.endswith(".md"):
             continue
         if path.startswith(PACK_DATA):
             if part not in ("code", "compiled"):

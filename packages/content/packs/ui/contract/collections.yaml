@@ -1,5 +1,5 @@
 # The collections screen: the medals grid and the cup list (apps/game: collections/CollectionViews.cpp;
-# apps/docs/modding/collections.md).
+# docs/modding/collections.md).
 screen: collections
 entries:
   - kind: Argument

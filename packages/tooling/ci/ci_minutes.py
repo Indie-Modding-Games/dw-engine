@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""How long the CI and release workflows take, from GitHub's run history (apps/docs/contributing.md#workflow).
+"""How long the CI and release workflows take, from GitHub's run history (docs/contributing.md#workflow).
 
     ci_minutes.py [--repo OWNER/NAME] [--workflow ci.yml ...] [--since YYYY-MM-DD] [--until YYYY-MM-DD]
                   [--limit 200] [--event pull_request ...] [--json]

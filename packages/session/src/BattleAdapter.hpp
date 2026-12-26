@@ -37,7 +37,7 @@ struct BattleAdapterDesc {
   InventoryAdapter* inventory = nullptr;
 };
 
-// Glues the battle system to the partner (apps/docs/reference/battle.md): its tables and rules,
+// Glues the battle system to the partner (docs/reference/battle.md): its tables and rules,
 // the partner's moves, the fighters a battle starts with, and the battles it starts and finishes.
 class BattleAdapter final : public SessionSystem {
 public:

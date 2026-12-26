@@ -13,7 +13,7 @@ namespace dwe::assets {
 class VirtualFileSystem;
 } // namespace dwe::assets
 
-// Collision fixes (apps/docs/architecture/game-variants.md, «Original bugs»): cells of the original
+// Collision fixes (docs/architecture/game-variants.md, «Original bugs»): cells of the original
 // maps' collision that trap a character, hide part of an exit's trigger or let one walk into a
 // solid prop, listed in `field/collision_fixes` of the game pack
 // (packages/content/schemas/field_collision_fixes.schema.json). Each map entry gets them on top of

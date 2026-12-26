@@ -299,7 +299,7 @@ export interface Settings {
   "software_mode": boolean;
   /** software (no graphics card) or compatible (the card in the Vulkan 1.2 mode); styles for the one notice of the two styles (options.style). */
   "software_notice.kind": string;
-  /** Why, as a reason code of apps/docs/architecture/graphics-diagnosis.md; empty if unknown. */
+  /** Why, as a reason code of docs/architecture/graphics-diagnosis.md; empty if unknown. */
   "software_notice.reason": string;
   /** The reason's values: gpu, adapter, dedicated, driver, minimum and api. */
   "software_notice.<value>": string;

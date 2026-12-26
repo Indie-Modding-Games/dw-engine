@@ -61,7 +61,7 @@ struct FrameDesc {
   float sceneScale = 1.0F;
 };
 
-// The render foundation (apps/docs/architecture/render.md): owns the bindless table, the upload
+// The render foundation (docs/architecture/render.md): owns the bindless table, the upload
 // ring, the depth target that follows the window and the textures, and runs each frame's passes
 // (scene with depth → post, when the frame has one → UI → debug overlay). The map, model and UI
 // code plug in as Drawers and make their pipelines with createPipeline.
@@ -82,7 +82,7 @@ public:
   // and a scene pipeline also gets its variant for the multisampled scene (setMultisampling).
   core::Result<rhi::GraphicsPipeline> createPipeline(rhi::GraphicsPipelineDesc desc, Pass pass);
 
-  // Antialiasing of the 3D scene (an engine improvement; apps/docs/architecture/render.md): the
+  // Antialiasing of the 3D scene (an engine improvement; docs/architecture/render.md): the
   // scene pass draws into multisampled targets (4 samples per pixel, or what the GPU takes below
   // that), averaged into the frame at its end, so the edges of models are smooth instead of
   // stairs. Pixels inside a triangle, the map's background and the depth layers look the same

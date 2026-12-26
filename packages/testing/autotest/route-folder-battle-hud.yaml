@@ -1,8 +1,8 @@
-# The Folder battle's HUD next to the rest of the battle screen (apps/docs/architecture/folder-battle.md): three enemies,
+# The Folder battle's HUD next to the rest of the battle screen (docs/architecture/folder-battle.md): three enemies,
 # two orders in the strip, a replaced order's notice, the finisher's gauge not ready yet and the bag open, on a wide
 # and a 4:3 window. Run it once per look with --battle folder and --ui-skin <look> (the gate runs the default look);
 # the action bar is every look's (the layout cards). How to run it:
-# apps/docs/guides/vertical-slice.md.
+# docs/guides/vertical-slice.md.
 name: folder-battle-hud
 device: keyboard
 timeout: 300

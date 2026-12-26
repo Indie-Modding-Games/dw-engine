@@ -88,7 +88,7 @@ game::partner::BattleResult partnerResultOf(Outcome outcome) {
 }
 
 // A co-op partner's own end of the battle: running off is its flee, and being out of a lost one
-// its defeat (apps/docs/architecture/coop-combat.md §4.7, §4.8); otherwise the battle's outcome.
+// its defeat (docs/architecture/coop-combat.md §4.7, §4.8); otherwise the battle's outcome.
 Outcome ownOutcomeOf(const BattleResult& result) {
   if (result.departure == game::battle::Departure::Fled) {
     return Outcome::Fled;

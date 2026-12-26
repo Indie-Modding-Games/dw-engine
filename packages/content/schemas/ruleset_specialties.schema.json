@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Ruleset: specialties",
-  "description": "rules/<id>/specialties.yaml: specialties a ruleset adds after the base game's seven (0 fire to 6 filth), each with its name, icon, technique row and affinity factors; optional, the base game's alone without it (packages/engine/ruleset: Specialties.hpp; apps/docs/architecture/rulesets.md).",
+  "description": "rules/<id>/specialties.yaml: specialties a ruleset adds after the base game's seven (0 fire to 6 filth), each with its name, icon, technique row and affinity factors; optional, the base game's alone without it (packages/engine/ruleset: Specialties.hpp; docs/architecture/rulesets.md).",
   "type": "object",
   "required": [
     "added"

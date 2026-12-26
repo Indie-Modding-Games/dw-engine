@@ -7,7 +7,7 @@
 
 #include "partner_fixture.hpp"
 
-// apps/docs/reference/care.md, "Enfermedad y heridas": one test per rule.
+// docs/reference/care.md, "Enfermedad y heridas": one test per rule.
 namespace dwe::game::partner {
 
 namespace {

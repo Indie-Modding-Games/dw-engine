@@ -15,14 +15,14 @@
 
 namespace dwe::app {
 
-// The title screen's options (apps/docs/modules/apps/game.md, «In-game options»): the main menu's
+// The title screen's options (docs/modules/apps/game.md, «In-game options»): the main menu's
 // Options entry opens the pause menu's options page over the title, with its tabs, rows and help.
 // TitleScreen opens it with title_options; the page sends title_options_back when it closes there.
 
 // Read by the pause menu as it shows (with pause_menu.start_page): it opens over the title, so its
 // game actions (save, back to the title) stay hidden and quit closes the game at once.
 inline constexpr std::string_view MenuAtTitleSetting = "pause_menu.at_title";
-// The widescreen pictures (an improvement, on by default; apps/docs/modules/apps/game.md,
+// The widescreen pictures (an improvement, on by default; docs/modules/apps/game.md,
 // "Widescreen pictures"): the title's 4:3 pictures fill the window, cut and mirrored past their
 // sides (ui/common/title_picture.lua), and the movies fill the window with their shape kept
 // (MovieScreen::setFillWindow). Off keeps the original's framing: 4:3 on black.

@@ -11,7 +11,7 @@ class Context;
 
 namespace dwe::ui {
 
-// A finger dragging an RmlUi list and its fling (apps/docs/architecture/ui.md, «Touch drag
+// A finger dragging an RmlUi list and its fling (docs/architecture/ui.md, «Touch drag
 // scrolling»).
 class RmlTouchScroll {
 public:

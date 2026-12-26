@@ -14,7 +14,7 @@ class VirtualFileSystem;
 
 namespace dwe::session {
 
-// The story of the maps a pack adds (apps/docs/modding/new-maps.md#story): each one's module is
+// The story of the maps a pack adds (docs/modding/new-maps.md#story): each one's module is
 // `map/<pack>/<name>/story.lua`, its on_enter is the map-head section of the map's number and its
 // sections those of the map's script, numbered AddedMapScripts + the map's number.
 inline constexpr std::uint16_t AddedMapScripts = 0x8000;

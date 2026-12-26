@@ -1,4 +1,4 @@
-// Game speed: the whole game at x1, x2 or x4 (apps/docs/modules/apps/game.md, «Game speed»).
+// Game speed: the whole game at x1, x2 or x4 (docs/modules/apps/game.md, «Game speed»).
 
 #include <doctest/doctest.h>
 

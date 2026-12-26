@@ -1,4 +1,4 @@
-// The chaos test (D11, apps/docs/architecture/optional-content.md): optional content removed or
+// The chaos test (D11, docs/architecture/optional-content.md): optional content removed or
 // broken at random, and each time the game mounts, starts, loads a save made with all of it, plays
 // and saves again without losing what it could not load.
 

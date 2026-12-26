@@ -11,7 +11,7 @@
 namespace dwe::ui {
 
 // What the backend asks dwe for: one C++ view per host table
-// (apps/docs/architecture/modules.md#host-tables), all over the same HostTables, which outlive the
+// (docs/architecture/modules.md#host-tables), all over the same HostTables, which outlive the
 // backend.
 struct UiHost {
   explicit UiHost(const HostTables& tables)

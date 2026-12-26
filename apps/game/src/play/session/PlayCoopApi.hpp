@@ -112,17 +112,17 @@ private:
   PlayParts& parts_;
 };
 
-// The game's part in the co-op battles (apps/docs/architecture/multiplayer.md, §6 decision 3): an
+// The game's part in the co-op battles (docs/architecture/multiplayer.md, §6 decision 3): an
 // engine addition, the original has no online play. coop_battles.hpp drives these from the link.
 // The host's part in a friendly duel between two players (#458;
-// apps/docs/architecture/coop-combat.md, "Friendly duels") is here too: coop_duels.hpp asks for it,
+// docs/architecture/coop-combat.md, "Friendly duels") is here too: coop_duels.hpp asks for it,
 // coop_battles.hpp shares it with the guests.
 class PlayCoopBattles {
 public:
   explicit PlayCoopBattles(PlayParts& parts) : parts_(parts) {}
 
   // Co-op battles (play/session/PlaySessionCoop.cpp, coop_battles.hpp;
-  // apps/docs/architecture/multiplayer.md, §6 decision 3): one battle at a time, on the host's
+  // docs/architecture/multiplayer.md, §6 decision 3): one battle at a time, on the host's
   // game.
   [[nodiscard]] BattleScreen& battleScreen() { return parts_.scenes.battleScreen; }
   [[nodiscard]] const BattleScreen& battleScreen() const { return parts_.scenes.battleScreen; }

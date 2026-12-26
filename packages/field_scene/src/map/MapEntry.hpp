@@ -43,7 +43,7 @@ public:
   // Enters the original's map with this index at this exit, keeping the partner (a scene's map
   // change: map.c: changeToDeathMap).
   core::Result<void> enterOriginalMap(std::int32_t index, std::int32_t exit);
-  // A map editor's reload (the control channel's reload_map, apps/docs/guides/remote-control.md):
+  // A map editor's reload (the control channel's reload_map, docs/guides/remote-control.md):
   // the field's rules, the scripts' map changes and the map table read again from the packs, then
   // the current map read again and entered: by `exit` when given, else where the player and the
   // partner stand, without a fade. The story and the session stay as they are; the session sees a

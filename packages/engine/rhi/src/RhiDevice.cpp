@@ -217,7 +217,7 @@ std::uint64_t allocatedBytes(const Device& device) {
 // at link time; mixing the two leaves the container annotations out of step and AddressSanitizer
 // reports container overflows that are not there. Container-overflow detection is therefore off in
 // executables that link the device, which are the only ones that link vk-bootstrap; everything else
-// keeps it (apps/docs/architecture/render.md). ASAN_OPTIONS still overrides this.
+// keeps it (docs/architecture/render.md). ASAN_OPTIONS still overrides this.
 // NOLINTNEXTLINE(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp,readability-identifier-naming,misc-use-internal-linkage)
 extern "C" const char* __asan_default_options() {
   return "detect_container_overflow=0";

@@ -11,7 +11,7 @@
 
 namespace dwe::app {
 
-// The UI API's story, naming and dialog commands (apps/docs/modding/ui-api.md, namespaces story,
+// The UI API's story, naming and dialog commands (docs/modding/ui-api.md, namespaces story,
 // naming and dialog; CommandId::StoryAdvance and the rest): what a UI may ask of the story's boxes
 // while they wait for the player, the same presses the player's buttons give. The game takes the
 // player's buttons itself; these let a UI that draws the boxes its own way (an addon, the pointer)

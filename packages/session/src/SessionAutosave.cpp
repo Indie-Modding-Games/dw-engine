@@ -100,7 +100,7 @@ void SessionAutosave::writeRequested() {
     return;
   }
   // The playthrough's own slot, so the autosave and the player's saves are one save
-  // (apps/docs/architecture/save.md); the summary written names it.
+  // (docs/architecture/save.md); the summary written names it.
   const std::optional<game::save::SlotId> target = slot();
   if (!target) {
     ++skipped_;

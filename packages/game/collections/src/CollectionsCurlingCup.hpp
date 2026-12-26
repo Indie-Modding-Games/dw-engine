@@ -9,7 +9,7 @@
 #include <vector>
 
 // A curling cup played as one-against-one matches of the stones game
-// (apps/docs/modding/collections.md#curling-cups): team 0 is the player's, the others the rivals.
+// (docs/modding/collections.md#curling-cups): team 0 is the player's, the others the rivals.
 // Singles meets each rival team in one match, doubles in two whose scores add up; both end at the
 // first meeting lost. Free-for-all meets every rival team once, rolls the meetings the player is
 // not in and gives the cup to the top of the table: most meetings won, then most points.

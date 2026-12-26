@@ -27,7 +27,7 @@ class Ruleset;
 
 namespace dwe::session {
 
-// The evolution rules on their tables as the ruleset gives them (apps/docs/reference/evolution.md):
+// The evolution rules on their tables as the ruleset gives them (docs/reference/evolution.md):
 // the tables, read again for another ruleset, the map table the special rules name, the run's
 // evolution picks and what the UI and the developer's tools ask about the forms.
 class EvolutionCatalog {

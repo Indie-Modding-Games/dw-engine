@@ -40,7 +40,7 @@ public:
   // `boosted` and it equips it. Fails on a species or a move this content does not have.
   [[nodiscard]] core::Result<game::battle::Combatant>
   versusCombatant(const game::versus::VersusFighter& fighter, bool boosted) const;
-  // The boosted techniques (the option boosted_techniques; apps/docs/modules/game/battle.md,
+  // The boosted techniques (the option boosted_techniques; docs/modules/game/battle.md,
   // «Boosted techniques»): with them on, a partner that knows its species' boosted technique fights
   // with the catalog's boosted copy of it. Off until the game turns them on.
   void setBoostedMoves(bool on) { boostedOn_ = on; }

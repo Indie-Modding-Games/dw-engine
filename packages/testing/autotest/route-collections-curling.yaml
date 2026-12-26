@@ -1,4 +1,4 @@
-# A curling cup at the arena counter (apps/docs/modding/collections.md#curling-cups), run with --start room13,
+# A curling cup at the arena counter (docs/modding/collections.md#curling-cups), run with --start room13,
 # --story-stage stage_3 and --mods packages/testing/mods/collections_pack. The Rink Cup (free for all, four teams) is
 # entered from the counter's cup list; once the counter's talk is over the player is taken to the rink, where the
 # stones game plays one match against each rival team (confirm throws every stone), the standings show after each

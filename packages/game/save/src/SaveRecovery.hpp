@@ -15,7 +15,7 @@ namespace dwe::game::save {
 inline constexpr std::size_t MaxRecoveryPoints = 3;
 
 // The recovery points of one playthrough: what the system closing the game in the background would
-// lose, kept in an autosave file of its own (apps/docs/architecture/save.md). It never writes a
+// lose, kept in an autosave file of its own (docs/architecture/save.md). It never writes a
 // manual slot, nor over an autosave that is not a recovery point. A point goes once a save has as
 // much play time.
 class RecoveryPoints {

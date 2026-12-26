@@ -40,7 +40,7 @@ refuse.no_rink: "여기에는 컬링 대회용 링크가 없어요."
 refuse.not_today: "그 대회는 오늘 열리지 않아요."
 refuse.no_partner: "참가할 파트너가 없어요."
 refuse.not_admitted: "죄송해요, 파트너가 이 대회의 규칙을 충족하지 않아요."
-# A medal's award conditions on its card (goal.<kind>, the kinds of apps/docs/modding/collections.md).
+# A medal's award conditions on its card (goal.<kind>, the kinds of docs/modding/collections.md).
 goal.moves_learned: "배운 기술"
 goal.species_raised: "키운 모습"
 goal.cards_held: "모은 카드"

@@ -16,7 +16,7 @@
 
 namespace dwe::game::field {
 
-// The field's logic for one map at a time (apps/docs/reference/field.md): the player moves by
+// The field's logic for one map at a time (docs/reference/field.md): the player moves by
 // intents with the original's grid collision, steps on triggers and warps, and the partner follows.
 // Player and partner are entities of the scene world, with the shared components the app draws
 // (Transform, ModelRef, AnimationIntent, PlayerTag, PartnerTag). No rendering, input devices or

@@ -1,4 +1,4 @@
-// An engine addition: the original has no online play (apps/docs/architecture/multiplayer.md, §6
+// An engine addition: the original has no online play (docs/architecture/multiplayer.md, §6
 // decision 3).
 #include "coop/battles/GuestBattleActions.hpp"
 

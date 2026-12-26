@@ -1,4 +1,4 @@
-# The notices (apps/docs/modding/ui-addons.md): small boxes the game shows over the field.
+# The notices (docs/modding/ui-addons.md): small boxes the game shows over the field.
 screen: field_item_notice
 entries:
   - kind: Setting

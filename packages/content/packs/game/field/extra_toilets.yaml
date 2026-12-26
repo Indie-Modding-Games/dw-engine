@@ -1,5 +1,5 @@
 # Toilet booths that can be placed on any map with the «Extra toilets» option (an engine improvement,
-# off by default; apps/docs/modules/apps/game.md, extra toilets section; packages/content/schemas/field_extra_toilets.schema.json).
+# off by default; docs/modules/apps/game.md, extra toilets section; packages/content/schemas/field_extra_toilets.schema.json).
 # One entry gives everything: the drawn booth, its solid tiles, the ones in front with the toilet trigger and the
 # original's toilet routine. A mod can add more entries or change the model.
 # model: the booth model (props/toilet_booth, ours, made by packages/tooling/art/make_toilet_booth.py); an

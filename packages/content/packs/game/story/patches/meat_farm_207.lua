@@ -1,6 +1,6 @@
 -- The meat farm's sales in any amount (script 207, section 0x0B), an engine improvement, on by
 -- default (the option bulk_trades, as the item trader and the card packs;
--- apps/docs/modding/story.md, «Stalls»). The original sells Vegiemon's vegetables (trigger 225) and
+-- docs/modding/story.md, «Stalls»). The original sells Vegiemon's vegetables (trigger 225) and
 -- Palmon's Giant Meat (246) for 500 bits each, one at a time, asking after each one whether to buy
 -- more. With the option on, once today's meat is given (variable 31 at 0) "Buy" opens the shop
 -- section's stall instead, whose amount box takes any amount at once. The engine answers routine

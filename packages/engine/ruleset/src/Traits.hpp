@@ -11,7 +11,7 @@
 #include <string_view>
 #include <vector>
 
-// Species traits (apps/docs/architecture/rulesets.md, «Traits»): the optional `traits` section
+// Species traits (docs/architecture/rulesets.md, «Traits»): the optional `traits` section
 // defines them and a species patch (`trait: <id>`) gives one to a species. Only the partner has
 // them: the traits of the forms of its current life, while their level limit holds.
 namespace dwe::ruleset {

@@ -21,7 +21,7 @@ struct CoopEvent {
   friend bool operator==(const CoopEvent&, const CoopEvent&) = default;
 };
 
-// An event starts once in a shared world (apps/docs/architecture/multiplayer.md «Events»).
+// An event starts once in a shared world (docs/architecture/multiplayer.md «Events»).
 // While one game plays an NPC's event, the other games leave that NPC be.
 class CoopEvents {
 public:

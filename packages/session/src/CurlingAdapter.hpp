@@ -52,7 +52,7 @@ public:
                                                     const game::curling::CurlingButtons& buttons);
   // KAR_finishMatch: writes the result where the story reads it and ends the match. The result.
   core::Result<std::int32_t> finish();
-  // A curling cup's match (apps/docs/modding/collections.md#curling-cups): against `opponent`,
+  // A curling cup's match (docs/modding/collections.md#curling-cups): against `opponent`,
   // and kept off the story. Fails when there are no rules.
   core::Result<void> beginCup(GameSession& session, game::curling::Opponent opponent);
   // Ends a cup's match: both scores, the player's first; the story is left as it was.

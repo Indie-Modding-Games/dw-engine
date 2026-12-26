@@ -2,7 +2,7 @@
 # /// script
 # dependencies = ["fonttools"]
 # ///
-"""Makes the UI's fonts for the languages beyond Latin (apps/docs/architecture/ui.md#fonts) and checks that every text of the
+"""Makes the UI's fonts for the languages beyond Latin (docs/architecture/ui.md#fonts) and checks that every text of the
 packs has its glyphs.
 
 - ui/fonts/pixel_body.ttf and pixel_small.ttf get the ranges of PIXEL_RANGES (Latin Extended-A, Vietnamese, Greek,
@@ -59,7 +59,7 @@ PIXEL_SOURCES = {
 }
 
 # Glyphs drawn again over misc-fixed's where its bold cells blur two Cyrillic letters together
-# (apps/docs/architecture/ui.md#fonts), or drawn where it has none: (advance, left, ascent, rows) in pixels, as
+# (docs/architecture/ui.md#fonts), or drawn where it has none: (advance, left, ascent, rows) in pixels, as
 # read_pcf gives them; the rows are split on spaces, "#" for ink.
 
 

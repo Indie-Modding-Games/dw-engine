@@ -18,7 +18,7 @@ class VirtualFileSystem;
 } // namespace dwe::assets
 
 // Resident challenges after the ending (data/resident_challenges,
-// apps/docs/modding/story.md#resident-challenges): every day each open pool sends one of its
+// docs/modding/story.md#resident-challenges): every day each open pool sends one of its
 // recruited residents out as a challenger, whose stats keep up with the partner's. Without the
 // table nothing happens.
 namespace dwe::session {

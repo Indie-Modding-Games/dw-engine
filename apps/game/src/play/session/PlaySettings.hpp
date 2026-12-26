@@ -86,7 +86,7 @@ inline constexpr std::string_view WhamonInWaterSetting = "whamon_in_water";
 // species' boosted technique once it knows it.
 inline constexpr std::string_view BoostedTechniquesSetting = "boosted_techniques";
 // Weather effects (an engine improvement, on unless turned off; session::WorldWeather::setEffects):
-// the field's weather changes some rules (apps/docs/modules/game/weather.md, «Weather effects»).
+// the field's weather changes some rules (docs/modules/game/weather.md, «Weather effects»).
 inline constexpr std::string_view WeatherEffectsSetting = "weather_effects";
 // Card packs (an engine addition, on unless turned off; session::CardMarket::setEnabled): with the
 // card pack, the card shops sell packs of duel cards; off, they are the original's.
@@ -105,7 +105,7 @@ inline constexpr std::string_view ShopJobModeSetting = "shop_job_mode";
 inline constexpr std::string_view BattleSystemSetting = "battle_system";
 inline constexpr std::string_view ShopJobImproved = "improved";
 inline constexpr std::string_view ShopJobOriginal = "original";
-// Co-op difficulty (an engine improvement; apps/docs/architecture/coop-difficulty.md): how a co-op
+// Co-op difficulty (an engine improvement; docs/architecture/coop-difficulty.md): how a co-op
 // battle scales its enemies by the partners that fight and the players who help. Standard is the
 // default; off keeps the original's numbers. Only the host's counts: its game runs the battles.
 inline constexpr std::string_view CoopDifficultySetting = "coop_difficulty";
@@ -118,7 +118,7 @@ inline constexpr std::string_view CoopDifficultyHard = "hard";
 [[nodiscard]] std::string_view coopLevelName(game::battle::CoopLevel level);
 [[nodiscard]] game::coop::CoopDifficulty coopDifficultyOf(game::battle::CoopLevel level);
 [[nodiscard]] game::battle::CoopLevel coopLevelOf(game::coop::CoopDifficulty difficulty);
-// The stance a Folder battle starts the partner in (apps/docs/architecture/folder-battle.md):
+// The stance a Folder battle starts the partner in (docs/architecture/folder-battle.md):
 // aggressive, the default, hold, distance or guard; the saved one as the battles take it
 // (aggressive when not chosen or unknown).
 inline constexpr std::string_view BattleStartStanceSetting = "battle_start_stance";

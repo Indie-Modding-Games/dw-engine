@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The gate of a tip (apps/docs/guides/gate.md), under the machine-wide gate lock, in one of two
+# The gate of a tip (docs/guides/gate.md), under the machine-wide gate lock, in one of two
 # tiers:
 #   short  the push gate: dev.sh check-short (format, build, every test with DWE_DISC and
 #   DWE_CONTENT unset so those
@@ -33,7 +33,7 @@ default_daily_cook="full"
 short_cook="none"
 all_steps=(check windows routes)
 # Parallel since two sequential and parallel pairs of one tip agreed, 2.9 to 3 times faster
-# (apps/docs/guides/gate.md); sequential stays for a bisect or a busy host.
+# (docs/guides/gate.md); sequential stays for a bisect or a busy host.
 default_routes="parallel"
 default_displays=4
 max_displays=4
@@ -46,7 +46,7 @@ xvfb_screen="2560x1440x24"
 xvfb_start_seconds=10
 route_timeout_seconds=900
 lock_poll_seconds=20
-# The free space each step needs, in GB, added up over the chosen steps (apps/docs/guides/gate.md
+# The free space each step needs, in GB, added up over the chosen steps (docs/guides/gate.md
 # has the measurements): the check a fresh build/ci (7.3) with the cook (2.0) and its cache entry
 # (2.0); Windows little more than its folder holds already, as the short tier reuses it and the
 # daily one deletes it before building again (4.4); the routes their logs and saves (under 0.1).

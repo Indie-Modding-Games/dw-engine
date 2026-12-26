@@ -7,7 +7,7 @@
 
 #include "session_fixture.hpp"
 
-// What the co-op clock's tests share (apps/docs/architecture/coop-training.md): the game clock's
+// What the co-op clock's tests share (docs/architecture/coop-training.md): the game clock's
 // frames and playing a session on.
 namespace dwe::session::testing::world_clock {
 

@@ -15,7 +15,7 @@
 
 namespace dwe::app::first_run {
 
-// The first start's screen (apps/docs/guides/beta-linux.md#first-start): the language step on the
+// The first start's screen (docs/guides/beta-linux.md#first-start): the language step on the
 // very first start, then the disc step that installs the player's disc image.
 class FirstRunScreen {
 public:

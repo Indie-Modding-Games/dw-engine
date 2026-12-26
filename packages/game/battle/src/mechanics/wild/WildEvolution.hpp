@@ -4,7 +4,7 @@
 
 namespace dwe::game::battle {
 
-// A ruleset's wild evolution (BattleSetup::wildForms, apps/docs/modules/game/battle.md «Wild
+// A ruleset's wild evolution (BattleSetup::wildForms, docs/modules/game/battle.md «Wild
 // evolution»); nothing while the battle has no WildEvolutionState.
 
 // After damage was added to `id`: its one roll at half HP (or the low-HP battle's mark at its

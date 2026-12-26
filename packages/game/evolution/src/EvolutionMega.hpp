@@ -7,7 +7,7 @@
 #include <optional>
 
 // The Mega level (6, community species only) and the Mega step of the hidden content
-// (apps/docs/modules/game/evolution.md, «Mega level»).
+// (docs/modules/game/evolution.md, «Mega level»).
 namespace dwe::game::evolution {
 
 // Whether a species is a Mega: of level 6, or one of the Mega step's, which stays level 5.

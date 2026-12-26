@@ -1,4 +1,4 @@
-// A whirl of a map in layers (render::MapLayeredFlows, apps/docs/formats/map-layers.md). Everything is computed: the
+// A whirl of a map in layers (render::MapLayeredFlows, docs/formats/map-layers.md). Everything is computed: the
 // ground's still water gives its colour, shadows and lamps, the picture of the flows says where it is seen, and noise
 // carried round and inwards, faster near the eye, gives the light on the funnel and the foam.
 import dwe.bindless;

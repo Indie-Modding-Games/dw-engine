@@ -1,4 +1,4 @@
-# The world map the M key opens (apps/docs/modules/game/world_chart.md), written by
+# The world map the M key opens (docs/modules/game/world_chart.md), written by
 # packages/tooling/art/make_world_chart.py: edit the map's data and run it again. Units: the island is 160 x 100.
 lands:
   - {id: island, name: world_map.island, about: world_map.island_about, at: [80, 46], box: [0, 0, 160, 100]}

@@ -10,7 +10,7 @@
 #include <string_view>
 #include <vector>
 
-// Partial overrides of a map's data (apps/docs/formats/maps.md#patches,
+// Partial overrides of a map's data (docs/formats/maps.md#patches,
 // packages/content/schemas/map_patch.schema.json). A pack ships `map/<id>/patch` next to the map's
 // `map/<id>/data` to change one exit, one NPC slot, an object's sprite or instance, a light or the
 // camera field by field, add NPCs, and the collision whole or by rectangles of cells, without

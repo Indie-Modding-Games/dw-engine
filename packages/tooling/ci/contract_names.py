@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The names check of the UI contract (apps/docs/modding/ui-api.md#ids-and-tiers): every setting the game publishes and
+"""The names check of the UI contract (docs/modding/ui-api.md#ids-and-tiers): every setting the game publishes and
 every name the documents read or send has a row in packages/content/packs/ui/contract/*.yaml.
 
     contract_names.py [--root DIR] [--list]

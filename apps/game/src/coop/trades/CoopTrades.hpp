@@ -43,7 +43,7 @@ inline constexpr float CoopTradeReach = 500.0F;
 void sendOverLink(std::span<const CoopBridgePeer> links, game::coop::PlayerId to,
                   const game::coop::Message& message, std::string_view what);
 
-// The item trades of a played co-op game (#360; apps/docs/architecture/multiplayer.md, "Item
+// The item trades of a played co-op game (#360; docs/architecture/multiplayer.md, "Item
 // trades"). On the host it runs the broker (game::coop::TradeBroker) for the whole session and the
 // host's own side of its trades; on a guest only the guest's side, whose messages go to the host.
 // Either way each player's bag is changed by its own game only.

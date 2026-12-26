@@ -64,7 +64,7 @@ public:
   // Takes the story's Tournament screen; false for any other screen.
   bool take(const session::StoryScreenRequest& request, session::StoryScenes& scenes,
             FieldFeature& scene);
-  // A pack's cup entered at the counter (apps/docs/modding/collections.md#entering-a-cup), played
+  // A pack's cup entered at the counter (docs/modding/collections.md#entering-a-cup), played
   // as the story's are; `storyWaits`: the counter's routine waits on it and goes on at its end.
   // False when it cannot start (logged).
   bool startAdded(std::string_view cup, bool storyWaits, session::StoryScenes& scenes,

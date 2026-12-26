@@ -1,4 +1,4 @@
-# The faces that draw what each family lacks (apps/docs/architecture/ui.md#fonts): for a character its family does not
+# The faces that draw what each family lacks (docs/architecture/ui.md#fonts): for a character its family does not
 # have, the first face of its chain that has it draws it, on the same baseline. No text of any language draws as
 # empty boxes. The faces that name a language come first in the order of the player's language among their group,
 # so Chinese, Japanese and Korean each draw the ideographs they share in their own regional forms.

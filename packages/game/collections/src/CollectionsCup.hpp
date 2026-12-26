@@ -12,7 +12,7 @@
 #include <vector>
 
 // The cups of data/tournaments as the cup list reads them, with the fields a pack's cup adds: its
-// entry rules, banner, arena, days and game (apps/docs/modding/collections.md). The base cups keep
+// entry rules, banner, arena, days and game (docs/modding/collections.md). The base cups keep
 // the arena script's lists and the table's schedule.
 namespace dwe::game::collections {
 

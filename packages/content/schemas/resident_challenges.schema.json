@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Resident challenges",
-  "description": "data/resident_challenges.yaml: the daily challengers after the ending (packages/session: ResidentChallenges; apps/docs/modding/story.md#resident-challenges). Pools and residents compose by id.",
+  "description": "data/resident_challenges.yaml: the daily challengers after the ending (packages/session: ResidentChallenges; docs/modding/story.md#resident-challenges). Pools and residents compose by id.",
   "type": "object",
   "required": ["rule", "pools", "residents"],
   "additionalProperties": false,

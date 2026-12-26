@@ -44,7 +44,7 @@
       }
     },
     "roster": {
-      "description": "A dwe addition: the points of residents by species id, counted once story.recruited(id) is true (apps/docs/modding/story.md#city-roster).",
+      "description": "A dwe addition: the points of residents by species id, counted once story.recruited(id) is true (docs/modding/story.md#city-roster).",
       "type": "object",
       "required": ["mode", "points_variable", "residents"],
       "additionalProperties": false,

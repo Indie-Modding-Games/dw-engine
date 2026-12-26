@@ -1,4 +1,4 @@
-# The notice that the game draws without a graphics card (ui/software_notice, apps/docs/architecture/software-mode.md).
+# The notice that the game draws without a graphics card (ui/software_notice, docs/architecture/software-mode.md).
 title: "Spelen zonder grafische kaart"
 body: "Het spel tekent met de processor, dus het kan traag lopen. De kwaliteit past zich vanzelf aan; je kunt die wijzigen in Opties > Graphics."
 fix: "Installeer of update de driver van je grafische kaart via de website van de fabrikant om dit op te lossen."

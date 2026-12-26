@@ -1,4 +1,4 @@
-# Pack cups at the arena counter (apps/docs/modding/collections.md#entering-a-cup), run with --start room13,
+# Pack cups at the arena counter (docs/modding/collections.md#entering-a-cup), run with --start room13,
 # --story-stage stage_3 and --mods packages/testing/mods/collections_pack. At the desk the schedule offers the pack's
 # cups on the next-tab key: the collections screen opens on its cups page, listing the added cups. The Mega Cup
 # refuses the rookie partner with the counter's line; the Ember Cup admits it and runs at once with the pack's

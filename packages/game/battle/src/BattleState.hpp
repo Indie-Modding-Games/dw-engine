@@ -100,7 +100,7 @@ struct ThrownItemState {
   FighterId target = PartnerId;
 };
 
-// Another player's partner in a co-op battle (apps/docs/architecture/coop-combat.md §4): fighter
+// Another player's partner in a co-op battle (docs/architecture/coop-combat.md §4): fighter
 // `id`, commanded by player `owner` as the partner is by this one, with its own menu, counters,
 // thrown item, countdown and flight. What the partner keeps in BattleState, an ally keeps here.
 struct AllyState {

@@ -9,7 +9,7 @@
 namespace dwe::input::touch {
 
 // The fan of care buttons that the hub opens, and what the last press of the hub and of Back meant
-// (apps/docs/modules/engine/input_touch.md, «Touch controls»).
+// (docs/modules/engine/input_touch.md, «Touch controls»).
 class HubFan {
 public:
   [[nodiscard]] bool open() const { return fan_ == Fan::Open; }

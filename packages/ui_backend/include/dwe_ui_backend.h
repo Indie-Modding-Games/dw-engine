@@ -1,5 +1,5 @@
 /* dwe_ui_backend.h - the interface between dw-engine (the host) and a UI backend
- * (apps/docs/architecture/modules.md#c-header): the host's half in dwe_ui_host.h, the backend's
+ * (docs/architecture/modules.md#c-header): the host's half in dwe_ui_host.h, the backend's
  * table and its entry here. C99; besides <stdint.h> and <stddef.h> it only needs dwe_ui_host.h and
  * dwe_ui_types.h, next to it. */
 #ifndef DWE_UI_BACKEND_H

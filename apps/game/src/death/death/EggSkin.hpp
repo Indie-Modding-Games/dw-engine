@@ -13,7 +13,7 @@
 namespace dwe::app {
 
 // TAMA.TMD: the four base eggs, the same mesh six pieces each, told apart by their texture and
-// palette. An egg with a skin (apps/docs/modding/species.md "Eggs") is the first one's pieces
+// palette. An egg with a skin (docs/modding/species.md "Eggs") is the first one's pieces
 // painted by its egg.png.
 inline constexpr std::string_view EggModel = "model/etcdat/tama";
 inline constexpr std::size_t EggPieceCount = 6;

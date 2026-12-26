@@ -16,7 +16,7 @@ class InventoryAdapter;
 inline constexpr std::string_view ItemsSetAsideName = "items_set_aside";
 
 // The stacks of a saved bag whose items no mounted pack has, such as a removed mod's (D11,
-// apps/docs/architecture/optional-content.md). They live in a section of their own, which a game
+// docs/architecture/optional-content.md). They live in a section of their own, which a game
 // without this section leaves untouched, so a save written without the mod still has them; once
 // the mod is back they go back into the bag.
 class ItemsSetAside final : public game::save::SectionSerializer {

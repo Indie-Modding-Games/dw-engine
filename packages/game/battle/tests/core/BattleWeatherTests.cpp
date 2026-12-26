@@ -1,4 +1,4 @@
-// The field's weather in battle (apps/docs/modules/game/weather.md, «Weather effects»).
+// The field's weather in battle (docs/modules/game/weather.md, «Weather effects»).
 #include <Traits.hpp>
 
 #include <doctest/doctest.h>

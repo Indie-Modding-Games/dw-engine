@@ -1,4 +1,4 @@
--- The UI API's options (apps/docs/modding/ui-api.md, namespace options): the game's own options,
+-- The UI API's options (docs/modding/ui-api.md, namespace options): the game's own options,
 -- one descriptor each, their values as the game publishes them and the command that asks the game
 -- to change one. The options page of the default UI lists them in this order (ui/common/
 -- game_options.lua); a new option only needs its entry in ui/api/option_list/ and the game handling

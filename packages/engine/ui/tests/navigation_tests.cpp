@@ -103,7 +103,7 @@ TEST_CASE("keys, the stick and the pad's D-pad step: the arrows navigate, the D-
   input.handle(platform::KeyChanged{.key = input::keys::Down, .down = false, .repeat = false});
   CHECK(tick(navigation, input).empty());
 
-  // The pad's D-pad picks the battle's quick stances (apps/docs/architecture/controls.md).
+  // The pad's D-pad picks the battle's quick stances (docs/architecture/controls.md).
   input.handle(platform::GamepadButtonChanged{
       .id = NavigationPad, .button = GamepadButton::DpadUp, .down = true});
   CHECK(tick(navigation, input) == std::vector{NavCommand::BattleStanceAggressive});
@@ -252,7 +252,7 @@ TEST_CASE("Q and E, and the pad's shoulders, step a page's tabs once per press")
       .id = NavigationPad, .button = GamepadButton::LeftShoulder, .down = true});
   // The pad's shoulders are the card duel's charge and new hand too, and the right one the battle's
   // next foe: a page with tabs ignores those steps, as they ignore the tab's
-  // (apps/docs/architecture/controls.md).
+  // (docs/architecture/controls.md).
   CHECK(tick(navigation, input) == std::vector{NavCommand::TabPrevious, NavCommand::CardCharge});
   input.handle(platform::GamepadButtonChanged{
       .id = NavigationPad, .button = GamepadButton::RightShoulder, .down = true});

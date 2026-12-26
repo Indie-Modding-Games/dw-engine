@@ -1,6 +1,6 @@
 // The original's table trigonometry (math.c): _sin and _cos read a quarter turn of sines rounded
 // down, measured in the original (SIN_LOOKUP_TABLE, all 129 entries;
-// apps/docs/modules/engine/core.md).
+// docs/modules/engine/core.md).
 
 #include <CoreOriginalMath.hpp>
 

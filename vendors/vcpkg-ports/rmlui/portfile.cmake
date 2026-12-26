@@ -5,7 +5,7 @@
 # harfbuzz-shaping.patch shapes complex scripts and right-to-left runs with HarfBuzz in the FreeType
 # font engine; rtl-text-align.patch makes left and right alignment trade places in right-to-left text and lays
 # out the boxes of each of its lines from the right
-# (apps/docs/architecture/ui.md#fonts).
+# (docs/architecture/ui.md#fonts).
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO mikke89/RmlUi

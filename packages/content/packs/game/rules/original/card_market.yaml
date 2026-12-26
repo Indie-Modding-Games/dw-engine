@@ -1,4 +1,4 @@
-# The packs of duel cards (packages/game/card_market, apps/docs/modules/game/card_market.md): what each pack
+# The packs of duel cards (packages/game/card_market, docs/modules/game/card_market.md): what each pack
 # holds, its odds and its luck, who sells it, what a spare copy is worth and the collection's prizes. Cards are numbers
 # of the card pack (duel/cards.yaml, from the player's card-game disc); without that pack nothing here is used.
 

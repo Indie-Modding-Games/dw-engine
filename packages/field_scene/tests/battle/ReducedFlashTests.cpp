@@ -1,4 +1,4 @@
-// Reduce flashes on a technique's screen quads (apps/docs/modules/apps/game.md, «Reduce flashes»).
+// Reduce flashes on a technique's screen quads (docs/modules/apps/game.md, «Reduce flashes»).
 
 #include <EffectShapes.hpp>
 

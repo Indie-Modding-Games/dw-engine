@@ -23,7 +23,7 @@ option_list.sound = {
     tab = "sound",
     help = "pause_menu.help.effects_volume",
   },
-  -- Nature volume: the field's ambience (birds, water, wind; apps/docs/modules/game/ambience.md),
+  -- Nature volume: the field's ambience (birds, water, wind; docs/modules/game/ambience.md),
   -- the same steps, 7 by default so it stays under the music.
   {
     name = "nature_volume",

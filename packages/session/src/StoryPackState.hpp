@@ -12,7 +12,7 @@
 #include <string_view>
 
 // Story state for packs beyond the original's triggers and variables
-// (apps/docs/modding/story.md#pack-registers-and-recruits): wide registers and the species that
+// (docs/modding/story.md#pack-registers-and-recruits): wide registers and the species that
 // joined the city by id. Its save section is `story_pack`; a save without it starts empty.
 namespace dwe::session {
 

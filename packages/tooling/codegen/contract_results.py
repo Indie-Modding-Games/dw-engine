@@ -1,4 +1,4 @@
-"""The typed result of a query or an action of the UI contract (apps/docs/modding/ui-api.md#results): the fields of
+"""The typed result of a query or an action of the UI contract (docs/modding/ui-api.md#results): the fields of
 the table it gives back, written in the entry as `fields: [empty:bool, count:int, notice?.key:key, members*4.name:text]`
 and, when it gives a list of such rows, `max: 8` (or any). A field is a path and a type. A part of a path may end in
 `*N` (a list of at most N), `*any` (a list without a stated limit) or `*0-N` (a list whose first index is 0, up to N),

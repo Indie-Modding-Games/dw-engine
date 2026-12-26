@@ -1,4 +1,4 @@
-// Co-op free roam end to end (#450, apps/docs/architecture/coop-free-roam.md): a host and two
+// Co-op free roam end to end (#450, docs/architecture/coop-free-roam.md): a host and two
 // guests, each a windowless game, linked over a simulated network and ticked as the game loop does.
 
 #include <CoopProtocol.hpp>

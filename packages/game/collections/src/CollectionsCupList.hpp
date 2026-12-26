@@ -8,7 +8,7 @@
 #include <string_view>
 #include <vector>
 
-// The arena's cup list (apps/docs/modding/collections.md#cup-list): every cup once, with its won
+// The arena's cup list (docs/modding/collections.md#cup-list): every cup once, with its won
 // star, whether it is held today or tomorrow and whether the partner may enter.
 namespace dwe::game::collections {
 

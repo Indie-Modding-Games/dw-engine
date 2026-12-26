@@ -32,7 +32,7 @@ struct ControlStatus {
   std::optional<std::string> preview;
 };
 
-// Where a character stands, in world space (apps/docs/architecture/world-space.md), and its yaw in
+// Where a character stands, in world space (docs/architecture/world-space.md), and its yaw in
 // radians: it faces (sin yaw, 0, cos yaw), world +Z at yaw 0.
 struct ControlPose {
   float x = 0.0F;

@@ -11,7 +11,7 @@
 #include "ExtraEvolution.hpp"
 #include "fixture.hpp"
 
-// The species patches' rules (apps/docs/modules/game/evolution.md, «Hidden content»): gates before
+// The species patches' rules (docs/modules/game/evolution.md, «Hidden content»): gates before
 // a target scores, the optional Ultimate to Mega step, and the Mega level (6) of community species.
 namespace dwe::game::evolution {
 

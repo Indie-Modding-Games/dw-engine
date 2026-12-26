@@ -1,4 +1,4 @@
-// The player's screenshots (apps/docs/modules/apps/game.md, «Screenshots»).
+// The player's screenshots (docs/modules/apps/game.md, «Screenshots»).
 
 #include <TempFolder.hpp>
 

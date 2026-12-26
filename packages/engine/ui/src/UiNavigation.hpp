@@ -15,7 +15,7 @@ namespace dwe::ui {
 // commands, the techniques' slots and the next foe) reach only the battle screen's own handler, and
 // the card duel's (charge, new hand, look at a card, its menu) only its table's, and the world
 // map's and the deck builder's tools only their own: the other documents ignore them
-// (apps/docs/architecture/controls.md).
+// (docs/architecture/controls.md).
 enum class NavCommand : std::uint8_t {
   Up,
   Down,

@@ -41,7 +41,7 @@ struct CompositionModules {
   modules::LoadReport& report;
 };
 
-// The app's single composition root (plan D1, apps/docs/architecture/composition.md), built once
+// The app's single composition root (plan D1, docs/architecture/composition.md), built once
 // per run: builds each feature with XFeature::create(XDeps), adds its controller's routes to the
 // command router (and its options' to the option router) and gives the game its ports. The features
 // of one game start and end with it (session()). The ticks call the features directly; nothing is

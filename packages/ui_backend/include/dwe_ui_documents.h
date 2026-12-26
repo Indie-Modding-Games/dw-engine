@@ -1,5 +1,5 @@
 /* dwe_ui_documents.h - an extension of dwe_ui_backend.h for a backend whose screens are documents
- * loaded by name, as the classic RmlUi + Lua UI's (apps/docs/architecture/modules.md#c-header).
+ * loaded by name, as the classic RmlUi + Lua UI's (docs/architecture/modules.md#c-header).
  * The core table names screens by their contract index and leaves documents, element queries and
  * plugins out; a backend that has them hands this table from its `extension` call, and a host that
  * knows it reaches them there. Values exact as the backend keeps them: floats stay floats. C99. */

@@ -30,7 +30,7 @@ public:
   [[nodiscard]] bool closed() const { return stats_.closed() && slots_.closed(); }
   // Once per frame: publishes the boxes.
   void update(const game::gym::CourseRun* run, const std::vector<GymNotice>& notices);
-  // apps/docs/guides/check-training.md: a route reads them with expect_range.
+  // docs/guides/check-training.md: a route reads them with expect_range.
   void publishRecord(const game::gym::CourseRun& run);
 
 private:

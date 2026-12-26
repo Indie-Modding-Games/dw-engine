@@ -31,7 +31,7 @@ struct SkippedMod {
 
 // The packs the game and dwe-sim read, mounted as one virtual file system. Everything is read by
 // asset id through it, so a mods pack that overrides an id is what the game uses
-// (apps/docs/architecture/vfs.md).
+// (docs/architecture/vfs.md).
 class GameContent {
 public:
   // Mounts the packs of the content folder and of its packs/ folder, the team's packs

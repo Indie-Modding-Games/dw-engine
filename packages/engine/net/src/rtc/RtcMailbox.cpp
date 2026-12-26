@@ -8,7 +8,7 @@
 namespace dwe::net {
 
 // libdatachannel's C API reports errors as return codes and never throws, as the project's code is
-// built without exceptions (apps/docs/adr/0007-no-exceptions.md). Its threads call these with the
+// built without exceptions (docs/adr/0007-no-exceptions.md). Its threads call these with the
 // user pointer of each id.
 struct RtcCallbacks {
   static RtcMailbox* mailboxOf(void* pointer) { return static_cast<RtcMailbox*>(pointer); }

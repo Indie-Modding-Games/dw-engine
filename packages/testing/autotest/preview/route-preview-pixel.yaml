@@ -1,6 +1,6 @@
 # Preview of the `pixel` skin on the title's main menu: the game boots with `--ui-skin pixel`, the
 # route waits for the main menu to be shown, resizes the window, asserts the setting, and takes
-# one capture. The `pixel` skin extends `original` (apps/docs/architecture/ui.md, «The Pixel art skin
+# one capture. The `pixel` skin extends `original` (docs/architecture/ui.md, «The Pixel art skin
 # (id `pixel`)»), so it needs content extracted with the original look's sprites (dwx 2 or later) —
 # the same sprites the `original` skin draws. Without extracted content the catalog drops `pixel`
 # (the sprite sheets it inherits reference `texture/etcdat/*` and friends that don't resolve), the
@@ -15,7 +15,7 @@
 #       --shots build/shots
 #
 # The PNG lands at build/shots/main-menu-pixel.png. Run once per language, with --lang en and
-# --lang es (see apps/docs/guides/vertical-slice.md). Add more screens by cloning steps from
+# --lang es (see docs/guides/vertical-slice.md). Add more screens by cloning steps from
 # packages/testing/autotest/route-skin-original.yaml.
 name: preview-pixel-skin
 device: keyboard

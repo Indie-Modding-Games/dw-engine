@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# The publication policy (apps/docs/legal/assets.md) that git's hooks check, sourced by pre-commit
+# The publication policy (docs/legal/assets.md) that git's hooks check, sourced by pre-commit
 # and commit-msg: the words no added line or commit message may use, the paths no commit may add,
 # the identity every commit is authored by, and what a commit message must and must not say. Fast
 # and without Docker: only git, grep and awk.

@@ -14,7 +14,7 @@ namespace dwe::app {
 
 struct PlayParts;
 
-// Walk as Rookie (apps/docs/modules/apps/game.md, «Walk as Rookie»): a partner past Rookie walks
+// Walk as Rookie (docs/modules/apps/game.md, «Walk as Rookie»): a partner past Rookie walks
 // the field as the Rookie it was in this life and shows its real form in a fight, an evolution,
 // the death scene, a minigame and a co-op game. Off by default.
 inline constexpr std::string_view WalkAsRookieSetting = "walk_as_rookie";

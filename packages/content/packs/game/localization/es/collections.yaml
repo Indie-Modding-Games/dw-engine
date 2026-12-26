@@ -40,7 +40,7 @@ refuse.no_rink: "Aquí no hay pista para las copas de curling."
 refuse.not_today: "Esa copa no se celebra hoy."
 refuse.no_partner: "No hay compañero que inscribir."
 refuse.not_admitted: "Lo siento, tu compañero no cumple las reglas de esta copa."
-# A medal's award conditions on its card (goal.<kind>, the kinds of apps/docs/modding/collections.md).
+# A medal's award conditions on its card (goal.<kind>, the kinds of docs/modding/collections.md).
 goal.moves_learned: "Técnicas aprendidas"
 goal.species_raised: "Formas criadas"
 goal.cards_held: "Cartas reunidas"

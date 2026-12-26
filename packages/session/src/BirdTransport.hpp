@@ -49,7 +49,7 @@ struct BirdDestination {
   std::int32_t trigger = 0;
   std::int32_t cost = 0;
   // An added map (`<pack>:<name>`, a dwe addition) instead of the original's index; its trip runs
-  // `section`, which warps there by id (apps/docs/modding/new-maps.md#bird-transport).
+  // `section`, which warps there by id (docs/modding/new-maps.md#bird-transport).
   std::string mapId;
   std::optional<std::int32_t> section;
 };

@@ -1,4 +1,4 @@
-// The weather's sound (apps/docs/modules/game/weather.md, «Sound» and «Presentation»).
+// The weather's sound (docs/modules/game/weather.md, «Sound» and «Presentation»).
 
 #include <AssetsSound.hpp>
 

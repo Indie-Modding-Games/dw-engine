@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""The module lint: the #include lines of the C++ sources against the module rules (apps/docs/architecture/modules.md).
+"""The module lint: the #include lines of the C++ sources against the module rules (docs/architecture/modules.md).
 
     module_lint.py [--root DIR] [FILE...]   lint the files, or every C++ source of packages/ and apps/
     module_lint.py --print-baseline         print every violation in the baseline's format
 
 A flat package exports the headers at the root of its src/; its subsystem folders are its own and its src/testing/
 only for tests. C++ file names are PascalCase, after their main type (BattleController.hpp); a file of the module
-framework or of a feature that is not is an error, elsewhere only counted (apps/docs/architecture/modules.md#names).
+framework or of a feature that is not is an error, elsewhere only counted (docs/architecture/modules.md#names).
 
 A violation listed in module_lint_baseline.txt is allowed: code that was there before the rule. The baseline only
 shrinks: an entry of a linted file whose violation is gone fails too, so whoever fixes it also removes the line.

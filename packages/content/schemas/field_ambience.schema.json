@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Field ambience",
-  "description": "field/ambience.yaml: the nature sound of the maps (apps/docs/modules/game/ambience.md). Every pack's file is read, bottom to top: its names are added and those it repeats replace the ones below.",
+  "description": "field/ambience.yaml: the nature sound of the maps (docs/modules/game/ambience.md). Every pack's file is read, bottom to top: its names are added and those it repeats replace the ones below.",
   "type": "object",
   "additionalProperties": false,
   "properties": {

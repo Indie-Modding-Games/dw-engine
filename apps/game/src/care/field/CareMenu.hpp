@@ -4,7 +4,7 @@
 
 namespace dwe::app {
 
-// The care menu (an engine improvement, apps/docs/guides/quality-of-life.md): the partner's needs
+// The care menu (an engine improvement, docs/guides/quality-of-life.md): the partner's needs
 // now, the most urgent first (screens::CareMenuView), over the field. `care` (C, the pad's D-pad
 // up) opens it where the island map could open; cancel or the menu key close it.
 inline constexpr std::string_view CareMenuDocument = "care_menu";

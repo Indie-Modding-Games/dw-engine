@@ -1,4 +1,4 @@
-// Species traits in battle (apps/docs/architecture/rulesets.md, «Traits»): one test per hook.
+// Species traits in battle (docs/architecture/rulesets.md, «Traits»): one test per hook.
 #include <Traits.hpp>
 
 #include <doctest/doctest.h>

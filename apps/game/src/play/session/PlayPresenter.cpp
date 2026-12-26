@@ -133,7 +133,7 @@ void PlayPresenter::update(SessionCommands& commands, Autotest* autotest, FrameS
   parts_.rules.ruleOptions.keep(session.rules().store());
   const assets::DigimonTable* species = parts_.core.species.table();
   // What the script warps' guards read (bag, money, stats, conditions) may change only on these
-  // events; the field decides its cells again once after them (apps/docs/reference/field.md), not
+  // events; the field decides its cells again once after them (docs/reference/field.md), not
   // every frame.
   bool guardFactsChanged = std::exchange(parts_.flags.guardFactsChanged, false);
   guardFactsChanged = console_.apply(commands, autotest, species) || guardFactsChanged;

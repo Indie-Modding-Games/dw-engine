@@ -1,4 +1,4 @@
-// The layers of a finished map picture (render::MapLayeredPicture, apps/docs/formats/map-layers.md): the ground, the
+// The layers of a finished map picture (render::MapLayeredPicture, docs/formats/map-layers.md): the ground, the
 // planes behind and in front of it and the pieces that move over it. A picture is the day's, seen at the other hours
 // through a small light picture, or one whole picture per hour; while the hour changes the finished colours mix. What
 // the lamps add at another level than the pictures' goes on in linear light. Pictures come multiplied by their alpha,

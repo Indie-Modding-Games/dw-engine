@@ -123,7 +123,7 @@ void StoryFieldLink::afterMapChange() {
                        scene_->field().terrain().mapId(), story_->lock().stage());
     }
     // A pack's map runs the head of its story module under the number the engine gave it
-    // (apps/docs/modding/new-maps.md#story).
+    // (docs/modding/new-maps.md#story).
     if (entry != nullptr) {
       map_.number = entry->index;
       followScreen(entry->index);

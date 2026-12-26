@@ -20,7 +20,7 @@ class TournamentAdapter;
 inline constexpr bool NoScriptRunning = false;
 inline constexpr bool ScriptRunning = true;
 
-// What the evolution checks read besides the partner (apps/docs/reference/evolution.md): the
+// What the evolution checks read besides the partner (docs/reference/evolution.md): the
 // learned moves, the cups won, the story's triggers and script, the field's time-of-day fade; and
 // the inputs the rules read, built from them and the partner.
 class EvolutionSources {

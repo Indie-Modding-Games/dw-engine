@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Medals",
-  "description": "medals.yaml: MEDAL_NAMES and MEDAL_DESCRIPTIONS (three lines per medal) of the executable. A pack adds medals with `<pack id>:<name>` ids, a picture and an award list (apps/docs/modding/collections.md).",
+  "description": "medals.yaml: MEDAL_NAMES and MEDAL_DESCRIPTIONS (three lines per medal) of the executable. A pack adds medals with `<pack id>:<name>` ids, a picture and an award list (docs/modding/collections.md).",
   "type": "object",
   "required": ["medals"],
   "additionalProperties": false,
@@ -21,7 +21,7 @@
           "hint": { "description": "A secret medal's hint (a text key or plain text), shown while it is not held.", "type": "string" },
           "option": { "description": "The game option the medal belongs to (an options-menu setting such as poop_cleanup): while it is off the medal is left out of the collections and never given.", "type": "string", "pattern": "^[a-z0-9_]+$" },
           "tiers": {
-            "description": "Bronze, silver, gold... steps on the count of the medal's first award condition, lowest first (apps/docs/modding/collections.md).",
+            "description": "Bronze, silver, gold... steps on the count of the medal's first award condition, lowest first (docs/modding/collections.md).",
             "type": "array",
             "minItems": 1,
             "maxItems": 4,
@@ -38,7 +38,7 @@
           },
           "picture": { "description": "The medal's picture: an image asset id, shown in the medals grid. Empty or absent shows the ribbon.", "type": "string" },
           "award": {
-            "description": "What awards the medal: every condition must hold (apps/docs/modding/collections.md). Base medals keep the ruleset's conditions.",
+            "description": "What awards the medal: every condition must hold (docs/modding/collections.md). Base medals keep the ruleset's conditions.",
             "type": "array",
             "minItems": 1,
             "items": {

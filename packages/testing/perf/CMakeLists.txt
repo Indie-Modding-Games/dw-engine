@@ -1,4 +1,4 @@
-# The performance budget (apps/docs/guides/perf-budget.md): start to the main menu, the simulator's frame time and the
+# The performance budget (docs/guides/perf-budget.md): start to the main menu, the simulator's frame time and the
 # memory with 1000 synthetic species, each against main's number in baseline.json. Each runs alone (RUN_SERIAL), so
 # other tests do not share its CPU; without Xvfb or lavapipe the start is skipped.
 if(BUILD_TESTING AND CMAKE_SYSTEM_NAME STREQUAL "Linux" AND TARGET game AND TARGET sim_cli)

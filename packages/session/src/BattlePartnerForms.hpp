@@ -26,7 +26,7 @@ class BattleSpeciesRows;
 
 // What a ruleset's species patches change in a partner's fighter (the hidden content): its type,
 // its body's size and its own variants of its moves; and the boosted technique of each species (the
-// option boosted_techniques; apps/docs/modules/game/battle.md, «Boosted techniques»).
+// option boosted_techniques; docs/modules/game/battle.md, «Boosted techniques»).
 class BattlePartnerForms {
 public:
   // Reads the patches and the boosted_moves section, adding their variants to the catalog.

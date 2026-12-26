@@ -1,4 +1,4 @@
-# The movement keys walk the menus where the arrows do (apps/docs/architecture/controls.md, `nav_*`): the pause menu's
+# The movement keys walk the menus where the arrows do (docs/architecture/controls.md, `nav_*`): the pause menu's
 # options with W/A/S/D, and the item keeper's two windows. Needs --content <extracted folder> --start room02 --new-game
 # --seed 1; once per skin.
 name: menus-wasd

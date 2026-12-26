@@ -13,7 +13,7 @@
 namespace dwe::app {
 
 // The music's, the effects' and the nature's volumes (an engine addition;
-// apps/docs/modules/apps/game.md, «Volume»): the original has no sound option and plays everything
+// docs/modules/apps/game.md, «Volume»): the original has no sound option and plays everything
 // at the sound library's full level (sound.c: initializeMusic, SsSetMVol(127, 127)). Each is a UI
 // setting and the command, with the same name, that the options page sends: a step from 0 (silent)
 // to VolumeSteps (the full level, the default), saved with the user's settings and applied to the
@@ -26,9 +26,9 @@ inline constexpr std::string_view EffectsVolumeSetting =
 inline constexpr std::string_view NatureVolumeSetting =
     contract::optionName(contract::OptionId::NatureVolume);
 inline constexpr int VolumeSteps = 10;
-// The nature's default step, under the music's (apps/docs/modules/game/ambience.md, «Level»).
+// The nature's default step, under the music's (docs/modules/game/ambience.md, «Level»).
 inline constexpr int NatureVolumeDefault = 7;
-// The sound chip's reverb (apps/docs/architecture/audio.md, "Reverb"): on by default, as the
+// The sound chip's reverb (docs/architecture/audio.md, "Reverb"): on by default, as the
 // original turns it on at boot (sound.c: initializeMusic); off plays every voice dry. A UI setting
 // and its command, saved with the user's settings and applied to the audio at once.
 inline constexpr std::string_view ReverbSetting = contract::optionName(contract::OptionId::Reverb);

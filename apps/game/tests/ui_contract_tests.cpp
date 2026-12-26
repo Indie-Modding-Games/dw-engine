@@ -30,9 +30,6 @@ using ui_contract_files::filesUnder;
 using ui_contract_files::firstGroups;
 using ui_contract_files::readText;
 
-constexpr std::string_view GeneratedStart = "<!-- ui-api:generated -->";
-constexpr std::string_view GeneratedEnd = "<!-- /ui-api:generated -->";
-
 // A screen and the scripts its documents run: the logic and the common scripts it links. A name
 // that ends in / is a folder: every Lua file under it.
 struct ScreenScripts {
@@ -200,19 +197,8 @@ std::vector<std::filesystem::path> apiScripts() {
 
 } // namespace
 
-TEST_CASE("the UI API page, its JSON twin and its Lua definitions list the game's UI contract") {
+TEST_CASE("the UI API's JSON list and its Lua definitions have the game's UI contract") {
   // DWE_WRITE_API_DOC=1 rewrites them instead of checking them.
-  const std::filesystem::path page = std::filesystem::path{DWE_DOCS_DIR} / "modding" / "ui-api.md";
-  const std::string markdown =
-      ui::contractMarkdown(contract::gameUiContract(), contract::gameUiScreens());
-  std::string text = readText(page);
-  const std::size_t start = text.find(GeneratedStart);
-  const std::size_t end = text.find(GeneratedEnd);
-  REQUIRE(start != std::string::npos);
-  REQUIRE(end != std::string::npos);
-  const std::size_t from = start + GeneratedStart.size();
-  REQUIRE(from <= end);
-
   const std::filesystem::path json =
       std::filesystem::path{DWE_SCHEMA_DIR} / "ui_api" / "ui_api.json";
   const std::string generatedJson =
@@ -221,15 +207,10 @@ TEST_CASE("the UI API page, its JSON twin and its Lua definitions list the game'
       std::filesystem::path{DWE_SCHEMA_DIR} / "ui_api" / "ui_api.d.lua";
   const std::string generatedStubs = ui::contractLuaStubs(contract::gameUiContract());
   if (writeRequested()) {
-    text.replace(from, end - from, markdown);
-    writeText(page, text);
     writeText(json, generatedJson);
     writeText(stubs, generatedStubs);
     return;
   }
-  CHECK_MESSAGE(text.substr(from, end - from) == markdown,
-                "apps/docs/modding/ui-api.md is out of date: run the game tests with "
-                "DWE_WRITE_API_DOC=1");
   CHECK_MESSAGE(
       readText(json) == generatedJson,
       "packages/content/schemas/ui_api/ui_api.json is out of date: run the game tests with "

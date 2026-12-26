@@ -20,7 +20,7 @@
 
 namespace dwe::app {
 
-// The driver of a route (`dwe-game --autotest <route.yaml>`, apps/docs/guides/vertical-slice.md).
+// The driver of a route (`dwe-game --autotest <route.yaml>`, docs/guides/vertical-slice.md).
 // Keys and mouse events are added to the platform's events, and gamepads are virtual ones of the
 // platform, so the input mapping, the UI and the field all run as they do for a player.
 class Autotest : public RouteStart {

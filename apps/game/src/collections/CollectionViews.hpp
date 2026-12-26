@@ -32,7 +32,7 @@ struct CollectionViewsDesc {
 };
 
 // The collections screen (ui/collections): the medal grid and the arena's cup list, published
-// while it is open (apps/docs/modding/collections.md).
+// while it is open (docs/modding/collections.md).
 class CollectionViews {
 public:
   explicit CollectionViews(CollectionViewsDesc desc) : desc_(desc) {}

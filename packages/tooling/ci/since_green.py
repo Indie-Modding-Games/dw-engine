@@ -8,7 +8,7 @@
                                                                  per line; exit code 3 when there is none
 
 A push to a pull request then repeats only the jobs, and only the packages' tests, that what it changed can affect.
-The lists of forks do not count. apps/docs/contributing.md#workflow explains it.
+The lists of forks do not count. docs/contributing.md#workflow explains it.
 """
 
 from __future__ import annotations

@@ -9,7 +9,7 @@
 
 namespace dwe::app {
 
-// The launcher reads this log line (apps/docs/architecture/graphics-diagnosis.md).
+// The launcher reads this log line (docs/architecture/graphics-diagnosis.md).
 void logDiagnosis(std::optional<rhi::StartFailure> failure);
 
 // The launcher's first reason, else in the compatible mode the game's own diagnosis.

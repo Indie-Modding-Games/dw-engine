@@ -30,7 +30,7 @@ public:
   void attachNpcs(game::field::FieldNpcs* npcs);
   // Puts a map record's NPC on the attached field as the map-head's spawn_npc does, without holding
   // the world: co-op shows at once an NPC another player's story change brings
-  // (apps/docs/architecture/multiplayer.md). False when nothing spawned.
+  // (docs/architecture/multiplayer.md). False when nothing spawned.
   bool spawnNpc(std::int64_t species, std::int64_t slot, bool autotalk);
   // When a script ends, every NPC a pause held moves again.
   void followHolds();

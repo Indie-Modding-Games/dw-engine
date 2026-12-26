@@ -10,7 +10,7 @@
 
 #include "partner_fixture.hpp"
 
-// apps/docs/reference/care.md, "Bathroom and poop": one test per rule.
+// docs/reference/care.md, "Bathroom and poop": one test per rule.
 namespace dwe::game::partner {
 
 namespace {

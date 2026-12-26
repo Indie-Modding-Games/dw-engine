@@ -1,5 +1,5 @@
 // The UI API's story, naming and dialog commands (story/commands/StoryCommands.hpp,
-// apps/docs/modding/ui-api.md): each gives the story's boxes the press the player's button would,
+// docs/modding/ui-api.md): each gives the story's boxes the press the player's button would,
 // only while the box waits for it, so a page still gets the confirm the story waits for and a
 // selection the option it returns; and the game takes them from a UI addon only in their window.
 

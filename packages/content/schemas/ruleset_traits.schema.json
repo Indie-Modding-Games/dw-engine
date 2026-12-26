@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Ruleset: traits",
-  "description": "rules/<id>/traits.yaml: species traits, passive effects on care and battle that a species patch gives a species (trait: <id>); only the partner has them, from the forms of its current life; optional, no traits without it (packages/engine/ruleset: Traits.hpp; apps/docs/architecture/rulesets.md).",
+  "description": "rules/<id>/traits.yaml: species traits, passive effects on care and battle that a species patch gives a species (trait: <id>); only the partner has them, from the forms of its current life; optional, no traits without it (packages/engine/ruleset: Traits.hpp; docs/architecture/rulesets.md).",
   "type": "object",
   "required": [
     "traits"

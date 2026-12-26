@@ -1,4 +1,4 @@
-# Build speed (apps/docs/getting-started/setup.md#build-speed): precompiled headers (DWE_PCH) and unity builds
+# Build speed (docs/getting-started/setup.md#build-speed): precompiled headers (DWE_PCH) and unity builds
 # (DWE_UNITY) for every target of dwe_apply_options. They change how often the compiler reads the same headers, never
 # what the code does.
 

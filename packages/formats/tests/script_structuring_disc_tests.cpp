@@ -32,7 +32,7 @@ namespace {
 constexpr std::string_view MapheadListing = "maphead.yaml";
 constexpr std::string_view ScriptFolder = "script";
 constexpr std::string_view DgFolder = "dg";
-// What the US disc gives (apps/docs/reference/scripts.md, "Forma del control de flujo").
+// What the US disc gives (docs/reference/scripts.md, "Forma del control de flujo").
 constexpr std::size_t ExpectedSections = 1553;
 constexpr std::size_t ExpectedMultiJumpIfs = 0; // IFs with more than one jump entry
 // warp_to ends the flow (nothing after it runs), which leaves one two-entry loop with a single way

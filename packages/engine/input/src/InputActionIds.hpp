@@ -23,7 +23,7 @@ inline constexpr std::string_view BattleSpeed = "battle_speed";
 inline constexpr std::string_view Help = "help";
 inline constexpr std::string_view Trade = "trade";
 inline constexpr std::string_view Care = "care";
-// The poop kit's one-key pickup on the field (apps/docs/reference/poop-care.md).
+// The poop kit's one-key pickup on the field (docs/reference/poop-care.md).
 inline constexpr std::string_view Scoop = "scoop";
 inline constexpr std::string_view Sprint = "sprint";
 inline constexpr std::string_view DebugConsole = "debug_console";
@@ -39,7 +39,7 @@ inline constexpr std::string_view DebugTimeNight = "debug_time_night";
 inline constexpr std::string_view DebugNextMap = "debug_next_map";
 // The menus' directions: the arrows and the left stick everywhere. The movement keys and the cross
 // (the pad's D-pad) give them too, but where a screen gives those controls a use of its own, as the
-// battle's stances (apps/docs/architecture/controls.md).
+// battle's stances (docs/architecture/controls.md).
 inline constexpr std::string_view NavUp = "nav_up";
 inline constexpr std::string_view NavDown = "nav_down";
 inline constexpr std::string_view NavLeft = "nav_left";

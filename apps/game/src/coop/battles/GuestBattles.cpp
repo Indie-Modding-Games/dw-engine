@@ -1,4 +1,4 @@
-// An engine addition: the original has no online play (apps/docs/architecture/multiplayer.md, §6
+// An engine addition: the original has no online play (docs/architecture/multiplayer.md, §6
 // decision 3).
 #include "coop/battles/GuestBattles.hpp"
 
@@ -84,7 +84,7 @@ void askForHanded(GuestBattleState& s, PlaySession& play, CoopBattleLink& link) 
 }
 
 // The guest offers its partner for the host's battles while it stands on the host's map, free of
-// menus, scenes and battles (apps/docs/architecture/coop-combat.md §3); checked a few times a
+// menus, scenes and battles (docs/architecture/coop-combat.md §3); checked a few times a
 // second, sent when it changes.
 void sendOffer(GuestBattleState& s, PlaySession& play, CoopBattleLink& link) {
   if (s.ticks % OfferTicks != 0) {

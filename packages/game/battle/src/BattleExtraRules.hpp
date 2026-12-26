@@ -12,7 +12,7 @@
 namespace dwe::game::battle {
 
 // The optional `battle_extras` section (packages/content/schemas/ruleset_battle_extras.schema.json,
-// apps/docs/reference/battle.md «Ruleset extras»): rules the original does not have, each one off
+// docs/reference/battle.md «Ruleset extras»): rules the original does not have, each one off
 // unless the section turns it on. A ruleset without the section plays the original's battle.
 inline constexpr std::string_view ExtrasSectionName = "battle_extras";
 
@@ -68,7 +68,7 @@ struct WildEvolutionTarget {
   std::vector<std::string> moves;
 };
 
-// A weaker wild enemy may evolve once in a fight (apps/docs/modules/game/battle.md «Wild
+// A weaker wild enemy may evolve once in a fight (docs/modules/game/battle.md «Wild
 // evolution»): the first time its HP falls to rollHpPercent, a roll; or, in a low-HP battle, at
 // lowHpThreshold. The change freezes the fight for freezeFrames and swaps the species at
 // changeFrame. Only with the player's wild_evolution option too.

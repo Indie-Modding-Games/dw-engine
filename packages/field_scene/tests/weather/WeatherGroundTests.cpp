@@ -1,4 +1,4 @@
-// Wet ground and snow cover (apps/docs/modules/game/weather.md, «Presentation»).
+// Wet ground and snow cover (docs/modules/game/weather.md, «Presentation»).
 
 #include <MapColors.hpp>
 #include <WeatherLook.hpp>

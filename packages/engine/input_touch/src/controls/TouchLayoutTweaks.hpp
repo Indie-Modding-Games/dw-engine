@@ -14,7 +14,7 @@
 
 namespace dwe::input::touch {
 
-// The player's own touch layout (apps/docs/modules/engine/input_touch.md, «Layout editor»): each
+// The player's own touch layout (docs/modules/engine/input_touch.md, «Layout editor»): each
 // group of buttons moved and sized on top of the fixed table, one layout per orientation.
 enum class TweakGroup : std::uint8_t { Hub, Pills, Stick };
 inline constexpr std::array AllTweakGroups{TweakGroup::Hub, TweakGroup::Pills, TweakGroup::Stick};

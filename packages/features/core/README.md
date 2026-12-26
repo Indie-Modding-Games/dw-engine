@@ -1,7 +1,7 @@
 # core_feature
 
 What the game's features share that is not a game system. For now the player's own images: the pack the launcher
-fills in the user's data folder, whether it is on and the pack the game mounts (apps/docs/guides/custom-images.md).
+fills in the user's data folder, whether it is on and the pack the game mounts (docs/guides/custom-images.md).
 
 ## Public files
 

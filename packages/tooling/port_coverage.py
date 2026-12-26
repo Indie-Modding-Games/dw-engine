@@ -9,20 +9,19 @@ repository, and classifies each function:
   (`partner.c:906`) is not used: the index lacks some functions (static ones), so a line often lands in the wrong
   one. What only the disc reader and the tools name (apps/dwx, packages/formats/...) is missing: they name the
   original's functions to find its tables.
-- doc-only: only the documentation names it (apps/docs/ here and a checkout of dw-engine-docs, --docs).
+- doc-only: only the documentation names it (a checkout of dw-engine-docs, --docs).
 - missing: nothing names it.
 
-Then the config (apps/docs/reference/port-coverage.toml) puts each function in a system and applies the manual calls:
+Then the config (port-coverage.toml beside it) puts each function in a system and applies the manual calls:
 rules that mark what is tied to the original console (graphics, sound and disc plumbing: left out of every count),
 the copies of the battle code in the tournament and versus overlays, and per-function entries with a status, a
 note, the engine's location and a one-line description. The page counts only the functions to port (ported, partial,
 missing); it gives the number of the ones left out and --list names them.
 
-It writes the generated part of apps/docs/reference/port-coverage.md, between its two markers, and leaves the hand-written
-rest of the page as it is. --check exits 1 when the page is not up to date; --list prints one row per function.
+It writes the generated part of reference/port-coverage.md in the documentation, between its two markers, and leaves the
+hand-written rest of the page as it is. --check exits 1 when the page is not up to date; --list prints one row per function.
 
-Usage: packages/tooling/port_coverage.py [--index FILE] [--config FILE] [--page FILE] [--docs FOLDER]
-                                         [--check | --list]
+Usage: packages/tooling/port_coverage.py [--docs FOLDER] [--index FILE] [--config FILE] [--check | --list]
 """
 
 from __future__ import annotations
@@ -39,23 +38,22 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_INDEX = ROOT.parent / "decomp-index" / "functions.tsv"
-DEFAULT_CONFIG = ROOT / "apps" / "docs" / "reference" / "port-coverage.toml"
-DEFAULT_PAGE = ROOT / "apps" / "docs" / "reference" / "port-coverage.md"
+DEFAULT_CONFIG = Path(__file__).resolve().with_name("port-coverage.toml")
 DEFAULT_DOCS = ROOT.parent / "dw-engine-docs" / "docs"
+PAGE = Path("reference", "port-coverage.md")
 BEGIN_MARK = "<!-- port-coverage:begin (packages/tooling/port_coverage.py writes this part) -->"
 END_MARK = "<!-- port-coverage:end -->"
 
-CODE_DIRS = ("packages", "apps", ":(exclude)apps/docs")
+CODE_DIRS = ("packages", "apps")
 # Code that reads the disc or edits content names the original's functions to find its tables: that is not a port.
 TOOL_PREFIXES = ("apps/dwx/", "packages/formats/", "packages/content/schemas/", "packages/content/enhance/",
                  "packages/engine/rhi/shaders/")
-DOC_DIRS = ("apps/docs",)
 TEXT_SUFFIXES = {
     ".cpp", ".hpp", ".h", ".c", ".ixx", ".cppm", ".inl", ".lua", ".yaml", ".yml", ".rml", ".rcss", ".json", ".md",
     ".txt", ".cmake", ".glsl", ".hlsl", ".slang", ".js", ".py", ".sh",
 }
-# The config's own page and this script name every function; they are not evidence.
-SELF_FILES = {"apps/docs/reference/port-coverage.md", "apps/docs/reference/port-coverage.toml", "packages/tooling/port_coverage.py"}
+# The config names every function; neither it nor this script is evidence.
+SELF_FILES = {"packages/tooling/port-coverage.toml", "packages/tooling/port_coverage.py"}
 
 PORTED, PARTIAL, MISSING, NOT_NEEDED = "portado", "parcial", "falta", "no-aplica"
 STATUSES = (PORTED, PARTIAL, MISSING, NOT_NEEDED)
@@ -143,9 +141,7 @@ def scan(root: Path, docs: Path, functions: list[Function]) -> None:
                     if fn.name not in named:
                         fn.code_refs.append((file, number, line.strip()))
                         named.add(fn.name)
-    pages = [root / file for file in tracked_files(root, DOC_DIRS)]
-    pages += [page for page in docs.rglob("*.md") if page.name != DEFAULT_PAGE.name]
-    for page in pages:
+    for page in sorted(page for page in docs.rglob("*.md") if page.name != PAGE.name):
         text = page.read_text(encoding="utf-8", errors="ignore")
         for number, line in enumerate(text.splitlines(), 1):
             for token in set(IDENT.findall(line)):
@@ -349,7 +345,6 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--index", type=Path, default=DEFAULT_INDEX, help="the decomp's functions.tsv")
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
-    parser.add_argument("--page", type=Path, default=DEFAULT_PAGE)
     parser.add_argument("--root", type=Path, default=ROOT, help="the repository to scan")
     parser.add_argument("--docs", type=Path, default=DEFAULT_DOCS, help="the docs folder of a dw-engine-docs checkout")
     action = parser.add_mutually_exclusive_group()
@@ -375,7 +370,7 @@ def main() -> int:
             refs = len(fn.code_refs)
             print("\t".join((fn.system, fn.status, fn.auto, fn.name, fn.location, str(refs), fn.where, fn.note)))
         return 0
-    return write_page(args.page, render(functions, load_config(args.config)), args.check) or (1 if problems else 0)
+    return write_page(args.docs / PAGE, render(functions, load_config(args.config)), args.check) or (1 if problems else 0)
 
 
 if __name__ == "__main__":

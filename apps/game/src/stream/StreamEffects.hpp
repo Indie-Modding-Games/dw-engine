@@ -12,7 +12,7 @@
 
 namespace dwe::app::stream {
 
-// Stream effects (apps/docs/modules/apps/game.md, «Stream effects»): the viewers of a stream vote
+// Stream effects (docs/modules/apps/game.md, «Stream effects»): the viewers of a stream vote
 // on, or pay for, small changes to the game. The effects are pack data (stream/effects), each a few
 // console lines the game runs, as the developer menu's pages do.
 inline constexpr std::string_view StreamEffectsAsset = "stream/effects";

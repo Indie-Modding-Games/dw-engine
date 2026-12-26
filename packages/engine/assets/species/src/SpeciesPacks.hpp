@@ -26,7 +26,7 @@ struct SpeciesSource {
   std::string pack{};
 };
 
-// The species installed in a folder (<data>/species/<author.name>/, apps/docs/modding/species.md),
+// The species installed in a folder (<data>/species/<author.name>/, docs/modding/species.md),
 // seen as packs: one mods pack per author, at <folder>/<author>, whose pack.yaml and table rows are
 // made from the species folders (packTables) and whose digimon/<author>/<name>/ holds each folder's
 // files as they are. The species are the ones load_order.yaml turns on, in its order, or every

@@ -1,4 +1,4 @@
-"""The files a change adds or moves (apps/docs/architecture/modules.md#new-or-moved-code).
+"""The files a change adds or moves (docs/architecture/modules.md#new-or-moved-code).
 
 A file is new or moved when its path is added and no file of the same name left: a file renamed when its module
 moves (D8) or split out of a big one is new code, while a folder that only changes place keeps its files' names and

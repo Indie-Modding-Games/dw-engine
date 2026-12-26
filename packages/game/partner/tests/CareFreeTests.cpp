@@ -10,7 +10,7 @@
 
 #include "partner_fixture.hpp"
 
-// A care-free species (raise.yaml free, apps/docs/modding/new-species.md): the test species "calm"
+// A care-free species (raise.yaml free, docs/modding/new-species.md): the test species "calm"
 // is the rookie "agu" with the flag, so each test plays both and only the flag differs.
 namespace dwe::game::partner {
 

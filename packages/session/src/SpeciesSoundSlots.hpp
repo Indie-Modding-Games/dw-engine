@@ -15,7 +15,7 @@
 namespace dwe::session {
 
 // An engine addition: the slots of a co-op battle's other partners (game::battle::AllyState), one
-// per ally in the battle's order, past the original's (apps/docs/architecture/coop-combat.md §4).
+// per ally in the battle's order, past the original's (docs/architecture/coop-combat.md §4).
 inline constexpr std::int64_t FirstAllySoundSlot = 16;
 inline constexpr std::size_t AllySoundSlots = 3;
 

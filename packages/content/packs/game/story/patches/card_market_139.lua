@@ -1,5 +1,5 @@
 -- The Costume House also sells card packs (script 139, section 0x51), an engine addition
--- (game/card_market; apps/docs/modules/game/card_market.md): once the costume has moved to the
+-- (game/card_market; docs/modules/game/card_market.md): once the costume has moved to the
 -- city, where the original has nothing left to do, a box of packs waits on its stand.
 local story <const> = story
 local ENDED <const> = story.ENDED

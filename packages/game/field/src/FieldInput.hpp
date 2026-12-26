@@ -29,7 +29,7 @@ struct FieldInput {
   // (tamer.c: checkMapInteraction).
   bool confirm = false;
   // The scoop key was pressed this tick: the poop kit picks up the pile in its longer reach, or
-  // empties the bag into a bin there (apps/docs/reference/poop-care.md).
+  // empties the bag into a bin there (docs/reference/poop-care.md).
   bool scoop = false;
 };
 

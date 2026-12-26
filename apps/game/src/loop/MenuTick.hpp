@@ -89,7 +89,7 @@ private:
   Deps deps_;
   FrameState& state_;
   // Select and Start held together ask for a bug report on a gamepad or the touch controls
-  // (apps/docs/modules/engine/input_touch.md, «The bug report gesture»).
+  // (docs/modules/engine/input_touch.md, «The bug report gesture»).
   input::touch::ReportChord reportChord_;
   PauseBox pauseBox_;
   // The device the pause box's hint names: the UI does not tick while the pause holds the world.

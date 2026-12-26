@@ -46,7 +46,7 @@ inline std::vector<std::byte> whitePng(unsigned width, unsigned height) {
 }
 
 // An indexed stand-in with four palettes of 16 colours and its metadata (an image dwx extracts
-// with its palettes, apps/docs/architecture/ui.md), which a skin's sprite sheet with a palette
+// with its palettes, docs/architecture/ui.md), which a skin's sprite sheet with a palette
 // needs.
 inline std::vector<std::byte> indexedPng(unsigned width, unsigned height) {
   lodepng::State state;

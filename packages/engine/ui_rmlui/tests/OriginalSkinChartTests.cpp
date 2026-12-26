@@ -287,7 +287,7 @@ void checkBackToOnePage(ChartPage& chart) {
 
 } // namespace
 
-// The chart's pages and Mega box (apps/docs/modules/apps/game.md, «Canonical stages»): the
+// The chart's pages and Mega box (docs/modules/apps/game.md, «Canonical stages»): the
 // original's one page while every box's cells fit its grid; the Mega box always a sixth box on the
 // same page (with the canonical stages' or the Mega step's Megas, or empty); and the cells past a
 // box's grid on a next page with the same boxes, reached with Down past a column's last cell, Down

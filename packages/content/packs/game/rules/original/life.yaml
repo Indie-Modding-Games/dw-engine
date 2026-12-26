@@ -1,4 +1,4 @@
-# Partner life, death and rebirth (apps/docs/reference/care.md, "Life and age" and "Death and rebirth"). Read by
+# Partner life, death and rebirth (docs/reference/care.md, "Life and age" and "Death and rebirth"). Read by
 # packages/game/partner. Hours are game hours. Unless stated otherwise, everything is in src/main/partner_impl.c.
 # initializePartner, initializeReincarnatedPartner: life starts at 360 hours (15 days).
 lifetime_hours: 360
@@ -13,7 +13,7 @@ unhappy_lifetime:
   extra_hours: 1
 rebirth:
   # dooa/dooa.c: the egg is chosen with rand() % 4 among REINCARNATE_BABY_TYPE: original = a random one with the same
-  # probability. The eggs are level 0 species (apps/docs/modding/species.md, "Eggs"): the four of the original are
+  # probability. The eggs are level 0 species (docs/modding/species.md, "Eggs"): the four of the original are
   # the species game:egg_1 to game:egg_4 of this pack, then every installed egg.
   baby_choice: original
   # setReincarnateStats: after a natural death it inherits a % of each stat of the dead partner equal to the Tamer

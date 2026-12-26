@@ -8,7 +8,7 @@
   newer <a> <b>             succeeds when version a is above version b (semver order)
   notes                     the release notes in Spanish, from GitHub's generated notes
 
-apps/docs/modules/apps/launcher.md explains the versions and the channels.
+docs/modules/apps/launcher.md explains the versions and the channels.
 """
 
 from __future__ import annotations

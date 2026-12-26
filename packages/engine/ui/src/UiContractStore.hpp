@@ -21,7 +21,7 @@ namespace dwe::ui {
 enum class SettingChange : std::uint8_t { None, Keyed, Named };
 
 // The game's side of the contract a backend reaches through dwe_ui_host::game
-// (apps/docs/architecture/modules.md#c-header): dwe keeps the settings' values, the keys that
+// (docs/architecture/modules.md#c-header): dwe keeps the settings' values, the keys that
 // changed since the backend last heard, and the commands, reports and cues the backend sent, by
 // their contract names for the Ui's facets.
 class ContractStore {

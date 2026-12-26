@@ -15,7 +15,7 @@
 namespace dwe::session {
 
 // The ruleset section of the earned evolutions (an engine improvement a pack adds; without the
-// section nothing changes): apps/docs/modules/game/evolution.md, «Earned evolutions».
+// section nothing changes): docs/modules/game/evolution.md, «Earned evolutions».
 inline constexpr std::string_view EarnedEvolutionsSection = "earned_evolutions";
 
 // What gives the chance.

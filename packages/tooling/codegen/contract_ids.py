@@ -1,5 +1,5 @@
 """The ids of the UI contract's entries: packages/content/packs/ui/contract.ids, a lock file that only grows
-(apps/docs/modding/ui-api.md#ids-and-tiers).
+(docs/modding/ui-api.md#ids-and-tiers).
 
 Each line is `<id> <screen> <kind> <name>`, tab-separated, in the order of the ids, with ` retired` after an entry the
 contract no longer has. An entry keeps its id for good; a new one gets the next id; a retired id is never given to

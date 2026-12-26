@@ -57,7 +57,7 @@ public:
 private:
   // Shows the story lock's message in the dialog, unless the dialog is on screen already.
   void showLockNotice(const std::string& textKey);
-  // The pause menu's quick save (apps/docs/architecture/save-and-load.md, 3.8): writes the game to
+  // The pause menu's quick save (docs/architecture/save-and-load.md, 3.8): writes the game to
   // its home slot, or the first empty manual slot for a playthrough that never saved; a notice
   // when there is no room or the write fails. The save indicator follows the write itself.
   // Whether the game was written.

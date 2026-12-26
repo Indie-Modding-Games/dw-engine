@@ -1,4 +1,4 @@
-"""The shape of a Lua source (apps/docs/architecture/modules.md#limits): its functions with their length and the
+"""The shape of a Lua source (docs/architecture/modules.md#limits): its functions with their length and the
 nesting of their blocks, the same measures cpp_shape.py takes of C++. Comments and strings are blanked first, so every
 line keeps its number; a block closes with `end` (or `until`), a function's own blocks do not count its nested
 functions.

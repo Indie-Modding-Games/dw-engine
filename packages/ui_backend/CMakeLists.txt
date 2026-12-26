@@ -1,4 +1,4 @@
-# The C ABI between the host and a UI backend (apps/docs/architecture/modules.md#the-c-header): dwe_ui_backend.h and
+# The C ABI between the host and a UI backend (docs/architecture/modules.md#the-c-header): dwe_ui_backend.h and
 # the contract types it shares with the generated dwe_ui_contract.h, plain C99 headers any module may include, a C++
 # wrapper over them and a recording backend that stores settings, queues commands and replays scenarios.
 add_library(dwe_ui_backend_abi INTERFACE)

@@ -28,7 +28,7 @@ using disc_walk::Walked;
 // How long the walk that the extraction makes may take for one script, all its sections, in the
 // slowest build (the sanitized one). It takes a few seconds; the budget is what stops a walk that
 // blows up, as one did when a recursion left a routine's summary unused
-// (apps/docs/architecture/script-warps.md).
+// (docs/architecture/script-warps.md).
 constexpr std::chrono::minutes ExtractionBudget{2};
 // The most guard terms one map change of the disc may have. The walk gives 16 (script 174,
 // 2026-10-22); twice that leaves room for a walk that keeps a few more decisions, and still stops

@@ -1,5 +1,5 @@
 # Egg 2 of the rebirth (dooa/dooa.c: REINCARNATE_BABY_TYPE[1]; partner_impl.c: setReincarnateStats, code
-# constants): a level 0 species whose baby hatches with these stats (apps/docs/modding/species.md, "Eggs").
+# constants): a level 0 species whose baby hatches with these stats (docs/modding/species.md, "Eggs").
 format: 1
 id: game.egg_2
 level: 0

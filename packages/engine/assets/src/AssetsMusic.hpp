@@ -9,7 +9,7 @@
 #include <string_view>
 #include <vector>
 
-// The music as dwx extracts it (apps/docs/formats/audio.md): music/<font>/font.sf2, one
+// The music as dwx extracts it (docs/formats/audio.md): music/<font>/font.sf2, one
 // track_<nn>.mid per song of the font and font_meta.yaml, which says how each song plays.
 namespace dwe::assets {
 

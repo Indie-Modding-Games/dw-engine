@@ -1,4 +1,4 @@
-// The weather's share of the field's light (apps/docs/modules/game/weather.md, «Presentation»).
+// The weather's share of the field's light (docs/modules/game/weather.md, «Presentation»).
 
 #include <WeatherLook.hpp>
 

@@ -151,7 +151,7 @@ StartStep PlatformShell::open(platform::Platform& platform, Options& options, Us
     return std::unexpected{EXIT_FAILURE};
   }
   renderer_ = std::move(*renderer);
-  // Safe mode (apps/docs/modding/ui-addons.md): --safe-ui, or Shift held as the game starts, keeps
+  // Safe mode (docs/modding/ui-addons.md): --safe-ui, or Shift held as the game starts, keeps
   // the game's own UI and leaves the player's addons folder out.
   options.safeUi = options.safeUi || platform::shiftHeld();
   auto content = mountGameContent(options, !options.safeUi, loadReport_);

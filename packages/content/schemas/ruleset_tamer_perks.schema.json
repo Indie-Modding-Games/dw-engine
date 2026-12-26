@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Ruleset: tamer_perks",
-  "description": "rules/<id>/tamer_perks.yaml: player level perks, knobs that change a few systems from a player level on; the value in force for a knob is the one of the highest listed level at most the player's that sets it; optional, no perks without it (packages/engine/ruleset: TamerPerks.hpp; apps/docs/architecture/rulesets.md).",
+  "description": "rules/<id>/tamer_perks.yaml: player level perks, knobs that change a few systems from a player level on; the value in force for a knob is the one of the highest listed level at most the player's that sets it; optional, no perks without it (packages/engine/ruleset: TamerPerks.hpp; docs/architecture/rulesets.md).",
   "type": "object",
   "required": [
     "levels"

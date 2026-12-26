@@ -138,7 +138,7 @@ bool sizeSettled(const StepContext& context, rhi::Extent extent) {
   }
   // A window larger than the desktop's usable area is up to the window manager, which may refuse
   // it: the step is skipped there, and the route runs it on a larger screen
-  // (apps/docs/guides/vertical-slice.md).
+  // (docs/guides/vertical-slice.md).
   const auto usable = context.host.window->usableDisplaySize();
   if (usable && (wanted.width > usable->width || wanted.height > usable->height)) {
     context.log.skip(std::format(

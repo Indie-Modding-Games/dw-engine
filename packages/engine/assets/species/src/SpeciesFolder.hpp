@@ -40,7 +40,7 @@ inline constexpr std::array<std::string_view, 4> SpeciesFileExtensions{".yaml", 
 // The language a species must have its text in, and the one a missing language falls back to.
 inline constexpr std::string_view SpeciesFallbackLanguage = "en";
 
-// One species folder, read and checked (apps/docs/modding/species.md): its species.yaml, its
+// One species folder, read and checked (docs/modding/species.md): its species.yaml, its
 // edges, its chart hint and its texts, and the files it has. The folder's name is its id.
 class SpeciesFolder {
 public:

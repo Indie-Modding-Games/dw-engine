@@ -15,7 +15,7 @@
 # (packages/tooling/cmake/toolchains/macos-llvm-libcxx.cmake),
 # so a player's Mac needs nothing installed. The bundle is signed ad hoc (codesign -s -), which
 # Apple silicon requires to run anything; it is not notarized
-# (apps/docs/guides/beta-windows-macos.md).
+# (docs/guides/beta-windows-macos.md).
 #
 # Usage: packages/tooling/package_macos.sh [--arch arm64|x64] [--no-build] [--out <folder>]
 #   --arch       the processor (default: this Mac's)

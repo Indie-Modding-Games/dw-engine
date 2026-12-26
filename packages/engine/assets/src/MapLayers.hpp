@@ -15,7 +15,7 @@
 #include <string_view>
 #include <vector>
 
-// The layers of a map (map/<id>/layers.yaml, apps/docs/formats/map-layers.md): the finished picture
+// The layers of a map (map/<id>/layers.yaml, docs/formats/map-layers.md): the finished picture
 // its ground is, what moves over it, what its lamps add and the planes behind and in front of it.
 // Lengths and places are background pixels.
 namespace dwe::assets {

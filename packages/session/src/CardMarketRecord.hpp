@@ -44,7 +44,7 @@ struct CardMarketState {
   bool operator==(const CardMarketState&) const = default;
 };
 
-// The card_market save section (apps/docs/formats/save.md). It is kept while the packs are turned
+// The card_market save section (docs/formats/save.md). It is kept while the packs are turned
 // off, so nothing is lost by changing the option.
 class CardMarketRecord final : public game::save::SectionSerializer {
 public:

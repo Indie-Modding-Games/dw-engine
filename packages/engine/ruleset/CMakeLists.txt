@@ -1,4 +1,4 @@
-# The ruleset format: what every game system reads its rules from (apps/docs/architecture/rulesets.md). A service, so the
+# The ruleset format: what every game system reads its rules from (docs/architecture/rulesets.md). A service, so the
 # game modules can all use it without using each other.
 dwe_add_module(ruleset
     LAYER services

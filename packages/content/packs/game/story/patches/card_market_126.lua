@@ -1,5 +1,5 @@
 -- The card shop with the card pack (script 126, section 0x51), an engine addition
--- (game/card_market; apps/docs/modules/game/card_market.md): after the first talk the keeper opens
+-- (game/card_market; docs/modules/game/card_market.md): after the first talk the keeper opens
 -- the shop of card packs. Without the card pack, or with the option off, the original plays.
 local story <const> = story
 local ENDED <const> = story.ENDED

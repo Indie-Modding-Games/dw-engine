@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 
-// The mixer's fixed format and its limits (apps/docs/architecture/audio.md, "Mezclador y voces").
+// The mixer's fixed format and its limits (docs/architecture/audio.md, "Mezclador y voces").
 namespace dwe::audio {
 
 // The mixer works at the rate of the cooked Opus sounds, in interleaved stereo float.
@@ -43,7 +43,7 @@ inline constexpr float MidiMax = 127.0F;
 enum class Bus : std::uint8_t {
   Music,
   Effects,
-  // The field's ambience (apps/docs/modules/game/ambience.md).
+  // The field's ambience (docs/modules/game/ambience.md).
   Nature,
 };
 inline constexpr std::size_t BusCount = 3;

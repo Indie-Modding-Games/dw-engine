@@ -105,7 +105,7 @@ void TitleMenu::skinChosen() {
 }
 
 void TitleMenu::openOptions() {
-  // The pause menu's options page over the title (apps/docs/modules/apps/game.md, «Opciones en
+  // The pause menu's options page over the title (docs/modules/apps/game.md, «Opciones en
   // partida»): the main menu stays behind it, its own box hidden, so the title's picture shows;
   // the page reads both settings as it shows.
   optionsShown_ = true;

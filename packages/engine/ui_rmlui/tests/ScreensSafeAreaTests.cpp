@@ -1,5 +1,5 @@
 // Every screen of the pack on a wide phone, with its cut-out on the left or on the right: no text,
-// picture or button under it, in any skin (apps/docs/architecture/ui.md, «The safe area»).
+// picture or button under it, in any skin (docs/architecture/ui.md, «The safe area»).
 
 #include <PlatformEvents.hpp>
 #include <Ui.hpp>

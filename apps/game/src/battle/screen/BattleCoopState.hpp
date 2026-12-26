@@ -14,7 +14,7 @@
 namespace dwe::app {
 
 // Co-op: the other players' partners that join the next field battle beside the fighting one
-// (apps/docs/architecture/coop-combat.md §4): a guest's (its visitor) or this game's own (no
+// (docs/architecture/coop-combat.md §4): a guest's (its visitor) or this game's own (no
 // visitor, in a guest's battle). CoopBattles keeps it current; none in the original's battles,
 // the cups' and versus matches, nor a battle without the tamer.
 struct BattleCoopAlly {
@@ -22,7 +22,7 @@ struct BattleCoopAlly {
   std::optional<session::VisitingPartner> visitor;
 };
 
-// Co-op battles (battle_screen_coop.cpp; apps/docs/architecture/multiplayer.md, §6 decision 3).
+// Co-op battles (battle_screen_coop.cpp; docs/architecture/multiplayer.md, §6 decision 3).
 struct BattleCoopState {
   // A visitor's battle (visiting()), its result for the visitor's game, and the NPCs it took off.
   bool visiting = false;

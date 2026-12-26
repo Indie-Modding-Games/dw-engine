@@ -1,4 +1,4 @@
-# Inventory of the original (apps/docs/reference/inventory.md): the bag, money, item use and shops. The
+# Inventory of the original (docs/reference/inventory.md): the bag, money, item use and shops. The
 # per-item data (price, category, where it is used, what each food, chip or healing item does) is not here: it is the
 # base pack tables, data/items and data/item_effects, which dwx extracts. Here go the logic constants of
 # each function, citing the decomp file and function.
@@ -55,7 +55,7 @@ shop:
   baby_discount_percent: 90
   # script_common.c: createItemMenuAmountBox: no more than 99 can be bought at once.
   max_amount: 99
-# Prices dwe corrects because the original's could be repeated for a profit (apps/docs/modules/game/inventory.md).
+# Prices dwe corrects because the original's could be repeated for a profit (docs/modules/game/inventory.md).
 fair_trades:
   # A shop pays this instead of half the value: the trader (item_trader.yaml) gives these for things that cost less.
   sell:

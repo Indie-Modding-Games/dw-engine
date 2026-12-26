@@ -12,7 +12,7 @@
 namespace dwe::assets {
 
 // The painted water of a map in layers that falls or turns (`flows` in its layers.yaml,
-// apps/docs/formats/map-layers.md). Its places and lengths are background pixels.
+// docs/formats/map-layers.md). Its places and lengths are background pixels.
 inline constexpr std::size_t MaxMapFlows = 16;
 // How much light green can hold in the picture of the flows.
 inline constexpr float FlowLight = 2.0F;

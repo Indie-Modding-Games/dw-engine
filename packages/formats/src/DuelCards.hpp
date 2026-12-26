@@ -11,7 +11,7 @@
 #include <vector>
 
 // The card game's card table (CARD2.CDD) and preset decks (DECK2.DEK), as the US and EU releases
-// lay them out (apps/docs/formats/card-duel.md).
+// lay them out (docs/formats/card-duel.md).
 namespace dwe::formats::duel {
 
 enum class CardKind : std::uint8_t { Creature = 0, Option = 1, Evolve = 2 };

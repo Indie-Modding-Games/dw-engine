@@ -16,7 +16,7 @@ class VirtualFileSystem;
 
 namespace dwe::session {
 
-// The save section with the packs a game was saved with (apps/docs/architecture/save-and-load.md).
+// The save section with the packs a game was saved with (docs/architecture/save-and-load.md).
 inline constexpr std::string_view PacksSectionName = "packs";
 
 struct SavedPack {

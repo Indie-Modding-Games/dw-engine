@@ -51,7 +51,7 @@ struct InventoryParts {
   PartnerItemUse partnerUse;
 };
 
-// Glues the inventory to the partner and the session (apps/docs/reference/inventory.md): owns the
+// Glues the inventory to the partner and the session (docs/reference/inventory.md): owns the
 // bag, gives the items' effects to the partner, saves the bag and asks for the key item autosave.
 // Whether a purchase gets the baby discount (shops) or always pays the full price (stalls).
 enum class ShopPricing : std::uint8_t { BabyDiscount, FullPrice };

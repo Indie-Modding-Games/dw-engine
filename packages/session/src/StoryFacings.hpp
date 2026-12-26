@@ -19,7 +19,7 @@ class StoryAdapter;
 class StoryLuaHost;
 
 // Where the pieces of a map that face by a name look (a story patch's `faces`,
-// apps/docs/modding/story.md#pieces-that-face-a-place). The answer comes from the story and the
+// docs/modding/story.md#pieces-that-face-a-place). The answer comes from the story and the
 // clock alone, so nothing of it is saved and the co-op players see the same.
 class StoryFacings {
 public:

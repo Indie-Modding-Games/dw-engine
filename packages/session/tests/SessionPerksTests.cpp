@@ -1,4 +1,4 @@
-// Player level perks (apps/docs/architecture/rulesets.md, «Player level perks») in the session.
+// Player level perks (docs/architecture/rulesets.md, «Player level perks») in the session.
 #include <BattleAdapter.hpp>
 #include <GameSession.hpp>
 #include <SessionPerks.hpp>

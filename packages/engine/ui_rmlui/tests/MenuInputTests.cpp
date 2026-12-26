@@ -118,7 +118,7 @@ TEST_CASE("the pause menu works with a gamepad alone, and the prompts follow it"
   CHECK(ui->elementHasClass("pause_menu", "prompt-cancel", "shape-circle"));
 
   // The pad's D-pad picks the battle's stances, so the menus navigate with the stick
-  // (apps/docs/architecture/controls.md): two presses down go along the menu.
+  // (docs/architecture/controls.md): two presses down go along the menu.
   const auto pressStick = [&](float x, float y) {
     input.handle(
         platform::GamepadAxisMoved{.id = Pad, .axis = platform::GamepadAxis::LeftX, .value = x});

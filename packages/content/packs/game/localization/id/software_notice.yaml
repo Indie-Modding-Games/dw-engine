@@ -1,4 +1,4 @@
-# The notice that the game draws without a graphics card (ui/software_notice, apps/docs/architecture/software-mode.md).
+# The notice that the game draws without a graphics card (ui/software_notice, docs/architecture/software-mode.md).
 title: "Bermain tanpa kartu grafis"
 body: "Game menggambar dengan prosesor, jadi mungkin berjalan lambat. Kualitas menyesuaikan sendiri; kamu bisa mengubahnya di Opsi > Grafis."
 fix: "Untuk memperbaikinya, pasang atau perbarui driver kartu grafismu dari situs pembuatnya."

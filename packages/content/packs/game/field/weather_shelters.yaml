@@ -1,7 +1,7 @@
 # Where rain and snow stop on a map: the ground under roofs and eaves, as rectangles of the map's background in
 # background pixels (x, y from its top-left corner). An engine improvement, only the look: nothing in the game reads it.
 # Splashes never land on the background's depth layers (walls, roofs, trees in front), with or without a shelter.
-# Maps are ids or prefixes ending in `*`, as in field/weather.yaml. apps/docs/modules/game/weather.md, «Presentation».
+# Maps are ids or prefixes ending in `*`, as in field/weather.yaml. docs/modules/game/weather.md, «Presentation».
 shelters:
   # File City's square: the toilet's shelter and the bank's doorway, at every stage of the city.
   - maps: [twna*]

@@ -1,4 +1,4 @@
-# Save messages shown to the player (apps/docs/architecture/save.md).
+# Save messages shown to the player (docs/architecture/save.md).
 autosaved: "Zapisano automatycznie"
 autosave_failed: "Autozapis nieudany"
 autosave_reason.map_change: "Zmiana mapy"
@@ -12,7 +12,7 @@ autosave_reason.key_item: "Kluczowy przedmiot"
 autosave_reason.dangerous_area: "Przed niebezpiecznym obszarem"
 autosave_reason.story_progress: "Postęp fabuły"
 autosave_reason.partner_reborn: "Partner odrodzony"
-# The title screen's slot lists and dialogs (apps/docs/architecture/save-and-load.md). {number} counts slots from 1.
+# The title screen's slot lists and dialogs (docs/architecture/save-and-load.md). {number} counts slots from 1.
 slots.title_new: "Wybierz slot na nową przygodę"
 slots.title_continue: "Wybierz przygodę do kontynuowania"
 slots.slot: "Slot {number}"
@@ -35,14 +35,14 @@ damaged_use_backup: "Ten zapis jest uszkodzony. Wczytać poprzednią kopię?"
 damaged_no_backup: "Ten zapis jest uszkodzony i nie ma kopii."
 too_new: "Ten zapis pochodzi z nowszej wersji gry."
 pack_missing: "Ten zapis wymaga pakietu, który nie jest zainstalowany:"
-# A save in the game whose slot changed outside the game (apps/docs/architecture/save-and-load.md, 4).
+# A save in the game whose slot changed outside the game (docs/architecture/save-and-load.md, 4).
 home_damaged: "Zapis tej przygody jest uszkodzony. Nadpisać go?"
 home_other: "W tym slocie jest inna przygoda. Nadpisać ją?"
 home_newer: "W tym slocie jest zapis z nowszej wersji gry. Nie można go nadpisać."
-# The sleep menu, once the partner slept (apps/docs/architecture/save-and-load.md, 3.6).
+# The sleep menu, once the partner slept (docs/architecture/save-and-load.md, 3.6).
 sleep: "Idź spać"
 sleep_and_save: "Zapisz i idź spać"
-# The save machine (apps/docs/architecture/save-and-load.md, 3.7).
+# The save machine (docs/architecture/save-and-load.md, 3.7).
 # The first line of the notice for a partner below Rookie (main_menu.c: drawMainMenuStrings, view 19): its name, its
 # species and the start of the original's next line; the rest are the original's text.
 machine_in_training: "{name} {species} przechodzi"
@@ -55,17 +55,17 @@ machine_devolve: "Cofnąć partnera {name} do formy {species}? Wróci do poprzed
 machine_extras_intro: "Ta maszyna potrafi teraz więcej niż zapisywać i rejestrować."
 machine_extras_intro_devolve: "Może cofnąć partnera {name} do poprzedniej formy, ze statystykami, jakie miał w tej formie. Wyuczone techniki zostają."
 machine_extras_intro_rite: "Może też odprawić rytuał powrotu: {name} z własnego wyboru kończy życie i odradza się jako jajo."
-# Back to the title screen from the pause menu (apps/docs/architecture/save-and-load.md, 3.8).
+# Back to the title screen from the pause menu (docs/architecture/save-and-load.md, 3.8).
 to_title_confirm: "Wszystko, co niezapisane, przepadnie. Wrócić do ekranu tytułowego?"
 # Quitting the game from the pause menu (3.8): "Yes" writes the save and closes the game; "No" keeps playing.
 quit_confirm: "Zapisać grę przed wyjściem?"
 # A co-op guest's game, which saves nothing but its partner and bag, taken home to its own slot
-# (apps/docs/architecture/multiplayer.md, "Saves in co-op"): the pause menu's save, and its quit, whose yes takes them
+# (docs/architecture/multiplayer.md, "Saves in co-op"): the pause menu's save, and its quit, whose yes takes them
 # home and closes the game, and its return to the title screen, whose yes takes them home first.
 coop_guest: "Goście tu nie zapisują: to świat hosta. Twój partner i torba same wrócą do twojego zapisu."
 coop_guest_quit_confirm: "Twój partner i torba wrócą do twojego zapisu. Wyjść z gry?"
 coop_guest_to_title_confirm: "Twój partner i torba wrócą do twojego zapisu. Opuścić świat hosta i wrócić do ekranu tytułowego?"
-# Erasing a save from the title screen (apps/docs/architecture/save-and-load.md). The dialog shows the save's file
+# Erasing a save from the title screen (docs/architecture/save-and-load.md). The dialog shows the save's file
 # name below.
 confirm_erase: "Usunąć tę przygodę?"
 erase_failed: "Nie udało się usunąć zapisu."
@@ -82,6 +82,6 @@ saving: "Zapisywanie"
 loading: "Wczytywanie"
 # The save indicator when an autosave was skipped: the adventure has no slot and every slot holds another one.
 autosave_no_slot: "Nie zapisano automatycznie: każdy slot zawiera inną przygodę. Zapisz z menu."
-# The save indicator when the loaded adventure was on a map of a pack that is not mounted (apps/docs/architecture/save-and-load.md).
+# The save indicator when the loaded adventure was on a map of a pack that is not mounted (docs/architecture/save-and-load.md).
 pack_map_gone: "Tę przygodę zapisano na mapie z paczki, która nie jest zamontowana; gra toczy się dalej od początku wyspy."
 launcher_confirm: "Zapisać grę i wrócić do launchera?"

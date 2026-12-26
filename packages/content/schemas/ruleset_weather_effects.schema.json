@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Ruleset: weather_effects",
-  "description": "rules/<id>/weather_effects.yaml: what the field's weather changes in play while the weather_effects option is on (on by default); optional, the weather is only a look without it or with the option off (packages/game/weather: WeatherEffects.hpp; apps/docs/modules/game/weather.md).",
+  "description": "rules/<id>/weather_effects.yaml: what the field's weather changes in play while the weather_effects option is on (on by default); optional, the weather is only a look without it or with the option off (packages/game/weather: WeatherEffects.hpp; docs/modules/game/weather.md).",
   "type": "object",
   "additionalProperties": false,
   "$defs": {

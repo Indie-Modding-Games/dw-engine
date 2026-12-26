@@ -130,7 +130,7 @@ fi
 
 # Only the staged C++, Lua and shell files are formatted, and they are committed formatted.
 mkdir -p "$repo/packages/engine" "$repo/apps/game/scripts" "$repo/packages/tooling/tools" \
-  "$repo/apps/docs"
+  "$repo/packages/content"
 printf 'int answer() {\n        return 42;\n}\n' >"$repo/packages/engine/Answer.cpp"
 printf 'local value = 1\nif value then\n        print(value)\nend\n' \
   >"$repo/apps/game/scripts/sample.lua"
@@ -138,10 +138,10 @@ printf '#!/usr/bin/env bash\nif true; then\n        echo staged\nfi\n' \
   >"$repo/packages/tooling/tools/staged.sh"
 printf '#!/usr/bin/env bash\nif true; then\n        echo unstaged\nfi\n' \
   >"$repo/packages/tooling/tools/unstaged.sh"
-printf 'keep\n        as is\n' >"$repo/apps/docs/notes.txt"
+printf 'keep\n        as is\n' >"$repo/packages/content/notes.txt"
 unstaged_before="$(cat "$repo/packages/tooling/tools/unstaged.sh")"
 git_in add packages/engine/Answer.cpp apps/game/scripts/sample.lua \
-  packages/tooling/tools/staged.sh apps/docs/notes.txt
+  packages/tooling/tools/staged.sh packages/content/notes.txt
 check "a commit of unformatted staged files passes" commit "Unformatted files"
 check "  the C++ file is committed formatted" \
   same_text "$(committed packages/engine/Answer.cpp)" $'int answer() {\n  return 42;\n}'
@@ -155,7 +155,7 @@ check "  and nothing is left to stage" git_in diff --quiet
 check "  a file that is not staged is not touched" \
   same_text "$(cat "$repo/packages/tooling/tools/unstaged.sh")" "$unstaged_before"
 check "  a staged file of another kind is not touched" \
-  same_text "$(committed apps/docs/notes.txt)" $'keep\n        as is'
+  same_text "$(committed packages/content/notes.txt)" $'keep\n        as is'
 
 # A file with changes both staged and not is left as it is, in the index and in the working tree.
 printf 'int answer() {\n        return 43;\n}\n' >"$repo/packages/engine/Answer.cpp"

@@ -13,7 +13,7 @@
                               release key's certificate (SHA-256) and no other
 
 The built check reads TAG, PACKAGES_RUN, PROMOTED, PREVIOUS, LAUNCHER, GITHUB_SERVER_URL, GITHUB_REPOSITORY,
-GITHUB_STEP_SUMMARY and GITHUB_OUTPUT. apps/docs/contributing.md#workflow says where each runs.
+GITHUB_STEP_SUMMARY and GITHUB_OUTPUT. docs/contributing.md#workflow says where each runs.
 """
 
 from __future__ import annotations

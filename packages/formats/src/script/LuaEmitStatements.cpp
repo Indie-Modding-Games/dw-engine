@@ -145,7 +145,7 @@ void LuaEmitStatements::write(const ChoiceStatement& statement, bool /*last*/) {
   if (const auto value = choiceValue(instruction, statement)) {
     // A selection without its end marker: the original's cancel runs on into the code after it,
     // which is the cancel arm. With the «cancel closes the choice» improvement on, the cancel only
-    // closes the choice (apps/docs/modules/game/story.md).
+    // closes the choice (docs/modules/game/story.md).
     const std::size_t cases = statement.arms.size();
     const bool guardsCancel = instruction.role == FlowRole::Selection &&
                               !instruction.cancelMarker && cases > 1 &&

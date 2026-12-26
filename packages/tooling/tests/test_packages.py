@@ -97,7 +97,7 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(packages.affected_by(self.packages, ["packages/tooling/dev.sh"]), {"repo"})
 
     def test_documentation_affects_nothing_and_the_build_affects_everything(self):
-        self.assertEqual(packages.affected_by(self.packages, ["apps/docs/index.md", "packages/session/README.md"]), set())
+        self.assertEqual(packages.affected_by(self.packages, ["README.md", "packages/session/README.md"]), set())
 
     def test_a_change_only_to_tests_affects_no_code(self):
         test_change = ["packages/game/field/tests/a_tests.cpp"]
@@ -133,7 +133,7 @@ class PackageTests(unittest.TestCase):
                         ["packages/engine/ui/src/a.cpp"], ["packages/engine/ui_rmlui/src/a.cpp"], ["CMakeLists.txt"]):
             self.assertEqual(packages.ui_tests(self.packages, screens), "full", screens)
         for other in (["packages/content/packs/game/story/patches/a.lua"], ["packages/game/field/src/a.cpp"],
-                      ["packages/session/src/a.cpp"], ["apps/docs/index.md"]):
+                      ["packages/session/src/a.cpp"], ["README.md"]):
             self.assertEqual(packages.ui_tests(self.packages, other), "smoke", other)
 
 

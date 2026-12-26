@@ -45,14 +45,14 @@ struct BattleCore {
 void finishBattle(BattleCore& core, Outcome outcome, bool draw = false);
 // std_main.c: STD_checkEndCondition, for a tournament match: whether it ended this frame.
 bool endMatch(BattleCore& core);
-// A co-op battle's end (apps/docs/architecture/coop-combat.md §4.7, §4.8): partners leave as they
+// A co-op battle's end (docs/architecture/coop-combat.md §4.7, §4.8): partners leave as they
 // finish running off or their countdown ends; it is over when the enemies are down with a
 // partner standing, or no partner is left. Whether it ended this frame.
 bool endCoop(BattleCore& core);
 // Whether a battle without flee that no fighter can act in ended by HP this frame.
 bool endStalemate(BattleCore& core, const BattleContext& context);
 // Scales the enemies for the partners that have not run off, keeping the fraction of HP and MP
-// each has (apps/docs/architecture/coop-difficulty.md §4); their original stats stay in
+// each has (docs/architecture/coop-difficulty.md §4); their original stats stay in
 // startStats, which the rewards read.
 void scaleEnemies(BattleCore& core);
 // An enemy fighter made from `combatant` as a battle starts it (with the difficulty's stats).

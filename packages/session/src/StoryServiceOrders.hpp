@@ -9,7 +9,7 @@
 #include <optional>
 #include <string_view>
 
-// The story orders packs add on top of the original's (apps/docs/modding/story.md#service-orders):
+// The story orders packs add on top of the original's (docs/modding/story.md#service-orders):
 // the services a town sells, a forced evolution and a look at the mounted packs.
 namespace dwe::session {
 

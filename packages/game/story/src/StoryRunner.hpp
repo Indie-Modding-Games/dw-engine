@@ -14,7 +14,7 @@
 #include "runner/SectionStack.hpp"
 #include "runner/StoryFlowRules.hpp"
 
-// The one interpreter of the story (apps/docs/architecture/story-interpreter.md, "El runtime"): it
+// The one interpreter of the story (docs/architecture/story-interpreter.md, "El runtime"): it
 // runs one script at a time, a frame of the original every few engine ticks, and resumes the
 // running section once a frame unless it waits, as script_interp.c: tickScript does.
 namespace dwe::game::story {

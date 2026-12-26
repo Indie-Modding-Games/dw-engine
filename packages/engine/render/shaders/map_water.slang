@@ -1,4 +1,4 @@
-// The water of a map in layers (render::MapLayeredWater, apps/docs/formats/map-layers.md), drawn into the ground's
+// The water of a map in layers (render::MapLayeredWater, docs/formats/map-layers.md), drawn into the ground's
 // target over the ground's own picture, a square at a time. The shore picture says how far each pixel is from the shore
 // line, and everything is computed from that, the place on the water and the time: the waves that come in, the sand they
 // wet, the foam, the ripples, the rings and the net of light on the bottom. Nothing depends on the frame before.

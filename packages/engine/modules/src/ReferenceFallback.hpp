@@ -38,7 +38,7 @@ enum class Reference : std::uint8_t {
 };
 
 // The plan B of one kind of reference, as the load report and the docs name it
-// (apps/docs/architecture/optional-content.md).
+// (docs/architecture/optional-content.md).
 struct ReferenceFallback {
   Reference reference = Reference::Mod;
   // The reference's name in the load report.

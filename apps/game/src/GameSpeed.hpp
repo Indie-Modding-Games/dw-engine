@@ -12,7 +12,7 @@
 
 namespace dwe::app {
 
-// Game speed, an engine improvement (apps/docs/modules/apps/game.md, «Game speed»): the whole game
+// Game speed, an engine improvement (docs/modules/apps/game.md, «Game speed»): the whole game
 // runs one, two or four logic ticks for each of the clock's, as an emulator's fast-forward. Each
 // tick is the original's; the sound and the play time keep the real clock. A UI setting and the
 // pause menu's command with the same name.

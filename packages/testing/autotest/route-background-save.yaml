@@ -1,6 +1,6 @@
 # The recovery point, first run: a new game in slot_01, a walk with no save after it, and the event a phone sends when
 # the app goes to the background. route-background-save-check then loads the point from the same saves folder, as if
-# the system had closed the game there (packages/tooling/gate/route_jobs.sh). See apps/docs/architecture/save.md.
+# the system had closed the game there (packages/tooling/gate/route_jobs.sh). See docs/architecture/save.md.
 name: background-save
 device: keyboard
 timeout: 180

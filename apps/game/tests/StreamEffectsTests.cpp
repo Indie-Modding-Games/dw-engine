@@ -1,4 +1,4 @@
-// The stream effects (apps/docs/modules/apps/game.md, «Stream effects»).
+// The stream effects (docs/modules/apps/game.md, «Stream effects»).
 
 #include <ScriptVm.hpp>
 #include <TempFolder.hpp>

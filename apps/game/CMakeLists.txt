@@ -710,8 +710,7 @@ if(BUILD_TESTING)
         DWE_AUTOTEST_ROUTES_DIR="${PROJECT_SOURCE_DIR}/packages/testing/autotest"
         DWE_UI_EXAMPLES_DIR="${PROJECT_SOURCE_DIR}/packages/content/examples/ui-addons"
         DWE_SKIN_TEST_PACK="${PROJECT_SOURCE_DIR}/packages/testing/mods/ui_skin/test_contrast"
-        # The UI API's reference page and its JSON twin, which the contract test checks.
-        DWE_DOCS_DIR="${PROJECT_SOURCE_DIR}/apps/docs"
+        # The UI API's JSON list and Lua definitions, which the contract test checks.
         DWE_SCHEMA_DIR="${PROJECT_SOURCE_DIR}/packages/content/schemas")
     dwe_apply_options(dwe_game_tests)
     dwe_add_to_package(dwe_game_tests)

@@ -1,4 +1,4 @@
-// The fog by how far the scenery is (apps/docs/modules/game/weather.md, «Presentation»).
+// The fog by how far the scenery is (docs/modules/game/weather.md, «Presentation»).
 
 #include <WeatherParticles.hpp>
 

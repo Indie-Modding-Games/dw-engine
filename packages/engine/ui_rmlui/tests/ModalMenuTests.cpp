@@ -136,7 +136,7 @@ end
 
 TEST_CASE("a document shown with arguments reads them in on_show, and an empty table without") {
   // ui.show(name, modal, args): one menu tells the next where to start without a setting of the
-  // game in between (apps/docs/modding/ui-api.md).
+  // game in between (docs/modding/ui-api.md).
   Content content;
   auto ui = menuAndPage(content, R"lua(
 function open_page() ui.show("page", true, {entry = "items", step = 2.5, back = true}) end

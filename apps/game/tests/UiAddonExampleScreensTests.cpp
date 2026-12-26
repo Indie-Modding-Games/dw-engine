@@ -1,4 +1,4 @@
-// The example addons on the game's screens (apps/docs/modding/ui-addons.md): the battle's HP and
+// The example addons on the game's screens (docs/modding/ui-addons.md): the battle's HP and
 // the story log examples, and what an addon may send (the story, dialog and naming actions, the
 // developer menu).
 #include <AssetId.hpp>

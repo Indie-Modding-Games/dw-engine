@@ -10,14 +10,14 @@ set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 include(CTest)
 include(packages/tooling/cmake/DweModule.cmake)
 # Only dwx and the libraries it reads with, for a device that runs the disc reader but not the game: the Android
-# launcher (apps/docs/architecture/android.md).
+# launcher (docs/architecture/android.md).
 option(DWE_DWX_ONLY "Build only dwx and the modules it needs" OFF)
 if(NOT DWE_DWX_ONLY)
     include(packages/tooling/cmake/DweShaders.cmake)
 endif()
 
 # The folder of the UI's packs: the classic UI (dw-ui-classic), pinned as a submodule. A development build mounts it
-# next to the team's packs and a package installs it with them (apps/docs/architecture/ui.md, "Where the UI lives").
+# next to the team's packs and a package installs it with them (docs/architecture/ui.md, "Where the UI lives").
 set(DWE_UI_PACKS "${PROJECT_SOURCE_DIR}/packages/ui_classic/packs" CACHE PATH "The folder of the UI's packs")
 if(NOT EXISTS "${DWE_UI_PACKS}/ui_classic/pack.yaml")
     message(WARNING "No classic UI in ${DWE_UI_PACKS}: the game shows no menus "
@@ -25,7 +25,7 @@ if(NOT EXISTS "${DWE_UI_PACKS}/ui_classic/pack.yaml")
 endif()
 
 # The UI backends the game links, the first one its built-in default, and whether it opens the backend library a UI
-# pack's addon.yaml names (`backend: <file>`); without, only linked backends run (apps/docs/architecture/modules.md,
+# pack's addon.yaml names (`backend: <file>`); without, only linked backends run (docs/architecture/modules.md,
 # "Linked backends and libraries").
 set(DWE_UI_BACKENDS "rmlui" CACHE STRING "The UI backends the game links, its default first (rmlui, recording)")
 # Backends of other repositories: name=folder, each with a CMakeLists.txt that makes the target ui_backend_<name>.
@@ -37,7 +37,7 @@ if(BUILD_TESTING)
     add_library(dwe_test_main STATIC packages/testing/main.cpp packages/testing/support/src/TestSupportUserAssets.cpp
         packages/testing/support/src/TestSkip.cpp)
     target_link_libraries(dwe_test_main PUBLIC doctest::doctest)
-    # What the tests of every module share (apps/docs/modules/tests/support.md).
+    # What the tests of every module share (docs/modules/tests/support.md).
     target_include_directories(dwe_test_main PUBLIC ${PROJECT_SOURCE_DIR}/packages/testing/support/src)
     # doctest prints failed comparisons through std::ostream, which libc++ brings in with <string> but the MSVC STL
     # does not: USE_STD_HEADERS makes doctest include <ostream> itself.
@@ -93,7 +93,7 @@ if(BUILD_TESTING)
             -DEXIT_CODE=3 "-DMESSAGE=is not <index>/<count>"
             -P ${PROJECT_SOURCE_DIR}/packages/tooling/cmake/expect_failure.cmake)
 
-    # The decisions of packages/tooling/gate.sh (apps/docs/guides/gate.md), which only runs on a Linux host. -B keeps Python's
+    # The decisions of packages/tooling/gate.sh (docs/guides/gate.md), which only runs on a Linux host. -B keeps Python's
     # bytecode out of the sources.
     if(NOT WIN32)
         find_program(DWE_PYTHON3 python3 REQUIRED)

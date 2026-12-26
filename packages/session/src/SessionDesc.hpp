@@ -32,7 +32,7 @@ struct SessionDesc {
   std::optional<ruleset::Ruleset> rules;
   // The game mode a new game plays (packages/game/modes); a loaded game plays its save's.
   std::string modeId{game::modes::DefaultMode};
-  // The randomizer a new game plays with (apps/docs/modules/game/randomizer.md); a loaded game
+  // The randomizer a new game plays with (docs/modules/game/randomizer.md); a loaded game
   // plays its save's.
   game::randomizer::RunSettings randomizer{};
   // The battle system a new game plays (its mode's `battle`); a loaded game plays its save's.

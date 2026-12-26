@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Smoke test of the Windows package under Wine, on Linux (apps/docs/guides/beta-windows-macos.md):
+# Smoke test of the Windows package under Wine, on Linux (docs/guides/beta-windows-macos.md):
 # dwx.exe identifies the player's disc and dwe-game.exe starts with extracted content; screenshots
 # of the display go to the output folder.
 #

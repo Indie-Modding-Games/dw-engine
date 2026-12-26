@@ -29,7 +29,7 @@ struct ContentOptions {
   // <data>/load_report.yaml): what it left out or replaced while loading, and why (D11).
   std::filesystem::path loadReport;
   // Set by --dev-assets: also use the local assets of the dev assets config, with a banner on
-  // screen (apps/docs/architecture/development-assets.md). Never on by default.
+  // screen (docs/architecture/development-assets.md). Never on by default.
   bool devAssets = false;
   // The ruleset the game plays with (--ruleset <id>): rules/<id>/ in the packs.
   std::string ruleset{dwe::ruleset::OriginalRuleset};

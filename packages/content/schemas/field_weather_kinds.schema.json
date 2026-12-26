@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Custom weathers",
-  "description": "field/weather_kinds.yaml of a pack: weathers defined as data (packages/game/weather, apps/docs/modding/weather-kinds.md). They show in place of a base weather on the maps they list, or where --weather forces them; rolls, forecast and rules keep the base weather. Only the look.",
+  "description": "field/weather_kinds.yaml of a pack: weathers defined as data (packages/game/weather, docs/modding/weather-kinds.md). They show in place of a base weather on the maps they list, or where --weather forces them; rolls, forecast and rules keep the base weather. Only the look.",
   "type": "object",
   "required": ["kinds"],
   "additionalProperties": false,

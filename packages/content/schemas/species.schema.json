@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Species",
-  "description": "digimon/<id>/species.yaml of a disc species folder (written by dwx) or <author.name>/species.yaml of an installed one (apps/docs/modding/species.md): its id, level, stats and care. A disc species also has `original` and `battle`; an egg (level 0, no `original`) has no model and may have `shell`. SpeciesFolder reads it (packages/engine/assets/species).",
+  "description": "digimon/<id>/species.yaml of a disc species folder (written by dwx) or <author.name>/species.yaml of an installed one (docs/modding/species.md): its id, level, stats and care. A disc species also has `original` and `battle`; an egg (level 0, no `original`) has no model and may have `shell`. SpeciesFolder reads it (packages/engine/assets/species).",
   "type": "object",
   "required": [
     "format",
@@ -278,7 +278,7 @@
       "type": "boolean"
     },
     "sounds": {
-      "description": "Its own sounds (apps/docs/modding/species.md#sounds): an Ogg Opus file of the folder for any sound key, and `like`, the base species whose sounds play where it has none.",
+      "description": "Its own sounds (docs/modding/species.md#sounds): an Ogg Opus file of the folder for any sound key, and `like`, the base species whose sounds play where it has none.",
       "type": "object",
       "additionalProperties": false,
       "properties": {

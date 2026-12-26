@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Synthetic species for the performance budget (apps/docs/guides/perf-budget.md).
+"""Synthetic species for the performance budget (docs/guides/perf-budget.md).
 
     species_gen.py folders <out> [--count N]   species folders, as the launcher installs them (--species <out>)
     species_gen.py pack <out> [--count N]      the same species as one mods pack (--mods <out>), for a build

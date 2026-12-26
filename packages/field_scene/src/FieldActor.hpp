@@ -80,7 +80,7 @@ enum class MissingClips : std::uint8_t { Refuse, StandIn, Drop };
 // The clips a species' model lacks and the clip played instead (a ruleset's species patches:
 // clips), for showPartnerSpecies. Without it a model must have every partner clip.
 using ClipStandIns = std::map<std::uint32_t, std::uint32_t>;
-// A co-op battle's other partners (apps/docs/architecture/coop-combat.md §4) are held by this
+// A co-op battle's other partners (docs/architecture/coop-combat.md §4) are held by this
 // slot (below the NPCs' and the stage fighters'): player `owner`'s partner, this game's own when
 // the scene draws no other player by that id.
 [[nodiscard]] constexpr std::int32_t allyFighterSlot(game::field::PlayerId owner) {

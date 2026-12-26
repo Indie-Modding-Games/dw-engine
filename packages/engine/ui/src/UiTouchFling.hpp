@@ -25,7 +25,7 @@ public:
 };
 
 // A finger dragging a scrolled list and the fling after it, tuned for the menus
-// (TouchScrollConstants.hpp; apps/docs/architecture/ui.md, «Touch drag scrolling»).
+// (TouchScrollConstants.hpp; docs/architecture/ui.md, «Touch drag scrolling»).
 class TouchFling {
 public:
   TouchFling();

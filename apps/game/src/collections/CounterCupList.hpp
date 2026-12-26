@@ -42,7 +42,7 @@ struct CupEntryRequest {
   bool curling = false;
 };
 
-// The arena counter's cup list (apps/docs/modding/collections.md#entering-a-cup): the collections
+// The arena counter's cup list (docs/modding/collections.md#entering-a-cup): the collections
 // screen on its cups page, where the player may enter a pack's cup held today; a cup the partner
 // may not enter leaves the receptionist's line on the screen.
 class CounterCupList {

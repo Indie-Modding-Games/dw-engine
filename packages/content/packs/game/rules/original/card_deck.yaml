@@ -1,4 +1,4 @@
-# The player's own decks (packages/game/card_duel: CardDeck.hpp, apps/docs/modules/game/card_duel.md#decks): how many a
+# The player's own decks (packages/game/card_duel: CardDeck.hpp, docs/modules/game/card_duel.md#decks): how many a
 # save keeps, what a deck needs to duel and how the free places fill by themselves. A deck has always 30 cards.
 
 # How many decks a save keeps, and the letters of a name.

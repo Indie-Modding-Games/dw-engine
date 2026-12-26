@@ -17,7 +17,7 @@ namespace dwe::assets {
 class VirtualFileSystem;
 } // namespace dwe::assets
 
-// The tamer's looks (data/tamer_looks, apps/docs/modding/tamer-looks.md): parts per slot that
+// The tamer's looks (data/tamer_looks, docs/modding/tamer-looks.md): parts per slot that
 // change the tamer's model as it loads. Without the table, or with an empty look, the tamer is the
 // base model.
 namespace dwe::app {

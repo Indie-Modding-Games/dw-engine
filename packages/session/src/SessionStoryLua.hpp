@@ -48,7 +48,7 @@ namespace dwe::session {
 inline constexpr std::string_view StoryNamespace = "story";
 
 // The folder of the story patches
-// (apps/docs/architecture/story-interpreter.md#moddability-how-a-mod-changes-a-section): each
+// (docs/architecture/story-interpreter.md#moddability-how-a-mod-changes-a-section): each
 // story/patches/<name>.lua returns `{ script = N, sections = { [S] = function(original) ... end }
 // }` and its sections replace those of story/NNN without copying the module. Its `rewrites` table
 // (same shape, functions without `original`) takes the place of the module's sections instead: the
@@ -181,7 +181,7 @@ public:
     return std::forward_like<Self&>(self.modules_);
   }
 
-  // A map editor's reload (the control channel's reload_map, apps/docs/guides/remote-control.md):
+  // A map editor's reload (the control channel's reload_map, docs/guides/remote-control.md):
   // drops the loaded story modules and patches, so the next section reads them again from the packs
   // (after VirtualFileSystem::rescan, new files too). The story's state is not touched. Fails while
   // a section runs, as its coroutine runs in the loaded modules.

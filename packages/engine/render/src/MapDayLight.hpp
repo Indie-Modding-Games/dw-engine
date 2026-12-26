@@ -6,7 +6,7 @@
 
 #include <cstdint>
 
-// The light of a renewed map through the day (apps/docs/formats/map-layers.md), an improvement: the
+// The light of a renewed map through the day (docs/formats/map-layers.md), an improvement: the
 // original only changes its palettes at the hours a time of day starts. Nothing here changes a
 // rule.
 namespace dwe::render {

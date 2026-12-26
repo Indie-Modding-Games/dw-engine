@@ -18,7 +18,7 @@ namespace dwe::species {
 // The bank of a species' own sounds, in its asset folder (speciesSoundBank).
 inline constexpr std::string_view SpeciesSoundBankFile = "bank_meta.yaml";
 
-// species.yaml `sounds` (apps/docs/modding/species.md#sounds): the species' own Ogg Opus files by
+// species.yaml `sounds` (docs/modding/species.md#sounds): the species' own Ogg Opus files by
 // sound key (assets::SpeciesSoundEvents) and the base species whose banks give the rest.
 struct SpeciesSounds {
   std::optional<std::string> like{};

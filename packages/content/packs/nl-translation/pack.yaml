@@ -7,9 +7,9 @@ name:
   es: "Traducción al neerlandés"
   nl: "Nederlandse vertaling"
 description:
-  en: "The team' own translation of the original' texts into Dutch, as a delta over text/en of the base pack: only the Dutch, with the keys of text/en. See apps/docs/guides/translate.md."
-  es: "Traducción propia del equipo de los textos del original al neerlandés, como delta sobre text/en del paquete base: solo el neerlandés, con las claves de text/en. Ver apps/docs/guides/translate.md."
-  nl: "De eigen vertaling van het team van de teksten van het origineel naar het Nederlands, als delta op text/en van het basispakket: alleen het Nederlands, met de sleutels van text/en. Zie apps/docs/guides/translate.md."
+  en: "The team' own translation of the original' texts into Dutch, as a delta over text/en of the base pack: only the Dutch, with the keys of text/en. See https://docs.project-folder.com/guides/translate."
+  es: "Traducción propia del equipo de los textos del original al neerlandés, como delta sobre text/en del paquete base: solo el neerlandés, con las claves de text/en. Ver https://docs.project-folder.com/guides/translate."
+  nl: "De eigen vertaling van het team van de teksten van het origineel naar het Nederlands, als delta op text/en van het basispakket: alleen het Nederlands, met de sleutels van text/en. Zie https://docs.project-folder.com/guides/translate."
 dependencies:
   - id: base
     min_version: 0.1.0

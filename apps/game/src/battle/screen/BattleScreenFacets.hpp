@@ -92,7 +92,7 @@ private:
   BattleScreenState* state_;
 };
 
-// Co-op battles (BattleScreenCoop.cpp; apps/docs/architecture/multiplayer.md, §6 decision 3): what
+// Co-op battles (BattleScreenCoop.cpp; docs/architecture/multiplayer.md, §6 decision 3): what
 // the other players do in the battle this game runs.
 class BattleCoopControls {
 public:
@@ -103,7 +103,7 @@ public:
   }
   // Co-op: the player whose partner fights the next visitor's battle (PlaySession::
   // startVisitorBattle), and how the next field battle with partners of other players scales its
-  // enemies (apps/docs/architecture/coop-difficulty.md; CoopBattles keeps it current: the host's
+  // enemies (docs/architecture/coop-difficulty.md; CoopBattles keeps it current: the host's
   // coop_difficulty and the players on the map who help without a partner in it).
   void setVisitorOwner(game::coop::PlayerId owner) { state_->coop.visitorOwner = owner; }
   void setCoopScaling(game::battle::CoopScaling scaling) { state_->coop.scaling = scaling; }

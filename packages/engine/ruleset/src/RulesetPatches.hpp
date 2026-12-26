@@ -12,7 +12,7 @@
 #include <array>
 #include <string_view>
 
-// A ruleset's patches (apps/docs/architecture/rulesets.md, "Patches"): a section changed key by key
+// A ruleset's patches (docs/architecture/rulesets.md, "Patches"): a section changed key by key
 // on top of the one its chain gives, and a table's entries changed field by field.
 namespace dwe::ruleset {
 

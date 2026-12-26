@@ -26,7 +26,7 @@ namespace dwe::game::battle {
 // packages/content/schemas/ruleset_battle.schema.json). Times are battle frames, 20 a second;
 // distances are world units and the ones the original compares squared keep the _squared name;
 // percentages go from 0 to 100. Nothing has a default here: every number comes from the ruleset
-// (apps/docs/reference/battle.md).
+// (docs/reference/battle.md).
 
 inline constexpr std::string_view SectionName = "battle";
 
@@ -36,7 +36,7 @@ struct BattleStrategyRegistries;
 // ruleset's `specialties` section adds more after them (applyRulesetAdditions).
 inline constexpr std::size_t SpecialCount = 7;
 
-// The original's oddities, each a flag of `quirks:` (apps/docs/reference/battle.md, "Rarezas").
+// The original's oddities, each a flag of `quirks:` (docs/reference/battle.md, "Rarezas").
 namespace quirk {
 inline constexpr std::string_view CommandDelayDiscarded = "command_delay_discarded";
 inline constexpr std::string_view ScriptedEnemiesFreeMp = "scripted_enemies_free_mp";

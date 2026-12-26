@@ -19,7 +19,7 @@
 namespace dwe::session {
 
 // The ruleset section of the daily ground pickups (an engine improvement a ruleset turns on;
-// apps/docs/modules/apps/game.md, «Daily ground pickups»).
+// docs/modules/apps/game.md, «Daily ground pickups»).
 inline constexpr std::string_view DailyPickupsSection = "daily_pickups";
 // Its save section.
 inline constexpr std::string_view DailyPickupsSave = "daily_pickups";

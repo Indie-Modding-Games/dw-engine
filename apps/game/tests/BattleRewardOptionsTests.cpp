@@ -1,4 +1,4 @@
-// The battle bits option (apps/docs/modules/game/battle.md, «Battle bits»).
+// The battle bits option (docs/modules/game/battle.md, «Battle bits»).
 
 #include <doctest/doctest.h>
 

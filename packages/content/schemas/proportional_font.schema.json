@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Proportional font metadata",
-  "description": "font/proportional_meta.yaml of the game pack: the glyphs, condensed lowercase and kerning pairs of the atlas font/proportional.png, written by packages/tooling/art/make_proportional_font.py (apps/docs/architecture/ui.md).",
+  "description": "font/proportional_meta.yaml of the game pack: the glyphs, condensed lowercase and kerning pairs of the atlas font/proportional.png, written by packages/tooling/art/make_proportional_font.py (docs/architecture/ui.md).",
   "type": "object",
   "required": ["cell_width", "cell_height", "columns", "glyphs"],
   "additionalProperties": false,

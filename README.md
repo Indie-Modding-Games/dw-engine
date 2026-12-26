@@ -59,7 +59,6 @@ packages/tooling/dev.sh run --content /path/to/extracted-content
 | `apps/game` | The game program |
 | `apps/dwx` | The tool that reads your disc and turns it into open files |
 | `apps/sim` | Balance simulations, without a window |
-| `apps/docs` | The few pages of the documentation that the tests and tools write |
 | `packages/engine` | The engine: drawing, sound, input, scripts, network |
 | `packages/game` | The rules of the game: raising, battle, story, fishing, cards... |
 | `packages/content` | Our own data: packs, texts, translations and their schemas |
@@ -67,7 +66,9 @@ packages/tooling/dev.sh run --content /path/to/extracted-content
 | `packages/tooling` | `dev.sh`, the checks and the packaging |
 | `vendors` | Third-party code |
 
-[The full layout](https://docs.project-folder.com/architecture/repository-layout) explains the rest.
+[The full layout](https://docs.project-folder.com/architecture/repository-layout) explains the rest. The documentation
+has its own repository, [dw-engine-docs](https://github.com/Indie-Modding-Games/dw-engine-docs): a comment here that
+names `docs/<page>.md` means that page there.
 
 ## The other repositories
 
@@ -78,6 +79,7 @@ packages/tooling/dev.sh run --content /path/to/extracted-content
 | [dw-ui-modern](https://github.com/Indie-Modding-Games/dw-ui-modern) | A second interface, written in React; still on its way |
 | [dw-android](https://github.com/Indie-Modding-Games/dw-android) | The game built for Android |
 | [dw-mapper](https://github.com/Indie-Modding-Games/dw-mapper) | The map editor |
+| [dw-engine-docs](https://github.com/Indie-Modding-Games/dw-engine-docs) | The documentation of all this |
 | [dw-signal](https://github.com/Indie-Modding-Games/dw-signal) | The small server that introduces the players of an online game |
 
 ## Help and bugs

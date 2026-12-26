@@ -186,7 +186,7 @@ target = "TRN_"
 BTL_appendItemDroppedText = { status = "portado", dwe = "packages/screens/src/BattleView.hpp:116", what = "Adds the line for the item the opponent dropped to the end box." }
 BTL_appendInjuredText = { status = "portado", dwe = "packages/screens/src/BattleView.cpp:252", what = "Adds the line for the partner's injury to the end box." }
 BTL_appendCommandLearnedText = { status = "portado", dwe = "packages/game/battle/src/core/aftermath.cpp:101", what = "Adds the battle command the partner learned to the end box.", note = "the text is built by packages/screens/src/BattleView.cpp:239 (originalLines)" }
-BTL_appendMPBonusText = { status = "portado", dwe = "packages/game/battle/src/core/aftermath.cpp:122", what = "Adds the MP bonus gained to the end box.", note = "in two rows: fix for the original's bug (apps/docs/modules/game/battle.md)" }
+BTL_appendMPBonusText = { status = "portado", dwe = "packages/game/battle/src/core/aftermath.cpp:122", what = "Adds the MP bonus gained to the end box.", note = "in two rows: fix for the original's bug (docs/modules/game/battle.md)" }
 BTL_scrollBattleEndText = { status = "portado", dwe = "packages/screens/src/BattleView.hpp:116", what = "Scrolls the lines of the battle end box." }
 BTL_tickBattleEndText = { status = "portado", dwe = "packages/ui_classic/packs/ui_classic/ui/battle/logic.lua:546", what = "Advances the end box text; a button speeds it up." }
 BTL_isEndBoxTextFinished = { status = "portado", dwe = "packages/screens/src/BattleView.hpp:116", what = "Tells whether the end box has finished showing its text." }
@@ -396,11 +396,11 @@ isLinearPathBlocked = { status = "portado", dwe = "packages/game/field/src/Field
 setPartnerWaypoint = { status = "portado", dwe = "packages/game/field/src/Field.cpp:858", what = "Puts a point on the partner's trail." }
 tickTamerWaypoints = { status = "portado", dwe = "packages/game/field/src/Field.cpp:858", what = "Records where the player passes so the partner follows." }
 tickPartnerWaypoints = { status = "portado", dwe = "packages/game/field/src/Field.cpp:858", what = "The partner follows the player's trail when it does not see the player in a straight line." }
-isTileOffScreen = { status = "portado", dwe = "apps/docs/reference/field.md:159", what = "Tells whether a tile is off the screen." }
-entityMoveForward = { status = "portado", dwe = "apps/docs/reference/field.md:49", what = "Takes a step forward with a character." }
+isTileOffScreen = { status = "portado", dwe = "docs/reference/field.md:159", what = "Tells whether a tile is off the screen." }
+entityMoveForward = { status = "portado", dwe = "docs/reference/field.md:49", what = "Takes a step forward with a character." }
 entityIsInEntity = { status = "portado", dwe = "packages/game/field/src/FieldNpcs.cpp", note = "squaresOverlap", what = "Tells whether two characters touch." }
 isOffScreen = { status = "no-aplica", note = "screen calculation of the original", what = "Tells whether a point is off the screen." }
-getMapSoundId = { status = "portado", dwe = "apps/docs/formats/audio.md:24", what = "Gives the map's sound bank." }
+getMapSoundId = { status = "portado", dwe = "docs/formats/audio.md:24", what = "Gives the map's sound bank." }
 readMapTFS = { status = "no-aplica", note = "disc read; extraction does it", what = "Reads the map's background images." }
 isInDaytimeTransition = { status = "portado", dwe = "packages/field_scene/src/light/TimeOfDayLight.cpp", note = "the name is backwards: it returns 1 with no fade; its only use stops the partner's natural evolution during the palette fade (packages/session/src/EvolutionAdapter.cpp)", what = "Tells whether the map is changing between day and night." }
 handleTileUpdate = { status = "no-aplica", note = "background chunk loading of the original", what = "Loads the parts of the background as the camera moves." }
@@ -427,10 +427,10 @@ partnerGetState = { status = "no-aplica", note = "internal query", what = "Retur
 
 # --- NPCs and map objects
 resetMomentumData = { status = "no-aplica", note = "original's animation; the engine animates its own clips", what = "Resets the animation momentum." }
-animateEntityTexture = { status = "portado", dwe = "apps/game/src/flame_texture.cpp", what = "Animates by code the flames of the fire and bird species (strips of their texture).", note = "apps/docs/formats/models.md; not measured in the original" }
+animateEntityTexture = { status = "portado", dwe = "apps/game/src/flame_texture.cpp", what = "Animates by code the flames of the fire and bird species (strips of their texture).", note = "docs/formats/models.md; not measured in the original" }
 tickMomentum = { status = "portado", dwe = "packages/field_scene/src/scene/FieldScene.cpp", what = "Moves the character with its animation's displacement." }
 tickAnimation = { status = "portado", note = "Clip sounds (0x4000) in the field, battle and care scenes: FieldCamera::playClipSounds; the species' banks are in SessionSound.", what = "Advances a character's animation." }
-animHandleKeyFrameInstruction = { status = "portado", dwe = "apps/docs/formats/models.md:113", what = "Runs an animation keyframe command." }
+animHandleKeyFrameInstruction = { status = "portado", dwe = "docs/formats/models.md:113", what = "Runs an animation keyframe command." }
 initializeConditionBubbles = { status = "portado", dwe = "packages/ui_classic/packs/ui_classic/ui/hud/logic.lua", what = "Sets up the partner's need bubbles." }
 initializeButterfly = { status = "portado", dwe = "apps/game/src/field_effects.hpp", note = "no butterfly at the start and after clear()", what = "Sets up the butterfly that distracts the unhappy partner." }
 setButterfly = { status = "portado", dwe = "apps/game/src/play/session/PlayHudMarks.cpp", what = "Spawns the butterfly that chases the unhappy partner (distracted condition)." }
@@ -1092,7 +1092,7 @@ FISH_applySavedCameraScroll = { system = "fishing", status = "portado", dwe = "p
 checkTournamentMedalConditions = { status = "portado", dwe = "packages/game/tournament/src/TournamentCupExtras.cpp:1", what = "Checks whether it is time to give the tournaments medal." }
 
 # --- Gaps the module docs list (Gap rows) on functions the code names
-handleBattleEndBox = { status = "portado", dwe = "packages/screens/src/BattleView.cpp:239", note = "the sound of the count is missing (apps/docs/modules/game/battle.md)", what = "End-of-battle box: items, injury, moves, stats and money." }
+handleBattleEndBox = { status = "portado", dwe = "packages/screens/src/BattleView.cpp:239", note = "the sound of the count is missing (docs/modules/game/battle.md)", what = "End-of-battle box: items, injury, moves, stats and money." }
 BTL_tickEnemyAI = { status = "portado", what = "AI of the opponents: chooses a move, approaches and attacks.", note = "an opponent whose body (node 1) is outside the central 200 x 160 box is cautious" }
 BTL_handleBattleIntro = { status = "portado", what = "Battle entrance: who joins, who flees and the start banner.", note = "they join by the flee table; the others on screen flee and the banner waits; those off screen leave the map" }
 tamerTickBattleLostLife = { status = "portado", note = "life and MP are returned by the defeat map's script (dg 212, section 0x48), as in the original", what = "Scene of losing a life in battle." }

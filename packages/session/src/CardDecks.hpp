@@ -36,7 +36,7 @@ public:
 [[nodiscard]] core::Result<game::card_duel::DeckShelf> readShelf(const core::YamlNode& node,
                                                                  std::string_view name);
 
-// A save's own decks (save section card_decks, apps/docs/modules/game/card_duel.md). The card_duel
+// A save's own decks (save section card_decks, docs/modules/game/card_duel.md). The card_duel
 // section keeps the cards the duels play, so a game from before the decks reads the save as it
 // always did.
 class CardDecks final : public SectionSystem<game::card_duel::CardDeckRules>, public DeckDesk {

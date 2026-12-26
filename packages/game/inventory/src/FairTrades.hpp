@@ -10,7 +10,7 @@
 #include <vector>
 
 // The prices dwe corrects so that no trade can be repeated for a profit (the `fair_trades` key of
-// rules/<id>/inventory.yaml; apps/docs/modules/game/inventory.md).
+// rules/<id>/inventory.yaml; docs/modules/game/inventory.md).
 namespace dwe::game::inventory {
 
 struct TradePrice {

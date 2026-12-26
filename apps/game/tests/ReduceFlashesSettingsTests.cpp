@@ -1,4 +1,4 @@
-// The reduce flashes option's setting (apps/docs/modules/apps/game.md, «Reduce flashes»).
+// The reduce flashes option's setting (docs/modules/apps/game.md, «Reduce flashes»).
 
 #include <doctest/doctest.h>
 

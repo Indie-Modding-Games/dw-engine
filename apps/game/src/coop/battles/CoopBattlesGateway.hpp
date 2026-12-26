@@ -17,7 +17,7 @@ namespace dwe::app {
 // A coop_fell script command: a player's partner falls in the running battle.
 inline constexpr std::string_view CoopFellCommand = "coop_fell";
 
-// The co-op battles of a played game (apps/docs/architecture/multiplayer.md, §6 decision 3;
+// The co-op battles of a played game (docs/architecture/multiplayer.md, §6 decision 3;
 // coop-combat.md): the shared world runs one battle at a time on one game. This game either runs
 // the battles (HostBattles: the host, a map's lead, or a game alone) or follows those another game
 // runs (GuestBattles); the caller says which each tick. Both sides stay, so a guest that becomes

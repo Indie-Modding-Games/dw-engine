@@ -9,7 +9,7 @@ name: Promote
 # first (packages/tooling/ci/join_release.sh), so a stable release always has every computer. A
 # prerelease still missing another computer is refused: re-run the failed jobs of its Release run
 # first. A fix goes the same way: a pull request to main, its prerelease, then this.
-# apps/docs/modules/apps/launcher.md explains the channels.
+# docs/modules/apps/launcher.md explains the channels.
 on:
   workflow_dispatch:
     inputs:

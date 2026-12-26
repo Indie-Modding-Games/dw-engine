@@ -8,7 +8,7 @@
 #include <string_view>
 #include <vector>
 
-// Entering a pack's cup at the arena counter (apps/docs/modding/collections.md#entering-a-cup):
+// Entering a pack's cup at the arena counter (docs/modding/collections.md#entering-a-cup):
 // whether the counter takes the partner today, and the base cup whose rivals' strength it borrows.
 namespace dwe::game::collections {
 

@@ -15,7 +15,7 @@ struct Section;
 }
 
 // rules/<id>/card_market.yaml: the packs of duel cards, who sells them, what their cards are worth
-// and the collection's prizes (apps/docs/modules/game/card_market.md).
+// and the collection's prizes (docs/modules/game/card_market.md).
 namespace dwe::game::card_market {
 
 inline constexpr std::string_view CardMarketSectionName = "card_market";

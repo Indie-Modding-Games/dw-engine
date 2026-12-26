@@ -1,4 +1,4 @@
-# The care menu (apps/docs/guides/quality-of-life.md): need.<id> names a row, help.<id> says what picking it does.
+# The care menu (docs/guides/quality-of-life.md): need.<id> names a row, help.<id> says what picking it does.
 title: "Care"
 empty: "Your partner needs nothing right now."
 act: "Tend"

@@ -6,7 +6,7 @@
 
 #include <cstdint>
 
-// The support cards' effect language and the battle (apps/docs/modules/game/card_duel.md).
+// The support cards' effect language and the battle (docs/modules/game/card_duel.md).
 namespace dwe::game::card_duel {
 
 // Where an operand's value comes from. "Own" is the card's player, "foe" the other one.

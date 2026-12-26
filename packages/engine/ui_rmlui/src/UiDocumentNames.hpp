@@ -5,7 +5,7 @@
 namespace dwe::ui {
 
 // The HUD contract: the ids of the elements the UI fills in every document that has them
-// (apps/docs/architecture/ui.md).
+// (docs/architecture/ui.md).
 namespace hud {
 // The round minimap's disc: the element a skin draws with `decorator: minimap-disc`, which fills
 // its box with the map round the player, north-up (minimap.hpp: minimapDiscView). The markers are
@@ -38,7 +38,7 @@ inline constexpr std::string_view MinimapItemPrefix = "minimap-item-";
 inline constexpr std::string_view TextKeyAttribute = "text-key";
 // The class every document's <body> has while the player's language is the one of the original's
 // word pictures (its menu labels: ITEM, MENU, COUNT...), set with the text keys: a skin shows a
-// picture under it and the text key's words without it (apps/docs/architecture/localization.md).
+// picture under it and the text key's words without it (docs/architecture/localization.md).
 inline constexpr std::string_view MenuArtClass = "use-menu-art";
 inline constexpr std::string_view MenuArtLanguage = "en";
 // A document whose <body> has this attribute plays its own sounds (its game sends them, as the

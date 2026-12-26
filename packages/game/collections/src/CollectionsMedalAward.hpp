@@ -11,7 +11,7 @@
 #include <vector>
 
 // When a medal of the medal table is given: a list of conditions that must all hold
-// (apps/docs/modding/collections.md). The base medals keep the ruleset's medals section; these
+// (docs/modding/collections.md). The base medals keep the ruleset's medals section; these
 // conditions are for the medals a pack adds.
 namespace dwe::game::collections {
 

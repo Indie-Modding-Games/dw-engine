@@ -1,5 +1,5 @@
 // HD scenery's cut-outs (render::MapCutouts): which depth-layer sprites take their colours from the
-// background under them (apps/docs/architecture/high-definition.md, «High definition in the
+// background under them (docs/architecture/high-definition.md, «High definition in the
 // engine»).
 
 #include <MapCutouts.hpp>

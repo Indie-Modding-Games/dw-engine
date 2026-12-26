@@ -45,7 +45,7 @@ core::Result<void> commandable(const BattleCore& core, FighterId side) {
   if (ally != nullptr && ally->released) {
     return core::fail(std::string{messages::NotCommanded});
   }
-  // In co-op a player's bag holds only their own partner (apps/docs/architecture/multiplayer.md
+  // In co-op a player's bag holds only their own partner (docs/architecture/multiplayer.md
   // §6).
   if (ally != nullptr ? ally->bagOpen : core.state.bagOpen) {
     return core::fail(std::string{messages::BagOpen});

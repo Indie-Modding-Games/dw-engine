@@ -14,7 +14,7 @@ package of their own; CMake registers their Python tests. Read
 - `package/`, `package_*.sh`, `release_local.sh`: the packages and the release manifest
 - `art/`, `make_cursor.py`, `new_skin.py`, `skin_sheet.py`: the generated art, a new UI skin and a screen in every skin side by side
 - `style/`: the formatters and linters run on the changed files
-- `oracle_compare.py`, `port_coverage.py`: the comparison with the original's traces and the port coverage
+- `oracle_compare.py`, `port_coverage.py`: the comparison with the original's traces and the port coverage; it writes its page into a checkout of dw-engine-docs, as `extra_species_animations.py` does
 
 ## Diagram
 

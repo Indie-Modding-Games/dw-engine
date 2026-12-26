@@ -29,7 +29,7 @@ struct SceneClipStandIn {
   bool once = false;
 };
 
-// Every such clip (apps/docs/modding/new-species.md), in id order.
+// Every such clip (docs/modding/new-species.md), in id order.
 [[nodiscard]] const std::vector<SceneClipStandIn>& sceneClipStandIns();
 
 // Gives an added species' model (one a pack or an installed species brings, with only the five
@@ -38,7 +38,7 @@ struct SceneClipStandIn {
 std::vector<std::uint32_t> addSceneClipStandIns(assets::ModelData& model);
 
 // Marks on each stand-in copy the sounds the original's clip of that id plays
-// (apps/docs/modding/species.md#sounds) that the copy does not play yet, on its first tick: a copy
+// (docs/modding/species.md#sounds) that the copy does not play yet, on its first tick: a copy
 // standing in for the happy gesture says happy, as the species' own clip would.
 void markStandInSounds(assets::ModelData& model, std::span<const std::uint32_t> standIns);
 

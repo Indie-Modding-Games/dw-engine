@@ -7,7 +7,7 @@
 namespace dwe::ui {
 
 // The host's side of the backend boundary: the host tables of dwe_ui_backend.h
-// (apps/docs/architecture/modules.md#host-tables) under the names ui and its backend use. Every
+// (docs/architecture/modules.md#host-tables) under the names ui and its backend use. Every
 // call takes the host's `user` first and only plain values; strings are (pointer, length) UTF-8
 // slices valid during the call, and what the host hands back is borrowed until its next call of
 // that table unless a release says otherwise. A call that fails returns 0 and leaves its message in

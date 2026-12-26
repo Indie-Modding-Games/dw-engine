@@ -1,5 +1,5 @@
 // A friendly duel between two players' partners on the host's game (#458;
-// apps/docs/architecture/coop-combat.md, "Friendly duels"): an engine addition, the original has no
+// docs/architecture/coop-combat.md, "Friendly duels"): an engine addition, the original has no
 // online play. The battle is a versus match whose rival is the other player's partner; it ends
 // with no end box and nothing of it reaches the session.
 #include <Battle.hpp>

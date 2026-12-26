@@ -31,7 +31,7 @@ public:
   void setAutosaveEnabled(bool enabled);
   [[nodiscard]] bool autosaveEnabled() const { return requests_ && requests_->enabled(); }
 
-  // Whether a save must wait (a dwe safety rule, apps/docs/modules/apps/session.md): the field
+  // Whether a save must wait (a dwe safety rule, docs/modules/apps/session.md): the field
   // holds the player for a care scene (a pile, the toilet, a praise or scold, feeding, the sleep),
   // whose state no save keeps, so a save written now would load with the scene gone and the
   // partner's care running at once; or the living partner has 0 HP, as a lost battle leaves it

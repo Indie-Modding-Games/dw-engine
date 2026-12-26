@@ -9,7 +9,7 @@ namespace dwe::game::world_chart {
 inline constexpr float FlySeconds = 0.62F;
 
 // What moves the view. Zooming keeps the point under the cursor still, a drag goes on by inertia
-// and the edges pull the view back (apps/docs/modules/game/world_chart.md «Camera»).
+// and the edges pull the view back (docs/modules/game/world_chart.md «Camera»).
 class Camera {
 public:
   explicit Camera(const Frame& frame);

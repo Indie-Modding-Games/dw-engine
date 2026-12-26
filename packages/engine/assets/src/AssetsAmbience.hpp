@@ -12,7 +12,7 @@
 #include <string_view>
 #include <vector>
 
-// The nature sound of the field's maps (an engine addition; apps/docs/modules/game/ambience.md):
+// The nature sound of the field's maps (an engine addition; docs/modules/game/ambience.md):
 // what there is to hear, as data of the packs. It only sounds: no rule, random number or save of
 // the game reads it.
 namespace dwe::assets {

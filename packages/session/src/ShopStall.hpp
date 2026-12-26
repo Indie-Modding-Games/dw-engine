@@ -12,7 +12,7 @@
 namespace dwe::session {
 
 // A counter that only sells its own items, at their value and with no baby discount: a story patch
-// opens it with StallRoutine (apps/docs/modding/story.md, «Stalls»).
+// opens it with StallRoutine (docs/modding/story.md, «Stalls»).
 struct ShopStall {
   std::vector<std::string> items;
 

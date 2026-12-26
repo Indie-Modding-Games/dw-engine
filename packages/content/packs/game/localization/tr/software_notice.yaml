@@ -1,4 +1,4 @@
-# The notice that the game draws without a graphics card (ui/software_notice, apps/docs/architecture/software-mode.md).
+# The notice that the game draws without a graphics card (ui/software_notice, docs/architecture/software-mode.md).
 title: "Ekran kartı olmadan oynanıyor"
 body: "Oyun işlemciyle çiziliyor, bu yüzden yavaş çalışabilir. Kalite kendini ayarlar; Seçenekler > Grafik bölümünden değiştirebilirsin."
 fix: "Düzeltmek için ekran kartının sürücüsünü üreticinin web sitesinden kur ya da güncelle."

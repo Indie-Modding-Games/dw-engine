@@ -64,7 +64,7 @@ refresh_rate.60: "60 Hz"
 refresh_rate.120: "120 Hz"
 vsync: "Synchronizacja pionowa"
 ui_skin: "Styl interfejsu"
-# The whole interface: the game's own or one under ui/addons (apps/docs/modding/ui-addons.md).
+# The whole interface: the game's own or one under ui/addons (docs/modding/ui-addons.md).
 ui_addon: "Interfejs"
 ui_addon.default: "Wbudowany"
 ui_addon.safe: "Wbudowany (tryb awaryjny)"
@@ -218,7 +218,7 @@ card_list: "Lista kart"
 # The City tab (a dwe addition): who already lives in the city and who is missing, with their prosperity points.
 city_prosperity: "Rozkwit"
 city_residents: "Mieszkańcy"
-# The field's graphics improvements (engine options; apps/docs/architecture/render.md).
+# The field's graphics improvements (engine options; docs/architecture/render.md).
 shadows: "Cienie"
 shadows.sun: "Słońce"
 shadows.round: "Okrągłe"
@@ -256,7 +256,7 @@ frame_limit.30: "30 fps"
 enhanced_lighting: "Lepsze oświetlenie"
 vivid_colors: "Żywe kolory"
 
-# The tabbed options page (apps/docs/modules/apps/game.md, «In-game options»). The tabs share the box's top row: short
+# The tabbed options page (docs/modules/apps/game.md, «In-game options»). The tabs share the box's top row: short
 # names.
 tab.game: "Gra"
 tab.graphics: "Grafika"
@@ -266,7 +266,7 @@ tab.interface: "Interfejs"
 # or behaves as it.
 tag.improvement: "Ulepszenie"
 tag.original: "Jak w oryginale"
-# The tag and help of an option the game's variant fixes (apps/docs/architecture/game-variants.md).
+# The tag and help of an option the game's variant fixes (docs/architecture/game-variants.md).
 tag.locked: "Ustalone: {variant}"
 tag.host: "Decyduje host"
 help.locked: "{variant} zostawia tę opcję jak w oryginalnej grze, dopóki grasz w tę grę. Zacznij grę w trybie Folder, aby ją zmienić."

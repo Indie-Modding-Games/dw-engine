@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Keeps the team's translation of the original's text in step with the user's extracted English
-# (apps/docs/guides/translate.md). It reads the extracted text/en and the translation pack, prints
+# (docs/guides/translate.md). It reads the extracted text/en and the translation pack, prints
 # what is missing, stale or broken, and writes the pack's .sources.lock. It never writes the English
 # anywhere: what it prints is for the translator's terminal only.
 set -euo pipefail
@@ -65,7 +65,7 @@ pack="${pack:-$(pack_of "$language")}"
 translation_dir="$pack/text/$language"
 lock_file="$translation_dir/.sources.lock"
 # The tables of the executable and the overlays (block.slot keys, decimal slots) and the prefix of
-# the story tables (story_NNN, one per event script, apps/docs/formats/scripts.md#lua): text.<hex
+# the story tables (story_NNN, one per event script, docs/formats/scripts.md#lua): text.<hex
 # offset> keys, found in the English and in the translation.
 fixed_sources=(main btl std vs kar fish trn)
 story_prefix=story_
@@ -79,7 +79,7 @@ slot_digits=4
 story_line_width=30
 story_box_rows=4
 
-# What is never written to the translation (apps/docs/guides/translate.md); the lock lists these ids
+# What is never written to the translation (docs/guides/translate.md); the lock lists these ids
 # so coverage tells them from what is not translated yet. kept_english: the names that stay in
 # English, whole blocks (source.block). kept_original: what is not English words and stays as
 # extracted: whole blocks, single ids (source.block.slot), every blank string and every string that
@@ -151,7 +151,7 @@ english_dir() {
 }
 
 # Prints "id<TAB>quoted text" for every string of a flat text table ("block.slot": "text",
-# apps/docs/formats/texts.md), in file order; the text stays as YAML wrote it between the quotes.
+# docs/formats/texts.md), in file order; the text stays as YAML wrote it between the quotes.
 read_text_file() {
   local source="$1" file="$2" story=0
   if [[ "$source" == "$story_prefix"* ]]; then story=1; fi
@@ -305,7 +305,7 @@ kept_ids() {
 }
 
 # Prints the ids of id<TAB>translation<TAB>English rows whose sets of {tags} and placeholders
-# differ. A {prompt:<action>} marker (the device's key or button, apps/docs/architecture/ui.md) is
+# differ. A {prompt:<action>} marker (the device's key or button, docs/architecture/ui.md) is
 # the translation's own: it names in a marker what the English names in words ("X button").
 ids_with_other_codes() {
   awk -F '\t' "$awk_unquote"'
@@ -555,7 +555,7 @@ write_lock() {
   } >"$lock_file"
 }
 
-# lock and accept write in the pack: it must exist (apps/docs/guides/translate.md#a-new-language).
+# lock and accept write in the pack: it must exist (docs/guides/translate.md#a-new-language).
 need_pack() {
   [[ -f "$pack/pack.yaml" ]] || fail "no translation pack in $pack: create its pack.yaml first"
   mkdir -p "$translation_dir"
