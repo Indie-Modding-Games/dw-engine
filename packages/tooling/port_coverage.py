@@ -9,7 +9,7 @@ repository, and classifies each function:
   (`partner.c:906`) is not used: the index lacks some functions (static ones), so a line often lands in the wrong
   one. What only the disc reader and the tools name (apps/dwx, packages/formats/...) is missing: they name the
   original's functions to find its tables.
-- doc-only: only apps/docs/ names it.
+- doc-only: only the documentation names it (apps/docs/ here and a checkout of dw-engine-docs, --docs).
 - missing: nothing names it.
 
 Then the config (apps/docs/reference/port-coverage.toml) puts each function in a system and applies the manual calls:
@@ -21,7 +21,8 @@ missing); it gives the number of the ones left out and --list names them.
 It writes the generated part of apps/docs/reference/port-coverage.md, between its two markers, and leaves the hand-written
 rest of the page as it is. --check exits 1 when the page is not up to date; --list prints one row per function.
 
-Usage: packages/tooling/port_coverage.py [--index FILE] [--config FILE] [--page FILE] [--check | --list]
+Usage: packages/tooling/port_coverage.py [--index FILE] [--config FILE] [--page FILE] [--docs FOLDER]
+                                         [--check | --list]
 """
 
 from __future__ import annotations
@@ -40,6 +41,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_INDEX = ROOT.parent / "decomp-index" / "functions.tsv"
 DEFAULT_CONFIG = ROOT / "apps" / "docs" / "reference" / "port-coverage.toml"
 DEFAULT_PAGE = ROOT / "apps" / "docs" / "reference" / "port-coverage.md"
+DEFAULT_DOCS = ROOT.parent / "dw-engine-docs" / "docs"
 BEGIN_MARK = "<!-- port-coverage:begin (packages/tooling/port_coverage.py writes this part) -->"
 END_MARK = "<!-- port-coverage:end -->"
 
@@ -111,7 +113,7 @@ def tracked_files(root: Path, dirs: tuple[str, ...]) -> list[str]:
     return [f for f in listed if Path(f).suffix in TEXT_SUFFIXES and f not in SELF_FILES]
 
 
-def scan(root: Path, functions: list[Function]) -> None:
+def scan(root: Path, docs: Path, functions: list[Function]) -> None:
     by_name: dict[str, list[Function]] = collections.defaultdict(list)
     for fn in functions:
         by_name[fn.name].append(fn)
@@ -141,12 +143,14 @@ def scan(root: Path, functions: list[Function]) -> None:
                     if fn.name not in named:
                         fn.code_refs.append((file, number, line.strip()))
                         named.add(fn.name)
-    for file in tracked_files(root, DOC_DIRS):
-        text = (root / file).read_text(encoding="utf-8", errors="ignore")
+    pages = [root / file for file in tracked_files(root, DOC_DIRS)]
+    pages += [page for page in docs.rglob("*.md") if page.name != DEFAULT_PAGE.name]
+    for page in pages:
+        text = page.read_text(encoding="utf-8", errors="ignore")
         for number, line in enumerate(text.splitlines(), 1):
             for token in set(IDENT.findall(line)):
                 for fn in by_name.get(token, ()):
-                    fn.doc_refs.append((file, number))
+                    fn.doc_refs.append((str(page), number))
 
 
 def classify_auto(fn: Function) -> None:
@@ -315,7 +319,7 @@ def render(functions: list[Function], config: dict) -> str:
 
 
 def anchor(title: str) -> str:
-    """The heading's id as the docs site makes it (githubSlug in apps/docs/.vitepress/config.mjs, the same as
+    """The heading's id as the docs site makes it (githubSlug in dw-engine-docs' config.mjs, the same as
     GitHub): accents kept, punctuation dropped, each space a dash."""
     kept = "".join(
         ch
@@ -347,6 +351,7 @@ def main() -> int:
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument("--page", type=Path, default=DEFAULT_PAGE)
     parser.add_argument("--root", type=Path, default=ROOT, help="the repository to scan")
+    parser.add_argument("--docs", type=Path, default=DEFAULT_DOCS, help="the docs folder of a dw-engine-docs checkout")
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--check", action="store_true", help="exit 1 when the page is not up to date")
     action.add_argument("--list", action="store_true", help="print one row per function instead")
@@ -355,8 +360,11 @@ def main() -> int:
     if not args.index.is_file():
         print(f"{args.index}: no function index (pass --index)", file=sys.stderr)
         return 2
+    if not args.docs.is_dir():
+        print(f"{args.docs}: no documentation (pass --docs)", file=sys.stderr)
+        return 2
     functions = read_index(args.index)
-    scan(args.root, functions)
+    scan(args.root, args.docs, functions)
     for fn in functions:
         classify_auto(fn)
     problems = apply_config(functions, load_config(args.config))

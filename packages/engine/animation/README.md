@@ -2,7 +2,7 @@
 
 Plays the animations of the models `assets` loads: it samples the clips, blends the poses, makes the partner clips
 from a donor's and reshapes a model to the original's proportions (the chibi style). Depends on `assets` and `core`
-(`systems` layer, target `dwe::animation`). Documentation: [modules/engine/animation](https://indie-modding-games.github.io/dw-engine/modules/engine/animation).
+(`systems` layer, target `dwe::animation`). Documentation: [modules/engine/animation](https://docs.project-folder.com/modules/engine/animation).
 
 ## Public files
 

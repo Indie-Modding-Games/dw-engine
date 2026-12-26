@@ -44,7 +44,7 @@ graph LR
 
 - Folder: `packages/game/story`; CMake targets: `dwe::story` (`game` layer).
 - Depends on: `assets`, `core`.
-- Documentation: [modules/game/story](https://indie-modding-games.github.io/dw-engine/modules/game/story).
+- Documentation: [modules/game/story](https://docs.project-folder.com/modules/game/story).
 
 Build and test only this package:
 

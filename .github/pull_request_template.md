@@ -14,7 +14,8 @@
 
 - [ ] It adds no file of the original game; the team's assets have their entry in `provenance.yaml`.
 - [ ] It brings tests for the behavior it changes.
-- [ ] It updates `apps/docs/` if the architecture, an API, a format or a rule changes.
-- [ ] If the launcher changes, bump its version in `tauri.conf.json`, `Cargo.toml` and `Cargo.lock`.
+- [ ] If the architecture, an API, a format or a rule changes, its page is in a pull request of
+  [dw-engine-docs](https://github.com/Indie-Modding-Games/dw-engine-docs), linked here and merged right after this one.
+- [ ] If it ships a new launcher, raise `packages/tooling/package/launcher-version`.
 
-Full guide: [apps/docs/contributing.md](https://github.com/Indie-Modding-Games/dw-engine/blob/main/apps/docs/contributing.md).
+Full guide: [how to contribute](https://docs.project-folder.com/contributing).

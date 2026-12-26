@@ -63,14 +63,11 @@ allow 'playstation|nintendo' 'packages/engine/platform/*' 'packages/engine/input
   'packages/engine/input_gamepad/*' 'packages/engine/ui/*' \
   packages/engine/script/src/input_bindings.cpp packages/engine/debug/src/DebugUi.cpp \
   'apps/game/src/device_names.*' apps/game/src/dev/viewers/UiDemo.cpp \
-  'packages/content/packs/*/localization/*/prompt.yaml' apps/docs/adr/0014-gamepads-and-input.md \
-  apps/docs/architecture/ui.md apps/docs/guides/edit-menus.md apps/docs/guides/vertical-slice.md
+  'packages/content/packs/*/localization/*/prompt.yaml'
 # The Windows toolchain and third-party sources name their vendor: vcpkg's repository, the Windows
 # SDK's licence, the manifest's XML namespaces and the code page table the charset comes from.
 allow microsoft .devcontainer/Dockerfile '.github/workflows/*' 'packages/tooling/cmake/windows/*' \
-  packages/tooling/dev.sh \
-  apps/docs/adr/0015-container-development.md apps/docs/getting-started/setup.md \
-  packages/formats/src/text/TextCharset.cpp apps/docs/formats/texts.md
+  packages/tooling/dev.sh packages/formats/src/text/TextCharset.cpp
 
 # What a commit message must not say: co-author trailers, generator lines and the names of AI
 # assistants. Extended, matched ignoring case.

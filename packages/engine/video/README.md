@@ -2,7 +2,7 @@
 
 The game's movies: it reads frame by frame the video that `dwx extract` leaves and gives the image that is due.
 Depends on `assets`, `core` (`systems` layer, target `dwe::video`). Documentation:
-[modules/engine/video](https://indie-modding-games.github.io/dw-engine/modules/engine/video).
+[modules/engine/video](https://docs.project-folder.com/modules/engine/video).
 
 ## Public files
 

@@ -2,7 +2,7 @@
 
 The field logic: the player moves around a map, collides, changes screens and talks to NPCs. CMake target `dwe::field`
 (`game` layer) over `assets`, `core` and `scene`; `Field` owns one part per responsibility, with their sources under
-`src/` by subsystem. Documentation: [modules/game/field](https://indie-modding-games.github.io/dw-engine/modules/game/field).
+`src/` by subsystem. Documentation: [modules/game/field](https://docs.project-folder.com/modules/game/field).
 
 ## Public files
 

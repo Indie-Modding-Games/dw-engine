@@ -2,7 +2,7 @@
 
 Sound: the output to the device, the mixer, the voices, the music and the volumes. The game thread asks through
 `Audio` and the mixer applies the orders on the audio thread. Depends on `assets`, `core` and `platform` (`systems`
-layer, target `dwe::audio`). Documentation: [modules/engine/audio](https://indie-modding-games.github.io/dw-engine/modules/engine/audio).
+layer, target `dwe::audio`). Documentation: [modules/engine/audio](https://docs.project-folder.com/modules/engine/audio).
 
 ## Public files
 

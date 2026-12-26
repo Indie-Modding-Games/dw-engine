@@ -65,7 +65,7 @@ files:
     "apps/game/CMakeLists.txt": "dwe_add_app(game LAYER apps SOURCES src/main.cpp DEPS session)\n",
     "apps/game/src/main.cpp": "#include <dwe/session/session.hpp>\n",
 }
-DOC = "apps/docs/architecture/modules.md"
+DOC = "https://docs.project-folder.com/architecture/modules"
 
 
 class TreeTestCase(unittest.TestCase):

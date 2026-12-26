@@ -2,7 +2,7 @@
 
 The seeded randomizer of a new game: the run's settings and seed, the rules that say what it may change, and the
 deterministic picks the systems ask it for (evolutions, starter, technique learning, field enemies, items, drops).
-Read [modules/game/randomizer](https://indie-modding-games.github.io/dw-engine/modules/game/randomizer).
+Read [modules/game/randomizer](https://docs.project-folder.com/modules/game/randomizer).
 
 ## Public files
 

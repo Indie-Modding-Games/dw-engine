@@ -77,7 +77,7 @@ name: Release
 on:
   push:
     branches: [main]
-    paths-ignore: ['apps/docs/**', 'docs-site/**', '**/*.md', '**/tests/**', 'packages/testing/**', '.github/**', 'packages/tooling/ci/**']
+    paths-ignore: ['apps/docs/**', '**/*.md', '**/tests/**', 'packages/testing/**', '.github/**', 'packages/tooling/ci/**']
   schedule:
     - cron: '0 4 * * 1'
   workflow_dispatch:

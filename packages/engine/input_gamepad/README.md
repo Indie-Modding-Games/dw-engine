@@ -2,7 +2,7 @@
 
 Gamepads: the connected pads, what they hold, and the gamepad family table. Depends on `core`, `platform` (`systems`
 layer, target `dwe::input_gamepad`). Documentation:
-[modules/engine/input_gamepad](https://indie-modding-games.github.io/dw-engine/modules/engine/input_gamepad).
+[modules/engine/input_gamepad](https://docs.project-folder.com/modules/engine/input_gamepad).
 
 ## Public files
 

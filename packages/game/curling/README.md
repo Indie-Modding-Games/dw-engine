@@ -2,7 +2,7 @@
 
 The stones minigame of the frozen lake as a deterministic simulation with no screen: two throwers send five stones
 each down the rink at a target, past three obstacles; the stones slide, bounce and knock each other and the rings
-they rest in score. The app draws what `Match` tells it. Read [modules/game/curling](../../../apps/docs/modules/game/curling.md).
+they rest in score. The app draws what `Match` tells it. Read [modules/game/curling](https://docs.project-folder.com/modules/game/curling).
 
 ## Public files
 

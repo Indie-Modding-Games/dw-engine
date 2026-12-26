@@ -22,7 +22,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
-DOC = "apps/docs/architecture/modules.md#duplication"
+DOC = "https://docs.project-folder.com/architecture/modules#duplication"
 MIN_TOKENS = 50
 SOURCES = ("*.cpp", "*.hpp", "*.h", "*.lua", "*.rs", "*.ts", "*.tsx")
 NOT_CHECKED = ("vendors/", "content/story/", "apps/docs/")

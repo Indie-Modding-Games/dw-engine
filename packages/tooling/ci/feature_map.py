@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import packages as package_map  # noqa: E402
 
-DOC = "apps/docs/architecture/modules.md#feature-map"
+DOC = "https://docs.project-folder.com/architecture/modules#feature-map"
 MAP = Path("apps/docs/features.yaml")
 FIELDS = ("id", "module", "reach", "proof", "evidence")
 PROOF_KINDS = ("unit", "e2e")

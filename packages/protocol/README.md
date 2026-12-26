@@ -4,7 +4,7 @@ The network messages of online play: co-op (`dwe::game::coop`, 63 messages) and 
 and the signaling server's room list. `netplay.yaml` describes them; `packages/tooling/codegen/netplay.py` turns it
 into each protocol's structs, kinds, traits and codec at build time, the C++ room list record of `dwe::net`
 (`packages/engine/net`) and the TypeScript types of the signaling server (dw-signal's `src/generated/netplay.ts`,
-kept in the sources and checked by a test). See [the multiplayer architecture](../../apps/docs/architecture/multiplayer.md) (§5.5).
+kept in the sources and checked by a test). See [the multiplayer architecture](https://docs.project-folder.com/architecture/multiplayer) (§5.5).
 
 ## Public files
 

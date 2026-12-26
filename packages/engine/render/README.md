@@ -2,7 +2,7 @@
 
 The game's rendering on top of `rhi`: the renderer and its passes, the field maps, the models, the
 UI's quads and the scene's light and colour. Depends on `assets`, `core` and `rhi` (`systems` layer).
-Read [modules/engine/render](https://indie-modding-games.github.io/dw-engine/modules/engine/render).
+Read [modules/engine/render](https://docs.project-folder.com/modules/engine/render).
 
 ## Public files
 

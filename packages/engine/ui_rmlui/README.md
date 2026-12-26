@@ -4,7 +4,7 @@ The RmlUi + Lua backend of the UI (`services` layer, target `dwe::ui_rmlui`): `R
 `ui::Backend` over one `UiCore`, whose parts live in subsystem folders of `src/` (`document/`, `scripting/`,
 `contract/`, `fonts/`, `rendering/`, `prompts/`, `markers/`, `text_fit/`, `input/`, `addons/`): RmlUi documents and
 styles read by asset id, their sandboxed Lua scripts, the skins, the fonts and the HUD with the minimap.
-Read [the UI architecture](../../../apps/docs/architecture/ui.md) and [the backend split](../../../apps/docs/architecture/modules.md#ui-backend).
+Read [the UI architecture](https://docs.project-folder.com/architecture/ui) and [the backend split](https://docs.project-folder.com/architecture/modules#ui-backend).
 
 ## Public files
 

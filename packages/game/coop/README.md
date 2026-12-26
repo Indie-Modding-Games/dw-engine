@@ -2,7 +2,7 @@
 
 The online co-op session between the host and its guests, with no screen: the link and its handshake, the host's
 authority over the shared world, the battles, duels and trades between players, the co-op training sessions and the
-sync diagnostics. Read [multiplayer](../../../apps/docs/architecture/multiplayer.md).
+sync diagnostics. Read [multiplayer](https://docs.project-folder.com/architecture/multiplayer).
 
 ## Public files
 

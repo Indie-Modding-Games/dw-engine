@@ -3,7 +3,7 @@
 The rules of combat as a deterministic simulation with no screen, at the original's 20 frames a second: the fighters,
 their moves, statuses and decisions, the classic and the Folder battle systems, the effect scripts and what the
 battle shows over the fighters. The session starts a `Battle`, feeds it commands and reads its events and result.
-Read [modules/game/battle](../../../apps/docs/modules/game/battle.md).
+Read [modules/game/battle](https://docs.project-folder.com/modules/game/battle).
 
 ## Public files
 

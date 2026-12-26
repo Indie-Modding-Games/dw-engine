@@ -27,7 +27,7 @@ import layout_rules  # noqa: E402
 import packages as package_map  # noqa: E402
 import yaml  # noqa: E402
 
-DOC = "apps/docs/architecture/modules.md"
+DOC = "https://docs.project-folder.com/architecture/modules"
 BASELINE = Path(__file__).with_name("module_lint_baseline.txt")
 MODULE_CMAKE = Path("packages/tooling/cmake/DweModule.cmake")
 CPP_SUFFIXES = (".cpp", ".hpp", ".h")

@@ -4,7 +4,7 @@ The game's UI whatever draws it (`services` layer, target `dwe::ui`): the `Ui` f
 types, the contract, the bitmap fonts and glyphs, images, prompts, the minimap and world map data and the draw-list
 renderer. The screens are drawn and run by a backend behind `ui::Backend`: the RmlUi + Lua one is `ui_rmlui`. No file
 here uses RmlUi, sol2, Lua or the script module (the module lint's ui-backend rule).
-Read [the UI architecture](../../../apps/docs/architecture/ui.md) and [the backend split](../../../apps/docs/architecture/modules.md#ui-backend).
+Read [the UI architecture](https://docs.project-folder.com/architecture/ui) and [the backend split](https://docs.project-folder.com/architecture/modules#ui-backend).
 
 ## Public files
 

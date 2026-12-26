@@ -27,7 +27,7 @@ graph LR
 
 - Folder: `packages/game/collections`; CMake targets: `dwe::collections` (`game` layer).
 - Depends on: `assets`, `core`.
-- Documentation: [modding/collections](https://indie-modding-games.github.io/dw-engine/modding/collections).
+- Documentation: [modding/collections](https://docs.project-folder.com/modding/collections).
 
 Build and test only this package:
 

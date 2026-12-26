@@ -53,7 +53,7 @@ graph LR
 
 - Folder: `packages/game/partner`; CMake targets: `dwe::partner` (`game` layer).
 - Depends on: `assets`, `core`, `ruleset`.
-- Documentation: [modules/game/partner](https://indie-modding-games.github.io/dw-engine/modules/game/partner).
+- Documentation: [modules/game/partner](https://docs.project-folder.com/modules/game/partner).
 
 Build and test only this package:
 

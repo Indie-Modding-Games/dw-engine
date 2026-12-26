@@ -31,7 +31,7 @@ graph LR
 
 - Folder: `packages/game/weather`; CMake targets: `dwe::weather` (`game` layer).
 - Depends on: `assets`, `core`.
-- Documentation: [modules/game/weather](https://indie-modding-games.github.io/dw-engine/modules/game/weather).
+- Documentation: [modules/game/weather](https://docs.project-folder.com/modules/game/weather).
 
 Build and test only this package:
 

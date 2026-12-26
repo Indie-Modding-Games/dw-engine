@@ -43,7 +43,7 @@ graph LR
 
 - Folder: `packages/game/evolution`; CMake targets: `dwe::evolution` (`game` layer).
 - Depends on: `assets`, `core`, `ruleset`.
-- Documentation: [modules/game/evolution](https://indie-modding-games.github.io/dw-engine/modules/game/evolution).
+- Documentation: [modules/game/evolution](https://docs.project-folder.com/modules/game/evolution).
 
 Build and test only this package:
 

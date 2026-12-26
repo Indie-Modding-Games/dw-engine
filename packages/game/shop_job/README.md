@@ -20,7 +20,7 @@ graph LR
 
 - Folder: `packages/game/shop_job`; CMake targets: `dwe::shop_job` (`game` layer).
 - Depends on: `assets`, `core`, `ruleset`.
-- Documentation: [modules/game/shop_job](https://indie-modding-games.github.io/dw-engine/modules/game/shop_job).
+- Documentation: [modules/game/shop_job](https://docs.project-folder.com/modules/game/shop_job).
 
 Build and test only this package:
 

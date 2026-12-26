@@ -30,7 +30,7 @@ graph LR
 
 - Folder: `packages/game/ambience`; CMake targets: `dwe::ambience` (`game` layer).
 - Depends on: `assets`, `core`.
-- Documentation: [modules/game/ambience](https://indie-modding-games.github.io/dw-engine/modules/game/ambience).
+- Documentation: [modules/game/ambience](https://docs.project-folder.com/modules/game/ambience).
 
 Build and test only this package:
 

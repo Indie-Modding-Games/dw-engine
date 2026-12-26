@@ -3,7 +3,7 @@
 The performance budget (D12): how long the game takes to reach its main menu, how long the simulator takes per
 battle frame, and how much memory the content takes with 1000 synthetic species installed, each compared with
 main's number in `baseline.json`. A number over main's plus its margin fails the test and says which. Read
-[the performance budget](../../../apps/docs/guides/perf-budget.md).
+[the performance budget](https://docs.project-folder.com/guides/perf-budget).
 
 ## Public files
 

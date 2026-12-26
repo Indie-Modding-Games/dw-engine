@@ -3,7 +3,7 @@
 The routes of the UI commands (D6): a controller declares a constexpr table of `on<CommandId>(handler, when<>, as<>)`
 rows next to it, and the composition root adds it to the `CommandRouter`, which gives each command to its one handler.
 The command ids are generated from the UI contract, so a misspelt command does not compile. Generic: no game
-knowledge. Read [the composition guide](../../../apps/docs/architecture/composition.md#routes).
+knowledge. Read [the composition guide](https://docs.project-folder.com/architecture/composition#routes).
 
 ## Public files
 

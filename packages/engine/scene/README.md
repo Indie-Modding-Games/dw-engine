@@ -1,7 +1,7 @@
 # scene
 
 The world's entities and their components (ECS). Depends on `core` (`systems` layer, target `dwe::scene`).
-Documentation: [modules/engine/scene](https://indie-modding-games.github.io/dw-engine/modules/engine/scene).
+Documentation: [modules/engine/scene](https://docs.project-folder.com/modules/engine/scene).
 
 ## Public files
 

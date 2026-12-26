@@ -2,7 +2,7 @@
 
 The window, the events and the controllers: it turns the system's events into its own types, so the rest of the engine
 does not see the platform library. Depends on `core` (`base` layer, target `dwe::platform`). Documentation:
-[modules/engine/platform](https://indie-modding-games.github.io/dw-engine/modules/engine/platform).
+[modules/engine/platform](https://docs.project-folder.com/modules/engine/platform).
 
 ## Public files
 

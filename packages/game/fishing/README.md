@@ -30,7 +30,7 @@ graph LR
 
 - Folder: `packages/game/fishing`; CMake targets: `dwe::fishing` (`game` layer).
 - Depends on: `assets`, `core`, `ruleset`.
-- Documentation: [modules/game/fishing](https://indie-modding-games.github.io/dw-engine/modules/game/fishing).
+- Documentation: [modules/game/fishing](https://docs.project-folder.com/modules/game/fishing).
 
 Build and test only this package:
 

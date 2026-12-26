@@ -22,7 +22,7 @@ graph LR
 
 - Folder: `packages/game/carer`; CMake targets: `dwe::carer` (`game` layer).
 - Depends on: `assets`, `core`, `ruleset`.
-- Documentation: [modules/game/carer](https://indie-modding-games.github.io/dw-engine/modules/game/carer).
+- Documentation: [modules/game/carer](https://docs.project-folder.com/modules/game/carer).
 
 Build and test only this package:
 

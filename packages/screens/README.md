@@ -48,7 +48,7 @@ graph LR
 - Depends on: `assets`, `battle`, `core`, `inventory`, `localization`, `partner`, `ruleset`, `session`, `ui`.
 - Layout: `CMakeLists.txt` (the package and its dependencies, with `dwe_add_module`), `src/` (the public headers at its
   root, the banner's plane math in `src/intro/`) and `tests/`.
-- Documentation: [modules/apps/screens](https://indie-modding-games.github.io/dw-engine/modules/apps/screens).
+- Documentation: [modules/apps/screens](https://docs.project-folder.com/modules/apps/screens).
 
 Build and test only this package:
 

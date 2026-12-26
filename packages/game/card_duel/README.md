@@ -4,7 +4,7 @@ The card duel's rules as a deterministic simulation with no screen: the cards, d
 pack, the turn machine, the battle, evolving, points, the effect language of the support cards and the computer
 duellist. The pack comes
 from the player's own card-game disc; without it the duels stay locked. Read
-[modules/game/card_duel](../../../apps/docs/modules/game/card_duel.md).
+[modules/game/card_duel](https://docs.project-folder.com/modules/game/card_duel).
 
 ## Public files
 
@@ -43,7 +43,7 @@ graph LR
 
 - Folder: `packages/game/card_duel`; CMake targets: `dwe::card_duel` (`game` layer).
 - Depends on: `assets`, `core`, `ruleset`.
-- Documentation: [modules/game/card_duel](https://indie-modding-games.github.io/dw-engine/modules/game/card_duel).
+- Documentation: [modules/game/card_duel](https://docs.project-folder.com/modules/game/card_duel).
 
 Build and test only this package:
 

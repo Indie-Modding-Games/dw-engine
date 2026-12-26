@@ -3,7 +3,7 @@
 The scripts that build, test, check and ship `dwe`: the developer entry `dev.sh`, the local gate, the CI checks, the
 code generators, the packaging and release scripts, the art generators and the style tools. Shell and Python with no
 package of their own; CMake registers their Python tests. Read
-[contributing](https://indie-modding-games.github.io/dw-engine/contributing).
+[contributing](https://docs.project-folder.com/contributing).
 
 ## Public files
 
