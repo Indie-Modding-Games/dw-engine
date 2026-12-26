@@ -13,4 +13,4 @@ entries:
   - kind: Command
     name: "card_duel_hub_action"
     value: Text
-    summary: "A button of the hub: duel (a quick duel against the computer), deck (the deck card by card) or quit."
+    summary: "A button of the hub: duel (a quick duel against the computer), deck (the deck builder, or the starter deck card by card) or quit."

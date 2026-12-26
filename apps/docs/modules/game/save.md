@@ -54,6 +54,9 @@ if (auto reasons = autosaves.takeRequest()) {
   gives the first empty slot (`firstEmptySlot`). Autosave has no slots of its own: it writes the game's one
   (`session::GameSession`). The `autosave_NN.yaml` files from earlier versions appear in the list as long as they exist
   (`SlotKind::Autosave`, "old autosave"): they are loaded and deleted, `save` rejects them.
+- **`RecoveryPoints`** (`SaveRecovery.hpp`): the points a phone's game leaves when it goes to the background, up to
+  3 `autosave_NN.yaml` for each playthrough, written only over a free file or over a point of its own, and erased by the next
+  save ([save.md](../../architecture/save.md#slots-autosave-and-backups)).
 - **`AutosaveRules`** and **`AutosaveRequests`**: which reasons (`AutosaveReason`) autosave according to the ruleset's `save`
   section (`readAutosaveRules`, `saveSectionCheck` for the `RulesetStore`), and the pending requests, grouped in
   a window of `coalesce_seconds`. `setEnabled(false)` (the player's option turned off) accepts none and discards

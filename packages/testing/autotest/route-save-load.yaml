@@ -27,6 +27,9 @@ steps:
   - walk_to: {trigger: 112}
   - wait: {map: room08, seconds: 0.5}
   # Across the room, away from the door the map is entered by: only the save puts the player back here.
+  # Jijimon stands in the middle of the room, so the walk goes round his left side.
+  - walk_to: {point: [-280, -218], radius: 40}
+  - walk_to: {point: [-280, -700], radius: 40}
   - walk_to: {point: [-95, -900], radius: 80}
   # Two game hours a real second until one in the afternoon, then the clock stops, so the check knows the hour.
   - script: clock_speed("120")

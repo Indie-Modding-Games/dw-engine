@@ -38,7 +38,7 @@ namespace dwe::app {
 class FieldFeature;
 
 // The keys the poop cleanup reads on a tick: the action key next to a pile or a bin, and the scoop
-// key with its longer reach.
+// key, which does what the prompt shows or, with none, reaches further.
 struct CareKeys {
   bool confirm = false;
   bool scoop = false;
@@ -74,8 +74,9 @@ public:
   // Before the field ticks, while it is idle: the prompt and the hint, a confirm it takes
   // (returned), the scoop key, the scoop's pose and the residents met.
   bool tick(FieldFeature& scene, CareKeys keys, double seconds, bool walking);
-  // Draws the current map's bins and publishes the HUD's settings, once a frame.
-  void show(FieldFeature& scene);
+  // Draws the current map's bins and publishes the HUD's settings, once a frame; the prompt and the
+  // hint only while the field shows its prompts (fieldPromptsShown).
+  void show(FieldFeature& scene, bool promptsShown);
   // The pile the co-op host granted or refused.
   void settleScoop(FieldFeature& scene);
 

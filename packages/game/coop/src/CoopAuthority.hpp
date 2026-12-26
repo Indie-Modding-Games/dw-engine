@@ -27,7 +27,12 @@ enum class StateVerdict : std::uint8_t {
   WrongMap,
   // Farther from the newest valid pose than the player can move in that time.
   TooFar,
+  // Riding a figure somebody else sits on.
+  SeatTaken,
 };
+
+// Whether another player sits on the figure a state says its own rides; the caller knows.
+enum class FigureSeatHeld : std::uint8_t { No, ByOther };
 
 [[nodiscard]] std::string_view stateVerdictName(StateVerdict verdict);
 
@@ -84,7 +89,8 @@ public:
   void setHostPose(PlayerPose pose, net::Millis now);
 
   // A guest's state, received on the link of player `from`.
-  StateVerdict accept(PlayerId from, const PlayerState& state, net::Millis now);
+  StateVerdict accept(PlayerId from, const PlayerState& state, net::Millis now,
+                      FigureSeatHeld seat = FigureSeatHeld::No);
   // The host puts a guest at a pose itself: a new epoch, the pose taken as the newest valid one,
   // and the correction to send that guest. None for an unknown player or the host.
   std::optional<PlayerCorrection> relocate(PlayerId id, PlayerPose pose,

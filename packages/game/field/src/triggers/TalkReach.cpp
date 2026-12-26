@@ -19,6 +19,9 @@ TalkReach::Interaction TalkReach::interaction() const {
       (generous_ && npcs.talk().canTalkTo(square, facing, true))) {
     return Interaction::Talk;
   }
+  if (field_->stage().figures().faced(player.position, player.yaw) != nullptr) {
+    return Interaction::Talk;
+  }
   return confirmCell() != 0 ? Interaction::Cell : Interaction::None;
 }
 

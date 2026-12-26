@@ -1,6 +1,8 @@
 #include <Battle.hpp>
 #include <BattleState.hpp>
 #include <CoreError.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
 #include <Field.hpp>
 #include <FieldFeature.hpp>
 #include <FieldNpcs.hpp>
@@ -8,12 +10,14 @@
 #include <GameSession.hpp>
 #include <MapDocument.hpp>
 #include <SaveFile.hpp>
+#include <SaveSlots.hpp>
 #include <SceneComponents.hpp>
 #include <ScreenSettings.hpp>
 #include <StoryAdapter.hpp>
 #include <StoryRunner.hpp>
 #include <Ui.hpp>
 
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <format>
@@ -35,6 +39,7 @@
 #include "coop/lobby/CoopGuestReturn.hpp"
 #include "coop/trades/BulkTrades.hpp"
 #include "coop/world/CoopContacts.hpp"
+#include "core/ui/Messages.hpp"
 #include "curling/match/CurlingScreen.hpp"
 #include "field_care.hpp"
 #include "field_story_props.hpp"
@@ -214,6 +219,31 @@ std::optional<std::string> PlayReports::reportSave(ReportSave& save) const {
     return std::nullopt;
   }
   return std::move(*text);
+}
+
+void PlayReports::keepRecoveryPoint() const {
+  session::GameSession& session = *parts_.core.game.session;
+  if (!session.autosave().autosaveEnabled()) {
+    return;
+  }
+  const auto from = std::chrono::steady_clock::now();
+  std::optional<game::save::SaveFile> point = parts_.notices.fieldSnapshot;
+  if (playing::busyWith(parts_).empty() && !session.autosave().savesWait()) {
+    if (auto now = session.saves().saveFile()) {
+      point = std::move(*now);
+    }
+  }
+  if (!point) {
+    return;
+  }
+  const auto written = session.saves().writeRecovery(std::move(*point));
+  if (!written) {
+    core::logError("{}", core::formatMessage(messages::RecoveryFailed, written.error().message));
+  } else if (*written) {
+    const std::chrono::duration<double, std::milli> took = std::chrono::steady_clock::now() - from;
+    core::logInfo("{}", core::formatMessage(messages::RecoveryKept,
+                                            game::save::slotFileName(**written), took.count()));
+  }
 }
 
 std::optional<game::save::SaveFile> PlayReports::coopGuestSave() const {

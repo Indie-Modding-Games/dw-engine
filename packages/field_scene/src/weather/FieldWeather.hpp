@@ -48,6 +48,7 @@ struct FieldWeatherState {
   std::optional<game::weather::WeatherKinds> kinds;
   std::string forcedCustom;
   std::string mapId;
+  float falling = 1.0F;
   const game::weather::CustomWeatherKind* customShown = nullptr;
   float customStrength = 0.0F;
   // How wet and snowed on the ground looks (only the look).
@@ -92,7 +93,8 @@ public:
   [[nodiscard]] std::int64_t weatherHour() const;
   // A map was entered: a map of another area (or none) shows its weather at once, one of the same
   // area keeps fading where the last one was.
-  void enterWeatherArea(std::string_view mapId, bool fixedTimeOfDay);
+  // falling: how much of the season's petals and leaves fall on this map, 0 to 1.
+  void enterWeatherArea(std::string_view mapId, bool fixedTimeOfDay, float falling);
   void updateWeather(double frameSeconds, bool paused);
 
 private:

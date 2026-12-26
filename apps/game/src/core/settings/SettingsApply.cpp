@@ -42,6 +42,9 @@ core::Result<void> SettingsApply::addRoutes(routing::CommandRouter& options,
   if (auto added = options.add(drawn_.styles); !added) {
     return added;
   }
+  if (auto added = options.add(drawn_.mapLayers); !added) {
+    return added;
+  }
   if (auto added = options.add(coop_); !added) {
     return added;
   }

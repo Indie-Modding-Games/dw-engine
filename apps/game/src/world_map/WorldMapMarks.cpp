@@ -38,9 +38,9 @@ constexpr std::size_t MostServices = 5;
 // The zoom, over the island's, from which every service of a place shows.
 constexpr float ServicesFrom = 2.15F;
 
-class Writer {
+class MarksWriter {
 public:
-  explicit Writer(const WorldMapScene& scene)
+  explicit MarksWriter(const WorldMapScene& scene)
       : scene_{scene}, visit_{scene.tour.visit()}, view_{scene.tour.browser().view()},
         told_{scene.tour.browser().selection().told()} {}
 
@@ -196,7 +196,7 @@ private:
 } // namespace
 
 ScreenSettings WorldMapMarks::settings(const WorldMapScene& scene) {
-  Writer writer{scene};
+  MarksWriter writer{scene};
   const WorldMapPlates plates = worldMapPlates(scene);
   writer.addNames(labels_.place(scene, plates.own), plates.told);
   writer.addBadges();

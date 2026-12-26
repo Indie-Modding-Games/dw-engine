@@ -40,17 +40,19 @@ struct PromptGlyph {
 
 // The classes a prompt's element takes for its glyph, so a skin styles each kind its own way:
 // "glyph", "glyph-key" (or -mouse, -face, -button, -stick, -none) and for a face button
-// "family-letters" (or -shapes, -positions), "face-south" and "shape-cross".
+// "family-letters" (or -shapes, -positions), "face-south" and "shape-cross". A direction key and a
+// side of the cross add "glyph-arrow" and "glyph-arrow-up" (or -down, -left, -right), and a stick
+// pushed in, not tilted, "glyph-press".
 [[nodiscard]] std::vector<std::string> promptClasses(const PromptGlyph& glyph);
 
 // Whether a class is one promptClasses gives, to take the last glyph's off an element.
 [[nodiscard]] bool isPromptClass(std::string_view name);
 
 // The RML inside a prompt's element: the label (.glyph-label), or for a shape the original font's
-// character (.glyph-char, the classic skin draws it) and the drawn shape (.glyph-art, the modern
-// skin's), or for a position the drawn position. An icon (the classic box's animated confirm
-// button) also carries the three drawings of its animation (.glyph-frame.frame-0 to -2), with the
-// ids <id>-frame-0 to -2 when the element has an id.
+// character (.glyph-char, for a skin that keeps that font) and the drawn shape (.glyph-art), or for
+// a position the drawn position. An icon (the classic box's animated confirm button) also carries
+// the three drawings of its animation (.glyph-frame.frame-0 to -2), with the ids <id>-frame-0 to -2
+// when the element has an id.
 [[nodiscard]] std::string promptMarkup(const PromptGlyph& glyph, bool icon,
                                        std::string_view id = {});
 

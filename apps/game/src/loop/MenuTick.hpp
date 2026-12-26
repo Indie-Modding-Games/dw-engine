@@ -1,9 +1,11 @@
 #pragma once
 
+#include <DeviceKind.hpp>
 #include <FeatureLifecycle.hpp>
 #include <PlatformEvents.hpp>
 #include <ReportChord.hpp>
 
+#include <optional>
 #include <vector>
 
 #include "flow/PlayFlow.hpp"
@@ -20,6 +22,8 @@ class ScreenStack;
 
 namespace dwe::app {
 
+class CardDeckScreen;
+class CardDuelScreen;
 class CoopLink;
 class MapOverlay;
 class MenuSounds;
@@ -51,6 +55,8 @@ public:
     modules::ScreenStack& screens;
     MovieFlow& movies;
     NewGameFlow& newGame;
+    const CardDuelScreen* cardDuel;
+    const CardDeckScreen* cardDeck;
   };
 
   MenuTick(const Deps& deps, FrameState& state) : deps_{deps}, state_{state} {}
@@ -63,6 +69,9 @@ private:
     bool held = false;
     bool shut = false;
     bool fadeProtected = false;
+    // The options could open now, and `settings` was pressed; settingsAsked is both.
+    bool optionsOpen = false;
+    bool settingsPressed = false;
     bool settingsAsked = false;
     bool chordStart = false;
     bool coopShared = false;
@@ -73,6 +82,8 @@ private:
   [[nodiscard]] MenuState menuState();
   // Start's pause; true when it holds the world this tick.
   [[nodiscard]] bool pause(const MenuState& menu);
+  void showPauseBox(bool optionsOpen);
+  [[nodiscard]] ui::MenuDirections menuDirections() const;
   void openMenus(const MenuState& menu);
 
   Deps deps_;
@@ -81,6 +92,8 @@ private:
   // (apps/docs/modules/engine/input_touch.md, «The bug report gesture»).
   input::touch::ReportChord reportChord_;
   PauseBox pauseBox_;
+  // The device the pause box's hint names: the UI does not tick while the pause holds the world.
+  std::optional<input::DeviceKind> pauseDevice_;
   std::vector<platform::KeyChanged> controlKeys_;
 };
 

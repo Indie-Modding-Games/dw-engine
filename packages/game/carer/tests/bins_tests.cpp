@@ -48,7 +48,9 @@ TEST_CASE("the pack's trash bins follow their schema and load") {
   REQUIRE_MESSAGE(bins, (bins ? std::string{} : bins.error().message));
   const auto city = dwe::game::carer::cityBins(*bins);
   CHECK(city == std::vector<std::string>{"city_toilet"});
-  CHECK(std::ranges::all_of(*bins, [](const auto& bin) { return bin.model == "props/trash_bin"; }));
+  CHECK(std::ranges::all_of(*bins, [](const auto& bin) {
+    return bin.model == std::format("props/trash_bin_{}", bin.id);
+  }));
   const auto town = std::ranges::find(*bins, "city_toilet", &dwe::game::carer::TrashBin::id);
   REQUIRE(town != bins->end());
   CHECK(town->on("twna01"));
@@ -68,6 +70,15 @@ TEST_CASE("the pack's bins stand one to a map") {
     }
   }
   CHECK(bins->size() == 10);
+}
+
+TEST_CASE("a bin without a model of its own gets the document's") {
+  auto bins = parseTrashBins("model: m\nbins:\n"
+                             "  - {id: a, maps: [x], position: [50, 50]}\n"
+                             "  - {id: b, maps: [y], position: [50, 50], model: own}\n");
+  REQUIRE(bins);
+  CHECK(bins->at(0).model == "m");
+  CHECK(bins->at(1).model == "own");
 }
 
 TEST_CASE("a trash bin needs a map, a unique id and an original rotation") {

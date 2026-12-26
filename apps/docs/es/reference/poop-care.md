@@ -28,38 +28,51 @@ comerse esa). Los tiempos de las cacas, los baños, los errores de cuidado y la 
   cuidador) y el HUD enseña `n/5`.
 - **Recoger**: junto a una caca la tecla de acción dice «Recoger» (el jugador se agacha con el clip de recoger). Con la
   bolsita llena: «La bolsita está llena: busca una caneca».
-- **Tirar**: junto a una caneca con algo en la bolsita, «Tirar» la vacía.
-- **Tecla de recoger**: X (o la cruceta abajo del mando) hace lo mismo desde más lejos: la caca más cercana a 260
-  unidades (120 con la tecla de acción) o, con algo en la bolsita, la caneca más cercana a 300 (170). El jugador se
-  gira hacia la caca y se agacha; la cuenta de la bolsita salta en el HUD.
+- **Tirar**: junto a una caneca con algo en la bolsita, «Tirar» la vacía. El alcance se mide desde la casilla sólida
+  de la caneca y sale del cuerpo del jugador y de su paso más largo: quien se detiene contra cualquier lado de una
+  caneca siempre lo tiene, también con la caneca de un mod. Una caca al alcance va primero, salvo con la bolsita llena.
+- **Tecla de recoger**: X (o la cruceta abajo del mando) hace lo que dice el aviso. Sin aviso llega más lejos: la caca
+  más cercana a 260 unidades (120 con la tecla de acción) o, con algo en la bolsita, la caneca más cercana a 100
+  unidades más que la tecla de acción. El jugador se gira hacia la caca y se agacha; la cuenta de la bolsita salta en
+  el HUD.
+- Una persona con la que se puede hablar, o una casilla que responde a la tecla de acción, va antes que la caneca; la
+  tecla de recoger tira igual.
 - **Pista de campo**: mientras se tiene el kit y no hay aviso, una flechita en un anillo alrededor del jugador apunta a
   la caca más cercana del mapa o, con la bolsita llena, a la caneca más cercana. Cada skin la pinta con sus colores.
 - **Casilla de herramienta**: el kit deja la bolsa por su propia casilla en la página del jugador, junto a las cañas,
   con su propio icono (`icon_image` de `data/items`) y la cuenta de la bolsita debajo. Con más de cuatro herramientas
   las casillas se pasan de cuatro en cuatro con flechas a los dos lados.
-- El aviso sale encima de la caca o la caneca a la que se refiere. La pulsación que recoge o tira solo hace eso: no
+- El aviso sale por encima de la caca o la caneca a la que se refiere, sin taparla, y se esconde con la pista mientras
+  hay abierto un menú, una página, un diálogo o la pausa. La pulsación que recoge o tira solo hace eso: no
   abre el menú de duelo del cooperativo en el mismo fotograma.
-- **Canecas**: objetos de mapa en `field/trash_bins.yaml` (esquema `field_trash_bins.schema.json`), con nuestro modelo
-  `props/trash_bin` (lo genera `packages/tooling/art/make_trash_bin.py`) y sólidas. Las posiciones van en los ejes del original.
-  La regla es una caneca por baño público, justo a su lado: la bolsita va adonde va el compañero. Cada una está contra
-  la pared del baño, en una casilla libre que no tapa camino ni puerta, con la etiqueta hacia la cámara; nunca dos en
-  la misma pantalla ni fuera del alcance de la cámara. Las zonas sin baño no tienen caneca, y File City tiene solo la
-  de su baño, en todas las etapas de crecimiento.
+- **Canecas**: objetos de mapa en `field/trash_bins.yaml` (esquema `field_trash_bins.schema.json`), con nuestros
+  modelos y sólidas. Las posiciones van en los ejes del original. La regla es una caneca por baño público, justo a su
+  lado: la bolsita va adonde va el compañero. Cada una está contra la pared del baño, en una casilla libre que no tapa
+  camino ni puerta, con la etiqueta hacia la cámara; nunca dos en la misma pantalla ni fuera del alcance de la cámara.
+  Las zonas sin baño no tienen caneca, y File City tiene solo la de su baño, en todas las etapas de crecimiento.
 
-| Caneca | Mapas | Posición (x, z) | Por qué ahí | Ciudad |
-|---|---|---|---|---|
-| `city_toilet` | File City, todas las etapas (`twna01`..`twna13`) | −1750, −1850 | Contra el pilar derecho del baño público del pueblo, de cara a la plaza | sí |
-| `native_forest` | `mayo01` | 350, −1350 | Contra el pilar derecho de la caseta del baño, al borde de los arbustos | |
-| `tropical_jungle` | `trop02` | −1050, 1050 | Contra la pared derecha de la cabina del baño, junto a la esquina del frente | |
-| `mt_panorama` | `miha04a`, `miha04b` | −2650, −550 | Contra el borde derecho de la tarima del baño, lejos del reloj de la esquina | |
-| `great_canyon` | `gcan09` | −1450, −650 | Contra el risco, entre la puerta del baño y la caja de la derecha | |
-| `grey_lord_mansion` | `yaka15` | 250, 850 | Contra la pared del fondo, entre la puerta del baño y el barril | |
-| `gear_savanna` | `gias08` | −750, −450 | Junto al edificio «Public poo», contra la reja de rayas | |
-| `ancient_dino` | `koda00` | 850, 150 | Contra el tronco de la letrina, del lado del camino de salida | |
-| `freezeland` | `frzl03` | 2850, −2250 | Contra la esquina del frente de la cabina nevada del baño | |
-| `geko_swamp` | `stic02` | 250, 1750 | Contra la pared derecha de la choza del baño | |
+| Caneca | Cómo es | Mapas | Posición (x, z) | Por qué ahí | Ciudad |
+|---|---|---|---|---|---|
+| `city_toilet` | Un pilar revocado sobre ladrillo con un techito de tablas | File City, todas las etapas (`twna01`..`twna13`) | −1750, −1850 | Contra el pilar derecho del baño público del pueblo, de cara a la plaza | sí |
+| `native_forest` | Un tocón hueco con musgo, una hoja de tapa y hongos | `mayo01` | 350, −1350 | Contra el pilar derecho de la caseta del baño, al borde de los arbustos | |
+| `tropical_jungle` | Una planta jarra gigante, con su capucha de tapa | `trop02` | −1050, 1050 | Contra la pared derecha de la cabina del baño, junto a la esquina del frente | |
+| `mt_panorama` | Un anillo de piedras con una tapa de tablas a medio abrir | `miha04a`, `miha04b` | −2650, −550 | Contra el borde derecho de la tarima del baño, lejos del reloj de la esquina | |
+| `great_canyon` | Una vasija de barro con franjas pintadas y soga en el cuello | `gcan09` | −1450, −650 | Contra el risco, entre la puerta del baño y la caja de la derecha | |
+| `grey_lord_mansion` | Una urna de hierro con aros de latón y alas de murciélago de tapa | `yaka15` | 250, 850 | Contra la pared del fondo, entre la puerta del baño y el barril | |
+| `gear_savanna` | Un tambor de acero con franja de peligro y un engranaje de tapa | `gias08` | −750, −450 | Junto al edificio «Public poo», contra la reja de rayas | |
+| `ancient_dino` | Un huevo fósil roto entre dos costillas y helechos | `koda00` | 850, 150 | Contra el tronco de la letrina, del lado del camino de salida | |
+| `freezeland` | Ladrillos de hielo entre la nieve con una trampilla de tablas | `frzl03` | 2850, −2250 | Contra la esquina del frente de la cabina nevada del baño | |
+| `geko_swamp` | Un barril con musgo atado con juncos y un nenúfar de tapa | `stic02` | 250, 1750 | Contra la pared derecha de la choza del baño | |
 
-Una caneca más es otra línea en `bins`: `{id, maps, position: [x, z], facing, city}`.
+Cada zona tiene su propia caneca, `props/trash_bin_<id>`, hecha de lo mismo que el lugar. Todas llevan el mismo letrero
+de la huella, para reconocerlas en cualquier parte. `packages/tooling/art/trash_bins/make_trash_bins.py` genera las diez
+con Blender, con un archivo por zona en `areas/`.
+
+Una caneca más es otra línea en `bins`: `{id, maps, position: [x, z], facing, city, model}`. `model` es el id de un glTF
+binario en unidades del mundo (100 = una casilla, +Y arriba, el letrero hacia +Z) que cabe en una casilla. Una caneca sin
+`model` usa el del documento, la caneca de parque `props/trash_bin` (`packages/tooling/art/make_trash_bin.py`). Un mod
+cambia la caneca de una zona llevando su propio `props/trash_bin_<id>.glb`; su propio `field/trash_bins.yaml` reemplaza
+la lista entera.
 
 ## Puntos y niveles
 

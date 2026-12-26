@@ -175,7 +175,7 @@ inline constexpr std::string_view HasBackup = " (has a backup)";
 inline constexpr std::string_view NoMapNpc = "the map {} has no NPC {}";
 inline constexpr std::string_view NpcNotAFighter =
     "NPC {} of the map {} is no Digimon of the table";
-inline constexpr std::string_view NoMapFighter = "the map {} has no NPC to fight";
+inline constexpr std::string_view NoMapFighter = "the map {} has no NPC on it that can fight now";
 inline constexpr std::string_view BadNpcList = "'{}' is not a list of NPC numbers";
 inline constexpr std::string_view BattleAlreadyRunning = "a battle is already under way";
 inline constexpr std::string_view BattleStartFailed = "game: battle: {}";
@@ -241,6 +241,10 @@ inline constexpr std::string_view ClockSpeedSet = "game: clock speed {}";
 inline constexpr std::string_view NotAManualSlot = "'{}' is not a save slot such as slot_01";
 inline constexpr std::string_view SaveCommandFailed = "game: save: {}";
 inline constexpr std::string_view SavedToSlot = "game: saved to {}";
+inline constexpr std::string_view RecoveryKept =
+    "game: going to the background: recovery point in {} ({:.1f} ms)";
+inline constexpr std::string_view RecoveryFailed =
+    "game: going to the background: no recovery point: {}";
 inline constexpr std::string_view SaveWaitsForCare =
     "game: saving {} waits for the care scene to end";
 

@@ -228,6 +228,13 @@ std::string formatWith(std::string_view text, std::span<const Argument> argument
   return formatted;
 }
 
+void add(TextTable& own, WrittenTexts written) {
+  own.merge(written.missing);
+  for (auto& [key, text] : written.replacing) {
+    own.insert_or_assign(key, std::move(text));
+  }
+}
+
 } // namespace
 
 Catalog::Catalog(const assets::VirtualFileSystem& files, std::vector<std::string> languages)
@@ -271,9 +278,26 @@ core::Result<void> Catalog::setLanguage(std::string_view language) {
   chosen_ = merged(std::move(chosen));
   fallback_ = merged(std::move(*fallback));
   language_ = std::string{language};
+  addWritten();
   ++revision_;
   core::logInfo(messages::Loaded, language_, chosen_.size(), fallbackKeys, FallbackLanguage);
   return {};
+}
+
+void Catalog::writeTexts(TextWriter writer) {
+  writer_ = std::move(writer);
+  addWritten();
+  ++revision_;
+}
+
+void Catalog::addWritten() {
+  if (!writer_) {
+    return;
+  }
+  if (language_ != FallbackLanguage) {
+    add(chosen_, writer_(chosen_, language_));
+  }
+  add(fallback_, writer_(fallback_, FallbackLanguage));
 }
 
 std::optional<std::string_view> Catalog::find(std::string_view key) const {

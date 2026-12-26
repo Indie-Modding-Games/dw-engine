@@ -94,6 +94,11 @@ void CardDuelTable::act(std::string_view action) {
   }
 }
 
+bool CardDuelTable::tableHasKeys() const {
+  return view_ == CardDuelView::Duel && !panel_.isOpen() && !menu_.open &&
+         play_.question().asked == CardDuelAsk::None;
+}
+
 void CardDuelTable::actInDuel(std::string_view action) {
   if (menu_.open) {
     const auto entry = menu_.act(action);

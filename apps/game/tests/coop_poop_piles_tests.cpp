@@ -51,7 +51,8 @@ struct PileGame {
             .claim = nullptr,
             .piles = &piles,
             .random = &random,
-            .pileShare = guest ? &share : nullptr};
+            .pileShare = guest ? &share : nullptr,
+            .figuresMap = {}};
   }
 
   // As FieldPoop does: on its screen at once, and for the host.

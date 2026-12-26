@@ -19,7 +19,7 @@ namespace {
 
 // In pixels of a 1920 x 1080 screen: half of a player's mark, the air round his plate, the goal's
 // flag and the names of the lands.
-constexpr float MarkHalf = 32.0F;
+constexpr float PlayerMarkHalf = 32.0F;
 constexpr float PlateAir = 4.0F;
 constexpr glm::vec2 Flag{38.0F, 54.0F};
 constexpr float LandNameUnder = 38.0F;
@@ -29,8 +29,8 @@ constexpr float LandNameSize = 26.0F;
 constexpr float ZoomSteps = 28.0F;
 
 Box markBox(glm::vec2 at, float height, float unit) {
-  return {.min = at - (glm::vec2{MarkHalf, height} * unit),
-          .max = at + (glm::vec2{MarkHalf, 8.0F} * unit)};
+  return {.min = at - (glm::vec2{PlayerMarkHalf, height} * unit),
+          .max = at + (glm::vec2{PlayerMarkHalf, 8.0F} * unit)};
 }
 
 // What stands on the map and no name may cover.

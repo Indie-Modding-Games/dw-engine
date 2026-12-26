@@ -20,6 +20,15 @@ juego le publica. Cómo está hecho por dentro (sandbox, presupuestos, registro 
 > de registros anchos, `partner_species`, las gemelas anchas de las órdenes de especie y de viaje,
 > `spawn_daily_item`), y las órdenes y lecturas de objetos de la historia aceptan el [id de un
 > objeto](story.md#objetos-por-id) además del número del original. Un mod escrito para la 1.6 sigue funcionando.
+>
+> **Versión 1.8.0 (2026-12-23).** Llegan las [órdenes de figuras](story.md#figuras) de la historia y su
+> [vista entera](story.md#vista-entera). Un mod escrito para la 1.7 sigue funcionando.
+>
+> **Versión 1.9.0 (2026-12-24).** Sin órdenes nuevas: es la versión que pide un paquete cuyos mapas son
+> [imágenes terminadas](packs.md#imágenes-terminadas). Un mod escrito para la 1.8 sigue funcionando.
+>
+> **Versión 1.10.0 (2026-12-25).** Llegan las [piezas que miran a un lugar](story.md#piezas-que-miran-a-un-lugar), con
+> `story.hours` y `story.shows_facing`. Un mod escrito para la 1.9 sigue funcionando.
 
 ## El script de entrada
 
@@ -90,7 +99,7 @@ Esta parte la escribe el test `the Lua API page lists every game event and story
 `DWE_WRITE_API_DOC=1` la reescribe.
 
 <!-- api-lua:generated -->
-Versión de la API: **1.7.0**. Tabla de cada evento: versión 1.
+Versión de la API: **1.10.0**. Tabla de cada evento: versión 1.
 
 | Evento | Campos de la tabla, además de `version` |
 |---|---|

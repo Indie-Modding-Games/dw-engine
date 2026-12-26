@@ -11,8 +11,26 @@
 #include "RmlUiCalls.hpp"
 #include "UiCore.hpp"
 #include "document/SkinSwitch.hpp"
+#include "safe_area/SafeAreaLayout.hpp"
 
 namespace dwe::ui {
+
+namespace {
+
+bool moveOutOfCutOuts(UiCore& ui) {
+  const SafeAreaInsets insets = safeAreaOf(ui.settings);
+  bool moved = false;
+  for (auto& [name, document] : ui.documents.entries) {
+    if (document.element != nullptr && document.element->IsVisible()) {
+      const bool modal = std::ranges::contains(ui.documents.modalStack, name);
+      moved |= keepInSafeArea(*document.element, insetsFor(*document.element, modal, insets),
+                              document.safeArea);
+    }
+  }
+  return moved;
+}
+
+} // namespace
 
 bool RmlUiFrame::handleEvent(const UiEvent& event) {
   Rml::Context& context = *core_.rml.context;
@@ -59,6 +77,9 @@ void RmlUiFrame::update() {
     }
   }
   core_.rml.context->Update();
+  if (moveOutOfCutOuts(core_)) {
+    core_.rml.context->Update();
+  }
   if (core_.layout.wholeWords.fit(core_.rml.context->GetDensityIndependentPixelRatio())) {
     core_.rml.context->Update();
   }

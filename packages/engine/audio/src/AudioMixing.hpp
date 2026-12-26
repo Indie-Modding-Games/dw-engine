@@ -43,15 +43,18 @@ inline constexpr float MidiMax = 127.0F;
 enum class Bus : std::uint8_t {
   Music,
   Effects,
+  // The field's ambience (apps/docs/modules/game/ambience.md).
+  Nature,
 };
-inline constexpr std::size_t BusCount = 2;
+inline constexpr std::size_t BusCount = 3;
 
-// The volumes the player sets: the master one scales both buses.
+// The volumes the player sets: the master one scales every bus.
 enum class VolumeControl : std::uint8_t {
   Master,
   Music,
   Effects,
+  Nature,
 };
-inline constexpr std::size_t VolumeControlCount = 3;
+inline constexpr std::size_t VolumeControlCount = 4;
 
 } // namespace dwe::audio

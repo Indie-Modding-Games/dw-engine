@@ -217,4 +217,21 @@ TEST_CASE("up on the stick follows the map's camera rounded to an eighth of a tu
   CHECK(std::abs(std::abs(field.stage().camera().forward().z) - 1.0F) < 1e-5F);
 }
 
+TEST_CASE("the whole view lasts until the camera is let go or another map comes") {
+  scene::World world;
+  Field field{world, originalRules()};
+  field.enterMapAt(roomMap("room"), at(0.0F, 0.0F));
+  const auto shown = [&field] {
+    field.stage().holds().holdForScript(true);
+    field.stage().camera().whole() = true;
+    return field.stage().camera().whole();
+  };
+  CHECK(shown());
+  field.stage().holds().holdForScript(false);
+  CHECK_FALSE(field.stage().camera().whole());
+  CHECK(shown());
+  field.enterMapAt(roomMap("other"), at(0.0F, 0.0F));
+  CHECK_FALSE(field.stage().camera().whole());
+}
+
 } // namespace dwe::game::field::testing

@@ -12,6 +12,10 @@ constexpr float SunShadowShade = RoundShadowShade * 0.7F;
 // Its width in radii, and how far back under the feet it starts.
 constexpr float SunShadowWidth = 1.5F;
 constexpr float SunShadowTuck = 0.5F;
+// Darkening takes a part of the floor's light: these take at the middle what subtracting takes from
+// the original's grass, seven tenths of it by day and more at night.
+constexpr float PictureShadowGain = 2.0F;
+constexpr float PictureNightShadowGain = 3.0F;
 
 } // namespace
 
@@ -43,6 +47,12 @@ std::optional<MapBillboard> sunShadow(const ShadowCaster& caster, const SunShado
                       .blend = assets::SpriteBlend::Subtract,
                       .color = glm::vec3{SunShadowShade * sun.strength},
                       .turn = std::atan2(sun.direction.y, sun.direction.x)};
+}
+
+MapBillboard shadowOnPicture(MapBillboard shadow, float sunlight) {
+  shadow.blend = assets::SpriteBlend::Darken;
+  shadow.color *= std::lerp(PictureNightShadowGain, PictureShadowGain, sunlight);
+  return shadow;
 }
 
 } // namespace dwe::render

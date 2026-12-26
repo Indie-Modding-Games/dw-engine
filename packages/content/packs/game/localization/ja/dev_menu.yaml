@@ -26,6 +26,9 @@ settings: "開発者設定"
 dev_tools: "開発者ツール：{value}"
 # Free exploration, a developer switch (apps/docs/architecture/script-warps.md).
 exploration: "探索ショートカット（dev）：{value}"
+# The options that the options page does not list, each with its {name} and its {value}.
+options: "その他のオプション"
+option: "{name}：{value}"
 on: "オン"
 off: "オフ"
 # An evolve entry that shares its {name} with the partner form: a map character's copy and a story

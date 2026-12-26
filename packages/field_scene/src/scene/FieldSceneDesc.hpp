@@ -2,6 +2,7 @@
 
 #include <Field.hpp>
 #include <FieldScriptWarps.hpp>
+#include <FigureStore.hpp>
 #include <GameClock.hpp>
 #include <MapDocument.hpp>
 #include <MapImages.hpp>
@@ -40,6 +41,9 @@ struct FieldSceneDesc {
   bool explore = false;
   // The art the start map is drawn with (MapEntry::setArt).
   assets::MapArt mapArt = assets::MapArt::Classic;
+  // Where the maps' moved figures are kept (game::field::Figures); without one none stays moved.
+  // It must outlive the scene.
+  game::field::FigureStore* figures = nullptr;
   // Where HD scenery's upscaler keeps what it made (render::UpscaleCache); nothing keeps nothing.
   std::shared_ptr<const render::UpscaleCache> upscaleCache = nullptr;
 };

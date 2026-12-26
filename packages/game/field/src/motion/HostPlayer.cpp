@@ -44,7 +44,8 @@ void HostPlayer::setInput(const FieldInput& input) {
   const FieldHolds& holds = field_->stage().holds();
   // A click while something holds the player is not a walk order: it would walk him once let go.
   if (input.moveTarget && !field_->transition().mapChangePending() && !holds.heldByScript() &&
-      !holds.heldForCare() && holds.heldForItem() == ItemHold::None) {
+      !holds.heldForCare() && holds.heldForItem() == ItemHold::None &&
+      !field_->stage().ride().riding()) {
     walk_.target().plan(*field_, state().position, *input.moveTarget);
   }
 }

@@ -17,8 +17,8 @@ peso, el alcance, las variantes, los regalos diarios y los mapas de los elogios,
 que el de un nivel: objetos, regalos, bits y felicidad; un id de logro desconocido se rechaza).
 
 `parseTrashBins` lee `field/trash_bins.yaml` (esquema `field_trash_bins.schema.json`, clave `field_trash_bins` de
-`pack.yaml`): el modelo y las canecas, cada una con un id, sus mapas, una posición en los ejes del original, una
-orientación (0 a 4095) y si es de File City (para Ciudad limpia).
+`pack.yaml`): el modelo por defecto y las canecas, cada una con un id, su propio modelo si lo tiene, sus mapas, una
+posición en los ejes del original, una orientación (0 a 4095) y si es de File City (para Ciudad limpia).
 
 ## El registro
 
@@ -55,7 +55,9 @@ sorteos nunca mueven los otros números aleatorios del juego.
   dibujadas con `setProps` y sólidas en cada entrada al mapa, los vecinos que se cruzan en File City (los NPC de la
   ciudad son copias de historia de la especie, como `eand` para Andromon, que se emparejan con el vecino por el nombre)
   y los ajustes `poop_care.*` que lee el espacio `carer` de la API de interfaz (pantallas `care_hud` y
-  `care_achievements`, la entrada Cuidador del menú de pausa y la barra de cuidador en la página del compañero).
+  `care_achievements`, la entrada Cuidador del menú de pausa y la barra de cuidador en la página del compañero). Un
+  aviso se oculta mientras hay un menú u otra pantalla abierta, con su tiempo detenido, y vuelve al cerrarla
+  (`CareToasts::setCovered`).
 - Medallas: `MedalsAdapter::attachCarer` alimenta el tipo de premio `carer_level` (el nivel de cuidador, 1 el primero,
   0 con la limpieza apagada); la medalla del paquete `game:master_carer` (`data/medals.yaml`) pide el nivel 5 y queda
   secreta hasta entonces.

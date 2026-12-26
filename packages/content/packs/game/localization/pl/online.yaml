@@ -151,9 +151,9 @@ notice.bad_code: "Kod ma cztery znaki."
 notice.not_ready: "Gość nie jest jeszcze gotowy."
 notice.sample_start: "To przykładowy pokój: nie ma gry do rozpoczęcia."
 notice.name_empty: "Nazwa nie może być pusta."
-# The «Multiplayer» hub (ui/online_hub).
-hub_title: "Gra wieloosobowa"
-hub.versus: "Versus online"
+# The online adventure's hub (ui/online_hub).
+hub_title: "Przygoda online"
+hub.versus: "Walki 1 na 1"
 hub.versus_hint: "Walcz z innym graczem."
 hub.rooms: "Kooperacja / Szukaj pokoi"
 hub.rooms_hint: "Utwórz pokój lub dołącz do jednego."

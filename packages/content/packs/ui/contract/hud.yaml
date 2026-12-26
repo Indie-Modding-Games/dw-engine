@@ -10,6 +10,26 @@ entries:
     value: Boolean
     summary: "Whether the field's status panels are shown."
   - kind: Setting
+    name: "safe_area.left"
+    value: Number
+    unit: px
+    summary: "How far the screen's cut-out or a system bar reaches into the window from the left, in pixels; 0 on a desktop."
+  - kind: Setting
+    name: "safe_area.top"
+    value: Number
+    unit: px
+    summary: "The same from the top."
+  - kind: Setting
+    name: "safe_area.right"
+    value: Number
+    unit: px
+    summary: "The same from the right."
+  - kind: Setting
+    name: "safe_area.bottom"
+    value: Number
+    unit: px
+    summary: "The same from the bottom."
+  - kind: Setting
     name: "hud.clock.year"
     value: Number
     summary: "The year of the game clock."

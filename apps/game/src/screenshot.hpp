@@ -15,6 +15,10 @@ core::Result<void> writeScreenshot(rhi::CapturedImage captured, const std::files
 core::Result<void> writeCapturedFrame(core::Result<rhi::CapturedImage> captured,
                                       const std::filesystem::path& path);
 
+// How much of a frame, 0 to 1, has its commonest colour. A shot of a map that was not drawn is
+// nearly all one.
+[[nodiscard]] float commonestShare(const rhi::CapturedImage& captured);
+
 // The local time now: the names of screenshots and bug reports, and the title's hour.
 [[nodiscard]] std::tm localNow();
 

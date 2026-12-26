@@ -1,5 +1,6 @@
 #include <AssetsContentCheck.hpp>
 #include <AssetsImage.hpp>
+#include <AssetsMapAmbience.hpp>
 #include <AssetsMapPatch.hpp>
 #include <AssetsMediaHeaders.hpp>
 #include <AssetsMessages.hpp>
@@ -9,6 +10,7 @@
 #include <AssetsSound.hpp>
 #include <AssetsTableKinds.hpp>
 #include <AssetsTexture.hpp>
+#include <AssetsWebp.hpp>
 #include <ContentId.hpp>
 #include <CoreParallel.hpp>
 #include <CoreYaml.hpp>
@@ -18,6 +20,9 @@
 #include <ItemEffectTable.hpp>
 #include <ItemTable.hpp>
 #include <MapDocument.hpp>
+#include <MapImages.hpp>
+#include <MapLayerImages.hpp>
+#include <MapLayers.hpp>
 #include <MapTable.hpp>
 #include <ModelData.hpp>
 #include <MoveTable.hpp>
@@ -34,6 +39,8 @@
 #include <span>
 #include <utility>
 #include <vector>
+
+#include "map/MapFiguresOf.hpp"
 
 namespace dwe::assets {
 
@@ -146,8 +153,9 @@ core::Result<void> openFont(std::span<const std::byte> bytes) {
   return core::fail("not a TrueType or OpenType font");
 }
 
-constexpr std::array<std::pair<std::string_view, Opener>, 19> Openers = {{
+constexpr std::array<std::pair<std::string_view, Opener>, 20> Openers = {{
     {"png", discardValue<decodePng>},
+    {"webp", discardValue<decodeWebp>},
     {"ktx2", checkKtx2},
     {"glb", discardValue<parseModel>},
     {"gltf", discardValue<readModel>},
@@ -170,11 +178,13 @@ constexpr std::array<std::pair<std::string_view, Opener>, 19> Openers = {{
 
 // The YAML documents the game reads with a reader of their own, which is strict about their keys
 // and values.
-constexpr std::array<std::pair<std::string_view, Opener>, 16> DocumentReaders = {{
+constexpr std::array<std::pair<std::string_view, Opener>, 18> DocumentReaders = {{
     {"map/*/data", discardParsed<parseMapDocument>},
     {"map/*/*/data", discardParsed<parseMapDocument>},
     {"map/*/patch", discardParsed<checkMapPatch>},
     {"map/*/*/patch", discardParsed<checkMapPatch>},
+    {"map/*/layers", discardParsed<parseMapLayers>},
+    {"map/*/*/layers", discardParsed<parseMapLayers>},
     {"data/digimon", discardParsed<parseDigimonTable>},
     {"data/raise", discardParsed<parseRaiseTable>},
     {"data/maps", discardParsed<parseMaps>},
@@ -271,6 +281,18 @@ core::Result<void> checkAddedMaps(const VirtualFileSystem& fileSystem, const Ass
                                               contentAssetPath(mapAssetsOf(*map))));
   }
   return {};
+}
+
+// A map that shares another's figures, checked at its own data: only the text of the few that have
+// the key is read again with that map.
+core::Result<void> checkSharedFigures(const VirtualFileSystem& fileSystem, const AssetId& id,
+                                      std::span<const std::byte> bytes) {
+  const std::optional<std::string> mapId = mapIdOfAsset(id);
+  const std::string_view text{reinterpret_cast<const char*>(bytes.data()), bytes.size()};
+  if (!mapId || isMapPatchId(id) || !text.contains(FiguresOfKey)) {
+    return {};
+  }
+  return checkFiguresOf(fileSystem, *mapId);
 }
 
 using ComposedTables = std::vector<std::pair<AssetId, const TableKind*>>;
@@ -377,6 +399,18 @@ std::vector<ContentProblem> checkContent(const VirtualFileSystem& fileSystem,
     if (auto added = checkAddedMaps(fileSystem, id); !added) {
       return ContentProblem{
           .id = id, .file = pathText(source->file), .message = added.error().message};
+    }
+    if (auto ambience = checkAmbience(fileSystem, id); !ambience) {
+      return ContentProblem{
+          .id = id, .file = pathText(source->file), .message = ambience.error().message};
+    }
+    if (auto shared = checkSharedFigures(fileSystem, id, *bytes); !shared) {
+      return ContentProblem{
+          .id = id, .file = pathText(source->file), .message = shared.error().message};
+    }
+    if (auto layered = checkMapLayers(fileSystem, id, MapArt::Classic); !layered) {
+      return ContentProblem{
+          .id = id, .file = pathText(source->file), .message = layered.error().message};
     }
     return std::nullopt;
   };

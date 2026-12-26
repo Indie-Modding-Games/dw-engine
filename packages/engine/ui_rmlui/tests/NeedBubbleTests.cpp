@@ -349,6 +349,21 @@ std::vector<std::string> sharedNeeds(const Ui& ui) {
   return needs;
 }
 
+float iconWidth(const Ui& ui, int slot) {
+  const Ui::Rect box = ui.elementRect("hud", std::format("field-need-bubble-icon-{}", slot))
+                           .value_or(Ui::Rect{.left = 0.0F, .right = 1.0F});
+  return box.right - box.left;
+}
+
+// The game's HUD in one skin with the partner in view.
+struct PartnerHud {
+  explicit PartnerHud(std::string_view skin) : ui{hudUi(content, skin)} { placePartner(*ui, true); }
+
+  Content content;
+  std::unique_ptr<Ui> ui;
+  input::InputState input{input::defaultActionMap()};
+};
+
 } // namespace
 
 TEST_CASE("the chosen need bubble style draws one shared bubble in every skin, most urgent first") {
@@ -356,10 +371,9 @@ TEST_CASE("the chosen need bubble style draws one shared bubble in every skin, m
   // one element styled by ui/hud/need_bubble.rcss alone, shown instead of the skin's own bubble.
   for (const std::string_view skin : {"original", "pixel", "devvago", "modern"}) {
     CAPTURE(skin);
-    Content content;
-    auto ui = hudUi(content, skin);
-    input::InputState input{input::defaultActionMap()};
-    placePartner(*ui, true);
+    PartnerHud hud{skin};
+    auto& ui = hud.ui;
+    auto& input = hud.input;
     setFieldUrgency(*ui, {3, 0, 1, 2, 0, 0});
     setFieldNeeds(*ui, true, false, false);
     // Nothing chosen: the default style, one need in the round balloon.
@@ -382,6 +396,10 @@ TEST_CASE("the chosen need bubble style draws one shared bubble in every skin, m
       CHECK_FALSE(ui->elementHasClass("hud", "field-need-bubble-slot-0", "small"));
       CHECK(ui->elementHasClass("hud", "field-need-bubble-slot-1", "small") ==
             (style != "tidy_pill"));
+      // Small by size, not by a transform: a transformed sprite does not snap to whole pixels and
+      // draws a line of its neighbour in the sheet.
+      const float shrunk = iconWidth(*ui, 1) / iconWidth(*ui, 0);
+      CHECK(shrunk == doctest::Approx(style == "tidy_pill" ? 1.0 : 2.0 / 3.0).epsilon(0.03));
       for (const std::string_view other : {"tidy_pill", "balloon_chips", "thought_cloud"}) {
         if (other != style) {
           CHECK_FALSE(ui->elementHasClass("hud", "field-need-bubble", other));
@@ -406,6 +424,48 @@ TEST_CASE("the chosen need bubble style draws one shared bubble in every skin, m
     ui->tick(input, 0.3);
     CHECK_FALSE(ui->elementHasClass("hud", "field-need-bubble", "shown"));
     CHECK_FALSE(ui->elementHasClass("hud", "field-need-bubble", "closing"));
+  }
+}
+
+namespace {
+
+// How many of its pictures the first need of the shared bubble shows over 45 of its frames.
+std::size_t stepsPlayed(Ui& ui, input::InputState& input) {
+  std::set<int> seen;
+  for (int tick = 0; tick < 45 * 8; ++tick) {
+    if (tick % 8 == 0) {
+      ui.tick(input, 0.05);
+    }
+    if (ui.elementHasClass("hud", "field-need-bubble-icon-0", std::format("step-{}", tick % 8))) {
+      seen.insert(tick % 8);
+    }
+  }
+  return seen.size();
+}
+
+} // namespace
+
+TEST_CASE("every need keeps moving in the shared bubble styles, in every skin") {
+  // The original's pictures on its frames (bubble.c: renderConditionBubble), as the steps of
+  // ui/hud/need_bubble.rcss: a need drawn as a still picture is the testers' report of 2026-12-23.
+  for (const std::string_view skin : {"original", "pixel", "devvago", "modern"}) {
+    CAPTURE(skin);
+    PartnerHud hud{skin};
+    auto& ui = hud.ui;
+    auto& input = hud.input;
+    for (int need = 0; need < 6; ++need) {
+      CAPTURE(need);
+      setFieldNeeds(*ui, need == 0, need == 1, need == 2, need == 3, need == 4, need == 5);
+      CHECK(stepsPlayed(*ui, input) >= 2);
+    }
+    // Two needs at once move each at its own pace.
+    setFieldUrgency(*ui, {1, 0, 0, 0, 0, 0});
+    setFieldNeeds(*ui, true, false, true);
+    CHECK(ui->elementHasClass("hud", "field-need-bubble-icon-0", "step-0"));
+    CHECK(ui->elementHasClass("hud", "field-need-bubble-icon-1", "step-0"));
+    ui->tick(input, 0.46);
+    CHECK(ui->elementHasClass("hud", "field-need-bubble-icon-0", "step-4"));
+    CHECK(ui->elementHasClass("hud", "field-need-bubble-icon-1", "step-2"));
   }
 }
 

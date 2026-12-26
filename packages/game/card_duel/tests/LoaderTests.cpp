@@ -86,6 +86,14 @@ TEST_CASE("the card list reads each kind with its fields and effect script") {
   CHECK((*cards)[2].evolve == EvolveEffect::Devolve);
 }
 
+TEST_CASE("the cards with an English text of the game's own are a list of ids") {
+  const auto cards = parseOwnEnglishCards("own_english: [1, 0]\n");
+  REQUIRE(cards);
+  CHECK(*cards == std::vector<CardId>{1, 0});
+  CHECK_FALSE(parseOwnEnglishCards("own_english: [first]\n"));
+  CHECK_FALSE(parseOwnEnglishCards("cards: [1]\n"));
+}
+
 TEST_CASE("a card of an unknown kind or with a level out of range is an error") {
   CHECK_FALSE(parseDuelCards("cards:\n  - id: 0\n    kind: spell\n    reward_rank: 0\n"));
   std::string badLevel{Cards};

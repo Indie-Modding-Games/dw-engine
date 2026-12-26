@@ -63,6 +63,7 @@ banner_shape: |-
   #####..##..##...##...##..##.#####.#####.##..##
 charge: "¡Carga el golpe final!"
 charge_hint: "Pulsa una y otra vez"
+prompt.choose: "Elegir"
 prompt.command: "Dar la orden"
 prompt.bag: "Objetos"
 prompt.cheer: "Animar"

@@ -129,6 +129,71 @@ struct MapExitPatch {
   bool baseRights = false;
 };
 
+// How a script's turn moves one of the map's doors (MapDoorSet), in the original's units: what a
+// pack gives a door whose model the original never turns.
+struct MapDoorTurn {
+  // Hinge: round its own upright axis, 4096 a full turn. Lift: up. SlideX, SlideZ: along the
+  // ground.
+  enum class Movement : std::uint8_t { Hinge, Lift, SlideX, SlideZ };
+  std::int32_t index = 0;
+  Movement movement = Movement::Hinge;
+  // How far one turn toward 1 takes it; toward -1, the other way.
+  std::int32_t amount = 0;
+};
+
+// How a player moves a figure by leaning on it (apps/docs/formats/maps.md#pushing-a-figure).
+struct MapFigurePush {
+  // The steps it takes, x and z in the map's units; the one the player leans along is taken. None:
+  // it is not pushed.
+  std::vector<glm::ivec2> steps;
+  // The section of the map's script that runs once a push has landed; 0 none.
+  std::int32_t section = 0;
+};
+
+// How a player sits on a figure and moves it from there
+// (apps/docs/formats/maps.md#riding-a-figure).
+struct MapFigureRide {
+  // Where he sits, from the figure's foot and turning with it, in the original's axes and units.
+  glm::ivec3 seat{};
+  // The clip he plays up there; none: he stands.
+  std::optional<std::uint32_t> clip;
+  // Where he can take it, x and z in the map's units from where it stands.
+  std::vector<glm::ivec2> steps;
+  // The asset ids of what is drawn where it could go, and where it would go now.
+  std::string mark;
+  std::string chosen;
+  // The section of the map's script that runs once it has landed; 0 none.
+  std::int32_t section = 0;
+};
+
+// A solid thing with a model of its own that stands on the map and can be moved
+// (apps/docs/formats/maps.md#figures). Unlike an NPC it is no species and has no slot.
+struct MapFigure {
+  // Its name on the map, for the story and the saves.
+  std::string id;
+  // The asset id of its model.
+  std::string model;
+  // Where it stands and its turn, in the original's axes and units (4096 a turn).
+  glm::ivec3 position{};
+  std::int32_t rotation = 0;
+  // The circle it blocks.
+  std::int32_t radius = 0;
+  // The section of the map's script that runs when the player confirms facing it; 0 none.
+  std::int32_t section = 0;
+  // Units it slides a frame of the original (20 a second).
+  std::int32_t pace = 20;
+  // How high it rises halfway when it moves; 0: it slides on the ground.
+  std::int32_t hop = 0;
+  MapFigurePush push;
+  std::optional<MapFigureRide> ride;
+  // Whether it is where it was left when the map is entered again; otherwise it goes back home.
+  bool stays = false;
+};
+
+// A figure's id as the number the saves and the co-op messages carry: the same on every machine
+// and in every version.
+[[nodiscard]] std::int32_t figureKeyOf(std::string_view id);
+
 // An NPC record (overworld.c: loadMapDigimon), raw.
 struct MapNpc {
   std::int32_t typeId = 0;
@@ -264,6 +329,11 @@ struct MapDocument {
   std::vector<MapWarp> warps;
   std::int32_t digimonCount = 0;
   std::vector<MapNpc> npcs;
+  std::vector<MapFigure> figures;
+  // The map whose figures these are (`figures_of`), for two maps that are one place, such as by day
+  // and by night: they are the same figures, so one moved on either has moved on both. Empty for
+  // its own; loadMapDocument fills `figures` with that map's.
+  std::string figuresOf;
   MapCollision collision;
   // The map whose backgrounds and textures this one uses (`assets_from`), for a map a pack adds as
   // a copy of another without copying its images; empty for its own.
@@ -273,6 +343,8 @@ struct MapDocument {
   std::vector<std::string> patches;
   // The exits those patches changed, by exit.
   std::vector<MapExitPatch> patchedExits;
+  // The turns those patches give the map's doors, by door.
+  std::vector<MapDoorTurn> doorTurns;
 
   // The exit with this number, or nullptr.
   [[nodiscard]] const MapWarp* warp(std::int32_t exit) const;
@@ -298,8 +370,13 @@ MapAssetIds findMapAssets(const VirtualFileSystem& vfs, std::string_view mapId);
 // The map whose folder has a map's backgrounds and textures: its `assets_from`, else itself.
 [[nodiscard]] std::string_view mapAssetsOf(const MapDocument& document);
 
+// The map a map's figures belong to, under which their places are kept: its `figures_of`, else
+// itself.
+[[nodiscard]] std::string_view figuresMapOf(const MapDocument& document);
+
 // Reads and parses a map's data from the virtual file system, applies the packs' patches to it
-// (map_patch.hpp) and fills in its id and assets (those of its `assets_from` map when it has one).
+// (map_patch.hpp) and fills in its id and assets (those of its `assets_from` map when it has one)
+// and the figures of its `figures_of` map (none when that one does not load).
 core::Result<MapDocument> loadMapDocument(const VirtualFileSystem& vfs, std::string_view mapId);
 
 // --- World space
@@ -336,6 +413,9 @@ glm::vec3 collisionCellMin(CollisionCell cell);
 
 // The world-space centre of a cell, at height 0.
 glm::vec3 collisionCellCenter(CollisionCell cell);
+
+// The cells a circle covers: those with their centre inside, and always the one under its own.
+[[nodiscard]] std::vector<CollisionCell> cellsUnder(glm::vec3 centre, float radius);
 
 // The yaw in radians of an original Y rotation (4096 per turn). The original's Y axis points down,
 // so the yaw turns the other way: yaw = -rotation * 2 pi / 4096. At yaw 0 a character faces world

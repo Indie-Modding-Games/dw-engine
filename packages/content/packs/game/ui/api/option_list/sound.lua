@@ -23,6 +23,16 @@ option_list.sound = {
     tab = "sound",
     help = "pause_menu.help.effects_volume",
   },
+  -- Nature volume: the field's ambience (birds, water, wind; apps/docs/modules/game/ambience.md),
+  -- the same steps, 7 by default so it stays under the music.
+  {
+    name = "nature_volume",
+    label = "pause_menu.nature_volume",
+    range = { 0, 10 },
+    default = 7,
+    tab = "sound",
+    help = "pause_menu.help.nature_volume",
+  },
   -- Continuous music: a map whose song is the one playing lets it go on (on by default; off plays
   -- every map's song from its start, as the original).
   {
@@ -32,6 +42,7 @@ option_list.sound = {
     tab = "sound",
     help = "pause_menu.help.continuous_music",
     original = false,
+    developer = true,
   },
   -- Reverb: the sound chip's reverb on the tones that ask for it, as the original sets it at boot
   -- (on by default; off plays every sound dry).
@@ -42,5 +53,6 @@ option_list.sound = {
     tab = "sound",
     help = "pause_menu.help.reverb",
     original = true,
+    developer = true,
   },
 }

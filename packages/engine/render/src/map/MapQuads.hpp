@@ -81,6 +81,10 @@ struct MapRun {
   std::uint32_t count;
 };
 
+// The runs of a draw: every one in its order, only the solid ones, or only the see-through ones,
+// which leave no depth and so go after whatever may lie behind them.
+enum class RunPart : std::uint8_t { Whole, Solid, SeeThrough };
+
 // The corners of a rectangle of the background at a view depth, in clip space.
 std::array<glm::vec4, 4> backgroundCorners(const MapCamera& camera, glm::vec2 min, glm::vec2 max,
                                            float depth);
@@ -105,8 +109,9 @@ public:
   // Copies the vertices to this frame's upload memory; nothing, logged once, when there is no
   // room.
   [[nodiscard]] std::optional<rhi::UploadAllocation> upload(DrawContext& context);
-  // Draws every run with its pipeline and texel filter.
-  void drawRuns(rhi::CommandList& commands, const MapPipelines& pipelines, MapPush push) const;
+  // Draws the runs of a part with their pipeline and texel filter.
+  void drawRuns(rhi::CommandList& commands, const MapPipelines& pipelines, MapPush push,
+                RunPart part = RunPart::Whole) const;
 
 private:
   void addToRun(assets::SpriteBlend blend, TexelFilter texels, std::uint32_t first);

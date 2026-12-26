@@ -3,6 +3,7 @@
 #include <BattleRegistry.hpp>
 #include <BirdTransport.hpp>
 #include <CalendarAdapter.hpp>
+#include <CardDecks.hpp>
 #include <CardDuelAdapter.hpp>
 #include <CardMarket.hpp>
 #include <CardShop.hpp>
@@ -39,6 +40,7 @@
 #include <ShopJobAdapter.hpp>
 #include <SpeciesExtra.hpp>
 #include <StoryAdapter.hpp>
+#include <StoryFigures.hpp>
 #include <StoryGameOrders.hpp>
 #include <StoryPackState.hpp>
 #include <StoryReservations.hpp>
@@ -294,6 +296,7 @@ void listArena(GameSystems& game, const assets::VirtualFileSystem& files,
   game.world.storyOrders->attachPoop(raising.poop);
   // After the story, whose digimon table and new game they read.
   warnStoryClaimOverlaps(files);
+  game.world.figures = add(game, std::make_unique<StoryFigures>());
   auto* packState = add(game, std::make_unique<StoryPackState>());
   game.world.city = add(game, std::make_unique<CityAdapter>(story));
   game.world.city->attachPackState(packState);
@@ -346,6 +349,7 @@ void listExtras(GameSystems& game, const assets::VirtualFileSystem& files) {
       add(game, std::make_unique<CardDuelAdapter>(CardDuelAdapterDesc{
                     .files = &files, .story = game.world.story, .inventory = raising.inventory}));
   game.world.scenes->setup().attachCardDuel(game.services.cardDuel);
+  game.services.cardDecks = add(game, std::make_unique<CardDecks>(game.services.cardDuel));
   game.services.cardMarket =
       add(game, std::make_unique<CardMarket>(CardMarketDesc{.duels = game.services.cardDuel,
                                                             .cards = raising.cards,

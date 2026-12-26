@@ -33,6 +33,17 @@ for position, option in ipairs({
       return ui.layout == nil or ui.layout("icons", "pause_menu") ~= "original"
     end,
   },
+  -- Island sounds: the original's maps have nature sound too (on by default; off, they sound as the
+  -- original's; the new maps keep theirs).
+  {
+    name = "island_nature",
+    label = "pause_menu.island_nature",
+    default = true,
+    tab = "game",
+    help = "pause_menu.help.island_nature",
+    original = false,
+    styles = { classic = false, retail = true },
+  },
   -- Weather effects: the field's weather changes battles, care, fishing, crops and spawns (on by
   -- default; off, the weather is only a look, as the original has none).
   {

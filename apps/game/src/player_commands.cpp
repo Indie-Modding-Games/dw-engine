@@ -35,8 +35,8 @@ void LocalController::sample(const input::InputState& input, const WalkOrder& wa
                     .cancelDown = input.isDown("cancel"),
                     .menuPressed = input.wasPressed("menu"),
                     .menuDown = input.isDown("menu"),
-                    .upPressed = input.wasPressed("move_up"),
-                    .downPressed = input.wasPressed("move_down")};
+                    .upPressed = input.wasPressed("move_up") || input.wasPressed("cross_up"),
+                    .downPressed = input.wasPressed("move_down") || input.wasPressed("cross_down")};
   pending_ = commands;
 }
 

@@ -1,79 +1,94 @@
-# dwe (Digimon World 1 Engine)
+# dw-engine
 
-**Play a classic late-1990s creature-raising RPG on a modern PC, from your own disc, with online play and mods.**
+**The engine behind a classic late-1990s creature-raising RPG, rewritten in C++26 to play it on today's computers and
+phones, from your own disc.**
 
 [![Latest release](https://img.shields.io/github/v/release/Indie-Modding-Games/dw-engine?label=latest%20release)](https://github.com/Indie-Modding-Games/dw-engine/releases/latest)
 [![Discord](https://img.shields.io/badge/discord-join-5865F2)](https://discord.gg/MyJ2tMvZym)
-[![Docs](https://img.shields.io/badge/docs-online-2f855a)](https://indie-modding-games.github.io/dw-engine/)
 [![License: MIT](https://img.shields.io/github/license/Indie-Modding-Games/dw-engine)](LICENSE)
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/Indie-Modding-Games/dw-engine/bb1f653547528de798cfee205558278092851b40/launcher.png" alt="The dwe launcher" width="800">
-</p>
+### Documentation: [English](https://indie-modding-games.github.io/dw-engine/) · [Español](https://indie-modding-games.github.io/dw-engine/es/)
 
-dwe is a native C++26 reimplementation of the game, built for PC and modding. It keeps the original game's look and
-behavior on a new engine, with editable content packs and Lua scripting. The whole original story is playable from the
-title screen to the credits; the project is in preview, on its way to 1.0.0. `dwe` is a working name.
+**Just want to play?** Go to [project-folder.com](https://project-folder.com/): it says what to download and how to
+start. This page is for people who come to the code.
 
-No original assets, code or data are distributed. Each player supplies their own disc, and the `dwx` tool converts
-it locally. See the [asset policy](https://indie-modding-games.github.io/dw-engine/legal/assets). This is an
-independent project, unaffiliated with and not endorsed by the original rights holders.
+## What it does today
 
-## Play in 3 steps
+The whole original story plays from the title screen to the credits. The project is in preview (0.9), on its way to
+1.0.0. On top of the original there is:
 
-1. **Download the launcher** from the [releases](https://github.com/Indie-Modding-Games/dw-engine/releases) page.
-2. **Pick your own disc.** The launcher reads it on your computer; nothing is uploaded.
-3. **Play.** The launcher installs the game and keeps it up to date.
+- **Your choice of game.** Each new save is either the original game, rules and all, or the version with everything we
+  added.
+- **Card duels**, against the computer, with packs to open and a builder for your own decks. They are an expansion that
+  reads your own disc of the card game.
+- **A new world map** with zoom, and weather that changes battles and who you meet.
+- **Maps that move and sound**: water, clouds and lights in the maps drawn in layers, and birds, wind and waves around
+  you.
+- **Online** versus and co-op for up to four players.
+- **Four looks** for the menus, from the original to a modern one, and **27 languages**.
+- **Mods**: packs with maps, species, stories and rules, and Lua scripts
+  ([how to make one](https://indie-modding-games.github.io/dw-engine/modding/)).
 
-Details: [Linux beta](https://indie-modding-games.github.io/dw-engine/guides/beta-linux),
-[Windows and macOS beta](https://indie-modding-games.github.io/dw-engine/guides/beta-windows-macos).
+It runs on Linux, Windows, macOS and Android 13 or later, with Vulkan 1.3. On a computer with an older graphics card it
+falls back to Vulkan 1.2.
 
-## What you get
+No original art, code or data is in this repository. Every player brings their own disc and the `dwx` tool converts it
+on their computer ([asset policy](https://indie-modding-games.github.io/dw-engine/legal/assets)). This is an
+independent project, not affiliated with or endorsed by the original rights holders.
 
-- The whole original story, from the title screen to the credits.
-- Twenty-seven languages: English, Spanish, Portuguese (Brazil and Portugal), French, German, Italian, Catalan, Dutch,
-  Polish, Turkish, Greek, Serbian, Russian, Ukrainian, Chinese (simplified and traditional), Korean, Japanese,
-  Vietnamese, Indonesian, Malay, Filipino, Swedish, Danish, Norwegian and Finnish.
-- Four interface skins, from the original look to a modern one.
-- Online versus and online co-op for up to four players.
-- Optional improvements on top of the original game, such as extra graphics settings and a reworked shop job that can
-  be switched back to the original.
-- Mod packs with content and Lua scripts; see the
-  [modding docs](https://indie-modding-games.github.io/dw-engine/modding/).
-- Linux, Windows and macOS, plus an Android app.
+## Build it
 
-## Community
-
-Join the [Discord](https://discord.gg/MyJ2tMvZym) to ask for help, share your games and follow the project.
-
-To report a bug, press **F12** in the game: it saves a report with a screenshot and the game state
-([how it works](https://indie-modding-games.github.io/dw-engine/getting-started/play#report-a-bug)). Send it on the
-Discord or open an [issue](https://github.com/Indie-Modding-Games/dw-engine/issues) with the report attached.
-
-## Develop
-
-On Linux with Git, Docker and a Vulkan 1.3 driver:
+You need Linux, Git, Docker and a graphics driver with Vulkan 1.3; everything else is inside the container.
 
 ```bash
-packages/tooling/dev.sh image && packages/tooling/dev.sh configure && packages/tooling/dev.sh build
+git clone https://github.com/Indie-Modding-Games/dw-engine.git && cd dw-engine
+git submodule update --init          # the menus, packages/ui_classic
+packages/tooling/dev.sh image        # the build container, once
+packages/tooling/dev.sh configure    # the first time it builds the libraries too: it takes a while
+packages/tooling/dev.sh build
 packages/tooling/dev.sh run --content /path/to/extracted-content
 ```
 
-[Setup](https://indie-modding-games.github.io/dw-engine/getting-started/setup) and
-[running the game](https://indie-modding-games.github.io/dw-engine/getting-started/play) explain the environment and
-how to extract your disc.
+[Setting up](https://indie-modding-games.github.io/dw-engine/getting-started/setup) goes step by step, and
+[running the game](https://indie-modding-games.github.io/dw-engine/getting-started/play) shows how to extract your disc.
 
-The launcher, the map editor and the versus signaling server live in their own repositories:
-[dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher), [dw-mapper](https://github.com/Indie-Modding-Games/dw-mapper)
-and [dw-signal](https://github.com/Indie-Modding-Games/dw-signal).
+## What is in each folder
 
-## Documentation
+| Folder | What it is |
+| --- | --- |
+| `apps/game` | The game program |
+| `apps/dwx` | The tool that reads your disc and turns it into open files |
+| `apps/sim` | Balance simulations, without a window |
+| `apps/docs` | The documentation |
+| `packages/engine` | The engine: drawing, sound, input, scripts, network |
+| `packages/game` | The rules of the game: raising, battle, story, fishing, cards... |
+| `packages/content` | Our own data: packs, texts, translations and their schemas |
+| `packages/testing` | Routes that play the game by themselves, and what the tests share |
+| `packages/tooling` | `dev.sh`, the checks and the packaging |
+| `vendors` | Third-party code |
 
-The documentation (in English and Spanish) is at <https://indie-modding-games.github.io/dw-engine/>: architecture,
-modules, formats, guides and the [roadmap](https://indie-modding-games.github.io/dw-engine/roadmap). To contribute,
-read [how to contribute](https://indie-modding-games.github.io/dw-engine/contributing).
+[The full layout](https://indie-modding-games.github.io/dw-engine/architecture/repository-layout) explains the rest.
+
+## The other repositories
+
+| Repository | What it is |
+| --- | --- |
+| [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher) | The launcher: reads the disc, installs the game and keeps it up to date |
+| [dw-ui-classic](https://github.com/Indie-Modding-Games/dw-ui-classic) | The menus and the HUD, in their four looks |
+| [dw-ui-modern](https://github.com/Indie-Modding-Games/dw-ui-modern) | A second interface, written in React; still on its way |
+| [dw-android](https://github.com/Indie-Modding-Games/dw-android) | The game built for Android |
+| [dw-mapper](https://github.com/Indie-Modding-Games/dw-mapper) | The map editor |
+| [dw-signal](https://github.com/Indie-Modding-Games/dw-signal) | The small server that introduces the players of an online game |
+
+## Help and bugs
+
+Come to the [Discord](https://discord.gg/MyJ2tMvZym) to ask, share or follow along. If something breaks, press **F12**
+in the game: it saves a report with a picture and the state of the game. Send it there or in an
+[issue](https://github.com/Indie-Modding-Games/dw-engine/issues).
+
+Want to change something? Start with
+[how to contribute](https://indie-modding-games.github.io/dw-engine/contributing).
 
 ## License
 
-The code is released under the [MIT License](LICENSE). Third-party dependencies keep their own licenses; original
-game content is governed by the [asset policy](https://indie-modding-games.github.io/dw-engine/legal/assets).
+[MIT](LICENSE). Third-party libraries keep their own licenses.

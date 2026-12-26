@@ -71,6 +71,12 @@ core::Result<void> NpcOrders::setAutotalk(std::int64_t entity, std::int64_t enab
   return {};
 }
 
+void NpcOrders::named(std::int64_t character) {
+  if (character < FirstSystemOwner && !isCharacter(character) && character >= 0) {
+    npcs_->bringBack(character);
+  }
+}
+
 void NpcOrders::holdOwner(std::int64_t owner) {
   if (owner >= FirstSystemOwner || isCharacter(owner) || owner < 0) {
     return;

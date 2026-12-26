@@ -185,6 +185,7 @@ TEST_CASE("the game pack ships the two variants, Classic Enhanced first, and Fol
                                {.option = "battle_bits", .value = "x1"},
                                {.option = "fair_trades", .value = "false"},
                                {.option = "roaming_rare_chance", .value = "original"},
+                               {.option = "island_nature", .value = "false"},
                                {.option = "need_bubble_style", .value = "classic"}});
   CHECK_FALSE(classic.randomizer);
   const GameMode* folder = catalog.defaultMode();

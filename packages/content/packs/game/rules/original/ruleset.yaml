@@ -58,6 +58,7 @@ sections:
   - tournament
   - curling
   - shop_job
+  - card_deck
   - card_duel
   - card_market
   - poop_care

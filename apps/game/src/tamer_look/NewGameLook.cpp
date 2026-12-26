@@ -12,7 +12,7 @@ bool NewGameLook::waiting() {
     if (book && !book->parts.empty()) {
       choice_.emplace();
       publishTamerLook(*ui_, *book, *choice_);
-      ui_->show(TamerLookDocument);
+      ui_->show(TamerLookDocument, true);
     }
   }
   return choice_ && !done_;

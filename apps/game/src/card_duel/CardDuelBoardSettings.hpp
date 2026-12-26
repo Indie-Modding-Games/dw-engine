@@ -2,6 +2,8 @@
 
 #include <ScreenSettings.hpp>
 
+#include <array>
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <string_view>
@@ -13,6 +15,12 @@ namespace dwe::app {
 
 void addSetting(screens::ScreenSettings& out, std::string name, double value);
 void addTextSetting(screens::ScreenSettings& out, std::string name, std::string_view value);
+
+// The name the UI knows an enum's value by.
+template <std::size_t Size, class Value>
+std::string_view nameOf(const std::array<std::string_view, Size>& names, Value value) {
+  return names.at(static_cast<std::size_t>(value));
+}
 
 // A card's face under `prefix`: its id (.card, -1 for none) and, for a card, .kind, .picture,
 // .level, .specialty, .hp, .points, .cost, .attack.<k>, .cross and .effect.

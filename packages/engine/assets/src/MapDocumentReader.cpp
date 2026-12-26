@@ -1,3 +1,4 @@
+#include <AssetsMessages.hpp>
 #include <CoreYaml.hpp>
 #include <MapDocument.hpp>
 #include <YamlReader.hpp>
@@ -8,6 +9,8 @@
 #include <system_error>
 #include <utility>
 
+#include "map/MapFigures.hpp"
+#include "map/MapFiguresOf.hpp"
 #include "map_document_reader.hpp"
 
 namespace dwe::assets {
@@ -236,6 +239,19 @@ MapNpc readNpc(YamlReader& reader, const YamlNode& node) {
   return npc;
 }
 
+// The id of another map under an optional key, or empty.
+std::string readOtherMap(YamlReader& reader, const YamlNode& root, std::string_view key) {
+  const YamlNode* node = root.find(key);
+  if (node == nullptr) {
+    return {};
+  }
+  std::string map = reader.text(*node);
+  if (reader.ok() && !mapDataId(map)) {
+    reader.fail(*node, std::format("'{}' is not a map id", map));
+  }
+  return map;
+}
+
 } // namespace
 
 glm::ivec3 readMapVector(YamlReader& reader, const YamlNode& node) {
@@ -252,7 +268,7 @@ core::Result<MapDocument> readMapDocument(const YamlNode& root) {
   if (!reader.expectKeys(root, "the map data",
                          {"camera", "lights", "ambient", "regions", "tiles", "images", "objects",
                           "warps", "digimon_count", "npcs", "collision"},
-                         {AssetsFromKey})) {
+                         {AssetsFromKey, FiguresKey, FiguresOfKey})) {
     return std::unexpected{reader.error("map data")};
   }
   MapDocument document;
@@ -268,12 +284,13 @@ core::Result<MapDocument> readMapDocument(const YamlNode& root) {
   for (const YamlNode& item : reader.sequence(reader.field(root, "npcs"), "npcs")) {
     document.npcs.push_back(readNpc(reader, item));
   }
+  document.figures = readMapFigures(reader, root);
   document.collision = readMapCollision(reader, reader.field(root, "collision"));
-  if (const YamlNode* assetsFrom = root.find(AssetsFromKey); assetsFrom != nullptr) {
-    document.assetsFrom = reader.text(*assetsFrom);
-    if (reader.ok() && !mapDataId(document.assetsFrom)) {
-      reader.fail(*assetsFrom, std::format("'{}' is not a map id", document.assetsFrom));
-    }
+  document.assetsFrom = readOtherMap(reader, root, AssetsFromKey);
+  document.figuresOf = readOtherMap(reader, root, FiguresOfKey);
+  if (reader.ok() && !document.figuresOf.empty() && root.find(FiguresKey) != nullptr) {
+    reader.fail(*root.find(FiguresKey),
+                messages::formatMessage(messages::FiguresOfBoth, document.figuresOf));
   }
   return reader.finish(std::move(document), "map data");
 }

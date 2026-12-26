@@ -32,12 +32,17 @@ inline constexpr int DefaultFrames = 600;
 // More than the ruleset's autosave window (rules/original/save.yaml: coalesce_seconds).
 inline constexpr int AutosaveFrames = 200;
 
+// Makes one more system of the game, which ticks before the story.
+using ExtraSystem = std::unique_ptr<dwe::session::SessionSystem> (*)(
+    const dwe::assets::VirtualFileSystem& files, dwe::session::StoryAdapter& story);
+
 class StageRig {
 public:
   // A new game on `files`, with these species (nullptr: the ruleset's), at the story lock's
   // `stage`.
   StageRig(const dwe::assets::VirtualFileSystem& files, std::string_view stage,
-           std::shared_ptr<const dwe::game::partner::SpeciesTable> species) {
+           std::shared_ptr<const dwe::game::partner::SpeciesTable> species,
+           ExtraSystem extra = nullptr) {
     auto adapter = std::make_unique<dwe::session::StoryAdapter>(
         dwe::session::StoryAdapterDesc{.files = &files});
     adapter->setStoryStage(std::string{stage});
@@ -47,6 +52,9 @@ public:
         std::make_unique<dwe::session::StoryScenes>(dwe::session::StoryScenesDesc{.story = story_});
     scenes_ = scenes.get();
     std::vector<std::unique_ptr<dwe::session::SessionSystem>> systems;
+    if (extra != nullptr) {
+      systems.push_back(extra(files, *story_));
+    }
     systems.push_back(std::move(adapter));
     systems.push_back(std::move(scenes));
     startGame(files, std::move(species), std::move(systems));
@@ -116,6 +124,9 @@ public:
     return dwe::session::StoryLock{*rules, stage};
   }
 
+protected:
+  std::unique_ptr<StoryMapCast> cast_;
+
 private:
   void startGame(const dwe::assets::VirtualFileSystem& files,
                  std::shared_ptr<const dwe::game::partner::SpeciesTable> species,
@@ -136,7 +147,6 @@ private:
     app_.answer(*story_, *scenes_, *session_);
   }
 
-  std::unique_ptr<StoryMapCast> cast_;
   dwe::game::save::MemorySaveStorage storage_;
   std::unique_ptr<dwe::session::GameSession> session_;
   dwe::session::StoryAdapter* story_ = nullptr;

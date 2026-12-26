@@ -454,3 +454,36 @@ TEST_CASE("the roster says who fights, and moves on only when that changes (#450
   authority.setFighting(9, true);
   CHECK(authority.roster().players.size() == 2);
 }
+
+TEST_CASE("a seat somebody else has is refused, and its claimer goes back where it stood") {
+  WorldAuthority authority = sessionWithGuest();
+  REQUIRE(authority.accept(GuestPlayerId, stateAt(GuestPlayerId, 3, 100), ms(50)) ==
+          StateVerdict::Accepted);
+  PlayerState claim = stateAt(GuestPlayerId, 6, 200);
+  claim.riding = 7;
+  for (int count = 0; count < 3; ++count) {
+    CHECK_FALSE(authority.correctionDue(GuestPlayerId));
+    CHECK(authority.accept(GuestPlayerId, claim, ms(100), FigureSeatHeld::ByOther) ==
+          StateVerdict::SeatTaken);
+    claim.sequence += 3;
+  }
+  const auto back = authority.correctionDue(GuestPlayerId);
+  REQUIRE(back);
+  CHECK(back->x == 100);
+  CHECK_FALSE(authority.find(GuestPlayerId)->riding);
+}
+
+TEST_CASE("a rider is as far as his figure went, and on foot as far as he can walk") {
+  WorldAuthority authority = sessionWithGuest();
+  PlayerState state = stateAt(GuestPlayerId, 3, 100);
+  state.riding = 7;
+  REQUIRE(authority.accept(GuestPlayerId, state, ms(50)) == StateVerdict::Accepted);
+  state = stateAt(GuestPlayerId, 6, 8000);
+  state.riding = 7;
+  CHECK(authority.accept(GuestPlayerId, state, ms(100)) == StateVerdict::Accepted);
+  state = stateAt(GuestPlayerId, 9, 0);
+  state.riding = 8;
+  CHECK(authority.accept(GuestPlayerId, state, ms(150)) == StateVerdict::TooFar);
+  CHECK(authority.accept(GuestPlayerId, stateAt(GuestPlayerId, 12, 0), ms(200)) ==
+        StateVerdict::TooFar);
+}

@@ -45,7 +45,7 @@ public:
   // Leaving, changing or waiting for a map, a choice, a script, care or an item hold: no player
   // walks.
   [[nodiscard]] bool worldHeld() const;
-  // The tick of the hold on, if any; whether one held the field.
+  // The tick of the hold on, if any, or of the player's ride; whether one held the field.
   bool tick(float seconds, bool wasFollowing);
 
 private:

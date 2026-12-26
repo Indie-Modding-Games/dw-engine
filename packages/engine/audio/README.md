@@ -11,6 +11,7 @@ layer, target `dwe::audio`). Documentation: [modules/engine/audio](https://indie
 - `AudioMixing.hpp`: the mixer's constants, the buses and the volume controls
 - `AudioOutput.hpp`: the `Output` interface, `NullOutput` and `openDeviceOutput` (SDL)
 - `AudioVoice.hpp`: `PlayRequest` and `VoiceId`
+- `AudioWavOutput.hpp`: an output that writes the mix to a WAV file
 - `EffectBank.hpp`: the sound bank that turns sound ids into voices
 - `SoundFont.hpp`: a SoundFont loaded for the music synthesizer
 

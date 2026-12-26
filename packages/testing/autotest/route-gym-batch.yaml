@@ -1,0 +1,26 @@
+name: gym-batch
+# Three gym sessions in a row (the gym_sessions option) with a partner that gets hungry after the
+# first: the batch asks, "yes" runs the other two without asking for the same need again. It used to
+# wait without a word. Start with --new-game --start trai00.
+settings: ../autotest_settings/gym-batch.yaml
+device: keyboard
+timeout: 600
+steps:
+  - wait: {map: trai00, seconds: 2}
+  - script: place("player -506 -2237 2048")
+  - wait: {seconds: 1}
+  - tap: {key: return}
+  - wait: {shown: story_textbox, seconds: 1, timeout: 10}
+  - repeat: {times: 3, steps: [{tap: {key: return}}, {wait: {seconds: 1}}]}
+  - wait: {hidden: story_textbox, timeout: 5}
+  - wait: {shown: dialog, seconds: 0.5, timeout: 240}
+  - expect_setting: {gym.session.count: "1"}
+  - expect_setting: {dialog.text: gym.batch.ask}
+  - expect_setting: {dialog.question: "true"}
+  - screenshot: ask
+  - tap: {key: up}
+  - wait: {seconds: 0.3}
+  - tap: {key: return}
+  - wait: {hidden: dialog, timeout: 5}
+  - wait: {setting: {gym.session.count: "3"}, timeout: 300}
+  - screenshot: third

@@ -31,5 +31,6 @@ Los formatos propios del motor, los que escribe `dwx` para el estado cocinado:
 | Página | Qué cubre | Código |
 |---|---|---|
 | [Archivo `.pak`](pak.md) | Un paquete en un solo fichero: cabecera, tabla de contenidos, SHA-1 por entrada, cómo se monta | `packages/engine/assets` |
+| [Capas de un mapa](map-layers.md) | La imagen terminada de un mapa en capas: horas, lo que tapa a los personajes, piezas que se mueven, lámparas y planos | `packages/engine/assets`, `packages/content/schemas/map_layers.schema.json` |
 | [Texturas KTX2](ktx2.md) | Las texturas UASTC con zstd que escribe `dwx cook`, qué PNG se convierten, los mipmaps y la transcodificación al cargar | `apps/dwx`, `packages/engine/assets` |
 | [Sonido Ogg Opus](opus.md) | El Ogg Opus que escribe `dwx cook` a partir de cada WAV, sus comentarios de bucle y lo que comprueba el lector | `apps/dwx`, `packages/engine/assets` |

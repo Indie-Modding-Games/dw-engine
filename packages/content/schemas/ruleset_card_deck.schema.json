@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ruleset: card_deck",
+  "description": "rules/<id>/card_deck.yaml: the player's own decks (packages/game/card_duel): how many, what a deck needs to duel and how its free places fill by themselves.",
+  "type": "object",
+  "required": ["decks", "name_length", "max_copies", "min_creatures", "auto"],
+  "additionalProperties": false,
+  "properties": {
+    "decks": {"description": "How many decks a save keeps.", "type": "integer", "minimum": 1, "maximum": 9},
+    "name_length": {"description": "The most letters of a deck's name.", "type": "integer", "minimum": 1},
+    "max_copies": {"description": "The copies of a card a deck may have.", "type": "integer", "minimum": 1, "maximum": 30},
+    "min_creatures": {"description": "The creature cards a deck needs.", "type": "integer", "minimum": 0, "maximum": 30},
+    "auto": {
+      "description": "The cards of each kind a deck that fills by itself aims for.",
+      "type": "object",
+      "required": ["levels", "options", "evolves", "types", "copies", "evolve_effects"],
+      "additionalProperties": false,
+      "properties": {
+        "levels": {
+          "type": "object",
+          "required": ["first", "armor", "second", "third"],
+          "additionalProperties": false,
+          "properties": {
+            "first": {"type": "integer", "minimum": 0},
+            "armor": {"type": "integer", "minimum": 0},
+            "second": {"type": "integer", "minimum": 0},
+            "third": {"type": "integer", "minimum": 0}
+          }
+        },
+        "options": {"type": "integer", "minimum": 0},
+        "evolves": {"type": "integer", "minimum": 0},
+        "types": {
+          "description": "The share of each of the deck's types, the most used first.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": {"type": "integer", "minimum": 1}
+        },
+        "copies": {"description": "The copies of a card to take before looking for another.", "type": "integer", "minimum": 1},
+        "evolve_effects": {
+          "description": "The evolve cards to take, by effect.",
+          "type": "array",
+          "items": {"type": "integer", "minimum": 0, "maximum": 7}
+        }
+      }
+    }
+  }
+}

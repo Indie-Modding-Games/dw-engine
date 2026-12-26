@@ -15,8 +15,8 @@ namespace dwe::app {
 // tickItemMenuAmountBox) and leaves; the field and the game time wait meanwhile. In the list, pause
 // (Start) opens the description of the item under the cursor (tickItemMenu,
 // createItemMenuDescriptionBox). The visit is the session's ShopCounter's; this screen closes it
-// when the player leaves. It also publishes what shop extras show (an engine improvement, off
-// unless turned on, which the document applies by itself: the shop_extras setting): the focused
+// when the player leaves. It also publishes what shop extras show (an engine improvement, on
+// unless turned off, which the document applies by itself: the shop_extras setting): the focused
 // item's description under the list, how many of each the bag holds and the money a trade leaves.
 class ShopScreen {
 public:

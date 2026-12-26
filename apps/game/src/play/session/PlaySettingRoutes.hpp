@@ -38,6 +38,7 @@ public:
         on<OptionId::FrameTallPartner>(&S::playOption<OptionId::FrameTallPartner>),
         on<OptionId::AutoPause>(&S::playOption<OptionId::AutoPause>),
         on<OptionId::ReduceFlashes>(&S::playOption<OptionId::ReduceFlashes>),
+        on<OptionId::IslandNature>(&S::playOption<OptionId::IslandNature>),
         on<OptionId::WalkAsRookie>(&S::playOption<OptionId::WalkAsRookie>),
         on<OptionId::StreamEffects>(&S::playOption<OptionId::StreamEffects>),
         on<OptionId::HoldToCancelEvolution>(&S::playOption<OptionId::HoldToCancelEvolution>),

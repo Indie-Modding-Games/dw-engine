@@ -26,6 +26,32 @@ FieldRules chasingRules() {
   return rules;
 }
 
+// A room whose first NPC, script id 7 at (x, 0), chases what it sees within `range`.
+MapDocument chaserMap(float x, std::int32_t range) {
+  MapDocument map = roomMap("gate");
+  const std::size_t slot = addNpc(map, x, 0.0F, 7);
+  map.npcs[slot].followMode = 3;
+  map.npcs[slot].trackingRange = range;
+  return map;
+}
+
+bool spawnChaser(Field& field, bool enemy = true) {
+  return field.npcs().spawn(
+      {.slot = 0, .species = 1, .autotalk = enemy, .model = "npc", .radius = 100.0F});
+}
+
+FieldRules graceRules(float seconds) {
+  FieldRules rules = chasingRules();
+  rules.npc.tracking->arrivalGraceSeconds = seconds;
+  return rules;
+}
+
+// The host at the far wall, out of the chaser's sight, and the guest within it.
+void enterWithGuestInSight(Field& field) {
+  field.enterMapAt(chaserMap(400.0F, 600), at(-1500.0F, 0.0F), at(-1500.0F, 900.0F));
+  REQUIRE(field.actors().guests().add(GuestPlayerId, at(900.0F, 0.0F, Pi)));
+}
+
 } // namespace
 
 TEST_CASE("a script id names the spawned NPC's record when the map has several with it") {
@@ -121,15 +147,69 @@ TEST_CASE(
 TEST_CASE("co-op: an enemy only the guest's spot reaches goes after the guest (#434)") {
   scene::World world;
   Field field{world, chasingRules()};
-  MapDocument map = roomMap("room");
-  const std::size_t slot = addNpc(map, 400.0F, 0.0F, 7);
-  map.npcs[slot].followMode = 3;
-  map.npcs[slot].trackingRange = 600;
-  field.enterMapAt(map, at(-1500.0F, 0.0F), at(-1500.0F, 900.0F));
-  REQUIRE(field.actors().guests().add(GuestPlayerId, at(900.0F, 0.0F, Pi)));
-  REQUIRE(spawnNpc(field, slot));
+  enterWithGuestInSight(field);
+  REQUIRE(spawnNpc(field, 0));
   run(field, 1.0F);
   CHECK(field.npcs().roster().positionOf(7)->x > 600.0F);
+}
+
+TEST_CASE("an enemy notices an arriving player only after the arrival's grace (#579)") {
+  // Overdell's gate: the original's enemies run through the fade in and reach the player the moment
+  // he can move. Only what fights on touch waits: a character that comes to talk does not.
+  for (const bool enemy : {true, false}) {
+    CAPTURE(enemy);
+    scene::World world;
+    const FieldRules rules = graceRules(0.5F);
+    Field field{world, rules};
+    const MapDocument map = chaserMap(640.0F, 800);
+    // Each arrival has its own, from the fade in's end: after a script's map change the player
+    // moves before he sees the map.
+    for (const bool held : {true, false}) {
+      CAPTURE(held);
+      REQUIRE(field.enterMap(map, 0));
+      field.transition().fade().start(rules.transition.fadeInFrames, held);
+      REQUIRE(spawnChaser(field, enemy));
+      const auto enemyAt = [&field] { return field.npcs().roster().positionOf(7)->x; };
+      run(field, 0.5F);
+      CHECK(field.actors().timing().playerFree() != held);
+      for (int ticks = 0; field.transition().fade().coming() && ticks < 120; ++ticks) {
+        field.tick(Tick);
+      }
+      REQUIRE(field.actors().timing().playerFree());
+      run(field, 0.4F);
+      CHECK((enemyAt() == 640.0F) == enemy);
+      run(field, 0.4F);
+      CHECK(enemyAt() < 640.0F);
+    }
+  }
+}
+
+TEST_CASE("touching an enemy during the arrival's grace still starts its fight (#579)") {
+  scene::World world;
+  Field field{world, graceRules(60.0F)};
+  field.enterMapAt(chaserMap(500.0F, 800), at(0.0F, 0.0F), at(-300.0F, 0.0F));
+  REQUIRE(spawnChaser(field));
+  field.actors().host().setInput({.stick = {1.0F, 0.0F}, .run = true});
+  bool touched = false;
+  for (int tick = 0; tick < 120 && !touched; ++tick) {
+    field.tick(Tick);
+    touched = !field.npcs().talk().contacts().empty();
+  }
+  CHECK(touched);
+  CHECK(field.npcs().roster().positionOf(7)->x == 500.0F);
+}
+
+TEST_CASE("co-op: the arrival's grace is each player's own (#579)") {
+  for (const bool arriving : {true, false}) {
+    CAPTURE(arriving);
+    scene::World world;
+    Field field{world, graceRules(0.5F)};
+    enterWithGuestInSight(field);
+    field.actors().guests().setArriving(GuestPlayerId, arriving);
+    REQUIRE(spawnChaser(field));
+    run(field, 1.0F);
+    CHECK((field.npcs().roster().positionOf(7)->x > 500.0F) != arriving);
+  }
 }
 
 TEST_CASE("co-op: a player still stops at an NPC with another player beside it (#438)") {
@@ -228,6 +308,50 @@ TEST_CASE("an NPC a battle took off stays off through a save until the map loads
   loaded.enterMapAt(map, at(0.0F, 0.0F, 0.0F));
   CHECK(loaded.npcs().absences().goneUntilReload().empty());
   REQUIRE(spawnNpc(loaded, beaten));
+}
+
+TEST_CASE("an NPC a battle sent off while it stood by comes back when the story names it (#576)") {
+  scene::World world;
+  Field field{world, originalRules()};
+  MapDocument map = roomMap("room");
+  const std::size_t boss = addNpc(map, 600.0F, 0.0F, 5);
+  const std::size_t beaten = addNpc(map, -600.0F, 0.0F, 6);
+  field.enterMapAt(map, at(0.0F, 0.0F, 0.0F));
+  REQUIRE(spawnNpc(field, boss));
+  REQUIRE(spawnNpc(field, beaten));
+  auto& npcs = field.npcs();
+  // On the map, naming it changes nothing.
+  CHECK_FALSE(npcs.absences().bringBack(5));
+  REQUIRE(npcs.absences().takeOffUntilReload(boss));
+  REQUIRE(npcs.absences().takeOffUntilReload(beaten, dwe::game::field::NpcAbsence::Beaten));
+
+  CHECK(npcs.absences().bringBack(5));
+  CHECK(npcs.roster().positionAt(boss) == std::optional{glm::vec3{600.0F, 0.0F, 0.0F}});
+  CHECK(std::ranges::equal(npcs.absences().goneUntilReload(), std::vector<std::size_t>{beaten}));
+  // The one the player beat stays off, unless the story picks it for a fight.
+  CHECK_FALSE(npcs.absences().bringBack(6));
+  CHECK(npcs.absences().bringBackToFight(6));
+  CHECK(npcs.absences().goneUntilReload().empty());
+
+  // One the story took off the map while it was gone never comes back.
+  REQUIRE(npcs.absences().takeOffUntilReload(boss));
+  CHECK_FALSE(npcs.absences().unload(5));
+  CHECK_FALSE(npcs.absences().bringBackToFight(5));
+}
+
+TEST_CASE("an NPC a loaded save keeps off comes back when the story names it (#576)") {
+  scene::World world;
+  Field field{world, originalRules()};
+  MapDocument map = roomMap("room");
+  const std::size_t boss = addNpc(map, 600.0F, 0.0F, 5);
+  const std::size_t never = addNpc(map, -600.0F, 0.0F, 6);
+  field.enterMapAt(map, at(0.0F, 0.0F, 0.0F));
+  field.npcs().absences().keepOffUntilReload(std::vector<std::size_t>{boss, never});
+  // The map's script spawns only the first; the other is one it no longer puts there.
+  CHECK_FALSE(spawnNpc(field, boss));
+  CHECK(field.npcs().absences().bringBack(5));
+  CHECK(field.npcs().roster().positionAt(boss).has_value());
+  CHECK_FALSE(field.npcs().absences().bringBackToFight(6));
 }
 
 TEST_CASE_FIXTURE(PathNpcField,

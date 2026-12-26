@@ -323,6 +323,21 @@ TEST_CASE("with the seasons off the weather is exactly the one without seasons")
   }
 }
 
+TEST_CASE("a map takes less of the season's petals and leaves, and its colours all the same") {
+  using dwe::game::weather::seasonLookOf;
+  const ClimateRules rules = packRules();
+  const ClimateArea& forest = *rules.areaOf("mayo01", false);
+  for (const Season season : {Season::Spring, Season::Autumn}) {
+    const auto whole = seasonLookOf(rules, forest, season);
+    CHECK(seasonLookOf(rules, forest, season, 1.0F) == whole);
+    const auto none = seasonLookOf(rules, forest, season, 0.0F);
+    CHECK(none.petals == doctest::Approx(0.0F));
+    CHECK(none.leaves == doctest::Approx(0.0F));
+    CHECK(none.grade == whole.grade);
+    CHECK(whole.petals + whole.leaves > 0.0F);
+  }
+}
+
 TEST_CASE("a season's look fades in and out, neutral with nothing to show") {
   using dwe::game::weather::SeasonBlend;
   using dwe::game::weather::SeasonLook;

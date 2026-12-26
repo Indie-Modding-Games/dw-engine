@@ -64,6 +64,7 @@ banner_shape: |-
   .####..######...##...######..####..##..##...##..
 charge: "Laad de finisher op!"
 charge_hint: "Druk herhaaldelijk"
+prompt.choose: "Kiezen"
 prompt.command: "Geef een bevel"
 prompt.bag: "Voorwerpen"
 prompt.cheer: "Aanmoedigen"

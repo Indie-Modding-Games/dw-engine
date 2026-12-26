@@ -45,7 +45,7 @@ public:
     bool enabled = false;
     bool playing = false;
     bool sharedWorld = false;
-    // A pause, a movie or a question holds the frame: the round and the inbox wait.
+    // A pause, a menu, a movie or a question holds the frame: the round and the inbox wait.
     bool held = false;
     double seconds = 0.0;
   };

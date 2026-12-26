@@ -24,7 +24,17 @@ namespace {
 
 // The game pack from the source tree in memory, its English texts and the co-op HUD's document.
 struct CoopHudUi : dwe::app::test::GamePackUi {
-  CoopHudUi() : GamePackUi{"en"} { load(CoopHudDocument, "ui/coop_hud/document"); }
+  CoopHudUi() : GamePackUi{"en", zonesPack, "packs/tests"} {
+    load(CoopHudDocument, "ui/coop_hud/document");
+  }
+
+  // A zone whose name is centred with spaces, as the map banner's are.
+  static void zonesPack(assets::MemoryFileSystem& memory) {
+    memory.addFile("packs/tests/pack.yaml",
+                   "id: tests\nversion: 0.1.0\nlayer: base\npriority: 2\n");
+    memory.addFile("packs/tests/localization/en/test_zones.yaml",
+                   "meadow: \"     North Meadow    \"\n");
+  }
 
   [[nodiscard]] std::string text(std::string_view element) const {
     return ui->elementText(CoopHudDocument, element);
@@ -186,6 +196,71 @@ TEST_CASE("a guest's progress going home is told after the host's leaving, not h
   coop.advance(6.0);
   CHECK(coop.noticeShown());
   coop.advance(2.5);
+  CHECK_FALSE(coop.noticeShown());
+}
+
+TEST_CASE("a co-op notice that can wait comes up once the menu over the field closes") {
+  CoopHudUi hud;
+  CoopHud coop{*hud.ui};
+  coop.hold(true);
+  coop.noticeNext(CoopWentHomeText, Ana);
+  coop.advance(CoopHud::NoticeSeconds * 3.0);
+  CHECK_FALSE(coop.noticeShown());
+  coop.hold(false);
+  coop.advance(0.016);
+  CHECK(coop.noticeShown());
+  coop.advance(CoopHud::NoticeSeconds - 0.5);
+  CHECK(coop.noticeShown());
+  // A menu opened over it hides it, and it comes back for its whole time.
+  coop.hold(true);
+  coop.advance(0.016);
+  hud.ui->update();
+  CHECK_FALSE(hud.shown("notice"));
+  coop.hold(false);
+  coop.advance(0.016);
+  coop.advance(CoopHud::NoticeSeconds - 0.5);
+  hud.ui->update();
+  CHECK(hud.shown("notice"));
+  // One about the link stands over the menu.
+  coop.notice(CoopHostLeftText);
+  coop.hold(true);
+  coop.advance(0.016);
+  CHECK(coop.noticeShown());
+}
+
+TEST_CASE("the co-op HUD names a zone without the spaces of the map banner") {
+  CoopHudUi hud;
+  CoopHud coop{*hud.ui};
+  coop.notice(CoopEnteredZoneText, Ana, CoopHud::NoticeSeconds, "test_zones.meadow");
+  const std::array away{CoopAwayView{.peer = Ana, .zoneKey = "test_zones.meadow"}};
+  coop.showAway(away);
+  hud.ui->update();
+  CHECK(hud.text("notice-text") == "Ana entered North Meadow.");
+  CHECK(hud.text("away-1-zone") == "North Meadow");
+}
+
+TEST_CASE("the co-op notices held by a menu all come up after it, in order") {
+  CoopHudUi hud;
+  CoopHud coop{*hud.ui};
+  coop.noticeNext(CoopCameHomeText, Ana);
+  coop.advance(0.016);
+  coop.hold(true);
+  coop.advance(0.016);
+  coop.noticeNext(CoopEnteredZoneText, Ana);
+  coop.noticeNext(CoopHomeFailedText);
+  // Where Ana went since takes the place of where she was.
+  coop.noticeNext(CoopCameHereText, Ana);
+  coop.advance(CoopHud::NoticeSeconds);
+  CHECK_FALSE(coop.noticeShown());
+  coop.hold(false);
+  for (const std::string_view key : {CoopCameHomeText, CoopCameHereText, CoopHomeFailedText}) {
+    coop.advance(0.016);
+    REQUIRE(coop.noticeShown());
+    CHECK(hud.ui->setting(CoopNoticeTextSetting) == ui::UiValue{std::string{key}});
+    coop.advance(CoopHud::NoticeSeconds - 0.5);
+    CHECK(coop.noticeShown());
+    coop.advance(0.6);
+  }
   CHECK_FALSE(coop.noticeShown());
 }
 

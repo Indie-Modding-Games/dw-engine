@@ -13,10 +13,13 @@
 #include <FieldScriptWarps.hpp>
 #include <LocalizationCatalog.hpp>
 #include <MapDocument.hpp>
+#include <MapLiving.hpp>
+#include <MapRenderer.hpp>
 #include <MapShown.hpp>
 #include <MapTable.hpp>
 #include <ModelRenderer.hpp>
 #include <RenderMapScene.hpp>
+#include <SavedSpot.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <glm/vec3.hpp>
@@ -62,9 +65,22 @@ core::Result<render::MapSceneData> loadScene(FieldCore& core, const std::string&
   if (core.shown.preview) {
     extra = std::span{&core.shown.preview->patch, 1};
   }
-  auto scene = render::loadMapSceneData(*core.files, mapId, extra, core.shown.art);
+  auto read = core.readAhead.take(mapId, core.shown.art);
+  if (!extra.empty()) {
+    read.reset();
+  }
+  if (!read) {
+    core.mapRenderer->living().coming.release();
+  }
+  auto scene =
+      read ? std::move(*read) : render::loadMapSceneData(*core.files, mapId, extra, core.shown.art);
   if (!scene) {
     return core::fail(std::format("map {}: {}", mapId, scene.error().message));
+  }
+  const assets::MapEntry* entry = core.mapTable ? core.mapTable->find(mapId) : nullptr;
+  if (entry != nullptr && entry->finishedPicture && !scene->images.replacement && !scene->layers) {
+    scene->images.finished = *entry->finishedPicture;
+    scene->lightGround();
   }
   return scene;
 }
@@ -119,6 +135,7 @@ core::Result<void> MapEntry::enterOriginalMap(std::int32_t index, std::int32_t e
 }
 
 core::Result<void> MapEntry::reloadMap(std::optional<std::int32_t> exit) {
+  core_.readAhead.drop();
   const std::string mapId = core_.field->terrain().mapId();
   if (mapId.empty()) {
     return core::fail("no map is shown");
@@ -177,27 +194,42 @@ core::Result<void> MapEntry::enterMap(const std::string& mapId, std::int32_t exi
   fieldSigns_.enterSigns(mapId, *scene);
   const auto loaded = Clock::now();
   if (at) {
+    if (!core_.field->triggers().exploration().explores()) {
+      at->position = game::field::savedPlayerSpot(scene->document.collision, at->position,
+                                                  core_.field->rules().player.radius);
+    }
     core_.field->enterMapAt(scene->document, *at, partnerAt);
   } else if (auto entered = core_.field->enterMap(scene->document, exit); !entered) {
     return core::fail(std::format("map {}: {}", mapId, entered.error().message));
   }
   const assets::MapEntry* entry = core_.mapTable ? core_.mapTable->find(mapId) : nullptr;
-  mapObjectModels_.placeMapObjects(entry);
+  mapObjectModels_.placeMapObjects(entry, scene->document);
   const bool fixedTime = entry != nullptr && entry->fixedTimeOfDay;
+  // The weather, unlike the light, goes by the map table whatever art is shown.
+  const bool oneLight = scene->keepsTime(fixedTime);
   std::string nameKey = fieldQueriesView_.nameKeyOf(mapId);
-  const render::TimeOfDay time = timeOfDayLight_.enterTime(fixedTime);
-  fieldGraphicsState_.outdoor = !fixedTime && scene->images.backgroundPalettes.size() > 1;
-  fieldWeather_.enterWeatherArea(mapId, fixedTime);
-  if (auto set = core_.mapRenderer->setMap(*scene, scene->backgroundVariant(time, fixedTime));
+  const render::TimeOfDay time = timeOfDayLight_.enterTime(oneLight, scene->relights());
+  fieldGraphicsState_.outdoor = !oneLight && scene->images.backgroundPalettes.size() > 1;
+  fieldWeather_.enterWeatherArea(mapId, fixedTime,
+                                 scene->layers ? scene->layers->layers.falling : 1.0F);
+  core_.mapRenderer->scenery().setQuality(
+      sceneryQualityOn(core_.graphics.sceneryQuality, scene->images.finished));
+  if (auto set = core_.mapRenderer->setMap(*scene, scene->backgroundVariant(time, oneLight));
       !set) {
     return core::fail(std::format("map {}: {}", mapId, set.error().message));
   }
+  // The renderer has them now.
+  scene->layers.reset();
+  scene->shore = {};
   spriteStandIns_.standInSpriteCharacters(mapId);
   fieldCameraState_.cameraFocus.reset();
   fieldCameraState_.cameraPixel.reset();
   fieldCameraState_.cameraFollow.reset();
+  fieldCameraState_.whole.reset();
+  fieldCameraState_.rideLook.reset();
   storyOverlayState_.minigamePrims.clear();
-  timeOfDayLight_.lightMap(scene->document);
+  timeOfDayLight_.lightMap(scene->document, !scene->ground.empty());
+  timeOfDayLight_.followDaylight(fieldGraphicsState_.outdoor);
   const auto done = Clock::now();
   MapChangeTiming timing{.from = core_.map.document.id,
                          .to = mapId,

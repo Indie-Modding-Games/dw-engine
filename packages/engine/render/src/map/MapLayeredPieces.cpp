@@ -1,0 +1,192 @@
+#include <map/MapLayeredJets.hpp>
+#include <map/MapLayeredMotion.hpp>
+#include <map/MapLayeredPieces.hpp>
+
+#include <algorithm>
+#include <cstddef>
+#include <functional>
+#include <optional>
+#include <utility>
+
+namespace dwe::render {
+
+namespace {
+
+float depthOf(const assets::MapPiece& piece, glm::vec2 carried, const MapCamera& camera) {
+  float depth = piece.depth.value_or(MapFarClip);
+  if (piece.foot) {
+    if (const auto floor = camera.groundAt(*piece.foot + carried, 0.0F)) {
+      depth = camera.viewDepth(*floor);
+    }
+  }
+  return std::clamp(depth, MapNearClip, MapFarClip);
+}
+
+float reachWithJets(const assets::MapPiece& piece) {
+  float reach = reachOf(piece) + piece.shy;
+  for (const assets::MapJet& jet : piece.jets) {
+    reach = std::max(reach, reachOf(jet, piece.position, piece.position + piece.size));
+  }
+  return reach;
+}
+
+// The colour of a jet's water at the hours that are shown. A small light picture of an hour lights
+// it in the shader; where the hour has a whole picture it can only be known from the hour.
+glm::vec3 jetColour(const LayeredPush& push) {
+  constexpr assets::PerHour<glm::vec3> Hours{glm::vec3{0.84F, 0.91F, 0.93F},
+                                             glm::vec3{0.78F, 0.72F, 0.74F},
+                                             glm::vec3{0.35F, 0.47F, 0.59F}};
+  glm::vec3 colour{0.0F};
+  for (std::size_t hour = 0; hour < Hours.size(); ++hour) {
+    colour += push.weight[hour] * (push.top[hour] > 0.0F ? Hours.front() : Hours[hour]);
+  }
+  return colour;
+}
+
+bool holds(glm::vec2 from, glm::vec2 to, glm::vec2 point) {
+  return point.x >= from.x && point.y >= from.y && point.x < to.x && point.y < to.y;
+}
+
+} // namespace
+
+void MapLayeredPieces::load(std::span<const assets::MapPiece> pieces,
+                            const MapLayeredTextures& textures, const MapCamera& camera,
+                            float scale) {
+  mapSize_ = camera.desc().backgroundSize;
+  fresh_ = true;
+  for (const assets::MapPiece& piece : pieces) {
+    const glm::vec2 sheet = textures.find(piece.picture[assets::DayHour]).size / scale;
+    pieces_.push_back({.piece = piece,
+                       .depth = depthOf(piece, glm::vec2{0.0F}, camera),
+                       .reach = reachWithJets(piece),
+                       .pictures = {textures.find(piece.picture), LayerLit},
+                       .uvScale = 1.0F / sheet,
+                       .uvFrom = piece.from.value_or(piece.position) / sheet});
+  }
+  std::ranges::stable_sort(pieces_, std::greater{}, &Piece::depth);
+}
+
+void MapLayeredPieces::follow(const MapLayerInstances& objects) {
+  for (Piece& piece : pieces_) {
+    const std::optional<std::size_t>& object = piece.piece.tie.object;
+    piece.shown = objects.shown(piece.piece.tie);
+    const glm::vec2 carried = object ? objects.moved(*object) : glm::vec2{0.0F};
+    moved_ = moved_ || carried != piece.carried;
+    piece.carried = carried;
+  }
+}
+
+void MapLayeredPieces::sort(const MapCamera& camera) {
+  if (!std::exchange(moved_, false)) {
+    return;
+  }
+  for (Piece& piece : pieces_) {
+    piece.depth = depthOf(piece.piece, piece.carried, camera);
+  }
+  std::ranges::stable_sort(pieces_, std::greater{}, &Piece::depth);
+}
+
+void MapLayeredPieces::update(double seconds, glm::vec2 player, const MapSwitches& switches) {
+  const bool fresh = std::exchange(fresh_, false);
+  for (Piece& piece : pieces_) {
+    const bool on = !piece.piece.trigger || !switches || switches(*piece.piece.trigger);
+    if (fresh) {
+      piece.state.pace = on ? 1.0F : 0.0F;
+    }
+    piece.state.update(piece.piece, seconds, player, on);
+  }
+}
+
+void MapLayeredPieces::addFrame(const Piece& piece, const MapCamera& camera, bool living,
+                                std::int32_t frame, glm::vec2 tint) {
+  const glm::vec2 first = piece.piece.position + piece.carried;
+  const glm::vec2 size = piece.piece.size;
+  const glm::ivec2 cell{frame % piece.piece.columns, frame / piece.piece.columns};
+  const glm::vec2 uvFirst = piece.uvFrom + (size * glm::vec2{cell} * piece.uvScale);
+  const glm::vec2 gone = living ? piece.state.moved(piece.piece) : glm::vec2{0.0F};
+  const auto vertex = [&](glm::vec2 at) {
+    const glm::vec2 rest = first + (at * size);
+    const glm::vec2 now = living
+                              ? movedPixel(piece.piece, rest - piece.carried, piece.state.seconds) +
+                                    piece.carried + gone
+                              : rest;
+    return LayeredVertex{.position = camera.backgroundToClip(now, piece.depth),
+                         .uv = uvFirst + (at * size * piece.uvScale),
+                         .place = rest / mapSize_,
+                         .pictures = piece.pictures,
+                         .part = {uvFirst, uvFirst + (size * piece.uvScale)},
+                         .tint = tint};
+  };
+  const std::uint32_t strips = living ? stripsOf(piece.piece) : 1;
+  const bool rows = bendsAlongHeight(piece.piece);
+  for (std::uint32_t strip = 0; strip < strips; ++strip) {
+    const float from = static_cast<float>(strip) / static_cast<float>(strips);
+    const float to = static_cast<float>(strip + 1) / static_cast<float>(strips);
+    const glm::vec2 low = rows ? glm::vec2{0.0F, from} : glm::vec2{from, 0.0F};
+    const glm::vec2 high = rows ? glm::vec2{1.0F, to} : glm::vec2{to, 1.0F};
+    quads_.add({vertex(low), vertex({high.x, low.y}), vertex({low.x, high.y}), vertex(high)});
+  }
+}
+
+void MapLayeredPieces::nameFacings(MapFacings& facings) const {
+  for (const Piece& piece : pieces_) {
+    if (!piece.piece.faces.empty()) {
+      facings.show(piece.piece.faces, piece.piece.speed);
+    }
+  }
+}
+
+void MapLayeredPieces::add(const Piece& piece, const MapCamera& camera, const TurnFrame& turn,
+                           float shade, bool living) {
+  const float seen = living ? 1.0F - piece.state.gone : 1.0F;
+  addFrame(piece, camera, living, turn.frame, {shade, seen});
+  if (turn.nextOpacity > 0.0F) {
+    addFrame(piece, camera, living, turn.next, {shade, turn.nextOpacity * seen});
+  }
+}
+
+void MapLayeredPieces::addJets(const Piece& piece, const MapCamera& camera, const glm::vec3& colour,
+                               float shade) {
+  water_.clear();
+  for (const assets::MapJet& jet : piece.piece.jets) {
+    addJet(water_, jet, piece.state.seconds);
+  }
+  for (LayeredPoint& water : water_) {
+    water.pixel += piece.carried;
+    addPoint(quads_, camera, water, piece.depth,
+             {.place = water.pixel / mapSize_,
+              .pictures = {0, 0, 0, LayerLit},
+              .part = {colour, 1.0F},
+              .tint = {shade, piece.state.pace}});
+  }
+}
+
+void MapLayeredPieces::draw(DrawContext& context, const MapCamera& camera,
+                            const MapLayeredPipelines& pipelines, const LayeredPush& push,
+                            MapFacings& facings, float shade, bool living) {
+  quads_.clear();
+  sort(camera);
+  const glm::vec2 seenFrom = camera.scroll();
+  const glm::vec2 seenTo = seenFrom + camera.visibleSize();
+  for (const Piece& piece : pieces_) {
+    const glm::vec2 corner = piece.piece.position + piece.carried;
+    const glm::vec2 first = corner - piece.reach;
+    const glm::vec2 last = corner + piece.piece.size + piece.reach;
+    if (piece.shown && last.x > seenFrom.x && last.y > seenFrom.y && first.x < seenTo.x &&
+        first.y < seenTo.y) {
+      TurnFrame turn = living ? turnFrame(piece.piece, piece.state.seconds) : TurnFrame{};
+      if (!piece.piece.faces.empty()) {
+        turn = facingFrame(piece.piece, facings.turns(piece.piece.faces));
+        facings.view(piece.piece.faces,
+                     holds(seenFrom, seenTo, corner + (piece.piece.size * 0.5F)));
+      }
+      add(piece, camera, turn, shade, living);
+      if (living) {
+        addJets(piece, camera, jetColour(push), shade);
+      }
+    }
+  }
+  quads_.draw(context, pipelines.pieces, push);
+}
+
+} // namespace dwe::render

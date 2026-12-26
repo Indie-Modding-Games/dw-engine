@@ -2,6 +2,9 @@
 dwe_add_app_core(game_core
     LAYER apps
     SOURCES
+        src/ambience/ClipLoader.cpp
+        src/ambience/NatureAmbience.cpp
+        src/ambience/NatureVoices.cpp
         src/autotest/Autotest.cpp
         src/autotest/ActionQueue.cpp
         src/autotest/Conditions.cpp
@@ -31,6 +34,7 @@ dwe_add_app_core(game_core
         src/battle/screen/BattleScreenDuel.cpp
         src/battle/screen/BattleCommands.cpp
         src/battle/screen/BattleFightTick.cpp
+        src/battle/screen/BattleStances.cpp
         src/battle/screen/BattleNumbers.cpp
         src/battle/screen/BattleOpening.cpp
         src/battle/screen/BattleStart.cpp
@@ -107,6 +111,8 @@ dwe_add_app_core(game_core
         src/coop/training/CoopTraining.cpp
         src/coop/events/CoopEvents.cpp
         src/coop/world/CoopWorldState.cpp
+        src/coop/world/CoopFigures.cpp
+        src/coop/world/CoopRiders.cpp
         src/coop/roam/CoopNpcPresence.cpp
         src/coop/roam/CoopNpcMirror.cpp
         src/coop/world/CoopWorldScene.cpp
@@ -179,6 +185,7 @@ dwe_add_app_core(game_core
         src/platform/android/DeviceSensors.cpp
         src/platform/android/Haptics.cpp
         src/platform/DeviceMotion.cpp
+        src/platform/SafeArea.cpp
         src/frame_rate_cap.cpp
         src/text_input_focus.cpp
         src/launcher_hand_off.cpp
@@ -191,6 +198,7 @@ dwe_add_app_core(game_core
         src/core/settings/DisplayApply.cpp
         src/core/settings/DisplayOptions.cpp
         src/core/settings/BattleRewardOptions.cpp
+        src/core/settings/MapLayersOptions.cpp
         src/core/settings/NeedBubbleOptions.cpp
         src/core/settings/StyleNotice.cpp
         src/core/settings/StyleOptions.cpp
@@ -220,6 +228,7 @@ dwe_add_app_core(game_core
         src/loop/FrameTiming.cpp
         src/loop/FrameUpdate.cpp
         src/loop/MenuTick.cpp
+        src/loop/PhoneSignals.cpp
         src/loop/PlayStep.cpp
         src/loop/TickStages.cpp
         src/loop/UiFrame.cpp
@@ -311,6 +320,7 @@ dwe_add_app_core(game_core
         src/play/BattleStart.cpp
         src/partner/PartnerMenuController.cpp
         src/play/RulesetSpecies.cpp
+        src/play/session/PlayAmbience.cpp
         src/play/session/PlayChoices.cpp
         src/play/session/PlayConsole.cpp
         src/play/session/PlayController.cpp
@@ -358,6 +368,7 @@ dwe_add_app_core(game_core
         src/save_indicator.cpp
         src/save/machine/SaveMachine.cpp
         src/save/machine/SaveMachineFlow.cpp
+        src/gym/training/GymBatchBox.cpp
         src/gym/training/GymBoxes.cpp
         src/gym/training/GymCoopGate.cpp
         src/gym/training/GymCourse.cpp
@@ -374,11 +385,19 @@ dwe_add_app_core(game_core
         src/card_duel/CardDuelSight.cpp
         src/card_duel/CardDuelLook.cpp
         src/card_duel/CardDuelBoardSettings.cpp
+        src/card_duel/CardEffectTexts.cpp
         src/card_duel/CardDuelTable.cpp
         src/card_duel/CardDuelPresenter.cpp
         src/card_duel/CardDuelScreen.cpp
         src/card_duel/CardDuelHub.cpp
         src/card_duel/StoryCardDuel.cpp
+        src/card_deck/DeckCards.cpp
+        src/card_deck/CardPicker.cpp
+        src/card_deck/DeckEditor.cpp
+        src/card_deck/CardDeckMenu.cpp
+        src/card_deck/CardDeckSettings.cpp
+        src/card_deck/CardDeckScreen.cpp
+        src/card_deck/QuickDecks.cpp
         src/card_market/CardPackOpening.cpp
         src/card_market/CardSpares.cpp
         src/card_market/MarketCards.cpp
@@ -474,6 +493,7 @@ dwe_add_app_core(game_core
         src/tournament/bracket/TournamentScheduleScreen.cpp
         src/tournament/bracket/TournamentScheduleTexts.cpp
         src/field_care.cpp
+        src/care/field/BinReach.cpp
         src/care/field/CareBins.cpp
         src/care/field/CareHint.cpp
         src/care/field/CareHud.cpp
@@ -535,7 +555,7 @@ dwe_add_app_core(game_core
         src/versus/match/VersusLoopback.cpp
         src/versus/match/VersusScreen.cpp
         src/weather_ambience.cpp
-    DEPS core platform audio video rhi assets localization animation render signs input input_gamepad input_touch script ui ui_rmlui ui_answers debug scene ruleset field partner save content session battle inventory screens story evolution gym fishing tournament curling shop_job carer weather modes randomizer versus coop net ui_contract collections modules routing bird_transport_feature species field_feature field_scene shop_job_feature core_feature card_duel card_market world_chart)
+    DEPS core platform audio video rhi assets localization animation render signs input input_gamepad input_touch script ui ui_rmlui ui_answers debug scene ruleset field partner save content session battle inventory screens story evolution gym fishing tournament curling shop_job carer weather ambience modes randomizer versus coop net ui_contract collections modules routing bird_transport_feature species field_feature field_scene shop_job_feature core_feature card_duel card_market world_chart)
 
 # The linked UI backends (DWE_UI_BACKENDS) as a table of their static entries (core/ui/UiBackends.hpp).
 set(ui_backend_rmlui dwe::ui_rmlui)

@@ -7,8 +7,17 @@
 namespace dwe::app {
 namespace {
 
-constexpr std::array<std::string_view, 4> MoveActions{"move_up", "move_down", "move_left",
-                                                      "move_right"};
+struct CursorDirection {
+  std::string_view movement;
+  std::string_view cross;
+};
+
+constexpr std::array Directions{
+    CursorDirection{.movement = "move_up", .cross = "cross_up"},
+    CursorDirection{.movement = "move_down", .cross = "cross_down"},
+    CursorDirection{.movement = "move_left", .cross = "cross_left"},
+    CursorDirection{.movement = "move_right", .cross = "cross_right"},
+};
 // From a button the cursor goes into the grid on this row: right to the left side's first column,
 // left to the right side's last (NAMING_ROLLOVER: 0x19, 0x19 + 0x31).
 constexpr std::size_t ButtonEntryRow = 5;
@@ -64,14 +73,16 @@ void NamingCursor::move(std::string_view action, std::size_t rows, std::size_t c
 
 std::optional<std::string> NamingCursor::repeat(const input::InputState& input, std::uint64_t delay,
                                                 std::uint64_t period) {
-  for (const std::string_view action : MoveActions) {
-    if (input.wasPressed(action)) {
-      held_ = action;
+  bool down = false;
+  for (const auto& [movement, cross] : Directions) {
+    if (input.wasPressed(movement) || input.wasPressed(cross)) {
+      held_ = movement;
       heldTicks_ = 0;
       return held_;
     }
+    down = down || (held_ == movement && (input.isDown(movement) || input.isDown(cross)));
   }
-  if (held_.empty() || !input.isDown(held_)) {
+  if (!down) {
     held_.clear();
     return std::nullopt;
   }

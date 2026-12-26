@@ -45,6 +45,12 @@ public:
     const auto found = entities_.find(scriptId);
     return found == entities_.end() ? std::nullopt : std::optional{found->second};
   }
+  [[nodiscard]] std::optional<std::int64_t> fighterOf(std::int64_t scriptId) override {
+    if (const auto gone = offMap.extract(scriptId)) {
+      entities_.emplace(gone.key(), gone.mapped());
+    }
+    return entityOf(scriptId);
+  }
   [[nodiscard]] std::optional<std::int64_t> talkedTo() const override { return touchedBy_; }
   [[nodiscard]] std::optional<std::int64_t> sectionOwner() const override { return owner; }
   void startBattle(const ScriptedBattle& battle) override { started = battle; }
@@ -56,6 +62,8 @@ public:
   [[nodiscard]] bool cameraReturned() const override { return !cameraMoving; }
   void holdAfterFixedFight() override {}
 
+  // The NPCs an earlier battle sent off the map, which come back to fight.
+  std::map<std::int64_t, std::int64_t> offMap;
   std::optional<ScriptedBattle> started;
   // The NPC whose section runs, when the story says so.
   std::optional<std::int64_t> owner;
@@ -99,6 +107,45 @@ struct StartedBattle {
   decltype(std::declval<StoryBattles&>().startBattle()) task;
 };
 
+// The setup a section leaves for its predefined battle with the NPC of script id `enemy`, a fight
+// with no flight.
+void predefine(BattleFakeState& state, std::int64_t enemy) {
+  REQUIRE(state.setVariable(Predefined, 1));
+  REQUIRE(state.setVariable(FirstEnemy, enemy));
+  REQUIRE(state.setVariable(FirstEnemy + 1, NoEnemy));
+  REQUIRE(state.setVariable(FirstEnemy + 2, NoEnemy));
+  REQUIRE(state.setTrigger(FixedFight, true));
+}
+
+// The section of the NPC of script id `enemy` started its predefined battle among those of the
+// bridge, or among those of `entities` with the ones of `offMap` sent away.
+struct PredefinedBattle {
+  explicit PredefinedBattle(std::int64_t enemy) : battle(bridge()) { start(enemy); }
+  PredefinedBattle(std::int64_t enemy, std::map<std::int64_t, std::int64_t> entities,
+                   std::map<std::int64_t, std::int64_t> offMap)
+      : battle{std::move(entities), std::nullopt} {
+    battle.offMap = std::move(offMap);
+    start(enemy);
+  }
+
+  void start(std::int64_t enemy) {
+    predefine(state, enemy);
+    task = battles.startBattle();
+    REQUIRE(task.has_value());
+  }
+
+  void checkSetupDropped() const {
+    CHECK_FALSE(state.trigger(FixedFight).value_or(true));
+    CHECK(state.variable(Predefined).value_or(-1) == 0);
+  }
+
+  BattleFakeState state;
+  FakeBattle battle;
+  ScreenHistory screens = walkedIntoMap5();
+  StoryBattles battles{state, battle, screens, Rules};
+  decltype(std::declval<StoryBattles&>().startBattle()) task;
+};
+
 // The battle the story started fights the NPC at `entity`, with a flight allowed.
 void checkFights(const FakeBattle& battle, std::int64_t entity) {
   REQUIRE(battle.started.has_value());
@@ -120,24 +167,15 @@ TEST_CASE("a battle with none predefined fights the NPC that touched the player"
 }
 
 TEST_CASE("a predefined battle fights the NPCs its variables name, turned into entities") {
-  BattleFakeState state;
-  REQUIRE(state.setVariable(Predefined, 1));
-  REQUIRE(state.setVariable(FirstEnemy, 6));
-  REQUIRE(state.setVariable(FirstEnemy + 1, NoEnemy));
-  REQUIRE(state.setVariable(FirstEnemy + 2, NoEnemy));
-  REQUIRE(state.setTrigger(FixedFight, true));
-  FakeBattle battle = bridge();
-  ScreenHistory screens;
-  StoryBattles battles{state, battle, screens, Rules};
-  REQUIRE(battles.startBattle().has_value());
-  REQUIRE(battle.started.has_value());
-  CHECK(battle.started->enemies == std::vector<std::int64_t>{3});
-  CHECK_FALSE(battle.started->joinable);
-  CHECK(battle.started->fixedFight);
-  CHECK(state.variable(FirstEnemy).value_or(-1) == 3);
-  CHECK(state.variable(Predefined).value_or(-1) == 1);
+  const PredefinedBattle story{6};
+  REQUIRE(story.battle.started.has_value());
+  CHECK(story.battle.started->enemies == std::vector<std::int64_t>{3});
+  CHECK_FALSE(story.battle.started->joinable);
+  CHECK(story.battle.started->fixedFight);
+  CHECK(story.state.variable(FirstEnemy).value_or(-1) == 3);
+  CHECK(story.state.variable(Predefined).value_or(-1) == 1);
   // btl.c: loadBattleData plays the event battle theme for it (IS_PREDEFINED_BATTLE).
-  CHECK(battle.started->predefined);
+  CHECK(story.battle.started->predefined);
 }
 
 TEST_CASE(
@@ -147,11 +185,7 @@ TEST_CASE(
   // NPC that touches the player found no enemy, the story read a victory and the NPC's section ran
   // again forever.
   BattleFakeState state;
-  REQUIRE(state.setVariable(Predefined, 1));
-  REQUIRE(state.setVariable(FirstEnemy, 3));
-  REQUIRE(state.setVariable(FirstEnemy + 1, NoEnemy));
-  REQUIRE(state.setVariable(FirstEnemy + 2, NoEnemy));
-  REQUIRE(state.setTrigger(FixedFight, true));
+  predefine(state, 3);
   FakeBattle battle = bridge();
   ScreenHistory screens;
   StoryBattles battles{state, battle, screens, Rules};
@@ -161,6 +195,31 @@ TEST_CASE(
   CHECK(battle.started->joinable);
   CHECK_FALSE(battle.started->predefined);
   CHECK(state.variable(Predefined).value_or(-1) == 0);
+}
+
+TEST_CASE("a predefined enemy an earlier battle sent off the map comes back to fight (#576)") {
+  const PredefinedBattle story{9, {{5, 2}}, {{9, 6}}};
+  REQUIRE(story.battle.started.has_value());
+  CHECK(story.battle.started->enemies == std::vector<std::int64_t>{6});
+  CHECK(story.battle.started->fixedFight);
+  CHECK(story.battle.started->predefined);
+}
+
+TEST_CASE("a story battle whose section does not go on leaves no fixed fight behind (#576)") {
+  // The section puts trigger 1 and variable 250 back after its battle; when it never gets there,
+  // the next wild battle would allow no flight and look for the story's enemies.
+  for (const BattleOutcome outcome : {BattleOutcome::Refused, BattleOutcome::NotStarted,
+                                      BattleOutcome::Fled, BattleOutcome::Defeat}) {
+    CAPTURE(static_cast<int>(outcome));
+    PredefinedBattle story{6};
+    story.battle.outcome = outcome;
+    static_cast<void>((*story.task)->tick());
+    story.checkSetupDropped();
+  }
+
+  const PredefinedBattle nobody{9, {{5, 2}}, {}};
+  CHECK_FALSE(nobody.battle.started.has_value());
+  nobody.checkSetupDropped();
 }
 
 TEST_CASE("a victory goes on once the camera has panned back onto the player") {

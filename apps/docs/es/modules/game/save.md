@@ -54,6 +54,9 @@ if (auto reasons = autosaves.takeRequest()) {
   da la primera ranura vacía (`firstEmptySlot`). El autoguardado no tiene ranuras propias: escribe la de la partida
   (`session::GameSession`). Los `autosave_NN.yaml` de versiones anteriores salen en la lista mientras existan
   (`SlotKind::Autosave`, «autoguardado antiguo»): se cargan y se borran, `save` los rechaza.
+- **`RecoveryPoints`** (`SaveRecovery.hpp`): los puntos que deja la partida de un teléfono al irse a segundo plano, hasta
+  3 `autosave_NN.yaml` por partida, escritos solo sobre un fichero libre o sobre un punto suyo, y borrados la siguiente vez que
+  se guarda ([save.md](../../architecture/save.md#ranuras-autoguardado-y-copias)).
 - **`AutosaveRules`** y **`AutosaveRequests`**: qué motivos (`AutosaveReason`) autoguardan según la sección `save` del
   ruleset (`readAutosaveRules`, `saveSectionCheck` para el `RulesetStore`), y las peticiones pendientes, agrupadas en
   una ventana de `coalesce_seconds`. `setEnabled(false)` (la opción del jugador apagada) no acepta ninguna y descarta

@@ -2,6 +2,8 @@
 
 #include <string>
 
+#include "GamePackUi.hpp"
+#include "tamer_look/NewGameLook.hpp"
 #include "tamer_look/TamerLookController.hpp"
 
 using dwe::app::parseTamerLooks;
@@ -25,4 +27,21 @@ TEST_CASE("the look page steps a slot through its parts and back to the base tam
   look = steppedLook(*book, {{"hairstyle", "cap"}}, "hairstyle", -1);
   CHECK(look.empty());
   CHECK(steppedLook(*book, {}, "shoes", 1).empty());
+}
+
+TEST_CASE("the look page of a new game takes the keys while it is open") {
+  const dwe::app::test::GamePackUi game{
+      "en",
+      [](dwe::assets::MemoryFileSystem& memory) {
+        memory.addFile("packs/tests/pack.yaml",
+                       "id: tests\nversion: 0.1.0\nlayer: base\npriority: 2\n");
+        memory.addFile("packs/tests/data/tamer_looks.yaml",
+                       "parts:\n  - {id: red, slot: shirt, name: test.red}\n");
+      },
+      "packs/tests"};
+  game.load("tamer_look", "ui/tamer_look/document");
+  dwe::app::NewGameLook look{*game.ui, *game.files};
+  CHECK_FALSE(game.ui->hasModal());
+  CHECK(look.waiting());
+  CHECK(game.ui->hasModal());
 }

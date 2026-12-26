@@ -13,6 +13,8 @@
 #include <string_view>
 #include <vector>
 
+#include "LastSave.hpp"
+
 namespace dwe::session {
 
 struct SessionParts;
@@ -46,6 +48,10 @@ public:
   // An autosave to a slot with its reasons; the systems' beforeSave does not run.
   core::Result<void> writeAutosave(game::save::SlotId slot,
                                    const std::vector<game::save::AutosaveReason>& reasons);
+  // Keeps a save taken now or a moment ago (saveFile) as the playthrough's recovery point, for when
+  // the system may close the game: no slot of the player's changes, nor does homeSlot. Nothing when
+  // the last save written or loaded already has as much play time, or without a saves folder.
+  core::Result<std::optional<game::save::SlotId>> writeRecovery(game::save::SaveFile file);
 
   // The manual slot the playthrough saves and autosaves to: the one it was loaded from or last
   // saved to; loaded from an old autosave, the one the autosave names; for a new game, nothing
@@ -53,21 +59,22 @@ public:
   [[nodiscard]] const std::optional<game::save::SlotId>& homeSlot() const { return homeSlot_; }
   // When the playthrough started, which its every save keeps: it tells this playthrough's saves
   // from another's.
-  [[nodiscard]] std::chrono::sys_seconds playthroughStarted() const { return file_.header.created; }
+  [[nodiscard]] std::chrono::sys_seconds playthroughStarted() const {
+    return last_.file.header.created;
+  }
   // The save slots, to check one before writing it; nothing for a session that never saves.
   [[nodiscard]] const game::save::SaveSlots* slots() const { return slots_ ? &*slots_ : nullptr; }
   // How many saves this session wrote, by hand or autosaved: what tells the game to show its save
   // indicator, whoever saved.
-  [[nodiscard]] std::uint64_t savesWritten() const { return savesWritten_; }
+  [[nodiscard]] std::uint64_t savesWritten() const { return last_.written; }
 
 private:
   SessionParts* parts_;
   sections::SessionSerializers serializers_;
   game::save::SaveSections sections_;
-  game::save::SaveFile file_;
+  LastSave last_;
   std::optional<game::save::SaveSlots> slots_;
   std::optional<game::save::SlotId> homeSlot_;
-  std::uint64_t savesWritten_ = 0;
 };
 
 } // namespace dwe::session

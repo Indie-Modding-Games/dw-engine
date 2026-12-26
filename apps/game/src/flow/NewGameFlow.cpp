@@ -39,7 +39,7 @@ bool NewGameFlow::ask(const PlayStart& start) {
   NewGameSceneRules sceneRules = *rules_;
   sceneRules.naming.length =
       nameLength(sceneRules.naming, deps_.settings.ui.longNames.value_or(true));
-  sceneRules.naming.partnerMayStayUnnamed = deps_.settings.ui.optionalPartnerName.value_or(false);
+  sceneRules.naming.partnerMayStayUnnamed = deps_.settings.ui.optionalPartnerName.value_or(true);
   auto made = NewGameInterview::create(deps_.renderer, deps_.ui, deps_.files, std::move(sceneRules),
                                        &openingSound_, [this](render::ModelRenderer& models) {
                                          prepareModels(models, deps_.graphics.options(),

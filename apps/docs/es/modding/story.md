@@ -4,7 +4,7 @@ Los scripts de eventos del juego original llegan al motor como módulos Lua que 
 `story/<n>.lua` ([formato](../formats/scripts.md#lua)). Cada orden del script es una llamada a la tabla `story`. Esta
 página dice cómo se llaman esas funciones y las claves de sus textos, que es lo que un mod ve y puede reemplazar.
 
-> Estado: la partida publica `story` en su VM de historia y `LuaApiVersion` es **1.7.0**: un mod la usa desde su
+> Estado: la partida publica `story` en su VM de historia y `LuaApiVersion` es **1.10.0**: un mod la usa desde su
 > script de entrada y sus eventos ([API de Lua](lua-api.md)), y los disparadores y variables caben lo que diga el
 > ruleset ([capacidad](#capacidad)).
 >
@@ -25,6 +25,12 @@ página dice cómo se llaman esas funciones y las claves de sus textos, que es l
 >
 > **AÑADIDO (2026-12-12).** Llegan las órdenes del [dialecto extendido](#dialecto-extendido). Con ellas
 > `LuaApiVersion` sube de 1.6.0 a **1.7.0**.
+>
+> **AÑADIDO (2026-12-23).** Llegan las [órdenes de figuras](#figuras) y la [vista entera](#vista-entera). Con ellas
+> `LuaApiVersion` sube de 1.7.0 a **1.8.0**.
+>
+> **AÑADIDO (2026-12-25).** Un parche dice adónde miran las [piezas que miran a un lugar](#piezas-que-miran-a-un-lugar)
+> (`faces`, `story.hours`, `story.shows_facing`). Con ellas `LuaApiVersion` sube de 1.9.0 a **1.10.0**.
 
 ## Nombres
 
@@ -255,6 +261,10 @@ if story.var(254) == 1 then
 end
 ```
 
+La mejora 6 es la opción Mapas de la isla (`map_art`): 1 mientras los mapas renovados estén puestos. La respuesta cambia
+en cuanto el jugador cambia la opción, así que se pregunta a la entrada y nunca a la salida. En cooperativo decide el
+anfitrión: el invitado recibe la respuesta de la opción del anfitrión al unirse, vea los dibujos que vea.
+
 ## Entrevista de la partida nueva
 
 La apertura hace las preguntas del original, cuya última respuesta elige el primer compañero. Un paquete puede hacer
@@ -378,6 +388,67 @@ Un número solo encuentra los objetos del original; un id encuentra cualquiera. 
 numera sus propios objetos después de los del original recibe sus ids cuando al conversor se le dan los ids de los
 objetos por número (`LuaModuleName::items`, [formato](../formats/scripts.md#dialecto-extendido)); los números que no
 nombra siguen siendo números.
+
+### Figuras
+
+Las [figuras](../formats/maps.md#figuras) de un mapa se nombran por su `id`, y `x` y `z` van en las unidades del mapa,
+como en sus datos. Las órdenes solo cambian el mapa que tiene delante el jugador:
+
+| Función | Qué hace |
+|---|---|
+| `story.figure_move_to(id, x, z)` | La figura se desliza hasta allí en línea recta a su `pace`. Se queda donde está si allí no cabe: hay una pared, otra figura o alguien |
+| `story.figure_place(id, x, z)` | La pone allí de golpe; quien estuviera allí se aparta |
+| `story.reset_figures()` | Devuelve todas las figuras del mapa a donde el mapa las tiene |
+| `story.figures_moving()` | Si alguna figura sigue deslizándose. Las órdenes no esperan; `while story.figures_moving() do story.delay(1) end` sí |
+| `story.ride_figure(id)` | Sienta al jugador en una figura [que se puede montar](../formats/maps.md#montar-una-figura). No pasa nada si se está moviendo o si otro jugador está encima |
+| `story.leave_figure()` | Lo baja, junto a ella |
+| `story.riding_figure()` | Si está sentado en alguna. Las otras dos se cumplen al final del tick: se pregunta después de un `story.delay(1)` |
+
+En la partida de un invitado de cooperativo las órdenes se le piden al anfitrión, y la figura se mueve en todas las
+partidas cuando llega su respuesta.
+
+### Vista entera
+
+`story.whole_view(true)` aleja la cámara hasta que se ve el mapa entero, en algo más de medio segundo, y
+`story.whole_view(false)` la devuelve al jugador. También vuelve sola al terminar la sección o cambiar de mapa, así que
+siempre se camina con el tamaño de costumbre. Un mapa que ya cabe en la pantalla no cambia.
+
+```lua
+story.whole_view(true)
+story.delay(12)
+story.show_textbox("my_mod.tower.view")
+story.whole_view(false)
+```
+
+### Piezas que miran a un lugar
+
+Un mapa en capas puede tener una pieza que mira a algún sitio por un nombre
+([`faces`](../formats/map-layers.md#piezas)): una veleta, un letrero. Un parche de la historia dice adónde, en una tabla
+`faces` de funciones por nombre, junto a sus `sections` o sola:
+
+```lua
+return {
+  script = 12,
+  faces = {
+    weathercock = function()
+      if story.trigger(300) then
+        return nil -- nada que mirar: da vueltas
+      end
+      local day = (story.hours() - 6) // 24 -- un día que empieza a las seis
+      return day % 2 == 0 and 90 or 225 -- grados, en el sentido del reloj desde el primer fotograma
+    end,
+  },
+}
+```
+
+El juego pregunta cuando cambia el minuto o un disparador, así que la función lee la historia y el reloj y no cambia
+nada: no hay nada que guardar, y los jugadores de una partida cooperativa ven lo mismo. No puede esperar. Una que falla es
+un error en el log y la pieza da vueltas. De dos parches con el mismo nombre gana el más alto. `dwx script-warps`
+no lee `faces`: nombra el parche y se detiene.
+
+- `story.hours()` da las horas de juego enteras desde la medianoche del primer día.
+- `story.shows_facing(nombre)` dice si el mapa que se ve tiene una pieza con ese nombre: con los dibujos clásicos, o en
+  otro mapa, es falso, y una sección que hable de ella puede callarse.
 
 ## Lista de residentes de la ciudad
 

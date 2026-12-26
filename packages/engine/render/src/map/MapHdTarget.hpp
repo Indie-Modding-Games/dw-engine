@@ -21,7 +21,8 @@ public:
   void release();
   // What the target holds no longer matches the background: the next pass fills all of it.
   void invalidate() { filled_ = false; }
-  void setShift(glm::ivec2 shift) { shift_ = shift; }
+  // The scroll in window pixels and the scale it is seen at; another scale moves every pixel.
+  void look(glm::ivec2 shift, float scale);
   // The window's pixels to filter this frame (x, y, end x, end y): all of them, or the strips the
   // scroll uncovered since the target was last filled. The target counts as filled from now on,
   // unless the colours it is filled from are still waiting for the upload memory.
@@ -43,6 +44,7 @@ private:
   rhi::Extent extent_{};
   glm::ivec2 shift_{0};
   glm::ivec2 filledShift_{0};
+  float scale_ = 1.0F;
   bool filled_ = false;
 };
 

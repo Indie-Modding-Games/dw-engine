@@ -110,6 +110,12 @@ Each call from the engine to your script has a budget, so that a broken or loopi
 
 ## API version
 
+> **ADDITION (2026-12-24).** `LuaApiVersion` goes from 1.8.0 to **1.9.0** with no new orders: a pack asks for it when
+> its maps are finished pictures ([packs](../../modding/packs.md#finished-pictures)).
+>
+> **ADDITION (2026-12-23).** `LuaApiVersion` goes from 1.7.0 to **1.8.0**: the story's figure orders arrive
+> ([story API](../../modding/story.md#figures)).
+>
 > **ADDITION (2026-12-12).** `LuaApiVersion` goes from 1.6.0 to **1.7.0**: the orders of the extended script dialect
 > arrive ([story API](../../modding/story.md#extended-dialect)).
 >

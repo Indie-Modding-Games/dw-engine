@@ -155,6 +155,15 @@ live there, so the partner keeps walking on the game's half while the menu is re
 The hinge's angle, the battery and the shake count come from Android (`apps/game/src/platform/android/DeviceSensors.cpp`,
 see [Android](../../architecture/android.md)).
 
+## The safe area
+
+The insets of `frame().setArea(area, insets)` (left, top, right, bottom) lay the buttons and the stick out in the part of the window (or of the DS
+panel) that no cut-out or system bar covers; a side's inset is cut to a quarter of the window. The stick still starts from a
+finger on the cut-out's own strip. The game asks the system each frame (`platform::Window::safeInsets`, `SafeArea` in
+`apps/game/src/platform/`), and gives the same insets to the [HUD](../../architecture/ui.md#the-safe-area). The console
+command `safe_area("90 0 0 0")` makes them up, left, top, right and bottom in pixels, and `safe_area("")` goes back to
+the system's.
+
 ## Tests
 
 `dwe_input_touch_tests`: the fling physics (`tests/scroll`), the controls' layout against a table of window shapes in

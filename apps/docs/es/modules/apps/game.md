@@ -249,7 +249,7 @@ Una mejora opcional, activa por defecto (el modo Clásico la apaga). El ajuste `
 `session::PoopCareAdapter`; apagada no dibuja, no retiene y no dice nada, y el juego es el original. `FieldCare`
 (`field_care.hpp`) la lleva en el campo: el aviso de Recoger junto a una caca (con el kit) y el de Tirar junto a una
 caneca (con la bolsita no vacía), el agacharse con el clip de recoger del ruleset, las canecas de `field/trash_bins.yaml`
-dibujadas con `setProps` (modelo `props/trash_bin`) y sólidas en cada entrada al mapa, los vecinos reclutados de File City
+dibujadas con `setProps` (cada una con su modelo) y sólidas en cada entrada al mapa, los vecinos reclutados de File City
 que se cruzan y los ajustes `poop_care.*` del espacio `carer` de la API de interfaz (pantallas `care_hud` y
 `care_achievements`). La recogida de un invitado en cooperativo espera la respuesta del anfitrión
 (`FieldPileShare::scoop`). Las reglas, los mapas de las canecas y los premios están en
@@ -268,16 +268,17 @@ subir. Medido en el original (2026-11-17, `w97_icsa05_after_win` con 322, 323 y 
 icsa05 deja al jugador en (0, 0) de icsa01 con el compañero en (0, 200), y cruzar la franja no inicia nada (el
 trigger 220 sigue limpio). dwe hace lo mismo con la opción desactivada.
 
-El ajuste `angemon_event_zone` (fila «Angemon en la planta baja», «Angemon on the ground floor» en inglés, pestaña
-Juego, guardado en los ajustes del usuario) llega a `session::StoryScenes::setImprovement(StoryImprovement::AngemonZone)`.
-El parche de historia `story/patches/angemon_zone_093.lua` del pack del juego envuelve la sección 0x34: pregunta a la
-rutina 261 del motor (el número de la mejora en la variable 254, la respuesta ahí: 1 activa, 0 no) y, activa, con 322
-activo y 220 limpio, salta a la sección 0x05; si no, corre la sección del original. El evento es el del original, desde
-donde el jugador cruce la franja. Tests: «routine 261 tells a story patch whether a story improvement is on» y «the
-Angemon zone patch plays the event on the corridor band once the light is freed» (`story_improvement_tests.cpp`).
-Comprobado en vivo (dwe, `icsa01,2` con 322, 323 y 324 puestos): el teletransporte deja en (0, 0) con el partner en
-(0, 200), como el original; con la opción activa, entrar en la franja reproduce el evento hasta el final (trigger 220
-puesto); desactivada desde la pestaña Juego, la franja corre la sección del original y no empieza nada.
+El ajuste `angemon_event_zone` (fila «Angemon en la planta baja» de [más opciones](#mas-opciones) del menú de
+desarrollo, guardado en los ajustes del usuario) llega a
+`session::StoryScenes::setImprovement(StoryImprovement::AngemonZone)`. El parche de historia
+`story/patches/angemon_zone_093.lua` del pack del juego envuelve la sección 0x34: pregunta a la rutina 261 del motor
+(el número de la mejora en la variable 254, la respuesta ahí: 1 activa, 0 no) y, activa, con 322 activo y 220 limpio,
+salta a la sección 0x05; si no, corre la sección del original. El evento es el del original, desde donde el jugador
+cruce la franja. Tests: «routine 261 tells a story patch whether a story improvement is on» y «the Angemon zone patch
+plays the event on the corridor band once the light is freed» (`story_improvement_tests.cpp`). Comprobado en vivo
+(dwe, `icsa01,2` con 322, 323 y 324 puestos): el teletransporte deja en (0, 0) con el partner en (0, 200), como el
+original; con la opción activa, entrar en la franja reproduce el evento hasta el final (trigger 220 puesto);
+desactivada desde la pestaña Juego, la franja corre la sección del original y no empieza nada.
 
 ### Whamon en el agua
 
@@ -290,28 +291,28 @@ orilla (valor 81, sección 0x51: «Going back to the city?») sin que se vea en 
 (2026-11-19, hoja `_work/tmp/w112/sheets/whamon.png`): en la celda de confirmar con 224 limpio, Whamon sigue en (752,
 4022) y la pregunta sale sin Whamon a la vista; dwe hace lo mismo con la opción desactivada.
 
-El ajuste `whamon_in_water` (fila «Whamon en el agua», «Whamon in the water» en inglés, pestaña Juego, guardado en los
-ajustes del usuario) llega a `session::StoryScenes::setImprovement(StoryImprovement::WhamonInWater)`. El parche de
-historia `story/patches/whamon_water_136.lua` del pack del juego envuelve la sección 0xFE: con 224 limpio pregunta a la
-rutina 261 por la mejora 2 y, activa, a la rutina 262 del motor por la sección de llegada que corre tras la entrada
-(`game::story::StoryRunner::arrivalAhead`, respuesta en la variable 254, 0xFF ninguna). Al entrar andando o al cargar
-partida con la opción activa, gira a Whamon a la rotación 3584 (la cabeza hacia la orilla), espera un fotograma (un
-deslizamiento pedido en el mismo hueco terminaría el giro) y lo desliza hacia (1500, 2800) en 8 fotogramas, esperándolo;
-mantiene su clip de reposo. Un deslizamiento puede pararse hasta un paso más allá de su punto (tamer.c:
-tickEntityMoveTo; el deslizamiento de 2 fotogramas a (1457, 2916) del original tras 224 deja a Whamon en (1809, 2363)),
-así que los 8 fotogramas dejan eso a (93, −152) como mucho. Ese punto queda frente a la celda de confirmar (885, 1561),
-fuera de las celdas transitables de la orilla y lejos de la máquina verde (objetos 29 a 56 en torno a (160, 2200)).
-Después corre la sección del original. Tras 224, al llegar en el viaje (0x3C, 0x3D) y con la opción desactivada, la
-sección es la del original, así que las escenas de llegada y el sitio de después del evento no cambian; hablar y el
-viaje (sección 0x51) son los del original. Tests: «the map's entry section knows the arrival section that runs after it»
-(`story_runner_tests.cpp`), «routine 261 tells a story patch whether a story improvement is on», «routine 262 tells a
-map's entry section the arrival section that runs after it» y «the Whamon patch puts Whamon in the water before the
-Ogremon event» (`story_improvement_tests.cpp`). Comprobado en vivo (dwe, 2026-11-19, `ogre11,0` con 224 limpio y luego
-`warp("ogre10 0")`): la rutina 262 responde 255, Whamon acaba en (1589, 2654) con rotación 3584, en el agua junto a la
-orilla, y confirmar en (885, 1561) muestra «Going back to the city?» con Whamon a la vista; «I'm going back» viaja como
-antes. El primer viaje desde frzl16 (175 y 352 puestos) corre la entrada con la rutina 262 respondiendo 60, el parche no
-hace nada y la sección 0x3C se juega como la del original (Whamon en (1465, 2906), rotación 0). Hoja:
-`_work/tmp/w112/sheets/whamon-improvement.png`.
+El ajuste `whamon_in_water` (fila «Whamon en el agua» de [más opciones](#mas-opciones) del menú de desarrollo,
+guardado en los ajustes del usuario) llega a `session::StoryScenes::setImprovement(StoryImprovement::WhamonInWater)`.
+El parche de historia `story/patches/whamon_water_136.lua` del pack del juego envuelve la sección 0xFE: con 224 limpio
+pregunta a la rutina 261 por la mejora 2 y, activa, a la rutina 262 del motor por la sección de llegada que corre tras
+la entrada (`game::story::StoryRunner::arrivalAhead`, respuesta en la variable 254, 0xFF ninguna). Al entrar andando o
+al cargar partida con la opción activa, gira a Whamon a la rotación 3584 (la cabeza hacia la orilla), espera un
+fotograma (un deslizamiento pedido en el mismo hueco terminaría el giro) y lo desliza hacia (1500, 2800) en 8
+fotogramas, esperándolo; mantiene su clip de reposo. Un deslizamiento puede pararse hasta un paso más allá de su punto
+(tamer.c: tickEntityMoveTo; el deslizamiento de 2 fotogramas a (1457, 2916) del original tras 224 deja a Whamon en
+(1809, 2363)), así que los 8 fotogramas dejan eso a (93, −152) como mucho. Ese punto queda frente a la celda de
+confirmar (885, 1561), fuera de las celdas transitables de la orilla y lejos de la máquina verde (objetos 29 a 56 en
+torno a (160, 2200)). Después corre la sección del original. Tras 224, al llegar en el viaje (0x3C, 0x3D) y con la
+opción desactivada, la sección es la del original, así que las escenas de llegada y el sitio de después del evento no
+cambian; hablar y el viaje (sección 0x51) son los del original. Tests: «the map's entry section knows the arrival
+section that runs after it» (`story_runner_tests.cpp`), «routine 261 tells a story patch whether a story improvement
+is on», «routine 262 tells a map's entry section the arrival section that runs after it» y «the Whamon patch puts
+Whamon in the water before the Ogremon event» (`story_improvement_tests.cpp`). Comprobado en vivo (dwe, 2026-11-19,
+`ogre11,0` con 224 limpio y luego `warp("ogre10 0")`): la rutina 262 responde 255, Whamon acaba en (1589, 2654) con
+rotación 3584, en el agua junto a la orilla, y confirmar en (885, 1561) muestra «Going back to the city?» con Whamon a
+la vista; «I'm going back» viaja como antes. El primer viaje desde frzl16 (175 y 352 puestos) corre la entrada con la
+rutina 262 respondiendo 60, el parche no hace nada y la sección 0x3C se juega como la del original (Whamon en (1465,
+2906), rotación 0). Hoja: `_work/tmp/w112/sheets/whamon-improvement.png`.
 
 ## Técnicas potenciadas
 
@@ -1264,13 +1265,13 @@ un modelo externo que ya cae dentro de ellas se queda como está. El ajuste `chi
 | `off` («No») | Nada |
 | `external` («Externos», por defecto) | Los modelos de un paquete que no es del motor y que aún no son chibi |
 
-Un ajuste guardado antiguo con `all` («Todos») se lee como `external`. Se cambia en la fila «Estilo chibi» de las
-opciones (desde el título o desde el menú de pausa: Tab, «Opciones»; mando: Select), se aplica en el acto y se
-guarda en los ajustes del usuario; `--chibi` en la línea de órdenes pasa también los originales por el detector (para
-depurar; todos salen «chibi ya»). El origen sale del paquete que gana al resolver el modelo en el sistema de archivos
-virtual (`isOriginalModel`): un modelo es del original si ese paquete es del motor y está en la capa base o remaster;
-uno de la capa de mods o de usuario es externo. `ActorPoses::setChibiMode` lo aplica al jugador, al compañero, a los
-PNJ del campo y a los luchadores del combate, que son los mismos actores del campo.
+Un ajuste guardado antiguo con `all` («Todos») se lee como `external`. Se cambia en la fila «Estilo chibi» de [más
+opciones](#mas-opciones) del menú de desarrollo, se aplica en el acto y se guarda en los ajustes del usuario;
+`--chibi` en la línea de órdenes pasa también los originales por el detector (para depurar; todos salen «chibi ya»).
+El origen sale del paquete que gana al resolver el modelo en el sistema de archivos virtual (`isOriginalModel`): un
+modelo es del original si ese paquete es del motor y está en la capa base o remaster; uno de la capa de mods o de
+usuario es externo. `ActorPoses::setChibiMode` lo aplica al jugador, al compañero, a los PNJ del campo y a los
+luchadores del combate, que son los mismos actores del campo.
 
 Cada modelo externo deja en el registro (nivel info; los originales en debug) la decisión: forma, si ya es chibi o se
 cambia y con qué factores, y cada proporción que se salía con su rango y cómo queda dibujada.
@@ -1293,11 +1294,11 @@ con `chibi: false` se dibuja como está).
 
 ## Aviso de guardado
 
-Mejora opcional, encendida por defecto (el original no autoguarda y no dice nada cuando su máquina de guardado escribe):
-mientras el juego guarda, un `species_an` pequeño, de cuerpo entero y de perfil, va de un lado a otro, andando o corriendo,
-junto a «Guardando» («Saving» en inglés, clave `save.saving`) en la esquina inferior derecha. El ajuste `save_notice`
-(fila «Aviso de guardado» de las opciones del menú de pausa, guardado en los ajustes del usuario) llega a
-`SaveIndicator::setEnabled` desde `PlaySession`; apagado, no se ve nada.
+Mejora opcional, encendida por defecto (el original no autoguarda y no dice nada cuando su máquina de guardado
+escribe): mientras el juego guarda, un `species_an` pequeño, de cuerpo entero y de perfil, va de un lado a otro,
+andando o corriendo, junto a «Guardando» («Saving» en inglés, clave `save.saving`) en la esquina inferior derecha. El
+ajuste `save_notice` (fila «Aviso de guardado» de [más opciones](#mas-opciones) del menú de desarrollo, guardado en
+los ajustes del usuario) llega a `SaveIndicator::setEnabled` desde `PlaySession`; apagado, no se ve nada.
 
 - **Cuándo.** `SessionSaves::savesWritten` cuenta cada guardado que la sesión escribe: el autoguardado, la máquina de
   guardado, `save("slot_NN")`, el del menú de dormir y el de la ranura de una partida nueva. `SaveIndicator` lo mira al
@@ -1347,9 +1348,9 @@ nueva sin ranura → primera vacía; nunca sobre otra partida; sin vacías se sa
 
 | Dónde se cambia | Teclado | Mando |
 |---|---|---|
-| En partida (aspecto moderno) | Tab, «Opciones», fila «Autoguardado» (Sí/No, la última) | Botón norte, «Opciones», «Autoguardado» |
+| En partida (aspecto moderno) | Tab, «Opciones», fila «Autoguardado» (Sí/No) | Botón norte, «Opciones», «Autoguardado» |
 | En partida (aspecto original) | Tab, «Jugador», Tab, «Opciones», «Autoguardado» | Botón norte, «Jugador», botón norte, «Opciones», «Autoguardado» |
-| En el título | «Autoguardado» bajo «Estilo chibi» (moderno); «Opciones», «AUTOGUARDADO» (original) | Igual |
+| En el título | «Opciones», «Autoguardado» | Igual |
 
 La fila envía la orden `autosave` (verdadero o falso); `changeAutosave` (`save_indicator.hpp`) publica el ajuste
 `autosave` y lo guarda en los ajustes del usuario (`autosave: false`), y `PlaySession` lo pasa a
@@ -1359,8 +1360,11 @@ aviso; los guardados del jugador (dormir, máquina de guardado, `save("slot_NN")
 En las listas del título (las dos pieles) solo están las ranuras manuales; «Continuar» empieza con el cursor en la
 partida guardada más reciente (`save.slots.newest`) y la carga sin más preguntas (ya no hay pregunta de «autoguardado
 más reciente»). Los `autosave_NN.yaml` de versiones anteriores siguen en la lista mientras estén en el disco, como
-«Autoguardado antiguo N» («CONTINUAR ANTIGUO N» en el aspecto original, con «Autoguardado antiguo N» en el cuadro de
+«Autoguardado N» («CONTINUAR AUTO N» en el aspecto original, con «Autoguardado N» en el cuadro de
 abajo): se cargan y se borran, nunca se escriben, y al cargarlos la partida sigue en la ranura manual que nombran.
+El punto de recuperación de un teléfono se lista igual ([save](../../architecture/save.md#ranuras-autoguardado-y-copias)):
+`PhoneSignals` (`apps/game/src/loop/`) lo escribe cuando `platform::BackgroundWatch` llama, y el comando de consola `app_background` manda el mismo
+evento en un ordenador.
 Tests: `the autosave option is published ...` (`save_indicator_tests.cpp`), `the pause menu's autosave row ...`
 (`core/display/GraphicsOptionsTests.cpp`), `over the title the options page keeps its tabs and rows ...`
 (`packages/engine/ui_rmlui/tests/OptionsNavigationTests.cpp`), `continue starts
@@ -1430,14 +1434,13 @@ and shows a moment after it leaves` y `the HUD draws no minimap under a window, 
 
 ## Cambios en lote
 
-Mejora opcional, encendida por defecto: el ajuste `bulk_trades` (fila «Cambios en lote» de las opciones del menú de
-pausa, guardado en los ajustes del usuario) llega desde `PlaySession::setBulkTrades` a `TradeScreen::setBulk` y a
-`CardPacks::setBulkPacks` y `MeritShopScreen::setBulk`. Encendido, el trueque de objetos, los sobres de la tienda de
-cartas y el canje de méritos (cartas que da y objetos que toma) preguntan cuántos de una vez, y la granja de carne vende
-en un puesto en cualquier cantidad (mejora de historia 3, `StoryImprovement::BulkTrades`;
-[puestos](../../modding/story.md#puestos)); apagado, van de uno en uno como el original. Las reglas y la prueba de
-igualdad están en
-[screens.md](screens.md#cambios-en-lote).
+Mejora opcional, encendida por defecto: el ajuste `bulk_trades` (fila «Cambios en lote» de [más
+opciones](#mas-opciones) del menú de desarrollo, guardado en los ajustes del usuario) llega desde
+`PlaySession::setBulkTrades` a `TradeScreen::setBulk` y a `CardPacks::setBulkPacks` y `MeritShopScreen::setBulk`.
+Encendido, el trueque de objetos, los sobres de la tienda de cartas y el canje de méritos (cartas que da y objetos que
+toma) preguntan cuántos de una vez, y la granja de carne vende en un puesto en cualquier cantidad (mejora de historia
+3, `StoryImprovement::BulkTrades`; [puestos](../../modding/story.md#puestos)); apagado, van de uno en uno como el
+original. Las reglas y la prueba de igualdad están en [screens.md](screens.md#cambios-en-lote).
 
 ## Requisitos de evolución
 
@@ -1514,13 +1517,13 @@ piel y de dónde sale cada valor: [screens.md](screens.md#extras-de-la-ficha).
 
 ## Nombres largos
 
-Mejora opcional, encendida por defecto (no cambia ninguna regla): el ajuste `long_names` (fila «Nombres largos»,
-«Long names» en inglés, de las opciones del menú de pausa, guardado en los ajustes del usuario) llega como ajuste de la
-UI desde `PlaySession` (`LongNamesSetting`). Encendido, la caja de nombres (la de la entrevista y la de la rutina 32)
-admite hasta 12 letras (`LongNameLength`, `flow/options/NamingTypes.hpp`); apagado, las 6 del original (`naming.length` de
-`rules/original/new_game_scene.yaml`, `initializeNamingBuffer`). Doce es lo que cabe en la caja del nombre del
-original (149 píxeles, una letra cada 12), así que la caja de nombres no cambia de tamaño en ninguna piel. El cambio
-vale desde la siguiente caja que se abra; un nombre ya dado se queda como está.
+Mejora opcional, encendida por defecto (no cambia ninguna regla): el ajuste `long_names` (fila «Nombres largos» de
+[más opciones](#mas-opciones) del menú de desarrollo, guardado en los ajustes del usuario) llega como ajuste de la UI
+desde `PlaySession` (`LongNamesSetting`). Encendido, la caja de nombres (la de la entrevista y la de la rutina 32)
+admite hasta 12 letras (`LongNameLength`, `flow/options/NamingTypes.hpp`); apagado, las 6 del original
+(`naming.length` de `rules/original/new_game_scene.yaml`, `initializeNamingBuffer`). Doce es lo que cabe en la caja
+del nombre del original (149 píxeles, una letra cada 12), así que la caja de nombres no cambia de tamaño en ninguna
+piel. El cambio vale desde la siguiente caja que se abra; un nombre ya dado se queda como está.
 
 Dónde se dibuja un nombre y qué hace uno largo:
 
@@ -1538,14 +1541,14 @@ en las dos pieles.
 
 ## Nombre del compañero opcional
 
-Mejora opcional, apagada por defecto (no cambia ninguna regla): el ajuste `optional_partner_name` (fila
-«Nombre del compañero opcional» de la pestaña de juego de las opciones, guardado en los ajustes del usuario).
-Encendida, el cuadro de nombres (el de la apertura y el de la rutina 32) acepta OK sin nombre cuando pide el
-del compañero: el compañero queda sin nombre propio y se le llama por su especie, así que su nombre lo sigue
-al evolucionar o renacer (los sitios que dibujan el nombre ya caen en la especie: `partnerNameOf`,
-`StoryPageText::partnerName`). En la apertura, la pregunta de confirmación muestra el nombre de la especie. El
-nombre del jugador sigue pidiendo al menos una letra, y con la opción apagada OK sin nombre se rechaza como en
-el original (`tickNamingBox`).
+Mejora opcional, encendida por defecto (no cambia ninguna regla): el ajuste `optional_partner_name` (fila «Nombre del
+compañero opcional» de [más opciones](#mas-opciones) del menú de desarrollo, guardado en los ajustes del usuario).
+Encendida, el cuadro de nombres (el de la apertura y el de la rutina 32) acepta OK sin nombre cuando pide el del
+compañero: el compañero queda sin nombre propio y se le llama por su especie, así que su nombre lo sigue al
+evolucionar o renacer (los sitios que dibujan el nombre ya caen en la especie: `partnerNameOf`,
+`StoryPageText::partnerName`). En la apertura, la pregunta de confirmación muestra el nombre de la especie. El nombre
+del jugador sigue pidiendo al menos una letra, y con la opción apagada OK sin nombre se rechaza como en el original
+(`tickNamingBox`).
 
 | Dónde | Qué |
 |---|---|
@@ -1584,8 +1587,8 @@ en `packages/session/tests/SessionSaveTests.cpp`.
 ## Espacio tras los nombres
 
 Mejora opcional, encendida por defecto (no cambia ninguna regla): el ajuste `name_spacing` (fila «Espacio tras los
-nombres», «Space after names» en inglés, de la pestaña Juego de las opciones, guardado en los ajustes del usuario),
-que llega como ajuste de la UI desde `PlaySession` (`NameSpacingSetting`, `story_text_rows.hpp`).
+nombres» de [más opciones](#mas-opciones) del menú de desarrollo, guardado en los ajustes del usuario), que llega como
+ajuste de la UI desde `PlaySession` (`NameSpacingSetting`, `story_text_rows.hpp`).
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
@@ -1606,13 +1609,13 @@ distingue: el botón de menú sigue volviendo atrás como antes.
 
 ## Recordar el sitio de la tabla
 
-Mejora opcional, apagada por defecto (no cambia ninguna regla): el ajuste `remember_chart_place` (fila «Recordar el
-sitio de la tabla» de la pestaña de interfaz de las opciones, guardado en los ajustes del usuario; el menú de pausa
-lo lee solo). Encendida, una vez mostrada la tabla de evolución en una partida, la página del jugador vuelve a
-abrirse en la pestaña donde se dejó, la tabla en su página y su cursor en vez de la casilla del compañero, y la
-tarjeta de requisitos se abre otra vez si estaba abierta al cerrar el menú; al reabrir la tarjeta de la misma forma,
-su cursor vuelve al destino donde estaba. Apagada, lo del original: la página empieza en su primera pestaña y la
-tabla en el compañero.
+Mejora opcional, encendida por defecto (no cambia ninguna regla): el ajuste `remember_chart_place` (fila «Recordar el
+sitio de la tabla» de [más opciones](#mas-opciones) del menú de desarrollo, guardado en los ajustes del usuario; el
+menú de pausa lo lee solo). Encendida, una vez mostrada la tabla de evolución en una partida, la página del jugador
+vuelve a abrirse en la pestaña donde se dejó, la tabla en su página y su cursor en vez de la casilla del compañero, y
+la tarjeta de requisitos se abre otra vez si estaba abierta al cerrar el menú; al reabrir la tarjeta de la misma
+forma, su cursor vuelve al destino donde estaba. Apagada, lo del original: la página empieza en su primera pestaña y
+la tabla en el compañero.
 
 | Dónde | Qué |
 |---|---|
@@ -1622,10 +1625,10 @@ tabla en el compañero.
 
 ## Iconos animados
 
-Mejora opcional, apagada por defecto (no cambia ninguna regla): el ajuste `animated_icons` (fila «Iconos animados» de
-la pestaña de interfaz de las opciones, guardado en los ajustes del usuario; el menú de pausa lo lee solo). Cada
-icono de especie de la tabla y de la Ciudad son dos fotogramas de 16 × 16 lado a lado (las casillas de la hoja de la
-tabla y el `icon.png` de 32 × 16 de una especie de la comunidad,
+Mejora opcional, encendida por defecto (no cambia ninguna regla): el ajuste `animated_icons` (fila «Iconos animados»
+de [más opciones](#mas-opciones) del menú de desarrollo, guardado en los ajustes del usuario; el menú de pausa lo lee
+solo). Cada icono de especie de la tabla y de la Ciudad son dos fotogramas de 16 × 16 lado a lado (las casillas de la
+hoja de la tabla y el `icon.png` de 32 × 16 de una especie de la comunidad,
 [formats/evolution-tree.md](../../formats/evolution-tree.md)); el original muestra el segundo solo bajo el cursor de
 la tabla, como destello. Encendida, cada icono criado de la tabla y cada residente de la Ciudad alterna sus dos
 fotogramas, medio segundo cada uno (20 pasos por segundo, diez en cada fotograma), cada icono tres pasos después del
@@ -1640,14 +1643,14 @@ falta (su silueta gris) se queda quieto. Apagada, los iconos quedan quietos como
 
 ## Extras de la tienda
 
-Mejora opcional, apagada por defecto: el ajuste `shop_extras` (fila «Extras de la tienda», «Shop extras» en inglés,
-de la pestaña Interfaz de las opciones, guardado en los ajustes del usuario). Lo leen los documentos como ajuste de la
-UI; `Game` lo cambia en el título y en la partida (`UiToggleOptions`, `flow/title/TitleOptions.hpp`). Encendido, la tienda
-enseña bajo la lista la descripción de la fila con foco, cuántos tiene ya el jugador de cada objeto en venta
-(`ShopTrade::owned`, la suma de las casillas de la bolsa), y en la caja de cantidad cuántos tiene y el dinero que
-le quedará tras la compra o la venta (`shop.amount.owned`, `shop.amount.money_after`). El dinero ya estaba siempre a la
-vista. Apagado, la tienda del original. Cubre las tiendas de objetos y el reciclaje; las tiendas de cartas y de
-méritos no. Lo comprueban la ruta `route-shop-description.yaml` (compra uno y la fila pasa a `x1`) y
+Mejora opcional, encendida por defecto: el ajuste `shop_extras` (fila «Extras de la tienda» de [más
+opciones](#mas-opciones) del menú de desarrollo, guardado en los ajustes del usuario). Lo leen los documentos como
+ajuste de la UI; `Game` lo cambia en el título y en la partida (`UiToggleOptions`, `flow/title/TitleOptions.hpp`).
+Encendido, la tienda enseña bajo la lista la descripción de la fila con foco, cuántos tiene ya el jugador de cada
+objeto en venta (`ShopTrade::owned`, la suma de las casillas de la bolsa), y en la caja de cantidad cuántos tiene y el
+dinero que le quedará tras la compra o la venta (`shop.amount.owned`, `shop.amount.money_after`). El dinero ya estaba
+siempre a la vista. Apagado, la tienda del original. Cubre las tiendas de objetos y el reciclaje; las tiendas de
+cartas y de méritos no. Lo comprueban la ruta `route-shop-description.yaml` (compra uno y la fila pasa a `x1`) y
 `bag_tests.cpp` («the total of an item counts every stack…», `Inventory::totalOf`).
 
 El banco de objetos (el que abre la historia) también la lee: encendida, cada fila de sus dos
@@ -1711,7 +1714,8 @@ equivocada de su textura, así que sale cortado. dwe lo dibuja desde donde está
 
 El menú de desarrollo (`ui/dev_menu`, `DevMenuScreen`) está oculto: solo Ctrl+Shift+F9 pulsadas juntas lo abren
 (`DeveloperMenuChord`; Ctrl+Shift+F10 abriría también las opciones, porque F10 es `settings`), sobre una
-partida o sobre la portada. Cancelar (Ctrl) lo cierra, así que la combinación sobre el menú abierto lo cierra y F9 no
+partida o sobre el menú principal de la portada (`TitleMenu::onTop`: no sobre su lista de ranuras, sus preguntas, sus
+opciones ni las pantallas en línea, ni en «Pulsa Start»). Cancelar (Ctrl) lo cierra, así que la combinación sobre el menú abierto lo cierra y F9 no
 lo vuelve a abrir hasta soltar Ctrl. Ningún menú del jugador lo nombra, enlaza ni sugiere, y no depende de las herramientas de
 desarrollo. Su primera entrada, «Ajustes de desarrollo», guarda los interruptores de desarrollo, que salieron de todos
 los menús del jugador (pausa, opciones, opciones de la portada, partida nueva y configuración del aleatorizador):
@@ -1724,7 +1728,7 @@ los menús del jugador (pausa, opciones, opciones de la portada, partida nueva y
 
 Un archivo de ajustes que tenía alguno encendido desde la antigua página de opciones lo apaga una vez
 (`migrateDevOptions`, la clave `dev_options_moved`); encendido otra vez desde este menú, se queda. Sobre la portada el
-menú solo ofrece esa página (`dev_menu.game` falso). Sobre una partida es un menú modal que además escribe líneas de
+menú solo ofrece esa página y las opciones a las que lleva (`dev_menu.game` falso). Sobre una partida es un menú modal que además escribe líneas de
 consola: dar objetos (de 1, 10 o 99), fijar el dinero, la velocidad del reloj, las estadísticas, los cuidados
 (felicidad, disciplina, cansancio, errores, dormir, baño), hacer evolucionar, aprender todas las técnicas, viajar a un
 mapa ya visitado y guardar (con el `quick_save` del menú de pausa). Las listas (objetos, especies, mapas) salen de las tablas del jugador con sus claves de nombre
@@ -1778,16 +1782,34 @@ Pruebas: `dev_tools_tests.cpp` (qué líneas acepta el menú y cómo publica sus
 `BattleAdapterSaveTests.cpp` (`learn_all`: el conjunto aprendible, una vez, equipado y guardado),
 `BattleAdapterDiscTests.cpp` (los dos compañeros iniciales con el contenido extraído), `dev_menu_tests.cpp` (la entrada Técnicas en todos los aspectos e idiomas), `partner_set_command_tests.cpp`
 y la ruta `route-dev-menu.yaml` (F2 y F9 solas no abren nada, la combinación sí; dinero, un objeto, las herramientas
-apagadas desde la página de ajustes, y la combinación sigue abriendo el menú). `dev_tools_tests.cpp` comprueba además
+apagadas desde la página de ajustes, y la combinación sigue abriendo el menú). `route-dev-menu-title.yaml` y
+`TitleMenuTests.cpp` cubren la portada. `dev_tools_tests.cpp` comprueba además
 que solo las tres teclas juntas lo abren, y `UserSettingsTests.cpp` la migración de una sola vez.
+
+### Más opciones
+
+La página de opciones enseña lo que un jugador puede querer elegir. Estas 26 opciones están puestas para todos (el
+estilo chibi, en «Externos»), así que la página no las enseña y se cambian desde este menú: Mapa de la isla, Menú de
+cuidados, Burbujas de cuidado, Esprintar, Filtro de la bolsa en combate, PV y PM en el menú, Burbuja de la granja,
+Cambios en lote, Nombres largos, Nombre del compañero opcional, Mantener cancelar para no evolucionar, Hablar desde
+más lejos, Angemon en la planta baja, Whamon en el agua, Personajes en 3D, Imágenes a pantalla ancha, Estilo chibi,
+Música continua, Reverberación, Aviso de guardado, Varias necesidades, Barra de reclutamiento, Espacio tras los
+nombres, Extras de la tienda, Recordar el sitio de la tabla, Iconos animados.
+
+Son los descriptores con `developer = true` de `ui/api/option_list/`; `options.list()` no las da y
+`options.list("developer")` sí, así que cualquier interfaz enseña las mismas. «Más opciones», en la página de ajustes
+de desarrollo, las muestra de ocho en ocho con su valor: confirmar cambia una, izquierda y derecha pasan la página, y
+la última fila, «Restablecer valores», las devuelve todas. No cambia cómo se guardan: la misma clave en los ajustes
+del usuario, lo que se eligió antes de moverlas sigue valiendo, y «Restablecer valores» de la página de opciones
+también restablece las que eran de la pestaña que se ve.
 
 ## Barras de reclutamiento
 
 Mejora opcional, encendida por defecto (no cambia ninguna regla; el original no enseña cuánto le falta al jugador):
 mientras un trabajo o una partida decide si alguien se une a la ciudad, una barra enseña cuánto falta. Una sola opción
-las enciende o apaga todas: el ajuste `shop_job_bar` (conserva la clave con la que entró; fila «Barra de reclutamiento»,
-«Recruit bar» en inglés, de las opciones del menú de pausa, guardado en los ajustes del usuario), que llega como ajuste
-de la UI desde `PlaySession` (`RecruitBarSetting`, `recruit_bar.hpp`).
+las enciende o apaga todas: el ajuste `shop_job_bar` (conserva la clave con la que entró; fila «Barra de
+reclutamiento» de [más opciones](#mas-opciones) del menú de desarrollo, guardado en los ajustes del usuario), que
+llega como ajuste de la UI desde `PlaySession` (`RecruitBarSetting`, `recruit_bar.hpp`).
 
 - **La tienda del cañón**: mientras dura el trabajo (gcan11, guion 49 y los clientes de los guiones 199 a 202), una barra
   arriba en el centro enseña lo ganado frente a la cuenta con la que `species_ai` se une a la ciudad, con una marca donde
@@ -1806,15 +1828,15 @@ de la UI desde `PlaySession` (`RecruitBarSetting`, `recruit_bar.hpp`).
 ## Burbuja con varias necesidades
 
 Mejora opcional, encendida por defecto (no cambia ninguna regla): el ajuste `need_bubble_stack` (fila «Varias
-necesidades», «Several needs» en inglés, de las opciones; guardado en los ajustes del usuario) llega como ajuste de la
-UI desde `PlaySession` (`NeedBubbleStackSetting`) y el HUD junta hasta cinco necesidades en un globo, la que antes
-hace daño primero (`hud.need.<i>.urgency`, de `game::partner::needDeadlinesOf`;
+necesidades» de [más opciones](#mas-opciones) del menú de desarrollo; guardado en los ajustes del usuario) llega como
+ajuste de la UI desde `PlaySession` (`NeedBubbleStackSetting`) y el HUD junta hasta cinco necesidades en un globo, la
+que antes hace daño primero (`hud.need.<i>.urgency`, de `game::partner::needDeadlinesOf`;
 [ui.md](../../architecture/ui.md#estado-del-campo)).
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
 | Burbuja con dos o más necesidades | `partner_impl.c: handleConditionBubble`: una cada vez, por prioridad (sueño, cansancio, hambre, baño, herida, enfermedad); a los 50 frames cambia a la más alta de las demás, así que se turnan las dos más urgentes y una tercera no sale | Hasta cinco en una fila de un globo ensanchado con las piezas del original (54, 76, 98 o 120 píxeles, 6 entre necesidades) con su pico sobre el compañero (el aspecto pixel dibuja su píldora con un pico propio), ordenadas por el tiempo que falta para que cada una haga un daño duradero (baño, hambre, sueño, herida, enfermedad; el cansancio, sin plazo, detrás; empates por la prioridad del original), la más urgente a la izquierda, y metido en la ventana cerca de un borde; con una sola, la del original; apagada, la del original entera | `need_deadlines_tests.cpp`; `field_hud_view_tests.cpp`; `ui_tests`: «the need bubble shows several needs side by side ...»; `hud_fit_tests`; `UserSettingsTests`; `OptionsTabsTests`; capturas con 1, 3 y 5 necesidades al 100 % y al 130 % | Mejora (opción) |
-| Estilo del globo | Un solo globo dibujado con el arte de cada aspecto | Opción `need_bubble_style` (pestaña Interfaz, `NeedBubbleStyleSetting`, guardada en los ajustes del usuario): `classic` deja el globo de arriba; `tidy_pill`, `balloon_chips` (por defecto) y `thought_cloud` dibujan un mismo aspecto compartido en todos los aspectos (`ui/hud/need_bubble.rcss`, `#field-need-bubble`), con la necesidad más urgente primero y más grande; el modo clásico fija `classic` ([ui.md](../../architecture/ui.md#estado-del-campo)) | `NeedBubbleOptionsTests.cpp`; `UserSettingsTests`; `mode_options_tests`; `OptionsTabsTests`; capturas de cada estilo en los cuatro aspectos con 1, 2 y 4 necesidades | Mejora (opción) |
+| Estilo del globo | Un solo globo dibujado con el arte de cada aspecto | Opción `need_bubble_style` (pestaña Interfaz, `NeedBubbleStyleSetting`, guardada en los ajustes del usuario): `classic` deja el globo de arriba; `tidy_pill`, `balloon_chips` (por defecto) y `thought_cloud` dibujan un mismo aspecto compartido en todos los aspectos (`ui/hud/need_bubble.rcss`, `#field-need-bubble`), con la necesidad más urgente primero y más grande; cada necesidad se mueve como en el globo clásico, con sus dibujos en los fotogramas del original (`bubble.c: renderConditionBubble`), y un aviso de un solo dibujo se balancea (hasta el informe de un probador del 2026-12-23 eran dibujos quietos); el modo clásico fija `classic` ([ui.md](../../architecture/ui.md#estado-del-campo)) | `NeedBubbleOptionsTests.cpp`; `NeedBubbleTests.cpp` («every need keeps moving in the shared bubble styles, in every skin»); `UserSettingsTests`; `mode_options_tests`; `OptionsTabsTests`; capturas de cada estilo en los cuatro aspectos con 1, 2 y 4 necesidades | Mejora (opción) |
 | Frames de la burbuja: crece en 10, cada necesidad anima por el contador de la burbuja (las tres «Z» del sueño, la gota que cae del cansancio, los cuadros de la comida, el baño, la herida y la enfermedad), estalla en el 51 y no se ve hasta el 60 | `bubble.c: tickConditionBubble`, `renderConditionBubble` (`CONDITION_ICON_SLEEPY`, `CONDITION_TIRED_FRAME_U`/`_MY`, `CONDITION_HUNGRY_FRAMES`); `partner_impl.c: handleConditionBubble` (`CONDITION_BUBBLE_TIMER`). Medido en DuckStation: 180 vblanks por burbuja, 150 al cambiar de necesidad; «Z» en los frames 12, 17, 23 y 28 | `ui/hud/presenter.lua` cuenta los frames y `view.lua` publica `frame-<n>`; el aspecto original lo dibuja (`style.rcss`, `skin.yaml`). Antes solo salía el primer cuadro de cada necesidad y la «Z» baja | `ui_tests`: «the need bubble plays the original's frames ...» | Igual (sin el vaivén de 12 unidades) |
 
 ## Medidores de necesidades
@@ -1927,8 +1949,7 @@ Mejoras opcionales, activas por defecto, descritas en [la guía de calidad de vi
 
 Mejora opcional, encendida por defecto (no cambia ninguna regla; el original no tiene minimapa): el ajuste
 `minimap_items` (`true` o `false`) se cambia en la fila «Objetos en el minimapa» («Items on minimap» en inglés) de la
-pestaña Juego de las opciones en partida, bajo «Mapa de la isla» (la pestaña Interfaz, al lado de «Enemigos en el
-minimapa», ya llena la página a 1280x720); se aplica al momento y se
+pestaña Juego de las opciones en partida; se aplica al momento y se
 guarda en los ajustes del usuario (clave `minimap_items`). Apagado, el minimapa queda sin ellos.
 
 Qué es un objeto: uno de los que están tirados en el suelo del mapa y se recogen al pasar por encima (`item.c:
@@ -1947,12 +1968,13 @@ fuera de la vista del disco no se pinta. Cómo se dibuja: [ui.md](../../architec
 
 ## Mapa del mundo
 
-Mejora opcional, encendida por defecto (no cambia ninguna regla; el original no tiene mapa): la tecla M (L1 en el mando,
-la acción `world_map`) abre un mapa ilustrado a pantalla completa donde el jugador anda libre (sin menú, guion, fundido
-ni ventana abierta, como el menú de pausa). M lo cierra; Esc o Ctrl (cancelar) dan un paso atrás cada vez y al final lo
-cierran. Mientras está abierto el juego se para (`PlaySession::paused`). El ajuste `world_map` (fila «Mapa de la isla»
-de las opciones; guardado en los ajustes del usuario) apaga la tecla; apagado, M sigue cerrando un mapa abierto. Enseña
-a dónde ir y por dónde; no mueve a nadie, salvo el «Ir con» que ya tenía la partida cooperativa.
+Mejora opcional, encendida por defecto (no cambia ninguna regla; el original no tiene mapa): la tecla M (L1 en el
+mando, la acción `world_map`) abre un mapa ilustrado a pantalla completa donde el jugador anda libre (sin menú, guion,
+fundido ni ventana abierta, como el menú de pausa). M lo cierra; Esc o Ctrl (cancelar) dan un paso atrás cada vez y al
+final lo cierran. Mientras está abierto el juego se para (`PlaySession::paused`). El ajuste `world_map` (fila «Mapa de
+la isla» de [más opciones](#mas-opciones) del menú de desarrollo; guardado en los ajustes del usuario) apaga la tecla;
+apagado, M sigue cerrando un mapa abierto. Enseña a dónde ir y por dónde; no mueve a nadie, salvo el «Ir con» que ya
+tenía la partida cooperativa.
 
 Lo que sabe el mapa, sus archivos y sus reglas están en [world_chart](../game/world_chart.md). La pantalla tiene dos
 capas:
@@ -2051,10 +2073,9 @@ usuario) se aplica al momento; apagado, se ven los píxeles del original exactos
 
 Mejora opcional, encendida por defecto (no cambia ninguna regla): algunos mapas dibujan personajes como dibujos
 prerenderizados de sus capas de profundidad, no como modelos. Con el ajuste `model_characters` (fila «Personajes en
-3D», «3D characters» en inglés, de las opciones en partida, pestaña «Gráficos»; guardado en los ajustes del usuario)
-el campo deja fuera esos dibujos y pone en su sitio el modelo de la especie con su animación de reposo; apagado, se
-ven los dibujos del original. La consola y las rutas lo cambian para la partida con `model_characters("on")` /
-`model_characters("off")`.
+3D» de [más opciones](#mas-opciones) del menú de desarrollo; guardado en los ajustes del usuario) el campo deja fuera
+esos dibujos y pone en su sitio el modelo de la especie con su animación de reposo; apagado, se ven los dibujos del
+original. La consola y las rutas lo cambian para la partida con `model_characters("on")` / `model_characters("off")`.
 
 - **Qué hace el original**: son objetos del mapa (`overworld.c`: `loadMapObjects`, `calcMapObjectOrder`,
   `renderMapOverlays`, `buildMapOverlayPrim`), no parte del fondo. Una animación larga va en dos objetos que se turnan
@@ -2098,7 +2119,7 @@ ven los dibujos del original. La consola y las rutas lo cambian para la partida 
 ## Imágenes a pantalla ancha
 
 Mejora opcional, encendida por defecto (solo cambia el aspecto): el ajuste `widescreen_pictures` (fila «Imágenes a
-pantalla ancha», «Widescreen pictures» en inglés, pestaña «Gráficos»; guardado en los ajustes del usuario). dwe no
+pantalla ancha» de [más opciones](#mas-opciones) del menú de desarrollo; guardado en los ajustes del usuario). dwe no
 tiene otra opción de proporción: el campo y los combates ya llenan la ventana, así que esta opción es la que decide
 cómo se ven las imágenes a pantalla completa del original, hechas para una pantalla 4:3. Apagada, se ven como en él:
 en su marco 4:3, en medio, sobre negro.
@@ -2178,8 +2199,9 @@ mapas y los iconos en `core/settings/StyleOptions.hpp`, y lo que está instalado
 `on_show`); Atrás desde ahí vuelve al juego, y con el menú abierto lo cierra. En teclado es `Esc` (o `F10`) — la tecla
 clásica de pausa del PC, liberada de `cancel`, que pasó al `Ctrl` — y en el mando Select/Back. Donde no hay menú de
 pausa (título, películas, entrevista, caja de nombres, gimnasio) o con otro menú abierto no hace nada. Bajo el
-recuadro de pausa se lee la tecla del dispositivo en uso («Esc Opciones» en teclado, «Back Opciones» en mando)
-(`pause_box/logic.lua`).
+recuadro de pausa se leen las teclas del dispositivo en uso («P Continuar  Esc Opciones» en teclado, «Start Continuar
+Back Opciones» en mando) (`pause_box/logic.lua`). Donde las opciones están cerradas bajo la pausa (un combate, un guion,
+otro menú) el recuadro nombra solo la tecla que sigue (su argumento `options`), y `settings` termina la pausa y nada más.
 
 ### Pestañas
 
@@ -2187,13 +2209,12 @@ La página se divide en cuatro pestañas; cada fila sale en una sola:
 
 | Pestaña | Filas |
 |---|---|
-| Juego | Caminar con, Autoguardado, Mapa de la isla, Objetos en el minimapa, Cambios en lote, Nombres largos, Nombre del compañero opcional, Requisitos de evolución, Etapas canónicas, Extras de la ficha, Objetos raros, Combates rápidos, Velocidad del juego, Pausa automática, Bits de combate, Vida de los rivales, Sesiones de gimnasio, Combates sin espera, Dificultad, Saltar evoluciones, Recuentos rápidos, Encuadrar compañeros grandes, Caminar como Rookie, Efectos de stream, Espacio tras los nombres, Exploración libre |
-| Gráficos | Pantalla, Sincronización vertical, Calidad automática, Escala de renderizado, Límite de fotogramas ([modo software](../../architecture/software-mode.md)), Movimiento suave, Escenarios en alta definición, Calidad de escenarios, Suavizado de bordes, Texturas de modelos, Personajes en 3D, Imágenes a pantalla ancha, Luz mejorada, Colores vivos, Sombras, Estilo chibi, Clima, Estaciones |
-| Sonido | Volumen de música, Volumen de efectos, Música continua, Reverberación |
-| Interfaz | Aspecto de la interfaz, Escala de la interfaz, Idioma, Texto con aspecto original, Carteles traducidos, Mostrar minimapa, Enemigos en el minimapa, Hora en dígitos, Aviso de guardado, Varias necesidades, Barra de reclutamiento, Extras de la tienda, Recordar el sitio de la tabla, Iconos animados, Reducir destellos, Herramientas de desarrollo |
+| Juego | Estilo, Mapas de la isla, Iconos de objetos, Sonidos de la isla, Efectos del clima, Sobres de cartas, Técnicas potenciadas, Recoger cacas, Trabajo en la tienda, Bits de combate, Raros errantes, Caminar con, Autoguardado, Objetos en el minimapa, Requisitos de evolución, Etapas canónicas, Extras de la ficha, Objetos raros, Combates rápidos, Velocidad del juego, Pausa automática, Vida de los rivales, Sesiones de gimnasio, Combates sin espera, Dificultad, Sistema de batalla, Postura inicial, Saltar evoluciones, Recuentos rápidos, Encuadrar compañeros grandes, Caminar como Rookie, Efectos de stream, Evolución al azar entre las válidas, Info del tiempo de evolución, Elegir el huevo al perder las vidas, Baños extra, Evolución salvaje, Dificultad cooperativa, Abierto a nuevos jugadores, Exploración en cooperativo |
+| Gráficos | Pantalla, Sincronización vertical, Ajuste gráfico, Calidad automática, Escala de renderizado, Límite de fotogramas ([modo software](../../architecture/software-mode.md)), Movimiento suave, Escenarios en alta definición, Mapas con vida, Profundidad al mover la cámara, Calidad de escenarios, Suavizado de bordes, Texturas de modelos, Luz mejorada, Colores vivos, Sombras, Clima, Estaciones |
+| Sonido | Volumen de música, Volumen de efectos, Volumen de naturaleza |
+| Interfaz | Aspecto de la interfaz, Escala de la interfaz, Idioma, ??text-font, Carteles traducidos, Mostrar minimapa, Enemigos en el minimapa, Hora en dígitos, Estilo del globo de necesidades, Medidores de necesidades, Aviso de peligro, Flechas de daño, Mostrar la comida favorita, Reducir destellos |
 
-Exploración libre va la última de Juego (decidido por el coordinador, 2026-11-10): la pestaña se abre con el foco en
-su primera fila, así que abrir las opciones con Escape y confirmar nunca la enciende sin querer.
+Las opciones que todos tienen puestas no están aquí: salen en el menú de desarrollo ([más opciones](#mas-opciones)).
 
 | Qué | Teclado y ratón | Mando |
 |---|---|---|
@@ -2242,8 +2263,7 @@ juego al momento («Cierra el juego.», `pause_menu.help.quit_title`). Volver (C
 fila «Volver») cierra la página, manda `title_options_back` y el título vuelve a su menú con el foco en «Opciones».
 
 Todas las filas sirven en el título. Las que solo aplica una partida en curso (las sí/no de `game_options.lua` que
-atiende `PlaySettingRoutes`: exploración libre, mapa de la isla, nombres largos, movimiento suave, carteles traducidos,
-objetos en el minimapa…) las guarda el juego en los ajustes del usuario y las vuelve a publicar (`TitleToggleOptions`,
+atiende `PlaySettingRoutes`: extras de la ficha, movimiento suave, carteles traducidos, objetos en el minimapa…) las guarda el juego en los ajustes del usuario y las vuelve a publicar (`TitleToggleOptions`,
 `publishGameToggles`, en el router de opciones solo mientras no corre una partida); la siguiente partida empieza con
 ellas. Las demás (pantalla, escala, piel, idioma, letra, volúmenes, gráficos, minimapa)
 tienen el mismo manejador que en partida.
@@ -2297,19 +2317,20 @@ propia. Las rutas y las pruebas eligen pestaña con `show_tab(document, "<pesta�
 Mejora opcional (no cambia ninguna regla): el original **no tiene ninguna opción de sonido**. Su menú del título solo
 tiene «NEW GAME», «CONTINUE GAME», «DELETE GAME» y «BATTLE MODE» (`main_menu.c`: `TITLE_MENU_ITEMS`), y el volumen
 general se fija una vez al máximo al cargar el sonido (`sound.c`: `initializeMusic`, `SsSetMVol(127, 127)`); el juego no llama nunca a
-las funciones de estéreo/mono de la biblioteca de sonido. dwe añade dos filas a la pestaña «Sonido» de las opciones
+las funciones de estéreo/mono de la biblioteca de sonido. dwe añade tres filas a la pestaña «Sonido» de las opciones
 en partida (`ui/common/game_options.lua`), «Volumen de música» y «Volumen de efectos» («Music volume», «Effects
-volume»), de 0 (silencio) a 10 (el nivel del original, por defecto).
+volume»), de 0 (silencio) a 10 (el nivel del original, por defecto), y «Volumen de naturaleza» («Nature volume»), los mismos
+pasos para el [ambiente de los mapas](../game/ambience.md), 7 por defecto; a 0 no se toca ni se carga nada de él.
 
 | Dónde se cambia | Teclado | Mando |
 |---|---|---|
-| En partida (aspecto moderno) | Tab, «Opciones», E hasta «Sonido», filas «Volumen de música» / «Volumen de efectos»; ←/→ bajan o suben un paso | Botón norte, «Opciones», R1 hasta «Sonido», las mismas filas; izquierda/derecha |
+| En partida (aspecto moderno) | Tab, «Opciones», E hasta «Sonido», filas «Volumen de música» / «Volumen de efectos» / «Volumen de naturaleza»; ←/→ bajan o suben un paso | Botón norte, «Opciones», R1 hasta «Sonido», las mismas filas; izquierda/derecha |
 | En partida (aspecto original) | Tab, «Jugador», Tab, «Opciones», E hasta «Sonido», las mismas filas | Botón norte, «Jugador», botón norte, «Opciones», R1 hasta «Sonido», las mismas filas |
 
 ← se para en 0 y → en 10 (las flechas ‹ › de la fila hacen lo mismo con el ratón); confirmar (Espacio, Enter o el clic
-en la fila) sube un paso y desde 10 vuelve a 0. La fila envía la orden `music_volume` / `effects_volume` (un número);
-`VolumeChanger` (`core/settings/VolumeSetting.hpp`) la redondea y la limita a 0–10, la aplica al momento a los controles `Music` y
-`Effects` de `audio::Audio` (`setVolume`; el mezclador hace una rampa corta, sin saltos), publica el paso y lo guarda en
+en la fila) sube un paso y desde 10 vuelve a 0. La fila envía la orden `music_volume` / `effects_volume` / `nature_volume` (un número);
+`VolumeChanger` (`core/settings/VolumeSetting.hpp`) la redondea y la limita a 0–10, la aplica al momento a los controles `Music`,
+`Effects` y `Nature` de `audio::Audio` (`setVolume`; el mezclador hace una rampa corta, sin saltos), publica el paso y lo guarda en
 los ajustes del usuario (`music_volume: 7`). Al arrancar, `Game` aplica los pasos guardados antes de que suene nada.
 La ganancia de un paso es su fracción al cuadrado (`volumeGain`: 10 → 1, 5 → 0,25, unos −12 dB; 1 → 0,01), para que
 los pasos suenen repartidos en vez de apiñarse arriba. El control `Master` se queda en 1.
@@ -2319,7 +2340,21 @@ los pasos suenen repartidos en vez de apiñarse arriba. El control `Master` se q
 | Volumen de música | No existe: la música suena siempre al máximo (`sound.c`: `initializeMusic`, `SsSetMVol(127, 127)`) | Fila «Volumen de música», 0–10 (10 por defecto = el original); bus `Music`, que también lleva el sonido de las películas (`MovieScreen`) | `VolumeSettingTests.cpp` («the options page's volume rows change the audio at once and save the steps», «the saved volumes reach the audio at start…»); `OptionsToggleRowsTests.cpp` («the options page steps the music's and the effects' volumes from 0 to 10», pieles original y moderna); `UserSettingsTests.cpp` | Mejora (opción) |
 | Volumen de efectos | No existe: igual que la música | Fila «Volumen de efectos», 0–10; bus `Effects`: los efectos del juego y los sonidos de los menús | Los mismos | Mejora (opción) |
 | Estéreo/mono | No hay opción: el juego no cambia nunca el modo de la biblioteca de sonido | Siempre estéreo; no se añade fila de mono | — | Hueco (sin valor claro) |
-| Reverberación | La del chip, encendida al arrancar y para siempre (`sound.c`: `initializeMusic`, `STUDIO_B` a 0x7000) en los tonos con el bit de reverberación | Igual por defecto ([audio, §7.4](../../architecture/audio.md#74-reverberacion)); fila «Reverberación» («Reverb») para apagarla: la orden `reverb` (booleano) va a `VolumeChanger`, que llama a `Audio::setReverb` y la guarda (`reverb: false`) | `VolumeSettingTests.cpp` («the reverb starts on, as the original, and its row turns it off and saves it»); `reverb_tests.cpp`; `UserSettingsTests.cpp` | Igual (opción para quitarla) |
+| Reverberación | La del chip, encendida al arrancar y para siempre (`sound.c`: `initializeMusic`, `STUDIO_B` a 0x7000) en los tonos con el bit de reverberación | Igual por defecto ([audio, §7.4](../../architecture/audio.md#74-reverberacion)); fila «Reverberación» de [más opciones](#mas-opciones) del menú de desarrollo para apagarla: la orden `reverb` (booleano) va a `VolumeChanger`, que llama a `Audio::setReverb` y la guarda (`reverb: false`) | `VolumeSettingTests.cpp` («the reverb starts on, as the original, and its row turns it off and saves it»); `reverb_tests.cpp`; `UserSettingsTests.cpp` | Igual (opción para quitarla) |
+
+## Mapas con vida
+
+Dos opciones para los [mapas dibujados por capas](../../formats/map-layers.md), las dos encendidas por defecto y guardadas
+en `settings.yaml` (`living_maps`, `camera_depth`; `MapLayersOptions`): lo que se mueve en ellos, y cómo se separan sus
+planos al mover la cámara. Se aplican al momento y solo cambian el aspecto: por dónde se camina, las salidas y la
+profundidad de los personajes son las mismas con cualquiera apagada.
+
+| Qué | Original | dwe | Prueba | Estado |
+|---|---|---|---|---|
+| Mapas con vida | Solo se mueven la paleta y las capas animadas | Fila «Mapas con vida»: piezas, lámparas y agua de un mapa por capas | `MapLayersOptionsTests.cpp`; `MapLayeredMotionTests.cpp` | Mejora (opción) |
+| La luz a lo largo del día | La paleta cambia en un segundo cuando empiezan el atardecer, la noche y el día | Con «Mapas con vida», un mapa por capas que se reilumina sigue al reloj poco a poco: amanecer, atardecer, lámparas una a una, la luna y su reflejo, sombras de nubes (`MapDayLight`, `TimeOfDayLight::followDaylight`); la hora del día de las reglas cambia cuando siempre | `MapDayLightTests.cpp` | Mejora (opción) |
+| La luz sobre los personajes | Las tres luces del mapa oscurecen los modelos igual en cualquier sitio | En un mapa renovado un modelo toma la luz del suelo que pisa, con sus lámparas, algo más clara en un combate, y nunca sobre los dibujos del original (`MapGroundLight`, `groundTint`) | `MapGroundLightTests.cpp` | Mejora |
+| Profundidad al mover la cámara | No existe | Fila «Profundidad al mover la cámara» | `MapLayersOptionsTests.cpp`; `MapLayeredMotionTests.cpp` | Mejora (opción) |
 
 ## Sombras, luz y colores vivos
 
@@ -2647,8 +2682,10 @@ las opciones, guardado en los ajustes del usuario). El original no tiene ventana
 otras ventanas, música incluida ([audio](../../architecture/audio.md)). Con la opción, cuando la ventana pierde el
 foco (`platform::FocusLost`, el foco perdido de SDL) el siguiente tick abre la caja de pausa de Start como si se
 pulsara P (Start en el mando) (`PauseBox::focusLost`), donde esa pausa está permitida (no en el título, sobre un
-vídeo, una caja de nombre o un fundido). Nunca termina una pausa: al volver, el jugador pulsa P otra vez. Prueba:
-`pause_box_tests.cpp` ("losing the focus…").
+vídeo, una caja de nombre o un fundido). Nunca termina una pausa: al volver, el jugador pulsa P o Esc (Start o Select en
+el mando), que el recuadro nombra. Si el jugador cambia de dispositivo con el juego en pausa, el recuadro nombra las del
+nuevo. Pruebas: `pause_box_tests.cpp` ("losing the focus…", "the options' key ends a pause…") y
+`prompt_glyphs_tests.cpp` ("the pause box always names…").
 
 ## Bits de combate
 
@@ -2688,14 +2725,14 @@ llega desde `PlaySession` (`EnemyHpBarsSetting`) a `BattleScreen::setEnemyHpBars
 
 Mejora opcional, a 1 por defecto (el original): el ajuste `gym_sessions` (fila «Sesiones de gimnasio», «Gym sessions» en
 inglés, de 1 a 5, en la pestaña Juego de las opciones del menú de pausa y de las del título, guardado en los ajustes del
-usuario) llega a `GymScreen::setSessions`; la regla es `GymBatch` (`gym_batch.hpp`).
+usuario) llega a `GymBatch::setSessions`; la regla es `GymBatch` (`gym_batch.hpp`), and its box `GymBatchBox`.
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
 | Una sesión por diálogo | La máquina del curso pregunta (Normal / Ruleta / Salir) y el guion fija el curso y la ruleta (variables 254 y 246) y llama a la rutina 7 (`script_interp.c`), que corre una sola sesión; para otra hay que volver a hablar | Igual con 1 (`GymScreen::startChosen`) | «at the original's one session a course never starts again» (`gym_batch_tests.cpp`) | Igual |
 | Varias sesiones seguidas | — | Con 2 a 5, cuando acaba una sesión que empezó la historia, se cierra su caja de estadísticas y el campo queda libre (sin guion, texto, menú, combate ni escena del compañero: la caca, el baño, comer, felicitar, dormir, evolución, muerte), el mismo curso vuelve a empezar con la misma ruleta, hasta completar el número (`GymScreen::continueBatch`). Cada sesión es una del original: mismas ganancias, misma hora, mismo cansancio y lo que el compañero haga después | «a batch runs its course again each time the field is idle…», «a batch waits while something holds the field» | Mejora (opción) |
-| Esperar al compañero | — | Si entre dos sesiones el compañero muestra una necesidad que el jugador puede atender (hambre, baño, sueño, cansancio), la tanda no se corta: espera a que el jugador la atienda (darle de comer, la caca o el baño, dormir, descansar o un objeto) y sigue con las sesiones que faltan en cuanto la necesidad desaparece y el campo queda libre, mientras el jugador siga en el mapa y cerca de la máquina (`GymBatch::waitingForCare`). El cansancio cuenta como necesidad porque es lo que deja el propio entrenamiento: la tanda espera a que baje en vez de entrenar con él | «a hungry partner pauses a batch, which goes on once it is fed and the field is free», «a batch waiting for the partner stops on another map» | Mejora (opción) |
-| Cortar la tanda | — | La tanda se acaba si el jugador cancela una sesión antes del premio (cancelar durante la cuenta de estadísticas no la corta), si cambia de mapa, si el compañero está enfadado, herido o enfermo (estados que no se arreglan junto a la máquina), o si el jugador se aleja de la máquina: el primer fotograma tras cada sesión marca dónde está y alejarse más de 500 unidades (5 casillas, `GymBatchLeash`) de ahí corta la tanda; hay sitio para dar de comer o limpiar al lado, no para irse a otra parte del mapa | «a cancel, a sulking, injured or sick partner or a walk away stops a batch for good», «each session marks again where the player stands» | Mejora (opción) |
+| Preguntar por el compañero | — | Si entre dos sesiones el compañero enseña una necesidad (hambre, baño, sueño), la tanda lo pregunta en una caja en cuanto el campo queda libre: «Tu compañero necesita algo. ¿Seguir entrenando?», con el nombre de las necesidades y las sesiones hechas debajo, y empieza en No. No (o cancelar) acaba la tanda, para que el jugador lo atienda; Sí hace las que faltan, y por esa necesidad no se vuelve a preguntar en la tanda, aunque por otra sí. Nada empieza debajo de la pregunta. Si hay en pantalla un aviso que la taparía (el de la bolsa y la pala de la primera caca), la pregunta espera a que se vaya, como mucho 5 segundos (`GymBatchNoticeSeconds`). En cooperativo la caja solo sale en la pantalla del jugador que empezó la tanda. Antes la tanda esperaba sin decir nada a que la necesidad se fuera y, como una sesión cuesta una hora, casi siempre salía una tras la primera: parecía que la opción hacía una sola sesión (informe de un probador del 2026-12-23) | «a need between two sessions is asked about once, and training on finishes the batch», «the question waits for a free field, and seeing to the partner first ends the batch», «the question waits for the notice of the first pile, which comes up once the field is free», «a chain of notices does not hold the question back for ever, nor a stop at all», «a batch that asks stops on another map»; ruta `route-gym-batch.yaml` | Mejora (opción) |
+| Cortar la tanda | — | La tanda se acaba si el jugador cancela una sesión antes del premio (cancelar durante el recuento no la corta), si cambia de mapa o si se aleja de la máquina: el primer fotograma tras cada sesión marca dónde está e irse a más de 500 unidades (5 celdas, `GymBatchLeash`) de ahí la corta. También se acaba, y lo dice en una caja con el motivo y las sesiones hechas («El entrenamiento para: tu compañero no puede seguir. Cansado. Sesiones: 2 de 5»), si el compañero está cansado, enfurruñado, herido o enfermo | «a partner that cannot train ends a batch, which knows how many sessions it ran», «a cancel or a walk away stops a batch for good», «each session marks again where the player stands»; ruta `route-gym-batch-tired.yaml` | Mejora (opción) |
 | Consola | — | `gym("<curso>")` sigue corriendo una sola sesión: solo los cursos que empieza la historia van en tanda | en vivo | Mejora (opción) |
 
 ## Combates sin espera
@@ -2816,7 +2853,7 @@ cualquier otra. Prueba: `WalkAsRookieTests.cpp`.
 Un extra opcional para quien hace streams, apagado por defecto: el ajuste `stream_effects` (fila "Efectos de stream"
 de la pestaña Juego de las opciones). Mientras está encendido y se juega una partida, los espectadores de un stream
 votan pequeños efectos para el compañero, o pagan por uno, y el juego muestra la votación en una tira arriba a la
-izquierda (el documento `stream_notice`, con un aspecto en cada skin). El juego no abre ninguna conexión de red ni
+izquierda (el documento `stream_notice`, con un aspecto en cada skin; con un menú abierto se oculta y la votación espera, así ninguna acaba sin verse). El juego no abre ninguna conexión de red ni
 guarda cuentas ni claves: la entrada es el propio bot de chat del streamer (cualquier herramienta que pueda añadir una
 línea a un archivo, con las credenciales del propio streamer).
 
@@ -2849,20 +2886,21 @@ línea a un archivo, con las credenciales del propio streamer).
 Tres mejoras opcionales adaptadas de los cambios de evolución de dw1horizon (MIT, con su crédito en los avisos de
 terceros del paquete); el original no tiene ninguna.
 
-**Mantener para cancelar** (`hold_to_cancel_evolution`, fila «Mantener cancelar para no evolucionar», encendida por
-defecto). Una evolución que eligieron las horas (`EvolutionReason::Normal`, con la de respaldo del novato) la retiene
-`session::EvolutionAdapter` en vez de aplicarla: la escena empieza con la forma vieja y la evolución se aplica cuando se
-cierra la ventana de cancelar (el acercamiento de la cámara y el estallido hasta `grow.from`, cuadro 0xCC), o cuando la
-escena acaba o se salta. Al aplicarla se reparten al momento los eventos del compañero
-(`EvolutionActions::commitHeld`) y la escena toma como suyo el `Evolved` que sigue, así que una evolución retenida
-reproduce una sola escena, nunca una segunda de la forma nueva a sí misma. Mantener cancelar (Ctrl o Retroceso en el teclado, el botón Este del mando) 20 cuadros de la escena (cerca de 1 s; se
-vacía al doble de rápido al soltar) funde a negro en 16 cuadros y acaba la escena: el compañero se queda como estaba y la
-comprobación de las horas espera a que duerma (`PartnerEvent::Slept`, un despertar o un renacer), así que puede
+**Mantener para cancelar** (`hold_to_cancel_evolution`, fila «Mantener cancelar para no evolucionar» de [más
+opciones](#mas-opciones) del menú de desarrollo, encendida por defecto). Una evolución que eligieron las horas
+(`EvolutionReason::Normal`, con la de respaldo del novato) la retiene `session::EvolutionAdapter` en vez de aplicarla:
+la escena empieza con la forma vieja y la evolución se aplica cuando se cierra la ventana de cancelar (el acercamiento
+de la cámara y el estallido hasta `grow.from`, cuadro 0xCC), o cuando la escena acaba o se salta. Al aplicarla se
+reparten al momento los eventos del compañero (`EvolutionActions::commitHeld`) y la escena toma como suyo el `Evolved`
+que sigue, así que una evolución retenida reproduce una sola escena, nunca una segunda de la forma nueva a sí misma.
+Mantener cancelar (Ctrl o Retroceso en el teclado, el botón Este del mando) 20 cuadros de la escena (cerca de 1 s; se
+vacía al doble de rápido al soltar) funde a negro en 16 cuadros y acaba la escena: el compañero se queda como estaba y
+la comprobación de las horas espera a que duerma (`PartnerEvent::Slept`, un despertar o un renacer), así que puede
 evolucionar tras su próximo sueño. Las evoluciones de la historia, de objeto, de la hora del elogio y del virus se
 aplican al momento y no se pueden detener. Cada escena empieza con el estado de cancelar a cero, así que un cancelar
-nunca deja atascada la siguiente. El documento `evolution_notice` muestra el aviso con la barra del mantenido. Mientras
-la escena se puede detener, cancelar solo mantiene y `skip_evolution` responde a confirmar. Apagada en cooperativo.
-Pruebas: `EvolutionHoldTests.cpp` («hold to cancel: …»).
+nunca deja atascada la siguiente. El documento `evolution_notice` muestra el aviso con la barra del mantenido.
+Mientras la escena se puede detener, cancelar solo mantiene y `skip_evolution` responde a confirmar. Apagada en
+cooperativo. Pruebas: `EvolutionHoldTests.cpp` («hold to cancel: …»).
 
 **Info del tiempo de evolución** (`evolution_timer_info`, fila «Info del tiempo de evolución», encendida por defecto).
 La página del compañero muestra las horas que faltan para la comprobación de su nivel (`partner.evolution.hours_left`,
@@ -2926,14 +2964,14 @@ Un probador no podía hablar con un personaje estando a su lado. Medido en el or
 Así, de lado o de espaldas a un NPC, a menos de un paso pero sin tocarlo, el original tampoco habla: el choque de
 andar para al jugador hasta un paso antes (corriendo, 870 / 20 = 43,5 unidades).
 
-Mejora opcional, apagada por defecto: el ajuste `generous_talk` (fila «Hablar desde más lejos», «Generous talk range»
-en inglés, pestaña Juego, guardado en los ajustes del usuario) llega a `game::field::Field::setGenerousTalk`. Con ella,
-al confirmar (parado o andando) el cuadrado del jugador crece 45 por todos los lados (`GenerousTalkAround`: más que el
-paso de 43,5 que el choque puede dejar, así que pegado a un NPC se habla mire hacia donde mire) y 100 hacia donde mira
-en vez de 50 (`GenerousTalkAhead`, el doble del original); y si la casilla del jugador no es de confirmar, mira la
-casilla de 100 unidades por delante (`GenerousSignAhead`, una casilla: el cartel que tiene delante). Pruebas: «a confirm
-talks to an NPC the player's square reaches, 50 further the way it faces» y «with the generous talk range a confirm
-reads the sign's cell in front of the player» (`NpcTalkTests.cpp`).
+Mejora opcional, encendida por defecto: el ajuste `generous_talk` (fila «Hablar desde más lejos» de [más
+opciones](#mas-opciones) del menú de desarrollo, guardado en los ajustes del usuario) llega a
+`game::field::Field::setGenerousTalk`. Con ella, al confirmar (parado o andando) el cuadrado del jugador crece 45 por
+todos los lados (`GenerousTalkAround`: más que el paso de 43,5 que el choque puede dejar, así que pegado a un NPC se
+habla mire hacia donde mire) y 100 hacia donde mira en vez de 50 (`GenerousTalkAhead`, el doble del original); y si la
+casilla del jugador no es de confirmar, mira la casilla de 100 unidades por delante (`GenerousSignAhead`, una casilla:
+el cartel que tiene delante). Pruebas: «a confirm talks to an NPC the player's square reaches, 50 further the way it
+faces» y «with the generous talk range a confirm reads the sign's cell in front of the player» (`NpcTalkTests.cpp`).
 
 La mejora solo alcanza lo que el original no: primero el NPC al alcance del original, luego la casilla de confirmar bajo
 el jugador, luego la de delante y al final los NPC que solo el alcance amplio toca (`Field::touchNpcs`,
@@ -2949,8 +2987,8 @@ la mejora, la casilla bajo el jugador gana como en el original.
 
 ## Salas en línea
 
-«Multijugador» en el menú del título abre el menú **Multijugador** (`ui/online_hub`): Versus en línea, Cooperativo
-(Buscar salas), Perfil y Volver, sobre una ficha con el nombre en línea, el icono y el récord de versus del jugador.
+«Aventura en línea» en el menú del título abre el menú **Aventura en línea** (`ui/online_hub`): Cooperativo (Buscar
+salas), Perfil y Volver (los combates entre dos jugadores tienen su propia entrada en el menú del título), sobre una ficha con el nombre en línea, el icono y el récord de versus del jugador.
 Cooperativo lleva a **Buscar salas** (`ui/online_rooms`) y desde ahí a la **Sala** (`ui/online_room`). Cada una es un
 documento propio que solo lee por el espacio `online` de la API de la interfaz
 ([API de la interfaz](../../modding/ui-api.md)), con un aspecto propio en cada skin; el lobby cooperativo que vivía
@@ -3068,8 +3106,8 @@ cada enlace, así que el anfitrión lleva el intercambio de dos jugadores cuales
 
 ## Versus en línea
 
-«Versus en línea» («Online versus» en inglés) sale en el menú del título (con el aspecto moderno es su propia fila;
-con el original, «Modo batalla» pregunta si jugarlo). El versus del original era de dos mandos en una consola; aquí es
+El versus en línea es «Combates 1 contra 1» («1-on-1 battles» en inglés) en el menú del título, una fila propia en
+todos los aspectos (con el original pregunta antes, diciendo qué es y que es en línea). El versus del original era de dos mandos en una consola; aquí es
 de dos máquinas: cada jugador trae los compañeros que registró en la máquina de registro de su partida, y el combate
 corre en las dos a la vez en lockstep ([versus](../game/versus.md), [net](../engine/net.md)). La demostración del
 título no cambia: no usa red.

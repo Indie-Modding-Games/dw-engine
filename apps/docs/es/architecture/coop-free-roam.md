@@ -285,6 +285,25 @@ reinicio sigue recolocando), `packages/session/tests/StoryAdapterRulesTests.cpp`
   mapa las recibe (`MapEdits`, por lotes), el campo del anfitrión las toma cuando él llega a un mapa donde hay
   invitados, y un mapa en el que ya no queda nadie se descarta, así que se carga de nuevo como en el juego de uno.
   «Juntos» no guarda registro.
+- **Figuras** (protocolo 27). Las [figuras](../formats/maps.md#figuras) de un mapa están donde dice el anfitrión, también
+  en «Juntos»: la partida de un invitado lo pide (`WorldEditKind::MapFigure`, `MapFiguresHome`) y no mueve nada hasta que
+  el cambio vuelve, así que nunca hay dos partidas con figuras distintas. El anfitrión rechaza un sitio donde en su campo
+  no cabe, o uno pedido antes de ver el último movimiento de la figura. En un mapa donde no está solo conoce sus ediciones
+  en vivo: rechaza un punto que tomó otra figura. Un invitado que carga un mapa con figuras pregunta dónde están
+  (`MapFiguresAsk`) y las recibe como `MapEdits`; los cambios de los mapas donde no está van a su propio `FigureStore`
+  (`apps/game/src/coop/world/CoopFigures.hpp`). Dos mapas con [las mismas figuras](../formats/maps.md#un-lugar-dos-mapas)
+  comparten todo esto: cada edición de una figura nombra el mapa que las declara, aparte de las de las puertas y la
+  historia, y la pregunta lleva el número del mapa donde está el invitado, así que el anfitrión conserva sus ediciones en
+  vivo mientras haya alguien en cualquiera de los dos.
+- **Jinetes** (protocolo 27). El estado de un jugador dice qué figura monta (`PlayerState::riding`, el número de la
+  figura en el mapa que la declara); la instantánea del anfitrión lista quién monta las de su mapa y `MapPlayers` lleva
+  el resto. Un asiento es del primer jugador cuyo estado aceptó el anfitrión en él, y del anfitrión si los dos subieron
+  en el mismo tick (`apps/game/src/coop/world/CoopRiders.hpp`). Un estado en un asiento de otro se rechaza
+  (`StateVerdict::SeatTaken`): tras tres, la corrección de siempre deja a ese jugador junto a la figura, sin montar y
+  sin ningún empujón pendiente. El anfitrión tampoco acepta que otro mueva una figura montada. El asiento queda libre con
+  el primer estado del jinete sin él, desde otro mapa o desde una escena propia, y cuando se va. Cada partida dibuja al
+  jinete sobre su propia copia de la figura (`FigureRiders`), así que nunca se separan; un número que no conoce no sienta
+  a nadie.
 - **Reloj.** El cambio de mapa del propio anfitrión ya no detiene el reloj compartido en exploración libre
   (`SessionWorldClock::setRoamsFree`, `heldByOwnMapChange`): solo lo hacen sus scripts, como los de un invitado.
 - **Mapa de la isla.** `WorldMapPlayer`, `worldMapPlayerMarks` (`apps/game/src/world_map.hpp`) y

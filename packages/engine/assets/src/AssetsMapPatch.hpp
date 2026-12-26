@@ -59,11 +59,13 @@ struct MapPatchSections {
   bool npcs = false;
   bool objects = false;
   bool collision = false;
+  bool doorTurns = false;
+  bool figures = false;
 
   // Whether the patch changes nothing but the collision (an empty patch too): such a change takes
   // effect without entering the map again.
   [[nodiscard]] bool onlyCollision() const {
-    return !camera && !regions && !lights && !warps && !npcs && !objects;
+    return !camera && !regions && !lights && !warps && !npcs && !objects && !doorTurns && !figures;
   }
 };
 

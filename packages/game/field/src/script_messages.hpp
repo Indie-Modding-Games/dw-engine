@@ -16,8 +16,8 @@ inline constexpr std::string_view MapObjects =
 inline constexpr std::string_view NoMapObject =
     "[port:field-objects] tickRotateDoor (map_object.c:932): no 3D object in slot {}, the turn "
     "ends at once";
-inline constexpr std::string_view TurnNotPorted =
-    "[port:field-objects] tickRotateDoor (map_object.c:932): slot {} model {} toward {}: the "
-    "turns are not ported yet (no map of the opening or the first zone turns one), it ends at once";
+inline constexpr std::string_view NoTurn =
+    "[port:field-objects] tickRotateDoor (map_object.c:932): slot {} model {} has no movement, the "
+    "turn ends at once";
 
 } // namespace dwe::game::field::script_messages

@@ -70,7 +70,8 @@ policy for any resolution, in [ADR 0020](../../adr/0020-map-camera-and-depth-lay
   to move) and from a background pixel with a depth to clip (`backgroundToClip`, for the background and the depth
   layers). `mapCameraDesc` converts the map's raw camera (doubling viewpoint and reference, like
   `loadMapSetup`). `setShake` moves the background window a few pixels in x after clamping it, for the story's screen
-  shake (`map.c: tickMeramonShake`, which moves `DRAWING_OFFSET_X`).
+  shake (`map.c: tickMeramonShake`, which moves `DRAWING_OFFSET_X`). `MapView::setWhole` backs the window off until
+  the whole background fits, for the story's [whole view](../../modding/story.md#whole-view).
 - The tests compare the projections with the original's fixed-point calculation (4.12 rotation, RTPS, division by
   `SZ` and `cameraX` clamped to the edges) on real maps: they agree to a pixel and a quarter on the background.
 - `loadMapSceneData` (`<RenderMapScene.hpp>`) reads a map by its id through the VFS: the `MapDocument`, its
@@ -110,6 +111,12 @@ policy for any resolution, in [ADR 0020](../../adr/0020-map-camera-and-depth-lay
   resamples the background doubled by `upscaleScenery` (`SamplingUpscaledPrefilter`), made in a thread when the map loads
   and kept in the cache (`setUpscaleCache`); until it is uploaded, and if it cannot be made, the usual
   filter is used. See [Sharpness](../../architecture/high-definition.md#sharpness).
+- `MapLayeredPicture` (`<map/MapLayeredPicture.hpp>`): a map whose picture comes in layers
+  ([format](../../formats/map-layers.md)). Its planes and its ground, at the hour shown and with its lamps, take the
+  background's place in the window-size texture of HD scenery, whatever that option says; it is drawn again whole only
+  when the hour, a lamp or a far plane changes. After the models come the cover, which draws the pixels of that texture
+  again over whatever is farther than its depth, and the pieces. The colors are finished, so no palette, upscaler or
+  hour tint touches them. If the layers cannot be loaded the map shows its reduced picture and the log says why.
 - `MapCutouts` (`<MapCutouts.hpp>`, CPU only): says, per sprite and position, whether a layer sprite is
   an exact cutout of the background (`clut` −1, whole pixel, each texel drawn equal to the background index underneath). The
   cutouts are drawn in `SamplingCutout` (or `SamplingCutoutScreen`): their mask and class are the sprite's, the

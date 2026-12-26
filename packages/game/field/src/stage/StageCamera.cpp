@@ -48,6 +48,7 @@ void StageCamera::enter(const assets::MapCameraSetup& camera) {
   forward_ = HeadingDirections[eighth];
   view_ = glm::length(ground(view)) > 0.0F ? glm::normalize(ground(view)) : ground(forward_);
   rest_.reset();
+  whole_ = false;
 }
 
 void StageCamera::pan(glm::vec3 focus, float seconds) {
@@ -64,6 +65,7 @@ void StageCamera::shift(glm::vec3 by) {
 void StageCamera::release() {
   scripted_.reset();
   pan_.reset();
+  whole_ = false;
 }
 
 void StageCamera::tick(float seconds) {

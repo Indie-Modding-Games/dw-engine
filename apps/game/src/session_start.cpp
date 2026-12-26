@@ -16,9 +16,7 @@
 #include <cstdint>
 #include <format>
 #include <optional>
-#include <ranges>
 #include <string>
-#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -36,6 +34,14 @@ std::chrono::sys_seconds wallClock() {
 // can be played again with --seed.
 std::uint64_t newSeed() {
   return static_cast<std::uint64_t>(std::chrono::system_clock::now().time_since_epoch().count());
+}
+
+std::string namesOf(const std::vector<std::string>& packs) {
+  std::string names;
+  for (const std::string& pack : packs) {
+    names += names.empty() ? pack : ", " + pack;
+  }
+  return names;
 }
 
 // Starts the playthrough itself: the slot's save, or a new game (AppFlow saves it to its slot).
@@ -125,7 +131,7 @@ void eraseAutosavesWithoutSlot(const assets::VirtualFileSystem& files, const Opt
   game::save::SaveSlots slots{storage, *settings};
   for (const game::save::SlotInfo& info : slots.list()) {
     if (info.slot.kind != game::save::SlotKind::Autosave || !info.header ||
-        !info.header->summary.slot.empty()) {
+        !info.header->summary.slot.empty() || game::save::isRecoveryPoint(*info.header)) {
       continue;
     }
     if (auto erased = slots.erase(info.slot); !erased) {
@@ -185,10 +191,7 @@ std::shared_ptr<const assets::VirtualFileSystem> saveContent(const assets::Virtu
   const auto from = std::chrono::steady_clock::now();
   auto own = std::make_shared<const assets::VirtualFileSystem>(files.without(off));
   const std::chrono::duration<double, std::milli> took = std::chrono::steady_clock::now() - from;
-  core::logInfo("game: the save plays without {} ({:.1f} ms)",
-                off | std::views::join_with(std::string_view{", "}) |
-                    std::ranges::to<std::string>(),
-                took.count());
+  core::logInfo("game: the save plays without {} ({:.1f} ms)", namesOf(off), took.count());
   return own;
 }
 

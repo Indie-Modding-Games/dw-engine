@@ -61,7 +61,8 @@ PresentedCoopWorld drawn(const Field& host) {
                            .worldTick = snapshot->worldTick,
                            .acknowledgedCommand = 0,
                            .entities = {},
-                           .npcsWhole = snapshot->npcsWhole};
+                           .npcsWhole = snapshot->npcsWhole,
+                           .riders = {}};
   for (const coop::EntityState& entity : snapshot->entities) {
     world.entities.push_back(
         {.networkId = entity.networkId,

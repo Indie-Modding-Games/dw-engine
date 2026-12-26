@@ -1,0 +1,26 @@
+name: gym-needs
+# A pile due on the very frame the player talks to a gym's machine: it waits for the talk and the
+# course, then comes down, and the player walks again. It used to start under the talk, and nothing
+# moved after it. Start with --new-game --start trai00.
+device: keyboard
+timeout: 240
+steps:
+  - wait: {map: trai00, seconds: 2}
+  - script: place("player -506 -2237 2048")
+  - wait: {seconds: 1}
+  - script: partner_set("poop 1")
+  - tap: {key: return}
+  - wait: {shown: story_textbox, seconds: 1, timeout: 10}
+  - screenshot: talk
+  - repeat: {times: 3, steps: [{tap: {key: return}}, {wait: {seconds: 1}}]}
+  - wait: {hidden: story_textbox, timeout: 5}
+  # The menu's button ends the session early.
+  - wait: {seconds: 4}
+  - tap: {key: tab}
+  - wait: {setting: {gym.session.count: "1"}, timeout: 20}
+  - wait: {hidden: gym_stats, seconds: 8, timeout: 20}
+  - screenshot: pile
+  # The pile's scene may still run on a slow machine: the menu is asked for until it opens.
+  - repeat: {times: 12, steps: [{when: {hidden: pause_menu, steps: [{tap: {key: tab}}]}}, {wait: {seconds: 2}}]}
+  - wait: {shown: pause_menu, seconds: 0.5, timeout: 5}
+  - screenshot: free

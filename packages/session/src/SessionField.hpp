@@ -39,6 +39,10 @@ public:
   // script or care scene holding them, and the field ran game time last tick. Always true without
   // a field.
   [[nodiscard]] bool playerFree() const;
+  // Whether a figure of the attached field's map slides.
+  [[nodiscard]] bool figuresSliding() const;
+  // Whether the player sits on one.
+  [[nodiscard]] bool ridingFigure() const;
   // Whether a story script ran at the end of the last tick (IS_SCRIPT_PAUSED == 0): the story
   // tells it each tick. The partner's death and sickness wait for the player free and no script.
   void setScriptRunning(bool running) { scriptRunning_ = running; }

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <CardDecks.hpp>
 #include <CardDuelAdapter.hpp>
 #include <StoryScenes.hpp>
 
@@ -11,6 +12,7 @@ class VirtualFileSystem;
 
 namespace dwe::app {
 
+class CardDeckScreen;
 class CardDuelScreen;
 
 struct StoryCardDuelDesc {
@@ -19,10 +21,13 @@ struct StoryCardDuelDesc {
   CardDuelScreen* screen = nullptr;
   session::CardDuelAdapter* adapter = nullptr;
   const assets::VirtualFileSystem* files = nullptr;
+  // The deck builder over the save's decks; without them the deck is only shown.
+  CardDeckScreen* builder = nullptr;
+  session::DeckDesk* decks = nullptr;
 };
 
 // The card dispenser's duels (routine 265's CardDuel screen): the mode in the operand starts a
-// duel of the save's deck on the run's card duel screen, or shows that deck; once the screen
+// duel of the save's deck on the run's card duel screen, or opens its deck builder; once the screen
 // closes the save counts the duel, pays what it gives, the answer goes to the story and the
 // story's waiting routine goes on.
 class StoryCardDuel {
@@ -39,6 +44,7 @@ public:
 
 private:
   [[nodiscard]] bool open(session::CardDuelMode mode);
+  [[nodiscard]] bool openDecks(const game::card_duel::CardDuelData& data);
   void finish();
 
   StoryCardDuelDesc desc_;

@@ -6,3 +6,8 @@ stat.2: "Serangan"
 stat.3: "Pertahanan"
 stat.4: "Kecepatan"
 stat.5: "Kecerdasan"
+# Between two sessions of a batch (the gym_sessions option): the question when the partner needs something (yes trains
+# on), the notice when it cannot train any more, and the line under both. {needs} is what it shows (partner_menu.condition.*).
+batch.ask: "Partnermu butuh sesuatu. Lanjut latihan?"
+batch.stopped: "Latihan berhenti: partnermu tidak sanggup lagi."
+batch.count: "{needs}. Sesi: {done} dari {total}"

@@ -19,7 +19,12 @@ namespace dwe::input::touch {
 class TouchLayout {
 public:
   // The part of the window the buttons live in (x, y, width, height); empty = the whole window.
-  void setArea(glm::vec4 area) { in_.area = area; }
+  // The insets are how far the window's cut-outs and system bars reach in from each side (left,
+  // top, right, bottom): no control goes under them.
+  void setArea(glm::vec4 area, glm::vec4 insets = glm::vec4{0.0F}) {
+    in_.area = area;
+    in_.insets = insets;
+  }
   void setPanel(TouchPanel panel) { in_.panel = panel; }
   void setSizing(TouchSizing sizing) { in_.sizing = sizing; }
   // The player's own layout (TouchLayoutTweaks), from the next fit.
@@ -38,7 +43,7 @@ public:
   [[nodiscard]] std::optional<LayoutFrame> fit(float windowWidth, float windowHeight);
   void place(Placement mode);
   // The next fit lays the controls out again.
-  void forget() { laid_.width = 0.0F; }
+  void forget() { laid_.area = glm::vec4{0.0F}; }
 
   [[nodiscard]] bool inPanel() const { return in_.area.z > 0.0F && in_.area.w > 0.0F; }
   [[nodiscard]] bool startsStick(glm::vec2 point, bool menuOpen) const;
@@ -52,8 +57,6 @@ private:
   struct Laid {
     glm::vec4 area{0.0F};
     float scale = 1.0F;
-    float width = 0.0F;
-    float height = 0.0F;
     float unit = 0.0F;
     float reach = 0.0F;
     std::vector<ControlShape> shapes;
@@ -61,6 +64,7 @@ private:
 
   struct Inputs {
     glm::vec4 area{0.0F};
+    glm::vec4 insets{0.0F};
     TouchPanel panel;
     TouchSizing sizing;
     TouchLayoutTweaks tweaks;

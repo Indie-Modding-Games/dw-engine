@@ -48,7 +48,7 @@ inline constexpr auto GameToggles = std::to_array<GameToggle>({
     {contract::OptionId::WorldMap, &HudSettings::worldMap, true},
     {contract::OptionId::BulkTrades, &TweakSettings::bulkTrades, true},
     {contract::OptionId::LongNames, &UiSettings::longNames, true},
-    {contract::OptionId::OptionalPartnerName, &UiSettings::optionalPartnerName, false},
+    {contract::OptionId::OptionalPartnerName, &UiSettings::optionalPartnerName, true},
     {contract::OptionId::EvolutionRequirements, &HudSettings::evolutionRequirements, true},
     {contract::OptionId::CanonicalStages, &HudSettings::canonicalStages, false},
     {contract::OptionId::StatusExtras, &HudSettings::statusExtras, true},
@@ -65,7 +65,7 @@ inline constexpr auto GameToggles = std::to_array<GameToggle>({
     {contract::OptionId::EvolutionTimerInfo, &HudSettings::evolutionTimerInfo, true},
     {contract::OptionId::ChooseEggAfterLivesLost, &RuleSettings::chooseEggAfterLivesLost, false},
     {contract::OptionId::RandomEligibleEvolution, &RuleSettings::randomEligibleEvolution, false},
-    {contract::OptionId::GenerousTalk, &TweakSettings::generousTalk, false},
+    {contract::OptionId::GenerousTalk, &TweakSettings::generousTalk, true},
     {contract::OptionId::ExtraToilets, &TweakSettings::extraToilets, false},
     {contract::OptionId::PoopCleanup, &TweakSettings::poopCleanup, true},
     {contract::OptionId::AngemonEventZone, &TweakSettings::angemonEventZone, true},
@@ -90,6 +90,7 @@ inline constexpr auto GameToggles = std::to_array<GameToggle>({
     {contract::OptionId::ShopJobBar, &HudSettings::shopJobBar, true},
     {contract::OptionId::NameSpacing, &UiSettings::nameSpacing, true},
     {contract::OptionId::ReduceFlashes, &UiSettings::reduceFlashes, false},
+    {contract::OptionId::IslandNature, &UiSettings::islandNature, true},
 });
 
 // The on/off options the UI applies by itself, at the title and in a game alike (the documents
@@ -99,9 +100,9 @@ inline constexpr auto GameToggles = std::to_array<GameToggle>({
 // reads both as it samples the keys), the battle bag's filter, the field menu's HP and MP and the
 // farm bubble (the game reads it too, to publish none while it is off).
 inline constexpr auto UiToggles = std::to_array<GameToggle>({
-    {contract::OptionId::ShopExtras, &HudSettings::shopExtras, false},
-    {contract::OptionId::RememberChartPlace, &HudSettings::rememberChartPlace, false},
-    {contract::OptionId::AnimatedIcons, &HudSettings::animatedIcons, false},
+    {contract::OptionId::ShopExtras, &HudSettings::shopExtras, true},
+    {contract::OptionId::RememberChartPlace, &HudSettings::rememberChartPlace, true},
+    {contract::OptionId::AnimatedIcons, &HudSettings::animatedIcons, true},
     {contract::OptionId::FavoriteFood, &HudSettings::favoriteFood, true},
     {contract::OptionId::WidescreenPictures, &GraphicsSettings::widescreenPictures,
      WidescreenPicturesDefault},

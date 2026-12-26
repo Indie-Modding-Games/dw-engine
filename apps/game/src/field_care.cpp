@@ -94,11 +94,12 @@ bool FieldCare::tick(FieldFeature& scene, CareKeys keys, double seconds, bool wa
   const bool kit = care_->gifts().hasKit();
   const bool scoops =
       kit && (share_ == nullptr || share_->scoop.state != FieldPileShare::Eat::State::Sent);
-  const bool throws = care_->record().bag > 0;
-  target_.find(scene.field(), *poop_, bins_, scoops, throws);
+  const CareHands hands{
+      .scoops = scoops,
+      .bag = {.held = care_->record().bag, .capacity = care_->cleanup().capacity()}};
+  target_.find(scene.field(), *poop_, bins_, hands);
   if (kit && target_.prompt().empty()) {
-    target_.hint().find(scene.field(), *poop_, bins_,
-                        {.held = care_->record().bag, .capacity = care_->cleanup().capacity()});
+    target_.hint().find(scene.field(), *poop_, bins_, hands.bag);
   }
   const auto act = [&](const CareTarget& target) {
     if (target.pile()) {
@@ -112,15 +113,17 @@ bool FieldCare::tick(FieldFeature& scene, CareKeys keys, double seconds, bool wa
     }
     hud_.take(*care_);
   };
-  if (keys.confirm && !target_.prompt().empty()) {
+  if (keys.confirm && target_.takesConfirm(scene.field().triggers().talk().interaction())) {
     act(target_);
     return true;
   }
-  if (keys.scoop) {
-    CareTarget reach;
-    reach.find(scene.field(), *poop_, bins_, scoops, throws, ScoopKeyReach);
-    if (!reach.prompt().empty()) {
-      act(reach);
+  if (keys.scoop && !target_.prompt().empty()) {
+    act(target_);
+  } else if (keys.scoop) {
+    CareTarget further;
+    further.find(scene.field(), *poop_, bins_, hands, ScoopKeyReach);
+    if (!further.prompt().empty()) {
+      act(further);
     }
   }
   return false;
@@ -171,8 +174,12 @@ void FieldCare::settleScoop(FieldFeature& scene) {
   (void)scene;
 }
 
-void FieldCare::show(FieldFeature& scene) {
+void FieldCare::show(FieldFeature& scene, bool promptsShown) {
   bins_.draw(scene, care_->active());
+  if (!promptsShown) {
+    hud_.show(*care_, {});
+    return;
+  }
   target_.place(scene);
   hud_.show(*care_,
             {.prompt = target_.prompt(), .promptAt = target_.at(), .hint = target_.hint().view()});

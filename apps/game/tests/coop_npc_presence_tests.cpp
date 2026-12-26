@@ -166,7 +166,8 @@ struct PresenceGame {
             .settled = true,
             .mapEdits = {},
             .shared = shared,
-            .claim = nullptr};
+            .claim = nullptr,
+            .figuresMap = {}};
   }
 
   // After the shared world's tick, as PlaySession::followCoopFacts does.

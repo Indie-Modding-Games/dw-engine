@@ -111,10 +111,17 @@ Fix fixFor(const DeviceFacts& device, OsKind os) {
   const GpuFamilySupport family = familySupport(device.gpu.vendorId, device.gpu.name, os);
   switch (family) {
   case GpuFamilySupport::NoVulkan:
+  case GpuFamilySupport::Insufficient:
     return Fix::Hardware;
+  case GpuFamilySupport::NoKnownDriver:
+    return Fix::NoKnownDriver;
   case GpuFamilySupport::UpTo12:
     return atLeast(device.gpu.apiVersion, 1, 2) ? Fix::Hardware : Fix::Driver;
   case GpuFamilySupport::Full:
+    // A phone's driver comes with its system updates.
+    if (os == OsKind::Android) {
+      return Fix::Driver;
+    }
     return tooOldDriver(device, os) || !atLeast(device.gpu.apiVersion, 1, 3) ? Fix::Driver
                                                                              : Fix::Unknown;
   case GpuFamilySupport::Unknown:
@@ -312,7 +319,8 @@ void explainChosenGpu(ReasonBuilder& builder, const SystemFacts& facts, std::siz
           .params.emplace_back("minimum", *minimum);
     }
   }
-  if (device.gpu.kind == GpuKind::Integrated) {
+  // Every phone GPU is integrated: there is no better one to point at.
+  if (device.gpu.kind == GpuKind::Integrated && facts.os != OsKind::Android) {
     explainIntegrated(builder, facts, chosen);
   }
   if (device.gpu.kind == GpuKind::Virtual) {

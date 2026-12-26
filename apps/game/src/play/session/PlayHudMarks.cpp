@@ -339,7 +339,7 @@ void keepFieldSnapshot(PlayParts& parts, double frameSeconds) {
   if (parts.notices.fieldSnapshot && parts.notices.snapshotSeconds < SnapshotSeconds) {
     return;
   }
-  if (!playing::busyWith(parts).empty()) {
+  if (!playing::busyWith(parts).empty() || parts.core.game.session->autosave().savesWait()) {
     return;
   }
   if (auto file = parts.core.game.session->saves().saveFile()) {

@@ -15,15 +15,16 @@
 namespace dwe::game::save {
 
 // The names of slot files: `slot_01.yaml`, and their backups `slot_01.yaml.bak`. The autosave
-// writes the playthrough's own slot (GameSession); `autosave_01.yaml` are old autosaves, from when
-// the autosave had slots of its own: listed and loaded while they are on disk, never written.
+// writes the playthrough's own slot (GameSession); `autosave_01.yaml` are recovery points
+// (SaveRecovery.hpp) or old autosaves, from when the autosave had slots of its own: listed and
+// loaded while they are on disk. An old one is never written.
 inline constexpr std::string_view ManualSlotPrefix = "slot";
 inline constexpr std::string_view AutosaveSlotPrefix = "autosave";
 inline constexpr std::string_view SlotFileExtension = ".yaml";
 inline constexpr std::string_view BackupSuffix = ".bak";
 inline constexpr std::string_view BeforeCoopSuffix = ".before_coop";
 
-// Autosave: an old autosave file, read-only.
+// Autosave: a recovery point, or an old autosave, which is read-only.
 enum class SlotKind : std::uint8_t { Manual, Autosave };
 
 // A slot, counted from 1 within its kind.
@@ -57,6 +58,12 @@ struct SlotInfo {
   bool hasBackup = false;
 };
 
+// The reason in the header of a recovery point (SaveHeader::autosaveReasons). The system asks for
+// it, not a ruleset, so it is no AutosaveReason.
+inline constexpr std::string_view RecoveryReason = "app_background";
+
+[[nodiscard]] bool isRecoveryPoint(const SaveHeader& header);
+
 // Reads the summary of a save that has none (one written before format 3) from its sections.
 // packages/game/save does not know the sections, so the game gives it
 // (session::summaryFromSections).
@@ -83,6 +90,9 @@ public:
   // is not kept over a backup it already has. An old autosave is never written.
   core::Result<void> save(SlotId slot, const SaveFile& file);
 
+  // Writes a recovery point to an autosave file that is free or already holds one.
+  core::Result<void> saveRecovery(SlotId slot, SaveFile file);
+
   // Erases a slot's save: the slot reads as empty after it. The save is kept as the slot's backup
   // (replacing the one it had), until the next save to the slot replaces that backup in turn.
   core::Result<void> erase(SlotId slot);
@@ -97,6 +107,9 @@ public:
   // The first empty manual slot, where a playthrough with no slot of its own autosaves; nothing
   // when every slot holds a save (another game's, or one that cannot be read).
   [[nodiscard]] std::optional<SlotId> firstEmptySlot() const;
+
+  // The first autosave file that does not exist.
+  [[nodiscard]] std::optional<SlotId> firstFreeAutosave() const;
 
   // One slot with its state, as list() reads it.
   [[nodiscard]] SlotInfo info(SlotId slot) const;

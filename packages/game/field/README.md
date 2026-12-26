@@ -12,9 +12,16 @@ The field logic: the player moves around a map, collides, changes screens and ta
 - `FieldRules.hpp`: the field's tunables and warp tables read from the game pack
 - `FieldGrid.hpp`: movement, sight and path search against a map's collision grid
 - `FieldTerrain.hpp`: the map's document, collision, fixes and edits
+- `SavedSpot.hpp`: where a saved player stands again when the save loads
 - `PlayStage.hpp`: the map on stage: camera, map objects, script actors and holds
 - `StageCamera.hpp`: the map's camera and the screen directions
 - `MapObjects.hpp`: the map objects the scripts move
+- `Figures.hpp`: the map's figures: where each one is now, and what the player does with them
+- `FigurePushes.hpp`: the figures the player leans on until they move
+- `FigureRide.hpp`: the player sitting on a figure, and the place it goes to
+- `FigureRiders.hpp`: the other players of a shared game sitting on figures
+- `FigureStore.hpp`: where the moved figures of every map stand, for the save
+- `RideMarks.hpp`: the places a ridden figure can go to, marked on the ground
 - `ScriptActors.hpp`: the actors a script puts and moves on the map
 - `ScriptedMotion.hpp`: the root motion of the clips a script plays
 - `FieldHolds.hpp`: what holds the world: a script, a care scene or an item

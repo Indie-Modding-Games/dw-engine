@@ -16,6 +16,8 @@
 --   help_prompt  (optional) the action whose control {key} in that help names
 --   original the value that behaves as the original game; without it the option has no
 --            counterpart in the original and is always an improvement
+--   developer  (optional) true for an option the options page does not list: it is on for everyone
+--            and changes in the hidden developer menu
 --   styles   (the style group only) { classic = value, retail = value }: what each style gives it.
 --   applies  (optional) whether the look in use can show it: an option that changes nothing there
 --            counts as not available.
@@ -83,12 +85,15 @@ local function listed(option)
   }
 end
 
--- Every option, in the page's order: {name, kind, label_key, help_key, help_prompt, tab, default,
--- original, values, texts, min, max, classic, retail}.
-function options.list()
+-- The options page's options, in its order, or with "developer" the hidden developer menu's: {name,
+-- kind, label_key, help_key, help_prompt, tab, default, original, values, texts, min, max, classic,
+-- retail}. Every other function takes both.
+function options.list(menu)
   local list = {}
-  for index, option in ipairs(descriptors) do
-    list[index] = listed(option)
+  for _, option in ipairs(descriptors) do
+    if (option.developer == true) == (menu == "developer") then
+      list[#list + 1] = listed(option)
+    end
   end
   return list
 end

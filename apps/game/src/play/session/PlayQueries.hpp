@@ -22,12 +22,14 @@ namespace dwe::app::playing {
 // Whether a click on the ground is a walk order now: the last tick gave the field the player's
 // walk and nothing held him (no script or textbox, care scene, map change or screen).
 [[nodiscard]] bool walksByPointer(const PlayParts& parts);
+// Whether a click chooses where the figure the player rides goes (game::field::FigureRide).
+[[nodiscard]] bool ridesByPointer(const PlayParts& parts);
 // Whether a story script or section runs or is about to start.
 [[nodiscard]] bool storyBusy(const PlayParts& parts);
 [[nodiscard]] LocalScreens localScreens(const PlayParts& parts);
 // A menu, partner page or dialog of this player's is open (localScreensBusy).
 [[nodiscard]] bool localScreensBusy(const PlayParts& parts);
-// A menu or partner page of this player's covers the field (localMenusOpen).
+// A menu, partner page or question of this player's covers the field (localMenusOpen).
 [[nodiscard]] bool localMenusOpen(const PlayParts& parts);
 void putAwayFieldMenus(PlayParts& parts);
 [[nodiscard]] bool paused(const PlayParts& parts);

@@ -115,7 +115,7 @@ void CoopPlaySync::share(PlaySession* play, std::uint64_t ticksRun) {
     CoopWorldShare worldShare = ctx_.state.hostWorld    ? ctx_.state.hostWorld->share(worldView)
                                 : ctx_.state.guestWorld ? ctx_.state.guestWorld->share(worldView)
                                                         : CoopWorldShare{};
-    applyCoopMapEdits(play->scene(), worldShare.mapEdits);
+    applyCoopMapEdits(play->scene(), worldShare);
     play->followCoopFacts(worldShare.facts, worldShare.ownFacts);
     outgoing.insert(outgoing.end(), std::make_move_iterator(worldShare.out.begin()),
                     std::make_move_iterator(worldShare.out.end()));
@@ -195,7 +195,11 @@ void CoopPlaySync::shareEvents(PlaySession* play) {
     ctx_.hud.notice(CoopTrainingClockText);
   }
   if (const auto notice = ctx_.training.takeNotice(); linked_ && notice) {
-    ctx_.hud.notice(notice->text, notice->label);
+    if (notice->text == CoopTrainingLeadText) {
+      ctx_.hud.noticeNext(notice->text, notice->label);
+    } else {
+      ctx_.hud.notice(notice->text, notice->label);
+    }
   }
 }
 

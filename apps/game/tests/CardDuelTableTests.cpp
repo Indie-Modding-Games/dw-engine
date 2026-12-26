@@ -14,11 +14,11 @@
 #include <string_view>
 #include <variant>
 
+#include "SettingValues.hpp"
 #include "card_duel/CardDuelLook.hpp"
 #include "card_duel/CardDuelPresenter.hpp"
 #include "card_duel/CardDuelTable.hpp"
 #include "packages/game/card_duel/tests/support/CardPackFixture.hpp"
-#include "packages/screens/tests/ScreensTestFixture.hpp"
 #include "packages/session/tests/CardPackRig.hpp"
 
 namespace {
@@ -50,19 +50,8 @@ card_duel::MatchSetup setupOf(const card_duel::CardDuelData& data, std::uint64_t
   return setup;
 }
 
-using screens_test::valueNamed;
-
-double numberOf(const dwe::screens::ScreenSettings& settings, std::string_view name) {
-  const auto* value = valueNamed(settings, name);
-  REQUIRE_MESSAGE(value != nullptr, name);
-  return std::get<double>(*value);
-}
-
-std::string textOf(const dwe::screens::ScreenSettings& settings, std::string_view name) {
-  const auto* value = valueNamed(settings, name);
-  REQUIRE_MESSAGE(value != nullptr, name);
-  return std::get<std::string>(*value);
-}
+using dwe::app::test::numberOf;
+using dwe::app::test::textOf;
 
 // The pictures of a duel against that deck.
 CardDuelLook lookAgainst(const dwe::session::testing::CardPack& pack, std::uint16_t deck) {
@@ -282,14 +271,17 @@ TEST_CASE("cancel opens the duel's menu; leaving asks, and loses the duel") {
   CardDuelTable table;
   REQUIRE(table.start(data, setupOf(data, 5)));
   skipNotes(table);
+  CHECK(table.tableHasKeys());
   table.act("cancel");
   CHECK(table.menu().open);
+  CHECK_FALSE(table.tableHasKeys());
   table.act("cancel");
   CHECK_FALSE(table.menu().open);
   table.act("cancel");
   table.act("up");
   table.act("confirm");
   CHECK(table.play().question().asked == CardDuelAsk::Leave);
+  CHECK_FALSE(table.tableHasKeys());
   table.act("confirm");
   CHECK(table.view() == CardDuelView::Duel);
   table.act("cancel");
@@ -307,6 +299,7 @@ TEST_CASE("the card panel turns through the cards in view and changes nothing") 
   const auto moves = table.play().match()->duel().moves().size();
   table.act("view");
   REQUIRE(table.panel().isOpen());
+  CHECK_FALSE(table.tableHasKeys());
   const std::int32_t first = table.panel().card();
   CHECK(first >= 0);
   for (std::size_t i = 0; i < table.panel().count(); ++i) {
@@ -336,8 +329,7 @@ TEST_CASE("the deck view walks thirty cards in rows of ten and shows the details
   CHECK(table.panel().isOpen());
   CHECK(table.panel().card() == data.deck(2)->cards.at(21));
   const auto settings = dwe::app::cardDuelSettings(table, {});
-  CHECK(std::get<double>(*valueNamed(settings, "card_duel.deck.29.card")) ==
-        data.deck(2)->cards.at(29));
+  CHECK(numberOf(settings, "card_duel.deck.29.card") == data.deck(2)->cards.at(29));
   table.act("cancel");
   CHECK_FALSE(table.panel().isOpen());
   CHECK(table.view() == CardDuelView::Deck);

@@ -95,7 +95,13 @@ void Audio::stop(VoiceId voice) {
 
 void Audio::setGain(VoiceId voice, float gain) {
   if (game_.voices.isActive(voice)) {
-    shared_->orders.send(GainOrder{.voice = voice, .gain = clampedVolume(gain)});
+    shared_->orders.send(LoudnessOrder{.voice = voice, .gain = clampedVolume(gain)});
+  }
+}
+
+void Audio::setPan(VoiceId voice, float pan) {
+  if (game_.voices.isActive(voice)) {
+    shared_->orders.send(LoudnessOrder{.voice = voice, .pan = std::clamp(pan, -1.0F, 1.0F)});
   }
 }
 

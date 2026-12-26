@@ -94,11 +94,11 @@ std::optional<std::size_t> InterviewBox::select(const input::InputState& input,
   if (clicked) {
     page_.cursor = *clicked;
   }
-  if (input.wasPressed("move_up")) {
+  if (input.wasPressed("move_up") || input.wasPressed("cross_up")) {
     page_.cursor = (page_.cursor + choices - 1) % choices;
     play(sounds_.cursor);
     show(names, now);
-  } else if (input.wasPressed("move_down")) {
+  } else if (input.wasPressed("move_down") || input.wasPressed("cross_down")) {
     page_.cursor = (page_.cursor + 1) % choices;
     play(sounds_.cursor);
     show(names, now);

@@ -71,6 +71,8 @@ std::string_view stateVerdictName(StateVerdict verdict) {
     return "on another map";
   case StateVerdict::TooFar:
     return "too far";
+  case StateVerdict::SeatTaken:
+    return "on a figure somebody else rides";
   }
   return "?";
 }
@@ -92,7 +94,8 @@ void WorldAuthority::setHostPose(PlayerPose pose, net::Millis now) {
   host.acceptedAt = now;
 }
 
-StateVerdict WorldAuthority::accept(PlayerId from, const PlayerState& state, net::Millis now) {
+StateVerdict WorldAuthority::accept(PlayerId from, const PlayerState& state, net::Millis now,
+                                    FigureSeatHeld seat) {
   PlayerRecord* player = record(state.player);
   if (player == nullptr || from == HostPlayerId) {
     return StateVerdict::UnknownPlayer;
@@ -116,16 +119,22 @@ StateVerdict WorldAuthority::accept(PlayerId from, const PlayerState& state, net
   if (roam_ == CoopRoam::Together && !worldMap_.empty() && state.mapId != worldMap_) {
     return refuse(StateVerdict::WrongMap);
   }
+  if (seat == FigureSeatHeld::ByOther) {
+    return refuse(StateVerdict::SeatTaken);
+  }
   if (!player->pose || player->pose->mapId != pose.mapId) {
     touch();
   }
-  if (player->pose && player->pose->mapId == pose.mapId &&
+  // A rider is where the figure goes, which the host decides.
+  const bool ridesOn = state.riding && player->riding == state.riding;
+  if (player->pose && player->pose->mapId == pose.mapId && !ridesOn &&
       !withinReach(*player, pose, state.sequence, now)) {
     return refuse(StateVerdict::TooFar);
   }
   player->sequence = state.sequence;
   player->pose = std::move(pose);
   player->acceptedAt = now;
+  player->riding = state.riding;
   player->refusedInRow = 0;
   return StateVerdict::Accepted;
 }
@@ -159,6 +168,7 @@ std::optional<PlayerCorrection> WorldAuthority::relocate(PlayerId id, PlayerPose
     touch();
   }
   player->pose = std::move(pose);
+  player->riding.reset();
   player->refusedInRow = 0;
   return correctionOf(*player, exit);
 }

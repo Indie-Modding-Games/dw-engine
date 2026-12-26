@@ -1,4 +1,5 @@
 #include <FieldGrid.hpp>
+#include <SavedSpot.hpp>
 
 #include <doctest/doctest.h>
 
@@ -16,6 +17,7 @@ using dwe::game::field::fitsOnGrid;
 using dwe::game::field::isLineClear;
 using dwe::game::field::moveOnGrid;
 using dwe::game::field::releasedNpcSpot;
+using dwe::game::field::savedPlayerSpot;
 using dwe::game::field::stepCollides;
 using dwe::game::field::testing::fill;
 using dwe::game::field::testing::roomMap;
@@ -264,4 +266,22 @@ TEST_CASE("a path starts from a wall's edge where no point around is usable") {
   REQUIRE_FALSE(path.empty());
   CHECK(path.back() == dwe::assets::collisionCellCenter(goal[0]));
   CHECK(moveOnGrid(map.collision, from, {0.0F, 50.0F}, Radius).position.z > from.z);
+}
+
+TEST_CASE("a player saved inside a wall loads on the nearest free ground off every trigger") {
+  // The curling's end walked the player through the shore's rock before the recruit's autosave.
+  dwe::assets::MapDocument shore = roomMap("shore");
+  // A door strip along the room's edge: standing on it would leave the map at once.
+  fill(shore, CollisionCell{.column = 69, .row = 30}, CollisionCell{.column = 69, .row = 69}, 112);
+  const glm::vec3 inTheRock{2660.0F, 0.0F, 50.0F};
+  const glm::vec3 spot = savedPlayerSpot(shore.collision, inTheRock, Radius);
+  CHECK(fitsOnGrid(shore.collision, spot, Radius));
+  CHECK_FALSE(shore.collision.trigger(dwe::assets::collisionCellAt(spot)).has_value());
+  CHECK(spot.x == doctest::Approx(1850.0F));
+  CHECK(spot.z == doctest::Approx(50.0F));
+  // Off the grid too, and free ground stays as it was saved, even against a wall.
+  CHECK(fitsOnGrid(shore.collision, savedPlayerSpot(shore.collision, {9000.0F, 0.0F, 0.0F}, Radius),
+                   Radius));
+  const glm::vec3 byTheWall{-1990.0F, 0.0F, 0.0F};
+  CHECK(savedPlayerSpot(shore.collision, byTheWall, Radius) == byTheWall);
 }

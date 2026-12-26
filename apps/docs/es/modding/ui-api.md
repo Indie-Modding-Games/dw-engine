@@ -137,6 +137,10 @@ puede moverse entre versiones del juego.
 
 | Versión | Cambios |
 |---|---|
+| 0.68.0 | La opción `nature_volume` (0 a 10, 7 por defecto): el volumen del [ambiente de los mapas](../modules/game/ambience.md), e `island_nature` (activa por defecto): si los mapas del original también lo tienen |
+| 0.67.0 | Las opciones `living_maps` y `camera_depth`: lo que se mueve en los mapas dibujados por capas y su profundidad al mover la cámara |
+| 0.66.0 | El constructor de mazos de los duelos de cartas: la pantalla `card_deck` con sus ajustes (`card_deck.*`) y su orden `card_deck_action`. La tienda de sobres pone una carta en el mazo: `card_market.deck`, `card_market.card.<n>.in_deck`, la acción `deck` y el aviso `in_deck` |
+| 0.65.0 | La caja de pausa tiene entradas propias: su argumento `options`, si las opciones se pueden abrir desde esta pausa (no en un combate, un guion o una escena). `options.list()` ya no da las 26 opciones que todos tienen puestas; `options.list("developer")` sí, para el menú de desarrollo. La zona segura de un teléfono: `safe_area.left`, `safe_area.top`, `safe_area.right` y `safe_area.bottom`, en píxeles |
 | 0.64.0 | El mapa del mundo: los ajustes de la pantalla nueva (`world_map.level`, `label.<n>`, `badge.<n>`, `plate`, `card`, `way.<n>`, `route`, `filter.<n>`, `search_*`...), seis comandos (`world_map_tool`, `world_map_level`, `world_map_filter`, `world_map_way`, `world_map_result`, `world_map_player`) y tres informes con los que una piel dice al juego sus colores, lo que miden sus nombres y dónde están sus paneles ([cómo funciona](../modules/apps/game.md#mapa-del-mundo)). Sigue todo lo que el mapa publicaba antes. `Element:text_width` mide un texto en su fuente |
 | 0.63.0 | Clásico o Retail: `options.style()` y `options.set_style(style)` sobre el grupo de estilo, cuyas opciones tienen un valor `classic` y otro `retail` en `options.list()`; `options.follows_host(name)`: si la opción la pone el anfitrión del cooperativo (`options.host.<name>`); las opciones `map_art` e `item_art`; el aviso `styles` de `software_notice` |
 | 0.62.0 | La tienda de sobres de cartas (`card_market.*`), con una fila y un id por ajuste, y su orden `card_market_action`; la opción `card_shop`; `options.available(name)`: si está instalado el contenido que cambia una opción (`options.available.<name>`) |
@@ -211,7 +215,7 @@ guardar y la caja del nombre); el resto de pantallas llega después.
 ## Referencia
 
 <!-- ui-api:generated -->
-Versión de la API de la interfaz: **0.64.0**.
+Versión de la API de la interfaz: **0.68.0**.
 
 ### `ui`
 
@@ -480,6 +484,7 @@ Versión de la API de la interfaz: **0.64.0**.
 | `angemon_event_zone` | opción | sí/no | Zona del evento de Angemon. |
 | `whamon_in_water` | opción | sí/no | Whamon en el agua. |
 | `boosted_techniques` | opción | sí/no | Técnicas potenciadas. |
+| `island_nature` | opción | sí/no | Sonido de la naturaleza en los mapas del original. |
 | `wild_evolution` | opción | sí/no | Evolución salvaje: con un paquete que la permita, un enemigo salvaje más débil puede evolucionar a mitad de combate. |
 | `auto_quality` | opción | sí/no | Calidad automática: el juego ajusta los gráficos al tiempo de cada fotograma. |
 | `graphics_preset` | opción | texto | Preajuste gráfico: rendimiento, equilibrado o calidad (el aspecto por defecto); personalizado cuando las opciones no coinciden con ninguno. |
@@ -490,6 +495,8 @@ Versión de la API de la interfaz: **0.64.0**.
 | `frame_limit` | opción | texto | Límite de fotogramas: off, 60 o 30. |
 | `smooth_motion` | opción | sí/no | Movimiento suave. |
 | `hd_scenery` | opción | sí/no | Escenarios HD. |
+| `living_maps` | opción | sí/no | Mapas con vida: lo que se mueve en los mapas dibujados por capas. |
+| `camera_depth` | opción | sí/no | Profundidad al mover la cámara, en los mapas dibujados por capas. |
 | `scenery_quality` | opción | texto | Calidad de los escenarios: upscaled o smooth. |
 | `antialiasing` | opción | sí/no | Antialiasing. |
 | `texture_filter` | opción | texto | Filtro de texturas: upscaled, smooth o nearest. |
@@ -503,6 +510,7 @@ Versión de la API de la interfaz: **0.64.0**.
 | `seasons` | opción | sí/no | Estaciones. |
 | `music_volume` | opción | número | Volumen de la música. |
 | `effects_volume` | opción | número | Volumen de los efectos. |
+| `nature_volume` | opción | número | Volumen de la naturaleza. |
 | `continuous_music` | opción | sí/no | Música continua. |
 | `reverb` | opción | sí/no | Reverberación. |
 | `translated_signs` | opción | sí/no | Carteles traducidos. |
@@ -520,6 +528,12 @@ Versión de la API de la interfaz: **0.64.0**.
 | `animated_icons` | opción | sí/no | Los iconos de la tabla y de la Ciudad se mueven. |
 | `favorite_food` | opción | sí/no | La comida favorita del compañero. |
 | `entry` | argumento | texto | Al volver del menú del compañero: items o partner, la entrada que recibe el foco en la maquetación original. |
+
+### `pause_box`
+
+| Nombre | Tipo | Valor | Qué es |
+|---|---|---|---|
+| `options` | argumento | sí/no | Si las opciones se pueden abrir desde esta pausa: no en un combate, un guion o una escena. |
 
 ### `ui_notice`
 
@@ -988,7 +1002,7 @@ Versión de la API de la interfaz: **0.64.0**.
 
 | Nombre | Tipo | Valor | Qué es |
 |---|---|---|---|
-| `options.list(): table` | consulta | tabla | Las opciones del juego en orden: name, kind (toggle, list, range), label_key, help_key, help_prompt (la acción cuyo control nombra `{key}` en la ayuda), tab, default, original, values, texts, min, max. |
+| `options.list(menu: string?): table` | consulta | tabla | Las opciones de la página de opciones en orden, o con `developer` las que solo enseña el menú oculto de desarrollo: name, kind (toggle, list, range), label_key, help_key, help_prompt (la acción cuyo control nombra `{key}` en la ayuda), tab, default, original, values, texts, min, max. |
 | `options.get(name: string): any` | consulta | número o texto | El valor de una opción ahora (o su valor por defecto); nil si no existe. |
 | `options.value_of(option: table, value: any): any` | consulta | número o texto | El valor que toma una opción para un valor publicado, según sus reglas tal como las da options.list() (min y max, values, o sí y no): un número redondeado y dentro de min a max, uno de sus valores, o true o false; su valor por defecto para cualquier otro valor. |
 | `options.set(name: string, value: any): boolean, string?` | acción | sí/no | Pide dar un valor a una opción; comprueba el tipo y los valores que admite, y rechaza una opción que el juego fija. |
@@ -1482,7 +1496,7 @@ Versión de la API de la interfaz: **0.64.0**.
 | `continue` | comando | — | Carga la última partida guardada. |
 | `new_game_plus` | comando | — | Empieza una Nueva partida+ con el historial del guardado terminado más reciente: luego vienen las ranuras. |
 | `erase` | comando | — | Abre las ranuras de guardado para borrar una. |
-| `versus` | comando | — | Abre el versus en línea (desde el menú principal o el centro en línea). |
+| `versus` | comando | — | Abre el versus en línea (desde el menú principal). |
 | `title_options` | comando | — | Abre las opciones sobre el título. |
 | `title_skin_picker` | comando | — | Pide el selector de aspecto sobre el título cuando se cierra la caja de idioma. |
 

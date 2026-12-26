@@ -71,6 +71,11 @@ void Field::enterMapAt(const assets::MapDocument& map, assets::SpawnPoint spawn,
                        std::optional<assets::SpawnPoint> partner) {
   terrain_.enter(map);
   npcs_.enterMap(map.npcs);
+  stage_.figures().enter(map);
+  stage_.pushes().clear();
+  stage_.ride().clear();
+  stage_.riders().clear();
+  spawn.position = stage_.figures().besideFigures(spawn.position);
   actors_.spacing().yields() = false;
   triggers_.warps().refresh();
   stage_.camera().enter(map.camera);
@@ -80,6 +85,10 @@ void Field::enterMapAt(const assets::MapDocument& map, assets::SpawnPoint spawn,
   scene::place(registry.get<Transform>(bodies_.player), spawn.position, spawn.yaw);
   registry.get<AnimationIntent>(bodies_.player) = {};
   registry.get<AnimationIntent>(bodies_.partner) = {};
+  // A clip a script started on the last map would carry them on through the new one's walls while
+  // the script holds them: the curling match leaves both walking.
+  stage_.script().stand(bodies_.player);
+  stage_.script().stand(bodies_.partner);
 
   actors_.host().walk().target().clear();
   transition_.enter();

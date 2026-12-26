@@ -190,9 +190,9 @@ void bind(StoryGameContext& context, bool& done, GameSession& session) {
     return;
   }
   script::ApiRegistry api = vm->api();
-  for (auto* publish :
-       {&publishBagOrders, &publishPartnerOrders, &publishDateOrders, &publishMapOrders,
-        &publishFieldItemOrders, &publishCardOrders, &publishServiceOrders, &publishPackOrders}) {
+  for (auto* publish : {&publishBagOrders, &publishPartnerOrders, &publishDateOrders,
+                        &publishMapOrders, &publishFieldItemOrders, &publishCardOrders,
+                        &publishServiceOrders, &publishPackOrders, &publishFigureOrders}) {
     if (auto published = publish(api, context); !published) {
       core::logError("{}", published.error().message);
     }

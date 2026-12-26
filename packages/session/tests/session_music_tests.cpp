@@ -135,6 +135,24 @@ TEST_CASE("a script's set_bgm outside a map change plays the song from its start
   CHECK(*log.starts == 1);
 }
 
+TEST_CASE("a source that does not exist warns once and plays nothing; a stop says nothing") {
+  MusicRig rig;
+  const MusicLog log;
+  const auto warnings =
+      dwe::session::testing::countLogLines([](dwe::core::LogLevel level, std::string_view message) {
+        return level == dwe::core::LogLevel::Warning && message.contains("there is no source");
+      });
+  rig.enterMap(28);
+  rig.music.playBgm(0xFF);
+  CHECK(*warnings == 0);
+  rig.enterMap(36);
+  rig.enterMap(36);
+  CHECK(*warnings == 1);
+  rig.enterMap(0);
+  CHECK(*warnings == 2);
+  CHECK(*log.starts == 1);
+}
+
 TEST_CASE("the game's song stops when the game ends, so the title screen is silent") {
   dwe::assets::MemoryFileSystem memory;
   const dwe::assets::VirtualFileSystem files{mountedFonts(memory)};

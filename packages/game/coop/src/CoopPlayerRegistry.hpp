@@ -42,6 +42,8 @@ struct PlayerRecord {
   std::optional<std::uint32_t> sequence;
   // The newest valid pose: the owner's newest valid state, or where the host put it.
   std::optional<PlayerPose> pose;
+  // The figure its owner's newest valid state has it on (PlayerState::riding).
+  std::optional<std::int32_t> riding;
   // When the owner was last heard from, and when its newest state was taken.
   net::Millis heardAt{0};
   net::Millis acceptedAt{0};

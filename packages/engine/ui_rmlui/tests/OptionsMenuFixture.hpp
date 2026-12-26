@@ -36,8 +36,9 @@ struct Tab {
   std::span<const std::string_view> rows;
 };
 // The item icons' row (item-art) comes third in the skins that have them drawn twice (tabsIn).
-inline constexpr std::array<std::string_view, 53> GameRows{"style",
+inline constexpr std::array<std::string_view, 39> GameRows{"style",
                                                            "map-art",
+                                                           "island-nature",
                                                            "weather-effects",
                                                            "card-shop",
                                                            "boosted-techniques",
@@ -47,17 +48,7 @@ inline constexpr std::array<std::string_view, 53> GameRows{"style",
                                                            "roaming-rare-chance",
                                                            "walk-control",
                                                            "autosave",
-                                                           "world-map",
-                                                           "care-menu",
-                                                           "care-bubbles",
-                                                           "sprint",
-                                                           "battle-bag-filter",
-                                                           "menu-vitals",
-                                                           "farm-bubble",
                                                            "minimap-items",
-                                                           "bulk-trades",
-                                                           "long-names",
-                                                           "optional-partner-name",
                                                            "evolution-requirements",
                                                            "canonical-stages",
                                                            "status-extras",
@@ -76,73 +67,34 @@ inline constexpr std::array<std::string_view, 53> GameRows{"style",
                                                            "frame-tall-partner",
                                                            "walk-as-rookie",
                                                            "stream-effects",
-                                                           "hold-to-cancel-evolution",
                                                            "random-eligible-evolution",
                                                            "evolution-timer-info",
                                                            "choose-egg-after-lives-lost",
-                                                           "generous-talk",
                                                            "extra-toilets",
-                                                           "angemon-event-zone",
-                                                           "whamon-in-water",
                                                            "wild-evolution",
                                                            "coop-difficulty",
                                                            "coop-open-to-join",
-                                                           "coop-roam",
-                                                           "name-spacing"};
-inline constexpr std::array<std::string_view, 19> GraphicsRows{"display-mode",
-                                                               "vsync",
-                                                               "graphics-preset",
-                                                               "auto-quality",
-                                                               "render-scale",
-                                                               "frame-limit",
-                                                               "smooth-motion",
-                                                               "hd-scenery",
-                                                               "scenery-quality",
-                                                               "antialiasing",
-                                                               "texture-filter",
-                                                               "model-characters",
-                                                               "widescreen-pictures",
-                                                               "enhanced-lighting",
-                                                               "vivid-colors",
-                                                               "shadows",
-                                                               "chibi-style",
-                                                               "weather",
-                                                               "seasons"};
-inline constexpr std::array<std::string_view, 4> SoundRows{"music-volume", "effects-volume",
-                                                           "continuous-music", "reverb"};
-inline constexpr std::array<std::string_view, 20> InterfaceRows{"ui-skin",
-                                                                "ui-scale",
-                                                                "language",
-                                                                "text-font",
-                                                                "translated-signs",
-                                                                "show-minimap",
-                                                                "minimap-enemies",
-                                                                "digital-time",
-                                                                "save-notice",
-                                                                "need-bubble-stack",
-                                                                "need-bubble-style",
-                                                                "need-meters",
-                                                                "danger-alert",
-                                                                "damage-arrows",
-                                                                "shop-job-bar",
-                                                                "shop-extras",
-                                                                "remember-chart-place",
-                                                                "animated-icons",
-                                                                "favorite-food",
-                                                                "reduce-flashes"};
+                                                           "coop-roam"};
+inline constexpr std::array<std::string_view, 18> GraphicsRows{
+    "display-mode",    "vsync",         "graphics-preset", "auto-quality",      "render-scale",
+    "frame-limit",     "smooth-motion", "hd-scenery",      "living-maps",       "camera-depth",
+    "scenery-quality", "antialiasing",  "texture-filter",  "enhanced-lighting", "vivid-colors",
+    "shadows",         "weather",       "seasons"};
+inline constexpr std::array<std::string_view, 3> SoundRows{"music-volume", "effects-volume",
+                                                           "nature-volume"};
+inline constexpr std::array<std::string_view, 14> InterfaceRows{
+    "ui-skin",      "ui-scale",        "language",      "text-font",         "translated-signs",
+    "show-minimap", "minimap-enemies", "digital-time",  "need-bubble-style", "need-meters",
+    "danger-alert", "damage-arrows",   "favorite-food", "reduce-flashes"};
 inline const std::array<Tab, 4> Tabs{{{.id = "game", .rows = GameRows},
                                       {.id = "graphics", .rows = GraphicsRows},
                                       {.id = "sound", .rows = SoundRows},
                                       {.id = "interface", .rows = InterfaceRows}}};
 // The original skin adds its font row after the original-look text's.
-inline constexpr std::array<std::string_view, 21> OriginalInterfaceRows{
-    "ui-skin",        "ui-scale",          "language",
-    "text-font",      "original-font",     "translated-signs",
-    "show-minimap",   "minimap-enemies",   "digital-time",
-    "save-notice",    "need-bubble-stack", "need-bubble-style",
-    "need-meters",    "danger-alert",      "damage-arrows",
-    "shop-job-bar",   "shop-extras",       "remember-chart-place",
-    "animated-icons", "favorite-food",     "reduce-flashes"};
+inline constexpr std::array<std::string_view, 15> OriginalInterfaceRows{
+    "ui-skin",          "ui-scale",     "language",        "text-font",     "original-font",
+    "translated-signs", "show-minimap", "minimap-enemies", "digital-time",  "need-bubble-style",
+    "need-meters",      "danger-alert", "damage-arrows",   "favorite-food", "reduce-flashes"};
 // The game's rows with the item icons' one in its place.
 inline constexpr auto RenewedIconGameRows = [] {
   constexpr std::size_t Place = 2;

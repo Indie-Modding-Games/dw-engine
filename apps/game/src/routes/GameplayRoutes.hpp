@@ -20,6 +20,7 @@ class Ui;
 
 namespace dwe::app {
 
+class CardDeckScreen;
 class CardDuelScreen;
 
 struct CoopLobbyRoutes {
@@ -70,8 +71,8 @@ public:
     CommandPort* versus = nullptr;
   };
 
-  // With the UI, also the card duel's screen, which the card mode's hub and the card dispenser
-  // share for the whole run.
+  // With the UI, also the card duel's screen and the deck builder's, which the card mode's hub and
+  // the card dispenser share for the whole run.
   explicit GameplayRoutes(ui::Ui* ui = nullptr);
   ~GameplayRoutes();
   GameplayRoutes(const GameplayRoutes&) = delete;
@@ -87,6 +88,7 @@ public:
   [[nodiscard]] BattleBagPort& battleBag() { return battle_; }
   // nullptr without the UI.
   [[nodiscard]] CardDuelScreen* cardDuel() { return cardDuel_.get(); }
+  [[nodiscard]] CardDeckScreen* cardDeck() { return cardDeck_.get(); }
 
 private:
   CoopLobbyController coopLobby_;
@@ -96,6 +98,7 @@ private:
   BattleController battle_;
   std::unique_ptr<BattleOrderPort> ownedBattle_;
   std::unique_ptr<CardDuelScreen> cardDuel_;
+  std::unique_ptr<CardDeckScreen> cardDeck_;
 };
 
 } // namespace dwe::app

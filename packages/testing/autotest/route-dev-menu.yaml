@@ -1,5 +1,6 @@
 # The hidden developer menu (apps/docs/modules/apps/game.md, «Developer tools»): only Ctrl+Shift+F9 opens it over the
-# field; F2 and F9 alone do nothing. Its first entry is the developer settings page; money and items pages run their
+# field; F2 and F9 alone do nothing. Its first entry is the developer settings page, with
+# the options that the options page leaves out; money and items pages run their
 # console lines; cancel goes back a page and closes the menu from the first. Then the developer tools off from its
 # settings page: the console keys do nothing, and the menu still opens with the combo; the combo over the open menu
 # shuts it (Ctrl is cancel) and F9 leaves it shut. From a new game with the keyboard.
@@ -41,6 +42,33 @@ steps:
   - wait: {seconds: 0.3}
   - screenshot: items
   - tap: {key: return}
+  - wait: {seconds: 0.3}
+  - tap: {key: backspace}
+  - wait: {seconds: 0.3}
+  # The options that the options page leaves out: the second one of the third page off, then every one back.
+  - tap: {key: return}
+  - wait: {seconds: 0.3}
+  - click: {element: dev_menu#entry-3}
+  - wait: {seconds: 0.3}
+  - expect_text_fits: all
+  - screenshot: options
+  - tap: {key: right}
+  - tap: {key: right}
+  - wait: {seconds: 0.3}
+  - expect_text_fits: all
+  - expect_setting: {continuous_music: "true"}
+  - tap: {key: down}
+  - tap: {key: return}
+  - wait: {seconds: 0.3}
+  - expect_setting: {continuous_music: "false"}
+  - screenshot: options-changed
+  - tap: {key: right}
+  - wait: {seconds: 0.3}
+  - click: {element: dev_menu#entry-3}
+  - wait: {seconds: 0.3}
+  - expect_setting: {continuous_music: "true"}
+  - screenshot: options-last
+  - tap: {key: backspace}
   - wait: {seconds: 0.3}
   - tap: {key: backspace}
   - wait: {seconds: 0.3}

@@ -1,0 +1,8 @@
+map: mist06
+picture: [640, 384]
+ambience:
+  sources:
+    - sound: sea_far
+      at: [370, 100]
+      radius: 300
+      gain: 0.6

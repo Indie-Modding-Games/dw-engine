@@ -35,8 +35,8 @@ public:
 
   void start(const PlayOrder& order);
   void stop();
-  // Ramps the voice's gain (the request's, 0 to 1) to a new one.
-  void setGain(float gain);
+  // Ramps the voice to a new gain or pan.
+  void setLoudness(const LoudnessOrder& order);
   void release();
 
   // Adds the voice to frames (interleaved stereo), scaled by its bus's gain at each frame, and its
@@ -56,9 +56,10 @@ private:
   State state_ = State::Idle;
   VoiceId voice_;
   Bus bus_ = Bus::Effects;
-  // Its pan, and the request's gain with the one it ramps to.
+  // Its pan and the request's gain, each with the one it ramps to.
   struct Loudness {
     StereoGains pan;
+    StereoGains panTarget;
     float gain = 1.0F;
     float target = 1.0F;
   };

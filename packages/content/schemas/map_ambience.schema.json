@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Map ambience",
+  "description": "map/<id>/ambience.yaml: what a map sounds like (apps/docs/modules/game/ambience.md). The file of the top pack is the map's, whole.",
+  "type": "object",
+  "required": [
+    "picture",
+    "ambience"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "map": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "description": "The map's own name, to catch a misplaced file."
+    },
+    "picture": {
+      "description": "The width and height of the picture the pixels below refer to.",
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      }
+    },
+    "ambience": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bed": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "A bed's name, or none for silence; its region's without it."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "sound",
+              "radius"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "sound": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "at": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "number"
+                },
+                "description": "A point of the picture, in its pixels from the top left corner; it may be outside."
+              },
+              "line": {
+                "description": "Something long: it sounds from its nearest point.",
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 8,
+                "items": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "radius": {
+                "description": "Pixels from full volume to silence.",
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "gain": {
+                "description": "Its level.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "hours": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": [
+                    "day",
+                    "dusk",
+                    "night"
+                  ]
+                },
+                "description": "When it sounds; always without it."
+              },
+              "object": {
+                "description": "Sounds only while this sprite of the map's objects is shown, by its place in the map's list. Not with unless.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "unless": {
+                "description": "Sounds only while this sprite of the map's objects is not shown. Not with object.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "todo": {
+                "description": "A note for whoever makes the sounds.",
+                "type": "boolean"
+              }
+            },
+            "not": {
+              "required": [
+                "object",
+                "unless"
+              ]
+            },
+            "oneOf": [
+              {
+                "required": [
+                  "at"
+                ]
+              },
+              {
+                "required": [
+                  "line"
+                ]
+              }
+            ]
+          }
+        },
+        "animals": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "description": "The animals that call; its bed's without it, none for an empty list."
+        },
+        "shore": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "The map whose shore its waves break on."
+        }
+      }
+    }
+  }
+}

@@ -1,5 +1,6 @@
 #include "CardMarketSettings.hpp"
 
+#include <CardDeckShelf.hpp>
 #include <CardMarketAlbum.hpp>
 #include <CardShop.hpp>
 #include <InventoryCards.hpp>
@@ -25,17 +26,12 @@ using screens::ScreenSettings;
 constexpr std::array<std::string_view, 11> ViewNames{"closed",  "buy",    "pack",    "odds",
                                                      "opening", "opened", "haul",    "sell",
                                                      "album",   "card",   "complete"};
-constexpr std::array<std::string_view, 7> NoteNames{
-    "", "no_money", "empty_spares", "won_only", "no_stock", "no_points", "exchanged"};
+constexpr std::array<std::string_view, 8> NoteNames{
+    "", "no_money", "empty_spares", "won_only", "no_stock", "no_points", "exchanged", "in_deck"};
 constexpr std::array<std::string_view, 5> StageNames{"sealed", "torn", "backs", "shown", "shown"};
 constexpr std::array<std::string_view, 3> FocusNames{"cards", "bits", "points"};
 constexpr double Percent = 100;
 constexpr double Tenths = 10;
-
-template <std::size_t Size, class Value>
-std::string_view nameOf(const std::array<std::string_view, Size>& names, Value value) {
-  return names.at(static_cast<std::size_t>(value));
-}
 
 // The menu being written and where to.
 struct Page {
@@ -74,6 +70,7 @@ void writeShop(const Page& page) {
   page.text("view", nameOf(ViewNames, page.menu.page().view));
   page.text("note", nameOf(NoteNames, page.menu.page().note));
   page.number("shop", page.shop.shop()->id);
+  page.flag("deck", page.sources.decks != nullptr);
   page.flag("exchange", page.shop.shop()->exchange);
   page.number("money", page.shop.counter().money());
   page.number("points", page.shop.collection().state().points);
@@ -214,6 +211,16 @@ void writeFace(const Page& page, const std::string& prefix, const ShownCard& car
                  classic ? originalName(page, card.card) : std::string{});
 }
 
+// The copies in the deck in use; -1 for the original's cards, which no deck may have.
+double copiesInUse(const Page& page, const ShownCard& card) {
+  if (page.sources.decks == nullptr || page.sources.decks->empty() || card.original ||
+      card.card < 0) {
+    return -1;
+  }
+  const game::card_duel::NamedDeck& deck = page.sources.decks->decks()[page.sources.decks->inUse()];
+  return game::card_duel::copiesIn(deck.cards, static_cast<game::card_duel::CardId>(card.card));
+}
+
 void writeCards(const Page& page) {
   const std::vector<ShownCard> cards = shownCards(page.menu);
   page.number("card.count", static_cast<double>(cards.size()));
@@ -224,6 +231,7 @@ void writeCards(const Page& page) {
     writeFace(page, std::format("card_market.card.{}", slot), card);
     page.number(prefix + "rarity", static_cast<double>(card.rarity));
     page.number(prefix + "copies", card.copies);
+    page.number(prefix + "in_deck", copiesInUse(page, card));
     page.number(prefix + "count", card.count);
     page.number(prefix + "worth", card.bits);
     page.flag(prefix + "new", card.isNew);

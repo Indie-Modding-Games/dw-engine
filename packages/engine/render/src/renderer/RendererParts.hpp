@@ -18,6 +18,7 @@
 
 namespace dwe::render {
 
+class ModelPipelines;
 class Renderer;
 
 // The pieces of a Renderer: its textures and their uploads, the targets of its passes and the
@@ -38,6 +39,8 @@ struct RendererParts {
   FrameTargets frameTargets;
   SceneTextures sceneTextures;
   StretchPass stretch;
+  // Owned by the model renderers alive.
+  std::weak_ptr<const ModelPipelines> modelPipelines;
   bool multisampling = false;
   rhi::TextureId white;
   // The size of the targets of the last frame drawn.

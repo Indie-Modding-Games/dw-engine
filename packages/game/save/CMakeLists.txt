@@ -9,6 +9,7 @@ dwe_add_module(save
         src/SaveAutosave.cpp
         src/SaveTextKeys.cpp
         src/SaveSlots.cpp
+        src/SaveRecovery.cpp
     DEPS core assets ruleset)
 
 # The tests read the game pack and the fixtures from the source tree.

@@ -7,6 +7,7 @@
 #include "diagnosis/DiagnosisText.hpp"
 
 namespace dwe::rhi {
+namespace {
 
 using diagnosis::Amd;
 using diagnosis::AmdCpu;
@@ -15,7 +16,35 @@ using diagnosis::lower;
 using diagnosis::matches;
 using diagnosis::Nvidia;
 
+// From the reports of vulkan.gpuinfo.org (Android, read 2026-12-23). None of the 983 with
+// Vulkan 1.3 and shaderInt64 is a Mali-G31, G51, G71, G72 or G76 on ARM's driver, nor an Adreno 6xx
+// on one of Qualcomm's. The Mali-G52 and the PowerVR GE8xxx have no descriptor indexing even
+// on their Vulkan 1.3 drivers. The Full families have reports with everything the renderer needs.
+GpuFamilySupport phoneFamilySupport(std::string_view name) {
+  // Drivers the maker did not write, which no phone comes with.
+  if (matches(name, "Turnip|PurpleVK|Rutabaga|Virtio")) {
+    return GpuFamilySupport::Unknown;
+  }
+  if (matches(name, R"(Mali-G52\b|PowerVR.*\bG[EMTX]\d)")) {
+    return GpuFamilySupport::Insufficient;
+  }
+  if (matches(name, R"(Adreno.*\b[2-6]\d{2}L?\b|Mali-T\d|Mali-G(31|51|71|72|76)\b)")) {
+    return GpuFamilySupport::NoKnownDriver;
+  }
+  if (matches(name, R"(Adreno.*\b(710|72[25]|73[025]|7[45]0|8\d{2})\b|Xclipse\s*\d)") ||
+      matches(name, R"(Mali-G(57|68|77|78|610|615|710|715|720|925)\b|Mali-G\d-)") ||
+      matches(name, R"(PowerVR.*\b[CD]XT)")) {
+    return GpuFamilySupport::Full;
+  }
+  return GpuFamilySupport::Unknown;
+}
+
+} // namespace
+
 GpuFamilySupport familySupport(std::uint32_t vendorId, std::string_view name, OsKind os) {
+  if (os == OsKind::Android) {
+    return phoneFamilySupport(name);
+  }
   // From the makers' support notes (checked 2026-11-27): NVIDIA Fermi and older and AMD TeraScale
   // never had Vulkan; NVIDIA Kepler's last drivers (474.89 on Windows) stop at Vulkan 1.2; Intel
   // has no Windows Vulkan driver before the 6th generation (Skylake); on Linux Mesa's hasvk gives

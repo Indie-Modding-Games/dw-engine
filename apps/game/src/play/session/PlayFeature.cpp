@@ -15,6 +15,7 @@
 #include <ShopJobAdapter.hpp>
 #include <ShopJobRulesPanel.hpp>
 #include <StoryAdapter.hpp>
+#include <StoryFigures.hpp>
 #include <StoryGameOrders.hpp>
 #include <StoryScenes.hpp>
 #include <Ui.hpp>
@@ -240,7 +241,8 @@ void wireScreens(PlayParts& parts) {
   }
   // A loaded game's partner may be another species than the game pack's partner model.
   parts.core.species.attachTo(*parts.core.scene, parts.core.game.systems.raising.evolution,
-                              parts.core.game.systems.world.climate);
+                              parts.core.game.systems.world.climate,
+                              parts.core.composition.modules().report);
   if (auto shown = parts.core.scene->parts().actors.speciesModels.showPartnerSpecies(
           session.care().partnerView().species);
       !shown) {
@@ -314,6 +316,7 @@ core::Result<std::unique_ptr<PlaySession>> PlaySession::create(const PlayContext
        .writeTrigger = session::fieldTriggerWriter(*game->systems.world.story),
        .explore = false,
        .mapArt = mapArtOf(context),
+       .figures = &game->systems.world.figures->store(),
        .upscaleCache = context.upscaleCache});
   if (!scene) {
     return std::unexpected{scene.error()};

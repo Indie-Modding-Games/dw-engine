@@ -41,8 +41,12 @@ TEST_CASE("a damage number shows 8 pixels over the feet on its first frame, boun
   numbers.add(1, 91, NumberColour::Plain, Feet);
   numbers.step();
   REQUIRE(numbers.shown().size() == 1);
-  CHECK(numbers.shown().front() ==
-        ShownNumber{.anchor = Feet, .x = 0, .y = -8, .value = 91, .colour = NumberColour::Plain});
+  CHECK(numbers.shown().front() == ShownNumber{.anchor = Feet,
+                                               .x = 0,
+                                               .y = -8,
+                                               .value = 91,
+                                               .colour = NumberColour::Plain,
+                                               .fighter = 1});
 
   DamageNumbers again;
   again.add(0, 46, NumberColour::Plain, Feet);
@@ -107,6 +111,43 @@ TEST_CASE("a number whose fighter was off the camera takes its place in the queu
   CHECK_FALSE(numbers.empty());
   numbers.clear();
   CHECK(numbers.empty());
+}
+
+TEST_CASE("a fighter's numbers go where its feet are now, the shown and the waiting ones") {
+  constexpr WindowFraction Away{.x = 0.8, .y = 0.7};
+  DamageNumbers numbers;
+  numbers.add(0, 24, NumberColour::Poison, Feet);
+  numbers.add(0, 60, NumberColour::Plain, Feet);
+  numbers.add(1, 91, NumberColour::Plain, Feet);
+  numbers.step();
+  REQUIRE(numbers.shown().size() == 2);
+  // Between two frames the one on the screen goes with it; the other fighter's stays.
+  numbers.follow(0, Away);
+  CHECK(numbers.shown()[0].anchor == Away);
+  CHECK(numbers.shown()[0].y == -8);
+  CHECK(numbers.shown()[1].anchor == Feet);
+  for (int frame = 0; frame < 11; ++frame) {
+    numbers.step();
+  }
+  REQUIRE(numbers.shown().size() == 3);
+  CHECK(numbers.shown()[1].value == 60);
+  CHECK(numbers.shown()[1].anchor == Away);
+  CHECK(numbers.shown()[2].anchor == Feet);
+  // Off the camera they stay where they last were.
+  numbers.follow(0, std::nullopt);
+  numbers.step();
+  CHECK(numbers.shown()[0].anchor == Away);
+}
+
+TEST_CASE("a number added off the camera shows once its fighter is on it") {
+  DamageNumbers numbers;
+  numbers.add(1, 12, NumberColour::Poison, std::nullopt);
+  numbers.step();
+  CHECK(numbers.shown().empty());
+  numbers.follow(1, Feet);
+  numbers.step();
+  REQUIRE(numbers.shown().size() == 1);
+  CHECK(numbers.shown().front().anchor == Feet);
 }
 
 TEST_CASE("the shown numbers pack as anchor percent, offset, value, colour and icon") {

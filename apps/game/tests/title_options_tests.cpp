@@ -34,6 +34,25 @@ namespace {
 
 // No tab of the page shows them: the developer menu's switch, and the prices Classic Enhanced sets.
 constexpr std::array Rowless{contract::OptionId::FreeExploration, contract::OptionId::FairTrades};
+// Nor these, on for everyone, which only the developer menu lists (game_options.developer).
+constexpr std::array DeveloperMenus{contract::OptionId::WorldMap,
+                                    contract::OptionId::BulkTrades,
+                                    contract::OptionId::LongNames,
+                                    contract::OptionId::OptionalPartnerName,
+                                    contract::OptionId::HoldToCancelEvolution,
+                                    contract::OptionId::GenerousTalk,
+                                    contract::OptionId::AngemonEventZone,
+                                    contract::OptionId::WhamonInWater,
+                                    contract::OptionId::ModelCharacters,
+                                    contract::OptionId::ContinuousMusic,
+                                    contract::OptionId::SaveNotice,
+                                    contract::OptionId::NeedBubbleStack,
+                                    contract::OptionId::ShopJobBar,
+                                    contract::OptionId::NameSpacing};
+
+bool onNoTab(contract::OptionId option) {
+  return std::ranges::contains(Rowless, option) || std::ranges::contains(DeveloperMenus, option);
+}
 
 // The page's row of a setting: its name with dashes.
 std::string rowOf(contract::OptionId option) {
@@ -105,7 +124,7 @@ TEST_CASE("every game option's row on the title's options page changes and saves
     title.menu.ui->update();
     for (const GameToggle& toggle : GameToggles) {
       const std::string row = rowOf(toggle.option);
-      if (std::ranges::contains(Rowless, toggle.option)) {
+      if (onNoTab(toggle.option)) {
         CHECK_FALSE(title.menu.ui->elementShown("pause_menu", row));
       }
       if (!title.menu.ui->elementShown("pause_menu", row)) {
@@ -127,10 +146,10 @@ TEST_CASE("every game option's row on the title's options page changes and saves
     }
   }
   // Each one with a row is on one of the tabs, and each one is saved flipped.
-  CHECK(changed.size() == GameToggles.size() - Rowless.size());
+  CHECK(changed.size() == GameToggles.size() - Rowless.size() - DeveloperMenus.size());
   const UserSettings saved = loadUserSettings(title.file);
   for (const GameToggle& toggle : GameToggles) {
-    if (std::ranges::contains(Rowless, toggle.option)) {
+    if (onNoTab(toggle.option)) {
       continue;
     }
     CAPTURE(contract::optionName(toggle.option));
@@ -172,6 +191,31 @@ TEST_CASE("the need meters, the danger alert and the quality of life options are
   CHECK(saved.qol.battleBagFilter == std::optional<bool>{false});
   CHECK(saved.qol.menuVitals == std::optional<bool>{false});
   CHECK(saved.qol.farmBubble == std::optional<bool>{false});
+}
+
+TEST_CASE("the options that became everyone's are on, and stay off for who had turned them off") {
+  static constexpr std::array<std::string_view, 5> Options{"optional_partner_name", "generous_talk",
+                                                           "shop_extras", "remember_chart_place",
+                                                           "animated_icons"};
+  const auto published = [](std::string_view file) {
+    const auto settings = parseUserSettings(file);
+    REQUIRE_MESSAGE(settings.has_value(), settings.error().message);
+    test::MenuUi menu;
+    publishGameToggles(*menu.ui, *settings);
+    std::vector<ui::UiValue> values;
+    for (const std::string_view option : Options) {
+      values.push_back(menu.ui->setting(option));
+    }
+    return values;
+  };
+  const std::vector<ui::UiValue> on(Options.size(), ui::UiValue{true});
+  const std::vector<ui::UiValue> off(Options.size(), ui::UiValue{false});
+  CHECK(published("language: es\n") == on);
+  std::string turnedOff;
+  for (const std::string_view option : Options) {
+    turnedOff += std::string{option} + ": false\n";
+  }
+  CHECK(published(turnedOff) == off);
 }
 
 TEST_CASE("the care key opens the care menu only on a running field with the option on") {

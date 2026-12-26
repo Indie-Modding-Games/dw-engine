@@ -84,6 +84,7 @@ void setPrompt(const ScriptHost& host, const LuaElement& self, std::string_view 
   // The action stays on the element: the touch controls read which actions the open menu shows
   // (Ui::promptActions).
   self.element->SetAttribute(Rml::String{PromptActionAttribute}, Rml::String{action});
+  self.element->SetAttribute(Rml::String{PromptSymbolAttribute}, Rml::String{glyph.symbol});
   self.element->SetInnerRML(promptMarkup(glyph, icon.value_or(false), self.element->GetId()));
 }
 

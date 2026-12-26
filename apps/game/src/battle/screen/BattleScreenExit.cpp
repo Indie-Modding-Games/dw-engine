@@ -98,9 +98,9 @@ void walkForward(FighterFigure& figure, float step) {
 }
 
 // Every NPC a battle takes off stays off until the map loads again (isOnMap 0).
-bool unload(FieldFeature& scene, std::int32_t npc) {
+bool unload(FieldFeature& scene, std::int32_t npc, game::field::NpcAbsence why) {
   return npc >= 0 &&
-         scene.field().npcs().absences().takeOffUntilReload(static_cast<std::size_t>(npc));
+         scene.field().npcs().absences().takeOffUntilReload(static_cast<std::size_t>(npc), why);
 }
 
 } // namespace
@@ -455,7 +455,10 @@ void endExit(BattleScreenState& s) {
 }
 
 bool takeOff(BattleScreenState& s, std::int32_t npc) {
-  if (!unload(*s.desc.scene, npc)) {
+  const auto why = std::ranges::contains(s.fight.enemyNpcs, npc)
+                       ? game::field::NpcAbsence::Beaten
+                       : game::field::NpcAbsence::Bystander;
+  if (!unload(*s.desc.scene, npc, why)) {
     return false;
   }
   s.coop.leftMap.push_back(npc);

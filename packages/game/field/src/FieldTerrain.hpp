@@ -51,12 +51,48 @@ private:
   std::vector<Cell> cells_;
 };
 
+// The cells under what stands on the map and moves (figures.hpp): blocked while it is there, and
+// what they were before once it leaves.
+class SolidCells {
+public:
+  explicit SolidCells(assets::MapCollision& collision) : collision_(&collision) {}
+
+  // Blocks these cells in place of the ones before.
+  void set(std::vector<assets::CollisionCell> cells);
+  // Forgets them without touching the collision, which another took the place of.
+  void forget() { cells_.clear(); }
+  // Changes the collision as if nothing stood on it.
+  template <typename Change>
+  void around(Change change) {
+    lift();
+    change();
+    block();
+  }
+  // The value a cell has with nothing on it, and whether that is a wall.
+  [[nodiscard]] std::uint8_t valueAt(assets::CollisionCell cell) const;
+  [[nodiscard]] bool wallAt(assets::CollisionCell cell) const {
+    return (valueAt(cell) & assets::MapCollision::BlockedBit) != 0;
+  }
+
+private:
+  struct Cell {
+    assets::CollisionCell cell;
+    std::uint8_t beneath = 0;
+  };
+
+  void lift();
+  void block();
+
+  assets::MapCollision* collision_;
+  std::vector<Cell> cells_;
+};
+
 // The map the field is on: its id, its collision grid as the scripts change it, its regions and its
 // exits.
 class FieldTerrain {
 public:
   FieldTerrain(const FieldBodies& bodies, std::function<void()> replaced)
-      : toilets_(bodies, collision_, mapId_), replaced_(std::move(replaced)) {}
+      : toilets_(bodies, collision_, mapId_), solid_(collision_), replaced_(std::move(replaced)) {}
 
   void enter(const assets::MapDocument& map);
   // The id of the current map; empty before the first enterMap.
@@ -79,16 +115,22 @@ public:
   // The collision fixes of every map (collision_fixes.hpp), applied on each map entry and to a
   // collision setCollision puts in place.
   void setCollisionFixes(std::vector<CollisionFix> fixes);
+  // The cells under the map's figures.
+  [[nodiscard]] auto& solid(this auto& self) { return self.solid_; }
   [[nodiscard]] auto& toilets(this auto& self) { return self.toilets_; }
 
 private:
   std::string mapId_;
   assets::MapCollision collision_;
-  assets::MapCollision mapCollision_;
+  // The grid the map entered with, its fixes applied, and every map's fixes.
+  struct {
+    assets::MapCollision collision;
+    std::vector<CollisionFix> fixes;
+  } entered_;
   assets::MapRegions regions_;
   std::vector<assets::MapWarp> warps_;
-  std::vector<CollisionFix> collisionFixes_;
   ExtraToiletPlaces toilets_;
+  SolidCells solid_;
   std::function<void()> replaced_;
 };
 

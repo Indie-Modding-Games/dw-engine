@@ -101,6 +101,36 @@ bool insideBackChevron(ModernPoint p) {
          segmentDistance(p, {-r * 0.5, 0.0}, {r * 0.4, r * 0.7}) <= Stroke;
 }
 
+// Three lines.
+bool insideMenu(ModernPoint p) {
+  const double r = Reach - 2.0;
+  return std::ranges::any_of(std::array{-r * 0.8, 0.0, r * 0.8}, [&](double y) {
+    return segmentDistance(p, {-r, y}, {r, y}) <= Stroke;
+  });
+}
+
+// Two windows, the front one hiding a corner of the back one.
+bool insideView(ModernPoint p) {
+  constexpr double Half = 10.0;
+  constexpr double Shift = 6.0;
+  constexpr double Line = 2.5;
+  const double front = std::max(std::abs(p.x - Shift), std::abs(p.y - Shift));
+  const double back = std::max(std::abs(p.x + Shift), std::abs(p.y + Shift));
+  return std::abs(front - Half) <= Line || (std::abs(back - Half) <= Line && front > Half + Line);
+}
+
+// A roof over a room.
+bool insideHome(ModernPoint p) {
+  const double r = Reach - 2.0;
+  const double eaves = -r * 0.05;
+  const double wall = r * 0.7;
+  return segmentDistance(p, {-r, eaves}, {0.0, -r}) <= Stroke ||
+         segmentDistance(p, {0.0, -r}, {r, eaves}) <= Stroke ||
+         segmentDistance(p, {-wall, eaves}, {-wall, r}) <= Stroke ||
+         segmentDistance(p, {wall, eaves}, {wall, r}) <= Stroke ||
+         segmentDistance(p, {-wall, r}, {wall, r}) <= Stroke;
+}
+
 struct Shape {
   std::string_view name;
   bool (*inside)(ModernPoint);
@@ -113,6 +143,9 @@ constexpr std::array Shapes{
     Shape{.name = "@triangle", .inside = insideTriangle},
     Shape{.name = input::gamepad::symbols::Accept, .inside = insideTick},
     Shape{.name = input::gamepad::symbols::Back, .inside = insideBackChevron},
+    Shape{.name = input::gamepad::symbols::Menu, .inside = insideMenu},
+    Shape{.name = input::gamepad::symbols::View, .inside = insideView},
+    Shape{.name = "@home", .inside = insideHome},
 };
 
 // An arrow, as on the arrow keys: a shaft and a head (a value's arrows, the change hint).

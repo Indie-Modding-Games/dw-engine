@@ -52,6 +52,10 @@ public:
   bool holdNpc(std::int64_t scriptId, bool held) override;
   void holdAllNpcs(bool held) override;
 
+  bool bringBack(std::int64_t scriptId) override;
+  // The same for a fighter the story picks (NpcAbsences::bringBackToFight).
+  bool bringBackToFight(std::int64_t scriptId);
+
   // The field's NPCs, or nullptr while none is attached.
   [[nodiscard]] const game::field::FieldNpcs* field() const { return npcs_; }
 

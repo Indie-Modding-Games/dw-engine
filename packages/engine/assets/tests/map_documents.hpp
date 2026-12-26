@@ -1,10 +1,12 @@
 #pragma once
 
+#include <AssetsMapPatch.hpp>
 #include <MapDocument.hpp>
 
 #include <format>
 #include <string>
 #include <string_view>
+#include <utility>
 
 // Valid documents of the map readers, for the tests of the engine and of dwx validate.
 namespace dwe::assets::testing {
@@ -195,5 +197,22 @@ light_updates:
 - {map: "twnb04", mode: 1, start_id: 23, count: 3, trigger: null}
 - {map: 300, mode: 0, start_id: 1, count: 1, trigger: 7}
 )";
+
+inline MapPatchText patchOf(std::string text, std::string pack = "mod_a", bool baseRights = false) {
+  return {.pack = std::move(pack),
+          .baseRights = baseRights,
+          .file = "mods/patch.yaml",
+          .text = std::move(text)};
+}
+
+inline constexpr std::string_view Objects = R"(
+  sprites:
+  - {tex_x: 96, tex_y: 40, width: 16, height: 8, position: {x: 1, y: 2, z: 3}, clut: -1, transparency: 4}
+  instances:
+  - frames:
+    - {sprite: 0, time: 1}
+    x: 392
+    y: 0
+    flag: 1)";
 
 } // namespace dwe::assets::testing

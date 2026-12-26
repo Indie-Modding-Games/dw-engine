@@ -22,6 +22,7 @@ namespace dwe::app::touch {
 struct TouchFrameStart {
   const DsPanel& ds;
   platform::PixelSize window;
+  platform::SafeInsets safeInsets;
   double nowSeconds = 0.0;
   std::vector<platform::Event>& events;
 };

@@ -129,11 +129,12 @@ void showOriginalBattle(Ui& ui) {
 } // namespace
 
 TEST_CASE(
-    "in an area the partner likes or dislikes, the original skin's face alternates every 0.25 s as the original's") {
+    "in an area the partner likes or dislikes, the original skin's face alternates once a second") {
   // partner_impl.c: renderStatusBars: while PLAYTIME_FRAMES % 10 < 5, 5 of the original's 20 frames
   // a second, the face is the one 11 pixels to the left (liked) or to the right (disliked); then
-  // the usual one for 5 frames.
-  constexpr double FlickerHalf = 5.0 / 20.0;
+  // the usual one for 5 frames. Ours holds each for a second: the original's rhythm reads as a
+  // flicker.
+  constexpr double FlickerHalf = 1.0;
   constexpr double Inside = 0.1;
   ClockedOriginalUi original;
   FakeClock& clock = original.clock;

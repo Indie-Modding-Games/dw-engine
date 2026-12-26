@@ -46,7 +46,7 @@ MaterialBlend materialBlend(const assets::ModelMaterial& material) {
 }
 
 core::Result<std::unique_ptr<ModelRenderer>> ModelRenderer::create(Renderer& renderer) {
-  auto pipelines = ModelPipelines::create(renderer);
+  auto pipelines = ModelPipelines::shared(renderer);
   if (!pipelines) {
     return std::unexpected{pipelines.error()};
   }

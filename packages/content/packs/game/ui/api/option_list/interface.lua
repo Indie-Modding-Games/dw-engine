@@ -53,6 +53,7 @@ option_list.interface = {
     tab = "interface",
     help = "pause_menu.help.save_notice",
     original = false,
+    developer = true,
   },
   -- Several needs: the bubble over the partner shows up to three of its needs side by side, most
   -- urgent first (on by default; off keeps the original's one at a time, the two most urgent
@@ -64,6 +65,7 @@ option_list.interface = {
     tab = "interface",
     help = "pause_menu.help.need_bubble_stack",
     original = false,
+    developer = true,
   },
   -- Need bubble style: how the bubble over the partner draws its needs, the same in every skin
   -- (ui/hud/need_bubble.rcss): one pill, a balloon with chips (the default) or a thought cloud;
@@ -119,6 +121,7 @@ option_list.interface = {
     tab = "interface",
     help = "pause_menu.help.shop_job_bar",
     original = false,
+    developer = true,
   },
   -- Space after names: a name the texts insert gets a space when the original's text runs it into
   -- the next word (on by default; off draws them stuck, as the original).
@@ -129,39 +132,43 @@ option_list.interface = {
     tab = "game",
     help = "pause_menu.help.name_spacing",
     original = false,
+    developer = true,
   },
   -- Shop extras: the focused item's description under a shop's list, how many of each the bag
-  -- holds and the money a trade leaves (off by default: the original's shop shows a description
-  -- only when Pause asks for it). The shop document reads the setting itself.
+  -- holds and the money a trade leaves (on by default; off, the original's shop, which shows a
+  -- description only when Pause asks for it). The shop document reads the setting itself.
   {
     name = "shop_extras",
     label = "pause_menu.shop_extras",
-    default = false,
+    default = true,
     tab = "interface",
     help = "pause_menu.help.shop_extras",
     original = false,
+    developer = true,
   },
   -- Remember the chart's place: the evolution chart opens again on its last tab, page and cursor,
-  -- with its requirements card if it was open (off by default: the original opens it on the
-  -- partner). The pause menu reads the setting itself.
+  -- with its requirements card if it was open (on by default; off, the original's, which opens it
+  -- on the partner). The pause menu reads the setting itself.
   {
     name = "remember_chart_place",
     label = "pause_menu.remember_chart_place",
-    default = false,
+    default = true,
     tab = "interface",
     help = "pause_menu.help.remember_chart_place",
     original = false,
+    developer = true,
   },
   -- Animated icons: the chart's and the City's icons show their two idle frames, half a second
-  -- each (off by default: the original's icons stand still but the one under the cursor). The
+  -- each (on by default; off, the original's icons, still but the one under the cursor). The
   -- pause menu reads the setting itself.
   {
     name = "animated_icons",
     label = "pause_menu.animated_icons",
-    default = false,
+    default = true,
     tab = "interface",
     help = "pause_menu.help.animated_icons",
     original = false,
+    developer = true,
   },
   -- Favourite food: the partner menu's status page names the partner's favourite food and the item
   -- lists (the bag, the battle's bag, a shop) mark it in gold with a heart (on by default; off, the

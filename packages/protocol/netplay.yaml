@@ -31,7 +31,7 @@ protocols:
       Co-op play between a host and up to three guests (apps/docs/architecture/multiplayer.md). Kinds below 0x60
       belong to versus (0x10-0x14) and the lockstep (0x40, 0x41); a kind in this range that names no message is
       another version's and is ignored.
-    version: 26
+    version: 27
     history: >
       3: co-op battles (#363). 4: the owner's player states, the host's corrections and the roster (#353, #354,
       #355). 5: the shared world's interactions (#357). 6: both partners fight together (#351, #361). 7: rooms of up
@@ -44,7 +44,8 @@ protocols:
       scoops (#461), the Folder starting stance (#406). 18: free roam's map leads (#450). 20: the lobby's free roam.
       21: teleport counts in the entity and player states (#439). 22: the species catalog's hash in the hello.
       23: a fighter's equipped moves carry the fourth technique's place. 24: the plate's stance delay's seconds. 25: a player's name told after the hello (#499).
-      26: the host's game options in the lobby.
+      26: the host's game options in the lobby. 27: the figures of a map and who
+      rides them.
 
     constants:
       - TeleportWrap: std::uint8_t 32
@@ -171,7 +172,7 @@ protocols:
       - enum: BattleActionKind
         values: [Command, ThrowItem, Cheer, CloseEnd, Order, Stance]
       - enum: WorldEditKind
-        values: [Trigger, Variable, MapObject, MapBlock]
+        values: [Trigger, Variable, MapObject, MapBlock, MapFigure, MapFiguresHome, MapFiguresAsk]
         notes:
           Trigger: >
             A story trigger: `key` the trigger, `value` 1 set or 0 clear (chests, recruits, doors, shops, story
@@ -181,6 +182,14 @@ protocols:
             A live edit of the map in front of the players (a door or mechanism a script moves): object `key` takes
             flag `value` (set_obj_visibility).
           MapBlock: "A live edit of the map: the cells from column `key`, row `value`, `width` by `height`, closed."
+          MapFigure: >
+            A live edit of the map: figure `key` (assets::figureKeyOf) goes to the point `value`, x in its high 16 bits
+            and z in its low ones. The asker too moves it only when the host's change arrives.
+          MapFiguresHome: "A live edit of the map: every figure goes back to where the map has it."
+          MapFiguresAsk: >
+            Only from a guest, alone in its ask: it has just loaded a map and asks where the figures stand
+            (MapEdits). The ask names the map the figures belong to, which two maps may share, as every figure edit
+            does; `key` is the number (assets::figureKeyOf) of the id of the map it stands on.
       - enum: ClaimKind
         doc: "What a guest's player takes: a chest's item (`key` the chest's trigger) or an item on the ground."
         values: [Chest, GroundItem]
@@ -348,18 +357,26 @@ protocols:
         notes:
           teleports: Bumped (mod TeleportWrap) each time the sender put the entity somewhere without a move.
 
+      - struct: FigureSeat
+        doc: A player who rides a figure, by the number of the figure's id (assets::figureKeyOf).
+        fields:
+          player: PlayerId init=HostPlayerId player
+          figure: i32
+
       - struct: Snapshot
         kind: "0x66"
         datagram: true
         doc: >
           `npcsWhole`: every NPC of the map is listed (none, when it has none); false when some were left out to fit
-          the datagram, so a guest takes no missing one for gone.
+          the datagram, so a guest takes no missing one for gone. `riders`: who rides the map's figures, also from
+          another map that shares them.
         fields:
           mapId: text nonempty
           worldTick: u32
           acknowledgedCommand: u32
           entities: list<EntityState> count=u16 items=MaxSnapshotEntities unique=networkId
           npcsWhole: bool
+          riders: list<FigureSeat> items=MaxPlayers unique=player
 
       - struct: JoinState
         kind: "0x62"
@@ -723,12 +740,16 @@ protocols:
           partner: optional<HeldPartner>
           away: bool
           fighting: bool
+          riding: optional<i32>
         notes:
           teleports: As EntityState::teleports, for the player's body.
           away: >
             The player is in a scene of its own (its partner's death or rebirth, an evolution): the others do not
             draw it, and the host takes no pose from it.
           fighting: The player's partner fights a battle of its own game (free roam's markers, #450).
+          riding: >
+            The figure the player sits on, by the number of its id, of the map its map's figures belong to; the host
+            refuses one somebody else sits on.
 
       - struct: PlayerCorrection
         kind: "0x71"
@@ -795,6 +816,8 @@ protocols:
       - struct: WorldEdit
         doc: One change of the shared world, as a new value (setting it twice is setting it once).
         check: true
+        samples:
+          kind: WorldEditKind::MapBlock
         fields:
           kind: WorldEditKind
           key: i32

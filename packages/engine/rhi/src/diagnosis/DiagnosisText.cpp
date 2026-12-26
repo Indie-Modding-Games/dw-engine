@@ -62,6 +62,10 @@ std::string_view familyName(GpuFamilySupport support) {
     return "no-vulkan";
   case GpuFamilySupport::UpTo12:
     return "up-to-1.2";
+  case GpuFamilySupport::Insufficient:
+    return "insufficient";
+  case GpuFamilySupport::NoKnownDriver:
+    return "no-known-driver";
   case GpuFamilySupport::Full:
     return "full";
   case GpuFamilySupport::Unknown:

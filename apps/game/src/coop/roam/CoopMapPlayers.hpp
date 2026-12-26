@@ -4,6 +4,7 @@
 #include <CoopProtocol.hpp>
 #include <PeerLink.hpp>
 
+#include <cstdint>
 #include <map>
 #include <optional>
 #include <span>
@@ -36,6 +37,7 @@ private:
     game::coop::PoseTrack partner;
     std::optional<game::coop::ActionClip> action;
     std::optional<game::coop::ActionClip> partnerAction;
+    std::optional<std::int32_t> riding;
     bool hasPartner = false;
     bool away = false;
   };

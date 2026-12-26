@@ -101,6 +101,20 @@ bool appendNpcStates(const game::field::Field& field,
   return true;
 }
 
+std::vector<game::coop::FigureSeat> figureSeats(const game::field::Field& field,
+                                                std::span<const game::coop::PlayerId> away) {
+  std::vector<game::coop::FigureSeat> seats;
+  if (const game::field::FigureOnMap* own = field.stage().ride().figure()) {
+    seats.push_back({.player = game::coop::HostPlayerId, .figure = own->key});
+  }
+  for (const game::field::FigureRider& rider : field.stage().riders().all()) {
+    if (!rider.entity || !std::ranges::contains(away, rider.id)) {
+      seats.push_back({.player = rider.id, .figure = rider.figure});
+    }
+  }
+  return seats;
+}
+
 } // namespace
 
 core::Result<game::coop::Snapshot> makeCoopSnapshot(const game::field::Field& field,
@@ -154,6 +168,7 @@ core::Result<game::coop::Snapshot> makeCoopSnapshot(const game::field::Field& fi
       snapshot.entities.push_back(*state);
     }
   }
+  snapshot.riders = figureSeats(field, away);
   // None when the NPCs don't all fit one datagram, so a guest never takes a listed one for gone.
   const std::size_t players = snapshot.entities.size();
   snapshot.npcsWhole = appendNpcStates(field, snapshot.entities);

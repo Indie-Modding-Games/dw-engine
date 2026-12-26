@@ -37,8 +37,8 @@ TEST_CASE("support compares: the six operators") {
   CHECK(compareSupportValues(1, cmp(EffectCompare::NotEqual), 2));
   CHECK(compareSupportValues(2, cmp(EffectCompare::Equal), 2));
   CHECK_FALSE(compareSupportValues(2, cmp(EffectCompare::Less), 2));
-  // A byte past the six (one card's condition holds 255) is false, as on the disc.
-  CHECK_FALSE(compareSupportValues(2, 255, 2));
+  CHECK(compareSupportValues(2, cmp(EffectCompare::Unset), 2));
+  CHECK_FALSE(compareSupportValues(1, cmp(EffectCompare::Unset), 2));
   CHECK_FALSE(compareSupportValues(1, 6, 2));
 }
 

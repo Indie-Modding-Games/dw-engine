@@ -34,6 +34,13 @@ dwe_add_module(field
         src/triggers/ScriptWarpRouter.cpp
         src/triggers/TalkReach.cpp
         src/FieldNpcs.cpp
+        src/figures/FigureCells.cpp
+        src/figures/FigurePushes.cpp
+        src/figures/FigureRide.cpp
+        src/figures/FigureRiders.cpp
+        src/figures/Figures.cpp
+        src/figures/FigureStore.cpp
+        src/figures/RideMarks.cpp
         src/npcs/NpcAbsences.cpp
         src/npcs/NpcGeometry.cpp
         src/npcs/NpcMirrors.cpp
@@ -45,6 +52,8 @@ dwe_add_module(field
         src/npcs/NpcWalk.cpp
         src/terrain/ExtraToiletPlaces.cpp
         src/terrain/FieldTerrain.cpp
+        src/terrain/SavedSpot.cpp
+        src/terrain/SolidCells.cpp
         src/stage/StageCamera.cpp
         src/map/CollisionFixes.cpp
         src/FieldExtraToilets.cpp

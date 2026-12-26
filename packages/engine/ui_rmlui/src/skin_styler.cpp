@@ -80,8 +80,8 @@ void SkinStyler::use(const Skin* skin) {
 }
 
 void SkinStyler::forget() {
-  sheets_.clear();
-  spriteSheets_ = skin_ != nullptr ? buildSpriteSheets() : nullptr;
+  sheets_ = {};
+  sheets_.sprites = skin_ != nullptr ? buildSpriteSheets() : nullptr;
 }
 
 AssetId SkinStyler::documentOf(std::string_view screen, const AssetId& own) const {
@@ -126,18 +126,18 @@ SkinStyler::unknownClassedDocuments(std::span<const std::string> loaded) const {
   return unknown;
 }
 
-const SkinStyler::ScreenSheet& SkinStyler::sheetOf(std::string_view screen) {
-  if (const auto found = sheets_.find(screen); found != sheets_.end()) {
+const ScreenSheet& SkinStyler::sheetOf(std::string_view screen) {
+  if (const auto found = sheets_.screens.find(screen); found != sheets_.screens.end()) {
     return found->second;
   }
   ScreenSheet built{.sheet = Rml::MakeShared<Rml::StyleSheetContainer>(), .paths = {}};
   if (skin_ != nullptr) {
-    if (spriteSheets_ != nullptr) {
-      built.sheet->MergeStyleSheetContainer(*spriteSheets_);
+    if (sheets_.sprites != nullptr) {
+      built.sheet->MergeStyleSheetContainer(*sheets_.sprites);
     }
     for (const AssetId& style : catalog_->lookOf(*skin_, screen).styles) {
       std::string path = pathOf(host_->files, style);
-      if (auto sheet = Rml::Factory::InstanceStyleSheetFile(path)) {
+      if (const auto& sheet = sheets_.files.read(path)) {
         built.sheet->MergeStyleSheetContainer(*sheet);
       } else {
         host_->log.warning("{}", formatMessage(messages::SkinStyleUnreadable, path, skin_->id));
@@ -145,7 +145,7 @@ const SkinStyler::ScreenSheet& SkinStyler::sheetOf(std::string_view screen) {
       built.paths.push_back(std::move(path));
     }
   }
-  return sheets_.emplace(std::string{screen}, std::move(built)).first->second;
+  return sheets_.screens.emplace(std::string{screen}, std::move(built)).first->second;
 }
 
 std::vector<std::string> SkinStyler::spriteImages() const {

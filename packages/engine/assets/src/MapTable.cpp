@@ -8,6 +8,7 @@
 #include <optional>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 #include "map_document_reader.hpp"
 
@@ -17,19 +18,47 @@ namespace {
 
 using core::YamlNode;
 
-constexpr std::size_t DoorsPerSet = 6;
-
 bool optionalFlag(YamlReader& reader, const YamlNode& node, std::string_view key) {
   const YamlNode* value = node.find(key);
   return value != nullptr && reader.boolean(*value);
 }
 
+MapToilet readToiletPoints(YamlReader& reader, const YamlNode& node) {
+  if (!reader.expectKeys(node, "a map's toilet points", {"x1", "z1", "x2", "z2"})) {
+    return {};
+  }
+  const auto integer = integerFields(reader, node);
+  return {.index = 0,
+          .x1 = integer("x1"),
+          .z1 = integer("z1"),
+          .x2 = integer("x2"),
+          .z2 = integer("z2")};
+}
+
+// One toilet, or a list of them.
+std::vector<MapToilet> readOwnToilets(YamlReader& reader, const YamlNode* node) {
+  if (node == nullptr) {
+    return {};
+  }
+  if (!node->isSequence()) {
+    return {readToiletPoints(reader, *node)};
+  }
+  std::vector<MapToilet> toilets;
+  for (const YamlNode& item : reader.sequence(*node, "toilet_points")) {
+    toilets.push_back(readToiletPoints(reader, item));
+  }
+  if (toilets.empty()) {
+    reader.fail(*node, "a list of toilet_points needs at least one toilet");
+  }
+  return toilets;
+}
+
 MapEntry readEntry(YamlReader& reader, const YamlNode& node) {
-  if (!reader.expectKeys(node, "a map",
-                         {"id", EntryIndexKey, "filename", "images_8bpp", "images_4bpp", "flags",
-                          "sound_id", "fixed_time_of_day", "has_npcs", "doors", "toilet",
-                          "loading_name"},
-                         {"concave", "mist", "arena", "climate"})) {
+  if (!reader.expectKeys(
+          node, "a map",
+          {"id", EntryIndexKey, "filename", "images_8bpp", "images_4bpp", "flags", "sound_id",
+           "fixed_time_of_day", "has_npcs", "doors", "toilet", "loading_name"},
+          {"concave", "mist", "arena", "climate", "finished_picture", "toilet_points"})) {
     return {};
   }
   const auto integer = integerFields(reader, node);
@@ -53,7 +82,11 @@ MapEntry readEntry(YamlReader& reader, const YamlNode& node) {
           .concave = optionalFlag(reader, node, "concave"),
           .mist = optionalFlag(reader, node, "mist"),
           .arena = arena,
-          .climate = climate != nullptr ? reader.text(*climate) : std::string{}};
+          .climate = climate != nullptr ? reader.text(*climate) : std::string{},
+          .finishedPicture = node.find("finished_picture") != nullptr
+                                 ? std::optional{optionalFlag(reader, node, "finished_picture")}
+                                 : std::nullopt,
+          .ownToilets = readOwnToilets(reader, node.find("toilet_points"))};
 }
 
 MapDoorSet readDoorSet(YamlReader& reader, const YamlNode& node) {
@@ -154,6 +187,19 @@ const MapDoorSet* MapTable::doorsOf(const MapEntry& entry) const {
   }
   const auto found = std::ranges::find(doors, *entry.doors, &MapDoorSet::index);
   return found == doors.end() ? nullptr : &*found;
+}
+
+const MapToilet* MapTable::toiletOf(const MapEntry& entry, const glm::vec3& partner) const {
+  if (!entry.ownToilets.empty()) {
+    return &*std::ranges::min_element(entry.ownToilets, {}, [&partner](const MapToilet& toilet) {
+      return glm::distance(toilet.firstPoint(partner.y), partner);
+    });
+  }
+  if (!entry.toilet) {
+    return nullptr;
+  }
+  const auto found = std::ranges::find(toilets, *entry.toilet, &MapToilet::index);
+  return found == toilets.end() ? nullptr : &*found;
 }
 
 core::Result<MapTable> parseMapTable(std::string_view yaml,

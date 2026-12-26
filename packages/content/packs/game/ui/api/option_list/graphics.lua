@@ -58,6 +58,22 @@ option_list.graphics = {
     help = "pause_menu.help.hd_scenery",
     original = false,
   },
+  -- The maps drawn in layers: their pieces, lamps and water move, and what is near slides more than
+  -- what is far as the camera moves (both on by default). The original has no counterpart.
+  {
+    name = "living_maps",
+    label = "pause_menu.living_maps",
+    default = true,
+    tab = "graphics",
+    help = "pause_menu.help.living_maps",
+  },
+  {
+    name = "camera_depth",
+    label = "pause_menu.camera_depth",
+    default = true,
+    tab = "graphics",
+    help = "pause_menu.help.camera_depth",
+  },
   -- Scenery quality: with HD scenery on, the background filtered smooth at the window's resolution
   -- or doubled once per map by the engine's upscaler first (upscaled, the default; cached between
   -- runs). It has no counterpart in the original, so it is always an improvement.
@@ -103,6 +119,7 @@ option_list.graphics = {
     tab = "graphics",
     help = "pause_menu.help.model_characters",
     original = false,
+    developer = true,
   },
   -- Widescreen pictures: in a window wider than 4:3 the title's pictures fill its sides with a
   -- blurred copy of themselves and the movies fill its width, their shape kept (on by default; off
@@ -114,6 +131,7 @@ option_list.graphics = {
     tab = "graphics",
     help = "pause_menu.help.widescreen_pictures",
     original = false,
+    developer = true,
   },
   -- Enhanced lighting: the time of day tints the scene (warm morning, orange dusk, blue night) and
   -- the lamps, fires and crystals painted in some maps light what is around them (on by default).
@@ -160,6 +178,7 @@ option_list.graphics = {
     tab = "graphics",
     help = "pause_menu.help.chibi_style",
     original = "off",
+    developer = true,
   },
   -- Weather: rain, storms, snow, fog, wind, clouds and sun on the island's outdoor maps (on by
   -- default; off shows every map as the original, which has no weather). It never changes a rule.

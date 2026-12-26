@@ -101,7 +101,23 @@ inline constexpr std::string_view MapPatchNegative = "'{}' counts from 0, not {}
 inline constexpr std::string_view MapPatchTwice = "'{}' {} of '{}' is changed twice";
 inline constexpr std::string_view MapPatchNoEntry = "the map's data has no '{}' with '{}' {}";
 inline constexpr std::string_view MapPatchNoObjects = "the map's data has no objects to change";
-inline constexpr std::string_view MapPatchNpcToAdd = "every NPC of 'npcs_add' must be a mapping";
+inline constexpr std::string_view MapPatchRecordToAdd = "every entry of '{}' must be a mapping";
+inline constexpr std::string_view MapPatchNoSprite =
+    "'instances_add' names sprite {}, but the patch adds {} sprites (they count from 0)";
+inline constexpr std::string_view MapPatchDoorMovement =
+    "a door's movement is hinge, lift, slide_x or slide_z, not '{}'";
+inline constexpr std::string_view MapPatchDoorIndex = "a set has no door {}: it has {}, from 0";
+inline constexpr std::string_view MapFigureModel =
+    "figure '{}' needs an id and the asset id of a model, not '{}'";
+inline constexpr std::string_view MapFigureSize =
+    "figure '{}' needs a radius and a pace above 0, and a hop that is not under it";
+inline constexpr std::string_view MapFigureSection =
+    "figure '{}' names a section outside 1 to {} (0: none)";
+inline constexpr std::string_view MapFigureStep = "figure '{}' has a step that goes nowhere";
+inline constexpr std::string_view MapFigureRideMarks =
+    "figure '{}' needs the models of its ride's marks, not '{}' and '{}'";
+inline constexpr std::string_view MapFigureTwice =
+    "the map already has a figure '{}', or one whose id gives the same number";
 inline constexpr std::string_view MapPatchTooManyNpcs =
     "'npcs_add' gives the map {} NPCs; a map holds at most {}";
 inline constexpr std::string_view MapPatchCellSize =
@@ -110,6 +126,20 @@ inline constexpr std::string_view MapPatchCellsOutside =
     "the cells from column {}, row {} ({} x {}) leave the {} x {} collision grid";
 inline constexpr std::string_view MapPatchWithoutData =
     "a patch of map '{}', which has no data in any pack";
+inline constexpr std::string_view FiguresOfBoth =
+    "a map with figures_of ('{}') has no figures of its own, in its data or a patch";
+inline constexpr std::string_view FiguresOfNoMap =
+    "map '{}' takes its figures_of '{}', which has no data in any pack";
+inline constexpr std::string_view FiguresOfOtherPack =
+    "map '{}' of '{}' takes its figures_of '{}', a map of another pack, '{}'";
+inline constexpr std::string_view FiguresOfChain =
+    "map '{}' takes its figures_of '{}', which has a figures_of too, '{}': name the map that "
+    "declares them";
+inline constexpr std::string_view FiguresOfNone =
+    "map '{}' takes its figures_of '{}', which has no figures";
+inline constexpr std::string_view FiguresOfOtherGrid =
+    "map '{}' takes its figures_of '{}', but figure '{}' has room at x {}, z {} on one of the two "
+    "only: their walls, exits and step cells must match wherever a figure can go";
 inline constexpr std::string_view AddedMapWithoutEntry =
     "map '{}' has data but no entry in data/maps, so the game never enters it";
 inline constexpr std::string_view AddedMapWithoutData =

@@ -17,8 +17,8 @@
 namespace dwe::session {
 
 // sound.c's music on the game's audio: a font of music/<font>/ is loaded when its song first plays
-// and kept until another one plays; a font that does not load warns once. While a movie holds it,
-// nothing plays.
+// and kept until another one plays; a font that does not load or does not exist warns once. While a
+// movie holds it, nothing plays.
 class MusicPlayer {
 public:
   // The audio and the file system must outlive the player.

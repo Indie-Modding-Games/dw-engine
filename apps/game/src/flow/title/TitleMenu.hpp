@@ -31,6 +31,8 @@ public:
   // Whether the "Press Start" screen shows and waits for Start (runLandingScreen), as the main
   // menu's script says with title_landing: only there does the boot movie come back on its own.
   [[nodiscard]] bool landing() const { return landing_; }
+  // Whether the main menu shows with no other screen of the title over it.
+  [[nodiscard]] bool onTop() const;
   // Whether the title asks the UI skin (ui/skin_picker, an addition) on this boot (asksUiSkin, only
   // until the player has chosen one): after the language box, before the "Press Start" screen; a
   // test route only when it says so (skin_first). Asked once a run: the title shown again later

@@ -24,7 +24,7 @@ std::expected<void, int> AppCore::open() {
   }
   platform.emplace(std::move(*created));
   stuckAudioExit.emplace(exitCode);
-  sound.emplace(openGameAudio());
+  sound.emplace(openGameAudio(options.audioCapture));
   if (auto opened = tools.open(options); !opened) {
     core::logError("{}", opened.error().message);
     return std::unexpected{EXIT_FAILURE};

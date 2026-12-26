@@ -6,6 +6,7 @@
 #include <format>
 #include <limits>
 #include <string>
+#include <utility>
 
 namespace dwe::session {
 
@@ -72,7 +73,17 @@ bool StoryNpcs::unloadNpc(std::int64_t scriptId) {
   if (npcs_ == nullptr || scriptId < 0 || scriptId > std::numeric_limits<std::int32_t>::max()) {
     return false;
   }
-  return npcs_->roster().unload(static_cast<std::int32_t>(scriptId));
+  return npcs_->absences().unload(static_cast<std::int32_t>(scriptId));
+}
+
+bool StoryNpcs::bringBack(std::int64_t scriptId) {
+  return npcs_ != nullptr && std::in_range<std::int32_t>(scriptId) &&
+         npcs_->absences().bringBack(static_cast<std::int32_t>(scriptId));
+}
+
+bool StoryNpcs::bringBackToFight(std::int64_t scriptId) {
+  return npcs_ != nullptr && std::in_range<std::int32_t>(scriptId) &&
+         npcs_->absences().bringBackToFight(static_cast<std::int32_t>(scriptId));
 }
 
 bool StoryNpcs::setAutotalk(std::int64_t scriptId, bool autotalk) {

@@ -30,13 +30,13 @@ inline constexpr std::size_t LongNameLength = 12;
 // The naming box's options: "Long names" and "Optional partner name".
 struct NamingChoices {
   bool longNames = true;
-  bool optionalPartnerName = false;
+  bool optionalPartnerName = true;
 };
 
 // The naming box's options as the player chose them.
 [[nodiscard]] inline NamingChoices namingChoicesOf(const UiSettings& ui) {
   return {.longNames = ui.longNames.value_or(true),
-          .optionalPartnerName = ui.optionalPartnerName.value_or(false)};
+          .optionalPartnerName = ui.optionalPartnerName.value_or(true)};
 }
 
 // Whose name the box asks for (script_menu.c: NAMING_BOX_FLAG bit 0).

@@ -16,6 +16,7 @@ played and saved.
 - `BattleTables.hpp`: the battle's tables and rules as the ruleset gives them.
 - `BirdTransport.hpp`: the bird transport the story opens.
 - `CalendarAdapter.hpp`: the calendar's days and what each new day runs.
+- `CardDecks.hpp`: the decks the player builds and the one in use (save section `card_decks`), and what a screen edits them through.
 - `CardDuelAdapter.hpp`: card duels in a save: routine 265 for the card dispenser, the played duels (save section `card_duel`) and the rewards.
 - `CardMarket.hpp`: the card shops by packs: the open shop, orders, spare copies and the collection's steps.
 - `CardMarketRecord.hpp`: what a save keeps of the packs (save section `card_market`).
@@ -52,6 +53,7 @@ played and saved.
 - `ItemTrader.hpp`: the item trader the story opens.
 - `ItemUseRules.hpp`: the `item_use` section: how the partner takes the items it is given.
 - `ItemsSetAside.hpp`: the stacks of a saved bag whose items no mounted pack has, such as a removed mod's.
+- `LastSave.hpp`: the playthrough as it was last loaded or saved, and the recovery points that go past it.
 - `MapHeadLineKeys.hpp`: the text keys of the MAPHEAD lines a menu of the story shows.
 - `MapVisits.hpp`: the maps the player has stood on, for the island map.
 - `MedalAwardFacts.hpp`: what a pack medal's award conditions read from the session's systems.
@@ -134,7 +136,9 @@ played and saved.
 - `StoryAdapterPorts.hpp`: the story orders' view of the story's state.
 - `StoryAddedMaps.hpp`: the story of the maps a pack adds, one Lua module per map.
 - `StoryCoopShares.hpp`: which triggers and variables belong to one player rather than to the world co-op players share.
+- `StoryFacings.hpp`: where the pieces of a map that face by a name look, as the packs' patches say.
 - `StoryFieldLink.hpp`: where the story meets the field.
+- `StoryFigures.hpp`: where the moved figures of every map stand, kept in the `figures` save section.
 - `StoryGameOrders.hpp`: the story orders that change the game besides the story's own state.
 - `StoryItem.hpp`: an item a story order names: the original's number or an item's id.
 - `StoryLock.hpp`: the story lock: which part of the game is open, stage by stage.
@@ -153,7 +157,7 @@ played and saved.
 - `StoryScenes.hpp`: the story's battles, partner scenes and routines.
 - `StoryScripts.hpp`: the game's script VM and what runs in it.
 - `StorySectionRules.hpp`: the `story` section of the ruleset.
-- `StoryServiceOrders.hpp`: the story orders packs add: a town's services, a forced evolution and a look at the mounted packs.
+- `StoryServiceOrders.hpp`: the story orders packs add: a town's services, a forced evolution, and a look at the mounted packs and at the pieces that face a place.
 - `SystemParts.hpp`: the base of a system made of parts (evolution, inventory) that hands them out through `parts()`.
 - `TableMedals.hpp`: the medals that carry award conditions, their tiers and goals, and where each medal is held.
 - `TournamentAdapter.hpp`: a tournament the story starts: its tables, the run, the registration and its texts.

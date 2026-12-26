@@ -4,3 +4,8 @@ stat.2: "Tấn công"
 stat.3: "Phòng thủ"
 stat.4: "Tốc độ"
 stat.5: "Trí tuệ"
+# Between two sessions of a batch (the gym_sessions option): the question when the partner needs something (yes trains
+# on), the notice when it cannot train any more, and the line under both. {needs} is what it shows (partner_menu.condition.*).
+batch.ask: "Đồng hành của bạn đang cần gì đó. Tập tiếp chứ?"
+batch.stopped: "Buổi tập dừng lại: đồng hành của bạn không tập nổi nữa."
+batch.count: "{needs}. Số buổi: {done}/{total}"

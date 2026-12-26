@@ -70,10 +70,15 @@ public:
   // shows for a whole frame: the frame clock starts over with it.
   void restartAnimation(std::size_t instance);
 
+  // Draws only these instances from now on; the rest stay in their places, unseen.
+  void keepOnly(std::vector<std::size_t> kept);
+
 private:
   void sortDrawOrder();
 
   std::vector<assets::MapSprite> sprites_;
+  // Every instance when there is none.
+  std::optional<std::vector<std::size_t>> kept_;
   // Instance indices from far to near.
   std::vector<std::size_t> drawOrder_;
   std::vector<DepthLayerQuad> quads_;

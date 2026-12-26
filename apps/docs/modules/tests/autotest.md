@@ -44,7 +44,8 @@ A new route enters the gate's `daily` level on its own (every `route-*.yaml` in 
 - Anything the game decides by chance goes in `when` or `script_if` steps, so the route passes with any roll.
 - A route that comes from an F12 report carries its save (`load_save:`, relative to the route).
 - A route can start with given player settings (`settings:`, a settings.yaml relative to the route), read and
-  never written; without it the run plays with the defaults and never touches the player's settings.
+  never written; without it the run plays with the defaults and never touches the player's settings. Those
+  files live in `packages/testing/autotest_settings/`: every YAML file under `autotest/` is a route.
 - The exit code is 0 if everything passes, 2 if it passes but `walk_to` or `wait` steps were skipped, and 1 if it fails.
 
 ## Running one

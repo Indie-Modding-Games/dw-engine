@@ -43,7 +43,7 @@ PlayerCommands PlayStep::sample(PlaySession* play) {
   // front (a page, a menu, an option) and must not start a walk once it closes.
   const bool pointerWalks = play != nullptr &&
                             deps_.settings.walkControl().control() == WalkControl::Mouse &&
-                            !deps_.ui.capturesInput() && play->walksByPointer();
+                            !deps_.ui.capturesInput() && play->pointsAtField();
   if (!pointerWalks) {
     deps_.mouse.release();
   }

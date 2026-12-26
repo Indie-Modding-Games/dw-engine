@@ -13,51 +13,54 @@ namespace dwe::app {
 namespace {
 
 UserSettings everySettingChanged() {
-  return UserSettings{
-      .ui = {.language = "es",
-             .textFont = "original",
-             .uiSkin = "test_contrast",
-             .uiAddon = "big",
-             .uiPlugins = false,
-             .translatedSigns = false,
-             .walkControl = "mouse",
-             .needBubbleStyle = "tidy_pill"},
-      .hud = {.minimap = "off",
-              .saveNotice = false,
-              .digitalTime = false,
-              .evolutionRequirements = false,
-              .statusExtras = false,
-              .canonicalStages = true,
-              .needBubbleStack = false,
-              .minimapEnemies = false,
-              .minimapItems = false,
-              .enemyHpBars = true},
-      .graphics = {.smoothMotion = false,
-                   .chibiStyle = "all",
-                   .shadows = "round",
-                   .enhancedLighting = false,
-                   .vividColors = false},
-      .sound = {.continuousMusic = false, .musicVolume = 3, .effectsVolume = 0, .reverb = false},
-      .rules = {.autosave = false,
-                .rareItems = true,
-                .difficulty = "easy",
-                .roamingRareChance = "percent_25",
-                .battleStartStance = "guard",
-                .chooseEggAfterLivesLost = true},
-      .tweaks = {.battleSpeed = "key",
-                 .gymSessions = 4,
-                 .quickBattleStart = true,
-                 .skipEvolution = true,
-                 .generousTalk = true,
-                 .extraToilets = true},
-      .online = {.coopDifficulty = "hard",
-                 .coopOpenToJoin = false,
-                 .coopRoam = "free",
-                 .onlineName = "Ana: #1",
-                 .onlineIcon = "egg",
-                 .onlineWins = 3,
-                 .onlineLosses = 0},
-      .app = {.freeExploration = true}};
+  return UserSettings{.ui = {.language = "es",
+                             .textFont = "original",
+                             .uiSkin = "test_contrast",
+                             .uiAddon = "big",
+                             .uiPlugins = false,
+                             .translatedSigns = false,
+                             .walkControl = "mouse",
+                             .needBubbleStyle = "tidy_pill"},
+                      .hud = {.minimap = "off",
+                              .saveNotice = false,
+                              .digitalTime = false,
+                              .evolutionRequirements = false,
+                              .statusExtras = false,
+                              .canonicalStages = true,
+                              .needBubbleStack = false,
+                              .minimapEnemies = false,
+                              .minimapItems = false,
+                              .enemyHpBars = true},
+                      .graphics = {.smoothMotion = false,
+                                   .chibiStyle = "all",
+                                   .shadows = "round",
+                                   .enhancedLighting = false,
+                                   .vividColors = false},
+                      .sound = {.continuousMusic = false,
+                                .musicVolume = 3,
+                                .effectsVolume = 0,
+                                .natureVolume = 4,
+                                .reverb = false},
+                      .rules = {.autosave = false,
+                                .rareItems = true,
+                                .difficulty = "easy",
+                                .roamingRareChance = "percent_25",
+                                .battleStartStance = "guard",
+                                .chooseEggAfterLivesLost = true},
+                      .tweaks = {.battleSpeed = "key",
+                                 .gymSessions = 4,
+                                 .quickBattleStart = true,
+                                 .skipEvolution = true,
+                                 .generousTalk = true,
+                                 .extraToilets = true},
+                      .online = {.coopDifficulty = "hard",
+                                 .coopOpenToJoin = false,
+                                 .coopRoam = "free",
+                                 .onlineName = "Ana: #1",
+                                 .onlineIcon = "egg",
+                                 .onlineWins = 3,
+                                 .onlineLosses = 0},
+                      .app = {.freeExploration = true}};
 }
 
 } // namespace
@@ -97,6 +100,7 @@ TEST_CASE("the player's settings survive a write and a read, the UI skin with th
   CHECK(read->graphics.vividColors == std::optional<bool>{false});
   CHECK(read->sound.musicVolume == std::optional<int>{3});
   CHECK(read->sound.effectsVolume == std::optional<int>{0});
+  CHECK(read->sound.natureVolume == std::optional<int>{4});
   CHECK(read->sound.reverb == std::optional<bool>{false});
   CHECK(read->tweaks.battleSpeed == std::optional<std::string>{"key"});
   CHECK(read->hud.enemyHpBars == std::optional<bool>{true});
@@ -145,6 +149,7 @@ TEST_CASE("a settings file from before a setting existed leaves it to the packs"
   CHECK_FALSE(older->graphics.vividColors.has_value());
   CHECK_FALSE(older->sound.musicVolume.has_value());
   CHECK_FALSE(older->sound.effectsVolume.has_value());
+  CHECK_FALSE(older->sound.natureVolume.has_value());
   CHECK_FALSE(older->tweaks.battleSpeed.has_value());
   CHECK_FALSE(older->hud.enemyHpBars.has_value());
   CHECK_FALSE(older->tweaks.gymSessions.has_value());

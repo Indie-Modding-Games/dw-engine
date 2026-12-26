@@ -9,9 +9,11 @@
 #include <FieldParts.hpp>
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
+#include <MapDocument.hpp>
 #include <SessionFieldFacts.hpp>
 #include <ShopJobAdapter.hpp>
 #include <StoryAdapter.hpp>
+#include <StoryFigures.hpp>
 #include <StoryGameOrders.hpp>
 #include <StoryScenes.hpp>
 
@@ -156,7 +158,10 @@ CoopWorldView PlayCoopWorld::takeCoopWorld() {
                    ? parts_.core.game.systems.raising.poop->store().piles()
                    : nullptr,
       .random = &parts_.core.game.session->random(),
-      .pileShare = parts_.coop.coopGuest ? &parts_.scenes.fieldPoop.pileShare() : nullptr};
+      .pileShare = parts_.coop.coopGuest ? &parts_.scenes.fieldPoop.pileShare() : nullptr,
+      .figures = &field.stage().figures(),
+      .figuresMap = std::string{assets::figuresMapOf(parts_.core.scene->queries().map())},
+      .figureStore = &parts_.core.game.systems.world.figures->store()};
   if (const session::StoryAdapter* story = parts_.core.game.systems.world.story; story != nullptr) {
     view.shared = [story](const game::coop::WorldEdit& edit) {
       switch (edit.kind) {
@@ -180,6 +185,7 @@ void PlayCoopPresence::holdForCoopBattle(bool on) {
   if (on && !parts_.coop.coopBattleHold) {
     closeFieldBag(parts_.core.ui);
     parts_.field.awardScreen.putAway();
+    parts_.core.scene->field().stage().ride().dismount();
     parts_.core.scene->parts().look.timeOfDayLight.matchClock();
   }
   parts_.coop.coopBattleHold = on;

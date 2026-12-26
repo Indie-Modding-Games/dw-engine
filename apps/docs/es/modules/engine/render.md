@@ -70,7 +70,8 @@ política para cualquier resolución, en el [ADR 0020](../../adr/0020-map-camera
   para moverse) y de un píxel del fondo con una profundidad a clip (`backgroundToClip`, para el fondo y las capas de
   profundidad). `mapCameraDesc` convierte la cámara cruda del mapa (doblando punto de vista y referencia, como
   `loadMapSetup`). `setShake` corre la ventana del fondo unos píxeles en x después de sujetarla, para el temblor de
-  pantalla de la historia (`map.c: tickMeramonShake`, que mueve `DRAWING_OFFSET_X`).
+  pantalla de la historia (`map.c: tickMeramonShake`, que mueve `DRAWING_OFFSET_X`). `MapView::setWhole` aleja la ventana hasta que
+  cabe el fondo entero, para la [vista entera](../../modding/story.md#vista-entera) de la historia.
 - Los tests comparan las proyecciones con el cálculo en coma fija del original (rotación 4.12, RTPS, división por
   `SZ` y `cameraX` sujeto a los bordes) en mapas reales: coinciden a un píxel y cuarto en el fondo.
 - `loadMapSceneData` (`<RenderMapScene.hpp>`) lee un mapa por su id a través del VFS: el `MapDocument`, su
@@ -110,6 +111,13 @@ política para cualquier resolución, en el [ADR 0020](../../adr/0020-map-camera
   remuestrea el fondo doblado por `upscaleScenery` (`SamplingUpscaledPrefilter`), hecho en un hilo al cargar el mapa
   y guardado en la caché (`setUpscaleCache`); hasta que está subido, y si no se puede hacer, se usa el filtro de
   siempre. Ver [Nitidez](../../architecture/high-definition.md#nitidez).
+- `MapLayeredPicture` (`<map/MapLayeredPicture.hpp>`): un mapa cuya imagen viene en capas
+  ([formato](../../formats/map-layers.md)). Sus planos y su suelo, a la hora que se ve y con sus lámparas, ocupan el
+  sitio del fondo en la textura del tamaño de la ventana del escenario HD, diga lo que diga esa opción; se dibuja entera
+  de nuevo solo cuando cambia la hora, una lámpara o un plano lejano. Después de los modelos van lo que tapa, que dibuja
+  otra vez los píxeles de esa textura sobre lo que esté más lejos que su profundidad, y las piezas. Los colores ya están
+  terminados: no los toca ninguna paleta, reescalado ni tinte de la hora. Si las capas no se pueden cargar, el mapa
+  muestra su imagen reducida y el registro dice por qué.
 - `MapCutouts` (`<MapCutouts.hpp>`, solo CPU): dice, por sprite y posición, si un sprite de las capas es
   un recorte exacto del fondo (`clut` −1, píxel entero, cada texel dibujado igual al índice del fondo debajo). Los
   recortes se dibujan en `SamplingCutout` (o `SamplingCutoutScreen`): su máscara y su clase son las del sprite, el

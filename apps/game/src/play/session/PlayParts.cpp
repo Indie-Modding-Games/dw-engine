@@ -11,6 +11,7 @@
 #include <utility>
 
 #include "Composition.hpp"
+#include "ambience/NatureAmbience.hpp"
 #include "battle/screen/BattleScreen.hpp"
 #include "battle_ground.hpp"
 #include "boss_arrival_scene.hpp"
@@ -155,7 +156,9 @@ PlayStory::PlayStory(PlayCore& core)
       eggBoxScreen(*core.game.session, core.ui, core.files),
       cardDuel({.screen = core.composition.gameplay().cardDuel(),
                 .adapter = core.game.systems.services.cardDuel,
-                .files = &core.files}) {}
+                .files = &core.files,
+                .builder = core.composition.gameplay().cardDeck(),
+                .decks = core.game.systems.services.cardDecks}) {}
 
 PlayMenus::PlayMenus(PlayCore& core)
     : shopJobRules({.ui = &core.ui,
@@ -226,6 +229,8 @@ PlayVenues::PlayVenues(PlayCore& core)
       cardMarketScreen({.market = core.game.systems.services.cardMarket,
                         .originals = core.game.systems.services.cardShop,
                         .duels = core.game.systems.services.cardDuel,
+                        .decks = core.game.systems.services.cardDecks,
+                        .builder = core.composition.gameplay().cardDeck(),
                         .files = &core.files,
                         .ui = &core.ui}),
       meritShopScreen({.shop = core.game.systems.services.meritShop,

@@ -37,13 +37,17 @@ inline constexpr std::string_view DebugTimeDay = "debug_time_day";
 inline constexpr std::string_view DebugTimeDusk = "debug_time_dusk";
 inline constexpr std::string_view DebugTimeNight = "debug_time_night";
 inline constexpr std::string_view DebugNextMap = "debug_next_map";
-// The menus' navigation directions, from the arrows, the left stick and the pad's D-pad: the
-// letters stay with the field's movement and, in a Folder battle, pick the stances
-// (apps/docs/architecture/controls.md).
+// The menus' directions: the arrows and the left stick everywhere. The movement keys and the cross
+// (the pad's D-pad) give them too, but where a screen gives those controls a use of its own, as the
+// battle's stances (apps/docs/architecture/controls.md).
 inline constexpr std::string_view NavUp = "nav_up";
 inline constexpr std::string_view NavDown = "nav_down";
 inline constexpr std::string_view NavLeft = "nav_left";
 inline constexpr std::string_view NavRight = "nav_right";
+inline constexpr std::string_view CrossUp = "cross_up";
+inline constexpr std::string_view CrossDown = "cross_down";
+inline constexpr std::string_view CrossLeft = "cross_left";
+inline constexpr std::string_view CrossRight = "cross_right";
 // A Folder battle's quick commands: the stances on the letters and the pad's D-pad, the
 // techniques' slots on the number keys, and the next foe on E and the pad's right shoulder.
 inline constexpr std::string_view BattleStanceAggressive = "battle_stance_aggressive";
@@ -61,6 +65,16 @@ inline constexpr std::string_view CardCharge = "card_charge";
 inline constexpr std::string_view CardRedraw = "card_redraw";
 inline constexpr std::string_view CardLook = "card_look";
 inline constexpr std::string_view CardMenu = "card_menu";
+// The deck builder: the cursor's card out of the deck, from the cards to the deck, the filters, the
+// free places filled, another name, the deck's menu, and the pages of the cards.
+inline constexpr std::string_view DeckRemove = "deck_remove";
+inline constexpr std::string_view DeckSide = "deck_side";
+inline constexpr std::string_view DeckFilters = "deck_filters";
+inline constexpr std::string_view DeckComplete = "deck_complete";
+inline constexpr std::string_view DeckRename = "deck_rename";
+inline constexpr std::string_view DeckMenu = "deck_menu";
+inline constexpr std::string_view DeckPagePrevious = "deck_page_previous";
+inline constexpr std::string_view DeckPageNext = "deck_page_next";
 // The world map's tools, and its panning with the right stick.
 inline constexpr std::string_view MapZoomIn = "map_zoom_in";
 inline constexpr std::string_view MapZoomOut = "map_zoom_out";

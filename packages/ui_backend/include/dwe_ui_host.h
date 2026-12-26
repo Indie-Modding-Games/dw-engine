@@ -2,9 +2,10 @@
  * versions, values, input, drawing and the tables the host gives a backend. C99; include
  * dwe_ui_backend.h, which includes this.
  *
- * Every struct that crosses starts with `uint32_t size` (bytes, set by whoever fills it) and a reader
- * looks only at the fields inside `size`, so a minor version only appends. Strings are (pointer,
- * length) UTF-8 slices valid during the call. Every host call takes the host's `user` first. */
+ * Every struct that crosses starts with `uint32_t size` (bytes, set by whoever fills it) and a
+ * reader looks only at the fields inside `size`, so a minor version only appends. Strings are
+ * (pointer, length) UTF-8 slices valid during the call. Every host call takes the host's `user`
+ * first. */
 #ifndef DWE_UI_HOST_H
 #define DWE_UI_HOST_H
 
@@ -21,7 +22,7 @@ extern "C" {
  * The ABI is this header: a major breaks layout or meaning, a minor only appends. The contract's
  * own version (ui_api) is a different axis: what the game publishes, not how it is passed. */
 #define DWE_UI_ABI_MAJOR 1
-#define DWE_UI_ABI_MINOR 5
+#define DWE_UI_ABI_MINOR 6
 #define DWE_UI_ABI_PACK(major, minor) (((uint32_t)(major) << 16) | (uint32_t)(minor))
 #define DWE_UI_ABI DWE_UI_ABI_PACK(DWE_UI_ABI_MAJOR, DWE_UI_ABI_MINOR)
 
@@ -54,20 +55,20 @@ typedef struct dwe_ui_api_range {
  * when it does not: a name where a text key goes, a number past the kind's range. An ENUM is its
  * place in the entry's id set; a TEXTKEY and an ASSET are ids of the host (id_text), 0 for none. */
 typedef struct dwe_ui_value {
-  uint8_t kind;   /* DWE_UI_V_* */
-  uint8_t flags;  /* reserved: 0 */
-  uint16_t aux;   /* TEXTKEY: how many arguments follow */
+  uint8_t kind;  /* DWE_UI_V_* */
+  uint8_t flags; /* reserved: 0 */
+  uint16_t aux;  /* TEXTKEY: how many arguments follow */
   union {
-    int32_t i;    /* INT; FIXED as Q16.16 */
-    uint32_t u;   /* BOOL 0/1, TEXTKEY, ENUM, ASSET */
+    int32_t i;  /* INT; FIXED as Q16.16 */
+    uint32_t u; /* BOOL 0/1, TEXTKEY, ENUM, ASSET */
 #if DWE_UI_HAS_F64
-    double d;     /* F64 */
+    double d; /* F64 */
 #endif
 #if DWE_UI_HAS_STR
     struct {
       const char* data;
       uint32_t len;
-    } s;          /* STR; ANY and TABLE values serialized */
+    } s; /* STR; ANY and TABLE values serialized */
 #endif
   } v;
 } dwe_ui_value;
@@ -76,7 +77,8 @@ typedef struct dwe_ui_field {
   dwe_ui_value value;
 } dwe_ui_field;
 
-/* ---- capabilities: what a host provides, instead of #ifdef ------------------------------------ */
+/* ---- capabilities: what a host provides, instead of #ifdef ------------------------------------
+ */
 enum {
   DWE_UI_CAP_HEAP = 1 << 0,
   DWE_UI_CAP_FLOAT = 1 << 1,
@@ -142,7 +144,9 @@ enum {
   DWE_UI_NAV_MAP_SEARCH,
   DWE_UI_NAV_MAP_LEGEND,
   DWE_UI_NAV_MAP_FRIEND,
-  DWE_UI_NAV_MAP_BACK
+  DWE_UI_NAV_MAP_BACK,
+  /* ABI 1.6 */
+  DWE_UI_NAV_BATTLE_SLOT4
 };
 enum { DWE_UI_DEVICE_KEYBOARD_MOUSE, DWE_UI_DEVICE_GAMEPAD, DWE_UI_DEVICE_TOUCH };
 /* Raw input, only when the host has the capability and the backend takes it. */
@@ -162,15 +166,16 @@ enum {
 typedef struct dwe_ui_event {
   uint32_t size;
   uint32_t type;
-  int32_t x, y;           /* pixels */
-  int32_t dx, dy;         /* wheel or touch delta */
-  uint32_t button;        /* pointer button or key code */
-  uint64_t finger;        /* touch id */
-  const char* text;       /* TEXT: UTF-8 */
+  int32_t x, y;     /* pixels */
+  int32_t dx, dy;   /* wheel or touch delta */
+  uint32_t button;  /* pointer button or key code */
+  uint64_t finger;  /* touch id */
+  const char* text; /* TEXT: UTF-8 */
   uint32_t text_len;
 } dwe_ui_event;
 
-/* ---- drawing ----------------------------------------------------------------------------------- */
+/* ---- drawing -----------------------------------------------------------------------------------
+ */
 typedef uint32_t dwe_ui_tex;  /* a host texture; 0 is none */
 typedef uint32_t dwe_ui_geom; /* a host geometry; 0 is none */
 /* A vertex of the UI's triangles: pixels, a premultiplied colour and texture coordinates. */
@@ -184,11 +189,11 @@ enum { DWE_UI_DRAW_SCISSOR = 1 << 0, DWE_UI_DRAW_SHARP = 1 << 1, DWE_UI_DRAW_XFO
 typedef struct dwe_ui_draw {
   dwe_ui_geom geom;
   dwe_ui_tex tex;
-  float translate[2];     /* pixels */
-  float affine[6];        /* 2D affine a b c d e f, identity by default */
-  int32_t scissor[4];     /* x y w h, pixels from the top left */
-  uint32_t flags;         /* DWE_UI_DRAW_* */
-  const float* xform4;    /* 16 floats (column-major) with DRAW_XFORM4 */
+  float translate[2];  /* pixels */
+  float affine[6];     /* 2D affine a b c d e f, identity by default */
+  int32_t scissor[4];  /* x y w h, pixels from the top left */
+  uint32_t flags;      /* DWE_UI_DRAW_* */
+  const float* xform4; /* 16 floats (column-major) with DRAW_XFORM4 */
 } dwe_ui_draw;
 /* The draws of a frame, owned by the backend until its next update. */
 typedef struct dwe_ui_draw_list {
@@ -200,7 +205,7 @@ typedef struct dwe_ui_draw_list {
 typedef struct dwe_ui_minimap_grid {
   uint32_t size;
   int32_t columns, rows;
-  const uint8_t* cells;   /* 0 blocked, 1 walkable, 2 exit */
+  const uint8_t* cells; /* 0 blocked, 1 walkable, 2 exit */
   int32_t cell_size_q16;
   int32_t origin_x_q16, origin_z_q16;
 } dwe_ui_minimap_grid;
@@ -218,7 +223,8 @@ typedef struct dwe_ui_rect {
   int32_t left, top, right, bottom;
 } dwe_ui_rect;
 
-/* ---- what the host gives the backend ---------------------------------------------------------- */
+/* ---- what the host gives the backend ----------------------------------------------------------
+ */
 enum { DWE_UI_LOG_DEBUG = 0, DWE_UI_LOG_INFO = 1, DWE_UI_LOG_WARNING = 2, DWE_UI_LOG_ERROR = 3 };
 typedef struct dwe_ui_host_log {
   uint32_t size;
@@ -226,8 +232,13 @@ typedef struct dwe_ui_host_log {
 } dwe_ui_host_log;
 
 /* The game's side of the contract; the same calls on every tier. */
-enum { DWE_UI_CUE_MOVE, DWE_UI_CUE_CONFIRM, DWE_UI_CUE_CANCEL, DWE_UI_CUE_BOX_OPEN,
-       DWE_UI_CUE_BOX_CLOSE };
+enum {
+  DWE_UI_CUE_MOVE,
+  DWE_UI_CUE_CONFIRM,
+  DWE_UI_CUE_CANCEL,
+  DWE_UI_CUE_BOX_OPEN,
+  DWE_UI_CUE_BOX_CLOSE
+};
 typedef struct dwe_ui_host_contract {
   uint32_t size;
   /* The game's answer for a setting: 1 published (in `out`), 0 not. A STR answer is valid until
@@ -240,11 +251,13 @@ typedef struct dwe_ui_host_contract {
   /* A query's answer as rows, 1 when there is one. A row's key.entry is its field's place in the
    * contract's result_fields, from 1, or 0 for the answer itself, and key.index its place in each
    * list around it, outermost first, from 0. A list comes first as a TABLE row with its count in
-   * v.u, a record as one with 1; a field that is missing has no row, and nil no row at all. A query
-   * that gives one value is one row with entry 0. `out_rows` is how many rows the answer has: with
-   * more than `max_rows`, ask again with room for them. Texts are valid until the next query.
-   * An action is asked as the backend's own (a community document sends its command instead): 1 when
-   * the game was asked; 0 and the reason, or 0 and NONE when it failed (last_error).
+   * v.u, a record as one with 1; a field that is missing has no row, and nil no row at all. The
+   * count of a list of values and its first item have the same key, entry and index: tell them
+   * apart by the kind of the row, not by its key. A query that gives one value is one row with
+   * entry 0. `out_rows` is how many rows the answer has: with more than `max_rows`, ask again with
+   * room for them. Texts are valid until the next query.
+   * An action is asked as the backend's own (a community document sends its command instead): 1
+   * when the game was asked; 0 and the reason, or 0 and NONE when it failed (last_error).
    * Arguments: BOOL, INT, F64, STR, TEXTKEY or ASSET. */
   int (*query)(void* user, dwe_ui_key query, const dwe_ui_value* args, uint32_t nargs,
                dwe_ui_field* rows, uint32_t max_rows, uint32_t* out_rows);
@@ -340,8 +353,7 @@ typedef struct dwe_ui_host_input {
   const char* (*gamepad_family)(void* user, uint32_t* length);
   uint32_t (*prompt_label)(void* user, const char* action, uint32_t length, char* out,
                            uint32_t capacity);
-  void (*prompt_glyph)(void* user, const char* action, uint32_t length,
-                       dwe_ui_prompt_glyph* glyph);
+  void (*prompt_glyph)(void* user, const char* action, uint32_t length, dwe_ui_prompt_glyph* glyph);
 } dwe_ui_host_input;
 
 typedef struct dwe_ui_borrowed_texture {
@@ -376,16 +388,16 @@ typedef struct dwe_ui_host_gfx {
 /* The whole host. Tables a host lacks are NULL; the host outlives the backend. */
 typedef struct dwe_ui_host {
   uint32_t size;
-  uint32_t abi;  /* DWE_UI_ABI of the host's header */
+  uint32_t abi; /* DWE_UI_ABI of the host's header */
   dwe_ui_caps caps;
   void* user;
   const dwe_ui_contract* contract;
   const dwe_ui_host_log* log;
   const dwe_ui_host_contract* game;
-  const dwe_ui_host_files* files;  /* DWE_UI_CAP_FILES */
+  const dwe_ui_host_files* files; /* DWE_UI_CAP_FILES */
   const dwe_ui_host_text* text;
   const dwe_ui_host_input* input;
-  const dwe_ui_host_gfx* gfx;      /* DWE_UI_CAP_GPU_DRAW */
+  const dwe_ui_host_gfx* gfx; /* DWE_UI_CAP_GPU_DRAW */
   double (*now_seconds)(void* user);
   /* The message of the last host call that failed. */
   const char* (*last_error)(void* user, uint32_t* length);

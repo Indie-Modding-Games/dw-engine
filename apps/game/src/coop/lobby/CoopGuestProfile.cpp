@@ -1,6 +1,7 @@
 #include "coop/lobby/CoopGuestProfile.hpp"
 
 #include <BattleAdapter.hpp>
+#include <CardDecks.hpp>
 #include <CardDuelAdapter.hpp>
 #include <CardMarketRecord.hpp>
 #include <CoopProtocol.hpp>
@@ -31,9 +32,11 @@ static_assert(CoopGuestOwnSections[2] == session::EvolutionSaveName);
 static_assert(CoopGuestOwnSections[3] == session::InventorySaveName);
 static_assert(CoopGuestOwnSections[4] == session::CardDuelAdapter::SaveName);
 static_assert(CoopGuestOwnSections[5] == session::CardMarketRecord::SaveName);
+static_assert(CoopGuestOwnSections[6] == session::CardDecks::SaveName);
 
 bool isCardSection(std::string_view name) {
-  return name == session::CardDuelAdapter::SaveName || name == session::CardMarketRecord::SaveName;
+  return name == session::CardDuelAdapter::SaveName ||
+         name == session::CardMarketRecord::SaveName || name == session::CardDecks::SaveName;
 }
 
 struct TriggerRange {

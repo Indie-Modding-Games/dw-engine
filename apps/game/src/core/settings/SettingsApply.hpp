@@ -56,7 +56,7 @@ public:
   void changeShopJobMode(std::string_view mode) { rules_.changeShopJobMode(mode); }
   void changeHdScenery(const ui::UiValue& value) { scene_.changeHdScenery(value); }
   void changeBattleSpeed(const ui::UiValue& value) { rules_.changeBattleSpeed(value); }
-  void changeNeedBubbleStyle(const ui::UiValue& value) { drawn_.needBubble.change(value); }
+  [[nodiscard]] DrawnStyleOptions& drawn() { return drawn_; }
   void showBattleFast() { rules_.showBattleFast(); }
 
 private:

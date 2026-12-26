@@ -86,12 +86,13 @@ core::Result<void> StoryFieldLink::wire() {
   return {};
 }
 
-core::Result<void> StoryFieldLink::publishMotion() {
+core::Result<void>
+StoryFieldLink::publishMotion(std::function<void(std::int64_t character)> named) {
   game::story::StoryRunner* runner = scripts_->runner();
   if (runner == nullptr || !motion_) {
     return {};
   }
-  return scripts_->host()->publishMotionApi(*runner, *motion_);
+  return scripts_->host()->publishMotionApi(*runner, *motion_, std::move(named));
 }
 
 // The hold on the player (to the field the app sets, setFieldHoldTarget), the map changes and the

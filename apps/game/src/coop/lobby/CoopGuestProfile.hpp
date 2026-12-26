@@ -9,8 +9,8 @@
 
 namespace dwe::app {
 
-inline constexpr std::array<std::string_view, 6> CoopGuestOwnSections{
-    "partner", "moves", "evolution", "inventory", "card_duel", "card_market"};
+inline constexpr std::array<std::string_view, 7> CoopGuestOwnSections{
+    "partner", "moves", "evolution", "inventory", "card_duel", "card_market", "card_decks"};
 
 // The guest's partner as its save holds it. The rest of what the guest brings into the host's
 // world is CoopGuestOwnSections (hostWorldWithGuestPartner); the save's map, story and clock stay

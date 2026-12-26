@@ -31,6 +31,7 @@
 #include <vector>
 
 #include "Composition.hpp"
+#include "ambience/NatureAmbience.hpp"
 #include "battle/screen/BattleScreen.hpp"
 #include "battle_ground.hpp"
 #include "boss_arrival_scene.hpp"
@@ -94,7 +95,8 @@ constexpr std::array PlayOptions{
                .saved = &RuleSettings::chooseEggAfterLivesLost},
     PlayOption{.setting = RandomEligibleEvolutionSetting,
                .saved = &RuleSettings::randomEligibleEvolution},
-    PlayOption{.setting = GenerousTalkSetting, .saved = &TweakSettings::generousTalk},
+    PlayOption{
+        .setting = GenerousTalkSetting, .saved = &TweakSettings::generousTalk, .fallback = true},
     PlayOption{.setting = ExtraToiletsSetting, .saved = &TweakSettings::extraToilets},
     PlayOption{
         .setting = PoopCleanupSetting, .saved = &TweakSettings::poopCleanup, .fallback = true},
@@ -111,7 +113,15 @@ constexpr std::array PlayOptions{
     PlayOption{.setting = CardShopSetting, .saved = &RuleSettings::cardShop, .fallback = true},
     PlayOption{.setting = FairTradesSetting, .saved = &RuleSettings::fairTrades, .fallback = true},
     PlayOption{.setting = WildEvolutionSetting, .saved = &RuleSettings::wildEvolution},
-    PlayOption{.setting = ReduceFlashesSetting, .saved = &UiSettings::reduceFlashes}};
+    PlayOption{.setting = ReduceFlashesSetting, .saved = &UiSettings::reduceFlashes},
+    PlayOption{
+        .setting = IslandNatureSetting, .saved = &UiSettings::islandNature, .fallback = true}};
+
+void applyIslandNature(const PlayParts& parts, bool on) {
+  if (parts.venues.natureAmbience != nullptr) {
+    parts.venues.natureAmbience->setIslandMaps(on);
+  }
+}
 
 // Reduce flashes: the storm's lightning swells softly and the techniques' whole-screen flashes are
 // dimmed.
@@ -148,6 +158,19 @@ void applyFairTrades(PlayParts& parts, bool on) {
       core::logWarning("{}", set.error().message);
     }
   }
+}
+
+void applyStoryImprovements(PlayParts& parts, const UserSettings& settings) {
+  using enum session::StoryImprovement;
+  if (parts.core.game.systems.world.scenes == nullptr) {
+    return;
+  }
+  auto& setup = parts.core.game.systems.world.scenes->setup();
+  setup.setImprovement(AngemonZone, settings.tweaks.angemonEventZone.value_or(true));
+  setup.setImprovement(WhamonInWater, settings.tweaks.whamonInWater.value_or(true));
+  setup.setImprovement(Additions, !keepsOriginalContent(settings));
+  setup.setImprovement(MapArt, mapArtOf(parts.core.modeOptions.storyMapArt(settings)) ==
+                                   assets::MapArt::Retail);
 }
 
 // Publishes the on/off play options; the medals take those switched off.
@@ -192,14 +215,7 @@ void applyPlayOptions(PlayParts& parts) {
   applyShopJob(parts, settings);
   parts.core.ui.setSetting(NeedBubbleStyleSetting,
                            std::string{needBubbleStyleName(settings.ui.needBubbleStyle)});
-  if (parts.core.game.systems.world.scenes != nullptr) {
-    parts.core.game.systems.world.scenes->setup().setImprovement(
-        session::StoryImprovement::AngemonZone, settings.tweaks.angemonEventZone.value_or(true));
-    parts.core.game.systems.world.scenes->setup().setImprovement(
-        session::StoryImprovement::WhamonInWater, settings.tweaks.whamonInWater.value_or(true));
-    parts.core.game.systems.world.scenes->setup().setImprovement(
-        session::StoryImprovement::Additions, !keepsOriginalContent(settings));
-  }
+  applyStoryImprovements(parts, settings);
   parts.scenes.battleScreen.options().setQuickStart(
       settings.tweaks.quickBattleStart.value_or(false));
   const game::battle::Stance startStance = startStanceOf(settings.rules.battleStartStance);
@@ -228,12 +244,13 @@ void applyPlayOptions(PlayParts& parts) {
   parts.core.ui.setSetting(CoopDifficultySetting,
                            std::string{coopLevelName(parts.rules.coopLevel)});
   parts.core.scene->field().triggers().talk().setGenerous(
-      settings.tweaks.generousTalk.value_or(false));
+      settings.tweaks.generousTalk.value_or(true));
   parts.core.scene->field().terrain().toilets().setOn(settings.tweaks.extraToilets.value_or(false));
   parts.core.scene->parts().view.camera.setFrameTallPartner(
       settings.tweaks.frameTallPartner.value_or(false));
   parts.field.walkAsRookie.setOn(settings.tweaks.walkAsRookie.value_or(false));
   applyReduceFlashes(parts, settings.ui.reduceFlashes.value_or(false));
+  applyIslandNature(parts, settings.ui.islandNature.value_or(true));
   parts.core.scene->parts().maps.mapEntry.setArt(mapArtOf(settings.ui.mapArt));
   parts.core.scene->parts().maps.props.showExtraToilets();
   if (parts.core.game.systems.raising.poopCare != nullptr) {

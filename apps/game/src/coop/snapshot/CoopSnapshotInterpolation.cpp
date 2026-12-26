@@ -63,7 +63,8 @@ std::optional<PresentedCoopWorld> CoopSnapshotInterpolation::sample(net::Millis 
                            .worldTick = latest_->worldTick,
                            .acknowledgedCommand = latest_->acknowledgedCommand,
                            .entities = {},
-                           .npcsWhole = latest_->npcsWhole};
+                           .npcsWhole = latest_->npcsWhole,
+                           .riders = latest_->riders};
   world.entities.reserve(latest_->entities.size());
   for (const game::coop::EntityState& state : latest_->entities) {
     const auto track = tracks_.find(state.networkId);

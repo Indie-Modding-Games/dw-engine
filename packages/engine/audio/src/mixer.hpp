@@ -16,6 +16,10 @@
 
 namespace dwe::audio {
 
+// The nature's loops are made at -23 LUFS, 5 dB and more under the songs, so that none clips: its
+// bus lifts them, 6 dB at the full volume.
+inline constexpr float NatureLift = 2.0F;
+
 // The audio thread's side: applies the game's orders at the start of each pass, mixes the voices
 // into the buses and the buses into the output, and reports the voices that end. It never
 // allocates, locks or logs.
@@ -38,7 +42,7 @@ private:
   void applyOrders() noexcept;
   void apply(const PlayOrder& order) noexcept;
   void apply(const StopOrder& order) noexcept;
-  void apply(const GainOrder& order) noexcept;
+  void apply(const LoudnessOrder& order) noexcept;
   void apply(const VolumeOrder& order) noexcept;
   void apply(const MusicOrder& order) noexcept;
   void apply(const MusicStopOrder& order) noexcept;

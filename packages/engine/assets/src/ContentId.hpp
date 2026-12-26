@@ -4,6 +4,7 @@
 
 #include <compare>
 #include <cstddef>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -59,5 +60,8 @@ private:
 // The asset path of a content id's folder (ContentId::assetPath), or the text as it is when it is
 // no content id, such as a raw number the extractor kept as text.
 std::string contentAssetPath(std::string_view id);
+// The other way round: the content id of an asset folder, `<pack>/<name>` or `<name>`; nothing for
+// a deeper folder.
+std::optional<std::string> contentIdOfAssetPath(std::string_view path);
 
 } // namespace dwe::assets

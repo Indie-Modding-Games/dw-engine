@@ -8,6 +8,7 @@
 #include <utility>
 #include <variant>
 
+#include "coop/world/CoopFigures.hpp"
 #include "coop/world/CoopGuestWorldState.hpp"
 
 namespace dwe::app {
@@ -188,6 +189,13 @@ void shareGoneNpcs(CoopGuestWorldState& s, CoopWorldView& view, CoopWorldShare& 
   }
 }
 
+void askHost(CoopGuestWorldState& s, const std::string& mapId,
+             std::span<const coop::WorldEdit> edits, CoopWorldShare& share) {
+  for (coop::WorldAsk& ask : s.world.replica.ask(mapId, edits)) {
+    toHost(share, std::move(ask));
+  }
+}
+
 // What this game changed: its own news, asked of the host.
 void askOwnChanges(CoopGuestWorldState& s, CoopWorldView& view, CoopWorldShare& share) {
   std::vector<coop::WorldEdit> mine =
@@ -196,10 +204,23 @@ void askOwnChanges(CoopGuestWorldState& s, CoopWorldView& view, CoopWorldShare& 
     mine.insert(mine.end(), view.mapEdits.begin(), view.mapEdits.end());
   }
   if (!view.mapId.empty()) {
-    for (coop::WorldAsk& ask : s.world.replica.ask(view.mapId, mine)) {
-      toHost(share, std::move(ask));
-    }
+    const CoopSplitEdits split = splitCoopEdits(mine);
+    askHost(s, view.mapId, split.others, share);
+    askHost(s, coopFiguresMap(view), split.figures, share);
   }
+}
+
+// A map with figures just loaded: the host says where they stand.
+void askFigures(CoopGuestWorldState& s, const CoopWorldView& view, CoopWorldShare& share) {
+  if (!view.settled || view.mapId.empty() || s.world.figuresSerial == view.mapSerial) {
+    return;
+  }
+  s.world.figuresSerial = view.mapSerial;
+  if (view.figures == nullptr || view.figures->all().empty()) {
+    return;
+  }
+  const coop::WorldEdit where = coopFiguresAsk(view.mapId);
+  askHost(s, coopFiguresMap(view), std::span{&where, 1}, share);
 }
 
 // One of the host's changes; returns whether a chest may have changed.
@@ -214,9 +235,13 @@ bool takeChange(CoopGuestWorldState& s, CoopWorldView& view, const coop::WorldCh
       if (coopShared(view.shared, edit)) {
         chestsMayChange |= s.world.facts.apply(*view.story, edit, share.facts);
       }
-    } else if (isCoopMapEdit(edit) && change.origin != s.self && change.mapId == view.mapId) {
+    } else if (isCoopMapEdit(edit) && change.mapId == coopMapOf(view, edit) &&
+               (change.origin != s.self || isCoopFigureEdit(edit))) {
       takeMapEdit(s, view, edit, share);
     }
+  }
+  if (change.mapId != coopFiguresMap(view)) {
+    keepCoopFigureEdits(view.figureStore, change.mapId, change.edits);
   }
   return chestsMayChange;
 }
@@ -240,11 +265,11 @@ bool takeHostChanges(CoopGuestWorldState& s, CoopWorldView& view, CoopWorldShare
     if (const auto* change = std::get_if<coop::WorldChange>(&message)) {
       chestsMayChange |= takeChange(s, view, *change, share);
     } else if (const auto* edits = std::get_if<coop::MapEdits>(&message)) {
-      if (edits->mapId != view.mapId) {
-        continue;
-      }
       for (const coop::WorldEdit& edit : edits->edits) {
-        takeMapEdit(s, view, edit, share);
+        if (edits->mapId == coopMapOf(view, edit)) {
+          share.arriving = true;
+          takeMapEdit(s, view, edit, share);
+        }
       }
     } else if (const auto* sync = std::get_if<coop::WorldSync>(&message)) {
       chestsMayChange |= takeSync(s, view, *sync, share);
@@ -260,6 +285,7 @@ void releaseHeldEdits(CoopGuestWorldState& s, const CoopWorldView& view, CoopWor
   if (s.world.heldMap == view.mapId) {
     share.mapEdits.insert(share.mapEdits.begin(), s.world.heldEdits.begin(),
                           s.world.heldEdits.end());
+    share.arriving = true;
   }
   s.world.heldEdits.clear();
 }
@@ -287,6 +313,7 @@ CoopWorldShare shareGuestWorld(CoopGuestWorldState& s, CoopWorldView& view) {
     s.world.facts.reset(story);
   }
   askOwnChanges(s, view, share);
+  askFigures(s, view, share);
   shareLeadGround(s, view, share);
   if (view.claim != nullptr && view.claim->state == FieldItemClaim::State::Asked) {
     claim(s, view, share);

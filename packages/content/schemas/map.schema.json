@@ -168,6 +168,73 @@
         }
       }
     },
+    "figures_of": {
+      "description": "Optional: the id of the map of this pack whose figures stand on this one too, for two maps that are one place (by day and by night). One moved on either has moved on both. This map then has no figures of its own, that one declares its own, and their collision matches wherever a figure can go. dwx never writes it.",
+      "type": "string",
+      "assetReference": "map/{}/data"
+    },
+    "figures": {
+      "description": "Optional: solid things with a model of their own that stand on the map and can be moved. dwx never writes it.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "model", "position", "radius"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "description": "Its name on this map, for the story's orders and the saves.", "type": "string", "minLength": 1 },
+          "model": { "description": "The asset id of its model, a .glb of a pack.", "type": "string", "assetReference": "{}" },
+          "position": { "$ref": "#/$defs/vector3" },
+          "rotation": { "description": "4096 = a full turn; 0 by default.", "type": "integer" },
+          "radius": { "description": "The circle it blocks, in map units.", "type": "integer", "minimum": 1 },
+          "section": { "description": "The section of the map's script that runs when the player confirms facing it; 0 or left out: none.", "type": "integer", "minimum": 0, "maximum": 255 },
+          "pace": { "description": "Map units it slides a frame of the original (20 a second); 20 by default.", "type": "integer", "minimum": 1 },
+          "stays": { "description": "true: it is where it was left when the map is entered again, saves included. By default it goes back to its place.", "type": "boolean" },
+          "hop": { "description": "How high it rises halfway when it moves, in map units; 0 or left out: it slides on the ground.", "type": "integer", "minimum": 0 },
+          "push": {
+            "description": "The player moves it by leaning on it for half a second.",
+            "type": "object",
+            "required": ["steps"],
+            "additionalProperties": false,
+            "properties": {
+              "steps": {
+                "description": "How far one push takes it, in map units; the step the player leans along is taken.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["x", "z"],
+                  "additionalProperties": false,
+                  "properties": { "x": { "type": "integer" }, "z": { "type": "integer" } }
+                }
+              },
+              "section": { "description": "The section of the map's script that runs once it has landed; 0 or left out: none.", "type": "integer", "minimum": 0, "maximum": 255 }
+            }
+          },
+          "ride": {
+            "description": "The player sits on it with the story's ride_figure and moves it from there.",
+            "type": "object",
+            "required": ["seat", "steps", "mark", "chosen"],
+            "additionalProperties": false,
+            "properties": {
+              "seat": { "$ref": "#/$defs/vector3" },
+              "clip": { "description": "The player's clip up there; left out: he stands.", "type": "integer", "minimum": 0 },
+              "steps": {
+                "description": "Where he can take it from where it stands, in map units.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["x", "z"],
+                  "additionalProperties": false,
+                  "properties": { "x": { "type": "integer" }, "z": { "type": "integer" } }
+                }
+              },
+              "mark": { "description": "The asset id of the model drawn where it could go.", "type": "string", "assetReference": "{}" },
+              "chosen": { "description": "The asset id of the model drawn where it would go now.", "type": "string", "assetReference": "{}" },
+              "section": { "description": "The section of the map's script that runs once it has landed; 0 or left out: none.", "type": "integer", "minimum": 0, "maximum": 255 }
+            }
+          }
+        }
+      }
+    },
     "collision": {
       "description": "100 x 100 cells of 100 world units. Bit 0x80 = blocked; other values are trigger ids. With the legend encoding each row has one character per cell; with hex, two hex digits per cell.",
       "type": "object",

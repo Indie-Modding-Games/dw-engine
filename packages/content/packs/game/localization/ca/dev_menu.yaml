@@ -34,6 +34,9 @@ settings: "Ajustos de desenvolupament"
 dev_tools: "Eines de desenvolupament: {value}"
 # Free exploration, a developer switch (apps/docs/architecture/script-warps.md).
 exploration: "Dreceres d'exploració (dev): {value}"
+# The options that the options page does not list, each with its {name} and its {value}.
+options: "Més opcions"
+option: "{name}: {value}"
 on: "Sí"
 off: "No"
 # An evolve entry that shares its {name} with the partner form: a map character's copy and a story

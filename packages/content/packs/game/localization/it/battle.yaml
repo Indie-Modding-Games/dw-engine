@@ -64,6 +64,7 @@ banner_shape: |-
   ######..####....##.....##...##..##
 charge: "Carica il colpo finale!"
 charge_hint: "Premi ripetutamente"
+prompt.choose: "Scegli"
 prompt.command: "Dai un ordine"
 prompt.bag: "Oggetti"
 prompt.cheer: "Incita"

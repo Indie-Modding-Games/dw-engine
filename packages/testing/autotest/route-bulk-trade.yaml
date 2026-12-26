@@ -2,7 +2,7 @@
 # (table 1) with 21 Giant Meat in the bag. Picking the row asks "How many?": right +1, up +10, left -1, then the
 # yes makes that many single trades. Each capture checks that the texts fit (text_fit), and the list and the box are
 # checked to lie over nothing another document draws (expect_clear), the modern look's minimap included, at its largest
-# size. Last, the pause menu's option turns it off and the same row goes straight to the trader's question, as the
+# size. Last, the developer menu's option turns it off and the same row goes straight to the trader's question, as the
 # original. From a new game: --story-stage all --new-game --start frzl14; runs with both skins (--ui-skin modern) and
 # both languages.
 name: bulk-trade
@@ -109,28 +109,24 @@ steps:
   - tap: {key: return}
   - wait: {hidden: trade_menu, timeout: 5}
   - wait: {seconds: 1.0}
-  # The option off: the row goes straight to the question, one trade at a time. The options are on the player's page
-  # in the original look and on their own page in the modern one.
-  - menu: open
-  - wait: {seconds: 0.6}
-  - when:
-      setting: {ui_skin: original}
-      steps:
-        - menu_select: open-player
-        - wait: {seconds: 0.6}
-        - tap: {key: tab}
-        - wait: {seconds: 0.3}
-        - menu_select: player-options
-  - when:
-      setting: {ui_skin: modern}
-      steps:
-        - menu_select: open-options
+  # The option off, in the developer menu: the row goes straight to the question, one trade at a time.
+  - press: {key: left_ctrl}
+  - press: {key: left_shift}
+  - tap: {key: f9}
+  - release: {key: left_shift}
+  - release: {key: left_ctrl}
+  - wait: {shown: dev_menu, seconds: 0.5, timeout: 5}
+  - click: {element: dev_menu#entry-1}
   - wait: {seconds: 0.3}
-  - menu_select: bulk-trades
+  - click: {element: dev_menu#entry-3}
+  - wait: {seconds: 0.3}
+  - click: {element: dev_menu#entry-8}
   - expect_setting: {bulk_trades: "false"}
+  - tap: {key: backspace}
+  - tap: {key: backspace}
+  - tap: {key: backspace}
+  - wait: {hidden: dev_menu, seconds: 0.3, timeout: 5}
   - screenshot: option-off
-  - menu: close
-  - wait: {menu_open: false}
   - tap: {key: return}
   - wait: {seconds: 2.0}
   - tap: {key: return}

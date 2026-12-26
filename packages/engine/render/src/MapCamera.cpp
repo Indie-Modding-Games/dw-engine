@@ -45,9 +45,14 @@ MapCamera::MapCamera(const MapCameraDesc& desc, glm::vec2 viewport)
   setViewport(viewport);
 }
 
-void MapCamera::setViewport(glm::vec2 size) {
+void MapCamera::setViewport(glm::vec2 size, float whole) {
   viewport_ = glm::max(size, glm::vec2{1.0F});
-  scale_ = std::min(viewport_.x / OriginalScreenSize.x, viewport_.y / OriginalScreenSize.y);
+  const float own =
+      std::min(viewport_.x / OriginalScreenSize.x, viewport_.y / OriginalScreenSize.y);
+  const glm::vec2 fitting = viewport_ / desc().backgroundSize;
+  const float all = std::min({own, fitting.x, fitting.y});
+  // Even steps of `whole` look like an even pace when each scales by the same factor.
+  scale_ = own * std::pow(all / own, whole);
   followBackgroundPixel(focus_);
 }
 

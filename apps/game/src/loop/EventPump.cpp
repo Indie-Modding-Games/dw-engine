@@ -10,6 +10,7 @@
 
 #include <algorithm>
 
+#include "card_deck/CardDeckScreen.hpp"
 #include "common.hpp"
 #include "core/settings/SettingsApply.hpp"
 #include "flow/NewGameFlow.hpp"
@@ -94,8 +95,11 @@ void EventPump::poll() {
   const platform::PixelSize windowPixels = deps_.shell.window().pixelSize();
   deps_.touch.motion.update(deps_.flow.playing());
   deps_.touch.dsPanel.measure(windowPixels);
+  deps_.touch.safeArea.measure(deps_.shell.window());
+  deps_.touch.safeArea.publish(deps_.ui, deps_.touch.dsPanel.open());
   deps_.touch.hud.prepare({.ds = deps_.touch.dsPanel,
                            .window = windowPixels,
+                           .safeInsets = deps_.touch.safeArea.insets(),
                            .nowSeconds = deps_.platform.nowSeconds(),
                            .events = events_});
   deps_.platform.pollEvents(events_, [&](const SDL_Event& raw) {
@@ -175,7 +179,7 @@ EventPump::Typed EventPump::handleEvents() {
     if (!deps_.ui.capturesInput() && deps_.flow.playing() != nullptr) {
       deps_.mouse.handle(event, deps_.flow.playing()->scene(),
                          deps_.settings.walkControl().control() == WalkControl::Mouse &&
-                             deps_.flow.playing()->walksByPointer());
+                             deps_.flow.playing()->pointsAtField());
     }
   }
   return typed;
@@ -186,9 +190,11 @@ void EventPump::type(const Typed& typed) {
   PlaySession* play = deps_.flow.playing();
   TitleScreen& title = deps_.title;
   // A naming box open takes the keyboard's text as well as its keys.
-  const bool takesText = (interview != nullptr && interview->takesText()) ||
+  const bool deckName = deps_.cardDeck != nullptr && deps_.cardDeck->takesText();
+  const bool takesText = deckName || (interview != nullptr && interview->takesText()) ||
                          (play != nullptr && play->takesText()) || deps_.versus.takesText() ||
                          deps_.coop.rooms().takesText() || (play == nullptr && title.takesText());
+  state_.typing = takesText;
   // With a real gamepad the naming box keeps its own letters' grid
   // (apps/docs/architecture/controls.md).
   const bool gamepadPlay = deps_.touch.hud.available() && !deps_.touch.hud.visible();
@@ -197,7 +203,9 @@ void EventPump::type(const Typed& typed) {
       !switched) {
     core::logDebug("game: {}", switched.error().message);
   }
-  if (interview != nullptr && interview->takesText()) {
+  if (deckName) {
+    deps_.cardDeck->type(typed.text, typed.enter);
+  } else if (interview != nullptr && interview->takesText()) {
     interview->type(typed.text, typed.enter);
   } else if (play != nullptr && play->takesText()) {
     play->type(typed.text, typed.enter);

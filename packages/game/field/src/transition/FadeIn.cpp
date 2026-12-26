@@ -51,12 +51,15 @@ bool FadeIn::holdsPlayer(float seconds) {
   // (FADE_IN_CURRENT reaching 20); fade.c: renderFadeIn still draws that frame and ends on the
   // next.
   *seconds_ += seconds;
-  const std::int32_t frame = fadeFrame(bodies_->rules.transition, *seconds_);
-  if (frame > frames_) {
+  if (fadeFrame(bodies_->rules.transition, *seconds_) > frames_) {
     end();
     return false;
   }
-  return frame < frames_ && holds_;
+  return coming() && holds_;
+}
+
+bool FadeIn::coming() const {
+  return seconds_ && fadeFrame(bodies_->rules.transition, *seconds_) < frames_;
 }
 
 float FadeIn::darkness() const {

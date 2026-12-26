@@ -128,8 +128,8 @@ TEST_CASE("a Folder battle's opening takes a stance in every skin, a Classic one
         REQUIRE(stance != Entries.end());
         CHECK(ui.focusedElementId(Battle) == "command-" + std::to_string(stance - Entries.begin()));
         CHECK(ui.elementHasClass(Battle, "fight", "picking"));
-        // The cards bar's buttons show their own focus: the icon strip's cursor stays hidden.
-        CHECK(ui.elementHasClass(Battle, "command-cursor", "hidden"));
+        CHECK(ui.elementHasClass(Battle, "command-cursor", "on-bar"));
+        CHECK_FALSE(ui.elementHasClass(Battle, "command-cursor", "hidden"));
       } else {
         CHECK(ui.focusedElementId(Battle) == "command-1");
         CHECK(given.empty());
@@ -183,6 +183,59 @@ TEST_CASE(
                            a->top < b->bottom && b->top < a->bottom;
       CHECK_FALSE(overlap);
     }
+  }
+}
+
+TEST_CASE("a Folder battle's bar frames and names the command the player is on, with its keys") {
+  constexpr double AttackCommand = 2.0;
+  constexpr double ChangeCommand = 7.0;
+  constexpr double TechniqueCommand = 8.0;
+  for (const std::string_view skin : {"original", "modern", "pixel", "devvago"}) {
+    CAPTURE(skin);
+    fixture::Screen screen{Battle, "en"};
+    screen.skin(skin);
+    Ui& ui = *screen.ui;
+    ui.setSetting("battle.phase", std::string{"fight"});
+    ui.setSetting("battle.folder.active", true);
+    ui.setSetting("battle.menu.count", 3.0);
+    setEntry(ui, 0, AttackCommand, "battle.command.attack", "command-2", true);
+    setEntry(ui, 1, ChangeCommand, "battle.command.change", "command-7", false);
+    setEntry(ui, 2, TechniqueCommand, "battle.command.technique_1", "command-8", false);
+    ui.show(Battle, true);
+    screen.frames();
+    const std::string first = ui.focusedElementId(Battle);
+    const std::string named = ui.elementText(Battle, "command-label");
+    CHECK_FALSE(named.empty());
+    // The modern look lights up the button itself.
+    const auto framed = [&ui, skin] {
+      if (skin == "modern") {
+        return true;
+      }
+      const auto cursor = ui.elementRect(Battle, "command-cursor");
+      const auto button = ui.elementRect(Battle, ui.focusedElementId(Battle));
+      return cursor && button && cursor->left < button->left && cursor->right > button->right &&
+             cursor->top < button->top && cursor->bottom > button->bottom;
+    };
+    CHECK(framed());
+
+    screen.press(input::keys::Right);
+    screen.frames();
+    CHECK(ui.focusedElementId(Battle) != first);
+    CHECK(ui.elementText(Battle, "command-label") != named);
+    CHECK(framed());
+
+    CHECK(ui.elementText(Battle, "command-key-0").contains(">W<"));
+    CHECK(ui.elementText(Battle, "command-key-1").contains(">G<"));
+    CHECK(ui.elementText(Battle, "command-key-2").contains(">1<"));
+    CHECK(ui.elementHasClass(Battle, "prompt-left", "glyph-arrow-left"));
+    CHECK(ui.elementHasClass(Battle, "prompt-right", "glyph-arrow-right"));
+    CHECK_FALSE(ui.elementHasClass(Battle, "prompt-target", "hidden"));
+
+    setEntry(ui, 1, FleeCommand, "battle.command.flee", "command-1", false);
+    ui.hide(Battle);
+    ui.show(Battle, true);
+    screen.frames();
+    CHECK(ui.elementHasClass(Battle, "prompt-target", "hidden"));
   }
 }
 

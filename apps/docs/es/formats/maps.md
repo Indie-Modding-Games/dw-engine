@@ -247,6 +247,91 @@ salidas hacia él. `dwx validate` (y `dwe-game --check-content`) da como error u
 escribe todo esto de una vez ([Nuevo mapa](https://github.com/Indie-Modding-Games/dw-mapper/blob/main/docs/es/mapper.md#nuevo-mapa)); el paso a paso está en
 [Añadir un mapa nuevo](../modding/new-maps.md).
 
+### Figuras
+
+La clave opcional `figures` de los datos de un mapa pone en él cosas sólidas con un modelo propio: una caja, una
+estatua, una piedra que empujar. No son NPC: no tienen especie, no hay un límite de 8 y el original no tiene ninguna
+(`dwx` nunca escribe la clave).
+
+```yaml
+figures:
+  - id: crate_a                      # su nombre en este mapa, para la historia y las partidas guardadas
+    model: my_mod:figure/crate       # un .glb estático, en unidades del mundo y con el origen en su pie
+    position: {x: 312, y: 0, z: 2183}
+    rotation: 2048                   # opcional; 4096 es una vuelta entera
+    radius: 160                      # el círculo que bloquea
+    section: 128                     # opcional; la sección del script del mapa que corre al confirmar delante
+    pace: 20                         # opcional; unidades del mapa por fotograma del original (20 por segundo)
+    stays: true                      # opcional; está donde se dejó al volver a entrar en el mapa
+```
+
+- Las celdas bajo una figura paran a todos, y la siguen mientras se desliza, junto con el camino que le
+  queda. Las [órdenes de figuras](../modding/story.md#figuras) de la historia solo la mueven a donde cabe; a quien esté en
+  el camino se le pone al lado.
+- **Por defecto una figura vuelve a su sitio cada vez que se carga el mapa**, así que salir y volver a entrar siempre
+  empieza el mapa de nuevo. Con `stays` está donde se dejó y la partida lo guarda (sección `figures`), también mientras el
+  paquete no está montado. Si allí hay ahora una pared u otra figura, vuelve a su sitio.
+- En cooperativo el anfitrión dice dónde están las figuras, para todos
+  ([exploración libre](../architecture/coop-free-roam.md)).
+
+#### Un lugar, dos mapas
+
+Un lugar con un mapa de día y otro de noche tiene las mismas figuras en los dos si el segundo dice de quién son:
+
+```yaml
+figures_of: my_mod:hall_day          # en los datos de my_mod:hall_night, en vez de `figures`
+```
+
+- Son las mismas figuras: una que se queda (`stays`) donde se empujó de día está allí de noche, también en la partida
+  guardada y en cooperativo, incluso con un jugador en cada mapa. Sus sitios se guardan con el mapa que las declara.
+- Sus secciones son los números del script del mapa donde está el jugador, así que los dos scripts las necesitan.
+- `dwx validate` pide un mapa del mismo paquete que declare `figures` y no tenga a su vez `figures_of`. El mapa que lo
+  nombra no tiene ninguna propia, tampoco de un parche (parchea el que las declara). Las paredes, las salidas y las celdas
+  de paso de los dos tienen que coincidir en todo sitio al que un empujón o una monta pueda llevar una figura.
+- En el juego, un mapa cuyo `figures_of` no carga no tiene figuras, y sus sitios se conservan.
+
+#### Empujar una figura
+
+Con `push` el jugador mueve la figura caminando contra ella medio segundo, con cualquier mando:
+
+```yaml
+    push:
+      steps: [{x: 0, z: 625}, {x: 625, z: 0}]   # cuánto avanza de un empujón; se toma el paso hacia el que empuja
+      section: 160                              # opcional; la sección del script que corre cuando ha llegado
+```
+
+- Se mueve un paso entero o nada. El camino tiene que estar libre de paredes, figuras y personajes.
+- Nunca queda sobre una salida o una celda de paso, ni donde dejaría a un jugador sin camino hasta una.
+- La sección corre en el juego de quien empujó, cuando está libre. Si sale antes del mapa no corre, así que un
+  rompecabezas también mira sus figuras al entrar en el mapa. Si todos los pasos son múltiplos de una medida, las figuras no salen de
+  su cuadrícula.
+
+#### Montar una figura
+
+Con `ride` el jugador puede sentarse en la figura y moverla desde allí. Cuándo lo decide la historia, con
+[`story.ride_figure`](../modding/story.md#figuras), casi siempre en la propia `section` de la figura:
+
+```yaml
+    hop: 250                                  # opcional, se monte o no: se mueve en un arco así de alto
+    ride:
+      seat: {x: 0, y: -348, z: 130}           # desde el pie de la figura: arriba y delante son negativos, así que esto es detrás
+      clip: 12                                # opcional; el clip del jugador allí arriba
+      steps: [{x: 625, z: 1250}, {x: -625, z: 1250}]   # adónde puede llevarla, desde donde está
+      mark: my_mod:figure/mark                # se dibuja en cada sitio al que podría ir
+      chosen: my_mod:figure/mark_chosen       # y en el que se elegiría al confirmar
+      section: 161                            # opcional; la sección del script que corre cuando ha llegado
+```
+
+- Las teclas de dirección o el stick eligen un sitio, confirmar va hasta él y cancelar baja al jugador junto a la
+  figura. Si se camina con el ratón, un clic elige el sitio y otro va. La cámara mira a medio camino del elegido.
+- Cae donde podría quedar una figura empujada, pero lo que haya por el camino no importa: para pasar por encima de
+  otras se le da `hop`. Las marcas se dibujan sobre el suelo, así que basta un modelo fino.
+- El día sigue corriendo, el compañero espera donde está y el menú del jugador no se abre hasta que baja. En una figura
+  monta un solo jugador a la vez, y nadie más la empuja mientras tanto.
+- El paseo termina al cambiar de mapa, al empezar un combate o una escena del compañero (hacer caca, dormirse), que lo
+  encuentra en el suelo junto a la figura. Una partida guardada mientras tanto también carga con él allí. Un guion no lo
+  termina: hay que llamar a `story.leave_figure()` antes de una caminata.
+
 ### Marcas de la entrada
 
 Algunas cosas el original las decide con listas de mapas de su ejecutable, en las que un mapa añadido nunca está. Su
@@ -259,6 +344,8 @@ cualquier otro:
 | `mist` | `false` | El mapa se dibuja con la niebla, que el disparador `0x94` despeja, como las pantallas con niebla | pantallas de `renderMist` |
 | `arena` | ninguna | La arena del torneo (desde 0, en el orden de `arena.arenas` del ruleset) en la que se lucha una copa en este mapa; una fuera de rango se ignora | `second_arena_map` del ruleset |
 | `climate` | ninguna | La zona de clima del mapa, por el id de una zona de `field/weather.yaml` ([clima](../modules/game/weather.md#reglas-por-zona)) | ninguna |
+| `finished_picture` | lo que diga su paquete | El fondo del mapa es una imagen terminada y se muestra tal como se dibujó ([`map_pictures`](../modding/packs.md#imágenes-terminadas)); `false` deja encima los retoques del juego | ninguna |
+| `toilet_points` | ninguna | El baño propio del mapa: `{x1, z1, x2, z2}`, en los ejes del original, o una lista si tiene varios (el compañero va al que tiene más cerca): `[{x1, z1, x2, z2}, {x1, z1, x2, z2}]`. El compañero corre al primer punto y luego al segundo, donde lo usa. Va antes que el que nombra `toilet`; la colisión del mapa sigue necesitando el disparador del baño (120) en las casillas de delante | `TOILET_DATA` |
 
 ```yaml
 - {id: "example_mod:swamp", filename: "", images_8bpp: 0, images_4bpp: 0, flags: 128, sound_id: 4,
@@ -291,9 +378,17 @@ npcs:                            # por posición en la lista, desde 0
     waypoints: []
 npcs_add:                        # NPC enteros, después de los del dato
   - {type_id: 1, script_id: 16, position: {x: 0, y: 0, z: 0}, ...}   # todas las claves de `npcs`
+figures_add:                     # figuras enteras, después de las del dato
+  - {id: crate_a, model: my_mod:figure/crate, position: {x: 312, y: 0, z: 2183}, radius: 160}
 objects:
   sprites:   [{index: 0, clut: 3}]
   instances: [{index: 2, flag: 1}]
+  sprites_add:                   # sprites enteros, después de los del dato
+    - {tex_x: 256, tex_y: 0, width: 64, height: 64, position: {x: 450, y: 0, z: -1060}, clut: 20, transparency: 1}
+  instances_add:                 # instancias enteras; `sprite` 0 es el primero de los sprites_add de este parche
+    - {frames: [{sprite: 0, time: 12}, {sprite: -2, time: 12}], x: 480, y: 260, flag: 1}
+door_turns:                      # cómo gira la historia una puerta del juego de puertas del mapa
+  - {index: 0, movement: hinge, amount: 1056}
 collision:
   cells:                         # rectángulos de celdas con un valor crudo
     - {column: 40, row: 50, width: 3, height: 2, value: 128}
@@ -310,6 +405,19 @@ collision:
   pila. Un mod que quita NPC sigue trayendo el `data` del mapa entero (el [mapper](https://github.com/Indie-Modding-Games/dw-mapper/blob/main/docs/es/mapper.md#editar)
   lo guarda así solo). Un NPC añadido aparece como los demás: cuando una sección de la historia lo hace aparecer con
   `story.spawn_npc`.
+- **`figures_add`** pone [figuras](#figuras) enteras después de las del dato; un `id` que el mapa ya tiene es un error.
+- **`sprites_add` e `instances_add`** ponen sprites e instancias enteros (todas las claves de los del dato) después de
+  los del dato. Los fotogramas de una instancia añadida cuentan los sprites desde el primero de los `sprites_add` del
+  mismo parche, así que dos paquetes pueden añadir a un mapa sin conocerse; un sprite que el parche no añade es un
+  error. Los píxeles vienen de las páginas `texture8` o `texture4` que el paquete trae para ese mapa, en una página de
+  VRAM que no use otra entrada. El lugar de una instancia añadida, el que recibe `story.set_obj_visibility`, va después
+  de las del dato y de las de los parches de debajo.
+- **`door_turns`** dice cómo mueve `story.rotate_3d_object` una puerta del juego de puertas del mapa cuyo modelo el
+  original no mueve nunca (sin él, esa puerta se queda quieta): `index` en el juego, `movement` (`hinge` sobre su propio
+  eje vertical, `lift`, `slide_x`, `slide_z`) y `amount`, cuánto la lleva un giro hacia 1 (4096 es una vuelta entera en
+  una bisagra; en los demás, unidades del mapa). Lleva el ritmo del original. Las puertas de la base no lo necesitan: cada
+  modelo ya tiene su movimiento. Una puerta girada vuelve a su sitio al entrar otra vez en el mapa, como en el original:
+  una historia que la deja abierta la gira en la sección que corre al entrar.
 - **La colisión** se da entera en `collision.grid` (con la forma de la `collision` del dato) o por rectángulos en
   `collision.cells` (columna y fila de la primera celda, `width` y `height` de 1 por defecto, y el valor crudo: 0 libre,
   el bit `0x80` bloqueado, otro un disparador). Los rectángulos se aplican después de la rejilla, en orden. La rejilla
@@ -344,6 +452,17 @@ cambiado; uno que quiere mover una puerta o un punto del baño, o añadir un jue
 `index`), trae la sección `doors` o `toilets` entera, copiada de la base y editada. Dos mods que traen la misma sección
 no se suman: gana el de más arriba. El mapper guarda así las puertas y el baño que se editan: la sección entera y, si el
 conjunto lo comparten otros mapas, uno nuevo con la entrada del mapa cambiada.
+
+Un baño tiene un camino más simple: la propia entrada del mapa puede traer sus dos puntos en `toilet_points`, y así no se
+comparte nada. Un mapa con varios baños los pone en una lista, y el compañero va al más cercano:
+
+```yaml
+toilet_points: {x1: -1400, z1: 900, x2: -1400, z2: 1100}
+# o
+toilet_points: [{x1: -1900, z1: 900, x2: -1900, z2: 1100}, {x1: -1400, z1: 900, x2: -1400, z2: 1100}]
+```
+
+Cualquier número de mods puede tener baños en sus propios mapas de esta forma.
 
 ## Cómo se dibuja
 

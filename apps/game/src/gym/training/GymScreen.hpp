@@ -6,12 +6,12 @@
 #include <string>
 #include <string_view>
 
+#include "GymBatchBox.hpp"
 #include "GymBoxes.hpp"
 #include "GymCoopGate.hpp"
 #include "GymCourse.hpp"
 #include "GymGate.hpp"
 #include "GymScreenDesc.hpp"
-#include "gym_batch.hpp"
 
 namespace dwe::app {
 
@@ -35,8 +35,9 @@ public:
   // tamer.c: isTrainingComplete: whether the last course finished, once.
   [[nodiscard]] bool takeComplete();
 
-  // Batch training (gym_batch.hpp): how many sessions a course the story starts runs in a row.
-  void setSessions(int sessions) { batch_.setSessions(sessions); }
+  // Batch training (gym_batch.hpp): how many sessions a course the story starts runs in a row, and
+  // the box it asks the player with between two of them.
+  [[nodiscard]] GymBatchBox& batch() { return batch_; }
   // Once per frame: starts the next session of a batch once the last one's boxes closed and the
   // field is idle (`moment`, whose map this screen fills in).
   void continueBatch(GymBatchMoment moment);
@@ -67,7 +68,7 @@ private:
   GymScreenDesc desc_;
   GymCourse course_;
   GymCoopGate coop_;
-  GymBatch batch_;
+  GymBatchBox batch_;
   GymBoxes boxes_;
   bool complete_ = false;
 };

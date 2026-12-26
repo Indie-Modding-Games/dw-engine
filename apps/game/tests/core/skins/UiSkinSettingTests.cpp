@@ -63,11 +63,11 @@ TEST_CASE("the main menu's multiplayer entry opens the multiplayer hub") {
   };
   {
     Content modern;
-    checkLayout(modern, "Multiplayer");
+    checkLayout(modern, "Online adventure");
   }
   {
     Content original{DiscArt::Extracted};
-    checkLayout(original, "MULTIPLAYER");
+    checkLayout(original, "ONLINE ADVENTURE");
   }
 }
 

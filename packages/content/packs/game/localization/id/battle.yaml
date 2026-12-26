@@ -64,6 +64,7 @@ banner_shape: |-
   #####..##....##...##......##...######.######
 charge: "Isi jurus akhir!"
 charge_hint: "Tekan berulang kali"
+prompt.choose: "Pilih"
 prompt.command: "Beri perintah"
 prompt.bag: "Item"
 prompt.cheer: "Semangati"

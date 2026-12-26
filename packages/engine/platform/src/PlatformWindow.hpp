@@ -20,6 +20,16 @@ struct PixelSize {
   int height;
 };
 
+// How far the system's bars and the screen's cut-outs reach into a window from each side, in
+// pixels.
+struct SafeInsets {
+  int left = 0;
+  int top = 0;
+  int right = 0;
+  int bottom = 0;
+  [[nodiscard]] bool operator==(const SafeInsets&) const = default;
+};
+
 // A resizable window that the renderer draws into with Vulkan.
 class Window {
 public:
@@ -37,6 +47,9 @@ public:
 
   // The size of the window in window units, the units setSize takes.
   [[nodiscard]] PixelSize windowSize() const;
+
+  // What the system says it covers of the window: nothing on a desktop.
+  [[nodiscard]] SafeInsets safeInsets() const;
 
   // Asks for a new size of the window (not fullscreen), in window units. The window manager may
   // change or ignore it; the size it gets arrives as a WindowResized event.

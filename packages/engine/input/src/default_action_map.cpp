@@ -73,9 +73,9 @@ void bindMovement(ActionMap& map) {
   map.bind(actions::MoveDown, GamepadAxisBinding{.axis = GamepadAxis::LeftY, .direction = 1.0F});
 }
 
-// The menus' navigation directions: the arrows, the pad's D-pad and the left stick. The letters
-// (WASD) stay with the field's movement and, in a Folder battle, pick the stances, so the menus
-// navigate with these and a keyboard player keeps the arrows (apps/docs/architecture/controls.md).
+// The menus' directions that hold on every screen. The movement keys and the cross join them where
+// the screen leaves them free (ui::InputFeed), so neither is bound here: in a battle they pick the
+// stances (apps/docs/architecture/controls.md).
 void bindNavDirections(ActionMap& map) {
   map.bind(actions::NavUp, KeyBinding{keys::Up});
   map.bind(actions::NavUp, GamepadAxisBinding{.axis = GamepadAxis::LeftY, .direction = -1.0F});
@@ -88,6 +88,11 @@ void bindNavDirections(ActionMap& map) {
 
   map.bind(actions::NavRight, KeyBinding{keys::Right});
   map.bind(actions::NavRight, GamepadAxisBinding{.axis = GamepadAxis::LeftX, .direction = 1.0F});
+
+  map.bind(actions::CrossUp, GamepadButtonBinding{GamepadButton::DpadUp});
+  map.bind(actions::CrossDown, GamepadButtonBinding{GamepadButton::DpadDown});
+  map.bind(actions::CrossLeft, GamepadButtonBinding{GamepadButton::DpadLeft});
+  map.bind(actions::CrossRight, GamepadButtonBinding{GamepadButton::DpadRight});
 }
 
 // A Folder battle's quick commands (apps/docs/architecture/controls.md): the stances on the letters
@@ -126,6 +131,30 @@ void bindCardDuelKeys(ActionMap& map) {
   map.bind(actions::CardLook, GamepadButtonBinding{GamepadButton::West});
   map.bind(actions::CardMenu, KeyBinding{keys::Escape});
   map.bind(actions::CardMenu, GamepadButtonBinding{GamepadButton::Back});
+}
+
+// The deck builder's (apps/docs/architecture/controls.md), which only its screen takes; it leaves
+// with the duel table's menu key.
+void bindDeckKeys(ActionMap& map) {
+  map.bind(actions::DeckRemove, KeyBinding{keys::Delete});
+  map.bind(actions::DeckRemove, GamepadButtonBinding{GamepadButton::West});
+  map.bind(actions::DeckSide, KeyBinding{keys::Tab});
+  map.bind(actions::DeckSide, GamepadButtonBinding{GamepadButton::North});
+  map.bind(actions::DeckFilters, KeyBinding{keys::V});
+  map.bind(actions::DeckFilters,
+           GamepadAxisBinding{.axis = GamepadAxis::LeftTrigger, .direction = 1.0F});
+  map.bind(actions::DeckComplete, KeyBinding{keys::A});
+  map.bind(actions::DeckComplete, GamepadButtonBinding{GamepadButton::RightStick});
+  map.bind(actions::DeckRename, KeyBinding{keys::R});
+  map.bind(actions::DeckMenu, KeyBinding{keys::M});
+  map.bind(actions::DeckMenu,
+           GamepadAxisBinding{.axis = GamepadAxis::RightTrigger, .direction = 1.0F});
+  map.bind(actions::DeckPagePrevious, KeyBinding{keys::PageUp});
+  map.bind(actions::DeckPagePrevious,
+           GamepadAxisBinding{.axis = GamepadAxis::RightY, .direction = -1.0F});
+  map.bind(actions::DeckPageNext, KeyBinding{keys::PageDown});
+  map.bind(actions::DeckPageNext,
+           GamepadAxisBinding{.axis = GamepadAxis::RightY, .direction = 1.0F});
 }
 
 // The world map's tools (apps/docs/architecture/controls.md), which only its screen takes. Plus and
@@ -270,6 +299,7 @@ ActionMap defaultActionMap() {
   bindNavDirections(map);
   bindBattleKeys(map);
   bindCardDuelKeys(map);
+  bindDeckKeys(map);
   bindWorldMapKeys(map);
   bindFaceButtons(map);
   bindImprovements(map);

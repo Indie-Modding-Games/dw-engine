@@ -109,3 +109,18 @@ TEST_CASE("a player put far away after a long loss jumps there with its partner 
   REQUIRE(after);
   CHECK(find(*after, 2, coop::EntityRole::Player)->position.x == doctest::Approx(1500.0F));
 }
+
+TEST_CASE("a guest hears who rides on its map from the relay, and when he gets off") {
+  CoopMapPlayers players;
+  std::vector<coop::PlayerState> states{stateOf(2, 3, 0), stateOf(3, 3, 500)};
+  states.front().riding = 77;
+  players.receive("CAVE", states, Millis{1000});
+  const auto mounted = players.present(Millis{1010});
+  REQUIRE(mounted);
+  CHECK(mounted->riders == std::vector<coop::FigureSeat>{{.player = 2, .figure = 77}});
+  states = {stateOf(2, 6, 0), stateOf(3, 6, 500)};
+  players.receive("CAVE", states, Millis{1050});
+  const auto afoot = players.present(Millis{1060});
+  REQUIRE(afoot);
+  CHECK(afoot->riders.empty());
+}

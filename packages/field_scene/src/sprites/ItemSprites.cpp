@@ -6,6 +6,7 @@
 #include <ImageReference.hpp>
 #include <MapImages.hpp>
 #include <MapRenderer.hpp>
+#include <RenderGroundShadows.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <glm/vec2.hpp>
@@ -91,14 +92,15 @@ void ItemSprites::drawGroundItems() {
   // The shadows first: the original draws them behind everything.
   for (const GroundItemSprite& item : state_.groundItems) {
     if (const std::optional<std::size_t> shadow = groundItemTexture(std::nullopt)) {
-      billboards.push_back({.centre = {item.position.x, 0.0F, item.position.z},
-                            .size = glm::vec2{ShadowWorldSide},
-                            .flat = true,
-                            .texture = *shadow,
-                            .texel = ShadowTexel,
-                            .texels = ShadowTexels,
-                            .blend = assets::SpriteBlend::Subtract,
-                            .color = glm::vec3{ShadowShade}});
+      const render::MapBillboard spot{.centre = {item.position.x, 0.0F, item.position.z},
+                                      .size = glm::vec2{ShadowWorldSide},
+                                      .flat = true,
+                                      .texture = *shadow,
+                                      .texel = ShadowTexel,
+                                      .texels = ShadowTexels,
+                                      .blend = assets::SpriteBlend::Subtract,
+                                      .color = glm::vec3{ShadowShade}};
+      billboards.push_back(core_.map.images.finished ? render::shadowOnPicture(spot) : spot);
     }
   }
   const auto addIcon = [&](glm::vec3 centre, std::int32_t number, std::uint8_t palette) {

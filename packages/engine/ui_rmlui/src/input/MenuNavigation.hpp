@@ -25,12 +25,15 @@ struct MenuNavigation {
   // The stick walks the partner (the menu is touched): the directions are not the menu's.
   bool directionsFree = false;
   bool capturedThisTick = false;
+  // A key may be two steps (W is up and a stance): the cursor sounds once a tick.
+  bool movedThisTick = false;
   // The device of the last tick: a change tells the shown documents (on_device).
   DeviceInUse device;
 
   void tick(const HostInput& input, double seconds, Rml::Context& context, Documents& documents,
             CommandQueue& queue);
   void step(NavCommand command, Rml::Context& context, Documents& documents, CommandQueue& queue);
+  void soundMove(CommandQueue& queue);
 };
 
 } // namespace dwe::ui

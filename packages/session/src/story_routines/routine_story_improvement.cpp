@@ -17,7 +17,7 @@ constexpr std::int64_t Off = 0;
 
 bool known(std::int64_t number) {
   return number >= static_cast<std::int64_t>(StoryImprovement::AngemonZone) &&
-         number <= static_cast<std::int64_t>(StoryImprovement::Additions);
+         number <= static_cast<std::int64_t>(StoryImprovement::MapArt);
 }
 
 bool isOn(const StorySceneSetup& setup, StoryImprovement improvement) {

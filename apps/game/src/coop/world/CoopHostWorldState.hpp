@@ -79,6 +79,8 @@ struct CoopGuestWhereabouts {
   std::string mapId;
   bool away = false;
   bool fighting = false;
+  // When it first said it was on this map; none while it has not.
+  std::optional<net::Millis> arrivedAt;
 };
 
 // Free roam (#450): where each guest stands, the seats the room holds, and what the guests on
@@ -98,6 +100,12 @@ struct CoopHostRoaming {
   std::map<game::coop::PlayerId, game::coop::PlayerState> states;
   std::set<game::coop::PlayerId> sharing;
   game::coop::MapEditLog mapEdits;
+  // The map the figures of each map a guest came to belong to, by the number of its id
+  // (coopFiguresAsk).
+  std::map<std::int32_t, std::string> figuresMaps;
+  // The host's own map's, and the figure its player rides there (CoopRiders.hpp).
+  std::string hostFiguresMap;
+  std::optional<std::int32_t> hostRiding;
   std::map<game::coop::PlayerId, std::string> editsSentFor;
   std::string hostMap;
   // The host's map its ground was last sent to each guest for (free roam drops the others').

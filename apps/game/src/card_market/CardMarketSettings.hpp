@@ -16,7 +16,8 @@ class CardShop;
 
 namespace dwe::game::card_duel {
 class CardDuelData;
-}
+class DeckShelf;
+} // namespace dwe::game::card_duel
 
 namespace dwe::app {
 
@@ -28,6 +29,8 @@ inline constexpr std::string_view CardMarketRevision = "card_market.revision";
 struct CardMarketSources {
   const game::card_duel::CardDuelData* data = nullptr;
   const session::CardShop* originals = nullptr;
+  // The save's decks; none when a deck cannot be built.
+  const game::card_duel::DeckShelf* decks = nullptr;
   const assets::DigimonTable* species = nullptr;
   CardDuelLook look;
   // The text key of the name of the shop's map; empty without one.

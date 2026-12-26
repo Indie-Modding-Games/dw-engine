@@ -31,6 +31,7 @@
 
 #include "actors/ActorPoses.hpp"
 #include "actors/SpeciesModels.hpp"
+#include "light/GroundTint.hpp"
 #include "light/TimeOfDayLight.hpp"
 #include "scene/FieldCore.hpp"
 
@@ -155,7 +156,8 @@ void SpriteStandIns::drawSpriteCharacters(double animationSeconds) {
     core_.models->submit({.model = actor.handle,
                           .world = world,
                           .joints = actorPoses_.drawnJoints(actor),
-                          .tint = timeOfDayLight_.sceneryTint() * strength,
+                          .tint = timeOfDayLight_.sceneryTint() * strength *
+                                  (additive ? glm::vec4{1.0F} : groundTint(core_, place->feet)),
                           .additive = additive.has_value()});
   }
 }

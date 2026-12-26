@@ -23,6 +23,8 @@ public:
   void setFocusPixel(std::optional<glm::vec2> pixel) { focusPixel_ = pixel; }
   // The camera's shake (MapCamera::setShake), in background pixels.
   void setShake(glm::vec2 offset) { camera_.setShake(offset); }
+  // How far the map's camera backs off to show the whole background (MapCamera::setViewport).
+  void setWhole(float amount) { whole_ = amount; }
   // A camera of a stage of its own instead of the map's (a tournament arena: std_setup.c:
   // STD_initializeTournament): while set, camera() is it, centred on its background, and neither
   // the background nor the depth layers are drawn (the models stand on the cleared frame); the
@@ -41,6 +43,7 @@ private:
   std::optional<MapCamera> stageCamera_;
   glm::vec3 focus_{0.0F};
   std::optional<glm::vec2> focusPixel_;
+  float whole_ = 0.0F;
 };
 
 } // namespace dwe::render

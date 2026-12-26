@@ -5,6 +5,8 @@
 #include <CoreMessage.hpp>
 #include <FieldExtraToilets.hpp>
 #include <FieldSceneMessages.hpp>
+#include <Figures.hpp>
+#include <MapDocument.hpp>
 #include <ModelData.hpp>
 
 #include <glm/gtc/matrix_transform.hpp>
@@ -12,11 +14,15 @@
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 
+#include <array>
+#include <cmath>
 #include <map>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
 
+#include "light/GroundTint.hpp"
 #include "light/TimeOfDayLight.hpp"
 #include "scene/FieldCore.hpp"
 
@@ -55,19 +61,61 @@ void FieldProps::setPosedProps(const assets::AssetId& model, std::vector<PropPla
     return;
   }
   set.model = *handle;
+  set.crown = crownOf(*data);
+}
+
+std::optional<std::array<glm::vec3, 4>> FieldProps::topOf(const std::string& model,
+                                                          glm::vec3 at) const {
+  constexpr float SamePlace = 1.0F;
+  const auto found = props_.find(model);
+  if (found == props_.end() || !found->second.crown) {
+    return std::nullopt;
+  }
+  for (const PropPlace& place : found->second.places) {
+    const glm::vec4 stands = place.world[3];
+    if (std::abs(stands.x - at.x) < SamePlace && std::abs(stands.z - at.z) < SamePlace) {
+      return found->second.crown->topAt(place.world);
+    }
+  }
+  return std::nullopt;
 }
 
 void FieldProps::showExtraToilets() {
-  std::map<std::string, std::vector<glm::mat4>> shown;
-  for (const std::string& model : extraToiletModels_) {
-    shown[model];
-  }
-  extraToiletModels_.clear();
+  PlacesByModel shown;
   for (const game::field::ExtraToilet* toilet : core_.field->terrain().toilets().here()) {
     shown[toilet->model].push_back(
         glm::rotate(glm::translate(glm::mat4{1.0F}, toilet->worldPosition()), toilet->yaw(),
                     glm::vec3{0.0F, 1.0F, 0.0F}));
   }
+  replaceProps(extraToiletModels_, std::move(shown));
+}
+
+void FieldProps::showFigures(float alpha) {
+  PlacesByModel shown;
+  const game::field::PlayStage& stage = core_.field->stage();
+  // Between ticks as the characters are, so a rider and what he rides move as one.
+  const float ahead = core_.field->actors().timing().smoothMotion() ? alpha : 1.0F;
+  for (const game::field::FigureOnMap& each : stage.figures().all()) {
+    const glm::vec3 place = glm::mix(each.drawnLast, each.raised(), ahead);
+    shown[each.figure.model].push_back(glm::rotate(glm::translate(glm::mat4{1.0F}, place),
+                                                   assets::yawFromOriginal(each.figure.rotation),
+                                                   glm::vec3{0.0F, 1.0F, 0.0F}));
+  }
+  if (const game::field::FigureOnMap* ridden = stage.ride().figure()) {
+    const assets::MapFigureRide& ride = *ridden->figure.ride;
+    for (const game::field::RideMark& mark : stage.ride().marks().all()) {
+      shown[mark.chosen ? ride.chosen : ride.mark].push_back(
+          glm::translate(glm::mat4{1.0F}, mark.place));
+    }
+  }
+  replaceProps(figureModels_, std::move(shown));
+}
+
+void FieldProps::replaceProps(std::vector<std::string>& last, PlacesByModel shown) {
+  for (const std::string& model : last) {
+    shown[model];
+  }
+  last.clear();
   for (auto& [model, places] : shown) {
     const auto id = assets::AssetId::parse(model);
     if (!id) {
@@ -76,7 +124,7 @@ void FieldProps::showExtraToilets() {
       continue;
     }
     if (!places.empty()) {
-      extraToiletModels_.push_back(model);
+      last.push_back(model);
     }
     setProps(*id, std::move(places));
   }
@@ -91,7 +139,8 @@ void FieldProps::submitProps() {
       core_.models->submit({.model = *set.model,
                             .world = place.world,
                             .joints = place.joints,
-                            .tint = place.tint * timeOfDayLight_.sceneryTint(),
+                            .tint = place.tint * timeOfDayLight_.sceneryTint() *
+                                    groundTint(core_, glm::vec3{place.world[3]}),
                             .texelOffset = place.texelOffset});
     }
   }

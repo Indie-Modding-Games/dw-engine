@@ -19,6 +19,8 @@ inline constexpr std::string_view PackNeedsOtherApi = "pack '{}': {}";
 inline constexpr std::string_view ModWithoutApi =
     "pack '{}' is in the {} layer and declares no api: a mod says the Lua API it is written for, such as "
     "api: \"{}.x\" or api: \"{}.{}\"";
+inline constexpr std::string_view MapPicturesWithoutApi =
+    "finished pictures need 'api: \"{}.{}\"' or a later one in pack.yaml";
 
 // Palettes of extracted images (image_palettes.cpp, map_images.cpp).
 inline constexpr std::string_view PaletteColorNotHex =
@@ -55,6 +57,16 @@ inline constexpr std::string_view Ktx2LoadFailed = "cannot load the texels of th
 inline constexpr std::string_view Ktx2TranscodeFailed = "cannot transcode the KTX2 texture: {}";
 inline constexpr std::string_view Ktx2LevelOutOfData =
     "mip level {} of the KTX2 texture is out of its data";
+
+// WebP pictures (AssetsWebp.cpp).
+inline constexpr std::string_view NotAWebp = "not a WebP";
+inline constexpr std::string_view WebpTruncated =
+    "the WebP file is cut: it has {} bytes of the {} its header gives";
+inline constexpr std::string_view WebpUnreadable = "cannot decode the WebP: {}";
+inline constexpr std::string_view WebpAnimated =
+    "the WebP is an animation: only still pictures are read";
+inline constexpr std::string_view WebpTooLarge =
+    "the WebP is {}x{}, more than {} on a side or {} pixels in all";
 
 // Images the game reads from their PNG (png_only_images.cpp).
 inline constexpr std::string_view PngOnlyImageNotPng =
@@ -135,5 +147,30 @@ inline constexpr std::string_view ReplacementOfPage =
     "map {}: the image '{}' of pack '{}' is not used: only a map's backgrounds can be replaced";
 inline constexpr std::string_view ReplacementUsed =
     "map {}: drawing its replaced background images, {}x, {} of {} variants";
+
+// The layers of a map (MapLayerImages.cpp).
+inline constexpr std::string_view LayerPicture = "the picture layers/{}: {}";
+inline constexpr std::string_view LayerWrongSize =
+    "the picture layers/{} is {}x{}: it must be the map's {}x{} a whole number of times, up to {}";
+inline constexpr std::string_view LayerHourSize =
+    "the picture layers/{} is {}x{}, which does not lie over the day's {}x{}";
+inline constexpr std::string_view LayerNoHour =
+    "{} is a whole picture, so {} needs its own picture for that hour, or the hour a relight";
+inline constexpr std::string_view LayerPieceOutside =
+    "the piece at {}, {} reaches out of its sheet layers/{}, {}x{} at {} pixels per background pixel";
+inline constexpr std::string_view LayerPlaneSmall =
+    "the plane layers/{} is {:.0f}x{:.0f} background pixels and slides out of the map: it takes {:.0f}x{:.0f}, "
+    "a smaller scale or an offset";
+inline constexpr std::string_view LayerNoObject = "{} names the sprite {}, and the map has {}";
+inline constexpr std::string_view LayerPlaneHorizon =
+    "the horizon {:.0f} of the plane layers/{} is inside its picture, rows {:.0f} to {:.0f}";
+inline constexpr std::string_view LayerFlowUnseen =
+    "the {} at {}, {} has nothing in the mask layers/{}";
+inline constexpr std::string_view LayerJetOutside = "the jet from {}, {} is not on the map";
+inline constexpr std::string_view LayerFallDry =
+    "the fall of layers/{} lands at {:.0f}, {:.0f}, where the shore picture shows no water";
+inline constexpr std::string_view LayersNotUsed =
+    "map {}: its layers are not drawn, the plain background is: {}";
+inline constexpr std::string_view LayersOfMap = "the layers of map {}: {}";
 
 } // namespace dwe::assets::messages

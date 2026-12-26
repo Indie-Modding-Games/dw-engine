@@ -8,6 +8,8 @@ from the player's own card-game disc; without it the duels stay locked. Read
 
 ## Public files
 
+- `CardDeck.hpp`: the player's own decks (`rules/<id>/card_deck.yaml`): what a deck may hold, filling it, cards that go together
+- `CardDeckShelf.hpp`: the decks a player keeps, with their names and the one in use
 - `CardDuel.hpp`: the duel: start from a seed and two decks, legal moves, apply a move, replay
 - `CardDuelAi.hpp`: the computer duellist: the original's decisions by each deck's styles, with a skill layer
 - `CardDuelCards.hpp`: cards (creature, option, evolve), effect scripts, decks and the computer's card lists
@@ -15,9 +17,10 @@ from the player's own card-game disc; without it the duels stay locked. Read
 - `CardDuelEvents.hpp`: what a move made happen, for the screen to play back
 - `CardDuelMatch.hpp`: a duel against the computer: the player's moves, the computer's replies, beats to play back
 - `CardDuelRules.hpp`: the in-game duels' rules section (`rules/<id>/card_duel.yaml`)
-- `CardDuelLoader.hpp`: reads the pack's `duel/cards.yaml`, `duel/decks.yaml` and `duel/ai.yaml`
+- `CardDuelLoader.hpp`: reads the pack's `duel/cards.yaml`, `duel/decks.yaml`, `duel/ai.yaml` and `duel/texts.yaml`
 - `CardDuelSeats.hpp`: who sits at the table (`duel/seats.yaml`): each rival's table, card back and portrait
 - `CardDuelState.hpp`: the duel's state: zones, the active creatures' registers, the rules as data
+- `CardEffectWords.hpp`: what a card's effect says, as phrases to write in any language
 
 ## Diagram
 
@@ -25,6 +28,9 @@ from the player's own card-game disc; without it the duels stay locked. Read
 graph LR
   Pack[card pack duel/] -->|loadCardDuelData| Data[CardDuelData]
   Data --> Duel
+  Owned[cards owned] --> Book[DeckRulebook]
+  Data --> Book
+  Book -->|a deck that can duel| Setup
   Setup[DuelSetup: seed, decks] --> Duel
   Moves[Move] -->|apply| Duel
   Duel -->|DuelEvents| Screen[duel screen]

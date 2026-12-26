@@ -21,6 +21,21 @@ class VirtualFileSystem;
 // apps/docs/formats/maps.md): the executable's MAP_ENTRIES and the tables it points into. Numbers
 // are kept as the extractor wrote them.
 
+// The toilet's two points on a map, in the original's x and z (TOILET_DATA): the partner runs to
+// the first, then to the second, where it goes (partner.c: tickPartnerToilet).
+struct MapToilet {
+  std::int32_t index = 0;
+  std::int32_t x1 = 0;
+  std::int32_t z1 = 0;
+  std::int32_t x2 = 0;
+  std::int32_t z2 = 0;
+
+  // The points in world space at a height: the original's z is the world's the other way
+  // (core::fromOriginalAxes).
+  [[nodiscard]] glm::vec3 firstPoint(float height) const;
+  [[nodiscard]] glm::vec3 secondPoint(float height) const;
+};
+
 // A map of the table (MapEntry).
 struct MapEntry {
   // The data's folder, `map/<id>/`: the file name in lowercase, or map_<index> for entries without
@@ -54,6 +69,12 @@ struct MapEntry {
   std::optional<std::int32_t> arena;
   // The weather area the map belongs to (field/weather: areas); empty when only that file says.
   std::string climate;
+  // Whether the map's own background is a finished picture (MapImages::finished); its pack says
+  // when the entry does not.
+  std::optional<bool> finishedPicture;
+  // The map's own toilets, before the one `toilet` names, so packs need not share
+  // MapTable::toilets.
+  std::vector<MapToilet> ownToilets;
 
   // Whether the entry has a map file.
   [[nodiscard]] bool hasFile() const { return !filename.empty(); }
@@ -67,24 +88,11 @@ struct MapDoor {
   std::int32_t rotation = 0;
 };
 
+inline constexpr std::size_t DoorsPerSet = 6;
+
 struct MapDoorSet {
   std::int32_t index = 0;
-  std::array<MapDoor, 6> doors{};
-};
-
-// The toilet's two points on a map, in the original's x and z (TOILET_DATA): the partner runs to
-// the first, then to the second, where it goes (partner.c: tickPartnerToilet).
-struct MapToilet {
-  std::int32_t index = 0;
-  std::int32_t x1 = 0;
-  std::int32_t z1 = 0;
-  std::int32_t x2 = 0;
-  std::int32_t z2 = 0;
-
-  // The points in world space at a height: the original's z is the world's the other way
-  // (core::fromOriginalAxes).
-  [[nodiscard]] glm::vec3 firstPoint(float height) const;
-  [[nodiscard]] glm::vec3 secondPoint(float height) const;
+  std::array<MapDoor, DoorsPerSet> doors{};
 };
 
 // Object instances of a map shown only by day or by night (utils2.c: updateMapLightState).
@@ -123,6 +131,10 @@ struct MapTable {
 
   // The doors of a map, or nullptr.
   [[nodiscard]] const MapDoorSet* doorsOf(const MapEntry& entry) const;
+
+  // The toilet of a map: the nearest of its own to where the partner stands, or the one of
+  // `toilets` it names, or nullptr.
+  [[nodiscard]] const MapToilet* toiletOf(const MapEntry& entry, const glm::vec3& partner) const;
 };
 
 // How the packs' files of the table compose: maps by id; doors, toilets, map names and light

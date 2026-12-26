@@ -3,7 +3,7 @@
 namespace dwe::render {
 
 void MapView::prepare(glm::vec2 viewport) {
-  camera_.setViewport(viewport);
+  camera_.setViewport(viewport, whole_);
   if (focusPixel_) {
     camera_.followBackgroundPixel(*focusPixel_);
   } else {

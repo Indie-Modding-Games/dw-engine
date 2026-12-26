@@ -22,6 +22,11 @@
 #include "field_item_claim.hpp"
 #include "field_pile_share.hpp"
 
+namespace dwe::game::field {
+class Figures;
+class FigureStore;
+} // namespace dwe::game::field
+
 namespace dwe::app {
 
 // A world position axis as the wire carries it: rounded and kept within the protocol's bounds.
@@ -53,6 +58,11 @@ struct CoopWorldView {
   ruleset::Random* random = nullptr;
   // A guest's pending piles and eat (FieldPoop::pileShare); null on the host.
   FieldPileShare* pileShare = nullptr;
+  // Its map's figures, the map they belong to, which two maps may share
+  // (assets::figuresMapOf), and where every map's moved ones are kept.
+  const game::field::Figures* figures = nullptr;
+  std::string figuresMap;
+  game::field::FigureStore* figureStore = nullptr;
 };
 
 // A shared fact changed in this game, by another player or by its own scripts, with the value it
@@ -92,8 +102,8 @@ private:
   std::vector<std::int32_t> variables_;
 };
 
-// A story value (trigger or variable) and a door or mechanism of a map, and whether the session
-// shares that edit (every edit without a scope).
+// A story value (trigger or variable) and a door, mechanism or figure of a map, and whether the
+// session shares that edit (every edit without a scope).
 [[nodiscard]] bool isCoopFact(const game::coop::WorldEdit& edit);
 [[nodiscard]] bool isCoopMapEdit(const game::coop::WorldEdit& edit);
 [[nodiscard]] bool coopShared(const game::coop::WorldScope& shared,

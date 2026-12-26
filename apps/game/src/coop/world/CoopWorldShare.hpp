@@ -33,6 +33,8 @@ struct CoopOutgoing {
 struct CoopWorldShare {
   std::vector<CoopOutgoing> out;
   std::vector<game::coop::WorldEdit> mapEdits;
+  // The map edits say how the map already was when this game came to it: nothing of them moves.
+  bool arriving = false;
   std::vector<CoopFactChange> facts;
   std::vector<CoopFactChange> ownFacts;
 };

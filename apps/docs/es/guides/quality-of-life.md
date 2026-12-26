@@ -1,8 +1,9 @@
 # Calidad de vida
 
 Pequeñas mejoras del motor que ahorran al jugador idas y vueltas por los menús. Cada una es una opción, activa por
-defecto, en la pestaña Juego de las opciones (en el título y en partida; guardada en los ajustes del usuario). Ninguna
-cambia una regla del original: solo muestran lo que el juego ya sabe, o llegan antes a ello.
+defecto, que la página de opciones no enseña: se apaga desde [más opciones](../modules/apps/game.md#mas-opciones) del
+menú de desarrollo (guardada en los ajustes del usuario). Ninguna cambia una regla del original: solo muestran lo que
+el juego ya sabe, o llegan antes a ello.
 
 ## Menú de cuidados
 

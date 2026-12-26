@@ -34,10 +34,8 @@ public:
   // the base pack always has) must carry its header, so outdated content stops the game when it
   // starts. Packs without story modules pass, and the log says no section can run.
   [[nodiscard]] core::Result<void> checkModules() const;
-  // The patch that runs a section, as `pack:asset id`, or nothing when the module's own runs.
-  [[nodiscard]] std::optional<std::string> patchOf(game::story::SectionRef section) {
-    return patches_.nameOf(section);
-  }
+  // The packs' patches, which run some of the sections.
+  [[nodiscard]] StoryPatches& patches() { return patches_; }
   // Drops the loaded modules and patches: they load again from the packs on the next section.
   void clear();
   // The number of a map by its id (an added map's is the engine's), for the orders that take one.

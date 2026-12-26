@@ -40,7 +40,7 @@ struct UiSettings {
   // letters (flow/options/NamingBox.hpp) instead of the ruleset's six; on when not chosen yet.
   std::optional<bool> longNames = std::nullopt;
   // Optional partner name (optional_partner_name: true, false): the naming box takes no name for
-  // the partner, which then keeps its species' name as it evolves; off when not chosen yet.
+  // the partner, which then keeps its species' name as it evolves; on when not chosen yet.
   std::optional<bool> optionalPartnerName = std::nullopt;
   // Space after names (name_spacing: true, false; story_text_rows.hpp): a name a text inserts gets
   // a space when the original's text runs it into the next word; on when not chosen yet.
@@ -55,6 +55,9 @@ struct UiSettings {
   // StyleOptions.hpp); the original's maps and the renewed icons when not chosen yet.
   std::optional<std::string> mapArt = std::nullopt;
   std::optional<std::string> itemArt = std::nullopt;
+  // Island sounds (island_nature: true, false; NatureAmbience::setIslandMaps): the original's maps
+  // have nature sound too; on when not chosen yet.
+  std::optional<bool> islandNature = std::nullopt;
 };
 
 // What the field's HUD and the menus show beyond the original: the minimap and its marks, the need
@@ -110,15 +113,15 @@ struct HudSettings {
   // not chosen yet.
   std::optional<bool> evolutionTimerInfo = std::nullopt;
   // Shop extras (shop_extras: true, false; the shop document reads it): the focused item's
-  // description under a shop's list, the bag's count of each item and the money a trade leaves; off
+  // description under a shop's list, the bag's count of each item and the money a trade leaves; on
   // when not chosen yet.
   std::optional<bool> shopExtras = std::nullopt;
   // Remember the chart's place (remember_chart_place: true, false; the pause menu reads it): the
-  // chart opens on its last tab, page and cursor, and its requirements card again; off when not
+  // chart opens on its last tab, page and cursor, and its requirements card again; on when not
   // chosen yet.
   std::optional<bool> rememberChartPlace = std::nullopt;
   // Animated icons (animated_icons: true, false; the pause menu reads it): the chart's and the
-  // City's icons show their two idle frames; off when not chosen yet.
+  // City's icons show their two idle frames; on when not chosen yet.
   std::optional<bool> animatedIcons = std::nullopt;
   // Favourite food (favorite_food: true, false; the partner menu and the shop read it): the status
   // page names the partner's favourite food and the item lists mark it; on when not chosen yet.
@@ -202,6 +205,13 @@ struct GraphicsSettings {
   std::optional<bool> widescreenPictures = std::nullopt;
 };
 
+// How the maps drawn in layers look (living_maps, camera_depth: true, false; MapLayersOptions.hpp):
+// their pieces and water move, their planes slide apart with the camera; on when not chosen yet.
+struct MapSettings {
+  std::optional<bool> livingMaps = std::nullopt;
+  std::optional<bool> cameraDepth = std::nullopt;
+};
+
 // The volumes and how the music and the effects play.
 struct SoundSettings {
   // Continuous music (continuous_music: true, false; session::SessionMusic::setContinuousMusic): a
@@ -212,6 +222,8 @@ struct SoundSettings {
   // VolumeSteps, the original's level; VolumeSetting.hpp), the full level when not chosen yet.
   std::optional<int> musicVolume = std::nullopt;
   std::optional<int> effectsVolume = std::nullopt;
+  // The field's ambience (nature_volume: the same steps), NatureVolumeDefault when not chosen yet.
+  std::optional<int> natureVolume = std::nullopt;
   // The sound chip's reverb (reverb: true, false; VolumeSetting.hpp): on, as the original plays
   // every tone with its reverb bit through it; on when not chosen yet.
   std::optional<bool> reverb = std::nullopt;
@@ -305,7 +317,7 @@ struct TweakSettings {
   // holdCancel): holding cancel stops an evolution the hours chose; on when not chosen yet.
   std::optional<bool> holdToCancelEvolution = std::nullopt;
   // Generous talk range (generous_talk: true, false; game::field::Field::setGenerousTalk): a
-  // confirm reaches characters and signs a little further; off when not chosen yet.
+  // confirm reaches characters and signs a little further; on when not chosen yet.
   std::optional<bool> generousTalk = std::nullopt;
   // Extra toilets (extra_toilets: true, false; game::field::ExtraToilet): the toilet booths the
   // game pack lists stand on their maps; off when not chosen yet.
@@ -383,6 +395,7 @@ struct UserSettings {
   HudSettings hud{};
   QualityOfLifeSettings qol{};
   GraphicsSettings graphics{};
+  MapSettings maps{};
   SoundSettings sound{};
   RuleSettings rules{};
   TweakSettings tweaks{};
@@ -391,12 +404,13 @@ struct UserSettings {
 
   template <typename Group>
   [[nodiscard]] Group& group() {
-    return std::get<Group&>(std::tie(ui, hud, qol, graphics, sound, rules, tweaks, online, app));
+    return std::get<Group&>(
+        std::tie(ui, hud, qol, graphics, maps, sound, rules, tweaks, online, app));
   }
   template <typename Group>
   [[nodiscard]] const Group& group() const {
     return std::get<const Group&>(
-        std::tie(ui, hud, qol, graphics, sound, rules, tweaks, online, app));
+        std::tie(ui, hud, qol, graphics, maps, sound, rules, tweaks, online, app));
   }
 };
 
@@ -405,9 +419,9 @@ template <typename T>
 using SettingMember =
     std::variant<std::optional<T> UiSettings::*, std::optional<T> HudSettings::*,
                  std::optional<T> QualityOfLifeSettings::*, std::optional<T> GraphicsSettings::*,
-                 std::optional<T> SoundSettings::*, std::optional<T> RuleSettings::*,
-                 std::optional<T> TweakSettings::*, std::optional<T> OnlineSettings::*,
-                 std::optional<T> AppSettings::*>;
+                 std::optional<T> MapSettings::*, std::optional<T> SoundSettings::*,
+                 std::optional<T> RuleSettings::*, std::optional<T> TweakSettings::*,
+                 std::optional<T> OnlineSettings::*, std::optional<T> AppSettings::*>;
 
 template <typename T>
 [[nodiscard]] std::optional<T>& settingIn(UserSettings& settings, const SettingMember<T>& member) {

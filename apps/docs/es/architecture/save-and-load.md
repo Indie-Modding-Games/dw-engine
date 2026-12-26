@@ -150,9 +150,12 @@ partner choca con un NPC (`main.c: initializeLoadedMap: 3821-3857`) no se hace.
   [save.md](save.md#ranuras-autoguardado-y-copias)). La opción «Autoguardado» (Sí/No, en las opciones del título y
   de la partida) lo apaga.
 - **Autoguardados antiguos**: los `autosave_NN.yaml` de versiones anteriores apuntan a la ranura manual de su partida
-  (`summary.slot`). Siguen en la lista mientras estén en el disco («Autoguardado antiguo N»), se cargan (la partida
+  (`summary.slot`). Siguen en la lista mientras estén en el disco («Autoguardado N»), se cargan (la partida
   sigue en esa ranura manual si todavía es suya) y se borran, pero nunca se escriben. Borrar la ranura manual borra
   también sus autoguardados antiguos y sus `.bak` (`SaveSlots::erase`).
+- **Puntos de recuperación**: los mismos nombres `autosave_NN.yaml` guardan lo que un teléfono perdería al cerrar el juego
+  en segundo plano; se listan, se cargan y se borran como los autoguardados antiguos
+  ([save.md](save.md#ranuras-autoguardado-y-copias)).
 - **La lista** (`save_slots`, publicada como ajustes `save.slot.<n>.*`):
 
 | Columna | De dónde | Original |
@@ -166,7 +169,7 @@ partner choca con un NPC (`main.c: initializeLoadedMap: 3821-3857`) no se hace.
 | Tiempo de juego y fecha de guardado | `play_seconds`, `updated` | **Mejora** documentada, de la cabecera que ya existe |
 | Variante de juego | `summary.mode` (Clásico Mejorado o Modo Folder, [variantes de juego](game-variants.md)); vacío se lee como Modo Folder | Nuevo: el original tenía una sola forma de jugar |
 
-Los autoguardados antiguos que queden van debajo de las manuales («Autoguardado antiguo N»), solo al continuar y al
+Los autoguardados antiguos y los puntos de recuperación van debajo de las manuales («Autoguardado N»), solo al continuar y al
 borrar (al empezar no se eligen).
 
 La lista recuerda su página y la fila elegida mientras una pregunta sobre ella está abierta, y empieza de nuevo cuando
@@ -214,10 +217,10 @@ pregunta igual) → carga transaccional ([3.2](#32-los-estados-de-la-app)) → `
 **Continuar una ranura carga lo último de esa partida**: la ranura tiene tanto los guardados del jugador como los
 autoguardados, así que el «Sí» carga sin más preguntas (`SaveFlow::answer`). La lista empieza con el cursor en la
 partida guardada más reciente (`save.slots.newest`, en las dos pieles; mejora documentada). Los autoguardados antiguos
-siguen en la lista como filas propias («CONTINUAR ANTIGUO n»; el cuadro de abajo dice «Autoguardado antiguo n»).
+siguen en la lista como filas propias («CONTINUAR AUTO n»; el cuadro de abajo dice «Autoguardado n»).
 
 Con el aspecto original la lista es la del original (`main_menu.c: renderSelectCardSlot`): una fila por ranura,
-«CONTINUAR RANURA n» y luego, si quedan, «CONTINUAR ANTIGUO n», las vacías en gris y sin elegir, ocho a
+«CONTINUAR RANURA n» y luego, si quedan, «CONTINUAR AUTO n», las vacías en gris y sin elegir, ocho a
 la vista con flechas si hay más. El juego publica cuántas manuales hay (`save.slots.manual`) y cuántos autoguardados
 antiguos (`save.slots.autosave`). Bajo la
 lista, un cuadro con el resumen de la fila enfocada (compañero; lugar, tiempo de juego y fecha), que el original no
@@ -333,7 +336,7 @@ Claves nuevas; los textos son nuestros, no los del disco.
 | `save.slots.damaged` | Damaged save | Partida dañada |
 | `save.slots.newer` | From a newer version | De una versión más nueva |
 | `save.slots.pack` | Needs the {pack} pack | Necesita el paquete {pack} |
-| `save.slots.autosave` | Old autosave {number} | Autoguardado antiguo {number} |
+| `save.slots.autosave` | Autosave {number} | Autoguardado {number} |
 | `save.slots.no_save` | Play without saving | Jugar sin guardar |
 | `save.slots.no_save_warning` | You won't be able to save this game. Start anyway? | No podrás guardar esta partida. ¿Empezar igualmente? |
 | `save.slots.full` | There are no free slots. | No hay ranuras libres. |
@@ -414,6 +417,8 @@ mismo segundo cuentan como la misma, así que guardar una encima de la otra no p
   reloj y guarda con el comando de depuración; el gate corre después `route-save-load-check`, que carga esa ranura desde la
   misma carpeta de partidas y comprueba el mapa, la posición, el partner, el reloj y la bolsa (`follow_up_routes` en
   `packages/tooling/gate/route_jobs.sh`). Las dos corren en `en` y `es`.
+- `route-background-save` empieza una partida nueva en `slot_01`, camina sin guardar y manda la aplicación a segundo plano con
+  el comando de consola `app_background`; `route-background-save-check` carga `autosave_01` y comprueba el sitio y la bolsa.
 - `route-sleep-save` ([3.6](#36-dormir)): una partida nueva, el reloj adelantado hasta que el partner tiene sueño, «Dormir» y «Guardar y dormir».
 - `route-save-actions` ([3.8](#38-guardar-volver-a-la-portada-y-salir-del-juego)): guardado rápido, volver a la portada y salir.
 

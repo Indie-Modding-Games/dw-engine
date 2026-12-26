@@ -137,6 +137,10 @@ between game versions.
 
 | Version | Changes |
 |---|---|
+| 0.68.0 | The option `nature_volume` (0 to 10, 7 by default): the volume of the [ambience of the maps](../modules/game/ambience.md), and `island_nature` (on by default): whether the original's maps have it too |
+| 0.67.0 | The options `living_maps` and `camera_depth`: what moves on the maps drawn in layers, and their depth as the camera moves |
+| 0.66.0 | The deck builder of the card duels: the screen `card_deck` with its settings (`card_deck.*`) and its command `card_deck_action`. The pack shop puts a card in the deck: `card_market.deck`, `card_market.card.<n>.in_deck`, the action `deck` and the note `in_deck` |
+| 0.65.0 | The pause box has entries of its own: its argument `options`, whether the options can open from this pause (not in a battle, a script or a scene). `options.list()` no longer gives the 26 options that everyone has on; `options.list("developer")` does, for the developer menu. The safe area of a phone: `safe_area.left`, `safe_area.top`, `safe_area.right` and `safe_area.bottom`, in pixels |
 | 0.64.0 | The world map: the settings of the new screen (`world_map.level`, `label.<n>`, `badge.<n>`, `plate`, `card`, `way.<n>`, `route`, `filter.<n>`, `search_*`...), six commands (`world_map_tool`, `world_map_level`, `world_map_filter`, `world_map_way`, `world_map_result`, `world_map_player`) and three reports with which a skin tells the game its colours, its names' widths and where its panels are ([how it works](../modules/apps/game.md#world-map)). All that the map published before stays. `Element:text_width` measures a text in its font |
 | 0.63.0 | Classic or Retail: `options.style()` and `options.set_style(style)` over the style group, whose options have a `classic` and a `retail` value in `options.list()`; `options.follows_host(name)`: whether the co-op host sets the option (`options.host.<name>`); the options `map_art` and `item_art`; the `styles` notice of `software_notice` |
 | 0.62.0 | The shop of card packs (`card_market.*`) with a row and an id for each setting, and its command `card_market_action`; the option `card_shop`; `options.available(name)`: whether the content an option switches is installed (`options.available.<name>`) |
@@ -210,7 +214,7 @@ versus, the online rooms, the co-op game's tag and notices and the story boxes (
 ## Reference
 
 <!-- ui-api:generated -->
-UI API version: **0.64.0**.
+UI API version: **0.68.0**.
 
 ### Screens without entries of their own
 
@@ -218,12 +222,11 @@ UI API version: **0.64.0**.
 |---|---|---|
 | `story_textbox` | The story's text box: what a character says, line by line, and its choices. | `story` |
 | `naming_box` | The box that names the player or the partner, with its grid of letters. | `naming` |
-| `pause_box` | The word that says the game is paused, in the middle of the picture. | — |
 | `panel_home` | The home of the lower half of a folded screen: the date and the menu's entries as touch buttons, while no menu is open there. | `clock`, `pause_menu` |
 | `care_hud` | The carer's level and experience over the field, and what a care task just gave. | `carer`, `field` |
 | `care_achievements` | The carer's achievements and rewards, over the pause menu. | `carer` |
 | `bug_report` | The notice that a problem report was written, for a moment. | — |
-| `online_hub` | The online menu: the player's profile, the rooms and versus. | `online` |
+| `online_hub` | The online menu: the player's profile and the rooms. | `online` |
 | `online_profile` | The player's online name, icon and privacy. | `online` |
 | `online_rooms` | The public rooms, with the search, the filters and a new room. | `online` |
 | `online_room` | The room the player is in: its players, its modes and who is ready. | `online`, `options` |
@@ -311,6 +314,10 @@ UI API version: **0.64.0**.
 |---|---|---|---|
 | `hud.revision` | setting | number | Goes up each time the field state below changes. |
 | `hud.shown` | setting | yes/no | Whether the field's status panels are shown. |
+| `safe_area.left` | setting | number | How far the screen's cut-out or a system bar reaches into the window from the left, in pixels; 0 on a desktop. |
+| `safe_area.top` | setting | number | The same from the top. |
+| `safe_area.right` | setting | number | The same from the right. |
+| `safe_area.bottom` | setting | number | The same from the bottom. |
 | `hud.clock.year` | setting | number | The year of the game clock. |
 | `hud.clock.day` | setting | number | The day of the year of the game clock. |
 | `hud.clock.hour` | setting | number | The hour of the game clock, from 0 to 23. |
@@ -542,6 +549,8 @@ UI API version: **0.64.0**.
 | `frame_limit` | option | text | Frame limit: off, 60 or 30. |
 | `smooth_motion` | option | yes/no | Smooth motion. |
 | `hd_scenery` | option | yes/no | HD scenery. |
+| `living_maps` | option | yes/no | Living maps: what moves on the maps drawn in layers. |
+| `camera_depth` | option | yes/no | Depth as the camera moves, on the maps drawn in layers. |
 | `scenery_quality` | option | text | Scenery quality: upscaled or smooth. |
 | `antialiasing` | option | yes/no | Antialiasing. |
 | `texture_filter` | option | text | Texture filter: upscaled, smooth or nearest. |
@@ -555,6 +564,7 @@ UI API version: **0.64.0**.
 | `seasons` | option | yes/no | Seasons. |
 | `music_volume` | option | number | Music volume. |
 | `effects_volume` | option | number | Effects volume. |
+| `nature_volume` | option | number | Nature volume. |
 | `continuous_music` | option | yes/no | Continuous music. |
 | `reverb` | option | yes/no | Reverb. |
 | `translated_signs` | option | yes/no | Translated signs. |
@@ -578,7 +588,14 @@ UI API version: **0.64.0**.
 | `animated_icons` | option | yes/no | The chart's and the City's icons move. |
 | `favorite_food` | option | yes/no | The partner's favorite food. |
 | `reduce_flashes` | option | yes/no | Soft, dim lightning and whole-screen technique flashes. |
+| `island_nature` | option | yes/no | Nature sound on the original's maps. |
 | `entry` | argument | text | When coming back from the partner's menu: items or partner, the entry that gets the focus in the original layout. |
+
+### `pause_box`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `options` | argument | yes/no | Whether the options can open from this pause: not in a battle, a script or a scene. |
 
 ### `ui_notice`
 
@@ -1090,7 +1107,7 @@ UI API version: **0.64.0**.
 
 | Name | Kind | Value | What it is |
 |---|---|---|---|
-| `options.list(): table` | query | table | The game's options in order: name, kind (toggle, list, range), label_key, help_key, help_prompt (the action whose control `{key}` in the help names), tab, default, original, values, texts, min, max, and classic and retail (what each style gives an option of the style group). |
+| `options.list(menu: string?): table` | query | table | The options page's options in order, or with `developer` the ones that only the hidden developer menu lists: name, kind (toggle, list, range), label_key, help_key, help_prompt (the action whose control `{key}` in the help names), tab, default, original, values, texts, min, max, and classic and retail (what each style gives an option of the style group). |
 | `options.get(name: string): any` | query | number or text | An option's value now (or its default value); nil if it does not exist. |
 | `options.value_of(option: table|string, value: any): any` | query | number or text | The value an option (its name, or one of options.list()) takes for a published value, by its rules as options.list() gives them (min and max, values, or on and off): a number rounded and kept from min to max, one of its values, or true or false; its default for any other value. |
 | `options.set(name: string, value: any): boolean, string?` | action | yes/no | Asks to give an option a value; checks the type and the values it accepts, and refuses an option the game fixes. |
@@ -1607,7 +1624,7 @@ UI API version: **0.64.0**.
 | `continue` | command | — | Loads the last save. |
 | `new_game_plus` | command | — | Starts a New Game+ keeping the newest cleared save's record: the slots come next. |
 | `erase` | command | — | Opens the save slots to erase one. |
-| `versus` | command | — | Opens online versus (from the main menu or the online hub). |
+| `versus` | command | — | Opens online versus (from the main menu). |
 | `title_options` | command | — | Opens the options over the title. |
 | `title_skin_picker` | command | — | Asks for the skin picker over the title once the language box closes. |
 | `save.revision` | setting | number | Goes up each time the title's settings change. |
@@ -1634,7 +1651,7 @@ UI API version: **0.64.0**.
 | `save.slots.mode` | setting | text | What the slots are listed for: new, erase or continue. |
 | `save.slots` | setting | number | How many slots the list has. |
 | `save.slots.manual` | setting | number | How many of the slots are the player's. |
-| `save.slots.autosave` | setting | number | How many of the slots are old autosaves. |
+| `save.slots.autosave` | setting | number | How many of the slots are recovery points or old autosaves. |
 | `save.slots.newest` | setting | number | The slot saved last, from 0; -1 for none. |
 | `save.slot.<n>.kind` | setting | text | Whether it is a slot of the player's or an autosave. |
 | `save.slot.<n>.number` | setting | number | The slot's number among its kind. |
@@ -2410,7 +2427,7 @@ UI API version: **0.64.0**.
 |---|---|---|---|
 | `entry.mode` | setting | text | The id of the mode the game started in (--mode), whose entry screen this is. |
 | `card_duel_hub.cards` | setting | yes/no | Whether the card pack is installed, so the duels and the deck can open. |
-| `card_duel_hub_action` | command | text | A button of the hub: duel (a quick duel against the computer), deck (the deck card by card) or quit. |
+| `card_duel_hub_action` | command | text | A button of the hub: duel (a quick duel against the computer), deck (the deck builder, or the starter deck card by card) or quit. |
 
 ### `card_duel`
 
@@ -2504,14 +2521,15 @@ UI API version: **0.64.0**.
 
 | Name | Kind | Value | What it is |
 |---|---|---|---|
-| `card_market_action` | command | text | What the player asks for: up, down, left, right, confirm, cancel, menu, view, all, tab_previous, tab_next, tab:&lt;n&gt;, pack:&lt;n&gt;, amount:&lt;n&gt;, set:&lt;n&gt;, card:&lt;n&gt;, bits or points; the game moves the shop. |
+| `card_market_action` | command | text | What the player asks for: up, down, left, right, confirm, cancel, menu, view, all, tab_previous, tab_next, tab:&lt;n&gt;, pack:&lt;n&gt;, amount:&lt;n&gt;, set:&lt;n&gt;, card:&lt;n&gt;, bits, points or deck (the chosen card of an opened pack into the deck in use); the game moves the shop. |
 | `card_market.revision` | setting | number | Goes up each time what is below changes. |
 | `card_market.view` | setting | text | What is on screen: closed, buy (the rack), pack (what a pack holds), odds (its odds in full), opening, opened (one pack's cards), haul (several packs' cards), sell, album, card (one card up close) or complete (the whole collection). |
 | `card_market.shop` | setting | number | The shop's number in the rules. |
 | `card_market.exchange` | setting | yes/no | The shop gives chosen cards for points and has no rack. |
 | `card_market.money` | setting | number | The player's bits. |
 | `card_market.points` | setting | number | The points from spare copies. |
-| `card_market.note` | setting | text | What the shop answers: empty, no_money (an order that cannot be paid), empty_spares (nothing marked to hand in), won_only (a pack that is not sold), no_stock (more packs than the shop has left), no_points (a card that cannot be paid) or exchanged (the card is the player's). |
+| `card_market.note` | setting | text | What the shop answers: empty, no_money (an order that cannot be paid), empty_spares (nothing marked to hand in), won_only (a pack that is not sold), no_stock (more packs than the shop has left), no_points (a card that cannot be paid) exchanged (the card is the player's) or in_deck (the card went into the deck in use). |
+| `card_market.deck` | setting | yes/no | Whether the cards of an opened pack can go into the deck in use. |
 | `card_market.place` | setting | text | The name of the map the shop is in; empty when it has none. |
 | `card_market.keep` | setting | number | How many copies of a card a deck may use; the ones past them are spares. |
 | `card_market.art` | setting | text | The folder of the packs' pictures, &lt;pack&gt;_&lt;front|hero|body|strip&gt;; empty when no pack of content has them. |
@@ -2566,6 +2584,7 @@ UI API version: **0.64.0**.
 | `card_market.card.<n>.copies` | setting | number | How many copies the player has. |
 | `card_market.card.<n>.count` | setting | number | How many of them are new here (haul) or can be handed in (sell). |
 | `card_market.card.<n>.worth` | setting | number | What those are worth in bits (sell). |
+| `card_market.card.<n>.in_deck` | setting | number | How many copies the deck in use has; -1 when the card is not one a deck may have. |
 | `card_market.card.<n>.new` | setting | yes/no | Whether the player had none before. |
 | `card_market.card.<n>.shiny` | setting | yes/no | Whether it has the shiny finish. |
 | `card_market.card.<n>.featured` | setting | yes/no | Whether it came as the featured card. |
@@ -2614,5 +2633,87 @@ UI API version: **0.64.0**.
 | `card_market.album.step.<n>.id` | setting | text | Such a step's id: its prize's text is card_market.prize.&lt;id&gt;. |
 | `card_market.album.step.<n>.cards` | setting | number | How many different cards it takes. |
 | `card_market.album.step.<n>.done` | setting | yes/no | Whether the player has reached it. |
+
+### `card_deck`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `card_deck_action` | command | text | What the player asks for: up, down, left, right, confirm (the cursor's card in or out, or the row), add, remove, side (cards or deck), filters, complete, rename, menu, new, deck_previous, deck_next, page_previous, page_next, erase (a letter of the name), name:&lt;text&gt; (a ready name) or cancel; clicks: deck:&lt;n&gt;, filter:&lt;n&gt;, card:&lt;n&gt;, stack:&lt;n&gt;, pair:&lt;n&gt;, row:&lt;n&gt;. The game moves the builder. |
+| `card_deck.revision` | setting | number | Goes up each time what is below changes. |
+| `card_deck.open` | setting | yes/no | Whether the builder is open; without it nothing below is written. |
+| `card_deck.area` | setting | text | Where the cursor is: the cards owned, the deck or the filters. |
+| `card_deck.deck.count` | setting | number | How many decks there are. |
+| `card_deck.deck.most` | setting | number | How many there can be. |
+| `card_deck.deck.cursor` | setting | number | The deck on the table. |
+| `card_deck.deck.in_use` | setting | number | The deck the duels play. |
+| `card_deck.deck.<n>.name` | setting | text | A deck's name; empty for one with no name of its own, which is called by its number. |
+| `card_deck.deck.<n>.cards` | setting | number | How many cards it has. |
+| `card_deck.deck.<n>.ready` | setting | yes/no | Whether it can duel. |
+| `card_deck.filter.cursor` | setting | number | The chosen filter: 0 to 4 the types, 5 options and evolve cards, 6 the level, 7 the order. |
+| `card_deck.filter.type.<n>` | setting | yes/no | Whether a type is asked for. With no type and no support asked for, every card shows. |
+| `card_deck.filter.support` | setting | yes/no | Whether options and evolve cards are asked for. |
+| `card_deck.filter.level` | setting | number | The level asked for; -1 for all. |
+| `card_deck.filter.order` | setting | text | What the cards are sorted by. |
+| `card_deck.cards.total` | setting | number | How many of the cards owned pass the filters. |
+| `card_deck.cards.first` | setting | number | How many of them come before the first one that shows. |
+| `card_deck.cards.shown` | setting | number | How many show, in rows of five. |
+| `card_deck.cards.cursor` | setting | number | The chosen one among the ones that show. |
+| `card_deck.card.<n>.<id>` | setting | number | A card owned: its number (-1 for no card, or one the pack lacks), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects. |
+| `card_deck.card.<n>.kind` | setting | text | Creature, option or evolve. |
+| `card_deck.card.<n>.picture` | setting | text | Its picture; empty when the pack has none. |
+| `card_deck.card.<n>.attack.<n>` | setting | number | The damage of one of its three attacks. |
+| `card_deck.card.<n>.id` | setting | number | Its number in the pack, also when the pack lacks it. |
+| `card_deck.card.<n>.copies` | setting | number | How many copies the deck has. |
+| `card_deck.card.<n>.usable` | setting | number | How many it may have: the copies owned, up to the most of one card. |
+| `card_deck.card.<n>.missing` | setting | number | How many of the deck's copies the player does not own or the pack lacks. |
+| `card_deck.picked` | setting | yes/no | Whether there is a card under the cursor. |
+| `card_deck.picked.<id>` | setting | number | The card under the cursor: its number (-1 for no card, or one the pack lacks), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects. |
+| `card_deck.picked.kind` | setting | text | Creature, option or evolve. |
+| `card_deck.picked.picture` | setting | text | Its picture; empty when the pack has none. |
+| `card_deck.picked.attack.<n>` | setting | number | The damage of one of its three attacks. |
+| `card_deck.picked.id` | setting | number | Its number in the pack, also when the pack lacks it. |
+| `card_deck.picked.copies` | setting | number | How many copies the deck has. |
+| `card_deck.picked.usable` | setting | number | How many it may have: the copies owned, up to the most of one card. |
+| `card_deck.picked.missing` | setting | number | How many of the deck's copies the player does not own or the pack lacks. |
+| `card_deck.pair.count` | setting | number | How many cards go well with it. |
+| `card_deck.pair.<n>.<id>` | setting | number | A card that goes well with it: its number (-1 for no card, or one the pack lacks), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects. |
+| `card_deck.pair.<n>.kind` | setting | text | Creature, option or evolve. |
+| `card_deck.pair.<n>.picture` | setting | text | Its picture; empty when the pack has none. |
+| `card_deck.pair.<n>.attack.<n>` | setting | number | The damage of one of its three attacks. |
+| `card_deck.pair.<n>.id` | setting | number | Its number in the pack, also when the pack lacks it. |
+| `card_deck.pair.<n>.copies` | setting | number | How many copies the deck has. |
+| `card_deck.pair.<n>.usable` | setting | number | How many it may have: the copies owned, up to the most of one card. |
+| `card_deck.pair.<n>.missing` | setting | number | How many of the deck's copies the player does not own or the pack lacks. |
+| `card_deck.pair.<n>.reason` | setting | text | Why: the card under the cursor evolves from it or into it, has its support, or supports it. |
+| `card_deck.stack.count` | setting | number | How many different cards the deck has. |
+| `card_deck.stack.creatures` | setting | number | How many of them, the first ones, are creatures; the rest are options and evolve cards. |
+| `card_deck.stack.columns` | setting | number | How many go in a row so that the deck fits whole; creatures and the rest start rows of their own. |
+| `card_deck.stack.cursor` | setting | number | The chosen one. |
+| `card_deck.stack.<n>.<id>` | setting | number | A card of the deck: its number (-1 for no card, or one the pack lacks), level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects. |
+| `card_deck.stack.<n>.kind` | setting | text | Creature, option or evolve. |
+| `card_deck.stack.<n>.picture` | setting | text | Its picture; empty when the pack has none. |
+| `card_deck.stack.<n>.attack.<n>` | setting | number | The damage of one of its three attacks. |
+| `card_deck.stack.<n>.id` | setting | number | Its number in the pack, also when the pack lacks it. |
+| `card_deck.stack.<n>.copies` | setting | number | How many copies the deck has. |
+| `card_deck.stack.<n>.usable` | setting | number | How many it may have: the copies owned, up to the most of one card. |
+| `card_deck.stack.<n>.missing` | setting | number | How many of the deck's copies the player does not own or the pack lacks. |
+| `card_deck.size` | setting | number | How many cards a deck needs to duel. |
+| `card_deck.total` | setting | number | How many this one has. |
+| `card_deck.creatures` | setting | number | How many of them are creatures. |
+| `card_deck.support` | setting | number | How many are options and evolve cards. |
+| `card_deck.level.<n>` | setting | number | How many are creatures of a level. |
+| `card_deck.type.<n>` | setting | number | How many are creatures of a type. |
+| `card_deck.fault` | setting | text | What keeps the deck from a duel; empty when nothing does. |
+| `card_deck.fault.card` | setting | number | The card it is about, 0 for none. |
+| `card_deck.fault.count` | setting | number | How many cards are too many or missing, or the copies allowed. |
+| `card_deck.dialog` | setting | text | What is open over the builder. |
+| `card_deck.dialog.cursor` | setting | number | The chosen row of it; of the name, 0 is the box and the ready names follow. |
+| `card_deck.name` | setting | text | The name being typed. |
+| `card_deck.menu.count` | setting | number | How many rows the deck's menu has. |
+| `card_deck.menu.<n>.id` | setting | text | What a row does. |
+| `card_deck.menu.<n>.enabled` | setting | yes/no | Whether it can do it now. |
+| `card_deck.note` | setting | text | What the last button answered; empty when there is nothing to say. |
+| `card_deck.note.card` | setting | number | The card it is about, 0 for none. |
+| `card_deck.note.count` | setting | number | Its number: the copies owned or allowed, the cards added or missing. |
 
 <!-- /ui-api:generated -->

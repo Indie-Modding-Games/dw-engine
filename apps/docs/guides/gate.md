@@ -140,12 +140,13 @@ no mark.
   - the 4 on the cooked `.pak`, in which it also checks that the bitmap map font was loaded.
 
 **Routes that follow another.** Some routes check what another one left and never run alone: they are in
-`follow_up_routes`, at the top of `packages/tooling/gate/route_jobs.sh`. Right now there is one: `route-save-load` saves with the
+`follow_up_routes`, at the top of `packages/tooling/gate/route_jobs.sh`. There are two pairs. `route-save-load` saves with the
 debug command `save("slot_01")` into a new saves folder inside its own (`<language>/route-save-load/saves`), and
 `route-save-load-check` starts with `--load slot_01` from that folder and checks the map, the player's position, the
 partner, the clock and the bag. Both go in a single job, one after the other on the same display, so they stay
 together when the routes run in parallel. Each has its line in the summary; if the first does not pass, the second
-comes out as `NOT RUN` and counts as a failure. `--routes-extra route-save-load` runs the pair; the second alone
+comes out as `NOT RUN` and counts as a failure. `route-background-save` and `route-background-save-check` do
+the same with the recovery point, `--load autosave_01` ([save.md](../architecture/save.md#slots-autosave-and-backups)). `--routes-extra route-save-load` runs the pair; the second alone
 cannot be requested. When writing the job list, the gate empties that saves folder, so that a slot left by another
 run cannot pass the check; it only deletes a `saves` folder inside its own logs, never another one (nor
 `_work/saves-play`). The routes header in the summary says `jobs=` (jobs) and `runs=` (runs: one more for each pair).

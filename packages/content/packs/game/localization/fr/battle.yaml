@@ -41,6 +41,7 @@ banner_shape: |-
   .#####..####..##...##.#####..##..##...##..
 charge: "Charge le coup final !"
 charge_hint: "Appuie plusieurs fois"
+prompt.choose: "Choisir"
 prompt.command: "Donne un ordre"
 prompt.bag: "Objets"
 prompt.cheer: "Encourager"

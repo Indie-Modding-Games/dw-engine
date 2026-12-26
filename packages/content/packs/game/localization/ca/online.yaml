@@ -151,9 +151,9 @@ notice.bad_code: "Un codi té quatre caràcters."
 notice.not_ready: "El convidat encara no està a punt."
 notice.sample_start: "És una sala d'exemple: no hi ha cap partida per iniciar."
 notice.name_empty: "El nom no pot quedar buit."
-# The «Multiplayer» hub (ui/online_hub).
-hub_title: "Multijugador"
-hub.versus: "Versus en línia"
+# The online adventure's hub (ui/online_hub).
+hub_title: "Aventura en línia"
+hub.versus: "Combats 1 contra 1"
 hub.versus_hint: "Lluita contra un altre jugador."
 hub.rooms: "Cooperatiu / Cercar sales"
 hub.rooms_hint: "Crea una sala o entra en una."

@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <optional>
 
 #include "npcs/NpcGeometry.hpp"
 
@@ -42,8 +43,13 @@ void setTrackState(NpcOnMap& npc, std::uint8_t state) {
 
 void NpcTracking::react(NpcOnMap& npc, const assets::MapNpc& record,
                         const NpcSurroundings& surroundings, float seconds) {
-  if (const NpcTrackingMode* mode = modeOf(*tracking_, record); mode != nullptr) {
-    track(npc, record, *mode, quarry(npc, record, mode->spot, surroundings), seconds);
+  const NpcTrackingMode* mode = modeOf(*tracking_, record);
+  if (mode == nullptr) {
+    return;
+  }
+  // overworld.c:1247: a reaction starts when the NPC sees the player and runs until it ends.
+  if (const auto player = quarry(npc, record, *mode, surroundings)) {
+    track(npc, record, *mode, *player, seconds);
   }
 }
 
@@ -64,30 +70,31 @@ bool NpcTracking::sees(const NpcOnMap& npc, const assets::MapNpc& record, NpcSpo
   return dx + dz < static_cast<float>(radius * radius);
 }
 
-glm::vec2 NpcTracking::quarry(const NpcOnMap& npc, const assets::MapNpc& record, NpcSpot spot,
-                              const NpcSurroundings& surroundings) const {
+std::optional<glm::vec2> NpcTracking::quarry(const NpcOnMap& npc, const assets::MapNpc& record,
+                                             const NpcTrackingMode& mode,
+                                             const NpcSurroundings& surroundings) const {
   const glm::vec2 at = ground(world_->registry().get<Transform>(npc.entity).position);
   const bool reacting = npc.trackState != NpcTrackUnseen;
-  glm::vec2 best = surroundings.player.centre;
-  bool found = reacting || sees(npc, record, spot, best);
-  for (const GroundSquare& other : surroundings.otherPlayers) {
-    if (!reacting && !sees(npc, record, spot, other.centre)) {
-      continue;
+  const bool enemy = npc.autotalk && mode.reaction != NpcReaction::Look;
+  std::optional<glm::vec2> best;
+  const auto consider = [&](glm::vec2 player, bool arriving) {
+    if ((enemy && arriving) || (!reacting && !sees(npc, record, mode.spot, player))) {
+      return;
     }
-    if (!found || glm::distance(at, other.centre) < glm::distance(at, best)) {
-      best = other.centre;
-      found = true;
+    if (!best || glm::distance(at, player) < glm::distance(at, *best)) {
+      best = player;
     }
+  };
+  consider(surroundings.player.centre, arriving_);
+  for (const OtherPlayerSpot& other : surroundings.otherPlayers) {
+    consider(other.square.centre, other.arriving);
   }
-  return best;
+  // What it started it ends, even with only newcomers left on the map.
+  return best || !reacting ? best : std::optional{surroundings.player.centre};
 }
 
 void NpcTracking::track(NpcOnMap& npc, const assets::MapNpc& record, const NpcTrackingMode& mode,
                         glm::vec2 player, float seconds) {
-  // overworld.c:1247: a reaction starts when the NPC sees the player and runs until it ends.
-  if (npc.trackState == NpcTrackUnseen && !sees(npc, record, mode.spot, player)) {
-    return;
-  }
   switch (mode.reaction) {
   case NpcReaction::Look:
     look(npc, record, player, seconds);

@@ -40,3 +40,13 @@ TEST_CASE("the touch controls print their own confirm and back on the face butto
 TEST_CASE("the stick clicks read L3 only on the family that prints them so") {
   CHECK(std::ranges::count(FamilyTable, StickClickNumber, &FamilyInfo::stickClickMark) == 1);
 }
+
+TEST_CASE("each family names both of its triggers") {
+  for (const FamilyInfo& family : FamilyTable) {
+    CAPTURE(family.id);
+    CHECK_FALSE(family.leftTrigger.empty());
+    CHECK_FALSE(family.rightTrigger.empty());
+  }
+  CHECK(familyInfo(GamepadFamily::PlayStation).leftTrigger == "L2");
+  CHECK(familyInfo(GamepadFamily::Nintendo).rightTrigger == "ZR");
+}

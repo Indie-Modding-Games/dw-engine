@@ -11,8 +11,7 @@ MapTransition::MapTransition(Field& field, const FieldBodies& bodies)
 
 void MapTransition::enter() {
   fadeOut_.reset();
-  pending_.reset();
-  waiting_ = false;
+  faded_ = {};
   fadeIn_.stop();
 }
 
@@ -30,21 +29,21 @@ void MapTransition::startPlay() {
 }
 
 std::optional<MapChange> MapTransition::takeMapChange() {
-  if (!pending_) {
+  if (!faded_.change) {
     return std::nullopt;
   }
-  waiting_ = true;
-  return std::exchange(pending_, std::nullopt);
+  faded_.waiting = true;
+  return std::exchange(faded_.change, std::nullopt);
 }
 
 void MapTransition::startScriptedMapChange(MapChange change, bool showName) {
   core::logDebug("[port:field] scriptTickChangeMap (map.c:5277): to {} exit {}, name {}, queued {}",
-                 change.map, change.exit, showName, waiting_);
-  if (waiting_) {
+                 change.map, change.exit, showName, faded_.waiting);
+  if (faded_.waiting) {
     queued_ = std::pair{std::move(change), showName};
     return;
   }
-  pending_.reset();
+  faded_.change.reset();
   leave(std::move(change));
   fadeOut_.scripted(showName);
   fadeIn_.stop();
@@ -55,7 +54,7 @@ float MapTransition::fadeLevel() const {
   if (fadeOut_.active()) {
     return fadeOut_.darkness();
   }
-  if (pending_ || waiting_) {
+  if (faded_.any()) {
     // The frame that loads the new map already draws the fade in's first shade.
     const TransitionRules& rules = field_->rules().transition;
     return shadeDarkness(rules, fadeInShade(rules, 1));
@@ -63,8 +62,12 @@ float MapTransition::fadeLevel() const {
   return fadeIn_.darkness();
 }
 
+std::optional<std::string_view> MapTransition::mapComing() const {
+  return fadeOut_.active() ? std::optional<std::string_view>{fadeOut_.target()} : std::nullopt;
+}
+
 std::optional<std::string_view> MapTransition::mapNameShown() const {
-  if (!fadeOut_.nameShown(pending_.has_value() || waiting_)) {
+  if (!fadeOut_.nameShown(faded_.any())) {
     return std::nullopt;
   }
   return std::string_view{fadeOut_.target()};
@@ -92,7 +95,7 @@ bool MapTransition::walkOut(float seconds) {
   if (!fadeOut_.active()) {
     return false;
   }
-  pending_ = fadeOut_.walk(seconds);
+  faded_.change = fadeOut_.walk(seconds);
   return true;
 }
 

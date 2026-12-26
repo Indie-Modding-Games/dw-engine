@@ -44,12 +44,16 @@ public:
 // An output without a device, for tests, headless runs and machines without sound: each advance
 // renders the frames that time is worth on the calling thread and discards them, so voices still
 // play, end and report it, deterministically.
-class NullOutput final : public Output {
+class NullOutput : public Output {
 public:
   void start(MixSource& source) override;
   void advance(double seconds) override;
 
   [[nodiscard]] std::uint64_t renderedFrames() const { return renderedFrames_; }
+
+protected:
+  // Hears each piece of the mix before it is discarded.
+  virtual void take(std::span<const float> /*frames*/) {}
 
 private:
   MixSource* source_ = nullptr;

@@ -49,6 +49,10 @@ void UiFrame::tick(const input::InputState& input, double seconds) {
   calls_.tick(seconds);
 }
 
+void UiFrame::setMenuDirections(MenuDirections directions) {
+  input_.setMenuDirections(directions);
+}
+
 void UiFrame::update() {
   calls_.update();
   gfx_.submit(calls_.drawList());

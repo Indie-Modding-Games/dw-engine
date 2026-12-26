@@ -26,6 +26,7 @@ namespace dwe::render {
 // A texture of the renderer: its index in the bindless table, which shaders take to sample it.
 using TextureId = rhi::TextureId;
 
+class ModelPipelines;
 struct RendererParts;
 
 struct RendererDesc {
@@ -145,6 +146,7 @@ public:
   void captureNextFrame(std::function<void(core::Result<rhi::CapturedImage>)> done);
 
 private:
+  friend class ModelPipelines;
   friend core::Result<TextureId> createPackedTexture(Renderer& renderer,
                                                      const rhi::TextureDesc& desc);
 

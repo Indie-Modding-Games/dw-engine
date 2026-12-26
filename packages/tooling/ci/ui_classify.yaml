@@ -184,6 +184,7 @@ files:
   - {path: ui_rmlui/src/RmlUiScreens.cpp, class: C, note: "forwards to UiCore (documents); moved whole to the backend (M2)"}
   - {path: ui_rmlui/src/SkinCatalog.cpp, class: C, note: "skin list/chain over packs; user-facing ids in dwe, catalog in backend; moved whole to the backend (M2)"}
   - {path: ui_rmlui/src/SkinCatalog.hpp, class: C, note: "skin list/chain over packs; user-facing ids in dwe, catalog in backend; moved whole to the backend (M2)"}
+  - {path: ui_rmlui/src/SkinSheets.hpp, class: B, note: "parsed skin RCSS, each style file read once"}
   - {path: ui_rmlui/src/UiConstants.hpp, class: B, note: "RML attribute name"}
   - {path: ui_rmlui/src/UiCore.cpp, class: B, note: "state of the RmlUi runtime"}
   - {path: ui_rmlui/src/UiCore.hpp, class: B, note: "state of the RmlUi runtime"}
@@ -258,6 +259,8 @@ files:
   - {path: ui_rmlui/src/rendering/TextureStore.hpp, class: B, note: "RmlUi RenderInterface, geometry recording, textures"}
   - {path: ui_rmlui/src/rml_interfaces.cpp, class: B, note: "RmlUi System/File interfaces, texture sources"}
   - {path: ui_rmlui/src/rml_interfaces.hpp, class: B, note: "RmlUi System/File interfaces, texture sources"}
+  - {path: ui_rmlui/src/safe_area/SafeAreaLayout.cpp, class: B, note: "moves the documents' RmlUi elements off a cut-out"}
+  - {path: ui_rmlui/src/safe_area/SafeAreaLayout.hpp, class: B, note: "moves the documents' RmlUi elements off a cut-out"}
   - {path: ui_rmlui/src/scripting/AddonSandbox.cpp, class: B, note: "sandboxed Lua API (sol2)"}
   - {path: ui_rmlui/src/scripting/AddonSandbox.hpp, class: B, note: "sandboxed Lua API (sol2)"}
   - {path: ui_rmlui/src/scripting/DocumentApi.cpp, class: B, note: "sandboxed Lua API (sol2)"}

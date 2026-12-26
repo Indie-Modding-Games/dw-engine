@@ -13,29 +13,18 @@
 #include <string_view>
 #include <vector>
 
+#include "RequiredFeatures.hpp"
 #include "VulkanCalls.hpp"
 #include "renderer_requirements.hpp"
 
 namespace dwe::rhi {
 
 void requireRendererFeatures(vkb::PhysicalDeviceSelector& selector, bool compatibleMode) {
-  // Descriptor indexing for the bindless texture table and buffer device addresses for per-frame
-  // data (apps/docs/architecture/render.md).
   VkPhysicalDeviceVulkan12Features features12{};
   features12.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES;
-  features12.descriptorIndexing = VK_TRUE;
-  features12.runtimeDescriptorArray = VK_TRUE;
-  features12.descriptorBindingPartiallyBound = VK_TRUE;
-  features12.descriptorBindingSampledImageUpdateAfterBind = VK_TRUE;
-  features12.descriptorBindingUpdateUnusedWhilePending = VK_TRUE;
-  features12.shaderSampledImageArrayNonUniformIndexing = VK_TRUE;
-  features12.bufferDeviceAddress = VK_TRUE;
-  // Depth-only attachment layouts for the depth target.
-  features12.separateDepthStencilLayouts = VK_TRUE;
+  requireAll(RequiredVulkan12Features, features12);
   VkPhysicalDeviceFeatures features{};
-  features.samplerAnisotropy = VK_TRUE;
-  // The shaders hold buffer device addresses as uint64_t (skinned_model.slang, scene_grade.slang).
-  features.shaderInt64 = VK_TRUE;
+  requireAll(RequiredCoreFeatures, features);
 
   if (compatibleMode) {
     // Dynamic rendering and synchronization2 asked as their extensions' features, on a Vulkan 1.2

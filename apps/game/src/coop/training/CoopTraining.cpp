@@ -44,19 +44,30 @@ void own(CoopTrainingState& s, game::coop::PlayerId self, std::string_view cours
   s.courses.at(self) = std::move(now);
 }
 
+// The stats box stands until the partner is back: the lead's notice would cover it.
+bool awarding(game::coop::TrainingPhase phase) {
+  return phase == game::coop::TrainingPhase::Awarding ||
+         phase == game::coop::TrainingPhase::Releasing;
+}
+
 void followTraining(CoopTrainingState& s, const session::GameSession& session, bool asleep) {
   s.lead = session.world().lead().leadMinutes();
   s.client.setLead(s.lead);
   s.client.setAsleep(asleep);
   s.client.tick(s.now);
-  if (s.awardSeen && s.lead >= LeadNoticeFrom && s.leadShown == 0) {
+  if (s.lead == 0) {
+    s.leadShown = 0;
+    s.awardSeen = false;
+  }
+  if (!s.awardSeen || awarding(s.client.phase())) {
+    return;
+  }
+  if (s.lead >= LeadNoticeFrom && s.leadShown == 0) {
     s.notice =
         CoopTrainingNotice{.text = std::string{CoopTrainingLeadText}, .label = leadLabel(s.lead)};
   }
-  if (s.awardSeen || s.lead == 0) {
-    s.leadShown = s.lead;
-    s.awardSeen = false;
-  }
+  s.leadShown = s.lead;
+  s.awardSeen = false;
 }
 
 void hostOwn(CoopTrainingState& s) {

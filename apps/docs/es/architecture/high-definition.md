@@ -37,6 +37,8 @@ flowchart LR
 |---|---|---|---|
 | `hd_scenery` («HD scenery») | on, off | on | El fondo y las capas de profundidad del campo se filtran a la resolución de la ventana; apagado, los píxeles exactos del original |
 | `scenery_quality` («Calidad de escenarios») | `upscaled`, `smooth` | `upscaled` | Con HD scenery encendido: el fondo duplicado una vez por mapa con el escalador del motor y remuestreado, o solo filtrado |
+| `living_maps` («Mapas con vida») | on, off | on | En los [mapas dibujados por capas](../formats/map-layers.md): se mueven sus piezas, sus lámparas y su agua; apagado, quedan en reposo |
+| `camera_depth` («Profundidad al mover la cámara») | on, off | on | En los mapas dibujados por capas: lo cercano se desliza más que lo lejano; apagado, el mapa se mueve de una pieza |
 | `antialiasing` («Suavizado de bordes») | on, off | on | La escena dibujada con 4 muestras por píxel: contornos de modelos suaves |
 | `texture_filter` («Texturas de modelos») | `upscaled`, `smooth`, `nearest` | `upscaled` | Las texturas de los modelos duplicadas y filtradas con mipmaps, solo filtradas, o los texels del original («Píxeles») |
 

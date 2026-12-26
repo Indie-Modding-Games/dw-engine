@@ -106,7 +106,18 @@ bool SessionField::playerFree() const {
   return field == nullptr ||
          (field->actors().timing().gameTimeRan() && !field->transition().mapChangePending() &&
           !field->stage().holds().heldByScript() && !field->stage().holds().heldForCare() &&
-          field->stage().holds().heldForItem() == game::field::ItemHold::None);
+          field->stage().holds().heldForItem() == game::field::ItemHold::None &&
+          !field->stage().ride().riding());
+}
+
+bool SessionField::figuresSliding() const {
+  const game::field::Field* field = parts_->state->field;
+  return field != nullptr && field->stage().figures().sliding();
+}
+
+bool SessionField::ridingFigure() const {
+  const game::field::Field* field = parts_->state->field;
+  return field != nullptr && field->stage().ride().riding();
 }
 
 game::partner::CareContext SessionField::careContext() const {

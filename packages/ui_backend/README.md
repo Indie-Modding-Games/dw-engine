@@ -6,7 +6,7 @@ C++ wrapper and a recording backend for tests. See [the C header](../../apps/doc
 
 ## Public files
 
-- `dwe_ui_backend.h`: ABI 1.5, the one header a backend includes: the backend's table, grouped like `ui::Backend`, its
+- `dwe_ui_backend.h`: ABI 1.6, the one header a backend includes: the backend's table, grouped like `ui::Backend`, its
   extensions and its entry.
 - `dwe_ui_documents.h`: the documents extension (`dwe_ui_documents_1`): the calls that name documents, skins, fonts and
   addons, so a backend like RmlUi can carry all of `ui::Backend`.

@@ -7,6 +7,12 @@ dwe_add_module(card_duel
         src/Loader.cpp
         src/Seats.cpp
         src/Match.cpp
+        src/deck/AutoDeck.cpp
+        src/deck/CardTraits.cpp
+        src/deck/DeckPairs.cpp
+        src/deck/DeckRulebook.cpp
+        src/deck/DeckRules.cpp
+        src/deck/DeckShelf.cpp
         src/ai/AttackChoice.cpp
         src/ai/DuelAi.cpp
         src/ai/EvolvePlan.cpp
@@ -25,4 +31,15 @@ dwe_add_module(card_duel
         src/rules/Turn.cpp
         src/rules/TurnBattle.cpp
         src/rules/Zones.cpp
+        src/words/ActionPhrases.cpp
+        src/words/ConditionPhrases.cpp
+        src/words/EffectShapes.cpp
+        src/words/EffectWords.cpp
+        src/words/EvolveWords.cpp
     DEPS core assets ruleset)
+
+# The deck tests read the original rules from the source tree.
+if(TARGET dwe_card_duel_tests)
+    target_compile_definitions(dwe_card_duel_tests PRIVATE
+        DWE_ORIGINAL_RULES="${PROJECT_SOURCE_DIR}/packages/content/packs/game/rules/original")
+endif()

@@ -17,6 +17,7 @@
 #include <system_error>
 #include <vector>
 
+#include "RequiredFeatures.hpp"
 #include "VulkanCalls.hpp"
 #include "renderer_requirements.hpp"
 
@@ -75,20 +76,6 @@ std::uint32_t driverIdOf(VkPhysicalDevice physical) {
   return static_cast<std::uint32_t>(driver.driverID);
 }
 
-void copyVulkan12Features(const VkPhysicalDeviceVulkan12Features& features12, DeviceCaps& caps) {
-  caps.descriptorIndexing = features12.descriptorIndexing == VK_TRUE;
-  caps.runtimeDescriptorArray = features12.runtimeDescriptorArray == VK_TRUE;
-  caps.descriptorBindingPartiallyBound = features12.descriptorBindingPartiallyBound == VK_TRUE;
-  caps.descriptorBindingSampledImageUpdateAfterBind =
-      features12.descriptorBindingSampledImageUpdateAfterBind == VK_TRUE;
-  caps.descriptorBindingUpdateUnusedWhilePending =
-      features12.descriptorBindingUpdateUnusedWhilePending == VK_TRUE;
-  caps.shaderSampledImageArrayNonUniformIndexing =
-      features12.shaderSampledImageArrayNonUniformIndexing == VK_TRUE;
-  caps.bufferDeviceAddress = features12.bufferDeviceAddress == VK_TRUE;
-  caps.separateDepthStencilLayouts = features12.separateDepthStencilLayouts == VK_TRUE;
-}
-
 void readFeatures2(VkPhysicalDevice physical, ApiLevel level,
                    const std::vector<VkExtensionProperties>& extensions, DeviceCaps& caps) {
   const bool dynamicExtension = hasExtension(extensions, VK_KHR_DYNAMIC_RENDERING_EXTENSION_NAME);
@@ -115,8 +102,8 @@ void readFeatures2(VkPhysicalDevice physical, ApiLevel level,
   chain(dynamicExtension, dynamic);
   chain(sync2Extension, sync2);
   vkGetPhysicalDeviceFeatures2(physical, &features);
-  caps.samplerAnisotropy = features.features.samplerAnisotropy == VK_TRUE;
-  copyVulkan12Features(features12, caps);
+  readAll(RequiredCoreFeatures, features.features, caps);
+  readAll(RequiredVulkan12Features, features12, caps);
   caps.dynamicRendering = features13.dynamicRendering == VK_TRUE;
   caps.synchronization2 = features13.synchronization2 == VK_TRUE;
   caps.dynamicRenderingExtension = dynamicExtension && dynamic.dynamicRendering == VK_TRUE;
@@ -132,7 +119,7 @@ void readFeatures(VkPhysicalDevice physical, ApiLevel level,
   // NOLINTNEXTLINE(bugprone-invalid-enum-default-initialization): Vulkan fills it in.
   VkPhysicalDeviceFeatures features{};
   vkGetPhysicalDeviceFeatures(physical, &features);
-  caps.samplerAnisotropy = features.samplerAnisotropy == VK_TRUE;
+  readAll(RequiredCoreFeatures, features, caps);
 }
 
 bool hasGraphicsQueue(VkPhysicalDevice physical) {
@@ -380,6 +367,14 @@ void scanImplicitLayers(SystemFacts& facts) {
 void readSystem(SystemFacts& facts) {
   facts.os = OsKind::MacOs;
   scanImplicitLayers(facts);
+}
+
+#elif defined(__ANDROID__)
+
+// An application may not read a phone's /sys, and only a debuggable one loads extra layers: the
+// Vulkan driver is all there is to know.
+void readSystem(SystemFacts& facts) {
+  facts.os = OsKind::Android;
 }
 
 #else

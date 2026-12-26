@@ -27,6 +27,8 @@ public:
   // script's camera starts there (script_interp.c: scriptPauseGame leaves it put); nothing: at the
   // player. A new map forgets it.
   void setRest(std::optional<glm::vec3> point) { rest_ = point; }
+  // Whether the camera backs off until the whole map shows. Letting go of it or a new map ends it.
+  [[nodiscard]] auto& whole(this auto& self) { return self.whole_; }
   // Pans the held camera to `focus` in `seconds` (map.c: tickCameraMovement).
   void pan(glm::vec3 focus, float seconds);
   [[nodiscard]] bool panning() const { return pan_.has_value(); }
@@ -56,6 +58,7 @@ private:
   std::optional<glm::vec3> scripted_;
   std::optional<glm::vec3> rest_;
   std::optional<Pan> pan_;
+  bool whole_ = false;
 };
 
 } // namespace dwe::game::field

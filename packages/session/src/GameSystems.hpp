@@ -49,6 +49,7 @@ class MapHeadLineCache;
 class BirdTransport;
 class ModScripts;
 class StoryAdapter;
+class StoryFigures;
 class StoryGameOrders;
 class StoryScenes;
 class TournamentAdapter;
@@ -59,6 +60,7 @@ class WeatherSeed;
 class WeatherCare;
 class WorldWeather;
 class ShopJobAdapter;
+class CardDecks;
 class CardDuelAdapter;
 class CardMarket;
 
@@ -117,6 +119,8 @@ struct WorldSystems {
   MedalsAdapter* medals = nullptr;
   // What the packs add to the collections that the player holds (their medals and cups won).
   CollectionRecord* collections = nullptr;
+  // Where the maps' moved figures stand.
+  StoryFigures* figures = nullptr;
   // The maps the player has stood on, for the island map.
   MapVisits* mapVisits = nullptr;
   // The playthrough's weather seed (an engine improvement).
@@ -149,6 +153,7 @@ struct ServiceSystems {
   ShopJobAdapter* shopJob = nullptr;
   // The card dispenser's duels (engine routine 265), locked without the card pack.
   CardDuelAdapter* cardDuel = nullptr;
+  CardDecks* cardDecks = nullptr;
   // The shops of card packs (engine routine 267), closed without the card pack.
   CardMarket* cardMarket = nullptr;
 };

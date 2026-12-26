@@ -16,13 +16,13 @@ constexpr assets::Version EngineWithMinor3{.major = 1, .minor = 3, .patch = 0};
 } // namespace
 
 TEST_CASE("scripts run on an engine with the major version of the API they need") {
-  CHECK(assets::SupportedLuaApi == assets::Version{.major = 1, .minor = 7, .patch = 0});
+  CHECK(assets::SupportedLuaApi == assets::Version{.major = 1, .minor = 10, .patch = 0});
   CHECK(assets::checkApiCompatibility("1.x"));
   CHECK(assets::checkApiCompatibility(
       assets::ApiRequirement{.major = 1, .minimumMinor = std::nullopt}));
   const auto newer = assets::checkApiCompatibility("2.x");
   REQUIRE_FALSE(newer.has_value());
-  CHECK(newer.error().message == "the scripts need the Lua API 2.x, and this engine has 1.7.0");
+  CHECK(newer.error().message == "the scripts need the Lua API 2.x, and this engine has 1.10.0");
   CHECK_FALSE(assets::checkApiCompatibility("0.x"));
   const auto malformed = assets::checkApiCompatibility("1.0.0");
   REQUIRE_FALSE(malformed.has_value());
@@ -40,8 +40,8 @@ TEST_CASE("scripts that name a minor version need at least that one") {
   CHECK_FALSE(assets::checkApiCompatibility("2.x", EngineWithMinor3));
   CHECK_FALSE(assets::checkApiCompatibility("2.0", EngineWithMinor3));
   CHECK(assets::checkApiCompatibility("1.0"));
-  CHECK(assets::checkApiCompatibility("1.7"));
-  CHECK_FALSE(assets::checkApiCompatibility("1.8"));
+  CHECK(assets::checkApiCompatibility("1.10"));
+  CHECK_FALSE(assets::checkApiCompatibility("1.11"));
 }
 
 TEST_CASE("an engine pack may leave out its API; a mod must declare it") {
@@ -56,12 +56,12 @@ TEST_CASE("an engine pack may leave out its API; a mod must declare it") {
     const auto missing = assets::checkPackApi(pack);
     REQUIRE_FALSE(missing.has_value());
     CHECK(missing.error().message.starts_with("pack 'my_mod' is in the "));
-    CHECK(missing.error().message.ends_with("such as api: \"1.x\" or api: \"1.7\""));
+    CHECK(missing.error().message.ends_with("such as api: \"1.x\" or api: \"1.10\""));
   }
   pack.layer = assets::Layer::Mods;
   pack.api = assets::ApiRequirement{.major = 3, .minimumMinor = std::nullopt};
   const auto refused = assets::checkPackApi(pack);
   REQUIRE_FALSE(refused.has_value());
   CHECK(refused.error().message ==
-        "pack 'my_mod': the scripts need the Lua API 3.x, and this engine has 1.7.0");
+        "pack 'my_mod': the scripts need the Lua API 3.x, and this engine has 1.10.0");
 }

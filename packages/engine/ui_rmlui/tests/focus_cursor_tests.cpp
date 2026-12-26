@@ -9,6 +9,7 @@
 #include <string_view>
 #include <tuple>
 
+#include "BattleOrders.hpp"
 #include "game_pack_fixture.hpp"
 #include "source_files.hpp"
 
@@ -34,18 +35,7 @@ TEST_CASE("the pixel skin draws the gold four corners round the battle's focused
   fixture::Screen screen{"battle"};
   screen.skin("pixel");
   Ui& ui = *screen.ui;
-  ui.setSetting("battle.phase", std::string{"fight"});
-  ui.setSetting("battle.menu.count", 2.0);
-  for (int index = 0; index < 2; ++index) {
-    const std::string prefix = "battle.menu." + std::to_string(index) + ".";
-    ui.setSetting(prefix + "command", index == 0 ? 1.0 : 3.0);
-    ui.setSetting(prefix + "label", std::string{"battle.command.flee"});
-    ui.setSetting(prefix + "icon", std::string{index == 0 ? "command-1" : "command-3"});
-    ui.setSetting(prefix + "available", true);
-    ui.setSetting(prefix + "current", index == 1);
-    ui.setSetting(prefix + "mp_cost", 0.0);
-  }
-  ui.show("battle", true);
+  fixture::showBattle(ui);
   screen.frames();
   std::ignore = ui.takeCommands();
   REQUIRE(ui.focusedElementId("battle") == "command-1");

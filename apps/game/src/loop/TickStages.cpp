@@ -2,6 +2,7 @@
 
 #include "net/CoopLink.hpp"
 #include "net/VersusLink.hpp"
+#include "routes/GameplayRoutes.hpp"
 #include "run/AppCore.hpp"
 #include "run/AppGame.hpp"
 
@@ -22,7 +23,9 @@ TickStages::TickStages(AppCore& core, AppGame& game, FrameState& state, RemoteCo
             .coop = *game.coop,
             .screens = game.composition->modules().screens,
             .movies = *game.movies,
-            .newGame = *game.newGame},
+            .newGame = *game.newGame,
+            .cardDuel = game.composition->gameplay().cardDuel(),
+            .cardDeck = game.composition->gameplay().cardDeck()},
            state},
       link{{.input = game.input.input(),
             .versus = *game.versus,

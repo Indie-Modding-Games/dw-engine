@@ -1,0 +1,7 @@
+# The pause box (apps/game: pause_box.hpp, loop/MenuTick.cpp).
+screen: pause_box
+entries:
+  - kind: Argument
+    name: "options"
+    value: Boolean
+    summary: "Whether the options can open from this pause: not in a battle, a script or a scene."

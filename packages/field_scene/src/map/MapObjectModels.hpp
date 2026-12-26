@@ -24,7 +24,7 @@ public:
   void setMapObjectFlag(std::int32_t object, std::int32_t flag);
   void blockCells(assets::CollisionCell from, std::int32_t width, std::int32_t height);
   // Places the map's 3D objects in the field and loads their models (map.c: loadMap, loadDoors).
-  void placeMapObjects(const assets::MapEntry* entry);
+  void placeMapObjects(const assets::MapEntry* entry, const assets::MapDocument& document);
   // Draws them (map_object.c: renderDoors).
   void submitMapObjects();
 

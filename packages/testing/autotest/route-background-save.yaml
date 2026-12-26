@@ -1,0 +1,21 @@
+# The recovery point, first run: a new game in slot_01, a walk with no save after it, and the event a phone sends when
+# the app goes to the background. route-background-save-check then loads the point from the same saves folder, as if
+# the system had closed the game there (packages/tooling/gate/route_jobs.sh). See apps/docs/architecture/save.md.
+name: background-save
+device: keyboard
+timeout: 180
+main_menu: true
+steps:
+  - wait: {shown: main_menu, seconds: 1}
+  - menu_select: play
+  - wait: {shown: save_slots, seconds: 0.5}
+  - menu_select: slot-1
+  - wait: {shown: dialog, seconds: 0.5}
+  - menu_select: yes
+  - wait: {map: twna01, hidden: dialog, seconds: 1}
+  - script: give_item("meat 3")
+  - walk_to: {point: [-330, 1950], radius: 40}
+  - walk_to: {point: [300, 1950], radius: 40}
+  - wait: {seconds: 2}
+  - script: app_background("")
+  - screenshot: sent-to-background

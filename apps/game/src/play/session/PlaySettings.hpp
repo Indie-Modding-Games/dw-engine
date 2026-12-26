@@ -38,7 +38,7 @@ inline constexpr std::string_view RareItemsSetting = "rare_items";
 // default. The naming box takes names of up to LongNameLength letters with it
 // (flow/options/NamingBox.hpp).
 inline constexpr std::string_view LongNamesSetting = "long_names";
-// Optional partner name: a UI setting and the pause menu's command with the same name, off by
+// Optional partner name: a UI setting and the pause menu's command with the same name, on by
 // default. The naming box then takes no name for the partner, which keeps its species' name.
 inline constexpr std::string_view OptionalPartnerNameSetting = "optional_partner_name";
 // Continuous music: a UI setting and the pause menu's command with the same name (true or false),
@@ -60,10 +60,11 @@ inline constexpr std::string_view FastTalliesSetting = "fast_tallies";
 inline constexpr std::string_view FrameTallPartnerSetting = "frame_tall_partner";
 inline constexpr std::string_view AutoPauseSetting = "auto_pause";
 inline constexpr std::string_view ReduceFlashesSetting = "reduce_flashes";
+inline constexpr std::string_view IslandNatureSetting = "island_nature";
 // Hold to cancel the evolution (an engine improvement, on unless turned off; EvolutionScene::
 // holdCancel): holding cancel stops an evolution the hours chose; never in co-op.
 inline constexpr std::string_view HoldToCancelEvolutionSetting = "hold_to_cancel_evolution";
-// The generous talk range (an engine improvement, off unless turned on;
+// The generous talk range (an engine improvement, on unless turned off;
 // game::field::Field::setGenerousTalk): a confirm reaches characters and signs a little further.
 inline constexpr std::string_view GenerousTalkSetting = "generous_talk";
 // Extra toilets (an engine improvement, off unless turned on; game::field::ExtraToilet): the toilet

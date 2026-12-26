@@ -267,6 +267,10 @@ core::Result<void> start(BattleScreenState& s, session::BattleRequest request,
   s.coop.localFighter = s.coop.visiting
                             ? fighterOf(s, game::coop::HostPlayerId)
                             : std::optional<game::battle::FighterId>{game::battle::PartnerId};
+  if (s.desc.scene != nullptr) {
+    // The fighters stand around him on the ground.
+    s.desc.scene->field().stage().ride().dismount();
+  }
   setUpBodies(s);
   useSounds(s, introEnemies);
   setUpEffects(s);

@@ -22,9 +22,10 @@ struct PauseStep {
 // shows the box (PauseBoxDocument) and skips the game's tick while paused.
 class PauseBox {
 public:
-  // One logic tick: `pressed` is the pause action this tick and `allowed` whether a game is being
-  // played where the original pauses.
-  PauseStep tick(bool pressed, bool allowed);
+  // One logic tick: `pressed` is the pause action this tick, `settings` the options' key, which
+  // ends a pause but opens none, and `allowed` whether a game is being played where the original
+  // pauses.
+  PauseStep tick(bool pressed, bool settings, bool allowed);
   // Auto pause (apps/docs/modules/apps/game.md, «Auto pause»): the window lost its focus, so the
   // box opens if the game may pause now; it never ends a pause.
   PauseStep focusLost(bool allowed);

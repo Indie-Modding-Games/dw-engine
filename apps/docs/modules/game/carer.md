@@ -17,8 +17,8 @@ maps, and the achievements' counts and rewards (`achievements.rewards`: each ach
 level's: items, gifts, bits and happiness; an unknown achievement id is refused).
 
 `parseTrashBins` reads `field/trash_bins.yaml` (schema `field_trash_bins.schema.json`, key `field_trash_bins` of
-`pack.yaml`): the model and the bins, each with an id, its maps, a position in the original's axes, a facing (0 to
-4095) and whether it is one of File City's (for Clean City).
+`pack.yaml`): the default model and the bins, each with an id, its own model if it has one, its maps, a position in the
+original's axes, a facing (0 to 4095) and whether it is one of File City's (for Clean City).
 
 ## The record
 
@@ -53,7 +53,8 @@ random numbers.
   `setProps` and made solid on each map entry, the residents met in File City (the city's NPCs are story copies of the
   species, like `eand` for Andromon, matched to the resident by name), and the `poop_care.*` settings the `carer`
   namespace of the UI API reads (screens `care_hud` and `care_achievements`, the pause menu's Carer entry and the carer
-  bar on the partner page).
+  bar on the partner page). A notice hides while a menu or another screen is open, with its time stopped, and comes
+  back when it closes (`CareToasts::setCovered`).
 - Medals: `MedalsAdapter::attachCarer` feeds the award kind `carer_level` (the carer level, 1 for the first, 0 while
   the cleanup is off); the pack's medal `game:master_carer` (`data/medals.yaml`) asks for level 5 and stays secret
   until then.

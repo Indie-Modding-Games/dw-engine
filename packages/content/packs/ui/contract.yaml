@@ -161,7 +161,7 @@ id_sets:
     values: [closed, buy, pack, odds, opening, opened, haul, sell, album, card, complete]
   - name: card_market_note
     summary: "What the shop of card packs answers."
-    values: [no_money, empty_spares, won_only, no_stock, no_points, exchanged]
+    values: [no_money, empty_spares, won_only, no_stock, no_points, exchanged, in_deck]
   - name: card_market_stage
     summary: "The steps of opening a card pack."
     values: [sealed, torn, backs, shown]
@@ -171,6 +171,27 @@ id_sets:
   - name: card_market_card_kind
     summary: "The kinds of the cards in the shop of card packs."
     values: [creature, option, evolve, classic]
+  - name: card_deck_area
+    summary: "Where the cursor of the deck builder is."
+    values: [cards, deck, filters]
+  - name: card_deck_order
+    summary: "What the deck builder sorts the cards by."
+    values: [hp, attack, level, number]
+  - name: card_deck_reason
+    summary: "Why a card goes well with another."
+    values: [evolves_from, evolves_into, support, supports]
+  - name: card_deck_fault
+    summary: "What keeps a deck from a duel."
+    values: [not_owned, too_many_copies, too_many, too_few, no_creature]
+  - name: card_deck_dialog
+    summary: "What opens over the deck builder."
+    values: [none, menu, name, delete]
+  - name: card_deck_row
+    summary: "The rows of a deck's menu."
+    values: [use, complete, rename, copy, new, delete]
+  - name: card_deck_note
+    summary: "What the deck builder answers."
+    values: [not_owned, too_many_copies, deck_full, unfinished, no_room, deck_in_use, completed, nothing_to_add, now_in_use]
   - name: world_map_level
     summary: "What the world map shows."
     values: [world, island, zone]
@@ -200,9 +221,6 @@ screens:
   - name: naming_box
     summary: "The box that names the player or the partner, with its grid of letters."
     uses: [naming]
-  - name: pause_box
-    summary: "The word that says the game is paused, in the middle of the picture."
-    uses: []
   - name: panel_home
     summary: "The home of the lower half of a folded screen: the date and the menu's entries as touch buttons, while no menu is open there."
     uses: [clock, pause_menu]
@@ -216,7 +234,7 @@ screens:
     summary: "The notice that a problem report was written, for a moment."
     uses: []
   - name: online_hub
-    summary: "The online menu: the player's profile, the rooms and versus."
+    summary: "The online menu: the player's profile and the rooms."
     uses: [online]
   - name: online_profile
     summary: "The player's online name, icon and privacy."
@@ -233,6 +251,7 @@ screens:
 files:
   - contract/hud.yaml
   - contract/pause_menu.yaml
+  - contract/pause_box.yaml
   - contract/ui_notice.yaml
   - contract/screenshot_notice.yaml
   - contract/stream_notice.yaml
@@ -302,3 +321,4 @@ files:
   - contract/card_duel_hub.yaml
   - contract/card_duel.yaml
   - contract/card_market.yaml
+  - contract/card_deck.yaml

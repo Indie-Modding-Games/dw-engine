@@ -22,6 +22,7 @@ MapDepthLayers::MapDepthLayers(const assets::MapObjects& objects, const MapCamer
     MapLayerInstance instance{
         .frames = source.frames,
         .position = {static_cast<float>(source.x), static_cast<float>(source.y)},
+        .rest = {static_cast<float>(source.x), static_cast<float>(source.y)},
         .orderValue = assets::MapOrder::Farthest,
         .hidden = source.flag == assets::MapObjectInstance::HiddenFlag,
         .screenSpace = (source.flag & assets::MapObjectInstance::ScreenSpaceFlag) != 0,
@@ -58,6 +59,16 @@ void MapDepthLayers::sortDrawOrder() {
     }
     return lhs > rhs;
   });
+  if (kept_) {
+    std::erase_if(drawOrder_, [this](std::size_t instance) {
+      return !std::ranges::contains(*kept_, instance);
+    });
+  }
+}
+
+void MapDepthLayers::keepOnly(std::vector<std::size_t> kept) {
+  kept_ = std::move(kept);
+  sortDrawOrder();
 }
 
 void MapDepthLayers::setOrderValue(std::size_t instance, std::int32_t value) {

@@ -77,6 +77,9 @@ bool valid(const WorldEdit& edit) {
     return edit.key >= 0 && (edit.value == 0 || edit.value == 1);
   case WorldEditKind::MapBlock:
     return edit.width > 0 && edit.height > 0;
+  case WorldEditKind::MapFigure:
+  case WorldEditKind::MapFiguresAsk:
+    return true;
   default:
     return edit.key >= 0;
   }

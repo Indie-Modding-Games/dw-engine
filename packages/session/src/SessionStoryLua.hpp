@@ -56,6 +56,9 @@ inline constexpr std::string_view StoryNamespace = "story";
 inline constexpr std::string_view StoryPatchFolder = "story/patches/";
 inline constexpr std::string_view StoryPatchSections = "sections";
 inline constexpr std::string_view StoryPatchRewrites = "rewrites";
+// Its `faces` table gives, by name, functions of the degrees the maps' pieces of that name look
+// (assets::MapPiece::faces).
+inline constexpr std::string_view StoryPatchFaces = "faces";
 
 // Spelled here because the runtime never depends on formats; a session test checks them against
 // the emitter's names (story_api_names.hpp).
@@ -166,9 +169,11 @@ public:
   core::Result<void> publishPropApi(StoryPropOrders& props);
 
   // Once per VM: the scripted moves' orders (story_motion_api.hpp); the freezing ones freeze
-  // through the runner. Both must outlive every script call of the VM.
+  // through the runner. Both must outlive every script call of the VM. `named` hears the characters
+  // an order names, before it runs.
   core::Result<void> publishMotionApi(game::story::StoryRunner& runner,
-                                      game::story::ScriptMotion& motion);
+                                      game::story::ScriptMotion& motion,
+                                      std::function<void(std::int64_t character)> named = nullptr);
 
   // The modules, patches and sent section the sections run.
   template <class Self>

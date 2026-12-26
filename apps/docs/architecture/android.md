@@ -160,11 +160,12 @@ every call says there is no activity:
 - **Process end.** When the activity finishes, its process is killed: a cached process would start the next game with
   the engine's statics of this one.
 - **Volume.** The volume keys move the media volume, not the ringer's.
-- **Orientation.** A phone, or a foldable's cover screen, plays sideways only (either way, never upright); a tablet or
-  an unfolded foldable turns freely. The rule reads the whole display (shortest side under 600 dp is small), not the
-  window: a letterboxed window on a foldable's inner screen would otherwise lock itself to landscape. SDL asks for its
-  own orientations on every surface change, so the rule replaces whatever it asks for, and a configuration change
-  (folding or unfolding) applies it again.
+- **Orientation.** The game plays sideways only (either way, never upright), on phones, tablets and an unfolded
+  foldable. One posture turns: a foldable's nearly square inner screen (sides within 1.25 of each other) while it is
+  half open (hinge from 30° to 147.5°), because the DS format needs it. The rule reads the whole display, not the
+  window. SDL asks for its own orientations on every surface change, so the rule replaces whatever it asks for; a
+  configuration change or entering and leaving that posture applies it again. Android 17 ignores a fixed orientation on
+  screens of 600 dp and up except for games: the launcher's manifest says it is one.
 - **Hinge.** The fold angle lets the game tell the DS posture (half open, game above, panel below). It is an
   on-change sensor: after a pause the previous angle stays until the hinge moves.
 - **Shake.** Shaking charges the battle finisher (the L1/R1 mashing). A low-pass filter removes gravity from the

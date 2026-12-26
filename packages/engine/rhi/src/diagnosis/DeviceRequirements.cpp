@@ -4,6 +4,7 @@
 #include <string_view>
 #include <vector>
 
+#include "RequiredFeatures.hpp"
 #include "diagnosis/DiagnosisText.hpp"
 
 namespace dwe::rhi {
@@ -20,16 +21,12 @@ std::vector<std::string> missingCommon(const DeviceCaps& caps) {
   };
   need(caps.graphicsQueue, "graphicsQueue");
   need(caps.swapchain, "VK_KHR_swapchain");
-  need(caps.samplerAnisotropy, "samplerAnisotropy");
-  need(caps.descriptorIndexing, "descriptorIndexing");
-  need(caps.runtimeDescriptorArray, "runtimeDescriptorArray");
-  need(caps.descriptorBindingPartiallyBound, "descriptorBindingPartiallyBound");
-  need(caps.descriptorBindingSampledImageUpdateAfterBind,
-       "descriptorBindingSampledImageUpdateAfterBind");
-  need(caps.descriptorBindingUpdateUnusedWhilePending, "descriptorBindingUpdateUnusedWhilePending");
-  need(caps.shaderSampledImageArrayNonUniformIndexing, "shaderSampledImageArrayNonUniformIndexing");
-  need(caps.bufferDeviceAddress, "bufferDeviceAddress");
-  need(caps.separateDepthStencilLayouts, "separateDepthStencilLayouts");
+  for (const auto& feature : RequiredCoreFeatures) {
+    need(caps.*feature.cap, feature.name);
+  }
+  for (const auto& feature : RequiredVulkan12Features) {
+    need(caps.*feature.cap, feature.name);
+  }
   return missing;
 }
 

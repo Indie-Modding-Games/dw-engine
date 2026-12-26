@@ -5,7 +5,7 @@ namespace dwe::render {
 void MapHdPass::setEnabled(bool on) {
   const bool was = enabled_;
   enabled_ = on;
-  if (upscale_->hasReplacement()) {
+  if (ownPicture()) {
     return;
   }
   if (!on) {
@@ -17,7 +17,7 @@ void MapHdPass::setEnabled(bool on) {
 }
 
 void MapHdPass::setQuality(MapHdScenery::Quality quality) {
-  if (!upscale_->setQuality(quality) || upscale_->hasReplacement()) {
+  if (!upscale_->setQuality(quality) || ownPicture()) {
     return;
   }
   upscale_->restart(*content_, *colors_, enabled_);
@@ -27,7 +27,7 @@ void MapHdPass::load(const assets::MapImages& images) {
   upscale_->load(images.replacement);
   if (active()) {
     resolve(true);
-    upscale_->start(*content_, *colors_, enabled_);
+    upscale_->start(*content_, *colors_, enabled_ && !layered_->loaded());
   }
 }
 
@@ -55,7 +55,10 @@ void MapHdPass::prepare(rhi::Extent extent, const MapCamera& camera) {
   resolve(false);
   upscale_->poll();
   target_->keep(extent);
-  target_->setShift(glm::ivec2{glm::round(camera.scroll() * camera.scale())});
+  target_->look(glm::ivec2{glm::round(camera.scroll() * camera.scale())}, camera.scale());
+  if (layered_->loaded() && layered_->look(colors_->fade().shownWeights(), camera)) {
+    target_->invalidate();
+  }
 }
 
 MapHdSampling MapHdPass::sampling(rhi::Extent extent) const {

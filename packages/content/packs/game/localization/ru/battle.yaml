@@ -39,6 +39,7 @@ finisher_push: "ЖМИ"
 banner_shape: |-
 charge: "Заряди коронный приём!"
 charge_hint: "Жми снова и снова"
+prompt.choose: "Выбрать"
 prompt.command: "Отдай приказ"
 prompt.bag: "Предметы"
 prompt.cheer: "Подбодрить"

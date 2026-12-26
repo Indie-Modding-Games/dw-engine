@@ -121,6 +121,13 @@ std::optional<std::int64_t> StoryNpcContacts::npcEntity(std::int32_t scriptId) c
   return instance ? std::optional{static_cast<std::int64_t>(*instance)} : std::nullopt;
 }
 
+std::optional<std::int64_t> StoryNpcContacts::fighter(std::int32_t scriptId) {
+  if (npcs_ != nullptr) {
+    static_cast<void>(npcs_->bringBackToFight(scriptId));
+  }
+  return npcEntity(scriptId);
+}
+
 const game::field::FieldNpcs* StoryNpcContacts::field() const {
   return npcs_ != nullptr ? npcs_->field() : nullptr;
 }

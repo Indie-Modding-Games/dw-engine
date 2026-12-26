@@ -53,6 +53,9 @@ public:
   // The entity of the field's NPC with a script id, the first by slot (script_value.c:
   // scriptIdToEntityId walks ENTITY_TABLE in order); nothing without the field or such an NPC.
   [[nodiscard]] std::optional<std::int64_t> npcEntity(std::int32_t scriptId) const;
+  // The story picked the NPC with that script id for a fight: its entity, back on the map if a
+  // battle took it off.
+  std::optional<std::int64_t> fighter(std::int32_t scriptId);
   // The NPC orders, for the other orders that hold an NPC (a textbox's speaker: holdOwner); null
   // before the rules are read.
   [[nodiscard]] game::story::NpcOrders* npcOrders() { return orders_.get(); }

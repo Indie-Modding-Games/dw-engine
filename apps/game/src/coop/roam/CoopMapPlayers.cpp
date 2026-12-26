@@ -41,6 +41,7 @@ void CoopMapPlayers::receive(std::string_view mapId, std::span<const coop::Playe
                              SenderTicksPerSecond};
     (void)shown.player.push(state.sequence, sentAt, coop::poseOf(state), now);
     shown.action = state.action;
+    shown.riding = state.riding;
     shown.hasPartner = state.partner.has_value();
     if (state.partner) {
       coop::PlayerPose pose = heldPartnerPose(state);
@@ -56,6 +57,7 @@ std::optional<PresentedCoopWorld> CoopMapPlayers::present(net::Millis now) const
     return std::nullopt;
   }
   std::vector<PresentedCoopEntity> entities;
+  std::vector<coop::FigureSeat> riders;
   for (const auto& [id, shown] : players_) {
     if (shown.away) {
       continue;
@@ -72,6 +74,9 @@ std::optional<PresentedCoopWorld> CoopMapPlayers::present(net::Millis now) const
                         .motion = player->motion,
                         .action = shown.action,
                         .teleports = player->teleports});
+    if (shown.riding) {
+      riders.push_back({.player = id, .figure = *shown.riding});
+    }
     if (const auto partner = shown.hasPartner ? shown.partner.sample(now) : std::nullopt) {
       entities.push_back({.networkId = networkIdOf(id, coop::EntityRole::Partner),
                           .owner = id,
@@ -83,7 +88,8 @@ std::optional<PresentedCoopWorld> CoopMapPlayers::present(net::Millis now) const
                           .teleports = partner->teleports});
     }
   }
-  return PresentedCoopWorld{.mapId = mapId_, .entities = std::move(entities)};
+  return PresentedCoopWorld{
+      .mapId = mapId_, .entities = std::move(entities), .riders = std::move(riders)};
 }
 
 void CoopMapPlayers::reset() {

@@ -6,23 +6,22 @@
 #include <utility>
 #include <variant>
 
+#include "voices/VolumeRamp.hpp"
+
 namespace dwe::audio {
 
 namespace {
 
-constexpr float VolumeStep =
-    static_cast<float>(1.0 / (VolumeRampSeconds * static_cast<double>(MixSampleRate)));
-
-float rampToward(float current, float target) {
-  if (current < target) {
-    return std::min(current + VolumeStep, target);
-  }
-  return std::max(current - VolumeStep, target);
-}
-
 constexpr std::size_t busVolume(Bus bus) {
-  return bus == Bus::Music ? std::to_underlying(VolumeControl::Music)
-                           : std::to_underlying(VolumeControl::Effects);
+  switch (bus) {
+  case Bus::Music:
+    return std::to_underlying(VolumeControl::Music);
+  case Bus::Nature:
+    return std::to_underlying(VolumeControl::Nature);
+  case Bus::Effects:
+    break;
+  }
+  return std::to_underlying(VolumeControl::Effects);
 }
 
 } // namespace
@@ -68,10 +67,10 @@ void Mixer::apply(const StopOrder& order) noexcept {
   }
 }
 
-void Mixer::apply(const GainOrder& order) noexcept {
+void Mixer::apply(const LoudnessOrder& order) noexcept {
   VoicePlayer& voice = voices_[order.voice.slot];
   if (voice.state() == VoicePlayer::State::Playing && voice.voice() == order.voice) {
-    voice.setGain(order.gain);
+    voice.setLoudness(order);
   }
 }
 
@@ -132,8 +131,10 @@ void Mixer::rampBusGains(std::size_t frameCount) {
     for (Ramp& volume : volumes_) {
       volume.current = rampToward(volume.current, volume.target);
     }
-    for (const Bus bus : {Bus::Music, Bus::Effects}) {
-      busGains_[std::to_underlying(bus)][i] = master.current * volumes_[busVolume(bus)].current;
+    for (const Bus bus : {Bus::Music, Bus::Effects, Bus::Nature}) {
+      const float lift = bus == Bus::Nature ? NatureLift : 1.0F;
+      busGains_[std::to_underlying(bus)][i] =
+          master.current * volumes_[busVolume(bus)].current * lift;
     }
   }
 }

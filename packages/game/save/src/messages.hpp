@@ -66,5 +66,9 @@ inline constexpr std::string_view AutosaveSlotKind = "old autosave";
 inline constexpr std::string_view SlotEmpty = "{} is empty";
 inline constexpr std::string_view OldAutosaveReadOnly =
     "{} is an old autosave: it can be loaded or erased, never written";
+inline constexpr std::string_view NotARecoveryPoint =
+    "{} is not a recovery point: it is never written over by one";
+inline constexpr std::string_view NoFreeAutosave =
+    "every autosave file holds another adventure: no room for a recovery point";
 
 } // namespace dwe::game::save::messages

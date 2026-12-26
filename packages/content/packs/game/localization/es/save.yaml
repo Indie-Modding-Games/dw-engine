@@ -16,9 +16,8 @@ autosave_reason.partner_reborn: "Tu compañero renació"
 slots.title_new: "Elige una ranura para tu nueva aventura"
 slots.title_continue: "Elige la aventura que quieres continuar"
 slots.slot: "Ranura {number}"
-# An autosave from an earlier version, which had autosave slots of its own: it can be continued or
-# erased, never written.
-slots.autosave: "Autoguardado antiguo {number}"
+# A file outside the slots: the recovery point of a phone, or an autosave of an older version.
+slots.autosave: "Autoguardado {number}"
 slots.empty: "Sin usar"
 slots.damaged: "Partida dañada"
 slots.newer: "De una versión más nueva"
@@ -73,9 +72,9 @@ erase_failed: "No se ha podido borrar la partida."
 # from 1.
 slots.original.new_slot: "RANURA {number}"
 slots.original.continue_slot: "CONTINUAR RANURA {number}"
-slots.original.continue_autosave: "CONTINUAR ANTIGUO {number}"
+slots.original.continue_autosave: "CONTINUAR AUTO {number}"
 slots.original.erase_slot: "BORRAR RANURA {number}"
-slots.original.erase_autosave: "BORRAR ANTIGUO {number}"
+slots.original.erase_autosave: "BORRAR AUTO {number}"
 slots.original.no_save: "JUGAR SIN GUARDAR"
 slots.original.in_use: "Esta ranura ya tiene una aventura."
 # The save notice (an engine improvement): next to a small figure while the game saves.

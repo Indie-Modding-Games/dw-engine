@@ -64,6 +64,7 @@ banner_shape: |-
   ##..##.##..##.##...##.##.....##....
 charge: "Lade die Spezialtechnik!"
 charge_hint: "Immer wieder drücken"
+prompt.choose: "Wählen"
 prompt.command: "Gib den Befehl"
 prompt.bag: "Items"
 prompt.cheer: "Anfeuern"

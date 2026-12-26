@@ -294,7 +294,7 @@ A type byte at the start of each message, in the range `0x60–0x6F` (versus use
 | `0x63` | `Commands` | unreliable | client → host | `PlayerCommands` of the last 3 ticks. |
 | `0x64` | `OwnPose` | unreliable | client → host | Position, heading and animation of the client's player. |
 | `0x65` | `PoseFix` | reliable | host → client | Corrected position when the client's is not possible. |
-| `0x66` | `Snapshot` | unreliable | host → client | Tick, game clock, entities (delta against the last confirmed): every player and partner, then the map's NPCs (#419). HUD of the two partners. |
+| `0x66` | `Snapshot` | unreliable | host → client | Tick, game clock, entities (delta against the last confirmed): every player and partner, then the map's NPCs (#419), and (protocol version 27) who rides its figures. HUD of the two partners. |
 | `0x67` | `SnapshotAck` | unreliable | client → host | Last snapshot received, for the deltas. |
 | `0x68` | `Event` | reliable | host → client | Map change, dialog, battle start and end, shared menu. |
 | `0x69` | `Action` | reliable | client → host | An action that cannot be lost (it also goes in `Commands`; the host discards duplicates per tick). |
@@ -437,7 +437,7 @@ version 4):
 
 | Type | Name | Channel | Direction | Content |
 |---|---|---|---|---|
-| `0x70` | `PlayerState` | unreliable | client → host | Player id, sequence (the guest's tick), the correction epoch it follows, map, position, heading, motion. Every 3 ticks. |
+| `0x70` | `PlayerState` | unreliable | client → host | Player id, sequence (the guest's tick), the correction epoch it follows, map, position, heading, motion and (protocol version 27) the figure the player rides. Every 3 ticks. |
 | `0x71` | `PlayerCorrection` | reliable | host → client | Where the host puts that player: map, position, heading, the exit for a map change, and a new epoch. |
 | `0x72` | `Roster` | reliable | host → client | Revision and, per player, id, name and partner species. |
 | `0x73` | `PartnerForm` | reliable | client → host | The guest's partner species now (protocol 14, #412). |
@@ -706,7 +706,8 @@ link is still connecting (`online.member.<n>.arriving`).
 **Play.** On the host every guest has its own gameplay bridge, controller and body: its commands move its own player
 (`GuestFieldIntent`), its states reach the authority under its id, corrections and rosters go only to it, and each
 gets the snapshots with its own command acknowledgement. A guest draws everyone from the snapshots and tags each other
-player (`coop_hud.tag.<n>.*`); the tags and its own partner's need bubble hide while this player's game menu or partner pages are open, and the HUD's
+player (`coop_hud.tag.<n>.*`); the tags and its own partner's need bubble hide while this player's game menu, partner pages or
+a question box are open, the notices that can wait (a player's zone, the training lead) hide with them and come back whole, one after another in order (a player's newer zone takes the place of the older one), and the HUD's
 notices last their seconds of the game's ticks, not of the window's frames. Every guest's link carries its own battle messages: any guest can start a battle, and
 every free player on that map fights in it ([co-op combat](coop-combat.md) §12). A bridge drops the messages no part of
 the play reads (a lobby's ready, a save's chunks) instead of queueing them, so a peer that keeps sending them grows

@@ -105,7 +105,7 @@ la pone en el nodo 1 del compañero tal como se veía al aparecer. `BattleScreen
 
 ### Números de daño
 
-`DamageNumbers` son los números que saltan de los luchadores (`entity_text.c`): una cola por luchador de hasta 8, cada número fijo donde estaban sus pies al añadirse y movido fotograma a fotograma al ritmo del combate (ver la fila en [battle.md](../game/battle.md#paridad-con-el-original)). `BattleScreen` añade los de cada fotograma y da un paso; tras la victoria siguen solos. `settingsOf(números)` da los ajustes que lee el documento, que redibuja con `battle.damage.revision`:
+`DamageNumbers` son los números que saltan de los luchadores (`entity_text.c`): una cola por luchador de hasta 8, cada número a los pies de su luchador (`follow` lo lleva ahí en cada tick) y movido fotograma a fotograma al ritmo del combate (ver la fila en [battle.md](../game/battle.md#paridad-con-el-original)). `BattleScreen` añade los de cada fotograma y da un paso; tras la victoria siguen solos. `settingsOf(números)` da los ajustes que lee el documento, que redibuja con `battle.damage.revision`:
 
 | Ajuste | Valor | Qué es |
 |---|---|---|
@@ -569,8 +569,7 @@ la 3).
 
 ## Cambios en lote
 
-Mejora del motor, opcional y encendida por defecto: el ajuste `bulk_trades` (fila «Cambios en lote» de las opciones
-del menú de pausa, guardado en los ajustes del usuario como `smooth_motion` y `save_notice`) deja hacer de una vez
+Mejora del motor, opcional y encendida por defecto: el ajuste `bulk_trades` (fila «Cambios en lote» de [más opciones](game.md#mas-opciones) del menú de desarrollo, guardado en los ajustes del usuario como `smooth_motion` y `save_notice`) deja hacer de una vez
 varios trueques del mismo objeto y abrir varios sobres de cartas, en vez de abrir el diálogo una vez por unidad.
 Apagado, todo va de uno en uno como el original. Cada unidad sigue las reglas del original al pie de la letra; solo
 cambia cuántas veces se recorre el diálogo.

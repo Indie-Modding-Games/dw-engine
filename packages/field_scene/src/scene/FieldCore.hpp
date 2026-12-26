@@ -6,13 +6,13 @@
 #include <MapRenderer.hpp>
 #include <MapShown.hpp>
 #include <MapTable.hpp>
-#include <ModelRenderer.hpp>
 #include <RenderMapScene.hpp>
 #include <SceneWorld.hpp>
 
 #include <memory>
 #include <optional>
 
+#include "map/MapReadAhead.hpp"
 #include "scene/FieldFrame.hpp"
 
 namespace dwe::assets {
@@ -20,6 +20,7 @@ class VirtualFileSystem;
 } // namespace dwe::assets
 
 namespace dwe::render {
+class ModelRenderer;
 class Renderer;
 } // namespace dwe::render
 
@@ -43,6 +44,7 @@ struct FieldCore {
   GraphicsOptions graphics;
   FieldFrame frame;
   MapShown shown;
+  MapReadAhead readAhead;
 };
 
 } // namespace dwe::app

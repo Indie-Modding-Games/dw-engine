@@ -5,12 +5,16 @@
 
 #include <glm/mat4x4.hpp>
 #include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 
+#include <array>
 #include <map>
 #include <optional>
 #include <string>
 #include <vector>
+
+#include "map/PropCrown.hpp"
 
 namespace dwe::app {
 
@@ -31,6 +35,7 @@ struct PropPlace {
 // setProps: each model asked for, its handle once loaded (none when it failed), and the copies.
 struct PropSet {
   std::optional<render::ModelHandle> model;
+  std::optional<PropCrown> crown;
   std::vector<PropPlace> places;
 };
 
@@ -44,20 +49,33 @@ public:
   // places; one that fails is logged once and not drawn.
   void setProps(const assets::AssetId& model, std::vector<glm::mat4> places);
   void setPosedProps(const assets::AssetId& model, std::vector<PropPlace> places);
+  // The corners of the top of the copy of a model that stands at a ground point; nothing when none
+  // does.
+  [[nodiscard]] std::optional<std::array<glm::vec3, 4>> topOf(const std::string& model,
+                                                              glm::vec3 at) const;
   // Draws the booths of the current map's extra toilets while they are on, and none while off or
   // on another map (game::field::Field::extraToiletsHere); call it after each map entry and after
   // the option changes.
   void showExtraToilets();
+  // Draws the map's figures where they are now (game::field::Figures), `alpha` of the way from the
+  // last tick, and where a ridden one can go; call it before each frame.
+  void showFigures(float alpha);
   void submitProps();
   // FieldStage::shownProps, while the scenery is hidden.
   void submitStageProps();
 
 private:
+  using PlacesByModel = std::map<std::string, std::vector<glm::mat4>>;
+  // Draws these, and none of the ones in `last` that are not among them; `last` becomes these.
+  void replaceProps(std::vector<std::string>& last, PlacesByModel shown);
+
   FieldCore& core_;
   TimeOfDayLight& timeOfDayLight_;
   std::map<std::string, PropSet> props_;
   // The models showExtraToilets last drew, emptied the next time.
   std::vector<std::string> extraToiletModels_;
+  // The same for showFigures.
+  std::vector<std::string> figureModels_;
 };
 
 } // namespace dwe::app

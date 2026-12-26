@@ -52,11 +52,13 @@ void CoopPresent::beforeUpdate(PlaySession* play) {
 void CoopPresent::afterUpdate(PlaySession* play) {
   showTags(play);
   showAway(play);
+  ctx_.hud.hold(play->localMenusOpen());
 }
 
 void CoopPresent::noGame() {
   ctx_.hud.showTag({});
   ctx_.hud.showAway({});
+  ctx_.hud.hold(false);
 }
 
 // A tag over each other player: the host's guests; on a guest the host and the other guests of

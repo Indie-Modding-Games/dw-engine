@@ -97,6 +97,10 @@ npc:
     # NPCEntityTickTrackingTamer3 waits 40 frames where it saw the player; ...TrackingTamer4, 80 when going back home.
     chase_wait_frames: 40
     follow_wait_frames: 80
+    # An improvement over the original, where they start running while the arriving player is still held by the fade in:
+    # an enemy that chases or follows notices a player only this long after the map has faded in and the player has
+    # control.
+    arrival_grace_seconds: 0.5
     # look: stops and looks at the player while they are still in the rectangle (NPCEntityTickLookingAtTamer).
     # chase: runs to where it saw them, waits and walks back (NPCEntityTickTrackingTamer and ...3).
     # follow: follows them walking (animation 2) or running (4) while they are in the radius, and comes back (...2 and ...4).

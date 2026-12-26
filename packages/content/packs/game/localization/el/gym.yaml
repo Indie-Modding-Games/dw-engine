@@ -4,3 +4,8 @@ stat.2: "Επίθεση"
 stat.3: "Άμυνα"
 stat.4: "Ταχύτητα"
 stat.5: "Μυαλό"
+# Between two sessions of a batch (the gym_sessions option): the question when the partner needs something (yes trains
+# on), the notice when it cannot train any more, and the line under both. {needs} is what it shows (partner_menu.condition.*).
+batch.ask: "Ο σύντροφός σου χρειάζεται κάτι. Συνέχεια της προπόνησης;"
+batch.stopped: "Η προπόνηση σταματά: ο σύντροφός σου δεν μπορεί άλλο."
+batch.count: "{needs}. Συνεδρίες: {done} από {total}"

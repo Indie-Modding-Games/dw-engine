@@ -9,7 +9,7 @@ constexpr double CareToastSeconds = 3.5;
 } // namespace
 
 void CareToasts::tick(double seconds) {
-  if (seconds_ <= 0.0) {
+  if (covered_ || seconds_ <= 0.0) {
     return;
   }
   seconds_ -= seconds;
@@ -30,7 +30,14 @@ void CareToasts::publish() {
     ui_->setSetting("poop_care.toast.number", static_cast<double>(toast.number));
     ui_->setSetting("poop_care.toast.revision", static_cast<double>(++revision_));
   }
-  ui_->setSetting("poop_care.toast.shown", shown);
+  ui_->setSetting(CareToastShownSetting, shown && !covered_);
+}
+
+void CareToasts::setCovered(bool covered) {
+  if (covered != covered_) {
+    covered_ = covered;
+    publish();
+  }
 }
 
 } // namespace dwe::app

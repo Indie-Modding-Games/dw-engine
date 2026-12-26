@@ -34,6 +34,9 @@ settings: "개발자 설정"
 dev_tools: "개발자 도구: {value}"
 # Free exploration, a developer switch (apps/docs/architecture/script-warps.md).
 exploration: "탐험 바로가기(dev): {value}"
+# The options that the options page does not list, each with its {name} and its {value}.
+options: "추가 설정"
+option: "{name}: {value}"
 on: "켜기"
 off: "끄기"
 # An evolve entry that shares its {name} with the partner form: a map character's copy and a story

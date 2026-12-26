@@ -5,6 +5,8 @@
 #include <algorithm>
 #include <utility>
 
+#include "coop/world/CoopRiders.hpp"
+
 namespace dwe::app {
 
 namespace {
@@ -135,6 +137,7 @@ std::vector<CoopOutgoing> CoopHostWorld::tick(game::field::Field& field, std::ui
   for (CoopOutgoing& moved : tickHostBodies(state_, field, arrivalExit, now)) {
     out.push_back(std::move(moved));
   }
+  shareCoopRiders(state_, field);
   const auto& whereabouts = state_.roaming.whereabouts;
   for (const coop::PlayerRecord& record : authority.players()) {
     const auto where = whereabouts.find(record.id);

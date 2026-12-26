@@ -33,6 +33,9 @@ public:
   // draws, whatever runs the logic, so a battle a script starts before the fade in ends (a story
   // battle right after a map change) still sees the screen come back.
   void tick(float seconds);
+  // Whether the fade in still has frames to go before the one that gives a held player back
+  // control.
+  [[nodiscard]] bool coming() const;
   // Steps the fade in of a free tick; true while it still holds the player.
   bool holdsPlayer(float seconds);
   // How much the fade in or the held shade takes away from the screen, 0 to 1.

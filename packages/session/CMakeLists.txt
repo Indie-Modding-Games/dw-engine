@@ -49,6 +49,7 @@ dwe_add_module(session
         src/SessionVersusSeries.cpp
         src/CurlingAdapter.cpp
         src/ShopJobAdapter.cpp
+        src/CardDecks.cpp
         src/CardDuelAdapter.cpp
         src/CardMarket.cpp
         src/CardMarketExchange.cpp
@@ -78,6 +79,7 @@ dwe_add_module(session
         src/SessionPartnerLead.cpp
         src/SessionProgress.cpp
         src/SessionRuleBook.cpp
+        src/LastSave.cpp
         src/SessionSaves.cpp
         src/SessionWorldClock.cpp
         src/GameSystems.cpp
@@ -155,9 +157,12 @@ dwe_add_module(session
         src/story_orders_field_items.cpp
         src/story_orders_map.cpp
         src/story_orders_partner.cpp
+        src/StoryFacings.cpp
         src/StoryServiceOrders.cpp
         src/StoryPackOrders.cpp
         src/StoryPackState.cpp
+        src/StoryFigures.cpp
+        src/StoryFigureOrders.cpp
         src/StoryReservations.cpp
         src/ResidentChallenges.cpp
         src/SessionStoryProps.cpp

@@ -115,6 +115,7 @@ void PlayController::attach() {
   parts_.core.composition.modules().events.subscribe<StoryLockNoticed>(*this);
   SharedCommands& shared = parts_.core.composition.shared();
   shared.dialog.targets().add(parts_.story.sleepScreen, DialogAnswerOrder::Sleep);
+  shared.dialog.targets().add(parts_.menus.gymScreen.batch(), DialogAnswerOrder::Gym);
   shared.dialog.targets().add(*this, DialogAnswerOrder::Play);
   shared.menu.targets().add(*this, MenuButtonOrder::Play);
   shared.quit.targets().add(*this, QuitOrder::Play);
@@ -125,6 +126,7 @@ void PlayController::detach() {
   parts_.core.composition.modules().events.unsubscribe(*this);
   SharedCommands& shared = parts_.core.composition.shared();
   shared.dialog.targets().remove(parts_.story.sleepScreen);
+  shared.dialog.targets().remove(parts_.menus.gymScreen.batch());
   shared.dialog.targets().remove(*this);
   shared.menu.targets().remove(*this);
   shared.quit.targets().remove(*this);

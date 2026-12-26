@@ -28,7 +28,7 @@ struct PresentedCoopWorld;
 void applyCoopMove(FieldFeature& scene, CoopGuestWorld& guest, bool ownDeath);
 
 // The other players' doors and mechanisms on this game's map (#357), as its own scripts' edits.
-void applyCoopMapEdits(FieldFeature& scene, std::span<const game::coop::WorldEdit> edits);
+void applyCoopMapEdits(FieldFeature& scene, const CoopWorldShare& share);
 
 // A guest draws the other players of the session as the host's snapshot smoothed for this frame
 // shows them (`world`; none before the first): each player and its partner by id, hidden while

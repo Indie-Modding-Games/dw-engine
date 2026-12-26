@@ -50,7 +50,11 @@ void MusicPlayer::play(std::int64_t font, std::int64_t track) {
     return;
   }
   if (font < FirstFont || font > LastFont) {
-    core::logDebug("[port:audio] playMusic (sound.c:753): font {} is not a music font", font);
+    // sound.c: playMusic ignores it. None of the original's scripts asks for one: a pack does.
+    if (failedFonts_.insert(font).second) {
+      core::logWarning("{}",
+                       core::formatMessage(messages::MusicNoSource, font, FirstFont, LastFont));
+    }
     return;
   }
   if (loaded_ && loaded_->font == font && currentTrack_ == track) {

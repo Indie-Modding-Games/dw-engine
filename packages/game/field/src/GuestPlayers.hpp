@@ -34,6 +34,8 @@ struct GuestPlayer {
   scene::Entity entity{};
   FieldInput input;
   bool waitingAtWarp = false;
+  // Still in its arrival's grace on its owner's screen (setArriving).
+  bool arriving = false;
   PlayerWalk walk;
   std::optional<GuestPartner> partner;
   // Where the owner says the body is (drive): placed there instead of walking.
@@ -63,6 +65,8 @@ public:
   // as usual. Nothing undoes it until the player is placed again (placeGuestsNearHost) or driven
   // with nothing. False when there is no such guest.
   bool drive(PlayerId id, std::optional<CharacterState> state);
+  // Whether no enemy notices this guest yet: its owner's game is still letting it into the map.
+  void setArriving(PlayerId id, bool arriving);
   // The same for a guest's partner held by its owner's game (a gym course, a scene); nothing lets
   // it follow again from where it stands. False when that guest has no partner.
   bool drivePartner(PlayerId id, std::optional<CharacterState> state);

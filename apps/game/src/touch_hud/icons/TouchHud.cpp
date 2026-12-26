@@ -192,10 +192,13 @@ void TouchHud::prepare(const TouchFrameStart& frame) {
     return;
   }
   const input::touch::DsLayout& ds = frame.ds.layout();
+  const platform::SafeInsets& safe = frame.safeInsets;
   controls_.frame().setArea(frame.ds.open() ? glm::vec4{0.0F, static_cast<float>(ds.panelTop),
                                                         static_cast<float>(frame.window.width),
                                                         static_cast<float>(ds.panelHeight)}
-                                            : glm::vec4{0.0F});
+                                            : glm::vec4{0.0F},
+                            {static_cast<float>(safe.left), static_cast<float>(safe.top),
+                             static_cast<float>(safe.right), static_cast<float>(safe.bottom)});
   drawer_->setDsLayout(ds);
   checkBattery(*drawer_, batteryCheckedAt_, frame.nowSeconds);
   if (dsFrameDrawer_) {

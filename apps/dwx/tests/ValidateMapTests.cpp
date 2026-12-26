@@ -143,6 +143,10 @@ schemas:
   CHECK(withExit("  target_map: 118\n  target_map_id: null\n").empty());
   CHECK(
       withExit("  target_map: 104\n  target_map_id: \"room08\"\n").contains("name different maps"));
+  // Whose figures it shares, as the engine checks it.
+  files.addFile("packs/my_mod/map/my_mod/meadow/data.yaml",
+                dwe::assets::testing::fixtureMap() + "figures_of: town\n");
+  CHECK(textOf(validateOverBase(files, "packs/my_mod")).contains("a map of another pack"));
 }
 
 TEST_CASE("dwx validate checks a mod's map patch as the game applies it, at the patch's lines") {
@@ -210,4 +214,82 @@ dependencies:
   files.addFile("packs/art/map/town/data.yaml", dwe::assets::testing::fixtureMap());
   CHECK(problems().contains(
       "packs/art/map/town/data.yaml: a map art pack holds only the maps' backgrounds"));
+}
+
+TEST_CASE("dwx validate opens the layers of a map art pack and tells the sprites they leave out") {
+  MemoryFileSystem files;
+  addSchemas(files);
+  addBasePack(files);
+  files.addFile("content/base/map/town/data.yaml", dwe::assets::testing::fixtureMap(R"({
+  sprites: [{tex_x: 0, tex_y: 0, width: 8, height: 8, position: {x: 0, y: 0, z: 0}, clut: -1, transparency: 4}],
+  instances: [
+    {frames: [{sprite: 0, time: 1}], x: 1, y: 2, flag: 0},
+    {frames: [{sprite: 0, time: 1}, {sprite: -2, time: 1}], x: 30, y: 40, flag: 0},
+    {frames: [{sprite: 0, time: 1}], x: 5, y: 6, flag: 1},
+    {frames: [{sprite: 0, time: 1}], x: 7, y: 8, flag: 1}]})"));
+  files.addFile("packs/art/pack.yaml", R"(id: art
+version: 1.0.0
+layer: mods
+api: "1.x"
+name: Art
+style: map_art
+dependencies:
+  - id: base
+    min_version: 1.0.0
+)");
+  const auto validate = [&](std::string_view more) {
+    files.addFile("packs/art/map/town/layers.yaml",
+                  std::format("hours: {{day: {{picture: day}}}}\ncover: {{picture: day, near: 1, "
+                              "far: 9}}\n{}",
+                              more));
+    return validateOverBase(files, "packs/art");
+  };
+  CHECK(textOf(validate("")).contains("day"));
+  addTownPng(files, "packs/art/map/town/layers/day.png", 2);
+  const auto report = validate("");
+  CHECK_MESSAGE(textOf(report).empty(), textOf(report));
+  REQUIRE(report.warnings.size() == 1);
+  CHECK_MESSAGE(
+      report.warnings[0].message.contains(
+          "leaves out 1 still sprites; 1 at 30,40 (2 frames); 2 at 5,6 (hidden at first)"),
+      report.warnings[0].message);
+  const auto kept =
+      validate("keeps: [1, 0]\npieces: [{picture: day, box: [0, 0, 9, 9], depth: 9, object: 2}]\n");
+  REQUIRE(kept.warnings.size() == 1);
+  CHECK(kept.warnings[0].message.contains("0 still sprites; 3 at 7,8 (hidden at first)"));
+  const auto unlit = validate("lights: [{id: one, picture: day, apart: true, on: false}, "
+                              "{id: two, picture: day, apart: true}]\n");
+  REQUIRE(unlit.warnings.size() == 2);
+  CHECK(unlit.warnings[1].message.contains("the light 'one' is apart"));
+  CHECK(textOf(validate("keeps: [4]\n")).contains("the sprite 4, and the map has 4"));
+  files.addFile("packs/art/map/nowhere/layers.yaml", "hours: {day: {picture: day}}\n");
+  CHECK(textOf(validate("")).contains("the layers of no map"));
+}
+
+TEST_CASE("dwx validate reports a map's spawn whose species is not installed") {
+  MemoryFileSystem files;
+  addSchemas(files);
+  files.addFile("content/schemas/map.schema.json",
+                readText(std::format("{}/map.schema.json", DWE_SCHEMA_DIR)));
+  addBasePack(files);
+  files.addFile("packs/my_mod/pack.yaml", R"(id: my_mod
+version: 1.0.0
+layer: mods
+api: "1.x"
+name: My mod
+dependencies:
+  - id: base
+    min_version: 1.0.0
+schemas:
+  map: ["map/*/data"]
+)");
+  const auto withSpawn = [&](std::string_view species) {
+    files.addFile(
+        "packs/my_mod/map/town/data.yaml",
+        dwe::assets::testing::fixtureMap("null", dwe::assets::testing::fixtureNpc(species)));
+    return textOf(validateOverBase(files, "packs/my_mod"));
+  };
+  CHECK_FALSE(withSpawn("species_a").contains("digimon/species_a/model"));
+  const std::string missing = withSpawn("gone");
+  CHECK_MESSAGE(missing.contains("digimon/gone/model"), missing);
 }

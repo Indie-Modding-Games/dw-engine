@@ -64,6 +64,7 @@ banner_shape: |-
   .####...####..##...##.#####..##..##...##..
 charge: "Carrega el cop final!"
 charge_hint: "Prem repetidament"
+prompt.choose: "Triar"
 prompt.command: "Donar l'ordre"
 prompt.bag: "Objectes"
 prompt.cheer: "Animar"

@@ -57,6 +57,7 @@ core::Result<std::shared_ptr<StoryTask>> StoryBattles::startBattle() {
     // No enemy anywhere: a fight that cannot happen ends the section where it stands, as a refused
     // one does, and never sends the player back to the screen before as a flight.
     core::logError("{}", messages::PortBattleNoEnemy);
+    dropSetup();
     return std::make_shared<EndedTask>();
   }
   battle_->startBattle(*battle);
@@ -86,7 +87,7 @@ core::Result<ScriptedBattle> StoryBattles::enemies() {
     if (*scriptId == rules_.noEnemy) {
       continue;
     }
-    const std::int64_t entity = battle_->entityOf(*scriptId).value_or(rules_.noEnemy);
+    const std::int64_t entity = battle_->fighterOf(*scriptId).value_or(rules_.noEnemy);
     core::logDebug("{}",
                    messages::formatMessage(messages::PortBattleEnemy, variable, *scriptId, entity));
     if (auto written = state_->setVariable(variable, entity); !written) {
@@ -137,11 +138,23 @@ void StoryBattles::fightTalkedTo(ScriptedBattle& battle) const {
   }
 }
 
+void StoryBattles::dropSetup() {
+  for (const auto& written : {state_->setTrigger(rules_.fixedFightTrigger, false),
+                              state_->setVariable(rules_.predefinedVariable, 0)}) {
+    if (!written) {
+      core::logError("{}", written.error().message);
+    }
+  }
+}
+
 bool StoryBattles::fixedFight() const {
   return state_->trigger(rules_.fixedFightTrigger).value_or(false);
 }
 
 TaskStep StoryBattles::afterBattle(BattleOutcome outcome) {
+  if (outcome != BattleOutcome::Victory) {
+    dropSetup();
+  }
   if (outcome == BattleOutcome::Refused) {
     core::logInfo("{}", messages::PortBattleRefused);
     return TaskEnded{};

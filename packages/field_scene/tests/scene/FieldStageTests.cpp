@@ -81,3 +81,11 @@ TEST_CASE("a co-op game turns to the world's time of day even past the hour it s
   CHECK(timeOfDayTurn(9, TimeOfDay::Night, schedule, true) == TimeOfDay::Day);
   CHECK_FALSE(timeOfDayTurn(18, TimeOfDay::Dusk, schedule, true));
 }
+
+TEST_CASE("the day's light for the weather follows the clock little by little where the map does") {
+  dwe::app::TimeOfDayLightState light;
+  light.time = dwe::render::TimeOfDay::Dusk;
+  CHECK(dwe::app::daylightOf(light) == doctest::Approx(0.5F));
+  light.gradual = dwe::render::MapDayLight{.hours = {0.9, 0.1, 0.0}};
+  CHECK(dwe::app::daylightOf(light) == doctest::Approx(0.95F));
+}
