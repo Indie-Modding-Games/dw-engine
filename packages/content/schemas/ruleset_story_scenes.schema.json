@@ -38,7 +38,8 @@
         "outcome_variable",
         "predefined_variable",
         "show_name_never",
-        "show_name_variable"
+        "show_name_variable",
+        "tamerless_trigger"
       ],
       "additionalProperties": false,
       "properties": {
@@ -79,6 +80,11 @@
         },
         "fixed_fight_trigger": {
           "description": "While set, the battle cannot be fled and the partner does not walk back.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "tamerless_trigger": {
+          "description": "While set, the partner fights alone: no commands and no items.",
           "type": "integer",
           "minimum": 0
         },

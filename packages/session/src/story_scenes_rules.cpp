@@ -33,7 +33,8 @@ void readBattle(assets::YamlReader& reader, const core::YamlNode& node,
   if (!reader.expectKeys(node, "story_scenes.battle",
                          {"outcome_variable", "predefined_variable", "first_enemy_variable",
                           "enemy_count", "no_enemy", "defeat_section", "counter_max",
-                          "fixed_fight_trigger", "show_name_variable", "show_name_never"})) {
+                          "fixed_fight_trigger", "tamerless_trigger", "show_name_variable",
+                          "show_name_never"})) {
     return;
   }
   battle.outcomeVariable = integerAt(reader, node, "outcome_variable");
@@ -44,6 +45,7 @@ void readBattle(assets::YamlReader& reader, const core::YamlNode& node,
   battle.defeatSection = reader.integer<std::uint16_t>(reader.field(node, "defeat_section"));
   battle.counterMax = integerAt(reader, node, "counter_max");
   battle.fixedFightTrigger = integerAt(reader, node, "fixed_fight_trigger");
+  battle.tamerlessTrigger = integerAt(reader, node, "tamerless_trigger");
   battle.showNameVariable = integerAt(reader, node, "show_name_variable");
   battle.showNameNever = integerAt(reader, node, "show_name_never");
 }

@@ -46,6 +46,8 @@ struct StoryBattleRules {
   // While this trigger is set the fight cannot be fled and the camera does not pan back onto the
   // player after a victory.
   std::int64_t fixedFightTrigger = 0;
+  // While this trigger is set only the partner fights: no commands and no bag.
+  std::int64_t tamerlessTrigger = 0;
   // A fled battle's map change shows no name: the runner's show-name variable is set to never.
   std::int64_t showNameVariable = 0;
   std::int64_t showNameNever = 0;
@@ -58,6 +60,8 @@ struct ScriptedBattle {
   std::vector<std::int64_t> enemies;
   // The fight cannot be fled (btl.c: handleBattleStart, FLEE_DISABLED).
   bool fixedFight = false;
+  // The partner fights alone, without commands or items (battle_setup.c: IS_TAMERLESS_BATTLE).
+  bool tamerless = false;
   // No predefined enemies: the other NPCs on screen may join the touched one (btl.c:
   // handleBattleStart rolls them by the flee table).
   bool joinable = false;
@@ -143,6 +147,7 @@ private:
   TaskStep afterBattle(BattleOutcome outcome);
   TaskStep afterFlight(bool counted);
   [[nodiscard]] bool fixedFight() const;
+  [[nodiscard]] bool tamerless() const;
 
   StoryStatePort* state_;
   StoryBattlePort* battle_;

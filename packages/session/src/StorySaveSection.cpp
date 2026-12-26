@@ -34,7 +34,7 @@ core::Result<core::YamlNode> StorySaveSection::write() const {
       return std::unexpected{written.error()};
     }
   }
-  if (auto cleared = clearFixedFight(saved); !cleared) {
+  if (auto cleared = clearBattleTriggers(saved); !cleared) {
     return std::unexpected{cleared.error()};
   }
   return game::story::toYaml(saved);
@@ -57,7 +57,7 @@ core::Result<void> StorySaveSection::read(const core::YamlNode& state) {
   core::logDebug(
       "[port:story] loadSavegame (main_menu.c:5058): variables 0 to {} read, the rest {}",
       game::story::SavedVariableCount - 1, ResetUnsavedVariablesOnLoad ? "start at 0" : "kept");
-  if (auto cleared = clearFixedFight(*read); !cleared) {
+  if (auto cleared = clearBattleTriggers(*read); !cleared) {
     return std::unexpected{cleared.error()};
   }
   parts_->state = *read;
@@ -72,16 +72,18 @@ core::Result<void> StorySaveSection::readMissing() {
   return {};
 }
 
-core::Result<void> StorySaveSection::clearFixedFight(game::story::StoryState& state) const {
-  if (!fixedFightTrigger_) {
-    return {};
+core::Result<void> StorySaveSection::clearBattleTriggers(game::story::StoryState& state) const {
+  for (const std::int64_t number : battleTriggers_) {
+    const auto trigger = static_cast<std::int32_t>(number);
+    if (!state.trigger(trigger).value_or(false)) {
+      continue;
+    }
+    core::logDebug("{}", formatMessage(messages::BattleTriggerDropped, trigger));
+    if (auto cleared = state.setTrigger(trigger, false); !cleared) {
+      return cleared;
+    }
   }
-  const auto trigger = static_cast<std::int32_t>(*fixedFightTrigger_);
-  if (!state.trigger(trigger).value_or(false)) {
-    return {};
-  }
-  core::logDebug("{}", formatMessage(messages::FixedFightTriggerDropped, trigger));
-  return state.setTrigger(trigger, false);
+  return {};
 }
 
 } // namespace dwe::session

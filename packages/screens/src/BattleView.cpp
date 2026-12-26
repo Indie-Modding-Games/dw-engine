@@ -243,6 +243,10 @@ std::vector<CommandEntry> menuOf(const battle::Battle& battle, const NameKeys& n
   const battle::CommandState& commands = battle.state().commandsOf(own);
   const bool folder = battle.system() == battle::BattleSystemId::Folder;
   std::vector<CommandEntry> menu;
+  // Nobody gives orders in a fight the partner has to win alone (battle_tick.c: handleCommands).
+  if (battle.state().tamerless) {
+    return menu;
+  }
   for (const battle::Command command : commands.menu) {
     menu.push_back({.command = command,
                     .labelKey = folder && battle::folderCommandTextKey(command) !=

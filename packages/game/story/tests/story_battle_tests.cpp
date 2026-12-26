@@ -22,6 +22,7 @@ constexpr std::int64_t Predefined = 250;
 constexpr std::int64_t FirstEnemy = 251;
 constexpr std::int64_t NoEnemy = 255;
 constexpr std::int64_t FixedFight = 1;
+constexpr std::int64_t Tamerless = 2;
 constexpr StoryBattleRules Rules{.outcomeVariable = 255,
                                  .predefinedVariable = Predefined,
                                  .firstEnemyVariable = FirstEnemy,
@@ -30,6 +31,7 @@ constexpr StoryBattleRules Rules{.outcomeVariable = 255,
                                  .defeatSection = 0x4de,
                                  .counterMax = 9999,
                                  .fixedFightTrigger = FixedFight,
+                                 .tamerlessTrigger = Tamerless,
                                  .showNameVariable = 6,
                                  .showNameNever = 2};
 
@@ -136,6 +138,7 @@ struct PredefinedBattle {
 
   void checkSetupDropped() const {
     CHECK_FALSE(state.trigger(FixedFight).value_or(true));
+    CHECK_FALSE(state.trigger(Tamerless).value_or(true));
     CHECK(state.variable(Predefined).value_or(-1) == 0);
   }
 
@@ -220,6 +223,26 @@ TEST_CASE("a story battle whose section does not go on leaves no fixed fight beh
   const PredefinedBattle nobody{9, {{5, 2}}, {}};
   CHECK_FALSE(nobody.battle.started.has_value());
   nobody.checkSetupDropped();
+}
+
+TEST_CASE("trigger 2 asks for a battle the partner fights alone") {
+  const PredefinedBattle usual{6};
+  REQUIRE(usual.battle.started.has_value());
+  CHECK_FALSE(usual.battle.started->tamerless);
+
+  BattleFakeState state;
+  predefine(state, 6);
+  REQUIRE(state.setTrigger(Tamerless, true));
+  FakeBattle battle = bridge();
+  ScreenHistory screens;
+  StoryBattles battles{state, battle, screens, Rules};
+  const auto task = battles.startBattle();
+  REQUIRE(task.has_value());
+  REQUIRE(battle.started.has_value());
+  CHECK(battle.started->tamerless);
+  battle.outcome = BattleOutcome::Defeat;
+  static_cast<void>((*task)->tick());
+  CHECK_FALSE(state.trigger(Tamerless).value_or(true));
 }
 
 TEST_CASE("a victory goes on once the camera has panned back onto the player") {

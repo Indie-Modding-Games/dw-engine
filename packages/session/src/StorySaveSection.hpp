@@ -5,8 +5,9 @@
 #include <StoryState.hpp>
 
 #include <cstdint>
-#include <optional>
 #include <string_view>
+#include <utility>
+#include <vector>
 
 namespace dwe::session {
 
@@ -27,14 +28,16 @@ public:
   // the player did since, and the species the evolution section kept as raised (read before this
   // section) raise their triggers, which is what the original keeps them as.
   core::Result<void> readMissing() override;
-  // Only holds while the script that set it runs: a save neither keeps it nor brings it back.
-  void setFixedFightTrigger(std::int64_t trigger) { fixedFightTrigger_ = trigger; }
+  // Only hold while the script that set them runs: a save neither keeps them nor brings them back.
+  void setBattleTriggers(std::vector<std::int64_t> triggers) {
+    battleTriggers_ = std::move(triggers);
+  }
 
 private:
-  core::Result<void> clearFixedFight(game::story::StoryState& state) const;
+  core::Result<void> clearBattleTriggers(game::story::StoryState& state) const;
 
   StoryParts* parts_;
-  std::optional<std::int64_t> fixedFightTrigger_;
+  std::vector<std::int64_t> battleTriggers_;
 };
 
 } // namespace dwe::session

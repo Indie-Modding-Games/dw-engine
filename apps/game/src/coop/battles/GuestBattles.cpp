@@ -74,6 +74,12 @@ void askForHanded(GuestBattleState& s, PlaySession& play, CoopBattleLink& link) 
   for (const std::int32_t npc : handed->npcs) {
     enemies.push_back(static_cast<std::int16_t>(npc));
   }
+  if (handed->tamerless) {
+    // One partner alone, nobody else fights or helps: the battle is this game's own.
+    s.events->publish(CoopEnemiesRanHere{.enemies = std::move(enemies)});
+    play.runHandedBattleHere();
+    return;
+  }
   coop::BattleAsk ask =
       mirror.ask(play.scene().field().terrain().mapId(), std::move(enemies), handed->fixedFight,
                  handed->predefined, profileOf(play.coopFighter()));
