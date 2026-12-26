@@ -38,8 +38,8 @@ public:
   // true while it is still up.
   bool tickNotice(double frameSeconds, bool showingMovie, ui::UiScreens& ui);
   void tune(const QualityFrame& frame, GraphicsChanger& graphics, ui::Ui& ui,
-            UserSettings& settings, const std::function<void(bool)>& weather) {
-    quality_.tune(frame, graphics, ui, settings, weather);
+            UserSettings& settings, const std::function<void()>& show) {
+    quality_.tune(frame, graphics, ui, settings, show);
   }
 
 private:

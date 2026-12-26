@@ -282,6 +282,43 @@
         }
       }
     },
+    "grit": {
+      "description": "Cracks and ledges that let a little sand or a few stones go now and then, with 10 to 25 seconds between.",
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "falls",
+          "kind"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "$ref": "#/$defs/point"
+          },
+          "falls": {
+            "description": "How far below it lands.",
+            "type": "number",
+            "minimum": 8,
+            "maximum": 400
+          },
+          "width": {
+            "description": "How wide the crack is, 6 when left out.",
+            "type": "number",
+            "minimum": 1,
+            "maximum": 40
+          },
+          "kind": {
+            "enum": [
+              "sand",
+              "pebbles"
+            ]
+          }
+        }
+      }
+    },
     "falling": {
       "description": "How much of the season's petals and leaves fall on this map, 1 when absent.",
       "type": "number",
@@ -595,6 +632,12 @@
           "maximum": 1,
           "description": "Where in its move it starts."
         },
+        "scale": {
+          "type": "number",
+          "minimum": 0.25,
+          "maximum": 4,
+          "description": "Sheet pixels per background pixel. The day picture's when left out."
+        },
         "frames": {
           "type": "integer",
           "minimum": 2,
@@ -611,6 +654,36 @@
           "type": "string",
           "minLength": 1,
           "description": "With a turn whose frames are the directions it looks, clockwise: the name a story patch's faces table gives its degrees by. It turns there and stays, and goes round while there is nothing to face."
+        },
+        "glow": {
+          "type": "boolean",
+          "description": "Has its own light: the hour does not darken it. False when left out."
+        },
+        "rest": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 600
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Seconds a turn is away after each round, from and to: another moment between them each time."
+        },
+        "roam": {
+          "$ref": "#/$defs/pair",
+          "description": "The width and height of the area round its place where each round of a turn starts."
+        },
+        "hours": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "day",
+              "dusk",
+              "night"
+            ]
+          },
+          "description": "The hours it is there. All when left out."
         },
         "trigger": {
           "type": "integer",

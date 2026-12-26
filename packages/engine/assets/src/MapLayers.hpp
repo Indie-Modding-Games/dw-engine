@@ -3,6 +3,7 @@
 #include <CoreError.hpp>
 #include <CoreMath.hpp>
 #include <MapFlows.hpp>
+#include <MapGrit.hpp>
 #include <MapHours.hpp>
 #include <MapJet.hpp>
 #include <MapTie.hpp>
@@ -72,12 +73,14 @@ struct MapPiece {
   glm::vec2 size{0.0F};
   // The top left corner in its sheet; nothing when the sheet lies over the map.
   std::optional<glm::vec2> from{};
+  // Sheet pixels per background pixel; nothing for the ground's.
+  std::optional<float> scale{};
   // The view depth, or the pixel where it touches the floor.
   std::optional<float> depth{};
   std::optional<glm::vec2> foot{};
   MapPieceMove move = MapPieceMove::Still;
   glm::vec2 pivot{0.0F};
-  // Degrees for Swing, pixels for the rest.
+  // Degrees for Swing, pixels for the rest; for a Turn, how far it gets while it goes round once.
   glm::vec2 amount{0.0F};
   // Times a second, and where in its cycle it starts, 0 to 1.
   float speed = 0.0F;
@@ -88,6 +91,13 @@ struct MapPiece {
   // The name the story gives a direction to, for a Turn whose frames are the directions it looks,
   // clockwise; nothing for one that only goes round.
   std::string faces{};
+  // Seconds a Turn is away after each round, from and to; 0, never.
+  glm::vec2 rest{0.0F};
+  // How large the area is round its place where each round of a Turn starts.
+  glm::vec2 roam{0.0F};
+  PerHour<bool> hours{true, true, true};
+  // Has its own light: the hour does not darken it.
+  bool glow = false;
   // Moves only while this trigger of the story is set.
   std::optional<std::int32_t> trigger{};
   // It moves with the sprite it stands for.
@@ -146,6 +156,7 @@ struct MapLayers {
   std::vector<MapPlane> far;
   std::vector<MapPlane> front;
   std::vector<MapPoints> points;
+  std::vector<MapGrit> grit{};
   std::optional<MapWater> water{};
   std::optional<MapFlows> flows{};
   // Which way and how fast the painting of the ground is carried, by pixel, or nothing: red and

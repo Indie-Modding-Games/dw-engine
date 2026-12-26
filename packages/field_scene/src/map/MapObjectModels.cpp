@@ -100,11 +100,12 @@ void MapObjectModels::submitMapObjects() {
     for (const auto& leaf : {object, game::field::MapObjects::otherLeaf(*object)}) {
       if (leaf) {
         const glm::mat4 world = leaf->transform();
-        core_.models->submit(
-            {.model = found->second,
-             .world = world,
-             .joints = {},
-             .tint = timeOfDayLight_.sceneryTint() * groundTint(core_, glm::vec3{world[3]})});
+        const GroundTint ground = groundTint(core_, glm::vec3{world[3]});
+        core_.models->submit({.model = found->second,
+                              .world = world,
+                              .joints = {},
+                              .tint = timeOfDayLight_.sceneryTint() * ground.tint,
+                              .pale = ground.pale});
       }
     }
   }

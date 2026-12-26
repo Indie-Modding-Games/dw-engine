@@ -55,9 +55,13 @@ struct ModelInstance {
   // tint and the light: the original brightening a model's palette (evl.c:
   // EVL_brightenDigimonClut).
   glm::vec3 lift{0.0F};
+  // How much of its hue each texel loses before the tint, 0 to 1: colours seen in a dim light.
+  float pale = 0.0F;
   // Moves every texel coordinate by this many texels of each material's image, the image repeating
   // (the battle effects' UV animations, battle_effect.c: BTL_offsetEFEPrimitiveUVs).
   glm::vec2 texelOffset{0.0F};
+  // How strongly again() draws it a second time, 0 to 1.
+  float again = 0.0F;
   // Draws every material semi-transparent and added to what is behind (B + F), whatever its own
   // blend: a scene making a whole model a glow (endi.c: ENDI_setModelSemiTrans).
   bool additive = false;
@@ -133,9 +137,6 @@ public:
   // after draw with them. Call it between frames, before submitting.
   void pollTextures();
 
-  // How many joint matrices an instance of the model takes (0 for a handle that is not live).
-  [[nodiscard]] std::size_t jointCount(ModelHandle model) const;
-
   void setCamera(const Camera& camera);
   void setLighting(const ModelLighting& lighting);
   [[nodiscard]] const ModelLighting& lighting() const;
@@ -150,6 +151,10 @@ public:
   // The drawers for FrameDesc::scene, opaque first.
   [[nodiscard]] Drawer& opaque();
   [[nodiscard]] Drawer& translucent();
+  // Optional, after something drawn over the models without depth (a mist): the opaque primitives
+  // of the instances that ask for it once more, blended by ModelInstance::again, so that they stay
+  // readable where nothing solid hides them.
+  [[nodiscard]] Drawer& again();
 
 private:
   explicit ModelRenderer(std::unique_ptr<ModelParts> parts);

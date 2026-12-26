@@ -10,7 +10,9 @@
 #include <array>
 #include <cmath>
 #include <cstddef>
+#include <set>
 #include <span>
+#include <vector>
 
 using dwe::assets::MapLampLight;
 using dwe::assets::MapPiece;
@@ -90,6 +92,50 @@ TEST_CASE("a turning piece goes through its frames and round to the first") {
   CHECK(last.nextOpacity == doctest::Approx(0.5F));
   wheel.speed = 0.0F;
   CHECK(turnFrame(wheel, 100.0).nextOpacity == 0.0F);
+}
+
+TEST_CASE("a piece that rests comes back after another while and at another place each time") {
+  MapPiece bat = leaf(MapPieceMove::Turn);
+  bat.frames = 8;
+  bat.speed = 0.5F;
+  bat.amount = {30.0F, 0.0F};
+  bat.rest = {3.0F, 9.0F};
+  bat.roam = {40.0F, 20.0F};
+  std::vector<double> gaps;
+  std::set<float> starts;
+  double left = 0.0;
+  bool there = false;
+  for (int step = 0; step < 20000; ++step) {
+    const double seconds = step * 0.02;
+    const bool now = roundOf(bat, seconds).age >= 0.0;
+    const float x = movedPixel(bat, bat.position, seconds).x;
+    if (now) {
+      CHECK(std::abs(x - bat.position.x) <= reachOf(bat));
+    }
+    if (now && !there && left > 0.0) {
+      gaps.push_back(seconds - left);
+      starts.insert(std::round(x));
+    }
+    left = there && !now ? seconds : left;
+    there = now;
+  }
+  REQUIRE(gaps.size() > 20);
+  CHECK(std::ranges::min(gaps) >= 2.9);
+  CHECK(std::ranges::max(gaps) <= 9.1);
+  CHECK(std::ranges::max(gaps) - std::ranges::min(gaps) > 2.0);
+  CHECK(starts.size() > 10);
+}
+
+TEST_CASE("a piece of the night is there as far as it is night, and not in a map at rest") {
+  using Hours = dwe::assets::PerHour<float>;
+  MapPiece moths = leaf(MapPieceMove::Turn);
+  CHECK(presenceOf(moths, Hours{1.0F, 0.0F, 0.0F}, 1.0, false) == 1.0F);
+  moths.hours = {false, false, true};
+  CHECK(presenceOf(moths, Hours{1.0F, 0.0F, 0.0F}, 1.0, true) == 0.0F);
+  CHECK(presenceOf(moths, Hours{0.0F, 0.75F, 0.25F}, 1.0, true) == 0.25F);
+  CHECK(presenceOf(moths, Hours{0.0F, 0.0F, 1.0F}, 1.0, false) == 0.0F);
+  moths.move = MapPieceMove::Still;
+  CHECK(presenceOf(moths, Hours{0.0F, 0.0F, 1.0F}, 1.0, false) == 1.0F);
 }
 
 TEST_CASE("a piece that faces a place shows one direction alone, the nearest") {

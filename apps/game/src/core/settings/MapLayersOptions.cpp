@@ -6,7 +6,8 @@ namespace dwe::app {
 
 render::MapLayersLook mapLayersLook(const MapSettings& settings) {
   return {.living = settings.livingMaps.value_or(true),
-          .cameraDepth = settings.cameraDepth.value_or(true)};
+          .cameraDepth = settings.cameraDepth.value_or(true),
+          .flow = settings.livingMaps.has_value() || settings.flowDefault};
 }
 
 void MapLayersOptions::publish() {

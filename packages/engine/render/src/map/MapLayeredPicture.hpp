@@ -52,7 +52,7 @@ public:
   [[nodiscard]] bool flowing() const {
     return (scene_.water.loaded() || !scene_.flows.boxes().all().empty() ||
             !scene_.falls.boxes().all().empty() || scene_.current.loaded()) &&
-           living_->look.living;
+           living_->look.living && living_->look.flow;
   }
   bool drawWater(DrawContext& context, std::span<const LayeredRegion> regions);
   // Draws what covers the characters, and the pieces, after them.
@@ -62,13 +62,19 @@ public:
   void drawFront(DrawContext& context, const MapCamera& camera, float shade);
 
 private:
+  // How long the map has moved, and its ground.
+  struct Moved {
+    double seconds = 0.0;
+    double ground = 0.0;
+  };
+
   MapLiving* living_;
   MapLayeredPipelines pipelines_;
   MapLayeredScene scene_;
   MapLayeredQuads quads_;
   LayeredPush shown_;
   PlaneView view_;
-  double seconds_ = 0.0;
+  Moved moved_;
   bool flowed_ = false;
 };
 

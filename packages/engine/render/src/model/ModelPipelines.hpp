@@ -38,7 +38,10 @@ public:
       : commands_(&commands), pipelines_(&pipelines), frameAddress_(frameAddress), smooth_(smooth) {
   }
 
+  // Blended as its material asks, or as the instance does.
   void record(const GpuModel& model, const PreparedModel& instance, const GpuPrimitive& primitive);
+  void record(const GpuModel& model, const PreparedModel& instance, const GpuPrimitive& primitive,
+              const MaterialBlend& blend);
 
 private:
   rhi::CommandList* commands_;

@@ -87,6 +87,19 @@ TEST_CASE("a square gets the waves that are there") {
   CHECK(frontDistance(MapWaterKind::Sea, front, 25.0F, 0.0F, 1.0F) > 1.0F);
 }
 
+TEST_CASE("the mark of a wave stays in every square it reached until it is dry") {
+  for (const MapWaterKind kind : {MapWaterKind::Sea, MapWaterKind::Lake}) {
+    const float dry = kind == MapWaterKind::Sea ? 19.0F : 11.0F;
+    for (std::int64_t number = 0; number < 40; ++number) {
+      const WaterFront front = frontOf({.kind = kind, .seed = 3}, number);
+      // The shader's edge goes this far where its noises are at their highest.
+      const float edge = front.reach * 1.8F;
+      CHECK(frontDistance(kind, front, 4.0F, edge - 0.1F, edge + 1.0F) < 1.0F);
+      CHECK(frontDistance(kind, front, dry, edge - 0.1F, edge + 1.0F) < 1.0F);
+    }
+  }
+}
+
 TEST_CASE("no square ever has more waves than it can be given") {
   for (const MapWaterKind kind : {MapWaterKind::Sea, MapWaterKind::Lake}) {
     const MapWater water{.kind = kind, .seed = 3};

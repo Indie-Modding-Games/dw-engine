@@ -59,4 +59,8 @@ private:
 // brighter in the dark.
 [[nodiscard]] glm::vec3 modelLight(glm::vec3 ground, float fighting = 0.0F);
 
+// How much of its hue a model loses in that light, 0 by day (ModelInstance::pale): a pure yellow
+// has no blue to give back, and would stay as bright and warm at night as by day.
+[[nodiscard]] float modelPaleness(glm::vec3 modelLight);
+
 } // namespace dwe::render

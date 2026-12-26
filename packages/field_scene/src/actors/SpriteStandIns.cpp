@@ -153,11 +153,12 @@ void SpriteStandIns::drawSpriteCharacters(double animationSeconds) {
                                         glm::vec3{0.0F, 1.0F, 0.0F});
     const std::optional<float> additive = standIn.character.additive;
     const glm::vec4 strength{glm::vec3{additive.value_or(1.0F)}, 1.0F};
+    const GroundTint ground = additive ? GroundTint{} : groundTint(core_, place->feet);
     core_.models->submit({.model = actor.handle,
                           .world = world,
                           .joints = actorPoses_.drawnJoints(actor),
-                          .tint = timeOfDayLight_.sceneryTint() * strength *
-                                  (additive ? glm::vec4{1.0F} : groundTint(core_, place->feet)),
+                          .tint = timeOfDayLight_.sceneryTint() * strength * ground.tint,
+                          .pale = ground.pale,
                           .additive = additive.has_value()});
   }
 }

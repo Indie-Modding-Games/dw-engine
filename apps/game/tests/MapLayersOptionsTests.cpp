@@ -1,6 +1,7 @@
 #include <doctest/doctest.h>
 
 #include <optional>
+#include <string>
 
 #include "core/settings/MapLayersOptions.hpp"
 #include "core/settings/UserSettings.hpp"
@@ -15,6 +16,19 @@ TEST_CASE("Living maps and the camera's depth are on unless the player turned th
   const auto flat = parseUserSettings("camera_depth: false\n");
   REQUIRE(flat.has_value());
   CHECK(mapLayersLook(flat->maps) == render::MapLayersLook{.living = true, .cameraDepth = false});
+}
+
+TEST_CASE("A slow processor stops the water unless the player chose living maps") {
+  MapSettings slow{.flowDefault = false};
+  CHECK(mapLayersLook(slow) ==
+        render::MapLayersLook{.living = true, .cameraDepth = true, .flow = false});
+  slow.livingMaps = true;
+  CHECK(mapLayersLook(slow) == render::MapLayersLook{});
+  UserSettings settings;
+  settings.maps.flowDefault = false;
+  const auto text = formatUserSettings(settings);
+  REQUIRE(text.has_value());
+  CHECK(text->find("living_maps") == std::string::npos);
 }
 
 TEST_CASE("Each choice about the map's layers is saved on its own") {

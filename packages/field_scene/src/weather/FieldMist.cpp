@@ -94,7 +94,11 @@ namespace {
 constexpr glm::vec2 Screen{MistLayers::ScreenWidth, MistLayers::ScreenHeight};
 // The texels a quad spans: u 0 to 0xff of the page's 256, v 0 to 0xc8 of the picture's 200 rows.
 constexpr glm::vec2 UvSpan{static_cast<float>(MistLayers::TexelsWide) / 256.0F, 1.0F};
+constexpr glm::vec2 SoftUvSpan{1.0F, 1.0F};
 constexpr float Tint = 128.0F;
+// What grey air is multiplied by in the light of the day and of the night.
+constexpr glm::vec3 DayAir{1.03F, 1.0F, 0.94F};
+constexpr glm::vec3 NightAir{0.13F, 0.19F, 0.30F};
 
 struct MistLayerLook {
   rhi::TextureId texture;
@@ -102,6 +106,8 @@ struct MistLayerLook {
   bool mirrored = false;
   float tint = 0.0F;
   float strength = 0.0F;
+  bool soft = false;
+  MistShare share{};
 };
 
 // The first left (or top) edge of a repetition at or before `from`, `phase` being one of them.
@@ -117,20 +123,31 @@ void addMistQuad(std::vector<ScenePrim>& prims, const MistLayerLook& look, glm::
   if (to.x <= from.x || to.y <= from.y) {
     return;
   }
-  glm::vec2 uvFrom = (from - corner) / Screen * UvSpan;
-  glm::vec2 uvTo = (to - corner) / Screen * UvSpan;
+  const glm::vec2 span = look.soft ? SoftUvSpan : UvSpan;
+  glm::vec2 uvFrom = (from - corner) / Screen * span;
+  glm::vec2 uvTo = (to - corner) / Screen * span;
   if (look.mirrored) {
     // The front layer's left corners read u 0xff and its right ones u 0.
-    uvFrom.x = UvSpan.x - uvFrom.x;
-    uvTo.x = UvSpan.x - uvTo.x;
+    uvFrom.x = span.x - uvFrom.x;
+    uvTo.x = span.x - uvTo.x;
   }
   ScenePrim prim{.shape = ScenePrim::Shape::Quad,
-                 .color = glm::vec4{glm::vec3{look.tint / Tint}, look.strength},
                  .texture = look.texture,
                  .blend = ScenePrimBlend::Additive,
-                 .stpMask = true};
+                 .stpMask = true,
+                 .sampler =
+                     look.soft ? rhi::SamplerKind::LinearRepeat : rhi::SamplerKind::NearestClamp};
   setQuadCorners(prim, glm::vec4{0.0F, 0.0F, 0.0F, 1.0F}, from, to, uvFrom, uvTo);
-  prims.push_back(prim);
+  const glm::vec3 light{look.tint / Tint};
+  if (look.share.added != glm::vec3{0.0F}) {
+    prim.color = glm::vec4{light * look.share.added, look.strength};
+    prims.push_back(prim);
+  }
+  if (look.share.screen != glm::vec3{0.0F}) {
+    prim.color = glm::vec4{light * look.share.screen * look.strength, 1.0F};
+    prim.blend = ScenePrimBlend::Screen;
+    prims.push_back(prim);
+  }
 }
 
 void addMistLayer(std::vector<ScenePrim>& prims, const MistLayerLook& look, float topPhase,
@@ -145,6 +162,11 @@ void addMistLayer(std::vector<ScenePrim>& prims, const MistLayerLook& look, floa
 }
 
 } // namespace
+
+MistShare mistShare(float grey, float night) {
+  return {.added = glm::vec3{1.0F - grey} + (NightAir * grey * night),
+          .screen = DayAir * grey * (1.0F - night)};
+}
 
 std::vector<ScenePrim> mistPrims(const MistLayers& layers, const MistTextures& textures,
                                  glm::vec2 shift, glm::vec2 areaMin, glm::vec2 areaMax) {
@@ -163,7 +185,9 @@ std::vector<ScenePrim> mistPrims(const MistLayers& layers, const MistTextures& t
                   .leftPhase = right - Screen.x,
                   .mirrored = true,
                   .tint = MistLayers::FrontTint,
-                  .strength = Whole},
+                  .strength = Whole,
+                  .soft = textures.soft,
+                  .share = textures.frontShare},
                  topPhase, areaMin, areaMax);
   }
   if (textures.back) {
@@ -172,7 +196,9 @@ std::vector<ScenePrim> mistPrims(const MistLayers& layers, const MistTextures& t
                   .leftPhase = static_cast<float>(layers.backX()[0]) + shift.x,
                   .mirrored = false,
                   .tint = MistLayers::BackTint,
-                  .strength = Quarter},
+                  .strength = Quarter,
+                  .soft = textures.soft,
+                  .share = textures.backShare},
                  topPhase, areaMin, areaMax);
   }
   return prims;

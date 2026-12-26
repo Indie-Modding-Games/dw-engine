@@ -145,11 +145,12 @@ void submitModels(FieldCore& core, FieldCast& cast, FieldParts& parts, double an
     poses.submit(*cast.playerActor, alpha,
                  {.scale = stage.playerScale,
                   .tint = tint * glm::vec4{glm::vec3{stage.playerFade}, 1.0F},
-                  .additive = stage.playerAdditive});
+                  .additive = stage.playerAdditive,
+                  .overMist = true});
   }
   for (const auto& [id, body] : cast.coopBodies) {
     if (body.shown && body.player && stage.showsOtherPlayers()) {
-      poses.submit(*body.player, alpha, {.tint = tint});
+      poses.submit(*body.player, alpha, {.tint = tint, .overMist = true});
     }
   }
   submitMapCharacters(core, cast, parts, animationSeconds, alpha);
@@ -160,18 +161,36 @@ void submitModels(FieldCore& core, FieldCast& cast, FieldParts& parts, double an
     poses.submit(*cast.partnerActor, alpha,
                  {.scale = stage.partnerScale * parts.actors.speciesModelsState.partnerSpeciesScale,
                   .lift = stage.partnerLift,
-                  .hiddenBones = stage.partnerHiddenBones});
+                  .hiddenBones = stage.partnerHiddenBones,
+                  .overMist = true});
   }
   for (const auto& [id, body] : cast.coopBodies) {
     const CoopPartner& remote = body.partner;
     if (remote.shown && remote.actor && stage.showsOtherPlayers()) {
-      poses.submit(*remote.actor, alpha, {.scale = glm::vec3{remote.scale}, .tint = tint});
+      poses.submit(*remote.actor, alpha,
+                   {.scale = glm::vec3{remote.scale}, .tint = tint, .overMist = true});
     }
   }
 }
 
+// The mist, before the models: how strongly some show over it is how they are submitted. A finished
+// map's goes to its own drawer; what is left for drawPrims is the original's.
+std::vector<ScenePrim> drawMist(FieldCore& core, FieldLook& look, double frameSeconds,
+                                bool sceneryStill) {
+  MistDrawn mist = core.mapRenderer->hasMap()
+                       ? look.mistLayer.advanceMist(frameSeconds, sceneryStill)
+                       : MistDrawn{};
+  core.frame.shownOverMist = mist.shownOver;
+  std::vector<ScenePrim> under;
+  if (core.map.images.finished) {
+    std::swap(under, mist.prims);
+  }
+  core.mistDrawer->set(std::move(under), core.mapRenderer->camera().scale());
+  return std::move(mist.prims);
+}
+
 // The scene's primitives: the stage's, the effects', the battle's, the story's and the mist.
-void drawPrims(FieldCore& core, FieldParts& parts, double frameSeconds, bool sceneryStill) {
+void drawPrims(FieldCore& core, FieldParts& parts, std::vector<ScenePrim> mist) {
   std::vector<ScenePrim> prims = core.stage.prims;
   const auto& hits = parts.battle.battleVisualsState.hitParticles;
   if (!core.stage.camera &&
@@ -188,7 +207,7 @@ void drawPrims(FieldCore& core, FieldParts& parts, double frameSeconds, bool sce
     prims.insert(prims.end(), story.minigamePrims.begin(), story.minigamePrims.end());
     // The mist (ordering-table entry 20) in front of the map's characters and effects, behind the
     // story's screen primitives (the shake's square, entry 9).
-    parts.look.mistLayer.addMist(prims, frameSeconds, sceneryStill);
+    std::ranges::move(mist, std::back_inserter(prims));
     prims.insert(prims.end(), story.storyScreenPrims.begin(), story.storyScreenPrims.end());
   }
   core.primDrawer->set(std::move(prims), core.mapRenderer->camera().scale());
@@ -285,12 +304,13 @@ void FieldScene::update(double frameSeconds, float alpha, FieldClock clock) {
   animateCast(cast_, parts.actors, frameSeconds, animationSeconds, clock == FieldClock::MenuRest);
   core_.models->pollTextures();
   core_.models->clear();
+  std::vector<ScenePrim> mist = drawMist(core_, parts.look, frameSeconds, sceneryStill);
   submitModels(core_, cast_, parts, animationSeconds, alpha);
   if (!paused) {
     parts.overlays.fx.advanceObjectSmoke(frameSeconds);
   }
   core_.mapRenderer->colors().setShade(1.0F - core_.stage.sceneryDarkness);
-  drawPrims(core_, parts, frameSeconds, sceneryStill);
+  drawPrims(core_, parts, std::move(mist));
   pointCamera(core_, cast_, parts.view, alpha, frameSeconds, sceneryStill,
               framedPartner(core_, cast_, parts, alpha));
   parts.look.weather.updateWeather(frameSeconds, sceneryStill);

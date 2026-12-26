@@ -203,7 +203,8 @@ glm::vec3 lavaColour(double heat) {
                      : glm::mix(Glowing, Hot, (part * 2.0F) - 1.0F);
 }
 
-// One gob of lava, a streak of its own light; some have grown a crust that hides what is behind.
+// One gob of lava, a streak that only adds its own light: over bright lava anything else has a dark
+// rim.
 void addGob(std::vector<LayeredPoint>& lava, const JetWay& way, int thread, int gob,
             double seconds) {
   const int slot = (thread * 32) + gob;
@@ -222,17 +223,11 @@ void addGob(std::vector<LayeredPoint>& lava, const JetWay& way, int thread, int 
   const glm::dvec2 along = way.at(thread, born, age + 0.05).pixel - now.pixel;
   const double wide = 0.8 + (1.6 * own(DropWidth) * own(DropWidth));
   const double heat = 1.1 - (now.done * (0.8 + (0.5 * own(DropOpacity))));
-  LayeredPoint point{.pixel = now.pixel + aside,
-                     .half = {wide + (0.75 * glm::length(along)), wide},
-                     .angle = static_cast<float>(std::atan2(along.y, along.x)),
-                     .opacity = static_cast<float>(std::min((1.0 - now.done) * 10.0, 1.0))};
-  if (own(SplashWay) < 0.3 * now.done) {
-    point.colour = glm::vec4{lavaColour(heat - 0.45), 1.0F};
-    lava.push_back(point);
-    point.half *= 0.7F;
-  }
-  point.colour = glm::vec4{lavaColour(heat), 0.0F};
-  lava.push_back(point);
+  lava.push_back({.pixel = now.pixel + aside,
+                  .half = {wide + (0.75 * glm::length(along)), wide},
+                  .angle = static_cast<float>(std::atan2(along.y, along.x)),
+                  .opacity = static_cast<float>(std::min((1.0 - now.done) * 10.0, 1.0)),
+                  .colour = glm::vec4{lavaColour(heat), 0.0F}});
 }
 
 // The mass that wells up at the nozzle, before it comes apart.

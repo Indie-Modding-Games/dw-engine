@@ -23,7 +23,8 @@ private:
 };
 
 // The field's drawers in the order the app draws them: background, ground, models (opaque), map
-// depth layers, models (translucent), the weather and the scene's primitives.
+// depth layers, models (translucent), the weather, the mist with whoever shows through it and the
+// scene's primitives.
 class FieldDrawers {
 public:
   explicit FieldDrawers(FieldCore& core) : core_(core), cameraSync_(core) {}
@@ -40,7 +41,7 @@ private:
 
   FieldCore& core_;
   CameraSync cameraSync_;
-  std::array<render::Drawer*, 9> drawers_{};
+  std::array<render::Drawer*, 11> drawers_{};
   // The drawers while a scene hides the scenery: the models and the scene's primitives only.
   std::array<render::Drawer*, 4> stageDrawers_{};
 };

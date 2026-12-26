@@ -15,7 +15,7 @@
 namespace dwe::render {
 
 // The pieces of a ModelRenderer, wired together: the models, their textures, the frame's instances
-// and the two drawers.
+// and the three drawers.
 struct ModelParts {
   ModelParts(Renderer& renderer, std::shared_ptr<const ModelPipelines> pipelines)
       : renderer(renderer), pipelines(std::move(pipelines)), textures(renderer),
@@ -26,7 +26,11 @@ struct ModelParts {
         translucent({.models = models,
                      .frame = frame,
                      .textures = textures,
-                     .pipelines = *this->pipelines}) {}
+                     .pipelines = *this->pipelines}),
+        again({.models = models,
+               .frame = frame,
+               .textures = textures,
+               .pipelines = *this->pipelines}) {}
 
   Renderer& renderer;
   std::shared_ptr<const ModelPipelines> pipelines;
@@ -35,6 +39,7 @@ struct ModelParts {
   ModelFrame frame;
   ModelOpaqueDrawer opaque;
   ModelTranslucentDrawer translucent;
+  ModelAgainDrawer again;
 };
 
 } // namespace dwe::render

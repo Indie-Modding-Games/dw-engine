@@ -116,11 +116,6 @@ void ModelRenderer::pollTextures() {
   parts_->textures.poll(parts_->models);
 }
 
-std::size_t ModelRenderer::jointCount(ModelHandle model) const {
-  const GpuModel* gpu = parts_->models.find(model);
-  return gpu != nullptr ? gpu->restJoints.size() : 0;
-}
-
 void ModelRenderer::setCamera(const Camera& camera) {
   parts_->frame.setCamera(camera);
 }
@@ -152,6 +147,10 @@ Drawer& ModelRenderer::opaque() {
 
 Drawer& ModelRenderer::translucent() {
   return parts_->translucent;
+}
+
+Drawer& ModelRenderer::again() {
+  return parts_->again;
 }
 
 } // namespace dwe::render

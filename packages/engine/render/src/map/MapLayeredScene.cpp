@@ -22,6 +22,7 @@ core::Result<void> MapLayeredScene::load(const assets::MapLayerImages& images,
   far.load(layers.far, textures, images);
   front.load(layers.front, textures, images);
   points.load(layers.points);
+  grit.load(images, camera);
   clouds.load(images, textures);
   current.load(images, textures);
   water.load(images, shore, textures, camera);
@@ -39,6 +40,7 @@ void MapLayeredScene::release() {
   far.release();
   front.release();
   points.release();
+  grit.release();
   current.release();
   water.release();
   flows.release();

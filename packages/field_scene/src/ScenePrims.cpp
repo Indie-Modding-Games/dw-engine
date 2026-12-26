@@ -68,13 +68,14 @@ core::Result<std::unique_ptr<ScenePrimDrawer>> ScenePrimDrawer::create(render::R
          .name = "scene prims"},
         render::Pass::Scene);
   };
-  auto pipelines = makeBlendPipelines(
-      make, {rhi::BlendMode::Alpha, rhi::BlendMode::Additive, rhi::BlendMode::Subtractive});
+  auto pipelines = makeBlendPipelines(make, {rhi::BlendMode::Alpha, rhi::BlendMode::Additive,
+                                             rhi::BlendMode::Subtractive, rhi::BlendMode::Screen});
   if (!pipelines) {
     return std::unexpected{pipelines.error()};
   }
-  return std::unique_ptr<ScenePrimDrawer>{new ScenePrimDrawer{
-      std::move(pipelines->at(0)), std::move(pipelines->at(1)), std::move(pipelines->at(2))}};
+  return std::unique_ptr<ScenePrimDrawer>{
+      new ScenePrimDrawer{std::move(pipelines->at(0)), std::move(pipelines->at(1)),
+                          std::move(pipelines->at(2)), std::move(pipelines->at(3))}};
 }
 
 void ScenePrimDrawer::set(std::vector<ScenePrim> prims, float pixelScale) {
@@ -101,7 +102,7 @@ ScenePrimDrawer::triangles(const std::vector<ScenePrim>& prims, float pixelScale
       continue;
     }
     const glm::uvec2 texture{prim.texture.index,
-                             static_cast<std::uint32_t>(rhi::SamplerKind::NearestClamp) |
+                             static_cast<std::uint32_t>(prim.sampler) |
                                  (static_cast<std::uint32_t>(filter) << FilterShift)};
     const auto vertex = [&](const ScenePrimCorner& corner, glm::vec2 offset) {
       glm::vec4 position = corner.clip;
@@ -166,6 +167,9 @@ void ScenePrimDrawer::draw(render::DrawContext& context) {
       break;
     case ScenePrimBlend::Subtractive:
       commands.bindPipeline(subtractive_);
+      break;
+    case ScenePrimBlend::Screen:
+      commands.bindPipeline(screen_);
       break;
     }
     commands.draw(count, first);

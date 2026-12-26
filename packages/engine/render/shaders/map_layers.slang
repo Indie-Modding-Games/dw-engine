@@ -47,6 +47,8 @@ static const uint LayerPoint = 16;
 // The shadows of the clouds: the first picture is the noise of the water, the second the map's ground, and `row` how far
 // the clouds have gone.
 static const uint LayerCloud = 32;
+// Has its own light: one picture, the same at every hour.
+static const uint LayerGlow = 64;
 // How much of a front plane is left right over the player, and from where on it grows back.
 static const float ClearLeast = 0.2;
 static const float ClearFrom = 0.45;
@@ -110,7 +112,8 @@ float4 fragmentMain(VertexOut input) : SV_Target {
         return float4(0.0);
     }
     const float2 place = saturate(input.place);
-    float4 colour = hoursColour(input.pictures.xyz, uv, input.part, repeats, place);
+    float4 colour = (flags & LayerGlow) != 0 ? sampleCrisp(input.pictures.x, uv, input.part, repeats)
+                                             : hoursColour(input.pictures.xyz, uv, input.part, repeats, place);
     if ((flags & LayerLit) != 0 && colour.a > 0.0) {
         colour.rgb = withLamps(saturate(colour.rgb / colour.a), place) * colour.a;
     }

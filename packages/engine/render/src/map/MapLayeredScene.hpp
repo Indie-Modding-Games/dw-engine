@@ -13,6 +13,7 @@
 #include <map/MapLayeredCurrent.hpp>
 #include <map/MapLayeredFalls.hpp>
 #include <map/MapLayeredFlows.hpp>
+#include <map/MapLayeredGrit.hpp>
 #include <map/MapLayeredLight.hpp>
 #include <map/MapLayeredPieces.hpp>
 #include <map/MapLayeredPlanes.hpp>
@@ -40,6 +41,7 @@ struct MapLayeredScene {
   MapLayeredPlanes far;
   MapLayeredPlanes front;
   MapLayeredPoints points;
+  MapLayeredGrit grit;
   CloudShadows clouds;
   MapLayeredCurrent current;
   MapLayeredWater water;

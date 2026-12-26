@@ -125,11 +125,15 @@ const rhi::GraphicsPipeline& ModelPipelines::of(const MaterialBlend& blend,
 
 void ModelRecorder::record(const GpuModel& model, const PreparedModel& instance,
                            const GpuPrimitive& primitive) {
+  constexpr MaterialBlend Added{
+      .mode = rhi::BlendMode::Additive, .alpha = 1.0F, .translucent = true};
+  record(model, instance, primitive,
+         instance.additive ? Added : model.materials[primitive.material].blend);
+}
+
+void ModelRecorder::record(const GpuModel& model, const PreparedModel& instance,
+                           const GpuPrimitive& primitive, const MaterialBlend& blend) {
   const GpuMaterial& material = model.materials[primitive.material];
-  const MaterialBlend blend =
-      instance.additive
-          ? MaterialBlend{.mode = rhi::BlendMode::Additive, .alpha = 1.0F, .translucent = true}
-          : material.blend;
   const rhi::GraphicsPipeline& wanted = pipelines_->of(blend, material.doubleSided);
   if (bound_ != &wanted) {
     commands_->bindPipeline(wanted);
@@ -144,7 +148,7 @@ void ModelRecorder::record(const GpuModel& model, const PreparedModel& instance,
                                      .flags = material.flags | (smooth_ ? ModelFlagSmooth : 0U),
                                      .alphaCutoff = material.alphaCutoff,
                                      .blendAlpha = blend.alpha,
-                                     .lift = glm::vec4{instance.lift, 0.0F},
+                                     .lift = glm::vec4{instance.lift, instance.pale},
                                      .uvOffset = instance.texelOffset / material.texels});
   commands_->drawIndexed(primitive.indexCount, primitive.firstIndex, primitive.vertexOffset);
 }

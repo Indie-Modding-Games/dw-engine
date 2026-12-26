@@ -14,7 +14,7 @@ namespace dwe::render {
 namespace {
 
 constexpr std::uint32_t Columns = 64;
-constexpr std::size_t BytesPerPixel = 4;
+constexpr std::size_t LampPixelBytes = 4;
 // How bright a lamp's cell is, of the brightest there is, and of the cells round it: what a lamp
 // lights is as bright as it, but wide.
 constexpr float LampLeast = 0.12F;
@@ -52,7 +52,7 @@ Cells cellsOf(const assets::Image& lamps, std::uint32_t rows) {
   for (std::size_t y = 0; y < lamps.height; ++y) {
     const std::size_t row = (y * rows / lamps.height) * Columns;
     for (std::size_t x = 0; x < lamps.width; ++x) {
-      const std::size_t at = ((y * lamps.width) + x) * BytesPerPixel;
+      const std::size_t at = ((y * lamps.width) + x) * LampPixelBytes;
       int sum = 0;
       for (std::size_t channel = 0; channel < 3; ++channel) {
         sum += std::to_integer<int>(lamps.pixels[at + channel]);
@@ -104,7 +104,7 @@ assets::Image lampMoments(const std::array<const assets::Image*, assets::MaxLamp
   assets::Image moments{.width = Columns,
                         .height = rows,
                         .pixels =
-                            std::vector<std::byte>(std::size_t{Columns} * rows * BytesPerPixel)};
+                            std::vector<std::byte>(std::size_t{Columns} * rows * LampPixelBytes)};
   std::size_t before = 0;
   for (std::size_t group = 0; group < groups.size(); ++group) {
     if (groups[group] == nullptr) {
@@ -114,7 +114,7 @@ assets::Image lampMoments(const std::array<const assets::Image*, assets::MaxLamp
     for (std::size_t cell = 0; !lamps.empty() && cell < std::size_t{Columns} * rows; ++cell) {
       const auto nearest = std::ranges::min_element(
           lamps, {}, [&](glm::vec2 lamp) { return glm::distance(lamp, Cells::placeOf(cell)); });
-      moments.pixels[(cell * BytesPerPixel) + group] =
+      moments.pixels[(cell * LampPixelBytes) + group] =
           momentOf(before + static_cast<std::size_t>(nearest - lamps.begin()));
     }
     before += lamps.size();

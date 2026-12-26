@@ -36,6 +36,8 @@ struct FieldCore {
   std::unique_ptr<render::MapRenderer> mapRenderer;
   std::unique_ptr<render::ModelRenderer> models;
   std::unique_ptr<ScenePrimDrawer> primDrawer;
+  // A finished map's mist, under the rest of the primitives.
+  std::unique_ptr<ScenePrimDrawer> mistDrawer;
   scene::World world;
   std::unique_ptr<game::field::Field> field;
   std::optional<assets::MapTable> mapTable;

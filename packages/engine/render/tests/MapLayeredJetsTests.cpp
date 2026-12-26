@@ -69,6 +69,8 @@ TEST_CASE("lava has a light of its own, and is duller where it lands") {
   for (int step = 0; step < 400; ++step) {
     for (const LayeredPoint& drop : waterOf(lava, 50.0 + (step * 0.13))) {
       REQUIRE(drop.colour);
+      // It only adds: an alpha would darken the bright lava behind.
+      CHECK(drop.colour->a == 0.0F);
       CHECK(glm::distance(drop.pixel, lava.from) <= reachOf(lava, lava.from, lava.from) * 1.5F);
       if (drop.hollow <= 0.0F) {
         lowest = std::max(lowest, drop.pixel.y);

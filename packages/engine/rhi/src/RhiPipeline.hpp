@@ -116,6 +116,9 @@ enum class BlendMode : std::uint8_t {
   Subtractive,
   // dst * (1 - src): darkens in proportion, so what is dark keeps its detail.
   Darken,
+  // src + dst * (1 - src): lightens in proportion, so what is light keeps its detail and nothing
+  // clips.
+  Screen,
 };
 
 struct DepthState {

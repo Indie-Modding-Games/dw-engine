@@ -17,31 +17,36 @@ constexpr std::array<QualityStep, HighestQuality + 1> Ladder{{
      .textures = TextureFilter::Nearest,
      .lighting = false,
      .vivid = false,
-     .weather = false},
+     .weather = false,
+     .flow = false},
     {.renderScale = 75,
      .shadows = ShadowMode::Off,
      .textures = TextureFilter::Nearest,
      .lighting = false,
      .vivid = false,
-     .weather = false},
+     .weather = false,
+     .flow = false},
     {.renderScale = 100,
      .shadows = ShadowMode::Round,
      .textures = TextureFilter::Nearest,
      .lighting = false,
      .vivid = false,
-     .weather = false},
+     .weather = false,
+     .flow = true},
     {.renderScale = 100,
      .shadows = ShadowMode::Round,
      .textures = TextureFilter::Smooth,
      .lighting = false,
      .vivid = false,
-     .weather = true},
+     .weather = true,
+     .flow = true},
     {.renderScale = 100,
      .shadows = ShadowMode::Sun,
      .textures = TextureFilter::Smooth,
      .lighting = true,
      .vivid = true,
-     .weather = true},
+     .weather = true,
+     .flow = true},
 }};
 
 } // namespace
@@ -187,6 +192,11 @@ std::optional<int> QualityTuner::frame(double frameSeconds, double busySeconds) 
   }
   settleLeft_ = SettleSeconds;
   return decision_.level;
+}
+
+void QualityTuner::enterMap() {
+  decision_.ceiling = std::min(decision_.ceiling + 1, HighestQuality);
+  pause();
 }
 
 void QualityTuner::pause() {

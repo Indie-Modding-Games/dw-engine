@@ -36,6 +36,10 @@ constexpr float DarkestModel = 0.135F;
 constexpr float DarkestFighter = 0.24F;
 constexpr float BrightestModel = 1.12F;
 constexpr float MostHue = 8.0F;
+// The light where colours begin to go, how fast they do, and the most they lose.
+constexpr float PaleBelow = 0.9F;
+constexpr float Pales = 1.05F;
+constexpr float Palest = 0.275F;
 constexpr float StoredPower = 1.0F / 2.2F;
 
 glm::vec3 toLinear(glm::vec3 stored) {
@@ -246,6 +250,10 @@ glm::vec3 modelLight(glm::vec3 ground, float fighting) {
   light += std::max(kept - glm::dot(light, Brightness), 0.0F);
   light *= std::min(BrightestModel / std::max({light.r, light.g, light.b}), 1.0F);
   return glm::pow(light, glm::vec3{StoredPower});
+}
+
+float modelPaleness(glm::vec3 modelLight) {
+  return glm::clamp(Pales * (PaleBelow - glm::dot(modelLight, Brightness)), 0.0F, Palest);
 }
 
 } // namespace dwe::render

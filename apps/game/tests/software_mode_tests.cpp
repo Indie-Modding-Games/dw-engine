@@ -172,6 +172,36 @@ TEST_CASE("the tuner does not swing between two levels") {
   CHECK(tuner.level() == 1);
 }
 
+TEST_CASE("another map lets the tuner try one level more, once") {
+  QualityTuner tuner{1, 30.0};
+  std::vector<int> levels;
+  const auto play = [&](double heavy) {
+    for (int index = 0; index < 1000; ++index) {
+      const double busy = tuner.level() >= 2 ? heavy : 0.015;
+      if (const auto level = tuner.frame(1.0 / 30.0, busy)) {
+        levels.push_back(*level);
+      }
+    }
+  };
+  play(0.040);
+  CHECK(levels == std::vector<int>{2, 1});
+  tuner.enterMap();
+  CHECK(tuner.ceiling() == 2);
+  play(0.025);
+  CHECK(levels == std::vector<int>{2, 1, 2});
+  tuner.enterMap();
+  tuner.enterMap();
+  tuner.enterMap();
+  CHECK(tuner.ceiling() == HighestQuality);
+}
+
+TEST_CASE("the two lowest levels stop what flows on the maps") {
+  CHECK_FALSE(dwe::app::qualityStep(LowestQuality).flow);
+  CHECK_FALSE(dwe::app::qualityStep(1).flow);
+  CHECK(dwe::app::qualityStep(2).flow);
+  CHECK(dwe::app::qualityStep(HighestQuality).flow);
+}
+
 TEST_CASE("the frame limiter holds frames to the rate and does not hurry after a stall") {
   FrameLimiter limiter;
   CHECK(limiter.wait(0.0, 30) == doctest::Approx(0.0));
