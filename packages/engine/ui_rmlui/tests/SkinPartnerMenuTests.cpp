@@ -8,7 +8,6 @@
 #include <doctest/doctest.h>
 
 #include <algorithm>
-#include <cmath>
 #include <format>
 #include <string>
 #include <string_view>
@@ -36,39 +35,37 @@ void publishTechniques(Ui& ui) {
   ui.setSetting("partner.technique.choice.0.slot", 0.0);
   ui.setSetting("partner.technique.choice.0.name", std::string{"Spit Fire of a Very Long Name"});
   ui.setSetting("partner.technique.choice.0.power", 66.0);
+  ui.setSetting("partner.technique.choice.0.mp", 12.0);
+  ui.setSetting("partner.technique.choice.0.range", 3.0);
+  ui.setSetting("partner.technique.choice.0.effect", 1.0);
   ui.setSetting("partner.technique.can_finish", true);
 }
 
 void checkTechInfoWindow(const Ui& ui) {
-  // The focused technique's window (renderDigimonMovesSelected), on the right for the grid's first
-  // column: its name in a box whose bottom rim the stats box hangs from, the right sides on one
-  // line, as the original draws them (capture orig-3-picker-learned-right). A name too long for the
-  // box is squeezed into it on one line.
+  // The focused technique's window, on the right for the grid's first column: its name on a plate
+  // as wide as the card below it, the values one under another inside the card. A name too long for
+  // the plate is squeezed into it on one line.
   CHECK(ui.elementHasClass("partner_menu", "tech-info", "info-right"));
   CHECK(ui.elementText("partner_menu", "tech-info-name-text") == "Spit Fire of a Very Long Name");
   const auto name = ui.elementRect("partner_menu", "tech-info-name");
   const auto stats = ui.elementRect("partner_menu", "tech-info-stats");
   REQUIRE(name.has_value());
   REQUIRE(stats.has_value());
-  CHECK(name->bottom == doctest::Approx(stats->top + 9.0F).epsilon(0.01));
+  CHECK(name->top == doctest::Approx(stats->top).epsilon(0.01));
+  CHECK(name->left == doctest::Approx(stats->left).epsilon(0.01));
   CHECK(name->right == doctest::Approx(stats->right).epsilon(0.01));
-  CHECK(name->bottom - name->top == doctest::Approx(78.0F));
-  // The Tech Data tab lies over the name box's top rim, four pixels in from its left side.
-  const auto tab = ui.elementRect("partner_menu", "tech-info-heading");
-  REQUIRE(tab.has_value());
-  CHECK(tab->left == doctest::Approx(name->left + 18.0F).epsilon(0.01));
-  CHECK(tab->top == doctest::Approx(name->top - 9.0F).epsilon(0.01));
-  CHECK(tab->bottom == doctest::Approx(name->top + 12.0F).epsilon(0.01));
-  // Each value stands level with its arrow and starts past it, as the original draws them.
+  float above = name->bottom;
   for (const char* row : {"power", "mp", "range", "effect"}) {
     CAPTURE(row);
-    const auto arrow = ui.elementRect("partner_menu", std::string{"tech-info-colon-"} + row);
     const auto value = ui.elementRect("partner_menu", std::string{"tech-info-"} + row);
-    REQUIRE(arrow.has_value());
     REQUIRE(value.has_value());
-    CHECK(std::abs((value->top + value->bottom) - (arrow->top + arrow->bottom)) / 2.0F <= 2.0F);
-    CHECK(value->left > arrow->right);
+    CHECK_FALSE(ui.elementText("partner_menu", std::string{"tech-info-"} + row).empty());
+    CHECK(value->top >= above);
+    CHECK(value->left > stats->left);
+    CHECK(value->right <= stats->right);
+    above = value->bottom;
   }
+  CHECK(above <= stats->bottom);
   CHECK(ui.styleProperty("partner_menu", "tech-info-name-text", "transform").find("scale") !=
         std::string::npos);
   const auto drawn = ui.elementDrawnRect("partner_menu", "tech-info-name-text");

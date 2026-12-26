@@ -1,6 +1,7 @@
 #include <AssetsImagePalettes.hpp>
 #include <AssetsImageReplacement.hpp>
 #include <AssetsTexture.hpp>
+#include <AssetsWebp.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <FileSystem.hpp>
@@ -309,11 +310,14 @@ namespace {
 
 core::Result<assets::Image> decodeImage(const assets::VirtualFileSystem& files,
                                         const ImageReference& reference, const ImageFile& file) {
-  if (reference.palette) {
-    return applyMetaPalette(files, reference, file.bytes);
-  }
   if (file.extension == Ktx2Extension) {
     return decodeKtx2Image(file.bytes);
+  }
+  if (file.extension == WebpExtension) {
+    return assets::decodeWebp(file.bytes);
+  }
+  if (reference.palette) {
+    return applyMetaPalette(files, reference, file.bytes);
   }
   return assets::decodePng(file.bytes);
 }

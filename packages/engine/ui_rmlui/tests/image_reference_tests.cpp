@@ -57,6 +57,15 @@ std::vector<std::byte> referenceIndexedPng() {
 constexpr std::string_view IndexedMeta = "mode: indexed8\npalettes:\n- \"2529 2529 2529 2529\"\n"
                                          "- \"0000 001f 03e0 7c00\"\n";
 
+constexpr std::string_view OnePaletteMeta =
+    "mode: indexed8\npalettes:\n- \"2529 2529 2529 2529\"\n";
+
+constexpr auto WhiteWebp = std::to_array<std::uint8_t>({
+    0x52, 0x49, 0x46, 0x46, 0x1e, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50, 0x56,
+    0x50, 0x38, 0x4c, 0x11, 0x00, 0x00, 0x00, 0x2f, 0x03, 0xc0, 0x00, 0x00, 0x07,
+    0xd0, 0xff, 0xfe, 0xf7, 0xbf, 0xff, 0x81, 0x88, 0xe8, 0x7f, 0x00, 0x00,
+});
+
 // A 4x4 KTX2 texture with Basis Universal data (UASTC, as `dwx cook` writes it), all white.
 std::vector<std::byte> basisKtx2() {
   ktxTextureCreateInfo info{};
@@ -114,6 +123,12 @@ struct ReferencePacks {
     memory.addFile("packs/base/ui/skins/modern/frame.png", fixture::whitePng(Side, Side));
     memory.addFile("packs/remaster/ui/user_frame.png", fixture::whitePng(Side, Side));
     memory.addFile("packs/remaster/texture/frame.ktx2", basisKtx2());
+    memory.addFile("packs/base/duel/card.ktx2", basisKtx2());
+    memory.addFile("packs/base/duel/card_meta.yaml", OnePaletteMeta);
+    const auto webp = std::as_bytes(std::span{WhiteWebp});
+    memory.addFile("packs/base/duel/picture.webp", std::vector(webp.begin(), webp.end()));
+    memory.addFile("packs/base/duel/colours.ktx2", basisKtx2());
+    memory.addFile("packs/base/duel/colours_meta.yaml", IndexedMeta);
     memory.addFile("packs/base/texture/wide.png", fixture::whitePng(MaxUiImageSide + 1, 1));
     memory.addFile("packs/remaster/texture/wide_texture.ktx2", rgbaKtx2(MaxUiImageSide + 1, 1));
     const std::vector<std::filesystem::path> roots{"packs/base", "packs/remaster"};
@@ -401,6 +416,28 @@ TEST_CASE("an indexed image draws with any palette of its metadata") {
   CHECK_FALSE(packs.load("texture/plain.png?palette=1").has_value());
   CHECK_FALSE(packs.load("texture/frame.png?palette=1").has_value());
   CHECK_FALSE(packs.load("texture/missing.png").has_value());
+}
+
+TEST_CASE("a cooked image with a single palette answers a reference that asks for it") {
+  const ReferencePacks packs;
+  for (const std::string_view path :
+       {"duel/card", "duel/card?palette=0", "duel/card?palette=0&upscale=smooth"}) {
+    CAPTURE(path);
+    const auto image = packs.load(path);
+    REQUIRE_MESSAGE(image.has_value(), image.error().message);
+    CHECK(referencePixelAt(*image, 0) == rgba(255, 255, 255, 255));
+    CHECK(packs.size(path).has_value());
+  }
+  CHECK_FALSE(packs.load("duel/card?palette=1").has_value());
+  CHECK_FALSE(packs.load("duel/colours?palette=0").has_value());
+}
+
+TEST_CASE("a WebP picture draws like a PNG") {
+  const ReferencePacks packs;
+  const auto image = packs.load("duel/picture?upscale=smooth&downscale=smooth");
+  REQUIRE_MESSAGE(image.has_value(), image.error().message);
+  CHECK(referencePixelAt(*image, 0) == rgba(255, 255, 255, 255));
+  CHECK(packs.size("duel/picture").has_value());
 }
 
 TEST_CASE(
