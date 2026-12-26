@@ -94,6 +94,8 @@ core::Result<void> registerBossBuildupRoutine(StoryScenesContext& scenes);
 core::Result<void> registerCardDuelRoutine(StoryScenesContext& scenes);
 // The card packs' engine routine 267 (CardMarketRoutine.cpp).
 core::Result<void> registerCardMarketRoutine(StoryScenesContext& scenes);
+// The story's card collectors' engine routines 268 and 269 (CardMarketRoutine.cpp).
+core::Result<void> registerCollectorRoutines(StoryScenesContext& scenes);
 // The improved shop job's engine routines 256 to 260 (routine_shop_job.cpp).
 core::Result<void> registerShopJobRoutines(StoryScenesContext& scenes);
 core::Result<void> registerStoryImprovementRoutine(StoryScenesContext& scenes);

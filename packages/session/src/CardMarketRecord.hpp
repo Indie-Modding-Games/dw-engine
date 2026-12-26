@@ -33,6 +33,8 @@ struct CardMarketState {
   std::map<std::string, std::int32_t> duelPacks;
   // The packs left on a shop's shelf, by the shop's number; one that is not here is full.
   std::map<std::int32_t, std::int32_t> shelves;
+  // The days until a collector of the story takes more cards, by its number.
+  std::map<std::int32_t, std::int32_t> collectors;
   std::int32_t points = 0;
   // The steps of the collection already given.
   std::set<std::string> steps;

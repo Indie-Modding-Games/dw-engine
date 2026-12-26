@@ -6,6 +6,41 @@
 
 namespace dwe::session {
 
+namespace {
+
+core::Result<game::story::RoutineStart> answerCollector(StoryScenesContext& scenes,
+                                                        std::int64_t value) {
+  if (auto written = scenes.state().setVariable(scenes.rules.operandVariable, value); !written) {
+    return std::unexpected{written.error()};
+  }
+  return game::story::RoutineGoesOn{};
+}
+
+} // namespace
+
+core::Result<void> registerCollectorRoutines(StoryScenesContext& scenes) {
+  if (auto added = scenes.routines.registerRoutine(
+          CollectorOfferRoutine,
+          [&scenes](game::story::RoutineNumber) -> core::Result<game::story::RoutineStart> {
+            const CardMarket* market = scenes.setup.cardMarket;
+            const auto collector = static_cast<std::int32_t>(scenes.operand());
+            const auto offer =
+                market != nullptr ? market->collectors().offer(collector) : CollectorOffer::Nothing;
+            return answerCollector(scenes, static_cast<std::int64_t>(offer));
+          });
+      !added) {
+    return added;
+  }
+  return scenes.routines.registerRoutine(
+      CollectorTradeRoutine,
+      [&scenes](game::story::RoutineNumber) -> core::Result<game::story::RoutineStart> {
+        CardMarket* market = scenes.setup.cardMarket;
+        const auto collector = static_cast<std::int32_t>(scenes.operand());
+        return answerCollector(scenes,
+                               market != nullptr && market->collectors().trade(collector) ? 1 : 0);
+      });
+}
+
 core::Result<void> registerCardMarketRoutine(StoryScenesContext& scenes) {
   return scenes.routines.registerRoutine(
       CardMarketRoutine,

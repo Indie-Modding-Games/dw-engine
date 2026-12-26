@@ -22,6 +22,7 @@ namespace dwe::session::testing {
   made->setup.cardMarket = rig.market;
   made->rules.operandVariable = CardMarketAnswer;
   REQUIRE(registerCardMarketRoutine(*made));
+  REQUIRE(registerCollectorRoutines(*made));
   REQUIRE(registerStoryImprovementRoutine(*made));
   REQUIRE(made->state().setVariable(CardMarketAnswer, operand).has_value());
   return made;

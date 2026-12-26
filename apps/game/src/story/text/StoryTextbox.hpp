@@ -23,7 +23,8 @@ class FieldFeature;
 // the player's keys.
 class StoryTextbox {
 public:
-  StoryTextbox(ui::Ui& ui, session::StoryAdapter& story, const session::GameSession& session);
+  StoryTextbox(ui::Ui& ui, session::StoryAdapter& story, const session::GameSession& session,
+               const session::CardMarket* market);
   ~StoryTextbox();
   StoryTextbox(const StoryTextbox&) = delete;
   StoryTextbox& operator=(const StoryTextbox&) = delete;

@@ -147,6 +147,29 @@
       }
     },
     "exchange": {"description": "The points a chosen card costs.", "$ref": "#/$defs/per_rarity"},
+    "collectors": {
+      "description": "Who in the story takes duel cards, by the number of its script, and what for. Without `bits` or `card` the script gives the prize.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "takes"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "integer", "minimum": 0},
+          "takes": {
+            "description": "A spare copy of each.",
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {"type": "integer", "minimum": 0, "maximum": 65535}
+          },
+          "bits": {"type": "integer", "minimum": 1},
+          "card": {"description": "The duel card it gives.", "type": "integer", "minimum": 0, "maximum": 65535},
+          "days": {"description": "The days of the game until it takes more; every player has their own. Without it, at once.", "type": "integer", "minimum": 1}
+        },
+        "not": {"required": ["bits", "card"]}
+      }
+    },
     "history": {"description": "How many of the last packs the menu remembers.", "type": "integer", "minimum": 1},
     "album": {
       "description": "The collection's steps: a whole set or a number of different cards, and what each gives.",

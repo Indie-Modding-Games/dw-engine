@@ -113,7 +113,8 @@ void wireStory(PlayParts& parts) {
   PlayCore& core = parts.core;
   session::GameSession& session = *parts.core.game.session;
   if (parts.core.game.systems.world.story != nullptr) {
-    parts.story.storyTextbox.emplace(core.ui, *parts.core.game.systems.world.story, session);
+    parts.story.storyTextbox.emplace(core.ui, *parts.core.game.systems.world.story, session,
+                                     parts.core.game.systems.services.cardMarket);
   }
   session.field().attachField(parts.core.scene->field());
   // map.c: isInDaytimeTransition: the field's time-of-day fade holds the evolution checks.
