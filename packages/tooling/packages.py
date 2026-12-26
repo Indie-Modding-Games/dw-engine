@@ -14,6 +14,8 @@ repository's own tests (the scripts').
     packages.py affected [--base <ref>]    the packages changed since the merge base with <ref> (origin/main), in the
                                            working tree too, and every package that depends on them
     --part code (affected)                 only the packages whose code changed, not only their tests
+    --part compiled (affected)             only the packages to compile again, tests included: not for changed packs
+    --files <list> (affected, ui-tests)    the changed files, one per line, instead of asking git
     ui-tests [--base <ref>]                full when the change can affect the screens (the UI's data, the
                                            localized texts and fonts, or the ui package's code and what it builds
                                            on), else smoke: CI then runs one slice of the ui tests
@@ -76,7 +78,7 @@ DOCUMENTATION = ("apps/docs/",)
 # programs, not the packages' code (dev.sh build --part code).
 TESTS_FOLDER = "tests/"
 SHARED_TESTS = "packages/testing/"
-PARTS = ("code", "tests")
+PARTS = ("code", "tests", "compiled")
 
 
 @dataclass
@@ -228,7 +230,8 @@ def is_test_source(path: str, owner: Package | None) -> bool:
 
 
 def affected_by(packages: dict[str, Package], changed: list[str], part: str = "") -> set[str]:
-    """The packages a change affects; with part code, only those whose code (not only their tests) it affects."""
+    """The packages a change affects; with part code, only those whose code (not only their tests) it affects; with
+    part compiled, those whose code or tests have to be compiled again (the packs are only read when they run)."""
     by_folder = folders_of(packages)
     touched: set[str] = set()
     readers: set[str] = set()
@@ -236,11 +239,11 @@ def affected_by(packages: dict[str, Package], changed: list[str], part: str = ""
         if path.startswith(DOCUMENTATION) or path.endswith(".md"):
             continue
         if path.startswith(PACK_DATA):
-            if part != "code":
+            if part not in ("code", "compiled"):
                 readers |= {name for name, package in packages.items() if package.reads_packs}
             continue
         if path.startswith(UI_DATA):
-            if part != "code":
+            if part not in ("code", "compiled"):
                 readers |= {name for name, package in packages.items() if package.reads_ui}
             continue
         owner = owner_of(path, by_folder)
@@ -270,6 +273,12 @@ def changed_files(root: Path, base: str) -> list[str]:
     return sorted(set(git("diff", "--name-only", merge_base)) | set(git("ls-files", "--others", "--exclude-standard")))
 
 
+def changed_of(args: argparse.Namespace) -> list[str]:
+    if args.files:
+        return [line for line in args.files.read_text().splitlines() if line]
+    return changed_files(args.root, args.base)
+
+
 def kind_of(package: Package) -> str:
     return REPO if package.name == REPO else "cmake" if package.cmake else "other"
 
@@ -286,9 +295,12 @@ def main(argv: list[str]) -> int:
     affected_parser = commands.add_parser("affected")
     affected_parser.add_argument("--base", default="origin/main")
     affected_parser.add_argument("--part", choices=PARTS, default="")
+    ui_parser = commands.add_parser("ui-tests")
+    ui_parser.add_argument("--base", default="origin/main")
+    for subparser in (affected_parser, ui_parser):
+        subparser.add_argument("--files", type=Path)
     for subparser in (select_parser, affected_parser):
         subparser.add_argument("--kinds", action="store_true")
-    commands.add_parser("ui-tests").add_argument("--base", default="origin/main")
     args = parser.parse_args(argv)
 
     packages = find_packages(args.root)
@@ -301,12 +313,12 @@ def main(argv: list[str]) -> int:
         print("\n".join(inputs_of(packages, select(packages, args.specs))))
         return 0
     if args.command == "ui-tests":
-        print(ui_tests(packages, changed_files(args.root, args.base)))
+        print(ui_tests(packages, changed_of(args)))
         return 0
     if args.command == "select":
         names = select(packages, args.specs)
     else:
-        names = affected_by(packages, changed_files(args.root, args.base), args.part)
+        names = affected_by(packages, changed_of(args), args.part)
     for name in sorted(names):
         print(f"{name}\t{kind_of(packages[name])}" if args.kinds else name)
     return 0

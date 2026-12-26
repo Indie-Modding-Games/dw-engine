@@ -121,6 +121,11 @@ class PackageTests(unittest.TestCase):
         self.assertIn("packages/content/packs", packages.inputs_of(self.packages, {"ui"}))
         self.assertNotIn("packages/content/packs", packages.inputs_of(self.packages, {"field"}))
 
+    def test_the_packs_compile_nothing(self):
+        self.assertEqual(packages.affected_by(self.packages, ["packages/content/packs/game/a.yaml",
+                                                              "packages/ui_classic"], "compiled"), set())
+        self.assertIn("field", packages.affected_by(self.packages, ["packages/game/field/tests/a.cpp"], "compiled"))
+
     def test_the_ui_tests_run_whole_only_when_the_screens_can_change(self):
         for screens in (["packages/content/packs/game/ui/hud/view.lua"], ["packages/content/packs/game/text/a.yaml"],
                         ["packages/content/packs/ui/pack.yaml"], ["packages/content/packs/es-translation/text/a.yaml"],
