@@ -198,6 +198,9 @@ struct MapFigure {
 struct MapNpc {
   std::int32_t typeId = 0;
   std::optional<std::string> digimon;
+  // Another species took this slot (the weather's visitors, the randomizer): `typeId` and the lines
+  // the map's script gives it are still those of the one it stands in for.
+  bool standIn = false;
   std::int32_t followMode = 0;
   glm::ivec3 position{};
   glm::ivec3 rotation{};

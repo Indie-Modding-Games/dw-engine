@@ -129,6 +129,7 @@ std::size_t WorldWeather::swapWildEnemies(const GameSession& session, std::strin
       continue;
     }
     npc->digimon = next->id;
+    npc->standIn = true;
     game::randomizer::equipMoves(*next, *npc, game::weather::splitmix(roll ^ SpawnSalt));
     ++swapped;
   }
