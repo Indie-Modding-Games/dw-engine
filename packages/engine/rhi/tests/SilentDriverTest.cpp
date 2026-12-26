@@ -191,8 +191,8 @@ VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL vkGetInstanceProcAddr(VkInstance /*inst
       entry("vkGetPhysicalDeviceMemoryProperties", &vkGetPhysicalDeviceMemoryProperties),
       entry("vkEnumerateDeviceExtensionProperties", &vkEnumerateDeviceExtensionProperties),
   };
-  const auto* const found = std::ranges::find(entries, std::string_view{name},
-                                              [](const auto& each) { return each.first; });
+  const auto found = std::ranges::find(entries, std::string_view{name},
+                                       [](const auto& each) { return each.first; });
   return found == entries.end() ? nullptr : found->second;
 }
 
