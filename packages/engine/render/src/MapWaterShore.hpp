@@ -28,7 +28,8 @@ struct WaterSquareRange {
 struct MapWaterShore {
   std::uint32_t width = 0;
   std::uint32_t height = 0;
-  // Distance and climb or depth, two channels each; along, two channels, water seen, and waves.
+  // Distance and climb or depth, two channels each; along, two channels, water seen (its lower
+  // half) and foam (its upper half), and waves.
   std::vector<std::byte> distances{};
   std::vector<std::byte> places{};
   std::vector<WaterSquareRange> squares{};

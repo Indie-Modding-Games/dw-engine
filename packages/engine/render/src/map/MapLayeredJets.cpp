@@ -12,7 +12,7 @@ namespace dwe::render {
 
 namespace {
 
-constexpr double JetTurn = 2.0 * std::numbers::pi;
+constexpr double JetCircle = 2.0 * std::numbers::pi;
 // Background pixels a second, each second.
 constexpr double WaterFalls = 190.0;
 constexpr double LavaFalls = 72.0;
@@ -46,7 +46,7 @@ class JetWay {
 public:
   explicit JetWay(const assets::MapJet& jet)
       : jet_{jet},
-        seed_{(std::lround(jet.from.x * 8.0F) << 20) + (std::lround(jet.from.y * 8.0F) << 34)},
+        seed_{(std::llround(jet.from.x * 8.0F) << 20) + (std::llround(jet.from.y * 8.0F) << 34)},
         rises_{jet.from.y - jet.top}, drops_{std::max(jet.to.y - jet.from.y, 0.0F)},
         gravity_{jet.lava ? LavaFalls : WaterFalls} {}
 
@@ -69,10 +69,10 @@ public:
   // Where the water that left at `born` is at `age`: a thread bends as it did when that left.
   [[nodiscard]] Place at(int thread, double born, double age) const {
     const auto waver = [&](double often, std::uint32_t which) {
-      return std::sin(JetTurn * ((born * often) + chance(thread, 0, ThreadWaver + which)));
+      return std::sin(JetCircle * ((born * often) + chance(thread, 0, ThreadWaver + which)));
     };
     const double turn =
-        JetTurn * (thread + (0.35 * waver(0.23, 0)) + (0.25 * waver(0.41, 1))) / threads();
+        JetCircle * (thread + (0.35 * waver(0.23, 0)) + (0.25 * waver(0.41, 1))) / threads();
     // Water keeps its height; lava comes in heaves.
     const double rises =
         rises_ * (jet_.lava ? 0.66 + (0.2 * waver(0.17, 2)) + (0.14 * waver(0.6, 3))
@@ -85,8 +85,9 @@ public:
   }
   // A place where it lands: on its ring when it goes over a rim, and else anywhere inside.
   [[nodiscard]] glm::dvec2 landing(double turn, double out) const {
-    return glm::dvec2{jet_.to} + (glm::dvec2{std::cos(turn * JetTurn), std::sin(turn * JetTurn)} *
-                                  glm::dvec2{jet_.lands} * (jet_.lip ? 1.0 : std::sqrt(out)));
+    return glm::dvec2{jet_.to} +
+           (glm::dvec2{std::cos(turn * JetCircle), std::sin(turn * JetCircle)} *
+            glm::dvec2{jet_.lands} * (jet_.lip ? 1.0 : std::sqrt(out)));
   }
 
 private:
@@ -110,11 +111,11 @@ private:
 };
 
 // A cycle that starts again with other numbers.
-struct Turn {
+struct JetPhase {
   std::int64_t round = 0;
   double age = 0.0;
 
-  static Turn of(double cycles) {
+  static JetPhase of(double cycles) {
     const double whole = std::floor(cycles);
     return {.round = static_cast<std::int64_t>(whole), .age = cycles - whole};
   }
@@ -127,8 +128,8 @@ void addThread(std::vector<LayeredPoint>& water, const JetWay& way, int thread, 
   const double half = 0.5 * life / drops;
   for (int drop = 0; drop < drops; ++drop) {
     const int slot = (thread * 16) + drop;
-    const Turn turn = Turn::of((seconds / life) + way.chance(thread, 0, DropStart) +
-                               ((drop + (0.5 * way.chance(slot, 1, DropStart))) / drops));
+    const JetPhase turn = JetPhase::of((seconds / life) + way.chance(thread, 0, DropStart) +
+                                       ((drop + (0.5 * way.chance(slot, 1, DropStart))) / drops));
     const double age = turn.age * life;
     const double born = seconds - age;
     const JetWay::Place now = way.at(thread, born, age);
@@ -156,7 +157,7 @@ void addThread(std::vector<LayeredPoint>& water, const JetWay& way, int thread, 
 }
 
 // The ring where something landed, as it opens.
-LayeredPoint ringOf(const JetWay& way, int ring, const Turn& turn, double wide, double flat) {
+LayeredPoint ringOf(const JetWay& way, int ring, const JetPhase& turn, double wide, double flat) {
   return {.pixel = way.landing(way.chance(ring, turn.round, RingTurn),
                                way.chance(ring, turn.round, RingOut)),
           .half = {wide, wide * flat}};
@@ -168,7 +169,7 @@ void addRings(std::vector<LayeredPoint>& water, const JetWay& way, double second
   constexpr double Flat = 0.58;
   for (int ring = 0; ring < Rings; ++ring) {
     const double life = 1.1 + (0.5 * way.chance(ring, 1, RingStart));
-    const Turn turn = Turn::of((seconds / life) + way.chance(ring, 0, RingStart));
+    const JetPhase turn = JetPhase::of((seconds / life) + way.chance(ring, 0, RingStart));
     LayeredPoint& point = water.emplace_back(ringOf(way, ring, turn, 0.6 + (2.6 * turn.age), Flat));
     point.opacity =
         static_cast<float>(0.3 * std::pow(1.0 - turn.age, 1.5) * std::min(turn.age * 6.0, 1.0));
@@ -179,9 +180,9 @@ void addRings(std::vector<LayeredPoint>& water, const JetWay& way, double second
 void addSplashes(std::vector<LayeredPoint>& water, const JetWay& way, double seconds) {
   constexpr double SplashLife = 0.3;
   for (int splash = 0; splash < way.threads() * 2; ++splash) {
-    const Turn turn = Turn::of((seconds / SplashLife) + way.chance(splash, 0, SplashStart));
+    const JetPhase turn = JetPhase::of((seconds / SplashLife) + way.chance(splash, 0, SplashStart));
     const auto own = [&](std::uint32_t which) { return way.chance(splash, turn.round, which); };
-    const double to = own(SplashWay) * JetTurn;
+    const double to = own(SplashWay) * JetCircle;
     const double height = 1.2 + (2.5 * own(SplashHeight));
     const double up = 4.0 * height * turn.age * (1.0 - turn.age);
     water.push_back(
@@ -207,8 +208,8 @@ void addGob(std::vector<LayeredPoint>& lava, const JetWay& way, int thread, int 
             double seconds) {
   const int slot = (thread * 32) + gob;
   const double life = way.life();
-  const Turn turn = Turn::of((seconds / life) + way.chance(thread, 0, DropStart) +
-                             ((gob + way.chance(slot, 1, DropStart)) / GobsOfThread));
+  const JetPhase turn = JetPhase::of((seconds / life) + way.chance(thread, 0, DropStart) +
+                                     ((gob + way.chance(slot, 1, DropStart)) / GobsOfThread));
   const auto own = [&](std::uint32_t which) { return way.chance(slot, turn.round, which); };
   const double age = turn.age * life;
   const double born = seconds - age;
@@ -243,7 +244,7 @@ void addCore(std::vector<LayeredPoint>& lava, const JetWay& way, double seconds)
     const glm::dvec2 second = way.at((bead + 3) % way.threads(), seconds - age, age).pixel;
     const double up = static_cast<double>(bead) / Beads;
     const double flickers =
-        0.8 + (0.2 * std::sin(JetTurn * ((seconds * 1.9) + way.chance(bead, 0, RingStart))));
+        0.8 + (0.2 * std::sin(JetCircle * ((seconds * 1.9) + way.chance(bead, 0, RingStart))));
     lava.push_back({.pixel = (first + second) * 0.5,
                     .half = {3.4 - (1.6 * up), 5.0},
                     .opacity = static_cast<float>(0.55 * (1.0 - (0.7 * up)) * flickers),
@@ -256,7 +257,7 @@ void addGlow(std::vector<LayeredPoint>& lava, const JetWay& way, double seconds)
   constexpr double Flat = 0.47;
   for (int ring = 0; ring < Rings; ++ring) {
     const double life = 1.3 + (0.7 * way.chance(ring, 1, RingStart));
-    const Turn turn = Turn::of((seconds / life) + way.chance(ring, 0, RingStart));
+    const JetPhase turn = JetPhase::of((seconds / life) + way.chance(ring, 0, RingStart));
     LayeredPoint& point =
         lava.emplace_back(ringOf(way, ring, turn, 2.0 + (8.0 * std::sqrt(turn.age)), Flat));
     point.opacity =

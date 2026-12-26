@@ -21,8 +21,11 @@ struct Shore {
   // Seconds a wave is seen coming, and leaves the land wet.
   float before;
   float after;
-  // How far from its front a wave is seen, its uneven line counted in.
-  float width;
+  // How far ahead of its front and behind it a wave is seen, and by how many seconds its line runs
+  // before or after its time along the shore.
+  float ahead;
+  float behind;
+  float uneven;
 };
 constexpr Shore SeaShore{.period = 4.6,
                          .reachLeast = 1.35F,
@@ -33,7 +36,9 @@ constexpr Shore SeaShore{.period = 4.6,
                          .brake = 1.1F,
                          .before = 8.0F,
                          .after = 20.0F,
-                         .width = 5.0F};
+                         .ahead = 1.2F,
+                         .behind = 4.0F,
+                         .uneven = 2.4F};
 constexpr Shore LakeShore{.period = 2.6,
                           .reachLeast = 0.20F,
                           .reachMore = 0.34F,
@@ -43,7 +48,9 @@ constexpr Shore LakeShore{.period = 2.6,
                           .brake = 1.6F,
                           .before = 5.0F,
                           .after = 12.0F,
-                          .width = 1.6F};
+                          .ahead = 0.5F,
+                          .behind = 1.2F,
+                          .uneven = 1.8F};
 // How far a wave may be from its turn, in periods.
 constexpr double Uneven = 0.16;
 constexpr double RingPeriod = 2.4;
@@ -116,12 +123,15 @@ float frontPlace(assets::MapWaterKind kind, const WaterFront& front, float secon
 float frontDistance(assets::MapWaterKind kind, const WaterFront& front, float seconds, float low,
                     float high) {
   const Shore& shore = shoreOf(kind);
+  const float farthest = frontPlace(kind, front, seconds + shore.uneven);
+  const float nearest = frontPlace(kind, front, seconds - shore.uneven);
+  const float out = std::max(low - farthest, 0.0F) / shore.ahead;
   if (seconds < 0.0F) {
-    const float place = frontPlace(kind, front, seconds);
-    return std::max({low - place, place - high, 0.0F}) / shore.width;
+    return std::max(out, (nearest - high) / shore.behind);
   }
   // What it leaves is on the land and by the shore, less and less of it.
-  return (std::max(-high, 0.0F) / shore.width) + (seconds / shore.after);
+  return std::max(out, std::max(std::min(nearest, 0.0F) - high, 0.0F) / shore.behind) +
+         (seconds / shore.after);
 }
 
 std::vector<WaterRing> ringsAt(const assets::MapWater& water, double seconds) {

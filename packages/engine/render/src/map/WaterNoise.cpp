@@ -59,20 +59,20 @@ std::vector<float> softNoise(std::size_t cells, std::mt19937& random) {
   return values;
 }
 
-struct Cells {
+struct LacePoints {
   std::size_t count;
   std::vector<glm::vec2> middles;
 };
 
-Cells scattered(std::size_t count, std::mt19937& random) {
+LacePoints scattered(std::size_t count, std::mt19937& random) {
   std::uniform_real_distribution<float> part{0.0F, 1.0F};
-  Cells cells{.count = count, .middles = std::vector<glm::vec2>(count * count)};
+  LacePoints cells{.count = count, .middles = std::vector<glm::vec2>(count * count)};
   std::ranges::generate(cells.middles, [&] { return glm::vec2{part(random), part(random)}; });
   return cells;
 }
 
 // The second nearest middle less the nearest, in cells.
-float wallDistance(const Cells& cells, glm::vec2 at) {
+float wallDistance(const LacePoints& cells, glm::vec2 at) {
   const auto count = static_cast<int>(cells.count);
   const glm::vec2 cell = glm::floor(at);
   const glm::vec2 part = at - cell;
@@ -108,7 +108,7 @@ std::vector<std::byte> makeLace() {
   const std::vector<float> bendY = softNoise(17, random);
   std::vector<std::byte> pixels(Size * Size * Channels, std::byte{255});
   for (std::size_t channel = 0; channel < LaceCells.size(); ++channel) {
-    const Cells cells = scattered(LaceCells[channel], random);
+    const LacePoints cells = scattered(LaceCells[channel], random);
     const float step = static_cast<float>(cells.count) / static_cast<float>(Size);
     for (std::size_t index = 0; index < bendX.size(); ++index) {
       const glm::vec2 at = (glm::vec2{index % Size, index / Size} * step) +

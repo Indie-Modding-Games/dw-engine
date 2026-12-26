@@ -169,7 +169,7 @@ void MapLayeredWater::addWaves(WaterVertex& vertex, const WaterSquareRange& squa
   keepNearest(std::move(found), std::span<glm::vec4>{&vertex.stands, 1});
 }
 
-// The way up the land at a pixel, on the water.
+// The way up the land at a pixel, on the water, shorter where it turns.
 glm::vec2 MapLayeredWater::landward(glm::vec2 pixel) const {
   const glm::vec2 slope = shore_.landAt(pixel);
   const glm::vec2 here = eye_.on(pixel);
@@ -177,7 +177,7 @@ glm::vec2 MapLayeredWater::landward(glm::vec2 pixel) const {
   const float away = std::max(glm::distance(eye_.on(pixel + glm::vec2{0.0F, 1.0F}), here), 1e-6F);
   const glm::vec2 way{slope.x / across, -slope.y / away};
   const float length = glm::length(way);
-  return length > 0.0F ? way / length : glm::vec2{0.0F, 1.0F};
+  return length > 0.0F ? way * (std::min(glm::length(slope), 1.0F) / length) : glm::vec2{0.0F};
 }
 
 void MapLayeredWater::addSquare(const LayeredRegion& region, const WaterSquareRange& square,

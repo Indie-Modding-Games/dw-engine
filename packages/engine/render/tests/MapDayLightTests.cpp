@@ -23,7 +23,7 @@ using dwe::render::TimeOfDaySchedule;
 namespace {
 
 constexpr TimeOfDaySchedule Schedule{.dayStart = 6, .duskStart = 16, .nightStart = 20};
-constexpr std::size_t Side = 256;
+constexpr std::size_t LightSide = 256;
 
 MapDayLight at(double hour, std::int64_t day = 3) {
   return mapDayLight(hour, day, Schedule);
@@ -31,9 +31,11 @@ MapDayLight at(double hour, std::int64_t day = 3) {
 
 // Black, with a small white lamp at each place and a wide bright wall at the right.
 Image lampsAt(std::initializer_list<glm::uvec2> places) {
-  Image picture{.width = Side, .height = Side, .pixels = std::vector<std::byte>(Side * Side * 4)};
+  Image picture{.width = LightSide,
+                .height = LightSide,
+                .pixels = std::vector<std::byte>(LightSide * LightSide * 4)};
   const auto lit = [&](std::size_t x, std::size_t y, std::byte light) {
-    std::fill_n(picture.pixels.begin() + static_cast<std::ptrdiff_t>(((y * Side) + x) * 4), 3,
+    std::fill_n(picture.pixels.begin() + static_cast<std::ptrdiff_t>(((y * LightSide) + x) * 4), 3,
                 light);
   };
   for (const glm::uvec2 place : places) {
@@ -43,8 +45,8 @@ Image lampsAt(std::initializer_list<glm::uvec2> places) {
       }
     }
   }
-  for (std::size_t y = 0; y < Side; ++y) {
-    for (std::size_t x = 200; x < Side; ++x) {
+  for (std::size_t y = 0; y < LightSide; ++y) {
+    for (std::size_t x = 200; x < LightSide; ++x) {
       lit(x, y, std::byte{180});
     }
   }
@@ -52,7 +54,7 @@ Image lampsAt(std::initializer_list<glm::uvec2> places) {
 }
 
 std::byte momentAt(const Image& moments, glm::uvec2 pixel) {
-  const std::size_t scale = Side / moments.width;
+  const std::size_t scale = LightSide / moments.width;
   return moments.pixels[(((pixel.y / scale) * moments.width) + (pixel.x / scale)) * 4];
 }
 

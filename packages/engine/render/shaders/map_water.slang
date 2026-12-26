@@ -84,8 +84,9 @@ struct Place {
     float climb;
     float depth;
     float along;
-    // How much of the water is seen here, and of the waves.
+    // How much of the water is seen here, of the foam, which goes thin by what stands in it, and of the waves.
     float open;
+    float foamy;
     float waves;
     // On the water, in units.
     float2 at;
@@ -129,6 +130,7 @@ Place readPlace(VertexOut input) {
     place.along = others.x * input.now.y;
     // A thing that stands in it covers half a texel of its edge: all of the ground up to the thing gets wet.
     place.open = saturate(others.y * 2.0);
+    place.foamy = saturate(others.y * 2.0 - 1.0);
     place.waves = others.z;
     place.at = input.landAndEye.zw + input.ray.xz * (input.ray.w / input.ray.y);
     place.land = input.landAndEye.xy;
@@ -316,6 +318,8 @@ Washed lakeWaves(VertexOut input, Place place, float murk) {
             washed.rim = max(washed.rim, wave.gone < 1.1 ? here * (0.028 / rimmed) * gauss((sw - end) / rimmed) : 0.0);
         }
     }
+    washed.foam *= place.foamy;
+    washed.rim *= place.foamy;
     return scaled(washed, place.waves);
 }
 
@@ -367,6 +371,33 @@ float3 lake(VertexOut input, Place place, float3 still) {
     return lerp(colour, white, min(washed.foam, 1.0) * 0.86);
 }
 
+// The foam of a beach: its bubbles, its threads and how large its patches are.
+struct Froth {
+    float bubbles;
+    float strands;
+    float big;
+    float froth;
+};
+
+// `moved` is how far the water has carried it, in units; `bent` the ripples; `pixels` the shore picture's texels in a
+// unit; `open` how much its bubbles are seen one by one, `thinned` how far behind the front it is.
+Froth frothAt(uint noise, uint lace, float2 at, float2 texel, float2 moved, float2 pixels, float sd, float bent, float open,
+              float thinned) {
+    const float2 a = at - moved;
+    Froth froth;
+    froth.bubbles = 0.62 - laceAt(lace, a.x * 46.0, a.y * 60.0 + sd, 2) * 2.4;
+    froth.strands = max(1.0 - laceAt(lace, a.x * 42.0 + sd + 1.8 * bent, a.y * 52.0 + sd, 0) * 4.4,
+                        0.7 - laceAt(lace, a.x * 40.0 + sd * 2.0, a.y * 50.0, 1) * 3.4);
+    froth.big = 0.5 + 0.28 * noisesAt(noise, a.x * 13.0 + sd, a.y * 17.0).y;
+    const float2 whole = texel - moved * pixels;
+    const float4 uneven = noisesAt(noise, whole.x * 0.9 + sd, whole.y * 1.2) * open;
+    const float2 bubble = whole + 1.5 * uneven.xy;
+    const float walls = 0.8 * laceAt(lace, bubble.x * 3.1 + sd, bubble.y * 4.0, 1) +
+                        0.7 * laceAt(lace, bubble.x * 1.7, bubble.y * 2.2 + sd, 2);
+    froth.froth = 1.0 - saturate(walls * (1.0 + 0.45 * uneven.w) + 0.16 * uneven.z + open * (0.3 * thinned - 0.12));
+    return froth;
+}
+
 Washed seaWaves(VertexOut input, Place place, float gx) {
     const uint noise = input.ground.w;
     const uint lace = input.bed.w;
@@ -380,7 +411,10 @@ Washed seaWaves(VertexOut input, Place place, float gx) {
     const float2 unitsAcross = float2(ddx(x) / ddx(texel.x), ddy(y) / ddy(texel.y));
     const float pixel = max(abs(unitsAcross.x), abs(unitsAcross.y));
     // Where a wave is many pixels deep its bubbles are seen one by one, and no two are alike.
-    const float open = smoothstep(13.0, 19.0, length(place.land / unitsAcross));
+    const float2 land = place.land / max(length(place.land), 0.001);
+    const float open = smoothstep(13.0, 19.0, length(land / unitsAcross));
+    // Where the shore turns, foam that is carried up the land would be drawn out into stripes: it stays on its place.
+    const float turns = smoothstep(0.97, 0.86, length(place.land));
     Washed washed = {};
     [loop]
     for (int front = 0; front < Fronts; ++front) {
@@ -400,20 +434,19 @@ Washed seaWaves(VertexOut input, Place place, float gx) {
         const float e = seconds < 0.0 ? p - s : p - sw;
         // The foam goes with the water: up with the front, back with the drain.
         const float carried = 0.85 * (seconds < up ? p : reach - (reach + 1.3) * 0.72 * pow(min(wave.gone, 1.6), 1.35));
-        const float ax = x - place.land.x * carried;
-        const float ay = y - place.land.y * carried;
         const float wobble = 0.12 * noisesAt(noise, x * 40.0 + sd, y * 52.0).z;
-        const float bubbles = 0.62 - laceAt(lace, ax * 46.0, ay * 60.0 + sd, 2) * 2.4;
-        const float strands = max(1.0 - laceAt(lace, ax * 42.0 + sd + 1.8 * gx, ay * 52.0 + sd, 0) * 4.4,
-                                  0.7 - laceAt(lace, ax * 40.0 + sd * 2.0, ay * 50.0, 1) * 3.4);
-        const float2 whole = texel - place.land * carried / unitsAcross;
-        const float4 uneven = noisesAt(noise, whole.x * 0.9 + sd, whole.y * 1.2) * open;
-        const float2 bubble = whole + 1.5 * uneven.xy;
-        const float walls = 0.8 * laceAt(lace, bubble.x * 3.1 + sd, bubble.y * 4.0, 1) +
-                            0.7 * laceAt(lace, bubble.x * 1.7, bubble.y * 2.2 + sd, 2);
-        const float froth = 1.0 - saturate(walls * (1.0 + 0.45 * uneven.w) + 0.16 * uneven.z +
-                                           open * (0.3 * smoothstep(0.1, 1.1, e) - 0.12));
-        const float big = 0.5 + 0.28 * noisesAt(noise, ax * 13.0 + sd, ay * 17.0).y;
+        const float thinned = smoothstep(0.1, 1.1, e);
+        Froth froth = frothAt(noise, lace, place.at, texel, place.land * carried, 1.0 / unitsAcross, sd, gx, open, thinned);
+        if (turns > 0.0) {
+            const Froth still = frothAt(noise, lace, place.at, texel, float2(0.0), 1.0 / unitsAcross, sd, gx, open, thinned);
+            froth.bubbles = lerp(froth.bubbles, still.bubbles, turns);
+            froth.strands = lerp(froth.strands, still.strands, turns);
+            froth.big = lerp(froth.big, still.big, turns);
+            froth.froth = lerp(froth.froth, still.froth, turns);
+        }
+        // A thread thinner than a pixel is a faint line, not dots.
+        const float faint = min(0.7 * fwidth(froth.strands), 0.8);
+        const float big = froth.big;
         const float broken = smoothstep(-3.1 - 0.5 * fine.y, -1.3, p);
         if (seconds < 0.0) {
             const float grow = smoothstep(-9.5, -3.5, p) * f.w;
@@ -433,9 +466,9 @@ Washed seaWaves(VertexOut input, Place place, float gx) {
             const float trail = broken * smoothstep(0.0, 0.2, edged) * (0.5 + 0.8 * big) *
                                 exp(-max(edged, 0.0) / (1.7 + 0.4 * age) - age / 2.4 - 1.6 * wave.gone);
             // Whole where it breaks, then bubbles with water between them, then threads.
-            white = max(smoothstep(0.0, 0.75, 1.5 * lead - (1.0 - froth)),
-                        0.85 * smoothstep(0.95, 1.45, strands + min(1.15 * trail, 0.85)) * min(1.0, 2.2 * trail));
-            washed.froth = max(washed.froth, froth * step(0.02, white));
+            white = max(smoothstep(0.0, 0.75, 1.5 * lead - (1.0 - froth.froth)),
+                        0.85 * smoothstep(0.95 - faint, 1.45 + faint, froth.strands + min(1.15 * trail, 0.85)) * min(1.0, 2.2 * trail));
+            washed.froth = max(washed.froth, froth.froth * step(0.02, white));
         }
         if (seconds >= 0.0 && sw < reach + 0.1 && s > -1.5) {
             const float here = smoothstep(-0.03, 0.07, p - sw + wobble * 0.35);
@@ -446,7 +479,7 @@ Washed seaWaves(VertexOut input, Place place, float gx) {
             washed.wet = max(washed.wet, inside * exp(-dry / 11.0) * smoothstep(20.0, 14.0, f.x));
             washed.gloss = max(washed.gloss, inside * exp(-dry / 2.6));
             washed.rim = max(washed.rim, gauss((reach - 0.05 - sw + wobble * 0.5) / 0.055) * exp(-max(seconds - up, 0.0) / 2.4) *
-                                             smoothstep(0.18, 0.5, bubbles + 0.25 * big) * smoothstep(up * 0.8, up * 1.1, seconds));
+                                             smoothstep(0.18, 0.5, froth.bubbles + 0.25 * big) * smoothstep(up * 0.8, up * 1.1, seconds));
             if (wave.gone > 0.0) {
                 // Streaks combed by the water that runs back.
                 const float combed = 1.0 - laceAt(lace, u * 30.0 + sd, (sw - wave.back) * 7.0 + sd, 1) * 2.6;
@@ -456,6 +489,8 @@ Washed seaWaves(VertexOut input, Place place, float gx) {
         }
         washed.foam = max(washed.foam, white);
     }
+    washed.foam *= place.foamy;
+    washed.rim *= place.foamy;
     return scaled(washed, place.waves);
 }
 
@@ -500,7 +535,9 @@ float3 sea(VertexOut input, Place place, float3 still) {
     water += glint * float3(0.745, 0.784, 0.745) * sun * 0.8 * (0.35 + 0.65 * smoothstep(-0.5, -3.0, s)) +
              washed.crest * float3(0.133, 0.204, 0.180) * hour + moonAt(input, place, float2(gx, gy)) * float3(0.52, 0.58, 0.66);
     water = lerp(land * float3(0.82, 0.90, 0.90) + thin, water, body);
-    const float3 white = input.white.rgb;
+    // Foam in the shade of a wall is as dark as the sand there.
+    const float lit = smoothstep(0.22, 0.50, dot(sand, float3(0.3, 0.6, 0.1)) / max(hour, 0.2));
+    const float3 white = input.white.rgb * lerp(0.70, 1.0, lit);
     float3 colour = lerp(filmed, water, inWater);
     colour = lerp(colour, white * 0.965, 0.42 * washed.rim) + 0.157 * washed.rim * hour;
     colour *= 1.0 - washed.shade;

@@ -81,6 +81,8 @@ TEST_CASE("a square gets the waves that are there") {
   const WaterFront front{.due = 0.0, .reach = 2.0F, .seed = 4.0F, .height = 1.0F};
   const float place = frontPlace(MapWaterKind::Sea, front, -3.0F);
   CHECK(frontDistance(MapWaterKind::Sea, front, -3.0F, place - 0.5F, place + 0.5F) == 0.0F);
+  // Its line is uneven: before its time it is on the land somewhere along the shore.
+  CHECK(frontDistance(MapWaterKind::Sea, front, -1.5F, 1.5F, 3.0F) < 1.0F);
   CHECK(frontDistance(MapWaterKind::Sea, front, -7.0F, 1.0F, 3.0F) > 1.0F);
   CHECK(frontDistance(MapWaterKind::Sea, front, 25.0F, 0.0F, 1.0F) > 1.0F);
 }
@@ -174,6 +176,25 @@ TEST_CASE("a rock in the wash leaves no ring round it") {
             doctest::Approx(std::to_integer<int>(plain.places[((row * 128) + column) * 4]))
                 .epsilon(0.05));
     }
+  }
+}
+
+TEST_CASE("the way up the land goes on behind a wall") {
+  const MapWater sea{.kind = MapWaterKind::Sea};
+  Image picture = straightShore();
+  const float plain =
+      glm::length(MapWaterShore::from(sea, picture, {128.0F, 128.0F}).landAt({64.0F, 64.0F}));
+  CHECK(plain > 0.97F);
+  for (std::size_t at = 0; at < picture.pixels.size(); at += 4) {
+    if ((at / 4) % 128 >= 70) {
+      std::ranges::fill_n(picture.pixels.begin() + static_cast<std::ptrdiff_t>(at), 4,
+                          std::byte{0});
+    }
+  }
+  const MapWaterShore walled = MapWaterShore::from(sea, picture, {128.0F, 128.0F});
+  for (const float x : {64.0F, 96.0F}) {
+    CHECK(walled.landAt({x, 64.0F}).y < -0.95F);
+    CHECK(std::abs(walled.landAt({x, 64.0F}).x) < 0.2F);
   }
 }
 

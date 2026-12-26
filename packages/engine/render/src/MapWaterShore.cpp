@@ -151,6 +151,69 @@ std::vector<WaterSquareRange> squaresOf(const assets::MapWater& water, const Fie
   return squares;
 }
 
+// The ways up the land at the corners of the squares.
+struct Ways {
+  glm::ivec2 corners;
+  std::vector<glm::vec2> values;
+
+  // The mean of a corner's known neighbours and its own.
+  [[nodiscard]] glm::vec2 around(int corner) const {
+    const glm::ivec2 middle{corner % corners.x, corner / corners.x};
+    const glm::ivec2 first = glm::max(middle - 1, glm::ivec2{0});
+    const glm::ivec2 last = glm::min(middle + 1, corners - 1);
+    glm::vec2 sum{0.0F};
+    int known = 0;
+    for (int row = first.y; row <= last.y; ++row) {
+      for (int column = first.x; column <= last.x; ++column) {
+        const glm::vec2 way = values[static_cast<std::size_t>((row * corners.x) + column)];
+        sum += way;
+        known += way != glm::vec2{0.0F} ? 1 : 0;
+      }
+    }
+    return known > 0 ? sum / static_cast<float>(known) : sum;
+  }
+};
+
+// The way the land rises, of length 1 where it is the same all round and shorter where it turns.
+// The picture says nothing behind a wall or a rock: the ways from beside it go on there.
+std::vector<glm::vec2> waysUp(const Fields& fields, glm::ivec2 corners) {
+  constexpr int Broad = 10;
+  constexpr int Reach = 6;
+  constexpr float LeastOpen = 0.2F;
+  constexpr int Fills = 4;
+  constexpr int Rounds = 2;
+  const Field up = smoothedWhereOpen(fields.up, fields.open, Broad);
+  const Field open = smoothed(fields.open, Broad);
+  Ways ways{.corners = corners, .values = {}};
+  const int count = corners.x * corners.y;
+  for (int corner = 0; corner < count; ++corner) {
+    const glm::ivec2 at{glm::vec2{corner % corners.x, corner / corners.x} * WaterSquare /
+                        fields.pixelsPerTexel};
+    const auto across = [&](const Field& field, glm::ivec2 step) {
+      return glm::vec2{field.at(at.x - step.x, at.y - step.y),
+                       field.at(at.x + step.x, at.y + step.y)};
+    };
+    const glm::vec2 x = across(up, {Reach, 0});
+    const glm::vec2 y = across(up, {0, Reach});
+    const glm::vec2 slope{x.y - x.x, y.y - y.x};
+    const glm::vec2 seen = glm::min(across(open, {Reach, 0}), across(open, {0, Reach}));
+    const float steep = glm::length(slope);
+    ways.values.push_back(std::min(seen.x, seen.y) >= LeastOpen && steep > 0.0F ? slope / steep
+                                                                                : glm::vec2{0.0F});
+  }
+  for (int round = 0; round < Fills + Rounds; ++round) {
+    std::vector<glm::vec2> next = ways.values;
+    for (int corner = 0; corner < count; ++corner) {
+      glm::vec2& way = next[static_cast<std::size_t>(corner)];
+      if (round >= Fills || way == glm::vec2{0.0F}) {
+        way = ways.around(corner);
+      }
+    }
+    ways.values = std::move(next);
+  }
+  return std::move(ways.values);
+}
+
 } // namespace
 
 MapWaterShore MapWaterShore::from(const assets::MapWater& water, const assets::Image& picture,
@@ -175,20 +238,25 @@ MapWaterShore MapWaterShore::from(const assets::MapWater& water, const assets::I
       smoothedWhereOpen(fieldOf(picture, [](auto channel) { return channel(2); }), open, 6);
   const Fields fields{
       .up = std::move(up), .open = std::move(open), .pixelsPerTexel = pixelsPerTexel};
+  // Under 1 by what stands in the water: its edge has steps, and white foam up to it would show
+  // them.
+  const Field beside = smoothed(fields.open, 2);
   MapWaterShore shore{.width = picture.width, .height = picture.height};
   shore.distances.resize(picture.pixels.size());
   shore.places.resize(picture.pixels.size());
   for (std::size_t texel = 0; texel < other.values.size(); ++texel) {
     const std::size_t at = texel * ShorePixelBytes;
-    const float up = fields.up.values[texel];
+    const float rise = fields.up.values[texel];
     const glm::vec2 pixel =
         (glm::vec2{texel % picture.width, texel / picture.width} + 0.5F) * pixelsPerTexel;
-    put(shore.distances, at, (up - ShoreLow) / (ShoreHigh - ShoreLow));
+    put(shore.distances, at, (rise - ShoreLow) / (ShoreHigh - ShoreLow));
     put(shore.distances, at + 2, other.values[texel] / OtherHigh);
     put(shore.places, at, along.values[texel]);
-    shore.places[at + 2] = picture.pixels[at + 3];
+    const float foamy = glm::smoothstep(0.5F, 0.85F, beside.values[texel]);
+    shore.places[at + 2] = static_cast<std::byte>(
+        std::lround(fields.open.values[texel] * (0.5F + (0.5F * foamy)) * 255.0F));
     shore.places[at + 3] = static_cast<std::byte>(std::lround(calmAt(water, pixel) * 255.0F));
-    if (texel % OpenStep == 0 && up < OpenWater && fields.open.values[texel] >= 1.0F) {
+    if (texel % OpenStep == 0 && rise < OpenWater && fields.open.values[texel] >= 1.0F) {
       shore.open.push_back(pixel);
     }
   }
@@ -199,16 +267,8 @@ MapWaterShore MapWaterShore::from(const assets::MapWater& water, const assets::I
       shore.line.push_back(middle);
     }
   }
-  const Field broad = smoothedWhereOpen(fields.up, fields.open, 10);
   shore.corners = glm::ivec2{glm::ceil(mapSize / WaterSquare)} + 1;
-  for (int corner = 0; corner < shore.corners.x * shore.corners.y; ++corner) {
-    const glm::ivec2 texel{glm::vec2{corner % shore.corners.x, corner / shore.corners.x} *
-                           WaterSquare / pixelsPerTexel};
-    constexpr int Reach = 6;
-    shore.land.emplace_back(broad.at(texel.x + Reach, texel.y) - broad.at(texel.x - Reach, texel.y),
-                            broad.at(texel.x, texel.y + Reach) -
-                                broad.at(texel.x, texel.y - Reach));
-  }
+  shore.land = waysUp(fields, shore.corners);
   return shore;
 }
 
