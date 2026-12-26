@@ -15,6 +15,7 @@
 
 #include "RequiredFeatures.hpp"
 #include "VulkanCalls.hpp"
+#include "diagnosis/ReadDevice.hpp"
 #include "renderer_requirements.hpp"
 
 namespace dwe::rhi {
@@ -56,6 +57,29 @@ void requireRendererFeatures(vkb::PhysicalDeviceSelector& selector, bool compati
       .set_required_features(features)
       .set_required_features_12(features12)
       .set_required_features_13(features13);
+}
+
+vkb::Result<vkb::PhysicalDevice> selectRendererGpu(vkb::PhysicalDeviceSelector& selector,
+                                                   bool compatibleMode) {
+  requireRendererFeatures(selector, compatibleMode);
+  const auto accepted = selector.select_devices();
+  if (!accepted) {
+    return accepted.full_error();
+  }
+  std::vector<std::string> reasons;
+  for (const vkb::PhysicalDevice& device : accepted.value()) {
+    const DeviceFacts facts =
+        readDevice(device.physical_device, instanceVersionFor(compatibleMode, false));
+    const std::vector<std::string> missing =
+        compatibleMode ? missingForCompatible12(facts) : missingForCore13(facts);
+    if (missing.empty()) {
+      return device;
+    }
+    for (const std::string& name : missing) {
+      reasons.push_back(std::format("{} does not say it has {}", device.name, name));
+    }
+  }
+  return {vkb::PhysicalDeviceError::no_suitable_device, reasons};
 }
 
 namespace {
@@ -216,9 +240,9 @@ SystemCheck checkFloor(bool compatibleMode) {
     return check;
   }
   vkb::PhysicalDeviceSelector selector{instance.value()};
-  requireRendererFeatures(selector, compatibleMode);
   // No window: the surface is checked when the game opens one.
-  auto selected = selector.defer_surface_initialization().select();
+  selector.defer_surface_initialization();
+  auto selected = selectRendererGpu(selector, compatibleMode);
   if (selected) {
     check.result = SystemCheckResult::Ok;
     check.gpu = describeGpu(selected->physical_device);

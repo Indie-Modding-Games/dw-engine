@@ -719,4 +719,11 @@ if(BUILD_TESTING)
     # The chaos test on its own too, for CI's named step (D11).
     add_test(NAME game.chaos COMMAND dwe_game_tests "--test-case=chaos:*")
     dwe_label_tests(game.chaos)
+    # The game itself, which no test program starts: a development view draws a frame on the software Vulkan driver.
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        add_test(NAME game.test-scene COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/dev/first_frame_test.sh
+            $<TARGET_FILE:game> ${DWE_SKIPPED_TEST_EXIT_CODE} --test-scene)
+        set_tests_properties(game.test-scene PROPERTIES TIMEOUT 150 SKIP_RETURN_CODE ${DWE_SKIPPED_TEST_EXIT_CODE})
+        dwe_label_tests(game.test-scene)
+    endif()
 endif()
