@@ -8,7 +8,8 @@ namespace dwe::session {
 
 namespace {
 
-core::Result<game::story::RoutineStart> answer(StoryScenesContext& scenes, std::int64_t value) {
+core::Result<game::story::RoutineStart> answerCollector(StoryScenesContext& scenes,
+                                                        std::int64_t value) {
   if (auto written = scenes.state().setVariable(scenes.rules.operandVariable, value); !written) {
     return std::unexpected{written.error()};
   }
@@ -25,7 +26,7 @@ core::Result<void> registerCollectorRoutines(StoryScenesContext& scenes) {
             const auto collector = static_cast<std::int32_t>(scenes.operand());
             const auto offer =
                 market != nullptr ? market->collectors().offer(collector) : CollectorOffer::Nothing;
-            return answer(scenes, static_cast<std::int64_t>(offer));
+            return answerCollector(scenes, static_cast<std::int64_t>(offer));
           });
       !added) {
     return added;
@@ -35,7 +36,8 @@ core::Result<void> registerCollectorRoutines(StoryScenesContext& scenes) {
       [&scenes](game::story::RoutineNumber) -> core::Result<game::story::RoutineStart> {
         CardMarket* market = scenes.setup.cardMarket;
         const auto collector = static_cast<std::int32_t>(scenes.operand());
-        return answer(scenes, market != nullptr && market->collectors().trade(collector) ? 1 : 0);
+        return answerCollector(scenes,
+                               market != nullptr && market->collectors().trade(collector) ? 1 : 0);
       });
 }
 
