@@ -9,6 +9,7 @@
 #include <string_view>
 
 #include "map/MapFlowsReader.hpp"
+#include "map/MapGritReader.hpp"
 #include "map/MapLayersPieces.hpp"
 #include "map/MapLayersValues.hpp"
 #include "map/MapWaterReader.hpp"
@@ -35,7 +36,7 @@ constexpr std::string_view OnKey = "on";
 constexpr std::string_view ApartKey = "apart";
 constexpr std::string_view PiecesKey = "pieces";
 constexpr std::string_view FrontKey = "front";
-constexpr std::string_view PointsKey = "points";
+constexpr std::string_view WaterPointsKey = "points";
 constexpr std::string_view CurrentKey = "current";
 constexpr std::string_view FallingKey = "falling";
 constexpr float MaxLampStrength = 8.0F;
@@ -141,7 +142,7 @@ core::Result<MapLayers> parseMapLayers(std::string_view yaml) {
   auto document =
       readYamlDocument(yaml, LayersContext, LayersContext, {},
                        {HoursKey, CoverKey, KeepsKey, LayerLightsKey, PiecesKey, FarKey, FrontKey,
-                        PointsKey, WaterKey, FlowsKey, CurrentKey, FallingKey});
+                        WaterPointsKey, GritKey, WaterKey, FlowsKey, CurrentKey, FallingKey});
   if (!document) {
     return std::unexpected{document.error()};
   }
@@ -169,8 +170,11 @@ core::Result<MapLayers> parseMapLayers(std::string_view yaml) {
   if (const YamlNode* front = optionalField(root, FrontKey)) {
     layers.front = readPlanes(reader, *front);
   }
-  if (const YamlNode* points = optionalField(root, PointsKey)) {
+  if (const YamlNode* points = optionalField(root, WaterPointsKey)) {
     layers.points = readPoints(reader, *points);
+  }
+  if (const YamlNode* grit = optionalField(root, GritKey)) {
+    layers.grit = readGrit(reader, *grit);
   }
   if (const YamlNode* water = optionalField(root, WaterKey)) {
     layers.water = readWater(reader, *water);

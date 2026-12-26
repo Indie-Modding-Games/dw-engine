@@ -4,8 +4,10 @@
 
 #include <algorithm>
 #include <chrono>
+#include <string_view>
 #include <thread>
 
+#include "core/settings/MapLayersOptions.hpp"
 #include "core/settings/UserConfig.hpp"
 #include "dev/control/RemoteControl.hpp"
 #include "flow/GameStarts.hpp"
@@ -40,13 +42,20 @@ void FramePacer::keepPipelines() {
 }
 
 void FramePacer::tune(bool drawn, bool showingMovie) {
+  const PlaySession* playing = deps_.flow.playing();
   const QualityFrame frame{
       .seconds = state_.frameSeconds,
       .waited = limiterWaited_,
-      .counts = drawn && !showingMovie && deps_.flow.playing() != nullptr && !deps_.title.loading(),
+      .counts = drawn && !showingMovie && playing != nullptr && !deps_.title.loading(),
+      .map = playing != nullptr ? std::string_view{playing->scene().field().terrain().mapId()}
+                                : std::string_view{},
   };
-  deps_.graphicsStart.tune(frame, deps_.graphics, deps_.ui, deps_.config.settings, [this](bool on) {
-    deps_.flow.playing()->scene().parts().look.weather.setWeatherEnabled(on);
+  UserSettings& settings = deps_.config.settings;
+  deps_.graphicsStart.tune(frame, deps_.graphics, deps_.ui, settings, [this, &settings] {
+    auto& look = deps_.flow.playing()->scene().parts().look;
+    look.weather.setWeatherEnabled(
+        settings.graphics.weather.value_or(settings.graphics.weatherDefault));
+    look.graphics.setMapLayers(mapLayersLook(settings.maps));
   });
 }
 

@@ -55,6 +55,7 @@ layers, plus the readers of the game tables, maps, models, images and sounds.
 - `MapDocument.hpp`: the data of a field map, `map/<id>/data`
 - `MapFallFoot.hpp`: where the water of a fall lands
 - `MapFlows.hpp`: the painted falls, whirls and streams of a map in layers
+- `MapGrit.hpp`: the sand and stones a map lets go now and then
 - `MapHours.hpp`: the hours a map in layers has pictures of
 - `MapImages.hpp`: the images of a field map and its sprite sheet
 - `MapJet.hpp`: a jet of a fountain, of water or lava

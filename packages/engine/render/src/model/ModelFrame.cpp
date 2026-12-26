@@ -53,7 +53,9 @@ void ModelFrame::submit(const ModelInstance& instance, std::span<const glm::mat4
                         .jointCount = count,
                         .tint = instance.tint,
                         .lift = instance.lift,
+                        .pale = instance.pale,
                         .texelOffset = instance.texelOffset,
+                        .again = instance.again,
                         .additive = instance.additive});
 }
 
@@ -93,7 +95,9 @@ void ModelFrame::prepareInstances(rhi::UploadRing& ring) {
                          .joints = joints->address,
                          .tint = instance.tint,
                          .lift = instance.lift,
+                         .pale = instance.pale,
                          .texelOffset = instance.texelOffset,
+                         .again = instance.again,
                          .additive = instance.additive});
   }
 }

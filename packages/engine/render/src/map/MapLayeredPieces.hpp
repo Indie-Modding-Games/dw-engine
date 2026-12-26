@@ -59,7 +59,7 @@ private:
   // Puts them from far to near again when one that stands on the ground was moved.
   void sort(const MapCamera& camera);
   void add(const Piece& piece, const MapCamera& camera, const TurnFrame& turn, float shade,
-           bool living);
+           float present, bool living);
   // Adds the piece showing one frame of its sheet.
   void addFrame(const Piece& piece, const MapCamera& camera, bool living, std::int32_t frame,
                 glm::vec2 tint);

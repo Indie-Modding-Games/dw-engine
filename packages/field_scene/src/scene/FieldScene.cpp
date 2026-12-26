@@ -77,6 +77,9 @@ core::Result<void> makeRenderers(FieldCore& core, FieldParts& parts, render::Ren
   if (auto made = take(core.primDrawer, ScenePrimDrawer::create(renderer)); !made) {
     return made;
   }
+  if (auto made = take(core.mistDrawer, ScenePrimDrawer::create(renderer)); !made) {
+    return made;
+  }
   if (auto made = take(look.weatherState.weatherDrawer, WeatherDrawer::create(renderer)); !made) {
     return made;
   }

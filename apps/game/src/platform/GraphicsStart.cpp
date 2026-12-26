@@ -67,6 +67,7 @@ void GraphicsStart::startSoftware(UserSettings& settings) {
   if (automaticKnobs_.test(knobIndex(GraphicsKnob::Weather))) {
     settings.graphics.weatherDefault = qualityStep(level).weather;
   }
+  settings.maps.flowDefault = qualityStep(level).flow;
   quality_.startSoftware(level, start_.frameLimit > 0 ? start_.frameLimit : SoftwareFrameLimit);
   core::logInfo("game: software mode on {} ({} threads): quality {}, scale {}%, {} fps limit, "
                 "automatic quality {}",

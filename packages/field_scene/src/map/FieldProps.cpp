@@ -136,11 +136,12 @@ void FieldProps::submitProps() {
       continue;
     }
     for (const PropPlace& place : set.places) {
+      const GroundTint ground = groundTint(core_, glm::vec3{place.world[3]});
       core_.models->submit({.model = *set.model,
                             .world = place.world,
                             .joints = place.joints,
-                            .tint = place.tint * timeOfDayLight_.sceneryTint() *
-                                    groundTint(core_, glm::vec3{place.world[3]}),
+                            .tint = place.tint * timeOfDayLight_.sceneryTint() * ground.tint,
+                            .pale = ground.pale,
                             .texelOffset = place.texelOffset});
     }
   }

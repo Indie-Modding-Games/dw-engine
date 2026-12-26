@@ -26,6 +26,9 @@ constexpr std::string_view PieceAmountKey = "amount";
 constexpr std::string_view FramesKey = "frames";
 constexpr std::string_view ColumnsKey = "columns";
 constexpr std::string_view FacesKey = "faces";
+constexpr std::string_view RestKey = "rest";
+constexpr std::string_view RoamKey = "roam";
+constexpr std::string_view GlowKey = "glow";
 constexpr std::string_view ShyKey = "shy";
 constexpr std::string_view FactorKey = "factor";
 constexpr std::string_view ScaleKey = "scale";
@@ -104,6 +107,13 @@ void readMove(YamlReader& reader, const YamlNode& node, MapPiece& piece) {
   }
 }
 
+std::optional<float> readScale(YamlReader& reader, const YamlNode& node) {
+  if (optionalField(node, ScaleKey) == nullptr) {
+    return std::nullopt;
+  }
+  return numberIn(reader, node, ScaleKey, 1.0F, {0.25F, 4.0F});
+}
+
 void readFrames(YamlReader& reader, const YamlNode& node, MapPiece& piece) {
   const YamlNode* frames = optionalField(node, FramesKey);
   if ((frames != nullptr) != (piece.move == MapPieceMove::Turn)) {
@@ -139,12 +149,49 @@ void readFaces(YamlReader& reader, const YamlNode& node, MapPiece& piece) {
   }
 }
 
+PerHour<bool> readHourList(YamlReader& reader, const YamlNode& node) {
+  PerHour<bool> hours{};
+  for (const YamlNode& item : reader.sequence(node, HoursKey)) {
+    const std::string name = reader.text(item);
+    const auto found = std::ranges::find(MapHours, name);
+    if (found == MapHours.end()) {
+      reader.fail(item, std::format("'{}' is not an hour: day, dusk or night", name));
+      break;
+    }
+    hours[static_cast<std::size_t>(found - MapHours.begin())] = true;
+  }
+  return hours;
+}
+
+// When it is there, and where it comes back.
+void readVisits(YamlReader& reader, const YamlNode& node, MapPiece& piece) {
+  constexpr float LongestRest = 600.0F;
+  if (const YamlNode* hours = optionalField(node, HoursKey)) {
+    piece.hours = readHourList(reader, *hours);
+  }
+  if (const YamlNode* rest = optionalField(node, RestKey)) {
+    piece.rest = pair(reader, *rest, RestKey);
+    if (reader.ok() &&
+        (piece.rest.x < 0.0F || piece.rest.y < piece.rest.x || piece.rest.y > LongestRest)) {
+      reader.fail(*rest, std::format("rest is from and to, in seconds, up to {}", LongestRest));
+    }
+  }
+  if (const YamlNode* roam = optionalField(node, RoamKey)) {
+    piece.roam = pair(reader, *roam, RoamKey);
+  }
+  const bool comesBack = piece.rest != glm::vec2{0.0F} || piece.roam != glm::vec2{0.0F};
+  if (reader.ok() && comesBack && (piece.move != MapPieceMove::Turn || piece.speed <= 0.0F)) {
+    reader.fail(node, "rest and roam go with move: turn, and a speed");
+  }
+}
+
 MapPiece readPiece(YamlReader& reader, const YamlNode& node) {
   MapPiece piece;
   if (!reader.expectKeys(node, "a piece", {PictureKey, "box"},
-                         {FromKey, DepthKey, FootKey, MoveKey, PivotKey, PieceAmountKey, SpeedKey,
-                          PhaseKey, FramesKey, ColumnsKey, FacesKey, TriggerKey, ObjectKey,
-                          UnlessKey, ShyKey, JetsKey})) {
+                         {FromKey,   DepthKey,  FootKey,   MoveKey,    PivotKey, PieceAmountKey,
+                          SpeedKey,  PhaseKey,  FramesKey, ColumnsKey, FacesKey, TriggerKey,
+                          ObjectKey, UnlessKey, ShyKey,    JetsKey,    ScaleKey, RestKey,
+                          RoamKey,   HoursKey,  GlowKey})) {
     return piece;
   }
   piece.picture = hourNames(reader, node);
@@ -164,9 +211,14 @@ MapPiece readPiece(YamlReader& reader, const YamlNode& node) {
   readMove(reader, node, piece);
   readFrames(reader, node, piece);
   readFaces(reader, node, piece);
+  readVisits(reader, node, piece);
   piece.trigger = triggerOf(reader, node);
   piece.tie = tieOf(reader, node, "a piece");
   piece.shy = numberIn(reader, node, ShyKey, 0.0F, {0.0F, 200.0F});
+  piece.scale = readScale(reader, node);
+  if (const YamlNode* glow = optionalField(node, GlowKey)) {
+    piece.glow = reader.boolean(*glow);
+  }
   if (const YamlNode* jets = optionalField(node, JetsKey)) {
     piece.jets = readJets(reader, *jets);
   }
@@ -182,9 +234,7 @@ MapPlane readPlane(YamlReader& reader, const YamlNode& node) {
   }
   plane.picture = hourNames(reader, node);
   plane.factor = numberIn(reader, node, FactorKey, 1.0F, {0.0F, 3.0F});
-  if (optionalField(node, ScaleKey) != nullptr) {
-    plane.scale = numberIn(reader, node, ScaleKey, 1.0F, {0.25F, 4.0F});
-  }
+  plane.scale = readScale(reader, node);
   if (const YamlNode* offset = optionalField(node, OffsetKey)) {
     plane.offset = pair(reader, *offset, OffsetKey);
   }
@@ -203,20 +253,6 @@ MapPlane readPlane(YamlReader& reader, const YamlNode& node) {
   plane.opacity = hourNumbers(reader, node, OpacityKey, 1.0F, 1.0F);
   plane.breathe = numberIn(reader, node, BreatheKey, 0.0F, {0.0F, 1.0F});
   return plane;
-}
-
-PerHour<bool> readHourList(YamlReader& reader, const YamlNode& node) {
-  PerHour<bool> hours{};
-  for (const YamlNode& item : reader.sequence(node, HoursKey)) {
-    const std::string name = reader.text(item);
-    const auto found = std::ranges::find(MapHours, name);
-    if (found == MapHours.end()) {
-      reader.fail(item, std::format("'{}' is not an hour: day, dusk or night", name));
-      break;
-    }
-    hours[static_cast<std::size_t>(found - MapHours.begin())] = true;
-  }
-  return hours;
 }
 
 MapPoints readPointGroup(YamlReader& reader, const YamlNode& node) {
@@ -251,10 +287,14 @@ auto readList(YamlReader& reader, const YamlNode& list, std::string_view what, R
 
 std::vector<MapPiece> readPieces(YamlReader& reader, const YamlNode& list) {
   std::vector<MapPiece> pieces = readList(reader, list, "pieces", readPiece);
-  const auto moving = std::ranges::count_if(
-      pieces, [](const MapPiece& piece) { return piece.move != MapPieceMove::Still; });
-  if (reader.ok() && moving > MaxMovingPieces) {
-    reader.fail(list, std::format("{} moving pieces, more than {}", moving, MaxMovingPieces));
+  for (std::size_t hour = 0; hour < MapHours.size(); ++hour) {
+    const auto moving = std::ranges::count_if(pieces, [hour](const MapPiece& piece) {
+      return piece.move != MapPieceMove::Still && piece.hours[hour];
+    });
+    if (reader.ok() && moving > MaxMovingPieces) {
+      reader.fail(list, std::format("{} moving pieces by {}, more than {}", moving, MapHours[hour],
+                                    MaxMovingPieces));
+    }
   }
   std::size_t jets = 0;
   for (const MapPiece& piece : pieces) {

@@ -167,6 +167,8 @@ inline constexpr std::string_view LayerPlaneHorizon =
 inline constexpr std::string_view LayerFlowUnseen =
     "the {} at {}, {} has nothing in the mask layers/{}";
 inline constexpr std::string_view LayerJetOutside = "the jet from {}, {} is not on the map";
+inline constexpr std::string_view LayerGritOutside =
+    "the grit from {}, {} is not on the map all the way down";
 inline constexpr std::string_view LayerFallDry =
     "the fall of layers/{} lands at {:.0f}, {:.0f}, where the shore picture shows no water";
 inline constexpr std::string_view LayersNotUsed =

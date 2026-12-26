@@ -74,10 +74,30 @@ struct MistPalettesShown {
 [[nodiscard]] std::optional<assets::Image> mistImage(const assets::MapImages& images,
                                                      std::int32_t palette);
 
+// How a layer lights what is behind it.
+struct MistShare {
+  // Added as the original does.
+  glm::vec3 added{1.0F};
+  // Lightens without clipping (ScenePrimBlend::Screen).
+  glm::vec3 screen{0.0F};
+};
+
+// A finished map's share for a mist this grey (mistGrey) when so much of the light is the night's:
+// grey air by day lightens, a little warm, by night it is thin and blue so that the night stays
+// darker than the day, and a coloured smoke is added whole at any hour.
+[[nodiscard]] MistShare mistShare(float grey, float night);
+
 // The textures of the layers drawn this frame (mistImage of their palettes).
 struct MistTextures {
   std::optional<rhi::TextureId> back;
   std::optional<rhi::TextureId> front;
+  // Made by softMist: read smoothly and whole, so each repetition meets the next.
+  bool soft = false;
+  MistShare backShare{};
+  MistShare frontShare{};
+  // Their brightest texel (mistPeak).
+  float backPeak = 0.0F;
+  float frontPeak = 0.0F;
 };
 
 // The screen primitives of both layers, the front one first (AddPrim puts it ahead of the back one

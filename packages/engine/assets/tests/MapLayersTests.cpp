@@ -52,6 +52,8 @@ pieces:
 - {picture: sheet, box: [10, 20, 9, 6], foot: [14, 26], move: bob, amount: 3, shy: 30}
 - {picture: wheel, box: [0, 0, 16, 16], from: [0, 0], depth: 900, move: turn, frames: 10, columns: 4, faces: vane,
    trigger: 813}
+- {picture: bats, box: [40, 60, 24, 16], from: [0, 0], depth: 600, move: turn, frames: 8, speed: 0.2, amount: [90, -30],
+   rest: [6, 20], roam: [50, 30], hours: [dusk, night], glow: true}
 far:
 - {picture: sky, factor: 0.1, drift: [2, 0], repeat: true, horizon: 160}
 front:
@@ -132,7 +134,7 @@ TEST_CASE("a layers.yaml says every layer of a map") {
   CHECK(layers->lights[1].strength == std::array{1.0F, 1.0F, 1.0F});
   CHECK_FALSE(layers->lights[1].on);
   CHECK(layers->lights[1].trigger == 812);
-  REQUIRE(layers->pieces.size() == 3);
+  REQUIRE(layers->pieces.size() == 4);
   CHECK(layers->pieces[0].move == MapPieceMove::Swing);
   CHECK(layers->pieces[0].picture[2] == "sheet_night");
   CHECK(layers->pieces[0].from == glm::vec2{0.0F, 8.0F});
@@ -143,6 +145,13 @@ TEST_CASE("a layers.yaml says every layer of a map") {
   CHECK(layers->pieces[2].faces == "vane");
   CHECK(layers->pieces[2].trigger == 813);
   CHECK(layers->pieces[1].shy == 30.0F);
+  CHECK(layers->pieces[1].hours == dwe::assets::PerHour<bool>{true, true, true});
+  CHECK(layers->pieces[3].amount == glm::vec2{90.0F, -30.0F});
+  CHECK(layers->pieces[3].glow);
+  CHECK_FALSE(layers->pieces[1].glow);
+  CHECK(layers->pieces[3].rest == glm::vec2{6.0F, 20.0F});
+  CHECK(layers->pieces[3].roam == glm::vec2{50.0F, 30.0F});
+  CHECK(layers->pieces[3].hours == dwe::assets::PerHour<bool>{false, true, true});
   REQUIRE(layers->far.size() == 1);
   CHECK(layers->far[0].horizon == 160.0F);
   CHECK(layers->far[0].repeat);
@@ -188,6 +197,8 @@ TEST_CASE("a layers.yaml with a mistake says which one") {
   CHECK(says(failureOf(with("pieces: [{picture: a, box: [0, 0, 4, 4], depth: 9, move: turn, "
                             "frames: 4, columns: 5}]\n")),
              "columns is 5"));
+  CHECK(says(failureOf(with("pieces: [{picture: a, box: [0, 0, 4, 4], depth: 9, scale: 5}]\n")),
+             "scale is 5, not from 0.25 to 4"));
   CHECK(says(failureOf(with(
                  "pieces: [{picture: a, box: [0, 0, 4, 4], depth: 9, move: bob, faces: vane}]\n")),
              "goes with move: turn"));
@@ -196,7 +207,7 @@ TEST_CASE("a layers.yaml with a mistake says which one") {
              "sideways"));
   CHECK(says(failureOf(with("points: [{kind: dust, box: [0, 0, 9, 9], count: 201}]\n")),
              "more than 200"));
-  CHECK(says(failureOf(with(manyPieces(65, "bob"))), "65 moving pieces, more than 64"));
+  CHECK(says(failureOf(with(manyPieces(65, "bob"))), "65 moving pieces by day, more than 64"));
   CHECK(parseMapLayers(with(manyPieces(64, "bob"))).has_value());
   CHECK(parseMapLayers(with(manyPieces(65, "still"))).has_value());
   CHECK(says(failureOf(with("water: {shore: a, kind: sea, level: 0, along: 9}\n")), "bed"));
@@ -357,6 +368,10 @@ TEST_CASE("the frames of a turn fit their sheet, in one row or in several") {
   CHECK(says(with("frames: 6", 80, 40), "sheet"));
   CHECK(with("frames: 6, columns: 4", 80, 40) == "");
   CHECK(says(with("frames: 6, columns: 4", 80, 20), "sheet"));
+  CHECK(with("frames: 6, scale: 1", 60, 10) == "");
+  CHECK(with("frames: 6, scale: 0.5", 30, 5) == "");
+  CHECK(says(with("frames: 6, scale: 1", 50, 10), "at 1 pixels per background pixel"));
+  CHECK(says(with("frames: 6, scale: 0.5", 24, 5), "at 0.5 pixels per background pixel"));
 }
 
 TEST_CASE("a plane covers the map wherever the camera is, or says how it hangs") {

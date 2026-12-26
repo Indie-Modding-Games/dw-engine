@@ -178,6 +178,15 @@ mountChecked(std::span<const assets::PackLocation> locations, const ModCheck& mo
   return files;
 }
 
+// The stack with the mods that joined it: the game's own mount serves when none did.
+core::Result<assets::VirtualFileSystem> mountWithMods(assets::VirtualFileSystem game,
+                                                      std::span<const assets::PackLocation> stack) {
+  if (game.packs().size() == stack.size()) {
+    return game;
+  }
+  return mountChecked(stack);
+}
+
 // Finds and opens the packs of the mods folders. A folder or archive that cannot be read is
 // skipped.
 OpenedMods openMods(const assets::FileSystem& disk,
@@ -375,14 +384,15 @@ GameContent::mount(const std::filesystem::path& content,
   }
   // The game's own packs, with the dev packs that fill their gaps, must mount on their own: a mod
   // cannot fix them.
-  if (auto checked = mountChecked(*game); !checked) {
+  auto checked = mountChecked(*game);
+  if (!checked) {
     return std::unexpected{checked.error()};
   }
   ModMounting mounting =
       addMountableMods(std::move(*game), std::move(modPacks.candidates), modCheck);
   mounted->skippedMods_ = std::move(modPacks.skipped);
   std::ranges::move(mounting.skipped, std::back_inserter(mounted->skippedMods_));
-  auto files = mountChecked(mounting.stack);
+  auto files = mountWithMods(std::move(*checked), mounting.stack);
   if (!files) {
     return std::unexpected{files.error()};
   }

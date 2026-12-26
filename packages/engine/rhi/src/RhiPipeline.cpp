@@ -123,7 +123,9 @@ VkPipelineColorBlendAttachmentState toVulkan(BlendMode blend) {
     state.dstAlphaBlendFactor = VK_BLEND_FACTOR_ONE;
     break;
   case BlendMode::Darken:
-    state.srcColorBlendFactor = VK_BLEND_FACTOR_ZERO;
+  case BlendMode::Screen:
+    state.srcColorBlendFactor =
+        blend == BlendMode::Screen ? VK_BLEND_FACTOR_ONE : VK_BLEND_FACTOR_ZERO;
     state.dstColorBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_COLOR;
     state.srcAlphaBlendFactor = VK_BLEND_FACTOR_ZERO;
     state.dstAlphaBlendFactor = VK_BLEND_FACTOR_ONE;

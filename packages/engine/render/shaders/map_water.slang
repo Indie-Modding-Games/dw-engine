@@ -252,6 +252,18 @@ float slantOf(float seed) {
     return frac(seed * 7.31) - 0.5;
 }
 
+// How far up a wave goes differs from place to place: by the way along the shore line (`along`) out on the water, by the
+// ground itself on the land. Up there the way along bunches up and stands still wherever the line bends, and the edge
+// would have steps. When a wave arrives is by the way along everywhere, or it would be on the sand before it got there.
+float4 unevenAt(uint noise, Place place, float4 along, float size, float2 start) {
+    const float ashore = smoothstep(-0.4, 0.4, place.shore);
+    [branch]
+    if (ashore <= 0.0) {
+        return along;
+    }
+    return lerp(along, noisesAt(noise, place.at.x * size + start.x, place.at.y * size + start.y), ashore);
+}
+
 // How dark the water is under the hour's white, 0 to 1: foam on a dark pool is a soft veil, not white threads.
 float murkOf(float3 still, float3 white) {
     const float3 luma = float3(0.2126, 0.7152, 0.0722);
@@ -277,9 +289,11 @@ Washed lakeWaves(VertexOut input, Place place, float murk) {
             continue;
         }
         const float sd = f.z * 91.7;
-        const float4 line = noisesAt(noise, u * 10.0 + sd, 3.1 + sd * 0.37);
-        const float4 fine = noisesAt(noise, u * 26.0 + sd, 9.1 + sd);
-        const float seconds = f.x - 0.50 * line.x - 0.16 * fine.y - slantOf(f.z) * 0.06 * (u - 12.0);
+        const float4 lineAlong = noisesAt(noise, u * 10.0 + sd, 3.1 + sd * 0.37);
+        const float4 fineAlong = noisesAt(noise, u * 26.0 + sd, 9.1 + sd);
+        const float4 line = unevenAt(noise, place, lineAlong, 10.0, float2(sd, 3.1 + sd * 0.37));
+        const float4 fine = unevenAt(noise, place, fineAlong, 26.0, float2(sd, 9.1 + sd));
+        const float seconds = f.x - 0.50 * lineAlong.x - 0.16 * fineAlong.y - slantOf(f.z) * 0.06 * (u - 12.0);
         const float reach = max(f.y * (1.0 + 0.30 * line.y + 0.22 * fine.x + 0.06 * fine.z), 0.06);
         const float up = 0.55 + 0.7 * f.y;
         const Wave wave = waveAt(seconds, reach, up, 0.95 + 1.2 * f.y, 0.46, 1.6, 0.22, 1.4);
@@ -314,7 +328,9 @@ Washed lakeWaves(VertexOut input, Place place, float murk) {
             const float here = smoothstep(-0.015, 0.02, wave.front - sw);
             const float drains = wave.gone > 0.0 ? smoothstep(wave.back + 0.05, wave.back - 0.22, sw) : 1.0;
             washed.film = max(washed.film, here * drains);
-            washed.wet = max(washed.wet, here * smoothstep(-0.02, 0.05, reach - sw) * exp(-max(seconds - up * 1.8, 0.0) / 5.0) * smoothstep(12.0, 9.0, f.x));
+            // The longer it dries the softer its edge.
+            const float dry = max(seconds - up * 1.8, 0.0);
+            washed.wet = max(washed.wet, here * smoothstep(-0.02, 0.05 + 0.02 * dry, reach - sw) * exp(-dry / 5.0) * smoothstep(12.0, 9.0, f.x));
             washed.rim = max(washed.rim, wave.gone < 1.1 ? here * (0.028 / rimmed) * gauss((sw - end) / rimmed) : 0.0);
         }
     }
@@ -423,9 +439,11 @@ Washed seaWaves(VertexOut input, Place place, float gx) {
             continue;
         }
         const float sd = f.z * 53.0;
-        const float4 line = noisesAt(noise, u * 9.0 + sd, 3.1 + sd * 0.37);
-        const float4 fine = noisesAt(noise, u * 16.0 + sd, 9.0 + sd);
-        const float seconds = f.x - 0.55 * line.x - slantOf(f.z) * 0.09 * (u - 36.0);
+        const float4 lineAlong = noisesAt(noise, u * 9.0 + sd, 3.1 + sd * 0.37);
+        const float4 fineAlong = noisesAt(noise, u * 16.0 + sd, 9.0 + sd);
+        const float4 line = unevenAt(noise, place, lineAlong, 9.0, float2(sd, 3.1 + sd * 0.37));
+        const float4 fine = unevenAt(noise, place, fineAlong, 16.0, float2(sd, 9.0 + sd));
+        const float seconds = f.x - 0.55 * lineAlong.x - slantOf(f.z) * 0.09 * (u - 36.0);
         const float reach = max(f.y * (1.0 + 0.24 * fine.x + 0.13 * line.y + 0.045 * fine.z), 0.25);
         const float up = 0.95 + 0.42 * f.y;
         const float down = 1.7 + 0.85 * f.y;
@@ -476,7 +494,9 @@ Washed seaWaves(VertexOut input, Place place, float gx) {
             const float dry = max(seconds - up - down * pow(max(reach - sw, 0.0) / (reach + 1.3), 0.667), 0.0);
             const float inside = here * smoothstep(0.0, 0.16, reach - sw + wobble * 0.25);
             washed.film = max(washed.film, here * drains * smoothstep(-0.4, 0.3, s + 0.3));
-            washed.wet = max(washed.wet, inside * exp(-dry / 11.0) * smoothstep(20.0, 14.0, f.x));
+            // The longer it dries the softer its edge.
+            const float left = here * smoothstep(0.0, 0.16 + 0.07 * dry, reach - sw + wobble * 0.25);
+            washed.wet = max(washed.wet, left * exp(-dry / 11.0) * smoothstep(20.0, 14.0, f.x));
             washed.gloss = max(washed.gloss, inside * exp(-dry / 2.6));
             washed.rim = max(washed.rim, gauss((reach - 0.05 - sw + wobble * 0.5) / 0.055) * exp(-max(seconds - up, 0.0) / 2.4) *
                                              smoothstep(0.18, 0.5, froth.bubbles + 0.25 * big) * smoothstep(up * 0.8, up * 1.1, seconds));
@@ -512,7 +532,7 @@ float3 sea(VertexOut input, Place place, float3 still) {
     const Washed washed = seaWaves(input, place, gx);
     const float raised = max(washed.swell, 0.0);
     const float3 sand = groundAt(input.bed.xyz, input.uv).rgb;
-    const float damp = max(0.75 * smoothstep(0.55 + 0.22 * noisesAt(noise, place.along * 14.0, 11.0).x, -0.1, place.climb), washed.wet);
+    const float damp = max(0.75 * smoothstep(0.55 + 0.22 * unevenAt(noise, place, noisesAt(noise, place.along * 14.0, 11.0), 14.0, float2(0.0, 11.0)).x, -0.1, place.climb), washed.wet);
     const float deep = max(-s, 0.0);
     const float clear = exp(-deep * 0.85 - 0.12 * deep * deep);
     const float bx = 0.5 * noisesAt(noise, x * 10.0, y * 14.0 + t * 2.0).y;

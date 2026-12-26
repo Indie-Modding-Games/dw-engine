@@ -31,6 +31,8 @@ static const uint FlagMask = 2;
 // The texture filter (render::TextureFilter) blends texels: linear samplers, with the mip chain and anisotropy.
 static const uint FlagSmooth = 4;
 
+static const float3 Brightness = float3(0.2126, 0.7152, 0.0722);
+
 struct Push {
     // One matrix per joint, as its columns: world * joint * inverse bind.
     uint64_t joints;
@@ -41,7 +43,8 @@ struct Push {
     float alphaCutoff;
     // The alpha the blend equation uses (0.5 average, 1 add or subtract, 0.25 add a quarter); 1 when opaque.
     float blendAlpha;
-    // How far each texel that is not black moves to white, per channel (render::ModelInstance::lift).
+    // How far each texel that is not black moves to white, per channel (render::ModelInstance::lift);
+    // w, how much of its hue it loses (render::ModelInstance::pale).
     float4 lift;
     // The texel coordinates' offset in texture units (render::ModelInstance::texelOffset); a texture
     // with one repeats.
@@ -109,6 +112,7 @@ float4 fragmentMain(VertexOut input) : SV_Target {
     if (any(texel.rgb > 0.0)) {
         texel.rgb += push.lift.rgb * (1.0 - texel.rgb);
     }
+    texel.rgb = lerp(texel.rgb, float3(dot(texel.rgb, Brightness)), push.lift.w);
     float3 color = texel.rgb * input.color.rgb * push.baseColor.rgb;
     if ((push.flags & FlagUnlit) == 0) {
         // A degenerate normal (a joint scaled to zero) gets only the ambient light instead of NaN.

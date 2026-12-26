@@ -29,9 +29,10 @@ void FieldDrawers::attach(render::Drawer& weather) {
   render::ModelRenderer& models = *core_.models;
   // The front planes of a map in layers and the weather over the map and its characters, under the
   // screen primitives (the mist, the effects' flashes, the story's fades) and the interface.
-  drawers_ = {&map.backgroundDrawer(), &map.groundDrawer(),   &cameraSync_,       &models.opaque(),
-              &map.layerDrawer(),      &models.translucent(), &map.frontDrawer(), &weather,
-              core_.primDrawer.get()};
+  drawers_ = {
+      &map.backgroundDrawer(), &map.groundDrawer(),   &cameraSync_,          &models.opaque(),
+      &map.layerDrawer(),      &models.translucent(), &map.frontDrawer(),    &weather,
+      core_.mistDrawer.get(),  &models.again(),       core_.primDrawer.get()};
   stageDrawers_ = {&cameraSync_, &models.opaque(), &models.translucent(), core_.primDrawer.get()};
 }
 

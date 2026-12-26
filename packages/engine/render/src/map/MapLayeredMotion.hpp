@@ -21,6 +21,17 @@ float reachOf(const assets::MapPiece& piece);
 // Whether a swaying piece bends along its height, from a root above or below it, or its width.
 bool bendsAlongHeight(const assets::MapPiece& piece);
 
+// The round a Turn is in at a moment, and how far on it is, 0 to 1; under 0 while it is away.
+struct PieceRound {
+  std::int64_t round = 0;
+  double age = 0.0;
+};
+PieceRound roundOf(const assets::MapPiece& piece, double seconds);
+// How much of it is there, by how much there is of each hour; one that only comes at some hours, or
+// now and then, is not in a map at rest.
+float presenceOf(const assets::MapPiece& piece, const assets::PerHour<float>& hours, double seconds,
+                 bool living);
+
 // A turning piece shows a frame of its sheet and, over it, the next one coming in.
 struct TurnFrame {
   std::int32_t frame = 0;

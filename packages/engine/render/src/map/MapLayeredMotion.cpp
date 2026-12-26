@@ -1,7 +1,11 @@
 #include <map/MapLayeredMotion.hpp>
+#include <map/MapLayeredPoints.hpp>
+#include <map/MapLayeredQuads.hpp>
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <functional>
 #include <numbers>
 
 namespace dwe::render {
@@ -58,6 +62,23 @@ glm::vec2 swayed(const assets::MapPiece& piece, glm::vec2 pixel, double seconds)
   return pixel + (bendsAlongHeight(piece) ? glm::vec2{bend, 0.0F} : glm::vec2{0.0F, bend});
 }
 
+// Two pieces with the same phase do not come and go together.
+std::int64_t seedOf(const assets::MapPiece& piece) {
+  return std::llround((piece.position.x * 7.0F) + (piece.position.y * 4099.0F) +
+                      (piece.phase * 1000.0F));
+}
+
+// Where a Turn is on its way: each round starts at another place of its area.
+glm::vec2 travelled(const assets::MapPiece& piece, double seconds) {
+  if (piece.amount == glm::vec2{0.0F} && piece.roam == glm::vec2{0.0F}) {
+    return glm::vec2{0.0F};
+  }
+  const PieceRound now = roundOf(piece, seconds);
+  const std::int64_t seed = seedOf(piece);
+  const glm::dvec2 start{chanceOf(seed, now.round, 1) - 0.5, chanceOf(seed, now.round, 2) - 0.5};
+  return (piece.roam * glm::vec2{start}) + (piece.amount * static_cast<float>(now.age));
+}
+
 } // namespace
 
 bool bendsAlongHeight(const assets::MapPiece& piece) {
@@ -71,7 +92,8 @@ std::uint32_t stripsOf(const assets::MapPiece& piece) {
 
 float reachOf(const assets::MapPiece& piece) {
   if (piece.move != assets::MapPieceMove::Swing && piece.move != assets::MapPieceMove::Spin) {
-    return std::max(std::abs(piece.amount.x), std::abs(piece.amount.y));
+    const glm::vec2 reach = glm::abs(piece.amount) + (glm::abs(piece.roam) * 0.5F);
+    return std::max(reach.x, reach.y);
   }
   const glm::vec2 last = piece.position + piece.size;
   const glm::vec2 arm =
@@ -95,19 +117,55 @@ glm::vec2 movedPixel(const assets::MapPiece& piece, glm::vec2 pixel, double seco
     return pixel +
            (piece.amount *
             static_cast<float>(0.5 - (0.5 * wave((seconds * piece.speed) + piece.phase + 0.25))));
-  case assets::MapPieceMove::Still:
   case assets::MapPieceMove::Turn:
+    return pixel + travelled(piece, seconds);
+  case assets::MapPieceMove::Still:
     break;
   }
   return pixel;
+}
+
+PieceRound roundOf(const assets::MapPiece& piece, double seconds) {
+  if (piece.rest.y <= 0.0F) {
+    const double turns = (seconds * piece.speed) + piece.phase;
+    return {.round = std::llround(std::floor(turns)), .age = turns - std::floor(turns)};
+  }
+  // A round and its rest take the same time each; the round starts somewhere in the slack.
+  const glm::dvec2 rest{piece.rest};
+  const double slack = (rest.y - rest.x) * 0.5;
+  const double whole = (1.0 / piece.speed) + rest.x + slack;
+  const double turns = (seconds / whole) + piece.phase;
+  const std::int64_t round = std::llround(std::floor(turns));
+  const double passed = (turns - std::floor(turns)) * whole;
+  const double age = (passed - (slack * chanceOf(seedOf(piece), round, 0))) * piece.speed;
+  return {.round = round, .age = age < 1.0 ? age : -1.0};
+}
+
+float presenceOf(const assets::MapPiece& piece, const assets::PerHour<float>& hours, double seconds,
+                 bool living) {
+  const bool always = std::ranges::all_of(piece.hours, std::identity{});
+  const bool rests = piece.rest.y > 0.0F;
+  if (!living && (rests || (!always && piece.move != assets::MapPieceMove::Still))) {
+    return 0.0F;
+  }
+  if (rests && roundOf(piece, seconds).age < 0.0) {
+    return 0.0F;
+  }
+  if (always) {
+    return 1.0F;
+  }
+  assets::PerHour<float> shown{};
+  for (std::size_t hour = 0; hour < shown.size(); ++hour) {
+    shown[hour] = piece.hours[hour] ? 1.0F : 0.0F;
+  }
+  return mixed(shown, hours);
 }
 
 TurnFrame turnFrame(const assets::MapPiece& piece, double seconds) {
   if (piece.move != assets::MapPieceMove::Turn || piece.frames < 2) {
     return {};
   }
-  const double turns = (seconds * piece.speed) + piece.phase;
-  const double at = (turns - std::floor(turns)) * piece.frames;
+  const double at = std::max(roundOf(piece, seconds).age, 0.0) * piece.frames;
   const std::int32_t frame = std::min(static_cast<std::int32_t>(at), piece.frames - 1);
   return {.frame = frame,
           .next = (frame + 1) % piece.frames,

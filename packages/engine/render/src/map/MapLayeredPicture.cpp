@@ -16,7 +16,7 @@ constexpr float ClearRadius = 85.0F;
 
 core::Result<void> MapLayeredPicture::load(const assets::MapLayerImages& images,
                                            const MapWaterShore& shore, const MapCamera& camera) {
-  seconds_ = 0.0;
+  moved_ = {};
   auto loaded = scene_.load(images, shore, camera);
   living_->facings.hide();
   scene_.pieces.nameFacings(living_->facings);
@@ -29,19 +29,20 @@ void MapLayeredPicture::update(double seconds, glm::vec2 player, const MapLayerI
   scene_.falls.boxes().follow(objects);
   scene_.light.update(seconds, living_->switches);
   living_->facings.update(living_->look.living ? std::optional{seconds} : std::nullopt);
-  const double before = seconds_;
+  const double before = moved_.ground;
   if (living_->look.living) {
-    seconds_ += seconds;
+    moved_.seconds += seconds;
+    moved_.ground += living_->look.flow ? seconds : 0.0;
     scene_.pieces.update(seconds, player, living_->switches);
   }
-  scene_.water.update(before, seconds_, player);
+  scene_.water.update(before, moved_.ground, player);
   shown_.clearAt = player / scene_.mapSize;
   shown_.clearScale = scene_.mapSize / ClearRadius;
 }
 
 bool MapLayeredPicture::look(std::span<const double> hours, const MapCamera& camera) {
   // How long it has moved, unless nothing may.
-  const auto moved = living_->look.living ? std::optional{seconds_} : std::nullopt;
+  const auto moved = living_->look.living ? std::optional{moved_.ground} : std::nullopt;
   LayeredPush now = shown_;
   if (const MapDayLight* moment = living_->shownLight()) {
     scene_.light.apply(now, *moment, moved);
@@ -111,7 +112,7 @@ bool MapLayeredPicture::drawWater(DrawContext& context, std::span<const LayeredR
   const LayeredView view{.context = context,
                          .regions = regions,
                          .hours = shown_,
-                         .seconds = seconds_,
+                         .seconds = moved_.ground,
                          .moon = living_->shownLight() ? living_->shownLight()->moon : 0.0F};
   if (!scene_.current.draw(view, pipelines_.current)) {
     return false;
@@ -128,6 +129,9 @@ void MapLayeredPicture::drawOver(DrawContext& context, const MapCamera& camera,
     return;
   }
   scene_.cover.draw(context, camera, ground, pipelines_, shade);
+  if (living_->look.living && living_->look.flow) {
+    scene_.grit.draw(context, camera, pipelines_.pieces, shown_, moved_.seconds, shade);
+  }
   scene_.pieces.draw(context, camera, pipelines_, shown_, living_->facings, shade,
                      living_->look.living);
   scene_.cover.hide(context, pipelines_);
@@ -144,13 +148,13 @@ void MapLayeredPicture::drawFront(DrawContext& context, const MapCamera& camera,
                              .pixelMax = last};
   if (const MapDayLight* moment = living_->shownLight();
       moment != nullptr && moment->clouds > 0.0F) {
-    scene_.clouds.add(quads_, region, seconds_, moment->clouds);
+    scene_.clouds.add(quads_, region, moved_.seconds, moment->clouds);
   }
   for (std::size_t plane = 0; plane < scene_.front.size(); ++plane) {
     scene_.front.add(quads_, plane, region, view_, {shade, 1.0F}, LayerClears);
   }
   if (living_->look.living) {
-    scene_.points.add(quads_, camera, shown_.weight, seconds_, shade);
+    scene_.points.add(quads_, camera, shown_.weight, moved_.seconds, shade);
   }
   quads_.draw(context, pipelines_.over, shown_);
 }

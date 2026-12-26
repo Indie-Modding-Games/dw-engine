@@ -57,4 +57,15 @@ private:
   std::vector<Translucent> scratch_;
 };
 
+// Draws the opaque and alpha-masked primitives of the instances that ask for it a second time,
+// blended by how strongly they ask.
+class ModelAgainDrawer final : public Drawer {
+public:
+  explicit ModelAgainDrawer(const ModelDrawSource& source) : source_(source) {}
+  void draw(DrawContext& context) override;
+
+private:
+  ModelDrawSource source_;
+};
+
 } // namespace dwe::render

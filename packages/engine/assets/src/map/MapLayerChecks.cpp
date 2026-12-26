@@ -75,8 +75,8 @@ core::Result<void> checkPicturesOfHours(const MapLayers& layers) {
 }
 
 core::Result<void> checkSheets(const MapLayerImages& images) {
-  const auto scale = static_cast<float>(images.scale);
   for (const MapPiece& piece : images.layers.pieces) {
+    const float scale = piece.scale.value_or(static_cast<float>(images.scale));
     const glm::vec2 from = piece.from.value_or(piece.position);
     const glm::ivec2 cells{piece.columns, (piece.frames + piece.columns - 1) / piece.columns};
     const glm::vec2 end = (from + piece.size * glm::vec2{cells}) * scale;
@@ -89,7 +89,7 @@ core::Result<void> checkSheets(const MapLayerImages& images) {
           end.y > static_cast<float>(sheet.height) + 0.5F) {
         return core::fail(core::formatMessage(messages::LayerPieceOutside, piece.position.x,
                                               piece.position.y, name, sheet.width, sheet.height,
-                                              images.scale));
+                                              scale));
       }
     }
   }
@@ -105,6 +105,16 @@ core::Result<void> checkJets(const MapLayerImages& images) {
           last.y > images.mapSize.y) {
         return core::fail(core::formatMessage(messages::LayerJetOutside, jet.from.x, jet.from.y));
       }
+    }
+  }
+  return {};
+}
+
+core::Result<void> checkGrit(const MapLayerImages& images) {
+  for (const MapGrit& grit : images.layers.grit) {
+    if (grit.from.x < 0.0F || grit.from.y < 0.0F || grit.from.x >= images.mapSize.x ||
+        grit.from.y + grit.falls > images.mapSize.y) {
+      return core::fail(core::formatMessage(messages::LayerGritOutside, grit.from.x, grit.from.y));
     }
   }
   return {};
@@ -276,6 +286,7 @@ core::Result<void> checkMapLayerImages(const MapLayerImages& images) {
       .and_then([&images] { return checkPicturesOfHours(images.layers); })
       .and_then([&images] { return checkSheets(images); })
       .and_then([&images] { return checkJets(images); })
+      .and_then([&images] { return checkGrit(images); })
       .and_then([&images] { return checkPlanes(images); })
       .and_then([&images] { return checkFlows(images); })
       .and_then([&images] { return checkCurrent(images); })

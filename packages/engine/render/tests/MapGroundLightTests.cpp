@@ -101,6 +101,11 @@ TEST_CASE("a character is never lost in the dark, nor much brighter than by day"
   CHECK(render::modelLight(glm::vec3{0.0F}).x > 0.4F);
   const glm::vec3 moonlight = render::modelLight({0.1F, 0.15F, 0.3F});
   CHECK(moonlight.b > moonlight.r);
+  // Enough to settle in the dark, never so much that a colour is lost.
+  CHECK(render::modelPaleness(moonlight) > 0.2F);
+  CHECK(render::modelPaleness(glm::vec3{0.0F}) < 0.3F);
+  CHECK(render::modelPaleness(glm::vec3{1.0F}) == 0.0F);
+  CHECK(render::modelPaleness(render::modelLight({3.0F, 2.0F, 1.0F})) == doctest::Approx(0.0F));
   const glm::vec3 fighter = render::modelLight({0.1F, 0.15F, 0.3F}, 1.0F);
   CHECK(fighter.g > 1.1F * moonlight.g);
   CHECK(fighter.g < 0.7F);

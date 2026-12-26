@@ -31,6 +31,8 @@ struct FieldFrame {
   float groundLit = 0.0F;
   // How far they are lit for a battle, which keeps them brighter in the dark.
   float fightLit = 0.0F;
+  // How strongly whoever must stay readable is drawn again over the mist (weather/MistCover.hpp).
+  float shownOverMist = 0.0F;
   // The battle time given to the held fighters since the last update, and in this update.
   double fighterSecondsDue = 0.0;
   double fighterSeconds = 0.0;

@@ -59,6 +59,7 @@ struct QualityStep {
   bool lighting = false;
   bool vivid = false;
   bool weather = false;
+  bool flow = false;
 };
 
 [[nodiscard]] QualityStep qualityStep(int level);
@@ -90,6 +91,8 @@ public:
 
   std::optional<int> frame(double frameSeconds, double busySeconds);
   void pause();
+  // Another map may cost less: one step above the ceiling may be tried again.
+  void enterMap();
   void setTargetFps(double targetFps) { targetFps_ = targetFps; }
 
   [[nodiscard]] int level() const { return decision_.level; }

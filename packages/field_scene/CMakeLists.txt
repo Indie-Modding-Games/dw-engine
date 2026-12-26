@@ -86,8 +86,10 @@ dwe_add_module(field_scene
         src/weather/CustomWeather.cpp
         src/weather/FieldMist.cpp
         src/weather/FieldMistLayer.cpp
+        src/weather/MistCover.cpp
         src/weather/FieldSeasons.cpp
         src/weather/FieldWeather.cpp
+        src/weather/SoftMist.cpp
         src/weather/FogDepth.cpp
         src/weather/WeatherDrawer.cpp
         src/weather/WeatherDrift.cpp

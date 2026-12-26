@@ -63,14 +63,16 @@ struct FieldActor {
   // technique effects name that species' joints, and they go on these of its own.
   std::map<std::int32_t, std::int32_t> effectJoints{};
 };
-// How an actor is drawn besides its pose: its size, its tint, its palette lifted toward white and
-// the bones left out (a bit each).
+// How an actor is drawn besides its pose: its size, its tint, its palette lifted toward white,
+// the bones left out (a bit each) and whether a mist may hide it.
 struct ActorLook {
   glm::vec3 scale{1.0F};
   glm::vec4 tint{1.0F};
   glm::vec3 lift{0.0F};
   std::uint64_t hiddenBones = 0;
   bool additive = false;
+  // Kept readable in a thick mist (FieldFrame::shownOverMist).
+  bool overMist = false;
 };
 // What loading a character does with an animation whose clip the model lacks: the player needs
 // them all; the partner plays another of its own instead (partner_clip_fallbacks.hpp, for the

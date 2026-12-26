@@ -7,19 +7,23 @@
 namespace dwe::app {
 
 void AutoQuality::tune(const QualityFrame& frame, GraphicsChanger& graphics, ui::Ui& ui,
-                       UserSettings& settings, const std::function<void(bool)>& weather) {
-  tuneSoftware(frame, graphics, ui, settings, weather);
+                       UserSettings& settings, const std::function<void()>& show) {
+  tuneSoftware(frame, graphics, ui, settings, show);
   tuneWeak(frame, graphics, ui);
 }
 
 void AutoQuality::tuneSoftware(const QualityFrame& frame, GraphicsChanger& graphics, ui::Ui& ui,
-                               UserSettings& settings, const std::function<void(bool)>& weather) {
+                               UserSettings& settings, const std::function<void()>& show) {
   if (!qualityTuner_) {
     return;
   }
   if (!graphics.options().autoQuality || !frame.counts) {
     qualityTuner_->pause();
     return;
+  }
+  if (map_ != frame.map) {
+    map_ = frame.map;
+    qualityTuner_->enterMap();
   }
   qualityTuner_->setTargetFps(graphics.options().frameLimit > 0 ? graphics.options().frameLimit
                                                                 : SoftwareFrameLimit);
@@ -28,11 +32,12 @@ void AutoQuality::tuneSoftware(const QualityFrame& frame, GraphicsChanger& graph
     return;
   }
   graphics.applyAutomatic(withQuality(graphics.options(), *level, graphics.automatic()), ui);
+  settings.maps.flowDefault = qualityStep(*level).flow;
   if (graphics.automatic().test(knobIndex(GraphicsKnob::Weather))) {
     settings.graphics.weatherDefault = qualityStep(*level).weather;
-    weather(settings.graphics.weatherDefault);
     ui.setSetting(WeatherSetting, settings.graphics.weatherDefault);
   }
+  show();
   core::logInfo("game: automatic quality {} (ceiling {}), scale {}%", *level,
                 qualityTuner_->ceiling(), graphics.options().renderScale);
 }

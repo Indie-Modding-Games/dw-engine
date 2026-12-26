@@ -55,13 +55,15 @@ void MapLayeredPieces::load(std::span<const assets::MapPiece> pieces,
   mapSize_ = camera.desc().backgroundSize;
   fresh_ = true;
   for (const assets::MapPiece& piece : pieces) {
-    const glm::vec2 sheet = textures.find(piece.picture[assets::DayHour]).size / scale;
-    pieces_.push_back({.piece = piece,
-                       .depth = depthOf(piece, glm::vec2{0.0F}, camera),
-                       .reach = reachWithJets(piece),
-                       .pictures = {textures.find(piece.picture), LayerLit},
-                       .uvScale = 1.0F / sheet,
-                       .uvFrom = piece.from.value_or(piece.position) / sheet});
+    const glm::vec2 sheet =
+        textures.find(piece.picture[assets::DayHour]).size / piece.scale.value_or(scale);
+    pieces_.push_back(
+        {.piece = piece,
+         .depth = depthOf(piece, glm::vec2{0.0F}, camera),
+         .reach = reachWithJets(piece),
+         .pictures = {textures.find(piece.picture), piece.glow ? LayerGlow : LayerLit},
+         .uvScale = 1.0F / sheet,
+         .uvFrom = piece.from.value_or(piece.position) / sheet});
   }
   std::ranges::stable_sort(pieces_, std::greater{}, &Piece::depth);
 }
@@ -137,8 +139,8 @@ void MapLayeredPieces::nameFacings(MapFacings& facings) const {
 }
 
 void MapLayeredPieces::add(const Piece& piece, const MapCamera& camera, const TurnFrame& turn,
-                           float shade, bool living) {
-  const float seen = living ? 1.0F - piece.state.gone : 1.0F;
+                           float shade, float present, bool living) {
+  const float seen = present * (living ? 1.0F - piece.state.gone : 1.0F);
   addFrame(piece, camera, living, turn.frame, {shade, seen});
   if (turn.nextOpacity > 0.0F) {
     addFrame(piece, camera, living, turn.next, {shade, turn.nextOpacity * seen});
@@ -172,15 +174,16 @@ void MapLayeredPieces::draw(DrawContext& context, const MapCamera& camera,
     const glm::vec2 corner = piece.piece.position + piece.carried;
     const glm::vec2 first = corner - piece.reach;
     const glm::vec2 last = corner + piece.piece.size + piece.reach;
-    if (piece.shown && last.x > seenFrom.x && last.y > seenFrom.y && first.x < seenTo.x &&
-        first.y < seenTo.y) {
+    const float present = presenceOf(piece.piece, push.weight, piece.state.seconds, living);
+    if (piece.shown && present > 0.0F && last.x > seenFrom.x && last.y > seenFrom.y &&
+        first.x < seenTo.x && first.y < seenTo.y) {
       TurnFrame turn = living ? turnFrame(piece.piece, piece.state.seconds) : TurnFrame{};
       if (!piece.piece.faces.empty()) {
         turn = facingFrame(piece.piece, facings.turns(piece.piece.faces));
         facings.view(piece.piece.faces,
                      holds(seenFrom, seenTo, corner + (piece.piece.size * 0.5F)));
       }
-      add(piece, camera, turn, shade, living);
+      add(piece, camera, turn, shade, present, living);
       if (living) {
         addJets(piece, camera, jetColour(push), shade);
       }

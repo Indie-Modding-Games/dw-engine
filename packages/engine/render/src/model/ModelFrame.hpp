@@ -19,7 +19,9 @@ struct PreparedModel {
   std::uint64_t joints = 0;
   glm::vec4 tint{1.0F};
   glm::vec3 lift{0.0F};
+  float pale = 0.0F;
   glm::vec2 texelOffset{0.0F};
+  float again = 0.0F;
   bool additive = false;
 };
 
@@ -50,7 +52,9 @@ private:
     std::size_t jointCount = 0;
     glm::vec4 tint{1.0F};
     glm::vec3 lift{0.0F};
+    float pale = 0.0F;
     glm::vec2 texelOffset{0.0F};
+    float again = 0.0F;
     bool additive = false;
   };
 

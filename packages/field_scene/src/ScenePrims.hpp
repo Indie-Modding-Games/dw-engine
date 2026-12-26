@@ -18,8 +18,9 @@
 namespace dwe::app {
 
 // How a screen primitive mixes with what is behind it: the original's average (texels with STP,
-// alpha 128), additive and subtractive semi-transparency.
-enum class ScenePrimBlend : std::uint8_t { Alpha, Additive, Subtractive };
+// alpha 128), additive and subtractive semi-transparency; and ours, which lightens without clipping
+// (rhi::BlendMode::Screen) and takes its strength from the colour.
+enum class ScenePrimBlend : std::uint8_t { Alpha, Additive, Subtractive, Screen };
 
 // A corner of a screen primitive: a point in clip space (the scene camera's projection times its
 // view), moved on screen by `offset` original pixels (x right, y down), as the original sizes its
@@ -48,6 +49,8 @@ struct ScenePrim {
   // The original's semi-transparency per texel: only the texels with STP (alpha 128 in an image
   // that keeps it, SceneImages::stpSceneImage) mix by `blend`; the others are drawn opaque.
   bool stpMask = false;
+  // The original's hard texels, unless the texture is one of ours made to be read smoothly.
+  rhi::SamplerKind sampler = rhi::SamplerKind::NearestClamp;
 };
 
 // The corners of a quad around `centre` from `from` to `to` (screen pixels), its texture from
@@ -176,13 +179,14 @@ public:
 
 private:
   ScenePrimDrawer(rhi::GraphicsPipeline alpha, rhi::GraphicsPipeline additive,
-                  rhi::GraphicsPipeline subtractive)
+                  rhi::GraphicsPipeline subtractive, rhi::GraphicsPipeline screen)
       : alpha_(std::move(alpha)), additive_(std::move(additive)),
-        subtractive_(std::move(subtractive)) {}
+        subtractive_(std::move(subtractive)), screen_(std::move(screen)) {}
 
   rhi::GraphicsPipeline alpha_;
   rhi::GraphicsPipeline additive_;
   rhi::GraphicsPipeline subtractive_;
+  rhi::GraphicsPipeline screen_;
   std::vector<ScenePrim> prims_;
   float pixelScale_ = 1.0F;
 };

@@ -26,6 +26,8 @@ struct Shore {
   float ahead;
   float behind;
   float uneven;
+  // How much farther than its reach the most ragged part of its edge goes, for each unit of it.
+  float ragged;
 };
 constexpr Shore SeaShore{.period = 4.6,
                          .reachLeast = 1.35F,
@@ -38,7 +40,8 @@ constexpr Shore SeaShore{.period = 4.6,
                          .after = 20.0F,
                          .ahead = 1.2F,
                          .behind = 4.0F,
-                         .uneven = 2.4F};
+                         .uneven = 2.4F,
+                         .ragged = 0.83F};
 constexpr Shore LakeShore{.period = 2.6,
                           .reachLeast = 0.20F,
                           .reachMore = 0.34F,
@@ -50,7 +53,8 @@ constexpr Shore LakeShore{.period = 2.6,
                           .after = 12.0F,
                           .ahead = 0.5F,
                           .behind = 1.2F,
-                          .uneven = 1.8F};
+                          .uneven = 1.8F,
+                          .ragged = 1.1F};
 // How far a wave may be from its turn, in periods.
 constexpr double Uneven = 0.16;
 constexpr double RingPeriod = 2.4;
@@ -123,7 +127,8 @@ float frontPlace(assets::MapWaterKind kind, const WaterFront& front, float secon
 float frontDistance(assets::MapWaterKind kind, const WaterFront& front, float seconds, float low,
                     float high) {
   const Shore& shore = shoreOf(kind);
-  const float farthest = frontPlace(kind, front, seconds + shore.uneven);
+  const float place = frontPlace(kind, front, seconds + shore.uneven);
+  const float farthest = place + (std::max(place, 0.0F) * shore.ragged);
   const float nearest = frontPlace(kind, front, seconds - shore.uneven);
   const float out = std::max(low - farthest, 0.0F) / shore.ahead;
   if (seconds < 0.0F) {

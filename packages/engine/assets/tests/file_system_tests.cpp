@@ -1,4 +1,5 @@
 #include <FileSystem.hpp>
+#include <ListedFileSystem.hpp>
 #include <TempFolder.hpp>
 #include <TestSkip.hpp>
 
@@ -15,6 +16,7 @@
 #include "AssetsTestValues.hpp"
 
 using dwe::assets::DiskFileSystem;
+using dwe::assets::ListedFileSystem;
 using dwe::assets::MemoryFileSystem;
 using dwe::test_support::TempFolder;
 
@@ -116,4 +118,19 @@ TEST_CASE("a file that does not open says why") {
       std::format("cannot open '{}': ", dwe::assets::pathText(folder.path() / "missing.txt"));
   CHECK(message.starts_with(prefix));
   CHECK(message.size() > prefix.size());
+}
+
+TEST_CASE("a folder inside a listed one is not walked again") {
+  MemoryFileSystem files;
+  files.addFile("packs/one/pack.yaml", "id: one");
+  files.addFile("packs/one/map/a.png", "png");
+  files.addFile("packs/one-more/pack.yaml", "id: more");
+  const ListedFileSystem listed{files};
+  REQUIRE(listed.listFiles("packs").has_value());
+
+  files.addFile("packs/one/late.txt", "written after the walk");
+  const auto one = listed.listFiles("packs/one");
+  REQUIRE(one.has_value());
+  CHECK(sorted(*one) == std::vector<std::string>{"map/a.png", "pack.yaml"});
+  CHECK_FALSE(listed.listFiles("packs/missing").has_value());
 }

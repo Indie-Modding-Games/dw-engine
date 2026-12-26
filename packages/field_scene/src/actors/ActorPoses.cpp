@@ -192,13 +192,17 @@ void ActorPoses::submit(const FieldActor& actor, float alpha, const ActorLook& l
     }
     joints = kept;
   }
-  core_.models->submit(
-      {.model = actor.handle,
-       .world = world,
-       .joints = joints,
-       .tint = look.additive ? look.tint : look.tint * groundTint(core_, pose.position),
-       .lift = look.lift,
-       .additive = look.additive});
+  const GroundTint ground = look.additive ? GroundTint{} : groundTint(core_, pose.position);
+  // A fighter comes out of the mist as the battle's light comes up.
+  const float again = look.overMist ? 1.0F : (actor.fighter ? core_.frame.fightLit : 0.0F);
+  core_.models->submit({.model = actor.handle,
+                        .world = world,
+                        .joints = joints,
+                        .tint = look.tint * ground.tint,
+                        .lift = look.lift,
+                        .pale = ground.pale,
+                        .again = again * core_.frame.shownOverMist,
+                        .additive = look.additive});
 }
 
 } // namespace dwe::app

@@ -66,6 +66,7 @@ dwe_add_module(assets
         src/map/MapWaterReader.cpp
         src/map/MapFlowsReader.cpp
         src/map/MapJetsReader.cpp
+        src/map/MapGritReader.cpp
         src/map/MapLayerChecks.cpp
         src/map/MapLayerGround.cpp
         src/MapCollisionYaml.cpp
