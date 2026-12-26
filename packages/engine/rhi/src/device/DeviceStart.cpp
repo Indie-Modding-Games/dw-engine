@@ -91,8 +91,8 @@ Step createSurface(GpuContext& gpu, const platform::Window& window) {
 
 Step selectGpu(GpuContext& gpu, const DeviceDesc& desc) {
   vkb::PhysicalDeviceSelector selector{gpu.instance};
-  requireRendererFeatures(selector, desc.compatibleMode);
-  auto physicalDevice = selector.set_surface(gpu.surface).select();
+  selector.set_surface(gpu.surface);
+  auto physicalDevice = selectRendererGpu(selector, desc.compatibleMode);
   if (!physicalDevice) {
     return failedAt(StartStage::SelectGpu, static_cast<std::int32_t>(physicalDevice.vk_result()),
                     physicalDevice.error().message(),

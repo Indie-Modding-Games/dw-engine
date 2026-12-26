@@ -649,14 +649,6 @@
         "lands"
       ],
       "additionalProperties": false,
-      "dependentRequired": {
-        "lip": [
-          "falls_to"
-        ],
-        "falls_to": [
-          "lip"
-        ]
-      },
       "properties": {
         "from": {
           "$ref": "#/$defs/point",

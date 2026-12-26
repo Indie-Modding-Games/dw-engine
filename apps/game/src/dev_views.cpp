@@ -208,30 +208,28 @@ void runDevTicks(DevLoop& loop, int ticks) {
   loop.scripts.reloadChanged();
 }
 
-// The frame's drawers: the first `sceneCount` draw the scene, the rest the UI.
 struct FrameDrawers {
-  std::array<render::Drawer*, 3> drawers{};
-  std::size_t sceneCount = 2;
+  std::vector<render::Drawer*> scene;
+  std::vector<render::Drawer*> ui;
 };
 
 FrameDrawers updateContent(DevContent& content, double frameSeconds, double sinceStart,
                            const render::Renderer& renderer) {
   if (content.mapPreview) {
     content.mapPreview->update(frameSeconds);
-    return {.drawers = {&content.mapPreview->map().backgroundDrawer(),
-                        &content.mapPreview->map().layerDrawer(),
-                        &content.mapPreview->map().frontDrawer()},
-            .sceneCount = 3};
+    return {.scene = {&content.mapPreview->map().backgroundDrawer(),
+                      &content.mapPreview->map().layerDrawer(),
+                      &content.mapPreview->map().frontDrawer()},
+            .ui = {}};
   }
   if (content.modelViewer) {
     content.modelViewer->update(sinceStart, renderer.targetExtent());
-    return {.drawers = {&content.modelViewer->opaqueDrawer(),
-                        &content.modelViewer->translucentDrawer()},
-            .sceneCount = 2};
+    return {
+        .scene = {&content.modelViewer->opaqueDrawer(), &content.modelViewer->translucentDrawer()},
+        .ui = {}};
   }
   content.testScene->update(sinceStart);
-  return {.drawers = {&content.testScene->sceneDrawer(), &content.testScene->uiDrawer()},
-          .sceneCount = 1};
+  return {.scene = {&content.testScene->sceneDrawer()}, .ui = {&content.testScene->uiDrawer()}};
 }
 
 debug::Marker scriptMarker(const DevLoop& loop) {
@@ -247,12 +245,11 @@ debug::Marker scriptMarker(const DevLoop& loop) {
 // Draws one frame; false when there was nothing to draw into.
 bool drawDevFrame(DevLoop& loop, render::Renderer& renderer, const FrameDrawers& frameDrawers,
                   const debug::FrameStats& stats) {
-  const std::span<render::Drawer* const> all{frameDrawers.drawers};
   const debug::Marker marker = scriptMarker(loop);
   return renderer.renderFrame({
       .clearColor = loop.content.mapPreview ? MapClearColor : TestClearColor,
-      .scene = all.first(frameDrawers.sceneCount),
-      .ui = all.subspan(frameDrawers.sceneCount),
+      .scene = frameDrawers.scene,
+      .ui = frameDrawers.ui,
       .overlay =
           [&](const rhi::Frame& frame) {
             loop.debugUi.draw(frame, stats, loop.input, loop.scripts, marker);
@@ -267,6 +264,7 @@ void runDevLoop(DevLoop& loop, render::Renderer& renderer) {
   std::vector<platform::Event> events;
   const double start = loop.platform.nowSeconds();
   double previous = start;
+  bool announced = false;
   while (pumpEvents(loop, events)) {
     const double now = loop.platform.nowSeconds();
     const double frameSeconds = now - previous;
@@ -287,6 +285,9 @@ void runDevLoop(DevLoop& loop, render::Renderer& renderer) {
     // first would never return.
     if (!drawn) {
       loop.platform.waitForEvents(IdleWait);
+    } else if (!announced) {
+      core::logInfo("development view: the first frame is drawn");
+      announced = true;
     }
   }
 }

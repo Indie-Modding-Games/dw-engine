@@ -14,6 +14,12 @@ namespace dwe::rhi {
 // reports 1.3 core also still lists those two extensions, so a current GPU passes either way.
 void requireRendererFeatures(vkb::PhysicalDeviceSelector& selector, bool compatibleMode = false);
 
+// The first GPU of `selector` that has them. vk-bootstrap asks the driver with the required
+// features already set, so one that a driver leaves unanswered (Android 13's emulator does not know
+// Vulkan 1.3's structure) looks present to it: each GPU it accepts is asked again from zero.
+[[nodiscard]] vkb::Result<vkb::PhysicalDevice>
+selectRendererGpu(vkb::PhysicalDeviceSelector& selector, bool compatibleMode = false);
+
 // The vkGetInstanceProcAddr of the Vulkan loader the programs link, for every vk-bootstrap
 // builder: without it vk-bootstrap dlopens a loader by its bare name, which on macOS never finds
 // the one inside the application bundle (dyld looks only in the fallback folders). It then took

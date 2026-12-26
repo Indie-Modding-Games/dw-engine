@@ -63,7 +63,7 @@ struct CrashChain {
 #ifdef _WIN32
   LPTOP_LEVEL_EXCEPTION_FILTER previousFilter = nullptr;
 #else
-  std::array<void (*)(int), FatalSignals.size()> previousHandlers{};
+  std::array<struct sigaction, FatalSignals.size()> previousActions{};
 #endif
 };
 
@@ -224,18 +224,39 @@ void installNativeCrashHandler(CrashChain& chain) {
 
 #else
 
-void crashSignal(int number) {
+// The previous handler gets the signal as it came: Android's crash dump and AddressSanitizer read
+// the fault's address and registers from the other two arguments. It is back in place by then, so
+// a fault that repeats is its own.
+void crashSignal(int number, siginfo_t* info, void* context) {
   writeCrashReport();
   const auto* const found = std::ranges::find(FatalSignals, number);
-  const auto previous =
-      record().crash.previousHandlers.at(static_cast<std::size_t>(found - FatalSignals.begin()));
-  std::signal(number, previous == SIG_ERR || previous == SIG_IGN ? SIG_DFL : previous);
-  std::raise(number);
+  struct sigaction previous =
+      record().crash.previousActions.at(static_cast<std::size_t>(found - FatalSignals.begin()));
+  // NOLINTBEGIN(cppcoreguidelines-pro-type-union-access): sigaction's flags say which one it is.
+  const bool full = (static_cast<unsigned int>(previous.sa_flags) & SA_SIGINFO) != 0;
+  if (!full && previous.sa_handler == SIG_IGN) {
+    previous.sa_handler = SIG_DFL;
+  }
+  sigaction(number, &previous, nullptr);
+  if (full) {
+    previous.sa_sigaction(number, info, context);
+  } else if (previous.sa_handler == SIG_DFL) {
+    std::raise(number);
+  } else {
+    previous.sa_handler(number);
+  }
+  // NOLINTEND(cppcoreguidelines-pro-type-union-access)
 }
 
 void installNativeCrashHandler(CrashChain& chain) {
+  struct sigaction action{};
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-union-access): SA_SIGINFO says which one it is.
+  action.sa_sigaction = &crashSignal;
+  // On the thread's alternate stack if it has one: a stack overflow leaves no room on its own.
+  action.sa_flags = SA_SIGINFO | SA_ONSTACK;
+  sigemptyset(&action.sa_mask);
   for (std::size_t i = 0; i < FatalSignals.size(); ++i) {
-    chain.previousHandlers.at(i) = std::signal(FatalSignals.at(i), &crashSignal);
+    sigaction(FatalSignals.at(i), &action, &chain.previousActions.at(i));
   }
 }
 

@@ -19,6 +19,7 @@
 
 #include "RequiredFeatures.hpp"
 #include "VulkanCalls.hpp"
+#include "diagnosis/ReadDevice.hpp"
 #include "renderer_requirements.hpp"
 
 #if defined(_WIN32)
@@ -148,6 +149,8 @@ std::uint64_t largestDeviceLocalHeap(VkPhysicalDevice physical) {
   return largest;
 }
 
+} // namespace
+
 DeviceFacts readDevice(VkPhysicalDevice physical, std::uint32_t instanceVersion) {
   DeviceFacts facts;
   facts.gpu = describeGpu(physical);
@@ -167,6 +170,8 @@ DeviceFacts readDevice(VkPhysicalDevice physical, std::uint32_t instanceVersion)
   facts.vramBytes = largestDeviceLocalHeap(physical);
   return facts;
 }
+
+namespace {
 
 void readVulkan(SystemFacts& facts) {
   const auto system = vkb::SystemInfo::get_system_info(vulkanEntry());
