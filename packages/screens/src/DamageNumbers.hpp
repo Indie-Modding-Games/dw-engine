@@ -73,7 +73,8 @@ public:
   static constexpr std::size_t PerFighter = 8;
 
   // Queues `value` over `fighter` (0 the partner, then the enemies), anchored at its feet as the
-  // screen shows them now. A fighter whose queue took 8 since it was last empty takes no more.
+  // screen shows them now. A fighter with 8 numbers still to go takes no more until one goes (the
+  // original waits for all 8 to go, which loses hits in a long exchange).
   void add(std::size_t fighter, std::int32_t value, NumberColour colour,
            std::optional<WindowFraction> feet, NumberIcon icon = NumberIcon::None,
            std::int32_t advantage = 0);
@@ -105,7 +106,7 @@ private:
     std::int32_t frame = 0;
   };
   struct Queue {
-    // The numbers taken since the queue was last empty (activeElements): it never counts down.
+    // The numbers taken since the queue was last empty: each one's place, 8 before it starts over.
     std::size_t added = 0;
     // The numbers still on, in the order they show (activeList).
     std::vector<Entry> entries;

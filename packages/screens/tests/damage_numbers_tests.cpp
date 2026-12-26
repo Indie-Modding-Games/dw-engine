@@ -33,6 +33,15 @@ std::vector<std::int32_t> heights(DamageNumbers& numbers) {
   return ys;
 }
 
+// Adds the values on screen that `seen` does not have yet.
+void noteShown(const DamageNumbers& numbers, std::vector<std::int32_t>& seen) {
+  for (const ShownNumber& shown : numbers.shown()) {
+    if (std::ranges::find(seen, shown.value) == seen.end()) {
+      seen.push_back(shown.value);
+    }
+  }
+}
+
 } // namespace
 
 TEST_CASE("a damage number shows 8 pixels over the feet on its first frame, bounces, and goes "
@@ -80,7 +89,7 @@ TEST_CASE("the next number of a fighter shows once the one before has shown 11 f
   CHECK(numbers.shown().front().colour == NumberColour::Poison);
 }
 
-TEST_CASE("a fighter takes 8 numbers until its queue empties") {
+TEST_CASE("a fighter takes no more than 8 numbers at once") {
   DamageNumbers numbers;
   for (int index = 0; index < 9; ++index) {
     numbers.add(2, index + 1, NumberColour::Plain, Feet);
@@ -88,11 +97,7 @@ TEST_CASE("a fighter takes 8 numbers until its queue empties") {
   std::vector<std::int32_t> seen;
   for (int frame = 0; frame < 400 && !numbers.empty(); ++frame) {
     numbers.step();
-    for (const ShownNumber& shown : numbers.shown()) {
-      if (std::ranges::find(seen, shown.value) == seen.end()) {
-        seen.push_back(shown.value);
-      }
-    }
+    noteShown(numbers, seen);
   }
   CHECK(seen == std::vector<std::int32_t>{1, 2, 3, 4, 5, 6, 7, 8});
   // Empty again, it takes new ones at the first place.
@@ -100,6 +105,23 @@ TEST_CASE("a fighter takes 8 numbers until its queue empties") {
   numbers.step();
   REQUIRE(numbers.shown().size() == 1);
   CHECK(numbers.shown().front().x == 0);
+}
+
+TEST_CASE("every hit of a long exchange shows its number, though the queue never empties (#604)") {
+  constexpr int Hits = 20;
+  constexpr int FramesBetween = 20;
+  DamageNumbers numbers;
+  std::vector<std::int32_t> seen;
+  for (int hit = 1; hit <= Hits; ++hit) {
+    numbers.add(1, hit, NumberColour::Plain, Feet);
+    for (int frame = 0; frame < FramesBetween; ++frame) {
+      numbers.step();
+      noteShown(numbers, seen);
+      CHECK(std::ranges::all_of(numbers.shown(), [](const auto& shown) { return shown.x < 32; }));
+    }
+    REQUIRE_FALSE(numbers.empty());
+  }
+  CHECK(seen.size() == Hits);
 }
 
 TEST_CASE("a number whose fighter was off the camera takes its place in the queue unseen") {

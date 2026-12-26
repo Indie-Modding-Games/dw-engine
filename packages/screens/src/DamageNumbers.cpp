@@ -34,10 +34,10 @@ void DamageNumbers::add(std::size_t fighter, std::int32_t value, NumberColour co
     return;
   }
   Queue& queue = queues_.at(fighter);
-  if (queue.added == PerFighter) {
+  if (queue.entries.size() == PerFighter) {
     return;
   }
-  const auto stagger = static_cast<std::int32_t>(queue.added) * Stagger;
+  const auto stagger = static_cast<std::int32_t>(queue.added % PerFighter) * Stagger;
   queue.entries.push_back({.anchor = feet,
                            .x = stagger,
                            .y = stagger - Lift,
