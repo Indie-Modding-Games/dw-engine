@@ -170,6 +170,7 @@ grupo de estilo, arriba en la pestaña Juego de la página de opciones (`ui/api/
 |---|---|---|---|---|
 | Mapas de la isla | `map_art` | los fondos del original | los de los packs `map_art`, mapa a mapa | Clásico, hasta que todos los mapas tengan arte nuevo |
 | Iconos de objetos | `item_art` | los del original | los renovados, en los skins que los tienen | Retail |
+| Sonidos de la isla | `island_nature` | los mapas del original sin sonido de la naturaleza | con [él](../modules/game/ambience.md) | Retail |
 | Efectos del clima | `weather_effects` | no | sí | sí |
 | Sobres de cartas | `card_shop` | no | sí | sí |
 | Técnicas potenciadas | `boosted_techniques` | no | sí | sí |

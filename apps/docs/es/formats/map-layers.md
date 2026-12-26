@@ -102,8 +102,8 @@ En un mapa renovado todos toman la luz del suelo que pisan: el dibujo de la hora
 lámparas tan encendidas como se ven, leído en celdas de 8 píxeles. Es más azul y oscura lejos de las lámparas, cálida
 cerca de ellas y ahí un poco más clara que de día, y nunca tan oscura que se pierda una cara; de día no cambia nada. Pasado
 el día, lo que estaba a la sombra se toma tan claro como la mayor parte del mapa. Un paquete no tiene que escribir nada.
-Un mapa sin capas que tenga un dibujo terminado para cada hora funciona igual. En un combate los modelos conservan la luz
-del original.
+Un mapa sin capas que tenga un dibujo terminado para cada hora funciona igual. En un combate conservan esa luz, algo más
+clara en lo oscuro para que los ataques se lean bien.
 
 ## Piezas
 
@@ -122,7 +122,9 @@ tiene 64 piezas en movimiento como mucho; las `still` no cuentan.
 | `drift` | va y vuelve | píxeles, `[x, y]` | |
 | `turn` | pasa los fotogramas de la lámina, uno al lado del otro hacia la derecha | | `frames`, de 2 a 64 |
 
-`speed` es veces por segundo y `phase`, de 0 a 1, en qué punto del movimiento empieza.
+`speed` es veces por segundo y `phase`, de 0 a 1, en qué punto del movimiento empieza. Un `turn` de muchos fotogramas, o
+anchos, puede llevarlos en filas, con `columns`, cuántos van en cada una: algunos teléfonos no aceptan imágenes de más de
+4096 píxeles de ancho.
 
 Tres claves hacen que una pieza reaccione. Con `trigger` solo se mueve mientras ese disparador de la historia esté puesto,
 y si no, frena hasta pararse: una válvula en el `story.lua` del mapa pone el disparador, y la rueda gira y sus lámparas se
@@ -147,6 +149,17 @@ lo alto. Un chorro cae alrededor de su boquilla; uno con `lip`, los radios del b
 delante de su pieza, con la luz de la hora, y se ve cuando se ve la pieza; su `trigger` la abre y la cierra. Para poner
 algo delante del agua, que sea otra pieza, más cercana. Un mapa tiene 16 como mucho, y ninguno se ve con *Mapas con vida*
 apagado.
+
+Con `lava: true` es lava: pesada y lenta, sale a empujones, brilla por sí misma a cualquier hora, se oscurece al caer y
+alumbra el suelo donde cae.
+
+Un `turn` cuyos fotogramas son las direcciones a las que algo puede mirar, en el sentido del reloj, puede llevar
+`faces`, un nombre: una veleta, un letrero, un catalejo. Un
+[parche de la historia](../modding/story.md#piezas-que-miran-a-un-lugar) dice a cuántos grados mira ese nombre, contados
+desde el primer fotograma, y la pieza gira hasta ahí por el lado corto en cosa de segundo y medio, se pasa un poco y
+vuelve. Espera a llevar un segundo a la vista, para que se la vea girar. En otro mapa con el mismo nombre, o más tarde
+en el mismo, gira desde donde se la vio por última vez. Mientras no haya nada que mirar da vueltas a su `speed`. Enseña
+una sola dirección cada vez, nunca una mezcla de dos, así que hacen falta 32 fotogramas para que se vea suave.
 
 ## Planos
 
@@ -257,6 +270,16 @@ algo está delante. La velocidad tiene que bajar a nada en las orillas, para que
 
 No es para el agua, que es `water` con `flow`: esa tiene sus olas, su luz y sus orillas. Un mapa puede tener las dos, pero
 nunca en el mismo sitio. Con la vida del mapa apagada se queda quieta, como está pintada.
+
+## Pétalos y hojas
+
+```yaml
+falling: 0
+```
+
+En primavera caen pétalos y en otoño hojas, en todos los mapas de una zona de clima con estaciones. `falling` es cuántos
+caen en este mapa, de 0, ninguno, a 1, que es lo que vale si no está: en un cañón o una fábrica no hay árboles de donde
+salgan. Los colores de la estación y el tiempo se quedan igual.
 
 Esquema: `packages/content/schemas/map_layers.schema.json`. Lector: `parseMapLayers` y `loadMapLayers` en
 `packages/engine/assets`.

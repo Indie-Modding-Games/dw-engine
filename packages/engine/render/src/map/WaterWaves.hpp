@@ -21,6 +21,9 @@ struct WaterFront {
 };
 
 // Whether waves come in at all: rivers and still water have none.
+// A front's reach, seed and height in 8, 10 and 6 bits, whole in a float: map_water.slang reads it.
+[[nodiscard]] float packedFront(const WaterFront& front);
+
 [[nodiscard]] bool hasFronts(assets::MapWaterKind kind);
 [[nodiscard]] WaterFront frontOf(const assets::MapWater& water, std::int64_t number);
 // The waves that are out on the water or have left the land wet at this time, the earliest first.

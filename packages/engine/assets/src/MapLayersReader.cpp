@@ -37,6 +37,7 @@ constexpr std::string_view PiecesKey = "pieces";
 constexpr std::string_view FrontKey = "front";
 constexpr std::string_view PointsKey = "points";
 constexpr std::string_view CurrentKey = "current";
+constexpr std::string_view FallingKey = "falling";
 constexpr float MaxLampStrength = 8.0F;
 
 MapHourPicture readHour(YamlReader& reader, const YamlNode& node, bool day) {
@@ -137,9 +138,10 @@ void readLights(YamlReader& reader, const YamlNode& list, MapLayers& layers) {
 } // namespace
 
 core::Result<MapLayers> parseMapLayers(std::string_view yaml) {
-  auto document = readYamlDocument(yaml, LayersContext, LayersContext, {},
-                                   {HoursKey, CoverKey, KeepsKey, LayerLightsKey, PiecesKey, FarKey,
-                                    FrontKey, PointsKey, WaterKey, FlowsKey, CurrentKey});
+  auto document =
+      readYamlDocument(yaml, LayersContext, LayersContext, {},
+                       {HoursKey, CoverKey, KeepsKey, LayerLightsKey, PiecesKey, FarKey, FrontKey,
+                        PointsKey, WaterKey, FlowsKey, CurrentKey, FallingKey});
   if (!document) {
     return std::unexpected{document.error()};
   }
@@ -180,6 +182,7 @@ core::Result<MapLayers> parseMapLayers(std::string_view yaml) {
       current != nullptr && reader.expectKeys(*current, CurrentKey, {PictureKey})) {
     layers.current = pictureName(reader, reader.field(*current, PictureKey));
   }
+  layers.falling = numberIn(reader, root, FallingKey, layers.falling, {0.0F, 1.0F});
   return reader.finish(std::move(layers), LayersContext);
 }
 

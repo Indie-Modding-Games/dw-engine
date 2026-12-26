@@ -36,8 +36,9 @@ struct Tab {
   std::span<const std::string_view> rows;
 };
 // The item icons' row (item-art) comes third in the skins that have them drawn twice (tabsIn).
-inline constexpr std::array<std::string_view, 38> GameRows{"style",
+inline constexpr std::array<std::string_view, 39> GameRows{"style",
                                                            "map-art",
+                                                           "island-nature",
                                                            "weather-effects",
                                                            "card-shop",
                                                            "boosted-techniques",
@@ -79,7 +80,8 @@ inline constexpr std::array<std::string_view, 18> GraphicsRows{
     "frame-limit",     "smooth-motion", "hd-scenery",      "living-maps",       "camera-depth",
     "scenery-quality", "antialiasing",  "texture-filter",  "enhanced-lighting", "vivid-colors",
     "shadows",         "weather",       "seasons"};
-inline constexpr std::array<std::string_view, 2> SoundRows{"music-volume", "effects-volume"};
+inline constexpr std::array<std::string_view, 3> SoundRows{"music-volume", "effects-volume",
+                                                           "nature-volume"};
 inline constexpr std::array<std::string_view, 14> InterfaceRows{
     "ui-skin",      "ui-scale",        "language",      "text-font",         "translated-signs",
     "show-minimap", "minimap-enemies", "digital-time",  "need-bubble-style", "need-meters",

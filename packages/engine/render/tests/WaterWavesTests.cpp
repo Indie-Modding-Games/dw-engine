@@ -5,6 +5,7 @@
 #include <WaveArrivals.hpp>
 
 #include <doctest/doctest.h>
+#include <map/MapLayeredWater.hpp>
 #include <map/WaterNoise.hpp>
 #include <map/WaterWaves.hpp>
 
@@ -12,6 +13,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <vector>
 
 using dwe::assets::Image;
 using dwe::assets::MapWater;
@@ -83,6 +85,33 @@ TEST_CASE("a square gets the waves that are there") {
   CHECK(frontDistance(MapWaterKind::Sea, front, 25.0F, 0.0F, 1.0F) > 1.0F);
 }
 
+TEST_CASE("no square ever has more waves than it can be given") {
+  for (const MapWaterKind kind : {MapWaterKind::Sea, MapWaterKind::Lake}) {
+    const MapWater water{.kind = kind, .seed = 3};
+    std::ptrdiff_t most = 0;
+    for (double seconds = 0.0; seconds < 900.0; seconds += 0.4) {
+      const std::vector<WaterFront> fronts = frontsAt(water, seconds);
+      for (const float low : {-4.0F, -1.0F, 0.0F, 2.0F}) {
+        most = std::max(most, std::ranges::count_if(fronts, [&](const auto& front) {
+                          const auto since = static_cast<float>(seconds - front.due);
+                          return frontDistance(kind, front, since, low, low + 1.5F) < 1.0F;
+                        }));
+      }
+    }
+    CHECK(most > 4);
+    CHECK(most <= std::ptrdiff_t{WaterVertex::Fronts});
+  }
+}
+
+TEST_CASE("a wave goes to the shader in one whole number") {
+  const float packed = packedFront({.reach = 2.0F, .seed = 20.0F, .height = 1.0F});
+  const auto whole = static_cast<std::uint32_t>(packed);
+  CHECK(static_cast<float>(whole >> 16U) * 4.0F / 255.0F == doctest::Approx(2.0F).epsilon(0.01));
+  CHECK(static_cast<float>((whole >> 6U) & 1023U) * 40.0F / 1023.0F ==
+        doctest::Approx(20.0F).epsilon(0.01));
+  CHECK((whole & 63U) == 63U);
+}
+
 TEST_CASE("the shore's eight bits are read back without steps") {
   const MapWaterShore shore =
       MapWaterShore::from({.kind = MapWaterKind::Lake}, straightShore(), {128.0F, 128.0F});
@@ -128,6 +157,26 @@ TEST_CASE("only water that is seen and land it reaches are drawn") {
   CHECK(MapWaterShore::from(lake, picture, {128.0F, 128.0F}).squares.empty());
 }
 
+TEST_CASE("a rock in the wash leaves no ring round it") {
+  const MapWater sea{.kind = MapWaterKind::Sea};
+  Image picture = straightShore();
+  const MapWaterShore plain = MapWaterShore::from(sea, picture, {128.0F, 128.0F});
+  for (std::uint32_t texel = 0; texel < 80; ++texel) {
+    const std::size_t at = ((((40 + (texel / 10)) * std::size_t{128}) + 60 + (texel % 10)) * 4);
+    std::ranges::fill_n(picture.pixels.begin() + static_cast<std::ptrdiff_t>(at), 4, std::byte{0});
+  }
+  const MapWaterShore rocky = MapWaterShore::from(sea, picture, {128.0F, 128.0F});
+  for (std::uint32_t column = 40; column < 90; ++column) {
+    for (const std::uint32_t row : {39U, 48U}) {
+      CHECK(unitsUp(rocky, column, row) ==
+            doctest::Approx(unitsUp(plain, column, row)).epsilon(0.05));
+      CHECK(std::to_integer<int>(rocky.places[((row * 128) + column) * 4]) ==
+            doctest::Approx(std::to_integer<int>(plain.places[((row * 128) + column) * 4]))
+                .epsilon(0.05));
+    }
+  }
+}
+
 TEST_CASE("the water's textures go on over their edges") {
   const auto noise = waterNoise();
   const auto lace = waterLace();
@@ -163,6 +212,32 @@ TEST_CASE("each wave arrives once, by the shore nearest to the player") {
   CHECK(met >= 9);
   waves.update(110.0, 110.0, {0.0F, 0.0F});
   CHECK(waves.arrivals().empty());
+}
+
+TEST_CASE("the waves told ahead are those that arrive") {
+  MapWater sea;
+  sea.kind = MapWaterKind::Sea;
+  sea.seed = 17;
+  WaveArrivals waves;
+  waves.load(sea, {{10.0F, 10.0F}});
+  std::vector<float> told;
+  std::vector<float> met;
+  for (int frame = 0; frame < 60 * 60; ++frame) {
+    const double now = 50.0 + (frame / 60.0);
+    waves.update(now, now + (1.0 / 60.0), {0.0F, 0.0F});
+    CHECK(waves.seconds() == now + (1.0 / 60.0));
+    for (const WaveArrival& wave : waves.between(now + 3.0, now + 3.0 + (1.0 / 60.0))) {
+      told.push_back(wave.strength);
+    }
+    for (const WaveArrival& wave : waves.arrivals()) {
+      if (now > 53.0) {
+        met.push_back(wave.strength);
+      }
+    }
+  }
+  REQUIRE(met.size() >= 9);
+  REQUIRE(told.size() >= met.size());
+  CHECK(std::equal(met.begin(), met.end(), told.begin()));
 }
 
 TEST_CASE("a river has no waves to hear") {

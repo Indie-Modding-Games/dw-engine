@@ -32,6 +32,7 @@ public:
                           const MapCamera& camera);
   void release() {
     scene_.release();
+    living_->facings.hide();
     flowed_ = false;
   }
 
@@ -61,7 +62,7 @@ public:
   void drawFront(DrawContext& context, const MapCamera& camera, float shade);
 
 private:
-  const MapLiving* living_;
+  MapLiving* living_;
   MapLayeredPipelines pipelines_;
   MapLayeredScene scene_;
   MapLayeredQuads quads_;

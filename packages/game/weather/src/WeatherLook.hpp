@@ -71,9 +71,10 @@ struct SeasonLook {
 };
 
 // The look a season settles on in an area (seasonalGrade and the season's particles, both moved
-// toward neutral by the area's seasonStrength).
+// toward neutral by the area's seasonStrength). falling is how much of its petals and leaves the
+// map lets fall, 0 to 1.
 [[nodiscard]] SeasonLook seasonLookOf(const ClimateRules& rules, const ClimateArea& area,
-                                      Season season);
+                                      Season season, float falling = 1.0F);
 
 // The season shown, fading toward the target look as the weather does: every part moves at most
 // 1 / fadeSeconds a second (the hue and the gain as far as their distance needs), so a new season

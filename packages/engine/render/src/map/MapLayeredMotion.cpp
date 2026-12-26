@@ -114,6 +114,12 @@ TurnFrame turnFrame(const assets::MapPiece& piece, double seconds) {
           .nextOpacity = static_cast<float>(at - frame)};
 }
 
+TurnFrame facingFrame(const assets::MapPiece& piece, double turns) {
+  const auto nearest =
+      static_cast<std::int32_t>(std::lround((turns - std::floor(turns)) * piece.frames));
+  return {.frame = nearest % piece.frames};
+}
+
 float lampLevel(const assets::MapLampLight& light, std::size_t lamp, double seconds) {
   const double turns = (seconds * light.speed) + (0.37 * static_cast<double>(lamp));
   const double stray =

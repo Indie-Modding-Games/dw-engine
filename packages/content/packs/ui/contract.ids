@@ -1963,6 +1963,8 @@
 2125	hud	Setting	safe_area.bottom
 2126	pause_menu	Option	living_maps
 2127	pause_menu	Option	camera_depth
+2128	pause_menu	Option	nature_volume
+2129	pause_menu	Option	island_nature
 screen	0	hud
 screen	1	pause_menu
 screen	2	ui_notice

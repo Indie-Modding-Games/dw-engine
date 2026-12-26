@@ -11,7 +11,8 @@
 
 namespace dwe::app {
 
-// The options of what the game sounds like: the reverb and the music's and the effects' volumes.
+// The options of what the game sounds like: the reverb and the music's, the effects' and the
+// nature's volumes.
 class SoundOptions {
 public:
   static constexpr std::string_view Name = "sound_options";
@@ -21,7 +22,8 @@ public:
     return routing::commands(
         routing::on<OptionId::Reverb>(&S::volumeOption<&VolumeChanger::changeReverb>),
         routing::on<OptionId::MusicVolume>(&S::volumeOption<&VolumeChanger::changeMusic>),
-        routing::on<OptionId::EffectsVolume>(&S::volumeOption<&VolumeChanger::changeEffects>));
+        routing::on<OptionId::EffectsVolume>(&S::volumeOption<&VolumeChanger::changeEffects>),
+        routing::on<OptionId::NatureVolume>(&S::volumeOption<&VolumeChanger::changeNature>));
   }
 
   SoundOptions(const OptionContext& context, audio::Audio& sound)

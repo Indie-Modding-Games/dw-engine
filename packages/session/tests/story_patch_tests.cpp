@@ -192,11 +192,11 @@ return { script = 1, sections = { [1] = function() story.set_trigger(30) end } }
                                  .priority = 1,
                                  .files = {{.path = "story/patches/a.lua", .text = Low}}}};
   StoryPlay player{packs.files()};
-  CHECK(player.host().modules().patchOf({.script = 1, .section = 1}) ==
+  CHECK(player.host().modules().patches().nameOf({.script = 1, .section = 1}) ==
         std::optional<std::string>{"high_mod:story/patches/b"});
-  CHECK(player.host().modules().patchOf({.script = 1, .section = 2}) ==
+  CHECK(player.host().modules().patches().nameOf({.script = 1, .section = 2}) ==
         std::optional<std::string>{"low_mod:story/patches/a"});
-  CHECK_FALSE(player.host().modules().patchOf({.script = 2, .section = 1}).has_value());
+  CHECK_FALSE(player.host().modules().patches().nameOf({.script = 2, .section = 1}).has_value());
   CHECK(*shadowed == 1);
   CHECK(player.play(SectionRef{.script = 1, .section = 1}, 1).events ==
         std::vector<std::string>{"trigger 30 = 1"});
@@ -240,9 +240,9 @@ return { script = 1, rewrites = {
         std::vector<std::string>{"var 5 = 1", "trigger 40 = 1"});
   CHECK(player.play(SectionRef{.script = 1, .section = 2}, 1).events ==
         std::vector<std::string>{"trigger 41 = 1"});
-  CHECK(player.host().modules().patchOf({.script = 1, .section = 1}) ==
+  CHECK(player.host().modules().patches().nameOf({.script = 1, .section = 1}) ==
         std::optional<std::string>{"fixes:story/patches/fix"});
-  CHECK(player.host().modules().patchOf({.script = 1, .section = 2}) ==
+  CHECK(player.host().modules().patches().nameOf({.script = 1, .section = 2}) ==
         std::optional<std::string>{"story_mod:story/patches/rewrite"});
   CHECK(*shadowed == 0);
 }
@@ -342,7 +342,7 @@ end } }
         std::vector<std::string>{"trigger 7 = 1"});
   CHECK(player.play(SectionRef{.script = 1, .section = 1}, 1).events ==
         std::vector<std::string>{"trigger 8 = 1"});
-  CHECK(player.host().modules().patchOf({.script = 1, .section = 1}) ==
+  CHECK(player.host().modules().patches().nameOf({.script = 1, .section = 1}) ==
         std::optional<std::string>{"my_mod:story/patches/new"});
   // The story's state is the host's caller's: the triggers set before the reload stay set.
   CHECK(player.state().trigger(2).value_or(false));
@@ -385,9 +385,10 @@ TEST_CASE("a patch the map editor wrote runs its own copy of the module's shared
           return dwe::script::ApiValue{};
         }));
   }
-  CHECK(player.host().modules().patchOf({.script = 900, .section = 0x51}) ==
+  CHECK(player.host().modules().patches().nameOf({.script = 900, .section = 0x51}) ==
         std::optional<std::string>{"mapper:story/patches/mapper_900"});
-  CHECK_FALSE(player.host().modules().patchOf({.script = 900, .section = 0x52}).has_value());
+  CHECK_FALSE(
+      player.host().modules().patches().nameOf({.script = 900, .section = 0x52}).has_value());
 
   const Played open = player.play(SectionRef{.script = 900, .section = 0x51}, 1);
   CHECK(open.status == "ended");

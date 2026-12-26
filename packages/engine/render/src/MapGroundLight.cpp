@@ -29,10 +29,11 @@ constexpr float LampRise = 0.05F;
 constexpr float LampOnModels = 1.3F;
 
 constexpr glm::vec3 Brightness{0.2126F, 0.7152F, 0.0722F};
-// How much of the ground's hue a model takes, the light it keeps on a black ground, and the most it
-// takes, by a lamp.
+// How much of the ground's hue a model takes, the light it keeps on a black ground, also in a
+// battle, and the most it takes, by a lamp.
 constexpr float Hue = 0.75F;
 constexpr float DarkestModel = 0.135F;
+constexpr float DarkestFighter = 0.24F;
 constexpr float BrightestModel = 1.12F;
 constexpr float MostHue = 8.0F;
 constexpr float StoredPower = 1.0F / 2.2F;
@@ -235,10 +236,11 @@ glm::vec3 MapGroundLight::at(glm::vec2 pixel, const LayeredPush& shown) const {
   return (glm::max(now, 0.0F) + Least) / ((day * glm::mix(1.0F, shade, past)) + Least);
 }
 
-glm::vec3 modelLight(glm::vec3 ground) {
+glm::vec3 modelLight(glm::vec3 ground, float fighting) {
+  const float darkest = glm::mix(DarkestModel, DarkestFighter, fighting);
   glm::vec3 light = glm::mix(glm::vec3{glm::dot(ground, Brightness)}, ground, Hue);
   const float level = glm::dot(light, Brightness);
-  const float kept = glm::length(glm::vec2{level, DarkestModel}) / std::hypot(1.0F, DarkestModel);
+  const float kept = glm::length(glm::vec2{level, darkest}) / std::hypot(1.0F, darkest);
   // A ground with hardly any light has no hue to go by.
   light *= std::min(kept / std::max(level, Least), MostHue);
   light += std::max(kept - glm::dot(light, Brightness), 0.0F);

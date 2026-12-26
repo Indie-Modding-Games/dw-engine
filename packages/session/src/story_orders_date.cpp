@@ -64,6 +64,11 @@ core::Result<void> writeDate(const StoryGameContext& context, std::int64_t first
   return {};
 }
 
+// The whole hours since the first day's midnight.
+std::int64_t hours(const StoryGameContext& context) {
+  return ruleset::elapsedMinutes(context.game().clock()) / ruleset::MinutesPerHour;
+}
+
 core::Result<ApiValue> storeDate(const StoryGameContext& context, std::int64_t first) {
   const ruleset::GameTime now = context.game().clock().time();
   core::logDebug("[port:story] store_date (script_interp.c:825): year {} day {} {:02}:{:02} in {}",
@@ -132,6 +137,10 @@ core::Result<void> publishDateOrders(script::ApiRegistry& api, StoryGameContext&
       api, {{names::StoreDate, integerOrder<1>([game](const Operands1& operands) {
                return storeDate(*game, operands[0]);
              })},
+            {names::Hours,
+             [game](const script::ApiCall&) -> core::Result<ApiValue> {
+               return ApiValue{hours(*game)};
+             }},
             {names::AdvanceToDateAt, integerOrder<1>([game](const Operands1& operands) {
                return advanceToDate(*game, operands[0]);
              })},

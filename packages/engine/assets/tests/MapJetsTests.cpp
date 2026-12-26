@@ -25,6 +25,8 @@ TEST_CASE("a piece says the jets of a fountain") {
         MapJet{.from = {60.0F, 87.0F}, .top = 69.0F, .to = {60.0F, 87.0F}, .lands = {5.0F, 2.5F}});
   CHECK(list[1].lip == glm::vec2{11.0F, 6.0F});
   CHECK(list[1].to == glm::vec2{86.0F, 84.0F});
+  CHECK_FALSE(list[1].lava);
+  CHECK(jets("{from: [60, 87], top: 69, lands: [5, 2], lava: true}")->pieces[0].jets[0].lava);
   const auto says = [&](const std::string& one, std::string_view text) {
     const auto wrong = jets(one);
     return !wrong && wrong.error().message.contains(text);

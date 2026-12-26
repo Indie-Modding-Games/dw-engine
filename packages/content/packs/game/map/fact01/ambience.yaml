@@ -1,0 +1,8 @@
+map: fact01
+picture: [896, 512]
+ambience:
+  sources:
+    - sound: still_water
+      line: [[110, 280], [500, 250], [560, 400]]
+      radius: 280
+      gain: 0.6

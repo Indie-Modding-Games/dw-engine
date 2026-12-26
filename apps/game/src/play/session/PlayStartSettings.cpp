@@ -8,6 +8,7 @@
 #include <SessionMapHeadLines.hpp>
 #include <SessionMusic.hpp>
 #include <ShopJobRulesPanel.hpp>
+#include <StoryFacings.hpp>
 #include <StoryGameOrders.hpp>
 #include <StoryScenes.hpp>
 #include <Ui.hpp>
@@ -17,11 +18,13 @@
 #include <cstddef>
 #include <memory>
 #include <optional>
+#include <random>
 #include <string>
 #include <string_view>
 #include <tuple>
 
 #include "Composition.hpp"
+#include "ambience/NatureAmbience.hpp"
 #include "battle/screen/BattleScreen.hpp"
 #include "battle_ground.hpp"
 #include "boss_arrival_scene.hpp"
@@ -83,6 +86,16 @@ void applyStartSettings(PlayParts& parts) {
     const auto& story = core.game.systems.world.story;
     return story != nullptr && story->state().trigger(trigger).value_or(false);
   });
+  render::MapFacings& facings = parts.core.scene->parts().look.graphics.mapFacings();
+  facings.setSource([&core](std::string_view name) -> std::optional<double> {
+    const auto& story = core.game.systems.world.story;
+    return story != nullptr ? session::facingOf(*story, name,
+                                                ruleset::elapsedMinutes(core.game.session->clock()))
+                            : std::nullopt;
+  });
+  if (const auto& story = core.game.systems.world.story) {
+    story->facings().setShown([&facings](std::string_view name) { return facings.shown(name); });
+  }
   // The time in digits under the HUD's clock, the engine's, on unless turned off.
   parts.core.ui.setSetting(DigitalTimeSetting, core.userSettings.hud.digitalTime.value_or(true));
   // The evolution requirements on the chart (an engine improvement), on unless turned off.
@@ -155,6 +168,11 @@ void startWorld(PlayParts& parts) {
   parts.core.scene->parts().look.seasons.setSeasonsEnabled(seasons);
   parts.core.ui.setSetting(SeasonsSetting, seasons);
   parts.venues.weatherAmbience = std::make_unique<WeatherAmbience>(core.sound, core.files);
+  // Its dice are its own: it never draws from the game's.
+  parts.venues.natureAmbience = std::make_unique<NatureAmbience>(
+      core.sound, core.files, std::random_device{}(), core.options.audioCapture.has_value());
+  parts.venues.natureAmbience->setIslandMaps(
+      playing::playSettings(parts).ui.islandNature.value_or(true));
   // The island map on M, on unless turned off.
   parts.core.ui.setSetting(WorldMapSetting, core.userSettings.hud.worldMap.value_or(true));
   // The enemies on the minimap, on unless turned off.

@@ -79,6 +79,7 @@ autosave: "Autom. Speichern"
 # (the original's level, the default). The music includes the movies' sound.
 music_volume: "Musiklautstärke"
 effects_volume: "Effektlautstärke"
+nature_volume: "Naturlautstärke"
 # Digital time: the game time as HH:MM in a small box under the field's clock (on by default).
 digital_time: "Digitaluhr"
 # Bulk trades: the item trader and the card shop's packs ask how many at once (on by default).
@@ -329,6 +330,7 @@ generous_talk: "Größere Sprechweite"
 # Extra toilets: a few more toilet booths where the partner can go (off by default).
 extra_toilets: "Mehr Toiletten"
 poop_cleanup: "Häufchen aufheben"
+island_nature: "Inselklänge"
 angemon_event_zone: "Angemon im Erdgeschoss"
 whamon_in_water: "Whamon im Wasser"
 boosted_techniques: "Verstärkte Techniken"
@@ -388,6 +390,7 @@ help.choose_egg_after_lives_lost: "Wenn dein Partner alle Leben verliert, wähls
 help.generous_talk: "Sprich mit Figuren und lies Schilder aus etwas größerer Entfernung, egal wohin du schaust. Im Original musst du näher ran."
 help.extra_toilets: "Fügt ein paar Toiletten hinzu, etwa die beim Schild des Trainingsplatzes. Stell dich davor, wenn dein Partner muss. Das Original hat nur seine eigenen Toiletten."
 help.poop_cleanup: "Heb die Häufchen deines Partners mit Beutel und Schaufel auf und leer sie in die Mülleimer: Pflegerpunkte, Preise und Erfolge. Aus ist das Original, wo niemand sie aufhebt."
+help.island_nature: "Vögel, Wasser und Wind auf den Karten der Insel. Aus ist das Original ohne diese Klänge. Die neuen Orte behalten ihre."
 help.angemon_event_zone: "Ist Angemons Licht befreit, beginnt sein Ereignis im Erdgeschoss des Eisheiligtums, egal wie du zurückkommst. Im Original nur über die Falltür-Treppe."
 help.whamon_in_water: "Vor dem Ogremon-Ereignis wartet Whamon im Wasser am Ufer der Geheimen Strandhöhle, wo du mit ihm sprichst. Im Original ist es weit hinten, außer Sicht."
 help.boosted_techniques: "Jede Art hat eine Technik, die ihr am besten liegt. Kennt dein Partner sie, trifft sie 25 % stärker und kostet 25 % weniger MP. Im Original gibt es das nicht."
@@ -426,6 +429,7 @@ help.weather: "Regen, Gewitter, Schnee, Nebel, Wind, Wolken und Sonne auf den Au
 help.seasons: "Frühling, Sommer, Herbst und Winter färben alle paar Tage die Außenwelt."
 help.music_volume: "Lautstärke der Musik und des Filmtons. 10 ist die Stufe des Originals."
 help.effects_volume: "Lautstärke der Effekte und Menütöne. 10 ist die Stufe des Originals."
+help.nature_volume: "Lautstärke der Vögel, des Wassers und des Windes an jedem Ort. 0 schaltet sie aus."
 help.continuous_music: "Spielt das Lied der nächsten Karte schon, läuft es weiter, statt neu zu beginnen."
 help.reverb: "Der Raumhall des Soundchips auf Musik und Effekten, wie im Original. Aus klingt alles trocken."
 help.ui_skin: "Das Aussehen der Menüs und des HUD: das des Originals oder das moderne."

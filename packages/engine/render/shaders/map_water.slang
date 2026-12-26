@@ -7,7 +7,7 @@ import map_picture;
 import water_noise;
 
 // Waves that matter to a square, and rings near it.
-static const int Fronts = 4;
+static const int Fronts = 8;
 static const int Rings = 2;
 
 struct VertexIn {
@@ -27,8 +27,8 @@ struct VertexIn {
     // The hour's light on foam, and of the sky; how strong the light on the bottom and the glints are in their alpha.
     [[vk::location(7)]] float4 white;
     [[vk::location(8)]] float4 sky;
-    // Seconds since it was due at the shore line, reach, seed, height.
-    [[vk::location(9)]] float4 fronts[Fronts];
+    // Two waves in each: seconds since it was due at the shore line, and the rest packed.
+    [[vk::location(9)]] float4 fronts[Fronts / 2];
     // Place, age and strength.
     [[vk::location(13)]] float4 rings[Rings];
     // Something that stands in the water: place, radius and phase.
@@ -46,7 +46,7 @@ struct VertexOut {
     nointerpolation float4 now : TEXCOORD6;
     nointerpolation float4 white : TEXCOORD7;
     nointerpolation float4 sky : TEXCOORD8;
-    nointerpolation float4 fronts[Fronts] : TEXCOORD9;
+    nointerpolation float4 fronts[Fronts / 2] : TEXCOORD9;
     nointerpolation float4 rings[Rings] : TEXCOORD13;
     nointerpolation float4 stands : TEXCOORD15;
 };
@@ -127,16 +127,17 @@ Place readPlace(VertexOut input) {
     place.climb = place.shore > 0.0 ? other : place.shore;
     place.depth = place.shore > 0.0 ? 0.0 : other;
     place.along = others.x * input.now.y;
-    place.open = others.y;
+    // A thing that stands in it covers half a texel of its edge: all of the ground up to the thing gets wet.
+    place.open = saturate(others.y * 2.0);
     place.waves = others.z;
     place.at = input.landAndEye.zw + input.ray.xz * (input.ray.w / input.ray.y);
     place.land = input.landAndEye.xy;
     return place;
 }
 
-float3 groundAt(uint3 pictures, float2 uv) {
+float4 groundAt(uint3 pictures, float2 uv) {
     const float2 at = saturate(uv);
-    return saturate(hoursColour(pictures, at, float4(0.0, 0.0, 1.0, 1.0), false, at).rgb);
+    return saturate(hoursColour(pictures, at, float4(0.0, 0.0, 1.0, 1.0), false, at));
 }
 
 // Rings that go out from a point, and the ones that stay round what stands in the water.
@@ -179,6 +180,14 @@ float moonAt(VertexOut input, Place place, float2 ripple) {
     const float path = gauss(way.x / 0.6) * gauss(way.y / 2.4);
     const float shown = face * (0.7 + 0.3 * smoothstep(-0.6, 0.8, dash)) + 0.55 * path * smoothstep(0.3, 1.5, dash);
     return moon * min(shown, 1.0) * smoothstep(-0.05, -0.35, place.shore);
+}
+
+// Seconds since it was due at the shore line, reach, seed and height (packedFront).
+float4 frontAt(VertexOut input, int index) {
+    const float4 two = input.fronts[index >> 1];
+    const float2 front = (index & 1) != 0 ? two.zw : two.xy;
+    const uint packed = uint(front.y);
+    return float4(front.x, float(packed >> 16) * (4.0 / 255.0), float((packed >> 6) & 1023) * (40.0 / 1023.0), float(packed & 63) / 63.0);
 }
 
 // How a wave stands at a pixel.
@@ -241,7 +250,13 @@ float slantOf(float seed) {
     return frac(seed * 7.31) - 0.5;
 }
 
-Washed lakeWaves(VertexOut input, Place place) {
+// How dark the water is under the hour's white, 0 to 1: foam on a dark pool is a soft veil, not white threads.
+float murkOf(float3 still, float3 white) {
+    const float3 luma = float3(0.2126, 0.7152, 0.0722);
+    return smoothstep(0.08, 0.02, dot(still, luma) / max(dot(white, luma), 0.001));
+}
+
+Washed lakeWaves(VertexOut input, Place place, float murk) {
     const uint noise = input.ground.w;
     const uint lace = input.bed.w;
     const float x = place.at.x;
@@ -255,7 +270,7 @@ Washed lakeWaves(VertexOut input, Place place) {
     Washed washed = {};
     [loop]
     for (int front = 0; front < Fronts; ++front) {
-        const float4 f = input.fronts[front];
+        const float4 f = frontAt(input, front);
         if (f.w <= 0.0) {
             continue;
         }
@@ -284,19 +299,20 @@ Washed lakeWaves(VertexOut input, Place place) {
         const float2 carried = place.land * wave.front;
         const float l1 = laceAt(lace, (x * 118.0 - carried.x * 70.0) / far + sd, (y * 150.0 - carried.y * 90.0) / far + sd, 0);
         const float l2 = laceAt(lace, x * 95.0 / far + sd * 2.0, y * 128.0 / far, 1);
-        const float strands = max(1.0 - l1 * 3.2, 0.8 - l2 * 3.2);
+        const float thin = lerp(3.2, 1.7, murk);
+        const float strands = max(1.0 - l1 * thin, 0.8 - l2 * thin);
         const float broken = smoothstep(-0.32, -0.04, wave.front);
         const float lead = broken * smoothstep(-0.012 - across, 0.02 + across, e) * (1.0 - smoothstep(0.045, 0.10 + across + 0.05 * strands, e)) *
                            exp(-max(seconds - up * 0.8, 0.0) / 0.55);
         const float trail = 0.75 * broken * smoothstep(0.03, 0.1, e) * exp(-max(e, 0.0) / 0.30 - max(seconds, 0.0) / 1.1);
-        const float white = max(lead * smoothstep(0.18, 0.62, strands + 0.55 * lead * (0.6 + 0.4 * fine.w)),
-                                trail * smoothstep(0.62, 0.98, strands));
-        washed.foam = max(washed.foam, white * (0.45 + 0.55 * f.w));
+        const float white = max(lead * smoothstep(0.18 - 0.2 * murk, 0.62 + 0.6 * murk, strands + 0.55 * lead * (0.6 + 0.4 * fine.w)),
+                                trail * smoothstep(0.62 - 0.3 * murk, 0.98 + 0.2 * murk, strands));
+        washed.foam = max(washed.foam, white * (0.45 + 0.55 * f.w) * (1.0 - 0.7 * murk));
         if (seconds >= 0.0) {
             const float here = smoothstep(-0.015, 0.02, wave.front - sw);
             const float drains = wave.gone > 0.0 ? smoothstep(wave.back + 0.05, wave.back - 0.22, sw) : 1.0;
             washed.film = max(washed.film, here * drains);
-            washed.wet = max(washed.wet, here * smoothstep(-0.02, 0.05, reach - sw) * exp(-max(seconds - up * 1.8, 0.0) / 5.0));
+            washed.wet = max(washed.wet, here * smoothstep(-0.02, 0.05, reach - sw) * exp(-max(seconds - up * 1.8, 0.0) / 5.0) * smoothstep(12.0, 9.0, f.x));
             washed.rim = max(washed.rim, wave.gone < 1.1 ? here * (0.028 / rimmed) * gauss((sw - end) / rimmed) : 0.0);
         }
     }
@@ -311,7 +327,7 @@ float3 lake(VertexOut input, Place place, float3 still) {
     const float x = place.at.x;
     const float y = place.at.y;
     const float s = place.shore;
-    const Washed washed = lakeWaves(input, place);
+    const Washed washed = lakeWaves(input, place, murkOf(still, input.white.rgb));
     const float calm = max(0.62 + 0.38 * noisesAt(noise, x * 6.0 + t * 2.4, y * 9.0 + t * 0.8).x, 0.15);
     const float4 a = noisesAt(noise, x * 36.0 + t * 9.0, y * 52.0 + t * 6.0);
     const float4 b = noisesAt(noise, x * 88.0 - t * 21.0, y * 130.0 + t * 17.0);
@@ -326,7 +342,7 @@ float3 lake(VertexOut input, Place place, float3 still) {
     float net = 0.0;
     if (amount > 0.0) {
         const float2 bend = 0.5 * amount * float2(1.9 * gx + 5.0 * rings, 1.5 * gy + 6.0 * rings);
-        colour = toLinear(groundAt(input.ground.xyz, input.uv + bend * texelOfShore(input)));
+        colour = toLinear(groundAt(input.ground.xyz, input.uv + bend * texelOfShore(input)).rgb);
         const float c1 = 1.0 - laceAt(lace, x * 62.0 + 7.0 * gx + t * 5.0, y * 84.0 + 7.0 * gy - t * 4.0, 0) * 2.6;
         const float c2 = 1.0 - laceAt(lace, x * 55.0 - 6.0 * gy - t * 5.0 + 140.0, y * 76.0 + 6.0 * gx + t * 4.0, 0) * 2.6;
         net = max(min(c1, c2) + 0.35 * max(c1, c2) - 0.12, 0.0) * exp(-place.depth * 0.62) * input.white.a *
@@ -368,7 +384,7 @@ Washed seaWaves(VertexOut input, Place place, float gx) {
     Washed washed = {};
     [loop]
     for (int front = 0; front < Fronts; ++front) {
-        const float4 f = input.fronts[front];
+        const float4 f = frontAt(input, front);
         if (f.w <= 0.0) {
             continue;
         }
@@ -427,7 +443,7 @@ Washed seaWaves(VertexOut input, Place place, float gx) {
             const float dry = max(seconds - up - down * pow(max(reach - sw, 0.0) / (reach + 1.3), 0.667), 0.0);
             const float inside = here * smoothstep(0.0, 0.16, reach - sw + wobble * 0.25);
             washed.film = max(washed.film, here * drains * smoothstep(-0.4, 0.3, s + 0.3));
-            washed.wet = max(washed.wet, inside * exp(-dry / 11.0));
+            washed.wet = max(washed.wet, inside * exp(-dry / 11.0) * smoothstep(20.0, 14.0, f.x));
             washed.gloss = max(washed.gloss, inside * exp(-dry / 2.6));
             washed.rim = max(washed.rim, gauss((reach - 0.05 - sw + wobble * 0.5) / 0.055) * exp(-max(seconds - up, 0.0) / 2.4) *
                                              smoothstep(0.18, 0.5, bubbles + 0.25 * big) * smoothstep(up * 0.8, up * 1.1, seconds));
@@ -460,7 +476,7 @@ float3 sea(VertexOut input, Place place, float3 still) {
     const float gy = 0.5 * a.w + 0.5 * b.y;
     const Washed washed = seaWaves(input, place, gx);
     const float raised = max(washed.swell, 0.0);
-    const float3 sand = groundAt(input.bed.xyz, input.uv);
+    const float3 sand = groundAt(input.bed.xyz, input.uv).rgb;
     const float damp = max(0.75 * smoothstep(0.55 + 0.22 * noisesAt(noise, place.along * 14.0, 11.0).x, -0.1, place.climb), washed.wet);
     const float deep = max(-s, 0.0);
     const float clear = exp(-deep * 0.85 - 0.12 * deep * deep);
@@ -478,7 +494,7 @@ float3 sea(VertexOut input, Place place, float3 still) {
     const float3 land = sand * (1.0 - damp * float3(0.40, 0.455, 0.53)) + washed.gloss * float3(0.059, 0.086, 0.102) * hour;
     const float3 filmed = land * (1.0 - washed.film * float3(0.18, 0.10, 0.10)) + washed.film * (thin + 0.133 * glint * sun * hour);
     const float2 bend = 0.5 * float2(2.6 * gx, 2.2 * gy) * min(deep, 1.0);
-    const float3 open = groundAt(input.ground.xyz, input.uv + bend * texelOfShore(input));
+    const float3 open = groundAt(input.ground.xyz, input.uv + bend * texelOfShore(input)).rgb;
     const float3 shallow = sand * float3(0.48, 0.76, 0.80) * (1.0 + 0.30 * net);
     float3 water = lerp(open, shallow, clear) * (1.0 + 0.055 * gx + 0.030 * gy + 0.23 * raised + 0.30 * min(washed.swell, 0.0));
     water += glint * float3(0.745, 0.784, 0.745) * sun * 0.8 * (0.35 + 0.65 * smoothstep(-0.5, -3.0, s)) +
@@ -495,12 +511,16 @@ float3 sea(VertexOut input, Place place, float3 still) {
 
 [shader("fragment")]
 float4 fragmentMain(VertexOut input) : SV_Target {
-    const float3 still = groundAt(input.ground.xyz, input.uv);
+    const float4 ground = groundAt(input.ground.xyz, input.uv);
+    const float3 still = ground.rgb;
     const Place place = readPlace(input);
     float3 colour = still;
-    if (place.open > 0.0) {
+    if (place.open > 0.0 && ground.a > 0.99) {
         colour = input.shore.z == WaterSea ? sea(input, place, still) : toStored(max(lake(input, place, toLinear(still)), 0.0));
         colour = lerp(still, saturate(colour), place.open);
+    } else {
+        // The ground is there already, and where it has a hole the sky behind it.
+        discard;
     }
     return float4(withLamps(colour, input.uv), 1.0);
 }

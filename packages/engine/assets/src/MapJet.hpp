@@ -18,6 +18,8 @@ struct MapJet {
   // The middle and the radii of the ring it lands on.
   glm::vec2 to{0.0F};
   glm::vec2 lands{0.0F};
+  // Lava, heavy and with a light of its own, and not water.
+  bool lava = false;
 
   bool operator==(const MapJet&) const = default;
 };

@@ -82,7 +82,12 @@ struct MapPiece {
   // Times a second, and where in its cycle it starts, 0 to 1.
   float speed = 0.0F;
   float phase = 0.0F;
+  // The frames of a Turn, and how many the sheet has in a row.
   std::int32_t frames = 1;
+  std::int32_t columns = 1;
+  // The name the story gives a direction to, for a Turn whose frames are the directions it looks,
+  // clockwise; nothing for one that only goes round.
+  std::string faces{};
   // Moves only while this trigger of the story is set.
   std::optional<std::int32_t> trigger{};
   // It moves with the sprite it stands for.
@@ -146,6 +151,8 @@ struct MapLayers {
   // Which way and how fast the painting of the ground is carried, by pixel, or nothing: red and
   // green are CurrentSteps a pixel a second from CurrentStill, blue how much of it is seen.
   std::string current{};
+  // How much of the season's petals and leaves fall on the map, 0 to 1.
+  float falling = 1.0F;
 
   bool operator==(const MapLayers&) const = default;
 };

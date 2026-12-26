@@ -26,7 +26,7 @@ public:
   [[nodiscard]] bool reverb() const { return reverb_; }
 
 private:
-  std::array<float, VolumeControlCount> volumes_{1.0F, 1.0F, 1.0F};
+  std::array<float, VolumeControlCount> volumes_{1.0F, 1.0F, 1.0F, 1.0F};
   bool reverb_ = true;
 };
 

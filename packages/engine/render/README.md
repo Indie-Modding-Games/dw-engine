@@ -25,6 +25,15 @@ Read [modules/engine/render](https://indie-modding-games.github.io/dw-engine/mod
 - `MapCutouts.hpp`: which depth-layer sprites are cut-outs of the background
 - `RenderMapLayers.hpp`: a map's depth-layer sprites in the original's ordering table
 - `MapLayerInstances.hpp`: where each depth-layer instance is and whether it is drawn
+- `MapDayLight.hpp`: the light of a renewed map through the day
+- `MapFacings.hpp`: the pieces that turn to face a place
+- `MapGroundLight.hpp`: the light of the ground a character stands on
+- `MapLayeredTextures.hpp`: the pictures of a map in layers on the GPU
+- `MapLayersLook.hpp`: what the player lets a map in layers do
+- `MapLiving.hpp`: what the game and a map in layers tell each other
+- `MapSwitches.hpp`: whether a trigger of the story is set
+- `MapWaterShore.hpp`: the shore of a map's water, ready for its shader
+- `WaveArrivals.hpp`: the waves that reach the shore, to be heard
 - `RenderMapScene.hpp`: what a map scene draws and its time-of-day rules
 - `RenderSceneLight.hpp`: the lights painted in a map's background
 - `RenderGroundShadows.hpp`: the characters' round shadows on the field

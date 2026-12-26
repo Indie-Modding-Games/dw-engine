@@ -55,7 +55,8 @@ private:
 };
 
 // What a model is multiplied by where the ground has this light: softer than it, never so dark that
-// a face is lost, and never more than by day.
-[[nodiscard]] glm::vec3 modelLight(glm::vec3 ground);
+// a face is lost, and only by a lamp a little more than by day. `fighting`, 0 to 1, keeps it
+// brighter in the dark.
+[[nodiscard]] glm::vec3 modelLight(glm::vec3 ground, float fighting = 0.0F);
 
 } // namespace dwe::render

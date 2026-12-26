@@ -79,6 +79,7 @@ autosave: "自動存檔"
 # (the original's level, the default). The music includes the movies' sound.
 music_volume: "音樂音量"
 effects_volume: "音效音量"
+nature_volume: "自然音量"
 # Digital time: the game time as HH:MM in a small box under the field's clock (on by default).
 digital_time: "數位時鐘"
 # Bulk trades: the item trader and the card shop's packs ask how many at once (on by default).
@@ -331,6 +332,7 @@ generous_talk: "寬鬆對話距離"
 # Extra toilets: a few more toilet booths where the partner can go (off by default).
 extra_toilets: "額外廁所"
 poop_cleanup: "清理便便"
+island_nature: "島嶼聲音"
 angemon_event_zone: "Angemon在一樓"
 whamon_in_water: "Whamon在水中"
 boosted_techniques: "強化招式"
@@ -390,6 +392,7 @@ help.choose_egg_after_lives_lost: "夥伴失去所有生命時，你可以像自
 help.generous_talk: "從稍遠的距離與角色對話或閱讀招牌，不論面向哪裡。原版需要更靠近。"
 help.extra_toilets: "增加幾個廁所，例如健身房招牌旁的那個。夥伴想上廁所時站在廁所前面。原版只有自己的廁所。"
 help.poop_cleanup: "用袋子和鏟子撿起夥伴的便便並倒進垃圾桶，獲得照顧積分、獎品和成就。關閉即為原版，沒有人會清理。"
+help.island_nature: "島上地圖的鳥鳴、水聲和風聲。關閉即為原版，沒有這些聲音。新地點保留自己的聲音。"
 help.angemon_event_zone: "Angemon的光芒被解放後，無論你從哪裡回來，他的事件都會在冰之聖域一樓開始。原版只會從活板門樓梯觸發。"
 help.whamon_in_water: "在Ogremon事件之前，Whamon會在秘密海灘洞窟的岸邊水中等你，你可以在那裡和它說話。原版中它待在遠處，看不見。"
 help.boosted_techniques: "每個種族都有一個最擅長的招式。夥伴學會後，威力提高25%，MP消耗減少25%。原版沒有這種招式。"
@@ -428,6 +431,7 @@ help.weather: "戶外地圖上的雨、暴風雨、雪、霧、風、雲和陽�
 help.seasons: "春夏秋冬每隔幾天為戶外染上不同色彩。"
 help.music_volume: "音樂和影片聲音的音量。10為原版音量。"
 help.effects_volume: "音效和選單聲音的音量。10為原版音量。"
+help.nature_volume: "各個地點的鳥鳴、水聲和風聲的音量。0為關閉。"
 help.continuous_music: "下一張地圖播放同一首歌時會繼續，而不是重新開始。"
 help.reverb: "音效晶片在音樂和音效上的空間殘響，同原版。關閉後一切聽起來較乾。"
 help.ui_skin: "選單和HUD的外觀：原版，或像素風等其他風格。"

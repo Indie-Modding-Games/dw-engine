@@ -18,10 +18,11 @@
 namespace dwe::app {
 
 struct PlayCore;
+class NatureAmbience;
 class WeatherAmbience;
 
 // The island's places to go: the tournaments, the trades, the card and merit shops, the money box,
-// the world map and the weather's sound.
+// the world map and the weather's and the nature's sound.
 struct PlayVenues {
   explicit PlayVenues(PlayCore& core);
   PlayVenues(const PlayVenues&) = delete;
@@ -36,6 +37,8 @@ struct PlayVenues {
   WorldMapScreen worldMapScreen;
   // The rain's and the wind's sound under the weather (an engine improvement).
   std::unique_ptr<WeatherAmbience> weatherAmbience;
+  // The nature sound of the maps (an engine addition).
+  std::unique_ptr<NatureAmbience> natureAmbience;
   // The season last published to the menus (SeasonNameSetting).
   std::optional<std::string_view> seasonShown;
   CardShopScreen cardShopScreen;

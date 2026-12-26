@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <functional>
 #include <limits>
 #include <utility>
 
@@ -68,6 +69,22 @@ Field smoothed(Field field, int radius) {
     field = averaged(averaged(field, radius, {1, 0}), radius, {0, 1});
   }
   return field;
+}
+
+// Smoothed among the pixels the water can reach: the picture says nothing of the others, a rock's
+// or a pier's, and they would leave a ring round them. Those keep a value of their own only far
+// from it.
+Field smoothedWhereOpen(const Field& field, const Field& open, int radius) {
+  constexpr float LeastShare = 0.01F;
+  Field known = field;
+  std::ranges::transform(field.values, open.values, known.values.begin(), std::multiplies{});
+  known = smoothed(std::move(known), radius);
+  const Field share = smoothed(open, radius);
+  for (std::size_t at = 0; at < known.values.size(); ++at) {
+    known.values[at] =
+        share.values[at] > LeastShare ? known.values[at] / share.values[at] : field.values[at];
+  }
+  return known;
 }
 
 template <typename Value>
@@ -139,24 +156,25 @@ std::vector<WaterSquareRange> squaresOf(const assets::MapWater& water, const Fie
 MapWaterShore MapWaterShore::from(const assets::MapWater& water, const assets::Image& picture,
                                   glm::vec2 mapSize) {
   const float pixelsPerTexel = mapSize.x / static_cast<float>(picture.width);
+  Field open = fieldOf(picture, [](auto channel) { return channel(3); });
   // Units up the land from here on: a wave climbs.
-  const Fields fields{.up = smoothed(fieldOf(picture,
-                                             [](auto channel) {
-                                               return -((channel(0) * assets::ShoreRange) +
-                                                        assets::ShoreLowest);
-                                             }),
-                                     1),
-                      .open = fieldOf(picture, [](auto channel) { return channel(3); }),
-                      .pixelsPerTexel = pixelsPerTexel};
-  const Field other =
-      smoothed(fieldOf(picture,
-                       [](auto channel) {
-                         const bool wet =
-                             (channel(0) * assets::ShoreRange) + assets::ShoreLowest > 0.0F;
-                         return channel(1) * (wet ? assets::ShoreDepth : assets::ShoreClimb);
-                       }),
-               1);
-  const Field along = smoothed(fieldOf(picture, [](auto channel) { return channel(2); }), 6);
+  Field up =
+      smoothedWhereOpen(fieldOf(picture,
+                                [](auto channel) {
+                                  return -((channel(0) * assets::ShoreRange) + assets::ShoreLowest);
+                                }),
+                        open, 1);
+  const Field other = smoothedWhereOpen(
+      fieldOf(picture,
+              [](auto channel) {
+                const bool wet = (channel(0) * assets::ShoreRange) + assets::ShoreLowest > 0.0F;
+                return channel(1) * (wet ? assets::ShoreDepth : assets::ShoreClimb);
+              }),
+      open, 1);
+  const Field along =
+      smoothedWhereOpen(fieldOf(picture, [](auto channel) { return channel(2); }), open, 6);
+  const Fields fields{
+      .up = std::move(up), .open = std::move(open), .pixelsPerTexel = pixelsPerTexel};
   MapWaterShore shore{.width = picture.width, .height = picture.height};
   shore.distances.resize(picture.pixels.size());
   shore.places.resize(picture.pixels.size());
@@ -181,7 +199,7 @@ MapWaterShore MapWaterShore::from(const assets::MapWater& water, const assets::I
       shore.line.push_back(middle);
     }
   }
-  const Field broad = smoothed(fields.up, 10);
+  const Field broad = smoothedWhereOpen(fields.up, fields.open, 10);
   shore.corners = glm::ivec2{glm::ceil(mapSize / WaterSquare)} + 1;
   for (int corner = 0; corner < shore.corners.x * shore.corners.y; ++corner) {
     const glm::ivec2 texel{glm::vec2{corner % shore.corners.x, corner / shore.corners.x} *

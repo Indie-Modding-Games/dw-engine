@@ -26,6 +26,11 @@ public:
   // Takes the waves due after `before` and until `now`, in the map's seconds.
   void update(double before, double now, glm::vec2 player);
 
+  // The map's seconds at the last update, and the waves due after one time and until another: a
+  // sound that takes a while to reach the sand starts before its wave does.
+  [[nodiscard]] double seconds() const { return seconds_; }
+  [[nodiscard]] std::vector<WaveArrival> between(double after, double until) const;
+
   // Whether waves come in here at all.
   [[nodiscard]] bool shown() const { return !shoreline_.empty(); }
   // Those of the last frame, empty while the game is paused.
@@ -35,6 +40,8 @@ private:
   assets::MapWater water_;
   std::vector<glm::vec2> shoreline_;
   std::vector<WaveArrival> arrivals_;
+  double seconds_ = 0.0;
+  glm::vec2 nearest_{0.0F};
 };
 
 } // namespace dwe::render

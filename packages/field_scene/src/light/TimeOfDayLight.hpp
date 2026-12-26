@@ -107,8 +107,8 @@ public:
   // The map's models' light (map.c: loadMapSetup), put in place at once.
   // `grounded`: the models take the light of its ground.
   void lightMap(const assets::MapDocument& map, bool grounded);
-  // The models go over to the light of the ground, and back while they fight or a stage has its
-  // own.
+  // The models go over to the light of the ground, a brighter one while they fight, and back while
+  // a stage has its own.
   void followGround(bool fighting, double seconds);
   // The tint of everything but the partner (FieldStage::sceneryDarkness).
   [[nodiscard]] glm::vec4 sceneryTint() const;

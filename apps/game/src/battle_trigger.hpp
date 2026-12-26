@@ -33,7 +33,7 @@ core::Result<assets::DigimonTable> speciesTable(const assets::VirtualFileSystem&
                                                 const ruleset::Ruleset& rules);
 
 // The NPCs a battle command names: a comma-separated list of the map's NPC numbers, or none for the
-// first NPC that can fight.
+// first NPC on the map now that can fight.
 core::Result<std::vector<std::size_t>> npcsOf(std::string_view argument);
 
 // Whether a map NPC has a species with stats to fight with.
@@ -51,7 +51,8 @@ struct MapBattle {
 // SCRIPT_OP_START_BATTLE, btl.c: the enemies are NPCs of the map): each enemy is its NPC record on
 // the Digimon table (game::battle::enemyFromMap) where the NPC stands, the tamer where the player
 // stands and the partner where it stands, all in world axes: this is where the field's positions
-// become the battle's. Without NPC numbers, the first NPC with a Digimon.
+// become the battle's. Without NPC numbers, the first NPC with a Digimon that
+// is on the map now: a record that has not appeared would fight unseen.
 //
 // This is the engine's debug trigger until the map scripts run (phase 4): it changes no rule of the
 // battle.

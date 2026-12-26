@@ -7,6 +7,7 @@
 #include <map/MapLayeredQuads.hpp>
 
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <vector>
 
@@ -22,6 +23,8 @@ struct LayeredPoint {
   float opacity = 0.0F;
   // How much of it is empty inside, 0 to 1: a ring.
   float hollow = 0.0F;
+  // Its own, for what the light of the hour does not change; an alpha of 0 adds it.
+  std::optional<glm::vec4> colour{};
 };
 
 // A number from 0 to 1 that is always the same for the same three.

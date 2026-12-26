@@ -4,7 +4,7 @@ The original game's event scripts reach the engine as Lua modules that `dwx extr
 ([format](../formats/scripts.md#lua)). Each script command is a call to the `story` table. This page says how those
 functions are named and the keys of their texts, which is what a mod sees and can replace.
 
-> Status: the game publishes `story` in its story VM and `LuaApiVersion` is **1.9.0**: a mod uses it from its entry
+> Status: the game publishes `story` in its story VM and `LuaApiVersion` is **1.10.0**: a mod uses it from its entry
 > script and its events ([Lua API](lua-api.md)), and the triggers and variables hold as many as the ruleset says
 > ([capacity](#capacity)).
 >
@@ -27,6 +27,9 @@ functions are named and the keys of their texts, which is what a mod sees and ca
 >
 > **ADDITION (2026-12-23).** The [figure orders](#figures) and the [whole view](#whole-view) arrive. With them
 > `LuaApiVersion` goes from 1.7.0 to **1.8.0**.
+>
+> **ADDITION (2026-12-25).** A patch says where the [pieces that face a place](#pieces-that-face-a-place) look
+> (`faces`, `story.hours`, `story.shows_facing`). With them `LuaApiVersion` goes from 1.9.0 to **1.10.0**.
 
 ## Names
 
@@ -409,6 +412,36 @@ story.delay(12)
 story.show_textbox("my_mod.tower.view")
 story.whole_view(false)
 ```
+
+### Pieces that face a place
+
+A map in layers may have a piece that looks somewhere by a name
+([`faces`](../formats/map-layers.md#pieces)): a weathercock, a sign. A story patch says where, in a table `faces` of
+functions by name, beside its `sections` or alone:
+
+```lua
+return {
+  script = 12,
+  faces = {
+    weathercock = function()
+      if story.trigger(300) then
+        return nil -- nothing to look at: it goes round
+      end
+      local day = (story.hours() - 6) // 24 -- a day that starts at six
+      return day % 2 == 0 and 90 or 225 -- degrees, clockwise from the piece's first frame
+    end,
+  },
+}
+```
+
+The game asks when the minute changes or a trigger does, so the function reads the story and the clock and changes
+nothing: there is nothing to save, and the players of a co-op game see the same. It may not wait. One that fails is an
+error in the log and the piece goes round. Of two patches with the same name the higher one wins.
+`dwx script-warps` does not read `faces`: it names the patch and stops.
+
+- `story.hours()` gives the whole game hours since the first day's midnight.
+- `story.shows_facing(name)` tells whether the map on screen has a piece of that name: with the classic drawings, or in
+  another map, it is false, and a section that talks about it can keep quiet.
 
 ## City roster
 

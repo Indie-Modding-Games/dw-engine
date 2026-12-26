@@ -19,7 +19,7 @@ inline constexpr std::string_view OptionsVariantSetting = "options.variant";
 inline constexpr std::string_view OptionsLockedPrefix = "options.locked.";
 inline constexpr std::string_view OptionsHostPrefix = "options.host.";
 
-inline constexpr std::array<std::string_view, 21> FixableOptions{
+inline constexpr std::array<std::string_view, 22> FixableOptions{
     "difficulty",          "rare_items",
     "free_exploration",    "extra_toilets",
     "poop_cleanup",        "choose_egg_after_lives_lost",
@@ -30,7 +30,7 @@ inline constexpr std::array<std::string_view, 21> FixableOptions{
     "roaming_rare_chance", "random_eligible_evolution",
     "need_bubble_style",   "card_shop",
     "weather_effects",     "battle_bits",
-    "fair_trades"};
+    "fair_trades",         "island_nature"};
 
 // The options that change the game: a co-op guest plays them as its host does.
 inline constexpr std::array<std::string_view, 8> HostedOptions{

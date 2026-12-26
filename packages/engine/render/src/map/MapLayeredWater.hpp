@@ -22,7 +22,8 @@ namespace dwe::render {
 
 // One vertex of map_water.slang.
 struct WaterVertex {
-  static constexpr std::size_t Fronts = 4;
+  // All that a square can have near: one left out would end at the square's edge.
+  static constexpr std::size_t Fronts = 8;
   static constexpr std::size_t Rings = 2;
 
   // Clip space, and where on the map, 0 to 1.
@@ -40,7 +41,8 @@ struct WaterVertex {
   glm::vec4 now{0.0F};
   glm::vec4 white{0.0F};
   glm::vec4 sky{0.0F};
-  std::array<glm::vec4, Fronts> fronts{};
+  // Seconds since each was due, and the rest of it (packedFront).
+  std::array<glm::vec2, Fronts> fronts{};
   std::array<glm::vec4, Rings> rings{};
   glm::vec4 stands{0.0F};
 };

@@ -1,5 +1,6 @@
 #include <AssetsContentCheck.hpp>
 #include <AssetsImage.hpp>
+#include <AssetsMapAmbience.hpp>
 #include <AssetsMapPatch.hpp>
 #include <AssetsMediaHeaders.hpp>
 #include <AssetsMessages.hpp>
@@ -398,6 +399,10 @@ std::vector<ContentProblem> checkContent(const VirtualFileSystem& fileSystem,
     if (auto added = checkAddedMaps(fileSystem, id); !added) {
       return ContentProblem{
           .id = id, .file = pathText(source->file), .message = added.error().message};
+    }
+    if (auto ambience = checkAmbience(fileSystem, id); !ambience) {
+      return ContentProblem{
+          .id = id, .file = pathText(source->file), .message = ambience.error().message};
     }
     if (auto shared = checkSharedFigures(fileSystem, id, *bytes); !shared) {
       return ContentProblem{

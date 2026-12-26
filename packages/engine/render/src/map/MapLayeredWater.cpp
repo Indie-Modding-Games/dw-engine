@@ -35,6 +35,19 @@ constexpr float RingsReach = 3.0F;
 constexpr glm::vec2 MoonBelow{0.0F, 36.0F};
 constexpr double MoonGlide = 1.6;
 
+template <typename Value>
+struct Near {
+  float away;
+  Value value;
+};
+
+template <typename Value>
+void keepNearest(std::vector<Near<Value>> found, std::span<Value> into) {
+  std::ranges::sort(found, {}, &Near<Value>::away);
+  found.resize(std::min(found.size(), into.size()));
+  std::ranges::transform(found, into.begin(), &Near<Value>::value);
+}
+
 } // namespace
 
 std::span<const rhi::VertexAttribute> waterAttributes() {
@@ -122,25 +135,16 @@ WaterVertex MapLayeredWater::common(const LayeredView& view) const {
 
 void MapLayeredWater::addWaves(WaterVertex& vertex, const WaterSquareRange& square,
                                double seconds) const {
-  struct Near {
-    float away;
-    glm::vec4 value;
-  };
-  const auto keepNearest = [](std::vector<Near>& found, std::span<glm::vec4> into) {
-    std::ranges::sort(found, {}, &Near::away);
-    found.resize(std::min(found.size(), into.size()));
-    std::ranges::transform(found, into.begin(), &Near::value);
-  };
-  std::vector<Near> found;
+  std::vector<Near<glm::vec2>> coming;
   for (const WaterFront& front : fronts_) {
     const auto since = static_cast<float>(seconds - front.due);
     const float away = frontDistance(water_->kind, front, since, square.low, square.high);
     if (away < 1.0F) {
-      found.push_back({away, {since, front.reach, front.seed, front.height}});
+      coming.push_back({away, {since, packedFront(front)}});
     }
   }
-  keepNearest(found, vertex.fronts);
-  found.clear();
+  keepNearest(std::move(coming), std::span<glm::vec2>{vertex.fronts});
+  std::vector<Near<glm::vec4>> found;
   const glm::vec2 carried = eye_.place - glm::vec2{vertex.landAndEye.z, vertex.landAndEye.w};
   const glm::vec2 middle = eye_.on(square.first + (WaterSquare * 0.5F));
   for (const WaterRing& ring : rings_) {
@@ -153,8 +157,7 @@ void MapLayeredWater::addWaves(WaterVertex& vertex, const WaterSquareRange& squa
           {away, {at - carried, static_cast<float>(seconds - ring.born), ring.strength}});
     }
   }
-  keepNearest(found, vertex.rings);
-  found.clear();
+  keepNearest(std::exchange(found, {}), std::span<glm::vec4>{vertex.rings});
   for (std::size_t index = 0; index < water_->stands.size(); ++index) {
     const assets::MapWaterStand& stand = water_->stands[index];
     const glm::vec2 at = eye_.on(stand.position);
@@ -163,7 +166,7 @@ void MapLayeredWater::addWaves(WaterVertex& vertex, const WaterSquareRange& squa
       found.push_back({away, {at - carried, stand.radius, static_cast<float>(index)}});
     }
   }
-  keepNearest(found, {&vertex.stands, 1});
+  keepNearest(std::move(found), std::span<glm::vec4>{&vertex.stands, 1});
 }
 
 // The way up the land at a pixel, on the water.

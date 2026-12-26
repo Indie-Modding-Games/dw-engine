@@ -1,0 +1,8 @@
+map: twna11
+picture: [768, 640]
+ambience:
+  sources:
+    - sound: still_water
+      line: [[470, 130], [600, 230], [690, 300]]
+      radius: 300
+      gain: 0.7

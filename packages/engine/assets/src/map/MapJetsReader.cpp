@@ -13,6 +13,7 @@ constexpr std::string_view TopKey = "top";
 constexpr std::string_view LandsKey = "lands";
 constexpr std::string_view LipKey = "lip";
 constexpr std::string_view FallsToKey = "falls_to";
+constexpr std::string_view LavaKey = "lava";
 
 // Radii, across and down.
 glm::vec2 radii(YamlReader& reader, const YamlNode& node, std::string_view what) {
@@ -25,13 +26,17 @@ glm::vec2 radii(YamlReader& reader, const YamlNode& node, std::string_view what)
 
 MapJet readJet(YamlReader& reader, const YamlNode& node) {
   MapJet jet;
-  if (!reader.expectKeys(node, "a jet", {NozzleKey, TopKey, LandsKey}, {LipKey, FallsToKey})) {
+  if (!reader.expectKeys(node, "a jet", {NozzleKey, TopKey, LandsKey},
+                         {LipKey, FallsToKey, LavaKey})) {
     return jet;
   }
   jet.from = pair(reader, reader.field(node, NozzleKey), NozzleKey);
   jet.top = reader.number(reader.field(node, TopKey));
   jet.lands = radii(reader, reader.field(node, LandsKey), LandsKey);
   jet.to = jet.from;
+  if (const YamlNode* lava = optionalField(node, LavaKey)) {
+    jet.lava = reader.boolean(*lava);
+  }
   const YamlNode* lip = optionalField(node, LipKey);
   const YamlNode* to = optionalField(node, FallsToKey);
   if ((lip == nullptr) != (to == nullptr)) {

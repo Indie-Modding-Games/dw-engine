@@ -1,5 +1,6 @@
 #include "validation/Validator.hpp"
 
+#include <AssetsAmbience.hpp>
 #include <AssetsContentCheck.hpp>
 #include <AssetsMapPatch.hpp>
 #include <TextTable.hpp>
@@ -55,8 +56,9 @@ void Validator::checkAsset(DocumentChecker& documents, const assets::AssetId& id
     return;
   }
   const std::string extension = extensionOf(source);
-  if (extension == "yaml" && assets::isMapPatchId(id)) {
-    // Every pack's patch of a map applies, not only the one on top (map_patch.hpp).
+  if (extension == "yaml" && (assets::isMapPatchId(id) || id.str() == assets::AmbienceId)) {
+    // Every pack's patch of a map applies, not only the one on top (map_patch.hpp), and so does
+    // every pack's ambience (AssetsAmbience.hpp).
     for (const assets::AssetSource& patch : stack_->sources(id)) {
       documents.check(id, patch);
     }

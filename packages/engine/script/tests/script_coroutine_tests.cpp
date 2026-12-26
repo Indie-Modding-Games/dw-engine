@@ -397,6 +397,8 @@ TEST_CASE("a coroutine can get another module's function as its first argument")
   CHECK(patch->functionKeys(sectionsPath).value_or(std::vector<std::int64_t>{}) ==
         std::vector<std::int64_t>{1, 3});
   CHECK(patch->functionKeys(scriptPath).value_or(std::vector<std::int64_t>{0}).empty());
+  CHECK(patch->functionNames(sectionsPath).value_or(std::vector<std::string>{}) ==
+        std::vector<std::string>{"name"});
 
   const std::vector<ApiValue> first{std::string{"sections"}, std::int64_t{1}};
   auto wrapped = patch->coroutine(first, {.module = &*baseModule, .path = first});

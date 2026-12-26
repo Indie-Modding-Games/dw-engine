@@ -72,7 +72,7 @@ core::Result<MapBattle> mapBattleRequest(const game::field::Field& field,
   std::vector<std::size_t> chosen = npcs;
   if (chosen.empty()) {
     for (std::size_t index = 0; index < map.npcs.size(); ++index) {
-      if (canFight(map.npcs[index], species)) {
+      if (canFight(map.npcs[index], species) && field.npcs().roster().entityAt(index)) {
         chosen.push_back(index);
         break;
       }

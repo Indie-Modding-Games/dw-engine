@@ -282,6 +282,12 @@
         }
       }
     },
+    "falling": {
+      "description": "How much of the season's petals and leaves fall on this map, 1 when absent.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
     "current": {
       "description": "The ground that flows with its own painting, as lava does.",
       "type": "object",
@@ -595,6 +601,17 @@
           "maximum": 64,
           "description": "The frames of a turn, side by side in the sheet."
         },
+        "columns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64,
+          "description": "How many frames the sheet has in a row; the next ones follow in the row below. All in one row without it."
+        },
+        "faces": {
+          "type": "string",
+          "minLength": 1,
+          "description": "With a turn whose frames are the directions it looks, clockwise: the name a story patch's faces table gives its degrees by. It turns there and stays, and goes round while there is nothing to face."
+        },
         "trigger": {
           "type": "integer",
           "minimum": 0,
@@ -660,6 +677,10 @@
         "falls_to": {
           "$ref": "#/$defs/point",
           "description": "The middle of the ring it lands on under that rim."
+        },
+        "lava": {
+          "type": "boolean",
+          "description": "Lava and not water: heavy and slow, bright by itself and darker as it falls."
         }
       }
     },

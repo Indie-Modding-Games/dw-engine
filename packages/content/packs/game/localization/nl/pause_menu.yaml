@@ -79,6 +79,7 @@ autosave: "Automatisch opslaan"
 # (the original's level, the default). The music includes the movies' sound.
 music_volume: "Muziekvolume"
 effects_volume: "Effectenvolume"
+nature_volume: "Natuurvolume"
 # Digital time: the game time as HH:MM in a small box under the field's clock (on by default).
 digital_time: "Digitale tijd"
 # Bulk trades: the item trader and the card shop's packs ask how many at once (on by default).
@@ -331,6 +332,7 @@ generous_talk: "Ruim praatbereik"
 # Extra toilets: a few more toilet booths where the partner can go (off by default).
 extra_toilets: "Extra wc's"
 poop_cleanup: "Poep opruimen"
+island_nature: "Eilandgeluiden"
 angemon_event_zone: "Angemon op de begane grond"
 whamon_in_water: "Whamon in het water"
 boosted_techniques: "Versterkte technieken"
@@ -390,6 +392,7 @@ help.choose_egg_after_lives_lost: "Verliest je partner al zijn levens, dan kies 
 help.generous_talk: "Praat met personages en lees borden van iets verder weg, welke kant je ook op kijkt. In het origineel moet je dichterbij staan."
 help.extra_toilets: "Voegt een paar extra wc-hokjes toe, zoals dat bij het gymbord. Ga ervoor staan als je partner moet. Het origineel heeft alleen zijn eigen wc's."
 help.poop_cleanup: "Schep de poep van je partner op met de Zak en schep en leeg die in de afvalbakken voor verzorgerspunten, prijzen en prestaties. Uit is het origineel, waar niemand het opruimt."
+help.island_nature: "Vogels, water en wind op de kaarten van het eiland. Uit is het origineel, zonder die geluiden. De nieuwe plekken houden die van hen."
 help.angemon_event_zone: "Zodra het licht van Angemon bevrijd is, begint zijn event op de begane grond van het IJsheiligdom, hoe je ook terugkomt. Het origineel start het alleen via de luiktrap."
 help.whamon_in_water: "Voor het Ogremon-event wacht Whamon in het water bij de kust van de Geheime Strandgrot, waar je met hem praat. Het origineel laat hem ver weg, uit het zicht."
 help.boosted_techniques: "Elke soort heeft één techniek waarin hij het best is. Kent je partner die, dan raakt hij 25% harder en kost hij 25% minder MP. Het origineel heeft zo'n techniek niet."
@@ -428,6 +431,7 @@ help.weather: "Regen, onweer, sneeuw, mist, wind, wolken en zon op de buitenkaar
 help.seasons: "Lente, zomer, herfst en winter kleuren de buitenwereld om de paar dagen."
 help.music_volume: "Volume van de muziek en het geluid van de filmpjes. 10 is het niveau van het origineel."
 help.effects_volume: "Volume van de effecten en de menugeluiden. 10 is het niveau van het origineel."
+help.nature_volume: "Volume van de vogels, het water en de wind op elke plek. 0 zet ze uit."
 help.continuous_music: "Speelt het nummer van de volgende kaart al, dan loopt het door in plaats van opnieuw te beginnen."
 help.reverb: "De kamergalm van de geluidschip op muziek en effecten, zoals het origineel. Uit: alles klinkt droog."
 help.ui_skin: "Het uiterlijk van de menu's en de HUD: dat van het origineel, of een andere stijl zoals pixelart."

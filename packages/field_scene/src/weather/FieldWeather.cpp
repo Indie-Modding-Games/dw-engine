@@ -167,7 +167,7 @@ std::int64_t FieldWeather::weatherHour() const {
   return framesPerHour > 0 ? timeOfDayLightState_.clock->elapsedFrames() / framesPerHour : 0;
 }
 
-void FieldWeather::enterWeatherArea(std::string_view mapId, bool fixedTimeOfDay) {
+void FieldWeather::enterWeatherArea(std::string_view mapId, bool fixedTimeOfDay, float falling) {
   const game::weather::ClimateArea* area =
       state_.climate ? state_.climate->areaOf(mapId, fixedTimeOfDay) : nullptr;
   const bool sameArea =
@@ -176,8 +176,11 @@ void FieldWeather::enterWeatherArea(std::string_view mapId, bool fixedTimeOfDay)
   state_.mapId = std::string{mapId};
   state_.mapShelters =
       state_.shelters ? state_.shelters->of(mapId) : std::vector<game::weather::ShelterRect>{};
+  const bool sameFalling = std::exchange(state_.falling, falling) == falling;
   if (!sameArea) {
     snapWeather(state_, weatherTarget());
+  }
+  if (!sameArea || !sameFalling) {
     fieldSeasonsState_.seasonBlend.snap(fieldSeasons_.seasonTarget());
   }
   core::logDebug("field: map {} weather area {}: {}", mapId, area != nullptr ? area->id : "none",

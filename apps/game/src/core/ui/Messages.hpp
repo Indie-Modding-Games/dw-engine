@@ -175,7 +175,7 @@ inline constexpr std::string_view HasBackup = " (has a backup)";
 inline constexpr std::string_view NoMapNpc = "the map {} has no NPC {}";
 inline constexpr std::string_view NpcNotAFighter =
     "NPC {} of the map {} is no Digimon of the table";
-inline constexpr std::string_view NoMapFighter = "the map {} has no NPC to fight";
+inline constexpr std::string_view NoMapFighter = "the map {} has no NPC on it that can fight now";
 inline constexpr std::string_view BadNpcList = "'{}' is not a list of NPC numbers";
 inline constexpr std::string_view BattleAlreadyRunning = "a battle is already under way";
 inline constexpr std::string_view BattleStartFailed = "game: battle: {}";

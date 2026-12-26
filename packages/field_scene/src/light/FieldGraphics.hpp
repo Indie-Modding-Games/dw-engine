@@ -15,6 +15,10 @@
 
 #include "scene/FieldCore.hpp"
 
+namespace dwe::render {
+class WaveArrivals;
+} // namespace dwe::render
+
 namespace dwe::app {
 
 struct FieldCore;
@@ -52,12 +56,16 @@ public:
   // HD scenery (hd_scenery_setting.hpp): the map drawn smooth at the window's resolution, or with
   // the original's pixels. Only the look changes.
   void setHdScenery(bool on) { core_.mapRenderer->scenery().setEnabled(on); }
+  // The waves of the map shown as they are drawn, or null where none come in or they stand still.
+  [[nodiscard]] const render::WaveArrivals* waves() const;
   // What moves on a map drawn in layers. Only the look changes.
   void setMapLayers(render::MapLayersLook look) { core_.mapRenderer->living().look = look; }
   // The triggers of the story that the map's lamps and pieces follow.
   void setMapSwitches(render::MapSwitches switches) {
     core_.mapRenderer->living().switches = std::move(switches);
   }
+  // The pieces of the map that face where the story says.
+  [[nodiscard]] render::MapFacings& mapFacings() { return core_.mapRenderer->living().facings; }
   // The light and colour pass for FrameDesc::post: while a map that is not a finished picture
   // (assets::MapImages::finished) is shown and an option wants it, nothing otherwise.
   [[nodiscard]] render::Drawer* postDrawer();

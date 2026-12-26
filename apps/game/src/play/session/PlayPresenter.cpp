@@ -67,6 +67,7 @@
 #include "play/BattleStart.hpp"
 #include "play/PlayRoutes.hpp"
 #include "play/RulesetSpecies.hpp"
+#include "play/session/PlayAmbience.hpp"
 #include "play/session/PlayChoices.hpp"
 #include "play/session/PlayHudMarks.hpp"
 #include "play/session/PlayParts.hpp"
@@ -412,6 +413,7 @@ void PlayPresenter::advanceField(double frameSeconds, float alpha) {
                                         parts_.core.scene->parts().look.weather.weatherSeconds());
   const FieldWeatherState& weather = parts_.core.scene->parts().look.weatherState;
   parts_.venues.weatherAmbience->followCustom(weather.customShown, weather.customStrength);
+  playing::updateAmbience(parts_, frameSeconds);
   // The season's name next to the day in the menu, when it changes.
   const auto season = parts_.core.scene->parts().look.seasons.season();
   const std::string_view seasonName =

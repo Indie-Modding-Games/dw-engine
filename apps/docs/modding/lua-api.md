@@ -24,6 +24,9 @@ it. How it is built inside (sandbox, budgets, function and event registry) is in
 >
 > **Version 1.9.0 (2026-12-24).** No new orders: it is the version a pack asks for when its maps are
 > [finished pictures](packs.md#finished-pictures). A mod written for 1.8 keeps working.
+>
+> **Version 1.10.0 (2026-12-25).** The [pieces that face a place](story.md#pieces-that-face-a-place) arrive, with
+> `story.hours` and `story.shows_facing`. A mod written for 1.9 keeps working.
 
 ## The entry script
 
@@ -93,7 +96,7 @@ This part is written by the test `the Lua API page lists every game event and st
 `DWE_WRITE_API_DOC=1` it rewrites it.
 
 <!-- api-lua:generated -->
-API version: **1.9.0**. Each event's table: version 1.
+API version: **1.10.0**. Each event's table: version 1.
 
 | Event | Table fields, besides `version` |
 |---|---|

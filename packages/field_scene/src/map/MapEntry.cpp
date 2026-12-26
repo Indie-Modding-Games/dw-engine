@@ -210,7 +210,8 @@ core::Result<void> MapEntry::enterMap(const std::string& mapId, std::int32_t exi
   std::string nameKey = fieldQueriesView_.nameKeyOf(mapId);
   const render::TimeOfDay time = timeOfDayLight_.enterTime(oneLight, scene->relights());
   fieldGraphicsState_.outdoor = !oneLight && scene->images.backgroundPalettes.size() > 1;
-  fieldWeather_.enterWeatherArea(mapId, fixedTime);
+  fieldWeather_.enterWeatherArea(mapId, fixedTime,
+                                 scene->layers ? scene->layers->layers.falling : 1.0F);
   core_.mapRenderer->scenery().setQuality(
       sceneryQualityOn(core_.graphics.sceneryQuality, scene->images.finished));
   if (auto set = core_.mapRenderer->setMap(*scene, scene->backgroundVariant(time, oneLight));

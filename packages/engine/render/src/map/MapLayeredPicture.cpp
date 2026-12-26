@@ -17,7 +17,10 @@ constexpr float ClearRadius = 85.0F;
 core::Result<void> MapLayeredPicture::load(const assets::MapLayerImages& images,
                                            const MapWaterShore& shore, const MapCamera& camera) {
   seconds_ = 0.0;
-  return scene_.load(images, shore, camera);
+  auto loaded = scene_.load(images, shore, camera);
+  living_->facings.hide();
+  scene_.pieces.nameFacings(living_->facings);
+  return loaded;
 }
 
 void MapLayeredPicture::update(double seconds, glm::vec2 player, const MapLayerInstances& objects) {
@@ -25,6 +28,7 @@ void MapLayeredPicture::update(double seconds, glm::vec2 player, const MapLayerI
   scene_.flows.boxes().follow(objects);
   scene_.falls.boxes().follow(objects);
   scene_.light.update(seconds, living_->switches);
+  living_->facings.update(living_->look.living ? std::optional{seconds} : std::nullopt);
   const double before = seconds_;
   if (living_->look.living) {
     seconds_ += seconds;
@@ -124,7 +128,8 @@ void MapLayeredPicture::drawOver(DrawContext& context, const MapCamera& camera,
     return;
   }
   scene_.cover.draw(context, camera, ground, pipelines_, shade);
-  scene_.pieces.draw(context, camera, pipelines_, shown_, shade, living_->look.living);
+  scene_.pieces.draw(context, camera, pipelines_, shown_, living_->facings, shade,
+                     living_->look.living);
   scene_.cover.hide(context, pipelines_);
 }
 

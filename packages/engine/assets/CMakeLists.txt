@@ -70,6 +70,8 @@ dwe_add_module(assets
         src/map/MapLayerGround.cpp
         src/MapCollisionYaml.cpp
         src/AssetsMapPatch.cpp
+        src/AssetsAmbience.cpp
+        src/AssetsMapAmbience.cpp
         src/map/MapDoorTurns.cpp
         src/map/MapFigures.cpp
         src/map/MapFiguresOf.cpp

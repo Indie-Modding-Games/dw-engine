@@ -7,6 +7,7 @@
 
 #include <array>
 #include <cstdint>
+#include <filesystem>
 #include <map>
 #include <optional>
 #include <span>
@@ -18,8 +19,10 @@ namespace dwe::app {
 
 // The game's audio on the default sound device, or on the null output, with a warning, when there
 // is none (a machine without sound, the routes' virtual display): the game plays the same either
-// way.
-[[nodiscard]] audio::Audio openGameAudio();
+// way. With a capture file (--audio-capture) the mix goes there instead, as long as the game's
+// time.
+[[nodiscard]] audio::Audio
+openGameAudio(const std::optional<std::filesystem::path>& capture = std::nullopt);
 
 // The UI's cues, which ui/ui_sounds.yaml names cursor, confirm, cancel, box_open and box_close (in
 // ui::UiCue's order).

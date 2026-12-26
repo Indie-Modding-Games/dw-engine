@@ -94,13 +94,14 @@ bool SeasonLook::neutral() const {
   return grade == SeasonGrade{.foliageHue = grade.foliageHue} && petals <= 0.0F && leaves <= 0.0F;
 }
 
-SeasonLook seasonLookOf(const ClimateRules& rules, const ClimateArea& area, Season season) {
+SeasonLook seasonLookOf(const ClimateRules& rules, const ClimateArea& area, Season season,
+                        float falling) {
   const SeasonRules& of = rules.season(season);
   const float strength = std::clamp(area.seasonStrength, 0.0F, 1.0F);
   return {.season = season,
           .grade = seasonalGrade(rules, area, season),
-          .petals = of.petals * strength,
-          .leaves = of.leaves * strength};
+          .petals = of.petals * strength * falling,
+          .leaves = of.leaves * strength * falling};
 }
 
 void SeasonBlend::advance(const SeasonLook& target, double seconds) {

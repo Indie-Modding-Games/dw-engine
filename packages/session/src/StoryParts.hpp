@@ -1,6 +1,7 @@
 #pragma once
 
 #include <StoryCoopShares.hpp>
+#include <StoryFacings.hpp>
 #include <StoryFieldLink.hpp>
 #include <StoryLock.hpp>
 #include <StoryNewGame.hpp>
@@ -44,6 +45,7 @@ struct StoryParts {
   StoryScripts scripts;
   StoryCoopShares coop;
   StoryFieldLink field;
+  StoryFacings facings;
   StoryNpcContacts npcs;
   StorySaveSection saves;
 };

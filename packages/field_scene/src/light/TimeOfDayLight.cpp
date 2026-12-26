@@ -51,8 +51,12 @@ render::ModelLighting mapLighting(const assets::MapDocument& map) {
 // is not drawn again for every frame of it.
 constexpr double LightSteps = 120.0;
 
-// How long the models take to go over to the light of the ground.
+// How long the models take to go over to the light of the ground, and to that of a battle.
 constexpr double GroundSeconds = 0.5;
+
+float towards(float target, float now, float step) {
+  return std::clamp(target, now - step, now + step);
+}
 
 render::MapDayLight momentOf(const ruleset::GameClock& clock,
                              const render::TimeOfDaySchedule& schedule) {
@@ -152,9 +156,10 @@ void TimeOfDayLight::followDaylight(bool outdoor) {
 
 void TimeOfDayLight::followGround(bool fighting, double seconds) {
   const bool stage = core_.stage.camera.has_value() || core_.stage.lighting.has_value();
-  const float target = state_.grounded && !fighting && !stage ? 1.0F : 0.0F;
+  const float target = state_.grounded && !stage ? 1.0F : 0.0F;
   const float step = stage ? 1.0F : static_cast<float>(seconds / GroundSeconds);
-  const float lit = std::clamp(target, core_.frame.groundLit - step, core_.frame.groundLit + step);
+  core_.frame.fightLit = towards(fighting ? 1.0F : 0.0F, core_.frame.fightLit, step);
+  const float lit = towards(target, core_.frame.groundLit, step);
   if (lit != core_.frame.groundLit) {
     core_.frame.groundLit = lit;
     applyLighting();

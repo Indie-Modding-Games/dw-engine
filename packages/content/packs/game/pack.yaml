@@ -15,6 +15,11 @@ schemas:
   map_patch:
     - map/*/patch
     - map/*/*/patch
+  field_ambience:
+    - field/ambience
+  map_ambience:
+    - map/*/ambience
+    - map/*/*/ambience
   map_layers:
     - map/*/layers
     - map/*/*/layers

@@ -31,7 +31,9 @@ void NullOutput::advance(double seconds) {
   renderedFrames_ += frames;
   while (frames > 0) {
     const auto pass = static_cast<std::size_t>(std::min<std::uint64_t>(frames, MaxRenderFrames));
-    source_->render(std::span{discarded_}.first(pass * OutputChannels));
+    const auto piece = std::span{discarded_}.first(pass * OutputChannels);
+    source_->render(piece);
+    take(piece);
     frames -= pass;
   }
 }

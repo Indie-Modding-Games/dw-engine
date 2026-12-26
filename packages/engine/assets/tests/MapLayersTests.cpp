@@ -2,7 +2,6 @@
 #include <AssetsImage.hpp>
 #include <FileSystem.hpp>
 #include <MapDocument.hpp>
-#include <MapFallFoot.hpp>
 #include <MapImages.hpp>
 #include <MapLayerImages.hpp>
 #include <MapLayers.hpp>
@@ -23,11 +22,9 @@
 #include "map_documents.hpp"
 
 using dwe::assets::AssetId;
-using dwe::assets::fallFoot;
 using dwe::assets::Image;
 using dwe::assets::loadMapLayers;
 using dwe::assets::MapArt;
-using dwe::assets::MapFlow;
 using dwe::assets::MapImages;
 using dwe::assets::mapOfLayers;
 using dwe::assets::MapPieceMove;
@@ -53,7 +50,8 @@ pieces:
 - {picture: {day: sheet, night: sheet_night}, box: [120, 30, 64, 80], from: [0, 8], depth: 2210,
    move: swing, pivot: [152, 32], amount: 2.5, speed: 0.4, phase: 0.2}
 - {picture: sheet, box: [10, 20, 9, 6], foot: [14, 26], move: bob, amount: 3, shy: 30}
-- {picture: wheel, box: [0, 0, 16, 16], from: [0, 0], depth: 900, move: turn, frames: 10, trigger: 813}
+- {picture: wheel, box: [0, 0, 16, 16], from: [0, 0], depth: 900, move: turn, frames: 10, columns: 4, faces: vane,
+   trigger: 813}
 far:
 - {picture: sky, factor: 0.1, drift: [2, 0], repeat: true, horizon: 160}
 front:
@@ -141,6 +139,8 @@ TEST_CASE("a layers.yaml says every layer of a map") {
   CHECK(layers->pieces[1].amount == glm::vec2{0.0F, 3.0F});
   CHECK(layers->pieces[1].foot == glm::vec2{14.0F, 26.0F});
   CHECK(layers->pieces[2].frames == 10);
+  CHECK(layers->pieces[2].columns == 4);
+  CHECK(layers->pieces[2].faces == "vane");
   CHECK(layers->pieces[2].trigger == 813);
   CHECK(layers->pieces[1].shy == 30.0F);
   REQUIRE(layers->far.size() == 1);
@@ -185,6 +185,12 @@ TEST_CASE("a layers.yaml with a mistake says which one") {
              "needs a pivot"));
   CHECK(says(failureOf(with("pieces: [{picture: a, box: [0, 0, 4, 4], depth: 9, move: turn}]\n")),
              "frames"));
+  CHECK(says(failureOf(with("pieces: [{picture: a, box: [0, 0, 4, 4], depth: 9, move: turn, "
+                            "frames: 4, columns: 5}]\n")),
+             "columns is 5"));
+  CHECK(says(failureOf(with(
+                 "pieces: [{picture: a, box: [0, 0, 4, 4], depth: 9, move: bob, faces: vane}]\n")),
+             "goes with move: turn"));
   CHECK(says(failureOf(with("far: [{picture: a, drift: [1, 0], horizon: 9}]\n")), "sideways"));
   CHECK(says(failureOf(with("far: [{picture: a, drift: [1, 1], repeat: true, horizon: 9}]\n")),
              "sideways"));
@@ -337,6 +343,22 @@ TEST_CASE("pictures that do not fit the map are told by name") {
            "sheet"));
 }
 
+TEST_CASE("the frames of a turn fit their sheet, in one row or in several") {
+  const auto with = [](std::string_view frames, std::uint32_t width, std::uint32_t height) {
+    return LayeredMap{
+        std::format("hours: {{day: {{picture: day}}}}\npieces: [{{picture: sheet, box: "
+                    "[0, 0, 10, 10], from: [0, 0], depth: 9, move: turn, {}}}]\n",
+                    frames)}
+        .with("day", 768, 512)
+        .with("sheet", width, height)
+        .failure();
+  };
+  CHECK(with("frames: 6", 120, 20) == "");
+  CHECK(says(with("frames: 6", 80, 40), "sheet"));
+  CHECK(with("frames: 6, columns: 4", 80, 40) == "");
+  CHECK(says(with("frames: 6, columns: 4", 80, 20), "sheet"));
+}
+
 TEST_CASE("a plane covers the map wherever the camera is, or says how it hangs") {
   const auto with = [](std::string_view plane, std::uint32_t width, std::uint32_t height) {
     return LayeredMap{
@@ -365,46 +387,6 @@ TEST_CASE("the shore of a map's water fits the map") {
   CHECK(LayeredMap{Water}.with("day", 768, 512).with("shore", 384, 256).failure() == "");
 }
 
-TEST_CASE("a layers.yaml says how its falls and whirls go") {
-  const auto layers = parseMapLayers("hours: {day: {picture: day}}\n"
-                                     "flows:\n"
-                                     "  mask: seen\n"
-                                     "  falls: [{picture: fall, box: [8, 9, 60, 120], speed: 90}]\n"
-                                     "  whirls: [{centre: [200, 100], radius: [50, 30],"
-                                     " eye: [200, 110], speed: -0.1}]\n");
-  REQUIRE_MESSAGE(layers.has_value(), (layers ? "" : layers.error().message));
-  REQUIRE(layers->flows.has_value());
-  CHECK(layers->flows->mask == "seen");
-  REQUIRE(layers->flows->list.size() == 2);
-  const auto& fall = layers->flows->list.front();
-  CHECK(fall.length == 120.0F);
-  CHECK_FALSE(fall.whirl.has_value());
-  const auto& pool = layers->flows->list.back();
-  CHECK(pool.position == glm::vec2{150.0F, 70.0F});
-  CHECK(pool.size == glm::vec2{100.0F, 60.0F});
-  CHECK(pool.speed == -0.1F);
-  REQUIRE(pool.whirl.has_value());
-  CHECK(pool.whirl->eye == glm::vec2{200.0F, 110.0F});
-}
-
-TEST_CASE("falls and whirls that cannot be are told") {
-  const auto failure = [](std::string_view flows) {
-    const auto layers = parseMapLayers(
-        std::format("hours: {{day: {{picture: day}}}}\nflows: {{mask: seen{}}}\n", flows));
-    return layers ? "" : layers.error().message;
-  };
-  CHECK(says(failure(""), "1 to 16"));
-  std::string many = ", falls: [";
-  for (int fall = 0; fall < 17; ++fall) {
-    many += "{picture: fall, box: [0, 0, 9, 9], speed: 1},";
-  }
-  CHECK(says(failure(many + "]"), "17"));
-  CHECK(says(failure(", whirls: [{centre: [9, 9], radius: [0, 9], speed: 0.1}]"), "over 0"));
-  CHECK(says(failure(", whirls: [{centre: [9, 9], radius: [9, 9], eye: [9, 20], "
-                     "speed: 0.1}]"),
-             "inside its rim"));
-}
-
 TEST_CASE("the mask of what flows fits the map and shows every fall") {
   constexpr std::string_view Fall =
       "hours: {{day: {{picture: day}}}}\nwater: {{shore: shore, kind: lake, level: 0, along: 9}}\n"
@@ -419,7 +401,6 @@ TEST_CASE("the mask of what flows fits the map and shows every fall") {
         .failure();
   };
   CHECK(with(20, 256, std::byte{200}) == "");
-  CHECK(says(with(20, 256, std::byte{200}, std::byte{0}), "lands at 50, 90"));
   CHECK(says(with(20, 200, std::byte{200}), "layers/seen"));
   CHECK(says(with(20, 256, std::byte{0}), "the fall at 20, 0 has nothing"));
   CHECK(says(with(400, 256, std::byte{200}), "the fall at 400, 0 has nothing"));
@@ -431,26 +412,6 @@ TEST_CASE("the picture of a current fits the map") {
   const LayeredMap map = LayeredMap{std::string{OnlyDay} + "current: {picture: way}\n"};
   CHECK(LayeredMap{map}.with("day", 768, 512).with("way", 384, 256).failure() == "");
   CHECK(says(LayeredMap{map}.with("day", 768, 512).with("way", 300, 256).failure(), "layers/way"));
-}
-
-TEST_CASE("the foot of a fall is the line its columns end on") {
-  Image mask{.width = 40, .height = 40, .pixels = std::vector<std::byte>(40 * 40 * 4)};
-  // Ten columns that end one lower each two, and one that something hides from half way.
-  for (std::size_t column = 10; column < 20; ++column) {
-    const std::size_t end = column == 15 ? 12 : 30 + ((column - 10) / 2);
-    for (std::size_t row = 4; row < end; ++row) {
-      mask.pixels[((row * 40) + column) * 4] = std::byte{255};
-    }
-  }
-  const MapFlow fall{.position = {4.0F, 1.0F}, .size = {10.0F, 18.0F}};
-  const auto foot = fallFoot(mask, 2.0F, fall);
-  REQUIRE(foot.has_value());
-  CHECK(foot->left.x == doctest::Approx(5.0F));
-  CHECK(foot->right.x == doctest::Approx(10.0F));
-  CHECK(foot->left.y == doctest::Approx(15.0F).epsilon(0.03));
-  CHECK(foot->right.y == doctest::Approx(17.0F).epsilon(0.03));
-  CHECK_FALSE(fallFoot(Image{.width = 40, .height = 40, .pixels = std::vector<std::byte>(6400)},
-                       2.0F, fall));
 }
 
 TEST_CASE("a piece over a whole picture of an hour needs its own light") {

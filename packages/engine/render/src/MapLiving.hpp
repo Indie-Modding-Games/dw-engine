@@ -1,6 +1,7 @@
 #pragma once
 
 #include <MapDayLight.hpp>
+#include <MapFacings.hpp>
 #include <MapGroundLight.hpp>
 #include <MapLayeredTextures.hpp>
 #include <MapLayersLook.hpp>
@@ -25,6 +26,8 @@ struct MapLiving {
   }
   // How the lamps and pieces that follow the story know it.
   MapSwitches switches;
+  // The pieces that face where the story says.
+  MapFacings facings;
   // The waves that reached the shown map's shore at the last MapRenderer::update().
   WaveArrivals waves;
   // How lit the ground of the shown map is (MapHdScenery::groundLight).

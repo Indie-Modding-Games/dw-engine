@@ -28,6 +28,8 @@ struct TurnFrame {
   float nextOpacity = 0.0F;
 };
 TurnFrame turnFrame(const assets::MapPiece& piece, double seconds);
+// Of a piece whose frames are directions, the nearest alone, so that two are never seen.
+TurnFrame facingFrame(const assets::MapPiece& piece, double turns);
 
 // The level of a burning lamp, about 1.
 float lampLevel(const assets::MapLampLight& light, std::size_t lamp, double seconds);

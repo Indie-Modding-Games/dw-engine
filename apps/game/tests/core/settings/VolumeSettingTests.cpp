@@ -42,6 +42,7 @@ TEST_CASE("a volume step's gain is its share squared, the top step the original'
   CHECK(volumeStep(std::nullopt) == VolumeSteps);
   CHECK(volumeStep(-1) == 0);
   CHECK(volumeStep(99) == VolumeSteps);
+  CHECK(volumeStep(std::nullopt, NatureVolumeDefault) == NatureVolumeDefault);
 }
 
 TEST_CASE("the saved volumes reach the audio at start, the full level when none is saved") {
@@ -50,13 +51,16 @@ TEST_CASE("the saved volumes reach the audio at start, the full level when none 
   const VolumeChanger full{defaults, std::nullopt, sound};
   CHECK(sound.volume(VolumeControl::Music) == doctest::Approx(1.0F));
   CHECK(sound.volume(VolumeControl::Effects) == doctest::Approx(1.0F));
+  CHECK(sound.volume(VolumeControl::Nature) == doctest::Approx(volumeGain(NatureVolumeDefault)));
 
   UserSettings saved;
   saved.sound.musicVolume = 5;
   saved.sound.effectsVolume = 0;
+  saved.sound.natureVolume = 0;
   const VolumeChanger changer{saved, std::nullopt, sound};
   CHECK(sound.volume(VolumeControl::Music) == doctest::Approx(0.25F));
   CHECK(sound.volume(VolumeControl::Effects) == 0.0F);
+  CHECK(sound.volume(VolumeControl::Nature) == 0.0F);
   // The master stays the original's full level.
   CHECK(sound.volume(VolumeControl::Master) == doctest::Approx(1.0F));
 }
@@ -78,11 +82,15 @@ TEST_CASE("the options page's volume rows change the audio at once and save the 
                               std::vector<std::string>{"", "music-volume", "-1"}));
   REQUIRE(menu.ui->callScript("pause_menu", "adjust",
                               std::vector<std::string>{"", "effects-volume", "1"}));
+  REQUIRE(menu.ui->callScript("pause_menu", "adjust",
+                              std::vector<std::string>{"", "nature-volume", "-1"}));
   for (const ui::UiCommand& command : menu.ui->takeCommands()) {
     const std::optional<contract::OptionId> option = contract::optionIdOf(command.name);
     REQUIRE(option.has_value());
     if (*option == contract::OptionId::MusicVolume) {
       changer.changeMusic(command.value, *menu.ui);
+    } else if (*option == contract::OptionId::NatureVolume) {
+      changer.changeNature(command.value, *menu.ui);
     } else {
       CHECK(*option == contract::OptionId::EffectsVolume);
       changer.changeEffects(command.value, *menu.ui);
@@ -90,12 +98,14 @@ TEST_CASE("the options page's volume rows change the audio at once and save the 
   }
   CHECK(changer.musicStep() == 9);
   CHECK(changer.effectsStep() == 0);
+  CHECK(changer.natureStep() == NatureVolumeDefault - 1);
   CHECK(sound.volume(VolumeControl::Music) == doctest::Approx(0.81F));
   CHECK(sound.volume(VolumeControl::Effects) == 0.0F);
   CHECK(menu.ui->elementText("pause_menu", "music-volume-value") == "9");
   CHECK(menu.ui->elementText("pause_menu", "effects-volume-value") == "0");
   CHECK(loadUserSettings(file).sound.musicVolume == std::optional<int>{9});
   CHECK(loadUserSettings(file).sound.effectsVolume == std::optional<int>{0});
+  CHECK(loadUserSettings(file).sound.natureVolume == std::optional<int>{NatureVolumeDefault - 1});
 
   // Out of range is clamped and another kind of value changes nothing.
   changer.changeMusic(25.0, *menu.ui);

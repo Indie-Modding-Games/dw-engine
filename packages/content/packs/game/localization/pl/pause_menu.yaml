@@ -79,6 +79,7 @@ autosave: "Autozapis"
 # (the original's level, the default). The music includes the movies' sound.
 music_volume: "Głośność muzyki"
 effects_volume: "Głośność efektów"
+nature_volume: "Głośność natury"
 # Digital time: the game time as HH:MM in a small box under the field's clock (on by default).
 digital_time: "Zegar cyfrowy"
 # Bulk trades: the item trader and the card shop's packs ask how many at once (on by default).
@@ -331,6 +332,7 @@ generous_talk: "Większy zasięg rozmowy"
 # Extra toilets: a few more toilet booths where the partner can go (off by default).
 extra_toilets: "Dodatkowe toalety"
 poop_cleanup: "Sprzątanie kup"
+island_nature: "Dźwięki wyspy"
 angemon_event_zone: "Angemon na parterze"
 whamon_in_water: "Whamon w wodzie"
 boosted_techniques: "Wzmocnione techniki"
@@ -390,6 +392,7 @@ help.choose_egg_after_lives_lost: "Gdy partner straci wszystkie życia, sam wybi
 help.generous_talk: "Rozmawiaj z postaciami i czytaj napisy z nieco większej odległości, w którąkolwiek stronę patrzysz. Oryginał wymaga podejścia bliżej."
 help.extra_toilets: "Dodaje kilka toalet, np. tę przy tablicy siłowni. Stań przed jedną, gdy partner musi iść. Oryginał ma tylko swoje toalety."
 help.poop_cleanup: "Zbieraj kupy partnera Workiem i Szufelką i opróżniaj je do koszy za punkty opiekuna, nagrody i osiągnięcia. Wył. to oryginał, gdzie nikt ich nie sprząta."
+help.island_nature: "Ptaki, woda i wiatr na mapach wyspy. Wyłączone to oryginał bez tych dźwięków. Nowe miejsca zachowują swoje."
 help.angemon_event_zone: "Gdy światło Angemona zostanie uwolnione, jego wydarzenie zaczyna się na parterze Lodowego Sanktuarium, jakkolwiek wrócisz. Oryginał uruchamia je tylko ze schodów pod klapą."
 help.whamon_in_water: "Przed wydarzeniem z Ogremonem Whamon czeka w wodzie przy brzegu Tajnej Groty Plażowej, gdzie z nim rozmawiasz. Oryginał zostawia go daleko, poza zasięgiem wzroku."
 help.boosted_techniques: "Każdy gatunek ma jedną technikę, w której jest najlepszy. Gdy partner ją pozna, technika uderza o 25% mocniej i kosztuje o 25% mniej MP. Oryginał nie ma takiej techniki."
@@ -428,6 +431,7 @@ help.weather: "Deszcz, burze, śnieg, mgła, wiatr, chmury i słońce na mapach 
 help.seasons: "Wiosna, lato, jesień i zima co kilka dni zmieniają kolory plenerów."
 help.music_volume: "Głośność muzyki i dźwięku filmów. 10 to poziom oryginału."
 help.effects_volume: "Głośność efektów i dźwięków menu. 10 to poziom oryginału."
+help.nature_volume: "Głośność ptaków, wody i wiatru w każdym miejscu. 0 je wyłącza."
 help.continuous_music: "Gdy na następnej mapie gra już ta sama piosenka, leci dalej zamiast od nowa."
 help.reverb: "Pogłos pomieszczenia z układu dźwiękowego na muzyce i efektach, jak w oryginale. Wył.: wszystko brzmi sucho."
 help.ui_skin: "Wygląd menu i HUD: oryginalny albo inny styl, np. pixel art."

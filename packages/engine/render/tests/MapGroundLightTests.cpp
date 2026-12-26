@@ -101,6 +101,10 @@ TEST_CASE("a character is never lost in the dark, nor much brighter than by day"
   CHECK(render::modelLight(glm::vec3{0.0F}).x > 0.4F);
   const glm::vec3 moonlight = render::modelLight({0.1F, 0.15F, 0.3F});
   CHECK(moonlight.b > moonlight.r);
+  const glm::vec3 fighter = render::modelLight({0.1F, 0.15F, 0.3F}, 1.0F);
+  CHECK(fighter.g > 1.1F * moonlight.g);
+  CHECK(fighter.g < 0.7F);
+  CHECK(render::modelLight(glm::vec3{1.0F}, 1.0F).x == doctest::Approx(1.0F));
   const glm::vec3 lamplight = render::modelLight({3.0F, 2.0F, 1.0F});
   CHECK(lamplight.r > 1.0F);
   CHECK(lamplight.r < 1.1F);

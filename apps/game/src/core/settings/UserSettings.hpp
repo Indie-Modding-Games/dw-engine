@@ -55,6 +55,9 @@ struct UiSettings {
   // StyleOptions.hpp); the original's maps and the renewed icons when not chosen yet.
   std::optional<std::string> mapArt = std::nullopt;
   std::optional<std::string> itemArt = std::nullopt;
+  // Island sounds (island_nature: true, false; NatureAmbience::setIslandMaps): the original's maps
+  // have nature sound too; on when not chosen yet.
+  std::optional<bool> islandNature = std::nullopt;
 };
 
 // What the field's HUD and the menus show beyond the original: the minimap and its marks, the need
@@ -219,6 +222,8 @@ struct SoundSettings {
   // VolumeSteps, the original's level; VolumeSetting.hpp), the full level when not chosen yet.
   std::optional<int> musicVolume = std::nullopt;
   std::optional<int> effectsVolume = std::nullopt;
+  // The field's ambience (nature_volume: the same steps), NatureVolumeDefault when not chosen yet.
+  std::optional<int> natureVolume = std::nullopt;
   // The sound chip's reverb (reverb: true, false; VolumeSetting.hpp): on, as the original plays
   // every tone with its reverb bit through it; on when not chosen yet.
   std::optional<bool> reverb = std::nullopt;

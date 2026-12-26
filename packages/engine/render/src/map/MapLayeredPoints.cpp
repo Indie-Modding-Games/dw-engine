@@ -62,6 +62,10 @@ void addPoint(MapLayeredQuads& quads, const MapCamera& camera, const LayeredPoin
               float depth, LayeredVertex look) {
   const glm::vec2 along{std::cos(point.angle), std::sin(point.angle)};
   look.pictures.w |= LayerPoint;
+  if (point.colour) {
+    look.part = *point.colour;
+    look.pictures.w &= ~LayerLit;
+  }
   look.tint.y *= point.opacity;
   look.row.y = point.hollow;
   const auto corner = [&](glm::vec2 at) {

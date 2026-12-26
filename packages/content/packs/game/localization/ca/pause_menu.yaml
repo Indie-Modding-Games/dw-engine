@@ -79,6 +79,7 @@ autosave: "Desat automàtic"
 # (the original's level, the default). The music includes the movies' sound.
 music_volume: "Volum de la música"
 effects_volume: "Volum dels efectes"
+nature_volume: "Volum de la natura"
 # Digital time: the game time as HH:MM in a small box under the field's clock (on by default).
 digital_time: "Hora digital"
 # Bulk trades: the item trader and the card shop's packs ask how many at once (on by default).
@@ -331,6 +332,7 @@ generous_talk: "Parlar des de més lluny"
 # Extra toilets: a few more toilet booths where the partner can go (off by default).
 extra_toilets: "Lavabos extra"
 poop_cleanup: "Recollir caques"
+island_nature: "Sons de l'illa"
 angemon_event_zone: "Angemon a la planta baixa"
 whamon_in_water: "Whamon a l'aigua"
 boosted_techniques: "Tècniques potenciades"
@@ -390,6 +392,7 @@ help.choose_egg_after_lives_lost: "Quan el teu company perd totes les vides, tri
 help.generous_talk: "Parla amb els personatges i llegeix els rètols des d'una mica més lluny, miris cap on miris. L'original demana estar més a prop."
 help.extra_toilets: "Afegeix uns quants lavabos més, com el del costat del rètol del gimnàs. Posa't davant d'un quan el teu company hi hagi d'anar. L'original només té els seus lavabos."
 help.poop_cleanup: "Recull la caca del teu company amb la Bossa i pala i buida-la a les papereres per guanyar punts de cuidador, premis i assoliments. Desactivat és l'original, on ningú no la recull."
+help.island_nature: "Ocells, aigua i vent als mapes de l'illa. Apagat és l'original, sense aquests sons. Els llocs nous conserven els seus."
 help.angemon_event_zone: "Un cop alliberada la llum d'Angemon, el seu esdeveniment comença a la planta baixa del Santuari de gel tornis com tornis. L'original només el comença des de l'escala de la trapa."
 help.whamon_in_water: "Abans de l'esdeveniment d'Ogremon, Whamon espera a l'aigua vora la riba de la Cova de la platja secreta, on hi parles. L'original el deixa al fons, fora de la vista."
 help.boosted_techniques: "Cada espècie té una tècnica en què destaca. Quan el teu company la coneix, pica un 25% més fort i costa un 25% menys de MP. L'original no té aquesta tècnica."
@@ -428,6 +431,7 @@ help.weather: "Pluja, tempestes, neu, boira, vent, núvols i sol als mapes exter
 help.seasons: "La primavera, l'estiu, la tardor i l'hivern acoloreixen els exteriors cada pocs dies."
 help.music_volume: "Volum de la música i del so dels vídeos. 10 és el nivell de l'original."
 help.effects_volume: "Volum dels efectes i dels sons dels menús. 10 és el nivell de l'original."
+help.nature_volume: "Volum dels ocells, l'aigua i el vent de cada lloc. 0 els apaga."
 help.continuous_music: "Quan el mapa següent té la cançó que ja sona, continua en lloc de tornar a començar."
 help.reverb: "L'eco de sala del xip de so a la música i els efectes, com l'original. Desactivada, tot sona sec."
 help.ui_skin: "L'aspecte dels menús i de l'HUD: el de l'original, o un altre estil com el pixel art."

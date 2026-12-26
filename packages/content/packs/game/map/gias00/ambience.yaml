@@ -1,0 +1,8 @@
+map: gias00
+picture: [1152, 384]
+ambience:
+  sources:
+    - sound: sea_far
+      line: [[90, 250], [130, 170]]
+      radius: 420
+      gain: 0.8

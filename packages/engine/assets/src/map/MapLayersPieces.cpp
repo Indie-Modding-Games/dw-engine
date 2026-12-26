@@ -24,6 +24,8 @@ constexpr std::string_view MoveKey = "move";
 constexpr std::string_view PivotKey = "pivot";
 constexpr std::string_view PieceAmountKey = "amount";
 constexpr std::string_view FramesKey = "frames";
+constexpr std::string_view ColumnsKey = "columns";
+constexpr std::string_view FacesKey = "faces";
 constexpr std::string_view ShyKey = "shy";
 constexpr std::string_view FactorKey = "factor";
 constexpr std::string_view ScaleKey = "scale";
@@ -116,14 +118,33 @@ void readFrames(YamlReader& reader, const YamlNode& node, MapPiece& piece) {
     reader.fail(*frames,
                 std::format("frames is {}, not from 2 to {}", piece.frames, MaxPieceFrames));
   }
+  piece.columns = piece.frames;
+  if (const YamlNode* columns = optionalField(node, ColumnsKey)) {
+    piece.columns = reader.integer<std::int32_t>(*columns);
+    if (reader.ok() && (piece.columns < 1 || piece.columns > piece.frames)) {
+      reader.fail(*columns, std::format("columns is {}, not from 1 to its {} frames", piece.columns,
+                                        piece.frames));
+    }
+  }
+}
+
+void readFaces(YamlReader& reader, const YamlNode& node, MapPiece& piece) {
+  const YamlNode* faces = optionalField(node, FacesKey);
+  if (faces == nullptr) {
+    return;
+  }
+  piece.faces = reader.text(*faces);
+  if (reader.ok() && (piece.faces.empty() || piece.move != MapPieceMove::Turn)) {
+    reader.fail(*faces, "faces is a name, and goes with move: turn");
+  }
 }
 
 MapPiece readPiece(YamlReader& reader, const YamlNode& node) {
   MapPiece piece;
   if (!reader.expectKeys(node, "a piece", {PictureKey, "box"},
                          {FromKey, DepthKey, FootKey, MoveKey, PivotKey, PieceAmountKey, SpeedKey,
-                          PhaseKey, FramesKey, TriggerKey, ObjectKey, UnlessKey, ShyKey,
-                          JetsKey})) {
+                          PhaseKey, FramesKey, ColumnsKey, FacesKey, TriggerKey, ObjectKey,
+                          UnlessKey, ShyKey, JetsKey})) {
     return piece;
   }
   piece.picture = hourNames(reader, node);
@@ -142,6 +163,7 @@ MapPiece readPiece(YamlReader& reader, const YamlNode& node) {
   }
   readMove(reader, node, piece);
   readFrames(reader, node, piece);
+  readFaces(reader, node, piece);
   piece.trigger = triggerOf(reader, node);
   piece.tie = tieOf(reader, node, "a piece");
   piece.shy = numberIn(reader, node, ShyKey, 0.0F, {0.0F, 200.0F});

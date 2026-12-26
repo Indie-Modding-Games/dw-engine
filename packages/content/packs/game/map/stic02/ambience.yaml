@@ -1,0 +1,8 @@
+map: stic02
+picture: [640, 768]
+ambience:
+  sources:
+    - sound: still_water
+      line: [[130, 280], [400, 330], [300, 600]]
+      radius: 350
+      gain: 0.7

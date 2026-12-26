@@ -1,6 +1,7 @@
 #include "game_audio.hpp"
 
 #include <AssetId.hpp>
+#include <AudioWavOutput.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <CoreYaml.hpp>
@@ -46,7 +47,14 @@ std::optional<MenuSound> readCue(const core::YamlNode& node, std::string_view ke
 
 } // namespace
 
-audio::Audio openGameAudio() {
+audio::Audio openGameAudio(const std::optional<std::filesystem::path>& capture) {
+  if (capture) {
+    auto file = audio::openWavOutput(*capture);
+    if (file) {
+      return audio::Audio{std::move(*file)};
+    }
+    core::logWarning("{}", file.error().message);
+  }
   auto device = audio::openDeviceOutput();
   if (!device) {
     core::logWarning("{}", core::formatMessage(messages::AudioSilent, device.error().message));

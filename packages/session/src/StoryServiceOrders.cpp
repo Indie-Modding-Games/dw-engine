@@ -7,6 +7,7 @@
 #include <GymBrainLearning.hpp>
 #include <PartnerMoves.hpp>
 #include <PoopAdapter.hpp>
+#include <StoryAdapter.hpp>
 #include <StoryServiceOrders.hpp>
 #include <VirtualFileSystem.hpp>
 
@@ -107,6 +108,14 @@ core::Result<ApiValue> packMounted(const StoryGameContext& context, const ApiCal
       })};
 }
 
+core::Result<ApiValue> showsFacing(const StoryGameContext& context, const ApiCall& call) {
+  const auto name = call.text(0);
+  if (!name) {
+    return std::unexpected{name.error()};
+  }
+  return ApiValue{context.desc.story != nullptr && context.desc.story->facings().shown(*name)};
+}
+
 } // namespace
 
 std::string_view windName(EvolutionWind wind) {
@@ -156,7 +165,8 @@ core::Result<void> publishServiceOrders(script::ApiRegistry& api, StoryGameConte
        {names::ClearIslandPoop, [game](const ApiCall&) { return clearIslandPoop(*game); }},
        {names::WindEvolutionCheck, [game](const ApiCall&) { return windEvolutionCheck(*game); }},
        {names::EvolvePartner, [game](const ApiCall& call) { return evolvePartner(*game, call); }},
-       {names::PackMounted, [game](const ApiCall& call) { return packMounted(*game, call); }}});
+       {names::PackMounted, [game](const ApiCall& call) { return packMounted(*game, call); }},
+       {names::ShowsFacing, [game](const ApiCall& call) { return showsFacing(*game, call); }}});
 }
 
 } // namespace dwe::session
