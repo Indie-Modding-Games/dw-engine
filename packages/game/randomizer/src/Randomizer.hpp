@@ -67,8 +67,8 @@ public:
   // The item lying on a map's cell or in its chest (`spot`) instead of the script's.
   [[nodiscard]] std::optional<std::string> fieldItem(std::string_view map, std::string_view spot,
                                                      std::string_view original, Pool items) const;
-  // The item a beaten species drops instead of its table's.
-  [[nodiscard]] std::optional<std::string> drop(std::string_view species, std::string_view original,
+  // The item a beaten enemy drops instead of its table's: another one for each `roll`.
+  [[nodiscard]] std::optional<std::string> drop(std::string_view original, std::uint64_t roll,
                                                 Pool items) const;
 
   [[nodiscard]] bool keepsItem(std::string_view item) const;

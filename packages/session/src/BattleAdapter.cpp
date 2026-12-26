@@ -237,8 +237,9 @@ std::uint64_t seedFrom(ruleset::Random& random) {
   return (high << SeedHalfBits) | random.next();
 }
 
-// The randomizer's drops (its option drops): each enemy that drops an item drops one of the pool.
-void randomizeDrops(const GameSession& session, const InventoryAdapter* inventory,
+// The randomizer's drops (its option drops): each enemy that drops an item drops one of the pool,
+// another one every battle.
+void randomizeDrops(GameSession& session, const InventoryAdapter* inventory,
                     std::vector<game::battle::Combatant>& enemies) {
   const game::randomizer::Randomizer& randomizer = session.rules().randomizer();
   if (!randomizer.settings().drops || inventory == nullptr) {
@@ -249,7 +250,7 @@ void randomizeDrops(const GameSession& session, const InventoryAdapter* inventor
     if (!enemy.dropItem) {
       continue;
     }
-    if (auto drop = randomizer.drop(enemy.species, *enemy.dropItem, pool)) {
+    if (auto drop = randomizer.drop(*enemy.dropItem, seedFrom(session.random()), pool)) {
       enemy.dropItem = std::move(*drop);
     }
   }

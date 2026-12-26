@@ -30,16 +30,20 @@ bool leavesArena(const BattleContext& context, Point from, Point to) {
   return after > radius * radius && after > distanceSquared(from, center);
 }
 
+// How many steps ahead tells which way a step goes on the screen: far from the camera one step
+// moves less than a pixel, and a fighter crept out of the picture unheld (#595).
+constexpr std::int32_t StepsAhead = 16;
+
 // map.c: hasMovedOutsideCombatArea: past the rectangle around the screen's centre and moving
 // further out on either axis.
-bool movesOutOfArea(ScreenPoint before, ScreenPoint after, std::int32_t width,
+bool movesOutOfArea(ScreenPoint before, ScreenPoint after, ScreenPoint ahead, std::int32_t width,
                     std::int32_t height) {
   const std::int32_t halfWidth = width / 2;
   const std::int32_t halfHeight = height / 2;
-  return (after.x < -halfWidth && after.x < before.x) ||
-         (after.x > halfWidth && after.x > before.x) ||
-         (after.y < -halfHeight && after.y < before.y) ||
-         (after.y > halfHeight && after.y > before.y);
+  return (after.x < -halfWidth && ahead.x < before.x) ||
+         (after.x > halfWidth && ahead.x > before.x) ||
+         (after.y < -halfHeight && ahead.y < before.y) ||
+         (after.y > halfHeight && ahead.y > before.y);
 }
 
 // The screen's rectangle as one step of a mover of `radius` reads it: whether a corner crosses it
@@ -56,6 +60,8 @@ ScreenArea screenAreaCheck(const BattleGround& ground, const TimingRules& timing
   // on the ground and the near right one corner_height up.
   const std::array<std::pair<std::int32_t, std::int32_t>, 2> corners{
       {{-radius, 0}, {radius, timing.combatAreaCornerHeight}}};
+  const Point ahead{.x = from.x + ((to.x - from.x) * StepsAhead),
+                    .z = from.z + ((to.z - from.z) * StepsAhead)};
   ScreenArea area;
   for (const auto& [side, lift] : corners) {
     const std::optional<ScreenPoint> before =
@@ -66,7 +72,9 @@ ScreenArea screenAreaCheck(const BattleGround& ground, const TimingRules& timing
       area.unprojected = true;
       continue;
     }
-    area.leaves = area.leaves || movesOutOfArea(*before, *after, width, height);
+    const ScreenPoint further =
+        ground.screenPointOf({.x = ahead.x + side, .z = ahead.z - radius}, lift).value_or(*after);
+    area.leaves = area.leaves || movesOutOfArea(*before, *after, further, width, height);
   }
   return area;
 }
@@ -349,6 +357,62 @@ void testRootStep(BattleContext& context, FighterId id) {
   fighter.blockedWays = 0;
   fighter.rootHeld =
       blockerAhead(context, id, fighter.facing, !walkClip(fighter.shown.clip)) != Blocker::None;
+}
+
+namespace {
+
+// The original's screen, 320 x 240, from its centre.
+constexpr std::int32_t HalfScreenWidth = 160;
+constexpr std::int32_t HalfScreenHeight = 120;
+
+// Whether none of the fighter, from its feet to its head, is on the screen.
+bool outOfView(const BattleGround& ground, const Fighter& fighter) {
+  const std::optional<ScreenPoint> feet = ground.screenPointOf(fighter.position, 0);
+  const std::optional<ScreenPoint> head =
+      ground.screenPointOf(fighter.position, fighter.combatant.height);
+  if (!feet || !head) {
+    return false;
+  }
+  return std::max(feet->x, head->x) < -HalfScreenWidth ||
+         std::min(feet->x, head->x) > HalfScreenWidth ||
+         std::max(feet->y, head->y) < -HalfScreenHeight ||
+         std::min(feet->y, head->y) > HalfScreenHeight;
+}
+
+// The nearest fighter in the picture, or where the fight started when nobody is.
+Point nearestInView(const BattleContext& context, const Fighter& lost) {
+  std::optional<Point> nearest;
+  for (const Fighter& other : context.state->fighters) {
+    if (!other.gone() && !outOfView(*context.ground, other) &&
+        (!nearest || distanceSquared(lost.position, other.position) <
+                         distanceSquared(lost.position, *nearest))) {
+      nearest = other.position;
+    }
+  }
+  return nearest.value_or(context.state->arenaCenter);
+}
+
+} // namespace
+
+void returnToView(BattleContext& context) {
+  if (context.ground == nullptr) {
+    return;
+  }
+  const std::int64_t step = context.rules->timing.unseenReturnStep;
+  for (Fighter& fighter : context.state->fighters) {
+    if (fighter.fainted || fighter.gone() || !outOfView(*context.ground, fighter)) {
+      continue;
+    }
+    const Point toward = nearestInView(context, fighter);
+    const std::int64_t distance = integerSqrt(distanceSquared(fighter.position, toward));
+    if (distance <= step) {
+      continue;
+    }
+    fighter.position.x +=
+        static_cast<std::int32_t>((toward.x - fighter.position.x) * step / distance);
+    fighter.position.z +=
+        static_cast<std::int32_t>((toward.z - fighter.position.z) * step / distance);
+  }
 }
 
 } // namespace dwe::game::battle

@@ -13,8 +13,9 @@
 
 namespace dwe::game::field {
 
-// Why a battle took an NPC off the map: it only stood by, or it was one of the beaten.
-enum class NpcAbsence : std::uint8_t { Bystander, Beaten };
+// Why an NPC is off the map: it only stood by a battle, it was one of the beaten, no one saw it as
+// the battle started, or a loaded save keeps it off.
+enum class NpcAbsence : std::uint8_t { Bystander, Beaten, Unseen, Saved };
 
 // The slots a battle or a loaded save took off the map for the rest of its visit.
 class NpcAbsences {
@@ -26,6 +27,9 @@ public:
   // handleBattleStart:277, battle_setup.c:316, battle_main.c:783-808: isOnMap 0): unloadAt, and
   // the slot is remembered (goneUntilReload) until a script puts it back or the map changes.
   bool takeOffUntilReload(std::size_t slot, NpcAbsence why = NpcAbsence::Bystander);
+  // The battle is over (battle_main.c:820 and :833: isOnMap 1): the unseen ones stand where they
+  // stood, but for the ones the story took off meanwhile. How many came back.
+  std::size_t returnUnseen();
   // The slots a battle took off this visit of the map, ascending (the save keeps them).
   [[nodiscard]] std::span<const std::size_t> goneUntilReload() const { return gone_; }
   // A load of a game saved on this map (an engine rule: the original saves only where no battle
@@ -36,7 +40,8 @@ public:
 
   // Whether a loaded save keeps the slot off the map.
   [[nodiscard]] bool keepsOff(std::size_t slot) const {
-    return std::ranges::contains(keptOff_, slot);
+    const auto why = why_.find(slot);
+    return why != why_.end() && why->second == NpcAbsence::Saved;
   }
   // The story puts the slot's NPC on the map, or tries to while a loaded save keeps it off: what it
   // comes back with.
@@ -56,8 +61,8 @@ public:
   // A new map.
   void clear() {
     gone_.clear();
-    keptOff_.clear();
-    beaten_.clear();
+    why_.clear();
+    unseen_.clear();
     spawns_.clear();
   }
 
@@ -70,8 +75,8 @@ private:
   NpcRoster* roster_;
   NpcScripts* scripts_;
   std::vector<std::size_t> gone_;
-  std::vector<std::size_t> keptOff_;
-  std::vector<std::size_t> beaten_;
+  std::map<std::size_t, NpcAbsence> why_;
+  std::vector<NpcSnapshot> unseen_;
   std::map<std::size_t, NpcSpawn> spawns_;
 };
 

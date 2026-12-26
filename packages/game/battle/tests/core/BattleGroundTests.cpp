@@ -141,3 +141,30 @@ TEST_CASE("a fighter's step test lets its held root step go again, as entityChec
   backAwayFrom(context, 1, PartnerId);
   CHECK_FALSE(bench.fighter(1).rootHeld);
 }
+
+TEST_CASE("a step too short to move a pixel still leaves the combat area (#595)") {
+  const TopDownGround ground;
+  const TimingRules& timing = originalRules().timing;
+  const auto leaves = [&](Point from, Point to) {
+    return leavesScreenArea(ground, timing, from, to, 0, timing.combatAreaWidth,
+                            timing.combatAreaHeight);
+  };
+  const std::int32_t top = -(timing.combatAreaHeight / 2 * TopDownGround::UnitsPerPixel) - 8;
+  CHECK(leaves({.x = 0, .z = top}, {.x = 0, .z = top - 2}));
+  CHECK_FALSE(leaves({.x = 0, .z = top - 2}, {.x = 0, .z = top}));
+  CHECK_FALSE(leaves({.x = 0, .z = 0}, {.x = 0, .z = -2}));
+}
+
+TEST_CASE("a fighter out of the picture comes back into it (#595)") {
+  const TopDownGround ground;
+  BattleSetup setup = duel(evenStats(3000, 50), evenStats(3000, 50));
+  setup.enemies.push_back(fighterWith("far", evenStats(3000, 50), {"punch"}, {.x = 0, .z = -4000}));
+  Battle battle = startBattle(setup, 3);
+  battle.setGround(&ground);
+  const auto feet = [&] { return ground.screenPointOf(battle.state().fighters[2].position, 0); };
+  REQUIRE(feet()->y < -120);
+  for (int frame = 0; frame < 200; ++frame) {
+    battle.step();
+  }
+  CHECK(feet()->y >= -120);
+}

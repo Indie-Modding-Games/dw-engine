@@ -29,7 +29,7 @@ download URL, or have the API form. --packs-only
 names a package of the game manifest that has no launcher (android-aarch64: the team's packs for the
 phone, whose engine ships in the APK): game-manifest.json names the --platform keys and these,
 latest.json only the --platform ones. --launcher-only names a computer whose launcher updates from
-this release without a game package in it (an Intel Mac before promote.yml adds its package: the
+this release without a game package in it (an Intel Mac before intel-mac.yml adds its package: the
 universal macOS bundle serves both Macs): latest.json names it, game-manifest.json does not. latest.json may
 also name a computer's installer kinds (<key>-<installer>, such as linux-x86_64-deb): Tauri's
 updater takes that entry first, so a launcher installed from the .deb updates with a .deb, and

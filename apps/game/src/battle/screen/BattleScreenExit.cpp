@@ -281,9 +281,8 @@ void startFlight(BattleScreenState& s) {
   if (s.desc.scene == nullptr || s.coop.duelRival) {
     return;
   }
-  // btl.c: handleBattleStart:251/277: an NPC off the screen as the battle starts leaves the map
-  // (isOnMap = 0) until the map loads again. A stage that hides the map shows none of its NPCs
-  // and keeps them.
+  // btl.c: handleBattleStart:277/303: an NPC off the screen as the battle starts is off the map
+  // (isOnMap = 0) until endExit. A stage that hides the map shows none of its NPCs and keeps them.
   if (!s.desc.scene->parts().queries.stage().sceneryHidden && !s.coop.npcsMirrored) {
     std::int32_t gone = 0;
     for (const std::int32_t npc : npcSlots(*s.desc.scene)) {
@@ -291,7 +290,8 @@ void startFlight(BattleScreenState& s) {
           std::ranges::contains(s.fight.enemyNpcs, npc)) {
         continue;
       }
-      if (takeOff(s, npc)) {
+      if (s.desc.scene->field().npcs().absences().takeOffUntilReload(
+              static_cast<std::size_t>(npc), game::field::NpcAbsence::Unseen)) {
         ++gone;
       }
     }
@@ -425,7 +425,8 @@ void tickExit(BattleScreenState& s, double seconds) {
 
 // battle_main.c:783-808: the field takes the fighters back; of the NPCs on screen when the battle
 // started, a fight that could be fled takes every one off the map, a fixed fight all but its
-// fighters (they stay for the scene that follows, as mayo00's Agumon does).
+// fighters (they stay for the scene that follows, as mayo00's Agumon does). The ones that were off
+// the screen are back.
 void endExit(BattleScreenState& s) {
   if (s.desc.scene != nullptr) {
     // The player's battle stance gives way to the field's own clips.
@@ -447,6 +448,10 @@ void endExit(BattleScreenState& s) {
                        s.fight.fixedFight ? 794 : 806, npc);
       }
     }
+    const std::size_t back = s.desc.scene->field().npcs().absences().returnUnseen();
+    core::logDebug("[port:battle] BTL_battleMain (battle_main.c:820/833): {} NPCs that were off "
+                   "the screen are back",
+                   back);
   }
   s.fight.figures.clear();
   if (session::SessionMusic* music = s.desc.session->audio().music(); music != nullptr) {

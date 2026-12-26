@@ -20,6 +20,7 @@
 #include "mechanics/attacks/attacks.hpp"
 #include "mechanics/decisions/decisions.hpp"
 #include "mechanics/decisions/usability.hpp"
+#include "mechanics/movement/StepBlocking.hpp"
 #include "mechanics/movement/movement.hpp"
 #include "mechanics/player/player.hpp"
 #include "mechanics/status/status.hpp"
@@ -222,6 +223,7 @@ const BattleEvents& Battle::step() {
   tickHpBars(context);
   updateShownClips(context);
   tickRootMotion(context);
+  returnToView(context);
   faceEffectTargets(context);
   // BTL_battleTickFrame: tickObjects, after the fighters: the sparks' draws of the frame.
   core.hitParticles.tick(particleRolls(), core.state.fighters);

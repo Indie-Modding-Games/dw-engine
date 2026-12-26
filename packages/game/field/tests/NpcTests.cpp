@@ -339,6 +339,40 @@ TEST_CASE("an NPC a battle sent off while it stood by comes back when the story 
   CHECK_FALSE(npcs.absences().bringBackToFight(5));
 }
 
+TEST_CASE("the NPCs out of view as a battle starts are back where they stood when it ends (#596)") {
+  scene::World world;
+  Field field{world, originalRules()};
+  MapDocument map = roomMap("room");
+  const std::size_t beaten = addNpc(map, 600.0F, 0.0F, 5);
+  const std::size_t unseen = addNpc(map, -600.0F, 0.0F, 6);
+  const std::size_t dismissed = addNpc(map, 0.0F, 600.0F, 7);
+  field.enterMapAt(map, at(0.0F, 0.0F, 0.0F));
+  for (const std::size_t slot : {beaten, unseen, dismissed}) {
+    REQUIRE(spawnNpc(field, slot));
+  }
+  auto& npcs = field.npcs();
+  const glm::vec3 walkedTo{-450.0F, 0.0F, 120.0F};
+  placeAt(world, *npcs.roster().entityAt(unseen), walkedTo.x, walkedTo.z);
+  npcs.roster().findSlot(unseen)->activeSection = 3;
+
+  CHECK(npcs.absences().takeOffUntilReload(unseen, dwe::game::field::NpcAbsence::Unseen));
+  CHECK_FALSE(npcs.absences().takeOffUntilReload(unseen, dwe::game::field::NpcAbsence::Unseen));
+  CHECK(npcs.absences().takeOffUntilReload(dismissed, dwe::game::field::NpcAbsence::Unseen));
+  CHECK_FALSE(npcs.roster().positionAt(unseen).has_value());
+  CHECK(npcs.absences().takeOffUntilReload(beaten, dwe::game::field::NpcAbsence::Beaten));
+  // The story takes one off for good before the battle ends.
+  CHECK_FALSE(npcs.absences().unload(7));
+
+  CHECK(npcs.absences().returnUnseen() == 1);
+  CHECK(npcs.roster().positionAt(unseen) == std::optional{walkedTo});
+  CHECK(npcs.roster().findSlot(unseen)->activeSection == 3);
+  CHECK_FALSE(npcs.roster().positionAt(beaten).has_value());
+  CHECK_FALSE(npcs.roster().positionAt(dismissed).has_value());
+  CHECK(std::ranges::equal(npcs.absences().goneUntilReload(),
+                           std::vector<std::size_t>{beaten, dismissed}));
+  CHECK(npcs.absences().returnUnseen() == 0);
+}
+
 TEST_CASE("an NPC a loaded save keeps off comes back when the story names it (#576)") {
   scene::World world;
   Field field{world, originalRules()};

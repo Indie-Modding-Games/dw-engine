@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Adds computers to a published release (release.yml's publish-mac, promote.yml): signs their
+# Adds computers to a published release (release.yml's publish-mac, intel-mac.yml): signs their
 # files and writes the release's game-manifest.json and latest.json with them added, in <dist>,
 # checked; packages/tooling/ci/release_join.py upload then sends them, the
 # game manifest last. A computer the release already names (a re-run after it joined) is left as

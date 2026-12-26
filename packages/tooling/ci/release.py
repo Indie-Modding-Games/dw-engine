@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The release workflows' decisions (.github/workflows/release.yml and promote.yml).
+"""The release workflows' decisions (.github/workflows/release.yml).
 
   version [--count N]       the version of a build of HEAD: <CMakeLists.txt's version>-preview.<N>
                             below 1.0.0 and -release.<N> from it on, N the commits on HEAD (main
@@ -8,7 +8,7 @@
   newer <a> <b>             succeeds when version a is above version b (semver order)
   notes                     the release notes in Spanish, from GitHub's generated notes
 
-docs/modules/apps/launcher.md explains the versions and the channels.
+docs/modules/apps/launcher.md explains the versions.
 """
 
 from __future__ import annotations
@@ -59,13 +59,8 @@ def build_version(cmake_lists: str, count: int) -> str:
     return f"{match.group(1)}-{stage}.{count}"
 
 
-def spanish_notes(kind: str, version: str, commit: str, generated: str, tag: str = "") -> str:
-    if kind == "testing":
-        header = (f"Versión de prueba **{version}** (commit `{commit[:8]}`). Llega a quien tiene el "
-                  "canal «Pruebas» en el launcher.")
-    else:
-        header = (f"Versión estable **{version}**: la versión de prueba {tag}, ya probada, con los "
-                  "mismos archivos. Llega a los dos canales del launcher.")
+def spanish_notes(version: str, commit: str, generated: str) -> str:
+    header = f"Versión **{version}** (commit `{commit[:8]}`)."
     lines = []
     for line in generated.strip().splitlines():
         for english, spanish in NOTES_WORDS:
@@ -93,10 +88,8 @@ def main(argv: list[str]) -> int:
     newer.add_argument("a")
     newer.add_argument("b")
     notes = commands.add_parser("notes")
-    notes.add_argument("--kind", choices=["testing", "stable"], required=True)
     notes.add_argument("--version", required=True)
     notes.add_argument("--commit", required=True)
-    notes.add_argument("--tag", default="")
     notes.add_argument("--generated", type=Path, required=True)
     args = parser.parse_args(argv)
 
@@ -107,7 +100,7 @@ def main(argv: list[str]) -> int:
     if args.command == "newer":
         return 0 if is_newer(args.a, args.b) else 1
     generated = args.generated.read_text(encoding="utf-8")
-    sys.stdout.write(spanish_notes(args.kind, args.version, args.commit, generated, args.tag))
+    sys.stdout.write(spanish_notes(args.version, args.commit, generated))
     return 0
 
 

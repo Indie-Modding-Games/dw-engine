@@ -54,6 +54,12 @@ struct NpcOnMap {
   [[nodiscard]] bool collides() const { return solid && onScreen; }
 };
 
+// An NPC as it stood: where, and how far along its path and its reaction to the player.
+struct NpcSnapshot {
+  NpcOnMap npc;
+  scene::Transform stood;
+};
+
 // The map's NPC records and the NPCs the story put on the map from them, by slot.
 class NpcRoster {
 public:
@@ -67,12 +73,13 @@ public:
   [[nodiscard]] const assets::MapNpc* record(std::size_t slot) const;
 
   // Puts the record's NPC on the map at its place, replacing the one in that slot. False, and
-  // nothing changes, when the record is of another species or there is no such record.
-  bool spawn(const NpcSpawn& spawn);
+  // nothing changes, when the record is of another species or there is no such record. With a
+  // snapshot it stands as it did then.
+  bool spawn(const NpcSpawn& spawn, const NpcSnapshot* as = nullptr);
   // Takes an NPC off the map (scriptUnloadEntity). False when no NPC has that script id.
   bool unload(std::int32_t scriptId);
-  // Takes the slot's NPC off the map; false when it is not on it.
-  bool unloadAt(std::size_t slot);
+  // Takes the slot's NPC off the map and tells how it stood; false when it is not on it.
+  bool unloadAt(std::size_t slot, NpcSnapshot* stood = nullptr);
 
   // The entity of an NPC on the map, by script id (script_value.c: scriptIdToEntityId).
   [[nodiscard]] std::optional<scene::Entity> entityOf(std::int32_t scriptId) const;

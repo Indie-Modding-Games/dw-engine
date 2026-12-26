@@ -2,26 +2,46 @@
 #include <NpcAbsences.hpp>
 
 #include <algorithm>
+#include <utility>
 
 namespace dwe::game::field {
 
 bool NpcAbsences::takeOffUntilReload(std::size_t slot, NpcAbsence why) {
-  if (!roster_->unloadAt(slot)) {
+  NpcSnapshot stood;
+  if (!roster_->unloadAt(slot, &stood)) {
     return false;
   }
   if (!std::ranges::contains(gone_, slot)) {
     gone_.insert(std::ranges::upper_bound(gone_, slot), slot);
   }
-  if (why == NpcAbsence::Beaten) {
-    beaten_.push_back(slot);
+  why_.insert_or_assign(slot, why);
+  if (why == NpcAbsence::Unseen) {
+    unseen_.push_back(stood);
   }
   return true;
 }
 
+std::size_t NpcAbsences::returnUnseen() {
+  std::size_t back = 0;
+  for (const NpcSnapshot& stood : std::exchange(unseen_, {})) {
+    const std::size_t slot = stood.npc.slot;
+    const auto spawn = spawns_.find(slot);
+    if (!std::ranges::contains(gone_, slot) || spawn == spawns_.end() ||
+        !roster_->spawn(spawn->second, &stood)) {
+      continue;
+    }
+    arrived(slot);
+    ++back;
+  }
+  if (back > 0) {
+    scripts_->noteArrival();
+  }
+  return back;
+}
+
 void NpcAbsences::arrived(std::size_t slot) {
   std::erase(gone_, slot);
-  std::erase(keptOff_, slot);
-  std::erase(beaten_, slot);
+  why_.erase(slot);
 }
 
 bool NpcAbsences::unload(std::int32_t scriptId) {
@@ -63,7 +83,7 @@ std::optional<NpcSpawn> NpcAbsences::returning(std::int32_t scriptId, bool beate
     const assets::MapNpc* record = roster_->record(slot);
     const auto spawn = spawns_.find(slot);
     if (record != nullptr && record->scriptId == scriptId && spawn != spawns_.end() &&
-        (beatenToo || !std::ranges::contains(beaten_, slot))) {
+        (beatenToo || why_.at(slot) != NpcAbsence::Beaten)) {
       return spawn->second;
     }
   }
@@ -81,9 +101,7 @@ void NpcAbsences::keepOffUntilReload(std::span<const std::size_t> slots) {
     if (!std::ranges::contains(gone_, slot)) {
       gone_.insert(std::ranges::upper_bound(gone_, slot), slot);
     }
-    if (!std::ranges::contains(keptOff_, slot)) {
-      keptOff_.push_back(slot);
-    }
+    why_.insert_or_assign(slot, NpcAbsence::Saved);
   }
 }
 

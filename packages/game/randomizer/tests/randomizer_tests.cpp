@@ -95,7 +95,7 @@ TEST_CASE("an inactive run changes nothing") {
   CHECK_FALSE(randomizer.learnChance());
   CHECK_FALSE(randomizer.enemy("trop02", 1, Champions));
   CHECK_FALSE(randomizer.fieldItem("trop02", "10,12", "medicine", Items));
-  CHECK_FALSE(randomizer.drop("greymon", "medicine", Items));
+  CHECK_FALSE(randomizer.drop("medicine", 1, Items));
 }
 
 TEST_CASE("the same seed gives the same picks and another seed other ones") {
@@ -145,11 +145,23 @@ TEST_CASE("only the listed wild slots get another enemy") {
   CHECK_FALSE(randomizer.enemy("miha01", 1, Champions).has_value());
 }
 
+TEST_CASE("an enemy's drop changes from battle to battle") {
+  const Randomizer randomizer{chaos(Seed), rules()};
+  std::set<std::string> dropped;
+  for (std::uint64_t roll = 0; roll < 200; ++roll) {
+    const auto item = randomizer.drop("medicine", roll, Items);
+    REQUIRE(item.has_value());
+    CHECK(randomizer.drop("medicine", roll, Items) == item);
+    dropped.insert(*item);
+  }
+  CHECK(dropped.size() > 3);
+}
+
 TEST_CASE("kept items stay where they are and never come elsewhere") {
   const Randomizer randomizer{chaos(Seed), rules()};
   CHECK_FALSE(randomizer.fieldItem("mans01", "chest200", "mansion_key", Items));
   CHECK_FALSE(randomizer.fieldItem("trop02", "4,4", "meat", Items));
-  CHECK_FALSE(randomizer.drop("greymon", "mansion_key", Items));
+  CHECK_FALSE(randomizer.drop("mansion_key", 1, Items));
   for (int spot = 0; spot < 200; ++spot) {
     const auto picked = randomizer.fieldItem("trop02", std::to_string(spot), "medicine", Items);
     REQUIRE(picked.has_value());
