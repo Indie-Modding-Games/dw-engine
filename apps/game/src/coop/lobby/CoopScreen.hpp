@@ -2,7 +2,6 @@
 
 #include <CoopLink.hpp>
 #include <Ui.hpp>
-#include <VirtualFileSystem.hpp>
 
 #include <functional>
 #include <memory>
@@ -14,8 +13,13 @@
 #include "coop/lobby/CoopLobbyGuest.hpp"
 #include "coop/lobby/CoopLobbyHost.hpp"
 #include "coop/lobby/CoopLobbyRoom.hpp"
+#include "coop/lobby/CoopLobbySpecies.hpp"
 #include "coop/lobby/CoopLobbyState.hpp"
 #include "options.hpp"
+
+namespace dwe::assets {
+class VirtualFileSystem;
+} // namespace dwe::assets
 
 namespace dwe::app {
 
@@ -44,7 +48,6 @@ public:
   void tick(double nowSeconds);
   [[nodiscard]] bool active() const { return state_.active; }
   [[nodiscard]] bool isHost() const { return state_.isHost; }
-  [[nodiscard]] bool connected() const { return state_.connection.connected(); }
   [[nodiscard]] CoopConnection& connection() { return state_.connection; }
   void reportError(std::string message);
   // The rooms screen's steps (OnlineCoopRoom: CoopRoomBackend): the same as the coop_* commands,
@@ -57,6 +60,7 @@ public:
   [[nodiscard]] CoopLobbyGuest guest() { return CoopLobbyGuest{state_}; }
   [[nodiscard]] CoopLobbyRoom lobby() const { return CoopLobbyRoom{state_}; }
   [[nodiscard]] CoopRoomOptions options() { return CoopRoomOptions{state_}; }
+  [[nodiscard]] CoopLobbySpecies species() { return CoopLobbySpecies{state_}; }
 
 private:
   CoopScreen(ui::Ui& ui, modules::EventBus& events, const assets::VirtualFileSystem& files,

@@ -288,6 +288,19 @@ void takePileAsk(CoopHostWorldState& s, CoopWorldView& view, coop::PlayerId from
   tellPiles(s, view, ask.mapId, share);
 }
 
+// A guest whose partner fights apart beat them in its own game.
+void takeGoneNpcs(CoopHostWorldState& s, const CoopWorldView& view) {
+  for (const coop::NpcsGone& gone : std::exchange(s.asks.gone, {})) {
+    if (view.npcs == nullptr || !view.settled || gone.mapId != view.mapId) {
+      continue;
+    }
+    for (const std::int16_t slot : gone.slots) {
+      static_cast<void>(view.npcs->absences().takeOffUntilReload(static_cast<std::size_t>(slot),
+                                                                 game::field::NpcAbsence::Beaten));
+    }
+  }
+}
+
 // In arrival order, each once.
 void takePileAsks(CoopHostWorldState& s, CoopWorldView& view, CoopWorldShare& share) {
   for (auto& [from, ask] : std::exchange(s.asks.piles, {})) {
@@ -412,6 +425,7 @@ CoopWorldShare shareHostWorld(CoopHostWorldState& s, CoopWorldView& view) {
     (void)followChestTriggers(*view.items, story);
   }
   takePileAsks(s, view, share);
+  takeGoneNpcs(s, view);
   syncNewcomers(s, view, newMap, share);
   tellGround(s, view, share);
   if (s.authority.roam() == coop::CoopRoam::Free) {

@@ -16,6 +16,7 @@
 #include "coop/world/CoopSync.hpp"
 #include "core/ui/PlayerName.hpp"
 #include "net/CoopNames.hpp"
+#include "net/CoopSpeciesSync.hpp"
 #include "play/session/PlaySession.hpp"
 
 namespace dwe::app {
@@ -32,6 +33,9 @@ void CoopPeerSync::tick() {
   }
   clearAfterGame(play);
   join(play, guestsIn);
+  if (play != nullptr && !ctx_.state.peers.empty()) {
+    drawStandIns(ctx_, *play);
+  }
   shareName(play, guestsIn);
   refreshNames(guestsIn);
   attachGuests(play);
@@ -40,7 +44,7 @@ void CoopPeerSync::tick() {
 
 bool CoopPeerSync::gone(const CoopPeer& peer, const PlaySession* play,
                         const Guests& guestsIn) const {
-  if (play == nullptr || !ctx_.lobby.connected()) {
+  if (play == nullptr || !ctx_.lobby.connection().connected()) {
     return true;
   }
   if (!ctx_.lobby.isHost()) {
@@ -126,6 +130,7 @@ void CoopPeerSync::endLinks(PlaySession* play) {
     play->scene().field().stage().riders().clear();
     play->setCoopMapGate({});
     play->gameSession().world().setRoamsFree(false);
+    dropStandIns(*play);
   }
   ctx_.whereabouts.reset();
   ctx_.state.nameSent.clear();
@@ -144,7 +149,7 @@ void CoopPeerSync::endLinks(PlaySession* play) {
   core::logInfo("coop: the link or the game ended, the gameplay bridges were dropped");
   // A co-op game that ended (back to the title) ends its room: the others hear it leave
   // instead of waiting on a game that is gone.
-  if (play == nullptr && ctx_.lobby.connected()) {
+  if (play == nullptr && ctx_.lobby.connection().connected()) {
     core::logInfo("coop: the co-op game ended, leaving the room");
     ctx_.lobby.leave();
   }
@@ -169,9 +174,10 @@ void CoopPeerSync::join(PlaySession* play, const Guests& guestsIn) {
   // Only a game the room started joins it: a single-player game loaded while a room is still
   // open stays single-player (multiplayer.md, "Saves in co-op").
   const net::Millis joinedAt{static_cast<std::int64_t>(ctx_.platform.nowSeconds() * 1000.0)};
-  if (play != nullptr && play->coopGame() && ctx_.lobby.connected() && ctx_.lobby.isHost()) {
+  if (play != nullptr && play->coopGame() && ctx_.lobby.connection().connected() &&
+      ctx_.lobby.isHost()) {
     hostJoins(play, guestsIn, joinedAt);
-  } else if (play != nullptr && play->coopGame() && ctx_.lobby.connected() &&
+  } else if (play != nullptr && play->coopGame() && ctx_.lobby.connection().connected() &&
              ctx_.state.peers.empty() && ctx_.lobby.connection().link() != nullptr) {
     guestJoins(play);
   }
@@ -354,7 +360,7 @@ std::string CoopPeerSync::ownName(PlaySession* play) const {
 
 void CoopPeerSync::shareName(PlaySession* play, const Guests& guestsIn) {
   if (ctx_.online.profile().named() || play == nullptr || !play->coopGame() ||
-      !ctx_.lobby.connected()) {
+      !ctx_.lobby.connection().connected()) {
     return;
   }
   const std::string name = ownName(play);
@@ -403,6 +409,11 @@ void CoopPeerSync::poll(PlaySession* play) {
   ctx_.state.now = net::Millis{static_cast<std::int64_t>(ctx_.platform.nowSeconds() * 1000.0)};
   for (CoopPeer& peer : ctx_.state.peers) {
     peer.bridge->poll(ctx_.state.now);
+    // Before the world's: a partner's new species is known when its form comes.
+    for (const game::coop::Message& message :
+         peer.bridge->drain(game::coop::MessageFeature::Species)) {
+      ctx_.lobby.species().receive(peer.id, message);
+    }
     for (const game::coop::Message& message :
          peer.bridge->drain(game::coop::MessageFeature::World)) {
       if (ctx_.state.hostWorld) {
@@ -412,6 +423,7 @@ void CoopPeerSync::poll(PlaySession* play) {
       }
     }
   }
+  ctx_.lobby.species().flush();
   // A guest whose host went quiet (a long load there) says it waits for it, not a frozen
   // screen.
   if (play != nullptr && !ctx_.lobby.isHost() && !ctx_.state.peers.empty() &&

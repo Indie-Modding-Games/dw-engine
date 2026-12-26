@@ -43,6 +43,25 @@ inline constexpr std::string_view NpcCharacter = "models/partner";
 // Changes a map's NPCs as it loads, before the field places them (a randomized run's enemies).
 using MapNpcsHook = std::function<void(std::string_view map, std::span<assets::MapNpc> npcs)>;
 
+// The species another one is seen as.
+struct SpeciesLooks {
+  // Unset, each species draws as itself; a form with no model as its origin.
+  std::function<std::string(std::string_view)> drawn;
+  // The one in place of a species this game does not have; nothing for any other.
+  std::function<std::optional<std::string>(std::string_view)> standIn;
+
+  // The species itself, or its stand-in.
+  [[nodiscard]] std::string shownOf(std::string_view species) const {
+    const auto other = standIn ? standIn(species) : std::nullopt;
+    return other.value_or(std::string{species});
+  }
+  // The species whose model it is drawn with.
+  [[nodiscard]] std::string drawnOf(std::string_view species) const {
+    const std::string shown = shownOf(species);
+    return drawn ? drawn(shown) : shown;
+  }
+};
+
 struct SpeciesModelsState {
   // The field rules' partner mover, for a partner loaded again with another species' model.
   game::field::MoverRules partnerMover;
@@ -52,7 +71,7 @@ struct SpeciesModelsState {
   // the pack has none or they do not read.
   std::optional<std::optional<assets::PartnerClipBook>> partnerClipBook;
   std::function<float(std::string_view)> speciesScale;
-  std::function<std::string(std::string_view)> drawnSpecies;
+  SpeciesLooks looks;
   MapNpcsHook mapNpcs;
   // The partner species' size (attachSpeciesScale), times the scenes' partnerScale.
   float partnerSpeciesScale = 1.0F;
@@ -80,8 +99,9 @@ public:
   // that evolves in battle, and back); nothing changes if it is drawn so already.
   core::Result<void> showNpcSpecies(std::int32_t npc, std::string_view species);
   [[nodiscard]] std::string drawnSpeciesOf(std::string_view species) const {
-    return state_.drawnSpecies ? state_.drawnSpecies(species) : std::string{species};
+    return state_.looks.drawnOf(species);
   }
+  [[nodiscard]] SpeciesLooks& looks() const { return state_.looks; }
   // The radius of a species in the species table, 0 when unknown: it sizes the partner on the field
   // (showPartnerSpecies). Without it the field keeps the radius of field/rules.
   void attachSpeciesRadius(std::function<float(std::string_view)> radius) {
@@ -89,10 +109,6 @@ public:
   }
   void attachSpeciesClips(std::function<ClipStandIns(std::string_view)> clips) {
     state_.speciesClips = std::move(clips);
-  }
-  // Unset, each species draws as itself; a form with no model (WereGarurumon) as its origin.
-  void attachDrawnSpecies(std::function<std::string(std::string_view)> drawn) {
-    state_.drawnSpecies = std::move(drawn);
   }
   // The size a species' partner is drawn at in the field, 1 for the original's (a ruleset's species
   // patches: field_scale); its radius scales with it.

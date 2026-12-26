@@ -87,6 +87,21 @@ void NpcEngagements::update(std::span<const MapPresence> guests, net::Millis now
   });
 }
 
+std::vector<std::size_t> NpcEngagements::slotsOn(std::string_view mapId) const {
+  std::vector<std::size_t> slots;
+  for (const Engagement& engagement : engagements_) {
+    if (engagement.mapId != mapId) {
+      continue;
+    }
+    for (const std::int16_t slot : engagement.slots) {
+      if (slot >= 0) {
+        slots.push_back(static_cast<std::size_t>(slot));
+      }
+    }
+  }
+  return slots;
+}
+
 void NpcEngagements::leave(PlayerId id) {
   std::erase_if(engagements_, [id](const Engagement& engagement) { return engagement.by == id; });
 }

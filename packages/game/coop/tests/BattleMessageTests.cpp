@@ -122,7 +122,7 @@ TEST_CASE("cooperative battle messages reject what the battle cannot be") {
               battleOrderValue(0, static_cast<std::int32_t>(MaxBattleFighters) + 1)));
   rejects(BattleRefused{.ask = 0});
   // A refusal past the reasons this protocol knows.
-  auto refusal = encode(Message{BattleRefused{.ask = 1, .reason = BattleRefusal::PartnerDying}});
+  auto refusal = encode(Message{BattleRefused{.ask = 1, .reason = BattleRefusal::Apart}});
   ++refusal.back();
   CHECK_FALSE(decode(refusal));
   // An unknown action kind on the wire.

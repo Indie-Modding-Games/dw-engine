@@ -9,6 +9,7 @@
 #include <FieldParts.hpp>
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
+#include <OnlineContent.hpp>
 #include <RhiDevice.hpp>
 #include <Ruleset.hpp>
 #include <SessionFieldFacts.hpp>
@@ -241,8 +242,11 @@ void wireScreens(PlayParts& parts) {
     parts.scenes.storyScenes.attachNaming(parts.scenes.namingBox.get(), &session);
   }
   // A loaded game's partner may be another species than the game pack's partner model.
+  // The others of a co-op game may not have this player's installed species.
+  const std::vector<std::string> notWild =
+      parts.coop.coopGame ? session::installedSpecies(core.files) : std::vector<std::string>{};
   parts.core.species.attachTo(*parts.core.scene, parts.core.game.systems.raising.evolution,
-                              parts.core.game.systems.world.climate,
+                              parts.core.game.systems.world.climate, notWild,
                               parts.core.composition.modules().report);
   if (auto shown = parts.core.scene->parts().actors.speciesModels.showPartnerSpecies(
           session.care().partnerView().species);
@@ -333,10 +337,10 @@ core::Result<std::unique_ptr<PlaySession>> PlaySession::create(const PlayContext
   }
   (*scene)->parts().look.timeOfDayLight.shareClock(start.coop());
   const bool cleared = start.load.has_value() && session.progress().gameCleared();
-  auto play = std::make_unique<PlaySession>(
-      Key{}, std::make_unique<PlayParts>(context, std::move(*game), std::move(*scene)));
+  auto owned = std::make_unique<PlayParts>(context, std::move(*game), std::move(*scene));
+  owned->coop.coopGame = start.coop();
+  auto play = std::make_unique<PlaySession>(Key{}, std::move(owned));
   PlayParts& parts = *play->owned_;
-  parts.coop.coopGame = start.coop();
   parts.coop.coopGuest = start.coopGuest();
   playing::publishBattleSystem(parts);
   // Co-op (docs/architecture/coop-training.md): one clock for the world, the host's.

@@ -216,6 +216,10 @@ entries:
     value: Text
     summary: "The error in its own words."
   - kind: Setting
+    name: "versus.error_species"
+    value: Text
+    summary: "The name of the installed species the error is about, or empty."
+  - kind: Setting
     name: "versus.show"
     value: Text
     summary: "What the arena shows: banner, fight, ending, score or nothing; not present without an arena."
@@ -329,9 +333,9 @@ entries:
   - kind: Query
     name: "versus.error"
     value: Table
-    fields: [key:key, detail:text]
+    fields: [key:key, detail:text, species:text]
     signature: "(): table"
-    summary: "Why it stopped: key (text key) and detail."
+    summary: "Why it stopped: key (text key), detail and species (the name of the installed species it is about, or empty)."
   - kind: Action
     name: "versus.step"
     value: Boolean

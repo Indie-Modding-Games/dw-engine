@@ -170,13 +170,12 @@ void shareGoneNpcs(CoopGuestWorldState& s, CoopWorldView& view, CoopWorldShare& 
     lead.fought.clear();
   }
   takeGoneNpcs(s, view);
-  // This game's battles on a map the host is not on: the others there take those NPCs off too.
-  const bool tell = !rosterHostOn(s, view.mapId);
+  // This game's own battles: the others there, the host too, take those NPCs off.
   coop::NpcsGone news{.mapId = view.mapId, .slots = {}};
   for (const std::size_t slot : view.npcs->absences().goneUntilReload()) {
     if (!std::in_range<std::int16_t>(slot) ||
         !lead.fought.contains(static_cast<std::int16_t>(slot)) ||
-        !lead.goneKnown.insert(static_cast<std::int16_t>(slot)).second || !tell) {
+        !lead.goneKnown.insert(static_cast<std::int16_t>(slot)).second) {
       continue;
     }
     news.slots.push_back(static_cast<std::int16_t>(slot));

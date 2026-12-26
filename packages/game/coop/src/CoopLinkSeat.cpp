@@ -15,31 +15,19 @@ RejectReason identityMismatch(const Identity& expected, const Identity& actual) 
     return RejectReason::ContentMismatch;
   return RejectReason::None;
 }
-
-RejectReason helloMismatch(const Identity& identity, const std::string& catalogHash,
-                           const Hello& hello) {
-  const RejectReason reason = identityMismatch(identity, hello.identity);
-  if (reason == RejectReason::None && !catalogHash.empty() && !hello.catalogHash.empty() &&
-      catalogHash != hello.catalogHash)
-    return RejectReason::ContentMismatch;
-  return reason;
-}
 } // namespace
 
-LinkSeat::LinkSeat(Identity identity, std::string catalogHash, std::string playerName,
-                   PlayerId guestId)
-    : identity_{std::move(identity)}, catalogHash_{std::move(catalogHash)},
-      playerName_{std::move(playerName)}, guestId_{validGuest(guestId) ? guestId : GuestPlayerId} {}
+LinkSeat::LinkSeat(Identity identity, std::string playerName, PlayerId guestId)
+    : identity_{std::move(identity)}, playerName_{std::move(playerName)},
+      guestId_{validGuest(guestId) ? guestId : GuestPlayerId} {}
 
 Hello LinkSeat::hello(std::uint64_t rejoinKey) const {
-  return Hello{.identity = identity_,
-               .playerName = playerName_,
-               .rejoinKey = rejoinKey,
-               .catalogHash = catalogHash_};
+  return Hello{
+      .identity = identity_, .playerName = playerName_, .rejoinKey = rejoinKey, .catalogHash = {}};
 }
 
 Welcome LinkSeat::welcome(const Hello& hello) {
-  RejectReason reason = helloMismatch(identity_, catalogHash_, hello);
+  RejectReason reason = identityMismatch(identity_, hello.identity);
   if (reason == RejectReason::None && admission_) {
     // The room decides the seat (#356): a returning guest's own, a new one's, or a refusal.
     const Admission admission = admission_(hello);

@@ -2,6 +2,7 @@
 
 #include <BattleEvents.hpp>
 #include <BattleRegistry.hpp>
+#include <ContentPrints.hpp>
 #include <PeerLink.hpp>
 #include <ScreenSettings.hpp>
 #include <SessionVersusSeries.hpp>
@@ -73,6 +74,8 @@ struct VersusFlowDesc {
   // Must outlive the flow and have read the rules (with the ruleset's versus rules).
   const session::BattleAdapter* battles = nullptr;
   game::versus::Identity identity;
+  // This machine's installed species (session::OnlineContent).
+  net::ContentPrints species;
   // The saves to pick partners from, read when the player gets to pick.
   std::function<std::vector<VersusSave>()> saves;
   // A link that makes a room, for the host; one that joins the room with its code, for the guest.

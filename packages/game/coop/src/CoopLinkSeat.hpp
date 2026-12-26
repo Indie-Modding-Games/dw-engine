@@ -17,13 +17,11 @@ struct Admission {
   std::uint64_t seatKey = 0;
 };
 
-// The handshake of a coop link and the seat it gives: who this side says it is (identity, species
-// catalog, name) and, once the host's welcome is in, the players on both ends and the seat's key.
+// The handshake of a coop link and the seat it gives: who this side says it is (identity,
+// name) and, once the host's welcome is in, the players on both ends and the seat's key.
 class LinkSeat {
 public:
-  // `catalogHash`: this side's species catalog (Hello::catalogHash); empty compares with nothing.
-  LinkSeat(Identity identity, std::string catalogHash, std::string playerName,
-           PlayerId guestId = GuestPlayerId);
+  LinkSeat(Identity identity, std::string playerName, PlayerId guestId = GuestPlayerId);
 
   [[nodiscard]] std::optional<PlayerId> remotePlayer() const { return remote_.player; }
   // This side's own player id: the host's, or the one the host's welcome gave this guest.
@@ -56,7 +54,6 @@ protected:
 
 private:
   Identity identity_;
-  std::string catalogHash_;
   // This side's own name, told to the guest (on the host).
   std::string playerName_;
   std::function<Admission(const Hello&)> admission_;

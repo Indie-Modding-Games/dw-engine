@@ -63,10 +63,14 @@ struct SessionsGuestSide {
 // The host and one guest of a room of four.
 class CoopSessions {
 public:
-  CoopSessions();
+  // With the species each player installed.
+  explicit CoopSessions(net::ContentPrints hostSpecies = {}, net::ContentPrints guestSpecies = {});
 
   // The host opens the room, the guest joins with its home save, the host starts: both play.
   void start();
+  // Its two halves: up to the guest being ready, and from the host's save on.
+  void gather();
+  void play();
   // `ticks` frames of both machines: the network, the lobbies, the host's world clock and the
   // bridges.
   void run(int ticks, net::Millis step = net::Millis{10});

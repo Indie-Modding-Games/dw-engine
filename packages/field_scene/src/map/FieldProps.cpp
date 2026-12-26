@@ -39,42 +39,36 @@ void FieldProps::setProps(const assets::AssetId& model, std::vector<glm::mat4> p
 
 void FieldProps::setPosedProps(const assets::AssetId& model, std::vector<PropPlace> places) {
   const auto found = props_.find(model.str());
-  if (found != props_.end()) {
-    found->second.places = std::move(places);
+  if (found == props_.end() && places.empty()) {
     return;
   }
-  if (places.empty()) {
-    return;
+  const bool drawn = !places.empty();
+  props_.insert_or_assign(model.str(), PropSet{.id = model, .places = std::move(places)});
+  if (drawn) {
+    modelOf(model);
   }
-  PropSet& set = props_[model.str()];
-  set.places = std::move(places);
-  auto data = assets::loadModel(*core_.files, model);
-  if (!data) {
-    core::logWarning(
-        "{}", core::formatMessage(messages::PropModelMissing, model.str(), data.error().message));
-    return;
-  }
-  auto handle = core_.models->add(*data);
-  if (!handle) {
-    core::logWarning(
-        "{}", core::formatMessage(messages::PropModelMissing, model.str(), handle.error().message));
-    return;
-  }
-  set.model = *handle;
-  set.crown = crownOf(*data);
+}
+
+const PropModel& FieldProps::modelOf(const assets::AssetId& id) {
+  return models_.of(*core_.files, id, core_.map.renewed,
+                    [this](const assets::ModelData& data) { return core_.models->add(data); });
 }
 
 std::optional<std::array<glm::vec3, 4>> FieldProps::topOf(const std::string& model,
                                                           glm::vec3 at) const {
   constexpr float SamePlace = 1.0F;
   const auto found = props_.find(model);
-  if (found == props_.end() || !found->second.crown) {
+  if (found == props_.end()) {
+    return std::nullopt;
+  }
+  const PropModel* shown = models_.find(*core_.files, found->second.id, core_.map.renewed);
+  if (shown == nullptr || !shown->crown) {
     return std::nullopt;
   }
   for (const PropPlace& place : found->second.places) {
     const glm::vec4 stands = place.world[3];
     if (std::abs(stands.x - at.x) < SamePlace && std::abs(stands.z - at.z) < SamePlace) {
-      return found->second.crown->topAt(place.world);
+      return shown->crown->topAt(place.world);
     }
   }
   return std::nullopt;
@@ -131,13 +125,17 @@ void FieldProps::replaceProps(std::vector<std::string>& last, PlacesByModel show
 }
 
 void FieldProps::submitProps() {
-  for (const auto& [id, set] : props_) {
-    if (!set.model) {
+  for (const auto& [name, set] : props_) {
+    if (set.places.empty()) {
+      continue;
+    }
+    const PropModel& model = modelOf(set.id);
+    if (!model.handle) {
       continue;
     }
     for (const PropPlace& place : set.places) {
       const GroundTint ground = groundTint(core_, glm::vec3{place.world[3]});
-      core_.models->submit({.model = *set.model,
+      core_.models->submit({.model = *model.handle,
                             .world = place.world,
                             .joints = place.joints,
                             .tint = place.tint * timeOfDayLight_.sceneryTint() * ground.tint,
@@ -150,11 +148,15 @@ void FieldProps::submitProps() {
 void FieldProps::submitStageProps() {
   for (const std::string& shown : core_.stage.shownProps) {
     const auto found = props_.find(shown);
-    if (found == props_.end() || !found->second.model) {
+    if (found == props_.end() || found->second.places.empty()) {
+      continue;
+    }
+    const PropModel& model = modelOf(found->second.id);
+    if (!model.handle) {
       continue;
     }
     for (const PropPlace& place : found->second.places) {
-      core_.models->submit({.model = *found->second.model,
+      core_.models->submit({.model = *model.handle,
                             .world = place.world,
                             .joints = place.joints,
                             .tint = place.tint,

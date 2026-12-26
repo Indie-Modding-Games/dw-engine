@@ -216,6 +216,43 @@ dependencies:
       "packs/art/map/town/data.yaml: a map art pack holds only the maps' backgrounds"));
 }
 
+TEST_CASE("dwx validate takes a map art pack's models that load and stand for one of the game") {
+  MemoryFileSystem files;
+  addSchemas(files);
+  addBasePack(files);
+  files.addFile("content/base/model/room/box.glb", dwe::dwx::testing::clipModel(4));
+  files.addFile("packs/art/pack.yaml", R"(id: art
+version: 1.0.0
+layer: mods
+api: "1.x"
+name: Art
+style: map_art
+dependencies:
+  - id: base
+    min_version: 1.0.0
+)");
+  const auto with = [&](std::string_view path, const std::vector<std::byte>& model) {
+    files.addFile(std::filesystem::path{path}, model);
+    return validateOverBase(files, "packs/art");
+  };
+  const auto good = with("packs/art/model/room/box.glb", dwe::dwx::testing::clipModel(4));
+  CHECK_MESSAGE(textOf(good).empty(), textOf(good));
+  CHECK(good.warnings.empty());
+
+  dwe::assets::testing::GlbBuilder jointed;
+  const auto posed = with("packs/art/model/room/box.glb",
+                          jointed.build(R"({"nodes":[{"name":"lid"}],"skins":[{"joints":[0]}]})"));
+  CHECK_MESSAGE(textOf(posed).empty(), textOf(posed));
+  REQUIRE(posed.warnings.size() == 1);
+  CHECK(posed.warnings[0].message.contains("1 joints, but the game's has 0"));
+
+  CHECK(textOf(with("packs/art/model/room/box.glb", {std::byte{1}}))
+            .contains("packs/art/model/room/box.glb: cannot be read"));
+  (void)with("packs/art/model/room/box.glb", dwe::dwx::testing::clipModel(4));
+  CHECK(textOf(with("packs/art/model/room/chair.glb", dwe::dwx::testing::clipModel(4)))
+            .contains("the game has no model model/room/chair"));
+}
+
 TEST_CASE("dwx validate opens the layers of a map art pack and tells the sprites they leave out") {
   MemoryFileSystem files;
   addSchemas(files);

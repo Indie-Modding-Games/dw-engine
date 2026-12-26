@@ -28,14 +28,11 @@ class CoopLink : private LinkSeat, private LinkStatus {
 public:
   // `playerName`: the host's name (its online profile), told to the guest in the welcome.
   // `guestId`: the player id the host's registry gives the guest on this link (one link per guest).
-  // `catalogHash`: this side's species catalog (Hello::catalogHash); empty compares with nothing.
   static CoopLink host(net::PeerLink& link, Identity identity, std::string playerName = {},
-                       LinkTimeouts timeouts = {}, PlayerId guestId = GuestPlayerId,
-                       std::string catalogHash = {});
+                       LinkTimeouts timeouts = {}, PlayerId guestId = GuestPlayerId);
   // `rejoinKey`: the seat key of the room the guest dropped from, when it comes back (0: new).
   static CoopLink guest(net::PeerLink& link, Identity identity, std::string playerName,
-                        LinkTimeouts timeouts = {}, std::uint64_t rejoinKey = 0,
-                        std::string catalogHash = {});
+                        LinkTimeouts timeouts = {}, std::uint64_t rejoinKey = 0);
 
   void poll(net::Millis now);
   using LinkSeat::admit;

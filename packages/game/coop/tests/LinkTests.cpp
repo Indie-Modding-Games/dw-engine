@@ -234,21 +234,6 @@ TEST_CASE("cooperative link rejects incompatible game content") {
   CHECK(guest.failure() == LinkFailure::ContentMismatch);
 }
 
-TEST_CASE("cooperative link rejects another species catalog and lets an unknown one in") {
-  const auto handshake = [](std::string hostCatalog, std::string guestCatalog) {
-    net::LoopbackNetwork network({});
-    CoopLink host = CoopLink::host(network.link(0), pairIdentity(), {}, {}, GuestPlayerId,
-                                   std::move(hostCatalog));
-    CoopLink guest =
-        CoopLink::guest(network.link(1), pairIdentity(), "Guest", {}, 0, std::move(guestCatalog));
-    pollHandshake(network, host, guest);
-    return guest.failure();
-  };
-  CHECK(handshake("catalog-a", "catalog-b") == LinkFailure::ContentMismatch);
-  CHECK(handshake("catalog-a", "catalog-a") == LinkFailure::None);
-  CHECK(handshake("catalog-a", "") == LinkFailure::None);
-}
-
 TEST_CASE("cooperative handshake and silence timeouts end the link") {
   {
     net::LoopbackNetwork network({});

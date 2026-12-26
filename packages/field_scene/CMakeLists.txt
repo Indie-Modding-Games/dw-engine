@@ -1,3 +1,5 @@
+find_package(lodepng CONFIG REQUIRED)
+
 # The field's drawn scene (FieldFeature, FieldScene and its parts) and the drawing value types the game's other
 # scenes share with it (ScenePrims, FighterFigure, EvolutionEffects, GraphicsOptions...). It fills the ports of
 # packages/features/field and draws through render and rhi, so it sits in the apps layer, under apps/game.
@@ -75,6 +77,7 @@ dwe_add_module(field_scene
         src/map/MapPreviewer.cpp
         src/map/MapReadAhead.cpp
         src/map/PropCrown.cpp
+        src/map/PropModels.cpp
         src/scene/FieldAdapters.cpp
         src/scene/FieldDrawers.cpp
         src/scene/FieldQueriesView.cpp
@@ -99,6 +102,7 @@ dwe_add_module(field_scene
         src/weather/WeatherShelter.cpp
     DEPS core platform rhi render animation assets species localization scene signs ui ruleset ui_contract field partner
          battle weather story session screens field_feature
+    TEST_LIBS lodepng
     NESTED_TESTS)
 
 dwe_add_shaders(dwe_field_scene FILES shaders/scene_prims.slang shaders/weather.slang)

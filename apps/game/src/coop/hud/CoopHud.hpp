@@ -70,6 +70,10 @@ inline constexpr std::string_view CoopWentHomeText = "online.coop.went_home";
 inline constexpr std::string_view CoopHomeFailedText = "online.coop.home_failed";
 inline constexpr std::string_view CoopCameHomeText = "online.coop.came_home";
 inline constexpr double CoopFieldNoticeSeconds = 8.0;
+// An installed species in play that some player lacks, or has another version of: {name} is it.
+inline constexpr std::string_view CoopSpeciesMissingText = "online.coop.species_missing";
+inline constexpr std::string_view CoopSpeciesDiffersText = "online.coop.species_differs";
+inline constexpr std::string_view CoopSpeciesWildText = "online.coop.species_wild";
 inline constexpr std::string_view CoopGuestOtherVariantText = "online.coop.guest_other_variant";
 inline constexpr std::string_view CoopPlayerOtherVariantText = "online.coop.player_other_variant";
 inline constexpr std::string_view CoopGuestOtherVariantKeptText =

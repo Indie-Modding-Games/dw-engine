@@ -134,19 +134,31 @@ net::Bytes lobbyBefore(std::size_t version) {
 
 } // namespace
 
-TEST_CASE("the co-op messages are byte for byte what protocol 27 wrote, and read back") {
+TEST_CASE("the co-op messages are byte for byte what protocol 28 wrote, and read back") {
   checkRelease<coop::MessageTraits>(
-      "coop-v27.txt", coop::samples::sampleMessages(),
+      "coop-v28.txt", coop::samples::sampleMessages(),
       [](const auto& m) { return coop::encode(m); }, [](auto bytes) { return coop::decode(bytes); },
       [](const coop::Message& message) { return message; }, true);
 }
 
-TEST_CASE("the versus messages are byte for byte what protocol 3 wrote, and read back") {
+TEST_CASE("the versus messages are byte for byte what protocol 4 wrote, and read back") {
   checkRelease<versus::MessageTraits>(
-      "versus-v3.txt", versus::samples::sampleMessages(),
+      "versus-v4.txt", versus::samples::sampleMessages(),
       [](const auto& m) { return versus::encode(m); },
       [](auto bytes) { return versus::decode(bytes); },
-      [](const versus::Message& message) { return message; }, false);
+      [](const versus::Message& message) { return message; }, true);
+}
+
+TEST_CASE("a protocol 3 versus game's hello and leave still read, to tell it why it cannot play") {
+  for (const Golden& old : goldens("versus-v3.txt")) {
+    if (old.name != "Hello" && old.name != "Leave") {
+      continue;
+    }
+    CAPTURE(old.name);
+    const auto decoded = versus::decode(old.bytes);
+    REQUIRE(decoded);
+    CHECK(decoded->has_value());
+  }
 }
 
 TEST_CASE("an older peer's handshake reads with the defaults of what it leaves out") {

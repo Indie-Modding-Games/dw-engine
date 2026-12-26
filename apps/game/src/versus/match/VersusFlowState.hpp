@@ -59,6 +59,14 @@ struct VersusMenu {
   std::vector<std::int32_t> picks;
 };
 
+// Why a series ended early: its text key, what the log says of it and the name of the species it
+// is about, if any.
+struct VersusError {
+  std::string key;
+  std::string detail;
+  std::string species;
+};
+
 // What VersusFlow keeps (VersusFlow.cpp and the VersusFlow*.cpp beside it).
 struct VersusFlowState {
   explicit VersusFlowState(VersusFlowDesc flowDesc) : desc{std::move(flowDesc)} {}
@@ -89,8 +97,7 @@ struct VersusFlowState {
   bool scoring = false;
   // The last lines of what happened in the battle.
   std::deque<VersusLogLine> log;
-  std::string errorKey;
-  std::string errorDetail;
+  VersusError error;
 };
 
 namespace versus_flow {

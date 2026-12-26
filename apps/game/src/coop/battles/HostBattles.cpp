@@ -32,6 +32,10 @@ namespace coop = game::coop;
 
 constexpr std::uint64_t FrameTicks = 3;
 
+BattleOffers offersOf(const HostBattleState& s, const PlaySession& play) {
+  return {s.referee, play, s.here, s.sessionLevel, s.apart.players};
+}
+
 } // namespace
 
 void HostBattles::tick(const BattleTick& tick) {
@@ -46,14 +50,19 @@ void HostBattles::tick(const BattleTick& tick) {
        std::vector<coop::BattleReferee::WaitingAsk>{s.referee.waiting()}) {
     answer(s, play, waiting.guest, waiting.ask);
   }
-  const BattleOffers offers{s.referee, play, s.here, s.sessionLevel};
+  const BattleOffers offers = offersOf(s, play);
   offers.seat(play.battleScreen(), coop::HostPlayerId, offers.freeAllies(coop::HostPlayerId));
+}
+
+void HostBattles::setApart(BattlesApart apart) {
+  state_.apart = std::move(apart);
+  state_.apartFights.update(state_.apart.others, state_.apart.now);
 }
 
 bool HostBattles::partnersDying(const PlaySession& play,
                                 std::span<const coop::PlayerId> here) const {
   const HostBattleState& s = state_;
-  return BattleOffers{s.referee, play, here, s.sessionLevel}.partnersDying();
+  return BattleOffers{s.referee, play, here, s.sessionLevel, s.apart.players}.partnersDying();
 }
 
 void receive(HostBattleState& s, PlaySession& play) {
@@ -124,6 +133,8 @@ void HostBattles::reset() {
   s.frames = 0;
   s.duel.reset();
   s.duelEnded.reset();
+  s.apart = {};
+  s.apartFights = {};
 }
 
 void sendTo(HostBattleState& s, coop::PlayerId to, coop::Message message) {
@@ -209,16 +220,22 @@ bool refuses(HostBattleState& s, PlaySession& play, coop::PlayerId from,
   const std::string_view hostMap = field.transition().mapChangePending()
                                        ? std::string_view{}
                                        : std::string_view{field.terrain().mapId()};
+  const bool apart = std::ranges::contains(s.apart.players, from);
   const bool elsewhere = s.engagements != nullptr && !hostMap.empty() && ask.mapId != hostMap;
   const coop::BattleAskVerdict verdict = s.referee.judge(
       ask, {.map = hostMap,
             .guestHere = coopPlayerHere(field, s.here, from),
             .battling = play.battleScreen().active(),
             .held = play.coopBattleBlocked(),
-            .partnerDying = BattleOffers{s.referee, play, s.here, s.sessionLevel}.partnersDying() ||
-                            s.referee.partnerDying(std::array{from}),
+            .partnerDying =
+                offersOf(s, play).partnersDying() || s.referee.partnerDying(std::array{from}),
             .roamsFree = s.engagements != nullptr,
-            .enemiesTaken = elsewhere && s.engagements->taken(from, ask.mapId, ask.enemyNpcs)});
+            .enemiesTaken =
+                (elsewhere ? *s.engagements : s.apartFights).taken(from, ask.mapId, ask.enemyNpcs),
+            .apart = apart});
+  if (verdict.refusal == coop::BattleRefusal::Apart && !ask.enemyNpcs.empty()) {
+    s.apartFights.engage(from, ask.mapId, ask.enemyNpcs);
+  }
   if (elsewhere && verdict.refusal == coop::BattleRefusal::NotHere && !ask.enemyNpcs.empty()) {
     s.engagements->engage(from, ask.mapId, ask.enemyNpcs);
   } else if (elsewhere && verdict.refusal == coop::BattleRefusal::Busy) {
@@ -254,9 +271,11 @@ void startAsked(HostBattleState& s, PlaySession& play, coop::PlayerId from,
   for (const std::int16_t npc : ask.enemyNpcs) {
     npcs.push_back(npc);
   }
-  const BattleOffers offers{s.referee, play, s.here, s.sessionLevel};
-  std::vector<BattleScreen::CoopAlly> allies{
-      {.owner = coop::HostPlayerId, .visitor = std::nullopt}};
+  const BattleOffers offers = offersOf(s, play);
+  std::vector<BattleScreen::CoopAlly> allies;
+  if (!std::ranges::contains(s.apart.players, coop::HostPlayerId)) {
+    allies.push_back({.owner = coop::HostPlayerId, .visitor = std::nullopt});
+  }
   std::ranges::move(offers.freeAllies(from), std::back_inserter(allies));
   BattleScreen& screen = play.battleScreen();
   offers.seat(screen, from, std::move(allies));

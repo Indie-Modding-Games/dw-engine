@@ -11,6 +11,7 @@
 #include <utility>
 
 #include "coop/lobby/CoopGuestProfile.hpp"
+#include "coop/lobby/CoopLobbySpecies.hpp"
 #include "mode_options.hpp"
 
 namespace dwe::app {
@@ -75,11 +76,16 @@ void followLobbyGuests(CoopLobbyState& s) {
   // A guest gone (left, dropped) takes its lobby state with it; a new link for an id is a new
   // guest.
   std::erase_if(s.guests, [&](const auto& entry) {
-    return !inRoom(in, entry.first, entry.second.generation);
+    const bool gone = !inRoom(in, entry.first, entry.second.generation);
+    if (gone) {
+      s.species.leave(entry.first);
+    }
+    return gone;
   });
   for (const CoopConnection::Guest& guest : in) {
     if (!s.guests.contains(guest.id)) {
       s.guests[guest.id].generation = guest.generation;
+      s.species.join(guest.id);
     }
   }
   std::erase_if(s.lobbySent, [&](const auto& entry) {
@@ -195,6 +201,12 @@ core::Result<void> CoopLobbyHost::sendHostStart(std::string_view saveText) {
   const auto in = s_->connection.seating().guests();
   if (!s_->selectingHostStart || !s_->isHost || !lobbyGuestsReady(*s_) || in.empty()) {
     return core::fail("the host cannot start this room yet");
+  }
+  // The guests hear the host's partner before the world that shows it.
+  if (const auto own = extractCoopGuestPartnerProfile(saveText); own) {
+    CoopLobbySpecies species{*s_};
+    species.bring(own->species);
+    species.flush();
   }
   // Every guest gets the host's world.
   for (const CoopConnection::Guest& guest : in) {

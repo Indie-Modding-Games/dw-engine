@@ -27,6 +27,7 @@ bool hostReceives(const Message& message) {
   if (const auto* chunk = std::get_if<ProfileChunk>(&message))
     return chunk->kind == ProfilePayloadKind::GuestSave;
   return holdsAny<Commands, ViewState, PlayerState, Ready, SyncReport, PlayerName>(message) ||
+         holdsAny<SpeciesBrought, SpeciesAnswer>(message) ||
          // What the guest's game changed of the shared world, and its takes (#357).
          holdsAny<WorldAsk, ItemClaim, PileAsk>(message) ||
          holdsAny<BattleAsk, BattleAction, BattleOffer>(message) ||
@@ -46,6 +47,7 @@ bool guestReceives(const Message& message) {
     return chunk->kind == ProfilePayloadKind::HostSave;
   return holdsAny<JoinState, Snapshot, PlayerCorrection, Roster, Lobby, SyncWatch, PlayerName>(
              message) ||
+         holdsAny<SpeciesBrought, SpeciesGaps>(message) ||
          holdsAny<WorldChange, WorldSync, GroundItems, ClaimAnswer, PoopPiles, PileAnswer>(
              message) ||
          // Free roam (#450): the players of a host-less map and a map's live edits.
@@ -90,11 +92,9 @@ CoopLink::CoopLink(net::PeerLink& link, Side side, LinkSeat seat, LinkTimeouts t
 }
 
 CoopLink CoopLink::host(net::PeerLink& link, Identity identity, std::string playerName,
-                        LinkTimeouts timeouts, PlayerId guestId, std::string catalogHash) {
-  return CoopLink{
-      link, Side::Host,
-      LinkSeat{std::move(identity), std::move(catalogHash), std::move(playerName), guestId},
-      timeouts};
+                        LinkTimeouts timeouts, PlayerId guestId) {
+  return CoopLink{link, Side::Host, LinkSeat{std::move(identity), std::move(playerName), guestId},
+                  timeouts};
 }
 
 void CoopLink::assignGuest(PlayerId id) {
@@ -104,9 +104,8 @@ void CoopLink::assignGuest(PlayerId id) {
 }
 
 CoopLink CoopLink::guest(net::PeerLink& link, Identity identity, std::string playerName,
-                         LinkTimeouts timeouts, std::uint64_t rejoinKey, std::string catalogHash) {
-  CoopLink result{link, Side::Guest,
-                  LinkSeat{std::move(identity), std::move(catalogHash), std::move(playerName)},
+                         LinkTimeouts timeouts, std::uint64_t rejoinKey) {
+  CoopLink result{link, Side::Guest, LinkSeat{std::move(identity), std::move(playerName)},
                   timeouts};
   link.send(net::Lane::Reliable, encode(Message{result.hello(rejoinKey)}));
   return result;

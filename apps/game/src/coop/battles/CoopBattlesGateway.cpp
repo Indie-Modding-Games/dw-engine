@@ -48,9 +48,9 @@ void CoopBattlesGateway::runHere(PlaySession& play, std::span<const CoopBattlePe
   if (play.takeHeldCoopBattle()) {
     events_->publish(CoopBattleNoticed{.text = CoopBattleWaitsRebirthText});
   }
-  play.leaveFightersBe({});
   guest_.dropWhenAlone(play);
   host_.tick({.play = play, .peers = peers, .here = here, .tick = ticks_});
+  play.leaveFightersBe(host_.enemiesApart(play.scene().field().terrain().mapId()));
 }
 
 void CoopBattlesGateway::reset() {

@@ -173,6 +173,8 @@ inline constexpr std::string_view LayerFallDry =
     "the fall of layers/{} lands at {:.0f}, {:.0f}, where the shore picture shows no water";
 inline constexpr std::string_view LayersNotUsed =
     "map {}: its layers are not drawn, the plain background is: {}";
+inline constexpr std::string_view RenewedModelNotUsed =
+    "{}: the renewed model is not drawn, the game's is: {}";
 inline constexpr std::string_view LayersOfMap = "the layers of map {}: {}";
 
 } // namespace dwe::assets::messages

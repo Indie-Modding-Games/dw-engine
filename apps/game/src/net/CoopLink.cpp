@@ -131,7 +131,7 @@ CoopLink::~CoopLink() {
 
 bool CoopLink::sharesWorld() const {
   const PlaySession* play = ctx_->flow.playing();
-  return play != nullptr && play->coopGame() && ctx_->lobby.connected();
+  return play != nullptr && play->coopGame() && ctx_->lobby.connection().connected();
 }
 
 void CoopLink::tick() {

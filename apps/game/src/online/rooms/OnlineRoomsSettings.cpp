@@ -119,6 +119,8 @@ void addRoom(SettingsOut& out, const OnlineRoomsState& s, const RoomView& room) 
   out.add("online.current.open_to_join", room.openToNewPlayers);
   out.add("online.current.coop_difficulty", room.coopDifficulty);
   out.add("online.current.coop_roam", room.coopRoam);
+  out.add("online.current.species", room.species);
+  out.add("online.current.start_anyway", room.startsAnyway);
   for (std::size_t index = 0; index < room.members.size(); ++index) {
     addMember(out, s, index, room.members[index]);
   }

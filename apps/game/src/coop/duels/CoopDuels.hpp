@@ -77,7 +77,9 @@ public:
   [[nodiscard]] const std::optional<game::coop::DuelParty>& party() const;
 
   // What keeps this player's own game from a duel now.
-  [[nodiscard]] static game::coop::DuelBlock localBlock(const PlaySession& play);
+  [[nodiscard]] game::coop::DuelBlock localBlock(const PlaySession& play) const;
+  // Whether this player's partner fights apart: its species is not the same in every game.
+  void setApart(bool apart) { state_.apart = apart; }
 
 private:
   CoopDuelState state_;

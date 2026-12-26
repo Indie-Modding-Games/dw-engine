@@ -67,6 +67,10 @@ struct RoomView {
   bool openToNewPlayers = true;
   std::string coopDifficulty;
   std::string coopRoam{};
+  // The names of the installed species in play that some player lacks or has another version of
+  // (co-op); once the host's start warned of them, its next one starts anyway.
+  std::string species{};
+  bool startsAnyway = false;
 };
 
 // A room that could not be opened or joined, and why.

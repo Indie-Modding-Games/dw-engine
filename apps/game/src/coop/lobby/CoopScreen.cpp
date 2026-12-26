@@ -1,10 +1,9 @@
 #include "coop/lobby/CoopScreen.hpp"
 
-#include <AssetsSpeciesFiles.hpp>
 #include <CoreLog.hpp>
+#include <OnlineContent.hpp>
 #include <RtcPeerLink.hpp>
 #include <Ruleset.hpp>
-#include <SessionVersusMatch.hpp>
 #include <VersusNetwork.hpp>
 
 #include <algorithm>
@@ -18,19 +17,17 @@ namespace {
 CoopConnectionDesc connectionDesc(const assets::VirtualFileSystem& files, const Options& options,
                                   const std::shared_ptr<net::RtcSettings>& settings) {
   game::coop::Identity identity{.gameVersion = DWE_GAME_VERSION, .contentHash = {}};
+  net::ContentPrints species;
   std::string configurationError;
   if (auto rules = ruleset::loadRuleset(files, options.ruleset); rules) {
-    if (auto versus = session::versusIdentity(DWE_GAME_VERSION, *rules, files); versus) {
-      identity.contentHash = std::move(versus->contentHash);
+    if (auto content = session::onlineContentOf(*rules, files); content) {
+      identity.contentHash = std::move(content->hash);
+      species = std::move(content->species);
     } else {
       configurationError = "content_identity_unavailable";
     }
   } else {
     configurationError = "ruleset_unavailable";
-  }
-  const auto catalog = assets::hashSpeciesFiles(files, assets::findSpeciesFiles(files));
-  if (!catalog) {
-    configurationError = "content_identity_unavailable";
   }
   if (auto config = game::versus::loadNetworkConfig(files); config) {
     settings->iceServers = std::move(config->iceServers);
@@ -41,7 +38,7 @@ CoopConnectionDesc connectionDesc(const assets::VirtualFileSystem& files, const 
   std::string compat = net::compatKey("coop", identity.gameVersion, identity.contentHash);
   // The settings are shared: the online profile's «relay only» changes them for the next room.
   return {.identity = std::move(identity),
-          .catalogHash = catalog.value_or(std::string{}),
+          .species = std::move(species),
           .configurationError = std::move(configurationError),
           .host =
               [settings](const std::optional<net::PublicHost>& listing) {
@@ -129,6 +126,7 @@ void CoopScreen::tick(double nowSeconds) {
   }
   receiveLobbyMessages(state_);
   rejoinWithBrought(state_);
+  species().flush();
   if (state_.active) {
     publishLobby(state_);
   }
@@ -147,6 +145,8 @@ void openLobbyToJoin(CoopLobbyState& s) {
   s.localReady = false;
   s.remoteReady = false;
   s.localError.clear();
+  s.species.open(game::coop::GuestPlayerId);
+  s.warnedOf.clear();
   s.selectingGuestProfile = false;
   s.connection.entry().beginJoin();
 }
@@ -175,6 +175,8 @@ void CoopScreen::leave() {
   s.lobbySent.clear();
   // A start the room had prepared goes with it.
   s.guest.remoteJoinState.reset();
+  s.species.open(game::coop::HostPlayerId);
+  s.warnedOf.clear();
   publishLobby(s);
 }
 

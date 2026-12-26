@@ -18,7 +18,6 @@
 
 #include <cstdint>
 #include <optional>
-#include <span>
 #include <vector>
 
 namespace dwe::render {
@@ -27,7 +26,7 @@ namespace dwe::render {
 class MapLayeredPieces {
 public:
   // `scale` is the picture pixels per background pixel of their sheets.
-  void load(std::span<const assets::MapPiece> pieces, const MapLayeredTextures& textures,
+  void load(const assets::MapLayers& layers, const MapLayeredTextures& textures,
             const MapCamera& camera, float scale);
   void release() { pieces_.clear(); }
   // Shows and moves the pieces that stand for a sprite of the map's objects as it is.

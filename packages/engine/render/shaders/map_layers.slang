@@ -49,6 +49,8 @@ static const uint LayerPoint = 16;
 static const uint LayerCloud = 32;
 // Has its own light: one picture, the same at every hour.
 static const uint LayerGlow = 64;
+// It is not in the lamps' pictures.
+static const uint LayerForeign = 128;
 // How much of a front plane is left right over the player, and from where on it grows back.
 static const float ClearLeast = 0.2;
 static const float ClearFrom = 0.45;
@@ -115,7 +117,7 @@ float4 fragmentMain(VertexOut input) : SV_Target {
     float4 colour = (flags & LayerGlow) != 0 ? sampleCrisp(input.pictures.x, uv, input.part, repeats)
                                              : hoursColour(input.pictures.xyz, uv, input.part, repeats, place);
     if ((flags & LayerLit) != 0 && colour.a > 0.0) {
-        colour.rgb = withLamps(saturate(colour.rgb / colour.a), place) * colour.a;
+        colour.rgb = withLamps(saturate(colour.rgb / colour.a), place, (flags & LayerForeign) != 0) * colour.a;
     }
     if ((flags & LayerClears) != 0) {
         const float away = length((input.place - push.clearAt) * push.clearScale);

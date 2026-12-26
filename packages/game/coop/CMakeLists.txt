@@ -10,6 +10,7 @@ dwe_add_module(coop
         src/CoopLink.cpp
         src/CoopLinkSeat.cpp
         src/CoopMapLead.cpp
+        src/CoopSpecies.cpp
         src/CoopSyncWatch.cpp
         src/CoopSyncDivergences.cpp
         src/CoopWorldState.cpp

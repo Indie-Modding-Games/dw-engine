@@ -320,8 +320,9 @@ screens::ScreenSettings settings(const VersusFlowState& s) {
     addMatch(s, out);
     break;
   case View::Error:
-    add("versus.error_key", s.errorKey);
-    add("versus.error_detail", s.errorDetail);
+    add("versus.error_key", s.error.key);
+    add("versus.error_detail", s.error.detail);
+    add("versus.error_species", s.error.species);
     break;
   case View::Menu:
   case View::WaitingLineup:

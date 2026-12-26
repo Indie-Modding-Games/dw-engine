@@ -21,12 +21,14 @@ class BattleOffers {
 public:
   BattleOffers(const game::coop::BattleReferee& referee, const PlaySession& play,
                std::span<const game::coop::PlayerId> here,
-               std::optional<game::battle::CoopLevel> sessionLevel)
-      : referee_{&referee}, play_{&play}, here_{here}, sessionLevel_{sessionLevel} {}
+               std::optional<game::battle::CoopLevel> sessionLevel,
+               std::span<const game::coop::PlayerId> apart)
+      : referee_{&referee}, play_{&play}, here_{here}, sessionLevel_{sessionLevel}, apart_{apart} {}
 
   // A partner here dies or waits to be reborn: the battles wait.
   [[nodiscard]] bool partnersDying() const;
-  // The guests whose partners join a battle `starter` begins.
+  // The guests whose partners join a battle `starter` begins: not those that fight apart, and none
+  // when `starter` does.
   [[nodiscard]] std::vector<BattleScreen::CoopAlly> freeAllies(game::coop::PlayerId starter) const;
   // Seats `allies` in the next battle `starter` begins and scales its enemies by them and the
   // helpers (coop-difficulty.md: the host's coop_difficulty).
@@ -42,6 +44,7 @@ private:
   const PlaySession* play_;
   std::span<const game::coop::PlayerId> here_;
   std::optional<game::battle::CoopLevel> sessionLevel_;
+  std::span<const game::coop::PlayerId> apart_;
 };
 
 } // namespace dwe::app
