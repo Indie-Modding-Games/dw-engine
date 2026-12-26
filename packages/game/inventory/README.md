@@ -39,7 +39,7 @@ graph LR
 
 - Folder: `packages/game/inventory`; CMake targets: `dwe::inventory` (`game` layer).
 - Depends on: `assets`, `core`, `ruleset`.
-- Documentation: [modules/game/inventory](https://indie-modding-games.github.io/dw-engine/modules/game/inventory).
+- Documentation: [modules/game/inventory](https://docs.project-folder.com/modules/game/inventory).
 
 Build and test only this package:
 

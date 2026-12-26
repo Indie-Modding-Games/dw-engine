@@ -3,7 +3,7 @@
 The development overlay, drawn with Dear ImGui: the log with a Lua command line, the frame statistics, the input
 devices, the asset viewer and the tuning panel that edits the ruleset live. Never part of the game's own UI. Target
 `dwe::debug` (`services` layer); depends on `assets`, `core`, `input`, `platform`, `rhi`, `ruleset` and `script`. Read
-[modules/engine/debug](../../../apps/docs/modules/engine/debug.md).
+[modules/engine/debug](https://docs.project-folder.com/modules/engine/debug).
 
 ## Public files
 

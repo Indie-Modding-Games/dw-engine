@@ -3,7 +3,7 @@
 What every module uses: `Result` and errors without exceptions, the log, the message templates, math, hashing, YAML
 and the JSON schema checks, and the basic types. It depends only on `process_log`, the process's log; its only
 third-party libraries are GLM and libyaml.
-Documentation: [modules/engine/core](https://indie-modding-games.github.io/dw-engine/modules/engine/core).
+Documentation: [modules/engine/core](https://docs.project-folder.com/modules/engine/core).
 
 ## Public files
 

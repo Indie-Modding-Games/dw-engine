@@ -2,7 +2,7 @@
 
 The town gym: the choreography of each training course, the roulette that rates a session, the stats box that counts
 its gains and what a session gives, stepped in whole frames of the original with no screen. The app plays it through
-the course ports. Read [modules/game/gym](../../../apps/docs/modules/game/gym.md).
+the course ports. Read [modules/game/gym](https://docs.project-folder.com/modules/game/gym).
 
 ## Public files
 

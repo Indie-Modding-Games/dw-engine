@@ -7,7 +7,7 @@ phones, from your own disc.**
 [![Discord](https://img.shields.io/badge/discord-join-5865F2)](https://discord.gg/MyJ2tMvZym)
 [![License: MIT](https://img.shields.io/github/license/Indie-Modding-Games/dw-engine)](LICENSE)
 
-### Documentation: [English](https://indie-modding-games.github.io/dw-engine/) · [Español](https://indie-modding-games.github.io/dw-engine/es/)
+### Documentation: [English](https://docs.project-folder.com/) · [Español](https://docs.project-folder.com/es/)
 
 **Just want to play?** Go to [project-folder.com](https://project-folder.com/): it says what to download and how to
 start. This page is for people who come to the code.
@@ -27,13 +27,13 @@ The whole original story plays from the title screen to the credits. The project
 - **Online** versus and co-op for up to four players.
 - **Four looks** for the menus, from the original to a modern one, and **27 languages**.
 - **Mods**: packs with maps, species, stories and rules, and Lua scripts
-  ([how to make one](https://indie-modding-games.github.io/dw-engine/modding/)).
+  ([how to make one](https://docs.project-folder.com/modding/)).
 
 It runs on Linux, Windows, macOS and Android 13 or later, with Vulkan 1.3. On a computer with an older graphics card it
 falls back to Vulkan 1.2.
 
 No original art, code or data is in this repository. Every player brings their own disc and the `dwx` tool converts it
-on their computer ([asset policy](https://indie-modding-games.github.io/dw-engine/legal/assets)). This is an
+on their computer ([asset policy](https://docs.project-folder.com/legal/assets)). This is an
 independent project, not affiliated with or endorsed by the original rights holders.
 
 ## Build it
@@ -49,8 +49,8 @@ packages/tooling/dev.sh build
 packages/tooling/dev.sh run --content /path/to/extracted-content
 ```
 
-[Setting up](https://indie-modding-games.github.io/dw-engine/getting-started/setup) goes step by step, and
-[running the game](https://indie-modding-games.github.io/dw-engine/getting-started/play) shows how to extract your disc.
+[Setting up](https://docs.project-folder.com/getting-started/setup) goes step by step, and
+[running the game](https://docs.project-folder.com/getting-started/play) shows how to extract your disc.
 
 ## What is in each folder
 
@@ -59,7 +59,7 @@ packages/tooling/dev.sh run --content /path/to/extracted-content
 | `apps/game` | The game program |
 | `apps/dwx` | The tool that reads your disc and turns it into open files |
 | `apps/sim` | Balance simulations, without a window |
-| `apps/docs` | The documentation |
+| `apps/docs` | The few pages of the documentation that the tests and tools write |
 | `packages/engine` | The engine: drawing, sound, input, scripts, network |
 | `packages/game` | The rules of the game: raising, battle, story, fishing, cards... |
 | `packages/content` | Our own data: packs, texts, translations and their schemas |
@@ -67,7 +67,7 @@ packages/tooling/dev.sh run --content /path/to/extracted-content
 | `packages/tooling` | `dev.sh`, the checks and the packaging |
 | `vendors` | Third-party code |
 
-[The full layout](https://indie-modding-games.github.io/dw-engine/architecture/repository-layout) explains the rest.
+[The full layout](https://docs.project-folder.com/architecture/repository-layout) explains the rest.
 
 ## The other repositories
 
@@ -87,7 +87,7 @@ in the game: it saves a report with a picture and the state of the game. Send it
 [issue](https://github.com/Indie-Modding-Games/dw-engine/issues).
 
 Want to change something? Start with
-[how to contribute](https://indie-modding-games.github.io/dw-engine/contributing).
+[how to contribute](https://docs.project-folder.com/contributing).
 
 ## License
 

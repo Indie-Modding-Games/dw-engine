@@ -1,7 +1,7 @@
 # content
 
 How the apps assemble packages: the content folder, the team's packages, the player's UI addons and the install from
-the player's disc. Read [modules/apps/content](https://indie-modding-games.github.io/dw-engine/modules/apps/content).
+the player's disc. Read [modules/apps/content](https://docs.project-folder.com/modules/apps/content).
 
 ## Public files
 

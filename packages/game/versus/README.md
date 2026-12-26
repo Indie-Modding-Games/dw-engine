@@ -2,7 +2,7 @@
 
 The online versus protocol between two machines: who each side is, the series they agree on, the line-ups, each
 battle in lockstep, the results both sides must agree on and the walkouts. Read
-[modules/game/versus](../../../apps/docs/modules/game/versus.md).
+[modules/game/versus](https://docs.project-folder.com/modules/game/versus).
 
 ## Public files
 

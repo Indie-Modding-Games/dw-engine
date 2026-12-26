@@ -2,7 +2,7 @@
 
 The only module that talks to the graphics API: the device, buffers, images, textures, pipelines and the bindless
 table, plus the GPU report and diagnosis. Its `shaders/` hold the shader modules that all the others import
-(`import dwe.bindless;`). Documentation: [modules/engine/rhi](https://indie-modding-games.github.io/dw-engine/modules/engine/rhi).
+(`import dwe.bindless;`). Documentation: [modules/engine/rhi](https://docs.project-folder.com/modules/engine/rhi).
 
 ## Public files
 

@@ -2,7 +2,7 @@
 
 The readers and writers of the original disc's formats: disc and file tables, the executable's tables, maps, models,
 images, sounds, movies, texts and event scripts. Only `dwx` uses it: the runtime never depends on this package.
-Read [modules/formats](https://indie-modding-games.github.io/dw-engine/modules/formats).
+Read [modules/formats](https://docs.project-folder.com/modules/formats).
 
 ## Public files
 

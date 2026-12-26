@@ -2,7 +2,7 @@
 
 The texts the player sees in their language: each pack's catalog of texts and its templates, with English as the
 fallback. Target `dwe::localization` (`systems` layer); depends on `assets` and `core`. Read
-[modules/engine/localization](../../../apps/docs/modules/engine/localization.md).
+[modules/engine/localization](https://docs.project-folder.com/modules/engine/localization).
 
 ## Public files
 

@@ -194,7 +194,7 @@ graph LR
   `partner`, `ruleset`, `save`, `scene`, `script`, `story`, `tournament`, `weather`.
 - Layout: `CMakeLists.txt` (the package and its dependencies, with `dwe_add_module`), `src/` (the public headers at its
   root, the story routines in `src/story_routines/`) and `tests/`.
-- Documentation: [modules/apps/session](https://indie-modding-games.github.io/dw-engine/modules/apps/session).
+- Documentation: [modules/apps/session](https://docs.project-folder.com/modules/apps/session).
 
 Build and test only this package:
 

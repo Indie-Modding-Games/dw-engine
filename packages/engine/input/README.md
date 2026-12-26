@@ -2,7 +2,7 @@
 
 Input by actions: the game asks about actions (`confirm`, `move_left`...), never about keys or buttons. Depends on
 `core`, `platform`, `input_keyboard_mouse`, `input_gamepad` (`systems` layer, target `dwe::input`). Documentation:
-[modules/engine/input](https://indie-modding-games.github.io/dw-engine/modules/engine/input).
+[modules/engine/input](https://docs.project-folder.com/modules/engine/input).
 
 ## Public files
 

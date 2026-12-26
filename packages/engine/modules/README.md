@@ -2,7 +2,7 @@
 
 The pieces a composition root joins features with (D1): optional ports with null objects, the fixed tick phases, the
 typed domain events delivered in batches, the screen stack and the one registry filled at run time, by mods and
-addons. Generic: it knows nothing about the game. Read [the composition guide](../../../apps/docs/architecture/composition.md).
+addons. Generic: it knows nothing about the game. Read [the composition guide](https://docs.project-folder.com/architecture/composition).
 
 ## Public files
 

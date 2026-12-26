@@ -2,7 +2,7 @@
 
 The arena's tournaments: the rivals a cup draws, the bracket of eight with the matches the player does not play
 rolled by level, the rivals' stats and moves, the prizes, and what a cup shows around its fights (the bracket, the
-match intro and cameras, the champion's podium). Read [modules/game/tournament](../../../apps/docs/modules/game/tournament.md).
+match intro and cameras, the champion's podium). Read [modules/game/tournament](https://docs.project-folder.com/modules/game/tournament).
 
 ## Public files
 

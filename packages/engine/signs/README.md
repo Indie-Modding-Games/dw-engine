@@ -2,7 +2,7 @@
 
 The signs painted into the map images, written again in the player's language: each pack's sign overlays, the old
 text cleared and the new one drawn with a font into the image's own palette. Target `dwe::signs` (`systems` layer);
-depends on `assets` and `core`. Read [modules/engine/signs](../../../apps/docs/modules/engine/signs.md).
+depends on `assets` and `core`. Read [modules/engine/signs](https://docs.project-folder.com/modules/engine/signs).
 
 ## Public files
 

@@ -97,7 +97,7 @@ graph LR
 
 - Folder: `packages/engine/assets`; CMake targets: `dwe::assets` (`systems` layer).
 - Depends on: `core`.
-- Documentation: [modules/engine/assets](https://indie-modding-games.github.io/dw-engine/modules/engine/assets).
+- Documentation: [modules/engine/assets](https://docs.project-folder.com/modules/engine/assets).
 
 Build and test only this package:
 

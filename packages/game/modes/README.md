@@ -1,7 +1,7 @@
 # modes
 
 The game modes: each mode's `modes/<id>/mode.yaml` manifest and the catalog of those the packages bring.
-Read [modules/game/modes](https://indie-modding-games.github.io/dw-engine/modules/game/modes).
+Read [modules/game/modes](https://docs.project-folder.com/modules/game/modes).
 
 ## Public files
 

@@ -4,7 +4,7 @@ The game's UI contract: what the game offers the UI's documents and takes from t
 `CommandId` (the commands) and `OptionId` (the options) are generated at build time from
 `packages/content/packs/ui/contract.yaml` by `packages/tooling/codegen/ui_contract.py`, which also writes the
 documents' `commands` and `option_ids` tables (`packages/content/packs/game/ui/api/commands.lua`). See
-[the composition](../../apps/docs/architecture/composition.md#contract).
+[the composition](https://docs.project-folder.com/architecture/composition#contract).
 
 ## Public files
 
@@ -14,7 +14,7 @@ Generated at build time next to it: CommandId.hpp (`CommandId`, `CommandNames`, 
 OptionId.hpp (`OptionId`, `OptionNames`, `optionName()`, `optionIdOf()`), EntryId.hpp (`EntryId`, the stable id of
 every entry, and `ContractHash`) and dwe_ui_contract.h (the same contract as C data: one `dwe_ui_entry_desc` per
 entry in `dwe_ui_contract_table`, the id sets an `<id>` index takes, the fields of each query's result, the hash and the T0 profile, over the types of ui_backend's `dwe_ui_types.h`). The ids come from
-`packages/content/packs/ui/contract.ids`; see [ids and tiers](../../apps/docs/modding/ui-api.md#ids-and-tiers).
+`packages/content/packs/ui/contract.ids`; see [ids and tiers](https://docs.project-folder.com/modding/ui-api#ids-and-tiers).
 
 ## Diagram
 

@@ -2,7 +2,7 @@
 
 The ruleset format: it loads the packs' `rules/<id>/`, follows `extends` and validates the rule tables that the game's
 systems read, and keeps the active ruleset of a running game. Target `dwe::ruleset` (`services` layer); depends on
-`assets`, `core` and `species`. Read [modules/engine/ruleset](../../../apps/docs/modules/engine/ruleset.md).
+`assets`, `core` and `species`. Read [modules/engine/ruleset](https://docs.project-folder.com/modules/engine/ruleset).
 
 ## Public files
 

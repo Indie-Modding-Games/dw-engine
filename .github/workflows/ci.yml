@@ -110,7 +110,7 @@ jobs:
           fi
           code=false
           release=false
-          docs='^(apps/docs/|docs-site/|\.github/ISSUE_TEMPLATE/|\.github/pull_request_template\.md$|LICENSE)|\.md$'
+          docs='^(apps/docs/|\.github/ISSUE_TEMPLATE/|\.github/pull_request_template\.md$|LICENSE)|\.md$'
           grep -qvE "$docs" <<<"$files" && code=true
           # The feature map is checked with the code (packages/tooling/ci/feature_map.py).
           grep -qx 'apps/docs/features.yaml' <<<"$files" && code=true
@@ -141,7 +141,7 @@ jobs:
           grep -qE "$release_paths" <<<"$files" && release_scripts=true
           # release.yml's paths-ignore, the same list: a merge that touches only these publishes
           # nothing, so it needs no packages.
-          not_released='^(apps/docs/|docs-site/|\.github/|packages/tooling/ci/|packages/testing/)|\.md$|(^|/)tests/'
+          not_released='^(apps/docs/|\.github/|packages/tooling/ci/|packages/testing/)|\.md$|(^|/)tests/'
           grep -qvE "$not_released" <<<"$files" && release=true
           # The packages the change reaches, as dev.sh's --filter arguments; empty builds and
           # tests everything. This workflow and the scripts that build or split the tests are

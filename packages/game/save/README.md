@@ -29,7 +29,7 @@ graph LR
 
 - Folder: `packages/game/save`; CMake targets: `dwe::save` (`game` layer).
 - Depends on: `assets`, `core`, `ruleset`.
-- Documentation: [modules/game/save](https://indie-modding-games.github.io/dw-engine/modules/game/save).
+- Documentation: [modules/game/save](https://docs.project-folder.com/modules/game/save).
 
 Build and test only this package:
 

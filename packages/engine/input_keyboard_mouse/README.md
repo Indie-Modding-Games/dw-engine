@@ -2,7 +2,7 @@
 
 The keyboard and the mouse: the keys and mouse buttons held and the pointer. Depends on `core`, `platform` (`systems`
 layer, target `dwe::input_keyboard_mouse`). Documentation:
-[modules/engine/input_keyboard_mouse](https://indie-modding-games.github.io/dw-engine/modules/engine/input_keyboard_mouse).
+[modules/engine/input_keyboard_mouse](https://docs.project-folder.com/modules/engine/input_keyboard_mouse).
 
 ## Public files
 

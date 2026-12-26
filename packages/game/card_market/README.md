@@ -3,7 +3,7 @@
 The shops that sell duel cards by packs, as rules with no screen: the packs and what they hold, how they roll and their
 luck, which shop sells what, what a spare copy is worth and the collection's steps. The cards are those of the card
 pack (`card_duel`); without it the shops stay the original's. Read
-[modules/game/card_market](../../../apps/docs/modules/game/card_market.md).
+[modules/game/card_market](https://docs.project-folder.com/modules/game/card_market).
 
 ## Public files
 
@@ -31,7 +31,7 @@ graph LR
 
 - Folder: `packages/game/card_market`; CMake targets: `dwe::card_market` (`game` layer).
 - Depends on: `assets`, `core`, `ruleset`.
-- Documentation: [modules/game/card_market](https://indie-modding-games.github.io/dw-engine/modules/game/card_market).
+- Documentation: [modules/game/card_market](https://docs.project-folder.com/modules/game/card_market).
 
 Build and test only this package:
 

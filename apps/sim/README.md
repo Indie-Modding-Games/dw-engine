@@ -28,7 +28,7 @@ graph LR
 - Folder: `apps/sim`; CMake targets: `dwe::sim`, the `sim_cli` program (`apps` layer).
 - Depends on: `${game_modules}`, `assets`, `content`, `core`, `ruleset`, `session`.
 - Layout: `CMakeLists.txt` (the program and its dependencies), `src/`, `scenarios/` and `tests/`.
-- Documentation: [modules/apps/sim](https://indie-modding-games.github.io/dw-engine/modules/apps/sim).
+- Documentation: [modules/apps/sim](https://docs.project-folder.com/modules/apps/sim).
 
 Build and test only this package:
 

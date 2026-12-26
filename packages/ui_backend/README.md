@@ -2,7 +2,7 @@
 
 The C ABI between dwe (the host) and a UI backend: `dwe_ui_backend.h`, plain C99 that a backend in any language or
 repository builds against, the contract's key and descriptor types it shares with the generated `dwe_ui_contract.h`, a
-C++ wrapper and a recording backend for tests. See [the C header](../../apps/docs/architecture/modules.md#c-header).
+C++ wrapper and a recording backend for tests. See [the C header](https://docs.project-folder.com/architecture/modules#c-header).
 
 ## Public files
 

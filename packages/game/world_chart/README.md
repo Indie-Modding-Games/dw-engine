@@ -2,7 +2,7 @@
 
 The world map with no screen: the places, roads, zones and lands of the packs' charts, what the player knows of them,
 the camera, the mist, the names that fit, routes and the search. Read
-[modules/game/world_chart](../../../apps/docs/modules/game/world_chart.md).
+[modules/game/world_chart](https://docs.project-folder.com/modules/game/world_chart).
 
 ## Public files
 
@@ -41,7 +41,7 @@ graph LR
 
 - Folder: `packages/game/world_chart`; CMake targets: `dwe::world_chart` (`game` layer).
 - Depends on: `assets`, `core`.
-- Documentation: [modules/game/world_chart](https://indie-modding-games.github.io/dw-engine/modules/game/world_chart).
+- Documentation: [modules/game/world_chart](https://docs.project-folder.com/modules/game/world_chart).
 
 Build and test only this package:
 

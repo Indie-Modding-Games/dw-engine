@@ -2,7 +2,7 @@
 
 `dwe-game`, the game: the composition root that opens the window, mounts the packages, builds the features and runs the
 field, the battles and the menus frame by frame. Built as the `game` program (`apps` layer) over `dwe_game_core`; its
-tests are `dwe_game_tests`. Documentation: [modules/apps/game](https://indie-modding-games.github.io/dw-engine/modules/apps/game).
+tests are `dwe_game_tests`. Documentation: [modules/apps/game](https://docs.project-folder.com/modules/apps/game).
 
 ## Public files
 

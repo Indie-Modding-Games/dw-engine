@@ -3,7 +3,7 @@
 The bird transport the story opens (call_routine 10): the carrier lists the places the story reached with their price,
 the player picks one the money pays for and the story lock leaves open, says yes and is flown there. The first feature
 built with `create(Deps)` on the composition (D1); the game reaches it through `BirdTransportPort`. Read
-[the composition guide](../../../apps/docs/architecture/composition.md#features).
+[the composition guide](https://docs.project-folder.com/architecture/composition#features).
 
 ## Public files
 

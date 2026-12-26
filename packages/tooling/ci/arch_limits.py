@@ -32,7 +32,7 @@ import layout_rules  # noqa: E402
 import module_lint  # noqa: E402
 import python_shape  # noqa: E402
 
-DOC = "apps/docs/architecture/modules.md#limits"
+DOC = "https://docs.project-folder.com/architecture/modules#limits"
 CODE_SUFFIXES = (".cpp", ".hpp", ".h", ".lua", ".rs", ".ts", ".tsx", ".py")
 CPP_SUFFIXES = (".cpp", ".hpp", ".h")
 CHECKED_ROOTS = ("packages/", "apps/")

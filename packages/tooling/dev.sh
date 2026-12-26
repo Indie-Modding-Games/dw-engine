@@ -54,14 +54,6 @@ gate_cook_mode="${DWE_GATE_COOK:-$gate_mode_incremental}"
 gate_state_folder="dwe-gate"
 dwx_target="apps/dwx/dwx"
 bad_gate_mode_message="dev.sh: DWE_GATE_TIDY and DWE_GATE_COOK must be full or incremental"
-# The documentation site (apps/docs/, VitePress): its build fails on a dead link. The preview server
-# listens on every interface inside the container, so Docker can forward it, and on the host only
-# on localhost.
-docs_source="apps/docs"
-docs_container_port="5173"
-docs_port="${DWE_DOCS_PORT:-$docs_container_port}"
-# A site build takes about a minute; a hung one must not hold a gate's lock.
-docs_build_timeout="10m"
 # The formatters and linters of the C++, Lua and shell sources (packages/tooling/style), and the
 # hooks that run them and check the publication policy on a commit.
 style_dir="$root/packages/tooling/style"
@@ -129,10 +121,6 @@ Usage: packages/tooling/dev.sh <command> [args]
                       validate (needs a build of the preset, or of $linux_dwx_preset for a preset
                       that does not build for Linux); an earlier cook there is updated in place. The
                       routes on a cooked pack run on the archive
-  docs                Build the documentation site from apps/docs/ into build/docs-site; a dead link
-                      fails it
-  docs-dev            Serve the documentation site with live reload on http://localhost:$docs_port
-                      (DWE_DOCS_PORT)
   run [args]          Run the game on the host
   training-check [args]
                       Play every gym course's session headless on DWE_CONTENT (or --content) and
@@ -180,7 +168,6 @@ Environment:
                       too
   DWE_GATE_STATE_DIR  check-gate and check-short: folder of the markers and the cook cache (default
                       <git common folder>/$gate_state_folder)
-  DWE_DOCS_PORT       docs-dev: the port on localhost (default $docs_container_port)
   DWE_AFFECTED_BASE   affected and --affected: the branch or commit to compare with (default
                       origin/main)
   DWE_HOOK_RUNNER     format and lint: $style_runner_direct runs the formatters and linters found in
@@ -793,7 +780,6 @@ check() {
   if $tip; then
     step format "$self" format --check || status=1
     step lint "$self" lint || status=1
-    step docs "$self" docs || status=1
   fi
   step no-goto no_goto || status=1
   # Warnings fail the build already, but not the linker's; clang-tidy fails on any diagnostic, and
@@ -809,7 +795,7 @@ check() {
     status=1
   fi
   steps=(no-goto configure build test)
-  $tip && steps=(format lint docs "${steps[@]}" tidy)
+  $tip && steps=(format lint "${steps[@]}" tidy)
   [[ "$tier" == "short" && -n "${DWE_GATE_DISC_TESTS:-}" ]] && steps+=(disc-tests)
   if [[ "$tier" == "full" || "$tier" == "gate" ]] && [[ -n "${DWE_CONTENT:-}" ]] \
     && builds_for_linux "$preset"; then
@@ -1022,16 +1008,6 @@ case "$command" in
     in_container bash -c "$cook_content" cook-content "$dwx" "$DWE_CONTENT/$base_pack" \
       "$cooked_dir/$cooked_folder_content/$base_pack" \
       "$cooked_dir/$cooked_archive_content/$base_pack.pak"
-    ;;
-  docs)
-    ensure_caches
-    in_container timeout "$docs_build_timeout" vitepress build "$docs_source"
-    ;;
-  docs-dev)
-    ensure_caches
-    container_options=(-p "127.0.0.1:$docs_port:$docs_container_port")
-    in_container vitepress dev "$docs_source" --host 0.0.0.0 --port "$docs_container_port" \
-      --strictPort
     ;;
   training-check)
     exec "$root/packages/tooling/training-check.sh" "$@"

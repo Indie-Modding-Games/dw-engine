@@ -4,7 +4,7 @@ One species, one folder (D10). Reads and checks a species folder (`author.name/`
 `contract.yaml`, `evolution.yaml`, `chart.yaml`, `icon.png` and `text/<lang>.yaml`), shows the installed ones to the
 virtual file system as one mods pack per author while the central tables last, and gathers them in a catalog with the
 evolution edges they declare, pruning the ones whose other end is not installed (D11). Read
-[the species format](../../../../apps/docs/modding/species.md).
+[the species format](https://docs.project-folder.com/modding/species).
 
 ## Public files
 

@@ -3,7 +3,7 @@
 The Lua virtual machine and the only door from mods into the engine: the published API, the hooks, each pack's
 sandboxed environment and the budgets that stop a script that runs too long. Target `dwe::script` (`services` layer);
 depends on `assets`, `core`, `input`, `input_gamepad` and `localization`. Read
-[modules/engine/script](../../../apps/docs/modules/engine/script.md).
+[modules/engine/script](https://docs.project-folder.com/modules/engine/script).
 
 ## Public files
 

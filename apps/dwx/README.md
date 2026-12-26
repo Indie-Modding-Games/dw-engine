@@ -35,7 +35,7 @@ graph LR
 
 - Folder: `apps/dwx`; CMake targets: `dwe::dwx`, the `dwx_cli` program (`apps` layer).
 - Depends on: `assets`, `core`, `formats`.
-- Documentation: [modules/apps/dwx](https://indie-modding-games.github.io/dw-engine/modules/apps/dwx).
+- Documentation: [modules/apps/dwx](https://docs.project-folder.com/modules/apps/dwx).
 
 Build and test only this package:
 

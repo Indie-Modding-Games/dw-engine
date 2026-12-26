@@ -3,7 +3,7 @@
 The touch screen as an input device: the touch controls (a virtual gamepad), finger scrolling with a fling, the bug
 report's Select + Start gesture and the DS format's layout of a foldable. Depends on `core`, `platform`, `input`
 (`systems` layer, target `dwe::input_touch`). Documentation:
-[modules/engine/input_touch](https://indie-modding-games.github.io/dw-engine/modules/engine/input_touch).
+[modules/engine/input_touch](https://docs.project-folder.com/modules/engine/input_touch).
 
 ## Public files
 
