@@ -81,6 +81,12 @@ inline constexpr std::int64_t CardDuelRoutine = 265;
 // (rules/<id>/card_market.yaml) and waits until it closes; goes on at once while the shops sell no
 // packs.
 inline constexpr std::int64_t CardMarketRoutine = 267;
+// A character of the story who takes duel cards, by the number of its script in the operand
+// variable (rules/<id>/card_market.yaml, collectors). The first answers there what the player can
+// hand in (CollectorOffer); the second takes the cards and gives the prize the rules name, and
+// answers 1, or 0 when it took nothing.
+inline constexpr std::int64_t CollectorOfferRoutine = 268;
+inline constexpr std::int64_t CollectorTradeRoutine = 269;
 // The shop of a script that names none: the app opens the one on the map, or the first.
 inline constexpr std::int64_t UnnamedCardMarket = -1;
 // Where the menu opens.

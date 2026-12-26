@@ -27,17 +27,22 @@ inline std::string gamePackFile(std::string_view path) {
   return {reinterpret_cast<const char*>(bytes->data()), bytes->size()};
 }
 
-// A stand-in script (base/story/<script>) under the game pack's own patch of it. Not movable: the
-// VFS points into it.
+// A stand-in script (base/story/<script>) under the game pack's own patches. Not movable: the VFS
+// points into it.
 class PatchPacks {
 public:
   // `mod` is the text of a mod's story patch over them; none without it.
   PatchPacks(std::string_view script, std::string_view standIn, std::string_view patch,
-             std::string_view mod = {}) {
+             std::string_view mod = {})
+      : PatchPacks{script, standIn, std::vector{patch}, mod} {}
+  PatchPacks(std::string_view script, std::string_view standIn,
+             const std::vector<std::string_view>& patches, std::string_view mod = {}) {
     memory_.addFile("base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\n");
     memory_.addFile(std::format("base/story/{}", script), std::string{standIn});
     memory_.addFile("game/pack.yaml", "id: game\nversion: 0.1.0\nlayer: base\npriority: 1\n");
-    memory_.addFile(std::format("game/{}", patch), gamePackFile(patch));
+    for (const std::string_view patch : patches) {
+      memory_.addFile(std::format("game/{}", patch), gamePackFile(patch));
+    }
     std::vector<dwe::assets::PackLocation> locations;
     for (const std::string_view root : {"base", "game"}) {
       locations.push_back(dwe::assets::PackLocation{.fileSystem = &memory_,
@@ -66,6 +71,32 @@ private:
   dwe::assets::MemoryFileSystem memory_;
   std::unique_ptr<dwe::assets::VirtualFileSystem> files_;
 };
+
+// The variable an engine routine reads its operand from and leaves its answer in.
+inline constexpr std::int64_t OperandVariable = 254;
+
+struct RoutineCall {
+  std::int64_t routine = 0;
+  std::int64_t operand = 0;
+};
+
+inline dwe::core::Result<RoutineCall> routineCall(story_play::StoryPlay& play,
+                                                  const dwe::script::ApiCall& call) {
+  const auto routine = call.integer(0);
+  const auto operand = play.state().variable(OperandVariable);
+  if (!routine || !operand) {
+    return dwe::core::fail("routine or operand unread");
+  }
+  return RoutineCall{.routine = *routine, .operand = *operand};
+}
+
+inline dwe::core::Result<dwe::script::ApiValue> answered(story_play::StoryPlay& play,
+                                                         std::int64_t value) {
+  if (auto set = play.state().setVariable(OperandVariable, value); !set) {
+    return std::unexpected{set.error()};
+  }
+  return dwe::script::ApiValue{};
+}
 
 // Records `calls` in place of the engine's, and answers every menu with `choice`.
 inline void publishTalk(story_play::StoryPlay& play, std::initializer_list<std::string_view> calls,

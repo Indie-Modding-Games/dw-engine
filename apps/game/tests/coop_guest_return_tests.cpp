@@ -1,4 +1,7 @@
 
+#include <CardDuelAdapter.hpp>
+#include <CardMarket.hpp>
+#include <GameSession.hpp>
 #include <PartnerStateYaml.hpp>
 #include <SaveFile.hpp>
 #include <SaveSlots.hpp>
@@ -8,11 +11,13 @@
 
 #include <chrono>
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <string_view>
 
 #include "coop/lobby/CoopGuestProfile.hpp"
 #include "coop/lobby/CoopGuestReturn.hpp"
+#include "packages/session/tests/CardMarketRig.hpp"
 
 using namespace dwe;
 using game::save::SavedSection;
@@ -310,6 +315,57 @@ TEST_CASE("a co-op guest opens packs with its own cards and shelves, and takes t
   REQUIRE_MESSAGE(returned.has_value(), returned.error().message);
   CHECK(returned->sections.at("card_market").state == scalar("bought_five"));
   CHECK(returned->sections.at("card_duel").state == scalar("guest_deck"));
+}
+
+TEST_CASE("a co-op guest hands in its own duel cards, and its own wait goes home with it") {
+  constexpr std::int32_t Collector = 121;
+  constexpr game::card_market::CardId Card = 18;
+  using session::CollectorOffer;
+  using session::testing::CardMarketRig;
+  const auto withCards = [](int copies) {
+    auto game = std::make_unique<CardMarketRig>();
+    for (int copy = 0; copy < copies; ++copy) {
+      REQUIRE(game->systems.duels->record().addCard(Card));
+    }
+    return game;
+  };
+  const auto fileOf = [](const CardMarketRig& game) {
+    auto file = game.session->saves().saveFile();
+    REQUIRE_MESSAGE(file.has_value(), file.error().message);
+    return *file;
+  };
+  const auto put = [](SaveFile& into, const SaveFile& from) {
+    for (const char* section : {"card_duel", "card_market"}) {
+      into.sections.insert_or_assign(section, from.sections.at(section));
+    }
+  };
+  // The host has handed in today; the guest has not, and has one to spare.
+  const auto hosting = withCards(4);
+  REQUIRE(hosting->market->collectors().trade(Collector));
+  SaveFile host = playedSave();
+  put(host, fileOf(*hosting));
+  SaveFile home = guestHomeSave();
+  put(home, fileOf(*withCards(2)));
+
+  const auto world = app::hostWorldWithGuestPartner(textOf(host), textOf(home));
+  REQUIRE_MESSAGE(world.has_value(), world.error().message);
+  auto played = game::save::parseSaveFile(*world);
+  REQUIRE(played.has_value());
+  const auto visiting = withCards(0);
+  SaveFile visit = fileOf(*visiting);
+  put(visit, *played);
+  REQUIRE(visiting->session->saves().loadFile(visit).has_value());
+  CHECK(visiting->market->collectors().offer(Collector) == CollectorOffer::Ready);
+  REQUIRE(visiting->market->collectors().trade(Collector));
+  put(*played, fileOf(*visiting));
+
+  const auto returned = app::coopGuestReturn(home, home, *played, "Leo", Later);
+  REQUIRE_MESSAGE(returned.has_value(), returned.error().message);
+  put(visit, *returned);
+  REQUIRE(visiting->session->saves().loadFile(visit).has_value());
+  CHECK(visiting->systems.duels->record().collection().at(Card) == 1);
+  visiting->systems.duels->record().addCard(Card);
+  CHECK(visiting->market->collectors().offer(Collector) == CollectorOffer::Later);
 }
 
 TEST_CASE("a co-op return's note reads back, and a foreign one is not taken for it") {

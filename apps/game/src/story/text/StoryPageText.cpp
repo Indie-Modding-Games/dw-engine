@@ -10,6 +10,8 @@
 #include <system_error>
 #include <utility>
 
+#include "card_market/CollectorText.hpp"
+
 namespace dwe::app {
 
 namespace {
@@ -193,6 +195,11 @@ std::optional<std::string> StoryPageText::fill(std::string_view tag,
       return variable(*number).transform([&](std::size_t value) {
         return endedName(localization::tr(screens::mainLabelKey(named.block, value)));
       });
+    }
+  }
+  if (market_ != nullptr && market_->active()) {
+    if (const auto card = collectorCard(market_->rules(), tag)) {
+      return endedName(localization::tr(duelCardNameKey(*card)));
     }
   }
   // Money, merit and the tournaments' numbers come with their systems.

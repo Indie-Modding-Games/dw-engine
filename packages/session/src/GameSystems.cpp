@@ -353,10 +353,12 @@ void listExtras(GameSystems& game, const assets::VirtualFileSystem& files) {
   game.services.cardMarket =
       add(game, std::make_unique<CardMarket>(CardMarketDesc{.duels = game.services.cardDuel,
                                                             .cards = raising.cards,
-                                                            .inventory = raising.inventory}));
+                                                            .inventory = raising.inventory,
+                                                            .decks = game.services.cardDecks}));
   game.world.scenes->setup().attachCardMarket(game.services.cardMarket);
   game.world.calendar->addNewDayListener([market = game.services.cardMarket](std::int32_t days) {
     market->shelves().startNewDays(days);
+    market->collectors().startNewDays(days);
   });
   if (game.services.cardShop != nullptr) {
     game.services.cardShop->packs().setAlwaysNew(

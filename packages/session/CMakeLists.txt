@@ -52,6 +52,7 @@ dwe_add_module(session
         src/CardDecks.cpp
         src/CardDuelAdapter.cpp
         src/CardMarket.cpp
+        src/CardMarketCollectors.cpp
         src/CardMarketExchange.cpp
         src/CardMarketRecord.cpp
         src/MapHeadLineKeys.cpp

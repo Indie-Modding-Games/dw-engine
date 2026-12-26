@@ -1,5 +1,6 @@
 #pragma once
 
+#include <CardMarket.hpp>
 #include <DigimonTable.hpp>
 #include <GameSession.hpp>
 #include <MapDocument.hpp>
@@ -25,8 +26,10 @@ class FieldFeature;
 // colour, then the page with the names and numbers its codes ask for.
 class StoryPageText {
 public:
-  StoryPageText(const ui::Ui& ui, session::StoryAdapter& story, const session::GameSession& session)
-      : ui_{&ui}, story_{&story}, session_{&session} {}
+  // Without the card shops the lines that name a duel card keep their codes.
+  StoryPageText(const ui::Ui& ui, session::StoryAdapter& story, const session::GameSession& session,
+                const session::CardMarket* market)
+      : ui_{&ui}, story_{&story}, session_{&session}, market_{market} {}
 
   [[nodiscard]] std::vector<TextRow> rowsOf(const game::story::DialogueView& view,
                                             const FieldFeature& scene,
@@ -49,6 +52,7 @@ private:
   const ui::Ui* ui_;
   session::StoryAdapter* story_;
   const session::GameSession* session_;
+  const session::CardMarket* market_;
 };
 
 // The character's record: the NPC on the map with that script id (script_value.c:

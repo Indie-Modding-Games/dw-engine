@@ -1,5 +1,6 @@
 #pragma once
 
+#include <CardDecks.hpp>
 #include <CardMarket.hpp>
 #include <CardShop.hpp>
 #include <CardTable.hpp>
@@ -18,7 +19,6 @@
 #include <vector>
 
 #include "CardPackRig.hpp"
-#include "SessionRig.hpp"
 #include "adapter_fixture.hpp"
 #include "session_fixture.hpp"
 
@@ -46,10 +46,11 @@ struct CardMarketRig {
   CardSystems systems;
   CardsAdapter* cards = nullptr;
   CardShop* cardShop = nullptr;
+  CardDecks* decks = nullptr;
   CardMarket* market = nullptr;
   std::unique_ptr<GameSession> session;
 
-  explicit CardMarketRig(bool withCardPack = true, std::uint64_t seed = 3)
+  explicit CardMarketRig(bool withCardPack = true, std::uint64_t seed = 3, bool withDecks = false)
       : cardPack{withCardPack} {
     std::vector<std::unique_ptr<SessionSystem>> playing;
     systems = addCardSystems(playing, packs, cardPack);
@@ -60,9 +61,14 @@ struct CardMarketRig {
     cardShop = adopt(playing,
                      std::make_unique<CardShop>(CardShopDesc{
                          .files = &packs.files(), .cards = cards, .inventory = systems.inventory}));
-    market = adopt(playing,
-                   std::make_unique<CardMarket>(CardMarketDesc{
-                       .duels = systems.duels, .cards = cards, .inventory = systems.inventory}));
+    if (withDecks) {
+      decks = adopt(playing, std::make_unique<CardDecks>(systems.duels));
+    }
+    market =
+        adopt(playing, std::make_unique<CardMarket>(CardMarketDesc{.duels = systems.duels,
+                                                                   .cards = cards,
+                                                                   .inventory = systems.inventory,
+                                                                   .decks = decks}));
     cardShop->packs().setAlwaysNew([shops = market] { return shops->alwaysNewOriginals(); });
     session = newGameWith(packs, std::move(playing), nullptr, seed);
     setMoney(100000);

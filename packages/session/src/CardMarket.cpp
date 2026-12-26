@@ -236,14 +236,8 @@ bool MarketCounter::trade(const std::map<CardId, std::int32_t>& copies, SpareTra
     return false;
   }
   const std::int32_t sum = worth(copies, trade);
-  auto& shiny = market_->collection_.record_.state().shiny;
   for (const auto& [card, count] : copies) {
-    market_->desc_.duels->record().removeCards(card, static_cast<std::uint8_t>(count));
-    // The plain copies go first.
-    if (const auto found = shiny.find(card); found != shiny.end()) {
-      found->second = static_cast<std::uint8_t>(std::min<std::int32_t>(
-          found->second, market::copiesOf(market_->collection_.owned(), card)));
-    }
+    market_->collection_.remove(card, count);
   }
   if (trade == SpareTrade::Bits) {
     market_->desc_.inventory->inventory().addMoney(sum);
@@ -316,6 +310,15 @@ bool CardMarket::openAt(std::string_view map) {
 
 const market::OwnedCards& MarketCollection::owned() const {
   return market_->desc_.duels->record().collection();
+}
+
+void MarketCollection::remove(CardId card, std::int32_t count) {
+  market_->desc_.duels->record().removeCards(card, static_cast<std::uint8_t>(count));
+  auto& shiny = record_.state().shiny;
+  if (const auto found = shiny.find(card); found != shiny.end()) {
+    found->second = static_cast<std::uint8_t>(
+        std::min<std::int32_t>(found->second, market::copiesOf(owned(), card)));
+  }
 }
 
 market::Progress MarketCollection::originalProgress() const {

@@ -22,7 +22,6 @@ using story_play::ran;
 using story_play::SectionRef;
 using story_play::StoryPlay;
 
-constexpr std::int64_t OperandVariable = 254;
 constexpr auto CardMarket = static_cast<std::int64_t>(StoryImprovement::CardMarket);
 // What the stand-in for the original's section does.
 constexpr std::string_view OriginalRan = "trigger 1 = 1";
@@ -91,18 +90,14 @@ struct Visit {
 // opened, and the shop job in its original mode.
 dwe::core::Result<dwe::script::ApiValue> answer(StoryPlay& play, bool sellsPacks,
                                                 const dwe::script::ApiCall& call) {
-  const auto routine = call.integer(0);
-  const auto operand = play.state().variable(OperandVariable);
-  if (!routine || !operand) {
-    return dwe::core::fail("routine or operand unread");
+  const auto asked = story_patch::routineCall(play, call);
+  if (!asked) {
+    return std::unexpected{asked.error()};
   }
-  if (*routine == dwe::session::CardMarketRoutine) {
-    static_cast<void>(play.recorder().record(std::format("shop {}", *operand)));
-  } else if (*routine == dwe::session::StoryImprovementRoutine) {
-    const bool on = sellsPacks && *operand == CardMarket;
-    if (auto set = play.state().setVariable(OperandVariable, on ? 1 : 0); !set) {
-      return std::unexpected{set.error()};
-    }
+  if (asked->routine == dwe::session::CardMarketRoutine) {
+    static_cast<void>(play.recorder().record(std::format("shop {}", asked->operand)));
+  } else if (asked->routine == dwe::session::StoryImprovementRoutine) {
+    return story_patch::answered(play, sellsPacks && asked->operand == CardMarket ? 1 : 0);
   }
   return dwe::script::ApiValue{};
 }

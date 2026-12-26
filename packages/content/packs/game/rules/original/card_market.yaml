@@ -104,6 +104,14 @@ spares:
   points: {c: 1, r: 4, s: 20, ss: 80}
 # The points a chosen card costs.
 exchange: {c: 8, r: 25, s: 90, ss: 300}
+# Who in the story also takes duel cards, by the number of its script (routines 268 and 269): a copy of each card in
+# `takes`, never the last one nor one of a deck. It pays `bits`, or gives `card`; without either the script gives the
+# prize. With `days` it takes no more until that many days of the game have gone by: each can be chosen for points for
+# far less than what 121 pays or what 138's prize sells for.
+collectors:
+  - {id: 121, takes: [18], bits: 1500, days: 1}
+  - {id: 138, takes: [166, 167, 115], days: 7}
+  - {id: 159, takes: [154], card: 150}
 # How many of the last packs the menu remembers, by their best card.
 history: 10
 

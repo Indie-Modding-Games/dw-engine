@@ -50,6 +50,10 @@ constexpr std::string_view KeepKey = "keep";
 constexpr std::string_view BitsKey = "bits";
 constexpr std::string_view PointsKey = "points";
 constexpr std::string_view ExchangeKey = "exchange";
+constexpr std::string_view CollectorsKey = "collectors";
+constexpr std::string_view TakesKey = "takes";
+constexpr std::string_view CardKey = "card";
+constexpr std::string_view DaysKey = "days";
 constexpr std::string_view HistoryKey = "history";
 constexpr std::string_view AlbumKey = "album";
 constexpr std::string_view BackKey = "back";
@@ -303,6 +307,52 @@ void readShops(YamlReader& reader, const YamlNode& root, CardMarketRules& rules)
   }
 }
 
+void checkCollectorCard(YamlReader& reader, const YamlNode& at, CardId card,
+                        const CardMarketRules& rules) {
+  if (reader.ok() && !rules.setOf(card)) {
+    reader.fail(at, core::formatMessage("card {} is in no set", card));
+  }
+}
+
+CollectorDef readCollector(YamlReader& reader, const YamlNode& row, const CardMarketRules& rules) {
+  CollectorDef collector{.id = reader.integer<std::int32_t>(reader.field(row, IdKey)),
+                         .takes = assets::integers<CardId>(reader, row, TakesKey),
+                         .bits = row.find(BitsKey) != nullptr ? positive(reader, row, BitsKey) : 0,
+                         .card = reader.optionalInteger<CardId>(row, CardKey),
+                         .days = row.find(DaysKey) != nullptr ? positive(reader, row, DaysKey) : 0};
+  if (reader.ok() && collector.takes.empty()) {
+    reader.fail(row, "a collector takes one card or more");
+  }
+  if (reader.ok() && collector.bits > 0 && collector.card) {
+    reader.fail(row, "a collector gives bits or a card, not both");
+  }
+  std::set<CardId> taken;
+  for (const CardId card : collector.takes) {
+    checkCollectorCard(reader, row, card, rules);
+    if (reader.ok() && !taken.insert(card).second) {
+      reader.fail(row, core::formatMessage("card {} is there twice", card));
+    }
+  }
+  if (collector.card) {
+    checkCollectorCard(reader, row, *collector.card, rules);
+  }
+  return collector;
+}
+
+void readCollectors(YamlReader& reader, const YamlNode& root, CardMarketRules& rules) {
+  const YamlNode* rows = root.find(CollectorsKey);
+  if (rows == nullptr) {
+    return;
+  }
+  for (const YamlNode& row : reader.sequence(*rows, CollectorsKey)) {
+    if (!reader.expectKeys(row, CollectorsKey, {IdKey, TakesKey}, {BitsKey, CardKey, DaysKey})) {
+      return;
+    }
+    rules.collectors.push_back(readCollector(reader, row, rules));
+    refuseRepeatedId(reader, row, rules.collectors);
+  }
+}
+
 AlbumPrize readPrize(YamlReader& reader, const YamlNode& row, const CardMarketRules& rules) {
   AlbumPrize prize{.back = textAt(reader, row, BackKey),
                    .table = textAt(reader, row, TableKey),
@@ -364,7 +414,7 @@ core::Result<CardMarketRules> parseCardMarketRules(const ruleset::Section& secti
   if (reader.expectKeys(
           root, CardMarketSectionName,
           {SetsKey, RollsKey, PacksKey, ShopsKey, SparesKey, ExchangeKey, HistoryKey, AlbumKey},
-          {ShelfKey})) {
+          {ShelfKey, CollectorsKey})) {
     readSets(reader, root, rules);
     readRolls(reader, root, rules);
   }
@@ -375,6 +425,7 @@ core::Result<CardMarketRules> parseCardMarketRules(const ruleset::Section& secti
     readShelf(reader, root, rules);
     readShops(reader, root, rules);
     readAlbum(reader, root, rules);
+    readCollectors(reader, root, rules);
     const YamlNode& spares = reader.field(root, SparesKey);
     if (reader.expectKeys(spares, SparesKey, {KeepKey, BitsKey, PointsKey})) {
       rules.spares = {.keep = positive(reader, spares, KeepKey),

@@ -74,8 +74,8 @@ std::optional<glm::vec2> originOf(const DialogueView& view, const FieldFeature& 
 } // namespace
 
 StoryTextbox::StoryTextbox(ui::Ui& ui, session::StoryAdapter& story,
-                           const session::GameSession& session)
-    : ui_{&ui}, story_{&story}, text_{ui, story, session} {}
+                           const session::GameSession& session, const session::CardMarket* market)
+    : ui_{&ui}, story_{&story}, text_{ui, story, session, market} {}
 
 StoryTextbox::~StoryTextbox() {
   ui_->hide(StoryTextboxDocument);

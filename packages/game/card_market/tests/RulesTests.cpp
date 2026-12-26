@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "MarketFixture.hpp"
 
@@ -142,4 +143,33 @@ TEST_CASE("rules that cannot work are refused with the reason") {
                               "shops: [{id: 1, packs: [{pack: zzz}]}]" +
                               std::string{Tail};
   CHECK(problemOf(unknown).contains("'zzz'"));
+}
+
+TEST_CASE("the collectors take cards of the sets, and pay bits or give a card") {
+  const CardMarketRules& rules = originalRules();
+  const CollectorDef* buyer = rules.collector(121);
+  REQUIRE(buyer != nullptr);
+  CHECK(buyer->takes == std::vector<CardId>{18});
+  CHECK(buyer->bits == 1500);
+  CHECK(buyer->days == 1);
+  CHECK_FALSE(buyer->card.has_value());
+  const CollectorDef* swapper = rules.collector(159);
+  REQUIRE(swapper != nullptr);
+  CHECK(swapper->card == CardId{150});
+  CHECK(swapper->days == 0);
+  CHECK(rules.collector(1) == nullptr);
+
+  const std::string base = "sets:\n- {id: a, cards: {c: [1], r: [2], s: [], ss: []}}\n"
+                           "rolls: []\npacks: []\nshops: []" +
+                           std::string{Tail};
+  CHECK(problemOf(base).empty());
+  const auto refused = [&base](std::string_view collectors) {
+    return problemOf(base + "collectors: [" + std::string{collectors} + "]\n");
+  };
+  CHECK(refused("{id: 1, takes: [1], card: 2}").empty());
+  CHECK(refused("{id: 1, takes: []}").contains("one card or more"));
+  CHECK(refused("{id: 1, takes: [9]}").contains("in no set"));
+  CHECK(refused("{id: 1, takes: [1, 1]}").contains("twice"));
+  CHECK(refused("{id: 1, takes: [1], bits: 5, card: 2}").contains("not both"));
+  CHECK_FALSE(refused("{id: 1, takes: [1]}, {id: 1, takes: [2]}").empty());
 }

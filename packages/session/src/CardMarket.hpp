@@ -16,6 +16,7 @@
 
 namespace dwe::session {
 
+class CardDecks;
 class CardDuelAdapter;
 class CardsAdapter;
 class InventoryAdapter;
@@ -63,6 +64,8 @@ struct CardMarketDesc {
   CardDuelAdapter* duels = nullptr;
   CardsAdapter* cards = nullptr;
   InventoryAdapter* inventory = nullptr;
+  // Without them no card counts as in a deck but those of the duels' own.
+  CardDecks* decks = nullptr;
 };
 
 class CardMarket;
@@ -148,10 +151,45 @@ public:
 private:
   friend class MarketCounter;
   friend class MarketShelves;
+  friend class MarketCollectors;
   friend class CardMarket;
+
+  // Takes copies of a card, the plain ones first.
+  void remove(game::card_market::CardId card, std::int32_t count);
 
   CardMarket* market_;
   CardMarketRecord record_;
+};
+
+// What a collector of the story can take from the player (routine 268's answer; 0 is the patches'
+// own: only the original's talk).
+enum class CollectorOffer : std::uint8_t {
+  // The player lacks one of the cards, or the shops sell no packs.
+  Nothing = 1,
+  Ready = 2,
+  // The player has them, but one is its last copy or in a deck.
+  Needed = 3,
+  // The collector took some not long ago.
+  Later = 4,
+  // The player has all the copies it can hold of the card given for them.
+  Full = 5,
+};
+
+// The characters of the story who take duel cards (rules: `collectors`).
+class MarketCollectors {
+public:
+  explicit MarketCollectors(CardMarket* market) : market_{market} {}
+
+  [[nodiscard]] CollectorOffer offer(std::int32_t collector) const;
+  // Takes the cards and gives the bits or the card for them; false when the offer is not Ready.
+  bool trade(std::int32_t collector);
+  void startNewDays(std::int32_t days);
+
+private:
+  // The copies past the last one and past those the deck with the most of them has.
+  [[nodiscard]] std::int32_t spare(game::card_market::CardId card) const;
+
+  CardMarket* market_;
 };
 
 // The shop of duel cards by packs (rules/<id>/card_market.yaml), for a player with the card pack:
@@ -194,6 +232,10 @@ public:
   }
 
   template <class Self>
+  [[nodiscard]] auto& collectors(this Self& self) {
+    return self.collectors_;
+  }
+  template <class Self>
   [[nodiscard]] auto& shelves(this Self& self) {
     return self.shelves_;
   }
@@ -202,6 +244,7 @@ private:
   friend class MarketCounter;
   friend class MarketShelves;
   friend class MarketCollection;
+  friend class MarketCollectors;
 
   CardMarketDesc desc_;
   const game::card_market::ShopDef* shop_ = nullptr;
@@ -210,6 +253,7 @@ private:
   MarketShelves shelves_{this};
   MarketCounter counter_{this};
   MarketCollection collection_{this};
+  MarketCollectors collectors_{this};
 };
 
 } // namespace dwe::session

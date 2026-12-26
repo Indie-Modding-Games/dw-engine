@@ -400,6 +400,7 @@ dwe_add_app_core(game_core
         src/card_deck/QuickDecks.cpp
         src/card_market/CardPackOpening.cpp
         src/card_market/CardSpares.cpp
+        src/card_market/CollectorText.cpp
         src/card_market/MarketCards.cpp
         src/card_market/CardMarketMenu.cpp
         src/card_market/CardMarketSettings.cpp

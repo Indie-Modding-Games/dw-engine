@@ -33,6 +33,11 @@ const ShopDef* CardMarketRules::shop(std::int32_t id) const {
   return found ? &shops[*found] : nullptr;
 }
 
+const CollectorDef* CardMarketRules::collector(std::int32_t id) const {
+  const auto found = positionOf(collectors, id, &CollectorDef::id);
+  return found ? &collectors[*found] : nullptr;
+}
+
 const ShopDef* CardMarketRules::shopAt(std::string_view map) const {
   const auto found = positionOf(shops, map, &ShopDef::map);
   return found && !map.empty() ? &shops[*found] : nullptr;

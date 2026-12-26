@@ -29,6 +29,7 @@ constexpr std::string_view DuelPacksKey = "duel_packs";
 constexpr std::string_view PackKey = "pack";
 constexpr std::string_view CountKey = "count";
 constexpr std::string_view ShelvesKey = "shelves";
+constexpr std::string_view CollectorsKey = "collectors";
 constexpr std::string_view PointsKey = "points";
 constexpr std::string_view StepsKey = "steps";
 constexpr std::string_view ShinyChoicesKey = "shiny_choices";
@@ -110,15 +111,17 @@ void readSets(YamlReader& reader, const YamlNode& node, CardMarketState& state) 
   }
 }
 
-// A save from before the shelves has none: they are full.
-void readShelves(YamlReader& reader, const YamlNode& node, CardMarketState& state) {
-  const YamlNode* shelves = node.find(ShelvesKey);
-  if (shelves == nullptr) {
+// The shops' packs or the collectors' days, by their number. An older save has none: every shelf is
+// full and nobody waits.
+void readByNumber(YamlReader& reader, const YamlNode& node, std::string_view key,
+                  std::map<std::int32_t, std::int32_t>& counts) {
+  const YamlNode* rows = node.find(key);
+  if (rows == nullptr) {
     return;
   }
-  for (const YamlNode& pair : reader.sequence(*shelves, ShelvesKey)) {
-    if (const auto items = reader.sequence(pair, ShelvesKey, 2); items.size() == 2) {
-      state.shelves[reader.integer<std::int32_t>(items[0])] =
+  for (const YamlNode& pair : reader.sequence(*rows, key)) {
+    if (const auto items = reader.sequence(pair, key, 2); items.size() == 2) {
+      counts[reader.integer<std::int32_t>(items[0])] =
           std::max(0, reader.integer<std::int32_t>(items[1]));
     }
   }
@@ -174,6 +177,9 @@ core::Result<YamlNode> CardMarketRecord::write() const {
   set(root, FreePacksKey, packRows(state_.freePacks));
   set(root, DuelPacksKey, packRows(state_.duelPacks));
   set(root, ShelvesKey, pairs(state_.shelves));
+  if (!state_.collectors.empty()) {
+    set(root, CollectorsKey, pairs(state_.collectors));
+  }
   set(root, PointsKey, numberNode(state_.points));
   set(root, StepsKey, std::move(steps));
   set(root, ShinyChoicesKey, rarities(state_.shinyChoices));
@@ -187,14 +193,15 @@ core::Result<void> CardMarketRecord::read(const YamlNode& node) {
   if (reader.expectKeys(
           node, SaveName,
           {SetsKey, ShinyKey, FreePacksKey, PointsKey, StepsKey, ShinyChoicesKey, BackKey},
-          {ShelvesKey, DuelPacksKey})) {
+          {ShelvesKey, DuelPacksKey, CollectorsKey})) {
     readSets(reader, node, state);
     readShiny(reader, node, state);
     state.freePacks = readPacks(reader, reader.field(node, FreePacksKey), FreePacksKey);
     if (const YamlNode* won = node.find(DuelPacksKey); won != nullptr) {
       state.duelPacks = readPacks(reader, *won, DuelPacksKey);
     }
-    readShelves(reader, node, state);
+    readByNumber(reader, node, ShelvesKey, state.shelves);
+    readByNumber(reader, node, CollectorsKey, state.collectors);
     state.points = count(reader, node, PointsKey);
     for (const YamlNode& step : reader.sequence(reader.field(node, StepsKey), StepsKey)) {
       state.steps.insert(reader.text(step));

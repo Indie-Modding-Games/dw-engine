@@ -129,6 +129,17 @@ struct SpareRules {
   PerRarity points{};
 };
 
+// Someone in the story who takes a spare copy of each of some cards, by the number of its script.
+struct CollectorDef {
+  std::int32_t id = 0;
+  std::vector<CardId> takes;
+  // What it gives; neither when the script does.
+  std::int32_t bits = 0;
+  std::optional<CardId> card;
+  // The days until it takes more; 0 for none.
+  std::int32_t days = 0;
+};
+
 // What a step of the collection gives.
 struct AlbumPrize {
   std::string back;
@@ -159,12 +170,14 @@ struct CardMarketRules {
   SpareRules spares;
   // The points a chosen card costs, by rarity.
   PerRarity exchange{};
+  std::vector<CollectorDef> collectors;
   // The packs whose last cards the menu remembers.
   std::int32_t history = 0;
   std::vector<AlbumStep> album;
 
   [[nodiscard]] const ShopDef* shop(std::int32_t id) const;
   [[nodiscard]] const ShopDef* shopAt(std::string_view map) const;
+  [[nodiscard]] const CollectorDef* collector(std::int32_t id) const;
   [[nodiscard]] std::optional<std::size_t> packNumber(std::string_view id) const;
   [[nodiscard]] std::optional<std::size_t> setNumber(std::string_view id) const;
   // The set and rarity of a card; nothing for a card in no set.
