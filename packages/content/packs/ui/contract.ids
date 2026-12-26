@@ -2047,6 +2047,9 @@
 2209	versus	Setting	versus.error_species
 2210	online	Setting	online.current.species
 2211	online	Setting	online.current.start_anyway
+2212	hud	Setting	hud.care.<n>.slot
+2213	hud	Setting	hud.care.<n>.item
+2214	hud	Setting	hud.care.<n>.item_count
 screen	0	hud
 screen	1	pause_menu
 screen	2	ui_notice

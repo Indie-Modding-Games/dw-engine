@@ -24,8 +24,10 @@ struct PlayScenes;
 
 // What the field shows over itself: the partner's menu, the HUD, the minimap and the recruit bar.
 struct PlayHud {
-  // The partner's menu calls guardFactsChanged when what the script warps' guards read changed.
-  PlayHud(PlayCore& core, PlayScenes& scenes, std::function<void()> guardFactsChanged);
+  // The partner's menu calls guardFactsChanged when what the script warps' guards read changed,
+  // and `gesture` to play a praise or a scold (PraiseScoldCall::play).
+  PlayHud(PlayCore& core, PlayScenes& scenes, std::function<void()> guardFactsChanged,
+          std::function<bool(bool)> gesture);
 
   PartnerMenu partnerMenu;
   PartnerMenuController partnerMenuRoutes;

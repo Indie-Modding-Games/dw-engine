@@ -1,6 +1,7 @@
 #include <BagView.hpp>
 #include <CareMenuView.hpp>
 #include <FieldHudView.hpp>
+#include <NameKeys.hpp>
 #include <ScreensFieldKeys.hpp>
 
 #include <algorithm>
@@ -29,6 +30,10 @@ constexpr std::array<std::pair<Condition, CareNeed>, 6> ConditionNeeds{{
 
 constexpr std::string_view FilterField = "filter";
 constexpr std::string_view UrgentField = "urgent";
+constexpr std::string_view SlotField = "slot";
+constexpr std::string_view ItemField = "item";
+constexpr std::string_view ItemCountField = "item_count";
+constexpr double NoSlot = -1.0;
 
 struct Ranked {
   CareRow row;
@@ -67,7 +72,26 @@ bool CareMenuView::urgent() const {
   return std::ranges::any_of(rows, &CareRow::urgent);
 }
 
-CareMenuView careMenuViewOf(const session::PartnerView& partner, std::int64_t urgentFrames) {
+std::optional<CareItem> toiletItemOf(const game::inventory::Inventory& inventory,
+                                     const assets::ItemTable& items,
+                                     const game::inventory::ItemEffects& effects) {
+  const NameKeys names{nullptr, &items, nullptr};
+  const auto slots = inventory.slots();
+  for (std::size_t index = 0; index < slots.size(); ++index) {
+    const auto& stack = slots[index];
+    if (!stack) {
+      continue;
+    }
+    const auto effect = effects.resolve(items.at(stack->item).id);
+    if (effect && effect->relievesToilet) {
+      return CareItem{.slot = index, .nameKey = names.item(stack->item), .count = stack->count};
+    }
+  }
+  return std::nullopt;
+}
+
+CareMenuView careMenuViewOf(const session::PartnerView& partner, std::int64_t urgentFrames,
+                            const std::optional<CareItem>& toilet) {
   if (!partner.alive) {
     return {};
   }
@@ -79,10 +103,12 @@ CareMenuView careMenuViewOf(const session::PartnerView& partner, std::int64_t ur
     }
     const std::optional<std::int64_t> frames = partner.needDeadlines.framesToHarm(condition);
     const bool urgent = need == CareNeed::Sick || (frames.has_value() && *frames <= urgentFrames);
+    CareRow row{
+        .need = need, .urgent = urgent, .item = need == CareNeed::Toilet ? toilet : std::nullopt};
     if (frames) {
-      timed.push_back({.row = {.need = need, .urgent = urgent}, .deadline = *frames});
+      timed.push_back({.row = std::move(row), .deadline = *frames});
     } else {
-      untimed.push_back({.need = need, .urgent = urgent});
+      untimed.push_back(std::move(row));
     }
   }
   std::ranges::stable_sort(timed, {}, &Ranked::deadline);
@@ -178,6 +204,12 @@ ScreenSettings settingsOf(const CareMenuView& view) {
                         .value = std::string{careFilterOf(row.need)}});
     settings.push_back(
         {.name = listEntryName(CareRowList, index, UrgentField), .value = row.urgent});
+    settings.push_back({.name = listEntryName(CareRowList, index, SlotField),
+                        .value = row.item ? static_cast<double>(row.item->slot) : NoSlot});
+    settings.push_back({.name = listEntryName(CareRowList, index, ItemField),
+                        .value = row.item ? row.item->nameKey : std::string{}});
+    settings.push_back({.name = listEntryName(CareRowList, index, ItemCountField),
+                        .value = row.item ? static_cast<double>(row.item->count) : 0.0});
   }
   return settings;
 }

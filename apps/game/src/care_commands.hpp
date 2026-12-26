@@ -5,6 +5,7 @@
 #include <ScriptVm.hpp>
 
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -37,8 +38,10 @@ public:
   void bind(script::ScriptVm& scripts);
 
   // Runs the queued commands on the session, in order; a command that fails is logged and the rest
-  // still run. Whether any ran.
-  bool apply(session::GameSession& session, session::PoopCareAdapter* carer);
+  // still run. Whether any ran. `scoldScene` plays a scold in the field; without it, or when it
+  // says false, the scold counts at once.
+  bool apply(session::GameSession& session, session::PoopCareAdapter* carer,
+             const std::function<bool()>& scoldScene = {});
 
   // Whether a command is queued.
   [[nodiscard]] bool pending() const { return !queued_.empty(); }

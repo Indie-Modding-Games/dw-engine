@@ -40,12 +40,18 @@ void PartnerMenuController::sort(const ui::UiValue& value) {
 }
 
 void PartnerMenuController::praise() {
-  deps_.menu.care(false);
-  changed();
+  care(false);
 }
 
 void PartnerMenuController::scold() {
-  deps_.menu.care(true);
+  care(true);
+}
+
+void PartnerMenuController::care(bool scold) {
+  if (deps_.gesture && deps_.gesture(scold)) {
+    return;
+  }
+  deps_.menu.care(scold);
   changed();
 }
 

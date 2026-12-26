@@ -98,7 +98,8 @@ PlayScenes::PlayScenes(PlayCore& core)
       fieldPoop(*core.game.session, *core.game.systems.raising.poop, *core.scene),
       storyProps(*core.scene), bossArrival(*core.scene, &core.composition.modules().events) {}
 
-PlayHud::PlayHud(PlayCore& core, PlayScenes& scenes, std::function<void()> guardFactsChanged)
+PlayHud::PlayHud(PlayCore& core, PlayScenes& scenes, std::function<void()> guardFactsChanged,
+                 std::function<bool(bool)> gesture)
     : partnerMenu({.session = core.game.session.get(),
                    .inventory = core.game.systems.raising.inventory,
                    .species = core.species.table(),
@@ -114,7 +115,8 @@ PlayHud::PlayHud(PlayCore& core, PlayScenes& scenes, std::function<void()> guard
                    .feed = &scenes.feedScene}),
       partnerMenuRoutes({.menu = partnerMenu,
                          .battleBag = core.composition.battleBag(),
-                         .changed = std::move(guardFactsChanged)}),
+                         .changed = std::move(guardFactsChanged),
+                         .gesture = std::move(gesture)}),
       chartRequirements(core.ui, core.game.systems.raising.evolution),
       fieldHud(core.ui, *core.game.session, core.game.systems.raising.inventory),
       shopJobBar(core.game.systems.world.scenes != nullptr
@@ -260,8 +262,10 @@ PlayField::PlayField(PlayCore& core)
 PlayParts::PlayParts(const PlayContext& context, GameStart game,
                      std::unique_ptr<FieldFeature> scene)
     : core(context, std::move(game), std::move(scene)), scenes(core),
-      hud(core, scenes, [this] { flags.guardFactsChanged = true; }), story(core), menus(core),
-      venues(core), field(core) {}
+      hud(
+          core, scenes, [this] { flags.guardFactsChanged = true; },
+          [this](bool scold) { return field.praiseScold.play(scold); }),
+      story(core), menus(core), venues(core), field(core) {}
 
 PlayParts::~PlayParts() = default;
 

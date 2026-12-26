@@ -49,6 +49,24 @@ TEST_CASE("bag_use goes to the battle when its port takes it, and to the field's
   CHECK(changes == 1);
 }
 
+TEST_CASE("the partner menu's praise and scold play their scene in the field") {
+  const modules::OptionalPort<BattleBagPort> none;
+  PartnerMenu menu{{}};
+  std::vector<bool> played;
+  PartnerMenuController controller{
+      {.menu = menu, .battleBag = none, .changed = {}, .gesture = [&played](bool scold) {
+         played.push_back(scold);
+         return true;
+       }}};
+  routing::CommandRouter router{contract::CommandNames};
+  REQUIRE(router.add(controller).has_value());
+  CHECK(router.route(
+      {.name = std::string{commandName(contract::CommandId::PartnerScold)}, .value = {}}));
+  CHECK(router.route(
+      {.name = std::string{commandName(contract::CommandId::PartnerPraise)}, .value = {}}));
+  CHECK(played == std::vector<bool>{true, false});
+}
+
 TEST_CASE("without battles every bag use is the field's") {
   const modules::OptionalPort<BattleBagPort> none;
   PartnerMenu menu{{}};

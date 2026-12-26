@@ -9,6 +9,7 @@
 #include <string>
 #include <string_view>
 
+#include "packages/game/inventory/tests/fixture.hpp"
 #include "packages/screens/tests/ScreensTestFixture.hpp"
 
 namespace {
@@ -130,6 +131,35 @@ TEST_CASE("the care menu's settings name each row's need, filter and urgency") {
   CHECK(*careValue(settings, "hud.care.0.filter") == dwe::ui::UiValue{std::string{"hp"}});
   CHECK(*careValue(settings, "hud.care.1.need") == dwe::ui::UiValue{std::string{"injured"}});
   CHECK(*careValue(settings, "hud.care.1.urgent") == dwe::ui::UiValue{false});
+}
+
+TEST_CASE("the toilet's row spends the bag's portable toilet, and no other row does") {
+  using namespace dwe::game::inventory::testing;
+  auto inventory = originalInventory();
+  const auto& items = dwe::game::inventory::testing::fixtureItems();
+  const auto effects = fixtureItemEffects(dwe::game::inventory::testing::originalRules());
+  CHECK_FALSE(dwe::screens::toiletItemOf(inventory, items, effects).has_value());
+  inventory.add(handleOf(Tonic), 1);
+  inventory.add(handleOf(Toilet), 2);
+  const auto toilet = dwe::screens::toiletItemOf(inventory, items, effects);
+  REQUIRE(toilet.has_value());
+  CHECK(toilet->slot == 1);
+  CHECK(toilet->count == 2);
+  CHECK_FALSE(toilet->nameKey.empty());
+
+  auto partner = healthy();
+  partner.conditions.set(Condition::NeedsToilet);
+  partner.conditions.set(Condition::Tired);
+  partner.needDeadlines.set(Condition::NeedsToilet, Hour / 2);
+  const auto view = dwe::screens::careMenuViewOf(partner, Hour, toilet);
+  REQUIRE(view.rows.size() == 2);
+  CHECK(view.rows.at(0).item == toilet);
+  CHECK_FALSE(view.rows.at(1).item.has_value());
+  const auto settings = dwe::screens::settingsOf(view);
+  CHECK(*careValue(settings, "hud.care.0.slot") == dwe::ui::UiValue{1.0});
+  CHECK(*careValue(settings, "hud.care.0.item") == dwe::ui::UiValue{toilet->nameKey});
+  CHECK(*careValue(settings, "hud.care.0.item_count") == dwe::ui::UiValue{2.0});
+  CHECK(*careValue(settings, "hud.care.1.slot") == dwe::ui::UiValue{-1.0});
 }
 
 TEST_CASE("the field HUD raises the low HP, low MP and scold alerts for a living partner") {

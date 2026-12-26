@@ -1,5 +1,5 @@
 ---@meta
--- The UI API 0.69.0 (docs/modding/ui-api.md) for the Lua language server. The game
+-- The UI API 0.70.0 (docs/modding/ui-api.md) for the Lua language server. The game
 -- tests write it with DWE_WRITE_API_DOC=1: do not edit it by hand.
 
 ui = {}
@@ -481,10 +481,10 @@ function partner.needs() end
 function partner.alerts() end
 
 ---@class PartnerCare
----@field rows { need: string, filter: string, urgent: boolean }[]
+---@field rows { need: string, filter: string, urgent: boolean, slot?: integer, item: string, item_count: integer }[]
 ---@field urgent boolean
 
---- The care menu's rows, the most urgent first: need, filter and urgent; and urgent, whether any is.
+--- The care menu's rows, the most urgent first: need, filter, urgent and the item it spends at once (slot, or nil, item and item_count); and urgent, whether any is.
 ---@return PartnerCare
 function partner.care() end
 

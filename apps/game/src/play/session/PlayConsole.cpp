@@ -29,6 +29,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <format>
+#include <functional>
 #include <iterator>
 #include <memory>
 #include <optional>
@@ -268,7 +269,11 @@ bool PlayConsole::applyGameCommands(SessionCommands& commands, Autotest* autotes
       parts_.core.composition.modules().events.publish(GameEnded{});
     }
   }
-  bool changed = commands.care.apply(session, parts_.core.game.systems.raising.poopCare);
+  // A route reads what its scold did on its next line; anybody else sees the scold.
+  bool changed = commands.care.apply(
+      session, parts_.core.game.systems.raising.poopCare,
+      autotest != nullptr ? std::function<bool()>{}
+                          : [this] { return parts_.field.praiseScold.play(true); });
   if (std::exchange(commands.saveMachine, false)) {
     parts_.story.saveMachine.open();
   }

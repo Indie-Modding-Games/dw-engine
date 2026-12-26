@@ -122,6 +122,18 @@ entries:
     value: Boolean
     summary: "Whether the need is urgent: it does harm within the hour, sickness or low HP."
   - kind: Setting
+    name: "hud.care.<n>.slot"
+    value: Number
+    summary: "The bag's slot of the item the row spends at once (a portable toilet), -1 when it spends none."
+  - kind: Setting
+    name: "hud.care.<n>.item"
+    value: Text
+    summary: "The text key of that item's name, empty for none."
+  - kind: Setting
+    name: "hud.care.<n>.item_count"
+    value: Number
+    summary: "How many of that item the bag has."
+  - kind: Setting
     name: "hud.care.urgent"
     value: Boolean
     summary: "Whether any need is urgent, for the HUD's badge."

@@ -3,7 +3,7 @@
 // A name keeps its placeholders: <n> is a whole number, <id> an identifier.
 
 /** The hash of the contract the ids belong to; a UI built for another hash must not start. */
-export type ContractHash = 0xCBBFFAA6;
+export type ContractHash = 0x46021048;
 
 /** The values the game publishes, read by name. */
 export interface Settings {
@@ -65,6 +65,12 @@ export interface Settings {
   "hud.care.<n>.filter": string;
   /** Whether the need is urgent: it does harm within the hour, sickness or low HP. */
   "hud.care.<n>.urgent": boolean;
+  /** The bag's slot of the item the row spends at once (a portable toilet), -1 when it spends none. */
+  "hud.care.<n>.slot": number;
+  /** The text key of that item's name, empty for none. */
+  "hud.care.<n>.item": string;
+  /** How many of that item the bag has. */
+  "hud.care.<n>.item_count": number;
   /** Whether any need is urgent, for the HUD's badge. */
   "hud.care.urgent": boolean;
   /** The text key of a need (hunger, sleep, toilet...). */
@@ -3851,7 +3857,7 @@ export interface Queries {
   "partner.needs": PartnerNeeds[];
   /** The alerts in order (low_hp, low_mp, scold): id, label_key, active, icon and icon_rect. Lua: (): table */
   "partner.alerts": PartnerAlerts[];
-  /** The care menu's rows, the most urgent first: need, filter and urgent; and urgent, whether any is. Lua: (): table */
+  /** The care menu's rows, the most urgent first: need, filter, urgent and the item it spends at once (slot, or nil, item and item_count); and urgent, whether any is. Lua: (): table */
   "partner.care": PartnerCare;
   /** The need meters in order (hunger, toilet, tired): id, label_key, value, max, fill (percentage) and active. Lua: (): table */
   "partner.gauges": PartnerGauges[];
@@ -4210,7 +4216,7 @@ export interface PartnerAlerts {
 
 /** What partner.care gives. */
 export interface PartnerCare {
-  rows: { need: string; filter: string; urgent: boolean; }[];
+  rows: { need: string; filter: string; urgent: boolean; slot?: number; item: string; item_count: number; }[];
   urgent: boolean;
 }
 
@@ -6800,6 +6806,9 @@ export interface EntryIds {
   "versus/Setting/versus.error_species": 2209;
   "online/Setting/online.current.species": 2210;
   "online/Setting/online.current.start_anyway": 2211;
+  "hud/Setting/hud.care.<n>.slot": 2212;
+  "hud/Setting/hud.care.<n>.item": 2213;
+  "hud/Setting/hud.care.<n>.item_count": 2214;
 }
 
 /** The index of every screen (contract.ids), by which a backend is told what to show. */

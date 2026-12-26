@@ -6,7 +6,9 @@
 
 #include <string_view>
 
+#include "care/field/CareMenu.hpp"
 #include "common.hpp"
+#include "partner/menu/PartnerMenu.hpp"
 
 namespace dwe::app {
 
@@ -23,17 +25,20 @@ bool takesPraise(session::GameSession& session) {
 PraiseScoldCall::PraiseScoldCall(session::GameSession& session, ui::Ui& ui)
     : session_{&session}, ui_{&ui} {}
 
-void PraiseScoldCall::call(bool scold) {
+bool PraiseScoldCall::play(bool scold) {
   if (!fieldIdle_ || active() || !takesPraise(*session_)) {
-    return;
+    return false;
   }
   ui_->hide(MenuDocument);
+  ui_->hide(PartnerMenuDocument);
+  ui_->hide(CareMenuDocument);
   scold_ = scold;
   walkUp_.start();
   step_ = Step::Walk;
   core::logDebug("[port:partner_call] tickTriangleMenu (game_menu.c:2190-2210): {}: partner "
                  "state {}",
                  scold ? "scold" : "praise", scold ? 4 : 15);
+  return true;
 }
 
 void PraiseScoldCall::update(bool fieldIdle) {

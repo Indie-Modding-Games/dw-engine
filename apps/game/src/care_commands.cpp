@@ -36,11 +36,15 @@ void CareCommands::bind(script::ScriptVm& scripts) {
   scripts.bindCommand(CarerPointsCommand, queue(Kind::CarerPoints));
 }
 
-bool CareCommands::apply(session::GameSession& session, session::PoopCareAdapter* carer) {
+bool CareCommands::apply(session::GameSession& session, session::PoopCareAdapter* carer,
+                         const std::function<bool()>& scoldScene) {
   const std::vector<Queued> commands = std::exchange(queued_, {});
   for (const Queued& command : commands) {
     if (!session.playing()) {
       core::logWarning("{}", core::formatMessage(messages::CareCommandFailed, messages::NoGame));
+      continue;
+    }
+    if (command.kind == Kind::Scold && scoldScene && scoldScene()) {
       continue;
     }
     if (auto done = run(session, carer, command); !done) {

@@ -57,7 +57,13 @@ void FieldHud::publishStatus(bool fieldRunning) {
     const std::int64_t framesPerHour =
         static_cast<std::int64_t>(session_->clock().rules().framesPerMinute) *
         ruleset::MinutesPerHour;
-    care = screens::careMenuViewOf(partner, framesPerHour);
+    const bool toilet = partner.conditions.has(game::partner::Condition::NeedsToilet) &&
+                        inventory_ != nullptr && inventory_->parts().bag.ready();
+    care = screens::careMenuViewOf(partner, framesPerHour,
+                                   toilet ? screens::toiletItemOf(inventory_->inventory(),
+                                                                  inventory_->items(),
+                                                                  inventory_->parts().bag.effects())
+                                          : std::nullopt);
   } else {
     view.shown = false;
   }

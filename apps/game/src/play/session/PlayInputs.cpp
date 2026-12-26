@@ -1,3 +1,4 @@
+#include <BagView.hpp>
 #include <BattleAdapter.hpp>
 #include <BirdTransport.hpp>
 #include <CoreYaml.hpp>
@@ -223,6 +224,7 @@ void PlayInputs::pressCare(const input::InputState& input, bool canOpen) {
   if (careMenuOpens({.canOpen = fieldKeyOpens(parts_, canOpen),
                      .enabled = optionOn(parts_.core.ui, CareMenuSetting),
                      .playing = parts_.core.game.session->playing()})) {
+    parts_.core.ui.setSetting(screens::BagResultSetting, std::string{});
     parts_.core.ui.show(CareMenuDocument, true);
   }
 }
