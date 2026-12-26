@@ -62,10 +62,11 @@ constexpr std::uint8_t greyToneOf(std::uint8_t red, std::uint8_t green, std::uin
   return static_cast<std::uint8_t>(GreyToneDarkest + ((luma * span) / 255U));
 }
 
-// The file types an image may come from: an extracted or edited PNG, or a texture `dwx cook` or a
-// remaster made.
+// The file types an image may come from: an extracted or edited PNG, a texture `dwx cook` or a
+// remaster made, or the WebP of a big illustration.
 inline constexpr std::string_view PngExtension = ".png";
 inline constexpr std::string_view Ktx2Extension = ".ktx2";
+inline constexpr std::string_view WebpExtension = ".webp";
 
 // The longest side of an image the UI reads (assets::MaxImageSide is the GPU's limit): a UI image
 // is a sprite sheet or a frame, and every switch of skin reads them again.

@@ -56,7 +56,7 @@ inline constexpr std::string_view UiImageOverBudget =
 inline constexpr std::string_view ImageFileTooLarge =
     "the file of the image {} has {} bytes, more than the UI reads ({})";
 inline constexpr std::string_view ImageUnusable = "the image {} cannot be used: {}";
-inline constexpr std::string_view NotAnImage = "{} is a {} file, not a PNG or a KTX2 image";
+inline constexpr std::string_view NotAnImage = "{} is a {} file, not a PNG, a WebP or a KTX2 image";
 inline constexpr std::string_view PaletteNeedsPng =
     "a palette of {} is asked for, but it is a {} file, not an indexed PNG";
 inline constexpr std::string_view NoImageMeta =

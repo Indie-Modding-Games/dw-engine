@@ -1,15 +1,40 @@
 #include "images/ImageFile.hpp"
 
+#include <AssetId.hpp>
+#include <AssetsImagePalettes.hpp>
 #include <AssetsTexture.hpp>
+#include <AssetsWebp.hpp>
 #include <CoreMessage.hpp>
 
 #include <optional>
 #include <span>
+#include <string>
+#include <string_view>
 #include <utility>
 
 #include "messages.hpp"
 
 namespace dwe::ui {
+
+namespace {
+
+// dwx cook writes an indexed image with a single palette as a KTX2 with its colours in place.
+bool asksForOnlyPalette(const assets::VirtualFileSystem& files, const ImageReference& reference) {
+  const auto metaId =
+      assets::AssetId::parse(reference.asset.str() + std::string{assets::ImageMetaSuffix});
+  if (reference.palette != std::size_t{0} || !metaId) {
+    return false;
+  }
+  const auto meta = files.read(*metaId);
+  if (!meta) {
+    return false;
+  }
+  const auto palettes = assets::parseImagePalettes(
+      std::string_view{reinterpret_cast<const char*>(meta->data()), meta->size()});
+  return palettes && palettes->size() == 1;
+}
+
+} // namespace
 
 core::Result<ImageFile> readImageFile(const assets::VirtualFileSystem& files,
                                       const ImageReference& reference) {
@@ -18,11 +43,11 @@ core::Result<ImageFile> readImageFile(const assets::VirtualFileSystem& files,
     return core::fail(core::formatMessage(messages::NoImage, reference.asset.str()));
   }
   std::string extension = assets::pathText(source->file.extension());
-  if (extension != PngExtension && extension != Ktx2Extension) {
+  if (extension != PngExtension && extension != Ktx2Extension && extension != WebpExtension) {
     return core::fail(core::formatMessage(messages::NotAnImage, reference.asset.str(), extension));
   }
-  // A remaster's KTX2 that overrides an indexed PNG has no palettes to pick from.
-  if (reference.palette && extension != PngExtension) {
+  // A KTX2 has no palettes to pick from: only an image with a single one still has its colours.
+  if (reference.palette && extension != PngExtension && !asksForOnlyPalette(files, reference)) {
     return core::fail(
         core::formatMessage(messages::PaletteNeedsPng, reference.asset.str(), extension));
   }
@@ -46,6 +71,12 @@ core::Result<ImageSize> headerSize(const ImageReference& reference, const ImageF
   std::optional<assets::Ktx2Header> ktx2;
   if (file.extension == PngExtension) {
     auto header = assets::inspectPng(file.bytes);
+    if (!header) {
+      return std::unexpected{header.error()};
+    }
+    size = {.width = header->width, .height = header->height};
+  } else if (file.extension == WebpExtension) {
+    auto header = assets::inspectWebp(file.bytes);
     if (!header) {
       return std::unexpected{header.error()};
     }
@@ -87,6 +118,9 @@ core::Result<ImageSize> originalSize(const assets::VirtualFileSystem& files,
   }
   if (auto png = assets::inspectPng(*bytes)) {
     return ImageSize{.width = png->width, .height = png->height};
+  }
+  if (auto webp = assets::inspectWebp(*bytes)) {
+    return ImageSize{.width = webp->width, .height = webp->height};
   }
   auto ktx2 = assets::inspectKtx2(*bytes);
   if (!ktx2) {
