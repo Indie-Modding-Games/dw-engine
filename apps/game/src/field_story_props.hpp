@@ -1,6 +1,7 @@
 #pragma once
 
 #include <BattleRules.hpp>
+#include <FieldClock.hpp>
 #include <SessionStoryProps.hpp>
 #include <WhiteFade.hpp>
 
@@ -51,8 +52,9 @@ public:
 
   // Takes the story's requests, once a frame, after a map change is seen.
   void update(session::StoryScenes& scenes);
-  // Advances the shake, the boxes' lids and the fade to white by the frame's time, unless paused.
-  void advance(double seconds);
+  // Advances the shake, the boxes' lids and the fade to white by the frame's time; they go on in a
+  // battle, as the original's objects do.
+  void advance(double seconds, features::field::FieldClock clock);
   // Hands the scene this frame's models and shake.
   void show();
   // How much white the story's fade adds to the screen, from 0 to 1 (render::ScreenFade).
@@ -66,9 +68,7 @@ private:
   std::string mapId_;
   StoryMapProps mapProps_;
   StoryMoodBubble bubble_;
-  // The shake and the time toward its next frame.
   ScreenShake shake_;
-  double shakeSeconds_ = 0.0;
   // The fade to white and the time toward its next frame.
   game::field::WhiteFade whiteFade_;
   double whiteSeconds_ = 0.0;

@@ -166,7 +166,6 @@ void FieldStoryProps::take(const session::StoryPropRequest& request) {
     core::logDebug("[port:story] createMeramonShake (map.c:5472): the screen shakes {} frames",
                    ScreenShake::Frames);
     shake_.start();
-    shakeSeconds_ = 0.0;
   } else if (const auto* sprite = std::get_if<session::SpriteAtCharacter>(&request)) {
     placeSprite(*scene_, *sprite);
   } else if (const auto* fade = std::get_if<session::WhiteFadeStarted>(&request)) {
@@ -191,7 +190,11 @@ void FieldStoryProps::startWhiteFade(const session::WhiteFadeStarted& fade) {
   field.transition().fade().setShade(whiteFade_.shade());
 }
 
-void FieldStoryProps::advance(double seconds) {
+void FieldStoryProps::advance(double seconds, features::field::FieldClock clock) {
+  shake_.advance(seconds, clock);
+  if (!features::field::sceneryMoves(clock)) {
+    return;
+  }
   mapProps_.advance(seconds);
   bubble_.advance(seconds);
   if (whiteFade_.active()) {
@@ -201,14 +204,6 @@ void FieldStoryProps::advance(double seconds) {
       whiteFade_.frame();
     }
     scene_->field().transition().fade().setShade(whiteFade_.shade());
-  }
-  if (!shake_.busy()) {
-    return;
-  }
-  shakeSeconds_ += seconds;
-  while (shake_.busy() && shakeSeconds_ >= OriginalFrameSeconds) {
-    shakeSeconds_ -= OriginalFrameSeconds;
-    shake_.frame();
   }
 }
 

@@ -388,8 +388,8 @@ void PlayPresenter::showStoryTextbox(const assets::DigimonTable* species) {
 void PlayPresenter::advanceField(double frameSeconds, float alpha) {
   session::GameSession& session = *parts_.core.game.session;
   parts_.scenes.fieldPoop.show();
+  parts_.scenes.storyProps.advance(frameSeconds, playing::fieldClock(parts_));
   if (!playing::paused(parts_)) {
-    parts_.scenes.storyProps.advance(frameSeconds);
     parts_.scenes.bossArrival.advance(frameSeconds);
   }
   parts_.scenes.storyProps.show();
