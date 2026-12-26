@@ -137,6 +137,8 @@ between game versions.
 
 | Version | Changes |
 |---|---|
+| 0.68.0 | The option `nature_volume` (0 to 10, 7 by default): the volume of the [ambience of the maps](../modules/game/ambience.md), and `island_nature` (on by default): whether the original's maps have it too |
+| 0.67.0 | The options `living_maps` and `camera_depth`: what moves on the maps drawn in layers, and their depth as the camera moves |
 | 0.66.0 | The deck builder of the card duels: the screen `card_deck` with its settings (`card_deck.*`) and its command `card_deck_action`. The pack shop puts a card in the deck: `card_market.deck`, `card_market.card.<n>.in_deck`, the action `deck` and the note `in_deck` |
 | 0.65.0 | The pause box has entries of its own: its argument `options`, whether the options can open from this pause (not in a battle, a script or a scene). `options.list()` no longer gives the 26 options that everyone has on; `options.list("developer")` does, for the developer menu. The safe area of a phone: `safe_area.left`, `safe_area.top`, `safe_area.right` and `safe_area.bottom`, in pixels |
 | 0.64.0 | The world map: the settings of the new screen (`world_map.level`, `label.<n>`, `badge.<n>`, `plate`, `card`, `way.<n>`, `route`, `filter.<n>`, `search_*`...), six commands (`world_map_tool`, `world_map_level`, `world_map_filter`, `world_map_way`, `world_map_result`, `world_map_player`) and three reports with which a skin tells the game its colours, its names' widths and where its panels are ([how it works](../modules/apps/game.md#world-map)). All that the map published before stays. `Element:text_width` measures a text in its font |
@@ -212,7 +214,7 @@ versus, the online rooms, the co-op game's tag and notices and the story boxes (
 ## Reference
 
 <!-- ui-api:generated -->
-UI API version: **0.66.0**.
+UI API version: **0.68.0**.
 
 ### Screens without entries of their own
 
@@ -547,6 +549,8 @@ UI API version: **0.66.0**.
 | `frame_limit` | option | text | Frame limit: off, 60 or 30. |
 | `smooth_motion` | option | yes/no | Smooth motion. |
 | `hd_scenery` | option | yes/no | HD scenery. |
+| `living_maps` | option | yes/no | Living maps: what moves on the maps drawn in layers. |
+| `camera_depth` | option | yes/no | Depth as the camera moves, on the maps drawn in layers. |
 | `scenery_quality` | option | text | Scenery quality: upscaled or smooth. |
 | `antialiasing` | option | yes/no | Antialiasing. |
 | `texture_filter` | option | text | Texture filter: upscaled, smooth or nearest. |
@@ -560,6 +564,7 @@ UI API version: **0.66.0**.
 | `seasons` | option | yes/no | Seasons. |
 | `music_volume` | option | number | Music volume. |
 | `effects_volume` | option | number | Effects volume. |
+| `nature_volume` | option | number | Nature volume. |
 | `continuous_music` | option | yes/no | Continuous music. |
 | `reverb` | option | yes/no | Reverb. |
 | `translated_signs` | option | yes/no | Translated signs. |
@@ -583,6 +588,7 @@ UI API version: **0.66.0**.
 | `animated_icons` | option | yes/no | The chart's and the City's icons move. |
 | `favorite_food` | option | yes/no | The partner's favorite food. |
 | `reduce_flashes` | option | yes/no | Soft, dim lightning and whole-screen technique flashes. |
+| `island_nature` | option | yes/no | Nature sound on the original's maps. |
 | `entry` | argument | text | When coming back from the partner's menu: items or partner, the entry that gets the focus in the original layout. |
 
 ### `pause_box`

@@ -58,6 +58,22 @@ option_list.graphics = {
     help = "pause_menu.help.hd_scenery",
     original = false,
   },
+  -- The maps drawn in layers: their pieces, lamps and water move, and what is near slides more than
+  -- what is far as the camera moves (both on by default). The original has no counterpart.
+  {
+    name = "living_maps",
+    label = "pause_menu.living_maps",
+    default = true,
+    tab = "graphics",
+    help = "pause_menu.help.living_maps",
+  },
+  {
+    name = "camera_depth",
+    label = "pause_menu.camera_depth",
+    default = true,
+    tab = "graphics",
+    help = "pause_menu.help.camera_depth",
+  },
   -- Scenery quality: with HD scenery on, the background filtered smooth at the window's resolution
   -- or doubled once per map by the engine's upscaler first (upscaled, the default; cached between
   -- runs). It has no counterpart in the original, so it is always an improvement.

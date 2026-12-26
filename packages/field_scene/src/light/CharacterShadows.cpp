@@ -55,10 +55,9 @@ void CharacterShadows::drawShadows(float alpha) {
   const render::ShadowSpot spot{.texture = *texture, .texel = ShadowTexel, .texels = ShadowTexels};
   const float hour = static_cast<float>(timeOfDayLightState_.clock->time().hour) +
                      (static_cast<float>(timeOfDayLightState_.clock->time().minute) / 60.0F);
-  render::SunShadow sun =
-      core_.graphics.shadows == ShadowMode::Sun
-          ? render::sunAt(hour, timeOfDayLightState_.schedule, fieldGraphicsState_.outdoor)
-          : render::SunShadow{};
+  const render::SunShadow sky =
+      render::sunAt(hour, timeOfDayLightState_.schedule, fieldGraphicsState_.outdoor);
+  render::SunShadow sun = core_.graphics.shadows == ShadowMode::Sun ? sky : render::SunShadow{};
   sun.strength *= timeOfDayLightState_.weatherLight.sunShadow;
   // The sun's shadows first, so the round ones under the feet go over them.
   std::vector<render::ShadowCaster> casters;
@@ -98,6 +97,11 @@ void CharacterShadows::drawShadows(float alpha) {
   }
   for (const render::ShadowCaster& caster : casters) {
     shadows.push_back(render::roundShadow(caster, spot));
+  }
+  if (core_.map.images.finished) {
+    std::ranges::transform(shadows, shadows.begin(), [&sky](const render::MapBillboard& shadow) {
+      return render::shadowOnPicture(shadow, sky.strength);
+    });
   }
   core_.mapRenderer->billboards().setGround(shadows);
 }

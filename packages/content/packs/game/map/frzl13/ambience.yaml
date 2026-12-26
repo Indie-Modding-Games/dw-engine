@@ -1,0 +1,8 @@
+map: frzl13
+picture: [640, 768]
+ambience:
+  sources:
+    - sound: still_water
+      line: [[300, 420], [330, 560]]
+      radius: 300
+      gain: 0.6

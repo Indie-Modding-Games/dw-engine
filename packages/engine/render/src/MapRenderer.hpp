@@ -5,6 +5,7 @@
 #include <MapCamera.hpp>
 #include <MapColors.hpp>
 #include <MapHdScenery.hpp>
+#include <MapLiving.hpp>
 #include <MapView.hpp>
 #include <RenderDrawer.hpp>
 #include <RenderMapLayers.hpp>
@@ -49,17 +50,19 @@ public:
   // with. Only valid with a map; sized to the frame being drawn once backgroundDrawer() has
   // prepared it.
   [[nodiscard]] const MapCamera& camera() const;
-  // The map's own camera, a stage's camera set or not: where the field's camera points.
-  [[nodiscard]] const MapCamera& mapCamera() const;
   [[nodiscard]] MapView& view();
   [[nodiscard]] MapColors& colors();
   [[nodiscard]] MapBillboards& billboards();
   [[nodiscard]] MapHdScenery& scenery();
   [[nodiscard]] MapDepthLayers& layers();
+  // What the maps in layers follow; it stays from one map to the next.
+  [[nodiscard]] MapLiving& living();
 
   [[nodiscard]] Drawer& backgroundDrawer();
   [[nodiscard]] Drawer& groundDrawer();
   [[nodiscard]] Drawer& layerDrawer();
+  // What a map in layers has in front of everybody: drawn after the translucent models.
+  [[nodiscard]] Drawer& frontDrawer();
 
 private:
   explicit MapRenderer(std::unique_ptr<MapParts> parts);

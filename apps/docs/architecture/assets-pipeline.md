@@ -99,6 +99,7 @@ decides this.
 | PNG | KTX2 with Basis Universal UASTC and zstd supercompression, with all mipmaps, sRGB or linear ([KTX2](../formats/ktx2.md)) | `texture` |
 | PNG that the game reads from its PNG (`assets::PngOnlyImages`: map backgrounds and texture pages, the techniques' sheets and the ones battles share, the clock panel and the two title images of the original look, font atlases) | The same PNG: its reader needs the indexes or the exact pixels | `texture` lets it pass |
 | Indexed PNG whose sidecar YAML lists more than one palette, or map TIM with CLUT | The same PNG: the palette is chosen at play time | `texture` lets it pass |
+| WebP | The same WebP: the game decodes it when it loads the picture | — |
 | GLB | The same GLB, with the header checked | `glb` |
 | WAV | Ogg Opus at 48 kHz, with the loop and the note in comments ([Opus](../formats/opus.md)) | `audio` |
 | Movie video (`movie/<name>/video.y4m`) | AV1 in an IVF, with libaom ([video](../formats/video.md)) | `video` |

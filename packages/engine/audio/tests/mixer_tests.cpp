@@ -264,17 +264,49 @@ TEST_CASE("a looping voice whose envelope fades out ends by itself") {
   CHECK(rig->ended() == std::vector<VoiceId>{{.slot = 0, .generation = 1}});
 }
 
-TEST_CASE("a playing voice's gain ramps to a new one without starting again") {
+namespace {
+
+// Plays a loop in slot 0, changes another voice's loudness, which it must not hear, and then its
+// own, and answers what it played meanwhile.
+std::vector<float> loudnessChanged(LoudnessOrder change) {
   auto rig = makeRig();
   const auto clip = steadyClip(16384, 4, ClipLoop{.start = 0, .length = 4});
   const VoiceId voice{.slot = 0, .generation = 1};
-  rig->play(voice, *clip);
+  rig->play(voice, *clip, Bus::Effects);
   rig->render(8);
-  rig->send(GainOrder{.voice = {.slot = 0, .generation = 9}, .gain = 0.0F});
+  change.voice = {.slot = 0, .generation = 9};
+  rig->send(change);
   CHECK(left(rig->render(4), 2) == doctest::Approx(Half * centreGain));
-  rig->send(GainOrder{.voice = voice, .gain = 0.25F});
-  const auto out = rig->render(RampFrames + 10);
+  change.voice = voice;
+  rig->send(change);
+  std::vector<float> out = rig->render(RampFrames + 10);
   checkNoJump(out, Half);
-  CHECK(left(out, RampFrames + 5) == doctest::Approx(Half * centreGain * 0.25F));
   CHECK(rig->ended().empty());
+  return out;
+}
+
+} // namespace
+
+TEST_CASE("a playing voice's gain ramps to a new one without starting again") {
+  const auto out = loudnessChanged({.voice = {}, .gain = 0.25F});
+  CHECK(left(out, RampFrames + 5) == doctest::Approx(Half * centreGain * 0.25F));
+}
+
+TEST_CASE("a playing voice moves between the sides without starting again or jumping") {
+  const auto out = loudnessChanged({.voice = {}, .pan = 1.0F});
+  CHECK(left(out, RampFrames + 5) == doctest::Approx(0.0F).epsilon(0.001));
+  CHECK(out[((RampFrames + 5) * OutputChannels) + 1] == doctest::Approx(Half));
+}
+
+TEST_CASE("the nature bus has its own volume and is lifted") {
+  auto rig = makeRig();
+  const auto clip = steadyClip(8192, 4, ClipLoop{.start = 0, .length = 4});
+  rig->play({.slot = 0, .generation = 1}, *clip, Bus::Nature);
+  rig->send(VolumeOrder{.control = VolumeControl::Effects, .volume = 0.0F});
+  rig->send(VolumeOrder{.control = VolumeControl::Music, .volume = 0.0F});
+  rig->render(RampFrames);
+  CHECK(left(rig->render(4), 2) == doctest::Approx(Half / 2.0F * centreGain * NatureLift));
+  rig->send(VolumeOrder{.control = VolumeControl::Nature, .volume = 0.0F});
+  rig->render(RampFrames);
+  CHECK(left(rig->render(4), 2) == 0.0F);
 }

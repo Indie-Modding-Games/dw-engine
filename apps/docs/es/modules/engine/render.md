@@ -111,6 +111,13 @@ política para cualquier resolución, en el [ADR 0020](../../adr/0020-map-camera
   remuestrea el fondo doblado por `upscaleScenery` (`SamplingUpscaledPrefilter`), hecho en un hilo al cargar el mapa
   y guardado en la caché (`setUpscaleCache`); hasta que está subido, y si no se puede hacer, se usa el filtro de
   siempre. Ver [Nitidez](../../architecture/high-definition.md#nitidez).
+- `MapLayeredPicture` (`<map/MapLayeredPicture.hpp>`): un mapa cuya imagen viene en capas
+  ([formato](../../formats/map-layers.md)). Sus planos y su suelo, a la hora que se ve y con sus lámparas, ocupan el
+  sitio del fondo en la textura del tamaño de la ventana del escenario HD, diga lo que diga esa opción; se dibuja entera
+  de nuevo solo cuando cambia la hora, una lámpara o un plano lejano. Después de los modelos van lo que tapa, que dibuja
+  otra vez los píxeles de esa textura sobre lo que esté más lejos que su profundidad, y las piezas. Los colores ya están
+  terminados: no los toca ninguna paleta, reescalado ni tinte de la hora. Si las capas no se pueden cargar, el mapa
+  muestra su imagen reducida y el registro dice por qué.
 - `MapCutouts` (`<MapCutouts.hpp>`, solo CPU): dice, por sprite y posición, si un sprite de las capas es
   un recorte exacto del fondo (`clut` −1, píxel entero, cada texel dibujado igual al índice del fondo debajo). Los
   recortes se dibujan en `SamplingCutout` (o `SamplingCutoutScreen`): su máscara y su clase son las del sprite, el

@@ -1,0 +1,8 @@
+map: gcan04_2
+picture: [640, 768]
+ambience:
+  sources:
+    - sound: still_water
+      at: [190, 285]
+      radius: 200
+      gain: 0.6

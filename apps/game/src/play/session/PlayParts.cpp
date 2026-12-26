@@ -11,6 +11,7 @@
 #include <utility>
 
 #include "Composition.hpp"
+#include "ambience/NatureAmbience.hpp"
 #include "battle/screen/BattleScreen.hpp"
 #include "battle_ground.hpp"
 #include "boss_arrival_scene.hpp"

@@ -81,7 +81,9 @@ TEST_CASE("a warp fades out while the player walks on, and fades in on the new m
   const auto darkness = [&](std::int32_t shade) { return shadeDarkness(transition, shade); };
   Field field{world, rules};
   field.enterMapAt(town, at(0.0F, -600.0F, Pi)); // facing world -Z, toward the warp
+  CHECK_FALSE(field.transition().mapComing().has_value());
   walkOntoWarp(field);
+  CHECK(field.transition().mapComing() == std::optional<std::string_view>{"house"});
   // fade.c: renderFadeOut's first frame: the 20 the last fade in left plus 7.
   CHECK(field.transition().fadeLevel() == doctest::Approx(darkness(27)));
   CHECK_FALSE(field.transition().mapNameShown().has_value());
@@ -113,6 +115,7 @@ TEST_CASE("a warp fades out while the player walks on, and fades in on the new m
     return;
   }
   CHECK(ticks == 30);
+  CHECK_FALSE(field.transition().mapComing().has_value());
   CHECK(field.transition().fadeLevel() == doctest::Approx(1.0F));
   CHECK(field.transition().mapNameShown() == std::optional<std::string_view>{"house"});
 

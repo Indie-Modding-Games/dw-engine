@@ -40,7 +40,7 @@ std::vector<MapDoorTurn> readDoorTurns(YamlReader& reader, const YamlNode& patch
       break;
     }
     const std::string name = reader.text(reader.field(item, MovementKey));
-    const auto* const movement =
+    const auto movement =
         std::ranges::find(Movements, name, &std::pair<std::string_view, Movement>::first);
     const MapDoorTurn turn{.index = reader.integer<std::int32_t>(reader.field(item, IndexKey)),
                            .movement =

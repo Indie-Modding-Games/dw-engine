@@ -170,6 +170,7 @@ grupo de estilo, arriba en la pestaña Juego de la página de opciones (`ui/api/
 |---|---|---|---|---|
 | Mapas de la isla | `map_art` | los fondos del original | los de los packs `map_art`, mapa a mapa | Clásico, hasta que todos los mapas tengan arte nuevo |
 | Iconos de objetos | `item_art` | los del original | los renovados, en los skins que los tienen | Retail |
+| Sonidos de la isla | `island_nature` | los mapas del original sin sonido de la naturaleza | con [él](../modules/game/ambience.md) | Retail |
 | Efectos del clima | `weather_effects` | no | sí | sí |
 | Sobres de cartas | `card_shop` | no | sí | sí |
 | Técnicas potenciadas | `boosted_techniques` | no | sí | sí |
@@ -199,12 +200,17 @@ los de la base (`map/<id>/background_day.png` y sus versiones de atardecer y noc
 
 - Un mapa se renueva entero o no se renueva: si falta un momento del día, o están a escalas distintas, el mapa conserva
   el aspecto del original y el log dice por qué. Un mapa que ningún pack cubre es el del original.
+- En lugar de los fondos, o sobre ellos, un mapa puede traer [capas](../formats/map-layers.md): `map/<id>/layers.yaml` y
+  su carpeta `layers`. Solo se dibujan con este estilo; el aspecto del original conserva su fondo y sus sprites. Un mapa
+  al que la base da una sola luz sigue el reloj mientras sus capas traigan otras horas; el clima y las reglas siguen
+  yendo por la base.
 - Una imagen de un pack normal o del jugador ([imágenes propias](../guides/custom-images.md)) va por encima de los dos
   estilos.
 - La elección se lee al entrar en un mapa: el que está en pantalla conserva su aspecto hasta que el jugador sale.
 - Las imágenes escaladas que el juego guarda en disco se nombran por su contenido, así que cada estilo tiene las suyas.
-- `dwx validate` comprueba que un pack así solo tenga fondos, que cada mapa tenga todos los momentos del día que tiene
-  la base y que midan lo de la base por un mismo número entero: una colisión, una salida o un evento es un error.
+- `dwx validate` comprueba que un pack así solo tenga fondos y capas, que cada mapa tenga todos los momentos del día que
+  tiene la base y que midan lo de la base por un mismo número entero: una colisión, una salida o un evento es un error.
+  También enumera los sprites con movimiento u ocultos que cada `cover` deja fuera.
 
 ### En cooperativo
 

@@ -157,6 +157,7 @@ dwe_add_module(session
         src/story_orders_field_items.cpp
         src/story_orders_map.cpp
         src/story_orders_partner.cpp
+        src/StoryFacings.cpp
         src/StoryServiceOrders.cpp
         src/StoryPackOrders.cpp
         src/StoryPackState.cpp

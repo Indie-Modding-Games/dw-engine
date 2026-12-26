@@ -21,6 +21,8 @@ enum class PngReading : std::uint8_t {
   Indexed,
   // Its exact pixels (decodePng): a lossy texture would change them.
   ExactPixels,
+  // The same from a PNG or a WebP (decodePicture).
+  Picture,
 };
 
 // A kind of image the game reads from its PNG, by a pattern of asset ids (matchesIdPattern).
@@ -46,6 +48,9 @@ inline constexpr std::array PngOnlyImages = {
     PngOnlyImage{.pattern = "map/*/texture4/*", .reading = PngReading::Indexed},
     PngOnlyImage{.pattern = "map/*/*/texture8/*", .reading = PngReading::Indexed},
     PngOnlyImage{.pattern = "map/*/*/texture4/*", .reading = PngReading::Indexed},
+    // loadMapLayers: the pictures of a layered map, WebP or PNG.
+    PngOnlyImage{.pattern = "map/*/layers/*", .reading = PngReading::Picture},
+    PngOnlyImage{.pattern = "map/*/*/layers/*", .reading = PngReading::Picture},
     // The original look's title pictures (skin.yaml: ow-title, ow-boot and their wide sheets): the
     // skin asks for their only palette, smooths and mirrors them from the original's indices.
     PngOnlyImage{.pattern = "texture/etcna/title2", .reading = PngReading::Indexed},

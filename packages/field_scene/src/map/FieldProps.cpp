@@ -22,6 +22,7 @@
 #include <utility>
 #include <vector>
 
+#include "light/GroundTint.hpp"
 #include "light/TimeOfDayLight.hpp"
 #include "scene/FieldCore.hpp"
 
@@ -138,7 +139,8 @@ void FieldProps::submitProps() {
       core_.models->submit({.model = *set.model,
                             .world = place.world,
                             .joints = place.joints,
-                            .tint = place.tint * timeOfDayLight_.sceneryTint(),
+                            .tint = place.tint * timeOfDayLight_.sceneryTint() *
+                                    groundTint(core_, glm::vec3{place.world[3]}),
                             .texelOffset = place.texelOffset});
     }
   }

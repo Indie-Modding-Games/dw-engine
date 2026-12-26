@@ -9,7 +9,6 @@
 #include <cstddef>
 #include <filesystem>
 #include <fstream>
-#include <iterator>
 #include <memory>
 #include <span>
 #include <string>
@@ -48,9 +47,9 @@ inline void copyFolderToMemory(assets::MemoryFileSystem& memory,
   for (const auto& entry : std::filesystem::recursive_directory_iterator{folder}) {
     if (entry.is_regular_file()) {
       std::ifstream stream{entry.path(), std::ios::binary};
-      std::vector<char> text{std::istreambuf_iterator<char>{stream},
-                             std::istreambuf_iterator<char>{}};
-      REQUIRE_MESSAGE(!stream.bad(), entry.path().string());
+      std::vector<char> text(entry.file_size());
+      stream.read(text.data(), static_cast<std::streamsize>(text.size()));
+      REQUIRE_MESSAGE(stream.good(), entry.path().string());
       memory.addFile(into / entry.path().lexically_relative(folder),
                      std::as_bytes(std::span{text}));
     }

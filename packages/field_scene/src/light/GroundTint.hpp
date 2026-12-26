@@ -1,0 +1,14 @@
+#pragma once
+
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+
+namespace dwe::app {
+
+struct FieldCore;
+
+// What a model that stands here is multiplied by: the light of the ground under it on a renewed
+// map (render::MapGroundLight), 1 on any other.
+[[nodiscard]] glm::vec4 groundTint(const FieldCore& core, glm::vec3 feet);
+
+} // namespace dwe::app

@@ -3,7 +3,7 @@
 // A name keeps its placeholders: <n> is a whole number, <id> an identifier.
 
 /** The hash of the contract the ids belong to; a UI built for another hash must not start. */
-export type ContractHash = 0x9A0DF711;
+export type ContractHash = 0xD3972122;
 
 /** The values the game publishes, read by name. */
 export interface Settings {
@@ -3627,6 +3627,10 @@ export interface Options {
   "smooth_motion": boolean;
   /** HD scenery. */
   "hd_scenery": boolean;
+  /** Living maps: what moves on the maps drawn in layers. */
+  "living_maps": boolean;
+  /** Depth as the camera moves, on the maps drawn in layers. */
+  "camera_depth": boolean;
   /** Scenery quality: upscaled or smooth. */
   "scenery_quality": string;
   /** Antialiasing. */
@@ -3653,6 +3657,8 @@ export interface Options {
   "music_volume": number;
   /** Effects volume. */
   "effects_volume": number;
+  /** Nature volume. */
+  "nature_volume": number;
   /** Continuous music. */
   "continuous_music": boolean;
   /** Reverb. */
@@ -3683,6 +3689,8 @@ export interface Options {
   "favorite_food": boolean;
   /** Soft, dim lightning and whole-screen technique flashes. */
   "reduce_flashes": boolean;
+  /** Nature sound on the original's maps. */
+  "island_nature": boolean;
   /** The developer tools: the hidden menu's switch. */
   "dev_tools": boolean;
   /** Free exploration: the hidden menu's switch. */
@@ -4287,7 +4295,7 @@ export interface PlayerCity {
 
 /** A row of what options.list gives. */
 export interface OptionsList {
-  name: "angemon_event_zone" | "animated_icons" | "antialiasing" | "auto_pause" | "auto_quality" | "autosave" | "battle_bag_filter" | "battle_bits" | "battle_speed" | "battle_start_stance" | "battle_system" | "boosted_techniques" | "bulk_trades" | "canonical_stages" | "card_shop" | "care_bubbles" | "care_menu" | "chibi_style" | "choose_egg_after_lives_lost" | "continuous_music" | "coop_difficulty" | "coop_open_to_join" | "coop_roam" | "damage_arrows" | "danger_alert" | "dev_tools" | "difficulty" | "digital_time" | "effects_volume" | "enemy_hp_bars" | "enhanced_lighting" | "evolution_requirements" | "evolution_timer_info" | "extra_toilets" | "fair_trades" | "farm_bubble" | "fast_tallies" | "favorite_food" | "frame_limit" | "frame_tall_partner" | "free_exploration" | "fullscreen" | "game_speed" | "generous_talk" | "graphics_preset" | "gym_sessions" | "hd_scenery" | "hold_to_cancel_evolution" | "item_art" | "language" | "long_names" | "map_art" | "menu_vitals" | "minimap" | "minimap_enemies" | "minimap_items" | "minimap_size" | "minimap_visible" | "model_characters" | "music_volume" | "name_spacing" | "need_bubble_stack" | "need_bubble_style" | "need_meters" | "optional_partner_name" | "poop_cleanup" | "quick_battle_start" | "random_eligible_evolution" | "rare_items" | "reduce_flashes" | "refresh_rate" | "remember_chart_place" | "render_scale" | "reverb" | "roaming_rare_chance" | "save_notice" | "scenery_quality" | "seasons" | "shadows" | "shop_extras" | "shop_job_bar" | "shop_job_mode" | "skip_evolution" | "smooth_motion" | "sprint" | "status_extras" | "stream_effects" | "text_font" | "texture_filter" | "touch_opacity" | "touch_scale" | "translated_signs" | "ui_addon" | "ui_plugins" | "ui_scale" | "ui_skin" | "vivid_colors" | "vsync" | "walk_as_rookie" | "walk_control" | "weather" | "weather_effects" | "whamon_in_water" | "widescreen_pictures" | "wild_evolution" | "world_map";
+  name: "angemon_event_zone" | "animated_icons" | "antialiasing" | "auto_pause" | "auto_quality" | "autosave" | "battle_bag_filter" | "battle_bits" | "battle_speed" | "battle_start_stance" | "battle_system" | "boosted_techniques" | "bulk_trades" | "camera_depth" | "canonical_stages" | "card_shop" | "care_bubbles" | "care_menu" | "chibi_style" | "choose_egg_after_lives_lost" | "continuous_music" | "coop_difficulty" | "coop_open_to_join" | "coop_roam" | "damage_arrows" | "danger_alert" | "dev_tools" | "difficulty" | "digital_time" | "effects_volume" | "enemy_hp_bars" | "enhanced_lighting" | "evolution_requirements" | "evolution_timer_info" | "extra_toilets" | "fair_trades" | "farm_bubble" | "fast_tallies" | "favorite_food" | "frame_limit" | "frame_tall_partner" | "free_exploration" | "fullscreen" | "game_speed" | "generous_talk" | "graphics_preset" | "gym_sessions" | "hd_scenery" | "hold_to_cancel_evolution" | "island_nature" | "item_art" | "language" | "living_maps" | "long_names" | "map_art" | "menu_vitals" | "minimap" | "minimap_enemies" | "minimap_items" | "minimap_size" | "minimap_visible" | "model_characters" | "music_volume" | "name_spacing" | "nature_volume" | "need_bubble_stack" | "need_bubble_style" | "need_meters" | "optional_partner_name" | "poop_cleanup" | "quick_battle_start" | "random_eligible_evolution" | "rare_items" | "reduce_flashes" | "refresh_rate" | "remember_chart_place" | "render_scale" | "reverb" | "roaming_rare_chance" | "save_notice" | "scenery_quality" | "seasons" | "shadows" | "shop_extras" | "shop_job_bar" | "shop_job_mode" | "skip_evolution" | "smooth_motion" | "sprint" | "status_extras" | "stream_effects" | "text_font" | "texture_filter" | "touch_opacity" | "touch_scale" | "translated_signs" | "ui_addon" | "ui_plugins" | "ui_scale" | "ui_skin" | "vivid_colors" | "vsync" | "walk_as_rookie" | "walk_control" | "weather" | "weather_effects" | "whamon_in_water" | "widescreen_pictures" | "wild_evolution" | "world_map";
   kind: string;
   label_key: string;
   help_key: string;
@@ -6696,85 +6704,89 @@ export interface EntryIds {
   "hud/Setting/safe_area.top": 2123;
   "hud/Setting/safe_area.right": 2124;
   "hud/Setting/safe_area.bottom": 2125;
-  "card_market/Setting/card_market.deck": 2126;
-  "card_market/Setting/card_market.card.<n>.in_deck": 2127;
-  "card_deck/Command/card_deck_action": 2128;
-  "card_deck/Setting/card_deck.revision": 2129;
-  "card_deck/Setting/card_deck.open": 2130;
-  "card_deck/Setting/card_deck.area": 2131;
-  "card_deck/Setting/card_deck.deck.count": 2132;
-  "card_deck/Setting/card_deck.deck.most": 2133;
-  "card_deck/Setting/card_deck.deck.cursor": 2134;
-  "card_deck/Setting/card_deck.deck.in_use": 2135;
-  "card_deck/Setting/card_deck.deck.<n>.name": 2136;
-  "card_deck/Setting/card_deck.deck.<n>.cards": 2137;
-  "card_deck/Setting/card_deck.deck.<n>.ready": 2138;
-  "card_deck/Setting/card_deck.filter.cursor": 2139;
-  "card_deck/Setting/card_deck.filter.type.<n>": 2140;
-  "card_deck/Setting/card_deck.filter.support": 2141;
-  "card_deck/Setting/card_deck.filter.level": 2142;
-  "card_deck/Setting/card_deck.filter.order": 2143;
-  "card_deck/Setting/card_deck.cards.total": 2144;
-  "card_deck/Setting/card_deck.cards.first": 2145;
-  "card_deck/Setting/card_deck.cards.shown": 2146;
-  "card_deck/Setting/card_deck.cards.cursor": 2147;
-  "card_deck/Setting/card_deck.card.<n>.<id>": 2148;
-  "card_deck/Setting/card_deck.card.<n>.kind": 2149;
-  "card_deck/Setting/card_deck.card.<n>.picture": 2150;
-  "card_deck/Setting/card_deck.card.<n>.attack.<n>": 2151;
-  "card_deck/Setting/card_deck.card.<n>.id": 2152;
-  "card_deck/Setting/card_deck.card.<n>.copies": 2153;
-  "card_deck/Setting/card_deck.card.<n>.usable": 2154;
-  "card_deck/Setting/card_deck.card.<n>.missing": 2155;
-  "card_deck/Setting/card_deck.picked": 2156;
-  "card_deck/Setting/card_deck.picked.<id>": 2157;
-  "card_deck/Setting/card_deck.picked.kind": 2158;
-  "card_deck/Setting/card_deck.picked.picture": 2159;
-  "card_deck/Setting/card_deck.picked.attack.<n>": 2160;
-  "card_deck/Setting/card_deck.picked.id": 2161;
-  "card_deck/Setting/card_deck.picked.copies": 2162;
-  "card_deck/Setting/card_deck.picked.usable": 2163;
-  "card_deck/Setting/card_deck.picked.missing": 2164;
-  "card_deck/Setting/card_deck.pair.count": 2165;
-  "card_deck/Setting/card_deck.pair.<n>.<id>": 2166;
-  "card_deck/Setting/card_deck.pair.<n>.kind": 2167;
-  "card_deck/Setting/card_deck.pair.<n>.picture": 2168;
-  "card_deck/Setting/card_deck.pair.<n>.attack.<n>": 2169;
-  "card_deck/Setting/card_deck.pair.<n>.id": 2170;
-  "card_deck/Setting/card_deck.pair.<n>.copies": 2171;
-  "card_deck/Setting/card_deck.pair.<n>.usable": 2172;
-  "card_deck/Setting/card_deck.pair.<n>.missing": 2173;
-  "card_deck/Setting/card_deck.pair.<n>.reason": 2174;
-  "card_deck/Setting/card_deck.stack.count": 2175;
-  "card_deck/Setting/card_deck.stack.creatures": 2176;
-  "card_deck/Setting/card_deck.stack.columns": 2177;
-  "card_deck/Setting/card_deck.stack.cursor": 2178;
-  "card_deck/Setting/card_deck.stack.<n>.<id>": 2179;
-  "card_deck/Setting/card_deck.stack.<n>.kind": 2180;
-  "card_deck/Setting/card_deck.stack.<n>.picture": 2181;
-  "card_deck/Setting/card_deck.stack.<n>.attack.<n>": 2182;
-  "card_deck/Setting/card_deck.stack.<n>.id": 2183;
-  "card_deck/Setting/card_deck.stack.<n>.copies": 2184;
-  "card_deck/Setting/card_deck.stack.<n>.usable": 2185;
-  "card_deck/Setting/card_deck.stack.<n>.missing": 2186;
-  "card_deck/Setting/card_deck.size": 2187;
-  "card_deck/Setting/card_deck.total": 2188;
-  "card_deck/Setting/card_deck.creatures": 2189;
-  "card_deck/Setting/card_deck.support": 2190;
-  "card_deck/Setting/card_deck.level.<n>": 2191;
-  "card_deck/Setting/card_deck.type.<n>": 2192;
-  "card_deck/Setting/card_deck.fault": 2193;
-  "card_deck/Setting/card_deck.fault.card": 2194;
-  "card_deck/Setting/card_deck.fault.count": 2195;
-  "card_deck/Setting/card_deck.dialog": 2196;
-  "card_deck/Setting/card_deck.dialog.cursor": 2197;
-  "card_deck/Setting/card_deck.name": 2198;
-  "card_deck/Setting/card_deck.menu.count": 2199;
-  "card_deck/Setting/card_deck.menu.<n>.id": 2200;
-  "card_deck/Setting/card_deck.menu.<n>.enabled": 2201;
-  "card_deck/Setting/card_deck.note": 2202;
-  "card_deck/Setting/card_deck.note.card": 2203;
-  "card_deck/Setting/card_deck.note.count": 2204;
+  "pause_menu/Option/living_maps": 2126;
+  "pause_menu/Option/camera_depth": 2127;
+  "pause_menu/Option/nature_volume": 2128;
+  "pause_menu/Option/island_nature": 2129;
+  "card_market/Setting/card_market.deck": 2130;
+  "card_market/Setting/card_market.card.<n>.in_deck": 2131;
+  "card_deck/Command/card_deck_action": 2132;
+  "card_deck/Setting/card_deck.revision": 2133;
+  "card_deck/Setting/card_deck.open": 2134;
+  "card_deck/Setting/card_deck.area": 2135;
+  "card_deck/Setting/card_deck.deck.count": 2136;
+  "card_deck/Setting/card_deck.deck.most": 2137;
+  "card_deck/Setting/card_deck.deck.cursor": 2138;
+  "card_deck/Setting/card_deck.deck.in_use": 2139;
+  "card_deck/Setting/card_deck.deck.<n>.name": 2140;
+  "card_deck/Setting/card_deck.deck.<n>.cards": 2141;
+  "card_deck/Setting/card_deck.deck.<n>.ready": 2142;
+  "card_deck/Setting/card_deck.filter.cursor": 2143;
+  "card_deck/Setting/card_deck.filter.type.<n>": 2144;
+  "card_deck/Setting/card_deck.filter.support": 2145;
+  "card_deck/Setting/card_deck.filter.level": 2146;
+  "card_deck/Setting/card_deck.filter.order": 2147;
+  "card_deck/Setting/card_deck.cards.total": 2148;
+  "card_deck/Setting/card_deck.cards.first": 2149;
+  "card_deck/Setting/card_deck.cards.shown": 2150;
+  "card_deck/Setting/card_deck.cards.cursor": 2151;
+  "card_deck/Setting/card_deck.card.<n>.<id>": 2152;
+  "card_deck/Setting/card_deck.card.<n>.kind": 2153;
+  "card_deck/Setting/card_deck.card.<n>.picture": 2154;
+  "card_deck/Setting/card_deck.card.<n>.attack.<n>": 2155;
+  "card_deck/Setting/card_deck.card.<n>.id": 2156;
+  "card_deck/Setting/card_deck.card.<n>.copies": 2157;
+  "card_deck/Setting/card_deck.card.<n>.usable": 2158;
+  "card_deck/Setting/card_deck.card.<n>.missing": 2159;
+  "card_deck/Setting/card_deck.picked": 2160;
+  "card_deck/Setting/card_deck.picked.<id>": 2161;
+  "card_deck/Setting/card_deck.picked.kind": 2162;
+  "card_deck/Setting/card_deck.picked.picture": 2163;
+  "card_deck/Setting/card_deck.picked.attack.<n>": 2164;
+  "card_deck/Setting/card_deck.picked.id": 2165;
+  "card_deck/Setting/card_deck.picked.copies": 2166;
+  "card_deck/Setting/card_deck.picked.usable": 2167;
+  "card_deck/Setting/card_deck.picked.missing": 2168;
+  "card_deck/Setting/card_deck.pair.count": 2169;
+  "card_deck/Setting/card_deck.pair.<n>.<id>": 2170;
+  "card_deck/Setting/card_deck.pair.<n>.kind": 2171;
+  "card_deck/Setting/card_deck.pair.<n>.picture": 2172;
+  "card_deck/Setting/card_deck.pair.<n>.attack.<n>": 2173;
+  "card_deck/Setting/card_deck.pair.<n>.id": 2174;
+  "card_deck/Setting/card_deck.pair.<n>.copies": 2175;
+  "card_deck/Setting/card_deck.pair.<n>.usable": 2176;
+  "card_deck/Setting/card_deck.pair.<n>.missing": 2177;
+  "card_deck/Setting/card_deck.pair.<n>.reason": 2178;
+  "card_deck/Setting/card_deck.stack.count": 2179;
+  "card_deck/Setting/card_deck.stack.creatures": 2180;
+  "card_deck/Setting/card_deck.stack.columns": 2181;
+  "card_deck/Setting/card_deck.stack.cursor": 2182;
+  "card_deck/Setting/card_deck.stack.<n>.<id>": 2183;
+  "card_deck/Setting/card_deck.stack.<n>.kind": 2184;
+  "card_deck/Setting/card_deck.stack.<n>.picture": 2185;
+  "card_deck/Setting/card_deck.stack.<n>.attack.<n>": 2186;
+  "card_deck/Setting/card_deck.stack.<n>.id": 2187;
+  "card_deck/Setting/card_deck.stack.<n>.copies": 2188;
+  "card_deck/Setting/card_deck.stack.<n>.usable": 2189;
+  "card_deck/Setting/card_deck.stack.<n>.missing": 2190;
+  "card_deck/Setting/card_deck.size": 2191;
+  "card_deck/Setting/card_deck.total": 2192;
+  "card_deck/Setting/card_deck.creatures": 2193;
+  "card_deck/Setting/card_deck.support": 2194;
+  "card_deck/Setting/card_deck.level.<n>": 2195;
+  "card_deck/Setting/card_deck.type.<n>": 2196;
+  "card_deck/Setting/card_deck.fault": 2197;
+  "card_deck/Setting/card_deck.fault.card": 2198;
+  "card_deck/Setting/card_deck.fault.count": 2199;
+  "card_deck/Setting/card_deck.dialog": 2200;
+  "card_deck/Setting/card_deck.dialog.cursor": 2201;
+  "card_deck/Setting/card_deck.name": 2202;
+  "card_deck/Setting/card_deck.menu.count": 2203;
+  "card_deck/Setting/card_deck.menu.<n>.id": 2204;
+  "card_deck/Setting/card_deck.menu.<n>.enabled": 2205;
+  "card_deck/Setting/card_deck.note": 2206;
+  "card_deck/Setting/card_deck.note.card": 2207;
+  "card_deck/Setting/card_deck.note.count": 2208;
 }
 
 /** The index of every screen (contract.ids), by which a backend is told what to show. */

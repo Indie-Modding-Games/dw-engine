@@ -13,6 +13,7 @@
 #include <format>
 #include <limits>
 #include <optional>
+#include <ranges>
 #include <span>
 #include <string>
 #include <string_view>
@@ -30,6 +31,7 @@ struct ReadPatch {
   std::uint16_t script = 0;
   std::vector<std::int64_t> sections;
   std::vector<std::int64_t> rewrites;
+  std::vector<std::string> faces;
 };
 
 core::Result<std::vector<std::int64_t>> keysAt(const script::ScriptModule& module,
@@ -79,14 +81,22 @@ std::optional<ReadPatch> readPatch(script::ScriptVm& vm, const assets::VirtualFi
       return std::nullopt;
     }
   }
-  if (sections->empty() && rewrites->empty()) {
+  const std::array<ApiValue, 1> facesPath{ApiValue{std::string{StoryPatchFaces}}};
+  auto faces = loaded->functionNames(facesPath);
+  if (!faces) {
+    core::logError(
+        "{}", messages::formatMessage(messages::StoryPatchFailed, name, faces.error().message));
+    return std::nullopt;
+  }
+  if (sections->empty() && rewrites->empty() && faces->empty()) {
     core::logWarning("{}", messages::formatMessage(messages::StoryPatchEmpty, name));
     return std::nullopt;
   }
   return ReadPatch{.module = std::move(*loaded),
                    .script = static_cast<std::uint16_t>(*number),
                    .sections = std::move(*sections),
-                   .rewrites = std::move(*rewrites)};
+                   .rewrites = std::move(*rewrites),
+                   .faces = std::move(*faces)};
 }
 
 } // namespace
@@ -136,7 +146,8 @@ void StoryPatches::add(const assets::AssetId& id, const assets::MountedPack& pac
     return;
   }
   const std::size_t index = patches_.size();
-  patches_.push_back(Patch{.module = std::move(read->module), .script = read->script});
+  patches_.push_back(Patch{
+      .module = std::move(read->module), .script = read->script, .faces = std::move(read->faces)});
   std::string listed;
   const auto take = [&](std::span<const std::int64_t> keys, std::map<SectionKey, std::size_t>& tier,
                         std::string_view mark) {
@@ -167,6 +178,15 @@ const script::ScriptModule* StoryPatches::findRewrite(game::story::SectionRef se
   load();
   const auto rewritten = rewrites_.find({section.script, section.section});
   return rewritten == rewrites_.end() ? nullptr : &patches_[rewritten->second].module;
+}
+
+const script::ScriptModule* StoryPatches::findFacing(std::string_view name) {
+  load();
+  const auto gives = [name](const Patch& patch) {
+    return std::ranges::contains(patch.faces, name);
+  };
+  const auto top = std::ranges::find_if(patches_ | std::views::reverse, gives);
+  return top == patches_.rend() ? nullptr : &top->module;
 }
 
 std::optional<std::string> StoryPatches::nameOf(game::story::SectionRef section) {

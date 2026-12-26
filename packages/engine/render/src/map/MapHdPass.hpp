@@ -5,37 +5,27 @@
 #include <MapHdScenery.hpp>
 
 #include <map/MapContent.hpp>
+#include <map/MapHdSampling.hpp>
 #include <map/MapHdTarget.hpp>
 #include <map/MapHdUpscale.hpp>
+#include <map/MapLayeredPicture.hpp>
 #include <map/MapResolvedColors.hpp>
 
 namespace dwe::render {
-
-// How the background and the depth layers read HD scenery this frame: smooth when the
-// background's colours are resolved, from the HD target when its pass filled it for this frame.
-struct MapHdSampling {
-  bool smooth = false;
-  bool screen = false;
-  // The background's resolved colours.
-  TextureId colors{};
-  // The HD target when screen, else no texture, and where it has the window's top-left pixel.
-  std::uint32_t screenTexture = rhi::TextureId::InvalidIndex;
-  glm::uvec2 screenShift{0};
-};
 
 // HD scenery's state for the map shown: whether it draws, the background's colours it reads, the
 // target its background pass fills and the upscaled background.
 class MapHdPass {
 public:
   MapHdPass(const MapContent& content, const MapColors& colors, MapHdTarget& target,
-            MapResolvedColors& resolved, MapHdUpscale& upscale)
+            MapResolvedColors& resolved, MapHdUpscale& upscale, MapLayeredPicture& layered)
       : content_(&content), colors_(&colors), target_(&target), resolved_(&resolved),
-        upscale_(&upscale) {}
+        upscale_(&upscale), layered_(&layered) {}
 
   void setEnabled(bool on);
   [[nodiscard]] bool enabled() const { return enabled_; }
-  // HD scenery draws the map: the option is on, or the background has the player's images.
-  [[nodiscard]] bool active() const { return enabled_ || upscale_->hasReplacement(); }
+  // HD scenery draws the map: the option is on, or the map has a picture of its own.
+  [[nodiscard]] bool active() const { return enabled_ || ownPicture(); }
   void setQuality(MapHdScenery::Quality quality);
 
   // A map was set from `images`, or its images changed; the map is gone.
@@ -50,6 +40,8 @@ public:
   [[nodiscard]] const MapResolvedColors& resolved() const { return *resolved_; }
 
 private:
+  // The map is drawn from the player's images or from its layers, whatever the options say.
+  [[nodiscard]] bool ownPicture() const { return upscale_->hasReplacement() || layered_->loaded(); }
   void resolve(bool atLoad);
 
   const MapContent* content_;
@@ -57,6 +49,7 @@ private:
   MapHdTarget* target_;
   MapResolvedColors* resolved_;
   MapHdUpscale* upscale_;
+  MapLayeredPicture* layered_;
   bool enabled_ = true;
 };
 

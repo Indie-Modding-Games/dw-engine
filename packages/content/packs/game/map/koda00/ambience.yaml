@@ -1,0 +1,8 @@
+map: koda00
+picture: [640, 384]
+ambience:
+  sources:
+    - sound: still_water
+      line: [[30, 100], [190, 120]]
+      radius: 300
+      gain: 0.7

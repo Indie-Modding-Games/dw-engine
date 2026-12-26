@@ -37,10 +37,29 @@ schemas:                   # which schema each new YAML in the pack follows (see
 - **`species/`.** A folder at the pack's root is no asset: each `species/<author>.<name>/` in it is a species folder
   that the game loads while the pack is mounted ([expansions](expansions.md#species-inside)).
 - **`style`.** The pack holds the renewed look the player's option of that name turns on, never what replaces the
-  game's: `map_art`, the backgrounds of whole maps and, in `style/map_art/classic.png` and `retail.png`, the two
+  game's: `map_art`, the backgrounds or layers of whole maps and, in `style/map_art/classic.png` and `retail.png`, the two
   pictures the options page shows ([an art style as a pack](../architecture/game-variants.md#an-art-style-as-a-pack)).
 - **`schemas`.** The rules of all packs apply to all: a YAML that replaces one of the game's already has its schema.
   Only the new document types need to be declared.
+
+## Finished pictures
+
+A pack whose map backgrounds are finished pictures, with their own light and colors for each time of day, says it once
+in `data/map_pictures.yaml`:
+
+```yaml
+finished: true
+```
+
+- The game shows them as drawn: the looks made for the original's small pictures (vivid colors, the hour's tint and the
+  point lights, the season's and the weather's colors, the upscaler) stay off on those maps. The player's options do
+  not change, and they still count on every other map.
+- What is not the picture stays: the characters' light at each hour and their shadows, rain, snow and petals.
+- The shadows darken the floor in proportion there, so a dark floor keeps its detail under them.
+- One map can say otherwise with `finished_picture` in its entry of [data/maps](../formats/maps.md#entry-flags).
+- Either needs `api: "1.9"` or later in `pack.yaml`, so that an older game leaves the pack out and says why. The game
+  refuses `finished: true` without it.
+- A map can also bring its picture [in layers](../formats/map-layers.md), with moving pieces, lamps and planes.
 
 ## Asset ids
 

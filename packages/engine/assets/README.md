@@ -6,6 +6,7 @@ layers, plus the readers of the game tables, maps, models, images and sounds.
 ## Public files
 
 - `AssetId.hpp`: the stable name of an asset, such as `digimon/agumon/model`
+- `AssetsAmbience.hpp`: what the maps' nature sound is made of, `field/ambience`
 - `AssetsContentCheck.hpp`: opens an asset's bytes with the engine's reader for its file type
 - `AssetsReadById.hpp`: `readAssetById` and `readDocumentText`, a file of the packs by the text of its id
 - `AssetsExtractorVersion.hpp`: the version of what dwx extract writes from a disc
@@ -13,6 +14,7 @@ layers, plus the readers of the game tables, maps, models, images and sounds.
 - `AssetsImagePalettes.hpp`: the palettes of an extracted image and its metadata document
 - `AssetsImageReplacement.hpp`: the player's own images that replace extracted ones
 - `AssetsLuaApi.hpp`: the version of the Lua API the engine gives scripts
+- `AssetsMapAmbience.hpp`: the sound sources of a map, `map/<id>/ambience`
 - `AssetsMapPatch.hpp`: partial overrides of a map's data
 - `AssetsMapWarps.hpp`: where the warps of a map lead
 - `AssetsMediaHeaders.hpp`: the WAV and other media headers
@@ -30,6 +32,7 @@ layers, plus the readers of the game tables, maps, models, images and sounds.
 - `AssetsSpeciesTablesPack.hpp`: the pack that serves the disc species' rows to the typed tables
 - `AssetsTableKinds.hpp`: which assets are content tables that compose entry by entry
 - `AssetsTexture.hpp`: a loaded texture and its transcoding
+- `AssetsWebp.hpp`: WebP pictures: their header and their decoding
 - `CardTable.hpp`: the cards, `data/cards`
 - `CatalogCache.hpp`: the cooked species catalog
 - `CharacterModel.hpp`: which model a character draws and which clip each animation uses
@@ -50,8 +53,16 @@ layers, plus the readers of the game tables, maps, models, images and sounds.
 - `ListedFileSystem.hpp`: a file system whose folder listings are read once and kept
 - `LocalizedText.hpp`: a text for people in a manifest, by language
 - `MapDocument.hpp`: the data of a field map, `map/<id>/data`
+- `MapFallFoot.hpp`: where the water of a fall lands
+- `MapFlows.hpp`: the painted falls, whirls and streams of a map in layers
+- `MapHours.hpp`: the hours a map in layers has pictures of
 - `MapImages.hpp`: the images of a field map and its sprite sheet
+- `MapJet.hpp`: a jet of a fountain, of water or lava
+- `MapLayerImages.hpp`: the pictures of a map in layers, loaded and checked
+- `MapLayers.hpp`: the layers of a map, `map/<id>/layers.yaml`
 - `MapTable.hpp`: the field maps, `data/maps`
+- `MapTie.hpp`: the map's own sprites that something of its layers goes with
+- `MapWater.hpp`: the living water of a map in layers
 - `MedalTable.hpp`: the medals, `data/medals`
 - `ModelData.hpp`: a model's vertices, materials and skeleton, ready to upload
 - `MountedPacks.hpp`: the packs of some content folders, opened and mounted as one stack

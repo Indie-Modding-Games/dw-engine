@@ -43,6 +43,7 @@ layers and what each one may use are in the [dependency rules](../architecture/d
 | [inventory](game/inventory.md) | The bag, money, item use and the shops |
 | [fishing](game/fishing.md) | Fishing: the rod, the float, the line and the fish in the water |
 | [weather](game/weather.md) | The field weather and the seasons (improvements, "Weather" and "Seasons" options): rules per zone, own seed, fades |
+| [ambience](game/ambience.md) | The nature sound of the maps (addition, "Nature volume" option): beds by the hour, sources by distance and side, animals |
 | [gym](game/gym.md) | The town gym: the choreography of the courses and the tally of the gains |
 | [tournament](game/tournament.md) | The arena tournaments: opponents, bracket, generated opponents and wins |
 | [curling](game/curling.md) | The stones-on-ice game: sliding, collisions, points and the opponent |

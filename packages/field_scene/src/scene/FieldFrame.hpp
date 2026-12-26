@@ -27,6 +27,10 @@ struct FieldFrame {
   // The same as a fraction of the tick (the loop's alpha).
   float drawAlpha = 0.0F;
   bool mapLayerHidden = false;
+  // How far the models take the light of the ground they stand on, 0 to 1 (light/GroundTint.hpp).
+  float groundLit = 0.0F;
+  // How far they are lit for a battle, which keeps them brighter in the dark.
+  float fightLit = 0.0F;
   // The battle time given to the held fighters since the last update, and in this update.
   double fighterSecondsDue = 0.0;
   double fighterSeconds = 0.0;

@@ -244,6 +244,31 @@ TEST_CASE("the player's own background wins over a map art pack's") {
   CHECK(channelAt(images->replacement->variants[0], 5, 5, 1) == 200);
 }
 
+TEST_CASE("a map's picture is finished when the pack it is drawn from says so") {
+  MemoryFileSystem memory;
+  addBase(memory);
+  addArtPack(memory);
+  memory.addFile("art/pack.yaml", "id: maps_art\nversion: 1.0.0\nlayer: mods\nstyle: map_art\n"
+                                  "api: \"1.9\"\n");
+  memory.addFile("art/data/map_pictures.yaml", "finished: true\n");
+  memory.addFile("art/map/m/background_night.png", rgbaPng(512, 256, 60));
+  memory.addFile("mine/pack.yaml", "id: custom_images\nversion: 1.0.0\nlayer: user\n");
+  memory.addFile("mine/map/m/background_day.png", rgbaPng(512, 256, 200));
+  memory.addFile("land/pack.yaml", "id: land\nversion: 1.0.0\nlayer: mods\napi: \"1.9\"\n");
+  memory.addFile("land/data/map_pictures.yaml", "finished: true\n");
+  memory.addFile("land/map/m/background_day.png", replacementPalettePng(256, 128, 2));
+  memory.addFile("land/map/m/background_night.png", replacementPalettePng(256, 128, 2));
+  const auto finished = [&](const std::vector<std::filesystem::path>& roots, MapArt art) {
+    const auto images = loadStacked(memory, roots, art);
+    REQUIRE_MESSAGE(images.has_value(), errorOf(images));
+    return images->finished;
+  };
+  CHECK_FALSE(finished({"base", "art"}, MapArt::Classic));
+  CHECK(finished({"base", "art"}, MapArt::Retail));
+  CHECK_FALSE(finished({"base", "art", "mine"}, MapArt::Retail));
+  CHECK(finished({"base", "land"}, MapArt::Classic));
+}
+
 TEST_CASE("a style pack overrides no asset; only its previews are assets") {
   MemoryFileSystem memory;
   addBase(memory);

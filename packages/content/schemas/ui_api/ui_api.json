@@ -1,5 +1,5 @@
 {
-  "version": "0.66.0",
+  "version": "0.68.0",
   "screens": {
     "ui": [
       {"name": "ui.setting", "kind": "function", "value": "any", "summary": "The value of a setting the game publishes; nil if it does not publish it.", "signature": "(name: string): any"},
@@ -297,6 +297,8 @@
       {"name": "frame_limit", "kind": "option", "value": "text", "summary": "Frame limit: off, 60 or 30."},
       {"name": "smooth_motion", "kind": "option", "value": "boolean", "summary": "Smooth motion."},
       {"name": "hd_scenery", "kind": "option", "value": "boolean", "summary": "HD scenery."},
+      {"name": "living_maps", "kind": "option", "value": "boolean", "summary": "Living maps: what moves on the maps drawn in layers."},
+      {"name": "camera_depth", "kind": "option", "value": "boolean", "summary": "Depth as the camera moves, on the maps drawn in layers."},
       {"name": "scenery_quality", "kind": "option", "value": "text", "summary": "Scenery quality: upscaled or smooth."},
       {"name": "antialiasing", "kind": "option", "value": "boolean", "summary": "Antialiasing."},
       {"name": "texture_filter", "kind": "option", "value": "text", "summary": "Texture filter: upscaled, smooth or nearest."},
@@ -310,6 +312,7 @@
       {"name": "seasons", "kind": "option", "value": "boolean", "summary": "Seasons."},
       {"name": "music_volume", "kind": "option", "value": "number", "summary": "Music volume."},
       {"name": "effects_volume", "kind": "option", "value": "number", "summary": "Effects volume."},
+      {"name": "nature_volume", "kind": "option", "value": "number", "summary": "Nature volume."},
       {"name": "continuous_music", "kind": "option", "value": "boolean", "summary": "Continuous music."},
       {"name": "reverb", "kind": "option", "value": "boolean", "summary": "Reverb."},
       {"name": "translated_signs", "kind": "option", "value": "boolean", "summary": "Translated signs."},
@@ -333,6 +336,7 @@
       {"name": "animated_icons", "kind": "option", "value": "boolean", "summary": "The chart's and the City's icons move."},
       {"name": "favorite_food", "kind": "option", "value": "boolean", "summary": "The partner's favorite food."},
       {"name": "reduce_flashes", "kind": "option", "value": "boolean", "summary": "Soft, dim lightning and whole-screen technique flashes."},
+      {"name": "island_nature", "kind": "option", "value": "boolean", "summary": "Nature sound on the original's maps."},
       {"name": "entry", "kind": "argument", "value": "text", "summary": "When coming back from the partner's menu: items or partner, the entry that gets the focus in the original layout."}
     ],
     "pause_box": [

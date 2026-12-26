@@ -1,5 +1,6 @@
 #pragma once
 
+#include <CoreMath.hpp>
 #include <Renderer.hpp>
 
 #include <chrono>
@@ -57,6 +58,10 @@ public:
   // when the colours, the window's size or the map change. Without the pass (the first frame, a
   // frame after the window changed size) both filter on the fly, with the same result.
   [[nodiscard]] std::optional<TextureScene> scene() const;
+
+  // How lit the ground is under a point of the world, as it was last shown (MapGroundLight::at);
+  // nothing on a map of one light, or behind the camera.
+  [[nodiscard]] std::optional<glm::vec3> groundLight(glm::vec3 feet) const;
 
 private:
   MapHdPass* pass_;

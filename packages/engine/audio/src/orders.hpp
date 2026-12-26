@@ -36,10 +36,12 @@ struct StopOrder {
   VoiceId voice;
 };
 
-// A playing voice's new gain, 0 to 1: it ramps there (VolumeRampSeconds) without starting again.
-struct GainOrder {
+// A playing voice's new gain, 0 to 1, or its new pan, -1 to 1: it ramps there (VolumeRampSeconds)
+// without starting again.
+struct LoudnessOrder {
   VoiceId voice;
-  float gain = 1.0F;
+  std::optional<float> gain = std::nullopt;
+  std::optional<float> pan = std::nullopt;
 };
 
 struct VolumeOrder {
@@ -67,8 +69,8 @@ struct ReverbOrder {
   bool enabled = true;
 };
 
-using Order = std::variant<PlayOrder, StopOrder, GainOrder, VolumeOrder, MusicOrder, MusicStopOrder,
-                           ReverbOrder>;
+using Order = std::variant<PlayOrder, StopOrder, LoudnessOrder, VolumeOrder, MusicOrder,
+                           MusicStopOrder, ReverbOrder>;
 
 // A voice ended: it played out, was stopped or was replaced.
 struct VoiceEnded {

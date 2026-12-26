@@ -256,6 +256,7 @@ void followLight(FieldLook& look, double frameSeconds) {
     }
   }
   look.timeOfDayLight.followWeather();
+  look.timeOfDayLight.followDaylight(look.graphicsState.outdoor);
 }
 
 void setMarkers(FieldCore& core, const StoryOverlayState& story) {
@@ -294,6 +295,8 @@ void FieldScene::update(double frameSeconds, float alpha, FieldClock clock) {
               framedPartner(core_, cast_, parts, alpha));
   parts.look.weather.updateWeather(frameSeconds, sceneryStill);
   followLight(parts.look, frameSeconds);
+  parts.look.timeOfDayLight.followGround(
+      cast_.partnerActor != nullptr && cast_.partnerActor->fighter.has_value(), frameSeconds);
   setMarkers(core_, parts.overlays.storyOverlayState);
   parts.overlays.itemSprites.drawGroundItems();
   parts.look.characterShadows.drawShadows(alpha);

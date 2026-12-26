@@ -1,9 +1,13 @@
 #pragma once
 
-#include <VirtualFileSystem.hpp>
+#include <DigimonTable.hpp>
+#include <LoadReport.hpp>
+#include <MapDocument.hpp>
 
 #include <cstddef>
+#include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace dwe::app {
@@ -17,9 +21,12 @@ struct SkippedSpawn {
   friend bool operator==(const SkippedSpawn&, const SkippedSpawn&) = default;
 };
 
-// The spawns of the maps a mod adds or patches whose species is not installed (D11), in map order.
-// The game's own maps name only the base species, which are essential (essentialSpecies).
-[[nodiscard]] std::vector<SkippedSpawn>
-modSpawnsWithoutSpecies(const assets::VirtualFileSystem& files);
+// The spawns of one map whose species is not installed (D11), in slot order. The game checks each
+// map as it is entered; `dwx validate` checks every map of a pack.
+[[nodiscard]] std::vector<SkippedSpawn> spawnsWithoutSpecies(std::string_view map,
+                                                             std::span<const assets::MapNpc> npcs,
+                                                             const assets::DigimonTable& table);
+
+void reportSkippedSpawns(std::span<const SkippedSpawn> spawns, modules::LoadReport& report);
 
 } // namespace dwe::app

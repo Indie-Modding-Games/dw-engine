@@ -35,7 +35,7 @@ inline constexpr std::string_view Usage =
     "[--compatible] [--vulkan13] [--low-performance] [--software-mode auto|on|off] "
     "[--new-game | --load <slot>] [--mode <id>] "
     "[--new-game-chain original|seeded] [--clock-speed <x>] "
-    "[--seed <n>] [--original-rolls <state>] [--autotest <route.yaml> [--shots <folder>] [--skip-steps <kind>[,<kind>...]]] [--trace <file>] "
+    "[--seed <n>] [--original-rolls <state>] [--autotest <route.yaml> [--shots <folder>] [--skip-steps <kind>[,<kind>...]]] [--trace <file>] [--audio-capture <file.wav>] "
     "[--control <socket|tcp:port> [--control-paused]] | "
     "--list-saves | --check-content <folder> [--mods <folder>]... | --check-system | --launcher-flags | --dump-signs <map>[,<map>...] --shots <folder> [--lang <language>] | --test-scene [--texture-churn] | --map <id>[,<id>...] "
     "[--focus <x>,<z>] | --ui-demo [--ui-demo-fishing] [--ui-demo-player] [--ui-demo-chart <layout.yaml>] [--ui-demo-chart-detail <layout.yaml>] [--ui-demo-chart-all-raised] [--ui-demo-bag-size <10|20|30>] "

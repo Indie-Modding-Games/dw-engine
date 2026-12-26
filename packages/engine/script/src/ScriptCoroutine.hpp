@@ -49,6 +49,12 @@ struct ModuleFunction {
   std::span<const ApiValue> path;
 };
 
+// The keys of a table whose values are functions.
+struct FunctionKeys {
+  std::vector<std::int64_t> numbers;
+  std::vector<std::string> names;
+};
+
 // What a pack's script asset returned, kept alive for the coroutines the engine steps. It must not
 // outlive the VM.
 class ScriptModule {
@@ -78,10 +84,14 @@ public:
   // table.
   [[nodiscard]] core::Result<std::vector<std::int64_t>>
   functionKeys(std::span<const ApiValue> path) const;
+  // The same with its text keys.
+  [[nodiscard]] core::Result<std::vector<std::string>>
+  functionNames(std::span<const ApiValue> path) const;
 
 private:
   friend class ScriptCoroutine;
 
+  [[nodiscard]] core::Result<FunctionKeys> functionsAt(std::span<const ApiValue> path) const;
   void release();
 
   detail::VmState* vm_;

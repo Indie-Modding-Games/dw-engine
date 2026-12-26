@@ -1,0 +1,8 @@
+map: betl01
+picture: [768, 640]
+ambience:
+  sources:
+    - sound: still_water
+      line: [[560, 440], [660, 360], [740, 340]]
+      radius: 300
+      gain: 0.8

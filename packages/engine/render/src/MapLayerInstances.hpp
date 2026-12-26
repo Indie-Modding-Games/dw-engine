@@ -2,6 +2,7 @@
 
 #include <CoreMath.hpp>
 #include <MapDocument.hpp>
+#include <MapTie.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -15,6 +16,8 @@ namespace dwe::render {
 struct MapLayerInstance {
   std::vector<assets::MapSpriteFrame> frames;
   glm::vec2 position{0.0F};
+  // Where the map places it.
+  glm::vec2 rest{0.0F};
   glm::vec2 offset{0.0F};
   std::int32_t orderValue = 0;
   bool hidden = false;
@@ -35,6 +38,10 @@ public:
   void setHidden(std::size_t instance, bool hidden);
   // Whether an instance is hidden; true past the last.
   [[nodiscard]] bool hidden(std::size_t instance) const;
+  // Whether its animation shows a picture now and it is not hidden.
+  [[nodiscard]] bool shown(std::size_t instance) const;
+  // Whether what is tied to sprites shows.
+  [[nodiscard]] bool shown(const assets::MapTie& tie) const;
   // Leaves an instance out of the drawing while something else is drawn in its place (a sprite
   // character drawn as its model), keeping the hidden flag the scripts set.
   void setStoodIn(std::size_t instance, bool stoodIn);
@@ -48,6 +55,8 @@ public:
   // back (loadMapObjectPosition).
   void setOffset(std::size_t instance, glm::vec2 offset);
   [[nodiscard]] glm::vec2 offset(std::size_t instance) const;
+  // How far from where the map places it an instance is drawn.
+  [[nodiscard]] glm::vec2 moved(std::size_t instance) const;
 
 protected:
   [[nodiscard]] std::vector<MapLayerInstance>& instances() { return instances_; }

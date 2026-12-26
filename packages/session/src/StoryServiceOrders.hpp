@@ -19,6 +19,7 @@ inline constexpr std::string_view ClearIslandPoop = "clear_island_poop";
 inline constexpr std::string_view WindEvolutionCheck = "wind_evolution_check";
 inline constexpr std::string_view EvolvePartner = "evolve_partner";
 inline constexpr std::string_view PackMounted = "pack_mounted";
+inline constexpr std::string_view ShowsFacing = "shows_facing";
 } // namespace story_service_api
 
 // What wind_evolution_check did.

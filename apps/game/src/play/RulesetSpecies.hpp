@@ -2,6 +2,7 @@
 
 #include <CoreError.hpp>
 #include <DigimonTable.hpp>
+#include <LoadReport.hpp>
 #include <RaiseTable.hpp>
 
 #include <optional>
@@ -34,9 +35,10 @@ public:
   // The field scale a species' patch gives it, read again from the ruleset each time.
   [[nodiscard]] float scale(std::string_view species) const;
   // The field asks the species for their radius, drawn form, clips, scale, map enemies (the
-  // randomizer's, then the weather's) and sound box.
+  // randomizer's, then the weather's) and sound box. Each map entered, the one shown now
+  // included, notes in `report` its spawns whose species is not installed.
   void attachTo(FieldFeature& scene, const session::EvolutionAdapter* evolution,
-                const session::WorldWeather* weather) const;
+                const session::WorldWeather* weather, modules::LoadReport& report) const;
 
 private:
   void attachShapes(FieldFeature& scene) const;

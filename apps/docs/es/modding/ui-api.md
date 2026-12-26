@@ -137,6 +137,8 @@ puede moverse entre versiones del juego.
 
 | Versión | Cambios |
 |---|---|
+| 0.68.0 | La opción `nature_volume` (0 a 10, 7 por defecto): el volumen del [ambiente de los mapas](../modules/game/ambience.md), e `island_nature` (activa por defecto): si los mapas del original también lo tienen |
+| 0.67.0 | Las opciones `living_maps` y `camera_depth`: lo que se mueve en los mapas dibujados por capas y su profundidad al mover la cámara |
 | 0.66.0 | El constructor de mazos de los duelos de cartas: la pantalla `card_deck` con sus ajustes (`card_deck.*`) y su orden `card_deck_action`. La tienda de sobres pone una carta en el mazo: `card_market.deck`, `card_market.card.<n>.in_deck`, la acción `deck` y el aviso `in_deck` |
 | 0.65.0 | La caja de pausa tiene entradas propias: su argumento `options`, si las opciones se pueden abrir desde esta pausa (no en un combate, un guion o una escena). `options.list()` ya no da las 26 opciones que todos tienen puestas; `options.list("developer")` sí, para el menú de desarrollo. La zona segura de un teléfono: `safe_area.left`, `safe_area.top`, `safe_area.right` y `safe_area.bottom`, en píxeles |
 | 0.64.0 | El mapa del mundo: los ajustes de la pantalla nueva (`world_map.level`, `label.<n>`, `badge.<n>`, `plate`, `card`, `way.<n>`, `route`, `filter.<n>`, `search_*`...), seis comandos (`world_map_tool`, `world_map_level`, `world_map_filter`, `world_map_way`, `world_map_result`, `world_map_player`) y tres informes con los que una piel dice al juego sus colores, lo que miden sus nombres y dónde están sus paneles ([cómo funciona](../modules/apps/game.md#mapa-del-mundo)). Sigue todo lo que el mapa publicaba antes. `Element:text_width` mide un texto en su fuente |
@@ -213,7 +215,7 @@ guardar y la caja del nombre); el resto de pantallas llega después.
 ## Referencia
 
 <!-- ui-api:generated -->
-Versión de la API de la interfaz: **0.66.0**.
+Versión de la API de la interfaz: **0.68.0**.
 
 ### `ui`
 
@@ -482,6 +484,7 @@ Versión de la API de la interfaz: **0.66.0**.
 | `angemon_event_zone` | opción | sí/no | Zona del evento de Angemon. |
 | `whamon_in_water` | opción | sí/no | Whamon en el agua. |
 | `boosted_techniques` | opción | sí/no | Técnicas potenciadas. |
+| `island_nature` | opción | sí/no | Sonido de la naturaleza en los mapas del original. |
 | `wild_evolution` | opción | sí/no | Evolución salvaje: con un paquete que la permita, un enemigo salvaje más débil puede evolucionar a mitad de combate. |
 | `auto_quality` | opción | sí/no | Calidad automática: el juego ajusta los gráficos al tiempo de cada fotograma. |
 | `graphics_preset` | opción | texto | Preajuste gráfico: rendimiento, equilibrado o calidad (el aspecto por defecto); personalizado cuando las opciones no coinciden con ninguno. |
@@ -492,6 +495,8 @@ Versión de la API de la interfaz: **0.66.0**.
 | `frame_limit` | opción | texto | Límite de fotogramas: off, 60 o 30. |
 | `smooth_motion` | opción | sí/no | Movimiento suave. |
 | `hd_scenery` | opción | sí/no | Escenarios HD. |
+| `living_maps` | opción | sí/no | Mapas con vida: lo que se mueve en los mapas dibujados por capas. |
+| `camera_depth` | opción | sí/no | Profundidad al mover la cámara, en los mapas dibujados por capas. |
 | `scenery_quality` | opción | texto | Calidad de los escenarios: upscaled o smooth. |
 | `antialiasing` | opción | sí/no | Antialiasing. |
 | `texture_filter` | opción | texto | Filtro de texturas: upscaled, smooth o nearest. |
@@ -505,6 +510,7 @@ Versión de la API de la interfaz: **0.66.0**.
 | `seasons` | opción | sí/no | Estaciones. |
 | `music_volume` | opción | número | Volumen de la música. |
 | `effects_volume` | opción | número | Volumen de los efectos. |
+| `nature_volume` | opción | número | Volumen de la naturaleza. |
 | `continuous_music` | opción | sí/no | Música continua. |
 | `reverb` | opción | sí/no | Reverberación. |
 | `translated_signs` | opción | sí/no | Carteles traducidos. |

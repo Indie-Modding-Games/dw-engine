@@ -1,0 +1,328 @@
+# The nature sound of the maps (packages/game/ambience, apps/docs/modules/game/ambience.md). Each pack
+# may have this file: its names are added to these, and those it repeats replace them.
+
+mix:
+  map_fade: 1.5
+  hour_fade: 20
+  scene_fade: 0.6
+  dialogue: 0.5
+  battle: 0.08
+  sources: 3
+  side: 0.8
+  side_reach: 120
+  wave_reach: 450
+  call_silence: [8, 26]
+  place_silence: [2, 7]
+
+# The loops: gain is their level at full volume, wind what multiplies it in full wind.
+sounds:
+  forest_day: { file: sound/nature/forest_day, gain: 0.5, wind: 1.25 }
+  forest_dusk: { file: sound/nature/forest_dusk, gain: 0.5, wind: 1.25 }
+  forest_night: { file: sound/nature/forest_night, gain: 0.45, wind: 1.25 }
+  leaves: { file: sound/nature/leaves, gain: 0.45, wind: 1.7 }
+  crickets: { file: sound/nature/crickets, gain: 0.4 }
+  cave: { file: sound/nature/cave, gain: 0.45 }
+  heights: { file: sound/nature/heights, gain: 0.45, wind: 1.7 }
+  sea_far: { file: sound/nature/sea_far, gain: 0.45, wind: 1.4 }
+  waterfall: { file: sound/nature/waterfall }
+  waterfall_far: { file: sound/nature/waterfall_far, gain: 0.8 }
+  stream: { file: sound/nature/stream, gain: 0.8 }
+  still_water: { file: sound/nature/still_water, gain: 0.7 }
+  hot_spring: { file: sound/nature/hot_spring, gain: 0.75 }
+  waves: { file: sound/nature/waves, gain: 0.85, wind: 1.15, shore_waves: true }
+  drips: { file: sound/nature/cave, gain: 0.7 }
+  frogs: { animal: pond_frog }
+  gulls: { animal: gull }
+  pigeons: { animal: pigeon }
+  toad: { animal: pond_frog }
+  # What people made, and what is heard only here and there.
+  bamboo_knock: { file: sound/nature/things/bamboo_knock, gain: 0.7 }
+  bees: { file: sound/nature/things/bees, gain: 0.7 }
+  big_bell: { file: sound/nature/things/big_bell, gain: 0.7 }
+  boiler: { file: sound/nature/things/boiler, gain: 0.6 }
+  breathing: { file: sound/nature/things/breathing, gain: 0.55 }
+  broom_sweep: { file: sound/nature/things/broom_sweep, gain: 0.7 }
+  bubbling: { file: sound/nature/things/bubbling, gain: 0.7 }
+  bubbling_mud: { file: sound/nature/things/bubbling_mud, gain: 0.7 }
+  buoy_bell: { file: sound/nature/things/buoy_bell, gain: 0.7 }
+  chains: { file: sound/nature/things/chains, gain: 0.7 }
+  cicadas: { file: sound/nature/things/cicadas, gain: 0.5 }
+  clock: { file: sound/nature/things/clock, gain: 0.65 }
+  clockwork: { file: sound/nature/things/clockwork, gain: 0.7 }
+  cloth: { file: sound/nature/things/cloth, gain: 0.7, wind: 1.6 }
+  crackling_leaves: { file: sound/nature/things/crackling_leaves, gain: 0.7, wind: 1.5 }
+  creaking_metal: { file: sound/nature/things/creaking_metal, gain: 0.7 }
+  creaking_rope: { file: sound/nature/things/creaking_rope, gain: 0.7, wind: 1.3 }
+  creaking_wood: { file: sound/nature/things/creaking_wood, gain: 0.7, wind: 1.3 }
+  crystal_chimes: { file: sound/nature/things/crystal_chimes, gain: 0.7 }
+  crystal_hum: { file: sound/nature/things/crystal_hum, gain: 0.55 }
+  electric_arc: { file: sound/nature/things/electric_arc, gain: 0.5 }
+  electric_hum: { file: sound/nature/things/electric_hum, gain: 0.45 }
+  fan: { file: sound/nature/things/fan, gain: 0.55 }
+  fire: { file: sound/nature/things/fire, gain: 0.7 }
+  flamingos: { file: sound/nature/things/flamingos, gain: 0.7 }
+  gears: { file: sound/nature/things/gears, gain: 0.6 }
+  geyser: { file: sound/nature/things/geyser, gain: 0.8 }
+  gramophone: { file: sound/nature/things/gramophone, gain: 0.7 }
+  hammer: { file: sound/nature/things/hammer, gain: 0.6 }
+  heartbeat: { file: sound/nature/things/heartbeat, gain: 0.5 }
+  honey_flow: { file: sound/nature/things/honey_flow, gain: 0.7 }
+  horn: { file: sound/nature/things/horn, gain: 0.5 }
+  ice_crack: { file: sound/nature/things/ice_crack, gain: 0.7 }
+  kettle: { file: sound/nature/things/kettle, gain: 0.7 }
+  loom: { file: sound/nature/things/loom, gain: 0.7 }
+  machine: { file: sound/nature/things/machine, gain: 0.6 }
+  market_crowd: { file: sound/nature/things/market_crowd, gain: 0.6 }
+  mill: { file: sound/nature/things/mill, gain: 0.7, wind: 1.3 }
+  murmurs: { file: sound/nature/things/murmurs, gain: 0.55 }
+  music_box: { file: sound/nature/things/music_box, gain: 0.7 }
+  paper_rustle: { file: sound/nature/things/paper_rustle, gain: 0.7 }
+  pencil_scratch: { file: sound/nature/things/pencil_scratch, gain: 0.6 }
+  pinwheels: { file: sound/nature/things/pinwheels, gain: 0.7, wind: 1.5 }
+  purr: { file: sound/nature/things/purr, gain: 0.6 }
+  rain: { file: sound/nature/things/rain, gain: 0.7 }
+  sand_slide: { file: sound/nature/things/sand_slide, gain: 0.7 }
+  saw: { file: sound/nature/things/saw, gain: 0.6 }
+  sewing_machine: { file: sound/nature/things/sewing_machine, gain: 0.55 }
+  shell_clack: { file: sound/nature/things/shell_clack, gain: 0.7 }
+  small_bells: { file: sound/nature/things/small_bells, gain: 0.7, wind: 1.2 }
+  snoring: { file: sound/nature/things/snoring, gain: 0.55 }
+  sonar: { file: sound/nature/things/sonar, gain: 0.5 }
+  spore_puff: { file: sound/nature/things/spore_puff, gain: 0.7 }
+  springs: { file: sound/nature/things/springs, gain: 0.7 }
+  steam_puff: { file: sound/nature/things/steam_puff, gain: 0.7 }
+  stone_organ: { file: sound/nature/things/stone_organ, gain: 0.7 }
+  thunder: { file: sound/nature/things/thunder, gain: 0.6 }
+  water_wheel: { file: sound/nature/things/water_wheel, gain: 0.7 }
+  whirlpool: { file: sound/nature/things/whirlpool, gain: 0.7 }
+  wind_chimes: { file: sound/nature/things/wind_chimes, gain: 0.7, wind: 1.5 }
+  wind_gap: { file: sound/nature/things/wind_gap, gain: 0.7, wind: 1.5 }
+  wind_pipe: { file: sound/nature/things/wind_pipe, gain: 0.7, wind: 1.4 }
+
+# Other names the maps use for a sound above.
+aliases:
+  bag_pops: paper_rustle
+  bamboo_flute: wind_pipe
+  banners: cloth
+  bell: small_bells
+  bell_hum: crystal_hum
+  bellows: fire
+  board_hum: electric_hum
+  boiler_snore: snoring
+  bridge_chimes: wind_chimes
+  cable_car: machine
+  candle_flames: fire
+  cart_creak: creaking_wood
+  chestnut_falls: crackling_leaves
+  chimes: wind_chimes
+  clocks: clock
+  cloth_flap: cloth
+  conveyor: machine
+  cowbells: buoy_bell
+  crane_creak: creaking_wood
+  creaking_door: creaking_wood
+  creaking_ice: ice_crack
+  drawers_rustle: paper_rustle
+  drum: heartbeat
+  drums: heartbeat
+  engine: machine
+  falling_coins: chains
+  falling_sand: sand_slide
+  fans: fan
+  furnace: fire
+  glass: crystal_hum
+  glass_birds: crystal_chimes
+  glass_grass: crystal_hum
+  glass_ring: crystal_hum
+  grinding_wheel: saw
+  jelly_notes: music_box
+  knocking: bamboo_knock
+  lamp_buzz: electric_hum
+  lanterns_paper: paper_rustle
+  leaves_rustle: crackling_leaves
+  mechanism: gears
+  metal_heap: chains
+  mill_gears: gears
+  mill_sails: cloth
+  mortar: broom_sweep
+  motor: machine
+  mud: bubbling_mud
+  organ_wind: stone_organ
+  paddle_wheel: water_wheel
+  palm_leaves: crackling_leaves
+  paper_flutter: paper_rustle
+  piano: music_box
+  pinwheel: pinwheels
+  pneumatic_tube: wind_pipe
+  pot_bubbling: kettle
+  pottery_wheel: saw
+  press_bubbling: bubbling
+  press_machine: machine
+  propeller: pinwheels
+  pump: machine
+  purring: purr
+  rake_sand: broom_sweep
+  relay_clicks: clockwork
+  rolling_barrels: creaking_wood
+  rolling_beads: shell_clack
+  rope_creak: creaking_rope
+  sails: cloth
+  salt_crackle: sand_slide
+  sea_drum: breathing
+  shutters: creaking_wood
+  sleepers: breathing
+  slow_breath: breathing
+  soft_bells: small_bells
+  star_hum: crystal_hum
+  steam: steam_puff
+  still_copper: bubbling
+  stone_crane: creaking_wood
+  swing_creak: creaking_wood
+  thunder_jar: thunder
+  tile_clack: shell_clack
+  tiny_steps: spore_puff
+  toy_train: clockwork
+  tree_creak: creaking_wood
+  tube_air: wind_pipe
+  water_in_pipes: bubbling
+  waterwheel: water_wheel
+  wax_bubbling: bubbling
+  wind_bottle: wind_pipe
+  windmill: mill
+  wire_hum: electric_hum
+  wooden_clack: bamboo_knock
+
+# The sound of a whole map: by the hour, in the rain, and the animals that call.
+beds:
+  forest:
+    day: forest_day
+    dusk: forest_dusk
+    night: forest_night
+    rain: leaves
+    animals: [tit, chaffinch, blackbird, robin, cuckoo, woodpecker, tawny_owl, scops_owl]
+    rain_animals: [tree_frog]
+  leaves:
+    day: leaves
+    animals: [tit, robin, pigeon, tawny_owl]
+    rain_animals: [tree_frog]
+  crickets:
+    day: leaves
+    dusk: crickets
+    night: crickets
+    rain: leaves
+    animals: [scops_owl, tree_frog]
+    rain_animals: [tree_frog]
+  cave: { day: cave }
+  heights: { day: heights }
+  sea_far:
+    day: sea_far
+    animals: [gull]
+
+# The animals: when they call, and in the rain. fair is silent in it; wet calls in it at any hour.
+animals:
+  tit:
+    calls: [sound/nature/calls/tit_1, sound/nature/calls/tit_2,
+            sound/nature/calls/tit_3, sound/nature/calls/tit_4]
+    hours: [day]
+    gain: 0.55
+  chaffinch:
+    calls: [sound/nature/calls/chaffinch_1, sound/nature/calls/chaffinch_2,
+            sound/nature/calls/chaffinch_3, sound/nature/calls/chaffinch_4]
+    hours: [day]
+    gain: 0.55
+  blackbird:
+    calls: [sound/nature/calls/blackbird_1, sound/nature/calls/blackbird_2,
+            sound/nature/calls/blackbird_3, sound/nature/calls/blackbird_4]
+    hours: [day, dusk]
+    gain: 0.6
+  robin:
+    calls: [sound/nature/calls/robin_1, sound/nature/calls/robin_2,
+            sound/nature/calls/robin_3, sound/nature/calls/robin_4]
+    hours: [day, dusk]
+    gain: 0.55
+  chiffchaff:
+    calls: [sound/nature/calls/chiffchaff_1, sound/nature/calls/chiffchaff_2,
+            sound/nature/calls/chiffchaff_3, sound/nature/calls/chiffchaff_4]
+    hours: [day]
+    gain: 0.5
+  cuckoo:
+    calls: [sound/nature/calls/cuckoo_1, sound/nature/calls/cuckoo_2,
+            sound/nature/calls/cuckoo_3, sound/nature/calls/cuckoo_4]
+    hours: [day]
+    gain: 0.5
+  pigeon:
+    calls: [sound/nature/calls/pigeon_1, sound/nature/calls/pigeon_2,
+            sound/nature/calls/pigeon_3, sound/nature/calls/pigeon_4]
+    hours: [day]
+    gain: 0.5
+  woodpecker:
+    calls: [sound/nature/calls/woodpecker_1, sound/nature/calls/woodpecker_2,
+            sound/nature/calls/woodpecker_3, sound/nature/calls/woodpecker_4]
+    hours: [day]
+    gain: 0.5
+  gull:
+    calls: [sound/nature/calls/gull_1, sound/nature/calls/gull_2,
+            sound/nature/calls/gull_3, sound/nature/calls/gull_4]
+    hours: [day]
+    gain: 0.45
+  tawny_owl:
+    calls: [sound/nature/calls/tawny_owl_1, sound/nature/calls/tawny_owl_2,
+            sound/nature/calls/tawny_owl_3, sound/nature/calls/tawny_owl_4]
+    hours: [night]
+    gain: 0.5
+  scops_owl:
+    calls: [sound/nature/calls/scops_owl_1, sound/nature/calls/scops_owl_2,
+            sound/nature/calls/scops_owl_3, sound/nature/calls/scops_owl_4]
+    hours: [dusk, night]
+    gain: 0.45
+  tree_frog:
+    calls: [sound/nature/calls/tree_frog_1, sound/nature/calls/tree_frog_2,
+            sound/nature/calls/tree_frog_3, sound/nature/calls/tree_frog_4]
+    hours: [night]
+    gain: 0.4
+    weather: wet
+  pond_frog:
+    calls: [sound/nature/calls/pond_frog_1, sound/nature/calls/pond_frog_2,
+            sound/nature/calls/pond_frog_3, sound/nature/calls/pond_frog_4]
+    hours: [dusk, night]
+    gain: 0.45
+    weather: wet
+
+# The waves a map draws, by their strength (1 is the greatest of a sea, a lake's are under 0.2). Each sound
+# starts to_sand seconds before its wave is at the shore.
+waves:
+  - from: 0
+    calls: [sound/nature/calls/wave_small_1, sound/nature/calls/wave_small_2,
+            sound/nature/calls/wave_small_3, sound/nature/calls/wave_small_4]
+    to_sand: 1.5
+    gain: 0.34
+  - from: 0.2
+    calls: [sound/nature/calls/wave_small_1, sound/nature/calls/wave_small_2,
+            sound/nature/calls/wave_small_3, sound/nature/calls/wave_small_4]
+    to_sand: 1.5
+    gain: 0.85
+  - from: 0.52
+    calls: [sound/nature/calls/wave_medium_1, sound/nature/calls/wave_medium_2,
+            sound/nature/calls/wave_medium_3, sound/nature/calls/wave_medium_4]
+    to_sand: 2.2
+    gain: 0.85
+  - from: 0.8
+    calls: [sound/nature/calls/wave_big_1, sound/nature/calls/wave_big_2,
+            sound/nature/calls/wave_big_3, sound/nature/calls/wave_big_4]
+    to_sand: 3
+    gain: 0.85
+
+# The original's outdoor maps (option "Island sounds"). Where the song already has birds and insects
+# there is only water; the interiors are not here, so they stay silent.
+regions:
+  - { maps: [mayo*, trop*, miha*, trai*], bed: none, animals: [] }
+  - { maps: [betl01, betl02, koda00, koda01, koda02, koda03], bed: forest }
+  - { maps: [gias*, twna*, twnb*, gkyo01], bed: leaves }
+  - { maps: [mist*], bed: leaves, animals: [] }
+  - { maps: [stic*], bed: crickets, animals: [pond_frog, scops_owl] }
+  - maps: [gcan01, gcan02, gcan03, gcan04*, gcan05, gcan06, gcan07, gcan08*, gcan09, gcan10,
+           koda04, koda05, koda06, koda07, koda08, dgha*,
+           frzl01, frzl02, frzl03, frzl04, frzl05, frzl06, frzl07, frzl08, frzl12, frzl13, frzl14,
+           frzl15, frzl16]
+    bed: heights
+    animals: []

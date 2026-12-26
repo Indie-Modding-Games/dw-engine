@@ -2,6 +2,9 @@
 dwe_add_app_core(game_core
     LAYER apps
     SOURCES
+        src/ambience/ClipLoader.cpp
+        src/ambience/NatureAmbience.cpp
+        src/ambience/NatureVoices.cpp
         src/autotest/Autotest.cpp
         src/autotest/ActionQueue.cpp
         src/autotest/Conditions.cpp
@@ -195,6 +198,7 @@ dwe_add_app_core(game_core
         src/core/settings/DisplayApply.cpp
         src/core/settings/DisplayOptions.cpp
         src/core/settings/BattleRewardOptions.cpp
+        src/core/settings/MapLayersOptions.cpp
         src/core/settings/NeedBubbleOptions.cpp
         src/core/settings/StyleNotice.cpp
         src/core/settings/StyleOptions.cpp
@@ -316,6 +320,7 @@ dwe_add_app_core(game_core
         src/play/BattleStart.cpp
         src/partner/PartnerMenuController.cpp
         src/play/RulesetSpecies.cpp
+        src/play/session/PlayAmbience.cpp
         src/play/session/PlayChoices.cpp
         src/play/session/PlayConsole.cpp
         src/play/session/PlayController.cpp
@@ -550,7 +555,7 @@ dwe_add_app_core(game_core
         src/versus/match/VersusLoopback.cpp
         src/versus/match/VersusScreen.cpp
         src/weather_ambience.cpp
-    DEPS core platform audio video rhi assets localization animation render signs input input_gamepad input_touch script ui ui_rmlui ui_answers debug scene ruleset field partner save content session battle inventory screens story evolution gym fishing tournament curling shop_job carer weather modes randomizer versus coop net ui_contract collections modules routing bird_transport_feature species field_feature field_scene shop_job_feature core_feature card_duel card_market world_chart)
+    DEPS core platform audio video rhi assets localization animation render signs input input_gamepad input_touch script ui ui_rmlui ui_answers debug scene ruleset field partner save content session battle inventory screens story evolution gym fishing tournament curling shop_job carer weather ambience modes randomizer versus coop net ui_contract collections modules routing bird_transport_feature species field_feature field_scene shop_job_feature core_feature card_duel card_market world_chart)
 
 # The linked UI backends (DWE_UI_BACKENDS) as a table of their static entries (core/ui/UiBackends.hpp).
 set(ui_backend_rmlui dwe::ui_rmlui)

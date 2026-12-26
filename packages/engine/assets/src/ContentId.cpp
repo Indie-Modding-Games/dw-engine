@@ -69,4 +69,15 @@ std::string contentAssetPath(std::string_view id) {
   return parsed ? parsed->assetPath() : std::string{id};
 }
 
+std::optional<std::string> contentIdOfAssetPath(std::string_view path) {
+  std::string id{path};
+  if (const std::size_t slash = id.find(AssetPathSeparator); slash != std::string::npos) {
+    if (id.find(AssetPathSeparator, slash + 1) != std::string::npos) {
+      return std::nullopt;
+    }
+    id[slash] = ContentNamespaceSeparator;
+  }
+  return id;
+}
+
 } // namespace dwe::assets

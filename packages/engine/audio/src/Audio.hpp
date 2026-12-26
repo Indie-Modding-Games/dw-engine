@@ -55,6 +55,8 @@ public:
   // Changes a playing voice's gain (0 to 1, values outside are clamped) without starting it again:
   // the mixer ramps to it. A voice that already ended is ignored.
   void setGain(VoiceId voice, float gain);
+  // Moves a playing voice between the sides (-1 left to 1 right) in the same way.
+  void setPan(VoiceId voice, float pan);
   // Replaces the music with a song from its start, a hard cut as in the original (sound.c:
   // playMusic). Fails when the font or the song is missing or this tick's orders are full.
   core::Result<void> playMusic(const MusicRequest& request);

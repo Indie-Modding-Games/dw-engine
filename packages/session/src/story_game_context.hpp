@@ -49,6 +49,7 @@ inline constexpr std::string_view KnowsMove = "knows_move";
 inline constexpr std::string_view StorePartnerSpecies = "store_partner_species";
 inline constexpr std::string_view StoreSpeciesType = "store_species_type";
 inline constexpr std::string_view StoreDate = "store_date";
+inline constexpr std::string_view Hours = "hours";
 inline constexpr std::string_view AdvanceToDateAt = "advance_to_date_at";
 inline constexpr std::string_view AddMinutesToDateAt = "add_minutes_to_date_at";
 inline constexpr std::string_view SetObjVisibility = "set_obj_visibility";

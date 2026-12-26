@@ -15,6 +15,14 @@ schemas:
   map_patch:
     - map/*/patch
     - map/*/*/patch
+  field_ambience:
+    - field/ambience
+  map_ambience:
+    - map/*/ambience
+    - map/*/*/ambience
+  map_layers:
+    - map/*/layers
+    - map/*/*/layers
   character_model:
     - models/tamer
     - models/partner
@@ -44,6 +52,8 @@ schemas:
     - field/triggers
   new_game_interview:
     - data/new_game_interview
+  map_pictures:
+    - data/map_pictures
   resident_challenges:
     - data/resident_challenges
   stream_effects:

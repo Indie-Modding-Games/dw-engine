@@ -14,6 +14,7 @@ Read [the UI architecture](../../../apps/docs/architecture/ui.md) and [the backe
   (`dwe_ui_backend_entry_rmlui`) and its skins (`of`)
 - `RmlUiCalls.hpp`: the groups of backend calls over `UiCore`, one per facet
 - `SkinCatalog.hpp`: the skins the packs offer and the look each gives a screen
+- `SkinSheets.hpp`: the style files of a skin, each read once
 - `UiConstants.hpp`: the attribute a button prompt leaves on its element
 - `UiCore.hpp`: the state the backend's calls share
 - `UiDocumentNames.hpp`: the HUD's element ids and the text-key, menu-art and own-sounds attributes

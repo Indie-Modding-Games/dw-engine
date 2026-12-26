@@ -346,15 +346,7 @@ std::optional<std::string> mapIdOfAsset(const AssetId& id) {
       (text.substr(leaf + 1) != DataLeaf && text.substr(leaf + 1) != MapPatchLeaf)) {
     return std::nullopt;
   }
-  std::string map{text.substr(0, leaf)};
-  // A pack's map is a folder per part (ContentId::assetPath): map/<pack>/<name>/data.
-  if (const std::size_t slash = map.find('/'); slash != std::string::npos) {
-    if (map.find('/', slash + 1) != std::string::npos) {
-      return std::nullopt;
-    }
-    map[slash] = ':';
-  }
-  return map;
+  return contentIdOfAssetPath(text.substr(0, leaf));
 }
 
 bool isMapPatchId(const AssetId& id) {

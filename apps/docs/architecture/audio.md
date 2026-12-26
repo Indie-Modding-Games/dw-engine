@@ -133,12 +133,13 @@ when it needs them, every few milliseconds).
 - **Internal format:** stereo `float` at 48 kHz (the frequency of the cooked Opus and the one requested from the device). The
   sum is done in `float` and the output is clipped to [−1, 1]. The original's chip also saturates (16 bits), so a hard
   clip is the faithful choice; no compressor is added.
-- **Buses:** `Music` and `Effects`, plus the master. A voice's gain is
-  `voice gain × its bus volume × master volume`. The volumes that `audio` receives are linear, from 0 to 1
+- **Buses:** `Music`, `Effects` and `Nature` (the [ambience of the maps](../modules/game/ambience.md)), plus the master. A voice's gain is
+  `voice gain × its bus volume × master volume`; the nature is lifted 6 dB (`NatureLift`). The volumes that `audio` receives are linear, from 0 to 1
   (clamped to that range). The curve that goes from the options slider to that gain is Q5's (`volumeGain` of
   `apps/game/src/core/settings/VolumeSetting.hpp`: the step from 0 to 10, squared).
 - **Pan:** from −1 (left) to 1 (right), per voice. A mono clip uses constant power (Q4: −3 dB per side
   at the center, like TinySoundFont); a stereo one, balance (both sides at full in the center).
+  A playing voice's pan and gain change with `setPan` and `setGain`, in ramps of at most 10 ms.
 - **Resampling:** each voice advances with a step `clip frequency / 48,000 × pitch`, with linear interpolation. The
   cooked effects already come at 48 kHz (step 1); the WAV files of the development path go from 2,756 to 44,100 Hz.
 - **Loops:** a looping voice goes back to `loop.start` on reaching `loop.start + loop.length` until it is stopped;

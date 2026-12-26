@@ -241,7 +241,8 @@ void wireScreens(PlayParts& parts) {
   }
   // A loaded game's partner may be another species than the game pack's partner model.
   parts.core.species.attachTo(*parts.core.scene, parts.core.game.systems.raising.evolution,
-                              parts.core.game.systems.world.climate);
+                              parts.core.game.systems.world.climate,
+                              parts.core.composition.modules().report);
   if (auto shown = parts.core.scene->parts().actors.speciesModels.showPartnerSpecies(
           session.care().partnerView().species);
       !shown) {

@@ -344,6 +344,8 @@ cualquier otro:
 | `mist` | `false` | El mapa se dibuja con la niebla, que el disparador `0x94` despeja, como las pantallas con niebla | pantallas de `renderMist` |
 | `arena` | ninguna | La arena del torneo (desde 0, en el orden de `arena.arenas` del ruleset) en la que se lucha una copa en este mapa; una fuera de rango se ignora | `second_arena_map` del ruleset |
 | `climate` | ninguna | La zona de clima del mapa, por el id de una zona de `field/weather.yaml` ([clima](../modules/game/weather.md#reglas-por-zona)) | ninguna |
+| `finished_picture` | lo que diga su paquete | El fondo del mapa es una imagen terminada y se muestra tal como se dibujó ([`map_pictures`](../modding/packs.md#imágenes-terminadas)); `false` deja encima los retoques del juego | ninguna |
+| `toilet_points` | ninguna | El baño propio del mapa: `{x1, z1, x2, z2}`, en los ejes del original, o una lista si tiene varios (el compañero va al que tiene más cerca): `[{x1, z1, x2, z2}, {x1, z1, x2, z2}]`. El compañero corre al primer punto y luego al segundo, donde lo usa. Va antes que el que nombra `toilet`; la colisión del mapa sigue necesitando el disparador del baño (120) en las casillas de delante | `TOILET_DATA` |
 
 ```yaml
 - {id: "example_mod:swamp", filename: "", images_8bpp: 0, images_4bpp: 0, flags: 128, sound_id: 4,
@@ -450,6 +452,17 @@ cambiado; uno que quiere mover una puerta o un punto del baño, o añadir un jue
 `index`), trae la sección `doors` o `toilets` entera, copiada de la base y editada. Dos mods que traen la misma sección
 no se suman: gana el de más arriba. El mapper guarda así las puertas y el baño que se editan: la sección entera y, si el
 conjunto lo comparten otros mapas, uno nuevo con la entrada del mapa cambiada.
+
+Un baño tiene un camino más simple: la propia entrada del mapa puede traer sus dos puntos en `toilet_points`, y así no se
+comparte nada. Un mapa con varios baños los pone en una lista, y el compañero va al más cercano:
+
+```yaml
+toilet_points: {x1: -1400, z1: 900, x2: -1400, z2: 1100}
+# o
+toilet_points: [{x1: -1900, z1: 900, x2: -1900, z2: 1100}, {x1: -1400, z1: 900, x2: -1400, z2: 1100}]
+```
+
+Cualquier número de mods puede tener baños en sus propios mapas de esta forma.
 
 ## Cómo se dibuja
 

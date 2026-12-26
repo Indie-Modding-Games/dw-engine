@@ -27,7 +27,9 @@ void MapLayerDrawer::draw(DrawContext& context) {
   }
   const std::uint32_t barsStart = kit_->quads.size();
   addBars(camera);
-  if (!kit_->quads.empty()) {
+  if (kit_->quads.empty()) {
+    drawLayered(context, hd);
+  } else {
     submit(context, hd, barsStart);
   }
 }
@@ -148,14 +150,32 @@ void MapLayerDrawer::submit(DrawContext& context, const MapHdSampling& hd,
   push.screenShiftX = hd.screenShift.x;
   push.screenShiftY = hd.screenShift.y;
   push = withGrade(push, colors_->grade());
-  kit_->quads.drawRuns(commands, kit_->pipelines, push);
+  if (layersShown()) {
+    kit_->quads.drawRuns(commands, kit_->pipelines, push, RunPart::Solid);
+    drawLayered(context, hd);
+    commands.bindVertexBuffer(*upload);
+    kit_->quads.drawRuns(commands, kit_->pipelines, push, RunPart::SeeThrough);
+  } else {
+    kit_->quads.drawRuns(commands, kit_->pipelines, push);
+  }
   const std::uint32_t barVertices = kit_->quads.size() - barsStart;
   if (barVertices > 0) {
     push.texels = static_cast<std::uint32_t>(TexelFilter::All);
     push.grade.graded = 0;
+    commands.bindVertexBuffer(*upload);
     commands.bindPipeline(kit_->pipelines.background);
     commands.pushConstants(push);
     commands.draw(barVertices, barsStart);
+  }
+}
+
+bool MapLayerDrawer::layersShown() const {
+  return layered_->loaded() && !view_->staged();
+}
+
+void MapLayerDrawer::drawLayered(DrawContext& context, const MapHdSampling& hd) {
+  if (layersShown()) {
+    layered_->drawOver(context, view_->mapCamera(), hd, colors_->shade());
   }
 }
 

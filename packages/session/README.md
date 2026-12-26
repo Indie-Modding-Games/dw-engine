@@ -136,6 +136,7 @@ played and saved.
 - `StoryAdapterPorts.hpp`: the story orders' view of the story's state.
 - `StoryAddedMaps.hpp`: the story of the maps a pack adds, one Lua module per map.
 - `StoryCoopShares.hpp`: which triggers and variables belong to one player rather than to the world co-op players share.
+- `StoryFacings.hpp`: where the pieces of a map that face by a name look, as the packs' patches say.
 - `StoryFieldLink.hpp`: where the story meets the field.
 - `StoryFigures.hpp`: where the moved figures of every map stand, kept in the `figures` save section.
 - `StoryGameOrders.hpp`: the story orders that change the game besides the story's own state.
@@ -156,7 +157,7 @@ played and saved.
 - `StoryScenes.hpp`: the story's battles, partner scenes and routines.
 - `StoryScripts.hpp`: the game's script VM and what runs in it.
 - `StorySectionRules.hpp`: the `story` section of the ruleset.
-- `StoryServiceOrders.hpp`: the story orders packs add: a town's services, a forced evolution and a look at the mounted packs.
+- `StoryServiceOrders.hpp`: the story orders packs add: a town's services, a forced evolution, and a look at the mounted packs and at the pieces that face a place.
 - `SystemParts.hpp`: the base of a system made of parts (evolution, inventory) that hands them out through `parts()`.
 - `TableMedals.hpp`: the medals that carry award conditions, their tiers and goals, and where each medal is held.
 - `TournamentAdapter.hpp`: a tournament the story starts: its tables, the run, the registration and its texts.

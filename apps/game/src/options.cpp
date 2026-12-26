@@ -147,6 +147,10 @@ std::optional<bool> readSourceOption(Options& options, std::string_view argument
     options.autotest = value;
     return true;
   }
+  if (argument == "--audio-capture") {
+    options.audioCapture = value;
+    return !value.empty();
+  }
   if (argument == "--trace") {
     options.trace = value;
     return true;

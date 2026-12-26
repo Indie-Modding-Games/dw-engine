@@ -1,0 +1,327 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Field ambience",
+  "description": "field/ambience.yaml: the nature sound of the maps (apps/docs/modules/game/ambience.md). Every pack's file is read, bottom to top: its names are added and those it repeats replace the ones below.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "mix": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "map_fade": {
+          "description": "Seconds from one map's sound to the next's.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "hour_fade": {
+          "description": "Seconds from one hour to the next.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "scene_fade": {
+          "description": "Seconds to lower the volume for a dialogue or a battle.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "dialogue": {
+          "description": "What is left of the volume in a dialogue, a menu or the pause.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "battle": {
+          "description": "What is left of it in a battle.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "sources": {
+          "description": "The sources heard at once.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "side": {
+          "description": "How far to a side a sound can go.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "side_reach": {
+          "description": "Pixels at which a source is halfway to its side.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "wave_reach": {
+          "description": "Pixels from which a wave the map draws is not heard.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "call_silence": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "description": "Shortest and longest seconds between two calls."
+        },
+        "place_silence": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "description": "The same for an animal that calls from a place."
+        }
+      }
+    },
+    "sounds": {
+      "description": "The names maps use for a source or a bed's loop.",
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "file"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "file": {
+                "type": "string",
+                "pattern": "^[a-z0-9_/]+$",
+                "description": "The loop's asset id."
+              },
+              "gain": {
+                "description": "Its level.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "wind": {
+                "description": "What multiplies its level in full wind.",
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "shore_waves": {
+                "description": "Waves on a shore: silent on a map that draws its own.",
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "animal"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "animal": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "gain": {
+                "description": "Its level.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        ]
+      }
+    },
+    "aliases": {
+      "description": "Other names of a sound or an animal.",
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+      }
+    },
+    "beds": {
+      "description": "The sound of a whole map, by the hour and in the rain.",
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "day"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "day": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "dusk": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "night": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "rain": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "animals": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            }
+          },
+          "rain_animals": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            }
+          }
+        }
+      }
+    },
+    "animals": {
+      "description": "The animals and their calls.",
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "calls",
+          "hours"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "calls": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9_/]+$"
+            }
+          },
+          "hours": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "enum": [
+                "day",
+                "dusk",
+                "night"
+              ]
+            }
+          },
+          "gain": {
+            "description": "Its level.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "weather": {
+            "description": "fair: silent in the rain. wet: calls in it at any hour.",
+            "enum": [
+              "fair",
+              "wet"
+            ]
+          }
+        }
+      }
+    },
+    "waves": {
+      "description": "The sounds of the waves a map draws, from the smallest to the greatest. A pack's list replaces the one below.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "calls",
+          "to_sand"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "description": "The least strength it is for; 1 is the greatest of a sea.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "calls": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9_/]+$"
+            }
+          },
+          "to_sand": {
+            "description": "Seconds from the start of its calls until the wave reaches the sand.",
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "gain": {
+            "description": "Its level.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    },
+    "regions": {
+      "description": "What the maps without a file of their own have; the first that matches counts.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "maps",
+          "bed"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "maps": {
+            "description": "Map ids, or prefixes ending in *.",
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^([a-z0-9_]+:)?[a-z0-9_]+\\*?$"
+            }
+          },
+          "bed": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "animals": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            }
+          }
+        }
+      }
+    }
+  }
+}

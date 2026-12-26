@@ -13,7 +13,7 @@ El contenido nombra otro contenido por id. Cada tipo de referencia tiene un plan
 |---|---|---|
 | `evolution_edge` | Se poda la arista | `pruned` |
 | `model` | Lo dibuja un modelo suplente: su forma `drawn_as` o uno genérico | `fallback` |
-| `map_spawn` | Se salta esa aparición | `pruned` |
+| `map_spawn` | Se salta esa aparición; se anota al entrar al mapa (`dwx validate` da las de todo el pack) | `pruned` |
 | `chart_cell` | La celda se oculta y el cuadro se vuelve a distribuir | `pruned` |
 | `partner_species` | El compañero juega como la última forma instalada de su línea (o como el compañero de partida nueva si no hay ninguna) hasta que la especie vuelve | `fallback` |
 | `ruleset_species` | Se deja fuera la fila del ruleset del mod que la nombra (en los rulesets del juego base es un error) | `pruned` |

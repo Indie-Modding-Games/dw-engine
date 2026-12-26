@@ -7,7 +7,6 @@
 #include <Partner.hpp>
 #include <SceneComponents.hpp>
 
-#include <algorithm>
 #include <string_view>
 #include <utility>
 
@@ -23,15 +22,12 @@ const session::ToiletWalkRules* toiletWalkOf(const session::FieldItemsAdapter& f
   return nullptr;
 }
 
-// The map's toilet points (MAP_ENTRIES[map].toiletId, TOILET_DATA), if it has any.
-const assets::MapToilet* toiletOf(const assets::MapTable* table, std::string_view mapId) {
+// The map's toilet points (the nearest of its own, or MAP_ENTRIES[map].toiletId, TOILET_DATA), if
+// it has any.
+const assets::MapToilet* toiletOf(const assets::MapTable* table, std::string_view mapId,
+                                  const glm::vec3& partner) {
   const assets::MapEntry* entry = table != nullptr ? table->find(mapId) : nullptr;
-  if (entry == nullptr || !entry->toilet.has_value()) {
-    return nullptr;
-  }
-  const std::int32_t index = *entry->toilet;
-  const auto found = std::ranges::find(table->toilets, index, &assets::MapToilet::index);
-  return found == table->toilets.end() ? nullptr : &*found;
+  return entry != nullptr ? table->toiletOf(*entry, partner) : nullptr;
 }
 
 } // namespace
@@ -60,7 +56,8 @@ bool FieldToilet::checkCell() {
   extraPoints_ = extra != nullptr ? std::optional{extra->points()} : std::nullopt;
   const assets::MapToilet* toilet =
       extraPoints_ ? &*extraPoints_
-                   : toiletOf(scene_->queries().mapTable(), field.terrain().mapId());
+                   : toiletOf(scene_->queries().mapTable(), field.terrain().mapId(),
+                              field.actors().partner().state().position);
   if (rules == nullptr || toilet == nullptr) {
     core::logDebug("[port:toilet] checkMapInteraction (tamer.c:689): toilet cell ({}, {}): no "
                    "toilet walk {}, the partner goes where it stands",

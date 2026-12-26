@@ -9,21 +9,23 @@
 #include <map/MapContent.hpp>
 #include <map/MapDrawKit.hpp>
 #include <map/MapHdPass.hpp>
+#include <map/MapLayeredPicture.hpp>
 
 #include <cstdint>
 
 namespace dwe::render {
 
 // Draws, after the models, far to near: the markers, the billboards and the depth-layer sprites
-// with depth, so they cover the models behind them, then black bars where the background does not
-// reach (ADR 0020).
+// with depth, so they cover the models behind them, then what a map in layers has over them and,
+// after that, their see-through part, then black bars where the background does not reach
+// (ADR 0020).
 class MapLayerDrawer final : public Drawer {
 public:
   MapLayerDrawer(MapContent& content, const MapColors& colors, const MapView& view,
                  const MapBillboards& billboards, MapDepthLayers& layers, const MapHdPass& hd,
-                 MapDrawKit& kit)
+                 MapLayeredPicture& layered, MapDrawKit& kit)
       : content_(&content), colors_(&colors), view_(&view), billboards_(&billboards),
-        layers_(&layers), hd_(&hd), kit_(&kit) {}
+        layers_(&layers), hd_(&hd), layered_(&layered), kit_(&kit) {}
 
   void draw(DrawContext& context) override;
 
@@ -39,6 +41,8 @@ private:
                                            const MapHdSampling& hd);
   void addBars(const MapCamera& camera);
   void submit(DrawContext& context, const MapHdSampling& hd, std::uint32_t barsStart);
+  [[nodiscard]] bool layersShown() const;
+  void drawLayered(DrawContext& context, const MapHdSampling& hd);
 
   MapContent* content_;
   const MapColors* colors_;
@@ -46,6 +50,7 @@ private:
   const MapBillboards* billboards_;
   MapDepthLayers* layers_;
   const MapHdPass* hd_;
+  MapLayeredPicture* layered_;
   MapDrawKit* kit_;
 };
 

@@ -1,0 +1,79 @@
+#pragma once
+
+#include <CoreMath.hpp>
+#include <MapCamera.hpp>
+#include <MapFacings.hpp>
+#include <MapLayerInstances.hpp>
+#include <MapLayeredTextures.hpp>
+#include <MapLayers.hpp>
+#include <MapSwitches.hpp>
+#include <RenderDrawer.hpp>
+
+#include <map/MapLayeredMotion.hpp>
+#include <map/MapLayeredPipelines.hpp>
+#include <map/MapLayeredPoints.hpp>
+#include <map/MapLayeredPush.hpp>
+#include <map/MapLayeredQuads.hpp>
+#include <map/MapPieceState.hpp>
+
+#include <cstdint>
+#include <optional>
+#include <span>
+#include <vector>
+
+namespace dwe::render {
+
+// The pieces of a map in layers, drawn far to near behind whatever is nearer.
+class MapLayeredPieces {
+public:
+  // `scale` is the picture pixels per background pixel of their sheets.
+  void load(std::span<const assets::MapPiece> pieces, const MapLayeredTextures& textures,
+            const MapCamera& camera, float scale);
+  void release() { pieces_.clear(); }
+  // Shows and moves the pieces that stand for a sprite of the map's objects as it is.
+  void follow(const MapLayerInstances& objects);
+  // Moves on; `player` is a background pixel.
+  void update(double seconds, glm::vec2 player, const MapSwitches& switches);
+  // Tells which of them face where the story says.
+  void nameFacings(MapFacings& facings) const;
+  // At rest, or where the last update left them.
+  void draw(DrawContext& context, const MapCamera& camera, const MapLayeredPipelines& pipelines,
+            const LayeredPush& push, MapFacings& facings, float shade, bool living);
+
+private:
+  struct Piece {
+    assets::MapPiece piece;
+    float depth = 0.0F;
+    // How far from its place at rest it may be drawn.
+    float reach = 0.0F;
+    glm::uvec4 pictures{0};
+    // From background pixels to the sheet's uv: scaled, then moved.
+    glm::vec2 uvScale{0.0F};
+    glm::vec2 uvFrom{0.0F};
+    bool shown = true;
+    // How far its sprite has moved.
+    glm::vec2 carried{0.0F};
+    MapPieceState state{};
+  };
+
+  // Puts them from far to near again when one that stands on the ground was moved.
+  void sort(const MapCamera& camera);
+  void add(const Piece& piece, const MapCamera& camera, const TurnFrame& turn, float shade,
+           bool living);
+  // Adds the piece showing one frame of its sheet.
+  void addFrame(const Piece& piece, const MapCamera& camera, bool living, std::int32_t frame,
+                glm::vec2 tint);
+
+  // Adds the water of its jets.
+  void addJets(const Piece& piece, const MapCamera& camera, const glm::vec3& colour, float shade);
+
+  std::vector<Piece> pieces_;
+  // Just loaded: what the story has stopped is still from the start.
+  bool fresh_ = true;
+  bool moved_ = false;
+  glm::vec2 mapSize_{1.0F};
+  MapLayeredQuads quads_;
+  std::vector<LayeredPoint> water_;
+};
+
+} // namespace dwe::render

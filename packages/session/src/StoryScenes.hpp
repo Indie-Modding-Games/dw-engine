@@ -58,6 +58,9 @@ enum class StoryImprovement : std::uint8_t {
   // The places and events an expansion adds to the original's maps: off while the options that
   // change the original's rules are all on their classic side (apps/game: keepsOriginalContent).
   Additions = 5,
+  // The renewed drawings of the maps (option map_art on its retail side), for the ways into places
+  // that exist only with them.
+  MapArt = 6,
 };
 
 // The engine's routine a story patch calls with an improvement's number in the operand variable

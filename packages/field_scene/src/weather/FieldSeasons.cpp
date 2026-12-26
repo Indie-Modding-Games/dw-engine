@@ -37,7 +37,7 @@ game::weather::SeasonLook FieldSeasons::seasonTarget() const {
     return {};
   }
   return game::weather::seasonLookOf(*fieldWeatherState_.climate, *fieldWeatherState_.weatherArea,
-                                     *now);
+                                     *now, fieldWeatherState_.falling);
 }
 
 } // namespace dwe::app

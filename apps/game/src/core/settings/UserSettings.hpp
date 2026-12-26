@@ -55,6 +55,9 @@ struct UiSettings {
   // StyleOptions.hpp); the original's maps and the renewed icons when not chosen yet.
   std::optional<std::string> mapArt = std::nullopt;
   std::optional<std::string> itemArt = std::nullopt;
+  // Island sounds (island_nature: true, false; NatureAmbience::setIslandMaps): the original's maps
+  // have nature sound too; on when not chosen yet.
+  std::optional<bool> islandNature = std::nullopt;
 };
 
 // What the field's HUD and the menus show beyond the original: the minimap and its marks, the need
@@ -202,6 +205,13 @@ struct GraphicsSettings {
   std::optional<bool> widescreenPictures = std::nullopt;
 };
 
+// How the maps drawn in layers look (living_maps, camera_depth: true, false; MapLayersOptions.hpp):
+// their pieces and water move, their planes slide apart with the camera; on when not chosen yet.
+struct MapSettings {
+  std::optional<bool> livingMaps = std::nullopt;
+  std::optional<bool> cameraDepth = std::nullopt;
+};
+
 // The volumes and how the music and the effects play.
 struct SoundSettings {
   // Continuous music (continuous_music: true, false; session::SessionMusic::setContinuousMusic): a
@@ -212,6 +222,8 @@ struct SoundSettings {
   // VolumeSteps, the original's level; VolumeSetting.hpp), the full level when not chosen yet.
   std::optional<int> musicVolume = std::nullopt;
   std::optional<int> effectsVolume = std::nullopt;
+  // The field's ambience (nature_volume: the same steps), NatureVolumeDefault when not chosen yet.
+  std::optional<int> natureVolume = std::nullopt;
   // The sound chip's reverb (reverb: true, false; VolumeSetting.hpp): on, as the original plays
   // every tone with its reverb bit through it; on when not chosen yet.
   std::optional<bool> reverb = std::nullopt;
@@ -383,6 +395,7 @@ struct UserSettings {
   HudSettings hud{};
   QualityOfLifeSettings qol{};
   GraphicsSettings graphics{};
+  MapSettings maps{};
   SoundSettings sound{};
   RuleSettings rules{};
   TweakSettings tweaks{};
@@ -391,12 +404,13 @@ struct UserSettings {
 
   template <typename Group>
   [[nodiscard]] Group& group() {
-    return std::get<Group&>(std::tie(ui, hud, qol, graphics, sound, rules, tweaks, online, app));
+    return std::get<Group&>(
+        std::tie(ui, hud, qol, graphics, maps, sound, rules, tweaks, online, app));
   }
   template <typename Group>
   [[nodiscard]] const Group& group() const {
     return std::get<const Group&>(
-        std::tie(ui, hud, qol, graphics, sound, rules, tweaks, online, app));
+        std::tie(ui, hud, qol, graphics, maps, sound, rules, tweaks, online, app));
   }
 };
 
@@ -405,9 +419,9 @@ template <typename T>
 using SettingMember =
     std::variant<std::optional<T> UiSettings::*, std::optional<T> HudSettings::*,
                  std::optional<T> QualityOfLifeSettings::*, std::optional<T> GraphicsSettings::*,
-                 std::optional<T> SoundSettings::*, std::optional<T> RuleSettings::*,
-                 std::optional<T> TweakSettings::*, std::optional<T> OnlineSettings::*,
-                 std::optional<T> AppSettings::*>;
+                 std::optional<T> MapSettings::*, std::optional<T> SoundSettings::*,
+                 std::optional<T> RuleSettings::*, std::optional<T> TweakSettings::*,
+                 std::optional<T> OnlineSettings::*, std::optional<T> AppSettings::*>;
 
 template <typename T>
 [[nodiscard]] std::optional<T>& settingIn(UserSettings& settings, const SettingMember<T>& member) {

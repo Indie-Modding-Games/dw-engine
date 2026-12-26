@@ -42,4 +42,8 @@ std::optional<TextureScene> MapHdScenery::scene() const {
   return drawer_->scene();
 }
 
+std::optional<glm::vec3> MapHdScenery::groundLight(glm::vec3 feet) const {
+  return drawer_->groundLight(feet);
+}
+
 } // namespace dwe::render

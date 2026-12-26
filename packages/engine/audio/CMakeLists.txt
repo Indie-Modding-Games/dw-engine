@@ -19,6 +19,7 @@ dwe_add_module(audio
         src/SoundFont.cpp
         src/tsf.cpp
         src/voice_player.cpp
+        src/AudioWavOutput.cpp
         src/voices/ClipCursor.cpp
         src/voices/VoiceBook.cpp
     DEPS core platform assets)
