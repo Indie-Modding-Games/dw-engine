@@ -32,7 +32,7 @@ const assets::MapNpc* NpcRoster::record(std::size_t slot) const {
   return slot < records_.size() ? &records_[slot] : nullptr;
 }
 
-bool NpcRoster::spawn(const NpcSpawn& spawn) {
+bool NpcRoster::spawn(const NpcSpawn& spawn, const NpcSnapshot* as) {
   const assets::MapNpc* record = this->record(spawn.slot);
   if (record == nullptr) {
     core::logError("[port:npc] scriptSetDigimon (overworld.c:1093): slot {} past the map's {} NPC "
@@ -61,11 +61,18 @@ bool NpcRoster::spawn(const NpcSpawn& spawn) {
     npc.motion = old->motion;
     removeAt(*world_, npcs_, static_cast<std::size_t>(old - npcs_.begin()));
   }
+  if (as != nullptr) {
+    npc = as->npc;
+  }
   npc.entity = world_->create();
   entt::registry& registry = world_->registry();
   auto& transform = registry.emplace<Transform>(npc.entity);
-  scene::place(transform, assets::toWorldPosition(record->position),
-               assets::yawFromOriginal(record->rotation.y));
+  if (as != nullptr) {
+    transform = as->stood;
+  } else {
+    scene::place(transform, assets::toWorldPosition(record->position),
+                 assets::yawFromOriginal(record->rotation.y));
+  }
   registry.emplace<scene::ModelRef>(npc.entity, spawn.model);
   registry.emplace<AnimationIntent>(npc.entity, AnimationIntent{.motion = npc.motion});
   registry.emplace<NpcTag>(npc.entity, record->scriptId);
@@ -123,13 +130,16 @@ std::optional<glm::vec3> NpcRoster::positionAt(std::size_t slot) const {
                         : std::nullopt;
 }
 
-bool NpcRoster::unloadAt(std::size_t slot) {
+bool NpcRoster::unloadAt(std::size_t slot, NpcSnapshot* stood) {
   const auto found = std::ranges::find(npcs_, slot, &NpcOnMap::slot);
   if (found == npcs_.end()) {
     return false;
   }
   core::logDebug("[port:npc] scriptUnloadEntity (overworld.c:1142): slot {} (script id {}) off",
                  slot, found->scriptId);
+  if (stood != nullptr) {
+    *stood = {.npc = *found, .stood = world_->registry().get<Transform>(found->entity)};
+  }
   removeAt(*world_, npcs_, static_cast<std::size_t>(found - npcs_.begin()));
   return true;
 }

@@ -1,0 +1,142 @@
+name: Intel Mac
+
+# Adds the Intel Mac package to a published release, by hand only (Actions > Intel Mac > Run
+# workflow): the newest release, or the one of the tag given. release.yml builds that package only
+# in its full builds, so most releases go out without it and an Intel Mac stays on the newest
+# release that has it. It is built here from the release's commit, signed and added to the release's
+# manifests (packages/tooling/ci/join_release.sh); nothing already published is built or signed
+# again. docs/modules/apps/launcher.md explains the releases.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag of the release (empty = the newest)
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: intel-mac
+  cancel-in-progress: false
+
+env:
+  DWE_LAUNCHER_PUBKEY: ${{ vars.DWE_SIGNING_PUBKEY }}
+
+jobs:
+  # Only a published release of release.yml's versions that has no Intel Mac package yet.
+  check:
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      commit: ${{ steps.release.outputs.commit }}
+      intel: ${{ steps.release.outputs.intel }}
+    env:
+      ASKED: ${{ inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the release
+        id: release
+        run: |
+          tag="${ASKED:-$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)}"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-(beta|preview|release)\.[0-9]+$ ]] || {
+            echo "Expected the tag of a release, like v0.9.0-preview.1210, not $tag" >&2
+            exit 1
+          }
+          info="$(gh release view "$tag" --json isDraft,isPrerelease --jq '"\(.isDraft) \(.isPrerelease)"')" || {
+            echo "No release $tag" >&2
+            exit 1
+          }
+          [ "$info" = "false false" ] || { echo "$tag is a draft or a withdrawn release (draft prerelease: $info)" >&2; exit 1; }
+          gh release download "$tag" -p game-manifest.json -D "$RUNNER_TEMP"
+          manifest="$RUNNER_TEMP/game-manifest.json"
+          intel=true
+          if python3 packages/tooling/package/release_manifest.py has-package --manifest "$manifest" darwin-x86_64; then
+            echo "::notice::$tag already has its Intel Mac package"
+            intel=false
+          fi
+          {
+            echo "tag=$tag"
+            echo "commit=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["commit"])' "$manifest")"
+            echo "intel=$intel"
+          } >> "$GITHUB_OUTPUT"
+
+  # The Intel Mac package of the release's commit, by release.yml's steps
+  # (.github/actions/game-package), on main's caches.
+  intel:
+    needs: check
+    if: needs.check.outputs.intel == 'true'
+    runs-on: macos-15
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          ref: ${{ needs.check.outputs.commit }}
+
+      - name: Restore the vcpkg binary cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/vcpkg-cache
+          key: vcpkg-release-darwin-x86_64-llvm22-${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
+          restore-keys: vcpkg-release-darwin-x86_64-
+
+      - name: Restore the compiler cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/ccache
+          key: ccache-release-darwin-x86_64-${{ github.run_id }}
+          restore-keys: ccache-release-darwin-x86_64-
+
+      - name: Game package
+        uses: ./.github/actions/game-package
+        with:
+          platform: darwin-x86_64
+          arch: x64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game-darwin-x86_64
+          path: |
+            dist/dwe-beta-*-darwin-x86_64.tar.xz
+            dist/source.json
+          if-no-files-found: error
+
+  # Signed and added to the release, its manifests rewritten with it (the launcher's universal
+  # macOS bundle already serves Intel Macs). The scripts are this workflow's (main's).
+  join-intel:
+    needs: [check, intel]
+    runs-on: ubuntu-24.04
+    env:
+      TAG: ${{ needs.check.outputs.tag }}
+      PLATFORMS: darwin-x86_64
+      GH_TOKEN: ${{ github.token }}
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.DWE_SIGNING_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.DWE_SIGNING_KEY_PASSWORD }}
+      COMMIT: ${{ needs.check.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: game-darwin-x86_64
+          path: artifacts/game-darwin-x86_64
+
+      - name: Check that the package is the release's
+        run: |
+          python3 packages/tooling/ci/packages.py verify --folder artifacts --tree "$(git rev-parse "$COMMIT^{tree}")" \
+            --platform darwin-x86_64
+
+      - name: Signer
+        uses: ./.github/actions/release-signer
+
+      - name: Sign the package and add it to the manifests
+        run: packages/tooling/ci/join_release.sh mac artifacts dist
+
+      - name: Add it to the release
+        run: python3 -B packages/tooling/ci/release_join.py upload --tag "$TAG" --dir dist

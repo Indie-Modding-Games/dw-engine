@@ -1265,6 +1265,7 @@
         "combat_area_width",
         "combat_area_height",
         "combat_area_corner_height",
+        "unseen_return_step",
         "retreat_step",
         "retreat_radius",
         "retreat_trail_area_width",
@@ -1305,6 +1306,9 @@
           "type": "integer"
         },
         "combat_area_corner_height": {
+          "type": "integer"
+        },
+        "unseen_return_step": {
           "type": "integer"
         },
         "retreat_step": {

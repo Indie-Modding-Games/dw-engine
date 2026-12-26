@@ -6,7 +6,7 @@
 # Windows installer of the version packages/tooling/package/launcher-version names, fetched from
 # the dw-launcher repository's release and signed here (packages/tooling/package/sign.sh, which
 # needs a tauri program: DWE_TAURI_CLI or tauri on the PATH); and latest.json. Then it checks them
-# all and, with --upload, puts them in a DRAFT prerelease of the repository that someone reviews
+# all and, with --upload, puts them in a DRAFT release of the repository that someone reviews
 # and publishes by hand (docs/modules/apps/launcher.md).
 #
 # Usage: packages/tooling/release_local.sh --tag <vX.Y.Z-...> [options]
@@ -21,7 +21,7 @@
 #                        repository's DWE_LAUNCHER_LINKS variable if set, else none)
 #   --out <folder>       where everything goes, inside the repository's build/ (default
 #                        build/release-local/<tag>); the files to upload end in <out>/dist
-#   --upload             also create the draft prerelease on GitHub (on the commit of origin/main,
+#   --upload             also create the draft release on GitHub (on the commit of origin/main,
 #                        which must be this checkout's, clean) and upload every file of <out>/dist
 #   --replace-draft      with --upload: delete a DRAFT release of the same tag first; a published
 #                        release or an existing tag is never touched
@@ -396,7 +396,7 @@ echo "release_local: no disc data"
 step_done
 
 if ((upload)); then
-  step "draft prerelease"
+  step "draft release"
   notes="$out/notes.md"
   if [[ -n "$notes_file" ]]; then cp "$notes_file" "$notes"; else : >"$notes"; fi
   old_draft="$(gh release view "$tag" -R "$repo" --json isDraft --jq .isDraft 2>/dev/null || true)"
@@ -404,7 +404,7 @@ if ((upload)); then
     gh release delete "$tag" -R "$repo" --yes
     echo "release_local: the old draft $tag is deleted"
   fi
-  gh release create "$tag" -R "$repo" --draft --prerelease --title "$tag" --notes-file "$notes" \
+  gh release create "$tag" -R "$repo" --draft --title "$tag" --notes-file "$notes" \
     --target "$target"
   gh release upload "$tag" -R "$repo" "$dist"/*
 

@@ -307,7 +307,7 @@ TimingRules readTiming(ValueReader& in, const YamlNode& node) {
                 {"attack_frames", "hit_frame", "hit_reaction_frames", "block_animation_frames",
                  "faint_frames", "walk_speed", "projectile_speed", "arena_radius",
                  "combat_area_width", "combat_area_height", "combat_area_corner_height",
-                 "retreat_step", "retreat_radius", "retreat_trail_area_width",
+                 "unseen_return_step", "retreat_step", "retreat_radius", "retreat_trail_area_width",
                  "retreat_trail_area_height", "retreat_entry_area_width",
                  "retreat_entry_area_height"})) {
     return {};
@@ -323,6 +323,7 @@ TimingRules readTiming(ValueReader& in, const YamlNode& node) {
                      .combatAreaWidth = in.positive(node, "combat_area_width"),
                      .combatAreaHeight = in.positive(node, "combat_area_height"),
                      .combatAreaCornerHeight = in.count(node, "combat_area_corner_height"),
+                     .unseenReturnStep = in.count(node, "unseen_return_step"),
                      .retreatStep = in.positive(node, "retreat_step"),
                      .retreatRadius = in.count(node, "retreat_radius"),
                      .retreatTrailAreaWidth = in.positive(node, "retreat_trail_area_width"),

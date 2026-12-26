@@ -67,19 +67,18 @@ class Notes(unittest.TestCase):
         "\n**Full Changelog**: https://github.com/o/r/compare/v1...v2\n"
     )
 
-    def test_testing_notes_in_spanish(self):
-        text = release.spanish_notes("testing", "0.1.0-beta.1030", "0123456789abcdef", self.GENERATED)
-        self.assertTrue(text.startswith("Versión de prueba **0.1.0-beta.1030** (commit `01234567`)"))
+    def test_notes_in_spanish(self):
+        text = release.spanish_notes("0.1.0-beta.1030", "0123456789abcdef", self.GENERATED)
+        self.assertTrue(text.startswith("Versión **0.1.0-beta.1030** (commit `01234567`)"))
         self.assertIn("## Cambios\n* Fix the shop (@someone, https://github.com/o/r/pull/12)", text)
         self.assertIn("* Bump a tool (@dependabot[bot], https://github.com/o/r/pull/13)", text)
         self.assertIn("@someone colabora por primera vez en https://github.com/o/r/pull/12", text)
         self.assertIn("**Todos los cambios**: https://github.com/o/r/compare/v1...v2", text)
         self.assertNotIn("What's Changed", text)
 
-    def test_stable_notes_name_the_tested_version(self):
-        text = release.spanish_notes("stable", "0.1.0-beta.1030", "0123", "", "v0.1.0-beta.1030")
-        self.assertEqual(text, "Versión estable **0.1.0-beta.1030**: la versión de prueba v0.1.0-beta.1030, "
-                         "ya probada, con los mismos archivos. Llega a los dos canales del launcher.\n")
+    def test_notes_without_changes_are_the_version_alone(self):
+        text = release.spanish_notes("0.1.0-beta.1030", "0123456789abcdef", "")
+        self.assertEqual(text, "Versión **0.1.0-beta.1030** (commit `01234567`).\n")
 
 
 if __name__ == "__main__":

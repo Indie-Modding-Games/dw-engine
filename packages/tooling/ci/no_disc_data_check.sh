@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Nothing read from a disc in any game package or .deb of a release folder: the packagers' own check
-# (packages/tooling/package/no_disc_data.sh), again on what ships (release.yml, promote.yml).
+# (packages/tooling/package/no_disc_data.sh), again on what ships (release.yml, intel-mac.yml).
 #
 # Usage: packages/tooling/ci/no_disc_data_check.sh <folder>
 set -euo pipefail

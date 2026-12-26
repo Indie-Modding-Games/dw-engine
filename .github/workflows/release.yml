@@ -1,7 +1,7 @@
 name: Release
 
-# Every push to main (a pull request merged by the merge queue) publishes a prerelease, the
-# launcher's «Pruebas» channel: the game packages for the launcher (no game data) for Linux, Windows
+# Every push to main (a pull request merged by the merge queue) publishes a release, the
+# repository's latest, for every player: the game packages for the launcher (no game data) for Linux, Windows
 # and Apple silicon Macs, the launcher's installers (AppImage and .deb, the Windows NSIS installer,
 # the macOS .dmg) and Android APKs (one per ABI), their signatures, game-manifest.json and
 # latest.json. A merge that only touches documentation, tests or the CI's own
@@ -18,9 +18,8 @@ name: Release
 #     queue, a failed or expired package): the game and game-mac jobs build only those here, as
 #     the package jobs do (~10-12 min for Linux and Windows). A run by hand with "full build" and
 #     the Monday one build every computer, the Intel Mac too.
-# The Intel Mac package is built only by those full builds and when promote.yml makes a release
-# stable, which adds it to the release first: the stable channel always has it, a prerelease
-# usually does not.
+# The Intel Mac package is built only by those full builds and by intel-mac.yml, which adds it to a
+# published release by hand: an Intel Mac stays on the newest release that has it.
 # The launcher is built in the dw-launcher repository; packages/tooling/package/launcher-version
 # names the version this repository ships. plan reuses the previous release's launcher files when
 # they are that version, built with this run's values, and otherwise the publish jobs fetch
@@ -43,8 +42,8 @@ name: Release
 # waiting replaces an older one waiting) and an older run never publishes after a newer release; a
 # Mac build of a newer merge waits for the one running and replaces one still waiting, so
 # the slow computers join the newest release they can. A draft left is an unfinished run's, which
-# the next publish deletes. promote.yml later makes a tested prerelease the stable release, with the
-# same files. docs/modules/apps/launcher.md explains the versions and the channels.
+# the next publish deletes. A release that turns out bad is withdrawn by marking it as a prerelease,
+# which no launcher offers. docs/modules/apps/launcher.md explains the versions.
 #
 # Every Monday (schedule) the full build of the game runs without publishing, so
 # the fallback never rots and the caches the package jobs start from stay warm.
@@ -240,7 +239,7 @@ jobs:
       # The merge queue's packages of this tree: they are promoted and the game jobs build the
       # other computers. A package job that is still running gets a minute; after that the game
       # jobs build that computer here instead. GitHub's API failing builds every computer, as a full
-      # build does. Only the full builds make the Intel Mac package (and promote.yml).
+      # build does. Only the full builds make the Intel Mac package (and intel-mac.yml).
       - name: Find the merge queue's packages
         id: packages
         env:
@@ -688,7 +687,7 @@ jobs:
           args=(-f tag_name="$TAG" -f target_commitish="$GITHUB_SHA")
           [ -n "$PREVIOUS" ] && args+=(-f previous_tag_name="$PREVIOUS")
           gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" "${args[@]}" --jq .body > "$RUNNER_TEMP/generated.md"
-          python3 packages/tooling/ci/release.py notes --kind testing --version "$VERSION" --commit "$GITHUB_SHA" \
+          python3 packages/tooling/ci/release.py notes --version "$VERSION" --commit "$GITHUB_SHA" \
             --generated "$RUNNER_TEMP/generated.md" > "$RUNNER_TEMP/notes.md"
           cat "$RUNNER_TEMP/notes.md"
 
@@ -750,11 +749,11 @@ jobs:
             echo "published=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          gh release create "$TAG" --draft --prerelease --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" --draft --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
           find dist -maxdepth 1 -type f ! -name latest.json ! -name game-manifest.json -print0 \
             | xargs -0 -n 1 -P 6 gh release upload "$TAG"
           gh release upload "$TAG" dist/latest.json dist/game-manifest.json
-          gh release edit "$TAG" --draft=false --prerelease
+          gh release edit "$TAG" --draft=false --latest
           echo "published=true" >> "$GITHUB_OUTPUT"
           {
             echo "Published: $(gh release view "$TAG" --json url --jq .url)"

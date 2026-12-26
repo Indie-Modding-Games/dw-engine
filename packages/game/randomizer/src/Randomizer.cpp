@@ -105,12 +105,12 @@ std::optional<std::string> Randomizer::fieldItem(std::string_view map, std::stri
   return pick("item", {map, spot, original}, items);
 }
 
-std::optional<std::string> Randomizer::drop(std::string_view species, std::string_view original,
+std::optional<std::string> Randomizer::drop(std::string_view original, std::uint64_t roll,
                                             Pool items) const {
   if (!settings_.drops || keepsItem(original)) {
     return std::nullopt;
   }
-  return pick("drop", {species}, items);
+  return pick("drop", {std::to_string(roll)}, items);
 }
 
 bool Randomizer::keepsItem(std::string_view item) const {

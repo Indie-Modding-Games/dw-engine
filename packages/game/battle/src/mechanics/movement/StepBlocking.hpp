@@ -24,5 +24,8 @@ void turnAway(BattleContext& context, FighterId id, std::int32_t original, std::
               std::int32_t targetAngle);
 // Moves a fighter `step` units along its facing if nothing stops the step.
 void moveAlongFacing(BattleContext& context, FighterId id, std::int32_t step, bool gated);
+// Brings a living fighter the screen shows nothing of back toward where the fight started, a step a
+// frame, until some of it shows (an engine improvement, #595).
+void returnToView(BattleContext& context);
 
 } // namespace dwe::game::battle

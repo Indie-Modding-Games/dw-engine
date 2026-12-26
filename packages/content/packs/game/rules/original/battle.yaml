@@ -534,6 +534,8 @@ timing:
   combat_area_width: 280
   combat_area_height: 200
   combat_area_corner_height: 200
+  # Not in the original: a fighter out of the picture comes back toward the fight this far a frame (0 leaves it out).
+  unseen_return_step: 40
   # battle_setup.c: BTL_handleBattleIntro: while the banner forms, the tamer runs (animation 3, 50 units per
   # frame; his radius, DIGIMON_DATA[0].radius, is the box of the area test) along his way back and then
   # toward the cell he entered the map by, until reaching it or until his step leaves the combat area: of

@@ -160,6 +160,16 @@ void tickRootMotion(BattleContext& context) {
     const std::int64_t x = moveX + fighter.rootRemainder.x;
     const std::int64_t z = moveZ + fighter.rootRemainder.z;
     const Point whole = wholeUnits(x, z);
+    const TimingRules& timing = context.rules->timing;
+    // An engine improvement: entityCheckCollision only looked at the forward part, and a clip that
+    // goes sideways carried its fighter out of the picture (#595).
+    if (step->side != 0 && context.ground != nullptr &&
+        leavesScreenArea(*context.ground, timing, fighter.position,
+                         {.x = fighter.position.x + whole.x, .z = fighter.position.z + whole.z},
+                         fighter.combatant.radius, timing.combatAreaWidth,
+                         timing.combatAreaHeight)) {
+      continue;
+    }
     fighter.position.x += whole.x;
     fighter.position.z += whole.z;
     fighter.rootRemainder = unitRemainder(x, z, whole);
