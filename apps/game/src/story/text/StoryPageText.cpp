@@ -109,7 +109,11 @@ std::string StoryPageText::speakerName(const Speaker& speaker, const FieldFeatur
                    speaker.number);
     return {};
   }
-  return localization::tr(names.originalSpecies(character->typeId));
+  if (const std::string key = names.originalSpecies(character->typeId); !key.empty()) {
+    return localization::tr(key);
+  }
+  // A species a pack adds has no original number.
+  return character->digimon ? localization::tr(names.species(*character->digimon)) : std::string{};
 }
 
 std::string StoryPageText::tamerName(const screens::NameKeys& names) const {

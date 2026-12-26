@@ -19,6 +19,7 @@
 #include <vector>
 
 #include "actors/FieldCast.hpp"
+#include "light/GroundTint.hpp"
 #include "scene/FieldCore.hpp"
 
 namespace dwe::app {
@@ -191,12 +192,13 @@ void ActorPoses::submit(const FieldActor& actor, float alpha, const ActorLook& l
     }
     joints = kept;
   }
-  core_.models->submit({.model = actor.handle,
-                        .world = world,
-                        .joints = joints,
-                        .tint = look.tint,
-                        .lift = look.lift,
-                        .additive = look.additive});
+  core_.models->submit(
+      {.model = actor.handle,
+       .world = world,
+       .joints = joints,
+       .tint = look.additive ? look.tint : look.tint * groundTint(core_, pose.position),
+       .lift = look.lift,
+       .additive = look.additive});
 }
 
 } // namespace dwe::app

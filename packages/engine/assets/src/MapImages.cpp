@@ -242,7 +242,7 @@ readReplacements(const VirtualFileSystem& vfs, const MapDocument& document, cons
   if (scale == 0 || (whole && missing)) {
     return std::nullopt;
   }
-  MapBackgroundReplacement replacement{.scale = scale, .variants = {}};
+  MapBackgroundReplacement replacement{.scale = scale, .variants = {}, .renewed = false};
   std::size_t replaced = 0;
   for (std::size_t variant = 0; variant < found.size(); ++variant) {
     const std::vector<PaletteColor>& palette = images.backgroundPalettes[variant];
@@ -271,6 +271,50 @@ std::vector<const AssetSource*> renewedSources(const VirtualFileSystem& vfs,
     sources.push_back(source);
   }
   return sources;
+}
+
+const AssetSource* firstOf(std::span<const AssetSource* const> sources) {
+  const auto found =
+      std::ranges::find_if(sources, [](const AssetSource* source) { return source != nullptr; });
+  return found != sources.end() ? *found : nullptr;
+}
+
+bool finishedBy(const VirtualFileSystem& vfs, const AssetSource* picture) {
+  return picture != nullptr && vfs.packOf(*picture).manifest.finishedPictures;
+}
+
+core::Result<std::vector<MapTexturePage>>
+loadTexturePages(const VirtualFileSystem& vfs, const MapDocument& document, MapVram& vram) {
+  // The document lists its 8-bit entries first, as loadMap uploads them.
+  std::vector<MapTexturePage> entries;
+  for (const MapTexture& texture : document.assets.textures) {
+    if (const AssetSource* player = playerSource(vfs, texture.image); player != nullptr) {
+      core::logWarning("{}", core::formatMessage(messages::ReplacementOfPage, document.id,
+                                                 player->file.filename().generic_string(),
+                                                 player->packId));
+    }
+    if (!texture.meta) {
+      return core::fail(std::format("{}: no metadata", texture.image.str()));
+    }
+    auto image = readIndexed(vfs, texture.image);
+    if (!image) {
+      return std::unexpected{image.error()};
+    }
+    auto meta = vfs.read(*texture.meta);
+    if (!meta) {
+      return std::unexpected{meta.error()};
+    }
+    const std::string_view text{reinterpret_cast<const char*>(meta->data()), meta->size()};
+    auto page = parseMapTexturePage(texture.bitsPerPixel, std::move(*image), text);
+    if (!page) {
+      return core::fail(std::format("{}: {}", texture.meta->str(), page.error().message));
+    }
+    if (auto uploaded = vram.upload(*page); !uploaded) {
+      return core::fail(std::format("{}: {}", texture.image.str(), uploaded.error().message));
+    }
+    entries.push_back(std::move(*page));
+  }
+  return entries;
 }
 
 } // namespace
@@ -311,37 +355,12 @@ core::Result<MapImages> loadMapImages(const VirtualFileSystem& vfs, const MapDoc
     }
     images.backgroundVariants.push_back(background.variant);
   }
-  // ids.textures lists the 8-bit entries first, as loadMap uploads them.
   MapVram vram;
-  std::vector<MapTexturePage> entries;
-  for (const MapTexture& texture : ids.textures) {
-    if (const AssetSource* player = playerSource(vfs, texture.image); player != nullptr) {
-      core::logWarning("{}", core::formatMessage(messages::ReplacementOfPage, document.id,
-                                                 player->file.filename().generic_string(),
-                                                 player->packId));
-    }
-    if (!texture.meta) {
-      return core::fail(std::format("{}: no metadata", texture.image.str()));
-    }
-    auto image = readIndexed(vfs, texture.image);
-    if (!image) {
-      return std::unexpected{image.error()};
-    }
-    auto meta = vfs.read(*texture.meta);
-    if (!meta) {
-      return std::unexpected{meta.error()};
-    }
-    const std::string_view text{reinterpret_cast<const char*>(meta->data()), meta->size()};
-    auto page = parseMapTexturePage(texture.bitsPerPixel, std::move(*image), text);
-    if (!page) {
-      return core::fail(std::format("{}: {}", texture.meta->str(), page.error().message));
-    }
-    if (auto uploaded = vram.upload(*page); !uploaded) {
-      return core::fail(std::format("{}: {}", texture.image.str(), uploaded.error().message));
-    }
-    entries.push_back(std::move(*page));
+  const auto entries = loadTexturePages(vfs, document, vram);
+  if (!entries) {
+    return std::unexpected{entries.error()};
   }
-  for (const MapTexturePage& entry : entries) {
+  for (const MapTexturePage& entry : *entries) {
     addPagesOf(entry, vram, images.pages);
   }
   const std::span<const MapSprite> sprites =
@@ -351,9 +370,15 @@ core::Result<MapImages> loadMapImages(const VirtualFileSystem& vfs, const MapDoc
                           [](const AssetSource* source) { return source != nullptr; })) {
     images.replacement = readReplacements(vfs, document, images, replacements, false);
   } else if (art == MapArt::Retail) {
-    images.replacement =
-        readReplacements(vfs, document, images, renewedSources(vfs, ids.backgrounds), true);
+    replacements = renewedSources(vfs, ids.backgrounds);
+    images.replacement = readReplacements(vfs, document, images, replacements, true);
+    if (images.replacement) {
+      images.replacement->renewed = true;
+    }
   }
+  images.finished =
+      finishedBy(vfs, images.replacement ? firstOf(replacements)
+                                         : gameSource(vfs, ids.backgrounds.front().id));
   return images;
 }
 

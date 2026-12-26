@@ -74,11 +74,11 @@ inline constexpr std::array<std::string_view, 38> GameRows{"style",
                                                            "coop-difficulty",
                                                            "coop-open-to-join",
                                                            "coop-roam"};
-inline constexpr std::array<std::string_view, 16> GraphicsRows{
-    "display-mode",    "vsync",        "graphics-preset", "auto-quality",
-    "render-scale",    "frame-limit",  "smooth-motion",   "hd-scenery",
-    "scenery-quality", "antialiasing", "texture-filter",  "enhanced-lighting",
-    "vivid-colors",    "shadows",      "weather",         "seasons"};
+inline constexpr std::array<std::string_view, 18> GraphicsRows{
+    "display-mode",    "vsync",         "graphics-preset", "auto-quality",      "render-scale",
+    "frame-limit",     "smooth-motion", "hd-scenery",      "living-maps",       "camera-depth",
+    "scenery-quality", "antialiasing",  "texture-filter",  "enhanced-lighting", "vivid-colors",
+    "shadows",         "weather",       "seasons"};
 inline constexpr std::array<std::string_view, 2> SoundRows{"music-volume", "effects-volume"};
 inline constexpr std::array<std::string_view, 14> InterfaceRows{
     "ui-skin",      "ui-scale",        "language",      "text-font",         "translated-signs",

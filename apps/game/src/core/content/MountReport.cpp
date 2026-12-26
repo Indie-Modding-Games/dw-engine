@@ -11,7 +11,6 @@
 #include <vector>
 
 #include "EssentialContent.hpp"
-#include "MapSpawnCheck.hpp"
 #include "ModProbe.hpp"
 
 namespace dwe::app {
@@ -69,13 +68,6 @@ void reportRulesetSpecies(const assets::VirtualFileSystem& files, modules::LoadR
   }
 }
 
-void reportSpawns(const assets::VirtualFileSystem& files, modules::LoadReport& report) {
-  for (const SkippedSpawn& spawn : modSpawnsWithoutSpecies(files)) {
-    report.add(modules::Reference::MapSpawn, std::format("map {} slot {}", spawn.map, spawn.slot),
-               std::format("species {} is not installed", spawn.species));
-  }
-}
-
 } // namespace
 
 void reportMount(const content::GameContent& content, modules::LoadReport& report,
@@ -90,7 +82,6 @@ void reportMount(const content::GameContent& content, modules::LoadReport& repor
   }
   reportSpecies(content, report);
   reportRulesetSpecies(content.files(), report);
-  reportSpawns(content.files(), report);
   if (withEssentials) {
     for (const EssentialSpecies& essential : essentialSpecies(content.files())) {
       report.essential(essential.species, std::format("named by {}", essential.namedBy));

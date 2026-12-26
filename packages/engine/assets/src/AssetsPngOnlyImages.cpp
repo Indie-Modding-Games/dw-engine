@@ -1,6 +1,7 @@
 #include <AssetsImage.hpp>
 #include <AssetsImagePalettes.hpp>
 #include <AssetsPngOnlyImages.hpp>
+#include <AssetsWebp.hpp>
 #include <CoreMessage.hpp>
 #include <IndexedImage.hpp>
 
@@ -13,6 +14,7 @@ namespace dwe::assets {
 namespace {
 
 constexpr std::string_view PngExtension = "png";
+constexpr std::string_view WebpExtension = "webp";
 
 std::string_view readingName(PngReading reading) {
   return reading == PngReading::Indexed ? messages::IndexedReadingName
@@ -43,7 +45,8 @@ bool paletteChosenAtRuntime(const core::YamlNode& meta) {
 
 core::Result<void> openPngOnlyImage(PngReading reading, std::string_view extension,
                                     std::span<const std::byte> bytes) {
-  if (extension != PngExtension) {
+  const bool webp = reading == PngReading::Picture && extension == WebpExtension;
+  if (extension != PngExtension && !webp) {
     return core::fail(
         core::formatMessage(messages::PngOnlyImageNotPng, readingName(reading), extension));
   }
@@ -54,7 +57,7 @@ core::Result<void> openPngOnlyImage(PngReading reading, std::string_view extensi
     }
     return {};
   }
-  if (auto image = decodePng(bytes); !image) {
+  if (auto image = webp ? decodeWebp(bytes) : decodePng(bytes); !image) {
     return core::fail(core::formatMessage(messages::PngOnlyImageUnreadable, image.error().message));
   }
   return {};

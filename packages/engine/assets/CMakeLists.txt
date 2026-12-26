@@ -2,6 +2,7 @@ find_package(lodepng CONFIG REQUIRED)
 find_package(zstd CONFIG REQUIRED)
 find_package(Opus CONFIG REQUIRED)
 find_package(Ktx CONFIG REQUIRED)
+find_package(WebP CONFIG REQUIRED)
 
 dwe_add_module(assets
     LAYER systems
@@ -30,6 +31,7 @@ dwe_add_module(assets
         src/species/TableJoin.cpp
         src/species/TableSplit.cpp
         src/AssetsImage.cpp
+        src/AssetsWebp.cpp
         src/AssetsModel.cpp
         src/ModelData.cpp
         src/model/GltfFields.cpp
@@ -56,6 +58,16 @@ dwe_add_module(assets
         src/YamlReader.cpp
         src/MapDocument.cpp
         src/MapDocumentReader.cpp
+        src/MapLayersReader.cpp
+        src/MapLayerImages.cpp
+        src/MapFallFoot.cpp
+        src/map/MapLayersValues.cpp
+        src/map/MapLayersPieces.cpp
+        src/map/MapWaterReader.cpp
+        src/map/MapFlowsReader.cpp
+        src/map/MapJetsReader.cpp
+        src/map/MapLayerChecks.cpp
+        src/map/MapLayerGround.cpp
         src/MapCollisionYaml.cpp
         src/AssetsMapPatch.cpp
         src/map/MapDoorTurns.cpp
@@ -91,8 +103,8 @@ dwe_add_module(assets
         src/DevAssetSources.cpp
         src/DevPackSelection.cpp
     DEPS core
-    PRIVATE_LIBS lodepng dwe_cgltf zstd::libzstd Opus::opus KTX::ktx
-    TEST_LIBS lodepng Opus::opus KTX::ktx)
+    PRIVATE_LIBS lodepng dwe_cgltf zstd::libzstd Opus::opus KTX::ktx WebP::webpdecoder
+    TEST_LIBS lodepng Opus::opus KTX::ktx WebP::webp)
 
 # The tests read the maps the editor writes (dwe-map's tests/written.rs makes them) from the source tree.
 if(TARGET dwe_assets_tests)

@@ -13,6 +13,7 @@
 #include <utility>
 #include <variant>
 
+#include "core/settings/StyleOptions.hpp"
 #include "core/ui/Messages.hpp"
 
 namespace dwe::app {
@@ -59,14 +60,16 @@ ui::UiValue pinnedUiValue(std::string_view text) {
 
 std::vector<game::modes::OptionPin> hostedOptions(const ui::UiFrame& ui) {
   std::vector<game::modes::OptionPin> hosted;
-  for (const std::string_view option : HostedOptions) {
+  const auto host = [&](std::string_view option) {
     const ui::UiValue value = ui.setting(option);
     if (const bool* on = std::get_if<bool>(&value)) {
       hosted.push_back({.option = std::string{option}, .value = *on ? "true" : "false"});
     } else if (const auto* name = std::get_if<std::string>(&value)) {
       hosted.push_back({.option = std::string{option}, .value = *name});
     }
-  }
+  };
+  std::ranges::for_each(HostedOptions, host);
+  host(MapArtSetting);
   return hosted;
 }
 
@@ -162,6 +165,9 @@ void ModeOptions::follow(std::string_view option, const game::modes::GameMode* o
 
 void ModeOptions::followHost(std::span<const game::modes::OptionPin> host) {
   for (const game::modes::OptionPin& option : host) {
+    if (option.option == MapArtSetting) {
+      hostMapArt_ = option.value;
+    }
     if (!std::ranges::contains(HostedOptions, std::string_view{option.option}) ||
         !withPins({}, {option})) {
       continue;

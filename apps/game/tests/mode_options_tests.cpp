@@ -144,6 +144,9 @@ TEST_CASE("a co-op guest plays the options that change the game as the host does
   CHECK(guest.fixes("battle_bits"));
   CHECK_FALSE(guest.fixes("weather_effects"));
   CHECK_FALSE(guest.fixes("map_art"));
+  // The guest keeps the drawings it chose, and the story goes by the host's.
+  CHECK(guest.storyMapArt({.ui = {.mapArt = "classic"}}) == "retail");
+  CHECK(ModeOptions{nullptr, nullptr}.storyMapArt({.ui = {.mapArt = "classic"}}) == "classic");
   CHECK(played.rules.difficulty == "normal");
 }
 

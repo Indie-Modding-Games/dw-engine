@@ -98,6 +98,7 @@ fichero pasado por el **cocinero de su extensión**. Lo decide el [ADR 0017](../
 | PNG | KTX2 con Basis Universal UASTC y supercompresión zstd, con todos los mipmaps, sRGB o lineal ([KTX2](../formats/ktx2.md)) | `texture` |
 | PNG que el juego lee de su PNG (`assets::PngOnlyImages`: fondos y páginas de textura de los mapas, las hojas de las técnicas y las que comparten los combates, el panel del reloj y las dos imágenes del título del aspecto original, atlas de la fuente) | El mismo PNG: su lector necesita los índices o los píxeles exactos | `texture` lo deja pasar |
 | PNG indexado cuyo YAML lateral lista más de una paleta, o TIM de mapa con CLUT | El mismo PNG: la paleta se elige al jugar | `texture` lo deja pasar |
+| WebP | El mismo WebP: el juego lo decodifica al cargar la imagen | — |
 | GLB | El mismo GLB, con la cabecera comprobada | `glb` |
 | WAV | Ogg Opus a 48 kHz, con el bucle y la nota en comentarios ([Opus](../formats/opus.md)) | `audio` |
 | Vídeo de película (`movie/<nombre>/video.y4m`) | AV1 en un IVF, con libaom ([vídeo](../formats/video.md)) | `video` |

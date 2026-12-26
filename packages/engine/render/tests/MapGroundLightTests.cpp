@@ -1,0 +1,125 @@
+#include <MapGroundLight.hpp>
+#include <MapImages.hpp>
+#include <MapLayerImages.hpp>
+
+#include <doctest/doctest.h>
+#include <map/MapLayeredPush.hpp>
+
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <vector>
+
+using namespace dwe;
+
+namespace {
+
+constexpr glm::vec2 Map{160.0F, 80.0F};
+
+assets::Image picture(std::uint8_t left, std::uint8_t right) {
+  assets::Image image{.width = 160, .height = 80, .pixels = {}};
+  for (std::uint32_t pixel = 0; pixel < image.width * image.height; ++pixel) {
+    const std::uint8_t value = pixel % image.width < image.width / 2 ? left : right;
+    for (const std::uint8_t channel : {value, value, value, std::uint8_t{255}}) {
+      image.pixels.push_back(static_cast<std::byte>(channel));
+    }
+  }
+  return image;
+}
+
+// Even by day, dark at night, and a lamp of the evening on the right.
+render::MapGroundLight withLamp() {
+  assets::MapLayerImages layers{.layers = {}, .mapSize = Map};
+  layers.pictures = {
+      {"day", picture(200, 200)}, {"night", picture(60, 60)}, {"lamp", picture(0, 180)}};
+  layers.layers.hours[assets::DayHour] = {.picture = "day"};
+  layers.layers.hours[assets::NightHour] = {.picture = "night"};
+  layers.layers.lights = {{.id = "lamp", .picture = "lamp"}};
+  return render::MapGroundLight::of({}, layers, Map);
+}
+
+render::LayeredPush hours(float day, float night) {
+  render::LayeredPush shown;
+  shown.weight = {day, 0.0F, night};
+  return shown;
+}
+
+} // namespace
+
+TEST_CASE("the ground of a renewed map is as lit as its picture of the hour") {
+  const render::MapGroundLight light = withLamp();
+  REQUIRE_FALSE(light.empty());
+  CHECK(light.at({20.0F, 40.0F}, hours(1.0F, 0.0F)).x == doctest::Approx(1.0F));
+  const float night = light.at({20.0F, 40.0F}, hours(0.0F, 1.0F)).x;
+  CHECK(night > 0.05F);
+  CHECK(night < 0.15F);
+
+  SUBCASE("and a lamp lights what is near it") {
+    render::LayeredPush shown = hours(0.0F, 1.0F);
+    shown.lampEvening[0] = 1.0F;
+    shown.evening = 1.0F;
+    CHECK(light.at({20.0F, 40.0F}, shown).x == doctest::Approx(night));
+    CHECK(light.at({140.0F, 40.0F}, shown).x > 5.0F * night);
+  }
+
+  SUBCASE("but a fire that flickers by day does not") {
+    render::LayeredPush shown = hours(1.0F, 0.0F);
+    shown.lampChange[0] = 0.3F;
+    CHECK(light.at({140.0F, 40.0F}, shown).x == doctest::Approx(1.0F));
+  }
+}
+
+TEST_CASE("a character that walks past a lamp is lit little by little") {
+  const render::MapGroundLight light = withLamp();
+  render::LayeredPush shown = hours(0.0F, 1.0F);
+  shown.lampChange[0] = 1.0F;
+  float before = render::modelLight(light.at({0.0F, 40.0F}, shown)).x;
+  float furthest = 0.0F;
+  for (float x = 1.0F; x < Map.x; x += 1.0F) {
+    const float now = render::modelLight(light.at({x, 40.0F}, shown)).x;
+    furthest = std::max(furthest, std::abs(now - before));
+    before = now;
+  }
+  CHECK(furthest < 0.04F);
+}
+
+TEST_CASE("the shade of the day is no lighter than the rest at night") {
+  assets::MapLayerImages layers{.layers = {}, .mapSize = Map};
+  layers.pictures = {{"day", picture(200, 150)}, {"night", picture(60, 60)}};
+  layers.layers.hours[assets::DayHour] = {.picture = "day"};
+  layers.layers.hours[assets::NightHour] = {.picture = "night"};
+  const auto light = render::MapGroundLight::of({}, layers, Map);
+  CHECK(light.at({140.0F, 40.0F}, hours(1.0F, 0.0F)).x == doctest::Approx(1.0F));
+  CHECK(light.at({140.0F, 40.0F}, hours(0.0F, 1.0F)).x ==
+        doctest::Approx(light.at({20.0F, 40.0F}, hours(0.0F, 1.0F)).x).epsilon(0.05));
+}
+
+TEST_CASE("a character is never lost in the dark, nor much brighter than by day") {
+  CHECK(render::modelLight(glm::vec3{1.0F}).x == doctest::Approx(1.0F));
+  CHECK(render::modelLight(glm::vec3{0.0F}).x > 0.4F);
+  const glm::vec3 moonlight = render::modelLight({0.1F, 0.15F, 0.3F});
+  CHECK(moonlight.b > moonlight.r);
+  const glm::vec3 lamplight = render::modelLight({3.0F, 2.0F, 1.0F});
+  CHECK(lamplight.r > 1.0F);
+  CHECK(lamplight.r < 1.1F);
+  CHECK(lamplight.b < lamplight.r);
+}
+
+TEST_CASE("a finished picture without layers lights them by its palettes") {
+  assets::MapImages images;
+  images.background = {.width = 160,
+                       .height = 80,
+                       .indices = std::vector<std::uint8_t>(std::size_t{160} * 80, 0),
+                       .palette = {}};
+  images.backgroundPalettes = {{{200, 200, 200, 255}}};
+  CHECK(render::MapGroundLight::of(images, std::nullopt, Map).empty());
+
+  images.backgroundPalettes.push_back({{200, 200, 200, 255}});
+  images.backgroundPalettes.push_back({{60, 60, 120, 255}});
+  const auto light = render::MapGroundLight::of(images, std::nullopt, Map);
+  const glm::vec3 night = light.at({80.0F, 40.0F}, hours(0.0F, 1.0F));
+  CHECK(night.b > night.r);
+  CHECK(night.r < 0.15F);
+}

@@ -22,6 +22,8 @@ constexpr int SettleFrames = 10;
 constexpr int StableFrames = 5;
 // Some window managers apply a change late: a resize waits this long before judging the size.
 constexpr double MinimumSeconds = 0.5;
+// A screenshot with more of one colour than this says so in the log.
+constexpr float PlainShare = 0.8F;
 
 // Asks the renderer for the next frame, written as a PNG in the shots folder.
 void captureShot(const StepContext& context, const std::filesystem::path& folder) {
@@ -40,6 +42,10 @@ void captureShot(const StepContext& context, const std::filesystem::path& folder
     }
     const std::filesystem::path path =
         folder / std::format("{}-{}x{}.png", stem, captured->width, captured->height);
+    if (const float share = commonestShare(*captured); share > PlainShare) {
+      core::logWarning("autotest: {:.0f} % of screenshot {} is one colour: was its map drawn?",
+                       share * 100.0F, stem);
+    }
     if (auto written = writeScreenshot(std::move(*captured), path); !written) {
       *state = 2;
       *message = written.error().message;

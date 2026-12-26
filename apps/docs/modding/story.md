@@ -4,7 +4,7 @@ The original game's event scripts reach the engine as Lua modules that `dwx extr
 ([format](../formats/scripts.md#lua)). Each script command is a call to the `story` table. This page says how those
 functions are named and the keys of their texts, which is what a mod sees and can replace.
 
-> Status: the game publishes `story` in its story VM and `LuaApiVersion` is **1.8.0**: a mod uses it from its entry
+> Status: the game publishes `story` in its story VM and `LuaApiVersion` is **1.9.0**: a mod uses it from its entry
 > script and its events ([Lua API](lua-api.md)), and the triggers and variables hold as many as the ruleset says
 > ([capacity](#capacity)).
 >
@@ -252,6 +252,10 @@ if story.var(254) == 1 then
   -- the way in
 end
 ```
+
+Improvement 6 is the option Island maps (`map_art`): 1 while the renewed maps are on. The answer changes as soon as the
+player changes the option, so ask it on the way in and never on the way out. In co-op the host decides: a guest gets the
+answer of the host's option when it joined, whichever drawings it sees.
 
 ## New game interview
 

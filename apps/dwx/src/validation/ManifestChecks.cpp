@@ -6,15 +6,20 @@
 #include <CoreYaml.hpp>
 #include <MapDocument.hpp>
 #include <MapImages.hpp>
+#include <MapLayerImages.hpp>
+#include <MapLayers.hpp>
 #include <PackManifest.hpp>
 
 #include <algorithm>
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <format>
 #include <optional>
 #include <set>
+#include <string>
 #include <string_view>
+#include <utility>
 
 #include "validate.hpp"
 #include "validation/BytesText.hpp"
@@ -75,11 +80,13 @@ void checkManifestDocument(const assets::MountedPack& pack, const std::string& m
   }
 }
 
-// What a map art pack may hold besides the maps' backgrounds.
-constexpr std::array<std::string_view, 4> StyleTexts{ManifestFile, "LICENSE", "LICENSE.md",
-                                                     "README.md"};
+// What a map art pack may hold besides the maps' pictures.
+constexpr std::array<std::string_view, 5> StyleTexts{ManifestFile, "LICENSE", "LICENSE.md",
+                                                     "README.md", "data/map_pictures.yaml"};
 constexpr std::string_view MapFolder = "map/";
 constexpr std::string_view BackgroundPrefix = "background_";
+constexpr std::string_view LayersFile = "/layers.yaml";
+constexpr std::string_view LayersFolder = "/layers/";
 
 // The map whose background a file of a map art pack is, or nothing for any other file.
 std::optional<std::string> mapOfBackground(std::string_view file) {
@@ -139,6 +146,98 @@ void checkRenewedMap(const assets::VirtualFileSystem& stack, const std::string& 
   }
 }
 
+// The map whose layers a file of a map art pack lists, or nothing for any other file.
+std::optional<std::string> mapOfLayers(std::string_view file) {
+  if (!file.starts_with(MapFolder) || !file.ends_with(LayersFile)) {
+    return std::nullopt;
+  }
+  file.remove_suffix(LayersFile.size());
+  return std::string{file.substr(MapFolder.size())};
+}
+
+bool isLayerPicture(std::string_view file) {
+  return file.starts_with(MapFolder) && file.contains(LayersFolder) &&
+         (file.ends_with(".webp") || file.ends_with(".png"));
+}
+
+// What a sprite of the map does that a still picture cannot, or nothing.
+std::string lifeOf(const assets::MapObjectInstance& object) {
+  std::string life;
+  if (object.frames.size() > 1) {
+    life = std::format("{} frames", object.frames.size());
+  }
+  if ((object.flag & assets::MapObjectInstance::HiddenFlag) != 0) {
+    life += life.empty() ? "hidden at first" : ", hidden at first";
+  }
+  return life;
+}
+
+// Whether a piece, a fall or a whirl stands for this sprite.
+bool standsFor(const assets::MapLayers& layers, std::size_t sprite) {
+  const auto goesWithIt = [sprite](const auto& shown) { return shown.tie.object == sprite; };
+  return std::ranges::any_of(layers.pieces, goesWithIt) ||
+         (layers.flows && std::ranges::any_of(layers.flows->list, goesWithIt));
+}
+
+// Tells which sprites of the map are no longer drawn because its layers have a cover: a door or a
+// lift among them would otherwise be missed only in the game.
+void tellLeftOut(const assets::MapDocument& map, const assets::MapLayers& layers,
+                 const std::string& file, ValidationLog& log) {
+  if (!layers.cover || !map.objects) {
+    return;
+  }
+  std::size_t still = 0;
+  std::string living;
+  for (std::size_t index = 0; index < map.objects->instances.size(); ++index) {
+    const assets::MapObjectInstance& object = map.objects->instances[index];
+    if ((object.flag & assets::MapObjectInstance::ScreenSpaceFlag) != 0 ||
+        std::ranges::contains(layers.keeps, index) || standsFor(layers, index)) {
+      continue;
+    }
+    if (const std::string life = lifeOf(object); life.empty()) {
+      ++still;
+    } else {
+      living += std::format("; {} at {},{} ({})", index, object.x, object.y, life);
+    }
+  }
+  if (still > 0 || !living.empty()) {
+    log.warn({.file = file,
+              .message = std::format("map {}: the cover leaves out {} still sprites{}", map.id,
+                                     still, living)});
+  }
+}
+
+// Tells which lights the hours' pictures are without and nothing ever turns on: their night is
+// dark.
+void tellNeverLit(const std::string& map, const assets::MapLayers& layers, const std::string& file,
+                  ValidationLog& log) {
+  for (const assets::MapLampLight& light : layers.lights) {
+    const bool dark = std::ranges::none_of(light.strength, [](float much) { return much > 0.0F; });
+    if (light.apart && (dark || (!light.on && !light.trigger))) {
+      log.warn({.file = file,
+                .message = std::format(
+                    "map {}: the light '{}' is apart from the pictures and is never lit", map,
+                    light.id)});
+    }
+  }
+}
+
+void checkRenewedLayers(const assets::VirtualFileSystem& stack, const std::string& id,
+                        const std::string& file, ValidationLog& log) {
+  const auto map = assets::loadMapDocument(stack, id);
+  if (!map) {
+    log.add(file, 0, 0, std::format("the layers of no map: {}", map.error().message));
+    return;
+  }
+  const auto layers = assets::loadMapLayers(stack, *map, assets::MapArt::Retail);
+  if (!layers) {
+    log.add(file, 0, 0, layers.error().message);
+  } else if (*layers) {
+    tellLeftOut(*map, (*layers)->layers, file, log);
+    tellNeverLit(id, (*layers)->layers, file, log);
+  }
+}
+
 // A map art pack is only pictures: collision, exits and events stay the game's.
 void checkStylePack(const assets::VirtualFileSystem& stack, const assets::MountedPack& pack,
                     const std::string& manifest, ValidationLog& log) {
@@ -150,10 +249,12 @@ void checkStylePack(const assets::VirtualFileSystem& stack, const assets::Mounte
   for (const std::string& file : *files) {
     if (auto map = mapOfBackground(file)) {
       maps.insert(std::move(*map));
-    } else if (!file.starts_with(assets::StylePreviewPrefix) &&
+    } else if (const auto layered = mapOfLayers(file)) {
+      checkRenewedLayers(stack, *layered, assets::pathText(pack.root / file), log);
+    } else if (!isLayerPicture(file) && !file.starts_with(assets::StylePreviewPrefix) &&
                !std::ranges::contains(StyleTexts, std::string_view{file})) {
       log.add(assets::pathText(pack.root / file), 0, 0,
-              "a map art pack holds only the maps' backgrounds and its previews");
+              "a map art pack holds only the maps' backgrounds, their layers and its previews");
     }
   }
   for (const std::string& map : maps) {

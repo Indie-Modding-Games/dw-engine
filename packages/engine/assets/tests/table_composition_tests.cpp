@@ -416,3 +416,34 @@ TEST_CASE(
                  contribution("other", Layer::Mods, "rows:\n- id: my_mod:pebble\n  index: 8\n")})
             .contains("leave it out"));
 }
+
+TEST_CASE("two packs keep the toilets their own maps bring") {
+  const auto mapNamed = [](std::string_view id, std::string_view points) {
+    return std::format("maps:\n- {{id: \"{}\", filename: \"\", images_8bpp: 0, images_4bpp: 0, "
+                       "flags: 0, sound_id: 0, fixed_time_of_day: false, has_npcs: false, "
+                       "doors: null, toilet: null, loading_name: 0, toilet_points: {}}}\n",
+                       id, points);
+  };
+  MemoryFileSystem memory;
+  compositionAddPack(memory, "base", "base");
+  memory.addFile("packs/base/data/maps.yaml",
+                 "maps: []\ndoors: []\ntoilets: []\nmap_names: []\nlight_updates: []\n");
+  compositionAddPack(memory, "one", "mods");
+  memory.addFile("packs/one/data/maps.yaml", mapNamed("one:camp", "{x1: 1, z1: 2, x2: 3, z2: 4}"));
+  compositionAddPack(memory, "two", "mods");
+  memory.addFile("packs/two/data/maps.yaml",
+                 mapNamed("two:cellar", "{x1: 5, z1: 6, x2: 7, z2: 8}"));
+  const VirtualFileSystem vfs =
+      compositionMounted(memory, {"packs/base", "packs/one", "packs/two"});
+
+  const auto table = dwe::assets::loadMapTable(vfs);
+  REQUIRE_MESSAGE(table.has_value(), table.error().message);
+  const auto* camp = table->find("one:camp");
+  const auto* cellar = table->find("two:cellar");
+  REQUIRE(camp != nullptr);
+  REQUIRE(cellar != nullptr);
+  REQUIRE(table->toiletOf(*camp, {}) != nullptr);
+  REQUIRE(table->toiletOf(*cellar, {}) != nullptr);
+  CHECK(table->toiletOf(*camp, {})->x2 == 3);
+  CHECK(table->toiletOf(*cellar, {})->x2 == 7);
+}

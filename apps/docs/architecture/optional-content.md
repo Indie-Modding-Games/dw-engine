@@ -13,7 +13,7 @@ Content names other content by id. Each kind of reference has one written plan B
 |---|---|---|
 | `evolution_edge` | The edge is pruned | `pruned` |
 | `model` | A stand-in model draws it: its `drawn_as` form or a generic one | `fallback` |
-| `map_spawn` | That spawn is skipped | `pruned` |
+| `map_spawn` | That spawn is skipped; noted when the map is entered (`dwx validate` lists those of a whole pack) | `pruned` |
 | `chart_cell` | The cell is hidden and the chart is laid out again | `pruned` |
 | `partner_species` | The partner plays as the last installed form of its line (or the new game's partner when none is) until the species is back | `fallback` |
 | `ruleset_species` | The mod ruleset's row that names it is left out (in the base game's rulesets it is an error) | `pruned` |

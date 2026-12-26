@@ -598,6 +598,14 @@ entries:
     value: Boolean
     summary: "HD scenery."
   - kind: Option
+    name: "living_maps"
+    value: Boolean
+    summary: "Living maps: what moves on the maps drawn in layers."
+  - kind: Option
+    name: "camera_depth"
+    value: Boolean
+    summary: "Depth as the camera moves, on the maps drawn in layers."
+  - kind: Option
     name: "scenery_quality"
     value: Text
     summary: "Scenery quality: upscaled or smooth."

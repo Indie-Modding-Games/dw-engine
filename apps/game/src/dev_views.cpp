@@ -210,7 +210,7 @@ void runDevTicks(DevLoop& loop, int ticks) {
 
 // The frame's drawers: the first `sceneCount` draw the scene, the rest the UI.
 struct FrameDrawers {
-  std::array<render::Drawer*, 2> drawers{};
+  std::array<render::Drawer*, 3> drawers{};
   std::size_t sceneCount = 2;
 };
 
@@ -219,8 +219,9 @@ FrameDrawers updateContent(DevContent& content, double frameSeconds, double sinc
   if (content.mapPreview) {
     content.mapPreview->update(frameSeconds);
     return {.drawers = {&content.mapPreview->map().backgroundDrawer(),
-                        &content.mapPreview->map().layerDrawer()},
-            .sceneCount = 2};
+                        &content.mapPreview->map().layerDrawer(),
+                        &content.mapPreview->map().frontDrawer()},
+            .sceneCount = 3};
   }
   if (content.modelViewer) {
     content.modelViewer->update(sinceStart, renderer.targetExtent());

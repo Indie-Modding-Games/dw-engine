@@ -12,6 +12,18 @@ bool MapLayerInstances::hidden(std::size_t instance) const {
   return instance >= instances_.size() || instances_[instance].hidden;
 }
 
+bool MapLayerInstances::shown(std::size_t instance) const {
+  if (hidden(instance)) {
+    return false;
+  }
+  const MapLayerInstance& layer = instances_[instance];
+  return layer.frame < layer.frames.size() && layer.frames[layer.frame].sprite >= 0;
+}
+
+bool MapLayerInstances::shown(const assets::MapTie& tie) const {
+  return (!tie.object || shown(*tie.object)) && (!tie.unless || !shown(*tie.unless));
+}
+
 void MapLayerInstances::setStoodIn(std::size_t instance, bool stoodIn) {
   if (instance < instances_.size()) {
     instances_[instance].stoodIn = stoodIn;
@@ -39,6 +51,14 @@ void MapLayerInstances::setOffset(std::size_t instance, glm::vec2 offset) {
 
 glm::vec2 MapLayerInstances::offset(std::size_t instance) const {
   return instance < instances_.size() ? instances_[instance].offset : glm::vec2{0.0F};
+}
+
+glm::vec2 MapLayerInstances::moved(std::size_t instance) const {
+  if (instance >= instances_.size()) {
+    return glm::vec2{0.0F};
+  }
+  const MapLayerInstance& layer = instances_[instance];
+  return layer.position + layer.offset - layer.rest;
 }
 
 } // namespace dwe::render

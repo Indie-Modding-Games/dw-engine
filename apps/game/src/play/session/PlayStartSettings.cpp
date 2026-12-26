@@ -27,6 +27,7 @@
 #include "boss_arrival_scene.hpp"
 #include "chart_requirements.hpp"
 #include "coop/trades/BulkTrades.hpp"
+#include "core/settings/MapLayersOptions.hpp"
 #include "core/settings/UserSettings.hpp"
 #include "curling/match/CurlingScreen.hpp"
 #include "evolution/scene/EvolutionScene.hpp"
@@ -77,6 +78,11 @@ void applyStartSettings(PlayParts& parts) {
   parts.core.ui.setSetting(SmoothMotionSetting, smooth);
   // HD scenery (hd_scenery_setting.hpp), the engine's, on unless turned off.
   parts.core.scene->parts().look.graphics.setHdScenery(startHdScenery(core.userSettings));
+  parts.core.scene->parts().look.graphics.setMapLayers(mapLayersLook(core.userSettings.maps));
+  parts.core.scene->parts().look.graphics.setMapSwitches([&core](std::int32_t trigger) {
+    const auto& story = core.game.systems.world.story;
+    return story != nullptr && story->state().trigger(trigger).value_or(false);
+  });
   // The time in digits under the HUD's clock, the engine's, on unless turned off.
   parts.core.ui.setSetting(DigitalTimeSetting, core.userSettings.hud.digitalTime.value_or(true));
   // The evolution requirements on the chart (an engine improvement), on unless turned off.

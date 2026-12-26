@@ -1,6 +1,10 @@
 #pragma once
 
 #include <GraphicsOptions.hpp>
+#include <MapHdScenery.hpp>
+#include <MapLayersLook.hpp>
+#include <MapRenderer.hpp>
+#include <MapSwitches.hpp>
 #include <RenderDrawer.hpp>
 #include <RenderSceneLight.hpp>
 #include <SceneGrade.hpp>
@@ -19,6 +23,10 @@ struct TimeOfDayLightState;
 // field/lights of the game pack (render::parseMapLights); none, with a warning, when it is missing
 // or cannot be read: the lights are an option, never a reason not to play.
 render::MapLightTable loadMapLights(const assets::VirtualFileSystem& files);
+
+// How the map renderer draws a map with the option: a finished picture is only smoothed, since the
+// upscaler reads its fine grain as the original's dithering.
+[[nodiscard]] render::MapHdScenery::Quality sceneryQualityOn(SceneryQuality option, bool finished);
 
 struct FieldGraphicsState {
   std::unique_ptr<render::SceneGrade> grade;
@@ -44,8 +52,14 @@ public:
   // HD scenery (hd_scenery_setting.hpp): the map drawn smooth at the window's resolution, or with
   // the original's pixels. Only the look changes.
   void setHdScenery(bool on) { core_.mapRenderer->scenery().setEnabled(on); }
-  // The light and colour pass for FrameDesc::post: while the map is shown and an option wants it,
-  // nothing otherwise.
+  // What moves on a map drawn in layers. Only the look changes.
+  void setMapLayers(render::MapLayersLook look) { core_.mapRenderer->living().look = look; }
+  // The triggers of the story that the map's lamps and pieces follow.
+  void setMapSwitches(render::MapSwitches switches) {
+    core_.mapRenderer->living().switches = std::move(switches);
+  }
+  // The light and colour pass for FrameDesc::post: while a map that is not a finished picture
+  // (assets::MapImages::finished) is shown and an option wants it, nothing otherwise.
   [[nodiscard]] render::Drawer* postDrawer();
   // The light and colour pass's tint, lights and grade for this frame.
   void gradeScene(double frameSeconds);

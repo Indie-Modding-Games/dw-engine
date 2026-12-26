@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Map pictures of a pack",
+  "description": "data/map_pictures.yaml of a pack: what its map backgrounds are. The pack asks for api 1.9 or later in pack.yaml.",
+  "type": "object",
+  "required": [
+    "finished"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "finished": {
+      "description": "Whether the map backgrounds the pack brings are finished pictures, with their own light and colours for each time of day. The game shows them as drawn: no vivid colours, hour tint, season colours nor upscaling over them. A map can say otherwise with finished_picture in data/maps.",
+      "type": "boolean"
+    }
+  }
+}

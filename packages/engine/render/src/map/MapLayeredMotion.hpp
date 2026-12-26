@@ -1,0 +1,59 @@
+#pragma once
+
+#include <CoreMath.hpp>
+#include <MapLayers.hpp>
+
+#include <cstddef>
+#include <cstdint>
+
+namespace dwe::render {
+
+// How the pieces, planes and lamps of a map in layers move, from the seconds that map has run.
+// Nothing here is stepped, so it is the same at any frame rate.
+
+// Where a background pixel of the piece at rest is now.
+glm::vec2 movedPixel(const assets::MapPiece& piece, glm::vec2 pixel, double seconds);
+
+// How many strips the piece is cut into to bend.
+std::uint32_t stripsOf(const assets::MapPiece& piece);
+// How far the piece may get from its place at rest, in background pixels.
+float reachOf(const assets::MapPiece& piece);
+// Whether a swaying piece bends along its height, from a root above or below it, or its width.
+bool bendsAlongHeight(const assets::MapPiece& piece);
+
+// A turning piece shows a frame of its sheet and, over it, the next one coming in.
+struct TurnFrame {
+  std::int32_t frame = 0;
+  std::int32_t next = 0;
+  float nextOpacity = 0.0F;
+};
+TurnFrame turnFrame(const assets::MapPiece& piece, double seconds);
+
+// The level of a burning lamp, about 1.
+float lampLevel(const assets::MapLampLight& light, std::size_t lamp, double seconds);
+
+// Whether it is lit in the evening and put out at dawn: one that is about as strong by day burns
+// on.
+bool comesInTheEvening(const assets::MapLampLight& light);
+
+// What a lamp at this level adds to the hour's picture, in parts of its own.
+float lampChange(const assets::MapLampLight& light, float level, float strength);
+// The same for one that comes in the evening, where the evening has not lit it and where it has.
+struct EveningLamp {
+  float out = 0.0F;
+  float lit = 0.0F;
+};
+EveningLamp eveningLamp(const assets::MapLampLight& light, float level, float strength);
+
+// How much of a plane's opacity is there, and how far it has drifted.
+float breathOf(const assets::MapPlane& plane, double seconds);
+// A plane that repeats goes on for ever; any other leaves on one side and comes back on the other.
+glm::vec2 driftOf(const assets::MapPlane& plane, glm::vec2 planeSize, glm::vec2 mapSize,
+                  double seconds);
+// The part of a plane's picture that may be read, first and last uv: one that repeats has no sides.
+glm::vec4 readPart(const assets::MapPlane& plane);
+// How wide a row is of the one farthest from the horizon, for a plane whose picture is `height`
+// high from `top`: 1 there and 0 at the horizon, and 1 everywhere without a horizon.
+float rowWidth(const assets::MapPlane& plane, float top, float height, float y);
+
+} // namespace dwe::render

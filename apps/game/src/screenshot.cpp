@@ -2,11 +2,16 @@
 
 #include <AssetsImage.hpp>
 
+#include <algorithm>
 #include <chrono>
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
 #include <format>
 #include <fstream>
 #include <ios>
 #include <utility>
+#include <vector>
 
 namespace dwe::app {
 
@@ -31,6 +36,23 @@ core::Result<void> writeCapturedFrame(core::Result<rhi::CapturedImage> captured,
     return std::unexpected{captured.error()};
   }
   return writeScreenshot(std::move(*captured), path);
+}
+
+float commonestShare(const rhi::CapturedImage& captured) {
+  constexpr std::size_t PixelBytes = 4;
+  std::vector<std::uint32_t> colours(captured.pixels.size() / PixelBytes);
+  if (colours.empty()) {
+    return 0.0F;
+  }
+  std::memcpy(colours.data(), captured.pixels.data(), colours.size() * PixelBytes);
+  std::ranges::sort(colours);
+  std::ptrdiff_t most = 0;
+  for (auto run = colours.begin(); run != colours.end();) {
+    const auto next = std::ranges::upper_bound(run, colours.end(), *run);
+    most = std::max(most, next - run);
+    run = next;
+  }
+  return static_cast<float>(most) / static_cast<float>(colours.size());
 }
 
 std::tm localNow() {

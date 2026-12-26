@@ -15,6 +15,7 @@
 #include <string>
 #include <string_view>
 
+#include "light/GroundTint.hpp"
 #include "light/TimeOfDayLight.hpp"
 #include "map/MapEntry.hpp"
 #include "scene/FieldCore.hpp"
@@ -98,10 +99,12 @@ void MapObjectModels::submitMapObjects() {
     }
     for (const auto& leaf : {object, game::field::MapObjects::otherLeaf(*object)}) {
       if (leaf) {
-        core_.models->submit({.model = found->second,
-                              .world = leaf->transform(),
-                              .joints = {},
-                              .tint = timeOfDayLight_.sceneryTint()});
+        const glm::mat4 world = leaf->transform();
+        core_.models->submit(
+            {.model = found->second,
+             .world = world,
+             .joints = {},
+             .tint = timeOfDayLight_.sceneryTint() * groundTint(core_, glm::vec3{world[3]})});
       }
     }
   }

@@ -20,6 +20,7 @@ using dwe::render::parseMapLights;
 using dwe::render::roundShadow;
 using dwe::render::RoundShadowShade;
 using dwe::render::ShadowCaster;
+using dwe::render::shadowOnPicture;
 using dwe::render::ShadowSpot;
 using dwe::render::sunAt;
 using dwe::render::sunShadow;
@@ -145,6 +146,18 @@ TEST_CASE("a light's strength follows its kind over the day and flickers only wh
   CHECK(highest < 1.2F);
   // The same time gives the same strength: no randomness.
   CHECK(lightStrength(fire, night, 2.5, 0.5F) == lightStrength(fire, night, 2.5, 0.5F));
+}
+
+TEST_CASE("a shadow on a finished picture darkens its floor in proportion") {
+  const auto shadow = roundShadow({.feet = {300.0F, -40.0F, -700.0F}, .radius = 120.0F}, spot);
+  const auto drawn = shadowOnPicture(shadow);
+  CHECK(drawn.blend == dwe::assets::SpriteBlend::Darken);
+  CHECK(drawn.centre == shadow.centre);
+  CHECK(drawn.size == shadow.size);
+  CHECK(drawn.color.x > shadow.color.x);
+  CHECK(drawn.color.x < 1.0F);
+  const auto atNight = shadowOnPicture(shadow, 0.0F);
+  CHECK(atNight.color.x > drawn.color.x);
 }
 
 TEST_CASE("the round shadow is the original's: twice the radius, flat under the feet, subtracted") {

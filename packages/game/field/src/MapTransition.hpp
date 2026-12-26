@@ -12,6 +12,14 @@ namespace dwe::game::field {
 
 class Field;
 
+// A change whose fade out has ended: the app takes it, then its map is waited for.
+struct FadedChange {
+  std::optional<MapChange> change{};
+  bool waiting = false;
+
+  [[nodiscard]] bool any() const { return change.has_value() || waiting; }
+};
+
 // The way from one map to the next: the fade out, the change the app loads, the wait for its map
 // and the fade in.
 class MapTransition {
@@ -34,9 +42,9 @@ public:
   // standing, and the new map's name only if `showName`. The app takes it as any other.
   void startScriptedMapChange(MapChange change, bool showName);
   // Whether a map change is fading out, waiting to be taken or waiting for its map.
-  [[nodiscard]] bool mapChangePending() const {
-    return fadeOut_.active() || pending_.has_value() || waiting_;
-  }
+  [[nodiscard]] bool mapChangePending() const { return fadeOut_.active() || faded_.any(); }
+  // The map a fade out leads to, while it runs.
+  [[nodiscard]] std::optional<std::string_view> mapComing() const;
   // How much the map change's fade takes away from the screen this tick, from 0 (nothing) to 1
   // (everything: black). The original subtracts a grey from every pixel (fade.c: renderFade), and
   // the app draws it that way.
@@ -62,8 +70,7 @@ private:
   Field* field_;
   FadeIn fadeIn_;
   FadeOut fadeOut_;
-  std::optional<MapChange> pending_;
-  bool waiting_ = false;
+  FadedChange faded_;
   // A script's map change asked for while the app loaded a map: it starts once that map is in.
   std::optional<std::pair<MapChange, bool>> queued_;
 };

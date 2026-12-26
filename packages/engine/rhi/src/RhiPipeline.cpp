@@ -122,6 +122,12 @@ VkPipelineColorBlendAttachmentState toVulkan(BlendMode blend) {
     state.srcAlphaBlendFactor = VK_BLEND_FACTOR_ZERO;
     state.dstAlphaBlendFactor = VK_BLEND_FACTOR_ONE;
     break;
+  case BlendMode::Darken:
+    state.srcColorBlendFactor = VK_BLEND_FACTOR_ZERO;
+    state.dstColorBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_COLOR;
+    state.srcAlphaBlendFactor = VK_BLEND_FACTOR_ZERO;
+    state.dstAlphaBlendFactor = VK_BLEND_FACTOR_ONE;
+    break;
   }
   return state;
 }
