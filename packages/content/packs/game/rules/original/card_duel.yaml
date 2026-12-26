@@ -1,4 +1,4 @@
-# The card duels inside the game (packages/game/card_duel, apps/docs/modules/game/card_duel.md#duels-in-the-game):
+# The card duels inside the game (packages/game/card_duel, docs/modules/game/card_duel.md#duels-in-the-game):
 # the card dispenser's practice duel and its three training levels. Decks are numbers of the card pack's decks
 # (duel/decks.yaml, from the player's card-game disc); without that pack the dispenser says the duels need it.
 

@@ -11,7 +11,7 @@
 
 namespace dwe::content {
 
-// Where the team's packs are looked for, in order (apps/docs/modules/apps/content.md).
+// Where the team's packs are looked for, in order (docs/modules/apps/content.md).
 [[nodiscard]] std::vector<std::filesystem::path>
 teamPacksCandidates(const std::optional<std::filesystem::path>& executableFolder);
 

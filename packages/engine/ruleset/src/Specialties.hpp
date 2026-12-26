@@ -10,7 +10,7 @@
 #include <string_view>
 #include <vector>
 
-// The technique specialties a ruleset adds after the base game's (apps/docs/architecture/
+// The technique specialties a ruleset adds after the base game's (docs/architecture/
 // rulesets.md, «Specialties»): the optional `specialties` section. The base game's seven come from
 // the battle section's chart and the evolution section's blocks; each added one takes the next
 // number, with its name, icon, technique row and chart entries.

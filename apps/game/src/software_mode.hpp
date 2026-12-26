@@ -19,7 +19,7 @@ inline constexpr std::string_view SoftwareModeSetting = "software_mode";
 inline constexpr double SoftwareNoticeSeconds = 12.0;
 
 // The launcher's first reason for the processor or compatible mode, as "code|key=value|..."
-// (apps/docs/architecture/graphics-diagnosis.md).
+// (docs/architecture/graphics-diagnosis.md).
 inline constexpr std::string_view GraphicsReasonVariable = "DWE_GRAPHICS_REASON";
 inline constexpr std::string_view NoticeKindSetting = "software_notice.kind";
 // The kind that tells of the two styles instead (StyleNotice.hpp).

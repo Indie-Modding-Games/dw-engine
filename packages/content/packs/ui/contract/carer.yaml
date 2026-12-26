@@ -1,4 +1,4 @@
-# The poop cleanup and the carer score (apps/game: field_care.cpp; apps/docs/reference/poop-care.md), read through the
+# The poop cleanup and the carer score (apps/game: field_care.cpp; docs/reference/poop-care.md), read through the
 # carer namespace by care_hud, care_achievements, partner_menu and pause_menu (its Carer entry).
 screen: carer
 entries:

@@ -16,7 +16,7 @@ struct WeatherFishingDesc {
   FishingAdapter* fishing = nullptr;
 };
 
-// The weather's say in fishing (apps/docs/modules/game/weather.md, «Weather effects»): the fish's
+// The weather's say in fishing (docs/modules/game/weather.md, «Weather effects»): the fish's
 // bite chances under the weather where the player stands, given to the rod when it comes out. With
 // the weather_effects option off, indoors or without the block, the bites are the original's.
 class WeatherFishing final : public SessionSystem {

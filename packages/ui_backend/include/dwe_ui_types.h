@@ -1,5 +1,5 @@
 /* dwe_ui_types.h - the contract's keys and descriptors, shared by dwe_ui_backend.h and the generated
- * dwe_ui_contract.h (apps/docs/modding/ui-api.md#ids-and-tiers). C99. */
+ * dwe_ui_contract.h (docs/modding/ui-api.md#ids-and-tiers). C99. */
 #ifndef DWE_UI_TYPES_H
 #define DWE_UI_TYPES_H
 

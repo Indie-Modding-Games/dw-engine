@@ -31,7 +31,7 @@ inline constexpr std::array RequiredCoreFeatures{
 };
 
 // Descriptor indexing for the bindless texture table, buffer device addresses for per-frame data
-// and depth-only attachment layouts for the depth target (apps/docs/architecture/render.md).
+// and depth-only attachment layouts for the depth target (docs/architecture/render.md).
 inline constexpr std::array RequiredVulkan12Features{
     RequiredFeature<VkPhysicalDeviceVulkan12Features>{
         .name = "descriptorIndexing",

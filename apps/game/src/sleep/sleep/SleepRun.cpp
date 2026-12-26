@@ -262,7 +262,7 @@ void SleepRun::setPhase(SleepPhase phase) {
 }
 
 void SleepRun::startFadeIn() {
-  // A guest's partner sleeps until the world's morning (apps/docs/architecture/coop-training.md
+  // A guest's partner sleeps until the world's morning (docs/architecture/coop-training.md
   // §5).
   if (state_.asleep && state_.phase != SleepPhase::WaitingWorld &&
       deps_.session->world().aheadOfWorld()) {

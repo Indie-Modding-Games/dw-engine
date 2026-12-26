@@ -1,4 +1,4 @@
-// Walk as Rookie: the form a partner walks the field as (apps/docs/modules/apps/game.md,
+// Walk as Rookie: the form a partner walks the field as (docs/modules/apps/game.md,
 // «Walk as Rookie»).
 
 #include <doctest/doctest.h>

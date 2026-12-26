@@ -1,4 +1,4 @@
-# The nature sound of the maps (packages/game/ambience, apps/docs/modules/game/ambience.md). Each pack
+# The nature sound of the maps (packages/game/ambience, docs/modules/game/ambience.md). Each pack
 # may have this file: its names are added to these, and those it repeats replace them.
 
 mix:

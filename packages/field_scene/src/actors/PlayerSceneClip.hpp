@@ -23,7 +23,7 @@ public:
   [[nodiscard]] bool playerClipPlaying() const;
   // The clip a scene holds the player in (setPlayerClip, playPlayerSceneClip) and the partner's
   // scene clip (playPartnerClip), with how often one started: what the other players of a co-op
-  // game draw on them (apps/docs/architecture/multiplayer.md).
+  // game draw on them (docs/architecture/multiplayer.md).
   [[nodiscard]] std::optional<game::field::PlayedClip> playerHeldClip() const;
   // Whether that clip has reached the end of its first pass, one that repeats too (animFrame ==
   // frameCount); true without a clip.

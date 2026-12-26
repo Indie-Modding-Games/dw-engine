@@ -40,7 +40,7 @@ refuse.no_rink: "ここにはカーリング大会のリンクがないよ。"
 refuse.not_today: "その大会は今日は開かれていないよ。"
 refuse.no_partner: "エントリーできるパートナーがいないよ。"
 refuse.not_admitted: "ごめんね、パートナーはこの大会の条件を満たしていないよ。"
-# A medal's award conditions on its card (goal.<kind>, the kinds of apps/docs/modding/collections.md).
+# A medal's award conditions on its card (goal.<kind>, the kinds of docs/modding/collections.md).
 goal.moves_learned: "覚えた技"
 goal.species_raised: "育てた姿"
 goal.cards_held: "集めたカード"

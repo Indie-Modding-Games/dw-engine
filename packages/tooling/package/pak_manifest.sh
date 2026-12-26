@@ -5,7 +5,7 @@
 # Usage: source it, then `package_pak_is_base <archive>`.
 
 # Whether a .pak archive holds the base pack: its manifest (offset and size at 0x30 and 0x38,
-# apps/docs/formats/pak.md) says id: base.
+# docs/formats/pak.md) says id: base.
 package_pak_is_base() {
   local archive="$1" offset size manifest
   offset="$(od -An -t u8 -j 48 -N 8 "$archive" | tr -d ' ')"

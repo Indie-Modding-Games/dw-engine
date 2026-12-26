@@ -1,5 +1,5 @@
 """Test cases that pass without checking anything: they can return before their first assertion without saying they
-skip (apps/docs/architecture/modules.md). Reads C++ with its comments and strings blanked.
+skip (docs/architecture/modules.md). Reads C++ with its comments and strings blanked.
 """
 
 from __future__ import annotations

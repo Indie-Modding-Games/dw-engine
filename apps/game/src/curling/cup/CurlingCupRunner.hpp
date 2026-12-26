@@ -36,7 +36,7 @@ struct CurlingCupRunnerDesc {
 };
 
 // A curling cup a pack adds, entered at the arena counter
-// (apps/docs/modding/collections.md#curling-cups): once the player walks free it takes them to the
+// (docs/modding/collections.md#curling-cups): once the player walks free it takes them to the
 // rink, plays the cup's matches with the stones game, shows the standings after each one on the
 // curling HUD (curling_cup.* settings), marks the cup won by id and takes them back to the
 // counter's map.

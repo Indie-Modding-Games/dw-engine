@@ -1,4 +1,4 @@
-# The notice that the game draws without a graphics card (ui/software_notice, apps/docs/architecture/software-mode.md).
+# The notice that the game draws without a graphics card (ui/software_notice, docs/architecture/software-mode.md).
 title: "Jugant sense targeta gràfica"
 body: "El joc dibuixa amb el processador, així que pot anar lent. La qualitat s'ajusta sola; la pots canviar a Opcions > Gràfics."
 fix: "Per solucionar-ho, instal·la o actualitza el controlador de la teva targeta gràfica des del web del fabricant."

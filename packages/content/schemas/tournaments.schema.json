@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Tournaments",
-  "description": "tournaments.yaml: TOURNAMENT_NAMES, TOURNAMENT_GRADES, TOURNAMENT_SCHEDULE and TOURNAMENT_MEDAL_IDS of the executable. The entrants are not here: they come from the map scripts. A pack adds cups with `<pack id>:<name>` ids and the optional entry, days, banner, arena, rivals, game and curling keys (apps/docs/modding/collections.md).",
+  "description": "tournaments.yaml: TOURNAMENT_NAMES, TOURNAMENT_GRADES, TOURNAMENT_SCHEDULE and TOURNAMENT_MEDAL_IDS of the executable. The entrants are not here: they come from the map scripts. A pack adds cups with `<pack id>:<name>` ids and the optional entry, days, banner, arena, rivals, game and curling keys (docs/modding/collections.md).",
   "type": "object",
   "required": ["tournaments", "schedule", "medal_ids"],
   "additionalProperties": false,

@@ -6,7 +6,7 @@ find_package(Ktx CONFIG REQUIRED)
 find_package(Freetype REQUIRED)
 find_package(SheenBidi CONFIG REQUIRED)
 
-# The RmlUi + Lua backend of the Ui (apps/docs/architecture/modules.md#ui-backend): documents, skins,
+# The RmlUi + Lua backend of the Ui (docs/architecture/modules.md#ui-backend): documents, skins,
 # fonts, scripts and addons, behind the ui::Backend calls.
 dwe_add_module(ui_rmlui
     LAYER services

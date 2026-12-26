@@ -27,7 +27,7 @@ class FieldSigns {
 public:
   FieldSigns(FieldCore& core, FieldSignsState& state) : core_(core), state_(state) {}
   // Whether the signs painted in the maps are written in the player's language (the pause menu's
-  // "Translated signs"; apps/docs/modules/engine/signs.md). The map shown follows at the next tick.
+  // "Translated signs"; docs/modules/engine/signs.md). The map shown follows at the next tick.
   void setTranslatedSigns(bool translated) { state_.translatedSigns = translated; }
   // The map's signs: what the language and the option want now, painted into `images` (copies of
   // signsOriginal_), and the map shown brought to it when they change.

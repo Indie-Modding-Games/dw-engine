@@ -1,4 +1,4 @@
-// The default bindings the engine adds to the original's pad (apps/docs/modules/engine/input.md).
+// The default bindings the engine adds to the original's pad (docs/modules/engine/input.md).
 
 #include <InputKeys.hpp>
 #include <InputState.hpp>
@@ -21,7 +21,7 @@ InputState padPressing(GamepadButton button) {
 } // namespace
 
 TEST_CASE("Escape and F10 open the game's options; cancel lives on the Ctrl pair") {
-  // `settings` takes the keyboard's `Escape` and `F10` (apps/docs/architecture/controls.md): the
+  // `settings` takes the keyboard's `Escape` and `F10` (docs/architecture/controls.md): the
   // quick options page, the PC's classic pause key.
   InputState input{defaultActionMap()};
   input.handle(KeyChanged{.key = keys::Escape, .down = true, .repeat = false});

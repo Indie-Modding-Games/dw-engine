@@ -1,4 +1,4 @@
-"""The shape of a C++ source read by its braces (apps/docs/architecture/modules.md#limits): its functions with their
+"""The shape of a C++ source read by its braces (docs/architecture/modules.md#limits): its functions with their
 length, nesting and cognitive complexity, its classes with their members, its mutable statics and globals and its
 literal tables. Comments, strings and preprocessor lines are blanked first, so every line keeps its number.
 """

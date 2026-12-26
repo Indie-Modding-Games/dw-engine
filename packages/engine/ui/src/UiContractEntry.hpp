@@ -10,7 +10,7 @@
 
 namespace dwe::ui {
 
-// The UI API's version (apps/docs/modding/ui-api.md), apart from the gameplay Lua API's: a minor
+// The UI API's version (docs/modding/ui-api.md), apart from the gameplay Lua API's: a minor
 // adds, a major removes or changes a meaning. It stays below 1.0.0 while the contract is today's
 // settings and commands, before the first public release.
 struct UiApiVersion {
@@ -155,12 +155,8 @@ struct UiContractScreen {
 // editor.
 [[nodiscard]] std::string contractLuaStubs(std::span<const UiContractEntry> contract);
 
-// The contract as the generated part of apps/docs/modding/ui-api.md: the version, the screens
-// without entries of their own, then one table per screen.
-[[nodiscard]] std::string contractMarkdown(std::span<const UiContractEntry> contract,
-                                           std::span<const UiContractScreen> screens = {});
-
-// The contract as packages/content/schemas/ui_api/ui_api.json, for tools and editors.
+// The contract as packages/content/schemas/ui_api/ui_api.json, for tools, editors and the
+// documentation site.
 [[nodiscard]] std::string contractJson(std::span<const UiContractEntry> contract,
                                        std::span<const UiContractScreen> screens = {});
 

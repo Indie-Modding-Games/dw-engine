@@ -254,7 +254,7 @@ core::Result<void> addFighters(BattleState& state, const BattleSetup& setup,
   return {};
 }
 
-// apps/docs/architecture/coop-combat.md §4.1: the other players' partners, after the enemies.
+// docs/architecture/coop-combat.md §4.1: the other players' partners, after the enemies.
 core::Result<void> addAllies(BattleState& state, const BattleSetup& setup, const BattleRules& rules,
                              const MoveCatalog& moves) {
   if (!setup.allies.empty() && (setup.versus || setup.timeLimit)) {
@@ -342,7 +342,7 @@ FighterId nearestPartner(const BattleState& state, FighterId enemy) {
   return nearest;
 }
 
-// apps/docs/architecture/coop-combat.md §4.2: the touched enemy goes for the starter's partner,
+// docs/architecture/coop-combat.md §4.2: the touched enemy goes for the starter's partner,
 // the others for the partner nearest to them.
 void faceOpponents(BattleState& state) {
   lookAt(state.partner(), state.fighters.at(1).position);

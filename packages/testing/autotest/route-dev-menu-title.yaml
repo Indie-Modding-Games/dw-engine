@@ -1,4 +1,4 @@
-# The hidden developer menu over the title (apps/docs/modules/apps/game.md, «Developer tools»): Ctrl+Shift+F9 opens it
+# The hidden developer menu over the title (docs/modules/apps/game.md, «Developer tools»): Ctrl+Shift+F9 opens it
 # over the main menu, not over the slot list, and the title answers again once it is shut.
 name: dev-menu-title
 device: keyboard

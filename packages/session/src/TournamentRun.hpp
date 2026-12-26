@@ -36,7 +36,7 @@ public:
 
   // Starts the cup in the cup variable on the active map's script: draws its rivals and its
   // bracket. Fails (logged by the caller) when there are no rules, cup or rivals. With `addedCup`,
-  // a pack's cup entered at the counter (apps/docs/modding/collections.md#entering-a-cup) instead:
+  // a pack's cup entered at the counter (docs/modding/collections.md#entering-a-cup) instead:
   // its rivals whole (the city's residents when it lists none), the strength and the wins of the
   // base cup of its grade, its banner; its win is kept by id and the registration stays as it was.
   core::Result<void> begin(GameSession& session, std::string_view addedCup = {});

@@ -1,4 +1,4 @@
--- The improved shop job (game/shop_job; apps/docs/reference/shop-job.md). Section 0x51 (the
+-- The improved shop job (game/shop_job; docs/reference/shop-job.md). Section 0x51 (the
 -- counter) asks the engine for the mode (routine 256, answer in variable 110): the original mode
 -- plays the script's own section, and nothing else of the job is patched. The improved mode plays
 -- the original's talk and then the job's own section (ImprovedSection, 0x300, here and in scripts
@@ -320,7 +320,7 @@ return {
         return original()
       end
       -- With the card pack the owner also sells card packs, an engine addition (game/card_market;
-      -- apps/docs/modules/game/card_market.md), asked after the first talk.
+      -- docs/modules/game/card_market.md), asked after the first talk.
       if story.trigger(136) then
         story.set_var(254, 4) -- var, StoryImprovement::CardMarket
         story.call_routine(261)

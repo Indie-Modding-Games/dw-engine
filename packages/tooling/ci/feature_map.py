@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The check of the feature map, apps/docs/features.yaml (apps/docs/architecture/modules.md#feature-map).
+"""The check of the feature map, features.yaml beside it (docs/architecture/modules.md#feature-map).
 
     feature_map.py [--root DIR] [--map FILE]
 
@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import packages as package_map  # noqa: E402
 
 DOC = "https://docs.project-folder.com/architecture/modules#feature-map"
-MAP = Path("apps/docs/features.yaml")
+MAP = Path("packages/tooling/ci/features.yaml")
 FIELDS = ("id", "module", "reach", "proof", "evidence")
 PROOF_KINDS = ("unit", "e2e")
 TEXT_FIELDS = ("reach", "evidence")

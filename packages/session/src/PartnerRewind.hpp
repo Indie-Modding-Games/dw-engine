@@ -18,7 +18,7 @@ namespace dwe::session {
 class EvolutionAdapter;
 class InventoryAdapter;
 
-// The ruleset section of the save machine's partner extras (apps/docs/modules/apps/game.md,
+// The ruleset section of the save machine's partner extras (docs/modules/apps/game.md,
 // «Devolve and the rite of return»), and its save section.
 inline constexpr std::string_view PartnerRewindSection = "partner_rewind";
 inline constexpr std::string_view PartnerRewindSave = "partner_rewind";

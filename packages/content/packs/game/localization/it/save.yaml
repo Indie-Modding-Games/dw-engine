@@ -1,4 +1,4 @@
-# Save messages shown to the player (apps/docs/architecture/save.md).
+# Save messages shown to the player (docs/architecture/save.md).
 autosaved: "Salvataggio automatico"
 autosave_failed: "Salvataggio automatico fallito"
 autosave_reason.map_change: "Cambio mappa"
@@ -12,7 +12,7 @@ autosave_reason.key_item: "Oggetto chiave"
 autosave_reason.dangerous_area: "Prima di una zona pericolosa"
 autosave_reason.story_progress: "Avanzamento della storia"
 autosave_reason.partner_reborn: "Il partner è rinato"
-# The title screen's slot lists and dialogs (apps/docs/architecture/save-and-load.md). {number} counts slots from 1.
+# The title screen's slot lists and dialogs (docs/architecture/save-and-load.md). {number} counts slots from 1.
 slots.title_new: "Scegli uno slot per la tua nuova avventura"
 slots.title_continue: "Scegli un'avventura da continuare"
 slots.slot: "Slot {number}"
@@ -35,14 +35,14 @@ damaged_use_backup: "Questo salvataggio è danneggiato. Caricare la copia preced
 damaged_no_backup: "Questo salvataggio è danneggiato e non ha copie."
 too_new: "Questo salvataggio è di una versione più recente del gioco."
 pack_missing: "Questo salvataggio richiede un pacchetto non installato:"
-# A save in the game whose slot changed outside the game (apps/docs/architecture/save-and-load.md, 4).
+# A save in the game whose slot changed outside the game (docs/architecture/save-and-load.md, 4).
 home_damaged: "Il salvataggio di questa avventura è danneggiato. Sovrascriverlo?"
 home_other: "Questo slot contiene un'altra avventura. Sovrascriverla?"
 home_newer: "Questo slot contiene un salvataggio di una versione più recente del gioco. Non si può sovrascrivere."
-# The sleep menu, once the partner slept (apps/docs/architecture/save-and-load.md, 3.6).
+# The sleep menu, once the partner slept (docs/architecture/save-and-load.md, 3.6).
 sleep: "Vai a dormire"
 sleep_and_save: "Salva e vai a dormire"
-# The save machine (apps/docs/architecture/save-and-load.md, 3.7).
+# The save machine (docs/architecture/save-and-load.md, 3.7).
 # The first line of the notice for a partner below Rookie (main_menu.c: drawMainMenuStrings, view 19): its name, its
 # species and the start of the original's next line; the rest are the original's text.
 machine_in_training: "{name} {species} è in"
@@ -55,17 +55,17 @@ machine_devolve: "Riportare {name} a {species}? Torna alla forma precedente e va
 machine_extras_intro: "Ora questa macchina sa fare di più che salvare e registrare."
 machine_extras_intro_devolve: "Può riportare {name} alla forma precedente, con le statistiche che aveva in quella forma. Le tecniche apprese restano."
 machine_extras_intro_rite: "Può anche eseguire il rito del ritorno: la vita di {name} finisce per scelta e rinasce come uovo."
-# Back to the title screen from the pause menu (apps/docs/architecture/save-and-load.md, 3.8).
+# Back to the title screen from the pause menu (docs/architecture/save-and-load.md, 3.8).
 to_title_confirm: "Tutto ciò che non è salvato andrà perso. Tornare alla schermata del titolo?"
 # Quitting the game from the pause menu (3.8): "Yes" writes the save and closes the game; "No" keeps playing.
 quit_confirm: "Salvare la partita prima di uscire?"
 # A co-op guest's game, which saves nothing but its partner and bag, taken home to its own slot
-# (apps/docs/architecture/multiplayer.md, "Saves in co-op"): the pause menu's save, and its quit, whose yes takes them
+# (docs/architecture/multiplayer.md, "Saves in co-op"): the pause menu's save, and its quit, whose yes takes them
 # home and closes the game, and its return to the title screen, whose yes takes them home first.
 coop_guest: "Gli ospiti non salvano qui: questo è il mondo dell'host. Il tuo partner e la tua borsa tornano da soli al tuo salvataggio."
 coop_guest_quit_confirm: "Il tuo partner e la tua borsa tornano al tuo salvataggio. Uscire dal gioco?"
 coop_guest_to_title_confirm: "Il tuo partner e la tua borsa tornano al tuo salvataggio. Lasciare il mondo dell'host per la schermata del titolo?"
-# Erasing a save from the title screen (apps/docs/architecture/save-and-load.md). The dialog shows the save's file
+# Erasing a save from the title screen (docs/architecture/save-and-load.md). The dialog shows the save's file
 # name below.
 confirm_erase: "Cancellare questa avventura?"
 erase_failed: "Non è stato possibile cancellare il salvataggio."
@@ -82,6 +82,6 @@ saving: "Salvataggio"
 loading: "Caricamento"
 # The save indicator when an autosave was skipped: the adventure has no slot and every slot holds another one.
 autosave_no_slot: "Nessun salvataggio automatico: ogni slot contiene un'altra avventura. Salva dal menu."
-# The save indicator when the loaded adventure was on a map of a pack that is not mounted (apps/docs/architecture/save-and-load.md).
+# The save indicator when the loaded adventure was on a map of a pack that is not mounted (docs/architecture/save-and-load.md).
 pack_map_gone: "Questa avventura è stata salvata su una mappa di un pacchetto non montato; riprende dall'inizio dell'isola."
 launcher_confirm: "Salvare la partita e tornare al launcher?"

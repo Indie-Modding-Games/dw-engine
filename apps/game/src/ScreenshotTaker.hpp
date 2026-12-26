@@ -15,7 +15,7 @@ class Renderer;
 
 namespace dwe::app {
 
-// The player's screenshot (apps/docs/modules/apps/game.md, «Screenshots»): F8 (or Print Screen)
+// The player's screenshot (docs/modules/apps/game.md, «Screenshots»): F8 (or Print Screen)
 // saves the next frame as a PNG in the screenshots folder and a small card names the file.
 inline constexpr std::string_view ScreenshotAction = "screenshot";
 inline constexpr std::string_view ScreenshotNoticeDocument = "screenshot_notice";

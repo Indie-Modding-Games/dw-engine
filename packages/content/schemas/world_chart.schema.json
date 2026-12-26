@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "World map",
-  "description": "world_map/chart.yaml of any pack that adds to the world map the M key opens (apps/docs/modules/game/world_chart.md). The game's own chart holds the island; an expansion's holds only what it adds, and an entry with the id of one below replaces it. Positions are in chart units: the island's top left corner is [0, 0] and it measures 160 x 100.",
+  "description": "world_map/chart.yaml of any pack that adds to the world map the M key opens (docs/modules/game/world_chart.md). The game's own chart holds the island; an expansion's holds only what it adds, and an entry with the id of one below replaces it. Positions are in chart units: the island's top left corner is [0, 0] and it measures 160 x 100.",
   "type": "object",
   "additionalProperties": false,
   "properties": {

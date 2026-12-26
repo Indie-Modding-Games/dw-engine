@@ -24,7 +24,7 @@ done: "已完成: {what}"
 # The developer switches, the first entry: each line names one and says {value}, on or off.
 settings: "开发者设置"
 dev_tools: "开发者工具：{value}"
-# Free exploration, a developer switch (apps/docs/architecture/script-warps.md).
+# Free exploration, a developer switch (docs/architecture/script-warps.md).
 exploration: "探索捷径（dev）：{value}"
 # The options that the options page does not list, each with its {name} and its {value}.
 options: "更多选项"

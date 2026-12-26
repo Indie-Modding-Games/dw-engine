@@ -32,7 +32,7 @@ done: "Gedaan: {what}"
 # The developer switches, the first entry: each line names one and says {value}, on or off.
 settings: "Ontwikkelaarsinstellingen"
 dev_tools: "Ontwikkeltools: {value}"
-# Free exploration, a developer switch (apps/docs/architecture/script-warps.md).
+# Free exploration, a developer switch (docs/architecture/script-warps.md).
 exploration: "Verkenningssnelkoppelingen (dev): {value}"
 # The options that the options page does not list, each with its {name} and its {value}.
 options: "Meer opties"

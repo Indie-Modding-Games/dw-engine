@@ -10,7 +10,7 @@
 namespace dwe::ui {
 
 // What draws and runs the Ui's screens behind its facets
-// (apps/docs/architecture/modules.md#ui-backend). It has the shape of the C table of
+// (docs/architecture/modules.md#ui-backend). It has the shape of the C table of
 // dwe_ui_backend.h: the backend starts when it is made and stops when it is destroyed, and in
 // between each facet of the Ui forwards to its group of calls. The RmlUi + Lua backend (ui_rmlui)
 // is the one there is.

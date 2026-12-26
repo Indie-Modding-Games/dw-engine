@@ -1,4 +1,4 @@
-// The player's UI addon (UiAddonSetting.hpp, apps/docs/modding/ui-addons.md): the start pick,
+// The player's UI addon (UiAddonSetting.hpp, docs/modding/ui-addons.md): the start pick,
 // safe mode, the commands an addon may send and the game's own UI back, with a notice, when the
 // pick cannot go on.
 #include <CommandId.hpp>

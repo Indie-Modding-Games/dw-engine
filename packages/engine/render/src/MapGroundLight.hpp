@@ -20,7 +20,7 @@ namespace dwe::render {
 struct LayeredPush;
 
 // How lit the ground of a renewed map is from place to place, of how lit it is by day
-// (apps/docs/formats/map-layers.md, «The light on the characters»): an improvement, as the original
+// (docs/formats/map-layers.md, «The light on the characters»): an improvement, as the original
 // lights its models the same wherever they stand. It is read from the pictures of the map, in cells
 // wide enough to keep the light and lose the drawing.
 class MapGroundLight {

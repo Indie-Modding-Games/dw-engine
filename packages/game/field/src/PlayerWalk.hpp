@@ -16,7 +16,7 @@ class Field;
 class StageCamera;
 
 // One frame's walk order: a heading pressed on the stick, or the click-to-move path.
-// How much faster a sprint is than a run (apps/docs/guides/quality-of-life.md).
+// How much faster a sprint is than a run (docs/guides/quality-of-life.md).
 inline constexpr float SprintSpeedFactor = 1.4F;
 
 struct WalkStep {

@@ -31,7 +31,7 @@ struct SafeAreaPlacement {
 [[nodiscard]] SafeAreaInsets insetsFor(const Rml::ElementDocument& document, bool modal,
                                        const SafeAreaInsets& insets);
 
-// Moves a document's corner pieces out of the screen's cut-outs (apps/docs/architecture/ui.md, «The
+// Moves a document's corner pieces out of the screen's cut-outs (docs/architecture/ui.md, «The
 // safe area»): each piece its style sheet anchors to a side by a length gets that side's inset on
 // top of its margin. Pieces past the middle, or placed by a percentage or by a script, follow the
 // picture and stay. It reads the styles, so it goes after the context's update; true when that

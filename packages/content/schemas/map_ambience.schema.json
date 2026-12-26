@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Map ambience",
-  "description": "map/<id>/ambience.yaml: what a map sounds like (apps/docs/modules/game/ambience.md). The file of the top pack is the map's, whole.",
+  "description": "map/<id>/ambience.yaml: what a map sounds like (docs/modules/game/ambience.md). The file of the top pack is the map's, whole.",
   "type": "object",
   "required": [
     "picture",

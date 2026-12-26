@@ -28,7 +28,7 @@ minimap.north: "K"
 minimap.day: "Gün {day}"
 # The lives box's word (on losing one), for skins that write it instead of the original's picture.
 lives_box.label: "Can"
-# The care alerts in the partner's bubble and the care menu's badge (apps/docs/guides/quality-of-life.md).
+# The care alerts in the partner's bubble and the care menu's badge (docs/guides/quality-of-life.md).
 alert.low_hp: "Düşük HP"
 alert.low_mp: "Düşük MP"
 alert.scold: "Şimdi azarla"

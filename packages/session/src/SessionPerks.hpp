@@ -9,7 +9,7 @@
 #include <optional>
 #include <string>
 
-// Player level perks (apps/docs/architecture/rulesets.md, «Player level perks») as the session
+// Player level perks (docs/architecture/rulesets.md, «Player level perks») as the session
 // applies them: the partner's regen while the player walks and the new egg's lifetime here; the
 // battle adapter puts the learning roll and the bits on the partner's fighter and the fishing
 // adapter adds the line's strength.

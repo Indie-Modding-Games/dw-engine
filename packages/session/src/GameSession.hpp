@@ -16,7 +16,7 @@
 
 namespace dwe::session {
 
-// One game session (apps/docs/modules/apps/session.md): the ruleset store, the game clock, the
+// One game session (docs/modules/apps/session.md): the ruleset store, the game clock, the
 // partner, the save and the systems that plug in, glued together, as the game and dwe-sim play it.
 // Each tick it advances the clock (only while the field runs game time, at the clock's fast-forward
 // speed), runs the partner's care and the systems, routes their events (autosaves, the tamer's

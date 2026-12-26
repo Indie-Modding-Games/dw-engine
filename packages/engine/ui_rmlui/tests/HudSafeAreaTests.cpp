@@ -1,5 +1,5 @@
 // The HUD on a phone with a cut-out: its corners stay clear of it, in every skin and on every side
-// (apps/docs/architecture/ui.md, «The safe area»).
+// (docs/architecture/ui.md, «The safe area»).
 
 #include <Ui.hpp>
 #include <UiMinimap.hpp>

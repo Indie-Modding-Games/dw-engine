@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Card duel cards",
-  "description": "duel/cards.yaml of the card game's pack: every card the rules read, by kind (apps/docs/modules/game/card_duel.md). dwx extract writes it from the card game's disc (apps/docs/formats/card-duel.md); names and texts are in text/<language>/duel_cards.yaml.",
+  "description": "duel/cards.yaml of the card game's pack: every card the rules read, by kind (docs/modules/game/card_duel.md). dwx extract writes it from the card game's disc (docs/formats/card-duel.md); names and texts are in text/<language>/duel_cards.yaml.",
   "type": "object",
   "required": [
     "cards"

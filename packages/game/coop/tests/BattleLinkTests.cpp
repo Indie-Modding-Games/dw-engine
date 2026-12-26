@@ -155,7 +155,7 @@ TEST_CASE("the guest's partner joins the host's battle when it offers it, and co
   CHECK_FALSE(referee.offered(GuestPlayerId));
 }
 
-// apps/docs/architecture/coop-combat.md §4.1: every guest there and free fights as an ally.
+// docs/architecture/coop-combat.md §4.1: every guest there and free fights as an ally.
 TEST_CASE("every guest there joins as an ally and gets only its own spoils") {
   BattleReferee referee;
   for (PlayerId guest = GuestPlayerId; validPlayer(guest); ++guest) {

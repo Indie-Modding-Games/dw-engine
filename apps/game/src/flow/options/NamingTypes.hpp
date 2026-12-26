@@ -17,7 +17,7 @@ inline constexpr std::string_view NamingSettingPrefix = NamingBoxDocument;
 inline constexpr std::string_view NamingBlank = " ";
 
 // The longest name with the "Long names" option (an engine improvement,
-// apps/docs/modules/apps/game.md): twelve letters, as many as the original's name box holds at its
+// docs/modules/apps/game.md): twelve letters, as many as the original's name box holds at its
 // 12-pixel spacing (149 pixels wide); without the option the ruleset's length, six letters in the
 // original.
 inline constexpr std::size_t LongNameLength = 12;

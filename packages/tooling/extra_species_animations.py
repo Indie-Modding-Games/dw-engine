@@ -9,10 +9,10 @@ species' own model, a clip retargeted from a partner form (recipe in partner_cli
 walk, a gap). It reads the user's extracted content (the models' contracts and the species table), so it runs where the
 disc was extracted.
 
-It writes the generated part of apps/docs/modules/content/extra-species-animations.md and of its Spanish page, between their
-two markers, and leaves the hand-written rest as it is. --check exits 1 when a page is not up to date or a gap is left.
+It writes the generated part of modules/content/extra-species-animations.md in the documentation (a checkout of
+dw-engine-docs, --docs) and of its Spanish page, between their two markers, and leaves the hand-written rest as it is. --check exits 1 when a page is not up to date or a gap is left.
 
-Usage: packages/tooling/extra_species_animations.py [--content DIR] [--check]
+Usage: packages/tooling/extra_species_animations.py [--content DIR] [--docs DIR] [--check]
 """
 
 from __future__ import annotations
@@ -29,9 +29,10 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 PACK = ROOT / "packages" / "content" / "packs" / "game"
+DEFAULT_DOCS = ROOT.parent / "dw-engine-docs" / "docs"
 PAGES = {
-    "en": ROOT / "apps" / "docs" / "modules" / "content" / "extra-species-animations.md",
-    "es": ROOT / "apps" / "docs" / "es" / "modules" / "content" / "extra-species-animations.md",
+    "en": Path("modules", "content", "extra-species-animations.md"),
+    "es": Path("es", "modules", "content", "extra-species-animations.md"),
 }
 START = "<!-- generated: packages/tooling/extra_species_animations.py -->"
 END = "<!-- end generated -->"
@@ -237,13 +238,17 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--content", type=Path, default=os.environ.get("DWE_CONTENT"),
                         help="the extracted content folder (default: $DWE_CONTENT)")
+    parser.add_argument("--docs", type=Path, default=DEFAULT_DOCS, help="the docs folder of a dw-engine-docs checkout")
     parser.add_argument("--check", action="store_true", help="exit 1 when a page is stale or a gap is left")
     args = parser.parse_args()
     if args.content is None:
         sys.exit("give --content or set DWE_CONTENT")
+    if not args.docs.is_dir():
+        sys.exit(f"{args.docs}: no documentation (pass --docs)")
     species, lacking = inventory(args.content)
     stale = False
-    for lang, page in PAGES.items():
+    for lang, name in PAGES.items():
+        page = args.docs / name
         updated = splice(page, render(lang, species, lacking))
         if args.check:
             stale |= updated != page.read_text(encoding="utf-8")

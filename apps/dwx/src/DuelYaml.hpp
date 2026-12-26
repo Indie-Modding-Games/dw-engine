@@ -15,7 +15,7 @@
 #include "extractor.hpp"
 
 // The documents of the duel_base pack, built from what packages/formats reads of the card game's
-// disc (apps/docs/formats/card-duel.md). duel/cards, duel/decks and duel/ai follow what the card
+// disc (docs/formats/card-duel.md). duel/cards, duel/decks and duel/ai follow what the card
 // duel's loader reads (packages/game/card_duel/src/Loader.cpp); names and texts go to text tables.
 namespace dwe::dwx::duel_yaml {
 

@@ -16,7 +16,7 @@ struct StartOptions {
   // Start with the debug overlay's tuning panel open (--tuning), for manual tests and screenshots.
   bool tuning = false;
   // Start with free exploration on (--explore) for this run, whatever the saved setting
-  // (apps/docs/architecture/script-warps.md). Never on by default.
+  // (docs/architecture/script-warps.md). Never on by default.
   bool explore = false;
   // Development: every character, the original game's too, goes through the chibi style's
   // detector (--chibi) for this run, whatever the saved setting (chibi_style.hpp); in the model

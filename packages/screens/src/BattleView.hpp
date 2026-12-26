@@ -19,7 +19,7 @@ namespace dwe::screens {
 // The settings of the battle screen (ui/battle/document), which refreshes on BattleRevisionSetting.
 inline constexpr std::string_view BattleRevisionSetting = "battle.revision";
 inline constexpr std::string_view BattleFighterList = "battle.fighter";
-// A co-op battle's other partners (apps/docs/architecture/coop-combat.md §6).
+// A co-op battle's other partners (docs/architecture/coop-combat.md §6).
 inline constexpr std::string_view BattleAllyList = "battle.ally";
 inline constexpr std::string_view BattleMenuList = "battle.menu";
 inline constexpr std::string_view BattleEndList = "battle.end";
@@ -46,7 +46,7 @@ inline constexpr std::string_view MatchSecondsSetting = "battle.match_seconds";
 inline constexpr std::string_view WeatherKindSetting = "battle.weather.kind";
 inline constexpr std::string_view WeatherUpList = "battle.weather.up";
 inline constexpr std::string_view WeatherDownList = "battle.weather.down";
-// The Folder battle's HUD (apps/docs/architecture/folder-battle.md).
+// The Folder battle's HUD (docs/architecture/folder-battle.md).
 inline constexpr std::string_view FolderActiveSetting = "battle.folder.active";
 inline constexpr std::string_view FolderMoveSetting = "battle.folder.move";
 inline constexpr std::string_view FolderPhaseSetting = "battle.folder.phase";
@@ -86,7 +86,7 @@ inline constexpr std::string_view FolderCommittedSetting = "battle.folder.commit
                                              const game::battle::Fighter& fighter,
                                              const game::battle::MoveCatalog& moves,
                                              const game::battle::AffinityRules& affinity);
-// The Folder battle's words on its HUD (apps/docs/architecture/folder-battle.md): a stance's name
+// The Folder battle's words on its HUD (docs/architecture/folder-battle.md): a stance's name
 // ("aggressive"...), an order phase's ("processing"..., empty while idle), the text key of why an
 // order cannot go on and of how one ended other than done (empty when that says nothing).
 [[nodiscard]] std::string_view stanceName(game::battle::Stance stance);

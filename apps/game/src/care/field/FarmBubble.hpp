@@ -12,7 +12,7 @@
 
 namespace dwe::app {
 
-// The farm bubble (an engine improvement; apps/docs/guides/quality-of-life.md): a still bubble
+// The farm bubble (an engine improvement; docs/guides/quality-of-life.md): a still bubble
 // with Meat over the meat farmer while a harvest waits. A UI setting and the command of the same
 // name, saved with the user's settings (farm_bubble: true, false), on when not chosen yet.
 inline constexpr std::string_view FarmBubbleSetting = "farm_bubble";

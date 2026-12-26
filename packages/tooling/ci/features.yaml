@@ -1,5 +1,5 @@
 # The feature map: each feature the player reaches, the module that owns it, how to reach it in the game and the tests
-# that prove it (apps/docs/architecture/modules.md#feature-map). packages/tooling/ci/feature_map.py checks it; a feature without
+# that prove it (docs/architecture/modules.md#feature-map). packages/tooling/ci/feature_map.py checks it; a feature without
 # proof is a gap the CI counts.
 - id: evolution.evolve
   module: evolution

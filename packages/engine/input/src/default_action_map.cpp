@@ -12,7 +12,7 @@ namespace {
 
 void bindMenuKeys(ActionMap& map) {
   // The first key of an action is the one its button prompts show: the space bar confirms. `F` is a
-  // second confirm, the interact key next to `WASD` (apps/docs/architecture/controls.md): it stays
+  // second confirm, the interact key next to `WASD` (docs/architecture/controls.md): it stays
   // after Space so the prompts keep naming the space bar.
   map.bind(actions::Confirm, KeyBinding{keys::Space});
   map.bind(actions::Confirm, KeyBinding{keys::Return});
@@ -39,7 +39,7 @@ void bindMenuKeys(ActionMap& map) {
   map.bind(actions::Pause, KeyBinding{keys::P});
   map.bind(actions::Pause, GamepadButtonBinding{GamepadButton::Start});
 
-  // The game's options while playing (apps/docs/modules/apps/game.md, «In-game options»): the game
+  // The game's options while playing (docs/modules/apps/game.md, «In-game options»): the game
   // menu opens straight on its options page, also from Start's pause. The original's Select had no
   // use on the field; on the keyboard `Escape` (the classic PC pause key) and `F10` take it: once
   // opens the options page, once more closes it back to the field.
@@ -55,7 +55,7 @@ void bindMenuKeys(ActionMap& map) {
 
 void bindMovement(ActionMap& map) {
   // The field's movement. The pad's D-pad does not walk: in a Folder battle it picks the stances
-  // (bindBattleKeys), and on the field the left stick walks (apps/docs/architecture/controls.md).
+  // (bindBattleKeys), and on the field the left stick walks (docs/architecture/controls.md).
   map.bind(actions::MoveLeft, KeyBinding{keys::A});
   map.bind(actions::MoveLeft, KeyBinding{keys::Left});
   map.bind(actions::MoveLeft, GamepadAxisBinding{.axis = GamepadAxis::LeftX, .direction = -1.0F});
@@ -75,7 +75,7 @@ void bindMovement(ActionMap& map) {
 
 // The menus' directions that hold on every screen. The movement keys and the cross join them where
 // the screen leaves them free (ui::InputFeed), so neither is bound here: in a battle they pick the
-// stances (apps/docs/architecture/controls.md).
+// stances (docs/architecture/controls.md).
 void bindNavDirections(ActionMap& map) {
   map.bind(actions::NavUp, KeyBinding{keys::Up});
   map.bind(actions::NavUp, GamepadAxisBinding{.axis = GamepadAxis::LeftY, .direction = -1.0F});
@@ -95,7 +95,7 @@ void bindNavDirections(ActionMap& map) {
   map.bind(actions::CrossRight, GamepadButtonBinding{GamepadButton::DpadRight});
 }
 
-// A Folder battle's quick commands (apps/docs/architecture/controls.md): the stances on the letters
+// A Folder battle's quick commands (docs/architecture/controls.md): the stances on the letters
 // and the pad's D-pad (the cross of the action bar), the techniques' slots on the number keys, and
 // the next foe on E and the pad's right shoulder, whose walk is the field's alone.
 void bindBattleKeys(ActionMap& map) {
@@ -120,7 +120,7 @@ void bindBattleKeys(ActionMap& map) {
   map.bind(actions::BattleTarget, GamepadButtonBinding{GamepadButton::RightShoulder});
 }
 
-// The card duel's table (apps/docs/architecture/controls.md), a screen of its own: its letters and
+// The card duel's table (docs/architecture/controls.md), a screen of its own: its letters and
 // the pad's free buttons mean nothing else there.
 void bindCardDuelKeys(ActionMap& map) {
   map.bind(actions::CardCharge, KeyBinding{keys::D});
@@ -133,7 +133,7 @@ void bindCardDuelKeys(ActionMap& map) {
   map.bind(actions::CardMenu, GamepadButtonBinding{GamepadButton::Back});
 }
 
-// The deck builder's (apps/docs/architecture/controls.md), which only its screen takes; it leaves
+// The deck builder's (docs/architecture/controls.md), which only its screen takes; it leaves
 // with the duel table's menu key.
 void bindDeckKeys(ActionMap& map) {
   map.bind(actions::DeckRemove, KeyBinding{keys::Delete});
@@ -157,7 +157,7 @@ void bindDeckKeys(ActionMap& map) {
            GamepadAxisBinding{.axis = GamepadAxis::RightY, .direction = 1.0F});
 }
 
-// The world map's tools (apps/docs/architecture/controls.md), which only its screen takes. Plus and
+// The world map's tools (docs/architecture/controls.md), which only its screen takes. Plus and
 // minus are where the US, Spanish and German keyboards have them, and on the number pad.
 void bindWorldMapKeys(ActionMap& map) {
   for (const auto key : {keys::Equals, keys::RightBracket, keys::KeypadPlus, keys::PageUp}) {
@@ -196,11 +196,11 @@ void bindWorldMapKeys(ActionMap& map) {
 void bindFaceButtons(ActionMap& map) {
   // Held while moving: walk instead of running. Running is the default, as in the original, where
   // R1 walked. Only the shoulder (and Shift on the keyboard): the west button belongs to `extra`
-  // alone, so holding it no longer walks (apps/docs/architecture/controls.md).
+  // alone, so holding it no longer walks (docs/architecture/controls.md).
   map.bind(actions::Walk, KeyBinding{keys::LeftShift});
   map.bind(actions::Walk, KeyBinding{keys::RightShift});
   map.bind(actions::Walk, GamepadButtonBinding{GamepadButton::RightShoulder});
-  // The touch stick's gentle push (apps/docs/modules/engine/input.md, «Walking on a touch screen»).
+  // The touch stick's gentle push (docs/modules/engine/input.md, «Walking on a touch screen»).
   map.bind(actions::Walk, GamepadButtonBinding{GamepadButton::LeftStick});
 
   // The original pad's other two face buttons (dw/input.h: ALT_BUTTON, the circle on the American
@@ -208,7 +208,7 @@ void bindFaceButtons(ActionMap& map) {
   // `cancel` here. On the keyboard they live on `E` and `Q` for one-hand play: in the naming box
   // `takeTyping` runs before the actions (naming_box.cpp), so typing `e` or `q` writes a letter and
   // does not fire the shortcut; the pad keeps the shortcuts because its buttons don't type
-  // (apps/docs/architecture/controls.md, «Modern keyboard (one or two hands)»).
+  // (docs/architecture/controls.md, «Modern keyboard (one or two hands)»).
   map.bind(actions::Alt, KeyBinding{keys::E});
   map.bind(actions::Alt, GamepadButtonBinding{GamepadButton::North});
 
@@ -243,7 +243,7 @@ void bindImprovements(ActionMap& map) {
   map.bind(actions::Trade, KeyBinding{keys::T});
   map.bind(actions::Trade, GamepadButtonBinding{GamepadButton::RightStick});
 
-  // The care menu (apps/docs/guides/quality-of-life.md): C, and the pad's D-pad up, which the
+  // The care menu (docs/guides/quality-of-life.md): C, and the pad's D-pad up, which the
   // field leaves free.
   map.bind(actions::Care, KeyBinding{keys::C});
 
@@ -253,7 +253,7 @@ void bindImprovements(ActionMap& map) {
   map.bind(actions::Screenshot, KeyBinding{keys::PrintScreen});
   map.bind(actions::Care, GamepadButtonBinding{GamepadButton::DpadUp});
 
-  // The poop kit's pickup in reach (apps/docs/reference/poop-care.md): X, and the pad's D-pad
+  // The poop kit's pickup in reach (docs/reference/poop-care.md): X, and the pad's D-pad
   // down, which only a Folder battle reads.
   map.bind(actions::Scoop, KeyBinding{keys::X});
   map.bind(actions::Scoop, GamepadButtonBinding{GamepadButton::DpadDown});
@@ -276,11 +276,11 @@ void bindDebugKeys(ActionMap& map) {
   map.bind(actions::DevMenuShift, KeyBinding{keys::LeftShift});
   map.bind(actions::DevMenuShift, KeyBinding{keys::RightShift});
 
-  // Writes a bug report of the game being played (apps/docs/guides/vertical-slice.md).
+  // Writes a bug report of the game being played (docs/guides/vertical-slice.md).
   map.bind(actions::ReportBug, KeyBinding{keys::F12});
 
   // The field map's debug overlay: collision, exits and NPC slots over the field
-  // (apps/docs/guides/remote-control.md).
+  // (docs/guides/remote-control.md).
   map.bind(actions::DebugMapOverlay, KeyBinding{keys::F3});
 
   // Development views (dwe-game --map): fade to a time of day, show the next map.

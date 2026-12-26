@@ -15,7 +15,7 @@
 
 namespace dwe::app {
 
-// Draws the world map in place of the scene (apps/docs/modules/apps/game.md, «World map»): the
+// Draws the world map in place of the scene (docs/modules/apps/game.md, «World map»): the
 // ground, the roads and the points. Names, cards and markers are the document's, over it.
 class WorldMapDrawer final : public render::Drawer {
 public:

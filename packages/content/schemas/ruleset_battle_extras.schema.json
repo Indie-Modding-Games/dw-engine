@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Ruleset: battle_extras",
-  "description": "rules/<id>/battle_extras.yaml: battle rules the original does not have, each off unless its block is there; optional, the original's battle without it (packages/game/battle: BattleExtraRules.hpp; apps/docs/reference/battle.md).",
+  "description": "rules/<id>/battle_extras.yaml: battle rules the original does not have, each off unless its block is there; optional, the original's battle without it (packages/game/battle: BattleExtraRules.hpp; docs/reference/battle.md).",
   "type": "object",
   "required": [],
   "additionalProperties": false,

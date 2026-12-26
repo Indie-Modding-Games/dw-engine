@@ -9,7 +9,7 @@
 
 // The data of the card duel as the base pack's duel/ folder holds it (cards.yaml, decks.yaml,
 // ai.yaml), read from the player's own disc. Names and texts are not here: the rules never read
-// them. apps/docs/modules/game/card_duel.md lists every field and its source.
+// them. docs/modules/game/card_duel.md lists every field and its source.
 namespace dwe::game::card_duel {
 
 using CardId = std::uint16_t;

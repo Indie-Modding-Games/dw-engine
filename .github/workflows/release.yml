@@ -44,7 +44,7 @@ name: Release
 # Mac build of a newer merge waits for the one running and replaces one still waiting, so
 # the slow computers join the newest release they can. A draft left is an unfinished run's, which
 # the next publish deletes. promote.yml later makes a tested prerelease the stable release, with the
-# same files. apps/docs/modules/apps/launcher.md explains the versions and the channels.
+# same files. docs/modules/apps/launcher.md explains the versions and the channels.
 #
 # Every Monday (schedule) the full build of the game runs without publishing, so
 # the fallback never rots and the caches the package jobs start from stay warm.
@@ -56,7 +56,7 @@ name: Release
 # once Linux's and Windows' files and both manifests are there and checked, so a launcher never sees
 # a half-uploaded release. Only the publish jobs hold the signing key and the Android keystore.
 #
-# apps/docs/modules/apps/launcher.md explains the secrets:
+# docs/modules/apps/launcher.md explains the secrets:
 #   secrets.DWE_SIGNING_KEY            the private key of `tauri signer generate` (its text)
 #   secrets.DWE_SIGNING_KEY_PASSWORD   its password
 #   vars.DWE_SIGNING_PUBKEY            the public key (the .pub file's text), built into the launcher
@@ -68,7 +68,7 @@ name: Release
 #                                      the launcher can read it out of the program
 #   vars.DWE_LAUNCHER_LINKS            optional: the main screen's links, a JSON object of https URLs
 #                                      by kind ({"repo", "community", "web"}); unset, none are shown
-# apps/docs/architecture/android.md explains the Android ones:
+# docs/architecture/android.md explains the Android ones:
 #   secrets.DWE_ANDROID_KEYSTORE           the release keystore (.jks), in base64; its key is "dwe"
 #   secrets.DWE_ANDROID_KEYSTORE_PASSWORD  its password, the key's too
 # dw-launcher builds the launcher with the same values (its own repository settings). Changing one
@@ -77,7 +77,7 @@ name: Release
 on:
   push:
     branches: [main]
-    paths-ignore: ['apps/docs/**', '**/*.md', '**/tests/**', 'packages/testing/**', '.github/**', 'packages/tooling/ci/**']
+    paths-ignore: ['**/*.md', '**/tests/**', 'packages/testing/**', '.github/**', 'packages/tooling/ci/**', 'packages/tooling/port-coverage.toml']
   schedule:
     - cron: '0 4 * * 1'
   workflow_dispatch:
@@ -163,7 +163,7 @@ jobs:
           }
           [ "$HAS_ANDROID_KEYSTORE" = true ] || {
             echo "Set secrets.DWE_ANDROID_KEYSTORE (the .jks in base64) and secrets.DWE_ANDROID_KEYSTORE_PASSWORD" \
-              "first (apps/docs/architecture/android.md)" >&2
+              "first (https://docs.project-folder.com/architecture/android)" >&2
             exit 1
           }
 

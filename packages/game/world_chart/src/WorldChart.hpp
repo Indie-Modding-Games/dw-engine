@@ -11,7 +11,7 @@
 #include <vector>
 
 // The world map's data: the zones, the places in them, the roads between places and the pictures
-// under it all (apps/docs/modules/game/world_chart.md). Positions are in chart units: the island
+// under it all (docs/modules/game/world_chart.md). Positions are in chart units: the island
 // measures 160 x 100 and its top left corner is the origin.
 namespace dwe::game::world_chart {
 

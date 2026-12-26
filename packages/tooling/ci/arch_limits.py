@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The limits the CI watches (apps/docs/architecture/modules.md#limits): the size, nesting and complexity of files,
+"""The limits the CI watches (docs/architecture/modules.md#limits): the size, nesting and complexity of files,
 functions and classes, the includes of headers, the folder and name rules and the tests that check nothing.
 
     arch_limits.py [--root DIR] [--strict]        the whole tree: each metric, its limits and its worst places
@@ -36,7 +36,7 @@ DOC = "https://docs.project-folder.com/architecture/modules#limits"
 CODE_SUFFIXES = (".cpp", ".hpp", ".h", ".lua", ".rs", ".ts", ".tsx", ".py")
 CPP_SUFFIXES = (".cpp", ".hpp", ".h")
 CHECKED_ROOTS = ("packages/", "apps/")
-NOT_CHECKED = ("vendors/", "apps/docs/")
+NOT_CHECKED = ("vendors/",)
 STRICT_ROOTS = ("packages/features/", "packages/engine/modules/", "packages/engine/routing/")
 STRICT_LUA_ROOT = "packages/content/packs/"
 STRICT_LUA_CHECKS = ("file", "function")

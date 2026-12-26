@@ -5,7 +5,7 @@
                      [-- <game args>]
 
 Renders one screen under each skin with the game itself and joins the captures side by side, the skin's name under
-each column, in one PNG (apps/docs/guides/edit-menus.md#styling-a-new-screen-for-every-skin).
+each column, in one PNG (docs/guides/edit-menus.md#styling-a-new-screen-for-every-skin).
 
 Each skin is one headless run of dwe-game (build/$PRESET/apps/game/dwe-game, ci by default) on an Xvfb display of
 its own, with an autotest route (--ui-skin <skin>) and throwaway XDG folders, saves and captures: the player's

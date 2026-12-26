@@ -44,7 +44,7 @@ struct CareKeys {
   bool scoop = false;
 };
 
-// The poop cleanup on the field (session::PoopCareAdapter, apps/docs/reference/poop-care.md): next
+// The poop cleanup on the field (session::PoopCareAdapter, docs/reference/poop-care.md): next
 // to a pile the action key scoops it into the bag (the player crouches on the ruleset's pickup
 // clip), next to a bin it empties the bag; the scoop key does the same from further away, turning
 // the player to it. The bins of field/trash_bins are drawn and solid. The care_hud document shows

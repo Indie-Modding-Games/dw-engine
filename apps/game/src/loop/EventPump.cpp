@@ -196,7 +196,7 @@ void EventPump::type(const Typed& typed) {
                          deps_.coop.rooms().takesText() || (play == nullptr && title.takesText());
   state_.typing = takesText;
   // With a real gamepad the naming box keeps its own letters' grid
-  // (apps/docs/architecture/controls.md).
+  // (docs/architecture/controls.md).
   const bool gamepadPlay = deps_.touch.hud.available() && !deps_.touch.hud.visible();
   if (auto switched =
           textInputFocus_.update(deps_.shell.window(), deps_.ui, takesText, gamepadPlay);

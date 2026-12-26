@@ -110,7 +110,7 @@ MenuTick::MenuState MenuTick::menuState() {
   const bool fadeProtected = !menuHeld && deps_.flow.playing()->fadeProtected();
   deps_.ui.setMenuShut(menuShut);
   // Select/Back on a pad: the game menu's options page, straight away
-  // (apps/docs/modules/apps/game.md, «In-game options»). From Start's pause it ends the pause
+  // (docs/modules/apps/game.md, «In-game options»). From Start's pause it ends the pause
   // first; with the menu open it switches it to the options page (or closes it when Select
   // opened it there); over another menu or where the menu is held it does nothing.
   // Select and Start held together ask for a bug report (ReportChord).

@@ -32,7 +32,7 @@ void publishTamerLook(ui::Ui& ui, const TamerLookBook& book, const session::Tame
 [[nodiscard]] session::TamerLook steppedLook(const TamerLookBook& book, session::TamerLook look,
                                              std::string_view slot, int direction);
 
-// The tamer's look page (apps/docs/modding/tamer-looks.md): asked after the opening's questions of
+// The tamer's look page (docs/modding/tamer-looks.md): asked after the opening's questions of
 // a new game (NewGameFlow) and from the player page later; each change is worn at once.
 class TamerLookController {
 public:

@@ -3,7 +3,7 @@
 # (release build), the team's packs (packages/content/packs), the Vulkan loader and a software
 # Vulkan driver (lib/), the project's LICENSE, the third-party licences (licenses/ and
 # THIRD_PARTY_NOTICES.txt) and the package README, and never anything read from a disc: each player
-# reads their own disc on the first start (apps/docs/guides/beta-linux.md).
+# reads their own disc on the first start (docs/guides/beta-linux.md).
 #
 # Usage: packages/tooling/package_linux.sh [--no-build] [--out <folder>]
 #   --no-build   package the build as it is (build/linux-clang-package), without building it first
@@ -154,7 +154,7 @@ chmod +x "$stage/dwe"
 cp "$root/packages/tooling/package/README.md" "$stage/README.md"
 printf '%s\n' "$commit" >"$stage/VERSION"
 # The extractor version of this dwx: the launcher reads the player's disc again when it changes
-# (apps/docs/modules/apps/launcher.md).
+# (docs/modules/apps/launcher.md).
 sed -n 's/^inline constexpr int ExtractorVersion = \([0-9]*\);.*/\1/p' \
   "$root/packages/engine/assets/src/AssetsExtractorVersion.hpp" \
   >"$stage/EXTRACTOR_VERSION"

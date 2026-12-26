@@ -10,7 +10,7 @@
 namespace dwe::input::gamepad {
 
 // Everything the engine knows about a family of gamepads
-// (apps/docs/modules/engine/input_gamepad.md).
+// (docs/modules/engine/input_gamepad.md).
 struct FamilyInfo {
   platform::GamepadFamily family;
   std::string_view id;

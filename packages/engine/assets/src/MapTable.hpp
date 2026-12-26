@@ -18,7 +18,7 @@ namespace dwe::assets {
 class VirtualFileSystem;
 
 // The table of every field map, `data/maps` (packages/content/schemas/maps.schema.json,
-// apps/docs/formats/maps.md): the executable's MAP_ENTRIES and the tables it points into. Numbers
+// docs/formats/maps.md): the executable's MAP_ENTRIES and the tables it points into. Numbers
 // are kept as the extractor wrote them.
 
 // The toilet's two points on a map, in the original's x and z (TOILET_DATA): the partner runs to
@@ -61,7 +61,7 @@ struct MapEntry {
   std::optional<std::int32_t> toilet;
   // Index into MapTable::mapNames: the name shown when the map loads.
   std::int32_t loadingName = 0;
-  // Optional keys (apps/docs/formats/maps.md#entry-flags): the original keeps these in lists of
+  // Optional keys (docs/formats/maps.md#entry-flags): the original keeps these in lists of
   // its own (isScreenConcave, the mist screens, the cup's arena), which an added map is never in.
   bool concave = false;
   bool mist = false;

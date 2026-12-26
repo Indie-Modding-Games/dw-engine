@@ -77,7 +77,7 @@ struct DeckPage {
 };
 
 // The deck builder: what every button does to the decks of a desk
-// (apps/docs/modules/game/card_duel.md, "The deck builder"). The screen shows its page.
+// (docs/modules/game/card_duel.md, "The deck builder"). The screen shows its page.
 class CardDeckMenu {
 public:
   // False without the card pack or its rules. `pick`, if owned, is the card first chosen.

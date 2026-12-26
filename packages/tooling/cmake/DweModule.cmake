@@ -1,10 +1,10 @@
 # Module helpers. Every engine and game module is declared with dwe_add_module, which applies the project options
-# and enforces the layer rules of apps/docs/architecture/dependency-rules.md at configure time.
+# and enforces the layer rules of docs/architecture/dependency-rules.md at configure time.
 
 # The layers, from the bottom up. A module may depend on its own layer or the layers below it.
 set(DWE_LAYERS core base systems services game session presentation features apps)
 # The modules a layer may not use although they are below it, and what to do instead
-# (apps/docs/architecture/modules.md#layers). modules is the module framework (packages/engine/modules).
+# (docs/architecture/modules.md#layers). modules is the module framework (packages/engine/modules).
 set(DWE_LAYER_FORBIDS_game rhi platform modules)
 set(DWE_LAYER_FORBIDS_session rhi platform render)
 set(DWE_LAYER_FORBIDS_presentation rhi platform render)
@@ -16,7 +16,7 @@ set(DWE_LAYER_INSTEAD_features "take a port that the app, the composition root, 
 # The only module that links SDL; the rest reach the window and the devices through it.
 set(DWE_SDL_OWNER platform)
 set(DWE_SDL_LIBRARY "^SDL3::")
-set(DWE_RULES_DOC "apps/docs/architecture/modules.md")
+set(DWE_RULES_DOC "https://docs.project-folder.com/architecture/modules")
 # The folders hold the layers too: packages/engine the engine's (core to services), packages/game the game's,
 # packages/features the features', the rest of packages/ the libraries above them, and apps/ the programs. A package
 # never depends on something under apps/. Each folder group, by the first prefix that matches.

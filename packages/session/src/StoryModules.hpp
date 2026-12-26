@@ -43,7 +43,7 @@ public:
     return addedMaps_.numberOf(id);
   }
   // A tool's one-shot section (the control channel's story_run with code,
-  // apps/docs/guides/remote-control.md): `source` is a story patch for the section's script (the
+  // docs/guides/remote-control.md): `source` is a story patch for the section's script (the
   // shape of StoryPatchFolder's files) that has the section. The next start of that section runs
   // the source's function instead of the packs' (with theirs as `original`), once; it stays loaded
   // until that section closes. It loads in the environment of `pack`, or of the pack that gives

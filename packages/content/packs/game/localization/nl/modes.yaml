@@ -1,5 +1,5 @@
 # The game modes (modes/<id>/mode.yaml) and the list a mode is chosen from (ui/new_game_mode). The two the game ships
-# are its variants (apps/docs/architecture/game-variants.md).
+# are its variants (docs/architecture/game-variants.md).
 title: "Spelmodus"
 classic_name: "Klassiek Verbeterd"
 classic_description: "Het originele spel: het verhaal, de regels en de balans zoals ze waren, met betere graphics, comfortopties en bugfixes."

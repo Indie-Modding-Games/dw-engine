@@ -1,5 +1,5 @@
 # Development image: everything needed to build and test the engine, so nothing is installed on the host.
-# The host only runs the resulting binary (apps/docs/getting-started/setup.md).
+# The host only runs the resulting binary (docs/getting-started/setup.md).
 FROM ubuntu:24.04
 
 ARG LLVM_VERSION=22
@@ -123,7 +123,7 @@ RUN release="https://github.com" && cd /tmp \
     && chmod 755 /usr/local/bin/stylua /usr/local/bin/luacheck /usr/local/bin/shfmt /usr/local/bin/shellcheck \
     && stylua --version && luacheck --version && shfmt --version && shellcheck --version
 
-# The assembler of the AV1 codec's port (aom, the cooked movies: apps/docs/architecture/movies.md), which
+# The assembler of the AV1 codec's port (aom, the cooked movies: docs/architecture/movies.md), which
 # vcpkg takes from the system on a Linux host; last, so adding it reuses every layer above.
 RUN apt-get update && apt-get install -y --no-install-recommends nasm \
     && rm -rf /var/lib/apt/lists/*

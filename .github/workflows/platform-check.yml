@@ -2,7 +2,7 @@ name: Platform check
 
 # Builds the engine and runs its unit tests on Windows and (when the
 # `macos` input is ticked) on macOS: every Monday on Windows, and by hand (Actions > Platform check
-# > Run workflow; apps/docs/guides/beta-windows-macos.md). A pull request's windows check only
+# > Run workflow; docs/guides/beta-windows-macos.md). A pull request's windows check only
 # cross-compiles them (ci.yml). The tests that need the player's disc or extracted content skip,
 # as on Linux without DWE_DISC and DWE_CONTENT.
 #

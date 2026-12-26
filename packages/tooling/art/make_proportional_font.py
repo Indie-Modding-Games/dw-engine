@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the original skin's proportional font (apps/docs/architecture/ui.md, "Original look") from its glyph
+"""Builds the original skin's proportional font (docs/architecture/ui.md, "Original look") from its glyph
 sources: packages/tooling/art/proportional_font/glyphs.txt and condensed.txt become the game pack's
 font/proportional.png (an atlas of 12 x 11 cells, ink opaque white) and font/proportional_meta.yaml (the glyphs, the
 kerning pairs and the condensed lowercase), the files ui::BitmapFont reads.
@@ -160,7 +160,7 @@ def build() -> tuple[bytes, str]:
 
     out = [
         "# Written by packages/tooling/art/make_proportional_font.py from packages/tooling/art/proportional_font/:",
-        "# edit the sources and run it again. The original skin's proportional font (apps/docs/architecture/ui.md).",
+        "# edit the sources and run it again. The original skin's proportional font (docs/architecture/ui.md).",
         f"cell_width: {CELL_W}",
         f"cell_height: {CELL_H}",
         f"columns: {COLUMNS}",

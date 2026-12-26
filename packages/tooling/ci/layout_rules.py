@@ -1,4 +1,4 @@
-"""The folder and name rules of the repository (apps/docs/architecture/modules.md#folders): three folders at the
+"""The folder and name rules of the repository (docs/architecture/modules.md#folders): three folders at the
 root (D15), one flat src/ per package with its public headers at the root (D14), names that say what a file is and a
 README of a fixed form per package (D16), and features that neither form cycles nor reach into each other's take*().
 """

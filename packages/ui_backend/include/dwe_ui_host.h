@@ -1,4 +1,4 @@
-/* dwe_ui_host.h - the host's half of dwe_ui_backend.h (apps/docs/architecture/modules.md#c-header):
+/* dwe_ui_host.h - the host's half of dwe_ui_backend.h (docs/architecture/modules.md#c-header):
  * versions, values, input, drawing and the tables the host gives a backend. C99; include
  * dwe_ui_backend.h, which includes this.
  *

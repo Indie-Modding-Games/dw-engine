@@ -11,7 +11,7 @@
 
 namespace dwe::app::touch {
 
-// The layout editor on the touch pad (apps/docs/modules/engine/input_touch.md, «Layout editor»):
+// The layout editor on the touch pad (docs/modules/engine/input_touch.md, «Layout editor»):
 // while it runs the field's buttons all show and a finger drags them instead of pressing them.
 class TouchHudEdit {
 public:

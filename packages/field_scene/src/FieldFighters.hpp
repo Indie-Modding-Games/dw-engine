@@ -55,7 +55,7 @@ public:
   // the scene that follows (game::field::releasedNpcSpot).
   void releaseFighters(bool fixedFight = false);
   // Whose partner a battle's partner (fighter 0, no NPC slot) is drawn on: this game's own (none),
-  // or in co-op another player's (apps/docs/architecture/multiplayer.md, §6 decision 3: the partner
+  // or in co-op another player's (docs/architecture/multiplayer.md, §6 decision 3: the partner
   // of who started the battle fights), the one the scene draws for that player id.
   void setBattlePartner(std::optional<game::field::PlayerId> owner) { cast_.battlePartner = owner; }
   [[nodiscard]] std::optional<game::field::PlayerId> battlePartner() const {

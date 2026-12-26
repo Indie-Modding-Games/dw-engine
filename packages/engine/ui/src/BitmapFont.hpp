@@ -52,7 +52,7 @@ struct BitmapExtras {
   [[nodiscard]] int kern(char32_t left, char32_t right) const;
 };
 
-// A bitmap font as dwx extracts the original's (apps/docs/formats/texts.md): an atlas of equal
+// A bitmap font as dwx extracts the original's (docs/formats/texts.md): an atlas of equal
 // cells, where ink is any pixel that is not transparent, and its glyphs by Unicode character.
 class BitmapFont {
 public:

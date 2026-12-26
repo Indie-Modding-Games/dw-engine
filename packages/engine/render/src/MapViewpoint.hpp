@@ -10,7 +10,7 @@ namespace dwe::render {
 // with this aspect ratio shows exactly what it showed.
 inline constexpr glm::vec2 OriginalScreenSize{320.0F, 240.0F};
 
-// The fixed camera of a field map, in world space (apps/docs/architecture/world-space.md).
+// The fixed camera of a field map, in world space (docs/architecture/world-space.md).
 struct MapCameraDesc {
   glm::vec3 eye{0.0F};
   glm::vec3 target{0.0F, 0.0F, -1.0F};

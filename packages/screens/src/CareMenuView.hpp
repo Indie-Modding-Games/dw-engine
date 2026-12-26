@@ -12,7 +12,7 @@
 
 namespace dwe::screens {
 
-// The care menu (an engine improvement, apps/docs/guides/quality-of-life.md): the partner's needs
+// The care menu (an engine improvement, docs/guides/quality-of-life.md): the partner's needs
 // now, the most urgent first, published with the field HUD (FieldHudRevisionSetting) as
 // hud.care.<i>.need, .filter and .urgent, hud.care.count and hud.care.urgent.
 inline constexpr std::string_view CareRowList = "hud.care";

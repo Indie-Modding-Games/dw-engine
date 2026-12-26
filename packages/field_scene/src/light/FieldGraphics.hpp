@@ -48,7 +48,7 @@ public:
   FieldGraphics(FieldCore& core, TimeOfDayLightState& timeOfDayLightState,
                 FieldGraphicsState& state)
       : core_(core), timeOfDayLightState_(timeOfDayLightState), state_(state) {}
-  // The field's enhanced graphics (apps/docs/architecture/render.md,
+  // The field's enhanced graphics (docs/architecture/render.md,
   // «Paso de luz y color»): the options the next updates draw with. The sharpness options (scenery
   // quality, the models' texture filter) apply at once.
   void setGraphics(const GraphicsOptions& options);

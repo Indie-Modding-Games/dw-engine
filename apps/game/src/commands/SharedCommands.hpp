@@ -109,7 +109,7 @@ private:
 };
 
 // The commands several screens answer, each with one controller that asks the top screen and then
-// its targets in a fixed order (apps/docs/architecture/ui.md#shared-commands).
+// its targets in a fixed order (docs/architecture/ui.md#shared-commands).
 struct SharedCommands {
   explicit SharedCommands(const modules::ScreenStack& screens)
       : dialog{screens}, menu{screens}, quit{screens}, story{screens} {}

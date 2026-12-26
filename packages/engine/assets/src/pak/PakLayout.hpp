@@ -12,7 +12,7 @@
 #include <string_view>
 #include <vector>
 
-// The bytes of a .pak archive (apps/docs/formats/pak.md): its header, table of contents and names,
+// The bytes of a .pak archive (docs/formats/pak.md): its header, table of contents and names,
 // read and written.
 namespace dwe::assets::pak {
 

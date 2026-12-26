@@ -20,7 +20,7 @@
 namespace dwe::app {
 
 // A scripted run of the game (`dwe-game --autotest <route.yaml>`,
-// apps/docs/guides/vertical-slice.md): the steps of a route drive the real game through the same
+// docs/guides/vertical-slice.md): the steps of a route drive the real game through the same
 // events a player makes.
 
 enum class AutotestDevice : std::uint8_t { Keyboard, Gamepad, Mouse };
@@ -211,7 +211,7 @@ struct AutotestRoute {
   return start.walksWithMouse.value_or(device == AutotestDevice::Mouse);
 }
 
-// Reads a route (the format is in apps/docs/guides/vertical-slice.md). Errors name the line and
+// Reads a route (the format is in docs/guides/vertical-slice.md). Errors name the line and
 // column.
 core::Result<AutotestRoute> parseAutotestRoute(std::string_view yaml);
 

@@ -8,7 +8,7 @@
 
 namespace dwe::app {
 
-// The touch screen's controls (apps/docs/modules/engine/input_touch.md): the touch HUD, the
+// The touch screen's controls (docs/modules/engine/input_touch.md): the touch HUD, the
 // two-screen panel, the part of the window nothing covers, the device's motion and the minimap's
 // tap.
 struct TouchControls {

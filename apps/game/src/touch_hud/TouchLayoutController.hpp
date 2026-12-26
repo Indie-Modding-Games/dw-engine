@@ -14,7 +14,7 @@ namespace dwe::app {
 
 inline constexpr std::string_view TouchLayoutEditorDocument = "touch_layout_editor";
 
-// The touch controls' layout editor (apps/docs/modules/engine/input_touch.md#layout-editor): the
+// The touch controls' layout editor (docs/modules/engine/input_touch.md#layout-editor): the
 // console panel starts it, its own panel sizes, splits and resets, and Done keeps the layout.
 class TouchLayoutController {
 public:

@@ -1,4 +1,4 @@
-# Save messages shown to the player (apps/docs/architecture/save.md).
+# Save messages shown to the player (docs/architecture/save.md).
 autosaved: "Tersimpan otomatis"
 autosave_failed: "Simpan otomatis gagal"
 autosave_reason.map_change: "Ganti peta"
@@ -12,7 +12,7 @@ autosave_reason.key_item: "Item penting"
 autosave_reason.dangerous_area: "Sebelum area berbahaya"
 autosave_reason.story_progress: "Kemajuan cerita"
 autosave_reason.partner_reborn: "Partner terlahir kembali"
-# The title screen's slot lists and dialogs (apps/docs/architecture/save-and-load.md). {number} counts slots from 1.
+# The title screen's slot lists and dialogs (docs/architecture/save-and-load.md). {number} counts slots from 1.
 slots.title_new: "Pilih slot untuk petualangan barumu"
 slots.title_continue: "Pilih petualangan untuk dilanjutkan"
 slots.slot: "Slot {number}"
@@ -35,14 +35,14 @@ damaged_use_backup: "Save ini rusak. Muat salinan sebelumnya?"
 damaged_no_backup: "Save ini rusak dan tak punya salinan."
 too_new: "Save ini dari versi game yang lebih baru."
 pack_missing: "Simpanan ini memerlukan paket yang belum dipasang:"
-# A save in the game whose slot changed outside the game (apps/docs/architecture/save-and-load.md, 4).
+# A save in the game whose slot changed outside the game (docs/architecture/save-and-load.md, 4).
 home_damaged: "Save petualangan ini rusak. Timpa saja?"
 home_other: "Slot ini berisi petualangan lain. Timpa saja?"
 home_newer: "Slot ini berisi save dari versi game lebih baru. Tidak bisa ditimpa."
-# The sleep menu, once the partner slept (apps/docs/architecture/save-and-load.md, 3.6).
+# The sleep menu, once the partner slept (docs/architecture/save-and-load.md, 3.6).
 sleep: "Tidur"
 sleep_and_save: "Simpan lalu tidur"
-# The save machine (apps/docs/architecture/save-and-load.md, 3.7).
+# The save machine (docs/architecture/save-and-load.md, 3.7).
 # The first line of the notice for a partner below Rookie (main_menu.c: drawMainMenuStrings, view 19): its name, its
 # species and the start of the original's next line; the rest are the original's text.
 machine_in_training: "{name} {species} ada di"
@@ -55,17 +55,17 @@ machine_devolve: "Kembalikan {name} ke {species}? Ia kembali ke wujud sebelumnya
 machine_extras_intro: "Mesin ini kini bisa lebih dari sekadar menyimpan dan mendaftar."
 machine_extras_intro_devolve: "Mesin bisa mengembalikan {name} ke wujud sebelumnya, dengan status yang dulu dimilikinya. Teknik yang dipelajari tetap."
 machine_extras_intro_rite: "Mesin juga bisa melakukan ritual kembali: hidup {name} berakhir atas pilihanmu dan ia terlahir kembali sebagai telur."
-# Back to the title screen from the pause menu (apps/docs/architecture/save-and-load.md, 3.8).
+# Back to the title screen from the pause menu (docs/architecture/save-and-load.md, 3.8).
 to_title_confirm: "Yang belum disimpan akan hilang. Kembali ke layar judul?"
 # Quitting the game from the pause menu (3.8): "Yes" writes the save and closes the game; "No" keeps playing.
 quit_confirm: "Simpan game sebelum keluar?"
 # A co-op guest's game, which saves nothing but its partner and bag, taken home to its own slot
-# (apps/docs/architecture/multiplayer.md, "Saves in co-op"): the pause menu's save, and its quit, whose yes takes them
+# (docs/architecture/multiplayer.md, "Saves in co-op"): the pause menu's save, and its quit, whose yes takes them
 # home and closes the game, and its return to the title screen, whose yes takes them home first.
 coop_guest: "Tamu tidak menyimpan di sini: ini dunia milik host. Partner dan tasmu pulang ke save-mu sendiri."
 coop_guest_quit_confirm: "Partner dan tasmu pulang ke save-mu. Keluar dari game?"
 coop_guest_to_title_confirm: "Partner dan tasmu pulang ke save-mu. Tinggalkan dunia host ke layar judul?"
-# Erasing a save from the title screen (apps/docs/architecture/save-and-load.md). The dialog shows the save's file
+# Erasing a save from the title screen (docs/architecture/save-and-load.md). The dialog shows the save's file
 # name below.
 confirm_erase: "Hapus petualangan ini?"
 erase_failed: "Save tidak bisa dihapus."
@@ -82,6 +82,6 @@ saving: "Menyimpan"
 loading: "Memuat"
 # The save indicator when an autosave was skipped: the adventure has no slot and every slot holds another one.
 autosave_no_slot: "Tidak tersimpan otomatis: semua slot berisi petualangan lain. Simpan dari menu."
-# The save indicator when the loaded adventure was on a map of a pack that is not mounted (apps/docs/architecture/save-and-load.md).
+# The save indicator when the loaded adventure was on a map of a pack that is not mounted (docs/architecture/save-and-load.md).
 pack_map_gone: "Petualangan ini disimpan di peta dari paket yang tidak terpasang; dilanjutkan dari awal pulau."
 launcher_confirm: "Simpan game dan kembali ke peluncur?"

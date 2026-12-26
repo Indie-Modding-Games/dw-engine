@@ -11,7 +11,7 @@
 
 namespace dwe::app {
 
-// The options of the maps drawn in layers (apps/docs/formats/map-layers.md): their pieces, lamps
+// The options of the maps drawn in layers (docs/formats/map-layers.md): their pieces, lamps
 // and water move, and their planes slide apart as the camera moves. They change only the look.
 inline constexpr std::string_view LivingMapsSetting = "living_maps";
 inline constexpr std::string_view CameraDepthSetting = "camera_depth";

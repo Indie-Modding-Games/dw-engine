@@ -40,7 +40,7 @@ refuse.no_rink: "Здесь нет площадки для кубков по к�
 refuse.not_today: "Этот кубок сегодня не проводится."
 refuse.no_partner: "Некого записать: нет партнёра."
 refuse.not_admitted: "Извини, твой партнёр не подходит под правила этого кубка."
-# A medal's award conditions on its card (goal.<kind>, the kinds of apps/docs/modding/collections.md).
+# A medal's award conditions on its card (goal.<kind>, the kinds of docs/modding/collections.md).
 goal.moves_learned: "Изучено приёмов"
 goal.species_raised: "Выращено форм"
 goal.cards_held: "Собрано карт"

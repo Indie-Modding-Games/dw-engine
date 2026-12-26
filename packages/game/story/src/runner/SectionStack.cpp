@@ -67,7 +67,7 @@ core::Result<void> SectionStack::returnFromTop() {
   if (sections_.empty()) {
     // A jump_return with an empty stack reads outside the original's script stack (script_interp.c:
     // scriptInstruction10to27), so it is an error rather than a rule
-    // (apps/docs/architecture/story-interpreter.md, Q11).
+    // (docs/architecture/story-interpreter.md, Q11).
     return core::fail(
         messages::formatMessage(messages::ReturnWithNothing, top.ref.script, top.ref.section));
   }

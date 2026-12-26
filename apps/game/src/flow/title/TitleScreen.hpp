@@ -17,7 +17,7 @@
 namespace dwe::app {
 
 // The title screen with no game: the main menu (TitleMenu), the slot lists and their dialogs
-// (TitleSlots), shown and hidden by the game as SaveFlow decides (apps/docs/architecture/
+// (TitleSlots), shown and hidden by the game as SaveFlow decides (docs/architecture/
 // save-and-load.md, 3.4 and 3.5), and a new game's questions (TitleNewGame). TitleController
 // routes the title documents' commands to these parts.
 class TitleScreen {

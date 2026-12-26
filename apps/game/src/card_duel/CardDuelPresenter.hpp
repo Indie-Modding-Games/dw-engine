@@ -11,7 +11,7 @@ namespace dwe::app {
 
 inline constexpr std::string_view CardDuelRevision = "card_duel.revision";
 
-// The card_duel document's settings (card_duel.*; apps/docs/modules/game/card_duel.md): the view,
+// The card_duel document's settings (card_duel.*; docs/modules/game/card_duel.md): the view,
 // the board seen from the player's side, the hand with what each card can do, the stage of the
 // turn and its button, the page shown, the question, the menu, the card panel and the deck view.
 [[nodiscard]] screens::ScreenSettings cardDuelSettings(const CardDuelTable& table,

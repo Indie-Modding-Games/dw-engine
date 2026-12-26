@@ -8,7 +8,7 @@
 
 #include "partner_fixture.hpp"
 
-// apps/docs/reference/care.md, "Felicidad y disciplina" and "Cansancio": one test per rule.
+// docs/reference/care.md, "Felicidad y disciplina" and "Cansancio": one test per rule.
 namespace dwe::game::partner {
 
 namespace {

@@ -1,4 +1,4 @@
-"""The shape of a Python source (apps/docs/architecture/modules.md#limits): its functions with their length, nesting
+"""The shape of a Python source (docs/architecture/modules.md#limits): its functions with their length, nesting
 and cognitive complexity, and its classes with their members, the same measures cpp_shape.py takes of C++.
 """
 

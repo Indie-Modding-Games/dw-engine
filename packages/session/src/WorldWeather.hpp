@@ -27,7 +27,7 @@ struct WorldWeatherDesc {
   const WeatherSeed* seed = nullptr;
 };
 
-// The weather the rules read (apps/docs/modules/game/weather.md, «Weather effects»): the same pure
+// The weather the rules read (docs/modules/game/weather.md, «Weather effects»): the same pure
 // roll the field draws (game::weather::weatherAtHour from the playthrough's seed, the map's area
 // and the game hour), seen from the session, and the ruleset's weather_effects section. With the
 // weather_effects option off, or on a map without weather, every question answers None.

@@ -39,7 +39,7 @@ enum class ArgumentKind : std::uint8_t {
 // The instruction set a script is decoded with. Original is the interpreter of the disc. Extended
 // adds what some patched interpreters run on top of it: 16-bit species and map numbers, wide
 // registers, items laid once a day, an IF test of a wide register, and text that stores a plain
-// letter, digit or common punctuation mark as its one ASCII byte (apps/docs/formats/scripts.md).
+// letter, digit or common punctuation mark as its one ASCII byte (docs/formats/scripts.md).
 enum class ScriptDialect : std::uint8_t { Original, Extended };
 
 struct Argument {

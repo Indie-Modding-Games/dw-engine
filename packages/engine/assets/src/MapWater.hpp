@@ -10,7 +10,7 @@
 namespace dwe::assets {
 
 // The living water of a map in layers (`water` in its layers.yaml,
-// apps/docs/formats/map-layers.md). Its lengths are units of half a character; its places are
+// docs/formats/map-layers.md). Its lengths are units of half a character; its places are
 // background pixels.
 inline constexpr float WaterUnit = 175.0F;
 

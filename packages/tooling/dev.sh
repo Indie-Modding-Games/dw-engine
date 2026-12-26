@@ -43,7 +43,7 @@ unknown_main_checkout_message="dev.sh: cook-content cannot find the main checkou
 cannot tell which folders are protected"
 missing_dwx_message="dev.sh: cook-content needs a Linux build of dwx; build the preset first"
 # check-gate: the tip's check with the scope of clang-tidy and the reuse of the cook decided by
-# packages/tooling/gate/gate_tool.py (apps/docs/guides/gate.md). Its state (the markers of full
+# packages/tooling/gate/gate_tool.py (docs/guides/gate.md). Its state (the markers of full
 # clang-tidy runs and the cache of cooks) is shared by every worktree, in the repository's git
 # folder unless DWE_GATE_STATE_DIR says otherwise.
 gate_tool="$root/packages/tooling/gate/gate_tool.py"
@@ -93,7 +93,7 @@ Usage: packages/tooling/dev.sh <command> [args]
                       ones changed since the commit; and the limits of the code added or moved
                       (in the index with --staged); except with --staged, it also checks the
                       feature map, the duplicate code, whose new clones since the commit fail
-                      (apps/docs/architecture/modules.md)
+                      (https://docs.project-folder.com/architecture/modules)
   setup-hooks         Check the publication policy (the commit and its message) and run the
                       formatters and linters on every commit: git's hooks folder becomes $hooks_dir
   tidy [args]         Run clang-tidy on the sources in parallel, passing it args (needs a configure,
@@ -456,7 +456,7 @@ format_staged() {
   git -C "$root" --literal-pathspecs add -- "${files[@]}"
 }
 
-# The checks of apps/docs/architecture/modules.md that read the whole repository, on the host (they
+# The checks of docs/architecture/modules.md that read the whole repository, on the host (they
 # ask git): the feature map, the duplicate code, whose new clones since the commit given fail, and
 # the limits (packages/tooling/ci/arch_limits.py): errors in the files changed since the commit;
 # without a commit, every limit over the whole tree, each one an error. The UI contract's ids
@@ -815,7 +815,7 @@ check_full_tip() {
   step tidy --forbid 'warning:|error:' env DWE_NICE=10 "$self" tidy --warnings-as-errors='*' \
     || status=1
   wait "$test_pid" || status=1
-  # The routes on a cooked pack run on its output (apps/docs/guides/vertical-slice.md), cooked from
+  # The routes on a cooked pack run on its output (docs/guides/vertical-slice.md), cooked from
   # scratch so nothing of an earlier cook can hide a regression.
   if [[ -n "${DWE_CONTENT:-}" ]] && builds_for_linux "$preset"; then
     rm -rf "$gate_cooked_dir"

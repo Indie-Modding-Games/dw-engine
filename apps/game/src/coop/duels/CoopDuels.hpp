@@ -29,7 +29,7 @@ class PlaySession;
 inline constexpr std::string_view CoopDuelDocument = "coop_duel";
 inline constexpr std::string_view CoopDuelRevisionSetting = "coop_duel.revision";
 
-// The friendly duels of a played co-op game (#458; apps/docs/architecture/coop-combat.md, "Friendly
+// The friendly duels of a played co-op game (#458; docs/architecture/coop-combat.md, "Friendly
 // duels"). On the host it runs the broker (game::coop::DuelBroker) for the whole session, starts
 // each accepted duel's battle through HostBattles and tells the broker how it ended; on a guest
 // only the guest's side. A player's own game judges whether that player can duel now: the

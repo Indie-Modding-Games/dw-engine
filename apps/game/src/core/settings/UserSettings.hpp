@@ -23,7 +23,7 @@ struct UiSettings {
   // chosen yet.
   std::optional<std::string> uiSkin = std::nullopt;
   // The UI addon on (ui_addon: the id of a whole UI under ui/addons, default for the game's own);
-  // the game's own when not chosen yet (apps/docs/modding/ui-addons.md).
+  // the game's own when not chosen yet (docs/modding/ui-addons.md).
   std::optional<std::string> uiAddon = std::nullopt;
   // Whether the UI plugins are on (ui_plugins: true, false); on when not chosen yet.
   std::optional<bool> uiPlugins = std::nullopt;
@@ -128,7 +128,7 @@ struct HudSettings {
   std::optional<bool> favoriteFood = std::nullopt;
 };
 
-// The quality of life options (apps/docs/guides/quality-of-life.md): shortcuts to what the game
+// The quality of life options (docs/guides/quality-of-life.md): shortcuts to what the game
 // already knows, each on when not chosen yet.
 struct QualityOfLifeSettings {
   // The care menu (care_menu: true, false; care/field/CareMenu.hpp): the C key's list of the
@@ -377,7 +377,7 @@ struct AppSettings {
   std::optional<bool> launcherAutoStart = std::nullopt;
   std::optional<bool> launcherDownloadOnNotice = std::nullopt;
   // The launcher's phone options
-  // (apps/docs/architecture/android.md#the-launchers-choices-in-settingsyaml).
+  // (docs/architecture/android.md#the-launchers-choices-in-settingsyaml).
   std::optional<int> fpsLimit = std::nullopt;
   std::optional<bool> lowPower = std::nullopt;
   std::optional<int> refreshRate = std::nullopt;

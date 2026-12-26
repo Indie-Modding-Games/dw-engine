@@ -1,4 +1,4 @@
-// The synthetic example mod of packages/testing/mods/example_mod (apps/docs/modules/tests/mods.md)
+// The synthetic example mod of packages/testing/mods/example_mod (docs/modules/tests/mods.md)
 // over a stand-in base pack: it adds a Digimon and a map by id, and the engine uses them with no
 // code of their own. With the sample species of packages/content/examples/species installed too, a
 // partner evolves into it from the base rookie, and its save still loads once it is removed.

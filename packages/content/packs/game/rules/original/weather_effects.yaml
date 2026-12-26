@@ -1,5 +1,5 @@
 # What the field's weather changes in play (an engine improvement: the original has no weather), while the
-# weather_effects option is on. Format: apps/docs/modules/game/weather.md, «Weather effects».
+# weather_effects option is on. Format: docs/modules/game/weather.md, «Weather effects».
 
 # Field battles: the damage of each specialty's techniques, in percent, both sides alike. Mild on purpose: a
 # weather tips a close fight, it never decides one.

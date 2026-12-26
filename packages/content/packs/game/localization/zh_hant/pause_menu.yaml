@@ -64,7 +64,7 @@ refresh_rate.60: "60 Hz"
 refresh_rate.120: "120 Hz"
 vsync: "垂直同步"
 ui_skin: "介面風格"
-# The whole interface: the game's own or one under ui/addons (apps/docs/modding/ui-addons.md).
+# The whole interface: the game's own or one under ui/addons (docs/modding/ui-addons.md).
 ui_addon: "介面"
 ui_addon.default: "遊戲內建"
 ui_addon.safe: "遊戲內建（安全模式）"
@@ -218,7 +218,7 @@ card_list: "卡片清單"
 # The City tab (a dwe addition): who already lives in the city and who is missing, with their prosperity points.
 city_prosperity: "繁榮度"
 city_residents: "居民"
-# The field's graphics improvements (engine options; apps/docs/architecture/render.md).
+# The field's graphics improvements (engine options; docs/architecture/render.md).
 shadows: "陰影"
 shadows.sun: "陽光"
 shadows.round: "圓形"
@@ -256,7 +256,7 @@ frame_limit.30: "30 fps"
 enhanced_lighting: "強化光照"
 vivid_colors: "鮮豔色彩"
 
-# The tabbed options page (apps/docs/modules/apps/game.md, «In-game options»). The tabs share the box's top row: short
+# The tabbed options page (docs/modules/apps/game.md, «In-game options»). The tabs share the box's top row: short
 # names.
 tab.game: "遊戲"
 tab.graphics: "圖形"
@@ -266,7 +266,7 @@ tab.interface: "介面"
 # or behaves as it.
 tag.improvement: "改進"
 tag.original: "同原版"
-# The tag and help of an option the game's variant fixes (apps/docs/architecture/game-variants.md).
+# The tag and help of an option the game's variant fixes (docs/architecture/game-variants.md).
 tag.locked: "{variant}中固定"
 tag.host: "由主持人決定"
 help.locked: "{variant}在本局遊戲中保持原版的這項設定。要更改，請用Folder模式開始新遊戲。"

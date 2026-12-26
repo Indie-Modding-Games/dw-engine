@@ -1,5 +1,5 @@
 -- Freezeland's two traders also sell card packs (script 128, sections 0x05 and 0x06), an engine
--- addition (game/card_market; apps/docs/modules/game/card_market.md): each asks whether to trade or
+-- addition (game/card_market; docs/modules/game/card_market.md): each asks whether to trade or
 -- to see the packs.
 local story <const> = story
 local ENDED <const> = story.ENDED

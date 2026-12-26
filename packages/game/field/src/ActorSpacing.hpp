@@ -22,7 +22,7 @@ class Field;
 [[nodiscard]] bool bodiesOverlap(const GroundSquare& a, const GroundSquare& b);
 
 // Where the characters stand against each other: the release rule after something held them,
-// placements and the overlap watch (apps/docs/modules/game/field.md, "Posiciones").
+// placements and the overlap watch (docs/modules/game/field.md, "Posiciones").
 class ActorSpacing {
 public:
   ActorSpacing(Field& field, FieldBodies& bodies);

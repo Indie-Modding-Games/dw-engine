@@ -1,4 +1,4 @@
-# The notice that the game draws without a graphics card (ui/software_notice, apps/docs/architecture/software-mode.md).
+# The notice that the game draws without a graphics card (ui/software_notice, docs/architecture/software-mode.md).
 title: "在沒有顯示卡的情況下遊玩"
 body: "遊戲正在用處理器繪圖，可能會跑得比較慢。畫質會自動調整；也可以在選項 > 圖形中更改。"
 fix: "要修正這個問題，請從製造商網站安裝或更新顯示卡驅動程式。"

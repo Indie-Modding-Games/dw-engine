@@ -74,7 +74,7 @@ void SessionWorldClock::tickHeldPlayer(double realSeconds) {
 ClockStep SessionWorldClock::advance(double realSeconds) {
   // The field stops game time during a map change (tamer.c: stopGameTime); without a field it
   // always runs. In co-op a training course holds its player only: the world's clock runs on
-  // (apps/docs/architecture/coop-training.md). On the co-op host a script of its own holds only its
+  // (docs/architecture/coop-training.md). On the co-op host a script of its own holds only its
   // player: the world's clock runs on for the others while its partner stands (T7); a guest's
   // clock follows the world's through its own talk the same way.
   SessionState& state = *parts_->state;

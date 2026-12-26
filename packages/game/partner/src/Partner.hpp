@@ -18,7 +18,7 @@
 namespace dwe::game::partner {
 
 // The partner: its state and the care, life and training rules that change it
-// (apps/docs/reference/care.md). Time comes from ruleset::GameClock: tick runs the care rules on
+// (docs/reference/care.md). Time comes from ruleset::GameClock: tick runs the care rules on
 // every frame the clock crossed, so a fast-forward of days does the same as playing them. Commands
 // come from the player (feed, scold, sleep...) and from the session (battles, time skips,
 // evolution) through the part they belong to (hunger(), rest(), activities()...); a new or a loaded

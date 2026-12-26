@@ -18,7 +18,7 @@ struct BackendPack {
 };
 
 // What ui::createUi makes a backend of dwe_ui_backend.h with: ui::Backend over the C table its
-// entry point hands out (apps/docs/architecture/modules.md#c-header). The facets' calls go to the
+// entry point hands out (docs/architecture/modules.md#c-header). The facets' calls go to the
 // table where the ABI has them, the settings live in dwe (the host's contract table answers the
 // backend). A backend that hands out the documents extension (dwe_ui_documents.h) gets every call
 // of ui::Backend through it; without, what the core table lacks (documents by name, the

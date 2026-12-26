@@ -14,7 +14,7 @@
 #include "extractor.hpp"
 
 // A drive file of the card game's disc (B.DRV, P.DRV) with its file system read
-// (apps/docs/formats/card-duel.md#drives-drv).
+// (docs/formats/card-duel.md#drives-drv).
 namespace dwe::dwx::duel_drive {
 
 struct OpenDrive {

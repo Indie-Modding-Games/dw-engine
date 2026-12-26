@@ -24,7 +24,7 @@ files["packages/content/packs/*/ui/**/*.lua"] = {
   },
 }
 
--- The example addons (packages/content/examples/ui-addons/, apps/docs/modding/ui-addons.md): documents like the packs',
+-- The example addons (packages/content/examples/ui-addons/, docs/modding/ui-addons.md): documents like the packs',
 -- with the UI API only, none of the game's helper scripts.
 files["packages/content/examples/ui-addons/**/*.lua"] = {
   allow_defined_top = true,
@@ -37,7 +37,7 @@ files["packages/content/examples/ui-addons/**/*.lua"] = {
 
 -- The UI API's adapters (ui/api/*.lua), which the engine runs once in the globals every document
 -- copies, before any document; while they load, event_source(setting, event) says which settings
--- fire which event (apps/docs/modding/ui-api.md).
+-- fire which event (docs/modding/ui-api.md).
 files["packages/content/packs/*/ui/api/*.lua"] = {
   read_globals = { "event_source" },
   globals = {
@@ -54,7 +54,7 @@ files["apps/game/scripts/main.lua"] = {
   globals = { "tick", "marker" },
 }
 
--- Story patches: the story loader gives each patch the `story` API (apps/docs/reference/shop-job.md).
+-- Story patches: the story loader gives each patch the `story` API (docs/reference/shop-job.md).
 files["packages/content/packs/*/story/patches/*.lua"] = {
   read_globals = { "story" },
 }

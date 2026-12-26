@@ -49,24 +49,9 @@ TEST_CASE("an entry is found by its screen, its kind and a name it covers") {
   CHECK(findContractEntry(Contract, "pause_menu", UiContractKind::Command, "open_menu") == nullptr);
 }
 
-TEST_CASE("the reference lists each screen's entries under the API's version") {
+TEST_CASE("the JSON list has the entries under the API's version") {
   const std::string version = std::format("{}.{}.{}", CurrentUiApiVersion.major,
                                           CurrentUiApiVersion.minor, CurrentUiApiVersion.patch);
-  const std::string markdown = contractMarkdown(Contract);
-  CHECK(markdown.contains(std::format("**{}**", version)));
-  CHECK(markdown.contains("### `hud`"));
-  CHECK(markdown.contains("| `open_menu` | command | — | Opens the menu. |"));
-  CHECK(markdown.find("### `hud`") < markdown.find("### `pause_menu`"));
-
-  // A placeholder outside a code span is text, not an HTML tag the docs site would choke on.
-  constexpr std::array Placeholders{
-      UiContractEntry{.screen = "hud",
-                      .kind = UiContractKind::Command,
-                      .name = "pick",
-                      .summary = "Goes to pick:<row>; `a<b>` stays code."},
-  };
-  CHECK(contractMarkdown(Placeholders).contains("Goes to pick:&lt;row&gt;; `a<b>` stays code."));
-
   const std::string json = contractJson(Contract);
   CHECK(json.contains(std::format(R"("version": "{}")", version)));
   CHECK(json.contains(R"("summary": "A meter's \"value\".")"));

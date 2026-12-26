@@ -15,7 +15,7 @@ android_home="${ANDROID_HOME:?set ANDROID_HOME to the Android SDK}"
 
 [[ -n "${DWE_ANDROID_KEYSTORE:-}" && -n "${DWE_ANDROID_KEYSTORE_PASSWORD:-}" ]] || {
   echo "Set secrets.DWE_ANDROID_KEYSTORE and secrets.DWE_ANDROID_KEYSTORE_PASSWORD first" \
-    "(apps/docs/architecture/android.md)" >&2
+    "(https://docs.project-folder.com/architecture/android)" >&2
   exit 1
 }
 work="$(mktemp -d)"

@@ -11,7 +11,7 @@
 
 namespace dwe::screens {
 
-// The partner menu's traits page (apps/docs/architecture/rulesets.md, «Traits»): shown only when
+// The partner menu's traits page (docs/architecture/rulesets.md, «Traits»): shown only when
 // the ruleset has traits; one entry per trait in force, its name and description from the text
 // keys trait_names.<id> and trait_descs.<id>, and the form it comes from.
 inline constexpr std::string_view PartnerTraitsOnSetting = "partner.traits.on";

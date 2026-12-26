@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The duplicate code check: token-level clones in the C++, Lua, Rust and TypeScript sources
-(apps/docs/architecture/modules.md#duplication).
+(docs/architecture/modules.md#duplication).
 
     clone_check.py [--since <commit>] [--top N]
 
@@ -25,7 +25,7 @@ from pathlib import Path
 DOC = "https://docs.project-folder.com/architecture/modules#duplication"
 MIN_TOKENS = 50
 SOURCES = ("*.cpp", "*.hpp", "*.h", "*.lua", "*.rs", "*.ts", "*.tsx")
-NOT_CHECKED = ("vendors/", "content/story/", "apps/docs/")
+NOT_CHECKED = ("vendors/", "content/story/")
 CPP = (".cpp", ".hpp", ".h")
 ACCESS = ("public", "protected", "private")
 LINE_COMMENT = {".lua": "--", ".rs": "//", ".ts": "//", ".tsx": "//"}

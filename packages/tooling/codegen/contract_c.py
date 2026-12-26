@@ -1,4 +1,4 @@
-"""The UI contract as C data (apps/docs/modding/ui-api.md#ids-and-tiers): numeric keys, plain values and one descriptor
+"""The UI contract as C data (docs/modding/ui-api.md#ids-and-tiers): numeric keys, plain values and one descriptor
 per entry, for any UI backend and for the T0 profile (DWE_UI_PROFILE_PS1: packed descriptors, no names, only the
 entries tagged T0). Written by ui_contract.py cpp next to CommandId.hpp.
 """

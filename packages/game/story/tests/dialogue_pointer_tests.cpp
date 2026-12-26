@@ -1,6 +1,6 @@
 // The textbox selection and the engine's pointer (the original has none): a click on an option
 // picks it, and the pointer moving onto an option takes the cursor there without a sound
-// (apps/docs/modules/game/story.md, "The pointer in dialogues").
+// (docs/modules/game/story.md, "The pointer in dialogues").
 
 #include <StoryDialogue.hpp>
 #include <StoryPorts.hpp>

@@ -9,7 +9,7 @@
 #include <string_view>
 #include <vector>
 
-// Player level perks (apps/docs/architecture/rulesets.md, «Player level perks»): the optional
+// Player level perks (docs/architecture/rulesets.md, «Player level perks»): the optional
 // `tamer_perks` section lists, per player level, knobs that change a few systems. The value in
 // force for a knob is the one of the highest listed level at most the player's that sets it.
 namespace dwe::ruleset {

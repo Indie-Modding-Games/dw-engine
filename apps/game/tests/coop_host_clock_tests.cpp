@@ -1,4 +1,4 @@
-// The world's clock while the co-op host is held (apps/docs/architecture/coop-training.md T7, T9).
+// The world's clock while the co-op host is held (docs/architecture/coop-training.md T7, T9).
 #include <Field.hpp>
 #include <GameSession.hpp>
 #include <SaveStorage.hpp>

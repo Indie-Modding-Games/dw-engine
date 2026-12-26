@@ -145,7 +145,7 @@ core::Result<void> Renderer::updateTexture(TextureId texture, const rhi::Rect& r
 core::Result<TextureId> Renderer::queueTexture(rhi::Extent extent,
                                                std::span<const std::byte> pixels, bool mipmapped) {
   // Queued while recording, it would be sampled before its initialization
-  // (apps/docs/modules/engine/render.md).
+  // (docs/modules/engine/render.md).
   if (parts_->recording) {
     return createTexture(extent, pixels, mipmapped);
   }

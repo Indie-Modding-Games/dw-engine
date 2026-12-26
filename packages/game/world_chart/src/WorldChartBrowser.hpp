@@ -28,7 +28,7 @@ struct Selection {
 inline constexpr float HomeZoom = 2.6F;
 
 // Going over the map: what a click, a key or a button does to the camera and the selection
-// (apps/docs/modules/game/world_chart.md «Going over the map»). The visit must outlive it.
+// (docs/modules/game/world_chart.md «Going over the map»). The visit must outlive it.
 class Browser {
 public:
   Browser(const Visit& visit, const Frame& frame);

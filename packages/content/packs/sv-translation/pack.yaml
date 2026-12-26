@@ -7,9 +7,9 @@ name:
   es: "Traducción al sueco"
   sv: "Svensk översättning"
 description:
-  en: "The team's own translation of the original's texts into Swedish, as a delta over text/en of the base pack: only the Swedish, with the keys of text/en. See apps/docs/guides/translate.md."
-  es: "Traducción propia del equipo de los textos del original al sueco, como delta sobre text/en del paquete base: solo el sueco, con las claves de text/en. Ver apps/docs/guides/translate.md."
-  sv: "Teamets egen översättning av originalets texter till svenska, som ett tillägg ovanpå text/en i baspaketet: bara svenskan, med nycklarna från text/en. Se apps/docs/guides/translate.md."
+  en: "The team's own translation of the original's texts into Swedish, as a delta over text/en of the base pack: only the Swedish, with the keys of text/en. See https://docs.project-folder.com/guides/translate."
+  es: "Traducción propia del equipo de los textos del original al sueco, como delta sobre text/en del paquete base: solo el sueco, con las claves de text/en. Ver https://docs.project-folder.com/guides/translate."
+  sv: "Teamets egen översättning av originalets texter till svenska, som ett tillägg ovanpå text/en i baspaketet: bara svenskan, med nycklarna från text/en. Se https://docs.project-folder.com/guides/translate."
 dependencies:
   - id: base
     min_version: 0.1.0

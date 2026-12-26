@@ -1,4 +1,4 @@
-// field/weather_shelters.yaml (apps/docs/modules/game/weather.md, «Presentation»).
+// field/weather_shelters.yaml (docs/modules/game/weather.md, «Presentation»).
 
 #include <CoreYaml.hpp>
 #include <JsonSchema.hpp>

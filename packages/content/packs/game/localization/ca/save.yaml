@@ -1,4 +1,4 @@
-# Save messages shown to the player (apps/docs/architecture/save.md).
+# Save messages shown to the player (docs/architecture/save.md).
 autosaved: "Desat automàtic"
 autosave_failed: "Ha fallat el desat automàtic"
 autosave_reason.map_change: "Canvi de mapa"
@@ -12,7 +12,7 @@ autosave_reason.key_item: "Objecte clau"
 autosave_reason.dangerous_area: "Abans d'una zona perillosa"
 autosave_reason.story_progress: "Avenç de la història"
 autosave_reason.partner_reborn: "El company ha renascut"
-# The title screen's slot lists and dialogs (apps/docs/architecture/save-and-load.md). {number} counts slots from 1.
+# The title screen's slot lists and dialogs (docs/architecture/save-and-load.md). {number} counts slots from 1.
 slots.title_new: "Tria una ranura per a la teva nova aventura"
 slots.title_continue: "Tria l'aventura que vols continuar"
 slots.slot: "Ranura {number}"
@@ -35,14 +35,14 @@ damaged_use_backup: "Aquesta partida està danyada. Vols carregar la còpia ante
 damaged_no_backup: "Aquesta partida està danyada i no té còpia."
 too_new: "Aquesta partida és d'una versió més nova del joc."
 pack_missing: "Aquesta partida necessita un paquet que no està instal·lat:"
-# A save in the game whose slot changed outside the game (apps/docs/architecture/save-and-load.md, 4).
+# A save in the game whose slot changed outside the game (docs/architecture/save-and-load.md, 4).
 home_damaged: "La partida d'aquesta aventura està danyada. Vols desar-hi a sobre?"
 home_other: "Aquesta ranura té una altra aventura. Vols desar-hi a sobre?"
 home_newer: "Aquesta ranura té una partida d'una versió més nova del joc. No s'hi pot desar a sobre."
-# The sleep menu, once the partner slept (apps/docs/architecture/save-and-load.md, 3.6).
+# The sleep menu, once the partner slept (docs/architecture/save-and-load.md, 3.6).
 sleep: "Dormir"
 sleep_and_save: "Desar i dormir"
-# The save machine (apps/docs/architecture/save-and-load.md, 3.7).
+# The save machine (docs/architecture/save-and-load.md, 3.7).
 # The first line of the notice for a partner below Rookie (main_menu.c: drawMainMenuStrings, view 19): its name, its
 # species and the start of the original's next line; the rest are the original's text.
 machine_in_training: "{name} {species} és a"
@@ -55,17 +55,17 @@ machine_devolve: "Vols tornar {name} a {species}? Torna a la forma anterior i ca
 machine_extras_intro: "Ara aquesta màquina pot fer més coses que desar i registrar."
 machine_extras_intro_devolve: "Pot tornar {name} a la forma anterior, amb els atributs que tenia en aquella forma. Les tècniques apreses es queden."
 machine_extras_intro_rite: "També pot fer el ritu del retorn: la vida de {name} s'acaba per voluntat pròpia i renaix com a ou."
-# Back to the title screen from the pause menu (apps/docs/architecture/save-and-load.md, 3.8).
+# Back to the title screen from the pause menu (docs/architecture/save-and-load.md, 3.8).
 to_title_confirm: "Es perdrà tot el que no hagis desat. Vols tornar a la pantalla de títol?"
 # Quitting the game from the pause menu (3.8): "Yes" writes the save and closes the game; "No" keeps playing.
 quit_confirm: "Vols desar la partida abans de sortir?"
 # A co-op guest's game, which saves nothing but its partner and bag, taken home to its own slot
-# (apps/docs/architecture/multiplayer.md, "Saves in co-op"): the pause menu's save, and its quit, whose yes takes them
+# (docs/architecture/multiplayer.md, "Saves in co-op"): the pause menu's save, and its quit, whose yes takes them
 # home and closes the game, and its return to the title screen, whose yes takes them home first.
 coop_guest: "Els convidats no desen aquí: aquest és el món de l'amfitrió. El teu company i la teva bossa tornen sols a la teva partida."
 coop_guest_quit_confirm: "El teu company i la teva bossa tornen a la teva partida. Vols sortir del joc?"
 coop_guest_to_title_confirm: "El teu company i la teva bossa tornen a la teva partida. Vols deixar el món de l'amfitrió i tornar a la pantalla de títol?"
-# Erasing a save from the title screen (apps/docs/architecture/save-and-load.md). The dialog shows the save's file
+# Erasing a save from the title screen (docs/architecture/save-and-load.md). The dialog shows the save's file
 # name below.
 confirm_erase: "Vols esborrar aquesta aventura?"
 erase_failed: "No s'ha pogut esborrar la partida."
@@ -82,6 +82,6 @@ saving: "Desant"
 loading: "Carregant"
 # The save indicator when an autosave was skipped: the adventure has no slot and every slot holds another one.
 autosave_no_slot: "Sense desat automàtic: totes les ranures tenen una altra aventura. Desa des del menú."
-# The save indicator when the loaded adventure was on a map of a pack that is not mounted (apps/docs/architecture/save-and-load.md).
+# The save indicator when the loaded adventure was on a map of a pack that is not mounted (docs/architecture/save-and-load.md).
 pack_map_gone: "Aquesta aventura es va desar en un mapa d'un paquet que no està muntat; continua des de l'inici de l'illa."
 launcher_confirm: "Vols desar la partida i tornar al llançador?"

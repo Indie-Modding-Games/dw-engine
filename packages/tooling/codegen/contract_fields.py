@@ -1,4 +1,4 @@
-"""The typed fields of a UI contract entry (apps/docs/modding/ui-api.md#ids-and-tiers): what a numeric key and a plain
+"""The typed fields of a UI contract entry (docs/modding/ui-api.md#ids-and-tiers): what a numeric key and a plain
 value need beside the name. Every field is optional; read_fields fills in the defaults, so an entry without them stays
 valid.
 """

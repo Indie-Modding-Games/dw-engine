@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Stream effects",
-  "description": "stream/effects.yaml: what a stream's viewers vote on or pay for (apps/game: stream/stream_effects.hpp; apps/docs/modules/apps/game.md, «Stream effects»).",
+  "description": "stream/effects.yaml: what a stream's viewers vote on or pay for (apps/game: stream/stream_effects.hpp; docs/modules/apps/game.md, «Stream effects»).",
   "type": "object",
   "required": ["effects"],
   "additionalProperties": false,

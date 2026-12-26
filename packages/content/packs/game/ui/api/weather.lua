@@ -1,5 +1,5 @@
--- The UI API's weather (apps/docs/modding/ui-api.md, namespace weather): the weather the rules read
--- (the weather_effects option; apps/docs/modules/game/weather.md, «Weather effects»), as the game
+-- The UI API's weather (docs/modding/ui-api.md, namespace weather): the weather the rules read
+-- (the weather_effects option; docs/modules/game/weather.md, «Weather effects»), as the game
 -- publishes it. Every function returns a fresh table; changing it changes nothing in the game.
 
 weather = {}

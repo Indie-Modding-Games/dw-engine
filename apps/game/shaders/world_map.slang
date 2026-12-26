@@ -1,4 +1,4 @@
-// The world map's own drawing (apps/game WorldMapDrawer; apps/docs/modules/apps/game.md, «World map»): the sea, the
+// The world map's own drawing (apps/game WorldMapDrawer; docs/modules/apps/game.md, «World map»): the sea, the
 // chart's pictures, the mist, and the roads, outlines and points as shapes with smooth edges. One draw holds them all,
 // in order; the vertex's kind says how its pixels are made. Colours are the 0-1 sRGB-encoded ones of the target.
 import dwe.bindless;

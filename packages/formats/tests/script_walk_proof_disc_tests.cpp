@@ -26,7 +26,7 @@
 // "165,166-221"), so that the proof runs in chunks; DWE_WALK_PROOF_LONG to give each script the
 // long budget. A script whose full walk does not finish within the budget is proven by the
 // fallback: the walks that summarize later (FallbackRoutineWalks) give what the summarized walk
-// gives. apps/docs/architecture/script-warps.md has the results. The test that the walk the
+// gives. docs/architecture/script-warps.md has the results. The test that the walk the
 // extraction makes ends within a budget on every script, part of the gate, is in
 // ScriptExtractionWalkDiscTests.cpp.
 

@@ -17,7 +17,7 @@
 namespace dwe::app {
 
 // The game's debug control channel (`dwe-game --control <socket>`,
-// apps/docs/guides/remote-control.md): a tool outside the game (an MCP server, a test) sends a JSON
+// docs/guides/remote-control.md): a tool outside the game (an MCP server, a test) sends a JSON
 // request per line and gets a JSON reply per line. It reads the state as the state trace writes it,
 // presses keys tick by tick, pauses the logic and advances it a number of ticks, places characters,
 // starts battles, loads a save or a map and takes screenshots. For a map editor it also lists the

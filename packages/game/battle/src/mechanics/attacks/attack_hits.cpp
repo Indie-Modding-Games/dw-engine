@@ -26,7 +26,7 @@ std::optional<std::array<std::int32_t, 3>> touchOf(const EffectLanding& landing)
   return std::array{landing.touch->x, landing.touch->y, landing.touch->z};
 }
 
-// In co-op every partner still standing (apps/docs/architecture/coop-combat.md §4.2).
+// In co-op every partner still standing (docs/architecture/coop-combat.md §4.2).
 std::vector<FighterId> standingPartners(const BattleState& state) {
   if (state.allies.empty()) {
     return {PartnerId};

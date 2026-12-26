@@ -9,7 +9,7 @@ namespace dwe::session {
 
 struct SessionParts;
 
-// Co-op (apps/docs/architecture/coop-training.md): how far the partner has lived past the world's
+// Co-op (docs/architecture/coop-training.md): how far the partner has lived past the world's
 // clock. A training course takes its partner's next hour, which the partner does not live again on
 // the world's clock (the lead, "Robust sessions" in coop-training.md); a guest's own night does the
 // same. Outside co-op there is no lead.

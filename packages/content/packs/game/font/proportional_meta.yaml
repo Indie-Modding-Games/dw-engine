@@ -1,5 +1,5 @@
 # Written by packages/tooling/art/make_proportional_font.py from packages/tooling/art/proportional_font/:
-# edit the sources and run it again. The original skin's proportional font (apps/docs/architecture/ui.md).
+# edit the sources and run it again. The original skin's proportional font (docs/architecture/ui.md).
 cell_width: 12
 cell_height: 11
 columns: 16

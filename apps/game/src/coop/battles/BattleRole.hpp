@@ -16,7 +16,7 @@ namespace dwe::app {
 
 class PlaySession;
 
-// The two parts a game plays in the co-op battles (apps/docs/architecture/coop-combat.md): it
+// The two parts a game plays in the co-op battles (docs/architecture/coop-combat.md): it
 // runs them (HostBattles: the host, a map's lead, or a game alone) or follows the battles another
 // game runs (GuestBattles). This is what both share.
 

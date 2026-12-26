@@ -1,5 +1,5 @@
 // A UI addon whose scripts keep failing while it runs gives the game's own UI back, with a notice
-// and a load report note (D11, apps/docs/architecture/optional-content.md).
+// and a load report note (D11, docs/architecture/optional-content.md).
 
 #include <AssetId.hpp>
 #include <LoadReport.hpp>

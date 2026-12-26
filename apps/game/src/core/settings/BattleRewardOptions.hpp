@@ -12,7 +12,7 @@
 
 namespace dwe::app {
 
-// The battle bits option (apps/docs/modules/game/battle.md, «Battle bits»): a won battle's bits,
+// The battle bits option (docs/modules/game/battle.md, «Battle bits»): a won battle's bits,
 // after the ruleset's won_bits, times x1 (the original's), x2, x3 (the default) or x5.
 inline constexpr std::string_view BattleBitsSetting = "battle_bits";
 inline constexpr std::string_view DefaultBattleBits = "x3";

@@ -7,7 +7,7 @@
 A hosted runner that is never acquired fails its job with the annotation "The job was not acquired by Runner";
 release.yml's publish then fails its check that every computer was built. Neither is a fault of the code, so the run
 gets "Re-run failed jobs" after a pause, up to --max-attempts attempts in all, waiting for each attempt to end. A run
-with any other failure is never re-run. apps/docs/contributing.md#workflow explains it.
+with any other failure is never re-run. docs/contributing.md#workflow explains it.
 """
 
 from __future__ import annotations

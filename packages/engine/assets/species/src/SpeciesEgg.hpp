@@ -10,7 +10,7 @@
 
 namespace dwe::species {
 
-// The baby an egg hatches into (apps/docs/modding/species.md, "Eggs"): its one `to:` edge, which
+// The baby an egg hatches into (docs/modding/species.md, "Eggs"): its one `to:` edge, which
 // asks for nothing. An egg comes from no species.
 core::Result<std::string> hatchOf(const SpeciesDefinition& egg, std::span<const SpeciesEdge> edges);
 

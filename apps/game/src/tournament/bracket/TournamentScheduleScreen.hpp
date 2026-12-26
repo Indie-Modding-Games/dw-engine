@@ -31,7 +31,7 @@ inline constexpr std::string_view TournamentScheduleDocument = "tournament_sched
 // schedule with the cups the partner may enter, a cup's text with the pause key (the original's
 // Start), and once a cup is picked its text, the receptionist's question and the player's choice
 // to enter. The field and the game time wait meanwhile. When a pack adds cups, the next-tab key
-// opens the cup list, where a pack's cup is entered (apps/docs/modding/collections.md).
+// opens the cup list, where a pack's cup is entered (docs/modding/collections.md).
 class TournamentScheduleScreen
     : public ActionMenuRoutes<TournamentScheduleScreen,
                               contract::CommandId::TournamentScheduleAction> {

@@ -16,7 +16,7 @@ struct Section;
 }
 
 // The player's own decks (rules/<id>/card_deck.yaml,
-// apps/docs/modules/game/card_duel.md#building-a-deck).
+// docs/modules/game/card_duel.md#building-a-deck).
 namespace dwe::game::card_duel {
 
 inline constexpr std::string_view CardDeckSectionName = "card_deck";

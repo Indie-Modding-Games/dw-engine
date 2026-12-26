@@ -1,5 +1,5 @@
 // The painted falls of a map in layers and the water they churn where they land (render::MapLayeredFalls,
-// apps/docs/formats/map-layers.md). A fall reads its unrolled picture in pieces cut from anywhere in it, in two layers
+// docs/formats/map-layers.md). A fall reads its unrolled picture in pieces cut from anywhere in it, in two layers
 // that never fall in step, so no loop shows. Its foot is computed: foam that boils and drifts off, rings, drops and mist.
 import dwe.bindless;
 import map_picture;

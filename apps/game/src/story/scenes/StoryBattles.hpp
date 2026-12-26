@@ -22,7 +22,7 @@ class StoryTournament;
 // outcome reported back to the story's script.
 class StoryBattles {
 public:
-  // A co-op guest's battles run on the host (apps/docs/architecture/multiplayer.md, §6 decision 3):
+  // A co-op guest's battles run on the host (docs/architecture/multiplayer.md, §6 decision 3):
   // with this on, a battle the story asks for is handed over (published as StoryBattleHanded)
   // instead of started, and the story waits until finishHandedBattle gives its outcome.
   using HandedBattle = HandedStoryBattle;

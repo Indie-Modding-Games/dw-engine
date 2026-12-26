@@ -8,7 +8,7 @@
 namespace dwe::assets {
 
 // The sounds a species plays, by the key a species folder names them with
-// (apps/docs/modding/species.md#sounds). Each one is a sound of the species' own banks: a voice in
+// (docs/modding/species.md#sounds). Each one is a sound of the species' own banks: a voice in
 // slot 3 (the partner's vlall entry) or a body sound in slot 4 (the entity's vball entry), at the
 // value the original's clips play it with. The shared ones have no value in the original's species
 // banks: their clips play them from the second system bank (slot 1), which a species without its

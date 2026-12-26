@@ -12,7 +12,7 @@ struct Section;
 }
 
 // rules/<id>/card_duel.yaml: the card duels inside the game (the card dispenser's practice and
-// training), apps/docs/modules/game/card_duel.md#duels-in-the-game.
+// training), docs/modules/game/card_duel.md#duels-in-the-game.
 namespace dwe::game::card_duel {
 
 inline constexpr std::string_view CardDuelSectionName = "card_duel";

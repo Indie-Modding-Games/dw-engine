@@ -338,7 +338,7 @@ core::Result<std::unique_ptr<PlaySession>> PlaySession::create(const PlayContext
   parts.coop.coopGame = start.coop();
   parts.coop.coopGuest = start.coopGuest();
   playing::publishBattleSystem(parts);
-  // Co-op (apps/docs/architecture/coop-training.md): one clock for the world, the host's.
+  // Co-op (docs/architecture/coop-training.md): one clock for the world, the host's.
   session.world().shareClock(start.coopGuest() ? session::ClockShare::Guest
                              : start.coop()    ? session::ClockShare::Host
                                                : session::ClockShare::Own);

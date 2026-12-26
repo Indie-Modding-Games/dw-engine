@@ -1,4 +1,4 @@
-// Thick matter that flows (render::MapLayeredCurrent, apps/docs/formats/map-layers.md): the painting of the ground is
+// Thick matter that flows (render::MapLayeredCurrent, docs/formats/map-layers.md): the painting of the ground is
 // carried along its current in two passes that take turns, each only a little way, so that nothing in it is stretched.
 import dwe.bindless;
 import map_picture;

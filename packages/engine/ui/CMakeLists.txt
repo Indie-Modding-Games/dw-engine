@@ -46,7 +46,6 @@ dwe_add_module(ui
         src/UiValue.cpp
         src/UiWorldMap.cpp
         src/contract/ContractJson.cpp
-        src/contract/ContractMarkdown.cpp
         src/contract/ContractText.cpp
         src/glyphs/ComposedGlyphs.cpp
         src/glyphs/GlyphCell.cpp

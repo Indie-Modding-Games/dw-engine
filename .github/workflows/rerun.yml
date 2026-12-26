@@ -3,7 +3,7 @@ name: Retry unstarted runs
 # A Release or Platform check run that failed only because GitHub never gave one of its jobs a
 # hosted runner ("The job was not acquired by Runner", mostly macOS) gets its failed jobs re-run
 # after five minutes, up to two times, waiting for each attempt to end
-# (packages/tooling/ci/rerun_unstarted.py, apps/docs/contributing.md#workflow). A run with any
+# (packages/tooling/ci/rerun_unstarted.py, docs/contributing.md#workflow). A run with any
 # other failure is left alone. It runs from main's copy of this file and the script.
 on:
   workflow_run:

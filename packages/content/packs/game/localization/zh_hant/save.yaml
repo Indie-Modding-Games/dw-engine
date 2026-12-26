@@ -1,4 +1,4 @@
-# Save messages shown to the player (apps/docs/architecture/save.md).
+# Save messages shown to the player (docs/architecture/save.md).
 autosaved: "已自動存檔"
 autosave_failed: "自動存檔失敗"
 autosave_reason.map_change: "切換地圖"
@@ -12,7 +12,7 @@ autosave_reason.key_item: "重要道具"
 autosave_reason.dangerous_area: "進入危險區域前"
 autosave_reason.story_progress: "劇情進展"
 autosave_reason.partner_reborn: "夥伴重生"
-# The title screen's slot lists and dialogs (apps/docs/architecture/save-and-load.md). {number} counts slots from 1.
+# The title screen's slot lists and dialogs (docs/architecture/save-and-load.md). {number} counts slots from 1.
 slots.title_new: "為新的冒險選擇欄位"
 slots.title_continue: "選擇要繼續的冒險"
 slots.slot: "欄位{number}"
@@ -35,14 +35,14 @@ damaged_use_backup: "這個存檔已損壞。要載入上一份備份嗎？"
 damaged_no_backup: "這個存檔已損壞，而且沒有備份。"
 too_new: "這個存檔來自較新版本的遊戲。"
 pack_missing: "這個存檔需要一個尚未安裝的包:"
-# A save in the game whose slot changed outside the game (apps/docs/architecture/save-and-load.md, 4).
+# A save in the game whose slot changed outside the game (docs/architecture/save-and-load.md, 4).
 home_damaged: "這段冒險的存檔已損壞。要覆蓋嗎？"
 home_other: "這個欄位有其他冒險。要覆蓋嗎？"
 home_newer: "這個欄位的存檔來自較新版本的遊戲，無法覆蓋。"
-# The sleep menu, once the partner slept (apps/docs/architecture/save-and-load.md, 3.6).
+# The sleep menu, once the partner slept (docs/architecture/save-and-load.md, 3.6).
 sleep: "去睡覺"
 sleep_and_save: "存檔後睡覺"
-# The save machine (apps/docs/architecture/save-and-load.md, 3.7).
+# The save machine (docs/architecture/save-and-load.md, 3.7).
 # The first line of the notice for a partner below Rookie (main_menu.c: drawMainMenuStrings, view 19): its name, its
 # species and the start of the original's next line; the rest are the original's text.
 machine_in_training: "{name} {species}還在"
@@ -55,17 +55,17 @@ machine_devolve: "要讓{name}退回{species}嗎？牠會變回之前的形態�
 machine_extras_intro: "這台機器現在除了存檔和登錄，還能做更多事。"
 machine_extras_intro_devolve: "它能讓{name}退回之前的形態，並恢復當時的能力值。已學會的招式會保留。"
 machine_extras_intro_rite: "它也能進行回歸儀式：依你的選擇結束{name}的生命，讓牠重生為蛋。"
-# Back to the title screen from the pause menu (apps/docs/architecture/save-and-load.md, 3.8).
+# Back to the title screen from the pause menu (docs/architecture/save-and-load.md, 3.8).
 to_title_confirm: "未存檔的進度將會遺失。要回到標題畫面嗎？"
 # Quitting the game from the pause menu (3.8): "Yes" writes the save and closes the game; "No" keeps playing.
 quit_confirm: "離開前要存檔嗎？"
 # A co-op guest's game, which saves nothing but its partner and bag, taken home to its own slot
-# (apps/docs/architecture/multiplayer.md, "Saves in co-op"): the pause menu's save, and its quit, whose yes takes them
+# (docs/architecture/multiplayer.md, "Saves in co-op"): the pause menu's save, and its quit, whose yes takes them
 # home and closes the game, and its return to the title screen, whose yes takes them home first.
 coop_guest: "訪客不會在這裡存檔：這是主持人的世界。你的夥伴和包包會自動回到你的存檔。"
 coop_guest_quit_confirm: "你的夥伴和包包會回到你的存檔。要離開遊戲嗎？"
 coop_guest_to_title_confirm: "你的夥伴和包包會回到你的存檔。要離開主持人的世界回到標題畫面嗎？"
-# Erasing a save from the title screen (apps/docs/architecture/save-and-load.md). The dialog shows the save's file
+# Erasing a save from the title screen (docs/architecture/save-and-load.md). The dialog shows the save's file
 # name below.
 confirm_erase: "要刪除這段冒險嗎？"
 erase_failed: "無法刪除存檔。"
@@ -82,6 +82,6 @@ saving: "存檔中"
 loading: "載入中"
 # The save indicator when an autosave was skipped: the adventure has no slot and every slot holds another one.
 autosave_no_slot: "未自動存檔：所有欄位都有其他冒險。請從選單存檔。"
-# The save indicator when the loaded adventure was on a map of a pack that is not mounted (apps/docs/architecture/save-and-load.md).
+# The save indicator when the loaded adventure was on a map of a pack that is not mounted (docs/architecture/save-and-load.md).
 pack_map_gone: "這段冒險存在未載入擴充包的地圖上；將從島嶼的起點繼續。"
 launcher_confirm: "要存檔並回到啟動器嗎？"

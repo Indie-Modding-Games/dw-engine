@@ -1,4 +1,4 @@
-"""The UI contract's generator (apps/docs/architecture/composition.md#contract): reads
+"""The UI contract's generator (docs/architecture/composition.md#contract): reads
 packages/content/packs/ui/contract.yaml and the screen files it lists, and writes the game's contract table and its
 typed command and option ids for C++ (the build runs `cpp`) and the command and option constants for the documents' Lua
 (`lua`, kept in packages/content/packs/game/ui/api/commands.lua; `lua --check` fails when that file is stale).

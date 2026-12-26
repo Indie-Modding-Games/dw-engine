@@ -72,7 +72,7 @@ public:
   // partner's finisher: its own player's press.
   void pressFinisherCharge();
   // Co-op: another player's press during a partner's aura (a cheer), at half the owner's rate
-  // (apps/docs/architecture/coop-combat.md §4.5); with the owner's press the same frame only that
+  // (docs/architecture/coop-combat.md §4.5); with the owner's press the same frame only that
   // one counts.
   void cheerFinisher();
   // The commands the player can choose now.
@@ -145,7 +145,7 @@ public:
   // The co-op allies' results once the battle finished (empty without allies).
   [[nodiscard]] const std::vector<AllyResult>& allyResults() const;
   // The co-op scaling the enemies have now (100 everywhere outside co-op); it changes when a
-  // partner runs off (apps/docs/architecture/coop-difficulty.md §4: a knocked out one still
+  // partner runs off (docs/architecture/coop-difficulty.md §4: a knocked out one still
   // counts).
   [[nodiscard]] const ScalingFactors& scaling() const;
   // A players' side fighter's revive countdown so far (0 while it stands).

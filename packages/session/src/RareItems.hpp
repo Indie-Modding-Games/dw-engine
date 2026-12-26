@@ -22,7 +22,7 @@ class InventoryAdapter;
 class StoryAdapter;
 
 // The ruleset section of the rare items (an engine improvement, off by default: the option
-// rare_items; apps/docs/modules/game/evolution.md, «Rare evolution items»).
+// rare_items; docs/modules/game/evolution.md, «Rare evolution items»).
 inline constexpr std::string_view RareItemsSection = "rare_items";
 
 // Where the rare items may lie on a map: the cells its head script lays its random items on.

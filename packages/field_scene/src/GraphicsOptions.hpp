@@ -12,7 +12,7 @@
 
 namespace dwe::app {
 
-// The field's enhanced graphics (apps/docs/architecture/render.md, «Light and color pass»): three
+// The field's enhanced graphics (docs/architecture/render.md, «Light and color pass»): three
 // engine options that change how the field looks and no rule of the game, so all are on by default.
 // Each is a UI setting and the command, with the same name, that the pause menu's and the title's
 // options send; the game applies it at once and saves it (settings.yaml).
@@ -29,7 +29,7 @@ inline constexpr std::string_view EnhancedLightingSetting =
 inline constexpr std::string_view VividColorsSetting =
     contract::optionName(contract::OptionId::VividColors);
 //
-// Sharpness (apps/docs/architecture/high-definition.md, «Sharpness»): three more, also on their
+// Sharpness (docs/architecture/high-definition.md, «Sharpness»): three more, also on their
 // best by default, that only change how sharp the picture is. HD scenery's quality (smooth or
 // upscaled): with «HD scenery» on, the background filtered at the window's resolution, or doubled
 // once per map by the engine's upscaler and resampled (render::MapHdScenery::Quality).
@@ -48,7 +48,7 @@ inline constexpr std::string_view FrameLimitSetting =
     contract::optionName(contract::OptionId::FrameLimit);
 inline constexpr std::string_view AutoQualitySetting =
     contract::optionName(contract::OptionId::AutoQuality);
-// Options › Graphics (apps/docs/architecture/software-mode.md#presets); the preset is "custom" when
+// Options › Graphics (docs/architecture/software-mode.md#presets); the preset is "custom" when
 // none matches, and the reason is empty when the automatic quality is not choosing.
 inline constexpr std::string_view GraphicsPresetSetting =
     contract::optionName(contract::OptionId::GraphicsPreset);
@@ -99,7 +99,7 @@ struct GraphicsOptions {
   friend bool operator==(const GraphicsOptions&, const GraphicsOptions&) = default;
 };
 
-// The low-performance preset (--low-performance, apps/docs/architecture/render.md): every heavy
+// The low-performance preset (--low-performance, docs/architecture/render.md): every heavy
 // option off, for weak GPUs and old iGPUs that drop frames or crash on the enhanced look. The
 // player can still turn each one back on in the menus; this only changes what a run starts with.
 [[nodiscard]] GraphicsOptions potatoGraphicsOptions();

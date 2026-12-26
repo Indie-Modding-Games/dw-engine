@@ -14,7 +14,7 @@ namespace dwe::app {
 
 class PlaySession;
 
-// The partners the guests offer for the battles this game runs (apps/docs/architecture/
+// The partners the guests offer for the battles this game runs (docs/architecture/
 // coop-combat.md §3), on this tick: every guest standing on this map and offering it (free of
 // menus, scenes and battles) fights beside the starter's partner; every other guest here helps.
 class BattleOffers {

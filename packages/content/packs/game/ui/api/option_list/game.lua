@@ -179,7 +179,7 @@ option_list.game = {
     original = false,
   },
   -- Rare items: the field's random item spots may lay a rare evolution item (off by default; the
-  -- ruleset's rare_items section says which, apps/docs/modules/game/evolution.md).
+  -- ruleset's rare_items section says which, docs/modules/game/evolution.md).
   {
     name = "rare_items",
     label = "pause_menu.rare_items",
@@ -266,7 +266,7 @@ option_list.game = {
     help = "pause_menu.help.difficulty",
     original = "normal",
   },
-  -- The battle system of the game being played (apps/docs/architecture/folder-battle.md): the save
+  -- The battle system of the game being played (docs/architecture/folder-battle.md): the save
   -- keeps it and the next battle plays it; fixed unless the game's mode offers both.
   {
     name = "battle_system",

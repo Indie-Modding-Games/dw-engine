@@ -7,9 +7,9 @@ name:
   es: "Traducción al polaco"
   pl: "Polskie tłumaczenie"
 description:
-  en: "The team' own translation of the original' texts into Polish, as a delta over text/en of the base pack: only the Polish, with the keys of text/en. See apps/docs/guides/translate.md."
-  es: "Traducción propia del equipo de los textos del original al polaco, como delta sobre text/en del paquete base: solo el polaco, con las claves de text/en. Ver apps/docs/guides/translate.md."
-  pl: "Własne tłumaczenie zespołu tekstów oryginału na język polski, jako delta nad text/en pakietu bazowego: tylko tekst polski, z kluczami text/en. Zobacz apps/docs/guides/translate.md."
+  en: "The team' own translation of the original' texts into Polish, as a delta over text/en of the base pack: only the Polish, with the keys of text/en. See https://docs.project-folder.com/guides/translate."
+  es: "Traducción propia del equipo de los textos del original al polaco, como delta sobre text/en del paquete base: solo el polaco, con las claves de text/en. Ver https://docs.project-folder.com/guides/translate."
+  pl: "Własne tłumaczenie zespołu tekstów oryginału na język polski, jako delta nad text/en pakietu bazowego: tylko tekst polski, z kluczami text/en. Zobacz https://docs.project-folder.com/guides/translate."
 dependencies:
   - id: base
     min_version: 0.1.0

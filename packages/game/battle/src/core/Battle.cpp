@@ -284,7 +284,7 @@ bool endMatch(BattleCore& core) {
   return true;
 }
 
-// An engine fix (apps/docs/modules/game/battle.md): a battle without flee where no standing fighter
+// An engine fix (docs/modules/game/battle.md): a battle without flee where no standing fighter
 // can pay for a move would never end; after ending.stalemate_seconds of that, the side with the
 // larger share of its HP left wins, the partners on a tie.
 bool endStalemate(BattleCore& core, const BattleContext& context) {

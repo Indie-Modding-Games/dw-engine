@@ -14,7 +14,7 @@
 
 namespace dwe::app {
 
-// What lives as long as one game (apps/docs/architecture/save-and-load.md, 3.1), in the order it is
+// What lives as long as one game (docs/architecture/save-and-load.md, 3.1), in the order it is
 // built and, backwards, torn down. The play session's facets, its tick, its presenter and its
 // controller all work on it.
 struct PlayParts {

@@ -19,7 +19,7 @@ inline constexpr std::string_view LeaveFigure = "leave_figure";
 inline constexpr std::string_view RidingFigure = "riding_figure";
 } // namespace story_figure_api
 
-// Where the maps' moved figures stand (apps/docs/formats/maps.md, "Figures"), for the field to
+// Where the maps' moved figures stand (docs/formats/maps.md, "Figures"), for the field to
 // follow. Its save section is `figures`, kept as it was read even when no mounted pack has those
 // maps; a save without it starts with every figure at home.
 class StoryFigures final : public SessionSystem {

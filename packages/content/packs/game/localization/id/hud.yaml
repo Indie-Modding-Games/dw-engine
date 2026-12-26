@@ -28,7 +28,7 @@ minimap.north: "U"
 minimap.day: "Hari {day}"
 # The lives box's word (on losing one), for skins that write it instead of the original's picture.
 lives_box.label: "Nyawa"
-# The care alerts in the partner's bubble and the care menu's badge (apps/docs/guides/quality-of-life.md).
+# The care alerts in the partner's bubble and the care menu's badge (docs/guides/quality-of-life.md).
 alert.low_hp: "HP rendah"
 alert.low_mp: "MP rendah"
 alert.scold: "Tegur sekarang"

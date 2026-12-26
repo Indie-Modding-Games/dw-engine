@@ -10,7 +10,7 @@
 #include <vector>
 
 // The card game's tables in its duel overlay, read at the addresses the decomp gives for each
-// release (apps/docs/formats/card-duel.md).
+// release (docs/formats/card-duel.md).
 namespace dwe::formats::duel {
 
 // Where the tables are in one release. Addresses are the console's.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The performance budget (apps/docs/guides/perf-budget.md): start to the main menu, the simulator's frame time and
+"""The performance budget (docs/guides/perf-budget.md): start to the main menu, the simulator's frame time and
 the memory with 1000 synthetic species, compared with main's numbers in baseline.json.
 
     perf_budget.py check <metric>... [programs]    fails (exit 1) when a metric is over its baseline plus margin

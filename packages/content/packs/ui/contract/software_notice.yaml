@@ -11,7 +11,7 @@ entries:
   - kind: Setting
     name: "software_notice.reason"
     value: Text
-    summary: "Why, as a reason code of apps/docs/architecture/graphics-diagnosis.md; empty if unknown."
+    summary: "Why, as a reason code of docs/architecture/graphics-diagnosis.md; empty if unknown."
   - kind: Setting
     name: "software_notice.<value>"
     index: [software_notice_param]

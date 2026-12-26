@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Tamer looks",
-  "description": "data/tamer_looks.yaml: the parts the tamer can wear, per slot (apps/game: TamerLooks; apps/docs/modding/tamer-looks.md). Parts compose by id.",
+  "description": "data/tamer_looks.yaml: the parts the tamer can wear, per slot (apps/game: TamerLooks; docs/modding/tamer-looks.md). Parts compose by id.",
   "type": "object",
   "required": ["parts"],
   "additionalProperties": false,

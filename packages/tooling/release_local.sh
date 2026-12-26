@@ -7,7 +7,7 @@
 # the dw-launcher repository's release and signed here (packages/tooling/package/sign.sh, which
 # needs a tauri program: DWE_TAURI_CLI or tauri on the PATH); and latest.json. Then it checks them
 # all and, with --upload, puts them in a DRAFT prerelease of the repository that someone reviews
-# and publishes by hand (apps/docs/modules/apps/launcher.md).
+# and publishes by hand (docs/modules/apps/launcher.md).
 #
 # Usage: packages/tooling/release_local.sh --tag <vX.Y.Z-...> [options]
 #   --tag <tag>          the release's tag and title, for example v0.9.0-preview.1 (required)

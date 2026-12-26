@@ -17,7 +17,7 @@
 
 namespace dwe::session {
 
-// What a New Game+ keeps from a cleared playthrough (apps/docs/modules/apps/game.md, «New Game+»).
+// What a New Game+ keeps from a cleared playthrough (docs/modules/apps/game.md, «New Game+»).
 struct NewGamePlusCarry {
   std::set<std::int32_t> raised;
   std::vector<std::int32_t> medals;

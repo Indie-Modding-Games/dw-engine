@@ -10,7 +10,7 @@
 
 namespace dwe::game::battle {
 
-// What a wild enemy turns into (apps/docs/modules/game/battle.md «Wild evolution»): the target's
+// What a wild enemy turns into (docs/modules/game/battle.md «Wild evolution»): the target's
 // species, its stats `statPercent` of the enemy's (HP and MP up to 9999, the others up to
 // `statCap` but never below the enemy's), full HP and MP, the enemy's bits, drop, charge mode and
 // place. Its moves are the target entry's, else the first three techniques of the species' list

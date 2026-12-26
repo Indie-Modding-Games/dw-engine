@@ -17,7 +17,7 @@
 
 namespace dwe::input::touch {
 
-// A phone's or tablet's screen as a gamepad of its own (apps/docs/modules/engine/input_touch.md).
+// A phone's or tablet's screen as a gamepad of its own (docs/modules/engine/input_touch.md).
 // touchPadConnected() (TouchPad.hpp) connects it.
 class TouchControls {
 public:

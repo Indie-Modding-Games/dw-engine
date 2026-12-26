@@ -11,7 +11,7 @@
 #include <variant>
 #include <vector>
 
-// apps/docs/architecture/coop-training.md, "Robust sessions" (#460): 2 to 4 players' games on
+// docs/architecture/coop-training.md, "Robust sessions" (#460): 2 to 4 players' games on
 // faulty links, the host's invariants checked every tick.
 using namespace dwe::game::coop;
 

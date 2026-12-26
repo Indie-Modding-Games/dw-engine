@@ -16,7 +16,7 @@
 #include <vector>
 
 // What the weather changes in play (an engine improvement, the weather_effects option, on by
-// default): a ruleset's weather_effects section (apps/docs/modules/game/weather.md, «Weather
+// default): a ruleset's weather_effects section (docs/modules/game/weather.md, «Weather
 // effects»). Off, or without the section, the weather is only a look, as before.
 namespace dwe::game::weather {
 

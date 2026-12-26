@@ -7,9 +7,9 @@ name:
   es: "Traducción al malayo"
   ms: "Terjemahan Bahasa Melayu"
 description:
-  en: "The team's own translation of the original's texts into Malay, as a delta over text/en of the base pack: only the Malay, with the keys of text/en. See apps/docs/guides/translate.md."
-  es: "Traducción propia del equipo de los textos del original al malayo, como delta sobre text/en del paquete base: solo el malayo, con las claves de text/en. Ver apps/docs/guides/translate.md."
-  ms: "Terjemahan pasukan sendiri bagi teks asal ke dalam bahasa Melayu, sebagai delta di atas text/en pakej asas: hanya bahasa Melayu, dengan kunci text/en. Lihat apps/docs/guides/translate.md."
+  en: "The team's own translation of the original's texts into Malay, as a delta over text/en of the base pack: only the Malay, with the keys of text/en. See https://docs.project-folder.com/guides/translate."
+  es: "Traducción propia del equipo de los textos del original al malayo, como delta sobre text/en del paquete base: solo el malayo, con las claves de text/en. Ver https://docs.project-folder.com/guides/translate."
+  ms: "Terjemahan pasukan sendiri bagi teks asal ke dalam bahasa Melayu, sebagai delta di atas text/en pakej asas: hanya bahasa Melayu, dengan kunci text/en. Lihat https://docs.project-folder.com/guides/translate."
 dependencies:
   - id: base
     min_version: 0.1.0

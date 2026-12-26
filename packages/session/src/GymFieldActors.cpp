@@ -80,7 +80,7 @@ void GymFieldActors::setTraining(bool training) {
   // the console starts finds the field free and holds it itself.
   game::field::Field& field = this->field();
   // In co-op the world's clock runs on while the course holds its player
-  // (apps/docs/architecture/coop-training.md); alone, the field's hold stops it as before.
+  // (docs/architecture/coop-training.md); alone, the field's hold stops it as before.
   session().world().lead().holdForCourse(training);
   if (training) {
     ownHold_ = !field.stage().holds().heldByScript();

@@ -1,5 +1,5 @@
 // Which Digimon each row of the evolution table belongs to once the packs' tables are composed
-// (apps/docs/architecture/vfs.md#tables-by-entries): the one it names, else its place in the
+// (docs/architecture/vfs.md#tables-by-entries): the one it names, else its place in the
 // original.
 #include <EvolutionTables.hpp>
 

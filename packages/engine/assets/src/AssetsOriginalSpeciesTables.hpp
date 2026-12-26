@@ -28,7 +28,7 @@ struct OriginalTableDocuments {
 // Files of species folders by their path in the pack (`digimon/agum/species.yaml`).
 using FolderDocuments = std::map<std::string, core::YamlNode, std::less<>>;
 
-// What dwx writes for the disc's species: one folder each (apps/docs/modding/species.md), with
+// What dwx writes for the disc's species: one folder each (docs/modding/species.md), with
 // the rows of every table that belong to it, so no table keeps a row per species (D10).
 core::Result<FolderDocuments> splitOriginalTables(const OriginalTableDocuments& tables);
 

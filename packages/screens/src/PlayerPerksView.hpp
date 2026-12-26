@@ -9,7 +9,7 @@
 
 namespace dwe::screens {
 
-// The player page's Perks tab (apps/docs/architecture/rulesets.md, «Player level perks»): shown
+// The player page's Perks tab (docs/architecture/rulesets.md, «Player level perks»): shown
 // only when the ruleset has the tamer_perks section; each level from 1 to 10 with the knobs it
 // sets, which the document turns into sentences, and the player's level marks those reached.
 inline constexpr std::string_view PlayerPerksOnSetting = "player.perks.on";

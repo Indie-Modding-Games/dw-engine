@@ -1,5 +1,5 @@
 -- The Item Shop also sells card packs (script 176, section 0x51), an engine addition
--- (game/card_market; apps/docs/modules/game/card_market.md): once the keeper of the day has said
+-- (game/card_market; docs/modules/game/card_market.md): once the keeper of the day has said
 -- hello the first time, it asks whether to see the items or the packs.
 local story <const> = story
 local ENDED <const> = story.ENDED

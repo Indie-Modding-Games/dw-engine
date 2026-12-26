@@ -1,5 +1,5 @@
 // The player's own touch layout: tweaks, their text and the editor
-// (apps/docs/modules/engine/input_touch.md, «Layout editor»).
+// (docs/modules/engine/input_touch.md, «Layout editor»).
 
 #include <doctest/doctest.h>
 

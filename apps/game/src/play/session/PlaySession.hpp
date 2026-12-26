@@ -19,7 +19,7 @@ struct PlayContext;
 struct PlayStart;
 struct SessionCommands;
 
-// What lives as long as one game (apps/docs/architecture/save-and-load.md, 3.1): the session, the
+// What lives as long as one game (docs/architecture/save-and-load.md, 3.1): the session, the
 // field, the battle, the partner's menu and the HUD. It is built whole from a new game or a save
 // and torn down whole. Its parts (PlayParts) are read and driven through the facets it inherits;
 // its tick, its frame update and its answers to the player are PlayTick, PlayPresenter and

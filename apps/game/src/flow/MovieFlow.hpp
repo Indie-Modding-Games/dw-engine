@@ -18,7 +18,7 @@ namespace dwe::app {
 
 class Autotest;
 
-// The original's movies (apps/docs/architecture/movies.md). None in an autotest, whose routes
+// The original's movies (docs/architecture/movies.md). None in an autotest, whose routes
 // start where they say, unless its route asks for them (movies: true).
 class MoviePlayer {
 public:

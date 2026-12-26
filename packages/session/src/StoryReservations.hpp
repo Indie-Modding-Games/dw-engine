@@ -12,7 +12,7 @@ class VirtualFileSystem;
 } // namespace dwe::assets
 
 // The story state each pack claims for itself (`story/reserved.yaml` in the pack,
-// apps/docs/modding/story.md#reserved-story-state): ranges of triggers, variables and wide
+// docs/modding/story.md#reserved-story-state): ranges of triggers, variables and wide
 // registers. Two mounted packs that claim the same number get a warning in the log.
 namespace dwe::session {
 

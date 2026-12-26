@@ -13,7 +13,7 @@ takes the median. --smoke SUITE runs only the first slice of a suite split in sl
 and its other entries) instead of all of them. --exclude leaves an entry out (one CI runs in a step of its own).
 check: every selected entry is in exactly one part.
 timings: the seconds each entry took, from ctest's JUnit files or its printed log, over the timings file given;
-print the merged file. CI keeps every part's JUnit file; apps/docs/contributing.md#workflow says how to refresh it.
+print the merged file. CI keeps every part's JUnit file; docs/contributing.md#workflow says how to refresh it.
 """
 
 from __future__ import annotations

@@ -19,7 +19,7 @@ namespace dwe::session {
 
 struct SessionParts;
 
-// The playthrough's saves (apps/docs/architecture/save-and-load.md): the save sections of the
+// The playthrough's saves (docs/architecture/save-and-load.md): the save sections of the
 // session and its systems, the slots, and loading and writing them.
 class SessionSaves {
 public:

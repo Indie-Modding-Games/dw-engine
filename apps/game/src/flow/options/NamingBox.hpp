@@ -43,7 +43,7 @@ struct NamingKeys {
 // It publishes naming_box.* settings and takes the field's buttons, not the UI's focus.
 //
 // An engine addition for the languages with other alphabets
-// (apps/docs/modules/apps/game.md#names-in-every-language): the language's pages of letters come
+// (docs/modules/apps/game.md#names-in-every-language): the language's pages of letters come
 // before the ruleset's rows, and the page keys (tab_previous, tab_next) or a click on the page
 // arrows turn them; any page's letters may be written or typed, Korean letters join into syllables
 // (hangul_input.hpp), and in the languages that type through an input method any Chinese, Japanese

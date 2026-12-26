@@ -12,7 +12,7 @@
 
 namespace dwe::app {
 
-// The rows of the style group with two drawings of one thing (apps/docs/architecture/
+// The rows of the style group with two drawings of one thing (docs/architecture/
 // game-variants.md, «Classic or Retail»): the maps', from the packs of the map_art style, and the
 // bag's item icons, which only the UI reads.
 inline constexpr std::string_view MapArtSetting = "map_art";

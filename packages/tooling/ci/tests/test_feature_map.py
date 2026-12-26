@@ -39,14 +39,14 @@ class FeatureMapTests(unittest.TestCase):
         (self.root / path).write_text(text, encoding="utf-8")
 
     def check(self, text: str) -> tuple[int, str]:
-        self.write("apps/docs/features.yaml", text)
+        self.write("packages/tooling/ci/features.yaml", text)
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
-            status = feature_map.check(self.root, Path("apps/docs/features.yaml"))
+            status = feature_map.check(self.root, Path("packages/tooling/ci/features.yaml"))
         return status, output.getvalue()
 
     def test_an_entry_with_every_field_and_existing_proof_passes(self):
-        self.assertEqual(self.check(ENTRY), (0, "apps/docs/features.yaml: 1 features\n"))
+        self.assertEqual(self.check(ENTRY), (0, "packages/tooling/ci/features.yaml: 1 features\n"))
 
     def test_a_missing_proof_file_or_module_fails(self):
         status, output = self.check(ENTRY.replace("slots_tests", "gone_tests").replace("module: save", "module: x"))

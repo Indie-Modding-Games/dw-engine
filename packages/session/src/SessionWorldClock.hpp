@@ -23,7 +23,7 @@ struct ClockStep {
 };
 
 // Who keeps this game's clock and how it advances each tick. Co-op
-// (apps/docs/architecture/coop-training.md) is an engine addition: a host's clock is the world's, a
+// (docs/architecture/coop-training.md) is an engine addition: a host's clock is the world's, a
 // guest's follows the world's as it hears it; Own outside co-op, where nothing here but the clock's
 // own advance changes anything.
 class SessionWorldClock {

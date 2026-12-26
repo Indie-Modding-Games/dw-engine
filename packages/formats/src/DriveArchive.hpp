@@ -10,7 +10,7 @@
 #include <vector>
 
 // The drive archives of the card game's disc (*.DRV): one file holding a tree of folders and files,
-// each folder a run of 32-byte entries that ends at a key of zero (apps/docs/formats/drive.md).
+// each folder a run of 32-byte entries that ends at a key of zero (docs/formats/drive.md).
 namespace dwe::formats::drv {
 
 inline constexpr std::size_t DriveSectorSize = 0x800;

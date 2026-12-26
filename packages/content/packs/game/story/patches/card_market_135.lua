@@ -1,5 +1,5 @@
 -- The merit exchange also gives duel cards for the points of spare copies (script 135, section
--- 0x51), an engine addition (game/card_market; apps/docs/modules/game/card_market.md): its keeper
+-- 0x51), an engine addition (game/card_market; docs/modules/game/card_market.md): its keeper
 -- asks which of the two.
 local story <const> = story
 local ENDED <const> = story.ENDED

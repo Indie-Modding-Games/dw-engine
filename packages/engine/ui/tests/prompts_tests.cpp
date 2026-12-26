@@ -166,7 +166,7 @@ TEST_CASE("a glyph draws the key or button of the device in use, in its family's
   const PromptGlyph start = glyph(DeviceKind::Gamepad, GamepadFamily::PlayStation, "pause");
   CHECK(start.kind == GlyphKind::Button);
   CHECK(start.symbol == "OPTIONS");
-  // The pad's D-pad picks the battle's stances (apps/docs/architecture/controls.md), so the menus'
+  // The pad's D-pad picks the battle's stances (docs/architecture/controls.md), so the menus'
   // up is the left stick.
   const PromptGlyph moveUp = glyph(DeviceKind::Gamepad, GamepadFamily::Xbox, "move_up");
   CHECK(moveUp.kind == GlyphKind::Stick);

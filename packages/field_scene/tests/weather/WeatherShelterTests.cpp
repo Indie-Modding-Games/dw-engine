@@ -1,4 +1,4 @@
-// Rain and snow stop under roofs (apps/docs/modules/game/weather.md, «Presentation»).
+// Rain and snow stop under roofs (docs/modules/game/weather.md, «Presentation»).
 
 #include <WeatherShelters.hpp>
 

@@ -28,7 +28,7 @@ inline constexpr std::string_view CitySection = "city";
 
 struct CityRules {
   game::story::ProsperityRules prosperity;
-  // With a roster the points are the recruited residents' (apps/docs/modding/story.md#city-roster);
+  // With a roster the points are the recruited residents' (docs/modding/story.md#city-roster);
   // without one, the original's range of species numbers.
   std::optional<std::vector<RosterResident>> roster;
   // The File City screens a finished game continues on, first match wins.

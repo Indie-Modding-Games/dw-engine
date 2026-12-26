@@ -1,5 +1,5 @@
 // What walks the player: the keyboard and the pad, or the mouse, never both
-// (apps/docs/modules/apps/game.md, «Walking with keyboard or mouse»).
+// (docs/modules/apps/game.md, «Walking with keyboard or mouse»).
 
 #include <Field.hpp>
 #include <SceneWorld.hpp>

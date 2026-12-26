@@ -8,7 +8,7 @@
 #include <cstddef>
 #include <string>
 
-// apps/docs/architecture/coop-training.md: the world's clock and who trains, over the wire.
+// docs/architecture/coop-training.md: the world's clock and who trains, over the wire.
 using namespace dwe::game::coop;
 
 TEST_CASE("coop training: the world clock and the training status round trip, damaged ones "

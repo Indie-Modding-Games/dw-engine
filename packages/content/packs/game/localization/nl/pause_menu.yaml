@@ -64,7 +64,7 @@ refresh_rate.60: "60 Hz"
 refresh_rate.120: "120 Hz"
 vsync: "Verticale sync"
 ui_skin: "Interfacestijl"
-# The whole interface: the game's own or one under ui/addons (apps/docs/modding/ui-addons.md).
+# The whole interface: the game's own or one under ui/addons (docs/modding/ui-addons.md).
 ui_addon: "Interface"
 ui_addon.default: "Die van het spel"
 ui_addon.safe: "Die van het spel (veilige modus)"
@@ -218,7 +218,7 @@ card_list: "Kaartenlijst"
 # The City tab (a dwe addition): who already lives in the city and who is missing, with their prosperity points.
 city_prosperity: "Bloei"
 city_residents: "Bewoners"
-# The field's graphics improvements (engine options; apps/docs/architecture/render.md).
+# The field's graphics improvements (engine options; docs/architecture/render.md).
 shadows: "Schaduwen"
 shadows.sun: "Zon"
 shadows.round: "Rond"
@@ -256,7 +256,7 @@ frame_limit.30: "30 fps"
 enhanced_lighting: "Betere belichting"
 vivid_colors: "Levendige kleuren"
 
-# The tabbed options page (apps/docs/modules/apps/game.md, «In-game options»). The tabs share the box's top row: short
+# The tabbed options page (docs/modules/apps/game.md, «In-game options»). The tabs share the box's top row: short
 # names.
 tab.game: "Spel"
 tab.graphics: "Beeld"
@@ -266,7 +266,7 @@ tab.interface: "Interface"
 # or behaves as it.
 tag.improvement: "Verbetering"
 tag.original: "Zoals het origineel"
-# The tag and help of an option the game's variant fixes (apps/docs/architecture/game-variants.md).
+# The tag and help of an option the game's variant fixes (docs/architecture/game-variants.md).
 tag.locked: "Vast in {variant}"
 tag.host: "De host beslist"
 help.locked: "{variant} houdt deze optie zoals in het originele spel zolang je dit spel speelt. Start een spel in Mapmodus om hem te wijzigen."

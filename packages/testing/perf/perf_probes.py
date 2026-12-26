@@ -1,4 +1,4 @@
-"""The three measurements of the performance budget (apps/docs/guides/perf-budget.md), one sample each.
+"""The three measurements of the performance budget (docs/guides/perf-budget.md), one sample each.
 
 Times are CPU or wall seconds on this machine; perf_budget.py divides them by calibrate()'s seconds, so a faster or
 slower runner moves both alike. Memory is the peak resident size in MiB, which does not depend on the CPU.

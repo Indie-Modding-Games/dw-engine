@@ -33,7 +33,7 @@
             "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 100 }, "minItems": 3, "maxItems": 3
           },
           "support": {
-            "description": "An engine addition for packs: what the technique does for its caster, or with ally for the fighter of its side with the least HP left (apps/docs/reference/battle.md, Support techniques). A range 4 (oneself) technique spends one of the fighter's support uses.",
+            "description": "An engine addition for packs: what the technique does for its caster, or with ally for the fighter of its side with the least HP left (docs/reference/battle.md, Support techniques). A range 4 (oneself) technique spends one of the fighter's support uses.",
             "type": "object", "additionalProperties": false,
             "properties": {
               "heal_percent": { "description": "HP given back, in percent of the healed fighter's full HP.", "type": "integer", "minimum": 0, "maximum": 100 },

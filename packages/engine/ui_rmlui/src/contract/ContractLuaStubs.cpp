@@ -233,7 +233,7 @@ std::string eventNamesAlias(std::span<const UiContractEntry> contract) {
 
 std::string contractLuaStubs(std::span<const UiContractEntry> contract) {
   std::string text = std::format(
-      "---@meta\n-- The UI API {} (apps/docs/modding/ui-api.md) for the Lua language server. The game\n"
+      "---@meta\n-- The UI API {} (docs/modding/ui-api.md) for the Lua language server. The game\n"
       "-- tests write it with DWE_WRITE_API_DOC=1: do not edit it by hand.\n",
       contractVersionText());
   std::vector<std::string_view> tables;

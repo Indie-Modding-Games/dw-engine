@@ -22,7 +22,7 @@ struct WeatherCareDesc {
   const WeatherSeed* seed = nullptr;
 };
 
-// What the weather does to the partner's care (apps/docs/modules/game/weather.md, «Weather
+// What the weather does to the partner's care (docs/modules/game/weather.md, «Weather
 // effects»): its happiness under the weather it likes or dislikes, and tiredness and sickness under
 // long bad weather, outdoors and with the weather_effects option on.
 class WeatherCare final : public SessionSystem {

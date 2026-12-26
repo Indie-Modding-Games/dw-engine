@@ -1,4 +1,4 @@
--- The UI API's battle (apps/docs/modding/ui-api.md, namespace battle): what a battle shows, as the
+-- The UI API's battle (docs/modding/ui-api.md, namespace battle): what a battle shows, as the
 -- game publishes it (packages/screens: BattleView, BattleIntro, ScreensCommandMenu, DamageNumbers,
 -- ScreensEnemyHpBars, ScreensDeathCountdown, CommandShout; apps/game: tournament_match_screen), and
 -- the commands that ask the game to act in it. Every rule is the game's: which commands exist and
@@ -141,7 +141,7 @@ function battle.commands()
   return list
 end
 
--- The Folder battle's HUD (apps/docs/architecture/folder-battle.md; fields:
+-- The Folder battle's HUD (docs/architecture/folder-battle.md; fields:
 -- ui/contract/battle.yaml).
 function battle.folder()
   local queue, queue_targets, queue_tags = {}, {}, {}

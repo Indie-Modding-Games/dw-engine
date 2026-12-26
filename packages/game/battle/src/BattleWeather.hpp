@@ -9,7 +9,7 @@
 namespace dwe::game::battle {
 
 // The field's weather in a battle (an engine improvement, the weather_effects option;
-// apps/docs/modules/game/weather.md, «Weather effects»): its kind's name for the HUD and the change
+// docs/modules/game/weather.md, «Weather effects»): its kind's name for the HUD and the change
 // in percent of each specialty's technique damage, by special number, both sides alike. An empty
 // kind: no weather, the original's battle.
 struct BattleWeather {

@@ -14,7 +14,7 @@
 namespace dwe::rhi {
 
 // Why a computer cannot run the game on its graphics card, or runs it worse than it could
-// (apps/docs/architecture/graphics-diagnosis.md).
+// (docs/architecture/graphics-diagnosis.md).
 
 // What a GPU offers of what the renderer asks (requireRendererFeatures).
 struct DeviceCaps {

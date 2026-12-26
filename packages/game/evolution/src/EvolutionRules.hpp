@@ -24,7 +24,7 @@ inline constexpr std::string_view EvolutionSection = "evolution";
 inline constexpr std::string_view SelectionKey = "selection";
 inline constexpr std::string_view ScoringKey = "scoring";
 
-// The quirk of the section kept by design (apps/docs/reference/evolution.md, "Rarezas"); true
+// The quirk of the section kept by design (docs/reference/evolution.md, "Rarezas"); true
 // reproduces the original.
 inline constexpr std::string_view RookieStatTiePicksLast = "rookie_stat_tie_picks_last";
 
@@ -244,7 +244,7 @@ core::Result<void> checkEvolutionSection(const ruleset::Section& section);
 
 // The evolution rules of a ruleset: its evolution section, with the wake-up specials of its
 // all_species section, if any, after the section's own
-// (apps/docs/modules/game/extra-evolutions.md).
+// (docs/modules/game/extra-evolutions.md).
 core::Result<EvolutionRules> readEvolutionRules(const ruleset::Ruleset& ruleset);
 
 // The check of the all_species section for RulesetStore: its species patches and its wake-up

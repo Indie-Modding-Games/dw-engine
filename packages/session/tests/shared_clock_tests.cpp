@@ -14,7 +14,7 @@
 #include "WorldClockRig.hpp"
 #include "session_fixture.hpp"
 
-// apps/docs/architecture/coop-training.md: one clock for the whole co-op world, the host's; a
+// docs/architecture/coop-training.md: one clock for the whole co-op world, the host's; a
 // training session costs its partner an hour and never moves it.
 using dwe::game::save::MemorySaveStorage;
 using dwe::session::ClockFollow;

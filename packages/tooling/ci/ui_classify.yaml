@@ -1,5 +1,5 @@
 # The classification of every C++ file of the ui module and its RmlUi + Lua backend (ui_rmlui), paths from
-# packages/engine (apps/docs/architecture/modules.md#ui-backend).
+# packages/engine (docs/architecture/modules.md#ui-backend).
 #
 # class A: runtime-neutral; it lives in ui and never includes RmlUi, sol2, Lua or the script module.
 # class B: the RmlUi + Lua backend; it lives in ui_rmlui as a whole.
@@ -135,7 +135,6 @@ files:
   - {path: ui/src/UiWorldMap.cpp, class: A, note: "island map picture + painter, plain pixels"}
   - {path: ui/src/UiWorldMap.hpp, class: A, note: "island map picture + painter, plain pixels"}
   - {path: ui/src/contract/ContractJson.cpp, class: A, note: "contract doc/json generators"}
-  - {path: ui/src/contract/ContractMarkdown.cpp, class: A, note: "contract doc/json generators"}
   - {path: ui/src/contract/ContractText.cpp, class: A, note: "contract doc/json generators"}
   - {path: ui/src/glyphs/ComposedGlyphTables.hpp, class: A, note: "glyph shapes/composition: plain pixels"}
   - {path: ui/src/glyphs/ComposedGlyphs.cpp, class: A, note: "glyph shapes/composition: plain pixels"}

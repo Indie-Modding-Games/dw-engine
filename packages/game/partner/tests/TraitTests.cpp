@@ -1,4 +1,4 @@
-// Species traits on care (apps/docs/architecture/rulesets.md, «Traits»): which traits are in
+// Species traits on care (docs/architecture/rulesets.md, «Traits»): which traits are in
 // force, and one test per care hook.
 #include <Partner.hpp>
 #include <PartnerStateYaml.hpp>

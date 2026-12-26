@@ -9,7 +9,7 @@
 namespace dwe::app {
 
 // How far the screen's cut-outs and the system's bars reach into the window
-// (apps/docs/modules/engine/input_touch.md, «The safe area»): the touch buttons and the HUD stay
+// (docs/modules/engine/input_touch.md, «The safe area»): the touch buttons and the HUD stay
 // clear of them.
 class SafeArea {
 public:

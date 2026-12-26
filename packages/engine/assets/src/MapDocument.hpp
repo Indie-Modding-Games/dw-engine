@@ -18,9 +18,9 @@ namespace dwe::assets {
 class VirtualFileSystem;
 
 // The data of a field map, `map/<id>/data` (packages/content/schemas/map.schema.json,
-// apps/docs/formats/maps.md). Every number is kept as the extractor wrote it, in the original's
+// docs/formats/maps.md). Every number is kept as the extractor wrote it, in the original's
 // axes and units; the world-space helpers below convert them, in one place
-// (apps/docs/architecture/world-space.md).
+// (docs/architecture/world-space.md).
 
 // The 3D camera of the map (map.c: loadMapSetup). The original doubles each coordinate when it
 // applies them.
@@ -141,7 +141,7 @@ struct MapDoorTurn {
   std::int32_t amount = 0;
 };
 
-// How a player moves a figure by leaning on it (apps/docs/formats/maps.md#pushing-a-figure).
+// How a player moves a figure by leaning on it (docs/formats/maps.md#pushing-a-figure).
 struct MapFigurePush {
   // The steps it takes, x and z in the map's units; the one the player leans along is taken. None:
   // it is not pushed.
@@ -151,7 +151,7 @@ struct MapFigurePush {
 };
 
 // How a player sits on a figure and moves it from there
-// (apps/docs/formats/maps.md#riding-a-figure).
+// (docs/formats/maps.md#riding-a-figure).
 struct MapFigureRide {
   // Where he sits, from the figure's foot and turning with it, in the original's axes and units.
   glm::ivec3 seat{};
@@ -167,7 +167,7 @@ struct MapFigureRide {
 };
 
 // A solid thing with a model of its own that stands on the map and can be moved
-// (apps/docs/formats/maps.md#figures). Unlike an NPC it is no species and has no slot.
+// (docs/formats/maps.md#figures). Unlike an NPC it is no species and has no slot.
 struct MapFigure {
   // Its name on the map, for the story and the saves.
   std::string id;

@@ -1,6 +1,6 @@
 -- The card dispenser's duels (script 219, section 0x33, reached from the Item Shop's machine in
 -- script 176, section 0x53), an engine addition (game/card_duel;
--- apps/docs/modules/game/card_duel.md). Before the original's "buy a card?" the machine asks
+-- docs/modules/game/card_duel.md). Before the original's "buy a card?" the machine asks
 -- whether to buy or to duel. "Card duel" offers a practice duel, three training levels and the
 -- save's deck: the patch writes the mode in variable 254 and routine 265 opens the card duel
 -- screen, waits until it closes and answers in the same variable (0 no card pack, 1 won, 2 lost, 3

@@ -11,7 +11,7 @@
 #include <string_view>
 #include <vector>
 
-// The player page's tool slots (rules/<id>/player_tools.yaml; apps/docs/modules/game/inventory.md):
+// The player page's tool slots (rules/<id>/player_tools.yaml; docs/modules/game/inventory.md):
 // the fishing rods the original shows and the tools the engine adds, such as the poop kit, listed
 // as data in their slot order. A tool is owned through a story trigger (the rods) or held in the
 // player's tool box, which takes in the bag item the tool stands for.

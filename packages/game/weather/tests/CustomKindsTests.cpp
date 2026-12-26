@@ -1,4 +1,4 @@
-// A pack's custom weathers (apps/docs/modding/weather-kinds.md).
+// A pack's custom weathers (docs/modding/weather-kinds.md).
 
 #include <CoreYaml.hpp>
 #include <JsonSchema.hpp>

@@ -1,4 +1,4 @@
-; The proportional font of the original skin's text (apps/docs/architecture/ui.md, "Original look").
+; The proportional font of the original skin's text (docs/architecture/ui.md, "Original look").
 ; packages/tooling/art/make_proportional_font.py turns this file and condensed.txt into the game pack's
 ; font/proportional.png and font/proportional_meta.yaml. MIT licensed: packs/game/ui/fonts/proportional_license.txt.
 ;

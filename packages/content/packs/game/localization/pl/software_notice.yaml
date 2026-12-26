@@ -1,4 +1,4 @@
-# The notice that the game draws without a graphics card (ui/software_notice, apps/docs/architecture/software-mode.md).
+# The notice that the game draws without a graphics card (ui/software_notice, docs/architecture/software-mode.md).
 title: "Gra bez karty graficznej"
 body: "Gra rysuje za pomocą procesora, więc może działać wolno. Jakość dostosowuje się sama; możesz ją zmienić w Opcje > Grafika."
 fix: "Aby to naprawić, zainstaluj lub zaktualizuj sterownik karty graficznej ze strony producenta."

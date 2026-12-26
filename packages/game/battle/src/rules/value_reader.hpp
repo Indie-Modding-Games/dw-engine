@@ -138,7 +138,7 @@ private:
   YamlReader* reader_;
 };
 
-// folder_rules_reader.cpp: the `folder:` group (apps/docs/architecture/folder-battle.md).
+// folder_rules_reader.cpp: the `folder:` group (docs/architecture/folder-battle.md).
 [[nodiscard]] FolderRules readFolder(ValueReader& in, const YamlNode& node);
 [[nodiscard]] VersusRules readVersus(ValueReader& in, const YamlNode& node);
 [[nodiscard]] CoopScalingRules readCoopScaling(ValueReader& in, const YamlNode& node);

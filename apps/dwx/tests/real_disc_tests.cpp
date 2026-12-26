@@ -151,7 +151,7 @@ void checkGameTables(const ExtractionRun& run) {
 }
 
 void checkMainText(const ExtractionRun& run) {
-  // The original's text is a flat table of "<block>.<slot>" keys (apps/docs/formats/texts.md).
+  // The original's text is a flat table of "<block>.<slot>" keys (docs/formats/texts.md).
   const std::string_view mainYaml = textOf(findOutput(run, "text/en/main"));
   const auto parsedText = dwe::core::parseYaml(mainYaml);
   REQUIRE(parsedText.has_value());

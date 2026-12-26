@@ -2,7 +2,7 @@
 """Writes the synthetic binary files of packages/testing/mods/example_mod: a background and a one-bone model.
 
 Usage: python3 packages/testing/mods/make_example_mod.py packages/testing/mods/example_mod
-Everything is made up here; nothing comes from the game (apps/docs/modules/tests/mods.md).
+Everything is made up here; nothing comes from the game (docs/modules/tests/mods.md).
 """
 import json
 import struct

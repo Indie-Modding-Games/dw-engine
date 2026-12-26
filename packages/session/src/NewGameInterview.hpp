@@ -16,7 +16,7 @@ class VirtualFileSystem;
 } // namespace dwe::assets
 
 // The new game's interview as data (data/new_game_interview,
-// apps/docs/modding/story.md#new-game-interview): the questions, the points each answer gives
+// docs/modding/story.md#new-game-interview): the questions, the points each answer gives
 // to traits, and the grid of traits that picks the first partner. Without the table the opening
 // asks the original's questions.
 namespace dwe::session {

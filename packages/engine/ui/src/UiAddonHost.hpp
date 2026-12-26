@@ -26,7 +26,7 @@ public:
   virtual void setAddonCommandFilter(std::function<bool(std::string_view)> filter) = 0;
 };
 
-// UI addons and plugins on the Ui (apps/docs/modding/ui-addons.md).
+// UI addons and plugins on the Ui (docs/modding/ui-addons.md).
 class UiAddonHost {
 public:
   // A whole UI: its documents load, named "<id>.<screen>", and show the screens it covers; the

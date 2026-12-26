@@ -11,7 +11,7 @@
 #include <utility>
 
 // The computer duellist: the original's seven decisions, played by each deck's CpuStyle, with a
-// skill layer on top (apps/docs/modules/game/card_duel.md, "The computer duellist").
+// skill layer on top (docs/modules/game/card_duel.md, "The computer duellist").
 namespace dwe::game::card_duel {
 
 // How well a computer duellist plays, as data.

@@ -13,7 +13,7 @@
 #include <vector>
 
 // The player's own content: the game's first start reads the player's disc image with dwx into the
-// user's data folder, and every later start mounts that folder (apps/docs/guides/beta-linux.md).
+// user's data folder, and every later start mounts that folder (docs/guides/beta-linux.md).
 namespace dwe::content {
 
 // The folder of the user's data that holds the content extracted from the player's disc.
@@ -30,7 +30,7 @@ inline constexpr std::string_view BasePackFolderName = "base";
 inline constexpr std::string_view BasePackArchiveName = "base.pak";
 // The card game's pack in a content folder: the folder dwx extract writes from the card game's
 // disc, or its archive cooked with dwx cook-pak
-// (apps/docs/modules/apps/content.md#card-game-content).
+// (docs/modules/apps/content.md#card-game-content).
 inline constexpr std::string_view DuelPackFolderName = "duel_base";
 inline constexpr std::string_view DuelPackArchiveName = "duel_base.pak";
 // The record an install leaves in the installed content folder (InstallRecord).

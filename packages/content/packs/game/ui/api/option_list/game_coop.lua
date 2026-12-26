@@ -4,7 +4,7 @@
 option_list = option_list or {}
 for _, option in ipairs({
   -- Co-op difficulty: how a co-op battle scales its enemies by the partners that fight and the
-  -- players who help (apps/docs/architecture/coop-difficulty.md). Standard by default; off keeps
+  -- players who help (docs/architecture/coop-difficulty.md). Standard by default; off keeps
   -- the original's numbers. Only the host's counts: its game runs the battles.
   {
     name = "coop_difficulty",
@@ -25,7 +25,7 @@ for _, option in ipairs({
     original = true,
   },
   -- Where the players of a co-op room this player hosts may go: together (where the host goes) or
-  -- free (each their own map; apps/docs/architecture/coop-free-roam.md). Only the host's counts.
+  -- free (each their own map; docs/architecture/coop-free-roam.md). Only the host's counts.
   {
     name = "coop_roam",
     label = "pause_menu.coop_roam",
