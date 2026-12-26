@@ -466,7 +466,7 @@ help.name_spacing: "Un nom dins d'un text mai no queda enganxat a la paraula seg
 help.shop_extras: "A les botigues: la descripció de l'objecte triat, quants en tens i els diners que et quedaran. A la consigna: la icona de cada objecte."
 help.remember_chart_place: "La taula d'evolució s'obre a la pestanya, la pàgina i la forma on la vas deixar, amb la fitxa de requisits si era oberta."
 help.animated_icons: "Les icones de la taula d'evolució i de la Ciutat es mouen entre els seus dos fotogrames."
-help.favorite_food: "La pàgina d'estat mostra el menjar preferit del teu company, i les llistes d'objectes el marquen en daurat amb un cor."
+help.favorite_food: "La pàgina d'estat mostra el menjar preferit del teu company, i les llistes d'objectes el marquen en daurat amb un cor. Si se'l menja amb gana, totes les estadístiques pugen una mica."
 help.reduce_flashes: "Els llamps i els flaixos de pantalla completa de les tècniques es tornen suaus i tènues."
 help.options_reset: "Torna les opcions d'aquesta pestanya als valors per defecte. Primer ho pregunta."
 help.options_back: "Torna al menú."

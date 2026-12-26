@@ -395,7 +395,7 @@ help.name_spacing: "Um nome dentro de um texto nunca fica grudado na palavra seg
 help.shop_extras: "Nas lojas: a descrição do item escolhido, quantos você tem e o dinheiro que vai sobrar. No guarda-itens: o ícone de cada item."
 help.remember_chart_place: "A tabela de evolução abre na aba, na página e na forma onde você parou, com o cartão de requisitos se estava aberto."
 help.animated_icons: "Os ícones da tabela de evolução e da Cidade alternam entre seus dois quadros."
-help.favorite_food: "A página de status mostra a comida favorita do seu parceiro, e as listas de itens a marcam em dourado com um coração."
+help.favorite_food: "A página de status mostra a comida favorita do seu parceiro, e as listas de itens a marcam em dourado com um coração. Se comer com fome, todos os atributos sobem um pouco."
 help.reduce_flashes: "Os relâmpagos e os clarões de tela cheia das técnicas ficam suaves e fracos."
 help.options_reset: "Volta as opções desta aba aos valores padrão. Pergunta antes."
 help.options_back: "Volta ao menu."

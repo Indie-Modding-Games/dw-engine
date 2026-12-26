@@ -57,6 +57,9 @@ constexpr std::string_view OverfedHappinessKey = "overfed_happiness";
 constexpr std::string_view OverfedDisciplineKey = "overfed_discipline";
 constexpr std::string_view FavoriteEnergyKey = "favorite_energy_percent";
 constexpr std::string_view FavoriteHappinessKey = "favorite_happiness";
+constexpr std::string_view FavoriteSicknessKey = "favorite_sickness_percent";
+constexpr std::string_view FavoriteHpMpGainKey = "favorite_hp_mp_gain";
+constexpr std::string_view FavoriteStatGainKey = "favorite_stat_gain";
 
 // refusal
 constexpr std::string_view DisciplineBaseKey = "discipline_base";
@@ -156,9 +159,16 @@ HungerRules readHungerRules(YamlReader& reader, const YamlNode& root) {
              {BabyIntervalKey, InTrainingIntervalKey, WindowMinutesKey, WindowStepFramesKey,
               StarvingWeightLossKey, TiredHungerTirednessKey, TiredHungerFramesKey,
               TiredHungerMinutesKey, FedHappinessKey, FedDisciplineKey, OverfedHappinessKey,
-              OverfedDisciplineKey, FavoriteEnergyKey, FavoriteHappinessKey},
+              OverfedDisciplineKey, FavoriteEnergyKey, FavoriteHappinessKey, FavoriteSicknessKey,
+              FavoriteHpMpGainKey, FavoriteStatGainKey},
              node)) {
     return {};
+  }
+  StatBlock gain;
+  const std::int32_t hpMpGain = nonNegative(reader, *node, FavoriteHpMpGainKey);
+  const std::int32_t statGain = nonNegative(reader, *node, FavoriteStatGainKey);
+  for (const Stat stat : AllStats) {
+    gain[stat] = stat == Stat::Hp || stat == Stat::Mp ? hpMpGain : statGain;
   }
   return {.babyIntervalHours = positive(reader, *node, BabyIntervalKey),
           .inTrainingIntervalHours = positive(reader, *node, InTrainingIntervalKey),
@@ -173,7 +183,9 @@ HungerRules readHungerRules(YamlReader& reader, const YamlNode& root) {
           .overfed = {.happiness = integer(reader, *node, OverfedHappinessKey),
                       .discipline = integer(reader, *node, OverfedDisciplineKey)},
           .favoriteEnergyPercent = nonNegative(reader, *node, FavoriteEnergyKey),
-          .favoriteHappiness = integer(reader, *node, FavoriteHappinessKey)};
+          .favoriteHappiness = integer(reader, *node, FavoriteHappinessKey),
+          .favoriteSicknessPercent = nonNegative(reader, *node, FavoriteSicknessKey),
+          .favoriteGain = gain};
 }
 
 RefusalRules readRefusal(YamlReader& reader, const YamlNode& root) {

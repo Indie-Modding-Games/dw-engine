@@ -376,7 +376,7 @@ help.name_spacing: "Um nome dentro de um texto nunca fica colado à palavra segu
 help.shop_extras: "Nas lojas: a descrição do item escolhido, quantos tens e o dinheiro que te vai sobrar. No Guarda-Itens: o ícone de cada item."
 help.remember_chart_place: "A tabela de evolução abre no separador, na página e na forma onde ficaste, com o cartão de requisitos se estava aberto."
 help.animated_icons: "Os ícones da tabela de evolução e da Cidade alternam entre as suas duas imagens."
-help.favorite_food: "A página de estado mostra a comida favorita do teu parceiro, e as listas de itens marcam-na a dourado com um coração."
+help.favorite_food: "A página de estado mostra a comida favorita do teu parceiro, e as listas de itens marcam-na a dourado com um coração. Se a comer com fome, todos os atributos sobem um pouco."
 help.options_reset: "Repõe as opções deste separador nos valores predefinidos. Pergunta antes."
 help.options_back: "Voltar ao menu."
 help.quick_save: "Guarda o jogo agora no seu espaço."

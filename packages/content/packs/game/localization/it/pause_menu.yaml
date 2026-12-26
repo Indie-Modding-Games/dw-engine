@@ -466,7 +466,7 @@ help.name_spacing: "Un nome dentro un testo non si attacca mai alla parola segue
 help.shop_extras: "Nei negozi: la descrizione dell'oggetto scelto, quanti ne hai e i soldi che ti resteranno. Al Deposito oggetti: l'icona di ogni oggetto."
 help.remember_chart_place: "La tabella evoluzioni si apre sulla scheda, pagina e forma lasciate, con la scheda dei requisiti se era aperta."
 help.animated_icons: "Le icone della tabella evoluzioni e della Città si muovono tra i loro due fotogrammi."
-help.favorite_food: "La pagina di stato mostra il cibo preferito del partner, e gli elenchi oggetti lo segnano in oro con un cuore."
+help.favorite_food: "La pagina di stato mostra il cibo preferito del partner, e gli elenchi oggetti lo segnano in oro con un cuore. Se lo mangia quando ha fame, tutte le statistiche salgono un po'."
 help.reduce_flashes: "Fulmini e lampi a schermo intero delle tecniche diventano tenui e attenuati."
 help.options_reset: "Riporta le opzioni di questa scheda ai valori predefiniti. Prima chiede."
 help.options_back: "Torna al menu."

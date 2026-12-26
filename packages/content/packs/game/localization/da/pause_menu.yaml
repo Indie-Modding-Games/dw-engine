@@ -376,7 +376,7 @@ help.name_spacing: "Et navn inde i en tekst løber aldrig sammen med det næste 
 help.shop_extras: "I butikker: den valgte genstands beskrivelse, hvor mange du har, og de penge, du får tilbage. I Genstandslageret: hver genstands ikon."
 help.remember_chart_place: "Udviklingsoversigten åbner på den fane, side og form, du forlod, med kravkortet, hvis det var åbent."
 help.animated_icons: "Ikonerne i udviklingsoversigten og Byen skifter mellem deres to billeder."
-help.favorite_food: "Statussiden viser din partners livret, og genstandslister markerer den med guld og et hjerte."
+help.favorite_food: "Statussiden viser din partners livret, og genstandslister markerer den med guld og et hjerte. Spiser den det, når den er sulten, stiger alle værdier lidt."
 help.options_reset: "Sætter denne fanes indstillinger tilbage til standard. Spørger først."
 help.options_back: "Tilbage til menuen."
 help.quick_save: "Gemmer spillet nu på dets plads."

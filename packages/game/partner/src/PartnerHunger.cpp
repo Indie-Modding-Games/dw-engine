@@ -38,7 +38,10 @@ void PartnerHunger::applyFood(const FoodEffect& food) {
   PartnerState& state = core_->state;
   std::int32_t energy = food.energy;
   std::int32_t happiness = food.happiness;
-  if (species.favoriteFood == food.item) {
+  std::int32_t sicknessPercent = food.sicknessPercent;
+  const bool favorite = species.favoriteFood == food.item;
+  if (favorite) {
+    sicknessPercent = sicknessPercent * hunger.favoriteSicknessPercent / constants::Percent;
     energy = energy * hunger.favoriteEnergyPercent / constants::Percent;
     happiness += hunger.favoriteHappiness;
   }
@@ -56,9 +59,12 @@ void PartnerHunger::applyFood(const FoodEffect& food) {
         .value = food.boost.value,
         .frames = static_cast<std::int32_t>(food.boost.hours * core_->framesPerHour())};
   }
-  PartnerHealth{*core_}.rollFoodSickness(food.sicknessPercent);
+  PartnerHealth{*core_}.rollFoodSickness(sicknessPercent);
   state.life.remainingLifetime += food.lifetimeHours;
   PartnerGrowth{*core_}.addStatGains(food.permanentGain);
+  if (favorite && food.meal && state.conditions.has(Condition::Hungry)) {
+    PartnerGrowth{*core_}.addStatGains(hunger.favoriteGain);
+  }
   PartnerStats& stats = state.stats;
   stats.currentHp = std::min(stats.currentHp + food.hpHeal, stats.base[Stat::Hp]);
   stats.currentMp = std::min(stats.currentMp + food.mpHeal, stats.base[Stat::Mp]);

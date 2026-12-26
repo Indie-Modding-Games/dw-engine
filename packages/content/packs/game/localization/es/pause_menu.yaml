@@ -469,7 +469,7 @@ help.name_spacing: "Un nombre dentro de un texto nunca queda pegado a la palabra
 help.shop_extras: "En las tiendas: descripción del objeto elegido, cuántos tienes y el dinero que te quedará. En el guardaobjetos: el icono de cada objeto."
 help.remember_chart_place: "La tabla de evolución se abre en la pestaña, la página y la forma donde la dejaste, con su tarjeta de requisitos si estaba abierta."
 help.animated_icons: "Los iconos de la tabla de evolución y de la Ciudad se mueven entre sus dos fotogramas."
-help.favorite_food: "La ficha muestra la comida favorita de tu compañero y las listas de objetos la marcan en dorado con un corazón."
+help.favorite_food: "La ficha muestra la comida favorita de tu compañero y las listas de objetos la marcan en dorado con un corazón. Si la come con hambre, todos sus atributos suben un poco."
 help.reduce_flashes: "Los rayos y los destellos de pantalla completa de las técnicas se ven suaves y tenues."
 help.options_reset: "Devuelve las opciones de esta pestaña a sus valores por defecto. Pregunta antes."
 help.options_back: "Vuelve al menú."

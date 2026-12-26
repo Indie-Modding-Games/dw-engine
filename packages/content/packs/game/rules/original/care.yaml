@@ -51,6 +51,13 @@ hunger:
   # item.c: handleFood: the favorite food gives energy × 14 / 10 and +2 happiness.
   favorite_energy_percent: 140
   favorite_happiness: 2
+  # dwe improvement (not in the original): the favorite food keeps this percentage of its chance to make the partner
+  # sick. 100 is the original.
+  favorite_sickness_percent: 0
+  # dwe improvement (not in the original): eating the favorite food while hungry raises the maximum HP and MP and the
+  # other four stats for good. 0 is the original.
+  favorite_hp_mp_gain: 10
+  favorite_stat_gain: 1
 refusal:
   # partnerWillRefuseItem: refuses if randomLimit(100) < 110 - (discipline + 10 + randomLimit(10)).
   discipline_base: 110
