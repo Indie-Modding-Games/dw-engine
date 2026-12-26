@@ -23,6 +23,15 @@ FoodEffect meal(std::int32_t energy) {
   return food;
 }
 
+void letItGetHungry(Raising& raising) {
+  raising.edit([](PartnerState& state) {
+    state.hunger.foodLevel = 0;
+    state.hunger.energy = 0;
+  });
+  raising.playMinutes(10);
+  REQUIRE(raising.state().conditions.has(Condition::Hungry));
+}
+
 } // namespace
 
 TEST_CASE("care.md hunger: a rookie is hungry at the meal hours of its species") {
@@ -95,12 +104,7 @@ TEST_CASE("care.md hunger: a hungry partner that eats enough is fed: happiness +
   OriginalRuleset original;
   Raising raising(original.rules());
   raising.quiet();
-  raising.edit([](PartnerState& state) {
-    state.hunger.foodLevel = 0;
-    state.hunger.energy = 0;
-  });
-  raising.playMinutes(10);
-  REQUIRE(raising.state().conditions.has(Condition::Hungry));
+  letItGetHungry(raising);
   const std::int32_t happiness = raising.state().mood.happiness;
   const std::int32_t discipline = raising.state().mood.discipline;
   raising.partner().hunger().eat(meal(10), raising.clock());
@@ -151,12 +155,7 @@ TEST_CASE(
   favorite.item = "meat";
   raising.partner().hunger().eat(favorite, raising.clock());
   CHECK(raising.state().stats.base == before);
-  raising.edit([](PartnerState& state) {
-    state.hunger.foodLevel = 0;
-    state.hunger.energy = 0;
-  });
-  raising.playMinutes(10);
-  REQUIRE(raising.state().conditions.has(Condition::Hungry));
+  letItGetHungry(raising);
   raising.partner().hunger().eat(meal(1), raising.clock());
   CHECK(raising.state().stats.base == before);
   raising.partner().hunger().eat(favorite, raising.clock());
@@ -183,12 +182,7 @@ TEST_CASE("care.md hunger: a hungry partner cheers when it eats enough or its fa
   OriginalRuleset original;
   Raising raising(original.rules());
   raising.quiet();
-  raising.edit([](PartnerState& state) {
-    state.hunger.foodLevel = 0;
-    state.hunger.energy = 0;
-  });
-  raising.playMinutes(10);
-  REQUIRE(raising.state().conditions.has(Condition::Hungry));
+  letItGetHungry(raising);
   static_cast<void>(raising.partner().takeEvents());
   // Not enough and not its favourite: no cheer.
   raising.partner().hunger().eat(meal(1), raising.clock());
