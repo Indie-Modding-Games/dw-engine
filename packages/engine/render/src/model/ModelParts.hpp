@@ -9,22 +9,27 @@
 #include <model/ModelPipelines.hpp>
 #include <model/ModelTextures.hpp>
 
+#include <memory>
+#include <utility>
+
 namespace dwe::render {
 
 // The pieces of a ModelRenderer, wired together: the models, their textures, the frame's instances
 // and the two drawers.
 struct ModelParts {
-  ModelParts(Renderer& renderer, ModelPipelines pipelines)
+  ModelParts(Renderer& renderer, std::shared_ptr<const ModelPipelines> pipelines)
       : renderer(renderer), pipelines(std::move(pipelines)), textures(renderer),
-        opaque(
-            {.models = models, .frame = frame, .textures = textures, .pipelines = this->pipelines}),
+        opaque({.models = models,
+                .frame = frame,
+                .textures = textures,
+                .pipelines = *this->pipelines}),
         translucent({.models = models,
                      .frame = frame,
                      .textures = textures,
-                     .pipelines = this->pipelines}) {}
+                     .pipelines = *this->pipelines}) {}
 
   Renderer& renderer;
-  ModelPipelines pipelines;
+  std::shared_ptr<const ModelPipelines> pipelines;
   SlotMap<GpuModel> models;
   ModelTextures textures;
   ModelFrame frame;

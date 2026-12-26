@@ -7,12 +7,13 @@
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/StyleSheetContainer.h>
 
-#include <map>
 #include <optional>
 #include <span>
 #include <string>
 #include <string_view>
 #include <vector>
+
+#include "SkinSheets.hpp"
 
 namespace dwe::ui {
 
@@ -59,11 +60,6 @@ public:
   [[nodiscard]] bool smoothPictures() const { return smoothPictures_; }
 
 private:
-  struct ScreenSheet {
-    Rml::SharedPtr<Rml::StyleSheetContainer> sheet;
-    std::vector<std::string> paths;
-  };
-
   const ScreenSheet& sheetOf(std::string_view screen);
   // A sheet's image as RmlUi reads it: smoothed when the sheet lets it and smoothing is on.
   [[nodiscard]] ImageReference imageOf(const SkinSpriteSheet& sheet) const;
@@ -73,8 +69,7 @@ private:
   const UiHost* host_;
   const SkinCatalog* catalog_;
   const Skin* skin_ = nullptr;
-  Rml::SharedPtr<Rml::StyleSheetContainer> spriteSheets_;
-  std::map<std::string, ScreenSheet, std::less<>> sheets_;
+  SkinSheets sheets_;
   bool smoothPictures_ = false;
 };
 
