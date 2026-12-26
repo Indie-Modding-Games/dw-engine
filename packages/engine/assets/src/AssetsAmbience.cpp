@@ -192,7 +192,7 @@ const T* namedIn(const std::map<std::string, T, std::less<>>& all, const Ambienc
 
 std::optional<AmbienceHour> ambienceHourNamed(std::string_view name) {
   constexpr std::array<std::string_view, AmbienceHourCount> Names{"day", "dusk", "night"};
-  const auto* const found = std::ranges::find(Names, name);
+  const auto found = std::ranges::find(Names, name);
   return found != Names.end() ? std::optional{static_cast<AmbienceHour>(found - Names.begin())}
                               : std::nullopt;
 }

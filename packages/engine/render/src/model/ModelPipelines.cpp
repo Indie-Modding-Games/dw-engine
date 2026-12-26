@@ -1,10 +1,12 @@
 #include <dwe/shaders/skinned_model.hpp>
 
 #include <model/ModelPipelines.hpp>
+#include <renderer/RendererParts.hpp>
 
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <utility>
 
 namespace dwe::render {
 
@@ -100,6 +102,20 @@ core::Result<ModelPipelines> ModelPipelines::create(Renderer& renderer) {
     }
   }
   return out;
+}
+
+core::Result<std::shared_ptr<const ModelPipelines>> ModelPipelines::shared(Renderer& renderer) {
+  std::weak_ptr<const ModelPipelines>& kept = renderer.parts_->modelPipelines;
+  if (auto pipelines = kept.lock()) {
+    return pipelines;
+  }
+  auto made = create(renderer);
+  if (!made) {
+    return std::unexpected{made.error()};
+  }
+  auto pipelines = std::make_shared<const ModelPipelines>(std::move(*made));
+  kept = pipelines;
+  return pipelines;
 }
 
 const rhi::GraphicsPipeline& ModelPipelines::of(const MaterialBlend& blend,

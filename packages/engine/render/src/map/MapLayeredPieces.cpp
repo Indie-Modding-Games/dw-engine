@@ -1,3 +1,5 @@
+#include <map/MapLayeredJets.hpp>
+#include <map/MapLayeredMotion.hpp>
 #include <map/MapLayeredPieces.hpp>
 
 #include <algorithm>
@@ -20,6 +22,27 @@ float depthOf(const assets::MapPiece& piece, glm::vec2 carried, const MapCamera&
   return std::clamp(depth, MapNearClip, MapFarClip);
 }
 
+float reachWithJets(const assets::MapPiece& piece) {
+  float reach = reachOf(piece) + piece.shy;
+  for (const assets::MapJet& jet : piece.jets) {
+    reach = std::max(reach, reachOf(jet, piece.position, piece.position + piece.size));
+  }
+  return reach;
+}
+
+// The colour of a jet's water at the hours that are shown. A small light picture of an hour lights
+// it in the shader; where the hour has a whole picture it can only be known from the hour.
+glm::vec3 jetColour(const LayeredPush& push) {
+  constexpr assets::PerHour<glm::vec3> Hours{glm::vec3{0.84F, 0.91F, 0.93F},
+                                             glm::vec3{0.78F, 0.72F, 0.74F},
+                                             glm::vec3{0.35F, 0.47F, 0.59F}};
+  glm::vec3 colour{0.0F};
+  for (std::size_t hour = 0; hour < Hours.size(); ++hour) {
+    colour += push.weight[hour] * (push.top[hour] > 0.0F ? Hours.front() : Hours[hour]);
+  }
+  return colour;
+}
+
 bool holds(glm::vec2 from, glm::vec2 to, glm::vec2 point) {
   return point.x >= from.x && point.y >= from.y && point.x < to.x && point.y < to.y;
 }
@@ -35,7 +58,7 @@ void MapLayeredPieces::load(std::span<const assets::MapPiece> pieces,
     const glm::vec2 sheet = textures.find(piece.picture[assets::DayHour]).size / scale;
     pieces_.push_back({.piece = piece,
                        .depth = depthOf(piece, glm::vec2{0.0F}, camera),
-                       .reach = reachOf(piece) + piece.shy,
+                       .reach = reachWithJets(piece),
                        .pictures = {textures.find(piece.picture), LayerLit},
                        .uvScale = 1.0F / sheet,
                        .uvFrom = piece.from.value_or(piece.position) / sheet});
@@ -45,9 +68,8 @@ void MapLayeredPieces::load(std::span<const assets::MapPiece> pieces,
 
 void MapLayeredPieces::follow(const MapLayerInstances& objects) {
   for (Piece& piece : pieces_) {
-    const std::optional<std::size_t>& object = piece.piece.object;
-    const std::optional<std::size_t>& unless = piece.piece.unless;
-    piece.shown = (!object || objects.shown(*object)) && (!unless || !objects.shown(*unless));
+    const std::optional<std::size_t>& object = piece.piece.tie.object;
+    piece.shown = objects.shown(piece.piece.tie);
     const glm::vec2 carried = object ? objects.moved(*object) : glm::vec2{0.0F};
     moved_ = moved_ || carried != piece.carried;
     piece.carried = carried;
@@ -123,6 +145,22 @@ void MapLayeredPieces::add(const Piece& piece, const MapCamera& camera, const Tu
   }
 }
 
+void MapLayeredPieces::addJets(const Piece& piece, const MapCamera& camera, const glm::vec3& colour,
+                               float shade) {
+  water_.clear();
+  for (const assets::MapJet& jet : piece.piece.jets) {
+    addJet(water_, jet, piece.state.seconds);
+  }
+  for (LayeredPoint& water : water_) {
+    water.pixel += piece.carried;
+    addPoint(quads_, camera, water, piece.depth,
+             {.place = water.pixel / mapSize_,
+              .pictures = {0, 0, 0, LayerLit},
+              .part = {colour, 1.0F},
+              .tint = {shade, piece.state.pace}});
+  }
+}
+
 void MapLayeredPieces::draw(DrawContext& context, const MapCamera& camera,
                             const MapLayeredPipelines& pipelines, const LayeredPush& push,
                             MapFacings& facings, float shade, bool living) {
@@ -143,6 +181,9 @@ void MapLayeredPieces::draw(DrawContext& context, const MapCamera& camera,
                      holds(seenFrom, seenTo, corner + (piece.piece.size * 0.5F)));
       }
       add(piece, camera, turn, shade, living);
+      if (living) {
+        addJets(piece, camera, jetColour(push), shade);
+      }
     }
   }
   quads_.draw(context, pipelines.pieces, push);

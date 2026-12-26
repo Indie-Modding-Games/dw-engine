@@ -160,6 +160,19 @@ void applyFairTrades(PlayParts& parts, bool on) {
   }
 }
 
+void applyStoryImprovements(PlayParts& parts, const UserSettings& settings) {
+  using enum session::StoryImprovement;
+  if (parts.core.game.systems.world.scenes == nullptr) {
+    return;
+  }
+  auto& setup = parts.core.game.systems.world.scenes->setup();
+  setup.setImprovement(AngemonZone, settings.tweaks.angemonEventZone.value_or(true));
+  setup.setImprovement(WhamonInWater, settings.tweaks.whamonInWater.value_or(true));
+  setup.setImprovement(Additions, !keepsOriginalContent(settings));
+  setup.setImprovement(MapArt, mapArtOf(parts.core.modeOptions.storyMapArt(settings)) ==
+                                   assets::MapArt::Retail);
+}
+
 // Publishes the on/off play options; the medals take those switched off.
 session::MedalOptions publishOnOff(ui::Ui& ui, const UserSettings& settings) {
   session::MedalOptions medals;
@@ -202,14 +215,7 @@ void applyPlayOptions(PlayParts& parts) {
   applyShopJob(parts, settings);
   parts.core.ui.setSetting(NeedBubbleStyleSetting,
                            std::string{needBubbleStyleName(settings.ui.needBubbleStyle)});
-  if (parts.core.game.systems.world.scenes != nullptr) {
-    parts.core.game.systems.world.scenes->setup().setImprovement(
-        session::StoryImprovement::AngemonZone, settings.tweaks.angemonEventZone.value_or(true));
-    parts.core.game.systems.world.scenes->setup().setImprovement(
-        session::StoryImprovement::WhamonInWater, settings.tweaks.whamonInWater.value_or(true));
-    parts.core.game.systems.world.scenes->setup().setImprovement(
-        session::StoryImprovement::Additions, !keepsOriginalContent(settings));
-  }
+  applyStoryImprovements(parts, settings);
   parts.scenes.battleScreen.options().setQuickStart(
       settings.tweaks.quickBattleStart.value_or(false));
   const game::battle::Stance startStance = startStanceOf(settings.rules.battleStartStance);

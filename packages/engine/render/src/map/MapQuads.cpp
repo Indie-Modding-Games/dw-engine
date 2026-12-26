@@ -93,9 +93,12 @@ std::optional<rhi::UploadAllocation> MapQuads::upload(DrawContext& context) {
   return upload;
 }
 
-void MapQuads::drawRuns(rhi::CommandList& commands, const MapPipelines& pipelines,
-                        MapPush push) const {
+void MapQuads::drawRuns(rhi::CommandList& commands, const MapPipelines& pipelines, MapPush push,
+                        RunPart part) const {
   for (const MapRun& run : runs_) {
+    if (part != RunPart::Whole && (run.blend == SpriteBlend::Opaque) != (part == RunPart::Solid)) {
+      continue;
+    }
     push.texels = static_cast<std::uint32_t>(run.texels);
     commands.bindPipeline(pipelines.of(run.blend));
     commands.pushConstants(push);

@@ -19,6 +19,8 @@
 
 namespace dwe::render {
 
+class MapGroundLight;
+
 // HD scenery's background pass (MapHdScenery::scene): filters the background's colours, or
 // resamples the upscaled background, into the HD target where the window shows it.
 class MapHdDrawer final : public Drawer {
@@ -31,12 +33,14 @@ public:
     MapHdTarget& target;
     const MapHdUpscale& upscale;
     MapLayeredPicture& layered;
+    const MapGroundLight& ground;
     MapDrawKit& kit;
   };
   explicit MapHdDrawer(const Parts& parts) : parts_(parts) {}
 
   void draw(DrawContext& context) override;
   [[nodiscard]] std::optional<TextureScene> scene() const;
+  [[nodiscard]] std::optional<glm::vec3> groundLight(glm::vec3 feet) const;
 
 private:
   // Where regions of the window (x, y, end x, end y) are in the target, wrapped around it.

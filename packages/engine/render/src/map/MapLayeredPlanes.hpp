@@ -13,14 +13,6 @@
 
 namespace dwe::render {
 
-// A rectangle of what is drawn into, in clip space, and the background pixels seen there.
-struct LayeredRegion {
-  glm::vec2 clipMin{0.0F};
-  glm::vec2 clipMax{0.0F};
-  glm::vec2 pixelMin{0.0F};
-  glm::vec2 pixelMax{0.0F};
-};
-
 // What the planes are seen with: the background pixel they centre on, which is the middle of the
 // map for them to go with the ground, the mix of hours, and how long they have moved.
 struct PlaneView {

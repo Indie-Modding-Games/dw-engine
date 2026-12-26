@@ -25,6 +25,8 @@ core::Result<void> MapLayeredPicture::load(const assets::MapLayerImages& images,
 
 void MapLayeredPicture::update(double seconds, glm::vec2 player, const MapLayerInstances& objects) {
   scene_.pieces.follow(objects);
+  scene_.flows.boxes().follow(objects);
+  scene_.falls.boxes().follow(objects);
   scene_.light.update(seconds, living_->switches);
   living_->facings.update(living_->look.living ? std::optional{seconds} : std::nullopt);
   const double before = seconds_;
@@ -38,13 +40,19 @@ void MapLayeredPicture::update(double seconds, glm::vec2 player, const MapLayerI
 }
 
 bool MapLayeredPicture::look(std::span<const double> hours, const MapCamera& camera) {
+  // How long it has moved, unless nothing may.
+  const auto moved = living_->look.living ? std::optional{seconds_} : std::nullopt;
   LayeredPush now = shown_;
-  scene_.light.apply(now, hours, moved());
+  if (const MapDayLight* moment = living_->shownLight()) {
+    scene_.light.apply(now, *moment, moved);
+  } else {
+    scene_.light.apply(now, hours, moved);
+  }
   const glm::vec2 centre = living_->look.cameraDepth
                                ? camera.scroll() + (camera.visibleSize() * 0.5F)
                                : scene_.mapSize * 0.5F;
-  const PlaneView before = std::exchange(
-      view_, {.centre = centre, .hours = now.weight, .seconds = moved().value_or(0.0)});
+  const PlaneView before =
+      std::exchange(view_, {.centre = centre, .hours = now.weight, .seconds = moved.value_or(0.0)});
   const bool slid =
       scene_.far.size() > 0 &&
       (view_.centre != before.centre || (scene_.far.moving() && view_.seconds != before.seconds));
@@ -67,8 +75,8 @@ bool MapLayeredPicture::drawGround(DrawContext& context, std::span<const Layered
   LayeredVertex vertex{.pictures = scene_.light.ground()};
   vertex.pictures.w |= scene_.far.size() == 0 ? std::uint32_t{LayerSolid} : 0U;
   for (const LayeredRegion& region : regions) {
-    quads_.add(region.clipMin, region.clipMax, [&](glm::vec2 corner) {
-      vertex.uv = glm::mix(region.pixelMin, region.pixelMax, corner) / scene_.mapSize;
+    quads_.add(region, [&](glm::vec2 pixel) {
+      vertex.uv = pixel / scene_.mapSize;
       vertex.place = vertex.uv;
       return vertex;
     });
@@ -93,15 +101,25 @@ bool MapLayeredPicture::drawGround(DrawContext& context, std::span<const Layered
 
 bool MapLayeredPicture::drawWater(DrawContext& context, std::span<const LayeredRegion> regions) {
   // The edges of what flows are soft, and lie over the ground and not over themselves.
-  const std::vector<LayeredRegion> under = scene_.flows.under(regions);
+  std::vector<LayeredRegion> under;
+  addParts(regions, scene_.current.boxes(), under);
+  addParts(regions, scene_.flows.boxes().all(), under);
+  addParts(regions, scene_.falls.boxes().all(), under);
   if (!under.empty() && !drawGround(context, under)) {
     return false;
   }
-  if (scene_.water.loaded() &&
-      !scene_.water.draw(context, regions, pipelines_.water, shown_, seconds_)) {
+  const LayeredView view{.context = context,
+                         .regions = regions,
+                         .hours = shown_,
+                         .seconds = seconds_,
+                         .moon = living_->shownLight() ? living_->shownLight()->moon : 0.0F};
+  if (!scene_.current.draw(view, pipelines_.current)) {
     return false;
   }
-  return scene_.flows.draw(context, regions, pipelines_.flows, shown_, seconds_);
+  if (scene_.water.loaded() && !scene_.water.draw(view, pipelines_.water)) {
+    return false;
+  }
+  return scene_.flows.draw(view, pipelines_.flows) && scene_.falls.draw(view, pipelines_.falls);
 }
 
 void MapLayeredPicture::drawOver(DrawContext& context, const MapCamera& camera,
@@ -124,6 +142,10 @@ void MapLayeredPicture::drawFront(DrawContext& context, const MapCamera& camera,
                              .clipMax = glm::vec2{camera.backgroundToClip(last, MapNearClip)},
                              .pixelMin = first,
                              .pixelMax = last};
+  if (const MapDayLight* moment = living_->shownLight();
+      moment != nullptr && moment->clouds > 0.0F) {
+    scene_.clouds.add(quads_, region, seconds_, moment->clouds);
+  }
   for (std::size_t plane = 0; plane < scene_.front.size(); ++plane) {
     scene_.front.add(quads_, plane, region, view_, {shade, 1.0F}, LayerClears);
   }

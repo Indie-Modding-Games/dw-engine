@@ -5,16 +5,23 @@ module map_picture;
 import dwe.bindless;
 
 public struct Push {
+    // Where on the map, 0 to 1, the front planes open round the player, and one over how wide.
+    public float2 clearAt;
+    public float2 clearScale;
     // Per hour: the small light picture, its top (0: the hour's pictures are whole) and how much of it is shown.
     public uint light[3];
     public float top[3];
     public float weight[3];
-    // What each group of lamps adds, and how much more or less of it than the pictures have.
+    // What each group of lamps adds, how much more or less of it than the pictures have, and how much of it comes where
+    // the evening has lit it.
     public uint lamps[4];
     public float lampChange[4];
-    // Where on the map, 0 to 1, the front planes open round the player, and one over how wide.
-    public float2 clearAt;
-    public float2 clearScale;
+    public float lampEvening[4];
+    // What the light of the hour is multiplied by: scalars, as a vector would leave a hole before it.
+    public float tint[3];
+    // How far the evening has gone, 0 to 1, and the moment of it each lamp is lit at, a channel for each group.
+    public float evening;
+    public uint moments;
 };
 
 [[vk::push_constant]]
@@ -66,15 +73,45 @@ public float3 relit(float3 day, uint light, float top, float2 place) {
     return saturate((day + RelightOffset) * top * value * value - RelightOffset);
 }
 
+// The part of the evening a lamp takes to light up.
+static const float LampRise = 0.05;
+
+// How lit the lamps of each group are at a place.
+float4 lampsLit(float2 place) {
+    if (push.evening <= 0.0 || push.evening >= 1.0) {
+        return float4(push.evening > 0.0 ? 1.0 : 0.0);
+    }
+    const float4 moment = sampleLargest(push.moments, SamplerLinearClamp, place) * (1.0 - LampRise);
+    return smoothstep(moment, moment + LampRise, float4(push.evening));
+}
+
 public float3 withLamps(float3 colour, float2 place) {
+    const float4 lit = lampsLit(place);
     float3 added = float3(0.0);
     [unroll]
     for (int lamp = 0; lamp < 4; ++lamp) {
-        if (push.lampChange[lamp] != 0.0) {
-            added += push.lampChange[lamp] * toLinear(sampleLargest(push.lamps[lamp], SamplerLinearClamp, place).rgb);
+        const float change = push.lampChange[lamp] + push.lampEvening[lamp] * lit[lamp];
+        if (change != 0.0) {
+            added += change * toLinear(sampleLargest(push.lamps[lamp], SamplerLinearClamp, place).rgb);
         }
     }
     return any(added != 0.0) ? saturate(toStored(max(toLinear(colour) + added, 0.0))) : colour;
+}
+
+float3 hoursTint(float3 colour) {
+    return colour * float3(push.tint[0], push.tint[1], push.tint[2]);
+}
+
+// A colour of the day at the mix of hours that is shown, where they have a small light picture.
+public float3 hoursLight(float3 day, float2 place) {
+    float3 colour = float3(0.0);
+    [unroll]
+    for (int hour = 0; hour < 3; ++hour) {
+        if (push.weight[hour] > 0.0) {
+            colour += push.weight[hour] * (push.top[hour] > 0.0 ? relit(day, push.light[hour], push.top[hour], place) : day);
+        }
+    }
+    return hoursTint(colour);
 }
 
 // The picture of each hour at the mix that is shown.
@@ -102,5 +139,5 @@ public float4 hoursColour(uint3 pictures, float2 uv, float4 part, bool repeats, 
         }
         colour += push.weight[hour] * value;
     }
-    return colour;
+    return float4(min(hoursTint(colour.rgb), colour.a), colour.a);
 }

@@ -65,6 +65,8 @@ core::Result<void> checkMapLayers(const VirtualFileSystem& vfs, const AssetId& i
 
 // Whether they show more than the day.
 [[nodiscard]] bool hasOtherHours(const MapLayers& layers);
+// Whether they show the other hours through light pictures alone.
+[[nodiscard]] bool relights(const MapLayers& layers);
 
 // Gives a layered map's reduced picture a palette per hour, the day's where it has none, so that
 // the time of day changes and fades as on any other map.

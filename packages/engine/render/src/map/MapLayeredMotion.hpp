@@ -34,8 +34,18 @@ TurnFrame facingFrame(const assets::MapPiece& piece, double turns);
 // The level of a burning lamp, about 1.
 float lampLevel(const assets::MapLampLight& light, std::size_t lamp, double seconds);
 
+// Whether it is lit in the evening and put out at dawn: one that is about as strong by day burns
+// on.
+bool comesInTheEvening(const assets::MapLampLight& light);
+
 // What a lamp at this level adds to the hour's picture, in parts of its own.
 float lampChange(const assets::MapLampLight& light, float level, float strength);
+// The same for one that comes in the evening, where the evening has not lit it and where it has.
+struct EveningLamp {
+  float out = 0.0F;
+  float lit = 0.0F;
+};
+EveningLamp eveningLamp(const assets::MapLampLight& light, float level, float strength);
 
 // How much of a plane's opacity is there, and how far it has drifted.
 float breathOf(const assets::MapPlane& plane, double seconds);

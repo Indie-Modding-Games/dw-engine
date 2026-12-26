@@ -30,6 +30,23 @@ constexpr assets::PerHour<WaterLight> SeaLight{
 constexpr glm::vec2 NoGlint{1.0e6F};
 // Rings and what stands in the water, as far from a square as they are drawn, in units.
 constexpr float RingsReach = 3.0F;
+// The moon is seen in the open water nearest to a place below the player, in pixels, and glides
+// along when they walk: how much nearer it gets in a second, as a power of e.
+constexpr glm::vec2 MoonBelow{0.0F, 36.0F};
+constexpr double MoonGlide = 1.6;
+
+template <typename Value>
+struct Near {
+  float away;
+  Value value;
+};
+
+template <typename Value>
+void keepNearest(std::vector<Near<Value>> found, std::span<Value> into) {
+  std::ranges::sort(found, {}, &Near<Value>::away);
+  found.resize(std::min(found.size(), into.size()));
+  std::ranges::transform(found, into.begin(), &Near<Value>::value);
+}
 
 } // namespace
 
@@ -57,35 +74,6 @@ std::span<const rhi::VertexAttribute> waterAttributes() {
   return Attributes;
 }
 
-MapLayeredWater::Eye MapLayeredWater::Eye::of(const MapCamera& camera, float level) {
-  const MapCameraDesc& desc = camera.desc();
-  // Across the picture and away from the eye, level: the axes of the water.
-  const glm::mat3 toWorld = glm::transpose(glm::mat3{camera.view()});
-  const glm::vec3 right = toWorld[0];
-  const glm::vec3 away = glm::normalize(glm::cross(glm::vec3{0.0F, 1.0F, 0.0F}, right));
-  const auto axes = [&](glm::vec3 way) {
-    return glm::vec3{glm::dot(way, right), -way.y, glm::dot(way, away)};
-  };
-  const glm::vec3 eye = axes(desc.eye) / assets::WaterUnit;
-  const glm::vec2 middle = desc.backgroundSize * 0.5F;
-  return {.place = {eye.x, eye.z},
-          .height = -eye.y - level,
-          .first =
-              axes(toWorld * glm::vec3{-middle.x, middle.y, -desc.focalLength}) / desc.focalLength,
-          .across = axes(toWorld[0]) / desc.focalLength,
-          .down = axes(-toWorld[1]) / desc.focalLength};
-}
-
-glm::vec3 MapLayeredWater::Eye::ray(glm::vec2 pixel) const {
-  return first + (across * pixel.x) + (down * pixel.y);
-}
-
-glm::vec2 MapLayeredWater::Eye::on(glm::vec2 pixel) const {
-  constexpr float Horizon = 0.02F;
-  const glm::vec3 way = ray(pixel);
-  return place + (glm::vec2{way.x, way.z} * (height / std::max(way.y, Horizon)));
-}
-
 void MapLayeredWater::load(const assets::MapLayerImages& images, const MapWaterShore& shore,
                            const MapLayeredTextures& textures, const MapCamera& camera) {
   release();
@@ -95,21 +83,19 @@ void MapLayeredWater::load(const assets::MapLayerImages& images, const MapWaterS
   const assets::MapWater& water = *images.layers.water;
   shore_ = shore;
   mapSize_ = images.mapSize;
-  eye_ = Eye::of(camera, water.level);
+  eye_ = WaterEye::of(camera, water.level);
   const glm::vec2 middle = mapSize_ * 0.5F;
   flow_ = eye_.on(middle + water.flow) - eye_.on(middle);
-  assets::MapHourNames ground;
-  for (std::size_t hour = 0; hour < ground.size(); ++hour) {
-    ground[hour] = images.layers.hours[hour] ? images.layers.hours[hour]->picture : "";
-  }
   const auto made = [&](std::string_view name) {
     return static_cast<std::uint16_t>(textures.find(name).id.index);
   };
-  still_ = {.ground = {glm::u16vec3{textures.find(ground)}, made(MapWaterShore::Noise)},
+  still_ = {.ground = {glm::u16vec3{textures.ground(images.layers)}, made(MapWaterShore::Noise)},
             .bed = {glm::u16vec3{textures.find(water.bed)}, made(MapWaterShore::Lace)},
             .shore = {made(MapWaterShore::Distances), made(MapWaterShore::Places),
                       static_cast<std::uint16_t>(water.kind), 0}};
   waves_->load(water, std::move(shore_.line));
+  glint_ = water.glint ? eye_.on(*water.glint) : NoGlint;
+  moon_.reset();
   water_ = water;
 }
 
@@ -119,43 +105,46 @@ void MapLayeredWater::release() {
   shore_ = {};
 }
 
+void MapLayeredWater::update(double before, double now, glm::vec2 player) {
+  waves_->update(before, now, player);
+  if (!water_ || water_->glint || shore_.open.empty()) {
+    return;
+  }
+  const glm::vec2 near = *std::ranges::min_element(
+      shore_.open, {}, [&](glm::vec2 place) { return glm::distance(place, player + MoonBelow); });
+  const auto left = static_cast<float>(std::exp((before - now) * MoonGlide));
+  moon_ = glm::mix(near, moon_.value_or(near), left);
+}
+
 // The same for every square. A current carries all that is drawn on the water, so the eye goes
 // against it.
-WaterVertex MapLayeredWater::common(const LayeredPush& hours, double seconds) const {
+WaterVertex MapLayeredWater::common(const LayeredView& view) const {
   WaterVertex vertex = still_;
   const auto& lights = water_->kind == assets::MapWaterKind::Sea ? SeaLight : LakeLight;
   for (std::size_t hour = 0; hour < lights.size(); ++hour) {
-    vertex.white += lights[hour].white * hours.weight[hour];
-    vertex.sky += lights[hour].sky * hours.weight[hour];
+    vertex.white += lights[hour].white * view.hours.weight[hour];
+    vertex.sky += lights[hour].sky * view.hours.weight[hour];
   }
-  const glm::vec2 carried = flow_ * static_cast<float>(seconds);
-  const glm::vec2 glint = water_->glint ? eye_.on(*water_->glint) : NoGlint;
-  vertex.now = {static_cast<float>(seconds), water_->along, glint - carried};
+  const glm::vec2 carried = flow_ * static_cast<float>(view.seconds);
+  vertex.now = {static_cast<float>(view.seconds), water_->along,
+                (view.moon > 0.0F && moon_ ? eye_.on(*moon_) : glint_) - carried};
+  vertex.shore.w = static_cast<std::uint16_t>(std::lround(view.moon * 65535.0F));
   vertex.landAndEye = {0.0F, 0.0F, eye_.place - carried};
   return vertex;
 }
 
 void MapLayeredWater::addWaves(WaterVertex& vertex, const WaterSquareRange& square,
                                double seconds) const {
-  struct Near {
-    float away;
-    glm::vec4 value;
-  };
-  const auto keepNearest = [](std::vector<Near>& found, std::span<glm::vec4> into) {
-    std::ranges::sort(found, {}, &Near::away);
-    found.resize(std::min(found.size(), into.size()));
-    std::ranges::transform(found, into.begin(), &Near::value);
-  };
-  std::vector<Near> found;
+  std::vector<Near<glm::vec2>> coming;
   for (const WaterFront& front : fronts_) {
     const auto since = static_cast<float>(seconds - front.due);
     const float away = frontDistance(water_->kind, front, since, square.low, square.high);
     if (away < 1.0F) {
-      found.push_back({away, {since, front.reach, front.seed, front.height}});
+      coming.push_back({away, {since, packedFront(front)}});
     }
   }
-  keepNearest(found, vertex.fronts);
-  found.clear();
+  keepNearest(std::move(coming), std::span<glm::vec2>{vertex.fronts});
+  std::vector<Near<glm::vec4>> found;
   const glm::vec2 carried = eye_.place - glm::vec2{vertex.landAndEye.z, vertex.landAndEye.w};
   const glm::vec2 middle = eye_.on(square.first + (WaterSquare * 0.5F));
   for (const WaterRing& ring : rings_) {
@@ -168,8 +157,7 @@ void MapLayeredWater::addWaves(WaterVertex& vertex, const WaterSquareRange& squa
           {away, {at - carried, static_cast<float>(seconds - ring.born), ring.strength}});
     }
   }
-  keepNearest(found, vertex.rings);
-  found.clear();
+  keepNearest(std::exchange(found, {}), std::span<glm::vec4>{vertex.rings});
   for (std::size_t index = 0; index < water_->stands.size(); ++index) {
     const assets::MapWaterStand& stand = water_->stands[index];
     const glm::vec2 at = eye_.on(stand.position);
@@ -178,7 +166,7 @@ void MapLayeredWater::addWaves(WaterVertex& vertex, const WaterSquareRange& squa
       found.push_back({away, {at - carried, stand.radius, static_cast<float>(index)}});
     }
   }
-  keepNearest(found, {&vertex.stands, 1});
+  keepNearest(std::move(found), std::span<glm::vec4>{&vertex.stands, 1});
 }
 
 // The way up the land at a pixel, on the water.
@@ -219,28 +207,26 @@ void MapLayeredWater::addSquare(const LayeredRegion& region, const WaterSquareRa
                                      bottomLeft, corner(true, true)});
 }
 
-bool MapLayeredWater::draw(DrawContext& context, std::span<const LayeredRegion> regions,
-                           const rhi::GraphicsPipeline& pipeline, const LayeredPush& hours,
-                           double seconds) {
-  fronts_ = frontsAt(*water_, seconds);
-  rings_ = shore_.open.empty() ? std::vector<WaterRing>{} : render::ringsAt(*water_, seconds);
-  const WaterVertex every = common(hours, seconds);
+bool MapLayeredWater::draw(const LayeredView& view, const rhi::GraphicsPipeline& pipeline) {
+  fronts_ = frontsAt(*water_, view.seconds);
+  rings_ = shore_.open.empty() ? std::vector<WaterRing>{} : render::ringsAt(*water_, view.seconds);
+  const WaterVertex every = common(view);
   vertices_.clear();
   for (const WaterSquareRange& square : shore_.squares) {
     WaterVertex vertex = every;
     bool waves = false;
-    for (const LayeredRegion& region : regions) {
+    for (const LayeredRegion& region : view.regions) {
       if (glm::any(glm::greaterThanEqual(square.first, region.pixelMax)) ||
           glm::any(glm::lessThanEqual(square.first + WaterSquare, region.pixelMin))) {
         continue;
       }
       if (!std::exchange(waves, true)) {
-        addWaves(vertex, square, seconds);
+        addWaves(vertex, square, view.seconds);
       }
       addSquare(region, square, vertex);
     }
   }
-  return drawVertices(context, pipeline, vertices_, hours);
+  return drawVertices(view.context, pipeline, vertices_, view.hours);
 }
 
 } // namespace dwe::render

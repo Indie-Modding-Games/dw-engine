@@ -64,6 +64,15 @@ float chance(std::uint32_t seed, std::int64_t number, std::uint32_t which) {
 
 } // namespace
 
+float packedFront(const WaterFront& front) {
+  const auto part = [](float value, float most, std::uint32_t steps) {
+    return static_cast<std::uint32_t>(
+        std::lround(std::clamp(value / most, 0.0F, 1.0F) * static_cast<float>(steps)));
+  };
+  return static_cast<float>((part(front.reach, 4.0F, 255) << 16U) |
+                            (part(front.seed, 40.0F, 1023) << 6U) | part(front.height, 1.0F, 63));
+}
+
 bool hasFronts(assets::MapWaterKind kind) {
   return kind == assets::MapWaterKind::Sea || kind == assets::MapWaterKind::Lake;
 }

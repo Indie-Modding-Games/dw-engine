@@ -63,4 +63,12 @@ glm::uvec3 MapLayeredTextures::find(const assets::MapHourNames& names) const {
   return pictures;
 }
 
+glm::uvec3 MapLayeredTextures::ground(const assets::MapLayers& layers) const {
+  assets::MapHourNames names;
+  for (std::size_t hour = 0; hour < names.size(); ++hour) {
+    names[hour] = layers.hours[hour] ? layers.hours[hour]->picture : "";
+  }
+  return find(names);
+}
+
 } // namespace dwe::render

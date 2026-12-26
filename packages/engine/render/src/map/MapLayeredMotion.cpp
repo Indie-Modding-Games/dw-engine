@@ -127,8 +127,22 @@ float lampLevel(const assets::MapLampLight& light, std::size_t lamp, double seco
   return 1.0F + (light.flicker * static_cast<float>(stray));
 }
 
+bool comesInTheEvening(const assets::MapLampLight& light) {
+  constexpr float Stronger = 1.1F;
+  return light.strength[assets::NightHour] >= Stronger * light.strength[assets::DayHour];
+}
+
 float lampChange(const assets::MapLampLight& light, float level, float strength) {
   return (light.apart ? level : level - 1.0F) * strength;
+}
+
+EveningLamp eveningLamp(const assets::MapLampLight& light, float level, float strength) {
+  // The glass of a lamp that is out still takes some of the hour's light.
+  constexpr float Glass = 0.4F;
+  const float full = level * std::ranges::max(light.strength);
+  return light.apart
+             ? EveningLamp{.out = 0.0F, .lit = full}
+             : EveningLamp{.out = (Glass - 1.0F) * strength, .lit = full - (Glass * strength)};
 }
 
 float breathOf(const assets::MapPlane& plane, double seconds) {

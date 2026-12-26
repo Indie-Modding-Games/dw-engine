@@ -1,8 +1,20 @@
+#include <MapGroundLight.hpp>
 #include <RenderHdSceneryWrap.hpp>
 
 #include <map/MapHdDrawer.hpp>
 
 namespace dwe::render {
+
+namespace {
+
+// The light of a map without layers: how much of each hour is shown.
+LayeredPush plainLight(std::span<const double> hours) {
+  LayeredPush light;
+  MapLayeredLight{}.apply(light, hours, std::nullopt);
+  return light;
+}
+
+} // namespace
 
 std::optional<TextureScene> MapHdDrawer::scene() const {
   if (!parts_.content.loaded() || !parts_.hd.active() || parts_.view.staged() ||
@@ -10,6 +22,16 @@ std::optional<TextureScene> MapHdDrawer::scene() const {
     return std::nullopt;
   }
   return TextureScene{.target = parts_.target.texture(), .drawers = drawers_, .keep = true};
+}
+
+std::optional<glm::vec3> MapHdDrawer::groundLight(glm::vec3 feet) const {
+  const auto place = parts_.view.mapCamera().projectToBackground(feet);
+  if (!place || parts_.ground.empty()) {
+    return std::nullopt;
+  }
+  return parts_.ground.at(place->pixel, parts_.layered.loaded()
+                                            ? parts_.layered.shown()
+                                            : plainLight(parts_.colors.fade().shownWeights()));
 }
 
 void MapHdDrawer::draw(DrawContext& context) {

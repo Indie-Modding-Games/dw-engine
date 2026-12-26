@@ -51,7 +51,15 @@ picture less what moves and what hangs in front of it. Each other hour is one of
 Without `hours`, the ground is the backgrounds the map is drawn with anyway: what lies over it (cover, pieces, planes,
 water) is added to them.
 
-A map with only `day` looks the same at every hour. The hours fade into each other as on any other map.
+A map with only `day` looks the same at every hour. With a whole `picture` for some hour, the hours fade into each other
+as on any other map.
+
+When every other hour is a `relight`, the light follows the clock little by little while the living maps are on: the
+dusk's light rises in the hour before it starts and is whole an hour after, the night's too, and the dawn goes through
+the dusk's, cool at first and golden at the end. Nights are a little lighter or darker with the moon, which has a cycle
+of 16 days that starts full, and is seen on the open water nearest to the player. Shadows of clouds drift over the
+ground by day, the way the first `far` plane that repeats and drifts goes, but not over see-through ground, nor under a
+covered sky. The rules of the game go on turning at the hours they always did. The shadows that are painted do not turn.
 Where a number may be given per hour (`strength`, `opacity`), an hour that is not named goes on as the one before it.
 
 ## Cover
@@ -74,10 +82,23 @@ when their level is not 1, so a lamp at rest is the finished picture itself. `fl
 0 to 1, and `speed` how many times a second. A map has four at most: lamps that never change apart go in one.
 `on: false` leaves them out; with `trigger`, they are lit while that trigger of the story is set.
 
+Where the light follows the clock, a group that is at least a tenth stronger at night than by day is put out at dawn and
+lit in the evening, one lamp after another: the game finds the lamps in the picture, small bright spots, and gives each
+its moment. Any other group burns the whole day, as a river of lava or a crystal does.
+
 With `apart: true` the hours' pictures are without those lamps, and the game adds them whole, `strength` times: thin
 glowing lines stay sharp over a small light picture, and a lamp that is off takes nothing away. Give a `strength` of 0 to
 the hours it is off in. They burn, steady, with the map's life turned off too. `dwx validate` warns of one that can never
 be lit.
+
+### The light on the characters
+
+On a renewed map everybody takes the light of the ground they stand on: the hour's picture there over the day's, with the
+lamps as lit as they are shown, read in cells of 8 pixels. It is bluer and darker away from the lamps, warm near them
+and there a little brighter than by day, and never so dark that a face is lost; by day nothing changes. Once the day is
+over, what lay in the shade is taken as lit like most of the map. A pack has nothing to write for it. A map without layers
+that has a finished picture for each hour works the same. In a battle they keep that light, a little
+brighter in the dark, so that attacks read well.
 
 ## Pieces
 
@@ -107,6 +128,23 @@ that sprite: it is shown only while the game would show it, and goes where a scr
 building that comes with the city's growth, a chest that goes, a lift. `unless` is the other way round: the piece is shown
 only while that sprite is not, as the ground a building leaves empty. A piece may have both, of two sprites. None changes
 where one can walk.
+
+`jets` are the water of a fountain, which has no picture: the game makes it, and it never repeats.
+
+```yaml
+jets:
+- {from: [360, 287], top: 269, lands: [5, 2.5]}
+- {from: [387, 270], top: 254, lip: [11, 6.5], falls_to: [387, 284], lands: [16, 9.5]}
+```
+
+`from` is the nozzle, `top` the row the water reaches and `lands` the radii of the ring where it comes down, across and
+down. A jet comes down round its nozzle; one with a `lip`, the radii of a bowl's rim, opens over it and comes down on a
+ring round `falls_to`. The rings and the splashes stay there. The water is drawn right in front of its piece, with the
+light of the hour, and is seen when the piece is; its `trigger` turns it on and off. To have something in front of the
+water, make it a second piece, nearer. A map has 16 at most, and none is seen with *Living maps* off.
+
+With `lava: true` it is lava: heavy and slow, it comes in heaves, is bright by itself at any hour and gets darker as it
+falls, and lights the ground where it lands.
 
 A `turn` whose frames are the directions something can look, clockwise, may carry `faces`, a name: a weathercock, a
 sign, a telescope. A [story patch](../modding/story.md#pieces-that-face-a-place) says how many degrees that name faces,
@@ -167,7 +205,7 @@ water is seen. Everybody in a room sees the same waves: they come out of the see
 
 ## Flows
 
-`flows` moves the painted water that is not flat: a fall that slides down, a whirl that turns. The hours' pictures keep
+`flows` moves the water that is not flat: a fall that slides down, a whirl that turns. The hours' pictures keep
 that water painted, still; with it, the game draws it again over them, moving. A map has 16 at most.
 
 ```yaml
@@ -176,22 +214,59 @@ flows:
   falls:
   - {picture: fall_1, box: [236, 144, 70, 114], speed: 100}
   whirls:
-  - {picture: whirl_1, centre: [695, 494], radius: [80, 65], eye: [694, 508], speed: 0.125}
+  - {centre: [695, 494], radius: [80, 65], eye: [694, 508], speed: 0.07}
 ```
 
 `mask` is a picture of the map's shape, lossless with exact colours: red is where the water is seen, with soft edges and
-nothing where something stands in front of it, and green is how light it is there, 128 for as light as its picture. A
+nothing where something stands in front of it, and green is how light a fall is there, 128 for as light as its picture. A
 fall or a whirl with nothing in the mask is an error.
 
-Each picture is the water alone, unrolled so that its right edge goes on at its left one, because along it is the way
-the water goes. For a fall, that is down, and down the picture is across the fall, from left to right; `length` is how
-many pixels of the fall it covers, the height of its `box` when left out, and `speed` is in pixels a second. For a
-whirl, along the picture is once round, clockwise from the right, and down it is from the `eye`, where the bottom of the
-funnel is seen, to the rim, whose middle is `centre` and whose size across and down is `radius`; `speed` is in turns a
-second, and a number under 0 turns it the other way.
+The picture of a fall is its water alone, unrolled so that its right edge goes on at its left one, because along it is
+the way the water goes, down, and down the picture is across the fall, from left to right; `length` is how
+many pixels of the fall it covers, the height of its `box` when left out, and `speed` is in pixels a second.
+
+A whirl has no picture. The hours' pictures keep its water still and plain, without a painted spiral, and the game makes
+the funnel, the foam and the glints from it, so they have its colours, its shadows and its lamps. `centre` is the middle
+of the rim, `radius` its size across and down, and `eye` where the bottom of the funnel is seen. `speed` is in turns a
+second at the rim, 0.25 at most, and a number under 0 turns it the other way; near the eye the water goes about three
+times as fast.
+
+A fall never repeats: the game cuts its picture into pieces taken from anywhere in it and lays two such layers over each
+other, each at its own pace, with gusts that come when they like. Where it lands the game makes the rest from the shore
+picture of `water`: foam that boils and drifts off, rings, drops and mist. So a fall has to end on that water, or leave
+the map: one that lands on dry ground is an error, and the hours' pictures have to be without painted foam or rings there.
+
+A fall or a whirl takes `object` and `unless` as a piece does, and shows only while they say so: a spring that starts to
+run, a mill that turns again. It stays where it is painted. Pieces are drawn over it, so the hours' pictures keep the
+water, and a piece with `unless` and the same number covers it with what is there without it.
 
 They go with the same clock as the water, and stand still, as painted, when the map's life is turned off. A light
 picture of an hour has to be smooth where the mask is, or the lines painted at that hour stay behind.
+
+## Current
+
+```yaml
+current: {picture: current}
+```
+
+`current` carries the painting of the ground itself, slowly: lava, mud, anything thick with a crust on it. Its picture has
+the map's shape, lossless with exact colours: red is how fast it goes to the right and green how fast it goes down, 128
+for still and 4 more for each background pixel a second, and blue is where it is seen, with soft edges and nothing where
+something stands in it. Let the speed fall to nothing at the banks, so that no rock goes along, and keep it under 10 pixels
+a second. The parts of it that are hot get brighter and duller on their way.
+
+It is not for water, which is `water` with a `flow`: that has waves, light and shores of its own. A map may have both, but
+never in the same place. With the map's life turned off it stands still, as painted.
+
+## Petals and leaves
+
+```yaml
+falling: 0
+```
+
+In spring petals fall and in autumn leaves, on every map of a climate area with seasons. `falling` is how much of them this
+map takes, from 0 for none to 1, which it is when it is not there: a canyon or a factory has no trees for them to come
+from. The colours of the season and the weather stay as they are.
 
 Schema: `packages/content/schemas/map_layers.schema.json`. Reader: `parseMapLayers` and `loadMapLayers` in
 `packages/engine/assets`.

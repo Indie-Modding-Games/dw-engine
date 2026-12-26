@@ -2352,6 +2352,8 @@ profundidad de los personajes son las mismas con cualquiera apagada.
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
 | Mapas con vida | Solo se mueven la paleta y las capas animadas | Fila «Mapas con vida»: piezas, lámparas y agua de un mapa por capas | `MapLayersOptionsTests.cpp`; `MapLayeredMotionTests.cpp` | Mejora (opción) |
+| La luz a lo largo del día | La paleta cambia en un segundo cuando empiezan el atardecer, la noche y el día | Con «Mapas con vida», un mapa por capas que se reilumina sigue al reloj poco a poco: amanecer, atardecer, lámparas una a una, la luna y su reflejo, sombras de nubes (`MapDayLight`, `TimeOfDayLight::followDaylight`); la hora del día de las reglas cambia cuando siempre | `MapDayLightTests.cpp` | Mejora (opción) |
+| La luz sobre los personajes | Las tres luces del mapa oscurecen los modelos igual en cualquier sitio | En un mapa renovado un modelo toma la luz del suelo que pisa, con sus lámparas, algo más clara en un combate, y nunca sobre los dibujos del original (`MapGroundLight`, `groundTint`) | `MapGroundLightTests.cpp` | Mejora |
 | Profundidad al mover la cámara | No existe | Fila «Profundidad al mover la cámara» | `MapLayersOptionsTests.cpp`; `MapLayeredMotionTests.cpp` | Mejora (opción) |
 
 ## Sombras, luz y colores vivos

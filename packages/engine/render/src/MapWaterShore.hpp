@@ -48,6 +48,8 @@ struct MapWaterShore {
 
   // The shore of a map with water; its textures take the shore picture's place in `images`.
   static MapWaterShore takenFrom(assets::MapLayerImages& images);
+  // Adds what all the water that moves is made from.
+  static void addNoise(assets::MapLayerImages& images);
   static MapWaterShore from(const assets::MapWater& water, const assets::Image& picture,
                             glm::vec2 mapSize);
   [[nodiscard]] glm::vec2 landAt(glm::vec2 pixel) const;

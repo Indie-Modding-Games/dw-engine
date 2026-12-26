@@ -2,6 +2,7 @@
 
 #include <CoreMath.hpp>
 #include <MapHours.hpp>
+#include <MapTie.hpp>
 
 #include <cstddef>
 #include <optional>
@@ -27,16 +28,18 @@ struct MapWhirl {
 };
 
 struct MapFlow {
-  // The water unrolled: along the picture is the way it goes, and its end meets its beginning;
-  // down it is across a fall, or from the eye of a whirl to its rim.
+  // The water of a fall unrolled: along the picture is the way it goes, and its end meets its
+  // beginning; down it is across the fall. A whirl has none.
   MapHourNames picture{};
   glm::vec2 position{0.0F};
   glm::vec2 size{0.0F};
-  // Pixels a second down a fall, turns a second of a whirl: clockwise, or back when under 0.
+  // Pixels a second down a fall, turns a second of the rim of a whirl: clockwise, or back when
+  // under 0.
   float speed = 0.0F;
   // How many pixels of a fall its picture is long.
   float length = 1.0F;
   std::optional<MapWhirl> whirl{};
+  MapTie tie{};
 
   bool operator==(const MapFlow&) const = default;
 };

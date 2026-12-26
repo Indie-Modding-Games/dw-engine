@@ -19,17 +19,19 @@ constexpr std::string_view RadiusKey = "radius";
 constexpr std::string_view EyeKey = "eye";
 constexpr float LongestFall = 4096.0F;
 constexpr float FastestFall = 2000.0F;
-constexpr float FastestWhirl = 4.0F;
+constexpr float FastestWhirl = 0.25F;
 
 MapFlow readFall(YamlReader& reader, const YamlNode& node) {
   MapFlow fall;
-  if (!reader.expectKeys(node, "a fall", {PictureKey, "box", SpeedKey}, {FallLengthKey})) {
+  if (!reader.expectKeys(node, "a fall", {PictureKey, "box", SpeedKey},
+                         {FallLengthKey, ObjectKey, UnlessKey})) {
     return fall;
   }
   fall.picture = hourNames(reader, node);
   readBox(reader, node, fall.position, fall.size);
   fall.speed = numberIn(reader, node, SpeedKey, 0.0F, {0.0F, FastestFall});
   fall.length = numberIn(reader, node, FallLengthKey, fall.size.y, {1.0F, LongestFall});
+  fall.tie = tieOf(reader, node, "a fall");
   return fall;
 }
 
@@ -42,10 +44,10 @@ bool eyeInside(const MapWhirl& whirl) {
 
 MapFlow readWhirl(YamlReader& reader, const YamlNode& node) {
   MapFlow flow;
-  if (!reader.expectKeys(node, "a whirl", {PictureKey, CentreKey, RadiusKey, SpeedKey}, {EyeKey})) {
+  if (!reader.expectKeys(node, "a whirl", {CentreKey, RadiusKey, SpeedKey},
+                         {EyeKey, ObjectKey, UnlessKey})) {
     return flow;
   }
-  flow.picture = hourNames(reader, node);
   MapWhirl whirl{.centre = pair(reader, reader.field(node, CentreKey), CentreKey),
                  .radius = pair(reader, reader.field(node, RadiusKey), RadiusKey)};
   const YamlNode* eye = optionalField(node, EyeKey);
@@ -59,6 +61,7 @@ MapFlow readWhirl(YamlReader& reader, const YamlNode& node) {
   flow.size = whirl.radius * 2.0F;
   flow.speed = numberIn(reader, node, SpeedKey, 0.0F, {-FastestWhirl, FastestWhirl});
   flow.whirl = whirl;
+  flow.tie = tieOf(reader, node, "a whirl");
   return flow;
 }
 

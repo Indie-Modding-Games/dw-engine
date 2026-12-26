@@ -172,6 +172,13 @@ std::string lifeOf(const assets::MapObjectInstance& object) {
   return life;
 }
 
+// Whether a piece, a fall or a whirl stands for this sprite.
+bool standsFor(const assets::MapLayers& layers, std::size_t sprite) {
+  const auto goesWithIt = [sprite](const auto& shown) { return shown.tie.object == sprite; };
+  return std::ranges::any_of(layers.pieces, goesWithIt) ||
+         (layers.flows && std::ranges::any_of(layers.flows->list, goesWithIt));
+}
+
 // Tells which sprites of the map are no longer drawn because its layers have a cover: a door or a
 // lift among them would otherwise be missed only in the game.
 void tellLeftOut(const assets::MapDocument& map, const assets::MapLayers& layers,
@@ -184,8 +191,7 @@ void tellLeftOut(const assets::MapDocument& map, const assets::MapLayers& layers
   for (std::size_t index = 0; index < map.objects->instances.size(); ++index) {
     const assets::MapObjectInstance& object = map.objects->instances[index];
     if ((object.flag & assets::MapObjectInstance::ScreenSpaceFlag) != 0 ||
-        std::ranges::contains(layers.keeps, index) ||
-        std::ranges::contains(layers.pieces, std::optional{index}, &assets::MapPiece::object)) {
+        std::ranges::contains(layers.keeps, index) || standsFor(layers, index)) {
       continue;
     }
     if (const std::string life = lifeOf(object); life.empty()) {

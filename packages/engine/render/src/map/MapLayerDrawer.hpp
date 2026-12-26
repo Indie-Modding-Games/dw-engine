@@ -16,9 +16,9 @@
 namespace dwe::render {
 
 // Draws, after the models, far to near: the markers, the billboards and the depth-layer sprites
-// with depth, so they cover the models behind them, then what a map in layers has over them, then
-// black bars where the background does not
-// reach (ADR 0020).
+// with depth, so they cover the models behind them, then what a map in layers has over them and,
+// after that, their see-through part, then black bars where the background does not reach
+// (ADR 0020).
 class MapLayerDrawer final : public Drawer {
 public:
   MapLayerDrawer(MapContent& content, const MapColors& colors, const MapView& view,
@@ -41,6 +41,7 @@ private:
                                            const MapHdSampling& hd);
   void addBars(const MapCamera& camera);
   void submit(DrawContext& context, const MapHdSampling& hd, std::uint32_t barsStart);
+  [[nodiscard]] bool layersShown() const;
   void drawLayered(DrawContext& context, const MapHdSampling& hd);
 
   MapContent* content_;

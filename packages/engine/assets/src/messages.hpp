@@ -165,7 +165,10 @@ inline constexpr std::string_view LayerNoObject = "{} names the sprite {}, and t
 inline constexpr std::string_view LayerPlaneHorizon =
     "the horizon {:.0f} of the plane layers/{} is inside its picture, rows {:.0f} to {:.0f}";
 inline constexpr std::string_view LayerFlowUnseen =
-    "the fall or whirl of layers/{} at {}, {} has nothing in the mask layers/{}";
+    "the {} at {}, {} has nothing in the mask layers/{}";
+inline constexpr std::string_view LayerJetOutside = "the jet from {}, {} is not on the map";
+inline constexpr std::string_view LayerFallDry =
+    "the fall of layers/{} lands at {:.0f}, {:.0f}, where the shore picture shows no water";
 inline constexpr std::string_view LayersNotUsed =
     "map {}: its layers are not drawn, the plain background is: {}";
 inline constexpr std::string_view LayersOfMap = "the layers of map {}: {}";

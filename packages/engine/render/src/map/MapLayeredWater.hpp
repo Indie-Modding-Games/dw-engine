@@ -9,8 +9,8 @@
 #include <RhiPipeline.hpp>
 #include <WaveArrivals.hpp>
 
-#include <map/MapLayeredPlanes.hpp>
-#include <map/MapLayeredPush.hpp>
+#include <map/LayeredBox.hpp>
+#include <map/WaterEye.hpp>
 #include <map/WaterWaves.hpp>
 
 #include <array>
@@ -22,7 +22,8 @@ namespace dwe::render {
 
 // One vertex of map_water.slang.
 struct WaterVertex {
-  static constexpr std::size_t Fronts = 4;
+  // All that a square can have near: one left out would end at the square's edge.
+  static constexpr std::size_t Fronts = 8;
   static constexpr std::size_t Rings = 2;
 
   // Clip space, and where on the map, 0 to 1.
@@ -31,7 +32,8 @@ struct WaterVertex {
   glm::vec4 ray{0.0F};
   // The way up the land, and where the eye is.
   glm::vec4 landAndEye{0.0F};
-  // The picture of each hour and the noise; the bed of each and the lace; the shore and the kind.
+  // The picture of each hour and the noise; the bed of each and the lace; the shore, the kind and
+  // how strong the moon is.
   glm::u16vec4 ground{0};
   glm::u16vec4 bed{0};
   glm::u16vec4 shore{0};
@@ -39,7 +41,8 @@ struct WaterVertex {
   glm::vec4 now{0.0F};
   glm::vec4 white{0.0F};
   glm::vec4 sky{0.0F};
-  std::array<glm::vec4, Fronts> fronts{};
+  // Seconds since each was due, and the rest of it (packedFront).
+  std::array<glm::vec2, Fronts> fronts{};
   std::array<glm::vec4, Rings> rings{};
   glm::vec4 stands{0.0F};
 };
@@ -56,27 +59,13 @@ public:
   void release();
   [[nodiscard]] bool loaded() const { return water_.has_value(); }
   // Moves its waves on, in the map's seconds; `player` is a background pixel.
-  void update(double before, double now, glm::vec2 player) { waves_->update(before, now, player); }
+  void update(double before, double now, glm::vec2 player);
 
   // Draws the squares seen in the regions; false when there was no room for them.
-  bool draw(DrawContext& context, std::span<const LayeredRegion> regions,
-            const rhi::GraphicsPipeline& pipeline, const LayeredPush& hours, double seconds);
+  bool draw(const LayeredView& view, const rhi::GraphicsPipeline& pipeline);
 
 private:
-  // Where a background pixel is on the water, seen from the eye: units across and away.
-  struct Eye {
-    glm::vec2 place{0.0F};
-    float height = 1.0F;
-    glm::vec3 first{0.0F};
-    glm::vec3 across{0.0F};
-    glm::vec3 down{0.0F};
-
-    static Eye of(const MapCamera& camera, float level);
-    [[nodiscard]] glm::vec3 ray(glm::vec2 pixel) const;
-    [[nodiscard]] glm::vec2 on(glm::vec2 pixel) const;
-  };
-
-  [[nodiscard]] WaterVertex common(const LayeredPush& hours, double seconds) const;
+  [[nodiscard]] WaterVertex common(const LayeredView& view) const;
   void addWaves(WaterVertex& vertex, const WaterSquareRange& square, double seconds) const;
   void addSquare(const LayeredRegion& region, const WaterSquareRange& square, WaterVertex vertex);
   [[nodiscard]] glm::vec2 landward(glm::vec2 pixel) const;
@@ -85,10 +74,13 @@ private:
   MapWaterShore shore_;
   WaveArrivals* waves_;
   WaterVertex still_;
-  Eye eye_;
+  WaterEye eye_;
   glm::vec2 mapSize_{1.0F};
   // Units a second.
   glm::vec2 flow_{0.0F};
+  // Where the light's path lies, and the background pixel the moon is seen at.
+  glm::vec2 glint_{0.0F};
+  std::optional<glm::vec2> moon_;
   std::vector<WaterFront> fronts_;
   std::vector<WaterRing> rings_;
   std::vector<WaterVertex> vertices_;

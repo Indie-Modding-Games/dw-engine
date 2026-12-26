@@ -8,7 +8,10 @@
 #include <MapLiving.hpp>
 #include <Renderer.hpp>
 
+#include <map/CloudShadows.hpp>
 #include <map/MapLayeredCover.hpp>
+#include <map/MapLayeredCurrent.hpp>
+#include <map/MapLayeredFalls.hpp>
 #include <map/MapLayeredFlows.hpp>
 #include <map/MapLayeredLight.hpp>
 #include <map/MapLayeredPieces.hpp>
@@ -37,8 +40,11 @@ struct MapLayeredScene {
   MapLayeredPlanes far;
   MapLayeredPlanes front;
   MapLayeredPoints points;
+  CloudShadows clouds;
+  MapLayeredCurrent current;
   MapLayeredWater water;
   MapLayeredFlows flows;
+  MapLayeredFalls falls;
   glm::vec2 mapSize{1.0F};
   bool loaded = false;
 };

@@ -10,6 +10,7 @@ namespace dwe::assets {
 // The hours a layered map may have a picture of, in the order of render::TimeOfDay.
 inline constexpr std::array<std::string_view, 3> MapHours{"day", "dusk", "night"};
 inline constexpr std::size_t DayHour = 0;
+inline constexpr std::size_t NightHour = 2;
 
 template <typename T>
 using PerHour = std::array<T, MapHours.size()>;

@@ -14,6 +14,14 @@
 
 namespace dwe::render {
 
+// A rectangle of what is drawn into, in clip space, and the background pixels seen there.
+struct LayeredRegion {
+  glm::vec2 clipMin{0.0F};
+  glm::vec2 clipMax{0.0F};
+  glm::vec2 pixelMin{0.0F};
+  glm::vec2 pixelMax{0.0F};
+};
+
 // One vertex of map_layers.slang and map_cover.slang.
 struct LayeredVertex {
   glm::vec4 position{0.0F};
@@ -37,6 +45,7 @@ enum LayerFlags : std::uint32_t {
   LayerLit = 4,
   LayerClears = 8,
   LayerPoint = 16,
+  LayerCloud = 32,
 };
 
 std::span<const rhi::VertexAttribute> layeredAttributes();
@@ -73,13 +82,12 @@ public:
   static constexpr std::uint32_t QuadVertices = 6;
   // Adds two triangles: the corners top-left, top-right, bottom-left and bottom-right.
   void add(const std::array<LayeredVertex, 4>& corners);
-  // Adds a rectangle of the target, in clip space; `vertexAt` gives the rest of each corner, from
-  // (0, 0) at the top left to (1, 1).
+  // Adds a rectangle of the target; `vertexAt` gives the rest of the corner at a background pixel.
   template <typename VertexAt>
-  void add(glm::vec2 clipMin, glm::vec2 clipMax, VertexAt&& vertexAt) {
+  void add(const LayeredRegion& region, VertexAt&& vertexAt) {
     const auto corner = [&](glm::vec2 at) {
-      LayeredVertex vertex = vertexAt(at);
-      vertex.position = {glm::mix(clipMin, clipMax, at), 0.0F, 1.0F};
+      LayeredVertex vertex = vertexAt(glm::mix(region.pixelMin, region.pixelMax, at));
+      vertex.position = {glm::mix(region.clipMin, region.clipMax, at), 0.0F, 1.0F};
       return vertex;
     };
     add({corner({0.0F, 0.0F}), corner({1.0F, 0.0F}), corner({0.0F, 1.0F}), corner({1.0F, 1.0F})});

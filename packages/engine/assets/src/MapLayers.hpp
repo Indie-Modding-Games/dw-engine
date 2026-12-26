@@ -4,6 +4,8 @@
 #include <CoreMath.hpp>
 #include <MapFlows.hpp>
 #include <MapHours.hpp>
+#include <MapJet.hpp>
+#include <MapTie.hpp>
 #include <MapWater.hpp>
 
 #include <cstdint>
@@ -21,6 +23,9 @@ namespace dwe::assets {
 // The highest `top` of a relight, and the constant of its formula.
 inline constexpr float MaxRelightTop = 6.0F;
 inline constexpr float RelightOffset = 0.08F;
+// The value of a current that stays where it is, and how many more or less are a pixel a second.
+inline constexpr float CurrentStill = 128.0F;
+inline constexpr float CurrentSteps = 4.0F;
 
 // The ground at an hour: a whole picture, or the day's seen through a small one,
 // clamp((day + RelightOffset) * top * light^2 - RelightOffset) on the stored values. With both, the
@@ -85,12 +90,12 @@ struct MapPiece {
   std::string faces{};
   // Moves only while this trigger of the story is set.
   std::optional<std::int32_t> trigger{};
-  // Stands for this sprite of the map's objects: shown while it would be, and moves with it.
-  std::optional<std::size_t> object{};
-  // Shown only while this other one is hidden.
-  std::optional<std::size_t> unless{};
+  // It moves with the sprite it stands for.
+  MapTie tie{};
   // Background pixels: how near the player may come before it goes, and how far it goes. 0, never.
   float shy = 0.0F;
+  // Water that rises from it, right in front of its picture.
+  std::vector<MapJet> jets{};
 
   bool operator==(const MapPiece&) const = default;
 };
@@ -143,6 +148,11 @@ struct MapLayers {
   std::vector<MapPoints> points;
   std::optional<MapWater> water{};
   std::optional<MapFlows> flows{};
+  // Which way and how fast the painting of the ground is carried, by pixel, or nothing: red and
+  // green are CurrentSteps a pixel a second from CurrentStill, blue how much of it is seen.
+  std::string current{};
+  // How much of the season's petals and leaves fall on the map, 0 to 1.
+  float falling = 1.0F;
 
   bool operator==(const MapLayers&) const = default;
 };

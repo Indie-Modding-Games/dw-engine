@@ -11,6 +11,7 @@
 
 #include <map/MapLayeredMotion.hpp>
 #include <map/MapLayeredPipelines.hpp>
+#include <map/MapLayeredPoints.hpp>
 #include <map/MapLayeredPush.hpp>
 #include <map/MapLayeredQuads.hpp>
 #include <map/MapPieceState.hpp>
@@ -63,12 +64,16 @@ private:
   void addFrame(const Piece& piece, const MapCamera& camera, bool living, std::int32_t frame,
                 glm::vec2 tint);
 
+  // Adds the water of its jets.
+  void addJets(const Piece& piece, const MapCamera& camera, const glm::vec3& colour, float shade);
+
   std::vector<Piece> pieces_;
   // Just loaded: what the story has stopped is still from the start.
   bool fresh_ = true;
   bool moved_ = false;
   glm::vec2 mapSize_{1.0F};
   MapLayeredQuads quads_;
+  std::vector<LayeredPoint> water_;
 };
 
 } // namespace dwe::render

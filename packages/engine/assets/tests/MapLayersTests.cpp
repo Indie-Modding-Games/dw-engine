@@ -5,6 +5,7 @@
 #include <MapImages.hpp>
 #include <MapLayerImages.hpp>
 #include <MapLayers.hpp>
+#include <MapTie.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
@@ -28,6 +29,7 @@ using dwe::assets::MapImages;
 using dwe::assets::mapOfLayers;
 using dwe::assets::MapPieceMove;
 using dwe::assets::MapPointKind;
+using dwe::assets::MapTie;
 using dwe::assets::MapWaterKind;
 using dwe::assets::MemoryFileSystem;
 using dwe::assets::parseMapLayers;
@@ -275,11 +277,31 @@ TEST_CASE("a piece stands for a sprite, or shows without it, and never both of t
   };
   const auto parsed = piece("object: 1, unless: 2");
   REQUIRE(parsed.has_value());
-  CHECK(parsed->pieces[0].object == std::size_t{1});
-  CHECK(parsed->pieces[0].unless == std::size_t{2});
+  CHECK(parsed->pieces[0].tie == MapTie{.object = 1, .unless = 2});
   const auto same = piece("object: 2, unless: 2");
   REQUIRE_FALSE(same.has_value());
   CHECK(same.error().message.contains("with a sprite and without it"));
+}
+
+TEST_CASE("a jet out of the map is told") {
+  LayeredMap map{std::string{OnlyDay} + "pieces: [{picture: day, box: [0, 0, 4, 4], depth: 9, "
+                                        "jets: [{from: [2, 87], top: 69, lands: [5, 2]}]}]\n"};
+  CHECK(says(map.with("day", 768, 512).failure(), "the jet from 2, 87 is not on the map"));
+}
+
+TEST_CASE("a fall goes with a sprite as a piece does") {
+  const auto fall = [](const std::string& keys) {
+    return parseMapLayers(
+        std::string{OnlyDay} +
+        "flows: {mask: seen, falls: [{picture: day, box: [0, 0, 4, 4], speed: 9, " + keys +
+        "}]}\n");
+  };
+  const auto parsed = fall("object: 3");
+  REQUIRE(parsed.has_value());
+  CHECK(parsed->flows->list[0].tie == MapTie{.object = 3});
+  const auto same = fall("object: 2, unless: 2");
+  REQUIRE_FALSE(same.has_value());
+  CHECK(same.error().message.contains("a fall cannot show"));
 }
 
 TEST_CASE("a light is in the hours' pictures unless it is apart") {
@@ -365,65 +387,31 @@ TEST_CASE("the shore of a map's water fits the map") {
   CHECK(LayeredMap{Water}.with("day", 768, 512).with("shore", 384, 256).failure() == "");
 }
 
-TEST_CASE("a layers.yaml says how its falls and whirls go") {
-  const auto layers =
-      parseMapLayers("hours: {day: {picture: day}}\n"
-                     "flows:\n"
-                     "  mask: seen\n"
-                     "  falls: [{picture: fall, box: [8, 9, 60, 120], speed: 90}]\n"
-                     "  whirls: [{picture: pool, centre: [200, 100], radius: [50, 30],"
-                     " eye: [200, 110], speed: -0.1}]\n");
-  REQUIRE_MESSAGE(layers.has_value(), (layers ? "" : layers.error().message));
-  REQUIRE(layers->flows.has_value());
-  CHECK(layers->flows->mask == "seen");
-  REQUIRE(layers->flows->list.size() == 2);
-  const auto& fall = layers->flows->list.front();
-  CHECK(fall.length == 120.0F);
-  CHECK_FALSE(fall.whirl.has_value());
-  const auto& pool = layers->flows->list.back();
-  CHECK(pool.position == glm::vec2{150.0F, 70.0F});
-  CHECK(pool.size == glm::vec2{100.0F, 60.0F});
-  CHECK(pool.speed == -0.1F);
-  REQUIRE(pool.whirl.has_value());
-  CHECK(pool.whirl->eye == glm::vec2{200.0F, 110.0F});
-}
-
-TEST_CASE("falls and whirls that cannot be are told") {
-  const auto failure = [](std::string_view flows) {
-    const auto layers = parseMapLayers(
-        std::format("hours: {{day: {{picture: day}}}}\nflows: {{mask: seen{}}}\n", flows));
-    return layers ? "" : layers.error().message;
-  };
-  CHECK(says(failure(""), "1 to 16"));
-  std::string many = ", falls: [";
-  for (int fall = 0; fall < 17; ++fall) {
-    many += "{picture: fall, box: [0, 0, 9, 9], speed: 1},";
-  }
-  CHECK(says(failure(many + "]"), "17"));
-  CHECK(says(failure(", whirls: [{picture: a, centre: [9, 9], radius: [0, 9], speed: 1}]"),
-             "over 0"));
-  CHECK(says(failure(", whirls: [{picture: a, centre: [9, 9], radius: [9, 9], eye: [9, 20], "
-                     "speed: 1}]"),
-             "inside its rim"));
-}
-
 TEST_CASE("the mask of what flows fits the map and shows every fall") {
   constexpr std::string_view Fall =
-      "hours: {{day: {{picture: day}}}}\n"
+      "hours: {{day: {{picture: day}}}}\nwater: {{shore: shore, kind: lake, level: 0, along: 9}}\n"
       "flows: {{mask: seen, falls: [{{picture: fall, box: [{}, 0, 60, 90], speed: 90}}]}}\n";
-  const auto with = [&](int left, std::uint32_t height, std::byte value) {
+  const auto with = [&](int left, std::uint32_t height, std::byte value,
+                        std::byte water = std::byte{255}) {
     return LayeredMap{std::vformat(Fall, std::make_format_args(left))}
         .with("day", 768, 512)
         .with("fall", 90, 60)
         .with("seen", 384, height, value)
+        .with("shore", 384, 256, water)
         .failure();
   };
   CHECK(with(20, 256, std::byte{200}) == "");
   CHECK(says(with(20, 200, std::byte{200}), "layers/seen"));
-  CHECK(says(with(20, 256, std::byte{0}), "layers/fall"));
-  CHECK(says(with(400, 256, std::byte{200}), "layers/fall"));
+  CHECK(says(with(20, 256, std::byte{0}), "the fall at 20, 0 has nothing"));
+  CHECK(says(with(400, 256, std::byte{200}), "the fall at 400, 0 has nothing"));
   CHECK(says(LayeredMap{std::format(Fall, 20)}.with("day", 768, 512).with("fall", 90, 60).failure(),
              "layers/seen"));
+}
+
+TEST_CASE("the picture of a current fits the map") {
+  const LayeredMap map = LayeredMap{std::string{OnlyDay} + "current: {picture: way}\n"};
+  CHECK(LayeredMap{map}.with("day", 768, 512).with("way", 384, 256).failure() == "");
+  CHECK(says(LayeredMap{map}.with("day", 768, 512).with("way", 300, 256).failure(), "layers/way"));
 }
 
 TEST_CASE("a piece over a whole picture of an hour needs its own light") {

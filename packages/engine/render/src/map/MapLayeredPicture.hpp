@@ -15,7 +15,6 @@
 #include <map/MapLayeredQuads.hpp>
 #include <map/MapLayeredScene.hpp>
 
-#include <optional>
 #include <span>
 #include <utility>
 
@@ -38,6 +37,8 @@ public:
   }
 
   [[nodiscard]] bool loaded() const { return scene_.loaded; }
+  // The light the ground has, as last taken by look().
+  [[nodiscard]] const LayeredPush& shown() const { return shown_; }
   // Moves on by `seconds`; `player` is the background pixel the front planes open round. The pieces
   // that stand for a sprite of the map's `objects` show while it does.
   void update(double seconds, glm::vec2 player, const MapLayerInstances& objects);
@@ -49,7 +50,9 @@ public:
   bool drawGround(DrawContext& context, std::span<const LayeredRegion> regions);
   // Whether the water lives: it is drawn over the ground every frame, `regions` being all of it.
   [[nodiscard]] bool flowing() const {
-    return (scene_.water.loaded() || scene_.flows.loaded()) && living_->look.living;
+    return (scene_.water.loaded() || !scene_.flows.boxes().all().empty() ||
+            !scene_.falls.boxes().all().empty() || scene_.current.loaded()) &&
+           living_->look.living;
   }
   bool drawWater(DrawContext& context, std::span<const LayeredRegion> regions);
   // Draws what covers the characters, and the pieces, after them.
@@ -59,11 +62,6 @@ public:
   void drawFront(DrawContext& context, const MapCamera& camera, float shade);
 
 private:
-  // How long it has moved, unless nothing may.
-  [[nodiscard]] std::optional<double> moved() const {
-    return living_->look.living ? std::optional{seconds_} : std::nullopt;
-  }
-
   MapLiving* living_;
   MapLayeredPipelines pipelines_;
   MapLayeredScene scene_;

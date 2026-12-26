@@ -60,10 +60,13 @@ dwe_add_module(assets
         src/MapDocumentReader.cpp
         src/MapLayersReader.cpp
         src/MapLayerImages.cpp
+        src/MapFallFoot.cpp
         src/map/MapLayersValues.cpp
         src/map/MapLayersPieces.cpp
         src/map/MapWaterReader.cpp
         src/map/MapFlowsReader.cpp
+        src/map/MapJetsReader.cpp
+        src/map/MapLayerChecks.cpp
         src/map/MapLayerGround.cpp
         src/MapCollisionYaml.cpp
         src/AssetsMapPatch.cpp

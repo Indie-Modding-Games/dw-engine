@@ -51,6 +51,7 @@ void MapRenderer::releaseMap() {
   parts_->colors.release();
   parts_->view.reset(MapCameraDesc{});
   parts_->layers = {};
+  parts_->living.ground = {};
 }
 
 core::Result<void> MapRenderer::setMap(const MapSceneData& scene, std::size_t variant) {
@@ -81,6 +82,7 @@ core::Result<void> MapRenderer::setMap(const MapSceneData& scene, std::size_t va
     }
   }
   parts.hd.load(images);
+  parts.living.ground = scene.ground;
   return {};
 }
 

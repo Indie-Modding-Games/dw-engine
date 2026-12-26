@@ -1,107 +1,83 @@
+#include <MapWaterShore.hpp>
+
 #include <map/MapLayeredFlows.hpp>
 #include <map/MapLayeredQuads.hpp>
 
 #include <array>
-#include <cmath>
 #include <cstddef>
-#include <optional>
+#include <cstdint>
+#include <string_view>
 
 namespace dwe::render {
 
+namespace {
+
+// The turns a second at the rim at which the seconds of a whirl are the clock's.
+constexpr double Pace = 0.067;
+
+} // namespace
+
 std::span<const rhi::VertexAttribute> flowAttributes() {
   using enum rhi::VertexFormat;
-  static constexpr std::array<rhi::VertexAttribute, 6> Attributes{{
+  static constexpr std::array<rhi::VertexAttribute, 5> Attributes{{
       {.location = 0, .format = Float4, .offset = offsetof(FlowVertex, place)},
-      {.location = 1, .format = Float2, .offset = offsetof(FlowVertex, at)},
-      {.location = 2, .format = Float2, .offset = offsetof(FlowVertex, eye)},
-      {.location = 3, .format = Float2, .offset = offsetof(FlowVertex, turned)},
-      {.location = 4, .format = Uint2, .offset = offsetof(FlowVertex, pictures)},
-      {.location = 5,
-       .format = Uint2,
-       .offset = offsetof(FlowVertex, pictures) + sizeof(glm::uvec2)},
+      {.location = 1, .format = Float4, .offset = offsetof(FlowVertex, at)},
+      {.location = 2, .format = Float4, .offset = offsetof(FlowVertex, now)},
+      {.location = 3, .format = Uint16x4, .offset = offsetof(FlowVertex, pictures)},
+      {.location = 4, .format = Uint16x4, .offset = offsetof(FlowVertex, made)},
   }};
   return Attributes;
 }
 
-std::optional<LayeredRegion> flowPart(const LayeredRegion& region, const assets::MapFlow& flow) {
-  const glm::vec2 first = glm::max(region.pixelMin, flow.position);
-  const glm::vec2 last = glm::min(region.pixelMax, flow.position + flow.size);
-  if (first.x >= last.x || first.y >= last.y) {
-    return std::nullopt;
-  }
-  const auto clip = [&region](glm::vec2 pixel) {
-    return glm::mix(region.clipMin, region.clipMax,
-                    (pixel - region.pixelMin) / (region.pixelMax - region.pixelMin));
-  };
-  return LayeredRegion{
-      .clipMin = clip(first), .clipMax = clip(last), .pixelMin = first, .pixelMax = last};
+void MapLayeredFlows::release() {
+  whirls_.clear();
+  boxes_.clear();
 }
 
-float flowed(const assets::MapFlow& flow, double seconds) {
-  const double gone = seconds * flow.speed / (flow.whirl ? 1.0 : flow.length);
-  return static_cast<float>(gone - std::floor(gone));
-}
-
-void MapLayeredFlows::load(const assets::MapLayers& layers, const MapLayeredTextures& textures,
-                           glm::vec2 mapSize) {
+void MapLayeredFlows::load(const assets::MapLayerImages& images,
+                           const MapLayeredTextures& textures) {
   release();
-  if (!layers.flows) {
+  if (!images.layers.flows) {
     return;
   }
-  mapSize_ = mapSize;
-  const std::uint32_t mask = textures.find(layers.flows->mask).id.index;
-  for (const assets::MapFlow& flow : layers.flows->list) {
-    flows_.push_back({.flow = flow, .pictures = {textures.find(flow.picture), mask}});
-  }
-}
-
-std::vector<LayeredRegion> MapLayeredFlows::under(std::span<const LayeredRegion> regions) const {
-  std::vector<LayeredRegion> parts;
-  for (const Flow& entry : flows_) {
-    for (const LayeredRegion& region : regions) {
-      if (const auto part = flowPart(region, entry.flow)) {
-        parts.push_back(*part);
-      }
-    }
-  }
-  return parts;
-}
-
-void MapLayeredFlows::add(const Flow& entry, const LayeredRegion& part, float gone) {
-  const assets::MapFlow& flow = entry.flow;
-  FlowVertex vertex{.pictures = entry.pictures};
-  if (flow.whirl) {
-    vertex.eye = (flow.whirl->eye - flow.whirl->centre) / flow.whirl->radius;
-    vertex.turned = {gone, 1.0F};
-  }
-  const auto corner = [&](float right, float bottom) {
-    const glm::vec2 at{right, bottom};
-    const glm::vec2 pixel = glm::mix(part.pixelMin, part.pixelMax, at);
-    vertex.place = {glm::mix(part.clipMin, part.clipMax, at), pixel / mapSize_};
-    const glm::vec2 inside = pixel - flow.position;
-    vertex.at = flow.whirl ? (pixel - flow.whirl->centre) / flow.whirl->radius
-                           : glm::vec2{(inside.y / flow.length) - gone, inside.x / flow.size.x};
-    return vertex;
+  mapSize_ = images.mapSize;
+  const auto made = [&textures](std::string_view name) {
+    return static_cast<std::uint16_t>(textures.find(name).id.index);
   };
-  const FlowVertex topRight = corner(1.0F, 0.0F);
-  const FlowVertex bottomLeft = corner(0.0F, 1.0F);
-  vertices_.insert(vertices_.end(), {corner(0.0F, 0.0F), bottomLeft, topRight, topRight, bottomLeft,
-                                     corner(1.0F, 1.0F)});
+  const FlowVertex every{
+      .now = {0.0F, 0.0F, 1.0F / mapSize_},
+      .pictures = {glm::u16vec3{textures.ground(images.layers)}, made(images.layers.flows->mask)},
+      .made = {made(MapWaterShore::Noise), made(MapWaterShore::Lace), 0, 0}};
+  for (const assets::MapFlow& flow : images.layers.flows->list) {
+    if (!flow.whirl) {
+      continue;
+    }
+    Whirl& whirl = whirls_.emplace_back(flow, every);
+    whirl.every.at = {0.0F, 0.0F, (flow.whirl->eye - flow.whirl->centre) / flow.whirl->radius};
+    whirl.every.now.y = numberOf(flow.position);
+    boxes_.add({flow.position, flow.position + flow.size}, flow.tie);
+  }
 }
 
-bool MapLayeredFlows::draw(DrawContext& context, std::span<const LayeredRegion> regions,
-                           const rhi::GraphicsPipeline& pipeline, const LayeredPush& hours,
-                           double seconds) {
+void MapLayeredFlows::add(const Whirl& whirl, const LayeredRegion& part, double seconds) {
+  const assets::MapWhirl& rim = *whirl.flow.whirl;
+  FlowVertex vertex = whirl.every;
+  vertex.now.x = static_cast<float>(seconds * whirl.flow.speed / Pace);
+  addRegion(vertices_, part, [&](glm::vec2 pixel, glm::vec2 clip) {
+    const glm::vec2 at = (pixel - rim.centre) / rim.radius;
+    vertex.place = {clip, pixel / mapSize_};
+    vertex.at.x = at.x;
+    vertex.at.y = at.y;
+    return vertex;
+  });
+}
+
+bool MapLayeredFlows::draw(const LayeredView& view, const rhi::GraphicsPipeline& pipeline) {
   vertices_.clear();
-  for (const Flow& entry : flows_) {
-    const float gone = flowed(entry.flow, seconds);
-    for (const LayeredRegion& region : regions) {
-      if (const auto part = flowPart(region, entry.flow)) {
-        add(entry, *part, gone);
-      }
-    }
-  }
-  return drawVertices(context, pipeline, vertices_, hours);
+  boxes_.eachPart(view.regions, [&](std::size_t whirl, const LayeredRegion& part) {
+    add(whirls_[whirl], part, view.seconds);
+  });
+  return drawVertices(view.context, pipeline, vertices_, view.hours);
 }
 
 } // namespace dwe::render

@@ -74,6 +74,25 @@ TEST_CASE("each enemy of NPCs that share a script id fights from where its own N
   CHECK(battle->request.enemies[1].position.z != battle->request.enemies[2].position.z);
 }
 
+TEST_CASE("a battle without NPC numbers takes the first fighter that is on the map") {
+  dwe::scene::World world;
+  Field field{world, dwe::game::field::testing::originalRules()};
+  MapDocument map = dwe::game::field::testing::roomMap("room");
+  addFighter(map, 300, 0);
+  const std::size_t present = addFighter(map, 900, 600);
+  field.enterMapAt(map, {.position = {0.0F, 0.0F, 0.0F}, .yaw = 0.0F});
+
+  const auto nobody = dwe::app::mapBattleRequest(field, map, foeTable(), {});
+  REQUIRE_FALSE(nobody.has_value());
+  CHECK(nobody.error().message.contains("no NPC on it that can fight"));
+
+  REQUIRE(field.npcs().spawn(
+      {.slot = present, .species = 1, .autotalk = false, .model = "npc", .radius = 100.0F}));
+  const auto battle = dwe::app::mapBattleRequest(field, map, foeTable(), {});
+  REQUIRE(battle.has_value());
+  CHECK(battle->enemyNpcs == std::vector{static_cast<std::int32_t>(present)});
+}
+
 TEST_CASE("a story battle under trigger 1 cannot be fled, whatever started it") {
   // btl.c: handleBattleStart: FLEE_DISABLED[0] = isTriggerSet(1); battle_tick.c: handleCommands
   // skips Run then. Fleeing such a fight skipped the rest of its section, which clears trigger 1

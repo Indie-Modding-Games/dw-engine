@@ -1,9 +1,12 @@
 #include <Renderer.hpp>
 #include <dwe/shaders/map_cover.hpp>
+#include <dwe/shaders/map_current.hpp>
+#include <dwe/shaders/map_fall.hpp>
 #include <dwe/shaders/map_flow.hpp>
 #include <dwe/shaders/map_layers.hpp>
 #include <dwe/shaders/map_water.hpp>
 
+#include <map/MapLayeredFalls.hpp>
 #include <map/MapLayeredFlows.hpp>
 #include <map/MapLayeredPipelines.hpp>
 #include <map/MapLayeredQuads.hpp>
@@ -37,27 +40,41 @@ core::Result<MapLayeredPipelines> MapLayeredPipelines::create(Renderer& renderer
        .blend = rhi::BlendMode::Opaque,
        .name = "layered water"},
       Pass::Scene);
-  auto flows = renderer.createPipeline(
-      {.spirv = shaders::MapFlow,
-       .vertex = {.stride = sizeof(FlowVertex), .attributes = flowAttributes()},
+  const auto flowing = [&renderer](std::span<const std::uint32_t> shader, std::string_view name) {
+    return renderer.createPipeline(
+        {.spirv = shader,
+         .vertex = {.stride = sizeof(FlowVertex), .attributes = flowAttributes()},
+         .depth = {},
+         .blend = rhi::BlendMode::PremultipliedAlpha,
+         .name = name},
+        Pass::Scene);
+  };
+  auto current = flowing(shaders::MapCurrent, "layered current");
+  auto flows = flowing(shaders::MapFlow, "layered flows");
+  auto falls = renderer.createPipeline(
+      {.spirv = shaders::MapFall,
+       .vertex = {.stride = sizeof(FallVertex), .attributes = fallAttributes()},
        .depth = {},
        .blend = rhi::BlendMode::PremultipliedAlpha,
-       .name = "layered flows"},
+       .name = "layered falls"},
       Pass::Scene);
   auto pieces = make(shaders::MapLayers, MapDepthTested, rhi::BlendMode::PremultipliedAlpha,
                      "layered pieces");
   auto cover = make(shaders::MapCover, MapDepthTested, rhi::BlendMode::Alpha, "layered cover");
   auto hiding =
       make(shaders::MapCover, MapDepthWritten, rhi::BlendMode::Alpha, "layered cover depth");
-  for (const auto* pipeline : {&base, &over, &water, &flows, &pieces, &cover, &hiding}) {
+  for (const auto* pipeline :
+       {&base, &over, &current, &water, &flows, &falls, &pieces, &cover, &hiding}) {
     if (!*pipeline) {
       return std::unexpected{pipeline->error()};
     }
   }
   return MapLayeredPipelines{.base = std::move(*base),
                              .over = std::move(*over),
+                             .current = std::move(*current),
                              .water = std::move(*water),
                              .flows = std::move(*flows),
+                             .falls = std::move(*falls),
                              .pieces = std::move(*pieces),
                              .cover = std::move(*cover),
                              .coverDepth = std::move(*hiding)};

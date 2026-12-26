@@ -10,6 +10,7 @@
 #include <model/ModelGpu.hpp>
 
 #include <cstdint>
+#include <memory>
 #include <vector>
 
 namespace dwe::render {
@@ -18,10 +19,13 @@ namespace dwe::render {
 // double-sided.
 class ModelPipelines {
 public:
-  static core::Result<ModelPipelines> create(Renderer& renderer);
+  // The renderer's one set, built by the first model renderer and shared with the ones after it.
+  static core::Result<std::shared_ptr<const ModelPipelines>> shared(Renderer& renderer);
   [[nodiscard]] const rhi::GraphicsPipeline& of(const MaterialBlend& blend, bool doubleSided) const;
 
 private:
+  static core::Result<ModelPipelines> create(Renderer& renderer);
+
   std::vector<rhi::GraphicsPipeline> pipelines_;
 };
 

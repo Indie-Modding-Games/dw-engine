@@ -64,6 +64,7 @@ dwe_add_module(field_scene
         src/light/CharacterShadows.cpp
         src/light/FieldGraphics.cpp
         src/light/FieldLook.cpp
+        src/light/GroundTint.cpp
         src/light/TimeOfDayLight.cpp
         src/map/FieldMaps.cpp
         src/map/FieldProps.cpp
