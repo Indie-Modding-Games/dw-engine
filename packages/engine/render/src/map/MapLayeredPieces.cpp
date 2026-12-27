@@ -74,6 +74,7 @@ void MapLayeredPieces::load(const assets::MapLayers& layers, const MapLayeredTex
                        .uvFrom = piece.from.value_or(piece.position) / sheet});
   }
   std::ranges::stable_sort(pieces_, std::greater{}, &Piece::depth);
+  insects_.load(layers.insects, camera);
 }
 
 void MapLayeredPieces::follow(const MapLayerInstances& objects, const MapSwitches& switches) {
@@ -103,6 +104,7 @@ void MapLayeredPieces::sort(const MapCamera& camera) {
 }
 
 void MapLayeredPieces::update(double seconds, glm::vec2 player, const MapSwitches& switches) {
+  insects_.update(seconds);
   const bool fresh = std::exchange(fresh_, false);
   for (Piece& piece : pieces_) {
     const bool on = !piece.piece.trigger || !switches || switches(*piece.piece.trigger);
@@ -184,9 +186,11 @@ void MapLayeredPieces::draw(DrawContext& context, const MapCamera& camera,
                             MapFacings& facings, float shade, bool living) {
   quads_.clear();
   sort(camera);
+  insects_.start(push, shade, living);
   const glm::vec2 seenFrom = camera.scroll();
   const glm::vec2 seenTo = seenFrom + camera.visibleSize();
   for (const Piece& piece : pieces_) {
+    insects_.addBehind(quads_, camera, piece.depth);
     const glm::vec2 corner = piece.piece.position + piece.carried;
     const float reach =
         piece.reach + (piece.gone.turn == 0.0F ? 0.0F : glm::length(piece.piece.size));
@@ -207,6 +211,7 @@ void MapLayeredPieces::draw(DrawContext& context, const MapCamera& camera,
       }
     }
   }
+  insects_.addBehind(quads_, camera, 0.0F);
   quads_.draw(context, pipelines.pieces, push);
 }
 

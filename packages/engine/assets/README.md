@@ -58,6 +58,7 @@ layers, plus the readers of the game tables, maps, models, images and sounds.
 - `MapGrit.hpp`: the sand and stones a map lets go now and then
 - `MapHours.hpp`: the hours a map in layers has pictures of
 - `MapImages.hpp`: the images of a field map and its sprite sheet
+- `MapInsects.hpp`: the insects that fly in a map in layers
 - `MapJet.hpp`: a jet of a fountain, of water or lava
 - `MapLayerImages.hpp`: the pictures of a map in layers, loaded and checked
 - `MapLayers.hpp`: the layers of a map, `map/<id>/layers.yaml`

@@ -55,6 +55,9 @@ MapHourNames hourNames(YamlReader& reader, const core::YamlNode& mapping,
 PerHour<float> hourNumbers(YamlReader& reader, const core::YamlNode& mapping, std::string_view key,
                            float fallback, float high);
 
+// The hours of a list of their names.
+PerHour<bool> hourList(YamlReader& reader, const core::YamlNode& node);
+
 // The value a name stands for in a table of them, or the first (and an error).
 template <typename T, std::size_t N>
 T named(YamlReader& reader, const core::YamlNode& node,

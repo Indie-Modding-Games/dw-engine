@@ -150,25 +150,11 @@ void readFaces(YamlReader& reader, const YamlNode& node, MapPiece& piece) {
   }
 }
 
-PerHour<bool> readHourList(YamlReader& reader, const YamlNode& node) {
-  PerHour<bool> hours{};
-  for (const YamlNode& item : reader.sequence(node, HoursKey)) {
-    const std::string name = reader.text(item);
-    const auto found = std::ranges::find(MapHours, name);
-    if (found == MapHours.end()) {
-      reader.fail(item, std::format("'{}' is not an hour: day, dusk or night", name));
-      break;
-    }
-    hours[static_cast<std::size_t>(found - MapHours.begin())] = true;
-  }
-  return hours;
-}
-
 // When it is there, and where it comes back.
 void readVisits(YamlReader& reader, const YamlNode& node, MapPiece& piece) {
   constexpr float LongestRest = 600.0F;
   if (const YamlNode* hours = optionalField(node, HoursKey)) {
-    piece.hours = readHourList(reader, *hours);
+    piece.hours = hourList(reader, *hours);
   }
   if (const YamlNode* rest = optionalField(node, RestKey)) {
     piece.rest = pair(reader, *rest, RestKey);
@@ -282,7 +268,7 @@ MapPoints readPointGroup(YamlReader& reader, const YamlNode& node) {
     reader.fail(node, std::format("{} points, more than {}", points.count, MaxMapPoints));
   }
   if (const YamlNode* hours = optionalField(node, HoursKey)) {
-    points.hours = readHourList(reader, *hours);
+    points.hours = hourList(reader, *hours);
   }
   return points;
 }

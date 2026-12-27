@@ -138,4 +138,18 @@ PerHour<float> hourNumbers(YamlReader& reader, const YamlNode& mapping, std::str
   return values;
 }
 
+PerHour<bool> hourList(YamlReader& reader, const YamlNode& node) {
+  PerHour<bool> hours{};
+  for (const YamlNode& item : reader.sequence(node, HoursKey)) {
+    const std::string name = reader.text(item);
+    const auto found = std::ranges::find(MapHours, name);
+    if (found == MapHours.end()) {
+      reader.fail(item, std::format("'{}' is not an hour: day, dusk or night", name));
+      break;
+    }
+    hours[static_cast<std::size_t>(found - MapHours.begin())] = true;
+  }
+  return hours;
+}
+
 } // namespace dwe::assets::layers

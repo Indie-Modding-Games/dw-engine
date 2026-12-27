@@ -5,6 +5,7 @@
 
 #include <map/MapLayerChecks.hpp>
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <string>
@@ -115,6 +116,21 @@ core::Result<void> checkGrit(const MapLayerImages& images) {
     if (grit.from.x < 0.0F || grit.from.y < 0.0F || grit.from.x >= images.mapSize.x ||
         grit.from.y + grit.falls > images.mapSize.y) {
       return core::fail(core::formatMessage(messages::LayerGritOutside, grit.from.x, grit.from.y));
+    }
+  }
+  return {};
+}
+
+// They may fly out of the picture, and never start or sit out of it.
+core::Result<void> checkInsects(const MapLayerImages& images) {
+  const auto outside = [&images](glm::vec2 place) {
+    return place.x < 0.0F || place.y < 0.0F || place.x > images.mapSize.x ||
+           place.y > images.mapSize.y;
+  };
+  for (const MapInsects& insects : images.layers.insects) {
+    if (outside(insects.at) || std::ranges::any_of(insects.rests, outside)) {
+      return core::fail(
+          core::formatMessage(messages::LayerInsectsOutside, insects.at.x, insects.at.y));
     }
   }
   return {};
@@ -287,6 +303,7 @@ core::Result<void> checkMapLayerImages(const MapLayerImages& images) {
       .and_then([&images] { return checkSheets(images); })
       .and_then([&images] { return checkJets(images); })
       .and_then([&images] { return checkGrit(images); })
+      .and_then([&images] { return checkInsects(images); })
       .and_then([&images] { return checkPlanes(images); })
       .and_then([&images] { return checkFlows(images); })
       .and_then([&images] { return checkCurrent(images); })

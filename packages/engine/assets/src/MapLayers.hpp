@@ -5,6 +5,7 @@
 #include <MapFlows.hpp>
 #include <MapGrit.hpp>
 #include <MapHours.hpp>
+#include <MapInsects.hpp>
 #include <MapJet.hpp>
 #include <MapTie.hpp>
 #include <MapWater.hpp>
@@ -159,6 +160,7 @@ struct MapLayers {
   std::vector<MapPlane> front;
   std::vector<MapPoints> points;
   std::vector<MapGrit> grit{};
+  std::vector<MapInsects> insects{};
   std::optional<MapWater> water{};
   std::optional<MapFlows> flows{};
   // Which way and how fast the painting of the ground is carried, by pixel, or nothing: red and

@@ -319,6 +319,87 @@
         }
       }
     },
+    "insects": {
+      "description": "Insects, or bats, that fly round a place, each on its own way that never comes round.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "at",
+          "reach",
+          "count"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "moth",
+              "fly",
+              "butterfly",
+              "dragonfly",
+              "bat"
+            ]
+          },
+          "at": {
+            "description": "The middle of where they fly; for moths, their lamp.",
+            "$ref": "#/$defs/point"
+          },
+          "reach": {
+            "description": "How far from it they fly, across and up.",
+            "$ref": "#/$defs/point"
+          },
+          "count": {
+            "description": "How many. All the groups of a map together, up to 48.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 48
+          },
+          "size": {
+            "description": "From wing tip to wing tip. When left out, that of its kind: a moth 5, a fly 1.3, a butterfly 7, a dragonfly 10, a bat 13.",
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 40
+          },
+          "depth": {
+            "description": "The view depth they are drawn at. A group has either a depth or a foot.",
+            "type": "number"
+          },
+          "foot": {
+            "description": "The place of the floor they fly over.",
+            "$ref": "#/$defs/point"
+          },
+          "hours": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "day",
+                "dusk",
+                "night"
+              ]
+            },
+            "description": "The hours they are out. All when left out."
+          },
+          "colours": {
+            "description": "Each one takes the next. Those of its kind when left out.",
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            }
+          },
+          "rests": {
+            "description": "Where they sit down now and then: flowers, a wall by the lamp.",
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "$ref": "#/$defs/point"
+            }
+          }
+        }
+      }
+    },
     "falling": {
       "description": "How much of the season's petals and leaves fall on this map, 1 when absent.",
       "type": "number",

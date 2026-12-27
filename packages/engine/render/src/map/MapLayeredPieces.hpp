@@ -9,6 +9,7 @@
 #include <MapSwitches.hpp>
 #include <RenderDrawer.hpp>
 
+#include <map/MapLayeredInsects.hpp>
 #include <map/MapLayeredMotion.hpp>
 #include <map/MapLayeredPipelines.hpp>
 #include <map/MapLayeredPoints.hpp>
@@ -22,13 +23,16 @@
 
 namespace dwe::render {
 
-// The pieces of a map in layers, drawn far to near behind whatever is nearer.
+// The pieces of a map in layers and its insects, drawn far to near behind whatever is nearer.
 class MapLayeredPieces {
 public:
   // `scale` is the picture pixels per background pixel of their sheets.
   void load(const assets::MapLayers& layers, const MapLayeredTextures& textures,
             const MapCamera& camera, float scale);
-  void release() { pieces_.clear(); }
+  void release() {
+    pieces_.clear();
+    insects_.release();
+  }
   // Shows the pieces the story and the map's objects say, moved as the sprite they stand for.
   void follow(const MapLayerInstances& objects, const MapSwitches& switches);
   // Moves on; `player` is a background pixel.
@@ -71,6 +75,7 @@ private:
   void addJets(const Piece& piece, const MapCamera& camera, const glm::vec3& colour, float shade);
 
   std::vector<Piece> pieces_;
+  MapLayeredInsects insects_;
   // Just loaded: what the story has stopped is still from the start.
   bool fresh_ = true;
   bool moved_ = false;
