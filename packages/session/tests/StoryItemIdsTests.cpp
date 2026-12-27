@@ -35,6 +35,7 @@ namespace {
 constexpr std::string_view Claw = "my_mod:claw";
 // The number the engine gave the pack's item: past the original's, never one of them.
 constexpr std::int32_t ClawNumber = 131;
+constexpr std::int32_t FluteNumber = 115;
 
 // The made-up items and one a pack adds.
 ItemTable itemsWithClaw() {
@@ -55,7 +56,8 @@ ItemTable itemsWithClaw() {
 ItemTable itemsWithFlute() {
   std::vector<ItemEntry> entries{items::fixtureItems().entries().begin(),
                                  items::fixtureItems().entries().end()};
-  entries.push_back({.id = "blue_flute", .index = 115, .droppable = 0});
+  std::erase_if(entries, [](const ItemEntry& entry) { return entry.index == FluteNumber; });
+  entries.push_back({.id = "blue_flute", .index = FluteNumber, .droppable = 0});
   return ItemTable{std::move(entries)};
 }
 

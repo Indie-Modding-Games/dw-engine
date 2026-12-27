@@ -56,6 +56,9 @@ TEST_CASE("the parts of the ledge fall faster and faster") {
   run(fall, 1.1F);
   fall.fall();
   std::array<float, LedgeParts> down{};
+  for (std::size_t part = 0; part < LedgeParts; ++part) {
+    down.at(part) = fall.part(part).down;
+  }
   std::array<float, LedgeParts> step{};
   for (int tenth = 0; tenth < 8; ++tenth) {
     run(fall, 0.1F);
