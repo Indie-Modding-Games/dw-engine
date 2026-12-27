@@ -32,6 +32,7 @@ Read [modules/engine/render](https://docs.project-folder.com/modules/engine/rend
 - `MapLayeredTextures.hpp`: the pictures of a map in layers on the GPU
 - `MapLayersLook.hpp`: what the player lets a map in layers do
 - `MapLiving.hpp`: what the game and a map in layers tell each other
+- `MapStander.hpp`: the characters a map in layers must not hide
 - `MapSwitches.hpp`: whether a trigger of the story is set
 - `MapWaterShore.hpp`: the shore of a map's water, ready for its shader
 - `WaveArrivals.hpp`: the waves that reach the shore, to be heard

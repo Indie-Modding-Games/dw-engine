@@ -1,6 +1,7 @@
 #include <Field.hpp>
 #include <FieldParts.hpp>
 #include <MapRenderer.hpp>
+#include <MapStander.hpp>
 #include <ModelRenderer.hpp>
 #include <ScenePrims.hpp>
 
@@ -231,6 +232,30 @@ std::optional<FramedPartner> framedPartner(const FieldCore& core, const FieldCas
                        .height = parts.actors.clipSounds.boxOf(*cast.partnerActor).height * scale};
 }
 
+// The player and the partner, whom the map's crowns and bushes must not hide.
+render::MapStanders mapStanders(const FieldCore& core, const FieldCast& cast,
+                                const FieldParts& parts, float alpha) {
+  constexpr float PlayerWidth = 160.0F;
+  constexpr float PlayerHeight = 340.0F;
+  const auto& timing = core.field->actors().timing();
+  const FieldStage& stage = core.stage;
+  render::MapStanders standers;
+  if (stage.showsPlayer()) {
+    standers[0] = {.feet = timing.drawnPose(cast.playerActor->entity, alpha).position,
+                   .width = PlayerWidth * stage.playerScale.x,
+                   .height = PlayerHeight * stage.playerScale.y};
+  }
+  if (cast.partnerActor != nullptr && stage.showsPartner()) {
+    const SpeciesBox box = parts.actors.clipSounds.boxOf(*cast.partnerActor);
+    const glm::vec3 scale =
+        stage.partnerScale * parts.actors.speciesModelsState.partnerSpeciesScale;
+    standers[1] = {.feet = timing.drawnPose(cast.partnerActor->entity, alpha).position,
+                   .width = 2.0F * box.radius * scale.x,
+                   .height = box.height * scale.y};
+  }
+  return standers;
+}
+
 glm::vec3 aheadOfRide(const game::field::FigureRide& ride) {
   const game::field::RideMark* chosen = ride.marks().chosen();
   return chosen != nullptr && ride.riding() ? (chosen->place - ride.figure()->position) / 2.0F
@@ -312,6 +337,7 @@ void FieldScene::update(double frameSeconds, float alpha, FieldClock clock) {
   }
   core_.mapRenderer->colors().setShade(1.0F - core_.stage.sceneryDarkness);
   drawPrims(core_, parts, std::move(mist));
+  core_.mapRenderer->living().standers = mapStanders(core_, cast_, parts, alpha);
   pointCamera(core_, cast_, parts.view, alpha, frameSeconds, sceneryStill,
               framedPartner(core_, cast_, parts, alpha));
   parts.look.weather.updateWeather(frameSeconds, sceneryStill);

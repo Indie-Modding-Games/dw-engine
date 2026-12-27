@@ -3,9 +3,11 @@
 #include <CoreMath.hpp>
 #include <MapCamera.hpp>
 #include <MapFacings.hpp>
+#include <MapLayerImages.hpp>
 #include <MapLayerInstances.hpp>
 #include <MapLayeredTextures.hpp>
 #include <MapLayers.hpp>
+#include <MapStander.hpp>
 #include <MapSwitches.hpp>
 #include <RenderDrawer.hpp>
 
@@ -16,7 +18,9 @@
 #include <map/MapLayeredPush.hpp>
 #include <map/MapLayeredQuads.hpp>
 #include <map/MapPieceState.hpp>
+#include <map/PieceOpenings.hpp>
 
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <vector>
@@ -26,17 +30,21 @@ namespace dwe::render {
 // The pieces of a map in layers and its insects, drawn far to near behind whatever is nearer.
 class MapLayeredPieces {
 public:
-  // `scale` is the picture pixels per background pixel of their sheets.
-  void load(const assets::MapLayers& layers, const MapLayeredTextures& textures,
-            const MapCamera& camera, float scale);
+  void load(const assets::MapLayerImages& images, const MapLayeredTextures& textures,
+            const MapCamera& camera);
   void release() {
     pieces_.clear();
+    openings_.clear();
     insects_.release();
   }
   // Shows the pieces the story and the map's objects say, moved as the sprite they stand for.
   void follow(const MapLayerInstances& objects, const MapSwitches& switches);
   // Moves on; `player` is a background pixel.
   void update(double seconds, glm::vec2 player, const MapSwitches& switches);
+  // Lets the characters behind them be seen.
+  void open(double seconds, const MapStanders& standers, const MapCamera& camera) {
+    openings_.update(seconds, standers, camera);
+  }
   // Tells which of them face where the story says.
   void nameFacings(MapFacings& facings) const;
   // At rest, or where the last update left them.
@@ -61,8 +69,12 @@ private:
     MapLayerPart gone{};
     bool lying = false;
     MapPieceState state{};
+    // Its place in the openings, of one that may open.
+    std::optional<std::size_t> opening{};
   };
 
+  // Lets those that may open do so.
+  void loadOpenings(const assets::MapLayerImages& images);
   // Puts them from far to near again when one that stands on the ground was moved.
   void sort(const MapCamera& camera);
   void add(const Piece& piece, const MapCamera& camera, const TurnFrame& turn, float shade,
@@ -75,6 +87,7 @@ private:
   void addJets(const Piece& piece, const MapCamera& camera, const glm::vec3& colour, float shade);
 
   std::vector<Piece> pieces_;
+  PieceOpenings openings_;
   MapLayeredInsects insects_;
   // Just loaded: what the story has stopped is still from the start.
   bool fresh_ = true;

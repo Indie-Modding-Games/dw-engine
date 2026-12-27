@@ -41,7 +41,8 @@ public:
   [[nodiscard]] const LayeredPush& shown() const { return shown_; }
   // Moves on by `seconds`; `player` is the background pixel the front planes open round. The pieces
   // that stand for a sprite of the map's `objects` show while it does.
-  void update(double seconds, glm::vec2 player, const MapLayerInstances& objects);
+  void update(double seconds, glm::vec2 player, const MapLayerInstances& objects,
+              const MapCamera& camera);
   // Takes how much of each hour is shown and where the camera is; whether the ground drawn before
   // no longer matches.
   bool look(std::span<const double> hours, const MapCamera& camera);

@@ -5,6 +5,7 @@
 #include <MapGroundLight.hpp>
 #include <MapLayeredTextures.hpp>
 #include <MapLayersLook.hpp>
+#include <MapStander.hpp>
 #include <MapSwitches.hpp>
 #include <WaveArrivals.hpp>
 
@@ -24,6 +25,8 @@ struct MapLiving {
   [[nodiscard]] const MapDayLight* shownLight() const {
     return look.living && light ? &*light : nullptr;
   }
+  // Who must be seen through the pieces in front of them, this frame.
+  MapStanders standers{};
   // How the lamps and pieces that follow the story know it.
   MapSwitches switches;
   // The pieces that face where the story says.

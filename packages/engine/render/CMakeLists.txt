@@ -62,6 +62,8 @@ dwe_add_module(render
         src/map/MapLayeredPipelines.cpp
         src/map/MapLayeredPlanes.cpp
         src/map/MapLayeredPoints.cpp
+        src/map/PieceCover.cpp
+        src/map/PieceOpenings.cpp
         src/map/InsectPath.cpp
         src/map/InsectWander.cpp
         src/map/MapLayeredGrit.cpp
