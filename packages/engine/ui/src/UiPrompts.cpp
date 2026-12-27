@@ -58,7 +58,7 @@ std::string_view afterPrefix(std::string_view control, std::string_view prefix) 
 std::string_view keypadCharacter(std::string_view key) {
   constexpr std::array<std::pair<std::string_view, std::string_view>, 5> Signs{
       {{"plus", "+"}, {"minus", "-"}, {"multiply", "*"}, {"divide", "/"}, {"period", "."}}};
-  const auto* const sign =
+  const auto sign =
       std::ranges::find(Signs, key, &std::pair<std::string_view, std::string_view>::first);
   return sign == Signs.end() ? key : sign->second;
 }

@@ -118,7 +118,7 @@ std::span<const ActionUse> actionUses() {
 }
 
 const ActionUse* actionUse(std::string_view action) {
-  const auto* const found = std::ranges::find(Uses, action, &ActionUse::action);
+  const auto found = std::ranges::find(Uses, action, &ActionUse::action);
   return found == Uses.end() ? nullptr : &*found;
 }
 
