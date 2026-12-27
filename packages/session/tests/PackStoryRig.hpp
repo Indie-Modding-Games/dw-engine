@@ -50,8 +50,7 @@ inline PackStoryRig packStoryRig(const TestPacks& packs) {
   auto figures = std::make_unique<StoryFigures>();
   auto orders = std::make_unique<StoryGameOrders>(
       StoryGameOrdersDesc{.files = &packs.files(), .story = story.get()});
-  orders->attachPackState(packState.get(), city.get());
-  orders->attachChallenges(challenges.get());
+  orders->attachPackState(packState.get(), city.get(), challenges.get());
   rig.story = story.get();
   rig.packState = packState.get();
   rig.city = city.get();
