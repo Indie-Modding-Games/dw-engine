@@ -1,0 +1,40 @@
+# The calendar (ui/calendar), opened from the pause menu: the cups of each day of the year.
+title: "Calendrier"
+# The page's heading; the season follows when there are seasons.
+date: "An {year} · Jour {day}"
+day: "Jour {day}"
+# {count} is two or more: today and tomorrow have their own words (collections.today, .tomorrow).
+in_days: "Dans {count} jours"
+# The cup the partner is entered in, or none.
+signed: "Inscrit"
+nobody: "Aucune coupe"
+# A day with no cups.
+none: "Pas de coupe"
+none_note: "L'arène se repose ce jour-là."
+# Before the city has its arena.
+no_arena: "La ville n'a pas encore d'arène."
+# What a cup is for the player. Won: once, whatever the day; not won yet is the collections screen's.
+open: "Ouverte"
+closed: "Fermée"
+won: "Déjà gagnée"
+# A cup's card: its days of the year, the next one, when it takes entries (from the day before to an hour of that day) and
+# when the entered partner goes in.
+held: "Jours"
+next: "Prochaine"
+entries: "Inscription"
+entries_time: "du {from} au {to}, {time}"
+enter: "Entrée"
+enter_time: "de {from} à {to}"
+# After the partner's name.
+can: "Peut participer"
+cannot: "Ne peut pas participer"
+# What a closed cup asks for: how many of its rivals, and of those who can be recruited, live in the city.
+opens: "S'ouvre"
+opens_how: "en battant ou en recrutant"
+rivals: "Rivaux"
+recruits: "Recrutables"
+result: "Résultat"
+# What the keys at the foot do.
+key_day: "Jour"
+key_cup: "Coupe"
+back: "Retour"

@@ -1,0 +1,40 @@
+# The calendar (ui/calendar), opened from the pause menu: the cups of each day of the year.
+title: "Calendari"
+# The page's heading; the season follows when there are seasons.
+date: "Any {year} · Dia {day}"
+day: "Dia {day}"
+# {count} is two or more: today and tomorrow have their own words (collections.today, .tomorrow).
+in_days: "D'aquí a {count} dies"
+# The cup the partner is entered in, or none.
+signed: "Inscrit"
+nobody: "Cap copa"
+# A day with no cups.
+none: "No hi ha copes"
+none_note: "L'arena descansa aquest dia."
+# Before the city has its arena.
+no_arena: "La ciutat encara no té arena."
+# What a cup is for the player. Won: once, whatever the day; not won yet is the collections screen's.
+open: "Oberta"
+closed: "Tancada"
+won: "Ja guanyada"
+# A cup's card: its days of the year, the next one, when it takes entries (from the day before to an hour of that day) and
+# when the entered partner goes in.
+held: "Dies"
+next: "Propera"
+entries: "Inscripció"
+entries_time: "del {from} al {to}, {time}"
+enter: "Entrada"
+enter_time: "de {from} a {to}"
+# After the partner's name.
+can: "Pot participar"
+cannot: "No pot participar"
+# What a closed cup asks for: how many of its rivals, and of those who can be recruited, live in the city.
+opens: "S'obre"
+opens_how: "en vèncer o reclutar"
+rivals: "Rivals"
+recruits: "Reclutables"
+result: "Resultat"
+# What the keys at the foot do.
+key_day: "Dia"
+key_cup: "Copa"
+back: "Tornar"

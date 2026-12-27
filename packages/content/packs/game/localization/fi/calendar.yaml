@@ -1,0 +1,40 @@
+# The calendar (ui/calendar), opened from the pause menu: the cups of each day of the year.
+title: "Kalenteri"
+# The page's heading; the season follows when there are seasons.
+date: "Vuosi {year} · Päivä {day}"
+day: "Päivä {day}"
+# {count} is two or more: today and tomorrow have their own words (collections.today, .tomorrow).
+in_days: "{count} päivän päästä"
+# The cup the partner is entered in, or none.
+signed: "Ilmoittautunut"
+nobody: "Ei cupia"
+# A day with no cups.
+none: "Ei cupeja"
+none_note: "Areena lepää tänä päivänä."
+# Before the city has its arena.
+no_arena: "Kaupungissa ei ole vielä areenaa."
+# What a cup is for the player. Won: once, whatever the day; not won yet is the collections screen's.
+open: "Avoin"
+closed: "Suljettu"
+won: "Jo voitettu"
+# A cup's card: its days of the year, the next one, when it takes entries (from the day before to an hour of that day) and
+# when the entered partner goes in.
+held: "Päivät"
+next: "Seuraava"
+entries: "Ilmoittautuminen"
+entries_time: "päivät {from}–{to}, {time}"
+enter: "Sisäänpääsy"
+enter_time: "{from}–{to}"
+# After the partner's name.
+can: "Voi osallistua"
+cannot: "Ei voi osallistua"
+# What a closed cup asks for: how many of its rivals, and of those who can be recruited, live in the city.
+opens: "Avautuu"
+opens_how: "voittamalla tai värväämällä"
+rivals: "Kilpailijat"
+recruits: "Värvättävissä"
+result: "Tulos"
+# What the keys at the foot do.
+key_day: "Päivä"
+key_cup: "Cup"
+back: "Takaisin"

@@ -1,0 +1,40 @@
+# The calendar (ui/calendar), opened from the pause menu: the cups of each day of the year.
+title: "Kalendaryo"
+# The page's heading; the season follows when there are seasons.
+date: "Taon {year} · Araw {day}"
+day: "Araw {day}"
+# {count} is two or more: today and tomorrow have their own words (collections.today, .tomorrow).
+in_days: "Sa loob ng {count} araw"
+# The cup the partner is entered in, or none.
+signed: "Nakatala"
+nobody: "Walang kopa"
+# A day with no cups.
+none: "Walang kopa"
+none_note: "Nagpapahinga ang arena sa araw na ito."
+# Before the city has its arena.
+no_arena: "Wala pang arena ang lungsod."
+# What a cup is for the player. Won: once, whatever the day; not won yet is the collections screen's.
+open: "Bukas na"
+closed: "Sarado"
+won: "Napanalunan na"
+# A cup's card: its days of the year, the next one, when it takes entries (from the day before to an hour of that day) and
+# when the entered partner goes in.
+held: "Mga araw"
+next: "Susunod"
+entries: "Pagpapatala"
+entries_time: "araw {from} hanggang {to}, {time}"
+enter: "Pasok"
+enter_time: "{from} hanggang {to}"
+# After the partner's name.
+can: "Puwedeng sumali"
+cannot: "Hindi puwedeng sumali"
+# What a closed cup asks for: how many of its rivals, and of those who can be recruited, live in the city.
+opens: "Magbubukas"
+opens_how: "sa pagtalo o pag-recruit"
+rivals: "Mga karibal"
+recruits: "Mare-recruit"
+result: "Resulta"
+# What the keys at the foot do.
+key_day: "Araw"
+key_cup: "Kopa"
+back: "Bumalik"

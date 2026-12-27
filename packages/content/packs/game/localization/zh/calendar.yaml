@@ -1,0 +1,40 @@
+# The calendar (ui/calendar), opened from the pause menu: the cups of each day of the year.
+title: "日历"
+# The page's heading; the season follows when there are seasons.
+date: "第{year}年 · 第{day}天"
+day: "第{day}天"
+# {count} is two or more: today and tomorrow have their own words (collections.today, .tomorrow).
+in_days: "{count}天后"
+# The cup the partner is entered in, or none.
+signed: "已报名"
+nobody: "无"
+# A day with no cups.
+none: "没有杯赛"
+none_note: "竞技场这一天休息。"
+# Before the city has its arena.
+no_arena: "城市里还没有竞技场。"
+# What a cup is for the player. Won: once, whatever the day; not won yet is the collections screen's.
+open: "可参加"
+closed: "未开放"
+won: "曾夺冠"
+# A cup's card: its days of the year, the next one, when it takes entries (from the day before to an hour of that day) and
+# when the entered partner goes in.
+held: "举办日"
+next: "下一次"
+entries: "报名"
+entries_time: "第{from}天至第{to}天 {time}"
+enter: "入场"
+enter_time: "{from}至{to}"
+# After the partner's name.
+can: "可以参赛"
+cannot: "不能参赛"
+# What a closed cup asks for: how many of its rivals, and of those who can be recruited, live in the city.
+opens: "开放条件"
+opens_how: "战胜或招募"
+rivals: "对手"
+recruits: "可招募"
+result: "结果"
+# What the keys at the foot do.
+key_day: "日期"
+key_cup: "杯赛"
+back: "返回"

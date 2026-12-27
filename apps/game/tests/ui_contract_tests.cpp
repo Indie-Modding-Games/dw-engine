@@ -71,6 +71,7 @@ constexpr auto Screens = std::to_array<ScreenScripts>({
     {.screen = "care_hud", .files = {"care_hud/logic.lua", "care_hud/document.rml"}},
     {.screen = "care_achievements",
      .files = {"care_achievements/logic.lua", "care_achievements/document.rml"}},
+    {.screen = "calendar", .files = {"calendar/", "calendar/document.rml"}},
     {.screen = "care_menu", .files = {"care_menu/logic.lua", "care_menu/document.rml"}},
     {.screen = "battle", .files = {"common/battle/", "battle/", "battle/document.rml"}},
     {.screen = "tournament_match",

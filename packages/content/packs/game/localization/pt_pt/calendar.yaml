@@ -1,0 +1,40 @@
+# The calendar (ui/calendar), opened from the pause menu: the cups of each day of the year.
+title: "Calendário"
+# The page's heading; the season follows when there are seasons.
+date: "Ano {year} · Dia {day}"
+day: "Dia {day}"
+# {count} is two or more: today and tomorrow have their own words (collections.today, .tomorrow).
+in_days: "Daqui a {count} dias"
+# The cup the partner is entered in, or none.
+signed: "Inscrito"
+nobody: "Nenhuma taça"
+# A day with no cups.
+none: "Não há taças"
+none_note: "A arena descansa neste dia."
+# Before the city has its arena.
+no_arena: "A cidade ainda não tem arena."
+# What a cup is for the player. Won: once, whatever the day; not won yet is the collections screen's.
+open: "Aberta"
+closed: "Fechada"
+won: "Já ganha"
+# A cup's card: its days of the year, the next one, when it takes entries (from the day before to an hour of that day) and
+# when the entered partner goes in.
+held: "Dias"
+next: "Próxima"
+entries: "Inscrição"
+entries_time: "do {from} ao {to}, {time}"
+enter: "Entrada"
+enter_time: "das {from} às {to}"
+# After the partner's name.
+can: "Pode participar"
+cannot: "Não pode participar"
+# What a closed cup asks for: how many of its rivals, and of those who can be recruited, live in the city.
+opens: "Abre"
+opens_how: "ao vencer ou recrutar"
+rivals: "Rivais"
+recruits: "Recrutáveis"
+result: "Resultado"
+# What the keys at the foot do.
+key_day: "Dia"
+key_cup: "Taça"
+back: "Voltar"

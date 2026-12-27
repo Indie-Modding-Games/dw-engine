@@ -1,0 +1,40 @@
+# The calendar (ui/calendar), opened from the pause menu: the cups of each day of the year.
+title: "Takvim"
+# The page's heading; the season follows when there are seasons.
+date: "{year}. yıl · {day}. gün"
+day: "{day}. gün"
+# {count} is two or more: today and tomorrow have their own words (collections.today, .tomorrow).
+in_days: "{count} gün sonra"
+# The cup the partner is entered in, or none.
+signed: "Kayıtlı"
+nobody: "Kupa yok"
+# A day with no cups.
+none: "Kupa yok"
+none_note: "Arena bu gün dinleniyor."
+# Before the city has its arena.
+no_arena: "Şehrin henüz arenası yok."
+# What a cup is for the player. Won: once, whatever the day; not won yet is the collections screen's.
+open: "Açık"
+closed: "Kapalı"
+won: "Zaten kazanıldı"
+# A cup's card: its days of the year, the next one, when it takes entries (from the day before to an hour of that day) and
+# when the entered partner goes in.
+held: "Günler"
+next: "Sıradaki"
+entries: "Kayıt"
+entries_time: "{from}–{to}. gün, {time}"
+enter: "Giriş"
+enter_time: "{from}–{to}"
+# After the partner's name.
+can: "Katılabilir"
+cannot: "Katılamaz"
+# What a closed cup asks for: how many of its rivals, and of those who can be recruited, live in the city.
+opens: "Açılır"
+opens_how: "yenerek ya da katarak"
+rivals: "Rakipler"
+recruits: "Katılabilecekler"
+result: "Sonuç"
+# What the keys at the foot do.
+key_day: "Gün"
+key_cup: "Kupa"
+back: "Geri"
