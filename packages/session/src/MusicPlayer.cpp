@@ -14,8 +14,9 @@ namespace dwe::session {
 
 namespace {
 
-// sound.c: seqPlay, SsSeqSetVol(.., 0x50, 0x50) of a full 0x7F.
-constexpr float SequenceVolume = 80.0F / 127.0F;
+// sound.c: seqPlay, SsSeqSetVol(.., 0x50, 0x50) of a full 0x7F, squared as the sound library does.
+constexpr float SequenceLevel = 80.0F / 127.0F;
+constexpr float SequenceVolume = SequenceLevel * SequenceLevel;
 
 std::string folderOf(std::int64_t font) {
   return std::format("music/{:03}", font);

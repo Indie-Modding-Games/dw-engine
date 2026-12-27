@@ -264,6 +264,24 @@ TEST_CASE("a looping voice whose envelope fades out ends by itself") {
   CHECK(rig->ended() == std::vector<VoiceId>{{.slot = 0, .generation = 1}});
 }
 
+TEST_CASE("a bank's voice in the centre keeps both sides whole, a plain mono clip does not") {
+  const auto clip = steadyClip(16384, 64, ClipLoop{.start = 0, .length = 64});
+  const auto centred = [&](std::optional<ChipEnvelope> envelope) {
+    auto rig = makeRig();
+    rig->send(PlayOrder{.voice = {.slot = 0, .generation = 1},
+                        .clip = clip.get(),
+                        .bus = Bus::Effects,
+                        .gain = 1.0F,
+                        .pan = 0.0F,
+                        .pitch = 1.0F,
+                        .envelope = envelope});
+    return left(rig->render(2400), 2399);
+  };
+  CHECK(centred(ChipEnvelope{.adsr1 = 0x00FF, .adsr2 = 0x1FC0}) ==
+        doctest::Approx(0.5F).epsilon(0.01));
+  CHECK(centred(std::nullopt) == doctest::Approx(0.3536F).epsilon(0.01));
+}
+
 namespace {
 
 // Plays a loop in slot 0, changes another voice's loudness, which it must not hear, and then its

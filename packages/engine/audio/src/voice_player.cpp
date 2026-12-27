@@ -14,11 +14,15 @@ namespace {
 constexpr float FadeStep =
     static_cast<float>(1.0 / (StopFadeSeconds * static_cast<double>(MixSampleRate)));
 
+PanLaw panLawOf(bool enveloped, std::uint16_t channels) {
+  return enveloped || channels == 2 ? PanLaw::Balance : PanLaw::ConstantPower;
+}
+
 } // namespace
 
-StereoGains panGains(float pan, std::uint16_t channels) {
+StereoGains panGains(float pan, PanLaw law) {
   const float clamped = std::clamp(pan, -1.0F, 1.0F);
-  if (channels == 2) {
+  if (law == PanLaw::Balance) {
     return {.left = std::min(1.0F, 1.0F - clamped), .right = std::min(1.0F, 1.0F + clamped)};
   }
   const float angle = (clamped + 1.0F) * std::numbers::pi_v<float> / 4.0F;
@@ -29,12 +33,14 @@ void VoicePlayer::start(const PlayOrder& order) {
   state_ = State::Playing;
   voice_ = order.voice;
   bus_ = order.bus;
-  const StereoGains sides = panGains(order.pan, order.clip->channels);
+  const StereoGains sides =
+      panGains(order.pan, panLawOf(order.envelope.has_value(), order.clip->channels));
   loudness_ = {.pan = sides, .panTarget = sides, .gain = order.gain, .target = order.gain};
   reverbSend_ = order.reverbSend;
-  cursor_.start(*order.clip, static_cast<double>(order.clip->sampleRate) /
-                                 static_cast<double>(MixSampleRate) *
-                                 static_cast<double>(order.pitch));
+  cursor_.start(*order.clip,
+                static_cast<double>(order.clip->sampleRate) / static_cast<double>(MixSampleRate) *
+                    static_cast<double>(order.pitch),
+                order.envelope ? ClipCursor::Filter::Chip : ClipCursor::Filter::Linear);
   stopping_ = false;
   fade_ = 1.0F;
   enveloped_ = order.envelope.has_value();
@@ -50,8 +56,8 @@ void VoicePlayer::setLoudness(const LoudnessOrder& order) {
     loudness_.target = std::clamp(*order.gain, 0.0F, 1.0F);
   }
   if (order.pan && std::isfinite(*order.pan)) {
-    loudness_.panTarget =
-        panGains(*order.pan, static_cast<std::uint16_t>(cursor_.lastChannel() + 1));
+    loudness_.panTarget = panGains(
+        *order.pan, panLawOf(enveloped_, static_cast<std::uint16_t>(cursor_.lastChannel() + 1)));
   }
 }
 
