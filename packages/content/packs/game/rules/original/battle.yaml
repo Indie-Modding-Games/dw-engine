@@ -676,7 +676,7 @@ folder:
   stat_cut_cap_percent: 30
   # dwe (folder-battle.md §6): a change of stance waits 1 s after the previous one, and VEL shortens it by up to 30 %,
   # so firing a technique from Guard leaves its cover for a window the speed prices. Provisional.
-  stance_delay_frames: 60
+  stance_delay_frames: 20
   stance_delay_cut_percent: 30
   # costo-mp.md v0.2: what the trainer's techniques cost in a Folder battle (enemies keep the move table's).
   # MP = ceil(power x 30 % + status cost x chance x duration + boost + reach + area). A ranged technique's reach class
