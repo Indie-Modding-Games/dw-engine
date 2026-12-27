@@ -74,7 +74,7 @@ TEST_CASE("the options page offers the UI addons only when there is one to pick"
   openOnOptions(screen);
   showTab(screen, "interface");
   CHECK(screen.ui->elementText(Menu, "ui-addon-label") == "Interfaz");
-  CHECK(screen.ui->elementText(Menu, "ui-addon-value") == "La del juego");
+  CHECK(screen.ui->elementText(Menu, "ui-addon-value") == "Clásica");
   std::ignore = screen.ui->takeCommands();
   adjust(screen, "ui-addon", 1);
   CHECK(sent(screen.ui->takeCommands(), "ui_addon", UiValue{std::string{"minimal"}}));
@@ -87,7 +87,7 @@ TEST_CASE("the options page offers the UI addons only when there is one to pick"
   screen.ui->setSetting("ui_addons", std::string{"default"});
   showTab(screen, "game");
   showTab(screen, "interface");
-  CHECK(screen.ui->elementText(Menu, "ui-addon-value") == "La del juego (modo seguro)");
+  CHECK(screen.ui->elementText(Menu, "ui-addon-value") == "Clásica (modo seguro)");
   adjust(screen, "ui-addon", 1);
   CHECK_FALSE(sentAny(screen.ui->takeCommands(), "ui_addon"));
 }

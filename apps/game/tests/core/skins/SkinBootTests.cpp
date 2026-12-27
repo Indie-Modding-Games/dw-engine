@@ -143,7 +143,7 @@ void pickSpanish(Content& content, BootTitle& title) {
   CHECK(title.sentCommand(contract::CommandId::TitleSkinPicker));
   CHECK(content.ui->isVisible(SkinPickerDocument));
   CHECK_FALSE(content.ui->isVisible(MainMenuDocument));
-  CHECK(content.ui->elementText(SkinPickerDocument, "title") == "Interfaz");
+  CHECK(content.ui->elementText(SkinPickerDocument, "title") == "Skin");
   // The cursor starts on the skin shown, the packs' default, and the game pack's four offered
   // skins each have a row (the hidden modern base has none).
   CHECK(content.ui->focusedElementId(SkinPickerDocument) == "skin-" + content.rowOf("original"));
