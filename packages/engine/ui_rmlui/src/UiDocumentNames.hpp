@@ -32,6 +32,11 @@ inline constexpr std::string_view MinimapItems = "minimap-items";
 inline constexpr std::string_view MinimapItemPrefix = "minimap-item-";
 } // namespace hud
 
+// <body data-ui-fit="window">: the screen is laid out for the whole window, so the menus' half
+// steps (DpScale.hpp) do not apply while it shows.
+inline constexpr const char* FitAttribute = "data-ui-fit";
+inline constexpr std::string_view WindowFit = "window";
+
 // The attribute that gives an element its text by key, in the player's language: <span
 // text-key="hud.menu"/>. The UI fills the element when the document loads and again when the
 // language changes (Ui::refreshTexts).

@@ -80,7 +80,7 @@ void applySize(UiCore& ui, int width, int height) {
   ui.desc.width = width;
   ui.desc.height = height;
   ui.rml.context->SetDimensions({width, height});
-  const float ratio = dpRatioFor(width, height, ui.desc.scale);
+  const float ratio = dpRatioFor(width, height, ui.desc.scale, ui.fit);
   ui.rml.fonts.setDpRatio(ratio);
   ui.rml.context->SetDensityIndependentPixelRatio(ratio);
 }

@@ -10,7 +10,7 @@ Read [the UI architecture](https://docs.project-folder.com/architecture/ui) and 
 
 - `BitmapFont.hpp`: the original's bitmap font, its glyph cells and widths
 - `ContractText.hpp`: the contract's screens and texts its JSON and Markdown write
-- `DpScale.hpp`: the dp ratio of a window size and a UI scale
+- `DpScale.hpp`: the dp ratio of a window size and a UI scale: half steps on a monitor, the whole design on a phone or tablet
 - `ImageReference.hpp`: loads and measures the images a reference (UiImageReference.hpp) names
 - `SplitLayoutConstants.hpp`: the documents' flags of the DS split the skins and scripts read
 - `SplitPlacement.hpp`: where the DS split puts a document

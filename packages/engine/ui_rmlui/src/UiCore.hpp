@@ -1,5 +1,6 @@
 #pragma once
 
+#include <DpScale.hpp>
 #include <UiBackendEntry.hpp>
 
 #include <memory>
@@ -35,6 +36,7 @@ struct UiCore {
   UiCore& operator=(UiCore&&) = delete;
 
   BackendDesc desc;
+  UiFit fit = menuFit();
   UiHost host;
   RmlRuntime rml;
   SkinState look;
