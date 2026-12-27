@@ -3,7 +3,7 @@
 // A name keeps its placeholders: <n> is a whole number, <id> an identifier.
 
 /** The hash of the contract the ids belong to; a UI built for another hash must not start. */
-export type ContractHash = 0x6B373B05;
+export type ContractHash = 0xCEADB6F0;
 
 /** The values the game publishes, read by name. */
 export interface Settings {
@@ -7041,6 +7041,7 @@ export interface EntryIds {
   "calendar/Setting/calendar.signed_day": 2292;
   "calendar/Setting/calendar.sign_up_until": 2293;
   "calendar/Setting/calendar.enter_until": 2294;
+  "calendar/Option/graphics_preset": 2295;
 }
 
 /** The index of every screen (contract.ids), by which a backend is told what to show. */

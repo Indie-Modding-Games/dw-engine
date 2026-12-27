@@ -2130,6 +2130,7 @@
 2292	calendar	Setting	calendar.signed_day
 2293	calendar	Setting	calendar.sign_up_until
 2294	calendar	Setting	calendar.enter_until
+2295	calendar	Option	graphics_preset
 screen	0	hud
 screen	1	pause_menu
 screen	2	ui_notice

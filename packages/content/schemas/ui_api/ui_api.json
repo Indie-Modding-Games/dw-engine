@@ -1480,6 +1480,7 @@
       {"name": "hud.clock.day", "kind": "setting", "value": "number", "summary": "The day of the year, from 1."},
       {"name": "season", "kind": "setting", "value": "text", "summary": "The current season, when seasons are on; empty when they are off."},
       {"name": "reduced_motion", "kind": "option", "value": "boolean", "summary": "The screens' decorative motion stands still."},
+      {"name": "graphics_preset", "kind": "option", "value": "text", "summary": "Graphics preset: performance, balanced or quality (the default look); custom when the options match none."},
       {"name": "calendar.revision", "kind": "setting", "value": "number", "summary": "Goes up each time what is below changes."},
       {"name": "calendar.arena_open", "kind": "setting", "value": "boolean", "summary": "Whether the city has its arena; before that, only the known cups held elsewhere are listed."},
       {"name": "calendar.partner", "kind": "setting", "value": "text", "summary": "The name of the partner's species."},

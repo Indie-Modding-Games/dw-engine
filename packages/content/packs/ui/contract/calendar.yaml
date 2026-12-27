@@ -18,6 +18,10 @@ entries:
     name: "reduced_motion"
     value: Boolean
     summary: "The screens' decorative motion stands still."
+  - kind: Option
+    name: "graphics_preset"
+    value: Text
+    summary: "Graphics preset: performance, balanced or quality (the default look); custom when the options match none."
   - kind: Setting
     name: "calendar.revision"
     value: Number
