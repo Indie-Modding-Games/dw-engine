@@ -78,6 +78,8 @@ schemas:
     - versus/network
   duel_texts:
     - duel/texts
+  duel_sounds:
+    - duel/sounds
   ruleset_life:
     - rules/*/life
   ruleset_species_extra:

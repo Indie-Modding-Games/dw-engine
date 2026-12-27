@@ -2145,6 +2145,7 @@
 2307	card_duel	Setting	card_duel.lesson.portrait
 2308	card_duel	Option	card_motion
 2309	card_duel_hub	Setting	card_duel_hub.new
+2310	card_duel	Command	card_sound
 screen	0	hud
 screen	1	pause_menu
 screen	2	ui_notice

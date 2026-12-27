@@ -1,9 +1,9 @@
-#include <AssetsReadById.hpp>
 #include <CardDuelMusic.hpp>
-#include <VirtualFileSystem.hpp>
 #include <YamlReader.hpp>
 
 #include <format>
+
+#include "OptionalDocument.hpp"
 
 namespace dwe::game::card_duel {
 
@@ -57,18 +57,7 @@ core::Result<DuelMusic> parseDuelMusic(std::string_view yaml) {
 }
 
 core::Result<DuelMusic> loadDuelMusic(const assets::VirtualFileSystem& vfs) {
-  auto id = assets::AssetId::parse(MusicAssetId);
-  if (!id) {
-    return std::unexpected{id.error()};
-  }
-  if (vfs.resolve(*id) == nullptr) {
-    return DuelMusic{};
-  }
-  auto text = assets::readDocumentText(vfs, MusicAssetId);
-  if (!text) {
-    return std::unexpected{text.error()};
-  }
-  return parseDuelMusic(*text);
+  return readOptional(vfs, MusicAssetId, parseDuelMusic);
 }
 
 } // namespace dwe::game::card_duel

@@ -22,6 +22,7 @@ commands = {
   CardDuelHubAction = "card_duel_hub_action",
   CardMarketAction = "card_market_action",
   CardShopAction = "card_shop_action",
+  CardSound = "card_sound",
   ChooseBait = "choose_bait",
   ChooseDestination = "choose_destination",
   ChooseSlot = "choose_slot",

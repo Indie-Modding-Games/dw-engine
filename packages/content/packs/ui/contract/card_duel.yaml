@@ -553,3 +553,7 @@ entries:
     name: "card_duel_action"
     value: Text
     summary: "What the player asks for: up, down, left, right, confirm, cancel, menu, view, next, charge, redraw, deck, yes, no, card:<slot>, attack:<slot>, entry:<n> or look:<zone>:<side>; the game moves the duel. A UI that draws How to play sends guide_ready as a duel shows: the menu then has its entry, and it opens over a first duel."
+  - kind: Command
+    name: "card_sound"
+    value: Text
+    summary: "A card moves: the game plays the sound of that name (duel/sounds), quieter than the table's music. An empty name only gets them ready, for a screen of cards that has just opened."

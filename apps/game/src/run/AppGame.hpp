@@ -17,7 +17,7 @@
 namespace dwe::app {
 
 class CardDuelHub;
-class CardTableMusic;
+struct CardTableSound;
 class CoopLink;
 class DisplayApply;
 class GameStarts;
@@ -30,14 +30,14 @@ class TouchOptions;
 class VersusLink;
 struct AppCore;
 
-// The controllers the app routes for the whole run, and the music of the card tables they open.
+// The controllers the app routes for the whole run, and what the card tables they open sound like.
 struct AppRoutes {
   std::unique_ptr<TitleController> title;
   std::unique_ptr<ToolCommands> tools;
   std::unique_ptr<TouchOptions> touchOptions;
   // The card mode's hub (--mode cards).
   std::unique_ptr<CardDuelHub> cardHub;
-  std::unique_ptr<CardTableMusic> tableMusic;
+  std::unique_ptr<CardTableSound> tableSound;
 };
 
 // The game a run plays once its core is open: the input and the scripts, the title, the game's

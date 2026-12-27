@@ -11,6 +11,7 @@
 #include <thread>
 
 #include "card_duel/CardTableMusic.hpp"
+#include "card_duel/SilentWav.hpp"
 
 using namespace dwe::app;
 using dwe::audio::VolumeControl;
@@ -19,39 +20,13 @@ using dwe::game::card_duel::MatchResult;
 namespace {
 
 constexpr double Frame = 1.0 / 60.0;
-constexpr std::uint32_t Rate = 8000;
-
-// A quiet mono sound of so many seconds.
-std::string wav(std::uint32_t seconds) {
-  std::string file;
-  const auto number = [&](std::uint32_t value, int bytes) {
-    for (int byte = 0; byte < bytes; ++byte) {
-      file.push_back(static_cast<char>((value >> (8 * byte)) & 0xFFU));
-    }
-  };
-  const std::uint32_t size = seconds * Rate * 2;
-  file += "RIFF";
-  number(size + 36, 4);
-  file += "WAVEfmt ";
-  number(16, 4);
-  number(1, 2);
-  number(1, 2);
-  number(Rate, 4);
-  number(Rate * 2, 4);
-  number(2, 2);
-  number(16, 2);
-  file += "data";
-  number(size, 4);
-  file.append(size, '\1');
-  return file;
-}
 
 struct Table {
   dwe::test_support::StandInBasePacks packs{DWE_GAME_PACK,
-                                            {{"duel/calm.wav", wav(60)},
-                                             {"duel/tense.wav", wav(60)},
-                                             {"duel/won.wav", wav(1)},
-                                             {"duel/lost.wav", wav(1)}}};
+                                            {{"duel/calm.wav", test::silentWav(60)},
+                                             {"duel/tense.wav", test::silentWav(60)},
+                                             {"duel/won.wav", test::silentWav(1)},
+                                             {"duel/lost.wav", test::silentWav(1)}}};
   dwe::audio::Audio audio{std::make_unique<dwe::audio::NullOutput>()};
   CardTableMusic music{audio, packs.files()};
   CardTableScore score{.track = {.calm = "duel/calm", .tense = "duel/tense"},

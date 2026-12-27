@@ -3,7 +3,7 @@
 // A name keeps its placeholders: <n> is a whole number, <id> an identifier.
 
 /** The hash of the contract the ids belong to; a UI built for another hash must not start. */
-export type ContractHash = 0x64D28B28;
+export type ContractHash = 0x1D37AD59;
 
 /** The values the game publishes, read by name. */
 export interface Settings {
@@ -3653,6 +3653,8 @@ export interface Commands {
   "card_duel_hub_action": string;
   /** What the player asks for: up, down, left, right, confirm, cancel, menu, view, next, charge, redraw, deck, yes, no, card:<slot>, attack:<slot>, entry:<n> or look:<zone>:<side>; the game moves the duel. A UI that draws How to play sends guide_ready as a duel shows: the menu then has its entry, and it opens over a first duel. */
   "card_duel_action": string;
+  /** A card moves: the game plays the sound of that name (duel/sounds), quieter than the table's music. An empty name only gets them ready, for a screen of cards that has just opened. */
+  "card_sound": string;
   /** What the player asks for: up, down, left, right, confirm, cancel, menu, view, all, tab_previous, tab_next, tab:<n>, pack:<n>, amount:<n>, set:<n>, card:<n>, bits, points or deck (the chosen card of an opened pack into the deck in use); the game moves the shop. */
   "card_market_action": string;
   /** What the player asks for: up, down, left, right, confirm (the cursor's card in or out, or the row), add, remove, side (cards or deck), filters, complete, rename, menu, new, deck_previous, deck_next, page_previous, page_next, erase (a letter of the name), name:<text> (a ready name) or cancel; clicks: deck:<n>, filter:<n>, card:<n>, stack:<n>, pair:<n>, row:<n>. The game moves the builder. */
@@ -7082,6 +7084,7 @@ export interface EntryIds {
   "card_duel/Setting/card_duel.lesson.portrait": 2307;
   "card_duel/Option/card_motion": 2308;
   "card_duel_hub/Setting/card_duel_hub.new": 2309;
+  "card_duel/Command/card_sound": 2310;
 }
 
 /** The index of every screen (contract.ids), by which a backend is told what to show. */

@@ -1,0 +1,17 @@
+# The sounds of the cards' movements (packages/content/schemas/duel_sounds.schema.json): paper, wood and felt, made by
+# our own tools at one loudness each. The volumes keep them under the tables' music.
+sounds:
+  - {name: draw, volume: 0.45, files: [sound/cards/draw_1, sound/cards/draw_2, sound/cards/draw_3]}
+  - {name: slide, volume: 0.4, files: [sound/cards/slide_1, sound/cards/slide_2, sound/cards/slide_3]}
+  - {name: place, volume: 0.45, files: [sound/cards/place_1, sound/cards/place_2, sound/cards/place_3]}
+  - {name: turn, volume: 0.45, files: [sound/cards/turn_1, sound/cards/turn_2]}
+  - {name: shuffle, volume: 0.45, files: [sound/cards/shuffle_1, sound/cards/shuffle_2]}
+  - {name: evolve, volume: 0.5, files: [sound/cards/evolve]}
+  - {name: points, volume: 0.45, files: [sound/cards/points_1, sound/cards/points_2]}
+  - {name: step, volume: 0.45, files: [sound/cards/step]}
+  - {name: hit, volume: 0.75, files: [sound/cards/hit_1, sound/cards/hit_2]}
+  - {name: knockout, volume: 0.7, files: [sound/cards/knockout]}
+  - {name: win, volume: 0.75, files: [sound/cards/win]}
+  - {name: look_open, volume: 0.35, files: [sound/cards/look_open]}
+  - {name: look_close, volume: 0.35, files: [sound/cards/look_close]}
+  - {name: tick, volume: 0.3, files: [sound/cards/tick]}

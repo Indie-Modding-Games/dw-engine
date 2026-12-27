@@ -1,0 +1,7 @@
+# Card sounds
+
+Every sound of this folder is synthesized from code: seeded noise and decaying tones shaped like paper, wood and felt.
+No recording or sample of anyone else's is used. They are dedicated to the public domain under CC0 1.0 Universal
+(https://creativecommons.org/publicdomain/zero/1.0/).
+
+A pack can replace one by giving its own file with the same name, or name others in its `duel/sounds`.

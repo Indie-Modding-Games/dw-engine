@@ -20,6 +20,7 @@ from the player's own card-game disc; without it the duels stay locked. Read
 - `CardDuelLoader.hpp`: reads the pack's `duel/cards.yaml`, `duel/decks.yaml`, `duel/ai.yaml` and `duel/texts.yaml`
 - `CardDuelSeats.hpp`: who sits at the table (`duel/seats.yaml`): each rival's table, card back and portrait
 - `CardDuelMusic.hpp`: the music of the tables (`duel/music.yaml`): each theme's track and the two endings
+- `CardSounds.hpp`: what the cards' movements sound like (`duel/sounds.yaml`)
 - `CardDuelState.hpp`: the duel's state: zones, the active creatures' registers, the rules as data
 - `CardEffectWords.hpp`: what a card's effect says, as phrases to write in any language
 
