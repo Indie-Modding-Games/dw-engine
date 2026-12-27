@@ -1,4 +1,4 @@
-#include "BusGains.hpp"
+#include "mix/BusGains.hpp"
 
 #include "voices/VolumeRamp.hpp"
 

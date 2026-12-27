@@ -9,8 +9,8 @@
 #include <cstdint>
 #include <span>
 
-#include "BusGains.hpp"
 #include "chip_reverb.hpp"
+#include "mix/BusGains.hpp"
 #include "music_player.hpp"
 #include "orders.hpp"
 #include "voice_player.hpp"
