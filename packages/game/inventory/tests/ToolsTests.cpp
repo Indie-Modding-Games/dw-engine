@@ -39,9 +39,9 @@ std::vector<std::string> ids(const std::vector<ToolSlot>& slots) {
 
 } // namespace
 
-TEST_CASE("the pack's tools: the two rods, then the poop kit, then the original's empty boxes") {
+TEST_CASE("the pack's tools: the two rods, the poop kit, the bigger bags, the key items") {
   const ToolRules rules = packTools();
-  REQUIRE(rules.tools.size() == 5);
+  REQUIRE(rules.tools.size() == 7);
   CHECK(rules.tools[0].trigger == 45);
   CHECK(rules.tools[1].trigger == 46);
   CHECK(rules.tools[2].item == "game:poop_kit");
@@ -49,6 +49,8 @@ TEST_CASE("the pack's tools: the two rods, then the poop kit, then the original'
   CHECK(rules.tools[2].gauge == "poop_bag");
   CHECK(toolForItem(rules, "game:poop_kit") == &rules.tools[2]);
   CHECK(toolForItem(rules, "port_potty") == nullptr);
+  CHECK(toolForItem(rules, "blue_flute") == &rules.tools[5]);
+  CHECK(toolForItem(rules, "mansion_key") == &rules.tools[6]);
 }
 
 TEST_CASE("the kit takes the third slot while its option is on and leaves it off") {

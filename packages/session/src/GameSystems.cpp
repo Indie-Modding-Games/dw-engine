@@ -258,7 +258,6 @@ void listWired(GameSystems& game, WiredAdapters made) {
   game.world.storyOrders->attachGym(add(game, std::make_unique<GymAdapter>()));
   game.services.shop = add(game, std::move(made.shop));
   game.services.itemKeeper = add(game, std::move(made.itemKeeper));
-  game.world.storyOrders->attachItemKeeper(game.services.itemKeeper);
   game.services.discardMenu = add(game, std::move(made.discardMenu));
   game.services.jukebox = add(game, std::move(made.jukebox));
   game.services.itemTrader = add(game, std::move(made.itemTrader));
@@ -366,6 +365,7 @@ void listExtras(GameSystems& game, const assets::VirtualFileSystem& files) {
   }
   raising.tools = add(game, std::make_unique<PlayerToolsAdapter>(PlayerToolsDesc{
                                 .inventory = raising.inventory, .story = game.world.story}));
+  game.world.storyOrders->attachItemPlaces(game.services.itemKeeper, raising.tools);
   auto poopCare = std::make_unique<PoopCareAdapter>(PoopCareDesc{.inventory = raising.inventory,
                                                                  .keeper = game.services.itemKeeper,
                                                                  .cards = raising.cards,

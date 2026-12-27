@@ -28,6 +28,7 @@ class FieldItemsAdapter;
 class GymAdapter;
 class InventoryAdapter;
 class ItemKeeper;
+class PlayerToolsAdapter;
 class PoopAdapter;
 class ResidentChallenges;
 class StoryAdapter;
@@ -104,6 +105,8 @@ struct StoryGameOrdersDesc {
   ResidentChallenges* challenges = nullptr;
   // What items_with_keeper adds to the bag's count.
   ItemKeeper* itemKeeper = nullptr;
+  // The player's tools, whose items give_item, remove_item and items count as the bag's.
+  PlayerToolsAdapter* tools = nullptr;
   // The weather that changes the farm's harvest (weather_effects' harvest block).
   const WorldWeather* weather = nullptr;
 };
@@ -142,7 +145,8 @@ public:
   void attachPoop(PoopAdapter* poop);
   void attachPackState(StoryPackState* packState, CityAdapter* city);
   void attachChallenges(ResidentChallenges* challenges);
-  void attachItemKeeper(ItemKeeper* keeper);
+  // Where the player's items are besides the bag.
+  void attachItemPlaces(ItemKeeper* keeper, PlayerToolsAdapter* tools);
   void attachWeather(const WorldWeather* weather);
 
 private:

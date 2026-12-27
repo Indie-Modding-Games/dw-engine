@@ -3,6 +3,7 @@
 #include <InventoryAdapter.hpp>
 #include <ItemKeeper.hpp>
 #include <ItemTable.hpp>
+#include <PlayerToolsAdapter.hpp>
 #include <StoryAdapter.hpp>
 #include <StoryRunner.hpp>
 #include <WeatherCrops.hpp>
@@ -69,6 +70,26 @@ core::Result<BagItem> bagItemOf(const StoryGameContext& context, const StoryItem
   return BagItem{.bag = *bag, .item = *handle};
 }
 
+// The player's tools when one of them stands for the item, and the item's id.
+struct ToolItem {
+  PlayerToolsAdapter* tools = nullptr;
+  std::string id;
+
+  [[nodiscard]] std::int64_t held() const {
+    return tools != nullptr && tools->holdsItem(id) ? 1 : 0;
+  }
+};
+
+ToolItem toolItemOf(const StoryGameContext& context, const StoryItem& item) {
+  PlayerToolsAdapter* tools = context.desc.tools;
+  const assets::ItemEntry* entry =
+      tools != nullptr ? findStoryItem(context.desc.inventory->items(), item) : nullptr;
+  if (entry == nullptr || game::inventory::toolForItem(tools->rules(), entry->id) == nullptr) {
+    return {};
+  }
+  return {.tools = tools, .id = entry->id};
+}
+
 std::int32_t amountOf(std::int64_t amount) {
   return static_cast<std::int32_t>(std::clamp<std::int64_t>(
       amount, std::numeric_limits<std::int32_t>::min(), std::numeric_limits<std::int32_t>::max()));
@@ -92,6 +113,10 @@ core::Result<ApiValue> giveItem(const StoryGameContext& context, const StoryItem
   const auto held = bagItemOf(context, item);
   if (!held) {
     return std::unexpected{held.error()};
+  }
+  if (const ToolItem tool = toolItemOf(context, item); tool.tools != nullptr && given > 0) {
+    tool.tools->giveItem(tool.id);
+    return done(context.setTrigger(0, false));
   }
   const std::int64_t amount = harvested(context, item, given);
   const game::inventory::AddResult added = held->bag->add(held->item, amountOf(amount));
@@ -121,6 +146,9 @@ core::Result<ApiValue> removeItem(const StoryGameContext& context, const StoryIt
                  "every stack, held {}",
                  storyItemName(item), amount, (*bag)->countOf(*handle));
   (*bag)->remove(*handle, amountOf(amount));
+  if (const ToolItem tool = toolItemOf(context, item); tool.held() > 0) {
+    tool.tools->removeItem(tool.id);
+  }
   return ApiValue{};
 }
 
@@ -161,7 +189,7 @@ core::Result<ApiValue> itemCount(const StoryGameContext& context, const StoryIte
     return std::unexpected{held.error()};
   }
   // script_value.c: scriptCompareItem reads the first stack (item.c: getItemCount).
-  return ApiValue{std::int64_t{held->bag->countOf(held->item)}};
+  return ApiValue{held->bag->countOf(held->item) + toolItemOf(context, item).held()};
 }
 
 // The bag's count and what the item keeper holds of the item.
@@ -170,7 +198,7 @@ core::Result<ApiValue> itemsWithKeeper(const StoryGameContext& context, const St
   if (!held) {
     return std::unexpected{held.error()};
   }
-  const std::int64_t inBag = held->bag->countOf(held->item);
+  const std::int64_t inBag = held->bag->countOf(held->item) + toolItemOf(context, item).held();
   if (context.desc.itemKeeper == nullptr) {
     return ApiValue{inBag};
   }

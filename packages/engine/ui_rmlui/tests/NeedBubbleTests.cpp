@@ -452,18 +452,17 @@ TEST_CASE("every need keeps moving in the shared bubble styles, in every skin") 
     CAPTURE(skin);
     PartnerHud hud{skin};
     auto& ui = hud.ui;
-    auto& input = hud.input;
     for (int need = 0; need < 6; ++need) {
       CAPTURE(need);
       setFieldNeeds(*ui, need == 0, need == 1, need == 2, need == 3, need == 4, need == 5);
-      CHECK(stepsPlayed(*ui, input) >= 2);
+      CHECK(stepsPlayed(*ui, hud.input) >= 2);
     }
     // Two needs at once move each at its own pace.
     setFieldUrgency(*ui, {1, 0, 0, 0, 0, 0});
     setFieldNeeds(*ui, true, false, true);
     CHECK(ui->elementHasClass("hud", "field-need-bubble-icon-0", "step-0"));
     CHECK(ui->elementHasClass("hud", "field-need-bubble-icon-1", "step-0"));
-    ui->tick(input, 0.46);
+    ui->tick(hud.input, 0.46);
     CHECK(ui->elementHasClass("hud", "field-need-bubble-icon-0", "step-4"));
     CHECK(ui->elementHasClass("hud", "field-need-bubble-icon-1", "step-2"));
   }

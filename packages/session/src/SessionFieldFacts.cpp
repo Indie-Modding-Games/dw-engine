@@ -4,6 +4,7 @@
 #include <InventoryAdapter.hpp>
 #include <ItemTable.hpp>
 #include <PartnerState.hpp>
+#include <PlayerToolsAdapter.hpp>
 #include <SessionFieldFacts.hpp>
 #include <StoryAdapter.hpp>
 #include <StoryGameOrders.hpp>
@@ -33,18 +34,20 @@ std::uint32_t conditionBits(const game::partner::Conditions& conditions) {
 
 game::field::GuardFacts fieldGuardFacts(const GameSession& session,
                                         const InventoryAdapter* inventory,
+                                        const PlayerToolsAdapter* tools,
                                         const StoryAdapter& story) {
   game::field::GuardFacts facts{[&story](std::int32_t trigger) -> std::optional<bool> {
     const auto set = story.state().trigger(trigger);
     return set ? std::optional<bool>{*set} : std::nullopt;
   }};
   if (inventory != nullptr) {
-    facts.itemCount = [inventory](std::int32_t item) -> std::optional<std::int64_t> {
+    facts.itemCount = [inventory, tools](std::int32_t item) -> std::optional<std::int64_t> {
       const assets::ItemEntry* entry = inventory->items().findByOriginalIndex(item);
       if (entry == nullptr) {
         return std::nullopt;
       }
-      return inventory->inventory().countOf(inventory->items().handleOf(*entry));
+      const std::int64_t held = tools != nullptr && tools->holdsItem(entry->id) ? 1 : 0;
+      return held + inventory->inventory().countOf(inventory->items().handleOf(*entry));
     };
     facts.money = [inventory]() -> std::optional<std::int64_t> {
       return inventory->inventory().money();

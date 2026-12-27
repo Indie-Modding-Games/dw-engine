@@ -10,6 +10,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <utility>
 #include <vector>
 
 using namespace dwe;
@@ -38,11 +39,11 @@ assets::Image wood(std::uint8_t level) {
   return image;
 }
 
-// Even by day, dark at night, and a lamp of the evening on the right.
-render::MapGroundLight withLamp() {
+// A lamp of the evening on the right, over the pictures of the day and the night.
+render::MapGroundLight withLamp(assets::Image day, assets::Image night) {
   assets::MapLayerImages layers{.layers = {}, .mapSize = Map};
   layers.pictures = {
-      {"day", picture(200, 200)}, {"night", picture(60, 60)}, {"lamp", picture(0, 180)}};
+      {"day", std::move(day)}, {"night", std::move(night)}, {"lamp", picture(0, 180)}};
   layers.layers.hours[assets::DayHour] = {.picture = "day"};
   layers.layers.hours[assets::NightHour] = {.picture = "night"};
   layers.layers.lights = {{.id = "lamp", .picture = "lamp"}};
@@ -58,7 +59,7 @@ render::LayeredPush hours(float day, float night) {
 } // namespace
 
 TEST_CASE("the ground of a renewed map is as lit as its picture of the hour") {
-  const render::MapGroundLight light = withLamp();
+  const render::MapGroundLight light = withLamp(picture(200, 200), picture(60, 60));
   REQUIRE_FALSE(light.empty());
   CHECK(light.at({20.0F, 40.0F}, hours(1.0F, 0.0F)).x == doctest::Approx(1.0F));
   const float night = light.at({20.0F, 40.0F}, hours(0.0F, 1.0F)).x;
@@ -81,7 +82,7 @@ TEST_CASE("the ground of a renewed map is as lit as its picture of the hour") {
 }
 
 TEST_CASE("a character that walks past a lamp is lit little by little") {
-  const render::MapGroundLight light = withLamp();
+  const render::MapGroundLight light = withLamp(picture(200, 200), picture(60, 60));
   render::LayeredPush shown = hours(0.0F, 1.0F);
   shown.lampChange[0] = 1.0F;
   float before = render::modelLight(light.at({0.0F, 40.0F}, shown)).x;
@@ -95,12 +96,7 @@ TEST_CASE("a character that walks past a lamp is lit little by little") {
 }
 
 TEST_CASE("a light wood keeps its hue when the lamp over it goes out") {
-  assets::MapLayerImages layers{.layers = {}, .mapSize = Map};
-  layers.pictures = {{"day", picture(255, 255)}, {"night", wood(200)}, {"lamp", picture(0, 180)}};
-  layers.layers.hours[assets::DayHour] = {.picture = "day"};
-  layers.layers.hours[assets::NightHour] = {.picture = "night"};
-  layers.layers.lights = {{.id = "lamp", .picture = "lamp"}};
-  const auto light = render::MapGroundLight::of({}, layers, Map);
+  const auto light = withLamp(picture(255, 255), wood(200));
   render::LayeredPush shown = hours(0.0F, 1.0F);
   const glm::vec3 lit = light.at({140.0F, 40.0F}, shown);
 

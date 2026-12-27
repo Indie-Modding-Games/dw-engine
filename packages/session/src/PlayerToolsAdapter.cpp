@@ -113,6 +113,12 @@ bool PlayerToolsAdapter::giveItem(std::string_view item) {
   return true;
 }
 
+void PlayerToolsAdapter::removeItem(std::string_view item) {
+  if (const auto* tool = game::inventory::toolForItem(rules_, item)) {
+    save_.box().held.erase(tool->id);
+  }
+}
+
 bool PlayerToolsAdapter::takeFromBag() {
   if (desc_.inventory == nullptr) {
     return false;

@@ -271,8 +271,9 @@ void StoryGameOrders::attachChallenges(ResidentChallenges* challenges) {
   context_->desc.challenges = challenges;
 }
 
-void StoryGameOrders::attachItemKeeper(ItemKeeper* keeper) {
+void StoryGameOrders::attachItemPlaces(ItemKeeper* keeper, PlayerToolsAdapter* tools) {
   context_->desc.itemKeeper = keeper;
+  context_->desc.tools = tools;
 }
 
 void StoryGameOrders::attachWeather(const WorldWeather* weather) {

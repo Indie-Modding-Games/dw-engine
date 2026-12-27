@@ -441,8 +441,9 @@ core::Result<InventoryRules> parseInventoryRules(const ruleset::Section& section
     rules.maxMoney = positive(reader, money, "max");
   }
   const YamlNode& defeat = reader.field(root, "defeat");
-  if (reader.expectKeys(defeat, "defeat", {"lost_percent"})) {
+  if (reader.expectKeys(defeat, "defeat", {"lost_percent", "keeps_key_items"})) {
     rules.defeatLostPercent = percent(reader, defeat, "lost_percent");
+    rules.defeatKeepsKeyItems = booleanOr(reader, defeat, "keeps_key_items", false);
   }
   if (reader.ok() && rules.bag.newGameMoney > rules.maxMoney) {
     reader.fail(reader.field(reader.field(root, "bag"), "new_game_money"),

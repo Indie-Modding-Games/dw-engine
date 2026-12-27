@@ -61,7 +61,7 @@ TEST_CASE(
   CHECK(*evolved);
   CHECK(made.story->record().raised(target));
   const dwe::game::field::GuardFacts facts =
-      dwe::session::fieldGuardFacts(*made.session, nullptr, *made.story);
+      dwe::session::fieldGuardFacts(*made.session, nullptr, nullptr, *made.story);
   CHECK(facts.triggers(FirstRaisedTrigger + target) == std::optional<bool>{true});
 
   // evolution.c: reincarnatePartner raises the new baby.

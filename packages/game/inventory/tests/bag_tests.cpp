@@ -234,7 +234,7 @@ TEST_CASE("a defeat loses 30 % of the occupied slots, rounded down, as whole sta
     inventory.add(filler(item), 5);
   }
   dwe::ruleset::Random random{7};
-  const std::vector<Stack> lost = loseOnDefeat(inventory, random);
+  const std::vector<Stack> lost = loseOnDefeat(inventory, fixtureItems(), random);
   CHECK(lost.size() == 3);
   for (const Stack& stack : lost) {
     CHECK(stack.count == 5);
@@ -244,7 +244,7 @@ TEST_CASE("a defeat loses 30 % of the occupied slots, rounded down, as whole sta
   few.add(handleOf(Tonic), 1);
   few.add(handleOf(Bun), 1);
   few.add(handleOf(Steak), 1);
-  CHECK(loseOnDefeat(few, random).empty());
+  CHECK(loseOnDefeat(few, fixtureItems(), random).empty());
 }
 
 TEST_CASE(
@@ -256,7 +256,7 @@ TEST_CASE(
        stackOf(filler(6), 5), stackOf(filler(7), 5)},
       10);
   dwe::ruleset::Random random{11};
-  const std::vector<Stack> lost = loseOnDefeat(inventory, random);
+  const std::vector<Stack> lost = loseOnDefeat(inventory, fixtureItems(), random);
   // Seed 11 picks slots 1, 9 and 6; slot 1's pick also takes filler_1's other stack, in slot 5.
   CHECK(lost ==
         std::vector<Stack>{stackOf(filler(1), 5), stackOf(filler(7), 5), stackOf(filler(4), 5)});
@@ -264,6 +264,20 @@ TEST_CASE(
         std::vector<std::string_view>{"filler_0", Empty, "filler_0", "filler_2", "filler_3", Empty,
                                       Empty, "filler_5", "filler_6", Empty});
   CHECK(inventory.countOf(filler(0)) == 5);
+}
+
+TEST_CASE("a defeat never takes a key item") {
+  constexpr std::uint64_t Seeds = 50;
+  for (std::uint64_t seed = 0; seed < Seeds; ++seed) {
+    Inventory inventory = originalInventory();
+    inventory.add(handleOf(Rod), 1);
+    for (std::int32_t item = 0; item < 4; ++item) {
+      inventory.add(filler(item), 5);
+    }
+    dwe::ruleset::Random random{seed};
+    CHECK(loseOnDefeat(inventory, fixtureItems(), random).size() == 1);
+    CHECK(inventory.countOf(handleOf(Rod)) == 1);
+  }
 }
 
 TEST_CASE("a defeat that empties the bag stops there with the bag empty") {
@@ -274,7 +288,7 @@ TEST_CASE("a defeat that empties the bag stops there with the bag empty") {
   }
   Inventory inventory = bagHolding(stacks, 10);
   dwe::ruleset::Random random{5};
-  const std::vector<Stack> lost = loseOnDefeat(inventory, random);
+  const std::vector<Stack> lost = loseOnDefeat(inventory, fixtureItems(), random);
   // Seed 5 picks slot 0.
   CHECK(lost == std::vector<Stack>{stackOf(filler(0), 1)});
   CHECK(itemsInOrder(inventory) == std::vector<std::string_view>(10, Empty));
@@ -308,7 +322,7 @@ TEST_CASE("a defeat loses what the original's rule loses, on random bags with re
     const auto seed = static_cast<std::uint64_t>(bag);
     dwe::ruleset::Random ours{seed};
     dwe::ruleset::Random reference{seed};
-    const std::vector<Stack> lost = loseOnDefeat(inventory, ours);
+    const std::vector<Stack> lost = loseOnDefeat(inventory, fixtureItems(), ours);
     CHECK(lost == referenceDefeatLoss(stacks, inventory.rules().defeatLostPercent, reference));
     CHECK(std::ranges::equal(inventory.slots(), stacks));
     if (std::cmp_less(lost.size(), picksDue)) {
