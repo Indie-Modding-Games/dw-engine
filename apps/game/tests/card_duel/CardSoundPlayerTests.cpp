@@ -21,7 +21,7 @@ using namespace dwe::app;
 
 namespace {
 
-constexpr double Frame = 1.0 / 60.0;
+constexpr double SoundStep = 1.0 / 60.0;
 constexpr const char* Sounds = "sounds:\n"
                                "- {name: draw, volume: 0.5, files: [duel/draw_1, duel/draw_2]}\n"
                                "- {name: place, volume: 0.5, files: [duel/place]}\n"
@@ -56,8 +56,8 @@ struct Cards {
 
   void frames(int count) {
     for (int frame = 0; frame < count; ++frame) {
-      sounds.update(Frame);
-      audio.update(Frame);
+      sounds.update(SoundStep);
+      audio.update(SoundStep);
     }
   }
 

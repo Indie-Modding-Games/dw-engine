@@ -14,7 +14,7 @@ using dwe::app::LedgeFall;
 using dwe::app::LedgeParts;
 using dwe::app::LedgePlace;
 
-constexpr float Frame = 1.0F / 60.0F;
+constexpr float LedgeStep = 1.0F / 60.0F;
 
 LedgePlace somewhere() {
   LedgePlace place;
@@ -26,8 +26,8 @@ LedgePlace somewhere() {
 }
 
 void run(LedgeFall& fall, float seconds) {
-  for (float gone = 0.0F; gone < seconds; gone += Frame) {
-    fall.advance(Frame);
+  for (float gone = 0.0F; gone < seconds; gone += LedgeStep) {
+    fall.advance(LedgeStep);
   }
 }
 
