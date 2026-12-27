@@ -3,7 +3,7 @@
 // A name keeps its placeholders: <n> is a whole number, <id> an identifier.
 
 /** The hash of the contract the ids belong to; a UI built for another hash must not start. */
-export type ContractHash = 0x58546359;
+export type ContractHash = 0xFFF440D8;
 
 /** The values the game publishes, read by name. */
 export interface Settings {
@@ -3909,6 +3909,8 @@ export interface Reports {
   "world_map.panels": string;
   /** `own` when the document has every button a finger needs, the close one too: the touch controls hide over it. */
   "world_map.fingers": string;
+  /** `own` when the table has every button a finger needs, the way back too: the touch controls hide over it. */
+  "card_duel.fingers": string;
 }
 
 /** The arguments a screen is shown with. */
@@ -7086,6 +7088,7 @@ export interface EntryIds {
   "card_duel_hub/Setting/card_duel_hub.new": 2309;
   "card_duel/Command/card_sound": 2310;
   "card_duel/Option/reduced_motion": 2311;
+  "card_duel/Report/card_duel.fingers": 2312;
 }
 
 /** The index of every screen (contract.ids), by which a backend is told what to show. */

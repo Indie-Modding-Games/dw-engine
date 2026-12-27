@@ -2147,6 +2147,7 @@
 2309	card_duel_hub	Setting	card_duel_hub.new
 2310	card_duel	Command	card_sound
 2311	card_duel	Option	reduced_motion
+2312	card_duel	Report	card_duel.fingers
 screen	0	hud
 screen	1	pause_menu
 screen	2	ui_notice

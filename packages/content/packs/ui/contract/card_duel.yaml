@@ -553,6 +553,10 @@ entries:
     name: "reduced_motion"
     value: Boolean
     summary: "The cards change at once, whatever card_motion says."
+  - kind: Report
+    name: "card_duel.fingers"
+    value: Text
+    summary: "`own` when the table has every button a finger needs, the way back too: the touch controls hide over it."
   - kind: Command
     name: "card_duel_action"
     value: Text

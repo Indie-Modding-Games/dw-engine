@@ -57,10 +57,21 @@ TouchActionScene sceneOf(const ui::UiFrame& ui, const PlaySession* play) {
   return scene;
 }
 
-// world_map.fingers: the document's own buttons, its close one too.
+bool saysOwn(const TouchFrame& frame, std::string_view report) {
+  return frame.ui.reported(report) == ui::UiValue{std::string{"own"}};
+}
+
+bool cardTableOpen(const ui::UiFrame& ui) {
+  const ui::UiValue view = ui.setting("card_duel.view");
+  return view != ui::UiValue{} && view != ui::UiValue{std::string{"closed"}};
+}
+
+// <screen>.fingers: the document's own buttons, its close one too.
 bool screenHasOwnButtons(const TouchFrame& frame) {
-  return frame.play != nullptr && frame.play->mapOpen() &&
-         frame.ui.reported("world_map.fingers") == ui::UiValue{std::string{"own"}};
+  if (cardTableOpen(frame.ui) && saysOwn(frame, "card_duel.fingers")) {
+    return true;
+  }
+  return frame.play != nullptr && frame.play->mapOpen() && saysOwn(frame, "world_map.fingers");
 }
 
 std::optional<ui::UiCommand> uiCommandOf(std::string_view fanCommand) {
