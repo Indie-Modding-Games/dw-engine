@@ -86,6 +86,7 @@ played and saved.
 - `SessionAutosave.hpp`: the autosaves.
 - `SessionCare.hpp`: the player's care commands to the partner and the partner's events.
 - `SessionConstants.hpp`: the YAML keys, numbers and node builders several session sources share.
+- `SessionDateJump.hpp`: a jump of the calendar the console asks for: the moment to go to and whether the partner lives it.
 - `SessionDesc.hpp`: what a session is made from.
 - `SessionEffectFixes.hpp`: the fixes of the original's effect scripts, applied as they are read.
 - `SessionField.hpp`: the scene's field as the session sees it: its game time drives the clock, its map changes route.
