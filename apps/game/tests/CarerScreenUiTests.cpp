@@ -77,7 +77,6 @@ TEST_CASE("the field menu's third row is Carer and Calendar, and Calendar first 
   // The skins lay the rows out, and they need the images of the disc.
   const testing::Content menu{testing::DiscArt::Extracted};
   menu.load(CarerMenu);
-  menu.load(CalendarScreen);
   REQUIRE(menu.ui->setSkin("original").has_value());
   const auto place = [&menu](std::string_view entry) {
     const auto rect = menu.ui->elementRect(CarerMenu, entry);
@@ -97,6 +96,14 @@ TEST_CASE("the field menu's third row is Carer and Calendar, and Calendar first 
   menu.ui->show(CarerMenu, true);
   menu.ui->update();
   CHECK(place("open-calendar").left == place("praise").left);
+}
+
+TEST_CASE("the field menu's Calendar entry opens the calendar without the poop kit") {
+  CarerUi menu;
+  menu.load(CalendarScreen, "ui/calendar/document");
+  menu.carer(false);
+  menu.ui->show(CarerMenu, true);
+  menu.ui->update();
   click(*menu.ui, CarerMenu, "open-calendar");
   CHECK(menu.ui->isVisible(CalendarScreen));
 }
