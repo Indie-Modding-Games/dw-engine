@@ -240,6 +240,7 @@ TEST_CASE("dget.c initTournamentSchedule: the registration's values read from th
   CHECK(rules.away.arenaTrigger == 205);
   CHECK(rules.away.ownCounterScripts ==
         std::vector<std::pair<std::int32_t, std::int32_t>>{{22, 102}});
+  CHECK(rules.away.ownCounterDays == std::vector<std::pair<std::int32_t, std::int32_t>>{{22, 21}});
   // pstat 2: today as is, tomorrow plus 0x80 (not wrapped at 30).
   CHECK(entryDay(rules, 12, 0) == 12);
   CHECK(entryDay(rules, 12, 1) == (13 | 0x80));

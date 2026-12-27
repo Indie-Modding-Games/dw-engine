@@ -219,6 +219,8 @@ struct ScheduleRules {
     // ([cup, script]). Empty when the ruleset does not say.
     std::optional<std::int32_t> counterScript;
     std::vector<std::pair<std::int32_t, std::int32_t>> ownCounterScripts;
+    // The days those counters hold their cups ([cup, day of the cycle]): the schedule lists none.
+    std::vector<std::pair<std::int32_t, std::int32_t>> ownCounterDays;
     // The trigger that says the city has its arena; always open when the ruleset names none.
     std::optional<std::int32_t> arenaTrigger;
   };

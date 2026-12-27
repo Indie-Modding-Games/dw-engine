@@ -29,6 +29,7 @@ constexpr std::string_view CountersKey = "counters";
 constexpr std::string_view ArenaTriggerKey = "arena_trigger";
 constexpr std::string_view CounterScriptKey = "script";
 constexpr std::string_view OwnCounterScriptsKey = "own";
+constexpr std::string_view OwnCounterDaysKey = "own_days";
 constexpr std::string_view LinesKey = "lines";
 constexpr std::string_view ScheduleLinesSectionKey = "section";
 constexpr std::string_view TitleKey = "title";
@@ -71,11 +72,15 @@ std::int32_t countSet(std::span<const std::int32_t> species, std::int32_t base,
 void readCounters(YamlReader& reader, const YamlNode& schedule, ScheduleRules& rules) {
   const YamlNode* counters = schedule.find(CountersKey);
   if (counters == nullptr ||
-      !reader.expectKeys(*counters, CountersKey, {CounterScriptKey, OwnCounterScriptsKey})) {
+      !reader.expectKeys(*counters, CountersKey,
+                         {CounterScriptKey, OwnCounterScriptsKey, OwnCounterDaysKey})) {
     return;
   }
   rules.away.counterScript = integer(reader, *counters, CounterScriptKey);
   rules.away.ownCounterScripts = pairs(reader, *counters, OwnCounterScriptsKey);
+  if (counters->find(OwnCounterDaysKey) != nullptr) {
+    rules.away.ownCounterDays = pairs(reader, *counters, OwnCounterDaysKey);
+  }
 }
 
 } // namespace

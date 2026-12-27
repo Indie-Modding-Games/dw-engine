@@ -13,7 +13,6 @@
 #include <cstddef>
 #include <format>
 #include <ranges>
-#include <span>
 #include <string_view>
 #include <utility>
 
@@ -24,15 +23,6 @@ using game::collections::CupDefinition;
 using game::tournament::CupProgress;
 
 constexpr std::string_view ClassGrades = "DCBAS";
-
-std::vector<std::int32_t> daysHeld(const CupDefinition& cup,
-                                   std::span<const std::vector<std::int32_t>> schedule,
-                                   std::int32_t cycle) {
-  return std::views::iota(0, cycle) | std::views::filter([&](std::int32_t day) {
-           return game::collections::heldOn(cup, schedule, day);
-         }) |
-         std::ranges::to<std::vector>();
-}
 
 bool isClass(const CupDefinition& cup) {
   return !cup.added && cup.grade.size() == 1 && ClassGrades.contains(cup.grade);
@@ -119,6 +109,16 @@ std::optional<CupProgress> TournamentOutlook::progressOf(const CupDefinition& cu
                                        {.trigger = trigger, .localList = known->second.localList});
 }
 
+std::vector<std::int32_t> TournamentOutlook::daysHeld(const CupDefinition& cup) const {
+  const auto& schedule = *tables_->scheduleRules();
+  return std::views::iota(0, schedule.cycleDays) | std::views::filter([&](std::int32_t day) {
+           return game::collections::heldOn(cup, tables_->table()->days, day) ||
+                  (!cup.added &&
+                   std::ranges::contains(schedule.away.ownCounterDays, std::pair{cup.index, day}));
+         }) |
+         std::ranges::to<std::vector>();
+}
+
 bool TournamentOutlook::won(const CupDefinition& cup) const {
   if (cup.added) {
     return desc_.record != nullptr && desc_.record->cupWon(cup.id);
@@ -147,8 +147,7 @@ std::vector<OutlookCup> TournamentOutlook::cups(GameSession& session) {
   const auto counters = std::views::keys(tables_->scheduleRules()->away.ownCounterScripts);
   std::vector<OutlookCup> cups;
   for (const CupDefinition& cup : tables_->cups()) {
-    std::vector<std::int32_t> days =
-        daysHeld(cup, tables_->table()->days, tables_->scheduleRules()->cycleDays);
+    std::vector<std::int32_t> days = daysHeld(cup);
     if (days.empty()) {
       continue;
     }
@@ -179,18 +178,17 @@ std::vector<OutlookDay> TournamentOutlook::days(GameSession& session) {
     return {};
   }
   const auto* schedule = tables_->scheduleRules();
-  const auto* table = tables_->table();
   std::vector<OutlookDay> days(static_cast<std::size_t>(schedule->cycleDays));
   std::vector<std::int32_t> rarity(days.size(), schedule->cycleDays + 1);
   for (const CupDefinition& cup : tables_->cups()) {
-    const auto held =
-        static_cast<std::int32_t>(daysHeld(cup, table->days, schedule->cycleDays).size());
+    const auto cupDays = daysHeld(cup);
+    const auto held = static_cast<std::int32_t>(cupDays.size());
     const auto progress = progressOf(cup);
     const bool open = held > 0 && progress && progress->open() && admits(cup, session);
-    for (std::size_t day = 0; day < days.size() && held > 0; ++day) {
+    for (const std::int32_t at : cupDays) {
+      const auto day = static_cast<std::size_t>(at);
       OutlookDay& shown = days[day];
-      if (!game::collections::heldOn(cup, table->days, static_cast<std::int32_t>(day)) ||
-          std::pair{!open, held} >= std::pair{!shown.enterable, rarity[day]}) {
+      if (std::pair{!open, held} >= std::pair{!shown.enterable, rarity[day]}) {
         continue;
       }
       shown = {.name = cup.name, .index = cup.index, .added = cup.added, .enterable = open};

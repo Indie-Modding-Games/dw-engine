@@ -54,7 +54,6 @@ inline constexpr std::string_view CupsTable = R"(tournaments:
 schedule:
 - {day: 0, tournaments: [grade_d]}
 - {day: 1, tournaments: [grade_d, grade_c, fire_cup]}
-- {day: 2, tournaments: [beetle_cup]}
 - {day: 15, tournaments: [fire_cup]}
 )";
 

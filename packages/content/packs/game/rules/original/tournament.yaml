@@ -52,8 +52,9 @@ schedule:
   grade_a_won_trigger: 18
   local_list_section: 11
   # The scripts whose section 10 has the cups' lists, read when the cups are asked for away from a counter (the
-  # developer menu's calendar): the arena's, and the Beetle Cup's (22), whose counter is in Beetle Land.
-  counters: {script: 213, own: [[22, 102]]}
+  # calendar): the arena's, and the Beetle Cup's (22), whose counter is in Beetle Land. The disc's schedule has no day for
+  # that one: its script holds it on day 21 (0-based, «on the twenty second»).
+  counters: {script: 213, own: [[22, 102]], own_days: [[22, 21]]}
   # Greymon in the city (200 + 5): the arena is built (script 54: «An Arena has been made in the city!»).
   arena_trigger: 205
   lines: {section: 1240, title: 1, ask: 2, ask_overlevel: 3, choice: 4}

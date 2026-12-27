@@ -77,6 +77,8 @@ private:
   // None for a base cup whose lists are not known.
   [[nodiscard]] std::optional<game::tournament::CupProgress>
   progressOf(const game::collections::CupDefinition& cup) const;
+  [[nodiscard]] std::vector<std::int32_t>
+  daysHeld(const game::collections::CupDefinition& cup) const;
   [[nodiscard]] bool won(const game::collections::CupDefinition& cup) const;
   [[nodiscard]] bool entered(const game::collections::CupDefinition& cup) const;
 
