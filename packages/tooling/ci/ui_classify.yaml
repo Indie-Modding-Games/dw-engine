@@ -159,7 +159,6 @@ files:
   - {path: ui/src/messages.hpp, class: C, note: "log messages of the neutral part; the backend ones are in ui_rmlui BackendMessages.hpp (M2)"}
   - {path: ui/src/minimap/MinimapMarkerImages.cpp, class: A, note: "minimap pixel images (plain pixels)"}
   - {path: ui/src/minimap/MinimapPixels.hpp, class: A, note: "minimap pixel images (plain pixels)"}
-  - {path: ui/src/prompts/ControlNames.hpp, class: A, note: "prompt glyph choice"}
   - {path: ui/src/prompts/PromptGlyphs.cpp, class: A, note: "prompt glyph choice"}
   - {path: ui/src/prompts/PromptMarkup.cpp, class: A, note: "prompt glyphs as markup text; implements UiPrompts.hpp, no RmlUi include (B in appendix A, kept in ui in M2)"}
   - {path: ui/src/table/DocumentsCalls.cpp, class: A, note: "ui::Backend over the documents extension of a C table (M6)"}
@@ -200,6 +199,7 @@ files:
   - {path: ui_rmlui/src/contract/NativeUiContract.cpp, class: B, note: "the Lua API of the classic backend (ui, hooks, element)"}
   - {path: ui_rmlui/src/document/CommandQueue.cpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
   - {path: ui_rmlui/src/document/CommandQueue.hpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
+  - {path: ui_rmlui/src/document/DocumentLayout.hpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
   - {path: ui_rmlui/src/document/Document.hpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
   - {path: ui_rmlui/src/document/DocumentLoader.cpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
   - {path: ui_rmlui/src/document/DocumentLoader.hpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
