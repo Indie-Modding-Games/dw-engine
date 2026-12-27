@@ -38,8 +38,8 @@ void fitShownScreens(UiCore& ui) {
       fit = UiFit::Design;
     }
   });
-  if (fit != ui.fit) {
-    ui.fit = fit;
+  if (fit != ui.layout.fit) {
+    ui.layout.fit = fit;
     applySize(ui, ui.desc.width, ui.desc.height);
   }
 }
