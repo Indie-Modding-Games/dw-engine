@@ -20,7 +20,11 @@ bool MapLayerInstances::shown(std::size_t instance) const {
   return layer.frame < layer.frames.size() && layer.frames[layer.frame].sprite >= 0;
 }
 
-bool MapLayerInstances::shown(const assets::MapTie& tie) const {
+bool MapLayerInstances::shown(const assets::MapTie& tie, const MapSwitches& switches) const {
+  const auto isSet = [&switches](std::int32_t trigger) { return switches && switches(trigger); };
+  if ((tie.after && !isSet(*tie.after)) || (tie.before && isSet(*tie.before))) {
+    return false;
+  }
   return (!tie.object || shown(*tie.object)) && (!tie.unless || !shown(*tie.unless));
 }
 

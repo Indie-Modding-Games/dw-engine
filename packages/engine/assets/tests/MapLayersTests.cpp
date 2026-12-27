@@ -16,6 +16,7 @@
 #include <format>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "LayeredMap.hpp"
@@ -32,8 +33,8 @@ using dwe::assets::MapTie;
 using dwe::assets::MapWaterKind;
 using dwe::assets::MemoryFileSystem;
 using dwe::assets::parseMapLayers;
-
 using dwe::assets::testing::LayeredMap;
+
 namespace {
 
 constexpr std::string_view OnlyDay = "hours: {day: {picture: day}}\n";
@@ -258,6 +259,24 @@ TEST_CASE("a piece stands for a sprite, or shows without it, and never both of t
   CHECK(same.error().message.contains("with a sprite and without it"));
 }
 
+TEST_CASE("a piece shows once a trigger of the story is set, or until one is") {
+  const auto piece = [](const std::string& keys) {
+    return parseMapLayers(std::string{OnlyDay} +
+                          "pieces: [{picture: day, box: [0, 0, 4, 4], depth: 9, " + keys + "}]\n");
+  };
+  const auto parsed = piece("trigger: 5, after: 727, before: 308");
+  REQUIRE(parsed.has_value());
+  CHECK(parsed->pieces[0].tie == MapTie{.after = 727, .before = 308});
+  CHECK(parsed->pieces[0].trigger == 5);
+  for (const auto& [keys, problem] :
+       {std::pair{"after: 7, before: 7", "both before and after a trigger"},
+        std::pair{"after: -1", "a trigger is 0 or more"}}) {
+    const auto wrong = piece(keys);
+    REQUIRE_FALSE(wrong.has_value());
+    CHECK(wrong.error().message.contains(problem));
+  }
+}
+
 TEST_CASE("a jet out of the map is told") {
   LayeredMap map{std::string{OnlyDay} + "pieces: [{picture: day, box: [0, 0, 4, 4], depth: 9, "
                                         "jets: [{from: [2, 87], top: 69, lands: [5, 2]}]}]\n"};
@@ -271,9 +290,9 @@ TEST_CASE("a fall goes with a sprite as a piece does") {
         "flows: {mask: seen, falls: [{picture: day, box: [0, 0, 4, 4], speed: 9, " + keys +
         "}]}\n");
   };
-  const auto parsed = fall("object: 3");
+  const auto parsed = fall("object: 3, after: 4");
   REQUIRE(parsed.has_value());
-  CHECK(parsed->flows->list[0].tie == MapTie{.object = 3});
+  CHECK(parsed->flows->list[0].tie == MapTie{.object = 3, .after = 4});
   const auto same = fall("object: 2, unless: 2");
   REQUIRE_FALSE(same.has_value());
   CHECK(same.error().message.contains("a fall cannot show"));

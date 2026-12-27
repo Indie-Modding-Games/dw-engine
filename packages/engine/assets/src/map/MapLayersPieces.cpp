@@ -190,8 +190,8 @@ MapPiece readPiece(YamlReader& reader, const YamlNode& node) {
   if (!reader.expectKeys(node, "a piece", {PictureKey, "box"},
                          {FromKey,   DepthKey,  FootKey,   MoveKey,    PivotKey, PieceAmountKey,
                           SpeedKey,  PhaseKey,  FramesKey, ColumnsKey, FacesKey, TriggerKey,
-                          ObjectKey, UnlessKey, ShyKey,    JetsKey,    ScaleKey, RestKey,
-                          RoamKey,   HoursKey,  GlowKey})) {
+                          ObjectKey, UnlessKey, AfterKey,  BeforeKey,  ShyKey,   JetsKey,
+                          ScaleKey,  RestKey,   RoamKey,   HoursKey,   GlowKey})) {
     return piece;
   }
   piece.picture = hourNames(reader, node);

@@ -2,6 +2,7 @@
 
 #include <CoreMath.hpp>
 #include <MapDocument.hpp>
+#include <MapSwitches.hpp>
 #include <MapTie.hpp>
 
 #include <cstddef>
@@ -41,7 +42,7 @@ public:
   // Whether its animation shows a picture now and it is not hidden.
   [[nodiscard]] bool shown(std::size_t instance) const;
   // Whether what is tied to sprites shows.
-  [[nodiscard]] bool shown(const assets::MapTie& tie) const;
+  [[nodiscard]] bool shown(const assets::MapTie& tie, const MapSwitches& switches) const;
   // Leaves an instance out of the drawing while something else is drawn in its place (a sprite
   // character drawn as its model), keeping the hidden flag the scripts set.
   void setStoodIn(std::size_t instance, bool stoodIn);

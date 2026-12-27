@@ -1,7 +1,10 @@
 #include <AssetsPak.hpp>
 #include <FileSystem.hpp>
 #include <MapCamera.hpp>
+#include <MapLayerInstances.hpp>
 #include <MapRenderer.hpp>
+#include <MapSwitches.hpp>
+#include <MapTie.hpp>
 #include <RenderMapLayers.hpp>
 #include <RenderMapScene.hpp>
 #include <TestSupportUserAssets.hpp>
@@ -14,6 +17,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -24,6 +28,7 @@ using dwe::assets::MapObjectInstance;
 using dwe::assets::MapSprite;
 using dwe::assets::MapSpriteFrame;
 using dwe::assets::MapSpriteSheet;
+using dwe::assets::MapTie;
 using dwe::assets::SpriteBlend;
 using dwe::render::DepthLayerQuad;
 using dwe::render::MapCamera;
@@ -218,6 +223,27 @@ TEST_CASE("in one ordering-table entry the instance added last is drawn first") 
   layers.setOrderValue(3, 10);
   CHECK(layers.orderValue(3) == 10);
   CHECK(order() == std::vector<std::size_t>{2, 1, 3});
+}
+
+TEST_CASE("what goes with a trigger of the story shows as the story goes on, on any map") {
+  const dwe::render::MapLayerInstances none;
+  std::set<std::int32_t> set;
+  const dwe::render::MapSwitches switches = [&set](std::int32_t trigger) {
+    return set.contains(trigger);
+  };
+  const MapTie after{.after = 727};
+  const MapTie before{.before = 727};
+  CHECK_FALSE(none.shown(after, switches));
+  CHECK(none.shown(before, switches));
+  set.insert(727);
+  CHECK(none.shown(after, switches));
+  CHECK_FALSE(none.shown(before, switches));
+  // Where nobody tells the story, it is at its start.
+  CHECK_FALSE(none.shown(after, {}));
+  CHECK(none.shown(before, {}));
+  CHECK(none.shown(MapTie{}, {}));
+  // Both have to say so.
+  CHECK_FALSE(none.shown({.object = 0, .after = 727}, switches));
 }
 
 TEST_CASE("instances start hidden with their hidden flag until shown") {

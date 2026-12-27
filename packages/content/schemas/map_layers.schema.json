@@ -387,6 +387,12 @@
               },
               "unless": {
                 "$ref": "#/$defs/unless"
+              },
+              "after": {
+                "$ref": "#/$defs/after"
+              },
+              "before": {
+                "$ref": "#/$defs/before"
               }
             }
           }
@@ -426,6 +432,12 @@
               },
               "unless": {
                 "$ref": "#/$defs/unless"
+              },
+              "after": {
+                "$ref": "#/$defs/after"
+              },
+              "before": {
+                "$ref": "#/$defs/before"
               }
             }
           }
@@ -443,6 +455,16 @@
       "type": "integer",
       "minimum": 0,
       "description": "Shown only while this sprite of the map's objects would not be."
+    },
+    "after": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Shown only once this trigger of the story is set."
+    },
+    "before": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Shown only until this trigger of the story is set."
     },
     "pair": {
       "type": "array",
@@ -696,6 +718,12 @@
         },
         "unless": {
           "$ref": "#/$defs/unless"
+        },
+        "after": {
+          "$ref": "#/$defs/after"
+        },
+        "before": {
+          "$ref": "#/$defs/before"
         },
         "shy": {
           "type": "number",

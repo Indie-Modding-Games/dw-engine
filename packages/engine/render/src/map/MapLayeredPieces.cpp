@@ -76,10 +76,10 @@ void MapLayeredPieces::load(const assets::MapLayers& layers, const MapLayeredTex
   std::ranges::stable_sort(pieces_, std::greater{}, &Piece::depth);
 }
 
-void MapLayeredPieces::follow(const MapLayerInstances& objects) {
+void MapLayeredPieces::follow(const MapLayerInstances& objects, const MapSwitches& switches) {
   for (Piece& piece : pieces_) {
     const std::optional<std::size_t>& object = piece.piece.tie.object;
-    piece.shown = objects.shown(piece.piece.tie);
+    piece.shown = objects.shown(piece.piece.tie, switches);
     const glm::vec2 carried = object ? objects.moved(*object) : glm::vec2{0.0F};
     moved_ = moved_ || carried != piece.carried;
     piece.carried = carried;

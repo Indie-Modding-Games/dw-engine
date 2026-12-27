@@ -29,8 +29,8 @@ public:
   void load(const assets::MapLayers& layers, const MapLayeredTextures& textures,
             const MapCamera& camera, float scale);
   void release() { pieces_.clear(); }
-  // Shows and moves the pieces that stand for a sprite of the map's objects as it is.
-  void follow(const MapLayerInstances& objects);
+  // Shows the pieces the story and the map's objects say, moved as the sprite they stand for.
+  void follow(const MapLayerInstances& objects, const MapSwitches& switches);
   // Moves on; `player` is a background pixel.
   void update(double seconds, glm::vec2 player, const MapSwitches& switches);
   // Tells which of them face where the story says.

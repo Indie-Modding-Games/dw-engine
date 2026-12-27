@@ -36,8 +36,9 @@ float numberIn(YamlReader& reader, const YamlNode& mapping, std::string_view key
   return node == nullptr ? fallback : numberWithin(reader, *node, key, range);
 }
 
-std::optional<std::int32_t> triggerOf(YamlReader& reader, const core::YamlNode& mapping) {
-  const core::YamlNode* node = optionalField(mapping, TriggerKey);
+std::optional<std::int32_t> triggerOf(YamlReader& reader, const core::YamlNode& mapping,
+                                      std::string_view key) {
+  const core::YamlNode* node = optionalField(mapping, key);
   if (node == nullptr) {
     return std::nullopt;
   }
@@ -58,6 +59,11 @@ MapTie tieOf(YamlReader& reader, const core::YamlNode& mapping, std::string_view
     if (reader.ok() && tie.unless == tie.object) {
       reader.fail(*unless, std::format("{} cannot show with a sprite and without it", what));
     }
+  }
+  tie.after = triggerOf(reader, mapping, AfterKey);
+  tie.before = triggerOf(reader, mapping, BeforeKey);
+  if (reader.ok() && tie.after && tie.after == tie.before) {
+    reader.fail(mapping, std::format("{} cannot show both before and after a trigger", what));
   }
   return tie;
 }

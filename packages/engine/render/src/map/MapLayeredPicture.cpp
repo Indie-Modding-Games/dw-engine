@@ -24,9 +24,9 @@ core::Result<void> MapLayeredPicture::load(const assets::MapLayerImages& images,
 }
 
 void MapLayeredPicture::update(double seconds, glm::vec2 player, const MapLayerInstances& objects) {
-  scene_.pieces.follow(objects);
-  scene_.flows.boxes().follow(objects);
-  scene_.falls.boxes().follow(objects);
+  scene_.pieces.follow(objects, living_->switches);
+  scene_.flows.boxes().follow(objects, living_->switches);
+  scene_.falls.boxes().follow(objects, living_->switches);
   scene_.light.update(seconds, living_->switches);
   living_->facings.update(living_->look.living ? std::optional{seconds} : std::nullopt);
   const double before = moved_.ground;

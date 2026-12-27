@@ -28,9 +28,9 @@ void TiedBoxes::add(const LayeredBox& box, const assets::MapTie& tie) {
   entries_.push_back({.tie = tie});
 }
 
-void TiedBoxes::follow(const MapLayerInstances& objects) {
+void TiedBoxes::follow(const MapLayerInstances& objects, const MapSwitches& switches) {
   for (Entry& entry : entries_) {
-    entry.shown = objects.shown(entry.tie);
+    entry.shown = objects.shown(entry.tie, switches);
   }
 }
 
