@@ -437,7 +437,7 @@ help.effects_volume: "Lautstärke der Effekte und Menütöne. 10 ist die Stufe d
 help.nature_volume: "Lautstärke der Vögel, des Wassers und des Windes an jedem Ort. 0 schaltet sie aus."
 help.continuous_music: "Spielt das Lied der nächsten Karte schon, läuft es weiter, statt neu zu beginnen."
 help.reverb: "Der Raumhall des Soundchips auf Musik und Effekten, wie im Original. Aus klingt alles trocken."
-help.ui_skin: "Das Aussehen der Menüs und des HUD: das des Originals oder das moderne."
+help.ui_skin: "Das Aussehen der Menüs und des HUD: das des Originals oder ein anderer Stil wie Pixel-Art."
 help.ui_addon: "Eine Oberfläche der Community statt der des Spiels. Sie gilt, wenn das Menü schließt; halte beim Spielstart Umschalt gedrückt, um die des Spiels zurückzuholen."
 help.ui_plugins: "Die Plugins der Community (eine Uhr, Hinweise...) über der Oberfläche. Sie gelten, wenn das Menü schließt."
 help.ui_scale: "Die Größe der Menüs und des HUD."

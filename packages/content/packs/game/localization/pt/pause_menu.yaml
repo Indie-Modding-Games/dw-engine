@@ -368,7 +368,7 @@ help.effects_volume: "Volume dos efeitos e dos sons dos menus. 10 é o nível do
 help.nature_volume: "Volume dos pássaros, da água e do vento de cada lugar. 0 os desliga."
 help.continuous_music: "Quando o próximo mapa tem a mesma música que já está tocando, ela continua em vez de recomeçar."
 help.reverb: "O eco de sala do chip de som na música e nos efeitos, como no original. Desligado, tudo soa seco."
-help.ui_skin: "O visual dos menus e do HUD: o do original ou o moderno."
+help.ui_skin: "O visual dos menus e do HUD: o do original ou outro estilo, como pixel art."
 help.ui_addon: "Uma interface feita pela comunidade no lugar da do jogo. Vale ao fechar o menu; segure Shift ao abrir o jogo para voltar à do jogo."
 help.ui_plugins: "Os plugins da comunidade (um relógio, avisos...) sobre a interface. Vale ao fechar o menu."
 help.ui_scale: "O tamanho dos menus e do HUD."
