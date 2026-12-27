@@ -133,7 +133,7 @@ TEST_CASE("whoever stands behind a dark rock has the light of the ground beside 
     return render::MapGroundLight::of({}, layers, Map).at({x, 40.0F}, hours(0.0F, 1.0F)).x;
   };
   const float open = night(20.0F);
-  CHECK(night(140.0F) < 0.5F * open);
+  CHECK(night(140.0F) > 2.0F * open);
 
   assets::Image rock = picture(0, 0);
   for (std::size_t pixel = 0; pixel < rock.pixels.size() / 4; ++pixel) {

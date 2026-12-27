@@ -19,7 +19,7 @@ using dwe::game::card_duel::MatchResult;
 
 namespace {
 
-constexpr double Frame = 1.0 / 60.0;
+constexpr double MusicStep = 1.0 / 60.0;
 
 struct Table {
   dwe::test_support::StandInBasePacks packs{DWE_GAME_PACK,
@@ -35,9 +35,9 @@ struct Table {
   CardTableMoment moment{.duel = 1, .open = true};
 
   void play(double seconds) {
-    for (double at = 0.0; at < seconds; at += Frame) {
-      music.update(Frame, moment, score);
-      audio.update(Frame);
+    for (double at = 0.0; at < seconds; at += MusicStep) {
+      music.update(MusicStep, moment, score);
+      audio.update(MusicStep);
     }
   }
 
@@ -45,7 +45,7 @@ struct Table {
   bool begins() {
     const auto end = std::chrono::steady_clock::now() + std::chrono::seconds{10};
     while (music.levels().table < 1.0F && std::chrono::steady_clock::now() < end) {
-      play(Frame / 2.0);
+      play(MusicStep / 2.0);
       std::this_thread::sleep_for(std::chrono::milliseconds{1});
     }
     // The endings are asked for once it plays.

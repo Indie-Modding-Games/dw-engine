@@ -7,7 +7,7 @@ namespace dwe::app {
 
 std::string_view cardMotionName(const std::optional<std::string>& saved) {
   constexpr std::array<std::string_view, 3> Names{"normal", "fast", "off"};
-  const auto* const found = std::ranges::find(Names, saved.value_or(""));
+  const auto found = std::ranges::find(Names, saved.value_or(""));
   return found != Names.end() ? *found : Names.front();
 }
 

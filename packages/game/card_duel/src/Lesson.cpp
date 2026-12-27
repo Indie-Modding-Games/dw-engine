@@ -28,7 +28,7 @@ std::vector<CardId> lessonDeck(YamlReader& reader, const YamlNode& root, std::st
 }
 
 LessonAct actOf(YamlReader& reader, const YamlNode& node) {
-  const auto* const found = std::ranges::find(ActNames, reader.text(node));
+  const auto found = std::ranges::find(ActNames, reader.text(node));
   if (found == ActNames.end()) {
     reader.fail(node, "do must be read, place, charge, evolve, attack or support");
     return LessonAct::Read;
