@@ -61,19 +61,19 @@ bool isLight(const MapLayers& layers, std::string_view name) {
 
 // The mean of each four pixels, whose colours come multiplied by their alpha.
 Image halved(const Image& image) {
-  constexpr std::size_t PixelBytes = 4;
+  constexpr std::size_t TexelBytes = 4;
   Image half{.width = image.width / 2, .height = image.height / 2, .pixels = {}};
-  half.pixels.resize(std::size_t{half.width} * half.height * PixelBytes);
-  const std::size_t row = std::size_t{image.width} * PixelBytes;
+  half.pixels.resize(std::size_t{half.width} * half.height * TexelBytes);
+  const std::size_t row = std::size_t{image.width} * TexelBytes;
   std::size_t into = 0;
   for (std::size_t y = 0; y < half.height; ++y) {
     for (std::size_t x = 0; x < half.width; ++x) {
-      const std::size_t first = (y * 2 * row) + (x * 2 * PixelBytes);
-      for (std::size_t at = first; at < first + PixelBytes; ++at) {
+      const std::size_t first = (y * 2 * row) + (x * 2 * TexelBytes);
+      for (std::size_t at = first; at < first + TexelBytes; ++at) {
         const auto sum = std::to_integer<std::uint32_t>(image.pixels[at]) +
-                         std::to_integer<std::uint32_t>(image.pixels[at + PixelBytes]) +
+                         std::to_integer<std::uint32_t>(image.pixels[at + TexelBytes]) +
                          std::to_integer<std::uint32_t>(image.pixels[at + row]) +
-                         std::to_integer<std::uint32_t>(image.pixels[at + row + PixelBytes]);
+                         std::to_integer<std::uint32_t>(image.pixels[at + row + TexelBytes]);
         half.pixels[into++] = static_cast<std::byte>((sum + 2) / 4);
       }
     }
