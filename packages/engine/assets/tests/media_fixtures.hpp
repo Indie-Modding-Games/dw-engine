@@ -82,11 +82,23 @@ inline std::vector<std::byte> wavFile(std::uint32_t frames = 4) {
                               .data());
 }
 
-// A SoundFont with one preset and one sample, plus the terminal records.
-inline std::vector<std::byte> soundFontFile() {
+// A SoundFont around its samples and its tables.
+inline std::vector<std::byte> soundFontOf(const std::vector<std::byte>& samples,
+                                          const std::vector<std::byte>& tables) {
   const auto list = [](std::string_view type, const std::vector<std::byte>& chunks) {
     return ByteWriter{}.chunk("LIST", ByteWriter{}.text(type).bytes(chunks).data()).data();
   };
+  return riffFile(
+      "sfbk",
+      ByteWriter{}
+          .bytes(list("INFO", ByteWriter{}.chunk("ifil", ByteWriter{}.u16(2).u16(4).data()).data()))
+          .bytes(list("sdta", ByteWriter{}.chunk("smpl", samples).data()))
+          .bytes(list("pdta", tables))
+          .data());
+}
+
+// A SoundFont with one preset and one sample, plus the terminal records.
+inline std::vector<std::byte> soundFontFile() {
   ByteWriter tables;
   for (const auto& [tag, size] :
        {std::pair{"phdr", 38}, std::pair{"pbag", 4}, std::pair{"pmod", 10}, std::pair{"pgen", 4},
@@ -94,13 +106,7 @@ inline std::vector<std::byte> soundFontFile() {
         std::pair{"shdr", 46}}) {
     tables.chunk(tag, ByteWriter{}.zeros(static_cast<std::size_t>(size) * 2).data());
   }
-  return riffFile(
-      "sfbk",
-      ByteWriter{}
-          .bytes(list("INFO", ByteWriter{}.chunk("ifil", ByteWriter{}.u16(2).u16(4).data()).data()))
-          .bytes(list("sdta", ByteWriter{}.chunk("smpl", ByteWriter{}.zeros(8).data()).data()))
-          .bytes(list("pdta", tables.data()))
-          .data());
+  return soundFontOf(ByteWriter{}.zeros(8).data(), tables.data());
 }
 
 // A MIDI file of format 1 with the given number of empty tracks.

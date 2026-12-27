@@ -11,7 +11,6 @@
 #include <memory>
 #include <numeric>
 #include <span>
-#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -31,9 +30,6 @@ constexpr int SampleFrames = 256;
 // A font with one looping sample that holds one level, in a zone with this attenuation (centibels)
 // and pan (thousandths).
 std::vector<std::byte> steadyFont(std::int16_t attenuation, std::int16_t pan) {
-  const auto list = [](std::string_view type, const std::vector<std::byte>& chunks) {
-    return ByteWriter{}.chunk("LIST", ByteWriter{}.text(type).bytes(chunks).data()).data();
-  };
   const auto word = [](int value) { return static_cast<std::uint16_t>(value); };
   ByteWriter pcm;
   for (int i = 0; i < SampleFrames; ++i) {
@@ -67,13 +63,7 @@ std::vector<std::byte> steadyFont(std::int16_t attenuation, std::int16_t pan) {
                            .u16(1)
                            .zeros(46)
                            .data());
-  return dwe::assets::testing::riffFile(
-      "sfbk",
-      ByteWriter{}
-          .bytes(list("INFO", ByteWriter{}.chunk("ifil", ByteWriter{}.u16(2).u16(4).data()).data()))
-          .bytes(list("sdta", ByteWriter{}.chunk("smpl", pcm.data()).data()))
-          .bytes(list("pdta", tables.data()))
-          .data());
+  return dwe::assets::testing::soundFontOf(pcm.data(), tables.data());
 }
 
 struct Note {

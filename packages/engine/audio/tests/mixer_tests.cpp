@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <memory>
 #include <numbers>
+#include <optional>
 #include <span>
 #include <vector>
 
@@ -42,6 +43,10 @@ void checkNoJump(std::span<const float> samples, float from) {
   for (std::size_t frame = 1; frame < samples.size() / OutputChannels; ++frame) {
     CHECK(left(samples, frame - 1) - left(samples, frame) <= doctest::Approx(from / RampFrames));
   }
+}
+
+PlayOrder centred(const Clip& clip, std::optional<ChipEnvelope> envelope) {
+  return {.voice = {.slot = 0, .generation = 1}, .clip = &clip, .envelope = envelope};
 }
 
 } // namespace
@@ -251,13 +256,7 @@ TEST_CASE("a looping voice whose envelope fades out ends by itself") {
   auto rig = makeRig();
   const auto clip = steadyClip(16384, 64, ClipLoop{.start = 0, .length = 64});
   // Instant attack, full sustain level, then a fast linear fall in the sustain.
-  rig->send(PlayOrder{.voice = {.slot = 0, .generation = 1},
-                      .clip = clip.get(),
-                      .bus = Bus::Effects,
-                      .gain = 1.0F,
-                      .pan = 0.0F,
-                      .pitch = 1.0F,
-                      .envelope = ChipEnvelope{.adsr1 = 0x000F, .adsr2 = 0x4000}});
+  rig->send(centred(*clip, ChipEnvelope{.adsr1 = 0x000F, .adsr2 = 0x4000}));
   const auto out = rig->render(2);
   CHECK(left(out, 1) > 0.0F);
   rig->render(480);
@@ -266,20 +265,14 @@ TEST_CASE("a looping voice whose envelope fades out ends by itself") {
 
 TEST_CASE("a bank's voice in the centre keeps both sides whole, a plain mono clip does not") {
   const auto clip = steadyClip(16384, 64, ClipLoop{.start = 0, .length = 64});
-  const auto centred = [&](std::optional<ChipEnvelope> envelope) {
+  const auto leftOf = [&](std::optional<ChipEnvelope> envelope) {
     auto rig = makeRig();
-    rig->send(PlayOrder{.voice = {.slot = 0, .generation = 1},
-                        .clip = clip.get(),
-                        .bus = Bus::Effects,
-                        .gain = 1.0F,
-                        .pan = 0.0F,
-                        .pitch = 1.0F,
-                        .envelope = envelope});
+    rig->send(centred(*clip, envelope));
     return left(rig->render(2400), 2399);
   };
-  CHECK(centred(ChipEnvelope{.adsr1 = 0x00FF, .adsr2 = 0x1FC0}) ==
+  CHECK(leftOf(ChipEnvelope{.adsr1 = 0x00FF, .adsr2 = 0x1FC0}) ==
         doctest::Approx(0.5F).epsilon(0.01));
-  CHECK(centred(std::nullopt) == doctest::Approx(0.3536F).epsilon(0.01));
+  CHECK(leftOf(std::nullopt) == doctest::Approx(0.3536F).epsilon(0.01));
 }
 
 namespace {
