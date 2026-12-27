@@ -1,4 +1,4 @@
-"""Writes a bin and its contact shadow as a binary glTF."""
+"""Writes a prop and its contact shadow as a binary glTF."""
 
 import json
 import struct
@@ -17,14 +17,28 @@ def png(rgb):
             + chunk(b"IDAT", zlib.compress(rows, 9)) + chunk(b"IEND", b""))
 
 
-def shadow_image(strength):
-    y, x = (np.mgrid[0:32, 0:32] + 0.5) / 16 - 1
-    fade = np.clip(1.15 - np.hypot(x, y) * 1.15, 0, 1) ** 1.1 * strength
-    return np.repeat(np.rint(np.clip(fade, 0, strength) * 255).astype(np.uint8)[..., None], 3, 2)
+def fade_image(tint, roundness=2):
+    """A soft spot of that colour on black; the higher the roundness, the squarer it is."""
+    y, x = np.abs((np.mgrid[0:32, 0:32] + 0.5) / 16 - 1)
+    away = np.hypot(x, y) if roundness == 2 else (x**roundness + y**roundness) ** (1 / roundness)
+    fade = np.clip(1.15 - away * 1.15, 0, 1) ** 1.1
+    return np.rint(np.clip(fade[..., None] * tint, 0, tint) * 255).astype(np.uint8)
 
 
-def write_glb(path, name, parts, images):
-    """parts: (positions, normals, uvs, indices, material) in the game's axes; images: PNG bytes, one per material."""
+def material(name, image, blending=None, unlit=False, colour=None):
+    """A material of the document; one with a blending is drawn over what is behind it."""
+    look = {"name": name, "pbrMetallicRoughness": {"baseColorTexture": {"index": image}, "metallicFactor": 0.0}}
+    if blending is not None:
+        look |= {"alphaMode": "BLEND", "extras": {"blending": blending}}
+    if colour:
+        look["pbrMetallicRoughness"]["baseColorFactor"] = colour
+    if unlit:
+        look["extensions"] = {"KHR_materials_unlit": {}}
+    return look
+
+
+def write_glb(path, name, parts, images, materials, generator):
+    """parts: (positions, normals, uvs, indices, material) in the game's axes; images: PNG bytes."""
     data, views, accessors, primitives = b"", [], [], []
 
     def view(blob, target=None):
@@ -49,17 +63,13 @@ def write_glb(path, name, parts, images):
         primitives.append({"attributes": dict(zip(("POSITION", "NORMAL", "TEXCOORD_0"), ids)),
                            "indices": len(accessors) - 1, "material": material})
     sources = [{"bufferView": view(blob), "mimeType": "image/png"} for blob in images]
-    pbr = [{"baseColorTexture": {"index": i}, "metallicFactor": 0.0} for i in range(2)]
     document = {
-        "asset": {"version": "2.0", "generator": "packages/tooling/art/trash_bins"}, "scene": 0,
+        "asset": {"version": "2.0", "generator": generator}, "scene": 0,
         "scenes": [{"nodes": [0]}],
         "nodes": [{"name": name, "mesh": 0}], "meshes": [{"primitives": primitives}],
         "extensionsUsed": ["KHR_materials_unlit"],
-        "materials": [{"name": name, "pbrMetallicRoughness": pbr[0]},
-                      # Taken away from the ground behind it, as the game's own shadows.
-                      {"name": "contact_shadow", "pbrMetallicRoughness": pbr[1], "alphaMode": "BLEND",
-                       "extras": {"blending": 2}, "extensions": {"KHR_materials_unlit": {}}}],
-        "textures": [{"source": i, "sampler": 0} for i in range(2)],
+        "materials": materials,
+        "textures": [{"source": i, "sampler": 0} for i in range(len(images))],
         "samplers": [{"magFilter": 9728, "minFilter": 9728, "wrapS": 33071, "wrapT": 33071}],
         "images": sources, "bufferViews": views, "accessors": accessors,
         "buffers": [{"byteLength": len(data) + (-len(data) % 4)}]}

@@ -8,6 +8,7 @@ import bpy
 from mathutils import Euler, Matrix, Vector
 
 from kit.paint import Paint
+from kit.sign import sign_pixels
 
 
 class Bin:
@@ -18,8 +19,14 @@ class Bin:
         self.name, self.random, self.paints, self.mesh = name, random.Random(seed), [], bmesh.new()
         # The contact shadow's half width and depth, its middle (x, front) and how much it darkens.
         self.shadow = (78, 78, 0, 0, 0.42)
+        self.shadow_roundness = 2
+        # Squares of light added over what is behind them: (corner, side, side) in the game's axes, and their colour.
+        self.halos, self.halo_tint = [], (0, 0, 0)
+        self.generator = "packages/tooling/art/trash_bins"
         # The light of the whole texture and of the sign, for bins that stand in a painted shade.
         self.gain = self.sign_gain = self.scale = 1.0
+        # The texture's side in texels, how many tones it has, the colours it keeps besides and what its sign shows.
+        self.atlas, self.tones, self.accents, self.sign_image = 128, 56, [], sign_pixels
         self.mesh.faces.layers.int.new("plate")
         self.sign_corners = None
 

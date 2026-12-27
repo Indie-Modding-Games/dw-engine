@@ -3,7 +3,6 @@
 #include <AssetId.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
-#include <FieldExtraToilets.hpp>
 #include <FieldSceneMessages.hpp>
 #include <Figures.hpp>
 #include <MapDocument.hpp>
@@ -72,16 +71,6 @@ std::optional<std::array<glm::vec3, 4>> FieldProps::topOf(const std::string& mod
     }
   }
   return std::nullopt;
-}
-
-void FieldProps::showExtraToilets() {
-  PlacesByModel shown;
-  for (const game::field::ExtraToilet* toilet : core_.field->terrain().toilets().here()) {
-    shown[toilet->model].push_back(
-        glm::rotate(glm::translate(glm::mat4{1.0F}, toilet->worldPosition()), toilet->yaw(),
-                    glm::vec3{0.0F, 1.0F, 0.0F}));
-  }
-  replaceProps(extraToiletModels_, std::move(shown));
 }
 
 void FieldProps::showFigures(float alpha) {

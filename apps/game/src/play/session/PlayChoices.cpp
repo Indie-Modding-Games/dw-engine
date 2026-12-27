@@ -252,7 +252,7 @@ void applyPlayOptions(PlayParts& parts) {
   applyReduceFlashes(parts, settings.ui.reduceFlashes.value_or(false));
   applyIslandNature(parts, settings.ui.islandNature.value_or(true));
   parts.core.scene->parts().maps.mapEntry.setArt(mapArtOf(settings.ui.mapArt));
-  parts.core.scene->parts().maps.props.showExtraToilets();
+  parts.core.scene->parts().maps.booths.show();
   if (parts.core.game.systems.raising.poopCare != nullptr) {
     const bool wasOn = parts.core.game.systems.raising.poopCare->active();
     parts.core.game.systems.raising.poopCare->setEnabled(

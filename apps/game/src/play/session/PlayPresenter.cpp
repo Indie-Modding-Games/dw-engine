@@ -161,7 +161,7 @@ void PlayPresenter::update(SessionCommands& commands, Autotest* autotest, FrameS
 
 void PlayPresenter::enterMap(Autotest* autotest, FrameStats& stats) {
   parts_.flags.mapSerial = parts_.core.scene->queries().mapSerial();
-  parts_.core.scene->parts().maps.props.showExtraToilets();
+  parts_.core.scene->parts().maps.booths.show();
   if (parts_.field.fieldCare != nullptr) {
     parts_.field.fieldCare->setResidents(recruitedResidents());
     parts_.field.fieldCare->enterMap(*parts_.core.scene);

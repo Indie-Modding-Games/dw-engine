@@ -17,9 +17,12 @@ class Paint:
 
     def __init__(self, name, dark, base, light, pattern="mottle", scale=0.05, stretch=(1, 1, 1), contrast=1.0,
                  edge=0.35, edge_colour=None, top=None, top_amount=0.5, soil="3a2c1c", soil_height=14,
-                 bands=None, seams=None, stripes=None, sunlit=False):
+                 bands=None, seams=None, stripes=None, sunlit=False,
+                 flakes=None, lamplight=None, glows=False):
         # Leaves, snow and thin wings let the light through: they take the light of a flat top on every side.
         self.sunlit = sunlit
+        # What glows keeps its own light, by day and by night.
+        self.glows = glows
         self.material = bpy.data.materials.new(name)
         self.material.use_nodes = True
         self.tree = self.material.node_tree
@@ -58,6 +61,10 @@ class Paint:
             amount = self._maths("ADD", self._maths("MULTIPLY", facing.outputs["Z"], 0.8),
                                  self._maths("SUBTRACT", patches, 1.0 - top_amount))
             out = self._mix(self._range(amount, 0.28, 0.42), out, colour(top))
+        if flakes:
+            tint, amount, size = flakes
+            patches = self._noise(position.outputs["Object"], size, 3)
+            out = self._mix(self._range(patches, 0.98 - amount, 1.02 - amount), out, colour(tint))
         bevel = self._node("ShaderNodeBevel")
         bevel.samples, bevel.inputs["Radius"].default_value = 8, 3.0
         bend = self._node("ShaderNodeVectorMath")
@@ -69,6 +76,17 @@ class Paint:
         splashes = self._maths("MULTIPLY", self._noise(position.outputs["Object"], 0.09, 2), 14)
         low = self._maths("MULTIPLY", self._range(self._maths("ADD", height, splashes), soil_height + 7, 5), 0.7)
         out = self._mix(low, out, colour(soil))
+        shaded = self._shaded(out, geometry)
+        light = out if glows else shaded
+        if lamplight:
+            light = self._lamplit(light, out, position, geometry, *lamplight)
+        emission, end = self._node("ShaderNodeEmission"), self._node("ShaderNodeOutputMaterial")
+        self._link(light, emission.inputs["Color"])
+        self._link(emission.outputs["Emission"], end.inputs["Surface"])
+        self.target = self._node("ShaderNodeTexImage")
+
+    def _shaded(self, out, geometry):
+        """The paint with its corners dark and the light that falls from one side."""
         occlusion = self._node("ShaderNodeAmbientOcclusion")
         occlusion.samples, occlusion.inputs["Distance"].default_value = 16, 34.0
         shade = self._range(occlusion.outputs["AO"], 0.12, 0.95, 0.22, 1.0)
@@ -76,7 +94,7 @@ class Paint:
         lamp.operation, lamp.inputs[1].default_value = "DOT_PRODUCT", Vector((-0.55, -0.55, 0.62)).normalized()
         self._link(geometry.outputs["Normal"], lamp.inputs[0])
         # The engine lights the flat tops about twice as much as the sides: the painted light evens that out.
-        if sunlit:
+        if self.sunlit:
             strength = self._range(lamp.outputs["Value"], -0.8, 0.9, 0.88, 1.06)
         else:
             strength = self._maths("MULTIPLY", shade, self._range(lamp.outputs["Value"], -0.8, 0.9, 0.62, 1.22))
@@ -84,10 +102,31 @@ class Paint:
         scaled.operation = "SCALE"
         self._link(out, scaled.inputs[0])
         self._link(strength, scaled.inputs["Scale"])
-        emission, end = self._node("ShaderNodeEmission"), self._node("ShaderNodeOutputMaterial")
-        self._link(scaled.outputs["Vector"], emission.inputs["Color"])
-        self._link(emission.outputs["Emission"], end.inputs["Surface"])
-        self.target = self._node("ShaderNodeTexImage")
+        return scaled.outputs["Vector"]
+
+    def _lamplit(self, light, out, position, geometry, place, reach, tint):
+        """The painted light plus that of a lamp, which fades with the distance and leaves what faces away."""
+        towards = self._vector("SUBTRACT", place, position.outputs["Object"])
+        length = self._vector("LENGTH", towards, slot="Value")
+        ray = self._vector("NORMALIZE", towards)
+        facing = self._vector("DOT_PRODUCT", ray, geometry.outputs["Normal"], slot="Value")
+        near = self._maths("POWER", self._range(length, reach, 0), 1.6)
+        amount = self._maths("MULTIPLY", near, self._range(facing, -0.05, 0.7))
+        warm = self._node("ShaderNodeVectorMath")
+        warm.operation = "SCALE"
+        self._link(self._vector("MULTIPLY", out, tint), warm.inputs[0])
+        self._link(amount, warm.inputs["Scale"])
+        return self._vector("ADD", light, warm.outputs["Vector"])
+
+    def _vector(self, operation, *values, slot="Vector"):
+        node = self._node("ShaderNodeVectorMath")
+        node.operation = operation
+        for entry, value in zip(node.inputs, values):
+            if hasattr(value, "links"):
+                self._link(value, entry)
+            else:
+                entry.default_value = value
+        return node.outputs[slot]
 
     def _node(self, kind):
         return self.tree.nodes.new(kind)

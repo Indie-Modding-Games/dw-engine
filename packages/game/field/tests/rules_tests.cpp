@@ -200,10 +200,14 @@ TEST_CASE("the game pack's field data is valid") {
   REQUIRE((toilets && !toilets->empty()));
   // Every booth's model is in the packs and loads.
   for (const auto& toilet : *toilets) {
-    const auto id = dwe::assets::AssetId::parse(toilet.model);
-    REQUIRE_MESSAGE(id.has_value(), toilet.model);
-    const auto model = dwe::assets::loadModel(*vfs, *id);
-    CHECK_MESSAGE(model.has_value(), errorOf(model));
+    std::vector<dwe::game::field::ToiletBooth> booths{toilet.booth};
+    booths.insert(booths.end(), toilet.larger.begin(), toilet.larger.end());
+    for (const auto& booth : booths) {
+      const auto id = dwe::assets::AssetId::parse(booth.model);
+      REQUIRE_MESSAGE(id.has_value(), booth.model);
+      const auto model = dwe::assets::loadModel(*vfs, *id);
+      CHECK_MESSAGE(model.has_value(), errorOf(model));
+    }
   }
 }
 
@@ -218,8 +222,8 @@ TEST_CASE("extra toilets read their booth's map, place, facing and model, and re
   REQUIRE(toilets->size() == 2);
   CHECK(toilets->at(0).map == "room");
   CHECK(toilets->at(0).position == glm::ivec2{-800, -3400});
-  CHECK(toilets->at(0).model == "props/booth");
-  CHECK(toilets->at(1).model == "props/other");
+  CHECK(toilets->at(0).booth.model == "props/booth");
+  CHECK(toilets->at(1).booth.model == "props/other");
   // Rotation 0 faces -z on the original's axes, 1024 faces -x: the partner stops just outside the
   // booth's front that way, then walks to its middle.
   const auto first = toilets->at(0).points();
@@ -241,12 +245,98 @@ TEST_CASE("extra toilets read their booth's map, place, facing and model, and re
   CHECK_FALSE(parseExtraToilets("toilets:\n  - {map: room, position: [0, 0], facing: 0}\n"));
 }
 
+TEST_CASE(
+    "an extra toilet's bigger booths come after it, each bigger, and only for the shared model") {
+  using dwe::game::field::parseExtraToilets;
+  const std::string sizes = "model: props/booth\nsize: 260\nclear: 280\nlarger:\n"
+                            "  - {model: props/tall, size: 320, clear: 345}\n";
+  const std::string place = "map: room, position: [0, 0], facing: 0";
+  const auto toilets =
+      parseExtraToilets(sizes + "toilets:\n  - {" + place + ", largest: [60, 0]}\n  - {" + place +
+                        ", model: props/other}\n");
+  REQUIRE_MESSAGE(toilets.has_value(), errorOf(toilets));
+  CHECK(toilets->at(0).booth.side == 260);
+  REQUIRE(toilets->at(0).larger.size() == 1);
+  CHECK(toilets->at(0).larger[0].model == "props/tall");
+  CHECK(toilets->at(0).largestPosition == glm::ivec2{60, 0});
+  CHECK(toilets->at(1).booth.side == dwe::game::field::ExtraToiletSide);
+  CHECK(toilets->at(1).larger.empty());
+  const auto refused = [](std::string_view larger) {
+    return !parseExtraToilets("model: props/booth\nsize: 260\nlarger:\n  - " + std::string{larger} +
+                              "\ntoilets: []\n");
+  };
+  CHECK(refused("{model: props/tall, size: 260, clear: 345}"));
+  CHECK(refused("{model: props/tall, size: 1001, clear: 345}"));
+  CHECK(refused("{model: props/tall, size: 320}"));
+}
+
+TEST_CASE("the toilet booth of the green gym is the smallest its partner fits in") {
+  using dwe::game::field::PartnerRoom;
+  const dwe::assets::DiskFileSystem disk;
+  const auto bytes =
+      disk.readFile(std::filesystem::path{DWE_GAME_PACK} / "field" / "extra_toilets.yaml");
+  REQUIRE(bytes.has_value());
+  const auto toilets = dwe::game::field::parseExtraToilets(
+      std::string{reinterpret_cast<const char*>(bytes->data()), bytes->size()});
+  REQUIRE_MESSAGE(toilets.has_value(), errorOf(toilets));
+  const auto& booth = toilets->at(0);
+  // The partners as the field draws them: the first frame of the clip they stand with.
+  struct Partner {
+    std::string_view name;
+    PartnerRoom room;
+    std::int32_t side;
+  };
+  const std::vector<Partner> partners{
+      {.name = "Botamon, the smallest",
+       .room = {.width = 144.0F, .height = 107.0F, .ahead = 71.0F, .behind = 67.0F},
+       .side = 260},
+      {.name = "Agumon",
+       .room = {.width = 201.0F, .height = 253.0F, .ahead = 140.0F, .behind = 82.0F},
+       .side = 260},
+      {.name = "Gabumon",
+       .room = {.width = 208.0F, .height = 311.0F, .ahead = 128.0F, .behind = 132.0F},
+       .side = 320},
+      {.name = "Angemon",
+       .room = {.width = 345.0F, .height = 403.0F, .ahead = 73.0F, .behind = 155.0F},
+       .side = 385},
+      {.name = "Leomon",
+       .room = {.width = 293.0F, .height = 446.0F, .ahead = 101.0F, .behind = 229.0F},
+       .side = 450},
+      {.name = "Greymon, too long for the largest",
+       .room = {.width = 385.0F, .height = 449.0F, .ahead = 361.0F, .behind = 281.0F},
+       .side = 450},
+      {.name = "Machinedramon, the widest and the tallest",
+       .room = {.width = 781.0F, .height = 650.0F, .ahead = 478.0F, .behind = 545.0F},
+       .side = 450},
+  };
+  for (const Partner& partner : partners) {
+    CAPTURE(partner.name);
+    const auto fitted = booth.fitted(partner.room);
+    CHECK(fitted.booth.side == partner.side);
+    // The partner stands inside, and the point it comes from is outside.
+    const float half = static_cast<float>(partner.side) / 2.0F;
+    CHECK(fitted.standing >= 0.0F);
+    CHECK(fitted.standing <= half);
+    const auto points = fitted.points();
+    CHECK(fitted.covers(points.secondPoint(0.0F), 1.0F));
+    CHECK_FALSE(fitted.covers(points.firstPoint(0.0F), 0.0F));
+    // The back corner stays where it was, whatever the size.
+    const glm::vec3 back = fitted.worldPosition() - dwe::assets::forwardOfYaw(fitted.yaw()) * half;
+    CHECK(back.x == doctest::Approx(-849.0F).epsilon(0.005));
+    CHECK(back.z == doctest::Approx(3351.0F).epsilon(0.005));
+  }
+  // The room of two partners holds both.
+  const auto both = partners.front().room.with(partners.back().room);
+  CHECK(both.height == std::max(partners.front().room.height, partners.back().room.height));
+  CHECK(both.width == std::max(partners.front().room.width, partners.back().room.width));
+}
+
 TEST_CASE("an extra toilet's booth stands on 2 x 2 cells and its trigger strip is in front") {
   using dwe::assets::CollisionCell;
   // Original (1000, -1000) is world (1000, 0, 1000), the corner of cells 59 and 60; rotation 0
   // faces world +z (rows grow), 1024 world -x (columns shrink).
   dwe::game::field::ExtraToilet toilet{
-      .map = "room", .position = {1000, -1000}, .facing = 0, .model = "props/booth"};
+      .map = "room", .position = {1000, -1000}, .facing = 0, .booth = {.model = "props/booth"}};
   const auto sorted = [](std::vector<CollisionCell> cells) {
     std::ranges::sort(cells, {},
                       [](CollisionCell cell) { return std::pair{cell.row, cell.column}; });

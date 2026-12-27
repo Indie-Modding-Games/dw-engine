@@ -52,10 +52,9 @@ public:
   // does.
   [[nodiscard]] std::optional<std::array<glm::vec3, 4>> topOf(const std::string& model,
                                                               glm::vec3 at) const;
-  // Draws the booths of the current map's extra toilets while they are on, and none while off or
-  // on another map (game::field::Field::extraToiletsHere); call it after each map entry and after
-  // the option changes.
-  void showExtraToilets();
+  // Draws these, and none of the ones in `last` that are not among them; `last` becomes these.
+  using PlacesByModel = std::map<std::string, std::vector<glm::mat4>>;
+  void replaceProps(std::vector<std::string>& last, PlacesByModel shown);
   // Draws the map's figures where they are now (game::field::Figures), `alpha` of the way from the
   // last tick, and where a ridden one can go; call it before each frame.
   void showFigures(float alpha);
@@ -64,19 +63,13 @@ public:
   void submitStageProps();
 
 private:
-  using PlacesByModel = std::map<std::string, std::vector<glm::mat4>>;
-  // Draws these, and none of the ones in `last` that are not among them; `last` becomes these.
-  void replaceProps(std::vector<std::string>& last, PlacesByModel shown);
-
   const PropModel& modelOf(const assets::AssetId& id);
 
   FieldCore& core_;
   TimeOfDayLight& timeOfDayLight_;
   PropModels models_;
   std::map<std::string, PropSet> props_;
-  // The models showExtraToilets last drew, emptied the next time.
-  std::vector<std::string> extraToiletModels_;
-  // The same for showFigures.
+  // The models showFigures last drew, emptied the next time.
   std::vector<std::string> figureModels_;
 };
 

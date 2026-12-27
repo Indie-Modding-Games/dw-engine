@@ -305,6 +305,7 @@ void FieldScene::update(double frameSeconds, float alpha, FieldClock clock) {
   core_.models->pollTextures();
   core_.models->clear();
   std::vector<ScenePrim> mist = drawMist(core_, parts.look, frameSeconds, sceneryStill);
+  parts.maps.booths.advance(animationSeconds);
   submitModels(core_, cast_, parts, animationSeconds, alpha);
   if (!paused) {
     parts.overlays.fx.advanceObjectSmoke(frameSeconds);

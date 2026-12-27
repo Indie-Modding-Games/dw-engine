@@ -6,6 +6,7 @@
 #include <format>
 #include <iterator>
 #include <optional>
+#include <vector>
 
 namespace dwe::animation {
 
@@ -306,6 +307,28 @@ void computeJointMatrices(const ModelData& model, std::span<const NodeTransform>
   for (std::size_t j = 0; j < out.size(); ++j) {
     out[j] = world[model.skin->joints[j]] * model.skin->inverseBindMatrices[j];
   }
+}
+
+PoseBox poseBox(const assets::ModelData& model, const assets::AnimationClip* clip) {
+  std::vector<assets::NodeTransform> pose(model.nodes.size());
+  if (clip != nullptr) {
+    sampleClip(model, *clip, 0.0, pose);
+  } else {
+    restPose(model, pose);
+  }
+  std::vector<glm::mat4> nodeWorld(model.nodes.size());
+  std::vector<glm::mat4> joints(jointCount(model));
+  computeJointMatrices(model, pose, nodeWorld, joints);
+  std::optional<PoseBox> box;
+  for (const assets::ModelPrimitive& primitive : model.primitives) {
+    for (const assets::ModelVertex& vertex : primitive.vertices) {
+      const glm::vec3 at{joints.at(model.skin ? vertex.joints[0] : 0) *
+                         glm::vec4{vertex.position, 1.0F}};
+      box = box ? PoseBox{.low = glm::min(box->low, at), .high = glm::max(box->high, at)}
+                : PoseBox{.low = at, .high = at};
+    }
+  }
+  return box.value_or(PoseBox{});
 }
 
 } // namespace dwe::animation

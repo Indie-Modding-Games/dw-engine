@@ -78,6 +78,7 @@ dwe_add_module(field_scene
         src/map/MapReadAhead.cpp
         src/map/PropCrown.cpp
         src/map/PropModels.cpp
+        src/map/ToiletBooths.cpp
         src/scene/FieldAdapters.cpp
         src/scene/FieldDrawers.cpp
         src/scene/FieldQueriesView.cpp

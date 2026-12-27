@@ -5,6 +5,7 @@
 #include "map/MapEntry.hpp"
 #include "map/MapObjectModels.hpp"
 #include "map/MapPreviewer.hpp"
+#include "map/ToiletBooths.hpp"
 
 namespace dwe::app {
 
@@ -20,6 +21,7 @@ struct FieldMaps {
   FieldSigns signs;
   MapObjectModels mapObjectModels;
   FieldProps props;
+  ToiletBooths booths;
 };
 
 } // namespace dwe::app

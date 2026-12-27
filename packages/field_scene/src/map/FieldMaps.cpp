@@ -6,7 +6,7 @@
 
 namespace dwe::app {
 
-FieldMaps::FieldMaps(FieldCore& core, FieldCast& /*cast*/, FieldParts& parts)
+FieldMaps::FieldMaps(FieldCore& core, FieldCast& cast, FieldParts& parts)
     : signsState{*core.files}, mapEntry{core,
                                         parts.actors.spriteStandIns,
                                         parts.look.timeOfDayLight,
@@ -21,6 +21,7 @@ FieldMaps::FieldMaps(FieldCore& core, FieldCast& /*cast*/, FieldParts& parts)
                                         parts.overlays.storyOverlayState,
                                         parts.view.cameraState},
       mapPreviewer{core, parts.maps.mapEntry}, signs{core, parts.maps.signsState},
-      mapObjectModels{core, parts.look.timeOfDayLight}, props{core, parts.look.timeOfDayLight} {}
+      mapObjectModels{core, parts.look.timeOfDayLight}, props{core, parts.look.timeOfDayLight},
+      booths{core, cast, parts.actors.speciesModelsState, parts.maps.props} {}
 
 } // namespace dwe::app

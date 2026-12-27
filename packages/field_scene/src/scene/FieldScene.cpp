@@ -286,6 +286,7 @@ void FieldScene::finishTick() {
     }
   }
   parts_->actors.mapNpcActors.followNpcs();
+  parts_->maps.booths.follow();
 }
 
 void FieldScene::setStage(const FieldStage& stage) {

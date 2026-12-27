@@ -176,8 +176,8 @@ TEST_CASE("an extra toilet's booth is solid and its front takes the toilet trigg
   const MapDocument hall = roomMap("hall");
   scene::World world;
   Field field{world, originalRules()};
-  field.terrain().toilets().set(
-      {ExtraToilet{.map = "room", .position = {1000, -1000}, .facing = 0, .model = "props/booth"}});
+  field.terrain().toilets().set({ExtraToilet{
+      .map = "room", .position = {1000, -1000}, .facing = 0, .booth = {.model = "props/booth"}}});
   field.enterMapAt(room, at(-1000.0F, -1000.0F, 0.0F));
   const auto count = [](auto&& holds) {
     std::size_t found = 0;
@@ -225,6 +225,68 @@ TEST_CASE("an extra toilet's booth is solid and its front takes the toilet trigg
   CHECK(solidCells() == 1);
   CHECK(field.terrain().collision().trigger({.column = 60, .row = 61}) == 110);
   CHECK(field.terrain().toilets().here().empty());
+}
+
+TEST_CASE("an extra toilet's booth takes the partner's size once nobody stands where it grows") {
+  const MapDocument room = roomMap("room");
+  scene::World world;
+  Field field{world, originalRules()};
+  auto& toilets = field.terrain().toilets();
+  // Facing world +z, it grows toward it: 2 x 2 cells on rows 59-60, then 4 x 4 on rows 59-62.
+  toilets.set({ExtraToilet{.map = "room",
+                           .position = {1000, -1000},
+                           .facing = 0,
+                           .booth = {.model = "props/booth", .side = 200, .clear = 280},
+                           .larger = {{.model = "props/giant", .side = 400, .clear = 500}},
+                           .largestPosition = glm::ivec2{1000, -1100}}});
+  toilets.setOn(true);
+  field.enterMapAt(room, at(-1000.0F, -1000.0F, 0.0F));
+  const auto cells = [&field](auto&& holds) {
+    std::size_t found = 0;
+    for (std::int32_t row = 56; row <= 66; ++row) {
+      for (std::int32_t column = 56; column <= 64; ++column) {
+        found += holds(field.terrain().collision(), CollisionCell{.column = column, .row = row});
+      }
+    }
+    return found;
+  };
+  const auto solid = [&] {
+    return cells([](const auto& map, CollisionCell cell) { return map.isBlocked(cell) ? 1U : 0U; });
+  };
+  const auto trigger = [&] {
+    return cells(
+        [](const auto& map, CollisionCell cell) { return map.trigger(cell) == 120 ? 1U : 0U; });
+  };
+  const PartnerRoom small{.width = 150.0F, .height = 200.0F, .ahead = 70.0F, .behind = 60.0F};
+  const PartnerRoom big{.width = 300.0F, .height = 450.0F, .ahead = 200.0F, .behind = 100.0F};
+  const std::vector<glm::vec3> away{{-1000.0F, 0.0F, -1000.0F}};
+  const std::vector<glm::vec3> close{{1050.0F, 0.0F, 1350.0F}};
+  CHECK_FALSE(toilets.fit(small, away));
+  CHECK(solid() == 4);
+  CHECK(trigger() == 4);
+
+  // Somebody stands where the big one goes: it waits.
+  CHECK_FALSE(toilets.fit(big, close));
+  CHECK(solid() == 4);
+  CHECK(toilets.fit(big, away));
+  CHECK(solid() == 16);
+  CHECK(trigger() == 8);
+  CHECK_FALSE(toilets.fit(big, away));
+  REQUIRE(toilets.here().size() == 1);
+  CHECK(toilets.here().front()->booth.model == "props/giant");
+  // The partner stops a cell before its front, then stands with its front inside.
+  const auto points = toilets.here().front()->points();
+  CHECK(points.z1 == -1400);
+  CHECK(points.z2 == -1150);
+
+  // Another map and back: the size stays the partner's.
+  field.enterMapAt(roomMap("hall"), at(-1000.0F, -1000.0F, 0.0F));
+  field.enterMapAt(room, at(-1000.0F, -1000.0F, 0.0F));
+  CHECK(solid() == 16);
+  // An egg again: every cell it took is free again.
+  CHECK(toilets.fit(small, away));
+  CHECK(solid() == 4);
+  CHECK(trigger() == 4);
 }
 
 TEST_CASE_FIXTURE(PillarNpcField,
