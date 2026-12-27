@@ -6,7 +6,14 @@
 #include <cstdlib>
 #include <vector>
 
-#ifdef __GLIBC__
+// The address sanitizer has an allocator of its own, and mallinfo2 tells nothing of it.
+#if defined(__has_feature)
+#if __has_feature(address_sanitizer)
+#define DWE_OWN_ALLOCATOR
+#endif
+#endif
+
+#if defined(__GLIBC__) && !defined(DWE_OWN_ALLOCATOR)
 #include <malloc.h>
 
 namespace {
