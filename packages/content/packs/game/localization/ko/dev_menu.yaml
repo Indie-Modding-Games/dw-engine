@@ -79,6 +79,7 @@ crowns: "어두운 왕관: 지금은 참가할 수 없는 컵"
 # A switch: the partner ages, gets hungry and tired with the days that are jumped.
 ages: "파트너도 나이를 먹음"
 no_jump: "다른 플레이어가 있는 게임에서는 날짜가 모두의 것이라 바꿀 수 없습니다"
+no_back: "파트너가 나이를 먹을 때는 날짜를 앞으로만 옮길 수 있습니다"
 # Buttons: a value to its maximum, the partner healed, all its stats to the maximum, its care perfect.
 maximum: "최대"
 heal: "회복"

@@ -79,6 +79,7 @@ crowns: "Koyu taç: o kupaya şimdi katılamazsın"
 # A switch: the partner ages, gets hungry and tired with the days that are jumped.
 ages: "Partner de yaşlanır"
 no_jump: "Başka oyuncuların olduğu oyunda gün herkesindir ve değiştirilemez"
+no_back: "Partner yaşlanırken gün yalnızca ileri gider"
 # Buttons: a value to its maximum, the partner healed, all its stats to the maximum, its care perfect.
 maximum: "En yüksek"
 heal: "İyileştir"

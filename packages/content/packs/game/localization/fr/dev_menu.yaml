@@ -71,6 +71,7 @@ crowns: "Couronne sombre : tu ne peux pas participer à cette coupe pour l'insta
 # A switch: the partner ages, gets hungry and tired with the days that are jumped.
 ages: "Le partenaire vieillit"
 no_jump: "Dans une partie à plusieurs, le jour est à tout le monde et ne se change pas"
+no_back: "Si le partenaire vieillit, le jour ne fait qu'avancer"
 # Buttons: a value to its maximum, the partner healed, all its stats to the maximum, its care perfect.
 maximum: "Maximum"
 heal: "Soigner"

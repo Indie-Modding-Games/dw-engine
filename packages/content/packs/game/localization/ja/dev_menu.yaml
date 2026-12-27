@@ -71,6 +71,7 @@ crowns: "暗い王冠: 今は参加できないカップ"
 # A switch: the partner ages, gets hungry and tired with the days that are jumped.
 ages: "パートナーも年をとる"
 no_jump: "ほかのプレイヤーがいるゲームでは、日付は全員のものなので変えられません"
+no_back: "パートナーも年をとるときは、日付を先にしか進められません"
 # Buttons: a value to its maximum, the partner healed, all its stats to the maximum, its care perfect.
 maximum: "最大"
 heal: "回復"

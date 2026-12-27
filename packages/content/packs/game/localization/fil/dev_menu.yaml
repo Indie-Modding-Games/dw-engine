@@ -67,6 +67,7 @@ crowns: "Madilim na korona: hindi ka pa makakasali sa kopang iyon"
 # A switch: the partner ages, gets hungry and tired with the days that are jumped.
 ages: "Tumatanda rin ang partner"
 no_jump: "Sa larong may ibang manlalaro, sa lahat ang araw kaya hindi ito mababago"
+no_back: "Kapag tumatanda ang partner, pasulong lang ang araw"
 # Buttons: a value to its maximum, the partner healed, all its stats to the maximum, its care perfect.
 maximum: "Pinakamataas"
 heal: "Pagalingin"

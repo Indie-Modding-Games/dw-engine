@@ -79,6 +79,7 @@ crowns: "Corona fosca: ara no pots entrar en aquesta copa"
 # A switch: the partner ages, gets hungry and tired with the days that are jumped.
 ages: "El company envelleix"
 no_jump: "En una partida amb més jugadors el dia és de tots i no es canvia"
+no_back: "Si el company envelleix, el dia només va endavant"
 # Buttons: a value to its maximum, the partner healed, all its stats to the maximum, its care perfect.
 maximum: "Màxim"
 heal: "Curar"

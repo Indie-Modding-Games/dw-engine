@@ -67,6 +67,7 @@ crowns: "Mörk krona: du kan inte delta i den cupen nu"
 # A switch: the partner ages, gets hungry and tired with the days that are jumped.
 ages: "Partnern åldras också"
 no_jump: "I ett spel med fler spelare är dagen allas och kan inte ändras"
+no_back: "När partnern åldras går dagen bara framåt"
 # Buttons: a value to its maximum, the partner healed, all its stats to the maximum, its care perfect.
 maximum: "Maximum"
 heal: "Läk"

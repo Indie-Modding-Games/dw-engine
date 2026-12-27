@@ -71,6 +71,7 @@ crowns: "Coroa escura: agora você não pode entrar nessa copa"
 # A switch: the partner ages, gets hungry and tired with the days that are jumped.
 ages: "O parceiro envelhece"
 no_jump: "Em um jogo com mais jogadores o dia é de todos e não pode ser mudado"
+no_back: "Se o parceiro envelhece, o dia só vai para a frente"
 # Buttons: a value to its maximum, the partner healed, all its stats to the maximum, its care perfect.
 maximum: "Máximo"
 heal: "Curar"

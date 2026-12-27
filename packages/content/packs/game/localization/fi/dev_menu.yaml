@@ -67,6 +67,7 @@ crowns: "Tumma kruunu: et voi osallistua siihen cupiin nyt"
 # A switch: the partner ages, gets hungry and tired with the days that are jumped.
 ages: "Kumppanikin vanhenee"
 no_jump: "Usean pelaajan pelissä päivä on yhteinen eikä sitä voi vaihtaa"
+no_back: "Kun kumppani vanhenee, päivä kulkee vain eteenpäin"
 # Buttons: a value to its maximum, the partner healed, all its stats to the maximum, its care perfect.
 maximum: "Maksimi"
 heal: "Paranna"

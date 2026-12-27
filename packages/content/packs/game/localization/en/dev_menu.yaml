@@ -79,6 +79,7 @@ crowns: "Dark crown: you can't enter that cup now"
 # A switch: the partner ages, gets hungry and tired with the days that are jumped.
 ages: "The partner ages too"
 no_jump: "In a game with more players the day is everybody's and can't be changed"
+no_back: "While the partner ages, the day only goes forward"
 # Buttons: a value to its maximum, the partner healed, all its stats to the maximum, its care perfect.
 maximum: "Maximum"
 heal: "Heal"

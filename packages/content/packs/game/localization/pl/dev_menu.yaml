@@ -79,6 +79,7 @@ crowns: "Ciemna korona: teraz nie możesz wejść do tego pucharu"
 # A switch: the partner ages, gets hungry and tired with the days that are jumped.
 ages: "Partner też się starzeje"
 no_jump: "W grze z innymi graczami dzień należy do wszystkich i nie można go zmienić"
+no_back: "Gdy partner się starzeje, dzień idzie tylko do przodu"
 # Buttons: a value to its maximum, the partner healed, all its stats to the maximum, its care perfect.
 maximum: "Maksimum"
 heal: "Ulecz"

@@ -79,6 +79,7 @@ crowns: "Corona scura: ora non puoi partecipare a quella coppa"
 # A switch: the partner ages, gets hungry and tired with the days that are jumped.
 ages: "Il partner invecchia"
 no_jump: "In una partita con altri giocatori il giorno è di tutti e non si cambia"
+no_back: "Se il partner invecchia, il giorno va solo avanti"
 # Buttons: a value to its maximum, the partner healed, all its stats to the maximum, its care perfect.
 maximum: "Massimo"
 heal: "Cura"

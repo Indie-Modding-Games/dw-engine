@@ -67,6 +67,7 @@ crowns: "Темна корона: у цьому кубку зараз не мо�
 # A switch: the partner ages, gets hungry and tired with the days that are jumped.
 ages: "Напарник теж старіє"
 no_jump: "У грі з іншими гравцями день спільний, і його не можна змінити"
+no_back: "Якщо напарник старіє, день іде лише вперед"
 # Buttons: a value to its maximum, the partner healed, all its stats to the maximum, its care perfect.
 maximum: "Максимум"
 heal: "Вилікувати"

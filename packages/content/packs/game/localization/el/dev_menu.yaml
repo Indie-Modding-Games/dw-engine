@@ -67,6 +67,7 @@ crowns: "Σκούρο στέμμα: δεν μπορείς να μπεις τώρ
 # A switch: the partner ages, gets hungry and tired with the days that are jumped.
 ages: "Ο σύντροφος μεγαλώνει"
 no_jump: "Σε παιχνίδι με περισσότερους παίκτες η ημέρα είναι κοινή και δεν αλλάζει"
+no_back: "Όταν ο σύντροφος μεγαλώνει, η μέρα πάει μόνο μπροστά"
 # Buttons: a value to its maximum, the partner healed, all its stats to the maximum, its care perfect.
 maximum: "Μέγιστο"
 heal: "Θεραπεία"

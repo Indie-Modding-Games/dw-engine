@@ -79,6 +79,7 @@ crowns: "Dunkle Krone: An diesem Pokal kannst du jetzt nicht teilnehmen"
 # A switch: the partner ages, gets hungry and tired with the days that are jumped.
 ages: "Der Partner altert mit"
 no_jump: "In einem Spiel mit mehreren Spielern gehört der Tag allen und lässt sich nicht ändern"
+no_back: "Wenn der Partner mitaltert, geht der Tag nur vorwärts"
 # Buttons: a value to its maximum, the partner healed, all its stats to the maximum, its care perfect.
 maximum: "Maximum"
 heal: "Heilen"

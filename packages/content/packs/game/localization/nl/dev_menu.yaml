@@ -79,6 +79,7 @@ crowns: "Donkere kroon: aan die beker kun je nu niet meedoen"
 # A switch: the partner ages, gets hungry and tired with the days that are jumped.
 ages: "De partner wordt ouder"
 no_jump: "In een spel met meer spelers is de dag van iedereen en niet te veranderen"
+no_back: "Als de partner ouder wordt, gaat de dag alleen vooruit"
 # Buttons: a value to its maximum, the partner healed, all its stats to the maximum, its care perfect.
 maximum: "Maximum"
 heal: "Genezen"

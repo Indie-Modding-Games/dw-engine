@@ -67,6 +67,7 @@ crowns: "Vương miện tối: hiện bạn chưa thể dự cúp đó"
 # A switch: the partner ages, gets hungry and tired with the days that are jumped.
 ages: "Đồng hành cũng già đi"
 no_jump: "Trong ván có người chơi khác, ngày là của chung nên không đổi được"
+no_back: "Khi bạn đồng hành già đi, ngày chỉ tiến về phía trước"
 # Buttons: a value to its maximum, the partner healed, all its stats to the maximum, its care perfect.
 maximum: "Tối đa"
 heal: "Hồi phục"

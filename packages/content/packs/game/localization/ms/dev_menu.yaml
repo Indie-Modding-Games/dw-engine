@@ -67,6 +67,7 @@ crowns: "Mahkota gelap: anda belum boleh menyertai piala itu"
 # A switch: the partner ages, gets hungry and tired with the days that are jumped.
 ages: "Rakan turut menua"
 no_jump: "Dalam permainan dengan pemain lain, hari milik semua dan tidak boleh diubah"
+no_back: "Jika rakan turut menua, hari hanya boleh maju"
 # Buttons: a value to its maximum, the partner healed, all its stats to the maximum, its care perfect.
 maximum: "Maksimum"
 heal: "Pulihkan"

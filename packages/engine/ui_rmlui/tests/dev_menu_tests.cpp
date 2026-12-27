@@ -30,6 +30,7 @@ constexpr std::string_view Menu = "dev_menu";
 constexpr std::array<std::string_view, 5> DevMenuSkins{"original", "ribbon", "modern", "pixel",
                                                        "devvago"};
 constexpr int Sections = 7;
+constexpr int TimeSection = 1;
 constexpr int SpeciesSection = 4;
 constexpr int SettingsSection = 6;
 constexpr int Settled = 20;
@@ -117,6 +118,18 @@ void goDown(Screen& screen, int steps) {
   screen.frames();
 }
 
+void clickOn(Screen& screen, std::string_view id) {
+  const auto box = screen.ui->elementDrawnRect(Menu, id);
+  REQUIRE(box.has_value());
+  std::ignore = screen.ui->handleEvent(platform::MouseMoved{.x = (box->left + box->right) / 2.0F,
+                                                            .y = (box->top + box->bottom) / 2.0F});
+  for (const bool down : {true, false}) {
+    std::ignore = screen.ui->handleEvent(
+        platform::MouseButtonChanged{.button = platform::MouseButton::Left, .down = down});
+  }
+  screen.frames();
+}
+
 void enterSection(Screen& screen, int section) {
   goDown(screen, section);
   screen.press(input::keys::Return);
@@ -178,6 +191,25 @@ TEST_CASE("the developer menu says why a game with more players keeps its date")
   CHECK(runLines(screen.ui->takeCommands()).empty());
   CHECK(screen.ui->elementText(Menu, "done-text")
             .starts_with("In a game with more players the day is everybody's"));
+}
+
+TEST_CASE("the developer menu says why an ageing partner's day only goes forward") {
+  Screen screen{Menu};
+  publishGame(*screen.ui);
+  show(screen);
+  enterSection(screen, TimeSection);
+  CHECK(screen.ui->focusedElementId(Menu) == "day-4");
+  clickOn(screen, "time-ages");
+  clickOn(screen, "time-day-back");
+  CHECK(runLines(screen.ui->takeCommands()).empty());
+  CHECK(screen.ui->elementText(Menu, "done-text") ==
+        "While the partner ages, the day only goes forward");
+  clickOn(screen, "time-day-next");
+  CHECK(runLines(screen.ui->takeCommands()) == std::vector<std::string>{R"(date("days 1 ages"))"});
+  publishDate(*screen.ui, 5.0);
+  screen.ui->setSetting("dev_menu.answer", 1.0);
+  screen.frames();
+  CHECK(screen.ui->elementText(Menu, "day-about-text").starts_with("Day 5"));
 }
 
 TEST_CASE("the developer menu's lists run their entry and show what the filter leaves") {

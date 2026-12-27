@@ -79,6 +79,7 @@ crowns: "暗色王冠：現在無法參加該盃賽"
 # A switch: the partner ages, gets hungry and tired with the days that are jumped.
 ages: "夥伴也會變老"
 no_jump: "有其他玩家的遊戲中，日期屬於所有人，無法更改"
+no_back: "夥伴一起變老時，日期只能往後跳"
 # Buttons: a value to its maximum, the partner healed, all its stats to the maximum, its care perfect.
 maximum: "最大"
 heal: "治療"

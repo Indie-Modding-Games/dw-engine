@@ -67,6 +67,7 @@ crowns: "Tamna kruna: sada ne možeš da učestvuješ u tom kupu"
 # A switch: the partner ages, gets hungry and tired with the days that are jumped.
 ages: "Partner takođe stari"
 no_jump: "U igri sa više igrača dan pripada svima i ne može da se promeni"
+no_back: "Ako partner stari, dan ide samo unapred"
 # Buttons: a value to its maximum, the partner healed, all its stats to the maximum, its care perfect.
 maximum: "Maksimum"
 heal: "Izleči"
