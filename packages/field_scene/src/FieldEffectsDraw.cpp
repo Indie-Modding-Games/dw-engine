@@ -225,6 +225,7 @@ void drawCloud(std::vector<Sorted>& sorted, const FieldEffectView& view, const F
                    glm::vec4{cloud.tint * (look(game::battle::CloudFxShade) / ShadeOne), 1.0F})});
   if (cloud.soft) {
     sorted.back().prim.sampler = rhi::SamplerKind::LinearClamp;
+    sorted.back().prim.blend = ScenePrimBlend::Screen;
   }
 }
 
