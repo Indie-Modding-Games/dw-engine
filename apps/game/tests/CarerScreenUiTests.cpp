@@ -13,6 +13,7 @@ namespace {
 
 constexpr std::string_view CarerMenu = "pause_menu";
 constexpr std::string_view CarerScreen = "care_achievements";
+constexpr std::string_view CalendarScreen = "calendar";
 
 void click(ui::Ui& ui, std::string_view document, std::string_view element) {
   const auto point = ui.elementCenter(document, element);
@@ -67,6 +68,32 @@ TEST_CASE("the pause menu's Carer entry shows only with the poop kit") {
   CHECK_FALSE(menu.ui->elementHasClass(CarerMenu, "open-carer", "hidden"));
   click(*menu.ui, CarerMenu, "open-carer");
   CHECK(menu.ui->isVisible(CarerScreen));
+}
+
+TEST_CASE("the field menu's third row is Carer and Calendar, and Calendar first without the kit") {
+  CarerUi menu;
+  menu.load(CalendarScreen, "ui/calendar/document");
+  REQUIRE(menu.ui->setSkin("original").has_value());
+  const auto place = [&menu](std::string_view entry) {
+    const auto rect = menu.ui->elementRect(CarerMenu, entry);
+    REQUIRE(rect.has_value());
+    return *rect;
+  };
+  menu.carer(true);
+  menu.ui->show(CarerMenu, true);
+  menu.ui->update();
+  CHECK(place("open-carer").left == place("praise").left);
+  CHECK(place("open-calendar").left == place("scold").left);
+  CHECK(place("open-calendar").top == place("open-carer").top);
+  CHECK(place("open-calendar").top > place("sleep").bottom);
+
+  menu.ui->hide(CarerMenu);
+  menu.carer(false);
+  menu.ui->show(CarerMenu, true);
+  menu.ui->update();
+  CHECK(place("open-calendar").left == place("praise").left);
+  click(*menu.ui, CarerMenu, "open-calendar");
+  CHECK(menu.ui->isVisible(CalendarScreen));
 }
 
 TEST_CASE("the carer screen opens on the level, the next reward and the clean streak") {
