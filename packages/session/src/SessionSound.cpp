@@ -2,6 +2,8 @@
 #include <CoreLog.hpp>
 #include <SessionSound.hpp>
 
+#include <algorithm>
+#include <array>
 #include <set>
 #include <utility>
 
@@ -14,6 +16,10 @@ constexpr std::int64_t SecondSystemSlot = 1;
 constexpr std::int64_t MapSlot = 8;
 constexpr std::string_view SystemBank = "sound/ss";
 constexpr std::string_view SecondSystemBank = "sound/sl";
+// The second system bank's footsteps, which walk and run clips play, sound 6 dB under the
+// original's so they stay below the music and the ambience.
+constexpr std::array<std::int64_t, 12> Footsteps{10, 11, 12, 13, 14, 16, 19, 20, 21, 24, 27, 28};
+constexpr float FootstepLevel = 0.5F;
 
 } // namespace
 
@@ -68,7 +74,8 @@ void SessionSound::useSpeciesBank(std::int64_t slot, std::int32_t type) {
 
 void SessionSound::playSound(std::int64_t slot, std::int64_t sound) {
   const Cue cue = resolved(slot, sound);
-  effects_.play(cue.slot, cue.sound, folderOf(cue.slot));
+  const bool footstep = cue.slot == SecondSystemSlot && std::ranges::contains(Footsteps, cue.sound);
+  effects_.play(cue.slot, cue.sound, folderOf(cue.slot), footstep ? FootstepLevel : 1.0F);
 }
 
 std::optional<std::int64_t> SessionSound::playHeldSound(std::int64_t slot, std::int64_t sound) {
