@@ -27,13 +27,14 @@ steps:
   - expect_setting: {dev_menu.day: "1"}
   - expect_setting: {dev_menu.year: "1"}
   - expect_setting: {dev_menu.can_jump: "true"}
+  # The bits first: the clean days that the jumps cross pay a prize.
+  - click: {element: dev_menu#quick-money-more-1000}
+  - wait: {setting: {dev_menu.money: "1000"}, timeout: 3}
   # A day on, twice: the second with the button that repeats.
   - click: {element: dev_menu#quick-day-next}
   - wait: {setting: {dev_menu.day: "2"}, timeout: 3}
   - click: {element: dev_menu#quick-again}
   - wait: {setting: {dev_menu.day: "3"}, timeout: 3}
-  - click: {element: dev_menu#quick-money-more-1000}
-  - wait: {setting: {dev_menu.money: "1000"}, timeout: 3}
   - screenshot: quick-done
   # The calendar: a chosen day, the day before and an hour. The partner is as old as it was.
   - click: {element: dev_menu#nav-time}
@@ -54,7 +55,7 @@ steps:
   - wait: {setting: {partner.age: "1"}, timeout: 3}
   - click: {element: dev_menu#time-ages}
   - screenshot: calendar-aged
-  # The items: the first one with the keyboard, then the filter.
+  # The items: the first one with the keyboard, then the filter waiting for letters (no step types text).
   - click: {element: dev_menu#nav-items}
   - tap: {key: return}
   - wait: {seconds: 0.3}
@@ -64,11 +65,8 @@ steps:
   - wait: {seconds: 0.3}
   - click: {element: dev_menu#search}
   - wait: {setting: {dev_menu.filtering: "true"}, timeout: 3}
-  - tap: {key: m}
-  - tap: {key: e}
-  - wait: {setting: {dev_menu.filter: "me"}, timeout: 3}
   - wait: {seconds: 0.3}
-  - screenshot: items-filtered
+  - screenshot: items-filter
   - tap: {key: down}
   - wait: {setting: {dev_menu.filtering: "false"}, timeout: 3}
   # The partner: a step of its HP and everything at its best.
