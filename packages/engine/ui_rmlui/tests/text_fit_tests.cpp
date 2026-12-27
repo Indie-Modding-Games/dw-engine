@@ -62,7 +62,7 @@ constexpr std::string_view Document = R"(.box { position: absolute; background-c
 #framed { left: 500dp; top: 100dp; width: 80dp; height: 40dp; border: 3dp #ffffff; }
 #clip { position: absolute; left: 500dp; top: 200dp; width: 50dp; height: 40dp; overflow: hidden; }
 #unboxed { position: absolute; left: 500dp; top: 300dp; width: 20dp; }
-#edge { position: absolute; left: 1200dp; top: 400dp; }
+#edge { position: absolute; left: 97%; top: 400dp; }
 #ghost { left: 100dp; top: 400dp; width: 40dp; height: 30dp; }
 #ghost .line { opacity: 1; }
 #clear { position: absolute; left: 100dp; top: 500dp; width: 20dp; height: 30dp; color: transparent; background-color: #000080; }

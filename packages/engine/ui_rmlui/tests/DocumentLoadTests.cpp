@@ -145,7 +145,7 @@ TEST_CASE("the UI scale is clamped, and the UI follows high-density displays") {
   const auto small = ui->elementCenter("test", "second");
   REQUIRE(small.has_value());
 
-  // The same window on a display with twice the pixels: everything grows by the same ratio.
+  // The same window on a display with twice the pixels: the button stays in the middle and grows.
   ui->resize(2560, 1440);
   ui->update();
   const float ratio = dpRatioFor(2560, 1440, 1.0F, menuFit());
@@ -153,7 +153,7 @@ TEST_CASE("the UI scale is clamped, and the UI follows high-density displays") {
   const auto large = ui->elementCenter("test", "second");
   REQUIRE(large.has_value());
   CHECK(large.value_or(Ui::Point{}).x ==
-        doctest::Approx(small.value_or(Ui::Point{}).x * ratio).epsilon(0.01));
+        doctest::Approx(small.value_or(Ui::Point{}).x * 2.0F).epsilon(0.01));
   CHECK(large.value_or(Ui::Point{}).y ==
         doctest::Approx(small.value_or(Ui::Point{}).y * ratio).epsilon(0.01));
 
