@@ -192,11 +192,13 @@ struct LedgeMoves {
   LedgeMoment moment = LedgeMoment::Tremble;
   float seconds = 0.0F;
 };
-// How much faster everything of the ledge falls each second, in world units a second.
-inline constexpr float LedgePull = 5200.0F;
+// How much faster everything of the ledge falls each second, in world units a second: heavy and
+// slow at first; and the two who come down below.
+inline constexpr float LedgePull = 3000.0F;
+inline constexpr float LedgeLandingPull = 5200.0F;
 // How deep the two fall out of sight, and from how high they come down on the floor below: high
 // enough that the map has come up from black before they are in the picture.
-inline constexpr float LedgeDepth = 5000.0F;
+inline constexpr float LedgeDepth = 4000.0F;
 inline constexpr float LedgeLandingHeight = 3200.0F;
 
 using StoryPropRequest =

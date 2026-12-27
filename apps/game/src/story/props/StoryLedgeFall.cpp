@@ -71,6 +71,9 @@ constexpr float RowOverlap = 0.25F;
 
 constexpr std::string_view StoneModel = "model/etcna/iwa";
 constexpr float StoneModelSide = 780.0F;
+// The model is a dark rock and the clouds are of another ground: these make them the canyon's.
+constexpr glm::vec4 StoneTint{2.0F, 2.2F, 2.5F, 1.0F};
+constexpr glm::vec3 DustTint{0.5F, 0.62F, 0.66F};
 
 struct Extent {
   glm::vec2 low{0.0F};
@@ -182,6 +185,7 @@ void StoryLedgeFall::take(const session::LedgeMoves& moves) {
 }
 
 void StoryLedgeFall::show() {
+  showShadows();
   if (fall_.active() || stonesShown_) {
     showStones();
   }
@@ -193,8 +197,18 @@ void StoryLedgeFall::show() {
   }
   FieldEffects& effects = scene_->parts().overlays.fx.fieldEffects();
   for (const LedgeDust& dust : fall_.rubble().takeDust()) {
-    effects.addDust(OriginalPoint{core::fromOriginalAxes(dust.place)}, dust.size);
+    effects.addDust(OriginalPoint{core::fromOriginalAxes(dust.place)}, dust.size, DustTint);
   }
+}
+
+void StoryLedgeFall::showShadows() {
+  const std::optional<float> floor = fall_.landingFloor();
+  if (floor || shadowsBelow_) {
+    FieldStage stage = scene_->parts().queries.stage();
+    stage.shadowFloor = floor;
+    scene_->setStage(stage);
+  }
+  shadowsBelow_ = floor.has_value();
 }
 
 void StoryLedgeFall::showParts() {
@@ -232,14 +246,16 @@ void StoryLedgeFall::showStones() {
   if (!id) {
     return;
   }
-  std::vector<glm::mat4> places;
+  std::vector<PropPlace> places;
   for (const LedgeStone& stone : fall_.rubble().stones()) {
     const glm::mat4 turned =
         glm::rotate(glm::translate(glm::mat4{1.0F}, stone.place), stone.turn, stone.axis);
-    places.push_back(glm::scale(turned, glm::vec3{stone.size / StoneModelSide}));
+    places.push_back({.world = glm::scale(turned, glm::vec3{stone.size / StoneModelSide}),
+                      .joints = {},
+                      .tint = StoneTint});
   }
   stonesShown_ = !places.empty();
-  scene_->parts().maps.props.setProps(*id, std::move(places));
+  scene_->parts().maps.props.setPosedProps(*id, std::move(places));
 }
 
 } // namespace dwe::app

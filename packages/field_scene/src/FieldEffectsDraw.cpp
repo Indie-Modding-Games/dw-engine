@@ -219,9 +219,13 @@ void drawCloud(std::vector<Sorted>& sorted, const FieldEffectView& view, const F
   const auto u = static_cast<float>(game::battle::CloudFxU.at(state));
   sorted.push_back(
       {.depth = depth,
-       .prim = upright(view.frame.clip(world), glm::vec2{side / 2.0F}, {u, 0.0F},
-                       glm::vec2{FieldCloudSide}, EffectImageSize, *view.images.clouds,
-                       glm::vec4{glm::vec3{look(game::battle::CloudFxShade) / ShadeOne}, 1.0F})});
+       .prim =
+           upright(view.frame.clip(world), glm::vec2{side / 2.0F}, {u, 0.0F},
+                   glm::vec2{FieldCloudSide}, EffectImageSize, *view.images.clouds,
+                   glm::vec4{cloud.tint * (look(game::battle::CloudFxShade) / ShadeOne), 1.0F})});
+  if (cloud.soft) {
+    sorted.back().prim.sampler = rhi::SamplerKind::LinearClamp;
+  }
 }
 
 // renderParticleFX: the flash on the spark's second frame, mirrored into four.

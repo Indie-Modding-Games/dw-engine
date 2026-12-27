@@ -10,6 +10,7 @@
 #include <numbers>
 
 using dwe::render::BackgroundLight;
+using dwe::render::casterOver;
 using dwe::render::daylightAt;
 using dwe::render::LightKind;
 using dwe::render::lightStrength;
@@ -158,6 +159,15 @@ TEST_CASE("a shadow on a finished picture darkens its floor in proportion") {
   CHECK(drawn.color.x < 1.0F);
   const auto atNight = shadowOnPicture(shadow, 0.0F);
   CHECK(atNight.color.x > drawn.color.x);
+}
+
+TEST_CASE("the shadow of one who falls waits on the floor and grows as it comes down") {
+  const ShadowCaster falling{.feet = {300.0F, 1500.0F, -700.0F}, .radius = 120.0F};
+  const auto high = casterOver(falling, 0.0F);
+  CHECK(high.feet == glm::vec3{300.0F, 0.0F, -700.0F});
+  CHECK(high.radius == doctest::Approx(60.0F));
+  const auto standing = casterOver({.feet = {300.0F, 0.0F, -700.0F}, .radius = 120.0F}, 0.0F);
+  CHECK(standing.radius == doctest::Approx(120.0F));
 }
 
 TEST_CASE("the round shadow is the original's: twice the radius, flat under the feet, subtracted") {

@@ -33,11 +33,13 @@ struct LedgePartMove {
   float across = 0.0F;
 };
 
-// Seconds since the moment began and since the crack, and when in the moment the two land.
+// Seconds since the moment began and since the crack, when in the moment the two land, and whether
+// the ledge is in parts.
 struct LedgeTimes {
   float moment = 0.0F;
   float crack = 0.0F;
   float lands = 0.0F;
+  bool broken = false;
 };
 
 // The ledge of the Great Canyon that gives way under the player and the partner, by real time: it
@@ -58,8 +60,10 @@ public:
 
   [[nodiscard]] bool active() const { return moment_.has_value(); }
   // Whether the ledge is in parts by now.
-  [[nodiscard]] bool broken() const { return broken_; }
+  [[nodiscard]] bool broken() const { return times_.broken; }
   [[nodiscard]] LedgePartMove part(std::size_t part) const;
+  // Where the floor is, while the two come down to it.
+  [[nodiscard]] std::optional<float> landingFloor() const;
   // How far the picture is moved, in background pixels.
   [[nodiscard]] glm::vec2 shake() const;
   [[nodiscard]] LedgeRubble& rubble() { return rubble_; }
@@ -73,7 +77,6 @@ private:
   std::optional<session::LedgeMoment> moment_;
   LedgePlace place_;
   std::vector<glm::vec3> feet_;
-  bool broken_ = false;
   LedgeTimes times_;
 };
 

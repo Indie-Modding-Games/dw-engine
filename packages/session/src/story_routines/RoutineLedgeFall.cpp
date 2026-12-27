@@ -23,14 +23,14 @@ void moveFallers(game::story::ScriptMotion& motion, LedgeMoment moment) {
       motion.slides().fall(faller, LedgeDepth, LedgePull);
     } else if (moment == LedgeMoment::Land ||
                (moment == LedgeMoment::LandAlone && faller == game::story::PlayerScriptId)) {
-      motion.slides().fallFrom(faller, LedgeLandingHeight, LedgePull);
+      motion.slides().fallFrom(faller, LedgeLandingHeight, LedgeLandingPull);
     }
   }
 }
 
 float secondsOf(LedgeMoment moment) {
   const bool lands = moment == LedgeMoment::Land || moment == LedgeMoment::LandAlone;
-  return lands ? std::sqrt(2.0F * LedgeLandingHeight / LedgePull) : 0.0F;
+  return lands ? std::sqrt(2.0F * LedgeLandingHeight / LedgeLandingPull) : 0.0F;
 }
 
 } // namespace

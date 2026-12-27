@@ -25,12 +25,14 @@ public:
   [[nodiscard]] glm::vec2 shake() const { return fall_.shake(); }
 
 private:
+  void showShadows();
   void showParts();
   void showStones();
 
   FieldFeature* scene_;
   LedgeFall fall_;
   bool stonesShown_ = false;
+  bool shadowsBelow_ = false;
 };
 
 } // namespace dwe::app

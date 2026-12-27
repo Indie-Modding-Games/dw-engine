@@ -4,6 +4,7 @@
 #include <array>
 #include <cmath>
 #include <cstddef>
+#include <optional>
 
 #include "story/props/LedgeFall.hpp"
 
@@ -84,6 +85,7 @@ TEST_CASE("the two land in dust, once, and the scene is over") {
   constexpr std::array<glm::vec3, 2> Feet{{{0.0F, 0.0F, 0.0F}, {300.0F, 0.0F, 0.0F}}};
   LedgeFall fall{1};
   fall.land(0.5F, Feet);
+  CHECK(fall.landingFloor() == std::optional{0.0F});
   run(fall, 0.4F);
   CHECK(fall.rubble().takeDust().empty());
   CHECK(fall.shake() == glm::vec2{0.0F});

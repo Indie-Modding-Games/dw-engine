@@ -15,8 +15,8 @@ using session::LedgeMoment;
 constexpr float CrackAt = 0.7F;
 constexpr std::array<float, LedgeParts> LooseAfter{0.0F, 0.12F, 0.22F};
 // How far a cracked part leans before it goes, and how it turns and slides on its way down.
-constexpr float LeanTime = 0.35F;
-constexpr std::array<float, LedgeParts> Lean{-0.045F, -0.03F, 0.0F};
+constexpr float LeanTime = 0.6F;
+constexpr std::array<float, LedgeParts> Lean{-0.06F, -0.04F, 0.0F};
 constexpr std::array<float, LedgeParts> TurnPull{-0.75F, 1.1F, -1.4F};
 constexpr std::array<float, LedgeParts> Across{-14.0F, -26.0F, -10.0F};
 // The tremor and the jolts, in background pixels, and how fast a jolt fades.
@@ -31,7 +31,7 @@ constexpr float CameraTime = 0.7F;
 // Between two puffs of a trembling ledge, and between two of the cloud it leaves.
 constexpr float TremblePuffs = 0.11F;
 constexpr float FallPuffs = 0.045F;
-constexpr float CloudTime = 0.8F;
+constexpr float CloudTime = 1.0F;
 constexpr float LandScene = 1.2F;
 constexpr int LandingPuffs = 9;
 constexpr float CanyonFloor = -6000.0F;
@@ -68,7 +68,7 @@ void LedgeFall::fall() {
   if (!moment_) {
     return;
   }
-  if (!std::exchange(broken_, true)) {
+  if (!std::exchange(times_.broken, true)) {
     times_.crack = 0.0F;
   }
   moment_ = LedgeMoment::Break;
@@ -87,7 +87,6 @@ void LedgeFall::land(float seconds, std::span<const glm::vec3> feet) {
 
 void LedgeFall::clear() {
   moment_.reset();
-  broken_ = false;
   times_ = {};
   feet_.clear();
   rubble_.clear(CanyonFloor);
@@ -99,7 +98,7 @@ void LedgeFall::advance(float seconds) {
   }
   const float before = times_.moment;
   times_.moment += seconds;
-  if (broken_) {
+  if (times_.broken) {
     times_.crack += seconds;
   }
   rubble_.advance(seconds);
@@ -117,8 +116,8 @@ void LedgeFall::advanceTremble(float before) {
     rubble_.puff(place_.crack.at(rubble_.pick(4)), 70.0F, 0.5F);
     rubble_.throwStones(place_.rim, 1, 0.0F);
   }
-  if (!broken_ && times_.moment >= CrackAt) {
-    broken_ = true;
+  if (!times_.broken && times_.moment >= CrackAt) {
+    times_.broken = true;
     times_.crack = times_.moment - CrackAt;
     for (const glm::vec3 at : place_.crack) {
       rubble_.puff(at, 60.0F, 1.1F);
@@ -134,7 +133,7 @@ void LedgeFall::advanceFall(float before) {
   for (int left = timesBetween(before, times_.moment, FallPuffs); left > 0; --left) {
     const auto part = rubble_.pick(2);
     rubble_.puff(place_.parts.at(part) - glm::vec3{0.0F, rubble_.roll(0.0F, 420.0F), 0.0F}, 330.0F,
-                 rubble_.roll(1.0F, 1.7F));
+                 rubble_.roll(1.5F, 2.6F));
   }
 }
 
@@ -142,7 +141,7 @@ void LedgeFall::advanceLanding(float before) {
   if (before < times_.lands && times_.moment >= times_.lands) {
     for (const glm::vec3 feet : feet_) {
       for (int i = 0; i < LandingPuffs; ++i) {
-        rubble_.puff(feet, 210.0F, rubble_.roll(0.7F, 1.2F));
+        rubble_.puff(feet, 210.0F, rubble_.roll(1.0F, 1.8F));
       }
     }
     rubble_.throwStones(feet_, 7, 650.0F);
@@ -153,7 +152,7 @@ void LedgeFall::advanceLanding(float before) {
 }
 
 LedgePartMove LedgeFall::part(std::size_t part) const {
-  if (!broken_) {
+  if (!times_.broken) {
     return {};
   }
   const float lean = Lean.at(part) * glm::smoothstep(0.0F, LeanTime, times_.crack);
@@ -165,11 +164,17 @@ LedgePartMove LedgeFall::part(std::size_t part) const {
           .across = Across.at(part) * loose};
 }
 
+std::optional<float> LedgeFall::landingFloor() const {
+  const bool lands =
+      moment_ && (*moment_ == LedgeMoment::Land || *moment_ == LedgeMoment::LandAlone);
+  return lands && !feet_.empty() ? std::optional{feet_.front().y} : std::nullopt;
+}
+
 glm::vec2 LedgeFall::shake() const {
   if (!moment_) {
     return glm::vec2{0.0F};
   }
-  glm::vec2 moved{0.0F, joltAt(times_.crack, broken_ ? CrackJolt : 0.0F)};
+  glm::vec2 moved{0.0F, joltAt(times_.crack, times_.broken ? CrackJolt : 0.0F)};
   switch (*moment_) {
   case LedgeMoment::Tremble:
     moved += tremorAt(times_.moment) * (Tremor * glm::smoothstep(0.0F, CrackAt, times_.moment));

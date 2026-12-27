@@ -16,6 +16,10 @@ struct ShadowCaster {
   float radius = 0.0F;
 };
 
+// The same one as its shadow falls on the floor below: right under it, and smaller the higher it
+// is.
+[[nodiscard]] ShadowCaster casterOver(const ShadowCaster& caster, float floor);
+
 // The round spot the shadows are drawn with: a billboard texture (MapBillboards::addTexture,
 // ETCDAT/SPOT256.TIM) and its rectangle in texels.
 struct ShadowSpot {

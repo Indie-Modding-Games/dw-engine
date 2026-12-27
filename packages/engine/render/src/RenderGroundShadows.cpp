@@ -16,8 +16,19 @@ constexpr float SunShadowTuck = 0.5F;
 // the original's grass, seven tenths of it by day and more at night.
 constexpr float PictureShadowGain = 2.0F;
 constexpr float PictureNightShadowGain = 3.0F;
+// How high above the floor a shadow is half its size.
+constexpr float HalfShadowHeight = 1500.0F;
 
 } // namespace
+
+ShadowCaster casterOver(const ShadowCaster& caster, float floor) {
+  const float above = caster.feet.y - floor;
+  if (above <= 0.0F) {
+    return caster;
+  }
+  return {.feet = {caster.feet.x, floor, caster.feet.z},
+          .radius = caster.radius * HalfShadowHeight / (HalfShadowHeight + above)};
+}
 
 MapBillboard roundShadow(const ShadowCaster& caster, const ShadowSpot& spot) {
   return {.centre = caster.feet,
