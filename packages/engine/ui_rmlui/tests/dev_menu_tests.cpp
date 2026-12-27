@@ -31,6 +31,7 @@ constexpr std::array<std::string_view, 5> DevMenuSkins{"original", "ribbon", "mo
                                                        "devvago"};
 constexpr int Sections = 7;
 constexpr int TimeSection = 1;
+constexpr int ItemsSection = 2;
 constexpr int SpeciesSection = 4;
 constexpr int SettingsSection = 6;
 constexpr int Settled = 20;
@@ -243,6 +244,36 @@ TEST_CASE("the developer menu's lists run their entry and show what the filter l
   CHECK(screen.ui->elementText(Menu, "cell-2-name") == "form_40");
   CHECK(screen.ui->elementShown(Menu, "cell-6"));
   CHECK_FALSE(screen.ui->elementShown(Menu, "cell-7"));
+}
+
+TEST_CASE("the developer menu's search ends with Enter and stays shut") {
+  Screen screen{Menu};
+  publishGame(*screen.ui);
+  screen.ui->setSetting("dev_menu.filtering", false);
+  show(screen);
+  enterSection(screen, ItemsSection);
+  const auto filterWords = [&screen] {
+    std::vector<std::string> words;
+    for (const UiCommand& command : screen.ui->takeCommands()) {
+      if (command.name == "dev_menu_filter") {
+        words.push_back(std::get<std::string>(command.value));
+      }
+    }
+    return words;
+  };
+  clickOn(screen, "search");
+  CHECK(filterWords() == std::vector<std::string>{"open"});
+  screen.ui->setSetting("dev_menu.filtering", true);
+  screen.frames();
+  // The game takes the Enter as the text's end before the menu gets the same key as its confirm.
+  screen.ui->setSetting("dev_menu.filtering", false);
+  screen.press(input::keys::Return);
+  screen.frames();
+  CHECK(filterWords().empty());
+  screen.frames(Settled);
+  screen.press(input::keys::Return);
+  screen.frames();
+  CHECK(filterWords() == std::vector<std::string>{"open"});
 }
 
 TEST_CASE("the evolve list marks the copies of a name as the game says, in every language") {
