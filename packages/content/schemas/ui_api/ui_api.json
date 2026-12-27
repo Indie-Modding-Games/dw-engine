@@ -677,7 +677,7 @@
     "dialog": [
       {"name": "dialog.revision", "kind": "setting", "value": "number", "summary": "Goes up each time the dialog below changes."},
       {"name": "dialog.text", "kind": "setting", "value": "text", "summary": "The text key of what the dialog says."},
-      {"name": "dialog.file", "kind": "setting", "value": "text", "summary": "The save file it talks about, or empty."},
+      {"name": "dialog.file", "kind": "setting", "value": "text", "summary": "The save file it talks about and, when a game did not start, why, or empty."},
       {"name": "dialog.question", "kind": "setting", "value": "boolean", "summary": "Whether it is a question (yes or no); otherwise a notice (accept)."},
       {"name": "dialog.start_on_yes", "kind": "setting", "value": "boolean", "summary": "Whether the question starts on yes, like the original's new game one."},
       {"name": "dialog.at_title", "kind": "setting", "value": "boolean", "summary": "Whether the title screen shows it."},

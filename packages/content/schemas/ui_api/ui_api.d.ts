@@ -769,7 +769,7 @@ export interface Settings {
   "dialog.revision": number;
   /** The text key of what the dialog says. */
   "dialog.text": string;
-  /** The save file it talks about, or empty. */
+  /** The save file it talks about and, when a game did not start, why, or empty. */
   "dialog.file": string;
   /** Whether it is a question (yes or no); otherwise a notice (accept). */
   "dialog.question": boolean;

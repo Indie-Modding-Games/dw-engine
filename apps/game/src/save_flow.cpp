@@ -6,9 +6,11 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstddef>
 #include <format>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -35,6 +37,25 @@ std::string_view stateName(SlotInfo::State state) {
     break;
   }
   return "saved";
+}
+
+// The file a notice is about and what went wrong, in the two or three lines its panel has.
+std::string withCause(std::string file, std::string_view cause) {
+  constexpr std::size_t Longest = 160;
+  if (cause.empty()) {
+    return file;
+  }
+  std::string text = file.empty() ? std::string{cause} : std::format("{}: {}", file, cause);
+  if (text.size() > Longest) {
+    std::size_t end = Longest;
+    // Never cuts a character of several bytes in two.
+    while (end > 0 && (static_cast<unsigned char>(text[end]) & 0xC0U) == 0x80U) {
+      --end;
+    }
+    text.resize(end);
+    text += "...";
+  }
+  return text;
 }
 
 // Whether a list shows a slot: a new game is started only in an empty manual slot; any other slot
@@ -269,19 +290,23 @@ std::optional<SaveDialog> SaveFlow::answerErase(bool yes) {
   return std::nullopt;
 }
 
-SaveDialog SaveFlow::startFailed(const PlayStart& start, bool saveFailed) {
+SaveDialog SaveFlow::startFailed(const PlayStart& start, bool saveFailed, std::string_view cause) {
   if (saveFailed && start.saveTo) {
     return {.text = "save.failed",
-            .file = game::save::slotFileName(*start.saveTo),
+            .file = withCause(game::save::slotFileName(*start.saveTo), cause),
             .question = false,
             .startOnYes = false};
   }
   if (!start.load) {
-    return {.text = "save.start_failed", .file = {}, .question = false, .startOnYes = false};
+    return {.text = "save.start_failed",
+            .file = withCause({}, cause),
+            .question = false,
+            .startOnYes = false};
   }
   return {.text = "save.load_failed",
-          .file = start.backup ? game::save::slotBackupName(*start.load)
-                               : game::save::slotFileName(*start.load),
+          .file = withCause(start.backup ? game::save::slotBackupName(*start.load)
+                                         : game::save::slotFileName(*start.load),
+                            cause),
           .question = false,
           .startOnYes = false};
 }

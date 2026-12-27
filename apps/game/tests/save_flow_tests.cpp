@@ -220,25 +220,39 @@ TEST_CASE("a damaged save with no backup is only a notice") {
   CHECK_FALSE(flow.answer(true).has_value());
 }
 
-TEST_CASE("a game that did not start says whether the start or the save failed, and the file") {
+TEST_CASE("a game that did not start says whether the start or the save failed, the file and why") {
   const PlayStart inFirst{
       .load = std::nullopt, .backup = false, .saveTo = FlowSlot1, .choice = std::nullopt};
-  CHECK(SaveFlow::startFailed(inFirst, true) ==
-        SaveDialog{
-            .text = "save.failed", .file = "slot_01.yaml", .question = false, .startOnYes = false});
-  CHECK(
-      SaveFlow::startFailed(inFirst, false) ==
-      SaveDialog{.text = "save.start_failed", .file = {}, .question = false, .startOnYes = false});
-  CHECK(SaveFlow::startFailed({}, false).text == "save.start_failed");
+  CHECK(SaveFlow::startFailed(inFirst, true, "disk full") ==
+        SaveDialog{.text = "save.failed",
+                   .file = "slot_01.yaml: disk full",
+                   .question = false,
+                   .startOnYes = false});
+  CHECK(SaveFlow::startFailed(inFirst, false, "map 1: no floor") ==
+        SaveDialog{.text = "save.start_failed",
+                   .file = "map 1: no floor",
+                   .question = false,
+                   .startOnYes = false});
+  CHECK(SaveFlow::startFailed(inFirst, false, {}).file.empty());
+  CHECK(SaveFlow::startFailed({}, false, "map 1").text == "save.start_failed");
   CHECK(SaveFlow::startFailed(
-            {.load = Slot3, .backup = true, .saveTo = std::nullopt, .choice = std::nullopt}, false)
+            {.load = Slot3, .backup = true, .saveTo = std::nullopt, .choice = std::nullopt}, false,
+            {})
             .file == "slot_03.yaml.bak");
   CHECK(SaveFlow::startFailed(
             {.load = Autosave1, .backup = false, .saveTo = std::nullopt, .choice = std::nullopt},
-            false) == SaveDialog{.text = "save.load_failed",
-                                 .file = "autosave_01.yaml",
-                                 .question = false,
-                                 .startOnYes = false});
+            false, "line 3") == SaveDialog{.text = "save.load_failed",
+                                           .file = "autosave_01.yaml: line 3",
+                                           .question = false,
+                                           .startOnYes = false});
+}
+
+TEST_CASE("a long cause is cut to what the notice holds, between two characters") {
+  const std::string plain(200, 'a');
+  CHECK(SaveFlow::startFailed({}, false, plain).file == std::string(160, 'a') + "...");
+  // The 160th byte is the second one of an accented letter.
+  const std::string accented = std::string(159, 'a') + "\u00e9" + std::string(40, 'a');
+  CHECK(SaveFlow::startFailed({}, false, accented).file == std::string(159, 'a') + "...");
 }
 
 TEST_CASE("continue starts on the newest save and loads a slot at once, old autosaves apart") {

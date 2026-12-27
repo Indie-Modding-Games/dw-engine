@@ -50,8 +50,8 @@ public:
   [[nodiscard]] std::optional<PlayStart> takeStart();
   // Tells the player a chosen game did not start, or could not be saved to its slot, and goes back
   // to where it was chosen.
-  void startFailed(const PlayStart& start, bool saveFailed) {
-    slots_.startFailed(start, saveFailed);
+  void startFailed(const PlayStart& start, bool saveFailed, std::string_view cause) {
+    slots_.startFailed(start, saveFailed, cause);
   }
 
   [[nodiscard]] TitleMenu& menu() { return menu_; }
