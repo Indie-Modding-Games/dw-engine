@@ -456,6 +456,7 @@ help.save_notice: "Eine kleine Figur und „Speichern“ in einer Ecke, während
 help.need_bubble_stack: "Die Blase deines Partners zeigt bis zu fünf Bedürfnisse zugleich, das dringendste zuerst."
 help.need_bubble_style: "Wie die Blase über deinem Partner seine Bedürfnisse zeigt. Klassisch behält die Blase jedes Looks; die anderen sehen überall gleich aus."
 help.card_motion: "Wie sich die Karten im Duell bewegen. Schnell halbiert die Zeit; Aus zeigt jede Änderung sofort."
+help.card_motion_still: "Weniger Bewegung ist an: Die Karten bewegen sich nicht, jede Änderung erscheint sofort."
 help.care_menu: "{key} listet, was dein Partner gerade braucht, das Dringendste zuerst; wähle eine Zeile, um dich darum zu kümmern. Ein Hinweis erscheint, wenn etwas dringend ist."
 help.care_bubbles: "Die Blase deines Partners warnt auch vor wenig LP oder MP (unter 30 %) und davor, wann ein Tadel zählen würde."
 help.sprint: "Halte beim Rennen {key}, um etwa 40 % schneller zu sein."

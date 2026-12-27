@@ -3,7 +3,7 @@
 // A name keeps its placeholders: <n> is a whole number, <id> an identifier.
 
 /** The hash of the contract the ids belong to; a UI built for another hash must not start. */
-export type ContractHash = 0x1D37AD59;
+export type ContractHash = 0x58546359;
 
 /** The values the game publishes, read by name. */
 export interface Settings {
@@ -7085,6 +7085,7 @@ export interface EntryIds {
   "card_duel/Option/card_motion": 2308;
   "card_duel_hub/Setting/card_duel_hub.new": 2309;
   "card_duel/Command/card_sound": 2310;
+  "card_duel/Option/reduced_motion": 2311;
 }
 
 /** The index of every screen (contract.ids), by which a backend is told what to show. */

@@ -46,6 +46,19 @@ TEST_CASE("the description panel says what the focused row does, tagged improvem
   CHECK_FALSE(screen.ui->elementText(Menu, "option-help").empty());
 }
 
+TEST_CASE("Reduce motion holds the card animations' row at off and says so") {
+  Screen screen{"pause_menu", "en"};
+  screen.ui->setSetting("card_motion", std::string{"fast"});
+  openOnOptions(screen);
+  showTab(screen, "interface");
+  focusRow(screen, "card-motion");
+  CHECK_FALSE(screen.ui->elementHasClass(Menu, "card-motion", "locked"));
+  CHECK(screen.ui->elementText(Menu, "option-help").contains("Fast takes half"));
+  screen.ui->setSetting("reduced_motion", true);
+  CHECK(screen.ui->elementHasClass(Menu, "card-motion", "locked"));
+  CHECK(screen.ui->elementText(Menu, "option-help").contains("Reduce motion is on"));
+}
+
 TEST_CASE("every row's description stays inside its panel, in every skin and both languages") {
   // The tester's report: in the original look a third line of some descriptions ran into the
   // separator and the Reset/Back row under the panel.

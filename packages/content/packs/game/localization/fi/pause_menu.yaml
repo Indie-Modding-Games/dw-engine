@@ -367,6 +367,7 @@ help.save_notice: "Pieni hahmo ja \"Tallennetaan\" nurkassa, kun peli tallentaa.
 help.need_bubble_stack: "Kumppanisi kupla näyttää jopa viisi tarvetta kerralla, kiireellisin ensin."
 help.need_bubble_style: "Miten kumppanisi yllä oleva kupla näyttää sen tarpeet. Klassinen pitää kunkin ulkoasun oman kuplan; muut näyttävät kaikissa samalta."
 help.card_motion: "Miten kortit liikkuvat kaksintaistelussa. Nopeat vievät puolet ajasta; Pois näyttää muutokset heti."
+help.card_motion_still: "Vähennä liikettä on päällä: kortit eivät liiku, ja muutokset näkyvät heti."
 help.care_menu: "{key} näyttää, mitä kumppanisi tarvitsee nyt, kiireellisin ensin; valitse rivi hoitaaksesi sen. Merkki näkyy, kun jokin on kiireellistä."
 help.care_bubbles: "Kumppanisi kupla varoittaa myös vähäisestä HP:sta tai MP:stä (alle 30 %) ja hetkestä, jolloin toruminen tehoaisi."
 help.sprint: "Pidä {key} pohjassa juostessa liikkuaksesi noin 40 % nopeammin."

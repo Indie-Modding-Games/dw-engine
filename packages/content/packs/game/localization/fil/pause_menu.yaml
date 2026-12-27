@@ -367,6 +367,7 @@ help.save_notice: "Isang maliit na figure at \"Nagse-save\" sa sulok habang nags
 help.need_bubble_stack: "Hanggang limang pangangailangan nang sabay ang ipinapakita ng bubble ng partner mo, una ang pinakamabilis makapinsala."
 help.need_bubble_style: "Kung paano ipinapakita ng bubble sa itaas ng partner mo ang mga pangangailangan nito. Pinapanatili ng Klasiko ang sariling bubble ng bawat skin; pareho ang iba sa lahat."
 help.card_motion: "Kung paano gumagalaw ang mga card sa duelo. Kalahating oras lang ang Mabilis; sa Wala, agad na lumalabas ang bawat pagbabago."
+help.card_motion_still: "Naka-on ang Bawasan ang galaw: hindi gumagalaw ang mga card at agad na lumalabas ang bawat pagbabago."
 help.care_menu: "Inililista ng {key} ang kailangan ng partner mo ngayon, una ang pinakaagaran; pumili ng row para asikasuhin ito. May badge kapag may agaran."
 help.care_bubbles: "Nagbababala rin ang bubble ng partner mo kapag mababa ang HP o MP (mas mababa sa 30%) at kapag may bisa ang pagsaway."
 help.sprint: "Pindutin nang matagal ang {key} habang tumatakbo para mga 40% na mas mabilis."

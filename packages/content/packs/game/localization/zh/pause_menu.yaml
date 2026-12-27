@@ -393,6 +393,7 @@ help.save_notice: "保存游戏时，角落里会出现一个小人和“保存�
 help.need_bubble_stack: "伙伴的气泡最多同时显示五个需求，最快会伤害它的排在最前面。"
 help.need_bubble_style: "伙伴头上的气泡如何显示需求。经典保留各皮肤自己的气泡；其他样式在所有皮肤中都一样。"
 help.card_motion: "决斗中卡牌的移动方式。快速只用一半时间；关闭则立即显示每个变化。"
+help.card_motion_still: "已开启“减少动态效果”：卡牌不会移动，每个变化立即显示。"
 help.care_menu: "{key} 按紧急程度列出伙伴现在的需求；选择一行即可照顾。有紧急情况时会显示标记。"
 help.care_bubbles: "伙伴的气泡还会提示 HP 或 MP 过低（低于 30%），以及此刻责备会有效。"
 help.sprint: "奔跑时按住 {key}，移动速度提高约 40%。"

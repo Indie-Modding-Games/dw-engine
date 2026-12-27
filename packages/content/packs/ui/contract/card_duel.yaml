@@ -549,6 +549,10 @@ entries:
     name: "card_motion"
     value: Text
     summary: "How the cards move on the table: normal, fast (half the time) or off (each change at once)."
+  - kind: Option
+    name: "reduced_motion"
+    value: Boolean
+    summary: "The cards change at once, whatever card_motion says."
   - kind: Command
     name: "card_duel_action"
     value: Text

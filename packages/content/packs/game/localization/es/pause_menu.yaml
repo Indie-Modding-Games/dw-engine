@@ -461,6 +461,7 @@ help.save_notice: "Una figura pequeña y «Guardando» en una esquina mientras e
 help.need_bubble_stack: "La burbuja del compañero enseña hasta cinco necesidades a la vez, primero la que antes le hará daño."
 help.need_bubble_style: "Cómo enseña el globo sobre tu compañero sus necesidades. Clásico deja el globo de cada aspecto; los demás se ven igual en todos."
 help.card_motion: "Cómo se mueven las cartas en un duelo. Rápidas tardan la mitad; con No, cada cambio se ve de golpe."
+help.card_motion_still: "Reducir movimiento está activado: las cartas no se mueven y cada cambio se ve de golpe."
 help.care_menu: "{key} lista lo que necesita tu compañero ahora, lo más urgente primero; elige una fila para atenderlo. Un aviso aparece cuando algo es urgente."
 help.care_bubbles: "La burbuja del compañero también avisa de PV o PM bajos (menos del 30%) y de cuándo una regañina contaría."
 help.sprint: "Mantén {key} mientras corres para moverte un 40% más rápido."

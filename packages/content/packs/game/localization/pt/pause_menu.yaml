@@ -387,6 +387,7 @@ help.save_notice: "Uma figurinha e \"Salvando\" num canto enquanto o jogo salva.
 help.need_bubble_stack: "O balão do seu parceiro mostra até cinco necessidades de uma vez, primeiro a que vai prejudicá-lo antes."
 help.need_bubble_style: "Como o balão sobre seu parceiro mostra as necessidades dele. Clássico mantém o balão de cada visual; os outros ficam iguais em todos."
 help.card_motion: "Como as cartas se movem em um duelo. Rápidas levam metade do tempo; com Não, cada mudança aparece de uma vez."
+help.card_motion_still: "Reduzir movimento está ativado: as cartas não se movem e cada mudança aparece de uma vez."
 help.care_menu: "{key} lista o que seu parceiro precisa agora, o mais urgente primeiro; escolha uma linha para cuidar disso. Um aviso aparece quando algo é urgente."
 help.care_bubbles: "O balão do parceiro também avisa de PV ou PM baixos (menos de 30%) e de quando uma bronca contaria."
 help.sprint: "Segure {key} enquanto corre para andar cerca de 40% mais rápido."

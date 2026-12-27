@@ -458,6 +458,7 @@ help.save_notice: "Een klein figuurtje en \"Opslaan\" in een hoek terwijl het sp
 help.need_bubble_stack: "Het wolkje van je partner toont tot vijf behoeften tegelijk, die hem het snelst schaadt eerst."
 help.need_bubble_style: "Hoe de ballon boven je partner zijn behoeften toont. Klassiek houdt de ballon van elke look; de andere zien er overal hetzelfde uit."
 help.card_motion: "Hoe de kaarten bewegen in een duel. Snel duurt half zo lang; Uit toont elke verandering meteen."
+help.card_motion_still: "Minder beweging staat aan: de kaarten bewegen niet en elke verandering is meteen te zien."
 help.care_menu: "{key} toont wat je partner nu nodig heeft, het dringendste eerst; kies een regel om ervoor te zorgen. Een badge verschijnt als iets dringend is."
 help.care_bubbles: "Het wolkje van je partner waarschuwt ook bij lage HP of MP (onder 30%) en op een moment dat berispen zou tellen."
 help.sprint: "Houd {key} ingedrukt tijdens het rennen om ongeveer 40% sneller te gaan."

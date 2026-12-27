@@ -458,6 +458,7 @@ help.save_notice: "Mała figurka i napis „Zapisywanie” w rogu, gdy gra się 
 help.need_bubble_stack: "Dymek partnera pokazuje do pięciu potrzeb naraz, najpierw tę, która najszybciej mu zaszkodzi."
 help.need_bubble_style: "Jak dymek nad partnerem pokazuje jego potrzeby. Klasyczny zostawia dymek każdego wyglądu; pozostałe wyglądają wszędzie tak samo."
 help.card_motion: "Jak karty poruszają się w pojedynku. Szybkie trwają o połowę krócej; Wył. pokazuje każdą zmianę od razu."
+help.card_motion_still: "Opcja Mniej ruchu jest włączona: karty się nie poruszają, a każdą zmianę widać od razu."
 help.care_menu: "{key} pokazuje, czego partner teraz potrzebuje, od najpilniejszych; wybierz wiersz, by się tym zająć. Znaczek pojawia się, gdy coś jest pilne."
 help.care_bubbles: "Dymek partnera ostrzega też przed niskim HP lub MP (poniżej 30%) i przed chwilą, w której skarcenie by się liczyło."
 help.sprint: "Przytrzymaj {key} podczas biegu, by poruszać się o około 40% szybciej."

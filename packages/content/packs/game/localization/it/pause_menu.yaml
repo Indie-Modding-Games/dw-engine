@@ -458,6 +458,7 @@ help.save_notice: "Una piccola figura e \"Salvataggio\" in un angolo mentre il g
 help.need_bubble_stack: "Il fumetto del partner mostra fino a cinque bisogni insieme, per primo quello che lo danneggerebbe prima."
 help.need_bubble_style: "Come il fumetto sopra il tuo partner mostra i suoi bisogni. Classico tiene il fumetto di ogni aspetto; gli altri sono uguali ovunque."
 help.card_motion: "Come si muovono le carte in un duello. Veloci dura la metà; con No ogni cambio si vede subito."
+help.card_motion_still: "Riduci movimento è attivo: le carte non si muovono e ogni cambio si vede subito."
 help.care_menu: "{key} elenca ciò di cui il partner ha bisogno, prima il più urgente; scegli una riga per occupartene. Un'icona avvisa se qualcosa è urgente."
 help.care_bubbles: "Il fumetto del partner avvisa anche di HP o MP bassi (sotto il 30%) e di quando una sgridata servirebbe."
 help.sprint: "Tieni {key} mentre corri per muoverti circa il 40% più veloce."

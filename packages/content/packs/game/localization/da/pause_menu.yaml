@@ -367,6 +367,7 @@ help.save_notice: "En lille figur og »Gemmer« i et hjørne, mens spillet gemme
 help.need_bubble_stack: "Din partners boble viser op til fem behov på én gang, det der skader den først, øverst."
 help.need_bubble_style: "Hvordan boblen over din partner viser dens behov. Klassisk beholder hvert udseendes egen boble; de andre ser ens ud overalt."
 help.card_motion: "Hvordan kortene bevæger sig i en duel. Hurtige tager halvt så lang tid; Fra viser hver ændring med det samme."
+help.card_motion_still: "Mindre bevægelse er slået til: kortene bevæger sig ikke, og hver ændring vises med det samme."
 help.care_menu: "{key} viser, hvad din partner har brug for nu, det mest presserende først; vælg en række for at tage dig af det. Et mærke vises, når noget haster."
 help.care_bubbles: "Din partners boble advarer også om lav HP eller MP (under 30%) og om et øjeblik, hvor en skældud vil tælle."
 help.sprint: "Hold {key}, mens du løber, for at bevæge dig cirka 40% hurtigere."

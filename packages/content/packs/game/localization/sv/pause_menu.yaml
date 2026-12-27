@@ -367,6 +367,7 @@ help.save_notice: "En liten figur och ”Sparar” i ett hörn medan spelet spar
 help.need_bubble_stack: "Din partners bubbla visar upp till fem behov samtidigt, det som skadar den snabbast först."
 help.need_bubble_style: "Hur bubblan över din partner visar dess behov. Klassisk behåller varje utseendes egen bubbla; de andra ser likadana ut överallt."
 help.card_motion: "Hur korten rör sig i en duell. Snabba tar halva tiden; Av visar varje ändring direkt."
+help.card_motion_still: "Mindre rörelse är på: korten rör sig inte och varje ändring syns direkt."
 help.care_menu: "{key} listar vad din partner behöver nu, det mest brådskande först; välj en rad för att ta hand om det. Ett märke visas när något är brådskande."
 help.care_bubbles: "Din partners bubbla varnar också för lite HP eller MP (under 30%) och för ett läge när en utskällning skulle hjälpa."
 help.sprint: "Håll in {key} medan du springer för att röra dig cirka 40% snabbare."
