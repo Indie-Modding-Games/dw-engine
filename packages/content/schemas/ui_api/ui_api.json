@@ -2162,6 +2162,7 @@
       {"name": "card_duel.lesson.portrait", "kind": "setting", "value": "text", "summary": "The teacher's portrait; empty when the pack has none."},
       {"name": "card_motion", "kind": "option", "value": "text", "summary": "How the cards move on the table: normal, fast (half the time) or off (each change at once)."},
       {"name": "reduced_motion", "kind": "option", "value": "boolean", "summary": "The cards change at once, whatever card_motion says."},
+      {"name": "card_duel.fingers", "kind": "report", "value": "text", "summary": "`own` when the table has every button a finger needs, the way back too: the touch controls hide over it."},
       {"name": "card_duel_action", "kind": "command", "value": "text", "summary": "What the player asks for: up, down, left, right, confirm, cancel, menu, view, next, charge, redraw, deck, yes, no, card:<slot>, attack:<slot>, entry:<n> or look:<zone>:<side>; the game moves the duel. A UI that draws How to play sends guide_ready as a duel shows: the menu then has its entry, and it opens over a first duel."},
       {"name": "card_sound", "kind": "command", "value": "text", "summary": "A card moves: the game plays the sound of that name (duel/sounds), quieter than the table's music. An empty name only gets them ready, for a screen of cards that has just opened."}
     ],
