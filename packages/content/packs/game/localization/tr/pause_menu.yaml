@@ -38,7 +38,7 @@ minimap_mode: "Mini haritayı göster"
 # The round minimap (an engine improvement): shown or not, with either look.
 minimap_mode.on: "Evet"
 minimap_mode.off: "Hayır"
-# Enemies on the minimap (an engine improvement): a red dot for each character on the map that can start a battle (on
+# Enemies on the minimap (an engine improvement): a red mark with horns for each character on the map that can start a battle (on
 # by default; off, the minimap shows only the player and the partner).
 minimap_enemies: "Mini haritada düşmanlar"
 # Items on the minimap (an engine improvement): a green diamond for each item lying on the map's ground (on by default;
@@ -451,7 +451,7 @@ help.text_font: "Metinleri orijinalin yazı tipiyle yazar."
 help.original_font: "Yeni: orantılı bir piksel yazı tipi. Klasik: orijinal oyunun harfleri."
 help.translated_signs: "Haritalara boyanmış tabelalar senin dilinde okunur."
 help.minimap: "Sağ üstte haritanın adı, gün ve saatle birlikte yuvarlak mini harita."
-help.minimap_enemies: "Savaş başlatabilecek her düşman için mini haritada kırmızı bir nokta."
+help.minimap_enemies: "Savaş başlatabilecek her düşman için mini haritada boynuzlu kırmızı bir işaret."
 help.minimap_items: "Yerde alınmayı bekleyen her eşya için mini haritada yeşil bir elmas."
 help.digital_time: "Oyun saati, saatin altında rakamlarla (HH:MM)."
 help.save_notice: "Oyun kaydederken bir köşede küçük bir figür ve \"Kaydediliyor\"."

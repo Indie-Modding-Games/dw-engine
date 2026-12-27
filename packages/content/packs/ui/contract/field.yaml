@@ -13,9 +13,9 @@ entries:
   - kind: Query
     name: "field.minimap"
     value: Table
-    fields: [shown:bool, covered:bool, size:text]
+    fields: [shown:bool, covered:bool, size:text, exit?:key]
     signature: "(): table"
-    summary: "The minimap: shown (the option and the field allow it), covered (a window covers it) and size."
+    summary: "The minimap: shown (the option and the field allow it), covered (a window covers it), size and exit (the text key of the place the way out beside the player leads to, once they have been there; nil otherwise)."
   - kind: Query
     name: "field.panels_shown"
     value: Boolean
@@ -44,8 +44,8 @@ entries:
     summary: "The map name shown changed."
   - kind: Event
     name: "field.minimap"
-    source: "hud.minimap_allowed hud.minimap_covered battle.active"
-    summary: "Whether the minimap can be seen, or whether something covers it, changed."
+    source: "hud.minimap_allowed hud.minimap_covered hud.minimap_exit battle.active"
+    summary: "Whether the minimap can be seen, whether something covers it, or the way out beside the player, changed."
   - kind: Query
     name: "field.dangers"
     value: Table

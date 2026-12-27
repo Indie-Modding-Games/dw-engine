@@ -38,7 +38,7 @@ minimap_mode: "Mostrar minimapa"
 # The round minimap (an engine improvement): shown or not, with either look.
 minimap_mode.on: "Sí"
 minimap_mode.off: "No"
-# Enemies on the minimap (an engine improvement): a red dot for each character on the map that can start a battle (on
+# Enemies on the minimap (an engine improvement): a red mark with horns for each character on the map that can start a battle (on
 # by default; off, the minimap shows only the player and the partner).
 minimap_enemies: "Enemics al minimapa"
 # Items on the minimap (an engine improvement): a green diamond for each item lying on the map's ground (on by default;
@@ -451,7 +451,7 @@ help.text_font: "Escriu els textos amb la lletra de l'original."
 help.original_font: "Nova: una lletra de píxels proporcional. Clàssica: les lletres del joc original."
 help.translated_signs: "Els rètols pintats als mapes es llegeixen en el teu idioma."
 help.minimap: "El minimapa rodó a dalt a la dreta, amb el nom del mapa, el dia i l'hora."
-help.minimap_enemies: "Un punt vermell al minimapa per cada enemic que pot començar un combat."
+help.minimap_enemies: "Una marca vermella amb banyes al minimapa per cada enemic que pot començar un combat."
 help.minimap_items: "Un rombe verd al minimapa per cada objecte que hi ha a terra per recollir."
 help.digital_time: "L'hora del joc en xifres (HH:MM) sota el rellotge."
 help.save_notice: "Una figureta i «Desant» en un racó mentre el joc desa."

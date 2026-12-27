@@ -20,6 +20,9 @@ namespace dwe::app {
 namespace {
 
 constexpr std::string_view BattleOp = "start_battle";
+constexpr std::string_view RoutineOp = "call_routine";
+// The routines that open a shop: item, card, merit and service counters (script_menu.c).
+constexpr std::array<std::int64_t, 6> ShopRoutines{1, 2, 8, 14, 264, 267};
 // The orders after which the script does not go on to the next instruction: a jump, the end of
 // the section or of the script, a return from a call, a map change and a jump to another script.
 constexpr std::array<std::string_view, 6> StopOps{"jump_to",     "end_section", "end_script",
@@ -108,9 +111,11 @@ unsigned stateAfter(const core::YamlNode& instruction, std::string_view op, unsi
 
 using Labels = std::map<std::string, std::size_t, std::less<>>;
 
-// Whether the code from start reaches a battle (with marks, only while no story mark held it).
-bool reachesBattle(std::span<const core::YamlNode> code, const Labels& labels, std::size_t start,
-                   const std::optional<StoryFightMarks>& marks) {
+// Whether the code from start reaches an instruction `wanted` takes (with marks, only while no
+// story mark held it).
+template <typename Wanted>
+bool reaches(std::span<const core::YamlNode> code, const Labels& labels, std::size_t start,
+             const std::optional<StoryFightMarks>& marks, Wanted wanted) {
   struct Step {
     std::size_t index;
     unsigned state;
@@ -126,7 +131,7 @@ bool reachesBattle(std::span<const core::YamlNode> code, const Labels& labels, s
     seen[(step.index * WalkStates) + step.state] = true;
     const core::YamlNode& instruction = code[step.index];
     const std::string_view op = opOf(instruction);
-    if (op == BattleOp && (!marks || step.state == 0)) {
+    if ((!marks || step.state == 0) && wanted(instruction, op)) {
       return true;
     }
     const unsigned next = marks ? stateAfter(instruction, op, step.state, *marks) : 0;
@@ -144,16 +149,18 @@ bool reachesBattle(std::span<const core::YamlNode> code, const Labels& labels, s
   return false;
 }
 
-// The sections from whose first instruction a start_battle can be reached, following every jump,
-// branch, choice, switch and call; with `marks`, only along a path that leaves the battle wild.
-std::set<std::int32_t> sectionsReachingBattle(const core::YamlNode& listing,
-                                              const std::optional<StoryFightMarks>& marks) {
-  std::set<std::int32_t> fighting;
+// The sections from whose first instruction a wanted one can be reached, following every jump,
+// branch, choice, switch and call; with `marks`, only along a path without them.
+template <typename Wanted>
+std::set<std::int32_t> sectionsReaching(const core::YamlNode& listing,
+                                        const std::optional<StoryFightMarks>& marks,
+                                        Wanted wanted) {
+  std::set<std::int32_t> reaching;
   const core::YamlNode* instructions = listing.find("instructions");
   const core::YamlNode* sections = listing.find("sections");
   if (instructions == nullptr || !instructions->isSequence() || sections == nullptr ||
       !sections->isSequence()) {
-    return fighting;
+    return reaching;
   }
   const std::span<const core::YamlNode> code = instructions->items();
   Labels labels;
@@ -174,12 +181,15 @@ std::set<std::int32_t> sectionsReachingBattle(const core::YamlNode& listing,
     if (!sectionId || start == labels.end()) {
       continue;
     }
-    const bool fights = reachesBattle(code, labels, start->second, marks);
-    if (fights) {
-      fighting.insert(*sectionId);
+    if (reaches(code, labels, start->second, marks, wanted)) {
+      reaching.insert(*sectionId);
     }
   }
-  return fighting;
+  return reaching;
+}
+
+bool fights(const core::YamlNode& /*instruction*/, std::string_view op) {
+  return op == BattleOp;
 }
 
 std::optional<core::YamlNode> readListing(const assets::VirtualFileSystem& files,
@@ -208,12 +218,27 @@ std::optional<core::YamlNode> readListing(const assets::VirtualFileSystem& files
 } // namespace
 
 std::set<std::int32_t> fightingSections(const core::YamlNode& listing) {
-  return sectionsReachingBattle(listing, std::nullopt);
+  return sectionsReaching(listing, std::nullopt, fights);
+}
+
+std::set<std::int32_t> talkingSections(const core::YamlNode& listing) {
+  return sectionsReaching(listing, std::nullopt,
+                          [](const core::YamlNode& instruction, std::string_view /*op*/) {
+                            return instruction.find("text") != nullptr;
+                          });
+}
+
+std::set<std::int32_t> sellingSections(const core::YamlNode& listing) {
+  return sectionsReaching(
+      listing, std::nullopt, [](const core::YamlNode& instruction, std::string_view op) {
+        const std::optional<std::int64_t> routine = fieldNumber(instruction, "routine");
+        return op == RoutineOp && routine && std::ranges::contains(ShopRoutines, *routine);
+      });
 }
 
 std::set<std::int32_t> wildFightingSections(const core::YamlNode& listing,
                                             const StoryFightMarks& marks) {
-  return sectionsReachingBattle(listing, marks);
+  return sectionsReaching(listing, marks, fights);
 }
 
 std::vector<ui::MinimapMarker> minimapEnemies(bool shown, std::span<const assets::MapNpc> records,
@@ -241,28 +266,30 @@ void MinimapEnemyFinder::read(std::optional<std::uint16_t> script) {
     return;
   }
   read_ = script;
-  sections_.clear();
-  wildSections_.clear();
+  sections_ = {};
   if (!script) {
     return;
   }
-  const std::optional<core::YamlNode> listing = readListing(*files_, *script);
-  if (!listing) {
-    return;
+  if (const std::optional<core::YamlNode> listing = readListing(*files_, *script)) {
+    sections_ = {.fighting = fightingSections(*listing),
+                 .wild = wildFightingSections(*listing, marks_),
+                 .talking = talkingSections(*listing),
+                 .selling = sellingSections(*listing)};
   }
-  sections_ = fightingSections(*listing);
-  wildSections_ = wildFightingSections(*listing, marks_);
 }
 
-const std::set<std::int32_t>& MinimapEnemyFinder::sectionsOf(std::optional<std::uint16_t> script) {
+const MapSections& MinimapEnemyFinder::allOf(std::optional<std::uint16_t> script) {
   read(script);
   return sections_;
 }
 
+const std::set<std::int32_t>& MinimapEnemyFinder::sectionsOf(std::optional<std::uint16_t> script) {
+  return allOf(script).fighting;
+}
+
 const std::set<std::int32_t>&
 MinimapEnemyFinder::wildSectionsOf(std::optional<std::uint16_t> script) {
-  read(script);
-  return wildSections_;
+  return allOf(script).wild;
 }
 
 } // namespace dwe::app

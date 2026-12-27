@@ -38,7 +38,7 @@ minimap_mode: "Minikaart tonen"
 # The round minimap (an engine improvement): shown or not, with either look.
 minimap_mode.on: "Ja"
 minimap_mode.off: "Nee"
-# Enemies on the minimap (an engine improvement): a red dot for each character on the map that can start a battle (on
+# Enemies on the minimap (an engine improvement): a red mark with horns for each character on the map that can start a battle (on
 # by default; off, the minimap shows only the player and the partner).
 minimap_enemies: "Vijanden op minikaart"
 # Items on the minimap (an engine improvement): a green diamond for each item lying on the map's ground (on by default;
@@ -451,7 +451,7 @@ help.text_font: "Schrijft de teksten in het lettertype van het origineel."
 help.original_font: "Nieuw: een proportioneel pixellettertype. Klassiek: de letters van het originele spel."
 help.translated_signs: "De borden die op de kaarten geschilderd zijn, staan in jouw taal."
 help.minimap: "De ronde minikaart rechtsboven, met de naam van de kaart, de dag en de tijd."
-help.minimap_enemies: "Een rode stip op de minikaart voor elke vijand die een gevecht kan starten."
+help.minimap_enemies: "Een rood teken met hoorns op de minikaart voor elke vijand die een gevecht kan starten."
 help.minimap_items: "Een groene ruit op de minikaart voor elk voorwerp dat op de grond ligt om op te rapen."
 help.digital_time: "De speltijd in cijfers (HH:MM) onder de klok."
 help.save_notice: "Een klein figuurtje en \"Opslaan\" in een hoek terwijl het spel opslaat."

@@ -270,6 +270,8 @@ dwe_add_app_core(game_core
         src/danger_alert.cpp
         src/minimap_enemies.cpp
         src/minimap_items.cpp
+        src/MinimapMarks.cpp
+        src/MinimapPicture.cpp
         src/hd_scenery_setting.cpp
         src/core/settings/VolumeSetting.cpp
         src/minimap_setting.cpp

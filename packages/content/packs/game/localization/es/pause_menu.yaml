@@ -38,7 +38,7 @@ minimap_mode: "Mostrar minimapa"
 # The round minimap (an engine improvement): shown or not, with both looks.
 minimap_mode.on: "Sí"
 minimap_mode.off: "No"
-# Enemies on the minimap (an engine improvement): a red dot for each character on the map that can start a
+# Enemies on the minimap (an engine improvement): a red mark with horns for each character on the map that can start a
 # battle (on by default; off, the minimap shows only the player and the partner).
 minimap_enemies: "Enemigos en el minimapa"
 # Items on the minimap (an engine improvement): a green diamond for each item lying on the map's ground (on
@@ -454,7 +454,7 @@ help.text_font: "Escribe los textos con la letra del original."
 help.original_font: "Nueva: una fuente pixelada proporcional. Clásica: las letras del juego original."
 help.translated_signs: "Los carteles pintados en los mapas se leen en tu idioma."
 help.minimap: "El minimapa redondo arriba a la derecha, con el nombre del mapa, el día y la hora."
-help.minimap_enemies: "Un punto rojo en el minimapa por cada enemigo que puede empezar un combate."
+help.minimap_enemies: "Una marca roja con cuernos en el minimapa por cada enemigo que puede empezar un combate."
 help.minimap_items: "Un rombo verde en el minimapa por cada objeto que hay en el suelo para recoger."
 help.digital_time: "La hora del juego en dígitos (HH:MM) bajo el reloj."
 help.save_notice: "Una figura pequeña y «Guardando» en una esquina mientras el juego guarda."

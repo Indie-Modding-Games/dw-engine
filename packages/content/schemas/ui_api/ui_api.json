@@ -1,5 +1,5 @@
 {
-  "version": "0.73.0",
+  "version": "0.74.0",
   "screens": {
     "ui": [
       {"name": "ui.setting", "kind": "function", "value": "any", "summary": "The value of a setting the game publishes; nil if it does not publish it.", "signature": "(name: string): any"},
@@ -122,6 +122,7 @@
       {"name": "hud.partner.evolving", "kind": "setting", "value": "boolean", "summary": "Whether the partner is evolving."},
       {"name": "hud.minimap_allowed", "kind": "setting", "value": "boolean", "summary": "False while the minimap is not on screen (battles, scenes)."},
       {"name": "hud.minimap_covered", "kind": "setting", "value": "boolean", "summary": "True while a window covers the minimap."},
+      {"name": "hud.minimap_exit", "kind": "setting", "value": "text", "summary": "The text key of the place the way out beside the player leads to, once they have been there; empty otherwise."},
       {"name": "battle.active", "kind": "setting", "value": "boolean", "summary": "Whether a battle is in progress."},
       {"name": "screen_fade", "kind": "setting", "value": "number", "summary": "How dark the screen fade is, from 0 to 1."},
       {"name": "map_title_key", "kind": "setting", "value": "text", "summary": "The text key of the map title shown on arrival; empty if there is none."},
@@ -721,13 +722,13 @@
     "field": [
       {"name": "field.fade", "kind": "query", "value": "number", "summary": "How dark the map change's fade is, from 0 to 1.", "signature": "(): number"},
       {"name": "field.map_title", "kind": "query", "value": "text", "summary": "The text key of the map name shown on arrival, or nil.", "signature": "(): string?"},
-      {"name": "field.minimap", "kind": "query", "value": "table", "summary": "The minimap: shown (the option and the field allow it), covered (a window covers it) and size.", "signature": "(): table", "result": {"fields": [{"name": "shown", "value": "boolean"}, {"name": "covered", "value": "boolean"}, {"name": "size", "value": "text"}]}},
+      {"name": "field.minimap", "kind": "query", "value": "table", "summary": "The minimap: shown (the option and the field allow it), covered (a window covers it), size and exit (the text key of the place the way out beside the player leads to, once they have been there; nil otherwise).", "signature": "(): table", "result": {"fields": [{"name": "shown", "value": "boolean"}, {"name": "covered", "value": "boolean"}, {"name": "size", "value": "text"}, {"name": "exit", "value": "text", "optional": true}]}},
       {"name": "field.panels_shown", "kind": "query", "value": "boolean", "summary": "Whether the field's status panels show (not in battles, events or menus).", "signature": "(): boolean"},
       {"name": "field.player", "kind": "query", "value": "table", "summary": "Where the player is in the window: x and y as a percentage.", "signature": "(): table", "result": {"fields": [{"name": "x", "value": "number"}, {"name": "y", "value": "number"}]}},
       {"name": "field.shop_job", "kind": "query", "value": "table", "summary": "The shop job's tally while it lasts (tally, goal, better_pay, customer, customers, top, bonus, bonus_icon, bonus_icon_rect, tier, improved), or nil.", "signature": "(): table?", "result": {"fields": [{"name": "tally", "value": "integer"}, {"name": "goal", "value": "integer"}, {"name": "better_pay", "value": "integer"}, {"name": "customer", "value": "integer"}, {"name": "customers", "value": "integer"}, {"name": "top", "value": "integer"}, {"name": "bonus", "value": "integer"}, {"name": "bonus_icon", "value": "text"}, {"name": "bonus_icon_rect", "value": "text"}, {"name": "tier", "value": "text"}, {"name": "improved", "value": "boolean"}], "optional": true}},
       {"name": "field.fade", "kind": "event", "value": "table", "summary": "The fade changed.", "source": "screen_fade"},
       {"name": "field.map_title", "kind": "event", "value": "table", "summary": "The map name shown changed.", "source": "map_title_key"},
-      {"name": "field.minimap", "kind": "event", "value": "table", "summary": "Whether the minimap can be seen, or whether something covers it, changed.", "source": "hud.minimap_allowed hud.minimap_covered battle.active"},
+      {"name": "field.minimap", "kind": "event", "value": "table", "summary": "Whether the minimap can be seen, whether something covers it, or the way out beside the player, changed.", "source": "hud.minimap_allowed hud.minimap_covered hud.minimap_exit battle.active"},
       {"name": "field.dangers", "kind": "query", "value": "table", "summary": "The danger marks over the wild monsters that would crush the partner: slot, x and y (percentage); empty with the option off or the field stopped.", "signature": "(): table", "result": {"fields": [{"name": "slot", "value": "integer"}, {"name": "x", "value": "number"}, {"name": "y", "value": "number"}], "list": true, "max": 8}},
       {"name": "field.shop_job", "kind": "event", "value": "table", "summary": "The shop job changed.", "source": "shop_job.revision"},
       {"name": "field.danger", "kind": "event", "value": "table", "summary": "The danger marks changed.", "source": "hud.danger.revision"},

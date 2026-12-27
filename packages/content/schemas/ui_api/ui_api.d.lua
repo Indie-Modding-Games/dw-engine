@@ -1,5 +1,5 @@
 ---@meta
--- The UI API 0.73.0 (docs/modding/ui-api.md) for the Lua language server. The game
+-- The UI API 0.74.0 (docs/modding/ui-api.md) for the Lua language server. The game
 -- tests write it with DWE_WRITE_API_DOC=1: do not edit it by hand.
 
 ui = {}
@@ -395,8 +395,9 @@ function field.map_title() end
 ---@field shown boolean
 ---@field covered boolean
 ---@field size string
+---@field exit? string
 
---- The minimap: shown (the option and the field allow it), covered (a window covers it) and size.
+--- The minimap: shown (the option and the field allow it), covered (a window covers it), size and exit (the text key of the place the way out beside the player leads to, once they have been there; nil otherwise).
 ---@return FieldMinimap
 function field.minimap() end
 
@@ -1442,7 +1443,7 @@ function weather.battle() end
 ---| "clock.changed" The field state changed, the time included.
 ---| "field.fade" The fade changed.
 ---| "field.map_title" The map name shown changed.
----| "field.minimap" Whether the minimap can be seen, or whether something covers it, changed.
+---| "field.minimap" Whether the minimap can be seen, whether something covers it, or the way out beside the player, changed.
 ---| "field.shop_job" The shop job changed.
 ---| "field.danger" The danger marks changed.
 ---| "field.farm" The farm bubble changed.

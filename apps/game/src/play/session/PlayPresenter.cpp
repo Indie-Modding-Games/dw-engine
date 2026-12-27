@@ -145,6 +145,7 @@ void PlayPresenter::update(SessionCommands& commands, Autotest* autotest, FrameS
   parts_.core.ui.setMinimapMarkers(
       markerOf(field.actors().host().state()), markerOf(field.actors().partner().state()),
       playing::minimapEnemyMarkers(parts_), playing::minimapItemMarkers(parts_));
+  playing::publishMinimapMarks(parts_, frameSeconds);
   const ScreensIdle idle = updateScreens(frameSeconds);
   guardFactsChanged = idle.guardFactsChanged || guardFactsChanged;
   showItemEffects();

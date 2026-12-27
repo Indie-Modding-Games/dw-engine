@@ -38,7 +38,7 @@ minimap_mode: "미니맵 표시"
 # The round minimap (an engine improvement): shown or not, with either look.
 minimap_mode.on: "예"
 minimap_mode.off: "아니요"
-# Enemies on the minimap (an engine improvement): a red dot for each character on the map that can start a battle (on
+# Enemies on the minimap (an engine improvement): a red mark with horns for each character on the map that can start a battle (on
 # by default; off, the minimap shows only the player and the partner).
 minimap_enemies: "미니맵에 적 표시"
 # Items on the minimap (an engine improvement): a green diamond for each item lying on the map's ground (on by default;
@@ -449,7 +449,7 @@ help.text_font: "텍스트를 원작의 글꼴로 써요."
 help.original_font: "새 글꼴: 비례 픽셀 글꼴. 클래식: 원작 게임의 글자."
 help.translated_signs: "맵에 그려진 표지판을 선택한 언어로 읽을 수 있어요."
 help.minimap: "오른쪽 위의 둥근 미니맵. 맵 이름, 날짜, 시간도 나와요."
-help.minimap_enemies: "배틀을 걸어 올 수 있는 적마다 미니맵에 빨간 점이 찍혀요."
+help.minimap_enemies: "배틀을 걸어 올 수 있는 적마다 미니맵에 뿔 달린 빨간 표시가 나와요."
 help.minimap_items: "땅에 떨어져 있어 주울 수 있는 아이템마다 미니맵에 초록 마름모가 찍혀요."
 help.digital_time: "시계 아래에 게임 시간을 숫자(HH:MM)로 보여 줘요."
 help.save_notice: "게임이 저장하는 동안 구석에 작은 그림과 “저장 중”이 나와요."

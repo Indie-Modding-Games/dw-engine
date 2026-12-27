@@ -3,7 +3,7 @@
 // A name keeps its placeholders: <n> is a whole number, <id> an identifier.
 
 /** The hash of the contract the ids belong to; a UI built for another hash must not start. */
-export type ContractHash = 0xFFF440D8;
+export type ContractHash = 0x3D2A27B2;
 
 /** The values the game publishes, read by name. */
 export interface Settings {
@@ -125,6 +125,8 @@ export interface Settings {
   "hud.minimap_allowed": boolean;
   /** True while a window covers the minimap. */
   "hud.minimap_covered": boolean;
+  /** The text key of the place the way out beside the player leads to, once they have been there; empty otherwise. */
+  "hud.minimap_exit": string;
   /** Whether a battle is in progress. */
   "battle.active": boolean;
   /** How dark the screen fade is, from 0 to 1. */
@@ -3945,7 +3947,7 @@ export interface Events {
   "field.fade": Record<string, unknown>;
   /** The map name shown changed. */
   "field.map_title": Record<string, unknown>;
-  /** Whether the minimap can be seen, or whether something covers it, changed. */
+  /** Whether the minimap can be seen, whether something covers it, or the way out beside the player, changed. */
   "field.minimap": Record<string, unknown>;
   /** The shop job changed. */
   "field.shop_job": Record<string, unknown>;
@@ -4021,7 +4023,7 @@ export interface Queries {
   "field.fade": number;
   /** The text key of the map name shown on arrival, or nil. Lua: (): string? */
   "field.map_title": string;
-  /** The minimap: shown (the option and the field allow it), covered (a window covers it) and size. Lua: (): table */
+  /** The minimap: shown (the option and the field allow it), covered (a window covers it), size and exit (the text key of the place the way out beside the player leads to, once they have been there; nil otherwise). Lua: (): table */
   "field.minimap": FieldMinimap;
   /** Whether the field's status panels show (not in battles, events or menus). Lua: (): boolean */
   "field.panels_shown": boolean;
@@ -4334,6 +4336,7 @@ export interface FieldMinimap {
   shown: boolean;
   covered: boolean;
   size: string;
+  exit: string;
 }
 
 /** What field.player gives. */
@@ -7089,6 +7092,7 @@ export interface EntryIds {
   "card_duel/Command/card_sound": 2310;
   "card_duel/Option/reduced_motion": 2311;
   "card_duel/Report/card_duel.fingers": 2312;
+  "hud/Setting/hud.minimap_exit": 2313;
 }
 
 /** The index of every screen (contract.ids), by which a backend is told what to show. */

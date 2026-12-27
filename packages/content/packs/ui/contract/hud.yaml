@@ -242,6 +242,10 @@ entries:
     value: Boolean
     summary: "True while a window covers the minimap."
   - kind: Setting
+    name: "hud.minimap_exit"
+    value: Text
+    summary: "The text key of the place the way out beside the player leads to, once they have been there; empty otherwise."
+  - kind: Setting
     name: "battle.active"
     value: Boolean
     summary: "Whether a battle is in progress."

@@ -38,7 +38,7 @@ minimap_mode: "Tampilkan peta mini"
 # The round minimap (an engine improvement): shown or not, with either look.
 minimap_mode.on: "Ya"
 minimap_mode.off: "Tidak"
-# Enemies on the minimap (an engine improvement): a red dot for each character on the map that can start a battle (on
+# Enemies on the minimap (an engine improvement): a red mark with horns for each character on the map that can start a battle (on
 # by default; off, the minimap shows only the player and the partner).
 minimap_enemies: "Musuh di peta mini"
 # Items on the minimap (an engine improvement): a green diamond for each item lying on the map's ground (on by default;
@@ -451,7 +451,7 @@ help.text_font: "Menulis teks dengan font aslinya."
 help.original_font: "Baru: fon piksel proporsional. Klasik: huruf dari game aslinya."
 help.translated_signs: "Papan yang dilukis di peta terbaca dalam bahasamu."
 help.minimap: "Peta mini bundar di kanan atas, dengan nama peta, hari dan jam."
-help.minimap_enemies: "Titik merah di peta mini untuk tiap musuh yang bisa memulai pertarungan."
+help.minimap_enemies: "Tanda merah bertanduk di peta mini untuk tiap musuh yang bisa memulai pertarungan."
 help.minimap_items: "Berlian hijau di peta mini untuk tiap item di tanah yang bisa dipungut."
 help.digital_time: "Waktu game dalam angka (HH:MM) di bawah jam."
 help.save_notice: "Sosok kecil dan \"Menyimpan\" di sudut saat game menyimpan."

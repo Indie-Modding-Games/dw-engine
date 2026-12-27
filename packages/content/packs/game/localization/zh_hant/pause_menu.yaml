@@ -38,7 +38,7 @@ minimap_mode: "顯示小地圖"
 # The round minimap (an engine improvement): shown or not, with either look.
 minimap_mode.on: "是"
 minimap_mode.off: "否"
-# Enemies on the minimap (an engine improvement): a red dot for each character on the map that can start a battle (on
+# Enemies on the minimap (an engine improvement): a red mark with horns for each character on the map that can start a battle (on
 # by default; off, the minimap shows only the player and the partner).
 minimap_enemies: "小地圖上的敵人"
 # Items on the minimap (an engine improvement): a green diamond for each item lying on the map's ground (on by default;
@@ -451,7 +451,7 @@ help.text_font: "以原版字型顯示文字。"
 help.original_font: "新：比例像素字型。經典：原版遊戲的字型。"
 help.translated_signs: "地圖上畫的招牌以你的語言顯示。"
 help.minimap: "右上角的圓形小地圖，附地圖名稱、日期和時間。"
-help.minimap_enemies: "小地圖上每個可能引發戰鬥的敵人顯示紅點。"
+help.minimap_enemies: "小地圖上每個可能引發戰鬥的敵人顯示帶角的紅色標記。"
 help.minimap_items: "小地圖上每個地上可撿的道具顯示綠色菱形。"
 help.digital_time: "時鐘下方以數字（HH:MM）顯示遊戲時間。"
 help.save_notice: "遊戲存檔時角落會出現小人物和「存檔中」。"
